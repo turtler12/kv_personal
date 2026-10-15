@@ -1,0 +1,340 @@
+{
+  "/tmp/tmpxft_000072fa_00000000": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-unpack-p5f2gu0d": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/pip-req-build-emv8md_6": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "LICENSE",
+      "hopper",
+      "build",
+      "tests",
+      "PKG-INFO",
+      "README.md",
+      "csrc",
+      "AUTHORS",
+      "setup.cfg",
+      "flash_attn",
+      "flash_attn.egg-info",
+      "MANIFEST.in",
+      "setup.py"
+    ]
+  },
+  "/tmp/tmpxft_00006e91_00000000-1": {
+    "uid": 1000,
+    "size": 387,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/tmpxft_000072fa_00000000-2.cpp": {
+    "uid": 1000,
+    "size": 7003,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-modern-metadata-3hzgdoq6": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "flash_attn-2.8.3.dist-info",
+      "flash_attn.egg-info"
+    ]
+  },
+  "/tmp/tmp91ixm3vt": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "input.json"
+    ]
+  },
+  "/tmp/tmpygw_ljy6": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "input.json"
+    ]
+  },
+  "/tmp/pip-modern-metadata-pbja4h3j": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "flash_attn-2.8.3.dist-info",
+      "flash_attn.egg-info"
+    ]
+  },
+  "/tmp/pip-install-8d82nz2_": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/onetriangle-gpu-0.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-unpack-par83m6c": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/tmpxft_00007353_00000000-2.cpp": {
+    "uid": 1000,
+    "size": 7003,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-modern-metadata-nplt4035": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "flash_attn-2.8.3.dist-info",
+      "flash_attn.egg-info"
+    ]
+  },
+  "/tmp/tmpxft_0000733d_00000000-1": {
+    "uid": 1000,
+    "size": 387,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/tmpxft_00007224_00000000": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/tmpxft_0000733d_00000000-2.cpp": {
+    "uid": 1000,
+    "size": 7003,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/tmpxft_00006a57_00000000-2.cpp": {
+    "uid": 1000,
+    "size": 7003,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/tmpxft_00007353_00000000-1": {
+    "uid": 1000,
+    "size": 387,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-build-tracker-_0h8sv45": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/tmpxft_00007353_00000000-7_flash_bwd_hdim32_bf16_sm80-775654..lgenfe.bc": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-req-build-gu40rtf0": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "LICENSE",
+      "hopper",
+      "build",
+      "tests",
+      "PKG-INFO",
+      "README.md",
+      "csrc",
+      "AUTHORS",
+      "setup.cfg",
+      "flash_attn",
+      "flash_attn.egg-info",
+      "MANIFEST.in",
+      "setup.py"
+    ]
+  },
+  "/tmp/tmpsuh873gk": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "input.json"
+    ]
+  },
+  "/tmp/tmpxft_00007224_00000000-2.cpp": {
+    "uid": 1000,
+    "size": 7003,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-unpack-inezjwxc": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/tmpxft_00006a57_00000000": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pytest-of-ubuntu": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "pytest-1",
+      "pytest-2",
+      "pytest-current",
+      "pytest-3"
+    ]
+  },
+  "/tmp/tmpxft_00007353_00000000": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-req-build-w99ruakv": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "LICENSE",
+      "hopper",
+      "build",
+      "tests",
+      "PKG-INFO",
+      "README.md",
+      "csrc",
+      "AUTHORS",
+      "setup.cfg",
+      "flash_attn",
+      "flash_attn.egg-info",
+      "MANIFEST.in",
+      "setup.py"
+    ]
+  },
+  "/tmp/tmplhdglp20": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "__pycache__",
+      "_remote_module_non_scriptable.py"
+    ]
+  },
+  "/tmp/tmpxft_00006a57_00000000-1": {
+    "uid": 1000,
+    "size": 387,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-build-tracker-iia3fz9_": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/tmpxft_00007224_00000000-1": {
+    "uid": 1000,
+    "size": 387,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-ephem-wheel-cache-b1ax_ho7": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/tmpxft_00006e91_00000000": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/tmpxft_000072fa_00000000-1": {
+    "uid": 1000,
+    "size": 387,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/onetriangle-gpu-1.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/pip-ephem-wheel-cache-sb2zcie1": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/pip-install-i2bbjhjp": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/pip-install-v0cdp1fw": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/pip-build-tracker-5vy91nzp": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/pip-ephem-wheel-cache-knklywgv": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": []
+  },
+  "/tmp/tmpa8_uankf": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "__pycache__",
+      "_remote_module_non_scriptable.py"
+    ]
+  },
+  "/tmp/tmpxft_00006e91_00000000-2.cpp": {
+    "uid": 1000,
+    "size": 7003,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/tmpxft_0000733d_00000000": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  }
+}

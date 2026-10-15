@@ -1,0 +1,70 @@
+{
+  "/tmp/onetriangle-gpu-2.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/onetriangle-gpu-7.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/onetriangle-gpu-0.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/onetriangle-gpu-6.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/data.mdb": {
+    "uid": 0,
+    "size": 8192,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/onetriangle-gpu-4.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/tmpwqyo707t": {
+    "uid": 1000,
+    "size": 4096,
+    "symlink": false,
+    "top": [
+      "_remote_module_non_scriptable.py"
+    ]
+  },
+  "/tmp/onetriangle-gpu-5.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/onetriangle-gpu-1.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/onetriangle-gpu-3.lock": {
+    "uid": 1000,
+    "size": 0,
+    "symlink": false,
+    "top": null
+  },
+  "/tmp/lock.mdb": {
+    "uid": 0,
+    "size": 8192,
+    "symlink": false,
+    "top": null
+  }
+}

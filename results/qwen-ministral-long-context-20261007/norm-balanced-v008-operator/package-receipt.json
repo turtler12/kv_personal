@@ -1,0 +1,35 @@
+{
+  "archive": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/norm-balanced-v008-operator-v001.tar",
+  "archive_sha256": "23ebf1c932024296b09853e689b50b9738fee7f85cfc6d98bcdb4a1282711c39",
+  "deployment_sha256": "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+  "manifest": {
+    "version": "norm-balanced-v008-operator-v001",
+    "host": "ubuntu@68.209.73.165",
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001",
+    "files": {
+      "core/experiment.py": "233a6e4f896c9f01e5ea78044fe3a79c680b9329eaa1a2122d699449233c4514",
+      "core/modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+      "core/tokenization.py": "ac145c0598b6a6b8323001cd411df996e7fb74f89338399a32fc5335351f4412",
+      "core/chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+      "core/data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+      "core/natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b",
+      "core/run_stage.py": "a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670",
+      "core/norm_balance.py": "951162d7ebe665394555b3ae62f34ac68ba09a7f780c6adf65645155aa4a2e98",
+      "NORM-BALANCED-V008-DEVELOPMENT-PLAN.md": "86f04fd07106496cc2b52aff4460462ea248404c4f395d3bc2fb9171afa11dc4",
+      "norm-balanced-v008-design-preregistered.json": "60efdb04b2bd3bc94ed0b3472323a1c410c5c996df25eb9aa689fe84aa5cd0f9",
+      "norm-balanced-v008-resource-preregistered.json": "98c7796133fd4e25553acbefd151876cf0827ac096012ac7f583944dc49ab9d6",
+      "norm-balanced-v008-control-semantics.json": "aa65c741d8ce94d9f0f9452f07429cc6ce9e3763e81897d993213fe7fab4ab5b",
+      "candidate-manifest.json": "1286ed08c46715db8300599fc3d041bc89a26c63ea184dfadca8d5db37911824",
+      "operate_norm_balanced_v008_lily.py": "e6f5a7fac830cbb0917acc3cc3a635d22de6e8192a1be8f06f1faf45e514a810",
+      "operate_gradient_lily.py": "28fdea762fce314a9d43f727fe1b3495f5587451a5b9f06e61b97c75bc35860f",
+      "helpers.json": "7ccb36cec275a094d4e34716fb35bebdf97959fc896e59464104fa992838bbed"
+    },
+    "asset_binding_sha256": "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+    "candidate_manifest_sha256": "1286ed08c46715db8300599fc3d041bc89a26c63ea184dfadca8d5db37911824",
+    "supported_stages": [
+      "cpu_preflight",
+      "gpu_train_case_preflight"
+    ],
+    "no_training_or_evaluation_admission": true
+  }
+}

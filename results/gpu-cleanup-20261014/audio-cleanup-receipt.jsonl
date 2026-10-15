@@ -1,0 +1,54 @@
+{"start": "2026-10-14T19:52:37.014514+00:00", "plan": {"host": "192-222-52-111", "name": "audio", "units": ["onetriangle-live-audio.service"], "paths": ["/home/ubuntu/ultravox-live-venv", "/home/ubuntu/kv-holdout-deps", "/home/ubuntu/cross-family-speed-20261002", "/home/ubuntu/model-mesh-20260926", "/home/ubuntu/cross-family-scale-20261001", "/home/ubuntu/kv-transfer", "/home/ubuntu/kv-runs", "/home/ubuntu/cross-family-sparse-scale32-20261002", "/home/ubuntu/kv_cache_llama_8b_70b_20260923", "/home/ubuntu/ultravox_campaign", "/home/ubuntu/kv-bench-deps", "/home/ubuntu/cross-family-sparse-20261002", "/home/ubuntu/HELMET-pinned", "/home/ubuntu/kv_cache", "/home/ubuntu/.cache/huggingface", "/home/ubuntu/.cache/pip", "/home/ubuntu/.cache/matplotlib", "/home/ubuntu/.triton", "/home/ubuntu/.nv", "/home/ubuntu/.keras", "/home/ubuntu/.config/matplotlib", "/tmp/tmpffldpb01", "/tmp/ultravox-70b-8b-wrapper-omp8nksy", "/tmp/tmpdo5i7ixb", "/tmp/tmpktde1grw", "/tmp/llama-ruler-help.txt", "/tmp/ultravox-70b-8b-wrapper-l6097aw0", "/tmp/tmpo8wtbuam", "/tmp/ultravox-70b-8b-wrapper-8gfm1pa2", "/tmp/ultravox-70b-8b-wrapper-mzmx5srq", "/tmp/tmp23eugwa1", "/tmp/tmp31boi6tv", "/tmp/ultravox-70b-8b-wrapper-fdqa_ahj", "/tmp/ultravox-70b-8b-wrapper-sa92t0_q", "/tmp/tmpd6v6_vrh", "/tmp/ultravox-70b-8b-wrapper-6uxznv01", "/tmp/tmp82716wmy", "/tmp/torchinductor_ubuntu", "/tmp/tmpreu71oax", "/tmp/ultravox-70b-8b-wrapper-axiqjuoq", "/tmp/ultravox-70b-8b-wrapper-qmc3b0bt", "/tmp/ultravox-70b-8b-wrapper-e1w9fpys", "/tmp/ultravox-70b-8b-wrapper-6oys9dcv", "/etc/systemd/system/onetriangle-live-audio.service", "/etc/cloudflared/config.yml.bak-live-demo-20260908"], "unmount": "/lambda/nfs/kv-transfer", "preserve": ["OS/NVIDIA/CUDA/SSH/provider-Jupyter/cloudflared-baseline", "/home/ubuntu/.local generic Python and Jupyter installation", "all external volume data"], "extra_actions": ["audio only: remove demo localhost:8000 ingress block from cloudflared config; preserve localhost:7000 and restart cloudflared", "After successful unmount, comment out only exact fstab mount entry; preserve external data"]}}
+{"cmd": ["sudo", "-n", "systemctl", "disable", "--now", "onetriangle-live-audio.service"], "rc": 0, "out": "", "err": "Removed /etc/systemd/system/multi-user.target.wants/onetriangle-live-audio.service.\n"}
+{"cloudflared_demo_lines_removed": 3}
+{"cmd": ["sudo", "-n", "systemctl", "restart", "cloudflared.service"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "umount", "/lambda/nfs/kv-transfer"], "rc": 0, "out": "", "err": ""}
+{"commented_fstab_entries": ["3311c0db-b932-4711-8877-19b45df72576\t/lambda/nfs/kv-transfer\tvirtiofs\tasync,auto,exec,nodev,nosuid,nouser,rw,comment=cloudconfig\t0\t0"]}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/ultravox-live-venv"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/kv-holdout-deps"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/cross-family-speed-20261002"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/model-mesh-20260926"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/cross-family-scale-20261001"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/kv-transfer"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/kv-runs"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/cross-family-sparse-scale32-20261002"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/kv_cache_llama_8b_70b_20260923"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/ultravox_campaign"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/kv-bench-deps"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/cross-family-sparse-20261002"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/HELMET-pinned"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/kv_cache"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.cache/huggingface"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.cache/pip"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.cache/matplotlib"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.triton"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.nv"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.keras"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.config/matplotlib"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpffldpb01"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-omp8nksy"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpdo5i7ixb"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpktde1grw"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/llama-ruler-help.txt"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-l6097aw0"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpo8wtbuam"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-8gfm1pa2"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-mzmx5srq"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmp23eugwa1"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmp31boi6tv"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-fdqa_ahj"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-sa92t0_q"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpd6v6_vrh"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-6uxznv01"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmp82716wmy"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/torchinductor_ubuntu"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpreu71oax"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-axiqjuoq"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-qmc3b0bt"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-e1w9fpys"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/ultravox-70b-8b-wrapper-6oys9dcv"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/etc/systemd/system/onetriangle-live-audio.service"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/etc/cloudflared/config.yml.bak-live-demo-20260908"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "systemctl", "daemon-reload"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "systemctl", "reset-failed", "onetriangle-live-audio.service"], "rc": 1, "out": "", "err": "Failed to reset failed state of unit onetriangle-live-audio.service: Unit onetriangle-live-audio.service not loaded.\n"}
+{"end": "2026-10-14T19:53:39.276009+00:00", "remaining_paths": []}

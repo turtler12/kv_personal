@@ -1,0 +1,144 @@
+{
+  "utc": "2026-10-14T19:51:09.421483+00:00",
+  "host": "82-70-210-241",
+  "gpu": {
+    "exit": 0,
+    "stdout": "gpu_uuid, pid, process_name, used_gpu_memory [MiB]\n",
+    "stderr": ""
+  },
+  "mounts": {
+    "exit": 0,
+    "stdout": "{\n   \"filesystems\": [\n      {\n         \"target\": \"/\",\n         \"source\": \"/dev/vda1\",\n         \"fstype\": \"ext4\",\n         \"options\": \"rw,relatime,discard,errors=remount-ro\",\n         \"children\": [\n            {\n               \"target\": \"/sys\",\n               \"source\": \"sysfs\",\n               \"fstype\": \"sysfs\",\n               \"options\": \"rw,nosuid,nodev,noexec,relatime\",\n               \"children\": [\n                  {\n                     \"target\": \"/sys/kernel/security\",\n                     \"source\": \"securityfs\",\n                     \"fstype\": \"securityfs\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n                  },{\n                     \"target\": \"/sys/fs/cgroup\",\n                     \"source\": \"cgroup2\",\n                     \"fstype\": \"cgroup2\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot\"\n                  },{\n                     \"target\": \"/sys/fs/pstore\",\n                     \"source\": \"pstore\",\n                     \"fstype\": \"pstore\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n                  },{\n                     \"target\": \"/sys/fs/bpf\",\n                     \"source\": \"bpf\",\n                     \"fstype\": \"bpf\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime,mode=700\"\n                  },{\n                     \"target\": \"/sys/kernel/debug\",\n                     \"source\": \"debugfs\",\n                     \"fstype\": \"debugfs\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime\",\n                     \"children\": [\n                        {\n                           \"target\": \"/sys/kernel/debug/tracing\",\n                           \"source\": \"tracefs\",\n                           \"fstype\": \"tracefs\",\n                           \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n                        }\n                     ]\n                  },{\n                     \"target\": \"/sys/kernel/tracing\",\n                     \"source\": \"tracefs\",\n                     \"fstype\": \"tracefs\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n                  },{\n                     \"target\": \"/sys/fs/fuse/connections\",\n                     \"source\": \"fusectl\",\n                     \"fstype\": \"fusectl\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n                  },{\n                     \"target\": \"/sys/kernel/config\",\n                     \"source\": \"configfs\",\n                     \"fstype\": \"configfs\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n                  }\n               ]\n            },{\n               \"target\": \"/proc\",\n               \"source\": \"proc\",\n               \"fstype\": \"proc\",\n               \"options\": \"rw,nosuid,nodev,noexec,relatime\",\n               \"children\": [\n                  {\n                     \"target\": \"/proc/sys/fs/binfmt_misc\",\n                     \"source\": \"systemd-1\",\n                     \"fstype\": \"autofs\",\n                     \"options\": \"rw,relatime,fd=30,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=107580\",\n                     \"children\": [\n                        {\n                           \"target\": \"/proc/sys/fs/binfmt_misc\",\n                           \"source\": \"binfmt_misc\",\n                           \"fstype\": \"binfmt_misc\",\n                           \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n                        }\n                     ]\n                  }\n               ]\n            },{\n               \"target\": \"/dev\",\n               \"source\": \"udev\",\n               \"fstype\": \"devtmpfs\",\n               \"options\": \"rw,nosuid,relatime,size=928780304k,nr_inodes=232195076,mode=755,inode64\",\n               \"children\": [\n                  {\n                     \"target\": \"/dev/pts\",\n                     \"source\": \"devpts\",\n                     \"fstype\": \"devpts\",\n                     \"options\": \"rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=000\"\n                  },{\n                     \"target\": \"/dev/shm\",\n                     \"source\": \"tmpfs\",\n                     \"fstype\": \"tmpfs\",\n                     \"options\": \"rw,nosuid,nodev,inode64\"\n                  },{\n                     \"target\": \"/dev/hugepages\",\n                     \"source\": \"hugetlbfs\",\n                     \"fstype\": \"hugetlbfs\",\n                     \"options\": \"rw,relatime,pagesize=2M\"\n                  },{\n                     \"target\": \"/dev/mqueue\",\n                     \"source\": \"mqueue\",\n                     \"fstype\": \"mqueue\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n                  }\n               ]\n            },{\n               \"target\": \"/run\",\n               \"source\": \"tmpfs\",\n               \"fstype\": \"tmpfs\",\n               \"options\": \"rw,nosuid,nodev,noexec,relatime,size=185778444k,mode=755,inode64\",\n               \"children\": [\n                  {\n                     \"target\": \"/run/lock\",\n                     \"source\": \"tmpfs\",\n                     \"fstype\": \"tmpfs\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime,size=5120k,inode64\"\n                  },{\n                     \"target\": \"/run/credentials/systemd-sysusers.service\",\n                     \"source\": \"ramfs\",\n                     \"fstype\": \"ramfs\",\n                     \"options\": \"ro,nosuid,nodev,noexec,relatime,mode=700\"\n                  },{\n                     \"target\": \"/run/user/1000\",\n                     \"source\": \"tmpfs\",\n                     \"fstype\": \"tmpfs\",\n                     \"options\": \"rw,nosuid,nodev,relatime,size=185778440k,nr_inodes=46444610,mode=700,uid=1000,gid=1000,inode64\"\n                  },{\n                     \"target\": \"/run/rpc_pipefs\",\n                     \"source\": \"sunrpc\",\n                     \"fstype\": \"rpc_pipefs\",\n                     \"options\": \"rw,relatime\"\n                  },{\n                     \"target\": \"/run/snapd/ns\",\n                     \"source\": \"tmpfs[/snapd/ns]\",\n                     \"fstype\": \"tmpfs\",\n                     \"options\": \"rw,nosuid,nodev,noexec,relatime,size=185778444k,mode=755,inode64\",\n                     \"children\": [\n                        {\n                           \"target\": \"/run/snapd/ns/lxd.mnt\",\n                           \"source\": \"nsfs[mnt:[4026535049]]\",\n                           \"fstype\": \"nsfs\",\n                           \"options\": \"rw\"\n                        }\n                     ]\n                  }\n               ]\n            },{\n               \"target\": \"/snap/aws-cli/1977\",\n               \"source\": \"/dev/loop0\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/snap/core20/2717\",\n               \"source\": \"/dev/loop2\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/snap/core22/2339\",\n               \"source\": \"/dev/loop3\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/snap/google-cloud-sdk/652\",\n               \"source\": \"/dev/loop4\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/snap/lxd/36918\",\n               \"source\": \"/dev/loop5\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/snap/snapd/25935\",\n               \"source\": \"/dev/loop6\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/boot/efi\",\n               \"source\": \"/dev/vda15\",\n               \"fstype\": \"vfat\",\n               \"options\": \"rw,relatime,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\"\n            },{\n               \"target\": \"/snap/snapd/28254\",\n               \"source\": \"/dev/loop9\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/snap/core22/2955\",\n               \"source\": \"/dev/loop10\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/snap/core20/2922\",\n               \"source\": \"/dev/loop11\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/snap/lxd/40911\",\n               \"source\": \"/dev/loop7\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            },{\n               \"target\": \"/snap/aws-cli/2312\",\n               \"source\": \"/dev/loop8\",\n               \"fstype\": \"squashfs\",\n               \"options\": \"ro,nodev,relatime,errors=continue,threads=single\"\n            }\n         ]\n      }\n   ]\n}\n",
+    "stderr": ""
+  },
+  "processes": {
+    "exit": 0,
+    "stdout": "    PID    PPID COMMAND\n   3181       1 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py\n 256897       1 /lib/systemd/systemd --user\n 256898  256897 (sd-pam)\n 256906  256897 /usr/bin/pipewire\n 256907  256897 /usr/bin/pipewire-media-session\n 256908  256897 /usr/bin/podman --log-level=info system service\n 256928  256897 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only\n 256934  256893 sshd: ubuntu@notty\n 256963  256908 /usr/bin/podman --log-level=info system service\n 256967  256897 /usr/bin/podman\n 257011  256934 python3 -\n 257015  257011 ps -u ubuntu -o pid,ppid,args\n",
+    "stderr": ""
+  },
+  "disk": {
+    "exit": 0,
+    "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/vda1       5.7T  188G  5.5T   4% /\n",
+    "stderr": ""
+  },
+  "docker": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "images": {
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "user_services": {
+    "exit": 0,
+    "stdout": "UNIT FILE                                        STATE     VENDOR PRESET\napp-snap\\x2duserd\\x2dautostart@autostart.service generated -\nat-spi-dbus-bus.service                          static    -\ndbus.service                                     static    -\ndconf.service                                    static    -\ndirmngr.service                                  static    -\nemacs.service                                    disabled  enabled\nflatpak-oci-authenticator.service                static    -\nflatpak-portal.service                           static    -\nflatpak-session-helper.service                   static    -\nglib-pacrunner.service                           static    -\ngpg-agent.service                                static    -\npipewire-media-session.service                   enabled   enabled\npipewire-session-manager.service                 alias     -\npipewire.service                                 enabled   enabled\npk-debconf-helper.service                        static    -\npodman.service                                   enabled   enabled\nsession-migration.service                        enabled   enabled\nsnapd.session-agent.service                      static    -\nssh-agent.service                                static    -\nsystemd-exit.service                             static    -\nsystemd-tmpfiles-clean.service                   static    -\nsystemd-tmpfiles-setup.service                   disabled  enabled\nxdg-desktop-portal-gtk.service                   static    -\nxdg-desktop-portal-rewrite-launchers.service     enabled   enabled\nxdg-desktop-portal.service                       static    -\nxdg-document-portal.service                      static    -\nxdg-permission-store.service                     static    -\n\n27 unit files listed.\n",
+    "stderr": ""
+  },
+  "system_custom_units": {
+    "exit": 0,
+    "stdout": "lambda-jupyter.service\nsnap-core22-2955.mount\nsnap.lxd.user-daemon.unix.socket\nsnap-core20-2717.mount\nsnap-core22-2339.mount\nsnap-snapd-28254.mount\nsnap.lxd.daemon.unix.socket\nsnap-aws\\x2dcli-1977.mount\nmlnx_interface_mgr@.service\nsnap-snapd-25935.mount\ncloudflared-update.service\nsnap-core20-2922.mount\nsnap-google\\x2dcloud\\x2dsdk-652.mount\nsnap.lxd.daemon.service\ncloudflared.service\nsnap-lxd-40911.mount\nsnap-aws\\x2dcli-2312.mount\nsnap.lxd.activate.service\ncloudflared-update.timer\nsnap-lxd-36918.mount\nsnap.lxd.user-daemon.service\n",
+    "stderr": ""
+  },
+  "tmp": {
+    "exit": 0,
+    "stdout": "d tmp\nd systemd-private-8417772c5bbd4fc0be299674d46d9a9b-systemd-logind.service-tWUGB9\nd tmux-1000\nf onetriangle-gpu-2.lock\nd .ICE-unix\nf onetriangle-gpu-7.lock\nf onetriangle-gpu-0.lock\nf onetriangle-gpu-6.lock\nf glances-root.log\nd .X11-unix\nd .Test-unix\nf data.mdb\nf onetriangle-gpu-4.lock\nd tmpwqyo707t\nd .font-unix\nd systemd-private-8417772c5bbd4fc0be299674d46d9a9b-chrony.service-n3cEfj\nd snap-private-tmp\nf onetriangle-gpu-5.lock\nd systemd-private-8417772c5bbd4fc0be299674d46d9a9b-systemd-resolved.service-FDSWNw\nf onetriangle-gpu-1.lock\nf onetriangle-gpu-3.lock\nd .XIM-unix\nf lock.mdb\n",
+    "stderr": ""
+  },
+  "opt": {
+    "exit": 1,
+    "stdout": "639M\t/opt/az\n8.0K\t/opt/hpcx\n25M\t/opt/nvidia\n25M\t/opt/mellanox\n264K\t/opt/knem-1.1.4.90mlnx3\n4.0K\t/opt/containerd\n689M\t/opt\n",
+    "stderr": "du: cannot read directory '/opt/containerd': Permission denied\n"
+  },
+  "root_cache": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "du: cannot access '/root/.cache': No such file or directory\n"
+  },
+  "local": {
+    "exit": 0,
+    "stdout": "4.0K\t/home/ubuntu/.local/lib/python3.10/site-packages\n8.0K\t/home/ubuntu/.local/lib/python3.10\n12K\t/home/ubuntu/.local/lib\n72K\t/home/ubuntu/.local/share/containers/storage\n76K\t/home/ubuntu/.local/share/containers\n16K\t/home/ubuntu/.local/share/jupyter/runtime\n40K\t/home/ubuntu/.local/share/jupyter\n120K\t/home/ubuntu/.local/share\n12K\t/home/ubuntu/.local/bin\n28K\t/home/ubuntu/.local/pipx/logs\n237M\t/home/ubuntu/.local/pipx/venvs/jupyter-core\n237M\t/home/ubuntu/.local/pipx/venvs\n20M\t/home/ubuntu/.local/pipx/shared/lib\n44K\t/home/ubuntu/.local/pipx/shared/bin\n4.0K\t/home/ubuntu/.local/pipx/shared/include\n20M\t/home/ubuntu/.local/pipx/shared\n4.0K\t/home/ubuntu/.local/pipx/.cache\n257M\t/home/ubuntu/.local/pipx\n257M\t/home/ubuntu/.local\n",
+    "stderr": ""
+  },
+  "home": [
+    {
+      "name": ".config",
+      "symlink": false,
+      "target": null,
+      "directory": true
+    },
+    {
+      "name": ".ipython",
+      "symlink": false,
+      "target": null,
+      "directory": true
+    },
+    {
+      "name": ".keras",
+      "symlink": false,
+      "target": null,
+      "directory": true
+    },
+    {
+      "name": ".profile",
+      "symlink": false,
+      "target": null,
+      "directory": false
+    },
+    {
+      "name": ".nv",
+      "symlink": false,
+      "target": null,
+      "directory": true
+    },
+    {
+      "name": ".bashrc",
+      "symlink": false,
+      "target": null,
+      "directory": false
+    },
+    {
+      "name": ".jupyter",
+      "symlink": false,
+      "target": null,
+      "directory": true
+    },
+    {
+      "name": ".ssh",
+      "symlink": false,
+      "target": null,
+      "directory": true
+    },
+    {
+      "name": "cross-family-long-context-training-20261009",
+      "symlink": false,
+      "target": null,
+      "directory": true
+    },
+    {
+      "name": ".bash_logout",
+      "symlink": false,
+      "target": null,
+      "directory": false
+    },
+    {
+      "name": ".sudo_as_admin_successful",
+      "symlink": false,
+      "target": null,
+      "directory": false
+    },
+    {
+      "name": ".cache",
+      "symlink": false,
+      "target": null,
+      "directory": true
+    },
+    {
+      "name": ".local",
+      "symlink": false,
+      "target": null,
+      "directory": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+Wed Oct 14 19:22:25 UTC 2026
+8.0K	/home/ubuntu/kv-public-benchmarks-20261012/transfer-access
+239M	/home/ubuntu/kv-public-benchmarks-20261012/runtime/lib
+96K	/home/ubuntu/kv-public-benchmarks-20261012/runtime/bin
+4.0K	/home/ubuntu/kv-public-benchmarks-20261012/runtime/include
+240M	/home/ubuntu/kv-public-benchmarks-20261012/runtime
+464K	/home/ubuntu/kv-public-benchmarks-20261012/evaluation-v2
+12K	/home/ubuntu/kv-public-benchmarks-20261012/datasets/.locks
+444M	/home/ubuntu/kv-public-benchmarks-20261012/datasets/datasets--THUDM--LongBench-v2
+109M	/home/ubuntu/kv-public-benchmarks-20261012/datasets/datasets--THUDM--LongBench
+553M	/home/ubuntu/kv-public-benchmarks-20261012/datasets
+15G	/home/ubuntu/kv-public-benchmarks-20261012/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct
+12K	/home/ubuntu/kv-public-benchmarks-20261012/models/.locks
+136G	/home/ubuntu/kv-public-benchmarks-20261012/models/models--Qwen--Qwen2.5-72B-Instruct
+151G	/home/ubuntu/kv-public-benchmarks-20261012/models
+84K	/home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed/benchmark_alignment
+236K	/home/ubuntu/kv-public-benchmarks-20261012/preparation-timing-fixed
+8.5M	/home/ubuntu/kv-public-benchmarks-20261012/prepared-v2
+64K	/home/ubuntu/kv-public-benchmarks-20261012/gpu-run-v2
+16K	/home/ubuntu/kv-public-benchmarks-20261012/gpu-run-v1
+3.9M	/home/ubuntu/kv-public-benchmarks-20261012/source/research
+12K	/home/ubuntu/kv-public-benchmarks-20261012/source/demos
+3.9M	/home/ubuntu/kv-public-benchmarks-20261012/source
+8.5M	/home/ubuntu/kv-public-benchmarks-20261012/prepared-final
+12K	/home/ubuntu/kv-public-benchmarks-20261012/evaluation-v1
+154G	/home/ubuntu/kv-public-benchmarks-20261012
+lrwxrwxrwx 1 ubuntu ubuntu 23 Oct 12 00:10 /home/ubuntu/kv-transfer -> /lambda/nfs/kv-transfer

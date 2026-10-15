@@ -1,0 +1,28 @@
+{
+  "prepared_at": "2026-10-14T04:18:47.164277+00:00",
+  "version": "nq-eligibility-v002",
+  "parent_version": "nq-eligibility-v001",
+  "parent_pilot": "pilot-20261014T040800759301Z",
+  "reason": "Two valid public annotations listed disjoint short spans out of document order. Official scorer is order/multiplicity agnostic; remove undocumented cross-span ordering restriction while preserving every original span/annotation.",
+  "official_reference": "https://github.com/google-research-datasets/natural-questions/blob/fb26a3073b1fe636c97302890a27b491d6530130/eval_utils.py#L160-L176",
+  "tests": "33 passed, including reversed spans, duplicate multiplicity and overlapping spans without merging",
+  "unchanged": [
+    "whole-visible input serialization",
+    "exact provisional prompt",
+    "256 answer reserve",
+    "90\u2013100% inclusive bands",
+    "minimum two human extractive annotations",
+    "source40960 cap",
+    "all seven pinned full-file hashes before scanning",
+    "all resource limits",
+    "no LM weights/model outcomes/final split"
+  ],
+  "files_sha256": {
+    "audit_full_documents.py": "f33b14dac5a387869a72d93732ffbf25951783b334cf03689b79dde5d90a89f2",
+    "test_audit_full_documents.py": "8d63380d6ac512b711d4fd1ff44d8a9b7f7ebeb978681a3d2eda319508af10b0",
+    "hf-pinned-dev-object-manifest.json": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+    "lily_cpu_operator.py": "d2e42c449d8388283a43b90e62895cfbd0a172938e0f56a8c0bd21c1096c1e9f"
+  },
+  "reuse_plan": "Create hardlinks to the seven already verified immutable v001 objects, rehash every file before link and on the v002 auditor intake. No v001 files/database/receipts changed. Reused bytes disclosed separately; no repeat download.",
+  "prepared_only": true
+}

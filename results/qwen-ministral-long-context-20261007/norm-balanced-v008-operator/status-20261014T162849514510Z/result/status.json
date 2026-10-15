@@ -1,0 +1,19 @@
+{
+  "stage": "dev",
+  "time": 1791995317.1010585,
+  "elapsed_seconds": 726.9525730609894,
+  "pid": 86882,
+  "completed": 44,
+  "total": 48,
+  "budget": 32768,
+  "case_id": "dev-b32768-composition-00055-7FD20C92E0",
+  "exact": {
+    "native": true,
+    "split-native": true,
+    "mapped": false,
+    "zero": false,
+    "wrong-source": false,
+    "no-context": false,
+    "source": false
+  }
+}

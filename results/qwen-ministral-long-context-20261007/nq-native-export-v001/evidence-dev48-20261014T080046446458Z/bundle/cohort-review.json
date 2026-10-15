@@ -1,0 +1,27 @@
+{
+  "reviewed_at": "2026-10-14T07:57:05.910564+00:00",
+  "approved_for_native_dev": true,
+  "grouping_result_sha256": "484d218969d74b63d132d985a5796c2d5cd074f8ddf71ce93cc04c505de5fe85",
+  "grouping_protocol_sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c",
+  "input_database_sha256": "502b58dee33065f8478371d350ed6cce43e16c1bd3b1fa8aef9b9d38349e0105",
+  "input_bindings_sha256": "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b",
+  "model_outcomes_seen": false,
+  "scientific_success_claimed": false,
+  "final_model_cases_admitted": false,
+  "limitations": [
+    "Exact grouping over observed identity and full-document hashed shingle sets at Jaccard>=0.8; not exhaustive semantic equivalence.",
+    "64-bit shingle-hash collisions can alter Jaccard in either direction.",
+    "No external redirect resolution performed.",
+    "Independent completion review verifies retained edges/partition/allocator, not a fresh full-corpus shingle recomputation."
+  ],
+  "cohort": "strict_support",
+  "dev_per_budget": 24,
+  "final_reserved_per_budget": 64,
+  "eligible_document_components": {
+    "16384": 583,
+    "32768": 137
+  },
+  "selection": "Existing deterministic witness; lexicographically smallest eligible original ID per component/budget; no model-outcome selection.",
+  "native_quality_admitted": false,
+  "adoption": "Adopt strict_support for development prerequisite only; freeze DEV/FINAL document reservations before any model output. Final model evaluation requires subsequent unchanged quality/selection gates."
+}

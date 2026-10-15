@@ -1,0 +1,7 @@
+{
+  "action": "cpu",
+  "stamp": "20261014T081238292423Z",
+  "deployment_sha256": "f3bcb22c2fbf5440fd0f2fdb3d6b63b3d6c8ffde13cf4f324716ed331ca25b1c",
+  "directory": null,
+  "binding_directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-20261014T081202094539Z"
+}

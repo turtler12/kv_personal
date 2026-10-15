@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-14T16:23:07.044067+00:00",
+  "status": "ready-for-immutable-deployment-and-cpu-only-preflight",
+  "source_sha256": "e9436c223342b82e569830a7917f6bc15b39f13b392f848eed65d9817fca7063",
+  "operator_sha256": "f2fbde2efcacab5583fbe648d3eddc584d60d70d49a2104be6136b5a7e84b93d",
+  "deployment_sha256": "d83c80b29701e1bbf26722df4042c5425b73a6c0b390e3f18ed536b97456e3c7",
+  "archive_sha256": "126791dcd7872bfcf8addac9b0285a3c33a68fcdb487f09385261ebf6aed1d00",
+  "checks": [
+    "root inspected failure-handler-only diff against preserved prereview source",
+    "root inspected operator dependency reuse, bound assets, CPU rederivation and GPU four-lock supervisor",
+    "independent operator reviewer no must-fix, 11 read-only tests passed",
+    "author 84 combined tests passed, 21 operator tests",
+    "root transport local and remote syntax plus package byte hashes verified"
+  ],
+  "limitations": [
+    "real 48-case tokenizer fit not yet executed",
+    "no model quality evidence for new prompt",
+    "GPU admission waits for completed v008 paired comparison"
+  ],
+  "scientific_gates_changed": false,
+  "final_outcomes_used": false
+}

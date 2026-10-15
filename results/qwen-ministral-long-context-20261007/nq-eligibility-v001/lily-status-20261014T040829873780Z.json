@@ -1,0 +1,292 @@
+{
+  "time": "20261014T040829873780Z",
+  "action": "status",
+  "returncode": 0,
+  "stderr": "",
+  "config": {
+    "action": "status",
+    "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001",
+    "attempt": "pilot-20261014T040800759301Z"
+  },
+  "result": {
+    "time": 1791950911.0918658,
+    "attempt": "pilot-20261014T040800759301Z",
+    "live_auditors": [
+      {
+        "pid": 75807,
+        "args": [
+          "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+          "-u",
+          "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit_full_documents.py",
+          "--stage",
+          "pilot",
+          "--work-dir",
+          "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001",
+          "--manifest",
+          "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/hf-pinned-dev-object-manifest.json",
+          "--source",
+          "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+          "--target",
+          "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+          "--campaign-source",
+          "/home/ubuntu/qwen-ministral-long-context-20261007/src-v006"
+        ]
+      }
+    ],
+    "supervisor": {
+      "stage": "running",
+      "worker_pid": 75807,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit_full_documents.py",
+        "--stage",
+        "pilot",
+        "--work-dir",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001",
+        "--manifest",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/hf-pinned-dev-object-manifest.json",
+        "--source",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--campaign-source",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/src-v006"
+      ],
+      "time": 1791950882.0092092,
+      "supervisor_pid": 75806,
+      "cpu_only": true
+    },
+    "terminal": null,
+    "summary": null,
+    "policy": {
+      "adapter_sha256": {
+        "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+        "tokenization.py": "ac145c0598b6a6b8323001cd411df996e7fb74f89338399a32fc5335351f4412"
+      },
+      "fixed_provisional_prompt": "\n\nQuestion: {question}\nReturn exactly one JSON object and no other text. For short answer spans, use {\"kind\":\"spans\",\"spans\":[{\"quote\":\"exact displayed text\",\"occurrence\":0}]}. Each quote must copy displayed text exactly and begin and end at complete visible document token boundaries. The occurrence is zero-based among exact boundary-aligned matches, ordered left to right. Include every required span. Do not normalize or repair the quoted text. For a yes/no answer use {\"kind\":\"yes_no\",\"answer\":\"YES\"} or {\"kind\":\"yes_no\",\"answer\":\"NO\"}. If no answer is supported, use {\"kind\":\"abstain\"}.",
+      "framing": "separately encoded complete document and query, pinned front/back",
+      "limits": {
+        "address_space_bytes": 8589934592,
+        "cpu_threads": 2,
+        "cumulative_seconds": 7200,
+        "disk_bytes": 8589934592,
+        "download_bytes": 2147483648,
+        "pilot_records": 200,
+        "pilot_seconds": 600,
+        "rss_bytes": 8589934592
+      },
+      "long_markup_boundary_ambiguity_reported": true,
+      "manifest_sha256": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+      "minimum_nonempty_short_span_annotations": 2,
+      "no_final_split": true,
+      "no_model_outcomes": true,
+      "no_padding": true,
+      "no_truncation": true,
+      "no_windows": true,
+      "official_token_and_byte_coordinates_preserved": true,
+      "operator_sha256": "0f2173a5f1a33484112543fc66d7ed63f6546061b817dd9ea18dc4598e185166",
+      "planned_metric": "official short-answer fixed-decision recall on >=2 extractive annotation cohort; no optimized confidence threshold",
+      "postprocessing": "same document-assisted adapter for all arms; document+sidecar+prediction only, never gold",
+      "reserve": 256,
+      "scoring_status": "provisional exact quote+occurrence adapter not yet validated; not generated-text EM",
+      "serialization": "all non-HTML official NQ tokens, unchanged surfaces, joined by one ASCII space",
+      "serialization_is_official_html": false,
+      "short_markup_boundary_ambiguity_excluded": true,
+      "source_limit": 40960,
+      "target_budgets": [
+        16384,
+        32768
+      ],
+      "tokenizer_identity": {
+        "assets_sha256": {
+          "source": {
+            "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+            "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+            "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+            "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+            "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+            "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+            "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          },
+          "target": {
+            "SYSTEM_PROMPT.txt": "df30b6d8d0124f1f905c030be0c820a4720d7361d7c3b18d6542e58a5c0c0446",
+            "chat_template.jinja": "6cc0f8c0cfbafcfd8b146d60e947a1b2511ace4db907b0a73f6a474d04bdca9b",
+            "config.json": "b1897778395bb1795489a048ebde2e6d216eee21014ce9c18193d15f097454a6",
+            "generation_config.json": "e0923390059f84a9180b00e5501778acc45ea9856cd7f2fd68208b360927c677",
+            "model.safetensors.index.json": "50d07948f11d89b5eddc5fb21485484555376c0627a9537b37f3f17cc9f5a103",
+            "params.json": "b2fc120fee26653d0aa07052122793f86750db9c12b6e11bcf7dfb36440da077",
+            "processor_config.json": "ece2373c2ae391bce18785a1810543bc6173a1f28b6767cffab2c35dbea5f002",
+            "special_tokens_map.json": "486a0ad6c426d698f63d5332a78923f0529789f6f0a32fbc86433cd7dcc14693",
+            "tekken.json": "e29d19ea32eb7e26e6c0572d57cb7f9eca0f4420e0e0fe6ae1cf3be94da1c0d6",
+            "tokenizer.json": "577575622324b2e099e2648be26bdeb5e5815ffe66d7004e9e3ddbf421db6bf1",
+            "tokenizer_config.json": "f3a437d1214f6b61c8eae19d1256b0ebbf567793f6dcc1f63f4a30b829f85235"
+          }
+        },
+        "classes": {
+          "source": "Qwen2Tokenizer",
+          "target": "MistralCommonBackend"
+        },
+        "framing": {
+          "source": {
+            "back": [
+              151645,
+              198,
+              151644,
+              77091,
+              198,
+              151667,
+              271,
+              151668,
+              271
+            ],
+            "front": [
+              151644,
+              872,
+              198
+            ],
+            "thinking_disabled": true
+          },
+          "target": {
+            "back": [
+              4
+            ],
+            "front": [
+              1,
+              3
+            ],
+            "thinking_disabled": false
+          }
+        },
+        "normalizers": {
+          "source": "NFC()",
+          "target": "None"
+        },
+        "packages": {
+          "mistral-common": "1.12.0",
+          "psutil": "7.2.2",
+          "pyarrow": "25.0.1",
+          "tokenizers": "0.22.2",
+          "transformers": "5.0.0"
+        },
+        "paths": {
+          "source": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+          "target": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85"
+        }
+      },
+      "total_band_inclusive": [
+        0.9,
+        1.0
+      ],
+      "version": "nq-whole-visible-v001",
+      "yes_no_reported_separately": true
+    },
+    "objects_receipt": {
+      "manifest_sha256": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+      "files": [
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00000-of-00007.parquet",
+          "bytes": 185560593,
+          "observed_sha256": "348fb27f787e68e1c6389d0fdc3453a41fc66321ec30a2f3c451f1ef82d07c20",
+          "expected_content_sha256_from_lfs": "348fb27f787e68e1c6389d0fdc3453a41fc66321ec30a2f3c451f1ef82d07c20",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00001-of-00007.parquet",
+          "bytes": 197099510,
+          "observed_sha256": "5be65bc20b859c5ca6041043507fbc8f34224192a70e5e767dcb2876f04468a4",
+          "expected_content_sha256_from_lfs": "5be65bc20b859c5ca6041043507fbc8f34224192a70e5e767dcb2876f04468a4",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00002-of-00007.parquet",
+          "bytes": 190921063,
+          "observed_sha256": "d639409b817ceceacf3b2538fed27065ff296793c158707e9e07f3ab2f737a9d",
+          "expected_content_sha256_from_lfs": "d639409b817ceceacf3b2538fed27065ff296793c158707e9e07f3ab2f737a9d",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00003-of-00007.parquet",
+          "bytes": 191104999,
+          "observed_sha256": "4d1df3bea63e9bb567bdf3b87e8955b947f8c6f998bded0840c01bb9a13968bc",
+          "expected_content_sha256_from_lfs": "4d1df3bea63e9bb567bdf3b87e8955b947f8c6f998bded0840c01bb9a13968bc",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00004-of-00007.parquet",
+          "bytes": 192525840,
+          "observed_sha256": "40781760176ff93afc84fb5dba1239f46a082aa2edc0e7dd4fad1a34f38435e0",
+          "expected_content_sha256_from_lfs": "40781760176ff93afc84fb5dba1239f46a082aa2edc0e7dd4fad1a34f38435e0",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00005-of-00007.parquet",
+          "bytes": 190204549,
+          "observed_sha256": "3988c0d16f6b014348be130ef20ce324cf2b9bbafbddee96ad78a37e52e8903f",
+          "expected_content_sha256_from_lfs": "3988c0d16f6b014348be130ef20ce324cf2b9bbafbddee96ad78a37e52e8903f",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00006-of-00007.parquet",
+          "bytes": 189709804,
+          "observed_sha256": "b3153de2b44df02e0f0a5eac8d82499ef175f99026e8e4dc30e55f4e3b22e725",
+          "expected_content_sha256_from_lfs": "b3153de2b44df02e0f0a5eac8d82499ef175f99026e8e4dc30e55f4e3b22e725",
+          "verified": true
+        }
+      ],
+      "all_seven_lfs_hashes_verified": true
+    },
+    "requested_stage": "pilot",
+    "shared_work_receipts_current": {
+      "terminal": false,
+      "summary": false
+    },
+    "work_files_sha256": {
+      "audit-policy.json": "3bb0d0ff53a88920efcf60d8b92197bd6f30d703fd87362d89413cd1e3856cb9",
+      "dataset-object-manifest.json": "2b3d27f7e878a6fccedf5e0a5aecb6bdf611b3e624c6b004400b68d7a185acdf"
+    },
+    "supervisor_status_sha256": "7eccc7ba6f8b80f7bfd364bb63052066c45e5b4d57fc07a28e76c6ad8f93e47b",
+    "worker.log": "",
+    "supervisor.log": "",
+    "state": {
+      "policy_sha256": "3bb0d0ff53a88920efcf60d8b92197bd6f30d703fd87362d89413cd1e3856cb9",
+      "charged_download_bytes": 1337126358,
+      "active_seconds": 28.95821468695067,
+      "cursor": [
+        0,
+        30
+      ]
+    },
+    "record_count": 30,
+    "objects": [
+      {
+        "name": "validation-00005-of-00007.parquet",
+        "size": 190204549
+      },
+      {
+        "name": "validation-00000-of-00007.parquet",
+        "size": 185560593
+      },
+      {
+        "name": "validation-00006-of-00007.parquet",
+        "size": 189709804
+      },
+      {
+        "name": "validation-00003-of-00007.parquet",
+        "size": 191104999
+      },
+      {
+        "name": "validation-00001-of-00007.parquet",
+        "size": 197099510
+      },
+      {
+        "name": "validation-00004-of-00007.parquet",
+        "size": 192525840
+      },
+      {
+        "name": "validation-00002-of-00007.parquet",
+        "size": 190921063
+      }
+    ]
+  }
+}

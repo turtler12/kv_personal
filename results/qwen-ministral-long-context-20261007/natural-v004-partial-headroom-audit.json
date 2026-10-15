@@ -1,0 +1,46 @@
+{
+  "attempt": "natural-v004-lily-native-headroom-20261014T025340565003Z",
+  "outcome": "failed after27of48cases; all24at16Kcomplete,3of24at32Kpartial",
+  "snapshot": "transfer-lily-snapshot-20261014T025536888792Z.json",
+  "failure": "strict fast-tokenizer decode rejected legitimate declared NFC normalization",
+  "cases_preserved": 27,
+  "16k": {
+    "n": 24,
+    "native_correct": 10,
+    "split_native_correct": 10,
+    "no_context_correct": 8,
+    "native_minus_no_context": 0.08333333333333333,
+    "paired_bootstrap_95pct": [
+      -0.08333333333333333,
+      0.25
+    ],
+    "bootstrap_replicates": 20000,
+    "bootstrap_seed": 20261014,
+    "headroom_gate": 0.15,
+    "headroom_passed": false,
+    "paired_correctness_counts": {
+      "(True, True)": 7,
+      "(False, False)": 13,
+      "(False, True)": 1,
+      "(True, False)": 3
+    },
+    "native_split_greedy_ids_differ": 3,
+    "native_nonterminated": 5,
+    "split_native_nonterminated": 5,
+    "min_first_logit_cosine": 0.9990096688270569,
+    "max_first_logit_abs_error": 0.375,
+    "reconstruction_gate_passed": false
+  },
+  "32k_partial": {
+    "n": 3,
+    "native_correct": 2,
+    "split_native_correct": 2,
+    "no_context_correct": 2,
+    "complete": false
+  },
+  "all_recorded_native_split_ids_identical": false,
+  "final_outcomes_seen": false,
+  "mapped_quality_evaluated": false,
+  "scientific_success": false,
+  "next": "Repair canonical-normalization consumed-boundary mapping; repeat same48nativeDEVcases in separateversion/attempt. Ifheadroomremainsabsent, useanotherpreregisterednaturalDEVbenchmarkbeforefinal, asoriginalPLANrequires."
+}

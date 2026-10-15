@@ -1,0 +1,38 @@
+{
+  "action": "deploy",
+  "stamp": "20261014T183850174679Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "deployed": true,
+    "staging": "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deploy-20261014T183850174679Z",
+    "manifest": {
+      "version": "alignment-collision-v001-deployment-v002",
+      "host": "ubuntu@68.209.73.165",
+      "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v002",
+      "files": {
+        "ALIGNMENT-COLLISION-V001-DIAGNOSTIC-PLAN.md": "2ef028ff0e0b463518acbe8783ad775fdbcd7ad106e47b7cab3b75951f13ea6c",
+        "alignment-collision-diagnostic-v001/design.json": "d17c031e19c4f9ba315cc25d7e333937bd8a221903f2ee0029c54e76a1b58857",
+        "alignment-collision-diagnostic-v001/diagnostic.py": "af11276425bf625022c937a5f5a70b4c28709939bd536f990db06a8c04eced7b",
+        "native_helper.py": "104d54068a411498d74881128f68eb923040872f724db3dbf1f901e9db599b71",
+        "nq-native-candidate-v001/contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+        "nq-native-candidate-v001/harness.py": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+        "operate_collision_lily.py": "85f5279ee94f67c47e03849264098ba9f182f1636002b5b3e8214bf3ebb6c557"
+      },
+      "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+      "native_operator_sha256": "536752d46f51f3ec04d07c1f96b47f85b3001eb02e74b4495254183579fbfbbb",
+      "binding_path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+      "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+      "limits": {
+        "cpu-preflight": [
+          600,
+          8589934592
+        ],
+        "gpu": [
+          1800,
+          68719476736
+        ]
+      }
+    }
+  }
+}

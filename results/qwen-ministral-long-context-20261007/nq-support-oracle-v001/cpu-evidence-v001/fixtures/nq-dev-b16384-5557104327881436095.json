@@ -1,0 +1,402 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "1723629617782570211",
+      "expected_original_token_spans": [
+        [
+          289,
+          290
+        ],
+        [
+          291,
+          296
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"1998\"},{\"occurrence\":0,\"quote\":\"Larry Page and Sergey Brin\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "5557104327881436095",
+        "extractive_annotation_votes": 3,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 3,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "5557104327881436095",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 290,
+              "start_byte": -1,
+              "start_token": 289
+            },
+            {
+              "end_byte": -1,
+              "end_token": 296,
+              "start_byte": -1,
+              "start_token": 291
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "6add2e50e4a0f35d837f6f0cbe16be2b034c267ed09c950dc48f5a46f776ecbd",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "2d052c480f96e595d55ef25e214699ebab947051f75fa750fcfedebb7b42bb9b",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 2,
+              "occurrence": 0,
+              "original_token_span": [
+                289,
+                290
+              ],
+              "quote_sha256": "d54123de468bd42ea00dafbd777f85fe5fa1ff6404d9838c007953c25c92a1c5"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                291,
+                296
+              ],
+              "quote_sha256": "f6bd800cb8be61a3e8efc4e5e617ec3da38918962f2fd2907aac8076bf2d5180"
+            }
+          ],
+          "raw_output_sha256": "1053222a7210502749792c317524e82441b177bc114c3adba20a070d28e77884",
+          "requested_spans": 2,
+          "sidecar_sha256": "751b4bb14cb787ecac83a15b0a598857712193f50a42d427225caefdd38097fa",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "2d052c480f96e595d55ef25e214699ebab947051f75fa750fcfedebb7b42bb9b",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 2,
+            "occurrence": 0,
+            "original_token_span": [
+              289,
+              290
+            ],
+            "quote_sha256": "d54123de468bd42ea00dafbd777f85fe5fa1ff6404d9838c007953c25c92a1c5"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              291,
+              296
+            ],
+            "quote_sha256": "f6bd800cb8be61a3e8efc4e5e617ec3da38918962f2fd2907aac8076bf2d5180"
+          }
+        ],
+        "raw_output_sha256": "1053222a7210502749792c317524e82441b177bc114c3adba20a070d28e77884",
+        "requested_spans": 2,
+        "sidecar_sha256": "751b4bb14cb787ecac83a15b0a598857712193f50a42d427225caefdd38097fa",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            289,
+            290
+          ],
+          [
+            291,
+            296
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "7809242292786151130",
+      "expected_original_token_spans": [
+        [
+          289,
+          290
+        ],
+        [
+          291,
+          293
+        ],
+        [
+          294,
+          296
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"1998\"},{\"occurrence\":0,\"quote\":\"Larry Page\"},{\"occurrence\":0,\"quote\":\"Sergey Brin\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "5557104327881436095",
+        "extractive_annotation_votes": 3,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 3,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "5557104327881436095",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 290,
+              "start_byte": -1,
+              "start_token": 289
+            },
+            {
+              "end_byte": -1,
+              "end_token": 293,
+              "start_byte": -1,
+              "start_token": 291
+            },
+            {
+              "end_byte": -1,
+              "end_token": 296,
+              "start_byte": -1,
+              "start_token": 294
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "6add2e50e4a0f35d837f6f0cbe16be2b034c267ed09c950dc48f5a46f776ecbd",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "2d052c480f96e595d55ef25e214699ebab947051f75fa750fcfedebb7b42bb9b",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 2,
+              "occurrence": 0,
+              "original_token_span": [
+                289,
+                290
+              ],
+              "quote_sha256": "d54123de468bd42ea00dafbd777f85fe5fa1ff6404d9838c007953c25c92a1c5"
+            },
+            {
+              "boundary_aligned_matches": 2,
+              "occurrence": 0,
+              "original_token_span": [
+                291,
+                293
+              ],
+              "quote_sha256": "e68fa963cbe4393282ddba2f360008639f728aa612a5e93cfc57bcef3b398e85"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                294,
+                296
+              ],
+              "quote_sha256": "9e418db45b6b832ed13b9570ffde0b2b12a1276ea2bfdcb57032889f16350f18"
+            }
+          ],
+          "raw_output_sha256": "7ef11c8535aa339405b9a5661b6cb1f638299bf82fb65eb080457644c0ef6d87",
+          "requested_spans": 3,
+          "sidecar_sha256": "751b4bb14cb787ecac83a15b0a598857712193f50a42d427225caefdd38097fa",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "2d052c480f96e595d55ef25e214699ebab947051f75fa750fcfedebb7b42bb9b",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 2,
+            "occurrence": 0,
+            "original_token_span": [
+              289,
+              290
+            ],
+            "quote_sha256": "d54123de468bd42ea00dafbd777f85fe5fa1ff6404d9838c007953c25c92a1c5"
+          },
+          {
+            "boundary_aligned_matches": 2,
+            "occurrence": 0,
+            "original_token_span": [
+              291,
+              293
+            ],
+            "quote_sha256": "e68fa963cbe4393282ddba2f360008639f728aa612a5e93cfc57bcef3b398e85"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              294,
+              296
+            ],
+            "quote_sha256": "9e418db45b6b832ed13b9570ffde0b2b12a1276ea2bfdcb57032889f16350f18"
+          }
+        ],
+        "raw_output_sha256": "7ef11c8535aa339405b9a5661b6cb1f638299bf82fb65eb080457644c0ef6d87",
+        "requested_spans": 3,
+        "sidecar_sha256": "751b4bb14cb787ecac83a15b0a598857712193f50a42d427225caefdd38097fa",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            289,
+            290
+          ],
+          [
+            291,
+            293
+          ],
+          [
+            294,
+            296
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "12037774821896620193",
+      "expected_original_token_spans": [
+        [
+          289,
+          296
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"1998 by Larry Page and Sergey Brin\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "5557104327881436095",
+        "extractive_annotation_votes": 3,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 3,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "5557104327881436095",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 296,
+              "start_byte": -1,
+              "start_token": 289
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "6add2e50e4a0f35d837f6f0cbe16be2b034c267ed09c950dc48f5a46f776ecbd",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "2d052c480f96e595d55ef25e214699ebab947051f75fa750fcfedebb7b42bb9b",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                289,
+                296
+              ],
+              "quote_sha256": "789c09f9b813dd236fe8ff3b5bb773e2214d9a7ca7ebb78ca653f3a2c875e8e5"
+            }
+          ],
+          "raw_output_sha256": "8d68d08e090f09b12d351eed2f5cc22e430d071f4555e0a1f4ba5f6c0435c212",
+          "requested_spans": 1,
+          "sidecar_sha256": "751b4bb14cb787ecac83a15b0a598857712193f50a42d427225caefdd38097fa",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "2d052c480f96e595d55ef25e214699ebab947051f75fa750fcfedebb7b42bb9b",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              289,
+              296
+            ],
+            "quote_sha256": "789c09f9b813dd236fe8ff3b5bb773e2214d9a7ca7ebb78ca653f3a2c875e8e5"
+          }
+        ],
+        "raw_output_sha256": "8d68d08e090f09b12d351eed2f5cc22e430d071f4555e0a1f4ba5f6c0435c212",
+        "requested_spans": 1,
+        "sidecar_sha256": "751b4bb14cb787ecac83a15b0a598857712193f50a42d427225caefdd38097fa",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            289,
+            296
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b16384-5557104327881436095"
+}

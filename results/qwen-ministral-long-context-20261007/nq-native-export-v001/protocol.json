@@ -1,0 +1,43 @@
+{
+  "version": "nq-native-export-v001",
+  "implementation_sha256": {
+    "export_native.py": "5c1ce8af863babba9dd4a09db82808f52d81248446250576b4a9d9aa489c52d1",
+    "run_export.py": "d9c717136f1b529863961c9e4726ff4a2b456762c0a67e29c762e0a490dba8a5",
+    "test_export_native.py": "aa2f3b6bb4e3c81998425bb41dfa3837244033816aa1ba37ab3a070c48782e54"
+  },
+  "parent_bindings": {
+    "../nq-document-grouping-v001/grouping.py": "d704e5fbe64bce3879d3fb8364ccc3102b9ed78c0d7a5d745eaf5ab719b1f748",
+    "../nq-document-grouping-v001/run_audit.py": "5320f8bd0e03d31abe4df0227605e2192bba43f575c89f787fae60f37a762f78",
+    "../nq-prefix-eligibility-v003/audit_prefixes.py": "a070e28bcad7741fed67007d387ba1d26b8970db25edfc2338cad76018e49bc8",
+    "../nq-prefix-eligibility-v003/audit_full_documents.py": "f33b14dac5a387869a72d93732ffbf25951783b334cf03689b79dde5d90a89f2",
+    "../nq-prefix-eligibility-v003/prior-input-failures.json": "06d58de4eb2a9e77761ca319e9fd30cc9498803b48f2e05a91d2717a9a73590a",
+    "../nq-native-candidate-v001/contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+    "../nq-scoring-adapter-v001/prompt.txt": "679012dc5edd7b9fd69840c2beeed8e07ad6ff929713f9f5bb8fd8d195660688",
+    "../nq-scoring-adapter-v001/protocol.json": "4df7c046d8a1f08e00a9452eba397629751a63f32dc65a757cea206f3177df41"
+  },
+  "input_database_sha256": "502b58dee33065f8478371d350ed6cce43e16c1bd3b1fa8aef9b9d38349e0105",
+  "input_inventory_sha256": "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b",
+  "limits": {
+    "cpus": 2,
+    "rss_bytes": 8589934592,
+    "address_space_bytes": 8589934592,
+    "output_disk_bytes": 8589934592,
+    "wall_seconds": 3600,
+    "finalization_reserve_seconds": 120
+  },
+  "cohort": "strict_support",
+  "dev_per_budget": 24,
+  "final_reserved_per_budget": 64,
+  "selection": "exact existing allocation witness; lexicographically smallest eligible original example ID per component/budget",
+  "raw_annotations": "all preserved report.annotations[].original per-annotation HF values; outer container already list-expanded upstream; retain source-row SHA",
+  "nested_short_answers": "lossless ordered transpose of all columns; preserve text, other fields, duplicates and overlap",
+  "prefix": "unchanged original full visible text slice at audited whole-visible-token cutoff; preserve original indices and None HTML sidecar entries",
+  "reviews": "external root-supplied positive grouping and cohort reviews, each hash-bound to exact result/protocol/database/inventory; never synthesized",
+  "independent_review_passed": false,
+  "corpus_export_performed": false,
+  "model_inference_admitted": false,
+  "final_model_cases_emitted": false,
+  "model_work_performed": false,
+  "gpu_work_performed": false,
+  "network_work_performed": false
+}

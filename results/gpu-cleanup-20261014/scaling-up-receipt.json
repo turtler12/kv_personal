@@ -1,0 +1,325 @@
+{
+  "utc": "2026-10-14T19:52:36.651858+00:00",
+  "host": "82-70-210-241",
+  "manifest": {
+    "host": "82-70-210-241",
+    "paths": [
+      "/home/ubuntu/cross-family-long-context-training-20261009",
+      "/home/ubuntu/.cache",
+      "/home/ubuntu/.nv",
+      "/home/ubuntu/.keras",
+      "/tmp/onetriangle-gpu-2.lock",
+      "/tmp/onetriangle-gpu-7.lock",
+      "/tmp/onetriangle-gpu-0.lock",
+      "/tmp/onetriangle-gpu-6.lock",
+      "/tmp/onetriangle-gpu-4.lock",
+      "/tmp/tmpwqyo707t",
+      "/tmp/onetriangle-gpu-5.lock",
+      "/tmp/onetriangle-gpu-1.lock",
+      "/tmp/onetriangle-gpu-3.lock"
+    ],
+    "unmount": null,
+    "preserve": [
+      "/home/ubuntu/.ssh",
+      "/home/ubuntu/.local/pipx",
+      "/home/ubuntu/.jupyter",
+      "provider services",
+      "OS and NVIDIA/CUDA",
+      "all external filesystem data"
+    ],
+    "authorization": "User authorized full cleanup of seven hosts excluding deepseek; this execution restricted to lily/scaling-up."
+  },
+  "disk_before": {
+    "command": [
+      "df",
+      "-B1",
+      "/"
+    ],
+    "exit": 0,
+    "stdout": "Filesystem         1B-blocks         Used     Available Use% Mounted on\n/dev/vda1      6243666210816 201544810496 6042104623104   4% /\n",
+    "stderr": ""
+  },
+  "actions": [
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/cross-family-long-context-training-20261009"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/.cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/.nv"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/.keras"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-2.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-7.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-0.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-6.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-4.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpwqyo707t"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-5.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-1.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-3.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "remaining_allowlisted": [],
+  "disk_after": {
+    "command": [
+      "df",
+      "-B1",
+      "/"
+    ],
+    "exit": 0,
+    "stdout": "Filesystem         1B-blocks        Used     Available Use% Mounted on\n/dev/vda1      6243666210816 26495324160 6217154109440   1% /\n",
+    "stderr": ""
+  },
+  "gpu_first": {
+    "command": [
+      "nvidia-smi",
+      "--query-gpu=index,utilization.gpu,memory.used,memory.total",
+      "--format=csv"
+    ],
+    "exit": 0,
+    "stdout": "index, utilization.gpu [%], memory.used [MiB], memory.total [MiB]\n0, 0 %, 0 MiB, 40960 MiB\n1, 0 %, 0 MiB, 40960 MiB\n2, 0 %, 0 MiB, 40960 MiB\n3, 0 %, 0 MiB, 40960 MiB\n4, 0 %, 0 MiB, 40960 MiB\n5, 0 %, 0 MiB, 40960 MiB\n6, 0 %, 0 MiB, 40960 MiB\n7, 0 %, 0 MiB, 40960 MiB\n",
+    "stderr": ""
+  },
+  "compute_first": {
+    "command": [
+      "nvidia-smi",
+      "--query-compute-apps=pid,process_name",
+      "--format=csv"
+    ],
+    "exit": 0,
+    "stdout": "pid, process_name\n",
+    "stderr": ""
+  },
+  "gpu_second": {
+    "command": [
+      "nvidia-smi",
+      "--query-gpu=index,utilization.gpu,memory.used,memory.total",
+      "--format=csv"
+    ],
+    "exit": 0,
+    "stdout": "index, utilization.gpu [%], memory.used [MiB], memory.total [MiB]\n0, 0 %, 0 MiB, 40960 MiB\n1, 0 %, 0 MiB, 40960 MiB\n2, 0 %, 0 MiB, 40960 MiB\n3, 0 %, 0 MiB, 40960 MiB\n4, 0 %, 0 MiB, 40960 MiB\n5, 0 %, 0 MiB, 40960 MiB\n6, 0 %, 0 MiB, 40960 MiB\n7, 0 %, 0 MiB, 40960 MiB\n",
+    "stderr": ""
+  },
+  "compute_second": {
+    "command": [
+      "nvidia-smi",
+      "--query-compute-apps=pid,process_name",
+      "--format=csv"
+    ],
+    "exit": 0,
+    "stdout": "pid, process_name\n",
+    "stderr": ""
+  },
+  "remaining_home": [
+    ".config",
+    ".ipython",
+    ".profile",
+    ".bashrc",
+    ".jupyter",
+    ".ssh",
+    ".bash_logout",
+    ".sudo_as_admin_successful",
+    ".local"
+  ],
+  "remaining_tmp": [
+    "systemd-private-8417772c5bbd4fc0be299674d46d9a9b-systemd-logind.service-tWUGB9",
+    "tmux-1000",
+    ".ICE-unix",
+    "glances-root.log",
+    ".X11-unix",
+    ".Test-unix",
+    "data.mdb",
+    ".font-unix",
+    "systemd-private-8417772c5bbd4fc0be299674d46d9a9b-chrony.service-n3cEfj",
+    "snap-private-tmp",
+    "systemd-private-8417772c5bbd4fc0be299674d46d9a9b-systemd-resolved.service-FDSWNw",
+    ".XIM-unix",
+    "lock.mdb"
+  ],
+  "processes": {
+    "command": [
+      "ps",
+      "-u",
+      "ubuntu",
+      "-o",
+      "pid,ppid,args"
+    ],
+    "exit": 0,
+    "stdout": "    PID    PPID COMMAND\n   3181       1 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py\n 257218       1 /lib/systemd/systemd --user\n 257219  257218 (sd-pam)\n 257227  257218 /usr/bin/pipewire\n 257228  257218 /usr/bin/pipewire-media-session\n 257247  257218 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only\n 257257  257214 sshd: ubuntu@notty\n 257291  257218 /usr/bin/podman\n 257332  257257 python3 -\n 257381  257332 ps -u ubuntu -o pid,ppid,args\n",
+    "stderr": ""
+  },
+  "provider_services": {
+    "command": [
+      "systemctl",
+      "is-active",
+      "ssh",
+      "lambda-jupyter",
+      "cloudflared",
+      "nvidia-persistenced"
+    ],
+    "exit": 0,
+    "stdout": "active\nactive\nactive\nactive\n",
+    "stderr": ""
+  },
+  "cron": {
+    "command": [
+      "crontab",
+      "-l"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "no crontab for ubuntu\n"
+  },
+  "timers": {
+    "command": [
+      "systemctl",
+      "--user",
+      "list-timers",
+      "--all",
+      "--no-pager"
+    ],
+    "exit": 0,
+    "stdout": "NEXT LEFT LAST PASSED UNIT ACTIVATES\n\n0 timers listed.\n",
+    "stderr": ""
+  },
+  "external_mount": null,
+  "finish_utc": "2026-10-14T19:53:33.417833+00:00"
+}

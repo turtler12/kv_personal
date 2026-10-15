@@ -1,0 +1,35 @@
+{
+  "version": "src-v007",
+  "prepared_at": "2026-10-14T03:37:26.508770+00:00",
+  "destination_host": "ubuntu@68.209.73.165",
+  "destination_directory": "/home/ubuntu/qwen-ministral-long-context-20261007/src-v007",
+  "files": {
+    "experiment.py": "14eb3c7516777b77bf5cf9a76a16a12f408def0aab64d98f90c377e7e0e2eb76",
+    "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+    "tokenization.py": "ac145c0598b6a6b8323001cd411df996e7fb74f89338399a32fc5335351f4412",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b",
+    "run_stage.py": "a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670"
+  },
+  "purpose": "Paired training-only fact-focused cache supervision and a fresh development endpoint panel",
+  "base_version": "src-v006",
+  "changed_files": [
+    "experiment.py"
+  ],
+  "scientific_gates_unchanged": true,
+  "design_sha256": "3d506bfc04177be596521754a59940b3b33128bf1205ab5d028480d6ad744565",
+  "archive": "results/qwen-ministral-long-context-20261007/deployment-bundles/src-v007-lily.tar.gz",
+  "archive_bytes": 34162,
+  "archive_sha256": "204a2948560b4d78eb03d9aee535ba255afda4891a3768a129e2f321d45b3aa7",
+  "deployment_manifest_sha256": "391d6fde3338c8fd945035b1cbf1d804b9cc1e99e3e07f525e7eb20603e8e858",
+  "uploaded": false,
+  "local_validation": {
+    "focused_tests_passed": 48,
+    "independent_focused_tests_passed": 47,
+    "independent_fresh_panel_verified": true,
+    "root_review_passed": true
+  },
+  "checkpoint_exported": false,
+  "models_or_data_included": false
+}

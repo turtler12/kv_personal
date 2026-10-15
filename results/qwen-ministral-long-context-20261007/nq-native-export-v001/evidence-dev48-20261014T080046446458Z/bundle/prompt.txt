@@ -1,0 +1,4 @@
+
+
+Question: {question}
+Return exactly one JSON object and no other text. For short answer spans, use {"kind":"spans","spans":[{"quote":"exact displayed text","occurrence":0}]}. Each quote must copy displayed text exactly and begin and end at complete visible document token boundaries. The occurrence is zero-based among exact boundary-aligned matches, ordered left to right. Include every required span. Do not normalize or repair the quoted text. For a yes/no answer use {"kind":"yes_no","answer":"YES"} or {"kind":"yes_no","answer":"NO"}. If no answer is supported, use {"kind":"abstain"}.

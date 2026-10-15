@@ -1,0 +1,1 @@
+{"fstab_original_line": "10.48.110.164:922ab5ca-3b3f-49ea-a603-43767aef20a2\t/lambda/nfs/lily\tnfs\trw,vers=4,proto=tcp,nconnect=8,comment=cloudconfig\t0\t0", "disabled": true, "daemon_reload_exit": 0, "external_data_deleted": false}

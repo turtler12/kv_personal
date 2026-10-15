@@ -1,0 +1,27 @@
+{
+  "stage": "completed",
+  "supervisor_pid": 87568,
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/operate_prompt_lily.py",
+    "_worker",
+    "--deployment-sha256",
+    "5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2",
+    "--stage",
+    "cpu-preflight",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z"
+  ],
+  "mode": "cpu-preflight",
+  "hard_wall_seconds": 600,
+  "max_group_rss_bytes": 8589934592,
+  "started": 1791998432.897009,
+  "worker_pid": 87570,
+  "worker_pgid": 87570,
+  "returncode": 0,
+  "reason": null,
+  "peak_group_rss_bytes": 1299009536,
+  "elapsed_seconds": 83.90707868000027,
+  "scientific_success": false
+}

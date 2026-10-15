@@ -1,0 +1,36 @@
+{
+  "time": "2026-10-14T08:00:33.059372+00:00",
+  "attempt": "full-20261014T073050068353Z",
+  "complete": true,
+  "independent_reviewer": "qwen64_readiness",
+  "exact_collected_files": 8,
+  "source_records": 7830,
+  "components": 6927,
+  "document_receipts": 7400,
+  "near_duplicate_edges": 455,
+  "observed_identity_edges": 9182,
+  "pilot_reserved_components": 199,
+  "original_errors_preserved_and_quarantined": 7,
+  "eligible_clusters": {
+    "16384": 583,
+    "32768": 137
+  },
+  "dev_per_budget": 24,
+  "reserved_final_per_budget": 64,
+  "dev_final_overlap": 0,
+  "pilot_final_overlap": 0,
+  "input_bytes_unchanged": true,
+  "elapsed_seconds": 1310.1191591169918,
+  "peak_worker_rss_bytes": 130994176,
+  "grouping_result_sha256": "484d218969d74b63d132d985a5796c2d5cd074f8ddf71ce93cc04c505de5fe85",
+  "model_outcomes_seen": false,
+  "scientific_success": false,
+  "limitations": [
+    "Independent completion verifies retainedreceipt/edges/partitions/allocator without rereading allfulltextshingles.",
+    "Exactcompletejoin over64bit hashsets withcollisionrisk; observedidentitiesonly/noexternalredirectlookup."
+  ],
+  "root_reviews": {
+    "grouping-review.json": "d6c5cec532f7520236760dd5e020f61bf4e3d291aa588b01034260e466a1d2f8",
+    "cohort-review.json": "a674ec792105151857bd74c75dedc8057dbd4101b1933abb9bdc9d962710b829"
+  }
+}

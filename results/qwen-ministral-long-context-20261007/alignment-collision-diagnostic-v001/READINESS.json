@@ -1,0 +1,47 @@
+{
+  "status": "local_cpu_verified_pending_independent_review_and_gpu_feasibility",
+  "files": {
+    "diagnostic.py": "af11276425bf625022c937a5f5a70b4c28709939bd536f990db06a8c04eced7b",
+    "test_diagnostic.py": "333a28effd42f8b5c24c1251963cc3d75c96547da764e6eb67ffff19284c716a",
+    "READINESS.md": "ab5d27ee38a738a5de3d9dcc6b80959ec982345cd79d5b8da337292e4c280ef6"
+  },
+  "plan_sha256": "2ef028ff0e0b463518acbe8783ad775fdbcd7ad106e47b7cab3b75951f13ea6c",
+  "design_sha256": "d17c031e19c4f9ba315cc25d7e333937bd8a221903f2ee0029c54e76a1b58857",
+  "tests": {
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 4.2,
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/test_diagnostic.py"
+  },
+  "ruff": "passed",
+  "syntax": "passed",
+  "gpu_work": false,
+  "remote_actions": false,
+  "pretrained_weights_loaded": false,
+  "source_model_loaded": false,
+  "scientific_success": false,
+  "io_repair": {
+    "prior_source_sha256": "017ea2ee2ab03b01f5289afea3d97847cfa2c9cee79e0e9c40245315737ec5f9",
+    "actual_trace_artifact_format": "torch-save-greedy-forced-events-v1",
+    "full_observations_preserved": true,
+    "consistency_checked_before_compaction": true,
+    "prior_version_preserved": true
+  },
+  "artifact_cap_repair": {
+    "serialization_only": true,
+    "prior_source_sha256": "a0030197e048c6c07077461bc028d9b7be30042e056b1cae1952869e879e4e8a",
+    "removed_field": "means_fp32",
+    "retained_fields": [
+      "native_rows",
+      "means_bf16",
+      "group_indices",
+      "target_positions"
+    ],
+    "fp32_computation_unchanged": true,
+    "independent_recomputation_test_passed": true,
+    "root_observed_panel_prior_tensor_floor_bytes": 17352949760,
+    "root_observed_panel_new_tensor_floor_bytes": 10464460800,
+    "remaining_overheads_not_in_floor": true
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "action": "gpu",
+  "stamp": "20261014T080627819392Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "attempt": "mapper-gradient-v001-lily-gpu-20261014T080627819392Z",
+    "mode": "gpu",
+    "stage": "supervisor-started",
+    "host": "ubuntu@68.209.73.165",
+    "deployment_sha256": "76ff519b707746252c96e7263ea8a1844be01c8fde0b9f302f62a4c24c625ff8",
+    "original_bindings_sha256": "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+    "supervisor_pid": 81035,
+    "time": 1791965188.9327514,
+    "gpu_admission": {
+      "gpus": {
+        "0": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60",
+        "1": "GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d"
+      },
+      "compute_processes": []
+    },
+    "locks": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/campaign-supervisor.lock",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock",
+      "/tmp/onetriangle-gpu-0.lock",
+      "/tmp/onetriangle-gpu-1.lock"
+    ],
+    "mem_available_bytes": 466945531904,
+    "worker_command": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/worker.py",
+      "gpu",
+      "--bindings",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/gpu-bindings.json",
+      "--bindings-sha256",
+      "c0e0896ebf55665827c9cd889ff987c1e2151f8778bd46e07e8fd931bc6d7095",
+      "--protocol-sha256",
+      "6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931",
+      "--output",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/result"
+    ],
+    "bindings_sha256": "c0e0896ebf55665827c9cd889ff987c1e2151f8778bd46e07e8fd931bc6d7095"
+  }
+}

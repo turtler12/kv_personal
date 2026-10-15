@@ -1,0 +1,133 @@
+{
+  "format": "collision-native-rows-and-bf16-means-v002",
+  "target_geometry": {
+    "num_hidden_layers": 40,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "vocab_size": 131072
+  },
+  "repeats": 2,
+  "kv_kinds": 2,
+  "arms": 3,
+  "bf16_bytes": 2,
+  "logit_dtype_bytes": 4,
+  "cases": [
+    {
+      "case_id": "dev-b16384-lookup-00036-E29572684E",
+      "native_collision_rows": 1421,
+      "collision_groups": 697,
+      "native_rows_bytes": 465633280,
+      "projected_bf16_means_bytes": 228392960,
+      "first_and_forced_logits_bytes": 44040192,
+      "removed_redundant_fp32_means_bytes": 456785920
+    },
+    {
+      "case_id": "dev-b16384-composition-00037-B06FDCCDC6",
+      "native_collision_rows": 1507,
+      "collision_groups": 739,
+      "native_rows_bytes": 493813760,
+      "projected_bf16_means_bytes": 242155520,
+      "first_and_forced_logits_bytes": 47185920,
+      "removed_redundant_fp32_means_bytes": 484311040
+    },
+    {
+      "case_id": "dev-b16384-prose-00038-43837C78A6",
+      "native_collision_rows": 626,
+      "collision_groups": 308,
+      "native_rows_bytes": 205127680,
+      "projected_bf16_means_bytes": 100925440,
+      "first_and_forced_logits_bytes": 31457280,
+      "removed_redundant_fp32_means_bytes": 201850880
+    },
+    {
+      "case_id": "dev-b16384-lookup-00039-C7FF7F4386",
+      "native_collision_rows": 1444,
+      "collision_groups": 704,
+      "native_rows_bytes": 473169920,
+      "projected_bf16_means_bytes": 230686720,
+      "first_and_forced_logits_bytes": 44040192,
+      "removed_redundant_fp32_means_bytes": 461373440
+    },
+    {
+      "case_id": "dev-b16384-composition-00040-77DEB65961",
+      "native_collision_rows": 1462,
+      "collision_groups": 720,
+      "native_rows_bytes": 479068160,
+      "projected_bf16_means_bytes": 235929600,
+      "first_and_forced_logits_bytes": 40894464,
+      "removed_redundant_fp32_means_bytes": 471859200
+    },
+    {
+      "case_id": "dev-b16384-prose-00041-5DC84E443C",
+      "native_collision_rows": 647,
+      "collision_groups": 319,
+      "native_rows_bytes": 212008960,
+      "projected_bf16_means_bytes": 104529920,
+      "first_and_forced_logits_bytes": 31457280,
+      "removed_redundant_fp32_means_bytes": 209059840
+    },
+    {
+      "case_id": "dev-b32768-lookup-00036-433ABAE0E9",
+      "native_collision_rows": 2908,
+      "collision_groups": 1425,
+      "native_rows_bytes": 952893440,
+      "projected_bf16_means_bytes": 466944000,
+      "first_and_forced_logits_bytes": 47185920,
+      "removed_redundant_fp32_means_bytes": 933888000
+    },
+    {
+      "case_id": "dev-b32768-composition-00037-759C3BF45D",
+      "native_collision_rows": 2983,
+      "collision_groups": 1465,
+      "native_rows_bytes": 977469440,
+      "projected_bf16_means_bytes": 480051200,
+      "first_and_forced_logits_bytes": 47185920,
+      "removed_redundant_fp32_means_bytes": 960102400
+    },
+    {
+      "case_id": "dev-b32768-prose-00038-8BF1F4CB60",
+      "native_collision_rows": 1294,
+      "collision_groups": 637,
+      "native_rows_bytes": 424017920,
+      "projected_bf16_means_bytes": 208732160,
+      "first_and_forced_logits_bytes": 31457280,
+      "removed_redundant_fp32_means_bytes": 417464320
+    },
+    {
+      "case_id": "dev-b32768-lookup-00039-DB8596F23A",
+      "native_collision_rows": 2876,
+      "collision_groups": 1408,
+      "native_rows_bytes": 942407680,
+      "projected_bf16_means_bytes": 461373440,
+      "first_and_forced_logits_bytes": 47185920,
+      "removed_redundant_fp32_means_bytes": 922746880
+    },
+    {
+      "case_id": "dev-b32768-composition-00040-D617794351",
+      "native_collision_rows": 2939,
+      "collision_groups": 1441,
+      "native_rows_bytes": 963051520,
+      "projected_bf16_means_bytes": 472186880,
+      "first_and_forced_logits_bytes": 44040192,
+      "removed_redundant_fp32_means_bytes": 944373760
+    },
+    {
+      "case_id": "dev-b32768-prose-00041-AF40440C28",
+      "native_collision_rows": 1317,
+      "collision_groups": 648,
+      "native_rows_bytes": 431554560,
+      "projected_bf16_means_bytes": 212336640,
+      "first_and_forced_logits_bytes": 31457280,
+      "removed_redundant_fp32_means_bytes": 424673280
+    }
+  ],
+  "required_tensor_bytes": 10952048640,
+  "overhead_reserve_bytes": 2147483648,
+  "required_with_reserve_bytes": 13099532288,
+  "limit_bytes": 17179869184,
+  "fits": true,
+  "old_layout_tensor_bytes": 17840537600,
+  "input_derivation_path": "results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183116822721Z/result/derivation.json",
+  "input_derivation_sha256": "1764814dbbcbea3fe74f9b0336a07ded2804f4806d93d1650c5dd204ec0f54b3",
+  "basis": "existing CPU-only token evidence; not a new CPU preflight or GPU authorization"
+}

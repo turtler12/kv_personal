@@ -1,0 +1,17 @@
+{
+  "host": "ubuntu@68.209.73.165",
+  "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/src-v005",
+  "installed_at": 1791947025.83269,
+  "archive_sha256": "520282b6d255cc51ca6c51d6d2eeb258a4ecd4b75442741a02805a55861c89e8",
+  "files": {
+    "experiment.py": "4c0198735b97aa9535a6d06ca0bfd64107dd04fa946c47a8328fc410aa167993",
+    "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+    "tokenization.py": "ff3549a24549bcc3e453e50306bdbd8f75b73708707ec8d666e4405dcba3efc8",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b",
+    "run_stage.py": "a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670"
+  },
+  "uploaded": true,
+  "gpu_job_launched": false
+}

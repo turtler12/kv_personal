@@ -1,0 +1,64 @@
+{
+  "time": "20261014T042222076913Z",
+  "action": "launch",
+  "returncode": 0,
+  "stderr": "",
+  "config": {
+    "action": "launch",
+    "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002",
+    "stage": "full",
+    "attempt": "full-20261014T042222076913Z",
+    "expected": {
+      "audit_full_documents.py": "f33b14dac5a387869a72d93732ffbf25951783b334cf03689b79dde5d90a89f2",
+      "hf-pinned-dev-object-manifest.json": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+      "cpu_supervisor.py": "67199c2f297816b8d9f6cd2c96614f88da5e442587796e4f62745b03b618bbde"
+    },
+    "pilot_review_sha256": "c5732fd1fb7b0ff5ebff82a111b3087c09ce40f8612604ac59dbf242b7091b9c",
+    "command": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit_full_documents.py",
+      "--stage",
+      "full",
+      "--work-dir",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001",
+      "--manifest",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/hf-pinned-dev-object-manifest.json",
+      "--source",
+      "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+      "--target",
+      "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+      "--campaign-source",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/src-v006"
+    ]
+  },
+  "result": {
+    "time": 1791951743.1939027,
+    "stage": "supervisor-started",
+    "supervisor_pid": 76558,
+    "attempt": "full-20261014T042222076913Z",
+    "command": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit_full_documents.py",
+      "--stage",
+      "full",
+      "--work-dir",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001",
+      "--manifest",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/hf-pinned-dev-object-manifest.json",
+      "--source",
+      "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+      "--target",
+      "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+      "--campaign-source",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/src-v006"
+    ],
+    "cpu_only": true,
+    "files": {
+      "audit_full_documents.py": "f33b14dac5a387869a72d93732ffbf25951783b334cf03689b79dde5d90a89f2",
+      "hf-pinned-dev-object-manifest.json": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+      "cpu_supervisor.py": "67199c2f297816b8d9f6cd2c96614f88da5e442587796e4f62745b03b618bbde"
+    }
+  }
+}

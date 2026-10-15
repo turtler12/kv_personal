@@ -1,0 +1,71 @@
+{
+  "action": "status",
+  "stamp": "20261014T162849514510Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z",
+    "time": "2026-10-14T16:28:50.465246+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "7163f8fc7df1cee9935aeb7898c5570bfc7df8f4157c2b85ed396241e41051a7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T162849514510Z/launch-receipt.json"
+      },
+      "result/dev-cases.jsonl": {
+        "sha256": "82c5d80aa68d6aff2c1a00323be43b49e8ca7e33020e1d810e08510e551fe04f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T162849514510Z/result/dev-cases.jsonl"
+      },
+      "result/dev-rows.jsonl": {
+        "sha256": "a394cdb8cc1f7d0af56c8f13235a335ec182771a9db0df14e86bd51e5f7e9b60",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T162849514510Z/result/dev-rows.jsonl"
+      },
+      "result/manifest.json": {
+        "sha256": "ca0916dbe8a019f2ac3541c8582e19ee163c16603aaea80fa8abba4a6b5aa143",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T162849514510Z/result/manifest.json"
+      },
+      "result/status.json": {
+        "sha256": "3484df532b7a2d8b0a7a5994930aba23a9af584db95c77092187965d0b301c0e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T162849514510Z/result/status.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "39f86c3a5317f1bf3c17e90a3a656ef9c5a1ddb20cfa8c6e3084c6d63f047b6a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T162849514510Z/supervisor-status.json"
+      },
+      "worker-receipt.json": {
+        "sha256": "e1ad07dd8872c5ef779f6f9c8d5676aceefec2f566e0675cdf74a9a4be820315",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T162849514510Z/worker-receipt.json"
+      }
+    },
+    "status": {
+      "stage": "running",
+      "supervisor_pid": 86881,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/operate_norm_balanced_v008_training_lily.py",
+        "_worker",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z",
+        "--stage",
+        "evaluate_treatment",
+        "--deployment-sha256",
+        "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+        "--operator-sha256",
+        "905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52",
+        "--preflight-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z",
+        "--training-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 3600,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791994531.2129638,
+      "worker_pid": 86882,
+      "worker_pgid": 86882
+    },
+    "worker.log": "ed\": false, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 14, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00049-062405718F\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 15, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00050-F409F3FC0E\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 16, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00051-CF84B634DD\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 17, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00052-C5E203F696\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 18, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00053-1F10B41D78\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 19, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00054-5F2C4EF410\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 20, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00055-BEB2171EF9\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 21, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00056-332A69BB1C\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 22, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00057-9D4352D00C\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 23, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00058-443BF6C840\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 24, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00059-C3B29425F7\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 25, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00036-433ABAE0E9\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 26, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00037-759C3BF45D\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 27, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00038-8BF1F4CB60\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 28, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00039-DB8596F23A\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 29, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00040-D617794351\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 30, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00041-AF40440C28\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 31, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00042-74813DE424\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 32, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00043-3EB8068091\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 33, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00044-30A3D0845D\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 34, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00045-89AC18DCD0\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 35, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00046-B4E2D03778\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 36, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00047-0B30E02638\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 37, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00048-59AE380DB9\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 38, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00049-95E0FC64E7\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 39, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00050-0B8007E88F\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 40, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00051-644206979C\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 41, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00052-4068773AB2\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 42, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00053-711F5F8B31\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 43, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00054-626EE2EF11\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 44, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00055-7FD20C92E0\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n",
+    "supervisor.log": "",
+    "worker_cmdline": "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python -u /home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/operate_norm_balanced_v008_training_lily.py _worker --directory /home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z --stage evaluate_treatment --deployment-sha256 5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695 --operator-sha256 905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52 --preflight-directory /home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z --training-directory /home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z "
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-14T04:21:55.725462+00:00",
+  "resume_approved": true,
+  "pilot_attempt": "pilot-20261014T042032347430Z",
+  "pilot_supervisor_returncode": 0,
+  "pilot_supervisor_sha256": "525f1951f4051cdd0d69214989ef00b64285e472ba329b2adda8a413635afa9a",
+  "files": {
+    "audit_full_documents.py": "f33b14dac5a387869a72d93732ffbf25951783b334cf03689b79dde5d90a89f2",
+    "hf-pinned-dev-object-manifest.json": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+    "cpu_supervisor.py": "67199c2f297816b8d9f6cd2c96614f88da5e442587796e4f62745b03b618bbde"
+  },
+  "work_files_sha256": {
+    "terminal-status.json": "a297beb40f430626ef4516304657f4cbfb4a6e8598907fa49c0342a0ebb53322",
+    "audit-policy.json": "76c04b2dc7d5f855297173437af5902c800320f6c68963c58db1bf2225dbac1d",
+    "dev-full-document-eligibility.json": "8fa8e28c193c1da91a05b4528073840562e52a073ea8b65dd50e645c5be4671e",
+    "dataset-object-manifest.json": "46c2b0e2e05bf433c1ca0d352cf8587106015b791dd559c897a49d44615ec21b"
+  },
+  "snapshot": "lily-status-20261014T042128673889Z.json",
+  "snapshot_sha256": "4dd54b9107cfc25b66d05e6cf0500159b6203df3411a1525f4a962d494dd57f2",
+  "review": {
+    "all_seven_full_file_hashes_verified": true,
+    "scanned_records": 200,
+    "record_integrity_errors": 0,
+    "original_span_lists_preserved": true,
+    "v001_failures_resolved_without_changing_eligibility_gates": true,
+    "provisional_unique_document_clusters": {
+      "16384": 3,
+      "32768": 2
+    },
+    "no_model_outcomes": true,
+    "full_scan_resource_limits_unchanged": true,
+    "full_scan_does_not_establish_disjointness_or_model_readiness": true
+  },
+  "next": "Resume remaining records under the same policy and cumulative two-hour resource cap. Retain all records/exclusions; review near duplicates and exact scoring adapter before any model pilot/final split."
+}

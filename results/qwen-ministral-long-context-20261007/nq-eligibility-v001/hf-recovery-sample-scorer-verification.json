@@ -1,0 +1,27 @@
+{
+  "created_at_utc": "2026-10-14T03:34:39.219109+00:00",
+  "sample_row_index": 0,
+  "example_id": "-5501481664893105662",
+  "snapshot_revision": "e8103d566bef4154c2c12b17c6095ec5275840cc",
+  "row_sample_complete": true,
+  "html_characters": 322471,
+  "html_utf8_bytes": 323902,
+  "document_tokens": 12714,
+  "annotations": 5,
+  "non_null_evidence_spans_checked": 4,
+  "id_roundtrip_exact": true,
+  "annotation_offsets_match_document_token_boundaries": true,
+  "official_scorer_revision": "fb26a3073b1fe636c97302890a27b491d6530130",
+  "scorer_tests": {
+    "unchanged_gold_span_set_accepted": true,
+    "unchanged_gold_long_span_accepted": true,
+    "corrupted_short_span_rejected": true
+  },
+  "model_outcome": false,
+  "limitations": [
+    "one predetermined sample row only",
+    "no comparison against inaccessible original GCS record",
+    "HF sample pinned by x-revision response header; full-file checksums not locally verified",
+    "schema roundtrip is not a model accuracy result"
+  ]
+}

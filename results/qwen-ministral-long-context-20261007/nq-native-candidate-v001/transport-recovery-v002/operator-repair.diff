@@ -1,0 +1,92 @@
+--- preserved-v001
++++ reviewed-v002
+@@ -19,7 +19,7 @@
+ 
+ ROOT = "/home/ubuntu/qwen-ministral-long-context-20261007"
+ VERSION = "nq-native-candidate-v001"
+-DEPLOYMENT_NAME = "nq-native-operator-v001"
++DEPLOYMENT_NAME = "nq-native-operator-v002"
+ HOST = "ubuntu@68.209.73.165"
+ PLAN_SHA = "b704c456ad1bb1880017a3b41060545f209bfb14df17a8d201d9c8115e61a431"
+ MANIFEST_SHA = "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112"
+@@ -441,6 +441,50 @@
+     )
+ 
+ 
++def certify_tokenizer_identity(source, target, binding):
++    """Certify actual local assets before filling TF5's missing informational path."""
++    require(
++        binding["source_path"] == SOURCE and binding["target_path"] == TARGET,
++        "tokenizer binding snapshot paths differ",
++    )
++    require(
++        getattr(source, "name_or_path", None) == SOURCE,
++        "source tokenizer snapshot identity differs",
++    )
++    original_name = getattr(target, "name_or_path", None)
++    require(
++        original_name in ("", TARGET),
++        "target tokenizer metadata conflicts with pinned snapshot",
++    )
++    selected = getattr(target, "_tokenizer_path", None)
++    require(
++        isinstance(selected, (str, os.PathLike)),
++        "target tokenizer loaded-file provenance missing",
++    )
++    expected_path = Path(TARGET) / "tekken.json"
++    require(
++        Path(selected) == expected_path,
++        "target tokenizer loaded a different file or revision",
++    )
++    expected_sha = binding["target_files"].get("tekken.json")
++    require(
++        expected_sha is not None and sha(expected_path) == expected_sha,
++        "target tokenizer loaded asset bytes differ from reviewed binding",
++    )
++    # MistralCommonBackend5.0 records _tokenizer_path but leaves name_or_path empty.
++    # Only annotate after the exact selected file and its bytes have been proved.
++    if original_name == "":
++        target.name_or_path = TARGET
++    return dict(
++        source_name_or_path=source.name_or_path,
++        target_original_name_or_path=original_name,
++        target_certified_name_or_path=target.name_or_path,
++        target_loaded_file=str(expected_path),
++        target_loaded_file_sha256=expected_sha,
++        metadata_only_annotation=original_name == "",
++    )
++
++
+ def tokenizer_preflight(binding, bundle):
+     import torch
+     from transformers import AutoConfig, AutoTokenizer, MistralCommonBackend
+@@ -460,11 +504,7 @@
+     modules = harness.components(binding["production_dir"], Path(bundle) / "scoring")
+     source = AutoTokenizer.from_pretrained(SOURCE, local_files_only=True)
+     target = MistralCommonBackend.from_pretrained(TARGET, local_files_only=True)
+-    require(
+-        Path(source.name_or_path).name == SOURCE_REVISION
+-        and Path(target.name_or_path).name == TARGET_REVISION,
+-        "tokenizer snapshot identity differs",
+-    )
++    tokenizer_identity = certify_tokenizer_identity(source, target, binding)
+     require(
+         AutoConfig.from_pretrained(
+             SOURCE, local_files_only=True
+@@ -506,6 +546,7 @@
+         manifest_sha256=binding["manifest_sha256"],
+         models_loaded=False,
+         source_weights_loaded=False,
++        tokenizer_identity=tokenizer_identity,
+         cuda_initialized=torch.cuda.is_initialized(),
+     )
+ 
+@@ -696,7 +737,7 @@
+     try:
+         # An exclusive stage intent survives refused/ambiguous admission; no blind retries.
+         gradient.write_json(
+-            Path(ROOT) / (VERSION + "-" + mode + "-intent.json"),
++            Path(ROOT) / (DEPLOYMENT_NAME + "-" + mode + "-intent.json"),
+             receipt,
+             exclusive=True,
+         )

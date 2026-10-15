@@ -1,0 +1,24 @@
+{
+  "status": "local_cpu_verified_pending_independent_review_and_gpu_feasibility",
+  "files": {
+    "diagnostic.py": "017ea2ee2ab03b01f5289afea3d97847cfa2c9cee79e0e9c40245315737ec5f9",
+    "test_diagnostic.py": "e259542eab916de0743122b33c28a51edc88855caac8fe16558b0e357a44b3b5",
+    "READINESS.md": "11f58426dad5e905c58fb054d924a17a99f0a3a6346ebffaaeda85a45a1a9021"
+  },
+  "plan_sha256": "2ef028ff0e0b463518acbe8783ad775fdbcd7ad106e47b7cab3b75951f13ea6c",
+  "design_sha256": "d17c031e19c4f9ba315cc25d7e333937bd8a221903f2ee0029c54e76a1b58857",
+  "tests": {
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 2.89,
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/test_diagnostic.py"
+  },
+  "ruff": "passed",
+  "syntax": "passed",
+  "gpu_work": false,
+  "remote_actions": false,
+  "pretrained_weights_loaded": false,
+  "source_model_loaded": false,
+  "scientific_success": false
+}

@@ -1,0 +1,15 @@
+{
+  "verified_at_utc": "2026-10-14T03:37:48.664343+00:00",
+  "manifest_totals_consistent": true,
+  "saved_sample_scorer_checks_pass": true,
+  "all_relative_report_links_exist": true,
+  "relative_links_checked": 14,
+  "body_and_header_and_initial_reference_bytes": 1292675,
+  "full_corpus_download_performed": false,
+  "model_evaluation_performed": false,
+  "report_sha256": {
+    "results/qwen-ministral-long-context-20261007/NATURAL-BENCHMARK-OPTIONS.md": "171f2e19f09176cddf4561bf05bfee1d9d6b21ddb1991b55400cc9cfbebdc035",
+    "results/qwen-ministral-long-context-20261007/nq-eligibility-v001/OPERATOR-DESIGN.md": "202b5d0ac13a40c0272496115d4c44b29cebfa2f31f9bf64ed777695ebeccf18",
+    "results/qwen-ministral-long-context-20261007/nq-eligibility-v001/HF-RECOVERY.md": "520a03b9feb721cc1971c1e16706aef9a585ec62b281f54cdaf44624cd1f5864"
+  }
+}

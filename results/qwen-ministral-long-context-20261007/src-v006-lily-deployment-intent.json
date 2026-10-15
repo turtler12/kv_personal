@@ -1,0 +1,12 @@
+{
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=12",
+    "ubuntu@68.209.73.165",
+    "/usr/bin/python3 -c '\nimport hashlib,io,json,pathlib,sys,tarfile,time\nroot=pathlib.Path(sys.argv[1])\nexpected=sys.argv[2]\nassert root.is_dir() and not root.is_symlink()\nassert (root/'\"'\"'runtime/bin/python'\"'\"').is_file()\ndirectory=root/'\"'\"'src-v006'\"'\"'\nreceipt_path=root/'\"'\"'src-v006-lily-deployment-receipt.json'\"'\"'\nassert not directory.exists() and not directory.is_symlink()\nassert not receipt_path.exists()\nblob=sys.stdin.buffer.read()\nassert hashlib.sha256(blob).hexdigest()==expected\nallowed={'\"'\"'experiment.py'\"'\"','\"'\"'modeling.py'\"'\"','\"'\"'tokenization.py'\"'\"','\"'\"'chat_protocol.py'\"'\"',\n         '\"'\"'data.py'\"'\"','\"'\"'natural_data.py'\"'\"','\"'\"'run_stage.py'\"'\"','\"'\"'deployment.json'\"'\"'}\nwith tarfile.open(fileobj=io.BytesIO(blob),mode='\"'\"'r:gz'\"'\"') as archive:\n    members=archive.getmembers()\n    assert len(members)==len(allowed) and {m.name for m in members}==allowed\n    assert all(m.isfile() and pathlib.PurePosixPath(m.name).name==m.name for m in members)\n    contents={m.name:archive.extractfile(m).read() for m in members}\nmanifest=json.loads(contents['\"'\"'deployment.json'\"'\"'])\nassert manifest['\"'\"'version'\"'\"']=='\"'\"'src-v006'\"'\"'\nassert manifest['\"'\"'destination_host'\"'\"']=='\"'\"'ubuntu@68.209.73.165'\"'\"'\nassert manifest['\"'\"'destination_directory'\"'\"']==str(directory)\nassert set(manifest['\"'\"'files'\"'\"'])==allowed-{'\"'\"'deployment.json'\"'\"'}\nfor name,digest in manifest['\"'\"'files'\"'\"'].items():\n    assert hashlib.sha256(contents[name]).hexdigest()==digest,name\ndirectory.mkdir()\nfor name,data in contents.items():\n    with (directory/name).open('\"'\"'xb'\"'\"') as stream: stream.write(data)\nfor name,digest in manifest['\"'\"'files'\"'\"'].items():\n    assert hashlib.sha256((directory/name).read_bytes()).hexdigest()==digest,name\nreceipt=dict(host='\"'\"'ubuntu@68.209.73.165'\"'\"',directory=str(directory),installed_at=time.time(),\n             archive_sha256=expected,files=manifest['\"'\"'files'\"'\"'],uploaded=True,gpu_job_launched=False)\nwith receipt_path.open('\"'\"'x'\"'\"') as stream: json.dump(receipt,stream,indent=2)\nprint(json.dumps(receipt))\n' /home/ubuntu/qwen-ministral-long-context-20261007 fa4c273e40dfb13de37d991781d8cac48e0210daeaa82e51423cc9af2671314e"
+  ],
+  "archive_sha256": "fa4c273e40dfb13de37d991781d8cac48e0210daeaa82e51423cc9af2671314e"
+}

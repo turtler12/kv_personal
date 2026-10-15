@@ -1,0 +1,2249 @@
+{
+  "version": "nq-support-oracle-cpu-v001-deployment-v001",
+  "status": "complete",
+  "split": "dev",
+  "original_manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "transform_sha256": "985a5e8f4cab6030bb047c2d6d050ad97df64a5fffb1aad1c6e140c9cc485b12",
+  "prompt_sha256": "e91bac9fd81af03f617555b814520e46221037dcd8613fdfd5b21d7da72c3cd9",
+  "scorer_files": {
+    "projection.py": "63b7bcc69961570c1ecccbc85cc1dbe57d622ed5049d610455980eaf25b60d0a",
+    "fixed_decision.py": "b916dfca3fac5ce4812c7cd903c64e55534fda235d0d9dd6df49d1e943ea4519"
+  },
+  "tokenizer_identity": {
+    "source_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "target_original_name_or_path": "",
+    "target_certified_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+    "target_loaded_file": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85/tekken.json",
+    "target_loaded_file_sha256": "e29d19ea32eb7e26e6c0572d57cb7f9eca0f4420e0e0fe6ae1cf3be94da1c0d6",
+    "metadata_only_annotation": true
+  },
+  "original_case_ids": [
+    "nq-dev-b16384--7680264467463824476",
+    "nq-dev-b16384--6655692357261534837",
+    "nq-dev-b16384-1080890781259710062",
+    "nq-dev-b16384--8652687492451572522",
+    "nq-dev-b16384--7347094240747004920",
+    "nq-dev-b16384--5475012399181300014",
+    "nq-dev-b16384-8624898251093284247",
+    "nq-dev-b16384-3406509904702130536",
+    "nq-dev-b16384-6169250924115231970",
+    "nq-dev-b16384--2185648301276956086",
+    "nq-dev-b16384-4920082918364942541",
+    "nq-dev-b16384-4862534933086123505",
+    "nq-dev-b16384-199561851133275930",
+    "nq-dev-b16384--8153368396899020971",
+    "nq-dev-b16384-416943685486285858",
+    "nq-dev-b16384--4036503601399675973",
+    "nq-dev-b16384-5557104327881436095",
+    "nq-dev-b16384-4725834485685841519",
+    "nq-dev-b16384-7747650527256300808",
+    "nq-dev-b16384-8095609166102020574",
+    "nq-dev-b16384-5639549384591145661",
+    "nq-dev-b16384-7805719588487348587",
+    "nq-dev-b16384--2919421084803245578",
+    "nq-dev-b16384--2622805360660993548",
+    "nq-dev-b32768--7680264467463824476",
+    "nq-dev-b32768--6655692357261534837",
+    "nq-dev-b32768--2871436317021473624",
+    "nq-dev-b32768--2595383962592690378",
+    "nq-dev-b32768--8652687492451572522",
+    "nq-dev-b32768--7347094240747004920",
+    "nq-dev-b32768--5475012399181300014",
+    "nq-dev-b32768-8624898251093284247",
+    "nq-dev-b32768-3406509904702130536",
+    "nq-dev-b32768-6169250924115231970",
+    "nq-dev-b32768--2185648301276956086",
+    "nq-dev-b32768-4920082918364942541",
+    "nq-dev-b32768-4862534933086123505",
+    "nq-dev-b32768-199561851133275930",
+    "nq-dev-b32768-416943685486285858",
+    "nq-dev-b32768--4036503601399675973",
+    "nq-dev-b32768-5557104327881436095",
+    "nq-dev-b32768-4725834485685841519",
+    "nq-dev-b32768-7747650527256300808",
+    "nq-dev-b32768-8095609166102020574",
+    "nq-dev-b32768--2522824207600850206",
+    "nq-dev-b32768--1580637763990313083",
+    "nq-dev-b32768--7438513259629345624",
+    "nq-dev-b32768--4708175430815847761"
+  ],
+  "cases": [
+    {
+      "id": "nq-dev-b16384--7680264467463824476",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--7680264467463824476.json",
+      "original_case_file_sha256": "e4ed2a9147410e35d67fcac00db770b873064d436e129b21c5b98da8ba6340f9",
+      "cases": {
+        "path": "cases/nq-dev-b16384--7680264467463824476.json",
+        "sha256": "27e15b7775e0328c9f869b4ad0aaaffdab93635204960a85be5766a63901f343"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--7680264467463824476.json",
+        "sha256": "65445c4dd6266c52e4b01014d21baf90087cbbca00329d86749dcf2cffb7e280"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--7680264467463824476.json",
+        "sha256": "4a7e2bc7faf289747db6a3d8f888afbb1ba4c9b336f1d3e983e76e8572c47777"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 4463,
+          "query_tokens": 136,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 4466,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 4611,
+          "reserve_tokens": 256,
+          "total_with_reserve": 4867
+        },
+        "target": {
+          "document_tokens": 4291,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 4293,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 4436,
+          "reserve_tokens": 256,
+          "total_with_reserve": 4692
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b16384--6655692357261534837",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--6655692357261534837.json",
+      "original_case_file_sha256": "20042530b49e4114423949dbff520267a3bfd81977aa83f82130a61ad4f11616",
+      "cases": {
+        "path": "cases/nq-dev-b16384--6655692357261534837.json",
+        "sha256": "e040ab0a6a8a0ee10015bdd61ae57f36a7f79718562cc8a3e1d59b0963f66a01"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--6655692357261534837.json",
+        "sha256": "70b014a026e702467ca157b59030b45068969ff3f5c873ec33020a4beaaa9d94"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--6655692357261534837.json",
+        "sha256": "3bbc2c375a4f535a9f1c5a94a6581ce1413757e5f6f289f47335726643a5c0a6"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 68,
+          "query_tokens": 135,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 71,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 215,
+          "reserve_tokens": 256,
+          "total_with_reserve": 471
+        },
+        "target": {
+          "document_tokens": 68,
+          "query_tokens": 141,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 70,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 212,
+          "reserve_tokens": 256,
+          "total_with_reserve": 468
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b16384-1080890781259710062",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-1080890781259710062.json",
+      "original_case_file_sha256": "8c6110174539191770931632bcdec44e3763e0a20d21bad7f79b6952ecc44f23",
+      "cases": {
+        "path": "cases/nq-dev-b16384-1080890781259710062.json",
+        "sha256": "073e7f89ac2e85f7f1093345384b6b83f76471dd6c2fa838e4ff3a39dfbf86fd"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-1080890781259710062.json",
+        "sha256": "ece6620fc51aee25299ec187cd0fc3ce4708e4dc6fe5b1abaf62d644c10d2367"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-1080890781259710062.json",
+        "sha256": "9e6cdc72c33f277ca4b76d7f303492c468bb558ddd6861e4147fb20ebd8c1f41"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 2230,
+          "query_tokens": 135,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 2233,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 2377,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2633
+        },
+        "target": {
+          "document_tokens": 2279,
+          "query_tokens": 141,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 2281,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 2423,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2679
+        }
+      },
+      "positive_annotation_span_sets": 2,
+      "short_spans_roundtripped": 2
+    },
+    {
+      "id": "nq-dev-b16384--8652687492451572522",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--8652687492451572522.json",
+      "original_case_file_sha256": "97311414ceb746bc0b333b9ec8091de0de25f279466da313b2ec8286ec2003f6",
+      "cases": {
+        "path": "cases/nq-dev-b16384--8652687492451572522.json",
+        "sha256": "c3788f6e7b92fb79bc1a36dee5a00bf75274abd99bd68d506602bbaa77dd3fde"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--8652687492451572522.json",
+        "sha256": "d2a2f9027d106d3a3c940a8d65807a91bd317c948b7f396eceddec43198d3c5e"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--8652687492451572522.json",
+        "sha256": "f441109f293822cc556523c8ff41b98fd18e79db1eebc7210eb166c17a0a4f0a"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 3440,
+          "query_tokens": 136,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 3443,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 3588,
+          "reserve_tokens": 256,
+          "total_with_reserve": 3844
+        },
+        "target": {
+          "document_tokens": 3442,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 3444,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 3587,
+          "reserve_tokens": 256,
+          "total_with_reserve": 3843
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b16384--7347094240747004920",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--7347094240747004920.json",
+      "original_case_file_sha256": "87a714c8b31fce9a88616e5b5433ab80314f0e94362626cc34dcc7cda3151e92",
+      "cases": {
+        "path": "cases/nq-dev-b16384--7347094240747004920.json",
+        "sha256": "a4bdfa8de00acc3301efd3e536e269f308732ff533ba2372f77c82a3242b26c6"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--7347094240747004920.json",
+        "sha256": "8bb168e342d029a28d22833692da49db7d652cfe726f1a8817a71b37ea09e8c1"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--7347094240747004920.json",
+        "sha256": "cc0e34addcab855c86d08b90e9ecdcae54e6c33c8d38e7f33c9aa32fec44a30e"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 606,
+          "query_tokens": 133,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 609,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 751,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1007
+        },
+        "target": {
+          "document_tokens": 596,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 598,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 739,
+          "reserve_tokens": 256,
+          "total_with_reserve": 995
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b16384--5475012399181300014",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--5475012399181300014.json",
+      "original_case_file_sha256": "78d2bf8d23c804d6236536885165181eaca283548f5ae0348afcfb3c41ad1fe4",
+      "cases": {
+        "path": "cases/nq-dev-b16384--5475012399181300014.json",
+        "sha256": "c2126c002b1fe3bd0dd10a113dab10dce6df49fcc405f8768076fa1204819050"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--5475012399181300014.json",
+        "sha256": "44c7698c4c452c8042d64b70c531562adcd8920d0dec869e39238483270591ff"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--5475012399181300014.json",
+        "sha256": "4daedb23d0a5b04b4de59e20446f3ddd210ddb1299188147c57a38092a03f3a4"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 124,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 127,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 270,
+          "reserve_tokens": 256,
+          "total_with_reserve": 526
+        },
+        "target": {
+          "document_tokens": 129,
+          "query_tokens": 141,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 131,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 273,
+          "reserve_tokens": 256,
+          "total_with_reserve": 529
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b16384-8624898251093284247",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-8624898251093284247.json",
+      "original_case_file_sha256": "49465d39f9ddfda1af2b7c0246974d382b3a37f6752e4ddad522a38f549f5905",
+      "cases": {
+        "path": "cases/nq-dev-b16384-8624898251093284247.json",
+        "sha256": "a18b7c8742adfcc5bee3e04071d34c6ee0ae2c7732b2353716943ecd486ac12c"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-8624898251093284247.json",
+        "sha256": "299d5c84f0b59b55c319c876c4c6bd84b45b38699163081ae65a51483493af56"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-8624898251093284247.json",
+        "sha256": "5f18f257e5ba7940b8c9ee6ffa7170c634a51697b83202ea56893c11789b38a0"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 5711,
+          "query_tokens": 139,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 5714,
+          "suffix_tokens": 148,
+          "framed_input_tokens": 5862,
+          "reserve_tokens": 256,
+          "total_with_reserve": 6118
+        },
+        "target": {
+          "document_tokens": 5736,
+          "query_tokens": 146,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 5738,
+          "suffix_tokens": 147,
+          "framed_input_tokens": 5885,
+          "reserve_tokens": 256,
+          "total_with_reserve": 6141
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b16384-3406509904702130536",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-3406509904702130536.json",
+      "original_case_file_sha256": "281fbaf14b3c10c7aeac4457909044d066aac40edcae890e2ee5e366f3871a91",
+      "cases": {
+        "path": "cases/nq-dev-b16384-3406509904702130536.json",
+        "sha256": "7bddc7720c6b190fd7f999d7fa8b0e590836f157b3c84af402301ec1eff3ebd2"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-3406509904702130536.json",
+        "sha256": "850b46d1a70a012c0faede4ea8a5ad6623500878232f5875da1be83c22b56d90"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-3406509904702130536.json",
+        "sha256": "ed8fd4e8bb6cd776ee4ce849bf30c4290324e439eafa835d6f61ff50fa002216"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 127,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 130,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 273,
+          "reserve_tokens": 256,
+          "total_with_reserve": 529
+        },
+        "target": {
+          "document_tokens": 127,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 129,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 270,
+          "reserve_tokens": 256,
+          "total_with_reserve": 526
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b16384-6169250924115231970",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-6169250924115231970.json",
+      "original_case_file_sha256": "b42459cc68989ad6b310f01f65809bcb2c0ca8dd9b0fcdfd8d4d749b53a6a9ca",
+      "cases": {
+        "path": "cases/nq-dev-b16384-6169250924115231970.json",
+        "sha256": "bb134991e4f1903f614a45421d64d8a336c7fa0db1f5bd813903ace02dd195d2"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-6169250924115231970.json",
+        "sha256": "34a54ae1c6f6973f2189cb9505fb10824d63d52808434f3c1c4ec7fbcd692ff9"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-6169250924115231970.json",
+        "sha256": "415d8b1b1274c7c74e981f4664824be2162cca83a07f1c0300038185ae7f552a"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 1650,
+          "query_tokens": 133,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 1653,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 1795,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2051
+        },
+        "target": {
+          "document_tokens": 1663,
+          "query_tokens": 139,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 1665,
+          "suffix_tokens": 140,
+          "framed_input_tokens": 1805,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2061
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b16384--2185648301276956086",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--2185648301276956086.json",
+      "original_case_file_sha256": "a4080010a5aacb1541f5690c53f5e517d3b51e7d8bdc147079b4ec864a61cbfe",
+      "cases": {
+        "path": "cases/nq-dev-b16384--2185648301276956086.json",
+        "sha256": "2d30af5bf21b58d05aa9c7ab7007a3180aef376bcb35cd7bd5122ebceaa729fe"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--2185648301276956086.json",
+        "sha256": "253ba310081d99f18202fc87aeb97f869a2177bb29fa39b92f39e8019b6035b7"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--2185648301276956086.json",
+        "sha256": "1007b2332d57b16ae6522582fd3c054efd2165cb9cac0a8eb50321b9db8726ab"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 4592,
+          "query_tokens": 138,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 4595,
+          "suffix_tokens": 147,
+          "framed_input_tokens": 4742,
+          "reserve_tokens": 256,
+          "total_with_reserve": 4998
+        },
+        "target": {
+          "document_tokens": 4604,
+          "query_tokens": 145,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 4606,
+          "suffix_tokens": 146,
+          "framed_input_tokens": 4752,
+          "reserve_tokens": 256,
+          "total_with_reserve": 5008
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b16384-4920082918364942541",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-4920082918364942541.json",
+      "original_case_file_sha256": "883ba860f1b6f0a9c7f1eae93e3219f99fc1bfca0bf6ea53eddfef1a6b12408b",
+      "cases": {
+        "path": "cases/nq-dev-b16384-4920082918364942541.json",
+        "sha256": "bb835baf2c38028cecd30be91cb3d0ef41f2337bc8b16f5426dcd7b1d9d571eb"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-4920082918364942541.json",
+        "sha256": "f42902aaed52e08f449594db5ef99665712d566d1383571492fe023c69f8a1d3"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-4920082918364942541.json",
+        "sha256": "1601262705998db17d90f52b0e842bcca1a1293396afedef711377fcc16edad9"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 157,
+          "query_tokens": 135,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 160,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 304,
+          "reserve_tokens": 256,
+          "total_with_reserve": 560
+        },
+        "target": {
+          "document_tokens": 163,
+          "query_tokens": 141,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 165,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 307,
+          "reserve_tokens": 256,
+          "total_with_reserve": 563
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 8
+    },
+    {
+      "id": "nq-dev-b16384-4862534933086123505",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-4862534933086123505.json",
+      "original_case_file_sha256": "98a973b30860a9042392b81eaa4bbb623799062373bf0dddcfc24c7741d6745c",
+      "cases": {
+        "path": "cases/nq-dev-b16384-4862534933086123505.json",
+        "sha256": "73599abd5cdda701d523dc28abc06411851104bd3e2af37875ed1c0b0f8d930e"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-4862534933086123505.json",
+        "sha256": "dc75059ae8545519f4c14e496a5d1d4945ec55e9fe9a6ecb474c46bfbecb2a7f"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-4862534933086123505.json",
+        "sha256": "aa6098d23b72b69ad1f4202347e7965280de978d0fd9facacadc0401d6592280"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 4917,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 4920,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 5063,
+          "reserve_tokens": 256,
+          "total_with_reserve": 5319
+        },
+        "target": {
+          "document_tokens": 4953,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 4955,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 5096,
+          "reserve_tokens": 256,
+          "total_with_reserve": 5352
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b16384-199561851133275930",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-199561851133275930.json",
+      "original_case_file_sha256": "9d3c1e1b653b5b2f3e1d5015b7ba9a439848abe9fafcb007f99036047ee870cf",
+      "cases": {
+        "path": "cases/nq-dev-b16384-199561851133275930.json",
+        "sha256": "f660cee778d338392c5a87c2fdd76a640f42090e69cd0640d0deddb4d2caa395"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-199561851133275930.json",
+        "sha256": "0fcd518952dd73875f67e6d60b2826ef14fa21b60221b9bcbe26d8dfe02021b4"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-199561851133275930.json",
+        "sha256": "392f32ae48b83f7b85206bed7734200c8cbafe17919491fab57e0aa176f55cb9"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 598,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 601,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 744,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1000
+        },
+        "target": {
+          "document_tokens": 600,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 602,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 743,
+          "reserve_tokens": 256,
+          "total_with_reserve": 999
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 10
+    },
+    {
+      "id": "nq-dev-b16384--8153368396899020971",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--8153368396899020971.json",
+      "original_case_file_sha256": "8ba00f24356a0eb68d540ffdeecc673fb6cb50873b02c42a41dd655b56134864",
+      "cases": {
+        "path": "cases/nq-dev-b16384--8153368396899020971.json",
+        "sha256": "986b4cc376b7465e58f4020c385217d6aba48406cae9d37bd66826f4ae70a1e7"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--8153368396899020971.json",
+        "sha256": "21db8742d0e88112844ef83c0f9760753f0bfa87703fbf0c6c68a8ca90a46d2d"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--8153368396899020971.json",
+        "sha256": "5f85e730a5e12bfad7728f03ce0403a1eece08bac045b0255cbc6601ef738cc4"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 7869,
+          "query_tokens": 137,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 7872,
+          "suffix_tokens": 146,
+          "framed_input_tokens": 8018,
+          "reserve_tokens": 256,
+          "total_with_reserve": 8274
+        },
+        "target": {
+          "document_tokens": 8104,
+          "query_tokens": 143,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 8106,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 8250,
+          "reserve_tokens": 256,
+          "total_with_reserve": 8506
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b16384-416943685486285858",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-416943685486285858.json",
+      "original_case_file_sha256": "1345af8f86530709ef49bd07f5984e3538d5f28bc89a56ea479b1bfa854645c9",
+      "cases": {
+        "path": "cases/nq-dev-b16384-416943685486285858.json",
+        "sha256": "bd3f5cc1d5b056e508b7966bc84f0ba151a0a97b1a0026b5f3ff33ac5105b70d"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-416943685486285858.json",
+        "sha256": "ddf1b14a055cb86c0ff33a5c4f1cbc3d11d0cb87727fe9e2e0dbb90014c98097"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-416943685486285858.json",
+        "sha256": "b6f571164ecf4091324c32ce5aaf90dc0b4142d845e91f6a1bbca4bd9bc80fe5"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 877,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 880,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 1023,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1279
+        },
+        "target": {
+          "document_tokens": 897,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 899,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 1040,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1296
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b16384--4036503601399675973",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--4036503601399675973.json",
+      "original_case_file_sha256": "bd62359115ee65887363be7c3820db62b291a16b65e4ef81db7234deba7c2984",
+      "cases": {
+        "path": "cases/nq-dev-b16384--4036503601399675973.json",
+        "sha256": "fab9209885d2e23b5c1caf92a81efbc076b2a77cbad893ccbfca6da7a0296a7c"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--4036503601399675973.json",
+        "sha256": "4b77f779daf20308fe709248962361580a9fd46895b4c583c9891c206a679b88"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--4036503601399675973.json",
+        "sha256": "5de12d39aebeb60e0a4c4028114bb5811aee0ba3bd8426ff22d05f187921034c"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 304,
+          "query_tokens": 135,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 307,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 451,
+          "reserve_tokens": 256,
+          "total_with_reserve": 707
+        },
+        "target": {
+          "document_tokens": 306,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 308,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 451,
+          "reserve_tokens": 256,
+          "total_with_reserve": 707
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 7
+    },
+    {
+      "id": "nq-dev-b16384-5557104327881436095",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-5557104327881436095.json",
+      "original_case_file_sha256": "95649b1fdeab5040de60fe9f3443d1cd2a2db8ad28daee770daebdda6ee4566a",
+      "cases": {
+        "path": "cases/nq-dev-b16384-5557104327881436095.json",
+        "sha256": "aaa4282d692082795e9810edce1965c5fcd7bf428361f471b05bc1aeb360e2fb"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-5557104327881436095.json",
+        "sha256": "ef2648ce6ec4cceb68db74d31bdb317897f3dced62e74524e32050a1efce38af"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-5557104327881436095.json",
+        "sha256": "808e86ef5b434a24173d418dde257bf4875fd687cdc5d5d57aaf13246b947a9e"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 231,
+          "query_tokens": 136,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 234,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 379,
+          "reserve_tokens": 256,
+          "total_with_reserve": 635
+        },
+        "target": {
+          "document_tokens": 237,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 239,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 382,
+          "reserve_tokens": 256,
+          "total_with_reserve": 638
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 6
+    },
+    {
+      "id": "nq-dev-b16384-4725834485685841519",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-4725834485685841519.json",
+      "original_case_file_sha256": "576ac3972f0a0aa9cfe4d8abdc81b70c0471338151ad0cb688b0ef0fff9c7928",
+      "cases": {
+        "path": "cases/nq-dev-b16384-4725834485685841519.json",
+        "sha256": "2c3661979b937382aad16e14c3c97057733418ed43e1f3a60efd00af3d57bbe3"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-4725834485685841519.json",
+        "sha256": "b3601736d1c2202aefaa5d11e479e3b98665bf1f9aeb561bd07def526eb23093"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-4725834485685841519.json",
+        "sha256": "a8cb3ba228d65bc3593477936b5ee085d42b5b5f34cd79751e513ce966ec9269"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 2222,
+          "query_tokens": 138,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 2225,
+          "suffix_tokens": 147,
+          "framed_input_tokens": 2372,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2628
+        },
+        "target": {
+          "document_tokens": 2203,
+          "query_tokens": 144,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 2205,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 2350,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2606
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 11
+    },
+    {
+      "id": "nq-dev-b16384-7747650527256300808",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-7747650527256300808.json",
+      "original_case_file_sha256": "ccdb969fd0ec363af8b155392476779e20d4ebcf684ab000d1e49001d61435c6",
+      "cases": {
+        "path": "cases/nq-dev-b16384-7747650527256300808.json",
+        "sha256": "5372c3d73fba884a111a21d498439ed82d71b3ed29dd7e458c130c4bbda72ae4"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-7747650527256300808.json",
+        "sha256": "ca1ace51aeeb65b2ae60cb724805b57faccd09b679b0087e67f6e536b6442e71"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-7747650527256300808.json",
+        "sha256": "72624cdd932bbcba58c3615bffe23a775c18e7694eba61a160f81bff03a662c6"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 94,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 97,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 240,
+          "reserve_tokens": 256,
+          "total_with_reserve": 496
+        },
+        "target": {
+          "document_tokens": 95,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 97,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 238,
+          "reserve_tokens": 256,
+          "total_with_reserve": 494
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b16384-8095609166102020574",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-8095609166102020574.json",
+      "original_case_file_sha256": "ad3cef0a8a8f609e98c9766bf187843e85fb5caafd6b3b264afa8d2d7e5256e5",
+      "cases": {
+        "path": "cases/nq-dev-b16384-8095609166102020574.json",
+        "sha256": "40bc7d9813ffbc597065457e4c2a19826b6726f994f018f3a374ce50434b24ba"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-8095609166102020574.json",
+        "sha256": "b9803d811ad85f923d6f9cf61edbd40ecf8f5103caae975b30d29429f1363a54"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-8095609166102020574.json",
+        "sha256": "e78a29e6c7c64bb539ae3f357f89275a537b19664818993833614f7ab73a588a"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 152,
+          "query_tokens": 133,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 155,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 297,
+          "reserve_tokens": 256,
+          "total_with_reserve": 553
+        },
+        "target": {
+          "document_tokens": 152,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 154,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 295,
+          "reserve_tokens": 256,
+          "total_with_reserve": 551
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b16384-5639549384591145661",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-5639549384591145661.json",
+      "original_case_file_sha256": "d49c2b3f0ae8ec39df771939598fd913dfb5366a134ffe132f7c7c2e91acfbe8",
+      "cases": {
+        "path": "cases/nq-dev-b16384-5639549384591145661.json",
+        "sha256": "f1bc48117ae3f3f568e80abb432baa9d25997a756524810f32c3251f9d6df305"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-5639549384591145661.json",
+        "sha256": "24929bfdeee7665f97e26ea4762b100d47ca8523752dbc8c7899c1894e7b7eb8"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-5639549384591145661.json",
+        "sha256": "8b6dd9c8fb719ceabf09ae46bb5ab224daf7fd4deec5739c47e147574b1f8c5a"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 118,
+          "query_tokens": 133,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 121,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 263,
+          "reserve_tokens": 256,
+          "total_with_reserve": 519
+        },
+        "target": {
+          "document_tokens": 118,
+          "query_tokens": 139,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 120,
+          "suffix_tokens": 140,
+          "framed_input_tokens": 260,
+          "reserve_tokens": 256,
+          "total_with_reserve": 516
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b16384-7805719588487348587",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384-7805719588487348587.json",
+      "original_case_file_sha256": "9bc335bd1efc55098f5c8a465a22376cb2535f98de69f9cf596fdeeceee1e291",
+      "cases": {
+        "path": "cases/nq-dev-b16384-7805719588487348587.json",
+        "sha256": "52e58505972c27c36046769ea45a3417b2039591c62753c5b660b6c332a47a05"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384-7805719588487348587.json",
+        "sha256": "9a7ac6a761e28294244b2f50967faf292cc0e5c4028088bdcaf0afc665ca8653"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384-7805719588487348587.json",
+        "sha256": "1cf6f7ca13da3a711e5db5e3e4e3cbeaa25abb5a12d23554f31d77c7a89aea7b"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 189,
+          "query_tokens": 137,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 192,
+          "suffix_tokens": 146,
+          "framed_input_tokens": 338,
+          "reserve_tokens": 256,
+          "total_with_reserve": 594
+        },
+        "target": {
+          "document_tokens": 191,
+          "query_tokens": 143,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 193,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 337,
+          "reserve_tokens": 256,
+          "total_with_reserve": 593
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b16384--2919421084803245578",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--2919421084803245578.json",
+      "original_case_file_sha256": "eefc5deba5660fb494a893105b4521f2f711a946a4c22b5e1775109fd71efd17",
+      "cases": {
+        "path": "cases/nq-dev-b16384--2919421084803245578.json",
+        "sha256": "42c3e67c9a1b1fee80f6ae5fff63ae61842948701b419fc23e677cf2cb2e8430"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--2919421084803245578.json",
+        "sha256": "4433c94b490acb048e69767ad78d9b3df7380c6cb53118106de5331792fbc89b"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--2919421084803245578.json",
+        "sha256": "e7ba0c8a02c3b6274de0a29914dc3c5bfaa7ca4cd904d5ef5c2565c2c40a0f3f"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 7506,
+          "query_tokens": 135,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 7509,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 7653,
+          "reserve_tokens": 256,
+          "total_with_reserve": 7909
+        },
+        "target": {
+          "document_tokens": 7510,
+          "query_tokens": 141,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 7512,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 7654,
+          "reserve_tokens": 256,
+          "total_with_reserve": 7910
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 7
+    },
+    {
+      "id": "nq-dev-b16384--2622805360660993548",
+      "original_budget": 16384,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b16384--2622805360660993548.json",
+      "original_case_file_sha256": "ad8783b34a8671c12c44aa0330460150fc07262cd1027e8df5374364f526f307",
+      "cases": {
+        "path": "cases/nq-dev-b16384--2622805360660993548.json",
+        "sha256": "6aaf824a3078518ebe73c7a7184f51097a38ac2b886ad0200250d976c5e4039a"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b16384--2622805360660993548.json",
+        "sha256": "5c0885d0dcf153db4d49120167321240956d96282d725fdf46f745c4bd572f7d"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b16384--2622805360660993548.json",
+        "sha256": "4989a677aa531ce3c6d99dae3f7a38bb9c42bc9d0810f1618bc21f0eb0d04a52"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 5851,
+          "query_tokens": 137,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 5854,
+          "suffix_tokens": 146,
+          "framed_input_tokens": 6000,
+          "reserve_tokens": 256,
+          "total_with_reserve": 6256
+        },
+        "target": {
+          "document_tokens": 5896,
+          "query_tokens": 144,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 5898,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 6043,
+          "reserve_tokens": 256,
+          "total_with_reserve": 6299
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b32768--7680264467463824476",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--7680264467463824476.json",
+      "original_case_file_sha256": "c2cdee86acc6dc8404b1896d040d6128b01080da0615ae13e6b35613bcd6d293",
+      "cases": {
+        "path": "cases/nq-dev-b32768--7680264467463824476.json",
+        "sha256": "ce1a406d50a48d89dd4acbcfc79bc26a2b18c2a8f7665fd3c99ecce259c849b3"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--7680264467463824476.json",
+        "sha256": "1bf16b6e5703b7bf135766a2e80427bc76a0421bc19a0ff17238d6ef1e993123"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--7680264467463824476.json",
+        "sha256": "c80accec48adc60ee0ceee3e527727db51551f395383feda149f139aea2530de"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 4463,
+          "query_tokens": 136,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 4466,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 4611,
+          "reserve_tokens": 256,
+          "total_with_reserve": 4867
+        },
+        "target": {
+          "document_tokens": 4291,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 4293,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 4436,
+          "reserve_tokens": 256,
+          "total_with_reserve": 4692
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b32768--6655692357261534837",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--6655692357261534837.json",
+      "original_case_file_sha256": "8f0885b4051cad8be958fe8d32649233dac8060f1a3a9a800ad98a99788af5d7",
+      "cases": {
+        "path": "cases/nq-dev-b32768--6655692357261534837.json",
+        "sha256": "778385f748f83bee2b31da5a8120b1d11a5a1a322ff70829fba80a89dd033e49"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--6655692357261534837.json",
+        "sha256": "d8d1c7c7245cafd6d1e5b1e5c3ade699a61c56e4309408dffe3c9b8e4ed1630b"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--6655692357261534837.json",
+        "sha256": "ef3eef43b341e98c03453cff2c21bfebb5a68c9b7cc8a7302de657cbb0d72e32"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 68,
+          "query_tokens": 135,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 71,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 215,
+          "reserve_tokens": 256,
+          "total_with_reserve": 471
+        },
+        "target": {
+          "document_tokens": 68,
+          "query_tokens": 141,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 70,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 212,
+          "reserve_tokens": 256,
+          "total_with_reserve": 468
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b32768--2871436317021473624",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--2871436317021473624.json",
+      "original_case_file_sha256": "e3c2bd62bf101d72e1522e505a5936593c44abf69ebd81f633611975e65d8e23",
+      "cases": {
+        "path": "cases/nq-dev-b32768--2871436317021473624.json",
+        "sha256": "10d218aab8519af1f580cc133bbddf0fc108f21759483d8b43c2051d5d4e0684"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--2871436317021473624.json",
+        "sha256": "80b9a3d23c1aab284e64654f23311ed015012006c54a3d3a2fb8e4235f96547d"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--2871436317021473624.json",
+        "sha256": "8256abd95c3584901aae5a5549e147c05b981037f45befd95adaea7183db6b69"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 1403,
+          "query_tokens": 133,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 1406,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 1548,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1804
+        },
+        "target": {
+          "document_tokens": 1394,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 1396,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 1537,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1793
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b32768--2595383962592690378",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--2595383962592690378.json",
+      "original_case_file_sha256": "90e67c3ba1ee329ef62439f2404d288b830a04f1659b06bccd62d46afbf65674",
+      "cases": {
+        "path": "cases/nq-dev-b32768--2595383962592690378.json",
+        "sha256": "0593a430dbb56ffb7de8b903280598a83edf3d340d1d2d8c415ef132f295831b"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--2595383962592690378.json",
+        "sha256": "72bf90c2b0c6bc33107f1ef9f9cb3d01caead536326d6781ed96616673fcf71d"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--2595383962592690378.json",
+        "sha256": "7798d5a1d326d5ede324e42e492fe5a56f7fb1743f9918e5aed5864f14900759"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 1009,
+          "query_tokens": 136,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 1012,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 1157,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1413
+        },
+        "target": {
+          "document_tokens": 1021,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 1023,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 1166,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1422
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b32768--8652687492451572522",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--8652687492451572522.json",
+      "original_case_file_sha256": "f5b4881a396cf82d04fd699ac4a717d61c2fa13f29912f8cfca1310b52957b17",
+      "cases": {
+        "path": "cases/nq-dev-b32768--8652687492451572522.json",
+        "sha256": "9f51d9924ea4dd601f7165656f048beda3ac3cfc3d897c50a546bb50e4e70a17"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--8652687492451572522.json",
+        "sha256": "7f32e8ff6e8cb6031bb47866f9d8e7bbadd76b6717f0e7c955ec4670d1d64c57"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--8652687492451572522.json",
+        "sha256": "0e844dbfaae4e7a463c1c4b18ee818a9d8a128b446631493fb0458f5fc951a78"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 3440,
+          "query_tokens": 136,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 3443,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 3588,
+          "reserve_tokens": 256,
+          "total_with_reserve": 3844
+        },
+        "target": {
+          "document_tokens": 3442,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 3444,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 3587,
+          "reserve_tokens": 256,
+          "total_with_reserve": 3843
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b32768--7347094240747004920",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--7347094240747004920.json",
+      "original_case_file_sha256": "f8e7e0e22330698f7bda469dbe08cb8a4711aaa9630589a66cc8e3eba0c8cdfe",
+      "cases": {
+        "path": "cases/nq-dev-b32768--7347094240747004920.json",
+        "sha256": "99f20e1c14fbdb74f02d03ecfa5c5894f302eaad65c97e9acab3f9b8b36971e2"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--7347094240747004920.json",
+        "sha256": "a2813040cbbcc851283d241489df8fa844a28fb6f6f9bf8ca19ef9eb2fe4ff2d"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--7347094240747004920.json",
+        "sha256": "67ea5c9ab49ff645013885f0b391a74cb7759e6a0eef34aef28b3498333ee930"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 606,
+          "query_tokens": 133,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 609,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 751,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1007
+        },
+        "target": {
+          "document_tokens": 596,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 598,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 739,
+          "reserve_tokens": 256,
+          "total_with_reserve": 995
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b32768--5475012399181300014",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--5475012399181300014.json",
+      "original_case_file_sha256": "a036f2a4a66a41d4d0358bd75962b2272c4b7f06e6159a0c233c6f01b3be809e",
+      "cases": {
+        "path": "cases/nq-dev-b32768--5475012399181300014.json",
+        "sha256": "443b4b9cfe58bdd3d168869dd08c415a6599c529a43b6e46b5537df72cfd4ebb"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--5475012399181300014.json",
+        "sha256": "5cd4c18da1d2573879280cfb9075955614ed3b5ffbcc6047e616081052c89fdc"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--5475012399181300014.json",
+        "sha256": "c3fb13b05e068053cba1f08f51a939e337e4732b209de00fcd523a55819da99d"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 124,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 127,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 270,
+          "reserve_tokens": 256,
+          "total_with_reserve": 526
+        },
+        "target": {
+          "document_tokens": 129,
+          "query_tokens": 141,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 131,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 273,
+          "reserve_tokens": 256,
+          "total_with_reserve": 529
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b32768-8624898251093284247",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-8624898251093284247.json",
+      "original_case_file_sha256": "4261e96931bf1098174448cc6b4ba6a18caa8394ddf999d2bcf5a187c56cf5aa",
+      "cases": {
+        "path": "cases/nq-dev-b32768-8624898251093284247.json",
+        "sha256": "12dae5569f4b70755eb74813a8999102da91833d2ebc8612428d04b08ccad371"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-8624898251093284247.json",
+        "sha256": "6be45e6381a37bfa9447f81984fec4711987daa6ace0367fad215e672fd12eb4"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-8624898251093284247.json",
+        "sha256": "caacff7f3efa0762f4023b81c713da68d478e0c1d09279d3e83654661a35f7db"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 5711,
+          "query_tokens": 139,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 5714,
+          "suffix_tokens": 148,
+          "framed_input_tokens": 5862,
+          "reserve_tokens": 256,
+          "total_with_reserve": 6118
+        },
+        "target": {
+          "document_tokens": 5736,
+          "query_tokens": 146,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 5738,
+          "suffix_tokens": 147,
+          "framed_input_tokens": 5885,
+          "reserve_tokens": 256,
+          "total_with_reserve": 6141
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b32768-3406509904702130536",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-3406509904702130536.json",
+      "original_case_file_sha256": "b4d3b14dbf07ec733f1a381604f1ff0f469a513efc9db9a07d5475c6cc7ed4b6",
+      "cases": {
+        "path": "cases/nq-dev-b32768-3406509904702130536.json",
+        "sha256": "f28b53b0ae38640b281fdaaad7cfa93f5c4609ee4618b8c0220718df362dd58b"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-3406509904702130536.json",
+        "sha256": "c5a98d4724a2d0b4400a9f4835d34665a11efa98526eba82d36a78c272104f71"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-3406509904702130536.json",
+        "sha256": "cc02d7396d5ee3b675ee2aeb5ff4bc8c92a76eb6579a443bd15732730c14c766"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 127,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 130,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 273,
+          "reserve_tokens": 256,
+          "total_with_reserve": 529
+        },
+        "target": {
+          "document_tokens": 127,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 129,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 270,
+          "reserve_tokens": 256,
+          "total_with_reserve": 526
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    },
+    {
+      "id": "nq-dev-b32768-6169250924115231970",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-6169250924115231970.json",
+      "original_case_file_sha256": "8aa043f4596b558aa8d8d92943474d55af46b9d749f99ca0f0b38cf90c538892",
+      "cases": {
+        "path": "cases/nq-dev-b32768-6169250924115231970.json",
+        "sha256": "cf9a95daf1c39bf373741addba6d50341b1ce0da5c6a337635f5f345a7a3fdfe"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-6169250924115231970.json",
+        "sha256": "012fc83adbe847f372252a5d19d3f88669d6dab18c2e60f12408c21e47a78d03"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-6169250924115231970.json",
+        "sha256": "28897a0329c71926b0bcf9850c83dd324d974ea5559eb2e3dadc34ee51090bce"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 1650,
+          "query_tokens": 133,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 1653,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 1795,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2051
+        },
+        "target": {
+          "document_tokens": 1663,
+          "query_tokens": 139,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 1665,
+          "suffix_tokens": 140,
+          "framed_input_tokens": 1805,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2061
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b32768--2185648301276956086",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--2185648301276956086.json",
+      "original_case_file_sha256": "d7495eb0c4657fc9fad57573815450982f03beee22287b3b15ddc73e10304fa0",
+      "cases": {
+        "path": "cases/nq-dev-b32768--2185648301276956086.json",
+        "sha256": "87d8477f0a4802690f7ef9eaf10312d59eb6a0ca5954485a1671178bfbac14d6"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--2185648301276956086.json",
+        "sha256": "167e22691f567ac511e9cb87435e6cd8e4cecfc709c9304ef4d2bf212794b7a1"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--2185648301276956086.json",
+        "sha256": "c8dcb8c1294871fbe58cf163ba3ad1bcb150492290e5be868a88c42c2f3d4615"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 4592,
+          "query_tokens": 138,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 4595,
+          "suffix_tokens": 147,
+          "framed_input_tokens": 4742,
+          "reserve_tokens": 256,
+          "total_with_reserve": 4998
+        },
+        "target": {
+          "document_tokens": 4604,
+          "query_tokens": 145,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 4606,
+          "suffix_tokens": 146,
+          "framed_input_tokens": 4752,
+          "reserve_tokens": 256,
+          "total_with_reserve": 5008
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b32768-4920082918364942541",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-4920082918364942541.json",
+      "original_case_file_sha256": "7d8d6575cb5397b0ac2a49b2b2a39e220daf2738595d6955f51307864e46b02e",
+      "cases": {
+        "path": "cases/nq-dev-b32768-4920082918364942541.json",
+        "sha256": "91c8825de94a6a581f3ec2e1628807a93975b7566b96ec1e36547f93f109fc94"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-4920082918364942541.json",
+        "sha256": "bb7ea22d447fc5fa4acbe5c444df71bc3102a7068f8ed204bf1ee5fcdc95b4af"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-4920082918364942541.json",
+        "sha256": "b831c04285153cd9fd0bd82d2c2521256ad0aee53c1d467f3a279d941edf4028"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 157,
+          "query_tokens": 135,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 160,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 304,
+          "reserve_tokens": 256,
+          "total_with_reserve": 560
+        },
+        "target": {
+          "document_tokens": 163,
+          "query_tokens": 141,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 165,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 307,
+          "reserve_tokens": 256,
+          "total_with_reserve": 563
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 8
+    },
+    {
+      "id": "nq-dev-b32768-4862534933086123505",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-4862534933086123505.json",
+      "original_case_file_sha256": "0aca7c99a865fec9140f0b0999c01d0d688657bf2b69e8d0b107c388fa1131eb",
+      "cases": {
+        "path": "cases/nq-dev-b32768-4862534933086123505.json",
+        "sha256": "f776ddeae7c6ebe940abd5605df732ed893c7b03959cc40adfa1011139d73b4c"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-4862534933086123505.json",
+        "sha256": "20af1f2e49e8975c35de0dd934b649418e6dada2000a3e5ce3485c826f83974f"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-4862534933086123505.json",
+        "sha256": "b73f13178d9a35779b2836508010458b74384947ef5f5b2905d41f75d8964322"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 4917,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 4920,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 5063,
+          "reserve_tokens": 256,
+          "total_with_reserve": 5319
+        },
+        "target": {
+          "document_tokens": 4953,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 4955,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 5096,
+          "reserve_tokens": 256,
+          "total_with_reserve": 5352
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b32768-199561851133275930",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-199561851133275930.json",
+      "original_case_file_sha256": "57da2aaebef671fecbb36cce9731b78f68b86fb5fa6a4dfc82a7bbdc654cd5e4",
+      "cases": {
+        "path": "cases/nq-dev-b32768-199561851133275930.json",
+        "sha256": "c17ba368b08bb12deaeb4eab6bd6151a1ea38a3a5e2ea6239f216a6cd8bbb1e6"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-199561851133275930.json",
+        "sha256": "26a047eae01aea7e9ffced2340cf1d2b2355644f4e18fbdc3ce74318fceefcc7"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-199561851133275930.json",
+        "sha256": "e697a212310b2c86ba12feb2a2c56c3afe4125aeb97bdfb4fef257131dd2bbc5"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 598,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 601,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 744,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1000
+        },
+        "target": {
+          "document_tokens": 600,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 602,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 743,
+          "reserve_tokens": 256,
+          "total_with_reserve": 999
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 10
+    },
+    {
+      "id": "nq-dev-b32768-416943685486285858",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-416943685486285858.json",
+      "original_case_file_sha256": "c9e44a50f4e3e2f11b88aa776d8cae49b6f668d6fee9a1605746ba0436195736",
+      "cases": {
+        "path": "cases/nq-dev-b32768-416943685486285858.json",
+        "sha256": "c2dc8ba59a13060587dcfd01d89a4a950b91329c1eb37bd00a6c99f1e228a687"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-416943685486285858.json",
+        "sha256": "1b3592e00ad94e8dce0c391905884e8b76531d1e174037111f1d13b14ef411f1"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-416943685486285858.json",
+        "sha256": "5614d800eeff7eebf54d31b0bfe45ca7224ff325dacf4508e4b926dabc14749a"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 877,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 880,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 1023,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1279
+        },
+        "target": {
+          "document_tokens": 897,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 899,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 1040,
+          "reserve_tokens": 256,
+          "total_with_reserve": 1296
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b32768--4036503601399675973",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--4036503601399675973.json",
+      "original_case_file_sha256": "205fa0362ebf643531b5a892083f53d125af691513d61adb712aab9fb870535d",
+      "cases": {
+        "path": "cases/nq-dev-b32768--4036503601399675973.json",
+        "sha256": "5cfc430e2589316048f8b7fa064605e36a0e53ff8a5fd1c8d7b989bda07f9781"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--4036503601399675973.json",
+        "sha256": "3cbfa55bd9fa8b9dd82c8454993191d575c8ac67ff0d730060aedc9f105b3757"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--4036503601399675973.json",
+        "sha256": "70c0a1ea3bad6f26a77727ee835055aea1dea48afef679fb458870207adf3b79"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 304,
+          "query_tokens": 135,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 307,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 451,
+          "reserve_tokens": 256,
+          "total_with_reserve": 707
+        },
+        "target": {
+          "document_tokens": 306,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 308,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 451,
+          "reserve_tokens": 256,
+          "total_with_reserve": 707
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 7
+    },
+    {
+      "id": "nq-dev-b32768-5557104327881436095",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-5557104327881436095.json",
+      "original_case_file_sha256": "c7f52f9994ea68aebb04aa400ff60eccb278d844895235b7bb680d6783973723",
+      "cases": {
+        "path": "cases/nq-dev-b32768-5557104327881436095.json",
+        "sha256": "35b72f5ffd5e3a6cdcd20f451e49bafdbe79eed874a1c06f99210d4d9a9fe4fc"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-5557104327881436095.json",
+        "sha256": "da9b44d341d625487e97094a8817cdfd581ae0f1f8d65a99817ab9367e2942df"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-5557104327881436095.json",
+        "sha256": "1313bd0489ae2d2473989c3e5d51d45e284dffca5b186eb2a8dc5ca2b092e97a"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 231,
+          "query_tokens": 136,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 234,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 379,
+          "reserve_tokens": 256,
+          "total_with_reserve": 635
+        },
+        "target": {
+          "document_tokens": 237,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 239,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 382,
+          "reserve_tokens": 256,
+          "total_with_reserve": 638
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 6
+    },
+    {
+      "id": "nq-dev-b32768-4725834485685841519",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-4725834485685841519.json",
+      "original_case_file_sha256": "ac00f82b51e1da623d793125ec2c99402bf07521b618e1bc19e1d41615daaecd",
+      "cases": {
+        "path": "cases/nq-dev-b32768-4725834485685841519.json",
+        "sha256": "2746c718a97f24b88e1156f7e6c429a91572ea1ab589114c646d800381b4e2c8"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-4725834485685841519.json",
+        "sha256": "1f6fce4a2081fafaf3fb07e7734e593b8bed130e3fad606ec6ad2cbad6d07c75"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-4725834485685841519.json",
+        "sha256": "6eb41c97599a844e3f8a8079410ccabb968b470391a90137d0a5a548458e1dee"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 2222,
+          "query_tokens": 138,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 2225,
+          "suffix_tokens": 147,
+          "framed_input_tokens": 2372,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2628
+        },
+        "target": {
+          "document_tokens": 2203,
+          "query_tokens": 144,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 2205,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 2350,
+          "reserve_tokens": 256,
+          "total_with_reserve": 2606
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 11
+    },
+    {
+      "id": "nq-dev-b32768-7747650527256300808",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-7747650527256300808.json",
+      "original_case_file_sha256": "6336c9c0ec71bf7c88f87813c3f4c2553c24790cb99238ad899f237aae6b9e31",
+      "cases": {
+        "path": "cases/nq-dev-b32768-7747650527256300808.json",
+        "sha256": "0241831a362f83297c13e1f309a7871d9ba98a428b67c84a70298c086e324485"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-7747650527256300808.json",
+        "sha256": "3032d9329b0fbcfedb63416ce70d12be1805bdc594153fdec47301f337973be0"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-7747650527256300808.json",
+        "sha256": "b51989b7e1cca234abc208b06c92ba506b572da0be84acaefad7af7c1622044f"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 94,
+          "query_tokens": 134,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 97,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 240,
+          "reserve_tokens": 256,
+          "total_with_reserve": 496
+        },
+        "target": {
+          "document_tokens": 95,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 97,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 238,
+          "reserve_tokens": 256,
+          "total_with_reserve": 494
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b32768-8095609166102020574",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768-8095609166102020574.json",
+      "original_case_file_sha256": "a261e2bee9977eb5d7ee41c6ae41526ac9e767e475cb5c6ee36cff50edbfb42e",
+      "cases": {
+        "path": "cases/nq-dev-b32768-8095609166102020574.json",
+        "sha256": "4b675491c6d03ef5f8485a5ce2aa8c76e63efd27880f7f57ee1f1bb52d89f784"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768-8095609166102020574.json",
+        "sha256": "f0a11ed2dcd0a611720a9ebd8fdffbc220f0b06923ca67cbd5322f966c413727"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768-8095609166102020574.json",
+        "sha256": "2b1577a6f9ccbdecd5dc5171b4273f6ae1959ce6ff4211f6429e274cb367de42"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 152,
+          "query_tokens": 133,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 155,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 297,
+          "reserve_tokens": 256,
+          "total_with_reserve": 553
+        },
+        "target": {
+          "document_tokens": 152,
+          "query_tokens": 140,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 154,
+          "suffix_tokens": 141,
+          "framed_input_tokens": 295,
+          "reserve_tokens": 256,
+          "total_with_reserve": 551
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b32768--2522824207600850206",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--2522824207600850206.json",
+      "original_case_file_sha256": "5bf10b1d4f0536f52428316b1c0722907e4454dcdf7d41d207ec4218e3a738ce",
+      "cases": {
+        "path": "cases/nq-dev-b32768--2522824207600850206.json",
+        "sha256": "a5924879f807b8098743bbdedc92965dbaa61c82fa5a2f30b65d46b388fd5678"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--2522824207600850206.json",
+        "sha256": "3469cb0f228156bb56ee28f292c236cab34c8b30228d6976c8bdb949dba9f690"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--2522824207600850206.json",
+        "sha256": "3cfd6ab458a74b8d8299c3df93fcc6ec79d1382f8faf1242b2a35f45f628b9e5"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 308,
+          "query_tokens": 136,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 311,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 456,
+          "reserve_tokens": 256,
+          "total_with_reserve": 712
+        },
+        "target": {
+          "document_tokens": 313,
+          "query_tokens": 143,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 315,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 459,
+          "reserve_tokens": 256,
+          "total_with_reserve": 715
+        }
+      },
+      "positive_annotation_span_sets": 2,
+      "short_spans_roundtripped": 7
+    },
+    {
+      "id": "nq-dev-b32768--1580637763990313083",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--1580637763990313083.json",
+      "original_case_file_sha256": "96d3702e514cde4e0ba9992762ed91cc2fcaa614c0ef61f39ba3f6aeb41201c6",
+      "cases": {
+        "path": "cases/nq-dev-b32768--1580637763990313083.json",
+        "sha256": "925a7c620d5a75b9f29ef18953521ee17b6c7900806d419681666b3575f08279"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--1580637763990313083.json",
+        "sha256": "28ab75d2ec8e96f99b2dc5f2324320b48cb89915f190733641b7a95623412ecb"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--1580637763990313083.json",
+        "sha256": "75ebd2743da25e66a039d1043b39d70120436db91cbd80f6d61c3e1c28dff587"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 145,
+          "query_tokens": 137,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 148,
+          "suffix_tokens": 146,
+          "framed_input_tokens": 294,
+          "reserve_tokens": 256,
+          "total_with_reserve": 550
+        },
+        "target": {
+          "document_tokens": 145,
+          "query_tokens": 143,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 147,
+          "suffix_tokens": 144,
+          "framed_input_tokens": 291,
+          "reserve_tokens": 256,
+          "total_with_reserve": 547
+        }
+      },
+      "positive_annotation_span_sets": 5,
+      "short_spans_roundtripped": 5
+    },
+    {
+      "id": "nq-dev-b32768--7438513259629345624",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--7438513259629345624.json",
+      "original_case_file_sha256": "2efaad86f5bdf77098f93ed343a80c994cf4be3c5d8e266024302bd43187a06c",
+      "cases": {
+        "path": "cases/nq-dev-b32768--7438513259629345624.json",
+        "sha256": "a98794c31afddd653140ab0f2e5b6b879de828483d593d8a19cebfc1998e33b6"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--7438513259629345624.json",
+        "sha256": "02d628ad6f95ff298683cf2c8644c469b7e7b2db55df912c6d64b7174cfbaeee"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--7438513259629345624.json",
+        "sha256": "620388173b915247e9cf0231d66bae65a2d7f773cd7fac4780d43c02bf821ff2"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 211,
+          "query_tokens": 136,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 214,
+          "suffix_tokens": 145,
+          "framed_input_tokens": 359,
+          "reserve_tokens": 256,
+          "total_with_reserve": 615
+        },
+        "target": {
+          "document_tokens": 215,
+          "query_tokens": 142,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 217,
+          "suffix_tokens": 143,
+          "framed_input_tokens": 360,
+          "reserve_tokens": 256,
+          "total_with_reserve": 616
+        }
+      },
+      "positive_annotation_span_sets": 4,
+      "short_spans_roundtripped": 4
+    },
+    {
+      "id": "nq-dev-b32768--4708175430815847761",
+      "original_budget": 32768,
+      "status": "complete",
+      "original_case_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/cases/nq-dev-b32768--4708175430815847761.json",
+      "original_case_file_sha256": "5a47611dde45066f3371580dfc22729828c390cdfa1bb03dcea326829b3fb035",
+      "cases": {
+        "path": "cases/nq-dev-b32768--4708175430815847761.json",
+        "sha256": "787618e0adf48f939a19dc7f84a3d3899e27d82071abb503e27ecbcb9e3debe8"
+      },
+      "fixtures": {
+        "path": "fixtures/nq-dev-b32768--4708175430815847761.json",
+        "sha256": "63fd59e1cd38d47b439b14e5fadbe506f522fd6d7b3b5ab296547117f6011bf0"
+      },
+      "token_receipt": {
+        "path": "tokens/nq-dev-b32768--4708175430815847761.json",
+        "sha256": "24242f339cd32a87fcd4eed8dfed153e31e4056f93ff5e2923e0dd6af8b4e338"
+      },
+      "actual_lengths": {
+        "source": {
+          "document_tokens": 10961,
+          "query_tokens": 133,
+          "chat_front_tokens": 3,
+          "chat_back_tokens": 9,
+          "prefix_tokens": 10964,
+          "suffix_tokens": 142,
+          "framed_input_tokens": 11106,
+          "reserve_tokens": 256,
+          "total_with_reserve": 11362
+        },
+        "target": {
+          "document_tokens": 11121,
+          "query_tokens": 139,
+          "chat_front_tokens": 2,
+          "chat_back_tokens": 1,
+          "prefix_tokens": 11123,
+          "suffix_tokens": 140,
+          "framed_input_tokens": 11263,
+          "reserve_tokens": 256,
+          "total_with_reserve": 11519
+        }
+      },
+      "positive_annotation_span_sets": 3,
+      "short_spans_roundtripped": 3
+    }
+  ],
+  "failures": [],
+  "models_loaded": false,
+  "source_weights_loaded": false,
+  "cuda_initialized": false,
+  "final_accessed": false,
+  "model_token_lengths_verified": true,
+  "gold_assisted": true,
+  "benchmark_eligible": false,
+  "training_eligible": false,
+  "headroom_certification_eligible": false,
+  "final_eligible": false,
+  "transfer_success": false,
+  "original_budget_is_provenance_only": true,
+  "long_context_benchmark": false,
+  "selection_uses_model_outcomes": false,
+  "original_gates_changed": false,
+  "cases_dropped": false
+}

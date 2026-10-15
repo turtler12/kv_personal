@@ -1,0 +1,8 @@
+{
+  "retrieved_at_utc": "2026-10-14T03:32:32.595753+00:00",
+  "url": "https://huggingface.co/api/datasets/google-research-datasets/natural_questions/tree/e8103d566bef4154c2c12b17c6095ec5275840cc/dev?recursive=false&expand=false",
+  "returncode": 0,
+  "bytes": 2255,
+  "sha256": "7bdef2ce9930700c1454762a02fde2aa4d9809d18a6f2f3d1f3e970bcdb989a7",
+  "stderr": ""
+}

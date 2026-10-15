@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "entries": [
+    {
+      "entry": "operate_probe_lily.py",
+      "returncode": 0,
+      "sha256": "7ef3dfdff7b11446085973ffdff713a44283f648875def6a1eedd3bba88490d3"
+    },
+    {
+      "entry": "worker.py",
+      "returncode": 0,
+      "sha256": "bd29ce3111647d84320785791464d8fe59e9e0ab817a82d394a855f338a1382f"
+    }
+  ],
+  "deployment_sha256": "79b0d37d85cfcda506b3de0a1187a75111760d98093cbfd3701112c538d654a7",
+  "archive_sha256": "d337479b4c9b684dc20d3f3b7ec22064d884d2bf47bc00563ca969940f7159cb"
+}

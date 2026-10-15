@@ -1,0 +1,34 @@
+{
+  "time": "2026-10-14T02:49:07.054167+00:00",
+  "diagnostic_id": "native-headroom",
+  "source_version": "src-v004",
+  "phase": "natural-native",
+  "split": "dev",
+  "cases_per_budget": 24,
+  "budgets": [
+    16384,
+    32768
+  ],
+  "arms": [
+    "native",
+    "split-native",
+    "no-context"
+  ],
+  "bundle": "natural-data-v001",
+  "bundle_manifest_sha256": "446e45a4a2a1c0f703db6688cfac672fa2b2f52ad2f383b24250381e7ac60279",
+  "input_token_contract_receipt": "natural-v001-lily-token-verification.json",
+  "headroom_gate": {
+    "native_minus_no_context_minimum": 0.15,
+    "paired_95_interval_required": true,
+    "interval_lower_bound_gate": null
+  },
+  "reconstruction_gate": {
+    "identical_greedy_ids": true,
+    "minimum_first_logit_cosine": 0.999,
+    "maximum_first_logit_absolute_error": 0.5
+  },
+  "final_outcomes_seen": false,
+  "filter_by_native_outcome": false,
+  "scope": "Development benchmark suitability, not learned transfer quality or final completion",
+  "failure_action": "Preserve every case and score; choose any alternative benchmark only using development evidence before freezing a new final set."
+}

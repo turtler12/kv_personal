@@ -1,0 +1,58 @@
+{
+  "action": "status",
+  "stamp": "20261014T184057568141Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z",
+    "time": "2026-10-14T18:40:58.791063+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "be5fb6959e61b46753e18771e4343c2113dde311b0fd3369c34025486d9fb602",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T184057568141Z/launch-receipt.json"
+      },
+      "result/derivation.json": {
+        "sha256": "e8d9be792355166c5f1cc5d49761acc875825b4f870fa1950af1ab61c910f725",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T184057568141Z/result/derivation.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "5cbc5e4219d73c330c2e0bec5187100f9c35b27fb98289d5ac68f694f4b25722",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T184057568141Z/result/worker-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "348508e17e1c1f5d66182718e9d898f3f59728172f094dea23de7d3c8fb484ba",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T184057568141Z/supervisor-status.json"
+      }
+    },
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 89548,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v002/operate_collision_lily.py",
+        "_worker",
+        "--deployment-sha256",
+        "1e6b227842a35391c26e54a4c78ddcac7a0ce12dc6b341a429cc034d1dc7fb02",
+        "--stage",
+        "cpu-preflight",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 600,
+      "max_group_rss_bytes": 8589934592,
+      "started": 1792003168.421993,
+      "worker_pid": 89549,
+      "worker_pgid": 89549,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 1052860416,
+      "elapsed_seconds": 66.87670545605943,
+      "scientific_success": false
+    },
+    "worker.log": "{\"status\": \"completed\", \"stage\": \"cpu-preflight\", \"deployment_sha256\": \"1e6b227842a35391c26e54a4c78ddcac7a0ce12dc6b341a429cc034d1dc7fb02\", \"prior_deployment_sha256\": \"0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec\", \"binding_sha256\": \"0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939\", \"models_loaded\": false, \"source_weights_loaded\": false, \"started\": 1792003168.45355, \"derivation_sha256\": \"e8d9be792355166c5f1cc5d49761acc875825b4f870fa1950af1ab61c910f725\", \"cuda_initialized\": false, \"finished\": 1792003234.5978706, \"scientific_transfer_success\": false, \"training_updates\": 0, \"final_evaluated\": false}\n",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 89548, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v002/operate_collision_lily.py\", \"_worker\", \"--deployment-sha256\", \"1e6b227842a35391c26e54a4c78ddcac7a0ce12dc6b341a429cc034d1dc7fb02\", \"--stage\", \"cpu-preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z\"], \"mode\": \"cpu-preflight\", \"hard_wall_seconds\": 600, \"max_group_rss_bytes\": 8589934592, \"started\": 1792003168.421993, \"worker_pid\": 89549, \"worker_pgid\": 89549, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 1052860416, \"elapsed_seconds\": 66.87670545605943, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

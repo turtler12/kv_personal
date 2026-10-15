@@ -1,0 +1,28 @@
+{
+  "time": "2026-10-14T02:16:54.059933+00:00",
+  "event": "training_updates_verified_at_both_long_context_budgets",
+  "approval_status": "approved_by_user",
+  "host": "ubuntu@68.209.73.165",
+  "attempt": "train-v004-lily-20261014T021332782397Z",
+  "supervisor_pid": 70975,
+  "worker_pid": 70976,
+  "observed_optimizer_steps": 2,
+  "snapshot": "transfer-lily-snapshot-20261014T021623309520Z.json",
+  "initial_development_correct_of_12": {
+    "2048": {
+      "native": 12,
+      "mapped": 2
+    },
+    "16384": {
+      "native": 12,
+      "mapped": 0
+    },
+    "32768": {
+      "native": 12,
+      "mapped": 1
+    }
+  },
+  "mapped_forward_traces_verified": 36,
+  "both_lms_frozen": true,
+  "full_campaign_complete": false
+}

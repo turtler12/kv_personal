@@ -1,0 +1,26 @@
+{
+  "time": 1791945658.217412,
+  "pid": 71356,
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/natural-audit-v001/verify_natural_bundle.py",
+    "--bundle",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/natural-data-v001",
+    "--source",
+    "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "--target",
+    "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+    "--output",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/natural-audit-v001/verification.json"
+  ],
+  "files": {
+    "verify_natural_bundle.py": "e0130eca0518d6c29e74c84b2e842fb24449026a1e9f5c3a3ceb7f6b269da44e",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b"
+  },
+  "output_directory": "/home/ubuntu/qwen-ministral-long-context-20261007/natural-audit-v001",
+  "gpu_work": false,
+  "final_outcomes_seen": false,
+  "stage": "started"
+}

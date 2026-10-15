@@ -1,0 +1,526 @@
+{
+  "utc": "2026-10-14T19:21:23.638770+00:00",
+  "host": "209-20-157-40",
+  "gpu": {
+    "exit": 0,
+    "output": "index, uuid, name, utilization.gpu [%], memory.used [MiB], memory.total [MiB], mig.mode.current\n0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, NVIDIA H100 80GB HBM3, 0 %, 17183 MiB, 81559 MiB, Disabled\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, NVIDIA H100 80GB HBM3, 0 %, 38409 MiB, 81559 MiB, Disabled\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, NVIDIA H100 80GB HBM3, 0 %, 33321 MiB, 81559 MiB, Disabled\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, NVIDIA H100 80GB HBM3, 73 %, 42063 MiB, 81559 MiB, Disabled\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, NVIDIA H100 80GB HBM3, 0 %, 17965 MiB, 81559 MiB, Disabled\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, NVIDIA H100 80GB HBM3, 0 %, 33545 MiB, 81559 MiB, Disabled\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, NVIDIA H100 80GB HBM3, 0 %, 33563 MiB, 81559 MiB, Disabled\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, NVIDIA H100 80GB HBM3, 0 %, 64149 MiB, 81559 MiB, Disabled\n"
+  },
+  "compute": {
+    "exit": 0,
+    "output": "gpu_uuid, pid, process_name, used_gpu_memory [MiB]\nGPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 17174 MiB\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 38400 MiB\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33312 MiB\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 3797915, /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python, 42054 MiB\nGPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 17956 MiB\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33536 MiB\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 33554 MiB\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python, 64140 MiB\n"
+  },
+  "gpu_layout": {
+    "exit": 0,
+    "output": "GPU 0: NVIDIA H100 80GB HBM3 (UUID: GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7)\nGPU 1: NVIDIA H100 80GB HBM3 (UUID: GPU-01546b89-6962-883d-f7ba-1f9cf415857f)\nGPU 2: NVIDIA H100 80GB HBM3 (UUID: GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01)\nGPU 3: NVIDIA H100 80GB HBM3 (UUID: GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b)\nGPU 4: NVIDIA H100 80GB HBM3 (UUID: GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f)\nGPU 5: NVIDIA H100 80GB HBM3 (UUID: GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563)\nGPU 6: NVIDIA H100 80GB HBM3 (UUID: GPU-780a85bb-fa82-8b95-d13c-f974ec48477b)\nGPU 7: NVIDIA H100 80GB HBM3 (UUID: GPU-1376d956-093f-18f2-7bed-cdb5f616ad61)\n"
+  },
+  "processes": [
+    "   1290       2 Fri Aug 21 02:12:54 2026 54-17:08:29  0.0  0.0 [watchdogd]",
+    "   2077       2 Fri Aug 21 02:13:25 2026 54-17:07:58  0.0  0.0 [nv_queue]",
+    "   2078       2 Fri Aug 21 02:13:25 2026 54-17:07:58  0.0  0.0 [nv_queue]",
+    "   2588       2 Fri Aug 21 02:13:29 2026 54-17:07:54  0.0  0.0 [UVM global queue]",
+    "   2600       2 Fri Aug 21 02:13:29 2026 54-17:07:54  0.0  0.0 [UVM deferred release queue]",
+    "   2602       2 Fri Aug 21 02:13:29 2026 54-17:07:54  0.0  0.0 [UVM Tools Event Queue]",
+    "   3173       1 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 /usr/bin/python3 /usr/bin/glances -s -B 127.0.0.1",
+    "   3193       1 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers",
+    "   3247       2 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 [nv_queue]",
+    "   3316       2 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 [nv_queue]",
+    "   3318       2 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 [nv_queue]",
+    "   3324       2 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 [nv_queue]",
+    "   3340       2 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 [nv_queue]",
+    "   3345       2 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 [nv_queue]",
+    "   3347       2 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 [nv_queue]",
+    "   3353       2 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 [nv_queue]",
+    "   3514       1 Fri Aug 21 02:13:48 2026 54-17:07:35  0.0  0.0 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal",
+    "   4126       1 Fri Aug 21 02:13:59 2026 54-17:07:24  0.0  0.0 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py",
+    " 516607       1 Sat Aug 22 21:22:22 2026 52-21:59:01  0.0  0.0 /usr/bin/cloudflared --no-autoupdate --config /etc/cloudflared/deepseek-api.yml tunnel run --token-file /etc/cloudflared/deepseek-api.token",
+    "1225071       1 Fri Sep 25 00:13:04 2026 19-19:08:19  0.0  0.0 /usr/bin/cloudflared --no-autoupdate --config /etc/cloudflared/config.yml tunnel run",
+    "1237381       1 Fri Sep 25 02:14:27 2026 19-17:06:56  0.0  0.0 /usr/bin/ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/inference/video-worker-known-hosts -i /home/ubuntu/.ssh/video_worker_tunnel -L 127.0.0.1:29443:127.0.0.1:29443 ubuntu@192.222.58.253",
+    "2259843       1 Fri Sep  4 02:10:44 2026 40-17:10:39  0.0  0.0 /usr/bin/docker run --name deepseek-gateway --rm --network host --env-file /etc/deepseek-gateway.env --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --cap-drop ALL --security-opt no-new-privileges deepseek-inference-gateway:latest",
+    "2509659       1 Mon Oct  5 02:03:52 2026  9-17:17:31  0.0  0.0 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --run-dir runtime/server-run-v3 --gpus 4,5,6 -- env ONETRIANGLE_LOCAL_FILES_ONLY=true ONETRIANGLE_MAX_CONTEXT_TOKENS=16384 ONETRIANGLE_MAX_SESSIONS=8 ONETRIANGLE_MAX_CACHE_BYTES=17179869184 ONETRIANGLE_MAPPER_PATHS={\"qwen3-8b->qwen3-32b\":\"/home/ubuntu/onetriangle-qwen-generalization-20261004/weights/best.pt\"} /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results",
+    "2518288       1 Mon Oct  5 03:33:09 2026  9-15:48:14  0.0  0.0 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --run-dir runtime/no-context-server-run-v3 --gpus 7 -- env ONETRIANGLE_LOCAL_FILES_ONLY=true ONETRIANGLE_DTYPE=bfloat16 ONETRIANGLE_ATTENTION_IMPLEMENTATION=sdpa ONETRIANGLE_MAX_CONTEXT_TOKENS=16384 ONETRIANGLE_MAX_SESSIONS=4 ONETRIANGLE_MAX_CACHE_BYTES=4294967296 ONETRIANGLE_MODELS={\"qwen3-8b\":{\"model_id\":\"Qwen/Qwen3-8B\",\"revision\":\"b968826d9c46dd6066d109eabc6255188de91218\",\"device\":\"cpu\",\"thinking\":true,\"label\":\"Qwen3 8B CPU source\"},\"qwen3-32b\":{\"model_id\":\"Qwen/Qwen3-32B\",\"revision\":\"9216db5781bf21249d130ec9da846c4624c16137\",\"device\":\"cuda:0\",\"thinking\":true,\"label\":\"Qwen3 32B no-context target\"}} /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results",
+    "3208322       1 Sat Oct 10 01:58:00 2026  4-17:23:23  0.0  0.0 /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -u -m dense_latent_replication.campaign --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001 --gpu-job /home/ubuntu/dense-latent-replication-20261008/source-v006/research/paper_replication/gpu_job.py --gpu 3 --max-hours-per-pair 72 --resume",
+    "3391533       1 Sun Oct 11 06:44:23 2026  3-12:37:00  0.0  0.0 flock -n /home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --gpus 0,1,2 --run-dir /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-llama70-restore-v2 -- /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events",
+    "3391537 3391533 Sun Oct 11 06:44:23 2026  3-12:37:00  0.0  0.0 /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/gpu_job.py --gpus 0,1,2 --run-dir /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/server-llama70-restore-v2 -- /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events",
+    "3724216       1 Tue Oct 13 22:36:47 2026    20:44:36  0.0  0.0 /home/ubuntu/.local/node-v22.13.1/bin/node server.mjs",
+    "3832913 3832912 Wed Oct 14 19:21:23 2026       00:00  0.0  0.0 python3 -"
+  ],
+  "gpu_process_details": {
+    "3797915": {
+      "cwd": "/home/ubuntu",
+      "exe": "/usr/bin/python3.10",
+      "command": "/home/ubuntu/dense-latent-replication-20261008/runtime/bin/python -m dense_latent_replication.train --models /home/ubuntu/dense-latent-replication-20261008/models-scientific.json --data /home/ubuntu/dense-latent-replication-20261008/data-v004 --output /home/ubuntu/dense-latent-replication-20261008/campaign-full-v001/pairs/qwen3-4b-to-14b --source Qwen/Qwen3-4B --target Qwen/Qwen3-14B --device cuda:0 ",
+      "cgroup": "0::/user.slice/user-1000.slice/session-4178.scope\n"
+    },
+    "3391547": {
+      "cwd": "/home/ubuntu/onetriangle-inference-endpoint-20261007",
+      "exe": "/usr/bin/python3.10",
+      "command": "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --chat --port 8780 --results /home/ubuntu/onetriangle-inference-endpoint-20261007/runs/http-events ",
+      "cgroup": "0::/user.slice/user-1000.slice/session-4373.scope\n"
+    },
+    "2518292": {
+      "cwd": "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+      "exe": "/usr/bin/python3.10",
+      "command": "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8777 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/no-context-results ",
+      "cgroup": "0::/user.slice/user-1000.slice/session-3029.scope\n"
+    },
+    "2509666": {
+      "cwd": "/home/ubuntu/onetriangle-qwen-generalization-20261004",
+      "exe": "/usr/bin/python3.10",
+      "command": "/home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python demos/onetriangle-transfer/server.py --engine --port 8776 --results /home/ubuntu/onetriangle-qwen-generalization-20261004/results ",
+      "cgroup": "0::/user.slice/user-1000.slice/session-2989.scope\n"
+    }
+  },
+  "disk": {
+    "exit": 0,
+    "output": "Filesystem                           Type      Size  Used Avail Use% Mounted on\ntmpfs                                tmpfs     178G  2.4M  178G   1% /run\nefivarfs                             efivarfs  256K   24K  228K  10% /sys/firmware/efi/efivars\n/dev/vda1                            ext4       26T  3.0T   23T  12% /\ntmpfs                                tmpfs     886G   77G  810G   9% /dev/shm\ntmpfs                                tmpfs     5.0M     0  5.0M   0% /run/lock\n/dev/vda15                           vfat      105M  6.1M   99M   6% /boot/efi\n8bda2cef-42ed-4795-95a0-2521e0ed8885 virtiofs  1.8P     0  1.8P   0% /lambda/nfs/host-deepseek-flash\ntmpfs                                tmpfs     178G   12K  178G   1% /run/user/1000\n"
+  },
+  "listeners": {
+    "exit": 0,
+    "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                               \nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*                                         \nLISTEN 0      5          127.0.0.1:61209      0.0.0.0:*                                         \nLISTEN 0      2048       127.0.0.1:8001       0.0.0.0:*    users:((\"uvicorn\",pid=3724143,fd=18))\nLISTEN 0      2048       127.0.0.1:8080       0.0.0.0:*                                         \nLISTEN 0      128        127.0.0.1:7000       0.0.0.0:*    users:((\"jupyter-lab\",pid=4126,fd=7))\nLISTEN 0      6          127.0.0.1:6666       0.0.0.0:*                                         \nLISTEN 0      511        127.0.0.1:4173       0.0.0.0:*    users:((\"node\",pid=3724216,fd=20))   \nLISTEN 0      6          127.0.0.1:16000      0.0.0.0:*                                         \nLISTEN 0      5          127.0.0.1:8777       0.0.0.0:*    users:((\"python\",pid=2518292,fd=3))  \nLISTEN 0      5          127.0.0.1:8776       0.0.0.0:*    users:((\"python\",pid=2509666,fd=3))  \nLISTEN 0      5          127.0.0.1:8780       0.0.0.0:*    users:((\"python\",pid=3391547,fd=111))\nLISTEN 0      4096       127.0.0.1:20242      0.0.0.0:*                                         \nLISTEN 0      4096       127.0.0.1:20241      0.0.0.0:*                                         \nLISTEN 0      128        127.0.0.1:29443      0.0.0.0:*    users:((\"ssh\",pid=1237381,fd=4))     \nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*                                         \nLISTEN 0      4096         0.0.0.0:111        0.0.0.0:*                                         \nLISTEN 0      128             [::]:22            [::]:*                                         \nLISTEN 0      4096            [::]:111           [::]:*                                         \n"
+  },
+  "services": {
+    "exit": 0,
+    "output": "UNIT                             LOAD   ACTIVE SUB     DESCRIPTION\nchrony.service                   loaded active running chrony, an NTP client/server\ncloudflared-deepseek-api.service loaded active running Cloudflare Tunnel connector for the DeepSeek API\ncloudflared.service              loaded active running cloudflared\ncontainerd.service               loaded active running containerd container runtime\ncron.service                     loaded active running Regular background program processing daemon\ndbus.service                     loaded active running D-Bus System Message Bus\ndeepseek-gateway.service         loaded active running Standalone DeepSeek inference gateway\ndeepseek-ssm-e01-v4.service      loaded failed failed  /bin/bash /home/ubuntu/run_deepseek_ssm_e01.sh\ndeepseek-ssm-e01-v5.service      loaded failed failed  /bin/bash /home/ubuntu/run_deepseek_ssm_e01.sh\ndocker.service                   loaded active running Docker Application Container Engine\ngetty@tty1.service               loaded active running Getty on tty1\nglances.service                  loaded active running Glances\nirqbalance.service               loaded active running irqbalance daemon\nlambda-jupyter.service           loaded active running Lambda Jupyter Lab\nmultipathd.service               loaded active running Device-Mapper Multipath Device Controller\nnetworkd-dispatcher.service      loaded active running Dispatcher daemon for systemd-networkd\nnvidia-fabricmanager.service     loaded active running NVIDIA fabric manager service\nnvidia-persistenced.service      loaded active running NVIDIA Persistence Daemon\nonetriangle-backend.service      loaded active running OneTriangle recovered backend\nonetriangle-frontend.service     loaded active running OneTriangle recovered frontend\npackagekit.service               loaded active running PackageKit Daemon\npolkit.service                   loaded active running Authorization Manager\nrdma-ndd.service                 loaded active running RDMA Node Description Daemon\nrpcbind.service                  loaded active running RPC bind portmap service\nrsyslog.service                  loaded active running System Logging Service\nrtkit-daemon.service             loaded active running RealtimeKit Scheduling Policy Service\nserial-getty@ttyS0.service       loaded active running Serial Getty on ttyS0\nsnapd.service                    loaded active running Snap Daemon\nssh.service                      loaded active running OpenBSD Secure Shell server\nsystemd-journald.service         loaded active running Journal Service\nsystemd-logind.service           loaded active running User Login Management\nsystemd-networkd.service         loaded active running Network Configuration\nsystemd-resolved.service         loaded active running Network Name Resolution\nsystemd-udevd.service            loaded active running Rule-based Manager for Device Events and Files\nunattended-upgrades.service      loaded active running Unattended Upgrades Shutdown\nuser@1000.service                loaded active running User Manager for UID 1000\nuuidd.service                    loaded active running Daemon for generating UUIDs\nvideo-worker-tunnel.service      loaded active running Private tunnel to the OneTriangle GH200 video worker\n\nLOAD   = Reflects whether the unit definition was properly loaded.\nACTIVE = The high-level unit activation state, i.e. generalization of SUB.\nSUB    = The low-level unit activation state, values depend on unit type.\n38 loaded units listed.\n"
+  },
+  "timers": {
+    "exit": 0,
+    "output": "NEXT                        LEFT          LAST                        PASSED     UNIT                         ACTIVATES\nWed 2026-10-14 23:27:00 UTC 4h 5min left  Wed 2026-10-14 07:28:55 UTC 11h ago    apt-daily.timer              apt-daily.service\nThu 2026-10-15 00:00:00 UTC 4h 38min left Wed 2026-10-14 00:00:03 UTC 19h ago    cloudflared-update.timer     cloudflared-update.service\nThu 2026-10-15 00:00:00 UTC 4h 38min left Wed 2026-10-14 00:00:03 UTC 19h ago    dpkg-db-backup.timer         dpkg-db-backup.service\nThu 2026-10-15 00:00:00 UTC 4h 38min left Wed 2026-10-14 00:00:03 UTC 19h ago    logrotate.timer              logrotate.service\nThu 2026-10-15 00:09:55 UTC 4h 48min left Wed 2026-10-14 00:12:03 UTC 19h ago    podman-auto-update.timer     podman-auto-update.service\nThu 2026-10-15 00:53:17 UTC 5h 31min left Wed 2026-10-14 04:03:47 UTC 15h ago    man-db.timer                 man-db.service\nThu 2026-10-15 02:40:47 UTC 7h left       Wed 2026-10-14 02:40:47 UTC 16h ago    systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service\nThu 2026-10-15 06:32:42 UTC 11h left      Wed 2026-10-14 06:55:46 UTC 12h ago    apt-daily-upgrade.timer      apt-daily-upgrade.service\nSun 2026-10-18 03:10:11 UTC 3 days left   Sun 2026-10-11 03:10:59 UTC 3 days ago e2scrub_all.timer            e2scrub_all.service\nMon 2026-10-19 00:38:03 UTC 4 days left   Mon 2026-10-12 01:12:02 UTC 2 days ago fstrim.timer                 fstrim.service\nn/a                         n/a           n/a                         n/a        motd-news.timer              motd-news.service\nn/a                         n/a           n/a                         n/a        snapd.snap-repair.timer      snapd.snap-repair.service\n\n12 timers listed.\n"
+  },
+  "user_cron": {
+    "exit": 1,
+    "output": "no crontab for ubuntu\n"
+  },
+  "docker": {
+    "exit": 1,
+    "output": "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n"
+  },
+  "tmux": {
+    "exit": 1,
+    "output": "error connecting to /tmp/tmux-1000/default (No such file or directory)\n"
+  },
+  "home_entries": [
+    {
+      "name": "retest-openrouter-proxy-optimized-20260821.json",
+      "mtime": "2026-08-21T22:45:53.578372+00:00"
+    },
+    {
+      "name": "deepseek-v4-prob-k7.service",
+      "mtime": "2026-08-21T23:23:35.013217+00:00"
+    },
+    {
+      "name": "fullkv_sitecustomize.py",
+      "mtime": "2026-09-06T22:35:39.675976+00:00"
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-low-timeout",
+      "mtime": "2026-09-04T08:23:37.677637+00:00"
+    },
+    {
+      "name": "tp2dp4-warmup.json",
+      "mtime": "2026-08-21T22:17:21.707488+00:00"
+    },
+    {
+      "name": ".config",
+      "mtime": "2026-10-08T00:08:20.149138+00:00"
+    },
+    {
+      "name": "greedy-warmup.log",
+      "mtime": "2026-08-21T21:58:34.192951+00:00"
+    },
+    {
+      "name": ".ipython",
+      "mtime": "2026-02-25T21:37:10.281993+00:00"
+    },
+    {
+      "name": "dp8.json",
+      "mtime": "2026-08-21T22:08:35.753464+00:00"
+    },
+    {
+      "name": "onetriangle-model-images-20261010",
+      "mtime": "2026-10-11T06:55:03.473591+00:00"
+    },
+    {
+      "name": "batch-token-experiment-20260823T204217Z",
+      "mtime": "2026-08-23T20:51:42.626874+00:00"
+    },
+    {
+      "name": "warm_deepseek.py",
+      "mtime": "2026-08-21T22:18:31.486164+00:00"
+    },
+    {
+      "name": ".keras",
+      "mtime": "2026-10-05T00:39:55.102800+00:00"
+    },
+    {
+      "name": ".profile",
+      "mtime": "2026-09-25T00:08:49.458040+00:00"
+    },
+    {
+      "name": "deepseek_fullkv_image",
+      "mtime": "2026-09-06T23:21:19.128271+00:00"
+    },
+    {
+      "name": "dp8-warmup.log",
+      "mtime": "2026-08-21T22:07:58.795165+00:00"
+    },
+    {
+      "name": "tp2dp4-warmup.log",
+      "mtime": "2026-08-21T22:17:21.704488+00:00"
+    },
+    {
+      "name": "deepseek_latency_campaign",
+      "mtime": "2026-09-04T02:07:39.780491+00:00"
+    },
+    {
+      "name": "deepseek-v4-candidate.service",
+      "mtime": "2026-08-21T23:45:49.402715+00:00"
+    },
+    {
+      "name": "cross-family-scale72-20261003",
+      "mtime": "2026-10-09T04:26:41.986515+00:00"
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-canary",
+      "mtime": "2026-09-04T07:54:28.575386+00:00"
+    },
+    {
+      "name": ".nv",
+      "mtime": "2026-10-03T06:09:03.498733+00:00"
+    },
+    {
+      "name": ".triton",
+      "mtime": "2026-10-08T00:08:32.318906+00:00"
+    },
+    {
+      "name": "run_deepseek_confirmation.sh",
+      "mtime": "2026-09-04T01:38:33.745113+00:00"
+    },
+    {
+      "name": "deepseek-v4.tp2dp4.service",
+      "mtime": "2026-08-21T22:09:44.402162+00:00"
+    },
+    {
+      "name": "deepseek_v4_teacher_probe.py",
+      "mtime": "2026-09-04T18:07:49.050883+00:00"
+    },
+    {
+      "name": "deepseek-gateway-65321b3.tar.gz",
+      "mtime": "2026-08-22T22:46:47.319066+00:00"
+    },
+    {
+      "name": "scheduler-32768.json",
+      "mtime": "2026-08-21T21:51:41.734830+00:00"
+    },
+    {
+      "name": "greedy-warmup.json",
+      "mtime": "2026-08-21T21:58:34.194951+00:00"
+    },
+    {
+      "name": "__pycache__",
+      "mtime": "2026-08-23T20:42:12.172879+00:00"
+    },
+    {
+      "name": ".pytest_cache",
+      "mtime": "2026-10-10T01:46:38.496974+00:00"
+    },
+    {
+      "name": "onetriangle-qwen-generalization-20261004",
+      "mtime": "2026-10-05T05:21:07.461143+00:00"
+    },
+    {
+      "name": "baseline-next-optimizations-20260821.json",
+      "mtime": "2026-08-21T23:00:43.098814+00:00"
+    },
+    {
+      "name": "onetriangle-inference-endpoint-20261007",
+      "mtime": "2026-10-08T00:00:25.109190+00:00"
+    },
+    {
+      "name": "deepseek-v4.execstart.pre-kvtransfer.txt",
+      "mtime": "2026-09-04T07:41:18.533649+00:00"
+    },
+    {
+      "name": "candidate-prob-k7-20260821.json",
+      "mtime": "2026-08-21T23:22:37.027305+00:00"
+    },
+    {
+      "name": "deepseek-gateway-65321b3",
+      "mtime": "2026-08-22T22:46:51.954977+00:00"
+    },
+    {
+      "name": "run_deepseek_ssm_e01.sh",
+      "mtime": "2026-09-04T19:03:01.650942+00:00"
+    },
+    {
+      "name": "cloudflared-config.candidate.yml",
+      "mtime": "2026-09-25T00:13:04.722218+00:00"
+    },
+    {
+      "name": "qwen-ministral-long-context-20261007",
+      "mtime": "2026-10-14T00:14:37.088670+00:00"
+    },
+    {
+      "name": "benchmark_openrouter_proxy.py",
+      "mtime": "2026-08-21T22:45:22.624949+00:00"
+    },
+    {
+      "name": "musique-structured-calibration-v1",
+      "mtime": "2026-10-05T09:24:47.160560+00:00"
+    },
+    {
+      "name": "onetriangle-dist-ingomoney.tar.gz",
+      "mtime": "2026-09-25T00:14:20.331787+00:00"
+    },
+    {
+      "name": "onetriangle-recovery",
+      "mtime": "2026-09-24T23:14:14.727698+00:00"
+    },
+    {
+      "name": "dense-kv-ablation-20261009",
+      "mtime": "2026-10-10T01:59:08.801237+00:00"
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-timeout10",
+      "mtime": "2026-09-04T08:49:25.602027+00:00"
+    },
+    {
+      "name": "deepseek-v4.dp8.service",
+      "mtime": "2026-08-21T21:59:20.108074+00:00"
+    },
+    {
+      "name": "start_fullkv_candidate.sh",
+      "mtime": "2026-09-07T00:17:58.729965+00:00"
+    },
+    {
+      "name": "Dockerfile.deepseek-probe-kernel-v2",
+      "mtime": "2026-09-04T18:41:43.351165+00:00"
+    },
+    {
+      "name": "dense-ladder-bootstrap.tgz",
+      "mtime": "2026-10-08T23:16:44.870477+00:00"
+    },
+    {
+      "name": "benchmark_openai_sse.py",
+      "mtime": "2026-09-04T01:56:16.258074+00:00"
+    },
+    {
+      "name": "greedy.json",
+      "mtime": "2026-08-21T21:58:56.122532+00:00"
+    },
+    {
+      "name": "dense-ladder-source-v002.tgz",
+      "mtime": "2026-10-08T23:25:07.439670+00:00"
+    },
+    {
+      "name": "baseline-full.json",
+      "mtime": "2026-08-21T21:40:38.540525+00:00"
+    },
+    {
+      "name": "onetriangle-frontend.service",
+      "mtime": "2026-09-25T00:12:52.116456+00:00"
+    },
+    {
+      "name": "deepseek-v4.service.pre-kvtransfer.txt",
+      "mtime": "2026-09-04T07:41:18.510649+00:00"
+    },
+    {
+      "name": "onetriangle-backend.service",
+      "mtime": "2026-09-25T00:12:52.114456+00:00"
+    },
+    {
+      "name": ".zshrc",
+      "mtime": "2026-09-25T00:08:49.487039+00:00"
+    },
+    {
+      "name": "post-experiment-chat.json",
+      "mtime": "2026-08-23T21:20:32.984545+00:00"
+    },
+    {
+      "name": "run-freeze.pid",
+      "mtime": "2026-10-05T06:21:09.051056+00:00"
+    },
+    {
+      "name": "scheduler-32768-repeat.json",
+      "mtime": "2026-08-21T21:52:10.066289+00:00"
+    },
+    {
+      "name": ".bashrc",
+      "mtime": "2026-09-25T00:08:49.472039+00:00"
+    },
+    {
+      "name": "benchmark_deepseek.py",
+      "mtime": "2026-08-21T21:40:08.309103+00:00"
+    },
+    {
+      "name": "deepseek-v4.service",
+      "mtime": "2026-08-21T22:18:31.657161+00:00"
+    },
+    {
+      "name": "deepseek-v4.greedy.service",
+      "mtime": "2026-08-21T21:52:30.658896+00:00"
+    },
+    {
+      "name": "deepseek_fullkv_patch",
+      "mtime": "2026-09-06T22:57:22.562273+00:00"
+    },
+    {
+      "name": "candidate-tp4-dp2-20260821.json",
+      "mtime": "2026-08-21T23:08:22.327265+00:00"
+    },
+    {
+      "name": "host-deepseek-flash",
+      "mtime": "2026-08-21T02:08:03.579965+00:00"
+    },
+    {
+      "name": "deepseek_kv_transfer_campaign",
+      "mtime": "2026-09-04T09:04:24.788100+00:00"
+    },
+    {
+      "name": ".jupyter",
+      "mtime": "2026-08-21T02:13:57.873885+00:00"
+    },
+    {
+      "name": ".npm",
+      "mtime": "2026-09-25T00:12:11.530223+00:00"
+    },
+    {
+      "name": "candidate-prob-k5-20260821.json",
+      "mtime": "2026-08-21T23:30:39.966241+00:00"
+    },
+    {
+      "name": "deepseek_ssm_campaign",
+      "mtime": "2026-09-04T19:30:50.242927+00:00"
+    },
+    {
+      "name": "onetriangle-models-mapped-build-v2.tar.gz",
+      "mtime": "2026-10-11T06:10:40.932488+00:00"
+    },
+    {
+      "name": "onetriangle-prod-e861dee.tar.gz",
+      "mtime": "2026-09-25T00:12:00.422433+00:00"
+    },
+    {
+      "name": "dense-latent-replication-20261008",
+      "mtime": "2026-10-08T22:57:23.308591+00:00"
+    },
+    {
+      "name": "benchmark_deepseek_campaign.py",
+      "mtime": "2026-09-04T00:46:01.374636+00:00"
+    },
+    {
+      "name": "benchmark_ttfa.py",
+      "mtime": "2026-08-21T22:38:52.030237+00:00"
+    },
+    {
+      "name": "run_deepseek_fine_sweep.sh",
+      "mtime": "2026-09-04T01:16:00.818021+00:00"
+    },
+    {
+      "name": "tp2dp4.json",
+      "mtime": "2026-08-21T22:17:44.373058+00:00"
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-timeout30",
+      "mtime": "2026-09-04T08:23:37.640638+00:00"
+    },
+    {
+      "name": "batch-token-32768-experiment-20260823T210551Z",
+      "mtime": "2026-08-23T21:19:39.422574+00:00"
+    },
+    {
+      "name": "apps",
+      "mtime": "2026-09-25T00:12:10.366245+00:00"
+    },
+    {
+      "name": "dense-ladder-20261008",
+      "mtime": "2026-10-09T00:01:52.404917+00:00"
+    },
+    {
+      "name": "baseline.json",
+      "mtime": "2026-08-21T21:39:16.267100+00:00"
+    },
+    {
+      "name": "deepseek_batch_token_suite.py",
+      "mtime": "2026-08-23T20:42:11.236897+00:00"
+    },
+    {
+      "name": "run_deepseek_batch_32768_experiment.sh",
+      "mtime": "2026-08-23T21:05:51.064518+00:00"
+    },
+    {
+      "name": ".bash_logout",
+      "mtime": "2022-01-06T16:23:33+00:00"
+    },
+    {
+      "name": "dp8-warmup.json",
+      "mtime": "2026-08-21T22:07:58.797165+00:00"
+    },
+    {
+      "name": ".sudo_as_admin_successful",
+      "mtime": "2026-08-21T02:20:00.337744+00:00"
+    },
+    {
+      "name": ".humming",
+      "mtime": "2026-10-08T00:08:19.703146+00:00"
+    },
+    {
+      "name": "gateway-health-post-exp.json",
+      "mtime": "2026-08-23T21:21:31.743416+00:00"
+    },
+    {
+      "name": "run_deepseek_exact_sweep.sh",
+      "mtime": "2026-09-04T00:50:03.130985+00:00"
+    },
+    {
+      "name": "deepseek-v4.candidate.service",
+      "mtime": "2026-08-21T21:45:20.074135+00:00"
+    },
+    {
+      "name": "deepseek-v4.service.lmcache-mp-recompute",
+      "mtime": "2026-09-04T08:05:17.686857+00:00"
+    },
+    {
+      "name": ".cache",
+      "mtime": "2026-10-08T00:08:30.082948+00:00"
+    },
+    {
+      "name": "run_deepseek_batch_token_experiment.sh",
+      "mtime": "2026-08-23T20:42:11.394894+00:00"
+    },
+    {
+      "name": ".local",
+      "mtime": "2026-09-25T00:08:49.562037+00:00"
+    },
+    {
+      "name": "performance-prompts.json",
+      "mtime": "2026-08-21T22:38:52.453229+00:00"
+    },
+    {
+      "name": "dense-ladder-source-v001.tgz",
+      "mtime": "2026-10-08T23:21:37.968391+00:00"
+    }
+  ],
+  "model_caches": {
+    "/home/ubuntu/.cache/huggingface/hub": [
+      ".locks",
+      "datasets--THUDM--LongBench-v2",
+      "models--mistralai--Ministral-3-14B-Instruct-2512-BF16",
+      "CACHEDIR.TAG",
+      "blobs"
+    ],
+    "/mnt": []
+  },
+  "home_sizes": {
+    "exit": 0,
+    "output": "48K\t/home/ubuntu/.config\n4.0K\t/home/ubuntu/.ipython\n151G\t/home/ubuntu/onetriangle-model-images-20261010\n36K\t/home/ubuntu/batch-token-experiment-20260823T204217Z\n8.0K\t/home/ubuntu/.keras\n12K\t/home/ubuntu/deepseek_fullkv_image\n3.2M\t/home/ubuntu/deepseek_latency_campaign\n1.8T\t/home/ubuntu/cross-family-scale72-20261003\n8.0K\t/home/ubuntu/.nv\n1.4M\t/home/ubuntu/.triton\n16K\t/home/ubuntu/__pycache__\n28K\t/home/ubuntu/.pytest_cache\n18G\t/home/ubuntu/onetriangle-qwen-generalization-20261004\n8.7G\t/home/ubuntu/onetriangle-inference-endpoint-20261007\n344K\t/home/ubuntu/deepseek-gateway-65321b3\n299G\t/home/ubuntu/qwen-ministral-long-context-20261007\n16K\t/home/ubuntu/musique-structured-calibration-v1\n980K\t/home/ubuntu/onetriangle-recovery\n3.1M\t/home/ubuntu/dense-kv-ablation-20261009\n28K\t/home/ubuntu/deepseek_fullkv_patch\n1.5M\t/home/ubuntu/deepseek_kv_transfer_campaign\n44K\t/home/ubuntu/.jupyter\n14M\t/home/ubuntu/.npm\n17M\t/home/ubuntu/deepseek_ssm_campaign\n20K\t/home/ubuntu/.ssh\n121G\t/home/ubuntu/dense-latent-replication-20261008\n36K\t/home/ubuntu/batch-token-32768-experiment-20260823T210551Z\n560M\t/home/ubuntu/apps\n298G\t/home/ubuntu/dense-ladder-20261008\n12K\t/home/ubuntu/.humming\n5.7G\t/home/ubuntu/.cache\n611M\t/home/ubuntu/.local\n2.7T\t/home/ubuntu\n"
+  },
+  "model_sizes": {
+    "exit": 0,
+    "output": "12K\t/home/ubuntu/.cache/huggingface/hub/.locks\n40K\t/home/ubuntu/.cache/huggingface/hub/datasets--THUDM--LongBench-v2\n24K\t/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16\n460M\t/home/ubuntu/.cache/huggingface/hub/blobs\n461M\t/home/ubuntu/.cache/huggingface/hub\n"
+  },
+  "gpu_second": {
+    "exit": 0,
+    "output": "index, utilization.gpu [%], memory.used [MiB], memory.total [MiB]\n0, 0 %, 17183 MiB, 81559 MiB\n1, 0 %, 38409 MiB, 81559 MiB\n2, 0 %, 33321 MiB, 81559 MiB\n3, 73 %, 42063 MiB, 81559 MiB\n4, 0 %, 17965 MiB, 81559 MiB\n5, 0 %, 33545 MiB, 81559 MiB\n6, 0 %, 33563 MiB, 81559 MiB\n7, 0 %, 64149 MiB, 81559 MiB\n"
+  },
+  "end_utc": "2026-10-14T19:21:32.286452+00:00"
+}

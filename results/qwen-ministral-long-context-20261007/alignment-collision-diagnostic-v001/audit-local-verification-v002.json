@@ -1,0 +1,18 @@
+{
+  "status": "local-ready",
+  "tests": "39 passed in 3.18s",
+  "py_compile": "passed",
+  "files": {
+    "audit_results.py": "fb1f43fbf309680a7e24b93bdd33c1e0ddd76e6c38908fb4653d9c684f7a54f0",
+    "test_audit.py": "45d67bcf2f1e35bcbd008ca3eac55457c7291f9394213d4b29489086bc926c86"
+  },
+  "deployment_sha256": "1e6b227842a35391c26e54a4c78ddcac7a0ce12dc6b341a429cc034d1dc7fb02",
+  "actual_completed_attempt_audited": false,
+  "scientific_success": false,
+  "final_evaluated": false,
+  "limitations": [
+    "No independent tokenizer decode or gold answer retokenization; exact rescoring uses recorded text.",
+    "Noncollision/full-cache preservation and frozen parameters/no-populated-grad checks are receipts, not retained original tensor proof.",
+    "v001 partial attempt is not admitted; entry is pinned to completed v002 deployment."
+  ]
+}

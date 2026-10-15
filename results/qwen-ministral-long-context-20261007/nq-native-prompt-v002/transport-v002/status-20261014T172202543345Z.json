@@ -1,0 +1,62 @@
+{
+  "action": "status",
+  "stamp": "20261014T172202543345Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z",
+    "time": "2026-10-14T17:22:03.512459+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "a692d1668a6718af5fc39cba2f79bca16a51024ba35fd9369693093031a6edce",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T172202543345Z/launch-receipt.json"
+      },
+      "result/derivation/derivation.json": {
+        "sha256": "ea321a566e957cbb3978c4f1c6d2ef9e4e2851a1d9caa78e9be3f4c173301acd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T172202543345Z/result/derivation/derivation.json"
+      },
+      "result/original-preflight.json": {
+        "sha256": "4ec713335a24bc1b92cacab9871303faacb3f17b26c9cc87304d75a8826c6ff5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T172202543345Z/result/original-preflight.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "3eafdcf9ae6c014ef3915b15ae904aa321e4d1125c86c24738dd977573094ef0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T172202543345Z/result/worker-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "1b87364f26d319b21041825b48666a8511af147821f9012abfdc888f328cd336",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T172202543345Z/supervisor-status.json"
+      }
+    },
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 87568,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/operate_prompt_lily.py",
+        "_worker",
+        "--deployment-sha256",
+        "5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2",
+        "--stage",
+        "cpu-preflight",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 600,
+      "max_group_rss_bytes": 8589934592,
+      "started": 1791998432.897009,
+      "worker_pid": 87570,
+      "worker_pgid": 87570,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 1299009536,
+      "elapsed_seconds": 83.90707868000027,
+      "scientific_success": false
+    },
+    "worker.log": "{\"status\": \"completed\", \"stage\": \"cpu-preflight\", \"deployment_sha256\": \"5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2\", \"prior_deployment_sha256\": \"0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec\", \"binding_sha256\": \"0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939\", \"models_loaded\": false, \"source_weights_loaded\": false, \"started\": 1791998432.9259262, \"original_preflight_sha256\": \"4ec713335a24bc1b92cacab9871303faacb3f17b26c9cc87304d75a8826c6ff5\", \"derivation_sha256\": \"ea321a566e957cbb3978c4f1c6d2ef9e4e2851a1d9caa78e9be3f4c173301acd\", \"cuda_initialized\": false, \"finished\": 1791998516.2970786, \"scientific_transfer_success\": false}\n",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 87568, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/operate_prompt_lily.py\", \"_worker\", \"--deployment-sha256\", \"5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2\", \"--stage\", \"cpu-preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z\"], \"mode\": \"cpu-preflight\", \"hard_wall_seconds\": 600, \"max_group_rss_bytes\": 8589934592, \"started\": 1791998432.897009, \"worker_pid\": 87570, \"worker_pgid\": 87570, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 1299009536, \"elapsed_seconds\": 83.90707868000027, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

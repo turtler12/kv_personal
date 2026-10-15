@@ -1,0 +1,308 @@
+{
+  "args": {
+    "phase": "evaluate",
+    "root": "/home/ubuntu/qwen-ministral-long-context-20261007",
+    "output": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z/result",
+    "checkpoint": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00128.pt",
+    "natural_bundle": null,
+    "mode": "joint",
+    "rank": 64,
+    "seed": 20261016,
+    "chunk_size": 512,
+    "ridge": 0.01,
+    "calibration_cases": 60,
+    "sample_tokens": 512,
+    "steps": 256,
+    "learning_rate": 0.0001,
+    "evaluate_every": 64,
+    "dev_cases": 12,
+    "split": "dev",
+    "cases": 24,
+    "budgets": [
+      16384,
+      32768
+    ],
+    "training_budgets": null,
+    "training_index_policy": null,
+    "cache_supervision_policy": "uniform",
+    "evaluation_start_index": 36,
+    "cache_loss_policy": "fixed",
+    "norm_balance_preflight": false
+  },
+  "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "target_revision": "62fe147ff09274aafff903249ac86f3e6c827a85",
+  "source_config": {
+    "vocab_size": 151936,
+    "max_position_embeddings": 40960,
+    "hidden_size": 4096,
+    "intermediate_size": 12288,
+    "num_hidden_layers": 36,
+    "num_attention_heads": 32,
+    "use_sliding_window": false,
+    "sliding_window": null,
+    "max_window_layers": 36,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "hidden_act": "silu",
+    "initializer_range": 0.02,
+    "rms_norm_eps": 1e-06,
+    "use_cache": true,
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "layer_types": [
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention",
+      "full_attention"
+    ],
+    "pad_token_id": null,
+    "bos_token_id": 151643,
+    "eos_token_id": 151645,
+    "tie_word_embeddings": false,
+    "rope_parameters": {
+      "rope_theta": 1000000,
+      "rope_type": "default"
+    },
+    "return_dict": true,
+    "output_hidden_states": false,
+    "dtype": "bfloat16",
+    "chunk_size_feed_forward": 0,
+    "is_encoder_decoder": false,
+    "architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "id2label": {
+      "0": "LABEL_0",
+      "1": "LABEL_1"
+    },
+    "label2id": {
+      "LABEL_0": 0,
+      "LABEL_1": 1
+    },
+    "problem_type": null,
+    "_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "transformers_version": "5.0.0",
+    "model_type": "qwen3",
+    "output_attentions": false
+  },
+  "target_config": {
+    "image_token_index": 10,
+    "projector_hidden_act": "gelu",
+    "vision_feature_layer": -1,
+    "vision_config": {
+      "hidden_size": 1024,
+      "intermediate_size": 4096,
+      "num_hidden_layers": 24,
+      "num_attention_heads": 16,
+      "num_channels": 3,
+      "patch_size": 14,
+      "image_size": 1540,
+      "attention_dropout": 0.0,
+      "hidden_act": "silu",
+      "head_dim": 64,
+      "initializer_range": 0.02,
+      "rope_parameters": {
+        "rope_theta": 10000.0,
+        "rope_type": "default"
+      },
+      "return_dict": true,
+      "output_hidden_states": false,
+      "dtype": "bfloat16",
+      "chunk_size_feed_forward": 0,
+      "is_encoder_decoder": false,
+      "architectures": null,
+      "id2label": {
+        "0": "LABEL_0",
+        "1": "LABEL_1"
+      },
+      "label2id": {
+        "LABEL_0": 0,
+        "LABEL_1": 1
+      },
+      "problem_type": null,
+      "_name_or_path": "",
+      "model_type": "pixtral",
+      "output_attentions": false
+    },
+    "text_config": {
+      "vocab_size": 131072,
+      "max_position_embeddings": 262144,
+      "hidden_size": 5120,
+      "intermediate_size": 16384,
+      "num_hidden_layers": 40,
+      "num_attention_heads": 32,
+      "sliding_window": null,
+      "head_dim": 128,
+      "num_key_value_heads": 8,
+      "hidden_act": "silu",
+      "initializer_range": 0.02,
+      "rms_norm_eps": 1e-05,
+      "use_cache": true,
+      "attention_dropout": 0.0,
+      "rope_parameters": {
+        "beta_fast": 32.0,
+        "beta_slow": 1.0,
+        "factor": 16.0,
+        "llama_4_scaling_beta": 0.1,
+        "mscale": 1.0,
+        "mscale_all_dim": 1.0,
+        "original_max_position_embeddings": 16384,
+        "rope_theta": 1000000000.0,
+        "rope_type": "yarn",
+        "type": "yarn"
+      },
+      "pad_token_id": 11,
+      "bos_token_id": 1,
+      "eos_token_id": 2,
+      "tie_word_embeddings": false,
+      "return_dict": true,
+      "output_hidden_states": false,
+      "dtype": "bfloat16",
+      "chunk_size_feed_forward": 0,
+      "is_encoder_decoder": false,
+      "architectures": null,
+      "id2label": {
+        "0": "LABEL_0",
+        "1": "LABEL_1"
+      },
+      "label2id": {
+        "LABEL_0": 0,
+        "LABEL_1": 1
+      },
+      "problem_type": null,
+      "_name_or_path": "",
+      "model_type": "ministral3",
+      "output_attentions": false
+    },
+    "multimodal_projector_bias": false,
+    "spatial_merge_size": 2,
+    "tie_word_embeddings": true,
+    "return_dict": true,
+    "output_hidden_states": false,
+    "dtype": "bfloat16",
+    "chunk_size_feed_forward": 0,
+    "is_encoder_decoder": false,
+    "architectures": [
+      "Mistral3ForConditionalGeneration"
+    ],
+    "id2label": {
+      "0": "LABEL_0",
+      "1": "LABEL_1"
+    },
+    "label2id": {
+      "LABEL_0": 0,
+      "LABEL_1": 1
+    },
+    "problem_type": null,
+    "_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+    "transformers_version": "5.0.0",
+    "model_type": "mistral3",
+    "output_attentions": false
+  },
+  "source_front": [
+    151644,
+    872,
+    198
+  ],
+  "source_back": [
+    151645,
+    198,
+    151644,
+    77091,
+    198,
+    151667,
+    271,
+    151668,
+    271
+  ],
+  "target_front": [
+    1,
+    3
+  ],
+  "target_back": [
+    4
+  ],
+  "mapper_geometry": {
+    "source_layers": 36,
+    "target_layers": 40,
+    "source_width": 1024,
+    "target_width": 1024,
+    "rank": 64,
+    "offsets": [
+      -4,
+      0,
+      4
+    ]
+  },
+  "source_representation": "pre-key-normalization, pre-RoPE augmented K/V",
+  "receiver_context_prefill_in_translated_arm": false,
+  "visible_devices": "0,1",
+  "placement": {
+    "source": "cuda:0",
+    "translator": "cuda:0",
+    "receiver": "cuda:1"
+  },
+  "devices": [
+    {
+      "logical_index": 0,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_memory_bytes": 85017624576
+    },
+    {
+      "logical_index": 1,
+      "name": "NVIDIA H100 80GB HBM3",
+      "total_memory_bytes": 85017624576
+    }
+  ],
+  "peer_access_capable": true,
+  "transport": "local CUDA Tensor.to transfer; included in translation timing",
+  "dtype": {
+    "language_models": "bfloat16",
+    "mapper": "float32",
+    "transferred_kv": "bfloat16"
+  },
+  "torch": "2.9.1+cu128",
+  "loaded_checkpoint": {
+    "sha256": "6e85e41090a739e9159131b99bb0ffee66bc84b4852b7b7042e9e481f0ba9610",
+    "saved_mode": "joint",
+    "metadata": {
+      "step": 128,
+      "dev_score": [
+        0.4166666666666667,
+        0.4444444444444445
+      ]
+    }
+  }
+}

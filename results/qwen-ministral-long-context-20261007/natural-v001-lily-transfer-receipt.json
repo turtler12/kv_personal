@@ -1,0 +1,16 @@
+{
+  "source_host": "ubuntu@209.20.157.40",
+  "destination_host": "ubuntu@68.209.73.165",
+  "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/natural-data-v001",
+  "files": {
+    "manifest.json": "446e45a4a2a1c0f703db6688cfac672fa2b2f52ad2f383b24250381e7ac60279",
+    "train.json": "0acf54973cc55308c70a747f858f5c6c4fbec11cc1299a2203a0c61c465d957e",
+    "dev.json": "26310708d9aebeed4bdf242e66807b956d2357eacfe8016913308ad86477a320",
+    "final.json": "9cf829d7df6e2f5e0830472e453c949bbbd6943571dd341cc77d56295ef017eb"
+  },
+  "archive_sha256": "fabb49e796f5cedb31cfb85ce173174f6a2814f1bff9b698ddb4d7a7c2e073f2",
+  "byte_identical": true,
+  "gpu_work": false,
+  "final_outcomes_seen": false,
+  "token_contract_verified": false
+}

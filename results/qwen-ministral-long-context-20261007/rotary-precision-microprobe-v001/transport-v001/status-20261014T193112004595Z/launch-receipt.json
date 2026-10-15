@@ -1,0 +1,18 @@
+{
+  "stage": "admission-failed",
+  "operation": "rotary-only-gpu",
+  "attempt": "rotary-precision-v001-lily-gpu-20261014T193027594572Z",
+  "deployment_sha256": "9c4b2c6b39828d5aff25932fc8042af87e8afbbdd8f2864622a82a1f934706e4",
+  "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "started": 1792006228.854624,
+  "models_loaded": false,
+  "source_weights_loaded": false,
+  "training_updates": 0,
+  "final_evaluated": false,
+  "native_gate_attempt": false,
+  "scientific_transfer_success": false,
+  "no_model_weights": true,
+  "rotary_only": true,
+  "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v001/operate_probe_lily.py\", line 247, in admit\n    design, receipt['cpu_prerequisite'] = design_inputs(bundle)\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v001/operate_probe_lily.py\", line 171, in design_inputs\n    bound_json(design['config_path'], design['config_sha256'])\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v001/operate_probe_lily.py\", line 58, in bound_json\n    require(path.is_file() and not path.is_symlink() and sha(path) == expected, 'bound file changed: ' + str(path))\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v001/operate_probe_lily.py\", line 45, in require\n    raise ValueError(message)\nValueError: bound file changed: /home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85/config.json\n"
+}

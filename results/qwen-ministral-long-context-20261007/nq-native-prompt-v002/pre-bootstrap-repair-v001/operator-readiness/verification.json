@@ -1,0 +1,23 @@
+{
+  "status": "local_preparation_complete_pending_independent_review_and_remote_stages",
+  "tests": {
+    "targeted_passed": 21,
+    "combined_passed": 84,
+    "failed": 0,
+    "skipped": 0,
+    "combined_seconds": 16.03,
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/test_operate_prompt_lily.py results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/test_prompt_variant.py results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/test_harness.py"
+  },
+  "lint": "Ruff passed",
+  "syntax": "py_compile passed",
+  "files": {
+    "operate_prompt_lily.py": "f2fbde2efcacab5583fbe648d3eddc584d60d70d49a2104be6136b5a7e84b93d",
+    "test_operate_prompt_lily.py": "7fd50394e6b0381042c8ce6917234967d65bb5624e307b0a3ae554d227cebc05"
+  },
+  "no_remote_actions": true,
+  "no_gpu_work": true,
+  "no_lm_weights_loaded": true,
+  "real_tokenizer_derivation_completed": false,
+  "scientific_success": false,
+  "package_receipt_sha256": "5f35e981062daaa1bbc31eb8cf724235cf166e5737d14d0e8dd1142a798a2aa3"
+}

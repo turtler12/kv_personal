@@ -1,0 +1,36 @@
+{
+  "version": "nq-native-export-v001",
+  "prepared_at": "2026-10-14T07:36:13.139835+00:00",
+  "scope": "Local synthetic fixtures and dependency verification only; no corpus export or model work",
+  "exporter_tests": {
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/nq-native-export-v001/test_export_native.py",
+    "passed": 49,
+    "failed": 0
+  },
+  "consumer_regression": {
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/test_harness.py",
+    "passed": 35,
+    "failed": 0
+  },
+  "ruff": "passed",
+  "compileall": "passed",
+  "cli_help": "passed",
+  "immutable_protocol_dependency_validation": "passed",
+  "files": {
+    "export_native.py": "5c1ce8af863babba9dd4a09db82808f52d81248446250576b4a9d9aa489c52d1",
+    "run_export.py": "d9c717136f1b529863961c9e4726ff4a2b456762c0a67e29c762e0a490dba8a5",
+    "test_export_native.py": "aa2f3b6bb4e3c81998425bb41dfa3837244033816aa1ba37ab3a070c48782e54",
+    "protocol.json": "b101535452862f81a809e48d629b84feb1627ec6501779342da7a26367343c82",
+    "READINESS.md": "5a5c966846e82e184ad75325ceb331c3469a38337c64835b30fb3bf539e54d24"
+  },
+  "independent_review_passed": false,
+  "corpus_export_performed": false,
+  "model_inference_admitted": false,
+  "network_work_performed": false,
+  "gpu_work_performed": false,
+  "validation_limits": [
+    "Linux worker resource enforcement not exercised on macOS; fixture runner explicitly substitutes resource restriction hooks.",
+    "No actual source SQLite read or DEV payload export; externally supplied approvals required.",
+    "Tokenizer counts are preserved and structurally validated; native consumer must independently retokenize before model admission."
+  ]
+}

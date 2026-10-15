@@ -1,0 +1,73 @@
+{
+  "recorded_at": "2026-10-14T03:43:08.858557+00:00",
+  "status": "local_preparation_verified_not_deployed_or_launched",
+  "files": {
+    "launch_transfer_v007_lily.py": "62dbe856e9f5e6f2e7266e30d4b5f81a8a4976d110099df24f9628f7d91f2aca",
+    "test_launch_transfer_v007_lily.py": "1db4e494c52b9bb0bcad9c7586a0ed329a12173db0b2545ad0a9fb32d4d3de56"
+  },
+  "prepared_source_manifest_sha256": "8bf8282a3fda3c232dc49b1c2040295f734c21667934669b5cf6cef5839ead5e",
+  "design_sha256": "3d506bfc04177be596521754a59940b3b33128bf1205ab5d028480d6ad744565",
+  "prior_completed_joint256_audit_sha256": "8287549126e68d763ecbabf27718fb0ae1a4e4ed827ce3a4fd1a51f49ab026e9",
+  "verification": {
+    "focused_tests": {
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "command": "CUDA_VISIBLE_DEVICES='' research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/test_launch_transfer_v007_lily.py"
+    },
+    "combined_launcher_tests": {
+      "passed": 146,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1.15,
+      "command": "CUDA_VISIBLE_DEVICES='' research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/test_launch_transfer*.py"
+    },
+    "ruff": "passed, both new files without ignores",
+    "py_compile": "passed, both new files",
+    "generated_admission_supervisor_compile": "passed"
+  },
+  "phases": [
+    "native",
+    "train",
+    "evaluate"
+  ],
+  "training_arms": [
+    "uniform",
+    "fact-mixed"
+  ],
+  "training_updates_each": 128,
+  "training_indices_each_budget": [
+    188,
+    251
+  ],
+  "training_budget_cycle": [
+    16384,
+    32768
+  ],
+  "initial_sha256": "767e6b3afe4a5da4256241468e679f7feed5122e4f74cd887fa6718643df9b6a",
+  "endpoint": "step-00128.pt only; best.pt rejected",
+  "evaluation_cases_each_budget": 24,
+  "evaluation_indices": [
+    12,
+    35
+  ],
+  "gates": [
+    "new src-v007 CPU preflight with exact seven-file/source/target binding",
+    "new v007 native audit and completed native attempt",
+    "exact preregistration bytes and referenced design bytes",
+    "exact prior joint256 completion audit and initial checkpoint sidecar/hash/payload",
+    "both paired training arms completed before either endpoint evaluation",
+    "128 contiguous updates and expected fresh synthetic IDs, identical case hashes across arms",
+    "exact training configuration, commands, source files, initial checkpoint hash, frozen model audits",
+    "endpoint file/sidecar SHA256, step128 metadata, joint mode, source/target revisions and geometry",
+    "four existing nonblocking locks, expected GPU UUIDs and no existing compute processes",
+    "existing lock FDs inherited by both supervisor and worker, no preemption or queuing",
+    "exclusive local and remote version/phase/arm intents; uncertain transport blocks blind retry"
+  ],
+  "alignment_evidence_relationship": "v003 audit verified as src-v006 evidence only; unchanged tokenizer/model/data files; never labelled v007",
+  "checkpoint_payload_inspection": "existing remote runtime, torch.load weights_only=True,map_location=cpu,CUDA_VISIBLE_DEVICES empty; exercised using mocks only",
+  "no_gpu_work": true,
+  "no_remote_execution": true,
+  "no_archive_creation": true,
+  "older_operators_modified": false
+}

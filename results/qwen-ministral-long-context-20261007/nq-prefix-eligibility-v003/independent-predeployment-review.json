@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-14T05:30:27.057557+00:00",
+  "passed": true,
+  "scope": "CPU-only metadata preparation; no dataset capacity or scientific success claim",
+  "files": {
+    "audit_prefixes.py": "a070e28bcad7741fed67007d387ba1d26b8970db25edfc2338cad76018e49bc8",
+    "lily_cpu_operator.py": "af233634d40bfde71bc40b4738d77885ece40631ed750556e195daf4a7f17b6b",
+    "cpu_supervisor.py": "67199c2f297816b8d9f6cd2c96614f88da5e442587796e4f62745b03b618bbde",
+    "audit_full_documents.py": "f33b14dac5a387869a72d93732ffbf25951783b334cf03689b79dde5d90a89f2"
+  },
+  "independent_read_only_review": "qwen64_readiness: no blockers,21pureCPUtests passed; fixturetests excludedbyread-only role",
+  "root_verification": "67tests passed in2.79s,0failures/skips",
+  "review_points": [
+    "cutoff gold-independent and computed before annotationretention",
+    "both framed tokenizer caps plus256reserve",
+    "four cohorts preserve alloriginalannotations",
+    "originalarticle transitiveclusters and exactshard0source0-199DEVreservation",
+    "disjoint24DEV/64FINALfeasibilitywitness perbudget, not adopted split",
+    "seveninputfailurespreservedandclusterquarantined",
+    "immutable reuse,resourcecaps andexplicitpilotgate"
+  ],
+  "allowed_next": "immutable CPUdeployment and200recordpilot"
+}

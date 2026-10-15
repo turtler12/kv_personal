@@ -1,0 +1,93 @@
+{
+  "created_at_utc": "2026-10-14T03:30:57.301372+00:00",
+  "status": "preparation_complete_official_corpus_access_unverified",
+  "source_repository_revision": "fb26a3073b1fe636c97302890a27b491d6530130",
+  "upstream_reference_files": 7,
+  "downloaded_reference_bytes": 59410,
+  "dataset_body_bytes_downloaded": 0,
+  "gpu_allocations": 0,
+  "model_evaluations": 0,
+  "eligible_distinct_documents_16384": null,
+  "eligible_distinct_documents_32768": null,
+  "dataset_object_heads": [
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-00.jsonl.gz",
+      "http_status": 403,
+      "object_size_bytes": null,
+      "object_generation": null,
+      "object_checksum": null
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-01.jsonl.gz",
+      "http_status": 403,
+      "object_size_bytes": null,
+      "object_generation": null,
+      "object_checksum": null
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-02.jsonl.gz",
+      "http_status": 403,
+      "object_size_bytes": null,
+      "object_generation": null,
+      "object_checksum": null
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-03.jsonl.gz",
+      "http_status": 403,
+      "object_size_bytes": null,
+      "object_generation": null,
+      "object_checksum": null
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-04.jsonl.gz",
+      "http_status": 403,
+      "object_size_bytes": null,
+      "object_generation": null,
+      "object_checksum": null
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/train/nq-train-00.jsonl.gz",
+      "http_status": 403,
+      "object_size_bytes": null,
+      "object_generation": null,
+      "object_checksum": null
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0-simplified/simplified-nq-train.jsonl.gz",
+      "http_status": 403,
+      "object_size_bytes": null,
+      "object_generation": null,
+      "object_checksum": null
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0-simplified/nq-dev-all.jsonl.gz",
+      "http_status": 403,
+      "object_size_bytes": null,
+      "object_generation": null,
+      "object_checksum": null
+    }
+  ],
+  "metadata_listing_attempts": [
+    {
+      "transport": "Python urllib with default TLS",
+      "outcome": "local certificate chain verification failed; no verification bypass used"
+    },
+    {
+      "transport": "curl with default TLS",
+      "url": "https://storage.googleapis.com/storage/v1/b/natural_questions/o?prefix=v1.0%2F&maxResults=1000",
+      "outcome": "HTTP 401; no manifest obtained"
+    }
+  ],
+  "next_artifact": "dev-full-document-eligibility.json",
+  "unresolved_before_model_evaluation": [
+    "verified corpus access and immutable object identities",
+    "adopted minimum long-context definition before audit counts",
+    "public scoring compatibility",
+    "frozen document-disjoint manifests with >=64 distinct held-out documents per budget"
+  ],
+  "validation": [
+    "all seven upstream file lengths and SHA256 values verified",
+    "all eight saved HEAD responses are HTTP 403, not successful size measurements",
+    "all relative links in the two authored Markdown documents resolve"
+  ]
+}

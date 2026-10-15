@@ -1,0 +1,37 @@
+{"start": "2026-10-14T19:52:37.577723+00:00", "plan": {"host": "192-222-58-253", "name": "gh200", "units": ["video-worker.service", "lingbot-libero.service"], "paths": ["/home/ubuntu/model-mesh-20260926", "/home/ubuntu/cross-family-kv-20260925", "/home/ubuntu/cross-family-speed-20261002", "/home/ubuntu/inference", "/home/ubuntu/subprompt-routing", "/home/ubuntu/video-worker.service", "/home/ubuntu/general-instinct", "/home/ubuntu/.cache/huggingface", "/home/ubuntu/.cache/pip", "/home/ubuntu/.cache/matplotlib", "/home/ubuntu/.triton", "/home/ubuntu/.nv", "/home/ubuntu/.keras", "/home/ubuntu/.config/matplotlib", "/tmp/torchelastic_ngyfc429", "/tmp/tmp_d8nje9a", "/tmp/tmpfo_fs3p2", "/tmp/torchelastic_vwu4ikt4", "/tmp/tmpf17yo_qo", "/tmp/tmp0swf8d2i", "/tmp/torchelastic_tkhj6379", "/tmp/tmpczupxo7b", "/tmp/torchelastic_dcizicl9", "/tmp/tmp94quz4v_", "/tmp/torchinductor_ubuntu", "/tmp/tmpywgzb8f1", "/tmp/tmpjponyc8i", "/etc/systemd/system/video-worker.service", "/etc/systemd/system/lingbot-libero.service"], "unmount": "/lambda/nfs/general-instinct", "preserve": ["OS/NVIDIA/CUDA/SSH/provider-Jupyter/cloudflared-baseline", "/home/ubuntu/.local generic Python and Jupyter installation", "all external volume data"], "extra_actions": ["After successful unmount, comment out only exact fstab mount entry; preserve external data"]}}
+{"cmd": ["sudo", "-n", "systemctl", "disable", "--now", "video-worker.service", "lingbot-libero.service"], "rc": 0, "out": "", "err": "Removed /etc/systemd/system/multi-user.target.wants/video-worker.service.\nRemoved /etc/systemd/system/multi-user.target.wants/lingbot-libero.service.\n"}
+{"cmd": ["sudo", "-n", "umount", "/lambda/nfs/general-instinct"], "rc": 0, "out": "", "err": ""}
+{"commented_fstab_entries": ["10.12.69.42:b4ee6ccc-ce5e-490c-b283-2c8a214cbd71\t/lambda/nfs/general-instinct\tnfs\trw,vers=4,proto=tcp,nconnect=8,comment=cloudconfig\t0\t0"]}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/model-mesh-20260926"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/cross-family-kv-20260925"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/cross-family-speed-20261002"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/inference"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/subprompt-routing"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/video-worker.service"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/general-instinct"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.cache/huggingface"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.cache/pip"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.cache/matplotlib"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.triton"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.nv"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.keras"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/home/ubuntu/.config/matplotlib"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/torchelastic_ngyfc429"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmp_d8nje9a"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpfo_fs3p2"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/torchelastic_vwu4ikt4"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpf17yo_qo"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmp0swf8d2i"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/torchelastic_tkhj6379"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpczupxo7b"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/torchelastic_dcizicl9"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmp94quz4v_"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/torchinductor_ubuntu"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpywgzb8f1"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/tmp/tmpjponyc8i"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/etc/systemd/system/video-worker.service"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", "/etc/systemd/system/lingbot-libero.service"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "systemctl", "daemon-reload"], "rc": 0, "out": "", "err": ""}
+{"cmd": ["sudo", "-n", "systemctl", "reset-failed", "video-worker.service"], "rc": 1, "out": "", "err": "Failed to reset failed state of unit video-worker.service: Unit video-worker.service not loaded.\n"}
+{"cmd": ["sudo", "-n", "systemctl", "reset-failed", "lingbot-libero.service"], "rc": 0, "out": "", "err": ""}
+{"end": "2026-10-14T19:52:50.167412+00:00", "remaining_paths": []}

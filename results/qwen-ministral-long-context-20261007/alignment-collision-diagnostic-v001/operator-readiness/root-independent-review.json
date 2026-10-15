@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-14T18:28:30.523793+00:00",
+  "reviewer": "root-independent",
+  "core_sha256": "a0030197e048c6c07077461bc028d9b7be30042e056b1cae1952869e879e4e8a",
+  "operator_sha256": "767ec2c9bca3402e1a3fd9bc31afd068f7ede265c78bf706d921bac3a8b4eaac",
+  "deployment_sha256": "925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1",
+  "archive_sha256": "9cbc8aaf9a797e2e16b4111038081add883d5b613d259e5cadfd809e8bb3e452",
+  "combined_tests": {
+    "passed": 45,
+    "seconds": 2.67,
+    "runtime": "research/kv-transfer/.venv/bin/python",
+    "initial_system_python_collection_failed_missing_transformers": true
+  },
+  "review": [
+    "fixed12existingDEVcases,twoindependentrepeats,threefixedarms",
+    "rawgroupmeansFP32thenBF16beforekeynorm/RoPE;prologue/singletonbitwise",
+    "greedycacheisolatedfromgoldforcedhistory",
+    "originalscorerandnativegreedy/EOS/cos/maxabsgatesunchanged",
+    "fullactualpositionsretainedinweights_onlycompatiblePTandhashed;compactJSON",
+    "sameCPUtokenstreams/cases/bindingrequiredagainbeforetargetload",
+    "noQwenweights/optimizer/final;receiverfrozenBF16SDPACUDA1",
+    "all4nonblockinglocks/exactidleUUIDs/persistentintents/boundedprocessgroup",
+    "immutablearchiveallowlistandallbytesverified"
+  ],
+  "cpu_real_model_feasibility": false,
+  "gpu_feasibility": false,
+  "scientific_success": false
+}

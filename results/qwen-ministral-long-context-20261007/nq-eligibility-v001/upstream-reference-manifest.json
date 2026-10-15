@@ -1,0 +1,63 @@
+{
+  "retrieved_at_utc": "2026-10-14T03:27:13.836016+00:00",
+  "repository": "google-research-datasets/natural-questions",
+  "revision": "fb26a3073b1fe636c97302890a27b491d6530130",
+  "files": [
+    {
+      "name": "README.md",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/natural-questions/fb26a3073b1fe636c97302890a27b491d6530130/README.md",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 9957,
+      "sha256": "d8eb81ab38d7605cddcccac4f70ebc24d7bd987ae486c7a2554849a8cdbdd7ab"
+    },
+    {
+      "name": "toy_example.md",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/natural-questions/fb26a3073b1fe636c97302890a27b491d6530130/toy_example.md",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 2847,
+      "sha256": "062ed2473994959cb3b15d2d8886fd1c040a97bee19714cf11ca4ca635383225"
+    },
+    {
+      "name": "simplify_nq_data.py",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/natural-questions/fb26a3073b1fe636c97302890a27b491d6530130/simplify_nq_data.py",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 2567,
+      "sha256": "77812d8e848d512435c0ff988f1e49534f952a41e226be9f0dd29350ed759ce4"
+    },
+    {
+      "name": "text_utils.py",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/natural-questions/fb26a3073b1fe636c97302890a27b491d6530130/text_utils.py",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 5174,
+      "sha256": "51aa9af70e0d205b08213428b16d5ec5e50311aa0bdcdc379b15ea5829027659"
+    },
+    {
+      "name": "nq_browser.py",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/natural-questions/fb26a3073b1fe636c97302890a27b491d6530130/nq_browser.py",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 11611,
+      "sha256": "35c464b105bbfbe156627cb63017723c2de32dfc39bbc5e8dc8e1a1f5dbc501f"
+    },
+    {
+      "name": "eval_utils.py",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/natural-questions/fb26a3073b1fe636c97302890a27b491d6530130/eval_utils.py",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 10966,
+      "sha256": "83f1783159ef450b5d19d6e8e6935ccb1f974a0b7767b87273e8f843a44ba55e"
+    },
+    {
+      "name": "nq_eval.py",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/natural-questions/fb26a3073b1fe636c97302890a27b491d6530130/nq_eval.py",
+      "returncode": 0,
+      "stderr": "",
+      "bytes": 16288,
+      "sha256": "d2ddce76892074e419307c20b4363c50eaacf779f89afd2c115eb8483327899a"
+    }
+  ]
+}

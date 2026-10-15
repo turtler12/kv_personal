@@ -1,0 +1,24 @@
+{
+  "stage": "completed",
+  "supervisor_pid": 92191,
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v002/worker.py",
+    "--design",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v002/design.json",
+    "--output",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/rotary-precision-v001-lily-gpu-20261014T193246783296Z/result"
+  ],
+  "mode": "gpu",
+  "hard_wall_seconds": 120,
+  "max_group_rss_bytes": 4294967296,
+  "started": 1792006373.3856208,
+  "worker_pid": 92192,
+  "worker_pgid": 92192,
+  "returncode": 0,
+  "reason": null,
+  "peak_group_rss_bytes": 1265803264,
+  "elapsed_seconds": 12.190991810057312,
+  "scientific_success": false
+}

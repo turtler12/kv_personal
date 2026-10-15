@@ -1,0 +1,33 @@
+{
+  "archive": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/operator-readiness/alignment-collision-v001-deployment-v001.tar",
+  "archive_sha256": "9cbc8aaf9a797e2e16b4111038081add883d5b613d259e5cadfd809e8bb3e452",
+  "deployment_sha256": "925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1",
+  "manifest": {
+    "version": "alignment-collision-v001-deployment-v001",
+    "host": "ubuntu@68.209.73.165",
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001",
+    "files": {
+      "ALIGNMENT-COLLISION-V001-DIAGNOSTIC-PLAN.md": "2ef028ff0e0b463518acbe8783ad775fdbcd7ad106e47b7cab3b75951f13ea6c",
+      "alignment-collision-diagnostic-v001/design.json": "d17c031e19c4f9ba315cc25d7e333937bd8a221903f2ee0029c54e76a1b58857",
+      "alignment-collision-diagnostic-v001/diagnostic.py": "a0030197e048c6c07077461bc028d9b7be30042e056b1cae1952869e879e4e8a",
+      "native_helper.py": "104d54068a411498d74881128f68eb923040872f724db3dbf1f901e9db599b71",
+      "nq-native-candidate-v001/contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+      "nq-native-candidate-v001/harness.py": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+      "operate_collision_lily.py": "767ec2c9bca3402e1a3fd9bc31afd068f7ede265c78bf706d921bac3a8b4eaac"
+    },
+    "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+    "native_operator_sha256": "536752d46f51f3ec04d07c1f96b47f85b3001eb02e74b4495254183579fbfbbb",
+    "binding_path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+    "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+    "limits": {
+      "cpu-preflight": [
+        600,
+        8589934592
+      ],
+      "gpu": [
+        1800,
+        68719476736
+      ]
+    }
+  }
+}

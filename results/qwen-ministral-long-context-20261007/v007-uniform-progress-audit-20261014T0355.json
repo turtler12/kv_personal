@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-14T03:56:26.769460+00:00",
+  "attempt": "train-v007-lily-uniform-20261014T034932717077Z",
+  "snapshot": "transfer-lily-snapshot-20261014T035552637591Z.json",
+  "snapshot_sha256": "c532774154241a27fcae1caed8f0cd9a07d86d6464f73d8541ec7e40b371c691",
+  "completed_updates": 27,
+  "required_updates": 128,
+  "counts_by_budget": {
+    "16384": 14,
+    "32768": 13
+  },
+  "all_observed_training_checks_passed": true,
+  "failures": [],
+  "both_models_frozen": true,
+  "mapped_no_receiver_context_prefill_traces_verified": 36,
+  "final_outcomes_seen": false,
+  "full_campaign_complete": false,
+  "do_not_duplicate": true
+}

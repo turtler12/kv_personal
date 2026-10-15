@@ -1,0 +1,20 @@
+{
+  "audit_directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z",
+  "gpu_attempt": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T184158526697Z",
+  "auditor_sha256": "fb1f43fbf309680a7e24b93bdd33c1e0ddd76e6c38908fb4653d9c684f7a54f0",
+  "design_sha256": "d17c031e19c4f9ba315cc25d7e333937bd8a221903f2ee0029c54e76a1b58857",
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z/audit_results.py",
+    "--attempt-dir",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T184158526697Z",
+    "--design",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z/design.json",
+    "--output",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z/completion-independent-audit.json"
+  ],
+  "cpu_only": true,
+  "hard_wall_seconds": 600,
+  "max_group_rss_bytes": 8589934592
+}

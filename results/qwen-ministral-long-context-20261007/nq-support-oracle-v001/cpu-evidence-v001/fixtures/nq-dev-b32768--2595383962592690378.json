@@ -1,0 +1,506 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "5175180780161944048",
+      "expected_original_token_spans": [
+        [
+          20855,
+          20867
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Tyrion Lannister ( season 1 -- present ) portrayed by Peter Dinklage\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2595383962592690378",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2595383962592690378",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 20867,
+              "start_byte": -1,
+              "start_token": 20855
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "5076307ee1125484aed6c325cac93c24a87931b6a7b7c02583c01b9b24439236",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                20855,
+                20867
+              ],
+              "quote_sha256": "c863f692d28e199176a3584f7a9e91cf8c7422fa5e9de15dd4b283f87162dae5"
+            }
+          ],
+          "raw_output_sha256": "5ecc6014df773701ed8da67274f8e92f250d9a478fe7011edf023178f753bc44",
+          "requested_spans": 1,
+          "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              20855,
+              20867
+            ],
+            "quote_sha256": "c863f692d28e199176a3584f7a9e91cf8c7422fa5e9de15dd4b283f87162dae5"
+          }
+        ],
+        "raw_output_sha256": "5ecc6014df773701ed8da67274f8e92f250d9a478fe7011edf023178f753bc44",
+        "requested_spans": 1,
+        "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            20855,
+            20867
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "6073253374641869093",
+      "expected_original_token_spans": [
+        [
+          20855,
+          20857
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Tyrion Lannister\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2595383962592690378",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2595383962592690378",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 20857,
+              "start_byte": -1,
+              "start_token": 20855
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "5076307ee1125484aed6c325cac93c24a87931b6a7b7c02583c01b9b24439236",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 2,
+              "occurrence": 0,
+              "original_token_span": [
+                20855,
+                20857
+              ],
+              "quote_sha256": "b3692e7e8894c097bebf2a133e87d2e6024b894883bd4cce5ccb17790efab5ca"
+            }
+          ],
+          "raw_output_sha256": "a4f1c45c8af47d43a0322fa2c9737e3b85dad55742c7b0da2219e5cba72669c7",
+          "requested_spans": 1,
+          "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 2,
+            "occurrence": 0,
+            "original_token_span": [
+              20855,
+              20857
+            ],
+            "quote_sha256": "b3692e7e8894c097bebf2a133e87d2e6024b894883bd4cce5ccb17790efab5ca"
+          }
+        ],
+        "raw_output_sha256": "a4f1c45c8af47d43a0322fa2c9737e3b85dad55742c7b0da2219e5cba72669c7",
+        "requested_spans": 1,
+        "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            20855,
+            20857
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "1781818241091620362",
+      "expected_original_token_spans": [
+        [
+          20855,
+          20857
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Tyrion Lannister\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2595383962592690378",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2595383962592690378",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 20857,
+              "start_byte": -1,
+              "start_token": 20855
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "5076307ee1125484aed6c325cac93c24a87931b6a7b7c02583c01b9b24439236",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 2,
+              "occurrence": 0,
+              "original_token_span": [
+                20855,
+                20857
+              ],
+              "quote_sha256": "b3692e7e8894c097bebf2a133e87d2e6024b894883bd4cce5ccb17790efab5ca"
+            }
+          ],
+          "raw_output_sha256": "a4f1c45c8af47d43a0322fa2c9737e3b85dad55742c7b0da2219e5cba72669c7",
+          "requested_spans": 1,
+          "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 2,
+            "occurrence": 0,
+            "original_token_span": [
+              20855,
+              20857
+            ],
+            "quote_sha256": "b3692e7e8894c097bebf2a133e87d2e6024b894883bd4cce5ccb17790efab5ca"
+          }
+        ],
+        "raw_output_sha256": "a4f1c45c8af47d43a0322fa2c9737e3b85dad55742c7b0da2219e5cba72669c7",
+        "requested_spans": 1,
+        "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            20855,
+            20857
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "4603436060463762145",
+      "expected_original_token_spans": [
+        [
+          20855,
+          20857
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Tyrion Lannister\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2595383962592690378",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2595383962592690378",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 20857,
+              "start_byte": -1,
+              "start_token": 20855
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "5076307ee1125484aed6c325cac93c24a87931b6a7b7c02583c01b9b24439236",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 2,
+              "occurrence": 0,
+              "original_token_span": [
+                20855,
+                20857
+              ],
+              "quote_sha256": "b3692e7e8894c097bebf2a133e87d2e6024b894883bd4cce5ccb17790efab5ca"
+            }
+          ],
+          "raw_output_sha256": "a4f1c45c8af47d43a0322fa2c9737e3b85dad55742c7b0da2219e5cba72669c7",
+          "requested_spans": 1,
+          "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 2,
+            "occurrence": 0,
+            "original_token_span": [
+              20855,
+              20857
+            ],
+            "quote_sha256": "b3692e7e8894c097bebf2a133e87d2e6024b894883bd4cce5ccb17790efab5ca"
+          }
+        ],
+        "raw_output_sha256": "a4f1c45c8af47d43a0322fa2c9737e3b85dad55742c7b0da2219e5cba72669c7",
+        "requested_spans": 1,
+        "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            20855,
+            20857
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "10532875221408579511",
+      "expected_original_token_spans": [
+        [
+          20855,
+          20857
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Tyrion Lannister\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2595383962592690378",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2595383962592690378",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 20857,
+              "start_byte": -1,
+              "start_token": 20855
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "5076307ee1125484aed6c325cac93c24a87931b6a7b7c02583c01b9b24439236",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 2,
+              "occurrence": 0,
+              "original_token_span": [
+                20855,
+                20857
+              ],
+              "quote_sha256": "b3692e7e8894c097bebf2a133e87d2e6024b894883bd4cce5ccb17790efab5ca"
+            }
+          ],
+          "raw_output_sha256": "a4f1c45c8af47d43a0322fa2c9737e3b85dad55742c7b0da2219e5cba72669c7",
+          "requested_spans": 1,
+          "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "b6d17f2765472917be5b16e9f56ef0446e20e8a9f3aa0d3c15777cbbda4372c7",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 2,
+            "occurrence": 0,
+            "original_token_span": [
+              20855,
+              20857
+            ],
+            "quote_sha256": "b3692e7e8894c097bebf2a133e87d2e6024b894883bd4cce5ccb17790efab5ca"
+          }
+        ],
+        "raw_output_sha256": "a4f1c45c8af47d43a0322fa2c9737e3b85dad55742c7b0da2219e5cba72669c7",
+        "requested_spans": 1,
+        "sidecar_sha256": "cb485fc1d00ea34ea149b9267eab864e4284a9c964d5b6c3289b906b3d3f7360",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            20855,
+            20857
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b32768--2595383962592690378"
+}

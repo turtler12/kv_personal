@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-14T06:04:57.825176+00:00",
+  "passed": true,
+  "audit_sha256": "745e433ed306a7aa3556dae207b9a0178215b36521e754bb92b3cbe312e116b7",
+  "reviewer": "qwen64_readiness",
+  "verification": "Entireauditcore independently recomputed equal; allfoursnapshot SHA bindings verified;completion/reconstruction/native-prerequisite pass;48score differenceszero; treatmentadvancefalse",
+  "mapped_greedy_ids_and_text_identical": 44,
+  "paired_case_count": 48,
+  "identical_by_budget": {
+    "16384": 23,
+    "32768": 21
+  },
+  "all_eos_flags_identical": true,
+  "scientific_success": false,
+  "no_diagnostic_completion_blocker": true
+}

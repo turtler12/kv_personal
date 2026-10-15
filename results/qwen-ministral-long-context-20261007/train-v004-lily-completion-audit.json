@@ -1,0 +1,337 @@
+{
+  "time": "2026-10-14T02:43:16.658733+00:00",
+  "snapshot": "transfer-lily-snapshot-20261014T024237595013Z.json",
+  "snapshot_sha256": "244b98f870f3966bb467513db3b006c364935b859e6d37004261efc375eae9d5",
+  "attempt": "train-v004-lily-20261014T021332782397Z",
+  "training_steps_verified": 128,
+  "training_budget_counts": {
+    "16384": 64,
+    "32768": 64
+  },
+  "unique_training_cases": true,
+  "finite_metrics": true,
+  "both_lms_frozen": true,
+  "mapped_forward_traces_verified": 180,
+  "selection": {
+    "best_step": 128,
+    "best_score": [
+      0.3333333333333333,
+      0.3888888888888889
+    ],
+    "checkpoint": "best.pt",
+    "final_set_used": false
+  },
+  "checkpoint_receipt": {
+    "name": "best.pt",
+    "metadata": {
+      "step": 128,
+      "dev_score": [
+        0.3333333333333333,
+        0.3888888888888889
+      ]
+    },
+    "sha256": "12b3d66fc6a3b3b98f0b266cddf872b486cc40a5bc4bb65a6df5422822acef1c"
+  },
+  "development_trajectory": {
+    "dev-step-00000-rows.jsonl": {
+      "2048": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 2,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 2
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 0
+          }
+        }
+      },
+      "16384": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 0,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 0
+          }
+        }
+      },
+      "32768": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 1,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 1
+          }
+        }
+      }
+    },
+    "dev-step-00032-rows.jsonl": {
+      "2048": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 3,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 2
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 1
+          }
+        }
+      },
+      "16384": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 1,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 1
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 0
+          }
+        }
+      },
+      "32768": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 1,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 1
+          }
+        }
+      }
+    },
+    "dev-step-00064-rows.jsonl": {
+      "2048": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 5,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 2
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 2
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 1
+          }
+        }
+      },
+      "16384": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 3,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 3
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 0
+          }
+        }
+      },
+      "32768": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 2,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 1
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 1
+          }
+        }
+      }
+    },
+    "dev-step-00096-rows.jsonl": {
+      "2048": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 5,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 2
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 2
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 1
+          }
+        }
+      },
+      "16384": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 5,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 3
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 2
+          }
+        }
+      },
+      "32768": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 3,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 1
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 2
+          }
+        }
+      }
+    },
+    "dev-step-00128-rows.jsonl": {
+      "2048": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 5,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 2
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 2
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 1
+          }
+        }
+      },
+      "16384": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 5,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 3
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 2
+          }
+        }
+      },
+      "32768": {
+        "count": 12,
+        "native_correct": 12,
+        "mapped_correct": 4,
+        "by_task": {
+          "lookup": {
+            "count": 4,
+            "mapped_correct": 1
+          },
+          "composition": {
+            "count": 4,
+            "mapped_correct": 0
+          },
+          "prose": {
+            "count": 4,
+            "mapped_correct": 3
+          }
+        }
+      }
+    }
+  },
+  "development_only": true,
+  "final_outcomes_seen": false,
+  "quality_gate_passed": false,
+  "full_campaign_complete": false,
+  "source_runtime_limit": 40960
+}

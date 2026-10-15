@@ -1,0 +1,24 @@
+{
+  "action": "status",
+  "stamp": "20261014T193112004595Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/rotary-precision-v001-lily-gpu-20261014T193027594572Z",
+    "time": "2026-10-14T19:31:13.178748+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "dbd1334a9886a01a264d3c6f9731d6fe31a96bf8447b8f7deb645dbbbf51a1a7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001/transport-v001/status-20261014T193112004595Z/launch-receipt.json"
+      }
+    },
+    "json_inventory": {
+      "launch-receipt.json": {
+        "sha256": "dbd1334a9886a01a264d3c6f9731d6fe31a96bf8447b8f7deb645dbbbf51a1a7",
+        "bytes": 1820
+      }
+    },
+    "collection_mode": "all-json",
+    "status": null
+  }
+}

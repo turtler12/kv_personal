@@ -1,0 +1,10 @@
+{
+  "files": {
+    "verify_natural_bundle.py": "e0130eca0518d6c29e74c84b2e842fb24449026a1e9f5c3a3ceb7f6b269da44e",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b"
+  },
+  "host": "ubuntu@68.209.73.165",
+  "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/natural-audit-v001",
+  "stage": "inspect-before-retry"
+}

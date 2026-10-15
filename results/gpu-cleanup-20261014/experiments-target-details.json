@@ -1,0 +1,378 @@
+{
+  "local_sizes": {
+    "rc": 0,
+    "out": "477\t/home/ubuntu/.local/lib/python3.10\n477\t/home/ubuntu/.local/lib\n1\t/home/ubuntu/.local/share/containers\n1\t/home/ubuntu/.local/share/jupyter\n113\t/home/ubuntu/.local/share/uv\n113\t/home/ubuntu/.local/share\n57\t/home/ubuntu/.local/bin\n1\t/home/ubuntu/.local/pipx/logs\n237\t/home/ubuntu/.local/pipx/venvs\n20\t/home/ubuntu/.local/pipx/shared\n1\t/home/ubuntu/.local/pipx/.cache\n257\t/home/ubuntu/.local/pipx\n902\t/home/ubuntu/.local\n",
+    "err": ""
+  },
+  "local_bin": [
+    {
+      "name": "env.fish",
+      "link": null
+    },
+    {
+      "name": "tiny-agents",
+      "link": null
+    },
+    {
+      "name": "pygmentize",
+      "link": null
+    },
+    {
+      "name": "typer",
+      "link": null
+    },
+    {
+      "name": "numba",
+      "link": null
+    },
+    {
+      "name": "accelerate-merge-weights",
+      "link": null
+    },
+    {
+      "name": "uvx",
+      "link": null
+    },
+    {
+      "name": "jupyter-troubleshoot",
+      "link": "/home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-troubleshoot"
+    },
+    {
+      "name": "jupyter-migrate",
+      "link": "/home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-migrate"
+    },
+    {
+      "name": "huggingface-cli",
+      "link": null
+    },
+    {
+      "name": "numpy-config",
+      "link": null
+    },
+    {
+      "name": "accelerate-estimate-memory",
+      "link": null
+    },
+    {
+      "name": "accelerate-config",
+      "link": null
+    },
+    {
+      "name": "f2py",
+      "link": null
+    },
+    {
+      "name": "jupyter",
+      "link": "/home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter"
+    },
+    {
+      "name": "transformers",
+      "link": null
+    },
+    {
+      "name": "markdown-it",
+      "link": null
+    },
+    {
+      "name": "accelerate-launch",
+      "link": null
+    },
+    {
+      "name": "hf",
+      "link": null
+    },
+    {
+      "name": "uv",
+      "link": null
+    },
+    {
+      "name": "httpx",
+      "link": null
+    },
+    {
+      "name": "tqdm",
+      "link": null
+    },
+    {
+      "name": "env",
+      "link": null
+    },
+    {
+      "name": "accelerate",
+      "link": null
+    }
+  ],
+  "unit_status": {
+    "h100-model-gateway": {
+      "rc": 0,
+      "out": "WorkingDirectory=\nDescription=Loopback reverse proxy for hosted H100 model APIs\nActiveState=active\nFragmentPath=/etc/systemd/system/h100-model-gateway.service\nUnitFileState=enabled\n",
+      "err": ""
+    },
+    "qwen-safety-gateway": {
+      "rc": 0,
+      "out": "WorkingDirectory=\nDescription=Loopback reverse proxy for Qwen safety model APIs\nActiveState=inactive\nFragmentPath=/etc/systemd/system/qwen-safety-gateway.service\nUnitFileState=disabled\n",
+      "err": ""
+    },
+    "qwen-safety-8b": {
+      "rc": 0,
+      "out": "WorkingDirectory=/home/ubuntu/kv_cache\nDescription=Qwen3 8B low-latency safety API\nActiveState=inactive\nFragmentPath=/etc/systemd/system/qwen-safety-8b.service\nUnitFileState=enabled\n",
+      "err": ""
+    },
+    "qwen-safety-32b": {
+      "rc": 0,
+      "out": "WorkingDirectory=/home/ubuntu/kv_cache\nDescription=Qwen3 32B AWQ smarter safety API\nActiveState=inactive\nFragmentPath=/etc/systemd/system/qwen-safety-32b.service\nUnitFileState=enabled\n",
+      "err": ""
+    },
+    "llama-70b-speculative": {
+      "rc": 0,
+      "out": "WorkingDirectory=/home/ubuntu/kv_cache\nDescription=Llama 3.3 70B FP8 speculative vLLM API\nActiveState=inactive\nFragmentPath=/etc/systemd/system/llama-70b-speculative.service\nUnitFileState=enabled\n",
+      "err": ""
+    },
+    "kv-audio-bridge": {
+      "rc": 0,
+      "out": "WorkingDirectory=/home/ubuntu/ultravox_campaign\nDescription=OneTriangle 8B-to-1B KV-transfer audio comparison bridge\nActiveState=inactive\nFragmentPath=/etc/systemd/system/kv-audio-bridge.service\nUnitFileState=enabled\n",
+      "err": ""
+    },
+    "cloudflared": {
+      "rc": 0,
+      "out": "WorkingDirectory=\nDescription=cloudflared\nActiveState=active\nFragmentPath=/etc/systemd/system/cloudflared.service\nUnitFileState=enabled\n",
+      "err": ""
+    },
+    "cloudflared-update": {
+      "rc": 0,
+      "out": "WorkingDirectory=\nDescription=Update cloudflared\nActiveState=inactive\nFragmentPath=/etc/systemd/system/cloudflared-update.service\nUnitFileState=static\n",
+      "err": ""
+    }
+  },
+  "nginx": {
+    "rc": 0,
+    "out": "/etc/nginx/win-utf\n/etc/nginx/scgi_params\n/etc/nginx/nginx.conf\n/etc/nginx/qwen-safety-gateway.conf\n/etc/nginx/sites-available/default\n/etc/nginx/h100-model-gateway.conf.bak-live-demo\n/etc/nginx/koi-utf\n/etc/nginx/snippets/snakeoil.conf\n/etc/nginx/snippets/fastcgi-php.conf\n/etc/nginx/fastcgi_params\n/etc/nginx/koi-win\n/etc/nginx/h100-model-gateway.conf\n/etc/nginx/uwsgi_params\n/etc/nginx/mime.types\n/etc/nginx/proxy_params\n/etc/nginx/fastcgi.conf\n/etc/nginx/qwen-safety-gateway.conf.pre-llama70\n",
+    "err": ""
+  },
+  "other_config_paths": {
+    "rc": 1,
+    "out": "/etc/cloudflared\n/etc/cloudflared/config.yml\n/etc/cloudflared/jupyter-tunnel.json\n",
+    "err": "find: \u2018/etc/systemd/system/h100-model-gateway.service.d\u2019: No such file or directory\nfind: \u2018/etc/systemd/system/llama-70b-speculative.service.d\u2019: No such file or directory\n"
+  },
+  "fstab": {
+    "rc": 0,
+    "out": "TARGET                  SOURCE                                             FSTYPE\n/                       LABEL=cloudimg-rootfs                              ext4\n/boot/efi               LABEL=UEFI                                         vfat\n/lambda/nfs/experiments 10.48.110.141:5575c4e0-02f8-4723-baad-b13554fd4a4f nfs\n",
+    "err": ""
+  },
+  "podman": {
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  "podman_images": {
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  "tmp_extras": [
+    {
+      "name": "amend_reg.py",
+      "uid": 1000,
+      "bytes": 1020,
+      "kind": "file"
+    },
+    {
+      "name": "amend_reg2.py",
+      "uid": 1000,
+      "bytes": 954,
+      "kind": "file"
+    },
+    {
+      "name": "tmux-1000",
+      "uid": 1000,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "6ecf9e69edca8dac23122942ccfcf674d45f57f03e48c6db9604e3f3118d0ce8Qwen-Qwen3-32B-AWQ.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "ffix_promote.py",
+      "uid": 1000,
+      "bytes": 1025,
+      "kind": "file"
+    },
+    {
+      "name": "mk_commoneval.py",
+      "uid": 1000,
+      "bytes": 955,
+      "kind": "file"
+    },
+    {
+      "name": ".ICE-unix",
+      "uid": 0,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "uv-setuptools-556a4125efaf4182.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "onetriangle-gpu-0.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "glances-root.log",
+      "uid": 0,
+      "bytes": 1060,
+      "kind": "file"
+    },
+    {
+      "name": ".X11-unix",
+      "uid": 0,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": ".Test-unix",
+      "uid": 0,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "refresh_demo.py",
+      "uid": 1000,
+      "bytes": 1000,
+      "kind": "file"
+    },
+    {
+      "name": "uv-setuptools-969ab28d5b91929a.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "uv-setuptools-1080fb01bb202d69.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "uv-setuptools-e561b53d3be8fc12.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "tokenicer_hf_home",
+      "uid": 1000,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "uv-setuptools-7666783ca3b14521.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "pytest-of-ubuntu",
+      "uid": 1000,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "uv-cce731b29f7e6aac.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "uv-setuptools-5527414c745abe52.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": ".font-unix",
+      "uid": 0,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "lmcache_prometheus",
+      "uid": 1000,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "snap-private-tmp",
+      "uid": 0,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "uv-setuptools-5a4fe2985b3c4542.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "torchinductor_ubuntu",
+      "uid": 1000,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "ffix_judge_final.py",
+      "uid": 1000,
+      "bytes": 2596,
+      "kind": "file"
+    },
+    {
+      "name": "onetriangle-gpu-1.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "00f092bd2799336eb74aeb34afb0824c34c20ece5cc254ceed9ba6f8e31466adz-lab-Qwen3-8B-DFlash-b16.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "9469b67c51a434ea9f08979aac8ee100b0c8f6fea406730f9cfae5e2d68d4f95Qwen-Qwen3-8B.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": "ubuntu",
+      "uid": 1000,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "uv-setuptools-8321d6c140f9f455.lock",
+      "uid": 1000,
+      "bytes": 0,
+      "kind": "file"
+    },
+    {
+      "name": ".XIM-unix",
+      "uid": 0,
+      "bytes": 4096,
+      "kind": "dir"
+    },
+    {
+      "name": "hit_bridge.py",
+      "uid": 1000,
+      "bytes": 876,
+      "kind": "file"
+    }
+  ]
+}

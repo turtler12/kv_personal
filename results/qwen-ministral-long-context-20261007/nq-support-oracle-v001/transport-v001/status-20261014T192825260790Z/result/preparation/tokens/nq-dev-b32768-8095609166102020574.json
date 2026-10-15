@@ -1,0 +1,53 @@
+{
+  "id": "nq-dev-b32768-8095609166102020574",
+  "original_budget": 32768,
+  "excerpt_case_sha256": "eb8394075425b035c94951dddb74b238e211efd9f5625a54687fa3681c67a4a4",
+  "query_sha256": "d4de8b19fda89cb9adc22b9d098331dd6e30517927290b350fbf4030e4fad3c3",
+  "prompt_sha256": "e91bac9fd81af03f617555b814520e46221037dcd8613fdfd5b21d7da72c3cd9",
+  "streams": {
+    "source": {
+      "document_tokens": 152,
+      "query_tokens": 133,
+      "chat_front_tokens": 3,
+      "chat_back_tokens": 9,
+      "prefix_tokens": 155,
+      "suffix_tokens": 142,
+      "framed_input_tokens": 297,
+      "reserve_tokens": 256,
+      "total_with_reserve": 553,
+      "document_ids_sha256": "ee6ab5d1f11a20d704a685d29929c8a8d4cadec90c90f6ce3825351efea0c49b",
+      "query_ids_sha256": "acbffbd4aba3480b79f108ebc3e2a5135daee8933b00dfa7d40b68b881bca2a2",
+      "prefix_ids_sha256": "01c3847a012ea9d89cfd3d4d529dbd7beb8e3b639d5a8fea73d961d2af625d17",
+      "suffix_ids_sha256": "bdbce0946ea25204259c28ffc7e3cda12cc5de0a1134025738c28f26a8f9c6b5",
+      "offsets_sha256": "658a97bf6e9c10c59732fb2cc00d345cdfd4fd3304fe652c44e01250f7e7d5fa"
+    },
+    "target": {
+      "document_tokens": 152,
+      "query_tokens": 140,
+      "chat_front_tokens": 2,
+      "chat_back_tokens": 1,
+      "prefix_tokens": 154,
+      "suffix_tokens": 141,
+      "framed_input_tokens": 295,
+      "reserve_tokens": 256,
+      "total_with_reserve": 551,
+      "document_ids_sha256": "bd99a4e11aa10fe5dbf4f4c6bfafa69db4b253aee6e9ce5b5ee7eedea0ecc0e5",
+      "query_ids_sha256": "f8f28f0c235953a2acff750791cfa90ba75bb0895911c20e53971d3029c931fc",
+      "prefix_ids_sha256": "edeee4112533ee867fc7108738f72a1ca253bb00190c08831bbcf01cb5ce56b1",
+      "suffix_ids_sha256": "c855bfd2ecd1dd54cbd743eaf56276d9394c439610e0795312f03ea591f89ca7",
+      "offsets_sha256": "4e205b0a9319f057aec678df16fffcc1a0a110cdf84b7e899ee67d704a84a655"
+    }
+  },
+  "model_token_lengths_verified": true,
+  "gold_assisted": true,
+  "benchmark_eligible": false,
+  "training_eligible": false,
+  "headroom_certification_eligible": false,
+  "final_eligible": false,
+  "transfer_success": false,
+  "original_budget_is_provenance_only": true,
+  "long_context_benchmark": false,
+  "selection_uses_model_outcomes": false,
+  "original_gates_changed": false,
+  "cases_dropped": false
+}

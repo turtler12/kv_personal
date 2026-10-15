@@ -1,0 +1,54 @@
+{
+  "retrieved_at_utc": "2026-10-14T03:26:59.488134+00:00",
+  "requests": "HEAD only; zero dataset body bytes requested",
+  "results": [
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-00.jsonl.gz",
+      "returncode": 0,
+      "headers": "HTTP/2 403 \ncontent-type: application/xml; charset=UTF-8\nx-guploader-uploadid: AP6rU81Ln_lynoGP-MpXGI9DSXye7OH6RL1DDn7mLSx4ionAVaRofHw3T-419hbhQ1SgZAUL-vnU3jc\ncontent-length: 398\ndate: Wed, 14 Oct 2026 03:26:59 GMT\nexpires: Wed, 14 Oct 2026 03:26:59 GMT\ncache-control: private, max-age=0\nserver: UploadServer\nalt-svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\n\n",
+      "stderr": ""
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-01.jsonl.gz",
+      "returncode": 0,
+      "headers": "HTTP/2 403 \ncontent-type: application/xml; charset=UTF-8\nx-guploader-uploadid: AP6rU80oey-y-DWkUDJ8Q0k7km9C9t0qPPAgrgTqaPGhFfI_O_YY5Q_0hS8ihjci4n4Vbi1EECaJ0KQ\ncontent-length: 398\ndate: Wed, 14 Oct 2026 03:26:59 GMT\nexpires: Wed, 14 Oct 2026 03:26:59 GMT\ncache-control: private, max-age=0\nserver: UploadServer\nalt-svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\n\n",
+      "stderr": ""
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-02.jsonl.gz",
+      "returncode": 0,
+      "headers": "HTTP/2 403 \ncontent-type: application/xml; charset=UTF-8\nx-guploader-uploadid: AP6rU83xliwOIZhCKEZmyuONpglDu3tsD6q0dvnzn9SlcwNlzDWeGLJA0hi6xQgscOr3cO7s\ncontent-length: 398\ndate: Wed, 14 Oct 2026 03:26:58 GMT\nexpires: Wed, 14 Oct 2026 03:26:58 GMT\ncache-control: private, max-age=0\nserver: UploadServer\nalt-svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\n\n",
+      "stderr": ""
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-03.jsonl.gz",
+      "returncode": 0,
+      "headers": "HTTP/2 403 \ncontent-type: application/xml; charset=UTF-8\nx-guploader-uploadid: AP6rU83ulzvXrjcyRNkIkZmpdjmEgLTm5mt17Is1e0-j54ZGh3cLug2OFHLKcssEMJ9TLOMR-j4fHrY\ncontent-length: 398\ndate: Wed, 14 Oct 2026 03:26:58 GMT\nexpires: Wed, 14 Oct 2026 03:26:58 GMT\ncache-control: private, max-age=0\nserver: UploadServer\nalt-svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\n\n",
+      "stderr": ""
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/dev/nq-dev-04.jsonl.gz",
+      "returncode": 0,
+      "headers": "HTTP/2 403 \ncontent-type: application/xml; charset=UTF-8\nx-guploader-uploadid: AP6rU80oTwph4wEmeSa72u_p9Ubcqy9ZSw_Q6dS0W3-rSCPslHxu9chauQpZ0_gPFpYHNB6bsdIPNAs\ncontent-length: 398\ndate: Wed, 14 Oct 2026 03:26:58 GMT\nexpires: Wed, 14 Oct 2026 03:26:58 GMT\ncache-control: private, max-age=0\nserver: UploadServer\nalt-svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\n\n",
+      "stderr": ""
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0/train/nq-train-00.jsonl.gz",
+      "returncode": 0,
+      "headers": "HTTP/2 403 \ncontent-type: application/xml; charset=UTF-8\nx-guploader-uploadid: AP6rU83JZfoPI2zyHer3akOhzvBBpAX_SFTZx5HzerVHhaN994Y8Cs3RKQg29JgT-TFQN2TDJNcfi_c\ncontent-length: 402\ndate: Wed, 14 Oct 2026 03:26:58 GMT\nexpires: Wed, 14 Oct 2026 03:26:58 GMT\ncache-control: private, max-age=0\nserver: UploadServer\nalt-svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\n\n",
+      "stderr": ""
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0-simplified/simplified-nq-train.jsonl.gz",
+      "returncode": 0,
+      "headers": "HTTP/2 403 \ncontent-type: application/xml; charset=UTF-8\nx-guploader-uploadid: AP6rU80xyVdMZEfOPoKCzhhNuXWjcbTu9ynrAgKChXGbtJnEiPnr5ce0gsjseKHDFtuhOnf1wwJwmKo\ncontent-length: 415\ndate: Wed, 14 Oct 2026 03:26:58 GMT\nexpires: Wed, 14 Oct 2026 03:26:58 GMT\ncache-control: private, max-age=0\nserver: UploadServer\nalt-svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\n\n",
+      "stderr": ""
+    },
+    {
+      "url": "https://storage.googleapis.com/natural_questions/v1.0-simplified/nq-dev-all.jsonl.gz",
+      "returncode": 0,
+      "headers": "HTTP/2 403 \ncontent-type: application/xml; charset=UTF-8\nx-guploader-uploadid: AP6rU80vT5XFPm22279bkPG6ZTh0DfD4ccr-XHbPfdQtFQU2CeanuuoP6hyEuk4lVWtklrka0qTpz5E\ncontent-length: 406\ndate: Wed, 14 Oct 2026 03:26:58 GMT\nexpires: Wed, 14 Oct 2026 03:26:58 GMT\ncache-control: private, max-age=0\nserver: UploadServer\nalt-svc: h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000\n\n",
+      "stderr": ""
+    }
+  ]
+}

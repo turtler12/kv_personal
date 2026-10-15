@@ -1,0 +1,8 @@
+{
+  "action": "cpu",
+  "stamp": "20261014T080304648872Z",
+  "deployment_sha256": "76ff519b707746252c96e7263ea8a1844be01c8fde0b9f302f62a4c24c625ff8",
+  "directory": null,
+  "binding_directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z",
+  "cpu_directory": null
+}

@@ -1,0 +1,21 @@
+{
+  "time": 1791943877.4716306,
+  "lock_probes": [
+    {
+      "path": "/home/ubuntu/qwen-ministral-long-context-20261007/campaign-supervisor.lock",
+      "held_by_another_process": true
+    },
+    {
+      "path": "/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock",
+      "held_by_another_process": true
+    },
+    {
+      "path": "/tmp/onetriangle-gpu-0.lock",
+      "held_by_another_process": true
+    },
+    {
+      "path": "/tmp/onetriangle-gpu-1.lock",
+      "held_by_another_process": true
+    }
+  ]
+}

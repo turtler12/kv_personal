@@ -1,0 +1,629 @@
+{
+  "time": "2026-10-14T02:53:24.687932+00:00",
+  "attempt": "dev-v004-lily-joint128-controls-20261014T024349761599Z",
+  "snapshot": "transfer-lily-snapshot-20261014T025305556210Z.json",
+  "snapshot_sha256": "fc2f7e5fb753bbd0f3e1ca752424c6a7632bcd2c11b410262d6b9f570a55b8ce",
+  "scope": "Development diagnostic only; no final evidence",
+  "complete": true,
+  "integrity_checks_passed": true,
+  "checkpoint_sha256": "12b3d66fc6a3b3b98f0b266cddf872b486cc40a5bc4bb65a6df5422822acef1c",
+  "both_lms_frozen": true,
+  "mapped_traces_without_context_prefill": 24,
+  "mapped_checkpoint_outputs_reproduced": 24,
+  "native_cache_reconstruction": {
+    "count": 24,
+    "minimum_cosine": 0.9998868703842163,
+    "maximum_absolute_error": 0.28125
+  },
+  "quality_and_latency": {
+    "16384": {
+      "quality": {
+        "mapped": {
+          "correct": 5,
+          "count": 12,
+          "accuracy": 0.4166666666666667,
+          "wilson_95": [
+            0.19326031365876087,
+            0.6804886874504443
+          ]
+        },
+        "native": {
+          "correct": 12,
+          "count": 12,
+          "accuracy": 1,
+          "wilson_95": [
+            0.7575059933447693,
+            1.0
+          ]
+        },
+        "no-context": {
+          "correct": 0,
+          "count": 12,
+          "accuracy": 0,
+          "wilson_95": [
+            0.0,
+            0.24249400665523077
+          ]
+        },
+        "source": {
+          "correct": 11,
+          "count": 12,
+          "accuracy": 0.9166666666666666,
+          "wilson_95": [
+            0.646120088858892,
+            0.9851349055950824
+          ]
+        },
+        "split-native": {
+          "correct": 12,
+          "count": 12,
+          "accuracy": 1,
+          "wilson_95": [
+            0.7575059933447693,
+            1.0
+          ]
+        },
+        "wrong-source": {
+          "correct": 2,
+          "count": 12,
+          "accuracy": 0.16666666666666666,
+          "wilson_95": [
+            0.04696514218385531,
+            0.4480308622529653
+          ]
+        },
+        "zero": {
+          "correct": 0,
+          "count": 12,
+          "accuracy": 0,
+          "wilson_95": [
+            0.0,
+            0.24249400665523077
+          ]
+        }
+      },
+      "mapped_minus_native": -0.5833333333333334,
+      "paired_difference_95": [
+        -0.8333333333333334,
+        -0.3333333333333333
+      ],
+      "latency": {
+        "warm_handoff_ms": 808.1504700530786,
+        "native_receiver_ms": 1104.3250112367484,
+        "warm_speedup": 1.3664844013073671,
+        "paired_savings_95_ms": [
+          291.0990392362388,
+          301.55811530130455
+        ],
+        "fresh_source_plus_warm_mean_ms": 1493.3828914217884,
+        "cold_faster_than_native": false
+      }
+    },
+    "32768": {
+      "quality": {
+        "mapped": {
+          "correct": 4,
+          "count": 12,
+          "accuracy": 0.3333333333333333,
+          "wilson_95": [
+            0.13812009109121645,
+            0.6093779111271937
+          ]
+        },
+        "native": {
+          "correct": 12,
+          "count": 12,
+          "accuracy": 1,
+          "wilson_95": [
+            0.7575059933447693,
+            1.0
+          ]
+        },
+        "no-context": {
+          "correct": 0,
+          "count": 12,
+          "accuracy": 0,
+          "wilson_95": [
+            0.0,
+            0.24249400665523077
+          ]
+        },
+        "source": {
+          "correct": 8,
+          "count": 12,
+          "accuracy": 0.6666666666666666,
+          "wilson_95": [
+            0.39062208887280625,
+            0.8618799089087836
+          ]
+        },
+        "split-native": {
+          "correct": 12,
+          "count": 12,
+          "accuracy": 1,
+          "wilson_95": [
+            0.7575059933447693,
+            1.0
+          ]
+        },
+        "wrong-source": {
+          "correct": 0,
+          "count": 12,
+          "accuracy": 0,
+          "wilson_95": [
+            0.0,
+            0.24249400665523077
+          ]
+        },
+        "zero": {
+          "correct": 0,
+          "count": 12,
+          "accuracy": 0,
+          "wilson_95": [
+            0.0,
+            0.24249400665523077
+          ]
+        }
+      },
+      "mapped_minus_native": -0.6666666666666666,
+      "paired_difference_95": [
+        -0.9166666666666666,
+        -0.4166666666666667
+      ],
+      "latency": {
+        "warm_handoff_ms": 1520.6614764708017,
+        "native_receiver_ms": 2659.257661085576,
+        "warm_speedup": 1.7487505945486719,
+        "paired_savings_95_ms": [
+          1132.2134215539943,
+          1144.2696281301323
+        ],
+        "fresh_source_plus_warm_mean_ms": 3324.723915585006,
+        "cold_faster_than_native": false
+      }
+    }
+  },
+  "details": {
+    "16384": {
+      "task_breakdown": {
+        "lookup": {
+          "mapped": {
+            "correct": 3,
+            "count": 4
+          },
+          "native": {
+            "correct": 4,
+            "count": 4
+          },
+          "no-context": {
+            "correct": 0,
+            "count": 4
+          },
+          "source": {
+            "correct": 4,
+            "count": 4
+          },
+          "split-native": {
+            "correct": 4,
+            "count": 4
+          },
+          "wrong-source": {
+            "correct": 2,
+            "count": 4
+          },
+          "zero": {
+            "correct": 0,
+            "count": 4
+          }
+        },
+        "composition": {
+          "mapped": {
+            "correct": 0,
+            "count": 4
+          },
+          "native": {
+            "correct": 4,
+            "count": 4
+          },
+          "no-context": {
+            "correct": 0,
+            "count": 4
+          },
+          "source": {
+            "correct": 3,
+            "count": 4
+          },
+          "split-native": {
+            "correct": 4,
+            "count": 4
+          },
+          "wrong-source": {
+            "correct": 0,
+            "count": 4
+          },
+          "zero": {
+            "correct": 0,
+            "count": 4
+          }
+        },
+        "prose": {
+          "mapped": {
+            "correct": 2,
+            "count": 4
+          },
+          "native": {
+            "correct": 4,
+            "count": 4
+          },
+          "no-context": {
+            "correct": 0,
+            "count": 4
+          },
+          "source": {
+            "correct": 4,
+            "count": 4
+          },
+          "split-native": {
+            "correct": 4,
+            "count": 4
+          },
+          "wrong-source": {
+            "correct": 0,
+            "count": 4
+          },
+          "zero": {
+            "correct": 0,
+            "count": 4
+          }
+        }
+      },
+      "termination": {
+        "mapped": 12,
+        "native": 12,
+        "no-context": 11,
+        "source": 12,
+        "split-native": 12,
+        "wrong-source": 12,
+        "zero": 12
+      },
+      "max_allocated_GiB": [
+        23.148746013641357,
+        31.218369483947754
+      ],
+      "actual_source_positions": {
+        "min": 15575,
+        "max": 15954
+      },
+      "actual_target_positions": {
+        "min": 16129,
+        "max": 16198
+      },
+      "timing_cases": 8
+    },
+    "32768": {
+      "task_breakdown": {
+        "lookup": {
+          "mapped": {
+            "correct": 1,
+            "count": 4
+          },
+          "native": {
+            "correct": 4,
+            "count": 4
+          },
+          "no-context": {
+            "correct": 0,
+            "count": 4
+          },
+          "source": {
+            "correct": 3,
+            "count": 4
+          },
+          "split-native": {
+            "correct": 4,
+            "count": 4
+          },
+          "wrong-source": {
+            "correct": 0,
+            "count": 4
+          },
+          "zero": {
+            "correct": 0,
+            "count": 4
+          }
+        },
+        "composition": {
+          "mapped": {
+            "correct": 0,
+            "count": 4
+          },
+          "native": {
+            "correct": 4,
+            "count": 4
+          },
+          "no-context": {
+            "correct": 0,
+            "count": 4
+          },
+          "source": {
+            "correct": 2,
+            "count": 4
+          },
+          "split-native": {
+            "correct": 4,
+            "count": 4
+          },
+          "wrong-source": {
+            "correct": 0,
+            "count": 4
+          },
+          "zero": {
+            "correct": 0,
+            "count": 4
+          }
+        },
+        "prose": {
+          "mapped": {
+            "correct": 3,
+            "count": 4
+          },
+          "native": {
+            "correct": 4,
+            "count": 4
+          },
+          "no-context": {
+            "correct": 0,
+            "count": 4
+          },
+          "source": {
+            "correct": 3,
+            "count": 4
+          },
+          "split-native": {
+            "correct": 4,
+            "count": 4
+          },
+          "wrong-source": {
+            "correct": 0,
+            "count": 4
+          },
+          "zero": {
+            "correct": 0,
+            "count": 4
+          }
+        }
+      },
+      "termination": {
+        "mapped": 12,
+        "native": 12,
+        "no-context": 10,
+        "source": 12,
+        "split-native": 12,
+        "wrong-source": 12,
+        "zero": 12
+      },
+      "max_allocated_GiB": [
+        30.053794384002686,
+        36.47027826309204
+      ],
+      "actual_source_positions": {
+        "min": 31382,
+        "max": 32123
+      },
+      "actual_target_positions": {
+        "min": 32526,
+        "max": 32581
+      },
+      "timing_cases": 8
+    }
+  },
+  "placement": {
+    "source": "cuda:0",
+    "translator": "cuda:0",
+    "receiver": "cuda:1"
+  },
+  "transport": "local CUDA Tensor.to transfer; included in translation timing",
+  "peer_access_capable": true,
+  "dtype": {
+    "language_models": "bfloat16",
+    "mapper": "float32",
+    "transferred_kv": "bfloat16"
+  },
+  "fixed_final_gate_preview": {
+    "passed": false,
+    "failures": [
+      "input includes non-final outcomes",
+      "16384: fewer than 64 final cases",
+      "16384: native/mapped accuracy gate failed",
+      "16384: counterfactual source-following below 90%",
+      "16384: synthetic context dependence below 50pp",
+      "32768: fewer than 64 final cases",
+      "32768: native/mapped accuracy gate failed",
+      "32768: counterfactual source-following below 90%",
+      "32768: synthetic context dependence below 50pp"
+    ],
+    "budgets": {
+      "16384": {
+        "quality": {
+          "mapped": {
+            "correct": 5,
+            "count": 12,
+            "accuracy": 0.4166666666666667,
+            "wilson_95": [
+              0.19326031365876087,
+              0.6804886874504443
+            ]
+          },
+          "native": {
+            "correct": 12,
+            "count": 12,
+            "accuracy": 1,
+            "wilson_95": [
+              0.7575059933447693,
+              1.0
+            ]
+          },
+          "no-context": {
+            "correct": 0,
+            "count": 12,
+            "accuracy": 0,
+            "wilson_95": [
+              0.0,
+              0.24249400665523077
+            ]
+          },
+          "source": {
+            "correct": 11,
+            "count": 12,
+            "accuracy": 0.9166666666666666,
+            "wilson_95": [
+              0.646120088858892,
+              0.9851349055950824
+            ]
+          },
+          "split-native": {
+            "correct": 12,
+            "count": 12,
+            "accuracy": 1,
+            "wilson_95": [
+              0.7575059933447693,
+              1.0
+            ]
+          },
+          "wrong-source": {
+            "correct": 2,
+            "count": 12,
+            "accuracy": 0.16666666666666666,
+            "wilson_95": [
+              0.04696514218385531,
+              0.4480308622529653
+            ]
+          },
+          "zero": {
+            "correct": 0,
+            "count": 12,
+            "accuracy": 0,
+            "wilson_95": [
+              0.0,
+              0.24249400665523077
+            ]
+          }
+        },
+        "mapped_minus_native": -0.5833333333333334,
+        "paired_difference_95": [
+          -0.8333333333333334,
+          -0.3333333333333333
+        ],
+        "latency": {
+          "warm_handoff_ms": 808.1504700530786,
+          "native_receiver_ms": 1104.3250112367484,
+          "warm_speedup": 1.3664844013073671,
+          "paired_savings_95_ms": [
+            291.0990392362388,
+            301.55811530130455
+          ],
+          "fresh_source_plus_warm_mean_ms": 1493.3828914217884,
+          "cold_faster_than_native": false
+        }
+      },
+      "32768": {
+        "quality": {
+          "mapped": {
+            "correct": 4,
+            "count": 12,
+            "accuracy": 0.3333333333333333,
+            "wilson_95": [
+              0.13812009109121645,
+              0.6093779111271937
+            ]
+          },
+          "native": {
+            "correct": 12,
+            "count": 12,
+            "accuracy": 1,
+            "wilson_95": [
+              0.7575059933447693,
+              1.0
+            ]
+          },
+          "no-context": {
+            "correct": 0,
+            "count": 12,
+            "accuracy": 0,
+            "wilson_95": [
+              0.0,
+              0.24249400665523077
+            ]
+          },
+          "source": {
+            "correct": 8,
+            "count": 12,
+            "accuracy": 0.6666666666666666,
+            "wilson_95": [
+              0.39062208887280625,
+              0.8618799089087836
+            ]
+          },
+          "split-native": {
+            "correct": 12,
+            "count": 12,
+            "accuracy": 1,
+            "wilson_95": [
+              0.7575059933447693,
+              1.0
+            ]
+          },
+          "wrong-source": {
+            "correct": 0,
+            "count": 12,
+            "accuracy": 0,
+            "wilson_95": [
+              0.0,
+              0.24249400665523077
+            ]
+          },
+          "zero": {
+            "correct": 0,
+            "count": 12,
+            "accuracy": 0,
+            "wilson_95": [
+              0.0,
+              0.24249400665523077
+            ]
+          }
+        },
+        "mapped_minus_native": -0.6666666666666666,
+        "paired_difference_95": [
+          -0.9166666666666666,
+          -0.4166666666666667
+        ],
+        "latency": {
+          "warm_handoff_ms": 1520.6614764708017,
+          "native_receiver_ms": 2659.257661085576,
+          "warm_speedup": 1.7487505945486719,
+          "paired_savings_95_ms": [
+            1132.2134215539943,
+            1144.2696281301323
+          ],
+          "fresh_source_plus_warm_mean_ms": 3324.723915585006,
+          "cold_faster_than_native": false
+        }
+      }
+    },
+    "scope": "synthetic final and warm-handoff latency",
+    "overall_campaign_complete": false,
+    "note": "A component pass is insufficient: require both final components and checkpoint/model provenance."
+  },
+  "final_outcomes_seen": false,
+  "full_campaign_complete": false,
+  "timing_limitations": [
+    "Warm timings use first8developmentcases perbudget,3retained paired repetitions after1warmup.",
+    "Source-inclusive values are derived by adding one measured source-prefill percase to each warm repetition; not independently repeated cold end-to-end trials.",
+    "Source accuracy arm decodes the reconstructed augmented Qwen cache, not a separately measured full-prompt Qwen arm."
+  ],
+  "topology": {
+    "file": "lily-gpu-topology-20261014T0253.txt",
+    "gpu0_to_gpu1": "NV18",
+    "description": "nvidia-smi reports18bonded NVLinks; local CUDA Tensor.to transfer is included in translation timing; no network transport."
+  }
+}

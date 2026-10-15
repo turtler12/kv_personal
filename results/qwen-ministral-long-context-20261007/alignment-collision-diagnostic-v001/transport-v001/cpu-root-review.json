@@ -1,0 +1,145 @@
+{
+  "at": "2026-10-14T18:32:51.567180+00:00",
+  "status": "CPU receipts and independent alignment/length/fact verification passed",
+  "derivation_sha256": "1764814dbbcbea3fe74f9b0336a07ded2804f4806d93d1650c5dd204ec0f54b3",
+  "cases": [
+    {
+      "case_id": "dev-b16384-lookup-00036-E29572684E",
+      "budget": 16384,
+      "source_positions": 15624,
+      "target_positions": 16173,
+      "suffix_positions": 35,
+      "target_total_with_reserve": 16272,
+      "collision_groups": 697,
+      "collision_positions": 1421,
+      "max_group_size": 4
+    },
+    {
+      "case_id": "dev-b16384-composition-00037-B06FDCCDC6",
+      "budget": 16384,
+      "source_positions": 15539,
+      "target_positions": 16135,
+      "suffix_positions": 59,
+      "target_total_with_reserve": 16258,
+      "collision_groups": 739,
+      "collision_positions": 1507,
+      "max_group_size": 4
+    },
+    {
+      "case_id": "dev-b16384-prose-00038-43837C78A6",
+      "budget": 16384,
+      "source_positions": 15986,
+      "target_positions": 16157,
+      "suffix_positions": 57,
+      "target_total_with_reserve": 16278,
+      "collision_groups": 308,
+      "collision_positions": 626,
+      "max_group_size": 3
+    },
+    {
+      "case_id": "dev-b16384-lookup-00039-C7FF7F4386",
+      "budget": 16384,
+      "source_positions": 15635,
+      "target_positions": 16165,
+      "suffix_positions": 35,
+      "target_total_with_reserve": 16264,
+      "collision_groups": 704,
+      "collision_positions": 1444,
+      "max_group_size": 4
+    },
+    {
+      "case_id": "dev-b16384-composition-00040-77DEB65961",
+      "budget": 16384,
+      "source_positions": 15584,
+      "target_positions": 16139,
+      "suffix_positions": 58,
+      "target_total_with_reserve": 16261,
+      "collision_groups": 720,
+      "collision_positions": 1462,
+      "max_group_size": 4
+    },
+    {
+      "case_id": "dev-b16384-prose-00041-5DC84E443C",
+      "budget": 16384,
+      "source_positions": 15985,
+      "target_positions": 16176,
+      "suffix_positions": 57,
+      "target_total_with_reserve": 16297,
+      "collision_groups": 319,
+      "collision_positions": 647,
+      "max_group_size": 4
+    },
+    {
+      "case_id": "dev-b32768-lookup-00036-433ABAE0E9",
+      "budget": 32768,
+      "source_positions": 31499,
+      "target_positions": 32584,
+      "suffix_positions": 35,
+      "target_total_with_reserve": 32683,
+      "collision_groups": 1425,
+      "collision_positions": 2908,
+      "max_group_size": 4
+    },
+    {
+      "case_id": "dev-b32768-composition-00037-759C3BF45D",
+      "budget": 32768,
+      "source_positions": 31375,
+      "target_positions": 32547,
+      "suffix_positions": 57,
+      "target_total_with_reserve": 32668,
+      "collision_groups": 1465,
+      "collision_positions": 2983,
+      "max_group_size": 4
+    },
+    {
+      "case_id": "dev-b32768-prose-00038-8BF1F4CB60",
+      "budget": 32768,
+      "source_positions": 32168,
+      "target_positions": 32545,
+      "suffix_positions": 58,
+      "target_total_with_reserve": 32667,
+      "collision_groups": 637,
+      "collision_positions": 1294,
+      "max_group_size": 5
+    },
+    {
+      "case_id": "dev-b32768-lookup-00039-DB8596F23A",
+      "budget": 32768,
+      "source_positions": 31491,
+      "target_positions": 32575,
+      "suffix_positions": 36,
+      "target_total_with_reserve": 32675,
+      "collision_groups": 1408,
+      "collision_positions": 2876,
+      "max_group_size": 4
+    },
+    {
+      "case_id": "dev-b32768-composition-00040-D617794351",
+      "budget": 32768,
+      "source_positions": 31375,
+      "target_positions": 32540,
+      "suffix_positions": 60,
+      "target_total_with_reserve": 32664,
+      "collision_groups": 1441,
+      "collision_positions": 2939,
+      "max_group_size": 4
+    },
+    {
+      "case_id": "dev-b32768-prose-00041-AF40440C28",
+      "budget": 32768,
+      "source_positions": 32186,
+      "target_positions": 32557,
+      "suffix_positions": 57,
+      "target_total_with_reserve": 32678,
+      "collision_groups": 648,
+      "collision_positions": 1317,
+      "max_group_size": 4
+    }
+  ],
+  "elapsed_seconds": 66.81986933399457,
+  "peak_group_rss_bytes": 1052442624,
+  "models_loaded": false,
+  "cuda_initialized": false,
+  "tokenizers_reexecuted_locally": false,
+  "scientific_success": false
+}

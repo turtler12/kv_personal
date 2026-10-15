@@ -1,0 +1,25 @@
+{
+  "status": "passed_local_read_only_contract_verification",
+  "manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "asset_bindings_sha256": "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+  "cases": 48,
+  "budgets": {
+    "16384": 24,
+    "32768": 24
+  },
+  "original_annotation_count": 240,
+  "source_assets": 12,
+  "target_assets": 18,
+  "runtime_files": 5046,
+  "exporter_receipts_sha256": {
+    "export": "b374a26d962c5252fcdd8850983b65a581fa974ede91bcce4ac2ecc2844de183",
+    "worker": "e07092f5a1afbf9cb337a01981a0077fc490ab98db474c5ef7412ca03e2a6ee2",
+    "supervisor": "c99c2934f7f7bd4bc2cff1d77d7225ce858a84536af346b808489c356dab3f74"
+  },
+  "local_manifest_root_remapping_for_read_only_validation": true,
+  "tokenizers_loaded": false,
+  "model_weights_loaded": false,
+  "gpu_work_performed": false,
+  "network_work_performed": false,
+  "remote_runtime_asset_bytes_verified_locally": false
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "line": 203,
+    "text": "            raw = None if payload is None else json.dumps(payload).encode()\n            request = Request(\n                self.backend + \"/api/\" + action,\n                data=raw,\n                headers={\"Content-Type\": \"application/json\"},\n            )\n            try:"
+  },
+  {
+    "line": 219,
+    "text": "        if self.engine is None:\n            raise APIError(503, \"GPU worker is not configured.\")\n        if action == \"health\":\n            return self.engine.health()\n        if action == \"models\":\n            return self.engine.models()\n        # A single inference operation at a time: preserves cache state and timings."
+  },
+  {
+    "line": 220,
+    "text": "            raise APIError(503, \"GPU worker is not configured.\")\n        if action == \"health\":\n            return self.engine.health()\n        if action == \"models\":\n            return self.engine.models()\n        # A single inference operation at a time: preserves cache state and timings.\n        if not self.operation_lock.acquire(blocking=False):"
+  },
+  {
+    "line": 292,
+    "text": "            self.send(500, {\"error\": f\"{type(exc).__name__}: {exc}\"})\n\n    def do_GET(self):\n        try:\n            self.validate_origin()\n            path = urlparse(self.path).path\n            if path in {\"/\", \"/index.html\"}:"
+  },
+  {
+    "line": 295,
+    "text": "        try:\n            self.validate_origin()\n            path = urlparse(self.path).path\n            if path in {\"/\", \"/index.html\"}:\n                return self.send(\n                    200, (HERE / \"index.html\").read_bytes(), \"text/html; charset=utf-8\"\n                )"
+  },
+  {
+    "line": 300,
+    "text": "                    200, (HERE / \"index.html\").read_bytes(), \"text/html; charset=utf-8\"\n                )\n            if path in {\"/api/health\", \"/api/models\"}:\n                return self.send(200, self.server.execute(path.rsplit(\"/\", 1)[1]))\n            if path == \"/api/results\":\n                file = self.server.results / \"benchmark.json\"\n                benchmark_bytes = file.read_bytes() if file.exists() else None"
+  },
+  {
+    "line": 302,
+    "text": "            if path in {\"/api/health\", \"/api/models\"}:\n                return self.send(200, self.server.execute(path.rsplit(\"/\", 1)[1]))\n            if path == \"/api/results\":\n                file = self.server.results / \"benchmark.json\"\n                benchmark_bytes = file.read_bytes() if file.exists() else None\n                result = (\n                    json.loads(benchmark_bytes)"
+  },
+  {
+    "line": 340,
+    "text": "                        }\n                return self.send(200, result)\n            if path == \"/api/qasper\":\n                return self.send(200, qasper_results(self.server.qasper_results))\n            if path.startswith(\"/artifacts/\"):\n                name = path.removeprefix(\"/artifacts/\")\n                if name not in {"
+  },
+  {
+    "line": 388,
+    "text": "        try:\n            self.validate_origin()\n            path = urlparse(self.path).path\n            action = path.removeprefix(\"/api/\")\n            if path != \"/api/\" + action or action not in ACTIONS:\n                raise APIError(404, \"Route not found.\")\n            if self.headers.get(\"Content-Type\", \"\").split(\";\")[0] != \"application/json\":"
+  },
+  {
+    "line": 389,
+    "text": "            self.validate_origin()\n            path = urlparse(self.path).path\n            action = path.removeprefix(\"/api/\")\n            if path != \"/api/\" + action or action not in ACTIONS:\n                raise APIError(404, \"Route not found.\")\n            if self.headers.get(\"Content-Type\", \"\").split(\";\")[0] != \"application/json\":\n                raise APIError(415, \"Content-Type must be application/json.\")"
+  },
+  {
+    "line": 390,
+    "text": "            path = urlparse(self.path).path\n            action = path.removeprefix(\"/api/\")\n            if path != \"/api/\" + action or action not in ACTIONS:\n                raise APIError(404, \"Route not found.\")\n            if self.headers.get(\"Content-Type\", \"\").split(\";\")[0] != \"application/json\":\n                raise APIError(415, \"Content-Type must be application/json.\")\n            length = int(self.headers.get(\"Content-Length\", \"0\"))"
+  }
+]

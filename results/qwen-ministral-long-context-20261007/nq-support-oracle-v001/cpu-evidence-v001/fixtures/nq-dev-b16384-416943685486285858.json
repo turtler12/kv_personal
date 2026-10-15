@@ -1,0 +1,506 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "8337947869907592472",
+      "expected_original_token_spans": [
+        [
+          511,
+          518
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"30 years after Return of the Jedi\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "416943685486285858",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "416943685486285858",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 518,
+              "start_byte": -1,
+              "start_token": 511
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "211ec29cebc67caf77377de7949d5c84de6bc86e16ab09176b3d982e1db532fd",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                511,
+                518
+              ],
+              "quote_sha256": "d3d73d2af97600288d0c95c43287128c4b7a02d1e90b36cf18082eb62f7265a8"
+            }
+          ],
+          "raw_output_sha256": "444c213767dbc68b19606fa41295c4f6ff78a2dac65e0c4583b24ad351bee960",
+          "requested_spans": 1,
+          "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              511,
+              518
+            ],
+            "quote_sha256": "d3d73d2af97600288d0c95c43287128c4b7a02d1e90b36cf18082eb62f7265a8"
+          }
+        ],
+        "raw_output_sha256": "444c213767dbc68b19606fa41295c4f6ff78a2dac65e0c4583b24ad351bee960",
+        "requested_spans": 1,
+        "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            511,
+            518
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "6131893776096462534",
+      "expected_original_token_spans": [
+        [
+          511,
+          518
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"30 years after Return of the Jedi\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "416943685486285858",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "416943685486285858",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 518,
+              "start_byte": -1,
+              "start_token": 511
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "211ec29cebc67caf77377de7949d5c84de6bc86e16ab09176b3d982e1db532fd",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                511,
+                518
+              ],
+              "quote_sha256": "d3d73d2af97600288d0c95c43287128c4b7a02d1e90b36cf18082eb62f7265a8"
+            }
+          ],
+          "raw_output_sha256": "444c213767dbc68b19606fa41295c4f6ff78a2dac65e0c4583b24ad351bee960",
+          "requested_spans": 1,
+          "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              511,
+              518
+            ],
+            "quote_sha256": "d3d73d2af97600288d0c95c43287128c4b7a02d1e90b36cf18082eb62f7265a8"
+          }
+        ],
+        "raw_output_sha256": "444c213767dbc68b19606fa41295c4f6ff78a2dac65e0c4583b24ad351bee960",
+        "requested_spans": 1,
+        "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            511,
+            518
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "15744364945092691319",
+      "expected_original_token_spans": [
+        [
+          1090,
+          1097
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Thirty years after the Galactic Civil War\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "416943685486285858",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "416943685486285858",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 1097,
+              "start_byte": -1,
+              "start_token": 1090
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "211ec29cebc67caf77377de7949d5c84de6bc86e16ab09176b3d982e1db532fd",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                1090,
+                1097
+              ],
+              "quote_sha256": "218934e47010e4f88e6e9d49dc1809a3c5b7988740504993870aee809c6c1891"
+            }
+          ],
+          "raw_output_sha256": "876dc436174831173d15ebd6d65055522af814177604d2233ced93cc270a3206",
+          "requested_spans": 1,
+          "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              1090,
+              1097
+            ],
+            "quote_sha256": "218934e47010e4f88e6e9d49dc1809a3c5b7988740504993870aee809c6c1891"
+          }
+        ],
+        "raw_output_sha256": "876dc436174831173d15ebd6d65055522af814177604d2233ced93cc270a3206",
+        "requested_spans": 1,
+        "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            1090,
+            1097
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "18070861626508622372",
+      "expected_original_token_spans": [
+        [
+          511,
+          518
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"30 years after Return of the Jedi\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "416943685486285858",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "416943685486285858",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 518,
+              "start_byte": -1,
+              "start_token": 511
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "211ec29cebc67caf77377de7949d5c84de6bc86e16ab09176b3d982e1db532fd",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                511,
+                518
+              ],
+              "quote_sha256": "d3d73d2af97600288d0c95c43287128c4b7a02d1e90b36cf18082eb62f7265a8"
+            }
+          ],
+          "raw_output_sha256": "444c213767dbc68b19606fa41295c4f6ff78a2dac65e0c4583b24ad351bee960",
+          "requested_spans": 1,
+          "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              511,
+              518
+            ],
+            "quote_sha256": "d3d73d2af97600288d0c95c43287128c4b7a02d1e90b36cf18082eb62f7265a8"
+          }
+        ],
+        "raw_output_sha256": "444c213767dbc68b19606fa41295c4f6ff78a2dac65e0c4583b24ad351bee960",
+        "requested_spans": 1,
+        "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            511,
+            518
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "10384339169119459566",
+      "expected_original_token_spans": [
+        [
+          1090,
+          1098
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Thirty years after the Galactic Civil War ,\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "416943685486285858",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "416943685486285858",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 1098,
+              "start_byte": -1,
+              "start_token": 1090
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "211ec29cebc67caf77377de7949d5c84de6bc86e16ab09176b3d982e1db532fd",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                1090,
+                1098
+              ],
+              "quote_sha256": "34248e598fcb29a5dee1c20155d2362cb1aeb455c3acfc1171b5426a96d16635"
+            }
+          ],
+          "raw_output_sha256": "cbd25a88406912ae8f38d984ec52411b15e4c1c96d078baa7025fe822289205d",
+          "requested_spans": 1,
+          "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "c30df2b90f05f4ca7fc6f5e1525a2a82ab002f798746942243b6cf18284d8966",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              1090,
+              1098
+            ],
+            "quote_sha256": "34248e598fcb29a5dee1c20155d2362cb1aeb455c3acfc1171b5426a96d16635"
+          }
+        ],
+        "raw_output_sha256": "cbd25a88406912ae8f38d984ec52411b15e4c1c96d078baa7025fe822289205d",
+        "requested_spans": 1,
+        "sidecar_sha256": "22db2663718b85afe3b85c4af5d16168a8c968f5c1f3218e755381c6465ef532",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            1090,
+            1098
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b16384-416943685486285858"
+}

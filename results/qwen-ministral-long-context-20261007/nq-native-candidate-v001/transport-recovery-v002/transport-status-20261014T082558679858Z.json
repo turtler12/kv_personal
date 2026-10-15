@@ -1,0 +1,53 @@
+{
+  "action": "status",
+  "stamp": "20261014T082558679858Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z",
+    "time": "2026-10-14T08:25:59.625936+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "65bfa58a5c54d5850cef27ea9aa14ccc0181e2a1cae55f2a2e6cfed4a74bb199",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport-recovery-v002/status-20261014T082558679858Z/launch-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "606a52f7b035c5897b258184bb7cc4e9c89563c9bf71c7d8ee1546bb1a7e2a7f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport-recovery-v002/status-20261014T082558679858Z/supervisor-status.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "74ace99b212ac342065d865699afd54d78b75f289b747da300632df3fd43b066",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport-recovery-v002/status-20261014T082558679858Z/result/worker-receipt.json"
+      }
+    },
+    "worker.log": "",
+    "supervisor.log": "",
+    "status": {
+      "stage": "running",
+      "supervisor_pid": 82635,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py",
+        "_worker",
+        "--mode",
+        "cpu-preflight",
+        "--deployment-sha256",
+        "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+        "--binding",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+        "--binding-sha256",
+        "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+        "--output",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z/result"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 2700,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791966303.1117344,
+      "worker_pid": 82636,
+      "worker_pgid": 82636
+    },
+    "worker_cmdline": "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python -u /home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py _worker --mode cpu-preflight --deployment-sha256 0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec --binding /home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json --binding-sha256 0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939 --output /home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z/result "
+  }
+}

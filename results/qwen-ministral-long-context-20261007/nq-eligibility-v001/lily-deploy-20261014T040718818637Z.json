@@ -1,0 +1,20 @@
+{
+  "time": "20261014T040718818637Z",
+  "action": "deploy",
+  "returncode": 0,
+  "stderr": "",
+  "config": {
+    "action": "deploy",
+    "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001"
+  },
+  "result": {
+    "time": 1791950840.4113255,
+    "stage": "deployed",
+    "files": {
+      "audit_full_documents.py": "0f2173a5f1a33484112543fc66d7ed63f6546061b817dd9ea18dc4598e185166",
+      "hf-pinned-dev-object-manifest.json": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+      "cpu_supervisor.py": "67199c2f297816b8d9f6cd2c96614f88da5e442587796e4f62745b03b618bbde"
+    },
+    "live_auditors": []
+  }
+}

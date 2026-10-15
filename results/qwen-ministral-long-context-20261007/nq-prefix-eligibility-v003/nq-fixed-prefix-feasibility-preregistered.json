@@ -1,0 +1,9 @@
+{
+  "preregistered_at": "2026-10-14T05:15:11.160395+00:00",
+  "design_file": "NQ-FIXED-PREFIX-FEASIBILITY-PLAN.md",
+  "design_sha256": "b610a23a9d6a3c3b6708c253061c8af666571cee49a25a8aab426d68a385483b",
+  "model_outcomes_seen": false,
+  "fixed_prefix_counts_seen": false,
+  "final_split_created": false,
+  "scientific_gates_changed": false
+}

@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "entries": [
+    {
+      "entry": "operate_probe_lily.py",
+      "returncode": 0,
+      "stdout": "usage: operate_probe_lily.py [-h] {package,install,admit,_supervise} ...\n\nImmutable bounded no-model-weights rotary precision microprobe admission. No\nSSH, automatic queue, retry, cohort selection, training, or final evaluation.\n\npositional arguments:\n  {package,install,admit,_supervise}\n\noptions:\n  -h, --help            show this help message and exit\n",
+      "sha256": "6ac0b3c8ea65c3ba147bdbacf4abc9764276eb1b7de2efefd1744e57b0026012"
+    },
+    {
+      "entry": "worker.py",
+      "returncode": 0,
+      "stdout": "usage: worker.py [-h] --design DESIGN --output OUTPUT\n                 [--child-policy {high,highest}]\n\nFrozen no-model-weights rotary precision microprobe; no scientific pass claim.\n\noptions:\n  -h, --help            show this help message and exit\n  --design DESIGN\n  --output OUTPUT\n  --child-policy {high,highest}\n",
+      "sha256": "bd29ce3111647d84320785791464d8fe59e9e0ab817a82d394a855f338a1382f"
+    }
+  ],
+  "deployment_sha256": "9c4b2c6b39828d5aff25932fc8042af87e8afbbdd8f2864622a82a1f934706e4",
+  "archive_sha256": "5efb19bdb273478274c99857d6672bab81a8c4ba95eca24337954b315694aacb"
+}

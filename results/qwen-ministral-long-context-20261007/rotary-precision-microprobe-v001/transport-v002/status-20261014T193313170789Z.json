@@ -1,0 +1,86 @@
+{
+  "action": "status",
+  "stamp": "20261014T193313170789Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/rotary-precision-v001-lily-gpu-20261014T193246783296Z",
+    "time": "2026-10-14T19:33:14.291612+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "093da8ec26bf31eb2c1bc53c9c1b31d05ef9feb6efa031f2ef178a7b81b584c5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001/transport-v002/status-20261014T193313170789Z/launch-receipt.json"
+      },
+      "result/high/child-result.json": {
+        "sha256": "e4dfb652a6ddd7cdb715061b411d13d6653f786348cc92d466fb7087af8e0f8b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001/transport-v002/status-20261014T193313170789Z/result/high/child-result.json"
+      },
+      "result/highest/child-result.json": {
+        "sha256": "2300f09500e34f2e121848198debbec47ef9d9f8d8682acf5a685d3dc8d5fd68",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001/transport-v002/status-20261014T193313170789Z/result/highest/child-result.json"
+      },
+      "result/result.json": {
+        "sha256": "79030a45b1981ff7aca7e168863bbc516e903f31389eb4b3f237f10894796d70",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001/transport-v002/status-20261014T193313170789Z/result/result.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "bfca8593ff1ba804594d57bb67b147c2fd686bc39a89353032aa0f4142a73408",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001/transport-v002/status-20261014T193313170789Z/supervisor-status.json"
+      }
+    },
+    "json_inventory": {
+      "launch-receipt.json": {
+        "sha256": "093da8ec26bf31eb2c1bc53c9c1b31d05ef9feb6efa031f2ef178a7b81b584c5",
+        "bytes": 3853
+      },
+      "result/high/child-result.json": {
+        "sha256": "e4dfb652a6ddd7cdb715061b411d13d6653f786348cc92d466fb7087af8e0f8b",
+        "bytes": 24294
+      },
+      "result/highest/child-result.json": {
+        "sha256": "2300f09500e34f2e121848198debbec47ef9d9f8d8682acf5a685d3dc8d5fd68",
+        "bytes": 24308
+      },
+      "result/result.json": {
+        "sha256": "79030a45b1981ff7aca7e168863bbc516e903f31389eb4b3f237f10894796d70",
+        "bytes": 196409
+      },
+      "supervisor-status.json": {
+        "sha256": "bfca8593ff1ba804594d57bb67b147c2fd686bc39a89353032aa0f4142a73408",
+        "bytes": 856
+      }
+    },
+    "collection_mode": "all-json",
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 92191,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v002/worker.py",
+        "--design",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v002/design.json",
+        "--output",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/rotary-precision-v001-lily-gpu-20261014T193246783296Z/result"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 120,
+      "max_group_rss_bytes": 4294967296,
+      "started": 1792006373.3856208,
+      "worker_pid": 92192,
+      "worker_pgid": 92192,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 1265803264,
+      "elapsed_seconds": 12.190991810057312,
+      "scientific_success": false
+    },
+    "worker.log": "",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 92191, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v002/worker.py\", \"--design\", \"/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v002/design.json\", \"--output\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/rotary-precision-v001-lily-gpu-20261014T193246783296Z/result\"], \"mode\": \"gpu\", \"hard_wall_seconds\": 120, \"max_group_rss_bytes\": 4294967296, \"started\": 1792006373.3856208, \"worker_pid\": 92192, \"worker_pgid\": 92192, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 1265803264, \"elapsed_seconds\": 12.190991810057312, \"scientific_success\": false}\n",
+    "result/high/stdout.log": "",
+    "result/high/stderr.log": "",
+    "result/highest/stdout.log": "",
+    "result/highest/stderr.log": "",
+    "worker_cmdline": null
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "status": "local_operator_ready_for_independent_review",
+  "files_sha256": {
+    "operate_native_lily.py": "5117327cbf68524275aad69a72eadc4e38b788d02050b6c04962fc64c79bfa33",
+    "test_operate_native_lily.py": "e3a8c9e7970eae5cc0693cda3800b9fa1115b340ecabbd1d9a60bdd1d785d6e9",
+    "OPERATOR-READINESS.md": "b39c1faa68641cf2b0cf7fb6a770c67f6571d214c90bd776d9225e4ce71c2159",
+    "operator-real-input-verification.json": "31a7da5a7593765335e3693ab9563744170f9811b490978efcccf50ddde8430a",
+    "harness.py": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+    "contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b"
+  },
+  "operator_tests": "37 passed in 3.38s",
+  "combined_operator_harness_exporter_tests": "124 passed in 7.43s",
+  "ruff": "passed",
+  "compileall": "passed",
+  "gradient_dependency_sha256": "28fdea762fce314a9d43f727fe1b3495f5587451a5b9f06e61b97c75bc35860f",
+  "native_development_plan_sha256": "b704c456ad1bb1880017a3b41060545f209bfb14df17a8d201d9c8115e61a431",
+  "manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "hard_wall_seconds": 2700,
+  "max_worker_group_rss_bytes": 68719476736,
+  "rlimit_as_used": false,
+  "actual_local_export_contract_passed": true,
+  "actual_remote_runtime_assets_validated_by_this_task": false,
+  "harness_contracts_scorer_unchanged": true,
+  "tokenizer_integration_test_uses_stubs": true,
+  "network_work_performed": false,
+  "gpu_work_performed": false,
+  "deployed": false,
+  "model_weights_loaded": false,
+  "remaining": [
+    "independent operator review",
+    "explicit parent deployment",
+    "real-tokenizer CPU preflight",
+    "GPU admission only after existing work and CPU review"
+  ]
+}

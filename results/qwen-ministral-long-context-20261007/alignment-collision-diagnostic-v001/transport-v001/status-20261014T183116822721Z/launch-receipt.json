@@ -1,0 +1,38 @@
+{
+  "stage": "supervisor-started",
+  "operation": "cpu-preflight",
+  "attempt": "alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z",
+  "deployment_sha256": "925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1",
+  "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "worker_command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py",
+    "_worker",
+    "--deployment-sha256",
+    "925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1",
+    "--stage",
+    "cpu-preflight",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z"
+  ],
+  "supervisor_command": [
+    "/usr/bin/python3",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py",
+    "_supervise",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z",
+    "--descriptors",
+    "[]",
+    "--command",
+    "[\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py\", \"_worker\", \"--deployment-sha256\", \"925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1\", \"--stage\", \"cpu-preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z\"]",
+    "--stage",
+    "cpu-preflight"
+  ],
+  "limits": [
+    600,
+    8589934592
+  ],
+  "supervisor_pid": 88559
+}

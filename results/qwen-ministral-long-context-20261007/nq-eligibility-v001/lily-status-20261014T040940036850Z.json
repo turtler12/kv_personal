@@ -1,0 +1,2738 @@
+{
+  "time": "20261014T040940036850Z",
+  "action": "status",
+  "returncode": 0,
+  "stderr": "",
+  "config": {
+    "action": "status",
+    "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001",
+    "attempt": "pilot-20261014T040800759301Z"
+  },
+  "result": {
+    "time": 1791950981.0491989,
+    "attempt": "pilot-20261014T040800759301Z",
+    "live_auditors": [],
+    "supervisor": {
+      "stage": "completed",
+      "returncode": 0,
+      "worker_pid": 75807,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit_full_documents.py",
+        "--stage",
+        "pilot",
+        "--work-dir",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001",
+        "--manifest",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/hf-pinned-dev-object-manifest.json",
+        "--source",
+        "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+        "--target",
+        "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "--campaign-source",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/src-v006"
+      ],
+      "time": 1791950938.8038645,
+      "supervisor_pid": 75806,
+      "cpu_only": true
+    },
+    "terminal": {
+      "status": "pilot_complete",
+      "final_split_created": false,
+      "adequacy_claimed": false,
+      "ready_for_model_evaluation": false,
+      "model_outcomes_read": false,
+      "gpu_work_performed": false,
+      "error": null,
+      "summary_complete": true,
+      "policy_sha256": "3bb0d0ff53a88920efcf60d8b92197bd6f30d703fd87362d89413cd1e3856cb9",
+      "cursor": [
+        0,
+        200
+      ],
+      "charged_download_bytes": 1337126358,
+      "execution_stage": "pilot",
+      "active_seconds": 56.20910817699041
+    },
+    "summary": {
+      "status": "pilot_complete",
+      "scanned_records": 200,
+      "expected_records": 7830,
+      "unprocessed_records": 7630,
+      "complete": false,
+      "record_integrity_errors": 2,
+      "provisional_unique_document_clusters": {
+        "16384": 3,
+        "32768": 2
+      },
+      "cross_budget_cluster_overlap": 0,
+      "exclusion_reasons": {
+        "16384:below_locked_90_percent_total_band": 164,
+        "32768:below_locked_90_percent_total_band": 193,
+        "16384:fewer_than_two_certified_short_span_annotations": 122,
+        "32768:fewer_than_two_certified_short_span_annotations": 122,
+        "16384:full_document_over_target_budget": 30,
+        "16384:full_document_over_source_limit": 3,
+        "32768:full_document_over_target_budget": 3,
+        "32768:full_document_over_source_limit": 3
+      },
+      "yes_no_annotation_counts": {
+        "NONE": 986,
+        "YES": 3,
+        "NO": 1
+      },
+      "certified_short_annotation_votes": 313,
+      "target_total_length_histogram": {
+        "14746": 43,
+        "4096": 60,
+        "8192": 61,
+        "29492": 25,
+        "16384": 4,
+        "32768": 2,
+        "65536": 3
+      },
+      "clusters": [
+        {
+          "cluster_id": "0bac3a9aa32d4e5bfcfb19bc92c161d43908f00e92b0ae8ce1a75f0b992d9f36",
+          "example_ids": [
+            "-5501481664893105662"
+          ],
+          "articles": [
+            "en.wikipedia.org:Wave\u2013particle duality"
+          ],
+          "titles": [
+            "en.wikipedia.org:Wave\u2013particle duality"
+          ]
+        },
+        {
+          "cluster_id": "cc1bd7a59e7327e9c2b60191e8964bc173f530ea4096516caca06b301047039a",
+          "example_ids": [
+            "8594030243394572667"
+          ],
+          "articles": [
+            "en.wikipedia.org:Current members of the United States Senate"
+          ],
+          "titles": [
+            "en.wikipedia.org:Current members of the United States Senate"
+          ]
+        },
+        {
+          "cluster_id": "e774e843323b30b90fe5267cac8b99d5d3b0cd5c7dbd53381f8f9bc85588dedc",
+          "example_ids": [
+            "-716176363900512091"
+          ],
+          "articles": [
+            "en.wikipedia.org:Deposition (phase transition)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Deposition (phase transition)"
+          ]
+        },
+        {
+          "cluster_id": "a52016f0804b6b0b172379cd9754cc24ff463a8d3e7fd30969b71f0bc8b0cc76",
+          "example_ids": [
+            "-5593761806871287545"
+          ],
+          "articles": [
+            "en.wikipedia.org:Longest word in English"
+          ],
+          "titles": [
+            "en.wikipedia.org:Longest word in English"
+          ]
+        },
+        {
+          "cluster_id": "50d246269c21ab09d69af4c0a65b3be5ba24918dce7d239e7acc09a15af14777",
+          "example_ids": [
+            "4245798066923223457"
+          ],
+          "articles": [
+            "en.wikipedia.org:NBA All-Star Game Most Valuable Player Award"
+          ],
+          "titles": [
+            "en.wikipedia.org:NBA All-Star Game Most Valuable Player Award"
+          ]
+        },
+        {
+          "cluster_id": "edc90080445dc85a2b221ba7e28b1229602b7bd43d3f3facfcb77f3c1f1d8a51",
+          "example_ids": [
+            "2074579308847994444"
+          ],
+          "articles": [
+            "en.wikipedia.org:Water distribution on Earth"
+          ],
+          "titles": [
+            "en.wikipedia.org:Water distribution on Earth"
+          ]
+        },
+        {
+          "cluster_id": "da76ba0d720a6a65bcb11eb734b91a207ca38a0bde4f47e38a82bb562a22bbb8",
+          "example_ids": [
+            "-8933412450413754846"
+          ],
+          "articles": [
+            "en.wikipedia.org:Who Wants to Be a Millionaire? New Zealand"
+          ],
+          "titles": [
+            "en.wikipedia.org:Who Wants to Be a Millionaire? New Zealand"
+          ]
+        },
+        {
+          "cluster_id": "0e7fd801c61f2a7ab0d1f51c1ab38b2a1b276f20ef56a7def8602e94754aefb8",
+          "example_ids": [
+            "6305527419840358524"
+          ],
+          "articles": [
+            "en.wikipedia.org:Brock"
+          ],
+          "titles": [
+            "en.wikipedia.org:Brock"
+          ]
+        },
+        {
+          "cluster_id": "4d935791c2224e268bb8ab6966927cea4a0c44a97d4459042dec111c3eee15d2",
+          "example_ids": [
+            "-774521643378360615"
+          ],
+          "articles": [
+            "en.wikipedia.org:PH"
+          ],
+          "titles": [
+            "en.wikipedia.org:PH"
+          ]
+        },
+        {
+          "cluster_id": "95c3507b97f5b5395405b56a03436f8f1540c37bb995b6eb2768be5fac2b8c6f",
+          "example_ids": [
+            "-4418682909598136345"
+          ],
+          "articles": [
+            "en.wikipedia.org:Edible bird's nest"
+          ],
+          "titles": [
+            "en.wikipedia.org:Edible bird's nest"
+          ]
+        },
+        {
+          "cluster_id": "b41c32a7617bf77d33f43f421bb155411e0d794bc918d666185ad5052a35abce",
+          "example_ids": [
+            "-4809486218828226485"
+          ],
+          "articles": [
+            "en.wikipedia.org:Startup neutron source"
+          ],
+          "titles": [
+            "en.wikipedia.org:Startup neutron source"
+          ]
+        },
+        {
+          "cluster_id": "c4a696252a71ebfa0ed87c9de17826b9c117eafdf78d73f9af5deac0c39bca57",
+          "example_ids": [
+            "-331751834641431619"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of pig breeds"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of pig breeds"
+          ]
+        },
+        {
+          "cluster_id": "0cf57565cee9f0f02ea5de554302551078fd3da74bc5ded9ead141b6922796a5",
+          "example_ids": [
+            "-9176609205043531937"
+          ],
+          "articles": [
+            "en.wikipedia.org:Bendy and the Ink Machine"
+          ],
+          "titles": [
+            "en.wikipedia.org:Bendy and the Ink Machine"
+          ]
+        },
+        {
+          "cluster_id": "817057c8422ede8e734071d9f2830998e8415897d90ea706c2e23565c975e687",
+          "example_ids": [
+            "1318031841813121387"
+          ],
+          "articles": [
+            ""
+          ],
+          "titles": [
+            ""
+          ]
+        },
+        {
+          "cluster_id": "c74e0ad8df67dba4cd1da3ffd2ab90a94733c2b2fe577525b815955a23cfef37",
+          "example_ids": [
+            "-9162050415301085820"
+          ],
+          "articles": [
+            "en.wikipedia.org:High School DxD"
+          ],
+          "titles": [
+            "en.wikipedia.org:High School DxD"
+          ]
+        },
+        {
+          "cluster_id": "b08b86b518f2e51bec4affee9dd043e80ecb9dc7ac596ee80c05430d1116ee39",
+          "example_ids": [
+            "1474401183034409997"
+          ],
+          "articles": [
+            "en.wikipedia.org:Adventure Time (season 10)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Adventure Time (season 10)"
+          ]
+        },
+        {
+          "cluster_id": "20dc61a54294e561fe503379cae30ab14d637744ae8c70767d4970cfa4382747",
+          "example_ids": [
+            "-8526247506624400769"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of Academy Award for Best Director winners by age"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of Academy Award for Best Director winners by age"
+          ]
+        },
+        {
+          "cluster_id": "8c13113c2348c5ca5e2f441544765f3305286218b0320f150e1bff32ec0d5026",
+          "example_ids": [
+            "5668950355459073907"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Dark Tower (series)"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Dark Tower (series)"
+          ]
+        },
+        {
+          "cluster_id": "8495f26893631be435f0d6385b27cbf6fa02701d22b73bae11950d667f7edd59",
+          "example_ids": [
+            "-873107511766305306"
+          ],
+          "articles": [
+            "en.wikipedia.org:0"
+          ],
+          "titles": [
+            "en.wikipedia.org:0"
+          ]
+        },
+        {
+          "cluster_id": "f3e1822ee73d6e52cdcd9008ebc6e9e8c6ee712711905e27df8fa6db6a971a57",
+          "example_ids": [
+            "-58163792752112756"
+          ],
+          "articles": [
+            "en.wikipedia.org:South Carolina in the American Civil War"
+          ],
+          "titles": [
+            "en.wikipedia.org:South Carolina in the American Civil War"
+          ]
+        },
+        {
+          "cluster_id": "d9ae02aa86cf5fd1da17a1a2976880a5c28faaf27cd20ee2c47ce78c2e390946",
+          "example_ids": [
+            "5811808667266300319"
+          ],
+          "articles": [
+            "en.wikipedia.org:Bad Guys: City of Evil"
+          ],
+          "titles": [
+            "en.wikipedia.org:Bad Guys: City of Evil"
+          ]
+        },
+        {
+          "cluster_id": "8732d1989a21aec6eae7f96d662644ed80f6ecfa7303fd41f4a8b1d6ba4620d4",
+          "example_ids": [
+            "3449201878082711249"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Sword of Summer"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Sword of Summer"
+          ]
+        },
+        {
+          "cluster_id": "df3efec0849e96b38da8e386a6c3ed9149eae866c081372ea6edbdeb4f86bae1",
+          "example_ids": [
+            "-6482446475869649556"
+          ],
+          "articles": [
+            "en.wikipedia.org:And I Am Telling You I'm Not Going"
+          ],
+          "titles": [
+            "en.wikipedia.org:And I Am Telling You I'm Not Going"
+          ]
+        },
+        {
+          "cluster_id": "ca2d78a48ba03789110740319267df2a73a5f66161ec2c6c9206ecbddde748bb",
+          "example_ids": [
+            "-2812597164906272385"
+          ],
+          "articles": [
+            "en.wikipedia.org:Possibilism (geography)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Possibilism (geography)"
+          ]
+        },
+        {
+          "cluster_id": "75421fd5c95f2bba8e5133b61dfda11c62ac4978f6d1e1c702f29d07a764fcf1",
+          "example_ids": [
+            "-366699919824131906"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of Australian capital cities"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of Australian capital cities"
+          ]
+        },
+        {
+          "cluster_id": "be19d1d47c71a8b74230f1bcfa49e243df7529faa82999e876554bc3bf0fd82d",
+          "example_ids": [
+            "-3576303950778028254"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of El Cl\u00e1sico matches"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of El Cl\u00e1sico matches"
+          ]
+        },
+        {
+          "cluster_id": "4eed3df2c09f1e1b55d8bc392e3a9de1ded53c2505011be44f0fc7546827a077",
+          "example_ids": [
+            "4012917101190794967"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Palace of Auburn Hills"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Palace of Auburn Hills"
+          ]
+        },
+        {
+          "cluster_id": "d8ff317e5bca6eabadc9395aceb82802eeecf214255ebbc5625caa950dad1740",
+          "example_ids": [
+            "-6639724600997668931"
+          ],
+          "articles": [
+            "en.wikipedia.org:Philippine passport"
+          ],
+          "titles": [
+            "en.wikipedia.org:Philippine passport"
+          ]
+        },
+        {
+          "cluster_id": "94557962836daece8e44ca12e5c7ce96449cf90876645ea056d7a50a3968c3e8",
+          "example_ids": [
+            "5537254681877187953"
+          ],
+          "articles": [
+            "en.wikipedia.org:Full-time"
+          ],
+          "titles": [
+            "en.wikipedia.org:Full-time"
+          ]
+        },
+        {
+          "cluster_id": "c28342945db866009b691f81764db0fb5961abb608e48f6d884b691ad4fc925d",
+          "example_ids": [
+            "6309445075358131629"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Birds and the Bees (Jewel Akens song)"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Birds and the Bees (Jewel Akens song)"
+          ]
+        },
+        {
+          "cluster_id": "0da9091e2f8a7aa44468a4ee373f14d6d206827b437476c47bbd825505f34c1d",
+          "example_ids": [
+            "-3070739369942324047"
+          ],
+          "articles": [
+            "en.wikipedia.org:Order of the Phoenix (fictional organisation)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Order of the Phoenix (fictional organisation)"
+          ]
+        },
+        {
+          "cluster_id": "20a9b18643161c2e3566e590e17916041d094178809de4f1b6111e9fef25d1e9",
+          "example_ids": [
+            "620911905491939497"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Secret Life of Walter Mitty"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Secret Life of Walter Mitty"
+          ]
+        },
+        {
+          "cluster_id": "b201ec75ed2640cc5236223309d0d5b9b5d4479d7be737dc0a14b311a1271c24",
+          "example_ids": [
+            "2933966366723351195"
+          ],
+          "articles": [
+            "en.wikipedia.org:In Memoriam A.H.H."
+          ],
+          "titles": [
+            "en.wikipedia.org:In Memoriam A.H.H."
+          ]
+        },
+        {
+          "cluster_id": "6af6ecbb89f801100e3444dc6d1a8b5ac8c6ee1e7d6cc4760cca8183bebd83f8",
+          "example_ids": [
+            "6669778795402108948"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of Hi-NRG artists and songs"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of Hi-NRG artists and songs"
+          ]
+        },
+        {
+          "cluster_id": "dd65eb9a466126792afe1452d07416dcfeaa37e2a9d3a499485e8b5ea7456ce3",
+          "example_ids": [
+            "-4158472847359029373"
+          ],
+          "articles": [
+            "en.wikipedia.org:Biblical manuscript"
+          ],
+          "titles": [
+            "en.wikipedia.org:Biblical manuscript"
+          ]
+        },
+        {
+          "cluster_id": "76c4399772f0509f5afab6705063e831dcc1a56ac47cf7d4c52c8adc035fc5f2",
+          "example_ids": [
+            "-31510999629465524"
+          ],
+          "articles": [
+            "en.wikipedia.org:U Got the Look"
+          ],
+          "titles": [
+            "en.wikipedia.org:U Got the Look"
+          ]
+        },
+        {
+          "cluster_id": "66e653baa5cabdcd7232a91b880bd65ca9f9262c050d14a39aee3a0a7678254d",
+          "example_ids": [
+            "-4010989755915770831"
+          ],
+          "articles": [
+            "en.wikipedia.org:Dragon Ball Z: The Tree of Might"
+          ],
+          "titles": [
+            "en.wikipedia.org:Dragon Ball Z: The Tree of Might"
+          ]
+        },
+        {
+          "cluster_id": "2804e99694f4b0c3ef82c8d2b730000692edfb6e27965d84a61ad1f10ff27e3b",
+          "example_ids": [
+            "-5121174844326469284"
+          ],
+          "articles": [
+            "en.wikipedia.org:Recall (memory)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Recall (memory)"
+          ]
+        },
+        {
+          "cluster_id": "9f1fcde58162218a05a7084796df91d7743c588b06c7286ef3ad606d6edbf45f",
+          "example_ids": [
+            "-8809395479038524710"
+          ],
+          "articles": [
+            "en.wikipedia.org:College basketball"
+          ],
+          "titles": [
+            "en.wikipedia.org:College basketball"
+          ]
+        },
+        {
+          "cluster_id": "e28c0e70a5591d4175a8dfb5f285c0ebeb53372d4bdc12637fbc7afd75313c72",
+          "example_ids": [
+            "-4135209844918483842"
+          ],
+          "articles": [
+            ""
+          ],
+          "titles": [
+            ""
+          ]
+        },
+        {
+          "cluster_id": "8908ee42e871425a2f3a1aa7260d3c7465fa20c563ee7988fba79506437131c0",
+          "example_ids": [
+            "-2735096849453555611"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of regions of the United States"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of regions of the United States"
+          ]
+        },
+        {
+          "cluster_id": "0dd2d3d3156232205e43612f52cc9d1c3d48f9ae2412a43d1914ebaa4580ceb8",
+          "example_ids": [
+            "-2919421084803245578",
+            "5487540490957673313"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of Super Bowl champions"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of Super Bowl champions"
+          ]
+        },
+        {
+          "cluster_id": "052f613c06bfadce6fa5769fccdc1fc7898c277b3197fde266d90fa270b12b82",
+          "example_ids": [
+            "6230352510064329328"
+          ],
+          "articles": [
+            "en.wikipedia.org:History of the Internet"
+          ],
+          "titles": [
+            "en.wikipedia.org:History of the Internet"
+          ]
+        },
+        {
+          "cluster_id": "e89d7ff8cca9fb7698d1b7963ca8d66f643f1fd3745013eebdf57ccfb0d3bfb5",
+          "example_ids": [
+            "7747650527256300808"
+          ],
+          "articles": [
+            "en.wikipedia.org:Chernobyl disaster"
+          ],
+          "titles": [
+            "en.wikipedia.org:Chernobyl disaster"
+          ]
+        },
+        {
+          "cluster_id": "a1cb56748f4b0d2156a1a2657af2f62137508c77ece6603cc90153c28312d843",
+          "example_ids": [
+            "8654444840445750317"
+          ],
+          "articles": [
+            "en.wikipedia.org:Steffy Forrester"
+          ],
+          "titles": [
+            "en.wikipedia.org:Steffy Forrester"
+          ]
+        },
+        {
+          "cluster_id": "da3eb19c8969557bfecb3febbcbf940902ded60cf98d9134dd6ab12158e0b9e4",
+          "example_ids": [
+            "284176662335011397"
+          ],
+          "articles": [
+            "en.wikipedia.org:Aftermath of World War II"
+          ],
+          "titles": [
+            "en.wikipedia.org:Aftermath of World War II"
+          ]
+        },
+        {
+          "cluster_id": "895be2ef6a434effa3cab49763dad82b01c5194f4df15775a5f9555570493a61",
+          "example_ids": [
+            "5543510584551366341"
+          ],
+          "articles": [
+            "en.wikipedia.org:Celebrity Big Brother (U.S. TV series)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Celebrity Big Brother (U.S. TV series)"
+          ]
+        },
+        {
+          "cluster_id": "13be32f8c8aff738f7f74daf017c3195a57f0dbc58b46839dd3a1ec59ecda477",
+          "example_ids": [
+            "945149904239230970"
+          ],
+          "articles": [
+            "en.wikipedia.org:Lucknow Pact"
+          ],
+          "titles": [
+            "en.wikipedia.org:Lucknow Pact"
+          ]
+        },
+        {
+          "cluster_id": "4717e07ecc8a71dc42498fc37b3b199ff18d49d5d059affc7a0f95b8a0a7e1eb",
+          "example_ids": [
+            "455111601534619528"
+          ],
+          "articles": [
+            "en.wikipedia.org:Viking expansion"
+          ],
+          "titles": [
+            "en.wikipedia.org:Viking expansion"
+          ]
+        },
+        {
+          "cluster_id": "8b58ac202e5929d9dd6f0cf114881bd3a34b12b71ca4947017830d8457765c54",
+          "example_ids": [
+            "6872093854408039409"
+          ],
+          "articles": [
+            "en.wikipedia.org:Fold mountains"
+          ],
+          "titles": [
+            "en.wikipedia.org:Fold mountains"
+          ]
+        },
+        {
+          "cluster_id": "1c98241af5c17f83ba772de73f6f877b871e6c3b23d5d5fa2bd417d354a7bf15",
+          "example_ids": [
+            "-8022345911863395279"
+          ],
+          "articles": [
+            "en.wikipedia.org:Trinitarian formula"
+          ],
+          "titles": [
+            "en.wikipedia.org:Trinitarian formula"
+          ]
+        },
+        {
+          "cluster_id": "50549a5c499e6948fe08f09fdd7b16e7c33e87add9a74524a688c08a709f7766",
+          "example_ids": [
+            "9189219849842053815"
+          ],
+          "articles": [
+            "en.wikipedia.org:Non-line-of-sight propagation"
+          ],
+          "titles": [
+            "en.wikipedia.org:Non-line-of-sight propagation"
+          ]
+        },
+        {
+          "cluster_id": "a291b76c2277f0bfe58f439be932b7ef2c6b653f4edfdb0302a7d3102152e4b8",
+          "example_ids": [
+            "-5491608596844802544"
+          ],
+          "articles": [
+            "en.wikipedia.org:British anti-invasion preparations of 1803\u201305"
+          ],
+          "titles": [
+            "en.wikipedia.org:British anti-invasion preparations of 1803\u201305"
+          ]
+        },
+        {
+          "cluster_id": "d6c7f991ee37f19b1822eb711804497f5111519caea5c0e577add5fc97a71879",
+          "example_ids": [
+            "-7006867114426353780"
+          ],
+          "articles": [
+            "en.wikipedia.org:Industrial robot"
+          ],
+          "titles": [
+            "en.wikipedia.org:Industrial robot"
+          ]
+        },
+        {
+          "cluster_id": "e95f6ef690184916ce3dfc93d4e64a55b9d14e4bf7d71c69fc4fe97a0f7c6374",
+          "example_ids": [
+            "1065612251914840415"
+          ],
+          "articles": [
+            "en.wikipedia.org:Say You'll Haunt Me"
+          ],
+          "titles": [
+            "en.wikipedia.org:Say You'll Haunt Me"
+          ]
+        },
+        {
+          "cluster_id": "fa0afeaf0fa8ec831f21e9d73ecf5e9c9434c38d922cf06832d7b73c27041c74",
+          "example_ids": [
+            "4132923601401091522"
+          ],
+          "articles": [
+            "en.wikipedia.org:Treaty on the Functioning of the European Union"
+          ],
+          "titles": [
+            "en.wikipedia.org:Treaty on the Functioning of the European Union"
+          ]
+        },
+        {
+          "cluster_id": "051435bcd9bc17fd41b098daf5af98f82de6bedf10b66b8847a6f46acbd4b870",
+          "example_ids": [
+            "8445480979399089918"
+          ],
+          "articles": [
+            "en.wikipedia.org:Rock Chalk, Jayhawk"
+          ],
+          "titles": [
+            "en.wikipedia.org:Rock Chalk, Jayhawk"
+          ]
+        },
+        {
+          "cluster_id": "5d849ca7947633ca891cb11e48f177cb64ad1e3c5edf9e1fa6e3aa1558562fcf",
+          "example_ids": [
+            "-8421837185198296153"
+          ],
+          "articles": [
+            "en.wikipedia.org:Pop Rocks"
+          ],
+          "titles": [
+            "en.wikipedia.org:Pop Rocks"
+          ]
+        },
+        {
+          "cluster_id": "b1b59d5804d7dfff87232e9663f8923b2e7bb1d558473c3c6763890916b5053e",
+          "example_ids": [
+            "4258647591080003263"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of The Lion King characters"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of The Lion King characters"
+          ]
+        },
+        {
+          "cluster_id": "4cda84db336b56d52d108690515067f50b4b529b85f1f447b328a815eda13f20",
+          "example_ids": [
+            "-5030627395823073058"
+          ],
+          "articles": [
+            "en.wikipedia.org:(I've Had) The Time of My Life"
+          ],
+          "titles": [
+            "en.wikipedia.org:(I've Had) The Time of My Life"
+          ]
+        },
+        {
+          "cluster_id": "babf8505ddba170542248268cb1a71de25f43a62377c6d99d99e8e483635ed8f",
+          "example_ids": [
+            "6009212502620981150"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of stadiums by capacity"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of stadiums by capacity"
+          ]
+        },
+        {
+          "cluster_id": "cbcc8ad0add08013fea7a97c9918644e8d33c76be9fda276ac447394c5b140d6",
+          "example_ids": [
+            "-5519997253326788449"
+          ],
+          "articles": [
+            "en.wikipedia.org:Welfare state"
+          ],
+          "titles": [
+            "en.wikipedia.org:Welfare state"
+          ]
+        },
+        {
+          "cluster_id": "0167eb5a2bfbf282f94aaa38e8d77a1f87ddf4d317851ff003f06fb74ce1c154",
+          "example_ids": [
+            "2020682570490858816"
+          ],
+          "articles": [
+            "en.wikipedia.org:Cry-Baby"
+          ],
+          "titles": [
+            "en.wikipedia.org:Cry-Baby"
+          ]
+        },
+        {
+          "cluster_id": "4f5a8d0fdf8a2d1f364491494d37dd740a1e0b3ae4630bb55eb90c7982f570fa",
+          "example_ids": [
+            "8714147371641163335"
+          ],
+          "articles": [
+            "en.wikipedia.org:Agriculture in the United States"
+          ],
+          "titles": [
+            "en.wikipedia.org:Agriculture in the United States"
+          ]
+        },
+        {
+          "cluster_id": "0e67bdc65ae956b8879448f4c7bbce8ae9c2878801a46dec85754ce3b59ec464",
+          "example_ids": [
+            "8844619839870903"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Rap Game"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Rap Game"
+          ]
+        },
+        {
+          "cluster_id": "db5c58969a0aca003c6d2b5a44c490a6261392e65e7d3d1b0d714cde48849de7",
+          "example_ids": [
+            "-1626541047372980132"
+          ],
+          "articles": [
+            "en.wikipedia.org:Red Guards"
+          ],
+          "titles": [
+            "en.wikipedia.org:Red Guards"
+          ]
+        },
+        {
+          "cluster_id": "b7d0f5f4e73a6a8d47505e4aee01122a597ec61a147ea64e4c45bd633cbcb2e0",
+          "example_ids": [
+            "-8689882154192587302"
+          ],
+          "articles": [
+            "en.wikipedia.org:Economic history of World War I"
+          ],
+          "titles": [
+            "en.wikipedia.org:Economic history of World War I"
+          ]
+        },
+        {
+          "cluster_id": "92d087608376fba4ddcbbea1aebec1881e4b51e733422fdc571b4879cf0d4c63",
+          "example_ids": [
+            "-7083760390912263713"
+          ],
+          "articles": [
+            "en.wikipedia.org:Events leading to the attack on Pearl Harbor"
+          ],
+          "titles": [
+            "en.wikipedia.org:Events leading to the attack on Pearl Harbor"
+          ]
+        },
+        {
+          "cluster_id": "bf17946459880a1ee1a464e1675edeaa0ac19ae2d8323567135f5dfd3fa69f5e",
+          "example_ids": [
+            "-3356189336722180203"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Spirit Catches You and You Fall Down"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Spirit Catches You and You Fall Down"
+          ]
+        },
+        {
+          "cluster_id": "77ca57ee34946016a5a6526a32dbcad94585e74e081dc8919eb6dcd32f064a81",
+          "example_ids": [
+            "1771297210135244571"
+          ],
+          "articles": [
+            "en.wikipedia.org:Structure of the Earth"
+          ],
+          "titles": [
+            "en.wikipedia.org:Structure of the Earth"
+          ]
+        },
+        {
+          "cluster_id": "09489452ad1c96b2401786cc39d774ba0c560386c361eb9b7d1912935e38ca54",
+          "example_ids": [
+            "8648375791404350720"
+          ],
+          "articles": [
+            "en.wikipedia.org:Comparison of Marvel and DC"
+          ],
+          "titles": [
+            "en.wikipedia.org:Comparison of Marvel and DC"
+          ]
+        },
+        {
+          "cluster_id": "5b0ba005af0fcc4c9fce502425aa34301ae040d9217002cd7c86d20c7dd8d330",
+          "example_ids": [
+            "-2526808060075032872"
+          ],
+          "articles": [
+            "en.wikipedia.org:Blackout (wartime)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Blackout (wartime)"
+          ]
+        },
+        {
+          "cluster_id": "ed621ec74d22b74065e2afb37b5cae7927a3aac66804b2b5da7d05156ce51e1a",
+          "example_ids": [
+            "-693847391395525804"
+          ],
+          "articles": [
+            "en.wikipedia.org:Library Literature and Information Science"
+          ],
+          "titles": [
+            "en.wikipedia.org:Library Literature and Information Science"
+          ]
+        },
+        {
+          "cluster_id": "628e76ab06305189824bf1408f95982b9d03ebccb406b3881111c9d212fbff54",
+          "example_ids": [
+            "-6282170823742939958"
+          ],
+          "articles": [
+            "en.wikipedia.org:Matilda (song)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Matilda (song)"
+          ]
+        },
+        {
+          "cluster_id": "f6a2c689098a0951b555dfb00c571e4585d05865b44194fba0df46de3785922d",
+          "example_ids": [
+            "4019335299699332844"
+          ],
+          "articles": [
+            "en.wikipedia.org:From Russia with Love (soundtrack)"
+          ],
+          "titles": [
+            "en.wikipedia.org:From Russia with Love (soundtrack)"
+          ]
+        },
+        {
+          "cluster_id": "c3732d5486f073538bd7b019868a1a5ad2ddf132674be90ef7b27955a9581d3e",
+          "example_ids": [
+            "8852834747561852791"
+          ],
+          "articles": [
+            "en.wikipedia.org:Germ theory of disease"
+          ],
+          "titles": [
+            "en.wikipedia.org:Germ theory of disease"
+          ]
+        },
+        {
+          "cluster_id": "d1ff810b8ffe80798077410b84df5bf980e35cd3f6eea7a4ba42cfa26ef2f8f9",
+          "example_ids": [
+            "-1727812138808444201"
+          ],
+          "articles": [
+            "en.wikipedia.org:122 Leadenhall Street"
+          ],
+          "titles": [
+            "en.wikipedia.org:122 Leadenhall Street"
+          ]
+        },
+        {
+          "cluster_id": "793c3742111d8e0b6c3497be4a441318c34d539f2853ce65964d5f7cd12b2803",
+          "example_ids": [
+            "7836637816057184819"
+          ],
+          "articles": [
+            "en.wikipedia.org:Holiday Baking Championship"
+          ],
+          "titles": [
+            "en.wikipedia.org:Holiday Baking Championship"
+          ]
+        },
+        {
+          "cluster_id": "dedd1072f249ed118180cc2d7937b488df374a60cfa8a91cfd8958008a95dd44",
+          "example_ids": [
+            "6603817788688282552"
+          ],
+          "articles": [
+            "en.wikipedia.org:Spring training"
+          ],
+          "titles": [
+            "en.wikipedia.org:Spring training"
+          ]
+        },
+        {
+          "cluster_id": "c98faf9fd2a8e3383019f0c4d8bd06ab2c3cd2b7d84602ed4556843ee7a84fc4",
+          "example_ids": [
+            "5267267408295554461"
+          ],
+          "articles": [
+            "en.wikipedia.org:Chicago Tylenol murders"
+          ],
+          "titles": [
+            "en.wikipedia.org:Chicago Tylenol murders"
+          ]
+        },
+        {
+          "cluster_id": "ae371b525dcad6b7a9081b98756b203eb589f55fda8cdb2330c8c2fb10ccae1e",
+          "example_ids": [
+            "3381652645017372267"
+          ],
+          "articles": [
+            "en.wikipedia.org:Wild turkey"
+          ],
+          "titles": [
+            "en.wikipedia.org:Wild turkey"
+          ]
+        },
+        {
+          "cluster_id": "1c992b3b1da73b05174230b61f81ce25920aec0986cf8b38f8596125a6fbb328",
+          "example_ids": [
+            "8095779539186493860"
+          ],
+          "articles": [
+            "en.wikipedia.org:Commonwealth (U.S. state)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Commonwealth (U.S. state)"
+          ]
+        },
+        {
+          "cluster_id": "003f676a7cae512b7b2a1e9db925b113e58d2f2782c96089b91b4aedc6815303",
+          "example_ids": [
+            "-1003552412210538439"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of All-Ireland Senior Hurling Championship medal winners"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of All-Ireland Senior Hurling Championship medal winners"
+          ]
+        },
+        {
+          "cluster_id": "4527acaa7af64e6d033fd8e249d075588c3de895cc4c7dd9b87af5c06433186c",
+          "example_ids": [
+            "7406110259116622244"
+          ],
+          "articles": [
+            "en.wikipedia.org:Mary Margaret Blanchard"
+          ],
+          "titles": [
+            "en.wikipedia.org:Mary Margaret Blanchard"
+          ]
+        },
+        {
+          "cluster_id": "cf6cb2452d31f852dbead866ab5c6d80ddd93ec46459af3d078478f8a2be2fac",
+          "example_ids": [
+            "-1739221498934438491"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Detour (TV series)"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Detour (TV series)"
+          ]
+        },
+        {
+          "cluster_id": "402143b8a14d232bbf94cec6782b626b3e850b06d8b32fe002501c5aa8e0d3ad",
+          "example_ids": [
+            "3139540629453277852"
+          ],
+          "articles": [
+            "en.wikipedia.org:Sunflowers (Van Gogh series)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Sunflowers (Van Gogh series)"
+          ]
+        },
+        {
+          "cluster_id": "00edd29171147f77e52327cece726aa8afac41395f1a798ea0c134e5110ea72e",
+          "example_ids": [
+            "5698192972791259960"
+          ],
+          "articles": [
+            "en.wikipedia.org:Amie (song)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Amie (song)"
+          ]
+        },
+        {
+          "cluster_id": "8e7f9388c4322335b305a35c7a51fa89b3b331c1e9d335b253caad3eac3f81ed",
+          "example_ids": [
+            "4989141810567668595"
+          ],
+          "articles": [
+            "en.wikipedia.org:Kaley Cuoco"
+          ],
+          "titles": [
+            "en.wikipedia.org:Kaley Cuoco"
+          ]
+        },
+        {
+          "cluster_id": "d7242f6ee1ae449888514a56290e428ba71d9f5cbed94b4efc086b402c591530",
+          "example_ids": [
+            "-2685189347357661450"
+          ],
+          "articles": [
+            "en.wikipedia.org:Endoplasmic reticulum"
+          ],
+          "titles": [
+            "en.wikipedia.org:Endoplasmic reticulum"
+          ]
+        },
+        {
+          "cluster_id": "be3c181ae21fec7f7af10e0b91189e919181ff4bef6b20c25275a4a26d6663ee",
+          "example_ids": [
+            "-507393196484821237"
+          ],
+          "articles": [
+            "en.wikipedia.org:Sitti"
+          ],
+          "titles": [
+            "en.wikipedia.org:Sitti"
+          ]
+        },
+        {
+          "cluster_id": "69beba92687137ea866d38395de798785953cf2a0b3400ac3e66b0a885b23223",
+          "example_ids": [
+            "1718264441423912863"
+          ],
+          "articles": [
+            "en.wikipedia.org:Just Fine"
+          ],
+          "titles": [
+            "en.wikipedia.org:Just Fine"
+          ]
+        },
+        {
+          "cluster_id": "69e283097d81a042a8c63bea23727f26dabd4ca194a098e95b7c054e70cba48d",
+          "example_ids": [
+            "-7125611539868070087"
+          ],
+          "articles": [
+            "en.wikipedia.org:History of the National Football League"
+          ],
+          "titles": [
+            "en.wikipedia.org:History of the National Football League"
+          ]
+        },
+        {
+          "cluster_id": "1a91a2b3cdaae22527a2820adafa36ea808055693a76dd5ca292c2b26a413ae8",
+          "example_ids": [
+            "-6244540977142172176"
+          ],
+          "articles": [
+            "en.wikipedia.org:White Christmas (weather)"
+          ],
+          "titles": [
+            "en.wikipedia.org:White Christmas (weather)"
+          ]
+        },
+        {
+          "cluster_id": "58c619bb9d0599782823c13275fdc8a42d5c2223340364e3266f67144f1f7425",
+          "example_ids": [
+            "-435045979542112632"
+          ],
+          "articles": [
+            "en.wikipedia.org:Princes in the Tower"
+          ],
+          "titles": [
+            "en.wikipedia.org:Princes in the Tower"
+          ]
+        },
+        {
+          "cluster_id": "c00dcb4d3ea15cd0e0396ca949d7eb6a62a6c45b6bf1235f678a70502cc8c172",
+          "example_ids": [
+            "-4303763852930959248"
+          ],
+          "articles": [
+            "en.wikipedia.org:They Might Be Giants"
+          ],
+          "titles": [
+            "en.wikipedia.org:They Might Be Giants"
+          ]
+        },
+        {
+          "cluster_id": "88020579358c6c74fcd001b2ccdd7e0e9d7b6d745ec5af2b8646c3bccd6ebb2b",
+          "example_ids": [
+            "-1580637763990313083"
+          ],
+          "articles": [
+            "en.wikipedia.org:Muhammad Ali"
+          ],
+          "titles": [
+            "en.wikipedia.org:Muhammad Ali"
+          ]
+        },
+        {
+          "cluster_id": "69998522121eccfa03b919ab9ab89b6d8c86c867b667afda39f074e8dd13ee09",
+          "example_ids": [
+            "-8153368396899020971"
+          ],
+          "articles": [
+            "en.wikipedia.org:Harry Potter and the Philosopher's Stone"
+          ],
+          "titles": [
+            "en.wikipedia.org:Harry Potter and the Philosopher's Stone"
+          ]
+        },
+        {
+          "cluster_id": "ef08a9e172e04f96098cbc539046980bef6936551615de3589bfa56ab075c908",
+          "example_ids": [
+            "2050494547350069490"
+          ],
+          "articles": [
+            "en.wikipedia.org:Lipid profile"
+          ],
+          "titles": [
+            "en.wikipedia.org:Lipid profile"
+          ]
+        },
+        {
+          "cluster_id": "2584d97db5150bb53a4e03de352d1c407dcfcfd1e6b4eec6b89666f8739d27ec",
+          "example_ids": [
+            "-1999816588879001228"
+          ],
+          "articles": [
+            "en.wikipedia.org:Secretary"
+          ],
+          "titles": [
+            "en.wikipedia.org:Secretary"
+          ]
+        },
+        {
+          "cluster_id": "c092d2f36c1cd85765d4e3f344802fb4b5a1a3c31f3e737e2dffcb4bdea8151a",
+          "example_ids": [
+            "-2976262139241480610"
+          ],
+          "articles": [
+            "en.wikipedia.org:NBA Defensive Player of the Year Award"
+          ],
+          "titles": [
+            "en.wikipedia.org:NBA Defensive Player of the Year Award"
+          ]
+        },
+        {
+          "cluster_id": "db4b14f52650eba13576913c58d6d30680a044d1787f4ee249767019e72b0079",
+          "example_ids": [
+            "-2731385726429308261"
+          ],
+          "articles": [
+            "en.wikipedia.org:Dem Bones"
+          ],
+          "titles": [
+            "en.wikipedia.org:Dem Bones"
+          ]
+        },
+        {
+          "cluster_id": "e4873e95a8d0657459874739c0190edc49fa9d1b83aa89f5d49b3529af239680",
+          "example_ids": [
+            "-1043054449143427368"
+          ],
+          "articles": [
+            "en.wikipedia.org:Life Changes (Thomas Rhett album)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Life Changes (Thomas Rhett album)"
+          ]
+        },
+        {
+          "cluster_id": "720ab8cc9e481babd4d9963ca13343f533619b2236122288886e61b84f94a5a1",
+          "example_ids": [
+            "4015737181218646838"
+          ],
+          "articles": [
+            "en.wikipedia.org:Jammu and Kashmir (princely state)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Jammu and Kashmir (princely state)"
+          ]
+        },
+        {
+          "cluster_id": "5e9549cc85d1e69b3b53914980fa860ff3459be1bcadc2074fc25197e64c725c",
+          "example_ids": [
+            "7165584361596920907"
+          ],
+          "articles": [
+            "en.wikipedia.org:Castleford"
+          ],
+          "titles": [
+            "en.wikipedia.org:Castleford"
+          ]
+        },
+        {
+          "cluster_id": "b4827565b36b0f480cb2317b1ea8cd99e1e71a7fc9f140dc73eff170b4aee06e",
+          "example_ids": [
+            "2776741854318333179"
+          ],
+          "articles": [
+            "en.wikipedia.org:Only Love Can Break Your Heart"
+          ],
+          "titles": [
+            "en.wikipedia.org:Only Love Can Break Your Heart"
+          ]
+        },
+        {
+          "cluster_id": "fef390bb3ba1cddb2ed67941afc34f84f1ca53333eb2274617b366a02e6c50c8",
+          "example_ids": [
+            "-7518405190999038417"
+          ],
+          "articles": [
+            "en.wikipedia.org:Assassination of Archduke Franz Ferdinand of Austria"
+          ],
+          "titles": [
+            "en.wikipedia.org:Assassination of Archduke Franz Ferdinand of Austria"
+          ]
+        },
+        {
+          "cluster_id": "823e605d4ee911058b37fa5d47715dedb95e24b21580652c81f4ad6c67039176",
+          "example_ids": [
+            "-8411583589767613435"
+          ],
+          "articles": [
+            "en.wikipedia.org:Gas exchange"
+          ],
+          "titles": [
+            "en.wikipedia.org:Gas exchange"
+          ]
+        },
+        {
+          "cluster_id": "d90eababe9d3b364235adc179a3291717afc06e6466c15538a501d27deb255cd",
+          "example_ids": [
+            "2250287637204070652"
+          ],
+          "articles": [
+            "en.wikipedia.org:Midnight sun"
+          ],
+          "titles": [
+            "en.wikipedia.org:Midnight sun"
+          ]
+        },
+        {
+          "cluster_id": "4a1fbc29ec0b056428991b04ff687a72f496c558f5bdbdc7da25a7f47346ce4a",
+          "example_ids": [
+            "7520402739582397133"
+          ],
+          "articles": [
+            "en.wikipedia.org:Film adaptation"
+          ],
+          "titles": [
+            "en.wikipedia.org:Film adaptation"
+          ]
+        },
+        {
+          "cluster_id": "a0288f4923f418f0a2f9e96512d8642dbea1f49d0a625bd471367b1bbe7c0552",
+          "example_ids": [
+            "-6324374377150128718"
+          ],
+          "articles": [
+            "en.wikipedia.org:Satya Nadella"
+          ],
+          "titles": [
+            "en.wikipedia.org:Satya Nadella"
+          ]
+        },
+        {
+          "cluster_id": "ef84b2bbe645843fba3a9baecd180ddf8a95637915aef0529f0b1d09cc9f3615",
+          "example_ids": [
+            "-510907719981675661"
+          ],
+          "articles": [
+            "en.wikipedia.org:Chyme"
+          ],
+          "titles": [
+            "en.wikipedia.org:Chyme"
+          ]
+        },
+        {
+          "cluster_id": "5717712b768c604f1a5dfdf1da00c76cd83bc03eb68a8a4d24e194fac286ffc5",
+          "example_ids": [
+            "-7198839892825072919"
+          ],
+          "articles": [
+            "en.wikipedia.org:Ghostbusters II"
+          ],
+          "titles": [
+            "en.wikipedia.org:Ghostbusters II"
+          ]
+        },
+        {
+          "cluster_id": "0b428ee2546ad27519fd7155d69f629d452034c8d76e610d3d0f395cfa93e450",
+          "example_ids": [
+            "-4042391161693864280"
+          ],
+          "articles": [
+            "en.wikipedia.org:Great Is Thy Faithfulness"
+          ],
+          "titles": [
+            "en.wikipedia.org:Great Is Thy Faithfulness"
+          ]
+        },
+        {
+          "cluster_id": "24a82c5f9203e6674bfcfad454d8138cb91594c062ab90d92e94b73b9d6a270d",
+          "example_ids": [
+            "7075883609611320157"
+          ],
+          "articles": [
+            "en.wikipedia.org:Mark and recapture"
+          ],
+          "titles": [
+            "en.wikipedia.org:Mark and recapture"
+          ]
+        },
+        {
+          "cluster_id": "78f8c9661d2e027a798fb0ccd76da95585fb34d8c25e719e459e430afbf8530c",
+          "example_ids": [
+            "7598777188623034272"
+          ],
+          "articles": [
+            "en.wikipedia.org:Sacred Valley"
+          ],
+          "titles": [
+            "en.wikipedia.org:Sacred Valley"
+          ]
+        },
+        {
+          "cluster_id": "91934188859613a732b1f48044579316297055cb1208f4a208a44a744035d00f",
+          "example_ids": [
+            "-1368201692760033173"
+          ],
+          "articles": [
+            "en.wikipedia.org:Still Crazy After All These Years (song)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Still Crazy After All These Years (song)"
+          ]
+        },
+        {
+          "cluster_id": "33222a334486124312494ddc8edddaa5fc631113182cf2cd7073716894709fad",
+          "example_ids": [
+            "2089267786277560080"
+          ],
+          "articles": [
+            "en.wikipedia.org:Twelve Tribes of Israel"
+          ],
+          "titles": [
+            "en.wikipedia.org:Twelve Tribes of Israel"
+          ]
+        },
+        {
+          "cluster_id": "47fddc50bf1cd8fc69001449afe51365a2e4b3d5d3a23c1e43f9b2c38103f96e",
+          "example_ids": [
+            "8932885154379264842"
+          ],
+          "articles": [
+            "en.wikipedia.org:Erlk\u00f6nig (Goethe)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Erlk\u00f6nig (Goethe)"
+          ]
+        },
+        {
+          "cluster_id": "c2310e6f10b8d1e9fb379d899da54190fcbaee4ae356ee8fa75e2c122727fdea",
+          "example_ids": [
+            "-7058917882890501615"
+          ],
+          "articles": [
+            "en.wikipedia.org:This Is Us (season 2)"
+          ],
+          "titles": [
+            "en.wikipedia.org:This Is Us (season 2)"
+          ]
+        },
+        {
+          "cluster_id": "b049423e54b60023b88e33dab9190618e52ac23582d66d197fc6f89436e7d3ca",
+          "example_ids": [
+            "-8700049931490020220"
+          ],
+          "articles": [
+            "en.wikipedia.org:Symmetry of second derivatives"
+          ],
+          "titles": [
+            "en.wikipedia.org:Symmetry of second derivatives"
+          ]
+        },
+        {
+          "cluster_id": "2c16576d0b54ab6b0fe93d7e96f7b87cfa8fcf46c89af7258500b31efb00b259",
+          "example_ids": [
+            "3196153695189700947"
+          ],
+          "articles": [
+            "en.wikipedia.org:Republic Day (India)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Republic Day (India)"
+          ]
+        },
+        {
+          "cluster_id": "ff3b47925858df125bbab9665cd0f4d635ba3945bf3a99b67093805edd2631f5",
+          "example_ids": [
+            "-5599477228666844910"
+          ],
+          "articles": [
+            "en.wikipedia.org:Sedimentary rock"
+          ],
+          "titles": [
+            "en.wikipedia.org:Sedimentary rock"
+          ]
+        },
+        {
+          "cluster_id": "73ec6857d7211bfa22a0cd65772b7f538c57aebf43094938ed2aac2fd648c8db",
+          "example_ids": [
+            "-820559247207449163"
+          ],
+          "articles": [
+            "en.wikipedia.org:Margarita"
+          ],
+          "titles": [
+            "en.wikipedia.org:Margarita"
+          ]
+        },
+        {
+          "cluster_id": "46adf5a1fa2f862a6b12a7a18269343d90782aa97b67fb5bc013b309af28e281",
+          "example_ids": [
+            "-1493479660388418305"
+          ],
+          "articles": [
+            "en.wikipedia.org:Hustle & Flow (soundtrack)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Hustle & Flow (soundtrack)"
+          ]
+        },
+        {
+          "cluster_id": "21ae0bfc6280f81ccf75f1eff74e608e7a3875a3782cc201a647674cb7f288e8",
+          "example_ids": [
+            "-4366283268910846199"
+          ],
+          "articles": [
+            "en.wikipedia.org:Ark of the Covenant"
+          ],
+          "titles": [
+            "en.wikipedia.org:Ark of the Covenant"
+          ]
+        },
+        {
+          "cluster_id": "df55a43f643aefa9428c9c1f2e64724baa52224eea1cf45214a02eb05cfe56af",
+          "example_ids": [
+            "-1317942101497986450"
+          ],
+          "articles": [
+            "en.wikipedia.org:Game of Thrones (season 8)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Game of Thrones (season 8)"
+          ]
+        },
+        {
+          "cluster_id": "031f49a5733ba193f0d08f6b8d8e370580af32bd0d0635d49581a2a5eb7d0a99",
+          "example_ids": [
+            "-2751908283042856030"
+          ],
+          "articles": [
+            "en.wikipedia.org:I Want a Hippopotamus for Christmas"
+          ],
+          "titles": [
+            "en.wikipedia.org:I Want a Hippopotamus for Christmas"
+          ]
+        },
+        {
+          "cluster_id": "3ac6807d6054b23805f8888b9b9113406115bda5674cea35784f1114807383cd",
+          "example_ids": [
+            "-1249225186915472939"
+          ],
+          "articles": [
+            "en.wikipedia.org:Better Angels (The Walking Dead)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Better Angels (The Walking Dead)"
+          ]
+        },
+        {
+          "cluster_id": "6542933a9db62db894b5c33cbbc2a84cc65b093bae7f63b9242eba11a339e5b9",
+          "example_ids": [
+            "-4094761539773366482"
+          ],
+          "articles": [
+            "en.wikipedia.org:Intolerable Acts"
+          ],
+          "titles": [
+            "en.wikipedia.org:Intolerable Acts"
+          ]
+        },
+        {
+          "cluster_id": "3955277fa55c7ed7051b1a77a6d23fdc328961db0d667b44827a0262daf1e941",
+          "example_ids": [
+            "5639549384591145661"
+          ],
+          "articles": [
+            "en.wikipedia.org:2017 NFL season"
+          ],
+          "titles": [
+            "en.wikipedia.org:2017 NFL season"
+          ]
+        },
+        {
+          "cluster_id": "a60d8e66419ac666e37470c9156cd92e814069dd50f6a4999e1d1f82962341e8",
+          "example_ids": [
+            "5478391725045473537"
+          ],
+          "articles": [
+            "en.wikipedia.org:Zachary Quinto"
+          ],
+          "titles": [
+            "en.wikipedia.org:Zachary Quinto"
+          ]
+        },
+        {
+          "cluster_id": "e0c55a35c44bcb98c210ee86c5dc7cae3b99d6346e44a8b9b146a87dfb15d611",
+          "example_ids": [
+            "-845643279910105469"
+          ],
+          "articles": [
+            "en.wikipedia.org:Geography of Paraguay"
+          ],
+          "titles": [
+            "en.wikipedia.org:Geography of Paraguay"
+          ]
+        },
+        {
+          "cluster_id": "0f61816a8759c0ce16c48911378bd7dbf81ba5efbe3db9cd3ea7fcea908cd23f",
+          "example_ids": [
+            "3252207587523180514"
+          ],
+          "articles": [
+            "en.wikipedia.org:Na Na Hey Hey Kiss Him Goodbye"
+          ],
+          "titles": [
+            "en.wikipedia.org:Na Na Hey Hey Kiss Him Goodbye"
+          ]
+        },
+        {
+          "cluster_id": "18d41c93558cdd91ce35e0b618e9438b03437b17efa446e0c46c634669ffdf07",
+          "example_ids": [
+            "-8133423874200851061"
+          ],
+          "articles": [
+            "en.wikipedia.org:Boundaries between the continents of Earth"
+          ],
+          "titles": [
+            "en.wikipedia.org:Boundaries between the continents of Earth"
+          ]
+        },
+        {
+          "cluster_id": "7672c02d0042e6f99e7a1cd80ae930b24023a7e374a342a50c5bca5df7ff273c",
+          "example_ids": [
+            "-7056162851274193546"
+          ],
+          "articles": [
+            "en.wikipedia.org:Carbon"
+          ],
+          "titles": [
+            "en.wikipedia.org:Carbon"
+          ]
+        },
+        {
+          "cluster_id": "b55d1ef9720294575c7f17ecc947ac66d4ea8cf42e5f6932e4217780d3fe4d29",
+          "example_ids": [
+            "2936806557797920433"
+          ],
+          "articles": [
+            "en.wikipedia.org:Virtual 8086 mode"
+          ],
+          "titles": [
+            "en.wikipedia.org:Virtual 8086 mode"
+          ]
+        },
+        {
+          "cluster_id": "29dd727c9d109d23689c0a5484cc47b6bbd0b1347ea9c2667391ca282c9163c7",
+          "example_ids": [
+            "6846033307763104224"
+          ],
+          "articles": [
+            "en.wikipedia.org:Equality (mathematics)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Equality (mathematics)"
+          ]
+        },
+        {
+          "cluster_id": "99bb5b1dd4ced269e82163545f52f4c75d38127690647fc9fa81d2e9b73b78fe",
+          "example_ids": [
+            "-4461715972466118888"
+          ],
+          "articles": [
+            "en.wikipedia.org:Birth certificate"
+          ],
+          "titles": [
+            "en.wikipedia.org:Birth certificate"
+          ]
+        },
+        {
+          "cluster_id": "62e1a82ccb4b1e3593f7c50d6468660c31fc94af7e24bf0e404b9bdf8a6f4efd",
+          "example_ids": [
+            "-7155063525359960751"
+          ],
+          "articles": [
+            "en.wikipedia.org:NFL International Series"
+          ],
+          "titles": [
+            "en.wikipedia.org:NFL International Series"
+          ]
+        },
+        {
+          "cluster_id": "a9dcd21f82be2a5b52bbb2a8abceef62652d6e2329cf1b993a669b258da6e265",
+          "example_ids": [
+            "-7438513259629345624"
+          ],
+          "articles": [
+            "en.wikipedia.org:Alpha Centauri"
+          ],
+          "titles": [
+            "en.wikipedia.org:Alpha Centauri"
+          ]
+        },
+        {
+          "cluster_id": "21ca8f047f3fb5901c10e02de2950a6a52e71738249ef7e28cd84130f793371b",
+          "example_ids": [
+            "2129315990503064870"
+          ],
+          "articles": [
+            "en.wikipedia.org:Ouija"
+          ],
+          "titles": [
+            "en.wikipedia.org:Ouija"
+          ]
+        },
+        {
+          "cluster_id": "cfe6b6f29f07476cb5a8e676c7f5eaa578b096a1bc9dbaa6b943ab387ec485f7",
+          "example_ids": [
+            "-5175096769860504904"
+          ],
+          "articles": [
+            "en.wikipedia.org:Chronemics"
+          ],
+          "titles": [
+            "en.wikipedia.org:Chronemics"
+          ]
+        },
+        {
+          "cluster_id": "6388b1079c6b283d5420b23569cc75a09c773a49dbf89caf6d6478eb7229556c",
+          "example_ids": [
+            "-6395173319686310941"
+          ],
+          "articles": [
+            "en.wikipedia.org:Invasion of Kuwait"
+          ],
+          "titles": [
+            "en.wikipedia.org:Invasion of Kuwait"
+          ]
+        },
+        {
+          "cluster_id": "6b3d987618d5802e5427e7056677d19274910112860f800b1d85e850400a7422",
+          "example_ids": [
+            "-1425049791898563664"
+          ],
+          "articles": [
+            "en.wikipedia.org:Do not go gentle into that good night"
+          ],
+          "titles": [
+            "en.wikipedia.org:Do not go gentle into that good night"
+          ]
+        },
+        {
+          "cluster_id": "23b3ee526dfa13320c78a5b03b532becee8f6e293033a23cda6e101f0bf94e5c",
+          "example_ids": [
+            "-7977246984456989853"
+          ],
+          "articles": [
+            "en.wikipedia.org:Keeping Up with the Kardashians (season 14)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Keeping Up with the Kardashians (season 14)"
+          ]
+        },
+        {
+          "cluster_id": "41d85585358474c42428fd96fd52ad71748684f04865d4f9282f08067cb31267",
+          "example_ids": [
+            "6561686431734633347"
+          ],
+          "articles": [
+            "en.wikipedia.org:Medicare Advantage"
+          ],
+          "titles": [
+            "en.wikipedia.org:Medicare Advantage"
+          ]
+        },
+        {
+          "cluster_id": "1b9f4ab7d39633ff0c86c87bc8c4b2d1381ee2345fa26a303b24b786cb0c08aa",
+          "example_ids": [
+            "-6638858301927955236"
+          ],
+          "articles": [
+            "en.wikipedia.org:America's Next Top Model (cycle 20)"
+          ],
+          "titles": [
+            "en.wikipedia.org:America's Next Top Model (cycle 20)"
+          ]
+        },
+        {
+          "cluster_id": "91493d022e73cd8ca3927de313510afce8d102fd4a70773dc294ee28f196db40",
+          "example_ids": [
+            "-5629249741177154552"
+          ],
+          "articles": [
+            "en.wikipedia.org:Standard for the Uniform Scheduling of Medicines and Poisons"
+          ],
+          "titles": [
+            "en.wikipedia.org:Standard for the Uniform Scheduling of Medicines and Poisons"
+          ]
+        },
+        {
+          "cluster_id": "51ed7834415b9977be96301eb6ce4cfba70c70aceab7da1cc10ef34c8739dbc4",
+          "example_ids": [
+            "353421942758169811"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of Peppa Pig characters"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of Peppa Pig characters"
+          ]
+        },
+        {
+          "cluster_id": "a3aa114ed76d269849339355fb3167149edf0013eba3bf9298582a3ad2135273",
+          "example_ids": [
+            "-6527435323610554839"
+          ],
+          "articles": [
+            "en.wikipedia.org:Economic history of the United States"
+          ],
+          "titles": [
+            "en.wikipedia.org:Economic history of the United States"
+          ]
+        },
+        {
+          "cluster_id": "7fc455c29a83deed201c149635ef19e60cadbadae863f01a0a7479828fc89a06",
+          "example_ids": [
+            "8761534532663338953"
+          ],
+          "articles": [
+            "en.wikipedia.org:Health and Safety Executive"
+          ],
+          "titles": [
+            "en.wikipedia.org:Health and Safety Executive"
+          ]
+        },
+        {
+          "cluster_id": "677c6e58379033c798a4ad751a318aee2a62c06daf59e6d6c9206eca027d8460",
+          "example_ids": [
+            "-4181267513598569206"
+          ],
+          "articles": [
+            "en.wikipedia.org:Zuko"
+          ],
+          "titles": [
+            "en.wikipedia.org:Zuko"
+          ]
+        },
+        {
+          "cluster_id": "d6766dab6afed2c0c428ea1c7726729d76b83a67889a6688725e537c897406b0",
+          "example_ids": [
+            "-1464218253776053027"
+          ],
+          "articles": [
+            "en.wikipedia.org:Wall Street Crash of 1929"
+          ],
+          "titles": [
+            "en.wikipedia.org:Wall Street Crash of 1929"
+          ]
+        },
+        {
+          "cluster_id": "cf951d0424106e9a8c1bbd197a8d39d5f2d74140c90a1835321c34d899abad17",
+          "example_ids": [
+            "5783164682986114581"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of Olympic medalists in curling"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of Olympic medalists in curling"
+          ]
+        },
+        {
+          "cluster_id": "594e343bbfe64f3f6ebc0b4de0343df562a4316862528658dc54422a7a957752",
+          "example_ids": [
+            "2057977686951937626"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Assassination of Gianni Versace: American Crime Story"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Assassination of Gianni Versace: American Crime Story"
+          ]
+        },
+        {
+          "cluster_id": "2d45d2197861d7dea5006e2be9f66435de8f4c124cdc7ebcc8a599de005b4d5b",
+          "example_ids": [
+            "-1553940423580775954"
+          ],
+          "articles": [
+            "en.wikipedia.org:Pompeii"
+          ],
+          "titles": [
+            "en.wikipedia.org:Pompeii"
+          ]
+        },
+        {
+          "cluster_id": "1749455989d2524ea7fdff35ffcdf009d753d4e1f0bac6c02dbcfeb2e8799149",
+          "example_ids": [
+            "2444026240819891708"
+          ],
+          "articles": [
+            "en.wikipedia.org:Ariel (The Little Mermaid)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Ariel (The Little Mermaid)"
+          ]
+        },
+        {
+          "cluster_id": "32044f4a67d8ecac67c611f89ef310996e2d2a5b9aceed26ac6fe3003dd377b9",
+          "example_ids": [
+            "-2905696611778901658"
+          ],
+          "articles": [
+            "en.wikipedia.org:Annie, I'm Not Your Daddy"
+          ],
+          "titles": [
+            "en.wikipedia.org:Annie, I'm Not Your Daddy"
+          ]
+        },
+        {
+          "cluster_id": "dd8b57e823026e75eafd0fbc76234aebe1172d065bb7a8b1ba8ced3ff6f16edc",
+          "example_ids": [
+            "-8762144002773697012"
+          ],
+          "articles": [
+            "en.wikipedia.org:Atmosphere of Earth"
+          ],
+          "titles": [
+            "en.wikipedia.org:Atmosphere of Earth"
+          ]
+        },
+        {
+          "cluster_id": "929e8b0707d160933d817f6ada089c14c685f1ebb6b53282d4fb17fb9b051ba4",
+          "example_ids": [
+            "3583774855116605581"
+          ],
+          "articles": [
+            "en.wikipedia.org:Relative atomic mass"
+          ],
+          "titles": [
+            "en.wikipedia.org:Relative atomic mass"
+          ]
+        },
+        {
+          "cluster_id": "dee99cdb7e6e91aba9593c9c72788604aab2e087e253d0f44ed0704649935d09",
+          "example_ids": [
+            "4145408349385326530"
+          ],
+          "articles": [
+            "en.wikipedia.org:Galvez"
+          ],
+          "titles": [
+            "en.wikipedia.org:Galvez"
+          ]
+        },
+        {
+          "cluster_id": "bf18610621085f7a4d4c9ab355d3f3ada3aa9f2286efa4485b9b93fcc1b556d6",
+          "example_ids": [
+            "6836958741957097999"
+          ],
+          "articles": [
+            "en.wikipedia.org:PATH (rail system)"
+          ],
+          "titles": [
+            "en.wikipedia.org:PATH (rail system)"
+          ]
+        },
+        {
+          "cluster_id": "6e54a3fd1b8c5f8259ad93a24c270adba72c3304d140a9bb1fab483afd9bb9b0",
+          "example_ids": [
+            "-2622805360660993548"
+          ],
+          "articles": [
+            "en.wikipedia.org:Lewis and Clark Expedition"
+          ],
+          "titles": [
+            "en.wikipedia.org:Lewis and Clark Expedition"
+          ]
+        },
+        {
+          "cluster_id": "a76b1c3074eb8ceed1cacafe52d3cd47d1bb91f83aa8327b1b3944dab45e9a6a",
+          "example_ids": [
+            "3394342679382237403"
+          ],
+          "articles": [
+            "en.wikipedia.org:Taylor (surname)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Taylor (surname)"
+          ]
+        },
+        {
+          "cluster_id": "0669fe917df88af07132693cf27daa16f4a1a8ade6b3b33ee0d53a2be9a2aa38",
+          "example_ids": [
+            "-8682413440200117288"
+          ],
+          "articles": [
+            "en.wikipedia.org:United States presidential election, 1920"
+          ],
+          "titles": [
+            "en.wikipedia.org:United States presidential election, 1920"
+          ]
+        },
+        {
+          "cluster_id": "e63f5381e055b0bccf7f535ca30d3188e169638f6e58940035641a6fd572a458",
+          "example_ids": [
+            "-8587785403676191850"
+          ],
+          "articles": [
+            "en.wikipedia.org:Blindspot (TV series)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Blindspot (TV series)"
+          ]
+        },
+        {
+          "cluster_id": "af6406973a0d99baacb404517ae69e21c8d47c2237c674f8e30a31883c5c60d6",
+          "example_ids": [
+            "-2673002674783854356"
+          ],
+          "articles": [
+            "en.wikipedia.org:Do You Feel Me"
+          ],
+          "titles": [
+            "en.wikipedia.org:Do You Feel Me"
+          ]
+        },
+        {
+          "cluster_id": "7c1809cba78d961506a3a043d648d9b334b5b7afd59a8af2dd7e7807fd94ed14",
+          "example_ids": [
+            "5328438809332726480"
+          ],
+          "articles": [
+            "en.wikipedia.org:War for the Planet of the Apes"
+          ],
+          "titles": [
+            "en.wikipedia.org:War for the Planet of the Apes"
+          ]
+        },
+        {
+          "cluster_id": "368c6be25d514bd3f0416f3c33ccdbdb8eb204b44a14d16adeeb294e671fb0ad",
+          "example_ids": [
+            "-8206924862280693153"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Crucible"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Crucible"
+          ]
+        },
+        {
+          "cluster_id": "12350968d883d332a4fe39cf060a705ef791c8af8a04eb8f90a4ab94c241062c",
+          "example_ids": [
+            "6221127540147626637"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of Olympic medalists in figure skating by age"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of Olympic medalists in figure skating by age"
+          ]
+        },
+        {
+          "cluster_id": "eecbac947e112bf5b3c7c7f6823207df3fc9be3247e48a2cb379b64d999f22f8",
+          "example_ids": [
+            "-7223601253318877532"
+          ],
+          "articles": [
+            "en.wikipedia.org:2007 NBA Finals"
+          ],
+          "titles": [
+            "en.wikipedia.org:2007 NBA Finals"
+          ]
+        },
+        {
+          "cluster_id": "3f92b3c739c26ebf16878bf48737611d5890d7e63eff54d9c8102767003a6df5",
+          "example_ids": [
+            "-4613603971460615511"
+          ],
+          "articles": [
+            "en.wikipedia.org:History of chocolate"
+          ],
+          "titles": [
+            "en.wikipedia.org:History of chocolate"
+          ]
+        },
+        {
+          "cluster_id": "73160760da95002a130d4ff0fbcf5ab851a09da6eb8f101d4410a77da1b7acf8",
+          "example_ids": [
+            "7206245989456268244"
+          ],
+          "articles": [
+            "en.wikipedia.org:Lotta Love"
+          ],
+          "titles": [
+            "en.wikipedia.org:Lotta Love"
+          ]
+        },
+        {
+          "cluster_id": "9d042f8a8167fe40102c1ffa20f836c66f2cb5830cfa53a4c95370bd77ccbbbf",
+          "example_ids": [
+            "-7036457599126543540"
+          ],
+          "articles": [
+            "en.wikipedia.org:Colony of Virginia"
+          ],
+          "titles": [
+            "en.wikipedia.org:Colony of Virginia"
+          ]
+        },
+        {
+          "cluster_id": "928e4d081046f13da8038799c7338cb76c2c90bce678c2f95311806c289e7511",
+          "example_ids": [
+            "-7581059872074630037"
+          ],
+          "articles": [
+            "en.wikipedia.org:Pocahontas (1995 film)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Pocahontas (1995 film)"
+          ]
+        },
+        {
+          "cluster_id": "8e7917bf5be321b01ccd70e73967578d4424efa073ab65f2ac6c87fa5e4d577f",
+          "example_ids": [
+            "-4323031873195553996"
+          ],
+          "articles": [
+            "en.wikipedia.org:Siege of B\u00e9xar"
+          ],
+          "titles": [
+            "en.wikipedia.org:Siege of B\u00e9xar"
+          ]
+        },
+        {
+          "cluster_id": "a8a2e3cd0a09cfa395bec2cbf3c6738bf84ca2682296a656d74ae9e119348101",
+          "example_ids": [
+            "-2557364123122254640"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of longest suspension bridge spans"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of longest suspension bridge spans"
+          ]
+        },
+        {
+          "cluster_id": "046a84300867282a232fd96fbb32560d5523d73c723c873bd3d34f799693ca7f",
+          "example_ids": [
+            "-7594272775521933661"
+          ],
+          "articles": [
+            "en.wikipedia.org:Adobe Flash"
+          ],
+          "titles": [
+            "en.wikipedia.org:Adobe Flash"
+          ]
+        },
+        {
+          "cluster_id": "ed5b4bf0af49bd7323fde6fd8c4ce0274fd669cb0ea067298dcfcea087113922",
+          "example_ids": [
+            "2186635546724071017"
+          ],
+          "articles": [
+            "en.wikipedia.org:And Then There Were None"
+          ],
+          "titles": [
+            "en.wikipedia.org:And Then There Were None"
+          ]
+        },
+        {
+          "cluster_id": "808db21605bf534c1953962d8aaded92a6303cae765e602e2db234d360db6b04",
+          "example_ids": [
+            "-81332177555374336"
+          ],
+          "articles": [
+            "en.wikipedia.org:Base (politics)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Base (politics)"
+          ]
+        },
+        {
+          "cluster_id": "12fcaa744eb8abaee24bc0fdf7f60bc886004a2213cbba132d88a4b86caa4172",
+          "example_ids": [
+            "-764433284077787888"
+          ],
+          "articles": [
+            "en.wikipedia.org:Meant to Be (Bebe Rexha song)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Meant to Be (Bebe Rexha song)"
+          ]
+        },
+        {
+          "cluster_id": "a1c2b1194eb234e14076b1874008ea38eafeec83472266cb1ddf92574e27dd6a",
+          "example_ids": [
+            "8978236066301751426"
+          ],
+          "articles": [
+            "en.wikipedia.org:Gun laws in Tennessee"
+          ],
+          "titles": [
+            "en.wikipedia.org:Gun laws in Tennessee"
+          ]
+        },
+        {
+          "cluster_id": "83de5ba57400511459f68ce0e08fb9e10ebbde98d952bad67491828b9e9ecfce",
+          "example_ids": [
+            "2727227527741721150"
+          ],
+          "articles": [
+            "en.wikipedia.org:Little Boy Blue (TV series)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Little Boy Blue (TV series)"
+          ]
+        },
+        {
+          "cluster_id": "3301d775c5327b1eab6d482047764f70f7cb6a7f5694c4c8930d210b3dbfe4d9",
+          "example_ids": [
+            "8251044183838767734"
+          ],
+          "articles": [
+            "en.wikipedia.org:Rockefeller Center Christmas Tree"
+          ],
+          "titles": [
+            "en.wikipedia.org:Rockefeller Center Christmas Tree"
+          ]
+        },
+        {
+          "cluster_id": "dbd95edc1726459d8f79edb18ed10e3fd2e3d7e6a5c0a4c093a922403228fc42",
+          "example_ids": [
+            "-3368508014147652812"
+          ],
+          "articles": [
+            "en.wikipedia.org:Deliverance"
+          ],
+          "titles": [
+            "en.wikipedia.org:Deliverance"
+          ]
+        },
+        {
+          "cluster_id": "9559f2a8d4d72e0b254c150130fc91acb1b0e39dd93c2fb083a3f92c301fb0de",
+          "example_ids": [
+            "-6304430029457503294"
+          ],
+          "articles": [
+            "en.wikipedia.org:List of Korean War weapons"
+          ],
+          "titles": [
+            "en.wikipedia.org:List of Korean War weapons"
+          ]
+        },
+        {
+          "cluster_id": "fff9295cd4a3a7772637899ae6b17f5747c89a2b580c56d47570536737cfb635",
+          "example_ids": [
+            "310991986409412829"
+          ],
+          "articles": [
+            "en.wikipedia.org:Local government"
+          ],
+          "titles": [
+            "en.wikipedia.org:Local government"
+          ]
+        },
+        {
+          "cluster_id": "1459c997b6faa73dfd6638530f2e833bb50199747e3280d9925614da1622c691",
+          "example_ids": [
+            "-4028450490988007336"
+          ],
+          "articles": [
+            "en.wikipedia.org:Bingo (United Kingdom)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Bingo (United Kingdom)"
+          ]
+        },
+        {
+          "cluster_id": "88b49ed17b63a0f6b1383fb0d2de0fc2a1d02006e1c1cd27ca2a13348a880bf9",
+          "example_ids": [
+            "-5251616176114525953"
+          ],
+          "articles": [
+            "en.wikipedia.org:History of Portuguese wine"
+          ],
+          "titles": [
+            "en.wikipedia.org:History of Portuguese wine"
+          ]
+        },
+        {
+          "cluster_id": "896783c69c92ac90e027abb5673731264e6a92c77d6768c0d530687c7a48cfc4",
+          "example_ids": [
+            "-7491187190913609813"
+          ],
+          "articles": [
+            "en.wikipedia.org:Parliament of the United Kingdom"
+          ],
+          "titles": [
+            "en.wikipedia.org:Parliament of the United Kingdom"
+          ]
+        },
+        {
+          "cluster_id": "a88c3a848bca00a50584b879d0fe4aa9c78c42fdd76a379421e00890ad9e0170",
+          "example_ids": [
+            "-1269782770411563570"
+          ],
+          "articles": [
+            "en.wikipedia.org:The Dumping Ground (series 5)"
+          ],
+          "titles": [
+            "en.wikipedia.org:The Dumping Ground (series 5)"
+          ]
+        },
+        {
+          "cluster_id": "f48147caaf6512b6e859db395a74a19c368ff92dfe69fef5363163a5afcd2e1f",
+          "example_ids": [
+            "2277287522315446741"
+          ],
+          "articles": [
+            "en.wikipedia.org:Siquitibum"
+          ],
+          "titles": [
+            "en.wikipedia.org:Siquitibum"
+          ]
+        },
+        {
+          "cluster_id": "dc0182ed6096de3c6396da3a66417fbed87342e90dcdb3f9771db6df4ea1e737",
+          "example_ids": [
+            "-2819116858796942716"
+          ],
+          "articles": [
+            "en.wikipedia.org:Database"
+          ],
+          "titles": [
+            "en.wikipedia.org:Database"
+          ]
+        },
+        {
+          "cluster_id": "db611ffea49f0fb11574ab43886c144ab706c01b861d7dbd623e5cab4339d8f4",
+          "example_ids": [
+            "7882691903232616365"
+          ],
+          "articles": [
+            "en.wikipedia.org:Disease"
+          ],
+          "titles": [
+            "en.wikipedia.org:Disease"
+          ]
+        },
+        {
+          "cluster_id": "03944a7b4415544d9a6efd0465d737d7fef70f1b4e9233113a645114d62c7d80",
+          "example_ids": [
+            "-2276617264023069381"
+          ],
+          "articles": [
+            "en.wikipedia.org:Red tape"
+          ],
+          "titles": [
+            "en.wikipedia.org:Red tape"
+          ]
+        },
+        {
+          "cluster_id": "361835573397a9f2fe14c61d9963c64631871d8e9ea654a63fbc7687edbc8a33",
+          "example_ids": [
+            "-2299032111357353348"
+          ],
+          "articles": [
+            "en.wikipedia.org:Meat"
+          ],
+          "titles": [
+            "en.wikipedia.org:Meat"
+          ]
+        },
+        {
+          "cluster_id": "f390dd21d1488febfcb7a6c2e9973082dab3ad6d8c43f3e6dc544f973da72a96",
+          "example_ids": [
+            "3314372888341410790"
+          ],
+          "articles": [
+            "en.wikipedia.org:Jack and Jill (nursery rhyme)"
+          ],
+          "titles": [
+            "en.wikipedia.org:Jack and Jill (nursery rhyme)"
+          ]
+        },
+        {
+          "cluster_id": "210dc4d7fbdbb2bf1ca708fe67600b1fbe138262ae41031d20654524ffb8207c",
+          "example_ids": [
+            "-2768248554730702231"
+          ],
+          "articles": [
+            "en.wikipedia.org:Pink Floyd \u2013 The Wall"
+          ],
+          "titles": [
+            "en.wikipedia.org:Pink Floyd \u2013 The Wall"
+          ]
+        },
+        {
+          "cluster_id": "74ac9f87439e1a8e5553e0bf145c71b0a506c8bdbf548d90dd38a7ed9bbbce8e",
+          "example_ids": [
+            "8100720230590583039"
+          ],
+          "articles": [
+            "en.wikipedia.org:With Arms Wide Open"
+          ],
+          "titles": [
+            "en.wikipedia.org:With Arms Wide Open"
+          ]
+        }
+      ],
+      "disjointness_certified": false,
+      "near_duplicate_review_pending": true,
+      "final_split_created": false,
+      "scoring_contract_reviewed": false,
+      "adequacy_claimed": false,
+      "ready_for_model_evaluation": false,
+      "model_outcomes_read": false,
+      "gpu_work_performed": false,
+      "error": null,
+      "summary_complete": true,
+      "policy_sha256": "3bb0d0ff53a88920efcf60d8b92197bd6f30d703fd87362d89413cd1e3856cb9",
+      "cursor": [
+        0,
+        200
+      ],
+      "charged_download_bytes": 1337126358,
+      "execution_stage": "pilot",
+      "active_seconds": 56.09664265601896
+    },
+    "policy": {
+      "adapter_sha256": {
+        "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+        "tokenization.py": "ac145c0598b6a6b8323001cd411df996e7fb74f89338399a32fc5335351f4412"
+      },
+      "fixed_provisional_prompt": "\n\nQuestion: {question}\nReturn exactly one JSON object and no other text. For short answer spans, use {\"kind\":\"spans\",\"spans\":[{\"quote\":\"exact displayed text\",\"occurrence\":0}]}. Each quote must copy displayed text exactly and begin and end at complete visible document token boundaries. The occurrence is zero-based among exact boundary-aligned matches, ordered left to right. Include every required span. Do not normalize or repair the quoted text. For a yes/no answer use {\"kind\":\"yes_no\",\"answer\":\"YES\"} or {\"kind\":\"yes_no\",\"answer\":\"NO\"}. If no answer is supported, use {\"kind\":\"abstain\"}.",
+      "framing": "separately encoded complete document and query, pinned front/back",
+      "limits": {
+        "address_space_bytes": 8589934592,
+        "cpu_threads": 2,
+        "cumulative_seconds": 7200,
+        "disk_bytes": 8589934592,
+        "download_bytes": 2147483648,
+        "pilot_records": 200,
+        "pilot_seconds": 600,
+        "rss_bytes": 8589934592
+      },
+      "long_markup_boundary_ambiguity_reported": true,
+      "manifest_sha256": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+      "minimum_nonempty_short_span_annotations": 2,
+      "no_final_split": true,
+      "no_model_outcomes": true,
+      "no_padding": true,
+      "no_truncation": true,
+      "no_windows": true,
+      "official_token_and_byte_coordinates_preserved": true,
+      "operator_sha256": "0f2173a5f1a33484112543fc66d7ed63f6546061b817dd9ea18dc4598e185166",
+      "planned_metric": "official short-answer fixed-decision recall on >=2 extractive annotation cohort; no optimized confidence threshold",
+      "postprocessing": "same document-assisted adapter for all arms; document+sidecar+prediction only, never gold",
+      "reserve": 256,
+      "scoring_status": "provisional exact quote+occurrence adapter not yet validated; not generated-text EM",
+      "serialization": "all non-HTML official NQ tokens, unchanged surfaces, joined by one ASCII space",
+      "serialization_is_official_html": false,
+      "short_markup_boundary_ambiguity_excluded": true,
+      "source_limit": 40960,
+      "target_budgets": [
+        16384,
+        32768
+      ],
+      "tokenizer_identity": {
+        "assets_sha256": {
+          "source": {
+            "config.json": "f7c4eadfbbf522470667b797a3c89be2524832d2d599797248dc304fff447c30",
+            "generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+            "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+            "model.safetensors.index.json": "f9fdbcb91c23971c13ec5d5f2573d2349e8f61f2f049371ec699281748fdb1bc",
+            "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+            "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+            "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          },
+          "target": {
+            "SYSTEM_PROMPT.txt": "df30b6d8d0124f1f905c030be0c820a4720d7361d7c3b18d6542e58a5c0c0446",
+            "chat_template.jinja": "6cc0f8c0cfbafcfd8b146d60e947a1b2511ace4db907b0a73f6a474d04bdca9b",
+            "config.json": "b1897778395bb1795489a048ebde2e6d216eee21014ce9c18193d15f097454a6",
+            "generation_config.json": "e0923390059f84a9180b00e5501778acc45ea9856cd7f2fd68208b360927c677",
+            "model.safetensors.index.json": "50d07948f11d89b5eddc5fb21485484555376c0627a9537b37f3f17cc9f5a103",
+            "params.json": "b2fc120fee26653d0aa07052122793f86750db9c12b6e11bcf7dfb36440da077",
+            "processor_config.json": "ece2373c2ae391bce18785a1810543bc6173a1f28b6767cffab2c35dbea5f002",
+            "special_tokens_map.json": "486a0ad6c426d698f63d5332a78923f0529789f6f0a32fbc86433cd7dcc14693",
+            "tekken.json": "e29d19ea32eb7e26e6c0572d57cb7f9eca0f4420e0e0fe6ae1cf3be94da1c0d6",
+            "tokenizer.json": "577575622324b2e099e2648be26bdeb5e5815ffe66d7004e9e3ddbf421db6bf1",
+            "tokenizer_config.json": "f3a437d1214f6b61c8eae19d1256b0ebbf567793f6dcc1f63f4a30b829f85235"
+          }
+        },
+        "classes": {
+          "source": "Qwen2Tokenizer",
+          "target": "MistralCommonBackend"
+        },
+        "framing": {
+          "source": {
+            "back": [
+              151645,
+              198,
+              151644,
+              77091,
+              198,
+              151667,
+              271,
+              151668,
+              271
+            ],
+            "front": [
+              151644,
+              872,
+              198
+            ],
+            "thinking_disabled": true
+          },
+          "target": {
+            "back": [
+              4
+            ],
+            "front": [
+              1,
+              3
+            ],
+            "thinking_disabled": false
+          }
+        },
+        "normalizers": {
+          "source": "NFC()",
+          "target": "None"
+        },
+        "packages": {
+          "mistral-common": "1.12.0",
+          "psutil": "7.2.2",
+          "pyarrow": "25.0.1",
+          "tokenizers": "0.22.2",
+          "transformers": "5.0.0"
+        },
+        "paths": {
+          "source": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+          "target": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85"
+        }
+      },
+      "total_band_inclusive": [
+        0.9,
+        1.0
+      ],
+      "version": "nq-whole-visible-v001",
+      "yes_no_reported_separately": true
+    },
+    "objects_receipt": {
+      "manifest_sha256": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+      "files": [
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00000-of-00007.parquet",
+          "bytes": 185560593,
+          "observed_sha256": "348fb27f787e68e1c6389d0fdc3453a41fc66321ec30a2f3c451f1ef82d07c20",
+          "expected_content_sha256_from_lfs": "348fb27f787e68e1c6389d0fdc3453a41fc66321ec30a2f3c451f1ef82d07c20",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00001-of-00007.parquet",
+          "bytes": 197099510,
+          "observed_sha256": "5be65bc20b859c5ca6041043507fbc8f34224192a70e5e767dcb2876f04468a4",
+          "expected_content_sha256_from_lfs": "5be65bc20b859c5ca6041043507fbc8f34224192a70e5e767dcb2876f04468a4",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00002-of-00007.parquet",
+          "bytes": 190921063,
+          "observed_sha256": "d639409b817ceceacf3b2538fed27065ff296793c158707e9e07f3ab2f737a9d",
+          "expected_content_sha256_from_lfs": "d639409b817ceceacf3b2538fed27065ff296793c158707e9e07f3ab2f737a9d",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00003-of-00007.parquet",
+          "bytes": 191104999,
+          "observed_sha256": "4d1df3bea63e9bb567bdf3b87e8955b947f8c6f998bded0840c01bb9a13968bc",
+          "expected_content_sha256_from_lfs": "4d1df3bea63e9bb567bdf3b87e8955b947f8c6f998bded0840c01bb9a13968bc",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00004-of-00007.parquet",
+          "bytes": 192525840,
+          "observed_sha256": "40781760176ff93afc84fb5dba1239f46a082aa2edc0e7dd4fad1a34f38435e0",
+          "expected_content_sha256_from_lfs": "40781760176ff93afc84fb5dba1239f46a082aa2edc0e7dd4fad1a34f38435e0",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00005-of-00007.parquet",
+          "bytes": 190204549,
+          "observed_sha256": "3988c0d16f6b014348be130ef20ce324cf2b9bbafbddee96ad78a37e52e8903f",
+          "expected_content_sha256_from_lfs": "3988c0d16f6b014348be130ef20ce324cf2b9bbafbddee96ad78a37e52e8903f",
+          "verified": true
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00006-of-00007.parquet",
+          "bytes": 189709804,
+          "observed_sha256": "b3153de2b44df02e0f0a5eac8d82499ef175f99026e8e4dc30e55f4e3b22e725",
+          "expected_content_sha256_from_lfs": "b3153de2b44df02e0f0a5eac8d82499ef175f99026e8e4dc30e55f4e3b22e725",
+          "verified": true
+        }
+      ],
+      "all_seven_lfs_hashes_verified": true
+    },
+    "requested_stage": "pilot",
+    "shared_work_receipts_current": {
+      "terminal": true,
+      "summary": true
+    },
+    "work_files_sha256": {
+      "terminal-status.json": "8a6caf08a6a4f253cf30f7ef342bf615e356167c144b63332f136bad32853e1d",
+      "audit-policy.json": "3bb0d0ff53a88920efcf60d8b92197bd6f30d703fd87362d89413cd1e3856cb9",
+      "dev-full-document-eligibility.json": "1107cbbb4e8eec2e20f98da45ff431e2747878a4837e03c5e1e2fbd3616d1bdb",
+      "dataset-object-manifest.json": "2b3d27f7e878a6fccedf5e0a5aecb6bdf611b3e624c6b004400b68d7a185acdf"
+    },
+    "supervisor_status_sha256": "c71e6696158cbc0def9a60ba71e27e116061b717d9276acffe77f8414a809a95",
+    "worker.log": "",
+    "supervisor.log": "",
+    "state": {
+      "policy_sha256": "3bb0d0ff53a88920efcf60d8b92197bd6f30d703fd87362d89413cd1e3856cb9",
+      "charged_download_bytes": 1337126358,
+      "cursor": [
+        0,
+        200
+      ],
+      "pilot_recorded": true,
+      "active_seconds": 56.212560095009394
+    },
+    "record_count": 200,
+    "objects": [
+      {
+        "name": "validation-00005-of-00007.parquet",
+        "size": 190204549
+      },
+      {
+        "name": "validation-00000-of-00007.parquet",
+        "size": 185560593
+      },
+      {
+        "name": "validation-00006-of-00007.parquet",
+        "size": 189709804
+      },
+      {
+        "name": "validation-00003-of-00007.parquet",
+        "size": 191104999
+      },
+      {
+        "name": "validation-00001-of-00007.parquet",
+        "size": 197099510
+      },
+      {
+        "name": "validation-00004-of-00007.parquet",
+        "size": 192525840
+      },
+      {
+        "name": "validation-00002-of-00007.parquet",
+        "size": 190921063
+      }
+    ]
+  }
+}

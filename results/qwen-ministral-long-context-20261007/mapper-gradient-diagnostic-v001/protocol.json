@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "checkpoint_sha256": "767e6b3afe4a5da4256241468e679f7feed5122e4f74cd887fa6718643df9b6a",
+  "source_files": {
+    "experiment.py": "14eb3c7516777b77bf5cf9a76a16a12f408def0aab64d98f90c377e7e0e2eb76",
+    "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+    "tokenization.py": "ac145c0598b6a6b8323001cd411df996e7fb74f89338399a32fc5335351f4412",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b",
+    "run_stage.py": "a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670"
+  },
+  "seed": 20261016,
+  "chunk_size": 512,
+  "mode": "joint",
+  "rank": 64,
+  "objective_weights": {
+    "kl": 1.0,
+    "ce": 0.5,
+    "cache": 0.05
+  },
+  "clip_max_norm": 1.0,
+  "cases": [
+    {
+      "id": "dev-b16384-lookup-00012-009E99716F",
+      "budget": 16384,
+      "index": 12,
+      "task": "lookup",
+      "case_hash": "1ab8b7405b57ac51d070ec5ececdb0797c7ba5e3ae5f28f98885ccdf97108f22"
+    },
+    {
+      "id": "dev-b16384-composition-00013-3F1530F76B",
+      "budget": 16384,
+      "index": 13,
+      "task": "composition",
+      "case_hash": "a5adac2f6d92b49358fdb3168bda07269e16e739f3aa9053b37b0f71fb26a5af"
+    },
+    {
+      "id": "dev-b16384-prose-00014-4F5FAFBFA4",
+      "budget": 16384,
+      "index": 14,
+      "task": "prose",
+      "case_hash": "35fa253172cc4f7877d417352cd6b3f3b6e8e40f8926cbcf14d7e384477a308b"
+    },
+    {
+      "id": "dev-b16384-lookup-00015-B253DB8B1C",
+      "budget": 16384,
+      "index": 15,
+      "task": "lookup",
+      "case_hash": "2f68c534dda6e92f1ec0385ba4030d2c42a06b65a7786504a88c7ffe7683ad48"
+    },
+    {
+      "id": "dev-b16384-composition-00016-F7CDB21B0E",
+      "budget": 16384,
+      "index": 16,
+      "task": "composition",
+      "case_hash": "9c7ce2d50ea36092fa47df3e42b87179011ea2d40ba1e1278f59ea7bb2371702"
+    },
+    {
+      "id": "dev-b16384-prose-00017-FB51D39ECB",
+      "budget": 16384,
+      "index": 17,
+      "task": "prose",
+      "case_hash": "f92370d4979cc9c32e161cd3030d10dbd758f1039592e40321b95c57a427a8a5"
+    },
+    {
+      "id": "dev-b32768-lookup-00012-6AB18D7E0F",
+      "budget": 32768,
+      "index": 12,
+      "task": "lookup",
+      "case_hash": "283797216c682b600e11ff67343ee070deabf1ffbb776a4209351bba03961322"
+    },
+    {
+      "id": "dev-b32768-composition-00013-EBED0D6D7E",
+      "budget": 32768,
+      "index": 13,
+      "task": "composition",
+      "case_hash": "a7fd76ed610ffcc68bdd60b18fb552db00a18ad6f9e22a950446d6cdb54ce93d"
+    },
+    {
+      "id": "dev-b32768-prose-00014-028FD29986",
+      "budget": 32768,
+      "index": 14,
+      "task": "prose",
+      "case_hash": "7654a6131d500c9bf3c7c73e48975e4ca70f013eb2cb6abc6a2c4b0300795ee6"
+    },
+    {
+      "id": "dev-b32768-lookup-00015-E296A14F21",
+      "budget": 32768,
+      "index": 15,
+      "task": "lookup",
+      "case_hash": "dac04a0a527f4d25c7089afaa3355a38dc0dcbcabdc179ece9c5145ed7aab00a"
+    },
+    {
+      "id": "dev-b32768-composition-00016-38FA6BAB5E",
+      "budget": 32768,
+      "index": 16,
+      "task": "composition",
+      "case_hash": "6eea3dba8baf28038389f9a195e2f553e73c3bb0fd96b72adb3e1feb5a71350e"
+    },
+    {
+      "id": "dev-b32768-prose-00017-0B612CB4DC",
+      "budget": 32768,
+      "index": 17,
+      "task": "prose",
+      "case_hash": "06e1b498679c2155cb693d9190ef7416946a3f75766e512db309f83a4e82dd13"
+    }
+  ],
+  "prior_snapshot_sha256": "53aa3599005bca690623d522c9409c6d59f2d22db63941a65826cc96e46d5682"
+}

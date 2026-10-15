@@ -1,0 +1,76 @@
+{
+  "action": "gpu",
+  "stamp": "20261014T084631114188Z",
+  "request": {
+    "action": "gpu",
+    "deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+    "binding": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+    "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+    "cpu_directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z",
+    "directory": null,
+    "stamp": "20261014T084631114188Z"
+  },
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "stage": "supervisor-started",
+    "attempt": "nq-native-v001-lily-gpu-20261014T084631114188Z",
+    "mode": "gpu",
+    "host": "ubuntu@68.209.73.165",
+    "deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+    "bindings_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+    "hard_seconds": 2700,
+    "max_rss": 68719476736,
+    "supervisor_pid": 83134,
+    "time": 1791967592.226922,
+    "gpu_admission": {
+      "gpus": {
+        "0": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60",
+        "1": "GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d"
+      },
+      "compute_processes": []
+    },
+    "locks": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/campaign-supervisor.lock",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock",
+      "/tmp/onetriangle-gpu-0.lock",
+      "/tmp/onetriangle-gpu-1.lock"
+    ],
+    "mem_available_bytes": 466851753984,
+    "worker_command": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py",
+      "_worker",
+      "--mode",
+      "gpu",
+      "--deployment-sha256",
+      "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+      "--binding",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+      "--binding-sha256",
+      "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+      "--output",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z/result",
+      "--cpu-directory",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z",
+      "--cpu-sha256",
+      "262626bba59f837d405176e1f4f5a74ddb31d187bbdfc22d567a2c1e8bd5ddaf"
+    ],
+    "supervisor_command": [
+      "/usr/bin/python3",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py",
+      "_supervise",
+      "--directory",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z",
+      "--descriptors",
+      "[3, 4, 5, 6]",
+      "--command",
+      "[\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py\", \"_worker\", \"--mode\", \"gpu\", \"--deployment-sha256\", \"0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec\", \"--binding\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json\", \"--binding-sha256\", \"0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939\", \"--output\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z/result\", \"--cpu-directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z\", \"--cpu-sha256\", \"262626bba59f837d405176e1f4f5a74ddb31d187bbdfc22d567a2c1e8bd5ddaf\"]",
+      "--mode",
+      "gpu",
+      "--deployment-sha256",
+      "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec"
+    ]
+  }
+}

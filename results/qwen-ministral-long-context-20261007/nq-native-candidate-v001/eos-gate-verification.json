@@ -1,0 +1,30 @@
+{
+  "status": "reviewer_eos_blocker_fixed_locally",
+  "change": "Both native and split-native must terminate at EOS; equal false termination flags cannot pass reconstruction.",
+  "old_files_sha256": {
+    "PROPOSED-INPUT-SCHEMA.json": "3cdd7057ceedd5f68d2e25662f942d3a2c1bf23e6e011a86efef52815ccc470e",
+    "READINESS.md": "90e6bb0234bcf96a3eaaf0caef0514b1c8adaa9f984546cd95403a1f5cff7a13",
+    "contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+    "harness.py": "93ba42ef975aa536028ec427345dc16735036717ada83e70af85cfeb957b018e",
+    "test_harness.py": "585d141f70b9636d5739dd8b9a7d4431f7692723310f5d6b2c8c4b9e658b70a0"
+  },
+  "new_files_sha256": {
+    "PROPOSED-INPUT-SCHEMA.json": "3cdd7057ceedd5f68d2e25662f942d3a2c1bf23e6e011a86efef52815ccc470e",
+    "READINESS.md": "90a7f449874c8af8bd438502b4d6bb7e4be17a77bfe572497a9891246053fc68",
+    "contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+    "harness.py": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+    "test_harness.py": "01b33083bb2d320bb3b3e883f03ab76b6dde9ae6db7c7e44dc7f3c864035bb35"
+  },
+  "contracts_unchanged": true,
+  "red_regression": "3 failed, 35 deselected in 1.35s before fix; identical unterminated sequence passed old gate",
+  "focused_tests": "3 passed, 35 deselected in 0.98s",
+  "full_harness_tests": "38 passed in 4.68s",
+  "combined_exporter_harness_tests": "87 passed in 5.92s",
+  "ruff": "All checks passed",
+  "compileall": "passed",
+  "scientific_thresholds_unchanged": true,
+  "failed_prediction_denominators_preserved": true,
+  "network_work_performed": false,
+  "gpu_work_performed": false,
+  "deployed": false
+}

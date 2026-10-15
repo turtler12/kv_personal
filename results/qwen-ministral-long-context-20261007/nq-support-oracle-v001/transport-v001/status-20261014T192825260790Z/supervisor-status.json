@@ -1,0 +1,25 @@
+{
+  "stage": "completed",
+  "supervisor_pid": 91352,
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-support-oracle-cpu-v001-deployment-v001/operate_oracle_cpu_lily.py",
+    "_worker",
+    "--deployment-sha256",
+    "400a70576ce2c8e38afa876e7a0f2e7857970bf3edb17dca409ac651f408cbc8",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-support-oracle-v001-lily-cpu-preflight-20261014T192322959034Z"
+  ],
+  "mode": "cpu-preflight",
+  "hard_wall_seconds": 600,
+  "max_group_rss_bytes": 8589934592,
+  "started": 1792005804.2848208,
+  "worker_pid": 91353,
+  "worker_pgid": 91353,
+  "returncode": 0,
+  "reason": null,
+  "peak_group_rss_bytes": 1167376384,
+  "elapsed_seconds": 68.42226109292824,
+  "scientific_success": false
+}

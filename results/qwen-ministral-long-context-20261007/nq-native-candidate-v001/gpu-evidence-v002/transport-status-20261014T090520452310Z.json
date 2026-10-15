@@ -1,0 +1,1431 @@
+{
+  "action": "status",
+  "stamp": "20261014T090520452310Z",
+  "request": {
+    "action": "status",
+    "deployment_sha256": null,
+    "binding": null,
+    "binding_sha256": null,
+    "cpu_directory": null,
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z",
+    "stamp": "20261014T090520452310Z"
+  },
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z",
+    "at": "2026-10-14T09:05:21.456154+00:00",
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 83134,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py",
+        "_worker",
+        "--mode",
+        "gpu",
+        "--deployment-sha256",
+        "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+        "--binding",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+        "--binding-sha256",
+        "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+        "--output",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z/result",
+        "--cpu-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z",
+        "--cpu-sha256",
+        "262626bba59f837d405176e1f4f5a74ddb31d187bbdfc22d567a2c1e8bd5ddaf"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 2700,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791967592.2733104,
+      "worker_pid": 83135,
+      "worker_pgid": 83135,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 27882737664,
+      "elapsed_seconds": 488.8568835409824,
+      "scientific_success": false
+    },
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "de5a022fbd039431a2e58a5c1647b9635f681c995cf3ebef9323de3876d2e38a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/launch-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "3bbb91497527d4592f79d4178067887b32e362cd9e2e3cd7368c2433799ee275",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/supervisor-status.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "1ad044a9f72ef9d0c565d4515f656e70f03d2af22f65b699b2d2485547cd5146",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/worker-receipt.json"
+      },
+      "result/cpu-preflight.json": {
+        "sha256": "262626bba59f837d405176e1f4f5a74ddb31d187bbdfc22d567a2c1e8bd5ddaf",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/cpu-preflight.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/case-row.json": {
+        "sha256": "af4f1c138db7739eb476c4cf84d86e0137e7072708b18832fe05affa310be757",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/case-row.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/native-output.json": {
+        "sha256": "11afd8d90d62a6ec914ee717b2e4060ea860d579ccdcdfb2ae55b7bdcf40a6d9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/native-output.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/native-vector-receipt.json": {
+        "sha256": "109d939b66cb82843515e30d04d0ca4519f7b73014d4ccc40d3084b635e81fd1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/native-vector-receipt.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/no-context-output.json": {
+        "sha256": "bcea6bd3e49b2a79ff02848cb0922e83980562226549e5da455ae01a7265771b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/no-context-output.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/no-context-vector-receipt.json": {
+        "sha256": "7f7506cb1318737181e42a5a9043039d6f5d8277cf27fa92bf7620700f5137c3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/no-context-vector-receipt.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/split-native-output.json": {
+        "sha256": "882f9f77a4f2e17a2a6111abce86fc688baa7065385f0ec0d392228dc7524811",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/split-native-output.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/split-native-vector-receipt.json": {
+        "sha256": "3ae14109e7ab18480115634499cf60b076d8e1cc08d4727ad66fe7bfe891597a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/split-native-vector-receipt.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/case-row.json": {
+        "sha256": "ee9512f7dd82cd06b29a5f8868737071537761ab1fdeb7243ea190f17971b0fd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/case-row.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/native-output.json": {
+        "sha256": "e984d84fc33a510563df58ff904adb41d44c38975aaaf39bf5bdb8f82bd9fcda",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/native-output.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/native-vector-receipt.json": {
+        "sha256": "e00bb9a365a7825187671aca6d3f9abb585d410c894798d249b235dbe55a4727",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/native-vector-receipt.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/no-context-output.json": {
+        "sha256": "c3f58e0b016fcf05e12ba1ba877bf7e57e964eeed1aa84cba7f0162bdff0f69a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/no-context-output.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/no-context-vector-receipt.json": {
+        "sha256": "0b9d0b736ff609024a1df4c49d7f6086055e2b935915475ac2772158700bb6f4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/no-context-vector-receipt.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/split-native-output.json": {
+        "sha256": "6ab321b410b9a9189656f9fede806068d9f66e8830ae550880f899fc12698a9b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/split-native-output.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/split-native-vector-receipt.json": {
+        "sha256": "930cd3bbd6fe6621ceda0c6113244d76ac0c214239c75fc93cc7b25c96054303",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/split-native-vector-receipt.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/case-row.json": {
+        "sha256": "8737a90bc4d5358ce13a5980c64e0ed6d710815b1acafa26d8c73338d01f95e0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/case-row.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/native-output.json": {
+        "sha256": "08439b0c7a1fd2176268aa4439048b28651e117bbff4bc3b2ffe65a63799fb03",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/native-output.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/native-vector-receipt.json": {
+        "sha256": "195aa8b7fa31decb61c25af80be3b9b366dcf5048ade6847d1d42634d3ba5aef",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/native-vector-receipt.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/no-context-output.json": {
+        "sha256": "cbddb5d540e01eb8e4fd87f1ea47adb182917bf91fcb7a5fe73f5d0f1284f89f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/no-context-output.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/no-context-vector-receipt.json": {
+        "sha256": "0b9d0b736ff609024a1df4c49d7f6086055e2b935915475ac2772158700bb6f4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/no-context-vector-receipt.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/split-native-output.json": {
+        "sha256": "a63162b3c406f15201b0cd0bd79b4d80e81904782886bf1c32630e08fa931d4a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/split-native-output.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/split-native-vector-receipt.json": {
+        "sha256": "3f66add638b0c814c604818a90e20d0409d2b40f577789e192b0914eaa93230c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/split-native-vector-receipt.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/case-row.json": {
+        "sha256": "055d4c0fad63c47403d3e41bd7039c6cc36791aff78b66d35ff039583cb5ed71",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/case-row.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/native-output.json": {
+        "sha256": "93b0abf9c57feb22124b3522e559b46ded8149a75c10b380338561675e2b306c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/native-output.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/native-vector-receipt.json": {
+        "sha256": "3f81d20d537598bf022c36ff88ff6275bc6a89e77f5634e320ae2d611a12e83e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/native-vector-receipt.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/no-context-output.json": {
+        "sha256": "55e9628242b0d46b1cc4cbcc17d3ac674456821cabc6e0d75229a1a5b311baca",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/no-context-output.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/no-context-vector-receipt.json": {
+        "sha256": "3359e82a520a679baff7286fe460cbc6f2bbbb0f13c4136d022f87a05026c860",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/no-context-vector-receipt.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/split-native-output.json": {
+        "sha256": "d80758b1b0225e4542e44abffec35a2a41c4246a84bd42db761e4a11acf0918b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/split-native-output.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/split-native-vector-receipt.json": {
+        "sha256": "33c4439cc44eccce6632a386d206b4fd2ae6a705dfa11cb32f4f316e0b45a085",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/split-native-vector-receipt.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/case-row.json": {
+        "sha256": "189fcd772e4153a984f6984318c184faa538ad7dbe059917670ca71c2161073d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/case-row.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/native-output.json": {
+        "sha256": "5cf48984f2b3482568dbc01d60eb0e43460a054f72297ab75a68f0738189c3d0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/native-output.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/native-vector-receipt.json": {
+        "sha256": "a7892e56c8c78fe383887b7ca604d9a50ac49d68df1856fa641068c71e430284",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/native-vector-receipt.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/no-context-output.json": {
+        "sha256": "be290e9f6ed94c7b98a5c1ee3717b845bf26ddf6a3884694d85e48be59efd509",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/no-context-output.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/no-context-vector-receipt.json": {
+        "sha256": "29cf0fb94cf6129fdd2d264c1cc62c4307a962516717896561a7846668065e07",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/no-context-vector-receipt.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/split-native-output.json": {
+        "sha256": "1b6e7cb3d145b6009574234d7bd512507664a8d10c403738b6449abc3d03da43",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/split-native-output.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/split-native-vector-receipt.json": {
+        "sha256": "ed38de9ef6d2d7234362069f97cd9e067122d01574038dc62b3c34aac8525322",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/split-native-vector-receipt.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/case-row.json": {
+        "sha256": "3f77ed5761e8c0d7ccc4e5a0f4fab217a4bf1d123a2e71146497a25a6600b84a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/case-row.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/native-output.json": {
+        "sha256": "0249d6e8655299af67c94bda6100ffc67012c85f398e490dd0ce723221de518f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/native-output.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/native-vector-receipt.json": {
+        "sha256": "375e3af22c332dc50a42c223ca5eed0f84587288d80cbad11ab9b48f6c60fbe2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/native-vector-receipt.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/no-context-output.json": {
+        "sha256": "b34d47684d78c202995dfb933259b03695120a6ff78b0b356e35f8e62f784585",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/no-context-output.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/no-context-vector-receipt.json": {
+        "sha256": "efff9452058beef965ce330bde502dc0c18e35783d0d1efbed28f443122bc925",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/no-context-vector-receipt.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/split-native-output.json": {
+        "sha256": "a9302c8dafa38d4e4fb8547a921533e2b26487c6a2567f35a1299f7d6668deb1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/split-native-output.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/split-native-vector-receipt.json": {
+        "sha256": "77cae289834f9cc76b7453af0a0a32cc8aba090b2a996a716f84f09d86db4dc5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/split-native-vector-receipt.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/case-row.json": {
+        "sha256": "61fca6f770c3ea421b9e67fd0c63997810e28b944cadefc27987f023376a51e4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/case-row.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/native-output.json": {
+        "sha256": "646c054145cf6f7ff479b180190e6e30e43c9e08e38ff769b907be2f12b735ad",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/native-output.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/native-vector-receipt.json": {
+        "sha256": "dea548b403fdba2cc1888fbe70a6d21b725a2cc1f4e4b2d9c315e75ee9f01b2d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/native-vector-receipt.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/no-context-output.json": {
+        "sha256": "c1f2feb1b0a2b7776549f262feffcec5fa80b08e18d727ab14b6c97438c065a7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/no-context-output.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/no-context-vector-receipt.json": {
+        "sha256": "97c65c0dc12cbac98db3cfb222bbe31352bd55a11617aa26a476e421737637bc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/no-context-vector-receipt.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/split-native-output.json": {
+        "sha256": "3ac0f96f3f1642fc06cfd87de1f35fbe8ecf64dbc3fcf1aa0ef00b7298b9d9a5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/split-native-output.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/split-native-vector-receipt.json": {
+        "sha256": "907639b0c111774abadd7902b3d48f3e903b458dc5c699d20a7923a410e61bad",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/split-native-vector-receipt.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/case-row.json": {
+        "sha256": "8b821b84de6845f0c892df1f9753e028eef5226528bd2a3c4786433725ecb184",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/case-row.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/native-output.json": {
+        "sha256": "d7607489a72fcd698799e407086abcf075e481b74c371ed5a71ff05d05481d8f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/native-output.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/native-vector-receipt.json": {
+        "sha256": "c42e16378355842da305ea58721fbee97632ab56dc22d439923357ef7ca93f64",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/native-vector-receipt.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/no-context-output.json": {
+        "sha256": "5e3259daa4b95d692ae44f340ccfe592f2758a5de001c4a6d2b4df6bce6d6616",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/no-context-output.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/no-context-vector-receipt.json": {
+        "sha256": "27c136ae65d9261207834e3c2e3e55e432161731b70e797e5328fb094e382458",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/no-context-vector-receipt.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/split-native-output.json": {
+        "sha256": "471fe6446ff9354e7ea9700cfc2777103a8909eef037b64a84099eb6cceb3b49",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/split-native-output.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/split-native-vector-receipt.json": {
+        "sha256": "60c545ab4744debfd038c149922247c7e018048329aa05d5472a15a2bb391922",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/split-native-vector-receipt.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/case-row.json": {
+        "sha256": "1a17ced46488c038d9a8283ef1f63961aaad5aa0f289146d12627885f1a22760",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/case-row.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/native-output.json": {
+        "sha256": "1e0680c4f7ad9fd04dda9aa293024ad73ac6b563999cf9b75d0ca16307aa9aac",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/native-output.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/native-vector-receipt.json": {
+        "sha256": "02daf15a3913c58febe87bece2e7567da9fb794375eeddbba4ee37cff36962eb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/native-vector-receipt.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/no-context-output.json": {
+        "sha256": "da69954e1dac9bc9bcf51102bbbf31158a0e2dd9e91da0909891c1f97511e1af",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/no-context-output.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/no-context-vector-receipt.json": {
+        "sha256": "6e36edf7899d99c3d52600013de916fc869bcba4c31ab7c4c35314bdf0eddaf2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/no-context-vector-receipt.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/split-native-output.json": {
+        "sha256": "4d529087d93f513d588a2bd517ec1a01456689a983d474c41f4f55236c9a6622",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/split-native-output.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/split-native-vector-receipt.json": {
+        "sha256": "85a67cd412adc65ba8c77b60af3ffd1e27b7e0d71334376dabdffd901ff4d854",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/split-native-vector-receipt.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/case-row.json": {
+        "sha256": "a113a8caf400d370c96cd5a4dfdef4a9f29d9fd1dc4941df4a49a3b7e1eb9097",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/case-row.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/native-output.json": {
+        "sha256": "44e6e4f13a1f168a3e070df622d6e08d945fbdc3e202241ce22c10daecc0e7ba",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/native-output.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/native-vector-receipt.json": {
+        "sha256": "0a7ac53db8de2042bca5b9cf29eb1325fff1f8135ff6b68c2bdd620f337ed35e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/native-vector-receipt.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/no-context-output.json": {
+        "sha256": "a7ef2f7a3220218c710cc0cca056174064f009968e14db64b726fc25938502b4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/no-context-output.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/no-context-vector-receipt.json": {
+        "sha256": "d52ebd8a449fcdb14f2240887cfd148437bafb756cada5b538adc587f24046c2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/no-context-vector-receipt.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/split-native-output.json": {
+        "sha256": "f6f21549ef4abfba271864488739c00ec98c845354495cd24317587e3e3e4a02",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/split-native-output.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/split-native-vector-receipt.json": {
+        "sha256": "f724ef0921bb6a6067035e13f1341416c87d855276a5e5b6ce9edc56dc81d6b2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/split-native-vector-receipt.json"
+      },
+      "result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/case-row.json": {
+        "sha256": "8bf6f5464b1d751d75360f86885933a58057041c82c5692cf43cf02576df836f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/case-row.json"
+      },
+      "result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/native-output.json": {
+        "sha256": "7920d207282dc4501146ab07c9881463b0ac87910bf94ab316a3c4d83cdff5a4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/native-output.json"
+      },
+      "result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/native-vector-receipt.json": {
+        "sha256": "89eb38346de3e350be64fc903d07f951d81f93a1d8e437cf1d443b10108a5239",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/native-vector-receipt.json"
+      },
+      "result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/no-context-output.json": {
+        "sha256": "2845858af80f49c0bd657edb1b978508dcba00122f4547049b6b4bc5d573b8fe",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/no-context-output.json"
+      },
+      "result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/no-context-vector-receipt.json": {
+        "sha256": "03383fd69674f5b5b9a3953ffc7235b76911cf937a4ebbe0e47b8c567f433eaf",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/no-context-vector-receipt.json"
+      },
+      "result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/split-native-output.json": {
+        "sha256": "16603ea573f807861afdc9e5114e36ee0f2b6bf1bf37551cc064fbe9d1a66075",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/split-native-output.json"
+      },
+      "result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/split-native-vector-receipt.json": {
+        "sha256": "9f73067e1546eff155c93e59c8a5d57339f3b884e2d924a2e1066dc0d926595d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/3f4230f1abb713d99c56b0bdb73580659d59379290e5017f66f43826e7581a81/split-native-vector-receipt.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/case-row.json": {
+        "sha256": "52268f4a2288a58b2d90bd6db0d2f5bb94a723a60532b1de34eb7b7feca896ae",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/case-row.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/native-output.json": {
+        "sha256": "8b31cc6e0046b27fd2e30c2c3349c576be39a4610c61ea839ae540fffa0e48aa",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/native-output.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/native-vector-receipt.json": {
+        "sha256": "e4d56871e4ad5908f110b0d422ef1e90c6de96fef015ced0fa7a827416befd3d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/native-vector-receipt.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/no-context-output.json": {
+        "sha256": "249d80d2a63e815a6104d149e47fceb5856af961088293669a32df9728b7b030",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/no-context-output.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/no-context-vector-receipt.json": {
+        "sha256": "983a469ee1dfac4059554cfe0f151ed586514c8469a09ec878358321fa999cbf",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/no-context-vector-receipt.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/split-native-output.json": {
+        "sha256": "2a1bcc21cac8da5260e002275b15d21ce1d871c219d22d390e01a4dd863c8a27",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/split-native-output.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/split-native-vector-receipt.json": {
+        "sha256": "00570c3dd180f1d9d4d589fe47702c67284b9d7ba5cd1d8b85b0262a4410d932",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/split-native-vector-receipt.json"
+      },
+      "result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/case-row.json": {
+        "sha256": "3f9959b1bca6f1dc3d5a9a6871f6ea4c8b2202d2218334e9e81b3c7cdabb8c4d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/case-row.json"
+      },
+      "result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/native-output.json": {
+        "sha256": "66cb909526957e9b95cac4abbbbfe1cc97e15613a630fdcda59bf81273cccaaf",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/native-output.json"
+      },
+      "result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/native-vector-receipt.json": {
+        "sha256": "bde4513cdd64e963cd786bf870e466e2701cec4810be646e5a60562e3cc089e6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/native-vector-receipt.json"
+      },
+      "result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/no-context-output.json": {
+        "sha256": "a1b65b41d2018570cd3a995974687f21e079c7f3e9ca5b1a3f3be1f555990a67",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/no-context-output.json"
+      },
+      "result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/no-context-vector-receipt.json": {
+        "sha256": "76fe797725770673633877b120a1c91ab42f5332abbf91db824386d25066deb0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/no-context-vector-receipt.json"
+      },
+      "result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/split-native-output.json": {
+        "sha256": "2b9761f8431f7da17c4c4dfb9abb5b28db1f5d11912b650e2bd0c2d921eaecc4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/split-native-output.json"
+      },
+      "result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/split-native-vector-receipt.json": {
+        "sha256": "4e9c107a38e34d0758664e87aad5f5e21eb1c9328907aa9b82d4e70311a95821",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/52feee4c2e5c2ab6b2d7ae0d3cf218c189361323279725dee7cd6bb8b333ec4d/split-native-vector-receipt.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/case-row.json": {
+        "sha256": "5e919a10d39bc72df7948a54c0bd055595733feb68660a06490163f3097543d5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/case-row.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/native-output.json": {
+        "sha256": "3edfca44a47f39d4c268a548d19ee6cc32fa39efd1d71b28d7eecf0b3522b27b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/native-output.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/native-vector-receipt.json": {
+        "sha256": "ded0bb8240dc3553524d574745a9a5e8b0c2680a02c94342ad247e905b434225",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/native-vector-receipt.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/no-context-output.json": {
+        "sha256": "e963031b3b17ad2ba037470ff5bf97fa65f964ca3c04a237994194f728a555c8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/no-context-output.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/no-context-vector-receipt.json": {
+        "sha256": "1450b9f2fa6a24c5f6f3f4b4f9ed947386b8f148593675a9631aeb0397caf007",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/no-context-vector-receipt.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/split-native-output.json": {
+        "sha256": "db4b90006d2a598c873c9758ccb3bc99e253ff03f331517beedebf5bd8d50197",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/split-native-output.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/split-native-vector-receipt.json": {
+        "sha256": "7494c08157e7531c8a3358e51ff4a3c5c14ee2c392658c6255896a7c7c1156b3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/split-native-vector-receipt.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/case-row.json": {
+        "sha256": "cc816eefe8b6915f2375b95179c9654de673562e3d152bbfa6c2c63703559eb8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/case-row.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/native-output.json": {
+        "sha256": "5b1230c242a1bba5f0bd6dcd783e9ddc07a1a80d1abb6c27b1685530a4c733fa",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/native-output.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/native-vector-receipt.json": {
+        "sha256": "2e04daf00c35dae758dcee4a9ec08f0d8f233cab4aee1559e20af49176192a8b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/native-vector-receipt.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/no-context-output.json": {
+        "sha256": "a6449e3d674a5f5d3b04790361e324e97f3e1451ff24fa84dd267d1eb02d86cb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/no-context-output.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/no-context-vector-receipt.json": {
+        "sha256": "0d047f2aabfa48eea775a6dc92cbc16871e66d6ac7572d514a02712162149a84",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/no-context-vector-receipt.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/split-native-output.json": {
+        "sha256": "c996624275b48819aad0ea85e442f30d84fd54033fd51f0e8e65daecc92d9ebe",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/split-native-output.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/split-native-vector-receipt.json": {
+        "sha256": "868230d108948132d068acd4451c4dabd969a9e43e47f9adaa9c444ca7fd7c3e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/split-native-vector-receipt.json"
+      },
+      "result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/case-row.json": {
+        "sha256": "96addbd38c99491916bbe70e7946e8d862ae302d04c0e3937228a74d7f390c3b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/case-row.json"
+      },
+      "result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/native-output.json": {
+        "sha256": "c6096e87c6ab67950bf785b20ffe75011d925e4d7de4939eaee783a27cc0e87c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/native-output.json"
+      },
+      "result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/native-vector-receipt.json": {
+        "sha256": "e724d0a7b6e643cc4ea5014dd5e39c73966390041433ad74bb46bcbd7e17f84e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/native-vector-receipt.json"
+      },
+      "result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/no-context-output.json": {
+        "sha256": "50937ae52c7de3bae4f996abd20dd710ac9cd06ac904f9d896b01eefff691169",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/no-context-output.json"
+      },
+      "result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/no-context-vector-receipt.json": {
+        "sha256": "e579c7b06f8cd7457210c2942a0e0507b9747edb8f43761688abb57bfabc9f0f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/no-context-vector-receipt.json"
+      },
+      "result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/split-native-output.json": {
+        "sha256": "30da1f3752506acb1701689a523bfe284c49e8846771139df1719063283c9ade",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/split-native-output.json"
+      },
+      "result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/split-native-vector-receipt.json": {
+        "sha256": "e6eda47febd12f1fe390e7cb1673955da54e29d65178ee79766d553ff6ef3f95",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/split-native-vector-receipt.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/case-row.json": {
+        "sha256": "bf73757ca324e4c3670e82025d186bbf8f3ca3871307b3533d0ab8b04e81a28b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/case-row.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/native-output.json": {
+        "sha256": "204e12d5e513afc961a404bb7720797e7c7d1f8ecf28df3f7332f8b08c31685f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/native-output.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/native-vector-receipt.json": {
+        "sha256": "cec9f569c7f15a8344d34e4bd2d6b8e48ac2a11f509cdefa87d59cb507eb968b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/native-vector-receipt.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/no-context-output.json": {
+        "sha256": "655baf6f22bea6f150c91a8744ba3d92c1ab7b32a5018443e858559d2d1bf2be",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/no-context-output.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/no-context-vector-receipt.json": {
+        "sha256": "7f7506cb1318737181e42a5a9043039d6f5d8277cf27fa92bf7620700f5137c3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/no-context-vector-receipt.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/split-native-output.json": {
+        "sha256": "5fa1aa1140ccff7db894368d10c2ac6e4d3b67659a9ccba0d21f0a996fd5a398",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/split-native-output.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/split-native-vector-receipt.json": {
+        "sha256": "192a54c92e9ba68a80959aebd4995ac2f64edcc1216077d66b2040c848a04286",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/split-native-vector-receipt.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/case-row.json": {
+        "sha256": "0dd83d960583de79259b094e51722bc39c367cb7a9a9dcab85296d7d5e98cd44",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/case-row.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/native-output.json": {
+        "sha256": "06a51e8222842209ef86fef1aeb2c63009647bb8ec7d48911c7e8ab76661bc46",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/native-output.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/native-vector-receipt.json": {
+        "sha256": "33ae210c2aa3d124190e15c48ebf1d30b8c1db9b1cb6294a94efd63da51887dc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/native-vector-receipt.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/no-context-output.json": {
+        "sha256": "6014e15ecdb75cdc872556f8ceabf13459122eb929d8a8c4c0e4b6ad955a5d2c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/no-context-output.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/no-context-vector-receipt.json": {
+        "sha256": "e5cb3d0789295be301b3cd64e26f2709250d89d686a6c12ba986c0604ddf225e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/no-context-vector-receipt.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/split-native-output.json": {
+        "sha256": "ac8a0c959a8d246c24932ffd8733e6cc3fb1072835a9f32930ced0ad8b2aa0bc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/split-native-output.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/split-native-vector-receipt.json": {
+        "sha256": "902bcbee59c4f301eb8080e4b6997ba4b262fb3fb9da6b4146fd008361c5dfe2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/split-native-vector-receipt.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/case-row.json": {
+        "sha256": "34dd6459e5b28874703591149e05665e37a3d30e6324fdfd3eee40f9ce50f8ef",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/case-row.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/native-output.json": {
+        "sha256": "b94c9e8ee9f5c4b6615ab67f250d5b9c9fa2451447a5309f2de698e74013334e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/native-output.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/native-vector-receipt.json": {
+        "sha256": "de1a0faf6863296416ba4bb012a5903a6828fc85f4e9873f6fbd3417f738c081",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/native-vector-receipt.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/no-context-output.json": {
+        "sha256": "ede47e72f804ed961aa07f47e9202a060e193a508b78df1264ccd43f4bb1c9e0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/no-context-output.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/no-context-vector-receipt.json": {
+        "sha256": "848a6441b321738a292db7424d0223b6e7b8c6f10757d03952a6e25f6ab8b177",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/no-context-vector-receipt.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/split-native-output.json": {
+        "sha256": "748b1ef3d1238eff83bda038d689f33c731b24826969e5a9e922b7189eb6ec92",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/split-native-output.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/split-native-vector-receipt.json": {
+        "sha256": "978270a0611f809296820b0d50afc5e7ab73843735ed121047a0750c116ce121",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/split-native-vector-receipt.json"
+      },
+      "result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/case-row.json": {
+        "sha256": "3fd5e74e7b0c91707d0aca5e6c8ee549c06ec3562f906460657474fbfbf451cb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/case-row.json"
+      },
+      "result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/native-output.json": {
+        "sha256": "2cd2b700e795cb670ceb90067034f72e1cce393329a44050fcc9d27ad8d86b08",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/native-output.json"
+      },
+      "result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/native-vector-receipt.json": {
+        "sha256": "5b1b106e3dec868fee53ead8fb82ca92ea87e63a335b4d2237d316359c73f5bd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/native-vector-receipt.json"
+      },
+      "result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/no-context-output.json": {
+        "sha256": "327a52db4704252d00cfdd74dac2e5cb076787601438dfa601701edb49fc1216",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/no-context-output.json"
+      },
+      "result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/no-context-vector-receipt.json": {
+        "sha256": "dab81b9dfb7867a1fe8a247b0f2586373ce2379232c8e0987f62224641d18bfa",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/no-context-vector-receipt.json"
+      },
+      "result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/split-native-output.json": {
+        "sha256": "0faec3ca146a533679be209a43fb9e13f058667f6af22b64cb86c16fa868eee9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/split-native-output.json"
+      },
+      "result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/split-native-vector-receipt.json": {
+        "sha256": "23cee434b91ef55c713e11a6ff60b5838e80ce3be2ea7bf593994ebdb8185efe",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/901b18daea9b33874edf1577edbc57c5f5f261650d9d65c2aa6644efee97e863/split-native-vector-receipt.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/case-row.json": {
+        "sha256": "3b9dfc9accf398d7fdc7a207225bc2e373b5122643d5e60f5ff8032282b6f896",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/case-row.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/native-output.json": {
+        "sha256": "472542acedce61fce61ebbb592ac233e142fef27fcbdc9b66e6baa6c04cd3489",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/native-output.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/native-vector-receipt.json": {
+        "sha256": "f9609ec65bf4eeb46816196e76589444d476729c474c1415a8b8447e856788e8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/native-vector-receipt.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/no-context-output.json": {
+        "sha256": "24007b51f2d775b9206b8a82bf7f5b5f669832c52a8d06caee3ab9ae05df6246",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/no-context-output.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/no-context-vector-receipt.json": {
+        "sha256": "76230e0fcce6ab6f1b71a13899fefaddf26b57d516d3f11cf6ee74d4e3b97b81",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/no-context-vector-receipt.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/split-native-output.json": {
+        "sha256": "ed2cee9510953d5d0711c01829891215ca3fabe51b81cec7ed421f4be58f7d55",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/split-native-output.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/split-native-vector-receipt.json": {
+        "sha256": "3b8f788436c18736868e9a70703c80ef33aa54d7475f2422c831530a18456f82",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/split-native-vector-receipt.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/case-row.json": {
+        "sha256": "fe047a2a14e5d1e63cc6d2f950c6dd471590b5cc926831300cd4e1e27de02b80",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/case-row.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/native-output.json": {
+        "sha256": "a758ad8158b5d784a37781925ebc23bfa5528b621a3362dd406370681b383052",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/native-output.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/native-vector-receipt.json": {
+        "sha256": "ab74148d50058acba6f58264526452355a06dc576ab7433e7acd97c32cdb270a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/native-vector-receipt.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/no-context-output.json": {
+        "sha256": "9fef242ada707b3870392c1acaf748fb67044a0844ae64ff4785d90850b1a736",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/no-context-output.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/no-context-vector-receipt.json": {
+        "sha256": "56d7a930dbd108db47ff931245e1f2ff5619216071749eff4fd7187d57a785b7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/no-context-vector-receipt.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/split-native-output.json": {
+        "sha256": "c07fe1208c3cb3eea9cfd14c81f31acf55dd26fac258d065cdea0ad53206d84f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/split-native-output.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/split-native-vector-receipt.json": {
+        "sha256": "ee6c505c6dd6909831f05d09be61c334c013a77857677f5c8e18b39b013881ea",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/split-native-vector-receipt.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/case-row.json": {
+        "sha256": "448aed77d4a88aa3200d417df6eeee8e2ee0bfdd99326302dc34dbc623478e84",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/case-row.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/native-output.json": {
+        "sha256": "49a6e24322564abfe90afb718ec627d1ea9ebf701f2135f314b028be64a68954",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/native-output.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/native-vector-receipt.json": {
+        "sha256": "49cda20a8b74a667f81085b7c7e510cb76517c2b29ff9429bb36e557095ed205",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/native-vector-receipt.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/no-context-output.json": {
+        "sha256": "a30feadcdf56e67a6b4dbc1d8f7b187b820ec4a7a13220d40c58af23149d76c1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/no-context-output.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/no-context-vector-receipt.json": {
+        "sha256": "983a469ee1dfac4059554cfe0f151ed586514c8469a09ec878358321fa999cbf",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/no-context-vector-receipt.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/split-native-output.json": {
+        "sha256": "f4d8793f14968f12ec67bbf8ec945ae9e7705477c84f3cbb50ceb12ac5d53640",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/split-native-output.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/split-native-vector-receipt.json": {
+        "sha256": "3a926f288641a3e41daea1992b70e327cb937842a8ba64f6fb38f7140b6e9804",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/split-native-vector-receipt.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/case-row.json": {
+        "sha256": "bbddd79a96be3d5c549c66d8fa14dabf7a1081706109c306e7a574b2806ffdd3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/case-row.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/native-output.json": {
+        "sha256": "b794c5a1ef4f360c27e294fc41a3f149a69b2a0b7c5612c4f9d6ddb3107fb810",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/native-output.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/native-vector-receipt.json": {
+        "sha256": "c567d75f3dad689ffd09a4c03a97efd3b9533d5d263198929fd430556fde4ef4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/native-vector-receipt.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/no-context-output.json": {
+        "sha256": "5b26f570ae144722f31a73d6fc39c66b59ff154c95bf51efff12ae6a90350969",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/no-context-output.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/no-context-vector-receipt.json": {
+        "sha256": "848a6441b321738a292db7424d0223b6e7b8c6f10757d03952a6e25f6ab8b177",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/no-context-vector-receipt.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/split-native-output.json": {
+        "sha256": "8e3e7abb7f3cbdbadb5db6a9d69b8ad099f741633ac9bbb63b625abf8c8725e1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/split-native-output.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/split-native-vector-receipt.json": {
+        "sha256": "aa7c1da2795cbde558b39dbb3823df3bfd928c721c893829541b604407526146",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/split-native-vector-receipt.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/case-row.json": {
+        "sha256": "cb760bfbea672bc535fc9a05f224caacdbc8766b3d7cb4d5a24219e8842839b0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/case-row.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/native-output.json": {
+        "sha256": "361fb08dee77c01f9bfc3b08682063ed5fa31715f46b97bde28d654b8c6ea777",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/native-output.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/native-vector-receipt.json": {
+        "sha256": "e430c2ae28dfb9c7684d1c080d6002968b857ff82ef7a9d41c9a3bfef39f9429",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/native-vector-receipt.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/no-context-output.json": {
+        "sha256": "c776584e8b60a8df9d59e34bd1dea54a1d28408f9efd1040686db9bfa8ce19b7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/no-context-output.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/no-context-vector-receipt.json": {
+        "sha256": "310ba98266e7716f09d699610fee6f800dd9f95997cde44e1252cf050e777db9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/no-context-vector-receipt.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/split-native-output.json": {
+        "sha256": "7a7316138fb4b68611e7b6596b1c3c98867e055780870fd175356ee2c21073c2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/split-native-output.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/split-native-vector-receipt.json": {
+        "sha256": "c4ae25b4b03b0417b6116969cf0704b18a4196966740c4c9ed02ed02d95b6bcf",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/split-native-vector-receipt.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/case-row.json": {
+        "sha256": "8e2301904518e424093feb747717d4cdcefb4ba36ef2ea0a79c227618b25ccfd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/case-row.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/native-output.json": {
+        "sha256": "6078a2f25d495d98e1d7d23ae64427431420c0416c60c4d81f38314bd1828c28",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/native-output.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/native-vector-receipt.json": {
+        "sha256": "5b4d9913d6f6a2da40024d8a91619a6f5bbe4dc32351e527a605fc7378994461",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/native-vector-receipt.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/no-context-output.json": {
+        "sha256": "fa2b588b6c5aa3826af3614d04309f25e812323daa165be31f4fb2c4b37a5ce2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/no-context-output.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/no-context-vector-receipt.json": {
+        "sha256": "ca7a63e1dd5208c4c83ff7d2c9d77ff2c0ba01f01aa6cf447bb0d5f9c72c6c3d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/no-context-vector-receipt.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/split-native-output.json": {
+        "sha256": "8951fa3031b6fdda5a6be504c3a1667927821e2c6c2393b23178caf0ec58de03",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/split-native-output.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/split-native-vector-receipt.json": {
+        "sha256": "284ce2363003f98d833a5b94d0eabee1784db16e90d7569c4ce0140864b91187",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/split-native-vector-receipt.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/case-row.json": {
+        "sha256": "8b1e7f8a5bbaa3e5e4a4b129301a77961963e27279d7769c06cf2b529bd6fe2f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/case-row.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/native-output.json": {
+        "sha256": "07f514395ea0cbe39116247efd71e596d0d15f78086078c1ff3ea7f9be3f80ab",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/native-output.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/native-vector-receipt.json": {
+        "sha256": "904a7a78e3a3ff8dbbf72a5d861d45a75ce303a6aa20d48cc4cad003f0d9e150",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/native-vector-receipt.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/no-context-output.json": {
+        "sha256": "d2a0e23696eda50ee0307eb73585eb7bf0fab277596acfe370b0b14a731f6e29",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/no-context-output.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/no-context-vector-receipt.json": {
+        "sha256": "7890f8a5502fc99ec4d4882e5249d64c7204d1d7d58ce5673522051c6a977900",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/no-context-vector-receipt.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/split-native-output.json": {
+        "sha256": "8c4b382fc706f55686ec88090455facf586adc0be80b55d658679e1dfd28775b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/split-native-output.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/split-native-vector-receipt.json": {
+        "sha256": "d58ff599daf432f8372b066cebb606ba86b99ef7c71c450aabda5b0adcc53c68",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/split-native-vector-receipt.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/case-row.json": {
+        "sha256": "bf1822293b7c7541c320ef856738dff9f58fd100c54983c59a44b64bc21888bd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/case-row.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/native-output.json": {
+        "sha256": "39dfae10f414cfeb73a62d9d65b081f3fb3850a88dca39d9140ef1cce51a838c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/native-output.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/native-vector-receipt.json": {
+        "sha256": "a009a119929f97fdf45cfa5cdfaa41ebaa02c05fbfdea54b556d0267a1f40494",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/native-vector-receipt.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/no-context-output.json": {
+        "sha256": "002a26fe2b37030c89b49d1798bdaf3cabfb828762d2c4b184f2132bc782e10e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/no-context-output.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/no-context-vector-receipt.json": {
+        "sha256": "6e36edf7899d99c3d52600013de916fc869bcba4c31ab7c4c35314bdf0eddaf2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/no-context-vector-receipt.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/split-native-output.json": {
+        "sha256": "b4e3993ae6fad1a862d40040e7ef645815bf25c286738ec61b34079c29a22c36",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/split-native-output.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/split-native-vector-receipt.json": {
+        "sha256": "440f13898d47fbd463201bc7fcaa099a84f14c46d650135c4b5e4f790dc89d7c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/split-native-vector-receipt.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/case-row.json": {
+        "sha256": "39d878e1146a1405887f39fbd394a736496bf5da49f1023774b96d6a830300c0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/case-row.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/native-output.json": {
+        "sha256": "677981bcd52b07515d7654f56c644dbd9321e01967a9894ed9a204b22c23bd51",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/native-output.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/native-vector-receipt.json": {
+        "sha256": "17eca2c1ea47e66577aa3e04bc84b56399981a2888b6c490fd08e766f3212d97",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/native-vector-receipt.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/no-context-output.json": {
+        "sha256": "f9e80137bf442b021e8e749703eb542203154a12bbcf627c0641190d5a366659",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/no-context-output.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/no-context-vector-receipt.json": {
+        "sha256": "9d59547b8ef1b63569f1acc3940e557936ae9ae4f9819c066b88b234ce69487a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/no-context-vector-receipt.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/split-native-output.json": {
+        "sha256": "ff1de862bcc9197aa00428ddfa0795f6819834580d374a6af3a34f5dbbdb2df4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/split-native-output.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/split-native-vector-receipt.json": {
+        "sha256": "6708dac7a6f3d95bc20f355c5879603b9183f0a63467425bb99087077c1e7988",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/split-native-vector-receipt.json"
+      },
+      "result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/case-row.json": {
+        "sha256": "909fcfec5be272c567643a47baead183419450b74c4790f724d6e53434cb320d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/case-row.json"
+      },
+      "result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/native-output.json": {
+        "sha256": "6489cea7dfafbae74daf32ff6990282c7f8e34ee1609a07c45c690112fc2e7a5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/native-output.json"
+      },
+      "result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/native-vector-receipt.json": {
+        "sha256": "03799effff7e2933b6b9dc08046d9c9d40dc42f3c21302b774f83b385faccb5e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/native-vector-receipt.json"
+      },
+      "result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/no-context-output.json": {
+        "sha256": "288d07b728d15d865e4c9de4a89d6b5b94696f6bce9b0ec7bf8be0ad7f2fdc14",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/no-context-output.json"
+      },
+      "result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/no-context-vector-receipt.json": {
+        "sha256": "aa92404b52cbbf689eec078562bc0d7bbc7e459a6a31314a433dc9f73c240883",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/no-context-vector-receipt.json"
+      },
+      "result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/split-native-output.json": {
+        "sha256": "bea54004c369bfbd871e530f5ac0781eede47d545b3aac74421d633822fdf4ba",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/split-native-output.json"
+      },
+      "result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/split-native-vector-receipt.json": {
+        "sha256": "d58e8ffbb963f21a129af086792ae6c2a32e36bf962dfd7037d6019bffadaf5e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/b3b487c1365ba80f3b0892ae43435c9f5e4d28ff6f2ab6c3f6a4a30d668d2439/split-native-vector-receipt.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/case-row.json": {
+        "sha256": "93d5667d588ae32551924de52116b14ba200d95b4593c5679f22dafbc28d92f2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/case-row.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/native-output.json": {
+        "sha256": "d68789473cef096f48a78e6426dbce4a234e88504998ccad12d64262ce3de3cd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/native-output.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/native-vector-receipt.json": {
+        "sha256": "f17d1623f238afae1ad60a26132e286a0668a22bc5c9f375fdd411d868fca6e5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/native-vector-receipt.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/no-context-output.json": {
+        "sha256": "c833b9fce5196d3d0686a9e14d4fed55d4225acf8ee2ed2d74c2e94f93072566",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/no-context-output.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/no-context-vector-receipt.json": {
+        "sha256": "56d7a930dbd108db47ff931245e1f2ff5619216071749eff4fd7187d57a785b7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/no-context-vector-receipt.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/split-native-output.json": {
+        "sha256": "918b90866a23c9faa1845206c4ae7d4a2b3cbc06bf80d928b754a5908014f285",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/split-native-output.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/split-native-vector-receipt.json": {
+        "sha256": "cede3645b8de70b0c6955e8b9669bbecfc6d6fbd62aba4385501f4ed4eb92b36",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/split-native-vector-receipt.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/case-row.json": {
+        "sha256": "c2b0ec6f6c3f8f57173b2db0212e832968aaec7b839e0721373e0f55fa874278",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/case-row.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/native-output.json": {
+        "sha256": "3b91e58be21d715608ffba74cc88a97af854bce253db9d6d2167aa23c5c6551c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/native-output.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/native-vector-receipt.json": {
+        "sha256": "f235dff5c9b29596ef55b31bab541faa69038319189cfc69e651563aee510b88",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/native-vector-receipt.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/no-context-output.json": {
+        "sha256": "233b526a1e675a847bbd66ea0c4dad53d33c6cb7c286cb2ef9100af810271505",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/no-context-output.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/no-context-vector-receipt.json": {
+        "sha256": "4f3f77132b87a0f913bc5c23222182e2fe477b51567d18725dbb96e8d98bbf86",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/no-context-vector-receipt.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/split-native-output.json": {
+        "sha256": "0a4a108faf1afdbf5592d4403a09329f1b13d16b5b4721a363e0c14ed1aea886",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/split-native-output.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/split-native-vector-receipt.json": {
+        "sha256": "fcd7d19742ab89c5f8a89bdefb2ef3abe9b1afbf0fb293533adfb5c245f2a785",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/split-native-vector-receipt.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/case-row.json": {
+        "sha256": "1f1042144cfd4f06da24bfa40d9d29e113345fe86876392129a4bade82272230",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/case-row.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/native-output.json": {
+        "sha256": "d591dc43968cacef5c7c2ff09e3b31bca72861d7c313d734aed786244aca814c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/native-output.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/native-vector-receipt.json": {
+        "sha256": "140d6b237a3cb9f255af241660965fe8f9e3a840fb10b1e69481ed1ebaa6675c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/native-vector-receipt.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/no-context-output.json": {
+        "sha256": "3451984221661fc9d830ccf3ceea69eb1ced10acb180760f1b50642836ab0c98",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/no-context-output.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/no-context-vector-receipt.json": {
+        "sha256": "448b842aed3f0234c8afc99cc195c1d373367d7c53743cb37cea1bcad12364f2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/no-context-vector-receipt.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/split-native-output.json": {
+        "sha256": "d4c45e0dac8d51014755b9680c259117e7e96cad298625104a7b48c4e5741c45",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/split-native-output.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/split-native-vector-receipt.json": {
+        "sha256": "74341abf18614d2ed36f33243f9039b12df6eed6e594d9daa993bbbebf65ef87",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/split-native-vector-receipt.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/case-row.json": {
+        "sha256": "d776a06c68a846864dc1be5c6f1f8c71042d559de083cb67726f671531c2e8a4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/case-row.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/native-output.json": {
+        "sha256": "d98c09569b09100430c9c044fbe8ad39e195a0b3040bf913e60e5ac39f313108",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/native-output.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/native-vector-receipt.json": {
+        "sha256": "5ed95eded3ae5f6c1a6776b8648fc342cb54d9ad3ffdfbb3008096ddaeb3cd75",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/native-vector-receipt.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/no-context-output.json": {
+        "sha256": "98432bf7a05e74026f793758eb13a4c77db5a4ed677f712f58f94b9e58f52e50",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/no-context-output.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/no-context-vector-receipt.json": {
+        "sha256": "3359e82a520a679baff7286fe460cbc6f2bbbb0f13c4136d022f87a05026c860",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/no-context-vector-receipt.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/split-native-output.json": {
+        "sha256": "2f7dbe640c664ff60c74115251634b0322e3239dc3f526de2238e89e921262bd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/split-native-output.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/split-native-vector-receipt.json": {
+        "sha256": "095669ada1355320a7588c8217aa8d5cb1502747db1f70f5975319a2369234c1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/split-native-vector-receipt.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/case-row.json": {
+        "sha256": "bf68ba06b9df6b91a6997133f6340fbb6ece49768bc1b2e211ca4bfba59b822b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/case-row.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/native-output.json": {
+        "sha256": "2de3f4a4f19ba72c79c04a9f932e991718f7a348e511bb2faebbb00d2612d57a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/native-output.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/native-vector-receipt.json": {
+        "sha256": "1d665d96eaa6af9d5c47f88bd5d4045210c4cf0b53793ecb733fa4ab777bb3b2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/native-vector-receipt.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/no-context-output.json": {
+        "sha256": "f19dd6556ff5e222ff18cddbf564a818b0cc0d224d2f28c64b53916926ebe0c8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/no-context-output.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/no-context-vector-receipt.json": {
+        "sha256": "29cf0fb94cf6129fdd2d264c1cc62c4307a962516717896561a7846668065e07",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/no-context-vector-receipt.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/split-native-output.json": {
+        "sha256": "629bfb0651774d5f6ae7cf316d5bde36606349c78a3037f832dd2f5300407172",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/split-native-output.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/split-native-vector-receipt.json": {
+        "sha256": "8ac11dc2fb6e84204cf1d5214729cbfa68761bea36a5356cafce13d8cd518b6e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/split-native-vector-receipt.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/case-row.json": {
+        "sha256": "b895fd0ed59dfe54e7aff8ba5ed37c4a07736bfd04f4958cacdb4546be89819f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/case-row.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/native-output.json": {
+        "sha256": "91d9bffa750789a8b81dd39de44bc321ae784ca3735909b6585f9d6d386b2f2e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/native-output.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/native-vector-receipt.json": {
+        "sha256": "331009bee3a252701423a671dae87575e2ef163e00af49826ce6f26d63a9cc7a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/native-vector-receipt.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/no-context-output.json": {
+        "sha256": "cb6f6a760f5dcdc7fa68a0bde1d1c1ce7871a883e434adaa5d24787e7f447876",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/no-context-output.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/no-context-vector-receipt.json": {
+        "sha256": "27c136ae65d9261207834e3c2e3e55e432161731b70e797e5328fb094e382458",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/no-context-vector-receipt.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/split-native-output.json": {
+        "sha256": "e6444e0102fce1b7fc2f873dd552e8eb00fd2c7fd24c60b808bf9036a061c582",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/split-native-output.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/split-native-vector-receipt.json": {
+        "sha256": "9a1d18ee3ce46f41967ed9efa1cea022a474d6550117df3b55581f54641aa2e3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/split-native-vector-receipt.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/case-row.json": {
+        "sha256": "558655af1f82285b7a6b107444767705439ed5f5a19699989a73bd633b497899",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/case-row.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/native-output.json": {
+        "sha256": "7b16cb11e47e6fe2ab4b3f8b57dc0e891e602e761aae6c7f540bd130c326617a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/native-output.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/native-vector-receipt.json": {
+        "sha256": "7c0fc89ef00f31ad8fd36fc7bd0dd568b205b92cbb4c82c646dc06f1023ca263",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/native-vector-receipt.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/no-context-output.json": {
+        "sha256": "63a6d09cd224377a654dd85d68cb82c533fb9ca8e54feaa44d69a297e5b37c46",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/no-context-output.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/no-context-vector-receipt.json": {
+        "sha256": "43e53322d7bbc3aa5fd4cfbc9c718fd931970a37b825f45744ac70f6acf0262d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/no-context-vector-receipt.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/split-native-output.json": {
+        "sha256": "e629762abf00b98cad0836c28925bb4aea969366b6e4c01c45d152d98c73a308",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/split-native-output.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/split-native-vector-receipt.json": {
+        "sha256": "54d76dc6d27ececeb628efefd24441b1f2f810fbb2b6e7959dd16561e3a4d2e7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/split-native-vector-receipt.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/case-row.json": {
+        "sha256": "24a66881047a5d7193a003867b16f7467f5c49b58c668ba024c30cebe118983e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/case-row.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/native-output.json": {
+        "sha256": "accbdad111a110736335dfb019d21f2dd167e1a7871e4596b5983731284e50e2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/native-output.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/native-vector-receipt.json": {
+        "sha256": "1c214b0ab3c67fddeef1dddc6388758aee40632ed2736f40fc987cd18629b7b3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/native-vector-receipt.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/no-context-output.json": {
+        "sha256": "56f9768f84f982f609045fbe251fce8097a238313491eb6e0404bec46a7ebed2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/no-context-output.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/no-context-vector-receipt.json": {
+        "sha256": "43e53322d7bbc3aa5fd4cfbc9c718fd931970a37b825f45744ac70f6acf0262d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/no-context-vector-receipt.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/split-native-output.json": {
+        "sha256": "a9ff2380a1a2bb31500b8bf229bd522096f879d7380c075db3f077dde4630dec",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/split-native-output.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/split-native-vector-receipt.json": {
+        "sha256": "9bba3586e04ea92aa92e7ff3e531662716521ec3d87398faa7b5eadb61d7054e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/split-native-vector-receipt.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/case-row.json": {
+        "sha256": "42a500d8a162585b22d2813265c8354b07c79ac654f1dff1f96382ad63bb767c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/case-row.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/native-output.json": {
+        "sha256": "972e235cf0a775701c77447889422a0364481e17573c76f6bc5ba6238c6fe01e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/native-output.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/native-vector-receipt.json": {
+        "sha256": "f95e47a63cd42d1a6d52166730aa7bd14dcd1a912b984dc2498d2aaa717c938b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/native-vector-receipt.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/no-context-output.json": {
+        "sha256": "9846bd84c7e69d4d41ce354098d08df0cf40a14d1be46cc3c26d38df2b812050",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/no-context-output.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/no-context-vector-receipt.json": {
+        "sha256": "1450b9f2fa6a24c5f6f3f4b4f9ed947386b8f148593675a9631aeb0397caf007",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/no-context-vector-receipt.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/split-native-output.json": {
+        "sha256": "5bafe71d072e5e20be3bd2e81b2c169202717cae26eae84223f3a815e20d3457",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/split-native-output.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/split-native-vector-receipt.json": {
+        "sha256": "17e6e0aefe1755fb4dc11d89a1248a203cab978de75c5275027db18a92ee377a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/split-native-vector-receipt.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/case-row.json": {
+        "sha256": "74e01f30517965d3e6f06454c84fce92ca07d839884faa4790169b78ee48ebae",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/case-row.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/native-output.json": {
+        "sha256": "bb0e4d981a98a8e3cfc5c94d3f15b12d42c96e0f9ac30b4c4ec74a2c7025cf5e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/native-output.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/native-vector-receipt.json": {
+        "sha256": "244686db942ca47289abb1668f7739bfaf2cbd07fddadb8e7abc2221ff3cacee",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/native-vector-receipt.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/no-context-output.json": {
+        "sha256": "a0af8cf8f23dda020fa0eb571d92376eda46315d88fbac94c8c4314d7c000e40",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/no-context-output.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/no-context-vector-receipt.json": {
+        "sha256": "222c4c488d20a4ea0b8f69ead529d20be66e20eba291a84323766311861137b5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/no-context-vector-receipt.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/split-native-output.json": {
+        "sha256": "b5225c9e7d9f203681b0da66d2ff543c85cf112cdb01c92a2120a061543c5175",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/split-native-output.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/split-native-vector-receipt.json": {
+        "sha256": "54241a6fa4bb125530005547cfcd2d751ce738c12b25a88e375808eac00e4802",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/split-native-vector-receipt.json"
+      },
+      "result/panel/dev-summary.json": {
+        "sha256": "05b5a7686711e1a7f70393e3044d78096a8ead5357ffe2e481f34e1ff9ca29ab",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/dev-summary.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/case-row.json": {
+        "sha256": "397e3bb6c6ded2178e05d621e01523893a90aed0a632b1ae2d627adc000a4fb6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/case-row.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/native-output.json": {
+        "sha256": "a11a9bd7f00e4a797585061c418d9952d2bc5a1d1a1d64aaac146f4225dc0fc5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/native-output.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/native-vector-receipt.json": {
+        "sha256": "9bc9eead016b23f17e77d41f27185101e4e23871d37583fba708c8cbf941107d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/native-vector-receipt.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/no-context-output.json": {
+        "sha256": "d3644b583eedc3dcdc1d5d06efdb14333fc54879d3ec274e01b33208590629d5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/no-context-output.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/no-context-vector-receipt.json": {
+        "sha256": "aa92404b52cbbf689eec078562bc0d7bbc7e459a6a31314a433dc9f73c240883",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/no-context-vector-receipt.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/split-native-output.json": {
+        "sha256": "c27c19884964ceaf3f0c80e61fe75b60e423e9861b009e5604f6e0f50d3894a6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/split-native-output.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/split-native-vector-receipt.json": {
+        "sha256": "d9aa65f05bc002e2ca376771e20128b1109a56249db32db83cb5529d7c6edea3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/split-native-vector-receipt.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/case-row.json": {
+        "sha256": "1a63bee2daa5bf7edb5a58c22f60ecfeb81c5bc450e8c6596e179abc8b98c8b3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/case-row.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/native-output.json": {
+        "sha256": "7a52ec7a19a097f3fff49b3210489aa39154e765b28277b3c02c8e59f7120d12",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/native-output.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/native-vector-receipt.json": {
+        "sha256": "a1b72d6b19974f3b8a60d54e0a900eea5474cd1cad0cfdff325d04e869f476a3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/native-vector-receipt.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/no-context-output.json": {
+        "sha256": "355010e46abfab7ad6e62f2c77afa86866ff2d43209357af59141b8b5fbba801",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/no-context-output.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/no-context-vector-receipt.json": {
+        "sha256": "4f3f77132b87a0f913bc5c23222182e2fe477b51567d18725dbb96e8d98bbf86",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/no-context-vector-receipt.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/split-native-output.json": {
+        "sha256": "72b21c2187c0aed91c2250e36919efb04922c04b8b770480dfbac027310c8a09",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/split-native-output.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/split-native-vector-receipt.json": {
+        "sha256": "e4ce48b70ab261b56425b1d79095ede3a7ecce0f06adcace50442835dd94ec9c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/split-native-vector-receipt.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/case-row.json": {
+        "sha256": "2bcbd3aeac283e207ffc7fabeef6898113f2d8a7c0bfb0e6fd82ed91003358e8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/case-row.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/native-output.json": {
+        "sha256": "f6153ac3e57e0a9e23109a43d4320359f44144df33a8f5c6d15d0419a3afb9da",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/native-output.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/native-vector-receipt.json": {
+        "sha256": "6fb68b2fc1b3642f61f4a248ba8af4765e2574682813d7f4952de1bdf69284e5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/native-vector-receipt.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/no-context-output.json": {
+        "sha256": "faf017271dfb5abf1498b4fa134096d73c50ba992dc1d92b81c601ec08b2adfe",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/no-context-output.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/no-context-vector-receipt.json": {
+        "sha256": "ca7a63e1dd5208c4c83ff7d2c9d77ff2c0ba01f01aa6cf447bb0d5f9c72c6c3d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/no-context-vector-receipt.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/split-native-output.json": {
+        "sha256": "3a1bc9d77ac8157208b8971aa91c22909a9ac49d541388c366eeacea7fd6cd14",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/split-native-output.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/split-native-vector-receipt.json": {
+        "sha256": "94336d4f4132039b488d743edfbcecd40495a92c4b8b96247f3de2af75457270",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/split-native-vector-receipt.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/case-row.json": {
+        "sha256": "8a39138eb6433deb7d1d331dd4b97d7606266aa4bee3be089cda96b2ddc775ba",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/case-row.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/native-output.json": {
+        "sha256": "f025c1a64d0b0ba565a2fcd1d80fc1fa65647cd5646302f7d52a9d2e2efd9a10",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/native-output.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/native-vector-receipt.json": {
+        "sha256": "b56ea7f708120e4a0079a697a29bc99ddf69095d7bdb37465e26332c79416b6e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/native-vector-receipt.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/no-context-output.json": {
+        "sha256": "05e2c3d42b407f9811a3b0e91c6ad5450bd61707cf61c0b51dfbfc42502227bd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/no-context-output.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/no-context-vector-receipt.json": {
+        "sha256": "e5cb3d0789295be301b3cd64e26f2709250d89d686a6c12ba986c0604ddf225e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/no-context-vector-receipt.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/split-native-output.json": {
+        "sha256": "8aa5ae4e7a282a6cc67981746dae2f6d78ad1bfcfd65abfe3642ed778286184e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/split-native-output.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/split-native-vector-receipt.json": {
+        "sha256": "c18c4b589c2d129d175b578d27add02a4f3cbfd9818c34b4a04a897bca305132",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/split-native-vector-receipt.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/case-row.json": {
+        "sha256": "66dcab3e665052d7bb1c1a0efad39c64f8305b6b7492ea25df4e08cf34b13301",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/case-row.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/native-output.json": {
+        "sha256": "47b85a5dca377e4204c097355b6f7d75729df9c76415c43a44bd14f88fc94204",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/native-output.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/native-vector-receipt.json": {
+        "sha256": "d06da9a161777ae13e150c1408a1dc80e41aa73bc5d575660ed888371b584d49",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/native-vector-receipt.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/no-context-output.json": {
+        "sha256": "9ff66f9bd46591fe400ae0d0ca816b4e115ba0af5ebad3fae2af705d3234f32d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/no-context-output.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/no-context-vector-receipt.json": {
+        "sha256": "e579c7b06f8cd7457210c2942a0e0507b9747edb8f43761688abb57bfabc9f0f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/no-context-vector-receipt.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/split-native-output.json": {
+        "sha256": "61785ac423e2fa27300711850bd06a41b18e06db32cbd15000b1baa9e3d0cd65",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/split-native-output.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/split-native-vector-receipt.json": {
+        "sha256": "076eaeefa3eaba88a46a848b4b6254f86d709d86bce9024606fd66678fcee3d8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/split-native-vector-receipt.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/case-row.json": {
+        "sha256": "535057c237dd24b013262ee8c3f18799e88ac78e914e546002ada1d30b05fdef",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/case-row.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/native-output.json": {
+        "sha256": "0a89eb133f92324fe5e92d767dadcd112c51fe53ee0a81e32e2154b9074beec1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/native-output.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/native-vector-receipt.json": {
+        "sha256": "ab72ace3c65896bdf585dbab1f9ccbe0d20fa253294b19eff77e17ecac312f1e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/native-vector-receipt.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/no-context-output.json": {
+        "sha256": "52ebaf563896697bde52b10f32686cdbb85fb55acc13aaf33ebe15133777d081",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/no-context-output.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/no-context-vector-receipt.json": {
+        "sha256": "448b842aed3f0234c8afc99cc195c1d373367d7c53743cb37cea1bcad12364f2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/no-context-vector-receipt.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/split-native-output.json": {
+        "sha256": "f393716b21d114d9e01eb55167f9e89acb05c4f93f05bd0eb045339ded0961f5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/split-native-output.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/split-native-vector-receipt.json": {
+        "sha256": "b35656f847c1e484e52df0d4f5a35b497d36fdd318ae53ce9b8d1ba587df49a2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/split-native-vector-receipt.json"
+      },
+      "result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/case-row.json": {
+        "sha256": "bdd22905a601d9700146bb1770c32224ddc82e90020d7d525046429aba3503aa",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/case-row.json"
+      },
+      "result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/native-output.json": {
+        "sha256": "cc3fa5c1d725777ec57d3841c58c4f3c53dbd0dfe44c9d0ff8a9f726f2020ce7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/native-output.json"
+      },
+      "result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/native-vector-receipt.json": {
+        "sha256": "c24358a58489ff34c676d6815c75c0a11d558395fb6f635953e0d0ada9c4accc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/native-vector-receipt.json"
+      },
+      "result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/no-context-output.json": {
+        "sha256": "fb2955464c66d17f3bc643ffc6a9b575d2530a0db3cc66ad0cbf13e6d3fc4dfa",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/no-context-output.json"
+      },
+      "result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/no-context-vector-receipt.json": {
+        "sha256": "3456c84d1a657270e77ede4f6219b7003789bd679831bf9be981839ca9ce8c9a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/no-context-vector-receipt.json"
+      },
+      "result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/split-native-output.json": {
+        "sha256": "c487c9a54cc827be093bc48d4262e2a76ffa6e1df22a13148974d13e60746d38",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/split-native-output.json"
+      },
+      "result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/split-native-vector-receipt.json": {
+        "sha256": "c8a526cb1e7e6db8a73fbf4de0997ee5ef431c28374ad245a512689ea99468f5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fd62b70583d2d9a74ac00a505cdaf2ab4e53e604f29804250b27f9ccce431276/split-native-vector-receipt.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/case-row.json": {
+        "sha256": "75a5607fcce89eb224ff8ac3edc718f42adf7d5c52dcd9b1734d5507bcbed5fe",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/case-row.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/native-output.json": {
+        "sha256": "c24cde08a9652fbf37dc8b80e33f87d661a4aa29f94c7dba809cea0e7b1497e1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/native-output.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/native-vector-receipt.json": {
+        "sha256": "1f4998f35d69d17c870d33d1fc124d9fbedd3709b2eaf40c0ae6412ac266d75c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/native-vector-receipt.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/no-context-output.json": {
+        "sha256": "c936002b85f5ad54b07b48c89576dec170a34f2424a1ea5bfe81b0a5384cb35d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/no-context-output.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/no-context-vector-receipt.json": {
+        "sha256": "9d59547b8ef1b63569f1acc3940e557936ae9ae4f9819c066b88b234ce69487a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/no-context-vector-receipt.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/split-native-output.json": {
+        "sha256": "7f7fb462b09cadbcd8e1ff92deabc6e5be6d9c334c0837dc03d07820060b695a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/split-native-output.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/split-native-vector-receipt.json": {
+        "sha256": "93e27f5fb257cb28d47c0c693a7c242d1ec96fb2e686322a5fd3171a97aef414",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/split-native-vector-receipt.json"
+      },
+      "result/panel/run-binding.json": {
+        "sha256": "8cf4c367b1f9a9922d2bbd35e8f62fc4403e67bc7d2f199743d40601db42a736",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/run-binding.json"
+      },
+      "result/panel/terminal.json": {
+        "sha256": "a3175fdcc2cba476d39f417d70525bc744f193bed9a44dadd07a7f3875cf4532",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/gpu-evidence-v002/status-20261014T090520452310Z/result/panel/terminal.json"
+      }
+    },
+    "worker.log": "ers.22.attention.v_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 572/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.attention_norm.weight]  \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 572/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.attention_norm.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 573/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.down_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 573/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.down_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 574/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.gate_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 574/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.gate_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 575/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.up_proj.weight]  \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 575/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.up_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 576/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.ffn_norm.weight]            \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 576/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.22.ffn_norm.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 577/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.k_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 577/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.k_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 578/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.o_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 578/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.o_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 579/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.q_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 579/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.q_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 580/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.v_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 580/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.v_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 581/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention_norm.weight]  \rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 581/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.attention_norm.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]  \rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]            \rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 537.76it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 147.35it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\nThe tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning\n{\"status\": \"completed\", \"mode\": \"gpu\", \"bindings_sha256\": \"0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939\", \"deployment_sha256\": \"0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec\", \"native_development_plan_sha256\": \"b704c456ad1bb1880017a3b41060545f209bfb14df17a8d201d9c8115e61a431\", \"models_loaded\": true, \"source_weights_loaded\": false, \"started\": 1791967592.3191526, \"manifest_sha256\": \"1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112\", \"native_dev_gates_passed\": false, \"finished\": 1791968080.3349895, \"scientific_transfer_success\": false}\n",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 83134, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py\", \"_worker\", \"--mode\", \"gpu\", \"--deployment-sha256\", \"0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec\", \"--binding\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json\", \"--binding-sha256\", \"0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939\", \"--output\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z/result\", \"--cpu-directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z\", \"--cpu-sha256\", \"262626bba59f837d405176e1f4f5a74ddb31d187bbdfc22d567a2c1e8bd5ddaf\"], \"mode\": \"gpu\", \"hard_wall_seconds\": 2700, \"max_group_rss_bytes\": 68719476736, \"started\": 1791967592.2733104, \"worker_pid\": 83135, \"worker_pgid\": 83135, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 27882737664, \"elapsed_seconds\": 488.8568835409824, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

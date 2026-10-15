@@ -1,0 +1,17 @@
+{
+  "status": "complete",
+  "limits": {
+    "cpus": 2,
+    "rss_bytes": 8589934592,
+    "address_space_bytes": 8589934592,
+    "output_disk_bytes": 8589934592,
+    "wall_seconds": 3600,
+    "finalization_reserve_seconds": 120
+  },
+  "final_split_created": false,
+  "model_cases_emitted": false,
+  "started_at": "2026-10-14T07:30:51.184207+00:00",
+  "worker_pid": 79577,
+  "returncode": 0,
+  "elapsed_seconds": 1310.1191591169918
+}

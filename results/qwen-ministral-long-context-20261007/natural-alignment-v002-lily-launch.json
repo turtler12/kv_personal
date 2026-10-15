@@ -1,0 +1,36 @@
+{
+  "pid": 72998,
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/natural-alignment-v002/verify_natural_alignment.py",
+    "--bundle",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/natural-data-v001",
+    "--source-dir",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/src-v005",
+    "--deployment-manifest",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/src-v005/deployment.json",
+    "--deployment-manifest-sha256",
+    "43005b47196085ee831c23c55e53457e0a20dd6800d4f387783fe6def2223181",
+    "--prior-audit",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/natural-audit-v001/verification.json",
+    "--prior-audit-sha256",
+    "7ab4a4a5648f07dadd8b114363a2329eca9072a87953cb99d4ad05108bc3f6ef",
+    "--source",
+    "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "--target",
+    "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+    "--baseline-tokenization",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/src-v004/tokenization.py",
+    "--output",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/natural-alignment-v002/verification.json"
+  ],
+  "helper_sha256": "4ef143aaf527abea5f08643021190c99fb86b7dd3ccd008fa039707f8546a8a5",
+  "bindings": {
+    "/home/ubuntu/qwen-ministral-long-context-20261007/src-v005/deployment.json": "43005b47196085ee831c23c55e53457e0a20dd6800d4f387783fe6def2223181",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/natural-audit-v001/verification.json": "7ab4a4a5648f07dadd8b114363a2329eca9072a87953cb99d4ad05108bc3f6ef"
+  },
+  "time": 1791947107.694962,
+  "gpu_work": false,
+  "stage": "cpu-audit-started"
+}

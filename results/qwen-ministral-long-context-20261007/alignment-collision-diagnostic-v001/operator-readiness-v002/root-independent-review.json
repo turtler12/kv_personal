@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-14T18:38:40.312982+00:00",
+  "reviewer": "root-independent",
+  "status": "ready for immutable deployment and fresh CPU preflight",
+  "deployment_sha256": "1e6b227842a35391c26e54a4c78ddcac7a0ce12dc6b341a429cc034d1dc7fb02",
+  "archive_sha256": "0a71cbba6c4681af26861ca732cc282ccdab46b3ef703b0597dfee6ec7d1c007",
+  "entry_sha256": "85f5279ee94f67c47e03849264098ba9f182f1636002b5b3e8214bf3ebb6c557",
+  "core_sha256": "af11276425bf625022c937a5f5a70b4c28709939bd536f990db06a8c04eced7b",
+  "core_diff": "remove only redundant saved means_fp32; retain native rows/BF16means; averaging/assignment unchanged",
+  "operator_diff": "new immutable version/core hash plus exact CPU geometry/artifact estimate; reject before targetload and recheck onGPU",
+  "required_tensors_bytes": 10952048640,
+  "with_2GiB_reserve": 13099532288,
+  "artifact_limit_bytes": 17179869184,
+  "tests": {
+    "combined_passed": 48
+  },
+  "old_attempt": "preserved terminalexit-15;partialoutcomesnotused",
+  "gates_changed": false,
+  "scientific_success": false
+}

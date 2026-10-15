@@ -1,0 +1,158 @@
+{
+  "action": "status",
+  "stamp": "20261014T155607567211Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z",
+    "time": "2026-10-14T15:56:08.632017+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "263b58ee11f9a1ca670cca617a010f706314f4bd8b1c77bdca9ba38668de0d02",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/launch-receipt.json"
+      },
+      "result/dev-step-00000-cases.jsonl": {
+        "sha256": "79a0d2f80dc9552b5018484ce24cbcd9d521d064b45ffff0575e8f5c80b63215",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00000-cases.jsonl"
+      },
+      "result/dev-step-00000-rows.jsonl": {
+        "sha256": "c555e14455e7552e8a75faf6ace7589158c64649cf081a0550e102dbe943bead",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00000-rows.jsonl"
+      },
+      "result/dev-step-00000-summary.json": {
+        "sha256": "8c01c8297caee5eecf77f5a581a6778b336554fa2ecc64770a140196e732b80d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00000-summary.json"
+      },
+      "result/dev-step-00032-cases.jsonl": {
+        "sha256": "79a0d2f80dc9552b5018484ce24cbcd9d521d064b45ffff0575e8f5c80b63215",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00032-cases.jsonl"
+      },
+      "result/dev-step-00032-rows.jsonl": {
+        "sha256": "b9e0b81c0f03ca7560aa993bc569e0b754159010b180a539ddcac24b001a8898",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00032-rows.jsonl"
+      },
+      "result/dev-step-00032-summary.json": {
+        "sha256": "472ceabf97cb1450615c746d7fb95fa679fd2d9ebc96e392fcb7bb04a669e04e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00032-summary.json"
+      },
+      "result/dev-step-00064-cases.jsonl": {
+        "sha256": "79a0d2f80dc9552b5018484ce24cbcd9d521d064b45ffff0575e8f5c80b63215",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00064-cases.jsonl"
+      },
+      "result/dev-step-00064-rows.jsonl": {
+        "sha256": "83183f8878b41e3a1793a84fddd105f5f2d0b9626ff42ec61b1ffe51beb76801",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00064-rows.jsonl"
+      },
+      "result/dev-step-00064-summary.json": {
+        "sha256": "6065d92c4a5eab3969e6dd1ef7ef7a15f3f9e2505cac632cf79360e92898b1c0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00064-summary.json"
+      },
+      "result/dev-step-00096-cases.jsonl": {
+        "sha256": "79a0d2f80dc9552b5018484ce24cbcd9d521d064b45ffff0575e8f5c80b63215",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00096-cases.jsonl"
+      },
+      "result/dev-step-00096-rows.jsonl": {
+        "sha256": "24baf66f9218b0953940351672f1810fca942ce3f702eb077db7ad25ddb5cfda",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00096-rows.jsonl"
+      },
+      "result/dev-step-00096-summary.json": {
+        "sha256": "c2d1786e02be169dac1119867a23f17efd43d78e1867afaee31e5f711bb2772f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00096-summary.json"
+      },
+      "result/dev-step-00128-cases.jsonl": {
+        "sha256": "79a0d2f80dc9552b5018484ce24cbcd9d521d064b45ffff0575e8f5c80b63215",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00128-cases.jsonl"
+      },
+      "result/dev-step-00128-rows.jsonl": {
+        "sha256": "368a2a9dbd0b82cdb3e42f8d9232647964b9ada2a59315a78fedbba7d624538f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00128-rows.jsonl"
+      },
+      "result/dev-step-00128-summary.json": {
+        "sha256": "6bb54c542b4c41972d6df5615de7481a82bc7871cd9cf4608c53800b56678826",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/dev-step-00128-summary.json"
+      },
+      "result/manifest.json": {
+        "sha256": "4333d24a11c7a3ad998c4b410806bd04a634d4757c3cc7677eacdc6547f7ebd7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/manifest.json"
+      },
+      "result/norm-balance-probes.jsonl": {
+        "sha256": "af3bd8d0a5a4b13799a43967ef3c0c72d5ff82e5843f6e9fc1abcfcae2571ed4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/norm-balance-probes.jsonl"
+      },
+      "result/selection.json": {
+        "sha256": "144b60f7abdde1a9efbea5e610b614cd41d6aa7ce01067afc2c879286dc1706f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/selection.json"
+      },
+      "result/status.json": {
+        "sha256": "3231db8bd66f1738faa01d6330dc875136a77a1544cba410744ddd3290ffb990",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/status.json"
+      },
+      "result/step-00000.json": {
+        "sha256": "ea01f1a262fcf102d3fbcc19dc30311725505f63b6aab527213a250a6021d454",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/step-00000.json"
+      },
+      "result/step-00032.json": {
+        "sha256": "5af67d9037ad302e22bfae0530cf3b5cd9f529f67fbc1fd3d924ec6f474540ce",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/step-00032.json"
+      },
+      "result/step-00064.json": {
+        "sha256": "5f3266e2a81222d3a01c5f04fd86839ed219c72aedf452f3d08f5cde5d2ffd64",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/step-00064.json"
+      },
+      "result/step-00096.json": {
+        "sha256": "777c7886cd4cb8ef6019425487e5bde3c702bf2c83a7773b49f85db001edccb9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/step-00096.json"
+      },
+      "result/step-00128.json": {
+        "sha256": "75c0bd7aff29ded888ef5d84a4d35f5cc7574dc93a19dd9e3c06486426a7a46c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/step-00128.json"
+      },
+      "result/training.jsonl": {
+        "sha256": "c9f1e66eef5a8a835cb8de7b4b92253f78eaba5f72656a939fdf0e2810e917a9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/result/training.jsonl"
+      },
+      "supervisor-status.json": {
+        "sha256": "7d44d9db72f9c94065eb046842ce3e746f5a4b71600d1fa84c81f4af0bad8e4b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/supervisor-status.json"
+      },
+      "worker-receipt.json": {
+        "sha256": "5167ecc3fc5dc8b42cd5b08c5ceca9aa2f9c7af68ac63aeee073fc3705ddafc6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T155607567211Z/worker-receipt.json"
+      }
+    },
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 86024,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/operate_norm_balanced_v008_training_lily.py",
+        "_worker",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z",
+        "--stage",
+        "train",
+        "--deployment-sha256",
+        "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+        "--operator-sha256",
+        "905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52",
+        "--preflight-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 7200,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791990191.2210822,
+      "worker_pid": 86025,
+      "worker_pgid": 86025,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 29039525888,
+      "elapsed_seconds": 3136.684927214985,
+      "scientific_success": false
+    },
+    "worker.log": "er\": {\"mapper\": \"66a1448fa9a3e4f36d767512abb44ea971cacede60e79623c86bedde6e55bc5c\", \"configuration\": \"758b11de820a94545663ce2ae2a2bf7ffd2a280f9a9c32cb69100a736649a9f4\", \"gradients\": \"f3dd430e54aab5a5a1735a91c7d64f1a0f0ad6224b42c00571aac2a6cdb11461\", \"optimizer\": \"7e32de01b485b8ebc41649fb7865e5b069abc51c0a7d4a2bd9afaabc96d993c7\"}, \"probe_state_unchanged\": true, \"probe_gradients_released\": true}, \"behavior_loss\": 0.031026244163513184, \"frozen_lms\": {\"source\": {\"trainable_parameters\": 0, \"populated_gradients\": 0}, \"target\": {\"trainable_parameters\": 0, \"populated_gradients\": 0}}, \"training_schedule_step_index\": 127, \"execution\": \"training\"}\n{\"stage\": \"dev-step-00128\", \"completed\": 1, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00000-9A25FF07FC\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 2, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00001-5DC911E1BF\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 3, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00002-EB3CD3C570\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 4, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00003-4517866E66\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 5, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00004-DE0369C723\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 6, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00005-E564E5DADE\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 7, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00006-B55F4E8B0F\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 8, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00007-AE9DC0A6E0\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 9, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00008-A7BCE82A86\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 10, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00009-B7E1066E4D\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 11, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00010-9694BF45D8\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 12, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00011-F0029AA044\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 13, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00000-8FA00BBFBA\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 14, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00001-F6575F770E\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 15, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00002-48F8388855\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 16, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00003-D2D4AEC42E\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 17, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00004-80F46ECBCA\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 18, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00005-271812839E\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 19, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00006-8D39772998\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 20, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00007-C458D5C902\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 21, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00008-3C61391C9D\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 22, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00009-EA89D91427\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 23, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00010-A03E8917CF\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 24, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00011-FA78D13AFF\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 25, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00000-FE60B9FEED\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 26, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00001-D681C0F0B2\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 27, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00002-9CBD0AF5CF\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 28, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00003-FDC76E4CA6\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 29, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00004-014BFCC0B0\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 30, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00005-813B9E14C1\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 31, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00006-6A3AA7FDE4\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 32, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00007-8FA7710AA0\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 33, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00008-F2A1596F78\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 34, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00009-44E125DC8D\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00128\", \"completed\": 35, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00010-CA04EAFF63\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00128\", \"completed\": 36, \"total\": 36, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00011-A568845DEB\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"complete\", \"selected_step\": 128, \"checkpoint\": \"step-00128.pt\", \"result\": \"fixed endpoint development complete; fresh final still required\"}\n{\"stage\": \"train\", \"status\": \"complete\", \"deployment_sha256\": \"5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695\", \"operator_sha256\": \"905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52\", \"scientific_success\": false, \"endpoint\": {\"checkpoint\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00128.pt\", \"sha256\": \"6e85e41090a739e9159131b99bb0ffee66bc84b4852b7b7042e9e481f0ba9610\", \"selection\": {\"policy\": \"fixed-endpoint\", \"selected_step\": 128, \"checkpoint\": \"step-00128.pt\", \"final_set_used\": false, \"dev_outcomes_used_for_selection\": false}, \"updates\": 128}, \"prerequisites\": {\"preflight\": {\"directory\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z\", \"receipt_sha256\": \"6d940d99cdf56ac13b9ac90cc1656f3ad1b5a7583b713911899536212f78d7f5\"}, \"checkpoint\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-joint256-fresh-20261014T030119816768Z/result/best.pt\", \"checkpoint_sha256\": \"767e6b3afe4a5da4256241468e679f7feed5122e4f74cd887fa6718643df9b6a\"}}\n",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 86024, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/operate_norm_balanced_v008_training_lily.py\", \"_worker\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z\", \"--stage\", \"train\", \"--deployment-sha256\", \"5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695\", \"--operator-sha256\", \"905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52\", \"--preflight-directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z\"], \"mode\": \"gpu\", \"hard_wall_seconds\": 7200, \"max_group_rss_bytes\": 68719476736, \"started\": 1791990191.2210822, \"worker_pid\": 86025, \"worker_pgid\": 86025, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 29039525888, \"elapsed_seconds\": 3136.684927214985, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

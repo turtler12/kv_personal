@@ -1,0 +1,15 @@
+{
+  "time": "20261014T075552727147Z",
+  "independent_reviewer": "qwen64_readiness",
+  "root_tests": {
+    "passed": 31,
+    "seconds": 1.23,
+    "scope": "all12operator and19core tests"
+  },
+  "core_and_operator_review_passed": true,
+  "operator_sha256": "28fdea762fce314a9d43f727fe1b3495f5587451a5b9f06e61b97c75bc35860f",
+  "original_gates_changed": false,
+  "gpu_work_performed": false,
+  "limits": "1800s external wall/64GiB process-group sampledRSS; actual six-VJP memory feasibility unknown; no CUDA RLIMIT_AS",
+  "notes": "Independent reviewer inspected12operator tests and reran exact-GPU-identity check; root reran all31 tests."
+}

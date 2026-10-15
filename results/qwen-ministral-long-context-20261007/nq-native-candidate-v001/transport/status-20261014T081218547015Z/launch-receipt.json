@@ -1,0 +1,23 @@
+{
+  "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-20261014T081202094539Z",
+  "supervisor_pid": 81244,
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py",
+    "bind",
+    "--deployment-sha256",
+    "f3bcb22c2fbf5440fd0f2fdb3d6b63b3d6c8ffde13cf4f324716ed331ca25b1c",
+    "--asset-bindings",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/cpu-bindings.json",
+    "--asset-bindings-sha256",
+    "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+    "--manifest",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/manifest.json",
+    "--manifest-sha256",
+    "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+    "--output",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-20261014T081202094539Z/cpu-bindings.json"
+  ],
+  "cpu_only": true
+}

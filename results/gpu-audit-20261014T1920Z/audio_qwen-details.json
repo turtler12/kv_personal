@@ -1,0 +1,154 @@
+{
+  "utc": "2026-10-14T19:21:54.543724+00:00",
+  "sizes": {
+    "model-mesh-20260926": {
+      "exit": 0,
+      "output": "668K\t/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2/counterfactual-logit-diagnostic\n232K\t/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2/cuda-native-parity-plan-v1\n904K\t/home/ubuntu/model-mesh-20260926/research-evidence-v2-6ed321c2\n36K\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2/source-diagnostic-v1\n92K\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2/target-diagnostic-v2\n28K\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2/target-diagnostic-v1\n160K\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2\n54G\t/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v3\n576K\t/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v3\n3.0M\t/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2\n102M\t/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/repair-v2\n53G\t/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v2\n2.0M\t/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1\n53G\t/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/attempt-v1\n4.4M\t/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3\n159G\t/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1\n196K\t/home/ubuntu/model-mesh-20260926/uploads-20260928-approved\n1.5M\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1-receiver-spec-retry-v1/code-v1\n6.8M\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1-receiver-spec-retry-v1/attempt-v1\n8.4M\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1-receiver-spec-retry-v1\n154M\t/home/ubuntu/model-mesh-20260926/runtime/lib\n60K\t/home/ubuntu/model-mesh-20260926/runtime/bin\n4.0K\t/home/ubuntu/model-mesh-20260926/runtime/include\n154M\t/home/ubuntu/model-mesh-20260926/runtime\n25G\t/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/capture-v1\n960K\t/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/feasibility-source-contract-v2\n756K\t/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/feasibility-v1\n1.7G\t/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/training-v1\n786M\t/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1/evaluation-v1\n28G\t/home/ubuntu/model-mesh-20260926/olmo-granite-primary-capacity-v1\n11M\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-allocator42-v1\n25G\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/capture-recovered-endpoints-v1\n368K\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-diagnostic-v1\n11M\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-receipt-contract-v1\n11M\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-recompute-v1\n11M\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-v1\n11M\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-device-contract-v1\n11M\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/feasibility-bit-preserving-v1\n1.5G\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/paired-training-v1\n652K\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-cleanup-contract-v1\n904K\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/alpha-zero-bit-preserving-v1\n775M\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1/evaluation-v1\n27G\t/home/ubuntu/model-mesh-20260926/olmo-granite-two-source-gate-v1\n824K\t/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v2\n2.1M\t/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/attempt-v2\n812K\t/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/code-v1\n1.1M\t/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/cpu-v1\n44K\t/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/h100\n16K\t/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1/public-staging-v1\n4.8M\t/home/ubuntu/model-mesh-20260926/native-roster-preflight-v1\n7.2G\t/home/ubuntu/model-mesh-20260926/models/models--microsoft--Phi-3.5-mini-instruct\n14G\t/home/ubuntu/model-mesh-20260926/models/models--allenai--OLMo-2-1124-7B-Instruct\n16G\t/home/ubuntu/model-mesh-20260926/models/models--ibm-granite--granite-3.3-8b-instruct\n16K\t/home/ubuntu/model-mesh-20260926/models/.locks\n36G\t/home/ubuntu/model-mesh-20260926/models\n812G\t/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/capture-v1\n1.1G\t/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/training-v1\n772M\t/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1/evaluation-v1\n813G\t/home/ubuntu/model-mesh-20260926/olmo-granite-coverage-extension-v1\n25G\t/home/ubuntu/model-mesh-20260926/olmo-granite-cache-supervision-v1/capture-v1\n765M\t/home/ubuntu/model-mesh-20260926/olmo-granite-cache-supervision-v1/training-v1\n776M\t/home/ubuntu/model-mesh-20260926/olmo-granite-cache-supervision-v1/evaluation-v1\n27G\t/home/ubuntu/model-mesh-20260926/olmo-granite-cache-supervision-v1\n44M\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/code-v1\n18G\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1/attempt-v1\n18G\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v2-retry-v1\n172K\t/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/code-v1\n772M\t/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1/attempt-v1\n772M\t/home/ubuntu/model-mesh-20260926/olmo-granite-train-replay-v1\n44M\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/code-v1\n23G\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1/attempt-v1\n23G\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1-admission-retry-v1\n792K\t/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/code-v1\n1.3M\t/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1/attempt-v1\n2.1M\t/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-import-retry-v1\n768K\t/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-v1/code-v1\n864K\t/home/ubuntu/model-mesh-20260926/olmo-granite-extension-train-replay-v1\n224K\t/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/code-v1\n13G\t/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1/attempt-v1\n13G\t/home/ubuntu/model-mesh-20260926/olmo-granite-adapter-fit-v1\n44M\t/home/ubuntu/model-mesh-20260926/granite-native-precision-diagnostic-v1/code-v1\n48M\t/home/ubuntu/model-mesh-20260926/granite-native-precision-diagnostic-v1\n972K\t/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-continuation-v1/code-v1\n601M\t/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-continuation-v1/attempt-v1\n602M\t/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-continuation-v1\n20M\t/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1/code-v1\n26M\t/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1\n44M\t/home/ubuntu/model-mesh-20260926/granite-native-precision-diagnostic-v1-preflight-retry-v2/code-v1\n21M\t/home/ubuntu/model-mesh-20260926/granite-native-precision-diagnostic-v1-preflight-retry-v2/attempt-v1\n69M\t/home/ubuntu/model-mesh-20260926/granite-native-precision-diagnostic-v1-preflight-retry-v2\n3.5M\t/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/code-v1\n22G\t/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1/attempt-v1\n22G\t/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-generalization-v1\n44M\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/code-v1\n172K\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1/attempt-v1\n49M\t/home/ubuntu/model-mesh-20260926/layer-correspondence-audit-v1\n696K\t/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/code-v1\n1.3M\t/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1/attempt-v1\n2.2M\t/home/ubuntu/model-mesh-20260926/native-relative-transfer-v1\n44M\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1/code-v1\n28K\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1/attempt-v1\n55M\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1\n1.4M\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/code-v1\n1.1M\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1/attempt-v1\n2.7M\t/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-eval-recovery-v1\n84K\t/home/ubuntu/model-mesh-20260926/olmo-granite-source-capacity-v1/code-v1\n388K\t/home/ubuntu/model-mesh-20260926/olmo-granite-source-capacity-v1/attempt-v1\n500K\t/home/ubuntu/model-mesh-20260926/olmo-granite-source-capacity-v1\n20M\t/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1-preflight-retry-v2/code-v1\n653G\t/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1-preflight-retry-v2/attempt-v1\n653G\t/home/ubuntu/model-mesh-20260926/phi-granite-pure-kl-coverage-v1-preflight-retry-v2\n25G\t/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/capture-v1\n1.5G\t/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-trace-retry-v1\n9.8M\t/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/calibration-v1\n8.7M\t/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/initialization-v1\n208K\t/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-v1\n763M\t/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/training-resource-contract-v1\n786M\t/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1/evaluation-v1\n28G\t/home/ubuntu/model-mesh-20260926/olmo-granite-selected-layer-comparison-v1\n1.3M\t/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/retry-v2\n8.8G\t/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v2\n1.1M\t/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/code-v1\n5.4G\t/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1/attempt-v1\n15G\t/home/ubuntu/model-mesh-20260926/phi-granite-training-fit-diagnostic-v1\n772M\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-manifest-device-retry-v1\n763M\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-admission-retry-v1\n804G\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/capture-import-retry-v1\n771M\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-native-shape-retry-v1\n872K\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v2\n19M\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/code-v1\n772K\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/training-v1\n688K\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-readiness-retry-v1\n688K\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1/evaluation-v1\n807G\t/home/ubuntu/model-mesh-20260926/olmo-granite-route-v1\n2.7T\t/home/ubuntu/model-mesh-20260926\n"
+    },
+    "cross-family-scale-20261001": {
+      "exit": 0,
+      "output": "7.9M\t/home/ubuntu/cross-family-scale-20261001/campaign-v1/14b-full\n8.0M\t/home/ubuntu/cross-family-scale-20261001/campaign-v1\n20K\t/home/ubuntu/cross-family-scale-20261001/14b-pilot-v1\n28G\t/home/ubuntu/cross-family-scale-20261001/models/models--Qwen--Qwen3-14B\n12K\t/home/ubuntu/cross-family-scale-20261001/models/.locks\n62G\t/home/ubuntu/cross-family-scale-20261001/models/models--Qwen--Qwen3-32B\n89G\t/home/ubuntu/cross-family-scale-20261001/models\n1.3G\t/home/ubuntu/cross-family-scale-20261001/14b-pilot-v2/captures\n12K\t/home/ubuntu/cross-family-scale-20261001/14b-pilot-v2/benchmark\n5.3G\t/home/ubuntu/cross-family-scale-20261001/14b-pilot-v2\n408K\t/home/ubuntu/cross-family-scale-20261001/src-v4/research\n420K\t/home/ubuntu/cross-family-scale-20261001/src-v4\n5.9G\t/home/ubuntu/cross-family-scale-20261001/campaign-v2/32b-pilot\n38G\t/home/ubuntu/cross-family-scale-20261001/campaign-v2/14b-full\n44G\t/home/ubuntu/cross-family-scale-20261001/campaign-v2\n404K\t/home/ubuntu/cross-family-scale-20261001/src-v2/research\n416K\t/home/ubuntu/cross-family-scale-20261001/src-v2\n400K\t/home/ubuntu/cross-family-scale-20261001/src-v1/research\n408K\t/home/ubuntu/cross-family-scale-20261001/src-v1\n408K\t/home/ubuntu/cross-family-scale-20261001/src-v3/research\n420K\t/home/ubuntu/cross-family-scale-20261001/src-v3\n1.3G\t/home/ubuntu/cross-family-scale-20261001/14b-pilot-v3/captures\n12K\t/home/ubuntu/cross-family-scale-20261001/14b-pilot-v3/benchmark\n5.3G\t/home/ubuntu/cross-family-scale-20261001/14b-pilot-v3\n52G\t/home/ubuntu/cross-family-scale-20261001/campaign-32b-recovery-v1/32b-full-expandable-l6\n8.0G\t/home/ubuntu/cross-family-scale-20261001/campaign-32b-recovery-v1/32b-pilot-expandable-l6\n60G\t/home/ubuntu/cross-family-scale-20261001/campaign-32b-recovery-v1\n203G\t/home/ubuntu/cross-family-scale-20261001\n"
+    },
+    "kv-runs": {
+      "exit": 0,
+      "output": "348K\t/home/ubuntu/kv-runs/llama-8b-to-70b/longbench\n2.7M\t/home/ubuntu/kv-runs/llama-8b-to-70b/ruler\n56M\t/home/ubuntu/kv-runs/llama-8b-to-70b/helmet-longqa-full229\n12G\t/home/ubuntu/kv-runs/llama-8b-to-70b\n12G\t/home/ubuntu/kv-runs\n"
+    },
+    "ultravox_campaign": {
+      "exit": 0,
+      "output": "28K\t/home/ubuntu/ultravox_campaign/__pycache__\n48K\t/home/ubuntu/ultravox_campaign/patched-70b\n128M\t/home/ubuntu/ultravox_campaign/overnight-audio-20260831/70b-8b-kl-anchor020-scale015\n644M\t/home/ubuntu/ultravox_campaign/overnight-audio-20260831\n8.0K\t/home/ubuntu/ultravox_campaign/patched-8b\n645M\t/home/ubuntu/ultravox_campaign\n"
+    },
+    "kv-transfer": {
+      "exit": 0,
+      "output": "0\t/home/ubuntu/kv-transfer\n"
+    }
+  },
+  "entries": {
+    "model-mesh-20260926": [
+      "research-evidence-v2-6ed321c2",
+      "layer-correspondence-audit-v2",
+      "phi-granite-natural-pilot-v1",
+      "uploads-20260928-approved",
+      "phi-granite-selected-layer-eval-recovery-v1-receiver-spec-retry-v1",
+      "runtime",
+      "olmo-granite-primary-capacity-v1",
+      "olmo-granite-two-source-gate-v1",
+      "native-roster-preflight-v1",
+      "models",
+      "olmo-granite-coverage-extension-v1",
+      "olmo-granite-cache-supervision-v1",
+      "layer-correspondence-audit-v2-retry-v1",
+      "olmo-granite-train-replay-v1",
+      "phi-granite-selected-layer-comparison-v1-admission-retry-v1",
+      "olmo-granite-extension-train-replay-import-retry-v1",
+      "olmo-granite-extension-train-replay-v1",
+      "olmo-granite-adapter-fit-v1",
+      "granite-native-precision-diagnostic-v1",
+      "phi-granite-training-fit-continuation-v1",
+      "phi-granite-pure-kl-coverage-v1",
+      "granite-native-precision-diagnostic-v1-preflight-retry-v2",
+      "phi-granite-pure-kl-generalization-v1",
+      "layer-correspondence-audit-v1",
+      "native-relative-transfer-v1",
+      "phi-granite-selected-layer-comparison-v1",
+      "phi-granite-selected-layer-eval-recovery-v1",
+      ".counterfactual-cuda-fp32.lock",
+      "olmo-granite-source-capacity-v1",
+      "phi-granite-pure-kl-coverage-v1-preflight-retry-v2",
+      "olmo-granite-selected-layer-comparison-v1",
+      "phi-granite-training-fit-diagnostic-v1",
+      "olmo-granite-route-v1"
+    ],
+    "cross-family-scale-20261001": [
+      "Qwen3-14B.ready.json",
+      "14b-pilot-v2-launch.json",
+      "14b-pilot-v1-launch.json",
+      "campaign-32b-recovery-v1-launch.json",
+      "Qwen3-32B.ready.json",
+      "campaign-v1",
+      "14b-pilot-v1",
+      "14b-pilot-v2.log",
+      "models",
+      "supervise.py",
+      "14b-pilot-v2",
+      "campaign-32b-recovery-v1.log",
+      "src-v4",
+      "14b-pilot-v3.log",
+      "14b-pilot-v1.log",
+      "deploy-v2.tar.gz",
+      "model-download-launch.json",
+      "campaign-v2-launch.json",
+      "campaign-v1-launch.json",
+      "campaign-v2",
+      "src-v2",
+      "deploy-v3.tar.gz",
+      "deploy-v4.tar.gz",
+      "src-v1",
+      "src-v3",
+      "campaign-v2.log",
+      "campaign-v1.log",
+      "campaign.lock",
+      "supervise-32b-recovery-v1.py",
+      "deploy-v1.tar.gz",
+      "14b-pilot-v3",
+      "campaign-32b-recovery-v1",
+      "launch-32b-recovery-v1.py",
+      "14b-pilot-v3-launch.json",
+      "model-download.log"
+    ],
+    "kv-runs": [
+      "llama-8b-to-70b"
+    ],
+    "ultravox_campaign": [
+      "__pycache__",
+      "patched-70b",
+      "overnight-audio-20260831",
+      "patched-8b",
+      "serve_live_comparison.py"
+    ],
+    "kv-transfer": [
+      "artifacts",
+      "huggingface"
+    ]
+  },
+  "units": {
+    "onetriangle-live-audio.service": {
+      "exit": 0,
+      "output": "Restart=on-failure\nRestartUSec=10s\nMainPID=68068\nResult=success\nNRestarts=0\nExecMainStartTimestamp=Tue 2026-09-08 18:24:19 UTC\nExecMainExitTimestamp=n/a\nWorkingDirectory=/home/ubuntu/ultravox_campaign\nActiveState=active\nSubState=running\nUnitFileState=enabled\n"
+    }
+  },
+  "journals": {
+    "onetriangle-live-audio.service": {
+      "exit": 0,
+      "output": "Hint: You are currently not seeing messages from other users and the system.\n      Users in groups 'adm', 'systemd-journal' can see all messages.\n      Pass -q to turn off this notice.\n2026-10-01T14:46:01+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-01T20:34:49+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-03T10:05:31+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-03T15:20:08+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-04T01:35:29+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-04T03:34:43+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-04T05:14:55+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-05T00:19:36+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-05T20:14:32+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-06T00:07:21+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-06T00:08:43+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-06T08:33:47+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-06T22:55:17+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-07T11:32:10+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-08T10:40:39+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-09T16:20:01+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-12T00:42:59+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-12T00:43:02+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-12T00:43:05+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n2026-10-12T00:43:07+0000 192-222-52-111 python[68068]: 127.0.0.1 - \"GET /live-ultravox/healthz HTTP/1.1\" 200 -\n"
+    }
+  },
+  "docker": {
+    "exit": 0,
+    "output": ""
+  },
+  "model_config_lines": [
+    "This is a live demo, not a benchmark runner. It keeps the campaign's NF4 70B",
+    "NF4. That makes all three real paths feasible on two H100s without model",
+    "    \"ultravox_campaign/overnight-audio-20260831/selected-nf4-mapper.safetensors\"",
+    "    \"70b-8b-kl-anchor020-scale015/checkpoint.pt\"",
+    "        from router.research.real_kv_transfer.mapper import load_mapper_artifact, pack_linear_mapper",
+    "            validate_mapper,",
+    "        actual_sha = _sha256(args.mapper)",
+    "        if actual_sha != args.mapper_sha256:",
+    "                f\"mapper checksum mismatch: expected {args.mapper_sha256}, got {actual_sha}\"",
+    "        mapper = load_mapper_artifact(args.mapper, device=\"cpu\")",
+    "        selected = validate_mapper(",
+    "            mapper,",
+    "        self.mapper = mapper",
+    "        self.packed = pack_linear_mapper(mapper, device=\"cuda:1\", dtype=torch.bfloat16)",
+    "            mapper_digest=mapper.digest(),",
+    "        self.mapper_sha256 = actual_sha",
+    "                    mapper=self.mapper,",
+    "                        \"held-out benchmark protocol; native 70B is NF4 rather than benchmark BF16.\"",
+    "                    \"mapper_path\": str(self.args.mapper),",
+    "                    \"mapper_sha256\": self.mapper_sha256,",
+    "                    \"mapper_digest\": self.mapper.digest(),",
+    "    parser.add_argument(\"--mapper\", type=Path, default=DEFAULT_MAPPER)",
+    "    parser.add_argument(\"--mapper-sha256\", default=EXPECTED_MAPPER_SHA256)"
+  ]
+}

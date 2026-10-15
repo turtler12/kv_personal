@@ -1,0 +1,36 @@
+{
+  "action": "inspect",
+  "stamp": "20261014T082706596297Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "time": "2026-10-14T08:27:07.623782+00:00",
+    "processes": [],
+    "old_v001_hashes": {
+      "nq-native-operator-v001/deployment.json": "f3bcb22c2fbf5440fd0f2fdb3d6b63b3d6c8ffde13cf4f324716ed331ca25b1c",
+      "nq-native-operator-v001/operate_native_lily.py": "5117327cbf68524275aad69a72eadc4e38b788d02050b6c04962fc64c79bfa33",
+      "nq-native-operator-v001-bind-intent.json": "572a4b16238814c5617809ea6568067fc802e776c650c05c9ce6ac33db9f5066",
+      "nq-native-candidate-v001-cpu-preflight-intent.json": "4c1c814bbafeec5abfb2a5ef84f9c56d0dcc9a92b67a306f90767b13a9ca1a75",
+      "runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z/supervisor-status.json": "19820aed6692928785dab896a710d13f1798da005d5a658fc838029415197585",
+      "runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z/result/worker-receipt.json": "9e29acbe07392427dc2fdeed795dbc61eb53b6100d273d52eb328c58c9b7d82c"
+    },
+    "native_deployment_exists": true,
+    "bind_intent": {
+      "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z",
+      "deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec"
+    },
+    "cpu_intent": {
+      "stage": "checking",
+      "attempt": "nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z",
+      "mode": "cpu-preflight",
+      "host": "ubuntu@68.209.73.165",
+      "deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+      "bindings_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+      "hard_seconds": 2700,
+      "max_rss": 68719476736,
+      "supervisor_pid": null,
+      "time": 1791966303.0573463
+    },
+    "gpu_intent": null
+  }
+}

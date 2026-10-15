@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-14T15:02:38.947055+00:00",
+  "passed": true,
+  "result_sha256": "9e7eee10add41ff38fde37d01af1f6bd0e5d93bea26f6ca37d9e943f0b21d92e",
+  "cpu_case_hash_and_sampling_match": true,
+  "actual_updates": 1,
+  "checkpoint_saved": false,
+  "promotable": false,
+  "lms_frozen": {
+    "source": {
+      "trainable_parameters": 0,
+      "populated_gradients": 0
+    },
+    "target": {
+      "trainable_parameters": 0,
+      "populated_gradients": 0
+    }
+  },
+  "memory": [
+    {
+      "device": 0,
+      "peak_allocated_bytes": 33007453184,
+      "peak_reserved_bytes": 33357299712
+    },
+    {
+      "device": 1,
+      "peak_allocated_bytes": 66489429504,
+      "peak_reserved_bytes": 66846720000
+    }
+  ],
+  "step_elapsed_seconds": 20.806045422912575,
+  "supervisor_elapsed_seconds": 92.46094275906216,
+  "peak_group_rss_bytes": 28358107136,
+  "behavior_norm": 2.2525912884473507,
+  "cache_norm": 0.026176709759680002,
+  "applied_lambda": 8.60532629626745,
+  "nominal_ratio": 0.10000000000000002,
+  "probe_state_unchanged": true,
+  "scientific_success": false
+}

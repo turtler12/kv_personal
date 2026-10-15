@@ -1,0 +1,164 @@
+{
+  "utc": "2026-10-14T19:21:11.636078+00:00",
+  "host": "68-209-73-165",
+  "gpu": {
+    "exit": 0,
+    "output": "index, uuid, name, utilization.gpu [%], memory.used [MiB], memory.total [MiB], mig.mode.current\n0, GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, NVIDIA H100 80GB HBM3, 0 %, 0 MiB, 81559 MiB, Disabled\n1, GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, NVIDIA H100 80GB HBM3, 0 %, 0 MiB, 81559 MiB, Disabled\n"
+  },
+  "compute": {
+    "exit": 0,
+    "output": "gpu_uuid, pid, process_name, used_gpu_memory [MiB]\n"
+  },
+  "gpu_layout": {
+    "exit": 0,
+    "output": "GPU 0: NVIDIA H100 80GB HBM3 (UUID: GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60)\nGPU 1: NVIDIA H100 80GB HBM3 (UUID: GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d)\n"
+  },
+  "processes": [
+    "      3       2 Mon Oct  5 19:04:47 2026  9-00:16:24  0.0  0.0 [pool_workqueue_release]",
+    "    355       2 Mon Oct  5 19:04:49 2026  9-00:16:22  0.0  0.0 [watchdogd]",
+    "    638       2 Mon Oct  5 19:04:50 2026  9-00:16:21  0.0  0.0 [nv_queue]",
+    "    639       2 Mon Oct  5 19:04:50 2026  9-00:16:21  0.0  0.0 [nv_queue]",
+    "   1009       2 Mon Oct  5 19:04:52 2026  9-00:16:19  0.0  0.0 [UVM global queue]",
+    "   1011       2 Mon Oct  5 19:04:52 2026  9-00:16:19  0.0  0.0 [UVM deferred release queue]",
+    "   1014       2 Mon Oct  5 19:04:52 2026  9-00:16:19  0.0  0.0 [UVM Tools Event Queue]",
+    "   1533       1 Mon Oct  5 19:04:56 2026  9-00:16:15  0.0  0.0 /usr/bin/python3 /usr/bin/glances -s -B 127.0.0.1",
+    "   1557       1 Mon Oct  5 19:04:56 2026  9-00:16:15  0.0  0.0 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers",
+    "   1586       2 Mon Oct  5 19:04:56 2026  9-00:16:15  0.0  0.0 [nv_queue]",
+    "   1597       2 Mon Oct  5 19:04:56 2026  9-00:16:15  0.0  0.0 [nv_queue]",
+    "   1724       1 Mon Oct  5 19:04:56 2026  9-00:16:15  0.0  0.0 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal",
+    "   1748       1 Mon Oct  5 19:04:56 2026  9-00:16:15  0.0  0.0 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock",
+    "   2385       1 Mon Oct  5 19:04:59 2026  9-00:16:12  0.0  0.0 /usr/bin/cloudflared --no-autoupdate --config /etc/cloudflared/config.yml tunnel run",
+    "   2403       1 Mon Oct  5 19:05:00 2026  9-00:16:11  0.0  0.0 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py",
+    "  90903   90822 Wed Oct 14 19:21:11 2026       00:00  0.0  0.0 python3 -"
+  ],
+  "gpu_process_details": {},
+  "disk": {
+    "exit": 0,
+    "output": "Filesystem                                          Type   Size  Used Avail Use% Mounted on\ntmpfs                                               tmpfs   45G  1.5M   45G   1% /run\n/dev/vda1                                           ext4   5.4T  1.4T  4.0T  26% /\ntmpfs                                               tmpfs  222G  168K  222G   1% /dev/shm\ntmpfs                                               tmpfs  5.0M     0  5.0M   0% /run/lock\n/dev/vda15                                          vfat   105M  6.1M   99M   6% /boot/efi\n10.48.110.164:/922ab5ca-3b3f-49ea-a603-43767aef20a2 nfs4   4.8P     0  4.8P   0% /lambda/nfs/lily\ntmpfs                                               tmpfs   45G  8.0K   45G   1% /run/user/1000\n"
+  },
+  "listeners": {
+    "exit": 0,
+    "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                               \nLISTEN 0      5          127.0.0.1:61209      0.0.0.0:*                                         \nLISTEN 0      4096         0.0.0.0:111        0.0.0.0:*                                         \nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*                                         \nLISTEN 0      4096       127.0.0.1:20241      0.0.0.0:*                                         \nLISTEN 0      128        127.0.0.1:7000       0.0.0.0:*    users:((\"jupyter-lab\",pid=2403,fd=7))\nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*                                         \nLISTEN 0      4096            [::]:111           [::]:*                                         \nLISTEN 0      128             [::]:22            [::]:*                                         \n"
+  },
+  "services": {
+    "exit": 0,
+    "output": "UNIT                        LOAD   ACTIVE SUB     DESCRIPTION\nchrony.service              loaded active running chrony, an NTP client/server\ncloudflared.service         loaded active running cloudflared\ncontainerd.service          loaded active running containerd container runtime\ncron.service                loaded active running Regular background program processing daemon\ndbus.service                loaded active running D-Bus System Message Bus\ndocker.service              loaded active running Docker Application Container Engine\ngetty@tty1.service          loaded active running Getty on tty1\nglances.service             loaded active running Glances\nirqbalance.service          loaded active running irqbalance daemon\nlambda-jupyter.service      loaded active running Lambda Jupyter Lab\nmultipathd.service          loaded active running Device-Mapper Multipath Device Controller\nnetworkd-dispatcher.service loaded active running Dispatcher daemon for systemd-networkd\nnvidia-persistenced.service loaded active running NVIDIA Persistence Daemon\npackagekit.service          loaded active running PackageKit Daemon\npolkit.service              loaded active running Authorization Manager\nrdma-ndd.service            loaded active running RDMA Node Description Daemon\nrpcbind.service             loaded active running RPC bind portmap service\nrsyslog.service             loaded active running System Logging Service\nrtkit-daemon.service        loaded active running RealtimeKit Scheduling Policy Service\nserial-getty@ttyS0.service  loaded active running Serial Getty on ttyS0\nsnapd.service               loaded active running Snap Daemon\nssh.service                 loaded active running OpenBSD Secure Shell server\nsystemd-journald.service    loaded active running Journal Service\nsystemd-logind.service      loaded active running User Login Management\nsystemd-networkd.service    loaded active running Network Configuration\nsystemd-resolved.service    loaded active running Network Name Resolution\nsystemd-udevd.service       loaded active running Rule-based Manager for Device Events and Files\nunattended-upgrades.service loaded active running Unattended Upgrades Shutdown\nuser@1000.service           loaded active running User Manager for UID 1000\n\nLOAD   = Reflects whether the unit definition was properly loaded.\nACTIVE = The high-level unit activation state, i.e. generalization of SUB.\nSUB    = The low-level unit activation state, values depend on unit type.\n29 loaded units listed.\n"
+  },
+  "timers": {
+    "exit": 0,
+    "output": "NEXT                        LEFT          LAST                        PASSED      UNIT                         ACTIVATES\nThu 2026-10-15 00:00:00 UTC 4h 38min left Wed 2026-10-14 00:00:01 UTC 19h ago     cloudflared-update.timer     cloudflared-update.service\nThu 2026-10-15 00:00:00 UTC 4h 38min left Wed 2026-10-14 00:00:01 UTC 19h ago     dpkg-db-backup.timer         dpkg-db-backup.service\nThu 2026-10-15 00:00:00 UTC 4h 38min left Wed 2026-10-14 00:00:01 UTC 19h ago     logrotate.timer              logrotate.service\nThu 2026-10-15 00:08:01 UTC 4h 46min left Wed 2026-10-14 00:02:01 UTC 19h ago     podman-auto-update.timer     podman-auto-update.service\nThu 2026-10-15 02:57:07 UTC 7h left       Wed 2026-10-14 09:10:01 UTC 10h ago     apt-daily.timer              apt-daily.service\nThu 2026-10-15 06:26:46 UTC 11h left      Wed 2026-10-14 06:54:01 UTC 12h ago     apt-daily-upgrade.timer      apt-daily-upgrade.service\nThu 2026-10-15 10:57:34 UTC 15h left      Wed 2026-10-14 00:28:14 UTC 18h ago     man-db.timer                 man-db.service\nThu 2026-10-15 19:20:06 UTC 23h left      Wed 2026-10-14 19:20:06 UTC 1min 5s ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service\nSun 2026-10-18 03:10:30 UTC 3 days left   Sun 2026-10-11 03:11:01 UTC 3 days ago  e2scrub_all.timer            e2scrub_all.service\nMon 2026-10-19 00:23:37 UTC 4 days left   Mon 2026-10-12 01:03:48 UTC 2 days ago  fstrim.timer                 fstrim.service\nn/a                         n/a           n/a                         n/a         motd-news.timer              motd-news.service\nn/a                         n/a           n/a                         n/a         snapd.snap-repair.timer      snapd.snap-repair.service\n\n12 timers listed.\n"
+  },
+  "user_cron": {
+    "exit": 1,
+    "output": "no crontab for ubuntu\n"
+  },
+  "docker": {
+    "exit": 1,
+    "output": "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n"
+  },
+  "tmux": {
+    "exit": 1,
+    "output": "error connecting to /tmp/tmux-1000/default (No such file or directory)\n"
+  },
+  "home_entries": [
+    {
+      "name": ".config",
+      "mtime": "2026-10-06T20:23:47.005081+00:00"
+    },
+    {
+      "name": ".ipython",
+      "mtime": "2026-02-25T21:37:10.281993+00:00"
+    },
+    {
+      "name": ".profile",
+      "mtime": "2022-01-06T16:23:33+00:00"
+    },
+    {
+      "name": "kv-transfer-iteration-20261011",
+      "mtime": "2026-10-11T08:02:46.775616+00:00"
+    },
+    {
+      "name": "lily",
+      "mtime": "2026-10-05T19:03:53.750432+00:00"
+    },
+    {
+      "name": ".nv",
+      "mtime": "2026-10-06T20:48:15.165095+00:00"
+    },
+    {
+      "name": "transfer-iteration-data-v002.tgz",
+      "mtime": "2026-10-11T07:44:45.687378+00:00"
+    },
+    {
+      "name": ".pytest_cache",
+      "mtime": "2026-10-14T07:26:39.714051+00:00"
+    },
+    {
+      "name": "qwen-ministral-long-context-20261007",
+      "mtime": "2026-10-14T18:50:24.136668+00:00"
+    },
+    {
+      "name": "kv-domain-ablation-20261006",
+      "mtime": "2026-10-06T21:07:45.730444+00:00"
+    },
+    {
+      "name": "transfer-iteration-data-v001.tgz",
+      "mtime": "2026-10-11T07:42:51.606780+00:00"
+    },
+    {
+      "name": ".bashrc",
+      "mtime": "2022-01-06T16:23:33+00:00"
+    },
+    {
+      "name": "kv-paper-replication-20261008",
+      "mtime": "2026-10-09T03:25:28.177408+00:00"
+    },
+    {
+      "name": ".jupyter",
+      "mtime": "2026-10-05T19:04:59.776471+00:00"
+    },
+    {
+      "name": ".bash_logout",
+      "mtime": "2022-01-06T16:23:33+00:00"
+    },
+    {
+      "name": ".cache",
+      "mtime": "2026-10-06T20:42:30.759360+00:00"
+    },
+    {
+      "name": ".local",
+      "mtime": "2026-02-25T21:38:12.529544+00:00"
+    }
+  ],
+  "model_caches": {
+    "/home/ubuntu/.cache/huggingface/hub": [
+      "models--Qwen--Qwen3-8B",
+      "datasets--allenai--qasper",
+      "datasets--hotpotqa--hotpot_qa",
+      "models--Qwen--Qwen3-4B",
+      ".locks",
+      "datasets--THUDM--LongBench",
+      "models--Qwen--Qwen3-1.7B",
+      "models--Qwen--Qwen3-32B",
+      "datasets--open-r1--OpenR1-Math-220k",
+      "models--Qwen--Qwen3-0.6B",
+      "models--mistralai--Ministral-3-14B-Instruct-2512-BF16",
+      "CACHEDIR.TAG",
+      "blobs"
+    ],
+    "/mnt": []
+  },
+  "home_sizes": {
+    "exit": 0,
+    "output": "16K\t/home/ubuntu/.config\n4.0K\t/home/ubuntu/.ipython\n6.7M\t/home/ubuntu/kv-transfer-iteration-20261011\n8.0K\t/home/ubuntu/.nv\n40K\t/home/ubuntu/.pytest_cache\n51G\t/home/ubuntu/qwen-ministral-long-context-20261007\n176G\t/home/ubuntu/kv-domain-ablation-20261006\n980G\t/home/ubuntu/kv-paper-replication-20261008\n44K\t/home/ubuntu/.jupyter\n8.0K\t/home/ubuntu/.ssh\n143G\t/home/ubuntu/.cache\n257M\t/home/ubuntu/.local\n1.4T\t/home/ubuntu\n"
+  },
+  "model_sizes": {
+    "exit": 0,
+    "output": "16G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B\n36K\t/home/ubuntu/.cache/huggingface/hub/datasets--allenai--qasper\n36K\t/home/ubuntu/.cache/huggingface/hub/datasets--hotpotqa--hotpot_qa\n4.4M\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B\n44K\t/home/ubuntu/.cache/huggingface/hub/.locks\n44K\t/home/ubuntu/.cache/huggingface/hub/datasets--THUDM--LongBench\n3.8G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B\n62G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B\n32K\t/home/ubuntu/.cache/huggingface/hub/datasets--open-r1--OpenR1-Math-220k\n1.5G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B\n524K\t/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16\n60G\t/home/ubuntu/.cache/huggingface/hub/blobs\n142G\t/home/ubuntu/.cache/huggingface/hub\n"
+  },
+  "gpu_second": {
+    "exit": 0,
+    "output": "index, utilization.gpu [%], memory.used [MiB], memory.total [MiB]\n0, 0 %, 0 MiB, 81559 MiB\n1, 0 %, 0 MiB, 81559 MiB\n"
+  },
+  "end_utc": "2026-10-14T19:21:12.840656+00:00"
+}

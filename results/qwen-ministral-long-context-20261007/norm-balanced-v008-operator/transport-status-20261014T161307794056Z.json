@@ -1,0 +1,80 @@
+{
+  "action": "status",
+  "stamp": "20261014T161307794056Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z",
+    "time": "2026-10-14T16:13:08.801087+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "2f880ea8557b696fb2de1a9b1559d34ff9210fe92cd450c93130a50055cfd78f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z/launch-receipt.json"
+      },
+      "result/dev-cases.jsonl": {
+        "sha256": "33c0257196bfe773d3203f9f47e91ccc602e80f1746eab6ceb992ad4e89f198f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z/result/dev-cases.jsonl"
+      },
+      "result/dev-rows.jsonl": {
+        "sha256": "69e0ef906f3c3d307b73f01ac42dca76d362044cff65d3de824c7935af1fd4f0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z/result/dev-rows.jsonl"
+      },
+      "result/dev-summary.json": {
+        "sha256": "3ce3106078f11028f45a081ded016e9e4e93bd587d7b4cb329d640dfa77359d6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z/result/dev-summary.json"
+      },
+      "result/manifest.json": {
+        "sha256": "bb6a3170c5f6b95a02fa3193440ea2da61485eecd990bb0d8376a8bea2af66b1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z/result/manifest.json"
+      },
+      "result/status.json": {
+        "sha256": "8f4007f9bf9b2781a898a652b0dcb9d6f496258eb34e98e6ea67ce24b833130a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z/result/status.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "27a7f102199de76e0ee1d5d6541f0a2326d0fd5b5c2ccc2d92d3836f94c1b97e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z/supervisor-status.json"
+      },
+      "worker-receipt.json": {
+        "sha256": "d8bd80576c08de51ea5d59295d88761be88c4c8ef7334bd90595a190499aebbc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z/worker-receipt.json"
+      }
+    },
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 86499,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/operate_norm_balanced_v008_training_lily.py",
+        "_worker",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z",
+        "--stage",
+        "evaluate_control",
+        "--deployment-sha256",
+        "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+        "--operator-sha256",
+        "905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52",
+        "--preflight-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z",
+        "--training-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 3600,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791993426.4705913,
+      "worker_pid": 86500,
+      "worker_pgid": 86500,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 28923518976,
+      "elapsed_seconds": 852.6443853239762,
+      "scientific_success": false
+    },
+    "worker.log": "leted\": 23, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00058-443BF6C840\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 24, \"total\": 48, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00059-C3B29425F7\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 25, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00036-433ABAE0E9\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 26, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00037-759C3BF45D\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 27, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00038-8BF1F4CB60\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 28, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00039-DB8596F23A\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 29, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00040-D617794351\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 30, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00041-AF40440C28\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 31, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00042-74813DE424\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 32, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00043-3EB8068091\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 33, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00044-30A3D0845D\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 34, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00045-89AC18DCD0\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 35, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00046-B4E2D03778\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 36, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00047-0B30E02638\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 37, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00048-59AE380DB9\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 38, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00049-95E0FC64E7\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 39, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00050-0B8007E88F\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 40, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00051-644206979C\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 41, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00052-4068773AB2\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 42, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00053-711F5F8B31\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 43, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00054-626EE2EF11\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 44, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00055-7FD20C92E0\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 45, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00056-AFD8B5979A\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 46, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-lookup-00057-F6BAEF9F38\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": false}}\n{\"stage\": \"dev\", \"completed\": 47, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-composition-00058-06BF6876B5\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": false, \"zero\": false, \"wrong-source\": false, \"no-context\": false, \"source\": true}}\n{\"stage\": \"dev\", \"completed\": 48, \"total\": 48, \"budget\": 32768, \"case_id\": \"dev-b32768-prose-00059-C914FB23AB\", \"exact\": {\"native\": true, \"split-native\": true, \"mapped\": true, \"zero\": false, \"wrong-source\": true, \"no-context\": false, \"source\": true}}\n{\"stage\": \"complete\", \"result\": \"evaluation recorded; independent gates required\"}\n{\"stage\": \"evaluate_control\", \"status\": \"complete\", \"deployment_sha256\": \"5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695\", \"operator_sha256\": \"905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52\", \"scientific_success\": false, \"prerequisites\": {\"preflight\": {\"directory\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z\", \"receipt_sha256\": \"6d940d99cdf56ac13b9ac90cc1656f3ad1b5a7583b713911899536212f78d7f5\"}, \"training\": {\"directory\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z\", \"endpoint\": {\"checkpoint\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00128.pt\", \"sha256\": \"6e85e41090a739e9159131b99bb0ffee66bc84b4852b7b7042e9e481f0ba9610\", \"selection\": {\"policy\": \"fixed-endpoint\", \"selected_step\": 128, \"checkpoint\": \"step-00128.pt\", \"final_set_used\": false, \"dev_outcomes_used_for_selection\": false}, \"updates\": 128}}, \"checkpoint\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-fact-mixed-20261014T041944346954Z/result/step-00128.pt\", \"checkpoint_sha256\": \"59a7a4039c3bb0de096c5dadbc29766a151230d6ea714977ff4963c078474026\"}}\n",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 86499, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/operate_norm_balanced_v008_training_lily.py\", \"_worker\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z\", \"--stage\", \"evaluate_control\", \"--deployment-sha256\", \"5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695\", \"--operator-sha256\", \"905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52\", \"--preflight-directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z\", \"--training-directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z\"], \"mode\": \"gpu\", \"hard_wall_seconds\": 3600, \"max_group_rss_bytes\": 68719476736, \"started\": 1791993426.4705913, \"worker_pid\": 86500, \"worker_pgid\": 86500, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 28923518976, \"elapsed_seconds\": 852.6443853239762, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

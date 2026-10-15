@@ -1,0 +1,47 @@
+{
+  "checked_at": "2026-10-14T08:02:17.885032+00:00",
+  "status": "verified_export_completion",
+  "independent_scientific_review": false,
+  "attempt": "dev48-20261014T080046446458Z",
+  "manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "protocol_sha256": "b101535452862f81a809e48d629b84feb1627ec6501779342da7a26367343c82",
+  "inputs_sha256": "e2d2d6be48a5646d52270c9cccf6a0f2bb5c26330403bf5e6e552c61f779f09d",
+  "remote_manifest": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/manifest.json",
+  "local_manifest": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-export-v001/evidence-dev48-20261014T080046446458Z/bundle/manifest.json",
+  "collected_files": 65,
+  "collected_bytes": 24057284,
+  "all_collected_hashes_verified": true,
+  "native_contracts_passed": true,
+  "source_fingerprints_unchanged": true,
+  "source_database_sha256": "502b58dee33065f8478371d350ed6cce43e16c1bd3b1fa8aef9b9d38349e0105",
+  "all_original_annotation_raw_canonical_equivalence_verified": true,
+  "case_counts": {
+    "16384": 24,
+    "32768": 24
+  },
+  "original_annotations_total": 240,
+  "dev_reserved_components": 219,
+  "selected_dev_components": 29,
+  "final_reserved_components": 64,
+  "final_per_budget": {
+    "16384": 64,
+    "32768": 64
+  },
+  "dev_final_overlap": 0,
+  "final_cases_emitted": false,
+  "model_work_performed": false,
+  "gpu_work_performed": false,
+  "model_quality_admitted": false,
+  "scientific_success_claimed": false,
+  "remote_exporter_tests_passed": 49,
+  "supervisor_returncode": 0,
+  "elapsed_seconds": 9.437465325929224,
+  "operator_sha256": "29d5df7476ced5f9ee3d32f5814bccce5336e5cea9a831b761f904071c6d9297",
+  "collection_record_sha256": "13941949988b0ddbc323976781f0f773804f3de3a30304d0439b4670083d577e",
+  "implementation_unchanged": true,
+  "validation_limits": [
+    "Completion and provenance checks only; no tokenizer/model execution or quality conclusion.",
+    "Actual RSS and CPU affinity were enforced by the inherited Linux worker but not separately sampled during the 9.4-second attempt.",
+    "Observed-identity/hashed-shingle grouping limitations remain as approved."
+  ]
+}

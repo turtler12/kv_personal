@@ -1,0 +1,7 @@
+{
+  "stage": "evaluate_treatment",
+  "status": "running",
+  "deployment_sha256": "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+  "operator_sha256": "905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52",
+  "scientific_success": false
+}

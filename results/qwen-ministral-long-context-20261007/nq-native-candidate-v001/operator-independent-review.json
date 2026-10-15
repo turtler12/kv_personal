@@ -1,0 +1,27 @@
+{
+  "reviewed_at": "2026-10-14T08:10:50.774760+00:00",
+  "operator_sha256": "5117327cbf68524275aad69a72eadc4e38b788d02050b6c04962fc64c79bfa33",
+  "independent_review_passed": true,
+  "reviewer": "qwen64_readiness",
+  "scope": "Immutable deployment, fixedDEV/plan/assetbindings, tokenizer-only CPU preflight, targetonlyGPU1,4locks/exactUUIDs, exclusiveintents and2700s/64GiBRSS bound.",
+  "independent_executed_checks": [
+    "supervisorcap source test",
+    "validbinding and8negative identity/device/capcases",
+    "core/dependencyhashes"
+  ],
+  "author_tests": {
+    "operator": 37,
+    "combined": 124
+  },
+  "full_tests_independently_rerun_by_readonly_reviewer": false,
+  "conditions": [
+    "Realmodel/runtime/tokenizerCPUpreflight beforeGPU",
+    "CurrentgradientGPUjob mustcompleteandreleaseall4locks first",
+    "No finalmodelcases/outcomes or mappedtransferclaim"
+  ],
+  "limitations": [
+    "RSS cap sampled every250ms, not instantaneouscgroup enforcement",
+    "ActualMinistral14Bhook behavior stillGPUvalidation"
+  ],
+  "gpu_work_performed_by_review": false
+}

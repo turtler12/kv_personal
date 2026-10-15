@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-10-14T08:06:24.109366+00:00",
+  "passed": true,
+  "cpu_attempt": "mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z",
+  "preflight_sha256": "ec5526b64b6f68e627c311021b32d32dda6d934ae45141e4cfa5cf89c6776e74",
+  "bindings_sha256": "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+  "protocol_sha256": "6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931",
+  "cases": 12,
+  "all_case_and_token_sampling_checks_passed": true,
+  "language_models_loaded": false,
+  "cuda_used": false,
+  "new_gpu_admission_required": true,
+  "scientific_success": false
+}

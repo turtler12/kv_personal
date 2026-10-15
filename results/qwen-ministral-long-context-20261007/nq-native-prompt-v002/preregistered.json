@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-10-14T15:15:06.649405+00:00",
+  "files": {
+    "NQ-PROMPT-V002-DEVELOPMENT-PLAN.md": "80c568af6a0180111dc38f172fcaaa17352d5555cefe7dffa26f4a62a08fb27a",
+    "nq-native-prompt-v002/prompt.txt": "e91bac9fd81af03f617555b814520e46221037dcd8613fdfd5b21d7da72c3cd9"
+  },
+  "original_manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "cases": 48,
+  "dev_only": true,
+  "variant_model_outcomes_seen": false,
+  "scientific_gates_changed": false
+}

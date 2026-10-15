@@ -1,0 +1,8 @@
+{
+  "action": "cpu",
+  "stamp": "20261014T172031755798Z",
+  "deployment_sha256": "5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2",
+  "operator_sha256": "8fe4c4404e1af88099c866d6acc90c64d1f776bb37f694f4872232d94afa091c",
+  "directory": null,
+  "cpu_directory": null
+}

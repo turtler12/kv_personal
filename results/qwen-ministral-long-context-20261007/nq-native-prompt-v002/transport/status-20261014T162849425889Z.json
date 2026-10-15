@@ -1,0 +1,50 @@
+{
+  "action": "status",
+  "stamp": "20261014T162849425889Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z",
+    "time": "2026-10-14T16:28:50.427620+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "16ee32ac43b3b6cce6cb80e611f8ec1c601932317bff2058329d6c24b0058eec",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport/status-20261014T162849425889Z/launch-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "e45f7c4872f45ce45859cd4744af8173ab1ae5c356cda0a8779dcb4161dc0226",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport/status-20261014T162849425889Z/supervisor-status.json"
+      }
+    },
+    "status": {
+      "stage": "failed",
+      "supervisor_pid": 87031,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/operator.py",
+        "_worker",
+        "--deployment-sha256",
+        "d83c80b29701e1bbf26722df4042c5425b73a6c0b390e3f18ed536b97456e3c7",
+        "--stage",
+        "cpu-preflight",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 600,
+      "max_group_rss_bytes": 8589934592,
+      "started": 1791995307.5818427,
+      "worker_pid": 87032,
+      "worker_pgid": 87032,
+      "returncode": 1,
+      "reason": null,
+      "peak_group_rss_bytes": 9797632,
+      "elapsed_seconds": 0.26245363196358085,
+      "scientific_success": false
+    },
+    "worker.log": "Traceback (most recent call last):\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/operator.py\", line 7, in <module>\n    import argparse\n  File \"/usr/lib/python3.10/argparse.py\", line 89, in <module>\n    import re as _re\n  File \"/usr/lib/python3.10/re.py\", line 127, in <module>\n    import functools\n  File \"/usr/lib/python3.10/functools.py\", line 18, in <module>\n    from collections import namedtuple\n  File \"/usr/lib/python3.10/collections/__init__.py\", line 36, in <module>\n    from operator import eq as _eq\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/operator.py\", line 9, in <module>\n    import importlib.util\n  File \"/usr/lib/python3.10/importlib/util.py\", line 14, in <module>\n    from contextlib import contextmanager\n  File \"/usr/lib/python3.10/contextlib.py\", line 5, in <module>\n    from collections import deque\nImportError: cannot import name 'deque' from partially initialized module 'collections' (most likely due to a circular import) (/usr/lib/python3.10/collections/__init__.py)\n",
+    "supervisor.log": "{\"stage\": \"failed\", \"supervisor_pid\": 87031, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/operator.py\", \"_worker\", \"--deployment-sha256\", \"d83c80b29701e1bbf26722df4042c5425b73a6c0b390e3f18ed536b97456e3c7\", \"--stage\", \"cpu-preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z\"], \"mode\": \"cpu-preflight\", \"hard_wall_seconds\": 600, \"max_group_rss_bytes\": 8589934592, \"started\": 1791995307.5818427, \"worker_pid\": 87032, \"worker_pgid\": 87032, \"returncode\": 1, \"reason\": null, \"peak_group_rss_bytes\": 9797632, \"elapsed_seconds\": 0.26245363196358085, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

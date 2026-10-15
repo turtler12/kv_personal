@@ -1,0 +1,16 @@
+{
+  "checked_at": "2026-10-14T08:31:21.450545+00:00",
+  "passed": true,
+  "rows": 48,
+  "cpu_preflight_sha256": "262626bba59f837d405176e1f4f5a74ddb31d187bbdfc22d567a2c1e8bd5ddaf",
+  "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "models_loaded": false,
+  "cuda_initialized": false,
+  "exact_case_prefix_sidecar_identities_match": true,
+  "all_real_tokenizer_source_lengths_within_40960": true,
+  "all_target_lengths_within_fixed_90_to_100_percent_band": true,
+  "scientific_success": false,
+  "final_outcomes_seen": false
+}

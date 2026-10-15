@@ -1,0 +1,44 @@
+HTTP/2 302 
+content-type: text/plain; charset=utf-8
+content-length: 1116
+location: https://us.aws.cdn.hf.co/xet-bridge-us/621ffdd236468d709f181ee4/456ee44b59ed7d98f928c12d9e27d59478990ded6ad9db86df4ba0e0742a2df8?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27validation-00006-of-00007.parquet%3B+filename%3D%22validation-00006-of-00007.parquet%22%3B&user_id=public&X-Xet-Cas-Uid=public&xip=cPOPjMcxm8U&Expires=1791952482&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjIxZmZkZDIzNjQ2OGQ3MDlmMTgxZWU0LzQ1NmVlNDRiNTllZDdkOThmOTI4YzEyZDllMjdkNTk0Nzg5OTBkZWQ2YWQ5ZGI4NmRmNGJhMGUwNzQyYTJkZjhcXD9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPWlubGluZSUzQitmaWxlbmFtZSUyQSUzRFVURi04JTI3JTI3dmFsaWRhdGlvbi0wMDAwNi1vZi0wMDAwNy5wYXJxdWV0JTNCK2ZpbGVuYW1lJTNEJTIydmFsaWRhdGlvbi0wMDAwNi1vZi0wMDAwNy5wYXJxdWV0JTIyJTNCJnVzZXJfaWQ9cHVibGljJlgtWGV0LUNhcy1VaWQ9cHVibGljJnhpcD1jUE9Qak1jeG04VSIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzkxOTUyNDgyfX19XX0_&Signature=MEUCIDWSW508tLUTuXXcv10-9Zy%7EO9rg7Dy3J9ugVRGGcV6GAiEAqHk6H7s7fWxRDcQk0JpDMgZReQUzbI5mg5u4MczG2ak_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256
+date: Wed, 14 Oct 2026 03:34:42 GMT
+x-powered-by: huggingface-moon
+x-request-id: Root=1-6acef852-0b19936b2c51b4697ef5b4f4
+ratelimit: "resolvers";r=2992;t=154
+ratelimit-policy: "fixed window";"resolvers";q=3000;w=300
+cross-origin-opener-policy: same-origin
+referrer-policy: strict-origin-when-cross-origin
+access-control-max-age: 86400
+access-control-allow-origin: https://huggingface.co
+vary: Origin, Accept
+access-control-expose-headers: X-Repo-Commit,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash
+x-repo-commit: e8103d566bef4154c2c12b17c6095ec5275840cc
+accept-ranges: bytes
+x-linked-size: 189709804
+x-linked-etag: "b3153de2b44df02e0f0a5eac8d82499ef175f99026e8e4dc30e55f4e3b22e725"
+cache-control: no-store
+x-xet-hash: 456ee44b59ed7d98f928c12d9e27d59478990ded6ad9db86df4ba0e0742a2df8
+link: <https://huggingface.co/api/datasets/google-research-datasets/natural_questions/xet-read-token/e8103d566bef4154c2c12b17c6095ec5275840cc>; rel="xet-auth", <https://cas-server.xethub.hf.co/v1/reconstructions/456ee44b59ed7d98f928c12d9e27d59478990ded6ad9db86df4ba0e0742a2df8>; rel="xet-reconstruction-info"
+x-cache: Miss from cloudfront
+via: 1.1 d12bde5a2ea0d10baee074491310084a.cloudfront.net (CloudFront)
+x-amz-cf-pop: SFO5-P1
+alt-svc: h3=":443"; ma=86400
+x-amz-cf-id: s0uLPv0EvSbQddj2rc8YsJfciOVCLjp0A-pxjaDjQmb1JBXWqpV4kQ==
+strict-transport-security: max-age=31536000
+
+HTTP/2 206 
+content-type: application/octet-stream
+accept-ranges: bytes
+content-disposition: inline; filename*=UTF-8''validation-00006-of-00007.parquet; filename="validation-00006-of-00007.parquet";
+etag: "456ee44b59ed7d98f928c12d9e27d59478990ded6ad9db86df4ba0e0742a2df8"
+access-control-allow-headers: Content-Range, Content-Type, Content-Disposition, ETag
+access-control-expose-headers: *
+content-length: 65536
+content-range: bytes 189644268-189709803/189709804
+vary: origin, access-control-request-method, access-control-request-headers
+access-control-allow-origin: *
+x-request-id: 01M4W7M0FW5G1JCAPPBKJ180TB
+x-hf-cdn-pop: aws-us-west-2
+date: Wed, 14 Oct 2026 03:34:42 GMT
+

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "continue-four-model-cache-communication",
+    "kind": "heartbeat",
+    "name": "Continue four-model cache communication",
+    "status": "PAUSED",
+    "rrule": "FREQ=MINUTELY;INTERVAL=20",
+    "target_thread_id": "01a0daee-64ef-7d52-a11c-a16b4920f496"
+  },
+  {
+    "id": "deliver-onetriangle-morning-result",
+    "kind": "heartbeat",
+    "name": "Deliver OneTriangle morning result",
+    "status": "PAUSED",
+    "rrule": "FREQ=DAILY;COUNT=1;BYHOUR=8;BYMINUTE=0;BYSECOND=0",
+    "target_thread_id": "01a11807-e694-77a3-bee4-2493ccdd9a71"
+  },
+  {
+    "id": "iterate-qwen-to-ministral-long-context-kv-transfer",
+    "kind": "heartbeat",
+    "name": "Iterate Qwen to Ministral long-context KV transfer",
+    "status": "ACTIVE",
+    "rrule": "FREQ=MINUTELY;INTERVAL=15",
+    "target_thread_id": "01a1138d-fe81-7ec3-85d3-bd1b0d891868"
+  },
+  {
+    "id": "finish-llama-to-qwen-scaling-runs",
+    "kind": "heartbeat",
+    "name": "Finish Llama-to-Qwen 72B GPU scaling",
+    "status": "PAUSED",
+    "rrule": "FREQ=MINUTELY;INTERVAL=10",
+    "target_thread_id": "01a0ef9e-6e88-79e2-b64a-b6432926f168"
+  }
+]

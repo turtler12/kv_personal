@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-14T16:37:54.791491+00:00",
+  "attempt": "nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z",
+  "status": "bootstrap-failed-before-model-loading",
+  "evidence": "transport/status-20261014T162849425889Z.json",
+  "cause": "Packaged operator.py shadows Python standard library operator during argparse/collections import",
+  "supervisor_returncode": 1,
+  "elapsed_seconds": 0.26245363196358085,
+  "repair": "Separate immutable deployment-v002 uses operate_prompt_lily.py as entrypoint; original v001 files and intents preserved",
+  "prompt_or_scientific_changes": false,
+  "model_outputs_produced": false,
+  "gpu_work_started": false
+}

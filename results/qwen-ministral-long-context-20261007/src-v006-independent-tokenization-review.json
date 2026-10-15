@@ -1,0 +1,31 @@
+{
+  "reviewed_at": "2026-10-14T03:18:25.739177+00:00",
+  "version": "src-v006",
+  "tokenization_sha256": "ac145c0598b6a6b8323001cd411df996e7fb74f89338399a32fc5335351f4412",
+  "independent_review": "PASS implemented complex-NFC consumption-boundary repair",
+  "fresh_independent_tests_passed": 75,
+  "additional_real_backend_complex_strings": 796,
+  "certified_prefixes_checked": 1943,
+  "critical_regression": {
+    "original": "Ae\u0301X",
+    "normalized": "A\u00e9X",
+    "certified_ends": [
+      1,
+      null,
+      4
+    ],
+    "alignment": [
+      0,
+      0,
+      0,
+      2
+    ]
+  },
+  "all_frozen_prefix_cpu_audit_required": true,
+  "known_limits": [
+    "Conservative normalization units can reduce alignment resolution in non-ASCII runs.",
+    "The original source-index0 fallback before the first shared boundary remains explicit."
+  ],
+  "frozen_data_changed": false,
+  "gpu_result_claimed": false
+}

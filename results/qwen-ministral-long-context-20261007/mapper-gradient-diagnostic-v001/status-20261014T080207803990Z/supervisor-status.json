@@ -1,0 +1,25 @@
+{
+  "stage": "completed",
+  "supervisor_pid": 80154,
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/operate_gradient_lily.py",
+    "bind",
+    "--deployment-sha256",
+    "76ff519b707746252c96e7263ea8a1844be01c8fde0b9f302f62a4c24c625ff8",
+    "--output",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/cpu-bindings.json"
+  ],
+  "mode": "cpu-preflight",
+  "hard_wall_seconds": 600,
+  "max_group_rss_bytes": 8589934592,
+  "started": 1791964775.1391056,
+  "worker_pid": 80155,
+  "worker_pgid": 80155,
+  "returncode": 0,
+  "reason": null,
+  "peak_group_rss_bytes": 574517248,
+  "elapsed_seconds": 77.47193370293826,
+  "scientific_success": false
+}

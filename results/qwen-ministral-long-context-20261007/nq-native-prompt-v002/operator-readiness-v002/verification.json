@@ -1,0 +1,32 @@
+{
+  "status": "bootstrap_repaired_local_verified",
+  "cause": "Packaged operator.py shadowed Python stdlib operator during argparse/collections bootstrap.",
+  "old_operator_sha256": "f2fbde2efcacab5583fbe648d3eddc584d60d70d49a2104be6136b5a7e84b93d",
+  "operator_sha256": "8fe4c4404e1af88099c866d6acc90c64d1f776bb37f694f4872232d94afa091c",
+  "tests_sha256": "7081e6009c50899567ba034eddd28d777dd7af780338fab6e161741882039fcc",
+  "tests": {
+    "targeted_passed": 24,
+    "combined_passed": 87,
+    "failed": 0,
+    "skipped": 0,
+    "combined_seconds": 16.06
+  },
+  "ruff": "passed",
+  "syntax": "passed",
+  "regression": {
+    "old_operator_py_clean_subprocess": "fails as expected with partially initialized collections",
+    "new_packaged_entry_clean_subprocess": "--help returns zero from extracted payload"
+  },
+  "frozen_payload_files": {
+    "NQ-PROMPT-V002-DEVELOPMENT-PLAN.md": "80c568af6a0180111dc38f172fcaaa17352d5555cefe7dffa26f4a62a08fb27a",
+    "nq-native-candidate-v001/contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+    "nq-native-candidate-v001/harness.py": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+    "nq-native-prompt-v002/prompt_variant.py": "e9436c223342b82e569830a7917f6bc15b39f13b392f848eed65d9817fca7063",
+    "nq-native-prompt-v002/prompt.txt": "e91bac9fd81af03f617555b814520e46221037dcd8613fdfd5b21d7da72c3cd9"
+  },
+  "prior_native_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "prior_binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "no_remote_work": true,
+  "no_gpu_work": true,
+  "package_receipt_sha256": "5636dc17033b3fdaf093f000fc64dc11c4b4585a59ae010f1e126429b7a9009e"
+}

@@ -1,0 +1,16 @@
+{
+  "/home/ubuntu/.cache": "d /home/ubuntu/.cache/matplotlib\nf /home/ubuntu/.cache/matplotlib/fontlist-v330.json\nd /home/ubuntu/.cache/pip\nd /home/ubuntu/.cache/pip/http\nd /home/ubuntu/.cache/pip/http-v2\nd /home/ubuntu/.cache/pip/selfcheck\nd /home/ubuntu/.cache/fontconfig\nf /home/ubuntu/.cache/fontconfig/ef748a38-e8cf-4f7f-b965-b0304104817d-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/1cec129b-99da-4660-8e2f-ca2e95a72b62-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/f818e906-aa86-4de5-8a68-2266b5210e9b-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/bafb114e-6997-41c5-a307-3ff5b4050eb2-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/f8660a8c-9ce9-447a-9fa9-c0d57cff3b21-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/7263cbaf-b451-4fae-8a70-f329af3a3196-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/e3f05219-de4d-4003-8ac2-6175e7f11699-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/a9015358-91ea-40fb-a8e5-391d4a39cae2-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/f2ebcd20-dcf1-49a3-80eb-f0862c6e83cb-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/CACHEDIR.TAG\nd /home/ubuntu/.cache/huggingface\nd /home/ubuntu/.cache/huggingface/datasets\nd /home/ubuntu/.cache/huggingface/modules\nd /home/ubuntu/.cache/huggingface/hub\nd /home/ubuntu/.cache/huggingface/xet\nf /home/ubuntu/.cache/huggingface/.agent_harnesses.json\nf /home/ubuntu/.cache/motd.legal-displayed\n",
+  "/home/ubuntu/.config": "d /home/ubuntu/.config/matplotlib\nd /home/ubuntu/.config/cni\nd /home/ubuntu/.config/cni/net.d\n",
+  "/home/ubuntu/.local": "d /home/ubuntu/.local/lib\nd /home/ubuntu/.local/lib/python3.10\nd /home/ubuntu/.local/share\nd /home/ubuntu/.local/share/containers\nd /home/ubuntu/.local/share/jupyter\nd /home/ubuntu/.local/bin\nf /home/ubuntu/.local/bin/tiny-agents\nf /home/ubuntu/.local/bin/pygmentize\nf /home/ubuntu/.local/bin/typer\nf /home/ubuntu/.local/bin/accelerate-merge-weights\nl /home/ubuntu/.local/bin/jupyter-troubleshoot\nl /home/ubuntu/.local/bin/jupyter-migrate\nf /home/ubuntu/.local/bin/huggingface-cli\nf /home/ubuntu/.local/bin/accelerate-estimate-memory\nf /home/ubuntu/.local/bin/accelerate-config\nl /home/ubuntu/.local/bin/jupyter\nf /home/ubuntu/.local/bin/transformers\nf /home/ubuntu/.local/bin/markdown-it\nf /home/ubuntu/.local/bin/accelerate-launch\nf /home/ubuntu/.local/bin/hf\nf /home/ubuntu/.local/bin/httpx\nf /home/ubuntu/.local/bin/tqdm\nf /home/ubuntu/.local/bin/accelerate\nd /home/ubuntu/.local/pipx\nd /home/ubuntu/.local/pipx/logs\nd /home/ubuntu/.local/pipx/venvs\nd /home/ubuntu/.local/pipx/shared\nd /home/ubuntu/.local/pipx/.cache\n",
+  "/etc/cloudflared": "f /etc/cloudflared/config.yml\nf /etc/cloudflared/config.yml.bak-live-demo-20260908\nf /etc/cloudflared/jupyter-tunnel.json\n",
+  "tunnel_destinations": [
+    "  - hostname: 35faa65e7e3d4bb69548b893c4793547-0.lambdaspaces.com",
+    "    service: http://localhost:8000",
+    "  - hostname: 35faa65e7e3d4bb69548b893c4793547-0.lambdaspaces.com",
+    "    service: http://localhost:7000",
+    "  - service: http_status:404"
+  ],
+  "fstab_mount_entries": [
+    "3311c0db-b932-4711-8877-19b45df72576\t/lambda/nfs/kv-transfer\tvirtiofs\tasync,auto,exec,nodev,nosuid,nouser,rw,comment=cloudconfig\t0\t0"
+  ]
+}

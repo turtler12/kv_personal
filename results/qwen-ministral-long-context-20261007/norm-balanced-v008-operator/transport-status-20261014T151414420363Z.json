@@ -1,0 +1,89 @@
+{
+  "action": "status",
+  "stamp": "20261014T151414420363Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z",
+    "time": "2026-10-14T15:14:15.388035+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "263b58ee11f9a1ca670cca617a010f706314f4bd8b1c77bdca9ba38668de0d02",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/launch-receipt.json"
+      },
+      "result/dev-step-00000-cases.jsonl": {
+        "sha256": "79a0d2f80dc9552b5018484ce24cbcd9d521d064b45ffff0575e8f5c80b63215",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/result/dev-step-00000-cases.jsonl"
+      },
+      "result/dev-step-00000-rows.jsonl": {
+        "sha256": "c555e14455e7552e8a75faf6ace7589158c64649cf081a0550e102dbe943bead",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/result/dev-step-00000-rows.jsonl"
+      },
+      "result/dev-step-00000-summary.json": {
+        "sha256": "8c01c8297caee5eecf77f5a581a6778b336554fa2ecc64770a140196e732b80d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/result/dev-step-00000-summary.json"
+      },
+      "result/manifest.json": {
+        "sha256": "4333d24a11c7a3ad998c4b410806bd04a634d4757c3cc7677eacdc6547f7ebd7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/result/manifest.json"
+      },
+      "result/norm-balance-probes.jsonl": {
+        "sha256": "436630eaf46c35beb80ffbf5a40a024284e36e771565cc0a3e1c65b82d8fee3c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/result/norm-balance-probes.jsonl"
+      },
+      "result/selection.json": {
+        "sha256": "144b60f7abdde1a9efbea5e610b614cd41d6aa7ce01067afc2c879286dc1706f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/result/selection.json"
+      },
+      "result/status.json": {
+        "sha256": "8a3115c4993e80c81f81ec34d6d9b50cb1424008850945f496000ffaab4fd325",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/result/status.json"
+      },
+      "result/step-00000.json": {
+        "sha256": "ea01f1a262fcf102d3fbcc19dc30311725505f63b6aab527213a250a6021d454",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/result/step-00000.json"
+      },
+      "result/training.jsonl": {
+        "sha256": "90d8456548db8bb8d780faefd3922b3ca624671f503a4ee983660ddd08780cbe",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/result/training.jsonl"
+      },
+      "supervisor-status.json": {
+        "sha256": "f284dadaf0966315a7bb83f4afbaf8caca59c5abbbc32b5bc64026b3e8df6575",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/supervisor-status.json"
+      },
+      "worker-receipt.json": {
+        "sha256": "82538f5b8a53d40c08d4862dc0dedd21f45d269b043dd475147de783c1f06a1e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T151414420363Z/worker-receipt.json"
+      }
+    },
+    "status": {
+      "stage": "running",
+      "supervisor_pid": 86024,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/operate_norm_balanced_v008_training_lily.py",
+        "_worker",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z",
+        "--stage",
+        "train",
+        "--deployment-sha256",
+        "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+        "--operator-sha256",
+        "905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52",
+        "--preflight-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 7200,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791990191.2210822,
+      "worker_pid": 86025,
+      "worker_pgid": 86025
+    },
+    "worker.log": "n.weight\", \"maps.k.9.up.weight\", \"maps.k.10.linear.weight\", \"maps.k.10.linear.bias\", \"maps.k.10.down.weight\", \"maps.k.10.up.weight\", \"maps.k.11.linear.weight\", \"maps.k.11.linear.bias\", \"maps.k.11.down.weight\", \"maps.k.11.up.weight\", \"maps.k.12.linear.weight\", \"maps.k.12.linear.bias\", \"maps.k.12.down.weight\", \"maps.k.12.up.weight\", \"maps.k.13.linear.weight\", \"maps.k.13.linear.bias\", \"maps.k.13.down.weight\", \"maps.k.13.up.weight\", \"maps.k.14.linear.weight\", \"maps.k.14.linear.bias\", \"maps.k.14.down.weight\", \"maps.k.14.up.weight\", \"maps.k.15.linear.weight\", \"maps.k.15.linear.bias\", \"maps.k.15.down.weight\", \"maps.k.15.up.weight\", \"maps.k.16.linear.weight\", \"maps.k.16.linear.bias\", \"maps.k.16.down.weight\", \"maps.k.16.up.weight\", \"maps.k.17.linear.weight\", \"maps.k.17.linear.bias\", \"maps.k.17.down.weight\", \"maps.k.17.up.weight\", \"maps.k.18.linear.weight\", \"maps.k.18.linear.bias\", \"maps.k.18.down.weight\", \"maps.k.18.up.weight\", \"maps.k.19.linear.weight\", \"maps.k.19.linear.bias\", \"maps.k.19.down.weight\", \"maps.k.19.up.weight\", \"maps.k.20.linear.weight\", \"maps.k.20.linear.bias\", \"maps.k.20.down.weight\", \"maps.k.20.up.weight\", \"maps.k.21.linear.weight\", \"maps.k.21.linear.bias\", \"maps.k.21.down.weight\", \"maps.k.21.up.weight\", \"maps.k.22.linear.weight\", \"maps.k.22.linear.bias\", \"maps.k.22.down.weight\", \"maps.k.22.up.weight\", \"maps.k.23.linear.weight\", \"maps.k.23.linear.bias\", \"maps.k.23.down.weight\", \"maps.k.23.up.weight\", \"maps.k.24.linear.weight\", \"maps.k.24.linear.bias\", \"maps.k.24.down.weight\", \"maps.k.24.up.weight\", \"maps.k.25.linear.weight\", \"maps.k.25.linear.bias\", \"maps.k.25.down.weight\", \"maps.k.25.up.weight\", \"maps.k.26.linear.weight\", \"maps.k.26.linear.bias\", \"maps.k.26.down.weight\", \"maps.k.26.up.weight\", \"maps.k.27.linear.weight\", \"maps.k.27.linear.bias\", \"maps.k.27.down.weight\", \"maps.k.27.up.weight\", \"maps.k.28.linear.weight\", \"maps.k.28.linear.bias\", \"maps.k.28.down.weight\", \"maps.k.28.up.weight\", \"maps.k.29.linear.weight\", \"maps.k.29.linear.bias\", \"maps.k.29.down.weight\", \"maps.k.29.up.weight\", \"maps.k.30.linear.weight\", \"maps.k.30.linear.bias\", \"maps.k.30.down.weight\", \"maps.k.30.up.weight\", \"maps.k.31.linear.weight\", \"maps.k.31.linear.bias\", \"maps.k.31.down.weight\", \"maps.k.31.up.weight\", \"maps.k.32.linear.weight\", \"maps.k.32.linear.bias\", \"maps.k.32.down.weight\", \"maps.k.32.up.weight\", \"maps.k.33.linear.weight\", \"maps.k.33.linear.bias\", \"maps.k.33.down.weight\", \"maps.k.33.up.weight\", \"maps.k.34.linear.weight\", \"maps.k.34.linear.bias\", \"maps.k.34.down.weight\", \"maps.k.34.up.weight\", \"maps.k.35.linear.weight\", \"maps.k.35.linear.bias\", \"maps.k.35.down.weight\", \"maps.k.35.up.weight\", \"maps.k.36.linear.weight\", \"maps.k.36.linear.bias\", \"maps.k.36.down.weight\", \"maps.k.36.up.weight\", \"maps.k.37.linear.weight\", \"maps.k.37.linear.bias\", \"maps.k.37.down.weight\", \"maps.k.37.up.weight\", \"maps.k.38.linear.weight\", \"maps.k.38.linear.bias\", \"maps.k.38.down.weight\", \"maps.k.38.up.weight\", \"maps.k.39.linear.weight\", \"maps.k.39.linear.bias\", \"maps.k.39.down.weight\", \"maps.k.39.up.weight\", \"maps.v.0.linear.weight\", \"maps.v.0.linear.bias\", \"maps.v.0.down.weight\", \"maps.v.0.up.weight\", \"maps.v.1.linear.weight\", \"maps.v.1.linear.bias\", \"maps.v.1.down.weight\", \"maps.v.1.up.weight\", \"maps.v.2.linear.weight\", \"maps.v.2.linear.bias\", \"maps.v.2.down.weight\", \"maps.v.2.up.weight\", \"maps.v.3.linear.weight\", \"maps.v.3.linear.bias\", \"maps.v.3.down.weight\", \"maps.v.3.up.weight\", \"maps.v.4.linear.weight\", \"maps.v.4.linear.bias\", \"maps.v.4.down.weight\", \"maps.v.4.up.weight\", \"maps.v.5.linear.weight\", \"maps.v.5.linear.bias\", \"maps.v.5.down.weight\", \"maps.v.5.up.weight\", \"maps.v.6.linear.weight\", \"maps.v.6.linear.bias\", \"maps.v.6.down.weight\", \"maps.v.6.up.weight\", \"maps.v.7.linear.weight\", \"maps.v.7.linear.bias\", \"maps.v.7.down.weight\", \"maps.v.7.up.weight\", \"maps.v.8.linear.weight\", \"maps.v.8.linear.bias\", \"maps.v.8.down.weight\", \"maps.v.8.up.weight\", \"maps.v.9.linear.weight\", \"maps.v.9.linear.bias\", \"maps.v.9.down.weight\", \"maps.v.9.up.weight\", \"maps.v.10.linear.weight\", \"maps.v.10.linear.bias\", \"maps.v.10.down.weight\", \"maps.v.10.up.weight\", \"maps.v.11.linear.weight\", \"maps.v.11.linear.bias\", \"maps.v.11.down.weight\", \"maps.v.11.up.weight\", \"maps.v.12.linear.weight\", \"maps.v.12.linear.bias\", \"maps.v.12.down.weight\", \"maps.v.12.up.weight\", \"maps.v.13.linear.weight\", \"maps.v.13.linear.bias\", \"maps.v.13.down.weight\", \"maps.v.13.up.weight\", \"maps.v.14.linear.weight\", \"maps.v.14.linear.bias\", \"maps.v.14.down.weight\", \"maps.v.14.up.weight\", \"maps.v.15.linear.weight\", \"maps.v.15.linear.bias\", \"maps.v.15.down.weight\", \"maps.v.15.up.weight\", \"maps.v.16.linear.weight\", \"maps.v.16.linear.bias\", \"maps.v.16.down.weight\", \"maps.v.16.up.weight\", \"maps.v.17.linear.weight\", \"maps.v.17.linear.bias\", \"maps.v.17.down.weight\", \"maps.v.17.up.weight\", \"maps.v.18.linear.weight\", \"maps.v.18.linear.bias\", \"maps.v.18.down.weight\", \"maps.v.18.up.weight\", \"maps.v.19.linear.weight\", \"maps.v.19.linear.bias\", \"maps.v.19.down.weight\", \"maps.v.19.up.weight\", \"maps.v.20.linear.weight\", \"maps.v.20.linear.bias\", \"maps.v.20.down.weight\", \"maps.v.20.up.weight\", \"maps.v.21.linear.weight\", \"maps.v.21.linear.bias\", \"maps.v.21.down.weight\", \"maps.v.21.up.weight\", \"maps.v.22.linear.weight\", \"maps.v.22.linear.bias\", \"maps.v.22.down.weight\", \"maps.v.22.up.weight\", \"maps.v.23.linear.weight\", \"maps.v.23.linear.bias\", \"maps.v.23.down.weight\", \"maps.v.23.up.weight\", \"maps.v.24.linear.weight\", \"maps.v.24.linear.bias\", \"maps.v.24.down.weight\", \"maps.v.24.up.weight\", \"maps.v.25.linear.weight\", \"maps.v.25.linear.bias\", \"maps.v.25.down.weight\", \"maps.v.25.up.weight\", \"maps.v.26.linear.weight\", \"maps.v.26.linear.bias\", \"maps.v.26.down.weight\", \"maps.v.26.up.weight\", \"maps.v.27.linear.weight\", \"maps.v.27.linear.bias\", \"maps.v.27.down.weight\", \"maps.v.27.up.weight\", \"maps.v.28.linear.weight\", \"maps.v.28.linear.bias\", \"maps.v.28.down.weight\", \"maps.v.28.up.weight\", \"maps.v.29.linear.weight\", \"maps.v.29.linear.bias\", \"maps.v.29.down.weight\", \"maps.v.29.up.weight\", \"maps.v.30.linear.weight\", \"maps.v.30.linear.bias\", \"maps.v.30.down.weight\", \"maps.v.30.up.weight\", \"maps.v.31.linear.weight\", \"maps.v.31.linear.bias\", \"maps.v.31.down.weight\", \"maps.v.31.up.weight\", \"maps.v.32.linear.weight\", \"maps.v.32.linear.bias\", \"maps.v.32.down.weight\", \"maps.v.32.up.weight\", \"maps.v.33.linear.weight\", \"maps.v.33.linear.bias\", \"maps.v.33.down.weight\", \"maps.v.33.up.weight\", \"maps.v.34.linear.weight\", \"maps.v.34.linear.bias\", \"maps.v.34.down.weight\", \"maps.v.34.up.weight\", \"maps.v.35.linear.weight\", \"maps.v.35.linear.bias\", \"maps.v.35.down.weight\", \"maps.v.35.up.weight\", \"maps.v.36.linear.weight\", \"maps.v.36.linear.bias\", \"maps.v.36.down.weight\", \"maps.v.36.up.weight\", \"maps.v.37.linear.weight\", \"maps.v.37.linear.bias\", \"maps.v.37.down.weight\", \"maps.v.37.up.weight\", \"maps.v.38.linear.weight\", \"maps.v.38.linear.bias\", \"maps.v.38.down.weight\", \"maps.v.38.up.weight\", \"maps.v.39.linear.weight\", \"maps.v.39.linear.bias\", \"maps.v.39.down.weight\", \"maps.v.39.up.weight\"], \"probe_state_before\": {\"mapper\": \"e9abc61c976851f4d06756885d535b39484e609f0b141accaff3d8c5d9ad6b1a\", \"configuration\": \"758b11de820a94545663ce2ae2a2bf7ffd2a280f9a9c32cb69100a736649a9f4\", \"gradients\": \"f3dd430e54aab5a5a1735a91c7d64f1a0f0ad6224b42c00571aac2a6cdb11461\", \"optimizer\": \"c478d7fcc567ec0402744287f94cd74185821963bb94a5e213783b11fcd86b6b\"}, \"probe_state_after\": {\"mapper\": \"e9abc61c976851f4d06756885d535b39484e609f0b141accaff3d8c5d9ad6b1a\", \"configuration\": \"758b11de820a94545663ce2ae2a2bf7ffd2a280f9a9c32cb69100a736649a9f4\", \"gradients\": \"f3dd430e54aab5a5a1735a91c7d64f1a0f0ad6224b42c00571aac2a6cdb11461\", \"optimizer\": \"c478d7fcc567ec0402744287f94cd74185821963bb94a5e213783b11fcd86b6b\"}, \"probe_state_unchanged\": true, \"probe_gradients_released\": true}, \"behavior_loss\": 3.772803783416748, \"frozen_lms\": {\"source\": {\"trainable_parameters\": 0, \"populated_gradients\": 0}, \"target\": {\"trainable_parameters\": 0, \"populated_gradients\": 0}}, \"training_schedule_step_index\": 23, \"execution\": \"training\"}\n",
+    "supervisor.log": "",
+    "worker_cmdline": "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python -u /home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/operate_norm_balanced_v008_training_lily.py _worker --directory /home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z --stage train --deployment-sha256 5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695 --operator-sha256 905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52 --preflight-directory /home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z "
+  }
+}

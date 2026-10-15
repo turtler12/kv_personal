@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-14T18:34:59.115973+00:00",
+  "attempt": "alignment-collision-v001-lily-gpu-20261014T183255050544Z",
+  "worker_pid": 89036,
+  "reason": "CPU-derived minimum raw collision payload exceeds unchanged16GiBcap before counting logits/traces/JSON",
+  "raw_collision_rows_one_repeat": 21424,
+  "collision_groups_one_repeat": 10511,
+  "minimum_payload_bytes": 17352949760,
+  "limit_bytes": 17179869184,
+  "scientific_outcomes_read": false,
+  "scope": "only this exact campaign worker process group"
+}

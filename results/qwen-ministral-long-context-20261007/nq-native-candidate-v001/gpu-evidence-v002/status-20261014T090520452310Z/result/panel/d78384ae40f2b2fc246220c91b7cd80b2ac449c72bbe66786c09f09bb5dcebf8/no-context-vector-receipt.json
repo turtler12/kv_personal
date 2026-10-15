@@ -1,0 +1,7 @@
+{
+  "sha256": "9a071522fa6636cbdff4b6de6ddd3b4d7b25110d323411b28fb8952840b527db",
+  "shape": [
+    131072
+  ],
+  "dtype": "torch.float32"
+}

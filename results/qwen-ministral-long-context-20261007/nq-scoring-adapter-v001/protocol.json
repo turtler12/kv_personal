@@ -1,0 +1,94 @@
+{
+  "version": "nq-scoring-adapter-v001",
+  "official_commit": "fb26a3073b1fe636c97302890a27b491d6530130",
+  "reference_sha256": {
+    "upstream-nq_eval.py": "d2ddce76892074e419307c20b4363c50eaacf779f89afd2c115eb8483327899a",
+    "upstream-eval_utils.py": "83f1783159ef450b5d19d6e8e6935ccb1f974a0b7767b87273e8f843a44ba55e"
+  },
+  "prompt_sha256": "679012dc5edd7b9fd69840c2beeed8e07ad6ff929713f9f5bb8fd8d195660688",
+  "prompt_source_sha256": "f33b14dac5a387869a72d93732ffbf25951783b334cf03689b79dde5d90a89f2",
+  "scoring_review_sha256": "24b9200f3510349cb983f932e08b53f9eda0b5e6252fc4381165bc4556b9eade",
+  "prompt_changed": false,
+  "projection_inputs": [
+    "retained_display_prefix",
+    "retained_original_token_to_character_sidecar",
+    "raw_model_output_with_recorded_termination"
+  ],
+  "gold_allowed_in_projection": false,
+  "primary_metric": "official fixed-decision short-answer recall on prespecified >=2 extractive-annotation cohort",
+  "confidence": 1.0,
+  "answerability_votes": 2,
+  "threshold_optimization": false,
+  "invalid_or_truncated_output": "failed null prediction retained in denominator",
+  "latency": "include document-assisted exact quote projection and sidecar handling in all-arm end-to-end latency",
+  "final_split_created": false,
+  "model_inference_admitted": false,
+  "implementation_sha256": {
+    "projection.py": "63b7bcc69961570c1ecccbc85cc1dbe57d622ed5049d610455980eaf25b60d0a",
+    "fixed_decision.py": "b916dfca3fac5ce4812c7cd903c64e55534fda235d0d9dd6df49d1e943ea4519"
+  },
+  "generation_envelope": {
+    "fields": [
+      "text",
+      "finish_reason",
+      "token_ids",
+      "eos_token_ids"
+    ],
+    "accepted_stop": "finish_reason stop, final actual token in protocol EOS set, no earlier EOS",
+    "rejected_even_if_json_complete": [
+      "length",
+      "error"
+    ],
+    "custom_stop_strings_supported": false,
+    "actual_harness_evidence_required": true
+  },
+  "model_output_schema": {
+    "spans": {
+      "required_keys": [
+        "kind",
+        "spans"
+      ],
+      "kind": "spans",
+      "spans": "nonempty list of exact {quote:nonempty string, occurrence:nonnegative integer}; reject booleans/floats"
+    },
+    "yes_no": {
+      "required_keys": [
+        "kind",
+        "answer"
+      ],
+      "kind": "yes_no",
+      "answer": [
+        "YES",
+        "NO"
+      ]
+    },
+    "abstain": {
+      "required_keys": [
+        "kind"
+      ],
+      "kind": "abstain"
+    },
+    "additional_keys": false,
+    "duplicate_json_object_keys": false,
+    "nonfinite_json_numbers": false,
+    "code_fences_or_other_prose": false
+  },
+  "retained_sidecar": "List indexed by original NQ token index: None for removed markup; complete retained character ranges only, in one-space visible-token serialization. No suffix ranges beyond retained prefix.",
+  "span_set_policy": "Sort and deduplicate exact duplicate projected entries only; preserve overlaps and never merge spans.",
+  "valid_but_semantically_incomplete_spans": "Remain answered predictions and score incorrect under official exact complete span-set equality; no gold-assisted missing-span detection in projection.",
+  "expected_case_ids_required": true,
+  "host_inserts_original_ids": true,
+  "primary_extractive_cohort_enforced_by_default": true,
+  "all_original_annotation_count_and_sha256_recorded": true,
+  "input_evidence_hashes": [
+    "retained_display_prefix",
+    "retained_sidecar",
+    "raw_output",
+    "actual_termination",
+    "all_original_annotations_after_projection"
+  ],
+  "original_gold_provenance_validation": "The future harness must bind every case to the complete immutable original annotation array; scorer never filters that array by prefix retention, cohort or consensus.",
+  "invalid_host_sidecar": "Raise infrastructure error; do not silently turn host corruption into model incorrectness.",
+  "no_model_outcomes": true,
+  "no_gpu_work": true
+}

@@ -1,0 +1,9 @@
+{
+  "action": "gpu",
+  "stamp": "20261014T143912399170Z",
+  "deployment_sha256": "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+  "directory": null,
+  "cpu_directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z",
+  "preflight_directory": null,
+  "training_directory": null
+}

@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-14T14:35:58.630039+00:00",
+  "passed": true,
+  "independent_review": "/root/qwen64_readiness found no concrete must-fix",
+  "root_tests": "33 passed in 2.23s",
+  "archive_all_payload_hashes_verified": true,
+  "deployment_sha256": "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+  "limit": "CPU + one throwaway TRAIN188 32K update only; GPU result must be reviewed, not an accuracy claim"
+}

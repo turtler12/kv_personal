@@ -1,0 +1,121 @@
+{
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "at": "2026-10-14T19:12:15.701561+00:00",
+    "gpus": {
+      "returncode": 0,
+      "stdout": "0, GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 0 MiB, 81559 MiB, 0 %\n1, GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, 0 MiB, 81559 MiB, 0 %\n",
+      "stderr": ""
+    },
+    "gpu_processes": {
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "locks": {
+      "returncode": 0,
+      "stdout": " 1748 dockerd         /...\n 1748 dockerd         /...\n 1748 dockerd         /...\n 1561 nvidia-persiste /run/snapd/ns...\n 1527 cron            /run/snapd/ns...\n 1748 dockerd         /...\n 1748 dockerd         /...\n90512 pipewire        /run/user/1000/pipewire-0.lock\n 4418 snapd           /...\n 1612 containerd      /...\n 1612 containerd      /run/snapd/ns...\n 1138 rpcbind         /run/snapd/ns...\n  843 multipathd      /run/snapd/ns...\n",
+      "stderr": ""
+    },
+    "campaign_processes": [],
+    "recent_supervisors": [
+      {
+        "attempt": "alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z",
+        "stage": "completed",
+        "supervisor_pid": 90257,
+        "worker_pid": 90258,
+        "returncode": 0,
+        "elapsed_seconds": 90.70483522291761
+      },
+      {
+        "attempt": "alignment-collision-v001-lily-gpu-20261014T184158526697Z",
+        "stage": "completed",
+        "supervisor_pid": 89871,
+        "worker_pid": 89872,
+        "returncode": 0,
+        "elapsed_seconds": 275.0747722609667
+      },
+      {
+        "attempt": "alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z",
+        "stage": "completed",
+        "supervisor_pid": 89548,
+        "worker_pid": 89549,
+        "returncode": 0,
+        "elapsed_seconds": 66.87670545605943
+      },
+      {
+        "attempt": "alignment-collision-v001-lily-gpu-20261014T183255050544Z",
+        "stage": "failed",
+        "supervisor_pid": 89035,
+        "worker_pid": 89036,
+        "returncode": -15,
+        "elapsed_seconds": 122.7376415450126
+      },
+      {
+        "attempt": "alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z",
+        "stage": "completed",
+        "supervisor_pid": 88559,
+        "worker_pid": 88560,
+        "returncode": 0,
+        "elapsed_seconds": 66.81986933399457
+      },
+      {
+        "attempt": "nq-prompt-v002-lily-gpu-20261014T181056385496Z",
+        "stage": "completed",
+        "supervisor_pid": 87887,
+        "worker_pid": 87888,
+        "returncode": 0,
+        "elapsed_seconds": 492.89399761904497
+      },
+      {
+        "attempt": "nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z",
+        "stage": "completed",
+        "supervisor_pid": 87568,
+        "worker_pid": 87570,
+        "returncode": 0,
+        "elapsed_seconds": 83.90707868000027
+      },
+      {
+        "attempt": "norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z",
+        "stage": "completed",
+        "supervisor_pid": 86881,
+        "worker_pid": 86882,
+        "returncode": 0,
+        "elapsed_seconds": 850.9974800010677
+      },
+      {
+        "attempt": "nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z",
+        "stage": "failed",
+        "supervisor_pid": 87031,
+        "worker_pid": 87032,
+        "returncode": 1,
+        "elapsed_seconds": 0.26245363196358085
+      },
+      {
+        "attempt": "norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z",
+        "stage": "completed",
+        "supervisor_pid": 86499,
+        "worker_pid": 86500,
+        "returncode": 0,
+        "elapsed_seconds": 852.6443853239762
+      },
+      {
+        "attempt": "norm-balanced-v008-lily-train-20261014T150309276314Z",
+        "stage": "completed",
+        "supervisor_pid": 86024,
+        "worker_pid": 86025,
+        "returncode": 0,
+        "elapsed_seconds": 3136.684927214985
+      },
+      {
+        "attempt": "norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z",
+        "stage": "completed",
+        "supervisor_pid": 85504,
+        "worker_pid": 85505,
+        "returncode": 0,
+        "elapsed_seconds": 92.46094275906216
+      }
+    ]
+  }
+}

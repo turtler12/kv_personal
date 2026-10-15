@@ -1,0 +1,47 @@
+{
+  "status": "local-verified-packaged-remote-cpu-preparation-not-run",
+  "created_at": "2026-10-14T19:19:27.597089+00:00",
+  "version": "nq-support-oracle-cpu-v001-deployment-v001",
+  "entry_sha256": "8e4e82add54d5e3fc8c9e4473e959f9e988e757b1f42c357bbe4f75ee4e74c32",
+  "tests_sha256": "9303ae8bbf5d29b075fafdd42f88a2964e8a2cfc7b70fed9e16e7ed54e225003",
+  "core_sha256": "985a5e8f4cab6030bb047c2d6d050ad97df64a5fffb1aad1c6e140c9cc485b12",
+  "prompt_sha256": "e91bac9fd81af03f617555b814520e46221037dcd8613fdfd5b21d7da72c3cd9",
+  "checks": {
+    "pytest": "28 passed in 6.25s",
+    "ruff": "All checks passed!",
+    "py_compile": "passed",
+    "git_diff_check": "passed",
+    "extracted_cli": "final archive Python -S --help passed"
+  },
+  "exact_core_fixture_test": {
+    "cases": 48,
+    "positive_annotation_span_sets": 187,
+    "short_spans": 243,
+    "tokenizers": "fake CPU unit-test tokenizers only; real remote lengths remain unmeasured"
+  },
+  "scope": {
+    "gold_assisted": true,
+    "benchmark_eligible": false,
+    "training_eligible": false,
+    "headroom_certification_eligible": false,
+    "final_eligible": false,
+    "transfer_success": false,
+    "original_budget_is_provenance_only": true,
+    "long_context_benchmark": false,
+    "selection_uses_model_outcomes": false,
+    "original_gates_changed": false,
+    "cases_dropped": false
+  },
+  "limits": {
+    "seconds": 600,
+    "process_group_rss_bytes": 8589934592,
+    "cuda_visible_devices": ""
+  },
+  "remote_actions": false,
+  "model_weights_loaded": false,
+  "gpu_execution": false,
+  "pending": [
+    "Root independent operator/package review",
+    "Root-owned immutable transport and single bounded remote CPU-only preparation"
+  ]
+}

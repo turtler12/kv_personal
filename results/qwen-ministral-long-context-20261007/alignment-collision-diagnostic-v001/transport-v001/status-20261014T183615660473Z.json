@@ -1,0 +1,304 @@
+{
+  "action": "status",
+  "stamp": "20261014T183615660473Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z",
+    "time": "2026-10-14T18:36:16.785781+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "fe65c9bc4515a30145fc4fe4adfbc49b8f47c62d5efe6dab57d9c664ecad667f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/launch-receipt.json"
+      },
+      "resource-abort-action.json": {
+        "sha256": "bd5e15fab95ce238143fe47418738ad4521a24994bcd008b8821c83d40ea543d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/resource-abort-action.json"
+      },
+      "resource-abort-intent.json": {
+        "sha256": "e0364b17ed94b4b1e3d382ac1710fbfe64131234f8595d98912a22191f383744",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/resource-abort-intent.json"
+      },
+      "result/derivation.json": {
+        "sha256": "1764814dbbcbea3fe74f9b0336a07ded2804f4806d93d1650c5dd204ec0f54b3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/derivation.json"
+      },
+      "result/frozen-before.json": {
+        "sha256": "21abb1fba0ea3b2caf5ab3a453af155e2453539239fee87e11d78e95a3340239",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/frozen-before.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/collision-map.json": {
+        "sha256": "74a2dee0d78dc6e0fef79cdde9b5cefbc7fb571d6cc606bd8b8d6f2a216a666c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/collision-map.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/collision-projected-native-metrics.json": {
+        "sha256": "a81da2567aa634f6d9c0c8fc34c0c3558fcfdd42d13327ba559e302f8552eae4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/collision-projected-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/full-native-metrics.json": {
+        "sha256": "702c7135261544f8fb5bada830462f06da2b87662518220752795f53b0722602",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/full-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/inputs.json": {
+        "sha256": "0333cc91a454bbf3f52d8d98db298ce8851ff9189ca4a66310c91ac4f41d7a9a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/inputs.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/metrics.json": {
+        "sha256": "aff2137228c13bca4c60a647d377d9f7961400fbf55be7061d7e97c3c83432fb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/native-cache-comparison.json": {
+        "sha256": "0754f197413437df0f48a0e5d01f2a67d63b887cfcb8f78eaaa46170f8f41a2a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/native-cache-comparison.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/projection-metrics.json": {
+        "sha256": "cd8af2b4cb4279fc1bc21d6234c7e876ed9c374484eb22bbe2a965a2af57879a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/projection-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/reconstructed-native-metrics.json": {
+        "sha256": "f7094bc818268631d007c853c799531e14d9a1fb0afa4391e1c1025b20481144",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/reconstructed-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/collision-map.json": {
+        "sha256": "4e38ac73a3b3dc7fbcd036a1335b96795aef0a4129142a46e15ed750f569033c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/collision-map.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/collision-projected-native-metrics.json": {
+        "sha256": "83eaa5b1b1438936b71503845f8dff000b65de8f2cbbff2ee2d814ee76d9bcb7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/collision-projected-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/full-native-metrics.json": {
+        "sha256": "2a83dbf5749b7ea524d72671709c362c11a40cb599333cd875015db71d9b1e25",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/full-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/inputs.json": {
+        "sha256": "2078508d06d3fe3758284119d9f6cc51c7fbed1aa28dd3820398c353e89bbc5d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/inputs.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/metrics.json": {
+        "sha256": "c80cb003eea51943725021e65ffc17827831804aa1a5d4d0e6846092427b2589",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/native-cache-comparison.json": {
+        "sha256": "6cac163edde9d8e0473281f214c038e436ff10b9ca5407389af0d0169ff5aa64",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/native-cache-comparison.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/projection-metrics.json": {
+        "sha256": "d9d5967fffab23b26225a64d9f9f415a7dc5d8a4a235929931053ea3cc1b922a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/projection-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/reconstructed-native-metrics.json": {
+        "sha256": "2d259dc8ba08b9540c671adc29abfe189edfecee7cd0213414ad62cea93094f4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/reconstructed-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/collision-map.json": {
+        "sha256": "296e649442ca459d4168de0a745a918be3e596bc6890aa2951d9d4f77f869ba3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/collision-map.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/collision-projected-native-metrics.json": {
+        "sha256": "e5b04feffc9bc355a5b5c5473829e28cc93e532f934d9e73ec84c4142e4b15d9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/collision-projected-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/full-native-metrics.json": {
+        "sha256": "6cee244900eef327682b1870472a2837b7eb740acab7e64042d28732d34134ec",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/full-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/inputs.json": {
+        "sha256": "af1b63d91b7d3e5360ac5ae8e5f2efce0071a2ee87b964900b56935ed1d2564a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/inputs.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/metrics.json": {
+        "sha256": "6a5653432832772925156f0c70299984da704b7b1e5f2239c7a0d4dc1317f839",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/native-cache-comparison.json": {
+        "sha256": "dd3587d65653bc4f38356062a8ca37ea56d6e14c86b52cba1407d83bb07a46ff",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/native-cache-comparison.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/projection-metrics.json": {
+        "sha256": "0ebb4d2f9d736fe5e925a32dff1f29ef2f2db674ca51547a5320635bccf73444",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/projection-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/reconstructed-native-metrics.json": {
+        "sha256": "5b32b58701d7732e8091159c28a7eb601f6cefdcf6c2c2d053df2d85c5706c7d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/reconstructed-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/collision-map.json": {
+        "sha256": "21f3012bcbfa883a420316de95affdc84c7c92016ddad98ec60ad3288e300692",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/collision-map.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/collision-projected-native-metrics.json": {
+        "sha256": "76b214b14ab5f186a2a3a629fcc5306c06e4ea7d4dec716a9815024a8e2993e0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/collision-projected-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/full-native-metrics.json": {
+        "sha256": "e5a644960fb2d9e0a0838825c1483dc4f5b9df70292894095a1962d48c17cdff",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/full-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/inputs.json": {
+        "sha256": "76d068fef8196f6074234acc5ba975789d8868b74b7c0161e6c54a0883b6b53a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/inputs.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/metrics.json": {
+        "sha256": "131650050faf7e4e204b6086a4228939212c07c5b2c31334544c79f59eef87fc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/native-cache-comparison.json": {
+        "sha256": "3a1eb1d1ee16456be037a021c01035d84d4b45b2328a10128db8ae9a7fd8a86a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/native-cache-comparison.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/projection-metrics.json": {
+        "sha256": "01fd3f707f0b20758d06a3409bf9e7d56c278364f9b32d34e6006fea1585a72a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/projection-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/reconstructed-native-metrics.json": {
+        "sha256": "cf6bd6347ebcac994f126eec5ac4e5d703f3da292c36ed06c2861685bb094ac4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/reconstructed-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/collision-map.json": {
+        "sha256": "47ba074bcd5a299cdcc9678e0b97cb50f278f53ef3ad0b08fc22fff14542e0bb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/collision-map.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/collision-projected-native-metrics.json": {
+        "sha256": "224b16697decce79f7038b6d981e5c6256760a0b4f46e11b51cf53751c265038",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/collision-projected-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/full-native-metrics.json": {
+        "sha256": "edeaab35cc5956b33f6b09c7224410dfaa7d5c864fb2a8ea011b576990d4d4d3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/full-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/inputs.json": {
+        "sha256": "e7bdaf5e1c662a3f0afa8d835d7ce45b99bf1bb4565cb055fc10fcb7a836adca",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/inputs.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/metrics.json": {
+        "sha256": "dea78cd0b1b2c074666525485a3acaaf42ce7182118ae4985bf667a834494345",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/native-cache-comparison.json": {
+        "sha256": "2d4de11dbc887d555045e2c1c44c6f4f1998c3ec4091282a048924bc16a1945d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/native-cache-comparison.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/projection-metrics.json": {
+        "sha256": "707eb8467d7121b8beb8e988dbd84a6902b365b7fdb260bd8b260001cf1a214a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/projection-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/reconstructed-native-metrics.json": {
+        "sha256": "da9400e86d7316b87f6ead77098f59f7357af42ffc7ade3afc170864fac9b0d3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/reconstructed-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/collision-map.json": {
+        "sha256": "de69e5f87b551a751735e6f94f2cccd0479227cf38f45f2f74bf33235c9b4934",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/collision-map.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/collision-projected-native-metrics.json": {
+        "sha256": "8fa1b63f597b3ac3f33d6ecd1c33a6befcd710cb145bada28ea3de526d17ec02",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/collision-projected-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/full-native-metrics.json": {
+        "sha256": "799f4ac6cc50d1021c7f4400904459facbceb97c8eb487b20ea05700c2f3f2e0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/full-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/inputs.json": {
+        "sha256": "2192c32804d7648750bed5f21950166a47ad6740915098ee3c22be6d6107623d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/inputs.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/metrics.json": {
+        "sha256": "b3f40ecf1d12425bc2453388d86009071aa7e4aa9de91ae7ce179cc68904e8d1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/native-cache-comparison.json": {
+        "sha256": "73ffbbad0c4dfc636040ce3d270c368f7890485fb8c01bba88b38fef036853d1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/native-cache-comparison.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/projection-metrics.json": {
+        "sha256": "40e4d957334580c17f2b184724a4632eb7bc796e6887bf59c1d9b22220832e35",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/projection-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/reconstructed-native-metrics.json": {
+        "sha256": "d7a23015466af3dcd469f65638590746557b57b0d15c51a0222a52e5fe2d69ea",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/reconstructed-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/inputs.json": {
+        "sha256": "2379ae811080a9620e6440f87a43b4149bff520445e613e23dd11f45d43622e6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/inputs.json"
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/collision-map.json": {
+        "sha256": "ac451b2a9e9913757267e95e32debda706df88352478188a12306313371ef5cb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/collision-map.json"
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/collision-projected-native-metrics.json": {
+        "sha256": "8a144b11e7fff77a6b97b3a566c6828356242f996c06d0c8c336d0414bc5fec8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/collision-projected-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/full-native-metrics.json": {
+        "sha256": "771212fab3cb151ca8ef3ac5c3aed1d50cab18c2f1c5ecfdd65f42923472c3e7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/full-native-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/inputs.json": {
+        "sha256": "232e2311915fbf6311a2f8aff35ade02ad153bcb112a1362840bfef8614843da",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/inputs.json"
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/metrics.json": {
+        "sha256": "6dbe22d2d0451f51eb7be15283ab110ce842f7ca4445f9f5bd6bb5f430c3024c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/metrics.json"
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/native-cache-comparison.json": {
+        "sha256": "d2bcc1f1e25ae3a6ec91916e765ad1d22801000b3029ae46e9c95f6d84d11c93",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/native-cache-comparison.json"
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/projection-metrics.json": {
+        "sha256": "8b0350b39cf79d82a3d8356724e18fee0f58d871af376d2a2d3eb818f7a339b6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/projection-metrics.json"
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/reconstructed-native-metrics.json": {
+        "sha256": "879a79a52bda1b568a8235f36dc16b66c62b58ffe5619b76835646c398489daa",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/reconstructed-native-metrics.json"
+      },
+      "result/panel-progress.json": {
+        "sha256": "9539b9c7999366bdb63fe629998294ad295f205e5cd61c0a1b78060e10f39608",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/panel-progress.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "f61bfcb50ed4d432af021228ab2e9f6f86bb7f0535d926b0e74642941f9f9d8e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/result/worker-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "94015d623b38f41e899ea226ebb7a5548a7f8c1bd99d37d2d23f545a83877404",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183615660473Z/supervisor-status.json"
+      }
+    },
+    "status": {
+      "stage": "failed",
+      "supervisor_pid": 89035,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py",
+        "_worker",
+        "--deployment-sha256",
+        "925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1",
+        "--stage",
+        "gpu",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z",
+        "--cpu-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 1800,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1792002776.805599,
+      "worker_pid": 89036,
+      "worker_pgid": 89036,
+      "returncode": -15,
+      "reason": null,
+      "peak_group_rss_bytes": 29040136192,
+      "elapsed_seconds": 122.7376415450126,
+      "scientific_success": false
+    },
+    "worker.log": "weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 564/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.down_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 565/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.gate_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 565/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.gate_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 566/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.up_proj.weight]  \rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 566/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.up_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 567/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.21.ffn_norm.weight]            \rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 567/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.21.ffn_norm.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 568/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.k_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 568/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.k_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 569/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.o_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 569/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.o_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 570/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.q_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 570/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.q_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 571/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.v_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 571/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.v_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 572/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention_norm.weight]  \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 572/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.attention_norm.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 573/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.down_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 573/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.down_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 574/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.gate_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 574/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.gate_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 575/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.up_proj.weight]  \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 575/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.up_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 576/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.ffn_norm.weight]            \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 576/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.22.ffn_norm.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 577/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.k_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 577/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.k_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 578/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.o_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 578/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.o_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 579/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.q_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 579/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.q_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 580/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.v_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 580/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.v_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 581/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention_norm.weight]  \rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 581/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.attention_norm.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]  \rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]            \rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 442.52it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 148.29it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\nThe tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning\n",
+    "supervisor.log": "{\"stage\": \"failed\", \"supervisor_pid\": 89035, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py\", \"_worker\", \"--deployment-sha256\", \"925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1\", \"--stage\", \"gpu\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z\", \"--cpu-directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z\"], \"mode\": \"gpu\", \"hard_wall_seconds\": 1800, \"max_group_rss_bytes\": 68719476736, \"started\": 1792002776.805599, \"worker_pid\": 89036, \"worker_pgid\": 89036, \"returncode\": -15, \"reason\": null, \"peak_group_rss_bytes\": 29040136192, \"elapsed_seconds\": 122.7376415450126, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

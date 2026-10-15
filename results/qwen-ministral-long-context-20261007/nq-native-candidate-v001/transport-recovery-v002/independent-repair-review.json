@@ -1,0 +1,45 @@
+{
+  "reviewed_at": "2026-10-14T08:24:00.684991+00:00",
+  "independent_repair_review_passed": true,
+  "reviewer": "paired_evaluation_auditor; separate from repair author",
+  "operator_sha256": "536752d46f51f3ec04d07c1f96b47f85b3001eb02e74b4495254183579fbfbbb",
+  "old_operator_sha256": "5117327cbf68524275aad69a72eadc4e38b788d02050b6c04962fc64c79bfa33",
+  "scope": "Tokenizer asset-identity metadata repair and fresh deployment/stage intents only; CPU-only recovery transport",
+  "changed_archive_members": [
+    "deployment.json",
+    "operate_native_lily.py"
+  ],
+  "unchanged_archive_members": [
+    "contracts.py",
+    "harness.py",
+    "helpers.json",
+    "native-development-plan.md",
+    "reviewed_gradient.py",
+    "scoring/fixed_decision.py",
+    "scoring/projection.py",
+    "scoring/prompt.txt",
+    "scoring/protocol.json"
+  ],
+  "unchanged_harness_contracts_scorer_plan": true,
+  "manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "tests": {
+    "operator": 51,
+    "combined": 138,
+    "failures": 0
+  },
+  "checks": [
+    "Source tokenizer exact absolute snapshot path required.",
+    "Target informational metadata must be empty or exact pinned snapshot.",
+    "Exact loaded _tokenizer_path must be pinned TARGET/tekken.json, with SHA matching bound target_files before metadata annotation.",
+    "Wrong source parent/revision, target revision/file, conflicting metadata, missing provenance/hash and changed bytes fail without metadata mutation.",
+    "v002 uses fresh deployment and deployment-specific stage intent; v001 payload and failed intent preserved by regression tests.",
+    "Bindings and CPU receipts from a different deployment are rejected.",
+    "Only informational name_or_path is filled; tokenizer asset/methods, protocol, harness, scorer, model placement and scientific gates unchanged."
+  ],
+  "limitations": [
+    "Real TF5 backend/48-case CPU preflight remains required; local tokenizer integration uses stubs.",
+    "No GPU/model inference approval follows from this repair review."
+  ],
+  "deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "package_sha256": "ca782ce50bbcb681be491fc80874c746e3b62d197ba65b13a09ebe0949ea8615"
+}

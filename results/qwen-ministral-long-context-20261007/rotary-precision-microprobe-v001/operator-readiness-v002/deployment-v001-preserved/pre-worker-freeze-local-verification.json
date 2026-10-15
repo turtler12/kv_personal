@@ -1,0 +1,20 @@
+{
+  "status": "local-verified-pending-worker-freeze",
+  "entry_sha256": "e3f3dc685d79972ac0c871fb5371cf16f7c17a62707bd8cc895f279a61b296a8",
+  "tests_sha256": "c8c85038f84a2b55a6c2620308e06333727a877e6a854598805d60938172d8ca",
+  "design_sha256": "54c173d029919be58672b925be59581f3249b599ae426bae24698ebb4ecf472f",
+  "checks": {
+    "pytest": "21 passed in 0.32s",
+    "ruff": "All checks passed!",
+    "compile": "passed",
+    "git_diff_check": "passed",
+    "provisional_extracted_operator_and_worker_help": "both passed via Python -S"
+  },
+  "remote_actions": false,
+  "gpu_actions": false,
+  "model_weights_loaded": false,
+  "package_produced": false,
+  "pending": [
+    "Root-approved worker hash and final immutable packaging"
+  ]
+}

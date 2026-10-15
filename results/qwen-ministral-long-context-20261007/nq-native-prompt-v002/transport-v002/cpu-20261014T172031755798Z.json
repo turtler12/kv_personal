@@ -1,0 +1,44 @@
+{
+  "action": "cpu",
+  "stamp": "20261014T172031755798Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "stage": "supervisor-started",
+    "operation": "cpu-preflight",
+    "attempt": "nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z",
+    "deployment_sha256": "5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2",
+    "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+    "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+    "worker_command": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/operate_prompt_lily.py",
+      "_worker",
+      "--deployment-sha256",
+      "5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2",
+      "--stage",
+      "cpu-preflight",
+      "--directory",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z"
+    ],
+    "supervisor_command": [
+      "/usr/bin/python3",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/operate_prompt_lily.py",
+      "_supervise",
+      "--directory",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z",
+      "--descriptors",
+      "[]",
+      "--command",
+      "[\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/operate_prompt_lily.py\", \"_worker\", \"--deployment-sha256\", \"5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2\", \"--stage\", \"cpu-preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z\"]",
+      "--stage",
+      "cpu-preflight"
+    ],
+    "limits": [
+      600,
+      8589934592
+    ],
+    "supervisor_pid": 87568
+  }
+}

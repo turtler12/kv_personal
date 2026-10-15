@@ -1,0 +1,8 @@
+{
+  "bindings_sha256": "c0e0896ebf55665827c9cd889ff987c1e2151f8778bd46e07e8fd931bc6d7095",
+  "protocol_sha256": "6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931",
+  "mode": "gpu",
+  "elapsed_seconds": 510.13516651594546,
+  "wall_seconds": 1800,
+  "scientific_success": false
+}

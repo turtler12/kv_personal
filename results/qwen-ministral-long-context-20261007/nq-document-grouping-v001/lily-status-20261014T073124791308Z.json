@@ -1,0 +1,58 @@
+{
+  "action": "status",
+  "time": "20261014T073124791308Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "time": "2026-10-14T07:31:25.775860+00:00",
+    "attempt": "full-20261014T073050068353Z",
+    "live_auditors": [
+      79576,
+      79577
+    ],
+    "launch_receipt": {
+      "time": 1791963051.1497443,
+      "attempt": "full-20261014T073050068353Z",
+      "supervisor_pid": 79576,
+      "command": [
+        "/usr/bin/python3",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/run_audit.py",
+        "--bindings",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-input-inventory.json",
+        "--bindings-sha256",
+        "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b",
+        "--protocol-sha256",
+        "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c",
+        "--output-dir",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/full-20261014T073050068353Z"
+      ],
+      "cpu_only": true,
+      "protocol_sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c"
+    },
+    "supervisor": {
+      "status": "running",
+      "limits": {
+        "cpus": 2,
+        "rss_bytes": 8589934592,
+        "address_space_bytes": 8589934592,
+        "output_disk_bytes": 8589934592,
+        "wall_seconds": 3600,
+        "finalization_reserve_seconds": 120
+      },
+      "final_split_created": false,
+      "model_cases_emitted": false,
+      "started_at": "2026-10-14T07:30:51.184207+00:00",
+      "worker_pid": 79577
+    },
+    "worker": null,
+    "grouping": null,
+    "artifact_sha256": {
+      "supervisor-status.json": "a491a8a2a283a2fb852d6aeffe98be2451cfcab840a790118aa5365b3d3fe635",
+      "input-before.json": "dabaf7ad1c3839162492a8941b420903651cf968d030ed7f644e59f689f50ad8",
+      "documents.jsonl": "dd5b6adb7fa5320b492dab7d9c4d0ed035085207dfc00d624f1f8daee10d72ed"
+    },
+    "document_receipts_so_far": 527,
+    "worker.log": ""
+  }
+}

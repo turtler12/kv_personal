@@ -1,0 +1,200 @@
+--- v007/experiment.py
++++ v008/experiment.py
+@@ -23,6 +23,7 @@
+ from modeling import CacheMapper, FrozenLM, raw_join, raw_slice, raw_to, supervised_objective
+ from tokenization import encode_with_offsets, boundary_alignment
+ from natural_data import parse_natural_answer, select_natural_wrong_source_case
++from norm_balance import balanced_weight, frozen_audit
+ 
+ SOURCE_PATH = '/dev/shm/onetriangle-qwen-cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'
+ SOURCE_REVISION = 'b968826d9c46dd6066d109eabc6255188de91218'
+@@ -521,25 +522,45 @@
+         atomic_json(self.out / 'manifest.json', self.manifest)
+ 
+     def train(self):
++        balanced = self.args.cache_loss_policy == 'norm-balanced'
++        preflight = self.args.norm_balance_preflight
++        if balanced:
++            checkpoint_sha = hashlib.sha256(Path(self.args.checkpoint).read_bytes()).hexdigest()
++            if checkpoint_sha != '767e6b3afe4a5da4256241468e679f7feed5122e4f74cd887fa6718643df9b6a':
++                raise ValueError('norm-balanced v008 requires the preregistered initialization checkpoint')
+         self.load_checkpoint()
++        if balanced:
++            frozen_audit({'source': self.source.wrapper, 'target': self.target.wrapper})
++        if preflight:
++            synchronize()
++            for device in range(torch.cuda.device_count()):
++                torch.cuda.reset_peak_memory_stats(device)
++            preflight_started = time.perf_counter()
++            self._preflight_started = preflight_started
+         optimizer = torch.optim.AdamW([p for p in self.mapper.parameters() if p.requires_grad],
+                                       lr=self.args.learning_rate, weight_decay=0.)
+         best_score = (-1., -1.)
+         best_step = -1
+-        for step in range(self.args.steps + 1):
+-            if step % self.args.evaluate_every == 0 or step == self.args.steps:
++        for step in ([1] if preflight else range(self.args.steps + 1)):
++            if not preflight and (step % self.args.evaluate_every == 0 or step == self.args.steps):
+                 report = self.evaluate('dev', self.args.dev_cases, [2048, 16384, 32768],
+                                       ('native', 'mapped'), f'dev-step-{step:05d}')
+                 # Long-context quality is the task; short smoke quality only
+                 # breaks ties after the weakest long-context score improves.
+                 score = (min(report[str(b)]['mapped']['accuracy'] for b in (16384, 32768)),
+                          sum(x['mapped']['accuracy'] for x in report.values()) / len(report))
+-                if score > best_score:
++                if not balanced and score > best_score:
+                     best_score, best_step = score, step
+                     self.save_checkpoint('best.pt', step=step, dev_score=score)
+                 self.save_checkpoint(f'step-{step:05d}.pt', step=step, dev_score=score)
+-                atomic_json(self.out / 'selection.json', dict(best_step=best_step, best_score=best_score,
+-                            checkpoint='best.pt', final_set_used=False))
++                if balanced:
++                    atomic_json(self.out / 'selection.json', dict(
++                        policy='fixed-endpoint', selected_step=128,
++                        checkpoint='step-00128.pt', final_set_used=False,
++                        dev_outcomes_used_for_selection=False))
++                else:
++                    atomic_json(self.out / 'selection.json', dict(best_step=best_step, best_score=best_score,
++                                checkpoint='best.pt', final_set_used=False))
+             if step == self.args.steps:
+                 break
+             # Distinct synthetic namespaces from calibration and all evaluation.
+@@ -566,20 +587,62 @@
+                     scale = self.mapper.maps[kind][layer].y_scale.to('cuda:1')
+                     cache_loss = cache_loss + ((pred[indexes].float() - truth[indexes].float()) / scale).square().mean()
+             cache_loss = cache_loss / (2 * len(self.target.layers))
+-            loss = loss + .05 * cache_loss
++            balance_record = None
++            if balanced:
++                behavior_loss = float(loss.detach())
++                try:
++                    coefficient, balance_record = balanced_weight(
++                        loss, cache_loss, mapper=self.mapper, optimizer=optimizer, case=case)
++                except Exception as error:
++                    atomic_json(self.out / 'norm-balance-failure.json', dict(
++                        step=step + 1, case_id=case['id'], case_hash=digest(case),
++                        budget=budget, cache_supervision=cache_supervision,
++                        error=f'{type(error).__name__}: {error}'))
++                    raise
++                append_json(self.out / 'norm-balance-probes.jsonl', dict(
++                    step=step + 1, case_id=case['id'], case_hash=digest(case), budget=budget,
++                    behavior_loss=behavior_loss, cache_loss=float(cache_loss.detach()),
++                    cache_supervision=cache_supervision, norm_balance=balance_record))
++                loss = loss + coefficient * cache_loss
++            else:
++                loss = loss + .05 * cache_loss
+             if not torch.isfinite(loss):
+                 raise FloatingPointError('nonfinite training objective')
+             loss.backward()
+             norm = torch.nn.utils.clip_grad_norm_(self.mapper.parameters(), 1.)
++            if balanced:
++                if not bool(torch.isfinite(norm)):
++                    raise FloatingPointError('nonfinite final gradient norm; optimizer step refused')
++                lm_audit = frozen_audit({'source': self.source.wrapper, 'target': self.target.wrapper})
+             optimizer.step()
+             row = dict(step=step + 1, case_id=case['id'], case_hash=digest(case), budget=budget,
+                        loss=float(loss.detach()), cache_loss=float(cache_loss.detach()),
+                        gradient_norm=float(norm), cache_supervision=cache_supervision, **metrics)
++            if balanced:
++                row.update(norm_balance=balance_record, behavior_loss=behavior_loss, frozen_lms=lm_audit,
++                           training_schedule_step_index=step,
++                           execution='throwaway-preflight' if preflight else 'training')
+             append_json(self.out / 'training.jsonl', row)
+             self.status('training', **row)
+             del source, native, teacher, mapped, student, loss, cache_loss
+-        self.status('complete', best_step=best_step, best_dev_score=best_score,
+-                    result='development complete; fresh final still required')
++        if preflight:
++            synchronize()
++            atomic_json(self.out / 'preflight.json', dict(
++                passed=True, train_cases=1, dev_cases=0, checkpoint_saved=False,
++                training_schedule_step_index=1, executed_optimizer_updates=1,
++                promotable=False, initialization_sha256=checkpoint_sha,
++                elapsed_seconds=time.perf_counter() - preflight_started,
++                memory=[dict(device=i, peak_allocated_bytes=torch.cuda.max_memory_allocated(i),
++                             peak_reserved_bytes=torch.cuda.max_memory_reserved(i))
++                        for i in range(torch.cuda.device_count())],
++                row=row))
++            self.status('complete', result='throwaway TRAIN preflight only; state must not be promoted')
++        elif balanced:
++            self.status('complete', selected_step=128, checkpoint='step-00128.pt',
++                        result='fixed endpoint development complete; fresh final still required')
++        else:
++            self.status('complete', best_step=best_step, best_dev_score=best_score,
++                        result='development complete; fresh final still required')
+ 
+ 
+ def summarize(rows):
+@@ -630,6 +693,8 @@
+     parser.add_argument('--training-index-policy', choices=('sequential', 'per-budget'))
+     parser.add_argument('--cache-supervision-policy', choices=('uniform', 'fact-mixed'), default='uniform')
+     parser.add_argument('--evaluation-start-index', type=int, default=0)
++    parser.add_argument('--cache-loss-policy', choices=('fixed', 'norm-balanced'), default='fixed')
++    parser.add_argument('--norm-balance-preflight', action='store_true')
+     args = parser.parse_args(argv)
+     if args.cache_supervision_policy != 'uniform' and (args.phase != 'train' or args.natural_bundle):
+         parser.error('fact-mixed cache supervision is restricted to synthetic train without --natural-bundle')
+@@ -643,6 +708,18 @@
+         args.training_budgets = list(DEFAULT_TRAINING_BUDGETS)
+     if args.phase == 'train' and args.training_index_policy is None:
+         args.training_index_policy = 'sequential'
++    if args.norm_balance_preflight and args.cache_loss_policy != 'norm-balanced':
++        parser.error('--norm-balance-preflight requires --cache-loss-policy norm-balanced')
++    if args.cache_loss_policy == 'norm-balanced':
++        fixed = dict(phase='train', split='dev', natural_bundle=None, mode='joint', rank=64,
++                     seed=20261016, chunk_size=512, calibration_cases=188,
++                     steps=128, learning_rate=3e-6, evaluate_every=32, dev_cases=12,
++                     training_budgets=[16384, 32768], training_index_policy='per-budget',
++                     cache_supervision_policy='fact-mixed')
++        mismatches = [name for name, expected in fixed.items() if getattr(args, name) != expected]
++        if mismatches or not args.checkpoint:
++            parser.error('norm-balanced v008 requires its fixed TRAIN configuration and checkpoint; '
++                         f'mismatched fields: {mismatches}')
+     return args
+ 
+ 
+@@ -674,6 +751,14 @@
+             experiment.status('complete', result='evaluation recorded; independent gates required')
+     except BaseException:
+         if experiment is not None:
++            if args.norm_balance_preflight and hasattr(experiment, '_preflight_started'):
++                atomic_json(experiment.out / 'preflight-failure.json', dict(
++                    passed=False, promotable=False, checkpoint_saved=False,
++                    elapsed_seconds_unsynchronized=time.perf_counter() - experiment._preflight_started,
++                    memory=[dict(device=i, peak_allocated_bytes=torch.cuda.max_memory_allocated(i),
++                                 peak_reserved_bytes=torch.cuda.max_memory_reserved(i))
++                            for i in range(torch.cuda.device_count())],
++                    error=traceback.format_exc()))
+             experiment.status('failed', error=traceback.format_exc())
+         else:
+             path = Path(args.output)
+--- v007/test_fact_supervision.py
++++ v008/test_fact_supervision.py
+@@ -22,7 +22,7 @@
+     # never instantiate it; real torch/tokenization and all candidate code run.
+     if not hasattr(transformers, 'MistralCommonBackend'):
+         monkeypatch.setattr(transformers, 'MistralCommonBackend', object, raising=False)
+-    for name in ('tokenization', 'chat_protocol', 'data', 'modeling', 'natural_data'):
++    for name in ('tokenization', 'chat_protocol', 'data', 'modeling', 'natural_data', 'norm_balance'):
+         spec = importlib.util.spec_from_file_location(name, HERE / f'{name}.py')
+         module = importlib.util.module_from_spec(spec)
+         monkeypatch.setitem(sys.modules, name, module)
+@@ -312,15 +312,14 @@
+     old, new = methods(original), methods(current)
+     for name in old.keys() - {'train', 'evaluate'}:
+         assert ast.dump(old[name]) == ast.dump(new[name]), name
+-    # Exact loss, clipping, optimizer and selection-evaluation calls remain.
++    # Exact behavior objective, clipping, optimizer and monitoring calls remain.
++    # v008 intentionally changes auxiliary weighting and checkpoint selection.
+     def protected_nodes(method):
+         result = []
+         for node in ast.walk(method):
+             if isinstance(node, ast.Call) and ast.unparse(node.func) in {
+                 'torch.optim.AdamW', 'supervised_objective', 'torch.nn.utils.clip_grad_norm_',
+-                'self.evaluate', 'self.target.token_loss_logits', 'self.save_checkpoint'}:
+-                result.append(ast.dump(node))
+-            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id in {'loss', 'cache_loss'} for t in node.targets):
++                'self.evaluate', 'self.target.token_loss_logits'}:
+                 result.append(ast.dump(node))
+         return sorted(result)
+     assert protected_nodes(old['train']) == protected_nodes(new['train'])

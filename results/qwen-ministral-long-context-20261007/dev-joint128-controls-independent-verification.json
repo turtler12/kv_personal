@@ -1,0 +1,23 @@
+{
+  "time": "2026-10-14T02:55:10.469552+00:00",
+  "agent": "/root/native_lily_result_verify",
+  "snapshot": "transfer-lily-snapshot-20261014T025305556210Z.json",
+  "integrity_passed": true,
+  "quality_gates_passed": false,
+  "case_hashes_verified": 24,
+  "checkpoint_token_sequences_reproduced": 24,
+  "selected_checkpoint_sha256": "12b3d66fc6a3b3b98f0b266cddf872b486cc40a5bc4bb65a6df5422822acef1c",
+  "minimum_native_cosine": 0.9998868704,
+  "maximum_native_absolute_error": 0.28125,
+  "mapped_composition_correct_of_4": {
+    "16384": 0,
+    "32768": 0
+  },
+  "blocking_implementation_bugs": [],
+  "limitations": [
+    "Warm timings use first8developmentcases perbudget,3retained paired repetitions after1warmup.",
+    "Source-inclusive values are derived by adding one measured source-prefill percase to each warm repetition; not independently repeated cold end-to-end trials.",
+    "Source accuracy arm decodes the reconstructed augmented Qwen cache, not a separately measured full-prompt Qwen arm."
+  ],
+  "full_campaign_complete": false
+}

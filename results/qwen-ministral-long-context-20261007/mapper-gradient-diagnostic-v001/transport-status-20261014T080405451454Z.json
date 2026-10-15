@@ -1,0 +1,47 @@
+{
+  "action": "status",
+  "stamp": "20261014T080405451454Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z",
+    "time": "2026-10-14T08:04:06.415102+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "be9d7a801a6c2e17c3b9ca3f060e0d2370027d2d16377b235648e093bada45ae",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/status-20261014T080405451454Z/launch-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "35f8f4bfc95f0236a794fb584c5fb43f0c9b6e1281ea0c14caa90658f484cf56",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/status-20261014T080405451454Z/supervisor-status.json"
+      }
+    },
+    "worker.log": "",
+    "supervisor.log": "",
+    "status": {
+      "stage": "running",
+      "supervisor_pid": 80682,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/worker.py",
+        "cpu-preflight",
+        "--bindings",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/cpu-bindings.json",
+        "--bindings-sha256",
+        "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+        "--protocol-sha256",
+        "6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931",
+        "--output",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z/result"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 1800,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791964985.7798433,
+      "worker_pid": 80683,
+      "worker_pgid": 80683
+    },
+    "worker_cmdline": "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python -u /home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/worker.py cpu-preflight --bindings /home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/cpu-bindings.json --bindings-sha256 cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3 --protocol-sha256 6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931 --output /home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z/result "
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "action": "status",
+  "stamp": "20261014T080047117020Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z",
+    "time": "2026-10-14T08:00:48.149357+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "a1ea2fe596dead214bfad1fbad1b83abb1f5e43b28182422a23505e080b45cba",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/status-20261014T080047117020Z/launch-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "5fe251b6f2fdbafc23f898e929bcca722e86ea6ddeb42656986279638f53bd1c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/status-20261014T080047117020Z/supervisor-status.json"
+      }
+    },
+    "worker.log": "",
+    "supervisor.log": "",
+    "status": {
+      "stage": "running",
+      "supervisor_pid": 80154,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/operate_gradient_lily.py",
+        "bind",
+        "--deployment-sha256",
+        "76ff519b707746252c96e7263ea8a1844be01c8fde0b9f302f62a4c24c625ff8",
+        "--output",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/cpu-bindings.json"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 600,
+      "max_group_rss_bytes": 8589934592,
+      "started": 1791964775.1391056,
+      "worker_pid": 80155,
+      "worker_pgid": 80155
+    },
+    "worker_cmdline": "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python -u /home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/operate_gradient_lily.py bind --deployment-sha256 76ff519b707746252c96e7263ea8a1844be01c8fde0b9f302f62a4c24c625ff8 --output /home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/cpu-bindings.json "
+  }
+}

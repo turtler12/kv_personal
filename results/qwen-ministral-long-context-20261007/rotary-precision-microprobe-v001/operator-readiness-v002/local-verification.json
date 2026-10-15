@@ -1,0 +1,19 @@
+{
+  "status": "local-verified-packaged-v002",
+  "entry_sha256": "7ef3dfdff7b11446085973ffdff713a44283f648875def6a1eedd3bba88490d3",
+  "worker_sha256": "bd29ce3111647d84320785791464d8fe59e9e0ab817a82d394a855f338a1382f",
+  "design_sha256": "54c173d029919be58672b925be59581f3249b599ae426bae24698ebb4ecf472f",
+  "tests_sha256": "25d76e35c074e32ac9e1b97c7b113f43c845c4c7e420ba3d70cd7a266eae7f09",
+  "package_produced": true,
+  "checks": {
+    "pytest": "24 passed in 0.32s",
+    "ruff": "All checks passed!",
+    "compile": "passed",
+    "final_archive_bootstrap": "operator and worker both passed Python -S --help"
+  },
+  "repair": "Only snapshot config.json symlinks resolving to regular files in the same non-symlink HF model blobs directory are accepted; exact bytes SHA remains required. All generic bound_json checks remain strict.",
+  "remote_actions": false,
+  "gpu_actions": false,
+  "worker_design_science_changed": false,
+  "prior_readiness_preserved": true
+}

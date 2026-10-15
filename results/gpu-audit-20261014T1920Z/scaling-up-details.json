@@ -1,0 +1,677 @@
+{
+  "utc": "2026-10-14T19:21:50.480139+00:00",
+  "directories": {
+    "/home/ubuntu/cross-family-long-context-training-20261009": {
+      "sizes": {
+        "exit": 0,
+        "output": "36K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v7\n36K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v2\n16K\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-v2\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1/research\n448K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-src-v1\n20K\t/home/ubuntu/cross-family-long-context-training-20261009/freshness-proof-v2\n28K\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-supervisor-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1/research\n428K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-src-v1\n428M\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/lib\n88K\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/bin\n4.0K\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3/include\n428M\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v3\n28K\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-supervisor-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-src-v1/research\n1.1M\t/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-src-v1\n12K\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-setup-v2\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v3/research\n2.3M\t/home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v3\n224M\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v1/lib\n88K\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v1/bin\n4.0K\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v1/include\n225M\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v1\n1.8G\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-v4/private\n1.8G\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-v4\n96K\t/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v4\n1.3M\t/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-v1/reports\n1.4M\t/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/training-src-v7/research\n1.5M\t/home/ubuntu/cross-family-long-context-training-20261009/training-src-v7\n32K\t/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v4\n88K\t/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/training-template-v6/research\n1.3M\t/home/ubuntu/cross-family-long-context-training-20261009/training-template-v6\n24K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-supervisor-v1\n2.1M\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v1/reports\n2.1M\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v1\n121M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-08192\n121M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-16384\n961M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192\n961M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152\n121M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-32768\n961M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768\n961M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536\n961M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384\n121M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-65536\n121M\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-49152\n5.3G\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5\n28K\t/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-supervisor-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v1/research\n2.5M\t/home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v1\n1.8G\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-v3/private\n1.8G\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-v3\n24K\t/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-supervisor-v1\n4.4M\t/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-v1/reports\n9.5M\t/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-v1\n12K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-gpu-parity-v2\n100K\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v3\n80K\t/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v2\n84K\t/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v3\n15G\t/home/ubuntu/cross-family-long-context-training-20261009/models/models--NousResearch--Meta-Llama-3.1-8B-Instruct\n12K\t/home/ubuntu/cross-family-long-context-training-20261009/models/.locks\n136G\t/home/ubuntu/cross-family-long-context-training-20261009/models/models--Qwen--Qwen2.5-72B-Instruct\n151G\t/home/ubuntu/cross-family-long-context-training-20261009/models\n12K\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-setup-v3\n40K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v3\n24K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-supervisor-v1\n28K\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-supervisor-v2\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v1/research\n1.1M\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v3/research\n992K\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v3\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v1/research\n568K\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v1\n36K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v9\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v8/research\n1.3M\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v8\n68K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-08192\n40K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-49152\n68K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-16384\n68K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7/budget-32768\n360K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v7\n196K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-v1/reports\n380K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-diagnostic-v1\n12K\t/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v1\n2.7G\t/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1\n164K\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-v1/reports\n360K\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-v1\n60K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v3/budget-08192\n40K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v3/budget-49152\n60K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v3/budget-16384\n60K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v3/budget-32768\n316K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v3\n8.0K\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v3\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2/research\n664K\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-src-v2\n56K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v2/budget-08192\n56K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v2/budget-16384\n40K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v2/budget-32768\n224K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v2\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v2/research\n868K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v2\n68K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-08192\n68K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-49152\n68K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-16384\n68K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-65536\n68K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9/budget-32768\n548K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-v9\n164K\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-v2/reports\n364K\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-v2\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-parity-src-v2/research\n368K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-parity-src-v2\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/research\n1.3M\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v7/research\n1.1M\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v7\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v3/research\n1.1M\t/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v3\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/training-src-v8/research\n1.6M\t/home/ubuntu/cross-family-long-context-training-20261009/training-src-v8\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1/research\n484K\t/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-src-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/training-template-v8/research\n1.6M\t/home/ubuntu/cross-family-long-context-training-20261009/training-template-v8\n100K\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v1\n68K\t/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v3\n12K\t/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v2\n140K\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v4\n28K\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v3\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/research\n1.1M\t/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/training-template-v5/research\n1.2M\t/home/ubuntu/cross-family-long-context-training-20261009/training-template-v5\n56K\t/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-parity-src-v1/research\n368K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-parity-src-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/research\n1.2M\t/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-src-v1/research\n1.2M\t/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-src-v1\n3.3M\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v3/reports\n7.0M\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v3\n28K\t/home/ubuntu/cross-family-long-context-training-20261009/numerical-qualification-supervisor-v1\n404K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-v1/reports\n788K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-crossing-v1\n24K\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-supervisor-v2\n24K\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-supervisor-v3\n2.4M\t/home/ubuntu/cross-family-long-context-training-20261009/candidate-preflight-v1/private\n2.9M\t/home/ubuntu/cross-family-long-context-training-20261009/candidate-preflight-v1\n216K\t/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1/research\n428K\t/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-src-v1\n112K\t/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/training-template-v7/research\n1.5M\t/home/ubuntu/cross-family-long-context-training-20261009/training-template-v7\n36K\t/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-supervisor-v1\n427M\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v2/lib\n88K\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v2/bin\n4.0K\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v2/include\n427M\t/home/ubuntu/cross-family-long-context-training-20261009/runtime-v2\n2.1M\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v2/reports\n4.4M\t/home/ubuntu/cross-family-long-context-training-20261009/canonical-qualification-v2\n116K\t/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-v1/reports\n252K\t/home/ubuntu/cross-family-long-context-training-20261009/sdpa-checkpoint-diagnostic-v1\n100K\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-src-v2\n92K\t/home/ubuntu/cross-family-long-context-training-20261009/selection-proof-v1\n280K\t/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/research\n1.6M\t/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9\n32K\t/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-supervisor-v1\n24K\t/home/ubuntu/cross-family-long-context-training-20261009/setup-v1\n28K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-supervisor-v2\n28K\t/home/ubuntu/cross-family-long-context-training-20261009/tiny-supervisor-v1\n16K\t/home/ubuntu/cross-family-long-context-training-20261009/preparation-v1\n163G\t/home/ubuntu/cross-family-long-context-training-20261009\n"
+      },
+      "recent_artifacts": [
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/train-65536.log",
+          "bytes": 8877,
+          "mtime": "2026-10-12T09:43:51.882825+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00008.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T09:43:32.521528+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00007.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T08:32:58.939654+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00006.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T07:20:50.209331+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00005.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T06:08:33.737197+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00004.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T04:55:32.301429+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00003.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T03:45:20.185181+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00002.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T02:35:48.176103+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T01:24:06.555399+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/train-49152.log",
+          "bytes": 8878,
+          "mtime": "2026-10-12T00:07:04.752991+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00008.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T00:06:48.627746+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00007.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T23:14:34.349435+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00006.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T22:22:52.102145+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00005.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T21:32:05.487499+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00004.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T20:40:55.275017+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00003.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T19:50:08.413519+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00002.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T18:57:58.123610+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T18:06:06.685057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/train-32768.log",
+          "bytes": 8876,
+          "mtime": "2026-10-11T17:09:55.291762+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00008.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T17:09:42.427557+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00007.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T16:35:25.981792+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00006.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T16:01:35.700706+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00005.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T15:28:22.610350+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00004.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T14:55:05.956104+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00003.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T14:21:59.794971+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00002.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T13:47:46.264622+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T13:14:11.722711+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/train-16384.log",
+          "bytes": 8878,
+          "mtime": "2026-10-11T12:36:28.520000+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384/checkpoints/update-00008.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T12:36:18.813852+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384/checkpoints/update-00007.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T12:21:12.778078+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384/checkpoints/update-00006.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T12:06:45.270898+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384/checkpoints/update-00005.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T11:52:13.981652+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384/checkpoints/update-00004.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T11:38:03.172705+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384/checkpoints/update-00003.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T11:23:51.428735+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384/checkpoints/update-00002.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T11:09:38.715744+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-16384/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:55:09.254498+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/train-08192.log",
+          "bytes": 8877,
+          "mtime": "2026-10-11T10:35:48.852838+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00008.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:35:40.499711+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00007.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:28:37.721278+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00006.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:21:19.009602+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00005.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:13:47.839729+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00004.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:06:29.034038+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00003.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T09:59:02.144207+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00002.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T09:51:56.245711+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T09:44:48.196171+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/smoke-65536.log",
+          "bytes": 8394,
+          "mtime": "2026-10-11T09:33:54.838177+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-65536/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T09:33:35.455881+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/smoke-49152.log",
+          "bytes": 8394,
+          "mtime": "2026-10-11T08:18:49.698862+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-49152/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T08:18:33.444615+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/smoke-32768.log",
+          "bytes": 8394,
+          "mtime": "2026-10-11T07:22:30.832416+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-32768/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T07:22:17.637215+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/smoke-16384.log",
+          "bytes": 8393,
+          "mtime": "2026-10-11T06:45:16.237192+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-16384/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T06:45:06.612046+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v3/source-manifest.json",
+          "bytes": 9850,
+          "mtime": "2026-10-11T06:27:41.891155+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5/smoke-08192.log",
+          "bytes": 8391,
+          "mtime": "2026-10-11T06:26:17.158868+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-08192/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T06:26:09.318749+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v5.log",
+          "bytes": 0,
+          "mtime": "2026-10-11T06:15:33.600094+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v9/source-manifest.json",
+          "bytes": 8009,
+          "mtime": "2026-10-11T06:15:33.566093+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v4.log",
+          "bytes": 1071,
+          "mtime": "2026-10-11T06:08:56.381067+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v8/source-manifest.json",
+          "bytes": 7915,
+          "mtime": "2026-10-11T06:07:36.538856+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v4/source-manifest.json",
+          "bytes": 294,
+          "mtime": "2026-10-11T06:05:27.672902+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/training-template-v8/source-manifest.json",
+          "bytes": 7719,
+          "mtime": "2026-10-11T06:05:27.621901+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v3.log",
+          "bytes": 752,
+          "mtime": "2026-10-10T11:45:08.569785+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-supervisor-v3/smoke-08192.log",
+          "bytes": 1986,
+          "mtime": "2026-10-10T11:45:07.716773+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v3.log",
+          "bytes": 870,
+          "mtime": "2026-10-10T11:43:02.400872+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/training-src-v7/source-manifest.json",
+          "bytes": 7722,
+          "mtime": "2026-10-10T11:40:50.816876+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v9/public-capacity.log",
+          "bytes": 9458,
+          "mtime": "2026-10-10T11:40:12.944301+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/evaluation-src-v1/source-manifest.json",
+          "bytes": 11471,
+          "mtime": "2026-10-10T09:03:08.671279+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v3/source-manifest.json",
+          "bytes": 294,
+          "mtime": "2026-10-10T08:46:06.007720+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/training-template-v7/source-manifest.json",
+          "bytes": 7526,
+          "mtime": "2026-10-10T08:46:05.958719+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v9.log",
+          "bytes": 0,
+          "mtime": "2026-10-10T08:41:06.048149+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v9/source-manifest.json",
+          "bytes": 7118,
+          "mtime": "2026-10-10T08:40:59.976057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v8/source-manifest.json",
+          "bytes": 6694,
+          "mtime": "2026-10-10T08:36:39.742111+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-supervisor-v1/tiny-vjp-qualification.log",
+          "bytes": 1392,
+          "mtime": "2026-10-10T08:30:02.793098+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-supervisor-v1.log",
+          "bytes": 0,
+          "mtime": "2026-10-10T08:28:17.764508+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/vjp-qualification-src-v1/source-manifest.json",
+          "bytes": 6272,
+          "mtime": "2026-10-10T08:28:12.037421+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v7.log",
+          "bytes": 781,
+          "mtime": "2026-10-10T04:06:24.882490+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v2.log",
+          "bytes": 961,
+          "mtime": "2026-10-10T04:06:11.014278+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v7/public-capacity.log",
+          "bytes": 10380,
+          "mtime": "2026-10-10T04:06:06.280206+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v2/source-manifest.json",
+          "bytes": 294,
+          "mtime": "2026-10-10T03:29:08.853421+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/training-template-v6/source-manifest.json",
+          "bytes": 6252,
+          "mtime": "2026-10-10T03:29:08.822421+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-src-v7/source-manifest.json",
+          "bytes": 5844,
+          "mtime": "2026-10-10T03:26:09.740685+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-supervisor-v1.log",
+          "bytes": 827,
+          "mtime": "2026-10-10T03:21:41.349586+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-supervisor-v1/native-capture.log",
+          "bytes": 5269,
+          "mtime": "2026-10-10T03:21:35.385494+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-rebalanced-probe-src-v1/source-manifest.json",
+          "bytes": 5892,
+          "mtime": "2026-10-10T03:15:41.854058+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-supervisor-v2.log",
+          "bytes": 834,
+          "mtime": "2026-10-10T03:10:35.974374+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-supervisor-v2/tiny-mlp-qualification.log",
+          "bytes": 694,
+          "mtime": "2026-10-10T03:10:34.316349+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v2/source-manifest.json",
+          "bytes": 6057,
+          "mtime": "2026-10-10T03:10:15.554063+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-supervisor-v1.log",
+          "bytes": 834,
+          "mtime": "2026-10-10T03:04:52.225140+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-supervisor-v1/tiny-mlp-qualification.log",
+          "bytes": 693,
+          "mtime": "2026-10-10T03:04:50.600115+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/qwen-mlp-chunk-qualification-src-v1/source-manifest.json",
+          "bytes": 5953,
+          "mtime": "2026-10-10T03:04:31.387823+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-supervisor-v1.log",
+          "bytes": 824,
+          "mtime": "2026-10-10T02:49:34.950207+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-supervisor-v1/native-capture.log",
+          "bytes": 11113,
+          "mtime": "2026-10-10T02:49:28.648111+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-prefill-allocator-probe-src-v1/source-manifest.json",
+          "bytes": 5680,
+          "mtime": "2026-10-10T02:38:31.706157+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-v1.log",
+          "bytes": 961,
+          "mtime": "2026-10-10T02:25:05.574081+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v3.log",
+          "bytes": 781,
+          "mtime": "2026-10-10T02:24:52.460889+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/public-capacity-supervisor-v3/public-capacity.log",
+          "bytes": 14889,
+          "mtime": "2026-10-10T02:24:45.623789+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/pending-training-controller-src-v1/source-manifest.json",
+          "bytes": 294,
+          "mtime": "2026-10-10T02:06:34.393273+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/training-template-v5/source-manifest.json",
+          "bytes": 5626,
+          "mtime": "2026-10-10T02:06:34.377272+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+          "bytes": 2814780726,
+          "mtime": "2026-10-10T01:56:53.187388+00:00"
+        }
+      ],
+      "top_artifacts": [
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/selected-parent-v1/step-00512.pt",
+          "bytes": 2814780726,
+          "mtime": "2026-10-10T01:56:53.187388+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-08192/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T06:26:09.318749+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-16384/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T06:45:06.612046+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00008.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:35:40.499711+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00007.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:28:37.721278+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00005.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:13:47.839729+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00006.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:21:19.009602+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00003.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T09:59:02.144207+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T09:44:48.196171+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00004.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T10:06:29.034038+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-08192/checkpoints/update-00002.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T09:51:56.245711+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00008.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T00:06:48.627746+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00007.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T23:14:34.349435+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00005.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T21:32:05.487499+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00006.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T22:22:52.102145+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00003.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T19:50:08.413519+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T18:06:06.685057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00004.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T20:40:55.275017+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-49152/checkpoints/update-00002.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T18:57:58.123610+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/smoke-32768/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T07:22:17.637215+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00008.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T17:09:42.427557+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00007.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T16:35:25.981792+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00005.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T15:28:22.610350+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00006.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T16:01:35.700706+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00003.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T14:21:59.794971+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00001.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T13:14:11.722711+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00004.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T14:55:05.956104+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-32768/checkpoints/update-00002.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-11T13:47:46.264622+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00008.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T09:43:32.521528+00:00"
+        },
+        {
+          "path": "/home/ubuntu/cross-family-long-context-training-20261009/mapper-training-v5/train-65536/checkpoints/update-00007.pt",
+          "bytes": 125831141,
+          "mtime": "2026-10-12T08:32:58.939654+00:00"
+        }
+      ]
+    }
+  },
+  "docker": {
+    "exit": 0,
+    "output": ""
+  },
+  "user_units": {
+    "exit": 0,
+    "output": "  UNIT                                                                                      LOAD      ACTIVE   SUB       DESCRIPTION\n  dev-disk-by\\x2dlabel-cidata.device                                                        loaded    active   plugged   /dev/disk/by-label/cidata\n  dev-disk-by\\x2dlabel-cloudimg\\x2drootfs.device                                            loaded    active   plugged   /dev/disk/by-label/cloudimg-rootfs\n  dev-disk-by\\x2dlabel-UEFI.device                                                          loaded    active   plugged   /dev/disk/by-label/UEFI\n  dev-disk-by\\x2dpartuuid-2aa32838\\x2df1c5\\x2d4b4b\\x2d97c9\\x2d15fc63a85dcf.device           loaded    active   plugged   /dev/disk/by-partuuid/2aa32838-f1c5-4b4b-97c9-15fc63a85dcf\n  dev-disk-by\\x2dpartuuid-66cc1e1a\\x2dff0c\\x2d4266\\x2dbf1e\\x2d7bc49e8fa774.device           loaded    active   plugged   /dev/disk/by-partuuid/66cc1e1a-ff0c-4266-bf1e-7bc49e8fa774\n  dev-disk-by\\x2dpartuuid-d7632417\\x2dca00\\x2d4e0f\\x2da47e\\x2d565c77beb11c.device           loaded    active   plugged   /dev/disk/by-partuuid/d7632417-ca00-4e0f-a47e-565c77beb11c\n  dev-disk-by\\x2dpath-pci\\x2d0000:03:00.0.device                                            loaded    active   plugged   /dev/disk/by-path/pci-0000:03:00.0\n  dev-disk-by\\x2dpath-pci\\x2d0000:03:00.0\\x2dpart1.device                                   loaded    active   plugged   /dev/disk/by-path/pci-0000:03:00.0-part1\n  dev-disk-by\\x2dpath-pci\\x2d0000:03:00.0\\x2dpart14.device                                  loaded    active   plugged   /dev/disk/by-path/pci-0000:03:00.0-part14\n  dev-disk-by\\x2dpath-pci\\x2d0000:03:00.0\\x2dpart15.device                                  loaded    active   plugged   /dev/disk/by-path/pci-0000:03:00.0-part15\n  dev-disk-by\\x2dpath-pci\\x2d0000:04:00.0.device                                            loaded    active   plugged   /dev/disk/by-path/pci-0000:04:00.0\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:03:00.0.device                                  loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:03:00.0\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:03:00.0\\x2dpart1.device                         loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:03:00.0-part1\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:03:00.0\\x2dpart14.device                        loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:03:00.0-part14\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:03:00.0\\x2dpart15.device                        loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:03:00.0-part15\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:04:00.0.device                                  loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:04:00.0\n  dev-disk-by\\x2duuid-2026\\x2d10\\x2d09\\x2d03\\x2d04\\x2d26\\x2d00.device                       loaded    active   plugged   /dev/disk/by-uuid/2026-10-09-03-04-26-00\n  dev-disk-by\\x2duuid-7ad7e5dd\\x2dabad\\x2d4f43\\x2d810f\\x2d5908b5c8cf6d.device               loaded    active   plugged   /dev/disk/by-uuid/7ad7e5dd-abad-4f43-810f-5908b5c8cf6d\n  dev-disk-by\\x2duuid-A2CA\\x2dAB2C.device                                                   loaded    active   plugged   /dev/disk/by-uuid/A2CA-AB2C\n  dev-infiniband-umad0.device                                                               loaded    active   plugged   /dev/infiniband/umad0\n  dev-loop0.device                                                                          loaded    active   plugged   /dev/loop0\n  dev-loop10.device                                                                         loaded    active   plugged   /dev/loop10\n  dev-loop11.device                                                                         loaded    active   plugged   /dev/loop11\n  dev-loop2.device                                                                          loaded    active   plugged   /dev/loop2\n  dev-loop3.device                                                                          loaded    active   plugged   /dev/loop3\n  dev-loop4.device                                                                          loaded    active   plugged   /dev/loop4\n  dev-loop5.device                                                                          loaded    active   plugged   /dev/loop5\n  dev-loop6.device                                                                          loaded    active   plugged   /dev/loop6\n  dev-loop7.device                                                                          loaded    active   plugged   /dev/loop7\n  dev-loop8.device                                                                          loaded    active   plugged   /dev/loop8\n  dev-loop9.device                                                                          loaded    active   plugged   /dev/loop9\n  dev-rfkill.device                                                                         loaded    active   plugged   /dev/rfkill\n  dev-ttyprintk.device                                                                      loaded    active   plugged   /dev/ttyprintk\n  dev-ttyS0.device                                                                          loaded    active   plugged   /dev/ttyS0\n  dev-ttyS1.device                                                                          loaded    active   plugged   /dev/ttyS1\n  dev-ttyS10.device                                                                         loaded    active   plugged   /dev/ttyS10\n  dev-ttyS11.device                                                                         loaded    active   plugged   /dev/ttyS11\n  dev-ttyS12.device                                                                         loaded    active   plugged   /dev/ttyS12\n  dev-ttyS13.device                                                                         loaded    active   plugged   /dev/ttyS13\n  dev-ttyS14.device                                                                         loaded    active   plugged   /dev/ttyS14\n  dev-ttyS15.device                                                                         loaded    active   plugged   /dev/ttyS15\n  dev-ttyS16.device                                                                         loaded    active   plugged   /dev/ttyS16\n  dev-ttyS17.device                                                                         loaded    active   plugged   /dev/ttyS17\n  dev-ttyS18.device                                                                         loaded    active   plugged   /dev/ttyS18\n  dev-ttyS19.device                                                                         loaded    active   plugged   /dev/ttyS19\n  dev-ttyS2.device                                                                          loaded    active   plugged   /dev/ttyS2\n  dev-ttyS20.device                                                                         loaded    active   plugged   /dev/ttyS20\n  dev-ttyS21.device                                                                         loaded    active   plugged   /dev/ttyS21\n  dev-ttyS22.device                                                                         loaded    active   plugged   /dev/ttyS22\n  dev-ttyS23.device                                                                         loaded    active   plugged   /dev/ttyS23\n  dev-ttyS24.device                                                                         loaded    active   plugged   /dev/ttyS24\n  dev-ttyS25.device                                                                         loaded    active   plugged   /dev/ttyS25\n  dev-ttyS26.device                                                                         loaded    active   plugged   /dev/ttyS26\n  dev-ttyS27.device                                                                         loaded    active   plugged   /dev/ttyS27\n  dev-ttyS28.device                                                                         loaded    active   plugged   /dev/ttyS28\n  dev-ttyS29.device                                                                         loaded    active   plugged   /dev/ttyS29\n  dev-ttyS3.device                                                                          loaded    active   plugged   /dev/ttyS3\n  dev-ttyS30.device                                                                         loaded    active   plugged   /dev/ttyS30\n  dev-ttyS31.device                                                                         loaded    active   plugged   /dev/ttyS31\n  dev-ttyS4.device                                                                          loaded    active   plugged   /dev/ttyS4\n  dev-ttyS5.device                                                                          loaded    active   plugged   /dev/ttyS5\n  dev-ttyS6.device                                                                          loaded    active   plugged   /dev/ttyS6\n  dev-ttyS7.device                                                                          loaded    active   plugged   /dev/ttyS7\n  dev-ttyS8.device                                                                          loaded    active   plugged   /dev/ttyS8\n  dev-ttyS9.device                                                                          loaded    active   plugged   /dev/ttyS9\n  dev-vda.device                                                                            loaded    active   plugged   /dev/vda\n  dev-vda1.device                                                                           loaded    active   plugged   /dev/vda1\n  dev-vda14.device                                                                          loaded    active   plugged   /dev/vda14\n  dev-vda15.device                                                                          loaded    active   plugged   /dev/vda15\n  dev-vdb.device                                                                            loaded    active   plugged   /dev/vdb\n  dev-virtio\\x2dports-health0.device                                                        loaded    active   plugged   /dev/virtio-ports/health0\n  dev-vport1p30.device                                                                      loaded    active   plugged   /dev/vport1p30\n  sys-bus-pci-drivers-nvidia.device                                                         loaded    active   plugged   /sys/bus/pci/drivers/nvidia\n  sys-devices-pci0000:00-0000:00:02.0-0000:01:00.0-virtio1-virtio\\x2dports-vport1p30.device loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.0/0000:01:00.0/virtio1/virtio-ports/vport1p30\n  sys-devices-pci0000:00-0000:00:02.2-0000:03:00.0-virtio2-block-vda-vda1.device            loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.2/0000:03:00.0/virtio2/block/vda/vda1\n  sys-devices-pci0000:00-0000:00:02.2-0000:03:00.0-virtio2-block-vda-vda14.device           loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.2/0000:03:00.0/virtio2/block/vda/vda14\n  sys-devices-pci0000:00-0000:00:02.2-0000:03:00.0-virtio2-block-vda-vda15.device           loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.2/0000:03:00.0/virtio2/block/vda/vda15\n  sys-devices-pci0000:00-0000:00:02.2-0000:03:00.0-virtio2-block-vda.device                 loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.2/0000:03:00.0/virtio2/block/vda\n  sys-devices-pci0000:00-0000:00:02.3-0000:04:00.0-virtio3-block-vdb.device                 loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.3/0000:04:00.0/virtio3/block/vdb\n  sys-devices-pci0000:00-0000:00:02.4-0000:05:00.0-infiniband-mlx5_0.device                 loaded    active   plugged   MT28800 Family [ConnectX-5 Ex Virtual Function]\n  sys-devices-pci0000:00-0000:00:02.4-0000:05:00.0-infiniband_mad-umad0.device              loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.4/0000:05:00.0/infiniband_mad/umad0\n  sys-devices-pci0000:00-0000:00:02.4-0000:05:00.0-net-eno1.device                          loaded    active   plugged   MT28800 Family [ConnectX-5 Ex Virtual Function]\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.1-tty-ttyS1.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.1/tty/ttyS1\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.10-tty-ttyS10.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.10/tty/ttyS10\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.11-tty-ttyS11.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.11/tty/ttyS11\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.12-tty-ttyS12.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.12/tty/ttyS12\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.13-tty-ttyS13.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.13/tty/ttyS13\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.14-tty-ttyS14.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.14/tty/ttyS14\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.15-tty-ttyS15.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.15/tty/ttyS15\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.16-tty-ttyS16.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.16/tty/ttyS16\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.17-tty-ttyS17.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.17/tty/ttyS17\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.18-tty-ttyS18.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.18/tty/ttyS18\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.19-tty-ttyS19.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.19/tty/ttyS19\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.2-tty-ttyS2.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.2/tty/ttyS2\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.20-tty-ttyS20.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.20/tty/ttyS20\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.21-tty-ttyS21.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.21/tty/ttyS21\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.22-tty-ttyS22.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.22/tty/ttyS22\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.23-tty-ttyS23.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.23/tty/ttyS23\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.24-tty-ttyS24.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.24/tty/ttyS24\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.25-tty-ttyS25.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.25/tty/ttyS25\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.26-tty-ttyS26.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.26/tty/ttyS26\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.27-tty-ttyS27.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.27/tty/ttyS27\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.28-tty-ttyS28.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.28/tty/ttyS28\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.29-tty-ttyS29.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.29/tty/ttyS29\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.3-tty-ttyS3.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.3/tty/ttyS3\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.30-tty-ttyS30.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.30/tty/ttyS30\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.31-tty-ttyS31.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.31/tty/ttyS31\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.4-tty-ttyS4.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.4/tty/ttyS4\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.5-tty-ttyS5.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.5/tty/ttyS5\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.6-tty-ttyS6.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.6/tty/ttyS6\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.7-tty-ttyS7.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.7/tty/ttyS7\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.8-tty-ttyS8.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.8/tty/ttyS8\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.9-tty-ttyS9.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.9/tty/ttyS9\n  sys-devices-pnp0-00:00-00:00:0-00:00:0.0-tty-ttyS0.device                                 loaded    active   plugged   /sys/devices/pnp0/00:00/00:00:0/00:00:0.0/tty/ttyS0\n  sys-devices-virtual-block-loop0.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop0\n  sys-devices-virtual-block-loop10.device                                                   loaded    active   plugged   /sys/devices/virtual/block/loop10\n  sys-devices-virtual-block-loop11.device                                                   loaded    active   plugged   /sys/devices/virtual/block/loop11\n  sys-devices-virtual-block-loop2.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop2\n  sys-devices-virtual-block-loop3.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop3\n  sys-devices-virtual-block-loop4.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop4\n  sys-devices-virtual-block-loop5.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop5\n  sys-devices-virtual-block-loop6.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop6\n  sys-devices-virtual-block-loop7.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop7\n  sys-devices-virtual-block-loop8.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop8\n  sys-devices-virtual-block-loop9.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop9\n  sys-devices-virtual-misc-rfkill.device                                                    loaded    active   plugged   /sys/devices/virtual/misc/rfkill\n  sys-devices-virtual-net-docker0.device                                                    loaded    active   plugged   /sys/devices/virtual/net/docker0\n  sys-devices-virtual-tty-ttyprintk.device                                                  loaded    active   plugged   /sys/devices/virtual/tty/ttyprintk\n  sys-module-configfs.device                                                                loaded    active   plugged   /sys/module/configfs\n  sys-module-fuse.device                                                                    loaded    active   plugged   /sys/module/fuse\n  sys-subsystem-net-devices-docker0.device                                                  loaded    active   plugged   /sys/subsystem/net/devices/docker0\n  sys-subsystem-net-devices-eno1.device                                                     loaded    active   plugged   MT28800 Family [ConnectX-5 Ex Virtual Function]\n  sys-subsystem-rdma-devices-mlx5_0:1-umad.device                                           loaded    active   plugged   /sys/subsystem/rdma/devices/mlx5_0:1/umad\n  -.mount                                                                                   loaded    active   mounted   Root Mount\n  boot-efi.mount                                                                            loaded    active   mounted   /boot/efi\n  dev-hugepages.mount                                                                       loaded    active   mounted   /dev/hugepages\n  dev-mqueue.mount                                                                          loaded    active   mounted   /dev/mqueue\n  proc-sys-fs-binfmt_misc.mount                                                             loaded    active   mounted   /proc/sys/fs/binfmt_misc\n  run-credentials-systemd\\x2dsysusers.service.mount                                         loaded    active   mounted   /run/credentials/systemd-sysusers.service\n  run-rpc_pipefs.mount                                                                      loaded    active   mounted   /run/rpc_pipefs\n  run-snapd-ns-lxd.mnt.mount                                                                loaded    active   mounted   /run/snapd/ns/lxd.mnt\n  run-snapd-ns.mount                                                                        loaded    active   mounted   /run/snapd/ns\n  run-user-1000.mount                                                                       loaded    active   mounted   /run/user/1000\n  snap-aws\\x2dcli-1977.mount                                                                loaded    active   mounted   /snap/aws-cli/1977\n  snap-aws\\x2dcli-2312.mount                                                                loaded    active   mounted   /snap/aws-cli/2312\n  snap-core20-2717.mount                                                                    loaded    active   mounted   /snap/core20/2717\n  snap-core20-2922.mount                                                                    loaded    active   mounted   /snap/core20/2922\n  snap-core22-2339.mount                                                                    loaded    active   mounted   /snap/core22/2339\n  snap-core22-2955.mount                                                                    loaded    active   mounted   /snap/core22/2955\n  snap-google\\x2dcloud\\x2dsdk-652.mount                                                     loaded    active   mounted   /snap/google-cloud-sdk/652\n  snap-lxd-36918.mount                                                                      loaded    active   mounted   /snap/lxd/36918\n  snap-lxd-40911.mount                                                                      loaded    active   mounted   /snap/lxd/40911\n  snap-snapd-25935.mount                                                                    loaded    active   mounted   /snap/snapd/25935\n  snap-snapd-28254.mount                                                                    loaded    active   mounted   /snap/snapd/28254\n  sys-fs-fuse-connections.mount                                                             loaded    active   mounted   /sys/fs/fuse/connections\n  sys-kernel-config.mount                                                                   loaded    active   mounted   /sys/kernel/config\n  sys-kernel-debug-tracing.mount                                                            loaded    active   mounted   /sys/kernel/debug/tracing\n  sys-kernel-debug.mount                                                                    loaded    active   mounted   /sys/kernel/debug\n  sys-kernel-tracing.mount                                                                  loaded    active   mounted   /sys/kernel/tracing\n  init.scope                                                                                loaded    active   running   System and Service Manager\n  dbus.service                                                                              loaded    active   running   D-Bus User Message Bus\n  dirmngr.service                                                                           loaded    inactive dead      GnuPG network certificate management daemon\n  gpg-agent.service                                                                         loaded    inactive dead      GnuPG cryptographic agent and passphrase cache\n  pipewire-media-session.service                                                            loaded    active   running   PipeWire Media Session Manager\n  pipewire.service                                                                          loaded    active   running   PipeWire Multimedia Service\n  pk-debconf-helper.service                                                                 loaded    inactive dead      debconf communication service\n  podman.service                                                                            loaded    active   running   Podman API Service\n  snapd.session-agent.service                                                               loaded    inactive dead      snapd user session agent\n  -.slice                                                                                   loaded    active   active    Root Slice\n  app.slice                                                                                 loaded    active   active    User Application Slice\n  session.slice                                                                             loaded    active   active    User Core Session Slice\n  dbus.socket                                                                               loaded    active   running   D-Bus User Message Bus Socket\n  dirmngr.socket                                                                            loaded    active   listening GnuPG network certificate management daemon\n  gpg-agent-browser.socket                                                                  loaded    active   listening GnuPG cryptographic agent and passphrase cache (access for web browsers)\n  gpg-agent-extra.socket                                                                    loaded    active   listening GnuPG cryptographic agent and passphrase cache (restricted)\n  gpg-agent-ssh.socket                                                                      loaded    active   listening GnuPG cryptographic agent (ssh-agent emulation)\n  gpg-agent.socket                                                                          loaded    active   listening GnuPG cryptographic agent and passphrase cache\n  pipewire.socket                                                                           loaded    active   running   PipeWire Multimedia System Socket\n  pk-debconf-helper.socket                                                                  loaded    active   listening debconf communication socket\n  podman.socket                                                                             loaded    active   running   Podman API Socket\n  snapd.session-agent.socket                                                                loaded    active   listening REST API socket for snapd user session agent\n  basic.target                                                                              loaded    active   active    Basic System\n\u25cf blockdev@dev-loop0.target                                                                 not-found inactive dead      blockdev@dev-loop0.target\n\u25cf blockdev@dev-loop10.target                                                                not-found inactive dead      blockdev@dev-loop10.target\n\u25cf blockdev@dev-loop11.target                                                                not-found inactive dead      blockdev@dev-loop11.target\n\u25cf blockdev@dev-loop2.target                                                                 not-found inactive dead      blockdev@dev-loop2.target\n\u25cf blockdev@dev-loop3.target                                                                 not-found inactive dead      blockdev@dev-loop3.target\n\u25cf blockdev@dev-loop4.target                                                                 not-found inactive dead      blockdev@dev-loop4.target\n\u25cf blockdev@dev-loop5.target                                                                 not-found inactive dead      blockdev@dev-loop5.target\n\u25cf blockdev@dev-loop6.target                                                                 not-found inactive dead      blockdev@dev-loop6.target\n\u25cf blockdev@dev-loop7.target                                                                 not-found inactive dead      blockdev@dev-loop7.target\n\u25cf blockdev@dev-loop8.target                                                                 not-found inactive dead      blockdev@dev-loop8.target\n\u25cf blockdev@dev-loop9.target                                                                 not-found inactive dead      blockdev@dev-loop9.target\n\u25cf blockdev@dev-vda15.target                                                                 not-found inactive dead      blockdev@dev-vda15.target\n  default.target                                                                            loaded    active   active    Main User Target\n  paths.target                                                                              loaded    active   active    Paths\n  shutdown.target                                                                           loaded    inactive dead      Shutdown\n  sockets.target                                                                            loaded    active   active    Sockets\n  timers.target                                                                             loaded    active   active    Timers\n\nLOAD   = Reflects whether the unit definition was properly loaded.\nACTIVE = The high-level unit activation state, i.e. generalization of SUB.\nSUB    = The low-level unit activation state, values depend on unit type.\n199 loaded units listed.\nTo show all installed unit files use 'systemctl list-unit-files'.\n"
+  },
+  "user_timers": {
+    "exit": 0,
+    "output": "NEXT LEFT LAST PASSED UNIT ACTIVATES\n\n0 timers listed.\n"
+  }
+}

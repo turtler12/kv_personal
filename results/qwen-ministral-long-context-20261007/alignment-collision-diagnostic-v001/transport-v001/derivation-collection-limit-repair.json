@@ -1,0 +1,10 @@
+{
+  "reason": "completed CPU derivation.json is 44,379,040 bytes; original32MB collection assertion failed before result transfer",
+  "observed_attempt": "alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z",
+  "gpu_or_worker_changed": false,
+  "new_limit_bytes_derivation_only": 64000000,
+  "remaining_perfile_limit_bytes": 32000000,
+  "total_limit_bytes": 256000000,
+  "old_sha256": "956d6932c48e3e06cc35b9a50e42bf734e6a0553f892b2704a3374662562b6e5",
+  "new_sha256": "00dc928b8abe9abe560935136cefbc8924d7e5a34a54506d7c111c68c78465f5"
+}

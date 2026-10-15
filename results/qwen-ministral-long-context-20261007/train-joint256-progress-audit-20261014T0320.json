@@ -1,0 +1,43 @@
+{
+  "checked_at": "2026-10-14T03:21:53.057877+00:00",
+  "automation_id": "iterate-qwen-to-ministral-long-context-kv-transfer",
+  "status": "fresh-training-running-repaired-natural-ready",
+  "host": "ubuntu@68.209.73.165",
+  "gpus": [
+    0,
+    1
+  ],
+  "attempt": "train-v004-lily-joint256-fresh-20261014T030119816768Z",
+  "supervisor_pid": 72824,
+  "worker_pid": 72825,
+  "snapshot": "transfer-lily-snapshot-20261014T032010826738Z.json",
+  "training_updates_completed": 86,
+  "training_updates_total": 128,
+  "all_losses_gradients_finite": true,
+  "prior_training_case_overlap": false,
+  "latest_complete_development": {
+    "additional_step": 64,
+    "mapped_2k": 6,
+    "mapped_16k": 5,
+    "mapped_32k": 5,
+    "count_each": 12,
+    "native_correct_each": 12
+  },
+  "frozen_models": true,
+  "full_campaign_complete": false,
+  "final_outcomes_seen": false,
+  "repaired_source_version": "src-v006",
+  "natural_alignment_cases": 304,
+  "natural_alignment_prefixes": 608,
+  "natural_alignment_passed": true,
+  "synthetic_regression_cases": 36,
+  "native_v006_gpu_launched": false,
+  "next": [
+    "After training exits, preserve selected checkpoint/trajectory and inspect live workers/locks.",
+    "Run launch_transfer_v006_lily.py native --diagnostic-id certified-nfc.",
+    "Audit all36native cases with original gates; write new version-specific prerequisiteaudit.",
+    "If prerequisite passes, run launch_transfer_v006_lily.py natural-native --diagnostic-id native-headroom --native-attempt EXACT_RECORDED_NATIVE_ATTEMPT.",
+    "Retain24case16Kheadroomfailure and3greedysequence mismatches fromfailedv004; neverweakenoriginalgates."
+  ],
+  "permissions_required": false
+}

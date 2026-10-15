@@ -1,0 +1,117 @@
+{
+  "status": "proposed interface; no actual cohort/split or approval receipt supplied",
+  "manifest": {
+    "schema": "nq-native-dev-manifest-v001",
+    "split": "dev",
+    "cohort": "strict_support only; externally reviewed adoption required",
+    "scoring_protocol_sha256": "4df7c046d8a1f08e00a9452eba397629751a63f32dc65a757cea206f3177df41",
+    "prompt_sha256": "679012dc5edd7b9fd69840c2beeed8e07ad6ff929713f9f5bb8fd8d195660688",
+    "cohort_review": {
+      "path": "bundle-relative JSON",
+      "sha256": "exact file SHA"
+    },
+    "grouping_review": {
+      "path": "bundle-relative JSON",
+      "sha256": "exact file SHA"
+    },
+    "audit_policy": {
+      "path": "bundle-relative original audit-policy.json",
+      "sha256": "exact file SHA"
+    },
+    "cases": [
+      {
+        "id": "unique case identifier including budget",
+        "example_id": "exact original decimal string",
+        "budget": "16384 or32768 integer",
+        "cluster_id": "whole article cluster identifier",
+        "path": "bundle-relative case JSON",
+        "sha256": "exact payload SHA"
+      }
+    ],
+    "grouping_result": {
+      "path": "bundle-relative immutable file",
+      "sha256": "exact file SHA256"
+    },
+    "grouping_protocol": {
+      "path": "bundle-relative immutable file",
+      "sha256": "exact file SHA256"
+    },
+    "input_inventory": {
+      "path": "bundle-relative immutable file",
+      "sha256": "exact file SHA256"
+    },
+    "partition_metadata": {
+      "path": "bundle-relative immutable file",
+      "sha256": "exact file SHA256"
+    },
+    "final_reservations": {
+      "path": "bundle-relative immutable file",
+      "sha256": "exact file SHA256"
+    },
+    "prompt": {
+      "path": "bundle-relative immutable file",
+      "sha256": "exact file SHA256"
+    },
+    "source_database_sha256": "exact immutable original audit SQLite SHA256"
+  },
+  "case_payload": {
+    "id": "same as entry",
+    "example_id": "same as entry",
+    "budget": "same as entry",
+    "cluster_id": "same as entry",
+    "split": "dev",
+    "prefix": "exact retained displayed prefix",
+    "question": "unchanged original question",
+    "retained_token_to_character": "list indexed by original NQ token index, None for removed HTML, no visible ranges beyond retained prefix; no rebase",
+    "all_original_annotations": "ALL original annotations. Canonicalize any HF dict-of-arrays short_answers into a span LIST, preserving order, duplicate entries and overlaps; no retention filtering. yes_no_answer remains original -1/0/1 enum.",
+    "original_annotations_sha256": "SHA256 of UTF8 canonical JSON(all_original_annotations): sort_keys=True,separators comma/colon,ensure_ascii=False,allow_nan=False",
+    "raw_original_annotations_sha256": "canonical JSON hash of raw_original_annotations above; not a byte hash of the original outer columnar container",
+    "original_row_sha256": "raw source row hash from reviewed audit",
+    "original_document_sha256": "full original document provenance hash from audit",
+    "prefix_sha256": "SHA256 of exact UTF8 prefix bytes",
+    "sidecar_sha256": "canonical JSON hash of retained_token_to_character",
+    "audited_lengths": {
+      "source_total_with_reserve": "int <=40960",
+      "target_total_with_reserve": "int within90-100 percent of budget including256 reserve"
+    },
+    "raw_original_annotations": "ALL report.annotations[i].original values, before nested short_answers column-to-span conversion; outer annotation container was already expanded by audited parser",
+    "raw_annotation_representation": "nonempty disclosure that raw_original_annotations preserves per-annotation HF values after audited outer-list expansion",
+    "audited_query_sha256": "SHA256 of unchanged frozen prompt.replace({question}, original question)",
+    "audited_prefix_metadata": "exact unchanged report.prefix_variants[str(budget)] including cutoff, no-gold flags, strict_support retention, lengths, query/prefix hashes",
+    "original_annotation_count": "exact count of ALL raw originals",
+    "raw_annotation_sha256": "ordered canonical JSON SHA256 for each raw original annotation"
+  },
+  "review_fields_required": {
+    "cohort_review": {
+      "approved_for_native_dev": true,
+      "cohort": "same explicitly adopted cohort",
+      "grouping_result_sha256": "manifest grouping_result.sha256",
+      "grouping_protocol_sha256": "manifest grouping_protocol.sha256",
+      "input_database_sha256": "manifest source_database_sha256",
+      "input_bindings_sha256": "manifest input_inventory.sha256"
+    },
+    "grouping_review": {
+      "dev_final_disjoint": true,
+      "near_duplicate_review_complete": true,
+      "dev_cluster_ids": "exact full union of all pilot_reserved components, additional_development_clusters and witness DEV panels",
+      "final_cluster_ids": "exact union of witness 64-per-budget final panels; disjoint from entire DEV reservation",
+      "approved_for_native_dev": true,
+      "grouping_result_sha256": "manifest grouping_result.sha256",
+      "grouping_protocol_sha256": "manifest grouping_protocol.sha256",
+      "input_database_sha256": "manifest source_database_sha256",
+      "input_bindings_sha256": "manifest input_inventory.sha256"
+    },
+    "audit_policy": {
+      "reserve": 256,
+      "source_limit": 40960,
+      "total_band_inclusive": [
+        0.9,
+        1.0
+      ],
+      "fixed_provisional_prompt_sha256": "same frozen prompt SHA"
+    }
+  },
+  "panels": "exactly24 distinct original examples and document clusters perbudget;48 case IDs; crossbudgetsharing onlywithinDEV; noFINALevaluation",
+  "missing": "Actual exporter outputs, reviewed adopted cohort, grouping review and immutable case manifest are not yet available; no supplied dataset is invented here.",
+  "grouping_proof": "Copied complete grouping result, protocol and inventory must agree on file hashes and all input fingerprints. Selected DEV clusters exactly match witness24-per-budget panels, cases use lexicographically first eligible example ID per cluster/budget, and no selected DEV/final cluster is quarantined. Partition metadata must exactly reproduce all grouping components and full DEV/final membership; final reservations contain metadata only and no final model cases."
+}

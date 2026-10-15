@@ -1,0 +1,58 @@
+{
+  "action": "status",
+  "stamp": "20261014T081440950643Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z",
+    "time": "2026-10-14T08:14:41.903290+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "6ceca49728b2e4093d69b64d500cc52827507d5f823465d757bde01233c433f4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport/status-20261014T081440950643Z/launch-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "19820aed6692928785dab896a710d13f1798da005d5a658fc838029415197585",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport/status-20261014T081440950643Z/supervisor-status.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "9e29acbe07392427dc2fdeed795dbc61eb53b6100d273d52eb328c58c9b7d82c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport/status-20261014T081440950643Z/result/worker-receipt.json"
+      }
+    },
+    "worker.log": "Traceback (most recent call last):\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py\", line 879, in <module>\n    main()\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py\", line 854, in main\n    result = run_worker(\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py\", line 593, in run_worker\n    runtime, preflight = tokenizer_preflight(binding, bundle)\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py\", line 463, in tokenizer_preflight\n    require(\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py\", line 57, in require\n    raise ValueError(message)\nValueError: tokenizer snapshot identity differs\n",
+    "supervisor.log": "{\"stage\": \"failed\", \"supervisor_pid\": 81287, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py\", \"_worker\", \"--mode\", \"cpu-preflight\", \"--deployment-sha256\", \"f3bcb22c2fbf5440fd0f2fdb3d6b63b3d6c8ffde13cf4f324716ed331ca25b1c\", \"--binding\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-20261014T081202094539Z/cpu-bindings.json\", \"--binding-sha256\", \"09ba7289b8d77cdb1e86999deafb9a26ecb82a00b789c064d7528766a8c3ea8e\", \"--output\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z/result\"], \"mode\": \"cpu-preflight\", \"hard_wall_seconds\": 2700, \"max_group_rss_bytes\": 68719476736, \"started\": 1791965559.3738048, \"worker_pid\": 81288, \"worker_pgid\": 81288, \"returncode\": 1, \"reason\": null, \"peak_group_rss_bytes\": 1113219072, \"elapsed_seconds\": 69.07665045699105, \"scientific_success\": false}\n",
+    "status": {
+      "stage": "failed",
+      "supervisor_pid": 81287,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py",
+        "_worker",
+        "--mode",
+        "cpu-preflight",
+        "--deployment-sha256",
+        "f3bcb22c2fbf5440fd0f2fdb3d6b63b3d6c8ffde13cf4f324716ed331ca25b1c",
+        "--binding",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-20261014T081202094539Z/cpu-bindings.json",
+        "--binding-sha256",
+        "09ba7289b8d77cdb1e86999deafb9a26ecb82a00b789c064d7528766a8c3ea8e",
+        "--output",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z/result"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 2700,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791965559.3738048,
+      "worker_pid": 81288,
+      "worker_pgid": 81288,
+      "returncode": 1,
+      "reason": null,
+      "peak_group_rss_bytes": 1113219072,
+      "elapsed_seconds": 69.07665045699105,
+      "scientific_success": false
+    },
+    "worker_cmdline": null
+  }
+}

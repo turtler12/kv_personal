@@ -1,0 +1,7 @@
+{
+  "time": "2026-10-14T03:41:23.915966+00:00",
+  "verifier_sha256": "a954e7d0b0f8f3cc7cce5c2fd83b4bd2d63e710073ae5dda0fcc1803cc4590ff",
+  "host": "ubuntu@68.209.73.165",
+  "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/fact-supervision-cpu-v007",
+  "gpu_work_performed": false
+}

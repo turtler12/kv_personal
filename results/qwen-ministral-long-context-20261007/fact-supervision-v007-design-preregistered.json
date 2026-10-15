@@ -1,0 +1,44 @@
+{
+  "created_at": "2026-10-14T03:32:56.196026+00:00",
+  "status": "design-locked-code-admission-pending",
+  "design_file": "FACT-SUPERVISION-ABLATION-PLAN.md",
+  "design_sha256": "46f9de0e3e69624f37ae7514ee930a789545c562b349f0f8763b5e1a9959b944",
+  "initial_attempt": "train-v004-lily-joint256-fresh-20261014T030119816768Z",
+  "initial_checkpoint": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-joint256-fresh-20261014T030119816768Z/result/best.pt",
+  "initial_checkpoint_sha256": "767e6b3afe4a5da4256241468e679f7feed5122e4f74cd887fa6718643df9b6a",
+  "initial_selected_additional_step": 64,
+  "seed": 20261016,
+  "arms": [
+    "uniform",
+    "fact-mixed"
+  ],
+  "fresh_updates_each": 128,
+  "training_budget_cycle": [
+    16384,
+    32768
+  ],
+  "training_indices_each": [
+    188,
+    251
+  ],
+  "learning_rate": 3e-06,
+  "optimizer_reset": true,
+  "cache_samples": 128,
+  "cache_coefficient": 0.05,
+  "treatment_uniform_samples": 64,
+  "treatment_fact_samples": 64,
+  "endpoint": "step-00128.pt",
+  "fresh_dev_indices": [
+    12,
+    35
+  ],
+  "fresh_dev_cases_per_budget": 24,
+  "selection": {
+    "min_gain_exact_each_budget": 2,
+    "min_composition_gain_each_budget": 1,
+    "no_lookup_or_prose_loss_each_budget": true
+  },
+  "final_outcomes_seen": false,
+  "scientific_gates_unchanged": true,
+  "requires_immutable_source_manifest": true
+}

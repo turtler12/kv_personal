@@ -1,0 +1,103 @@
+{
+  "checked_at": "2026-10-14T05:22:43.587563+00:00",
+  "passed": true,
+  "cpu_only": true,
+  "source_weights_loaded": false,
+  "cpu_bindings_sha256": "29da03226a85ae008bfe539514a207b84a3140c4a6b1fe25bd8a316cf7139906",
+  "inputs": [
+    {
+      "id": "longbench-v2:dev:b16384:66f908e3bb02136c067c4992:ffe47859b21c",
+      "case_hash": "c59a2611054052701594077772ea1b10ca3932dd780ec44f4cb8693151ba05aa",
+      "budget": 16384,
+      "prefix_tokens": 16143,
+      "suffix_tokens": 76,
+      "forced_history_tokens": 44
+    },
+    {
+      "id": "longbench-v2:dev:b16384:66faa0f5bb02136c067c722c:b94163acab16",
+      "case_hash": "a41a0e2cd235cfe55035389fba26f59b12ac0515fa5df7a140d87e62bc612bc2",
+      "budget": 16384,
+      "prefix_tokens": 15852,
+      "suffix_tokens": 368,
+      "forced_history_tokens": 20
+    },
+    {
+      "id": "longbench-v2:dev:b16384:66fa8ccdbb02136c067c6fa7:49dfdebe685b",
+      "case_hash": "84a279a8c552ce58c7173f78282a3ab95bef50ded795f6375b4535d77d606241",
+      "budget": 16384,
+      "prefix_tokens": 16073,
+      "suffix_tokens": 146,
+      "forced_history_tokens": 21
+    },
+    {
+      "id": "longbench-v2:dev:b32768:671b3d1bbb02136c067d5283:c9c8ec3fecf0",
+      "case_hash": "0b96fba2b5534662720923490f7feffbfa008aa8a64c89fb3cca1a89ea895328",
+      "budget": 32768,
+      "prefix_tokens": 31384,
+      "suffix_tokens": 94,
+      "forced_history_tokens": 0
+    },
+    {
+      "id": "longbench-v2:dev:b32768:6708a096bb02136c067d1789:4d948db1afd2",
+      "case_hash": "05a041940603a19569aafb5c378db3e246d6ac319b606fbcb8f546db5ba82932",
+      "budget": 32768,
+      "prefix_tokens": 26040,
+      "suffix_tokens": 341,
+      "forced_history_tokens": 62
+    },
+    {
+      "id": "longbench-v2:dev:b32768:6724cae7bb02136c067d79be:60bb27474149",
+      "case_hash": "26e165540c3dcd07842978cb150ff2cc4683a24f2bee108df2e3d12b9c351fa1",
+      "budget": 32768,
+      "prefix_tokens": 32496,
+      "suffix_tokens": 107,
+      "forced_history_tokens": 4
+    },
+    {
+      "id": "dev-b32768-lookup-00000-FE60B9FEED",
+      "case_hash": "d06be6d060867a4676c70208cee27f6ee316c40c3b587ca3beb5120eeaf6a421",
+      "budget": 32768,
+      "prefix_tokens": 32564,
+      "suffix_tokens": 37,
+      "forced_history_tokens": 0
+    }
+  ],
+  "model_files": 17,
+  "target_weight_shards": 6,
+  "runtime_versions": {
+    "accelerate": "1.12.0",
+    "mistral-common": "1.12.0",
+    "numpy": "1.26.4",
+    "nvidia-cublas-cu12": "12.8.4.1",
+    "nvidia-cuda-cupti-cu12": "12.8.90",
+    "nvidia-cuda-nvrtc-cu12": "12.8.93",
+    "nvidia-cuda-runtime-cu12": "12.8.90",
+    "nvidia-cudnn-cu12": "9.10.2.21",
+    "nvidia-cufft-cu12": "11.3.3.83",
+    "nvidia-cufile-cu12": "1.13.1.3",
+    "nvidia-curand-cu12": "10.3.9.90",
+    "nvidia-cusolver-cu12": "11.7.3.90",
+    "nvidia-cusparse-cu12": "12.5.8.93",
+    "nvidia-cusparselt-cu12": "0.7.1",
+    "nvidia-nccl-cu12": "2.27.5",
+    "nvidia-nvjitlink-cu12": "12.8.93",
+    "nvidia-nvshmem-cu12": "3.3.20",
+    "nvidia-nvtx-cu12": "12.8.90",
+    "safetensors": "0.8.0",
+    "sentencepiece": "0.2.1",
+    "tiktoken": "0.14.0",
+    "tokenizers": "0.22.2",
+    "torch": "2.9.1+cu128",
+    "transformers": "5.0.0",
+    "triton": "3.5.1"
+  },
+  "code_files": {
+    "bindings.py": "f4787019b012b8e75421ef405433cb8e1a895f0c3d93159ebf99feb8a16f8ea2",
+    "design.json": "b4bf294b6bfc99ef79596ffffa1917716bdff792a81dd3d49f52008249c8a4c3",
+    "diagnostic.py": "104d54068a411498d74881128f68eb923040872f724db3dbf1f901e9db599b71",
+    "launch_diagnostic.py": "1f62b5b175882f902ded54561e89e6735d0dd80cd9079f51a6a3cadd604a46c4",
+    "worker.py": "2017ed3df1cdb229c44e0570df2172642579648742164fed2d4db493338e339f"
+  },
+  "gpu_admitted": false,
+  "remaining": "Both paired evaluations must finish and pass completion-integrity review before diagnostic GPU admission."
+}

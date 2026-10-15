@@ -1,0 +1,67 @@
+{
+  "created_at": "2026-10-14T08:26:00.318765+00:00",
+  "plan_sha256": "86f04fd07106496cc2b52aff4460462ea248404c4f395d3bc2fb9171afa11dc4",
+  "design_sha256": "60efdb04b2bd3bc94ed0b3472323a1c410c5c996df25eb9aa689fe84aa5cd0f9",
+  "stages": {
+    "cpu_preflight": {
+      "hard_wall_seconds": 600,
+      "max_group_rss_bytes": 8589934592,
+      "gpu_work": false,
+      "lm_weights_loaded": false
+    },
+    "gpu_train_case_preflight": {
+      "hard_wall_seconds": 1800,
+      "max_group_rss_bytes": 68719476736,
+      "updates": 1,
+      "case": {
+        "split": "train",
+        "index": 188,
+        "budget": 32768,
+        "training_schedule_step": 1
+      },
+      "throwaway_process_and_mapper": true,
+      "checkpoint_saved": false,
+      "dev_evaluated": false
+    },
+    "train": {
+      "hard_wall_seconds": 7200,
+      "max_group_rss_bytes": 68719476736,
+      "updates": 128,
+      "selection": "fixed-step-128"
+    },
+    "evaluate_control": {
+      "hard_wall_seconds": 3600,
+      "max_group_rss_bytes": 68719476736
+    },
+    "evaluate_treatment": {
+      "hard_wall_seconds": 3600,
+      "max_group_rss_bytes": 68719476736
+    }
+  },
+  "placement": {
+    "source": "cuda:0",
+    "mapper": "cuda:0",
+    "receiver": "cuda:1"
+  },
+  "gpu_ids": [
+    0,
+    1
+  ],
+  "locks": [
+    "campaign-supervisor.lock",
+    "source64-resource.lock",
+    "/tmp/onetriangle-gpu-0.lock",
+    "/tmp/onetriangle-gpu-1.lock"
+  ],
+  "queue_or_preempt": false,
+  "stage_limits_are_operational_not_scientific_success": true,
+  "incomplete_or_cap_hit_is_failure_not_success": true,
+  "final_model_outcomes_seen": false,
+  "gpu_execution_started": false,
+  "notes": [
+    "No RLIMIT_AS for CUDA; an external supervisor samples process-group RSS and enforces wall time.",
+    "Limits apply independently per stage; kill only that admitted worker process group on limit.",
+    "The fixed32K TRAIN case checks actual feasibility; it does not establish a worst-case memory bound.",
+    "Independent implementation review and binding prerequisites remain required before launch."
+  ]
+}

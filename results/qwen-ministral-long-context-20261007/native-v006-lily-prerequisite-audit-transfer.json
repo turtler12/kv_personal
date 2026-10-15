@@ -1,0 +1,6 @@
+{
+  "returncode": 0,
+  "stdout": "{\"path\": \"/home/ubuntu/qwen-ministral-long-context-20261007/native-v006-lily-prerequisite-audit.json\", \"sha256\": \"c41da48f2f03f14f991072e9fa3a1033056072d3664620f4ab8717abe755b84b\", \"passed\": true, \"native_attempt\": \"native-v006-lily-certified-nfc-20261014T033103058055Z\"}\n",
+  "stderr": "",
+  "local_sha256": "c41da48f2f03f14f991072e9fa3a1033056072d3664620f4ab8717abe755b84b"
+}

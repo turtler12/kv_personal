@@ -1,0 +1,7 @@
+{
+  "action": "deploy",
+  "stamp": "20261014T081145479485Z",
+  "deployment_sha256": "f3bcb22c2fbf5440fd0f2fdb3d6b63b3d6c8ffde13cf4f324716ed331ca25b1c",
+  "directory": null,
+  "binding_directory": null
+}

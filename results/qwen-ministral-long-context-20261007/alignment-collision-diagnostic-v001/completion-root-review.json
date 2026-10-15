@@ -1,0 +1,49 @@
+{
+  "at": "2026-10-14T18:54:38.042314+00:00",
+  "claim": "Completed fixed DEV collision panel and independent evidence audit; scientific decision remains inconclusive",
+  "audit_sha256": "9ea1286bf6855f75dcf889ca7354edcc806775a8a1646f6e791c7283388c0c93",
+  "audit_integrity_passed": true,
+  "case_repeats": 24,
+  "unique_cases": 12,
+  "arms_per_case": 3,
+  "layer_kv_payloads_independently_recomputed": 1920,
+  "artifact_hashes_checked": 2160,
+  "all_repeat_output_trace_collision_values_equal": true,
+  "descriptive_conclusion": "inconclusive",
+  "hard_case_losses": {
+    "16384": [
+      1,
+      1
+    ],
+    "32768": [
+      1,
+      1
+    ]
+  },
+  "native_failure_cases": [
+    "dev-b32768-prose-00041-AF40440C28"
+  ],
+  "resources": {
+    "gpu_elapsed_seconds": 275.0747722609667,
+    "gpu_group_peak_rss_bytes": 29148729344,
+    "largest_per_case_cuda_allocated_bytes": [
+      0,
+      44595987456
+    ],
+    "final_recorded_retained_artifact_bytes": 11280002876,
+    "artifact_cap_bytes": 17179869184,
+    "audit_elapsed_seconds": 90.70483522291761,
+    "audit_group_peak_rss_bytes": 807956480
+  },
+  "collection": {
+    "mode": "summary-only plus complete JSON hash inventory",
+    "receipt_sha256": "d1eeed66a8a98176859f4ed9559ba7d3f5a012d67e07506b764543d2a814591c",
+    "per_case_json_and_tensors_retained_on_lily": true,
+    "reason": "312229491 JSON bytes exceed old 256000000-byte all-JSON transport cap; CPU audit reads exact originals remotely"
+  },
+  "scientific_transfer_success": false,
+  "campaign_complete": false,
+  "final_evaluated": false,
+  "no_new_training": true,
+  "no_source_model_loaded": true
+}

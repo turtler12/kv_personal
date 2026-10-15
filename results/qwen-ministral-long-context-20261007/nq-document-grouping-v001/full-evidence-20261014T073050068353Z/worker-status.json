@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "input_unchanged_verified": true,
+  "final_split_created": false,
+  "model_cases_emitted": false,
+  "gpu_work_performed": false,
+  "network_work_performed": false,
+  "source_records": 7830,
+  "exact_near_duplicate_edges": 455,
+  "elapsed_seconds": 1310.06903151609,
+  "max_rss_bytes": 130994176,
+  "protocol_sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c",
+  "bindings_sha256": "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b",
+  "grouping_result_sha256": "484d218969d74b63d132d985a5796c2d5cd074f8ddf71ce93cc04c505de5fe85"
+}

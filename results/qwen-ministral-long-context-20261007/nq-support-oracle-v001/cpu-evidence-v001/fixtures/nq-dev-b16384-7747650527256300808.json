@@ -1,0 +1,506 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "11306384445517581161",
+      "expected_original_token_spans": [
+        [
+          596,
+          600
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Chernobyl Nuclear Power Plant\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "7747650527256300808",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "7747650527256300808",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 600,
+              "start_byte": -1,
+              "start_token": 596
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "e46d6c49165f88e8206f837c8c311fe46d7632dcb30698ad82261143ba24c499",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                596,
+                600
+              ],
+              "quote_sha256": "0d5af6d06574ff3c6ee6aff2655bc4a86dfdc80c6274abb81afeed95700c4730"
+            }
+          ],
+          "raw_output_sha256": "1b2c568b9ffbfb271b65d1c49c86d6f12cb19483f57e4504b9f777c0cf367281",
+          "requested_spans": 1,
+          "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              596,
+              600
+            ],
+            "quote_sha256": "0d5af6d06574ff3c6ee6aff2655bc4a86dfdc80c6274abb81afeed95700c4730"
+          }
+        ],
+        "raw_output_sha256": "1b2c568b9ffbfb271b65d1c49c86d6f12cb19483f57e4504b9f777c0cf367281",
+        "requested_spans": 1,
+        "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            596,
+            600
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "5814309981312493047",
+      "expected_original_token_spans": [
+        [
+          596,
+          600
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Chernobyl Nuclear Power Plant\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "7747650527256300808",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "7747650527256300808",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 600,
+              "start_byte": -1,
+              "start_token": 596
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "e46d6c49165f88e8206f837c8c311fe46d7632dcb30698ad82261143ba24c499",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                596,
+                600
+              ],
+              "quote_sha256": "0d5af6d06574ff3c6ee6aff2655bc4a86dfdc80c6274abb81afeed95700c4730"
+            }
+          ],
+          "raw_output_sha256": "1b2c568b9ffbfb271b65d1c49c86d6f12cb19483f57e4504b9f777c0cf367281",
+          "requested_spans": 1,
+          "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              596,
+              600
+            ],
+            "quote_sha256": "0d5af6d06574ff3c6ee6aff2655bc4a86dfdc80c6274abb81afeed95700c4730"
+          }
+        ],
+        "raw_output_sha256": "1b2c568b9ffbfb271b65d1c49c86d6f12cb19483f57e4504b9f777c0cf367281",
+        "requested_spans": 1,
+        "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            596,
+            600
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "9441547597525857683",
+      "expected_original_token_spans": [
+        [
+          560,
+          561
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Chernobyl\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "7747650527256300808",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "7747650527256300808",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 561,
+              "start_byte": -1,
+              "start_token": 560
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "e46d6c49165f88e8206f837c8c311fe46d7632dcb30698ad82261143ba24c499",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 3,
+              "occurrence": 0,
+              "original_token_span": [
+                560,
+                561
+              ],
+              "quote_sha256": "fd4546104fb2aa63890c0a4453460243a550105830981cf053818595e81b0718"
+            }
+          ],
+          "raw_output_sha256": "20926d1a60bf96fd507471635cc12e4090f1c4dba258a145b994a9a9158ff9ac",
+          "requested_spans": 1,
+          "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 3,
+            "occurrence": 0,
+            "original_token_span": [
+              560,
+              561
+            ],
+            "quote_sha256": "fd4546104fb2aa63890c0a4453460243a550105830981cf053818595e81b0718"
+          }
+        ],
+        "raw_output_sha256": "20926d1a60bf96fd507471635cc12e4090f1c4dba258a145b994a9a9158ff9ac",
+        "requested_spans": 1,
+        "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            560,
+            561
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "1731573843105185318",
+      "expected_original_token_spans": [
+        [
+          595,
+          600
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"the Chernobyl Nuclear Power Plant\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "7747650527256300808",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "7747650527256300808",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 600,
+              "start_byte": -1,
+              "start_token": 595
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "e46d6c49165f88e8206f837c8c311fe46d7632dcb30698ad82261143ba24c499",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                595,
+                600
+              ],
+              "quote_sha256": "8be72a5901010e603c9998aa2b76a046420f93818a91f808265386813fb9a662"
+            }
+          ],
+          "raw_output_sha256": "d73853307a03a122af6658f4f0890cc739f17ea03e83f0d5b6fccd6182e779c0",
+          "requested_spans": 1,
+          "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              595,
+              600
+            ],
+            "quote_sha256": "8be72a5901010e603c9998aa2b76a046420f93818a91f808265386813fb9a662"
+          }
+        ],
+        "raw_output_sha256": "d73853307a03a122af6658f4f0890cc739f17ea03e83f0d5b6fccd6182e779c0",
+        "requested_spans": 1,
+        "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            595,
+            600
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "11169946005647575815",
+      "expected_original_token_spans": [
+        [
+          596,
+          600
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Chernobyl Nuclear Power Plant\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "7747650527256300808",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "7747650527256300808",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 600,
+              "start_byte": -1,
+              "start_token": 596
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "e46d6c49165f88e8206f837c8c311fe46d7632dcb30698ad82261143ba24c499",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                596,
+                600
+              ],
+              "quote_sha256": "0d5af6d06574ff3c6ee6aff2655bc4a86dfdc80c6274abb81afeed95700c4730"
+            }
+          ],
+          "raw_output_sha256": "1b2c568b9ffbfb271b65d1c49c86d6f12cb19483f57e4504b9f777c0cf367281",
+          "requested_spans": 1,
+          "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "4f13ab11697516bd02896927f1cda13ee9fa74959a139a5469ae2960823c10d8",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              596,
+              600
+            ],
+            "quote_sha256": "0d5af6d06574ff3c6ee6aff2655bc4a86dfdc80c6274abb81afeed95700c4730"
+          }
+        ],
+        "raw_output_sha256": "1b2c568b9ffbfb271b65d1c49c86d6f12cb19483f57e4504b9f777c0cf367281",
+        "requested_spans": 1,
+        "sidecar_sha256": "aecd16f7f4a0745fbe412015b8d400d806ccc4dc3c6fc82609f8f69ad7479b9c",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            596,
+            600
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b16384-7747650527256300808"
+}

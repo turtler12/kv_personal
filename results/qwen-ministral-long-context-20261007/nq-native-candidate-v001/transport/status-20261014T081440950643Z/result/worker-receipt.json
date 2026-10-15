@@ -1,0 +1,14 @@
+{
+  "status": "failed",
+  "mode": "cpu-preflight",
+  "bindings_sha256": "09ba7289b8d77cdb1e86999deafb9a26ecb82a00b789c064d7528766a8c3ea8e",
+  "deployment_sha256": "f3bcb22c2fbf5440fd0f2fdb3d6b63b3d6c8ffde13cf4f324716ed331ca25b1c",
+  "native_development_plan_sha256": "b704c456ad1bb1880017a3b41060545f209bfb14df17a8d201d9c8115e61a431",
+  "models_loaded": false,
+  "source_weights_loaded": false,
+  "started": 1791965559.4244232,
+  "manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py\", line 593, in run_worker\n    runtime, preflight = tokenizer_preflight(binding, bundle)\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py\", line 463, in tokenizer_preflight\n    require(\n  File \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/operate_native_lily.py\", line 57, in require\n    raise ValueError(message)\nValueError: tokenizer snapshot identity differs\n",
+  "scientific_transfer_success": false,
+  "finished": 1791965627.643369
+}

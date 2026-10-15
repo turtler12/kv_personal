@@ -1,0 +1,38 @@
+{
+  "stage": "supervisor-started",
+  "operation": "cpu-preflight",
+  "attempt": "nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z",
+  "deployment_sha256": "d83c80b29701e1bbf26722df4042c5425b73a6c0b390e3f18ed536b97456e3c7",
+  "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "worker_command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/operator.py",
+    "_worker",
+    "--deployment-sha256",
+    "d83c80b29701e1bbf26722df4042c5425b73a6c0b390e3f18ed536b97456e3c7",
+    "--stage",
+    "cpu-preflight",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z"
+  ],
+  "supervisor_command": [
+    "/usr/bin/python3",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/operator.py",
+    "_supervise",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z",
+    "--descriptors",
+    "[]",
+    "--command",
+    "[\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/operator.py\", \"_worker\", \"--deployment-sha256\", \"d83c80b29701e1bbf26722df4042c5425b73a6c0b390e3f18ed536b97456e3c7\", \"--stage\", \"cpu-preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z\"]",
+    "--stage",
+    "cpu-preflight"
+  ],
+  "limits": [
+    600,
+    8589934592
+  ],
+  "supervisor_pid": 87031
+}

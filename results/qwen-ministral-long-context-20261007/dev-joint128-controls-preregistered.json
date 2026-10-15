@@ -1,0 +1,28 @@
+{
+  "time": "2026-10-14T02:43:16.658733+00:00",
+  "phase": "development-control-evaluation",
+  "diagnostic_id": "joint128-controls",
+  "training_attempt": "train-v004-lily-20261014T021332782397Z",
+  "native_attempt": "native-v004-lily-20261014T020549917014Z",
+  "checkpoint": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result/best.pt",
+  "checkpoint_sha256": "12b3d66fc6a3b3b98f0b266cddf872b486cc40a5bc4bb65a6df5422822acef1c",
+  "mode": "joint",
+  "seed": 20261016,
+  "cases_per_budget": 12,
+  "budgets": [
+    16384,
+    32768
+  ],
+  "arms": [
+    "native",
+    "split-native",
+    "mapped",
+    "zero",
+    "wrong-source",
+    "no-context",
+    "source"
+  ],
+  "paired_latency_cases_per_budget": 8,
+  "scientific_status": "development_only; original acceptance gates unchanged",
+  "next_decision": "Inspect causal/source controls, quality and systems evidence before further training. No final evaluation until configuration is selected and frozen."
+}

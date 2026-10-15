@@ -1,0 +1,32 @@
+{
+  "tests": {
+    "passed": 100,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 2.78,
+    "command": "CUDA_VISIBLE_DEVICES='' research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/norm-balanced-candidate-v008"
+  },
+  "syntax": {
+    "result": "passed",
+    "python_files": 10,
+    "command": "research/kv-transfer/.venv/bin/python -m compileall -q results/qwen-ministral-long-context-20261007/norm-balanced-candidate-v008"
+  },
+  "ruff": {
+    "result": "passed with identical inherited v007 diagnostics excluded",
+    "inherited": [
+      "experiment.py:F401 modeling.raw_to unused",
+      "modeling.py:E741 ambiguous variable l"
+    ],
+    "command": "research/kv-transfer/.venv/bin/python -m ruff check results/qwen-ministral-long-context-20261007/norm-balanced-candidate-v008 --per-file-ignores 'experiment.py:F401' --per-file-ignores 'modeling.py:E741'"
+  },
+  "runtime": {
+    "python": "3.11.4",
+    "torch": "2.9.1",
+    "transformers": "4.57.3"
+  },
+  "gpu_tested": false,
+  "checkpoint_accessed": false,
+  "lm_weights_loaded": false,
+  "remote_access": false,
+  "scientific_efficacy_established": false
+}

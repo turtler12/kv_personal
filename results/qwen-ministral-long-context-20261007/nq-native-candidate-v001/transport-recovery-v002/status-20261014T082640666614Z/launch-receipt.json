@@ -1,0 +1,43 @@
+{
+  "stage": "supervisor-started",
+  "attempt": "nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z",
+  "mode": "cpu-preflight",
+  "host": "ubuntu@68.209.73.165",
+  "deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "bindings_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "hard_seconds": 2700,
+  "max_rss": 68719476736,
+  "supervisor_pid": 82635,
+  "time": 1791966303.0645814,
+  "worker_command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py",
+    "_worker",
+    "--mode",
+    "cpu-preflight",
+    "--deployment-sha256",
+    "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+    "--binding",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+    "--binding-sha256",
+    "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+    "--output",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z/result"
+  ],
+  "supervisor_command": [
+    "/usr/bin/python3",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py",
+    "_supervise",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z",
+    "--descriptors",
+    "[]",
+    "--command",
+    "[\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py\", \"_worker\", \"--mode\", \"cpu-preflight\", \"--deployment-sha256\", \"0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec\", \"--binding\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json\", \"--binding-sha256\", \"0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939\", \"--output\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z/result\"]",
+    "--mode",
+    "cpu-preflight",
+    "--deployment-sha256",
+    "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec"
+  ]
+}

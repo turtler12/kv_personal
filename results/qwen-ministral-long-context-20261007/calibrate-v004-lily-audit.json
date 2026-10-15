@@ -1,0 +1,56 @@
+{
+  "time": "2026-10-14T02:13:29.575632+00:00",
+  "calibration_verified": true,
+  "transfer_validated": false,
+  "attempt": "calibrate-v004-lily-20261014T021018512450Z",
+  "snapshot": "transfer-lily-snapshot-20261014T021252590807Z.json",
+  "training_cases": 60,
+  "budgets": {
+    "2048": 12,
+    "4096": 12,
+    "8192": 12,
+    "16384": 12,
+    "32768": 12
+  },
+  "fit_maps": 80,
+  "sampled_rows_per_map": 30720,
+  "checkpoint": {
+    "name": "ridge.pt",
+    "metadata": {
+      "step": 0
+    },
+    "sha256": "380460731388a9f805e14dba31347104fe0b9c6819c91b1dc696dafdcfcec398"
+  },
+  "frozen_models": [
+    {
+      "time": 1791943831.0870829,
+      "device": "cuda:0",
+      "training": false,
+      "trainable_parameters": 0,
+      "total_parameters": 8190735360
+    },
+    {
+      "time": 1791943831.091682,
+      "device": "cuda:1",
+      "training": false,
+      "trainable_parameters": 0,
+      "total_parameters": 13945031680
+    }
+  ],
+  "cache_fit_mse_mean": {
+    "k": 0.18020185028825741,
+    "v": 0.23334923530022228
+  },
+  "next_training": {
+    "mode": "joint",
+    "steps": 128,
+    "learning_rate": 3e-06,
+    "training_budgets": [
+      16384,
+      32768
+    ],
+    "training_index_policy": "per-budget",
+    "seed": 20261016,
+    "final_data_used": false
+  }
+}

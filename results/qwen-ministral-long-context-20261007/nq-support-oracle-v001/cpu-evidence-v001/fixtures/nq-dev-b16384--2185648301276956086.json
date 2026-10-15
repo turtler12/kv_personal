@@ -1,0 +1,506 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "3481251256373039958",
+      "expected_original_token_spans": [
+        [
+          2657,
+          2660
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":3,\"quote\":\"President Yahya Khan\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2185648301276956086",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2185648301276956086",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 2660,
+              "start_byte": -1,
+              "start_token": 2657
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "9b112432bdf779f59ff271438dada86c3fee9a3de309597d4f1cc29989e2def0",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 5,
+              "occurrence": 3,
+              "original_token_span": [
+                2657,
+                2660
+              ],
+              "quote_sha256": "30693b123df1b1460214e6da721d68a98b3ac46cf86d7a1d843a1cdac602130e"
+            }
+          ],
+          "raw_output_sha256": "6c0c7e720fb14671068eb4471480cef97840bb49a70b33ad6e7201d8b2ae8948",
+          "requested_spans": 1,
+          "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 5,
+            "occurrence": 3,
+            "original_token_span": [
+              2657,
+              2660
+            ],
+            "quote_sha256": "30693b123df1b1460214e6da721d68a98b3ac46cf86d7a1d843a1cdac602130e"
+          }
+        ],
+        "raw_output_sha256": "6c0c7e720fb14671068eb4471480cef97840bb49a70b33ad6e7201d8b2ae8948",
+        "requested_spans": 1,
+        "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            2657,
+            2660
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "4999059389991215529",
+      "expected_original_token_spans": [
+        [
+          4120,
+          4122
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":6,\"quote\":\"Yahya Khan\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2185648301276956086",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2185648301276956086",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 4122,
+              "start_byte": -1,
+              "start_token": 4120
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "9b112432bdf779f59ff271438dada86c3fee9a3de309597d4f1cc29989e2def0",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 7,
+              "occurrence": 6,
+              "original_token_span": [
+                4120,
+                4122
+              ],
+              "quote_sha256": "60685f60baed04671ba389946c36e0ef8288e4797d14d036df1f8ca615b8464c"
+            }
+          ],
+          "raw_output_sha256": "141053209401fefb5ca7ee85742c1683c0954f0cfebd574b13f0e9d4c396b6b1",
+          "requested_spans": 1,
+          "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 7,
+            "occurrence": 6,
+            "original_token_span": [
+              4120,
+              4122
+            ],
+            "quote_sha256": "60685f60baed04671ba389946c36e0ef8288e4797d14d036df1f8ca615b8464c"
+          }
+        ],
+        "raw_output_sha256": "141053209401fefb5ca7ee85742c1683c0954f0cfebd574b13f0e9d4c396b6b1",
+        "requested_spans": 1,
+        "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            4120,
+            4122
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "4009156089612843939",
+      "expected_original_token_spans": [
+        [
+          665,
+          667
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Yahya Khan\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2185648301276956086",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2185648301276956086",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 667,
+              "start_byte": -1,
+              "start_token": 665
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "9b112432bdf779f59ff271438dada86c3fee9a3de309597d4f1cc29989e2def0",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 7,
+              "occurrence": 0,
+              "original_token_span": [
+                665,
+                667
+              ],
+              "quote_sha256": "60685f60baed04671ba389946c36e0ef8288e4797d14d036df1f8ca615b8464c"
+            }
+          ],
+          "raw_output_sha256": "9ad2292c1cc7e787a93e600a5b21c41a6df17de500186b8e5ceb4f4a89913d29",
+          "requested_spans": 1,
+          "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 7,
+            "occurrence": 0,
+            "original_token_span": [
+              665,
+              667
+            ],
+            "quote_sha256": "60685f60baed04671ba389946c36e0ef8288e4797d14d036df1f8ca615b8464c"
+          }
+        ],
+        "raw_output_sha256": "9ad2292c1cc7e787a93e600a5b21c41a6df17de500186b8e5ceb4f4a89913d29",
+        "requested_spans": 1,
+        "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            665,
+            667
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "3203847922161102615",
+      "expected_original_token_spans": [
+        [
+          4120,
+          4122
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":6,\"quote\":\"Yahya Khan\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2185648301276956086",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2185648301276956086",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 4122,
+              "start_byte": -1,
+              "start_token": 4120
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "9b112432bdf779f59ff271438dada86c3fee9a3de309597d4f1cc29989e2def0",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 7,
+              "occurrence": 6,
+              "original_token_span": [
+                4120,
+                4122
+              ],
+              "quote_sha256": "60685f60baed04671ba389946c36e0ef8288e4797d14d036df1f8ca615b8464c"
+            }
+          ],
+          "raw_output_sha256": "141053209401fefb5ca7ee85742c1683c0954f0cfebd574b13f0e9d4c396b6b1",
+          "requested_spans": 1,
+          "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 7,
+            "occurrence": 6,
+            "original_token_span": [
+              4120,
+              4122
+            ],
+            "quote_sha256": "60685f60baed04671ba389946c36e0ef8288e4797d14d036df1f8ca615b8464c"
+          }
+        ],
+        "raw_output_sha256": "141053209401fefb5ca7ee85742c1683c0954f0cfebd574b13f0e9d4c396b6b1",
+        "requested_spans": 1,
+        "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            4120,
+            4122
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "10956024612569720385",
+      "expected_original_token_spans": [
+        [
+          665,
+          667
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Yahya Khan\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2185648301276956086",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2185648301276956086",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 667,
+              "start_byte": -1,
+              "start_token": 665
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "9b112432bdf779f59ff271438dada86c3fee9a3de309597d4f1cc29989e2def0",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 7,
+              "occurrence": 0,
+              "original_token_span": [
+                665,
+                667
+              ],
+              "quote_sha256": "60685f60baed04671ba389946c36e0ef8288e4797d14d036df1f8ca615b8464c"
+            }
+          ],
+          "raw_output_sha256": "9ad2292c1cc7e787a93e600a5b21c41a6df17de500186b8e5ceb4f4a89913d29",
+          "requested_spans": 1,
+          "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "d82f06129f22af3293dc6569c3315c9491f8592fd8cb6e961c880b56e83b4b4b",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 7,
+            "occurrence": 0,
+            "original_token_span": [
+              665,
+              667
+            ],
+            "quote_sha256": "60685f60baed04671ba389946c36e0ef8288e4797d14d036df1f8ca615b8464c"
+          }
+        ],
+        "raw_output_sha256": "9ad2292c1cc7e787a93e600a5b21c41a6df17de500186b8e5ceb4f4a89913d29",
+        "requested_spans": 1,
+        "sidecar_sha256": "292a403c4651587dfc5ec948eb8dda31773337bdef62021e81436c016063ad61",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            665,
+            667
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b16384--2185648301276956086"
+}

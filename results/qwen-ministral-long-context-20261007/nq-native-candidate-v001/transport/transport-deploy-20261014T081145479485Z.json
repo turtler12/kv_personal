@@ -1,0 +1,30 @@
+{
+  "action": "deploy",
+  "stamp": "20261014T081145479485Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "deployed": true,
+    "staging": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-deploy-20261014T081145479485Z",
+    "deployment_sha256": "f3bcb22c2fbf5440fd0f2fdb3d6b63b3d6c8ffde13cf4f324716ed331ca25b1c",
+    "manifest": {
+      "version": "nq-native-candidate-v001",
+      "host": "ubuntu@68.209.73.165",
+      "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001",
+      "hard_seconds": 2700,
+      "max_rss": 68719476736,
+      "files": {
+        "contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+        "harness.py": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+        "native-development-plan.md": "b704c456ad1bb1880017a3b41060545f209bfb14df17a8d201d9c8115e61a431",
+        "scoring/projection.py": "63b7bcc69961570c1ecccbc85cc1dbe57d622ed5049d610455980eaf25b60d0a",
+        "scoring/fixed_decision.py": "b916dfca3fac5ce4812c7cd903c64e55534fda235d0d9dd6df49d1e943ea4519",
+        "scoring/protocol.json": "4df7c046d8a1f08e00a9452eba397629751a63f32dc65a757cea206f3177df41",
+        "scoring/prompt.txt": "679012dc5edd7b9fd69840c2beeed8e07ad6ff929713f9f5bb8fd8d195660688",
+        "operate_native_lily.py": "5117327cbf68524275aad69a72eadc4e38b788d02050b6c04962fc64c79bfa33",
+        "reviewed_gradient.py": "28fdea762fce314a9d43f727fe1b3495f5587451a5b9f06e61b97c75bc35860f",
+        "helpers.json": "7ccb36cec275a094d4e34716fb35bebdf97959fc896e59464104fa992838bbed"
+      }
+    }
+  }
+}

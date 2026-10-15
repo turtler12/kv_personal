@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Loopback-only live Ultravox 8B / 70B-to-8B / 70B audio comparison.
+
+This is a live demo, not a benchmark runner. It keeps the campaign's NF4 70B
+source on cuda:0 and BF16 8B target on cuda:1, so the native-70B arm is also
+NF4. That makes all three real paths feasible on two H100s without model
+swapping, but it is not the campaign's BF16 native-70B benchmark arm.
+
+The API accepts JSON at POST /v1/compare:
+  {"audio_b64": "...", "max_new_tokens": 128, "system_prompt": "..."}
+It binds only to 127.0.0.1. Use an SSH local forward rather than changing the
+bind address. Responses explicitly mark themselves as non-benchmark evidence.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import binascii
+import hashlib
+import io
+import json
+import threading
+import time
+from dataclasses import asdict
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Callable, Sequence
+
+MAX_BODY_BYTES = 32 * 1024 * 1024
+MAX_AUDIO_BYTES = 24 * 1024 * 1024
+DEFAULT_MAPPER = Path.home() / (
+    "ultravox_campaign/overnight-audio-20260831/selected-nf4-mapper.safetensors"
+)
+EXPECTED_MAPPER_SHA256 = "5686dfff0435e406e10b813dd38282aba5217235c5f44ef0abd0a4d66ca30b30"
+DEFAULT_RESIDUAL = Path.home() / (
+    "ultravox_campaign/overnight-audio-20260831/"
+    "70b-8b-kl-anchor020-scale015/checkpoint.pt"
+)
+EXPECTED_RESIDUAL_SHA256 = "472f1b3bb2ba85f6792198cdda57b73c0ba46b654712274ca6872a320b007ef4"
+DEFAULT_SYSTEM_PROMPT = "Listen carefully to the audio and respond helpfully and concisely."
+
+
+def _bounded_int(payload: dict[str, Any], name: str, default: int, low: int, high: int) -> int:
+    value = payload.get(name, default)
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+        raise ValueError(f"{name} must be an integer from {low} to {high}")
+    return value
+
+
+def validate_request(payload: Any) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise ValueError("request body must be a JSON object")
+    encoded = payload.get("audio_b64")
+    if not isinstance(encoded, str) or not encoded:
+        raise ValueError("audio_b64 must be a non-empty base64 string")
+    if len(encoded) > ((MAX_AUDIO_BYTES + 2) // 3) * 4 + 4:
+        raise ValueError("decoded audio must be at most 24 MiB")
+    try:
+source on cuda:0 and BF16 8B target on cuda:1, so the native-70B arm is also
+            args.source_model or SOURCE_MODEL,
+            "cuda:0",
+            args.target_model or TARGET_MODEL,
+            "cuda:1",
+        self.packed = pack_linear_mapper(mapper, device="cuda:1", dtype=torch.bfloat16)
+            device="cuda:1",
+            self.source.model.language_model, torch=torch, device="cuda:0"
+            self.target.model.language_model, torch=torch, device="cuda:1"
+            device="cuda:1",
+                device="cuda:1",
+                device="cuda:0",
+                ("cuda:0", "cuda:1"),
+                    device="cuda:1",
+                source_prefix.length, device="cuda:1", dtype=self.torch.long
+                ("cuda:1",),
+                ("cuda:1",),
+                ("cuda:1",),
+                ("cuda:1",),
+            self._sync("cuda:1")
+            self._sync("cuda:1")
+                "transport": "in-memory selected layers cuda:0 to cuda:1",
+                ("cuda:0",),
+            self._sync("cuda:0")
+            self._sync("cuda:0")
+7.1G	/lambda/nfs/kv-transfer/artifacts/qwen3-0p6b-to-1p7b-h100-20260809T084345Z
+7.1G	/lambda/nfs/kv-transfer/artifacts
+47G	/lambda/nfs/kv-transfer/huggingface/datasets
+42G	/lambda/nfs/kv-transfer/huggingface/hub
+1.3M	/lambda/nfs/kv-transfer/huggingface/xet
+88G	/lambda/nfs/kv-transfer/huggingface
+95G	/lambda/nfs/kv-transfer
+

@@ -1,0 +1,31 @@
+{
+  "action": "inspect",
+  "stamp": "20261014T081135545236Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "time": "2026-10-14T08:11:36.481714+00:00",
+    "processes": [
+      {
+        "pid": 81035,
+        "argv": [
+          "/usr/bin/python3",
+          "/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/operate_gradient_lily.py",
+          "_supervise",
+          "--directory",
+          "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z",
+          "--descriptors",
+          "[3, 4, 5, 6]",
+          "--command",
+          "[\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/worker.py\", \"gpu\", \"--bindings\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/gpu-bindings.json\", \"--bindings-sha256\", \"c0e0896ebf55665827c9cd889ff987c1e2151f8778bd46e07e8fd931bc6d7095\", \"--protocol-sha256\", \"6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931\", \"--output\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/result\"]",
+          "--mode",
+          "gpu"
+        ]
+      }
+    ],
+    "native_deployment_exists": false,
+    "bind_intent": null,
+    "cpu_intent": null,
+    "gpu_intent": null
+  }
+}

@@ -1,0 +1,534 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "1346028817817912400",
+      "expected_original_token_spans": [
+        [
+          142,
+          148
+        ],
+        [
+          157,
+          165
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Soviet Union and its satellite states\"},{\"occurrence\":0,\"quote\":\"United States , its NATO allies and others\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "4920082918364942541",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "4920082918364942541",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 148,
+              "start_byte": -1,
+              "start_token": 142
+            },
+            {
+              "end_byte": -1,
+              "end_token": 165,
+              "start_byte": -1,
+              "start_token": 157
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "beeb46e9b1279a85dcb715269e6380ad39718472907caf449f7441942fc38ac0",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "0ffb06445950b06134b0849c95d17fefd45cfb61bc93d20985b44592c8691561",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                142,
+                148
+              ],
+              "quote_sha256": "283e5343e908f59e1e22ce9fdb63054a4f283c667c7787afaa14870f75389e94"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                157,
+                165
+              ],
+              "quote_sha256": "aed6dd5998e027890a1645a0c6dd2d8e0c1203d15c684c3f3ced53b964867fdb"
+            }
+          ],
+          "raw_output_sha256": "3ca0723275922550d22100572c4d6c4b635c11b84959bfd58f82159a4b6c38fe",
+          "requested_spans": 2,
+          "sidecar_sha256": "c8266491b956d4aad5b76db57853eebc5a5749fa928cbcf72e75d179b37d6b0d",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "0ffb06445950b06134b0849c95d17fefd45cfb61bc93d20985b44592c8691561",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              142,
+              148
+            ],
+            "quote_sha256": "283e5343e908f59e1e22ce9fdb63054a4f283c667c7787afaa14870f75389e94"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              157,
+              165
+            ],
+            "quote_sha256": "aed6dd5998e027890a1645a0c6dd2d8e0c1203d15c684c3f3ced53b964867fdb"
+          }
+        ],
+        "raw_output_sha256": "3ca0723275922550d22100572c4d6c4b635c11b84959bfd58f82159a4b6c38fe",
+        "requested_spans": 2,
+        "sidecar_sha256": "c8266491b956d4aad5b76db57853eebc5a5749fa928cbcf72e75d179b37d6b0d",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            142,
+            148
+          ],
+          [
+            157,
+            165
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "9127347228081778205",
+      "expected_original_token_spans": [
+        [
+          141,
+          144
+        ],
+        [
+          156,
+          159
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"the Soviet Union\"},{\"occurrence\":0,\"quote\":\"the United States\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "4920082918364942541",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "4920082918364942541",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 144,
+              "start_byte": -1,
+              "start_token": 141
+            },
+            {
+              "end_byte": -1,
+              "end_token": 159,
+              "start_byte": -1,
+              "start_token": 156
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "beeb46e9b1279a85dcb715269e6380ad39718472907caf449f7441942fc38ac0",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "0ffb06445950b06134b0849c95d17fefd45cfb61bc93d20985b44592c8691561",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 2,
+              "occurrence": 0,
+              "original_token_span": [
+                141,
+                144
+              ],
+              "quote_sha256": "9708c042ca27db5377b276bebb7cf2d23a492afbccb314e315ca293c3df99d89"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                156,
+                159
+              ],
+              "quote_sha256": "328d162c45461fcf6b448fe83d23470d042d94be5a687e86c56bb7df39cc0449"
+            }
+          ],
+          "raw_output_sha256": "a2a73acc65be8a63cc0893e50f814840766b3b5abad5d372d4f214ea51396a0d",
+          "requested_spans": 2,
+          "sidecar_sha256": "c8266491b956d4aad5b76db57853eebc5a5749fa928cbcf72e75d179b37d6b0d",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "0ffb06445950b06134b0849c95d17fefd45cfb61bc93d20985b44592c8691561",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 2,
+            "occurrence": 0,
+            "original_token_span": [
+              141,
+              144
+            ],
+            "quote_sha256": "9708c042ca27db5377b276bebb7cf2d23a492afbccb314e315ca293c3df99d89"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              156,
+              159
+            ],
+            "quote_sha256": "328d162c45461fcf6b448fe83d23470d042d94be5a687e86c56bb7df39cc0449"
+          }
+        ],
+        "raw_output_sha256": "a2a73acc65be8a63cc0893e50f814840766b3b5abad5d372d4f214ea51396a0d",
+        "requested_spans": 2,
+        "sidecar_sha256": "c8266491b956d4aad5b76db57853eebc5a5749fa928cbcf72e75d179b37d6b0d",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            141,
+            144
+          ],
+          [
+            156,
+            159
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "13821308332605404554",
+      "expected_original_token_spans": [
+        [
+          141,
+          148
+        ],
+        [
+          156,
+          165
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"the Soviet Union and its satellite states\"},{\"occurrence\":0,\"quote\":\"the United States , its NATO allies and others\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "4920082918364942541",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "4920082918364942541",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 148,
+              "start_byte": -1,
+              "start_token": 141
+            },
+            {
+              "end_byte": -1,
+              "end_token": 165,
+              "start_byte": -1,
+              "start_token": 156
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "beeb46e9b1279a85dcb715269e6380ad39718472907caf449f7441942fc38ac0",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "0ffb06445950b06134b0849c95d17fefd45cfb61bc93d20985b44592c8691561",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                141,
+                148
+              ],
+              "quote_sha256": "4d3724f70bc19360f23d6111cd6af5db3044d264fd925c751377ba999baf3867"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                156,
+                165
+              ],
+              "quote_sha256": "53001ac340587c57d94d2786c39e00a3f067a17d046ae3fe2b02906f4cc27d07"
+            }
+          ],
+          "raw_output_sha256": "ca20da64ee5a6743ced51717f18daa9a271c633202609a4a84cca92ce982878a",
+          "requested_spans": 2,
+          "sidecar_sha256": "c8266491b956d4aad5b76db57853eebc5a5749fa928cbcf72e75d179b37d6b0d",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "0ffb06445950b06134b0849c95d17fefd45cfb61bc93d20985b44592c8691561",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              141,
+              148
+            ],
+            "quote_sha256": "4d3724f70bc19360f23d6111cd6af5db3044d264fd925c751377ba999baf3867"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              156,
+              165
+            ],
+            "quote_sha256": "53001ac340587c57d94d2786c39e00a3f067a17d046ae3fe2b02906f4cc27d07"
+          }
+        ],
+        "raw_output_sha256": "ca20da64ee5a6743ced51717f18daa9a271c633202609a4a84cca92ce982878a",
+        "requested_spans": 2,
+        "sidecar_sha256": "c8266491b956d4aad5b76db57853eebc5a5749fa928cbcf72e75d179b37d6b0d",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            141,
+            148
+          ],
+          [
+            156,
+            165
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "7516917089157102426",
+      "expected_original_token_spans": [
+        [
+          141,
+          144
+        ],
+        [
+          156,
+          159
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"the Soviet Union\"},{\"occurrence\":0,\"quote\":\"the United States\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "4920082918364942541",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "4920082918364942541",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 144,
+              "start_byte": -1,
+              "start_token": 141
+            },
+            {
+              "end_byte": -1,
+              "end_token": 159,
+              "start_byte": -1,
+              "start_token": 156
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "beeb46e9b1279a85dcb715269e6380ad39718472907caf449f7441942fc38ac0",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "0ffb06445950b06134b0849c95d17fefd45cfb61bc93d20985b44592c8691561",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 2,
+              "occurrence": 0,
+              "original_token_span": [
+                141,
+                144
+              ],
+              "quote_sha256": "9708c042ca27db5377b276bebb7cf2d23a492afbccb314e315ca293c3df99d89"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                156,
+                159
+              ],
+              "quote_sha256": "328d162c45461fcf6b448fe83d23470d042d94be5a687e86c56bb7df39cc0449"
+            }
+          ],
+          "raw_output_sha256": "a2a73acc65be8a63cc0893e50f814840766b3b5abad5d372d4f214ea51396a0d",
+          "requested_spans": 2,
+          "sidecar_sha256": "c8266491b956d4aad5b76db57853eebc5a5749fa928cbcf72e75d179b37d6b0d",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "0ffb06445950b06134b0849c95d17fefd45cfb61bc93d20985b44592c8691561",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 2,
+            "occurrence": 0,
+            "original_token_span": [
+              141,
+              144
+            ],
+            "quote_sha256": "9708c042ca27db5377b276bebb7cf2d23a492afbccb314e315ca293c3df99d89"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              156,
+              159
+            ],
+            "quote_sha256": "328d162c45461fcf6b448fe83d23470d042d94be5a687e86c56bb7df39cc0449"
+          }
+        ],
+        "raw_output_sha256": "a2a73acc65be8a63cc0893e50f814840766b3b5abad5d372d4f214ea51396a0d",
+        "requested_spans": 2,
+        "sidecar_sha256": "c8266491b956d4aad5b76db57853eebc5a5749fa928cbcf72e75d179b37d6b0d",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            141,
+            144
+          ],
+          [
+            156,
+            159
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b16384-4920082918364942541"
+}

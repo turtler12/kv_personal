@@ -1,0 +1,206 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "9947112072658502545",
+      "expected_original_token_spans": [
+        [
+          7993,
+          7995
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Emilia Clarke\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "1080890781259710062",
+        "extractive_annotation_votes": 2,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 2,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "1080890781259710062",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 7995,
+              "start_byte": -1,
+              "start_token": 7993
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "8ebe0c7a07eee12a19f3ebc5139103f49c44ec15527a44ac0df61cbfe4983a56",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "656befb432310703e955289f3ebe3046a5446dc06c9ba30d2e45ef74b2d13c74",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                7993,
+                7995
+              ],
+              "quote_sha256": "0458524d9b8cc9b8924c0f8892d78629c7cae585ca03ec9c6bf54a2a27a12293"
+            }
+          ],
+          "raw_output_sha256": "b3b6a860330fbcd0373feb7179607f709dbbce170e1b47754cf29d82cd555c09",
+          "requested_spans": 1,
+          "sidecar_sha256": "cab52d0cbb48fddad3f418a71ff4e8a82083963f11d06702ad7e7a93d1970b4f",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "656befb432310703e955289f3ebe3046a5446dc06c9ba30d2e45ef74b2d13c74",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              7993,
+              7995
+            ],
+            "quote_sha256": "0458524d9b8cc9b8924c0f8892d78629c7cae585ca03ec9c6bf54a2a27a12293"
+          }
+        ],
+        "raw_output_sha256": "b3b6a860330fbcd0373feb7179607f709dbbce170e1b47754cf29d82cd555c09",
+        "requested_spans": 1,
+        "sidecar_sha256": "cab52d0cbb48fddad3f418a71ff4e8a82083963f11d06702ad7e7a93d1970b4f",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            7993,
+            7995
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "9849732063513002623",
+      "expected_original_token_spans": [
+        [
+          7993,
+          7995
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Emilia Clarke\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "1080890781259710062",
+        "extractive_annotation_votes": 2,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 2,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "1080890781259710062",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 7995,
+              "start_byte": -1,
+              "start_token": 7993
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "8ebe0c7a07eee12a19f3ebc5139103f49c44ec15527a44ac0df61cbfe4983a56",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "656befb432310703e955289f3ebe3046a5446dc06c9ba30d2e45ef74b2d13c74",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                7993,
+                7995
+              ],
+              "quote_sha256": "0458524d9b8cc9b8924c0f8892d78629c7cae585ca03ec9c6bf54a2a27a12293"
+            }
+          ],
+          "raw_output_sha256": "b3b6a860330fbcd0373feb7179607f709dbbce170e1b47754cf29d82cd555c09",
+          "requested_spans": 1,
+          "sidecar_sha256": "cab52d0cbb48fddad3f418a71ff4e8a82083963f11d06702ad7e7a93d1970b4f",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "656befb432310703e955289f3ebe3046a5446dc06c9ba30d2e45ef74b2d13c74",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              7993,
+              7995
+            ],
+            "quote_sha256": "0458524d9b8cc9b8924c0f8892d78629c7cae585ca03ec9c6bf54a2a27a12293"
+          }
+        ],
+        "raw_output_sha256": "b3b6a860330fbcd0373feb7179607f709dbbce170e1b47754cf29d82cd555c09",
+        "requested_spans": 1,
+        "sidecar_sha256": "cab52d0cbb48fddad3f418a71ff4e8a82083963f11d06702ad7e7a93d1970b4f",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            7993,
+            7995
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b16384-1080890781259710062"
+}

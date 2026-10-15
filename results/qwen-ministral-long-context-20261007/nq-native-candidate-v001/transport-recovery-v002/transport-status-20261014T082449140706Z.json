@@ -1,0 +1,60 @@
+{
+  "action": "status",
+  "stamp": "20261014T082449140706Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z",
+    "time": "2026-10-14T08:24:50.090130+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "70d3ecf28061d8a6209c21cb41147ea284840c928ae960ad5b45333c2335a90c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport-recovery-v002/status-20261014T082449140706Z/launch-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "92c91e97f76db11acc88e718080d8a28c86d5e812fc139f48039b492c5704d01",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport-recovery-v002/status-20261014T082449140706Z/supervisor-status.json"
+      },
+      "cpu-bindings.json": {
+        "sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport-recovery-v002/status-20261014T082449140706Z/cpu-bindings.json"
+      }
+    },
+    "worker.log": "{\"path\": \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json\", \"sha256\": \"0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939\"}\n",
+    "supervisor.log": "",
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 82484,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py",
+        "bind",
+        "--deployment-sha256",
+        "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+        "--asset-bindings",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/cpu-bindings.json",
+        "--asset-bindings-sha256",
+        "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+        "--manifest",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/manifest.json",
+        "--manifest-sha256",
+        "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+        "--output",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 600,
+      "max_group_rss_bytes": 8589934592,
+      "started": 1791966280.881135,
+      "worker_pid": 82485,
+      "worker_pgid": 82485,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 154775552,
+      "elapsed_seconds": 1.0406105678994209,
+      "scientific_success": false
+    },
+    "worker_cmdline": null
+  }
+}

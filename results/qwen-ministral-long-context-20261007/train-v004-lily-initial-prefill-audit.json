@@ -1,0 +1,402 @@
+{
+  "time": "2026-10-14T02:16:20.064721+00:00",
+  "attempt": "train-v004-lily-20261014T021332782397Z",
+  "snapshot": "transfer-lily-snapshot-20261014T021552883370Z.json",
+  "development_only": true,
+  "transfer_quality_validated": false,
+  "mapped_no_receiver_context_prefill_verified": true,
+  "rows_checked": 35,
+  "rows": [
+    {
+      "id": "dev-b2048-lookup-00000-9A25FF07FC",
+      "budget": 2048,
+      "target_context_tokens": 1840,
+      "suffix_tokens": 37,
+      "receiver_first_forward_tokens": 37,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b2048-composition-00001-5DC911E1BF",
+      "budget": 2048,
+      "target_context_tokens": 1827,
+      "suffix_tokens": 57,
+      "receiver_first_forward_tokens": 57,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b2048-prose-00002-EB3CD3C570",
+      "budget": 2048,
+      "target_context_tokens": 1819,
+      "suffix_tokens": 56,
+      "receiver_first_forward_tokens": 56,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b2048-lookup-00003-4517866E66",
+      "budget": 2048,
+      "target_context_tokens": 1857,
+      "suffix_tokens": 37,
+      "receiver_first_forward_tokens": 37,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": true
+    },
+    {
+      "id": "dev-b2048-composition-00004-DE0369C723",
+      "budget": 2048,
+      "target_context_tokens": 1836,
+      "suffix_tokens": 60,
+      "receiver_first_forward_tokens": 60,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b2048-prose-00005-E564E5DADE",
+      "budget": 2048,
+      "target_context_tokens": 1817,
+      "suffix_tokens": 57,
+      "receiver_first_forward_tokens": 57,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b2048-lookup-00006-B55F4E8B0F",
+      "budget": 2048,
+      "target_context_tokens": 1839,
+      "suffix_tokens": 37,
+      "receiver_first_forward_tokens": 37,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b2048-composition-00007-AE9DC0A6E0",
+      "budget": 2048,
+      "target_context_tokens": 1822,
+      "suffix_tokens": 59,
+      "receiver_first_forward_tokens": 59,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b2048-prose-00008-A7BCE82A86",
+      "budget": 2048,
+      "target_context_tokens": 1812,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b2048-lookup-00009-B7E1066E4D",
+      "budget": 2048,
+      "target_context_tokens": 1840,
+      "suffix_tokens": 37,
+      "receiver_first_forward_tokens": 37,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": true
+    },
+    {
+      "id": "dev-b2048-composition-00010-9694BF45D8",
+      "budget": 2048,
+      "target_context_tokens": 1825,
+      "suffix_tokens": 57,
+      "receiver_first_forward_tokens": 57,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b2048-prose-00011-F0029AA044",
+      "budget": 2048,
+      "target_context_tokens": 1829,
+      "suffix_tokens": 57,
+      "receiver_first_forward_tokens": 57,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-lookup-00000-8FA00BBFBA",
+      "budget": 16384,
+      "target_context_tokens": 16198,
+      "suffix_tokens": 35,
+      "receiver_first_forward_tokens": 35,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-composition-00001-F6575F770E",
+      "budget": 16384,
+      "target_context_tokens": 16160,
+      "suffix_tokens": 55,
+      "receiver_first_forward_tokens": 55,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-prose-00002-48F8388855",
+      "budget": 16384,
+      "target_context_tokens": 16160,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-lookup-00003-D2D4AEC42E",
+      "budget": 16384,
+      "target_context_tokens": 16171,
+      "suffix_tokens": 36,
+      "receiver_first_forward_tokens": 36,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-composition-00004-80F46ECBCA",
+      "budget": 16384,
+      "target_context_tokens": 16167,
+      "suffix_tokens": 60,
+      "receiver_first_forward_tokens": 60,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-prose-00005-271812839E",
+      "budget": 16384,
+      "target_context_tokens": 16167,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-lookup-00006-8D39772998",
+      "budget": 16384,
+      "target_context_tokens": 16193,
+      "suffix_tokens": 36,
+      "receiver_first_forward_tokens": 36,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-composition-00007-C458D5C902",
+      "budget": 16384,
+      "target_context_tokens": 16174,
+      "suffix_tokens": 61,
+      "receiver_first_forward_tokens": 61,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-prose-00008-3C61391C9D",
+      "budget": 16384,
+      "target_context_tokens": 16167,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-lookup-00009-EA89D91427",
+      "budget": 16384,
+      "target_context_tokens": 16176,
+      "suffix_tokens": 36,
+      "receiver_first_forward_tokens": 36,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-composition-00010-A03E8917CF",
+      "budget": 16384,
+      "target_context_tokens": 16168,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b16384-prose-00011-FA78D13AFF",
+      "budget": 16384,
+      "target_context_tokens": 16129,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-lookup-00000-FE60B9FEED",
+      "budget": 32768,
+      "target_context_tokens": 32564,
+      "suffix_tokens": 37,
+      "receiver_first_forward_tokens": 37,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-composition-00001-D681C0F0B2",
+      "budget": 32768,
+      "target_context_tokens": 32561,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-prose-00002-9CBD0AF5CF",
+      "budget": 32768,
+      "target_context_tokens": 32526,
+      "suffix_tokens": 57,
+      "receiver_first_forward_tokens": 57,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-lookup-00003-FDC76E4CA6",
+      "budget": 32768,
+      "target_context_tokens": 32576,
+      "suffix_tokens": 35,
+      "receiver_first_forward_tokens": 35,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-composition-00004-014BFCC0B0",
+      "budget": 32768,
+      "target_context_tokens": 32548,
+      "suffix_tokens": 61,
+      "receiver_first_forward_tokens": 61,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-prose-00005-813B9E14C1",
+      "budget": 32768,
+      "target_context_tokens": 32544,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-lookup-00006-6A3AA7FDE4",
+      "budget": 32768,
+      "target_context_tokens": 32567,
+      "suffix_tokens": 37,
+      "receiver_first_forward_tokens": 37,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-composition-00007-8FA7710AA0",
+      "budget": 32768,
+      "target_context_tokens": 32562,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-prose-00008-F2A1596F78",
+      "budget": 32768,
+      "target_context_tokens": 32548,
+      "suffix_tokens": 58,
+      "receiver_first_forward_tokens": 58,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": true
+    },
+    {
+      "id": "dev-b32768-lookup-00009-44E125DC8D",
+      "budget": 32768,
+      "target_context_tokens": 32581,
+      "suffix_tokens": 37,
+      "receiver_first_forward_tokens": 37,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    },
+    {
+      "id": "dev-b32768-composition-00010-CA04EAFF63",
+      "budget": 32768,
+      "target_context_tokens": 32543,
+      "suffix_tokens": 57,
+      "receiver_first_forward_tokens": 57,
+      "subsequent_forward_tokens": [
+        1
+      ],
+      "mapped_exact": false
+    }
+  ],
+  "placement": {
+    "source": "cuda:0",
+    "translator": "cuda:0",
+    "receiver": "cuda:1"
+  },
+  "transport": "local CUDA Tensor.to transfer; included in translation timing"
+}

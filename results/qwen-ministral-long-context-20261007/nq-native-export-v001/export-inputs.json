@@ -1,0 +1,30 @@
+{
+  "database": {
+    "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/audit.sqlite",
+    "sha256": "502b58dee33065f8478371d350ed6cce43e16c1bd3b1fa8aef9b9d38349e0105"
+  },
+  "input_inventory": {
+    "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-input-inventory.json",
+    "sha256": "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b"
+  },
+  "grouping_result": {
+    "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/full-20261014T073050068353Z/grouping-result.json",
+    "sha256": "484d218969d74b63d132d985a5796c2d5cd074f8ddf71ce93cc04c505de5fe85"
+  },
+  "grouping_protocol": {
+    "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/protocol.json",
+    "sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c"
+  },
+  "audit_policy": {
+    "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/audit-policy.json",
+    "sha256": "fc306bf3482f8dd5188d7b39aed58a607504069907c0a1a3f478b952a3ed3d69"
+  },
+  "grouping_review": {
+    "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/grouping-review.json",
+    "sha256": "d6c5cec532f7520236760dd5e020f61bf4e3d291aa588b01034260e466a1d2f8"
+  },
+  "cohort_review": {
+    "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/cohort-review.json",
+    "sha256": "a674ec792105151857bd74c75dedc8057dbd4101b1933abb9bdc9d962710b829"
+  }
+}

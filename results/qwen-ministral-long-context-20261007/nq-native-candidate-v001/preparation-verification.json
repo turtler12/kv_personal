@@ -1,0 +1,37 @@
+{
+  "status": "local_candidate_ready_for_independent_review",
+  "tests_passed": 35,
+  "tests_failed": 0,
+  "tests_skipped": 0,
+  "test_command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/test_harness.py",
+  "test_result": "35 passed in 3.79s",
+  "ruff": "All checks passed",
+  "compileall": "passed",
+  "python": "3.11.4",
+  "files_sha256": {
+    "PROPOSED-INPUT-SCHEMA.json": "3cdd7057ceedd5f68d2e25662f942d3a2c1bf23e6e011a86efef52815ccc470e",
+    "READINESS.md": "90e6bb0234bcf96a3eaaf0caef0514b1c8adaa9f984546cd95403a1f5cff7a13",
+    "contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+    "harness.py": "93ba42ef975aa536028ec427345dc16735036717ada83e70af85cfeb957b018e",
+    "test_harness.py": "585d141f70b9636d5739dd8b9a7d4431f7692723310f5d6b2c8c4b9e658b70a0"
+  },
+  "pretrained_weights_loaded": false,
+  "real_corpus_examples_evaluated": false,
+  "tiny_random_cpu_model_fixture": true,
+  "source_lm_loaded": false,
+  "gpu_work_performed": false,
+  "network_work_performed": false,
+  "deployed": false,
+  "operator_included": false,
+  "cohort_adopted": false,
+  "final_evaluated": false,
+  "mapped_arm_evaluated": false,
+  "transfer_validated": false,
+  "remaining": [
+    "independent review",
+    "immutable approved cohort/export manifest",
+    "runtime/tokenizer/Ministral hook preflight",
+    "separate four-lock GPU/model/runtime admission"
+  ],
+  "partial_generation_error_tokens": "unavailable from immutable decode after exception; explicitly failed null with traceback and forward trace"
+}

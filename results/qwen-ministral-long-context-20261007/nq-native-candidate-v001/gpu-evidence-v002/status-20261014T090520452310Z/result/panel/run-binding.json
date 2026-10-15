@@ -1,0 +1,457 @@
+{
+  "manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "manifest": {
+    "audit_policy": {
+      "path": "audit-policy.json",
+      "sha256": "fc306bf3482f8dd5188d7b39aed58a607504069907c0a1a3f478b952a3ed3d69"
+    },
+    "cases": [
+      {
+        "budget": 16384,
+        "cluster_id": "0278d6cb9f87ad374dbceb687bd3272202098f9e4aa9e2cbe3942f7776e756d9",
+        "example_id": "-7680264467463824476",
+        "id": "nq-dev-b16384--7680264467463824476",
+        "path": "cases/nq-dev-b16384--7680264467463824476.json",
+        "sha256": "e4ed2a9147410e35d67fcac00db770b873064d436e129b21c5b98da8ba6340f9"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "0560b2eaf1d40f59f44c84d322017cca470791e2afb7f24dd5d8924c68b3624f",
+        "example_id": "-6655692357261534837",
+        "id": "nq-dev-b16384--6655692357261534837",
+        "path": "cases/nq-dev-b16384--6655692357261534837.json",
+        "sha256": "20042530b49e4114423949dbff520267a3bfd81977aa83f82130a61ad4f11616"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "071cea88fa46259c4a72fb9889e271a78874b541b5cc9e3086f3049f3e7d6d1f",
+        "example_id": "1080890781259710062",
+        "id": "nq-dev-b16384-1080890781259710062",
+        "path": "cases/nq-dev-b16384-1080890781259710062.json",
+        "sha256": "8c6110174539191770931632bcdec44e3763e0a20d21bad7f79b6952ecc44f23"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "0946e39cf66753fb5e208ce4b85247580490e724e5068428b61d11a42baf75fd",
+        "example_id": "-8652687492451572522",
+        "id": "nq-dev-b16384--8652687492451572522",
+        "path": "cases/nq-dev-b16384--8652687492451572522.json",
+        "sha256": "97311414ceb746bc0b333b9ec8091de0de25f279466da313b2ec8286ec2003f6"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "0c2d9ea00da3e4af08245f7bbeca8eccc61aa47912da12d548bf73fe600cc524",
+        "example_id": "-7347094240747004920",
+        "id": "nq-dev-b16384--7347094240747004920",
+        "path": "cases/nq-dev-b16384--7347094240747004920.json",
+        "sha256": "87a714c8b31fce9a88616e5b5433ab80314f0e94362626cc34dcc7cda3151e92"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "0e4bcc14ba697bc46ae93daa1a52a072fae1570ba2dd7eef9afe9d8c4a666a7a",
+        "example_id": "-5475012399181300014",
+        "id": "nq-dev-b16384--5475012399181300014",
+        "path": "cases/nq-dev-b16384--5475012399181300014.json",
+        "sha256": "78d2bf8d23c804d6236536885165181eaca283548f5ae0348afcfb3c41ad1fe4"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "0eab4d68c0037171cc0b9004e3b0ba8af6fb71e1105e04f07359a1438ac51cd8",
+        "example_id": "8624898251093284247",
+        "id": "nq-dev-b16384-8624898251093284247",
+        "path": "cases/nq-dev-b16384-8624898251093284247.json",
+        "sha256": "49465d39f9ddfda1af2b7c0246974d382b3a37f6752e4ddad522a38f549f5905"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "116c9fe3cb70314f0c79d75590993fc7a20cd903f964aa09efe6c2b6de3abf98",
+        "example_id": "3406509904702130536",
+        "id": "nq-dev-b16384-3406509904702130536",
+        "path": "cases/nq-dev-b16384-3406509904702130536.json",
+        "sha256": "281fbaf14b3c10c7aeac4457909044d066aac40edcae890e2ee5e366f3871a91"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "163e84272b6a0eae786027e109526d40360bd2a5856630cd86760daa895100f0",
+        "example_id": "6169250924115231970",
+        "id": "nq-dev-b16384-6169250924115231970",
+        "path": "cases/nq-dev-b16384-6169250924115231970.json",
+        "sha256": "b42459cc68989ad6b310f01f65809bcb2c0ca8dd9b0fcdfd8d4d749b53a6a9ca"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "188d660f076c07581a0a946e76fce1774cfd1a1cebe18f0404dce0811c48d05a",
+        "example_id": "-2185648301276956086",
+        "id": "nq-dev-b16384--2185648301276956086",
+        "path": "cases/nq-dev-b16384--2185648301276956086.json",
+        "sha256": "a4080010a5aacb1541f5690c53f5e517d3b51e7d8bdc147079b4ec864a61cbfe"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "1bcdfcccc5ee841902c8e46d73942f3c8840e7a89b3a6607dd29866f55e733ac",
+        "example_id": "4920082918364942541",
+        "id": "nq-dev-b16384-4920082918364942541",
+        "path": "cases/nq-dev-b16384-4920082918364942541.json",
+        "sha256": "883ba860f1b6f0a9c7f1eae93e3219f99fc1bfca0bf6ea53eddfef1a6b12408b"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "1d06950490fabb34c6174bd71c5ec4cdc6b0367167b0bf7d1a7802d39855eebe",
+        "example_id": "4862534933086123505",
+        "id": "nq-dev-b16384-4862534933086123505",
+        "path": "cases/nq-dev-b16384-4862534933086123505.json",
+        "sha256": "98a973b30860a9042392b81eaa4bbb623799062373bf0dddcfc24c7741d6745c"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "1e41d2cbc3013a1b52b656dd5799a3ff1db3fabadb57dbae1759d7ae6e2ae666",
+        "example_id": "199561851133275930",
+        "id": "nq-dev-b16384-199561851133275930",
+        "path": "cases/nq-dev-b16384-199561851133275930.json",
+        "sha256": "9d3c1e1b653b5b2f3e1d5015b7ba9a439848abe9fafcb007f99036047ee870cf"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "1ecd8997ce306d27c1026dc1a9283811a1ccc5a6bfde7c059e4fccb635176644",
+        "example_id": "-8153368396899020971",
+        "id": "nq-dev-b16384--8153368396899020971",
+        "path": "cases/nq-dev-b16384--8153368396899020971.json",
+        "sha256": "8ba00f24356a0eb68d540ffdeecc673fb6cb50873b02c42a41dd655b56134864"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "1f960c3185ce61c747f6d29f5da9ec3faac4d80072858243e25b2bc35ec9becc",
+        "example_id": "416943685486285858",
+        "id": "nq-dev-b16384-416943685486285858",
+        "path": "cases/nq-dev-b16384-416943685486285858.json",
+        "sha256": "1345af8f86530709ef49bd07f5984e3538d5f28bc89a56ea479b1bfa854645c9"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "1fb28f54108509b05899eb5da284a1a4456a6b6627ce54ab62be64cd6201dd84",
+        "example_id": "-4036503601399675973",
+        "id": "nq-dev-b16384--4036503601399675973",
+        "path": "cases/nq-dev-b16384--4036503601399675973.json",
+        "sha256": "bd62359115ee65887363be7c3820db62b291a16b65e4ef81db7234deba7c2984"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "23723570f76190d60ba9bc09b2eaf2006498887b2d5e3b6ec9cb0fab8fd98689",
+        "example_id": "5557104327881436095",
+        "id": "nq-dev-b16384-5557104327881436095",
+        "path": "cases/nq-dev-b16384-5557104327881436095.json",
+        "sha256": "95649b1fdeab5040de60fe9f3443d1cd2a2db8ad28daee770daebdda6ee4566a"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "242a5aa06fa8dfaaae24fee60f47f6f6c7b34e6aeaf905c06fee0dfd7617350e",
+        "example_id": "4725834485685841519",
+        "id": "nq-dev-b16384-4725834485685841519",
+        "path": "cases/nq-dev-b16384-4725834485685841519.json",
+        "sha256": "576ac3972f0a0aa9cfe4d8abdc81b70c0471338151ad0cb688b0ef0fff9c7928"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "25e74a6170798952e1020a8f6b2e16068ecd09f6deee16138307437ae6648227",
+        "example_id": "7747650527256300808",
+        "id": "nq-dev-b16384-7747650527256300808",
+        "path": "cases/nq-dev-b16384-7747650527256300808.json",
+        "sha256": "ccdb969fd0ec363af8b155392476779e20d4ebcf684ab000d1e49001d61435c6"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "269f3043fd2f84a59bbcddfdfe97b1ed723379d3b5ba02e2e40d50c5da7a5a7f",
+        "example_id": "8095609166102020574",
+        "id": "nq-dev-b16384-8095609166102020574",
+        "path": "cases/nq-dev-b16384-8095609166102020574.json",
+        "sha256": "ad3cef0a8a8f609e98c9766bf187843e85fb5caafd6b3b264afa8d2d7e5256e5"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "3955277fa55c7ed7051b1a77a6d23fdc328961db0d667b44827a0262daf1e941",
+        "example_id": "5639549384591145661",
+        "id": "nq-dev-b16384-5639549384591145661",
+        "path": "cases/nq-dev-b16384-5639549384591145661.json",
+        "sha256": "d49c2b3f0ae8ec39df771939598fd913dfb5366a134ffe132f7c7c2e91acfbe8"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "3cc58b84b3f3c5856e7429b2d113b5c91dd37d69003c18d956edf7c8291c1d79",
+        "example_id": "7805719588487348587",
+        "id": "nq-dev-b16384-7805719588487348587",
+        "path": "cases/nq-dev-b16384-7805719588487348587.json",
+        "sha256": "9bc335bd1efc55098f5c8a465a22376cb2535f98de69f9cf596fdeeceee1e291"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "5d3931bb57a09d6f53829db3dd383ad675766b479d9eeaf4a4d418d2b39e0aeb",
+        "example_id": "-2919421084803245578",
+        "id": "nq-dev-b16384--2919421084803245578",
+        "path": "cases/nq-dev-b16384--2919421084803245578.json",
+        "sha256": "eefc5deba5660fb494a893105b4521f2f711a946a4c22b5e1775109fd71efd17"
+      },
+      {
+        "budget": 16384,
+        "cluster_id": "6e54a3fd1b8c5f8259ad93a24c270adba72c3304d140a9bb1fab483afd9bb9b0",
+        "example_id": "-2622805360660993548",
+        "id": "nq-dev-b16384--2622805360660993548",
+        "path": "cases/nq-dev-b16384--2622805360660993548.json",
+        "sha256": "ad8783b34a8671c12c44aa0330460150fc07262cd1027e8df5374364f526f307"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "0278d6cb9f87ad374dbceb687bd3272202098f9e4aa9e2cbe3942f7776e756d9",
+        "example_id": "-7680264467463824476",
+        "id": "nq-dev-b32768--7680264467463824476",
+        "path": "cases/nq-dev-b32768--7680264467463824476.json",
+        "sha256": "c2cdee86acc6dc8404b1896d040d6128b01080da0615ae13e6b35613bcd6d293"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "0560b2eaf1d40f59f44c84d322017cca470791e2afb7f24dd5d8924c68b3624f",
+        "example_id": "-6655692357261534837",
+        "id": "nq-dev-b32768--6655692357261534837",
+        "path": "cases/nq-dev-b32768--6655692357261534837.json",
+        "sha256": "8f0885b4051cad8be958fe8d32649233dac8060f1a3a9a800ad98a99788af5d7"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "06853521508b9c68d2ede11275808b5437c08a269d4b721172a34bc9c771c2d0",
+        "example_id": "-2871436317021473624",
+        "id": "nq-dev-b32768--2871436317021473624",
+        "path": "cases/nq-dev-b32768--2871436317021473624.json",
+        "sha256": "e3c2bd62bf101d72e1522e505a5936593c44abf69ebd81f633611975e65d8e23"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "071cea88fa46259c4a72fb9889e271a78874b541b5cc9e3086f3049f3e7d6d1f",
+        "example_id": "-2595383962592690378",
+        "id": "nq-dev-b32768--2595383962592690378",
+        "path": "cases/nq-dev-b32768--2595383962592690378.json",
+        "sha256": "90e67c3ba1ee329ef62439f2404d288b830a04f1659b06bccd62d46afbf65674"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "0946e39cf66753fb5e208ce4b85247580490e724e5068428b61d11a42baf75fd",
+        "example_id": "-8652687492451572522",
+        "id": "nq-dev-b32768--8652687492451572522",
+        "path": "cases/nq-dev-b32768--8652687492451572522.json",
+        "sha256": "f5b4881a396cf82d04fd699ac4a717d61c2fa13f29912f8cfca1310b52957b17"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "0c2d9ea00da3e4af08245f7bbeca8eccc61aa47912da12d548bf73fe600cc524",
+        "example_id": "-7347094240747004920",
+        "id": "nq-dev-b32768--7347094240747004920",
+        "path": "cases/nq-dev-b32768--7347094240747004920.json",
+        "sha256": "f8e7e0e22330698f7bda469dbe08cb8a4711aaa9630589a66cc8e3eba0c8cdfe"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "0e4bcc14ba697bc46ae93daa1a52a072fae1570ba2dd7eef9afe9d8c4a666a7a",
+        "example_id": "-5475012399181300014",
+        "id": "nq-dev-b32768--5475012399181300014",
+        "path": "cases/nq-dev-b32768--5475012399181300014.json",
+        "sha256": "a036f2a4a66a41d4d0358bd75962b2272c4b7f06e6159a0c233c6f01b3be809e"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "0eab4d68c0037171cc0b9004e3b0ba8af6fb71e1105e04f07359a1438ac51cd8",
+        "example_id": "8624898251093284247",
+        "id": "nq-dev-b32768-8624898251093284247",
+        "path": "cases/nq-dev-b32768-8624898251093284247.json",
+        "sha256": "4261e96931bf1098174448cc6b4ba6a18caa8394ddf999d2bcf5a187c56cf5aa"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "116c9fe3cb70314f0c79d75590993fc7a20cd903f964aa09efe6c2b6de3abf98",
+        "example_id": "3406509904702130536",
+        "id": "nq-dev-b32768-3406509904702130536",
+        "path": "cases/nq-dev-b32768-3406509904702130536.json",
+        "sha256": "b4d3b14dbf07ec733f1a381604f1ff0f469a513efc9db9a07d5475c6cc7ed4b6"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "163e84272b6a0eae786027e109526d40360bd2a5856630cd86760daa895100f0",
+        "example_id": "6169250924115231970",
+        "id": "nq-dev-b32768-6169250924115231970",
+        "path": "cases/nq-dev-b32768-6169250924115231970.json",
+        "sha256": "8aa043f4596b558aa8d8d92943474d55af46b9d749f99ca0f0b38cf90c538892"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "188d660f076c07581a0a946e76fce1774cfd1a1cebe18f0404dce0811c48d05a",
+        "example_id": "-2185648301276956086",
+        "id": "nq-dev-b32768--2185648301276956086",
+        "path": "cases/nq-dev-b32768--2185648301276956086.json",
+        "sha256": "d7495eb0c4657fc9fad57573815450982f03beee22287b3b15ddc73e10304fa0"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "1bcdfcccc5ee841902c8e46d73942f3c8840e7a89b3a6607dd29866f55e733ac",
+        "example_id": "4920082918364942541",
+        "id": "nq-dev-b32768-4920082918364942541",
+        "path": "cases/nq-dev-b32768-4920082918364942541.json",
+        "sha256": "7d8d6575cb5397b0ac2a49b2b2a39e220daf2738595d6955f51307864e46b02e"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "1d06950490fabb34c6174bd71c5ec4cdc6b0367167b0bf7d1a7802d39855eebe",
+        "example_id": "4862534933086123505",
+        "id": "nq-dev-b32768-4862534933086123505",
+        "path": "cases/nq-dev-b32768-4862534933086123505.json",
+        "sha256": "0aca7c99a865fec9140f0b0999c01d0d688657bf2b69e8d0b107c388fa1131eb"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "1e41d2cbc3013a1b52b656dd5799a3ff1db3fabadb57dbae1759d7ae6e2ae666",
+        "example_id": "199561851133275930",
+        "id": "nq-dev-b32768-199561851133275930",
+        "path": "cases/nq-dev-b32768-199561851133275930.json",
+        "sha256": "57da2aaebef671fecbb36cce9731b78f68b86fb5fa6a4dfc82a7bbdc654cd5e4"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "1f960c3185ce61c747f6d29f5da9ec3faac4d80072858243e25b2bc35ec9becc",
+        "example_id": "416943685486285858",
+        "id": "nq-dev-b32768-416943685486285858",
+        "path": "cases/nq-dev-b32768-416943685486285858.json",
+        "sha256": "c9e44a50f4e3e2f11b88aa776d8cae49b6f668d6fee9a1605746ba0436195736"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "1fb28f54108509b05899eb5da284a1a4456a6b6627ce54ab62be64cd6201dd84",
+        "example_id": "-4036503601399675973",
+        "id": "nq-dev-b32768--4036503601399675973",
+        "path": "cases/nq-dev-b32768--4036503601399675973.json",
+        "sha256": "205fa0362ebf643531b5a892083f53d125af691513d61adb712aab9fb870535d"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "23723570f76190d60ba9bc09b2eaf2006498887b2d5e3b6ec9cb0fab8fd98689",
+        "example_id": "5557104327881436095",
+        "id": "nq-dev-b32768-5557104327881436095",
+        "path": "cases/nq-dev-b32768-5557104327881436095.json",
+        "sha256": "c7f52f9994ea68aebb04aa400ff60eccb278d844895235b7bb680d6783973723"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "242a5aa06fa8dfaaae24fee60f47f6f6c7b34e6aeaf905c06fee0dfd7617350e",
+        "example_id": "4725834485685841519",
+        "id": "nq-dev-b32768-4725834485685841519",
+        "path": "cases/nq-dev-b32768-4725834485685841519.json",
+        "sha256": "ac00f82b51e1da623d793125ec2c99402bf07521b618e1bc19e1d41615daaecd"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "25e74a6170798952e1020a8f6b2e16068ecd09f6deee16138307437ae6648227",
+        "example_id": "7747650527256300808",
+        "id": "nq-dev-b32768-7747650527256300808",
+        "path": "cases/nq-dev-b32768-7747650527256300808.json",
+        "sha256": "6336c9c0ec71bf7c88f87813c3f4c2553c24790cb99238ad899f237aae6b9e31"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "269f3043fd2f84a59bbcddfdfe97b1ed723379d3b5ba02e2e40d50c5da7a5a7f",
+        "example_id": "8095609166102020574",
+        "id": "nq-dev-b32768-8095609166102020574",
+        "path": "cases/nq-dev-b32768-8095609166102020574.json",
+        "sha256": "a261e2bee9977eb5d7ee41c6ae41526ac9e767e475cb5c6ee36cff50edbfb42e"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "27594e636cad3784eea69ec0231b88b6eb5699c3c4469c952bd4a91d811e8b0e",
+        "example_id": "-2522824207600850206",
+        "id": "nq-dev-b32768--2522824207600850206",
+        "path": "cases/nq-dev-b32768--2522824207600850206.json",
+        "sha256": "5bf10b1d4f0536f52428316b1c0722907e4454dcdf7d41d207ec4218e3a738ce"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "88020579358c6c74fcd001b2ccdd7e0e9d7b6d745ec5af2b8646c3bccd6ebb2b",
+        "example_id": "-1580637763990313083",
+        "id": "nq-dev-b32768--1580637763990313083",
+        "path": "cases/nq-dev-b32768--1580637763990313083.json",
+        "sha256": "96d3702e514cde4e0ba9992762ed91cc2fcaa614c0ef61f39ba3f6aeb41201c6"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "a9dcd21f82be2a5b52bbb2a8abceef62652d6e2329cf1b993a669b258da6e265",
+        "example_id": "-7438513259629345624",
+        "id": "nq-dev-b32768--7438513259629345624",
+        "path": "cases/nq-dev-b32768--7438513259629345624.json",
+        "sha256": "2efaad86f5bdf77098f93ed343a80c994cf4be3c5d8e266024302bd43187a06c"
+      },
+      {
+        "budget": 32768,
+        "cluster_id": "bb893e40e1fccf729877288b43ffa120d274a8b2172bd450e7561509048d2bba",
+        "example_id": "-4708175430815847761",
+        "id": "nq-dev-b32768--4708175430815847761",
+        "path": "cases/nq-dev-b32768--4708175430815847761.json",
+        "sha256": "5a47611dde45066f3371580dfc22729828c390cdfa1bb03dcea326829b3fb035"
+      }
+    ],
+    "cohort": "strict_support",
+    "cohort_review": {
+      "path": "cohort-review.json",
+      "sha256": "a674ec792105151857bd74c75dedc8057dbd4101b1933abb9bdc9d962710b829"
+    },
+    "final_reservations": {
+      "path": "final-reserved-metadata.json",
+      "sha256": "cabab6c2f5b60f69b6a7371adb307099f509c9dcf5159e67adddca5df90a13de"
+    },
+    "grouping_limitations": {
+      "external_redirect_resolution_performed": false,
+      "hashed_shingle_collision_risk": "Stable64-bit SHA256 truncation is not collision free; collisions may alter Jaccard in either direction. Exact-join recall is guaranteed only for the hashed sets.",
+      "scope": "Reviewed observed identity + exact hashed-shingle-set protocol; not omniscient semantic disjointness."
+    },
+    "grouping_protocol": {
+      "path": "grouping-protocol.json",
+      "sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c"
+    },
+    "grouping_result": {
+      "path": "grouping-result.json",
+      "sha256": "484d218969d74b63d132d985a5796c2d5cd074f8ddf71ce93cc04c505de5fe85"
+    },
+    "grouping_review": {
+      "path": "grouping-review.json",
+      "sha256": "d6c5cec532f7520236760dd5e020f61bf4e3d291aa588b01034260e466a1d2f8"
+    },
+    "input_inventory": {
+      "path": "input-inventory.json",
+      "sha256": "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b"
+    },
+    "partition_metadata": {
+      "path": "partition-metadata.json",
+      "sha256": "5cc4604fc0195db9f10959cf065ed399d6079dfc25393b9338922454c4505432"
+    },
+    "prompt": {
+      "path": "prompt.txt",
+      "sha256": "679012dc5edd7b9fd69840c2beeed8e07ad6ff929713f9f5bb8fd8d195660688"
+    },
+    "prompt_sha256": "679012dc5edd7b9fd69840c2beeed8e07ad6ff929713f9f5bb8fd8d195660688",
+    "schema": "nq-native-dev-manifest-v001",
+    "scoring_protocol_sha256": "4df7c046d8a1f08e00a9452eba397629751a63f32dc65a757cea206f3177df41",
+    "source_database_sha256": "502b58dee33065f8478371d350ed6cce43e16c1bd3b1fa8aef9b9d38349e0105",
+    "split": "dev"
+  },
+  "source_files": {
+    "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+    "tokenization.py": "ac145c0598b6a6b8323001cd411df996e7fb74f89338399a32fc5335351f4412",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7"
+  },
+  "scoring_files": {
+    "projection.py": "63b7bcc69961570c1ecccbc85cc1dbe57d622ed5049d610455980eaf25b60d0a",
+    "fixed_decision.py": "b916dfca3fac5ce4812c7cd903c64e55534fda235d0d9dd6df49d1e943ea4519",
+    "protocol.json": "4df7c046d8a1f08e00a9452eba397629751a63f32dc65a757cea206f3177df41",
+    "prompt.txt": "679012dc5edd7b9fd69840c2beeed8e07ad6ff929713f9f5bb8fd8d195660688"
+  },
+  "device": "cuda:1",
+  "runtime_binding": {
+    "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "target_revision": "62fe147ff09274aafff903249ac86f3e6c827a85",
+    "target_config_sha256": "5ed45f2b1d05f4fc0cd80bdfe7117ee121b0841e48bcc567b4c1612cd7144d75"
+  },
+  "operator_admission": "external; this module supplies no lock/operator",
+  "model_load_ms_included": false
+}

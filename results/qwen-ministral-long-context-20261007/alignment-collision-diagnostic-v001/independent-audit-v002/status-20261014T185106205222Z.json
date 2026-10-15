@@ -1,0 +1,25 @@
+{
+  "stamp": "20261014T185106205222Z",
+  "action": "status",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "94bdadf8156ac55bff22ee101d363542b4546bf35d365b87e4e2d5d07ffcb76a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/independent-audit-v002/status-20261014T185106205222Z/launch-receipt.json"
+      },
+      "launched.json": {
+        "sha256": "db6842f1d4e8c3d542adfdffa4d4c03eb2c32a156e0b79259d7a8c44d4646b10",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/independent-audit-v002/status-20261014T185106205222Z/launched.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "15cea111f374dfa52a0393b6100c591f1aad178b6f85e172a4279dd50d130948",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/independent-audit-v002/status-20261014T185106205222Z/supervisor-status.json"
+      }
+    },
+    "worker.log": "",
+    "supervisor.log": ""
+  }
+}

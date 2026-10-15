@@ -1,0 +1,36 @@
+{
+  "created_at": "2026-10-14T16:08:43.352277+00:00",
+  "status": "local_preparation_complete_real_tokenizer_preflight_pending",
+  "files": {
+    "prompt_variant.py": "e9436c223342b82e569830a7917f6bc15b39f13b392f848eed65d9817fca7063",
+    "test_prompt_variant.py": "2d972ab2706c1570048fd074377cc080fe498f2480d6aa689b60d943c36a7fc3",
+    "READINESS.md": "9c1a78621662f23b1cdd1777cc347c5e1dda3ce253a6b43f57812060ab1cdc62",
+    "prompt.txt": "e91bac9fd81af03f617555b814520e46221037dcd8613fdfd5b21d7da72c3cd9",
+    "preregistered.json": "9d0f9d49db29cf38671d4be24892966bcca9294ecb4695d0b12e59ab069551e0"
+  },
+  "validation": {
+    "combined_tests": 63,
+    "result": "passed",
+    "seconds": 15.94,
+    "py_compile": "passed",
+    "real_tokenizers_used": false,
+    "model_weights_loaded": false,
+    "gpu_used": false,
+    "remote_actions": false,
+    "final_outcomes_used": false,
+    "targeted_receipt_io_regressions": {
+      "before_fix_failed": 3,
+      "after_fix_passed": 3,
+      "seconds": 0.88
+    }
+  },
+  "independent_review_complete": false,
+  "approved_for_gpu": false,
+  "review_repair": "Best-effort failure receipts preserve original exception; no other source changes.",
+  "pre_review_snapshot": {
+    "pre-review-v001/READINESS.md": "87a786aa2f9065fecf74b2367be1e5e96fedbead5a3a7057beb66092fc2bd931",
+    "pre-review-v001/local-preparation-receipt.json": "121df25037725bd9cf0c9a8a16f37502a3c1528b4a7ce98a03d7a9b75fa028b5",
+    "pre-review-v001/prompt_variant.py": "265db460765b84e7888a58baef9a2163c8ea0db750d4a8c5eefe54dc14581f17",
+    "pre-review-v001/test_prompt_variant.py.snapshot": "a5b48223de65bdc17af5d6cbd19f08d8e2e9b9dd5d17d0192257b49d2842f710"
+  }
+}

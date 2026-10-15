@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-14T14:39:09.068311+00:00",
+  "passed": true,
+  "receipt_sha256": "94d3029aa51fd9f29c4026427b78dcf7118cb46159b1c4cc573bcfa4399495b9",
+  "two_train188_cases_verified": true,
+  "real_tokenizers_and_common_checkpoint": true,
+  "cuda_used": false,
+  "lm_weights_loaded": false,
+  "scientific_success": false
+}

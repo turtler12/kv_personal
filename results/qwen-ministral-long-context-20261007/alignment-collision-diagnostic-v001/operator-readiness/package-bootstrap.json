@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "returncode": 0,
+  "stdout": "usage: operate_collision_lily.py [-h]\n                                 {package,install,admit,_worker,_supervise}\n                                 ...\n\nBounded alignment-collision CPU preparation and target-only DEV12 diagnostic.\nNo SSH, automatic queue, retry, cohort selection, training, or final\nevaluation.\n\npositional arguments:\n  {package,install,admit,_worker,_supervise}\n\noptions:\n  -h, --help            show this help message and exit\n",
+  "entry_sha256": "767ec2c9bca3402e1a3fd9bc31afd068f7ede265c78bf706d921bac3a8b4eaac",
+  "deployment_sha256": "925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1",
+  "archive_sha256": "9cbc8aaf9a797e2e16b4111038081add883d5b613d259e5cadfd809e8bb3e452"
+}

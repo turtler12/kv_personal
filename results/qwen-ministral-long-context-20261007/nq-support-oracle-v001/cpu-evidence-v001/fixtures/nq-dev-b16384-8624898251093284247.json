@@ -1,0 +1,506 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "12816108900034832235",
+      "expected_original_token_spans": [
+        [
+          558,
+          560
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Harlem River\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "8624898251093284247",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "8624898251093284247",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 560,
+              "start_byte": -1,
+              "start_token": 558
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "7bce2a525427dff157f8a3d64ff2a26e6e1b107eb6e42058261e71dd1e60c873",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 5,
+              "occurrence": 0,
+              "original_token_span": [
+                558,
+                560
+              ],
+              "quote_sha256": "bfe3e9a28539ff73572bf5fcd4c897def22cb4c4568f08de196a66aa5df196c7"
+            }
+          ],
+          "raw_output_sha256": "f62b5ed197e5b2834d2b48183db30f8095ba6e530c37ad4a8353653a8bbbb568",
+          "requested_spans": 1,
+          "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 5,
+            "occurrence": 0,
+            "original_token_span": [
+              558,
+              560
+            ],
+            "quote_sha256": "bfe3e9a28539ff73572bf5fcd4c897def22cb4c4568f08de196a66aa5df196c7"
+          }
+        ],
+        "raw_output_sha256": "f62b5ed197e5b2834d2b48183db30f8095ba6e530c37ad4a8353653a8bbbb568",
+        "requested_spans": 1,
+        "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            558,
+            560
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "6055269136903436656",
+      "expected_original_token_spans": [
+        [
+          558,
+          560
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Harlem River\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "8624898251093284247",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "8624898251093284247",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 560,
+              "start_byte": -1,
+              "start_token": 558
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "7bce2a525427dff157f8a3d64ff2a26e6e1b107eb6e42058261e71dd1e60c873",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 5,
+              "occurrence": 0,
+              "original_token_span": [
+                558,
+                560
+              ],
+              "quote_sha256": "bfe3e9a28539ff73572bf5fcd4c897def22cb4c4568f08de196a66aa5df196c7"
+            }
+          ],
+          "raw_output_sha256": "f62b5ed197e5b2834d2b48183db30f8095ba6e530c37ad4a8353653a8bbbb568",
+          "requested_spans": 1,
+          "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 5,
+            "occurrence": 0,
+            "original_token_span": [
+              558,
+              560
+            ],
+            "quote_sha256": "bfe3e9a28539ff73572bf5fcd4c897def22cb4c4568f08de196a66aa5df196c7"
+          }
+        ],
+        "raw_output_sha256": "f62b5ed197e5b2834d2b48183db30f8095ba6e530c37ad4a8353653a8bbbb568",
+        "requested_spans": 1,
+        "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            558,
+            560
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "16139320686421563741",
+      "expected_original_token_spans": [
+        [
+          557,
+          560
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"the Harlem River\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "8624898251093284247",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "8624898251093284247",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 560,
+              "start_byte": -1,
+              "start_token": 557
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "7bce2a525427dff157f8a3d64ff2a26e6e1b107eb6e42058261e71dd1e60c873",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 5,
+              "occurrence": 0,
+              "original_token_span": [
+                557,
+                560
+              ],
+              "quote_sha256": "0fcbb931f66e699fc97bf3938f6e580784023a3d60e54104382c3addc6cedde9"
+            }
+          ],
+          "raw_output_sha256": "7db5d30a68c18f580d71aa999a8e81f601ba7e90a538fcd3add323f49df680bd",
+          "requested_spans": 1,
+          "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 5,
+            "occurrence": 0,
+            "original_token_span": [
+              557,
+              560
+            ],
+            "quote_sha256": "0fcbb931f66e699fc97bf3938f6e580784023a3d60e54104382c3addc6cedde9"
+          }
+        ],
+        "raw_output_sha256": "7db5d30a68c18f580d71aa999a8e81f601ba7e90a538fcd3add323f49df680bd",
+        "requested_spans": 1,
+        "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            557,
+            560
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "1674923779579405913",
+      "expected_original_token_spans": [
+        [
+          557,
+          560
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"the Harlem River\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "8624898251093284247",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "8624898251093284247",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 560,
+              "start_byte": -1,
+              "start_token": 557
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "7bce2a525427dff157f8a3d64ff2a26e6e1b107eb6e42058261e71dd1e60c873",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 5,
+              "occurrence": 0,
+              "original_token_span": [
+                557,
+                560
+              ],
+              "quote_sha256": "0fcbb931f66e699fc97bf3938f6e580784023a3d60e54104382c3addc6cedde9"
+            }
+          ],
+          "raw_output_sha256": "7db5d30a68c18f580d71aa999a8e81f601ba7e90a538fcd3add323f49df680bd",
+          "requested_spans": 1,
+          "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 5,
+            "occurrence": 0,
+            "original_token_span": [
+              557,
+              560
+            ],
+            "quote_sha256": "0fcbb931f66e699fc97bf3938f6e580784023a3d60e54104382c3addc6cedde9"
+          }
+        ],
+        "raw_output_sha256": "7db5d30a68c18f580d71aa999a8e81f601ba7e90a538fcd3add323f49df680bd",
+        "requested_spans": 1,
+        "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            557,
+            560
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "2213304902730907130",
+      "expected_original_token_spans": [
+        [
+          5213,
+          5215
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":4,\"quote\":\"Harlem River\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "8624898251093284247",
+        "extractive_annotation_votes": 5,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 5,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "8624898251093284247",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 5215,
+              "start_byte": -1,
+              "start_token": 5213
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "7bce2a525427dff157f8a3d64ff2a26e6e1b107eb6e42058261e71dd1e60c873",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 5,
+              "occurrence": 4,
+              "original_token_span": [
+                5213,
+                5215
+              ],
+              "quote_sha256": "bfe3e9a28539ff73572bf5fcd4c897def22cb4c4568f08de196a66aa5df196c7"
+            }
+          ],
+          "raw_output_sha256": "a98f3eeb82ddf0ee176e57541bf9ae3cd00b94562871a7a936f521f98067e697",
+          "requested_spans": 1,
+          "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "87be95e6493b385c8df6982d9f1fb34daa0b0b16f6be34d16e7f1b67f759520c",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 5,
+            "occurrence": 4,
+            "original_token_span": [
+              5213,
+              5215
+            ],
+            "quote_sha256": "bfe3e9a28539ff73572bf5fcd4c897def22cb4c4568f08de196a66aa5df196c7"
+          }
+        ],
+        "raw_output_sha256": "a98f3eeb82ddf0ee176e57541bf9ae3cd00b94562871a7a936f521f98067e697",
+        "requested_spans": 1,
+        "sidecar_sha256": "c1062879ab652006822a9e84f4d1cfffc537c52c3c2247491c828ee7b00ed329",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            5213,
+            5215
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b16384-8624898251093284247"
+}

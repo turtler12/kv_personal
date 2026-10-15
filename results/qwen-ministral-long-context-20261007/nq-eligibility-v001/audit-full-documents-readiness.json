@@ -1,0 +1,46 @@
+{
+  "status": "prepared_and_locally_verified_not_deployed",
+  "files_sha256": {
+    "audit_full_documents.py": "0f2173a5f1a33484112543fc66d7ed63f6546061b817dd9ea18dc4598e185166",
+    "test_audit_full_documents.py": "d6052b4d10e60f0065d01eacfbcf4c6c260a799a7812d82b6d21a89669affd7d",
+    "hf-pinned-dev-object-manifest.json": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb"
+  },
+  "verification": {
+    "pytest": "31 passed; includes terminal-save failure after detailed-summary success for I/O failure and resource cap",
+    "ruff": "All checks passed",
+    "py_compile": "passed",
+    "cli_help": "passed"
+  },
+  "pilot_command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 /home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python /home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit_full_documents.py --stage pilot --work-dir /home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001 --manifest /home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/hf-pinned-dev-object-manifest.json --source /home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --target /home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85 --campaign-source /home/ubuntu/qwen-ministral-long-context-20261007/src-v006",
+  "full_resume_command": "CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 /home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python /home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit_full_documents.py --stage full --work-dir /home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001 --manifest /home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/hf-pinned-dev-object-manifest.json --source /home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --target /home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85 --campaign-source /home/ubuntu/qwen-ministral-long-context-20261007/src-v006",
+  "download_performed": false,
+  "corpus_eligibility_scan_performed": false,
+  "gpu_work_performed": false,
+  "model_weights_loaded": false,
+  "model_outcomes_read": false,
+  "risks": [
+    "No corpus download or eligibility scan has run; all seven full-file LFS hash validations remain pending. The HF conversion is pinned but is not claimed byte-identical to inaccessible official GCS objects.",
+    "The input is a serialization variant: all non-HTML official token surfaces joined with one ASCII space. Official HTML, tokens, byte spans and token-to-character sidecars remain available in compressed transactional SQLite provenance. Publisher token surfaces can differ from raw HTML bytes; neither is silently substituted for the other.",
+    "The quote-plus-occurrence prediction adapter is not implemented or validated by this operator. It must use exact boundary-aligned occurrences and only document, sidecar and prediction, never gold. Every arm must use the same document-assisted postprocessing. Generated-text exact match is not official span-based scoring.",
+    "Planned scoring is fixed-decision official short-answer recall on the >=2 extractive annotation cohort, equivalent to per-case exact accuracy for that cohort. Do not optimize a confidence threshold. Re-audit lengths if the exact final prompt changes.",
+    "Canonical URL/title and identical visible-content clusters are provisional. Near-duplicate and redirect review remains necessary before final split or disjointness claims. No final split, adequacy claim or model-ready claim is emitted.",
+    "8 GiB RLIMIT_AS is stronger than the RSS bound and may conservatively refuse tokenizer/runtime virtual mappings. This yields an incomplete resource result; it must not be silently relaxed after seeing eligibility counts.",
+    "Local pinned target integration is unavailable; parent supplied actual Lily successful CPU integration under the exact resource restrictions in lily-runtime-limits-preflight.json. No dependency installation is needed.",
+    "Pilot wall time includes imports, all seven verified downloads, hashing and scanning, so it may stop before 200 records. Full continuation is a separate explicit invocation, shares the cumulative two-hour cap and requires a recorded pilot. Crashed/interrupted partial files and committed records are preserved.",
+    "Policy, code hash, tokenizer asset hashes, adapter hashes and prompt bytes are locked before downloads/scan. Changed code or prompt requires a new work directory. SQLite stores atomic record/cursor commits instead of separate JSONL sidecars to avoid duplicate or skipped resumed rows."
+  ],
+  "prereview_archive": "prereview-24e15f927bfb",
+  "finalization": {
+    "streaming_reports": true,
+    "detailed_json_chunk_bytes": 65536,
+    "reserved_seconds_within_stage_cap": 5,
+    "terminal_reserved_seconds": 1,
+    "terminal_disk_reserve_bytes": 16384,
+    "time_rss_disk_checks_through_save": true,
+    "hard_alarm_remains_armed_through_terminal_save": true,
+    "terminal_receipt": "terminal-status.json",
+    "original_execution_error_preserved": true,
+    "terminal_failure_downgrades_success": true
+  },
+  "pinned_runtime_preflight": "lily-runtime-limits-preflight.json: both pinned tokenizers, protocols, NFC offsets and fixed query passed under8GiB AS, CUDAempty,2CPU; RSS960MB,VMS5.606GB,3.608s; no corpus scan"
+}

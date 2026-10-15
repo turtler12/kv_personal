@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-14T14:46:51.804486+00:00",
+  "status": "local-training-operator-reviewed",
+  "files": {
+    "operate_norm_balanced_v008_training_lily.py": "905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52",
+    "test_operate_norm_balanced_v008_training_lily.py": "a2fd8b1cd4568c87865e1b2a36136faa616fdbf51dec4bc67af7fb0807d501c2",
+    "norm_balanced_v008_lily_transport.py": "ed7831ed47dfcd14c0d47f90f60475df7820316c6b113047fac95b37c7a4876b"
+  },
+  "tests": "37 passed in 2.07s",
+  "lint": "Ruff passes",
+  "independent_reviewer": "/root/qwen64_readiness",
+  "review_findings": [
+    {
+      "issue": "post-evaluation filename did not match frozen producer",
+      "fix": "dev-rows.jsonl; two worker path regression tests added"
+    }
+  ],
+  "scope": "fixed128 TRAIN and paired DEV36\u201359; no final or success assertion",
+  "gpu_preflight_required": true,
+  "preregistration_changed": false
+}

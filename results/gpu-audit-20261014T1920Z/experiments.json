@@ -1,0 +1,297 @@
+{
+  "utc": "2026-10-14T19:21:22.583052+00:00",
+  "host": "68-209-74-213",
+  "gpu": {
+    "exit": 0,
+    "output": "index, uuid, name, utilization.gpu [%], memory.used [MiB], memory.total [MiB], mig.mode.current\n0, GPU-34d98cf2-c687-0a14-3022-4043241b60d8, NVIDIA H100 80GB HBM3, [N/A], 1 MiB, 81559 MiB, Enabled\n1, GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303, NVIDIA H100 80GB HBM3, [N/A], 1 MiB, 81559 MiB, Enabled\n"
+  },
+  "compute": {
+    "exit": 0,
+    "output": "gpu_uuid, pid, process_name, used_gpu_memory [MiB]\n"
+  },
+  "gpu_layout": {
+    "exit": 0,
+    "output": "GPU 0: NVIDIA H100 80GB HBM3 (UUID: GPU-34d98cf2-c687-0a14-3022-4043241b60d8)\n  MIG 7g.80gb     Device  0: (UUID: MIG-060a58fe-275d-5819-b41b-1772c3bd643d)\nGPU 1: NVIDIA H100 80GB HBM3 (UUID: GPU-0dfc30c3-f99c-3d25-a57c-53c1e6290303)\n  MIG 7g.80gb     Device  0: (UUID: MIG-93b7580a-ab20-53f1-b763-0dda8aa79abb)\n"
+  },
+  "processes": [
+    "      3       2 Tue Aug 25 21:30:14 2026 49-21:51:08  0.0  0.0 [pool_workqueue_release]",
+    "    352       2 Tue Aug 25 21:30:16 2026 49-21:51:06  0.0  0.0 [watchdogd]",
+    "    641       2 Tue Aug 25 21:30:18 2026 49-21:51:04  0.0  0.0 [nv_queue]",
+    "    642       2 Tue Aug 25 21:30:18 2026 49-21:51:04  0.0  0.0 [nv_queue]",
+    "   1003       2 Tue Aug 25 21:30:19 2026 49-21:51:03  0.0  0.0 [UVM global queue]",
+    "   1010       2 Tue Aug 25 21:30:19 2026 49-21:51:03  0.0  0.0 [UVM deferred release queue]",
+    "   1012       2 Tue Aug 25 21:30:19 2026 49-21:51:03  0.0  0.0 [UVM Tools Event Queue]",
+    "   1400       1 Tue Aug 25 21:30:21 2026 49-21:51:01  0.0  0.0 /usr/bin/python3 /usr/bin/glances -s -B 127.0.0.1",
+    "   1408       1 Tue Aug 25 21:30:21 2026 49-21:51:01  0.0  0.0 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py",
+    "   1411       1 Tue Aug 25 21:30:21 2026 49-21:51:01  0.0  0.0 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers",
+    "   1444       2 Tue Aug 25 21:30:21 2026 49-21:51:01  0.0  0.0 [nv_queue]",
+    "   1459       2 Tue Aug 25 21:30:21 2026 49-21:51:01  0.0  0.0 [nv_queue]",
+    "   1586       1 Tue Aug 25 21:30:21 2026 49-21:51:01  0.0  0.0 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal",
+    "   1635       1 Tue Aug 25 21:30:21 2026 49-21:51:01  0.0  0.0 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock",
+    " 291809       1 Mon Aug 31 08:18:16 2026 44-11:03:06  0.0  0.0 bash -c while pgrep -f \"qwen3_speculative_greedy_benchmark.*confirmation-k32-control.json\" >/dev/null; do sleep 10; done; cd /home/ubuntu/kv_cache; python3 -c \"import json; p=json.load(open(\\\"results/kv-transfer-speculative-20260830/high-tps-b2/long-decode/confirmation-k64-full.json\\\")); print(\\\"k64\\\",p.get(\\\"status\\\"),len(p.get(\\\"results\\\",[])))\"; python3 -c \"import json; p=json.load(open(\\\"results/kv-transfer-speculative-20260830/high-tps-b2/long-decode/confirmation-k32-control.json\\\")); print(\\\"k32\\\",p.get(\\\"status\\\"),len(p.get(\\\"results\\\",[])))\"",
+    " 825265       1 Fri Sep  4 00:07:05 2026 40-19:14:17  0.0  0.0 /usr/bin/cloudflared --no-autoupdate --config /etc/cloudflared/config.yml tunnel run",
+    "2060281 2060280 Wed Oct 14 19:21:22 2026       00:00  0.0  0.0 python3 -"
+  ],
+  "gpu_process_details": {},
+  "disk": {
+    "exit": 0,
+    "output": "Filesystem                                          Type   Size  Used Avail Use% Mounted on\ntmpfs                                               tmpfs   45G  1.5M   45G   1% /run\n/dev/vda1                                           ext4   5.4T  1.2T  4.2T  22% /\ntmpfs                                               tmpfs  222G  200K  222G   1% /dev/shm\ntmpfs                                               tmpfs  5.0M     0  5.0M   0% /run/lock\n/dev/vda15                                          vfat   105M  6.1M   99M   6% /boot/efi\n10.48.110.141:/5575c4e0-02f8-4723-baad-b13554fd4a4f nfs4   4.8P   92G  4.8P   1% /lambda/nfs/experiments\ntmpfs                                               tmpfs   45G   12K   45G   1% /run/user/1000\n"
+  },
+  "listeners": {
+    "exit": 0,
+    "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                               \nLISTEN 0      128        127.0.0.1:7000       0.0.0.0:*    users:((\"jupyter-lab\",pid=1408,fd=7))\nLISTEN 0      511        127.0.0.1:7001       0.0.0.0:*                                         \nLISTEN 0      128          0.0.0.0:22         0.0.0.0:*                                         \nLISTEN 0      4096         0.0.0.0:111        0.0.0.0:*                                         \nLISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*                                         \nLISTEN 0      4096       127.0.0.1:20241      0.0.0.0:*                                         \nLISTEN 0      5          127.0.0.1:61209      0.0.0.0:*                                         \nLISTEN 0      128             [::]:22            [::]:*                                         \nLISTEN 0      4096            [::]:111           [::]:*                                         \n"
+  },
+  "services": {
+    "exit": 0,
+    "output": "UNIT                        LOAD   ACTIVE SUB     DESCRIPTION\nchrony.service              loaded active running chrony, an NTP client/server\ncloudflared.service         loaded active running cloudflared\ncontainerd.service          loaded active running containerd container runtime\ncron.service                loaded active running Regular background program processing daemon\ndbus.service                loaded active running D-Bus System Message Bus\ndocker.service              loaded active running Docker Application Container Engine\ngetty@tty1.service          loaded active running Getty on tty1\nglances.service             loaded active running Glances\nh100-model-gateway.service  loaded active running Loopback reverse proxy for hosted H100 model APIs\nirqbalance.service          loaded active running irqbalance daemon\nlambda-jupyter.service      loaded active running Lambda Jupyter Lab\nmultipathd.service          loaded active running Device-Mapper Multipath Device Controller\nnetworkd-dispatcher.service loaded active running Dispatcher daemon for systemd-networkd\nnvidia-persistenced.service loaded active running NVIDIA Persistence Daemon\npackagekit.service          loaded active running PackageKit Daemon\npolkit.service              loaded active running Authorization Manager\nrdma-ndd.service            loaded active running RDMA Node Description Daemon\nrpcbind.service             loaded active running RPC bind portmap service\nrsyslog.service             loaded active running System Logging Service\nrtkit-daemon.service        loaded active running RealtimeKit Scheduling Policy Service\nserial-getty@ttyS0.service  loaded active running Serial Getty on ttyS0\nsnapd.service               loaded active running Snap Daemon\nssh.service                 loaded active running OpenBSD Secure Shell server\nsystemd-journald.service    loaded active running Journal Service\nsystemd-logind.service      loaded active running User Login Management\nsystemd-networkd.service    loaded active running Network Configuration\nsystemd-resolved.service    loaded active running Network Name Resolution\nsystemd-udevd.service       loaded active running Rule-based Manager for Device Events and Files\nunattended-upgrades.service loaded active running Unattended Upgrades Shutdown\nuser@1000.service           loaded active running User Manager for UID 1000\n\nLOAD   = Reflects whether the unit definition was properly loaded.\nACTIVE = The high-level unit activation state, i.e. generalization of SUB.\nSUB    = The low-level unit activation state, values depend on unit type.\n30 loaded units listed.\n"
+  },
+  "timers": {
+    "exit": 0,
+    "output": "NEXT                        LEFT          LAST                        PASSED      UNIT                         ACTIVATES\nWed 2026-10-14 21:52:36 UTC 2h 31min left Tue 2026-10-13 21:52:36 UTC 21h ago     systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service\nThu 2026-10-15 00:00:00 UTC 4h 38min left Wed 2026-10-14 00:00:03 UTC 19h ago     dpkg-db-backup.timer         dpkg-db-backup.service\nThu 2026-10-15 00:00:00 UTC 4h 38min left Wed 2026-10-14 00:00:03 UTC 19h ago     logrotate.timer              logrotate.service\nThu 2026-10-15 00:06:07 UTC 4h 44min left Wed 2026-10-14 00:09:17 UTC 19h ago     podman-auto-update.timer     podman-auto-update.service\nThu 2026-10-15 01:43:27 UTC 6h left       Wed 2026-10-14 14:21:03 UTC 5h 0min ago apt-daily.timer              apt-daily.service\nThu 2026-10-15 02:05:56 UTC 6h left       Wed 2026-10-14 04:21:03 UTC 15h ago     man-db.timer                 man-db.service\nThu 2026-10-15 06:11:37 UTC 10h left      Wed 2026-10-14 06:08:45 UTC 13h ago     apt-daily-upgrade.timer      apt-daily-upgrade.service\nSun 2026-10-18 03:10:24 UTC 3 days left   Sun 2026-10-11 03:10:43 UTC 3 days ago  e2scrub_all.timer            e2scrub_all.service\nMon 2026-10-19 01:31:29 UTC 4 days left   Mon 2026-10-12 01:10:43 UTC 2 days ago  fstrim.timer                 fstrim.service\nn/a                         n/a           n/a                         n/a         motd-news.timer              motd-news.service\nn/a                         n/a           n/a                         n/a         snapd.snap-repair.timer      snapd.snap-repair.service\n\n11 timers listed.\n"
+  },
+  "user_cron": {
+    "exit": 1,
+    "output": "no crontab for ubuntu\n"
+  },
+  "docker": {
+    "exit": 1,
+    "output": "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n"
+  },
+  "tmux": {
+    "exit": 1,
+    "output": "error connecting to /tmp/tmux-1000/default (No such file or directory)\n"
+  },
+  "home_entries": [
+    {
+      "name": "patch_lmcache_dflash.py",
+      "mtime": "2026-09-01T01:07:42.697223+00:00"
+    },
+    {
+      "name": "h100-model-gateway.service",
+      "mtime": "2026-09-04T00:10:19.202064+00:00"
+    },
+    {
+      "name": "run_instruction256_matrices.sh",
+      "mtime": "2026-08-30T18:26:00.104149+00:00"
+    },
+    {
+      "name": "run_instruction256_sweep.sh",
+      "mtime": "2026-08-30T18:20:13.475748+00:00"
+    },
+    {
+      "name": ".cupy",
+      "mtime": "2026-08-30T09:29:15.556921+00:00"
+    },
+    {
+      "name": ".config",
+      "mtime": "2026-09-03T23:54:05.541168+00:00"
+    },
+    {
+      "name": "capture-mixed-352.log",
+      "mtime": "2026-09-04T05:33:43.804751+00:00"
+    },
+    {
+      "name": ".tensorrt_llm",
+      "mtime": "2026-08-30T09:04:28.263554+00:00"
+    },
+    {
+      "name": ".tilelang",
+      "mtime": "2026-08-30T08:56:35.612232+00:00"
+    },
+    {
+      "name": ".ipython",
+      "mtime": "2026-02-25T21:37:10.281993+00:00"
+    },
+    {
+      "name": ".profile",
+      "mtime": "2026-08-25T21:26:13.487631+00:00"
+    },
+    {
+      "name": "serve_live_text_comparison.out",
+      "mtime": "2026-09-03T23:38:59.312490+00:00"
+    },
+    {
+      "name": ".nv",
+      "mtime": "2026-08-25T21:31:38.922866+00:00"
+    },
+    {
+      "name": ".triton",
+      "mtime": "2026-08-30T08:39:30.823566+00:00"
+    },
+    {
+      "name": "models",
+      "mtime": "2026-09-03T22:09:31.594890+00:00"
+    },
+    {
+      "name": "experiments",
+      "mtime": "2026-09-08T18:13:18.581265+00:00"
+    },
+    {
+      "name": "onetriangle-qwen-natural-20261005",
+      "mtime": "2026-10-05T09:23:00.661807+00:00"
+    },
+    {
+      "name": "packed_mapper_ablation",
+      "mtime": "2026-08-30T20:05:47.392675+00:00"
+    },
+    {
+      "name": ".idlerc",
+      "mtime": "2026-08-30T07:27:56.571958+00:00"
+    },
+    {
+      "name": "ultravox_speculative",
+      "mtime": "2026-08-30T20:35:41.390296+00:00"
+    },
+    {
+      "name": "llama70-full-throughput-results.json",
+      "mtime": "2026-09-04T00:25:02.630076+00:00"
+    },
+    {
+      "name": "kv-domain-ablation-20261006",
+      "mtime": "2026-10-06T21:11:16.344259+00:00"
+    },
+    {
+      "name": ".zshrc",
+      "mtime": "2026-08-25T21:26:13.494631+00:00"
+    },
+    {
+      "name": "h100-model-gateway.conf",
+      "mtime": "2026-09-04T00:17:08.601895+00:00"
+    },
+    {
+      "name": ".bashrc",
+      "mtime": "2026-08-25T21:26:13.490631+00:00"
+    },
+    {
+      "name": "kv-paper-replication-20261008",
+      "mtime": "2026-10-09T04:22:57.614135+00:00"
+    },
+    {
+      "name": ".deep_gemm",
+      "mtime": "2026-09-01T00:04:53.812362+00:00"
+    },
+    {
+      "name": ".jupyter",
+      "mtime": "2026-08-25T21:17:23.731075+00:00"
+    },
+    {
+      "name": "benchmark_llama70_endpoint.py",
+      "mtime": "2026-09-04T00:24:28.812920+00:00"
+    },
+    {
+      "name": "kv_cache_llama_8b_70b_20260923",
+      "mtime": "2026-09-23T05:48:59.984153+00:00"
+    },
+    {
+      "name": "ffix-train-r32.log",
+      "mtime": "2026-09-07T08:06:56.142139+00:00"
+    },
+    {
+      "name": "qwen-safety-8b.service",
+      "mtime": "2026-09-04T00:08:58.959057+00:00"
+    },
+    {
+      "name": "serve_live_text_comparison.pid",
+      "mtime": "2026-09-03T21:59:46.081395+00:00"
+    },
+    {
+      "name": "ultravox_campaign",
+      "mtime": "2026-09-07T11:25:24.780005+00:00"
+    },
+    {
+      "name": ".bash_logout",
+      "mtime": "2022-01-06T16:23:33+00:00"
+    },
+    {
+      "name": ".sudo_as_admin_successful",
+      "mtime": "2026-08-25T21:28:58.645754+00:00"
+    },
+    {
+      "name": ".humming",
+      "mtime": "2026-08-30T08:52:27.162371+00:00"
+    },
+    {
+      "name": "qwen3-32b-fp8-high-fidelity.yaml",
+      "mtime": "2026-08-30T21:34:31.798105+00:00"
+    },
+    {
+      "name": "qwen-safety-32b.service",
+      "mtime": "2026-09-04T00:08:59.305048+00:00"
+    },
+    {
+      "name": ".cache",
+      "mtime": "2026-08-31T23:14:36.073941+00:00"
+    },
+    {
+      "name": "llama-70b-speculative.service",
+      "mtime": "2026-09-04T00:17:06.968935+00:00"
+    },
+    {
+      "name": ".local",
+      "mtime": "2026-02-25T21:38:12.529544+00:00"
+    },
+    {
+      "name": "kv_cache",
+      "mtime": "2026-09-04T00:05:48.867779+00:00"
+    }
+  ],
+  "model_caches": {
+    "/home/ubuntu/.cache/huggingface/hub": [
+      "models--fixie-ai--ultravox-v0_5-llama-3_1-8b",
+      "models--hugging-quants--Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+      "models--callgg--gemma-3-27b-it-bf16",
+      "datasets--nthngdy--piqa",
+      "models--mlx-community--Llama-3.3-70B-Instruct-bf16",
+      "models--Qwen--Qwen3-14B-FP8",
+      "models--Qwen--Qwen3-8B",
+      "models--Qwen--Qwen3-32B-FP8",
+      "models--Qwen--Qwen3-14B",
+      "models--NousResearch--Meta-Llama-3.1-8B-Instruct",
+      "models--Qwen--Qwen3-32B-AWQ",
+      "datasets--tatsu-lab--alpaca",
+      "datasets--hlt-lab--voicebench",
+      "kernels--kernels-community--deep-gemm",
+      "models--Qwen--Qwen3-4B",
+      "models--fixie-ai--ultravox-v0_5-llama-3_3-70b",
+      "models--fixie-ai--ultravox-v0_5-llama-3_2-1b",
+      "models--unsloth--Llama-3.2-1B-Instruct",
+      ".locks",
+      "datasets--HuggingFaceFW--fineweb-edu",
+      "datasets--Rowan--hellaswag",
+      "models--Qwen--Qwen3-1.7B",
+      "datasets--Salesforce--wikitext",
+      "models--openai--whisper-large-v3-turbo",
+      "models--Qwen--Qwen3-32B",
+      "datasets--allenai--ai2_arc",
+      "models--fixie-ai--ultravox-v0_6-gemma-3-27b",
+      "models--z-lab--Qwen3-8B-DFlash-b16",
+      "datasets--openai--gsm8k",
+      "models--Qwen--Qwen3-0.6B",
+      "models--RedHatAI--Llama-3.3-70B-Instruct-FP8-dynamic",
+      "datasets--nvidia--Nemotron-SFT-Instruction-Following-Chat-v2",
+      "version.txt",
+      "models--fixie-ai--ultravox-v0_6-qwen-3-32b",
+      "models--Qwen--Qwen3-8B-FP8",
+      "models--meta-llama--Llama-3.3-70B-Instruct",
+      "CACHEDIR.TAG"
+    ],
+    "/home/ubuntu/models": [
+      "Llama-3.3-70B-Instruct-FP8-dynamic",
+      "Meta-Llama-3.1-8B-Instruct-AWQ-INT4"
+    ],
+    "/mnt": []
+  },
+  "home_sizes": {
+    "exit": 0,
+    "output": "8.0K\t/home/ubuntu/.cupy\n1.3M\t/home/ubuntu/.config\n576K\t/home/ubuntu/.tensorrt_llm\n28K\t/home/ubuntu/.tilelang\n4.0K\t/home/ubuntu/.ipython\n8.2M\t/home/ubuntu/.nv\n37M\t/home/ubuntu/.triton\n74G\t/home/ubuntu/models\n9.6M\t/home/ubuntu/onetriangle-qwen-natural-20261005\n2.0M\t/home/ubuntu/packed_mapper_ablation\n4.0K\t/home/ubuntu/.idlerc\n76K\t/home/ubuntu/ultravox_speculative\n176G\t/home/ubuntu/kv-domain-ablation-20261006\n13G\t/home/ubuntu/kv-paper-replication-20261008\n72K\t/home/ubuntu/.deep_gemm\n44K\t/home/ubuntu/.jupyter\n12K\t/home/ubuntu/.ssh\n12M\t/home/ubuntu/kv_cache_llama_8b_70b_20260923\n147G\t/home/ubuntu/ultravox_campaign\n12K\t/home/ubuntu/.humming\n515G\t/home/ubuntu/.cache\n902M\t/home/ubuntu/.local\n108G\t/home/ubuntu/kv_cache\n1.1T\t/home/ubuntu\n"
+  },
+  "model_sizes": {
+    "exit": 0,
+    "output": "1.3G\t/home/ubuntu/.cache/huggingface/hub/models--fixie-ai--ultravox-v0_5-llama-3_1-8b\n12K\t/home/ubuntu/.cache/huggingface/hub/models--hugging-quants--Meta-Llama-3.1-8B-Instruct-AWQ-INT4\n52G\t/home/ubuntu/.cache/huggingface/hub/models--callgg--gemma-3-27b-it-bf16\n3.4M\t/home/ubuntu/.cache/huggingface/hub/datasets--nthngdy--piqa\n132G\t/home/ubuntu/.cache/huggingface/hub/models--mlx-community--Llama-3.3-70B-Instruct-bf16\n16G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-14B-FP8\n16G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B\n28G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-14B\n30G\t/home/ubuntu/.cache/huggingface/hub/models--NousResearch--Meta-Llama-3.1-8B-Instruct\n19G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B-AWQ\n24M\t/home/ubuntu/.cache/huggingface/hub/datasets--tatsu-lab--alpaca\n12K\t/home/ubuntu/.cache/huggingface/hub/datasets--hlt-lab--voicebench\n54M\t/home/ubuntu/.cache/huggingface/hub/kernels--kernels-community--deep-gemm\n7.6G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-4B\n1.4G\t/home/ubuntu/.cache/huggingface/hub/models--fixie-ai--ultravox-v0_5-llama-3_3-70b\n1.3G\t/home/ubuntu/.cache/huggingface/hub/models--fixie-ai--ultravox-v0_5-llama-3_2-1b\n2.4G\t/home/ubuntu/.cache/huggingface/hub/models--unsloth--Llama-3.2-1B-Instruct\n244K\t/home/ubuntu/.cache/huggingface/hub/.locks\n27G\t/home/ubuntu/.cache/huggingface/hub/datasets--HuggingFaceFW--fineweb-edu\n36M\t/home/ubuntu/.cache/huggingface/hub/datasets--Rowan--hellaswag\n3.8G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B\n7.5M\t/home/ubuntu/.cache/huggingface/hub/datasets--Salesforce--wikitext\n4.5M\t/home/ubuntu/.cache/huggingface/hub/models--openai--whisper-large-v3-turbo\n62G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-32B\n224K\t/home/ubuntu/.cache/huggingface/hub/datasets--allenai--ai2_arc\n1.4G\t/home/ubuntu/.cache/huggingface/hub/models--fixie-ai--ultravox-v0_6-gemma-3-27b\n2.0G\t/home/ubuntu/.cache/huggingface/hub/models--z-lab--Qwen3-8B-DFlash-b16\n2.7M\t/home/ubuntu/.cache/huggingface/hub/datasets--openai--gsm8k\n1.5G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B\n12K\t/home/ubuntu/.cache/huggingface/hub/models--RedHatAI--Llama-3.3-70B-Instruct-FP8-dynamic\n15G\t/home/ubuntu/.cache/huggingface/hub/datasets--nvidia--Nemotron-SFT-Instruction-Following-Chat-v2\n1.3G\t/home/ubuntu/.cache/huggingface/hub/models--fixie-ai--ultravox-v0_6-qwen-3-32b\n8.9G\t/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B-FP8\n60K\t/home/ubuntu/.cache/huggingface/hub/models--meta-llama--Llama-3.3-70B-Instruct\n424G\t/home/ubuntu/.cache/huggingface/hub\n"
+  },
+  "gpu_second": {
+    "exit": 0,
+    "output": "index, utilization.gpu [%], memory.used [MiB], memory.total [MiB]\n0, [N/A], 1 MiB, 81559 MiB\n1, [N/A], 1 MiB, 81559 MiB\n"
+  },
+  "end_utc": "2026-10-14T19:21:23.791704+00:00"
+}

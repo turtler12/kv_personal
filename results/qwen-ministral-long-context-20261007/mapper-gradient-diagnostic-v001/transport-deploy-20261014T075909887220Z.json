@@ -1,0 +1,23 @@
+{
+  "action": "deploy",
+  "stamp": "20261014T075909887220Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "deployed": true,
+    "staging": "/home/ubuntu/qwen-ministral-long-context-20261007/gradient-deploy-20261014T075909887220Z",
+    "deployment_sha256": "76ff519b707746252c96e7263ea8a1844be01c8fde0b9f302f62a4c24c625ff8",
+    "manifest": {
+      "version": "mapper-gradient-diagnostic-v001",
+      "host": "ubuntu@68.209.73.165",
+      "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001",
+      "files": {
+        "operate_gradient_lily.py": "28fdea762fce314a9d43f727fe1b3495f5587451a5b9f06e61b97c75bc35860f",
+        "protocol.json": "6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931",
+        "worker.py": "984045b693eb6b35445c6186c2122b43a9a891919479505b8176b31179de0f0c",
+        "diagnostic.py": "5c23a615820f486a2e3d7a2c60d002e0bc26fe21c2ec4b6f0c4159d15356e9f3",
+        "helpers.json": "7ccb36cec275a094d4e34716fb35bebdf97959fc896e59464104fa992838bbed"
+      }
+    }
+  }
+}

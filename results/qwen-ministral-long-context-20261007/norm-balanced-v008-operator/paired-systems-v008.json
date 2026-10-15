@@ -1,0 +1,484 @@
+{
+  "at": "2026-10-14T16:48:12.052567+00:00",
+  "reports": {
+    "control": {
+      "evidence": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z",
+      "rows_sha256": "69e0ef906f3c3d307b73f01ac42dca76d362044cff65d3de824c7935af1fd4f0",
+      "placement": {
+        "source": "cuda:0",
+        "translator": "cuda:0",
+        "receiver": "cuda:1"
+      },
+      "dtype": {
+        "language_models": "bfloat16",
+        "mapper": "float32",
+        "transferred_kv": "bfloat16"
+      },
+      "transport": "local CUDA Tensor.to transfer; included in translation timing",
+      "peer_access_capable": true,
+      "devices": [
+        {
+          "logical_index": 0,
+          "name": "NVIDIA H100 80GB HBM3",
+          "total_memory_bytes": 85017624576
+        },
+        {
+          "logical_index": 1,
+          "name": "NVIDIA H100 80GB HBM3",
+          "total_memory_bytes": 85017624576
+        }
+      ],
+      "elapsed_seconds": 852.6443853239762,
+      "peak_group_rss_bytes": 28923518976,
+      "budgets": {
+        "16384": {
+          "timing_case_count": 8,
+          "repeats_per_case": 3,
+          "timed_case_indices": [
+            36,
+            43
+          ],
+          "warm_mean_ms": 798.2553669717163,
+          "native_mean_ms": 1105.8381124845862,
+          "derived_source_inclusive_mean_ms": 1483.5457434674026,
+          "warm_saving_mean_ms": 307.58274551286985,
+          "warm_saving_paired_case_bootstrap_95pct_ms": [
+            302.70083371336415,
+            312.3894919602511
+          ],
+          "warm_faster_cases": 8,
+          "derived_source_inclusive_faster_cases": 0,
+          "full_answer_case_count": 24,
+          "full_answer_mean_ms": {
+            "native": 1354.4361522557058,
+            "split-native": 432.7314913340767,
+            "mapped": 428.7448025861522,
+            "source": 385.0776413649631
+          },
+          "mapped_warm_full_answer_mean_ms": 1055.017992213834,
+          "mapped_derived_source_inclusive_full_answer_mean_ms": 1743.5163374902913,
+          "source_positions_range": [
+            15539,
+            15986
+          ],
+          "target_positions_range": [
+            16134,
+            16198
+          ],
+          "peak_allocated_bytes": [
+            24870035968,
+            33520990208
+          ],
+          "peak_reserved_bytes": [
+            26359103488,
+            34047262720
+          ],
+          "per_case": [
+            {
+              "id": "dev-b16384-lookup-00036-E29572684E",
+              "warm_mean_ms": 792.0277326290185,
+              "native_mean_ms": 1104.7705590026453,
+              "derived_source_inclusive_mean_ms": 1472.3152106550212,
+              "source_prefill_ms": 680.2874780260026
+            },
+            {
+              "id": "dev-b16384-composition-00037-B06FDCCDC6",
+              "warm_mean_ms": 802.1967346624782,
+              "native_mean_ms": 1100.8518543094397,
+              "derived_source_inclusive_mean_ms": 1476.9972767292832,
+              "source_prefill_ms": 674.8005420668051
+            },
+            {
+              "id": "dev-b16384-prose-00038-43837C78A6",
+              "warm_mean_ms": 801.1826613607506,
+              "native_mean_ms": 1110.5317246789734,
+              "derived_source_inclusive_mean_ms": 1505.8391793087746,
+              "source_prefill_ms": 704.656517948024
+            },
+            {
+              "id": "dev-b16384-lookup-00039-C7FF7F4386",
+              "warm_mean_ms": 790.031260655572,
+              "native_mean_ms": 1108.354580627444,
+              "derived_source_inclusive_mean_ms": 1469.2367416185637,
+              "source_prefill_ms": 679.2054809629917
+            },
+            {
+              "id": "dev-b16384-composition-00040-77DEB65961",
+              "warm_mean_ms": 797.0162717004617,
+              "native_mean_ms": 1111.6369023220614,
+              "derived_source_inclusive_mean_ms": 1473.5268486741309,
+              "source_prefill_ms": 676.5105769736692
+            },
+            {
+              "id": "dev-b16384-prose-00041-5DC84E443C",
+              "warm_mean_ms": 803.5613300356393,
+              "native_mean_ms": 1101.2739936510723,
+              "derived_source_inclusive_mean_ms": 1512.2167690036197,
+              "source_prefill_ms": 708.6554389679804
+            },
+            {
+              "id": "dev-b16384-lookup-00042-201A420560",
+              "warm_mean_ms": 798.1480280092607,
+              "native_mean_ms": 1104.2991486222793,
+              "derived_source_inclusive_mean_ms": 1476.7423880208905,
+              "source_prefill_ms": 678.5943600116298
+            },
+            {
+              "id": "dev-b16384-composition-00043-79AA3EC57A",
+              "warm_mean_ms": 801.8789167205492,
+              "native_mean_ms": 1104.9861366627738,
+              "derived_source_inclusive_mean_ms": 1481.4915337289374,
+              "source_prefill_ms": 679.612617008388
+            }
+          ]
+        },
+        "32768": {
+          "timing_case_count": 8,
+          "repeats_per_case": 3,
+          "timed_case_indices": [
+            36,
+            43
+          ],
+          "warm_mean_ms": 1523.404997002217,
+          "native_mean_ms": 2662.4308319199677,
+          "derived_source_inclusive_mean_ms": 3335.2986665122444,
+          "warm_saving_mean_ms": 1139.0258349177504,
+          "warm_saving_paired_case_bootstrap_95pct_ms": [
+            1131.529013548667,
+            1146.7091782784942
+          ],
+          "warm_faster_cases": 8,
+          "derived_source_inclusive_faster_cases": 0,
+          "full_answer_case_count": 24,
+          "full_answer_mean_ms": {
+            "native": 2920.8909085476384,
+            "split-native": 531.8689848306045,
+            "mapped": 520.370356234101,
+            "source": 474.1289088463721
+          },
+          "mapped_warm_full_answer_mean_ms": 1785.0212174816988,
+          "mapped_derived_source_inclusive_full_answer_mean_ms": 3599.299249394486,
+          "source_positions_range": [
+            31360,
+            32186
+          ],
+          "target_positions_range": [
+            32520,
+            32584
+          ],
+          "peak_allocated_bytes": [
+            32298366464,
+            39159978496
+          ],
+          "peak_reserved_bytes": [
+            38746980352,
+            41303408640
+          ],
+          "per_case": [
+            {
+              "id": "dev-b32768-lookup-00036-433ABAE0E9",
+              "warm_mean_ms": 1508.135642662334,
+              "native_mean_ms": 2653.1924056665353,
+              "derived_source_inclusive_mean_ms": 3305.0302307043844,
+              "source_prefill_ms": 1796.8945880420506
+            },
+            {
+              "id": "dev-b32768-composition-00037-759C3BF45D",
+              "warm_mean_ms": 1527.7757013682276,
+              "native_mean_ms": 2660.034285315002,
+              "derived_source_inclusive_mean_ms": 3311.608967371285,
+              "source_prefill_ms": 1783.8332660030574
+            },
+            {
+              "id": "dev-b32768-prose-00038-8BF1F4CB60",
+              "warm_mean_ms": 1538.2798773158963,
+              "native_mean_ms": 2659.1579953286177,
+              "derived_source_inclusive_mean_ms": 3392.4176053066426,
+              "source_prefill_ms": 1854.1377279907465
+            },
+            {
+              "id": "dev-b32768-lookup-00039-DB8596F23A",
+              "warm_mean_ms": 1517.0340693245332,
+              "native_mean_ms": 2657.495042658411,
+              "derived_source_inclusive_mean_ms": 3319.1075752644488,
+              "source_prefill_ms": 1802.0735059399158
+            },
+            {
+              "id": "dev-b32768-composition-00040-D617794351",
+              "warm_mean_ms": 1519.8434696843226,
+              "native_mean_ms": 2661.2144586397335,
+              "derived_source_inclusive_mean_ms": 3305.2309817479304,
+              "source_prefill_ms": 1785.3875120636076
+            },
+            {
+              "id": "dev-b32768-prose-00041-AF40440C28",
+              "warm_mean_ms": 1532.906909356825,
+              "native_mean_ms": 2660.895542396853,
+              "derived_source_inclusive_mean_ms": 3391.1731933476403,
+              "source_prefill_ms": 1858.2662839908153
+            },
+            {
+              "id": "dev-b32768-lookup-00042-74813DE424",
+              "warm_mean_ms": 1522.5456013189007,
+              "native_mean_ms": 2667.4702767049894,
+              "derived_source_inclusive_mean_ms": 3319.182426397068,
+              "source_prefill_ms": 1796.636825078167
+            },
+            {
+              "id": "dev-b32768-composition-00043-3EB8068091",
+              "warm_mean_ms": 1520.7187049866964,
+              "native_mean_ms": 2679.986648649598,
+              "derived_source_inclusive_mean_ms": 3338.6383519585556,
+              "source_prefill_ms": 1817.919646971859
+            }
+          ]
+        }
+      }
+    },
+    "treatment": {
+      "evidence": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T163805270341Z",
+      "rows_sha256": "3e9bcc779f7a3e3076183e905010f9cccfb985ad1cd56664e693a2e33ed5d441",
+      "placement": {
+        "source": "cuda:0",
+        "translator": "cuda:0",
+        "receiver": "cuda:1"
+      },
+      "dtype": {
+        "language_models": "bfloat16",
+        "mapper": "float32",
+        "transferred_kv": "bfloat16"
+      },
+      "transport": "local CUDA Tensor.to transfer; included in translation timing",
+      "peer_access_capable": true,
+      "devices": [
+        {
+          "logical_index": 0,
+          "name": "NVIDIA H100 80GB HBM3",
+          "total_memory_bytes": 85017624576
+        },
+        {
+          "logical_index": 1,
+          "name": "NVIDIA H100 80GB HBM3",
+          "total_memory_bytes": 85017624576
+        }
+      ],
+      "elapsed_seconds": 850.9974800010677,
+      "peak_group_rss_bytes": 27873480704,
+      "budgets": {
+        "16384": {
+          "timing_case_count": 8,
+          "repeats_per_case": 3,
+          "timed_case_indices": [
+            36,
+            43
+          ],
+          "warm_mean_ms": 808.5038938976746,
+          "native_mean_ms": 1108.2967417605687,
+          "derived_source_inclusive_mean_ms": 1492.852989914051,
+          "warm_saving_mean_ms": 299.792847862894,
+          "warm_saving_paired_case_bootstrap_95pct_ms": [
+            295.06354755721986,
+            304.50719354363775
+          ],
+          "warm_faster_cases": 8,
+          "derived_source_inclusive_faster_cases": 0,
+          "full_answer_case_count": 24,
+          "full_answer_mean_ms": {
+            "native": 1358.1414847722044,
+            "split-native": 437.27077812945936,
+            "mapped": 430.34350766780943,
+            "source": 389.8286480786434
+          },
+          "mapped_warm_full_answer_mean_ms": 1057.844061870128,
+          "mapped_derived_source_inclusive_full_answer_mean_ms": 1745.6059875742842,
+          "source_positions_range": [
+            15539,
+            15986
+          ],
+          "target_positions_range": [
+            16134,
+            16198
+          ],
+          "peak_allocated_bytes": [
+            24870035968,
+            33520990208
+          ],
+          "peak_reserved_bytes": [
+            26359103488,
+            34047262720
+          ],
+          "per_case": [
+            {
+              "id": "dev-b16384-lookup-00036-E29572684E",
+              "warm_mean_ms": 801.618964294903,
+              "native_mean_ms": 1107.8700276557356,
+              "derived_source_inclusive_mean_ms": 1479.7417963854969,
+              "source_prefill_ms": 678.1228320905939
+            },
+            {
+              "id": "dev-b16384-composition-00037-B06FDCCDC6",
+              "warm_mean_ms": 801.0512399875248,
+              "native_mean_ms": 1109.4432716878753,
+              "derived_source_inclusive_mean_ms": 1478.0718440112348,
+              "source_prefill_ms": 677.0206040237099
+            },
+            {
+              "id": "dev-b16384-prose-00038-43837C78A6",
+              "warm_mean_ms": 817.0272666805735,
+              "native_mean_ms": 1107.6286003226414,
+              "derived_source_inclusive_mean_ms": 1519.7709486431752,
+              "source_prefill_ms": 702.7436819626018
+            },
+            {
+              "id": "dev-b16384-lookup-00039-C7FF7F4386",
+              "warm_mean_ms": 804.9149159730101,
+              "native_mean_ms": 1109.60055301742,
+              "derived_source_inclusive_mean_ms": 1483.6086579986538,
+              "source_prefill_ms": 678.6937420256436
+            },
+            {
+              "id": "dev-b16384-composition-00040-77DEB65961",
+              "warm_mean_ms": 813.4344376157969,
+              "native_mean_ms": 1108.3261063322425,
+              "derived_source_inclusive_mean_ms": 1485.9049776569009,
+              "source_prefill_ms": 672.470540041104
+            },
+            {
+              "id": "dev-b16384-prose-00041-5DC84E443C",
+              "warm_mean_ms": 814.8420420087253,
+              "native_mean_ms": 1106.6836557195832,
+              "derived_source_inclusive_mean_ms": 1521.724190058497,
+              "source_prefill_ms": 706.8821480497718
+            },
+            {
+              "id": "dev-b16384-lookup-00042-201A420560",
+              "warm_mean_ms": 810.6270956341177,
+              "native_mean_ms": 1106.0735936431836,
+              "derived_source_inclusive_mean_ms": 1491.183467558585,
+              "source_prefill_ms": 680.5563719244674
+            },
+            {
+              "id": "dev-b16384-composition-00043-79AA3EC57A",
+              "warm_mean_ms": 804.515188986746,
+              "native_mean_ms": 1110.748125705868,
+              "derived_source_inclusive_mean_ms": 1482.8180369998638,
+              "source_prefill_ms": 678.3028480131179
+            }
+          ]
+        },
+        "32768": {
+          "timing_case_count": 8,
+          "repeats_per_case": 3,
+          "timed_case_indices": [
+            36,
+            43
+          ],
+          "warm_mean_ms": 1519.156927873458,
+          "native_mean_ms": 2659.1078634325336,
+          "derived_source_inclusive_mean_ms": 3329.9709968753937,
+          "warm_saving_mean_ms": 1139.9509355590758,
+          "warm_saving_paired_case_bootstrap_95pct_ms": [
+            1130.722256168762,
+            1148.251553813073
+          ],
+          "warm_faster_cases": 8,
+          "derived_source_inclusive_faster_cases": 0,
+          "full_answer_case_count": 24,
+          "full_answer_mean_ms": {
+            "native": 2925.198274994424,
+            "split-native": 535.4055372881703,
+            "mapped": 526.7796075931983,
+            "source": 475.2649134073484
+          },
+          "mapped_warm_full_answer_mean_ms": 1783.8961799279787,
+          "mapped_derived_source_inclusive_full_answer_mean_ms": 3597.121714755,
+          "source_positions_range": [
+            31360,
+            32186
+          ],
+          "target_positions_range": [
+            32520,
+            32584
+          ],
+          "peak_allocated_bytes": [
+            32298366464,
+            39159978496
+          ],
+          "peak_reserved_bytes": [
+            38746980352,
+            41303408640
+          ],
+          "per_case": [
+            {
+              "id": "dev-b32768-lookup-00036-433ABAE0E9",
+              "warm_mean_ms": 1551.3431636694197,
+              "native_mean_ms": 2666.864314659809,
+              "derived_source_inclusive_mean_ms": 3349.323956722704,
+              "source_prefill_ms": 1797.9807930532843
+            },
+            {
+              "id": "dev-b32768-composition-00037-759C3BF45D",
+              "warm_mean_ms": 1521.7293256816145,
+              "native_mean_ms": 2660.7489943271503,
+              "derived_source_inclusive_mean_ms": 3307.802487669202,
+              "source_prefill_ms": 1786.0731619875878
+            },
+            {
+              "id": "dev-b32768-prose-00038-8BF1F4CB60",
+              "warm_mean_ms": 1531.0253046530609,
+              "native_mean_ms": 2659.8505890384936,
+              "derived_source_inclusive_mean_ms": 3387.9313866685457,
+              "source_prefill_ms": 1856.9060820154846
+            },
+            {
+              "id": "dev-b32768-lookup-00039-DB8596F23A",
+              "warm_mean_ms": 1504.3577339577798,
+              "native_mean_ms": 2656.1846986490614,
+              "derived_source_inclusive_mean_ms": 3297.163746862983,
+              "source_prefill_ms": 1792.8060129052028
+            },
+            {
+              "id": "dev-b32768-composition-00040-D617794351",
+              "warm_mean_ms": 1502.508213976398,
+              "native_mean_ms": 2657.883904680299,
+              "derived_source_inclusive_mean_ms": 3294.144637999125,
+              "source_prefill_ms": 1791.6364240227267
+            },
+            {
+              "id": "dev-b32768-prose-00041-AF40440C28",
+              "warm_mean_ms": 1517.9412896977738,
+              "native_mean_ms": 2657.4921663850546,
+              "derived_source_inclusive_mean_ms": 3369.9858787003905,
+              "source_prefill_ms": 1852.0445890026167
+            },
+            {
+              "id": "dev-b32768-lookup-00042-74813DE424",
+              "warm_mean_ms": 1508.3938570072253,
+              "native_mean_ms": 2660.6617469806224,
+              "derived_source_inclusive_mean_ms": 3303.966804019486,
+              "source_prefill_ms": 1795.5729470122606
+            },
+            {
+              "id": "dev-b32768-composition-00043-3EB8068091",
+              "warm_mean_ms": 1515.9565343443926,
+              "native_mean_ms": 2653.1764927397794,
+              "derived_source_inclusive_mean_ms": 3329.4490763607123,
+              "source_prefill_ms": 1813.49254201632
+            }
+          ]
+        }
+      }
+    }
+  },
+  "interpretation": [
+    "Warm first-token timing includes target tokenization/alignment, translation, local CUDA transfer, receiver suffix and cache cleanup.",
+    "Source-inclusive times are derived by adding one observed source prefill to each warm repeat; they are not repeated cold end-to-end measurements.",
+    "Three retained alternating-order repeats per case follow one discarded warmup; bootstrap resamples eight cases, not 24 repeats.",
+    "Full-answer measurements include variable generated lengths and correctness; mapped full_answer_ms alone excludes translation/tokenization, which warm_full_answer_ms includes.",
+    "Source baseline decodes its own captured/reconstructed augmented cache, not an independent full-prompt source prefill.",
+    "Reported peaks are evaluation-case allocator peaks across all arms, not standalone serving memory or measured GPU utilization.",
+    "Timing cannot establish scientific success when the independent quality/native integrity gates fail."
+  ],
+  "campaign_complete": false,
+  "final_evaluated": false
+}

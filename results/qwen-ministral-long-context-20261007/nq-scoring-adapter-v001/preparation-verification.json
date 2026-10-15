@@ -1,0 +1,48 @@
+{
+  "prepared_at": "2026-10-14T07:07:54.309585+00:00",
+  "status": "local_only_candidate_verified_pending_independent_review",
+  "version": "nq-scoring-adapter-v001",
+  "files_sha256": {
+    "READINESS.md": "646699a19d7cdf020eb294d6ce8f02cb97150e545b13625f29847907137590c8",
+    "SCORING-REVIEW.md": "24b9200f3510349cb983f932e08b53f9eda0b5e6252fc4381165bc4556b9eade",
+    "fixed_decision.py": "b916dfca3fac5ce4812c7cd903c64e55534fda235d0d9dd6df49d1e943ea4519",
+    "projection.py": "63b7bcc69961570c1ecccbc85cc1dbe57d622ed5049d610455980eaf25b60d0a",
+    "prompt.txt": "679012dc5edd7b9fd69840c2beeed8e07ad6ff929713f9f5bb8fd8d195660688",
+    "protocol.json": "4df7c046d8a1f08e00a9452eba397629751a63f32dc65a757cea206f3177df41",
+    "test_scoring.py": "afc8d498051de4e988367bee9aa3b2a25c6e9827b929280631a6122007c8f57d",
+    "upstream-eval_utils.py": "83f1783159ef450b5d19d6e8e6935ccb1f974a0b7767b87273e8f843a44ba55e",
+    "upstream-nq_eval.py": "d2ddce76892074e419307c20b4363c50eaacf779f89afd2c115eb8483327899a"
+  },
+  "tests": {
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/nq-scoring-adapter-v001/test_scoring.py",
+    "passed": 62,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 0.36
+  },
+  "official_predicate_adversarial_comparisons": 8880,
+  "official_fixed_decision_aggregate_equivalence": true,
+  "reference_loading": "Only exact pinned pure AST class/functions/label assignment in test oracle; no reference source edits, unrelated CLI imports, or threshold optimizer.",
+  "ruff": "passed projection.py fixed_decision.py test_scoring.py",
+  "compile": "passed projection.py fixed_decision.py",
+  "prompt_changed": false,
+  "projection_gold_argument": false,
+  "model_weights_loaded": false,
+  "model_outcomes_read": false,
+  "real_corpus_scanned": false,
+  "gpu_work_performed": false,
+  "ssh_performed": false,
+  "remote_deployment_performed": false,
+  "public_downloads_performed": false,
+  "new_dependencies_installed": false,
+  "final_split_created": false,
+  "model_inference_admitted": false,
+  "remaining": [
+    "Independent review",
+    "Harness must supply actual EOS-inclusive generation IDs and pinned EOS set; text alone rejected",
+    "Harness must trim sidecar to retained target prefix without rebasing and use same original target input for every arm",
+    "Harness must bind full original annotations and eligibility/split manifest, never retention-filter gold",
+    "Include document-assisted projection and sidecar costs in all-arm end-to-end latency",
+    "Near-duplicate/split review and actual model gates remain separate"
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "passed_integrity_checks": true,
+  "failures": [],
+  "attempt": "train-v007-lily-fact-mixed-20261014T041944346954Z",
+  "arm": "fact-mixed",
+  "completed": true,
+  "training_updates_verified": 128,
+  "required_updates": 128,
+  "counts_by_budget": {
+    "16384": 64,
+    "32768": 64
+  },
+  "both_models_frozen": true,
+  "mapped_no_receiver_context_prefill_traces_verified": 180,
+  "monitoring_development": {
+    "dev-step-00000-rows.jsonl": {
+      "2048": {
+        "n": 12,
+        "native": 12,
+        "mapped": 6
+      },
+      "16384": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      },
+      "32768": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      }
+    },
+    "dev-step-00032-rows.jsonl": {
+      "2048": {
+        "n": 12,
+        "native": 12,
+        "mapped": 6
+      },
+      "16384": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      },
+      "32768": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      }
+    },
+    "dev-step-00064-rows.jsonl": {
+      "2048": {
+        "n": 12,
+        "native": 12,
+        "mapped": 6
+      },
+      "16384": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      },
+      "32768": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      }
+    },
+    "dev-step-00096-rows.jsonl": {
+      "2048": {
+        "n": 12,
+        "native": 12,
+        "mapped": 6
+      },
+      "16384": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      },
+      "32768": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      }
+    },
+    "dev-step-00128-rows.jsonl": {
+      "2048": {
+        "n": 12,
+        "native": 12,
+        "mapped": 6
+      },
+      "16384": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      },
+      "32768": {
+        "n": 12,
+        "native": 12,
+        "mapped": 5
+      }
+    }
+  },
+  "fixed_endpoint_evaluated": false,
+  "development_only": true,
+  "final_outcomes_seen": false,
+  "scientific_success": false,
+  "full_campaign_complete": false,
+  "placement": {
+    "source": "cuda:0",
+    "translator": "cuda:0",
+    "receiver": "cuda:1"
+  },
+  "transport": "local CUDA Tensor.to transfer; included in translation timing",
+  "dtype": {
+    "language_models": "bfloat16",
+    "mapper": "float32",
+    "transferred_kv": "bfloat16"
+  },
+  "audited_at": "2026-10-14T05:12:43.195941+00:00",
+  "snapshot": "transfer-lily-snapshot-20261014T045036228150Z.json",
+  "snapshot_sha256": "5ce7289ee912a7006e1324a8dd39fd20dea8bec4df5cd55be9f037d5352248f0",
+  "preflight_sha256": "ee7c51537286e863702a90da2ceaf2f86347cccc4c198cae3a413aa4cf1bb4d6"
+}

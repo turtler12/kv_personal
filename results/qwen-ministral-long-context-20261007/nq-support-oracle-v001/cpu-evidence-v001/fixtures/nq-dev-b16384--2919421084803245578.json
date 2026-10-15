@@ -1,0 +1,502 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "3935213016901856261",
+      "expected_original_token_spans": [
+        [
+          4333,
+          4336
+        ],
+        [
+          5400,
+          5402
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":7,\"quote\":\"New England Patriots\"},{\"occurrence\":15,\"quote\":\"Denver Broncos\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2919421084803245578",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2919421084803245578",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 4336,
+              "start_byte": -1,
+              "start_token": 4333
+            },
+            {
+              "end_byte": -1,
+              "end_token": 5402,
+              "start_byte": -1,
+              "start_token": 5400
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "ffb8b53d4d6fe9887297e01f2deaaf4d9e4935c1abf130ed68ee9479fb709966",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "a84cc1c21f2e559065d64b6e2a0b9b2cc7bea0692b81ee36798308300f002081",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 20,
+              "occurrence": 7,
+              "original_token_span": [
+                4333,
+                4336
+              ],
+              "quote_sha256": "04e3f3d69b89c71fab62bfa69af2bfa0a8465f1312de4e996a79f2c000311229"
+            },
+            {
+              "boundary_aligned_matches": 16,
+              "occurrence": 15,
+              "original_token_span": [
+                5400,
+                5402
+              ],
+              "quote_sha256": "0dbd3aec9a840f287ab460897a72c85a36f83b2e13a1e380a4c7410d4d46fc5c"
+            }
+          ],
+          "raw_output_sha256": "fdaeeed16431a9b8212f83329aafbf541f3a8b7bf9822e43ba8e43aaad7d9efb",
+          "requested_spans": 2,
+          "sidecar_sha256": "79c3a2bbcf4ea1898066957bbd7afdfe6159c7e385d52298b5a8d813af2f5c67",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "a84cc1c21f2e559065d64b6e2a0b9b2cc7bea0692b81ee36798308300f002081",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 20,
+            "occurrence": 7,
+            "original_token_span": [
+              4333,
+              4336
+            ],
+            "quote_sha256": "04e3f3d69b89c71fab62bfa69af2bfa0a8465f1312de4e996a79f2c000311229"
+          },
+          {
+            "boundary_aligned_matches": 16,
+            "occurrence": 15,
+            "original_token_span": [
+              5400,
+              5402
+            ],
+            "quote_sha256": "0dbd3aec9a840f287ab460897a72c85a36f83b2e13a1e380a4c7410d4d46fc5c"
+          }
+        ],
+        "raw_output_sha256": "fdaeeed16431a9b8212f83329aafbf541f3a8b7bf9822e43ba8e43aaad7d9efb",
+        "requested_spans": 2,
+        "sidecar_sha256": "79c3a2bbcf4ea1898066957bbd7afdfe6159c7e385d52298b5a8d813af2f5c67",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            4333,
+            4336
+          ],
+          [
+            5400,
+            5402
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "13224116566666030067",
+      "expected_original_token_spans": [
+        [
+          5400,
+          5402
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":15,\"quote\":\"Denver Broncos\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2919421084803245578",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2919421084803245578",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 5402,
+              "start_byte": -1,
+              "start_token": 5400
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "ffb8b53d4d6fe9887297e01f2deaaf4d9e4935c1abf130ed68ee9479fb709966",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "a84cc1c21f2e559065d64b6e2a0b9b2cc7bea0692b81ee36798308300f002081",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 16,
+              "occurrence": 15,
+              "original_token_span": [
+                5400,
+                5402
+              ],
+              "quote_sha256": "0dbd3aec9a840f287ab460897a72c85a36f83b2e13a1e380a4c7410d4d46fc5c"
+            }
+          ],
+          "raw_output_sha256": "3462a938955f513fcc3b83e5f2d3ecc4f7d4a17ce897b98db7eb130816985323",
+          "requested_spans": 1,
+          "sidecar_sha256": "79c3a2bbcf4ea1898066957bbd7afdfe6159c7e385d52298b5a8d813af2f5c67",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "a84cc1c21f2e559065d64b6e2a0b9b2cc7bea0692b81ee36798308300f002081",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 16,
+            "occurrence": 15,
+            "original_token_span": [
+              5400,
+              5402
+            ],
+            "quote_sha256": "0dbd3aec9a840f287ab460897a72c85a36f83b2e13a1e380a4c7410d4d46fc5c"
+          }
+        ],
+        "raw_output_sha256": "3462a938955f513fcc3b83e5f2d3ecc4f7d4a17ce897b98db7eb130816985323",
+        "requested_spans": 1,
+        "sidecar_sha256": "79c3a2bbcf4ea1898066957bbd7afdfe6159c7e385d52298b5a8d813af2f5c67",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            5400,
+            5402
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "4490845526721734871",
+      "expected_original_token_spans": [
+        [
+          4333,
+          4336
+        ],
+        [
+          5400,
+          5402
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":7,\"quote\":\"New England Patriots\"},{\"occurrence\":15,\"quote\":\"Denver Broncos\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2919421084803245578",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2919421084803245578",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 4336,
+              "start_byte": -1,
+              "start_token": 4333
+            },
+            {
+              "end_byte": -1,
+              "end_token": 5402,
+              "start_byte": -1,
+              "start_token": 5400
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "ffb8b53d4d6fe9887297e01f2deaaf4d9e4935c1abf130ed68ee9479fb709966",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "a84cc1c21f2e559065d64b6e2a0b9b2cc7bea0692b81ee36798308300f002081",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 20,
+              "occurrence": 7,
+              "original_token_span": [
+                4333,
+                4336
+              ],
+              "quote_sha256": "04e3f3d69b89c71fab62bfa69af2bfa0a8465f1312de4e996a79f2c000311229"
+            },
+            {
+              "boundary_aligned_matches": 16,
+              "occurrence": 15,
+              "original_token_span": [
+                5400,
+                5402
+              ],
+              "quote_sha256": "0dbd3aec9a840f287ab460897a72c85a36f83b2e13a1e380a4c7410d4d46fc5c"
+            }
+          ],
+          "raw_output_sha256": "fdaeeed16431a9b8212f83329aafbf541f3a8b7bf9822e43ba8e43aaad7d9efb",
+          "requested_spans": 2,
+          "sidecar_sha256": "79c3a2bbcf4ea1898066957bbd7afdfe6159c7e385d52298b5a8d813af2f5c67",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "a84cc1c21f2e559065d64b6e2a0b9b2cc7bea0692b81ee36798308300f002081",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 20,
+            "occurrence": 7,
+            "original_token_span": [
+              4333,
+              4336
+            ],
+            "quote_sha256": "04e3f3d69b89c71fab62bfa69af2bfa0a8465f1312de4e996a79f2c000311229"
+          },
+          {
+            "boundary_aligned_matches": 16,
+            "occurrence": 15,
+            "original_token_span": [
+              5400,
+              5402
+            ],
+            "quote_sha256": "0dbd3aec9a840f287ab460897a72c85a36f83b2e13a1e380a4c7410d4d46fc5c"
+          }
+        ],
+        "raw_output_sha256": "fdaeeed16431a9b8212f83329aafbf541f3a8b7bf9822e43ba8e43aaad7d9efb",
+        "requested_spans": 2,
+        "sidecar_sha256": "79c3a2bbcf4ea1898066957bbd7afdfe6159c7e385d52298b5a8d813af2f5c67",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            4333,
+            4336
+          ],
+          [
+            5400,
+            5402
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "9374056314144968939",
+      "expected_original_token_spans": [
+        [
+          4333,
+          4336
+        ],
+        [
+          5400,
+          5402
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":7,\"quote\":\"New England Patriots\"},{\"occurrence\":15,\"quote\":\"Denver Broncos\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2919421084803245578",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2919421084803245578",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 4336,
+              "start_byte": -1,
+              "start_token": 4333
+            },
+            {
+              "end_byte": -1,
+              "end_token": 5402,
+              "start_byte": -1,
+              "start_token": 5400
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "ffb8b53d4d6fe9887297e01f2deaaf4d9e4935c1abf130ed68ee9479fb709966",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "a84cc1c21f2e559065d64b6e2a0b9b2cc7bea0692b81ee36798308300f002081",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 20,
+              "occurrence": 7,
+              "original_token_span": [
+                4333,
+                4336
+              ],
+              "quote_sha256": "04e3f3d69b89c71fab62bfa69af2bfa0a8465f1312de4e996a79f2c000311229"
+            },
+            {
+              "boundary_aligned_matches": 16,
+              "occurrence": 15,
+              "original_token_span": [
+                5400,
+                5402
+              ],
+              "quote_sha256": "0dbd3aec9a840f287ab460897a72c85a36f83b2e13a1e380a4c7410d4d46fc5c"
+            }
+          ],
+          "raw_output_sha256": "fdaeeed16431a9b8212f83329aafbf541f3a8b7bf9822e43ba8e43aaad7d9efb",
+          "requested_spans": 2,
+          "sidecar_sha256": "79c3a2bbcf4ea1898066957bbd7afdfe6159c7e385d52298b5a8d813af2f5c67",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "a84cc1c21f2e559065d64b6e2a0b9b2cc7bea0692b81ee36798308300f002081",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 20,
+            "occurrence": 7,
+            "original_token_span": [
+              4333,
+              4336
+            ],
+            "quote_sha256": "04e3f3d69b89c71fab62bfa69af2bfa0a8465f1312de4e996a79f2c000311229"
+          },
+          {
+            "boundary_aligned_matches": 16,
+            "occurrence": 15,
+            "original_token_span": [
+              5400,
+              5402
+            ],
+            "quote_sha256": "0dbd3aec9a840f287ab460897a72c85a36f83b2e13a1e380a4c7410d4d46fc5c"
+          }
+        ],
+        "raw_output_sha256": "fdaeeed16431a9b8212f83329aafbf541f3a8b7bf9822e43ba8e43aaad7d9efb",
+        "requested_spans": 2,
+        "sidecar_sha256": "79c3a2bbcf4ea1898066957bbd7afdfe6159c7e385d52298b5a8d813af2f5c67",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            4333,
+            4336
+          ],
+          [
+            5400,
+            5402
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b16384--2919421084803245578"
+}

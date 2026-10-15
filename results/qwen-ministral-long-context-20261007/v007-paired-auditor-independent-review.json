@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-14T05:33:10.286987+00:00",
+  "passed": true,
+  "scope": "offlinepairedcompletionauditorcodeandcompleteuniformarm; nojointresultinferred",
+  "root_test_result": "81passed in9.71s",
+  "independent_review": "qwen64_readiness:44tests pass; actualuniform48rowsintegrity/reconstructionpass; diagnosticbindingcompatible",
+  "files": {
+    "audit_v007_paired_evaluation.py": "79e5bc7da45fa22b917b63d4a38936bf408746dab709cfd30f5992e14f6b221e",
+    "test_audit_v007_paired_evaluation.py": "81b82c2412982458826adf74bba03d40e94a80b04537396f698543db98ea6072"
+  },
+  "limitation": "Peakmemorysummaryisnotproof ofleak-freecleanup"
+}

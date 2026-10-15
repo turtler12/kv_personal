@@ -1,0 +1,56 @@
+{
+  "stage": "supervisor-started",
+  "operation": "gpu_train_case_preflight",
+  "attempt": "norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z",
+  "deployment_sha256": "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+  "asset_binding_sha256": "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+  "candidate_manifest_sha256": "1286ed08c46715db8300599fc3d041bc89a26c63ea184dfadca8d5db37911824",
+  "time": 1791988826.507582,
+  "cpu_proof": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z",
+    "receipt_sha256": "4d4ffb3e6dcaff71efa1b59f08ad354c9f5c3d54283a52272268789178900cb8"
+  },
+  "gpu_admission": {
+    "gpus": {
+      "0": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60",
+      "1": "GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d"
+    },
+    "compute_processes": []
+  },
+  "locks": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/campaign-supervisor.lock",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock",
+    "/tmp/onetriangle-gpu-0.lock",
+    "/tmp/onetriangle-gpu-1.lock"
+  ],
+  "worker_command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/operate_norm_balanced_v008_lily.py",
+    "_worker",
+    "--deployment-sha256",
+    "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+    "--stage",
+    "gpu_train_case_preflight",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z"
+  ],
+  "supervisor_command": [
+    "/usr/bin/python3",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/operate_norm_balanced_v008_lily.py",
+    "_supervise",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z",
+    "--descriptors",
+    "[3, 4, 5, 6]",
+    "--command",
+    "[\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/operate_norm_balanced_v008_lily.py\", \"_worker\", \"--deployment-sha256\", \"5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695\", \"--stage\", \"gpu_train_case_preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z\"]",
+    "--stage",
+    "gpu_train_case_preflight"
+  ],
+  "limits": [
+    1800,
+    68719476736
+  ],
+  "supervisor_pid": 85504
+}

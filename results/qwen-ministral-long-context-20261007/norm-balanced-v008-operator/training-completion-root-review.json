@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-14T15:56:59.525815+00:00",
+  "passed": true,
+  "completed_updates": 128,
+  "train_ids_and_order_verified": true,
+  "probes_and_training_rows_agree": true,
+  "lms_frozen_all_steps": true,
+  "checkpoint_sha256": "6e85e41090a739e9159131b99bb0ffee66bc84b4852b7b7042e9e481f0ba9610",
+  "checkpoint_bytes_locally_downloaded": false,
+  "remote_bound_worker_rehashed_checkpoint": true,
+  "next_admission_rehashes_checkpoint": true,
+  "selection": {
+    "policy": "fixed-endpoint",
+    "selected_step": 128,
+    "checkpoint": "step-00128.pt",
+    "final_set_used": false,
+    "dev_outcomes_used_for_selection": false
+  },
+  "upper_cap_hits": 0,
+  "lower_cap_hits": 0,
+  "coefficient_range": [
+    0.4756318736551423,
+    1177.6222140735254
+  ],
+  "elapsed_seconds": 3136.684927214985,
+  "peak_group_rss_bytes": 29039525888,
+  "scientific_success": false
+}

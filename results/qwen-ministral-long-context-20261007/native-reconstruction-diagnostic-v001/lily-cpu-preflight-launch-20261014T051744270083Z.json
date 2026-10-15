@@ -1,0 +1,31 @@
+{
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "at": 1791955065.5412037,
+    "attempt": "cpu-preflight-20261014T051744270083Z",
+    "supervisor_pid": 77327,
+    "command": [
+      "taskset",
+      "-c",
+      "0,1",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/worker.py",
+      "preflight",
+      "--root",
+      "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "--output",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/cpu-bindings.json"
+    ],
+    "files": {
+      "bindings.py": "f4787019b012b8e75421ef405433cb8e1a895f0c3d93159ebf99feb8a16f8ea2",
+      "worker.py": "2017ed3df1cdb229c44e0570df2172642579648742164fed2d4db493338e339f",
+      "launch_diagnostic.py": "1f62b5b175882f902ded54561e89e6735d0dd80cd9079f51a6a3cadd604a46c4",
+      "diagnostic.py": "104d54068a411498d74881128f68eb923040872f724db3dbf1f901e9db599b71",
+      "design.json": "b4bf294b6bfc99ef79596ffffa1917716bdff792a81dd3d49f52008249c8a4c3"
+    },
+    "gpu_work_performed": false,
+    "source_weights_loaded": false
+  }
+}

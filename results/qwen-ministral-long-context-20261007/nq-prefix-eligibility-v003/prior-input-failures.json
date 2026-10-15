@@ -1,0 +1,49 @@
+{
+  "parent_version": "nq-eligibility-v002",
+  "parent_metadata_sha256": "9a24bd5347982aafe3a03fe2adbb84ea2a31c6584471cafd85de73ab4987e169",
+  "errors": [
+    {
+      "shard": 1,
+      "ordinal": 566,
+      "id": "7198381700174721586",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 4: unexpected end of data"
+    },
+    {
+      "shard": 1,
+      "ordinal": 939,
+      "id": "-6123014232033685918",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 3: unexpected end of data"
+    },
+    {
+      "shard": 2,
+      "ordinal": 118,
+      "id": "-8273418381527082543",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 1: unexpected end of data"
+    },
+    {
+      "shard": 2,
+      "ordinal": 354,
+      "id": "-5420491822486573526",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 3: unexpected end of data"
+    },
+    {
+      "shard": 3,
+      "ordinal": 409,
+      "id": "736022961133522976",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 0: invalid start byte"
+    },
+    {
+      "shard": 4,
+      "ordinal": 883,
+      "id": "-5622212581413495331",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 1: unexpected end of data"
+    },
+    {
+      "shard": 6,
+      "ordinal": 487,
+      "id": "-5172758086365236388",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 3: unexpected end of data"
+    }
+  ],
+  "repair_attempted": false
+}

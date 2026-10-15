@@ -1,0 +1,31 @@
+{
+  "host": "unnamed",
+  "hostname": "192-222-53-87",
+  "remove_allowlist": [],
+  "unlink_only": "/home/ubuntu/kv-transfer",
+  "expected_symlink_target": "/lambda/nfs/kv-transfer",
+  "unmount_only": "/lambda/nfs/kv-transfer",
+  "preserve": [
+    "External shared filesystem contents",
+    "All paths outside allowlist",
+    "OS and NVIDIA/CUDA/provider software",
+    "SSH authorized keys and shell configuration",
+    "Jupyter, cloudflared, monitoring and network services"
+  ],
+  "preconditions": [
+    "No compute processes",
+    "No running process whose cwd or command references removal directories",
+    "No mount at/below any removal directory",
+    "No symlink in allowlisted path parents",
+    "rm --one-file-system and no symlink traversal"
+  ],
+  "verification": [
+    "Two GPU/no-compute samples",
+    "All removal paths absent",
+    "Shared mount absent",
+    "Provider services active",
+    "Home remaining baseline only",
+    "No root/ubuntu cron or tmux session; no Docker images/containers"
+  ],
+  "fstab_change": "Comment only exact 3311c0db-b932-4711-8877-19b45df72576 /lambda/nfs/kv-transfer virtiofs entry after successful unmount; record original in local receipt"
+}

@@ -1,0 +1,93 @@
+{
+  "version": "nq-document-grouping-v001",
+  "design_sha256": "d89175909b69b55cbb866a0b68c50c634c5a974e7787f7c9df9911e6cce650d3",
+  "implementation_sha256": {
+    "grouping.py": "d704e5fbe64bce3879d3fb8364ccc3102b9ed78c0d7a5d745eaf5ab719b1f748",
+    "run_audit.py": "5320f8bd0e03d31abe4df0227605e2192bba43f575c89f787fae60f37a762f78"
+  },
+  "parent_bindings": {
+    "../NQ-DOCUMENT-GROUPING-PLAN.md": "d89175909b69b55cbb866a0b68c50c634c5a974e7787f7c9df9911e6cce650d3",
+    "../nq-document-grouping-preregistered.json": "ec453e49b8ded4f70488f2d669e84bec928601e112851c7a1be0f8f92da1e3cd",
+    "../nq-prefix-eligibility-v003/audit_prefixes.py": "a070e28bcad7741fed67007d387ba1d26b8970db25edfc2338cad76018e49bc8",
+    "../nq-prefix-eligibility-v003/audit_full_documents.py": "f33b14dac5a387869a72d93732ffbf25951783b334cf03689b79dde5d90a89f2",
+    "../nq-prefix-eligibility-v003/prior-input-failures.json": "06d58de4eb2a9e77761ca319e9fd30cc9498803b48f2e05a91d2717a9a73590a"
+  },
+  "input_bindings_sha256": "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b",
+  "input_database_sha256": "502b58dee33065f8478371d350ed6cce43e16c1bd3b1fa8aef9b9d38349e0105",
+  "required_source_records": 7830,
+  "observed_document_payloads": 7400,
+  "normalization": "NFKC, then casefold, then Unicode regex \\w+; duplicate detection only",
+  "shingle": "unique contiguous five-word SHA256 first64-bit unsigned big-endian identities; one complete window for nonempty <5-word documents",
+  "empty_normalized_documents": "quarantine; retain original row and identity unions; exclude from undefined empty-set similarity",
+  "base_grouping": "all observed URL identity, declared-title identity and full visible-text SHA256 unions across ALL rows before cohort filtering",
+  "join": {
+    "complete_over_hashed_sets": true,
+    "global_order": [
+      "document_frequency",
+      "uint64_hash"
+    ],
+    "prefix_length": "n-ceil(4*n/5)+1",
+    "cardinality": "process increasing n; prior sizes ceil(4*n/5) through n inclusive",
+    "verification": "full sorted-array intersection; 5*intersection >= 4*union",
+    "approximate_candidates": false
+  },
+  "threshold": {
+    "numerator": 4,
+    "denominator": 5,
+    "inclusive": true
+  },
+  "collision_risk": "Stable64-bit SHA256 truncation is not collision free; collisions may alter Jaccard in either direction. Exact-join recall is guaranteed only for the hashed sets.",
+  "propagation": [
+    "unresolved observed URL/title identity",
+    "original input failure",
+    "empty normalized document",
+    "pilot shard0 ordinals0 through199"
+  ],
+  "identities": "Observed identities only; no external redirect lookup or resolution claim.",
+  "allocation": {
+    "cohort": "strict_support",
+    "dev_per_budget": 24,
+    "final_per_budget": 64,
+    "implementation": "exact pinned v003 allocation_witness AST",
+    "adopted_split": false
+  },
+  "limits": {
+    "cpus": 2,
+    "rss_bytes": 8589934592,
+    "address_space_bytes": 8589934592,
+    "output_disk_bytes": 8589934592,
+    "wall_seconds": 3600,
+    "finalization_reserve_seconds": 120
+  },
+  "per_document_decompressed_byte_cap": 268435456,
+  "cap_behavior": "Stop with failure/partial artifacts; never weaken threshold, candidate recall or cohort. 64MiB disk receipt reserve.",
+  "input_protection": "explicit reviewed input inventory; regular files; SQLite mode=ro&immutable=1 plus query_only; no WAL/SHM/journal; before/after byte hashes",
+  "output_schema": {
+    "clusters": [
+      "cluster_id",
+      "example_ids",
+      "articles",
+      "titles",
+      "pilot_reserved",
+      "quarantine_reasons",
+      "strict_support_budgets",
+      "eligible_case_ids_by_budget"
+    ],
+    "per_budget_keys": [
+      "16384",
+      "32768"
+    ],
+    "exact_join_edges": "near-duplicate-edges.jsonl",
+    "observed_identity_edges": "observed-identity-edges.jsonl",
+    "document_receipts": "documents.jsonl",
+    "result": "grouping-result.json",
+    "completion_receipt": "worker-status.json"
+  },
+  "independent_review_passed": false,
+  "corpus_run_performed": false,
+  "final_split_created": false,
+  "model_cases_emitted": false,
+  "model_inference_admitted": false,
+  "network_work_performed": false,
+  "gpu_work_performed": false
+}

@@ -10,6 +10,9 @@ from __future__ import annotations
 from bisect import bisect_right
 from collections.abc import Sequence
 from typing import Any
+import json
+import operator
+import unicodedata
 
 
 class OffsetAlignmentError(ValueError):
@@ -19,7 +22,11 @@ class OffsetAlignmentError(ValueError):
 def encode_with_offsets(tokenizer: Any, text: str) -> tuple[list[int], list[tuple[int, int]]]:
     """Encode plain ``text`` without special tokens and return character spans.
 
-    A tokenizer-provided fast offset mapping is preferred.  ``MistralCommonBackend``
+    A tokenizer-provided fast offset mapping is preferred. Fast IDs must decode
+    exactly, or prove declared NFC normalization against backend encodings of
+    both original and normalized text. Original-character spans stay unchanged;
+    complex NFC additionally carries certified fully consumed boundaries.
+    ``MistralCommonBackend``
     deliberately rejects that API, so its nested Tekkenizer is encoded with
     ``bos=False, eos=False`` and each token is recovered with
     ``id_to_byte_piece``.  The concatenated bytes must be exactly
@@ -44,7 +51,7 @@ def encode_with_offsets(tokenizer: Any, text: str) -> tuple[list[int], list[tupl
         # hard error.  Do not quietly reinterpret them as a different backend.
         ids, offsets = _fast_ids_and_offsets(encoded)
         _validate_offsets(text, ids, offsets)
-        _require_exact_decode(tokenizer, ids, text)
+        offsets = _require_verified_fast_decode(tokenizer, ids, offsets, text)
         return ids, offsets
 
     raw = _tekken_raw_tokenizer(tokenizer)
@@ -65,7 +72,10 @@ def boundary_alignment(
     between shared boundaries reuses the source token at the latest earlier
     shared boundary.  Before the first shared boundary the required fallback is
     source token ``0``.  This is monotone and follows HeteroFold's shared-end
-    boundary rule rather than estimating token overlap.
+    boundary rule rather than estimating token overlap. Complex-NFC metadata
+    restricts source candidates to certified fully consumed unit ends and uses
+    conservative completed-unit anchors for targets; raw spans are not evidence
+    of consumption after composition, expansion, or reordering.
     """
     source = _coerce_offsets(source_offsets, "source_offsets")
     target = _coerce_offsets(target_offsets, "target_offsets")
@@ -76,13 +86,15 @@ def boundary_alignment(
 
     # Duplicate ends can arise when token bytes split one Unicode code point;
     # use the latest source state at that completed-character boundary.
-    source_by_end = {end: index for index, (_, end) in enumerate(source)}
-    shared_ends = sorted(set(source_by_end).intersection(end for _, end in target))
+    source_ends = _alignment_ends(source_offsets, source, source=True)
+    target_ends = _alignment_ends(target_offsets, target, source=False)
+    source_by_end = {end: index for index, end in enumerate(source_ends) if end is not None}
+    shared_ends = sorted(set(source_by_end).intersection(target_ends))
 
     aligned: list[int] = []
     shared_index = 0
     last_source = 0
-    for _, target_end in target:
+    for target_end in target_ends:
         while shared_index < len(shared_ends) and shared_ends[shared_index] <= target_end:
             last_source = source_by_end[shared_ends[shared_index]]
             shared_index += 1
@@ -99,8 +111,8 @@ def _fast_ids_and_offsets(encoded: Any) -> tuple[list[int], list[tuple[int, int]
     if _looks_batched(ids) or _looks_batched(offsets):
         raise OffsetAlignmentError("encode_with_offsets expects one unbatched text input")
     try:
-        ids_out = [int(token_id) for token_id in ids]
-        offsets_out = [(int(start), int(end)) for start, end in offsets]
+        ids_out = [_integer(token_id) for token_id in ids]
+        offsets_out = [(_integer(start), _integer(end)) for start, end in offsets]
     except (TypeError, ValueError) as exc:
         raise OffsetAlignmentError("fast tokenizer returned malformed ids or offsets") from exc
     return ids_out, offsets_out
@@ -124,15 +136,134 @@ def _validate_offsets(text: str, ids: Sequence[int], offsets: Sequence[tuple[int
         previous_start, previous_end = start, end
 
 
-def _require_exact_decode(tokenizer: Any, ids: Sequence[int], text: str) -> None:
+def _require_verified_fast_decode(
+    tokenizer: Any, ids: Sequence[int], offsets: Sequence[tuple[int, int]], text: str
+) -> list[tuple[int, int]]:
     try:
         decoded = tokenizer.decode(
             list(ids), skip_special_tokens=False, clean_up_tokenization_spaces=False
         )
     except (AttributeError, TypeError, ValueError) as exc:
         raise OffsetAlignmentError("cannot verify that fast-tokenizer ids reproduce the input") from exc
-    if decoded != text:
-        raise OffsetAlignmentError("fast-tokenizer ids do not reproduce the input text exactly")
+    if decoded == text:
+        return list(offsets)
+
+    # Backend ORIGINAL offsets alone cannot prove consumption: composing e +
+    # acute can put the composed token at (0, 1), consuming a future raw mark.
+    # Pointwise substitutions preserve coordinates; general NFC needs explicit
+    # certified boundaries from a second encoding of the normalized input.
+    try:
+        backend = tokenizer.backend_tokenizer
+        normalizer = backend.normalizer
+        declaration = json.loads(normalizer.__getstate__())
+        if declaration != {"type": "NFC"}:
+            raise OffsetAlignmentError("decode mismatch requires an explicitly declared NFC normalizer")
+        normalized = unicodedata.normalize("NFC", text)
+        pointwise = [unicodedata.normalize("NFC", character) for character in text]
+        if decoded != normalized or normalizer.normalize_str(text) != normalized:
+            raise OffsetAlignmentError("fast-tokenizer ids do not reproduce the declared NFC-normalized input")
+        encoding = backend.encode(text, add_special_tokens=False)
+        backend_ids, backend_offsets = _fast_ids_and_offsets(
+            {"input_ids": encoding.ids, "offset_mapping": encoding.offsets}
+        )
+        _validate_offsets(text, backend_ids, backend_offsets)
+        if backend_ids != list(ids) or backend_offsets != list(offsets):
+            raise OffsetAlignmentError("fast API and original-input backend IDs or offsets disagree")
+        if backend.decode(backend_ids, skip_special_tokens=False) != normalized:
+            raise OffsetAlignmentError("backend IDs do not reproduce the declared NFC-normalized input")
+        if all(len(character) == 1 for character in pointwise) and "".join(pointwise) == normalized:
+            return list(offsets)
+        normalized_encoding = backend.encode(normalized, add_special_tokens=False)
+        normalized_ids, normalized_offsets = _fast_ids_and_offsets(
+            {"input_ids": normalized_encoding.ids, "offset_mapping": normalized_encoding.offsets}
+        )
+        _validate_offsets(normalized, normalized_ids, normalized_offsets)
+        if normalized_ids != list(ids) or backend.decode(normalized_ids, skip_special_tokens=False) != normalized:
+            raise OffsetAlignmentError("original and normalized encodings do not prove identical token IDs")
+        return _certified_nfc_offsets(text, normalized, offsets, normalized_offsets)
+    except OffsetAlignmentError:
+        raise
+    except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+        raise OffsetAlignmentError(
+            "fast-tokenizer ids do not reproduce the input exactly and NFC alignment cannot be verified"
+        ) from exc
+
+
+class _NormalizedOffsets(list[tuple[int, int]]):
+    """Original spans plus conservative consumption evidence for complex NFC."""
+
+    def __init__(self, offsets, certified_source_ends, completed_original_ends, original_length):
+        super().__init__(offsets)
+        self.original_spans = tuple(offsets)
+        self.certified_source_ends = tuple(certified_source_ends)
+        self.completed_original_ends = tuple(completed_original_ends)
+        self.original_length = original_length
+
+
+def _certified_nfc_offsets(text, normalized, original_offsets, normalized_offsets):
+    # ASCII starters are conservative normalization cuts. A unit consists of
+    # an ASCII character and the following non-ASCII run, or a leading run.
+    # Verify the actual whole-string identity rather than assuming Unicode
+    # combining classes or Hangul composition tables define sufficient cuts.
+    cuts = [0] + [index for index, character in enumerate(text) if index and ord(character) < 128] + [len(text)]
+    units = [unicodedata.normalize("NFC", text[start:end]) for start, end in zip(cuts, cuts[1:])]
+    if "".join(units) != normalized or any(not unit for unit in units):
+        raise OffsetAlignmentError("NFC units do not reproduce whole-string normalization")
+    unit_ends = []
+    end = 0
+    for unit in units:
+        end += len(unit)
+        unit_ends.append(end)
+
+    certified, completed = [], []
+    unit_index = 0
+    for token_index, (_, end) in enumerate(normalized_offsets):
+        nonoverlapping = (token_index + 1 == len(normalized_offsets)
+                          or normalized_offsets[token_index + 1][0] >= end)
+        while unit_index < len(unit_ends) and (
+            unit_ends[unit_index] < end or (unit_ends[unit_index] == end and nonoverlapping)
+        ):
+            unit_index += 1
+        anchor = cuts[unit_index] if unit_index else 0
+        exact = (unit_index > 0 and unit_ends[unit_index - 1] == end and nonoverlapping)
+        completed.append(anchor)
+        certified.append(anchor if exact else None)
+    return _NormalizedOffsets(original_offsets, certified, completed, len(text))
+
+
+def _alignment_ends(original, coerced, *, source):
+    if not isinstance(original, _NormalizedOffsets):
+        return [end for _, end in coerced]
+    certified = original.certified_source_ends
+    completed = original.completed_original_ends
+    if (tuple(coerced) != original.original_spans or len(certified) != len(coerced)
+            or len(completed) != len(coerced)):
+        raise OffsetAlignmentError("normalized offset metadata no longer matches original spans")
+    previous_completed = previous_certified = 0
+    try:
+        length = _integer(original.original_length)
+        if length < 0 or any(end > length for _, end in coerced):
+            raise OffsetAlignmentError("normalized original length is inconsistent with spans")
+        for certificate, anchor in zip(certified, completed):
+            anchor = _integer(anchor)
+            if not previous_completed <= anchor <= length:
+                raise OffsetAlignmentError("normalized completed boundaries must be monotone and in range")
+            if certificate is not None:
+                certificate = _integer(certificate)
+                if not previous_certified <= certificate == anchor:
+                    raise OffsetAlignmentError("normalized certified boundary must equal the completed anchor")
+                previous_certified = certificate
+            previous_completed = anchor
+    except (TypeError, ValueError) as exc:
+        raise OffsetAlignmentError("malformed normalized boundary metadata") from exc
+    return list(certified if source else completed)
+
+
+def _integer(value: Any) -> int:
+    """Reject truncation/coercion of malformed token IDs and character offsets."""
+    if isinstance(value, bool):
+        raise TypeError("boolean is not a token ID or character offset")
+    return operator.index(value)
 
 
 def _tekken_raw_tokenizer(tokenizer: Any) -> Any | None:
@@ -194,7 +325,7 @@ def _coerce_offsets(
     offsets: Sequence[tuple[int, int]], name: str
 ) -> list[tuple[int, int]]:
     try:
-        out = [(int(start), int(end)) for start, end in offsets]
+        out = [(_integer(start), _integer(end)) for start, end in offsets]
     except (TypeError, ValueError) as exc:
         raise OffsetAlignmentError(f"{name} must contain (start, end) pairs") from exc
     previous_start = previous_end = 0

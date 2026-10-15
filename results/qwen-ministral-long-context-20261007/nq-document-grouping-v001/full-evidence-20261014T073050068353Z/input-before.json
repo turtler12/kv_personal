@@ -1,0 +1,29 @@
+{
+  "files": {
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/audit.sqlite": {
+      "sha256": "502b58dee33065f8478371d350ed6cce43e16c1bd3b1fa8aef9b9d38349e0105",
+      "size_bytes": 1299881984
+    },
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/terminal-status.json": {
+      "sha256": "3c8ec38611a8957d2fcb905e13d28c256643609e6c08b63385e93960447c9548",
+      "size_bytes": 453
+    },
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/audit-policy.json": {
+      "sha256": "fc306bf3482f8dd5188d7b39aed58a607504069907c0a1a3f478b952a3ed3d69",
+      "size_bytes": 6538
+    },
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/prefix-feasibility.json": {
+      "sha256": "fbf8500bcbc253ebb9b93846053a83c8b6cb62d73ac65e5eefc0ed3499041bb0",
+      "size_bytes": 2328459
+    },
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/dataset-object-manifest.json": {
+      "sha256": "e310dac77d0aeb5c7e3dd5de0779c83ed04adc95be2900090040ebce718485c2",
+      "size_bytes": 4776
+    }
+  },
+  "sqlite_sidecars_absent": {
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/audit.sqlite-journal": false,
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/audit.sqlite-wal": false,
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001/audit.sqlite-shm": false
+  }
+}

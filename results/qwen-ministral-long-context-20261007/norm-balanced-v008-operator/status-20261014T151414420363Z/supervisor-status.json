@@ -1,0 +1,26 @@
+{
+  "stage": "running",
+  "supervisor_pid": 86024,
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/operate_norm_balanced_v008_training_lily.py",
+    "_worker",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z",
+    "--stage",
+    "train",
+    "--deployment-sha256",
+    "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+    "--operator-sha256",
+    "905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52",
+    "--preflight-directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z"
+  ],
+  "mode": "gpu",
+  "hard_wall_seconds": 7200,
+  "max_group_rss_bytes": 68719476736,
+  "started": 1791990191.2210822,
+  "worker_pid": 86025,
+  "worker_pgid": 86025
+}

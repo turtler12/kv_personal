@@ -1,0 +1,1343 @@
+{
+  "retrieved_at_utc": "2026-10-14T03:32:06.697344+00:00",
+  "url": "https://huggingface.co/api/datasets/google-research-datasets/natural_questions",
+  "returncode": 0,
+  "stderr": "",
+  "bytes": 21082,
+  "sha256": "8dbab0e41b435e2f79a7bff4d4c45d17106b8d698abe5754a8566fb351250e6b",
+  "response": {
+    "_id": "621ffdd236468d709f181ee4",
+    "id": "google-research-datasets/natural_questions",
+    "author": "google-research-datasets",
+    "sha": "e8103d566bef4154c2c12b17c6095ec5275840cc",
+    "lastModified": "2024-03-11T16:19:34.000Z",
+    "private": false,
+    "gated": false,
+    "disabled": false,
+    "tags": [
+      "task_categories:question-answering",
+      "task_ids:open-domain-qa",
+      "annotations_creators:no-annotation",
+      "language_creators:crowdsourced",
+      "multilinguality:monolingual",
+      "source_datasets:original",
+      "language:en",
+      "license:cc-by-sa-3.0",
+      "size_categories:10K<n<100K",
+      "format:parquet",
+      "modality:text",
+      "library:datasets",
+      "library:dask",
+      "library:mlcroissant",
+      "library:polars",
+      "region:us"
+    ],
+    "description": "\n\t\n\t\t\n\t\n\t\n\t\tDataset Card for Natural Questions\n\t\n\n\n\t\n\t\t\n\t\n\t\n\t\tDataset Summary\n\t\n\nThe NQ corpus contains questions from real users, and it requires QA systems to\nread and comprehend an entire Wikipedia article that may or may not contain the\nanswer to the question. The inclusion of real user questions, and the\nrequirement that solutions should read an entire page to find the answer, cause\nNQ to be a more realistic and challenging task than prior QA datasets.\n\n\t\n\t\t\n\t\n\t\n\t\tSupported Tasks and\u2026 See the full description on the dataset page: https://huggingface.co/datasets/google-research-datasets/natural_questions.",
+    "paperswithcode_id": "natural-questions",
+    "downloads": 13739,
+    "likes": 128,
+    "cardData": {
+      "annotations_creators": [
+        "no-annotation"
+      ],
+      "language_creators": [
+        "crowdsourced"
+      ],
+      "language": [
+        "en"
+      ],
+      "license": [
+        "cc-by-sa-3.0"
+      ],
+      "multilinguality": [
+        "monolingual"
+      ],
+      "size_categories": [
+        "100K<n<1M"
+      ],
+      "source_datasets": [
+        "original"
+      ],
+      "task_categories": [
+        "question-answering"
+      ],
+      "task_ids": [
+        "open-domain-qa"
+      ],
+      "paperswithcode_id": "natural-questions",
+      "pretty_name": "Natural Questions",
+      "dataset_info": [
+        {
+          "config_name": "default",
+          "features": [
+            {
+              "name": "id",
+              "dtype": "string"
+            },
+            {
+              "name": "document",
+              "struct": [
+                {
+                  "name": "html",
+                  "dtype": "string"
+                },
+                {
+                  "name": "title",
+                  "dtype": "string"
+                },
+                {
+                  "name": "tokens",
+                  "sequence": [
+                    {
+                      "name": "end_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "is_html",
+                      "dtype": "bool"
+                    },
+                    {
+                      "name": "start_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "token",
+                      "dtype": "string"
+                    }
+                  ]
+                },
+                {
+                  "name": "url",
+                  "dtype": "string"
+                }
+              ]
+            },
+            {
+              "name": "question",
+              "struct": [
+                {
+                  "name": "text",
+                  "dtype": "string"
+                },
+                {
+                  "name": "tokens",
+                  "sequence": "string"
+                }
+              ]
+            },
+            {
+              "name": "long_answer_candidates",
+              "sequence": [
+                {
+                  "name": "end_byte",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "end_token",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "start_byte",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "start_token",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "top_level",
+                  "dtype": "bool"
+                }
+              ]
+            },
+            {
+              "name": "annotations",
+              "sequence": [
+                {
+                  "name": "id",
+                  "dtype": "string"
+                },
+                {
+                  "name": "long_answer",
+                  "struct": [
+                    {
+                      "name": "candidate_index",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "end_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "end_token",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "start_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "start_token",
+                      "dtype": "int64"
+                    }
+                  ]
+                },
+                {
+                  "name": "short_answers",
+                  "sequence": [
+                    {
+                      "name": "end_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "end_token",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "start_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "start_token",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "text",
+                      "dtype": "string"
+                    }
+                  ]
+                },
+                {
+                  "name": "yes_no_answer",
+                  "dtype": {
+                    "class_label": {
+                      "names": {
+                        "0": "NO",
+                        "1": "YES"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "splits": [
+            {
+              "name": "train",
+              "num_bytes": 143039948860,
+              "num_examples": 307373
+            },
+            {
+              "name": "validation",
+              "num_bytes": 3451288641,
+              "num_examples": 7830
+            }
+          ],
+          "download_size": 56843626971,
+          "dataset_size": 146491237501
+        },
+        {
+          "config_name": "dev",
+          "features": [
+            {
+              "name": "id",
+              "dtype": "string"
+            },
+            {
+              "name": "document",
+              "struct": [
+                {
+                  "name": "title",
+                  "dtype": "string"
+                },
+                {
+                  "name": "url",
+                  "dtype": "string"
+                },
+                {
+                  "name": "html",
+                  "dtype": "string"
+                },
+                {
+                  "name": "tokens",
+                  "sequence": [
+                    {
+                      "name": "token",
+                      "dtype": "string"
+                    },
+                    {
+                      "name": "is_html",
+                      "dtype": "bool"
+                    },
+                    {
+                      "name": "start_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "end_byte",
+                      "dtype": "int64"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "question",
+              "struct": [
+                {
+                  "name": "text",
+                  "dtype": "string"
+                },
+                {
+                  "name": "tokens",
+                  "sequence": "string"
+                }
+              ]
+            },
+            {
+              "name": "long_answer_candidates",
+              "sequence": [
+                {
+                  "name": "start_token",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "end_token",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "start_byte",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "end_byte",
+                  "dtype": "int64"
+                },
+                {
+                  "name": "top_level",
+                  "dtype": "bool"
+                }
+              ]
+            },
+            {
+              "name": "annotations",
+              "sequence": [
+                {
+                  "name": "id",
+                  "dtype": "string"
+                },
+                {
+                  "name": "long_answer",
+                  "struct": [
+                    {
+                      "name": "start_token",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "end_token",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "start_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "end_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "candidate_index",
+                      "dtype": "int64"
+                    }
+                  ]
+                },
+                {
+                  "name": "short_answers",
+                  "sequence": [
+                    {
+                      "name": "start_token",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "end_token",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "start_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "end_byte",
+                      "dtype": "int64"
+                    },
+                    {
+                      "name": "text",
+                      "dtype": "string"
+                    }
+                  ]
+                },
+                {
+                  "name": "yes_no_answer",
+                  "dtype": {
+                    "class_label": {
+                      "names": {
+                        "0": "NO",
+                        "1": "YES"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "splits": [
+            {
+              "name": "validation",
+              "num_bytes": 3451288639,
+              "num_examples": 7830
+            }
+          ],
+          "download_size": 1337126358,
+          "dataset_size": 3451288639
+        }
+      ],
+      "configs": [
+        {
+          "config_name": "default",
+          "data_files": [
+            {
+              "split": "train",
+              "path": "default/train-*"
+            },
+            {
+              "split": "validation",
+              "path": "default/validation-*"
+            }
+          ]
+        },
+        {
+          "config_name": "dev",
+          "data_files": [
+            {
+              "split": "validation",
+              "path": "dev/validation-*"
+            }
+          ]
+        }
+      ]
+    },
+    "siblings": [
+      {
+        "rfilename": ".gitattributes"
+      },
+      {
+        "rfilename": "README.md"
+      },
+      {
+        "rfilename": "default/train-00000-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00001-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00002-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00003-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00004-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00005-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00006-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00007-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00008-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00009-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00010-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00011-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00012-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00013-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00014-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00015-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00016-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00017-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00018-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00019-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00020-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00021-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00022-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00023-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00024-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00025-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00026-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00027-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00028-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00029-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00030-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00031-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00032-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00033-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00034-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00035-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00036-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00037-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00038-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00039-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00040-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00041-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00042-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00043-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00044-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00045-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00046-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00047-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00048-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00049-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00050-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00051-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00052-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00053-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00054-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00055-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00056-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00057-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00058-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00059-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00060-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00061-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00062-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00063-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00064-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00065-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00066-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00067-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00068-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00069-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00070-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00071-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00072-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00073-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00074-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00075-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00076-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00077-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00078-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00079-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00080-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00081-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00082-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00083-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00084-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00085-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00086-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00087-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00088-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00089-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00090-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00091-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00092-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00093-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00094-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00095-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00096-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00097-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00098-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00099-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00100-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00101-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00102-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00103-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00104-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00105-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00106-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00107-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00108-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00109-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00110-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00111-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00112-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00113-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00114-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00115-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00116-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00117-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00118-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00119-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00120-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00121-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00122-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00123-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00124-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00125-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00126-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00127-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00128-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00129-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00130-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00131-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00132-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00133-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00134-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00135-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00136-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00137-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00138-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00139-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00140-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00141-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00142-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00143-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00144-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00145-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00146-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00147-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00148-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00149-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00150-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00151-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00152-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00153-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00154-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00155-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00156-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00157-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00158-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00159-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00160-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00161-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00162-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00163-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00164-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00165-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00166-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00167-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00168-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00169-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00170-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00171-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00172-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00173-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00174-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00175-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00176-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00177-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00178-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00179-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00180-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00181-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00182-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00183-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00184-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00185-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00186-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00187-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00188-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00189-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00190-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00191-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00192-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00193-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00194-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00195-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00196-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00197-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00198-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00199-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00200-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00201-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00202-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00203-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00204-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00205-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00206-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00207-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00208-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00209-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00210-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00211-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00212-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00213-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00214-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00215-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00216-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00217-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00218-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00219-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00220-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00221-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00222-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00223-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00224-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00225-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00226-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00227-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00228-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00229-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00230-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00231-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00232-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00233-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00234-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00235-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00236-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00237-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00238-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00239-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00240-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00241-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00242-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00243-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00244-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00245-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00246-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00247-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00248-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00249-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00250-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00251-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00252-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00253-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00254-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00255-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00256-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00257-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00258-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00259-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00260-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00261-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00262-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00263-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00264-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00265-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00266-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00267-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00268-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00269-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00270-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00271-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00272-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00273-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00274-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00275-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00276-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00277-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00278-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00279-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00280-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00281-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00282-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00283-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00284-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00285-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/train-00286-of-00287.parquet"
+      },
+      {
+        "rfilename": "default/validation-00000-of-00007.parquet"
+      },
+      {
+        "rfilename": "default/validation-00001-of-00007.parquet"
+      },
+      {
+        "rfilename": "default/validation-00002-of-00007.parquet"
+      },
+      {
+        "rfilename": "default/validation-00003-of-00007.parquet"
+      },
+      {
+        "rfilename": "default/validation-00004-of-00007.parquet"
+      },
+      {
+        "rfilename": "default/validation-00005-of-00007.parquet"
+      },
+      {
+        "rfilename": "default/validation-00006-of-00007.parquet"
+      },
+      {
+        "rfilename": "dev/validation-00000-of-00007.parquet"
+      },
+      {
+        "rfilename": "dev/validation-00001-of-00007.parquet"
+      },
+      {
+        "rfilename": "dev/validation-00002-of-00007.parquet"
+      },
+      {
+        "rfilename": "dev/validation-00003-of-00007.parquet"
+      },
+      {
+        "rfilename": "dev/validation-00004-of-00007.parquet"
+      },
+      {
+        "rfilename": "dev/validation-00005-of-00007.parquet"
+      },
+      {
+        "rfilename": "dev/validation-00006-of-00007.parquet"
+      }
+    ],
+    "createdAt": "2022-03-02T23:29:22.000Z",
+    "usedStorage": 70475373980
+  }
+}

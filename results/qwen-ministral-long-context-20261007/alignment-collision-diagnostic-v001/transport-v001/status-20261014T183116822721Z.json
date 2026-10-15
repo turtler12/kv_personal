@@ -1,0 +1,58 @@
+{
+  "action": "status",
+  "stamp": "20261014T183116822721Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z",
+    "time": "2026-10-14T18:31:18.037720+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "2167a91771d661a9ae81a8db1ce62a766d8a0c59ba39ae4552d1b570d3e25f88",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183116822721Z/launch-receipt.json"
+      },
+      "result/derivation.json": {
+        "sha256": "1764814dbbcbea3fe74f9b0336a07ded2804f4806d93d1650c5dd204ec0f54b3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183116822721Z/result/derivation.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "7961d6888e3e58458afff9c8a7aeb7cb66e0529bb0ac36228995594c1e613e05",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183116822721Z/result/worker-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "9f82b8532f900fdbe6a207272d58ed1813dcb69817a87f7b2565bc2fc9395782",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v001/status-20261014T183116822721Z/supervisor-status.json"
+      }
+    },
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 88559,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py",
+        "_worker",
+        "--deployment-sha256",
+        "925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1",
+        "--stage",
+        "cpu-preflight",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 600,
+      "max_group_rss_bytes": 8589934592,
+      "started": 1792002532.5045915,
+      "worker_pid": 88560,
+      "worker_pgid": 88560,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 1052442624,
+      "elapsed_seconds": 66.81986933399457,
+      "scientific_success": false
+    },
+    "worker.log": "{\"status\": \"completed\", \"stage\": \"cpu-preflight\", \"deployment_sha256\": \"925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1\", \"prior_deployment_sha256\": \"0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec\", \"binding_sha256\": \"0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939\", \"models_loaded\": false, \"source_weights_loaded\": false, \"started\": 1792002532.534164, \"derivation_sha256\": \"1764814dbbcbea3fe74f9b0336a07ded2804f4806d93d1650c5dd204ec0f54b3\", \"cuda_initialized\": false, \"finished\": 1792002598.4539766, \"scientific_transfer_success\": false, \"training_updates\": 0, \"final_evaluated\": false}\n",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 88559, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py\", \"_worker\", \"--deployment-sha256\", \"925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1\", \"--stage\", \"cpu-preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z\"], \"mode\": \"cpu-preflight\", \"hard_wall_seconds\": 600, \"max_group_rss_bytes\": 8589934592, \"started\": 1792002532.5045915, \"worker_pid\": 88560, \"worker_pgid\": 88560, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 1052442624, \"elapsed_seconds\": 66.81986933399457, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

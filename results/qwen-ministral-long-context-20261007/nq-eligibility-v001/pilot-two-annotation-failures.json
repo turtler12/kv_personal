@@ -1,0 +1,283 @@
+[
+  {
+    "ordinal": 13,
+    "id": "1318031841813121387",
+    "title": "That '70s Show",
+    "annotations": [
+      {
+        "id": "3104143745229310672",
+        "yes_no": -1,
+        "long": {
+          "start_token": 165,
+          "end_token": 207,
+          "start_byte": 57969,
+          "end_byte": 58353,
+          "candidate_index": 14
+        },
+        "shorts": [
+          {
+            "start_token": 187,
+            "end_token": 193,
+            "start_byte": 58207,
+            "end_byte": 58234,
+            "text": "Todd Griffin (season 1)"
+          },
+          {
+            "start_token": 195,
+            "end_token": 203,
+            "start_byte": 58292,
+            "end_byte": 58323,
+            "text": "Cheap Trick (seasons 2\u20138)"
+          }
+        ],
+        "ordered": true,
+        "contained": true
+      },
+      {
+        "id": "10623568277202343600",
+        "yes_no": -1,
+        "long": {
+          "start_token": 4022,
+          "end_token": 4113,
+          "start_byte": 96167,
+          "end_byte": 96892,
+          "candidate_index": 79
+        },
+        "shorts": [
+          {
+            "start_token": 4045,
+            "end_token": 4047,
+            "start_byte": 96323,
+            "end_byte": 96335,
+            "text": "Todd Griffin"
+          },
+          {
+            "start_token": 4074,
+            "end_token": 4076,
+            "start_byte": 96521,
+            "end_byte": 96532,
+            "text": "Cheap Trick"
+          },
+          {
+            "start_token": 4023,
+            "end_token": 4025,
+            "start_byte": 96170,
+            "end_byte": 96178,
+            "text": "Big Star"
+          }
+        ],
+        "ordered": false,
+        "contained": true
+      },
+      {
+        "id": "2331727862751997909",
+        "yes_no": -1,
+        "long": {
+          "start_token": 4022,
+          "end_token": 4113,
+          "start_byte": 96167,
+          "end_byte": 96892,
+          "candidate_index": 79
+        },
+        "shorts": [],
+        "ordered": true,
+        "contained": true
+      },
+      {
+        "id": "9309577804994942930",
+        "yes_no": -1,
+        "long": {
+          "start_token": 18,
+          "end_token": 428,
+          "start_byte": 54816,
+          "end_byte": 61348,
+          "candidate_index": 0
+        },
+        "shorts": [
+          {
+            "start_token": 187,
+            "end_token": 193,
+            "start_byte": 58207,
+            "end_byte": 58234,
+            "text": "Todd Griffin (season 1)"
+          },
+          {
+            "start_token": 195,
+            "end_token": 203,
+            "start_byte": 58292,
+            "end_byte": 58323,
+            "text": "Cheap Trick (seasons 2\u20138)"
+          }
+        ],
+        "ordered": true,
+        "contained": true
+      },
+      {
+        "id": "10505113447527463187",
+        "yes_no": -1,
+        "long": {
+          "start_token": 4022,
+          "end_token": 4113,
+          "start_byte": 96167,
+          "end_byte": 96892,
+          "candidate_index": 79
+        },
+        "shorts": [
+          {
+            "start_token": 4045,
+            "end_token": 4047,
+            "start_byte": 96323,
+            "end_byte": 96335,
+            "text": "Todd Griffin"
+          },
+          {
+            "start_token": 4074,
+            "end_token": 4076,
+            "start_byte": 96521,
+            "end_byte": 96532,
+            "text": "Cheap Trick"
+          }
+        ],
+        "ordered": true,
+        "contained": true
+      }
+    ]
+  },
+  {
+    "ordinal": 39,
+    "id": "-4135209844918483842",
+    "title": "List of flag bearers for the United States at the Olympics",
+    "annotations": [
+      {
+        "id": "15039480226285413500",
+        "yes_no": -1,
+        "long": {
+          "start_token": 1903,
+          "end_token": 3780,
+          "start_byte": 88637,
+          "end_byte": 122191,
+          "candidate_index": 35
+        },
+        "shorts": [
+          {
+            "start_token": 2069,
+            "end_token": 2071,
+            "start_byte": 91847,
+            "end_byte": 91856,
+            "text": "Julie Chu"
+          },
+          {
+            "start_token": 2098,
+            "end_token": 2100,
+            "start_byte": 92359,
+            "end_byte": 92371,
+            "text": "Todd Lodwick"
+          }
+        ],
+        "ordered": true,
+        "contained": true
+      },
+      {
+        "id": "9867198517293924574",
+        "yes_no": -1,
+        "long": {
+          "start_token": 1903,
+          "end_token": 3780,
+          "start_byte": 88637,
+          "end_byte": 122191,
+          "candidate_index": 35
+        },
+        "shorts": [
+          {
+            "start_token": 2069,
+            "end_token": 2071,
+            "start_byte": 91847,
+            "end_byte": 91856,
+            "text": "Julie Chu"
+          },
+          {
+            "start_token": 2098,
+            "end_token": 2100,
+            "start_byte": 92359,
+            "end_byte": 92371,
+            "text": "Todd Lodwick"
+          }
+        ],
+        "ordered": true,
+        "contained": true
+      },
+      {
+        "id": "6820705180784797588",
+        "yes_no": -1,
+        "long": {
+          "start_token": 1903,
+          "end_token": 3780,
+          "start_byte": 88637,
+          "end_byte": 122191,
+          "candidate_index": 35
+        },
+        "shorts": [
+          {
+            "start_token": 2069,
+            "end_token": 2071,
+            "start_byte": 91847,
+            "end_byte": 91856,
+            "text": "Julie Chu"
+          },
+          {
+            "start_token": 2098,
+            "end_token": 2100,
+            "start_byte": 92359,
+            "end_byte": 92371,
+            "text": "Todd Lodwick"
+          }
+        ],
+        "ordered": true,
+        "contained": true
+      },
+      {
+        "id": "6984686779549982061",
+        "yes_no": -1,
+        "long": {
+          "start_token": 1903,
+          "end_token": 3780,
+          "start_byte": 88637,
+          "end_byte": 122191,
+          "candidate_index": 35
+        },
+        "shorts": [],
+        "ordered": true,
+        "contained": true
+      },
+      {
+        "id": "9898658608633570720",
+        "yes_no": -1,
+        "long": {
+          "start_token": 1903,
+          "end_token": 3780,
+          "start_byte": 88637,
+          "end_byte": 122191,
+          "candidate_index": 35
+        },
+        "shorts": [
+          {
+            "start_token": 2098,
+            "end_token": 2100,
+            "start_byte": 92359,
+            "end_byte": 92371,
+            "text": "Todd Lodwick"
+          },
+          {
+            "start_token": 2069,
+            "end_token": 2071,
+            "start_byte": 91847,
+            "end_byte": 91856,
+            "text": "Julie Chu"
+          }
+        ],
+        "ordered": false,
+        "contained": true
+      }
+    ]
+  }
+]

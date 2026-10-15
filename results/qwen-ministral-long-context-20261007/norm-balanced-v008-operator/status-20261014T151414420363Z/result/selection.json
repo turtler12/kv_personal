@@ -1,0 +1,7 @@
+{
+  "policy": "fixed-endpoint",
+  "selected_step": 128,
+  "checkpoint": "step-00128.pt",
+  "final_set_used": false,
+  "dev_outcomes_used_for_selection": false
+}

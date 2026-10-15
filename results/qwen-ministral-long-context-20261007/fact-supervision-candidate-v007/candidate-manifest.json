@@ -1,0 +1,86 @@
+{
+  "candidate": "fact-supervision-candidate-v007",
+  "prepared_at": "2026-10-14T03:34:12.558753+00:00",
+  "status": "local_candidate_only_not_deployed",
+  "base_version": "src-v006",
+  "base_archive": "results/qwen-ministral-long-context-20261007/deployment-bundles/src-v006-lily.tar.gz",
+  "base_archive_sha256": "fa4c273e40dfb13de37d991781d8cac48e0210daeaa82e51423cc9af2671314e",
+  "base_files": {
+    "experiment.py": "4c0198735b97aa9535a6d06ca0bfd64107dd04fa946c47a8328fc410aa167993",
+    "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+    "tokenization.py": "ac145c0598b6a6b8323001cd411df996e7fb74f89338399a32fc5335351f4412",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b",
+    "run_stage.py": "a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670"
+  },
+  "files": {
+    "experiment.py": "14eb3c7516777b77bf5cf9a76a16a12f408def0aab64d98f90c377e7e0e2eb76",
+    "modeling.py": "2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905",
+    "tokenization.py": "ac145c0598b6a6b8323001cd411df996e7fb74f89338399a32fc5335351f4412",
+    "chat_protocol.py": "5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7",
+    "data.py": "1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee",
+    "natural_data.py": "3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b",
+    "run_stage.py": "a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670"
+  },
+  "changed_payload_files": [
+    "experiment.py"
+  ],
+  "test_file_sha256": "6dd59f4e01605f513bbb99d9d6499d5987bd7fdbf4620ce7924f713824e082aa",
+  "diff_sha256": "65c7b3fd07df66dc4810295b4a4078c0a345f9b6e3b8a2434253f2c06bd85702",
+  "validation": {
+    "focused_tests": {
+      "passed": 48,
+      "skipped": 0,
+      "failed": 0,
+      "seconds": 2.41,
+      "command": "CUDA_VISIBLE_DEVICES='' research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/fact-supervision-candidate-v007/test_fact_supervision.py"
+    },
+    "py_compile": "passed, all eight candidate Python files",
+    "ruff": "passed with pre-existing experiment.py F401 ignored; independent before/after full Ruff diagnostics identical",
+    "pre_existing_ruff_diagnostics": [
+      [
+        "F401",
+        "`modeling.raw_to` imported but unused"
+      ]
+    ],
+    "archive_and_seven_base_hashes_verified": true,
+    "six_other_payload_files_byte_identical": true,
+    "scientific_core_AST_comparison": "passed; unmodified inference/model methods and training objective/optimizer/clipping/selection calls"
+  },
+  "treatment": {
+    "policy": "fact-mixed",
+    "uniform_positions": 64,
+    "fact_positions": 64,
+    "total_positions": 128,
+    "cache_loss_coefficient": 0.05,
+    "fact_quota_policy": "equal across declared facts, remainder in declared fact order",
+    "within_fact_policy": "include full-prefix tokens whose spans overlap the fact, including partial Unicode byte tokens; cover endpoints when subsampling; balance deterministic repetitions when quota >= eligible token count",
+    "prologue_excluded": true,
+    "training_only": true,
+    "natural_training_disallowed": true,
+    "logging": "training row cache_supervision contains exact absolute positions, policy, each fact character bounds and eligible positions, quotas, repeated counts"
+  },
+  "control": {
+    "policy": "uniform",
+    "default": true,
+    "sampler": "original torch.linspace(front_length, target_prefix_length - 1, steps=128, device=cuda:1).long() unchanged"
+  },
+  "fresh_dev": {
+    "flag": "--evaluation-start-index",
+    "default": 0,
+    "nonzero_restriction": "phase=evaluate and split=dev only",
+    "planned_start": 12,
+    "planned_cases_per_budget": 24,
+    "resulting_indices_inclusive": [
+      12,
+      35
+    ],
+    "training_checkpoint_selection_panel": "unchanged indices 0\u201311; existing 2K/16K/32K budgets",
+    "timing": "first eight cases in each requested panel"
+  },
+  "deployment_performed": false,
+  "gpu_work_performed": false,
+  "checkpoint_accessed": false,
+  "new_archive_created": false
+}

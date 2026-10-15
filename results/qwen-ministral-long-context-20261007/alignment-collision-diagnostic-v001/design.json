@@ -1,0 +1,91 @@
+{
+  "version": "alignment-collision-diagnostic-v001",
+  "preregistered_at": "2026-10-14T18:16:06.400952+00:00",
+  "plan_sha256": "2ef028ff0e0b463518acbe8783ad775fdbcd7ad106e47b7cab3b75951f13ea6c",
+  "case_file_sha256": "33c0257196bfe773d3203f9f47e91ccc602e80f1746eab6ceb992ad4e89f198f",
+  "remote_case_file": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z/result/dev-cases.jsonl",
+  "cases": [
+    {
+      "id": "dev-b16384-lookup-00036-E29572684E",
+      "budget": 16384,
+      "task": "lookup",
+      "case_sha256": "57b0408652b3f0a91a213a35a43d017463f4811f7716ff1730c113d8e271f9b8"
+    },
+    {
+      "id": "dev-b16384-composition-00037-B06FDCCDC6",
+      "budget": 16384,
+      "task": "composition",
+      "case_sha256": "1eda0432b2feba26c7cea00292f301be97398680306415e8b45f5cc330b503a3"
+    },
+    {
+      "id": "dev-b16384-prose-00038-43837C78A6",
+      "budget": 16384,
+      "task": "prose",
+      "case_sha256": "46ce78f7091596968393ebf71469e11c96e5f4080d0a309b73c854e928872360"
+    },
+    {
+      "id": "dev-b16384-lookup-00039-C7FF7F4386",
+      "budget": 16384,
+      "task": "lookup",
+      "case_sha256": "76c5c6f9ed979f2aedf09e5d010eef7f967e5fad564e665b5815b963411b25cf"
+    },
+    {
+      "id": "dev-b16384-composition-00040-77DEB65961",
+      "budget": 16384,
+      "task": "composition",
+      "case_sha256": "bd60ca2d2695883b5723163562d78adb9fd86ff3d6337b03c303c58fbb065069"
+    },
+    {
+      "id": "dev-b16384-prose-00041-5DC84E443C",
+      "budget": 16384,
+      "task": "prose",
+      "case_sha256": "7a9937112c9fe08832ed5902fbe09d18f50769c9d67c2ba88be09f064481047f"
+    },
+    {
+      "id": "dev-b32768-lookup-00036-433ABAE0E9",
+      "budget": 32768,
+      "task": "lookup",
+      "case_sha256": "37ac86707744ba80f8745f72a167c0d20d4ab1c924042c54f1facfcaf911e61e"
+    },
+    {
+      "id": "dev-b32768-composition-00037-759C3BF45D",
+      "budget": 32768,
+      "task": "composition",
+      "case_sha256": "4ff2da12b322e35af208727619343f3de478a65fde1809726f43269f07903b4e"
+    },
+    {
+      "id": "dev-b32768-prose-00038-8BF1F4CB60",
+      "budget": 32768,
+      "task": "prose",
+      "case_sha256": "e090381db2c7174e1057ed91317fadcb87a6724dcb7de077262ab09d3241e2f7"
+    },
+    {
+      "id": "dev-b32768-lookup-00039-DB8596F23A",
+      "budget": 32768,
+      "task": "lookup",
+      "case_sha256": "6366aeecc7f87a48e5bb2ae47cb2c2dae6e0a10a5b566d10ee8042ab4caf2b0c"
+    },
+    {
+      "id": "dev-b32768-composition-00040-D617794351",
+      "budget": 32768,
+      "task": "composition",
+      "case_sha256": "5b86affeab5482fedfdf2c8ae72a4d8f51e85618d90dbb869b59e962b0a613c6"
+    },
+    {
+      "id": "dev-b32768-prose-00041-AF40440C28",
+      "budget": 32768,
+      "task": "prose",
+      "case_sha256": "8010c5c4b0b9dab3761ac45e19b1b6d30e3e08966a181d87d54a562b5b2e428c"
+    }
+  ],
+  "repeats": 2,
+  "max_new_tokens": 64,
+  "arms": [
+    "full-native",
+    "reconstructed-native",
+    "collision-projected-native"
+  ],
+  "source_model_loaded": false,
+  "training_updates": 0,
+  "final_evaluated": false
+}

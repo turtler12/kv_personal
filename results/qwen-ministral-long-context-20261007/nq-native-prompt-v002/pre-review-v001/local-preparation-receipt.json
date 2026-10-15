@@ -1,0 +1,24 @@
+{
+  "created_at": "2026-10-14T15:38:25.976687+00:00",
+  "status": "local_preparation_complete_real_tokenizer_preflight_pending",
+  "files": {
+    "prompt_variant.py": "265db460765b84e7888a58baef9a2163c8ea0db750d4a8c5eefe54dc14581f17",
+    "test_prompt_variant.py": "a5b48223de65bdc17af5d6cbd19f08d8e2e9b9dd5d17d0192257b49d2842f710",
+    "READINESS.md": "87a786aa2f9065fecf74b2367be1e5e96fedbead5a3a7057beb66092fc2bd931",
+    "prompt.txt": "e91bac9fd81af03f617555b814520e46221037dcd8613fdfd5b21d7da72c3cd9",
+    "preregistered.json": "9d0f9d49db29cf38671d4be24892966bcca9294ecb4695d0b12e59ab069551e0"
+  },
+  "validation": {
+    "combined_tests": 60,
+    "result": "passed",
+    "seconds": 14.95,
+    "py_compile": "passed",
+    "real_tokenizers_used": false,
+    "model_weights_loaded": false,
+    "gpu_used": false,
+    "remote_actions": false,
+    "final_outcomes_used": false
+  },
+  "independent_review_complete": false,
+  "approved_for_gpu": false
+}

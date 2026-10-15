@@ -1,0 +1,29 @@
+{
+  "at": "2026-10-14T10:02:54.881653+00:00",
+  "candidate_manifest_sha256": "1286ed08c46715db8300599fc3d041bc89a26c63ea184dfadca8d5db37911824",
+  "independent_reviewer": "/root/qwen64_readiness",
+  "verdict": "pass-for-bounded-real-runtime-preflight",
+  "targeted_cpu_tests_passed": 48,
+  "filesystem_full_loop_fixtures_deselected": 4,
+  "author_full_cpu_tests_passed": 100,
+  "root_all_file_hashes_verified": true,
+  "six_original_payload_files_byte_identical": true,
+  "root_reviewed_exact_diff": true,
+  "verified": [
+    "Actual separate behavior and cache VJPs; detached norm and scalar coefficient.",
+    "Zero/nonfinite/disconnected/unexpected-unused gradients fail explicitly.",
+    "Probe gradients released before separate combined backward.",
+    "Mapper, gradient fields and optimizer state checked across probes.",
+    "TRAIN-only formula and fact sampling; unchanged inference path.",
+    "Fixed step128 endpoint; DEV monitoring cannot select checkpoint.",
+    "One throwaway TRAIN188 at32K schedule index1 update; no DEV or checkpoint saved."
+  ],
+  "limits": [
+    "CPU tests do not prove real32K CUDA feasibility.",
+    "Byte hashing of optimizer state adds transfer/time overhead.",
+    "Local Torch2.9.1/Transformers4.57.3 differs from Lily Torch2.9.1+cu128/Transformers5.0; actual runtime preflight is required."
+  ],
+  "gpu_execution_admitted": false,
+  "scientific_success": false,
+  "final_model_outcomes_seen": false
+}

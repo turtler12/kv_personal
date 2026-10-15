@@ -1,0 +1,37 @@
+{
+  "action": "deploy",
+  "stamp": "20261014T172007085057Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "deployed": true,
+    "staging": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prompt-v002-deploy-20261014T172007085057Z",
+    "manifest": {
+      "version": "nq-native-prompt-v002-deployment-v002",
+      "host": "ubuntu@68.209.73.165",
+      "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002",
+      "files": {
+        "NQ-PROMPT-V002-DEVELOPMENT-PLAN.md": "80c568af6a0180111dc38f172fcaaa17352d5555cefe7dffa26f4a62a08fb27a",
+        "nq-native-candidate-v001/contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+        "nq-native-candidate-v001/harness.py": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+        "nq-native-prompt-v002/prompt_variant.py": "e9436c223342b82e569830a7917f6bc15b39f13b392f848eed65d9817fca7063",
+        "nq-native-prompt-v002/prompt.txt": "e91bac9fd81af03f617555b814520e46221037dcd8613fdfd5b21d7da72c3cd9",
+        "operate_prompt_lily.py": "8fe4c4404e1af88099c866d6acc90c64d1f776bb37f694f4872232d94afa091c"
+      },
+      "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+      "native_operator_sha256": "536752d46f51f3ec04d07c1f96b47f85b3001eb02e74b4495254183579fbfbbb",
+      "binding_path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+      "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+      "limits": {
+        "cpu-preflight": [
+          600,
+          8589934592
+        ],
+        "gpu": [
+          2700,
+          68719476736
+        ]
+      }
+    }
+  }
+}

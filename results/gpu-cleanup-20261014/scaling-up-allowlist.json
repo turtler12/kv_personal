@@ -1,0 +1,28 @@
+{
+  "host": "82-70-210-241",
+  "paths": [
+    "/home/ubuntu/cross-family-long-context-training-20261009",
+    "/home/ubuntu/.cache",
+    "/home/ubuntu/.nv",
+    "/home/ubuntu/.keras",
+    "/tmp/onetriangle-gpu-2.lock",
+    "/tmp/onetriangle-gpu-7.lock",
+    "/tmp/onetriangle-gpu-0.lock",
+    "/tmp/onetriangle-gpu-6.lock",
+    "/tmp/onetriangle-gpu-4.lock",
+    "/tmp/tmpwqyo707t",
+    "/tmp/onetriangle-gpu-5.lock",
+    "/tmp/onetriangle-gpu-1.lock",
+    "/tmp/onetriangle-gpu-3.lock"
+  ],
+  "unmount": null,
+  "preserve": [
+    "/home/ubuntu/.ssh",
+    "/home/ubuntu/.local/pipx",
+    "/home/ubuntu/.jupyter",
+    "provider services",
+    "OS and NVIDIA/CUDA",
+    "all external filesystem data"
+  ],
+  "authorization": "User authorized full cleanup of seven hosts excluding deepseek; this execution restricted to lily/scaling-up."
+}

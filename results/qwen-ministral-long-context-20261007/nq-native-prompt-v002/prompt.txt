@@ -1,0 +1,7 @@
+
+
+Question: {question}
+Return a bare JSON object without Markdown, code fences, or explanation. Use the shortest complete answer, not a sentence containing it.
+For spans: {"kind":"spans","spans":[{"quote":"exact copied answer","occurrence":0}]}. Copy every required span exactly from the displayed text, beginning and ending at visible-token boundaries. occurrence counts exact boundary-aligned matches from left to right, starting at 0.
+For yes/no: {"kind":"yes_no","answer":"YES"} or {"kind":"yes_no","answer":"NO"}.
+If unsupported: {"kind":"abstain"}.

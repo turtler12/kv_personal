@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-14T17:22:46.898244+00:00",
+  "status": "all48-real-tokenizer-fit-passed",
+  "evidence": "results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T172202543345Z",
+  "derivation_sha256": "ea321a566e957cbb3978c4f1c6d2ef9e4e2851a1d9caa78e9be3f4c173301acd",
+  "ranges": {
+    "16384": {
+      "target_total_range": [
+        16376,
+        16380
+      ],
+      "source_total_range": [
+        16041,
+        17070
+      ]
+    },
+    "32768": {
+      "target_total_range": [
+        29540,
+        32764
+      ],
+      "source_total_range": [
+        29535,
+        34804
+      ]
+    }
+  },
+  "elapsed_seconds": 83.90707868000027,
+  "no_models_or_cuda": true,
+  "direct_local_tokenizer_reexecution": false,
+  "worker_bound_immutable_code_and_assets": true,
+  "scientific_transfer_success": false
+}

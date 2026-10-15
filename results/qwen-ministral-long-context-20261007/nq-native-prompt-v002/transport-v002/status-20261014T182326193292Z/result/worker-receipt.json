@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "stage": "gpu",
+  "deployment_sha256": "5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2",
+  "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "models_loaded": true,
+  "source_weights_loaded": false,
+  "started": 1792001457.7537403,
+  "original_preflight_sha256": "4ec713335a24bc1b92cacab9871303faacb3f17b26c9cc87304d75a8826c6ff5",
+  "derivation_sha256": "ea321a566e957cbb3978c4f1c6d2ef9e4e2851a1d9caa78e9be3f4c173301acd",
+  "native_dev_gates_passed": false,
+  "finished": 1792001949.7304962,
+  "scientific_transfer_success": false
+}

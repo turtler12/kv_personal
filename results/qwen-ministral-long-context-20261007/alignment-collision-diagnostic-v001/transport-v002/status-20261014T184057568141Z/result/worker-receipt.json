@@ -1,0 +1,16 @@
+{
+  "status": "completed",
+  "stage": "cpu-preflight",
+  "deployment_sha256": "1e6b227842a35391c26e54a4c78ddcac7a0ce12dc6b341a429cc034d1dc7fb02",
+  "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "models_loaded": false,
+  "source_weights_loaded": false,
+  "started": 1792003168.45355,
+  "derivation_sha256": "e8d9be792355166c5f1cc5d49761acc875825b4f870fa1950af1ab61c910f725",
+  "cuda_initialized": false,
+  "finished": 1792003234.5978706,
+  "scientific_transfer_success": false,
+  "training_updates": 0,
+  "final_evaluated": false
+}

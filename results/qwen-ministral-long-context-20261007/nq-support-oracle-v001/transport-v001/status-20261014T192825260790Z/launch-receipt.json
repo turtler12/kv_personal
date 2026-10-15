@@ -1,0 +1,33 @@
+{
+  "stage": "supervisor-started",
+  "operation": "cpu-preflight",
+  "attempt": "nq-support-oracle-v001-lily-cpu-preflight-20261014T192322959034Z",
+  "deployment_sha256": "400a70576ce2c8e38afa876e7a0f2e7857970bf3edb17dca409ac651f408cbc8",
+  "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "gold_assisted": true,
+  "benchmark_eligible": false,
+  "training_eligible": false,
+  "headroom_certification_eligible": false,
+  "final_eligible": false,
+  "transfer_success": false,
+  "original_budget_is_provenance_only": true,
+  "long_context_benchmark": false,
+  "selection_uses_model_outcomes": false,
+  "original_gates_changed": false,
+  "cases_dropped": false,
+  "worker_command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/nq-support-oracle-cpu-v001-deployment-v001/operate_oracle_cpu_lily.py",
+    "_worker",
+    "--deployment-sha256",
+    "400a70576ce2c8e38afa876e7a0f2e7857970bf3edb17dca409ac651f408cbc8",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-support-oracle-v001-lily-cpu-preflight-20261014T192322959034Z"
+  ],
+  "limits": [
+    600,
+    8589934592
+  ],
+  "supervisor_pid": 91352
+}

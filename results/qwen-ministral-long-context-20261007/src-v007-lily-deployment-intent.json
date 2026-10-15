@@ -1,0 +1,13 @@
+{
+  "time": "2026-10-14T03:38:05.060224+00:00",
+  "host": "ubuntu@68.209.73.165",
+  "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/src-v007",
+  "archive_sha256": "204a2948560b4d78eb03d9aee535ba255afda4891a3768a129e2f321d45b3aa7",
+  "records": {
+    "fact-supervision-v007-design-preregistered.json": "3d506bfc04177be596521754a59940b3b33128bf1205ab5d028480d6ad744565",
+    "train-joint256-completion-audit.json": "8287549126e68d763ecbabf27718fb0ae1a4e4ed827ce3a4fd1a51f49ab026e9",
+    "FACT-SUPERVISION-ABLATION-PLAN.md": "46f9de0e3e69624f37ae7514ee930a789545c562b349f0f8763b5e1a9959b944"
+  },
+  "status": "intent-recorded",
+  "gpu_work_performed": false
+}

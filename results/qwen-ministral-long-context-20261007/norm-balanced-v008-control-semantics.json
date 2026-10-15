@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-10-14T08:24:07.554943+00:00",
+  "plan_sha256": "86f04fd07106496cc2b52aff4460462ea248404c4f395d3bc2fb9171afa11dc4",
+  "design_sha256": "60efdb04b2bd3bc94ed0b3472323a1c410c5c996df25eb9aa689fe84aa5cd0f9",
+  "clarifications": [
+    "Retain the existing no-context evaluation arm alongside the six explicitly enumerated arms.",
+    "The existing source arm reconstructs Qwen's own captured cache; it is not a separate direct full-prompt source baseline. Label it accurately.",
+    "Existing source-prefill-inclusive first-token timing adds one observed source prefill to warm repeats; do not label it repeated cold end-to-end measurement.",
+    "These clarifications preserve existing controls and timing semantics; no quality or advancement threshold changes."
+  ],
+  "model_outcomes_for_new_panel_seen": false
+}

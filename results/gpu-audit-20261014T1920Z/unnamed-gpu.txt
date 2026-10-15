@@ -1,0 +1,5 @@
+index, name, utilization.gpu [%], memory.used [MiB], memory.total [MiB]
+0, NVIDIA H100 80GB HBM3, 0 %, 0 MiB, 81559 MiB
+1, NVIDIA H100 80GB HBM3, 0 %, 0 MiB, 81559 MiB
+2, NVIDIA H100 80GB HBM3, 0 %, 0 MiB, 81559 MiB
+3, NVIDIA H100 80GB HBM3, 0 %, 0 MiB, 81559 MiB

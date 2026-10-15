@@ -1,0 +1,18 @@
+{
+  "tests": {
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 1.72,
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/test_operate_norm_balanced_v008_lily.py"
+  },
+  "lint": "Ruff passed",
+  "syntax": "py_compile passed",
+  "files": {
+    "operate_norm_balanced_v008_lily.py": "e6f5a7fac830cbb0917acc3cc3a635d22de6e8192a1be8f06f1faf45e514a810",
+    "test_operate_norm_balanced_v008_lily.py": "38133bdf7f36866a03ae33d7dd244ad648188d0ac703bf2efd9b99ac778003ac"
+  },
+  "remote_actions": false,
+  "gpu_actions": false,
+  "training_and_evaluation_admission": false
+}

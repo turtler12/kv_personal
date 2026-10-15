@@ -1,0 +1,3475 @@
+{
+  "time": 1791943597.003629,
+  "attempt": "native-v004-lily-20261014T020549917014Z",
+  "files": {
+    "status.json": {
+      "stage": "native-smoke",
+      "time": 1791943596.9481897,
+      "elapsed_seconds": 43.29608392715454,
+      "pid": 70121,
+      "completed": 17,
+      "total": 36,
+      "budget": 16384,
+      "case_id": "dev-b16384-composition-00004-80F46ECBCA",
+      "exact": {
+        "native": true,
+        "split-native": true,
+        "no-context": false
+      }
+    },
+    "failure.json": null,
+    "manifest.json": {
+      "args": {
+        "phase": "native-smoke",
+        "root": "/home/ubuntu/qwen-ministral-long-context-20261007",
+        "output": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v004-lily-20261014T020549917014Z/result",
+        "checkpoint": null,
+        "natural_bundle": null,
+        "mode": "affine",
+        "rank": 64,
+        "seed": 20261016,
+        "chunk_size": 512,
+        "ridge": 0.01,
+        "calibration_cases": 60,
+        "sample_tokens": 512,
+        "steps": 256,
+        "learning_rate": 0.0001,
+        "evaluate_every": 64,
+        "dev_cases": 12,
+        "split": "dev",
+        "cases": 64,
+        "budgets": [
+          16384,
+          32768
+        ],
+        "training_budgets": null,
+        "training_index_policy": null
+      },
+      "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "target_revision": "62fe147ff09274aafff903249ac86f3e6c827a85",
+      "source_config": {
+        "vocab_size": 151936,
+        "max_position_embeddings": 40960,
+        "hidden_size": 4096,
+        "intermediate_size": 12288,
+        "num_hidden_layers": 36,
+        "num_attention_heads": 32,
+        "use_sliding_window": false,
+        "sliding_window": null,
+        "max_window_layers": 36,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "hidden_act": "silu",
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-06,
+        "use_cache": true,
+        "attention_bias": false,
+        "attention_dropout": 0.0,
+        "layer_types": [
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention"
+        ],
+        "pad_token_id": null,
+        "bos_token_id": 151643,
+        "eos_token_id": 151645,
+        "tie_word_embeddings": false,
+        "rope_parameters": {
+          "rope_theta": 1000000,
+          "rope_type": "default"
+        },
+        "return_dict": true,
+        "output_hidden_states": false,
+        "dtype": "bfloat16",
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ],
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "problem_type": null,
+        "_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+        "transformers_version": "5.0.0",
+        "model_type": "qwen3",
+        "output_attentions": false
+      },
+      "target_config": {
+        "image_token_index": 10,
+        "projector_hidden_act": "gelu",
+        "vision_feature_layer": -1,
+        "vision_config": {
+          "hidden_size": 1024,
+          "intermediate_size": 4096,
+          "num_hidden_layers": 24,
+          "num_attention_heads": 16,
+          "num_channels": 3,
+          "patch_size": 14,
+          "image_size": 1540,
+          "attention_dropout": 0.0,
+          "hidden_act": "silu",
+          "head_dim": 64,
+          "initializer_range": 0.02,
+          "rope_parameters": {
+            "rope_theta": 10000.0,
+            "rope_type": "default"
+          },
+          "return_dict": true,
+          "output_hidden_states": false,
+          "dtype": "bfloat16",
+          "chunk_size_feed_forward": 0,
+          "is_encoder_decoder": false,
+          "architectures": null,
+          "id2label": {
+            "0": "LABEL_0",
+            "1": "LABEL_1"
+          },
+          "label2id": {
+            "LABEL_0": 0,
+            "LABEL_1": 1
+          },
+          "problem_type": null,
+          "_name_or_path": "",
+          "model_type": "pixtral",
+          "output_attentions": false
+        },
+        "text_config": {
+          "vocab_size": 131072,
+          "max_position_embeddings": 262144,
+          "hidden_size": 5120,
+          "intermediate_size": 16384,
+          "num_hidden_layers": 40,
+          "num_attention_heads": 32,
+          "sliding_window": null,
+          "head_dim": 128,
+          "num_key_value_heads": 8,
+          "hidden_act": "silu",
+          "initializer_range": 0.02,
+          "rms_norm_eps": 1e-05,
+          "use_cache": true,
+          "attention_dropout": 0.0,
+          "rope_parameters": {
+            "beta_fast": 32.0,
+            "beta_slow": 1.0,
+            "factor": 16.0,
+            "llama_4_scaling_beta": 0.1,
+            "mscale": 1.0,
+            "mscale_all_dim": 1.0,
+            "original_max_position_embeddings": 16384,
+            "rope_theta": 1000000000.0,
+            "rope_type": "yarn",
+            "type": "yarn"
+          },
+          "pad_token_id": 11,
+          "bos_token_id": 1,
+          "eos_token_id": 2,
+          "tie_word_embeddings": false,
+          "return_dict": true,
+          "output_hidden_states": false,
+          "dtype": "bfloat16",
+          "chunk_size_feed_forward": 0,
+          "is_encoder_decoder": false,
+          "architectures": null,
+          "id2label": {
+            "0": "LABEL_0",
+            "1": "LABEL_1"
+          },
+          "label2id": {
+            "LABEL_0": 0,
+            "LABEL_1": 1
+          },
+          "problem_type": null,
+          "_name_or_path": "",
+          "model_type": "ministral3",
+          "output_attentions": false
+        },
+        "multimodal_projector_bias": false,
+        "spatial_merge_size": 2,
+        "tie_word_embeddings": true,
+        "return_dict": true,
+        "output_hidden_states": false,
+        "dtype": "bfloat16",
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "architectures": [
+          "Mistral3ForConditionalGeneration"
+        ],
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "problem_type": null,
+        "_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "transformers_version": "5.0.0",
+        "model_type": "mistral3",
+        "output_attentions": false
+      },
+      "source_front": [
+        151644,
+        872,
+        198
+      ],
+      "source_back": [
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_front": [
+        1,
+        3
+      ],
+      "target_back": [
+        4
+      ],
+      "mapper_geometry": {
+        "source_layers": 36,
+        "target_layers": 40,
+        "source_width": 1024,
+        "target_width": 1024,
+        "rank": 64,
+        "offsets": [
+          -4,
+          0,
+          4
+        ]
+      },
+      "source_representation": "pre-key-normalization, pre-RoPE augmented K/V",
+      "receiver_context_prefill_in_translated_arm": false,
+      "visible_devices": "0,1",
+      "placement": {
+        "source": "cuda:0",
+        "translator": "cuda:0",
+        "receiver": "cuda:1"
+      },
+      "devices": [
+        {
+          "logical_index": 0,
+          "name": "NVIDIA H100 80GB HBM3",
+          "total_memory_bytes": 85017624576
+        },
+        {
+          "logical_index": 1,
+          "name": "NVIDIA H100 80GB HBM3",
+          "total_memory_bytes": 85017624576
+        }
+      ],
+      "peer_access_capable": true,
+      "transport": "local CUDA Tensor.to transfer; included in translation timing",
+      "dtype": {
+        "language_models": "bfloat16",
+        "mapper": "float32",
+        "transferred_kv": "bfloat16"
+      },
+      "torch": "2.9.1+cu128"
+    },
+    "native-smoke-summary.json": null,
+    "native-smoke-gate.json": null
+  },
+  "supervisor": {
+    "stage": "running",
+    "supervisor_pid": 70120,
+    "time": 1791943551.3266883,
+    "command": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "-c",
+      "import json,sys,time\nfrom pathlib import Path\nimport experiment\nexperiment.SOURCE_PATH='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\noriginal_init=experiment.FrozenLM.__init__\ndef audited_init(self, model):\n    original_init(self, model)\n    row=dict(time=time.time(), device=str(self.device), training=self.wrapper.training,\n             trainable_parameters=sum(p.numel() for p in self.wrapper.parameters() if p.requires_grad),\n             total_parameters=sum(p.numel() for p in self.wrapper.parameters()))\n    with Path('/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v004-lily-20261014T020549917014Z/frozen-model-audit.jsonl').open('a') as stream: stream.write(json.dumps(row)+'\\n')\nexperiment.FrozenLM.__init__=audited_init\nexperiment.main(sys.argv[1:])\n",
+      "native-smoke",
+      "--root",
+      "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "--output",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v004-lily-20261014T020549917014Z/result",
+      "--seed",
+      "20261016",
+      "--chunk-size",
+      "512"
+    ],
+    "lock_fds": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "child_pid": 70121
+  },
+  "processes": {
+    "70120": {
+      "command": "/usr/bin/python3 -u -c import fcntl,hashlib,json,os,stat,subprocess,sys,time,traceback\nfrom pathlib import Path\nHOST='ubuntu@68.209.73.165'\nARCHIVE_SHA='80aeda8d86608575ee0b9645b6d0fa6678dc47bea2eb16471c26b4c74fe4811a'\nSOURCE='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\nTARGET='/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85'\nUUIDS=['GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60', 'GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d']\nFILES={'experiment.py': '4c0198735b97aa9535a6d06ca0bfd64107dd04fa946c47a8328fc410aa167993', 'modeling.py': '2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905', 'tokenization.py': 'b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677', 'chat_protocol.py': '5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7', 'data.py': '1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee', 'natural_data.py': '3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b', 'run_stage.py': 'a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670'}\ndef write_json(path, value, exclusive=False):\n    if exclusive:\n        with Path(path).open('x') as stream:\n            json.dump(value, stream, indent=2)\n            stream.flush()\n            os.fsync(stream.fileno())\n    else:\n        temp = Path(str(path) + '.tmp')\n        temp.write_text(json.dumps(value, indent=2))\n        temp.replace(path)\n\ndef supervise(root, attempt_dir, descriptors, command):\n    root, attempt_dir = Path(root), Path(attempt_dir)\n    status_path = attempt_dir / 'supervisor-status.json'\n    status = dict(stage='starting', supervisor_pid=os.getpid(), time=time.time(),\n                  command=command, lock_fds=descriptors)\n    write_json(status_path, status)\n    try:\n        env = dict(os.environ, CUDA_VISIBLE_DEVICES='0,1', HF_HUB_OFFLINE='1',\n                   TRANSFORMERS_OFFLINE='1', TOKENIZERS_PARALLELISM='false')\n        with (attempt_dir / 'worker.log').open('x') as log:\n            worker = subprocess.Popen(command, cwd=root / 'src-v004', env=env,\n                                      stdin=subprocess.DEVNULL, stdout=log,\n                                      stderr=subprocess.STDOUT, close_fds=True,\n                                      pass_fds=tuple(descriptors))\n            status.update(stage='running', child_pid=worker.pid, time=time.time())\n            write_json(status_path, status)\n            code = worker.wait()\n        status.update(stage='completed' if code == 0 else 'failed',\n                      returncode=code, time=time.time(), scientific_success=False)\n    except BaseException:\n        status.update(stage='failed', returncode=None, error=traceback.format_exc(), time=time.time())\n        raise\n    finally:\n        write_json(status_path, status)\n        for fd in descriptors:\n            os.close(fd)\n\nsupervise(sys.argv[1],sys.argv[2],json.loads(sys.argv[3]),json.loads(sys.argv[4]))\n /home/ubuntu/qwen-ministral-long-context-20261007 /home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v004-lily-20261014T020549917014Z [3, 4, 5, 6] [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"-c\", \"import json,sys,time\\nfrom pathlib import Path\\nimport experiment\\nexperiment.SOURCE_PATH='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\\noriginal_init=experiment.FrozenLM.__init__\\ndef audited_init(self, model):\\n    original_init(self, model)\\n    row=dict(time=time.time(), device=str(self.device), training=self.wrapper.training,\\n             trainable_parameters=sum(p.numel() for p in self.wrapper.parameters() if p.requires_grad),\\n             total_parameters=sum(p.numel() for p in self.wrapper.parameters()))\\n    with Path('/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v004-lily-20261014T020549917014Z/frozen-model-audit.jsonl').open('a') as stream: stream.write(json.dumps(row)+'\\\\n')\\nexperiment.FrozenLM.__init__=audited_init\\nexperiment.main(sys.argv[1:])\\n\", \"native-smoke\", \"--root\", \"/home/ubuntu/qwen-ministral-long-context-20261007\", \"--output\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v004-lily-20261014T020549917014Z/result\", \"--seed\", \"20261016\", \"--chunk-size\", \"512\"] ",
+      "status": [
+        "Name:\tpython3",
+        "Umask:\t0002",
+        "State:\tS (sleeping)"
+      ]
+    },
+    "70121": {
+      "command": "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python -u -c import json,sys,time\nfrom pathlib import Path\nimport experiment\nexperiment.SOURCE_PATH='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\noriginal_init=experiment.FrozenLM.__init__\ndef audited_init(self, model):\n    original_init(self, model)\n    row=dict(time=time.time(), device=str(self.device), training=self.wrapper.training,\n             trainable_parameters=sum(p.numel() for p in self.wrapper.parameters() if p.requires_grad),\n             total_parameters=sum(p.numel() for p in self.wrapper.parameters()))\n    with Path('/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v004-lily-20261014T020549917014Z/frozen-model-audit.jsonl').open('a') as stream: stream.write(json.dumps(row)+'\\n')\nexperiment.FrozenLM.__init__=audited_init\nexperiment.main(sys.argv[1:])\n native-smoke --root /home/ubuntu/qwen-ministral-long-context-20261007 --output /home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v004-lily-20261014T020549917014Z/result --seed 20261016 --chunk-size 512 ",
+      "status": [
+        "Name:\tpython",
+        "Umask:\t0002",
+        "State:\tR (running)"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "id": "dev-b2048-lookup-00000-9A25FF07FC",
+      "split": "dev",
+      "task": "lookup",
+      "budget": 2048,
+      "case_hash": "e16198078acae8cb26bb5bc6889addd9c69e41f8d34f85d8e626126f5abcd98d",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 2,
+          "char_start": 190,
+          "char_end": 272,
+          "token_start": 68,
+          "token_end": 103
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i0:lookup",
+        "identity_keys": [
+          "KEY-64992075FB2D"
+        ],
+        "placement_stratum": 0,
+        "placement_strata": [
+          0
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 50,
+        "record_count": 51,
+        "wrong_prefix_tokens": 1839,
+        "prefix_fill_ratio": 0.986580783682233
+      },
+      "source_positions": 1788,
+      "target_positions": 1840,
+      "target_suffix_tokens": 37,
+      "tokenization_ms": 7.761819986626506,
+      "arms": {
+        "native": {
+          "answer": "NONCE-SCMKK0KPWNQG",
+          "answer_ids": [
+            79919,
+            9158,
+            5624,
+            41183,
+            1075,
+            1075,
+            1048,
+            1075,
+            109996,
+            1078,
+            1081,
+            1071,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-SCMKK0KPWNQG",
+          "forward_lengths": [
+            1877,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 462.1575480559841,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "NONCE-SCMKK0KPWNQG",
+          "answer_ids": [
+            79919,
+            9158,
+            5624,
+            41183,
+            1075,
+            1075,
+            1048,
+            1075,
+            109996,
+            1078,
+            1081,
+            1071,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-SCMKK0KPWNQG",
+          "forward_lengths": [
+            37,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 386.8598999688402,
+          "native_first_max_abs": 0.1328125,
+          "native_first_rms": 0.041210997849702835,
+          "native_first_cosine": 0.9999490976333618,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "1000000000000000000000000000000000000000000000000000000000000000",
+          "answer_ids": [
+            1049,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048
+          ],
+          "ended": false,
+          "exact": false,
+          "expected": "NONCE-SCMKK0KPWNQG",
+          "forward_lengths": [
+            39,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1049,
+          "full_answer_ms": 1487.6322540221736,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28573277184
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-composition-00001-5DC911E1BF",
+      "split": "dev",
+      "task": "composition",
+      "budget": 2048,
+      "case_hash": "10747a7e561b3e6bb57a9c6ddb8e3735711735eded1d622b79bf6c18fb0ef800",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 14,
+          "char_start": 1199,
+          "char_end": 1259,
+          "token_start": 450,
+          "token_end": 478
+        },
+        {
+          "fact_index": 1,
+          "record_index": 54,
+          "char_start": 4745,
+          "char_end": 4807,
+          "token_start": 1745,
+          "token_end": 1773
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i1:composition",
+        "identity_keys": [
+          "LEFT-24A0B7B4BDDC",
+          "RIGHT-441FF8FB0962"
+        ],
+        "placement_stratum": 1,
+        "placement_strata": [
+          1,
+          3
+        ],
+        "target_fact_count": 2,
+        "distractor_count": 54,
+        "record_count": 56,
+        "wrong_prefix_tokens": 1824,
+        "prefix_fill_ratio": 0.9902333152468801
+      },
+      "source_positions": 1765,
+      "target_positions": 1827,
+      "target_suffix_tokens": 57,
+      "tokenization_ms": 7.4067359091714025,
+      "arms": {
+        "native": {
+          "answer": "LATGJ3O8-RUJI0SPL",
+          "answer_ids": [
+            1076,
+            3313,
+            1071,
+            1074,
+            1051,
+            1079,
+            1056,
+            8481,
+            1085,
+            1074,
+            1073,
+            1048,
+            8504,
+            1076,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "LATGJ3O8-RUJI0SPL",
+          "forward_lengths": [
+            1884,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 476.3864749111235,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "LATGJ3O8-RUJI0SPL",
+          "answer_ids": [
+            1076,
+            3313,
+            1071,
+            1074,
+            1051,
+            1079,
+            1056,
+            8481,
+            1085,
+            1074,
+            1073,
+            1048,
+            8504,
+            1076,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "LATGJ3O8-RUJI0SPL",
+          "forward_lengths": [
+            57,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 417.2000689432025,
+          "native_first_max_abs": 0.15625,
+          "native_first_rms": 0.02268088422715664,
+          "native_first_cosine": 0.9999197721481323,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "LEFT-441FF8FB0962",
+          "answer_ids": [
+            74160,
+            1045,
+            1052,
+            1052,
+            1049,
+            7762,
+            1056,
+            62311,
+            1048,
+            1057,
+            1054,
+            1050,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "LATGJ3O8-RUJI0SPL",
+          "forward_lengths": [
+            59,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 74160,
+          "full_answer_ms": 361.34913901332766,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28573475328
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-prose-00002-EB3CD3C570",
+      "split": "dev",
+      "task": "prose",
+      "budget": 2048,
+      "case_hash": "5d38b70f26327ba7449d7c4473fb87b859ca2cac8f661e569b5becc3cacc24c9",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 30,
+          "char_start": 5006,
+          "char_end": 5160,
+          "token_start": 1307,
+          "token_end": 1343
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i2:prose",
+        "identity_keys": [
+          "Project D9Be44A3"
+        ],
+        "placement_stratum": 2,
+        "placement_strata": [
+          2
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 41,
+        "record_count": 42,
+        "wrong_prefix_tokens": 1817,
+        "prefix_fill_ratio": 0.985357917570499
+      },
+      "source_positions": 1796,
+      "target_positions": 1819,
+      "target_suffix_tokens": 56,
+      "tokenization_ms": 7.684202981181443,
+      "arms": {
+        "native": {
+          "answer": "Northhaven in 2091",
+          "answer_ids": [
+            41347,
+            80409,
+            1294,
+            1032,
+            1050,
+            1048,
+            1057,
+            1049,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Northhaven in 2091",
+          "forward_lengths": [
+            1875,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 41347,
+          "full_answer_ms": 344.24391493666917,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "Northhaven in 2091",
+          "answer_ids": [
+            41347,
+            80409,
+            1294,
+            1032,
+            1050,
+            1048,
+            1057,
+            1049,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Northhaven in 2091",
+          "forward_lengths": [
+            56,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 41347,
+          "full_answer_ms": 282.90987701620907,
+          "native_first_max_abs": 0.125,
+          "native_first_rms": 0.027518045157194138,
+          "native_first_cosine": 0.9998881220817566,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "Cambridge in 2012",
+          "answer_ids": [
+            75532,
+            1294,
+            1032,
+            1050,
+            1048,
+            1049,
+            1050,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "Northhaven in 2091",
+          "forward_lengths": [
+            58,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 75532,
+          "full_answer_ms": 250.31349598430097,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28570487808
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-lookup-00003-4517866E66",
+      "split": "dev",
+      "task": "lookup",
+      "budget": 2048,
+      "case_hash": "1ff3f9624d39809f224e5feb655d5b1a0cfc2d61912cbc2208282051f1ee719c",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 46,
+          "char_start": 4566,
+          "char_end": 4648,
+          "token_start": 1639,
+          "token_end": 1673
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i3:lookup",
+        "identity_keys": [
+          "KEY-0126369BCD4B"
+        ],
+        "placement_stratum": 3,
+        "placement_strata": [
+          3
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 51,
+        "record_count": 52,
+        "wrong_prefix_tokens": 1855,
+        "prefix_fill_ratio": 0.9957058507783145
+      },
+      "source_positions": 1795,
+      "target_positions": 1857,
+      "target_suffix_tokens": 37,
+      "tokenization_ms": 7.4849899392575026,
+      "arms": {
+        "native": {
+          "answer": "NONCE-XGSOEDM2Q3SP.",
+          "answer_ids": [
+            79919,
+            9158,
+            24860,
+            1071,
+            19124,
+            7051,
+            1077,
+            1050,
+            1081,
+            1051,
+            8504,
+            1046,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-XGSOEDM2Q3SP",
+          "forward_lengths": [
+            1894,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 430.59900298248976,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "NONCE-XGSOEDM2Q3SP.",
+          "answer_ids": [
+            79919,
+            9158,
+            24860,
+            1071,
+            19124,
+            7051,
+            1077,
+            1050,
+            1081,
+            1051,
+            8504,
+            1046,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-XGSOEDM2Q3SP",
+          "forward_lengths": [
+            37,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 360.9987540403381,
+          "native_first_max_abs": 0.1484375,
+          "native_first_rms": 0.02185819298028946,
+          "native_first_cosine": 0.9999753832817078,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "1234567890ABCDEF",
+          "answer_ids": [
+            1049,
+            1050,
+            1051,
+            1052,
+            1053,
+            1054,
+            1055,
+            1056,
+            1057,
+            1048,
+            37638,
+            104570,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "NONCE-XGSOEDM2Q3SP",
+          "forward_lengths": [
+            39,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1049,
+          "full_answer_ms": 351.3912729686126,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28579980288
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-composition-00004-DE0369C723",
+      "split": "dev",
+      "task": "composition",
+      "budget": 2048,
+      "case_hash": "570cb8756ab1bb5f7ee897d1ad10823a1190c627cec6c0134e66c141d62d105e",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 5,
+          "char_start": 372,
+          "char_end": 432,
+          "token_start": 154,
+          "token_end": 183
+        },
+        {
+          "fact_index": 1,
+          "record_index": 40,
+          "char_start": 3480,
+          "char_end": 3542,
+          "token_start": 1273,
+          "token_end": 1304
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i4:composition",
+        "identity_keys": [
+          "LEFT-15D8A4D1DB8C",
+          "RIGHT-50F45C7F84E4"
+        ],
+        "placement_stratum": 0,
+        "placement_strata": [
+          0,
+          2
+        ],
+        "target_fact_count": 2,
+        "distractor_count": 55,
+        "record_count": 57,
+        "wrong_prefix_tokens": 1833,
+        "prefix_fill_ratio": 0.9967391304347826
+      },
+      "source_positions": 1762,
+      "target_positions": 1836,
+      "target_suffix_tokens": 60,
+      "tokenization_ms": 7.466324022971094,
+      "arms": {
+        "native": {
+          "answer": "L593CWTP-R929S92R",
+          "answer_ids": [
+            1076,
+            1053,
+            1057,
+            1051,
+            1067,
+            1087,
+            8426,
+            8481,
+            1057,
+            1050,
+            1057,
+            1083,
+            1057,
+            1050,
+            1082,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "L593CWTP-R929S92R",
+          "forward_lengths": [
+            1896,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 499.8009289847687,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "L593CWTP-R929S92R",
+          "answer_ids": [
+            1076,
+            1053,
+            1057,
+            1051,
+            1067,
+            1087,
+            8426,
+            8481,
+            1057,
+            1050,
+            1057,
+            1083,
+            1057,
+            1050,
+            1082,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "L593CWTP-R929S92R",
+          "forward_lengths": [
+            60,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 432.6364930020645,
+          "native_first_max_abs": 0.125,
+          "native_first_rms": 0.02612006478011608,
+          "native_first_cosine": 0.9998961687088013,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "LEFT-50F45C7F84E4",
+          "answer_ids": [
+            74160,
+            1045,
+            1053,
+            1048,
+            1070,
+            1052,
+            1053,
+            1067,
+            1055,
+            1070,
+            1056,
+            1052,
+            1069,
+            1052,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "L593CWTP-R929S92R",
+          "forward_lengths": [
+            62,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 74160,
+          "full_answer_ms": 396.66619896888733,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28578060288
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-prose-00005-E564E5DADE",
+      "split": "dev",
+      "task": "prose",
+      "budget": 2048,
+      "case_hash": "87c2d9301b6cea2ab83692177e97e4a574995422fc42501670bbfa659a06efe8",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 15,
+          "char_start": 2593,
+          "char_end": 2745,
+          "token_start": 658,
+          "token_end": 695
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i5:prose",
+        "identity_keys": [
+          "Project 6Ab21C52"
+        ],
+        "placement_stratum": 1,
+        "placement_strata": [
+          1
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 41,
+        "record_count": 42,
+        "wrong_prefix_tokens": 1815,
+        "prefix_fill_ratio": 0.9848073792729246
+      },
+      "source_positions": 1794,
+      "target_positions": 1817,
+      "target_suffix_tokens": 57,
+      "tokenization_ms": 8.589137927629054,
+      "arms": {
+        "native": {
+          "answer": "Meridian in 2071",
+          "answer_ids": [
+            44345,
+            82338,
+            1294,
+            1032,
+            1050,
+            1048,
+            1055,
+            1049,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Meridian in 2071",
+          "forward_lengths": [
+            1874,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 44345,
+          "full_answer_ms": 349.096026038751,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "Meridian in 2071",
+          "answer_ids": [
+            44345,
+            82338,
+            1294,
+            1032,
+            1050,
+            1048,
+            1055,
+            1049,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Meridian in 2071",
+          "forward_lengths": [
+            57,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 44345,
+          "full_answer_ms": 273.0046169599518,
+          "native_first_max_abs": 0.125,
+          "native_first_rms": 0.028282830491662025,
+          "native_first_cosine": 0.999901533126831,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "Cambridge in 1943",
+          "answer_ids": [
+            75532,
+            1294,
+            1032,
+            1049,
+            1057,
+            1052,
+            1051,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "Meridian in 2071",
+          "forward_lengths": [
+            59,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 75532,
+          "full_answer_ms": 241.3414380280301,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28570033152
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-lookup-00006-B55F4E8B0F",
+      "split": "dev",
+      "task": "lookup",
+      "budget": 2048,
+      "case_hash": "e53d250adced0ce4cde6055b0e7392af517fc775736a0eca560e4beeb120692d",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 36,
+          "char_start": 3679,
+          "char_end": 3761,
+          "token_start": 1301,
+          "token_end": 1334
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i6:lookup",
+        "identity_keys": [
+          "KEY-2FCB2A9F94A8"
+        ],
+        "placement_stratum": 2,
+        "placement_strata": [
+          2
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 50,
+        "record_count": 51,
+        "wrong_prefix_tokens": 1838,
+        "prefix_fill_ratio": 0.9860440150295223
+      },
+      "source_positions": 1781,
+      "target_positions": 1839,
+      "target_suffix_tokens": 37,
+      "tokenization_ms": 7.531679002568126,
+      "arms": {
+        "native": {
+          "answer": "NONCE-AIXIIFCUD8XZ.",
+          "answer_ids": [
+            79919,
+            9158,
+            5909,
+            10445,
+            3022,
+            10858,
+            23855,
+            1056,
+            1088,
+            1090,
+            1046,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-AIXIIFCUD8XZ",
+          "forward_lengths": [
+            1876,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 414.1286009689793,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "NONCE-AIXIIFCUD8XZ.",
+          "answer_ids": [
+            79919,
+            9158,
+            5909,
+            10445,
+            3022,
+            10858,
+            23855,
+            1056,
+            1088,
+            1090,
+            1046,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-AIXIIFCUD8XZ",
+          "forward_lengths": [
+            37,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 337.66788500361145,
+          "native_first_max_abs": 0.1015625,
+          "native_first_rms": 0.024992559105157852,
+          "native_first_cosine": 0.9999744892120361,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "1000",
+          "answer_ids": [
+            1049,
+            1048,
+            1048,
+            1048,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "NONCE-AIXIIFCUD8XZ",
+          "forward_lengths": [
+            39,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1049,
+          "full_answer_ms": 176.17979203350842,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28572933120
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-composition-00007-AE9DC0A6E0",
+      "split": "dev",
+      "task": "composition",
+      "budget": 2048,
+      "case_hash": "9bc6c9a2d6ac1c52fb606b8300b517433277e90559fbe537eebc3ebba06007f9",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 54,
+          "char_start": 4668,
+          "char_end": 4728,
+          "token_start": 1741,
+          "token_end": 1770
+        },
+        {
+          "fact_index": 1,
+          "record_index": 19,
+          "char_start": 1685,
+          "char_end": 1747,
+          "token_start": 619,
+          "token_end": 646
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i7:composition",
+        "identity_keys": [
+          "LEFT-B70E23C9548D",
+          "RIGHT-D1874D9E20B4"
+        ],
+        "placement_stratum": 3,
+        "placement_strata": [
+          3,
+          1
+        ],
+        "target_fact_count": 2,
+        "distractor_count": 54,
+        "record_count": 56,
+        "wrong_prefix_tokens": 1822,
+        "prefix_fill_ratio": 0.9885931558935361
+      },
+      "source_positions": 1762,
+      "target_positions": 1822,
+      "target_suffix_tokens": 59,
+      "tokenization_ms": 7.5451519805938005,
+      "arms": {
+        "native": {
+          "answer": "L9XUBO1I-RHO6CDBP",
+          "answer_ids": [
+            1076,
+            1057,
+            1088,
+            17982,
+            1079,
+            1049,
+            1073,
+            8481,
+            74873,
+            1054,
+            8584,
+            22133,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "L9XUBO1I-RHO6CDBP",
+          "forward_lengths": [
+            1881,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 434.34231693390757,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "L9XUBO1I-RHO6CDBP",
+          "answer_ids": [
+            1076,
+            1057,
+            1088,
+            17982,
+            1079,
+            1049,
+            1073,
+            8481,
+            74873,
+            1054,
+            8584,
+            22133,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "L9XUBO1I-RHO6CDBP",
+          "forward_lengths": [
+            59,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 363.5752579430118,
+          "native_first_max_abs": 0.15625,
+          "native_first_rms": 0.03330055996775627,
+          "native_first_cosine": 0.999907910823822,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "LEFT-DE20B4",
+          "answer_ids": [
+            74160,
+            1045,
+            5088,
+            1050,
+            1048,
+            1066,
+            1052,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "L9XUBO1I-RHO6CDBP",
+          "forward_lengths": [
+            61,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 74160,
+          "full_answer_ms": 249.23706206027418,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28572221952
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-prose-00008-A7BCE82A86",
+      "split": "dev",
+      "task": "prose",
+      "budget": 2048,
+      "case_hash": "1a828251e9344df58d98f9a6445bb19bdb192460c7b5e85465d39f1d14c69f9a",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 3,
+          "char_start": 540,
+          "char_end": 694,
+          "token_start": 136,
+          "token_end": 174
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i8:prose",
+        "identity_keys": [
+          "Project 4Cf6107B"
+        ],
+        "placement_stratum": 0,
+        "placement_strata": [
+          0
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 41,
+        "record_count": 42,
+        "wrong_prefix_tokens": 1810,
+        "prefix_fill_ratio": 0.9826275787187839
+      },
+      "source_positions": 1791,
+      "target_positions": 1812,
+      "target_suffix_tokens": 58,
+      "tokenization_ms": 7.984561030752957,
+      "arms": {
+        "native": {
+          "answer": "Northhaven in 2059",
+          "answer_ids": [
+            41347,
+            80409,
+            1294,
+            1032,
+            1050,
+            1048,
+            1053,
+            1057,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Northhaven in 2059",
+          "forward_lengths": [
+            1870,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 41347,
+          "full_answer_ms": 351.11126699484885,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "Northhaven in 2059",
+          "answer_ids": [
+            41347,
+            80409,
+            1294,
+            1032,
+            1050,
+            1048,
+            1053,
+            1057,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Northhaven in 2059",
+          "forward_lengths": [
+            58,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 41347,
+          "full_answer_ms": 275.75499506201595,
+          "native_first_max_abs": 0.125,
+          "native_first_rms": 0.025553051382303238,
+          "native_first_cosine": 0.9998967051506042,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "Cambridge in 2015",
+          "answer_ids": [
+            75532,
+            1294,
+            1032,
+            1050,
+            1048,
+            1049,
+            1053,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "Northhaven in 2059",
+          "forward_lengths": [
+            60,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 75532,
+          "full_answer_ms": 249.09614503849298,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28568544768
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-lookup-00009-B7E1066E4D",
+      "split": "dev",
+      "task": "lookup",
+      "budget": 2048,
+      "case_hash": "78a69a91ec7fb34d82a5e58e69a4e1b3ee016a2949b562f68ac6e69bea19b241",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 16,
+          "char_start": 1558,
+          "char_end": 1640,
+          "token_start": 573,
+          "token_end": 608
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i9:lookup",
+        "identity_keys": [
+          "KEY-56CE0D551788"
+        ],
+        "placement_stratum": 1,
+        "placement_strata": [
+          1
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 50,
+        "record_count": 51,
+        "wrong_prefix_tokens": 1838,
+        "prefix_fill_ratio": 0.986580783682233
+      },
+      "source_positions": 1780,
+      "target_positions": 1840,
+      "target_suffix_tokens": 37,
+      "tokenization_ms": 7.691396051086485,
+      "arms": {
+        "native": {
+          "answer": "NONCE-F5VO40ECZWUW",
+          "answer_ids": [
+            79919,
+            9158,
+            7328,
+            1053,
+            25313,
+            1052,
+            1048,
+            13275,
+            1090,
+            1087,
+            1085,
+            1087,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-F5VO40ECZWUW",
+          "forward_lengths": [
+            1877,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 429.7282618936151,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "NONCE-F5VO40ECZWUW",
+          "answer_ids": [
+            79919,
+            9158,
+            7328,
+            1053,
+            25313,
+            1052,
+            1048,
+            13275,
+            1090,
+            1087,
+            1085,
+            1087,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-F5VO40ECZWUW",
+          "forward_lengths": [
+            37,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 358.98342600557953,
+          "native_first_max_abs": 0.125,
+          "native_first_rms": 0.01918104849755764,
+          "native_first_cosine": 0.999978244304657,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "404",
+          "answer_ids": [
+            1052,
+            1048,
+            1052,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "NONCE-F5VO40ECZWUW",
+          "forward_lengths": [
+            39,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1052,
+          "full_answer_ms": 155.3496130509302,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28573277184
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-composition-00010-9694BF45D8",
+      "split": "dev",
+      "task": "composition",
+      "budget": 2048,
+      "case_hash": "6cf0780dc676d922cadc7e839b472e782aed8b6fc128c8f2c1c01b3317a6e571",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 44,
+          "char_start": 3936,
+          "char_end": 3996,
+          "token_start": 1430,
+          "token_end": 1456
+        },
+        {
+          "fact_index": 1,
+          "record_index": 2,
+          "char_start": 168,
+          "char_end": 230,
+          "token_start": 68,
+          "token_end": 96
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i10:composition",
+        "identity_keys": [
+          "LEFT-D1B131DD0CA4",
+          "RIGHT-8C632FD22669"
+        ],
+        "placement_stratum": 2,
+        "placement_strata": [
+          2,
+          0
+        ],
+        "target_fact_count": 2,
+        "distractor_count": 54,
+        "record_count": 56,
+        "wrong_prefix_tokens": 1824,
+        "prefix_fill_ratio": 0.989148128052089
+      },
+      "source_positions": 1755,
+      "target_positions": 1825,
+      "target_suffix_tokens": 57,
+      "tokenization_ms": 8.138437988236547,
+      "arms": {
+        "native": {
+          "answer": "LHVKFSQ9-RL7T8HSL",
+          "answer_ids": [
+            1076,
+            126227,
+            1075,
+            21313,
+            1081,
+            1057,
+            8481,
+            1076,
+            1055,
+            1084,
+            1056,
+            1072,
+            27893,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "LHVKFSQ9-RL7T8HSL",
+          "forward_lengths": [
+            1882,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 458.9370609028265,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "LHVKFSQ9-RL7T8HSL",
+          "answer_ids": [
+            1076,
+            126227,
+            1075,
+            21313,
+            1081,
+            1057,
+            8481,
+            1076,
+            1055,
+            1084,
+            1056,
+            1072,
+            27893,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "LHVKFSQ9-RL7T8HSL",
+          "forward_lengths": [
+            57,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 386.98633399326354,
+          "native_first_max_abs": 0.125,
+          "native_first_rms": 0.021809279918670654,
+          "native_first_cosine": 0.9999061226844788,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "LEFT-401ED8F7803B",
+          "answer_ids": [
+            74160,
+            1045,
+            1052,
+            1048,
+            1049,
+            7051,
+            1056,
+            1070,
+            1055,
+            1056,
+            1048,
+            1051,
+            1066,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "LHVKFSQ9-RL7T8HSL",
+          "forward_lengths": [
+            59,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 74160,
+          "full_answer_ms": 375.91597402933985,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28572787200
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b2048-prose-00011-F0029AA044",
+      "split": "dev",
+      "task": "prose",
+      "budget": 2048,
+      "case_hash": "59cb71f748092e2a9a809bbdbe09094413722c9b91e786b6eea3ca61a3b761e3",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 39,
+          "char_start": 6622,
+          "char_end": 6774,
+          "token_start": 1700,
+          "token_end": 1737
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b2048:i11:prose",
+        "identity_keys": [
+          "Project Fd2B2Ff3"
+        ],
+        "placement_stratum": 3,
+        "placement_strata": [
+          3
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 41,
+        "record_count": 42,
+        "wrong_prefix_tokens": 1827,
+        "prefix_fill_ratio": 0.9913185024416712
+      },
+      "source_positions": 1817,
+      "target_positions": 1829,
+      "target_suffix_tokens": 57,
+      "tokenization_ms": 8.077230071648955,
+      "arms": {
+        "native": {
+          "answer": "Meridian in 2081",
+          "answer_ids": [
+            44345,
+            82338,
+            1294,
+            1032,
+            1050,
+            1048,
+            1056,
+            1049,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Meridian in 2081",
+          "forward_lengths": [
+            1886,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 44345,
+          "full_answer_ms": 344.2638700362295,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "Meridian in 2081",
+          "answer_ids": [
+            44345,
+            82338,
+            1294,
+            1032,
+            1050,
+            1048,
+            1056,
+            1049,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Meridian in 2081",
+          "forward_lengths": [
+            57,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 44345,
+          "full_answer_ms": 277.45222905650735,
+          "native_first_max_abs": 0.125,
+          "native_first_rms": 0.021105961874127388,
+          "native_first_cosine": 0.9999421238899231,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "Cambridge in 2012",
+          "answer_ids": [
+            75532,
+            1294,
+            1032,
+            1050,
+            1048,
+            1049,
+            1050,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "Meridian in 2081",
+          "forward_lengths": [
+            59,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 75532,
+          "full_answer_ms": 241.61285092122853,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        28574163456
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        28682747904
+      ]
+    },
+    {
+      "id": "dev-b16384-lookup-00000-8FA00BBFBA",
+      "split": "dev",
+      "task": "lookup",
+      "budget": 16384,
+      "case_hash": "2d77ee8cf5bb802e04efa21ce4a6cac5a8f9144b08e9503b8983ec1c0084e48c",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 29,
+          "char_start": 2822,
+          "char_end": 2904,
+          "token_start": 1032,
+          "token_end": 1067
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b16384:i0:lookup",
+        "identity_keys": [
+          "KEY-AE0BF4A2DF30"
+        ],
+        "placement_stratum": 0,
+        "placement_strata": [
+          0
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 450,
+        "record_count": 451,
+        "wrong_prefix_tokens": 16192,
+        "prefix_fill_ratio": 0.9996913770754892
+      },
+      "source_positions": 15655,
+      "target_positions": 16198,
+      "target_suffix_tokens": 35,
+      "tokenization_ms": 57.91717802640051,
+      "arms": {
+        "native": {
+          "answer": "NONCE-145VWOA03Y4C.",
+          "answer_ids": [
+            79919,
+            9158,
+            1045,
+            1049,
+            1052,
+            1053,
+            1086,
+            69643,
+            1065,
+            1048,
+            1051,
+            1089,
+            1052,
+            1067,
+            1046,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-145VWOA03Y4C",
+          "forward_lengths": [
+            16233,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 1428.592763026245,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "NONCE-145VWOA03Y4C.",
+          "answer_ids": [
+            79919,
+            9158,
+            1045,
+            1049,
+            1052,
+            1053,
+            1086,
+            69643,
+            1065,
+            1048,
+            1051,
+            1089,
+            1052,
+            1067,
+            1046,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-145VWOA03Y4C",
+          "forward_lengths": [
+            35,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 508.62670689821243,
+          "native_first_max_abs": 0.125,
+          "native_first_rms": 0.02073493041098118,
+          "native_first_cosine": 0.9999805688858032,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "1000",
+          "answer_ids": [
+            1049,
+            1048,
+            1048,
+            1048,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "NONCE-145VWOA03Y4C",
+          "forward_lengths": [
+            37,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1049,
+          "full_answer_ms": 179.35551598202437,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        33516166144
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        34380709888
+      ]
+    },
+    {
+      "id": "dev-b16384-composition-00001-F6575F770E",
+      "split": "dev",
+      "task": "composition",
+      "budget": 16384,
+      "case_hash": "c06f48b36f540e2ddfab20e3641daf035256667e463010d470c4249c8ebbaed0",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 167,
+          "char_start": 14805,
+          "char_end": 14865,
+          "token_start": 5416,
+          "token_end": 5442
+        },
+        {
+          "fact_index": 1,
+          "record_index": 479,
+          "char_start": 42583,
+          "char_end": 42645,
+          "token_start": 15557,
+          "token_end": 15582
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b16384:i1:composition",
+        "identity_keys": [
+          "LEFT-02AD7CCABC50",
+          "RIGHT-1B55AA6BCF50"
+        ],
+        "placement_stratum": 1,
+        "placement_strata": [
+          1,
+          3
+        ],
+        "target_fact_count": 2,
+        "distractor_count": 496,
+        "record_count": 498,
+        "wrong_prefix_tokens": 16160,
+        "prefix_fill_ratio": 0.9985785798158334
+      },
+      "source_positions": 15575,
+      "target_positions": 16160,
+      "target_suffix_tokens": 55,
+      "tokenization_ms": 63.83024493698031,
+      "arms": {
+        "native": {
+          "answer": "LKKW9TIA-RWBBKSEE",
+          "answer_ids": [
+            1076,
+            1075,
+            1075,
+            1087,
+            1057,
+            1084,
+            20501,
+            8481,
+            1087,
+            28235,
+            1075,
+            80359,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "LKKW9TIA-RWBBKSEE",
+          "forward_lengths": [
+            16215,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 1368.1775629520416,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "LKKW9TIA-RWBBKSEE",
+          "answer_ids": [
+            1076,
+            1075,
+            1075,
+            1087,
+            1057,
+            1084,
+            20501,
+            8481,
+            1087,
+            28235,
+            1075,
+            80359,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "LKKW9TIA-RWBBKSEE",
+          "forward_lengths": [
+            55,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1076,
+          "full_answer_ms": 449.4751339079812,
+          "native_first_max_abs": 0.28125,
+          "native_first_rms": 0.02144794538617134,
+          "native_first_cosine": 0.9999365210533142,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "LEFT-1B55AA6BCF50",
+          "answer_ids": [
+            74160,
+            1045,
+            1049,
+            1066,
+            1053,
+            1053,
+            14229,
+            1054,
+            6535,
+            1070,
+            1053,
+            1048,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "LKKW9TIA-RWBBKSEE",
+          "forward_lengths": [
+            57,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 74160,
+          "full_answer_ms": 362.8370569786057,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        33508277248
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        34380709888
+      ]
+    },
+    {
+      "id": "dev-b16384-prose-00002-48F8388855",
+      "split": "dev",
+      "task": "prose",
+      "budget": 16384,
+      "case_hash": "499c7fde73515af3aa8b6c924cbf77059f30736fd9a71e607e99aab985944ddb",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 266,
+          "char_start": 43668,
+          "char_end": 43820,
+          "token_start": 11404,
+          "token_end": 11442
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b16384:i2:prose",
+        "identity_keys": [
+          "Project 71C92Bb3"
+        ],
+        "placement_stratum": 2,
+        "placement_strata": [
+          2
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 375,
+        "record_count": 376,
+        "wrong_prefix_tokens": 16158,
+        "prefix_fill_ratio": 0.9987637532451478
+      },
+      "source_positions": 15949,
+      "target_positions": 16160,
+      "target_suffix_tokens": 58,
+      "tokenization_ms": 65.58332196436822,
+      "arms": {
+        "native": {
+          "answer": "Meridian in 2050",
+          "answer_ids": [
+            44345,
+            82338,
+            1294,
+            1032,
+            1050,
+            1048,
+            1053,
+            1048,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Meridian in 2050",
+          "forward_lengths": [
+            16218,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 44345,
+          "full_answer_ms": 1282.9131819307804,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "Meridian in 2050",
+          "answer_ids": [
+            44345,
+            82338,
+            1294,
+            1032,
+            1050,
+            1048,
+            1053,
+            1048,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "Meridian in 2050",
+          "forward_lengths": [
+            58,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 44345,
+          "full_answer_ms": 358.35949308238924,
+          "native_first_max_abs": 0.15625,
+          "native_first_rms": 0.027677105739712715,
+          "native_first_cosine": 0.9999417066574097,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "Cambridge in 1947",
+          "answer_ids": [
+            75532,
+            1294,
+            1032,
+            1049,
+            1057,
+            1052,
+            1055,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "Meridian in 2050",
+          "forward_lengths": [
+            60,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 75532,
+          "full_answer_ms": 243.80753794685006,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        33510238208
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        34380709888
+      ]
+    },
+    {
+      "id": "dev-b16384-lookup-00003-D2D4AEC42E",
+      "split": "dev",
+      "task": "lookup",
+      "budget": 16384,
+      "case_hash": "a965cc18823d6979994512e42b8c8551690f1db314fd2db45bd798ccad976f1d",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 423,
+          "char_start": 42178,
+          "char_end": 42260,
+          "token_start": 15147,
+          "token_end": 15181
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b16384:i3:lookup",
+        "identity_keys": [
+          "KEY-C5632849AAC8"
+        ],
+        "placement_stratum": 3,
+        "placement_strata": [
+          3
+        ],
+        "target_fact_count": 1,
+        "distractor_count": 450,
+        "record_count": 451,
+        "wrong_prefix_tokens": 16170,
+        "prefix_fill_ratio": 0.9980864197530864
+      },
+      "source_positions": 15599,
+      "target_positions": 16171,
+      "target_suffix_tokens": 36,
+      "tokenization_ms": 59.368518996052444,
+      "arms": {
+        "native": {
+          "answer": "NONCE-2G6ECQLI87IK.",
+          "answer_ids": [
+            79919,
+            9158,
+            1045,
+            1050,
+            1071,
+            1054,
+            13275,
+            7972,
+            1073,
+            1056,
+            1055,
+            65015,
+            1046,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-2G6ECQLI87IK",
+          "forward_lengths": [
+            16207,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 1396.263484028168,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "NONCE-2G6ECQLI87IK.",
+          "answer_ids": [
+            79919,
+            9158,
+            1045,
+            1050,
+            1071,
+            1054,
+            13275,
+            7972,
+            1073,
+            1056,
+            1055,
+            65015,
+            1046,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "NONCE-2G6ECQLI87IK",
+          "forward_lengths": [
+            36,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 79919,
+          "full_answer_ms": 464.21566302888095,
+          "native_first_max_abs": 0.142578125,
+          "native_first_rms": 0.02084561623632908,
+          "native_first_cosine": 0.9999796152114868,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "1000000000000000000000000000000000000000000000000000000000000000",
+          "answer_ids": [
+            1049,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048,
+            1048
+          ],
+          "ended": false,
+          "exact": false,
+          "expected": "NONCE-2G6ECQLI87IK",
+          "forward_lengths": [
+            38,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 1049,
+          "full_answer_ms": 1488.4742009453475,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        33507182592
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        34380709888
+      ]
+    },
+    {
+      "id": "dev-b16384-composition-00004-80F46ECBCA",
+      "split": "dev",
+      "task": "composition",
+      "budget": 16384,
+      "case_hash": "d8d322cfd6926eb4b5b946af928a45948bd3419d4e48e755a2069b1113da9634",
+      "fact_positions": [
+        {
+          "fact_index": 0,
+          "record_index": 41,
+          "char_start": 3560,
+          "char_end": 3620,
+          "token_start": 1314,
+          "token_end": 1343
+        },
+        {
+          "fact_index": 1,
+          "record_index": 332,
+          "char_start": 29725,
+          "char_end": 29787,
+          "token_start": 10756,
+          "token_end": 10786
+        }
+      ],
+      "document_sha256": null,
+      "metadata": {
+        "namespace": "kvx-v1:20261016:dev:b16384:i4:composition",
+        "identity_keys": [
+          "LEFT-AD1710605F33",
+          "RIGHT-0A03B419910C"
+        ],
+        "placement_stratum": 0,
+        "placement_strata": [
+          0,
+          2
+        ],
+        "target_fact_count": 2,
+        "distractor_count": 496,
+        "record_count": 498,
+        "wrong_prefix_tokens": 16165,
+        "prefix_fill_ratio": 0.9993199802176064
+      },
+      "source_positions": 15592,
+      "target_positions": 16167,
+      "target_suffix_tokens": 60,
+      "tokenization_ms": 60.94518199097365,
+      "arms": {
+        "native": {
+          "answer": "LMVQ3R2A-RERI1J5T",
+          "answer_ids": [
+            45623,
+            1086,
+            1081,
+            1051,
+            1082,
+            1050,
+            1065,
+            8481,
+            2794,
+            1073,
+            1049,
+            1074,
+            1053,
+            1084,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "LMVQ3R2A-RERI1J5T",
+          "forward_lengths": [
+            16227,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 45623,
+          "full_answer_ms": 1409.2180399456993,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27931558912
+          ]
+        },
+        "split-native": {
+          "answer": "LMVQ3R2A-RERI1J5T",
+          "answer_ids": [
+            45623,
+            1086,
+            1081,
+            1051,
+            1082,
+            1050,
+            1065,
+            8481,
+            2794,
+            1073,
+            1049,
+            1074,
+            1053,
+            1084,
+            2
+          ],
+          "ended": true,
+          "exact": true,
+          "expected": "LMVQ3R2A-RERI1J5T",
+          "forward_lengths": [
+            60,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 45623,
+          "full_answer_ms": 490.50956300925463,
+          "native_first_max_abs": 0.1875,
+          "native_first_rms": 0.02374163083732128,
+          "native_first_cosine": 0.9999369382858276,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932083200
+          ]
+        },
+        "no-context": {
+          "answer": "LEFT-910C",
+          "answer_ids": [
+            74160,
+            1045,
+            1057,
+            1049,
+            1048,
+            1067,
+            2
+          ],
+          "ended": true,
+          "exact": false,
+          "expected": "LMVQ3R2A-RERI1J5T",
+          "forward_lengths": [
+            62,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "first_token_id": 74160,
+          "full_answer_ms": 227.09664201829582,
+          "memory_allocated_after_arm": [
+            17508955136,
+            27932607488
+          ]
+        }
+      },
+      "peak_memory_allocated": [
+        17508955136,
+        33512721408
+      ],
+      "peak_memory_reserved": [
+        17511219200,
+        34380709888
+      ]
+    }
+  ],
+  "frozen_model_audit_raw": "{\"time\": 1791943562.9248748, \"device\": \"cuda:0\", \"training\": false, \"trainable_parameters\": 0, \"total_parameters\": 8190735360}\n{\"time\": 1791943562.9293973, \"device\": \"cuda:1\", \"training\": false, \"trainable_parameters\": 0, \"total_parameters\": 13945031680}\n",
+  "worker_log_tail": "mer.layers.23.attention_norm.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:04<00:00, 358.35it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\nLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:04<00:00, 358.35it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:04<00:00, 358.35it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:04<00:00, 358.35it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:04<00:00, 358.35it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]  \nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:04<00:00, 358.35it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:04<00:00, 358.35it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]            \nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:04<00:00, 358.35it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:04<00:00, 145.50it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\nThe tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning\n{\"stage\": \"ready\"}\n{\"stage\": \"native-smoke\", \"completed\": 1, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00000-9A25FF07FC\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 2, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00001-5DC911E1BF\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 3, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00002-EB3CD3C570\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 4, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00003-4517866E66\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 5, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00004-DE0369C723\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 6, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00005-E564E5DADE\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 7, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00006-B55F4E8B0F\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 8, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00007-AE9DC0A6E0\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 9, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00008-A7BCE82A86\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 10, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00009-B7E1066E4D\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 11, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00010-9694BF45D8\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 12, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00011-F0029AA044\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 13, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00000-8FA00BBFBA\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 14, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00001-F6575F770E\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 15, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00002-48F8388855\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 16, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00003-D2D4AEC42E\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n{\"stage\": \"native-smoke\", \"completed\": 17, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00004-80F46ECBCA\", \"exact\": {\"native\": true, \"split-native\": true, \"no-context\": false}}\n",
+  "gpus": "0, GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 17387 MiB, 0 %\n1, GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, 33475 MiB, 7 %\n",
+  "gpu_processes": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 70121, /home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\nGPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, 70121, /home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\n",
+  "locks": []
+}

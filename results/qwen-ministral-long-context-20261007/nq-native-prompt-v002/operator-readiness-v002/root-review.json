@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-14T17:21:00.673548+00:00",
+  "status": "reviewed-bootstrap-repair",
+  "operator_sha256": "8fe4c4404e1af88099c866d6acc90c64d1f776bb37f694f4872232d94afa091c",
+  "checks": [
+    "root diff contains only immutable deployment version and entry filename changes",
+    "24 operator tests and87 combined passed, prior bootstrap failure reproduced and extracted new CLI works",
+    "root transport/package bytehashes verified before deployment"
+  ],
+  "prompt_core_scientific_changes": false,
+  "no_new_runtime_dependencies": true,
+  "real_tokenizer_fit_pending": true
+}

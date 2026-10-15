@@ -1,0 +1,11 @@
+{
+  "time": "2026-10-14T03:10:14.709180+00:00",
+  "version": "src-v005",
+  "accepted_for_gpu": false,
+  "disposition": "preserved candidate; no GPU use; superseded before use after independent review",
+  "issue": "Original fast backend spans do not certify consumed boundaries for cross-character NFC composition/reordering. e+combining acute could align raw e boundary to composed character state.",
+  "narrow_fix": "Pointwise one-codepoint NFC is safe but one frozen TRAIN prefix has complexNFC; no case may be dropped.",
+  "next": "Implement explicitly certified normalized-unit consumption boundaries and test crossing-token incomplete UTF8 counterexample before new immutableversion.",
+  "data_modified": false,
+  "gpu_run_launched": false
+}

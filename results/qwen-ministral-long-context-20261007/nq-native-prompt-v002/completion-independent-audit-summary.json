@@ -1,0 +1,129 @@
+{
+  "audit_path": "results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/completion-independent-audit.json",
+  "audit_sha256": "7fcb4551b432f9e60331752e7e47bde0f8371025436c497786031a1c1f8dba20",
+  "audit_integrity_passed": true,
+  "strict_predictions_verified": 144,
+  "actual_vectors_verified": 144,
+  "collection_receipt_sha256": "28ec1319235860fd6462b69a5531c25e0ebf8ebfe792abb67e23ce323f93b6fe",
+  "collection_archive_sha256": "abf665180070a48555673ffa004d9ee67fb2563fc0c7c797e85b06eab6142490",
+  "collection_file_set_and_hashes_verified": true,
+  "actual_position_trace_gates_passed": 144,
+  "frozen_before_after_pairs_verified": 48,
+  "exact_outer_fence_surface_counts": {
+    "16384": {
+      "native": 12,
+      "split-native": 12,
+      "no-context": 24
+    },
+    "32768": {
+      "native": 5,
+      "split-native": 6,
+      "no-context": 24
+    }
+  },
+  "fence_counts_are_observational_only": true,
+  "answer_text_transformed": false,
+  "reconstruction_failures": [
+    {
+      "id": "nq-dev-b32768-8095609166102020574",
+      "native_raw_text": "{\"kind\":\"spans\",\"spans\":[{\"quote\":\"Thomas Jefferson\",\"occurrence\":0}]}",
+      "split_native_raw_text": "```json\n{\n  \"kind\": \"spans\",\n  \"spans\": [\n    {\n      \"quote\": \"Thomas Jefferson\",\n      \"occurrence\": 0\n    }\n  ]\n}\n```",
+      "native_token_ids": [
+        19227,
+        37023,
+        12592,
+        2308,
+        1545,
+        8011,
+        2308,
+        1545,
+        129742,
+        19227,
+        39358,
+        12592,
+        36650,
+        41312,
+        8011,
+        9460,
+        47950,
+        2811,
+        1048,
+        1125,
+        16474,
+        2
+      ],
+      "split_native_token_ids": [
+        1975,
+        8353,
+        1010,
+        2030,
+        1032,
+        1429,
+        37023,
+        2811,
+        1429,
+        2308,
+        1545,
+        2580,
+        1032,
+        1429,
+        2308,
+        1545,
+        2811,
+        6923,
+        1293,
+        1512,
+        1652,
+        1429,
+        39358,
+        2811,
+        1429,
+        36650,
+        41312,
+        2580,
+        1652,
+        1429,
+        9460,
+        47950,
+        2811,
+        1032,
+        1048,
+        1010,
+        1293,
+        1826,
+        1032,
+        14797,
+        2002,
+        1975,
+        2
+      ],
+      "first_differing_token_index": 0,
+      "native_score": false,
+      "split_native_score": false
+    }
+  ],
+  "numeric_cosine_difference_local_minus_recorded_range": [
+    -2.765655517578125e-05,
+    -1.710653305053711e-05
+  ],
+  "numeric_gate_disagreements": 0,
+  "maxabs_metrics_all_equal": true,
+  "native_headroom_pp": {
+    "16384": 12.5,
+    "32768": 25.0
+  },
+  "native_headroom_ci95_pp": {
+    "16384": [
+      0.0,
+      29.166666666666668
+    ],
+    "32768": [
+      8.333333333333332,
+      41.66666666666667
+    ]
+  },
+  "all_native_dev_gates_passed": false,
+  "scientific_transfer_success": false,
+  "final_evaluated": false,
+  "prior_v001_artifacts_unchanged": true
+}

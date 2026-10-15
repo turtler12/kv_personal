@@ -1,0 +1,36 @@
+{
+  "status": "locally_prepared_no_deployment_or_execution",
+  "files_sha256": {
+    "bindings.py": "f4787019b012b8e75421ef405433cb8e1a895f0c3d93159ebf99feb8a16f8ea2",
+    "worker.py": "2017ed3df1cdb229c44e0570df2172642579648742164fed2d4db493338e339f",
+    "launch_diagnostic.py": "1f62b5b175882f902ded54561e89e6735d0dd80cd9079f51a6a3cadd604a46c4",
+    "test_worker_operator.py": "4b439f92d74619f8283733d4f6780f13c92a144795cd693e19438ea1f94e8608",
+    "diagnostic.py": "104d54068a411498d74881128f68eb923040872f724db3dbf1f901e9db599b71",
+    "design.json": "b4bf294b6bfc99ef79596ffffa1917716bdff792a81dd3d49f52008249c8a4c3",
+    "test_diagnostic.py": "605c74f7c232111eea2c8ccb4cc44d78f2b64cba187b3647aa19ebc1081394e5"
+  },
+  "verification": {
+    "focused_cpu_tests": "26 passed; exact16-row timing subset, all48-row controls, mixed and native-only versioned shared-library fingerprints covered",
+    "ruff": "All checks passed",
+    "compilation": "passed",
+    "worker_cli_help": "passed",
+    "generated_admission_and_supervisor_compilation": "passed"
+  },
+  "gpu_work_performed": false,
+  "ssh_executed": false,
+  "upload_performed": false,
+  "public_download_performed": false,
+  "production_source_changed": false,
+  "original_core_and_design_unchanged": true,
+  "exact_comparison_count": 14,
+  "exact_leg_count": 56,
+  "required_pending_receipts": [
+    "cpu-bindings.json",
+    "paired-v007-completion-audit.json"
+  ],
+  "readiness": "WORKER-OPERATOR-READINESS.md",
+  "review_corrections": [
+    "Fresh DEV timing gate exactly indices12\u201319 per budget; all7 controls remain required on all48 rows.",
+    "Versioned shared-library names (.so.12, .so.9, .so.12.4) included in runtime byte fingerprints."
+  ]
+}

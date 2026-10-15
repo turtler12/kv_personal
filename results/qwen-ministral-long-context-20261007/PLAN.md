@@ -114,3 +114,11 @@ source64-resource.lock and existing /tmp/onetriangle-gpu-N.lock. The original
 host's queue was cancelled only after verifying its identity and no children;
 its shared lock and unrelated jobs remain untouched. This host-specific resource
 update supersedes older source64 host restrictions; scientific gates are unchanged.
+
+## Main transfer resource approval — October 14, 2026
+
+The user explicitly approved the prepared main-transfer bundle and continued
+campaign operations on Lily (ubuntu@68.209.73.165). Use its two idle H100s only
+after holding the existing campaign-supervisor.lock, source64-resource.lock and
+both existing per-GPU reservation locks. The exact src-v004 bundle is deployed;
+all scientific gates above remain unchanged. No unrelated jobs may be preempted.

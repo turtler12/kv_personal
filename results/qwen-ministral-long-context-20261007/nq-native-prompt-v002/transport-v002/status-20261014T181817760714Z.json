@@ -1,0 +1,1243 @@
+{
+  "action": "status",
+  "stamp": "20261014T181817760714Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-gpu-20261014T181056385496Z",
+    "time": "2026-10-14T18:18:18.842074+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "2d86d5a5dd0476bf03c6af9fb95f22a36a5047559c24303f5114716a40a2167f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/launch-receipt.json"
+      },
+      "result/original-preflight.json": {
+        "sha256": "4ec713335a24bc1b92cacab9871303faacb3f17b26c9cc87304d75a8826c6ff5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/original-preflight.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/case-row.json": {
+        "sha256": "3e1fcac9b847bd25cd972795c5e9695e32a34efb0b6be37f3e2118abdcf69ea2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/case-row.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/native-output.json": {
+        "sha256": "77c2d84076b02a65a9e3a3f8eca0c9f6f3c0669ac840990c76563c0ae9cbdc75",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/native-output.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/native-vector-receipt.json": {
+        "sha256": "2a80be200e747d72ee9ad1e55b3f4c81f7f15a987179f6ae81dd9342aeae67ae",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/native-vector-receipt.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/no-context-output.json": {
+        "sha256": "bda4ceb8a8c07326a97bec8bc119bda4700ceb2dba0182c376557bf3688532be",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/no-context-output.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/no-context-vector-receipt.json": {
+        "sha256": "5298bbb1b95a9a59933c80a9df5a886952a3ff75976339f292cef5d0b200bbce",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/no-context-vector-receipt.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/split-native-output.json": {
+        "sha256": "fad8b4e5b8bca521f38a5857acfa9ddb454b9d69f730cc7b29011a21701ce74c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/split-native-output.json"
+      },
+      "result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/split-native-vector-receipt.json": {
+        "sha256": "271f1f999eff88295a79e3f99f3572e50390634e4e9d381d97db9aa0677b3f59",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/03f2f39ccca4c045bb8bae053cad8b5f1136f36c67264943d7909cd1a9bf43d0/split-native-vector-receipt.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/case-row.json": {
+        "sha256": "f95e6bc58b5fd1b92b5c7a968928ce0c95de3101cd34244643d7b68a94a96e2e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/case-row.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/native-output.json": {
+        "sha256": "2516eecfe4b740e1bd87310a7c20607153937ae2ec4682b57bbb281d90378510",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/native-output.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/native-vector-receipt.json": {
+        "sha256": "b398b2d3d4c8bb5efffcb4a22b07305fb2da9a21ebe57f2fc4fcaa7893517576",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/native-vector-receipt.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/no-context-output.json": {
+        "sha256": "c317bcfbd260af83c140d02130e07fc8c848630570d31e4e4a97d4d325007a72",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/no-context-output.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/no-context-vector-receipt.json": {
+        "sha256": "f5170f4bd30c9b6ea4e0d9b4c404afd226d8bbfab546a0a41ec8587cd6513301",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/no-context-vector-receipt.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/split-native-output.json": {
+        "sha256": "a80a4c908dfa11f4fe9b21f90ed23ae14661b6350c152fe6fdf56235bb2c2b74",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/split-native-output.json"
+      },
+      "result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/split-native-vector-receipt.json": {
+        "sha256": "84cccea476a2feabe13a03e35f8482ca3d6b34fb467e75601adb2dc56983229b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/08fdf55a428a1e0512c827b185ccbec1ec7994cd6a20e0149eb567e96db92b08/split-native-vector-receipt.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/case-row.json": {
+        "sha256": "0d124d162be58790674684894116c7a980b22d5c37225991eefb92547d83bc5b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/case-row.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/native-output.json": {
+        "sha256": "66568b42957e302f3339498fb5729740f6452d7068c08afc4ec6029fbba6f780",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/native-output.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/native-vector-receipt.json": {
+        "sha256": "85c9a1ce5766b41a2ea2212540a1d14c9ae13ed67fa9a81969b9f31ff91d9093",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/native-vector-receipt.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/no-context-output.json": {
+        "sha256": "c06ecf6dec589b21199fa97d826830fa04046f834ab941ad15143fc0b7bd8c79",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/no-context-output.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/no-context-vector-receipt.json": {
+        "sha256": "f5170f4bd30c9b6ea4e0d9b4c404afd226d8bbfab546a0a41ec8587cd6513301",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/no-context-vector-receipt.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/split-native-output.json": {
+        "sha256": "7f794b7d5d2ee02bb5863a5a3b843cc19dfa016fe8a2a2fd82c7d11c4cba9b88",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/split-native-output.json"
+      },
+      "result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/split-native-vector-receipt.json": {
+        "sha256": "869b1258ea128c5d13bd6f1ec9ca2f4b707a06064accde80be83070c31a8df35",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/11adfe53a71c7b9846d41ebe72364be086c369a192d7b172ecc56d6219b861fb/split-native-vector-receipt.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/case-row.json": {
+        "sha256": "a40eea957a4ecd30bc8c9db383b10ef1532f13cd446585809345d4483f80db5e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/case-row.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/native-output.json": {
+        "sha256": "fc88d68ecbf8038100fcd5834ac45e9fc109b7bcdf632e745ba59799c0e65ff4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/native-output.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/native-vector-receipt.json": {
+        "sha256": "290276c37181d8a1d4cdd1b914996a7101068ed9c279451cba66ed9d64b10833",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/native-vector-receipt.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/no-context-output.json": {
+        "sha256": "d1338f5d966e74f88660c24245b988b14f5d4c7cb625ddb2d0da56ec9b27148d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/no-context-output.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/no-context-vector-receipt.json": {
+        "sha256": "eb13d80f69c2b40de93d0a01ca183c2b7e62720ccfccc6721badee9ce1357bad",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/no-context-vector-receipt.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/split-native-output.json": {
+        "sha256": "d4a65052358a325f333b2cafab934f643a53886fc2c71f42d181861fefd96d22",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/split-native-output.json"
+      },
+      "result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/split-native-vector-receipt.json": {
+        "sha256": "3ea0134a288ea6ce0009b462018111e3f76bfa0169fa2c04ea25924eeb57ce44",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/148774b361b5520b4647dd3f69d661bad0381885c159c31a87746a0872cd93b4/split-native-vector-receipt.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/case-row.json": {
+        "sha256": "faa147f42354a1cd5bc2fb121f236764b45309d8f578c25f891def8a7b911d92",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/case-row.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/native-output.json": {
+        "sha256": "e7de5e9ee8e614e2ee090f58eae961cd5034c6d04beffdc7e2cc8a1b5590ef72",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/native-output.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/native-vector-receipt.json": {
+        "sha256": "9ccc68ff7b3103dee5a4a8056c90354be653fbf09f6f4756d87e9f230e04bb5e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/native-vector-receipt.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/no-context-output.json": {
+        "sha256": "e514994a43f6e31844b6b9a486750eeecf2cd72ffa1ba80840d301f7cd605d61",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/no-context-output.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/no-context-vector-receipt.json": {
+        "sha256": "221097611db69fd2c81d6ff350d03a9fd0f270355c4bbbdb0bcab0b32108d4b5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/no-context-vector-receipt.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/split-native-output.json": {
+        "sha256": "762c7d9c9df94c2fefb18c36efed9613ea22bcbda2de18355fc681ba57212091",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/split-native-output.json"
+      },
+      "result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/split-native-vector-receipt.json": {
+        "sha256": "a611136a7f7e82044b1fc68f21d8e5b82c0a30449e0f0637accd7f893559ebdb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/18400fc0297ed497d9c2bc1f9e784593874348837aa16957444a90d09cdc1eb3/split-native-vector-receipt.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/case-row.json": {
+        "sha256": "f9c55c19f360a0ad894b58c381db8f8f8d342b9420fef56799bcbbc1d48b827a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/case-row.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/native-output.json": {
+        "sha256": "2bee83ae3e86460c6cffee133ef2a2c362078b8105e16b5ebfa6fcbeea0456cb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/native-output.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/native-vector-receipt.json": {
+        "sha256": "3bafeb781a1c8491a50337ae6e989df331e2f249c398d26ee4732d48df5fa639",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/native-vector-receipt.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/no-context-output.json": {
+        "sha256": "c303928a3fc9fc9ef7a10494b6fe8492f090baa75f29f5a418aa5c15c4bc9127",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/no-context-output.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/no-context-vector-receipt.json": {
+        "sha256": "df5836f9b0db8be782e1b3c73d02568ecc1b1bcb5aed94ce3baa659d435f9c00",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/no-context-vector-receipt.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/split-native-output.json": {
+        "sha256": "34e2664e65db59314cb133b9998b9cb03cfd3866e8949b94f777007115d8e1a0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/split-native-output.json"
+      },
+      "result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/split-native-vector-receipt.json": {
+        "sha256": "0b2c58be77f09c852d0b67e683da490a00cc09b4f284d6dccb79602c820c9852",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1d5b9ada2b04fecfdb065c015f3a5707bbaf7d2c24b6cc7d1d5c97eb15515471/split-native-vector-receipt.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/case-row.json": {
+        "sha256": "b109eec403679f0f635e18aa3e6d7445e9e23d1704922c62d10e335b89d2bce3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/case-row.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/native-output.json": {
+        "sha256": "1e6a37e865a2038e84d5791c46f875081fe96c26282d93808570da9a0cc3add1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/native-output.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/native-vector-receipt.json": {
+        "sha256": "a0436b201a65a379db0921c420a80854be93e51dcc145451d490fa650c412063",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/native-vector-receipt.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/no-context-output.json": {
+        "sha256": "cb7eff0aa1065ab9992c779382130691f92a3d3fa8891830d78a9d25e1b8233a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/no-context-output.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/no-context-vector-receipt.json": {
+        "sha256": "f789cd5e87868b755ebb76489c9c1303b70538e04974d624fbf9c2172c533cdb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/no-context-vector-receipt.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/split-native-output.json": {
+        "sha256": "3f872ac3a3463b7fac9f0f3d1478e02ba60d451bab4bb9eb856a678f7e63ad40",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/split-native-output.json"
+      },
+      "result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/split-native-vector-receipt.json": {
+        "sha256": "af750c395b0883c295b24bbf1f82e034255ac10d1e99303cf5d9556e55bbd6d7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/1df9be18b8874e3fdb02eb792bc8902d2961f465a726fcf9019aeec0e199c83b/split-native-vector-receipt.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/case-row.json": {
+        "sha256": "caa603eb02984de96269029bf9c3d4faab589af91c82e238de00b1497f4e9685",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/case-row.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/native-output.json": {
+        "sha256": "8a52da9468b058edfdc5901509897e30f9227d1ac11a5da11c586bbb7092301f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/native-output.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/native-vector-receipt.json": {
+        "sha256": "5279a90354bd59b29fe00dccf4954f165cb422506d2cbcbc38915074b21161ee",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/native-vector-receipt.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/no-context-output.json": {
+        "sha256": "b808e6d51d044a7238ee7c73d70180839a259ec61bcc2227fc621686dc660487",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/no-context-output.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/no-context-vector-receipt.json": {
+        "sha256": "140cf0b4b05cc5481bfd949defb1955703bd7ed68af30215638ae0380f509c1a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/no-context-vector-receipt.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/split-native-output.json": {
+        "sha256": "28bd5465974a1dc02bf42975be06f7a865df52a615c3a94d9936efca46b0d9ca",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/split-native-output.json"
+      },
+      "result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/split-native-vector-receipt.json": {
+        "sha256": "4083a89536f0872a23f8938f436b35d6d00c028d6d8db9b0a1742126e5aeb77d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/214431077073f45b6addb84d894d343d96b45298d5a30fbae9c1745270dc8510/split-native-vector-receipt.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/case-row.json": {
+        "sha256": "424cade80e24332957513aa6977d36fd3adc806286c8e1ebc1b7c2ea36b99327",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/case-row.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/native-output.json": {
+        "sha256": "a67cd7c3f7ed6644387e00418ddb2bdc4b9ba6e330a3af617875f385649af33b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/native-output.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/native-vector-receipt.json": {
+        "sha256": "4c6051755c57709a62e730e016c0913741a7fcf3c9ca3f9e238e8622a45a579b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/native-vector-receipt.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/no-context-output.json": {
+        "sha256": "850544256a93ae664eeadafd50d0b7f0b46f96f14055f1120febde0ab5e41a34",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/no-context-output.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/no-context-vector-receipt.json": {
+        "sha256": "00d99f6be0f7d0886886aa08911ea2f963285a36713e0ca106e3c645b13fd4c3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/no-context-vector-receipt.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/split-native-output.json": {
+        "sha256": "e286aec40406eed2dc5c56d7a2c6b8f35088b9ad5136064ad1e595ff94a66fe1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/split-native-output.json"
+      },
+      "result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/split-native-vector-receipt.json": {
+        "sha256": "2ccdf12f416788c9b1ca513d387c2cb1774fdada415c0fcbdf2415986f7728c1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/23bf59f327289da28f0d07c3b12020617bf4d1c9fbbe4da9b3caf0557bf3604f/split-native-vector-receipt.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/case-row.json": {
+        "sha256": "af5b95b0b789781bc0c25fbe1781afc7b16ffb4265b001cb50fb652420f59e10",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/case-row.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/native-output.json": {
+        "sha256": "a581103625fe5e641cb886f3d68ffcb89109cb2e479b882003594db846b68c27",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/native-output.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/native-vector-receipt.json": {
+        "sha256": "990f3519c2f0e60d9ef607e0a299d762708fedb083da57270326b52ea6ac4b76",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/native-vector-receipt.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/no-context-output.json": {
+        "sha256": "4dfe5784fb6022864918ba776bdb4cd702dfe6ea62e0c3ae144572d43cef7057",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/no-context-output.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/no-context-vector-receipt.json": {
+        "sha256": "6d2cf67a5a1a40e9fc37ff978428bff7f65d82caa9018af3202b3b4565eeea81",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/no-context-vector-receipt.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/split-native-output.json": {
+        "sha256": "fa9f7db145b668f95a69fdfbbcff91a778e64faf2abffffd518d0d7c01703e63",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/split-native-output.json"
+      },
+      "result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/split-native-vector-receipt.json": {
+        "sha256": "a47f6ceba84d834ca510a7050d025bcf5294aabd83961069c48e0b7c42f168f5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/2be90d27efca987df59116c02a616e0d2cbe58a274ff8fffe7d6a4bc11c60b5e/split-native-vector-receipt.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/case-row.json": {
+        "sha256": "9bb1ab212249f931fb4ada69d9bdc5b30674ce22ed2af95d578adefdfa9cd920",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/case-row.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/native-output.json": {
+        "sha256": "46de45c5dc3a95d74c91f0b00c9ebbff7b221118fef05da8d5fd9b7fe38d3c2d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/native-output.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/native-vector-receipt.json": {
+        "sha256": "b8e52364894ecaf0d68124da88e084c4703f0d3d7b2c572685b7ce855ac00b1d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/native-vector-receipt.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/no-context-output.json": {
+        "sha256": "f0f30590a72f60bafdbee56e61b176a45493d9155074ec135ee00fbaf256a711",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/no-context-output.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/no-context-vector-receipt.json": {
+        "sha256": "7873b438fbc04a716081f2155fb06e7d0ded9faee3c0ed7227fb40e0f79cb7c8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/no-context-vector-receipt.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/split-native-output.json": {
+        "sha256": "4ecbf96abcb1e236e127fc4ceb541fdc791a7df07e5252f7e828be9c2cca09d7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/split-native-output.json"
+      },
+      "result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/split-native-vector-receipt.json": {
+        "sha256": "9aa24335f01f9b2b62de3ab5af52a73eb067aa67e1b3531ab4cf3eb374b14741",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/446e33d95db9f950cf1bd30a20ccfeae1af0f4f2234aa75d07797ff77b36b099/split-native-vector-receipt.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/case-row.json": {
+        "sha256": "8cebb997ed7ccf1f9551aa496974b19144a8004a1d10e4c7f140cae3efaf4a47",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/case-row.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/native-output.json": {
+        "sha256": "1e106ac814f8233f7574f46bf15a959a6509491829f7891ea3cc5074d611f999",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/native-output.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/native-vector-receipt.json": {
+        "sha256": "0e49c2b6fd8f8337e5547d4c3a0d091691647dcdb1577487392335e080cb513d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/native-vector-receipt.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/no-context-output.json": {
+        "sha256": "c33086eda78418406e1919df8ea593599814a11cc0dd4af5e06793b062a9542e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/no-context-output.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/no-context-vector-receipt.json": {
+        "sha256": "55b6d9390282e141ed6090a98217db3b147ace0ff36456565f425bc954e0e233",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/no-context-vector-receipt.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/split-native-output.json": {
+        "sha256": "2941e1c2f0b08cfc0e8f6114e5c3c90eed1084102237f4dd00375f76b2cba748",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/split-native-output.json"
+      },
+      "result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/split-native-vector-receipt.json": {
+        "sha256": "c6d3149c32b01373e9eaefb7cd0b54cc706525dc36564e52f26a0b6457f9cac1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5b040f84738e90d06cfac87f51cd40a6517c72c5b7d1e20cc6bd619e0b0bd894/split-native-vector-receipt.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/case-row.json": {
+        "sha256": "21cc3fe0ef11fe67b0b824a00cb8cbda65fe3ffd4349d840a0cda77548c9fa52",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/case-row.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/native-output.json": {
+        "sha256": "be498946533ea170f9565b0d6c22045883104aa9c4c1ffc85f05d5e68d23b8ce",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/native-output.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/native-vector-receipt.json": {
+        "sha256": "abb6cace8f6b9030a669a36c59641d9912694a55607fa45f559384b6b8e96c78",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/native-vector-receipt.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/no-context-output.json": {
+        "sha256": "0818377cf61c8763bf7247145b9fbc1e84c6072c2a70535b66feddea3684e3a6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/no-context-output.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/no-context-vector-receipt.json": {
+        "sha256": "21b47f0700c5ba3e5f9c518e43f1368013b58251d5bf762dc99a1f56b1fc66d2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/no-context-vector-receipt.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/split-native-output.json": {
+        "sha256": "b1ef9870b22fb35c9dea579d2a8c87b56aaee53d4cff6b6047421558c0686044",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/split-native-output.json"
+      },
+      "result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/split-native-vector-receipt.json": {
+        "sha256": "6f7c56ff8afcbe2e62887bc8b8b1690860450952af891a4091800031a2ecf94e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/5fde1fa6a554228f8ae3577f9f6f11f36d69e3eb538d4cf4ef116715f3d9eb4c/split-native-vector-receipt.json"
+      },
+      "result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/native-output.json": {
+        "sha256": "056cb5c0ef34b87382cf188f1ca717552e8abbf1b457beb3a62bfc5fedbe51ef",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/native-output.json"
+      },
+      "result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/native-vector-receipt.json": {
+        "sha256": "b7383d22da67c4902f7735f1fa1da3fbab63ac83590908869753c2eef017cf7c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/78d370cb289a503d5f91b9d37b390d93c934afb007ca30887fe5cb657c77915b/native-vector-receipt.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/case-row.json": {
+        "sha256": "7f9743ac2d3df0e0f05c19bad4cc2bcfc724075233fa4f2b1bbbb1ceb723d5af",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/case-row.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/native-output.json": {
+        "sha256": "b6afd00b61150b2b0e5e47a17031c05df5407781315507de827703cd152be6bf",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/native-output.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/native-vector-receipt.json": {
+        "sha256": "3d9cba464cbde254a2641f4a296e97eb2fe9bca3df9fca551eafd0b8a3dbe544",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/native-vector-receipt.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/no-context-output.json": {
+        "sha256": "fda0df61307814429313a8b072d37f58ab13af8f3a336280071cf8b3d90c3af9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/no-context-output.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/no-context-vector-receipt.json": {
+        "sha256": "5298bbb1b95a9a59933c80a9df5a886952a3ff75976339f292cef5d0b200bbce",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/no-context-vector-receipt.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/split-native-output.json": {
+        "sha256": "3444e79f3ae5c9f6239f4547309a5c0abc6c31e98a4a326b4df1cb77054543f5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/split-native-output.json"
+      },
+      "result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/split-native-vector-receipt.json": {
+        "sha256": "97bdaa6af0b8da3ada12760a8bdaeb89f2129f27288917223ea1094025b9e684",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/7f98da41142a4d7ec85d35e4f8fda97c911ca5adcb8c30b9dfe3ae2cce51d876/split-native-vector-receipt.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/case-row.json": {
+        "sha256": "4261f8f6e8fc522412206961d56c42b3e91bcc56c8f7bff9f07a431bb31ee97b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/case-row.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/native-output.json": {
+        "sha256": "831f46123784d277f6758574262fa670d56758207ba008deec9cd8fc18b780e7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/native-output.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/native-vector-receipt.json": {
+        "sha256": "8ae8e1eedb178f94d090297f86dca27dd18836b5bc46f19d489f0dc375195bc6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/native-vector-receipt.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/no-context-output.json": {
+        "sha256": "3b384fb6dcca470425380ec520ed12faf91ab22fe4096a576475c47e3a0eb7c5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/no-context-output.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/no-context-vector-receipt.json": {
+        "sha256": "c57da0ded19f6135ec7d7d9b99f131e79f933929ada53fc37e4c6b62b2d0a840",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/no-context-vector-receipt.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/split-native-output.json": {
+        "sha256": "aacac5e50c823f17ba3d7afe599fc5afdba414deaeed73af957122f9219fad3d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/split-native-output.json"
+      },
+      "result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/split-native-vector-receipt.json": {
+        "sha256": "eaa95c8ebf37c3a4d2727990d4b910eb04554454988ae2c8f44f588bb204f8a0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/8371a67ef944ceb1f51d391d716ecba50b8fe3c1b604df58b6579d45c7fddb78/split-native-vector-receipt.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/case-row.json": {
+        "sha256": "a4a1b56de86d6648a0c76c3ce039184ba4b249ccb46b3a94339d5f561dd1c7cc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/case-row.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/native-output.json": {
+        "sha256": "b3a95ea3d3dad1e03dfbb711d5799392ea99e9eaff242ea934a20a7c5a88b0ff",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/native-output.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/native-vector-receipt.json": {
+        "sha256": "df5bbceb7468165342ebe8dae8328629c6e1d1d6c9048504dd6a977f1f849a4f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/native-vector-receipt.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/no-context-output.json": {
+        "sha256": "c4ac6fb88c52e9cd3ca1eb9adf43b7a85ec0980a13eb4ab28d5c5331b0accfdd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/no-context-output.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/no-context-vector-receipt.json": {
+        "sha256": "59f687b97dfb2bf176a26ce8908c8c2d284352e8ee763344114f08c3085d124c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/no-context-vector-receipt.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/split-native-output.json": {
+        "sha256": "16edf7cfc451052be863adb1608994441b55455ea0ff2d47a1fa4b35b25f2311",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/split-native-output.json"
+      },
+      "result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/split-native-vector-receipt.json": {
+        "sha256": "5586c01aaf8f005f63b97bdb6fdf945b884ac49efb042fde562ceb723e161d17",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/884bf7f714a204d47df68a48d6d61e2949adf07b42e76dbb9434b6cb09a1fdfb/split-native-vector-receipt.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/case-row.json": {
+        "sha256": "2115eaf684d5740bf8af3d0457a63d91363b1e15cb49c7c3681a325496029b00",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/case-row.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/native-output.json": {
+        "sha256": "6495f8724f7adfa129cf47c5ddb70eb2495f38e93c98d41f87b32221afc04e2c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/native-output.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/native-vector-receipt.json": {
+        "sha256": "c85acf164112906cb0288b7816c8fc7d202888f3b388d64ae971c4d6131ba762",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/native-vector-receipt.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/no-context-output.json": {
+        "sha256": "85914a3bc0718eb9f84f5a28fc71e5acb9c7a66b90ed06268d301ef1fc0ea0c5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/no-context-output.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/no-context-vector-receipt.json": {
+        "sha256": "814fc722ae73a18df2bfb388af21801d95ec368d03fb024cff55df60f495fa5f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/no-context-vector-receipt.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/split-native-output.json": {
+        "sha256": "ff4dca6c010aaae3bee802fc402e839767fc50ff2c48ff84237c7bfdbfe57fa0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/split-native-output.json"
+      },
+      "result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/split-native-vector-receipt.json": {
+        "sha256": "387fe7a2b9f111648c56973ee2605bd5d16cbfe46bc812bc48c3a19afe927e83",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/9354f06c07e87fc6a917fdceaff9f69ece0084af103f87733a6395d23f9c6e51/split-native-vector-receipt.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/case-row.json": {
+        "sha256": "ea158ec2cb3c38af457cab6f377f342b3f52f93df6ca0376cfb42c6459210366",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/case-row.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/native-output.json": {
+        "sha256": "9bb5ac10fb6809f89b956a626717a8e506fcd5eaf6f4cc7e7461b757752154ed",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/native-output.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/native-vector-receipt.json": {
+        "sha256": "5eb9b189d565f202cd5b58d6d42a9648136fc90175c736d5870a24c7eb54bd40",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/native-vector-receipt.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/no-context-output.json": {
+        "sha256": "aac1ec558b3b8d873b0dc20de040464aa8205a714d7aba46cf63e8ecd25ecc66",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/no-context-output.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/no-context-vector-receipt.json": {
+        "sha256": "2de292f27c4193c0bc5955909e306e2482e8c4e524e0018a81069cc53f213471",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/no-context-vector-receipt.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/split-native-output.json": {
+        "sha256": "ce84ec9fb0f2c99c8c0c877b76ae3f7164fb8eebdad042b46b48ed0d03761b2c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/split-native-output.json"
+      },
+      "result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/split-native-vector-receipt.json": {
+        "sha256": "c05dae4e4eaa149b8daca933fea1aae2bced30b16655f91a8ffad7b6a6576b88",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/97cfef04ffb24ebad6d422014ad221e74fa3b6abf98039b18f24aae87dea2023/split-native-vector-receipt.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/case-row.json": {
+        "sha256": "df9c8164ca58a677cfa37a7b4f845b8d68401611c4eff0c6884566661c4acfd1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/case-row.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/native-output.json": {
+        "sha256": "e789fdced98caf3ea23e0e70159d2ef5825dbeb546b52f1e321dc89dae7d7b33",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/native-output.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/native-vector-receipt.json": {
+        "sha256": "7d5c3b1177addbf1e21a8a1d448485204a3945dbbe7b4a81412f5c3d0080ad4c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/native-vector-receipt.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/no-context-output.json": {
+        "sha256": "597b92bb81ec1ec5c9c4a8240a541aac4bdfae7ba11b2c5654d376aa81d4403c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/no-context-output.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/no-context-vector-receipt.json": {
+        "sha256": "7873b438fbc04a716081f2155fb06e7d0ded9faee3c0ed7227fb40e0f79cb7c8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/no-context-vector-receipt.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/split-native-output.json": {
+        "sha256": "cc09a4f91357a5545796a50817d874bd640d2ae783a55376245e015975ee7fb9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/split-native-output.json"
+      },
+      "result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/split-native-vector-receipt.json": {
+        "sha256": "ef495e37034411f120da7adc6b94965e4be3a5f2942b44bcbbd233dd165d265a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98603c74f42cb7f50a410137021c26e7205716645505b5cfbba2485c324c7f58/split-native-vector-receipt.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/case-row.json": {
+        "sha256": "9fde7613d51e176e1d16bcb634f1fc3441f7f819e347a8b316257743886c114e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/case-row.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/native-output.json": {
+        "sha256": "c9af7a06dc1dcbe8a14de04911e89a14bdbbc70f06b5d76b7ea6e45c2d55c681",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/native-output.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/native-vector-receipt.json": {
+        "sha256": "3543814b7bc7609a6ff286c1ae84a8be3bd9ca0c899063e69e3b5840392afe86",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/native-vector-receipt.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/no-context-output.json": {
+        "sha256": "02de7eb9b761d99b3eee8306c81f799bffbb475eb75ed9d99787d67cea22e56b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/no-context-output.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/no-context-vector-receipt.json": {
+        "sha256": "59f687b97dfb2bf176a26ce8908c8c2d284352e8ee763344114f08c3085d124c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/no-context-vector-receipt.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/split-native-output.json": {
+        "sha256": "c1f5d09ceb65f77afc48b60a2435084a7a09c205f851f70d46f7e209ebc91f8f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/split-native-output.json"
+      },
+      "result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/split-native-vector-receipt.json": {
+        "sha256": "2f60ffd4ad2501a3baf1b022043e3040ac40e416803bde69d44b4387a24c80c3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/98edda64e51875d5909784e62850cb4b64bdf344561e1402a0b489f7e69830dd/split-native-vector-receipt.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/case-row.json": {
+        "sha256": "583866cd5ad32a9b9a5faaa57ef36511ff9f324cd326af124b619c2e3be9e84f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/case-row.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/native-output.json": {
+        "sha256": "ae2bb63ae1df6d7076ea71f2329851046ed548868820bc8121999205917ce1c5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/native-output.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/native-vector-receipt.json": {
+        "sha256": "d4a8d7db05bb06cf5b3cab5377cfd25343f1ddd2dd530cf5a6afabc7cff9c6f9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/native-vector-receipt.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/no-context-output.json": {
+        "sha256": "17cfb20846f7115c74a9c8aa2ed00a3081dbcd55ef389636c5790b06701354c4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/no-context-output.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/no-context-vector-receipt.json": {
+        "sha256": "7413d1a2061ec472cfe84abc65ce88acf80e2d2c5667ae649074462fd6e722dd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/no-context-vector-receipt.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/split-native-output.json": {
+        "sha256": "f8035cc87ce7f1a8ae4b82aa3a54941a6569db786e7df2e2c9379c8b116a2877",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/split-native-output.json"
+      },
+      "result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/split-native-vector-receipt.json": {
+        "sha256": "05283e26083f39adfea7529b3ccb7bd94e616a5c219710c607b1277b320c047a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/990c4cb108574b811539d20f81b20f93384c0c2c792e2f1122a6ea7f7acfa036/split-native-vector-receipt.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/case-row.json": {
+        "sha256": "7d4967fdb8a589c3ac27bc23bf329d7ca146667c2eb08f41a321b2b058e92056",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/case-row.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/native-output.json": {
+        "sha256": "a7aeed563bb902d5e29c24519a7a8d477a062c369daa13e83c02cc8041c4c0bb",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/native-output.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/native-vector-receipt.json": {
+        "sha256": "fb43b6a9fe45dc412f85316cf7335417cd87ebe7ad5433d746c0aa48862db7d2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/native-vector-receipt.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/no-context-output.json": {
+        "sha256": "583e840b218437417b0d0d0aca55033d3de10fff2891761f64a34e6ce4253edf",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/no-context-output.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/no-context-vector-receipt.json": {
+        "sha256": "b032a5b58e114d6f5e777c7e48997dde77761d7b9e64701b4bd25a0c5b1e8d6c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/no-context-vector-receipt.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/split-native-output.json": {
+        "sha256": "5a06fda808c202f147ab1672cad8fd1eeb8d54cbcfdf71650dd21f4431fd892f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/split-native-output.json"
+      },
+      "result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/split-native-vector-receipt.json": {
+        "sha256": "8fbcb9b735c73aaf2ef0613140fa236b36d8d5d9b6d472f5dcd6fee40ad6120d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/ab1b6a64090c1417ef4599a090e3e5568b7cf008c0a63bda5d6f70f827ae276f/split-native-vector-receipt.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/case-row.json": {
+        "sha256": "7dcd9cfe595ea3ac4ab3419cae3c2682b5e7bfaa549e0cf4c3490b92ac810e39",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/case-row.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/native-output.json": {
+        "sha256": "d1886373d290ca735335291416ea03c42e047c3a83c76f5fbed72edcadc84907",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/native-output.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/native-vector-receipt.json": {
+        "sha256": "38a75c3ec0d177ec7c3dca3b063d05a4491a4fce9fa89ea150d5af4777c08650",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/native-vector-receipt.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/no-context-output.json": {
+        "sha256": "5b1cff1adadba696a760c41e74009018795fc503095e7b839fdde0598bdabdaa",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/no-context-output.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/no-context-vector-receipt.json": {
+        "sha256": "c2326f0adc48ff34714008c0f564550683573aa398a6c38589401d9f9ef65581",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/no-context-vector-receipt.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/split-native-output.json": {
+        "sha256": "0df0708dddae8c4d5fdf1bf98420e61106ab948eb58dab82159946d1c6786793",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/split-native-output.json"
+      },
+      "result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/split-native-vector-receipt.json": {
+        "sha256": "eb8d1586f8c4c6f0c1d1c4791f766582967613180920acfd1edba72c06e9a47f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/aba8fe5c8b60bfc6e370080a2b5544e80028460a2e5b10594aa4e18a544c532f/split-native-vector-receipt.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/case-row.json": {
+        "sha256": "56b759154a311ec1156b07ea6023f8b1edb3c0103545a51319ac1e4d503db986",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/case-row.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/native-output.json": {
+        "sha256": "236c18072a0fd39497de27849d7a61708a288d83b3233f4e0ac2e86bf647551d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/native-output.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/native-vector-receipt.json": {
+        "sha256": "9a59a3e1f98424bd5f8cc2bf59ba860f5cc161645804d417c75786eded41bc48",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/native-vector-receipt.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/no-context-output.json": {
+        "sha256": "1712baaeb79b0493ed10c8675572f0c148af5cd63926cff6fbd049f149e47d69",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/no-context-output.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/no-context-vector-receipt.json": {
+        "sha256": "00d99f6be0f7d0886886aa08911ea2f963285a36713e0ca106e3c645b13fd4c3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/no-context-vector-receipt.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/split-native-output.json": {
+        "sha256": "b342a52b38c3a7d3984ab193c46b765fbc5910992ab653e95a31aefd84727dea",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/split-native-output.json"
+      },
+      "result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/split-native-vector-receipt.json": {
+        "sha256": "d431002f02d5a72d7593f121be0c92d07584d4205b07f2d076b5b6df4ebacc0d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/acabf4d75f118c56d86c3875e4793c823079e6c78965992e86bfb3dcaf18e4e2/split-native-vector-receipt.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/case-row.json": {
+        "sha256": "07cb7799ca98ab0251d65b46e8ddc259bb9d27f56556ab317529c54e55e1ef70",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/case-row.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/native-output.json": {
+        "sha256": "eac8d5603a138e1e99d38dbe66ca29c1254e1ddd27391cef3a4f91304efb480c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/native-output.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/native-vector-receipt.json": {
+        "sha256": "af3bc52874f6e3939580b8d0dc3262822fec0b742307a315f1575d2d980563dc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/native-vector-receipt.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/no-context-output.json": {
+        "sha256": "e638a51c79ac671858495719183622a25ddc5720eb7d43c82b6faf5ff6482f1f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/no-context-output.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/no-context-vector-receipt.json": {
+        "sha256": "11bf11e48aeee6bb55dd3b9526f154202a41cb02d4c691deb5f299540f51d150",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/no-context-vector-receipt.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/split-native-output.json": {
+        "sha256": "cdaa4880fb39c3592f9f110efad09b5036539f2c9b600d8b8aa51cc53b470ca2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/split-native-output.json"
+      },
+      "result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/split-native-vector-receipt.json": {
+        "sha256": "8da89a355f6a13f3cb8316a2f805710458548979a448bd9d9b2874ec088fe7c6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/afce5c7a4728b1b56d123e19447a1a44403e08a797ba43dfc989a17f1d99c852/split-native-vector-receipt.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/case-row.json": {
+        "sha256": "19c45c8c7677a31880f09f4ad783b0c4ea16d7e66d69da8604bbacfe1d5b0a56",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/case-row.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/native-output.json": {
+        "sha256": "38a3e81432928c9b371c691d9104db331afbbeef7a29dbd268457cd72f7c82f7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/native-output.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/native-vector-receipt.json": {
+        "sha256": "d4c1fb29dfabc9a751e49dd7dd82e6aa58c446e94e3f85eccd61154d05947280",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/native-vector-receipt.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/no-context-output.json": {
+        "sha256": "3db3a962014ea14568afc932ebaa81b799f57df023739aff9b608f2044570586",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/no-context-output.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/no-context-vector-receipt.json": {
+        "sha256": "2de292f27c4193c0bc5955909e306e2482e8c4e524e0018a81069cc53f213471",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/no-context-vector-receipt.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/split-native-output.json": {
+        "sha256": "249e8e59a964d117488def04165d6ded3f6b5ca3de8d702d2575e71aa91ab29b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/split-native-output.json"
+      },
+      "result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/split-native-vector-receipt.json": {
+        "sha256": "8405d2be91defa17a0972dbd4e6ecc154a5492d7ef0c44fc8641b467eada5d2c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/bb13bba8d4e04e33e8ae14c7a552bd533bd020b7a28da91bc1ca257320a71fea/split-native-vector-receipt.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/case-row.json": {
+        "sha256": "8f4b61fbe968c630a9d60b97eb09261a21ab33f90c247a8e417788eb56e55ac9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/case-row.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/native-output.json": {
+        "sha256": "72d4ede85c9728ca03fc99a3f9e572662442ae1f45e3a74464bd503d441448f0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/native-output.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/native-vector-receipt.json": {
+        "sha256": "034ad4e2f44169c4f39101aed1065590e60546aeef6d54e656ab43c359ff931d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/native-vector-receipt.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/no-context-output.json": {
+        "sha256": "ab9bf083a2e45b0f5a87abdc2df12ab84ce73c9a8116931142bef05dd2b88e28",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/no-context-output.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/no-context-vector-receipt.json": {
+        "sha256": "de3d1dcbbe0d055850d000c43cf04707c69cbf5a952e87d83ec9aa105d8b1c7f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/no-context-vector-receipt.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/split-native-output.json": {
+        "sha256": "a6e1b587dcfbfcb2dcc3efcf794b7ee62b0e8e7ae9dd9d85169275f1c6840382",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/split-native-output.json"
+      },
+      "result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/split-native-vector-receipt.json": {
+        "sha256": "a1352572636b83842c349f6ea7bfcff04940eba794f82bd3124e4b67658daf81",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/be07ba2f38aa1803e5277a99afe381aaeda5f8a1ef093f5a44cfb35ec030e4cf/split-native-vector-receipt.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/case-row.json": {
+        "sha256": "a38d44ba1b4e676e7fa0ca52c055494c243309fbb98293b2d5ee8238e8a6ff88",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/case-row.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/native-output.json": {
+        "sha256": "14926a69e174c7188c197da9b369994282b0ca6cebc61939b088b4859ecc3edc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/native-output.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/native-vector-receipt.json": {
+        "sha256": "9a7d006b708f51866043896ee050728c18592cacb529ece0f6778c6a35e1b3ec",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/native-vector-receipt.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/no-context-output.json": {
+        "sha256": "34803d7e5b1e5295bdd390f8414a2a1baa94618f3df59855e807bfc390cdd11a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/no-context-output.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/no-context-vector-receipt.json": {
+        "sha256": "26bb7dcb2ee636a2e9a12df00c8f41c882fcf1c700cfe97a62cdb244e03b5b0a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/no-context-vector-receipt.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/split-native-output.json": {
+        "sha256": "b8844c4bafd79d3609f4361e5ca961b199c07999578c209e09ccc3d22d4cb34a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/split-native-output.json"
+      },
+      "result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/split-native-vector-receipt.json": {
+        "sha256": "0d4a75bf7e98925e090cf18e5a867c240fd05b741bd8806d1d14bd8de42e1d49",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc3dea85fd64a613487f7fa3253c7a39b54144bb6432a0d093e4ca54ce5c3193/split-native-vector-receipt.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/case-row.json": {
+        "sha256": "02456af170990f1dfef8031699640cdcb96d484a73bb48b74dded0742ac8a515",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/case-row.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/native-output.json": {
+        "sha256": "d1da900fb656dfb0aa773f44ad8e45591757f9632e9c5edde4fbd33809741657",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/native-output.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/native-vector-receipt.json": {
+        "sha256": "2dee1c334995971a5718f3390571d44d2ba800683025c3d7fc3fcdf8358c4b54",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/native-vector-receipt.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/no-context-output.json": {
+        "sha256": "a3ed4d4a4408585454422783f1003b16b98295cc631438a4b6485b6725809ac4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/no-context-output.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/no-context-vector-receipt.json": {
+        "sha256": "eb13d80f69c2b40de93d0a01ca183c2b7e62720ccfccc6721badee9ce1357bad",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/no-context-vector-receipt.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/split-native-output.json": {
+        "sha256": "f60c8a9b9c7898a1a039d3df1dc26d972dd0e1bf761e03f64c54ba994f9601b7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/split-native-output.json"
+      },
+      "result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/split-native-vector-receipt.json": {
+        "sha256": "afa71d90a776fde178f74b58ef864749e78639dbd7b308aa616db4fa2cc48226",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cc7388fceeb16a4ac25062ad7411981c3600972dfc527283f03cc2815a95f54f/split-native-vector-receipt.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/case-row.json": {
+        "sha256": "6e2db074eeb8bc444d2e312b25a55f02b4c3f613f007c1ca2a7e9c52e5fa289f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/case-row.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/native-output.json": {
+        "sha256": "5aa6751f442069ce110ade481e0021b08a8e5b599afb8e1284b70d75fa80f878",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/native-output.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/native-vector-receipt.json": {
+        "sha256": "0fff62f444b30f4e30b317cc987e2ada88121c85540cf14cfcec1f94a4879956",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/native-vector-receipt.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/no-context-output.json": {
+        "sha256": "4a5ba6ceacb5a687bc94f2b2d36265e1aa550c0ad330cfae8504b71c0cae6964",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/no-context-output.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/no-context-vector-receipt.json": {
+        "sha256": "221097611db69fd2c81d6ff350d03a9fd0f270355c4bbbdb0bcab0b32108d4b5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/no-context-vector-receipt.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/split-native-output.json": {
+        "sha256": "656619853b83a811c680be2a789a1dfbcd0ff954ae6c840364ec540ea3778740",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/split-native-output.json"
+      },
+      "result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/split-native-vector-receipt.json": {
+        "sha256": "1f3718a9524300720dd9aca9fbf04015ef38df37843db1f14a4755f787f3f456",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/cf2783fe9508273c2819188b5b012031299bc2485e5e328a8fd0316c780416bf/split-native-vector-receipt.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/case-row.json": {
+        "sha256": "f54683cd2e5f3a20915860e5b646778eb2bc16e51829f7283f3a3c5dd81ef7f7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/case-row.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/native-output.json": {
+        "sha256": "ab87a6cfe5262a0469adf87a36e42ac99043b5485b0097ac488e160215550338",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/native-output.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/native-vector-receipt.json": {
+        "sha256": "4a60db703f50153d398cf07b210d893508a7388760e7f495f5efab7c3bce4cee",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/native-vector-receipt.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/no-context-output.json": {
+        "sha256": "3c724392938507166c57024e3099b083ce6baa7c5cd26c2f5e625171b670373e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/no-context-output.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/no-context-vector-receipt.json": {
+        "sha256": "140cf0b4b05cc5481bfd949defb1955703bd7ed68af30215638ae0380f509c1a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/no-context-vector-receipt.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/split-native-output.json": {
+        "sha256": "786b679a62565779be52c39b289006c1c108413c2ca69e6022c113e09eb8c4e8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/split-native-output.json"
+      },
+      "result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/split-native-vector-receipt.json": {
+        "sha256": "09eee1861347fdebe2edb65ef03454531d1b004b7b9c48f77df14d29a0bd01f7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d00483a79a2afb155f8acfd39afa13cc7196143c2c2cc0470e213ad4066188ba/split-native-vector-receipt.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/case-row.json": {
+        "sha256": "002aebda257895efde1cc245341dfeeb8daa584ce79f1cd1a9c26806d6c39c2e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/case-row.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/native-output.json": {
+        "sha256": "64998a82746f226058ca62a9725c26784c58d5373b79ca0b6f754007bb0154f8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/native-output.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/native-vector-receipt.json": {
+        "sha256": "c248436f23e384cc79b0bda820a713e30719fbd01e768d0de04b5459f9e89427",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/native-vector-receipt.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/no-context-output.json": {
+        "sha256": "cffbf0989960926c42049e70cc09ddfe10e68dc304d3c0f87f82a82a39ebf886",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/no-context-output.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/no-context-vector-receipt.json": {
+        "sha256": "8650ec7020ce14fe45413edfe93fd502887c58075cc5cbd89daaa7b6d762ad34",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/no-context-vector-receipt.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/split-native-output.json": {
+        "sha256": "7010094bd96ebf4ddba23686f2420f8cd9416b5127af4324a44a9f24db52fcd1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/split-native-output.json"
+      },
+      "result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/split-native-vector-receipt.json": {
+        "sha256": "32f5aa156a1e27ae5f48e9d55415ea0a62aa760fc6252d038d58fb356dc1c20d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d1a6e7f12c93c37432e95475aabfe80c7929b9450bf65f803cdaf5959e78692b/split-native-vector-receipt.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/case-row.json": {
+        "sha256": "1be4874a637fc3a8745ba3ddd748eb11a45c4bdf940fededdef6a92b5ec27468",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/case-row.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/native-output.json": {
+        "sha256": "98450470c0fb3c489a1235c712bf840a6d9f829b7c1a16c50dc1a490755a4352",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/native-output.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/native-vector-receipt.json": {
+        "sha256": "cc0e95271df7297434fc5147a8796ba83f5fe5c16dc85d968d7229cce981e273",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/native-vector-receipt.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/no-context-output.json": {
+        "sha256": "62a8b2cdb6ee8a703910b8fbe3f215026254c565ec1d52b6b068da17559bb330",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/no-context-output.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/no-context-vector-receipt.json": {
+        "sha256": "8650ec7020ce14fe45413edfe93fd502887c58075cc5cbd89daaa7b6d762ad34",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/no-context-vector-receipt.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/split-native-output.json": {
+        "sha256": "86c84eca2e68a41493649b06c9ddfe13d610c49d04adc1cc9de83e289e6717ee",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/split-native-output.json"
+      },
+      "result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/split-native-vector-receipt.json": {
+        "sha256": "7ae45aa90006cb4a61aa6e940488dbe0059d171c954b5d4b340d36e91443d6b0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d315120a29ad35f0c271817475beab95d4db0071fd461e59529676871bdbdb65/split-native-vector-receipt.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/case-row.json": {
+        "sha256": "0ceafdea054495dcfb9faff40af0d364e164abb5dd5e57640696584801dc4a1b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/case-row.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/native-output.json": {
+        "sha256": "48b504f1d1f74a9de35780138f2af0f4b3792c8518e552078a7dfd9fc5701073",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/native-output.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/native-vector-receipt.json": {
+        "sha256": "0e191345db6a25083b793e938d886dd6124679674521ed8111557090a5f38bdf",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/native-vector-receipt.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/no-context-output.json": {
+        "sha256": "b17e41f6ecb6c6b98b9e3f6a8fbb2970f761c34a0729379e6dbe582f053310f0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/no-context-output.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/no-context-vector-receipt.json": {
+        "sha256": "55b6d9390282e141ed6090a98217db3b147ace0ff36456565f425bc954e0e233",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/no-context-vector-receipt.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/split-native-output.json": {
+        "sha256": "ebc505539935ee5437d1f15167b91dee3d29930291e98058f4aa905108ba1863",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/split-native-output.json"
+      },
+      "result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/split-native-vector-receipt.json": {
+        "sha256": "8d698e6e8f6fc204878f171b26249b13a23895a6a200000936fb2314305048ed",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d4c24f0a1a5db3cc34c715c95f776b6b2d8b749263527ae14e298d2acd9f1469/split-native-vector-receipt.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/case-row.json": {
+        "sha256": "76baaeb4f82720390847f569b9ac425aa746e8c1cb00dbd83b250855c4b6e84b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/case-row.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/native-output.json": {
+        "sha256": "67ff6b9874d8a47d8e3a1e0c697e8e11548c929d7f527d2ba1f6bb817bf67246",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/native-output.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/native-vector-receipt.json": {
+        "sha256": "892bfa79d0556552092c6d9e46a981e3ece582fd9d9dc32daf2b674e547a09f3",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/native-vector-receipt.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/no-context-output.json": {
+        "sha256": "fe3c52e4d52eeae34ee49bb387a5f6b42dac1a462ad3b5e79f72149449cdf5f0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/no-context-output.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/no-context-vector-receipt.json": {
+        "sha256": "73e9a740010321c5c2dcd5315c6a9cea7cffc5520b22628410f96096198477e8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/no-context-vector-receipt.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/split-native-output.json": {
+        "sha256": "9a945f2d00220bb37e2b08e62808590dba0651c46c89873761c50f6943e23827",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/split-native-output.json"
+      },
+      "result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/split-native-vector-receipt.json": {
+        "sha256": "66524529697b762f223318d28e5246caceeed5247a63e7f2008bd0cd68880766",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/d78384ae40f2b2fc246220c91b7cd80b2ac449c72bbe66786c09f09bb5dcebf8/split-native-vector-receipt.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/case-row.json": {
+        "sha256": "b8713050b460df257739427492c52f6c6641381326df058347c86ac6f4764691",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/case-row.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/native-output.json": {
+        "sha256": "6df216d6a3bf5f19229cf3299028b09c3570c05199f89a8b0933141efee5d965",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/native-output.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/native-vector-receipt.json": {
+        "sha256": "ef3eaeca86e834ff8cce46e965beb1896411490c9bb4f146f285e51336680a62",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/native-vector-receipt.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/no-context-output.json": {
+        "sha256": "a9a25e4dfc66ebc95185b38cb2c0aba0a7995ac717b889db141df56b041c64b4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/no-context-output.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/no-context-vector-receipt.json": {
+        "sha256": "b43af8b24d78d470376c036629375fa40dee156057f1d4c3ef12a14926f9defe",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/no-context-vector-receipt.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/split-native-output.json": {
+        "sha256": "7e911412e353b4d62fa9557da1f846f4d4c3c55976ee95c002952499ae0a4d0a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/split-native-output.json"
+      },
+      "result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/split-native-vector-receipt.json": {
+        "sha256": "b67fe1e0b80f1a79e5b8c011e41dfbb57521f668b497e9ea5636ba2824f72542",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e065b916989f43c61538d11349fb06d3d398ccd23a4116b56959e380d7dd5e76/split-native-vector-receipt.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/case-row.json": {
+        "sha256": "ff56365f0e70d02dcb5e5b05046fbef5b22120933dd0506e2ca22fcafdc7a080",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/case-row.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/native-output.json": {
+        "sha256": "5a4efd5b73300ff97388085def6357e11cc52c955ac5e2c23a68799eb93422ea",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/native-output.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/native-vector-receipt.json": {
+        "sha256": "fa5325fabb9753942a02b49dbb3f431d2179e5d41a6ddd7481af87cf64a97191",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/native-vector-receipt.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/no-context-output.json": {
+        "sha256": "47147b3fe7dd69235dc7b9cc0169f754816d22db0efd304cc5e6d77190306ee2",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/no-context-output.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/no-context-vector-receipt.json": {
+        "sha256": "de3d1dcbbe0d055850d000c43cf04707c69cbf5a952e87d83ec9aa105d8b1c7f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/no-context-vector-receipt.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/split-native-output.json": {
+        "sha256": "9d0584e29d3b1d2bb1147f013a6de862e78791b35e76fb436871ab4142e63c01",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/split-native-output.json"
+      },
+      "result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/split-native-vector-receipt.json": {
+        "sha256": "cd1bef3595582a8f26f523f9ef7b862dc5538e0f29d59a7f140e18ffff80d371",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/e40cea9d86fcafaf42ace291b9a25960f90119d56e24f6077139b317c0cd3ee9/split-native-vector-receipt.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/case-row.json": {
+        "sha256": "db6f3acade22ad06822afb64000213b8791e771ad78931b2dbdd41f5aa6472fc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/case-row.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/native-output.json": {
+        "sha256": "185ff7d25d62b49f4a6d1c38db57ba56ab6f6615fc7a1a241f3d9ce2af65da1b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/native-output.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/native-vector-receipt.json": {
+        "sha256": "c7477ee31e68aa1bfb59a9b0ff749f49f5b4b5c87fcdf5cedd75855debd65a0f",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/native-vector-receipt.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/no-context-output.json": {
+        "sha256": "9a89e0dad3c194bb7d5903631a1855e40d99224ae2a131d641a793970a033b5c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/no-context-output.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/no-context-vector-receipt.json": {
+        "sha256": "b032a5b58e114d6f5e777c7e48997dde77761d7b9e64701b4bd25a0c5b1e8d6c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/no-context-vector-receipt.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/split-native-output.json": {
+        "sha256": "c7735c47a37507f01e0d7a9fbc89880b01f96527bf36a220405207c15e309d09",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/split-native-output.json"
+      },
+      "result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/split-native-vector-receipt.json": {
+        "sha256": "06a1fde82ab6a915b5de8d6b19e27ac077dfe3eb2dcbe25a9ca0e9c1673f2f77",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f192e17b459645c488cf46d847fdea6a73b02cf4ec2ceeb517541e3a1a215e44/split-native-vector-receipt.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/case-row.json": {
+        "sha256": "c5d2250d310226aad2fd5640edb2d142690e23fc9b3edb4abe8d2b147b514040",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/case-row.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/native-output.json": {
+        "sha256": "439ebda985c15b58045fc21d967384cc80f4a003f2c8ab3b555810fcd0221a8d",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/native-output.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/native-vector-receipt.json": {
+        "sha256": "809984d6a7932c020ee8b6738e05a251e1459e3bb96d5b641282d869d4ce4b64",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/native-vector-receipt.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/no-context-output.json": {
+        "sha256": "a5f3f4a3fe7446282771aaf90afd0abd916dc2d083b098bc770e59d403091dbc",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/no-context-output.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/no-context-vector-receipt.json": {
+        "sha256": "c57da0ded19f6135ec7d7d9b99f131e79f933929ada53fc37e4c6b62b2d0a840",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/no-context-vector-receipt.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/split-native-output.json": {
+        "sha256": "45cca35c69aaf26e59be70398368bcf9b7d24f398e1259cad541e2588c078052",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/split-native-output.json"
+      },
+      "result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/split-native-vector-receipt.json": {
+        "sha256": "910b40a5ba8ab9375d4e2233596a2a75eaffdd4ff827fe3aa2438a282b6a2204",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f2e5850fec4e0179090c4957d8be590420d4b58f0bd38452ac7d3372427b6654/split-native-vector-receipt.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/case-row.json": {
+        "sha256": "8889d1e53eade610d9781d1446067c1db9f87752eb32ffa32c411e143d433823",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/case-row.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/native-output.json": {
+        "sha256": "60892a5d3a858969d8c2a429632947d1e121a2fd28bf03ce2b7fb39abc6e62c0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/native-output.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/native-vector-receipt.json": {
+        "sha256": "fe5c08d3ec06abc6b6049f7753ddfe946525ae9a4f8602f68d1518b08828bdc8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/native-vector-receipt.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/no-context-output.json": {
+        "sha256": "39c77de4cb61ab0f161186c9cbe530f31c61f0bb65896f65eb58f5d3ca409206",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/no-context-output.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/no-context-vector-receipt.json": {
+        "sha256": "da255667cbd0723f0a88035b143dbc962191ac4d4c2b322abeffcd5dedc943c4",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/no-context-vector-receipt.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/split-native-output.json": {
+        "sha256": "3b343237e4b67d8c16337df7932f2fb07c1338728dcfbf9cebc53f4a552f6261",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/split-native-output.json"
+      },
+      "result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/split-native-vector-receipt.json": {
+        "sha256": "f05ffbd3115b401bdf20eaf826ada5ab49e187992130757550fdf6e08a2db236",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f587f4784a56edc999103a6adaf51a14b22e793d40048770cb41fecb768d5f6d/split-native-vector-receipt.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/case-row.json": {
+        "sha256": "9ce9c6a0cc10f33bbe26a6dd8dfe80024f436aea5fc1dda63e1bd08bec62c99c",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/case-row.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/native-output.json": {
+        "sha256": "8aefdf51683d2eebadfaf4d7a0bfad33e9b5a144e733ef922fe0e49b47bb2305",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/native-output.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/native-vector-receipt.json": {
+        "sha256": "1394fc58b564b43ae6557a0c3d2e04201aeda46a7e87cccc2f9d146212dfd421",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/native-vector-receipt.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/no-context-output.json": {
+        "sha256": "36d0ab8770bc91043d1f45ceb96c0577293709a2411b2731b1e2091b53da117b",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/no-context-output.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/no-context-vector-receipt.json": {
+        "sha256": "26bb7dcb2ee636a2e9a12df00c8f41c882fcf1c700cfe97a62cdb244e03b5b0a",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/no-context-vector-receipt.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/split-native-output.json": {
+        "sha256": "e28cea78d21208c571f97581f29977d2fcfe7261756fa9028e3ae3c3af45717e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/split-native-output.json"
+      },
+      "result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/split-native-vector-receipt.json": {
+        "sha256": "fa7cfd7595a87ff8f2c79f35ef7b5ec58eab800400a9a6e2a46e871e0f723b91",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/f5e414d0c1a2f193815ca675a2110e618f92338928bc78c7c184496ed84e9dfa/split-native-vector-receipt.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/case-row.json": {
+        "sha256": "88cc92ed65f47bda8a32feb642ccc7c61dc6c463314c1595c9211fab6c5478e6",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/case-row.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/native-output.json": {
+        "sha256": "51bd6fc306aac8ab2103a9566099711160c15b7e15b9d5cffb793a81514f6d27",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/native-output.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/native-vector-receipt.json": {
+        "sha256": "1a60245635fb881539baa665bf1f42bf826a0676d5d606787a47418477066ee7",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/native-vector-receipt.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/no-context-output.json": {
+        "sha256": "2934446cd56f779676fae751434fb8773daa8091d62fd0511bda064a38a68a44",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/no-context-output.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/no-context-vector-receipt.json": {
+        "sha256": "11bf11e48aeee6bb55dd3b9526f154202a41cb02d4c691deb5f299540f51d150",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/no-context-vector-receipt.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/split-native-output.json": {
+        "sha256": "526e6b623c779cbac49d6dcf440e4bca4aeccad9ede025266bbddeb2581bfafa",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/split-native-output.json"
+      },
+      "result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/split-native-vector-receipt.json": {
+        "sha256": "81f46b518028d5681f63b167a6ba65a5685a0b69ddd69c0363157a4c459ff3c0",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/fdf81f2d1eaf8b7a7c802f02a42130af202719d7e0f21c6a941d9894190217a1/split-native-vector-receipt.json"
+      },
+      "result/panel/run-binding.json": {
+        "sha256": "58f22c3cdbcfd9d42c92462b9bf430fbb437ccaf219cb71b5b733eadf69a6681",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/panel/run-binding.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "671cf980adba45acee49f764cb15564bd3d1fe5f02aedc007f5d6a7cdcfc12ed",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/result/worker-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "e3d944fd4d9ec2cc59801067f565ae8903ab2d8eb017eb0ca520f72695964584",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-prompt-v002/transport-v002/status-20261014T181817760714Z/supervisor-status.json"
+      }
+    },
+    "status": {
+      "stage": "running",
+      "supervisor_pid": 87887,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/operate_prompt_lily.py",
+        "_worker",
+        "--deployment-sha256",
+        "5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2",
+        "--stage",
+        "gpu",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-gpu-20261014T181056385496Z",
+        "--cpu-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 2700,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1792001457.7251916,
+      "worker_pid": 87888,
+      "worker_pgid": 87888
+    },
+    "worker.log": "weights:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 564/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.down_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 565/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.gate_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 565/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.gate_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 566/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.up_proj.weight]  \rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 566/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.up_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 567/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.21.ffn_norm.weight]            \rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 567/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.21.ffn_norm.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 568/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.k_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 568/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.k_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 569/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.o_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 569/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.o_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 570/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.q_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 570/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.q_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 571/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.v_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 571/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.v_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 572/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention_norm.weight]  \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 572/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.attention_norm.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 573/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.down_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 573/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.down_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 574/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.gate_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 574/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.gate_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 575/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.up_proj.weight]  \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 575/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.up_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 576/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.ffn_norm.weight]            \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 576/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.22.ffn_norm.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 577/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.k_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 577/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.k_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 578/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.o_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 578/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.o_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 579/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.q_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 579/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.q_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 580/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.v_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 580/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.v_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 581/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention_norm.weight]  \rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 581/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.attention_norm.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]  \rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]            \rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 227.62it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 149.34it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\nThe tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning\n",
+    "supervisor.log": "",
+    "worker_cmdline": "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python -u /home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/operate_prompt_lily.py _worker --deployment-sha256 5c69ae2387c7601ff13bd0eeab8aacca2d035e508ef26fed2d754fbad43c5ce2 --stage gpu --directory /home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-gpu-20261014T181056385496Z --cpu-directory /home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z "
+  }
+}

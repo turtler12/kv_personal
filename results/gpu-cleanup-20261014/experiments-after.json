@@ -1,0 +1,65 @@
+{
+  "utc": "2026-10-14T19:54:38Z",
+  "gpu1": {
+    "rc": 0,
+    "out": "index, memory.used [MiB], utilization.gpu [%], mig.mode.current\n0, 0 MiB, 0 %, Disabled\n1, 0 MiB, 0 %, Disabled\n",
+    "err": ""
+  },
+  "compute1": {
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  "custom_services": {
+    "rc": 0,
+    "out": "Id=h100-model-gateway.service\nLoadState=not-found\nActiveState=inactive\n\nId=qwen-safety-gateway.service\nLoadState=not-found\nActiveState=inactive\n\nId=qwen-safety-8b.service\nLoadState=not-found\nActiveState=inactive\n\nId=qwen-safety-32b.service\nLoadState=not-found\nActiveState=inactive\n\nId=llama-70b-speculative.service\nLoadState=not-found\nActiveState=inactive\n\nId=kv-audio-bridge.service\nLoadState=not-found\nActiveState=inactive\n",
+    "err": ""
+  },
+  "processes": {
+    "rc": 0,
+    "out": "    PID    PPID COMMAND         COMMAND\n   1408       1 jupyter-lab     /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py\n2061515       1 systemd         /lib/systemd/systemd --user\n2061516 2061515 (sd-pam)        (sd-pam)\n2061523 2061515 pipewire        /usr/bin/pipewire\n2061524 2061515 pipewire-media- /usr/bin/pipewire-media-session\n2061525 2061515 podman          /usr/bin/podman --log-level=info system service\n2061551 2061515 dbus-daemon     /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only\n2061552 2061512 sshd            sshd: ubuntu@notty\n2061585 2061525 podman          /usr/bin/podman --log-level=info system service\n2061589 2061515 podman pause    /usr/bin/podman\n2061634 2061552 python3         python3 -\n2061640 2061634 ps              ps -u ubuntu -o pid,ppid,comm,args\n",
+    "err": ""
+  },
+  "df": {
+    "rc": 0,
+    "out": "Filesystem         1B-blocks        Used     Available Use% Mounted on\n/dev/vda1      5860708995072 28261154816 5832431063040   1% /\n",
+    "err": ""
+  },
+  "mounts": {
+    "rc": 1,
+    "out": "",
+    "err": ""
+  },
+  "fstab_mounts": {
+    "rc": 0,
+    "out": "/\n/boot/efi\n",
+    "err": ""
+  },
+  "home": {
+    "rc": 0,
+    "out": "1\t/home/ubuntu/.config/fish\n1\t/home/ubuntu/.config/uv\n1\t/home/ubuntu/.config/cni\n1\t/home/ubuntu/.config\n1\t/home/ubuntu/.jupyter\n1\t/home/ubuntu/.ssh\n1\t/home/ubuntu/.cache\n1\t/home/ubuntu/.local/lib\n113\t/home/ubuntu/.local/share\n57\t/home/ubuntu/.local/bin\n257\t/home/ubuntu/.local/pipx\n426\t/home/ubuntu/.local\n426\t/home/ubuntu\n",
+    "err": ""
+  },
+  "tmp": {
+    "rc": 1,
+    "out": "1\t/tmp/tmp6qb5m13o\n1\t/tmp/tmphbz9bni_\n1\t/tmp/tmpev_7nnt8\n1\t/tmp/tmp65tuc61r\n1\t/tmp/tmpsax_5b0e\n1\t/tmp/tmp5ea5h6rb\n1\t/tmp/tmptpx68jnm\n1\t/tmp/tmpwb7axrty\n1\t/tmp/tmpybf4wlbc\n1\t/tmp/tmpigatmit8\n1\t/tmp/tmpizem5hrf\n1\t/tmp/tmpz8jlwmr0\n1\t/tmp/tmphv4w56fa\n1\t/tmp/tmpz5hd2q7l\n1\t/tmp/tmpl_4rvfwf\n1\t/tmp/tmpmlc1lc0g\n1\t/tmp/tmpmksla1e6\n1\t/tmp/tmpf474y4tr\n1\t/tmp/tmpjasqpbgv\n1\t/tmp/tmpz_bqlabu\n1\t/tmp/tmux-1000\n1\t/tmp/tmpda_ls5dt\n1\t/tmp/tmptrxi1oi3\n1\t/tmp/tmp4r_y1mbt\n1\t/tmp/tmpc7ip4q6g\n1\t/tmp/tmp2zwavymz\n1\t/tmp/tmpj6bpam6j\n1\t/tmp/tmp2guwaqtn\n1\t/tmp/tmpyl2vy18x\n1\t/tmp/tmpmp_1elyq\n1\t/tmp/tmpb8wqc7ke\n1\t/tmp/tmp0jqywwqp\n1\t/tmp/tmpto_gbr1t\n1\t/tmp/tmpcj_vxj_b\n1\t/tmp/tmpxbpqc2wr\n1\t/tmp/tmpzm5dt6yn\n1\t/tmp/systemd-private-d57d4ce0cdf74919824cc828b85570c1-chrony.service-lauzML\n1\t/tmp/tmphy6pft0m\n1\t/tmp/tmp7vee81ua\n1\t/tmp/tmpp5rfkz43\n1\t/tmp/tmp45x112k_\n1\t/tmp/.ICE-unix\n1\t/tmp/tmpso1n6zri\n1\t/tmp/tmpydwrr_o6\n1\t/tmp/tmp2t_hcttm\n1\t/tmp/tmphlbzn9ev\n1\t/tmp/tmpjckfwmw0\n1\t/tmp/tmpvzqf3ejd\n1\t/tmp/tmp4slfxac9\n1\t/tmp/tmp0bk1y64n\n1\t/tmp/tmph2s4vo4g\n1\t/tmp/tmpg7gmuf4b\n1\t/tmp/tmpibh20asz\n1\t/tmp/tmp3uhzr91d\n1\t/tmp/tmpmyuhs8ri\n1\t/tmp/tmpkla9a3sb\n1\t/tmp/tmp3rje8g0j\n1\t/tmp/tmpf5wwic5w\n1\t/tmp/tmp826g6y4c\n1\t/tmp/.X11-unix\n1\t/tmp/tmph97m8fj5\n1\t/tmp/tmp3ts3nrj8\n1\t/tmp/.Test-unix\n1\t/tmp/tmpetsh2dho\n1\t/tmp/tmphm_za2n0\n1\t/tmp/tmpz5t7bzup\n1\t/tmp/tmptetv3wz4\n1\t/tmp/tmpv48x1dgd\n1\t/tmp/tmpmcghg4wn\n1\t/tmp/tmp6rnrllqn\n1\t/tmp/tmpz0tosca2\n1\t/tmp/tmpjax1q5vv\n1\t/tmp/tmpg_4z01jv\n1\t/tmp/tmpquql4we0\n1\t/tmp/tmptxqesw88\n1\t/tmp/tmp57w8qa6w\n1\t/tmp/tmpv7155p5o\n1\t/tmp/tmpdc43n46o\n1\t/tmp/tmpc60ex_5j\n1\t/tmp/tmpz_n_596g\n1\t/tmp/tmpf2idl7__\n1\t/tmp/tmpt9nebry6\n1\t/tmp/tmptzk03zv8\n1\t/tmp/tmp7zxjzm58\n1\t/tmp/tmpz_07kirx\n1\t/tmp/tmphza71b4o\n1\t/tmp/tmphjt6cgb3\n1\t/tmp/tmpqwa6ybmg\n1\t/tmp/tmpsr7mpfll\n1\t/tmp/tmpg8yginyq\n1\t/tmp/tmp0uk9n1il\n1\t/tmp/tmpbemz1kkm\n1\t/tmp/tmpznbf6a78\n1\t/tmp/tmplm2j1tgt\n1\t/tmp/tmpxvpp3npu\n1\t/tmp/tmps79h4wpl\n1\t/tmp/tmpt11v_qyq\n1\t/tmp/tmp6t_tdvu7\n1\t/tmp/.font-unix\n1\t/tmp/tmp3h28aydj\n1\t/tmp/tmpkf60ac5k\n1\t/tmp/tmprgsp325w\n1\t/tmp/tmpzhd81mkz\n1\t/tmp/tmp5r2gwa5e\n1\t/tmp/tmp16zkg0z5\n1\t/tmp/tmp7ttoxars\n1\t/tmp/tmp531o15ju\n1\t/tmp/snap-private-tmp\n1\t/tmp/tmpn8wy410r\n1\t/tmp/tmppnje7nk4\n1\t/tmp/tmp0ck0tf5q\n1\t/tmp/tmpvy1dnp6v\n1\t/tmp/tmpukndwp68\n1\t/tmp/tmp6zyxe1s5\n1\t/tmp/tmpgbykikcc\n1\t/tmp/tmp0t_o1i4z\n1\t/tmp/tmpz2oz8l95\n1\t/tmp/tmpze035cw1\n1\t/tmp/tmpwk19nid4\n1\t/tmp/tmpoxph3xup\n1\t/tmp/tmp3anmzgfy\n1\t/tmp/tmpd0q9fh72\n1\t/tmp/tmpqustv4zg\n1\t/tmp/tmp81cbve9z\n1\t/tmp/tmpuzrb0aa8\n1\t/tmp/tmpks5koxp6\n1\t/tmp/tmptomffi2k\n1\t/tmp/tmp1drpqasz\n1\t/tmp/tmplatphpw1\n1\t/tmp/tmpzzz290df\n1\t/tmp/tmp51935cvt\n1\t/tmp/tmpauxcyk2h\n1\t/tmp/ubuntu\n1\t/tmp/tmp6mfg31e6\n1\t/tmp/tmpy37a126l\n1\t/tmp/tmp59pe9o0r\n1\t/tmp/tmppec8d3vb\n1\t/tmp/tmpbhn8j2dv\n1\t/tmp/tmpejo3w0hu\n1\t/tmp/tmpklllj694\n1\t/tmp/tmp_cxplugd\n1\t/tmp/tmp9bru64a2\n1\t/tmp/tmp0ogtzkrt\n1\t/tmp/tmp1qxo5a4e\n1\t/tmp/tmps0jdp441\n1\t/tmp/tmpfrhxne3a\n1\t/tmp/systemd-private-d57d4ce0cdf74919824cc828b85570c1-systemd-logind.service-9aWSWi\n1\t/tmp/tmp62sdpz21\n1\t/tmp/.XIM-unix\n1\t/tmp/tmpgywkvb3q\n1\t/tmp/tmpug36lopi\n1\t/tmp/tmpi3s4_nv4\n1\t/tmp/systemd-private-d57d4ce0cdf74919824cc828b85570c1-systemd-resolved.service-jKVIze\n1\t/tmp/tmpenqt9hj7\n1\t/tmp/tmpox0itqgn\n1\t/tmp/tmpkmpkswjr\n1\t/tmp/tmpjs21og54\n1\t/tmp/tmpnxer0_uf\n1\t/tmp/tmpgv2cvfzy\n1\t/tmp/tmpow1tayfv\n2\t/tmp\n",
+    "err": "du: cannot read directory '/tmp/systemd-private-d57d4ce0cdf74919824cc828b85570c1-chrony.service-lauzML': Permission denied\ndu: cannot read directory '/tmp/snap-private-tmp': Permission denied\ndu: cannot read directory '/tmp/systemd-private-d57d4ce0cdf74919824cc828b85570c1-systemd-logind.service-9aWSWi': Permission denied\ndu: cannot read directory '/tmp/systemd-private-d57d4ce0cdf74919824cc828b85570c1-systemd-resolved.service-jKVIze': Permission denied\n"
+  },
+  "baseline": {
+    "rc": 0,
+    "out": "active\nactive\nactive\nactive\n",
+    "err": ""
+  },
+  "jupyter_http_status": 200,
+  "gpu2": {
+    "rc": 0,
+    "out": "index, memory.used [MiB], utilization.gpu [%], mig.mode.current\n0, 0 MiB, 0 %, Disabled\n1, 0 MiB, 0 %, Disabled\n",
+    "err": ""
+  },
+  "compute2": {
+    "rc": 0,
+    "out": "",
+    "err": ""
+  },
+  "end_utc": "2026-10-14T19:54:48Z"
+}

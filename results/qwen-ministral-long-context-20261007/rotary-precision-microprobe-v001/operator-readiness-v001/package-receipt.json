@@ -1,0 +1,36 @@
+{
+  "archive": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001/operator-readiness-v001/rotary-precision-microprobe-v001-deployment-v001.tar",
+  "archive_sha256": "5efb19bdb273478274c99857d6672bab81a8c4ba95eca24337954b315694aacb",
+  "deployment_sha256": "9c4b2c6b39828d5aff25932fc8042af87e8afbbdd8f2864622a82a1f934706e4",
+  "manifest": {
+    "version": "rotary-precision-microprobe-v001-deployment-v001",
+    "host": "ubuntu@68.209.73.165",
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/rotary-precision-microprobe-v001-deployment-v001",
+    "files": {
+      "worker.py": "bd29ce3111647d84320785791464d8fe59e9e0ab817a82d394a855f338a1382f",
+      "design.json": "54c173d029919be58672b925be59581f3249b599ae426bae24698ebb4ecf472f",
+      "ROTARY-PRECISION-MICROPROBE-V001-PLAN.md": "9be15e2fb3ac28b2b6e7f760b8038cd80e860c517dbf7555585b2084494f37f5",
+      "operate_probe_lily.py": "6ac0b3c8ea65c3ba147bdbacf4abc9764276eb1b7de2efefd1744e57b0026012"
+    },
+    "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+    "native_operator_sha256": "536752d46f51f3ec04d07c1f96b47f85b3001eb02e74b4495254183579fbfbbb",
+    "scope": {
+      "models_loaded": false,
+      "source_weights_loaded": false,
+      "training_updates": 0,
+      "final_evaluated": false,
+      "native_gate_attempt": false,
+      "scientific_transfer_success": false,
+      "no_model_weights": true,
+      "rotary_only": true
+    },
+    "binding_path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+    "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+    "limits": {
+      "gpu": [
+        120,
+        4294967296
+      ]
+    }
+  }
+}

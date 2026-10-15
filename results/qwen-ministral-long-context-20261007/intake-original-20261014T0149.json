@@ -1,0 +1,64 @@
+{
+  "time": 1791942598.4118595,
+  "gpus": "0, GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 17137 MiB, 0 %\n1, GPU-01546b89-6962-883d-f7ba-1f9cf415857f, 38387 MiB, 0 %\n2, GPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 33299 MiB, 0 %\n3, GPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 29157 MiB, 59 %\n4, GPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 17965 MiB, 0 %\n5, GPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 33545 MiB, 0 %\n6, GPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 33563 MiB, 0 %\n7, GPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 64149 MiB, 0 %\n",
+  "gpu_processes": "GPU-f8302f61-3a57-df07-2e7b-f7b6b28a89d7, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-01546b89-6962-883d-f7ba-1f9cf415857f, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-b4b39a16-29bd-a4b2-319f-2972dbf09d01, 3391547, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-6256d5d8-157e-8e41-85e2-8b2ff6dcd06b, 3450926, /home/ubuntu/dense-latent-replication-20261008/runtime/bin/python\nGPU-ea009b3e-2d3e-9919-80ab-32f9d9c9643f, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1eb2f5ea-1cb6-f9c0-dd7e-623b52618563, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-780a85bb-fa82-8b95-d13c-f974ec48477b, 2509666, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\nGPU-1376d956-093f-18f2-7bed-cdb5f616ad61, 2518292, /home/ubuntu/cross-family-scale72-20261003/runtime-v2/bin/python\n",
+  "locks": [
+    {
+      "pid": 2509659,
+      "command": "python",
+      "mode": "WRITE",
+      "path": "/tmp/onetriangle-gpu-4.lock"
+    },
+    {
+      "pid": 2509659,
+      "command": "python",
+      "mode": "WRITE",
+      "path": "/tmp/onetriangle-gpu-5.lock"
+    },
+    {
+      "pid": 2509659,
+      "command": "python",
+      "mode": "WRITE",
+      "path": "/tmp/onetriangle-gpu-6.lock"
+    },
+    {
+      "pid": 2518288,
+      "command": "python",
+      "mode": "WRITE",
+      "path": "/tmp/onetriangle-gpu-7.lock"
+    },
+    {
+      "pid": 3450920,
+      "command": "python",
+      "mode": "WRITE",
+      "path": "/tmp/onetriangle-gpu-3.lock"
+    },
+    {
+      "pid": 3391537,
+      "command": "python",
+      "mode": "WRITE",
+      "path": "/tmp/onetriangle-gpu-0.lock"
+    },
+    {
+      "pid": 3391537,
+      "command": "python",
+      "mode": "WRITE",
+      "path": "/tmp/onetriangle-gpu-1.lock"
+    },
+    {
+      "pid": 3391537,
+      "command": "python",
+      "mode": "WRITE",
+      "path": "/tmp/onetriangle-gpu-2.lock"
+    },
+    {
+      "pid": 3391533,
+      "command": "flock",
+      "mode": "WRITE",
+      "path": "/home/ubuntu/cross-family-scale72-20261003/h100-campaign.lock"
+    }
+  ],
+  "campaign_processes": [],
+  "src_v004_present": false,
+  "transfer_deployment_receipt_present": false
+}

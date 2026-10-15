@@ -1,0 +1,18 @@
+{
+  "status": "local-verified-core-freeze-pending",
+  "entry_sha256": "2fccbd6ea3c8dab28205453809d694e2f66bfdbd3d55a30cb98425de22b95476",
+  "tests_sha256": "5588252a0fa754fcc2560db29df81532b3d07df4dda78c67e40ecabe84596dfd",
+  "checks": {
+    "pytest": "15 passed in 0.16s",
+    "ruff": "All checks passed!",
+    "compile": "passed",
+    "git_diff_check": "passed",
+    "provisional_package_extracted_cli": "Python -S --help passed"
+  },
+  "remote_actions": false,
+  "gpu_actions": false,
+  "package_produced": false,
+  "pending": [
+    "Root-reviewed core hash and immutable package"
+  ]
+}

@@ -1,0 +1,9 @@
+# Prompt-v002 bootstrap repair / deployment v002
+
+The v001 package named its executable `operator.py`, shadowing Python's standard-library `operator` module during argparse → collections startup. The real CPU worker exited before entering the worker function. The old deployment and attempt remain immutable. Exact pre-repair local source, tests, readiness and archive are retained under `pre-bootstrap-repair-v001/` with preservation hashes; the original `operator-readiness/` is unchanged.
+
+This repair changes only deployment identity to `nq-native-prompt-v002-deployment-v002` and the packaged executable name to `operate_prompt_lily.py` in the payload allowlist, worker command and supervisor command. Deployment-specific persistent intents are therefore new, without deleting the failed v001 intent. Prompt, plan, core, scoring, tokenizer/runtime assets, binding, limits and scientific gates are unchanged.
+
+24 operator tests and87 combined operator/prompt/harness tests passed. Ruff and syntax checks passed. A real clean subprocess (`python -S`) executing the preserved `operator.py --help` reproduces the circular-import failure; executing the extracted new `operate_prompt_lily.py --help` succeeds. Tests reject the old deployment identity and ensure the new payload has no `operator.py`.
+
+Public APIs and stage names are unchanged from v001. Entry commands now use `operate_prompt_lily.py` exclusively. Fresh remote directory: `/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002`. Package and deployment hashes are in `package-receipt.json`. Root owns transport and must wait for completed v008 paired evaluation before GPU admission. No remote operation, model weights, or GPU work occurred during this repair; real tokenizer derivation remains pending.

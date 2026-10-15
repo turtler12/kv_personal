@@ -1,0 +1,48 @@
+{
+  "fixed_endpoint": {
+    "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-fact-mixed-20261014T041944346954Z/result/step-00128.pt",
+    "size_bytes": 1093659793,
+    "sha256": "59a7a4039c3bb0de096c5dadbc29766a151230d6ea714977ff4963c078474026",
+    "receipt": {
+      "name": "step-00128.pt",
+      "metadata": {
+        "step": 128,
+        "dev_score": [
+          0.4166666666666667,
+          0.4444444444444445
+        ]
+      },
+      "sha256": "59a7a4039c3bb0de096c5dadbc29766a151230d6ea714977ff4963c078474026"
+    }
+  },
+  "diagnostic_files": [
+    "cpu-preflight-20261014T051744270083Z/supervisor-status.json",
+    "cpu-preflight-20261014T051744270083Z/worker.log",
+    "cpu-preflight-20261014T051744270083Z/supervisor.log"
+  ],
+  "cpu_preflight_process": "    PID    PPID STAT     ELAPSED COMMAND\n",
+  "cpu-preflight-20261014T051744270083Z/supervisor-status.json": {
+    "stage": "completed",
+    "returncode": 0,
+    "worker_pid": 77328,
+    "command": [
+      "taskset",
+      "-c",
+      "0,1",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/worker.py",
+      "preflight",
+      "--root",
+      "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "--output",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/cpu-bindings.json"
+    ],
+    "time": 1791955096.685633,
+    "supervisor_pid": 77327,
+    "cpu_only": true
+  },
+  "cpu_bindings_sha256": "29da03226a85ae008bfe539514a207b84a3140c4a6b1fe25bd8a316cf7139906",
+  "cpu-preflight-20261014T051744270083Z/worker.log": "",
+  "local_bindings": "results/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/cpu-bindings.json"
+}

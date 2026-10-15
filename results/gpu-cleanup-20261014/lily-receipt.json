@@ -1,0 +1,884 @@
+{
+  "utc": "2026-10-14T19:52:35.943767+00:00",
+  "host": "68-209-73-165",
+  "manifest": {
+    "host": "68-209-73-165",
+    "paths": [
+      "/home/ubuntu/kv-transfer-iteration-20261011",
+      "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "/home/ubuntu/kv-domain-ablation-20261006",
+      "/home/ubuntu/kv-paper-replication-20261008",
+      "/home/ubuntu/transfer-iteration-data-v001.tgz",
+      "/home/ubuntu/transfer-iteration-data-v002.tgz",
+      "/home/ubuntu/.cache",
+      "/home/ubuntu/.pytest_cache",
+      "/home/ubuntu/.nv",
+      "/home/ubuntu/lily",
+      "/tmp/tmpxft_000072fa_00000000",
+      "/tmp/pip-unpack-p5f2gu0d",
+      "/tmp/pip-req-build-emv8md_6",
+      "/tmp/tmpxft_00006e91_00000000-1",
+      "/tmp/tmpxft_000072fa_00000000-2.cpp",
+      "/tmp/pip-modern-metadata-3hzgdoq6",
+      "/tmp/tmp91ixm3vt",
+      "/tmp/tmpygw_ljy6",
+      "/tmp/pip-modern-metadata-pbja4h3j",
+      "/tmp/pip-install-8d82nz2_",
+      "/tmp/onetriangle-gpu-0.lock",
+      "/tmp/pip-unpack-par83m6c",
+      "/tmp/tmpxft_00007353_00000000-2.cpp",
+      "/tmp/pip-modern-metadata-nplt4035",
+      "/tmp/tmpxft_0000733d_00000000-1",
+      "/tmp/tmpxft_00007224_00000000",
+      "/tmp/tmpxft_0000733d_00000000-2.cpp",
+      "/tmp/tmpxft_00006a57_00000000-2.cpp",
+      "/tmp/tmpxft_00007353_00000000-1",
+      "/tmp/pip-build-tracker-_0h8sv45",
+      "/tmp/tmpxft_00007353_00000000-7_flash_bwd_hdim32_bf16_sm80-775654..lgenfe.bc",
+      "/tmp/pip-req-build-gu40rtf0",
+      "/tmp/tmpsuh873gk",
+      "/tmp/tmpxft_00007224_00000000-2.cpp",
+      "/tmp/pip-unpack-inezjwxc",
+      "/tmp/tmpxft_00006a57_00000000",
+      "/tmp/pytest-of-ubuntu",
+      "/tmp/tmpxft_00007353_00000000",
+      "/tmp/pip-req-build-w99ruakv",
+      "/tmp/tmplhdglp20",
+      "/tmp/tmpxft_00006a57_00000000-1",
+      "/tmp/pip-build-tracker-iia3fz9_",
+      "/tmp/tmpxft_00007224_00000000-1",
+      "/tmp/pip-ephem-wheel-cache-b1ax_ho7",
+      "/tmp/tmpxft_00006e91_00000000",
+      "/tmp/tmpxft_000072fa_00000000-1",
+      "/tmp/onetriangle-gpu-1.lock",
+      "/tmp/pip-ephem-wheel-cache-sb2zcie1",
+      "/tmp/pip-install-i2bbjhjp",
+      "/tmp/pip-install-v0cdp1fw",
+      "/tmp/pip-build-tracker-5vy91nzp",
+      "/tmp/pip-ephem-wheel-cache-knklywgv",
+      "/tmp/tmpa8_uankf",
+      "/tmp/tmpxft_00006e91_00000000-2.cpp",
+      "/tmp/tmpxft_0000733d_00000000"
+    ],
+    "unmount": "/lambda/nfs/lily",
+    "preserve": [
+      "/home/ubuntu/.ssh",
+      "/home/ubuntu/.local/pipx",
+      "/home/ubuntu/.jupyter",
+      "provider services",
+      "OS and NVIDIA/CUDA",
+      "all external filesystem data"
+    ],
+    "authorization": "User authorized full cleanup of seven hosts excluding deepseek; this execution restricted to lily/scaling-up."
+  },
+  "disk_before": {
+    "command": [
+      "df",
+      "-B1",
+      "/"
+    ],
+    "exit": 0,
+    "stdout": "Filesystem         1B-blocks          Used     Available Use% Mounted on\n/dev/vda1      5860708995072 1475953135616 4384739082240  26% /\n",
+    "stderr": ""
+  },
+  "actions": [
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/kv-transfer-iteration-20261011"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/qwen-ministral-long-context-20261007"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/kv-domain-ablation-20261006"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/kv-paper-replication-20261008"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/transfer-iteration-data-v001.tgz"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/transfer-iteration-data-v002.tgz"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/.cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/.pytest_cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/home/ubuntu/.nv"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/home/ubuntu/lily",
+      "unlinked": true
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_000072fa_00000000"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-unpack-p5f2gu0d"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-req-build-emv8md_6"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00006e91_00000000-1"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_000072fa_00000000-2.cpp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-modern-metadata-3hzgdoq6"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmp91ixm3vt"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpygw_ljy6"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-modern-metadata-pbja4h3j"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-install-8d82nz2_"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-0.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-unpack-par83m6c"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00007353_00000000-2.cpp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-modern-metadata-nplt4035"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_0000733d_00000000-1"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00007224_00000000"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_0000733d_00000000-2.cpp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00006a57_00000000-2.cpp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00007353_00000000-1"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-build-tracker-_0h8sv45"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00007353_00000000-7_flash_bwd_hdim32_bf16_sm80-775654..lgenfe.bc"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-req-build-gu40rtf0"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpsuh873gk"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00007224_00000000-2.cpp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-unpack-inezjwxc"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00006a57_00000000"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pytest-of-ubuntu"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00007353_00000000"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-req-build-w99ruakv"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmplhdglp20"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00006a57_00000000-1"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-build-tracker-iia3fz9_"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00007224_00000000-1"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-ephem-wheel-cache-b1ax_ho7"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00006e91_00000000"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_000072fa_00000000-1"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/onetriangle-gpu-1.lock"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-ephem-wheel-cache-sb2zcie1"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-install-i2bbjhjp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-install-v0cdp1fw"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-build-tracker-5vy91nzp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/pip-ephem-wheel-cache-knklywgv"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpa8_uankf"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_00006e91_00000000-2.cpp"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "rm",
+        "-rf",
+        "--one-file-system",
+        "--",
+        "/tmp/tmpxft_0000733d_00000000"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "unmount": {
+    "command": [
+      "sudo",
+      "-n",
+      "umount",
+      "--",
+      "/lambda/nfs/lily"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "remaining_allowlisted": [],
+  "disk_after": {
+    "command": [
+      "df",
+      "-B1",
+      "/"
+    ],
+    "exit": 0,
+    "stdout": "Filesystem         1B-blocks        Used     Available Use% Mounted on\n/dev/vda1      5860708995072 26546671616 5834145546240   1% /\n",
+    "stderr": ""
+  },
+  "gpu_first": {
+    "command": [
+      "nvidia-smi",
+      "--query-gpu=index,utilization.gpu,memory.used,memory.total",
+      "--format=csv"
+    ],
+    "exit": 0,
+    "stdout": "index, utilization.gpu [%], memory.used [MiB], memory.total [MiB]\n0, 0 %, 0 MiB, 81559 MiB\n1, 0 %, 0 MiB, 81559 MiB\n",
+    "stderr": ""
+  },
+  "compute_first": {
+    "command": [
+      "nvidia-smi",
+      "--query-compute-apps=pid,process_name",
+      "--format=csv"
+    ],
+    "exit": 0,
+    "stdout": "pid, process_name\n",
+    "stderr": ""
+  },
+  "gpu_second": {
+    "command": [
+      "nvidia-smi",
+      "--query-gpu=index,utilization.gpu,memory.used,memory.total",
+      "--format=csv"
+    ],
+    "exit": 0,
+    "stdout": "index, utilization.gpu [%], memory.used [MiB], memory.total [MiB]\n0, 0 %, 0 MiB, 81559 MiB\n1, 0 %, 0 MiB, 81559 MiB\n",
+    "stderr": ""
+  },
+  "compute_second": {
+    "command": [
+      "nvidia-smi",
+      "--query-compute-apps=pid,process_name",
+      "--format=csv"
+    ],
+    "exit": 0,
+    "stdout": "pid, process_name\n",
+    "stderr": ""
+  },
+  "remaining_home": [
+    ".config",
+    ".ipython",
+    ".profile",
+    ".bashrc",
+    ".jupyter",
+    ".ssh",
+    ".bash_logout",
+    ".sudo_as_admin_successful",
+    ".local"
+  ],
+  "remaining_tmp": [
+    "tmux-1000",
+    "systemd-private-ff4328a90c6940b9b8a5eac8d044e298-chrony.service-Oe9zao",
+    "systemd-private-ff4328a90c6940b9b8a5eac8d044e298-systemd-resolved.service-zGMqCn",
+    ".ICE-unix",
+    "glances-root.log",
+    ".X11-unix",
+    ".Test-unix",
+    ".font-unix",
+    "snap-private-tmp",
+    "systemd-private-ff4328a90c6940b9b8a5eac8d044e298-systemd-logind.service-LnLxVL",
+    ".XIM-unix"
+  ],
+  "processes": {
+    "command": [
+      "ps",
+      "-u",
+      "ubuntu",
+      "-o",
+      "pid,ppid,args"
+    ],
+    "exit": 0,
+    "stdout": "    PID    PPID COMMAND\n   2403       1 /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/python /home/ubuntu/.local/pipx/venvs/jupyter-core/bin/jupyter-lab --config /home/ubuntu/.jupyter/jupyter_config.py\n  92797       1 /lib/systemd/systemd --user\n  92798   92797 (sd-pam)\n  92805   92797 /usr/bin/pipewire\n  92806   92797 /usr/bin/pipewire-media-session\n  92822   92797 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only\n  92835   92794 sshd: ubuntu@notty\n  92871   92797 /usr/bin/podman\n  92913   92835 python3 -\n  93011   92913 ps -u ubuntu -o pid,ppid,args\n",
+    "stderr": ""
+  },
+  "provider_services": {
+    "command": [
+      "systemctl",
+      "is-active",
+      "ssh",
+      "lambda-jupyter",
+      "cloudflared",
+      "nvidia-persistenced"
+    ],
+    "exit": 0,
+    "stdout": "active\nactive\nactive\nactive\n",
+    "stderr": ""
+  },
+  "cron": {
+    "command": [
+      "crontab",
+      "-l"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "no crontab for ubuntu\n"
+  },
+  "timers": {
+    "command": [
+      "systemctl",
+      "--user",
+      "list-timers",
+      "--all",
+      "--no-pager"
+    ],
+    "exit": 0,
+    "stdout": "NEXT LEFT LAST PASSED UNIT ACTIVATES\n\n0 timers listed.\n",
+    "stderr": ""
+  },
+  "external_mount": {
+    "command": [
+      "findmnt",
+      "--target",
+      "/lambda/nfs/lily",
+      "-o",
+      "TARGET,SOURCE,FSTYPE"
+    ],
+    "exit": 0,
+    "stdout": "TARGET SOURCE    FSTYPE\n/      /dev/vda1 ext4\n",
+    "stderr": ""
+  },
+  "finish_utc": "2026-10-14T19:53:23.224012+00:00"
+}

@@ -1,0 +1,867 @@
+{
+  "action": "status",
+  "stamp": "20261014T185005602644Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T184158526697Z",
+    "time": "2026-10-14T18:50:06.729525+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "c427341986373dc2647ff5d2683cb65baca7d83c1bc950dd78035f44ec1f7732",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T185005602644Z/launch-receipt.json"
+      },
+      "result/frozen-after.json": {
+        "sha256": "21abb1fba0ea3b2caf5ab3a453af155e2453539239fee87e11d78e95a3340239",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T185005602644Z/result/frozen-after.json"
+      },
+      "result/frozen-before.json": {
+        "sha256": "21abb1fba0ea3b2caf5ab3a453af155e2453539239fee87e11d78e95a3340239",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T185005602644Z/result/frozen-before.json"
+      },
+      "result/panel-progress.json": {
+        "sha256": "a17de2f2932a29f0676840e453794bc7b16206a806141b6982157ca94e6554b8",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T185005602644Z/result/panel-progress.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "0ed47ae1acf4beccef8f4354b91451943cd8d9bfd2727f9de2e33cbb3e4f10e1",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T185005602644Z/result/worker-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "26761e117a94e6a89bca644e3d47c5af5c733cfef0c6d03143c784ff502aed62",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/alignment-collision-diagnostic-v001/transport-v002/status-20261014T185005602644Z/supervisor-status.json"
+      }
+    },
+    "json_inventory": {
+      "launch-receipt.json": {
+        "sha256": "c427341986373dc2647ff5d2683cb65baca7d83c1bc950dd78035f44ec1f7732",
+        "bytes": 2879
+      },
+      "result/derivation.json": {
+        "sha256": "e8d9be792355166c5f1cc5d49761acc875825b4f870fa1950af1ab61c910f725",
+        "bytes": 44383746
+      },
+      "result/frozen-after.json": {
+        "sha256": "21abb1fba0ea3b2caf5ab3a453af155e2453539239fee87e11d78e95a3340239",
+        "bytes": 231
+      },
+      "result/frozen-before.json": {
+        "sha256": "21abb1fba0ea3b2caf5ab3a453af155e2453539239fee87e11d78e95a3340239",
+        "bytes": 231
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/collision-map.json": {
+        "sha256": "74a2dee0d78dc6e0fef79cdde9b5cefbc7fb571d6cc606bd8b8d6f2a216a666c",
+        "bytes": 2011227
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/collision-projected-native-metrics.json": {
+        "sha256": "04d2a43447ca206f9bad401d3c47519af93eb274a27de5aaec7950ad578bcf56",
+        "bytes": 25627
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/full-native-metrics.json": {
+        "sha256": "4674dc8f42e29bf5002eb4fc1205ec19c4996181638ba376de3dee649eab2c05",
+        "bytes": 25341
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/inputs.json": {
+        "sha256": "0333cc91a454bbf3f52d8d98db298ce8851ff9189ca4a66310c91ac4f41d7a9a",
+        "bytes": 331995
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/metrics.json": {
+        "sha256": "f50404869f91552437878c5663817d2ed13feeb162c22e509143c7692421dbf7",
+        "bytes": 2690231
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/native-cache-comparison.json": {
+        "sha256": "0754f197413437df0f48a0e5d01f2a67d63b887cfcb8f78eaaa46170f8f41a2a",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/projection-metrics.json": {
+        "sha256": "d681aaa5ee2588498b6cf761c36b878ce5cf5c1ae65a0381785c4d416431ffeb",
+        "bytes": 2307961
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00037-B06FDCCDC6/reconstructed-native-metrics.json": {
+        "sha256": "009992cbf08050421966a79995f665639d913678374690df807fcc0177e7ac3e",
+        "bytes": 26482
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/collision-map.json": {
+        "sha256": "4e38ac73a3b3dc7fbcd036a1335b96795aef0a4129142a46e15ed750f569033c",
+        "bytes": 2014072
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/collision-projected-native-metrics.json": {
+        "sha256": "ae1d766b6829e3a5c05e15d53f6611e70532c958436e1c928877d6a432056f02",
+        "bytes": 22105
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/full-native-metrics.json": {
+        "sha256": "221ed58546e331b3706b438f1b5902b4af1da81b630354f2c9d52d5f2163af5d",
+        "bytes": 21812
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/inputs.json": {
+        "sha256": "2078508d06d3fe3758284119d9f6cc51c7fbed1aa28dd3820398c353e89bbc5d",
+        "bytes": 332054
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/metrics.json": {
+        "sha256": "e44c1f755560b51ab4149247d66c945bb488b6f804564b72482275d670c33693",
+        "bytes": 2680136
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/native-cache-comparison.json": {
+        "sha256": "6cac163edde9d8e0473281f214c038e436ff10b9ca5407389af0d0169ff5aa64",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/projection-metrics.json": {
+        "sha256": "11240e3966c936b9258cbe172ab83b79444ba944fa734c0f19d22fcba5790690",
+        "bytes": 2311118
+      },
+      "result/panel/repeat-0/dev-b16384-composition-00040-77DEB65961/reconstructed-native-metrics.json": {
+        "sha256": "491f02b5974d729e6f903f43b4f924a6c90bd56ad243af8df8ee15704a0da1fa",
+        "bytes": 22955
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/collision-map.json": {
+        "sha256": "296e649442ca459d4168de0a745a918be3e596bc6890aa2951d9d4f77f869ba3",
+        "bytes": 2019466
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/collision-projected-native-metrics.json": {
+        "sha256": "1c72174ac6310086d4f516d7021a88f408c9562b0928d5c13c47620b6798355f",
+        "bytes": 24719
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/full-native-metrics.json": {
+        "sha256": "11658b2d56dbd463eedc89b798cc8051e5c61b1b1c75af4f6b9b437fe6a2f7c8",
+        "bytes": 24432
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/inputs.json": {
+        "sha256": "af1b63d91b7d3e5360ac5ae8e5f2efce0071a2ee87b964900b56935ed1d2564a",
+        "bytes": 332713
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/metrics.json": {
+        "sha256": "00587fd5e46158aa92724e40c4d8d02e66e2180800254a2e760b0f9bf98cd0ba",
+        "bytes": 2696028
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/native-cache-comparison.json": {
+        "sha256": "dd3587d65653bc4f38356062a8ca37ea56d6e14c86b52cba1407d83bb07a46ff",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/projection-metrics.json": {
+        "sha256": "28aa4176096f8b74193aa3e528a4440f9d0e424b576dfea8531f91a2d47c7067",
+        "bytes": 2316681
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00036-E29572684E/reconstructed-native-metrics.json": {
+        "sha256": "6d67280104a3568bff1f8acbe93f49a3e55c675c90ad122aab7012d4b3a86434",
+        "bytes": 25574
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/collision-map.json": {
+        "sha256": "21f3012bcbfa883a420316de95affdc84c7c92016ddad98ec60ad3288e300692",
+        "bytes": 2016902
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/collision-projected-native-metrics.json": {
+        "sha256": "54d9ef10222f63fedb58208cbfc3bd8085a71f3cc1f83404f5641877f1f02ba1",
+        "bytes": 24726
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/full-native-metrics.json": {
+        "sha256": "2d39b41722855d1d49c0d60e3b2875b2b9525111b14d58c1b35d892828bd22d0",
+        "bytes": 24437
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/inputs.json": {
+        "sha256": "76d068fef8196f6074234acc5ba975789d8868b74b7c0161e6c54a0883b6b53a",
+        "bytes": 332616
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/metrics.json": {
+        "sha256": "87c8e5505703649f64b89703ff18545eeb41d14fc3a2fb50b70162ae02cb896d",
+        "bytes": 2692931
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/native-cache-comparison.json": {
+        "sha256": "3a1eb1d1ee16456be037a021c01035d84d4b45b2328a10128db8ae9a7fd8a86a",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/projection-metrics.json": {
+        "sha256": "817851bd225024c410678542df3b21b73fea1303ea377c39efd1097ae02af338",
+        "bytes": 2313827
+      },
+      "result/panel/repeat-0/dev-b16384-lookup-00039-C7FF7F4386/reconstructed-native-metrics.json": {
+        "sha256": "62cd4b747fc97c352a53bf6ef81a3dbf9031d9c099132c2169b8a0d4d6dedbdd",
+        "bytes": 25579
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/collision-map.json": {
+        "sha256": "47ba074bcd5a299cdcc9678e0b97cb50f278f53ef3ad0b08fc22fff14542e0bb",
+        "bytes": 2051976
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/collision-projected-native-metrics.json": {
+        "sha256": "d2140f232226f168cbcec107abc394f7b6819f3381409fa07c4c9c6569660f30",
+        "bytes": 16786
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/full-native-metrics.json": {
+        "sha256": "b7a0808abf6c6c2d1ff998030fb284bb6b490e9104586177a39a4cad5bfce5d5",
+        "bytes": 16498
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/inputs.json": {
+        "sha256": "e7bdaf5e1c662a3f0afa8d835d7ce45b99bf1bb4565cb055fc10fcb7a836adca",
+        "bytes": 333642
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/metrics.json": {
+        "sha256": "93a37add8e254df18e611f74e31b7a5b5fb4c6e6b59586342956123fe53b77ff",
+        "bytes": 2704457
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/native-cache-comparison.json": {
+        "sha256": "2d4de11dbc887d555045e2c1c44c6f4f1998c3ec4091282a048924bc16a1945d",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/projection-metrics.json": {
+        "sha256": "eaea5f6c5e53586c045b3eee98f73ccbdaf57dba4782983d85aec87b0f4189c8",
+        "bytes": 2352205
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00038-43837C78A6/reconstructed-native-metrics.json": {
+        "sha256": "34c1ed9188b8e018382ccb36f625808eb7752a832e34e6dfdfc47460048a882d",
+        "bytes": 17635
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/collision-map.json": {
+        "sha256": "de69e5f87b551a751735e6f94f2cccd0479227cf38f45f2f74bf33235c9b4934",
+        "bytes": 2053593
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/collision-projected-native-metrics.json": {
+        "sha256": "1420a11df64954b998b7fc7437ffcf503fa0f2cad5150dcf5ad3f46eed1fd11b",
+        "bytes": 16787
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/full-native-metrics.json": {
+        "sha256": "c818dccafc6d65a39c937a74237bcacb18ad7685a54c466cb0ce2e95c69a5e97",
+        "bytes": 16496
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/inputs.json": {
+        "sha256": "2192c32804d7648750bed5f21950166a47ad6740915098ee3c22be6d6107623d",
+        "bytes": 334047
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/metrics.json": {
+        "sha256": "29e266fdff7589637df5a38d366af15c31b4557beefcd9d8dbe812e942ffe163",
+        "bytes": 2706536
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/native-cache-comparison.json": {
+        "sha256": "73ffbbad0c4dfc636040ce3d270c368f7890485fb8c01bba88b38fef036853d1",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/projection-metrics.json": {
+        "sha256": "d95fdafce93440e4c3f30350201794303fb4b9d81d499113f4ad4592e39cc95c",
+        "bytes": 2354052
+      },
+      "result/panel/repeat-0/dev-b16384-prose-00041-5DC84E443C/reconstructed-native-metrics.json": {
+        "sha256": "6dcc17c7dd20953dee22440e23736fc83a658330af5189244d7b86c69abe7cd6",
+        "bytes": 17639
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/collision-map.json": {
+        "sha256": "cfb9513c27752f9de499c0bdba1e1f17de0ea376d74e24e0bf49da878ec368c3",
+        "bytes": 4082878
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/collision-projected-native-metrics.json": {
+        "sha256": "126808e4596da88886e345e35738774ef73d235607732539474855cbbae1b7f9",
+        "bytes": 25630
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/full-native-metrics.json": {
+        "sha256": "d24b6fd483ba2fd9149680115b2351d5c36e5208a87c4f5e7579649eb42c0a67",
+        "bytes": 25334
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/inputs.json": {
+        "sha256": "2379ae811080a9620e6440f87a43b4149bff520445e613e23dd11f45d43622e6",
+        "bytes": 679622
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/metrics.json": {
+        "sha256": "f36efa44c85882dff40d4bb7361f259184f799a27839d6c82242b82f789fcf7a",
+        "bytes": 5274897
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/native-cache-comparison.json": {
+        "sha256": "bd33fae904fefb90e96724fb1eb4bb29a55a50978c64c30bc2b637600a78dcf7",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/projection-metrics.json": {
+        "sha256": "874997cd93a1c4f52617c3dab5558f46fb655b61695077a869bf27a8b8be5af7",
+        "bytes": 4636101
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00037-759C3BF45D/reconstructed-native-metrics.json": {
+        "sha256": "0242ae550b5d193972eda29501ba3fc01e827868f6cceb921ebe3d4fd6cd6338",
+        "bytes": 26482
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00040-D617794351/collision-map.json": {
+        "sha256": "43cc4237904749eb0222114c94d12f0742693ea99c6ab27e9127401bffae0c0d",
+        "bytes": 4083551
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00040-D617794351/collision-projected-native-metrics.json": {
+        "sha256": "caeab985dcd818397edc049339750aea531c2ee65236087b2bfb70bef129c2ee",
+        "bytes": 23870
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00040-D617794351/full-native-metrics.json": {
+        "sha256": "7b00e252279a68d8a3608faf4debb8e7f22cd6e2b27bec78d7701cce917f2bed",
+        "bytes": 23575
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00040-D617794351/inputs.json": {
+        "sha256": "a692264b1957e6b7a70d23d7b6f7bd2c1a965ff4c3e7a4b3e773ca92a96eb5a7",
+        "bytes": 679349
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00040-D617794351/metrics.json": {
+        "sha256": "5f7e5bebc68f3ea9c65f9d0a2347680934ba22201da9682ab062a4709e005ecf",
+        "bytes": 5268927
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00040-D617794351/native-cache-comparison.json": {
+        "sha256": "8264d5cdd34c598939e3f72f283aa3f6ff5e09f0dd311f80faa245f8bf64d964",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00040-D617794351/projection-metrics.json": {
+        "sha256": "78107a4a1fbf52ea443b1eaf6d2ab6d0b45fb37d80204acf8ae6eb4147987096",
+        "bytes": 4636857
+      },
+      "result/panel/repeat-0/dev-b32768-composition-00040-D617794351/reconstructed-native-metrics.json": {
+        "sha256": "320c5fd50d7bc6a95c3eabed2087b1bd65128e905f301ad2287289c64de1a413",
+        "bytes": 24717
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/collision-map.json": {
+        "sha256": "ac451b2a9e9913757267e95e32debda706df88352478188a12306313371ef5cb",
+        "bytes": 4090019
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/collision-projected-native-metrics.json": {
+        "sha256": "caff667ac670a5e3488bc0afd345305b0cb39b66bbf50afc7fcfd58e919a1e2e",
+        "bytes": 27349
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/full-native-metrics.json": {
+        "sha256": "551a8fb0aa94263df7f5ecfbf60662c588be463abda94656f3143b99f6067763",
+        "bytes": 26198
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/inputs.json": {
+        "sha256": "232e2311915fbf6311a2f8aff35ade02ad153bcb112a1362840bfef8614843da",
+        "bytes": 680769
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/metrics.json": {
+        "sha256": "6d24dbf899f0f1045ae2537b028c024c4016002ad794470bb4f71e650f92682e",
+        "bytes": 5287144
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/native-cache-comparison.json": {
+        "sha256": "d2bcc1f1e25ae3a6ec91916e765ad1d22801000b3029ae46e9c95f6d84d11c93",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/projection-metrics.json": {
+        "sha256": "2718f41c9f252074ee9a4932141a7292a80bc95c4b81753bb29a5e26c5966a15",
+        "bytes": 4643626
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00036-433ABAE0E9/reconstructed-native-metrics.json": {
+        "sha256": "7cf25922df76d4e39b18ecaee9d4c3c7c0ad56d34ef77f1e90dfaba30985f17e",
+        "bytes": 27338
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00039-DB8596F23A/collision-map.json": {
+        "sha256": "c4b869c637e5a737464627cb7f4e7911be9c8929d19720f17566d4b466a0e5cc",
+        "bytes": 4090102
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00039-DB8596F23A/collision-projected-native-metrics.json": {
+        "sha256": "b311fd038012e88fd3c794ce83bd0cce4e1f552df9d8a9e547f944f9bb642b93",
+        "bytes": 26487
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00039-DB8596F23A/full-native-metrics.json": {
+        "sha256": "81391fdf50ab6d17a51835995668f90098a1203dddadb8af3d96533d235456f4",
+        "bytes": 26196
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00039-DB8596F23A/inputs.json": {
+        "sha256": "912177124d751c7fc8d4ba2f4d4bc45883e000d868c93e0ea987fb3259045c3d",
+        "bytes": 680651
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00039-DB8596F23A/metrics.json": {
+        "sha256": "d7df55d1d0ca1417a987a7eae3207425ebe50c81d9d0168322f8f3524d10597b",
+        "bytes": 5286171
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00039-DB8596F23A/native-cache-comparison.json": {
+        "sha256": "7ad98949a2e05b5054520f630f33481ad50f9a41da8bd206e83d51600466b98c",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00039-DB8596F23A/projection-metrics.json": {
+        "sha256": "e97843e8165736560c1d52217303ca06c1168b9dacc48613167a17606a9fc222",
+        "bytes": 4643682
+      },
+      "result/panel/repeat-0/dev-b32768-lookup-00039-DB8596F23A/reconstructed-native-metrics.json": {
+        "sha256": "4f15e56c440bfd59a3989f2c1621f18074260cf8d27dbdf25b596dc52d2f3b86",
+        "bytes": 27339
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00038-8BF1F4CB60/collision-map.json": {
+        "sha256": "7cea9077dd733a0b71912d90754adad2ea231677954612c024f6206ea167425f",
+        "bytes": 4154384
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00038-8BF1F4CB60/collision-projected-native-metrics.json": {
+        "sha256": "201b21f17930f81cf7f460023baa47422c66524cfd6c5aaaabc852ab5f2de899",
+        "bytes": 16785
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00038-8BF1F4CB60/full-native-metrics.json": {
+        "sha256": "6472d0c3e0ef6dee4abb118b06db00191279a5d31e7a1f95d12205e2380c3d6b",
+        "bytes": 16491
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00038-8BF1F4CB60/inputs.json": {
+        "sha256": "7589a7f6a5784f66762ca738dabbcad6d05914b8885b88d726af37cccfabcab5",
+        "bytes": 682073
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00038-8BF1F4CB60/metrics.json": {
+        "sha256": "fdf06caadeec94ec7cc3ba4b98b730aaf241320e627672b84c1d1cd8662001ae",
+        "bytes": 5325797
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00038-8BF1F4CB60/native-cache-comparison.json": {
+        "sha256": "b5a0047bd542ece5933acfd03cecfaddc261cb18582f1b310339dbeb748031fc",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00038-8BF1F4CB60/projection-metrics.json": {
+        "sha256": "e3723d77ccee65c74d2239bf8e5c2767cf33a47e45de8a5cf3c6a99a14eb786e",
+        "bytes": 4714099
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00038-8BF1F4CB60/reconstructed-native-metrics.json": {
+        "sha256": "d8c157f290cfe7a3baa56de0b2d18ebdefc1cc4efa27f72f82221a8b11d916e9",
+        "bytes": 17631
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00041-AF40440C28/collision-map.json": {
+        "sha256": "bcba562e268b6d648ac69f7120b34caa8ef42f09b9b529402f5a7e8fa31d949c",
+        "bytes": 4154908
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00041-AF40440C28/collision-projected-native-metrics.json": {
+        "sha256": "05e576454d3bc7caf4b26b01b0e2a0fa16c95f714ce7e1a8aac6738ec336dee6",
+        "bytes": 17658
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00041-AF40440C28/full-native-metrics.json": {
+        "sha256": "aacb9c91a21a2563f0489fca343f5e623a4b237656454b4e9f16076d4c450303",
+        "bytes": 17364
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00041-AF40440C28/inputs.json": {
+        "sha256": "9fb1b04644249fa951d7e080009f91aa7bc256bc0c59d46bccad33e44f4916d1",
+        "bytes": 682373
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00041-AF40440C28/metrics.json": {
+        "sha256": "8b110eb6498a8add6d5c40a96ac32806134029c4e11d1ab8d02e30308217effb",
+        "bytes": 5328555
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00041-AF40440C28/native-cache-comparison.json": {
+        "sha256": "9a65590d6e8de2247fea858143a077c53ef76373d9ff03470c4e65d8028f4ad8",
+        "bytes": 23945
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00041-AF40440C28/projection-metrics.json": {
+        "sha256": "5198ac50bfdb47c11a138fa6d36373b58f3a894af7b53004593c4448541f6a3a",
+        "bytes": 4714712
+      },
+      "result/panel/repeat-0/dev-b32768-prose-00041-AF40440C28/reconstructed-native-metrics.json": {
+        "sha256": "3bbbb1094ec0ae174d834783d352d1ef508965487ec742d920db1f3ef17a0fcd",
+        "bytes": 17637
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00037-B06FDCCDC6/collision-map.json": {
+        "sha256": "74a2dee0d78dc6e0fef79cdde9b5cefbc7fb571d6cc606bd8b8d6f2a216a666c",
+        "bytes": 2011227
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00037-B06FDCCDC6/collision-projected-native-metrics.json": {
+        "sha256": "dd6696278a54a14884627da6e350f42740bbac8b12f47b42f71c7f71d8f02f4e",
+        "bytes": 25627
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00037-B06FDCCDC6/full-native-metrics.json": {
+        "sha256": "4b336ff60bb539529da5777fb9dd5fbdb0ada4378c98323459f98222ac88b1bd",
+        "bytes": 25341
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00037-B06FDCCDC6/inputs.json": {
+        "sha256": "9a6e0d2370e6de209b1bf095eb4745eabf8d7ebe7f2326d689a132f6323bdcb3",
+        "bytes": 331995
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00037-B06FDCCDC6/metrics.json": {
+        "sha256": "ad76176c95bcff3a4c3ae153de5e8ad33e65a3944421a11ba13a85843fe707a7",
+        "bytes": 2690231
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00037-B06FDCCDC6/native-cache-comparison.json": {
+        "sha256": "0754f197413437df0f48a0e5d01f2a67d63b887cfcb8f78eaaa46170f8f41a2a",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00037-B06FDCCDC6/projection-metrics.json": {
+        "sha256": "b590d68a510bfe22f352abb9115443f46341f7b602d2d268b4681c75d25dc6e5",
+        "bytes": 2307961
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00037-B06FDCCDC6/reconstructed-native-metrics.json": {
+        "sha256": "079ac35c0d068bb157099d1992871bbeef9a4e2b09327dbc0862f07fae623346",
+        "bytes": 26481
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00040-77DEB65961/collision-map.json": {
+        "sha256": "4e38ac73a3b3dc7fbcd036a1335b96795aef0a4129142a46e15ed750f569033c",
+        "bytes": 2014072
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00040-77DEB65961/collision-projected-native-metrics.json": {
+        "sha256": "23bfd96240e1eef83e14565085bb1b05f7b05ab6e644766546d4ae1f723a1e8b",
+        "bytes": 22106
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00040-77DEB65961/full-native-metrics.json": {
+        "sha256": "9b2e68b2829fb74641add2fda1058b93ef3e5bf7da1d6057df1da29b9a906963",
+        "bytes": 21812
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00040-77DEB65961/inputs.json": {
+        "sha256": "62c8b3f2e7474dda102c3a12e462652b59d3fdd092bcb34038a8c67947bdf33c",
+        "bytes": 332054
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00040-77DEB65961/metrics.json": {
+        "sha256": "8d8f25e755e96c06354557175dfd2e3cb1335fb2659323fface7682ae0fdc07e",
+        "bytes": 2680137
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00040-77DEB65961/native-cache-comparison.json": {
+        "sha256": "6cac163edde9d8e0473281f214c038e436ff10b9ca5407389af0d0169ff5aa64",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00040-77DEB65961/projection-metrics.json": {
+        "sha256": "276593dcb77fd5aa1c39fcc025720619a082536ac3620a694eddb0c77bf94476",
+        "bytes": 2311118
+      },
+      "result/panel/repeat-1/dev-b16384-composition-00040-77DEB65961/reconstructed-native-metrics.json": {
+        "sha256": "8deab5ceb87ea51b45676a7700b97713a003d3a1970ebac81f775bd12b84b4ba",
+        "bytes": 22955
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00036-E29572684E/collision-map.json": {
+        "sha256": "296e649442ca459d4168de0a745a918be3e596bc6890aa2951d9d4f77f869ba3",
+        "bytes": 2019466
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00036-E29572684E/collision-projected-native-metrics.json": {
+        "sha256": "9d644969c3525acae01ab33c47a1ce2f6109b33eb6854865959c234ba6125495",
+        "bytes": 24720
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00036-E29572684E/full-native-metrics.json": {
+        "sha256": "05ce023a38851be8d54101b5bcf453d83eb3871374a271307325da150f4a1cc3",
+        "bytes": 24432
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00036-E29572684E/inputs.json": {
+        "sha256": "201e943cffdcce51c67ddf072d11f5df3d148a01eec9c2c0a0176c1bc3ddfa6f",
+        "bytes": 332713
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00036-E29572684E/metrics.json": {
+        "sha256": "dc5ffdf4a9b200315baa3b4dcd1d713e86cd51e701320e851f8b34199bf5df53",
+        "bytes": 2696029
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00036-E29572684E/native-cache-comparison.json": {
+        "sha256": "dd3587d65653bc4f38356062a8ca37ea56d6e14c86b52cba1407d83bb07a46ff",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00036-E29572684E/projection-metrics.json": {
+        "sha256": "b84ca40ecf6152da13582d18af7f9a6c6044beaa925e1f267785d88228021fd6",
+        "bytes": 2316681
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00036-E29572684E/reconstructed-native-metrics.json": {
+        "sha256": "d68f1fcffc5cd9ab47795bfb91b015dac55a8b0aff74459fefc2ac3748ddd45f",
+        "bytes": 25573
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00039-C7FF7F4386/collision-map.json": {
+        "sha256": "21f3012bcbfa883a420316de95affdc84c7c92016ddad98ec60ad3288e300692",
+        "bytes": 2016902
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00039-C7FF7F4386/collision-projected-native-metrics.json": {
+        "sha256": "fa5c9e431054632a74049fb9853afb76553609b5625900ea88d7416316555033",
+        "bytes": 24726
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00039-C7FF7F4386/full-native-metrics.json": {
+        "sha256": "ca36d7feca9bc0afafa0a81dc599058eaae9e1592e621ee400ae092e0024a153",
+        "bytes": 24438
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00039-C7FF7F4386/inputs.json": {
+        "sha256": "80807c042fc2040ff1a29fbb8b05ea3f0bedb56b127e05731b9c82aa3994092d",
+        "bytes": 332616
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00039-C7FF7F4386/metrics.json": {
+        "sha256": "9d4c18691d3614897c7ad35ce4b400a39a97b0e7c68d32f561b49b4a2fe67d15",
+        "bytes": 2692932
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00039-C7FF7F4386/native-cache-comparison.json": {
+        "sha256": "3a1eb1d1ee16456be037a021c01035d84d4b45b2328a10128db8ae9a7fd8a86a",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00039-C7FF7F4386/projection-metrics.json": {
+        "sha256": "57eada71b55fca28db561beed49eaec143fd6c6e02315b1e223f931ccef55241",
+        "bytes": 2313827
+      },
+      "result/panel/repeat-1/dev-b16384-lookup-00039-C7FF7F4386/reconstructed-native-metrics.json": {
+        "sha256": "c49325d22184bb883cda00527bda5378aaabb553039a41cac84d366b4440f8a8",
+        "bytes": 25579
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00038-43837C78A6/collision-map.json": {
+        "sha256": "47ba074bcd5a299cdcc9678e0b97cb50f278f53ef3ad0b08fc22fff14542e0bb",
+        "bytes": 2051976
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00038-43837C78A6/collision-projected-native-metrics.json": {
+        "sha256": "2122a127c79d94d06814f5a05d8c676c7458efec5c3c25445b7f2e53a6891dd0",
+        "bytes": 16786
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00038-43837C78A6/full-native-metrics.json": {
+        "sha256": "96260d657ced0fc11f67a45bf0d23334a31e6deffc71e1a37dc633edb8f22a86",
+        "bytes": 16498
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00038-43837C78A6/inputs.json": {
+        "sha256": "2ff883e9f5216574a9647ef03dafa7585ba6a60e3da73787a56d6a8371defab0",
+        "bytes": 333642
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00038-43837C78A6/metrics.json": {
+        "sha256": "1e8c5c297806ddc93d7a54879ebf5edc0d6a90c8bb39645e491b7ce2f0fde742",
+        "bytes": 2704457
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00038-43837C78A6/native-cache-comparison.json": {
+        "sha256": "2d4de11dbc887d555045e2c1c44c6f4f1998c3ec4091282a048924bc16a1945d",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00038-43837C78A6/projection-metrics.json": {
+        "sha256": "dbe975adc9b24152ec63b1f792353d2dc4980636ed6e29d0e2bd65adfeeb090e",
+        "bytes": 2352205
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00038-43837C78A6/reconstructed-native-metrics.json": {
+        "sha256": "72abf880419f20c699d53d01562f20c088962b510663634cc4614c0ec0a11acb",
+        "bytes": 17634
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00041-5DC84E443C/collision-map.json": {
+        "sha256": "de69e5f87b551a751735e6f94f2cccd0479227cf38f45f2f74bf33235c9b4934",
+        "bytes": 2053593
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00041-5DC84E443C/collision-projected-native-metrics.json": {
+        "sha256": "e52e346e35123c153eb836f087137a3f2c96033094ae016a85cff0cc92dd5629",
+        "bytes": 16787
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00041-5DC84E443C/full-native-metrics.json": {
+        "sha256": "0cf306edeace2d8b49b43dfc38460cc8da2c70863d42686a8f4e9eed7d37520e",
+        "bytes": 16495
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00041-5DC84E443C/inputs.json": {
+        "sha256": "cb88fedfe52fa2c14290ae8f6d289d1884d7662d6f056c9555d8c377e3661e3f",
+        "bytes": 334047
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00041-5DC84E443C/metrics.json": {
+        "sha256": "434adcfdb5022865c98320954355368e7216fecce8e08d8d6e1d1d18203add87",
+        "bytes": 2706535
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00041-5DC84E443C/native-cache-comparison.json": {
+        "sha256": "73ffbbad0c4dfc636040ce3d270c368f7890485fb8c01bba88b38fef036853d1",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00041-5DC84E443C/projection-metrics.json": {
+        "sha256": "88f2fc99c1b05d275af22e008407a3c4bbc729d225dfee994c91b131d3ef930f",
+        "bytes": 2354052
+      },
+      "result/panel/repeat-1/dev-b16384-prose-00041-5DC84E443C/reconstructed-native-metrics.json": {
+        "sha256": "45dd9b39dc2f183f1e3b2fb18935220350ca1ccc6df1025c1a68b7caee2a82d1",
+        "bytes": 17639
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00037-759C3BF45D/collision-map.json": {
+        "sha256": "cfb9513c27752f9de499c0bdba1e1f17de0ea376d74e24e0bf49da878ec368c3",
+        "bytes": 4082878
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00037-759C3BF45D/collision-projected-native-metrics.json": {
+        "sha256": "19abb4375b03ad098feb7282859a09d19a23625909f24facbb00be89c73b0179",
+        "bytes": 25630
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00037-759C3BF45D/full-native-metrics.json": {
+        "sha256": "e2b591e25d5ec443a868094b9d9e635904681c9c4cd8a16acaa9e7a45cde2176",
+        "bytes": 25335
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00037-759C3BF45D/inputs.json": {
+        "sha256": "841384a0d933d7313d9873ea01125a4d9432da65b016fca9ab89129422d8e3c6",
+        "bytes": 679622
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00037-759C3BF45D/metrics.json": {
+        "sha256": "45e4b9c54f03687d2a68283b6441254f4d2291c07b31b70091c64a71e5beb660",
+        "bytes": 5274898
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00037-759C3BF45D/native-cache-comparison.json": {
+        "sha256": "bd33fae904fefb90e96724fb1eb4bb29a55a50978c64c30bc2b637600a78dcf7",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00037-759C3BF45D/projection-metrics.json": {
+        "sha256": "abf9e191feeb8bb9eba6be91bf17738985939e2456d7b61454534a7f591ba1bc",
+        "bytes": 4636101
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00037-759C3BF45D/reconstructed-native-metrics.json": {
+        "sha256": "09db5cec5bcf61e621935fda5279180bb2a28650b2cb0cd25f146ec5db1e97dd",
+        "bytes": 26482
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00040-D617794351/collision-map.json": {
+        "sha256": "43cc4237904749eb0222114c94d12f0742693ea99c6ab27e9127401bffae0c0d",
+        "bytes": 4083551
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00040-D617794351/collision-projected-native-metrics.json": {
+        "sha256": "dac6dd2eb18243b332946102991f67724b1ee8587d435d74becf58c2743c2cd4",
+        "bytes": 23871
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00040-D617794351/full-native-metrics.json": {
+        "sha256": "01ba9ace73a23702772b5048d0cb2cff4b44e77dd7f8e629b8acc150e38c9cc1",
+        "bytes": 23577
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00040-D617794351/inputs.json": {
+        "sha256": "84359d68c3713f700ab1cbec789dbe2961cccaa2830cbdad9742e25c684dfee1",
+        "bytes": 679349
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00040-D617794351/metrics.json": {
+        "sha256": "8b0937b096cb8be87cb450c417a15e165f602bc464a123284a5591b9d5b8d509",
+        "bytes": 5268932
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00040-D617794351/native-cache-comparison.json": {
+        "sha256": "8264d5cdd34c598939e3f72f283aa3f6ff5e09f0dd311f80faa245f8bf64d964",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00040-D617794351/projection-metrics.json": {
+        "sha256": "ac4293133a327c176df4e52854d8b80643298eeb19acc68ca7e2e5159e3ba1c3",
+        "bytes": 4636857
+      },
+      "result/panel/repeat-1/dev-b32768-composition-00040-D617794351/reconstructed-native-metrics.json": {
+        "sha256": "04f26175fc6fe211a9aa6baedb3c147aef00f29677dd1991e7bc345020cfc065",
+        "bytes": 24718
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00036-433ABAE0E9/collision-map.json": {
+        "sha256": "ac451b2a9e9913757267e95e32debda706df88352478188a12306313371ef5cb",
+        "bytes": 4090019
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00036-433ABAE0E9/collision-projected-native-metrics.json": {
+        "sha256": "7645ca6961ba05ccfddd2e83cc3220af3f367897e1d49549dd284b6cab5cb643",
+        "bytes": 27350
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00036-433ABAE0E9/full-native-metrics.json": {
+        "sha256": "1928e62b0faf2a59428e4bb25def152fb5536db3864b93e95b543e7b61c19fed",
+        "bytes": 26197
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00036-433ABAE0E9/inputs.json": {
+        "sha256": "87639178a4c96212bdd61d0943d247f2e5fd53459477878aec6295fc9305d33d",
+        "bytes": 680769
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00036-433ABAE0E9/metrics.json": {
+        "sha256": "38f7a0ba4339bc5be6a8d14666442d88dfafc05d7627170ec5c38be5d6f1a92d",
+        "bytes": 5287144
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00036-433ABAE0E9/native-cache-comparison.json": {
+        "sha256": "d2bcc1f1e25ae3a6ec91916e765ad1d22801000b3029ae46e9c95f6d84d11c93",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00036-433ABAE0E9/projection-metrics.json": {
+        "sha256": "89d9bacb141706f352d87ef5416a262d9db01228169c1c6f65f576601b48aad5",
+        "bytes": 4643626
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00036-433ABAE0E9/reconstructed-native-metrics.json": {
+        "sha256": "da98eaa800edc0be61a0ae5d0d365f280c96750d5e78b7372ad5abb20f9ff246",
+        "bytes": 27338
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00039-DB8596F23A/collision-map.json": {
+        "sha256": "c4b869c637e5a737464627cb7f4e7911be9c8929d19720f17566d4b466a0e5cc",
+        "bytes": 4090102
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00039-DB8596F23A/collision-projected-native-metrics.json": {
+        "sha256": "ac070aa4aa0b6d027f690985709b7e767f70a60fc50a60652aeabc8bc8f7d3eb",
+        "bytes": 26488
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00039-DB8596F23A/full-native-metrics.json": {
+        "sha256": "60daaf614757734bf257ba5ac39c0c0847b407678ee09e54824617dcff35b716",
+        "bytes": 26195
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00039-DB8596F23A/inputs.json": {
+        "sha256": "2f416d2ec46157e02f6e1c391f5c311e2045ba6162787b5c6eee4d67f5e2ea45",
+        "bytes": 680651
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00039-DB8596F23A/metrics.json": {
+        "sha256": "bb42817ef1d0a80fd92f3b400dcd4c5427022655afedda98a449197cb4d4b57c",
+        "bytes": 5286172
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00039-DB8596F23A/native-cache-comparison.json": {
+        "sha256": "7ad98949a2e05b5054520f630f33481ad50f9a41da8bd206e83d51600466b98c",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00039-DB8596F23A/projection-metrics.json": {
+        "sha256": "fc62ba9043336f95109533c8ae422ad832de236bd7053d51837b2743fe7d7d2b",
+        "bytes": 4643682
+      },
+      "result/panel/repeat-1/dev-b32768-lookup-00039-DB8596F23A/reconstructed-native-metrics.json": {
+        "sha256": "1619d71429aeafd582325d778ac2612fbba4bd70f31f862f496a72d6c84eb016",
+        "bytes": 27339
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00038-8BF1F4CB60/collision-map.json": {
+        "sha256": "7cea9077dd733a0b71912d90754adad2ea231677954612c024f6206ea167425f",
+        "bytes": 4154384
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00038-8BF1F4CB60/collision-projected-native-metrics.json": {
+        "sha256": "98d6eeb5f0253702c97c6f032c77ae08e5509bd7620240625aed0630b233bbba",
+        "bytes": 16784
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00038-8BF1F4CB60/full-native-metrics.json": {
+        "sha256": "a2787e47198a7c7be468baf2882f5b7a10b3941360e4096b158151599844aae2",
+        "bytes": 16491
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00038-8BF1F4CB60/inputs.json": {
+        "sha256": "73ff52df8c87f25348550b3e4e9a81aa430f85f3abd8f6e8c4807ba7860a6d51",
+        "bytes": 682073
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00038-8BF1F4CB60/metrics.json": {
+        "sha256": "cd97281d10a2500db4dc4d7fc86d2d045a621927ca98de6c260d93d0783f12fb",
+        "bytes": 5325796
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00038-8BF1F4CB60/native-cache-comparison.json": {
+        "sha256": "b5a0047bd542ece5933acfd03cecfaddc261cb18582f1b310339dbeb748031fc",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00038-8BF1F4CB60/projection-metrics.json": {
+        "sha256": "9a57a3e35c70c025ccb567cae2bf01e267050df3f89d3178575ab4a71cdee4d1",
+        "bytes": 4714099
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00038-8BF1F4CB60/reconstructed-native-metrics.json": {
+        "sha256": "196b408eb65f4554979ca0645e082dd06b12cb7ea7caf097c7f9967a9df558dd",
+        "bytes": 17631
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00041-AF40440C28/collision-map.json": {
+        "sha256": "bcba562e268b6d648ac69f7120b34caa8ef42f09b9b529402f5a7e8fa31d949c",
+        "bytes": 4154908
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00041-AF40440C28/collision-projected-native-metrics.json": {
+        "sha256": "53ca2272893596f7016c688f25f28df211cd6f4a45dc0ab786a7597b17ab32e9",
+        "bytes": 17658
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00041-AF40440C28/full-native-metrics.json": {
+        "sha256": "70a5025a744f80c7550c009e863895fa1df968bcc78132876589acf20318fb49",
+        "bytes": 17364
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00041-AF40440C28/inputs.json": {
+        "sha256": "66c9ea8e609e0b4227a91bc87c8e338516ee74fd0ded64ba0b84d96fedd62212",
+        "bytes": 682373
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00041-AF40440C28/metrics.json": {
+        "sha256": "48ebd9633f684581d45ffb01171b54f74f81aab54b97bd6379d03f4f266b9149",
+        "bytes": 5328556
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00041-AF40440C28/native-cache-comparison.json": {
+        "sha256": "9a65590d6e8de2247fea858143a077c53ef76373d9ff03470c4e65d8028f4ad8",
+        "bytes": 23945
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00041-AF40440C28/projection-metrics.json": {
+        "sha256": "1172377c6e81eea0b279a73719db2f13a03e051aab7a72ad6add75bfc0b3d415",
+        "bytes": 4714712
+      },
+      "result/panel/repeat-1/dev-b32768-prose-00041-AF40440C28/reconstructed-native-metrics.json": {
+        "sha256": "2ab54990adc3d9aa92ccfe17dfeb0b32314bd486526eb8d51d005071a40df47f",
+        "bytes": 17637
+      },
+      "result/panel-progress.json": {
+        "sha256": "a17de2f2932a29f0676840e453794bc7b16206a806141b6982157ca94e6554b8",
+        "bytes": 63062
+      },
+      "result/worker-receipt.json": {
+        "sha256": "0ed47ae1acf4beccef8f4354b91451943cd8d9bfd2727f9de2e33cbb3e4f10e1",
+        "bytes": 779
+      },
+      "supervisor-status.json": {
+        "sha256": "26761e117a94e6a89bca644e3d47c5af5c733cfef0c6d03143c784ff502aed62",
+        "bytes": 1023
+      }
+    },
+    "collection_mode": "summary-only",
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 89871,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v002/operate_collision_lily.py",
+        "_worker",
+        "--deployment-sha256",
+        "1e6b227842a35391c26e54a4c78ddcac7a0ce12dc6b341a429cc034d1dc7fb02",
+        "--stage",
+        "gpu",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T184158526697Z",
+        "--cpu-directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 1800,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1792003320.2970679,
+      "worker_pid": 89872,
+      "worker_pgid": 89872,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 29148729344,
+      "elapsed_seconds": 275.0747722609667,
+      "scientific_success": false
+    },
+    "worker.log": "g weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 566/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.21.feed_forward.up_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 567/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.21.ffn_norm.weight]            \rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 567/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.21.ffn_norm.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 568/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.k_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 568/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.k_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 569/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.o_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 569/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.o_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 570/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.q_proj.weight]\rLoading weights:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 570/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.q_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 571/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.v_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 571/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention.v_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 572/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention_norm.weight]  \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 572/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.attention_norm.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 573/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.down_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 573/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.down_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 574/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.gate_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 574/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.gate_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 575/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.up_proj.weight]  \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 575/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.feed_forward.up_proj.weight]\rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 576/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.ffn_norm.weight]            \rLoading weights:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 576/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.22.ffn_norm.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 577/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.k_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 577/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.k_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 578/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.o_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 578/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.o_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 579/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.q_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 579/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.q_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 580/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.v_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 580/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention.v_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 581/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention_norm.weight]  \rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 581/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.attention_norm.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\rLoading weights:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 582/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.down_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 583/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]  \rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]            \rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 511.02it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\rLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 148.21it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\nThe tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning\n{\"status\": \"completed\", \"stage\": \"gpu\", \"deployment_sha256\": \"1e6b227842a35391c26e54a4c78ddcac7a0ce12dc6b341a429cc034d1dc7fb02\", \"prior_deployment_sha256\": \"0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec\", \"binding_sha256\": \"0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939\", \"models_loaded\": true, \"source_weights_loaded\": false, \"started\": 1792003320.3294013, \"derivation_sha256\": \"e8d9be792355166c5f1cc5d49761acc875825b4f870fa1950af1ab61c910f725\", \"cuda_initialized\": true, \"resources\": {\"artifact_bytes\": 11280002876, \"peak_allocated_bytes\": [0, 44584739840]}, \"finished\": 1792003594.4941192, \"scientific_transfer_success\": false, \"training_updates\": 0, \"final_evaluated\": false}\n",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 89871, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v002/operate_collision_lily.py\", \"_worker\", \"--deployment-sha256\", \"1e6b227842a35391c26e54a4c78ddcac7a0ce12dc6b341a429cc034d1dc7fb02\", \"--stage\", \"gpu\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T184158526697Z\", \"--cpu-directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z\"], \"mode\": \"gpu\", \"hard_wall_seconds\": 1800, \"max_group_rss_bytes\": 68719476736, \"started\": 1792003320.2970679, \"worker_pid\": 89872, \"worker_pgid\": 89872, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 29148729344, \"elapsed_seconds\": 275.0747722609667, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

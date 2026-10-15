@@ -1,0 +1,9 @@
+{
+  "stage": "gpu_train_case_preflight",
+  "status": "complete",
+  "deployment_sha256": "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+  "asset_binding_sha256": "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+  "candidate_manifest_sha256": "1286ed08c46715db8300599fc3d041bc89a26c63ea184dfadca8d5db37911824",
+  "result_sha256": "9e7eee10add41ff38fde37d01af1f6bd0e5d93bea26f6ca37d9e943f0b21d92e",
+  "scientific_success": false
+}

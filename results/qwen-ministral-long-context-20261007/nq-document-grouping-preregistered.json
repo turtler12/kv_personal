@@ -1,0 +1,12 @@
+{
+  "time": "2026-10-14T07:19:34.766011+00:00",
+  "design_file": "NQ-DOCUMENT-GROUPING-PLAN.md",
+  "design_sha256": "d89175909b69b55cbb866a0b68c50c634c5a974e7787f7c9df9911e6cce650d3",
+  "nq_model_outcomes_read": false,
+  "new_grouping_counts_observed": false,
+  "corpus_run_started": false,
+  "strict_support_primary_only": true,
+  "scientific_gates_changed": false,
+  "prior_design_sha256": "9ea3ea500617cb6345fb2c590b0db325c8535d451e9300ab74d2c821f23b8f93",
+  "clarification": "Before any corpus run or new counts: corrected collision-risk direction; exact join guaranteed on hashed sets, lexical collision risk disclosed."
+}

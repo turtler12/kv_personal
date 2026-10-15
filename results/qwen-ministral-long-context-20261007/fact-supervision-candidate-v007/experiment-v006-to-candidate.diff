@@ -1,0 +1,149 @@
+--- src-v006/experiment.py
++++ fact-supervision-candidate-v007/experiment.py
+@@ -63,6 +63,73 @@
+     result = function()
+     synchronize()
+     return result, 1000 * (time.perf_counter() - start)
++
++
++def cache_supervision_positions(policy, front_length, target_prefix, *,
++                                case=None, tokenizer=None, device='cuda:1'):
++    """Choose 128 training-only cache positions, retaining their exact provenance.
++
++    Fact spans use overlap with the full-prefix tokenizer offsets, including a
++    token that crosses a fact edge. Separately encoding a fact substring would
++    give incorrect positions when its boundary is inside a merged token.
++    """
++    if policy not in ('uniform', 'fact-mixed'):
++        raise ValueError('unsupported cache supervision policy')
++    if type(front_length) is not int or not 0 <= front_length < len(target_prefix):
++        raise ValueError('cache supervision requires nonempty content after the prologue')
++    count = 128 if policy == 'uniform' else 64
++    uniform = torch.linspace(front_length, len(target_prefix) - 1,
++                             steps=count, device=device).long()
++    facts = []
++    fact_indexes = []
++    if policy == 'fact-mixed':
++        if not isinstance(case, dict) or case.get('split') != 'train' or case.get('task') not in TASKS:
++            raise ValueError('fact-mixed cache supervision requires a synthetic training case')
++        text = case.get('prefix')
++        spans = case.get('fact_positions')
++        if not isinstance(text, str) or not isinstance(spans, list) or not 1 <= len(spans) <= 64:
++            raise ValueError('fact-mixed requires between one and 64 fact spans')
++        bounds = []
++        for span in spans:
++            if not isinstance(span, dict):
++                raise ValueError('invalid fact span')
++            start, end = span.get('char_start'), span.get('char_end')
++            if type(start) is not int or type(end) is not int or not 0 <= start < end <= len(text):
++                raise ValueError('invalid fact character bounds')
++            bounds.append((start, end))
++        ordered = sorted(bounds)
++        if any(end > next_start for (_, end), (next_start, _) in zip(ordered, ordered[1:])):
++            raise ValueError('fact character spans must not overlap')
++        ids, offsets = encode_with_offsets(tokenizer, text)
++        if list(target_prefix[front_length:]) != ids:
++            raise ValueError('fact offsets do not match the actual target content tokens')
++        for fact_number, (start, end) in enumerate(bounds):
++            eligible = [front_length + index for index, (left, right) in enumerate(offsets)
++                        if (left < end and right > start)
++                        or (left == right and start <= left < end)]
++            if not eligible:
++                raise ValueError('fact span has no overlapping target tokens')
++            quota = 64 // len(bounds) + int(fact_number < 64 % len(bounds))
++            # Integer arithmetic makes fact selection device-independent; repeats
++            # intentionally retain equal per-fact weight for short facts.
++            if quota >= len(eligible):
++                positions = [eligible[index * len(eligible) // quota] for index in range(quota)]
++            else:
++                positions = [eligible[index * (len(eligible) - 1) // (quota - 1)]
++                             if quota > 1 else eligible[0] for index in range(quota)]
++            fact_indexes.extend(positions)
++            facts.append(dict(fact_number=fact_number, char_start=start, char_end=end,
++                              eligible_positions=eligible, eligible_token_count=len(eligible),
++                              sample_count=quota, positions=positions,
++                              duplicate_count=quota - len(set(positions))))
++    indexes = (torch.cat((uniform, torch.tensor(fact_indexes, dtype=torch.long, device=device)))
++               if fact_indexes else uniform)
++    positions = indexes.tolist()
++    return indexes, dict(policy=policy, positions=positions, sample_count=len(positions),
++                         uniform_sample_count=count, fact_sample_count=len(fact_indexes),
++                         supervised_fact_count=len(facts), facts=facts,
++                         duplicate_count=len(positions) - len(set(positions)),
++                         fact_duplicate_count=len(fact_indexes) - len(set(fact_indexes)))
+ 
+ 
+ class Experiment:
+@@ -338,13 +405,17 @@
+         row['peak_memory_reserved'] = [torch.cuda.max_memory_reserved(i) for i in range(2)]
+         return row
+ 
+-    def evaluate(self, split, count, budgets, arms, label, latency=False):
++    def evaluate(self, split, count, budgets, arms, label, latency=False, start_index=0):
++        if type(start_index) is not int or start_index < 0 or (start_index and
++                (split != 'dev' or self.args.phase != 'evaluate')):
++            raise ValueError('nonzero evaluation start index is restricted to evaluate DEV')
+         rows = []
+         for budget in budgets:
+-            for index in range(count):
++            for offset in range(count):
++                index = start_index + offset
+                 case = self.case(split, index, budget)
+                 append_json(self.out / f'{label}-cases.jsonl', case)
+-                row = self.evaluate_case(case, arms=arms, latency=latency and index < 8)
++                row = self.evaluate_case(case, arms=arms, latency=latency and offset < 8)
+                 append_json(self.out / f'{label}-rows.jsonl', row)
+                 rows.append(row)
+                 self.status(label, completed=len(rows), total=count * len(budgets),
+@@ -474,6 +545,9 @@
+             # Distinct synthetic namespaces from calibration and all evaluation.
+             case, budget = self.training_case_for_step(step)
+             tokens = self.tokens(case)
++            indexes, cache_supervision = cache_supervision_positions(
++                self.args.cache_supervision_policy, len(self.target_protocol.front),
++                tokens['target_prefix'], case=case, tokenizer=self.target_tokenizer)
+             source = self.source_capture(tokens)
+             native = self.target.capture(tokens['target_prefix'])
+             answer = self.target_tokenizer.encode(case.get('supervised_answer', case['answer']),
+@@ -486,8 +560,6 @@
+             loss, metrics = supervised_objective(student, teacher, answer,
+                                                 kl_weight=1., ce_weight=.5)
+             # Keep the behavioral correction near the receiver's real raw K/V.
+-            indexes = torch.linspace(len(self.target_protocol.front),
+-                        len(tokens['target_prefix']) - 1, steps=128, device='cuda:1').long()
+             cache_loss = torch.zeros((), device='cuda:1')
+             for kind in ('k', 'v'):
+                 for layer, (pred, truth) in enumerate(zip(mapped[kind], native[kind], strict=True)):
+@@ -502,7 +574,7 @@
+             optimizer.step()
+             row = dict(step=step + 1, case_id=case['id'], case_hash=digest(case), budget=budget,
+                        loss=float(loss.detach()), cache_loss=float(cache_loss.detach()),
+-                       gradient_norm=float(norm), **metrics)
++                       gradient_norm=float(norm), cache_supervision=cache_supervision, **metrics)
+             append_json(self.out / 'training.jsonl', row)
+             self.status('training', **row)
+             del source, native, teacher, mapped, student, loss, cache_loss
+@@ -556,7 +628,14 @@
+     parser.add_argument('--budgets', type=int, nargs='+', default=[16384, 32768])
+     parser.add_argument('--training-budgets', type=_positive_int, nargs='+')
+     parser.add_argument('--training-index-policy', choices=('sequential', 'per-budget'))
++    parser.add_argument('--cache-supervision-policy', choices=('uniform', 'fact-mixed'), default='uniform')
++    parser.add_argument('--evaluation-start-index', type=int, default=0)
+     args = parser.parse_args(argv)
++    if args.cache_supervision_policy != 'uniform' and (args.phase != 'train' or args.natural_bundle):
++        parser.error('fact-mixed cache supervision is restricted to synthetic train without --natural-bundle')
++    if args.evaluation_start_index < 0 or (args.evaluation_start_index and
++                                          (args.phase != 'evaluate' or args.split != 'dev')):
++        parser.error('nonzero --evaluation-start-index is valid only for evaluate --split dev')
+     if args.phase != 'train' and (
+             args.training_budgets is not None or args.training_index_policy is not None):
+         parser.error('--training-budgets and --training-index-policy are valid only for train')
+@@ -591,7 +670,7 @@
+             experiment.load_checkpoint()
+             experiment.evaluate(args.split, args.cases, args.budgets,
+                                 ('native', 'split-native', 'mapped', 'zero', 'wrong-source', 'no-context', 'source'),
+-                                args.split, latency=True)
++                                args.split, latency=True, start_index=args.evaluation_start_index)
+             experiment.status('complete', result='evaluation recorded; independent gates required')
+     except BaseException:
+         if experiment is not None:

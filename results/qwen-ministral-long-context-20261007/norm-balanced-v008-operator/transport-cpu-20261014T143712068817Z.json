@@ -1,0 +1,45 @@
+{
+  "action": "cpu",
+  "stamp": "20261014T143712068817Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "stage": "supervisor-started",
+    "operation": "cpu_preflight",
+    "attempt": "norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z",
+    "deployment_sha256": "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+    "asset_binding_sha256": "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+    "candidate_manifest_sha256": "1286ed08c46715db8300599fc3d041bc89a26c63ea184dfadca8d5db37911824",
+    "time": 1791988633.1086059,
+    "worker_command": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/operate_norm_balanced_v008_lily.py",
+      "_worker",
+      "--deployment-sha256",
+      "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+      "--stage",
+      "cpu_preflight",
+      "--directory",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z"
+    ],
+    "supervisor_command": [
+      "/usr/bin/python3",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/operate_norm_balanced_v008_lily.py",
+      "_supervise",
+      "--directory",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z",
+      "--descriptors",
+      "[]",
+      "--command",
+      "[\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/operate_norm_balanced_v008_lily.py\", \"_worker\", \"--deployment-sha256\", \"5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695\", \"--stage\", \"cpu_preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z\"]",
+      "--stage",
+      "cpu_preflight"
+    ],
+    "limits": [
+      600,
+      8589934592
+    ],
+    "supervisor_pid": 85191
+  }
+}

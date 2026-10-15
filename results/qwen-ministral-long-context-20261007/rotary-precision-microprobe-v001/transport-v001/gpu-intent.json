@@ -1,0 +1,8 @@
+{
+  "action": "gpu",
+  "stamp": "20261014T193027594572Z",
+  "deployment_sha256": "9c4b2c6b39828d5aff25932fc8042af87e8afbbdd8f2864622a82a1f934706e4",
+  "operator_sha256": "6ac0b3c8ea65c3ba147bdbacf4abc9764276eb1b7de2efefd1744e57b0026012",
+  "directory": null,
+  "summary_only": false
+}

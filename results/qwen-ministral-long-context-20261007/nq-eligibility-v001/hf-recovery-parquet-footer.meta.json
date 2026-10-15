@@ -1,0 +1,8 @@
+{
+  "url": "https://huggingface.co/datasets/google-research-datasets/natural_questions/resolve/e8103d566bef4154c2c12b17c6095ec5275840cc/dev/validation-00000-of-00007.parquet",
+  "returncode": 0,
+  "bytes": 65536,
+  "sha256": "9ac2b0b78a6a84bf3db9c9c615255e016c4b6df5661b1830a0b9910a3cb9a280",
+  "retrieved_at_utc": "2026-10-14T03:33:43.868049+00:00",
+  "stderr": ""
+}

@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "returncode": 0,
+  "stdout": "usage: operate_oracle_cpu_lily.py [-h]\n                                  {package,install,admit,_worker,_supervise}\n                                  ...\n\nBounded CPU-only token preparation for fixed gold-assisted support-oracle\nDEV48. No SSH, automatic queue, retry, cohort selection, training, or final\nevaluation.\n\npositional arguments:\n  {package,install,admit,_worker,_supervise}\n\noptions:\n  -h, --help            show this help message and exit\n",
+  "entry_sha256": "8e4e82add54d5e3fc8c9e4473e959f9e988e757b1f42c357bbe4f75ee4e74c32",
+  "deployment_sha256": "400a70576ce2c8e38afa876e7a0f2e7857970bf3edb17dca409ac651f408cbc8",
+  "archive_sha256": "0a0aedff30119a39124409386cc6f30c4ae3e1bad42ee57b35b3d33e0fd63393"
+}

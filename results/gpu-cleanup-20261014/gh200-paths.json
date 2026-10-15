@@ -1,0 +1,14 @@
+{
+  "/home/ubuntu/.cache": "d /home/ubuntu/.cache/fontconfig\nf /home/ubuntu/.cache/fontconfig/41f9b2c8-5eb1-4469-b918-1a0f62802b07-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/58dd94fe-17aa-48bf-9f69-ec75fdd033e2-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/45a60377-50af-45a2-9cd8-d16b34526540-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/9906a6d2-65a3-4429-9a36-d9843867dfe9-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/65bfdb36-a2b7-4b3f-860e-7b4375258be1-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/a22f662f-a950-449f-80b7-60daa953667b-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/37226383-b161-4fa6-b5ba-c337b48f486b-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/1cfc7ada-3b04-43ce-9570-ed58373fd3f1-le64.cache-7\nf /home/ubuntu/.cache/fontconfig/CACHEDIR.TAG\nf /home/ubuntu/.cache/fontconfig/b39e1f84-a130-43fa-a649-6b6ad9029a58-le64.cache-7\nd /home/ubuntu/.cache/pip\nd /home/ubuntu/.cache/pip/http\nd /home/ubuntu/.cache/pip/selfcheck\nd /home/ubuntu/.cache/pip/http-v2\nd /home/ubuntu/.cache/matplotlib\nf /home/ubuntu/.cache/matplotlib/fontlist-v330.json\nf /home/ubuntu/.cache/motd.legal-displayed\nd /home/ubuntu/.cache/huggingface\nd /home/ubuntu/.cache/huggingface/xet\n",
+  "/home/ubuntu/.config": "d /home/ubuntu/.config/cni\nd /home/ubuntu/.config/cni/net.d\nd /home/ubuntu/.config/matplotlib\n",
+  "/home/ubuntu/.local": "d /home/ubuntu/.local/lib\nd /home/ubuntu/.local/lib/python3.10\nd /home/ubuntu/.local/pipx\nd /home/ubuntu/.local/pipx/venvs\nd /home/ubuntu/.local/pipx/shared\nd /home/ubuntu/.local/pipx/.cache\nd /home/ubuntu/.local/pipx/logs\nd /home/ubuntu/.local/share\nd /home/ubuntu/.local/share/jupyter\nd /home/ubuntu/.local/share/containers\nd /home/ubuntu/.local/bin\nl /home/ubuntu/.local/bin/jupyter\nl /home/ubuntu/.local/bin/jupyter-migrate\nl /home/ubuntu/.local/bin/jupyter-troubleshoot\n",
+  "/etc/cloudflared": "f /etc/cloudflared/config.yml\nf /etc/cloudflared/jupyter-tunnel.json\n",
+  "tunnel_destinations": [
+    "  - hostname: 7c7bb63f30c244e3a03d7ebb0fd3b840-0.lambdaspaces.com",
+    "    service: http://localhost:7000",
+    "  - service: http_status:404"
+  ],
+  "fstab_mount_entries": [
+    "10.12.69.42:b4ee6ccc-ce5e-490c-b283-2c8a214cbd71\t/lambda/nfs/general-instinct\tnfs\trw,vers=4,proto=tcp,nconnect=8,comment=cloudconfig\t0\t0"
+  ]
+}

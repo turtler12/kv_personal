@@ -1,0 +1,18 @@
+{
+  "time": "2026-10-14T07:10:55.511452+00:00",
+  "reviewer": "paired_evaluation_auditor",
+  "blocking_defects": [],
+  "tests_passed": 62,
+  "official_predicate_comparisons": 8880,
+  "ruff_compile_and_recorded_hashes_passed": true,
+  "read_only": true,
+  "inference_admitted": false,
+  "integration_constraints": [
+    "Bind actual decoded text, token IDs and protocol EOS termination.",
+    "Pass all original annotations unfiltered and an immutable expected-ID denominator.",
+    "Trim sidecars to the displayed prefix while preserving original coordinates.",
+    "Use the same original target prefix and sidecar in all arms, including wrong-source/no-context.",
+    "Include projection and sidecar processing in end-to-end latency."
+  ],
+  "clarification": "Valid JSON with a semantically incomplete span set remains answered-but-incorrect under exact-set scoring; malformed/truncated outputs become failed-null. Both retain the case denominator."
+}

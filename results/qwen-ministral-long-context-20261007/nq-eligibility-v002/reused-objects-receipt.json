@@ -1,0 +1,58 @@
+{
+  "at": 1791951590.1365743,
+  "files": [
+    {
+      "source": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00000-of-00007.parquet",
+      "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001/objects/validation-00000-of-00007.parquet",
+      "sha256": "348fb27f787e68e1c6389d0fdc3453a41fc66321ec30a2f3c451f1ef82d07c20",
+      "bytes": 185560593,
+      "same_inode": true
+    },
+    {
+      "source": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00001-of-00007.parquet",
+      "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001/objects/validation-00001-of-00007.parquet",
+      "sha256": "5be65bc20b859c5ca6041043507fbc8f34224192a70e5e767dcb2876f04468a4",
+      "bytes": 197099510,
+      "same_inode": true
+    },
+    {
+      "source": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00002-of-00007.parquet",
+      "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001/objects/validation-00002-of-00007.parquet",
+      "sha256": "d639409b817ceceacf3b2538fed27065ff296793c158707e9e07f3ab2f737a9d",
+      "bytes": 190921063,
+      "same_inode": true
+    },
+    {
+      "source": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00003-of-00007.parquet",
+      "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001/objects/validation-00003-of-00007.parquet",
+      "sha256": "4d1df3bea63e9bb567bdf3b87e8955b947f8c6f998bded0840c01bb9a13968bc",
+      "bytes": 191104999,
+      "same_inode": true
+    },
+    {
+      "source": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00004-of-00007.parquet",
+      "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001/objects/validation-00004-of-00007.parquet",
+      "sha256": "40781760176ff93afc84fb5dba1239f46a082aa2edc0e7dd4fad1a34f38435e0",
+      "bytes": 192525840,
+      "same_inode": true
+    },
+    {
+      "source": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00005-of-00007.parquet",
+      "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001/objects/validation-00005-of-00007.parquet",
+      "sha256": "3988c0d16f6b014348be130ef20ce324cf2b9bbafbddee96ad78a37e52e8903f",
+      "bytes": 190204549,
+      "same_inode": true
+    },
+    {
+      "source": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001/objects/validation-00006-of-00007.parquet",
+      "destination": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001/objects/validation-00006-of-00007.parquet",
+      "sha256": "b3153de2b44df02e0f0a5eac8d82499ef175f99026e8e4dc30e55f4e3b22e725",
+      "bytes": 189709804,
+      "same_inode": true
+    }
+  ],
+  "reused_bytes": 1337126358,
+  "downloaded_bytes": 0,
+  "gpu_work_performed": false,
+  "prior_pilot_preserved": true
+}

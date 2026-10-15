@@ -1,0 +1,562 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "1779582968522272473",
+      "expected_original_token_spans": [
+        [
+          110,
+          112
+        ],
+        [
+          115,
+          119
+        ],
+        [
+          121,
+          127
+        ],
+        [
+          129,
+          135
+        ],
+        [
+          137,
+          144
+        ],
+        [
+          154,
+          165
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"British victory\"},{\"occurrence\":0,\"quote\":\"Suppression of the revolt\"},{\"occurrence\":0,\"quote\":\"Formal end of the Mughal empire\"},{\"occurrence\":0,\"quote\":\"End of Company rule in India\"},{\"occurrence\":0,\"quote\":\"Transfer of rule to the British Crown\"},{\"occurrence\":0,\"quote\":\"British Indian Empire created out of former East India Company territory\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "4725834485685841519",
+        "extractive_annotation_votes": 3,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 3,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "4725834485685841519",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 112,
+              "start_byte": -1,
+              "start_token": 110
+            },
+            {
+              "end_byte": -1,
+              "end_token": 119,
+              "start_byte": -1,
+              "start_token": 115
+            },
+            {
+              "end_byte": -1,
+              "end_token": 127,
+              "start_byte": -1,
+              "start_token": 121
+            },
+            {
+              "end_byte": -1,
+              "end_token": 135,
+              "start_byte": -1,
+              "start_token": 129
+            },
+            {
+              "end_byte": -1,
+              "end_token": 144,
+              "start_byte": -1,
+              "start_token": 137
+            },
+            {
+              "end_byte": -1,
+              "end_token": 165,
+              "start_byte": -1,
+              "start_token": 154
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "13e8dba2f7ff952f4556e489de610bc2b8a89fb2cd9116c530b842fd51549e55",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "83bf0d687f76dfe0fa734ff702d2e2264183ddbc545ec533ff5955e81f2d2765",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                110,
+                112
+              ],
+              "quote_sha256": "691e56f6c9e829efe1914868a62b04661f760f900223b6bd2365e0970efe86f3"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                115,
+                119
+              ],
+              "quote_sha256": "5f6e81ae2a6c0c1fc936b7918c7c64f9f06ea6ebab08e54696eb377afb1535f9"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                121,
+                127
+              ],
+              "quote_sha256": "1e886630d973925ed0194e75e3f6354c9d0a9743e0de5e1ff2b7342fdd0b3cd0"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                129,
+                135
+              ],
+              "quote_sha256": "9618019c3d911947fda782a66b05464a2fcf51fb7db01a8c582e29487c53a803"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                137,
+                144
+              ],
+              "quote_sha256": "68b551e1e738b16ad4e6c263d9d5582e4988076420f71b68bd7623bae7eaf747"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                154,
+                165
+              ],
+              "quote_sha256": "b4ed7cafdf8cb713787c80c347a0a8957fbc6cece8a601f0d4f879ef90ace818"
+            }
+          ],
+          "raw_output_sha256": "6411e0d7085bc0b6bdf60496cdd7dfe7a8312693635ace94382c0a458998bf6e",
+          "requested_spans": 6,
+          "sidecar_sha256": "0dc93569dfb6e554ff39ae7db9b356b3404bfef8d7d298efff9d314b80c2dc08",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "83bf0d687f76dfe0fa734ff702d2e2264183ddbc545ec533ff5955e81f2d2765",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              110,
+              112
+            ],
+            "quote_sha256": "691e56f6c9e829efe1914868a62b04661f760f900223b6bd2365e0970efe86f3"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              115,
+              119
+            ],
+            "quote_sha256": "5f6e81ae2a6c0c1fc936b7918c7c64f9f06ea6ebab08e54696eb377afb1535f9"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              121,
+              127
+            ],
+            "quote_sha256": "1e886630d973925ed0194e75e3f6354c9d0a9743e0de5e1ff2b7342fdd0b3cd0"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              129,
+              135
+            ],
+            "quote_sha256": "9618019c3d911947fda782a66b05464a2fcf51fb7db01a8c582e29487c53a803"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              137,
+              144
+            ],
+            "quote_sha256": "68b551e1e738b16ad4e6c263d9d5582e4988076420f71b68bd7623bae7eaf747"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              154,
+              165
+            ],
+            "quote_sha256": "b4ed7cafdf8cb713787c80c347a0a8957fbc6cece8a601f0d4f879ef90ace818"
+          }
+        ],
+        "raw_output_sha256": "6411e0d7085bc0b6bdf60496cdd7dfe7a8312693635ace94382c0a458998bf6e",
+        "requested_spans": 6,
+        "sidecar_sha256": "0dc93569dfb6e554ff39ae7db9b356b3404bfef8d7d298efff9d314b80c2dc08",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            110,
+            112
+          ],
+          [
+            115,
+            119
+          ],
+          [
+            121,
+            127
+          ],
+          [
+            129,
+            135
+          ],
+          [
+            137,
+            144
+          ],
+          [
+            154,
+            165
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "17571169086679340241",
+      "expected_original_token_spans": [
+        [
+          115,
+          119
+        ],
+        [
+          121,
+          127
+        ],
+        [
+          129,
+          135
+        ],
+        [
+          137,
+          144
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Suppression of the revolt\"},{\"occurrence\":0,\"quote\":\"Formal end of the Mughal empire\"},{\"occurrence\":0,\"quote\":\"End of Company rule in India\"},{\"occurrence\":0,\"quote\":\"Transfer of rule to the British Crown\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "4725834485685841519",
+        "extractive_annotation_votes": 3,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 3,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "4725834485685841519",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 119,
+              "start_byte": -1,
+              "start_token": 115
+            },
+            {
+              "end_byte": -1,
+              "end_token": 127,
+              "start_byte": -1,
+              "start_token": 121
+            },
+            {
+              "end_byte": -1,
+              "end_token": 135,
+              "start_byte": -1,
+              "start_token": 129
+            },
+            {
+              "end_byte": -1,
+              "end_token": 144,
+              "start_byte": -1,
+              "start_token": 137
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "13e8dba2f7ff952f4556e489de610bc2b8a89fb2cd9116c530b842fd51549e55",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "83bf0d687f76dfe0fa734ff702d2e2264183ddbc545ec533ff5955e81f2d2765",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                115,
+                119
+              ],
+              "quote_sha256": "5f6e81ae2a6c0c1fc936b7918c7c64f9f06ea6ebab08e54696eb377afb1535f9"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                121,
+                127
+              ],
+              "quote_sha256": "1e886630d973925ed0194e75e3f6354c9d0a9743e0de5e1ff2b7342fdd0b3cd0"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                129,
+                135
+              ],
+              "quote_sha256": "9618019c3d911947fda782a66b05464a2fcf51fb7db01a8c582e29487c53a803"
+            },
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                137,
+                144
+              ],
+              "quote_sha256": "68b551e1e738b16ad4e6c263d9d5582e4988076420f71b68bd7623bae7eaf747"
+            }
+          ],
+          "raw_output_sha256": "1d5097a0ecc9e7abb9d7a3639fb0ccca564063600a3805e49d84919978461b84",
+          "requested_spans": 4,
+          "sidecar_sha256": "0dc93569dfb6e554ff39ae7db9b356b3404bfef8d7d298efff9d314b80c2dc08",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "83bf0d687f76dfe0fa734ff702d2e2264183ddbc545ec533ff5955e81f2d2765",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              115,
+              119
+            ],
+            "quote_sha256": "5f6e81ae2a6c0c1fc936b7918c7c64f9f06ea6ebab08e54696eb377afb1535f9"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              121,
+              127
+            ],
+            "quote_sha256": "1e886630d973925ed0194e75e3f6354c9d0a9743e0de5e1ff2b7342fdd0b3cd0"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              129,
+              135
+            ],
+            "quote_sha256": "9618019c3d911947fda782a66b05464a2fcf51fb7db01a8c582e29487c53a803"
+          },
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              137,
+              144
+            ],
+            "quote_sha256": "68b551e1e738b16ad4e6c263d9d5582e4988076420f71b68bd7623bae7eaf747"
+          }
+        ],
+        "raw_output_sha256": "1d5097a0ecc9e7abb9d7a3639fb0ccca564063600a3805e49d84919978461b84",
+        "requested_spans": 4,
+        "sidecar_sha256": "0dc93569dfb6e554ff39ae7db9b356b3404bfef8d7d298efff9d314b80c2dc08",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            115,
+            119
+          ],
+          [
+            121,
+            127
+          ],
+          [
+            129,
+            135
+          ],
+          [
+            137,
+            144
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "3270099507536113407",
+      "expected_original_token_spans": [
+        [
+          1888,
+          1927
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"led to the dissolution of the East India Company , and forced the British to reorganize the army , the financial system , and the administration in India , through the passage of the Government of India Act 1858\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "4725834485685841519",
+        "extractive_annotation_votes": 3,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 3,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "4725834485685841519",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 1927,
+              "start_byte": -1,
+              "start_token": 1888
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "13e8dba2f7ff952f4556e489de610bc2b8a89fb2cd9116c530b842fd51549e55",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "83bf0d687f76dfe0fa734ff702d2e2264183ddbc545ec533ff5955e81f2d2765",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                1888,
+                1927
+              ],
+              "quote_sha256": "51db8939e42297b9d8fe36d7d47006877bb802807635484ad95110740ca5628b"
+            }
+          ],
+          "raw_output_sha256": "c13157d20016b82ca66a967a3bb8473beb6f5d8b6eaa2a62bfb3f4c8deac54d1",
+          "requested_spans": 1,
+          "sidecar_sha256": "0dc93569dfb6e554ff39ae7db9b356b3404bfef8d7d298efff9d314b80c2dc08",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "83bf0d687f76dfe0fa734ff702d2e2264183ddbc545ec533ff5955e81f2d2765",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              1888,
+              1927
+            ],
+            "quote_sha256": "51db8939e42297b9d8fe36d7d47006877bb802807635484ad95110740ca5628b"
+          }
+        ],
+        "raw_output_sha256": "c13157d20016b82ca66a967a3bb8473beb6f5d8b6eaa2a62bfb3f4c8deac54d1",
+        "requested_spans": 1,
+        "sidecar_sha256": "0dc93569dfb6e554ff39ae7db9b356b3404bfef8d7d298efff9d314b80c2dc08",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            1888,
+            1927
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b32768-4725834485685841519"
+}

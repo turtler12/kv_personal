@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-14T18:37:10.873576+00:00",
+  "status": "own exactworker intentionally stopped for proven artifact overflow",
+  "attempt": "alignment-collision-v001-lily-gpu-20261014T183255050544Z",
+  "supervisor_exit": -15,
+  "elapsed_seconds": 122.7376415450126,
+  "minimum_old_payload_bytes": 17352949760,
+  "fixed_cap_bytes": 17179869184,
+  "new_minimum_payload_bytes": 10464460800,
+  "models_had_loaded": true,
+  "panel_had_started": true,
+  "partial_scientific_outcomes_used": false,
+  "all_evidence_preserved": true,
+  "repair": "remove redundant saved FP32 means; retain raw rows and projected BF16 means with original FP32 computation unchanged",
+  "new_core_sha256": "af11276425bf625022c937a5f5a70b4c28709939bd536f990db06a8c04eced7b",
+  "next_requires_new_immutable_deployment_CPU_and_GPU": true
+}

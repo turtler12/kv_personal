@@ -1,0 +1,26 @@
+{
+  "time": "2026-10-14T02:15:39.632159+00:00",
+  "verifier": "independent Codex verifier native_lily_result_verify",
+  "verdict": "pass_native_prerequisites_only",
+  "blocking_findings": [],
+  "raw_rows": 36,
+  "case_hashes_verified": 36,
+  "source_file_hashes_verified": 7,
+  "native_exact_per_budget": 12,
+  "split_native_exact_per_budget": 12,
+  "no_context_exact_per_budget": 0,
+  "global_min_cosine": 0.9998868703842163,
+  "global_max_abs": 0.28125,
+  "greedy_ids_and_eos_match": true,
+  "both_lms_frozen": true,
+  "after_case_memory_drift_bytes": [
+    0,
+    0
+  ],
+  "transfer_validated": false,
+  "limits": [
+    "First-logit vectors were not retained; recorded comparison metrics and their computation code were checked.",
+    "Four no-context generations hit the64token cap; all failures preserved.",
+    "Mapped quality,causal/source controls,natural-document performance and warm/cold latency still require full evaluation."
+  ]
+}

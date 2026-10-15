@@ -1,0 +1,267 @@
+{
+  "time": "2026-10-14T02:36:25.182998+00:00",
+  "snapshot": "transfer-lily-snapshot-20261014T023548909998Z.json",
+  "snapshot_sha256": "a4c347e7d98eb25f276f79bc63183d21496d5c3d2d3d23e042be5133e3f09210",
+  "attempt": "train-v004-lily-20261014T021332782397Z",
+  "observed_training_steps": 96,
+  "training_budgets": {
+    "16384": 48,
+    "32768": 48
+  },
+  "training_cases_unique": true,
+  "all_training_metrics_finite": true,
+  "both_lms_frozen": true,
+  "mapped_forward_traces_verified": 143,
+  "development_only": true,
+  "full_campaign_complete": false,
+  "development": {
+    "dev-step-00000-rows.jsonl": {
+      "complete": true,
+      "budgets": {
+        "2048": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 2,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 2
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 0
+            }
+          }
+        },
+        "16384": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 0,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 0
+            }
+          }
+        },
+        "32768": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 1,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 1
+            }
+          }
+        }
+      }
+    },
+    "dev-step-00032-rows.jsonl": {
+      "complete": true,
+      "budgets": {
+        "2048": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 3,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 2
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 1
+            }
+          }
+        },
+        "16384": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 1,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 1
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 0
+            }
+          }
+        },
+        "32768": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 1,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 1
+            }
+          }
+        }
+      }
+    },
+    "dev-step-00064-rows.jsonl": {
+      "complete": true,
+      "budgets": {
+        "2048": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 5,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 2
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 2
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 1
+            }
+          }
+        },
+        "16384": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 3,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 3
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 0
+            }
+          }
+        },
+        "32768": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 2,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 1
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 1
+            }
+          }
+        }
+      }
+    },
+    "dev-step-00096-rows.jsonl": {
+      "complete": false,
+      "budgets": {
+        "2048": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 5,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 2
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 2
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 1
+            }
+          }
+        },
+        "16384": {
+          "count": 12,
+          "native_correct": 12,
+          "mapped_correct": 5,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 3
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 4,
+              "mapped_correct": 2
+            }
+          }
+        },
+        "32768": {
+          "count": 11,
+          "native_correct": 11,
+          "mapped_correct": 2,
+          "by_task": {
+            "lookup": {
+              "count": 4,
+              "mapped_correct": 1
+            },
+            "composition": {
+              "count": 4,
+              "mapped_correct": 0
+            },
+            "prose": {
+              "count": 3,
+              "mapped_correct": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

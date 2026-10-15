@@ -1,0 +1,24 @@
+{
+  "reviewed_at": "2026-10-14T08:00:33.059372+00:00",
+  "independent_review": "qwen64_readiness reviewed original35test harness, found one EOS blocker; root verified minimal correction and5targeted tests including reconstruction/termination",
+  "independent_review_passed": true,
+  "contracts_sha256": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+  "harness_sha256": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+  "root_targeted_tests": {
+    "passed": 5,
+    "deselected": 33,
+    "seconds": 3.6
+  },
+  "author_full_tests": {
+    "harness": 38,
+    "combined_harness_exporter": 87
+  },
+  "both_native_and_split_must_reach_eos": true,
+  "failed_predictions_retained_in_denominators": true,
+  "scientific_thresholds_unchanged": true,
+  "scope": "Local harness only; real DEV manifest/runtime/preflight and separate4lockGPU admission remain necessary.",
+  "limitations": [
+    "Mid-generation exceptions preserve traceback and observed forward trace but immutable decoder does not return partial emitted IDs; failed-null stays in denominator.",
+    "No local actualMinistral14B or realcorpus inference performed."
+  ]
+}

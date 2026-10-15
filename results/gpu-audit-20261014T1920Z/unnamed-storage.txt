@@ -1,0 +1,6 @@
+Wed Oct 14 19:22:28 UTC 2026
+192-222-53-87
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/vda1      ext4   11T   25G   11T   1% /
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+4.0K	/mnt

@@ -1,0 +1,37 @@
+{
+  "prepared_at": "2026-10-14T07:23:00.427201+00:00",
+  "version": "nq-document-grouping-v001",
+  "status": "local_candidate_verified_pending_independent_review",
+  "files_sha256": {
+    "grouping.py": "d704e5fbe64bce3879d3fb8364ccc3102b9ed78c0d7a5d745eaf5ab719b1f748",
+    "run_audit.py": "5320f8bd0e03d31abe4df0227605e2192bba43f575c89f787fae60f37a762f78",
+    "test_grouping.py": "0399995699907f9ca6ed63ec7b7a96cb8da1611c0b2c3bf89985571241bfe9e0",
+    "protocol.json": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c",
+    "READINESS.md": "9fa710e4f4399724d1aaf0e44642cedf75258505645de510ae35abb79b2c01b4"
+  },
+  "tests": {
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/nq-document-grouping-v001/test_grouping.py",
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0
+  },
+  "ruff": "passed",
+  "compile": "passed_in_memory",
+  "synthetic_sqlite_worker_paths_verified": true,
+  "linux_resource_admission_tested": false,
+  "corpus_run_performed": false,
+  "new_grouping_counts_observed": false,
+  "ssh_performed": false,
+  "remote_deployment_performed": false,
+  "network_work_performed": false,
+  "gpu_work_performed": false,
+  "model_imports_performed": false,
+  "model_cases_emitted": false,
+  "final_split_created": false,
+  "independent_review_passed": false,
+  "remaining": [
+    "Independent review and actual Linux bounded-worker admission",
+    "Exact-join corpus time/disk feasibility unmeasured",
+    "Parent owns later deployment, one CPU audit and cohort/split decisions"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "training": false,
+  "training_module_count": 0,
+  "trainable_parameters": 0,
+  "total_parameters": 13945031680,
+  "devices": [
+    "cuda:1"
+  ],
+  "floating_dtypes": [
+    "torch.bfloat16"
+  ],
+  "source_model_loaded": false
+}

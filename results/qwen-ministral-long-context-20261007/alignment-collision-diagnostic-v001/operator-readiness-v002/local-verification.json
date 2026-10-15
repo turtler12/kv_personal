@@ -1,0 +1,22 @@
+{
+  "status": "local-verified-packaged-awaiting-independent-review-and-new-CPU",
+  "operator_sha256": "85f5279ee94f67c47e03849264098ba9f182f1636002b5b3e8214bf3ebb6c557",
+  "operator_test_sha256": "9750eb3c1cea89e028e02c4934f8cd4a7074c17da1bb13ff9bc04c5b58b9f382",
+  "checks": {
+    "pytest": "30 passed in 0.58s",
+    "ruff": "All checks passed!",
+    "py_compile": "passed",
+    "git_diff_check": "passed",
+    "real_extracted_entry_help": "passed from final v002 archive via Python -S subprocess"
+  },
+  "version": "alignment-collision-v001-deployment-v002",
+  "package_produced": true,
+  "remote_actions": false,
+  "gpu_actions": false,
+  "old_attempts_reusable": false,
+  "pending": [
+    "Independent operator/archive review",
+    "New v002 deployment-bound CPU preparation before GPU admission"
+  ],
+  "core_sha256": "af11276425bf625022c937a5f5a70b4c28709939bd536f990db06a8c04eced7b"
+}

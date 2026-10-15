@@ -1,0 +1,112 @@
+{
+  "time": "2026-10-14T07:09:33.767575+00:00",
+  "snapshot": "nq-prefix-eligibility-v003/lily-status-20261014T070405587001Z.json",
+  "snapshot_sha256": "01fecdaec24b6a952d15c7bc183d1bce70cf85722a0c5962a6f4fa72d47a960e",
+  "metadata_integrity_passed": true,
+  "attempt": "full-20261014T055640248898Z",
+  "records": 7830,
+  "prior_input_errors_preserved": 7,
+  "new_input_errors": 0,
+  "policy_sha256": "fc306bf3482f8dd5188d7b39aed58a607504069907c0a1a3f478b952a3ed3d69",
+  "remote_work_file_receipts": {
+    "terminal-status.json": "3c8ec38611a8957d2fcb905e13d28c256643609e6c08b63385e93960447c9548",
+    "audit-policy.json": "fc306bf3482f8dd5188d7b39aed58a607504069907c0a1a3f478b952a3ed3d69",
+    "prefix-feasibility.json": "fbf8500bcbc253ebb9b93846053a83c8b6cb62d73ac65e5eefc0ed3499041bb0",
+    "dataset-object-manifest.json": "e310dac77d0aeb5c7e3dd5de0779c83ed04adc95be2900090040ebce718485c2"
+  },
+  "charged_download_bytes": 0,
+  "cumulative_cpu_active_seconds": 1584.478600417031,
+  "cohorts": {
+    "strict_support": {
+      "provisional_eligible_clusters": {
+        "16384": 583,
+        "32768": 137
+      },
+      "eligible_cross_budget_overlap": 130,
+      "witness_dev_per_budget": {
+        "16384": 24,
+        "32768": 24
+      },
+      "witness_final_per_budget": {
+        "16384": 64,
+        "32768": 64
+      },
+      "dev_final_overlap": 0,
+      "pilot_final_overlap": 0,
+      "dev_cross_budget_overlap": 19,
+      "final_cross_budget_overlap": 64,
+      "split_adopted": false
+    },
+    "strict_short": {
+      "provisional_eligible_clusters": {
+        "16384": 589,
+        "32768": 140
+      },
+      "eligible_cross_budget_overlap": 131,
+      "witness_dev_per_budget": {
+        "16384": 24,
+        "32768": 24
+      },
+      "witness_final_per_budget": {
+        "16384": 64,
+        "32768": 64
+      },
+      "dev_final_overlap": 0,
+      "pilot_final_overlap": 0,
+      "dev_cross_budget_overlap": 19,
+      "final_cross_budget_overlap": 64,
+      "split_adopted": false
+    },
+    "two_supported_annotations": {
+      "provisional_eligible_clusters": {
+        "16384": 589,
+        "32768": 139
+      },
+      "eligible_cross_budget_overlap": 133,
+      "witness_dev_per_budget": {
+        "16384": 24,
+        "32768": 24
+      },
+      "witness_final_per_budget": {
+        "16384": 64,
+        "32768": 64
+      },
+      "dev_final_overlap": 0,
+      "pilot_final_overlap": 0,
+      "dev_cross_budget_overlap": 20,
+      "final_cross_budget_overlap": 64,
+      "split_adopted": false
+    },
+    "two_short_annotations": {
+      "provisional_eligible_clusters": {
+        "16384": 596,
+        "32768": 141
+      },
+      "eligible_cross_budget_overlap": 135,
+      "witness_dev_per_budget": {
+        "16384": 24,
+        "32768": 24
+      },
+      "witness_final_per_budget": {
+        "16384": 64,
+        "32768": 64
+      },
+      "dev_final_overlap": 0,
+      "pilot_final_overlap": 0,
+      "dev_cross_budget_overlap": 20,
+      "final_cross_budget_overlap": 64,
+      "split_adopted": false
+    }
+  },
+  "preferred_primary_cohort": "strict_support",
+  "near_duplicate_review_pending": true,
+  "final_split_created": false,
+  "model_pilot_admitted": false,
+  "model_outcomes_read": false,
+  "full_campaign_complete": false,
+  "limitations": [
+    "Counts and allocation witnesses are provisional until near-duplicate/redirect grouping is reviewed.",
+    "This metadata audit does not establish model quality, natural headroom, or final-data adequacy.",
+    "All seven input errors and the negative whole-document candidate remain preserved."
+  ]
+}

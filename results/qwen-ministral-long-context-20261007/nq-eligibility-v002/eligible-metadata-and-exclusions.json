@@ -1,0 +1,3846 @@
+{
+  "errors": [
+    {
+      "shard": 1,
+      "ordinal": 566,
+      "id": "7198381700174721586",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 4: unexpected end of data"
+    },
+    {
+      "shard": 1,
+      "ordinal": 939,
+      "id": "-6123014232033685918",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 3: unexpected end of data"
+    },
+    {
+      "shard": 2,
+      "ordinal": 118,
+      "id": "-8273418381527082543",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 1: unexpected end of data"
+    },
+    {
+      "shard": 2,
+      "ordinal": 354,
+      "id": "-5420491822486573526",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 3: unexpected end of data"
+    },
+    {
+      "shard": 3,
+      "ordinal": 409,
+      "id": "736022961133522976",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 0: invalid start byte"
+    },
+    {
+      "shard": 4,
+      "ordinal": 883,
+      "id": "-5622212581413495331",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 1: unexpected end of data"
+    },
+    {
+      "shard": 6,
+      "ordinal": 487,
+      "id": "-5172758086365236388",
+      "error": "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc2 in position 3: unexpected end of data"
+    }
+  ],
+  "eligible": [
+    {
+      "id": "-873107511766305306",
+      "shard": 0,
+      "ordinal": 18,
+      "article": "en.wikipedia.org:0",
+      "original_visible_sha256": "3c45329eb858790779b63fb31ff248d7714599c795326f4d433dbacee78894bf",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15999,
+          "framed_input_tokens": 16151,
+          "query_tokens": 140,
+          "structural_representation_tokens": 28083,
+          "total_with_reserve": 16407
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15854,
+          "framed_input_tokens": 16000,
+          "query_tokens": 143,
+          "structural_representation_tokens": 27938,
+          "total_with_reserve": 16256
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "6230352510064329328",
+      "shard": 0,
+      "ordinal": 42,
+      "article": "en.wikipedia.org:History of the Internet",
+      "original_visible_sha256": "ef1b2f171b9afa8c374944ff81a55d258e8e1e6545b4d7aebdcafc579e868ec1",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31140,
+          "framed_input_tokens": 31293,
+          "query_tokens": 141,
+          "structural_representation_tokens": 37490,
+          "total_with_reserve": 31549
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31487,
+          "framed_input_tokens": 31634,
+          "query_tokens": 144,
+          "structural_representation_tokens": 37837,
+          "total_with_reserve": 31890
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-7438513259629345624",
+      "shard": 0,
+      "ordinal": 140,
+      "article": "en.wikipedia.org:Alpha Centauri",
+      "original_visible_sha256": "6f01607779b8a4e0ae624a839bd6c71d4f25d515a469730aa005e0a2db783695",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30994,
+          "framed_input_tokens": 31149,
+          "query_tokens": 143,
+          "structural_representation_tokens": 40556,
+          "total_with_reserve": 31405
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30874,
+          "framed_input_tokens": 31023,
+          "query_tokens": 146,
+          "structural_representation_tokens": 40436,
+          "total_with_reserve": 31279
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "2186635546724071017",
+      "shard": 0,
+      "ordinal": 179,
+      "article": "en.wikipedia.org:And Then There Were None",
+      "original_visible_sha256": "536bf8ace32c53d4c33604e4466f46420adb1a731d84a8091789b81e981a9f06",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14670,
+          "framed_input_tokens": 14824,
+          "query_tokens": 142,
+          "structural_representation_tokens": 20010,
+          "total_with_reserve": 15080
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14481,
+          "framed_input_tokens": 14629,
+          "query_tokens": 145,
+          "structural_representation_tokens": 19821,
+          "total_with_reserve": 14885
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-7491187190913609813",
+      "shard": 0,
+      "ordinal": 190,
+      "article": "en.wikipedia.org:Parliament of the United Kingdom",
+      "original_visible_sha256": "cb2c76db03f4265d841a4f6cb0e4cbe39b1504d7b2e765da9f1126194ca3b138",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15527,
+          "framed_input_tokens": 15679,
+          "query_tokens": 140,
+          "structural_representation_tokens": 24487,
+          "total_with_reserve": 15935
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15518,
+          "framed_input_tokens": 15664,
+          "query_tokens": 143,
+          "structural_representation_tokens": 24478,
+          "total_with_reserve": 15920
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "2666768182570875881",
+      "shard": 0,
+      "ordinal": 305,
+      "article": "en.wikipedia.org:Cradle of civilization",
+      "original_visible_sha256": "cfd66307743cee74f556a917b06c7efbe3c7b57b8c80daf2e99bd107d06eb8c2",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15765,
+          "framed_input_tokens": 15917,
+          "query_tokens": 140,
+          "structural_representation_tokens": 18921,
+          "total_with_reserve": 16173
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15674,
+          "framed_input_tokens": 15820,
+          "query_tokens": 143,
+          "structural_representation_tokens": 18830,
+          "total_with_reserve": 16076
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "5884155447534797486",
+      "shard": 0,
+      "ordinal": 357,
+      "article": "en.wikipedia.org:Anatomy",
+      "original_visible_sha256": "97501257a633c071374b6e3df81687c1c56df65a3de92296447e8a9ec31283a5",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 16036,
+          "framed_input_tokens": 16192,
+          "query_tokens": 144,
+          "structural_representation_tokens": 21408,
+          "total_with_reserve": 16448
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15605,
+          "framed_input_tokens": 15755,
+          "query_tokens": 147,
+          "structural_representation_tokens": 20977,
+          "total_with_reserve": 16011
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-7675585242740496397",
+      "shard": 0,
+      "ordinal": 382,
+      "article": "en.wikipedia.org:Ibuprofen",
+      "original_visible_sha256": "e406dcbfcfc4712f418ba642cba33af53a5253e949117e56c8a005d5ed8842ee",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15655,
+          "framed_input_tokens": 15809,
+          "query_tokens": 142,
+          "structural_representation_tokens": 26033,
+          "total_with_reserve": 16065
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15475,
+          "framed_input_tokens": 15624,
+          "query_tokens": 146,
+          "structural_representation_tokens": 25853,
+          "total_with_reserve": 15880
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-2552145293528378476",
+      "shard": 0,
+      "ordinal": 394,
+      "article": "en.wikipedia.org:Woolly mammoth",
+      "original_visible_sha256": "446dcc0083fa7c2adc2ecd1037a665e8a2a40540ed25fdf8d450d1138aa62a02",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31875,
+          "framed_input_tokens": 32030,
+          "query_tokens": 143,
+          "structural_representation_tokens": 35549,
+          "total_with_reserve": 32286
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31593,
+          "framed_input_tokens": 31742,
+          "query_tokens": 146,
+          "structural_representation_tokens": 35267,
+          "total_with_reserve": 31998
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "1904684183043481574",
+      "shard": 0,
+      "ordinal": 441,
+      "article": "en.wikipedia.org:Super Bowl XXXIX",
+      "original_visible_sha256": "c7c24234f5fbcc20a3b711526c5357d0b6c980996b8e0bcdea66691082ceaee4",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15373,
+          "framed_input_tokens": 15527,
+          "query_tokens": 142,
+          "structural_representation_tokens": 27573,
+          "total_with_reserve": 15783
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15491,
+          "framed_input_tokens": 15640,
+          "query_tokens": 146,
+          "structural_representation_tokens": 27691,
+          "total_with_reserve": 15896
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "1733376160582221624",
+      "shard": 0,
+      "ordinal": 453,
+      "article": "en.wikipedia.org:Super Bowl XXXIX",
+      "original_visible_sha256": "49054300e9b5a42b979ae90aa2533cea7c8741c54519d84e94f01651cf388e5b",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15691,
+          "framed_input_tokens": 15848,
+          "query_tokens": 145,
+          "structural_representation_tokens": 27993,
+          "total_with_reserve": 16104
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15810,
+          "framed_input_tokens": 15962,
+          "query_tokens": 149,
+          "structural_representation_tokens": 28112,
+          "total_with_reserve": 16218
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "741276805202122163",
+      "shard": 0,
+      "ordinal": 469,
+      "article": "en.wikipedia.org:Academy Award for Best Original Score",
+      "original_visible_sha256": "50546c1935a781cb19d8e75454eebdd9a255fe83b22e8781a474bc7cf732dbb9",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15619,
+          "framed_input_tokens": 15773,
+          "query_tokens": 142,
+          "structural_representation_tokens": 37003,
+          "total_with_reserve": 16029
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15384,
+          "framed_input_tokens": 15532,
+          "query_tokens": 145,
+          "structural_representation_tokens": 36768,
+          "total_with_reserve": 15788
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "8590858570747356016",
+      "shard": 0,
+      "ordinal": 500,
+      "article": "en.wikipedia.org:The Lego Batman Movie",
+      "original_visible_sha256": "f40191714e8940ac8172da0b420740658be827afae23e0d35f10ba792f0bbb11",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15295,
+          "framed_input_tokens": 15452,
+          "query_tokens": 145,
+          "structural_representation_tokens": 25183,
+          "total_with_reserve": 15708
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15671,
+          "framed_input_tokens": 15822,
+          "query_tokens": 148,
+          "structural_representation_tokens": 25559,
+          "total_with_reserve": 16078
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-1311770853688213605",
+      "shard": 0,
+      "ordinal": 604,
+      "article": "en.wikipedia.org:13 Reasons Why",
+      "original_visible_sha256": "33b6200166799c8257c09bd1d2914942b237d0575d580e61e6ac45f278c7bfeb",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14266,
+          "framed_input_tokens": 14421,
+          "query_tokens": 143,
+          "structural_representation_tokens": 19702,
+          "total_with_reserve": 14677
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14457,
+          "framed_input_tokens": 14606,
+          "query_tokens": 146,
+          "structural_representation_tokens": 19893,
+          "total_with_reserve": 14862
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "8361850218460994084",
+      "shard": 0,
+      "ordinal": 754,
+      "article": "en.wikipedia.org:M. S. Swaminathan",
+      "original_visible_sha256": "0e994a2a5462239a32e7e77f82424f267c908b4c49518808d5032416da428bd7",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15965,
+          "framed_input_tokens": 16119,
+          "query_tokens": 142,
+          "structural_representation_tokens": 24271,
+          "total_with_reserve": 16375
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15928,
+          "framed_input_tokens": 16076,
+          "query_tokens": 145,
+          "structural_representation_tokens": 24234,
+          "total_with_reserve": 16332
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-1829281737863230566",
+      "shard": 0,
+      "ordinal": 915,
+      "article": "en.wikipedia.org:First Amendment to the United States Constitution",
+      "original_visible_sha256": "ab9ccdf1bd3f7376aac3bddb3e29b5a3efbbbb7cde7d21279c99eec3897b9742",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 28955,
+          "framed_input_tokens": 29107,
+          "query_tokens": 140,
+          "structural_representation_tokens": 37299,
+          "total_with_reserve": 29363
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29358,
+          "framed_input_tokens": 29504,
+          "query_tokens": 143,
+          "structural_representation_tokens": 37702,
+          "total_with_reserve": 29760
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "1575065009004931474",
+      "shard": 0,
+      "ordinal": 923,
+      "article": "en.wikipedia.org:Thriller (song)",
+      "original_visible_sha256": "123f90547037951fe51ca15abdad9f2c1c823cdbb09fd940723d5897ffcbfbd4",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14627,
+          "framed_input_tokens": 14782,
+          "query_tokens": 143,
+          "structural_representation_tokens": 21257,
+          "total_with_reserve": 15038
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14624,
+          "framed_input_tokens": 14774,
+          "query_tokens": 147,
+          "structural_representation_tokens": 21254,
+          "total_with_reserve": 15030
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "575501437401429947",
+      "shard": 0,
+      "ordinal": 1054,
+      "article": "en.wikipedia.org:Fargo (season 2)",
+      "original_visible_sha256": "c7b99ff9f011db1ebfbf3016677a595c2026ac12cf8ef70abe323a6a9e81a4a3",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14696,
+          "framed_input_tokens": 14850,
+          "query_tokens": 142,
+          "structural_representation_tokens": 18314,
+          "total_with_reserve": 15106
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14890,
+          "framed_input_tokens": 15038,
+          "query_tokens": 145,
+          "structural_representation_tokens": 18508,
+          "total_with_reserve": 15294
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-5832796170633325505",
+      "shard": 0,
+      "ordinal": 1084,
+      "article": "en.wikipedia.org:San Joaquin County, California",
+      "original_visible_sha256": "3da8734a257c329330716edd5f1539925e834546a25d18669938a606a1f8113b",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14467,
+          "framed_input_tokens": 14621,
+          "query_tokens": 142,
+          "structural_representation_tokens": 30324,
+          "total_with_reserve": 14877
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14480,
+          "framed_input_tokens": 14629,
+          "query_tokens": 146,
+          "structural_representation_tokens": 30337,
+          "total_with_reserve": 14885
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-3812211478667448214",
+      "shard": 0,
+      "ordinal": 1087,
+      "article": "en.wikipedia.org:Periodic table",
+      "original_visible_sha256": "010f7f7ddfd4f93c213759793733316a78b4a1e215d9f6e03b2efcc79f0612de",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30007,
+          "framed_input_tokens": 30159,
+          "query_tokens": 140,
+          "structural_representation_tokens": 45021,
+          "total_with_reserve": 30415
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29541,
+          "framed_input_tokens": 29687,
+          "query_tokens": 143,
+          "structural_representation_tokens": 44555,
+          "total_with_reserve": 29943
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-6558748163299033937",
+      "shard": 1,
+      "ordinal": 61,
+      "article": "en.wikipedia.org:Space Shuttle",
+      "original_visible_sha256": "fd46b2e3ae736cf40caa95295e9b548088967f7f7508707dd0c3a607805ba504",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29529,
+          "framed_input_tokens": 29683,
+          "query_tokens": 142,
+          "structural_representation_tokens": 44691,
+          "total_with_reserve": 29939
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29619,
+          "framed_input_tokens": 29767,
+          "query_tokens": 145,
+          "structural_representation_tokens": 44781,
+          "total_with_reserve": 30023
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "3216644197084568934",
+      "shard": 1,
+      "ordinal": 94,
+      "article": "en.wikipedia.org:Game of Thrones (season 7)",
+      "original_visible_sha256": "36fd3af8421180b69aae401f4dd9196d8a662422152e02080283fd0eed24252d",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15416,
+          "framed_input_tokens": 15571,
+          "query_tokens": 143,
+          "structural_representation_tokens": 21006,
+          "total_with_reserve": 15827
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15618,
+          "framed_input_tokens": 15768,
+          "query_tokens": 147,
+          "structural_representation_tokens": 21208,
+          "total_with_reserve": 16024
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "915505794914759228",
+      "shard": 1,
+      "ordinal": 217,
+      "article": "en.wikipedia.org:2017 NCAA Division I FBS football season",
+      "original_visible_sha256": "c8b273d1cedfebb9d070d9332827efae9aa8fca31f7d28cbfc1b139cef6936e0",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15082,
+          "framed_input_tokens": 15238,
+          "query_tokens": 144,
+          "structural_representation_tokens": 41105,
+          "total_with_reserve": 15494
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15219,
+          "framed_input_tokens": 15369,
+          "query_tokens": 147,
+          "structural_representation_tokens": 41242,
+          "total_with_reserve": 15625
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-4170119894384300076",
+      "shard": 1,
+      "ordinal": 220,
+      "article": "en.wikipedia.org:Dragon Age: Origins",
+      "original_visible_sha256": "b0f498f72971a532f62a39b83b788e31e637086eab6565bd9e675fa1e895fd38",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14547,
+          "framed_input_tokens": 14700,
+          "query_tokens": 141,
+          "structural_representation_tokens": 18269,
+          "total_with_reserve": 14956
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14754,
+          "framed_input_tokens": 14901,
+          "query_tokens": 144,
+          "structural_representation_tokens": 18476,
+          "total_with_reserve": 15157
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "103695536222146008",
+      "shard": 1,
+      "ordinal": 277,
+      "article": "en.wikipedia.org:Berlin Wall",
+      "original_visible_sha256": "73f30db004c021df9eb0fbf634acd4a868daa390cf008af711f04fd88142cb24",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31807,
+          "framed_input_tokens": 31960,
+          "query_tokens": 141,
+          "structural_representation_tokens": 44195,
+          "total_with_reserve": 32216
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31401,
+          "framed_input_tokens": 31549,
+          "query_tokens": 145,
+          "structural_representation_tokens": 43789,
+          "total_with_reserve": 31805
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-4232542402127068459",
+      "shard": 1,
+      "ordinal": 470,
+      "article": "en.wikipedia.org:Ford F-Series",
+      "original_visible_sha256": "4e11b1c85bc79e22375f75e2bc934c46b136b39883ed069aef508f1d0d82bd7e",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15515,
+          "framed_input_tokens": 15670,
+          "query_tokens": 143,
+          "structural_representation_tokens": 23093,
+          "total_with_reserve": 15926
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15608,
+          "framed_input_tokens": 15757,
+          "query_tokens": 146,
+          "structural_representation_tokens": 23186,
+          "total_with_reserve": 16013
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "7129435073281101883",
+      "shard": 1,
+      "ordinal": 500,
+      "article": "en.wikipedia.org:Discovery of the neutron",
+      "original_visible_sha256": "48bc0d7ab32814cc4381a4842f9d4bbebbfa66161dc97bb1c6d2b674529e0c54",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15705,
+          "framed_input_tokens": 15858,
+          "query_tokens": 141,
+          "structural_representation_tokens": 17465,
+          "total_with_reserve": 16114
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15350,
+          "framed_input_tokens": 15497,
+          "query_tokens": 144,
+          "structural_representation_tokens": 17110,
+          "total_with_reserve": 15753
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "8727688733894535817",
+      "shard": 1,
+      "ordinal": 692,
+      "article": "en.wikipedia.org:Bay of Pigs Invasion",
+      "original_visible_sha256": "f271ae5a31117622e966edf3ea205dfa20abcec4b03cda393910f131d104a289",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31515,
+          "framed_input_tokens": 31669,
+          "query_tokens": 142,
+          "structural_representation_tokens": 43669,
+          "total_with_reserve": 31925
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31142,
+          "framed_input_tokens": 31290,
+          "query_tokens": 145,
+          "structural_representation_tokens": 43296,
+          "total_with_reserve": 31546
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-6022911984757567962",
+      "shard": 1,
+      "ordinal": 812,
+      "article": "en.wikipedia.org:Bermuda",
+      "original_visible_sha256": "b074f4c3e7b5d2a1688bbd97c078d8b6e9448671519f09447f02160c57660aac",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29900,
+          "framed_input_tokens": 30054,
+          "query_tokens": 142,
+          "structural_representation_tokens": 43438,
+          "total_with_reserve": 30310
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29681,
+          "framed_input_tokens": 29828,
+          "query_tokens": 144,
+          "structural_representation_tokens": 43219,
+          "total_with_reserve": 30084
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-5412367758097383866",
+      "shard": 1,
+      "ordinal": 850,
+      "article": "en.wikipedia.org:United States Constitution",
+      "original_visible_sha256": "6136e0c061484f96a84a476e4d633f16ad8a87330d954ee8f4bb01cb9c16320f",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31367,
+          "framed_input_tokens": 31520,
+          "query_tokens": 141,
+          "structural_representation_tokens": 46853,
+          "total_with_reserve": 31776
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31675,
+          "framed_input_tokens": 31822,
+          "query_tokens": 144,
+          "structural_representation_tokens": 47161,
+          "total_with_reserve": 32078
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-5114443519122563276",
+      "shard": 1,
+      "ordinal": 856,
+      "article": "en.wikipedia.org:Richard Armitage (actor)",
+      "original_visible_sha256": "b642b68e4ea826e6d38f12e9622e730b067aba59f9bd5fab6e48782c669d35d7",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15613,
+          "framed_input_tokens": 15766,
+          "query_tokens": 141,
+          "structural_representation_tokens": 22875,
+          "total_with_reserve": 16022
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15588,
+          "framed_input_tokens": 15735,
+          "query_tokens": 144,
+          "structural_representation_tokens": 22850,
+          "total_with_reserve": 15991
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-4485639916525374363",
+      "shard": 1,
+      "ordinal": 998,
+      "article": "en.wikipedia.org:List of One Piece manga volumes",
+      "original_visible_sha256": "140b425d6d069de4f6bf66a6b8111d7a6726389861c2bf2b92a15c813ecbd1c7",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15587,
+          "framed_input_tokens": 15740,
+          "query_tokens": 141,
+          "structural_representation_tokens": 20829,
+          "total_with_reserve": 15996
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15392,
+          "framed_input_tokens": 15539,
+          "query_tokens": 144,
+          "structural_representation_tokens": 20634,
+          "total_with_reserve": 15795
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "608136254238749812",
+      "shard": 1,
+      "ordinal": 1113,
+      "article": "en.wikipedia.org:British Army during the American Revolutionary War",
+      "original_visible_sha256": "04b93de41f14dd07ac69f0f890f4fc85802513c6f07e8d225153f878db698f8d",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14403,
+          "framed_input_tokens": 14562,
+          "query_tokens": 147,
+          "structural_representation_tokens": 16873,
+          "total_with_reserve": 14818
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14361,
+          "framed_input_tokens": 14515,
+          "query_tokens": 151,
+          "structural_representation_tokens": 16831,
+          "total_with_reserve": 14771
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "5980486301760893723",
+      "shard": 2,
+      "ordinal": 14,
+      "article": "en.wikipedia.org:List of The Lion King characters",
+      "original_visible_sha256": "ceddfe706a1db249abbc2137ff1adf60fa3ee2872c71ed0610895077b7606b54",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15707,
+          "framed_input_tokens": 15860,
+          "query_tokens": 141,
+          "structural_representation_tokens": 21581,
+          "total_with_reserve": 16116
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15798,
+          "framed_input_tokens": 15945,
+          "query_tokens": 144,
+          "structural_representation_tokens": 21672,
+          "total_with_reserve": 16201
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-8004900265728672797",
+      "shard": 2,
+      "ordinal": 35,
+      "article": "en.wikipedia.org:English Channel",
+      "original_visible_sha256": "7044484aaf9f6fede868342bfccbbeb0d6541681d7b1cb92d6372671b6403e52",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15158,
+          "framed_input_tokens": 15310,
+          "query_tokens": 140,
+          "structural_representation_tokens": 21368,
+          "total_with_reserve": 15566
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14984,
+          "framed_input_tokens": 15130,
+          "query_tokens": 143,
+          "structural_representation_tokens": 21194,
+          "total_with_reserve": 15386
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "2669025545300498151",
+      "shard": 2,
+      "ordinal": 80,
+      "article": "en.wikipedia.org:UK Singles Chart records and statistics",
+      "original_visible_sha256": "a2fdf91d44461faa3598e44b5ee5b7f3a2ce8fa087f82c35ff833b4f66214dc4",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15349,
+          "framed_input_tokens": 15503,
+          "query_tokens": 142,
+          "structural_representation_tokens": 24665,
+          "total_with_reserve": 15759
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15364,
+          "framed_input_tokens": 15512,
+          "query_tokens": 145,
+          "structural_representation_tokens": 24680,
+          "total_with_reserve": 15768
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "1678705738877397170",
+      "shard": 2,
+      "ordinal": 93,
+      "article": "en.wikipedia.org:Astrodome",
+      "original_visible_sha256": "1bccf1689061918e2191feaa9934dbb6bb28222b95ea2f16d5043646d9877101",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14808,
+          "framed_input_tokens": 14965,
+          "query_tokens": 145,
+          "structural_representation_tokens": 23784,
+          "total_with_reserve": 15221
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14949,
+          "framed_input_tokens": 15100,
+          "query_tokens": 148,
+          "structural_representation_tokens": 23925,
+          "total_with_reserve": 15356
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "1210321528011089603",
+      "shard": 2,
+      "ordinal": 108,
+      "article": "en.wikipedia.org:Electoral College (United States)",
+      "original_visible_sha256": "c67b0c18baf534ca3ef389ab3bf95125c1a40089187c4a6eb70e1e7f42f48607",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30978,
+          "framed_input_tokens": 31131,
+          "query_tokens": 141,
+          "structural_representation_tokens": 54672,
+          "total_with_reserve": 31387
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30979,
+          "framed_input_tokens": 31126,
+          "query_tokens": 144,
+          "structural_representation_tokens": 54673,
+          "total_with_reserve": 31382
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "151881767183299162",
+      "shard": 2,
+      "ordinal": 163,
+      "article": "en.wikipedia.org:Colonial history of the United States",
+      "original_visible_sha256": "c94575e270bf54024e30741402c7c8f20fa0fa5b1693e9f01c70ca216611f40a",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30884,
+          "framed_input_tokens": 31041,
+          "query_tokens": 145,
+          "structural_representation_tokens": 39404,
+          "total_with_reserve": 31297
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30951,
+          "framed_input_tokens": 31103,
+          "query_tokens": 149,
+          "structural_representation_tokens": 39471,
+          "total_with_reserve": 31359
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-6453913694020606995",
+      "shard": 2,
+      "ordinal": 198,
+      "article": "en.wikipedia.org:Starbucks",
+      "original_visible_sha256": "eaae4b2e0ea879fe1c1ec3e40cd19d403e3d720123e8f6685f93ca15a2d5ce14",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29159,
+          "framed_input_tokens": 29312,
+          "query_tokens": 141,
+          "structural_representation_tokens": 42229,
+          "total_with_reserve": 29568
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30629,
+          "framed_input_tokens": 30777,
+          "query_tokens": 145,
+          "structural_representation_tokens": 43699,
+          "total_with_reserve": 31033
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-4950472843406558062",
+      "shard": 2,
+      "ordinal": 228,
+      "article": "en.wikipedia.org:Jon Snow (character)",
+      "original_visible_sha256": "0879569e1176dbd9510b750140da44fa6cc9b021b3a07606d3cc18dfa1cc4983",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14757,
+          "framed_input_tokens": 14910,
+          "query_tokens": 141,
+          "structural_representation_tokens": 20461,
+          "total_with_reserve": 15166
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14948,
+          "framed_input_tokens": 15096,
+          "query_tokens": 145,
+          "structural_representation_tokens": 20652,
+          "total_with_reserve": 15352
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-8958554260105256647",
+      "shard": 2,
+      "ordinal": 259,
+      "article": "en.wikipedia.org:List of Billboard Hot 100 chart achievements and milestones",
+      "original_visible_sha256": "b3432ff17124b521b8ae36e9877a448c7d4cdfde8534791224df05deb725e8d6",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29038,
+          "framed_input_tokens": 29190,
+          "query_tokens": 140,
+          "structural_representation_tokens": 42660,
+          "total_with_reserve": 29446
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29093,
+          "framed_input_tokens": 29239,
+          "query_tokens": 143,
+          "structural_representation_tokens": 42715,
+          "total_with_reserve": 29495
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-4955470695601569897",
+      "shard": 2,
+      "ordinal": 277,
+      "article": "en.wikipedia.org:Coffee",
+      "original_visible_sha256": "48e69133bd17a65c10946fa0b0c960de3541edf63f3c31ffdc20c07dad9191cd",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30930,
+          "framed_input_tokens": 31082,
+          "query_tokens": 140,
+          "structural_representation_tokens": 38226,
+          "total_with_reserve": 31338
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30966,
+          "framed_input_tokens": 31112,
+          "query_tokens": 143,
+          "structural_representation_tokens": 38262,
+          "total_with_reserve": 31368
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-9044766538067253255",
+      "shard": 2,
+      "ordinal": 320,
+      "article": "en.wikipedia.org:Avatar: The Last Airbender",
+      "original_visible_sha256": "6dd08ec5d9a76ad891a5cc45bda6d4b46ec22cd677129020e7117e4600ed6743",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14620,
+          "framed_input_tokens": 14774,
+          "query_tokens": 142,
+          "structural_representation_tokens": 20680,
+          "total_with_reserve": 15030
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14607,
+          "framed_input_tokens": 14755,
+          "query_tokens": 145,
+          "structural_representation_tokens": 20667,
+          "total_with_reserve": 15011
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "7399729722473359987",
+      "shard": 2,
+      "ordinal": 352,
+      "article": "en.wikipedia.org:All-time Olympic Games medal table",
+      "original_visible_sha256": "9592b67be7f769df400e6c42bfec7ea19e630faed3888773218060ff14455466",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14979,
+          "framed_input_tokens": 15133,
+          "query_tokens": 142,
+          "structural_representation_tokens": 41119,
+          "total_with_reserve": 15389
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14831,
+          "framed_input_tokens": 14978,
+          "query_tokens": 144,
+          "structural_representation_tokens": 40971,
+          "total_with_reserve": 15234
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-9125298319026314215",
+      "shard": 2,
+      "ordinal": 518,
+      "article": "en.wikipedia.org:Palpatine",
+      "original_visible_sha256": "99e0a715bb9ecc02ec379b2297f63fa648fde567ab551173c26b4260e174a804",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14793,
+          "framed_input_tokens": 14945,
+          "query_tokens": 140,
+          "structural_representation_tokens": 18267,
+          "total_with_reserve": 15201
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15052,
+          "framed_input_tokens": 15198,
+          "query_tokens": 143,
+          "structural_representation_tokens": 18526,
+          "total_with_reserve": 15454
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-4491659746428436172",
+      "shard": 2,
+      "ordinal": 730,
+      "article": "en.wikipedia.org:Ming dynasty",
+      "original_visible_sha256": "e944939cf7314442c852074260ec6807d1b874c4ce7bf7b88c3a387a8fa19a3c",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30773,
+          "framed_input_tokens": 30929,
+          "query_tokens": 144,
+          "structural_representation_tokens": 39745,
+          "total_with_reserve": 31185
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30622,
+          "framed_input_tokens": 30772,
+          "query_tokens": 147,
+          "structural_representation_tokens": 39594,
+          "total_with_reserve": 31028
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-4629795612020380002",
+      "shard": 2,
+      "ordinal": 742,
+      "article": "en.wikipedia.org:Love Yourself",
+      "original_visible_sha256": "dcad5816048186c3a26b9eed0f0c2ca96e21e9dcafcf0afe86e11530d343e70a",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14928,
+          "framed_input_tokens": 15082,
+          "query_tokens": 142,
+          "structural_representation_tokens": 21156,
+          "total_with_reserve": 15338
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14873,
+          "framed_input_tokens": 15021,
+          "query_tokens": 145,
+          "structural_representation_tokens": 21101,
+          "total_with_reserve": 15277
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-2315398743302009652",
+      "shard": 2,
+      "ordinal": 807,
+      "article": "en.wikipedia.org:Lord's Prayer",
+      "original_visible_sha256": "c9958c1be03f85cb643b274ed4d810569922ff5744240bb44e2c146aa20e848f",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15299,
+          "framed_input_tokens": 15451,
+          "query_tokens": 140,
+          "structural_representation_tokens": 23597,
+          "total_with_reserve": 15707
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14977,
+          "framed_input_tokens": 15124,
+          "query_tokens": 144,
+          "structural_representation_tokens": 23275,
+          "total_with_reserve": 15380
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-8845728821520703165",
+      "shard": 2,
+      "ordinal": 814,
+      "article": "en.wikipedia.org:Tosca",
+      "original_visible_sha256": "b9a85ef278b7bc0c9cfe5a9670718b3573d69a6ffbceda698e00107e4d0e0c85",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15762,
+          "framed_input_tokens": 15920,
+          "query_tokens": 146,
+          "structural_representation_tokens": 19716,
+          "total_with_reserve": 16176
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15420,
+          "framed_input_tokens": 15572,
+          "query_tokens": 149,
+          "structural_representation_tokens": 19374,
+          "total_with_reserve": 15828
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-7347094240747004920",
+      "shard": 2,
+      "ordinal": 825,
+      "article": "en.wikipedia.org:Hebrew calendar",
+      "original_visible_sha256": "8bf34ca82a2f7e635f85f1487d753a0d1ede68c43dc5f52daade1c54573baf62",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31269,
+          "framed_input_tokens": 31421,
+          "query_tokens": 140,
+          "structural_representation_tokens": 43139,
+          "total_with_reserve": 31677
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31031,
+          "framed_input_tokens": 31178,
+          "query_tokens": 144,
+          "structural_representation_tokens": 42901,
+          "total_with_reserve": 31434
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "3180985211266498326",
+      "shard": 2,
+      "ordinal": 873,
+      "article": "en.wikipedia.org:That's So Raven",
+      "original_visible_sha256": "a777161d634f7d4afba5d835757fae0e6a36388ed4fbdb3f829c3ace777f2d45",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14894,
+          "framed_input_tokens": 15048,
+          "query_tokens": 142,
+          "structural_representation_tokens": 21912,
+          "total_with_reserve": 15304
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14935,
+          "framed_input_tokens": 15083,
+          "query_tokens": 145,
+          "structural_representation_tokens": 21953,
+          "total_with_reserve": 15339
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-4621948696356225060",
+      "shard": 2,
+      "ordinal": 949,
+      "article": "en.wikipedia.org:Lord's Prayer",
+      "original_visible_sha256": "c9958c1be03f85cb643b274ed4d810569922ff5744240bb44e2c146aa20e848f",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15299,
+          "framed_input_tokens": 15454,
+          "query_tokens": 143,
+          "structural_representation_tokens": 23597,
+          "total_with_reserve": 15710
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14977,
+          "framed_input_tokens": 15127,
+          "query_tokens": 147,
+          "structural_representation_tokens": 23275,
+          "total_with_reserve": 15383
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-8458006812258546025",
+      "shard": 2,
+      "ordinal": 1055,
+      "article": "en.wikipedia.org:All-time Olympic Games medal table",
+      "original_visible_sha256": "9592b67be7f769df400e6c42bfec7ea19e630faed3888773218060ff14455466",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14979,
+          "framed_input_tokens": 15138,
+          "query_tokens": 147,
+          "structural_representation_tokens": 41119,
+          "total_with_reserve": 15394
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14831,
+          "framed_input_tokens": 14983,
+          "query_tokens": 149,
+          "structural_representation_tokens": 40971,
+          "total_with_reserve": 15239
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "7363398765815807969",
+      "shard": 2,
+      "ordinal": 1070,
+      "article": "en.wikipedia.org:List of NYPD Blue characters",
+      "original_visible_sha256": "f2fc669548451c3898a873d6052aa0410bb6b7266e4db61e9335a3cf050c10d2",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14793,
+          "framed_input_tokens": 14948,
+          "query_tokens": 143,
+          "structural_representation_tokens": 16451,
+          "total_with_reserve": 15204
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15108,
+          "framed_input_tokens": 15258,
+          "query_tokens": 147,
+          "structural_representation_tokens": 16766,
+          "total_with_reserve": 15514
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-222467023790836304",
+      "shard": 2,
+      "ordinal": 1106,
+      "article": "en.wikipedia.org:IPhone 5S",
+      "original_visible_sha256": "9856283c738e16c38174aa717078dea683287b7f97744929b70f9f604242147b",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14365,
+          "framed_input_tokens": 14519,
+          "query_tokens": 142,
+          "structural_representation_tokens": 21173,
+          "total_with_reserve": 14775
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14823,
+          "framed_input_tokens": 14972,
+          "query_tokens": 146,
+          "structural_representation_tokens": 21631,
+          "total_with_reserve": 15228
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-6781249571384420331",
+      "shard": 2,
+      "ordinal": 1112,
+      "article": "en.wikipedia.org:List of Ray Donovan episodes",
+      "original_visible_sha256": "04a563dc1867063ae2a31fa84995e5147b37612d78943eaaf13cb369a65861ed",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15074,
+          "framed_input_tokens": 15230,
+          "query_tokens": 144,
+          "structural_representation_tokens": 20474,
+          "total_with_reserve": 15486
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15255,
+          "framed_input_tokens": 15405,
+          "query_tokens": 147,
+          "structural_representation_tokens": 20655,
+          "total_with_reserve": 15661
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-2375464507115406450",
+      "shard": 3,
+      "ordinal": 106,
+      "article": "en.wikipedia.org:Egypt Eyalet",
+      "original_visible_sha256": "45fa6ab296dcdf9675fa343f60098eea62e6def2fd01116b081ef8707c55de41",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15775,
+          "framed_input_tokens": 15938,
+          "query_tokens": 151,
+          "structural_representation_tokens": 20861,
+          "total_with_reserve": 16194
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15521,
+          "framed_input_tokens": 15678,
+          "query_tokens": 154,
+          "structural_representation_tokens": 20607,
+          "total_with_reserve": 15934
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-6037882677543157353",
+      "shard": 3,
+      "ordinal": 160,
+      "article": "en.wikipedia.org:Foreign Account Tax Compliance Act",
+      "original_visible_sha256": "6042e046b673d870d07c0aff342541337aa5a500c00529d77f0a659eb69805dc",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30599,
+          "framed_input_tokens": 30753,
+          "query_tokens": 142,
+          "structural_representation_tokens": 38123,
+          "total_with_reserve": 31009
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30924,
+          "framed_input_tokens": 31072,
+          "query_tokens": 145,
+          "structural_representation_tokens": 38448,
+          "total_with_reserve": 31328
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-6655692357261534837",
+      "shard": 3,
+      "ordinal": 286,
+      "article": "en.wikipedia.org:List of The Next Step episodes",
+      "original_visible_sha256": "5142a4fd916744b904a0aa3225b3103ccb6284b582f02a8cc20dda1c76f047ba",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29132,
+          "framed_input_tokens": 29286,
+          "query_tokens": 142,
+          "structural_representation_tokens": 39608,
+          "total_with_reserve": 29542
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29140,
+          "framed_input_tokens": 29288,
+          "query_tokens": 145,
+          "structural_representation_tokens": 39616,
+          "total_with_reserve": 29544
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-7370925457649269027",
+      "shard": 3,
+      "ordinal": 410,
+      "article": "en.wikipedia.org:The Ten Commandments (1956 film)",
+      "original_visible_sha256": "f657e44e3f8efacb66622680ded036bb8162ace22fecad978da82e3ca8cb80c0",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15139,
+          "framed_input_tokens": 15292,
+          "query_tokens": 141,
+          "structural_representation_tokens": 19853,
+          "total_with_reserve": 15548
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15110,
+          "framed_input_tokens": 15257,
+          "query_tokens": 144,
+          "structural_representation_tokens": 19824,
+          "total_with_reserve": 15513
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "1308354162543821630",
+      "shard": 3,
+      "ordinal": 601,
+      "article": "en.wikipedia.org:British Empire",
+      "original_visible_sha256": "74eac7aeb9ba6d93369755643861bb99587e31af29e5244f14794a474c330075",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29524,
+          "framed_input_tokens": 29677,
+          "query_tokens": 141,
+          "structural_representation_tokens": 39062,
+          "total_with_reserve": 29933
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29212,
+          "framed_input_tokens": 29360,
+          "query_tokens": 145,
+          "structural_representation_tokens": 38750,
+          "total_with_reserve": 29616
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "2074005917748197063",
+      "shard": 3,
+      "ordinal": 617,
+      "article": "en.wikipedia.org:Elections in the Philippines",
+      "original_visible_sha256": "16f8368fa479b04c70430aefa5283cfd77f84e7ed10de7b207683d7b475bb373",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14737,
+          "framed_input_tokens": 14889,
+          "query_tokens": 140,
+          "structural_representation_tokens": 38067,
+          "total_with_reserve": 15145
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14779,
+          "framed_input_tokens": 14927,
+          "query_tokens": 145,
+          "structural_representation_tokens": 38109,
+          "total_with_reserve": 15183
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "1460738236019346895",
+      "shard": 3,
+      "ordinal": 704,
+      "article": "en.wikipedia.org:Megalith",
+      "original_visible_sha256": "0493f5f5866cf8a1fdaf503b47900d2613429e427be429e80877fbc520db5f95",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14937,
+          "framed_input_tokens": 15094,
+          "query_tokens": 145,
+          "structural_representation_tokens": 23575,
+          "total_with_reserve": 15350
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14601,
+          "framed_input_tokens": 14751,
+          "query_tokens": 147,
+          "structural_representation_tokens": 23239,
+          "total_with_reserve": 15007
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-1989085239392486277",
+      "shard": 3,
+      "ordinal": 951,
+      "article": "en.wikipedia.org:Teenage Mutant Ninja Turtles",
+      "original_visible_sha256": "9e98466f1bb1a9aa441c97016f5dba09abd0c96076e2724cf1c08a8b009f25ad",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14685,
+          "framed_input_tokens": 14837,
+          "query_tokens": 140,
+          "structural_representation_tokens": 18531,
+          "total_with_reserve": 15093
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14745,
+          "framed_input_tokens": 14893,
+          "query_tokens": 145,
+          "structural_representation_tokens": 18591,
+          "total_with_reserve": 15149
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-7796843053651293950",
+      "shard": 3,
+      "ordinal": 979,
+      "article": "en.wikipedia.org:Federal Communications Commission",
+      "original_visible_sha256": "2a7155678f55c15f953ed67aa8b47c632b79bb74cac1088495d017d43f6f118a",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15460,
+          "framed_input_tokens": 15616,
+          "query_tokens": 144,
+          "structural_representation_tokens": 20790,
+          "total_with_reserve": 15872
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15677,
+          "framed_input_tokens": 15828,
+          "query_tokens": 148,
+          "structural_representation_tokens": 21007,
+          "total_with_reserve": 16084
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "685453702780612057",
+      "shard": 3,
+      "ordinal": 993,
+      "article": "en.wikipedia.org:How to Train Your Dragon 2",
+      "original_visible_sha256": "7dcb7d5e2cb7fc1bf9c041763805de37d70ef2553fdaa0b7146a8da1ffbe010e",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15868,
+          "framed_input_tokens": 16024,
+          "query_tokens": 144,
+          "structural_representation_tokens": 22504,
+          "total_with_reserve": 16280
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15942,
+          "framed_input_tokens": 16092,
+          "query_tokens": 147,
+          "structural_representation_tokens": 22578,
+          "total_with_reserve": 16348
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-4834721811831894172",
+      "shard": 3,
+      "ordinal": 1009,
+      "article": "en.wikipedia.org:Strictly Come Dancing",
+      "original_visible_sha256": "3c94b87b984fd0b62682f36afc0a76e200f177de2d7f53947bee342d3123b883",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31146,
+          "framed_input_tokens": 31299,
+          "query_tokens": 141,
+          "structural_representation_tokens": 56251,
+          "total_with_reserve": 31555
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30960,
+          "framed_input_tokens": 31107,
+          "query_tokens": 144,
+          "structural_representation_tokens": 56065,
+          "total_with_reserve": 31363
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "907238223200158003",
+      "shard": 3,
+      "ordinal": 1043,
+      "article": "en.wikipedia.org:The Fast and the Furious",
+      "original_visible_sha256": "212bb4700453dabc8715f16c68228f9015151c0a10e0ec440c3c4d5f5114d2d7",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14133,
+          "framed_input_tokens": 14285,
+          "query_tokens": 140,
+          "structural_representation_tokens": 20090,
+          "total_with_reserve": 14541
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14355,
+          "framed_input_tokens": 14501,
+          "query_tokens": 143,
+          "structural_representation_tokens": 20312,
+          "total_with_reserve": 14757
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "6341281025332348318",
+      "shard": 4,
+      "ordinal": 127,
+      "article": "en.wikipedia.org:National Football League Draft",
+      "original_visible_sha256": "876b12b55902b8b0868cba3de39bb6ab561566260a943f6ab1322970f90caff6",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14296,
+          "framed_input_tokens": 14448,
+          "query_tokens": 140,
+          "structural_representation_tokens": 19770,
+          "total_with_reserve": 14704
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14420,
+          "framed_input_tokens": 14567,
+          "query_tokens": 144,
+          "structural_representation_tokens": 19894,
+          "total_with_reserve": 14823
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "1469385897647131068",
+      "shard": 4,
+      "ordinal": 155,
+      "article": "en.wikipedia.org:2015 Rugby World Cup",
+      "original_visible_sha256": "e04501fb2000a328f3520f63319f4e81c133ffdd061eac133baa10a436078443",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15512,
+          "framed_input_tokens": 15669,
+          "query_tokens": 145,
+          "structural_representation_tokens": 28802,
+          "total_with_reserve": 15925
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15396,
+          "framed_input_tokens": 15547,
+          "query_tokens": 148,
+          "structural_representation_tokens": 28686,
+          "total_with_reserve": 15803
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-3389544804198746835",
+      "shard": 4,
+      "ordinal": 243,
+      "article": "en.wikipedia.org:Rosary",
+      "original_visible_sha256": "1f40dd584c70306f2341afe2aa193b8d58d6e3b4afa5e67a3953882b91e8345f",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14729,
+          "framed_input_tokens": 14883,
+          "query_tokens": 142,
+          "structural_representation_tokens": 23335,
+          "total_with_reserve": 15139
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14573,
+          "framed_input_tokens": 14722,
+          "query_tokens": 146,
+          "structural_representation_tokens": 23179,
+          "total_with_reserve": 14978
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-4393170176714354734",
+      "shard": 4,
+      "ordinal": 315,
+      "article": "en.wikipedia.org:United States Capitol",
+      "original_visible_sha256": "0ca05dec096078500717d56d32aacf1db5542b01942e45ee3eb642f608542773",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15717,
+          "framed_input_tokens": 15870,
+          "query_tokens": 141,
+          "structural_representation_tokens": 23431,
+          "total_with_reserve": 16126
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15748,
+          "framed_input_tokens": 15895,
+          "query_tokens": 144,
+          "structural_representation_tokens": 23462,
+          "total_with_reserve": 16151
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "2849031262915619419",
+      "shard": 4,
+      "ordinal": 479,
+      "article": "en.wikipedia.org:American Horror Story: Roanoke",
+      "original_visible_sha256": "037209b77d58a1a05a9f458986605e4d7ebb3a6390657333ce28f930ba143ebf",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14791,
+          "framed_input_tokens": 14947,
+          "query_tokens": 144,
+          "structural_representation_tokens": 20725,
+          "total_with_reserve": 15203
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14877,
+          "framed_input_tokens": 15027,
+          "query_tokens": 147,
+          "structural_representation_tokens": 20811,
+          "total_with_reserve": 15283
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-4777107686035541427",
+      "shard": 4,
+      "ordinal": 533,
+      "article": "en.wikipedia.org:List of Rock and Roll Hall of Fame inductees",
+      "original_visible_sha256": "427bad1a2003ca8012241b4c6fd17aee36e56c3febb8116c535624aac44c848b",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15243,
+          "framed_input_tokens": 15402,
+          "query_tokens": 147,
+          "structural_representation_tokens": 28673,
+          "total_with_reserve": 15658
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15115,
+          "framed_input_tokens": 15267,
+          "query_tokens": 149,
+          "structural_representation_tokens": 28545,
+          "total_with_reserve": 15523
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-5559132601887673008",
+      "shard": 4,
+      "ordinal": 630,
+      "article": "en.wikipedia.org:Indiana Jones",
+      "original_visible_sha256": "85d645611b87b7de23c4fe57bed67a3ff4eb769043f8b0022ba427261711e875",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14554,
+          "framed_input_tokens": 14708,
+          "query_tokens": 142,
+          "structural_representation_tokens": 18198,
+          "total_with_reserve": 14964
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14660,
+          "framed_input_tokens": 14808,
+          "query_tokens": 145,
+          "structural_representation_tokens": 18304,
+          "total_with_reserve": 15064
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-4708175430815847761",
+      "shard": 4,
+      "ordinal": 667,
+      "article": "en.wikipedia.org:History of the Internet",
+      "original_visible_sha256": "ef1b2f171b9afa8c374944ff81a55d258e8e1e6545b4d7aebdcafc579e868ec1",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31140,
+          "framed_input_tokens": 31292,
+          "query_tokens": 140,
+          "structural_representation_tokens": 37490,
+          "total_with_reserve": 31548
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31487,
+          "framed_input_tokens": 31633,
+          "query_tokens": 143,
+          "structural_representation_tokens": 37837,
+          "total_with_reserve": 31889
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "4125353610319729657",
+      "shard": 4,
+      "ordinal": 731,
+      "article": "en.wikipedia.org:Helter Skelter (Manson scenario)",
+      "original_visible_sha256": "2549ab06c78c8fa2a51185eae942fc095ca1745c894402b8fc1b6f9f24836192",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14645,
+          "framed_input_tokens": 14799,
+          "query_tokens": 142,
+          "structural_representation_tokens": 19481,
+          "total_with_reserve": 15055
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14836,
+          "framed_input_tokens": 14985,
+          "query_tokens": 146,
+          "structural_representation_tokens": 19672,
+          "total_with_reserve": 15241
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-6449103613087792543",
+      "shard": 4,
+      "ordinal": 825,
+      "article": "en.wikipedia.org:San Jose Sharks",
+      "original_visible_sha256": "d963242c9a32c1083b633d5accb2a977efcb9449b7234e36c011ab0446a1381c",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15609,
+          "framed_input_tokens": 15761,
+          "query_tokens": 140,
+          "structural_representation_tokens": 27591,
+          "total_with_reserve": 16017
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15727,
+          "framed_input_tokens": 15875,
+          "query_tokens": 145,
+          "structural_representation_tokens": 27709,
+          "total_with_reserve": 16131
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-1770233019951526566",
+      "shard": 4,
+      "ordinal": 835,
+      "article": "en.wikipedia.org:Harry Potter and the Deathly Hallows \u2013 Part 1",
+      "original_visible_sha256": "76d1fb759f974ed2a600ca83375612265a418cc5490dd080e8d5173fd9d9d3ef",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15600,
+          "framed_input_tokens": 15757,
+          "query_tokens": 145,
+          "structural_representation_tokens": 22840,
+          "total_with_reserve": 16013
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15777,
+          "framed_input_tokens": 15928,
+          "query_tokens": 148,
+          "structural_representation_tokens": 23017,
+          "total_with_reserve": 16184
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "1714431500025501946",
+      "shard": 4,
+      "ordinal": 877,
+      "article": "en.wikipedia.org:Eyes Wide Shut",
+      "original_visible_sha256": "40be584c34811d3f38fcfd2b3f9abcd6c5e63988c0c7e0a63c720aa8bf3813fa",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15699,
+          "framed_input_tokens": 15853,
+          "query_tokens": 142,
+          "structural_representation_tokens": 19505,
+          "total_with_reserve": 16109
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15763,
+          "framed_input_tokens": 15911,
+          "query_tokens": 145,
+          "structural_representation_tokens": 19569,
+          "total_with_reserve": 16167
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "6013935156766849636",
+      "shard": 4,
+      "ordinal": 993,
+      "article": "en.wikipedia.org:The Incredibles",
+      "original_visible_sha256": "f675e98b349c23fc04cbd72a8c0a692b1b81618aeceaff1713b23bf349d2545d",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15135,
+          "framed_input_tokens": 15294,
+          "query_tokens": 147,
+          "structural_representation_tokens": 20587,
+          "total_with_reserve": 15550
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15334,
+          "framed_input_tokens": 15487,
+          "query_tokens": 150,
+          "structural_representation_tokens": 20786,
+          "total_with_reserve": 15743
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "199561851133275930",
+      "shard": 4,
+      "ordinal": 1016,
+      "article": "en.wikipedia.org:Chicago Cubs",
+      "original_visible_sha256": "6ca7a19fc05f4ae60086733dc533c89937ba4c917d86a3b403c7a0eadfa726be",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31578,
+          "framed_input_tokens": 31731,
+          "query_tokens": 141,
+          "structural_representation_tokens": 49293,
+          "total_with_reserve": 31987
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31783,
+          "framed_input_tokens": 31930,
+          "query_tokens": 144,
+          "structural_representation_tokens": 49498,
+          "total_with_reserve": 32186
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "5969306102840992815",
+      "shard": 4,
+      "ordinal": 1024,
+      "article": "en.wikipedia.org:List of Shadowhunters episodes",
+      "original_visible_sha256": "b9dbd30d22d388732920eaa3e954fe6bdb3c689c49ac3f343d1686f522f793da",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15471,
+          "framed_input_tokens": 15629,
+          "query_tokens": 146,
+          "structural_representation_tokens": 21843,
+          "total_with_reserve": 15885
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15605,
+          "framed_input_tokens": 15758,
+          "query_tokens": 150,
+          "structural_representation_tokens": 21977,
+          "total_with_reserve": 16014
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "5556610157787872819",
+      "shard": 4,
+      "ordinal": 1032,
+      "article": "en.wikipedia.org:History of the Internet",
+      "original_visible_sha256": "79fe529bde90b1e203256a09bd4342443230bc913c7c28413f875a10a3ab8e24",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30695,
+          "framed_input_tokens": 30851,
+          "query_tokens": 144,
+          "structural_representation_tokens": 37003,
+          "total_with_reserve": 31107
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31046,
+          "framed_input_tokens": 31196,
+          "query_tokens": 147,
+          "structural_representation_tokens": 37354,
+          "total_with_reserve": 31452
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-5572089201376761233",
+      "shard": 5,
+      "ordinal": 23,
+      "article": "en.wikipedia.org:Jimmy Kimmel Live!",
+      "original_visible_sha256": "f6147983095eac7a57fdb68f5c581e784b05f51a51cc4fe2b55c8a04194370b0",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15679,
+          "framed_input_tokens": 15833,
+          "query_tokens": 142,
+          "structural_representation_tokens": 20931,
+          "total_with_reserve": 16089
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15785,
+          "framed_input_tokens": 15933,
+          "query_tokens": 145,
+          "structural_representation_tokens": 21037,
+          "total_with_reserve": 16189
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "2316447135333271580",
+      "shard": 5,
+      "ordinal": 291,
+      "article": "en.wikipedia.org:I'm a Celebrity...Get Me Out of Here! (UK TV series)",
+      "original_visible_sha256": "f09bdc6beb6ee40ecefea931bda72da983966cd6ee64b2a86542962bace29bb3",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14822,
+          "framed_input_tokens": 14982,
+          "query_tokens": 148,
+          "structural_representation_tokens": 29534,
+          "total_with_reserve": 15238
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15003,
+          "framed_input_tokens": 15157,
+          "query_tokens": 151,
+          "structural_representation_tokens": 29715,
+          "total_with_reserve": 15413
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-765448266799898575",
+      "shard": 5,
+      "ordinal": 310,
+      "article": "en.wikipedia.org:MacBook Pro",
+      "original_visible_sha256": "43115be3053e8a11b1164e113be225bbddc956f83810601cbd9d9c39dff57df6",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30808,
+          "framed_input_tokens": 30961,
+          "query_tokens": 141,
+          "structural_representation_tokens": 40678,
+          "total_with_reserve": 31217
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31626,
+          "framed_input_tokens": 31773,
+          "query_tokens": 144,
+          "structural_representation_tokens": 41496,
+          "total_with_reserve": 32029
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-6454265363325752631",
+      "shard": 5,
+      "ordinal": 325,
+      "article": "en.wikipedia.org:And Then There Were None",
+      "original_visible_sha256": "536bf8ace32c53d4c33604e4466f46420adb1a731d84a8091789b81e981a9f06",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14670,
+          "framed_input_tokens": 14826,
+          "query_tokens": 144,
+          "structural_representation_tokens": 20010,
+          "total_with_reserve": 15082
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14481,
+          "framed_input_tokens": 14631,
+          "query_tokens": 147,
+          "structural_representation_tokens": 19821,
+          "total_with_reserve": 14887
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "4165492677619036185",
+      "shard": 5,
+      "ordinal": 326,
+      "article": "en.wikipedia.org:Michigan\u2013Ohio State football rivalry",
+      "original_visible_sha256": "0e8a3785360c21cd4281e6f363a52ac7ef00cde615fe56337547c6b8445449b2",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14931,
+          "framed_input_tokens": 15086,
+          "query_tokens": 143,
+          "structural_representation_tokens": 24591,
+          "total_with_reserve": 15342
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15082,
+          "framed_input_tokens": 15232,
+          "query_tokens": 147,
+          "structural_representation_tokens": 24742,
+          "total_with_reserve": 15488
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "4614639925949581519",
+      "shard": 5,
+      "ordinal": 370,
+      "article": "en.wikipedia.org:Great Depression",
+      "original_visible_sha256": "f2fa7930853f1040484fc27e3728e194fabe0f5cec187a97566a8077c1578441",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31968,
+          "framed_input_tokens": 32121,
+          "query_tokens": 141,
+          "structural_representation_tokens": 43498,
+          "total_with_reserve": 32377
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 32125,
+          "framed_input_tokens": 32272,
+          "query_tokens": 144,
+          "structural_representation_tokens": 43655,
+          "total_with_reserve": 32528
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-7100646726736805903",
+      "shard": 5,
+      "ordinal": 388,
+      "article": "en.wikipedia.org:List of Jessie episodes",
+      "original_visible_sha256": "b9d353b1ad86f2371b05d955698801222b0ac5f2e6812384604817fe1b683c54",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30011,
+          "framed_input_tokens": 30166,
+          "query_tokens": 143,
+          "structural_representation_tokens": 39481,
+          "total_with_reserve": 30422
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30196,
+          "framed_input_tokens": 30345,
+          "query_tokens": 146,
+          "structural_representation_tokens": 39666,
+          "total_with_reserve": 30601
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-2558436818358333580",
+      "shard": 5,
+      "ordinal": 405,
+      "article": "en.wikipedia.org:Ford F-Series",
+      "original_visible_sha256": "4e11b1c85bc79e22375f75e2bc934c46b136b39883ed069aef508f1d0d82bd7e",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15515,
+          "framed_input_tokens": 15670,
+          "query_tokens": 143,
+          "structural_representation_tokens": 23093,
+          "total_with_reserve": 15926
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15608,
+          "framed_input_tokens": 15757,
+          "query_tokens": 146,
+          "structural_representation_tokens": 23186,
+          "total_with_reserve": 16013
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "3593786118993246315",
+      "shard": 5,
+      "ordinal": 614,
+      "article": "en.wikipedia.org:Red Dead Redemption",
+      "original_visible_sha256": "9ee5d5b69f8f3d2510056b2442587c218e65540f28592aa7ef51aef5d79a4573",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15249,
+          "framed_input_tokens": 15402,
+          "query_tokens": 141,
+          "structural_representation_tokens": 20133,
+          "total_with_reserve": 15658
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15525,
+          "framed_input_tokens": 15672,
+          "query_tokens": 144,
+          "structural_representation_tokens": 20409,
+          "total_with_reserve": 15928
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-3916198822947717701",
+      "shard": 5,
+      "ordinal": 625,
+      "article": "en.wikipedia.org:USB flash drive",
+      "original_visible_sha256": "c2b33a44a71cd241552a79361846b7ecd572cc6425e71e896b7533fbb7be6ff7",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15483,
+          "framed_input_tokens": 15635,
+          "query_tokens": 140,
+          "structural_representation_tokens": 19523,
+          "total_with_reserve": 15891
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15559,
+          "framed_input_tokens": 15705,
+          "query_tokens": 143,
+          "structural_representation_tokens": 19599,
+          "total_with_reserve": 15961
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-461258131989129967",
+      "shard": 5,
+      "ordinal": 713,
+      "article": "en.wikipedia.org:Petroleum industry in Nigeria",
+      "original_visible_sha256": "16907ad7d13bcf84b431a01c08eb38c452c7d7d8a0eb3edcaa796df27e5795c7",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15354,
+          "framed_input_tokens": 15510,
+          "query_tokens": 144,
+          "structural_representation_tokens": 19080,
+          "total_with_reserve": 15766
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15467,
+          "framed_input_tokens": 15618,
+          "query_tokens": 148,
+          "structural_representation_tokens": 19193,
+          "total_with_reserve": 15874
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "4627523927977896713",
+      "shard": 5,
+      "ordinal": 751,
+      "article": "en.wikipedia.org:United Kingdom corporation tax",
+      "original_visible_sha256": "1ba28ed9d9859e82189b63cce56b8d4f443fed8f4e69dd5b517a44bb22cf01b5",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15149,
+          "framed_input_tokens": 15303,
+          "query_tokens": 142,
+          "structural_representation_tokens": 18913,
+          "total_with_reserve": 15559
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15401,
+          "framed_input_tokens": 15549,
+          "query_tokens": 145,
+          "structural_representation_tokens": 19165,
+          "total_with_reserve": 15805
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-7350738264545175214",
+      "shard": 5,
+      "ordinal": 808,
+      "article": "en.wikipedia.org:Maryse Ouellet",
+      "original_visible_sha256": "a79b43c2639aab720f210f62f8d3dbb1f4ad55652380b2e7a644a90fc2a36e82",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15313,
+          "framed_input_tokens": 15467,
+          "query_tokens": 142,
+          "structural_representation_tokens": 21455,
+          "total_with_reserve": 15723
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15282,
+          "framed_input_tokens": 15431,
+          "query_tokens": 146,
+          "structural_representation_tokens": 21424,
+          "total_with_reserve": 15687
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "5926634737519636306",
+      "shard": 5,
+      "ordinal": 858,
+      "article": "en.wikipedia.org:The Little Couple",
+      "original_visible_sha256": "711b106ae0c0d0f4419e95e4631e3440f92a2232b892920a54ff8605ef911c92",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14954,
+          "framed_input_tokens": 15106,
+          "query_tokens": 140,
+          "structural_representation_tokens": 25528,
+          "total_with_reserve": 15362
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15135,
+          "framed_input_tokens": 15281,
+          "query_tokens": 143,
+          "structural_representation_tokens": 25709,
+          "total_with_reserve": 15537
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-6216202368088666946",
+      "shard": 5,
+      "ordinal": 866,
+      "article": "en.wikipedia.org:Melbourne Cup",
+      "original_visible_sha256": "3f271fef80f64b209b38a1650915fb3350ca71615ccdd830ca6d1c4bc5d607db",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14457,
+          "framed_input_tokens": 14610,
+          "query_tokens": 141,
+          "structural_representation_tokens": 19319,
+          "total_with_reserve": 14866
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14562,
+          "framed_input_tokens": 14709,
+          "query_tokens": 144,
+          "structural_representation_tokens": 19424,
+          "total_with_reserve": 14965
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-3001662032923593229",
+      "shard": 5,
+      "ordinal": 961,
+      "article": "en.wikipedia.org:India's Next Superstars",
+      "original_visible_sha256": "9a2dbfee41fbcf670a3c9b58fc587e9f5f19568208807c4e85e237f36debe264",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30868,
+          "framed_input_tokens": 31020,
+          "query_tokens": 140,
+          "structural_representation_tokens": 37449,
+          "total_with_reserve": 31276
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31081,
+          "framed_input_tokens": 31227,
+          "query_tokens": 143,
+          "structural_representation_tokens": 37662,
+          "total_with_reserve": 31483
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-2898557982435101429",
+      "shard": 5,
+      "ordinal": 1012,
+      "article": "en.wikipedia.org:Human digestive system",
+      "original_visible_sha256": "7ef7b60a2aabde8e2e10ea3cb536b3e0d1b32bea8102c76cd8961af18d2f99ac",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15388,
+          "framed_input_tokens": 15547,
+          "query_tokens": 147,
+          "structural_representation_tokens": 24962,
+          "total_with_reserve": 15803
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14644,
+          "framed_input_tokens": 14797,
+          "query_tokens": 150,
+          "structural_representation_tokens": 24218,
+          "total_with_reserve": 15053
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "2991709613727685350",
+      "shard": 5,
+      "ordinal": 1018,
+      "article": "en.wikipedia.org:The Walking Dead (comic book)",
+      "original_visible_sha256": "3541c8b3d82a59d4c4566812f5de5464a2898f0252f03e04c2160b8f680360e3",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14542,
+          "framed_input_tokens": 14694,
+          "query_tokens": 140,
+          "structural_representation_tokens": 21070,
+          "total_with_reserve": 14950
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14677,
+          "framed_input_tokens": 14823,
+          "query_tokens": 143,
+          "structural_representation_tokens": 21205,
+          "total_with_reserve": 15079
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-7275272659885289884",
+      "shard": 5,
+      "ordinal": 1040,
+      "article": "en.wikipedia.org:Workweek and weekend",
+      "original_visible_sha256": "8a66368e676cf5d95645354fe0ce7d6c158563395907109c5b19e8322275d072",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14651,
+          "framed_input_tokens": 14804,
+          "query_tokens": 141,
+          "structural_representation_tokens": 23447,
+          "total_with_reserve": 15060
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14872,
+          "framed_input_tokens": 15019,
+          "query_tokens": 144,
+          "structural_representation_tokens": 23668,
+          "total_with_reserve": 15275
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-6959456828837530300",
+      "shard": 5,
+      "ordinal": 1041,
+      "article": "en.wikipedia.org:North Pole",
+      "original_visible_sha256": "73d790cbad3856a385d81a2f8cddf73ae89f7a3345af96a4185bb38bb6c326d6",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15856,
+          "framed_input_tokens": 16009,
+          "query_tokens": 141,
+          "structural_representation_tokens": 23378,
+          "total_with_reserve": 16265
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15676,
+          "framed_input_tokens": 15823,
+          "query_tokens": 144,
+          "structural_representation_tokens": 23198,
+          "total_with_reserve": 16079
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "8865736331308174082",
+      "shard": 6,
+      "ordinal": 98,
+      "article": "en.wikipedia.org:Michigan\u2013Ohio State football rivalry",
+      "original_visible_sha256": "0e8a3785360c21cd4281e6f363a52ac7ef00cde615fe56337547c6b8445449b2",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14931,
+          "framed_input_tokens": 15086,
+          "query_tokens": 143,
+          "structural_representation_tokens": 24591,
+          "total_with_reserve": 15342
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15082,
+          "framed_input_tokens": 15232,
+          "query_tokens": 147,
+          "structural_representation_tokens": 24742,
+          "total_with_reserve": 15488
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-6430362822443228402",
+      "shard": 6,
+      "ordinal": 114,
+      "article": "en.wikipedia.org:Les Mis\u00e9rables (musical)",
+      "original_visible_sha256": "d456ddd290fb724a9b7600ab17536cdba82d8eb06807b462ff8aab274b7fd3e1",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29990,
+          "framed_input_tokens": 30145,
+          "query_tokens": 143,
+          "structural_representation_tokens": 40676,
+          "total_with_reserve": 30401
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29543,
+          "framed_input_tokens": 29692,
+          "query_tokens": 146,
+          "structural_representation_tokens": 40229,
+          "total_with_reserve": 29948
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "8968036245733884389",
+      "shard": 6,
+      "ordinal": 115,
+      "article": "en.wikipedia.org:Stephen Curry",
+      "original_visible_sha256": "0b49f9bb10a49a20b8cf800a5711ac2d5ba3147bc9d708111df0cd811e27e3d5",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29577,
+          "framed_input_tokens": 29731,
+          "query_tokens": 142,
+          "structural_representation_tokens": 43621,
+          "total_with_reserve": 29987
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29688,
+          "framed_input_tokens": 29837,
+          "query_tokens": 146,
+          "structural_representation_tokens": 43732,
+          "total_with_reserve": 30093
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "7957769978849181497",
+      "shard": 6,
+      "ordinal": 193,
+      "article": "en.wikipedia.org:Stranger Things",
+      "original_visible_sha256": "4fa5467c802a6f50146fcdd107ab939b54347fcfee952e697c5a6663304fa05c",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30148,
+          "framed_input_tokens": 30303,
+          "query_tokens": 143,
+          "structural_representation_tokens": 41062,
+          "total_with_reserve": 30559
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30572,
+          "framed_input_tokens": 30721,
+          "query_tokens": 146,
+          "structural_representation_tokens": 41486,
+          "total_with_reserve": 30977
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-5475012399181300014",
+      "shard": 6,
+      "ordinal": 252,
+      "article": "en.wikipedia.org:Exploration of Mars",
+      "original_visible_sha256": "9f6882a88c50e39a1e881b7491fd875b29b5a5fbedb4d37cefa5638a8fc5b670",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29177,
+          "framed_input_tokens": 29330,
+          "query_tokens": 141,
+          "structural_representation_tokens": 48651,
+          "total_with_reserve": 29586
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29322,
+          "framed_input_tokens": 29470,
+          "query_tokens": 145,
+          "structural_representation_tokens": 48796,
+          "total_with_reserve": 29726
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-4601136200073872325",
+      "shard": 6,
+      "ordinal": 398,
+      "article": "en.wikipedia.org:The Great British Bake Off",
+      "original_visible_sha256": "202055fccc8a425fbd26cedfd061bdc146645e367b1af083c2aa473768689897",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15340,
+          "framed_input_tokens": 15497,
+          "query_tokens": 145,
+          "structural_representation_tokens": 23734,
+          "total_with_reserve": 15753
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15550,
+          "framed_input_tokens": 15702,
+          "query_tokens": 149,
+          "structural_representation_tokens": 23944,
+          "total_with_reserve": 15958
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "4791954452980353113",
+      "shard": 6,
+      "ordinal": 433,
+      "article": "en.wikipedia.org:I'm a Celebrity...Get Me Out of Here! (UK TV series)",
+      "original_visible_sha256": "935690ec0e75e96432aab8f422bccddf2ee45183a9ce1670da84d78b675abfc6",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14838,
+          "framed_input_tokens": 14997,
+          "query_tokens": 147,
+          "structural_representation_tokens": 29554,
+          "total_with_reserve": 15253
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15021,
+          "framed_input_tokens": 15174,
+          "query_tokens": 150,
+          "structural_representation_tokens": 29737,
+          "total_with_reserve": 15430
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-2185648301276956086",
+      "shard": 6,
+      "ordinal": 534,
+      "article": "en.wikipedia.org:Indo-Pakistani War of 1971",
+      "original_visible_sha256": "f2867c2caf75dd579e8d73274e0f8b90ce134259a3768e12f287aa573b7f9313",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 32111,
+          "framed_input_tokens": 32268,
+          "query_tokens": 145,
+          "structural_representation_tokens": 41823,
+          "total_with_reserve": 32524
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 32144,
+          "framed_input_tokens": 32296,
+          "query_tokens": 149,
+          "structural_representation_tokens": 41856,
+          "total_with_reserve": 32552
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-2566265789668921137",
+      "shard": 6,
+      "ordinal": 543,
+      "article": "en.wikipedia.org:Romanticism",
+      "original_visible_sha256": "9b6661e1705d0dd6bcf02f7f346baa5c5413366cba7fb2c3b43df70a31199a4f",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 30174,
+          "framed_input_tokens": 30327,
+          "query_tokens": 141,
+          "structural_representation_tokens": 39504,
+          "total_with_reserve": 30583
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 29832,
+          "framed_input_tokens": 29979,
+          "query_tokens": 144,
+          "structural_representation_tokens": 39162,
+          "total_with_reserve": 30235
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "-8160637999448921796",
+      "shard": 6,
+      "ordinal": 599,
+      "article": "en.wikipedia.org:Cuban Missile Crisis",
+      "original_visible_sha256": "54e675e57b2a8c7262319503f9d1824108707075454096558b11d48b5494e6a1",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31358,
+          "framed_input_tokens": 31513,
+          "query_tokens": 143,
+          "structural_representation_tokens": 41650,
+          "total_with_reserve": 31769
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31168,
+          "framed_input_tokens": 31315,
+          "query_tokens": 144,
+          "structural_representation_tokens": 41460,
+          "total_with_reserve": 31571
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "-4723713582700509339",
+      "shard": 6,
+      "ordinal": 618,
+      "article": "en.wikipedia.org:List of cities proper by population",
+      "original_visible_sha256": "8c33f5c7b2c63016f3afc4a559d5ef0e92ee8ab58069a0de27393b8113e12242",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15991,
+          "framed_input_tokens": 16143,
+          "query_tokens": 140,
+          "structural_representation_tokens": 23427,
+          "total_with_reserve": 16399
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15694,
+          "framed_input_tokens": 15840,
+          "query_tokens": 143,
+          "structural_representation_tokens": 23130,
+          "total_with_reserve": 16096
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-2845496538467740740",
+      "shard": 6,
+      "ordinal": 710,
+      "article": "en.wikipedia.org:English Channel",
+      "original_visible_sha256": "c1cb19425bd92663eb3a4d81d01ee10a3e923bed6b484959a42a87f22b6980c8",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15070,
+          "framed_input_tokens": 15223,
+          "query_tokens": 141,
+          "structural_representation_tokens": 21282,
+          "total_with_reserve": 15479
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14889,
+          "framed_input_tokens": 15036,
+          "query_tokens": 144,
+          "structural_representation_tokens": 21101,
+          "total_with_reserve": 15292
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "7475061672965272250",
+      "shard": 6,
+      "ordinal": 718,
+      "article": "en.wikipedia.org:Berlin Wall",
+      "original_visible_sha256": "73f30db004c021df9eb0fbf634acd4a868daa390cf008af711f04fd88142cb24",
+      "budgets": [
+        "32768"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31807,
+          "framed_input_tokens": 31967,
+          "query_tokens": 148,
+          "structural_representation_tokens": 44195,
+          "total_with_reserve": 32223
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 31401,
+          "framed_input_tokens": 31554,
+          "query_tokens": 150,
+          "structural_representation_tokens": 43789,
+          "total_with_reserve": 31810
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "3147582058343113742",
+      "shard": 6,
+      "ordinal": 754,
+      "article": "en.wikipedia.org:Pacific Ocean",
+      "original_visible_sha256": "44d5c729698efbd822535e68653720e02f1c835dc6819045a53d4ac6c4825a2b",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15636,
+          "framed_input_tokens": 15791,
+          "query_tokens": 143,
+          "structural_representation_tokens": 27170,
+          "total_with_reserve": 16047
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15335,
+          "framed_input_tokens": 15484,
+          "query_tokens": 146,
+          "structural_representation_tokens": 26869,
+          "total_with_reserve": 15740
+        }
+      },
+      "certified_short_annotation_count": 2
+    },
+    {
+      "id": "422507927579350549",
+      "shard": 6,
+      "ordinal": 835,
+      "article": "en.wikipedia.org:Cuba\u2013United States relations",
+      "original_visible_sha256": "1785556c0284d477771f4f8d74061d697e84e2c2337b164592d17f85b11d2db1",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14530,
+          "framed_input_tokens": 14684,
+          "query_tokens": 142,
+          "structural_representation_tokens": 20128,
+          "total_with_reserve": 14940
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14544,
+          "framed_input_tokens": 14692,
+          "query_tokens": 145,
+          "structural_representation_tokens": 20142,
+          "total_with_reserve": 14948
+        }
+      },
+      "certified_short_annotation_count": 3
+    },
+    {
+      "id": "6403936039868410763",
+      "shard": 6,
+      "ordinal": 856,
+      "article": "en.wikipedia.org:Teenage Mutant Ninja Turtles",
+      "original_visible_sha256": "9efc5972ad8f88a609726bd6a628bcfc8d0ecfd7c239e010348848276a415bc4",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14706,
+          "framed_input_tokens": 14858,
+          "query_tokens": 140,
+          "structural_representation_tokens": 18540,
+          "total_with_reserve": 15114
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 14763,
+          "framed_input_tokens": 14911,
+          "query_tokens": 145,
+          "structural_representation_tokens": 18597,
+          "total_with_reserve": 15167
+        }
+      },
+      "certified_short_annotation_count": 4
+    },
+    {
+      "id": "-9039792036843684255",
+      "shard": 6,
+      "ordinal": 875,
+      "article": "en.wikipedia.org:Disputed status of Gibraltar",
+      "original_visible_sha256": "2fed9c3714137420781489b15f42150a75de2942db144130529692245e2f3de3",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15263,
+          "framed_input_tokens": 15420,
+          "query_tokens": 145,
+          "structural_representation_tokens": 21027,
+          "total_with_reserve": 15676
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15266,
+          "framed_input_tokens": 15417,
+          "query_tokens": 148,
+          "structural_representation_tokens": 21030,
+          "total_with_reserve": 15673
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "6203839542590166972",
+      "shard": 6,
+      "ordinal": 886,
+      "article": "en.wikipedia.org:John Calipari",
+      "original_visible_sha256": "fe6c8e947932e6ef96496dbfe627df176ff25469c60241f39b527981eda4263f",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15213,
+          "framed_input_tokens": 15368,
+          "query_tokens": 143,
+          "structural_representation_tokens": 26054,
+          "total_with_reserve": 15624
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15263,
+          "framed_input_tokens": 15411,
+          "query_tokens": 145,
+          "structural_representation_tokens": 26104,
+          "total_with_reserve": 15667
+        }
+      },
+      "certified_short_annotation_count": 5
+    },
+    {
+      "id": "-4649146182478016322",
+      "shard": 6,
+      "ordinal": 1011,
+      "article": "en.wikipedia.org:Virgin Australia",
+      "original_visible_sha256": "8dc7f5c572ed15151187f955159234313643c08e41254d91c11c7439ccad8b88",
+      "budgets": [
+        "16384"
+      ],
+      "lengths": {
+        "source": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15650,
+          "framed_input_tokens": 15807,
+          "query_tokens": 145,
+          "structural_representation_tokens": 23448,
+          "total_with_reserve": 16063
+        },
+        "target": {
+          "complex_nfc_boundary_metadata": false,
+          "document_tokens": 15793,
+          "framed_input_tokens": 15946,
+          "query_tokens": 150,
+          "structural_representation_tokens": 23591,
+          "total_with_reserve": 16202
+        }
+      },
+      "certified_short_annotation_count": 4
+    }
+  ],
+  "pilot_ids": [
+    "-5501481664893105662",
+    "8594030243394572667",
+    "-716176363900512091",
+    "-5593761806871287545",
+    "4245798066923223457",
+    "2074579308847994444",
+    "-8933412450413754846",
+    "6305527419840358524",
+    "-774521643378360615",
+    "-4418682909598136345",
+    "-4809486218828226485",
+    "-331751834641431619",
+    "-9176609205043531937",
+    "1318031841813121387",
+    "-9162050415301085820",
+    "1474401183034409997",
+    "-8526247506624400769",
+    "5668950355459073907",
+    "-873107511766305306",
+    "-58163792752112756",
+    "5811808667266300319",
+    "3449201878082711249",
+    "-6482446475869649556",
+    "-2812597164906272385",
+    "-366699919824131906",
+    "-3576303950778028254",
+    "4012917101190794967",
+    "-6639724600997668931",
+    "5537254681877187953",
+    "6309445075358131629",
+    "-3070739369942324047",
+    "620911905491939497",
+    "2933966366723351195",
+    "6669778795402108948",
+    "-4158472847359029373",
+    "-31510999629465524",
+    "-4010989755915770831",
+    "-5121174844326469284",
+    "-8809395479038524710",
+    "-4135209844918483842",
+    "-2735096849453555611",
+    "5487540490957673313",
+    "6230352510064329328",
+    "7747650527256300808",
+    "8654444840445750317",
+    "284176662335011397",
+    "5543510584551366341",
+    "945149904239230970",
+    "455111601534619528",
+    "-2919421084803245578",
+    "6872093854408039409",
+    "-8022345911863395279",
+    "9189219849842053815",
+    "-5491608596844802544",
+    "-7006867114426353780",
+    "1065612251914840415",
+    "4132923601401091522",
+    "8445480979399089918",
+    "-8421837185198296153",
+    "4258647591080003263",
+    "-5030627395823073058",
+    "6009212502620981150",
+    "-5519997253326788449",
+    "2020682570490858816",
+    "8714147371641163335",
+    "8844619839870903",
+    "-1626541047372980132",
+    "-8689882154192587302",
+    "-7083760390912263713",
+    "-3356189336722180203",
+    "1771297210135244571",
+    "8648375791404350720",
+    "-2526808060075032872",
+    "-693847391395525804",
+    "-6282170823742939958",
+    "4019335299699332844",
+    "8852834747561852791",
+    "-1727812138808444201",
+    "7836637816057184819",
+    "6603817788688282552",
+    "5267267408295554461",
+    "3381652645017372267",
+    "8095779539186493860",
+    "-1003552412210538439",
+    "7406110259116622244",
+    "-1739221498934438491",
+    "3139540629453277852",
+    "5698192972791259960",
+    "4989141810567668595",
+    "-2685189347357661450",
+    "-507393196484821237",
+    "1718264441423912863",
+    "-7125611539868070087",
+    "-6244540977142172176",
+    "-435045979542112632",
+    "-4303763852930959248",
+    "-1580637763990313083",
+    "-8153368396899020971",
+    "2050494547350069490",
+    "-1999816588879001228",
+    "-2976262139241480610",
+    "-2731385726429308261",
+    "-1043054449143427368",
+    "4015737181218646838",
+    "7165584361596920907",
+    "2776741854318333179",
+    "-7518405190999038417",
+    "-8411583589767613435",
+    "2250287637204070652",
+    "7520402739582397133",
+    "-6324374377150128718",
+    "-510907719981675661",
+    "-7198839892825072919",
+    "-4042391161693864280",
+    "7075883609611320157",
+    "7598777188623034272",
+    "-1368201692760033173",
+    "2089267786277560080",
+    "8932885154379264842",
+    "-7058917882890501615",
+    "-8700049931490020220",
+    "3196153695189700947",
+    "-5599477228666844910",
+    "-820559247207449163",
+    "-1493479660388418305",
+    "-4366283268910846199",
+    "-1317942101497986450",
+    "-2751908283042856030",
+    "-1249225186915472939",
+    "-4094761539773366482",
+    "5639549384591145661",
+    "5478391725045473537",
+    "-845643279910105469",
+    "3252207587523180514",
+    "-8133423874200851061",
+    "-7056162851274193546",
+    "2936806557797920433",
+    "6846033307763104224",
+    "-4461715972466118888",
+    "-7155063525359960751",
+    "-7438513259629345624",
+    "2129315990503064870",
+    "-5175096769860504904",
+    "-6395173319686310941",
+    "-1425049791898563664",
+    "-7977246984456989853",
+    "6561686431734633347",
+    "-6638858301927955236",
+    "-5629249741177154552",
+    "353421942758169811",
+    "-6527435323610554839",
+    "8761534532663338953",
+    "-4181267513598569206",
+    "-1464218253776053027",
+    "5783164682986114581",
+    "2057977686951937626",
+    "-1553940423580775954",
+    "2444026240819891708",
+    "-2905696611778901658",
+    "-8762144002773697012",
+    "3583774855116605581",
+    "4145408349385326530",
+    "6836958741957097999",
+    "-2622805360660993548",
+    "3394342679382237403",
+    "-8682413440200117288",
+    "-8587785403676191850",
+    "-2673002674783854356",
+    "5328438809332726480",
+    "-8206924862280693153",
+    "6221127540147626637",
+    "-7223601253318877532",
+    "-4613603971460615511",
+    "7206245989456268244",
+    "-7036457599126543540",
+    "-7581059872074630037",
+    "-4323031873195553996",
+    "-2557364123122254640",
+    "-7594272775521933661",
+    "2186635546724071017",
+    "-81332177555374336",
+    "-764433284077787888",
+    "8978236066301751426",
+    "2727227527741721150",
+    "8251044183838767734",
+    "-3368508014147652812",
+    "-6304430029457503294",
+    "310991986409412829",
+    "-4028450490988007336",
+    "-5251616176114525953",
+    "-7491187190913609813",
+    "-1269782770411563570",
+    "2277287522315446741",
+    "-2819116858796942716",
+    "7882691903232616365",
+    "-2276617264023069381",
+    "-2299032111357353348",
+    "3314372888341410790",
+    "-2768248554730702231",
+    "8100720230590583039"
+  ]
+}

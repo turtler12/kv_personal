@@ -1,0 +1,24 @@
+{
+  "stage": "running",
+  "supervisor_pid": 81035,
+  "command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/worker.py",
+    "gpu",
+    "--bindings",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/gpu-bindings.json",
+    "--bindings-sha256",
+    "c0e0896ebf55665827c9cd889ff987c1e2151f8778bd46e07e8fd931bc6d7095",
+    "--protocol-sha256",
+    "6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931",
+    "--output",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/result"
+  ],
+  "mode": "gpu",
+  "hard_wall_seconds": 1800,
+  "max_group_rss_bytes": 68719476736,
+  "started": 1791965188.9762726,
+  "worker_pid": 81036,
+  "worker_pgid": 81036
+}

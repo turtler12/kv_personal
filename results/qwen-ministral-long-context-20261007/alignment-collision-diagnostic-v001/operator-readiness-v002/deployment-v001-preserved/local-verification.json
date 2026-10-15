@@ -1,0 +1,30 @@
+{
+  "status": "local-verified-packaged-awaiting-remote-preflight",
+  "created_at": "2026-10-14T18:23:55.869388+00:00",
+  "operator_sha256": "767ec2c9bca3402e1a3fd9bc31afd068f7ede265c78bf706d921bac3a8b4eaac",
+  "operator_test_sha256": "08b63ae4ff7913469b26f389385f140b24a62a57eeefa4c5850ef1c3bcc1184f",
+  "checks": {
+    "pytest": "27 passed in 0.23s",
+    "py_compile": "passed",
+    "ast_parse": "passed",
+    "git_diff_check": "passed",
+    "real_extracted_entry_help": "passed from final immutable archive via Python -S subprocess",
+    "compact_progress": "24 detailed fake core metrics retain position arrays only in hash-bound per-case metrics; final progress <30KB; integrity and per-arm exact/ended/token_ids preserved",
+    "ruff": "All checks passed!"
+  },
+  "limits": {
+    "cpu_seconds": 600,
+    "cpu_group_rss_bytes": 8589934592,
+    "gpu_seconds": 1800,
+    "gpu_group_rss_bytes": 68719476736,
+    "per_device_peak_allocated_bytes": 69793218560,
+    "retained_panel_artifact_bytes": 17179869184
+  },
+  "package_produced": true,
+  "remote_commands_run": false,
+  "gpu_execution_run": false,
+  "pending": [
+    "Production tokenizers/assets and real resource feasibility require bounded remote preflight/admission owned by leader"
+  ],
+  "core_sha256": "a0030197e048c6c07077461bc028d9b7be30042e056b1cae1952869e879e4e8a"
+}

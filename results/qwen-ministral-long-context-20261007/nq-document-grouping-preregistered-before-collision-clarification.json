@@ -1,0 +1,10 @@
+{
+  "time": "2026-10-14T07:14:20.854245+00:00",
+  "design_file": "NQ-DOCUMENT-GROUPING-PLAN.md",
+  "design_sha256": "9ea3ea500617cb6345fb2c590b0db325c8535d451e9300ab74d2c821f23b8f93",
+  "nq_model_outcomes_read": false,
+  "new_grouping_counts_observed": false,
+  "corpus_run_started": false,
+  "strict_support_primary_only": true,
+  "scientific_gates_changed": false
+}

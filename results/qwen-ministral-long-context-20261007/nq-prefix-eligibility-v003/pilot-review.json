@@ -1,0 +1,61 @@
+{
+  "at": "2026-10-14T05:56:20.073885+00:00",
+  "resume_approved": true,
+  "pilot_attempt": "pilot-20261014T053136784589Z",
+  "pilot_supervisor_returncode": 0,
+  "pilot_supervisor_sha256": "e68317679f018e0aa2b35ef1f6c8505c1c46b7a92c688fa30a24a5aa6767c84d",
+  "files": {
+    "audit_full_documents.py": "f33b14dac5a387869a72d93732ffbf25951783b334cf03689b79dde5d90a89f2",
+    "audit_prefixes.py": "a070e28bcad7741fed67007d387ba1d26b8970db25edfc2338cad76018e49bc8",
+    "hf-pinned-dev-object-manifest.json": "d3dbbe039c43f210d6b73b7d14264bfb8edf137a34a23e592a117ab07752c5eb",
+    "NQ-FIXED-PREFIX-FEASIBILITY-PLAN.md": "b610a23a9d6a3c3b6708c253061c8af666571cee49a25a8aab426d68a385483b",
+    "nq-fixed-prefix-feasibility-preregistered.json": "92a698095d13b190d0fd58e6dbfc6fa16411e74aaac01fb2748a8e55cd940a16",
+    "PILOT-DOCUMENT-RESERVATION.json": "580f93a4dd6e782441fd338092823e91fd0aff540273d2dbb44581cc29a110cb",
+    "prior-input-failures.json": "06d58de4eb2a9e77761ca319e9fd30cc9498803b48f2e05a91d2717a9a73590a",
+    "cpu_supervisor.py": "67199c2f297816b8d9f6cd2c96614f88da5e442587796e4f62745b03b618bbde",
+    "lily_cpu_operator.py": "af233634d40bfde71bc40b4738d77885ece40631ed750556e195daf4a7f17b6b"
+  },
+  "work_files_sha256": {
+    "terminal-status.json": "48b55c3467658db2d4c89af3ca565f2dfcb2028e77e6422669409ab975e305a1",
+    "audit-policy.json": "fc306bf3482f8dd5188d7b39aed58a607504069907c0a1a3f478b952a3ed3d69",
+    "prefix-feasibility.json": "881251b97854dcd9f7bd8524cfb015c64c467d79db8839d78533729f7c66860a",
+    "dataset-object-manifest.json": "e310dac77d0aeb5c7e3dd5de0779c83ed04adc95be2900090040ebce718485c2"
+  },
+  "policy_sha256": "fc306bf3482f8dd5188d7b39aed58a607504069907c0a1a3f478b952a3ed3d69",
+  "pilot_records": 200,
+  "record_integrity_errors": 0,
+  "downloaded_bytes": 0,
+  "active_seconds": 43.28341018001083,
+  "integration_prefix_variants_verified": 400,
+  "integration_evidence_sha256": "84c5d99cc4fc6f495610dacf0bf5bff0c4da0669e1e072c2ad78bcee93d3f79e",
+  "provisional_cluster_counts": {
+    "strict_support": {
+      "16384": 15,
+      "32768": 4
+    },
+    "strict_short": {
+      "16384": 16,
+      "32768": 4
+    },
+    "two_supported_annotations": {
+      "16384": 15,
+      "32768": 4
+    },
+    "two_short_annotations": {
+      "16384": 16,
+      "32768": 4
+    }
+  },
+  "review_findings": [
+    "Both exact tokenizer frames plus256reserve fit on400variants",
+    "Alloriginal200source rows remainreservedforDEV; nofinalallocationmade",
+    "No newinputerrors; priorsevenledgerunchanged",
+    "CPUonly;allsevenpublicLFSobjectsrehashed;zerodownload",
+    "No cohortselected; fullmetadataaudit neededbeforecapacityclaim"
+  ],
+  "local_review_attempt_note": "Initial review builder referenced status-config.expected, absent from status payload; repaired to use exact pilot launch config and independently checked file bytes. No remote review or fullscan was started by the failed local builder.",
+  "scientific_gates_changed": false,
+  "model_outcomes_seen": false,
+  "final_split_created": false,
+  "next": "Explicit bounded fullmetadata scan resuming samecursor/policy/cumulativebudget."
+}

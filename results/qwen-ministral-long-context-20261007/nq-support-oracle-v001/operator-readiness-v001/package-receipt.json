@@ -1,0 +1,42 @@
+{
+  "archive": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-support-oracle-v001/operator-readiness-v001/nq-support-oracle-cpu-v001-deployment-v001.tar",
+  "archive_sha256": "0a0aedff30119a39124409386cc6f30c4ae3e1bad42ee57b35b3d33e0fd63393",
+  "deployment_sha256": "400a70576ce2c8e38afa876e7a0f2e7857970bf3edb17dca409ac651f408cbc8",
+  "manifest": {
+    "version": "nq-support-oracle-cpu-v001-deployment-v001",
+    "host": "ubuntu@68.209.73.165",
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-support-oracle-cpu-v001-deployment-v001",
+    "files": {
+      "nq-support-oracle-v001/support_oracle.py": "985a5e8f4cab6030bb047c2d6d050ad97df64a5fffb1aad1c6e140c9cc485b12",
+      "NQ-SUPPORT-ORACLE-NEXT-STEP.md": "f7416fcc7985d1144649e71d884693fa7c5b51cc8aeee0b08b22bd38d63bcb68",
+      "NQ-PROMPT-V002-DEVELOPMENT-PLAN.md": "80c568af6a0180111dc38f172fcaaa17352d5555cefe7dffa26f4a62a08fb27a",
+      "nq-native-candidate-v001/contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+      "nq-native-candidate-v001/harness.py": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+      "nq-native-prompt-v002/prompt.txt": "e91bac9fd81af03f617555b814520e46221037dcd8613fdfd5b21d7da72c3cd9",
+      "operate_oracle_cpu_lily.py": "8e4e82add54d5e3fc8c9e4473e959f9e988e757b1f42c357bbe4f75ee4e74c32"
+    },
+    "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+    "native_operator_sha256": "536752d46f51f3ec04d07c1f96b47f85b3001eb02e74b4495254183579fbfbbb",
+    "scope": {
+      "gold_assisted": true,
+      "benchmark_eligible": false,
+      "training_eligible": false,
+      "headroom_certification_eligible": false,
+      "final_eligible": false,
+      "transfer_success": false,
+      "original_budget_is_provenance_only": true,
+      "long_context_benchmark": false,
+      "selection_uses_model_outcomes": false,
+      "original_gates_changed": false,
+      "cases_dropped": false
+    },
+    "binding_path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+    "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+    "limits": {
+      "cpu-preflight": [
+        600,
+        8589934592
+      ]
+    }
+  }
+}

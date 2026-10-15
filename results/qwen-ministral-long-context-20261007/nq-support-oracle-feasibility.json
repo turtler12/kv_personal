@@ -1,0 +1,74 @@
+{
+  "created_at": "2026-10-14T18:52:06.426238+00:00",
+  "evidence_source": "Independent read-only next_mapper_diagnostic review of local DEV48",
+  "manifest": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-export-v001/evidence-dev48-20261014T080046446458Z/bundle/manifest.json",
+  "manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "cpu_feasible": true,
+  "cases_verified": 48,
+  "model_token_lengths_verified": false,
+  "preregistered": false,
+  "gpu_admitted": false,
+  "final_accessed": false,
+  "selection_uses_model_outcomes": false,
+  "annotation_counts": {
+    "total": 240,
+    "positive_extractive": 187,
+    "short_spans": 243,
+    "multi_span_positive_annotations": 32,
+    "cases_with_multiple_long_support_regions": 22
+  },
+  "source_schema": {
+    "support_annotations": "audited_prefix_metadata.retention.annotations[] joined by annotation_id",
+    "positive": "positive_extractive",
+    "long_support_span": "long_support.retained_char_span",
+    "short_span": "short_spans[].retained_char_span",
+    "original_nq_spans": "all_original_annotations[].short_answers[]: start_token, end_token, start_byte, end_byte",
+    "sidecar": "retained_token_to_character"
+  },
+  "excerpt_lengths_by_original_budget": {
+    "16384": {
+      "cases": 24,
+      "characters": {
+        "min": 240,
+        "median": 3125,
+        "max": 36445
+      },
+      "visible_nq_tokens": {
+        "min": 49,
+        "median": 585,
+        "max": 6808
+      },
+      "median_character_fraction": 0.047
+    },
+    "32768": {
+      "cases": 24,
+      "characters": {
+        "min": 240,
+        "median": 1978.5,
+        "max": 45393
+      },
+      "visible_nq_tokens": {
+        "min": 49,
+        "median": 389.5,
+        "max": 8208
+      },
+      "median_character_fraction": 0.017
+    }
+  },
+  "checks": {
+    "all_48_excerpt_derivations_feasible": true,
+    "all_243_short_span_endpoints_unambiguous": true,
+    "all_243_short_span_endpoints_match_original_sidecar": true,
+    "positive_long_supports_crossing_removed_html_or_projection_ambiguous": 187
+  },
+  "limitations": [
+    "Visible NQ token counts are not model tokenizer lengths; exact tokenizer fit remains unverified.",
+    "All 187 positive long supports cross removed HTML/projection ambiguities. Visible contiguous excerpts are feasible; recovery of original HTML/table structure is not certified.",
+    "This is a gold-assisted DEV proposal, not a preregistered experiment, benchmark adoption, headroom certificate, training input, FINAL input, or transfer success."
+  ],
+  "required_transform": [
+    "Keep the full original token-index sidecar length; set positions outside the excerpt to absent and shift retained character offsets.",
+    "Preserve all annotations, alternative short-span sets, duplicates, overlaps, and annotations without short answers.",
+    "Recompute quote occurrence indices within each excerpt and verify every gold span set through the unchanged adapter/scorer on CPU."
+  ]
+}

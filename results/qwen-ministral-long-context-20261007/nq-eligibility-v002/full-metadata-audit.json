@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-14T05:13:58.336589+00:00",
+  "snapshot": "lily-status-20261014T044642138155Z.json",
+  "snapshot_sha256": "c345cb26d8fad5c15e7ff9a37abe8ef021db3928f0b89dae4cd3b2dd6ca15ae9",
+  "work_files_sha256": {
+    "terminal-status.json": "a9c889b9a70b72caeda290fcafa0e1d21415d7d6c70745185d596444151ad14f",
+    "audit-policy.json": "76c04b2dc7d5f855297173437af5902c800320f6c68963c58db1bf2225dbac1d",
+    "dev-full-document-eligibility.json": "5d1f8ec3bd54fb2c6e84781f02abdbc0c28f26b7d8de108553878854de149828",
+    "dataset-object-manifest.json": "46c2b0e2e05bf433c1ca0d352cf8587106015b791dd559c897a49d44615ec21b"
+  },
+  "completed_records": 7830,
+  "input_integrity_errors": 7,
+  "provisional_unique_document_clusters": {
+    "16384": 79,
+    "32768": 33
+  },
+  "minimum_final_documents_per_budget": 64,
+  "whole_document_candidate_can_meet_32k_gate": false,
+  "optimistic_32k_upper_bound_if_all_seven_errors_recover": 40,
+  "pilot_clusters_reserved_for_development": true,
+  "disjointness_certified": false,
+  "near_duplicate_review_pending": true,
+  "scoring_adapter_ready": false,
+  "model_outcomes_seen": false,
+  "scientific_success": false,
+  "thresholds_changed": false,
+  "original7verified_objects_bytes": 1337126358,
+  "new_download_bytes": 0,
+  "cumulative_active_seconds": 1348.9829661841504,
+  "next": "Preserve whole-document infeasibility. Inspect remaining seven input failures; independently preregister a deterministic fixed-prefix metadata feasibility audit before any NQ model outcomes. Do not lower final64/headroom15pp/mapped90%native gates."
+}

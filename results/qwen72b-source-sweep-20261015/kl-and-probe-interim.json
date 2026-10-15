@@ -17,6 +17,12 @@
    "final_kl": 0.2662,
    "best_step": 159,
    "stopped_early": false
+  },
+  "q25-14B": {
+   "base_kl": 3.1358,
+   "final_kl": 0.2375,
+   "best_step": 135,
+   "stopped_early": true
   }
  },
  "kl_ladder_median": {
@@ -79,5 +85,32 @@
   "arc (short, FULL-prompt transfer): 1.5B .240 (chance .25!) vs 7B .673 -- full-prompt mapped-cache decoding collapses for the 2-KV-head 1.5B source; 7B keeps 70%.",
   "KL ordering (7B < 1.5B at all lengths) does NOT predict eval ordering on contractnli. Confirms the probe tier was necessary.",
   "Pattern: transfer helps where the doc is long and B's qonly floor is low (contractnli), struggles where A alone is already strong (quality for 7B) or the whole prompt must survive the map (arc)."
- ]
+ ],
+ "ttft_p50_ms": {
+  "q25-1.5B": {
+   "4096": {
+    "native": 1031,
+    "transfer": 413,
+    "speedup": 2.5
+   },
+   "32768": {
+    "native": 12180,
+    "transfer": 900,
+    "speedup": 13.54
+   }
+  },
+  "q25-7B": {
+   "4096": {
+    "native": 1033,
+    "transfer": 482,
+    "speedup": 2.14
+   },
+   "32768": {
+    "native": 12171,
+    "transfer": 1975,
+    "speedup": 6.16
+   }
+  },
+  "protocol": "tools/ttft_bench.py: end-to-end (A prefill + map + B 1-token decode) vs B native prefill+1tok, same 3xH100 B instance, p50 of 10 reps after 3 warmups"
+ }
 }

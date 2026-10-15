@@ -1,0 +1,61 @@
+{
+  "checked_at": "2026-10-14T09:41:20.265590+00:00",
+  "status": "cpu_recovery_completion_verified",
+  "independent_cpu_completion_review_passed": true,
+  "operator_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/operate_native_lily.py",
+  "operator_sha256": "536752d46f51f3ec04d07c1f96b47f85b3001eb02e74b4495254183579fbfbbb",
+  "package_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport-recovery-v002/native-bundle.tar",
+  "package_sha256": "ca782ce50bbcb681be491fc80874c746e3b62d197ba65b13a09ebe0949ea8615",
+  "deployment_path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/deployment.json",
+  "deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "binding_path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/cpu-bindings.json",
+  "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "cpu_directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z",
+  "cpu_preflight_path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z/result/cpu-preflight.json",
+  "cpu_preflight_sha256": "262626bba59f837d405176e1f4f5a74ddb31d187bbdfc22d567a2c1e8bd5ddaf",
+  "local_cpu_preflight_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport-recovery-v002/status-20261014T082640666614Z/result/cpu-preflight.json",
+  "manifest_sha256": "1e576e92113b371ef817b0408d968ceb84f463e1e4a412a5153261ff7148e112",
+  "plan_sha256": "b704c456ad1bb1880017a3b41060545f209bfb14df17a8d201d9c8115e61a431",
+  "case_counts": {
+    "16384": 24,
+    "32768": 24
+  },
+  "all48_case_ids_prefix_sidecar_and_audited_totals_match": true,
+  "all48_token_stream_hashes_present": true,
+  "tokenizer_identity": {
+    "source_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "target_original_name_or_path": "",
+    "target_certified_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+    "target_loaded_file": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85/tekken.json",
+    "target_loaded_file_sha256": "e29d19ea32eb7e26e6c0572d57cb7f9eca0f4420e0e0fe6ae1cf3be94da1c0d6",
+    "metadata_only_annotation": true
+  },
+  "cuda_initialized": false,
+  "models_loaded": false,
+  "source_weights_loaded": false,
+  "all_collected_hashes_verified": true,
+  "old_v001_payload_intents_and_failure_receipts_unchanged": true,
+  "old_v001_hashes": {
+    "nq-native-operator-v001/deployment.json": "f3bcb22c2fbf5440fd0f2fdb3d6b63b3d6c8ffde13cf4f324716ed331ca25b1c",
+    "nq-native-operator-v001/operate_native_lily.py": "5117327cbf68524275aad69a72eadc4e38b788d02050b6c04962fc64c79bfa33",
+    "nq-native-operator-v001-bind-intent.json": "572a4b16238814c5617809ea6568067fc802e776c650c05c9ce6ac33db9f5066",
+    "nq-native-candidate-v001-cpu-preflight-intent.json": "4c1c814bbafeec5abfb2a5ef84f9c56d0dcc9a92b67a306f90767b13a9ca1a75",
+    "runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z/supervisor-status.json": "19820aed6692928785dab896a710d13f1798da005d5a658fc838029415197585",
+    "runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z/result/worker-receipt.json": "9e29acbe07392427dc2fdeed795dbc61eb53b6100d273d52eb328c58c9b7d82c"
+  },
+  "supervisor_returncode": 0,
+  "elapsed_seconds": 69.41429107706062,
+  "peak_group_rss_bytes": 1154248704,
+  "no_native_or_gradient_operator_processes_at_final_inspection": true,
+  "gpu_action_performed": false,
+  "scientific_success_claimed": false,
+  "tests": {
+    "operator": 51,
+    "combined": 138
+  },
+  "transport_sha256": "56cc4410a08364b0cfa904608ad6efe8d3826c0fb3d431618718dafe64c60756",
+  "limitations": [
+    "CPU-only asset/tokenizer prerequisite; no model generation or scientific quality outcome.",
+    "GPU admission and subsequent native quality review remain parent-owned."
+  ]
+}

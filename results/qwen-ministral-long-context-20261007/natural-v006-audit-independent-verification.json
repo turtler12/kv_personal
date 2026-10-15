@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-14T03:48:01.937768+00:00",
+  "superseded": "natural-v006-native-headroom-audit-initial-forward-count-draft.json",
+  "authoritative": "natural-v006-native-headroom-audit.json",
+  "reason": "Initial audit expected one forward per emitted token even on capped responses. Deployed FrozenLM.decode runs one additional unused decode forward after the64th non-EOS token. Updated audit uses len(forwards)=len(ids)+1 for nonterminated capped responses. No experiment output or scientific gate changed. All original EOS/greedy/numerical failures remain.",
+  "independent_reviewer": "qwen64_readiness",
+  "independent_numeric_and_integrity_review_agrees": true,
+  "authoritative_sha256": "811ac45b75ff8bd974fc14be13ac5fd59f671f5ac08767646ca7d6980ada2164"
+}

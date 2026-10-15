@@ -1,0 +1,400 @@
+{
+  "time": 1791944076.8654928,
+  "attempt": "train-v004-lily-20261014T021332782397Z",
+  "files": {
+    "status.json": {
+      "stage": "dev-step-00000",
+      "time": 1791944076.0609372,
+      "elapsed_seconds": 58.29886817932129,
+      "pid": 70976,
+      "completed": 23,
+      "total": 36,
+      "budget": 16384,
+      "case_id": "dev-b16384-composition-00010-A03E8917CF",
+      "exact": {
+        "native": true,
+        "mapped": false
+      }
+    },
+    "failure.json": null,
+    "manifest.json": {
+      "args": {
+        "phase": "train",
+        "root": "/home/ubuntu/qwen-ministral-long-context-20261007",
+        "output": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result",
+        "checkpoint": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/calibrate-v004-lily-20261014T021018512450Z/result/ridge.pt",
+        "natural_bundle": null,
+        "mode": "joint",
+        "rank": 64,
+        "seed": 20261016,
+        "chunk_size": 512,
+        "ridge": 0.01,
+        "calibration_cases": 60,
+        "sample_tokens": 512,
+        "steps": 128,
+        "learning_rate": 3e-06,
+        "evaluate_every": 32,
+        "dev_cases": 12,
+        "split": "dev",
+        "cases": 64,
+        "budgets": [
+          16384,
+          32768
+        ],
+        "training_budgets": [
+          16384,
+          32768
+        ],
+        "training_index_policy": "per-budget"
+      },
+      "source_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "target_revision": "62fe147ff09274aafff903249ac86f3e6c827a85",
+      "source_config": {
+        "vocab_size": 151936,
+        "max_position_embeddings": 40960,
+        "hidden_size": 4096,
+        "intermediate_size": 12288,
+        "num_hidden_layers": 36,
+        "num_attention_heads": 32,
+        "use_sliding_window": false,
+        "sliding_window": null,
+        "max_window_layers": 36,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "hidden_act": "silu",
+        "initializer_range": 0.02,
+        "rms_norm_eps": 1e-06,
+        "use_cache": true,
+        "attention_bias": false,
+        "attention_dropout": 0.0,
+        "layer_types": [
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention",
+          "full_attention"
+        ],
+        "pad_token_id": null,
+        "bos_token_id": 151643,
+        "eos_token_id": 151645,
+        "tie_word_embeddings": false,
+        "rope_parameters": {
+          "rope_theta": 1000000,
+          "rope_type": "default"
+        },
+        "return_dict": true,
+        "output_hidden_states": false,
+        "dtype": "bfloat16",
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "architectures": [
+          "Qwen3ForCausalLM"
+        ],
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "problem_type": null,
+        "_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+        "transformers_version": "5.0.0",
+        "model_type": "qwen3",
+        "output_attentions": false
+      },
+      "target_config": {
+        "image_token_index": 10,
+        "projector_hidden_act": "gelu",
+        "vision_feature_layer": -1,
+        "vision_config": {
+          "hidden_size": 1024,
+          "intermediate_size": 4096,
+          "num_hidden_layers": 24,
+          "num_attention_heads": 16,
+          "num_channels": 3,
+          "patch_size": 14,
+          "image_size": 1540,
+          "attention_dropout": 0.0,
+          "hidden_act": "silu",
+          "head_dim": 64,
+          "initializer_range": 0.02,
+          "rope_parameters": {
+            "rope_theta": 10000.0,
+            "rope_type": "default"
+          },
+          "return_dict": true,
+          "output_hidden_states": false,
+          "dtype": "bfloat16",
+          "chunk_size_feed_forward": 0,
+          "is_encoder_decoder": false,
+          "architectures": null,
+          "id2label": {
+            "0": "LABEL_0",
+            "1": "LABEL_1"
+          },
+          "label2id": {
+            "LABEL_0": 0,
+            "LABEL_1": 1
+          },
+          "problem_type": null,
+          "_name_or_path": "",
+          "model_type": "pixtral",
+          "output_attentions": false
+        },
+        "text_config": {
+          "vocab_size": 131072,
+          "max_position_embeddings": 262144,
+          "hidden_size": 5120,
+          "intermediate_size": 16384,
+          "num_hidden_layers": 40,
+          "num_attention_heads": 32,
+          "sliding_window": null,
+          "head_dim": 128,
+          "num_key_value_heads": 8,
+          "hidden_act": "silu",
+          "initializer_range": 0.02,
+          "rms_norm_eps": 1e-05,
+          "use_cache": true,
+          "attention_dropout": 0.0,
+          "rope_parameters": {
+            "beta_fast": 32.0,
+            "beta_slow": 1.0,
+            "factor": 16.0,
+            "llama_4_scaling_beta": 0.1,
+            "mscale": 1.0,
+            "mscale_all_dim": 1.0,
+            "original_max_position_embeddings": 16384,
+            "rope_theta": 1000000000.0,
+            "rope_type": "yarn",
+            "type": "yarn"
+          },
+          "pad_token_id": 11,
+          "bos_token_id": 1,
+          "eos_token_id": 2,
+          "tie_word_embeddings": false,
+          "return_dict": true,
+          "output_hidden_states": false,
+          "dtype": "bfloat16",
+          "chunk_size_feed_forward": 0,
+          "is_encoder_decoder": false,
+          "architectures": null,
+          "id2label": {
+            "0": "LABEL_0",
+            "1": "LABEL_1"
+          },
+          "label2id": {
+            "LABEL_0": 0,
+            "LABEL_1": 1
+          },
+          "problem_type": null,
+          "_name_or_path": "",
+          "model_type": "ministral3",
+          "output_attentions": false
+        },
+        "multimodal_projector_bias": false,
+        "spatial_merge_size": 2,
+        "tie_word_embeddings": true,
+        "return_dict": true,
+        "output_hidden_states": false,
+        "dtype": "bfloat16",
+        "chunk_size_feed_forward": 0,
+        "is_encoder_decoder": false,
+        "architectures": [
+          "Mistral3ForConditionalGeneration"
+        ],
+        "id2label": {
+          "0": "LABEL_0",
+          "1": "LABEL_1"
+        },
+        "label2id": {
+          "LABEL_0": 0,
+          "LABEL_1": 1
+        },
+        "problem_type": null,
+        "_name_or_path": "/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85",
+        "transformers_version": "5.0.0",
+        "model_type": "mistral3",
+        "output_attentions": false
+      },
+      "source_front": [
+        151644,
+        872,
+        198
+      ],
+      "source_back": [
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "target_front": [
+        1,
+        3
+      ],
+      "target_back": [
+        4
+      ],
+      "mapper_geometry": {
+        "source_layers": 36,
+        "target_layers": 40,
+        "source_width": 1024,
+        "target_width": 1024,
+        "rank": 64,
+        "offsets": [
+          -4,
+          0,
+          4
+        ]
+      },
+      "source_representation": "pre-key-normalization, pre-RoPE augmented K/V",
+      "receiver_context_prefill_in_translated_arm": false,
+      "visible_devices": "0,1",
+      "placement": {
+        "source": "cuda:0",
+        "translator": "cuda:0",
+        "receiver": "cuda:1"
+      },
+      "devices": [
+        {
+          "logical_index": 0,
+          "name": "NVIDIA H100 80GB HBM3",
+          "total_memory_bytes": 85017624576
+        },
+        {
+          "logical_index": 1,
+          "name": "NVIDIA H100 80GB HBM3",
+          "total_memory_bytes": 85017624576
+        }
+      ],
+      "peer_access_capable": true,
+      "transport": "local CUDA Tensor.to transfer; included in translation timing",
+      "dtype": {
+        "language_models": "bfloat16",
+        "mapper": "float32",
+        "transferred_kv": "bfloat16"
+      },
+      "torch": "2.9.1+cu128",
+      "loaded_checkpoint": {
+        "sha256": "380460731388a9f805e14dba31347104fe0b9c6819c91b1dc696dafdcfcec398",
+        "saved_mode": "affine",
+        "metadata": {
+          "step": 0
+        }
+      }
+    },
+    "native-smoke-summary.json": null,
+    "native-smoke-gate.json": null,
+    "ridge.json": null,
+    "ridge-fit.json": null,
+    "selection.json": null
+  },
+  "supervisor": {
+    "stage": "running",
+    "supervisor_pid": 70975,
+    "time": 1791944015.4365458,
+    "command": [
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+      "-u",
+      "-c",
+      "import json,sys,time\nfrom pathlib import Path\nimport experiment\nexperiment.SOURCE_PATH='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\noriginal_init=experiment.FrozenLM.__init__\ndef audited_init(self, model):\n    original_init(self, model)\n    row=dict(time=time.time(), device=str(self.device), training=self.wrapper.training,\n             trainable_parameters=sum(p.numel() for p in self.wrapper.parameters() if p.requires_grad),\n             total_parameters=sum(p.numel() for p in self.wrapper.parameters()))\n    with Path('/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/frozen-model-audit.jsonl').open('a') as stream: stream.write(json.dumps(row)+'\\n')\nexperiment.FrozenLM.__init__=audited_init\nexperiment.main(sys.argv[1:])\n",
+      "train",
+      "--root",
+      "/home/ubuntu/qwen-ministral-long-context-20261007",
+      "--output",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result",
+      "--seed",
+      "20261016",
+      "--chunk-size",
+      "512",
+      "--checkpoint",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/runs/calibrate-v004-lily-20261014T021018512450Z/result/ridge.pt",
+      "--mode",
+      "joint",
+      "--steps",
+      "128",
+      "--learning-rate",
+      "3e-6",
+      "--dev-cases",
+      "12",
+      "--evaluate-every",
+      "32",
+      "--training-budgets",
+      "16384",
+      "32768",
+      "--training-index-policy",
+      "per-budget"
+    ],
+    "lock_fds": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "child_pid": 70976
+  },
+  "processes": {
+    "70975": {
+      "command": "/usr/bin/python3 -u -c import fcntl,hashlib,json,os,stat,subprocess,sys,time,traceback\nfrom pathlib import Path\nHOST='ubuntu@68.209.73.165'\nARCHIVE_SHA='80aeda8d86608575ee0b9645b6d0fa6678dc47bea2eb16471c26b4c74fe4811a'\nSOURCE='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\nTARGET='/home/ubuntu/.cache/huggingface/hub/models--mistralai--Ministral-3-14B-Instruct-2512-BF16/snapshots/62fe147ff09274aafff903249ac86f3e6c827a85'\nUUIDS=['GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60', 'GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d']\nFILES={'experiment.py': '4c0198735b97aa9535a6d06ca0bfd64107dd04fa946c47a8328fc410aa167993', 'modeling.py': '2ed695dd932ba244f2c7253c54b40c6598cc3f38fd4c722edec64f1024862905', 'tokenization.py': 'b30cf9307a1b8139a11bd46a13200cffd1aa6a2b64d9740b1e91d9ffe8945677', 'chat_protocol.py': '5f71ecbf59d7b09620e7f8fa558331d4952ab37a4ab049395e675994647c03f7', 'data.py': '1380f4daed27b16178a97427b9cca4f2b59cee9b0db8d4b28c42e14dd0a2aaee', 'natural_data.py': '3e829632fd1f9def0edeb0dba6b8bdb56c3a787467a9e51e1e698e10f8e7159b', 'run_stage.py': 'a8a16dafb083479597526314bc3b0c702820f32024fbc41556f7772277b11670'}\ndef write_json(path, value, exclusive=False):\n    if exclusive:\n        with Path(path).open('x') as stream:\n            json.dump(value, stream, indent=2)\n            stream.flush()\n            os.fsync(stream.fileno())\n    else:\n        temp = Path(str(path) + '.tmp')\n        temp.write_text(json.dumps(value, indent=2))\n        temp.replace(path)\n\ndef supervise(root, attempt_dir, descriptors, command):\n    root, attempt_dir = Path(root), Path(attempt_dir)\n    status_path = attempt_dir / 'supervisor-status.json'\n    status = dict(stage='starting', supervisor_pid=os.getpid(), time=time.time(),\n                  command=command, lock_fds=descriptors)\n    write_json(status_path, status)\n    try:\n        env = dict(os.environ, CUDA_VISIBLE_DEVICES='0,1', HF_HUB_OFFLINE='1',\n                   TRANSFORMERS_OFFLINE='1', TOKENIZERS_PARALLELISM='false')\n        with (attempt_dir / 'worker.log').open('x') as log:\n            worker = subprocess.Popen(command, cwd=root / 'src-v004', env=env,\n                                      stdin=subprocess.DEVNULL, stdout=log,\n                                      stderr=subprocess.STDOUT, close_fds=True,\n                                      pass_fds=tuple(descriptors))\n            status.update(stage='running', child_pid=worker.pid, time=time.time())\n            write_json(status_path, status)\n            code = worker.wait()\n        status.update(stage='completed' if code == 0 else 'failed',\n                      returncode=code, time=time.time(), scientific_success=False)\n    except BaseException:\n        status.update(stage='failed', returncode=None, error=traceback.format_exc(), time=time.time())\n        raise\n    finally:\n        write_json(status_path, status)\n        for fd in descriptors:\n            os.close(fd)\n\nsupervise(sys.argv[1],sys.argv[2],json.loads(sys.argv[3]),json.loads(sys.argv[4]))\n /home/ubuntu/qwen-ministral-long-context-20261007 /home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z [3, 4, 5, 6] [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"-c\", \"import json,sys,time\\nfrom pathlib import Path\\nimport experiment\\nexperiment.SOURCE_PATH='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\\noriginal_init=experiment.FrozenLM.__init__\\ndef audited_init(self, model):\\n    original_init(self, model)\\n    row=dict(time=time.time(), device=str(self.device), training=self.wrapper.training,\\n             trainable_parameters=sum(p.numel() for p in self.wrapper.parameters() if p.requires_grad),\\n             total_parameters=sum(p.numel() for p in self.wrapper.parameters()))\\n    with Path('/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/frozen-model-audit.jsonl').open('a') as stream: stream.write(json.dumps(row)+'\\\\n')\\nexperiment.FrozenLM.__init__=audited_init\\nexperiment.main(sys.argv[1:])\\n\", \"train\", \"--root\", \"/home/ubuntu/qwen-ministral-long-context-20261007\", \"--output\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result\", \"--seed\", \"20261016\", \"--chunk-size\", \"512\", \"--checkpoint\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/calibrate-v004-lily-20261014T021018512450Z/result/ridge.pt\", \"--mode\", \"joint\", \"--steps\", \"128\", \"--learning-rate\", \"3e-6\", \"--dev-cases\", \"12\", \"--evaluate-every\", \"32\", \"--training-budgets\", \"16384\", \"32768\", \"--training-index-policy\", \"per-budget\"] ",
+      "status": [
+        "Name:\tpython3",
+        "Umask:\t0002",
+        "State:\tS (sleeping)"
+      ]
+    },
+    "70976": {
+      "command": "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python -u -c import json,sys,time\nfrom pathlib import Path\nimport experiment\nexperiment.SOURCE_PATH='/home/ubuntu/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218'\noriginal_init=experiment.FrozenLM.__init__\ndef audited_init(self, model):\n    original_init(self, model)\n    row=dict(time=time.time(), device=str(self.device), training=self.wrapper.training,\n             trainable_parameters=sum(p.numel() for p in self.wrapper.parameters() if p.requires_grad),\n             total_parameters=sum(p.numel() for p in self.wrapper.parameters()))\n    with Path('/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/frozen-model-audit.jsonl').open('a') as stream: stream.write(json.dumps(row)+'\\n')\nexperiment.FrozenLM.__init__=audited_init\nexperiment.main(sys.argv[1:])\n train --root /home/ubuntu/qwen-ministral-long-context-20261007 --output /home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result --seed 20261016 --chunk-size 512 --checkpoint /home/ubuntu/qwen-ministral-long-context-20261007/runs/calibrate-v004-lily-20261014T021018512450Z/result/ridge.pt --mode joint --steps 128 --learning-rate 3e-6 --dev-cases 12 --evaluate-every 32 --training-budgets 16384 32768 --training-index-policy per-budget ",
+      "status": [
+        "Name:\tpython",
+        "Umask:\t0002",
+        "State:\tR (running)"
+      ]
+    }
+  },
+  "rows": [],
+  "frozen_model_audit_raw": "{\"time\": 1791944026.8288267, \"device\": \"cuda:0\", \"training\": false, \"trainable_parameters\": 0, \"total_parameters\": 8190735360}\n{\"time\": 1791944026.8333583, \"device\": \"cuda:1\", \"training\": false, \"trainable_parameters\": 0, \"total_parameters\": 13945031680}\n",
+  "worker_log_tail": "odel.vision_tower.transformer.layers.23.feed_forward.gate_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 537.33it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]  \nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 584/585 [00:03<00:00, 537.33it/s, Materializing param=model.vision_tower.transformer.layers.23.feed_forward.up_proj.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 537.33it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]            \nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 537.33it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\nLoading weights: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 585/585 [00:03<00:00, 148.47it/s, Materializing param=model.vision_tower.transformer.layers.23.ffn_norm.weight]\nThe tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning\n{\"stage\": \"ready\"}\n{\"stage\": \"dev-step-00000\", \"completed\": 1, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00000-9A25FF07FC\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 2, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00001-5DC911E1BF\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 3, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00002-EB3CD3C570\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 4, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00003-4517866E66\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00000\", \"completed\": 5, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00004-DE0369C723\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 6, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00005-E564E5DADE\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 7, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00006-B55F4E8B0F\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 8, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00007-AE9DC0A6E0\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 9, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00008-A7BCE82A86\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 10, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-lookup-00009-B7E1066E4D\", \"exact\": {\"native\": true, \"mapped\": true}}\n{\"stage\": \"dev-step-00000\", \"completed\": 11, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-composition-00010-9694BF45D8\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 12, \"total\": 36, \"budget\": 2048, \"case_id\": \"dev-b2048-prose-00011-F0029AA044\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 13, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00000-8FA00BBFBA\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 14, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00001-F6575F770E\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 15, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00002-48F8388855\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 16, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00003-D2D4AEC42E\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 17, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00004-80F46ECBCA\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 18, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00005-271812839E\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 19, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00006-8D39772998\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 20, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00007-C458D5C902\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 21, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-prose-00008-3C61391C9D\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 22, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-lookup-00009-EA89D91427\", \"exact\": {\"native\": true, \"mapped\": false}}\n{\"stage\": \"dev-step-00000\", \"completed\": 23, \"total\": 36, \"budget\": 16384, \"case_id\": \"dev-b16384-composition-00010-A03E8917CF\", \"exact\": {\"native\": true, \"mapped\": false}}\n",
+  "gpus": "0, GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 23355 MiB, 100 %\n1, GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, 33359 MiB, 0 %\n",
+  "gpu_processes": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60, 70976, /home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\nGPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d, 70976, /home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\n",
+  "locks": [],
+  "calibration_rows": [],
+  "training_rows": [],
+  "development_summaries": {}
+}

@@ -1,0 +1,617 @@
+{
+  "status": "running",
+  "cases": [
+    {
+      "case_id": "dev-b16384-lookup-00036-E29572684E",
+      "repeat": 0,
+      "status": "completed",
+      "budget": 16384,
+      "task": "lookup",
+      "resources": {
+        "artifact_bytes": 606878419,
+        "peak_allocated_bytes": [
+          0,
+          36201101312
+        ]
+      },
+      "arms": {
+        "full-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            79919,
+            9158,
+            7865,
+            25285,
+            1057,
+            1068,
+            1049,
+            1056,
+            27289,
+            1070,
+            1086,
+            1076,
+            1046,
+            2
+          ]
+        },
+        "reconstructed-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            79919,
+            9158,
+            7865,
+            25285,
+            1057,
+            1068,
+            1049,
+            1056,
+            27289,
+            1070,
+            1086,
+            1076,
+            1046,
+            2
+          ]
+        },
+        "collision-projected-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            79919,
+            9158,
+            7865,
+            25285,
+            1057,
+            1068,
+            1049,
+            1056,
+            27289,
+            1070,
+            1086,
+            1076,
+            1046,
+            2
+          ]
+        }
+      },
+      "native_integrity": {
+        "passed": true,
+        "failures": [],
+        "first_logit_cosine": 0.9999602437019348,
+        "first_logit_max_abs": 0.125,
+        "greedy_ids_equal": true,
+        "eos_equal": true,
+        "both_eos_terminated": true
+      },
+      "position_integrity": {
+        "passed": true
+      },
+      "metrics": {
+        "path": "repeat-0/dev-b16384-lookup-00036-E29572684E/metrics.json",
+        "sha256": "6a5653432832772925156f0c70299984da704b7b1e5f2239c7a0d4dc1317f839"
+      }
+    },
+    {
+      "case_id": "dev-b16384-composition-00037-B06FDCCDC6",
+      "repeat": 0,
+      "status": "completed",
+      "budget": 16384,
+      "task": "composition",
+      "resources": {
+        "artifact_bytes": 1250126044,
+        "peak_allocated_bytes": [
+          0,
+          36206411776
+        ]
+      },
+      "arms": {
+        "full-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            1076,
+            1048,
+            82317,
+            1078,
+            4290,
+            1057,
+            1045,
+            3609,
+            20851,
+            1050,
+            1089,
+            1086,
+            1072,
+            2
+          ]
+        },
+        "reconstructed-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            1076,
+            1048,
+            82317,
+            1078,
+            4290,
+            1057,
+            1045,
+            3609,
+            20851,
+            1050,
+            1089,
+            1086,
+            1072,
+            2
+          ]
+        },
+        "collision-projected-native": {
+          "exact": false,
+          "ended": true,
+          "token_ids": [
+            1076,
+            1048,
+            11135,
+            54258,
+            1089,
+            1048,
+            1045,
+            3609,
+            20851,
+            1050,
+            1089,
+            1086,
+            1072,
+            2
+          ]
+        }
+      },
+      "native_integrity": {
+        "passed": true,
+        "failures": [],
+        "first_logit_cosine": 0.9999761581420898,
+        "first_logit_max_abs": 0.125,
+        "greedy_ids_equal": true,
+        "eos_equal": true,
+        "both_eos_terminated": true
+      },
+      "position_integrity": {
+        "passed": true
+      },
+      "metrics": {
+        "path": "repeat-0/dev-b16384-composition-00037-B06FDCCDC6/metrics.json",
+        "sha256": "aff2137228c13bca4c60a647d377d9f7961400fbf55be7061d7e97c3c83432fb"
+      }
+    },
+    {
+      "case_id": "dev-b16384-prose-00038-43837C78A6",
+      "repeat": 0,
+      "status": "completed",
+      "budget": 16384,
+      "task": "prose",
+      "resources": {
+        "artifact_bytes": 1528542720,
+        "peak_allocated_bytes": [
+          0,
+          36214904832
+        ]
+      },
+      "arms": {
+        "full-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            112030,
+            45629,
+            1294,
+            1032,
+            1050,
+            1048,
+            1056,
+            1051,
+            2
+          ]
+        },
+        "reconstructed-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            112030,
+            45629,
+            1294,
+            1032,
+            1050,
+            1048,
+            1056,
+            1051,
+            2
+          ]
+        },
+        "collision-projected-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            112030,
+            45629,
+            1294,
+            1032,
+            1050,
+            1048,
+            1056,
+            1051,
+            2
+          ]
+        }
+      },
+      "native_integrity": {
+        "passed": true,
+        "failures": [],
+        "first_logit_cosine": 0.9999634027481079,
+        "first_logit_max_abs": 0.09375,
+        "greedy_ids_equal": true,
+        "eos_equal": true,
+        "both_eos_terminated": true
+      },
+      "position_integrity": {
+        "passed": true
+      },
+      "metrics": {
+        "path": "repeat-0/dev-b16384-prose-00038-43837C78A6/metrics.json",
+        "sha256": "dea78cd0b1b2c074666525485a3acaaf42ce7182118ae4985bf667a834494345"
+      }
+    },
+    {
+      "case_id": "dev-b16384-lookup-00039-C7FF7F4386",
+      "repeat": 0,
+      "status": "completed",
+      "budget": 16384,
+      "task": "lookup",
+      "resources": {
+        "artifact_bytes": 2142636738,
+        "peak_allocated_bytes": [
+          0,
+          36221532160
+        ]
+      },
+      "arms": {
+        "full-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            79919,
+            9158,
+            24860,
+            1075,
+            1075,
+            19527,
+            1090,
+            115497,
+            1050,
+            1081,
+            1078,
+            1081,
+            1046,
+            2
+          ]
+        },
+        "reconstructed-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            79919,
+            9158,
+            24860,
+            1075,
+            1075,
+            19527,
+            1090,
+            115497,
+            1050,
+            1081,
+            1078,
+            1081,
+            1046,
+            2
+          ]
+        },
+        "collision-projected-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            79919,
+            9158,
+            24860,
+            1075,
+            1075,
+            19527,
+            1090,
+            115497,
+            1050,
+            1081,
+            1078,
+            1081,
+            1046,
+            2
+          ]
+        }
+      },
+      "native_integrity": {
+        "passed": true,
+        "failures": [],
+        "first_logit_cosine": 0.9999661445617676,
+        "first_logit_max_abs": 0.109375,
+        "greedy_ids_equal": true,
+        "eos_equal": true,
+        "both_eos_terminated": true
+      },
+      "position_integrity": {
+        "passed": true
+      },
+      "metrics": {
+        "path": "repeat-0/dev-b16384-lookup-00039-C7FF7F4386/metrics.json",
+        "sha256": "131650050faf7e4e204b6086a4228939212c07c5b2c31334544c79f59eef87fc"
+      }
+    },
+    {
+      "case_id": "dev-b16384-composition-00040-77DEB65961",
+      "repeat": 0,
+      "status": "completed",
+      "budget": 16384,
+      "task": "composition",
+      "resources": {
+        "artifact_bytes": 2765960946,
+        "peak_allocated_bytes": [
+          0,
+          36207955968
+        ]
+      },
+      "arms": {
+        "full-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            106747,
+            6970,
+            1048,
+            1086,
+            30975,
+            8481,
+            1053,
+            1051,
+            54406,
+            27789,
+            1070,
+            2
+          ]
+        },
+        "reconstructed-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            106747,
+            6970,
+            1048,
+            1086,
+            30975,
+            8481,
+            1053,
+            1051,
+            54406,
+            27789,
+            1070,
+            2
+          ]
+        },
+        "collision-projected-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            106747,
+            6970,
+            1048,
+            1086,
+            30975,
+            8481,
+            1053,
+            1051,
+            54406,
+            27789,
+            1070,
+            2
+          ]
+        }
+      },
+      "native_integrity": {
+        "passed": true,
+        "failures": [],
+        "first_logit_cosine": 0.9999141693115234,
+        "first_logit_max_abs": 0.1875,
+        "greedy_ids_equal": true,
+        "eos_equal": true,
+        "both_eos_terminated": true
+      },
+      "position_integrity": {
+        "passed": true
+      },
+      "metrics": {
+        "path": "repeat-0/dev-b16384-composition-00040-77DEB65961/metrics.json",
+        "sha256": "c80cb003eea51943725021e65ffc17827831804aa1a5d4d0e6846092427b2589"
+      }
+    },
+    {
+      "case_id": "dev-b16384-prose-00041-5DC84E443C",
+      "repeat": 0,
+      "status": "completed",
+      "budget": 16384,
+      "task": "prose",
+      "resources": {
+        "artifact_bytes": 3053246806,
+        "peak_allocated_bytes": [
+          0,
+          36224336896
+        ]
+      },
+      "arms": {
+        "full-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            41347,
+            80409,
+            1294,
+            1032,
+            1050,
+            1048,
+            1056,
+            1052,
+            2
+          ]
+        },
+        "reconstructed-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            41347,
+            80409,
+            1294,
+            1032,
+            1050,
+            1048,
+            1056,
+            1052,
+            2
+          ]
+        },
+        "collision-projected-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            41347,
+            80409,
+            1294,
+            1032,
+            1050,
+            1048,
+            1056,
+            1052,
+            2
+          ]
+        }
+      },
+      "native_integrity": {
+        "passed": true,
+        "failures": [],
+        "first_logit_cosine": 0.9999109506607056,
+        "first_logit_max_abs": 0.171875,
+        "greedy_ids_equal": true,
+        "eos_equal": true,
+        "both_eos_terminated": true
+      },
+      "position_integrity": {
+        "passed": true
+      },
+      "metrics": {
+        "path": "repeat-0/dev-b16384-prose-00041-5DC84E443C/metrics.json",
+        "sha256": "b3f40ecf1d12425bc2453388d86009071aa7e4aa9de91ae7ce179cc68904e8d1"
+      }
+    },
+    {
+      "case_id": "dev-b32768-lookup-00036-433ABAE0E9",
+      "repeat": 0,
+      "status": "completed",
+      "budget": 32768,
+      "task": "lookup",
+      "resources": {
+        "artifact_bytes": 4272313209,
+        "peak_allocated_bytes": [
+          0,
+          44584305664
+        ]
+      },
+      "arms": {
+        "full-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            79919,
+            9158,
+            1045,
+            1050,
+            1050,
+            1075,
+            18731,
+            1054,
+            1084,
+            99414,
+            1089,
+            1055,
+            1066,
+            1046,
+            2
+          ]
+        },
+        "reconstructed-native": {
+          "exact": true,
+          "ended": true,
+          "token_ids": [
+            79919,
+            9158,
+            1045,
+            1050,
+            1050,
+            1075,
+            18731,
+            1054,
+            1084,
+            99414,
+            1089,
+            1055,
+            1066,
+            1046,
+            2
+          ]
+        },
+        "collision-projected-native": {
+          "exact": false,
+          "ended": true,
+          "token_ids": [
+            79919,
+            9158,
+            1045,
+            1050,
+            1050,
+            1075,
+            18731,
+            1054,
+            1084,
+            1054,
+            1071,
+            1089,
+            1055,
+            1066,
+            1046,
+            2
+          ]
+        }
+      },
+      "native_integrity": {
+        "passed": true,
+        "failures": [],
+        "first_logit_cosine": 0.999976634979248,
+        "first_logit_max_abs": 0.1351318359375,
+        "greedy_ids_equal": true,
+        "eos_equal": true,
+        "both_eos_terminated": true
+      },
+      "position_integrity": {
+        "passed": true
+      },
+      "metrics": {
+        "path": "repeat-0/dev-b32768-lookup-00036-433ABAE0E9/metrics.json",
+        "sha256": "6dbe22d2d0451f51eb7be15283ab110ce842f7ca4445f9f5bd6bb5f430c3024c"
+      }
+    }
+  ]
+}

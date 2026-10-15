@@ -1,0 +1,7 @@
+{
+  "action": "status",
+  "stamp": "20261014T183007101171Z",
+  "returncode": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 33, in <module>\nAssertionError\n",
+  "result": null
+}

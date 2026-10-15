@@ -1,0 +1,79 @@
+{
+  "checked_at": "2026-10-14T08:17:58.870251+00:00",
+  "attempt": "mapper-gradient-v001-lily-gpu-20261014T080627819392Z",
+  "completion_verified": true,
+  "file_sha256": {
+    "launch-receipt.json": "5982a7e18c6e85302d8db8de59ff2323e6a28df4d82b8ff8b9b6b57f1e966314",
+    "supervisor-status.json": "e4f1b9e2f382bc84d473e3d1ca9dde17228b944d96a5ca56921505bb52b30499",
+    "gpu-bindings.json": "c0e0896ebf55665827c9cd889ff987c1e2151f8778bd46e07e8fd931bc6d7095",
+    "result/worker-receipt.json": "3cef28e8ec90b3a5826497012d1d75c088b82f485bde0cfc785259c57dc94ac0",
+    "result/attribution/rows.jsonl": "21d9059a87f40c783d159feeaab63663b5fda1e5c9c369a407c2ee7ad8133d7b",
+    "result/attribution/manifest.json": "42d44ddfef6490726c0311098da1f3d2e160da612ab01601962b53bae5423647"
+  },
+  "independent_reviewer": "/root/qwen64_readiness",
+  "independent_review_passed": true,
+  "independent_conditions_verified": 15,
+  "root_recomputed_cells": {
+    "16384:lookup": {
+      "raw": {
+        "median_relative_change": 0.0074762011527982584,
+        "median_cosine": 0.9999742636968576,
+        "small_perturbation_criterion_met": true
+      },
+      "clipped": {
+        "median_relative_change": 0.007098312991849076,
+        "median_cosine": 0.9999742636972168,
+        "small_perturbation_criterion_met": true
+      }
+    },
+    "16384:composition": {
+      "raw": {
+        "median_relative_change": 0.006308832416108776,
+        "median_cosine": 0.999980300675589,
+        "small_perturbation_criterion_met": true
+      },
+      "clipped": {
+        "median_relative_change": 0.006251555906682653,
+        "median_cosine": 0.9999803006757437,
+        "small_perturbation_criterion_met": true
+      }
+    },
+    "32768:lookup": {
+      "raw": {
+        "median_relative_change": 0.004878733297155656,
+        "median_cosine": 0.9999881497732681,
+        "small_perturbation_criterion_met": true
+      },
+      "clipped": {
+        "median_relative_change": 0.004858862029991735,
+        "median_cosine": 0.9999881497735985,
+        "small_perturbation_criterion_met": true
+      }
+    },
+    "32768:composition": {
+      "raw": {
+        "median_relative_change": 0.006725711677224737,
+        "median_cosine": 0.999980132625303,
+        "small_perturbation_criterion_met": true
+      },
+      "clipped": {
+        "median_relative_change": 0.006301532055412996,
+        "median_cosine": 0.9999801326246384,
+        "small_perturbation_criterion_met": true
+      }
+    }
+  },
+  "root_mapper_unchanged": true,
+  "both_lms_frozen_version_vectors_unchanged": true,
+  "optimizer_steps": 0,
+  "checkpoint_written": false,
+  "mapped_context_prefill": false,
+  "scientific_success": false,
+  "final_outcomes_seen": false,
+  "limitations": [
+    "Twelve already-seen development cases at one checkpoint.",
+    "Raw gradient tensors were not persisted; reviewer independently recomputed aggregates, not VJPs.",
+    "Does not establish a cause for the prior training outcome, equivalent AdamW updates, or mapper capacity limits.",
+    "Separate BF16 VJPs can introduce numerical differences; there is no repeated-identical-VJP noise control."
+  ]
+}

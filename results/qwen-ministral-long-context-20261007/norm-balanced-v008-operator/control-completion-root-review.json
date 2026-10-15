@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-14T16:13:38.405280+00:00",
+  "status": "completed-control-receipts-verified",
+  "evidence": "results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T161307794056Z",
+  "rows": 48,
+  "fixed_checkpoint_sha256": "59a7a4039c3bb0de096c5dadbc29766a151230d6ea714977ff4963c078474026",
+  "elapsed_seconds": 852.6443853239762,
+  "independent_scientific_audit_pending": true,
+  "scientific_success": false,
+  "counts": {
+    "16384": {
+      "native": 24,
+      "split-native": 24,
+      "mapped": 11,
+      "zero": 0,
+      "wrong-source": 5,
+      "no-context": 0,
+      "source": 16
+    },
+    "32768": {
+      "native": 24,
+      "split-native": 24,
+      "mapped": 11,
+      "zero": 0,
+      "wrong-source": 7,
+      "no-context": 0,
+      "source": 14
+    }
+  }
+}

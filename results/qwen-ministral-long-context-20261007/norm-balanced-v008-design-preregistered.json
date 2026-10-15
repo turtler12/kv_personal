@@ -1,0 +1,60 @@
+{
+  "created_at": "2026-10-14T08:23:29.419879+00:00",
+  "plan": "NORM-BALANCED-V008-DEVELOPMENT-PLAN.md",
+  "plan_sha256": "86f04fd07106496cc2b52aff4460462ea248404c4f395d3bc2fb9171afa11dc4",
+  "development_only": true,
+  "final_outcomes_seen": false,
+  "initial_checkpoint_sha256": "767e6b3afe4a5da4256241468e679f7feed5122e4f74cd887fa6718643df9b6a",
+  "training": {
+    "steps": 128,
+    "seed": 20261016,
+    "learning_rate": 3e-06,
+    "budgets": [
+      16384,
+      32768
+    ],
+    "indices_per_budget": [
+      188,
+      251
+    ],
+    "cache_sampling": "fact-mixed",
+    "norm_ratio": 0.1,
+    "lambda_min": 0.05,
+    "lambda_max": 5000.0,
+    "zero_norm_policy": "fail-and-preserve",
+    "nonfinite_policy": "fail-and-preserve",
+    "endpoint": "step-00128.pt",
+    "dev_checkpoint_selection": false
+  },
+  "evaluation": {
+    "split": "dev",
+    "indices": [
+      36,
+      59
+    ],
+    "cases_per_budget": 24,
+    "budgets": [
+      16384,
+      32768
+    ],
+    "control": "existing fact-v007 fixed step-128 checkpoint",
+    "arms": [
+      "native",
+      "split-native",
+      "mapped",
+      "zero",
+      "wrong-source",
+      "source"
+    ],
+    "advance": {
+      "minimum_accuracy_count_gain_per_budget": 2,
+      "minimum_composition_count_gain_per_budget": 1,
+      "no_lookup_loss": true,
+      "no_prose_loss": true,
+      "native_integrity_required": true
+    }
+  },
+  "implementation_preparation_only": true,
+  "gpu_preflight_and_training_admitted": false,
+  "independent_plan_review": "qwen64_readiness approved bounded TRAIN-adaptive weighting with zero/nonfinite failures and explicit AdamW/numerical limitations"
+}

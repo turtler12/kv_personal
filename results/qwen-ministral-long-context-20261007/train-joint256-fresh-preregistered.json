@@ -1,0 +1,25 @@
+{
+  "created_at": "2026-10-14T03:01:19.756201+00:00",
+  "segment": "joint256-fresh",
+  "prior_attempt": "train-v004-lily-20261014T021332782397Z",
+  "initial_checkpoint_sha256": "12b3d66fc6a3b3b98f0b266cddf872b486cc40a5bc4bb65a6df5422822acef1c",
+  "source_version": "src-v004",
+  "fresh_updates": 128,
+  "budgets": [
+    16384,
+    32768
+  ],
+  "fresh_cases_per_budget": 64,
+  "case_indices_per_budget": [
+    124,
+    187
+  ],
+  "lr": 3e-06,
+  "optimizer_reset": true,
+  "dev_cases_per_budget": 12,
+  "dev_every": 32,
+  "rationale": "Finite training and development improvement from initial0/12,1/12 to5/12,4/12 at16K/32K warrants bounded fresh-data continuation. Full controls remain far below quality and counterfactual gates. No final outcomes used.",
+  "selection": "existing development mean greedy exact selection, keep everycheckpoint",
+  "parallel_work": "NFC alignment compatibility repair and CPU preflight; no concurrent GPU benchmark",
+  "scientific_gates_unchanged": true
+}

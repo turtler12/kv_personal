@@ -1,0 +1,45 @@
+HTTP/2 302 
+content-type: text/plain; charset=utf-8
+content-length: 1118
+location: https://us.aws.cdn.hf.co/xet-bridge-us/621ffdd236468d709f181ee4/d75a41adb531236e47f2c8572b8b0d406c9afa8f81a0551b9ed47a15f63a016b?X-Xet-Cas-Uid=public&user_id=public&xip=cPOPjMcxm8U&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27validation-00004-of-00007.parquet%3B+filename%3D%22validation-00004-of-00007.parquet%22%3B&Expires=1791952482&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNjIxZmZkZDIzNjQ2OGQ3MDlmMTgxZWU0L2Q3NWE0MWFkYjUzMTIzNmU0N2YyYzg1NzJiOGIwZDQwNmM5YWZhOGY4MWEwNTUxYjllZDQ3YTE1ZjYzYTAxNmJcXD9YLVhldC1DYXMtVWlkPXB1YmxpYyZ1c2VyX2lkPXB1YmxpYyZ4aXA9Y1BPUGpNY3htOFUmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN3ZhbGlkYXRpb24tMDAwMDQtb2YtMDAwMDcucGFycXVldCUzQitmaWxlbmFtZSUzRCUyMnZhbGlkYXRpb24tMDAwMDQtb2YtMDAwMDcucGFycXVldCUyMiUzQiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiRXBvY2hUaW1lIjoxNzkxOTUyNDgyfX19XX0_&Signature=MEUCIFrc5%7EptNRR-HMZG14GB3sCSzg7CDbun%7EqZkPwW7DOv-AiEA3-KQB3annQO59KFDpUW0i3WDAlVhfSw4Usl-UN0QaVo_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256
+date: Wed, 14 Oct 2026 03:34:42 GMT
+x-powered-by: huggingface-moon
+x-request-id: Root=1-6acef852-798713717bf17f206d6bce26
+ratelimit: "resolvers";r=2993;t=154
+ratelimit-policy: "fixed window";"resolvers";q=3000;w=300
+cross-origin-opener-policy: same-origin
+referrer-policy: strict-origin-when-cross-origin
+access-control-max-age: 86400
+access-control-allow-origin: https://huggingface.co
+vary: Origin, Accept
+access-control-expose-headers: X-Repo-Commit,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash
+x-repo-commit: e8103d566bef4154c2c12b17c6095ec5275840cc
+accept-ranges: bytes
+x-hf-warning: unauthenticated; Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+x-linked-size: 192525840
+x-linked-etag: "40781760176ff93afc84fb5dba1239f46a082aa2edc0e7dd4fad1a34f38435e0"
+cache-control: no-store
+x-xet-hash: d75a41adb531236e47f2c8572b8b0d406c9afa8f81a0551b9ed47a15f63a016b
+link: <https://huggingface.co/api/datasets/google-research-datasets/natural_questions/xet-read-token/e8103d566bef4154c2c12b17c6095ec5275840cc>; rel="xet-auth", <https://cas-server.xethub.hf.co/v1/reconstructions/d75a41adb531236e47f2c8572b8b0d406c9afa8f81a0551b9ed47a15f63a016b>; rel="xet-reconstruction-info"
+x-cache: Miss from cloudfront
+via: 1.1 b550b766973955a6da991a99c1400ae2.cloudfront.net (CloudFront)
+x-amz-cf-pop: SFO5-P1
+alt-svc: h3=":443"; ma=86400
+x-amz-cf-id: EPqTZq2vaGqAgEZvsmEabOIE-Q-tfrmc5IU2a8nuifJ-u52kbI-p7A==
+strict-transport-security: max-age=31536000
+
+HTTP/2 206 
+content-type: application/octet-stream
+accept-ranges: bytes
+content-disposition: inline; filename*=UTF-8''validation-00004-of-00007.parquet; filename="validation-00004-of-00007.parquet";
+etag: "d75a41adb531236e47f2c8572b8b0d406c9afa8f81a0551b9ed47a15f63a016b"
+access-control-allow-headers: Content-Range, Content-Type, Content-Disposition, ETag
+access-control-expose-headers: *
+content-length: 65536
+content-range: bytes 192460304-192525839/192525840
+vary: origin, access-control-request-method, access-control-request-headers
+access-control-allow-origin: *
+x-request-id: 01M4W7M0705HDFPZ91F15GZKGP
+x-hf-cdn-pop: aws-us-west-2
+date: Wed, 14 Oct 2026 03:34:42 GMT
+

@@ -1,0 +1,306 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "9930228602341264410",
+      "expected_original_token_spans": [
+        [
+          5479,
+          5481
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":11,\"quote\":\"Missouri River\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2622805360660993548",
+        "extractive_annotation_votes": 3,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 3,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2622805360660993548",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 5481,
+              "start_byte": -1,
+              "start_token": 5479
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "66642d0920cfdfb1a01fd11b30b79b6965deef3e36c44c4dff00f725e827c9e2",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "c5f469dfdab7f504842ff81ebbfa3626e3d4ef67d8642ae65e9f1df00d7eb364",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 13,
+              "occurrence": 11,
+              "original_token_span": [
+                5479,
+                5481
+              ],
+              "quote_sha256": "f0496776c2bfb60233e5d71b5e006713d2598e179b803ed45056a4702b678ff8"
+            }
+          ],
+          "raw_output_sha256": "298fa99ad27181902c7b48c15925b8c5135f0210d6a21420079044b9dfdf90da",
+          "requested_spans": 1,
+          "sidecar_sha256": "5cb03607d5b0e1ab64ee967f7825ff2636c499cb15e7e0a1f1e114c8ed41409d",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "c5f469dfdab7f504842ff81ebbfa3626e3d4ef67d8642ae65e9f1df00d7eb364",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 13,
+            "occurrence": 11,
+            "original_token_span": [
+              5479,
+              5481
+            ],
+            "quote_sha256": "f0496776c2bfb60233e5d71b5e006713d2598e179b803ed45056a4702b678ff8"
+          }
+        ],
+        "raw_output_sha256": "298fa99ad27181902c7b48c15925b8c5135f0210d6a21420079044b9dfdf90da",
+        "requested_spans": 1,
+        "sidecar_sha256": "5cb03607d5b0e1ab64ee967f7825ff2636c499cb15e7e0a1f1e114c8ed41409d",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            5479,
+            5481
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "18031948058229586717",
+      "expected_original_token_spans": [
+        [
+          420,
+          422
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Missouri River\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2622805360660993548",
+        "extractive_annotation_votes": 3,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 3,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2622805360660993548",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 422,
+              "start_byte": -1,
+              "start_token": 420
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "66642d0920cfdfb1a01fd11b30b79b6965deef3e36c44c4dff00f725e827c9e2",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "c5f469dfdab7f504842ff81ebbfa3626e3d4ef67d8642ae65e9f1df00d7eb364",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 13,
+              "occurrence": 0,
+              "original_token_span": [
+                420,
+                422
+              ],
+              "quote_sha256": "f0496776c2bfb60233e5d71b5e006713d2598e179b803ed45056a4702b678ff8"
+            }
+          ],
+          "raw_output_sha256": "f7c16317cbde3f83edd2050da4cd77e0f4459f8acf1feb7dd76c226ccef81b40",
+          "requested_spans": 1,
+          "sidecar_sha256": "5cb03607d5b0e1ab64ee967f7825ff2636c499cb15e7e0a1f1e114c8ed41409d",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "c5f469dfdab7f504842ff81ebbfa3626e3d4ef67d8642ae65e9f1df00d7eb364",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 13,
+            "occurrence": 0,
+            "original_token_span": [
+              420,
+              422
+            ],
+            "quote_sha256": "f0496776c2bfb60233e5d71b5e006713d2598e179b803ed45056a4702b678ff8"
+          }
+        ],
+        "raw_output_sha256": "f7c16317cbde3f83edd2050da4cd77e0f4459f8acf1feb7dd76c226ccef81b40",
+        "requested_spans": 1,
+        "sidecar_sha256": "5cb03607d5b0e1ab64ee967f7825ff2636c499cb15e7e0a1f1e114c8ed41409d",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            420,
+            422
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "9282619892920369650",
+      "expected_original_token_spans": [
+        [
+          768,
+          771
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":1,\"quote\":\"the Missouri River\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "-2622805360660993548",
+        "extractive_annotation_votes": 3,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 3,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "-2622805360660993548",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 771,
+              "start_byte": -1,
+              "start_token": 768
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "66642d0920cfdfb1a01fd11b30b79b6965deef3e36c44c4dff00f725e827c9e2",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "c5f469dfdab7f504842ff81ebbfa3626e3d4ef67d8642ae65e9f1df00d7eb364",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 12,
+              "occurrence": 1,
+              "original_token_span": [
+                768,
+                771
+              ],
+              "quote_sha256": "c2e844a4cf48af39866ff84c4b56a3b284c7b09515bac9ae1710ab7e6a9f3a38"
+            }
+          ],
+          "raw_output_sha256": "f6625bcbf0e8a16a8cfe85ac056abbe70f92bc3f2214f0164fdd774d975e3ab6",
+          "requested_spans": 1,
+          "sidecar_sha256": "5cb03607d5b0e1ab64ee967f7825ff2636c499cb15e7e0a1f1e114c8ed41409d",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "c5f469dfdab7f504842ff81ebbfa3626e3d4ef67d8642ae65e9f1df00d7eb364",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 12,
+            "occurrence": 1,
+            "original_token_span": [
+              768,
+              771
+            ],
+            "quote_sha256": "c2e844a4cf48af39866ff84c4b56a3b284c7b09515bac9ae1710ab7e6a9f3a38"
+          }
+        ],
+        "raw_output_sha256": "f6625bcbf0e8a16a8cfe85ac056abbe70f92bc3f2214f0164fdd774d975e3ab6",
+        "requested_spans": 1,
+        "sidecar_sha256": "5cb03607d5b0e1ab64ee967f7825ff2636c499cb15e7e0a1f1e114c8ed41409d",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            768,
+            771
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b16384--2622805360660993548"
+}

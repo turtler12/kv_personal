@@ -1,0 +1,7 @@
+{
+  "action": "inspect",
+  "time": "20261014T075936410190Z",
+  "returncode": 255,
+  "stderr": "ssh: connect to host 68.209.73.165 port 22: Operation not permitted\n",
+  "result": null
+}

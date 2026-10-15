@@ -1,0 +1,37 @@
+{
+  "collected_at": "2026-10-14T07:55:05.457052+00:00",
+  "files": {
+    "supervisor-status.json": {
+      "sha256": "381de57f52d64e83a4da03cca5a7eb8aea98df17dfe5166af54e7d29f6a69eff",
+      "bytes": 430
+    },
+    "worker-status.json": {
+      "sha256": "9657ffc6b189561619b9f93e877bf1fc00d490c75dfe6d5e130008c98b0e8b32",
+      "bytes": 598
+    },
+    "grouping-result.json": {
+      "sha256": "484d218969d74b63d132d985a5796c2d5cd074f8ddf71ce93cc04c505de5fe85",
+      "bytes": 3614359
+    },
+    "input-before.json": {
+      "sha256": "dabaf7ad1c3839162492a8941b420903651cf968d030ed7f644e59f689f50ad8",
+      "bytes": 1696
+    },
+    "input-after.json": {
+      "sha256": "dabaf7ad1c3839162492a8941b420903651cf968d030ed7f644e59f689f50ad8",
+      "bytes": 1696
+    },
+    "documents.jsonl": {
+      "sha256": "bbab2a5c81ea632c1eb90cb411fbfc3df7b3c57ceb08be1fc0fe4ce0eb6171e5",
+      "bytes": 3480327
+    },
+    "near-duplicate-edges.jsonl": {
+      "sha256": "8f63f8bc3306c4210886e54ed91e263e35b09764e6aa5121f1772ac2488f3e49",
+      "bytes": 214406
+    },
+    "observed-identity-edges.jsonl": {
+      "sha256": "bc3373dd8bf515fd87d3ed071c1d000a12a6cc857e9a9e4bacb00869587cafaf",
+      "bytes": 1864648
+    }
+  }
+}

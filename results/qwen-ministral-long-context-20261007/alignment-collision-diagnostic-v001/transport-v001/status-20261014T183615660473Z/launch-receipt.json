@@ -1,0 +1,55 @@
+{
+  "stage": "supervisor-started",
+  "operation": "gpu",
+  "attempt": "alignment-collision-v001-lily-gpu-20261014T183255050544Z",
+  "deployment_sha256": "925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1",
+  "binding_sha256": "0ffb3d80a5f513d66526468a8274f2cf9bb9bd4382681ccda1f32715a4738939",
+  "prior_deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "derivation_path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z/result/derivation.json",
+  "derivation_sha256": "1764814dbbcbea3fe74f9b0336a07ded2804f4806d93d1650c5dd204ec0f54b3",
+  "gpu_admission": {
+    "gpus": {
+      "0": "GPU-960126d8-8a7b-27c2-c572-a0d4c94bec60",
+      "1": "GPU-13f1427c-47cf-ce2b-5d56-bf7cb73bd62d"
+    },
+    "compute_processes": []
+  },
+  "locks": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/campaign-supervisor.lock",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/source64-resource.lock",
+    "/tmp/onetriangle-gpu-0.lock",
+    "/tmp/onetriangle-gpu-1.lock"
+  ],
+  "worker_command": [
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+    "-u",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py",
+    "_worker",
+    "--deployment-sha256",
+    "925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1",
+    "--stage",
+    "gpu",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z",
+    "--cpu-directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z"
+  ],
+  "supervisor_command": [
+    "/usr/bin/python3",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py",
+    "_supervise",
+    "--directory",
+    "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z",
+    "--descriptors",
+    "[3, 4, 5, 6]",
+    "--command",
+    "[\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/operate_collision_lily.py\", \"_worker\", \"--deployment-sha256\", \"925a895365a7635cfe18301c126877addc014c8dbdf3881d3b377aee3e0ad4b1\", \"--stage\", \"gpu\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z\", \"--cpu-directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z\"]",
+    "--stage",
+    "gpu"
+  ],
+  "limits": [
+    1800,
+    68719476736
+  ],
+  "supervisor_pid": 89035
+}

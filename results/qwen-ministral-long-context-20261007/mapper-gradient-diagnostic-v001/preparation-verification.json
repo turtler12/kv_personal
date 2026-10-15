@@ -1,0 +1,20 @@
+{
+  "time": "2026-10-14T07:24:23.746505+00:00",
+  "scope": "local preparation only; no GPU/SSH/deployment",
+  "files": {
+    "worker.py": "984045b693eb6b35445c6186c2122b43a9a891919479505b8176b31179de0f0c",
+    "test_diagnostic.py": "e24abf401217d6dd97b26896fc2428af4279729cf2811cab7e15bc3755ff37fd",
+    "READINESS.md": "d478d4a76aff4a84f79dce0f2efbee91ceb5c7a85f5b1f67b3ae7a667d00386c",
+    "diagnostic.py": "5c23a615820f486a2e3d7a2c60d002e0bc26fe21c2ec4b6f0c4159d15356e9f3",
+    "protocol.json": "6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931"
+  },
+  "tests": {
+    "command": "research/kv-transfer/.venv/bin/python -m pytest -q results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/test_diagnostic.py",
+    "result": "19 passed in 0.80s"
+  },
+  "ruff": "All checks passed",
+  "compileall": "passed",
+  "remote_tokenizer_preflight": "not run",
+  "gpu_diagnostic": "not run",
+  "scientific_success": false
+}

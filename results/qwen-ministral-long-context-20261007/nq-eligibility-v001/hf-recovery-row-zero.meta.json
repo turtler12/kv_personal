@@ -1,0 +1,8 @@
+{
+  "retrieved_at_utc": "2026-10-14T03:32:33.630972+00:00",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=google-research-datasets%2Fnatural_questions&config=dev&split=validation&offset=0&length=1",
+  "returncode": 0,
+  "bytes": 688761,
+  "sha256": "874d48341b25a11265b64f0a160455e36c26b1a87ae5e34c694a3f451db3e040",
+  "stderr": ""
+}

@@ -1,0 +1,60 @@
+{
+  "action": "launch",
+  "protocol_sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c",
+  "files": {
+    "nq-document-grouping-v001/grouping.py": {
+      "sha256": "d704e5fbe64bce3879d3fb8364ccc3102b9ed78c0d7a5d745eaf5ab719b1f748"
+    },
+    "nq-document-grouping-v001/run_audit.py": {
+      "sha256": "5320f8bd0e03d31abe4df0227605e2192bba43f575c89f787fae60f37a762f78"
+    },
+    "nq-document-grouping-v001/protocol.json": {
+      "sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c"
+    },
+    "nq-document-grouping-v001/test_grouping.py": {
+      "sha256": "0399995699907f9ca6ed63ec7b7a96cb8da1611c0b2c3bf89985571241bfe9e0"
+    },
+    "nq-document-grouping-v001/READINESS.md": {
+      "sha256": "9fa710e4f4399724d1aaf0e44642cedf75258505645de510ae35abb79b2c01b4"
+    },
+    "nq-document-grouping-v001/preparation-verification.json": {
+      "sha256": "08f87f8df7e9a02bbff28cac1f75fac0e403aabdd1c43a1846d436cf8250ae66"
+    },
+    "NQ-DOCUMENT-GROUPING-PLAN.md": {
+      "sha256": "d89175909b69b55cbb866a0b68c50c634c5a974e7787f7c9df9911e6cce650d3"
+    },
+    "nq-document-grouping-preregistered.json": {
+      "sha256": "ec453e49b8ded4f70488f2d669e84bec928601e112851c7a1be0f8f92da1e3cd"
+    },
+    "nq-document-grouping-input-inventory.json": {
+      "sha256": "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b"
+    }
+  },
+  "attempt": "full-20261014T073050068353Z",
+  "review": {
+    "time": "2026-10-14T07:25:39.394679+00:00",
+    "reviewer": "root; separate from implementation agent",
+    "passed": true,
+    "protocol_sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c",
+    "implementation_sha256": {
+      "grouping.py": "d704e5fbe64bce3879d3fb8364ccc3102b9ed78c0d7a5d745eaf5ab719b1f748",
+      "run_audit.py": "5320f8bd0e03d31abe4df0227605e2192bba43f575c89f787fae60f37a762f78"
+    },
+    "tests_passed": 51,
+    "tests": "Exact join versus exhaustive127sets and seeded180sets, thresholdboundaries, metadata/hash mismatch, componentpropagation, boundedrunner/preservedfailures",
+    "operator_ruff_and_local_remote_compile": true,
+    "source_review": [
+      "Global-frequency common total order and setprefixes preserve candidate recall overhashedsets.",
+      "Cardinality bounds and exact integerJaccardverification retain thefixed0.80inclusive threshold.",
+      "All originalrows grouped beforecohortfilter; inputfailures/unresolvedidentity/pilotreservation propagate.",
+      "Read-onlySQLite/beforeafterbindings/limits/failurepreservation checked."
+    ],
+    "limits_and_caveats": [
+      "Exact join is over64bithashedshingles; residualcollisionrisk disclosed, no collision-free lexicalguarantee.",
+      "ObservedURL/title mismatches quarantined; noexternalredirectresolutionclaim.",
+      "Full-corpusresourcefeasibilityunmeasured; cappedrun mustpreservefailure."
+    ],
+    "approved_for_cpu_audit_only": true,
+    "model_inference_admitted": false
+  }
+}

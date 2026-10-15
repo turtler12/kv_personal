@@ -1,0 +1,982 @@
+{
+  "artifact_bytes": 405509526,
+  "config_sha256": "b1897778395bb1795489a048ebde2e6d216eee21014ce9c18193d15f097454a6",
+  "cuda_device": "cuda:1",
+  "default_dtype": "torch.float32",
+  "effective_rope_parameters": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "factor": 16.0,
+    "llama_4_scaling_beta": 0.1,
+    "mscale": 1.0,
+    "mscale_all_dim": 1.0,
+    "original_max_position_embeddings": 16384,
+    "rope_theta": 1000000000.0,
+    "rope_type": "yarn",
+    "type": "yarn"
+  },
+  "float32_matmul_precision": "highest",
+  "initial_inv_freq_dtype": "torch.float32",
+  "interpretation": "This module-only diagnostic cannot pass a native-reconstruction or transfer gate. All-equal results close only the tested rotary-policy effect; discrepancies require a separate fresh design. Buffer-BF16 is a sensitivity arm, not a claim about loaded-LM buffer dtype.",
+  "max_cuda_allocated_bytes": 126352384,
+  "module_sha256": "8c90d112715f4aa70b47d2d43c88e119a457c90c4ff6f11131492504447e52d9",
+  "policy": "highest",
+  "precision_runtime_after": {
+    "cuda_matmul_allow_bf16_reduced_precision_reduction": true,
+    "cuda_matmul_allow_fp16_reduced_precision_reduction": true,
+    "cuda_matmul_allow_tf32": false,
+    "cuda_runtime_version": "12.8",
+    "cudnn_allow_tf32": true,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "default_dtype": "torch.float32",
+    "deterministic_algorithms_enabled": false,
+    "environment": {
+      "CUBLASLT_WORKSPACE_SIZE": null,
+      "CUBLAS_WORKSPACE_CONFIG": null,
+      "CUDA_DEVICE_ORDER": null,
+      "CUDA_LAUNCH_BLOCKING": null,
+      "CUDA_VISIBLE_DEVICES": "0,1",
+      "NVIDIA_TF32_OVERRIDE": null,
+      "TORCH_ALLOW_TF32_CUBLAS_OVERRIDE": null
+    },
+    "float32_matmul_precision": "highest"
+  },
+  "precision_runtime_before": {
+    "cuda_matmul_allow_bf16_reduced_precision_reduction": true,
+    "cuda_matmul_allow_fp16_reduced_precision_reduction": true,
+    "cuda_matmul_allow_tf32": false,
+    "cuda_runtime_version": "12.8",
+    "cudnn_allow_tf32": true,
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "default_dtype": "torch.float32",
+    "deterministic_algorithms_enabled": false,
+    "environment": {
+      "CUBLASLT_WORKSPACE_SIZE": null,
+      "CUBLAS_WORKSPACE_CONFIG": null,
+      "CUDA_DEVICE_ORDER": null,
+      "CUDA_LAUNCH_BLOCKING": null,
+      "CUDA_VISIBLE_DEVICES": "0,1",
+      "NVIDIA_TF32_OVERRIDE": null,
+      "TORCH_ALLOW_TF32_CUBLAS_OVERRIDE": null
+    },
+    "float32_matmul_precision": "highest"
+  },
+  "records": [
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 25313851,
+      "end": 32614,
+      "path": "constructor-repeat0-full.pt",
+      "position_shape": [
+        1,
+        32614
+      ],
+      "position_stride": [
+        32614,
+        1
+      ],
+      "repeat": 0,
+      "segment": "full",
+      "sha256": "f516157266fee01fe5a15aa66c9e47fdf2d282bc7051c5eb0ddd7cfdb0371677",
+      "start": 0
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 25269591,
+      "end": 32557,
+      "path": "constructor-repeat0-prefix.pt",
+      "position_shape": [
+        1,
+        32557
+      ],
+      "position_stride": [
+        32557,
+        1
+      ],
+      "repeat": 0,
+      "segment": "prefix",
+      "sha256": "059ac5f946044eb53898e36bf6321c47938eecef05d61ea5a7f5152f71d95741",
+      "start": 0
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 49559,
+      "end": 32614,
+      "path": "constructor-repeat0-suffix.pt",
+      "position_shape": [
+        1,
+        57
+      ],
+      "position_stride": [
+        57,
+        1
+      ],
+      "repeat": 0,
+      "segment": "suffix",
+      "sha256": "36ee0bc7084fd49951b277e3857597fd5b06b8f303d0636d4025fa061869cede",
+      "start": 32557
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32615,
+      "path": "constructor-repeat0-decode-00.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-00",
+      "sha256": "3d35ea15cfb374cd0325feaf6f520add1025c24d07a2f5201899ceb235ca4925",
+      "start": 32614
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32616,
+      "path": "constructor-repeat0-decode-01.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-01",
+      "sha256": "f5d0c3a91ee1de91e3d77829fd3c88c5785609c788bb8bbe50a69e9e8be1b49e",
+      "start": 32615
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32617,
+      "path": "constructor-repeat0-decode-02.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-02",
+      "sha256": "43b86208b8d125cba9528b51caef7e87abddf891a6d16405f05e40e4397d8f15",
+      "start": 32616
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32618,
+      "path": "constructor-repeat0-decode-03.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-03",
+      "sha256": "52f4e8a0d4f2c6c6ab75a0a1ef4bcb9433f8c63ec948c61fd9ec6da387597153",
+      "start": 32617
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32619,
+      "path": "constructor-repeat0-decode-04.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-04",
+      "sha256": "8dd4002658b257f076e95be1507d5a03c17908a808a97f26b44633bd3a1d7442",
+      "start": 32618
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32620,
+      "path": "constructor-repeat0-decode-05.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-05",
+      "sha256": "443973cf26e4f169d4403d57506b869878026d1f335ad6c140726ad26b57e2ee",
+      "start": 32619
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32621,
+      "path": "constructor-repeat0-decode-06.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-06",
+      "sha256": "0a1cb2e959b562fdf7d5d9462433160574a9c27f16982f3f53f9702715059b7d",
+      "start": 32620
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32622,
+      "path": "constructor-repeat0-decode-07.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-07",
+      "sha256": "573993f69b860cb12af62edb93be8b7f1afe9d8c4e8c987dbef7a08edb6c0df4",
+      "start": 32621
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32623,
+      "path": "constructor-repeat0-decode-08.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-08",
+      "sha256": "a400b99585dc7960edf0f8aade2836311e9511e1485737c5c564ef497ada2c9c",
+      "start": 32622
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 25313851,
+      "end": 32614,
+      "path": "constructor-repeat1-full.pt",
+      "position_shape": [
+        1,
+        32614
+      ],
+      "position_stride": [
+        32614,
+        1
+      ],
+      "repeat": 1,
+      "segment": "full",
+      "sha256": "f2b5613c75ffa6abcf82eb023204251a10378f09f12ab1f1d20ba5e26df1a50e",
+      "start": 0
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 25269591,
+      "end": 32557,
+      "path": "constructor-repeat1-prefix.pt",
+      "position_shape": [
+        1,
+        32557
+      ],
+      "position_stride": [
+        32557,
+        1
+      ],
+      "repeat": 1,
+      "segment": "prefix",
+      "sha256": "3597a4bb583b15cc90c3cfac8d2c7796a12938448c768a252522e23c7b612d1e",
+      "start": 0
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 49559,
+      "end": 32614,
+      "path": "constructor-repeat1-suffix.pt",
+      "position_shape": [
+        1,
+        57
+      ],
+      "position_stride": [
+        57,
+        1
+      ],
+      "repeat": 1,
+      "segment": "suffix",
+      "sha256": "c4c8a6f726f20407eef71179d3729d3a4f5c5c278ae3ce47782964e087817f8f",
+      "start": 32557
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32615,
+      "path": "constructor-repeat1-decode-00.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-00",
+      "sha256": "9cabc4f0874865bda91896348e215f7c097e80409053524bdca450a1f2ec7b9b",
+      "start": 32614
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32616,
+      "path": "constructor-repeat1-decode-01.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-01",
+      "sha256": "483c9fb71c665109a604eea85e250c37a68d67771f24e25b610c87fbc455c623",
+      "start": 32615
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32617,
+      "path": "constructor-repeat1-decode-02.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-02",
+      "sha256": "1f9f8c02c9177e6f7f29142fb234cde566f04e5914d090297fd51d06490f296e",
+      "start": 32616
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32618,
+      "path": "constructor-repeat1-decode-03.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-03",
+      "sha256": "01de4a74d42cb41e1394a30d467dee7559c88e5991537a865f2041176d79e4dd",
+      "start": 32617
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32619,
+      "path": "constructor-repeat1-decode-04.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-04",
+      "sha256": "0cdc36bbac8f44207c372d5904b52ad4248f0188ee2822c0672c4608698704e3",
+      "start": 32618
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32620,
+      "path": "constructor-repeat1-decode-05.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-05",
+      "sha256": "774fdcc63341b9328cb536a01d69c0de045058ba12d5c8b5b5d2313b9a9f191e",
+      "start": 32619
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32621,
+      "path": "constructor-repeat1-decode-06.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-06",
+      "sha256": "e1fb32fffe049941ffbb5fe5e39164b8daca31eda963d22fbf8069894f2f56bc",
+      "start": 32620
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32622,
+      "path": "constructor-repeat1-decode-07.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-07",
+      "sha256": "f8fcf7f871dc7f634b31bf3727cce98535e59ee4547d502bca8b6561bcc56947",
+      "start": 32621
+    },
+    {
+      "actual_inv_freq_dtype": "torch.float32",
+      "arm": "constructor",
+      "bytes": 6145,
+      "end": 32623,
+      "path": "constructor-repeat1-decode-08.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-08",
+      "sha256": "c418c56bd57f83953aa64a7edd87da486a588a7331d020cb07304ce101f9c6db",
+      "start": 32622
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 25313409,
+      "end": 32614,
+      "path": "bf16_sensitivity-repeat0-full.pt",
+      "position_shape": [
+        1,
+        32614
+      ],
+      "position_stride": [
+        32614,
+        1
+      ],
+      "repeat": 0,
+      "segment": "full",
+      "sha256": "02ed9ef912677c2bd9b19f544b445eb99c6975a5f1803748f9437492b95d0737",
+      "start": 0
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 25269149,
+      "end": 32557,
+      "path": "bf16_sensitivity-repeat0-prefix.pt",
+      "position_shape": [
+        1,
+        32557
+      ],
+      "position_stride": [
+        32557,
+        1
+      ],
+      "repeat": 0,
+      "segment": "prefix",
+      "sha256": "b0471d17c5a00bff751dd0f9676d0133be236e81076443a93ccfca51dc41a22f",
+      "start": 0
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 49117,
+      "end": 32614,
+      "path": "bf16_sensitivity-repeat0-suffix.pt",
+      "position_shape": [
+        1,
+        57
+      ],
+      "position_stride": [
+        57,
+        1
+      ],
+      "repeat": 0,
+      "segment": "suffix",
+      "sha256": "64f6fec8d009c7fb924e3f23a647d175ee7264cbd623ec051edd7d2066810bf8",
+      "start": 32557
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32615,
+      "path": "bf16_sensitivity-repeat0-decode-00.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-00",
+      "sha256": "e77f8f952ba4911792858a5955e8eab4d133bc263ae39528d7b9398836125e82",
+      "start": 32614
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32616,
+      "path": "bf16_sensitivity-repeat0-decode-01.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-01",
+      "sha256": "4de6de45a4065b0d6c3aebe812d19c9404f9d69ef0aefbd09010893be987ce5e",
+      "start": 32615
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32617,
+      "path": "bf16_sensitivity-repeat0-decode-02.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-02",
+      "sha256": "b2c993bbd3fbe6dc9233b127ffab6c33ae7ab13bdc5377df7a86b7030cb71cff",
+      "start": 32616
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32618,
+      "path": "bf16_sensitivity-repeat0-decode-03.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-03",
+      "sha256": "2ca74b65691d05728b7a0d213a576550cbf5ea9b5bcec53e72672dbde4937e1c",
+      "start": 32617
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32619,
+      "path": "bf16_sensitivity-repeat0-decode-04.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-04",
+      "sha256": "1dd6c8ed4296fe85718fe69964d398ddff5a82fb19d2e76538ab1380baab5e82",
+      "start": 32618
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32620,
+      "path": "bf16_sensitivity-repeat0-decode-05.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-05",
+      "sha256": "32e75013057a9024bfb2c52e283ea64d0c598ebc315a29680e19b7c69389701b",
+      "start": 32619
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32621,
+      "path": "bf16_sensitivity-repeat0-decode-06.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-06",
+      "sha256": "94b212fe0b56f98b281d8e7dae5b7da8c534869a8ff5719dbfbd3666c51bd24d",
+      "start": 32620
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32622,
+      "path": "bf16_sensitivity-repeat0-decode-07.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-07",
+      "sha256": "19b65f3d75aa3d982a4b7adc7cf15645623402187def88e17316f14d3197eb22",
+      "start": 32621
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32623,
+      "path": "bf16_sensitivity-repeat0-decode-08.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 0,
+      "segment": "decode-08",
+      "sha256": "f9b93e77004ed980627580a0921a29f16bdbc6393ff9369d6eafe94771b691c5",
+      "start": 32622
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 25313409,
+      "end": 32614,
+      "path": "bf16_sensitivity-repeat1-full.pt",
+      "position_shape": [
+        1,
+        32614
+      ],
+      "position_stride": [
+        32614,
+        1
+      ],
+      "repeat": 1,
+      "segment": "full",
+      "sha256": "6571fc0be5df7d4193ba9693676c982ab6ae387e7274b0a61cb8f4d0d8541f61",
+      "start": 0
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 25269149,
+      "end": 32557,
+      "path": "bf16_sensitivity-repeat1-prefix.pt",
+      "position_shape": [
+        1,
+        32557
+      ],
+      "position_stride": [
+        32557,
+        1
+      ],
+      "repeat": 1,
+      "segment": "prefix",
+      "sha256": "d838f0bb5cb9db9a82e84951ea2fc28ea8416177ca26af147681d57e0140a380",
+      "start": 0
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 49117,
+      "end": 32614,
+      "path": "bf16_sensitivity-repeat1-suffix.pt",
+      "position_shape": [
+        1,
+        57
+      ],
+      "position_stride": [
+        57,
+        1
+      ],
+      "repeat": 1,
+      "segment": "suffix",
+      "sha256": "1fce551bb091b89ac1807ef0e186023283e55ee67303bb22688ed1c84999ffa7",
+      "start": 32557
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32615,
+      "path": "bf16_sensitivity-repeat1-decode-00.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-00",
+      "sha256": "7e4c9a50a8bf3d17847552020b23b7ea0407c1f08fba685a96f52b2383274d55",
+      "start": 32614
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32616,
+      "path": "bf16_sensitivity-repeat1-decode-01.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-01",
+      "sha256": "1d8e8dafe3a031900601f8d2c756696057f50193c9644f2677cd8ca013aeed57",
+      "start": 32615
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32617,
+      "path": "bf16_sensitivity-repeat1-decode-02.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-02",
+      "sha256": "dc1e1aa868919c28ed178606a353e6b65a02e4e57fa379bf474f301215e6437a",
+      "start": 32616
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32618,
+      "path": "bf16_sensitivity-repeat1-decode-03.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-03",
+      "sha256": "3febb016e64725cbe37da555b901023567752481811b773b57a8b2ccbcdc78c8",
+      "start": 32617
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32619,
+      "path": "bf16_sensitivity-repeat1-decode-04.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-04",
+      "sha256": "6935c1460b69a59aa719a52660bbe4c7179f89bf1c99672d16286fe8bf60ae1e",
+      "start": 32618
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32620,
+      "path": "bf16_sensitivity-repeat1-decode-05.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-05",
+      "sha256": "837eea38958610360b6ac31f618059a09a66109c5cd293167d0847fa9b4245cb",
+      "start": 32619
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32621,
+      "path": "bf16_sensitivity-repeat1-decode-06.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-06",
+      "sha256": "b4742634f42d1d6a3c42a720769ca04534973774c4ac817fb34012962b7aed07",
+      "start": 32620
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32622,
+      "path": "bf16_sensitivity-repeat1-decode-07.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-07",
+      "sha256": "144cfb532dc45ac944b899c8fa1d66b94ae352f64c56d015a04edd4a7941ce0b",
+      "start": 32621
+    },
+    {
+      "actual_inv_freq_dtype": "torch.bfloat16",
+      "arm": "bf16_sensitivity",
+      "bytes": 5703,
+      "end": 32623,
+      "path": "bf16_sensitivity-repeat1-decode-08.pt",
+      "position_shape": [
+        1,
+        1
+      ],
+      "position_stride": [
+        1,
+        1
+      ],
+      "repeat": 1,
+      "segment": "decode-08",
+      "sha256": "9541611307053e18e35de99c63a5278929814368dd9774d90820c3af39bed666",
+      "start": 32622
+    }
+  ],
+  "status": "complete",
+  "torch_version": "2.9.1+cu128"
+}

@@ -1,0 +1,11 @@
+{
+  "action": "deploy-training",
+  "stamp": "20261014T150256207187Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "deployed": true,
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001",
+    "operator_sha256": "905f0c7915150390b3bec05e482b7b78acc4e066fd8ceadb876798abb4e67e52"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "returncode": 0,
+  "stdout": "{\"passed\": true, \"scope\": \"read-only admission prerequisite audit; no locks or GPU launch\"}\n",
+  "stderr": ""
+}

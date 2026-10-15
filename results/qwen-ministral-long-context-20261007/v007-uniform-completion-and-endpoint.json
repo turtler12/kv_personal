@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-14T04:21:00.428137+00:00",
+  "attempt": "train-v007-lily-uniform-20261014T034932717077Z",
+  "integrity_audit": "v007-uniform-completion-audit-20261014T041919496949Z.json",
+  "integrity_audit_sha256": "5670196f763538499fc15c4c1a919a1463c31a39ff45256418532e17b735990e",
+  "fixed_endpoint": {
+    "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-uniform-20261014T034932717077Z/result/step-00128.pt",
+    "size_bytes": 1093659793,
+    "sha256": "5705897070a2a6e7f959972ac04dd44d07858444e8efd6ce1a528abe74c6f9e3",
+    "receipt": {
+      "name": "step-00128.pt",
+      "metadata": {
+        "step": 128,
+        "dev_score": [
+          0.4166666666666667,
+          0.47222222222222227
+        ]
+      },
+      "sha256": "5705897070a2a6e7f959972ac04dd44d07858444e8efd6ce1a528abe74c6f9e3"
+    }
+  },
+  "selected_by_preregistered_update_count": true,
+  "best_checkpoint_selection_used": false,
+  "fresh_endpoint_evaluation_performed": false,
+  "final_outcomes_seen": false
+}

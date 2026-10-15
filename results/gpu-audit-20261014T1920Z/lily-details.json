@@ -1,0 +1,2118 @@
+{
+  "utc": "2026-10-14T19:21:47.750532+00:00",
+  "directories": {
+    "/home/ubuntu/kv-transfer-iteration-20261011": {
+      "sizes": {
+        "exit": 0,
+        "output": "2.9M\t/home/ubuntu/kv-transfer-iteration-20261011/data-v002\n156K\t/home/ubuntu/kv-transfer-iteration-20261011/src-v001/__pycache__\n388K\t/home/ubuntu/kv-transfer-iteration-20261011/src-v001\n940K\t/home/ubuntu/kv-transfer-iteration-20261011/jobs/round1-v002\n20K\t/home/ubuntu/kv-transfer-iteration-20261011/jobs/round1-v001\n332K\t/home/ubuntu/kv-transfer-iteration-20261011/jobs/confirmation-fa2-existing-v002\n1.3M\t/home/ubuntu/kv-transfer-iteration-20261011/jobs\n8.0K\t/home/ubuntu/kv-transfer-iteration-20261011/runs/pipeline-v002\n256K\t/home/ubuntu/kv-transfer-iteration-20261011/runs/confirmation-v002\n316K\t/home/ubuntu/kv-transfer-iteration-20261011/runs/development-v002\n8.0K\t/home/ubuntu/kv-transfer-iteration-20261011/runs/pipeline-v001\n532K\t/home/ubuntu/kv-transfer-iteration-20261011/runs/latency-v002\n252K\t/home/ubuntu/kv-transfer-iteration-20261011/runs/confirmation-fa2-existing-v002\n1.4M\t/home/ubuntu/kv-transfer-iteration-20261011/runs\n44K\t/home/ubuntu/kv-transfer-iteration-20261011/data-src-v001/__pycache__\n104K\t/home/ubuntu/kv-transfer-iteration-20261011/data-src-v001\n180K\t/home/ubuntu/kv-transfer-iteration-20261011/src-v002/__pycache__\n424K\t/home/ubuntu/kv-transfer-iteration-20261011/src-v002\n4.0K\t/home/ubuntu/kv-transfer-iteration-20261011/data-v001\n44K\t/home/ubuntu/kv-transfer-iteration-20261011/data-src-v002/__pycache__\n104K\t/home/ubuntu/kv-transfer-iteration-20261011/data-src-v002\n6.7M\t/home/ubuntu/kv-transfer-iteration-20261011\n"
+      },
+      "recent_artifacts": [
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/jobs/confirmation-fa2-existing-v002/job.log",
+          "bytes": 323001,
+          "mtime": "2026-10-11T08:06:52.764438+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/confirmation-fa2-existing-v002/report.json",
+          "bytes": 6365,
+          "mtime": "2026-10-11T08:06:52.360446+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/confirmation-fa2-existing-v002-supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-11T08:02:46.775616+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/jobs/round1-v002/job.log",
+          "bytes": 945866,
+          "mtime": "2026-10-11T07:57:48.815890+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/confirmation-v002/report.json",
+          "bytes": 6315,
+          "mtime": "2026-10-11T07:54:24.593189+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/development-v002/report.json",
+          "bytes": 7500,
+          "mtime": "2026-10-11T07:51:17.360131+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/round1-v002-supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-11T07:47:36.653778+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/jobs/round1-v001/job.log",
+          "bytes": 618,
+          "mtime": "2026-10-11T07:46:57.930593+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/round1-v001-supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-11T07:46:56.729619+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/data-v002/manifest.json",
+          "bytes": 1891,
+          "mtime": "2026-10-11T07:45:07.913910+00:00"
+        }
+      ],
+      "top_artifacts": [
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/jobs/round1-v002/job.log",
+          "bytes": 945866,
+          "mtime": "2026-10-11T07:57:48.815890+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/jobs/confirmation-fa2-existing-v002/job.log",
+          "bytes": 323001,
+          "mtime": "2026-10-11T08:06:52.764438+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/development-v002/report.json",
+          "bytes": 7500,
+          "mtime": "2026-10-11T07:51:17.360131+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/confirmation-fa2-existing-v002/report.json",
+          "bytes": 6365,
+          "mtime": "2026-10-11T08:06:52.360446+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/runs/confirmation-v002/report.json",
+          "bytes": 6315,
+          "mtime": "2026-10-11T07:54:24.593189+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/data-v002/manifest.json",
+          "bytes": 1891,
+          "mtime": "2026-10-11T07:45:07.913910+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/jobs/round1-v001/job.log",
+          "bytes": 618,
+          "mtime": "2026-10-11T07:46:57.930593+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/confirmation-fa2-existing-v002-supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-11T08:02:46.775616+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/round1-v002-supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-11T07:47:36.653778+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-transfer-iteration-20261011/round1-v001-supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-11T07:46:56.729619+00:00"
+        }
+      ]
+    },
+    "/home/ubuntu/lily": {
+      "sizes": {
+        "exit": 0,
+        "output": "0\t/home/ubuntu/lily\n"
+      },
+      "recent_artifacts": [],
+      "top_artifacts": []
+    },
+    "/home/ubuntu/qwen-ministral-long-context-20261007": {
+      "sizes": {
+        "exit": 0,
+        "output": "16K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/pilot-20261014T040800759301Z\n40K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/__pycache__\n1.3G\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001/audit-whole-visible-v001\n1.3G\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v001\n120K\t/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/__pycache__\n28K\t/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001/.pytest_cache\n260K\t/home/ubuntu/qwen-ministral-long-context-20261007/source64-v001\n52K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/alignment-collision-diagnostic-v001\n44K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/__pycache__\n92K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001/nq-native-candidate-v001\n244K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v001\n680K\t/home/ubuntu/qwen-ministral-long-context-20261007/natural-alignment-v002\n24K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/__pycache__\n20K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/nq-native-prompt-v002\n48K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001/nq-native-candidate-v001\n124K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v001\n20K\t/home/ubuntu/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/__pycache__\n16K\t/home/ubuntu/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001/cpu-preflight-20261014T051744270083Z\n3.1M\t/home/ubuntu/qwen-ministral-long-context-20261007/native-reconstruction-diagnostic-v001\n20K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/full-20261014T042222076913Z\n16K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/pilot-20261014T042032347430Z\n1.2G\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002/audit-whole-visible-v001\n1.2G\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-eligibility-v002\n32K\t/home/ubuntu/qwen-ministral-long-context-20261007/natural-audit-v001/__pycache__\n384K\t/home/ubuntu/qwen-ministral-long-context-20261007/natural-audit-v001\n24K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/__pycache__\n36K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/nq-native-prompt-v002\n92K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002/nq-native-candidate-v001\n184K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-prompt-v002-deployment-v002\n88K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/__pycache__\n60K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002/scoring\n272K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002\n88K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/__pycache__\n60K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001/scoring\n268K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v001\n276K\t/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/core\n48K\t/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/__pycache__\n416K\t/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001\n40K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/__pycache__\n1.3G\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/audit-fixed-prefix-v001\n16K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/full-20261014T055640248898Z\n16K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/pilot-20261014T053136784589Z\n1.3G\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003\n24K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-prompt-v002-deploy-20261014T162310311495Z/__pycache__\n140K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-prompt-v002-deploy-20261014T162310311495Z\n108K\t/home/ubuntu/qwen-ministral-long-context-20261007/src-v007/__pycache__\n252K\t/home/ubuntu/qwen-ministral-long-context-20261007/src-v007\n24K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-prompt-v002-deploy-20261014T172007085057Z/__pycache__\n140K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-prompt-v002-deploy-20261014T172007085057Z\n6.2G\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-joint256-fresh-20261014T030119816768Z\n7.8M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/evaluate-v007-lily-uniform-20261014T051356977776Z\n6.2M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z\n4.2M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v007-lily-prerequisite-20261014T034547255824Z\n40K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z\n5.2G\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z\n9.8M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-cachepath-20261014T001718Z\n1.6M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z\n4.1M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/dev-v004-lily-joint128-controls-20261014T024349761599Z\n1.1G\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/calibrate-v004-lily-20261014T021018512450Z\n468K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/natural-v004-lily-native-headroom-20261014T025340565003Z\n124K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z\n7.8M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/evaluate-v007-lily-fact-mixed-20261014T052905824041Z\n576K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/natural-v006-lily-native-headroom-20261014T033556132328Z\n1.6M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-20261014T081202094539Z\n43M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z\n639M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-reconstruction-v001-lily-20261014T061422889935Z\n20K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z\n52K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z\n6.2G\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-fact-mixed-20261014T041944346954Z\n2.2M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z\n36K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/source64-v001-lily-20261014T001500Z\n392K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z\n43M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z\n7.8M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z\n6.2G\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z\n7.8M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z\n11G\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T184158526697Z\n132K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z\n90M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z\n4.2M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v006-lily-certified-nfc-20261014T033103058055Z\n6.2G\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-uniform-20261014T034932717077Z\n28K\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z\n4.2M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/native-v004-lily-20261014T020549917014Z\n1.6M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z\n85M\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-gpu-20261014T181056385496Z\n4.1G\t/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z\n47G\t/home/ubuntu/qwen-ministral-long-context-20261007/runs\n1.3M\t/home/ubuntu/qwen-ministral-long-context-20261007/natural-alignment-v003\n56K\t/home/ubuntu/qwen-ministral-long-context-20261007/src-v005/__pycache__\n192K\t/home/ubuntu/qwen-ministral-long-context-20261007/src-v005\n28K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-deploy-20261014T081145479485Z/__pycache__\n204K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-deploy-20261014T081145479485Z\n12K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-scoring-adapter-v001\n36K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deploy-20261014T183850174679Z/__pycache__\n196K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deploy-20261014T183850174679Z\n1000K\t/home/ubuntu/qwen-ministral-long-context-20261007/fact-supervision-cpu-v007\n36K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deploy-20261014T182833808011Z/__pycache__\n192K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deploy-20261014T182833808011Z\n24M\t/home/ubuntu/qwen-ministral-long-context-20261007/natural-data-v001\n116K\t/home/ubuntu/qwen-ministral-long-context-20261007/src-v004/__pycache__\n252K\t/home/ubuntu/qwen-ministral-long-context-20261007/src-v004\n20K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-candidate-v001\n28K\t/home/ubuntu/qwen-ministral-long-context-20261007/v008-deploy-20261014T143603125590Z/__pycache__\n276K\t/home/ubuntu/qwen-ministral-long-context-20261007/v008-deploy-20261014T143603125590Z\n104K\t/home/ubuntu/qwen-ministral-long-context-20261007/src-v006/__pycache__\n244K\t/home/ubuntu/qwen-ministral-long-context-20261007/src-v006\n24K\t/home/ubuntu/qwen-ministral-long-context-20261007/gradient-deploy-20261014T075909887220Z/__pycache__\n120K\t/home/ubuntu/qwen-ministral-long-context-20261007/gradient-deploy-20261014T075909887220Z\n931M\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/full-20261014T073050068353Z\n931M\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001\n44K\t/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/__pycache__\n120K\t/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001\n24M\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z\n24M\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001\n16K\t/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001/__pycache__\n40K\t/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-training-operator-v001\n28K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-deploy-v002-20261014T082427125463Z/__pycache__\n208K\t/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-deploy-v002-20261014T082427125463Z\n52K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v002/alignment-collision-diagnostic-v001\n44K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v002/__pycache__\n92K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v002/nq-native-candidate-v001\n248K\t/home/ubuntu/qwen-ministral-long-context-20261007/alignment-collision-v001-deployment-v002\n51G\t/home/ubuntu/qwen-ministral-long-context-20261007\n"
+      },
+      "recent_artifacts": [
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z/supervisor.log",
+          "bytes": 1016,
+          "mtime": "2026-10-14T18:51:54.896760+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z/supervisor-status.json",
+          "bytes": 1085,
+          "mtime": "2026-10-14T18:51:54.893760+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v002-lily-cpu-audit-20261014T185023014810Z/worker.log",
+          "bytes": 55,
+          "mtime": "2026-10-14T18:51:54.420770+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T184158526697Z/supervisor.log",
+          "bytes": 942,
+          "mtime": "2026-10-14T18:46:35.374478+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T184158526697Z/supervisor-status.json",
+          "bytes": 1023,
+          "mtime": "2026-10-14T18:46:35.371478+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T184158526697Z/worker.log",
+          "bytes": 191025,
+          "mtime": "2026-10-14T18:46:34.623494+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z/supervisor.log",
+          "bytes": 824,
+          "mtime": "2026-10-14T18:40:35.300048+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z/supervisor-status.json",
+          "bytes": 897,
+          "mtime": "2026-10-14T18:40:35.298048+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T183927148057Z/worker.log",
+          "bytes": 640,
+          "mtime": "2026-10-14T18:40:34.599062+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z/supervisor.log",
+          "bytes": 940,
+          "mtime": "2026-10-14T18:34:59.549106+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z/supervisor-status.json",
+          "bytes": 1021,
+          "mtime": "2026-10-14T18:34:59.543106+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-gpu-20261014T183255050544Z/worker.log",
+          "bytes": 190437,
+          "mtime": "2026-10-14T18:34:08.403181+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z/supervisor.log",
+          "bytes": 825,
+          "mtime": "2026-10-14T18:29:59.327415+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z/supervisor-status.json",
+          "bytes": 898,
+          "mtime": "2026-10-14T18:29:59.323415+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/alignment-collision-v001-lily-cpu-preflight-20261014T182851307055Z/worker.log",
+          "bytes": 641,
+          "mtime": "2026-10-14T18:29:58.456434+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-gpu-20261014T181056385496Z/supervisor.log",
+          "bytes": 917,
+          "mtime": "2026-10-14T18:19:10.621030+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-gpu-20261014T181056385496Z/supervisor-status.json",
+          "bytes": 998,
+          "mtime": "2026-10-14T18:19:10.619030+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-gpu-20261014T181056385496Z/worker.log",
+          "bytes": 191014,
+          "mtime": "2026-10-14T18:19:09.825047+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-gpu-20261014T181056385496Z/result/panel/dev-summary.json",
+          "bytes": 6150,
+          "mtime": "2026-10-14T18:19:09.679050+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z/supervisor.log",
+          "bytes": 808,
+          "mtime": "2026-10-14T17:21:56.806095+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z/supervisor-status.json",
+          "bytes": 881,
+          "mtime": "2026-10-14T17:21:56.803095+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T172031755798Z/worker.log",
+          "bytes": 690,
+          "mtime": "2026-10-14T17:21:56.362105+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z/supervisor.log",
+          "bytes": 1220,
+          "mtime": "2026-10-14T16:29:42.212126+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z/supervisor-status.json",
+          "bytes": 1317,
+          "mtime": "2026-10-14T16:29:42.210126+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z/worker.log",
+          "bytes": 317921,
+          "mtime": "2026-10-14T16:29:41.224147+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z/result/status.json",
+          "bytes": 174,
+          "mtime": "2026-10-14T16:29:41.157148+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z/result/dev-summary.json",
+          "bytes": 82147,
+          "mtime": "2026-10-14T16:29:41.156148+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z/supervisor.log",
+          "bytes": 794,
+          "mtime": "2026-10-14T16:28:27.846689+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z/supervisor-status.json",
+          "bytes": 867,
+          "mtime": "2026-10-14T16:28:27.843689+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-prompt-v002-lily-cpu-preflight-20261014T162826558068Z/worker.log",
+          "bytes": 1099,
+          "mtime": "2026-10-14T16:28:27.600694+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_treatment-20261014T161528597834Z/result/manifest.json",
+          "bytes": 7917,
+          "mtime": "2026-10-14T16:16:42.592509+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z/supervisor.log",
+          "bytes": 1216,
+          "mtime": "2026-10-14T16:11:19.117307+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z/supervisor-status.json",
+          "bytes": 1313,
+          "mtime": "2026-10-14T16:11:19.114307+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z/worker.log",
+          "bytes": 317846,
+          "mtime": "2026-10-14T16:11:18.403322+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z/result/dev-summary.json",
+          "bytes": 83651,
+          "mtime": "2026-10-14T16:11:18.335323+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z/result/status.json",
+          "bytes": 174,
+          "mtime": "2026-10-14T16:11:18.335323+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-evaluate_control-20261014T155702210778Z/result/manifest.json",
+          "bytes": 7912,
+          "mtime": "2026-10-14T15:58:18.644707+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/supervisor.log",
+          "bytes": 1059,
+          "mtime": "2026-10-14T15:55:27.908294+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/supervisor-status.json",
+          "bytes": 1148,
+          "mtime": "2026-10-14T15:55:27.905294+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/worker.log",
+          "bytes": 1826089,
+          "mtime": "2026-10-14T15:55:27.057312+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/status.json",
+          "bytes": 247,
+          "mtime": "2026-10-14T15:55:26.209329+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00128.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:55:25.082353+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/dev-step-00128-summary.json",
+          "bytes": 16597,
+          "mtime": "2026-10-14T15:55:23.844379+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00096.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:43:11.615744+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/dev-step-00096-summary.json",
+          "bytes": 16585,
+          "mtime": "2026-10-14T15:43:10.380770+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00064.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:30:56.497093+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/dev-step-00064-summary.json",
+          "bytes": 16475,
+          "mtime": "2026-10-14T15:30:55.259119+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00032.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:18:43.300391+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/dev-step-00032-summary.json",
+          "bytes": 16566,
+          "mtime": "2026-10-14T15:18:42.059417+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00000.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:06:32.103770+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/dev-step-00000-summary.json",
+          "bytes": 16550,
+          "mtime": "2026-10-14T15:06:30.875796+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/manifest.json",
+          "bytes": 7941,
+          "mtime": "2026-10-14T15:04:22.533496+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z/supervisor.log",
+          "bytes": 834,
+          "mtime": "2026-10-14T14:41:59.087725+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z/supervisor-status.json",
+          "bytes": 907,
+          "mtime": "2026-10-14T14:41:59.084725+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z/worker.log",
+          "bytes": 316399,
+          "mtime": "2026-10-14T14:41:58.110745+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z/result/status.json",
+          "bytes": 186,
+          "mtime": "2026-10-14T14:41:57.998748+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z/result/manifest.json",
+          "bytes": 7959,
+          "mtime": "2026-10-14T14:41:37.176185+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z/supervisor.log",
+          "bytes": 820,
+          "mtime": "2026-10-14T14:38:13.303468+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z/supervisor-status.json",
+          "bytes": 893,
+          "mtime": "2026-10-14T14:38:13.301468+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-cpu_preflight-20261014T143712068817Z/worker.log",
+          "bytes": 441,
+          "mtime": "2026-10-14T14:38:12.602483+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/candidate-manifest.json",
+          "bytes": 5244,
+          "mtime": "2026-10-14T14:36:04.457175+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z/supervisor.log",
+          "bytes": 1224,
+          "mtime": "2026-10-14T08:54:41.131968+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z/supervisor-status.json",
+          "bytes": 1329,
+          "mtime": "2026-10-14T08:54:41.128968+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z/worker.log",
+          "bytes": 190939,
+          "mtime": "2026-10-14T08:54:40.409983+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-gpu-20261014T084631114188Z/result/panel/dev-summary.json",
+          "bytes": 5845,
+          "mtime": "2026-10-14T08:54:40.300986+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z/supervisor.log",
+          "bytes": 1035,
+          "mtime": "2026-10-14T08:26:12.529002+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z/supervisor-status.json",
+          "bytes": 1124,
+          "mtime": "2026-10-14T08:26:12.525002+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-v002-20261014T082502036211Z/worker.log",
+          "bytes": 570,
+          "mtime": "2026-10-14T08:26:11.662020+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/supervisor-status.json",
+          "bytes": 1344,
+          "mtime": "2026-10-14T08:24:41.920924+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/worker.log",
+          "bytes": 216,
+          "mtime": "2026-10-14T08:24:41.660929+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-v002-20261014T082439814280Z/supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-14T08:24:40.835947+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/supervisor.log",
+          "bytes": 981,
+          "mtime": "2026-10-14T08:15:01.381239+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/supervisor-status.json",
+          "bytes": 1062,
+          "mtime": "2026-10-14T08:15:01.377239+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/result/attribution/manifest.json",
+          "bytes": 46035,
+          "mtime": "2026-10-14T08:15:00.109266+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z/supervisor.log",
+          "bytes": 1022,
+          "mtime": "2026-10-14T08:13:48.453786+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z/supervisor-status.json",
+          "bytes": 1111,
+          "mtime": "2026-10-14T08:13:48.449786+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-cpu-preflight-20261014T081238292423Z/worker.log",
+          "bytes": 876,
+          "mtime": "2026-10-14T08:13:47.646803+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-20261014T081202094539Z/supervisor-status.json",
+          "bytes": 1340,
+          "mtime": "2026-10-14T08:12:04.184998+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-20261014T081202094539Z/worker.log",
+          "bytes": 211,
+          "mtime": "2026-10-14T08:12:03.921004+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/nq-native-v001-lily-bind-20261014T081202094539Z/supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-14T08:12:03.099021+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/result/manifest.json",
+          "bytes": 7826,
+          "mtime": "2026-10-14T08:07:43.177549+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/worker.log",
+          "bytes": 304307,
+          "mtime": "2026-10-14T08:07:41.410587+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-gpu-20261014T080627819392Z/result/status.json",
+          "bytes": 109,
+          "mtime": "2026-10-14T08:07:41.410587+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z/supervisor.log",
+          "bytes": 1011,
+          "mtime": "2026-10-14T08:04:31.316636+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z/supervisor-status.json",
+          "bytes": 1092,
+          "mtime": "2026-10-14T08:04:31.312636+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z/worker.log",
+          "bytes": 0,
+          "mtime": "2026-10-14T08:03:05.778458+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z-supervisor.log",
+          "bytes": 554,
+          "mtime": "2026-10-14T08:00:56.920203+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/supervisor-status.json",
+          "bytes": 524,
+          "mtime": "2026-10-14T08:00:56.920203+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/worker-status.json",
+          "bytes": 537,
+          "mtime": "2026-10-14T08:00:56.877204+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/export-status.json",
+          "bytes": 369,
+          "mtime": "2026-10-14T08:00:56.869205+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/bundle/manifest.json",
+          "bytes": 16466,
+          "mtime": "2026-10-14T08:00:55.169241+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/supervisor-status.json",
+          "bytes": 850,
+          "mtime": "2026-10-14T08:00:52.610295+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/worker.log",
+          "bytes": 217,
+          "mtime": "2026-10-14T08:00:52.127306+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-export-v001/dev48-20261014T080046446458Z/worker.log",
+          "bytes": 0,
+          "mtime": "2026-10-14T08:00:47.483404+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-14T07:59:35.097946+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/full-20261014T073050068353Z-supervisor.log",
+          "bytes": 385,
+          "mtime": "2026-10-14T07:52:41.302761+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/full-20261014T073050068353Z/supervisor-status.json",
+          "bytes": 430,
+          "mtime": "2026-10-14T07:52:41.300761+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/full-20261014T073050068353Z/worker-status.json",
+          "bytes": 598,
+          "mtime": "2026-10-14T07:52:41.252762+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/full-20261014T073050068353Z/worker.log",
+          "bytes": 0,
+          "mtime": "2026-10-14T07:30:51.183660+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-prefix-eligibility-v003/full-20261014T055640248898Z/supervisor-status.json",
+          "bytes": 1268,
+          "mtime": "2026-10-14T06:22:27.652075+00:00"
+        }
+      ],
+      "top_artifacts": [
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-joint256-fresh-20261014T030119816768Z/result/step-00096.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T03:23:43.426478+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-joint256-fresh-20261014T030119816768Z/result/step-00064.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T03:17:07.274719+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-joint256-fresh-20261014T030119816768Z/result/step-00128.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T03:30:19.770233+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-joint256-fresh-20261014T030119816768Z/result/step-00000.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T03:03:49.356279+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-joint256-fresh-20261014T030119816768Z/result/step-00032.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T03:10:27.853008+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00096.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:43:11.615744+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00064.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:30:56.497093+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00128.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:55:25.082353+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00000.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:06:32.103770+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-train-20261014T150309276314Z/result/step-00032.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T15:18:43.300391+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-fact-mixed-20261014T041944346954Z/result/step-00096.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T04:42:24.485005+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-fact-mixed-20261014T041944346954Z/result/step-00064.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T04:35:41.664426+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-fact-mixed-20261014T041944346954Z/result/step-00128.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T04:49:05.798654+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-fact-mixed-20261014T041944346954Z/result/step-00000.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T04:22:15.140288+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-fact-mixed-20261014T041944346954Z/result/step-00032.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T04:28:58.037864+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result/step-00096.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T02:35:57.428057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result/step-00064.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T02:29:17.706347+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result/step-00128.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T02:42:35.667798+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result/step-00000.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T02:16:01.967865+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result/step-00032.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T02:22:39.732606+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-uniform-20261014T034932717077Z/result/step-00096.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T04:11:57.885194+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-uniform-20261014T034932717077Z/result/step-00064.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T04:05:21.391478+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-uniform-20261014T034932717077Z/result/step-00128.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T04:18:38.125825+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-uniform-20261014T034932717077Z/result/step-00000.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T03:52:04.605115+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-uniform-20261014T034932717077Z/result/step-00032.pt",
+          "bytes": 1093659793,
+          "mtime": "2026-10-14T03:58:43.139794+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/calibrate-v004-lily-20261014T021018512450Z/result/ridge.pt",
+          "bytes": 1093615603,
+          "mtime": "2026-10-14T02:12:00.473879+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-joint256-fresh-20261014T030119816768Z/result/best.pt",
+          "bytes": 1093614957,
+          "mtime": "2026-10-14T03:17:04.506776+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-fact-mixed-20261014T041944346954Z/result/best.pt",
+          "bytes": 1093614957,
+          "mtime": "2026-10-14T04:22:12.882335+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v004-lily-20261014T021332782397Z/result/best.pt",
+          "bytes": 1093614957,
+          "mtime": "2026-10-14T02:42:33.253848+00:00"
+        },
+        {
+          "path": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/train-v007-lily-uniform-20261014T034932717077Z/result/best.pt",
+          "bytes": 1093614957,
+          "mtime": "2026-10-14T04:18:35.337884+00:00"
+        }
+      ]
+    },
+    "/home/ubuntu/kv-domain-ablation-20261006": {
+      "sizes": {
+        "exit": 0,
+        "output": "20K\t/home/ubuntu/kv-domain-ablation-20261006/jobs/runtime-validation-v1\n28K\t/home/ubuntu/kv-domain-ablation-20261006/jobs/full-model-smoke-v2\n220K\t/home/ubuntu/kv-domain-ablation-20261006/jobs/pilot-screen-v1\n28K\t/home/ubuntu/kv-domain-ablation-20261006/jobs/full-model-smoke-v1\n300K\t/home/ubuntu/kv-domain-ablation-20261006/jobs\n8.0K\t/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v1\n16K\t/home/ubuntu/kv-domain-ablation-20261006/runs/smoke-v2\n34G\t/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006\n34G\t/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006\n68G\t/home/ubuntu/kv-domain-ablation-20261006/runs\n16K\t/home/ubuntu/kv-domain-ablation-20261006/repo/tests\n5.2M\t/home/ubuntu/kv-domain-ablation-20261006/repo/results\n552K\t/home/ubuntu/kv-domain-ablation-20261006/repo/research\n28K\t/home/ubuntu/kv-domain-ablation-20261006/repo/.pytest_cache\n672K\t/home/ubuntu/kv-domain-ablation-20261006/repo/demos\n6.5M\t/home/ubuntu/kv-domain-ablation-20261006/repo\n6.9G\t/home/ubuntu/kv-domain-ablation-20261006/.venv/lib\n20K\t/home/ubuntu/kv-domain-ablation-20261006/.venv/share\n128K\t/home/ubuntu/kv-domain-ablation-20261006/.venv/bin\n4.0K\t/home/ubuntu/kv-domain-ablation-20261006/.venv/include\n6.9G\t/home/ubuntu/kv-domain-ablation-20261006/.venv\n3.6G\t/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1\n50G\t/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C\n50G\t/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M\n102G\t/home/ubuntu/kv-domain-ablation-20261006/captures\n176G\t/home/ubuntu/kv-domain-ablation-20261006\n"
+      },
+      "recent_artifacts": [
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/jobs/pilot-screen-v1/status.json",
+          "bytes": 92,
+          "mtime": "2026-10-06T21:35:21.502672+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/jobs/pilot-screen-v1/03.log",
+          "bytes": 67053,
+          "mtime": "2026-10-06T21:35:20.973683+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000192.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:34:15.519056+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000144.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:31:57.364954+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/best.pt",
+          "bytes": 6749174189,
+          "mtime": "2026-10-06T21:30:42.262529+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000096.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:29:30.088044+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000048.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:27:02.234149+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000000.pt",
+          "bytes": 2251828373,
+          "mtime": "2026-10-06T21:25:43.114810+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/jobs/pilot-screen-v1/02.log",
+          "bytes": 20259,
+          "mtime": "2026-10-06T21:24:22.817496+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000083-0e48e7549c226b97771b9605-883061cbb1f5.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:24:22.252507+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000082-7e1d54f697a45b37d3c07b86-ba199fa364eb.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:24:21.416525+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000081-47a8e3adde21b0fc6d8d7c64-cc4ddcbf2fda.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:24:20.581542+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000080-1247857a4395105fa2967774-4e76dd6d5605.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:24:19.741560+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000079-3fc2a2e69e73fc9a432b4814-13ed94167ae2.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:24:18.848579+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000078-d6842f4dbc09170d2cfc4b95-8a4f71446a7c.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:24:17.982597+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000077-d1e640f4abaace070a025cec-4bfc220078f1.pt",
+          "bytes": 838460245,
+          "mtime": "2026-10-06T21:24:16.819622+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000076-48570bf93c6cadc33941c364-3b6823d50863.pt",
+          "bytes": 838460309,
+          "mtime": "2026-10-06T21:24:15.023659+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000075-9eab119c1c03cc89c272f8c2-7aba3ed6db9c.pt",
+          "bytes": 838460501,
+          "mtime": "2026-10-06T21:24:13.144699+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000074-9f62f04c449366560ac255f3-109ec1a81908.pt",
+          "bytes": 838460437,
+          "mtime": "2026-10-06T21:24:11.346736+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000073-eeb122e0aec2587089485e0b-dcff7b7ca6a9.pt",
+          "bytes": 838460309,
+          "mtime": "2026-10-06T21:24:09.630773+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000072-b4c1923e01ac38352e08b1f6-6a2f109bc408.pt",
+          "bytes": 838460437,
+          "mtime": "2026-10-06T21:24:07.862810+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000071-0a353f91c4ee05a6da525a80-23224b758430.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:24:06.474839+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000070-e933fbd683ca37c017d2959e-2a820afab386.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:24:05.597857+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000069-996fc5f98cdb08aa35c6f1af-341780cc2ec8.pt",
+          "bytes": 419027029,
+          "mtime": "2026-10-06T21:24:04.728875+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000068-e1d1653c7d7e05cbb2bfb489-b830d5b7c5b3.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:24:03.875893+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000067-0ae587516c73ff8835f7ce62-e0fcb0342655.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:24:02.993912+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000066-4f31f7df22cdb7e0401aca86-c15d51f4e2d0.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:24:02.154929+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000065-501115ceee183306c7d86cc4-2e5e6dcd797f.pt",
+          "bytes": 838460501,
+          "mtime": "2026-10-06T21:24:01.032953+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000064-a880dc313785be838be78596-5a25a2e7b819.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:23:59.349988+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000063-89f74486987262aa4d6e50fc-8596b7a29b26.pt",
+          "bytes": 838460437,
+          "mtime": "2026-10-06T21:23:57.659024+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000062-da737de000694935317b2b1d-e6a173dfb53e.pt",
+          "bytes": 838460501,
+          "mtime": "2026-10-06T21:23:55.954060+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000061-6d7c22da0f54854e5879050a-f36974121fbc.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:23:54.214096+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000060-a2c3737c85e0604391ddae2e-246d0fdf3643.pt",
+          "bytes": 838460501,
+          "mtime": "2026-10-06T21:23:52.339136+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000059-bf211adfdb3bb7bb293faa5d-d78c39c77095.pt",
+          "bytes": 419027285,
+          "mtime": "2026-10-06T21:23:50.646171+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000058-7b08a27a7d7ef879e675cf0e-b1f70f8df989.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:49.793189+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000057-42a3cb926d718b950d6b2fc2-59b443f4e711.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:48.943207+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000056-3cc2badf8cc8ff29f39e7be0-c87b0bb5eab8.pt",
+          "bytes": 838460693,
+          "mtime": "2026-10-06T21:23:47.813231+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000055-26cfc9326d32f2a1e73f8d34-aee68ab83735.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:23:46.018268+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000054-0232f44470e75cc823c96239-15d307cd6286.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:23:44.327304+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000053-66e79cc1b13aeda31a0ec15d-76510eb91541.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:23:42.937333+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000052-9a39ceef5f68cc2a832a25b9-2b945d880eaf.pt",
+          "bytes": 419026901,
+          "mtime": "2026-10-06T21:23:42.021352+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000051-d514bd03ccfbd850070df3b2-7c8dabf0e58c.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:41.152370+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000050-6fac7591fc2605d7cbd723de-703cb8abb3ea.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:23:39.951396+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000049-1ff088666452bc0180dba3f9-905c77021a87.pt",
+          "bytes": 838460501,
+          "mtime": "2026-10-06T21:23:38.146434+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000048-6e02e8f3fc9511f9480ad4d3-3c25e3ba80c5.pt",
+          "bytes": 838460437,
+          "mtime": "2026-10-06T21:23:36.348471+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000047-c050d18749c75648e82d1bef-22e231b23a2d.pt",
+          "bytes": 838460245,
+          "mtime": "2026-10-06T21:23:34.480510+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000046-c5a903a65d944458a15fb26d-17df23efc2b5.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:33.066540+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000045-fec128a94306a1106f951671-ec6ab1f075b1.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:32.255557+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000044-022adf83f7a2e75d946ff4ba-826cbc7b2258.pt",
+          "bytes": 419026965,
+          "mtime": "2026-10-06T21:23:31.445574+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000043-1d1628ba68e7859d70a66368-ae7550ea0080.pt",
+          "bytes": 838460437,
+          "mtime": "2026-10-06T21:23:30.282599+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000042-33962c569932cebe543e3d70-3e8a288ed6d7.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:28.533635+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000041-f857b61a304fc780dc6c2f6b-2d9a49db7286.pt",
+          "bytes": 838460309,
+          "mtime": "2026-10-06T21:23:27.363660+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000040-c148d9c25d1f658599927eba-e83e4f52e16c.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:23:25.489699+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000039-747f9facf1bbce789c6b2dce-5e6a2ae8bae6.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:23:23.818734+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000038-a96d994773612b66e4aad234-19531e2800a5.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:23:22.930753+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000037-6d03c84ebebf94651ba66fed-eed7ed29943e.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:23:22.076771+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000036-6ddc90437d014167066740d5-d20256a3354c.pt",
+          "bytes": 838460501,
+          "mtime": "2026-10-06T21:23:20.933795+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000035-1b48a0d702c33e11fd72226f-318acd46d557.pt",
+          "bytes": 419026709,
+          "mtime": "2026-10-06T21:23:19.509825+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000034-dd09a4b8a9bd7aeef4335799-04e183ee1c3d.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:23:18.316850+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000033-014b2729eef73aecba99cf0c-4a2bb7537b6a.pt",
+          "bytes": 838460821,
+          "mtime": "2026-10-06T21:23:16.420890+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000032-fc1978a98a202fb557489a13-d50676f5a302.pt",
+          "bytes": 838460309,
+          "mtime": "2026-10-06T21:23:14.605928+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000031-1a7bf87c5d69504e92ddc888-150908c8e312.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:12.973962+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000030-2b8e503ee65d805d63e24dd8-3e7fc857b05e.pt",
+          "bytes": 838460501,
+          "mtime": "2026-10-06T21:23:11.783987+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000029-fceed775fd1b5bda020f1448-aff6c4c2fdf1.pt",
+          "bytes": 419027029,
+          "mtime": "2026-10-06T21:23:10.143022+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000028-97f9d9967b257a6cce1eb8bd-cd225594645c.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:09.278040+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000027-5646a9693f9afe3113c9582b-7b7136eb15ca.pt",
+          "bytes": 838460501,
+          "mtime": "2026-10-06T21:23:08.118064+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000026-05ad135900bab6722b861bb8-e087dadc4247.pt",
+          "bytes": 419026645,
+          "mtime": "2026-10-06T21:23:06.650095+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000025-f316b9a505198a582b85b3f2-8bfb49798105.pt",
+          "bytes": 838460437,
+          "mtime": "2026-10-06T21:23:05.431120+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000024-30ea3f4bcd6938037be37417-935ccfe55fdc.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:03.705157+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000023-3030cd683d390017b3ae0485-9bd595998b5a.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:23:02.534181+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000022-55be2c919cca1ae00f37687c-acc03d50c561.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:23:00.792218+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000021-3d2724d21ee23963281322b3-b0e3514cade7.pt",
+          "bytes": 419027221,
+          "mtime": "2026-10-06T21:22:59.880237+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000020-07db9aa1828a79ae080e83ad-31b84e4ec81f.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:22:58.709262+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000019-e6cb5c87cb90ab68344be7e4-a1cbdabda8bf.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:22:57.084296+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000018-d31d4a5911c31cf2d4ddf9e7-c894483ff714.pt",
+          "bytes": 838460821,
+          "mtime": "2026-10-06T21:22:55.940320+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000017-eabe43ed6a8d019d46042a4e-21c71b76fac8.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:22:54.244355+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000016-03c5103d7c4717f367693814-e94be8830ef3.pt",
+          "bytes": 838460501,
+          "mtime": "2026-10-06T21:22:52.369395+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000015-5b79758fe2354d1d3e4222df-fb61fbfcaf95.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:22:50.479434+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000014-cde1b3273b8df7f0a476386a-478c2f4442b8.pt",
+          "bytes": 419026837,
+          "mtime": "2026-10-06T21:22:48.805470+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000013-bd6a022b4aaa3885027dba6d-c6e44da94a94.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:22:47.655494+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000012-19fb472ab2f5a809702b21ab-582c0ba89cfa.pt",
+          "bytes": 838460437,
+          "mtime": "2026-10-06T21:22:45.793533+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000011-712a5381989c7d9ca347c839-726be59e17e1.pt",
+          "bytes": 838460437,
+          "mtime": "2026-10-06T21:22:43.932572+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000010-c7d210b8f598dbdbc93b9523-0708a5b7cc51.pt",
+          "bytes": 419027029,
+          "mtime": "2026-10-06T21:22:42.137609+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000009-89c1ef4d0a843c03567d8b2e-86da0d00b370.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:22:41.218629+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000008-2287c34d450758bf0e2acf14-db55976a177f.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:22:40.321648+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000007-916d521912c211cb5f972402-b23b1977d120.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:22:39.142673+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000006-f2a6e40b226e98fbfbb1a00b-a2c362ca5b2d.pt",
+          "bytes": 838460181,
+          "mtime": "2026-10-06T21:22:37.331711+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000005-a5bde3b01d08f33cac89cb8a-97277600c4a3.pt",
+          "bytes": 838459925,
+          "mtime": "2026-10-06T21:22:35.478750+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000004-d5dfb69609e664eac5158a85-71cec739e06e.pt",
+          "bytes": 419027093,
+          "mtime": "2026-10-06T21:22:33.617789+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000003-e7399d08f027feb13147b00b-d0cd73ca920b.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:22:32.697808+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000002-3700bd086e18820a5a8e1919-1c718cfd2398.pt",
+          "bytes": 419026965,
+          "mtime": "2026-10-06T21:22:31.781827+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000001-9bc9f2b630c4e2cebdca617b-2b588bfe0eac.pt",
+          "bytes": 419027157,
+          "mtime": "2026-10-06T21:22:30.835847+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000000-eb601fb4faf175b0da8531a7-7a6524bccd73.pt",
+          "bytes": 838459605,
+          "mtime": "2026-10-06T21:22:29.410877+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/jobs/pilot-screen-v1/01.log",
+          "bytes": 66979,
+          "mtime": "2026-10-06T21:21:34.805023+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000192.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:20:29.442396+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/best.pt",
+          "bytes": 6749174189,
+          "mtime": "2026-10-06T21:19:13.094999+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000144.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:18:00.075532+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000096.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:15:31.854644+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000048.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:13:12.616568+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000000.pt",
+          "bytes": 2251828373,
+          "mtime": "2026-10-06T21:11:53.136239+00:00"
+        }
+      ],
+      "top_artifacts": [
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000192.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:20:29.442396+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000144.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:18:00.075532+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000048.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:13:12.616568+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000096.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:15:31.854644+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000192.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:34:15.519056+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000144.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:31:57.364954+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000048.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:27:02.234149+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000096.pt",
+          "bytes": 6749174321,
+          "mtime": "2026-10-06T21:29:30.088044+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/best.pt",
+          "bytes": 6749174189,
+          "mtime": "2026-10-06T21:19:13.094999+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/best.pt",
+          "bytes": 6749174189,
+          "mtime": "2026-10-06T21:30:42.262529+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-C-20261006/step-000000.pt",
+          "bytes": 2251828373,
+          "mtime": "2026-10-06T21:11:53.136239+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/runs/pilot-v1-M-20261006/step-000000.pt",
+          "bytes": 2251828373,
+          "mtime": "2026-10-06T21:25:43.114810+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000033-014b2729eef73aecba99cf0c-4a2bb7537b6a.pt",
+          "bytes": 838460821,
+          "mtime": "2026-10-06T21:23:16.420890+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000018-d31d4a5911c31cf2d4ddf9e7-c894483ff714.pt",
+          "bytes": 838460821,
+          "mtime": "2026-10-06T21:22:55.940320+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C/records/000056-3cc2badf8cc8ff29f39e7be0-c87b0bb5eab8.pt",
+          "bytes": 838460693,
+          "mtime": "2026-10-06T21:09:58.277656+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000056-3cc2badf8cc8ff29f39e7be0-c87b0bb5eab8.pt",
+          "bytes": 838460693,
+          "mtime": "2026-10-06T21:23:47.813231+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1/records/000003-39e29cae741ba2940033f393-28363286c077.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T20:55:56.629362+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/smoke-v1/records/000001-de85c606e2334f9a37fe241d-a92df7305892.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T20:55:53.621425+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C/records/000050-6fac7591fc2605d7cbd723de-703cb8abb3ea.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:09:50.382822+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C/records/000055-26cfc9326d32f2a1e73f8d34-aee68ab83735.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:09:56.433694+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C/records/000061-6d7c22da0f54854e5879050a-f36974121fbc.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:10:04.693521+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000050-6fac7591fc2605d7cbd723de-703cb8abb3ea.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:23:39.951396+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000055-26cfc9326d32f2a1e73f8d34-aee68ab83735.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:23:46.018268+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000061-6d7c22da0f54854e5879050a-f36974121fbc.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:23:54.214096+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000023-3030cd683d390017b3ae0485-9bd595998b5a.pt",
+          "bytes": 838460629,
+          "mtime": "2026-10-06T21:23:02.534181+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C/records/000054-0232f44470e75cc823c96239-15d307cd6286.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:09:54.655732+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C/records/000008-0e0091fc3fe118f90b9d3fa8-b7adbefa4a3d.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:08:55.692972+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C/records/000064-a880dc313785be838be78596-5a25a2e7b819.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:10:10.006409+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-C/records/000005-137e2606b4af350e9b5217e4-68a1ba07bffd.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:08:50.154089+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-domain-ablation-20261006/captures/pilot-v1-M/records/000054-0232f44470e75cc823c96239-15d307cd6286.pt",
+          "bytes": 838460565,
+          "mtime": "2026-10-06T21:23:44.327304+00:00"
+        }
+      ]
+    },
+    "/home/ubuntu/kv-paper-replication-20261008": {
+      "sizes": {
+        "exit": 0,
+        "output": "104K\t/home/ubuntu/kv-paper-replication-20261008/benchmark-v003/__pycache__\n232K\t/home/ubuntu/kv-paper-replication-20261008/benchmark-v003\n7.3G\t/home/ubuntu/kv-paper-replication-20261008/runtime/lib\n20K\t/home/ubuntu/kv-paper-replication-20261008/runtime/share\n160K\t/home/ubuntu/kv-paper-replication-20261008/runtime/bin\n4.0K\t/home/ubuntu/kv-paper-replication-20261008/runtime/include\n7.3G\t/home/ubuntu/kv-paper-replication-20261008/runtime\n116K\t/home/ubuntu/kv-paper-replication-20261008/benchmark-v002\n68K\t/home/ubuntu/kv-paper-replication-20261008/src-v003/__pycache__\n204K\t/home/ubuntu/kv-paper-replication-20261008/src-v003\n116K\t/home/ubuntu/kv-paper-replication-20261008/src-v001\n332K\t/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-bf16-quality-v001\n24K\t/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-paper-v001\n316K\t/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-engineering-v001\n20K\t/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-engineering-v002\n20K\t/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-fa2-latency-v001\n20K\t/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-native-preflight-v001\n40K\t/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-paper-v002\n312K\t/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-fa2-latency-v002\n20K\t/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-native-preflight-v002\n1.1M\t/home/ubuntu/kv-paper-replication-20261008/jobs\n168K\t/home/ubuntu/kv-paper-replication-20261008/latency-v001/__pycache__\n372K\t/home/ubuntu/kv-paper-replication-20261008/latency-v001\n416K\t/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-bf16-quality-v001\n967G\t/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001\n1.2G\t/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-engineering-v001\n2.2G\t/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-engineering-v002\n24K\t/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-native-preflight-v001\n2.0G\t/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002\n636K\t/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-fa2-latency-v002\n16K\t/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-native-preflight-v003\n16K\t/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-native-preflight-v002\n972G\t/home/ubuntu/kv-paper-replication-20261008/runs\n120K\t/home/ubuntu/kv-paper-replication-20261008/staging-kvlingo-seed44-v001/benchmark-v003\n100K\t/home/ubuntu/kv-paper-replication-20261008/staging-kvlingo-seed44-v001/src-v005\n372M\t/home/ubuntu/kv-paper-replication-20261008/staging-kvlingo-seed44-v001/data\n511M\t/home/ubuntu/kv-paper-replication-20261008/staging-kvlingo-seed44-v001\n8.0K\t/home/ubuntu/kv-paper-replication-20261008/queues\n40K\t/home/ubuntu/kv-paper-replication-20261008/kvlingo-benchmark-v003/__pycache__\n160K\t/home/ubuntu/kv-paper-replication-20261008/kvlingo-benchmark-v003\n160K\t/home/ubuntu/kv-paper-replication-20261008/quality-bf16-v001/__pycache__\n360K\t/home/ubuntu/kv-paper-replication-20261008/quality-bf16-v001\n96K\t/home/ubuntu/kv-paper-replication-20261008/src-v005\n411M\t/home/ubuntu/kv-paper-replication-20261008/data\n234M\t/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/lib\n412K\t/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/bin\n4.0K\t/home/ubuntu/kv-paper-replication-20261008/runtime-fa2/include\n235M\t/home/ubuntu/kv-paper-replication-20261008/runtime-fa2\n12K\t/home/ubuntu/kv-paper-replication-20261008/src\n76K\t/home/ubuntu/kv-paper-replication-20261008/src-v002\n28K\t/home/ubuntu/kv-paper-replication-20261008/specs\n124K\t/home/ubuntu/kv-paper-replication-20261008/src-v004\n164K\t/home/ubuntu/kv-paper-replication-20261008/latency-v002/__pycache__\n364K\t/home/ubuntu/kv-paper-replication-20261008/latency-v002\n104K\t/home/ubuntu/kv-paper-replication-20261008/src-v006\n100K\t/home/ubuntu/kv-paper-replication-20261008/kvlingo-src-v005\n133M\t/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo/lib\n64K\t/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo/bin\n4.0K\t/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo/include\n133M\t/home/ubuntu/kv-paper-replication-20261008/runtime-kvlingo\n980G\t/home/ubuntu/kv-paper-replication-20261008\n"
+      },
+      "recent_artifacts": [
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/staging-kvlingo-seed44-v001/setup.log",
+          "bytes": 2573,
+          "mtime": "2026-10-09T03:25:58.508776+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/staging-kvlingo-seed44-v001/setup-status.json",
+          "bytes": 1256,
+          "mtime": "2026-10-09T03:25:58.507776+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/data/arc-challenge-v002.manifest.json",
+          "bytes": 2214,
+          "mtime": "2026-10-09T03:25:28.154408+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/data/kvlingo-v003.manifest.json",
+          "bytes": 7551,
+          "mtime": "2026-10-09T03:25:28.153408+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/staging-kvlingo-seed44-v001/data/arc-challenge-v002.manifest.json",
+          "bytes": 2214,
+          "mtime": "2026-10-09T03:25:27.644418+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/staging-kvlingo-seed44-v001/data/kvlingo-v003.manifest.json",
+          "bytes": 7551,
+          "mtime": "2026-10-09T03:25:27.638419+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-bf16-quality-v001/job.log",
+          "bytes": 320490,
+          "mtime": "2026-10-09T03:08:27.543670+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-bf16-quality-v001/longbench-report.json",
+          "bytes": 6181,
+          "mtime": "2026-10-09T03:08:27.063680+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/heterofold-bf16-quality-v001-supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-09T01:59:40.048643+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-fa2-latency-v002/job.log",
+          "bytes": 302849,
+          "mtime": "2026-10-09T01:58:02.687669+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/heterofold-fa2-latency-v002-supervisor.log",
+          "bytes": 0,
+          "mtime": "2026-10-09T01:55:06.147342+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/latency-v002/manifest.json",
+          "bytes": 933,
+          "mtime": "2026-10-09T01:54:44.493793+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-fa2-latency-v001/job.log",
+          "bytes": 781,
+          "mtime": "2026-10-09T01:52:50.365167+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/jobs/heterofold-paper-v002/job.log",
+          "bytes": 18899,
+          "mtime": "2026-10-09T01:52:38.355417+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/longbench-report.json",
+          "bytes": 5231,
+          "mtime": "2026-10-09T01:52:37.896426+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/quality-bf16-v001/manifest.json",
+          "bytes": 1051,
+          "mtime": "2026-10-09T01:17:31.108154+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+          "bytes": 1007414813,
+          "mtime": "2026-10-09T00:33:37.654415+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-progress.pt",
+          "bytes": 1017958313,
+          "mtime": "2026-10-09T00:33:36.665435+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/calibration-progress.pt",
+          "bytes": 43018399,
+          "mtime": "2026-10-09T00:33:35.935451+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-status.json",
+          "bytes": 423,
+          "mtime": "2026-10-08T23:28:58.588757+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2-manifest.json",
+          "bytes": 1640,
+          "mtime": "2026-10-08T23:28:58.588757+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/setup-fa2.log",
+          "bytes": 4677,
+          "mtime": "2026-10-08T23:28:58.588757+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/capture-compaction-v001.log",
+          "bytes": 200276,
+          "mtime": "2026-10-08T22:56:15.180016+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/metadata.pt",
+          "bytes": 359675,
+          "mtime": "2026-10-08T22:56:15.159016+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-039.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:15.143017+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-038.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:15.091018+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-037.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:15.028019+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-036.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.980020+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-035.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.935021+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-034.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.890022+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-033.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.844023+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-032.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.798024+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-031.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.753025+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-030.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.707026+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-029.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.661027+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-028.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.616028+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-027.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.570029+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-026.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.525030+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-025.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.479031+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-024.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.434031+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-023.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.388032+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-022.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.343034+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-021.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.298034+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-020.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.252035+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-019.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.206036+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-018.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.160037+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-017.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.113038+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-016.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.066039+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-015.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.037040+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-014.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:14.006041+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-013.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.974041+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-012.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.943042+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-011.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.912043+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-010.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.882043+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-009.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.853044+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-008.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.822044+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-007.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.792045+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-006.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.762046+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-005.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.732046+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-004.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.703047+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-003.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.672048+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-002.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.641048+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-001.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.594049+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/ffb918aee6d9931394e73cefff0891af124d3e00de8b5fc9867e724e37895e67/layer-000.pt",
+          "bytes": 16702248,
+          "mtime": "2026-10-08T22:56:13.548050+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/metadata.pt",
+          "bytes": 352571,
+          "mtime": "2026-10-08T22:56:13.471052+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-039.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.465052+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-038.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.455052+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-037.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.445052+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-036.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.434052+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-035.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.425053+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-034.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.415053+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-033.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.405053+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-032.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.396053+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-031.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.386054+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-030.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.376054+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-029.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.365054+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-028.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.356054+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-027.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.345054+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-026.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.335055+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-025.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.326055+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-024.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.315055+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-023.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.306055+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-022.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.295055+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-021.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.285056+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-020.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.275056+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-019.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.265056+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-018.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.255056+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-017.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.245057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-016.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.235057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-015.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.228057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-014.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.222057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-013.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.216057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-012.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.210057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-011.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.204057+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-010.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.198058+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-009.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.192058+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-008.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.185058+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-007.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.179058+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-006.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.174058+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/feb5635d7cd76ea6d0caa9bf17a4c65243fb55aa68371b5e2e74591031c2693e/layer-005.pt",
+          "bytes": 2956072,
+          "mtime": "2026-10-08T22:56:13.168058+00:00"
+        }
+      ],
+      "top_artifacts": [
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-progress.pt",
+          "bytes": 1017958313,
+          "mtime": "2026-10-09T00:33:36.665435+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-engineering-v002/heterofold-progress.pt",
+          "bytes": 1017585833,
+          "mtime": "2026-10-08T21:55:25.966062+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-engineering-v001/heterofold-progress.pt",
+          "bytes": 1017585385,
+          "mtime": "2026-10-08T21:50:50.237893+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v002/heterofold-folded.pt",
+          "bytes": 1007414813,
+          "mtime": "2026-10-09T00:33:37.654415+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-engineering-v002/heterofold-folded.pt",
+          "bytes": 1007028957,
+          "mtime": "2026-10-08T21:55:26.981040+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-006.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.429938+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-022.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.179923+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-031.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.600914+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-012.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.709932+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-020.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.083925+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-000.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.143944+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-015.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.848929+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-009.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.570935+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-004.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.335940+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-032.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.645913+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-024.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.272921+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-023.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.225921+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-002.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.239942+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-014.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.802930+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-019.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.036926+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-034.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.741911+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-028.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.459917+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-001.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.191943+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-007.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.475937+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-035.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.789910+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-033.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.693912+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-011.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.662933+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-018.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.989927+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-003.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:53.287941+00:00"
+        },
+        {
+          "path": "/home/ubuntu/kv-paper-replication-20261008/runs/heterofold-paper-v001/captures/6af453a23675c3ac12886fe85d31b8c4013fb59503a9425357f10827cbcda442/layer-030.pt",
+          "bytes": 60521168,
+          "mtime": "2026-10-08T22:42:54.554914+00:00"
+        }
+      ]
+    }
+  },
+  "docker": {
+    "exit": 0,
+    "output": ""
+  },
+  "user_units": {
+    "exit": 0,
+    "output": "  UNIT                                                                                      LOAD      ACTIVE   SUB       DESCRIPTION\n  dev-disk-by\\x2dlabel-cidata.device                                                        loaded    active   plugged   /dev/disk/by-label/cidata\n  dev-disk-by\\x2dlabel-cloudimg\\x2drootfs.device                                            loaded    active   plugged   /dev/disk/by-label/cloudimg-rootfs\n  dev-disk-by\\x2dlabel-UEFI.device                                                          loaded    active   plugged   /dev/disk/by-label/UEFI\n  dev-disk-by\\x2dpartuuid-2aa32838\\x2df1c5\\x2d4b4b\\x2d97c9\\x2d15fc63a85dcf.device           loaded    active   plugged   /dev/disk/by-partuuid/2aa32838-f1c5-4b4b-97c9-15fc63a85dcf\n  dev-disk-by\\x2dpartuuid-66cc1e1a\\x2dff0c\\x2d4266\\x2dbf1e\\x2d7bc49e8fa774.device           loaded    active   plugged   /dev/disk/by-partuuid/66cc1e1a-ff0c-4266-bf1e-7bc49e8fa774\n  dev-disk-by\\x2dpartuuid-d7632417\\x2dca00\\x2d4e0f\\x2da47e\\x2d565c77beb11c.device           loaded    active   plugged   /dev/disk/by-partuuid/d7632417-ca00-4e0f-a47e-565c77beb11c\n  dev-disk-by\\x2dpath-pci\\x2d0000:03:00.0.device                                            loaded    active   plugged   /dev/disk/by-path/pci-0000:03:00.0\n  dev-disk-by\\x2dpath-pci\\x2d0000:03:00.0\\x2dpart1.device                                   loaded    active   plugged   /dev/disk/by-path/pci-0000:03:00.0-part1\n  dev-disk-by\\x2dpath-pci\\x2d0000:03:00.0\\x2dpart14.device                                  loaded    active   plugged   /dev/disk/by-path/pci-0000:03:00.0-part14\n  dev-disk-by\\x2dpath-pci\\x2d0000:03:00.0\\x2dpart15.device                                  loaded    active   plugged   /dev/disk/by-path/pci-0000:03:00.0-part15\n  dev-disk-by\\x2dpath-pci\\x2d0000:04:00.0.device                                            loaded    active   plugged   /dev/disk/by-path/pci-0000:04:00.0\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:03:00.0.device                                  loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:03:00.0\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:03:00.0\\x2dpart1.device                         loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:03:00.0-part1\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:03:00.0\\x2dpart14.device                        loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:03:00.0-part14\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:03:00.0\\x2dpart15.device                        loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:03:00.0-part15\n  dev-disk-by\\x2dpath-virtio\\x2dpci\\x2d0000:04:00.0.device                                  loaded    active   plugged   /dev/disk/by-path/virtio-pci-0000:04:00.0\n  dev-disk-by\\x2duuid-2026\\x2d10\\x2d05\\x2d19\\x2d04\\x2d16\\x2d00.device                       loaded    active   plugged   /dev/disk/by-uuid/2026-10-05-19-04-16-00\n  dev-disk-by\\x2duuid-7ad7e5dd\\x2dabad\\x2d4f43\\x2d810f\\x2d5908b5c8cf6d.device               loaded    active   plugged   /dev/disk/by-uuid/7ad7e5dd-abad-4f43-810f-5908b5c8cf6d\n  dev-disk-by\\x2duuid-A2CA\\x2dAB2C.device                                                   loaded    active   plugged   /dev/disk/by-uuid/A2CA-AB2C\n  dev-infiniband-umad0.device                                                               loaded    active   plugged   /dev/infiniband/umad0\n  dev-loop0.device                                                                          loaded    active   plugged   /dev/loop0\n  dev-loop1.device                                                                          loaded    active   plugged   /dev/loop1\n  dev-loop10.device                                                                         loaded    active   plugged   /dev/loop10\n  dev-loop2.device                                                                          loaded    active   plugged   /dev/loop2\n  dev-loop3.device                                                                          loaded    active   plugged   /dev/loop3\n  dev-loop4.device                                                                          loaded    active   plugged   /dev/loop4\n  dev-loop5.device                                                                          loaded    active   plugged   /dev/loop5\n  dev-loop6.device                                                                          loaded    active   plugged   /dev/loop6\n  dev-loop7.device                                                                          loaded    active   plugged   /dev/loop7\n  dev-loop8.device                                                                          loaded    active   plugged   /dev/loop8\n  dev-loop9.device                                                                          loaded    active   plugged   /dev/loop9\n  dev-rfkill.device                                                                         loaded    active   plugged   /dev/rfkill\n  dev-ttyprintk.device                                                                      loaded    active   plugged   /dev/ttyprintk\n  dev-ttyS0.device                                                                          loaded    active   plugged   /dev/ttyS0\n  dev-ttyS1.device                                                                          loaded    active   plugged   /dev/ttyS1\n  dev-ttyS10.device                                                                         loaded    active   plugged   /dev/ttyS10\n  dev-ttyS11.device                                                                         loaded    active   plugged   /dev/ttyS11\n  dev-ttyS12.device                                                                         loaded    active   plugged   /dev/ttyS12\n  dev-ttyS13.device                                                                         loaded    active   plugged   /dev/ttyS13\n  dev-ttyS14.device                                                                         loaded    active   plugged   /dev/ttyS14\n  dev-ttyS15.device                                                                         loaded    active   plugged   /dev/ttyS15\n  dev-ttyS16.device                                                                         loaded    active   plugged   /dev/ttyS16\n  dev-ttyS17.device                                                                         loaded    active   plugged   /dev/ttyS17\n  dev-ttyS18.device                                                                         loaded    active   plugged   /dev/ttyS18\n  dev-ttyS19.device                                                                         loaded    active   plugged   /dev/ttyS19\n  dev-ttyS2.device                                                                          loaded    active   plugged   /dev/ttyS2\n  dev-ttyS20.device                                                                         loaded    active   plugged   /dev/ttyS20\n  dev-ttyS21.device                                                                         loaded    active   plugged   /dev/ttyS21\n  dev-ttyS22.device                                                                         loaded    active   plugged   /dev/ttyS22\n  dev-ttyS23.device                                                                         loaded    active   plugged   /dev/ttyS23\n  dev-ttyS24.device                                                                         loaded    active   plugged   /dev/ttyS24\n  dev-ttyS25.device                                                                         loaded    active   plugged   /dev/ttyS25\n  dev-ttyS26.device                                                                         loaded    active   plugged   /dev/ttyS26\n  dev-ttyS27.device                                                                         loaded    active   plugged   /dev/ttyS27\n  dev-ttyS28.device                                                                         loaded    active   plugged   /dev/ttyS28\n  dev-ttyS29.device                                                                         loaded    active   plugged   /dev/ttyS29\n  dev-ttyS3.device                                                                          loaded    active   plugged   /dev/ttyS3\n  dev-ttyS30.device                                                                         loaded    active   plugged   /dev/ttyS30\n  dev-ttyS31.device                                                                         loaded    active   plugged   /dev/ttyS31\n  dev-ttyS4.device                                                                          loaded    active   plugged   /dev/ttyS4\n  dev-ttyS5.device                                                                          loaded    active   plugged   /dev/ttyS5\n  dev-ttyS6.device                                                                          loaded    active   plugged   /dev/ttyS6\n  dev-ttyS7.device                                                                          loaded    active   plugged   /dev/ttyS7\n  dev-ttyS8.device                                                                          loaded    active   plugged   /dev/ttyS8\n  dev-ttyS9.device                                                                          loaded    active   plugged   /dev/ttyS9\n  dev-vda.device                                                                            loaded    active   plugged   /dev/vda\n  dev-vda1.device                                                                           loaded    active   plugged   /dev/vda1\n  dev-vda14.device                                                                          loaded    active   plugged   /dev/vda14\n  dev-vda15.device                                                                          loaded    active   plugged   /dev/vda15\n  dev-vdb.device                                                                            loaded    active   plugged   /dev/vdb\n  dev-virtio\\x2dports-health0.device                                                        loaded    active   plugged   /dev/virtio-ports/health0\n  dev-vport1p30.device                                                                      loaded    active   plugged   /dev/vport1p30\n  sys-bus-pci-drivers-nvidia.device                                                         loaded    active   plugged   /sys/bus/pci/drivers/nvidia\n  sys-devices-pci0000:00-0000:00:02.0-0000:01:00.0-virtio1-virtio\\x2dports-vport1p30.device loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.0/0000:01:00.0/virtio1/virtio-ports/vport1p30\n  sys-devices-pci0000:00-0000:00:02.2-0000:03:00.0-virtio2-block-vda-vda1.device            loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.2/0000:03:00.0/virtio2/block/vda/vda1\n  sys-devices-pci0000:00-0000:00:02.2-0000:03:00.0-virtio2-block-vda-vda14.device           loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.2/0000:03:00.0/virtio2/block/vda/vda14\n  sys-devices-pci0000:00-0000:00:02.2-0000:03:00.0-virtio2-block-vda-vda15.device           loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.2/0000:03:00.0/virtio2/block/vda/vda15\n  sys-devices-pci0000:00-0000:00:02.2-0000:03:00.0-virtio2-block-vda.device                 loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.2/0000:03:00.0/virtio2/block/vda\n  sys-devices-pci0000:00-0000:00:02.3-0000:04:00.0-virtio3-block-vdb.device                 loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.3/0000:04:00.0/virtio3/block/vdb\n  sys-devices-pci0000:00-0000:00:02.4-0000:05:00.0-infiniband-mlx5_0.device                 loaded    active   plugged   ConnectX Family mlx5Gen Virtual Function\n  sys-devices-pci0000:00-0000:00:02.4-0000:05:00.0-infiniband_mad-umad0.device              loaded    active   plugged   /sys/devices/pci0000:00/0000:00:02.4/0000:05:00.0/infiniband_mad/umad0\n  sys-devices-pci0000:00-0000:00:02.4-0000:05:00.0-net-eno1.device                          loaded    active   plugged   ConnectX Family mlx5Gen Virtual Function\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.1-tty-ttyS1.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.1/tty/ttyS1\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.10-tty-ttyS10.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.10/tty/ttyS10\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.11-tty-ttyS11.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.11/tty/ttyS11\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.12-tty-ttyS12.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.12/tty/ttyS12\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.13-tty-ttyS13.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.13/tty/ttyS13\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.14-tty-ttyS14.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.14/tty/ttyS14\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.15-tty-ttyS15.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.15/tty/ttyS15\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.16-tty-ttyS16.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.16/tty/ttyS16\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.17-tty-ttyS17.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.17/tty/ttyS17\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.18-tty-ttyS18.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.18/tty/ttyS18\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.19-tty-ttyS19.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.19/tty/ttyS19\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.2-tty-ttyS2.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.2/tty/ttyS2\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.20-tty-ttyS20.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.20/tty/ttyS20\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.21-tty-ttyS21.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.21/tty/ttyS21\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.22-tty-ttyS22.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.22/tty/ttyS22\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.23-tty-ttyS23.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.23/tty/ttyS23\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.24-tty-ttyS24.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.24/tty/ttyS24\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.25-tty-ttyS25.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.25/tty/ttyS25\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.26-tty-ttyS26.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.26/tty/ttyS26\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.27-tty-ttyS27.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.27/tty/ttyS27\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.28-tty-ttyS28.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.28/tty/ttyS28\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.29-tty-ttyS29.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.29/tty/ttyS29\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.3-tty-ttyS3.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.3/tty/ttyS3\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.30-tty-ttyS30.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.30/tty/ttyS30\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.31-tty-ttyS31.device            loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.31/tty/ttyS31\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.4-tty-ttyS4.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.4/tty/ttyS4\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.5-tty-ttyS5.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.5/tty/ttyS5\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.6-tty-ttyS6.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.6/tty/ttyS6\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.7-tty-ttyS7.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.7/tty/ttyS7\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.8-tty-ttyS8.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.8/tty/ttyS8\n  sys-devices-platform-serial8250-serial8250:0-serial8250:0.9-tty-ttyS9.device              loaded    active   plugged   /sys/devices/platform/serial8250/serial8250:0/serial8250:0.9/tty/ttyS9\n  sys-devices-pnp0-00:00-00:00:0-00:00:0.0-tty-ttyS0.device                                 loaded    active   plugged   /sys/devices/pnp0/00:00/00:00:0/00:00:0.0/tty/ttyS0\n  sys-devices-virtual-block-loop0.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop0\n  sys-devices-virtual-block-loop1.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop1\n  sys-devices-virtual-block-loop10.device                                                   loaded    active   plugged   /sys/devices/virtual/block/loop10\n  sys-devices-virtual-block-loop2.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop2\n  sys-devices-virtual-block-loop3.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop3\n  sys-devices-virtual-block-loop4.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop4\n  sys-devices-virtual-block-loop5.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop5\n  sys-devices-virtual-block-loop6.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop6\n  sys-devices-virtual-block-loop7.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop7\n  sys-devices-virtual-block-loop8.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop8\n  sys-devices-virtual-block-loop9.device                                                    loaded    active   plugged   /sys/devices/virtual/block/loop9\n  sys-devices-virtual-misc-rfkill.device                                                    loaded    active   plugged   /sys/devices/virtual/misc/rfkill\n  sys-devices-virtual-net-docker0.device                                                    loaded    active   plugged   /sys/devices/virtual/net/docker0\n  sys-devices-virtual-tty-ttyprintk.device                                                  loaded    active   plugged   /sys/devices/virtual/tty/ttyprintk\n  sys-module-configfs.device                                                                loaded    active   plugged   /sys/module/configfs\n  sys-module-fuse.device                                                                    loaded    active   plugged   /sys/module/fuse\n  sys-subsystem-net-devices-docker0.device                                                  loaded    active   plugged   /sys/subsystem/net/devices/docker0\n  sys-subsystem-net-devices-eno1.device                                                     loaded    active   plugged   ConnectX Family mlx5Gen Virtual Function\n  sys-subsystem-rdma-devices-mlx5_0:1-umad.device                                           loaded    active   plugged   /sys/subsystem/rdma/devices/mlx5_0:1/umad\n  -.mount                                                                                   loaded    active   mounted   Root Mount\n  boot-efi.mount                                                                            loaded    active   mounted   /boot/efi\n  dev-hugepages.mount                                                                       loaded    active   mounted   /dev/hugepages\n  dev-mqueue.mount                                                                          loaded    active   mounted   /dev/mqueue\n  lambda-nfs-lily.mount                                                                     loaded    active   mounted   /lambda/nfs/lily\n  proc-sys-fs-binfmt_misc.mount                                                             loaded    active   mounted   /proc/sys/fs/binfmt_misc\n  run-credentials-systemd\\x2dsysusers.service.mount                                         loaded    active   mounted   /run/credentials/systemd-sysusers.service\n  run-rpc_pipefs.mount                                                                      loaded    active   mounted   /run/rpc_pipefs\n  run-snapd-ns-lxd.mnt.mount                                                                loaded    active   mounted   /run/snapd/ns/lxd.mnt\n  run-snapd-ns.mount                                                                        loaded    active   mounted   /run/snapd/ns\n  run-user-1000.mount                                                                       loaded    active   mounted   /run/user/1000\n  snap-aws\\x2dcli-1977.mount                                                                loaded    active   mounted   /snap/aws-cli/1977\n  snap-aws\\x2dcli-2312.mount                                                                loaded    active   mounted   /snap/aws-cli/2312\n  snap-core20-2717.mount                                                                    loaded    active   mounted   /snap/core20/2717\n  snap-core20-2922.mount                                                                    loaded    active   mounted   /snap/core20/2922\n  snap-core22-2339.mount                                                                    loaded    active   mounted   /snap/core22/2339\n  snap-core22-2955.mount                                                                    loaded    active   mounted   /snap/core22/2955\n  snap-google\\x2dcloud\\x2dsdk-652.mount                                                     loaded    active   mounted   /snap/google-cloud-sdk/652\n  snap-lxd-36918.mount                                                                      loaded    active   mounted   /snap/lxd/36918\n  snap-lxd-40911.mount                                                                      loaded    active   mounted   /snap/lxd/40911\n  snap-snapd-25935.mount                                                                    loaded    active   mounted   /snap/snapd/25935\n  snap-snapd-28254.mount                                                                    loaded    active   mounted   /snap/snapd/28254\n  sys-fs-fuse-connections.mount                                                             loaded    active   mounted   /sys/fs/fuse/connections\n  sys-kernel-config.mount                                                                   loaded    active   mounted   /sys/kernel/config\n  sys-kernel-debug-tracing.mount                                                            loaded    active   mounted   /sys/kernel/debug/tracing\n  sys-kernel-debug.mount                                                                    loaded    active   mounted   /sys/kernel/debug\n  sys-kernel-tracing.mount                                                                  loaded    active   mounted   /sys/kernel/tracing\n  init.scope                                                                                loaded    active   running   System and Service Manager\n  dbus.service                                                                              loaded    active   running   D-Bus User Message Bus\n  dirmngr.service                                                                           loaded    inactive dead      GnuPG network certificate management daemon\n  gpg-agent.service                                                                         loaded    inactive dead      GnuPG cryptographic agent and passphrase cache\n  pipewire-media-session.service                                                            loaded    active   running   PipeWire Media Session Manager\n  pipewire.service                                                                          loaded    active   running   PipeWire Multimedia Service\n  pk-debconf-helper.service                                                                 loaded    inactive dead      debconf communication service\n  podman.service                                                                            loaded    active   running   Podman API Service\n  snapd.session-agent.service                                                               loaded    inactive dead      snapd user session agent\n  -.slice                                                                                   loaded    active   active    Root Slice\n  app.slice                                                                                 loaded    active   active    User Application Slice\n  session.slice                                                                             loaded    active   active    User Core Session Slice\n  dbus.socket                                                                               loaded    active   running   D-Bus User Message Bus Socket\n  dirmngr.socket                                                                            loaded    active   listening GnuPG network certificate management daemon\n  gpg-agent-browser.socket                                                                  loaded    active   listening GnuPG cryptographic agent and passphrase cache (access for web browsers)\n  gpg-agent-extra.socket                                                                    loaded    active   listening GnuPG cryptographic agent and passphrase cache (restricted)\n  gpg-agent-ssh.socket                                                                      loaded    active   listening GnuPG cryptographic agent (ssh-agent emulation)\n  gpg-agent.socket                                                                          loaded    active   listening GnuPG cryptographic agent and passphrase cache\n  pipewire.socket                                                                           loaded    active   running   PipeWire Multimedia System Socket\n  pk-debconf-helper.socket                                                                  loaded    active   listening debconf communication socket\n  podman.socket                                                                             loaded    active   running   Podman API Socket\n  snapd.session-agent.socket                                                                loaded    active   listening REST API socket for snapd user session agent\n  basic.target                                                                              loaded    active   active    Basic System\n\u25cf blockdev@dev-loop0.target                                                                 not-found inactive dead      blockdev@dev-loop0.target\n\u25cf blockdev@dev-loop1.target                                                                 not-found inactive dead      blockdev@dev-loop1.target\n\u25cf blockdev@dev-loop10.target                                                                not-found inactive dead      blockdev@dev-loop10.target\n\u25cf blockdev@dev-loop2.target                                                                 not-found inactive dead      blockdev@dev-loop2.target\n\u25cf blockdev@dev-loop3.target                                                                 not-found inactive dead      blockdev@dev-loop3.target\n\u25cf blockdev@dev-loop4.target                                                                 not-found inactive dead      blockdev@dev-loop4.target\n\u25cf blockdev@dev-loop5.target                                                                 not-found inactive dead      blockdev@dev-loop5.target\n\u25cf blockdev@dev-loop6.target                                                                 not-found inactive dead      blockdev@dev-loop6.target\n\u25cf blockdev@dev-loop7.target                                                                 not-found inactive dead      blockdev@dev-loop7.target\n\u25cf blockdev@dev-loop8.target                                                                 not-found inactive dead      blockdev@dev-loop8.target\n\u25cf blockdev@dev-loop9.target                                                                 not-found inactive dead      blockdev@dev-loop9.target\n\u25cf blockdev@dev-vda15.target                                                                 not-found inactive dead      blockdev@dev-vda15.target\n  default.target                                                                            loaded    active   active    Main User Target\n  paths.target                                                                              loaded    active   active    Paths\n  shutdown.target                                                                           loaded    inactive dead      Shutdown\n  sockets.target                                                                            loaded    active   active    Sockets\n  timers.target                                                                             loaded    active   active    Timers\n\nLOAD   = Reflects whether the unit definition was properly loaded.\nACTIVE = The high-level unit activation state, i.e. generalization of SUB.\nSUB    = The low-level unit activation state, values depend on unit type.\n200 loaded units listed.\nTo show all installed unit files use 'systemctl list-unit-files'.\n"
+  },
+  "user_timers": {
+    "exit": 0,
+    "output": "NEXT LEFT LAST PASSED UNIT ACTIVATES\n\n0 timers listed.\n"
+  },
+  "nfs_top": [
+    ".vast"
+  ]
+}

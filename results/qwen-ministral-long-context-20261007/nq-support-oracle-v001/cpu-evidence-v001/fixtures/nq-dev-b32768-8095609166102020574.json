@@ -1,0 +1,406 @@
+{
+  "fixture_only": true,
+  "fixtures": [
+    {
+      "annotation_id": "233332031414050053",
+      "expected_original_token_spans": [
+        [
+          967,
+          969
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Thomas Jefferson\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "8095609166102020574",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "8095609166102020574",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 969,
+              "start_byte": -1,
+              "start_token": 967
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "0526f510fcc855f9009b023603dfbe88b0b95e359644e6487ecae2aef130299a",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "d70fc057032f728f5b62470df0e62b981b109df7399d8f01f6ab8a67d8c726d4",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                967,
+                969
+              ],
+              "quote_sha256": "8c3260c8888ff6d5d26f9b35db33182a2797a895d3a7ea7716ccfe28e5fb9c92"
+            }
+          ],
+          "raw_output_sha256": "db77dbfa41334e9686711f8589ab41f012bcd10861225960189f6ac7b0ffcda4",
+          "requested_spans": 1,
+          "sidecar_sha256": "e45d7e8ee9a6b465ba17c2b06ed0a78148cd5b7053f838ff9a852a68dbf128ce",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "d70fc057032f728f5b62470df0e62b981b109df7399d8f01f6ab8a67d8c726d4",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              967,
+              969
+            ],
+            "quote_sha256": "8c3260c8888ff6d5d26f9b35db33182a2797a895d3a7ea7716ccfe28e5fb9c92"
+          }
+        ],
+        "raw_output_sha256": "db77dbfa41334e9686711f8589ab41f012bcd10861225960189f6ac7b0ffcda4",
+        "requested_spans": 1,
+        "sidecar_sha256": "e45d7e8ee9a6b465ba17c2b06ed0a78148cd5b7053f838ff9a852a68dbf128ce",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            967,
+            969
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "10002459525043953710",
+      "expected_original_token_spans": [
+        [
+          967,
+          969
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Thomas Jefferson\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "8095609166102020574",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "8095609166102020574",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 969,
+              "start_byte": -1,
+              "start_token": 967
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "0526f510fcc855f9009b023603dfbe88b0b95e359644e6487ecae2aef130299a",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "d70fc057032f728f5b62470df0e62b981b109df7399d8f01f6ab8a67d8c726d4",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                967,
+                969
+              ],
+              "quote_sha256": "8c3260c8888ff6d5d26f9b35db33182a2797a895d3a7ea7716ccfe28e5fb9c92"
+            }
+          ],
+          "raw_output_sha256": "db77dbfa41334e9686711f8589ab41f012bcd10861225960189f6ac7b0ffcda4",
+          "requested_spans": 1,
+          "sidecar_sha256": "e45d7e8ee9a6b465ba17c2b06ed0a78148cd5b7053f838ff9a852a68dbf128ce",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "d70fc057032f728f5b62470df0e62b981b109df7399d8f01f6ab8a67d8c726d4",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              967,
+              969
+            ],
+            "quote_sha256": "8c3260c8888ff6d5d26f9b35db33182a2797a895d3a7ea7716ccfe28e5fb9c92"
+          }
+        ],
+        "raw_output_sha256": "db77dbfa41334e9686711f8589ab41f012bcd10861225960189f6ac7b0ffcda4",
+        "requested_spans": 1,
+        "sidecar_sha256": "e45d7e8ee9a6b465ba17c2b06ed0a78148cd5b7053f838ff9a852a68dbf128ce",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            967,
+            969
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "7414734518860472837",
+      "expected_original_token_spans": [
+        [
+          967,
+          969
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Thomas Jefferson\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "8095609166102020574",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "8095609166102020574",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 969,
+              "start_byte": -1,
+              "start_token": 967
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "0526f510fcc855f9009b023603dfbe88b0b95e359644e6487ecae2aef130299a",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "d70fc057032f728f5b62470df0e62b981b109df7399d8f01f6ab8a67d8c726d4",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                967,
+                969
+              ],
+              "quote_sha256": "8c3260c8888ff6d5d26f9b35db33182a2797a895d3a7ea7716ccfe28e5fb9c92"
+            }
+          ],
+          "raw_output_sha256": "db77dbfa41334e9686711f8589ab41f012bcd10861225960189f6ac7b0ffcda4",
+          "requested_spans": 1,
+          "sidecar_sha256": "e45d7e8ee9a6b465ba17c2b06ed0a78148cd5b7053f838ff9a852a68dbf128ce",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "d70fc057032f728f5b62470df0e62b981b109df7399d8f01f6ab8a67d8c726d4",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              967,
+              969
+            ],
+            "quote_sha256": "8c3260c8888ff6d5d26f9b35db33182a2797a895d3a7ea7716ccfe28e5fb9c92"
+          }
+        ],
+        "raw_output_sha256": "db77dbfa41334e9686711f8589ab41f012bcd10861225960189f6ac7b0ffcda4",
+        "requested_spans": 1,
+        "sidecar_sha256": "e45d7e8ee9a6b465ba17c2b06ed0a78148cd5b7053f838ff9a852a68dbf128ce",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            967,
+            969
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    },
+    {
+      "annotation_id": "11886327920468080394",
+      "expected_original_token_spans": [
+        [
+          967,
+          969
+        ]
+      ],
+      "fixture_json_text": "{\"kind\":\"spans\",\"spans\":[{\"occurrence\":0,\"quote\":\"Thomas Jefferson\"}]}",
+      "fixture_only": true,
+      "original_scorer_result": {
+        "example_id": "8095609166102020574",
+        "extractive_annotation_votes": 4,
+        "gold_has_answer": true,
+        "gold_non_null_annotation_votes": 4,
+        "is_correct": true,
+        "official_prediction": {
+          "example_id": "8095609166102020574",
+          "long_answer": {
+            "end_byte": -1,
+            "end_token": -1,
+            "start_byte": -1,
+            "start_token": -1
+          },
+          "long_answer_score": 1.0,
+          "short_answers": [
+            {
+              "end_byte": -1,
+              "end_token": 969,
+              "start_byte": -1,
+              "start_token": 967
+            }
+          ],
+          "short_answers_score": 1.0,
+          "yes_no_answer": "NONE"
+        },
+        "original_annotation_count": 5,
+        "original_annotations_sha256": "0526f510fcc855f9009b023603dfbe88b0b95e359644e6487ecae2aef130299a",
+        "pred_has_answer": true,
+        "projection_evidence": {
+          "display_prefix_sha256": "d70fc057032f728f5b62470df0e62b981b109df7399d8f01f6ab8a67d8c726d4",
+          "duplicate_spans_removed": 0,
+          "matches": [
+            {
+              "boundary_aligned_matches": 1,
+              "occurrence": 0,
+              "original_token_span": [
+                967,
+                969
+              ],
+              "quote_sha256": "8c3260c8888ff6d5d26f9b35db33182a2797a895d3a7ea7716ccfe28e5fb9c92"
+            }
+          ],
+          "raw_output_sha256": "db77dbfa41334e9686711f8589ab41f012bcd10861225960189f6ac7b0ffcda4",
+          "requested_spans": 1,
+          "sidecar_sha256": "e45d7e8ee9a6b465ba17c2b06ed0a78148cd5b7053f838ff9a852a68dbf128ce",
+          "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a"
+        },
+        "projection_failure": null,
+        "projection_status": "answered",
+        "score": 1.0
+      },
+      "projected_answer": {
+        "display_prefix_sha256": "d70fc057032f728f5b62470df0e62b981b109df7399d8f01f6ab8a67d8c726d4",
+        "duplicate_spans_removed": 0,
+        "failure": null,
+        "matches": [
+          {
+            "boundary_aligned_matches": 1,
+            "occurrence": 0,
+            "original_token_span": [
+              967,
+              969
+            ],
+            "quote_sha256": "8c3260c8888ff6d5d26f9b35db33182a2797a895d3a7ea7716ccfe28e5fb9c92"
+          }
+        ],
+        "raw_output_sha256": "db77dbfa41334e9686711f8589ab41f012bcd10861225960189f6ac7b0ffcda4",
+        "requested_spans": 1,
+        "sidecar_sha256": "e45d7e8ee9a6b465ba17c2b06ed0a78148cd5b7053f838ff9a852a68dbf128ce",
+        "status": "answered",
+        "termination_sha256": "9d7808c809a0e884ed661d3e9a226fa6defc01ffa9f618b50382b64694ac411a",
+        "token_spans": [
+          [
+            967,
+            969
+          ]
+        ],
+        "yes_no_answer": "none"
+      },
+      "synthetic_termination": {
+        "eos_token_ids": [
+          0
+        ],
+        "finish_reason": "stop",
+        "token_ids": [
+          0
+        ]
+      }
+    }
+  ],
+  "id": "nq-dev-b32768-8095609166102020574"
+}

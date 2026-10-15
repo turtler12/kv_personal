@@ -1,0 +1,23 @@
+{
+  "action": "test",
+  "time": "20261014T072637103746Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "returncode": 0,
+    "stdout": "...................................................                      [100%]\n51 passed in 1.36s\n",
+    "stderr": "",
+    "files": {
+      "nq-document-grouping-v001/preparation-verification.json": "08f87f8df7e9a02bbff28cac1f75fac0e403aabdd1c43a1846d436cf8250ae66",
+      "nq-document-grouping-v001/READINESS.md": "9fa710e4f4399724d1aaf0e44642cedf75258505645de510ae35abb79b2c01b4",
+      "nq-document-grouping-v001/run_audit.py": "5320f8bd0e03d31abe4df0227605e2192bba43f575c89f787fae60f37a762f78",
+      "nq-document-grouping-input-inventory.json": "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b",
+      "nq-document-grouping-v001/protocol.json": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c",
+      "NQ-DOCUMENT-GROUPING-PLAN.md": "d89175909b69b55cbb866a0b68c50c634c5a974e7787f7c9df9911e6cce650d3",
+      "nq-document-grouping-v001/test_grouping.py": "0399995699907f9ca6ed63ec7b7a96cb8da1611c0b2c3bf89985571241bfe9e0",
+      "nq-document-grouping-preregistered.json": "ec453e49b8ded4f70488f2d669e84bec928601e112851c7a1be0f8f92da1e3cd",
+      "nq-document-grouping-v001/grouping.py": "d704e5fbe64bce3879d3fb8364ccc3102b9ed78c0d7a5d745eaf5ab719b1f748"
+    },
+    "protocol_sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c"
+  }
+}

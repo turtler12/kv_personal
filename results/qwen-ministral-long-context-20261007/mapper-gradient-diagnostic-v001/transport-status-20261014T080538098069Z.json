@@ -1,0 +1,60 @@
+{
+  "action": "status",
+  "stamp": "20261014T080538098069Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z",
+    "time": "2026-10-14T08:05:39.164657+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "be9d7a801a6c2e17c3b9ca3f060e0d2370027d2d16377b235648e093bada45ae",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/status-20261014T080538098069Z/launch-receipt.json"
+      },
+      "supervisor-status.json": {
+        "sha256": "046b7e8d82180e20f7b0895db4584ea2fd33f4ed08763f4a0fef923501bdcac9",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/status-20261014T080538098069Z/supervisor-status.json"
+      },
+      "result/worker-receipt.json": {
+        "sha256": "40a6f28de8867f985fe7b21e578b79ef28b3417e33412aa651a562b539e0eccd",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/status-20261014T080538098069Z/result/worker-receipt.json"
+      },
+      "result/cpu-preflight.json": {
+        "sha256": "ec5526b64b6f68e627c311021b32d32dda6d934ae45141e4cfa5cf89c6776e74",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/status-20261014T080538098069Z/result/cpu-preflight.json"
+      }
+    },
+    "worker.log": "",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 80682, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/worker.py\", \"cpu-preflight\", \"--bindings\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/cpu-bindings.json\", \"--bindings-sha256\", \"cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3\", \"--protocol-sha256\", \"6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931\", \"--output\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z/result\"], \"mode\": \"cpu-preflight\", \"hard_wall_seconds\": 1800, \"max_group_rss_bytes\": 68719476736, \"started\": 1791964985.7798433, \"worker_pid\": 80683, \"worker_pgid\": 80683, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 1054912512, \"elapsed_seconds\": 85.53298345499206, \"scientific_success\": false}\n",
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 80682,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/mapper-gradient-diagnostic-v001/worker.py",
+        "cpu-preflight",
+        "--bindings",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-bind-20261014T075934079251Z/cpu-bindings.json",
+        "--bindings-sha256",
+        "cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3",
+        "--protocol-sha256",
+        "6b62d150ad14e758991487f5960d6ac141d3a1620be0dc797d0c63da44afc931",
+        "--output",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/mapper-gradient-v001-lily-cpu-preflight-20261014T080304648872Z/result"
+      ],
+      "mode": "cpu-preflight",
+      "hard_wall_seconds": 1800,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791964985.7798433,
+      "worker_pid": 80683,
+      "worker_pgid": 80683,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 1054912512,
+      "elapsed_seconds": 85.53298345499206,
+      "scientific_success": false
+    },
+    "worker_cmdline": null
+  }
+}

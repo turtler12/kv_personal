@@ -1,0 +1,26 @@
+{
+  "action": "launch",
+  "time": "20261014T073050068353Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "time": 1791963051.1497443,
+    "attempt": "full-20261014T073050068353Z",
+    "supervisor_pid": 79576,
+    "command": [
+      "/usr/bin/python3",
+      "-u",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/run_audit.py",
+      "--bindings",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-input-inventory.json",
+      "--bindings-sha256",
+      "ff37bf8c6c91d701da5d2db168ccce48cff2b12e049724b54427207414bbbd3b",
+      "--protocol-sha256",
+      "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c",
+      "--output-dir",
+      "/home/ubuntu/qwen-ministral-long-context-20261007/nq-document-grouping-v001/full-20261014T073050068353Z"
+    ],
+    "cpu_only": true,
+    "protocol_sha256": "632c6b7acd31de99b2b488a9c48711c3ca027a302bdb711a5832d206f951539c"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "archive": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/nq-native-candidate-v001/transport-recovery-v002/native-bundle.tar",
+  "archive_sha256": "ca782ce50bbcb681be491fc80874c746e3b62d197ba65b13a09ebe0949ea8615",
+  "deployment_sha256": "0b9e6f84968ab63beca5925c66c2184a9dc8610a1915c549fe33add42352e5ec",
+  "manifest": {
+    "version": "nq-native-candidate-v001",
+    "host": "ubuntu@68.209.73.165",
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/nq-native-operator-v002",
+    "hard_seconds": 2700,
+    "max_rss": 68719476736,
+    "files": {
+      "contracts.py": "3767628700deb7339f263ba122dc2002772fa6312c1e883f0ec28292725d1f8b",
+      "harness.py": "b7a1b7e1f89f3a1a905ccabe7c753e777f3a09a77e2be00e800d42933dff6c65",
+      "native-development-plan.md": "b704c456ad1bb1880017a3b41060545f209bfb14df17a8d201d9c8115e61a431",
+      "scoring/projection.py": "63b7bcc69961570c1ecccbc85cc1dbe57d622ed5049d610455980eaf25b60d0a",
+      "scoring/fixed_decision.py": "b916dfca3fac5ce4812c7cd903c64e55534fda235d0d9dd6df49d1e943ea4519",
+      "scoring/protocol.json": "4df7c046d8a1f08e00a9452eba397629751a63f32dc65a757cea206f3177df41",
+      "scoring/prompt.txt": "679012dc5edd7b9fd69840c2beeed8e07ad6ff929713f9f5bb8fd8d195660688",
+      "operate_native_lily.py": "536752d46f51f3ec04d07c1f96b47f85b3001eb02e74b4495254183579fbfbbb",
+      "reviewed_gradient.py": "28fdea762fce314a9d43f727fe1b3495f5587451a5b9f06e61b97c75bc35860f",
+      "helpers.json": "7ccb36cec275a094d4e34716fb35bebdf97959fc896e59464104fa992838bbed"
+    }
+  },
+  "prepared_at": "2026-10-14T08:24:00.682808+00:00",
+  "operator_tests_passed": 51,
+  "combined_tests_passed": 138,
+  "reviewed_operator_sha256": "536752d46f51f3ec04d07c1f96b47f85b3001eb02e74b4495254183579fbfbbb"
+}

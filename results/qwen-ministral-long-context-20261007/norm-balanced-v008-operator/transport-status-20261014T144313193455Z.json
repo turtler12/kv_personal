@@ -1,0 +1,74 @@
+{
+  "action": "status",
+  "stamp": "20261014T144313193455Z",
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "directory": "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z",
+    "time": "2026-10-14T14:43:14.273423+00:00",
+    "files": {
+      "launch-receipt.json": {
+        "sha256": "77683ce161c3751b4b0e14c3b56e514b05d7af77bf2b2f47f91fd1b5cf5be513",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T144313193455Z/launch-receipt.json"
+      },
+      "result/manifest.json": {
+        "sha256": "49aafd6721dadfbfb0e96654a402a4c8b20235d2e0cf717946744296ce55b237",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T144313193455Z/result/manifest.json"
+      },
+      "result/norm-balance-probes.jsonl": {
+        "sha256": "ce713e5c2edea93ba8a3323fce8c67df2ae8b0afcdfd87223f3fce53a3029164",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T144313193455Z/result/norm-balance-probes.jsonl"
+      },
+      "result/preflight.json": {
+        "sha256": "9e7eee10add41ff38fde37d01af1f6bd0e5d93bea26f6ca37d9e943f0b21d92e",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T144313193455Z/result/preflight.json"
+      },
+      "result/status.json": {
+        "sha256": "005e82c8049329dd2352734f1c5a0b3cda9d1dfed3d4e19aae690d7a95e51aa5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T144313193455Z/result/status.json"
+      },
+      "result/training.jsonl": {
+        "sha256": "7db96cda0afacdb5b54f427a104cb3a609a5f153fa886e745f5ea4ca1ffe4eef",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T144313193455Z/result/training.jsonl"
+      },
+      "supervisor-status.json": {
+        "sha256": "4a025be79537a25a51610c3efc240bcdf0355c075b5e172f55c51c9ff64e5a50",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T144313193455Z/supervisor-status.json"
+      },
+      "worker-receipt.json": {
+        "sha256": "6d940d99cdf56ac13b9ac90cc1656f3ad1b5a7583b713911899536212f78d7f5",
+        "local_path": "/Users/medha/Desktop/yc/kv_cache/results/qwen-ministral-long-context-20261007/norm-balanced-v008-operator/status-20261014T144313193455Z/worker-receipt.json"
+      }
+    },
+    "status": {
+      "stage": "completed",
+      "supervisor_pid": 85504,
+      "command": [
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python",
+        "-u",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/operate_norm_balanced_v008_lily.py",
+        "_worker",
+        "--deployment-sha256",
+        "5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695",
+        "--stage",
+        "gpu_train_case_preflight",
+        "--directory",
+        "/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z"
+      ],
+      "mode": "gpu",
+      "hard_wall_seconds": 1800,
+      "max_group_rss_bytes": 68719476736,
+      "started": 1791988826.623839,
+      "worker_pid": 85505,
+      "worker_pgid": 85505,
+      "returncode": 0,
+      "reason": null,
+      "peak_group_rss_bytes": 28358107136,
+      "elapsed_seconds": 92.46094275906216,
+      "scientific_success": false
+    },
+    "worker.log": " \"maps.k.15.linear.bias\", \"maps.k.15.down.weight\", \"maps.k.15.up.weight\", \"maps.k.16.linear.weight\", \"maps.k.16.linear.bias\", \"maps.k.16.down.weight\", \"maps.k.16.up.weight\", \"maps.k.17.linear.weight\", \"maps.k.17.linear.bias\", \"maps.k.17.down.weight\", \"maps.k.17.up.weight\", \"maps.k.18.linear.weight\", \"maps.k.18.linear.bias\", \"maps.k.18.down.weight\", \"maps.k.18.up.weight\", \"maps.k.19.linear.weight\", \"maps.k.19.linear.bias\", \"maps.k.19.down.weight\", \"maps.k.19.up.weight\", \"maps.k.20.linear.weight\", \"maps.k.20.linear.bias\", \"maps.k.20.down.weight\", \"maps.k.20.up.weight\", \"maps.k.21.linear.weight\", \"maps.k.21.linear.bias\", \"maps.k.21.down.weight\", \"maps.k.21.up.weight\", \"maps.k.22.linear.weight\", \"maps.k.22.linear.bias\", \"maps.k.22.down.weight\", \"maps.k.22.up.weight\", \"maps.k.23.linear.weight\", \"maps.k.23.linear.bias\", \"maps.k.23.down.weight\", \"maps.k.23.up.weight\", \"maps.k.24.linear.weight\", \"maps.k.24.linear.bias\", \"maps.k.24.down.weight\", \"maps.k.24.up.weight\", \"maps.k.25.linear.weight\", \"maps.k.25.linear.bias\", \"maps.k.25.down.weight\", \"maps.k.25.up.weight\", \"maps.k.26.linear.weight\", \"maps.k.26.linear.bias\", \"maps.k.26.down.weight\", \"maps.k.26.up.weight\", \"maps.k.27.linear.weight\", \"maps.k.27.linear.bias\", \"maps.k.27.down.weight\", \"maps.k.27.up.weight\", \"maps.k.28.linear.weight\", \"maps.k.28.linear.bias\", \"maps.k.28.down.weight\", \"maps.k.28.up.weight\", \"maps.k.29.linear.weight\", \"maps.k.29.linear.bias\", \"maps.k.29.down.weight\", \"maps.k.29.up.weight\", \"maps.k.30.linear.weight\", \"maps.k.30.linear.bias\", \"maps.k.30.down.weight\", \"maps.k.30.up.weight\", \"maps.k.31.linear.weight\", \"maps.k.31.linear.bias\", \"maps.k.31.down.weight\", \"maps.k.31.up.weight\", \"maps.k.32.linear.weight\", \"maps.k.32.linear.bias\", \"maps.k.32.down.weight\", \"maps.k.32.up.weight\", \"maps.k.33.linear.weight\", \"maps.k.33.linear.bias\", \"maps.k.33.down.weight\", \"maps.k.33.up.weight\", \"maps.k.34.linear.weight\", \"maps.k.34.linear.bias\", \"maps.k.34.down.weight\", \"maps.k.34.up.weight\", \"maps.k.35.linear.weight\", \"maps.k.35.linear.bias\", \"maps.k.35.down.weight\", \"maps.k.35.up.weight\", \"maps.k.36.linear.weight\", \"maps.k.36.linear.bias\", \"maps.k.36.down.weight\", \"maps.k.36.up.weight\", \"maps.k.37.linear.weight\", \"maps.k.37.linear.bias\", \"maps.k.37.down.weight\", \"maps.k.37.up.weight\", \"maps.k.38.linear.weight\", \"maps.k.38.linear.bias\", \"maps.k.38.down.weight\", \"maps.k.38.up.weight\", \"maps.k.39.linear.weight\", \"maps.k.39.linear.bias\", \"maps.k.39.down.weight\", \"maps.k.39.up.weight\", \"maps.v.0.linear.weight\", \"maps.v.0.linear.bias\", \"maps.v.0.down.weight\", \"maps.v.0.up.weight\", \"maps.v.1.linear.weight\", \"maps.v.1.linear.bias\", \"maps.v.1.down.weight\", \"maps.v.1.up.weight\", \"maps.v.2.linear.weight\", \"maps.v.2.linear.bias\", \"maps.v.2.down.weight\", \"maps.v.2.up.weight\", \"maps.v.3.linear.weight\", \"maps.v.3.linear.bias\", \"maps.v.3.down.weight\", \"maps.v.3.up.weight\", \"maps.v.4.linear.weight\", \"maps.v.4.linear.bias\", \"maps.v.4.down.weight\", \"maps.v.4.up.weight\", \"maps.v.5.linear.weight\", \"maps.v.5.linear.bias\", \"maps.v.5.down.weight\", \"maps.v.5.up.weight\", \"maps.v.6.linear.weight\", \"maps.v.6.linear.bias\", \"maps.v.6.down.weight\", \"maps.v.6.up.weight\", \"maps.v.7.linear.weight\", \"maps.v.7.linear.bias\", \"maps.v.7.down.weight\", \"maps.v.7.up.weight\", \"maps.v.8.linear.weight\", \"maps.v.8.linear.bias\", \"maps.v.8.down.weight\", \"maps.v.8.up.weight\", \"maps.v.9.linear.weight\", \"maps.v.9.linear.bias\", \"maps.v.9.down.weight\", \"maps.v.9.up.weight\", \"maps.v.10.linear.weight\", \"maps.v.10.linear.bias\", \"maps.v.10.down.weight\", \"maps.v.10.up.weight\", \"maps.v.11.linear.weight\", \"maps.v.11.linear.bias\", \"maps.v.11.down.weight\", \"maps.v.11.up.weight\", \"maps.v.12.linear.weight\", \"maps.v.12.linear.bias\", \"maps.v.12.down.weight\", \"maps.v.12.up.weight\", \"maps.v.13.linear.weight\", \"maps.v.13.linear.bias\", \"maps.v.13.down.weight\", \"maps.v.13.up.weight\", \"maps.v.14.linear.weight\", \"maps.v.14.linear.bias\", \"maps.v.14.down.weight\", \"maps.v.14.up.weight\", \"maps.v.15.linear.weight\", \"maps.v.15.linear.bias\", \"maps.v.15.down.weight\", \"maps.v.15.up.weight\", \"maps.v.16.linear.weight\", \"maps.v.16.linear.bias\", \"maps.v.16.down.weight\", \"maps.v.16.up.weight\", \"maps.v.17.linear.weight\", \"maps.v.17.linear.bias\", \"maps.v.17.down.weight\", \"maps.v.17.up.weight\", \"maps.v.18.linear.weight\", \"maps.v.18.linear.bias\", \"maps.v.18.down.weight\", \"maps.v.18.up.weight\", \"maps.v.19.linear.weight\", \"maps.v.19.linear.bias\", \"maps.v.19.down.weight\", \"maps.v.19.up.weight\", \"maps.v.20.linear.weight\", \"maps.v.20.linear.bias\", \"maps.v.20.down.weight\", \"maps.v.20.up.weight\", \"maps.v.21.linear.weight\", \"maps.v.21.linear.bias\", \"maps.v.21.down.weight\", \"maps.v.21.up.weight\", \"maps.v.22.linear.weight\", \"maps.v.22.linear.bias\", \"maps.v.22.down.weight\", \"maps.v.22.up.weight\", \"maps.v.23.linear.weight\", \"maps.v.23.linear.bias\", \"maps.v.23.down.weight\", \"maps.v.23.up.weight\", \"maps.v.24.linear.weight\", \"maps.v.24.linear.bias\", \"maps.v.24.down.weight\", \"maps.v.24.up.weight\", \"maps.v.25.linear.weight\", \"maps.v.25.linear.bias\", \"maps.v.25.down.weight\", \"maps.v.25.up.weight\", \"maps.v.26.linear.weight\", \"maps.v.26.linear.bias\", \"maps.v.26.down.weight\", \"maps.v.26.up.weight\", \"maps.v.27.linear.weight\", \"maps.v.27.linear.bias\", \"maps.v.27.down.weight\", \"maps.v.27.up.weight\", \"maps.v.28.linear.weight\", \"maps.v.28.linear.bias\", \"maps.v.28.down.weight\", \"maps.v.28.up.weight\", \"maps.v.29.linear.weight\", \"maps.v.29.linear.bias\", \"maps.v.29.down.weight\", \"maps.v.29.up.weight\", \"maps.v.30.linear.weight\", \"maps.v.30.linear.bias\", \"maps.v.30.down.weight\", \"maps.v.30.up.weight\", \"maps.v.31.linear.weight\", \"maps.v.31.linear.bias\", \"maps.v.31.down.weight\", \"maps.v.31.up.weight\", \"maps.v.32.linear.weight\", \"maps.v.32.linear.bias\", \"maps.v.32.down.weight\", \"maps.v.32.up.weight\", \"maps.v.33.linear.weight\", \"maps.v.33.linear.bias\", \"maps.v.33.down.weight\", \"maps.v.33.up.weight\", \"maps.v.34.linear.weight\", \"maps.v.34.linear.bias\", \"maps.v.34.down.weight\", \"maps.v.34.up.weight\", \"maps.v.35.linear.weight\", \"maps.v.35.linear.bias\", \"maps.v.35.down.weight\", \"maps.v.35.up.weight\", \"maps.v.36.linear.weight\", \"maps.v.36.linear.bias\", \"maps.v.36.down.weight\", \"maps.v.36.up.weight\", \"maps.v.37.linear.weight\", \"maps.v.37.linear.bias\", \"maps.v.37.down.weight\", \"maps.v.37.up.weight\", \"maps.v.38.linear.weight\", \"maps.v.38.linear.bias\", \"maps.v.38.down.weight\", \"maps.v.38.up.weight\", \"maps.v.39.linear.weight\", \"maps.v.39.linear.bias\", \"maps.v.39.down.weight\", \"maps.v.39.up.weight\"], \"probe_state_before\": {\"mapper\": \"827ee2da0e053c457bcb8ac1b5714882558a42bdcd9bdc8fb3c37b19887b5be1\", \"configuration\": \"758b11de820a94545663ce2ae2a2bf7ffd2a280f9a9c32cb69100a736649a9f4\", \"gradients\": \"f3dd430e54aab5a5a1735a91c7d64f1a0f0ad6224b42c00571aac2a6cdb11461\", \"optimizer\": \"b63597362aeec5cb115a8796c00d11261db520c5bee9a1cfe2b21aaa1533729e\"}, \"probe_state_after\": {\"mapper\": \"827ee2da0e053c457bcb8ac1b5714882558a42bdcd9bdc8fb3c37b19887b5be1\", \"configuration\": \"758b11de820a94545663ce2ae2a2bf7ffd2a280f9a9c32cb69100a736649a9f4\", \"gradients\": \"f3dd430e54aab5a5a1735a91c7d64f1a0f0ad6224b42c00571aac2a6cdb11461\", \"optimizer\": \"b63597362aeec5cb115a8796c00d11261db520c5bee9a1cfe2b21aaa1533729e\"}, \"probe_state_unchanged\": true, \"probe_gradients_released\": true}, \"behavior_loss\": 0.050797365605831146, \"frozen_lms\": {\"source\": {\"trainable_parameters\": 0, \"populated_gradients\": 0}, \"target\": {\"trainable_parameters\": 0, \"populated_gradients\": 0}}, \"training_schedule_step_index\": 1, \"execution\": \"throwaway-preflight\"}\n{\"stage\": \"complete\", \"result\": \"throwaway TRAIN preflight only; state must not be promoted\"}\n{\"stage\": \"gpu_train_case_preflight\", \"status\": \"complete\", \"deployment_sha256\": \"5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695\", \"asset_binding_sha256\": \"cb1b3a9406772bece51e4701cc43e2e56f448f65e04452c69e0dde50924027b3\", \"candidate_manifest_sha256\": \"1286ed08c46715db8300599fc3d041bc89a26c63ea184dfadca8d5db37911824\", \"result_sha256\": \"9e7eee10add41ff38fde37d01af1f6bd0e5d93bea26f6ca37d9e943f0b21d92e\", \"scientific_success\": false}\n",
+    "supervisor.log": "{\"stage\": \"completed\", \"supervisor_pid\": 85504, \"command\": [\"/home/ubuntu/qwen-ministral-long-context-20261007/runtime/bin/python\", \"-u\", \"/home/ubuntu/qwen-ministral-long-context-20261007/norm-balanced-v008-operator-v001/operate_norm_balanced_v008_lily.py\", \"_worker\", \"--deployment-sha256\", \"5710ad75724205a6f3e043628be2b9531936532849ccad75a6269edfce262695\", \"--stage\", \"gpu_train_case_preflight\", \"--directory\", \"/home/ubuntu/qwen-ministral-long-context-20261007/runs/norm-balanced-v008-lily-gpu_train_case_preflight-20261014T143912399170Z\"], \"mode\": \"gpu\", \"hard_wall_seconds\": 1800, \"max_group_rss_bytes\": 68719476736, \"started\": 1791988826.623839, \"worker_pid\": 85505, \"worker_pgid\": 85505, \"returncode\": 0, \"reason\": null, \"peak_group_rss_bytes\": 28358107136, \"elapsed_seconds\": 92.46094275906216, \"scientific_success\": false}\n",
+    "worker_cmdline": null
+  }
+}

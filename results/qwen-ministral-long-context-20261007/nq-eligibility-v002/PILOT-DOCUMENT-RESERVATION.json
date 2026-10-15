@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-14T04:46:45.137044+00:00",
+  "rule": "Reserve every document cluster represented by pilot rows shard0 ordinals0\u2013199 for development; no such cluster may enter the later held-out final.",
+  "why": "Pilot records informed input-parser development. Selection uses input provenance only; no model outcomes exist.",
+  "pilot_attempt": "pilot-20261014T042032347430Z",
+  "pilot_review_sha256": "c5732fd1fb7b0ff5ebff82a111b3087c09ce40f8612604ac59dbf242b7091b9c",
+  "final_split_created": false,
+  "eligibility_thresholds_changed": false
+}
