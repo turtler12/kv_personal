@@ -1,0 +1,13 @@
+{
+ "protocol": "tools/native_eval.py, --option-format letters, --examples 500, bf16",
+ "date": "2026-10-15",
+ "hosts": {"q25-72B": "nipun 4xH100 (3-GPU shard, KVT_SHARD_FRAC 0.72)", "q25-1.5B": "megha cuda:0", "q25-7B": "megha cuda:1"},
+ "note": "72B letters mode: option_mass not yet audited; prior 32B letter-calibration artefact (report 1014) did NOT recur at 72B on these benches (scores are high, not depressed).",
+ "acc": {
+  "q25-1.5B": {"arc_challenge": 0.764, "hellaswag": 0.544, "piqa": 0.794, "bamboo_paperqa_16k": 0.833, "longhealth_test": 0.680, "longbench2_28k": 0.278, "quality_d50q10": 0.546, "contractnli_d50q10": 0.456},
+  "q25-7B": {"arc_challenge": 0.894, "hellaswag": 0.662, "piqa": 0.868, "bamboo_paperqa_16k": 0.821, "longhealth_test": 0.800, "longbench2_28k": 0.443, "quality_d50q10": 0.710, "contractnli_d50q10": 0.522},
+  "q25-72B": {"arc_challenge": 0.960, "hellaswag": 0.822, "piqa": 0.952, "bamboo_paperqa_16k": 0.869, "longhealth_test": 0.860, "longbench2_28k": 0.495, "quality_d50q10": 0.880, "contractnli_d50q10": 0.776},
+  "q25-72B_qonly_floors": {"quality_d50q10_qonly": 0.456, "contractnli_d50q10_qonly": 0.468, "longbench2_28k_qonly": 0.402, "longhealth_test_qonly": 0.505, "bamboo_paperqa_16k_qonly": 0.679}
+ },
+ "headroom_read": "probe benches confirmed: quality (B-A7 = +.17, floor .456), contractnli (+.254, floor .468), arc (+.066). bamboo near-flat (1.5B .833 vs B .869, floor .679) -> weak transfer signal expected there. longbench2: B .495 barely above its .402 floor."
+}
