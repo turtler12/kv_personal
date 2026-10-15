@@ -5,7 +5,9 @@ document-clustered bootstrap CIs (black error bars), computed AT PLOT TIME from 
 (`tools/sweep1013_report.analyze_off`, `tools/reason_ci.analyze_think`, `training_card`) -- no intermediate JSON.
 
 Supergroups (separated by vertical lines): short context reasoning off | short context reasoning on |
-long context reasoning off | long context reasoning on. Bars per group, left to right: A native (white),
+long context reasoning off | long context reasoning on | generation reasoning off (1014: DevEval pass@1, QMSum key-fact
+recall; per-item scores of tools/gen_analyze.py, same clustered bootstrap; the 8B without context (Bq) as a dashed
+dark-grey line; groups without scored results are skipped). Bars per group, left to right: A native (white),
 ridge / HeteroFold / KVLingo generic (blue / orange / green), the same three task-specific maps where they exist
 (same hue, lighter), then on thinking-on groups whose cfg JSON has them the matched A + LoRA (task) arms (A fine-tuned
 on the same traces, generating alone; LoRA r3 purple, r32 light purple), B native (black). All bars outlined. A light grey line across each group = pure-guessing
@@ -30,6 +32,7 @@ PRETTY = {
     "hellaswag": "HellaSwag", "piqa": "PIQA", "arc_challenge": "ARC-Challenge", "zebralogic": "ZebraLogic",
     "quality_d50q10": "QuALITY", "contractnli_d50q10": "ContractNLI", "bamboo_paperqa_16k": "BAMBOO PaperQA",
     "longhealth_test": "LongHealth", "longbench2_28k": "LongBench v2",
+    "deveval": "DevEval (code)", "qmsum": "QMSum (summarization)",
 }
 SUPER = (
     ("short context · reasoning off", "off", ("hellaswag", "piqa", "arc_challenge")),
@@ -39,10 +42,12 @@ SUPER = (
     ("long context · reasoning on", "on",
      ("quality_d50q10_think", "contractnli_d50q10_think", "bamboo_paperqa_16k_think", "longhealth_test_think",
       "longbench2_28k_think")),
+    ("generation · reasoning off", "gen", ("deveval", "qmsum")),
 )
 TASK_OF = {"zebralogic": "zebralogic", "quality_d50q10_think": "quality", "contractnli_d50q10_think": "contractnli",
            "bamboo_paperqa_16k_think": "bamboo", "longhealth_test_think": "longhealth",
-           "longbench2_28k_think": "longbench2"}
+           "longbench2_28k_think": "longbench2", "deveval": "deveval", "qmsum": "qmsum"}
+BQ_COLOR = "#404040"  # generation groups: the decode model without context (Bq), dashed
 METHODS = (("ridge", "#1f77b4"), ("HeteroFold", "#ff7f0e"), ("KVLingo", "#2ca02c"))
 TASK_ALPHA = 0.38
 LORA_COLORS = {3: "#e377c2", 32: "#9467bd"}  # A + LoRA (task): r3 pink, r32 purple
@@ -78,6 +83,14 @@ def collect(cfgs: dict, pair: str, examples: int | None) -> dict:
     gmaps = RC.maps_from_cfgs(cfgs, pair, None)
     for _, regime, benches in SUPER:
         for bench in benches:
+            if regime == "gen":  # per-item scores (tools/gen_analyze.py); missing results -> status pending, skipped
+                try:
+                    import gen_analyze as GA
+
+                    d[f"{pair}/gen/{bench}"] = GA.analyze_gen(bench, pair, RC.maps_from_cfgs(cfgs, pair, bench))
+                except Exception as e:  # noqa: BLE001
+                    print(f"[plot] {bench}: skipped ({type(e).__name__}: {e})")
+                continue
             if regime == "off":
                 d[f"{pair}/off/{bench}"] = R.analyze_off(bench, pair, gmaps)
             else:
@@ -129,6 +142,26 @@ def main(argv: list[str] | None = None) -> int:
     def card(method: str, key: str) -> dict:
         return d.get(f"{a.pair}/card/{method.lower()}/{key}", {})
 
+    def train_note_gen(task: str) -> str:
+        """1014 groups: QMSum '<meetings> meetings, <items> items'; DevEval '<files> files / <repos> repos, <items>'."""
+        docs = next((card(m, f"task:{task}").get("stage1_docs") for m, _ in METHODS
+                     if card(m, f"task:{task}").get("stage1_docs") not in (None, "—")), None)
+        items = next((v for m in ("kvlingo", "heterofold") for k, v in (card(m, f"task:{task}").get("task") or {}).items()
+                      if k.endswith("_train_items")), None)
+        if task == "qmsum":
+            parts = [f"{docs} meetings" if docs else None, f"{items} items" if items else None]
+        else:
+            repos = None
+            try:
+                from kvt.taskdata import _load
+
+                repos = len({r.get("group") for r in _load(task)["train"] if r.get("group")}) or None
+            except Exception:  # noqa: BLE001
+                pass
+            fr = f"{docs} files" + (f" / {repos} repos" if repos else "") if docs else None
+            parts = [fr, f"{items} items" if items else None]
+        return "task train: " + ", ".join(p for p in parts if p) if any(parts) else ""
+
     def train_note(task: str) -> str:
         docs = next((card(m, f"task:{task}").get("stage1_docs") for m, _ in METHODS
                      if card(m, f"task:{task}").get("stage1_docs")), None)
@@ -139,12 +172,13 @@ def main(argv: list[str] | None = None) -> int:
     fig, ax = plt.subplots(figsize=(34, 8.5))
     x, ticks, ticklabels, group_mid, seps, super_spans = 0.0, [], [], [], [], []
     lora_seen: set[str] = set()
+    bq_drawn = False
     w, gap = 0.82, 1.6
     for si, (sname, regime, benches) in enumerate(SUPER):
         s0 = x
         for bench in benches:
             e = d.get(f"{a.pair}/{regime}/{bench}")
-            if not e:
+            if not e or (regime == "gen" and not e.get("rows")):
                 continue
             rows = {(r["kind"], r.get("method")): r for r in e["rows"]}
             task = TASK_OF.get(bench)
@@ -192,17 +226,31 @@ def main(argv: list[str] | None = None) -> int:
             if ch is not None:  # pure guessing: mean over the scored questions of 1/(their option count)
                 ax.hlines(ch, g0 - 0.5, x - 0.5, colors="#b0b0b0", linewidth=2.0, zorder=6)
                 print(f"{bench:28s} {'chance':20s} {ch:.3f} (n={n})")
-            label = f"{pretty(bench)}\nn={n} questions" if n else pretty(bench)
+            bq = next((rr for rr in e["rows"] if rr["arm"] == "Bq"), None) if regime == "gen" else None
+            if bq and isinstance(bq.get("acc"), dict):  # the decode model WITHOUT the context: the no-context floor
+                ax.hlines(bq["acc"]["est"], g0 - 0.5, x - 0.5, colors=BQ_COLOR, linestyles="--", linewidth=1.8,
+                          zorder=6)
+                bq_drawn = True
+                print(f"{bench:28s} {B + ' w/o context':20s} {bq['acc']['est']:.3f} [{bq['acc']['lo']:.3f}, "
+                      f"{bq['acc']['hi']:.3f}] n={bq['acc'].get('n')}")
+            if regime == "gen":
+                cl = next((rr["acc"].get("clusters") for rr in e["rows"] if isinstance(rr.get("acc"), dict)), None)
+                label = (f"{pretty(bench)}\nn={n} items, {cl} {e.get('noun', 'documents')}\n{e.get('metric', '')}"
+                         if n else pretty(bench))
+            else:
+                label = f"{pretty(bench)}\nn={n} questions" if n else pretty(bench)
             if short_n:
                 label += " (bars marked n=" + "/".join(map(str, sorted(short_n))) + ": fewer)"
             if task:
-                note = train_note(task)
+                note = train_note_gen(task) if regime == "gen" else train_note(task)
                 label += f"\n{note}" if note else ""
             group_mid.append(((g0 + x - 1) / 2, label))
             x += gap
+        if x == s0:  # nothing of this supergroup has results (e.g. generation before its scoring): no header
+            continue
+        if super_spans:
+            seps.append(s0 - gap / 2 - 0.5)
         super_spans.append((s0 - 0.6, x - gap + 0.4, sname))
-        if si < len(SUPER) - 1:
-            seps.append(x - gap / 2 - 0.5)
 
     for sx in seps:
         ax.axvline(sx, color="#444444", linewidth=1.2, linestyle="--", zorder=1)
@@ -215,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         ax.text(gx, -0.30, lab, ha="center", va="top", fontsize=8.5, transform=ax.get_xaxis_transform())
     ax.set_xlim(-1, x - gap + 0.5)
     ax.set_ylim(0, 1.0)
-    ax.set_ylabel("accuracy (95% CI, bootstrap over documents)")
+    ax.set_ylabel("score (accuracy / pass@1 / key-fact recall)")
     ax.yaxis.grid(True, color="#dddddd", linewidth=0.6, zorder=0)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
@@ -240,6 +288,8 @@ def main(argv: list[str] | None = None) -> int:
     from matplotlib.lines import Line2D
 
     handles += [Line2D([0], [0], color="#b0b0b0", linewidth=2.0, label="chance (uniform guess over each question's options)")]
+    if bq_drawn:
+        handles += [Line2D([0], [0], color=BQ_COLOR, linestyle="--", linewidth=1.8, label=f"{B} without context")]
     fig.legend(handles=handles, ncol=min(len(handles), 11), loc="upper center", bbox_to_anchor=(0.5, 0.94), frameon=False, fontsize=9.5)
     fig.subplots_adjust(left=0.035, right=0.995, top=0.84, bottom=0.30)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)

@@ -772,3 +772,38 @@ register(ReasonBench(
     note="Arena human-preference-100k first user turns > 8k tokens (uniform sample of 50, fits the window), free-form "
          "non-thinking replies; 'correct' = finished with a non-empty reply; quality = loop rate (tools/chat_arena.py)",
 ))
+
+
+# ---------------------------------------------------------------- generation benchmarks, reasoning OFF (2026-10-14)
+# instructions/1014_code_summ.md: free-text outputs scored AFTER generation (never inside a kvt.reason job), so the
+# in-run "correct" only means "finished with a non-empty reply" (as chat_arena). Task-specific items of these benches
+# (``<bench>_task_{train,val}``) are registered thinking OFF at the bench's first-pass budget, overriding the default
+# thinking-on letter registration of _register_task_benches: B's responses on them are the task-map targets
+# (kvt.task_stage2 keys the response file by this max_new; kvt.taskdata.nothink_budget reads it from here).
+def register_nothink_task_benches(bench: str, max_new: int) -> None:
+    from .taskdata import task_items
+
+    for split in ("train", "val"):
+        register(ReasonBench(
+            name=f"{bench}_task_{split}", load=lambda b=bench, s=split: task_items(b, s),
+            extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None, max_new=max_new,
+            thinking=False, note=f"{bench} task-specific {split} items (kvt/taskdata.py; eval-format, thinking off; "
+                                 f"targets = B's responses at max_new {max_new})",
+        ))
+
+
+# QMSum (kvt/gen_qmsum.py): query-focused meeting summary, ~80 words; context = the transcript (A prefills it),
+# question = the instruction + query (B). Score: key-fact recall (tools/qmsum_score.py). Clusters = meetings.
+def _qmsum_eval() -> list[ReasonItem]:
+    from .gen_qmsum import eval_items
+
+    return eval_items()
+
+
+register(ReasonBench(
+    name="qmsum", load=_qmsum_eval, extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None,
+    max_new=512, thinking=False,
+    note="QMSum original release, 274 test queries / 34 meetings (prefill <= 28k tokens), thinking off; 'correct' = "
+         "finished with a non-empty reply; score = key-fact recall after generation (tools/qmsum_score.py)",
+))
+register_nothink_task_benches("qmsum", 512)

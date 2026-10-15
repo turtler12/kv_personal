@@ -341,6 +341,21 @@ without it drops to .15 / .00). Pilot code and outputs: `tools/gen_pilot.py`, `/
 - Targets for task-specific maps: the 8B's own thinking-off responses to these items (truncated responses kept), see
   `instructions/1014_code_summ.md` §3.
 
+**QMSum data build (2026-10-15; `kvt/gen_qmsum.py`, `python -m kvt.gen_qmsum stats`, `python -m kvt.taskdata stats
+qmsum`).** Release commit `83d7768c`, 232 meeting files pinned by a files digest (`97041251…`); prefill span counted
+with the Qwen3 tokenizer (chat header + transcript + blank line).
+- Eval (`qmsum`): **274 queries (36 general, 238 specific) on 34 meetings**, clusters = meetings; prefill span per item
+  min / median / max 3,812 / 11,703 / 26,939 tokens. Excluded by the length rule: test meeting `Bmr006` (33,788 tokens,
+  7 queries). Item order = sha256("qmsum-v1\0" + id); one test meeting asks a query text twice (positional ids keep both).
+- Task pool (`qmsum_task_{train,val}`): 1,529 candidate queries of the 197 train + val meetings; 6 meetings over 28,000
+  tokens dropped (`Bmr003` 35,703, `Buw001` 30,015, `covid_1` 31,087, `Bmr016` 29,265, `Bed015` 30,380, `covid_2`
+  30,283), one repeated query on a meeting deduplicated, no eval-overlap meeting: **1,488 queries on 191 meetings
+  (2.40M tokens)**. Val (by meeting) = **100 queries / 13 meetings** (170k tokens); train = **1,388 queries / 178
+  meetings** (2.23M tokens; meeting length min / median / p90 / max 1,540 / 11,615 / 21,015 / 27,868), of which the
+  first 1,280 in the seeded order are used (all 178 meetings; 1.00 pass per item at the 1,280-view cap).
+- Task-map stage 1 = the 178 train meetings (stride 1, all within the 6,553,600-token cap); ridge k-selection = the 13
+  val meetings. Targets = the 8B's responses at max_new 512 (`--max-new 512 --batch auto --seed 0`, no retry), T = 512.
+
 ## 8B→32B suite (2026-10-14)
 
 A separate, small suite for the **8B→32B** pair: the benchmarks above leave 8B→32B no headroom

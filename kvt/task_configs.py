@@ -10,6 +10,11 @@ Generic (pair-independent; the pair is given at ``kvt learn --prefill A --decode
   to 1,280 training docs, base docs NOT excluded (``doc_overlap="allow"``); early stopping by the end-to-end
   held-out continuation KL (128 tokens) every 40 training docs, patience 4, min_delta 0, cap 1,280 docs (one pass),
   constant lr after a 5% warmup.
+
+Thinking-OFF task benches (instructions/1014_code_summ.md §3: QMSum, DevEval; ``kvt.taskdata.nothink_budget``): the
+same recipe with "trace" = B's RESPONSE, T = trace_tokens = the bench's first-pass budget (QMSum 512, DevEval 1,024);
+every other field identical. Their jobs (:func:`task_jobs`, :func:`gen_eval_jobs`) use the per-bench budgets
+(first pass + out-of-budget retry, :data:`NOTHINK_RETRY_MAX_NEW`) and ALL eval rows.
 """
 
 from __future__ import annotations
@@ -78,6 +83,13 @@ def task_counts(bench: str) -> dict[str, int]:
             "val_items": len(task_items(bench, "val"))}
 
 
+def trace_tokens_of(bench: str) -> int:
+    """T of a task bench: TRACE_TOKENS (thinking on, 1013) or the thinking-off bench's response budget."""
+    from .taskdata import nothink_budget
+
+    return nothink_budget(bench) or TRACE_TOKENS
+
+
 def task_configs(bench: str, counts: dict[str, int]) -> dict[str, RunConfig]:
     """{"ridge" | "heterofold" | "kvlingo": RunConfig} of the task map of ``bench`` (sweep §3.2): the generic recipe
     with ONLY the declared differences -- corpus = the bench's own training documents at their natural length,
@@ -89,12 +101,13 @@ def task_configs(bench: str, counts: dict[str, int]) -> dict[str, RunConfig]:
                    context_len=MAX_DOC_TOKENS, stride=1, draw_len=0, scan_limit=0, extra_pool="", reseed=0,
                    chat_wrap=False, dedupe=False, token_cap=TOKEN_CAP)
     views = N_TRAIN2  # 1,280 item-views (= the generic one-pass doc budget)
+    tt = trace_tokens_of(bench)  # 1,024 (thinking on); thinking off: the response budget (QMSum 512)
     calib = replace(GENERIC_CALIB, n_train=counts["train_items"], n_heldout=counts["val_items"],
-                    context_len=MAX_DOC_TOKENS, doc_overlap="exclude", data="traces", trace_tokens=TRACE_TOKENS,
-                    item_views=views, es_continuation=TRACE_TOKENS)
+                    context_len=MAX_DOC_TOKENS, doc_overlap="exclude", data="traces", trace_tokens=tt,
+                    item_views=views, es_continuation=tt)
     distill = replace(GENERIC_DISTILL, n_train=counts["train_items"], n_heldout=counts["val_items"],
-                      context_len=MAX_DOC_TOKENS, continuation=TRACE_TOKENS, doc_overlap="exclude", data="traces",
-                      trace_tokens=TRACE_TOKENS)
+                      context_len=MAX_DOC_TOKENS, continuation=tt, doc_overlap="exclude", data="traces",
+                      trace_tokens=tt)
     assert distill.steps * distill.eff_batch == views and calib.es_eval_every == distill.eval_every * distill.eff_batch
     g = generic_configs()
     return {"ridge": replace(g["ridge"], base=base),
@@ -169,15 +182,16 @@ def _hf_mem_gb(bench: str) -> int:
     from .reason import build_ids
     from .registry import load_tokenizer
     from .task_stage2 import TraceItem, _trace_bytes_per_layer
-    from .taskdata import task_items
+    from .taskdata import nothink_budget, task_items
 
     tok = load_tokenizer(TASK_PAIR[1])
+    thinking, tt = nothink_budget(bench) is None, trace_tokens_of(bench)
     docs, items = {}, []
     for it in task_items(bench, "train"):
-        ids, split = build_ids(tok, it)
+        ids, split = build_ids(tok, it) if thinking else build_ids(tok, it, thinking=False)
         docs.setdefault(it.meta["doc_id"], ids[:split])
-        items.append(TraceItem(id=it.id, doc_id=it.meta["doc_id"], ids=tuple(ids) + (0,) * TRACE_TOKENS, split=split,
-                               q_len=len(ids) - split, t_len=TRACE_TOKENS))
+        items.append(TraceItem(id=it.id, doc_id=it.meta["doc_id"], ids=tuple(ids) + (0,) * tt, split=split,
+                               q_len=len(ids) - split, t_len=tt))
     per_layer = _trace_bytes_per_layer(docs, items, n_kv=8, head_dim=128, n_heads=32, d_model=4096, elem=2)
     return int(min(800, per_layer * 36 / 0.75 / 1e9 + 60))
 
@@ -186,7 +200,7 @@ def task_jobs(benches: list[str], cfg_dir: str, *, on_examples: int = 100, timeo
               timeout_eval: int = 21600) -> list[str]:
     """tools/qmulti.py lines for the task maps of ``benches`` (P1): stage-1 captures (A, B), the three fits (HeteroFold / KVLingo after the traces), thinking-on evals of the matching eval bench (first
     ``on_examples`` + the out-of-budget retry). Configs are read from ``cfg_dir``/1013_task_<bench>_<method>.json."""
-    from .taskdata import EVAL_BENCH
+    from .taskdata import EVAL_BENCH, nothink_budget, task_items, trace_cmd
 
     a, b = TASK_PAIR
     pair = f"{a}-{b}"
@@ -197,6 +211,11 @@ def task_jobs(benches: list[str], cfg_dir: str, *, on_examples: int = 100, timeo
         # B's traces (train + val items) are the orchestrator's jobs trace__<bench>__{train,val}__P1 (kvt.taskdata
         # TRACE_CMD: --max-new 1088 --alloc-new 4096 --seed 0); the learned fits wait for both
         tr = [f"trace__{bench}__train__P1", f"trace__{bench}__val__P1"]
+        nothink = nothink_budget(bench)
+        if nothink is not None:  # thinking off: B's RESPONSES (kvt.taskdata.TRACE_CMD_NOTHINK), emitted here
+            for split, jid in zip(("train", "val"), tr):
+                cmd = trace_cmd(bench, split, len(task_items(bench, split)), 0).replace("python ", f"{PRE} ", 1)
+                out.append(f"{jid}\t{timeout_eval}\t{cmd}")
         js = {m: f"{REPO}/sweeps/1013_task_{bench}_{m}.json" for m in rcs}
         cap = [f"tcap_{m}__{bench}__{pair}" for m in ("A", "B")]
         for m, model in zip(("A", "B"), (a, b)):
@@ -209,12 +228,51 @@ def task_jobs(benches: list[str], cfg_dir: str, *, on_examples: int = 100, timeo
             out.append(f"{rid}__fit__{pair}\t{timeout_fit}\t{PRE} -m kvt --device cuda:0 learn --prefill {a} --decode {b} "
                        f"--run-config {js[m]} --fit-device cuda:0\tafter={','.join(deps)} mem={mem[m]}")
             ev = EVAL_BENCH[bench]
+            if nothink is not None:  # thinking off: ALL eval rows, first pass + out-of-budget retry in one job
+                out.append(f"{rid}__gen_{ev}__{pair}\t{timeout_eval}\t{gen_eval_cmd(ev, a, b, f'--cfg {rid}')}")
+                continue
             first = f"{rid}__on_{ev}__{pair}"
             base = (f"{PRE} -m kvt.reason --bench {ev} --prefill {a} --decode {b} --cfg {rid} --examples {on_examples} "
                     "--batch auto --seed 0")
             out.append(f"{first}\t{timeout_eval}\t{base} --max-new 4096")
             out.append(f"{rid}__onretry_{ev}__{pair}\t{timeout_eval}\t{base} --retry-oob-from 4096 --max-new 8192"
                        f"\tafter={first}")
+    return out
+
+
+# ----------------------------------------------------------------------------------------------- 1014 gen evals
+# thinking-off generation benches (instructions/1014_code_summ.md §1): first pass at the registered max_new, then the
+# out-of-budget items once more at this budget (kvt.reason --retry-oob-from <first> --max-new <retry>)
+NOTHINK_RETRY_MAX_NEW = {"qmsum": 1024, "deveval": 4096}
+GEN_GENERIC = ("rc-9e9550b4a812", "rc-aba17df13c7f", "rc-a11b3dc31fd7")  # the 1013 P1 generic ridge / HF / KVLingo
+
+
+def gen_eval_cmd(bench: str, a: str, b: str, arms: str) -> str:
+    """kvt.reason command of a thinking-off generation eval: every row, --batch auto, seed 0, retry flags."""
+    from .reason import REASON_BENCHES
+    from . import reason_benches  # noqa: F401
+
+    rb = REASON_BENCHES[bench]
+    if rb.thinking:
+        raise ValueError(f"{bench} is a thinking-on bench")
+    n = len(rb.load())
+    return (f"{PRE} -m kvt.reason --bench {bench} --prefill {a} --decode {b} {arms} --examples {n} --batch auto "
+            f"--seed 0 --retry-oob-from {rb.max_new} --max-new {NOTHINK_RETRY_MAX_NEW[bench]}")
+
+
+def gen_eval_jobs(benches: list[str], pairs: list[str], *, generic: tuple[str, ...] = GEN_GENERIC,
+                  timeout_eval: int = 21600) -> list[str]:
+    """tools/qmulti.py lines of the 1014 generation evals: natives A, B, Bq and the generic maps (stored 1013 fits;
+    no refit) on every row of each thinking-off bench. Scoring is a separate CPU/API step (tools/qmsum_score.py,
+    python -m kvt.gen_deveval score)."""
+    out = []
+    for pair in pairs:
+        a, b = pair.split("-")
+        for bench in benches:
+            for arm in ("A", "B", "Bq"):
+                out.append(f"gen_{arm}__{bench}__{pair}\t{timeout_eval}\t{gen_eval_cmd(bench, a, b, f'--arms {arm}')}")
+            for rid in generic:
+                out.append(f"{rid}__gen_{bench}__{pair}\t{timeout_eval}\t{gen_eval_cmd(bench, a, b, f'--cfg {rid}')}")
     return out
 
 
@@ -236,6 +294,9 @@ def main(argv: list[str]) -> int:
     tj.add_argument("benches", nargs="+")
     tj.add_argument("--cfg-dir", required=True)
     tj.add_argument("--on-examples", type=int, required=True)
+    gj = sub.add_parser("gen-jobs", help="print tools/qmulti.py lines for the 1014 generation evals (A, B, Bq, generic)")
+    gj.add_argument("benches", nargs="+")
+    gj.add_argument("--pairs", nargs="+", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "task":
         for bench in a.benches:
@@ -248,6 +309,8 @@ def main(argv: list[str]) -> int:
                 write(rc, Path(a.out_dir) / f"1013_task_{bench}_{name}.json")
     if a.cmd == "task-jobs":
         print("\n".join(task_jobs(a.benches, a.cfg_dir, on_examples=a.on_examples)))
+    if a.cmd == "gen-jobs":
+        print("\n".join(gen_eval_jobs(a.benches, a.pairs)))
     if a.cmd == "generic-jobs":
         print("\n".join(generic_jobs(a.pairs, on_examples=a.on_examples)))
     if a.cmd == "generic":

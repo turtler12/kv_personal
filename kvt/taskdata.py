@@ -14,6 +14,11 @@ stage-1 documents, never an eval document:
 | `longbench2`  | `longbench2_28k_think`        | LongBench v2 questions not in `longbench2_28k`, whole context <= 32,768 tokens|
 | `logiqa2`     | `logiqa2_think`               | LogiQA 2.0 native train split minus every eval passage (1014 8B->32B suite)  |
 | `gsminf16k_opN` | `gsminf16k_opN`             | GSM-Infinite 16k op level N: the items of the level after the 400 eval items |
+| `qmsum`       | `qmsum` (thinking OFF)        | QMSum release train + val meetings, queries whose prefill span <= 28,000 tokens |
+
+Thinking-OFF task benches (instructions/1014_code_summ.md; ``<bench>_task_{train,val}`` registered with thinking=False):
+items in the eval's thinking-off format; the targets are B's RESPONSES at the bench's first-pass budget
+(:func:`nothink_budget`), see :data:`TRACE_CMD_NOTHINK`; per-bench document limit :data:`BENCH_MAX_DOC_TOKENS`.
 
 Rules (§3.2): every document is <= 32,768 Qwen3 tokens (counted on the PREFILL span A prefills: the chat header +
 the stripped context + a blank line, :func:`prefill_text`) and never truncated (QuALITY articles the benchmark's
@@ -66,6 +71,7 @@ SEED = 0
 TRAIN_CAP = 1280
 VAL_FRAC, VAL_MIN, VAL_MAX = 0.10, 4, 100
 MAX_DOC_TOKENS = 32_768
+BENCH_MAX_DOC_TOKENS: dict[str, int] = {}  # per-bench prefill-span limit where it is not MAX_DOC_TOKENS (1014 gen: 28k)
 # §3.2 table (approximate sizes of the whole pool = train + val): items, documents, tokens
 EXPECTED = {"zebralogic": (517, 517, 150_000), "quality": (3700, 215, 1_400_000), "contractnli": (8000, 480, 1_000_000),
             "longhealth": (200, 10, 110_000), "bamboo": (74, 25, 70_000), "longbench2": (19, 19, None),
@@ -221,6 +227,37 @@ CANDIDATES: dict[str, Callable[[], tuple[list[Any], list[str] | None]]] = {
     **{f"gsminf16k_op{op}": (lambda op=op: _gsminf(op)) for op in GSMINF_TASK_OPS}}
 
 
+# ---- generation, reasoning OFF (instructions/1014_code_summ.md): QMSum
+def _qmsum() -> tuple[list[Any], list[str] | None]:
+    """QMSum release train + val meetings (kvt.gen_qmsum.task_candidates; doc_id = the meeting): the length rule
+    (28,000 tokens) and the eval-overlap check are split_items'; val = 10% by meeting."""
+    from .gen_qmsum import task_candidates
+
+    return task_candidates(), None
+
+
+TASK_BENCHES = (*TASK_BENCHES, "qmsum")
+EVAL_BENCH["qmsum"] = "qmsum"
+EXPECTED["qmsum"] = (1488, 191, 2_403_000)
+CANDIDATES["qmsum"] = _qmsum
+BENCH_MAX_DOC_TOKENS["qmsum"] = 28_000
+
+
+def nothink_budget(bench: str) -> int | None:
+    """First-pass max_new of a THINKING-OFF task bench (its ``<bench>_task_train`` registration has thinking=False):
+    B's target responses are generated at this budget and keyed by it (kvt.task_stage2.trace_file). None = thinking on
+    (or not registered): the 1013 trace recipe (max_new = trace_tokens + 64)."""
+    from .reason import REASON_BENCHES
+    from . import reason_benches  # noqa: F401
+
+    b = REASON_BENCHES.get(f"{bench}_task_train")
+    return None if b is None or b.thinking else int(b.max_new)
+
+
+def max_doc_tokens(bench: str) -> int:
+    return BENCH_MAX_DOC_TOKENS.get(bench, MAX_DOC_TOKENS)
+
+
 @lru_cache(maxsize=None)
 def eval_doc_keys(bench: str) -> frozenset[str]:
     """Both keys of every document of the eval ``EVAL_BENCH[bench]`` (ALL its items, not a prefix)."""
@@ -326,7 +363,7 @@ def build(bench: str, force: bool = False) -> Path:
         return path
     items, fixed_val = CANDIDATES[bench]()
     rec = split_items(bench, items, fixed_val=fixed_val, eval_keys=eval_doc_keys(bench),
-                      count_tokens=_tokenizer_count())
+                      count_tokens=_tokenizer_count(), max_tokens=max_doc_tokens(bench))
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.part")
     tmp.write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
@@ -379,12 +416,14 @@ def stats(bench: str) -> dict[str, Any]:
     tr_vs_va = bool({d["doc_id"] for d in tr_docs} & {d["doc_id"] for d in va_docs})
     used = min(len(rec["train"]), TRAIN_CAP)
     # max thinking-on prompt (prefill span + question + assistant header) over the trace items -> the trace batch
-    from .reason import TAIL, auto_batch
+    from .reason import NO_THINK, TAIL, auto_batch
 
     count = _tokenizer_count()
-    max_prompt = max(docs[r["doc_id"]]["tokens"] + count(r["question"].strip() + TAIL)
+    nothink = nothink_budget(bench)  # thinking off: the eval's template (empty think block) and the bench's budget
+    tail = TAIL + (NO_THINK if nothink else "")
+    max_prompt = max(docs[r["doc_id"]]["tokens"] + count(r["question"].strip() + tail)
                      for r in rec["train"][:TRAIN_CAP] + rec["val"])
-    trace_batch = auto_batch("8B", None, pad_to=max_prompt, max_new=4096, gpu_bytes=H200_BYTES)
+    trace_batch = auto_batch("8B", None, pad_to=max_prompt, max_new=nothink or 4096, gpu_bytes=H200_BYTES)
     return {"bench": bench, "eval_bench": rec["eval_bench"], "train_items": len(rec["train"]), "train_used": used,
             "train_docs": len(tr_docs), "train_tokens": sum(d["tokens"] for d in tr_docs),
             "val_items": len(rec["val"]), "val_docs": len(va_docs), "val_tokens": sum(d["tokens"] for d in va_docs),
@@ -395,7 +434,8 @@ def stats(bench: str) -> dict[str, Any]:
             "train_docs_in_capped_items": len({r["doc_id"] for r in rec["train"][:TRAIN_CAP]}),
             "val_docs_ids": [d["doc_id"] for d in va_docs] if bench == "longhealth" else None,
             "items_missing_doc": sum(r["doc_id"] not in docs for r in rec["train"] + rec["val"]),
-            "max_prompt_tokens": max_prompt, "trace_batch": trace_batch, "sha256": task_digest(bench)[:16]}
+            "max_prompt_tokens": max_prompt, "trace_batch": trace_batch, "sha256": task_digest(bench)[:16],
+            "nothink_budget": nothink, "doc_limit": max_doc_tokens(bench)}
 
 
 # traces (sweep §3.2): B = 8B, thinking on, first 1,024 (+64) tokens of a 4,096-sized run (--alloc-new: P1.11). The
@@ -403,6 +443,17 @@ def stats(bench: str) -> dict[str, Any]:
 H200_BYTES = 150.7e9
 TRACE_CMD = ("python -m kvt.reason --bench {b}_task_{s} --prefill 1.7B --decode 8B --arms B --examples {n} "
              "--max-new 1088 --alloc-new 4096 --seed 0 --batch {nb}")
+# thinking-off task benches (1014 gen): B's RESPONSES at the bench's first-pass budget, all items, no retry (truncated
+# responses are kept as targets); --batch auto sizes the slots for exactly this budget
+TRACE_CMD_NOTHINK = ("python -m kvt.reason --bench {b}_task_{s} --prefill 1.7B --decode 8B --arms B --examples {n} "
+                     "--max-new {mx} --seed 0 --batch auto")
+
+
+def trace_cmd(bench: str, split: str, n: int, nb: int) -> str:
+    mx = nothink_budget(bench)
+    if mx is not None:
+        return TRACE_CMD_NOTHINK.format(b=bench, s=split, n=n, mx=mx)
+    return TRACE_CMD.format(b=bench, s=split, n=n, nb=nb)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -434,14 +485,14 @@ def main(argv: list[str] | None = None) -> int:
         tot_items, tot_docs = s["train_items"] + s["val_items"], s["train_docs"] + s["val_docs"]
         tot_tok = s["train_tokens"] + s["val_tokens"]
         ok = s["eval_overlap_docs"] == 0 and not s["train_val_doc_overlap"] and s["items_missing_doc"] == 0 \
-            and s["max_doc_tokens"] <= MAX_DOC_TOKENS
+            and s["max_doc_tokens"] <= s["doc_limit"]
         print(f"{b}: pool {tot_items} items / {tot_docs} docs / {tot_tok / 1e6:.3f}M tokens; dropped eval-overlap docs "
               f"{s['dropped_eval_overlap_docs']}, too-long docs {s['dropped_too_long_docs']}; capped train items span "
               f"{s['train_docs_in_capped_items']} docs; file sha {s['sha256']}; checks {'OK' if ok else 'FAILED'}"
               + (f"; val patients {s['val_docs_ids']}" if s["val_docs_ids"] else ""))
         print(f"  max prompt {s['max_prompt_tokens']} tokens -> trace batch {s['trace_batch']}\n  traces: "
-              + TRACE_CMD.format(b=b, s="train", n=s["train_used"], nb=s["trace_batch"]) + "\n          "
-              + TRACE_CMD.format(b=b, s="val", n=s["val_items"], nb=s["trace_batch"]))
+              + trace_cmd(b, "train", s["train_used"], s["trace_batch"]) + "\n          "
+              + trace_cmd(b, "val", s["val_items"], s["trace_batch"]))
     return 0
 
 
