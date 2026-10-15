@@ -267,6 +267,41 @@ def stage(args: argparse.Namespace) -> None:
         print(f"[stage] {rc} ({st}) {info['slug']}\n        <- {info['src']} ({dst.stat().st_size / 1e9:.2f} GB, "
               f"{time.time() - t0:.0f}s)", flush=True)
         maps_json.write_text(json.dumps(maps, indent=1))
+    # the stage-1 BASES (before the learned stage) of every map, from the store's _base_cache (kvt/basecache.py): the
+    # ridge_distill base whose key fields match the run config (untagged base calib key, stride, nu, centering)
+    import dataclasses
+
+    from kvt.runconfig import RunConfig
+
+    for rc, st in all_rcs().items():
+        if f"base:{rc}" in maps and Path(maps[f"base:{rc}"]["local"]).exists():
+            continue
+        cfg = RunConfig.from_dict(json.loads((STORES[st] / "runconfigs" / f"{rc}.json").read_text()))
+        spec = cfg.calibration_spec()
+        want = dataclasses.replace(spec, tag="").key()
+        hits = []
+        for st2 in dict.fromkeys([st, "shared"]):
+            d = STORES[st2] / "mappers" / f"{PREFILL}-to-{DECODE}" / "_base_cache"
+            for js in sorted(d.glob("ridge_distill_base-*.json")):
+                f = json.loads(js.read_text())
+                if (f.get("base_calib_key") == want and f.get("capture_stride") == spec.capture_stride
+                        and f.get("nu") == cfg.kv_nu and bool(f.get("center_ridge")) == bool(cfg.kv_center_ridge)):
+                    hits.append((st2, js, f))
+            if hits:
+                break
+        if len({h[2]["digest"] for h in hits}) != 1:
+            raise ValueError(f"{rc}: expected one base, got {[str(h[1]) for h in hits]}")
+        st2, js, f = hits[0]
+        src = js.with_suffix(".safetensors")
+        dst = MAP_DIR / f"base-{rc}.safetensors"
+        shutil.copyfile(src, dst)
+        art = load_mapper_artifact(str(dst), device="cpu")
+        if art.digest() != f["digest"]:
+            raise ValueError(f"base of {rc}: digest mismatch")
+        maps[f"base:{rc}"] = {"rc": rc, "store": st2, "src": str(src), "digest": f["digest"], "local": str(dst),
+                              "base_calib_key": want}
+        print(f"[stage] base of {rc} <- {src}", flush=True)
+        maps_json.write_text(json.dumps(maps, indent=1))
     # eval result files: 8B native (both stores have the shared native set; take the shared store's) + mapped arms
     index = {}
     for bench in ONPOLICY_BENCHES:
@@ -299,6 +334,9 @@ def stage(args: argparse.Namespace) -> None:
             for kind, (st, p, s) in [("first", firsts[0])] + ([("retry", retries[0])] if retries else []):
                 dst = OUT / "results" / bench / f"{label}.{kind}.jsonl"
                 dst.parent.mkdir(parents=True, exist_ok=True)
+                if dst.exists():  # staged already (never rewritten under running jobs)
+                    entry[kind] = {"src": str(p), "store": st, "settings": s}
+                    continue
                 shutil.copyfile(p, dst)
                 sc = p.with_name(p.name[:-len(".jsonl")] + ".scores.jsonl")
                 if sc.exists():
@@ -696,9 +734,12 @@ def tf(args: argparse.Namespace) -> None:
 
     m = Models(args.device)
     labels = maps_for(args.bench)
+    od = OUT / "tf" / args.bench
+    if args.bases:  # the stage-1 bases alone (no learned stage): generic (shared by the 3 generic maps) and task
+        labels = {"generic_base": f"base:{GENERIC['kvlingo_old'][0]}", "task_base": f"base:{TASK[args.bench]}"}
+        od = OUT / "tf_base" / args.bench
     arts = load_maps(args.device, sorted(set(labels.values())))
     items, info = tf_items(m, args.bench, args.n)
-    od = OUT / "tf" / args.bench
     od.mkdir(parents=True, exist_ok=True)
     (od / "info.json").write_text(json.dumps({"info": info, "labels": labels, "layers": SAMPLED_LAYERS}, indent=1))
     doc_cache: dict = {}
@@ -721,7 +762,7 @@ def tf(args: argparse.Namespace) -> None:
             from kvt.distill import full_forward_kl
             from kvt.task_stage2 import student_rows
 
-            s = student_rows(m.A, m.B, arts[labels["task"]], ti, source_rope=m.srope, target_rope=m.trope)
+            s = student_rows(m.A, m.B, arts[list(labels.values())[-1]], ti, source_rope=m.srope, target_rope=m.trope)
             tk_t = tk.teacher(0).to(s.device)
             cont = len(ti.ids) - ti.split
             my_t = run_full(m.B, list(ti.ids), cont)[0][ti.rows]
@@ -945,6 +986,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--n", type=int, default=50)
     p.add_argument("--smoke", type=int, default=0)
     p.add_argument("--check-tracekl", action="store_true")
+    p.add_argument("--bases", action="store_true", help="arms = the stage-1 bases (generic, task) -> OUT/tf_base")
     p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("onpolicy")
     p.add_argument("--bench", required=True, choices=ONPOLICY_BENCHES)
