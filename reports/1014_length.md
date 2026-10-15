@@ -126,6 +126,24 @@ interaction +.010 [−.060, +.083]. 2×-data mix − r16 mix: −.025 / .000. mi
 +.025 (Q, vs 8k). **Neither more capacity in the linear per-token map nor more data per length lets one mixture escape
 the length trade-off**; the mixture stays at the average of its parts.
 
+### Generation benchmarks, final (all arms scored 2026-10-15 ~22:40 UTC)
+
+| arm | DevEval pass@1 (500 / 76 repos) | QMSum key-fact recall (274 / 34 meetings) |
+|---|---|---|
+| 1.7B native | .274 | .322 |
+| 8B native | .380 | .395 |
+| 8B without context | .156 | .110 |
+| old generic ridge / HeteroFold / KVLingo | .176 / .192 / .218 | .165 / .260 / .272 |
+| new generic FineWeb 1k/1k (rc-ba298e701117) | .216 | .312 |
+| new generic FineWeb mix 1k×3+8k (rc-abede1666fe0) | .208 | .294 |
+| new generic reasoning chat natural4k (rc-3ba4e6d11ff0) | .224 | .280 |
+| task ridge / HeteroFold / KVLingo | .160 / .306 / .306 | .164 / .244 / .344 |
+| 1.7B + LoRA r3 / r32 (task responses; 1.7B alone) | ≈ .264 / ≈ .258 (132 / 129 of 500, before the retry rows) | .343 / .346 |
+
+Every generic map is below 1.7B on both (closest: FineWeb 1k/1k on QMSum .312 vs .322). Task maps reach / pass 1.7B; on
+DevEval the task maps (.306) are above the matched LoRA (≈ .26), on QMSum LoRA ties the task KVLingo map. Plot:
+`plots/1013_p1_accuracy.png` (generation group).
+
 ### Overall answer (as of 2026-10-15 ~20:45 UTC)
 
 **No: within this map family (a linear, per-token, position-independent K/V map, ridge base + distilled low-rank
