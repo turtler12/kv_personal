@@ -45,7 +45,8 @@ class SplitObjective(DocObjective):
     weights: dict = {}
     src_trainable: bool = False  # True: A carries a trainable LoRA (--prefill-lora-rank) -> prefill WITH grad
 
-    def source_layers(self, prefix: list[int]) -> list:  # type: ignore[override]
+    def source_layers(self, prefix: list[int], di: int | None = None) -> list:  # type: ignore[override]
+        # di (DocObjective's held-out source cache key, added with the speed knobs) is ignored: items are never cached
         if not self.src_trainable:
             return super().source_layers(prefix)
         from .distill import CacheLayer
