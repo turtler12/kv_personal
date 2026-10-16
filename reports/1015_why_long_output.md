@@ -1379,3 +1379,21 @@ lr 1e-5 (`rc-f538337203bf`, running) rather than 1e-4 (which diverged in the smo
 (lr 3e-5: .1287, stalled once lr passed ~1.5e-5). **Training the whole 0.6 B-parameter map directly from the ridge init is
 worse than the rank-16 correction at both lrs. Not adopted.** With 1,280 rows × < 1 pass, the low-rank adapter is the
 better-regularised choice, and capacity in the correction is not the bottleneck (cf. R1: MLP, 1014: rank 256).
+
+### 10.10 Seed-to-seed spread of the canonical recipe (G2n8 seed 0 vs seed 1 `rc-c5c9ff6025f4`, same recipe and data)
+
+| readout | G2n8 seed 0 | G2n8 seed 1 | seed gap | largest arm gaps vs G2n8, for comparison |
+|---|---|---|---|---|
+| stage-2 held-out KL | .1004 (@95) | .1012 (@95) | .0008 | — |
+| **long-val TF KL** | .0970 | .0976 | **+.0006 ± .0005** | G4 +.0025, G4n16s65 +.0053, G2n8long +.0012 |
+| TF F ZebraLogic-50 / DevEval-100 | .141 / .139 | .145 / .138 | ≤ .004 | G2n8text +.050 / +.019; G4n16s65 +.010 / +.012 |
+| generic late (1–8k) own/TF drift | 1.32 ± .13 | 1.16 ± .08 | .16 | G4 −.23, G4n16s65 −.15, G2n8long −.14 |
+| ZebraLogic 8k drift, 1–2k / 4–8k | 2.20 / 2.60 | 2.46 / 2.73 | .26 / .13 | G4n16s65 1.51 / 1.80 (−.69 / −.80) |
+| ZebraLogic first-50 accuracy | .48 | .54 | .06 | G4 +.08, G5 +.12, G2n8text −.02 |
+
+* **Gaps that exceed seed noise:** the long-val differences of G4 (4× the seed gap) and G4n16s65 (9×); the TF-F loss of
+  G2n8text; and G4n16s65's lower ZebraLogic drift (≈ 3× the seed gap). **Gaps within seed noise:** all generic-drift
+  differences between arms, the ZebraLogic-50 accuracy differences (±.06 between seeds), and G2n8long's long-val gap
+  (2× the seed gap: marginal).
+* The canonical recipe reproduces across fit seeds. The selection of G2n8 by long-val stands. The generic drift metric
+  cannot separate arms at this n.
