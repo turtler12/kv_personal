@@ -63,6 +63,15 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(mlp.stage_configs()[1].adapter, "mlp")
         self.assertEqual(mlp.stage_configs()[1].distill_rank, rc.learned.rank)
 
+    def test_train_means_in_slug(self):
+        from kvt.sweeps import vary
+
+        rc = self._generic()
+        self.assertNotIn("means:trained", rc.slug())
+        tm = vary(rc, "learned.train_means", True)
+        self.assertIn(f"rank{rc.learned.rank} means:trained cont", tm.slug())
+        self.assertNotEqual(tm.run_hash(), rc.run_hash())
+
     def test_invalid_refused(self):
         from kvt.distill import DistillConfig
 

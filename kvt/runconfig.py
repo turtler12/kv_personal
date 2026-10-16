@@ -254,7 +254,8 @@ class DistillStage:
              + (f" draw{self.draw_len}" if self.draw_len else "")
              + (f" prefixes{'+'.join(str(p) for p in self.prefix_mix)}" if self.prefix_mix else "")
              + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank}"
-             + (f" adapter:{self.adapter}" if self.adapter != "linear" else "") + f" cont{self.continuation}"
+             + (f" adapter:{self.adapter}" if self.adapter != "linear" else "")
+             + (" means:trained" if self.train_means else "") + f" cont{self.continuation}"
              + (f":{self.continuation_source}" if self.continuation_source != "next" else "")
              + (":natural" if self.continuation_mode != "fixed" else ""))
         if self.chat_data:  # e.g. "data:am-qwen3/chat" (prompt layout) / "data:am-qwen3/chat:transcript"
