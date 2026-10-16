@@ -836,3 +836,19 @@ bf16 rounding (max rel 4e-4, teacher-forced KL(old ‖ fused) 3e-4). H200, 8,192
 
 End to end (1.7B prefill 12.0 + map) vs 8B prefill 37.3: k2 14.1 ms (2.6× faster than 8B prefill), **G1n8 16.6 ms
 (2.2×)**, k28 19.2 ms (1.9×), all per 1k context tokens.
+
+**G1n8 full DevEval 500 (pass@1, local harness, paired repository-clustered 95% CIs):**
+
+| arm | pass@1 | Δ vs 1.7B | Δ vs rc-3ba4 | Δ vs task map |
+|---|---|---|---|---|
+| 8B native | .380 [.324, .443] | +.106 [.063, .149] | +.156 | +.074 |
+| task map (per bench, DevEval) | .306 [.257, .363] | +.032 [−.006, .073] | +.082 | — |
+| 1.7B native | .274 [.235, .315] | — | +.050 [.006, .097] | −.032 |
+| rc-3ba4 (old best generic) | .224 [.177, .269] | −.050 [−.097, −.006] | — | −.082 |
+| **G1n8 (generic)** | **.326 [.278, .377]** | **+.052 [+.018, +.084]** | **+.102 [.069, .139]** | +.020 [−.005, .046] |
+| G1n8, items 100–499 only (never used by any proxy; 400 items, 60 repos) | .330 [.274, .387] | **+.060 [+.021, +.096]** | +.105 [.064, .146] | +.018 [−.015, .047] |
+
+**Verdict (DevEval): a single GENERIC map beats 1.7B native** (+.052, CI excludes 0; +.060 on the items untouched by
+selection). It ties the DevEval-specific task map, which itself only ties 1.7B. It uses no DevEval data: broad
+generic base data (permissive GitHub Python, DevEval repos excluded and 13-gram decontaminated, plus web, dialogue,
+puzzles and chat), 8 source layers per target layer, and rc-3ba4's AM-chat stage 2 at the converged budget.
