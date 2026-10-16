@@ -10,7 +10,7 @@ implies (ranked, **untested**). Numbers from `tools/why_long_output.py` (data), 
 
 | hypothesis | verdict | the deciding evidence (n) |
 |---|---|---|
-| **H1 compounding** (errors accumulate along a long output) | **supported, as exposure amplification** — not as accumulation in the cache (the cache is fixed) | on its OWN trajectory a generic map's per-token KL is 2.2–2.7× its teacher-forced KL by tokens 256–2k (task map ≈ 1.0–1.3; ZebraLogic, 50 items); the sampler hazard ratio rises to 1.8–3.2×; swapping in 8B's native cache at the first divergence (~token 32) rescues ~100% of failed ZebraLogic items, at token 1,024 only 35% [22, 49] (pooled generic, 51–57 items) |
+| **H1 compounding** (errors accumulate along a long output) | **supported, as exposure amplification** — not as accumulation in the cache (the cache is fixed) | on its OWN trajectory a generic map's per-token KL is 2.2–2.7× its teacher-forced KL by tokens 256–2k (task map ≈ 1.0–1.3; ZebraLogic, 50 items); the sampler hazard ratio rises to 1.8–3.2×; swapping in 8B's native cache at the first divergence (~token 32) rescues ~100% of failed ZebraLogic items, at token 1,024 only 34% [22, 46] (pooled generic, 64 items) |
 | **H2 recall** (exact look-ups from the context fail) | **not supported** as the mechanism (a DevEval-only partial effect) | normalised by context dependence, copy tokens lose LESS context information than other tokens on all 4 benches; on-policy events at "8B wants to copy" positions are ~2× more likely for generic than for the task map only on DevEval (OR 8.5–9.4 vs 4.8) |
 | **H3 query mismatch** (map fine for web queries, wrong for reasoning queries) | **not supported** | generic ÷ task ratio of the context-only attention error, reasoning vs web queries = 1.11–1.17 on ZebraLogic, but a query-agnostic isotropic noise cache gives 1.20 (≈ 1.0 on the other benches) |
 | "front-loaded error" / "values are the problem" (preliminary readings) | **retracted** | per unit of context dependence the loss RISES with position; generic KEYS cost more KL than generic values (K effect .071 vs V effect .040, ZebraLogic, 50 items) and keys are far more sensitive per unit of error |
@@ -203,8 +203,30 @@ stage 1 (ridge on the eval contexts) is the generic recipe.
 
 ### C6 — What the task map changes vs the generic map
 
-* **Where (data):** the stage-1 base on in-domain documents — task base ≥ task map in centred R² on every bench; teacher-
-  forced KL of the bases alone: *pending* (`tf_base`).
+* **Where (data): the stage-1 base on in-domain documents.**
+  - The task base is ≥ the task map in centred R² on every bench.
+  - End-to-end, the same 50 items and the same teacher, 95% CIs over puzzles (F = share of the context's
+    information lost; 1.0 = as bad as question-only):
+
+    | ZebraLogic, 50 puzzles | TF KL | F | top-1 |
+    |---|---|---|---|
+    | generic stage-1 base alone (shared by the 3 generic maps) | .279 [.263, .294] | 1.05 [1.03, 1.08] | .882 |
+    | old generic map (base + FineWeb distill) | .100 [.093, .107] | .38 [.36, .39] | .928 |
+    | reasoning-chat generic map (base + chat distill) | .058 [.053, .063] | .22 [.21, .23] | .945 |
+    | **task stage-1 base alone** (ridge on unlabeled task documents) | **.027 [.023, .030]** | **.099 [.088, .109]** | .968 |
+    | task map (task base + trace distill) | .012 [.011, .014] | .044 [.040, .048] | .974 |
+
+  - Paired decomposition of the task map's gain over the generic base:
+    - stage 1 (generic base → task base): .252 [.238, .266];
+    - stage 2 (task base → task map): .014 [.012, .017];
+    - **stage 1's share: .95 [.94, .95]**.
+  - The generic ridge base alone carries no usable context on ZebraLogic (F ≈ 1, the question-only level). Its
+    distillation recovers part of it; a ridge fit on unlabeled in-domain documents recovers almost all of it, with
+    no labels, queries or traces.
+  - **This agrees with the K/V reconstruction result** (task base R² .90/.92 ≥ task map .88/.90; generic base
+    .57/.39).
+  - DevEval: *pending* (the `tf --bases` pass is running).
+  - Zero-training accuracy of the task base alone (M3a): §7.
 * **Where (layers):** generic V R² is worst in layers 9–17 (.24–.25 on ZebraLogic vs .89 task); the task map lifts every
   band (tables §K/V reconstruction).
 * **Where (tokens / positions):** 79–99% of the generic − task KL mass is on "other" tokens (ZebraLogic 87%, DevEval 80%;
@@ -235,7 +257,7 @@ amplification on the own trajectory); they should be tested separately, then com
 
 * TF: 50 items per bench (ZebraLogic 50 puzzles; DevEval 50 items in 9 repositories — repository CIs are wide; QMSum 26
   meetings; QuALITY 50 articles). On-policy: 200 / 500 / 274 / 200 trajectories. Re-anchoring: 32 failed items per map
-  (2 maps; 51–57 pooled). Oracle: 200 ZebraLogic items. K/V factorial and perturbations: ZebraLogic 50 items (DevEval
+  (2 maps; 64 pooled). Oracle: 200 ZebraLogic items. K/V factorial and perturbations: ZebraLogic 50 items (DevEval
   *pending*). H3: query-agnostic noise arm on ZebraLogic only.
 * The secondary matched-error task map (partially shuffled training) was not run.
 * K/V perturbations keep position 0 (the attention-sink token) at the generic map's own error.
@@ -248,3 +270,73 @@ Code: `tools/why_long_output.py`, `tools/why_long_summary.py`, `tools/why_long_p
 `kvt/taskdata.py` (`<eval>_evalctx` oracle data); tests `tests/kvt/test_why_long_output.py`,
 `tests/kvt/test_pair_shuffle.py`. Plots (gitignored): `plots/1015_why_F_position.png`, `plots/1015_why_exposure.png`,
 `plots/1015_why_kv.png` (+ the earlier `1015_why_{kl_position,copy,onpolicy}.png`).
+
+## 7. Round 2: training against wandering
+
+Plan and reviews: `scratchpads/1015_why_round2_review.md`, `scratchpads/1015_long_output_robustness_plan.md`. Single GPU
+(GPU 2). Every new map is generic: no task labels, no eval data.
+
+### 7.1 Pre-registered (written before any round-2 result)
+
+* **M1 round 1 (on-policy rollouts)** vs **C (matched off-policy control)** share almost everything:
+  - the init: rc-3ba4e6d11ff0's final map is the stage-2 base, and a fresh rank-16 adapter starts exactly at it;
+  - the data: the same 1,280 + 100 AM reasoning prompts (rc-3ba4's rows, prompt cap 8,192, responses ≥ 1,024), a
+    rollout cap of 2,048 (natural stop), seed 0, steps / lr / early stopping as rc-3ba4;
+  - the **identical held-out selection set**: rc-3ba4's own rollouts on the 100 held-out prompts, generated once and
+    cached; selection is always by forward KL.
+* **The only knob is who samples the supervised turn.** In M1 it is 8B on the init map's cache (the eval path); in C it
+  is 8B native. Loops are kept and counted in both.
+* **Primary contrast: M1 − C on ZebraLogic 200**, paired, puzzle-clustered CIs.
+  - *Success* = ≥ +.10 with the CI excluding 0, **and** the late (1–2k token) own-trajectory ÷ teacher-forced KL ratio
+    moves toward ≈ 1 (task map 1.04) while C's does not.
+  - Anything smaller is a tie.
+  - M1 − rc-3ba4 is reported but is not causal (it adds steps and new supervision).
+  - DevEval and QMSum are no-harm checks only.
+* **M2** (reverse KL on M1's identical rollouts) runs only after the temperature check (§7.2), and must beat it.
+* **Round 2 of M1 runs only if M1 − C ≥ +.05.** In that case, rollouts are aggregated across rounds (DAgger).
+* **M3** (domain-adapted generic, no labels) has two arms:
+  - (a) the task's stage-1 base alone, no stage 2 (zero training);
+  - (b) that base + a fresh rc-3ba4 stage 2 (only if (a) is promising).
+  - Shape confound: the task base is stride-1 at natural length. This is noted, not yet controlled.
+* Precision: rollouts run on the bf16 eval path (CUDA graphs, as kvt.reason); the map trains in fp32.
+
+### 7.2 Tier 0 — zero-training checks
+
+**Context attention by output position** (teacher-forced on 8B's responses, sampled layers, each map's own run ÷ native
+8B):
+
+| ZebraLogic, 50 puzzles | 0–64 | 64–256 | 256–1k | 1–2k |
+|---|---|---|---|---|
+| old generic ÷ native | .93 | .91 | .91 | .90 |
+| reasoning-chat generic ÷ native | .94 | .92 | .84 | .80 |
+| FineWeb-1k generic ÷ native | .92 | .89 | .86 | .84 |
+| task map ÷ native | .99 | .99 | .98 | .98 |
+
+The mapped context gets 6–8% less attention from the first token. For the reasoning-chat map the deficit grows to 20% by
+1–2k tokens, consistent with the key-scale / flat-attention idea. The QuALITY task map also falls (.89 → .77) and still
+performs well, so this is suggestive, not decisive. The causal test is the `key_renorm` eval (*queued*).
+
+**Reflection markers and stopping** (each arm's own 200 ZebraLogic trajectories, thinking part):
+
+| arm | closed </think> | "wait" / "hmm" / re-check per 1k tokens | same, correct vs out-of-budget |
+|---|---|---|---|
+| 8B native | .83 | 6.3 [6.0, 6.7] | 6.6 / 5.8 |
+| 1.7B native | .66 | 5.7 [5.4, 6.0] | 4.7 / 6.3 |
+| old generic | .22 | 8.4 [7.8, 9.1] | 8.3 / 7.6 |
+| reasoning-chat generic | .43 | 7.3 [6.9, 7.7] | 7.0 / 7.2 |
+| FineWeb-1k generic | .38 | 9.4 [8.8, 9.9] | 8.9 / 9.0 |
+| task map | .82 | 6.1 [5.8, 6.4] | 6.2 / 5.9 |
+
+* Generic maps reflect 15–50% more often and rarely close the thinking.
+* The marker rate is the same in their correct and their out-of-budget trajectories, so "re-check loops" are a mild
+  symptom, not the failure itself.
+* **Ignored stops:** along every generic trajectory, native 8B's argmax is never </think> before the arm stops
+  (0 per 1k thinking tokens). The map does not override 8B's wish to stop; it never reaches a state where 8B would
+  conclude.
+* **Verdict:** a termination fix (stop supervision) is **not** supported. The trajectory never converges.
+
+*Pending:*
+- temperature 0.3 eval (same seeds);
+- `key_renorm` eval;
+- M3 (a): task base alone on ZebraLogic / DevEval / QMSum;
+- M1 / C fits and their ZebraLogic 200 evals.
