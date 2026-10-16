@@ -944,11 +944,12 @@ code needs supervision" vs the "fidelity cliff"):
    rc-3ba4's generic AM-chat stage 2 alone takes the base's F .90 → .32. On G1n8's ν 8 broad base the same stage 2 reaches
    the task map's F (.163 vs .157) and the task map's pass@1. The user's "code needs supervision" holds, but
    task-specific supervision is not needed.
-4. *Long reasoning outputs fail by exposure amplification, which no generic fix removed:* every generic map's own-
-   trajectory KL is 2.4–2.8× its teacher-forced KL by 1–2k tokens. This holds even at a good read (task base F .10:
-   3.4×; G1n8 F .15: 2.75×). Only the task map's in-domain trace distillation removed it (1.07×). A better read
-   (G1n8: F .225 → .154) bought +.03 accuracy on ZebraLogic. One on-policy round (G3, M1 vs C) moved drift 2.75 → 2.39 and
-   accuracy +.02 (tie). **ZebraLogic is bound by drift, not by the read.**
+4. *Long reasoning outputs fail by exposure amplification; generic stage-2 data over diverse contexts reduces but
+   does not remove it:* every generic map's own-trajectory KL is 2–2.8× its teacher-forced KL by 1–2k tokens. This holds
+   even at a good read (task base F .10: 3.4×; G1n8 F .15: 2.75×). The task map's in-domain trace distillation removes
+   it (1.07×). On ZebraLogic, a better read alone (G1n8: F .225 → .154) bought +.03 and one on-policy round (G3) +.02.
+   Replacing the AM-chat stage 2 with 8B's own long responses to generic instructions over code / meetings / web /
+   puzzle contexts (G2n8) cut the drift to 2.02 and bought +.085. **ZebraLogic is bound by drift, not by the read.**
 
 **Tried and killed (one knob each, proxies first):** non-linear MLP adapter (R1, flat at 160 steps); 4× stage-2 budget alone
 (R2: converges at ~280 steps, small TF gain, no accuracy gain); more generic data for the base (flat beyond 6.5M
@@ -995,3 +996,18 @@ self-study), +.065 [.005, .125] vs G3_M1. Late own/TF drift **2.02 [1.73, 2.35]*
 1.07); TF F proxy .148. **H-dom gets partial support:** a stage 2 of 8B's own long responses over diverse contexts, 13%
 of them constraint-logic, lowers the drift and gives the largest ZebraLogic gain of any generic change, but does not
 remove the drift. G4 (50% logic) tests the dose.
+
+**Next steps (recommendation).**
+1. *Train the generic map as G2n8 does* (ν 8 broad base + self-study stage 2 at the converged budget) and adopt
+   `KVT_MAP_FUSED=1` for timing. This is the default generic recipe now: it beats 1.7B on code, at 2.2× the speed of
+   8B prefill.
+2. *Drift is the open problem on long reasoning.* G4 (below) tests whether more constraint-logic practice in stage 2
+   lowers it further. If it does, scale that family (more generators: scheduling / seating / deduction; still not grid
+   puzzles) and re-test ZebraLogic. If not, the next lever is a longer stage-2 response cap (the eval runs 4–8k tokens, the
+   stage 2 caps at 4k) or multi-round on-policy distillation on the self-study prompts. One G3 round on AM prompts was
+   a tie.
+3. *Capacity:* ν 8 is the sweet spot. ν 28 needs ≫ 65M tokens and 3.5× the cost; spread / PCA factorizations were worse.
+   A predictive reduced-rank (RRR / CCA) factorization of the all-layer map is the untested cheap way to get ν 28's
+   in-sample gain (F .17 on code).
+4. *Confirmation:* re-run the DevEval comparison on DevEval items outside the 500-item eval set (other repos) and a
+   second seed of the G2n8 fit (GPU fits are not bitwise reproducible).
