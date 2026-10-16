@@ -85,6 +85,15 @@ CORPORA = {
                                   "rev": "2ff6cf85458a5538ce0680a0eda5a397fef49072817d6dfc70cce63c810951d2",
                                   "files": (), "format": "selfstudy",
                                   "sampling": "local"},
+    # Round-4 Qwen2.5 port (kvt.generic_data.build_selfstudy_q25): v1's rows WITH pre-generated q25-72B responses
+    # (PLAN decisions 2+3: ALL rows non-thinking, responses generated once and shared across source pairs). Format
+    # "localtext" = dataset responses -> the standard prompt-layout path (continuation_source "next", natural mode).
+    # rev is pinned by W-DATA after the 72B generation lands (`python -m kvt.generic_data selfstudy-q25` prints it);
+    # loading before then fails loudly on the sha256 check.
+    "generic-selfstudy-q25": {"repo": "kvt.generic_data",
+                              "rev": "UNPINNED-awaiting-72B-generation-round4",
+                              "files": (), "format": "localtext",
+                              "sampling": "local"},
 }
 
 

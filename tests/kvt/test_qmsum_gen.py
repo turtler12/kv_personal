@@ -348,6 +348,8 @@ def test_task_configs_thinking_off_and_1013_unchanged():
         # the stored 1013 task configs rebuild field for field (=> identical hashes)
         for p in sorted((ROOT / "sweeps").glob("1013_task_*_kvlingo.json")):
             bench = p.name[len("1013_task_"):-len("_kvlingo.json")]
+            if not (ROOT / "sweeps" / f"1013_task_{bench}_ridge.json").exists():
+                continue  # KVLingo-only task configs (1015 builder 2: math500 / bcb) have no ridge/heterofold triple
             # (the stored calib_key / run_hash also cover the real task-file digest: compare every config field)
             raw = {m: json.loads((ROOT / "sweeps" / f"1013_task_{bench}_{m}.json").read_text())
                    for m in ("ridge", "heterofold", "kvlingo")}

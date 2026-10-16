@@ -154,6 +154,13 @@ TEXT_NAME = "generic-selfstudy-text"     # no-generation contrast: v1 contexts +
 TEXT_CONT_CAP = 4_096
 TEXT_MIN_FOLLOW = 512                    # code / dialogue / web: less real following text -> split the context itself
 LOGIC75_NAME = "generic-selfstudy-logic75"  # 75% logic: row i is logic unless i % 4 == 3 (then code/dialogue/web/chat)
+# Round-4 Qwen2.5 port (results/round4-20261016/PLAN.md): v1's 1,380 prompts with PRE-GENERATED q25-72B responses
+# (format "localtext": continuation_source "next"), ALL rows non-thinking -- Qwen2.5 has no thinking mode, so the
+# puzzle/chat families' thinking-ON flag becomes plain non-thinking generation (PLAN decision 2; documented port
+# semantics change). The supervised span carries NO think block (Qwen3's NO_THINK empty block is dropped, not
+# emptied: Qwen2.5's template has no <think> tokens). Response cap Q25_CONT_CAP tokens at generation time.
+Q25_NAME = "generic-selfstudy-q25"
+Q25_CONT_CAP = 2_048
 WEB_POOL = "rows250k-2250k"
 WEB_SHA = "a3eac51c51cb150cd0e5dbda98521d1fee5447017b9d369ff7f3fce965f608c3"
 AM_S0 = ("am-qwen3-reasoning-r49844817-resp1024-pre8192-s0-dc2.jsonl", "am-qwen3-chat-r49844817-resp1024-pre8192-s0-dc2.jsonl")
@@ -1212,6 +1219,123 @@ def with_stage2_data(rc: Any, data: str) -> Any:
     return out
 
 
+# ------------------------------------------------------------------------------- round 4: Qwen2.5 self-study port
+def build_selfstudy_q25_prompts(log: Any = print) -> dict[str, Any]:
+    """``generic-selfstudy-q25`` generation prompts (round 4, PLAN decisions 2+3): v1's 1,380 rows re-flagged for
+    Qwen2.5 -- the SAME prompt text (HEAD + context + instruction: the v1 user turn is already the exact Qwen2.5 chat
+    template user turn, no system header, matching the eval prompts), ALL rows thinking=False (Qwen2.5 has no thinking
+    mode; the puzzle/chat families' thinking-ON becomes plain non-thinking generation). Generation prompt per row =
+    prefix + TAIL ('<|im_end|>\\n<|im_start|>assistant\\n'), NO think block. Written to
+    ``selfstudy_path(Q25_NAME + '-prompts')`` as one JSON per line: {id, prompt, max_new_tokens, sampling, seed_salt}.
+    The 72B generates ONCE; every source pair shares the responses (PLAN decision 3).
+
+    TOKENIZER GATE (PLAN port decision 5): every v1 prefix is re-counted with the pinned q25-72B tokenizer and must
+    equal the stored Qwen3-counted ``prefix_tokens`` (the Qwen2.5/Qwen3 BPE is byte-identical on plain text,
+    tools/tok_gate.py precedent) -- a mismatch aborts the build."""
+    from .reasoning_corpus import TAIL, selfstudy_rows
+    from .registry import load_tokenizer
+
+    t0 = time.time()
+    v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)
+    tok = load_tokenizer("q25-72B")
+    bad = []
+    for r in v1:
+        n = len(tok.encode(r["prefix"], add_special_tokens=False))
+        if n != r["prefix_tokens"]:
+            bad.append((r["id"], r["prefix_tokens"], n))
+    if bad:
+        raise AssertionError(f"q25 tokenizer gate FAILED on {len(bad)}/{len(v1)} prompts (Qwen3 count != q25 count): "
+                             f"{bad[:5]}")
+    sampling = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen2.5-Instruct generation defaults
+    rows = [{"id": r["id"], "prompt": r["prefix"] + TAIL, "max_new_tokens": Q25_CONT_CAP, "sampling": sampling,
+             "seed_salt": "selfstudy-q25-v1"} for r in v1]
+    path = selfstudy_path(Q25_NAME + "-prompts")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows).encode("utf-8")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(payload)
+    os.replace(tmp, path)
+    meta = {"name": Q25_NAME + "-prompts", "version": VERSION, "n": len(rows), "from": f"{SELFSTUDY_NAME} {VERSION}",
+            "sha256": hashlib.sha256(payload).hexdigest(), "cap": Q25_CONT_CAP, "sampling": sampling,
+            "thinking": "ALL rows non-thinking (Qwen2.5 port, PLAN decision 2)",
+            "tokenizer_gate": f"q25-72B == Qwen3 token counts on all {len(v1)} prompts",
+            "built_seconds": round(time.time() - t0)}
+    path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
+    log(f"[generic] q25 self-study prompts -> {path} (sha256 {meta['sha256']}; tokenizer gate PASS on {len(v1)})")
+    return meta
+
+
+def build_selfstudy_q25(responses_file: str, *, allow_contaminated: bool = False, log: Any = print) -> dict[str, Any]:
+    """Merge the pre-generated q25-72B responses into the ``generic-selfstudy-q25`` corpus (format "localtext",
+    continuation_source "next"): v1's rows / ids / ORDER / held-out split (first 100 = 20 per family), thinking=False
+    everywhere, response = TAIL + the 72B text + '<|im_end|>' capped so response_tokens <= Q25_CONT_CAP (the fit's
+    ``continuation`` cap: a longer supervised span would be truncated mid-text by natural mode).
+
+    ``responses_file``: one JSON per line, {id, response} (raw generated text, no template markers), every v1 id
+    exactly once. Each response is DECONTAMINATED against the eval 13-grams (the 72B could regurgitate eval text the
+    prompts were already screened for): any hit aborts (regenerate those rows) unless ``allow_contaminated``.
+    Prints the corpus sha256 -- PIN IT as CORPORA["generic-selfstudy-q25"]["rev"] in kvt/reasoning_corpus.py."""
+    import numpy as np
+
+    from .reasoning_corpus import TAIL, eval_gram_hashes, gram_hashes, selfstudy_rows
+    from .registry import load_tokenizer
+
+    t0 = time.time()
+    v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)
+    resp: dict[str, str] = {}
+    for line in Path(responses_file).open(encoding="utf-8"):
+        if line.strip():
+            r = json.loads(line)
+            if r["id"] in resp:
+                raise ValueError(f"duplicate response id {r['id']}")
+            resp[r["id"]] = r["response"]
+    missing = [r["id"] for r in v1 if r["id"] not in resp]
+    if missing:
+        raise ValueError(f"{len(missing)} rows without a response, e.g. {missing[:5]}")
+    tok = load_tokenizer("q25-72B")
+    tail_ids = tok.encode(TAIL, add_special_tokens=False)
+    end_ids = tok.encode("<|im_end|>", add_special_tokens=False)
+    cap = Q25_CONT_CAP - len(tail_ids) - len(end_ids)
+    grams = eval_gram_hashes()
+    contaminated, rows, empty = [], [], []
+    for r in v1:
+        text = resp[r["id"]].strip()
+        if not text:
+            empty.append(r["id"])
+            continue
+        if np.intersect1d(gram_hashes(text), grams, assume_unique=True).size:
+            contaminated.append(r["id"])
+        text = head_tokens(tok, text, cap)
+        response = TAIL + text + "<|im_end|>"
+        rows.append({"id": r["id"], "family": r["family"], "category": r["category"], "source": r["source"],
+                     "parts": r["parts"], "template": r["template"], "thinking": False, "prefix": r["prefix"],
+                     "response": response, "prefix_tokens": r["prefix_tokens"],
+                     "response_tokens": len(tok.encode(response, add_special_tokens=False))})
+    if empty:
+        raise ValueError(f"{len(empty)} empty responses, e.g. {empty[:5]} (regenerate)")
+    if contaminated and not allow_contaminated:
+        raise ValueError(f"{len(contaminated)} responses share an eval 13-gram (regenerate them): "
+                         f"{contaminated[:10]}")
+    path = selfstudy_path(Q25_NAME)
+    payload = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows).encode("utf-8")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(payload)
+    os.replace(tmp, path)
+    q = lambda xs, f: sorted(xs)[min(len(xs) - 1, int(len(xs) * f))]
+    meta = {"name": Q25_NAME, "version": VERSION, "n": len(rows), "n_heldout": 100,
+            "from": f"{SELFSTUDY_NAME} {VERSION} (same rows, order, held-out split; q25-72B responses)",
+            "sha256": hashlib.sha256(payload).hexdigest(), "cap": Q25_CONT_CAP,
+            "thinking": "ALL rows non-thinking (Qwen2.5 port)", "contaminated_responses": contaminated,
+            "response_tokens_p10_p50_p90_max": {f: [q([x["response_tokens"] for x in rows if x["family"] == f], v)
+                                                    for v in (.1, .5, .9, .999)] for f in FAMILIES},
+            "built_seconds": round(time.time() - t0)}
+    path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
+    log(f"[generic] q25 self-study -> {path}\n  sha256 {meta['sha256']}  <- PIN as "
+        f"CORPORA[{Q25_NAME!r}]['rev'] in kvt/reasoning_corpus.py\n  "
+        + json.dumps(meta["response_tokens_p10_p50_p90_max"]))
+    return meta
+
+
 # ---------------------------------------------------------------------------------------------- the 4k scaling stream
 def stream_dir() -> Path:
     return Path(os.environ.get("KVT_GEN_STREAM", str(raw_dir() / "generic_stream")))
@@ -1382,6 +1506,11 @@ def main(argv: list[str] | None = None) -> int:
     lg = sub.add_parser("selfstudy-logic")
     lg.add_argument("--n", type=int, default=1_380)
     lg.add_argument("--name", default=LOGIC_NAME, choices=(LOGIC_NAME, LOGIC75_NAME))
+    sub.add_parser("selfstudy-q25-prompts",
+                   help="round 4: v1 prompts re-rendered for Qwen2.5 (non-thinking) + tokenizer gate")
+    qp = sub.add_parser("selfstudy-q25", help="round 4: merge pre-generated q25-72B responses into the corpus")
+    qp.add_argument("--responses", required=True, help="jsonl of {id, response} for every v1 row")
+    qp.add_argument("--allow-contaminated", action="store_true")
     st = sub.add_parser("stream")
     st.add_argument("--stratum-tokens", type=int, default=STREAM_STRATUM_TOKENS)
     st.add_argument("--procs", type=int, default=32)
@@ -1406,6 +1535,10 @@ def main(argv: list[str] | None = None) -> int:
         build_selfstudy_text(log=log, match_policy=tuple(a.match_policy) if a.match_policy else None)
     elif a.cmd == "selfstudy-logic":
         build_selfstudy_logic(a.n, log=log, name=a.name)
+    elif a.cmd == "selfstudy-q25-prompts":
+        build_selfstudy_q25_prompts(log=log)
+    elif a.cmd == "selfstudy-q25":
+        build_selfstudy_q25(a.responses, allow_contaminated=a.allow_contaminated, log=log)
     elif a.cmd == "stream":
         build_stream(a.stratum_tokens, procs=a.procs, log=log)
     else:
