@@ -10,7 +10,8 @@ rendered with LF, multi-line Functionality / Arguments are indented line by line
              (I = the item's body indent; DevEval writes Functionality / Arguments, ``data.jsonl`` "requirement")
 Synthetic items: every function / method (not nested in a function) of a non-test ``.py`` file of a TRAIN repository
 (task split, never a val or eval repository) with a docstring and a 2-80-line body (first statement after the docstring
-to the end of the def), whose body does not overlap any of the 1,825 DevEval items; the prompt uses the template above
+to the end of the def), whose body does not overlap any of the 1,825 DevEval items and whose docstring / body has no
+``` fence; the prompt uses the template above
 with the function's OWN docstring: Functionality = its non-field lines joined, Arguments = its ``:param / :return /
 :rtype / :raises / :type`` lines (else one ":param <name>:" per argument); gold = the real body (the same fenced
 target format as kvt.sft_small.deveval_gold_text). Prefill span <= 28,000 tokens (the DevEval rule). Selection: per
@@ -151,6 +152,8 @@ def candidates(path: str, text: str, taken: list[tuple[int, int]]) -> list[dict]
         bs, be = first.lineno, fn.end_lineno
         sig_end = fn.body[0].lineno - 1  # the signature = the def line(s) up to the docstring
         if not (2 <= be - bs + 1 <= 80) or sig_end < fn.lineno or not doc.strip():
+            return
+        if "```" in doc or "```" in "".join(lines[fn.lineno - 1:be]):  # a fence inside would break the target block
             return
         if any(not (be < s or bs > e) for s, e in taken):
             return
