@@ -480,6 +480,11 @@ def swap_summary(bench: str) -> dict[str, Any]:
         fr = R.read_results(p, b, items)
         rt = d / f"{cond}.retry.jsonl"
         res[cond] = R.merge_retry(fr, R.read_results(rt, b, items)) if rt.exists() else fr
+        if bench == "deveval":  # pass@1 from the DevEval harness scores (python -m kvt.gen_deveval score <file>)
+            from deveval_score import load_scores
+
+            sc = {**load_scores(p, res[cond]), **(load_scores(rt, res[cond]) if rt.exists() else {})}
+            res[cond] = {i: {**r, "correct": bool(sc[i]["score"])} for i, r in res[cond].items() if i in sc}
     ids = sorted(set.intersection(*[set(v) for v in res.values()])) if res else []
     if not ids:
         return {}
@@ -500,6 +505,8 @@ def swap_summary(bench: str) -> dict[str, Any]:
     for cond, label in (("KnVn", "B"), ("KgVg", maps_for(bench)[info["generic"]])):
         if cond in res:
             ev = eval_rows(bench, label, items)
+            if bench == "deveval":
+                ev = {i: {**r, "correct": bool(r.get("pass"))} for i, r in ev.items() if r.get("pass") is not None}
             same_text = np.mean([res[cond][i]["text"] == ev[i]["text"] for i in ids if i in ev])
             same_out = np.mean([res[cond][i]["correct"] == ev[i]["correct"] for i in ids if i in ev])
             out[f"repro_{cond}"] = {"eval_acc": float(np.mean([ev[i]["correct"] for i in ids if i in ev])),
