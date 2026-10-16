@@ -153,6 +153,10 @@ Event rate by position (ZebraLogic, old generic, per 1k tokens): 22 (0–64), 44
 >    (≈ 15% of the generic–task gap) — **H3 partly supported on ZebraLogic**, ≈ 1 elsewhere.
 > 6. K/V reconstruction cannot explain differences AMONG the generic maps (same stage-1 base, same K/V errors,
 >    accuracy .185 / .395 / .35); the value-vs-key claim needs floors and the causal swap.
+> 7. "The task map fixes VALUES specifically" is a cosine artifact. In relative error the task map reduces K and V
+>    error by about the same fraction: ZebraLogic K .39 → .17 (−56%), V .72 → .28 (−62%); DevEval −22% / −21%;
+>    QMSum −21% / −20%; QuALITY −8% / −6%. Supported: V error ≈ 2× K error for EVERY map (values are harder to map),
+>    and the task map's K+V gain tracks its accuracy gain per bench. **The V-specific claim is retracted.**
 > New controls being run: a trained **null map** (cross-document shuffled pairs, same pipeline: the no-information
 > floor for every metric), a matched-error task map (partially shuffled training), K/V floors and centered metrics,
 > teacher-forced K/V swaps, matched-noise K vs V perturbations, calibrated onsets.
