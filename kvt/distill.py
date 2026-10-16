@@ -1645,7 +1645,8 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
     with torch.no_grad():
         generate(model, jobs, slots=slots, cache_len=cache_len(max(map(len, prefixes)), cont_len),
                  stop_ids=set() if stop_ids is None else stop_ids, on_done=done, sampling=sampling,
-                 label="distill-policy", stop_loops=False)
+                 label="distill-policy", stop_loops=False,
+                 compiled=os.environ.get("KVT_POLICY_COMPILE") == "1")  # CUDA-graph decode (as kvt.reason evals)
     torch.cuda.empty_cache()
     bad = [i for i, c in enumerate(out) if not valid(c)]
     if bad:
