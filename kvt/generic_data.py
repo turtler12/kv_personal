@@ -466,7 +466,7 @@ def am_rows(log: Any = print) -> list[dict]:
     (cached at $KVT_GEN_RAW: the stream is read once)."""
     path = raw_dir() / f"am-qwen3-reasoning-s{CHAT_SEED}-n{CHAT_ROWS}.jsonl"
     if path.exists():
-        return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+        return [json.loads(x) for x in path.read_bytes().split(b"\n") if x.strip()]  # not splitlines(): U+2028
     from concurrent.futures import ThreadPoolExecutor
 
     from . import reasoning_corpus as RC
