@@ -19,7 +19,8 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - FINAL VERDICT (report §10): one generic map G4 (rc-5b5b6b1655f9, /root/r4/maps/G4.safetensors) beats 1.7B on
   DevEval (+.062; selection-free +.068), QuALITY-think (+.090 [.030, .150], pre-registered) and QuALITY letters
   (+.115); ties (leaning toward a loss) on ZebraLogic (fresh 274: −.058 [−.120, .011]). G2n8 ≈ G4.
-- running: GPU1 G5_fit (rc-1cb9e7b496f3, 75% logic); GPU0 G4s1_fit (rc-96f5253aed0c, seed 1).
+- running: GPU1 G5_fit restarted 15:16 (first attempt died: /dev/shm full; cleared kvt-cap + old kvt-teacher memo);
+  GPU0 G4s1_fit (rc-96f5253aed0c, seed 1). Watch /dev/shm (`df -h /dev/shm`): capture store + teacher memo grow per fit.
 - queue: px_G5 (tfx + ZebraLogic-50 + drift), pxtfx_G4s1. G5 → fresh set only if its 50-item proxy clearly > G4 (.56).
 - QA eval caches: /root/r4/cache (evaluate-benchmark), analysis /root/r3/qa_pair.py; QuALITY-think /root/r3/pair3.py.
 ## Resume

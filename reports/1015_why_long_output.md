@@ -1070,3 +1070,7 @@ remove the drift. G4 (50% logic) tests the dose.
 output ~1,060 tokens, 99% finished. Late own/TF drift: 1.03 / 1.18 / 1.29 / 1.56 at 0–64 / 64–256 / 256–1k / 1–2k (the
 last bin has only 26 trajectories), far milder than on ZebraLogic. The drift that blocks ZebraLogic builds over 5–8k
 reasoning tokens; at QuALITY's ~1k tokens it stays small.
+
+*Incident (15:00 UTC):* /dev/shm filled to 100% (capture store 107 GB of generic-mix base captures + teacher-logit
+memo 103 GB). The first G5 fit died saving its rollouts. Both are exact caches: the capture store was cleared (bases
+are in the base cache) and the teacher memo trimmed to the last hour. G5 was restarted at 15:16; no result is affected.
