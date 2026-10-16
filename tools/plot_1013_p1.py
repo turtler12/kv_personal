@@ -80,19 +80,58 @@ FT_COLORS = {"FT distill-8B": "#e377c2", "FT gold": "#9467bd"}  # A + FT (task):
 FT_ORDER = tuple(FT_COLORS)
 FT_FALLBACK = "#ddd0ea"
 FT_HATCH = {b: "//" for b in ("bamboo_paperqa_16k_think", "longhealth_test_think", "longbench2_28k_think")}  # tiny
-FT_CAPTION = ("A + FT (task) = the 1.7B fully fine-tuned on the task's train split, generating alone; ONE seed-0 sample at the "
-              "group's budgets / items. lr per recipe from DevEval repo-CV, applied unchanged (distill 5e-6, gold 1e-5); "
-              "epoch: DevEval repo-CV, QMSum / ZebraLogic / QuALITY / ContractNLI val, fixed E* on BAMBOO / LongHealth / "
-              "LongBench v2 (hatched: tiny train / val).\n"
-              "Distill = CE + KL to the 8B on the 8B's FINISHED responses (thinking on: full responses; the task maps train on "
-              "the first 1,024 trace tokens); gold = CE on gold answers. FT ids = the map's train ids minus unfinished 8B "
-              "responses (DevEval 12/454, QMSum 0, thinking-on: per bench). Bar order between the FT arms at seed 0 is a tie (see the "
-              "k=4 table in reports/1015_finetune_vs_transfer.md).\n"
-              "Seed-0 natives / maps generated on earlier pods (H100 / H200), FT arms on the 1015 H200 pod; all DevEval scored "
-              "under {key} on one pod.\n"
-              "Task maps: one recipe on every bench; supervision = the first <= 1,024 tokens of the 8B's seed-0 response on the "
-              "task's train items (QMSum config T = 512, but every QMSum response is < 512 tokens, so identical to 1,024; "
-              "MATH-500 / BigCodeBench maps refit at 1,024).")
+FT_EPOCH_SRC = {"deveval": "DevEval repo-CV", "qmsum": "QMSum val", "zebralogic": "ZebraLogic val",
+                "quality_d50q10_think": "QuALITY val", "contractnli_d50q10_think": "ContractNLI val",
+                "math500": "MATH-500 val", "bcb": "BigCodeBench val"}  # else: fixed E* (FT_HATCH benches)
+FT_IDS = {"deveval": "DevEval 12/454", "qmsum": "QMSum 0"}  # unfinished 8B responses dropped from the map's train ids
+
+
+def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
+    """The A + FT (task) caption, built only from the groups that actually draw FT bars (``drawn`` = {bench: methods}),
+    so a stage that adds groups adds its own clauses."""
+    def names(bs: list[str]) -> str:
+        nm = {"math500": "MATH-500", "bcb": "BigCodeBench"}
+        return " / ".join(PRETTY.get(b.removesuffix("_think"), nm.get(b, b)).split(" (")[0] for b in bs)
+
+    benches = [b for _, _, bs in SUPER for b in bs if b in drawn] + [b for b in drawn if b not in
+                                                                         {x for _, _, bs in SUPER for x in bs}]
+    think = [b for b in benches if b in TASK_OF and b not in ("deveval", "qmsum", "math500", "bcb")]
+    fixed = [b for b in benches if b in FT_HATCH]
+    has_gold = any("FT gold" in drawn[b] for b in benches)
+    has_kd = any("FT distill-8B" in drawn[b] for b in benches)
+    src: dict[str, list[str]] = {}
+    for b in benches:
+        if b not in FT_HATCH:
+            s_ = FT_EPOCH_SRC.get(b, f"{names([b])} val")
+            src.setdefault(s_.rsplit(" ", 1)[1], []).append(s_.rsplit(" ", 1)[0])
+    ep = "; ".join(f"{' / '.join(v)} {k}" for k, v in src.items())
+    if fixed:
+        ep += f"; fixed E* on {names(fixed)} (hatched: tiny train / val)"
+    lrs = ", ".join(x for x, ok in (("distill 5e-6", has_kd), ("gold 1e-5", has_gold)) if ok)
+    l1 = ("A + FT (task) = the 1.7B fully fine-tuned on the task's train split, generating alone; ONE seed-0 sample at the "
+          f"group's budgets / items. lr per recipe from DevEval repo-CV, applied unchanged ({lrs}); epoch: {ep}.")
+    parts = []
+    if has_kd:
+        parts.append("Distill = CE + KL to the 8B on the 8B's FINISHED responses" + (
+            " (thinking on: full responses; the task maps train on the first 1,024 trace tokens)" if think else ""))
+    if has_gold:
+        parts.append("gold = CE on gold answers")
+    ids = [FT_IDS[b] for b in benches if b in FT_IDS] + (["thinking-on: per bench"] if think else [])
+    l2 = "; ".join(parts) + (f". FT ids = the map's train ids minus unfinished 8B responses ({', '.join(ids)})" if has_kd
+                             else "") + "."
+    if "deveval" in drawn and len(drawn["deveval"]) > 1:
+        l2 += (" On DevEval the bar order between the FT arms at seed 0 is a tie (see the k=4 table in "
+               "reports/1015_finetune_vs_transfer.md).")
+    l3 = "Seed-0 natives / maps generated on earlier pods (H100 / H200), FT arms on the 1015 H200 pod" + (
+        f"; all DevEval scored under {key} on one pod." if "deveval" in drawn else ".")
+    extra = [b for b in ("math500", "bcb") if b in drawn]
+    l4 = ("Task maps: one recipe on every bench; supervision = the first <= 1,024 tokens of the 8B's seed-0 response on the "
+          "task's train items" + ("; QMSum config T = 512, but every QMSum response is < 512 tokens, so identical to 1,024"
+                                  if "qmsum" in drawn else "")
+          + (f"; {names(extra)} maps refit at 1,024" if extra else "") + ".")
+    return "\n".join([l1, l2, l3, l4])
+
+
 EXTRA_NATIVE_COLOR = "#9e9e9e"  # a third native model (default Qwen3-4B), solid: native, not task-specific
 
 
@@ -508,7 +547,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--examples", type=int, default=None, help="thinking on: first N items (default: common prefix)")
     ap.add_argument("--extra-native", default="4B", help="a third native model drawn left of B native ('' = none)")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--ft-caption", default=FT_CAPTION, help="caption line of the A + FT (task) bars")
+    ap.add_argument("--ft-caption", default=None, help="override the A + FT (task) caption (default: built from the drawn groups)")
     ap.add_argument("--deveval-scorer", default="deveval-score-v2-clean", help="required DevEval scorer key")
     ap.add_argument("--no-validate", action="store_true")
     ap.add_argument("--kvlingo-only", action=argparse.BooleanOptionalAction, default=True,
@@ -591,6 +630,7 @@ def main(argv: list[str] | None = None) -> int:
     fig, ax = plt.subplots(figsize=(34, 8.5))
     x, ticks, ticklabels, group_mid, seps, super_spans = 0.0, [], [], [], [], []
     ft_seen: set[str] = set()
+    ft_drawn: dict[str, set[str]] = {}
     hatched_seen = False
     bq_drawn = False
     w, gap = 0.82, 1.6
@@ -631,6 +671,8 @@ def main(argv: list[str] | None = None) -> int:
                     if n and acc.get("n") and acc["n"] < n:  # this arm has fewer scored questions (e.g. screen only)
                         lab = f"{lab} (n={acc['n']})"
                         short_n.add(acc["n"])
+                    if kind == "ft":
+                        ft_drawn.setdefault(bench, set()).add(m)
                     hatch = FT_HATCH.get(bench) if kind == "ft" else None
                     if hatch:
                         lab = f"{lab} [tiny train]"
@@ -733,7 +775,9 @@ def main(argv: list[str] | None = None) -> int:
                  fontsize=9.5, color="#333333")
         y_cap -= 0.015
     if ft_seen:
-        fig.text(0.43, y_cap + 0.007, a.ft_caption.replace("{key}", a.deveval_scorer), ha="center", va="top",
+        cap = a.ft_caption.replace("{key}", a.deveval_scorer) if a.ft_caption else ft_caption(ft_drawn, a.deveval_scorer)
+        print("[plot] FT caption:\n" + cap)
+        fig.text(0.43, y_cap + 0.007, cap, ha="center", va="top",
                  fontsize=9.5, color="#333333", linespacing=1.4)
         y_cap -= 0.065
     fig.text(0.995, 0.995, "translucent = task specific, solid = generic\n"
