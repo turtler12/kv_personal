@@ -15,15 +15,15 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 19:05 UTC)
-- Selection so far (stage-2 val, short generic val, LONG generic val): G2n8 ≈ G4 best; G4n16s65 not adopted (worse
-  long-val .1023 vs .0970) though it cuts ZebraLogic drift (1.51 vs 2.24); G2n8text not adopted; G5 no gain.
-- running: GPU0 G2n8long_fit (training at L 24576; ETA ~19:40) → px_G2n8long (tfx + ZebraLogic-50 8k drift + long-val
-  score, auto-promoted by tmux promoteLong). GPU1: all-plot evaluation of G4 (subagent; G4 jobs inserted after
-  longval; plot tools/plot_1013_p1.py → "generic v2 (G4)"; table for §10); as_* duplicate screen lines parked in
-  /root/r3/parked_as.txt.
-- next: if G2n8long wins long-val + proxies → canonical v2 = G2n8long; rerun the all-plot suite for it and swap the bar;
-  fresh ZebraLogic 274 + DevEval 500 for it.
+## Running / done / next (2026-10-16 19:55 UTC)
+- CANONICAL generic v2 = G2n8 (rc-55454b9da9ab; /root/r4/maps/G2n8.safetensors), selected on LONG generic validation
+  (§10.5). Not adopted: G4 (+.0025), G4n16s65 (+.0053; but lowest ZebraLogic drift), G2n8long (+.0012; truncation
+  refuted), G2n8text, G5. G4 stays as a secondary row (it was chosen partly on eval-subset proxies).
+- running: plot suite for G2n8 (subagent; ap_G2n8_* lines; plot tools/plot_1013_p1.py --v2-*; table for §10);
+  then gendrift_g8k (G2n8 / G4 / G4n16s65 / G2n8long; summary `python tools/why_round3.py gendsum --tag g8k`);
+  then G2n8full_lr3e5_fit (adapter=full, rc-0f740edd1574; 1e-4 config rc-3c8f33490a35 only if 3e-5 learns).
+- after: update §10 headline/table to G2n8 (G4 secondary); selection by §10.6 rule (long-val within 2 SE, then
+  lower generic drift).
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
