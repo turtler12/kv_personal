@@ -128,7 +128,7 @@ def plot_frontier(ax, xscale, show_legend=False):
     bx = NATIVE_72B_32K_MS / ARMS["14B r64 +anchor1k"][0]
     by = ARMS["14B r64 +anchor1k"][1]
     ax.scatter([bx], [by], s=420, facecolors="none", edgecolors="#2ca02c", lw=2.2, zorder=5)
-    ax.annotate("campaign best: .767/.713\n\u2248 14B-native quality, ~3\u00d7 faster",
+    ax.annotate("campaign best: .767/.713\n\u2248 14B-native quality, 2.5\u00d7 TTFT speedup (measured)",
                 (bx, by), xytext=(bx * 0.47, by - 0.052), fontsize=9.5, color="#1a7a1a",
                 arrowprops=dict(arrowstyle="->", color="#2ca02c", lw=1.2))
     ax.set_xscale(xscale)
