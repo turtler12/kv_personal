@@ -9,6 +9,10 @@ was handed to round 2, §7); their exact commands are in `/root/why_long/queue2.
 
 ## 0. TL;DR
 
+**Update 2026-10-16 (rounds 3–4): see §10.** Generic maps G1n8 / G2n8 (8 source layers, broad generic base, converged
+generic stage 2) beat 1.7B on DevEval (+.05, CI excludes 0) and still lose on ZebraLogic (G2n8 −.085). The why: a
+source-layer capacity + coverage problem for the read; exposure-amplification drift for long reasoning.
+
 | hypothesis | verdict | the deciding evidence (n) |
 |---|---|---|
 | **H1 compounding** (errors accumulate along a long output) | **supported, as exposure amplification** — not as accumulation in the cache (the cache is fixed) | on its OWN trajectory a generic map's per-token KL is 2.2–2.7× its teacher-forced KL by tokens 256–2k (task map ≈ 1.0–1.3; ZebraLogic, 50 items); the sampler hazard ratio rises to 1.8–3.2×; swapping in 8B's native cache at the first divergence (~token 32) rescues ~100% of failed ZebraLogic items, at token 1,024 only 34% [22, 46] (pooled generic, 64 items) |
