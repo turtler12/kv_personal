@@ -75,7 +75,9 @@ CORPORA = {
                                 "rev": "2580e9c0818a3f56dc85c9e02bac85ea3499f92d2d9290585c87483a352246c1",
                                 "files": (), "format": "selfstudy",
                                 "sampling": "local"},    # 75% logic (arm G5): the same logic row stream (G4's logic rows first) + the first rows of each v1 generic family
-    "generic-selfstudy-logic75": {"repo": "kvt.generic_data", "rev": "unbuilt", "files": (), "format": "selfstudy",
+    "generic-selfstudy-logic75": {"repo": "kvt.generic_data",
+                                  "rev": "2ff6cf85458a5538ce0680a0eda5a397fef49072817d6dfc70cce63c810951d2",
+                                  "files": (), "format": "selfstudy",
                                   "sampling": "local"},
 }
 
