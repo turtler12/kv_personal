@@ -1601,38 +1601,42 @@ def mixed_thinking_turns(model: Any, decode: str, tokenizer: Any, prompts: list[
     from .reason import NO_THINK, SAMPLING, SAMPLING_NOTHINK
     from .reasoning_corpus import TAIL
 
+    tails, reqs = mixed_thinking_requests(tokenizer, prompts, thinking, cont_len)
+    out: list[list[int] | None] = [None] * len(prompts)
+    for r in reqs:
+        got = policy_continuations(model, decode, r["prefixes"], r["cap"], seed=0, sampling=r["sampling"],
+                                   stop_ids=r["stop_ids"], item_keys=r["item_keys"])
+        for i, c in zip(r["idx"], got):
+            out[i] = c
+    return tails, out  # type: ignore[return-value]
+
+
+def mixed_thinking_requests(tokenizer: Any, prompts: list[list[int]], thinking: list[bool], cont_len: int
+                            ) -> tuple[list[list[int]], list[dict]]:
+    """(per-row tails, the policy_continuations calls of :func:`mixed_thinking_turns`: one per thinking flag present,
+    {flag, idx, prefixes, cap, sampling, stop_ids, item_keys}) -- shared with readers of the policy store."""
+    from .reason import NO_THINK, SAMPLING, SAMPLING_NOTHINK
+    from .reasoning_corpus import TAIL
+
     if len(thinking) != len(prompts):
         raise ValueError(f"mixed_thinking_turns: {len(thinking)} flags for {len(prompts)} prompts")
     stop = chat_stop_ids(tokenizer)
     tails = {True: tokenizer.encode(TAIL, add_special_tokens=False),
              False: tokenizer.encode(TAIL + NO_THINK, add_special_tokens=False)}
-    out: list[list[int] | None] = [None] * len(prompts)
+    reqs = []
     for flag, sampling in ((True, SAMPLING), (False, SAMPLING_NOTHINK)):
         idx = [i for i, t in enumerate(thinking) if bool(t) == flag]
-        if not idx:
-            continue
-        got = policy_continuations(model, decode, [prompts[i] + tails[flag] for i in idx], cont_len - len(tails[flag]),
-                                   seed=0, sampling=sampling, stop_ids=stop, item_keys=[str(i) for i in idx])
-        for i, c in zip(idx, got):
-            out[i] = c
-    return [tails[bool(t)] for t in thinking], out  # type: ignore[return-value]
+        if idx:
+            reqs.append({"flag": flag, "idx": idx, "prefixes": [prompts[i] + tails[flag] for i in idx],
+                         "cap": cont_len - len(tails[flag]), "sampling": sampling, "stop_ids": stop,
+                         "item_keys": [str(i) for i in idx]})
+    return [tails[bool(t)] for t in thinking], reqs
 
 
-def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int,
-                         sampling: dict | None = None, stop_ids: set[int] | None = None,
-                         mapped: tuple[Any, Any, list[int]] | None = None,
-                         item_keys: list[str] | None = None) -> list[list[int]]:
-    """``cont_len`` tokens SAMPLED from ``model`` (B native) after each prefix (no stop token: fixed length); prefix i
-    draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch; a
-    looping continuation is kept (B's own text) rather than cut at the loop.
-    Stored on disk keyed by (decode model, prefixes, cont_len, sampling, seed) and reused when present. ``sampling``
-    defaults to POLICY_SAMPLING (Qwen3 non-thinking); chat prompts pass the thinking settings (kvt.reason.SAMPLING).
-
-    ``stop_ids`` (natural length): a sample ENDS at the first of these tokens (kept, as the last token) or at
-    ``cont_len`` tokens, whichever comes first -- 1..cont_len tokens per prefix; loops are still not cut. Same per-prefix
-    stream: token t is drawn with the stream's uniform t whatever the budget, so a stop sample agrees with the fixed
-    sample of the same prefix / seed up to the stop token (up to float differences of the forward: other cache lengths
-    / batch layouts are not bitwise identical on GPU). Stored under a separate key and file name (``-stop-``)."""
+def policy_store_path(decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int, sampling: dict | None = None,
+                      stop_ids: set[int] | None = None, mapped: tuple[Any, Any, list[int]] | None = None,
+                      item_keys: list[str] | None = None) -> Any:
+    """The KVT_POLICY_STORE file :func:`policy_continuations` reads / writes for these arguments."""
     import hashlib
     import json
     import os
@@ -1656,8 +1660,34 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
         fields["item_keys"] = hashlib.sha256(json.dumps(list(item_keys)).encode()).hexdigest()
     key = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:16]
     root = Path(os.environ.get("KVT_POLICY_STORE", str(MAPPER_ROOT.parent / "policy_cont")))
-    path = root / (f"{decode}{'-mapped' if mapped is not None else ''}-c{cont_len}"
+    return root / (f"{decode}{'-mapped' if mapped is not None else ''}-c{cont_len}"
                    f"{'-stop' if stop_ids is not None else ''}-n{len(prefixes)}-{key}.json")
+
+
+def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int,
+                         sampling: dict | None = None, stop_ids: set[int] | None = None,
+                         mapped: tuple[Any, Any, list[int]] | None = None,
+                         item_keys: list[str] | None = None) -> list[list[int]]:
+    """``cont_len`` tokens SAMPLED from ``model`` (B native) after each prefix (no stop token: fixed length); prefix i
+    draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch; a
+    looping continuation is kept (B's own text) rather than cut at the loop.
+    Stored on disk keyed by (decode model, prefixes, cont_len, sampling, seed) and reused when present. ``sampling``
+    defaults to POLICY_SAMPLING (Qwen3 non-thinking); chat prompts pass the thinking settings (kvt.reason.SAMPLING).
+
+    ``stop_ids`` (natural length): a sample ENDS at the first of these tokens (kept, as the last token) or at
+    ``cont_len`` tokens, whichever comes first -- 1..cont_len tokens per prefix; loops are still not cut. Same per-prefix
+    stream: token t is drawn with the stream's uniform t whatever the budget, so a stop sample agrees with the fixed
+    sample of the same prefix / seed up to the stop token (up to float differences of the forward: other cache lengths
+    / batch layouts are not bitwise identical on GPU). Stored under a separate key and file name (``-stop-``)."""
+    import json
+    import os
+
+    sampling = POLICY_SAMPLING if sampling is None else dict(sampling)
+    if stop_ids is not None:
+        stop_ids = {int(t) for t in stop_ids}
+    path = policy_store_path(decode, prefixes, cont_len, seed=seed, sampling=sampling, stop_ids=stop_ids,
+                             mapped=mapped, item_keys=item_keys)
+    root = path.parent
 
     def valid(c: list[int]) -> bool:
         if stop_ids is None:

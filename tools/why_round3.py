@@ -27,10 +27,22 @@ Modes:
   fusedcheck GPU. Fused map apply (kvt/map_fused.py) vs the per-head eval path on a few real contexts: K/V error and
            8B teacher-forced KL(old || fused).
   summ     CPU. Tables (cluster-bootstrap CIs) of every round-3 output present -> OUT/round3/summary.{md,json}.
+  longval  GPU. LONG generic validation (selection data, never eval data): the held-out rows of generic-selfstudy v1
+           (the first --n-heldout of the corpus) with 8B's natural-length policy turns at cap --cap (the fit's own
+           rollouts, read from KVT_POLICY_STORE via kvt.distill.policy_store_path; --generate samples missing held-out
+           rows with the fit's function / seeds / cap), laid out EXACTLY as the KVLingo chat prompt layout
+           (kvt.reasoning_corpus.distill_docs + kvt.distill.mixed_thinking_requests: prompt mapped, tail + turn
+           decoded, thinking on/off per row). Teacher-forced, forward only: per response position (the fit's
+           positions [split, len)) KL(8B native || 8B on the mapped prompt cache, eval path bridge_cache) and the NLL
+           of the realised next token under both; per row + arm -> OUT/round3/longval/<tag>/<row>.<arm>.npz.
+  longsum  CPU. longval summary: mean KL per arm (rows weighted equally) +- SE, paired delta vs the best, by response-
+           position bin 0-1k / 1-2k / 2-4k / 4k+, by thinking on/off, mapped-model NLL -> summary.{json,md}.
 
     python tools/why_round3.py a0
     CUDA_VISIBLE_DEVICES=0 python tools/why_round3.py r2curve --bench zebralogic --a <task base> --b <generic base>
     CUDA_VISIBLE_DEVICES=0 python tools/why_round3.py tfx --bench deveval --n 100 --tag b1 --kvw --arms tb=file:... tm=file:...
+    KVT_SELFSTUDY_DIR=/root/r4/data KVT_POLICY_STORE=/root/r4/policy_store python tools/why_round3.py longval \
+        --cap 16384 --max-len 24576 --tag g16k --arms G4=file:/root/r4/maps/G4.safetensors G2n8=file:...
 """
 
 from __future__ import annotations
@@ -944,6 +956,218 @@ def fusedcheck(args: argparse.Namespace) -> None:
     (R3 / "fusedcheck.json").write_text(json.dumps(out, indent=1))
 
 
+# ============================================================================================ longval
+LV_BINS = ((0, 1024, "0-1k"), (1024, 2048, "1-2k"), (2048, 4096, "2-4k"), (4096, 1 << 30, "4k+"))
+LV_DATA = "reasoning:generic-selfstudy"
+
+
+def longval_rows(m: Models, args: argparse.Namespace) -> list[dict]:
+    """Held-out rows (prompt ids, tail, turn, thinking) exactly as the fit builds them; turns from the fit's store."""
+    from kvt.distill import mixed_thinking_requests, policy_continuations, policy_store_path
+    from kvt.reasoning_corpus import distill_docs, row_thinking, selfstudy_rows
+
+    n_tr, n_he = args.n_train, args.n_heldout
+    tr, he, tc, hc = distill_docs(LV_DATA, m.tok, n_train=n_tr, n_heldout=n_he, cont_len=args.cap,
+                                  max_len=args.max_len, mode="natural")
+    docs, conts = [*tr, *he], [*tc, *hc]
+    prompts = [d[:-c] for d, c in zip(docs, conts)]
+    ft, fh = row_thinking(LV_DATA, n_train=n_tr, n_heldout=n_he)
+    thinking = [*ft, *fh]
+    tails, reqs = mixed_thinking_requests(m.tok, prompts, thinking, args.cap)
+    over = dict(x.split("=", 1) for x in (args.rollouts or []))  # on=<file> off=<file>
+    turns: dict[int, list[int]] = {}
+    src: dict[str, str] = {}
+    for r in reqs:
+        kind = "on" if r["flag"] else "off"
+        path = Path(over.get(kind) or policy_store_path(m_decode(), r["prefixes"], r["cap"], seed=0,
+                                                        sampling=r["sampling"], stop_ids=r["stop_ids"],
+                                                        item_keys=r["item_keys"]))
+        if path.exists():
+            rec = json.loads(path.read_text())
+            if len(rec["continuations"]) != len(r["idx"]) or rec.get("cont_len") != r["cap"]:
+                raise ValueError(f"{path}: {len(rec['continuations'])} turns / cap {rec.get('cont_len')}, expected "
+                                 f"{len(r['idx'])} / {r['cap']}")
+            turns.update(zip(r["idx"], rec["continuations"]))
+            src[kind] = str(path)
+            continue
+        if not args.generate:
+            raise FileNotFoundError(f"thinking-{kind} rollouts not stored ({path}); the fit has not sampled them yet -- "
+                                    "rerun later or pass --generate (held-out rows only, same function / seeds / cap)")
+        sel = [j for j, i in enumerate(r["idx"]) if i >= n_tr]
+        got = policy_continuations(m.B, m_decode(), [r["prefixes"][j] for j in sel], r["cap"], seed=0,
+                                   sampling=r["sampling"], stop_ids=r["stop_ids"],
+                                   item_keys=[r["item_keys"][j] for j in sel])
+        turns.update(zip([r["idx"][j] for j in sel], got))
+        src[kind] = f"generated (held-out only, item keys = fit indices) into {os.environ.get('KVT_POLICY_STORE')}"
+    meta = selfstudy_rows("generic-selfstudy", n_tr + n_he, None)
+    order = meta[n_he:] + meta[:n_he]  # distill_docs order: [*train, *held-out]
+    pick = [int(x) for x in args.rows.split(",")] if args.rows else list(range(n_he))
+    out = []
+    for j in pick:
+        i = n_tr + j
+        out.append({"row": j, "id": order[i]["id"], "family": order[i]["family"], "thinking": thinking[i],
+                    "prompt": prompts[i], "tail": tails[i], "turn": turns[i], "sources": src})
+    return out
+
+
+def m_decode() -> str:
+    from why_long_output import DECODE
+
+    return DECODE
+
+
+def _hidden(model: Any, ids: list[int], prefix: list | None, start: int) -> Any:
+    """Final-layer hidden states (after the final norm) of positions [start, len(ids)): native over the whole ids, or,
+    with ``prefix`` (a legacy (K, V) list of ids[:start], e.g. the mapped cache), on top of it -- the fit's student
+    forward (kvt.distill.DocObjective.loss) through the backbone, logits computed in chunks by the caller."""
+    import torch
+
+    from kvt.cache_adapter import create_dynamic_cache
+    from kvt.decode import model_device
+
+    dev = model_device(model)
+    with torch.inference_mode():
+        if prefix is None:
+            h = model.model(input_ids=torch.tensor([ids], device=dev), use_cache=False).last_hidden_state[0, start:]
+        else:
+            cache = create_dynamic_cache(tuple((k.to(dev), v.to(dev)) for k, v in prefix))
+            prefix.clear()
+            pos = torch.arange(start, len(ids), device=dev)
+            h = model.model(input_ids=torch.tensor([ids[start:]], device=dev), past_key_values=cache,
+                            cache_position=pos, position_ids=pos[None], use_cache=True).last_hidden_state[0]
+            del cache
+    return h
+
+
+def _kl_nll(model: Any, th: Any, sh: Any | None, nxt: Any, chunk: int = 1024) -> tuple[Any, Any, Any]:
+    """Per position: KL(teacher || student) (full vocab) and NLL of the realised next token under student and
+    teacher (``nxt`` = next token ids, -1 = none). ``sh`` None -> teacher NLL only."""
+    import torch
+
+    kl, ns, nt = [], [], []
+    with torch.inference_mode():
+        for a in range(0, th.shape[0], chunk):
+            tl = torch.log_softmax(model.lm_head(th[a:a + chunk]).float(), -1)
+            y = nxt[a:a + chunk]
+            ok = y >= 0
+            g = lambda lp: torch.where(ok, -lp.gather(-1, y.clamp(min=0)[:, None])[:, 0], torch.full_like(lp[:, 0], float("nan")))
+            nt.append(g(tl))
+            if sh is not None:
+                sl = torch.log_softmax(model.lm_head(sh[a:a + chunk]).float(), -1)
+                kl.append((tl.exp() * (tl - sl)).sum(-1))
+                ns.append(g(sl))
+                del sl
+            del tl
+    cat = lambda xs: torch.cat(xs).cpu().numpy() if xs else None
+    return cat(kl), cat(ns), cat(nt)
+
+
+def longval(args: argparse.Namespace) -> None:
+    import torch
+
+    m = Models(args.device)
+    arms = parse_arms(args.arms)
+    od = R3 / "longval" / args.tag
+    od.mkdir(parents=True, exist_ok=True)
+    rows = longval_rows(m, args)
+    info_p = od / "info.json"
+    info = json.loads(info_p.read_text()) if info_p.exists() else {}
+    info.update({"data": LV_DATA, "cap": args.cap, "max_len": args.max_len, "n_train": args.n_train,
+                 "n_heldout": args.n_heldout, "rollouts": rows[0]["sources"] if rows else {},
+                 "arms": {**info.get("arms", {}), **arms}})
+    info_p.write_text(json.dumps(info, indent=1))
+    for r in rows:
+        ids = r["prompt"] + r["tail"] + r["turn"]
+        split = len(r["prompt"])
+        base = od / f"{r['row']:03d}"
+        todo = {n: s for n, s in arms.items() if not Path(f"{base}.{n}.npz").exists()}
+        if not todo:
+            continue
+        dev = m.device
+        nxt = torch.tensor(ids[split + 1:] + [-1], device=dev)
+        th = _hidden(m.B, ids, None, split)
+        if not Path(f"{base}.native.npz").exists():
+            _, _, nt = _kl_nll(m.B, th, None, nxt)
+            np.savez_compressed(f"{base}.native.npz", nll=nt)
+            Path(f"{base}.json").write_text(json.dumps({k: r[k] for k in ("row", "id", "family", "thinking")} | {
+                "prompt_tokens": split, "tail_tokens": len(r["tail"]), "turn_tokens": len(r["turn"]),
+                "positions": len(ids) - split, "stopped": bool(r["turn"]) and r["turn"][-1] in m.stop}))
+        for name, spec in todo.items():
+            art = synth(spec, dev)
+            pref = bridged(m, art, ids[:split])
+            sh = _hidden(m.B, ids, pref, split)
+            kl, ns, _ = _kl_nll(m.B, th, sh, nxt)
+            np.savez_compressed(f"{base}.{name}.npz", kl=kl, nll=ns)
+            print(f"[longval] {args.tag} row {r['row']} {r['family']} think={r['thinking']} T={len(ids) - split} "
+                  f"{name}: KL {np.nanmean(kl):.4f} NLL {np.nanmean(ns):.3f}", flush=True)
+            del art, pref, sh
+            torch.cuda.empty_cache()
+        del th
+    longsum(args.tag)
+
+
+def longsum(tag: str) -> dict:
+    """Per arm (rows weighted equally): mean KL +- SE, paired delta vs the best, position bins, thinking split, NLL."""
+    od = R3 / "longval" / tag
+    info = json.loads((od / "info.json").read_text())
+    metas = {int(p.stem): json.loads(p.read_text()) for p in od.glob("[0-9][0-9][0-9].json")}
+    arms = [a for a in info["arms"] if any(Path(f"{od}/{j:03d}.{a}.npz").exists() for j in metas)]
+    data: dict[str, dict[int, dict]] = {a: {} for a in arms}
+    for a in arms:
+        for j in metas:
+            p = od / f"{j:03d}.{a}.npz"
+            if p.exists():
+                with np.load(p) as z:
+                    data[a][j] = {"kl": z["kl"], "nll": z["nll"]}
+    native = {}
+    for j in metas:
+        with np.load(od / f"{j:03d}.native.npz") as z:
+            native[j] = z["nll"]
+    common = sorted(set.intersection(*(set(v) for v in data.values()))) if data else []
+    se = lambda x: float(np.std(x, ddof=1) / np.sqrt(len(x))) if len(x) > 1 else float("nan")
+    row_kl = {a: np.array([data[a][j]["kl"].mean() for j in common]) for a in arms}
+    best = min(arms, key=lambda a: row_kl[a].mean()) if arms else None
+    res: dict[str, Any] = {"tag": tag, "n_rows": len(common), "cap": info.get("cap"), "best": best, "arms": {},
+                           "native_nll": float(np.mean([np.nanmean(native[j]) for j in common])) if common else None,
+                           "response_positions_p50_max": [int(np.median([metas[j]["positions"] for j in common])),
+                                                          int(max(metas[j]["positions"] for j in common))] if common else None}
+    lines = [f"longval {tag}: {len(common)} rows (cap {info.get('cap')}), best = {best}; native 8B NLL "
+             f"{res['native_nll']:.4f}" if common else f"longval {tag}: no rows",
+             "| arm | KL ± SE | Δ vs best ± paired SE | " + " | ".join(f"KL {b[2]} (n)" for b in LV_BINS)
+             + " | KL think on / off | NLL mapped |", "|---" * (6 + len(LV_BINS)) + "|"]
+    for a in arms:
+        d = row_kl[a] - row_kl[best]
+        bins = {}
+        for lo, hi, lab in LV_BINS:
+            v = np.array([data[a][j]["kl"][lo:hi].mean() for j in common if len(data[a][j]["kl"]) > lo])
+            bins[lab] = {"kl": float(v.mean()) if len(v) else None, "se": se(v), "n": int(len(v))}
+        on = np.array([data[a][j]["kl"].mean() for j in common if metas[j]["thinking"]])
+        off = np.array([data[a][j]["kl"].mean() for j in common if not metas[j]["thinking"]])
+        fam = {}
+        for f in sorted({metas[j]["family"] for j in common}):
+            v = np.array([data[a][j]["kl"].mean() for j in common if metas[j]["family"] == f])
+            fam[f] = {"kl": float(v.mean()), "se": se(v), "n": int(len(v))}
+        nll = np.array([np.nanmean(data[a][j]["nll"]) for j in common])
+        row = {"kl": float(row_kl[a].mean()), "se": se(row_kl[a]), "d_best": float(d.mean()), "d_se": se(d),
+               "bins": bins, "kl_think_on": float(on.mean()) if len(on) else None,
+               "kl_think_off": float(off.mean()) if len(off) else None, "by_family": fam,
+               "nll": float(nll.mean()), "nll_se": se(nll),
+               "kl_token_weighted": float(np.concatenate([data[a][j]["kl"] for j in common]).mean())}
+        res["arms"][a] = row
+        bt = " | ".join("—" if bins[b[2]]["kl"] is None else f"{bins[b[2]]['kl']:.4f} ({bins[b[2]]['n']})" for b in LV_BINS)
+        lines.append(f"| {a} | {row['kl']:.4f} ± {row['se']:.4f} | {row['d_best']:+.4f} ± {row['d_se']:.4f} | {bt} | "
+                     f"{row['kl_think_on'] if row['kl_think_on'] is None else round(row['kl_think_on'], 4)} / "
+                     f"{row['kl_think_off'] if row['kl_think_off'] is None else round(row['kl_think_off'], 4)} | "
+                     f"{row['nll']:.4f} ± {row['nll_se']:.4f} |")
+    within = [a for a in arms if a == best or res["arms"][a]["d_best"] <= res["arms"][a]["d_se"]]
+    res["within_1se"] = within
+    lines.append(f"within 1 SE of best: {within}")
+    (od / "summary.json").write_text(json.dumps(res, indent=1))
+    (od / "summary.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    return res
+
+
 # ============================================================================================ CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -974,6 +1198,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tag", required=True)
     p.add_argument("--arms", nargs="+", required=True)
     p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("longval")
+    p.add_argument("--cap", type=int, required=True, help="the fit's continuation (16384 for G2n8long)")
+    p.add_argument("--max-len", type=int, required=True, help="the fit's context_len (24576 for G2n8long)")
+    p.add_argument("--n-train", type=int, default=1280)
+    p.add_argument("--n-heldout", type=int, default=100)
+    p.add_argument("--rows", default="", help="held-out row positions (comma list; default all)")
+    p.add_argument("--rollouts", nargs="*", default=None, help="on=<store file> off=<store file> (default: the "
+                                                                  "fit's own KVT_POLICY_STORE files, by key)")
+    p.add_argument("--generate", action="store_true", help="sample missing held-out rollouts (same seeds / cap)")
+    p.add_argument("--tag", required=True)
+    p.add_argument("--arms", nargs="+", required=True)
+    p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("longsum")
+    p.add_argument("--tag", required=True)
     p = sub.add_parser("maptime")
     p.add_argument("--maps", nargs="+", required=True, help="name=path")
     p.add_argument("--tokens", type=int, default=8192)
@@ -997,6 +1235,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.mode == "valkl":
         valkl(args)
+    elif args.mode == "longval":
+        longval(args)
+    elif args.mode == "longsum":
+        longsum(args.tag)
     elif args.mode == "maptime":
         maptime(args)
     elif args.mode == "fusedcheck":
