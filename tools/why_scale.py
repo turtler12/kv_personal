@@ -375,7 +375,8 @@ class Fitter:
         st = {"fingerprint": self.fp, "offset": list(self.offset), "tokens": self.tokens, "rows": self.rows,
               "windows": self.windows, "snapshots_done": self.done_snaps, "snap_tokens": self.snap_tokens,
               "moments": self.moments_file,
-              "elapsed_s": self.elapsed, "args": vars(self.args)}
+              "elapsed_s": self.elapsed,
+              "args": {k: v for k, v in vars(self.args).items() if not callable(v)}}
         tmp = self.out / "state.json.part"
         tmp.write_text(json.dumps(st, indent=1))
         os.replace(tmp, self.out / "state.json")
