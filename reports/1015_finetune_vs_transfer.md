@@ -531,3 +531,38 @@ the modules). The seed-0 rows of these 200 items are part of the full seed-0 eva
   - `sweeps/1013_task_bcb_kvlingo.json` = rc-acb576d4a353 (564 / 62, 2.27 passes per item).
 - Arms: A, B, T, F-KD, F1. Eval at k = 4 (seeds 1–4) on the full eval sets, plus seed 0 for the plot.
 - The FT lr comes from DevEval CV; the epoch is chosen on the bench's val split by the task metric.
+
+## Thinking-on benches: "FT gold" targets from a big Qwen (builder 3): pre-registration
+
+Written 2026-10-16, before any full-run yield or FT number. Code: `kvt/gold_traces.py` (prompt, budget, judge, keeper,
+target file), `tools/ft1015/or_traces.py` (OpenRouter runner), `tests/kvt/test_gold_traces.py`.
+
+**Why.** ZebraLogic, QuALITY, ContractNLI, BAMBOO PaperQA, LongHealth and LongBench v2 have gold LABELS but no gold
+reasoning. The purple bar ("fine-tune on gold answers") on these benches = CE on a much bigger open-weight Qwen's
+reasoning, rejection-filtered to the gold label (target kind `bigqwen`).
+
+**Items.** Exactly `kvt.taskdata.task_items(bench, "train")`, the task map's train ids: ZebraLogic 465, LongHealth 160,
+BAMBOO 67, QuALITY 1,280, ContractNLI 1,280, LongBench v2 15. No val targets: the epoch is selected on val gold labels.
+
+**Prompt.** The eval's thinking-on user turn, verbatim (the text of `kvt.reason.build_ids(thinking=True)` between the
+chat header and the end of turn), including its `Answer: X` instruction, as one user message, no system prompt.
+
+**Sampling.** t .6, top-p .95, top-k 20 (Qwen3 thinking defaults = `kvt.reason.SAMPLING`). Provider pinned (no
+fallbacks, `require_parameters`); provider recorded per row. API output cap = the student's budget + 16.
+
+**Budget.** The student's thinking-on protocol is 4,096 first pass + out-of-budget retry at min(8,192, 32,768 −
+prompt). A trace is kept only if its student token ids (Qwen3 tokeniser, `<|im_end|>` included) fit that retry budget.
+LongBench v2's long prompts leave 938–8,192 tokens.
+
+**Rejection rule.** 2 samples per item; 2 more only for items without a keeper (at most 4). Keeper = the SHORTEST
+sample that finished (API stop, non-empty reasoning and answer), is correct under the bench's own extractor + check
+(`<bench>_task_train`: last `Answer: X` after `</think>`) against the gold letter, and fits the budget. Ties → lower
+sample index. Items without a keeper are dropped from training (reported per bench as the yield).
+
+**Target text.** `<think>\n{reasoning}\n</think>\n\n{answer}<|im_end|>`, the 1.7B's own thinking-on format (the 8B's
+generated ids retokenise from their text exactly, 300/300 on ZebraLogic train), stored with `gen_ids`.
+
+**Teacher.** The strongest open-weight Qwen on OpenRouter whose raw reasoning is exposed and whose projected cost fits;
+chosen on the 5-item-per-bench smoke below (coordinator decision). Hard cost cap $200.
+
+**Reported per bench.** Yield (keepers / train ids), keeper length distribution, correct rate per sample, cost.
