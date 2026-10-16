@@ -438,6 +438,12 @@ Notes on the realised values:
   3. `(x − x_mean) W + y_mean` is applied per head in the **cache dtype (bf16)**; the weights are cast to the feature
      dtype (`kvt/mapper.py:1194-1229`). `KVT_MAP_FP32=1` is a diagnostic that applies the map in fp32.
   4. B's RoPE is applied to the mapped keys at positions `0…L−1`, and the result is cast to the cache dtype.
+  5. `KVT_MAP_FUSED=1` (opt-in, default off; `kvt/map_fused.py`) computes the same function for LINEAR maps with the
+     weights stacked once per (artifact, device, dtype): source features stripped/gathered once, one GEMM per kind over
+     all target layers (chunked over tokens), vectorised RoPE. Same casts, centring and bias adds as steps 2–4; only
+     the GEMM accumulation order differs (bf16 output-rounding noise). MLP-residual maps and maps whose heads have
+     different `x_mean` fall back to the per-head path. `kvt.reason` keys fused runs as their own result set
+     (`map_fused` setting); `evaluate_benchmark` / timing use it through `bridge_cache` / `map_cache` unkeyed.
 
   The bridged cache depends only on the prefix tokens, so it is computed **once per document** and reused for every
   question on that document (`kvt/arm.py:175-198`).

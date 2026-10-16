@@ -44,7 +44,8 @@ from .calibration import CALIBRATIONS, CalibrationSpec
 from .decode import _torch, decode_boundary, empty_cuda
 from .device import cache_to_device, source_cache_rope_for_device
 from .latency import synchronized_benchmark
-from .mapper import load_mapper_artifact, map_source_cache_to_target_cache
+from .map_fused import map_cache
+from .mapper import load_mapper_artifact
 from .modeling import QwenRotaryAdapter
 from .registry import gpu_budget_gb, load_model, resolve
 
@@ -241,7 +242,7 @@ def run_timing(
                     return cache_to_device(cache, target_device)
 
                 def ridge_map(cache: Any, pos=positions) -> Any:
-                    return map_source_cache_to_target_cache(cache, artifact, positions=pos,
+                    return map_cache(cache, artifact, positions=pos,  # KVT_MAP_FUSED as the eval path
                                                             source_rope=map_srope, target_rope=trope)
 
                 def inject(mapped: Any, b=boundary) -> Any:

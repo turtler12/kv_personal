@@ -22,6 +22,10 @@ Modes:
            queries' context-renormalised attention on context position t (mean over response rows and the query heads
            of the KV group; token 0 excluded); wR^2 = 1 - sum_t w_t ||dX_t||^2 / sum_t w_t ||X_t - mu||^2 (mu = the
            uniform per-head mean, as R^2).
+  maptime  GPU. ms per 1k context tokens of the map apply (eval path, packed path, fused path KVT_MAP_FUSED=1) vs
+           1.7B / 8B prefill.
+  fusedcheck GPU. Fused map apply (kvt/map_fused.py) vs the per-head eval path on a few real contexts: K/V error and
+           8B teacher-forced KL(old || fused).
   summ     CPU. Tables (cluster-bootstrap CIs) of every round-3 output present -> OUT/round3/summary.{md,json}.
 
     python tools/why_round3.py a0
@@ -34,6 +38,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -699,19 +704,152 @@ def maptime(args: argparse.Namespace) -> None:
             tp = timed(lambda: map_source_cache_to_target_cache_packed(legacy, rt, positions=pos, source_rope=m.srope,
                                                                          target_rope=m.trope))
             del rt
+            # fused apply (kvt/map_fused.py) through the same eval path: bridge_cache with KVT_MAP_FUSED=1; the first
+            # (warm-up) call packs the weights, timed separately
+            from kvt.map_fused import FusedLinearMapper, clear_fused_cache, get_fused
+
+            torch.cuda.synchronize()
+            t0 = time.time()
+            packed = get_fused(art, device=torch.device(m.device), dtype=torch.bfloat16)
+            torch.cuda.synchronize()
+            t_pack = time.time() - t0
+            old_env = os.environ.get("KVT_MAP_FUSED")
+            os.environ["KVT_MAP_FUSED"] = "1"
+            try:
+                torch.cuda.reset_peak_memory_stats()
+                base_mem = torch.cuda.memory_allocated()
+                tf = timed(lambda: bridge_cache(m.A, m.B, art, src, bridge="mapped", source_rope=m.srope,
+                                                target_rope=m.trope))
+                peak_gb = (torch.cuda.max_memory_allocated() - base_mem) / 1e9
+            finally:
+                if old_env is None:
+                    os.environ.pop("KVT_MAP_FUSED", None)
+                else:
+                    os.environ["KVT_MAP_FUSED"] = old_env
             rows.append({"map": name, "params_B": n_par / 1e9, "gflop_per_tok": 2 * n_par / 1e9,
-                         "ms_per_1k": 1000 * t / args.tokens * 1000, "ms_per_1k_packed": 1000 * tp / args.tokens * 1000})
-            del art
+                         "ms_per_1k": 1000 * t / args.tokens * 1000, "ms_per_1k_packed": 1000 * tp / args.tokens * 1000,
+                         "ms_per_1k_fused": 1000 * tf / args.tokens * 1000,
+                         "fused_mode": packed.mode if isinstance(packed, FusedLinearMapper) else f"not fused: {packed}",
+                         "fused_pack_s": round(t_pack, 3), "fused_peak_extra_GB": round(peak_gb, 2),
+                         "fused_weights_GB": round(packed.resident_bytes / 1e9, 2)
+                         if isinstance(packed, FusedLinearMapper) else None})
+            print(json.dumps(rows[-1]), flush=True)
+            del art, packed
+            clear_fused_cache()
             torch.cuda.empty_cache()
     out = {"tokens": args.tokens, "ms_per_1k_prefill_1.7B": 1000 * tA / args.tokens * 1000,
            "ms_per_1k_prefill_8B": 1000 * tB / args.tokens * 1000, "maps": rows}
     for r in rows:
         r["share_of_8B_prefill_time"] = r["ms_per_1k"] / out["ms_per_1k_prefill_8B"]
         r["share_of_8B_prefill_time_packed"] = r["ms_per_1k_packed"] / out["ms_per_1k_prefill_8B"]
+        r["share_of_8B_prefill_time_fused"] = r["ms_per_1k_fused"] / out["ms_per_1k_prefill_8B"]
         r["share_of_8B_prefill_flops"] = r["gflop_per_tok"] / 16.0
     print(json.dumps(out, indent=1))
     R3.mkdir(parents=True, exist_ok=True)
-    (R3 / f"maptime_{args.tokens}.json").write_text(json.dumps(out, indent=1))
+    (R3 / f"maptime_{args.tokens}{args.suffix}.json").write_text(json.dumps(out, indent=1))
+
+
+def fusedcheck(args: argparse.Namespace) -> None:
+    """Fused map apply (kvt/map_fused.py, KVT_MAP_FUSED=1) vs the per-head eval path, both through
+    kvt.arm.bridge_cache (bf16) on the first --n tf items of each --benches: per map and context, the max over layers of
+    the K / V max-abs error and relative Frobenius error ||fused - old|| / ||old|| (keys with B's RoPE, as cached), and
+    8B teacher-forced on its own response (first --tokens rows): token KL(old || fused), top-1 agreement, and each
+    path's KL vs the native 8B teacher (KL(native || old), KL(native || fused))."""
+    import os
+
+    import torch
+
+    from kvt.arm import bridge_cache
+    from kvt.map_fused import FusedLinearMapper, clear_fused_cache, get_fused
+
+    m = Models(args.device)
+    dev = m.device
+    items = []
+    for bench in args.benches:
+        tis, _ = tf_items(m, bench, args.n)
+        items += [(bench, ti) for ti, _l, _it in tis[:args.n]]
+    old_env = os.environ.get("KVT_MAP_FUSED")
+
+    def bridged_with(art: Any, c: Any, flag: str) -> list:
+        os.environ["KVT_MAP_FUSED"] = flag
+        try:
+            return list(bridge_cache(m.A, m.B, art, c, bridge="mapped", source_rope=m.srope, target_rope=m.trope))
+        finally:
+            if old_env is None:
+                os.environ.pop("KVT_MAP_FUSED", None)
+            else:
+                os.environ["KVT_MAP_FUSED"] = old_env
+
+    teach = {}
+    for bench, ti in items:  # native 8B teacher rows (as tfx: full forward, use_cache=False)
+        ids = list(ti.ids)
+        cont = len(ids) - ti.split
+        t_n = min(ti.t_len, args.tokens)
+        with torch.inference_mode():
+            lg = m.B(input_ids=torch.tensor([ids], device=dev), use_cache=False, logits_to_keep=cont).logits[0]
+            teach[ti.id] = torch.log_softmax(lg[ti.q_len - 1:ti.q_len - 1 + t_n].float(), dim=-1)
+        del lg
+    out: dict[str, Any] = {"items": [(b, ti.id, ti.split, min(ti.t_len, args.tokens)) for b, ti in items], "maps": {}}
+    for spec in args.maps:
+        name, _, path = spec.partition("=")
+        art = _load(path, dev)
+        packed = get_fused(art, device=torch.device(dev), dtype=torch.bfloat16)
+        rec: dict[str, Any] = {"path": path, "mode": packed.mode if isinstance(packed, FusedLinearMapper)
+                               else f"not fused: {packed}", "per_item": []}
+        for bench, ti in items:
+            ids = list(ti.ids)
+            split, q_len = ti.split, ti.q_len
+            t_n = min(ti.t_len, args.tokens)
+            rows = slice(q_len - 1, q_len - 1 + t_n)
+            toks = torch.tensor(ids[split + q_len:split + q_len + t_n], device=dev)
+            with torch.inference_mode():
+                c = m.A(input_ids=torch.tensor([ids[:split]], device=dev), use_cache=True,
+                        logits_to_keep=1).past_key_values
+                po = bridged_with(art, c, "0")
+                pf = bridged_with(art, c, "1")
+                del c
+                err = {}
+                for kind, i in (("k", 0), ("v", 1)):
+                    mx = rel = rmax = 0.0
+                    for lo, lf in zip(po, pf):
+                        a, b = lo[i].float(), lf[i].float()
+                        d = (b - a)
+                        mx = max(mx, float(d.abs().max()))
+                        rmax = max(rmax, float(d.abs().max() / a.abs().max().clamp_min(1e-30)))
+                        rel = max(rel, float(d.norm() / a.norm().clamp_min(1e-30)))
+                    err[f"{kind}_max_abs"], err[f"{kind}_max_abs_over_max"], err[f"{kind}_rel_fro"] = mx, rmax, rel
+                lo_, _, _ = run_tail(m.B, ids[split:], po)
+                lf_, _, _ = run_tail(m.B, ids[split:], pf)
+                del po, pf
+                o_lp = torch.log_softmax(lo_[rows].float(), dim=-1)
+                tm = token_metrics(o_lp, lf_[rows], toks)
+                kn_o = token_metrics(teach[ti.id], lo_[rows], toks)["kl"]
+                kn_f = token_metrics(teach[ti.id], lf_[rows], toks)["kl"]
+                del lo_, lf_, o_lp
+            r = {"bench": bench, "id": ti.id, "T": split, "t": t_n, **err,
+                 "kl_old_fused_mean": float(tm["kl"].mean()), "kl_old_fused_max": float(tm["kl"].max()),
+                 "top1_agree": float(tm["top1"].float().mean()),
+                 "kl_native_old": float(kn_o.mean()), "kl_native_fused": float(kn_f.mean())}
+            rec["per_item"].append(r)
+            print(f"[fusedcheck] {name} {bench} {ti.id} T={split} t={t_n}: " + " ".join(
+                f"{k} {v:.3g}" for k, v in r.items() if isinstance(v, float)), flush=True)
+            torch.cuda.empty_cache()
+        pi = rec["per_item"]
+        rec["summary"] = {k: max(x[k] for x in pi) for k in ("k_max_abs", "v_max_abs", "k_rel_fro", "v_rel_fro",
+                                                              "k_max_abs_over_max", "v_max_abs_over_max",
+                                                              "kl_old_fused_mean", "kl_old_fused_max")}
+        rec["summary"]["kl_old_fused_tokmean"] = sum(x["kl_old_fused_mean"] * x["t"] for x in pi) / sum(
+            x["t"] for x in pi)
+        rec["summary"]["top1_agree_min"] = min(x["top1_agree"] for x in pi)
+        rec["summary"]["kl_native_old_mean"] = sum(x["kl_native_old"] for x in pi) / len(pi)
+        rec["summary"]["kl_native_fused_mean"] = sum(x["kl_native_fused"] for x in pi) / len(pi)
+        out["maps"][name] = rec
+        print(f"[fusedcheck] {name} SUMMARY {json.dumps(rec['summary'])}", flush=True)
+        del art, packed
+        clear_fused_cache()
+        torch.cuda.empty_cache()
+    R3.mkdir(parents=True, exist_ok=True)
+    (R3 / "fusedcheck.json").write_text(json.dumps(out, indent=1))
 
 
 # ============================================================================================ CLI
@@ -739,6 +877,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--maps", nargs="+", required=True, help="name=path")
     p.add_argument("--tokens", type=int, default=8192)
     p.add_argument("--reps", type=int, default=5)
+    p.add_argument("--suffix", default="", help="output file maptime_<tokens><suffix>.json")
+    p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("fusedcheck")
+    p.add_argument("--maps", nargs="+", required=True, help="name=path")
+    p.add_argument("--benches", nargs="+", default=["zebralogic", "deveval"])
+    p.add_argument("--n", type=int, default=2, help="items per bench")
+    p.add_argument("--tokens", type=int, default=512, help="teacher-forced response rows per item")
     p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("proxy")
     p.add_argument("names", nargs="+")
@@ -751,6 +896,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.mode == "maptime":
         maptime(args)
+    elif args.mode == "fusedcheck":
+        fusedcheck(args)
     elif args.mode == "proxy":
         proxy(args)
     elif args.mode == "tfx":

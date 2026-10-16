@@ -622,6 +622,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             settings["key_renorm"] = True
         if cfg and os.environ.get("KVT_MAP_FP32") == "1":  # diagnostic: map applied in fp32 (kvt.arm.bridge_cache)
             settings["map_fp32"] = True
+        if cfg and os.environ.get("KVT_MAP_FUSED") == "1":  # fused map apply (kvt/map_fused.py): own result set
+            settings["map_fused"] = True
         artifact = None
         if cfg and cfg.startswith("file:"):  # a mapper file from the reasoning store (kvt/reason_distill.py)
             fpath = reason_mapper_path(cfg[len("file:"):])

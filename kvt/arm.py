@@ -18,7 +18,8 @@ from typing import Any, Literal
 from .cache_adapter import to_legacy_cache
 from .decode import _torch, decode_boundary, model_device
 from .device import cache_to_device, source_cache_rope_for_device
-from .mapper import map_source_cache_to_target_cache, nearest_layer_copy
+from .map_fused import map_cache
+from .mapper import nearest_layer_copy
 
 Bridge = Literal["mapped", "direct"]
 
@@ -113,7 +114,9 @@ def bridge_cache(
             source_device=str(source_device),
             target_device=str(target_device),
         )
-        mapped = map_source_cache_to_target_cache(
+        # KVT_MAP_FUSED=1: the fused apply (kvt/map_fused.py, same function up to bf16 GEMM rounding); default the
+        # per-head kvt.mapper.map_source_cache_to_target_cache
+        mapped = map_cache(
             source, artifact, positions=positions,
             source_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
         )
