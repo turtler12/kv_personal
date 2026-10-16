@@ -83,50 +83,69 @@ skip condition was NOT met and the arm ran. Arm-2's early stop freed the slot.
 Config `sweeps/1016_7b_nu4_steps480.json` (rc-3be7d9909016, store `kv-n1280-L1k-st480-909fb157`),
 same ν4 base cache; only knob = steps 160→480 (same lr 3e-4).
 
-RESULTS_PENDING_ARM3
+| arm | held-out distill KL (best@step/stop) | QuALITY | ContractNLI | verdict |
+|---|---|---|---|---|
+| ν4 champion (160 steps) | .2020 (160/160) | .680 | .687 | reference |
+| **ν4 steps480 (this arm)** | **.2062 (340; early stop @360)** | **.613** | **.540** | **worse — champion is NOT undertrained** |
+
+Mapper digest `d488c4c46e9c` (calib `b002c85cc880`). Counter-intuitively the longer run's
+early-stop KL (.2062) never beat the champion's 160-step final (.2020) — the 480-step
+schedule's longer warmup (5% of 480 = 24 steps) plus checkpoint-selection noise landed it
+in a slightly different basin — and the evals collapsed well beyond that small KL gap
+(−.067 QuALITY, −.147 ContractNLI). This exactly reproduces the 14B precedent
+(r64+s480: KL .2375→.2233 yet evals .720/.660→.640/.500): longer FineWeb distillation
+drifts the mapper away from eval quality even when held-out FineWeb KL stays flat-to-better.
+The champion's rising-at-cap KL curve was a red herring; steps=160 is a feature, not a
+budget limitation. Line closed.
 
 ## Per-bench best-arm frontier across ALL campaign arms (7B/14B/32B sources + natives)
 
 ContractNLI is where small-source transfer shines; QuALITY rewards the anchor lever.
-Best arms per bench, all rounds (sources: the two sweep REPORTs + round-1 ledger +
-round-1/2 raw JSONs in `raw/`):
+Best arms per bench, all rounds (sources: the two sweep REPORTs, round-1 ledger,
+round-1/2 raw JSONs in `raw/`, and the peer ROUND2-{14B,32B,BANDWARP}.md reports as of
+05:10Z).
 
 ### QuALITY (72B native .880, floor .456)
 
 | rank | arm | acc | notes |
 |---|---|---|---|
-| 1 | 14B r64 + anchor1024 | **.767** | campaign best (W5); ~3× faster than native |
-| 2 | 7B ν4 + sink1 + anchor1024 | .760 | this round; 1.8× TTFT; best 7B |
-| 3 | 7B ν4 + anchor1024 | .753 | W1 |
-| 4 | 14B native | .807* | (*reference: above all transfer arms) |
-| — | 7B ν4 + anchor4096 | .833 | saturation point; TTFT already 0.88× native (dominated unless A-prefill sunk) |
+| 1 | 14B r64 + anchor1024 | **.767** | round-2 grid confirms m=1024 optimum |
+| 2 | 7B ν4 + sink1 + anchor1024 | .760 | best 7B; 1.8× TTFT vs native B |
+| 3 | 32B r64_s480 + anchor1024 | .753 | new 32B line (W-32B round 2) |
+| 3= | 7B ν4 + anchor1024 | .753 | W1 |
+| — | 14B native | .807 | reference: above all transfer arms |
+| — | 7B ν4 + anchor4096 | .833 | saturation point; TTFT 0.88× native (dominated unless A-prefill sunk) |
 
 ### ContractNLI (72B native .767, floor .468)
 
 | rank | arm | acc | notes |
 |---|---|---|---|
-| 1 | 7B ν4 + sink1 + anchor1024 | **.720** | this round (CI spans 0 vs .687) |
-| 1= | 7B rank64 alone | .720 | round 1; QuALITY only .627 though |
-| 3 | 14B r64 + anchor1024 | .713 | W5 |
-| 4 | 7B ν4 champion | .687 | beats 7B native (.507) by +.18 |
-| 5 | 14B native | .680 | transfer arms BEAT 14B native here |
+| 1 | 32B r64_s480 + anchor1024 | **.747** | campaign best CNLI (W-32B round 2) |
+| 2 | 14B r64 + sink1 + anchor1024 | .733 | sink1 helps CNLI on 14B too (QuALITY −.040 though) |
+| 3 | 7B ν4 + sink1 + anchor1024 | .720 | best 7B (CI spans 0 vs .687) |
+| 3= | 7B rank64 alone | .720 | round 1; QuALITY only .627 though |
+| 5 | 14B r64 + anchor1024 | .713 | W5 |
+| 6 | 7B ν4 champion | .687 | beats 7B native (.507) by +.18 |
+| 7 | 14B native | .680 | transfer arms BEAT 14B native here |
 
-Cross-bench reading: **no single mapper wins both benches**; the per-task frontier is
-7B-heavy on ContractNLI (clause extraction transfers through the mapped cache; even 7B
-rank64 alone matches everything else) and 14B-heavy on QuALITY (long-narrative needs
-either a stronger source or a large native recompute window). The best *single deployable
-7B arm* is ν4 + sink1 + anchor1024 at **.760/.720** — the first 7B arm to clear .70 on
-both benches, at ~1.8× native-B TTFT. 32B line: v0 .580/.667 (r64 pending on W-32B's slot
-at write time).
+Cross-bench reading: **sink1 + anchor1024 is a cross-source ContractNLI lever** (7B +.040,
+14B +.020 over anchor alone) while QuALITY response is source-dependent (7B +.007,
+14B −.040). No single arm wins both benches outright, but the per-source combined bests are
+now: 7B .760/.720, 14B .767/.713 (or .727/.733 with sink1), 32B .753/.747. The best
+*single deployable 7B arm* is ν4 + sink1 + anchor1024 at **.760/.720** — the first 7B arm
+to clear .70 on both benches, at ~1.8× native-B TTFT and the cheapest source model of the
+three. Every round-2 7B *training* arm (r64 lr fix, steps480, free-set warp, band warp) is
+negative: for the 7B source, all remaining progress this campaign came from inference-time
+levers on the frozen ν4 champion.
 
 ## Artifacts
 
-- Configs: `sweeps/1016_7b_nu4_r64_s640_lr15.json` (run), `sweeps/1016_7b_nu4_steps480.json`
-  (committed, unrun; see Arm 3).
+- Configs: `sweeps/1016_7b_nu4_r64_s640_lr15.json`, `sweeps/1016_7b_nu4_steps480.json` (both run).
 - Raw: `raw/anchor-q25-7B-q25-72B-{quality,contractnli}_d50q10-m{512,768,1536}.json` (new),
   m1024 gate reruns (identical accs, kept on nipun), `raw/anchor-q25-7B-q25-72B-contractnli_d50q10-m1024-sink1.json`,
-  `raw/w7_eval_1016_7b_nu4_r64_s640_lr15.json`, `raw/w7-paired-deltas.json`,
-  `raw/w7_fit_1016_7b_nu4_r64_s640_lr15.log` (full 640-step KL curve).
+  `raw/w7_eval_1016_7b_nu4_r64_s640_lr15.json`, `raw/w7_eval_1016_7b_nu4_steps480.json`,
+  `raw/w7-paired-deltas.json`, `raw/w7_fit_1016_7b_nu4_r64_s640_lr15.log` and
+  `raw/w7_fit_1016_7b_nu4_steps480.log` (full KL curves).
 - Paired-delta methodology identical to W1 (whole-document bootstrap, 2000 resamples,
   baseline per-item rows ported from hannah's transfer cache, seed 0).
 - Host hygiene: all W7 jobs ran in `~/kv_m1015`; `~/kv_cache` (medha-72b + W2's
