@@ -88,6 +88,29 @@ the dominance bar.
 - 32B natives ran sharded (`KVT_SHARD="q25-32B=cuda:0,1"`); no timing measured on W-D hosts.
 - hannah n=300 7B run had 3 failed shard workers (parent recomputed; accuracy unaffected).
 
+## W-C's 3B line, paired stats at max n (raw `raw/dominance-3b.json`)
+
+| arm | vs native | QuALITY Δ | CNLI Δ | POOLED Δ | CI | P(>) | TTFT verdict |
+|---|---|---|---|---|---|---|---|
+| 3B ν4+anc128 (n=500!) | **7B (target)** | −.066 | **+.114** | +.024 | [−.007,+.054] | **.94** | 1377 < 1453ms ✓ |
+| 3B ν4+sink1+anc1k (n=300) | 7B | +.003 | **+.153** | **+.078** | [+.042,+.113] | **1.000** | 2144 > 1453ms ✗ |
+| 3B ν4+anc128 (n=500) | 3B (own source) | −.018 | **+.328** | +.155 | [+.122,+.188] | 1.000 | — |
+| 3B ν4+sink1+anc1k (n=300) | 14B | −.107 | −.033 | −.070 | [−.113,−.028] | .000 | — |
+
+- **Closest to true dominance in the whole campaign: 3B ν4+anc128 vs 7B native** — faster
+  (1377 vs 1453ms, measured) AND pooled quality +.024 with P(transfer>native)=.94 at n=500
+  (the full eval; no more rows exist to tighten this). It misses the pre-registered CI>0
+  bar: the CI straddles zero ([−.007,+.054]) because QuALITY is significantly NEGATIVE
+  (−.066) while CNLI is hugely positive (+.114) — a split decision, not uniform dominance.
+  Claimable as: "matches-or-beats 7B native (P=.94) while strictly faster, with a
+  significant CNLI win and a significant QuALITY loss."
+- 3B ν4+sink1+anc1k vs 7B native is a **CI-grade pooled quality win** (+.078, CI
+  [+.042,+.113]) but at 2144ms it is slower than the 7B's 1453ms — a quality-per-latency
+  frontier point (5.7× faster than 72B), not dominance.
+- vs own source the CNLI result is spectacular: the 3B source itself scores .308 (below
+  chance) while its mapped cache in 72B scores .636–.667 — the transfer extracts context
+  information the source cannot use.
+
 ## What would change the verdict
 
 W-A's anchor-aware arms (or any new arm) can be scored against this exact harness in minutes
