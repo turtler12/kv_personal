@@ -67,7 +67,8 @@ CORPORA = {
     "longalign": {"repo": "zai-org/LongAlign-10k", "rev": "12f17c4baff1001f0d44c4f8feab09ee2ee8c6dc",
                   "files": ("long",), "format": "messages", "sampling": "shuffle"},
     # local, prompts only (policy responses); rev = sha256 of the built jsonl (kvt.generic_data.build_selfstudy)
-    "generic-selfstudy": {"repo": "kvt.generic_data", "rev": "unbuilt", "files": (), "format": "selfstudy",
+    "generic-selfstudy": {"repo": "kvt.generic_data", "rev": "41ee9cde6b78c5468a61a9105e921114232ca6cd743aa39f24a82299dca69cb4",
+                          "files": (), "format": "selfstudy",
                           "sampling": "local"},
 }
 
