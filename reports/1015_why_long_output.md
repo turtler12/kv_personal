@@ -606,3 +606,34 @@ uses the 1-pass (160-step) budget, which did not converge for R1. R2 (rc-3ba4 at
 sets the budget: its held-out curve is read for where it plateaus. **If R2 beats rc-3ba4 on the proxies (TF F clearly
 lower on ZebraLogic 50 or DevEval 100, CI-separated), R1 and the best G2 arm are re-run at R2's converged budget before
 any capacity or data conclusion is drawn.** If R2 ties, the 160-step comparisons stand.
+
+### 9.5 Is a larger / more expressive LINEAR generic map possible? Capacity ceilings first (in-sample, diagnostic)
+
+Tool `tools/why_scale.py`: one streamed fp64 sufficient-statistics pass over both models' content caches (all 28 source
+× 36 target layers, all KV heads), from which every rung is solved (uncentered, λ .01, as the ridge_distill base).
+Exactness: on rc-3ba4's 200 × 32k base docs the k2 rung equals the stored rc-3ba4 / a11b base **to 0.0 max relative
+weight difference**. Rungs: `k<ν>` = the relative-depth base with ν source layers (ν = 2 is every current map; k28 =
+all 28 layers, 28,672 features per target head); `ph<ν>` = per-head (target head h sees only source head h). The current
+base is all-heads-as-features.
+
+**In-sample ceiling on code** (fit on all 500 DevEval eval contexts, 0.90M rows at stride 1; centred R² on the first 100
+of those same items; diagnostic only, never a candidate):
+
+| map | K R² | V R² |
+|---|---|---|
+| generic base (FineWeb, rc-3ba4's) | .402 | .183 |
+| task base (other DevEval-repo docs) | .664 | .499 |
+| in-sample k1 | .646 | .476 |
+| in-sample k2 (= the oracle base, a1) | .694 | .542 |
+| in-sample k4 | .731 | .596 |
+| in-sample k8 | .764 | .645 |
+| **in-sample k28 (all source layers)** | **.810** | **.719** |
+| in-sample ph2 / ph28 (per-head) | .511 / .705 | .290 / .552 |
+
+* Capacity (more source layers) helps monotonically: +.12 K / +.18 V from ν 2 → 28. But even 28 layers × all heads,
+  fit on the very contexts scored, stays below the ~.85–.9 R² where F gets good (a2). A per-token linear map from 1.7B's
+  cache cannot reconstruct 8B's code K/V to cliff level, even with unlimited in-domain data. In-sample R² with 28.7k
+  features is optimistic, so this is an upper bound.
+* Cross-head mixing is essential (per-head maps lose .18 K at ν 2).
+* Readout pending: TF F of the in-sample k2/k8/k28 maps on DevEval 100 (does .81/.72 buy a usable F?), the same
+  ceilings on ZebraLogic, and the generic-data scaling ladder (0.65M → 6.5M → 65M tokens × the same rungs).
