@@ -149,3 +149,18 @@ def test_real_tokenizer_matches_qwen3_thinking_output_format():
     j = ids.index(end_think)
     assert tok.decode(ids[j + 1:j + 2]) == "\n\n" and ids[-1] == im_end
     assert tok.decode(ids) == text + "<|im_end|>"
+
+
+def test_visible_mode_split_and_judge():
+    tok, it = FakeTok(), _item()
+    rb = G.bench_of("quality")
+    content = "Step 1: the text says y.\nStep 2: so B.\n\n**Answer: B**\n"
+    assert G.split_visible(content, rb) == ("Step 1: the text says y.\nStep 2: so B.", "**Answer: B**")
+    assert G.split_visible("Reasoning.\nAnswer: B\nHope this helps.", rb) == ("", "")  # last line not an answer
+    raw = _raw("it1", 0, reasoning="**Analyzing** summary (never used)", content=content, mode="visible")
+    c = G.judge(tok, it, raw, 100, rb)
+    assert c["reasoning_source"] == "visible" and c["keeper_ok"]
+    assert c["text"] == "<think>\nStep 1: the text says y.\nStep 2: so B.\n</think>\n\n**Answer: B**"
+    bad = G.judge(tok, it, _raw("it1", 1, content="Answer: B", mode="visible"), 100, rb)  # no reasoning lines
+    assert not bad["finished"]
+    assert G.VISIBLE_INSTRUCTION.startswith("\n\n") and '"Answer: X"' in G.VISIBLE_INSTRUCTION

@@ -1,12 +1,16 @@
 """1015 "fine-tune on gold answers" for the six thinking-on benches: GOLD-QUALITY REASONING targets (kind ``bigqwen``).
 
-These benches have gold LABELS but no gold reasoning. A much bigger open-weight Qwen (via OpenRouter; the network
+These benches have gold LABELS but no gold reasoning. A frontier teacher (via OpenRouter; 1015 decision: Gemini 3 Flash, VISIBLE mode; the network
 runner is ``tools/ft1015/or_traces.py``) answers each task-train item of ``kvt.taskdata.task_items(bench, "train")``
 (= the task map's train ids) and rejection sampling keeps one trace per item:
 
 * prompt = EXACTLY the eval's thinking-on user turn (:func:`user_text`; the student's prompt ids are
   ``kvt.reason.build_ids(tok, item, thinking=True)``, so the teacher reads the same text and answer-format instruction);
-* sampling = Qwen3 thinking defaults (``kvt.reason.SAMPLING``: t .6, top-p .95, top-k 20); output cap = the student's
+  VISIBLE mode (the 1015 teacher, Gemini 3 Flash: no raw thoughts) appends :data:`VISIBLE_INSTRUCTION` for the teacher
+  only, sets thinking to the minimum and splits the VISIBLE response (:func:`split_visible`): reasoning = all lines
+  before the last, answer = the last line (must parse as the eval's ``Answer: X``);
+* sampling = recorded per row (Qwen3 thinking defaults t .6 / top-p .95 / top-k 20 where supported; Gemini: t 1.0 /
+  top-p .95, no top-k); output cap = the student's
   thinking-on eval budget for that prompt (:func:`budget`: the out-of-budget retry, min(8,192, 32,768 - prompt));
 * up to 4 samples per item: :data:`FIRST_SAMPLES` first, :data:`EXTRA_SAMPLES` more only for items without a keeper;
 * keeper = the SHORTEST sample that (i) finished (the API reports a stop, reasoning and answer both non-empty),
@@ -75,9 +79,29 @@ def bench_of(bench: str) -> Any:
 
 
 # ------------------------------------------------------------------------------------------------ target text / ids
-def split_response(raw: dict) -> tuple[str, str, str]:
+# VISIBLE mode (Gemini: the API exposes only thought SUMMARIES, so the thought field is never used; thinking is set to
+# the minimum and the model writes its reasoning in the answer). Appended to the eval prompt for the TEACHER only; the
+# student trains on the eval prompt alone.
+VISIBLE_INSTRUCTION = ("\n\nWrite out your complete step-by-step reasoning first. Then end your response with one final "
+                       'line of the form "Answer: X" (X = the letter of the correct option) and nothing after it.')
+
+
+def split_visible(content: str, bench: Any) -> tuple[str, str]:
+    """(reasoning, answer) of a visible-reasoning response: answer = the LAST non-empty line, which must parse under
+    the bench's own extractor; reasoning = everything before it. ("", "") when the last line is not an answer."""
+    lines = (content or "").rstrip().split("\n")
+    if not lines or bench.extract(lines[-1]) is None:
+        return "", ""
+    return "\n".join(lines[:-1]).strip(), lines[-1].strip()
+
+
+def split_response(raw: dict, bench: Any = None) -> tuple[str, str, str]:
     """(reasoning, answer, source) of one API response row. source = "field" (the API's reasoning field) or "inline"
-    (the provider left ``<think>...</think>`` in the content) or "none"."""
+    (the provider left ``<think>...</think>`` in the content) or "none"; "visible" rows (VISIBLE mode) split the content
+    with :func:`split_visible` and never read the reasoning field."""
+    if raw.get("mode") == "visible":
+        r, a = split_visible(raw.get("content") or "", bench)
+        return r, a, "visible"
     reasoning = (raw.get("reasoning") or "").strip()
     content = raw.get("content") or ""
     if reasoning:
@@ -104,7 +128,7 @@ def judge(tok: Any, item: Any, raw: dict, n_prompt: int, bench: Any = None) -> d
     from .reason import final_part
 
     bench = bench or bench_of(item.meta.get("bench", "") if isinstance(item.meta, dict) else "")
-    reasoning, answer, src = split_response(raw)
+    reasoning, answer, src = split_response(raw, bench)
     api_stop = raw.get("finish_reason") == "stop" and not raw.get("error")
     finished = bool(api_stop and reasoning and answer)
     text = target_text(reasoning, answer) if finished else ""

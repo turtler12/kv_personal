@@ -70,12 +70,25 @@ class Ledger:
             return self.total
 
 
+def sampling_of(a: argparse.Namespace) -> dict:
+    """The sampling sent: Qwen3 thinking defaults (kvt.reason.SAMPLING) unless overridden; --no-top-k drops top_k
+    (providers without it, e.g. Gemini)."""
+    smp = {"temperature": a.temperature if a.temperature is not None else SAMPLING["temperature"],
+           "top_p": a.top_p if a.top_p is not None else SAMPLING["top_p"]}
+    if not a.no_top_k:
+        smp["top_k"] = SAMPLING["top_k"]
+    return smp
+
+
 def request_body(a: argparse.Namespace, text: str, max_tokens: int, item_id: str, sample: int) -> dict:
+    if a.mode == "visible":
+        text = text + G.VISIBLE_INSTRUCTION
     body = {"model": a.model, "messages": [{"role": "user", "content": text}], "max_tokens": max_tokens,
-            "temperature": SAMPLING["temperature"], "top_p": SAMPLING["top_p"], "top_k": SAMPLING["top_k"],
-            "include_reasoning": True, "usage": {"include": True}}
+            **sampling_of(a), "include_reasoning": True, "usage": {"include": True}}
     if a.reasoning_enabled:
         body["reasoning"] = {"enabled": True}
+    if a.reasoning_effort:
+        body["reasoning"] = {"effort": a.reasoning_effort}
     if a.provider:
         body["provider"] = {"order": a.provider.split(","), "allow_fallbacks": False, "require_parameters": True}
     if a.seed:
@@ -137,6 +150,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--reasoning-enabled", action="store_true", help="also send reasoning: {enabled: true}")
     ap.add_argument("--price-in", type=float, required=True, help="USD per prompt token (fallback when usage.cost is absent)")
     ap.add_argument("--price-out", type=float, required=True, help="USD per completion token (fallback)")
+    ap.add_argument("--mode", choices=("field", "visible"), default="field",
+                    help="field = the API's reasoning field is the <think> text; visible = kvt.gold_traces VISIBLE mode")
+    ap.add_argument("--reasoning-effort", default=None, help="OpenRouter reasoning.effort (e.g. minimal)")
+    ap.add_argument("--temperature", type=float, default=None)
+    ap.add_argument("--top-p", type=float, default=None)
+    ap.add_argument("--no-top-k", action="store_true")
+    ap.add_argument("--max-tokens-extra", type=int, default=0, help="added to the API max_tokens (hidden thinking)")
     ap.add_argument("--max-attempts", type=int, default=6)
     ap.add_argument("--backoff", type=float, default=5.0)
     ap.add_argument("--read-timeout", type=float, default=1800.0)
@@ -189,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
                 if nxt is None:
                     return False
                 i, s = nxt
-                mt = int(a.max_tokens_factor * G.budget(n_prompt[i])) + 16
+                mt = int(a.max_tokens_factor * G.budget(n_prompt[i])) + 16 + a.max_tokens_extra
                 body = request_body(a, G.user_text(by_id[i]), mt, i, s)
                 fut = ex.submit(call, sess, key, body, a)
                 fut.meta = (i, s, mt, time.time())
@@ -205,7 +225,8 @@ def main(argv: list[str] | None = None) -> int:
                     i, s, mt, t0 = fut.meta
                     res = fut.result()
                     row = {"id": i, "sample": s, "bench": a.bench, "model_requested": a.model,
-                           "provider_requested": a.provider, "sampling": dict(SAMPLING), "max_tokens": mt,
+                           "provider_requested": a.provider, "sampling": sampling_of(a), "max_tokens": mt,
+                           "mode": a.mode, "reasoning_effort": a.reasoning_effort,
                            "student_prompt_tokens": n_prompt[i], "student_budget": G.budget(n_prompt[i]),
                            "t": time.strftime("%Y-%m-%d %H:%M:%S"), **res}
                     u = res.get("usage") or {}
