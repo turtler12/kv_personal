@@ -1,4 +1,4 @@
-"""Off-policy stage-2 responses for the generic self-study prompts (arm G2n8-r1): the EXACT 1,380 rows of
+"""Off-policy stage-2 responses for the generic self-study prompts (arm G2n8-dsv4 (deepseek/deepseek-v4-pro-0813; an R1-0528 run was stopped after 42 rows, unused)): the EXACT 1,380 rows of
 generic-selfstudy v1 answered by an external reasoning model via OpenRouter, packaged as a ``localtext`` corpus
 (kvt/reasoning_corpus.py; continuation_source "next": the row's response is the supervised span).
 
@@ -14,9 +14,9 @@ The OpenRouter key is read from $OPENROUTER_API_KEY or /root/.openrouter_key (to
 printed, logged or written. Raw replies (+ usage / cost / provider) go to --raw-dir, one json per row; resumable.
 
     python tools/selfstudy_teacher.py models --match deepseek
-    python tools/selfstudy_teacher.py probe --model deepseek/deepseek-r1-0528
-    python tools/selfstudy_teacher.py generate --model deepseek/deepseek-r1-0528 --raw-dir /root/r4/data/r1_raw --workers 8
-    python tools/selfstudy_teacher.py package --raw-dir /root/r4/data/r1_raw --name generic-selfstudy-r1
+    python tools/selfstudy_teacher.py probe --model deepseek/deepseek-v4-pro-0813
+    python tools/selfstudy_teacher.py generate --model deepseek/deepseek-v4-pro-0813 --raw-dir /root/r4/data/dsv4pro_raw --workers 8
+    python tools/selfstudy_teacher.py package --raw-dir /root/r4/data/dsv4pro_raw --name generic-selfstudy-dsv4pro
 """
 
 from __future__ import annotations
