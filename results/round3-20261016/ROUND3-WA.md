@@ -99,8 +99,12 @@ measured TTFT ≤ 3267ms.
 
 n=300 extensions (row caches on deepseek + `raw/wd_*.json`): 14B r64+win1024 .797/.703;
 32B r64_s480+win1024 .750/.730; 7B champion sink1+win1024 .780/.673; 14B/72B natives cached at
-n=300 (.830/.700 and .880/.767-class). Generalization benches (bamboo_paperqa_16k +
-longhealth_test on the 7B champion) launched. Champion manifest row was missing on deepseek
+n=300 (.830/.700 and .880/.767-class). Generalization (7B champion arm,
+`raw/wd_7b_champion_generalization.json`): bamboo_paperqa_16k .810 (n=84; A→A .821, B→B .869 —
+transfer ≈ source, near-native) but longhealth_test .550 (n=200; A→A .800, B→B .860 — transfer
+far BELOW even the 7B source). The champion's 2-bench story does not generalize to longhealth;
+the bridged cache loses something that bench needs (per-patient numeric detail?) that even the
+source model retains. Champion manifest row was missing on deepseek
 (file present, record absent — the round-2 stale-config failure mode again); merged with digest
 verification (`0c871984`).
 
