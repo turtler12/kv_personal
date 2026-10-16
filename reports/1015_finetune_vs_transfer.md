@@ -77,38 +77,40 @@ at controlled load (4 harness copies × 16 workers).
   reference check file reproduces the original scores exactly (112/112).
 - Harness copies: validated identical to the original under load.
 - TimeOut rates: 0–0.8% of samples per arm (table below).
-- A low-load re-test of TimeOut rows (`tools/ft1015/rescore_timeouts.py`) is pending.
+- Low-load re-test of every TimeOut row (`tools/ft1015/rescore_timeouts.py`, 4 workers): 128 rows in 68 files,
+  16 now pass. The final tables include the re-test.
 
 ## DevEval (500 items / 76 repos)
 
-### Main result
+### Main result (final; after the low-load TimeOut re-test: 16 of 128 TimeOut samples became passes)
 
-Rows are k = 4 unless marked k = 2. Δ columns are paired, with repo-clustered 95% CIs.
+Rows are k = 4 unless marked. Δ columns are paired, with repo-clustered 95% CIs.
 
 | arm | k | pass@1 [95% CI] | − A | − T | gap closed (arm−A)/(B−A) |
 |---|---|---|---|---|---|
-| A, 1.7B native | 4 | .251 [.214, .288] | — | −.056 [−.085, −.026] | — |
-| B, 8B native | 4 | .390 [.339, .440] | +.140 [+.109, +.170] | +.084 [+.058, +.112] | 100% |
-| **T**, task KVLingo map (seed 0; seed 1 pending) | 4 | **.306 [.258, .354]** | **+.056 [+.026, +.085]** | — | 40% [21%, 57%] |
-| T lr1e-4 / T lr1e-3 | 4 | .307 / .305 | +.057 / +.054 | +.001 / −.001 (ties) | 41% / 39% |
-| T-gold | 4 | .306 [.258, .355] | +.056 [+.029, +.082] | +.001 [−.018, +.020] | 40% |
-| T-ce | 2 | .285 [.247, .324] | +.035 [+.008, +.061] | −.021 [−.051, +.009] | 25% [6%, 43%] |
-| T-filt | — | pending | | | |
-| **F-KD oracle** (lr1e-5 ep2; best of 9) | 4 | **.259 [.219, .301]** | +.009 [−.011, +.027] | **−.047 [−.075, −.018]** | 6% [−9%, 18%] |
-| **F1 oracle** (lr5e-6 ep1; best of 9) | 2 | **.258 [.217, .301]** | +.007 [−.015, +.030] | **−.048 [−.082, −.013]** | 5% [−12%, 21%] |
-| **F1-aug oracle** (lr1e-5 ep3; best of 3) | 2 | **.260 [.214, .308]** | +.009 [−.018, +.037] | **−.046 [−.086, −.005]** | 7% [−13%, 27%] |
-| F3 (filtered 8B answers, lr5e-6) | — | pending | | | |
-| LoRA r3 / r32 (1013 KL recipe; H100 generations, seed 0 only) | 1 | .264 / .260 | +.013 / +.009 (ties) | −.042 / −.046 | |
+| A, 1.7B native | 4 | .251 [.214, .288] | — | −.057 [−.087, −.027] | — |
+| B, 8B native | 4 | .391 [.339, .440] | +.140 [+.109, +.171] | +.083 [+.057, +.111] | 100% |
+| **T**, task KVLingo map (training seed 0) | 4 | **.307 [.259, .356]** | **+.057 [+.027, +.087]** | — | 41% [22%, 57%] |
+| T, training seed 1 | 2 | .304 [.252, .355] | +.053 | −.004 [−.020, +.012] | 38% |
+| T lr1e-4 / T lr1e-3 | 4 | .309 / .308 | +.059 / +.058 | +.002 / +.001 (ties) | 42% / 41% |
+| T-gold | 4 | .306 [.258, .355] | +.056 | −.001 [−.020, +.018] | 40% |
+| T-ce | 4 | .284 [.246, .322] | +.034 [+.010, +.057] | −.024 [−.052, +.005] | 24% [8%, 40%] |
+| T-filt | 2 | .312 [.261, .363] | +.061 [+.028, +.094] | +.004 [−.012, +.021] | 44% |
+| **F-KD oracle** (lr1e-5 ep2; best of 9) | 4 | **.259 [.219, .301]** | +.009 [−.011, +.027] | **−.049 [−.077, −.020]** | 6% [−9%, 18%] |
+| **F1 oracle** (lr5e-6 ep1; best of 9) | 4 | **.256 [.216, .296]** | +.005 [−.016, +.026] | **−.052 [−.085, −.018]** | 4% |
+| **F1-aug oracle** (lr1e-5 ep3; best of 3) | 4 | **.254 [.208, .301]** | +.003 [−.025, +.030] | **−.054 [−.096, −.011]** | 2% |
+| **F3 oracle** (filtered 8B answers, lr5e-6 ep3; best of 3) | 2 | **.267 [.227, .308]** | +.017 [−.007, +.041] | **−.041 [−.076, −.005]** | 12% |
+| LoRA r3 / r32 (1013 KL recipe; H100 generations, seed 0 only) | 1 | .264 / .260 | ties with A | −.042 / −.046 | |
 
-Pre-registered comparisons (FT − transfer, margin ±.03):
+Pre-registered comparisons (FT − transfer, margin ±.03), all paired:
 
 | FT | transfer | FT − transfer [95% CI] | verdict |
 |---|---|---|---|
-| F-KD | T | −.047 [−.075, −.018] | **transfer better** |
-| F1 | T | −.048 [−.082, −.013] | **transfer better** |
-| F1-aug | T | −.046 [−.086, −.005] | **transfer better** |
-| F1 | T-ce | −.027 [−.055, +.002] | inconclusive (k = 2; T-ce seeds 3–4 pending) |
-| F1-aug | F1 (data contrast) | +.002 [−.029, +.035] | no gain from 9× data |
+| F-KD | T (same teacher, items, loss family) | −.049 [−.077, −.020] | **transfer better** |
+| F1 | T-ce (same gold, CE) | −.029 [−.053, −.004] | **transfer better** |
+| F3 | T-filt (same filtered answers) | −.045 [−.081, −.010] | **transfer better** |
+| F1 / F3 / F1-aug | T | −.052 / −.041 / −.054 | **transfer better** (all CIs < 0) |
+| F1-aug | F1 (data contrast) | −.002 [−.032, +.030] | no gain from 9× data |
 
 ### The FT baseline works; it does not generalise
 
@@ -151,8 +153,9 @@ Training held fixed vs F1 lr1e-5: full FT, CE on gold, eff. batch 8, seed 0, 3 e
 | F1-aug lr1e-5 (4,086 items) | .256 | .247 | .260 |
 
 Pre-registered reading:
-- F1-aug − T upper bound is below 0 (−.046 [−.086, −.005]): **transfer beats even 9×-data gold FT**.
-- F1-aug − F1 lower bound is not above 0: **FT is not data-limited** at this scale.
+- At k = 2, epoch 3 looked best (.260). Its k = 4 confirmation is **.254**.
+- F1-aug − T upper bound is below 0 (−.054 [−.096, −.011]): **transfer beats even 9×-data gold FT**.
+- F1-aug − F1 = −.002 [−.032, +.030], lower bound not above 0: **FT is not data-limited** at this scale.
 
 ### Where the edge comes from
 
@@ -161,11 +164,11 @@ the disjoint seeds 3–4, so there is no regression to the mean. T and F-KD use 
 
 | stratum | items | A | B | T | F-KD | F-KD − T [95% CI] | gap closed by T |
 |---|---|---|---|---|---|---|---|
-| B-only (8B passes, 1.7B fails) | 90 | .078 | .783 | .431 | .206 | **−.225 [−.316, −.131]** | 50% [38%, 62%] |
+| B-only (8B passes, 1.7B fails) | 90 | .078 | .783 | .433 | .206 | **−.228 [−.320, −.134]** | 50% [38%, 62%] |
 | A-only | 17 | .647 | .176 | .426 | .382 | −.044 (n = 17: not interpretable) | — |
 | both | 125 | .836 | .912 | .778 | .806 | +.028 [−.044, +.102] | — |
 | neither | 268 | .006 | .032 | .036 | .014 | −.022 [−.041, −.005] | — |
-| interaction, B-only − rest | 500 | | | | | −.217 [−.313, −.121] | |
+| interaction, B-only − rest | 500 | | | | | −.219 [−.315, −.122] | |
 
 - Prediction confirmed: FT − T < 0 on B-only items, with the CI excluding 0.
 - On the B-only items, T recovers half of the 8B's advantage and FT almost none.
@@ -176,22 +179,23 @@ appear in the shown context.
 
 | half | items | T − F-KD [95% CI] |
 |---|---|---|
-| high out-of-context | 227 | +.050 [+.010, +.091] |
-| low out-of-context | 273 | +.045 [+.002, +.089] |
-| interaction (high − low) | 500 | +.005 [−.058, +.067] |
+| high out-of-context | 227 | +.051 [+.011, +.093] |
+| low out-of-context | 273 | +.047 [+.004, +.090] |
+| interaction (high − low) | 500 | +.004 [−.059, +.067] |
 
 **Not supported.** T's edge is the same whether or not the needed names are visible in the context.
 
 ### Verdict (DevEval)
 
 **Why use the 8B's decode over fine-tuning the 1.7B?** On DevEval, every reasonable way of fine-tuning the 1.7B on the
-task leaves it tied with the untuned 1.7B on unseen repositories:
+task leaves it tied with the untuned 1.7B on unseen repositories (F3 at most +.017):
 - CE on gold;
 - KD on the 8B's own answers (the same teacher, data and loss family as the map);
+- CE on rejection-filtered 8B answers;
 - 9× more gold data;
 - the old LoRA controls.
 
-Each FT family's best config on eval sits about .047 below transfer, and the CIs exclude 0, even though the
+Each FT family's best config on eval sits .041–.054 below transfer, and the CIs exclude 0, even though the
 best-on-eval selection favours FT.
 
 The FT baseline is not broken:
@@ -208,19 +212,23 @@ prefill cost.
 ### Caveats
 
 - One task.
-- Latency was not measured: the GPUs were throttled and latency was parked. So "transfer is worth it" is shown for
+- Latency was not measured: the GPUs were throttled and the user parked it. So "transfer is worth it" is shown for
   accuracy only.
+- Cost profile: DevEval contexts are short (p50 ≈ 900 tokens) and outputs long (≈ 450 tokens). Transfer therefore runs
+  at close to 8B cost here, while plain 8B scores .391. Transfer's prefill saving matters most when inputs are long and
+  outputs short, which is exactly where it failed (QMSum, below).
 - The 4B reference is parked. Earlier, 4B native scored .356 (old scorer key), above T; this report does not compare
   against it.
 - Oracle selection favours FT: max over 9 (F-KD, F1) or 3 (F1-aug) configs at k = 2.
-- F1 / F1-aug / T-ce oracle rows are k = 2; their k = 4 follow-ups are queued.
+- F3, T-filt and T seed 1 are at k = 2. Everything else in the main table is at k = 4.
 - Single training seed for every FT config.
-- T has one finished training seed; seed 1 is pending.
+- T is reported from training seed 0 (k = 4). Seed 1 (k = 2) agrees (.304).
 - The synthetic F1-aug items come only from the train repos, with their own docstrings rather than DevEval-written
   requirements.
 - Dropped for GPU time: repo-CV selection, F2 LoRA r64, the second extra T seed, val pass@1 of the T lr sweep.
 
-**Pending:** T s1, T-filt, F3, the k = 4 follow-ups (F1 oracle, F1-aug ep3, T-ce), and the low-load TimeOut re-test.
+**Done:** T seed 1, T-filt, F3, the k = 4 follow-ups (F1 oracle, F1-aug ep3, T-ce), and the low-load TimeOut re-test.
+**Not done (dropped for GPU time):** repo-CV selection, F2, the second extra T seed, val pass@1 of the T lr sweep.
 
 <details><summary>Full FT grid (pass@1, k = 2 except F-KD lr1e-5 / 2e-5 at k = 4; Δ vs T)</summary>
 
@@ -246,6 +254,133 @@ Mean generated tokens: F1 / F1-aug ≈ 220, since the gold format has no explana
 
 </details>
 
-## QMSum
+## QMSum (274 queries / 34 meetings; key-fact recall, Gemini 2.5 Flash judge, frozen key facts)
 
-(pending; design: interaction test Δ_DevEval − Δ_QMSum, val-selected epochs)
+**Pre-registered hypothesis.** Transfer's edge over FT comes from capability that only the 8B has and that FT cannot
+instil on unseen groups. On summarisation, FT learns the transferable style, so T − F ≈ 0 on QMSum, while T − F =
++.047 on DevEval.
+- **Supported** if the interaction Δ_DevEval − Δ_QMSum (Δ = T − F\*) has its CI above 0 AND T − F\* on QMSum has its
+  upper bound below +.03.
+- **Falsified** if T − F\* on QMSum has its lower bound above 0.
+- Otherwise **inconclusive**.
+
+**Design.**
+- Arms: A, B, T (the 1013 task map rc-4b3e9ddea946), F-KD (lr1e-5), F1 (gold human references, lr5e-6).
+- Training: full FT on 1,280 train queries (178 meetings, disjoint from the test meetings), 3 epochs, eff. batch 16,
+  contexts up to 27k tokens untruncated.
+- Memory smoke on the 2 longest items: peak 84 GB (KD) / 67 GB.
+- **Epoch chosen on VAL**, not oracle: key-fact recall on the 100 val queries (13 meetings), k = 2, with val key facts
+  extracted once using the frozen eval prompt and judge.
+- F\* = the better of F-KD and F1 on val.
+- Test at k = 4.
+
+**Val selection** (recall, k = 2):
+
+| config | ep1 | ep2 | ep3 | words ep1/2/3 |
+|---|---|---|---|---|
+| F-KD lr1e-5 | **.369** | .346 | .348 | 76 / 74 / 74 |
+| F1 lr5e-6 | .243 | .283 | **.293** | 63 / 67 / 64 |
+
+F\* = F-KD ep1.
+
+**Test** (k = 4, CIs from a meeting-clustered bootstrap):
+
+| arm | recall [95% CI] | − A | − T | gap closed | words | ROUGE-L |
+|---|---|---|---|---|---|---|
+| A 1.7B | .329 [.292, .368] | — | −.002 [−.024, +.020] | — | 78.7 | .199 |
+| B 8B | .394 [.355, .430] | +.064 [+.036, +.094] | +.062 [+.039, +.085] | 100% | 72.0 | .202 |
+| T (rc-4b3e9ddea946) | .332 [.302, .363] | +.002 [−.020, +.024] | — | 3% [−46%, 30%] | 74.4 | .198 |
+| **F-KD ep1 (val-selected)** | **.350 [.312, .389]** | +.021 [+.001, +.040] | **+.019 [+.000, +.039]** | 32% | 75.5 | .206 |
+| F1 ep3 (val-selected) | .302 [.268, .334] | −.028 [−.056, −.000] | −.030 [−.055, −.007] | −43% | 60.3 | .253 |
+
+**Pre-registered test** (`tools/ft1015/interaction.py`; DevEval F\* = the F-KD oracle at k = 4, before the TimeOut
+re-test: T .306 vs .307 after it):
+
+| | Δ = T − F\* [95% CI] |
+|---|---|
+| DevEval | +.047 [+.018, +.075] |
+| QMSum | −.019 [−.039, −.000] |
+| **interaction Δ_DevEval − Δ_QMSum** | **+.066 [+.031, +.100]** |
+
+**SUPPORTED.**
+- On QMSum, F-KD vs T is a tie or a slight FT lead. The upper bound is −.000, so the lead is marginal.
+- The +.066 interaction is carried mostly by DevEval.
+- F-KD's recall edge is not length-driven: 75.5 vs 74.4 words.
+- F1 on human references writes shorter, more reference-like summaries (ROUGE-L .253), with lower recall.
+
+**Strata by per-item B − A tercile** (split on A/B seeds 1–2; A/B measured on seeds 3–4), T − F\*:
+
+| tercile | items | T − F\* |
+|---|---|---|
+| low | 62 | −.055 [−.091, −.016] |
+| mid | 114 | −.002 [−.023, +.017] |
+| high | 98 | −.016 [−.052, +.018] |
+
+T has no edge even where the 8B helps most.
+
+**D1 on QMSum: mechanism.** Same quantity as on DevEval: exact KL(8B ‖ model) on the 8B's val-trace answer rows (first
+512 tokens).
+
+| model | KL to 8B (val) | CE 8B traces | gold CE |
+|---|---|---|---|
+| base 1.7B | 1.770 | 1.934 | 5.485 |
+| F-KD ep1 / ep2 / ep3 | **.653** / .685 / .757 | .880 / .894 / .952 | 3.04 / 3.33 / 3.62 |
+| F1 ep3 (gold) | 1.514 | 1.762 | **2.008** |
+| T, the map (rc-4b3e9ddea946 early-stop best; ridge base 2.010) | **.559** | | |
+
+- On DevEval, T got 2.9× closer to the 8B than F-KD did (.0635 vs .183).
+- On QMSum, T is only 1.17× closer (.559 vs .653). The prediction (≤ 1.5×) holds; the refutation (≥ 2.5×) does not.
+- Mechanism: transfer wins where the map gets much closer to the 8B than fine-tuning can. On QMSum it cannot: the map
+  is only a little closer than F-KD.
+
+**Descriptive: gap closed by T per context-length tercile** (k = 4). On QMSum, length is confounded with the meeting.
+
+| bench | tercile (median ctx tokens) | T − A | gap closed |
+|---|---|---|---|
+| DevEval | short (211) / mid (913) / long (3,168) | +.072 / +.038 / +.061 | 57% / 24% / 45% |
+| QMSum | short (6.9k) / mid (11.7k) / long (19.9k) | +.001 / −.018 / +.024 | 1% / −30% / 26% |
+
+QMSum shows no recovery at its shortest contexts either, and neither does the span diagnostic below.
+
+**Span diagnostic: is QMSum's failure long-context map quality?** (round 4, pre-registered.)
+- Items: the 238 eval *specific* queries, scored with the same frozen key facts and judge.
+- Context: only the annotated `relevant_text_span` turns (`qmsum_span`, prefill p50 ≈ 700 tokens, max 9.5k) instead
+  of the whole meeting.
+- The same map, with no retraining. k = 2.
+- Rule, on GC = (T − A) / (B − A) over spans:
+  - B − A < .04 or its CI includes 0 → inconclusive;
+  - GC ≥ .35 with T − A's CI excluding 0 → (a) long-context map quality;
+  - GC ≤ .15 → (b) the map does not carry the 8B's QMSum edge even on short contexts;
+  - otherwise partial.
+
+| context | A | B | T | B − A [95% CI] | T − A [95% CI] | GC [95% CI] |
+|---|---|---|---|---|---|---|
+| relevant spans | .467 | .515 | .442 | +.048 [+.023, +.073] | **−.024 [−.050, −.002]** | **−51% [−186%, −3%]** |
+| full transcript (same 238 queries, seeds 1–2) | .320 | .392 | .328 | +.072 [+.033, +.111] | +.008 [−.024, +.041] | 11% [−61%, 46%] |
+
+**Reading (b).** With short span contexts the 8B still beats the 1.7B (+.048), but the mapped cache does not deliver
+that edge; T is even slightly below A. So QMSum's failure is not the map degrading on long contexts.
+
+Caveat: the map was trained on full transcripts, so spans are a distribution shift for it. A span-trained map was not
+tested.
+
+## Overall answer
+
+**Why use the 8B's decoding over fine-tuning the 1.7B?**
+
+On code completion in unseen repositories (DevEval), the 8B's decoding is worth it:
+- no fine-tune of the 1.7B gets beyond the untuned 1.7B — CE on gold, KD on the 8B's own answers, filtered answers,
+  or 9× more gold data;
+- transfer keeps 41% of the 8B's gain, and is about +.05 better than every fine-tune;
+- the gain sits on the problems only the 8B can solve.
+
+On meeting summarisation (QMSum), the answer is no:
+- the map recovers essentially none of the 8B's advantage, even when the context is cut to the short relevant spans;
+- a KD-fine-tuned 1.7B ties or slightly beats transfer;
+- the map gets only 1.17× closer to the 8B than the fine-tune, against 2.9× on DevEval.
+
+So transfer pays off where the decoder needs capability that cannot be fine-tuned into the small model from the
+available task data, and the map can deliver the 8B's cache faithfully. Two things are not shown here:
+- latency, which was parked;
+- the 4B reference, also parked: earlier 4B native scored .356 on DevEval and .380 on QMSum under older scorer keys,
+  i.e. above T on both.
