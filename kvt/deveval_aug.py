@@ -1,7 +1,8 @@
 """1015 F1-aug: synthetic DevEval-format training items from the TRAIN repositories' own source (data-scale test of the
 fine-tuned 1.7B; plan §11 round-1 decision 1).
 
-DevEval's local-completion prompt (verified against all 520 official train + val prompts: ``check``):
+DevEval's local-completion prompt (verified against all 520 official train + val prompts: ``check``; CRLF files are
+rendered with LF, multi-line Functionality / Arguments are indented line by line, empty lines stay empty):
   context  = "```Python\\n" + <file lines before the signature line> + "\\n```"
   question = "Please complete the <f> function based on the code above.\\n\\nThe code to be completed is:\\n```Python\\n"
              + <signature lines> + "\\n" + <docblock> + "\\n```\\n\\nCompleted code:"
@@ -39,9 +40,10 @@ FIELDS = (":param", ":return", ":rtype", ":raises", ":type", ":yield")
 
 
 def docblock(indent: int, functionality: str, arguments: str) -> str:
+    """Every line of Functionality / Arguments indented; an empty line stays empty (DevEval's own rendering)."""
     ind = " " * indent
-    args = "\n".join(ind + ln for ln in arguments.split("\n"))
-    return f'{ind}"""\n{ind}{functionality}\n{ind}Input-Output Arguments\n{args}\n{ind}"""'
+    block = lambda t: "\n".join(ind + ln if ln.strip() else "" for ln in t.split("\n"))  # noqa: E731
+    return f'{ind}"""\n{block(functionality)}\n{ind}Input-Output Arguments\n{block(arguments)}\n{ind}"""'
 
 
 def prompt_parts(lines: list[str], sig_start: int, sig_end: int, name: str, indent: int, functionality: str,
@@ -68,7 +70,7 @@ def source_files(prefixes: set[str]) -> dict[str, str]:
             if any(rel.startswith(p + "/") for p in prefixes):
                 f = tf.extractfile(m)
                 if f is not None:
-                    out[rel] = f.read().decode("utf-8", errors="replace")
+                    out[rel] = f.read().decode("utf-8", errors="replace").replace("\r\n", "\n")  # as DevEval's prompts
     return out
 
 
