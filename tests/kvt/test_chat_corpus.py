@@ -401,7 +401,7 @@ class ChatFitTest(unittest.TestCase):
 
         got = []
 
-        def fake_generate(model, jobs, *, slots, cache_len, stop_ids, on_done, sampling, label, stop_loops):
+        def fake_generate(model, jobs, *, slots, cache_len, stop_ids, on_done, sampling, label, stop_loops, compiled=False):
             got.append((set(stop_ids), stop_loops))
             for j in jobs:
                 g = [11] * j.budget if (j.key % 2 or not stop_ids) else [11, 12, min(stop_ids)]

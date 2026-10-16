@@ -34,6 +34,14 @@ shares no word 13-gram with the evaluated items (DECONTAM: ZebraLogic and the lo
 (a longer build starts with the shorter one); the first ``n_heldout`` are the held-out block. Built rows are stored
 under ``$KVT_ROOT/reasoning_corpus/`` and reused.
 
+* ``generic-selfstudy``: the GENERIC SELF-STUDY corpus (kvt/generic_data.py, ``python -m kvt.generic_data selfstudy``):
+  chat PROMPTS only (context chunk + templated instruction, five families), no responses -- usable only with
+  continuation_source="policy" + continuation_mode="natural" (the decode model writes the responses in-fit) and
+  min_response 0. Each row carries a ``thinking`` flag: thinking-off rows are sampled after TAIL + the empty think block
+  (kvt.reason.NO_THINK, Qwen3 enable_thinking=False) with the non-thinking sampling (kvt.distill.mixed_thinking_turns).
+  The local jsonl (``$KVT_SELFSTUDY_DIR``, default this root) is pinned by its sha256 (``rev``); no DECONTAM_TAG (it is
+  decontaminated by its own rules, see kvt.generic_data).
+
     python -m kvt.reasoning_corpus build am-qwen3 --n 1380 --min-response 1024 --max-prefix 8192
     python -m kvt.reasoning_corpus build longalign --n 1380 --min-response 1 --max-prefix 31744
 """
@@ -58,7 +66,47 @@ CORPORA = {
                  "sampling": "stream"},
     "longalign": {"repo": "zai-org/LongAlign-10k", "rev": "12f17c4baff1001f0d44c4f8feab09ee2ee8c6dc",
                   "files": ("long",), "format": "messages", "sampling": "shuffle"},
+    # local, prompts only (policy responses); rev = sha256 of the built jsonl (kvt.generic_data.build_selfstudy)
+    "generic-selfstudy": {"repo": "kvt.generic_data", "rev": "unbuilt", "files": (), "format": "selfstudy",
+                          "sampling": "local"},
 }
+
+
+def policy_only(data: str) -> bool:
+    """True for a prompts-only corpus (no reference responses): needs continuation_source='policy', natural mode."""
+    return CORPORA[parse_data(data)[0]]["format"] == "selfstudy"
+
+
+def selfstudy_rows(name: str, n: int, max_prefix: int | None) -> list[dict]:
+    """The first ``n`` rows of the local self-study corpus, checked against its pinned sha256 and the prompt cap."""
+    from .generic_data import selfstudy_path
+
+    path = selfstudy_path()
+    if not path.exists():
+        raise FileNotFoundError(f"{path} missing: build it with `python -m kvt.generic_data selfstudy` (or set "
+                                "KVT_SELFSTUDY_DIR)")
+    data = path.read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    if sha != CORPORA[name]["rev"]:
+        raise ValueError(f"{path}: sha256 {sha} != the pinned rev {CORPORA[name]['rev']} (kvt/reasoning_corpus.py)")
+    rows = [json.loads(x) for x in data.split(b"\n") if x.strip()]
+    if len(rows) < n:
+        raise ValueError(f"{name}: {len(rows)} rows < {n} requested")
+    rows = rows[:n]
+    if max_prefix is not None and any(r["prefix_tokens"] > max_prefix for r in rows):
+        raise ValueError(f"{name}: prompts longer than the cap {max_prefix}")
+    return rows
+
+
+def row_thinking(data: str, *, n_train: int, n_heldout: int) -> tuple[list[bool], list[bool]] | None:
+    """(train flags, held-out flags) -- per-row thinking flags in distill_docs' doc order -- of a corpus that carries
+    them (generic-selfstudy); None for every other corpus (all rows thinking-on, the historical layout)."""
+    name, _ = parse_data(data)
+    if CORPORA[name]["format"] != "selfstudy":
+        return None
+    rows = selfstudy_rows(name, n_train + n_heldout, None)
+    flags = [bool(r["thinking"]) for r in rows]
+    return flags[n_heldout:], flags[:n_heldout]
 # Evaluated items whose text (context + question) no kept row may share a word 13-gram with: ZebraLogic and the five
 # long-QA evals (the *_think benches are the same rows / documents as quality_d50q10, contractnli_d50q10,
 # bamboo_paperqa_16k, longhealth_test, longbench2_28k). DECONTAM_TAG enters the corpus path: another set = another corpus.
@@ -391,6 +439,8 @@ def build(name: str, tok: Any, n: int, *, min_response: int, max_prefix: int | N
     tokens, in ``domain`` (None = every row), no 13-gram shared with the DECONTAM evals."""
     from concurrent.futures import ThreadPoolExecutor
 
+    if CORPORA[name]["format"] == "selfstudy":  # local, prebuilt (kvt.generic_data), pinned by sha256
+        return selfstudy_rows(name, n, max_prefix)
     path = corpus_path(name, min_response, max_prefix, seed, domain=domain, min_total=min_total)
     if path.exists():  # a shorter stored build is redrawn from the start (the stream is deterministic)
         have = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
@@ -530,6 +580,14 @@ def distill_docs(data: str, tok: Any, *, n_train: int, n_heldout: int, cont_len:
       tokens, truncated to ``max_len`` -- exactly a FineWeb doc (mapped prefix = all but the last ``cont_len``)."""
     a = build_args(data, cont_len=cont_len, max_len=max_len, mode=mode, layout=layout, draw_len=draw_len,
                    min_response=min_response)
+    if policy_only(data):  # prompts only: doc = prompt + TAIL (a placeholder span, replaced by the policy turn)
+        if layout != "prompt" or mode != "natural" or min_response:
+            raise ValueError(f"{data}: a prompts-only corpus needs layout 'prompt', mode 'natural', min_response 0")
+        tail = tok.encode(TAIL, add_special_tokens=False)
+        rows = selfstudy_rows(a["name"], n_train + n_heldout, a["max_prefix"])
+        docs = [tok.encode(r["prefix"], add_special_tokens=False) + tail for r in rows]
+        conts = [len(tail)] * len(docs)
+        return docs[n_heldout:], docs[:n_heldout], conts[n_heldout:], conts[:n_heldout]
     rows = build(a["name"], tok, n_train + n_heldout, min_response=a["min_response"], max_prefix=a["max_prefix"],
                  seed=seed, domain=a["domain"], min_total=a["min_total"])
     docs, conts = [], []

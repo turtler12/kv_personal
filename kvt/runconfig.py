@@ -226,6 +226,12 @@ class DistillStage:
                                  "and continuation_source 'next' or 'policy'")
             if self.chat_layout == "transcript" and (self.continuation_mode != "fixed" or self.min_response):
                 raise ValueError("DistillStage: chat_layout='transcript' takes continuation_mode='fixed', no min_response")
+            from .reasoning_corpus import policy_only
+
+            if policy_only(self.data) and (self.chat_layout, self.continuation_mode, self.continuation_source,
+                                           self.min_response) != ("prompt", "natural", "policy", 0):
+                raise ValueError(f"DistillStage: {self.data} has no responses: it needs chat_layout='prompt', "
+                                 "continuation_mode='natural', continuation_source='policy', min_response=0")
         elif self.continuation_mode != "fixed" or self.chat_layout != "prompt" or self.min_response:
             raise ValueError("DistillStage: continuation_mode / chat_layout need data='reasoning:<corpus>'")
 

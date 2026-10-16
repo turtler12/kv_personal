@@ -208,6 +208,14 @@ class DistillConfig:
             elif self.continuation_mode != "fixed" or self.min_response:
                 raise ValueError("DistillConfig: chat_layout='transcript' takes continuation_mode='fixed', no "
                                  "min_response")
+            from .reasoning_corpus import policy_only
+
+            if policy_only(self.data) and (self.chat_layout, self.continuation_mode, self.continuation_source,
+                                           self.min_response, self.heldout_source) != (
+                    "prompt", "natural", "policy", 0, "same"):
+                raise ValueError(f"DistillConfig: {self.data} has no responses: it needs chat_layout='prompt', "
+                                 "continuation_mode='natural', continuation_source='policy', min_response=0, "
+                                 "heldout_source='same'")
         elif self.data not in ("corpus", "traces"):
             raise ValueError(f"DistillConfig: data must be 'corpus', 'traces' or 'reasoning:<corpus>[/<domain>]', "
                              f"got {self.data!r}")
@@ -1135,15 +1143,20 @@ def distill_artifact(
     tok = load_model(prefill, device=device, dtype=dtype)  # the source model: its tokenizer draws the docs, then it stays
     conts: list[int] | None = None  # per-doc supervised lengths (continuation_mode="natural"); None = cont_len each
     policy_stats: dict | None = None  # chat policy + natural: sampled-turn lengths (stopped / capped / loops)
+    thinking: list[bool] | None = None  # per-doc thinking flags (prompts-only chat corpora); None = all thinking-on
     if cfg.data.startswith("reasoning:"):  # a generic chat corpus instead of FineWeb (kvt/reasoning_corpus.py)
         from .reasoning_corpus import distill_docs as chat_docs
+        from .reasoning_corpus import row_thinking
 
         train_docs, heldout_docs, train_conts, heldout_conts = chat_docs(
             cfg.data, tok.tokenizer, n_train=cfg.distill_docs, n_heldout=cfg.heldout_docs, cont_len=cont_len,
             max_len=cfg.distill_seq_len, mode=cfg.continuation_mode, layout=cfg.chat_layout,
             draw_len=cfg.distill_draw_len, min_response=cfg.min_response)
+        flags = row_thinking(cfg.data, n_train=cfg.distill_docs, n_heldout=cfg.heldout_docs)
         if cfg.max_train_docs is not None:
             train_docs, train_conts = train_docs[: cfg.max_train_docs], train_conts[: cfg.max_train_docs]
+        if flags is not None:  # per-row thinking flags (generic-selfstudy), in [*train_docs, *heldout_docs] order
+            thinking = [*flags[0][: len(train_docs)], *flags[1]]
         if cfg.continuation_mode == "natural":
             conts = [*train_conts, *heldout_conts]
         print(f"distill {prefill}->{decode}: data {cfg.data} layout {cfg.chat_layout} continuation "
@@ -1195,34 +1208,46 @@ def distill_artifact(
         else:  # natural: B's whole turn, up to and including its stop token, capped at continuation_len
             stop = chat_stop_ids(tok.tokenizer)
             prompts = [d[:-conts[i]] for i, d in enumerate([*train_docs, *heldout_docs])]
-
-            def roll(ps: list[list[int]], student: bool) -> list[list[int]]:
-                """B's own turn after each prompt + TAIL: native (policy) or on the base map's cache of the prompt
-                (student, the mapped model = the eval path); same streams, stop rule and cap either way."""
-                extra = {"mapped": (tok.model, base, [len(p) for p in ps])} if student else {}
-                return policy_continuations(target.model, decode, [p + tail for p in ps], cont_len - len(tail),
-                                            seed=0, sampling=THINKING, stop_ids=stop, **extra)
-
-            if cfg.heldout_source == "student":  # train and held-out sampled separately; held-out = base-map rollouts
-                pol_tr = (roll(prompts[:n_train], cfg.continuation_source == "student")
-                          if cfg.continuation_source in ("policy", "student") else None)
-                pol_he = roll(prompts[n_train:], True)
-                if pol_tr is None:  # train docs keep the dataset responses
-                    tr_docs, tr_conts = train_docs, conts[:n_train]
-                else:
-                    tr_docs = [p + tail + c for p, c in zip(prompts[:n_train], pol_tr)]
-                    tr_conts = [len(tail) + len(c) for c in pol_tr]
-                heldout_docs = [p + tail + c for p, c in zip(prompts[n_train:], pol_he)]
-                train_docs, conts = tr_docs, [*tr_conts, *[len(tail) + len(c) for c in pol_he]]
-                pol = [*(pol_tr or []), *pol_he]
-            else:
-                pol = roll(prompts, cfg.continuation_source == "student")
-                docs_ = [p + tail + c for p, c in zip(prompts, pol)]
+            if thinking is not None:  # per-row thinking flag: ON = TAIL + thinking turn, OFF = TAIL + empty think block
+                tails_, pol = mixed_thinking_turns(target.model, decode, tok.tokenizer, prompts, thinking, cont_len)
+                docs_ = [p + t + c for p, t, c in zip(prompts, tails_, pol)]
                 train_docs, heldout_docs = docs_[:n_train], docs_[n_train:]
-                conts = [len(tail) + len(c) for c in pol]
-            policy_stats = natural_policy_stats(pol, cont_len - len(tail), stop)
-            print(f"[kvt] distill {cfg.continuation_source} natural (held-out {cfg.heldout_source}): {policy_stats}",
-                  flush=True)
+                conts = [len(t) + len(c) for t, c in zip(tails_, pol)]
+                policy_stats = {
+                    ("thinking_on" if flag else "thinking_off"): natural_policy_stats(
+                        [c for c, t in zip(pol, thinking) if t == flag],
+                        cont_len - len(tails_[thinking.index(flag)]), stop)
+                    for flag in (True, False) if flag in thinking}
+                print(f"[kvt] distill policy natural, per-row thinking: {policy_stats}", flush=True)
+
+            if thinking is None:
+                def roll(ps: list[list[int]], student: bool) -> list[list[int]]:
+                    """B's own turn after each prompt + TAIL: native (policy) or on the base map's cache of the prompt
+                    (student, the mapped model = the eval path); same streams, stop rule and cap either way."""
+                    extra = {"mapped": (tok.model, base, [len(p) for p in ps])} if student else {}
+                    return policy_continuations(target.model, decode, [p + tail for p in ps], cont_len - len(tail),
+                                                seed=0, sampling=THINKING, stop_ids=stop, **extra)
+
+                if cfg.heldout_source == "student":  # train and held-out sampled separately; held-out = base-map rollouts
+                    pol_tr = (roll(prompts[:n_train], cfg.continuation_source == "student")
+                              if cfg.continuation_source in ("policy", "student") else None)
+                    pol_he = roll(prompts[n_train:], True)
+                    if pol_tr is None:  # train docs keep the dataset responses
+                        tr_docs, tr_conts = train_docs, conts[:n_train]
+                    else:
+                        tr_docs = [p + tail + c for p, c in zip(prompts[:n_train], pol_tr)]
+                        tr_conts = [len(tail) + len(c) for c in pol_tr]
+                    heldout_docs = [p + tail + c for p, c in zip(prompts[n_train:], pol_he)]
+                    train_docs, conts = tr_docs, [*tr_conts, *[len(tail) + len(c) for c in pol_he]]
+                    pol = [*(pol_tr or []), *pol_he]
+                else:
+                    pol = roll(prompts, cfg.continuation_source == "student")
+                    docs_ = [p + tail + c for p, c in zip(prompts, pol)]
+                    train_docs, heldout_docs = docs_[:n_train], docs_[n_train:]
+                    conts = [len(tail) + len(c) for c in pol]
+                policy_stats = natural_policy_stats(pol, cont_len - len(tail), stop)
+                print(f"[kvt] distill {cfg.continuation_source} natural (held-out {cfg.heldout_source}): {policy_stats}",
+                      flush=True)
     elif cfg.continuation_source == "policy":  # supervised span = B's own sampled continuation of each prefix
         pol = policy_continuations(target.model, decode, [d[:-cont_len] for d in [*train_docs, *heldout_docs]],
                                    cont_len, seed=0)
@@ -1564,9 +1589,39 @@ def natural_policy_stats(conts: list[list[int]], cap: int, stop_ids: set[int]) -
             "len_mean": round(sum(lens) / max(1, len(lens)), 1)}
 
 
+def mixed_thinking_turns(model: Any, decode: str, tokenizer: Any, prompts: list[list[int]], thinking: list[bool],
+                         cont_len: int) -> tuple[list[list[int]], list[list[int]]]:
+    """(tails, turns): B's own natural turn after each chat prompt with a PER-ROW thinking flag (prompts-only corpora,
+    kvt.reasoning_corpus.row_thinking). Thinking ON: tail = TAIL ('<|im_end|>\\n<|im_start|>assistant\\n'), Qwen3
+    thinking sampling (kvt.reason.SAMPLING) -- exactly the historical chat policy layout. Thinking OFF: tail = TAIL +
+    kvt.reason.NO_THINK (the empty think block Qwen3's template adds with enable_thinking=False; the layout
+    kvt.reason.build_ids builds for thinking-off benches), non-thinking sampling (kvt.reason.SAMPLING_NOTHINK).
+    Each turn stops at a chat stop token or at cont_len - len(its tail) tokens, so tail + turn <= cont_len. Row i
+    samples from the stream item_seed(0, str(i)) (its index in ``prompts``), whatever the grouping."""
+    from .reason import NO_THINK, SAMPLING, SAMPLING_NOTHINK
+    from .reasoning_corpus import TAIL
+
+    if len(thinking) != len(prompts):
+        raise ValueError(f"mixed_thinking_turns: {len(thinking)} flags for {len(prompts)} prompts")
+    stop = chat_stop_ids(tokenizer)
+    tails = {True: tokenizer.encode(TAIL, add_special_tokens=False),
+             False: tokenizer.encode(TAIL + NO_THINK, add_special_tokens=False)}
+    out: list[list[int] | None] = [None] * len(prompts)
+    for flag, sampling in ((True, SAMPLING), (False, SAMPLING_NOTHINK)):
+        idx = [i for i, t in enumerate(thinking) if bool(t) == flag]
+        if not idx:
+            continue
+        got = policy_continuations(model, decode, [prompts[i] + tails[flag] for i in idx], cont_len - len(tails[flag]),
+                                   seed=0, sampling=sampling, stop_ids=stop, item_keys=[str(i) for i in idx])
+        for i, c in zip(idx, got):
+            out[i] = c
+    return [tails[bool(t)] for t in thinking], out  # type: ignore[return-value]
+
+
 def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int,
                          sampling: dict | None = None, stop_ids: set[int] | None = None,
-                         mapped: tuple[Any, Any, list[int]] | None = None) -> list[list[int]]:
+                         mapped: tuple[Any, Any, list[int]] | None = None,
+                         item_keys: list[str] | None = None) -> list[list[int]]:
     """``cont_len`` tokens SAMPLED from ``model`` (B native) after each prefix (no stop token: fixed length); prefix i
     draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch; a
     looping continuation is kept (B's own text) rather than cut at the loop.
@@ -1595,6 +1650,10 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
         fields["stop"] = sorted(stop_ids)
     if mapped is not None:  # 1015 student rollouts: B on (A's mapped cache of prefix[:split]) + prefix[split:]
         fields["mapped"] = {"digest": mapped[1].digest(), "splits": tokens_sha([[int(x)] for x in mapped[2]])}
+    if item_keys is not None:  # per-prefix stream names (default: the prefix's index); only then in the store key
+        if len(item_keys) != len(prefixes):
+            raise ValueError("policy_continuations: one item key per prefix")
+        fields["item_keys"] = hashlib.sha256(json.dumps(list(item_keys)).encode()).hexdigest()
     key = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:16]
     root = Path(os.environ.get("KVT_POLICY_STORE", str(MAPPER_ROOT.parent / "policy_cont")))
     path = root / (f"{decode}{'-mapped' if mapped is not None else ''}-c{cont_len}"
@@ -1636,7 +1695,8 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
         out[job.key] = list(g[:cont_len])
 
     order = sorted(range(len(prefixes)), key=lambda i: len(prefixes[i]))  # similar lengths decode together
-    jobs = [GenJob(key=i, seed=item_seed(seed, str(i)), length=len(prefixes[i]), budget=cont_len,
+    jobs = [GenJob(key=i, seed=item_seed(seed, item_keys[i] if item_keys is not None else str(i)),
+                   length=len(prefixes[i]), budget=cont_len,
                    start=lambda p=prefixes[i], sp=(mapped[2][i] if mapped is not None else None): start(p, sp))
             for i in order]
     what = f"up to {cont_len} tokens (stop {sorted(stop_ids)})" if stop_ids is not None else f"{cont_len} tokens"
