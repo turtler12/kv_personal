@@ -15,14 +15,17 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 15:00 UTC)
-- FINAL VERDICT (report §10): one generic map G4 (rc-5b5b6b1655f9, /root/r4/maps/G4.safetensors) beats 1.7B on
-  DevEval (+.062; selection-free +.068), QuALITY-think (+.090 [.030, .150], pre-registered) and QuALITY letters
-  (+.115); ties (leaning toward a loss) on ZebraLogic (fresh 274: −.058 [−.120, .011]). G2n8 ≈ G4.
-- running: GPU1 G5_fit restarted 15:16 (first attempt died: /dev/shm full; cleared kvt-cap + old kvt-teacher memo);
-  GPU0 G4s1_fit (rc-96f5253aed0c, seed 1). Watch /dev/shm (`df -h /dev/shm`): capture store + teacher memo grow per fit.
-- queue: px_G5 (tfx + ZebraLogic-50 + drift), pxtfx_G4s1. G5 → fresh set only if its 50-item proxy clearly > G4 (.56).
-- QA eval caches: /root/r4/cache (evaluate-benchmark), analysis /root/r3/qa_pair.py; QuALITY-think /root/r3/pair3.py.
+## Running / done / next (2026-10-16 16:30 UTC)
+- FINAL so far (report §10): G4 beats 1.7B on DevEval / QuALITY-think / QuALITY letters; ties (leaning toward a loss)
+  on ZebraLogic (fresh). G4 seed 1 reproduces. ν sweep on generic validation KL → ν16 (65M base), ν12 on the pool.
+  G5 (75% logic): no gain. key_renorm: broken + premise false.
+- running: GPU0 G2n8long_fit (rc-456c2cd9d847: full natural output, cap 16384, L 24576, 16 policy slots); GPU1
+  G4n16s65 (tools/stage2_on_base.py: G4 stage 2 on the 65M-token ν16 base).
+- queue: px_G4n16s65 (tfx + ZebraLogic-50 + 8k-token drift), base8k_G2n8 (G2n8 drift at 8k, same 50 items),
+  px_G2n8long. Drift table: `python /root/r3/drift8k.py G2n8_8k G2n8long_8k G4n16s65_8k`.
+- subagent building `generic-selfstudy-text` (G2n8-text: real continuations, no generation) → /root/r4/G2n8text.json.
+- TODO for G2n8long: hit rate of the 16384 cap + per-family supervised-token share before/after (from
+  /root/r4/policy_store), selection by stage-2 held-out KL; fresh 274 only if drift drops clearly.
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
