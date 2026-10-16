@@ -1,0 +1,45 @@
+run config rc-82f0e55edb15: kvlingo · fineweb n200+32 L32768 s16 scan160000 pool:rows250k-2250k · base nu4 uncentered · distill n1280+100 L1024 steps160 (1.0 passes/doc) rank16 cont128 loss:kl1 moment0.1 lr:constant docs:overlap-base · stop:early(p4,every5) · seed0
+learn q25-7B->q25-72B: ridge_distill base from cache e3f1fd21f70dc693 (held-out NRMSE=0.4225)
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.26it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.33it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:02<00:00,  1.38it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  1.45it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  1.41it/s]
+Loading checkpoint shards:   0%|          | 0/37 [00:00<?, ?it/s]Loading checkpoint shards:   3%|▎         | 1/37 [00:00<00:23,  1.51it/s]Loading checkpoint shards:   5%|▌         | 2/37 [00:01<00:23,  1.47it/s]Loading checkpoint shards:   8%|▊         | 3/37 [00:01<00:22,  1.52it/s]Loading checkpoint shards:  11%|█         | 4/37 [00:02<00:21,  1.56it/s]Loading checkpoint shards:  14%|█▎        | 5/37 [00:03<00:20,  1.54it/s]Loading checkpoint shards:  16%|█▌        | 6/37 [00:04<00:21,  1.42it/s]Loading checkpoint shards:  19%|█▉        | 7/37 [00:04<00:21,  1.42it/s]Loading checkpoint shards:  22%|██▏       | 8/37 [00:05<00:20,  1.39it/s]Loading checkpoint shards:  24%|██▍       | 9/37 [00:06<00:19,  1.42it/s]Loading checkpoint shards:  27%|██▋       | 10/37 [00:06<00:18,  1.44it/s]Loading checkpoint shards:  30%|██▉       | 11/37 [00:07<00:17,  1.48it/s]Loading checkpoint shards:  32%|███▏      | 12/37 [00:08<00:16,  1.49it/s]Loading checkpoint shards:  35%|███▌      | 13/37 [00:08<00:16,  1.47it/s]Loading checkpoint shards:  38%|███▊      | 14/37 [00:09<00:18,  1.24it/s]Loading checkpoint shards:  41%|████      | 15/37 [00:10<00:18,  1.17it/s]Loading checkpoint shards:  43%|████▎     | 16/37 [00:11<00:18,  1.14it/s]Loading checkpoint shards:  46%|████▌     | 17/37 [00:12<00:17,  1.12it/s]Loading checkpoint shards:  49%|████▊     | 18/37 [00:13<00:16,  1.16it/s]Loading checkpoint shards:  51%|█████▏    | 19/37 [00:14<00:15,  1.16it/s]Loading checkpoint shards:  54%|█████▍    | 20/37 [00:15<00:14,  1.17it/s]Loading checkpoint shards:  57%|█████▋    | 21/37 [00:16<00:13,  1.20it/s]Loading checkpoint shards:  59%|█████▉    | 22/37 [00:16<00:12,  1.21it/s]Loading checkpoint shards:  62%|██████▏   | 23/37 [00:17<00:11,  1.25it/s]Loading checkpoint shards:  65%|██████▍   | 24/37 [00:18<00:10,  1.27it/s]Loading checkpoint shards:  68%|██████▊   | 25/37 [00:19<00:09,  1.29it/s]Loading checkpoint shards:  70%|███████   | 26/37 [00:19<00:08,  1.31it/s]Loading checkpoint shards:  73%|███████▎  | 27/37 [00:20<00:07,  1.33it/s]Loading checkpoint shards:  76%|███████▌  | 28/37 [00:21<00:06,  1.31it/s]Loading checkpoint shards:  78%|███████▊  | 29/37 [00:22<00:06,  1.30it/s]Loading checkpoint shards:  81%|████████  | 30/37 [00:22<00:05,  1.29it/s]Loading checkpoint shards:  84%|████████▍ | 31/37 [00:23<00:04,  1.31it/s]Loading checkpoint shards:  86%|████████▋ | 32/37 [00:24<00:03,  1.29it/s]Loading checkpoint shards:  89%|████████▉ | 33/37 [00:25<00:03,  1.30it/s]Loading checkpoint shards:  92%|█████████▏| 34/37 [00:26<00:02,  1.30it/s]Loading checkpoint shards:  95%|█████████▍| 35/37 [00:26<00:01,  1.31it/s]Loading checkpoint shards:  97%|█████████▋| 36/37 [00:27<00:00,  1.31it/s]Loading checkpoint shards: 100%|██████████| 37/37 [00:28<00:00,  1.37it/s]Loading checkpoint shards: 100%|██████████| 37/37 [00:28<00:00,  1.31it/s]
+teachercache: hit q25-72B 100 docs cont 128 -> /dev/shm/kvt-teacher/1324e039fb7499839525.pt
+distill q25-7B->q25-72B: base (step -1) heldout KL=3.6524 (rank=16, docs=1280, cont=128, steps=160)
+/home/ubuntu/kv_w2/kvt/distill.py:956: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  self.terms_log["moment"] = self.terms_log.get("moment", 0.0) + float(mp)
+distill q25-7B->q25-72B: step 5/160 lr=1.87e-04 best heldout KL=2.7587 @ step 4 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 10/160 lr=3.00e-04 best heldout KL=0.8775 @ step 9 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 15/160 lr=3.00e-04 best heldout KL=0.5792 @ step 14 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 20/160 lr=3.00e-04 best heldout KL=0.5120 @ step 19 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 25/160 lr=3.00e-04 best heldout KL=0.4717 @ step 24 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 30/160 lr=3.00e-04 best heldout KL=0.4358 @ step 29 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 35/160 lr=3.00e-04 best heldout KL=0.3887 @ step 34 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 40/160 lr=3.00e-04 best heldout KL=0.3516 @ step 39 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 45/160 lr=3.00e-04 best heldout KL=0.3314 @ step 44 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 50/160 lr=3.00e-04 best heldout KL=0.3167 @ step 49 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 55/160 lr=3.00e-04 best heldout KL=0.3082 @ step 54 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 60/160 lr=3.00e-04 best heldout KL=0.3013 @ step 59 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 65/160 lr=3.00e-04 best heldout KL=0.2922 @ step 64 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 70/160 lr=3.00e-04 best heldout KL=0.2887 @ step 69 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 75/160 lr=3.00e-04 best heldout KL=0.2865 @ step 74 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 80/160 lr=3.00e-04 best heldout KL=0.2790 @ step 79 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 85/160 lr=3.00e-04 best heldout KL=0.2772 @ step 84 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 90/160 lr=3.00e-04 best heldout KL=0.2724 @ step 89 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 95/160 lr=3.00e-04 best heldout KL=0.2724 @ step 89 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 100/160 lr=3.00e-04 best heldout KL=0.2722 @ step 99 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 105/160 lr=3.00e-04 best heldout KL=0.2701 @ step 104 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 110/160 lr=3.00e-04 best heldout KL=0.2686 @ step 109 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 115/160 lr=3.00e-04 best heldout KL=0.2686 @ step 109 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 120/160 lr=3.00e-04 best heldout KL=0.2686 @ step 109 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 125/160 lr=3.00e-04 best heldout KL=0.2638 @ step 124 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 130/160 lr=3.00e-04 best heldout KL=0.2615 @ step 129 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 135/160 lr=3.00e-04 best heldout KL=0.2615 @ step 129 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 140/160 lr=3.00e-04 best heldout KL=0.2591 @ step 139 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 145/160 lr=3.00e-04 best heldout KL=0.2591 @ step 139 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 150/160 lr=3.00e-04 best heldout KL=0.2591 @ step 139 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 155/160 lr=3.00e-04 best heldout KL=0.2579 @ step 154 gpu_peak alloc=16.7GiB reserved=17.1GiB
+distill q25-7B->q25-72B: step 160/160 lr=3.00e-04 best heldout KL=0.2579 @ step 154 gpu_peak alloc=16.7GiB reserved=17.1GiB
+learn q25-7B->q25-72B: ridge_distill nu=4 DISTILLED -> digest da86adaeee14
+q25-7B -> q25-72B: k=4 /home/ubuntu/kvt_w2/mappers/q25-7B-to-q25-72B/mapper-k4-l0.01-s16-std0-e70da6963059-ridge_distill.safetensors
+
+wrote /home/ubuntu/kvt_w2/runs/20261015T225902Z-learn/result.json

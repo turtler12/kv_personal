@@ -1,0 +1,70 @@
+[smoke] arm=plain base=ridge_distill_base-e3f1fd21f70dc693.safetensors steps=40 docs=64 knobs={}
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.59it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.63it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  1.64it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  1.69it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  1.67it/s]
+Loading checkpoint shards:   0%|          | 0/37 [00:00<?, ?it/s]Loading checkpoint shards:   3%|▎         | 1/37 [00:00<00:20,  1.80it/s]Loading checkpoint shards:   5%|▌         | 2/37 [00:01<00:20,  1.74it/s]Loading checkpoint shards:   8%|▊         | 3/37 [00:01<00:19,  1.75it/s]Loading checkpoint shards:  11%|█         | 4/37 [00:02<00:19,  1.73it/s]Loading checkpoint shards:  14%|█▎        | 5/37 [00:02<00:18,  1.72it/s]Loading checkpoint shards:  16%|█▌        | 6/37 [00:03<00:18,  1.71it/s]Loading checkpoint shards:  19%|█▉        | 7/37 [00:04<00:17,  1.73it/s]Loading checkpoint shards:  22%|██▏       | 8/37 [00:04<00:16,  1.72it/s]Loading checkpoint shards:  24%|██▍       | 9/37 [00:05<00:16,  1.71it/s]Loading checkpoint shards:  27%|██▋       | 10/37 [00:05<00:15,  1.71it/s]Loading checkpoint shards:  30%|██▉       | 11/37 [00:06<00:15,  1.72it/s]Loading checkpoint shards:  32%|███▏      | 12/37 [00:06<00:14,  1.72it/s]Loading checkpoint shards:  35%|███▌      | 13/37 [00:07<00:14,  1.71it/s]Loading checkpoint shards:  38%|███▊      | 14/37 [00:08<00:13,  1.71it/s]Loading checkpoint shards:  41%|████      | 15/37 [00:08<00:12,  1.73it/s]Loading checkpoint shards:  43%|████▎     | 16/37 [00:09<00:12,  1.71it/s]Loading checkpoint shards:  46%|████▌     | 17/37 [00:09<00:11,  1.71it/s]Loading checkpoint shards:  49%|████▊     | 18/37 [00:10<00:11,  1.70it/s]Loading checkpoint shards:  51%|█████▏    | 19/37 [00:11<00:10,  1.73it/s]Loading checkpoint shards:  54%|█████▍    | 20/37 [00:11<00:09,  1.72it/s]Loading checkpoint shards:  57%|█████▋    | 21/37 [00:12<00:09,  1.71it/s]Loading checkpoint shards:  59%|█████▉    | 22/37 [00:12<00:08,  1.71it/s]Loading checkpoint shards:  62%|██████▏   | 23/37 [00:13<00:08,  1.73it/s]Loading checkpoint shards:  65%|██████▍   | 24/37 [00:13<00:07,  1.71it/s]Loading checkpoint shards:  68%|██████▊   | 25/37 [00:14<00:07,  1.71it/s]Loading checkpoint shards:  70%|███████   | 26/37 [00:15<00:06,  1.70it/s]Loading checkpoint shards:  73%|███████▎  | 27/37 [00:15<00:05,  1.73it/s]Loading checkpoint shards:  76%|███████▌  | 28/37 [00:16<00:05,  1.72it/s]Loading checkpoint shards:  78%|███████▊  | 29/37 [00:16<00:04,  1.71it/s]Loading checkpoint shards:  81%|████████  | 30/37 [00:17<00:04,  1.71it/s]Loading checkpoint shards:  84%|████████▍ | 31/37 [00:18<00:03,  1.73it/s]Loading checkpoint shards:  86%|████████▋ | 32/37 [00:18<00:02,  1.72it/s]Loading checkpoint shards:  89%|████████▉ | 33/37 [00:19<00:02,  1.71it/s]Loading checkpoint shards:  92%|█████████▏| 34/37 [00:19<00:01,  1.71it/s]Loading checkpoint shards:  95%|█████████▍| 35/37 [00:20<00:01,  1.73it/s]Loading checkpoint shards:  97%|█████████▋| 36/37 [00:20<00:00,  1.72it/s]Loading checkpoint shards: 100%|██████████| 37/37 [00:21<00:00,  1.79it/s]Loading checkpoint shards: 100%|██████████| 37/37 [00:21<00:00,  1.72it/s]
+teachercache: hit q25-72B 1 docs cont 128 -> /dev/shm/kvt-teacher/e4173e45a95362a7e23c.pt
+distill q25-7B->q25-72B: base (step -1) heldout KL=3.8023 (rank=16, docs=64, cont=128, steps=40)
+distill q25-7B->q25-72B: step 1/40 lr=1.50e-04 best heldout KL=3.6750 @ step 0 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 2/40 lr=3.00e-04 best heldout KL=3.4930 @ step 1 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 3/40 lr=3.00e-04 best heldout KL=3.2616 @ step 2 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 4/40 lr=3.00e-04 best heldout KL=2.9641 @ step 3 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 5/40 lr=3.00e-04 best heldout KL=2.3948 @ step 4 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 6/40 lr=3.00e-04 best heldout KL=1.3448 @ step 5 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 7/40 lr=3.00e-04 best heldout KL=0.9914 @ step 6 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 8/40 lr=3.00e-04 best heldout KL=0.8767 @ step 7 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 9/40 lr=3.00e-04 best heldout KL=0.8146 @ step 8 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 10/40 lr=3.00e-04 best heldout KL=0.7863 @ step 9 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 11/40 lr=3.00e-04 best heldout KL=0.7338 @ step 10 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 12/40 lr=3.00e-04 best heldout KL=0.6427 @ step 11 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 13/40 lr=3.00e-04 best heldout KL=0.5626 @ step 12 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 14/40 lr=3.00e-04 best heldout KL=0.5292 @ step 13 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 15/40 lr=3.00e-04 best heldout KL=0.4797 @ step 14 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 16/40 lr=3.00e-04 best heldout KL=0.4402 @ step 15 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 17/40 lr=3.00e-04 best heldout KL=0.4184 @ step 16 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 18/40 lr=3.00e-04 best heldout KL=0.3954 @ step 17 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 19/40 lr=3.00e-04 best heldout KL=0.3755 @ step 18 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 20/40 lr=3.00e-04 best heldout KL=0.3501 @ step 19 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 21/40 lr=3.00e-04 best heldout KL=0.3305 @ step 20 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 22/40 lr=3.00e-04 best heldout KL=0.3184 @ step 21 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 23/40 lr=3.00e-04 best heldout KL=0.2988 @ step 22 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 24/40 lr=3.00e-04 best heldout KL=0.2840 @ step 23 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 25/40 lr=3.00e-04 best heldout KL=0.2782 @ step 24 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 26/40 lr=3.00e-04 best heldout KL=0.2696 @ step 25 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 27/40 lr=3.00e-04 best heldout KL=0.2683 @ step 26 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 28/40 lr=3.00e-04 best heldout KL=0.2613 @ step 27 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 29/40 lr=3.00e-04 best heldout KL=0.2613 @ step 27 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 30/40 lr=3.00e-04 best heldout KL=0.2605 @ step 29 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 31/40 lr=3.00e-04 best heldout KL=0.2573 @ step 30 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 32/40 lr=3.00e-04 best heldout KL=0.2517 @ step 31 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 33/40 lr=3.00e-04 best heldout KL=0.2408 @ step 32 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 34/40 lr=3.00e-04 best heldout KL=0.2324 @ step 33 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 35/40 lr=3.00e-04 best heldout KL=0.2316 @ step 34 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 36/40 lr=3.00e-04 best heldout KL=0.2296 @ step 35 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 37/40 lr=3.00e-04 best heldout KL=0.2275 @ step 36 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 38/40 lr=3.00e-04 best heldout KL=0.2258 @ step 37 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 39/40 lr=3.00e-04 best heldout KL=0.2212 @ step 38 gpu_peak alloc=16.1GiB reserved=16.6GiB
+distill q25-7B->q25-72B: step 40/40 lr=3.00e-04 best heldout KL=0.2191 @ step 39 gpu_peak alloc=16.1GiB reserved=16.6GiB
+[smoke] DONE in 95s; metadata: {
+ "distill_steps": "40",
+ "distill_lr": "0.0003",
+ "distill_docs": "64",
+ "distill_continuation": "128",
+ "distill_teacher_topk": "None",
+ "distill_rank": "16",
+ "distill_best_step": "39",
+ "distill_improved": "true",
+ "distill_loss": "kl=1.0,attn_out=0.0,attn_map=0.0,hidden=0.0,every=1",
+ "distill_selection": "held-out final-logit KL, early stopping (patience rule)",
+ "distill_stopping": "early_stop",
+ "distill_lr_schedule": "constant",
+ "distill_es_best_step": "40",
+ "distill_es_stop_step": "40",
+ "distill_es_stopped_early": "false",
+ "distill_es_curve": "{\"0\": 3.802302122116089, \"1\": 3.674981117248535, \"2\": 3.4930145740509033, \"3\": 3.2616467475891113, \"4\": 2.9641220569610596, \"5\": 2.394848346710205, \"6\": 1.3448200225830078, \"7\": 0.9914445877075195, \"8\": 0.8766903281211853, \"9\": 0.8145772218704224, \"10\": 0.7863179445266724, \"11\": 0.7337821125984192, \"12\": 0.6426746845245361, \"13\": 0.5625836849212646, \"14\": 0.5292319059371948, \"15\": 0.47969406843185425, \"16\": 0.4401637315750122, \"17\": 0.41841602325439453, \"18\": 0.39542120695114136, \"19\": 0.37551796436309814, \"20\": 0.3500671982765198, \"21\": 0.33049526810646057, \"22\": 0.31838080286979675, \"23\": 0.29880934953689575, \"24\": 0.2839704155921936, \"25\": 0.2782002091407776, \"26\": 0.26959073543548584, \"27\": 0.2682584524154663, \"28\": 0.26134443283081055, \"29\": 0.26389920711517334, \"30\": 0.2604590952396393, \"31\": 0.2572886347770691, \"32\": 0.2516973614692688, \"33\": 0.2407667189836502, \"34\": 0.2324204444885254, \"35\": 0.2316124141216278, \"36\": 0.2295956015586853, \"37\": 0.22751060128211975, \"38\": 0.2257593423128128, \"39\": 0.22119644284248352, \"40\": 0.2191275954246521}",
+ "distill_es_patience": "10",
+ "distill_es_min_delta": "0.0",
+ "distill_es_eval_every": "1"
+}
+[smoke] cuda:0 peak alloc 45.3 GiB
+[smoke] cuda:1 peak alloc 46.2 GiB
+[smoke] cuda:2 peak alloc 45.3 GiB
+[smoke] cuda:3 peak alloc 16.1 GiB
