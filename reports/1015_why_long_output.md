@@ -4,7 +4,8 @@ Status 2026-10-16 ~02:00 UTC. Claim → controlled evidence → verdict, then th
 implies (ranked, **untested**). Numbers from `tools/why_long_output.py` (data), `tools/why_long_p0.py` /
 `tools/why_long_p1.py` (baselines, controls), `tools/why_long_summary.py` (tables); raw tables on the pod in
 `/root/why_long/{tables,p0,p1}.md`, copies in `/workspace/lambda_OT/kvt/analysis/why_long/`. Plan of the baselines:
-`scratchpads/1015_why_baselines_plan.md`. Items still running are marked *pending*.
+`scratchpads/1015_why_baselines_plan.md`. Items marked *not run* are built and tested but did not get GPU time (GPU 2
+was handed to round 2, §7); their exact commands are in `/root/why_long/queue2.other_session.txt` on the pod.
 
 ## 0. TL;DR
 
@@ -14,7 +15,7 @@ implies (ranked, **untested**). Numbers from `tools/why_long_output.py` (data), 
 | **H2 recall** (exact look-ups from the context fail) | **not supported** as the mechanism (a DevEval-only partial effect) | normalised by context dependence, copy tokens lose LESS context information than other tokens on all 4 benches; on-policy events at "8B wants to copy" positions are ~2× more likely for generic than for the task map only on DevEval (OR 8.5–9.4 vs 4.8) |
 | **H3 query mismatch** (map fine for web queries, wrong for reasoning queries) | **not supported** | generic ÷ task ratio of the context-only attention error, reasoning vs web queries = 1.11–1.17 on ZebraLogic, but a query-agnostic isotropic noise cache gives 1.20 (≈ 1.0 on the other benches) |
 | "front-loaded error" / "values are the problem" (preliminary readings) | **retracted** | per unit of context dependence the loss RISES with position; generic KEYS cost more KL than generic values (K effect .071 vs V effect .040, ZebraLogic, 50 items) and keys are far more sensitive per unit of error |
-| linear map family too weak? | **no (ZebraLogic)**; DevEval *pending* | the in-sample oracle linear map reaches 8B: .785 vs 8B .79 / task .79 (200 items) |
+| linear map family too weak? | **no (ZebraLogic)**; DevEval *not run* | the in-sample oracle linear map reaches 8B: .785 vs 8B .79 / task .79 (200 items) |
 
 **Mechanism in one paragraph.** A generic map reconstructs non-web contexts (puzzles, code, meeting transcripts) much
 worse than an in-domain map (centred R² of keys .35–.60 vs .61–.88; values .15–.47 vs .47–.90). Where the task map's
@@ -161,7 +162,7 @@ raw key cosine is high even for the mean predictor, .80, so it is not used):
 | task map | .88 / .90 | .61 / .47 | .66 / .53 | |
 | task stage-1 base | .90 / .92 | .67 / .51 | .72 / .57 | |
 | mean predictor / token-shuffled (floors) | 0 / 0, −.76 / −.64 | 0 / 0 | 0 / 0 | |
-| null map / FineWeb held-out | *pending* | | | |
+| null map / FineWeb held-out | *not run* | | | |
 
 The in-domain stage-1 base already has all of the task map's reconstruction advantage (distillation lowers R² for
 both families while lowering KL). The three generic maps share one base and have nearly identical K/V errors yet
@@ -184,7 +185,7 @@ per-head K-error norm → KL .16, at its V-error norm → .010; noise at the OTH
 generic residual token-shuffled → K .32, V .031. Keys are orders of magnitude more sensitive per unit of error; the
 generic map's actual key error is less harmful than random error of the same size (.072 vs .16: its errors lie in
 low-impact directions), its value error MORE harmful than random (.041 vs .010: structured, aligned with what the
-queries read). DevEval factorial: *pending*. **Verdict: correction 7 confirmed — "the task map fixes values" retracted;
+queries read). DevEval factorial: *not run*. **Verdict: correction 7 confirmed — "the task map fixes values" retracted;
 generic keys carry the larger share of the damage; the task map's gain sits in its in-domain stage-1 base.**
 
 ### C5 — Is the linear map family the bottleneck? (oracle capacity)
@@ -198,7 +199,7 @@ generic keys carry the larger share of the damage; the task map's gain sits in i
 
 The oracle's in-sample val trace KL went .033 (its stage-1 base) → .005. On ZebraLogic an out-of-sample in-domain
 linear map is already at 8B: **the linear per-token family is not the bottleneck.** DevEval (task .306 vs 8B .380):
-*pending*. Caveat: stage 2 of the oracle is the task recipe (trace KL), not the generic FineWeb continuation recipe —
+*not run*. Caveat: stage 2 of the oracle is the task recipe (trace KL), not the generic FineWeb continuation recipe —
 corpus-mode distillation always draws FineWeb, so the generic recipe cannot be fit to these contexts without new code;
 stage 1 (ridge on the eval contexts) is the generic recipe.
 
@@ -273,8 +274,13 @@ amplification on the own trajectory); they should be tested separately, then com
 * TF: 50 items per bench (ZebraLogic 50 puzzles; DevEval 50 items in 9 repositories — repository CIs are wide; QMSum 26
   meetings; QuALITY 50 articles). On-policy: 200 / 500 / 274 / 200 trajectories. Re-anchoring: 32 failed items per map
   (2 maps; 64 pooled). Oracle: 200 ZebraLogic items. K/V factorial and perturbations: ZebraLogic 50 items (DevEval
-  *pending*). H3: query-agnostic noise arm on ZebraLogic only.
-* The secondary matched-error task map (partially shuffled training) was not run.
+  *not run*). H3: query-agnostic noise arm on ZebraLogic only.
+* Not run (no GPU time): the trained **null map** (`rc-a0df95f05330`, `pair_shuffle="cross_doc"` — code, CPU tests and
+  config ready) and every null-normalised number (null-map TF / K-V / on-policy rows); the **DevEval oracle**
+  (`rc-a196c7ba002c`, task data `deveval_evalctx` built); the DevEval K/V factorial (`tf2 --controls`); the 1.7B
+  on-policy rows; K/V reconstruction on held-out FineWeb; the QuALITY / QMSum stage-1 bases; the generation K/V swap;
+  the secondary matched-error task map (partially shuffled training). Normalisations therefore use question-only
+  (not the null map) as the no-context reference.
 * K/V perturbations keep position 0 (the attention-sink token) at the generic map's own error.
 * Swap arms use the reasoning-chat generic map; re-anchoring the old and the reasoning-chat maps.
 
