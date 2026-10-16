@@ -19,6 +19,28 @@ ridge_distill`` with kv_center_ridge False):
   ph<nu>  PER-HEAD variant of the same band: target head h sees only source head h of the nu layers (p = nu x 128);
           stored as an ordinary artifact whose other-head weight rows are zero (same mapping code path).
 
+Cheaper high-capacity rungs (only when requested, e.g. ``--rungs sp4,sp8,pca1024,pca2048``; not in the default list):
+  sp<nu>  nu source layers SPREAD over depth (spread_layers): the target's relative-depth nearest source layer n(t)
+          (= k1's layer) always, plus nu-1 others at the midpoints of nu-1 equal bins of the source depth range,
+          anchor a_j = (j + 1/2) * S/(nu-1) - 1/2 (j = 0..nu-2, S = 28; exact rationals), each anchor taking the
+          nearest not-yet-chosen layer != n(t) (ties -> lower index), anchors in increasing j. sp8 -> n(t) + layers
+          {1,5,9,13,17,21,25} (an anchor's layer is replaced by its nearest free neighbour when it is n(t)); sp4 ->
+          n(t) + {4,13,23}. The set is ordered by kvt's relative-depth rank (|s - c(t)|, ties lower), so sp<S> = k<S>
+          exactly. Solver: the k<nu> code verbatim (fit_relative_depth_base(moments=...)) with layer scores that rank
+          exactly this set first; all heads as features (p = nu x 1024); TargetLayerMap.source_layers = the set.
+  pca<r>  SHARED input projection: per cache kind (K maps read source K features, V maps source V features -- the
+          two accumulators -- so one P_K and one P_V), eigendecompose the FULL all-layer raw (uncentered) source Gram
+          G = sum x x^T [28672, 28672] (fp64, the matrix the uncentered ridge uses) and keep its top-r eigenvectors
+          P [28672, r] (ONE eigendecomposition per kind serves every pca rung of a solve call). Per (target layer,
+          kind): ridge from z = P^T x to the 1024 outputs, i.e. Gram P^T G P (= diag of the top-r eigenvalues up to
+          rounding), cross P^T (sum x y^T), same kvt ridge_from_moments call as k<nu> (float32 solve, uncentered,
+          lambda = 0.01 ABSOLUTE added to the unnormalized projected Gram -- kvt adds 0.01 to the row-SUM Gram, no
+          per-row scaling; with P orthonormal this is exactly the original-space ridge restricted to span(P), and
+          r = 28672 reproduces k28). The map is linear: W_eff = P B [28672, 1024], saved as an ordinary all-layer
+          artifact (source layers in k28's relative-depth order per target layer, rows permuted to match), so the
+          eval path applies it exactly but at k28 cost. Factorized cost per token (multiply-adds):
+          2 x 28672 r (P_K, P_V; shared by all target layers) + 72 x r x 1024 (36 target layers x K|V).
+
 Inputs (exactly one; docs are consumed in file order, deterministic, resumable):
   --stream F.jsonl        rows {"text", ...}: text.strip() tokenized by the 1.7B tokenizer, add_special_tokens=False,
                           no chat wrap (= how kvt FineWeb base docs become token ids; rc-3ba4: chat_wrap false).
@@ -36,7 +58,7 @@ Inputs (exactly one; docs are consumed in file order, deterministic, resumable):
 Outputs (LOCAL disk, --out DIR):
   moments_<T>.pt          float64 K and V accumulator states at snapshot T (30.7 GB; --keep-moments all|latest|none)
   base_<T>_<rung>.safetensors   one mapper artifact per rung (sizes: k1 .3 GB, k2 .6, k4 1.2, k8 2.4, k28 8.5 GB;
-                          ph<nu> as k<nu>)
+                          ph<nu> / sp<nu> as k<nu>; pca<r> as k28)
   state.json / ckpt.pt    resume state (stream offset + rolling moments checkpoint every --ckpt-minutes)
   log.jsonl               throughput + per-snapshot timings
 
@@ -46,6 +68,8 @@ Commands:
   python tools/why_scale.py tokens --from-run-config rc.json --out ids.jsonl          (CPU; exact kvt selection)
   python tools/why_scale.py tokens --contexts deveval:500 --out ids.jsonl             (CPU)
   python tools/why_scale.py solve --moments DIR/moments_T.pt --rungs k2 --out DIR     (re-solve rungs from moments)
+  python tools/why_scale.py solve --moments DIR/moments_T.pt --rungs sp4,sp8,pca1024,pca2048,pca4096 --out DIR
+      (GPU; pca: one fp64 eigh of the 28672^2 source Gram per kind, ~25 GB on top of the 30.7 GB moments)
   python tools/why_scale.py compare A.safetensors B.safetensors                       (max rel weight diff)
   CUDA_VISIBLE_DEVICES=0 python tools/why_scale.py r2 --bench deveval --n 50 --maps a.safetensors b.safetensors
       mean centred K/V R^2 of each map vs 8B native (as tools/why_long_output.py kvrecon: RoPE-free keys, token 0
@@ -203,15 +227,134 @@ def load_moments(path: str | Path, device: Any) -> tuple[Any, Any, dict[str, Any
 
 # ============================================================================================ rungs
 def parse_rungs(spec: str) -> list[tuple[str, int]]:
+    """``k<nu>`` / ``ph<nu>`` / ``sp<nu>`` / ``pca<r>`` -> [(kind, nu or r)]."""
     out = []
     for r in spec.split(","):
         r = r.strip()
-        kind = "ph" if r.startswith("ph") else "k"
-        nu = int(r[len(kind):])
-        if nu < 1:
+        kind = next((k for k in ("pca", "sp", "ph", "k") if r.startswith(k)), None)
+        if kind is None or not r[len(kind):].isdigit() or int(r[len(kind):]) < 1:
             raise ValueError(f"bad rung {r!r}")
-        out.append((kind, nu))
+        out.append((kind, int(r[len(kind):])))
     return out
+
+
+def spread_layers(source_layers: int, target_layers: int, target_layer: int, nu: int) -> tuple[int, ...]:
+    """The ``sp<nu>`` source-layer set of one target layer (module docstring), in kvt's relative-depth rank order."""
+    from fractions import Fraction
+
+    from kvt.layer_selection import relative_depth_scores, select_top_k_source_layers
+
+    S = int(source_layers)
+    if not 1 <= nu <= S:
+        raise ValueError(f"nu must be in [1, {S}]")
+    order = select_top_k_source_layers(relative_depth_scores(S, target_layers), target_layer=target_layer, k=S)
+    chosen = {order[0]}  # the relative-depth nearest layer (= k1)
+    m = nu - 1
+    for j in range(m):
+        a = Fraction(2 * j + 1, 2) * Fraction(S, m) - Fraction(1, 2)
+        chosen.add(min((s for s in range(S) if s not in chosen), key=lambda s: (abs(s - a), s)))
+    return tuple(s for s in order if s in chosen)
+
+
+def spread_scores(source_layers: int, target_layers: int, nu: int) -> tuple[Any, ...]:
+    """Relative-depth layer scores with every layer outside the sp<nu> set pushed below all set members, so kvt's
+    select_top_k_source_layers(k=nu) returns exactly spread_layers(...) (in the same relative-depth order)."""
+    import dataclasses
+
+    from kvt.layer_selection import relative_depth_scores
+
+    sets = {t: set(spread_layers(source_layers, target_layers, t, nu)) for t in range(target_layers)}
+    out = []
+    for sc in relative_depth_scores(source_layers, target_layers):
+        if sc.source_layer not in sets[sc.target_layer]:
+            pen = sc.mean_r2 - 1e6
+            sc = dataclasses.replace(sc, key_r2=pen, value_r2=pen, mean_r2=pen)
+        out.append(sc)
+    return tuple(out)
+
+
+def raw_cross(acc: Any, ty: Any) -> Any:
+    """Raw (uncentered) cross moment sum x y^T [p, d] of ALL source features and target feature indices ``ty``."""
+    import torch
+
+    n = float(acc.n)
+    sy = acc.sum_y.index_select(0, ty)
+    xm, ym = acc.shift_x + acc.sum_x / n, acc.shift_y.index_select(0, ty) + sy / n
+    return acc.gxy.index_select(1, ty) - torch.outer(acc.sum_x, sy) / n + n * torch.outer(xm, ym)
+
+
+def _symmetrize_(g: Any, block: int = 4096) -> None:
+    """g <- (g + g^T) / 2 in place, block by block (no full-size temporary)."""
+    p = int(g.shape[0])
+    for i in range(0, p, block):
+        ii = slice(i, min(i + block, p))
+        g[ii, ii] = 0.5 * (g[ii, ii] + g[ii, ii].transpose(0, 1))
+        for j in range(i + block, p, block):
+            jj = slice(j, min(j + block, p))
+            avg = 0.5 * (g[ii, jj] + g[jj, ii].transpose(0, 1))
+            g[ii, jj] = avg
+            g[jj, ii] = avg.transpose(0, 1)
+
+
+def source_eig(acc: Any, r_max: int) -> dict[str, Any]:
+    """Top-``r_max`` eigenpairs of the full raw source Gram G = sum x x^T (float64): ``P`` [p, r_max] (columns by
+    descending eigenvalue), ``gz`` = P^T G P [r_max, r_max] (symmetrized), ``evals`` (all, descending), ``trace``."""
+    import torch
+
+    t0 = time.time()
+    n = float(acc.n)
+    xm = acc.shift_x + acc.sum_x / n
+    g = acc.gxx.clone()
+    g.addr_(acc.sum_x, acc.sum_x, alpha=-1.0 / n)  # centered sum
+    g.addr_(xm, xm, alpha=n)  # + N mean mean^T = raw sum x x^T (the algebra of raw_block)
+    _symmetrize_(g)
+    evals, evecs = torch.linalg.eigh(g)
+    P = evecs[:, -r_max:].flip(-1).contiguous()
+    del evecs
+    evals = evals.flip(0)
+    gz = P.transpose(0, 1) @ (g @ P)
+    gz = 0.5 * (gz + gz.transpose(0, 1))
+    trace = float(torch.diagonal(g).sum())
+    del g
+    log(f"source eig ({acc.p}x{acc.p} fp64, top {r_max}): {time.time() - t0:.0f}s; energy captured "
+        + ", ".join(f"r{r} {float(evals[:r].sum()) / trace:.6f}" for r in sorted({512, 1024, 2048, 4096, r_max}) if r <= r_max))
+    return {"P": P, "gz": gz, "evals": evals, "trace": trace}
+
+
+def pca_maps(acc_k: Any, acc_v: Any, r: int, eig: dict[str, dict[str, Any]],
+             ridge_lambda: float = LAMBDA) -> list[Any]:
+    """pca<r> rung (module docstring): per (target layer, kind) ridge on z = P_r^T x, W_eff = P_r B, rows permuted to
+    the k28 relative-depth layer order of that target layer."""
+    import dataclasses
+
+    import torch
+
+    from kvt.layer_selection import relative_depth_scores, select_top_k_source_layers
+    from kvt.mapper import TargetLayerMap, _head_maps_from_ridge
+    from kvt.ridge import ridge_from_moments
+
+    S, T = acc_k.source_layers, acc_k.target_layers
+    scores = relative_depth_scores(S, T)
+    layer_maps = []
+    for t in range(T):
+        sel = select_top_k_source_layers(scores, target_layer=t, k=S)
+        maps = {}
+        for kind, acc in (("key", acc_k), ("value", acc_v)):
+            e = eig[kind]
+            P = e["P"][:, :r]
+            ty = torch.arange(t * acc.tgt_block, (t + 1) * acc.tgt_block, device=acc.device)
+            zxy = P.transpose(0, 1) @ raw_cross(acc, ty)  # [r, 1024]
+            fit = ridge_from_moments(e["gz"][:r, :r], zxy, None, None, acc.n, regularization=ridge_lambda,
+                                     solve_dtype="float32", center=False)
+            w = (P @ fit.coef.to(torch.float64)).index_select(0, acc.source_index(sel)).to(torch.float32)
+            fit = dataclasses.replace(fit, coef=w, x_mean=torch.zeros(acc.p, dtype=torch.float32))
+            maps[kind] = _head_maps_from_ridge(fit, target_heads=acc.kv_heads, target_dim=acc.target_dim,
+                                               selected_layers=sel, target_layer=t, kind=kind,
+                                               ridge_lambda=ridge_lambda)
+            del zxy, fit, w
+        layer_maps.append(TargetLayerMap(target_layer=t, source_layers=sel, key_maps=maps["key"],
+                                         value_maps=maps["value"]))
+    return layer_maps
 
 
 def raw_block(acc: Any, ix: Any, ty: Any) -> tuple[Any, Any, Any]:
@@ -267,8 +410,10 @@ def per_head_maps(acc_k: Any, acc_v: Any, nu: int, ridge_lambda: float = LAMBDA)
     return layer_maps
 
 
-def solve_rung(acc_k: Any, acc_v: Any, kind: str, nu: int, meta: dict[str, Any]) -> Any:
-    """The rung's artifact. ``k``: kvt's ridge_distill stage-1 base code verbatim (+ learn's metadata)."""
+def solve_rung(acc_k: Any, acc_v: Any, kind: str, nu: int, meta: dict[str, Any],
+               eig: dict[str, dict[str, Any]] | None = None) -> Any:
+    """The rung's artifact. ``k`` / ``sp``: kvt's ridge_distill stage-1 base code verbatim (+ learn's metadata).
+    ``pca``: ``nu`` is the rank r; ``eig`` = {"key": source_eig(acc_k, >= r), "value": ...} (computed if None)."""
     import dataclasses
 
     from kvt.distill import fit_relative_depth_base
@@ -280,14 +425,30 @@ def solve_rung(acc_k: Any, acc_v: Any, kind: str, nu: int, meta: dict[str, Any])
     sp, tp = resolve(PREFILL), resolve(DECODE)
     ids = dict(source_model_id=sp.model_id, source_revision=sp.revision, target_model_id=tp.model_id,
                target_revision=tp.revision)
+    extra = {"why_scale_rung": f"{kind}{nu}", **{f"why_scale_{k}": str(v) for k, v in meta.items()}}
+    if kind == "pca":
+        if not 1 <= nu <= acc_k.p:
+            raise ValueError(f"pca rank must be in [1, {acc_k.p}]")
+        if eig is None or any(e["P"].shape[1] < nu for e in eig.values()):
+            eig = {"key": source_eig(acc_k, nu), "value": source_eig(acc_v, nu)}
+        energy = {k: float(e["evals"][:nu].sum()) / e["trace"] for k, e in eig.items()}
+        return TransferMapArtifact(layer_maps=tuple(pca_maps(acc_k, acc_v, nu, eig)), source_kv_heads=acc_k.kv_heads,
+                                   head_dim=acc_k.source_dim, metadata={
+                                       "fit": "ridge_distill", "stage": "base", "center": "false",
+                                       "stage1_stats": SCHEME, "layer_scheme": "pca-shared-projection",
+                                       "nu": str(acc_k.source_layers), "pca_rank": str(nu),
+                                       "pca_energy_key": f"{energy['key']:.8f}",
+                                       "pca_energy_value": f"{energy['value']:.8f}", "center_ridge": "False",
+                                       "ridge_lambda": str(LAMBDA), **extra}, **ids)
     if not 1 <= nu <= acc_k.source_layers:
         raise ValueError(f"nu must be in [1, {acc_k.source_layers}]")
-    extra = {"why_scale_rung": f"{kind}{nu}", **{f"why_scale_{k}": str(v) for k, v in meta.items()}}
-    if kind == "k":
-        base = fit_relative_depth_base(None, None, None, None, layer_scores=relative_depth_scores(
-            acc_k.source_layers, acc_k.target_layers), k=nu, ridge_lambda=LAMBDA, standardize=False, center=False,
-            moments=(acc_k, acc_v), **ids)
-        return dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": "relative-depth", "nu": str(nu),
+    if kind in ("k", "sp"):
+        S, T = acc_k.source_layers, acc_k.target_layers
+        scores = relative_depth_scores(S, T) if kind == "k" else spread_scores(S, T, nu)
+        base = fit_relative_depth_base(None, None, None, None, layer_scores=scores, k=nu, ridge_lambda=LAMBDA,
+                                       standardize=False, center=False, moments=(acc_k, acc_v), **ids)
+        scheme = "relative-depth" if kind == "k" else "relative-depth-spread"
+        return dataclasses.replace(base, metadata={**base.metadata, "layer_scheme": scheme, "nu": str(nu),
                                                    "center_ridge": "False", **extra})
     return TransferMapArtifact(layer_maps=tuple(per_head_maps(acc_k, acc_v, nu)), source_kv_heads=acc_k.kv_heads,
                                head_dim=acc_k.source_dim, metadata={
@@ -304,9 +465,13 @@ def solve_all(acc_k: Any, acc_v: Any, rungs: list[tuple[str, int]], out: Path, t
     from kvt.mapper import save_mapper_artifact
 
     timings = {}
+    r_max = max([nu for kind, nu in rungs if kind == "pca"], default=0)
+    eig = None  # one eigendecomposition per kind, shared by every pca rung (computed at the first one)
     for kind, nu in rungs:
         t0 = time.time()
-        art = solve_rung(acc_k, acc_v, kind, nu, meta)
+        if kind == "pca" and eig is None:
+            eig = {"key": source_eig(acc_k, r_max), "value": source_eig(acc_v, r_max)}
+        art = solve_rung(acc_k, acc_v, kind, nu, meta, eig)
         path = out / f"base_{tag}_{kind}{nu}.safetensors"
         save_mapper_artifact(art, path)
         timings[f"{kind}{nu}"] = {"s": round(time.time() - t0, 1), "path": str(path), "digest": art.digest(),
@@ -315,6 +480,7 @@ def solve_all(acc_k: Any, acc_v: Any, rungs: list[tuple[str, int]], out: Path, t
         del art
         if torch.cuda.is_available():
             empty_cuda()
+    del eig
     return timings
 
 
