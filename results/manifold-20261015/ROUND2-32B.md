@@ -15,8 +15,8 @@ rows (A→A 32B .880/.720, B→B 72B .880/.767 reproduced on every row; floors .
 | v0 + anchor m=64 | .553 | .667 | QuALITY WORSE |
 | v0 + anchor m=256 | .500 | .660 | QuALITY worse still |
 | v0 + anchor m=1024 | **.693** | **.693** | +.113 / +.027 |
-| r64 (1016_32b_r64, rc-a8f1502cbf38) | TBD | TBD | |
-| r64 + anchor m=1024 | TBD | TBD | |
+| r64 (1016_32b_r64, rc-a8f1502cbf38) | .727 | .613 | KL .1853; QuALITY +.147, ContractNLI −.054 |
+| **r64 + anchor m=1024** | **.740** | **.740** | campaign-best 32B line |
 
 ## Arm 1 — anchor-tail recompute on the v0 mapper (no training)
 
@@ -42,12 +42,27 @@ everything else identical; run_hash a8f1502cbf38 — same hash family as the 14B
 `--fit-device cpu` + `KVT_STAGE1_MOMENTS=force` to rebuild the cached key — without
 those flags it recomputes stage-1 from scratch and OOMs on a 4-GPU layout).
 
-(fit running; this section updated when eval lands)
+Only the distill stage ran (~40 min on GPUs 0-3, ~14 s/step): 160/160 steps, no early stop,
+best held-out distill KL **0.1853 @ step 159** (v0 r16 reference: 0.200), still descending at
+the cap. Mapper digest `3b3ad3415344`, store
+`mapper-k2-l0.01-s16-std0-2757de4fa3c3-ridge_distill.safetensors`.
+
+Eval (m=0): QuALITY **.727** (+.147 over v0 .580 — capacity, not fidelity, was binding for
+this source too, same as 14B r16→r64), but ContractNLI **.613** (−.054 vs v0 .667). The
+rank-64 adapter buys narrative QA headroom at some cost on the contracts bench, mirroring
+the 14B r64 pattern (.720/.660: QuALITY up, ContractNLI below its champion).
+
+With anchor m=1024 the trade disappears: **.740/.740**, the best 32B→72B numbers of the
+campaign on both benches (vs 32B native .880/.720 and 72B native .880/.767 — ContractNLI is
+now ABOVE the 32B source's own .720). Normalized recovered headroom on ContractNLI:
+(.740−.720)/(.767−.720) = 0.43 above the source. KL ordering holds again:
+.1853 → .727 QuALITY vs .200 → .580.
 
 ## Reproducibility
 - Configs: `sweeps/1016_32b_r64.json` (+ `sweeps/1016_32b_r64_s480.json`, authored for the
   optional step-extension arm).
-- Raw JSONs: `raw/anchor-q25-32B-q25-72B-{quality,contractnli}_d50q10-m{0,64,256,1024}.json`,
+- Raw JSONs: `raw/anchor-q25-32B-q25-72B-{quality,contractnli}_d50q10-m{0,64,256,1024}.json`
+  (v0 mapper), `raw/anchor-r64-q25-32B-q25-72B-*-m{0,1024}.json` (r64 mapper),
   `raw/w32_*`.
 - Sharding: fit on GPUs 0-3 (`KVT_SHARD="q25-72B=cuda:0,1,2;q25-32B=cuda:2,3"`, driver
   cuda:3); evals on GPUs 4-7 (`KVT_SHARD="q25-72B=cuda:0,1,2"`, driver cuda:3 within the
