@@ -1,0 +1,6 @@
+[longhealth_test_abcd] requested 500 examples but only 200 exist; using 200
+[bamboo_paperqa_16k_abcd] requested 500 examples but only 84 exist; using 84
+[longbench2_28k_abcd] requested 500 examples but only 97 exist; using 97
+[generic] decontam texts: zebralogic 991, deveval 703, deveval_repos 125, qmsum 232, longqa 228
+Token indices sequence length is longer than the specified maximum sequence length for this model (144495 > 131072). Running this sequence through the model will result in indexing errors
+[generic] web: excluded 232 docs (first 232 >= 32768 tokens; 6826 scanned)

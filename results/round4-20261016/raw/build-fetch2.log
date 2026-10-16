@@ -1,0 +1,22 @@
+[reasoning_corpus] am-qwen3: estimated rows code 325,706, math 529,870, science 168,516
+[generic] AM rows: 6000 ({'seed0_row': 21, 'dup': 74})
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/ubuntu/kv_r4data/kvt/generic_data.py", line 1456, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/ubuntu/kv_r4data/kvt/generic_data.py", line 1397, in main
+    fetch(log=log)
+  File "/home/ubuntu/kv_r4data/kvt/generic_data.py", line 250, in fetch
+    decontam_texts(log=log)
+  File "/home/ubuntu/kv_r4data/kvt/generic_data.py", line 293, in decontam_texts
+    for it in gen_deveval.all_items():
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/kv_r4data/kvt/gen_deveval.py", line 244, in all_items
+    prompts = _prompts()
+              ^^^^^^^^^^
+  File "/home/ubuntu/kv_r4data/kvt/gen_deveval.py", line 213, in _prompts
+    with open(gh_dir() / "gpt-4-1106_prompt.jsonl") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ubuntu/hf/kvt-raw/deveval/gh-c1653455e0a1/gpt-4-1106_prompt.jsonl'

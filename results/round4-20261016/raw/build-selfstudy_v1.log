@@ -1,0 +1,96 @@
+Token indices sequence length is longer than the specified maximum sequence length for this model (368942 > 131072). Running this sequence through the model will result in indexing errors
+[generic] self-study: 1380 rows -> /home/ubuntu/kvt/reasoning_corpus/generic-selfstudy-v1.jsonl (sha256 41ee9cde6b78c5468a61a9105e921114232ca6cd743aa39f24a82299dca69cb4)
+{
+ "code": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "github-code-clean": 276
+  },
+  "templates": {
+   "complete": 50,
+   "tests": 47,
+   "explain": 56,
+   "implement": 62,
+   "refactor": 61
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   686,
+   1496,
+   5549,
+   7536
+  ]
+ },
+ "dialogue": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "meetingbank": 276
+  },
+  "templates": {
+   "topic": 83,
+   "actions": 69,
+   "speaker": 65,
+   "summarize": 59
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   1901,
+   5696,
+   7478,
+   7534
+  ]
+ },
+ "web": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "fineweb": 276
+  },
+  "templates": {
+   "argument": 67,
+   "summarize": 63,
+   "continue": 75,
+   "question": 71
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   7225,
+   7463,
+   7510,
+   7529
+  ]
+ },
+ "puzzle": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "openthoughts": 92,
+   "kk": 92,
+   "fld": 92
+  },
+  "templates": {
+   "solve": 276
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   52,
+   146,
+   436,
+   690
+  ]
+ },
+ "chat": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "am-qwen3": 276
+  },
+  "templates": {
+   "as-is": 276
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   30,
+   80,
+   387,
+   742
+  ]
+ }
+}

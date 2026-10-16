@@ -91,7 +91,7 @@ CORPORA = {
     # rev is pinned by W-DATA after the 72B generation lands (`python -m kvt.generic_data selfstudy-q25` prints it);
     # loading before then fails loudly on the sha256 check.
     "generic-selfstudy-q25": {"repo": "kvt.generic_data",
-                              "rev": "UNPINNED-awaiting-72B-generation-round4",
+                              "rev": "1e36695e00893413d8db5285e41caacef4aeca95b333c2e8a8e8cd7a1b676fa0",
                               "files": (), "format": "localtext",
                               "sampling": "local"},
 }

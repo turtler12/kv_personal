@@ -1,0 +1,31 @@
+[generic] fetched codeparrot/github-code-clean/data/train-00000-of-00880.parquet
+[generic] fetched codeparrot/github-code-clean/data/train-00001-of-00880.parquet
+[generic] fetched codeparrot/github-code-clean/data/train-00002-of-00880.parquet
+[generic] fetched codeparrot/github-code-clean/data/train-00003-of-00880.parquet
+[generic] fetched lytang/MeetingBank-transcript/train.csv
+[generic] fetched lytang/MeetingBank-transcript/val.csv
+[generic] fetched lytang/MeetingBank-transcript/test.csv
+[generic] fetched open-thoughts/OpenThoughts-114k/metadata/train-00000-of-00012.parquet
+[generic] fetched open-thoughts/OpenThoughts-114k/metadata/train-00001-of-00012.parquet
+[generic] fetched open-thoughts/OpenThoughts-114k/metadata/train-00011-of-00012.parquet
+[generic] fetched K-and-K/knights-and-knaves/train/people3_num1000.jsonl
+[generic] fetched K-and-K/knights-and-knaves/train/people4_num1000.jsonl
+[generic] fetched K-and-K/knights-and-knaves/train/people5_num1000.jsonl
+[generic] fetched K-and-K/knights-and-knaves/train/people6_num1000.jsonl
+[generic] fetched K-and-K/knights-and-knaves/train/people7_num1000.jsonl
+[generic] fetched K-and-K/knights-and-knaves/train/people8_num1000.jsonl
+[generic] fetched hitachi-nlp/FLD.v2/data/train-00000-of-00001-81d338afabf39c32.parquet
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/ubuntu/kv_r4data/kvt/generic_data.py", line 1456, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/ubuntu/kv_r4data/kvt/generic_data.py", line 1397, in main
+    fetch(log=log)
+  File "/home/ubuntu/kv_r4data/kvt/generic_data.py", line 247, in fetch
+    shutil.copyfile(rc_root() / f, dst.with_suffix(".part"))
+  File "/home/ubuntu/.local/share/uv/python/cpython-3.12.12-linux-x86_64-gnu/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ubuntu/kvt/reasoning_corpus/am-qwen3-reasoning-r49844817-resp1024-pre8192-s0-dc2.jsonl'

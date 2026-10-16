@@ -1,0 +1,92 @@
+[generic] decontam: zebralogic 199,887 13-grams (strict), refined 1163 docs 4,814,091 13-grams (5s)
+  scanned 5,000/90,682 units (18s)
+  scanned 10,000/90,682 units (18s)
+  scanned 15,000/90,682 units (19s)
+  scanned 20,000/90,682 units (20s)
+  scanned 25,000/90,682 units (22s)
+  scanned 30,000/90,682 units (22s)
+  scanned 35,000/90,682 units (22s)
+  scanned 40,000/90,682 units (22s)
+  scanned 45,000/90,682 units (22s)
+  scanned 50,000/90,682 units (23s)
+  scanned 55,000/90,682 units (23s)
+  scanned 60,000/90,682 units (23s)
+  scanned 65,000/90,682 units (23s)
+  scanned 70,000/90,682 units (23s)
+  scanned 75,000/90,682 units (23s)
+  scanned 80,000/90,682 units (23s)
+  scanned 85,000/90,682 units (24s)
+  scanned 90,000/90,682 units (26s)
+[generic] scan done: 90,682 units, dropped 18 (32s) -> /home/ubuntu/gen_raw/scan-v1-650f862f1b37.json
+{
+ "web": {
+  "candidates": 3000,
+  "kept": 3000,
+  "dropped_zebralogic_strict": 0,
+  "dropped_refined": 0,
+  "dropped_refined_by_bench": {},
+  "pool_side_kept": 291,
+  "selfstudy_side_kept": 304
+ },
+ "code": {
+  "candidates": 20550,
+  "kept": 20532,
+  "dropped_zebralogic_strict": 0,
+  "dropped_refined": 18,
+  "dropped_refined_by_bench": {
+   "deveval": 18
+  },
+  "pool_side_kept": 1956,
+  "selfstudy_side_kept": 2088,
+  "file_filter": {
+   "python_files": 32213,
+   "deveval_repo": 168,
+   "non_permissive": 11495
+  }
+ },
+ "dialogue": {
+  "candidates": 1249,
+  "kept": 1249,
+  "dropped_zebralogic_strict": 0,
+  "dropped_refined": 0,
+  "dropped_refined_by_bench": {},
+  "pool_side_kept": 121,
+  "selfstudy_side_kept": 128
+ },
+ "openthoughts": {
+  "candidates": 23899,
+  "kept": 23899,
+  "dropped_zebralogic_strict": 0,
+  "dropped_refined": 0,
+  "dropped_refined_by_bench": {},
+  "pool_side_kept": 2411,
+  "selfstudy_side_kept": 2394
+ },
+ "kk": {
+  "candidates": 6000,
+  "kept": 6000,
+  "dropped_zebralogic_strict": 0,
+  "dropped_refined": 0,
+  "dropped_refined_by_bench": {},
+  "pool_side_kept": 599,
+  "selfstudy_side_kept": 628
+ },
+ "fld": {
+  "candidates": 29984,
+  "kept": 29984,
+  "dropped_zebralogic_strict": 0,
+  "dropped_refined": 0,
+  "dropped_refined_by_bench": {},
+  "pool_side_kept": 3007,
+  "selfstudy_side_kept": 3003
+ },
+ "chat": {
+  "candidates": 6000,
+  "kept": 6000,
+  "dropped_zebralogic_strict": 0,
+  "dropped_refined": 0,
+  "dropped_refined_by_bench": {},
+  "pool_side_kept": 583,
+  "selfstudy_side_kept": 580
+ }
+}
