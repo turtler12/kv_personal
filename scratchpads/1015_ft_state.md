@@ -191,3 +191,17 @@ QMSum 1280/1280). Final FT ids = the map's train ids minus unfinished 8B respons
 - Phase 4 (go given, <= 12 GPU-h): th8b_<bench> (8B seed 0, 4096+8192, gen_ids, LOCAL /root/ft1015/reason_local;
   copy to /workspace once at the end), th_fkdf_<bench>_lr5e-06_s0 (waits for its targets; val evals for zebralogic /
   quality / contractnli). ZebraLogic targets: train 300/465 finished (64.5%), val 36/52.
+
+## BUILDER 3 (thinking-on "FT gold" big-model targets) -- 2026-10-16 ~22:00 UTC: DROPPED by user decision
+- User decision: no purple bar on the six thinking-on benches (pink only). All OpenRouter generation stopped; no runner
+  left on the pod; no target file published (no `bigqwen.jsonl` under $KVT_ROOT/reason); nothing trained.
+- Code committed (lily): kvt/gold_traces.py, tools/ft1015/or_traces.py, tests/kvt/test_gold_traces.py (8 pass on pod).
+- Rows kept on the pod, local: /root/b3/or/raw/<bench>.<slug>.jsonl (slugs: q38 = Qwen3.8-2.4T/Alibaba, q35 =
+  Qwen3.5-397B/Alibaba, q235 = Qwen3-235B-thinking-2507/Venice, g3fA / g3fAh = Gemini 3 Flash reasoning field (summary
+  -> failed raw check), g3fB = Gemini visible write-up (smoke 5/bench + partial full ZebraLogic phase 1, ~360 rows),
+  g3fBh = 2 rows). Logs /root/b3/or/logs; clone /root/b3/kv_cache; local taskdata copy /root/b3/hf.
+- Spend: $5.56 (raw-file ledger) + at most ~$0.5 from aborted 2.4T reasoning-budget / stream-abort tests (unlogged,
+  unfinished). The key's total usage ($23.19) also includes the key's other users.
+- Findings worth keeping: Qwen raw reasoning is exposed (reasoning_tokens ~= text tokens); Alibaba ignores max_tokens
+  (2.4T ZebraLogic traces to 21k, 33% over the student budget); Gemini 3 Flash returns summaries / encrypted thoughts
+  only; Gemini visible write-ups: ZebraLogic .19 correct/sample.

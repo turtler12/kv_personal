@@ -532,7 +532,11 @@ the modules). The seed-0 rows of these 200 items are part of the full seed-0 eva
 - Arms: A, B, T, F-KD, F1. Eval at k = 4 (seeds 1–4) on the full eval sets, plus seed 0 for the plot.
 - The FT lr comes from DevEval CV; the epoch is chosen on the bench's val split by the task metric.
 
-## Thinking-on benches: "FT gold" targets from a frontier model (builder 3): pre-registration
+## Thinking-on benches: "FT gold" targets from a frontier model (builder 3): DROPPED by user decision (not run)
+
+**Status (2026-10-16): dropped by user decision (not run).** The thinking-on benches get no purple bar (pink only). No
+full generation finished, no target file was published, nothing was trained. Only smoke rows exist (local on the pod,
+`/root/b3/or/raw/`); spend $5.56. The code stays committed. The design below is kept as the record.
 
 Written 2026-10-16, before any full-run yield or FT number. Code: `kvt/gold_traces.py` (prompt, budget, judge, keeper,
 target file), `tools/ft1015/or_traces.py` (OpenRouter runner), `tests/kvt/test_gold_traces.py`.
