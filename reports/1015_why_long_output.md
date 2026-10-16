@@ -700,8 +700,8 @@ own 200 × 32k FineWeb base docs (6.5M tokens, 410k rows; out-of-sample for both
   (F back to .86–.90 while context-copy F keeps falling). Whether more generic data rescues ν 28 is the scaling run
   (65M tokens, §9.8).
 * Cross-head mixing is essential (per-head ν 28 ≈ useless).
-* Inference cost of ν 8 / 28: the map is applied once per context token: 36 layers × K,V × (ν·1,024 × 1,024) ≈ 0.6 /
-  2.1 GFLOP per token, vs ≈ 3.4 for 1.7B's own prefill and ≈ 16 for 8B's. Cheap enough: still a one-pass linear map.
+* Inference cost of ν 8 / 28: the map is applied once per context token: 36 layers × K,V × (ν·1,024 × 1,024) multiply-adds ≈ 1.2 /
+  4.2 GFLOP per token, vs ≈ 3.4 for 1.7B's own prefill and ≈ 16 for 8B's. Cheap enough: still a one-pass linear map.
 * **Next (queued):** G1n8 `rc-1a6a3cbe1089` = G1 at the converged budget with kv_nu 2 → 8 (one knob vs G1b).
 
 **Generation proxies (ZebraLogic first 50, eval protocol; 1.7B .58, rc-3ba4 .36 on the same 50):** G1 .46 (+.10 [.00,
