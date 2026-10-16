@@ -708,3 +708,24 @@ own 200 × 32k FineWeb base docs (6.5M tokens, 410k rows; out-of-sample for both
 .22] vs rc-3ba4; −.12 [−.26, .04] vs 1.7B), G2' .44 (+.08 [−.06, .22]), R1 .42 (+.06). The late own/TF drift ratio is
 ≈ 2.7 for every generic arm (rc-3ba4 2.74 on the same items). Neither a broad base nor generic self-study removes the
 compounding; only the task map's in-domain trace distillation did (§8.2).
+
+**R2 generation proxy:** ZebraLogic first 50 .32 (−.04 [−.18, .10] vs rc-3ba4, tie), late drift 2.69. The converged
+budget's small TF gain does not show up in accuracy.
+
+**Inference cost per rung** (`why_round3.py maptime`, H200, 8,192-token context, bf16, median of 5; eval path =
+`kvt.arm.bridge_cache`, the unpacked per-head implementation every eval uses). Shapes: per target layer and K/V,
+(ν·1,024 inputs) → 1,024 outputs, × 72.
+
+| map | params | GFLOP / token (share of 8B prefill's 16) | measured ms / 1k tokens, eval path (share of 8B prefill 37.1 ms) |
+|---|---|---|---|
+| 1.7B prefill (always paid) | — | 3.4 | 12.0 |
+| ν 2 (k2, every current map) | 0.15 B | 0.30 (1.9%) | 7.3 (20%) |
+| ν 4 | 0.30 B | 0.60 (3.8%) | 13.0 (35%) |
+| ν 8 | 0.60 B | 1.21 (7.5%) | 24.4 (66%) |
+| ν 28 | 2.11 B (4.2 GB bf16) | 4.23 (26%) | 81.1 (219%) |
+
+The eval path is ~10× slower than its FLOPs allow (small per-head matmuls). On it, ν 8 + 1.7B prefill (36 ms) is no
+faster than 8B prefill (37 ms). At the FLOP bound, ν 8 adds 7.5% of an 8B prefill. The packed runtime
+(`kvt.mapper.pack_linear_mapper`) timing is queued. A fused one-GEMM-per-layer apply is an engineering task, not a
+research one. ν 28 is out on cost unless factorized (shared low-rank input projection `pca<r>`; spread band `sp<ν>`:
+rungs being added).
