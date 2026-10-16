@@ -31,10 +31,13 @@ Every measurement is cached under $KVT_CACHE_ROOT/timing/<gpu>/<suite>.json, key
 
 from __future__ import annotations
 
+import time
 from collections.abc import Sequence
-from typing import Any
+from contextlib import contextmanager
+from typing import Any, Iterator
 
 import numpy as np
+
 
 from . import cache as cache_mod
 from . import store
@@ -49,6 +52,49 @@ from .modeling import QwenRotaryAdapter
 from .registry import gpu_budget_gb, load_model, resolve
 
 _LAMBDA, _STRIDE, _STANDARDIZE = 0.01, 4, False  # same mapper settings as evaluate_benchmark
+
+
+def sync_all_cuda() -> None:
+    """Synchronize every visible CUDA device (no-op without CUDA)."""
+
+    torch = _torch()
+    if torch.cuda.is_available():
+        for index in range(torch.cuda.device_count()):
+            torch.cuda.synchronize(index)
+
+
+class PhaseTimer:
+    """Accumulate CUDA-synced wall time per named phase (round 3 W-B instrumentation).
+
+    Each ``with timer.phase(name):`` block synchronizes all devices before and after and
+    adds the elapsed milliseconds to ``totals[name]``. Phases may nest (e.g. "strip" inside
+    "map_total"); the outer phase then includes the inner syncs, so nested totals are an
+    upper bound on the unsynced cost. ``reset()`` between repetitions; ``snapshot()`` to read.
+    """
+
+    def __init__(self, synchronize: Any | None = None) -> None:
+        self.synchronize = synchronize if synchronize is not None else sync_all_cuda
+        self.totals: dict[str, float] = {}
+        self.counts: dict[str, int] = {}
+
+    @contextmanager
+    def phase(self, name: str) -> Iterator[None]:
+        self.synchronize()
+        start = time.perf_counter()
+        try:
+            yield
+        finally:
+            self.synchronize()
+            elapsed_ms = (time.perf_counter() - start) * 1e3
+            self.totals[name] = self.totals.get(name, 0.0) + elapsed_ms
+            self.counts[name] = self.counts.get(name, 0) + 1
+
+    def snapshot(self) -> dict[str, float]:
+        return dict(self.totals)
+
+    def reset(self) -> None:
+        self.totals.clear()
+        self.counts.clear()
 
 
 def _tokenizer(name: str) -> Any:

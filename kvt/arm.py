@@ -12,15 +12,22 @@ from __future__ import annotations
 
 import os
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import Any, Literal
 
 from .cache_adapter import to_legacy_cache
 from .decode import _torch, decode_boundary, model_device
-from .device import cache_to_device, source_cache_rope_for_device
+from .device import DeviceBridgedRopeAdapter, cache_to_device, source_cache_rope_for_device
 from .mapper import map_source_cache_to_target_cache, nearest_layer_copy
 
 Bridge = Literal["mapped", "direct"]
+
+
+def _maybe_phase(timer: Any | None, name: str) -> Any:
+    """A PhaseTimer phase when a timer is supplied, else a no-op context."""
+    return timer.phase(name) if timer is not None else nullcontext()
+
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,15 +96,26 @@ def bridge_cache(
     target_rope: Any,
     key_renorm: bool = False,
     head_norm_stats: Any | None = None,
+    timer: Any | None = None,
 ) -> tuple:
     """Bridge a prefill-model (A) cache covering positions [0, L) into a decode-model (B)
     legacy cache on B's device. Split out of `run_bridged` so a context prefix can be
-    prefilled + bridged ONCE and reused across every question that shares it."""
+    prefilled + bridged ONCE and reused across every question that shares it.
+
+    ``timer`` (a ``kvt.timing.PhaseTimer``) optionally accumulates per-phase wall time.
+    The mapped bridge uses the PACKED fast path (``KVT_PACKED != "0"``, round 3 W-B):
+    mapper weights are prepacked ONCE per (artifact, device, dtype), RoPE angles are
+    computed once per bridge and reused for every strip/apply, and each source layer is
+    stripped exactly once (the unpacked path restripped the same source layer for every
+    target layer that selected it -- across devices when A and B live on different GPUs).
+    Numerically equivalent to the unpacked path (tests/kvt/test_packed_bridge.py).
+    """
 
     torch = _torch()
     source_device = model_device(prefill_model)
     target_device = model_device(decode_model)
-    layers = cache_to_device(source_cache, target_device)
+    with _maybe_phase(timer, "transfer"):
+        layers = cache_to_device(source_cache, target_device)
     source = tuple((layer.keys, layer.values) for layer in layers)
     out_dtype = source[0][0].dtype
     if bridge == "mapped" and os.environ.get("KVT_MAP_FP32") == "1":
@@ -114,21 +132,115 @@ def bridge_cache(
             source_device=str(source_device),
             target_device=str(target_device),
         )
-        mapped = map_source_cache_to_target_cache(
-            source, artifact, positions=positions,
-            source_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
-        )
-        if key_renorm:  # re-impose B's own k_norm invariant, then B's RoPE
-            out = renorm_keys(decode_model, [(l.keys, l.values) for l in mapped], positions, target_rope)
+        packed = os.environ.get("KVT_PACKED", "1") != "0" and _fast_path_ropes(
+            mapping_rope, None if key_renorm else target_rope, key_renorm=key_renorm)
+        if packed:
+            out = _mapped_packed(
+                decode_model, artifact, source, positions,
+                mapping_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
+                timer=timer,
+            )
         else:
-            out = tuple((layer.keys, layer.values) for layer in mapped)
+            with _maybe_phase(timer, "map"):
+                mapped = map_source_cache_to_target_cache(
+                    source, artifact, positions=positions,
+                    source_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
+                )
+                out = tuple((layer.keys, layer.values) for layer in mapped)
+        if key_renorm:  # re-impose B's own k_norm invariant, then B's RoPE
+            out = renorm_keys(decode_model, list(out), positions, target_rope)
         if head_norm_stats is not None:  # per-head RMS matching toward B's native manifold
             out = match_head_norms(out, head_norm_stats)
-        return _per_layer_devices(decode_model, tuple((k.to(out_dtype), v.to(out_dtype)) for k, v in out))
+        with _maybe_phase(timer, "per_layer_moves"):
+            return _per_layer_devices(decode_model, tuple((k.to(out_dtype), v.to(out_dtype)) for k, v in out))
     if bridge == "direct":
         copied = nearest_layer_copy(source, decode_model.config.num_hidden_layers)
         return _per_layer_devices(decode_model, tuple((layer.keys, layer.values) for layer in copied))
     raise ValueError(f"unknown bridge {bridge!r}")  # pragma: no cover - guarded by typing
+
+
+_PACKED_RUNTIMES: dict[tuple[int, str, str], tuple[Any, Any]] = {}
+
+
+def _packed_runtime(artifact: Any, device: Any, dtype: Any) -> Any:
+    """The artifact's PackedLinearMapperRuntime, prepacked ONCE per (artifact, device, dtype)."""
+
+    from .mapper import pack_linear_mapper
+
+    key = (id(artifact), str(device), str(dtype))
+    hit = _PACKED_RUNTIMES.get(key)
+    if hit is not None and hit[0] is artifact:
+        return hit[1]
+    runtime = pack_linear_mapper(artifact, device=device, dtype=dtype)
+    _PACKED_RUNTIMES[key] = (artifact, runtime)
+    return runtime
+
+
+def _fast_path_ropes(mapping_rope: Any, target_rope: Any, *, key_renorm: bool) -> bool:
+    """The packed path needs direct cos/sin access on both rope adapters."""
+
+    if key_renorm:  # renorm re-applies RoPE per layer itself; keep the validated slow path
+        return False
+
+    def ok(rope: Any) -> bool:
+        if rope is None:
+            return True
+        inner = rope.rope if isinstance(rope, DeviceBridgedRopeAdapter) else rope
+        return hasattr(inner, "_cos_sin")
+
+    return ok(mapping_rope) and ok(target_rope)
+
+
+def _adapter_cos_sin(rope: Any, keys: Any, positions: Any) -> tuple[Any, Any]:
+    """cos/sin angles for ``positions`` at ``keys``' dtype, returned on ``keys``' device.
+
+    For a DeviceBridgedRopeAdapter the angles are computed ONCE on the rope's own device and
+    moved over (16 MB at 32k) instead of round-tripping the full cache for every strip call.
+    Identical values to the per-call path (the rotary module is deterministic in its inputs).
+    """
+
+    torch = _torch()
+    if isinstance(rope, DeviceBridgedRopeAdapter):
+        probe = torch.zeros((keys.shape[0], 1, keys.shape[2], keys.shape[3]),
+                            device=rope.rope_device, dtype=keys.dtype)
+        cos, sin = rope.rope._cos_sin(probe, positions.to(rope.rope_device))
+        return cos.to(keys.device), sin.to(keys.device)
+    return rope._cos_sin(keys, positions)
+
+
+def _mapped_packed(
+    decode_model: Any,
+    artifact: Any,
+    source: tuple,
+    positions: Any,
+    *,
+    mapping_rope: Any,
+    target_rope: Any,
+    timer: Any | None,
+) -> tuple:
+    """Packed mapped bridge: strip each source layer ONCE with precomputed angles, map with the
+    device-resident packed runtime, re-apply B's RoPE with precomputed angles. Bitwise-equivalent
+    to the unpacked path on one device (same elementwise ops, same einsum contraction)."""
+
+    from .mapper import CacheLayer, map_source_cache_to_target_cache_packed
+    from .rope import apply_rope, invert_rope
+
+    keys0 = source[0][0]
+    runtime = _packed_runtime(artifact, keys0.device, keys0.dtype)
+    with _maybe_phase(timer, "strip"):
+        cos_s, sin_s = _adapter_cos_sin(mapping_rope, keys0, positions)
+        stripped = tuple(
+            CacheLayer(keys=invert_rope(k, cos_s, sin_s), values=v) for k, v in source
+        )
+    with _maybe_phase(timer, "map"):
+        mapped = map_source_cache_to_target_cache_packed(
+            stripped, runtime, positions=positions, source_rope=None, target_rope=None,
+        )
+    if target_rope is None:
+        return tuple((layer.keys, layer.values) for layer in mapped)
+    with _maybe_phase(timer, "reapply"):
+        cos_t, sin_t = _adapter_cos_sin(target_rope, mapped[0].keys, positions)
+        return tuple((apply_rope(layer.keys, cos_t, sin_t), layer.values) for layer in mapped)
 
 
 def _per_layer_devices(decode_model: Any, cache: tuple) -> tuple:
@@ -256,12 +368,13 @@ def bridged_prefix_cache(
     source_rope: Any,
     target_rope: Any,
     key_renorm: bool = False,
+    timer: Any | None = None,
 ) -> tuple:
     """A (prefill model) prefills ``prefix_tokens`` [1, L]; its cache is bridged into B's space (`bridge_cache`).
     The result depends only on the prefix tokens, so a document's bridged cache serves every question on it."""
 
     torch = _torch()
-    with torch.inference_mode():
+    with _maybe_phase(timer, "A_prefill"), torch.inference_mode():
         # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
         # would otherwise materialize ~4.6 GB of full-vocab logits).
         source_output = prefill_model(input_ids=prefix_tokens.to(model_device(prefill_model)), use_cache=True,
@@ -269,6 +382,7 @@ def bridged_prefix_cache(
     return bridge_cache(
         prefill_model, decode_model, artifact, source_output.past_key_values,
         bridge=bridge, source_rope=source_rope, target_rope=target_rope, key_renorm=key_renorm,
+        timer=timer,
     )
 
 

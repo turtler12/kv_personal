@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics as st
 import sys
 import time
@@ -53,6 +54,10 @@ def main() -> int:
     ap.add_argument("--anchor-m", nargs="*", type=int, default=[0],
                     help="anchor-tail sizes m; B natively recomputes the last m context tokens "
                          "on top of the mapped cache (0 = plain transfer control)")
+    ap.add_argument("--phases", action="store_true",
+                    help="per-phase p50 breakdown (A_prefill / transfer / strip / map / reapply / "
+                         "per_layer_moves / B_decode) via kvt.timing.PhaseTimer; phase syncs add a "
+                         "few ms, so e2e numbers for the frontier come from runs WITHOUT --phases")
     ap.add_argument("--skip-native", action="store_true",
                     help="skip the native-B timing arm (reuse historical numbers)")
     ap.add_argument("--out", required=True)
@@ -67,6 +72,7 @@ def main() -> int:
     from kvt.modeling import QwenRotaryAdapter
     from kvt.registry import load_model, load_tokenizer
     from kvt.runconfig import RunConfig
+    from kvt.timing import PhaseTimer
 
     rc = RunConfig.from_dict(json.loads(open(args.run_config).read()))
     spec = rc.calibration_spec()
@@ -86,7 +92,10 @@ def main() -> int:
     one = torch.tensor([[tok.encode("?")[0]]])
 
     out = {"prefill": args.prefill, "decode": args.decode, "method": rc.method, "k": k,
-           "run_hash": rc.run_hash(), "reps": args.reps, "lengths": {}}
+           "run_hash": rc.run_hash(), "reps": args.reps, "lengths": {},
+           "packed": os.environ.get("KVT_PACKED", "1") != "0",
+           "map_fp32": os.environ.get("KVT_MAP_FP32") == "1"}
+    timer = PhaseTimer(synchronize=_sync_all) if args.phases else None
     for length in args.lengths:
         docs = disjoint_docs(spec, tok, n_train=0, n_heldout=3, length=length + 8,
                              draw_length=0, overlap="allow", heldout_first=True)[1]
@@ -107,22 +116,39 @@ def main() -> int:
                 raise SystemExit(f"--anchor-m {m} must satisfy 0 <= m < length {length}")
             prefix, tail = prompt[:, : length - m], prompt[:, length - m :]
             tail = torch.cat([tail, one], dim=1)  # m recomputed ctx tokens + 1 question token on B
-            transfers, maps = [], []
+            transfers, maps, phase_reps = [], [], []
             for rep in range(args.warmup + args.reps):
+                if timer is not None:
+                    timer.reset()
                 _sync_all(); t0 = time.perf_counter()
                 cache = bridged_prefix_cache(A.model, B.model, artifact, prefix, bridge="mapped",
-                                             source_rope=rope_a, target_rope=rope_b)
+                                             source_rope=rope_a, target_rope=rope_b, timer=timer)
                 _sync_all(); t_mapped = time.perf_counter()
-                run_on_prefix(B.model, tail, cache)
+                if timer is not None:
+                    with timer.phase("B_decode"):
+                        run_on_prefix(B.model, tail, cache)
+                else:
+                    run_on_prefix(B.model, tail, cache)
                 _sync_all(); t2 = time.perf_counter()
                 if rep >= args.warmup:
                     transfers.append((t2 - t0) * 1e3)
                     maps.append((t_mapped - t0) * 1e3)
+                    if timer is not None:
+                        phase_reps.append(timer.snapshot())
                 del cache
             arm = {
                 "transfer_ms_p50": st.median(transfers), "transfer_ms_all": transfers,
                 "prefill_plus_map_ms_p50": st.median(maps),
             }
+            if phase_reps:
+                names = sorted({name for rep_totals in phase_reps for name in rep_totals})
+                arm["phases_ms_p50"] = {
+                    name: st.median([rep_totals.get(name, 0.0) for rep_totals in phase_reps])
+                    for name in names
+                }
+                arm["phases_ms_all"] = phase_reps
+                breakdown = " ".join(f"{n} {v:.0f}" for n, v in arm["phases_ms_p50"].items())
+                print(f"[ttft]   phases p50 (ms): {breakdown}", flush=True)
             if "native_ms_p50" in entry:
                 arm["speedup_p50"] = entry["native_ms_p50"] / arm["transfer_ms_p50"]
             entry["anchor"][str(m)] = arm
