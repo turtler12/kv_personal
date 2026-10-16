@@ -1078,3 +1078,22 @@ are in the base cache) and the teacher memo trimmed to the last hour. G5 was res
 **G4 fit-seed check (G4s1 `rc-96f5253aed0c`, seed 1, proxies only):** early stop at 130 (best held-out .0705 @110 vs
 G4 .0694 @110). TF F ZebraLogic-50 .142 [.134, .150] (G4 .139), DevEval-100 .146 [.132, .160] (G4 .151), DevEval K/V
 R² .59/.45 (G4 .58/.45). **The recipe reproduces across fit seeds within the CIs.**
+
+### 9.12 ν sweep 2/4/6/8/12/16/28: selection on held-out GENERIC validation loss (pre-registered 15:55 UTC)
+
+**Assignment (`kvt/layer_selection.py` relative_depth_scores):** target layer t (0-indexed, 36 target layers) has
+centre c(t) = t·27/35 on the 28 source layers. S_t = the ν source layers nearest c(t), ties to the lower index. This is a
+contiguous band centred on c(t), shifted at the edges: the paper's relative-depth match. Every target head sees all 8 KV
+heads of S_t.
+
+**Selection rule (written before the validation numbers exist):**
+* Validation set: 100 generic-stream documents that come after the 65M-token prefix the moments were fit on (never in
+  any fit; round-robin over the five families), 4,096-token windows: prefix 3,072 tokens → mapped, continuation 1,024
+  tokens decoded by 8B teacher-forced.
+* Validation loss = mean per-token KL(8B native ‖ 8B on the mapped prefix) over the continuation, per document. SE =
+  standard error over documents of the paired difference to the best rung. Also reported: KL with no context (8B on
+  the continuation alone; F_val = Σ KL_map / Σ KL_no-context) and centred K/V R² of the prefix (token 0 excluded).
+* **Pick: the smallest ν whose validation KL is within 1 SE (paired) of the best ν.** Cost is listed per rung. The eval-
+  context F (DevEval-100 / ZebraLogic-50) is a secondary column, reported only to check that validation tracks it.
+* **Declared:** the eval-context F of ν 4/6/12/16 (65M tokens) was computed and seen at 15:49, before this rule was
+  written (in response to the earlier request). The rule above uses validation data only.
