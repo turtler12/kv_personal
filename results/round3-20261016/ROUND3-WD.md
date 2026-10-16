@@ -1,52 +1,62 @@
-# ROUND 3 — W-D: dominance replicates + paired statistics
+# ROUND 3 — W-D: dominance replicates + paired statistics (FINAL)
 
-Owner: dolphin. Branch `manifold-1015`. Hosts: megha (192.222.52.111), david (68.209.73.165),
-lily (68.209.74.213), each 2×H100; 72B-needing rows via deepseek (raccoon/W-A gaps) and
-hannah (flamingo/W-B gaps).
+Owner: dolphin. Branch `manifold-1015`. Quality hosts: megha (192.222.52.111), david
+(68.209.73.165), lily (68.209.74.213), 2×H100 each; 72B-needing rows on hannah
+(192.222.53.65, self-launched in W-B gaps) and deepseek (raccoon's queue).
 
 Tool: `tools/dominance_stats.py` — per-document paired deltas on the exact_id intersection,
-10k document-clustered bootstrap (seed 0), per-bench + stratified pooled; CPU self-test green.
-Doc clusters: `exact_id -> sha1(context)` dumped from the letters specs at n=500 on nipun
-(QuALITY 500 rows/50 docs, ContractNLI 500/50, bamboo_paperqa_16k 84/22, longhealth_test 200/10).
+10k document-clustered bootstrap (seed 0), per-bench + stratified pooled, mapper-digest
+disambiguation (`ARM#digest`, hard-error on duplicate ids); CPU self-test green.
+Doc clusters: `exact_id -> sha1(context)` from the letters specs at n=500
+(QuALITY 500 rows/50 docs, CNLI 500/50, bamboo_paperqa_16k 84/22, longhealth_test 200/10).
 
-**ID alignment verified, not assumed:** deepseek's n=150 native row ids are a strict subset of
-megha's n=500 ids (prefix-resume confirmed for 7B/14B × QuALITY/CNLI), transfer-arm ids match
-native ids 150/150, per-row values agree 150/150 across hosts (14B QuALITY, megha vs deepseek),
-and `--examples 300` resume was confirmed live (hannah's n=300 run reused the 150 cached rows).
+**Provenance checks (all passed, none assumed):**
+- n=150 row ids are a strict subset of n=500 ids (prefix resume; verified 7B/14B × QuALITY/CNLI).
+- `--examples 300` resume confirmed live (hannah n=300 runs reused all 150 cached rows).
+- Cross-host value agreement: 14B native QuALITY megha vs deepseek 150/150; **14B champion
+  n=300 independently replicated hannah vs deepseek: 600/600 rows identical**.
+- One cache hazard found and reported: run-config label rc-764020038811 holds TWO mapper
+  digests; the tool now refuses to mix them.
 
-## HEADLINE: n=300 flips the 7B-champion "tie" to a significant deficit
+## FINAL dominance table — n=300, 4 benchmarks (raw `raw/dominance-n300-final.json`)
 
-n=150 pooled delta vs 14B native was −.003 (P=.45) — an apparent tie. With the doubled sample
-(30 docs/bench, hannah run 07:24Z, raw `raw/dominance-7b-n300.json`):
+Letters, seed 0, paired rows; Δ = transfer − native; 95% doc-clustered bootstrap CI;
+P = P(transfer > native). Pooled = stratified over all benches with rows (row-weighted).
 
-| 7B ν4+sink1+anc1k vs | bench | arm | native | Δ | 95% CI | P(>) |
-|---|---|---|---|---|---|---|
-| **14B native** | QuALITY | .780 | .830 | −.050 | [−.100, .000] | **.027** |
-| **14B native** | CNLI | .673 | .700 | −.027 | [−.090,+.037] | .20 |
-| **14B native** | **pooled** | .727 | .765 | **−.038** | [−.078,+.003] | **.032** |
-| 7B native (own source) | pooled | .727 | .617 | **+.110** | [+.075,+.145] | 1.000 |
+| champion arm | vs native | QuALITY Δ (n=300) | CNLI Δ (n=300) | bamboo Δ (84) | longhealth Δ (200) | POOLED Δ | CI | P(>) |
+|---|---|---|---|---|---|---|---|---|
+| 7B ν4+sink1+anc1k | **14B (target)** | −.050 | −.027 | −.048 | **−.295** | **−.097** | [−.130,−.064] | .000 |
+| 7B ν4+sink1+anc1k | 7B (own source) | +.060 | **+.160** | −.012 | −.250 | +.017 | [−.011,+.045] | .88 |
+| 14B r64+anc1k | 14B (frontier tie?) | −.033 | +.003 | −.060 | **−.170** | **−.054** | [−.086,−.024] | .000 |
+| 14B r64+anc1k | **32B (target)** | −.100 | −.010 | −.036 | −.200 | **−.086** | [−.120,−.053] | .000 |
+| 32B r64s480+anc1k | **32B (target)** | −.147 | +.017 | — | — | −.065 | [−.107,−.025] | .000 |
+| 32B r64s480+anc1k | 72B | −.130 | −.040 | — | — | −.085 | [−.127,−.045] | .000 |
 
-**Verdict: the current champion recipe does NOT dominate the 14B native and more n will not
-change that** — the n=150 tie was sampling luck on the first 15 documents. The transfer still
-beats its own source decisively (+.110 pooled, P=1.000): the mechanism adds quality; the
-ladder gap (~.04 pooled, concentrated in QuALITY) is real and must be closed by a better arm
-(W-A anchor-aware distill).
+(Per-bench accuracies, CIs and per-pair details in the raw JSON. 32B champion 16k rows not
+run — its d50q10 verdict was already decisively negative.)
 
-## n=150 table (all champions, raw `raw/dominance-n150.json`)
+## Verdicts
 
-| champion arm | vs native | pooled Δ | 95% CI | P(>) | verdict |
-|---|---|---|---|---|---|
-| 7B ν4+sink1+anc1k | 14B | −.003 | [−.050,+.047] | .45 | tie at n=150 → **deficit at n=300** (above) |
-| 14B r64+anc1k | 14B | −.003 | [−.050,+.040] | .45 | tie (n=300 pending, deepseek queue) |
-| 14B r64+anc1k | 32B | −.060 | [−.110,−.010] | .007 | decisively below |
-| 32B r64s480+anc1k | 32B | −.050 | [−.107,+.000] | .024 | decisively below |
-| 32B r64s480+anc1k | 72B | −.073 | [−.130,−.023] | .002 | decisively below |
-| 7B ν4+sink1+anc1k | 7B (own source) | +.133 | [+.093,+.173] | 1.000 | transfer >> source |
+1. **No existing champion arm dominates any pre-existing native model.** Every pooled CI
+   excludes zero on the negative side at n=300/4-bench. The round-2 "we are .004 away"
+   framing was an artifact of (a) n=150 sampling on the first 15 docs and (b) 2-bench
+   evaluation: doubling n flipped the 7B-vs-14B tie to −.038 (2-bench) and the 4-bench pool
+   makes it −.097 (P≈0).
+2. **longhealth_test is the kill shot for the current recipe**: every champion collapses
+   (7B arm .550 vs its own source's .800; 14B arm .675 vs 14B native .845). The mapped-cache
+   + anc1k configuration fails on this format outright — worse than not transferring at all.
+   Until that's understood (anchor size? patient-record structure? 16k window?), any
+   "generalizing win" claim is limited to QuALITY/CNLI/bamboo.
+3. The QuALITY deficit is systematic (−.03 to −.15 across all champions vs targets) and is
+   the single lever for dominance; CNLI is already at parity everywhere.
+4. **The transfer mechanism itself still pays**: 7B champion vs its own 7B source is +.060
+   QuALITY / +.160 CNLI (both significant) — but bamboo is flat and longhealth negative, so
+   even the vs-source win is 2-of-4 benches, pooled +.017 (P=.88, not significant).
+5. With W-B's optimized TTFT (7B arm 2720ms vs 14B native 3267ms; 14B arm 4448ms vs 32B
+   native 5805ms), **TTFT margins are comfortable everywhere; quality is the only binding
+   constraint**. Any future arm with pooled Δ > 0 vs its target inherits a ~550–1350ms win.
 
-Pattern: every champion loses QuALITY to its dominance target (−.047 to −.127) and ties or
-wins ContractNLI (+.027 to +.040). The pooled gap is a QuALITY story.
-
-## Native ladder at full n (letters; all four 2×H100-host models re-run/extended this round)
+## Native ladder at full n (letters; computed/extended this round on megha+david)
 
 | bench (n) | 1.5B | 7B | 14B | 32B | 72B |
 |---|---|---|---|---|---|
@@ -59,38 +69,29 @@ wins ContractNLI (+.027 to +.040). The pooled gap is a QuALITY story.
 | piqa (500) | .794 | .868 | .908 | .926 | .952 |
 | longbench2_28k (97) | .278 | .443 | .485 | .485 | .495 |
 
-*32B arc is n=150 (deepseek); others n as shown. Notable: 32B beats 72B on longhealth_test
-(.875 vs .860) and hellaswag; 1.5B beats 7B on bamboo. The 16k benches are much flatter than
-QuALITY — generalization wins there are easier but worth less.
+*32B arc n=150. Notable: 32B > 72B on longhealth and hellaswag; 1.5B > 7B on bamboo. At
+full n the 14B native is stronger than its n=150 subsample (.830 vs .807 QuALITY), raising
+the dominance bar.
 
-At full n the dominance thresholds tighten: a 14B-dominating arm needs pooled quality above
-14B's QuALITY .830 / CNLI .706 (vs .807/.680 at n=150) — the n=500 14B native is stronger
-than its n=150 subsample suggested.
+## Raw artifacts (this directory, `raw/`)
 
-## Infra / provenance notes
+- `dominance-n150.json`, `dominance-n150-fulln-natives.json` — early verdicts (hour 1).
+- `dominance-7b-n300.json` — the tie-flip evidence (2-bench).
+- `dominance-7b-4bench.json`, `dominance-aa14b.json` — 4-bench 7B + the dup-digest 14B arm.
+- `dominance-n300-final.json` — the table above.
+- Row-level caches live on the hosts (`~/kvt/cache`), mirrored to the analysis machine.
 
-- david + lily bootstrapped from a 477MB git bundle (branch manifold-1015) + uv venv,
-  weights pinned per kvt registry (setup script pattern = megha's setup-1015.sh).
-- lily lost its GPU fabric mid-round (CUDA error 802, fabric manager dead); rebooted clean.
-  Its bench slice was re-run on david. No timing was ever measured on these hosts (quality only).
-- 32B runs sharded over both GPUs with `KVT_SHARD="q25-32B=cuda:0,1"`, native_eval resumable
-  row caches; all caches rsynced to the Mac and recomputed locally (CPU) for the tables above.
-- hannah's n=300 7B-champion eval had 3 failed shard workers; parent recomputed the remaining
-  rows on cuda:3 — row validity unaffected (accuracy rows, no timing).
+## Infra notes
 
-## Dominance restated with W-B's optimized TTFT (raw `raw/ttft-optimized-*.json`)
+- david + lily bootstrapped from a 477MB git bundle + uv venv + registry-pinned weights.
+- lily lost GPU fabric mid-round (CUDA error 802); rebooted clean; david absorbed its slice.
+- 32B natives ran sharded (`KVT_SHARD="q25-32B=cuda:0,1"`); no timing measured on W-D hosts.
+- hannah n=300 7B run had 3 failed shard workers (parent recomputed; accuracy unaffected).
 
-W-B's packed-map pipeline cuts measured e2e TTFT @32k: 7B+anc1k 3224 → **2720ms**, 14B+anc1k
-4914 → **4448ms** (3×H100-class, same protocol). The TTFT half of every dominance condition is
-comfortably satisfied (7B arm vs 14B native 2720 < 3267ms; 14B arm vs 32B native 4448 <
-5805ms). **Dominance now rests entirely on the quality half** — which n=300 shows is a real
-−.038 pooled deficit for the 7B champion. Equivalently: any future arm that closes the quality
-gap inherits a ~550ms TTFT margin; quality, not speed, is the binding constraint everywhere.
+## What would change the verdict
 
-## Pending at time of writing
-
-- deepseek queue (raccoon): 14B champion n=300, 32B champion n=300, then champion rows on
-  bamboo_paperqa_16k + longhealth_test (the 4-bench pooled dominance). Will be appended here
-  + `raw/dominance-n300.json` when the caches land.
-- W-A anchor-aware arms: when they produce eval rows, the same paired machinery gives their
-  dominance verdict immediately (natives are all cached at n=500).
+W-A's anchor-aware arms (or any new arm) can be scored against this exact harness in minutes
+on CPU: natives are cached at full n for all 5 models × 8 benches; one
+`tools/dominance_stats.py --pair` invocation per arm. A dominating arm needs pooled Δ > 0
+vs the 14B native across the 4-bench pool, i.e. roughly QuALITY ≥ .83 AND no longhealth
+collapse at ≤ 2.7s TTFT.
