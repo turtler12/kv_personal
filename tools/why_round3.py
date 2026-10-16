@@ -658,6 +658,98 @@ def resolve(rc_name: str, root: Path) -> str:
     return str(rec.path)
 
 
+def valkl(args: argparse.Namespace) -> None:
+    """Held-out GENERIC validation loss of map files (selection data, never eval data): documents of a stream jsonl after
+    the first --skip-tokens tokens (the prefix the moments were fit on), first --prefix + --cont tokens of each
+    (1.7B tokenizer, no special tokens). Per document: KL(8B native || 8B on the mapped prefix) over the continuation,
+    KL of 8B on the continuation alone (no context), centred K/V R^2 of the prefix (token 0 excluded)."""
+    import torch
+
+    m = Models(args.device)
+    arms = parse_arms(args.arms)
+    arts = {n: synth(s, args.device) for n, s in arms.items()}
+    od = R3 / "valkl" / args.tag
+    od.mkdir(parents=True, exist_ok=True)
+    (od / "info.json").write_text(json.dumps({"arms": arms, "stream": args.stream, "skip_tokens": args.skip_tokens,
+                                              "prefix": args.prefix, "cont": args.cont, "n": args.n}, indent=1))
+    seen, docs = 0, []
+    with open(args.stream) as f:
+        for line in f:
+            r = json.loads(line)
+            if seen < args.skip_tokens:
+                seen += min(int(r.get("n_tokens", 4096)), 4096)
+                continue
+            docs.append(r)
+            if len(docs) >= args.n:
+                break
+    for j, r in enumerate(docs):
+        path = od / f"{j:03d}.npz"
+        if path.exists():
+            continue
+        ids = m.tok.encode(r["text"].strip(), add_special_tokens=False)[:args.prefix + args.cont]
+        if len(ids) < args.prefix + 64:
+            continue
+        split, cont = args.prefix, len(ids) - args.prefix
+        dev = m.device
+        with torch.inference_mode():
+            t_logp = torch.log_softmax(m.B(input_ids=torch.tensor([ids], device=dev), use_cache=False,
+                                           logits_to_keep=cont + 1).logits[0][:cont].float(), dim=-1)
+            toks = torch.tensor(ids[split:], device=dev)
+            out: dict[str, Any] = {}
+            qlog = m.B(input_ids=torch.tensor([ids[split:]], device=dev), use_cache=False).logits[0]
+            out["noctx.kl"] = token_metrics(t_logp[1:], qlog[:-1], toks[1:])["kl"]  # first cont token has no context
+            nat = strip(m, native_prefix(m, ids[:split]), split)
+            for name, art in arts.items():
+                pref = bridged(m, art, ids[:split])
+                slog, _, _ = run_tail(m.B, ids[split:], pref)
+                out[f"{name}.kl"] = token_metrics(t_logp[1:], slog[:-1], toks[1:])["kl"]
+                mapped = strip(m, pref, split)
+                ku = torch.stack([r2_pair(mapped[l][0], nat[l][0], None)[0] for l in range(len(nat))])
+                vu = torch.stack([r2_pair(mapped[l][1], nat[l][1], None)[0] for l in range(len(nat))])
+                out[f"{name}.k_r2"], out[f"{name}.v_r2"] = ku, vu
+                del pref, slog, mapped
+            del nat
+        np.savez_compressed(path, **{k: v.float().cpu().numpy() for k, v in out.items()})
+        (od / f"{j:03d}.json").write_text(json.dumps({"doc_id": r.get("doc_id"), "stratum": r.get("stratum")}))
+        print(f"[valkl] {args.tag} {j} {r.get('stratum')}: noctx {out['noctx.kl'].mean():.3f} " +
+              " ".join(f"{n} {out[f'{n}.kl'].mean():.4f}" for n in arts), flush=True)
+        torch.cuda.empty_cache()
+    valsum(args.tag)
+
+
+def valsum(tag: str) -> dict:
+    """Mean validation KL per arm with SE over documents, the paired SE to the best arm, F_val, K/V R^2."""
+    od = R3 / "valkl" / tag
+    info = json.loads((od / "info.json").read_text())
+    A = []
+    for p in sorted(od.glob("[0-9][0-9][0-9].npz")):
+        with np.load(p) as z:
+            A.append({k: z[k] for k in z.files})
+    arms = list(info["arms"])
+    kl = {a: np.array([x[f"{a}.kl"].mean() for x in A]) for a in arms}
+    nc = np.array([x["noctx.kl"].mean() for x in A])
+    best = min(arms, key=lambda a: kl[a].mean())
+    res = {"n_docs": len(A), "best": best, "arms": {}}
+    lines = [f"valkl {tag}: n {len(A)} docs; best = {best}",
+             "| arm | val KL (± SE) | Δ vs best (± paired SE) | F_val | K / V R² |", "|---|---|---|---|---|"]
+    for a in arms:
+        d = kl[a] - kl[best]
+        se = float(d.std(ddof=1) / np.sqrt(len(d))) if len(d) > 1 else float("nan")
+        row = {"kl": float(kl[a].mean()), "se": float(kl[a].std(ddof=1) / np.sqrt(len(A))), "d_best": float(d.mean()),
+               "d_se": se, "F_val": float(kl[a].sum() / nc.sum()),
+               "k_r2": float(np.mean([x[f"{a}.k_r2"].mean() for x in A])),
+               "v_r2": float(np.mean([x[f"{a}.v_r2"].mean() for x in A]))}
+        res["arms"][a] = row
+        lines.append(f"| {a} | {row['kl']:.4f} ± {row['se']:.4f} | {row['d_best']:+.4f} ± {row['d_se']:.4f} | "
+                     f"{row['F_val']:.3f} | {row['k_r2']:.3f} / {row['v_r2']:.3f} |")
+    within = [a for a in arms if res["arms"][a]["d_best"] <= res["arms"][a]["d_se"] or a == best]
+    res["within_1se"] = within
+    lines.append(f"within 1 SE of best: {within}; no-context KL {nc.mean():.4f}")
+    (od / "summary.json").write_text(json.dumps(res, indent=1))
+    print("\n".join(lines))
+    return res
+
+
 def maptime(args: argparse.Namespace) -> None:
     """Inference cost per map file: parameters, FLOPs/token (2 x weights), and measured GPU time (bf16 eval path,
     kvt.arm.bridge_cache on a precomputed 1.7B cache) per 1k context tokens, vs 1.7B and 8B prefill of the same tokens.
@@ -873,6 +965,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--target-v", type=float, default=0.51)
     p.add_argument("--device", default="cuda:0")
     sub.add_parser("summ")
+    p = sub.add_parser("valkl")
+    p.add_argument("--stream", required=True)
+    p.add_argument("--skip-tokens", type=int, required=True)
+    p.add_argument("--n", type=int, default=100)
+    p.add_argument("--prefix", type=int, default=3072)
+    p.add_argument("--cont", type=int, default=1024)
+    p.add_argument("--tag", required=True)
+    p.add_argument("--arms", nargs="+", required=True)
+    p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("maptime")
     p.add_argument("--maps", nargs="+", required=True, help="name=path")
     p.add_argument("--tokens", type=int, default=8192)
@@ -894,7 +995,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.mode == "resolve":
         print(resolve(args.rc, Path(args.root)))
         return 0
-    if args.mode == "maptime":
+    if args.mode == "valkl":
+        valkl(args)
+    elif args.mode == "maptime":
         maptime(args)
     elif args.mode == "fusedcheck":
         fusedcheck(args)
