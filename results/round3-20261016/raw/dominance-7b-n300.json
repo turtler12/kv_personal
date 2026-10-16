@@ -1,0 +1,101 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/tmp/kvtcache/hannah2",
+  "/tmp/kvtcache/megha",
+  "/tmp/kvtcache/nipun",
+  "/tmp/kvtcache/deepseek"
+ ],
+ "clusters_file": "/tmp/kvtcache/clusters-wd.json",
+ "pairs": {
+  "7B nu4+sink1+anc1k vs 14B native (n300)": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.05,
+     "ci95": [
+      -0.1,
+      0.0
+     ],
+     "p_gt": 0.02695,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.78,
+     "acc_b": 0.83,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.02666666666666667,
+     "ci95": [
+      -0.09,
+      0.03666666666666667
+     ],
+     "p_gt": 0.2045,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.6733333333333333,
+     "acc_b": 0.7,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.03833333333333333,
+    "ci95": [
+     -0.07833333333333334,
+     0.0033333333333333335
+    ],
+    "p_gt": 0.03245,
+    "n": 600,
+    "n_docs": 60,
+    "n_benches": 2
+   }
+  },
+  "7B nu4+sink1+anc1k vs 7B native (n300)": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-6bd2e414ba68",
+   "native": "q25-7B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": 0.06,
+     "ci95": [
+      0.006666666666666667,
+      0.11
+     ],
+     "p_gt": 0.98745,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.78,
+     "acc_b": 0.72,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.16,
+     "ci95": [
+      0.11333333333333333,
+      0.21
+     ],
+     "p_gt": 1.0,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.6733333333333333,
+     "acc_b": 0.5133333333333333,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": 0.11,
+    "ci95": [
+     0.075,
+     0.145
+    ],
+    "p_gt": 1.0,
+    "n": 600,
+    "n_docs": 60,
+    "n_benches": 2
+   }
+  }
+ }
+}
