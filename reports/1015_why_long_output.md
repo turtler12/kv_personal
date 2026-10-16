@@ -976,11 +976,18 @@ code needs supervision" vs the "fidelity cliff"):
    1.7B there (−.06, CI touching 0). **ZebraLogic is bound by drift, not by the read.** The remaining drift (2.0–2.2
    vs the task map's 1.07) is the gap to the task map (.79).
 
-**Tried and killed (one knob each, proxies first):** non-linear MLP adapter (R1, flat at 160 steps); 4× stage-2 budget alone
-(R2: converges at ~280 steps, small TF gain, no accuracy gain); more generic data for the base (flat beyond 6.5M
-tokens); all-28-layer map (data-limited, ≈ ν 8 at 65M, 3.5× cost); spread-layer and PCA-factorized maps (worse than
-the contiguous band); generic self-study stage 2 on the FineWeb base (G2': small code gain, ties on puzzles, no drift
-change); on-policy round 1 on the best map (G3, tie); sampling temperature .3 (tie); key renorm (arm broken).
+**Tried and killed (one knob each, proxies first):**
+- non-linear MLP adapter (R1: flat at 160 steps);
+- 4× stage-2 budget alone (R2: converges at ~280 steps, small TF gain, no accuracy gain);
+- more generic data for the base (flat beyond 6.5M tokens);
+- an all-28-layer map (data-limited, ≈ ν 8 at 65M tokens, 3.5× the cost);
+- spread-layer and PCA-factorized maps (worse than the contiguous band);
+- generic self-study stage 2 on the FineWeb ν 2 base (G2': small code gain, no drift change);
+- one on-policy round on the best map (G3: tie; its off-policy control cannot even improve the init);
+- a higher constraint-logic share in stage 2 (G4 vs G2n8: +.004 on fresh puzzles);
+- sampling temperature .3 (tie);
+- eval-time key renormalisation (arm numerically broken; the premise is also false, since mapped key norms equal native);
+- stage-2 data volume ×3–4 (not run: G4's stage 2 stops before one pass over its data).
 
 ### 10.1 Late additions: G2n8 and G4 (H-dom: drift falls with long reasoning over constraint contexts)
 
@@ -1023,95 +1030,18 @@ of them constraint-logic, lowers the drift and gives the largest ZebraLogic gain
 remove the drift. G4 (50% logic) tests the dose.
 
 **Next steps (recommendation).**
-1. *Train the generic map as G2n8 / G4 do* (ν 8 broad base + generic self-study stage 2 at the converged budget; the
-   logic share, 13% vs 50%, does not matter on fresh puzzles) and adopt `KVT_MAP_FUSED=1` for timing. This is the default generic recipe now: it beats 1.7B on code, ties
-   it on puzzles, at 2.2× the speed of 8B prefill.
-2. *Drift is the open problem on long reasoning.* G4 (below) tests whether more constraint-logic practice in stage 2
-   lowers it further. If it does, scale that family (more generators: scheduling / seating / deduction; still not grid
-   puzzles) and re-test ZebraLogic. If not, the next lever is a longer stage-2 response cap (the eval runs 4–8k tokens, the
-   stage 2 caps at 4k) or multi-round on-policy distillation on the self-study prompts. One G3 round on AM prompts was
-   a tie.
-3. *Capacity:* ν 8 is the sweet spot. ν 28 needs ≫ 65M tokens and 3.5× the cost; spread / PCA factorizations were worse.
-   A predictive reduced-rank (RRR / CCA) factorization of the all-layer map is the untested cheap way to get ν 28's
-   in-sample gain (F .17 on code).
-4. *Confirmation:* re-run the DevEval comparison on DevEval items outside the 500-item eval set (other repos) and a
-   second seed of the G2n8 fit (GPU fits are not bitwise reproducible).
-
-**ν attribution at the converged budget (one knob, G1b vs G1n8):** G1b `rc-5978e4d587dc` = G1n8 with kv_nu 8 → 2 (both
-early-stopped at 175, best held-out AM-chat KL .0177 vs .0138). TF F: ZebraLogic-50 .181 [.172, .192] → **.147**;
-DevEval-100 .232 [.216, .248] → **.163**; DevEval K/V R² .54/.39 → .60/.44. G1b ≈ G1 (160 steps: .185 / .231), so for this
-base the budget was not the issue. **The source-layer band (ν 2 → 8) is the whole G1 → G1n8 gain, and it survives
-stage 2.**
-
-**G4 teacher-forced screen** (early stop at 130, best held-out logic-self-study KL .0694 at step 110): ZebraLogic-50 F
-.139 [.131, .148] (G2n8 .141); DevEval-100 F .151 [.136, .165] (G2n8 .139; overlapping CIs, no clear code regression);
-DevEval K/V R² .58/.45. Teacher-forced, the logic-heavy stage 2 ties G2n8. The deciding readout is the drift on G4's own
-ZebraLogic trajectories (first 50, generating now).
-
-**G4 generation screen (ZebraLogic first 50):** .56 (−.02 [−.16, .14] vs 1.7B .58; +.08 [−.06, .20] vs G2n8 .48; +.20
-vs rc-3ba4). Late own/TF drift **2.24 [1.69, 2.79]** (G2n8 2.20). The pre-registered gate for a full ZebraLogic 200
-(drift ≤ 1.8) is **not met**: the extra logic practice does not lower drift further. Because the accuracy proxy rose
-and both GPUs were otherwise idle, ZebraLogic 200 + DevEval 500 for G4 were run anyway, **labelled exploratory**
-(outside the pre-registered rule). The 50-item gain may be noise (CI −.06 to .20).
-
-**G4 full evals (exploratory, see §10):** DevEval 500 .336 [.282, .395]: +.062 [+.020, +.097] vs 1.7B, +.012 [−.013,
-.037] vs G2n8. ZebraLogic 200 **.580 [.515, .650]**: **−.015 [−.085, .055] vs 1.7B (tie)**, +.070 [+.010, +.130] vs G2n8,
-+.155 [.095, .220] vs G1n8. Late own/TF drift 2.19 [1.87, 2.63]; TF F proxy .148. **H-dom verdict:** more
-constraint-logic practice in the generic stage 2 raises puzzle accuracy (dose: 13% → 50% logic rows, +.07) but does not
-lower exposure amplification further. The accuracy gain comes from better long reasoning on the map, not from
-less drift.
-
-### 10.2 Fresh confirmation on ZebraLogic (pre-registered 13:45 UTC, before any run)
-
-* Items: ZebraLogic items 200–473 = **274 items from 274 puzzles never used** by any proxy, selection, oracle or eval in
-  this work. The protocol is identical to the 200-item eval (seed 0, first pass 4,096 tokens, out-of-budget retry at
-  8,192, item-seeded sampling).
-* Arms: **G4**, **G2n8**, **1.7B native**. The 1.7B native is regenerated on all 474 items in the local store, so its
-  first 200 also check reproducibility against the canonical .595.
-* **Primary: G4 − 1.7B on the 274 fresh items, paired, puzzle-clustered 95% bootstrap CI. "G4 beats 1.7B on ZebraLogic"
-  only if the CI excludes 0 above. Otherwise it is a tie (or a loss).** Secondary: G2n8 − 1.7B, G4 − G2n8.
-* DevEval selection-free check (already run): G4 on items 100–499, reported next to it.
-* **DevEval selection-free (items 100–499, 400 items / 60 repos, never used by any proxy):** G4 .338 vs 1.7B .270,
-  **+.068 [+.027, +.108]**; G2n8 +.055 [+.015, +.097]; G1n8 +.060 [+.021, +.096]. All three ν 8 generic maps beat 1.7B
-  on selection-free DevEval items.
-* Next arms (one knob each): **G5** = G4 with a 75% logic share (G4's stage 2 is not data-limited: early stop at 130
-  steps = 1,040 item-views, under one pass over its 1,280 rows, with held-out plateaued). **G4s1** `rc-96f5253aed0c` =
-  G4 with seed 1 (fit-seed variability; proxies only).
-
-**§10.2 result (pre-registered primary):** fresh ZebraLogic items 200–473 (274 items / 274 untouched puzzles):
-
-| arm | accuracy | out of budget | Δ vs 1.7B (paired, puzzle-clustered) |
-|---|---|---|---|
-| 1.7B native (rerun, local) | .609 [.551, .668] | 99 | — |
-| **G4** | **.551 [.493, .609]** | 119 | **−.058 [−.120, +.011]** |
-
-**Verdict: G4 does NOT beat 1.7B on ZebraLogic; on fresh puzzles it ties, leaning toward a loss.** The 200-item tie
-(−.015) holds up as a tie, so there is no win claim. Reproducibility: the local 1.7B rerun gives .595 on the first
-200 items, as the canonical run (172 / 200 identical outcomes; the rest differ through batch-dependent numerics).
-G2n8 on the fresh items is running.
-
-**Secondary (fresh 274):** G2n8 .547 [.489, .606], −.062 [−.128, .007] vs 1.7B; **G4 − G2n8 +.004 [−.055, .066]**.
-**The logic-dose gain does not replicate:** +.070 on the 200 eval items (where G4 was screened and chosen), +.004 on
-fresh puzzles. It was selection / noise. Corrected H-dom verdict: generic self-study long reasoning over diverse
-contexts (G2n8) lowers drift and gains on puzzles over the AM-chat stage 2 (G1n8, +.085 on the 200 items; G1n8 was not
-run on the fresh set). Raising the constraint-logic share from 13% to 50% adds nothing measurable. On ZebraLogic every
-generic map ties 1.7B at best (fresh: −.06, CI touching 0).
-
-**key_renorm (eval-time key renormalisation): broken arm and false premise; not run on G4.** GPU check (8B native
-cache and G4's mapped cache, 300-token context):
-* `kvt.arm.renorm_keys` is not idempotent on NATIVE keys: relative error .006 / .38 / .010 at layers 0 / 10 / 35. Several
-  k_norm gains are ≈ 0 (layer 10: min −3e-4, clamped to 1e-4), so dividing by g amplifies bf16 noise. Applied to G4's
-  keys it destroys them (norm ratio renormed/native .03–.57). That is why the rc-3ba4 + key_renorm arm emitted only "."
-  (§9.2).
-* The premise does not hold for the generic maps: G4's mapped keys already have native norm (mapped / native key norm
-  .99 / .97 / 1.04 at layers 0 / 10 / 35). There is no regression-to-the-mean shrinkage to undo. **Killed.** A correct
-  renorm would exclude near-zero-gain dimensions, but with no shrinkage there is nothing for it to fix.
-
-**Stage-2 data volume (option a): skipped.** G4's stage 2 early-stopped at 130 steps (best at 110) = 1,040 item-views,
-under one pass over its 1,280 rows, with the held-out curve flat. The run was not data-limited, and logic share (b)
-did not replicate on fresh puzzles either.
-
-**No-regression check on short outputs (QuALITY letters, reasoning off, first 200 questions / 20 articles,
-`kvt evaluate-benchmark --option-format letters --transfer-split ctx`, local result cache):** G4 .685 [.605, .755] vs
-1.7B .570 [.500, .635]: **+.115 [+.040, +.195]**, article-clustered. vs 8B .760: −.075 [−.125, −.020]. The G4 recipe
-keeps the generic maps' short-output win (FineWeb KVLingo was .674 on the 500-item set).
+1. *Default generic recipe:* G2n8 / G4 (ν 8 broad generic base + generic self-study stage 2 at the converged budget),
+   applied with `KVT_MAP_FUSED=1`. It beats 1.7B on code (DevEval) and on short-output QA (QuALITY), ties on long
+   reasoning (ZebraLogic), and is 2.2× faster than an 8B prefill.
+2. *The open problem is drift on long reasoning outputs* (own-trajectory KL 2.0–2.2× teacher-forced, vs 1.07× for the
+   task map). Every generic lever tried leaves it there: better read, more logic, one on-policy round, data volume.
+   The only thing that removed it is trace distillation on the target task's own contexts. The honest next steps are:
+   - (a) an in-domain-but-not-eval-matched test: trace distillation on 8B's long reasoning over STRUCTURED-context
+     puzzles of other generators at task-map scale (465 items × 8 views, not 1,280 mixed rows × <1 pass), to find
+     how close to the task map's drift a generic puzzle corpus gets;
+   - (b) a longer stage-2 response cap (the eval runs 4–8k tokens; stage 2 sees ≤ 4k);
+   - (c) multi-round on-policy distillation on the self-study prompts (one round on AM prompts was a tie).
+3. *Capacity:* ν 8 is the sweet spot. The untested cheap route to ν 28's in-sample gain (code F .17) is a predictive
+   reduced-rank (RRR / CCA) factorization; a variance (PCA) projection does not work.
+4. *Confirmation still owed:* a second fit seed of G4 (running: proxies) and DevEval on items outside the 500-item
+   eval set (other repositories).
