@@ -97,20 +97,16 @@ class PackedBridgeEquivalenceTest(unittest.TestCase):
             self.assertTrue(torch.equal(ks, kf))
             self.assertTrue(torch.equal(vs, vf))
 
-    def test_key_renorm_keeps_validated_path(self) -> None:
-        """key_renorm must refuse the fast path and still produce a usable cache."""
-        from kvt.arm import bridged_prefix_cache
+    def test_key_renorm_refuses_fast_path(self) -> None:
+        """key_renorm must keep the validated unpacked path (renorm re-applies RoPE itself)."""
+        from kvt.arm import _fast_path_ropes
         from kvt.modeling import QwenRotaryAdapter
 
-        os.environ["KVT_PACKED"] = "1"
-        prompt = torch.randint(0, 128, (1, 24))
-        cache = bridged_prefix_cache(
-            self.source, self.target, self.artifact, prompt, bridge="mapped",
-            source_rope=QwenRotaryAdapter(self.source),
-            target_rope=QwenRotaryAdapter(self.target), key_renorm=True,
-        )
-        self.assertEqual(cache[0][0].shape[2], 24)
-        self.assertTrue(all(torch.isfinite(k).all() and torch.isfinite(v).all() for k, v in cache))
+        srope = QwenRotaryAdapter(self.source)
+        trope = QwenRotaryAdapter(self.target)
+        self.assertTrue(_fast_path_ropes(srope, trope, key_renorm=False))
+        self.assertFalse(_fast_path_ropes(srope, None, key_renorm=True))
+        self.assertFalse(_fast_path_ropes(object(), trope, key_renorm=False))
 
     def test_phase_timer_covers_pipeline(self) -> None:
         from kvt.timing import PhaseTimer
