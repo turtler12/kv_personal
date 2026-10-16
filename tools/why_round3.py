@@ -1134,7 +1134,7 @@ def longsum(tag: str) -> dict:
     lines = [f"longval {tag}: {len(common)} rows (cap {info.get('cap')}), best = {best}; native 8B NLL "
              f"{res['native_nll']:.4f}" if common else f"longval {tag}: no rows",
              "| arm | KL ± SE | Δ vs best ± paired SE | " + " | ".join(f"KL {b[2]} (n)" for b in LV_BINS)
-             + " | KL think on / off | NLL mapped |", "|---" * (6 + len(LV_BINS)) + "|"]
+             + " | KL think on / off | NLL mapped |", "|---" * (5 + len(LV_BINS)) + "|"]
     for a in arms:
         d = row_kl[a] - row_kl[best]
         bins = {}
