@@ -114,20 +114,6 @@ def plot_frontier(ax, xscale, show_legend=False):
         ax.annotate(label, (speed * mult, acc + dy), fontsize=10,
                     ha=ha, color=STYLE[kind]["color"],
                     fontweight="bold" if kind != "native" else "normal")
-    # native -> best transfer arrows
-    for src, tname in (("1.5B", "1.5B→72B"), ("7B", "7B→72B nu4"),
-                       ("14B", "14B→72B r64"), ("32B", "32B→72B")):
-        n_ms, n_acc, _ = ARMS[f"{src} native"]; t_ms, t_acc, _ = ARMS[tname]
-        ax.annotate("", xy=(NATIVE_72B_32K_MS / t_ms, t_acc),
-                    xytext=(NATIVE_72B_32K_MS / n_ms, n_acc),
-                    arrowprops=dict(arrowstyle="->", color="#bbbbbb", lw=1.2))
-    # transfer -> anchored arrows (the campaign's delta)
-    for base, anc in (("7B→72B nu4", "7B nu4+sink1+anc1k"), ("14B→72B r64", "14B r64 +anchor1k"),
-                      ("32B r64s480", "32B r64s480 +anc1k (est.)")):
-        b_ms, b_acc, _ = ARMS[base]; a_ms, a_acc, _ = ARMS[anc]
-        ax.annotate("", xy=(NATIVE_72B_32K_MS / a_ms, a_acc),
-                    xytext=(NATIVE_72B_32K_MS / b_ms, b_acc),
-                    arrowprops=dict(arrowstyle="->", color="#2ca02c", lw=1.6))
     ax.axhline(ARMS["72B native"][1], color="k", ls=":", lw=1, alpha=0.6)
     ax.axhline(QONLY_FLOOR, color="#8899aa", ls="--", lw=1)
     ax.text(1.03, QONLY_FLOOR + 0.004, "72B no-document floor", fontsize=8.5, color="#667788")
@@ -138,8 +124,7 @@ def plot_frontier(ax, xscale, show_legend=False):
         bx = NATIVE_72B_32K_MS / ARMS[name][0]
         by = ARMS[name][1]
         ax.scatter([bx], [by], s=420, facecolors="none", edgecolors="#2ca02c", lw=2.2, zorder=5)
-        ax.annotate(note, (bx, by), xytext=(bx * tx, by + ty), fontsize=9.5, color="#1a7a1a",
-                    arrowprops=dict(arrowstyle="->", color="#2ca02c", lw=1.2))
+        ax.annotate(note, (bx, by), xytext=(bx * tx, by + ty), fontsize=9.5, color="#1a7a1a")
     ax.set_xscale(xscale)
     if xscale == "log":
         ticks = [1, 2, 4, 8, 16, 24]
@@ -150,8 +135,7 @@ def plot_frontier(ax, xscale, show_legend=False):
     ax.set_xticklabels([f"{tick}×" for tick in ticks])
     ax.set_xlabel(f"TTFT speedup vs native 72B at 32k context ({xscale} scale)")
     ax.set_ylabel("mean accuracy, long probes (QuALITY + ContractNLI, letters, n=150)")
-    ax.set_title(f"Quality vs speed, all arms @32k ({xscale} x-axis)\n"
-                 "grey arrows: native → transfer; green arrows: + anchor recompute")
+    ax.set_title(f"Quality vs speed, all arms @32k ({xscale} x-axis)")
     ax.grid(alpha=0.25, which="both")
     if show_legend:
         ax.legend(handles=FRONTIER_LEGEND, loc="lower left", fontsize=9)
