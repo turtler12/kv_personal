@@ -15,15 +15,14 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 19:55 UTC)
-- CANONICAL generic v2 = G2n8 (rc-55454b9da9ab; /root/r4/maps/G2n8.safetensors), selected on LONG generic validation
-  (§10.5). Not adopted: G4 (+.0025), G4n16s65 (+.0053; but lowest ZebraLogic drift), G2n8long (+.0012; truncation
-  refuted), G2n8text, G5. G4 stays as a secondary row (it was chosen partly on eval-subset proxies).
-- running: plot suite for G2n8 (subagent; ap_G2n8_* lines; plot tools/plot_1013_p1.py --v2-*; table for §10);
-  then gendrift_g8k (G2n8 / G4 / G4n16s65 / G2n8long; summary `python tools/why_round3.py gendsum --tag g8k`);
-  then G2n8full_lr3e5_fit (adapter=full, rc-0f740edd1574; 1e-4 config rc-3c8f33490a35 only if 3e-5 learns).
-- after: update §10 headline/table to G2n8 (G4 secondary); selection by §10.6 rule (long-val within 2 SE, then
-  lower generic drift).
+## Running / done / next (2026-10-16 20:30 UTC)
+- DONE: canonical generic v2 = G2n8 (ν 8 kept by user decision). All-plot eval: beats 1.7B on 11/16, ties 4, loses
+  ZebraLogic (fresh: tie). Plot /workspace/lambda_OT/kvt/plots/1013_p1_accuracy.png ("generic v2 (G2n8)",
+  --kvlingo-only). Reports: 1016_canonical_generic_map.md (§2 table), 1015 §10.
+- running: GPU0 gendrift_g8k (G2n8 / G4 / G4n16s65 / G2n8long; summary `python tools/why_round3.py gendsum --tag g8k`);
+  GPU1 → G2n8full_lr3e5_fit (adapter=full, rc-0f740edd1574) next.
+- after G2n8full: long-val (`bash /root/r4/longval_g16k.sh G2n8full=file:<map>`), gendrift, TF proxies; selection by
+  §10.6 rule. lr 1e-4 (rc-3c8f33490a35) only if 3e-5 learns.
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
