@@ -87,6 +87,7 @@ def ask(key: str, model: str, row: dict, attempts: int = 6) -> dict:
             resp = post(key, body(model, row))
             ch = (resp.get("choices") or [{}])[0]
             msg = ch.get("message") or {}
+            info["reasoning_details_types"] = sorted({str(d.get("type")) for d in msg.get("reasoning_details") or []})
             info.update(content=msg.get("content") or "", reasoning=msg.get("reasoning") or "",
                         finish_reason=ch.get("finish_reason"), usage=resp.get("usage"), model=resp.get("model"),
                         provider=resp.get("provider"), error=(resp.get("error") or {}).get("message"))
@@ -133,7 +134,10 @@ def cmd_probe(a: argparse.Namespace) -> None:
         print(json.dumps({"id": r["id"], "thinking": r["thinking"], "model": info.get("model"),
                           "provider": info.get("provider"), "finish": info.get("finish_reason"),
                           "reasoning_chars": len(info.get("reasoning") or ""), "content_chars": len(info.get("content") or ""),
-                          "usage": info.get("usage"), "error": info.get("error"), "s": round(time.time() - t0)}))
+                          "reasoning_details_types": info.get("reasoning_details_types"),
+                          "usage": {k: (info.get("usage") or {}).get(k) for k in ("prompt_tokens", "completion_tokens",
+                                                                                   "cost")},
+                          "error": info.get("error"), "s": round(time.time() - t0)}))
         print("  reasoning head:", repr((info.get("reasoning") or "")[:300]))
         print("  content head:", repr((info.get("content") or "")[:300]))
 
