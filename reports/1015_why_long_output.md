@@ -1021,3 +1021,8 @@ early-stopped at 175, best held-out AM-chat KL .0177 vs .0138). TF F: ZebraLogic
 DevEval-100 .232 [.216, .248] → **.163**; DevEval K/V R² .54/.39 → .60/.44. G1b ≈ G1 (160 steps: .185 / .231), so for this
 base the budget was not the issue. **The source-layer band (ν 2 → 8) is the whole G1 → G1n8 gain, and it survives
 stage 2.**
+
+**G4 teacher-forced screen** (early stop at 130, best held-out logic-self-study KL .0694 at step 110): ZebraLogic-50 F
+.139 [.131, .148] (G2n8 .141); DevEval-100 F .151 [.136, .165] (G2n8 .139; overlapping CIs, no clear code regression);
+DevEval K/V R² .58/.45. Teacher-forced, the logic-heavy stage 2 ties G2n8. The deciding readout is the drift on G4's own
+ZebraLogic trajectories (first 50, generating now).
