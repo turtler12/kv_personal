@@ -599,4 +599,10 @@ under-trained adapters and is not trusted as a capacity verdict (R2 = rc-3ba4 at
 
 | arm | hypothesis tested | ZebraLogic-50 TF F (arm / rc-3ba4) | DevEval-100 TF F (arm / rc-3ba4) | late own/TF (arm / rc-3ba4, first 50) | ZebraLogic first-50 acc (Δ vs rc-3ba4; 1.7B .58, rc-3ba4 .36) | verdict |
 |---|---|---|---|---|---|---|
-| R1 (MLP adapter, 160 steps) | a non-linear (cheap) correction adds needed capacity | .213 [.202, .224] / .216 | .309 [.286, .328] / .322 | 2.69 [2.20, 3.24] / 2.74 | .42 (+.06 [−.06, .18]) | **flat → killed**. Belief: the stage-2 adapter's form is not the limit (KL deltas −.001 / −.003) |
+| R1 (MLP adapter, 160 steps) | a non-linear (cheap) correction adds needed capacity | .213 [.202, .224] / .216 | .309 [.286, .328] / .322 | 2.69 [2.20, 3.24] / 2.74 | .42 (+.06 [−.06, .18]) | **flat at 160 steps (unconverged) → paused**. A non-linear adapter adds nothing at the 1-pass budget (KL deltas −.001 / −.003); not a capacity verdict |
+
+**Pre-registered convergence rule (added 07:30, before R2 / G2' / G1 / G2 results):** every generic stage-2 arm so far
+uses the 1-pass (160-step) budget, which did not converge for R1. R2 (rc-3ba4 at 640 steps, early stop p4 every 5 steps)
+sets the budget: its held-out curve is read for where it plateaus. **If R2 beats rc-3ba4 on the proxies (TF F clearly
+lower on ZebraLogic 50 or DevEval 100, CI-separated), R1 and the best G2 arm are re-run at R2's converged budget before
+any capacity or data conclusion is drawn.** If R2 ties, the 160-step comparisons stand.
