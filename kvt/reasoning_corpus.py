@@ -82,7 +82,8 @@ CORPORA = {
                                "sampling": "local"},
     # off-policy contrast (G2n8q38): v1's exact prompts answered by qwen/qwen3.8-2.4t-a95b via OpenRouter
     # (tools/selfstudy_teacher.py; raw reasoning in <think> for thinking-on rows), localtext like generic-selfstudy-text
-    "generic-selfstudy-q38": {"repo": "tools/selfstudy_teacher.py", "rev": "unbuilt", "files": (),
+    "generic-selfstudy-q38": {"repo": "tools/selfstudy_teacher.py",
+                              "rev": "1d21d9d8b8f7fa9ff5ddcfc954b2ca1f2836f3aa8eb86bcb4e26f3babb3cdecb", "files": (),
                               "format": "localtext", "sampling": "local"},
     # 75% logic (arm G5): the same logic row stream (G4's logic rows first) + the first rows of each v1 generic family
     "generic-selfstudy-logic75": {"repo": "kvt.generic_data",
