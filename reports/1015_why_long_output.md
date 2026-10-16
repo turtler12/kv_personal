@@ -908,19 +908,27 @@ the predictive directions. Ridge on the top-variance subspace is not reduced-ran
 
 ## 10. Verdict (2026-10-16 morning): Round 3 (why) + Round 4 (fixing generic training)
 
-**Headline.** One GENERIC map (no eval data, no per-task maps), **G1n8**, beats 1.7B native on DevEval and loses on
-ZebraLogic.
-* **DevEval 500:** pass@1 .326 vs 1.7B .274, **+.052 [+.018, +.084]** (+.060 [+.021, +.096] on the 400 items no proxy
-  touched). It ties the DevEval-specific task map (.306) and beats the old best generic rc-3ba4 (.224) by +.102.
-  Contamination check: clean.
-* **ZebraLogic 200:** .425 vs 1.7B .595, −.170 [−.255, −.095]. A tie with rc-3ba4 (.395).
-* **Recipe:** stage-1 base = ridge on a broad generic mix (web + permissive GitHub Python + council-meeting transcripts
-  + logic/science puzzles + AM chat; 240 × 32k-token docs, decontaminated) with **8 source layers per target layer**
-  (kv_nu 8 instead of 2). Stage 2 = rc-3ba4's AM reasoning-chat KVLingo distillation at its **converged budget**
-  (early stop, ~1–1.75 passes).
-* **Cost:** a 0.6 B-parameter linear map, 1.2 GFLOP / token (7.5% of an 8B prefill). With the fused apply
-  (`KVT_MAP_FUSED=1`) it runs at 4.6 ms per 1k context tokens: 1.7B prefill + map = 16.6 ms vs 8B prefill 37.3 ms, i.e.
-  2.2× faster.
+**Headline.** Single GENERIC maps (no eval data, no per-task maps) now **beat 1.7B native on DevEval** and **still
+lose on ZebraLogic**, by a much smaller margin. Best single map: **G2n8**.
+
+| map (generic) | DevEval 500 pass@1 (Δ vs 1.7B) | ZebraLogic 200 acc (Δ vs 1.7B) | late drift | apply cost |
+|---|---|---|---|---|
+| 1.7B native | .274 | .595 | — | — |
+| rc-3ba4 (old best generic) | .224 (−.050 [−.097, −.006]) | .395 (−.200 [−.280, −.135]) | 2.48 | ν 2 |
+| G1n8 (ν 8 broad base + AM-chat stage 2) | **.326 (+.052 [+.018, +.084])** | .425 (−.170 [−.255, −.095]) | 2.75 | ν 8 |
+| **G2n8 (ν 8 broad base + generic self-study stage 2)** | **.324 (+.050 [+.014, +.084])** | **.510 (−.085 [−.155, −.015])** | 2.02 | ν 8 |
+| task maps (one per bench, reference) | .306 | .790 | 1.07 | ν 2 |
+| 8B native | .380 | .790 | — | — |
+
+* DevEval: contamination check clean; on the 400 items no proxy touched G1n8 is +.060 [+.021, +.096] vs 1.7B. Both ν 8
+  maps tie the DevEval task map.
+* **Recipe (G2n8):** the stage-1 base is a ridge on a broad generic mix: web, permissive GitHub Python (DevEval repos
+  excluded), council-meeting transcripts, logic/science puzzles and AM chat; 240 × 32k-token docs, decontaminated.
+  It uses **8 source layers per target layer** (kv_nu 8, not 2). Stage 2 is KVLingo distillation on 8B's own natural-
+  length responses to generic instructions over contexts of the same five families (code: implement / complete /
+  explain / test; meetings: summarize / decisions; web; puzzles: solve; AM chat), at the converged budget (early stop).
+* **Cost:** 0.6 B map parameters, 1.2 GFLOP / token (7.5% of an 8B prefill). With the fused apply (`KVT_MAP_FUSED=1`)
+  it runs at 4.6 ms per 1k context tokens: 1.7B prefill + map = 16.6 ms vs 8B prefill 37.3 ms, i.e. 2.2× faster.
 
 **Why generic maps fail on long outputs, and what each fix did** (the hypothesis "ZebraLogic just needs the context,
 code needs supervision" vs the "fidelity cliff"):
