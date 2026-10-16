@@ -194,7 +194,7 @@ def build(a: argparse.Namespace) -> int:
     files = source_files(set(repos))
     count = _tokenizer_count()
     per_repo: dict[str, list[dict]] = defaultdict(list)
-    n_files = n_cand = n_long = 0
+    n_files = n_cand = n_long = n_bad = 0
     for path, text in sorted(files.items()):
         repo = next(r for r in repos if path.startswith(r + "/"))
         if _is_test(path[len(repo) + 1:]):
@@ -206,6 +206,11 @@ def build(a: argparse.Namespace) -> int:
                 n_long += 1
                 continue
             c["group"] = repo
+            it = ReasonItem(id=c["id"], context=c["context"], question=c["question"], answer=None, meta={})
+            c["text"] = deveval_gold_text(it, c["body"]) + "<|im_end|>"
+            if not gold_ok(c):  # gate (b) per item: the scorer's extractor must recover the body
+                n_bad += 1
+                continue
             per_repo[repo].append(c)
     for repo in per_repo:
         per_repo[repo].sort(key=lambda c: hashlib.sha256(f"aug1015|{c['id']}".encode()).hexdigest())
@@ -222,16 +227,33 @@ def build(a: argparse.Namespace) -> int:
     bad = 0
     with out.open("w") as f:
         f.write(json.dumps({"kind": "deveval_aug", "cap": a.cap, "repos": repos, "n_files": n_files,
-                            "n_candidates": n_cand, "n_too_long": n_long,
+                            "n_candidates": n_cand, "n_too_long": n_long, "n_extractor_fail": n_bad,
                             "per_repo_available": {r: len(v) for r, v in per_repo.items()}}) + "\n")
         for c in chosen:
-            it = ReasonItem(id=c["id"], context=c["context"], question=c["question"], answer=None, meta={})
-            c["text"] = deveval_gold_text(it, c["body"]) + "<|im_end|>"
             f.write(json.dumps(c, ensure_ascii=False) + "\n")
-    print(f"[deveval_aug] {n_files} source files, {n_cand} candidates ({n_long} too long), chosen {len(chosen)} "
+    print(f"[deveval_aug] {n_files} source files, {n_cand} candidates ({n_long} too long, {n_bad} extractor fails), chosen {len(chosen)} "
           f"over {len(per_repo)} repos (round robin, max per repo {max(sum(c['group'] == r for c in chosen) for r in repos)})"
           f" -> {out}", flush=True)
     return 1 if bad else 0
+
+
+def _stmts(src: str) -> list[str] | None:
+    from .gen_deveval import _parse_body
+
+    b = _parse_body(src)
+    if b is None:
+        return None
+    return [ast.dump(x) for x in b if not (isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant)
+                                           and isinstance(x.value.value, str))]
+
+
+def gold_ok(c: dict) -> bool:
+    from .gen_deveval import extract_body
+    from .reason import final_part
+
+    kind, body = extract_body(final_part(c["text"]), c["name"])
+    got = _stmts(body)
+    return kind == "ok" and got is not None and got == _stmts(c["body"])
 
 
 def check_gold(a: argparse.Namespace) -> int:
