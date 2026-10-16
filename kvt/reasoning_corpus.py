@@ -71,7 +71,9 @@ CORPORA = {
                           "files": (), "format": "selfstudy",
                           "sampling": "local"},
     # the logic-heavy variant (arm G4): half Knights-and-Knaves / FLD logic rows (kvt.generic_data.build_selfstudy_logic)
-    "generic-selfstudy-logic": {"repo": "kvt.generic_data", "rev": "unbuilt", "files": (), "format": "selfstudy",
+    "generic-selfstudy-logic": {"repo": "kvt.generic_data",
+                                "rev": "2580e9c0818a3f56dc85c9e02bac85ea3499f92d2d9290585c87483a352246c1",
+                                "files": (), "format": "selfstudy",
                                 "sampling": "local"},
 }
 
