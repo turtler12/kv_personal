@@ -976,6 +976,168 @@ def reanchor(args: argparse.Namespace) -> None:
             torch.cuda.empty_cache()
 
 
+# ============================================================================================ K/V reconstruction
+KVRECON_ARMS = ("kvlingo_old", "reason_nat4k", "fineweb1k", "task", "generic_base", "task_base", "mean",
+                "shuffled:kvlingo_old", "shuffled:task")
+
+
+def kv_metrics(M: Any, N: Any) -> dict[str, Any]:
+    """Per head (M, N: [H, T, d] float, same tokens): relative error, raw cosine, explained variance R^2 = 1 -
+    ||M - N||^2 / ||N - mean_t N||^2 and centred cosine cos(M - mu, N - mu) (mu = native per-head mean over tokens)."""
+    import torch
+
+    mu = N.mean(1, keepdim=True)
+    err = (M - N).square().sum((1, 2))
+    return {"rel": (err / N.square().sum((1, 2))).sqrt(),
+            "cos": torch.nn.functional.cosine_similarity(M, N, dim=-1).mean(1),
+            "r2": 1 - err / (N - mu).square().sum((1, 2)),
+            "ccos": torch.nn.functional.cosine_similarity(M - mu, N - mu, dim=-1).mean(1)}
+
+
+def kvrecon(args: argparse.Namespace) -> None:
+    """Context K/V reconstruction vs 8B native with floors (mean predictor, token-shuffled mapped K/V) and centred
+    metrics, per layer and KV head. Keys compared RoPE-free (8B's RoPE stripped from both). The first context token
+    (<|im_start|>, an attention-sink outlier) is excluded."""
+    import numpy as np
+    import torch
+
+    from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
+
+    m = Models(args.device)
+    gen = {k: v[0] for k, v in GENERIC.items()}
+    for bench in args.benches:
+        b = R.REASON_BENCHES[bench]
+        rcs = {**gen, "task": TASK[bench], "generic_base": f"base:{gen['kvlingo_old']}",
+               "task_base": f"base:{TASK[bench]}"}
+        arts = load_maps(args.device, sorted(set(rcs.values())))
+        od = OUT / "kvrecon" / bench
+        od.mkdir(parents=True, exist_ok=True)
+        (od / "info.json").write_text(json.dumps({"arms": KVRECON_ARMS, "rcs": rcs}))
+        for j, it in enumerate(bench_items(bench, args.n)):
+            path = od / f"{j:03d}.npz"
+            if path.exists():
+                continue
+            ids, split = R.build_ids(m.tok, it, thinking=b.thinking)
+            ctx = ids[:split]
+            pos = torch.arange(split, device=m.device)
+            content = lambda c: [(m.trope.strip_keys(k.to(m.device), pos)[0, :, 1:].float(),  # noqa: E731
+                                  v.to(m.device)[0, :, 1:].float()) for k, v in c]
+            nat = content(native_prefix(m, ctx))
+            mapped = {lab: content(bridged(m, arts[rc], ctx)) for lab, rc in rcs.items()}
+            g = torch.Generator().manual_seed(j)
+            perm = torch.randperm(split - 1, generator=g).to(m.device)
+            out: dict[str, Any] = {}
+            for arm in KVRECON_ARMS:
+                per = {f"{kind}_{met}": [] for kind in ("k", "v") for met in ("rel", "cos", "r2", "ccos")}
+                for l in range(len(nat)):
+                    for kind, idx in (("k", 0), ("v", 1)):
+                        N = nat[l][idx]
+                        if arm == "mean":
+                            M = N.mean(1, keepdim=True).expand_as(N)
+                        elif arm.startswith("shuffled:"):
+                            M = mapped[arm.split(":")[1]][l][idx][:, perm]
+                        else:
+                            M = mapped[arm][l][idx]
+                        for met, v in kv_metrics(M, N).items():
+                            per[f"{kind}_{met}"].append(v)
+                for k, v in per.items():
+                    out[f"{arm}.{k}"] = torch.stack(v).cpu().numpy()  # [layers, heads]
+            np.savez_compressed(path, **out)
+            print(f"[kvrecon] {bench} {j} T={split}: " + " ".join(
+                f"{a} K r2 {out[f'{a}.k_r2'].mean():.3f} V r2 {out[f'{a}.v_r2'].mean():.3f}" for a in
+                ("kvlingo_old", "task", "generic_base", "task_base", "shuffled:task")), flush=True)
+            del nat, mapped
+            torch.cuda.empty_cache()
+
+
+# ============================================================================================ K/V swap generation
+SWAP_CONDITIONS = {"KnVn": ("native", "native"), "KgVg": ("gen", "gen"), "KgVn": ("gen", "native"),
+                   "KnVg": ("native", "gen"), "KtVg": ("task", "gen"), "KgVt": ("gen", "task")}
+FIRST_PASS = {"zebralogic": (4096, 8192), "deveval": (1024, 4096)}  # (first max_new, retry max_new) of the evals
+
+
+def swap(args: argparse.Namespace) -> None:
+    """Generate with HYBRID context caches -- keys from one source, values from another (native 8B / the generic map /
+    the task map) -- under the eval protocol: first pass at the eval's max_new (item stream salt ""), out-of-budget
+    items retried at the larger budget (salt "retry_of_max_new=<first>"), the eval's sampling. KnVn = 8B native and
+    KgVg = the generic map reproduce the eval arms (same seeds; up to bf16 numerics)."""
+    import torch
+
+    from kvt import arm as arm_mod
+    from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
+
+    bench = args.bench
+    b = R.REASON_BENCHES[bench]
+    items = b.load()[:args.n]
+    m = Models(args.device)
+    rcs = {"gen": maps_for(bench)[args.generic], "task": TASK[bench]}
+    arts = load_maps(args.device, sorted(set(rcs.values())))
+    first, mx = FIRST_PASS[bench]
+    od = OUT / "swap" / bench
+    od.mkdir(parents=True, exist_ok=True)
+    (od / "info.json").write_text(json.dumps({"generic": args.generic, "rcs": rcs, "n": args.n,
+                                              "first_max_new": first, "max_new": mx}))
+    pre: dict[str, Any] = {}
+
+    def prefix(ids: list[int], split: int, ksrc: str, vsrc: str) -> list:
+        if pre.get("ids") != ids[:split]:
+            pre.clear()
+            t = torch.tensor([ids[:split]], dtype=torch.long)
+            pre["ids"] = ids[:split]
+            pre["native"] = arm_mod.native_prefix_cache(m.B, t)
+            for src, rc in rcs.items():
+                pre[src] = arm_mod.bridged_prefix_cache(m.A, m.B, arts[rc], t, bridge="mapped", source_rope=m.srope,
+                                                        target_rope=m.trope)
+        return [(pre[ksrc][l][0], pre[vsrc][l][1]) for l in range(len(pre["native"]))]
+
+    for cond in args.conditions:
+        ksrc, vsrc = SWAP_CONDITIONS[cond]
+        for phase, salt in (("first", ""), ("retry", f"retry_of_max_new={first}")):
+            path = od / f"{cond}.{phase}.jsonl"
+            have = R.read_results(path) if path.exists() else {}
+            if phase == "first":
+                todo = [it for it in items if it.id not in have]
+            else:
+                fr = R.read_results(od / f"{cond}.first.jsonl", b, {it.id: it for it in items})
+                todo = [it for it in items if fr.get(it.id, {}).get("outcome") == "out_of_budget"
+                        and it.id not in have]
+            if not todo:
+                continue
+            prepared = [(it, *R.build_ids(m.tok, it, thinking=b.thinking)) for it in todo]
+            budget = (lambda ids: first) if phase == "first" else (lambda ids: min(mx, R.CONTEXT_CAP - len(ids)))
+
+            def start(ids: list[int], split: int) -> tuple[Any, Any]:
+                res = arm_mod.run_on_prefix(m.B, torch.tensor([ids[split:]], dtype=torch.long),
+                                            tuple(prefix(ids, split, ksrc, vsrc)))
+                return res.logits[0], res.cache
+
+            def done(job: Any, g: list[int], fin: bool, path: Path = path) -> None:
+                it, ids, split = job.key
+                text = m.tok.decode(g, skip_special_tokens=False)
+                row = {"id": it.id, "cond": cond, "phase": phase, "finished": fin, "looped": (not fin) and R.is_looping(g),
+                       "gen_tokens": len(g), "pred": None, "correct": False, "text": text}
+                with path.open("a") as f:
+                    f.write(json.dumps(row) + "\n")
+
+            jobs = (R.GenJob(key=p, seed=R.item_seed(0, p[0].id, salt), length=len(p[1]), budget=budget(p[1]),
+                             start=lambda p=p: start(p[1], p[2])) for p in prepared)
+            clen = R.cache_len(max(len(p[1]) for p in prepared), max(budget(p[1]) for p in prepared))
+            st = R.generate(m.B, jobs, slots=min(args.slots, len(prepared)), cache_len=clen, stop_ids=m.stop,
+                            on_done=done, compiled=False, sampling=None if b.thinking else R.SAMPLING_NOTHINK,
+                            label=f"swap {bench} {cond} {phase}")
+            print(f"[swap] {bench} {cond} {phase}: {len(prepared)} items ({st['wall_s']:.0f}s)", flush=True)
+            pre.clear()
+            torch.cuda.empty_cache()
+        fr = R.read_results(od / f"{cond}.first.jsonl", b, {it.id: it for it in items})
+        rt = od / f"{cond}.retry.jsonl"
+        merged = R.merge_retry(fr, R.read_results(rt, b, {it.id: it for it in items})) if rt.exists() else fr
+        acc = sum(r["correct"] for r in merged.values()) / max(1, len(merged))
+        print(f"[swap] {bench} {cond}: n {len(merged)} correct {acc:.3f} outcomes "
+              f"{ {o: sum(r['outcome'] == o for r in merged.values()) for o in R.OUTCOMES} }", flush=True)
+
+
 # ============================================================================================ CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1004,6 +1166,17 @@ def main(argv: list[str] | None = None) -> int:
                    help="where to hand over: 'onset' and/or absolute trajectory positions")
     p.add_argument("--slots", type=int, default=32)
     p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("kvrecon")
+    p.add_argument("--benches", nargs="+", default=["zebralogic", "deveval", "qmsum", "quality_d50q10_think"])
+    p.add_argument("--n", type=int, default=50)
+    p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("swap")
+    p.add_argument("--bench", default="zebralogic", choices=sorted(FIRST_PASS))
+    p.add_argument("--n", type=int, default=40)
+    p.add_argument("--generic", default="reason_nat4k", choices=sorted(GENERIC))
+    p.add_argument("--conditions", nargs="+", default=list(SWAP_CONDITIONS))
+    p.add_argument("--slots", type=int, default=40)
+    p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("summarize")
     p.add_argument("--plots", default="plots")
     args = ap.parse_args(argv)
@@ -1015,6 +1188,10 @@ def main(argv: list[str] | None = None) -> int:
         onpolicy(args)
     elif args.mode == "reanchor":
         reanchor(args)
+    elif args.mode == "kvrecon":
+        kvrecon(args)
+    elif args.mode == "swap":
+        swap(args)
     else:
         from why_long_summary import summarize  # tools/why_long_summary.py
 

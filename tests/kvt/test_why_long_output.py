@@ -83,3 +83,16 @@ def test_token_metrics_zero_for_identical():
     tl = torch.log_softmax(t, -1)
     r = W.token_metrics(tl, t, torch.tensor([0, 1, 2, 3, 4]))
     assert float(r["kl"].abs().max()) < 1e-6 and bool(r["top1"].all())
+
+
+def test_kv_metrics_floors():
+    N = torch.randn(2, 50, 8) + 3.0  # a large common direction: raw cosine is high even for the mean predictor
+    r = W.kv_metrics(N.clone(), N)
+    assert torch.allclose(r["r2"], torch.ones(2)) and torch.allclose(r["ccos"], torch.ones(2))
+    assert float(r["rel"].abs().max()) == 0.0
+    mean = N.mean(1, keepdim=True).expand_as(N)
+    r = W.kv_metrics(mean, N)
+    assert torch.allclose(r["r2"], torch.zeros(2), atol=1e-5)
+    assert float(r["cos"].min()) > 0.8  # high raw cosine of a trivial predictor
+    shuf = N[:, torch.randperm(50)]
+    assert float(W.kv_metrics(shuf, N)["r2"].max()) < 0.0

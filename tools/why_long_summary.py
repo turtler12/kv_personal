@@ -437,6 +437,76 @@ def reanchor_summary(bench: str) -> dict[str, Any]:
     return out
 
 
+def kvrecon_summary(bench: str) -> dict[str, Any]:
+    """Per arm, K and V: mean over items and heads, per layer and overall, of rel err / raw cos / R^2 / centred cos;
+    overall with an item-bootstrap CI (items = documents here: one per document in the first 50)."""
+    d = OUT / "kvrecon" / bench
+    files = sorted(d.glob("[0-9][0-9][0-9].npz")) if d.exists() else []
+    if not files:
+        return {}
+    arms = json.loads((d / "info.json").read_text())["arms"]
+    data = []
+    for p in files:
+        with np.load(p) as z:
+            data.append({k: z[k] for k in z.files})
+    n = len(data)
+    W = _weights([str(i) for i in range(n)])
+    out: dict[str, Any] = {"n_items": n}
+    for a in arms:
+        r = {}
+        for kind in ("k", "v"):
+            for met in ("rel", "cos", "r2", "ccos"):
+                x = np.array([z[f"{a}.{kind}_{met}"] for z in data])  # [items, layers, heads]
+                per_item = x.mean((1, 2))
+                r[f"{kind}_{met}"] = boot_stat(lambda w, v=per_item: float((w * v).sum() / w.sum()), W, n)
+                r[f"{kind}_{met}_layers"] = x.mean((0, 2)).tolist()
+        out[a] = r
+    return out
+
+
+def swap_summary(bench: str) -> dict[str, Any]:
+    from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
+
+    d = OUT / "swap" / bench
+    if not (d / "info.json").exists():
+        return {}
+    info = json.loads((d / "info.json").read_text())
+    b = R.REASON_BENCHES[bench]
+    items = {it.id: it for it in b.load()[:info["n"]]}
+    res = {}
+    for p in sorted(d.glob("*.first.jsonl")):
+        cond = p.name.split(".")[0]
+        fr = R.read_results(p, b, items)
+        rt = d / f"{cond}.retry.jsonl"
+        res[cond] = R.merge_retry(fr, R.read_results(rt, b, items)) if rt.exists() else fr
+    ids = sorted(set.intersection(*[set(v) for v in res.values()])) if res else []
+    if not ids:
+        return {}
+    W = _weights(ids)
+    out: dict[str, Any] = {"n": len(ids), "generic": info["generic"]}
+    base = np.array([res["KgVg"][i]["correct"] for i in ids], float) if "KgVg" in res else None
+    for cond, rows in res.items():
+        c = np.array([rows[i]["correct"] for i in ids], float)
+        r = {"acc": boot_stat(lambda w, c=c: float((w * c).sum() / w.sum()), W, len(ids)),
+             "outcomes": _count([rows[i]["outcome"] for i in ids]),
+             "mean_gen_tokens": float(np.mean([rows[i]["gen_tokens"] for i in ids]))}
+        if base is not None and cond != "KgVg":
+            r["diff_vs_KgVg"] = boot_stat(lambda w, c=c: float((w * (c - base)).sum() / w.sum()), W, len(ids))
+        out[cond] = r
+    # reproduction check: KnVn vs 8B native eval rows, KgVg vs the generic map's eval rows (outcome agreement)
+    from why_long_output import eval_rows, maps_for
+
+    for cond, label in (("KnVn", "B"), ("KgVg", maps_for(bench)[info["generic"]])):
+        if cond in res:
+            ev = eval_rows(bench, label, items)
+            same_text = np.mean([res[cond][i]["text"] == ev[i]["text"] for i in ids if i in ev])
+            same_out = np.mean([res[cond][i]["correct"] == ev[i]["correct"] for i in ids if i in ev])
+            out[f"repro_{cond}"] = {"eval_acc": float(np.mean([ev[i]["correct"] for i in ids if i in ev])),
+                                    "same_text": float(same_text), "same_correct": float(same_out)}
+    return out
+
+
 def _count(xs: list[str]) -> dict[str, int]:
     return {x: xs.count(x) for x in sorted(set(xs))}
 
@@ -568,6 +638,45 @@ def tables(S: dict[str, Any]) -> str:
                          f"{fmt(r['kl_ctx_copy'])} | {fmt(r['kl_other'])} | {fmt(r['top1'])} | "
                          f"{kv.get('k_rel', float('nan')):.3f} | {kv.get('v_rel', float('nan')):.3f} | "
                          f"{r.get('iso_out_err', float('nan')):.3f} |")
+    if S.get("kvrecon"):
+        L.append("\n### Context K/V reconstruction vs 8B native with floors and centred metrics (RoPE-free keys; "
+                 "first token excluded; mean over the 36 layers × 8 KV heads; 95% CI over items)\n")
+        names = {"mean": "MEAN predictor (floor)", "shuffled:kvlingo_old": "SHUFFLED old generic (floor)",
+                 "shuffled:task": "SHUFFLED task map (floor)", "generic_base": "generic base (stage 1 only)",
+                 "task_base": "task base (stage 1 only)"}
+        for b, s_ in S["kvrecon"].items():
+            L.append(f"\n**{b}** (n = {s_['n_items']} documents)\n")
+            L.append("| arm | K rel err | K raw cos | K R² | K centred cos | V rel err | V raw cos | V R² | V centred cos |")
+            L.append("|---|---|---|---|---|---|---|---|---|")
+            for a, r in s_.items():
+                if a == "n_items":
+                    continue
+                L.append(f"| {names.get(a, LABEL.get(a, a))} | " + " | ".join(
+                    fmt(r[f"{k}_{m}"]) for k in ("k", "v") for m in ("rel", "cos", "r2", "ccos")) + " |")
+            bands = [(0, 9), (9, 18), (18, 27), (27, 36)]
+            L.append(f"\nper layer band, R² (K / V):\n\n| arm | " + " | ".join(f"L{lo}–{hi - 1}" for lo, hi in bands)
+                     + " |")
+            L.append("|---|" + "---|" * len(bands))
+            for a in ("kvlingo_old", "reason_nat4k", "generic_base", "task_base", "task"):
+                r = s_[a]
+                L.append(f"| {names.get(a, LABEL.get(a, a))} | " + " | ".join(
+                    f"{np.mean(r['k_r2_layers'][lo:hi]):.2f} / {np.mean(r['v_r2_layers'][lo:hi]):.2f}"
+                    for lo, hi in bands) + " |")
+    if S.get("swap"):
+        L.append("\n### Causal K/V swap: generation (eval protocol + seeds) with keys and values from different "
+                 "sources (n = native 8B, g = generic map, t = task map)\n")
+        L.append("| bench | condition | n | accuracy | Δ vs generic (KgVg) | outcomes | mean gen tokens |")
+        L.append("|---|---|---|---|---|---|---|")
+        for b, s_ in S["swap"].items():
+            for cond in ("KnVn", "KgVg", "KgVn", "KnVg", "KtVg", "KgVt"):
+                if cond in s_:
+                    r = s_[cond]
+                    L.append(f"| {b} | {cond} | {s_['n']} | {fmt(r['acc'])} | {fmt(r.get('diff_vs_KgVg'))} | "
+                             f"{r['outcomes']} | {r['mean_gen_tokens']:.0f} |")
+            for k in ("repro_KnVn", "repro_KgVg"):
+                if k in s_:
+                    L.append(f"\n{b} {k}: eval-row accuracy on these items {s_[k]['eval_acc']:.3f}; same text "
+                             f"{s_[k]['same_text']:.2f}, same correctness {s_[k]['same_correct']:.2f}")
     # on-policy
     L.append("\n## On-policy: each arm's OWN eval trajectories, teacher-forced through native 8B (and the arm's cache)\n")
     L.append("| bench | arm | n traj (clusters) | mean len | correct / pass | low-p (<.01) events per 1k tok | "
@@ -725,6 +834,9 @@ def summarize(args: Any) -> None:
             S["onpolicy"][b] = s
             print(f"[summary] onpolicy {b}: {[(k, v['n']) for k, v in s.items()]}", flush=True)
     S["reanchor"] = reanchor_summary("zebralogic")
+    S["kvrecon"] = {b: s for b in ("zebralogic", "quality_d50q10_think", "deveval", "qmsum")
+                    if (s := kvrecon_summary(b))}
+    S["swap"] = {b: s for b in ("zebralogic", "deveval") if (s := swap_summary(b))}
     S["tf_base"] = {}
     for b in ("zebralogic", "quality_d50q10_think", "deveval", "qmsum"):
         s = tf_base_summary(b)
