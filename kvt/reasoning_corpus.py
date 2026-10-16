@@ -74,7 +74,11 @@ CORPORA = {
     "generic-selfstudy-logic": {"repo": "kvt.generic_data",
                                 "rev": "2580e9c0818a3f56dc85c9e02bac85ea3499f92d2d9290585c87483a352246c1",
                                 "files": (), "format": "selfstudy",
-                                "sampling": "local"},    # 75% logic (arm G5): the same logic row stream (G4's logic rows first) + the first rows of each v1 generic family
+                                "sampling": "local"},    # no-generation contrast (G2n8text): v1's contexts + their real following source text as the response (format
+    # "localtext": a local prebuilt corpus WITH responses -> the standard prompt-layout path, continuation_source "next")
+    "generic-selfstudy-text": {"repo": "kvt.generic_data", "rev": "unbuilt", "files": (), "format": "localtext",
+                               "sampling": "local"},
+    # 75% logic (arm G5): the same logic row stream (G4's logic rows first) + the first rows of each v1 generic family
     "generic-selfstudy-logic75": {"repo": "kvt.generic_data",
                                   "rev": "2ff6cf85458a5538ce0680a0eda5a397fef49072817d6dfc70cce63c810951d2",
                                   "files": (), "format": "selfstudy",
@@ -105,6 +109,8 @@ def selfstudy_rows(name: str, n: int, max_prefix: int | None) -> list[dict]:
     rows = rows[:n]
     if max_prefix is not None and any(r["prefix_tokens"] > max_prefix for r in rows):
         raise ValueError(f"{name}: prompts longer than the cap {max_prefix}")
+    if CORPORA[name]["format"] == "localtext" and any(not r["response"] for r in rows):
+        raise ValueError(f"{name}: rows without a response")
     return rows
 
 
@@ -449,8 +455,12 @@ def build(name: str, tok: Any, n: int, *, min_response: int, max_prefix: int | N
     tokens, in ``domain`` (None = every row), no 13-gram shared with the DECONTAM evals."""
     from concurrent.futures import ThreadPoolExecutor
 
-    if CORPORA[name]["format"] == "selfstudy":  # local, prebuilt (kvt.generic_data), pinned by sha256
-        return selfstudy_rows(name, n, max_prefix)
+    if CORPORA[name]["format"] in ("selfstudy", "localtext"):  # local, prebuilt (kvt.generic_data), pinned by sha256
+        rows = selfstudy_rows(name, n, max_prefix)
+        if CORPORA[name]["format"] == "localtext" and min_response and any(
+                r["response_tokens"] < min_response for r in rows):
+            raise ValueError(f"{name}: responses shorter than min_response {min_response} (rows are never skipped)")
+        return rows
     path = corpus_path(name, min_response, max_prefix, seed, domain=domain, min_total=min_total)
     if path.exists():  # a shorter stored build is redrawn from the start (the stream is deterministic)
         have = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]

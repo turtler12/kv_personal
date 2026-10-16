@@ -399,3 +399,28 @@ def test_logic_layouts():
     assert Counter(a) == {"logic": 692, "code": 172, "dialogue": 172, "web": 172, "chat": 172}
     assert Counter(b) == {"logic": 1035, "code": 87, "dialogue": 86, "web": 86, "chat": 86}
     assert Counter(b[:100]) == {"logic": 75, "code": 7, "dialogue": 6, "web": 6, "chat": 6}
+
+
+def test_text_variant_uses_row_responses(tmp_path, monkeypatch):
+    """generic-selfstudy-text: a local corpus WITH responses -> the standard prompt-layout path (docs = prompt + the
+    row's response capped at cont_len, natural split), no policy, no thinking flags; G2n8text-style config valid."""
+    from kvt import reasoning_corpus as RC
+    from kvt.generic_data import TEXT_NAME, selfstudy_path, selfstudy_stage2
+
+    monkeypatch.setenv("KVT_SELFSTUDY_DIR", str(tmp_path))
+    rows = [dict(r, response=" ".join(f"c{i}x{j}" for j in range(2 + i)), response_tokens=2 + i) for i, r in
+            enumerate(_rows(6))]
+    payload = "".join(json.dumps(r) + "\n" for r in rows).encode()
+    selfstudy_path(TEXT_NAME).write_bytes(payload)
+    monkeypatch.setitem(RC.CORPORA, TEXT_NAME, {**RC.CORPORA[TEXT_NAME], "rev": hashlib.sha256(payload).hexdigest()})
+    tok = _ChatTok()
+    tr, he, tc, hc = RC.distill_docs(f"reasoning:{TEXT_NAME}", tok, n_train=4, n_heldout=2, cont_len=5, max_len=48,
+                                     mode="natural")
+    assert he[1] == tok.encode(rows[1]["prefix"]) + tok.encode(rows[1]["response"])
+    assert hc == [2, 3] and tc == [4, 5, 5, 5]  # whole response, capped at cont_len
+    assert not RC.policy_only(f"reasoning:{TEXT_NAME}")
+    assert RC.row_thinking(f"reasoning:{TEXT_NAME}", n_train=4, n_heldout=2) is None
+    g2 = selfstudy_stage2(_rc3ba4())
+    t = dataclasses.replace(g2, learned=dataclasses.replace(g2.learned, data=f"reasoning:{TEXT_NAME}",
+                                                            continuation_source="next"), store_tag=None)
+    assert "cont4096:natural data:generic-selfstudy-text" in t.slug()

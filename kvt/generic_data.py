@@ -150,6 +150,9 @@ KK_ALL = Pin("K-and-K/knights-and-knaves", "2f68547989981b1af37cb3dde5fdefa847aa
              + tuple(f"test/people{n}_num100.jsonl" for n in range(2, 9)), "cc-by-nc-sa-4.0")
 LOGIC_NAME = "generic-selfstudy-logic"
 LOGIC_PATTERN = ("logic", "code", "logic", "dialogue", "logic", "web", "logic", "chat")
+TEXT_NAME = "generic-selfstudy-text"     # no-generation contrast: v1 contexts + their REAL following source text
+TEXT_CONT_CAP = 4_096
+TEXT_MIN_FOLLOW = 512                    # code / dialogue / web: less real following text -> split the context itself
 LOGIC75_NAME = "generic-selfstudy-logic75"  # 75% logic: row i is logic unless i % 4 == 3 (then code/dialogue/web/chat)
 WEB_POOL = "rows250k-2250k"
 WEB_SHA = "a3eac51c51cb150cd0e5dbda98521d1fee5447017b9d369ff7f3fce965f608c3"
@@ -1100,6 +1103,86 @@ def build_selfstudy_logic(n: int = 1_380, n_heldout: int = 100, log: Any = print
     return meta
 
 
+def build_selfstudy_text(log: Any = print) -> dict[str, Any]:
+    """``generic-selfstudy-text`` v1 (the no-generation contrast): the rows / families / order / held-out split of
+    generic-selfstudy v1 with NO instruction, each row's response = the REAL source text that follows its context
+    (plain text in the user turn, the FineWeb continuation recipe), capped at TEXT_CONT_CAP tokens at a line end:
+      code      the rest of the repo's concatenated files after the context (truncated file + next files of the repo);
+      dialogue  the meeting's segments after the chunk;  web  the rest of the FineWeb doc;
+      puzzle    the unit's own solution text after the problem (OpenThoughts "Solution: ...", K&K reasoning + answer,
+                FLD proof + answer);  chat  the AM row's own rendered response (TAIL + thinking + answer).
+    Code / dialogue / web rows with < TEXT_MIN_FOLLOW following tokens (whole small repo / last chunk / short doc)
+    are SPLIT instead: the context's own tail becomes the response (context + following text split so the response
+    is min(cap, half) of it; prefix = its start) -- counted in the meta (template "text-split")."""
+    from .reasoning_corpus import HEAD, selfstudy_rows
+    from .registry import load_tokenizer
+
+    t0 = time.time()
+    v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)
+    units, _rec = scan(log=log)
+    by_id = units_by_id(units)
+    repo_files: dict[str, list[Unit]] = defaultdict(list)
+    for u in units["code"]:
+        repo_files[u.group].append(u)
+    tok = load_tokenizer("8B")
+    ntok = lambda t: len(tok.encode(t, add_special_tokens=False))
+    rows, stats = [], Counter()
+    for r in v1:
+        fam = r["family"]
+        body = r["prefix"][len(HEAD):]
+        if fam == "chat":
+            u = by_id[r["parts"][0]]
+            context, follow = u.meta["prefix"][len(HEAD):], u.text[len(u.meta["prefix"]):]
+        else:
+            context = body.rsplit("\n\n", 1)[0]  # drop the instruction (instructions hold no blank line)
+            if fam == "puzzle":
+                u = by_id[r["parts"][0]]
+                i = u.text.find(context)
+                follow = u.text[i + len(context):] if i >= 0 else ""
+            elif fam == "code":
+                full = "\n\n".join(f.text for f in repo_files[by_id[r["parts"][0]].group])
+                follow = full[len(context):] if full.startswith(context) else ""
+            elif fam == "dialogue":
+                full = by_id[r["parts"][0]].text
+                i = full.find(context)
+                follow = full[i + len(context):] if i >= 0 else ""
+            else:  # web
+                full = by_id[r["parts"][0]].text
+                follow = full[len(context):] if full.startswith(context) else ""
+        template = "text"
+        if fam in ("code", "dialogue", "web") and ntok(follow) < TEXT_MIN_FOLLOW:
+            whole = context + follow
+            n = ntok(whole)
+            context = head_tokens(tok, whole, n - min(TEXT_CONT_CAP, n // 2))
+            follow = whole[len(context):]
+            template = "text-split"
+        if not follow.strip():
+            raise RuntimeError(f"{r['id']}: no continuation text")
+        follow = head_tokens(tok, follow, TEXT_CONT_CAP)
+        prefix = HEAD + context
+        stats[f"{fam}:{template}"] += 1
+        rows.append({"id": r["id"], "family": fam, "category": fam, "source": r["source"], "parts": r["parts"],
+                     "template": template, "thinking": r["thinking"], "prefix": prefix, "response": follow,
+                     "prefix_tokens": ntok(prefix), "response_tokens": ntok(follow)})
+    path = selfstudy_path(TEXT_NAME)
+    payload = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows).encode("utf-8")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(payload)
+    os.replace(tmp, path)
+    q = lambda xs, f: sorted(xs)[min(len(xs) - 1, int(len(xs) * f))]
+    meta = {"name": TEXT_NAME, "version": VERSION, "n": len(rows), "sha256": hashlib.sha256(payload).hexdigest(),
+            "from": f"{SELFSTUDY_NAME} {VERSION} (same rows, order, held-out split)", "cap": TEXT_CONT_CAP,
+            "min_follow": TEXT_MIN_FOLLOW, "rows_by_family_template": dict(stats),
+            "response_tokens_p10_p50_p90_max": {f: [q([x["response_tokens"] for x in rows if x["family"] == f], v)
+                                                    for v in (.1, .5, .9, .999)] for f in FAMILIES},
+            "prefix_tokens_p10_p50_p90_max": {f: [q([x["prefix_tokens"] for x in rows if x["family"] == f], v)
+                                                  for v in (.1, .5, .9, .999)] for f in FAMILIES},
+            "built_seconds": round(time.time() - t0)}
+    path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
+    log(f"[generic] text self-study -> {path}: " + json.dumps(meta))
+    return meta
+
+
 def with_stage2_data(rc: Any, data: str) -> Any:
     """``rc`` with ONLY learned.data changed (store tag reset as kvt.sweeps.vary)."""
     import dataclasses
@@ -1277,6 +1360,7 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--n", type=int, default=1_380)
     q.add_argument("--heldout", type=int, default=100)
     q.add_argument("--procs", type=int, default=32)
+    sub.add_parser("selfstudy-text")
     lg = sub.add_parser("selfstudy-logic")
     lg.add_argument("--n", type=int, default=1_380)
     lg.add_argument("--name", default=LOGIC_NAME, choices=(LOGIC_NAME, LOGIC75_NAME))
@@ -1300,6 +1384,8 @@ def main(argv: list[str] | None = None) -> int:
         build_pool(procs=a.procs, log=log)
     elif a.cmd == "selfstudy":
         build_selfstudy(a.n, a.heldout, procs=a.procs, log=log)
+    elif a.cmd == "selfstudy-text":
+        build_selfstudy_text(log=log)
     elif a.cmd == "selfstudy-logic":
         build_selfstudy_logic(a.n, log=log, name=a.name)
     elif a.cmd == "stream":
@@ -1313,6 +1399,17 @@ def main(argv: list[str] | None = None) -> int:
         todo = []
         if "G4" in which:  # --base = G2n8: only learned.data -> the logic variant
             todo.append(("G4", with_stage2_data(base, f"reasoning:{LOGIC_NAME}"), base))
+        if "G2n8text" in which:  # --base = G2n8: stage-2 data -> real following text (coupling: dataset responses)
+            import dataclasses as _dc
+
+            from .sweeps import diff as _diff
+
+            t = _dc.replace(base, learned=_dc.replace(base.learned, data=f"reasoning:{TEXT_NAME}",
+                                                      continuation_source="next"),
+                            store_tag=None, legacy_id="", _preset="", _flags=())
+            if set(_diff(base, t)) != {"learned.data", "learned.continuation_source"}:
+                raise AssertionError(sorted(_diff(base, t)))
+            todo.append(("G2n8text", t, base))
         if "G5" in which:  # --base = G4: only learned.data -> the 75% logic variant
             todo.append(("G5", with_stage2_data(base, f"reasoning:{LOGIC75_NAME}"), base))
         if "G2p" in which:
