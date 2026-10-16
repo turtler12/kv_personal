@@ -20,8 +20,9 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
   (G2n8long full outputs; G2n8text only if it ties G2n8; G4n16s65 NOT adopted: val .0725 > G4 .0694). Then fresh
   ZebraLogic 274 + DevEval 500 vs 1.7B; if beats/ties: all-eval screen (short QA, long QA letters, reasoning-on set,
   DevEval) vs 1.7B / 8B / rc-a11b / rc-3ba4 / G4, with a macro "gap closed" table.
-- running: GPU0 G2n8long_fit (rollouts; ETA fit ~18:50); GPU1 px_G4n16s65 → base8k_G2n8 → G2n8text_fit → px_G2n8text;
-  then px_G2n8long.
+- running: GPU0 G2n8long_fit (ETA ~18:50; tmux promoteLong moves px_G2n8long to the queue front when it ends);
+  GPU1 G2n8text_fit → px_G2n8text; then the all-eval screen reference lines (as_*; tools/allscreen_jobs.py --name G4,
+  ~2.8 GPU-h; table: `python tools/allscreen_table.py --name <NAME>`). Canonical map lines: allscreen_jobs.py --name <NAME>.
 - tools: stage-2 val KL = early-stop "best heldout KL" in each fit log; proxies `why_round3.py proxy`, drift to 8k
   `/root/r3/drift8k.py <readout subs>`; fresh set `/root/r3/conf.py <arms>` after `kvt.reason --examples 474`.
 ## Resume
