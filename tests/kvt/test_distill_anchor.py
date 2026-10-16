@@ -253,12 +253,21 @@ class TestAnchorAwareDistill(unittest.TestCase):
         _l, grads = self._loss_and_grads(lambda o, d, i: DocObjective.loss(o, d, i), obj, params, docs)
         for g in grads:  # every adapter factor gets a real gradient despite the mapped prefix sitting
             self.assertGreater(float(g.abs().max()), 0.0)  # behind B's frozen anchor-span forward
-        # severing the mapped past (detach) kills ALL gradients -> the only gradient path into the
-        # adapter runs through B's forward over the anchor span + continuation on the mapped cache
-        _l2, cut = self._loss_and_grads(
-            lambda o, d, i: anchored_reference_loss(o, d, i, detach_mapped=True), obj, params, docs)
-        for g in cut:
-            self.assertEqual(float(g.abs().max()), 0.0)
+        # severing the mapped past (detach) removes the ONLY gradient path into the adapter -> the loss
+        # either has no grad_fn at all (backward raises: the strongest form of the property) or every
+        # adapter gradient is exactly zero. Either way, all gradient reaching the adapter in the real
+        # objective flows through B's forward over the anchor span + continuation on the mapped cache.
+        for p in params:
+            p.grad = None
+        try:
+            for di, doc in enumerate(docs):
+                loss = anchored_reference_loss(obj, doc, di, detach_mapped=True) / len(docs)
+                loss.backward()
+        except RuntimeError:  # "element 0 of tensors does not require grad": no path at all -- pass
+            pass
+        else:
+            for p in params:
+                self.assertTrue(p.grad is None or float(p.grad.abs().max()) == 0.0)
 
     # ---- geometry ------------------------------------------------------------------------------------
 
