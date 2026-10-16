@@ -1,0 +1,19 @@
+{
+ "prefill": "q25-14B",
+ "decode": "q25-72B",
+ "length": 32768,
+ "rows": [
+  {
+   "doc": 0,
+   "max_abs_logit_delta": 0.0,
+   "logit_rms": 4.080347537994385,
+   "top1_agree": true
+  },
+  {
+   "doc": 1,
+   "max_abs_logit_delta": 0.0,
+   "logit_rms": 2.834441900253296,
+   "top1_agree": true
+  }
+ ]
+}
