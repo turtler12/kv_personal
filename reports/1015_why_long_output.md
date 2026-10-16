@@ -1148,3 +1148,12 @@ replaced after 2 min.) Readouts: the cap hit rate (goal ≲ 2–5%) and what the
 per-family share of supervised tokens before vs after (with natural lengths, long reasoning rows dominate the loss;
 that shift is part of this knob), stage-2 held-out KL, late drift out to 8k tokens on ZebraLogic 50, DevEval TF F.
 Fresh ZebraLogic 274 only if drift drops clearly.
+
+**G2n8text** `rc-bc2b0d8e1fcb` (the no-generation contrast): G2n8 with the stage-2 supervised continuation = the REAL
+source text that follows each self-study context (code: the rest of the repo's files; meetings: the next segments;
+web: the rest of the doc; puzzles: the dataset's own solution; chat: the AM row's response), with no instruction and no 8B
+generation (corpus `generic-selfstudy-text` v1, sha 1421bc65, same rows / order / held-out split). Declared coupling:
+continuation_source policy → next. Each response is capped at that row's own G2n8 supervised length. **Caveat that is
+part of the knob:** the text arm supervises 0.54× the tokens (1.46M vs 2.68M). Puzzle solutions are 0.09× as long as 8B's
+thinking traces, and code is 0.62×; dialogue / web / chat are ≈ 0.9×. In 359 rows (code 216, dialogue 93, web 50) too
+little real text follows the context, so the context's own tail is the response.
