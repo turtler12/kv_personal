@@ -750,3 +750,22 @@ base docs (200 × 32k).
 * ν 28 is strongly data-limited: F 5.1 → .57 (DevEval) from 0.65M to 6.5M tokens, still behind ν 8. The 65M snapshot
   shows whether it keeps falling below ν 8 (the user's "large expressive map + data" hypothesis).
 * Context-copy F improves monotonically with ν at every data size (ZebraLogic .83 → .24 → .12 at 6.5M).
+
+### 9.9 G1n8: a GENERIC map at task-map level on code (teacher-forced)
+
+**G1n8** `rc-1a6a3cbe1089` = G1 (generic-mix base + rc-3ba4's AM-chat stage 2) with kv_nu 2 → 8, at the converged
+budget (640 cap, early stop at 175; held-out AM-chat KL .0191 @25, .0161 @50, .0147 @100, .0139 @150, best **.0138 @155**;
+G1 at 154: .0176, R2 at 155: .0205). Pair for the ν knob: G1b (ν 2, same budget; queued).
+
+| map | ZebraLogic-50 F | ΔKL vs rc-3ba4 | DevEval-100 F | ΔKL vs rc-3ba4 | DevEval F ctx-copy | DevEval K/V R² |
+|---|---|---|---|---|---|---|
+| rc-3ba4 | .216 [.205, .228] | — | .322 [.296, .342] | — | .28 | .31 / .15 |
+| G1 (ν 2, 160 steps) | .185 [.175, .195] | −.008 | .231 [.215, .247] | −.024 | — | .53 / .39 |
+| **G1n8 (ν 8, converged)** | **.147 [.139, .156]** | **−.018 [−.020, −.016]** | **.163 [.151, .173]** | **−.043 [−.049, −.035]** | .11 | .60 / .44 |
+| task map, per bench (reference) | .044 | | .157 | | .07 | .60 / .46 |
+| task base, per bench | .099 | | .902 | | | .66 / .50 |
+
+Teacher-forced, **one generic map matches the DevEval task map** (F .163 vs .157) and halves ZebraLogic's gap to the
+ZebraLogic task base. Cost: 0.6 B map parameters, 1.2 GFLOP / token (7.5% of an 8B prefill).
+Full ZebraLogic 200 and DevEval 500 generation evals are running (§9.10). The DevEval scorer was rebuilt on local disk
+and validated: re-scoring rc-3ba4's 500 rows reproduces 500/500 stored outcomes (112 passes).
