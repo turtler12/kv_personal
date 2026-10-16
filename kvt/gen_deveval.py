@@ -84,7 +84,9 @@ VERSION = "v1"
 MAX_PREFILL_TOKENS = 28_000
 EVAL_N, PER_REPO = 500, 10
 MAX_NEW = 1024  # first-pass budget (generation: --retry-oob-from 1024 --max-new 4096)
-SCORER_VERSION = "deveval-score-v1"
+# Score rows are keyed by this version. $KVT_DEVEVAL_SCORER_VERSION (opt-in) keys a separate, consistent re-scoring
+# (1015: every 1015 result re-scored on one pod at controlled CPU load; old rows stay, unread under the other key).
+SCORER_VERSION = os.environ.get("KVT_DEVEVAL_SCORER_VERSION", "deveval-score-v1")
 CUT = "The code to be completed is:"
 HEAD_RE = re.compile(r"^Please complete the (\S+) function based on the contexts above the function\.\n\n"
                      r"The contexts above the function are:\n")
