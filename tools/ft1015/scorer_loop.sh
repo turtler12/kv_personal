@@ -21,7 +21,7 @@ next_unit() {
     IFS='|' read -r pass seeds grp <<< "$step"
     while IFS= read -r l; do
       [ -z "$l" ] && continue
-      if echo "$l" | grep -qE "^[^|]*\|deveval\|"; then [ $pass = eval ] || continue; else [ $pass = rest ] || continue; fi
+      if echo "$l" | grep -qE "^[^|]*\|deveval(_task_train)?\|"; then [ $pass = eval ] || continue; else [ $pass = rest ] || continue; fi
       [ $grp = e1 ] && ! has_e1 "$l" && continue
       for s in $seeds; do
         u="$l|s$s|g$grp"
