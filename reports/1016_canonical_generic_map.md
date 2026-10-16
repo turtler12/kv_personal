@@ -92,8 +92,8 @@ Qwen3-8B cache, and Qwen3-8B reads the question and decodes as usual. No eval da
 | QMSum, generation (judge) | 274 (34 meetings) | .322 | .395 | .272 | .334 | .344 | +.012 [−.016, +.038] | tie |
 
 **G2n8 beats 1.7B on 11 of 16 evals, ties on 4 (LongHealth off / on, BAMBOO-think, QMSum) and loses on 1 (ZebraLogic,
-which is a tie on fresh puzzles).** It is above the old 1013 generic map on 12 of 15 (not HellaSwag / PIQA / ARC-C,
-where both are close) and matches or beats the per-task maps on ContractNLI-think, LongHealth-think, LongBench v2-think
+which is a tie on fresh puzzles).** It is above the old 1013 generic map on 11 of 15 (slightly below on HellaSwag / PIQA / ARC-C
+and BAMBOO-think: .678 / .768 / .450 / .833 vs .684 / .776 / .478 / .845) and matches or beats the per-task maps on ContractNLI-think, LongHealth-think, LongBench v2-think
 and DevEval. Run notes: the old generic has no DevEval v2-clean score in the store ("—"); natives were recomputed
 locally for a check and match the plot's natives exactly; the plot is `/workspace/lambda_OT/kvt/plots/1013_p1_accuracy.png`
 (the generic bar replaced by "generic v2 (G2n8)").
