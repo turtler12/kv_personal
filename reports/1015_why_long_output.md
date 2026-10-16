@@ -1293,3 +1293,16 @@ real warmup): peak 71.5 GiB (G2n8's linear fit: 38 GiB), 17.1 s per step. At lr 
 in 2 steps, so early stopping kept W0. The lr 3e-5 config `rc-0f740edd1574` runs first (queued after the plot suite);
 lr 1e-4 `rc-3c8f33490a35` only if 3e-5 learns. The existing low-rank adapter uses no alpha/rank scaling (scale 1, A ~
 N(0, .02²), B = 0).
+
+**G2n8long result (full natural-length stage-2 outputs, one knob vs G2n8):**
+- **Long-val KL .0982 ± .0094, +.0012 ± .0005 vs G2n8** (≈ 2.4 paired SE worse: just outside the 2-SE eligibility
+  window of §10.6); every position bin is ≈ G2n8.
+- TF F: ZebraLogic-50 .152 [.143, .160] (G2n8 .141); DevEval-100 .151 (G2n8 .139).
+- ZebraLogic first-50: .50 (+.02 vs G2n8).
+- Matched 8k drift: 2.00 / 2.37 / 2.39 / 3.20 at 256–1k / 1–2k / 2–4k / 4–8k (G2n8 2.18 / 2.20 / 2.00 / 2.60).
+
+**Not adopted.** Training on 8B's untruncated reasoning (4.2% / 2.1% cap hits instead of 63% / 44%) does not reduce
+the exposure amplification and slightly worsens the per-token fit. The truncation finding was a plausible cause; this
+one-knob test refutes it, so truncated traces were not why the generic maps drift. **Canonical generic v2 = G2n8**
+(selected on long generic validation). G4 (+.0025), G4n16s65 (+.0053), G2n8long (+.0012) and G2n8text are all worse
+on it. Pending: the generic drift metric (§10.6) for G2n8 / G4 / G4n16s65 / G2n8long, and G2n8-full.
