@@ -15,16 +15,15 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 16:55 UTC)
-- PLAN (report §10.4): canonical generic v2 = G2n8 + knobs that clearly help on stage-2 val KL + proxies
-  (G2n8long full outputs; G2n8text only if it ties G2n8; G4n16s65 NOT adopted: val .0725 > G4 .0694). Then fresh
-  ZebraLogic 274 + DevEval 500 vs 1.7B; if beats/ties: all-eval screen (short QA, long QA letters, reasoning-on set,
-  DevEval) vs 1.7B / 8B / rc-a11b / rc-3ba4 / G4, with a macro "gap closed" table.
-- running: GPU0 G2n8long_fit (ETA ~18:50; tmux promoteLong moves px_G2n8long to the queue front when it ends);
-  GPU1 G2n8text_fit → px_G2n8text; then the all-eval screen reference lines (as_*; tools/allscreen_jobs.py --name G4,
-  ~2.8 GPU-h; table: `python tools/allscreen_table.py --name <NAME>`). Canonical map lines: allscreen_jobs.py --name <NAME>.
-- tools: stage-2 val KL = early-stop "best heldout KL" in each fit log; proxies `why_round3.py proxy`, drift to 8k
-  `/root/r3/drift8k.py <readout subs>`; fresh set `/root/r3/conf.py <arms>` after `kvt.reason --examples 474`.
+## Running / done / next (2026-10-16 19:05 UTC)
+- Selection so far (stage-2 val, short generic val, LONG generic val): G2n8 ≈ G4 best; G4n16s65 not adopted (worse
+  long-val .1023 vs .0970) though it cuts ZebraLogic drift (1.51 vs 2.24); G2n8text not adopted; G5 no gain.
+- running: GPU0 G2n8long_fit (training at L 24576; ETA ~19:40) → px_G2n8long (tfx + ZebraLogic-50 8k drift + long-val
+  score, auto-promoted by tmux promoteLong). GPU1: all-plot evaluation of G4 (subagent; G4 jobs inserted after
+  longval; plot tools/plot_1013_p1.py → "generic v2 (G4)"; table for §10); as_* duplicate screen lines parked in
+  /root/r3/parked_as.txt.
+- next: if G2n8long wins long-val + proxies → canonical v2 = G2n8long; rerun the all-plot suite for it and swap the bar;
+  fresh ZebraLogic 274 + DevEval 500 for it.
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
