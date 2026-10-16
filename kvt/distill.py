@@ -165,6 +165,15 @@ class DistillConfig:
     # span = TAIL + the sample (its own length per doc). Loops are NOT cut (on-policy), only counted. Each doc samples
     # from the same seeded stream as the fixed arm (item_seed(0, doc index); token t uses uniform t whatever the budget).
     min_response: int = 0
+    # 1015 round 2 (training against wandering; prompt layout + natural mode only):
+    # continuation_source="student" = the MAPPED model's own thinking-mode turn: B samples after [the base map's cache of
+    # the prompt (A prefills it, kvt.arm path)] + the chat TAIL, same streams / stop rule / cap as "policy" (which is B
+    # native on the whole prompt). heldout_source="student": the held-out docs' supervised spans are ALWAYS the base
+    # map's own rollouts, sampled in a separate call (indices 0.. over the held-out prompts) -> arms that share the base
+    # and the held-out prompts select checkpoints on the IDENTICAL held-out set. divergence="reverse": the TRAINING loss
+    # is KL(student || teacher) (mode seeking); checkpoint selection always uses the forward KL.
+    heldout_source: str = "same"
+    divergence: str = "forward"
     # 1015 task-trace variants (data="traces"; kvt.runconfig.DistillStage): the answer text ("model" | "gold" |
     # "8b_filt") and the loss over it ("kl" to B native | "ce" through the mapped cache)
     trace_target: str = "model"
@@ -189,7 +198,8 @@ class DistillConfig:
 
             parse_data(self.data)
             if self.chat_layout == "prompt":
-                if self.prefix_mix or self.distill_draw_len or self.continuation_source not in ("next", "policy"):
+                if self.prefix_mix or self.distill_draw_len or self.continuation_source not in ("next", "policy",
+                                                                                                    "student"):
                     raise ValueError("DistillConfig: a chat corpus in the 'prompt' layout (mapped prefix = the prompt) "
                                      "takes no prefix_mix / distill_draw_len and continuation_source 'next' or "
                                      "'policy'")
@@ -205,9 +215,16 @@ class DistillConfig:
             raise ValueError("DistillConfig: continuation_mode / chat_layout / min_response need "
                              "data='reasoning:<corpus>'")
 
-        if self.continuation_source not in ("next", "repeat", "policy"):
-            raise ValueError("DistillConfig: continuation_source must be 'next', 'repeat' or 'policy', "
+        if self.continuation_source not in ("next", "repeat", "policy", "student"):
+            raise ValueError("DistillConfig: continuation_source must be 'next', 'repeat', 'policy' or 'student', "
                              f"got {self.continuation_source!r}")
+        if self.heldout_source not in ("same", "student") or self.divergence not in ("forward", "reverse"):
+            raise ValueError(f"DistillConfig: heldout_source {self.heldout_source!r} (same|student) / divergence "
+                             f"{self.divergence!r} (forward|reverse)")
+        if (self.continuation_source == "student" or self.heldout_source == "student") and not (
+                self.data.startswith("reasoning:") and self.chat_layout == "prompt" and self.continuation_mode == "natural"):
+            raise ValueError("DistillConfig: student rollouts need data='reasoning:...', chat_layout='prompt', "
+                             "continuation_mode='natural'")
 
         if self.prefix_mix:
             if any(int(p) < 1 for p in self.prefix_mix):
@@ -330,6 +347,15 @@ def full_forward_kl(teacher_logits: Any, student_logits: Any, weights: Any = Non
         return per_pos.mean()
     w = weights.to(per_pos.device, per_pos.dtype)
     return (w * per_pos).sum() / w.sum()
+
+
+def full_reverse_kl(teacher_logits: Any, student_logits: Any) -> Any:
+    """Exact reverse KL(student || teacher) over the full vocab, averaged over positions (1015 round 2, mode seeking)."""
+    import torch
+
+    tp = torch.log_softmax(teacher_logits.float(), dim=-1)
+    sp = torch.log_softmax(student_logits.float(), dim=-1)
+    return (sp.exp() * (sp - tp)).sum(-1).mean()
 
 
 def _fit_kind_uncentered(
@@ -775,6 +801,7 @@ class DocObjective:
         # src_partner (pair_shuffle="cross_doc", set by distill_artifact): doc index -> the OTHER doc whose tokens the
         # source model prefills for this doc's mapped prefix (same length); None = the doc itself (aligned, default).
         self.src_partner: dict[int, list[int]] | None = None
+        self.reverse = getattr(cfg, "divergence", "forward") == "reverse"  # training loss KL(student || teacher)
 
     def cont_of(self, di: int | None) -> int:
         """Supervised length (the doc's last N tokens) of doc ``di``."""
@@ -974,7 +1001,8 @@ class DocObjective:
         weights = None if pure_kl else getattr(self, "pos_weight", None)
         out = []
         for i in range(bsz):
-            kl = full_forward_kl(t_of[i], student_logits[i], weights)
+            kl = (full_reverse_kl(t_of[i], student_logits[i]) if self.reverse and not pure_kl
+                  else full_forward_kl(t_of[i], student_logits[i], weights))
             out.append(kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev)))
         return out
 
@@ -1008,8 +1036,9 @@ class DocObjective:
         del student, cache
         if teacher is None and not per_layer and di in self.teacher_memo:  # exact KL from the memoised teacher
             self.teacher_memo_hits += 1
-            kl = full_forward_kl(self.teacher_memo[di].to(train_dev), student_logits,
-                                 None if pure_kl else getattr(self, "pos_weight", None))
+            kl = (full_reverse_kl(self.teacher_memo[di].to(train_dev), student_logits) if self.reverse and not pure_kl
+                  else full_forward_kl(self.teacher_memo[di].to(train_dev), student_logits,
+                                       None if pure_kl else getattr(self, "pos_weight", None)))
             return kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
         if teacher is None or per_layer:  # teacher pass on the fly (exact KL and/or per-layer targets)
             full_doc = self._ids(doc, di, 0, len(doc), tgt_dev)
@@ -1024,8 +1053,9 @@ class DocObjective:
                 t_logits = t_out.logits[0, -cont_len:, :]
                 if not per_layer and (self.memo_ids is None or di in self.memo_ids):
                     self.memo_put(di, t_logits)
-                kl = full_forward_kl(t_logits.to(train_dev), student_logits,
-                                     None if pure_kl else getattr(self, "pos_weight", None))
+                kl = (full_reverse_kl(t_logits.to(train_dev), student_logits) if self.reverse and not pure_kl
+                      else full_forward_kl(t_logits.to(train_dev), student_logits,
+                                           None if pure_kl else getattr(self, "pos_weight", None)))
             else:
                 top_i, top_p = teacher[di]
                 kl = topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)
@@ -1149,7 +1179,8 @@ def distill_artifact(
     head_dim = base.head_dim
 
     target = load_model(decode, device=device, dtype=dtype)
-    if cfg.continuation_source == "policy" and cfg.data.startswith("reasoning:") and cfg.chat_layout == "prompt":
+    if (cfg.continuation_source in ("policy", "student") or cfg.heldout_source == "student") \
+            and cfg.data.startswith("reasoning:") and cfg.chat_layout == "prompt":
         # chat prompt layout: supervised span = the chat TAIL + B's own THINKING-mode response sampled after it
         from .reason import SAMPLING as THINKING
         from .reasoning_corpus import TAIL
@@ -1164,13 +1195,34 @@ def distill_artifact(
         else:  # natural: B's whole turn, up to and including its stop token, capped at continuation_len
             stop = chat_stop_ids(tok.tokenizer)
             prompts = [d[:-conts[i]] for i, d in enumerate([*train_docs, *heldout_docs])]
-            pol = policy_continuations(target.model, decode, [p + tail for p in prompts], cont_len - len(tail),
-                                       seed=0, sampling=THINKING, stop_ids=stop)
-            docs_ = [p + tail + c for p, c in zip(prompts, pol)]
-            train_docs, heldout_docs = docs_[:n_train], docs_[n_train:]
-            conts = [len(tail) + len(c) for c in pol]
+
+            def roll(ps: list[list[int]], student: bool) -> list[list[int]]:
+                """B's own turn after each prompt + TAIL: native (policy) or on the base map's cache of the prompt
+                (student, the mapped model = the eval path); same streams, stop rule and cap either way."""
+                return policy_continuations(target.model, decode, [p + tail for p in ps], cont_len - len(tail),
+                                            seed=0, sampling=THINKING, stop_ids=stop,
+                                            mapped=(tok.model, base, [len(p) for p in ps]) if student else None)
+
+            if cfg.heldout_source == "student":  # train and held-out sampled separately; held-out = base-map rollouts
+                pol_tr = (roll(prompts[:n_train], cfg.continuation_source == "student")
+                          if cfg.continuation_source in ("policy", "student") else None)
+                pol_he = roll(prompts[n_train:], True)
+                if pol_tr is None:  # train docs keep the dataset responses
+                    tr_docs, tr_conts = train_docs, conts[:n_train]
+                else:
+                    tr_docs = [p + tail + c for p, c in zip(prompts[:n_train], pol_tr)]
+                    tr_conts = [len(tail) + len(c) for c in pol_tr]
+                heldout_docs = [p + tail + c for p, c in zip(prompts[n_train:], pol_he)]
+                train_docs, conts = tr_docs, [*tr_conts, *[len(tail) + len(c) for c in pol_he]]
+                pol = [*(pol_tr or []), *pol_he]
+            else:
+                pol = roll(prompts, cfg.continuation_source == "student")
+                docs_ = [p + tail + c for p, c in zip(prompts, pol)]
+                train_docs, heldout_docs = docs_[:n_train], docs_[n_train:]
+                conts = [len(tail) + len(c) for c in pol]
             policy_stats = natural_policy_stats(pol, cont_len - len(tail), stop)
-            print(f"[kvt] distill policy natural: {policy_stats}", flush=True)
+            print(f"[kvt] distill {cfg.continuation_source} natural (held-out {cfg.heldout_source}): {policy_stats}",
+                  flush=True)
     elif cfg.continuation_source == "policy":  # supervised span = B's own sampled continuation of each prefix
         pol = policy_continuations(target.model, decode, [d[:-cont_len] for d in [*train_docs, *heldout_docs]],
                                    cont_len, seed=0)
@@ -1426,6 +1478,7 @@ def distill_artifact(
         meta.update({"distill_data": cfg.data, "distill_chat_layout": cfg.chat_layout,
                      "distill_continuation_mode": cfg.continuation_mode, "distill_min_response": str(cfg.min_response),
                      "distill_continuation_source": cfg.continuation_source,
+                     "distill_heldout_source": cfg.heldout_source, "distill_divergence": cfg.divergence,
                      "distill_kl_norm": "per-doc mean over its supervised tokens, then mean over docs"})
     if objective.mlp:  # (linear metadata is unchanged: the artifact digest covers it)
         import json
@@ -1512,7 +1565,8 @@ def natural_policy_stats(conts: list[list[int]], cap: int, stop_ids: set[int]) -
 
 
 def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int,
-                         sampling: dict | None = None, stop_ids: set[int] | None = None) -> list[list[int]]:
+                         sampling: dict | None = None, stop_ids: set[int] | None = None,
+                         mapped: tuple[Any, Any, list[int]] | None = None) -> list[list[int]]:
     """``cont_len`` tokens SAMPLED from ``model`` (B native) after each prefix (no stop token: fixed length); prefix i
     draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch; a
     looping continuation is kept (B's own text) rather than cut at the loop.
@@ -1539,9 +1593,12 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
         if not stop_ids:
             raise ValueError("policy_continuations: stop_ids must be non-empty (None = fixed length)")
         fields["stop"] = sorted(stop_ids)
+    if mapped is not None:  # 1015 student rollouts: B on (A's mapped cache of prefix[:split]) + prefix[split:]
+        fields["mapped"] = {"digest": mapped[1].digest(), "splits": tokens_sha([[int(x)] for x in mapped[2]])}
     key = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:16]
     root = Path(os.environ.get("KVT_POLICY_STORE", str(MAPPER_ROOT.parent / "policy_cont")))
-    path = root / f"{decode}-c{cont_len}{'-stop' if stop_ids is not None else ''}-n{len(prefixes)}-{key}.json"
+    path = root / (f"{decode}{'-mapped' if mapped is not None else ''}-c{cont_len}"
+                   f"{'-stop' if stop_ids is not None else ''}-n{len(prefixes)}-{key}.json")
 
     def valid(c: list[int]) -> bool:
         if stop_ids is None:
@@ -1562,9 +1619,17 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
     slots = max(1, int(os.environ.get("KVT_POLICY_SLOTS", "0")) or max(4, min(64, 65536 // max(map(len, prefixes)))))
     out: list[list[int]] = [[] for _ in prefixes]
 
-    def start(p: list[int]) -> tuple[Any, Any]:
+    def start(p: list[int], split: int | None = None) -> tuple[Any, Any]:
         with torch.no_grad():
-            res = arm_mod.run_native(model, torch.tensor([p]))
+            if split is None:
+                res = arm_mod.run_native(model, torch.tensor([p]))
+            else:  # the eval path: A prefills p[:split], kvt.arm.bridge_cache maps it, B runs p[split:] on top
+                from .modeling import QwenRotaryAdapter
+
+                src, art, _ = mapped
+                c = arm_mod.bridged_prefix_cache(src, model, art, torch.tensor([p[:split]]), bridge="mapped",
+                                                 source_rope=QwenRotaryAdapter(src), target_rope=QwenRotaryAdapter(model))
+                res = arm_mod.run_on_prefix(model, torch.tensor([p[split:]]), c)
         return res.logits[0], res.cache
 
     def done(job: Any, g: list[int], _fin: bool) -> None:
@@ -1572,7 +1637,8 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
 
     order = sorted(range(len(prefixes)), key=lambda i: len(prefixes[i]))  # similar lengths decode together
     jobs = [GenJob(key=i, seed=item_seed(seed, str(i)), length=len(prefixes[i]), budget=cont_len,
-                   start=lambda p=prefixes[i]: start(p)) for i in order]
+                   start=lambda p=prefixes[i], sp=(mapped[2][i] if mapped is not None else None): start(p, sp))
+            for i in order]
     what = f"up to {cont_len} tokens (stop {sorted(stop_ids)})" if stop_ids is not None else f"{cont_len} tokens"
     print(f"[kvt] distill policy continuations: sampling {len(prefixes)} x {what} from {decode} ({slots} slots)",
           flush=True)
