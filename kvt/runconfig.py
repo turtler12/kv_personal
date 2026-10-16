@@ -193,7 +193,8 @@ class DistillStage:
     trace_target: str = "model"
     trace_loss: str = "kl"
     # DistillConfig.adapter: "linear" (low-rank x A B, folded into W) | "mlp" (non-linear gelu(x U + b1) V residual,
-    # hidden width = rank, carried in the artifact; kvt.mapper.MlpResidual)
+    # hidden width = rank, carried in the artifact; kvt.mapper.MlpResidual) | "full" (the whole W trained directly from
+    # W0, saved as the folded linear map; rank and init_std are unused -- slug "rank<r> adapter:full" keeps them visible)
     adapter: str = "linear"
     # 1015 CONTROL (tools/why_long_output.py, never a result map): "cross_doc" = every stage trains on MISMATCHED
     # pairs -- source (A) K/V of document d against target (B) K/V / teacher of document sigma(d) at the same positions
@@ -210,8 +211,8 @@ class DistillStage:
                 (self.trace_target, self.trace_loss) != ("model", "kl") and self.data != "traces"):
             raise ValueError(f"DistillStage: trace_target {self.trace_target!r} / trace_loss {self.trace_loss!r} "
                              "(model|gold|8b_filt / kl|ce; data='traces' only)")
-        if self.adapter not in ("linear", "mlp") or (self.adapter == "mlp" and self.rank < 1):
-            raise ValueError(f"DistillStage: adapter must be 'linear' or 'mlp' (mlp: rank >= 1 = hidden width), got "
+        if self.adapter not in ("linear", "mlp", "full") or (self.adapter == "mlp" and self.rank < 1):
+            raise ValueError(f"DistillStage: adapter must be 'linear', 'mlp' or 'full' (mlp: rank >= 1 = hidden width), got "
                              f"{self.adapter!r} rank {self.rank}")
         if self.continuation_mode not in ("fixed", "natural") or self.chat_layout not in ("prompt", "transcript"):
             raise ValueError(f"DistillStage: continuation_mode {self.continuation_mode!r} / chat_layout "

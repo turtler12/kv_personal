@@ -63,6 +63,10 @@ class DistillConfig:
     # distill_rank; U ~ N(0, distill_init_std^2), b1 = 0, V = 0 -> training starts exactly at the ridge base). It cannot
     # be folded, so the artifact carries U, b1, V per layer and kind (kvt.mapper.MlpResidual) and every apply path adds
     # it. Needs distill_rank > 0 and no distill_alpha.
+    # "full": train the WHOLE base weight matrix W of every target layer and kind directly (a trainable fp32 copy
+    # initialised exactly at W0; x_mean / y_mean as the base: frozen unless train_means) -- the distill_rank == 0 path
+    # (``trainable_rank``); distill_rank and distill_init_std are then unused. The artifact is the trained W (folded
+    # linear maps, the usual format). Needs no distill_alpha.
     adapter: str = "linear"
     # 1015 null-map CONTROL (kvt.runconfig.DistillStage.pair_shuffle): "cross_doc" = stage 1 and stage 2 see mismatched
     # (source doc d, target doc sigma(d)) pairs; sigma = :func:`pair_partner` within the train docs and within the
@@ -182,8 +186,10 @@ class DistillConfig:
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
 
-        if self.adapter not in ("linear", "mlp"):
-            raise ValueError(f"DistillConfig: adapter must be 'linear' or 'mlp', got {self.adapter!r}")
+        if self.adapter not in ("linear", "mlp", "full"):
+            raise ValueError(f"DistillConfig: adapter must be 'linear', 'mlp' or 'full', got {self.adapter!r}")
+        if self.adapter == "full" and self.distill_alpha is not None:
+            raise ValueError("DistillConfig: adapter='full' trains W itself (no low-rank residual): no distill_alpha")
         if self.pair_shuffle not in ("none", "cross_doc"):
             raise ValueError(f"DistillConfig: pair_shuffle must be 'none' or 'cross_doc', got {self.pair_shuffle!r}")
         if self.adapter == "mlp" and (int(self.distill_rank) < 1 or self.distill_alpha is not None):
@@ -255,6 +261,11 @@ class DistillConfig:
                                  f"after the warmup; got {self.lr_schedule!r})")
             if self.eval_every < 1:
                 raise ValueError("DistillConfig: early_stop needs eval_every >= 1")
+
+    @property
+    def trainable_rank(self) -> int:
+        """The adapter rank the trainer uses: 0 (= train the full W) for adapter='full', else distill_rank."""
+        return 0 if self.adapter == "full" else int(self.distill_rank)
 
     @staticmethod
     def resolve(config: Any) -> "DistillConfig":
@@ -565,11 +576,12 @@ def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any
     """Trainable state initialised from the ridge ``base``: ``(params, coefs, lora, means)``, keyed by
     ``(layer index, kind)``. Means are frozen unless ``cfg.train_means``. rank==0 trains the full coef;
     rank>0 freezes W0 (``coefs``) and trains only the low-rank residual A@B (B init 0 => starts at the base).
-    ``cfg.adapter == "mlp"``: ``lora[key] = (U, b1, V)`` (the non-linear residual gelu(x U + b1) V, V init 0)."""
+    ``cfg.adapter == "mlp"``: ``lora[key] = (U, b1, V)`` (the non-linear residual gelu(x U + b1) V, V init 0).
+    ``cfg.adapter == "full"``: the rank==0 path whatever distill_rank (``cfg.trainable_rank``)."""
 
     import torch
 
-    rank = int(cfg.distill_rank)
+    rank = 0 if getattr(cfg, "adapter", "linear") == "full" else int(cfg.distill_rank)  # == cfg.trainable_rank
     params: list[Any] = []
     coefs: dict[tuple[int, str], Any] = {}            # rank==0: trainable coef; rank>0: frozen W0
     lora: dict[tuple[int, str], tuple[Any, Any]] = {}  # rank>0: (A, B) trainable residual factors
@@ -761,7 +773,7 @@ class DocObjective:
         self.torch = torch
         self.source_model, self.target_model, self.cfg = source_model, target_model, cfg
         self.coefs, self.lora, self.means, self.teacher, self.plc = coefs, lora, means, teacher, plc
-        self.rank = int(cfg.distill_rank)
+        self.rank = 0 if getattr(cfg, "adapter", "linear") == "full" else int(cfg.distill_rank)  # trainable_rank
         self.mlp = self.rank > 0 and getattr(cfg, "adapter", "linear") == "mlp"
         self.z_stats: ZStats | None = None  # set while held-out checks run (mlp adapter: non-linearity diagnostic)
         self.cont_len = cfg.continuation_len
@@ -1269,9 +1281,13 @@ def distill_artifact(
                    for i, doc in enumerate(all_docs)]
 
     # ---- trainable params init from ridge; means frozen by default (see init_trainable) ----
-    rank = int(cfg.distill_rank)
+    rank = cfg.trainable_rank  # adapter="full": 0 (the whole W trains)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
+    n_trainable = sum(int(p.numel()) for p in params)
+    print(f"distill {prefill}->{decode}: adapter={cfg.adapter} trainable params {n_trainable:,} "
+          f"({n_trainable * 4 / 2**30:.2f} GiB fp32; + grads {n_trainable * 4 / 2**30:.2f} GiB + AdamW state "
+          f"{2 * n_trainable * 4 / 2**30:.2f} GiB)", flush=True)
 
     per_layer = (cfg.loss_attn_out > 0) or (cfg.loss_attn_map > 0) or (cfg.loss_hidden > 0)
     plc = PerLayerCapture(target.model, cfg, train_dev) if per_layer else None
@@ -1423,12 +1439,15 @@ def distill_artifact(
             _snap(0)
         print(f"distill {prefill}->{decode}: base (step -1) heldout KL={best['loss']:.4f} "
               f"(rank={rank}, docs={n_train}, cont={cont_len}, steps={cfg.steps}"
-              f"{', adapter=mlp' if objective.mlp else ''})", flush=True)
+              f"{', adapter=' + cfg.adapter if cfg.adapter != 'linear' else ''})", flush=True)
     z_init = best["z_init"]
     if objective.mlp:
         print(f"distill {prefill}->{decode}: mlp adapter hidden {rank}: init z = x U + b1 on the held-out docs "
               f"{_zfmt(z_init)}", flush=True)
     stop_step = cfg.steps  # optimizer steps actually run (early_stop may end before the cap)
+    import time as _time
+
+    t_train = _time.perf_counter()  # wall time per optimizer step (incl. the held-out checks), printed with each check
     if start and early and tracker.exhausted:  # crashed after the stopping check, before the save
         stop_step = start
     for step in range(start, cfg.steps):
@@ -1463,6 +1482,7 @@ def distill_artifact(
             if train_dev.type == "cuda":  # peak GPU memory so far (allocated = live tensors; reserved = allocator)
                 extra += (f" gpu_peak alloc={torch.cuda.max_memory_allocated(train_dev) / 2**30:.1f}GiB "
                           f"reserved={torch.cuda.max_memory_reserved(train_dev) / 2**30:.1f}GiB")
+            extra += f" {(_time.perf_counter() - t_train) / (step + 1 - start):.1f}s/step"
             print(f"distill {prefill}->{decode}: step {step+1}/{cfg.steps} "
                   f"lr={_cosine_lr(step, cfg):.2e} best heldout KL={best['loss']:.4f} @ step {best['step']}{extra}",
                   flush=True)
@@ -1505,6 +1525,9 @@ def distill_artifact(
                      "distill_continuation_source": cfg.continuation_source,
                      "distill_heldout_source": cfg.heldout_source, "distill_divergence": cfg.divergence,
                      "distill_kl_norm": "per-doc mean over its supervised tokens, then mean over docs"})
+    if cfg.adapter == "full":  # (linear / mlp metadata unchanged)
+        meta.update({"distill_adapter": "full", "distill_trainable_params": str(n_trainable),
+                     "distill_best_heldout_kl": repr(float(best["loss"]))})
     if objective.mlp:  # (linear metadata is unchanged: the artifact digest covers it)
         import json
 

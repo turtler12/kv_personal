@@ -194,7 +194,7 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
     n = len(docs)
     views = cfg.steps * cfg.eff_batch
     train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
-    rank = int(cfg.distill_rank)
+    rank = cfg.trainable_rank  # adapter='full': 0 (the whole W trains)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
     obj = (TraceCEObjective if cfg.trace_loss == "ce" else TraceObjective)(src.model, tgt.model, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,

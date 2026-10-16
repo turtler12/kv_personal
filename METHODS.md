@@ -282,6 +282,14 @@ are unchanged (`:213-226`). It is never selected on eval benchmarks.
   fit logs the pre-activation `z = x U + b1` on the held-out docs (std, fraction |z| > 1; metadata
   `distill_mlp_z_init` / `distill_mlp_z_best`) — |z| ≪ 1 means GELU ≈ z/2, i.e. the residual is effectively linear.
   First-step lr matching vs linear adapters: `tools/adapter_step_scale.py`.
+* **Full-map option** (`adapter="full"`, same field, hashed only when set; slug `rank<r> adapter:full`, rank and
+  `init_std` unused): no adapter -- a trainable fp32 copy of the whole base `W` of every target layer and kind,
+  initialised exactly at `W0` (the `distill_rank = 0` path, `DistillConfig.trainable_rank`; bitwise equal to it on CPU,
+  `tests/kvt/test_full_adapter.py`); `x_mean` / `y_mean` as the base (0 for the uncentered base; frozen unless
+  `train_means`). Same loss, data, schedule, clip and early stopping; the artifact is the trained `W` (folded linear
+  maps, metadata `distill_adapter=full`, `distill_rank=0`, `distill_trainable_params`). ν = 8 at 1.7B→8B: 72 × 8·1024 ×
+  1024 = 603,979,776 params (2.25 GiB fp32; + grads 2.25 + AdamW 4.5 GiB; + one 2.25 GiB best snapshot; each resume
+  checkpoint writes params + AdamW + best ≈ 9 GiB). No alpha / rank scaling anywhere (`distill_alpha` refused).
 * **Per document** (`DocObjective.loss`, `kvt/distill.py:644-707`):
   1. Split the doc into prefix and continuation: `split = L − continuation` (`kvt/calibration.py:309-328`).
   2. A prefills `doc[:split]` with no grad. The keys are RoPE-stripped, and K/V are kept in bf16 (`:624-642`).
