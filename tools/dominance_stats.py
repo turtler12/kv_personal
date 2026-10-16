@@ -42,8 +42,8 @@ SEED = 0
 
 # ---------------- row loading ----------------
 
-def _load_cache_rows(path: Path, arm: str, bench_key: str) -> dict[str, float]:
-    """exact_id -> correct (0/1) for one cache file + exact arm label."""
+def _load_cache_rows(path: Path, arm: str, bench_key: str, digest: str | None = None) -> dict[str, float]:
+    """exact_id -> correct (0/1) for one cache file + exact arm label (+ mapper digest prefix)."""
     if not path.exists():
         return {}
     try:
@@ -56,18 +56,28 @@ def _load_cache_rows(path: Path, arm: str, bench_key: str) -> dict[str, float]:
         v = row.get("value", {})
         if c.get("arm") != arm or c.get("benchmark") != bench_key:
             continue
+        if digest and not str(c.get("mapper_digest", "")).startswith(digest):
+            continue
         if v.get("correct") is None:
             continue
+        if c["exact_id"] in out:
+            raise SystemExit(f"DUPLICATE exact_id {c['exact_id']} for arm {arm!r} in {path} "
+                             f"(multiple mapper digests under one run-config label? pass ARM#digest)")
         out[c["exact_id"]] = float(bool(v["correct"]))
     return out
 
 
 def load_rows(roots: list[Path], rel: str, bench: str, arm: str) -> dict[str, float]:
-    """Union across roots (first root wins), letters cache file `<bench>_abcd.json`."""
+    """Union across roots (first root wins), letters cache file `<bench>_abcd.json`.
+    `arm` may carry a `#<digest-prefix>` suffix to disambiguate multiple mappers that
+    were (wrongly) registered under one run-config label."""
+    digest = None
+    if "#" in arm:
+        arm, digest = arm.split("#", 1)
     bench_key = f"{bench}_abcd"
     out: dict[str, float] = {}
     for root in roots:
-        rows = _load_cache_rows(root / rel / f"{bench_key}.json", arm, bench_key)
+        rows = _load_cache_rows(root / rel / f"{bench_key}.json", arm, bench_key, digest)
         for k, v in rows.items():
             out.setdefault(k, v)
     return out
