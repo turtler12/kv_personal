@@ -197,6 +197,30 @@ def gold_text(r: dict) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ harness
+def _reap(run_dir: Path) -> int:
+    """SIGKILL leftover processes of one worker run (pool children that outlive the executor, e.g. after a timed-out
+    test): every process whose command line names ``run_dir``. Returns how many were killed."""
+    import signal
+
+    n, me = 0, os.getpid()
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit() or int(pid) == me:
+            continue
+        try:
+            cmd = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
+        except OSError:
+            continue
+        if str(run_dir) in cmd:
+            try:
+                os.kill(int(pid), signal.SIGKILL)
+                n += 1
+            except OSError:
+                pass
+    if n:
+        print(f"[bcb] reaped {n} leftover worker processes of {run_dir.name}", flush=True)
+    return n
+
+
 def run_worker(jobs: list[dict], workers: int = 48) -> list[dict]:
     """[{"mode": "gold"|"gen", "task_id", "program"|"text"}] -> [{"status", "details"}] via tools/bcb_worker.py in the
     harness venv (TMPDIR = a fresh local directory, removed afterwards)."""
@@ -225,6 +249,7 @@ def run_worker(jobs: list[dict], workers: int = 48) -> list[dict]:
                        check=True, cwd=d / "t", env=env)
         res = {r["i"]: r for r in map(json.loads, out.read_text().splitlines())}
     finally:
+        _reap(d)
         shutil.rmtree(d, ignore_errors=True)
     if len(res) != len(jobs):
         raise RuntimeError(f"bcb worker returned {len(res)} of {len(jobs)} results")
