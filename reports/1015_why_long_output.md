@@ -779,3 +779,18 @@ and validated: re-scoring rc-3ba4's 500 rows reproduces 500/500 stored outcomes 
 * Readout: ZebraLogic 200 accuracy and DevEval 500 pass@1 (local harness), paired vs 1.7B native (.595 / .274) and vs
   rc-3ba4 (.395 / .224); puzzle / repository-clustered 95% CIs. **"Beats 1.7B" = CI excludes 0 above; otherwise a tie
   (or a loss).** Also the late own/TF drift ratio on all 200 ZebraLogic trajectories (rule of §8.1 / d1).
+
+**G1n8 ZebraLogic first-50 proxy:** .42 (+.06 [−.06, .18] vs rc-3ba4; −.16 [−.30, .00] vs 1.7B .58). Late own/TF drift
+2.68 (rc-3ba4 2.74). The teacher-forced gain on puzzles (F .216 → .147) does not show up in accuracy: generic maps
+still drift and run out of budget (29 of 50). The (d1) finding binds. **Drift, not the per-token read, is now the
+ZebraLogic bottleneck for the best generic map.**
+
+### 9.11 G3: on-policy stage 2 on the best generic map (pre-registered; round-2 rules of §7.1)
+
+* **G3_M1** = a fresh rank-16 KVLingo adapter on top of G1n8 (`tools/onpolicy_distill.py --init-file G1n8 --k 8`), supervised
+  turns = the MAPPED model's own thinking rollouts on the AM-Qwen3 prompts (8B decoding on G1n8's cache), teacher = 8B
+  native on those tokens. **G3_C** = identical with 8B-native rollouts (the matched off-policy control; only knob = who
+  samples). Both: rollout cap 2,048, held-out selection = G1n8's own rollouts on the 100 held-out prompts (shared,
+  cached), budget 640 with early stop p4/every 5 (converged-budget rule), seed 0. GPU smoke (2 steps) before each.
+* Primary readout: M1 − C on ZebraLogic 200, paired, puzzle-clustered. **Success = ≥ +.10 with the CI excluding 0 AND
+  the late own/TF ratio moving toward ≈ 1 while C's does not.** Smaller = tie. DevEval no-harm check if time allows.
