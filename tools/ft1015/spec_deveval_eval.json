@@ -1,0 +1,410 @@
+{
+ "bench": "deveval",
+ "pair": "1.7B-8B",
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "latency": null,
+ "ref": "A (1.7B)",
+ "top": "B (8B)",
+ "transfer": "T",
+ "arms": [
+  {
+   "label": "A (1.7B)",
+   "fits": [
+    {
+     "arm": "A"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "B (8B)",
+   "fits": [
+    {
+     "arm": "B"
+    }
+   ],
+   "kind": "native:8B"
+  },
+  {
+   "label": "T",
+   "fits": [
+    {
+     "arm": "A->B@rc-90962817986b"
+    }
+   ],
+   "kind": "transfer:rc-90962817986b"
+  },
+  {
+   "label": "T lr1e-4",
+   "fits": [
+    {
+     "arm": "A->B@rc-f481b3943fb4"
+    }
+   ],
+   "kind": "transfer:rc-90962817986b"
+  },
+  {
+   "label": "T lr1e-3",
+   "fits": [
+    {
+     "arm": "A->B@rc-da6d61949738"
+    }
+   ],
+   "kind": "transfer:rc-90962817986b"
+  },
+  {
+   "label": "T-gold",
+   "fits": [
+    {
+     "arm": "A->B@rc-b1970d8a8f03"
+    }
+   ],
+   "kind": "transfer:rc-90962817986b"
+  },
+  {
+   "label": "T-ce",
+   "fits": [
+    {
+     "arm": "A->B@rc-80c9f05e79b3"
+    }
+   ],
+   "kind": "transfer:rc-90962817986b"
+  },
+  {
+   "label": "T-filt",
+   "fits": [
+    {
+     "arm": "A->B@rc-ef9fc0696610"
+    }
+   ],
+   "kind": "transfer:rc-90962817986b"
+  },
+  {
+   "label": "F-KD lr5e-06 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_fkd_lr5e-06_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F-KD lr5e-06 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_fkd_lr5e-06_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F-KD lr5e-06 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_fkd_lr5e-06_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F-KD lr1e-05 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_fkd_lr1e-05_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F-KD lr1e-05 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_fkd_lr1e-05_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F-KD lr1e-05 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_fkd_lr1e-05_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F-KD lr2e-05 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_fkd_lr2e-05_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F-KD lr2e-05 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_fkd_lr2e-05_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F-KD lr2e-05 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_fkd_lr2e-05_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F3 lr5e-06 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr5e-06_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F3 lr5e-06 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr5e-06_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F3 lr5e-06 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr5e-06_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F3 lr1e-05 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr1e-05_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F3 lr1e-05 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr1e-05_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F3 lr1e-05 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr1e-05_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F3 lr2e-05 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr2e-05_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F3 lr2e-05 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr2e-05_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F3 lr2e-05 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr2e-05_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1 lr5e-06 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1_lr5e-06_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1 lr5e-06 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1_lr5e-06_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1 lr5e-06 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1_lr5e-06_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1 lr1e-05 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1_lr1e-05_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1 lr1e-05 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1_lr1e-05_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1 lr1e-05 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1_lr1e-05_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1 lr2e-05 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1_lr2e-05_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1 lr2e-05 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1_lr2e-05_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1 lr2e-05 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1_lr2e-05_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F2 lr0.0001 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f2_lr0.0001_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F2 lr0.0001 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f2_lr0.0001_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F2 lr0.0001 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f2_lr0.0001_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F2 lr0.0003 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f2_lr0.0003_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F2 lr0.0003 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f2_lr0.0003_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F2 lr0.0003 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f2_lr0.0003_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "LoRA r3 (1013 KL; H100, seed 0 only)",
+   "fits": [
+    {
+     "arm": "A@lora:lora_r3_task_deveval"
+    }
+   ],
+   "seeds": [
+    0
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "LoRA r32 (1013 KL; H100, seed 0 only)",
+   "fits": [
+    {
+     "arm": "A@lora:lora_r32_task_deveval"
+    }
+   ],
+   "seeds": [
+    0
+   ],
+   "kind": "native:1.7B"
+  }
+ ],
+ "ni_pairs": []
+}
