@@ -422,9 +422,31 @@ def _env(h: Path, venv: Path, repo: str | None = None) -> dict[str, str]:
     (``<harness>/constraints.txt``, tools/deveval_harness.sh), never from the network volume."""
     local = h / "constraints.txt"
     pin = local.exists() and repo not in UNPINNED_EGG_REPOS
+    tmp = harness_tmpdir(h, repo)
     return {"PATH": f"{venv / 'bin'}:/usr/local/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/root"),
             "NLTK_DATA": str(h / "nltk_data"), "LANG": "C.UTF-8", "PIP_NO_INPUT": "1",
-            "PIP_DISABLE_PIP_VERSION_CHECK": "1", **({"PIP_CONSTRAINT": str(local)} if pin else {})}
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1", **({"PIP_CONSTRAINT": str(local)} if pin else {}),
+            **({"TMPDIR": str(tmp)} if tmp else {})}
+
+
+def harness_tmpdir(h: Path, repo: str | None) -> Path | None:
+    """Opt-in ($KVT_DEVEVAL_TMPDIR): the temp dir of a harness subprocess = <that>/<harness name>/<repository hash>
+    (repositories of one harness run in parallel), emptied after each repository job (a generated completion once filled
+    / with 5.5 GB of recursively nested temp dirs). Unset = the default /tmp."""
+    root = os.environ.get("KVT_DEVEVAL_TMPDIR")
+    if not root:
+        return None
+    d = Path(root) / h.name / (_sha(repo)[:12] if repo else "_norepo")
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _clear_tmp(h: Path, repo: str | None) -> None:
+    tmp = harness_tmpdir(h, repo)
+    if tmp is None:
+        return
+    for p in tmp.iterdir():
+        shutil.rmtree(p, ignore_errors=True) if p.is_dir() and not p.is_symlink() else p.unlink(missing_ok=True)
 
 
 def restore_source(h: Path, venv: Path) -> int:
@@ -467,6 +489,7 @@ def run_pass_k(h: Path, venv: Path, work: Path, tag: str, comps: list[dict], rep
             (work / f"stderr_{tag}.txt").write_text(p.stderr[-20000:])
     except subprocess.TimeoutExpired:
         (work / f"stderr_{tag}.txt").write_text(f"pass_k.py exceeded {budget} s")
+    _clear_tmp(h, repo)
     res: dict[str, str] = {}
     if log.exists():
         for line in log.read_text().splitlines():
