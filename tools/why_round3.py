@@ -35,6 +35,11 @@ Modes:
            decoded, thinking on/off per row). Teacher-forced, forward only: per response position (the fit's
            positions [split, len)) KL(8B native || 8B on the mapped prompt cache, eval path bridge_cache) and the NLL
            of the realised next token under both; per row + arm -> OUT/round3/longval/<tag>/<row>.<arm>.npz.
+  gendrift GPU. Own-trajectory drift on generic held-out prompts (puzzle rows + the longest code / AM-chat rows): per
+           arm 8B samples its own turn on the map's cache (the fit's student-rollout path, eval sampling, cap 8192),
+           then KL(native || mapped) along the own turn vs along 8B's natural turn (TF) by position bin.
+  gendsum  CPU. gendrift summary: own / TF / ratio per bin (balanced rows, ratio of sums, bootstrap SE), pooled late
+           1k-8k ratio, capped fraction, native p<.01 events per 1k own tokens.
   longsum  CPU. longval summary: mean KL per arm (rows weighted equally) +- SE, paired delta vs the best, by response-
            position bin 0-1k / 1-2k / 2-4k / 4k+, by thinking on/off, mapped-model NLL -> summary.{json,md}.
 
@@ -977,8 +982,12 @@ def longval_rows(m: Models, args: argparse.Namespace) -> list[dict]:
     over = dict(x.split("=", 1) for x in (args.rollouts or []))  # on=<file> off=<file>
     turns: dict[int, list[int]] = {}
     src: dict[str, str] = {}
+    pick = [int(x) for x in args.rows.split(",")] if args.rows else list(range(n_he))
+    need = {n_tr + j for j in pick}
     for r in reqs:
         kind = "on" if r["flag"] else "off"
+        if not need & set(r["idx"]):  # no picked row in this thinking group: its rollouts are not needed
+            continue
         path = Path(over.get(kind) or policy_store_path(m_decode(), r["prefixes"], r["cap"], seed=0,
                                                         sampling=r["sampling"], stop_ids=r["stop_ids"],
                                                         item_keys=r["item_keys"]))
@@ -1001,11 +1010,10 @@ def longval_rows(m: Models, args: argparse.Namespace) -> list[dict]:
         src[kind] = f"generated (held-out only, item keys = fit indices) into {os.environ.get('KVT_POLICY_STORE')}"
     meta = selfstudy_rows("generic-selfstudy", n_tr + n_he, None)
     order = meta[n_he:] + meta[:n_he]  # distill_docs order: [*train, *held-out]
-    pick = [int(x) for x in args.rows.split(",")] if args.rows else list(range(n_he))
     out = []
     for j in pick:
         i = n_tr + j
-        out.append({"row": j, "id": order[i]["id"], "family": order[i]["family"], "thinking": thinking[i],
+        out.append({"row": j, "index": i, "id": order[i]["id"], "family": order[i]["family"], "thinking": thinking[i],
                     "prompt": prompts[i], "tail": tails[i], "turn": turns[i], "sources": src})
     return out
 
@@ -1168,6 +1176,148 @@ def longsum(tag: str) -> dict:
     return res
 
 
+# ============================================================================================ gendrift
+GD_BINS = ((0, 256), (256, 1024), (1024, 2048), (2048, 4096), (4096, 8192))
+
+
+def gendrift_rows(n_heldout: int = 100, n_code: int = 10, n_chat: int = 10) -> str:
+    """Held-out positions (comma list) of the default gendrift set: every puzzle row (thinking on; K&K / FLD /
+    OpenThoughts), plus the n_code code rows and n_chat AM-chat rows with the LONGEST prompts (ties: row order)."""
+    from kvt.reasoning_corpus import selfstudy_rows
+
+    he = selfstudy_rows("generic-selfstudy", 1380, None)[:n_heldout]
+    pz = [j for j, r in enumerate(he) if r["family"] == "puzzle"]
+    longest = lambda f, k: sorted((j for j, r in enumerate(he) if r["family"] == f),
+                                  key=lambda j: (-he[j]["prefix_tokens"], j))[:k]
+    return ",".join(map(str, sorted(pz + longest("code", n_code) + longest("chat", n_chat))))
+
+
+def gendrift(args: argparse.Namespace) -> None:
+    """Own-trajectory drift (generic, never eval data): per map arm, 8B samples its OWN turn on the map's cache of the
+    prompt (kvt.distill.policy_continuations with mapped=, the fit's student-rollout path: A prefills the prompt, the
+    eval-path bridge maps it, 8B decodes tail + turn; same tail / thinking flag / per-row seed as the fit, eval
+    sampling: kvt.reason SAMPLING for thinking-on rows, SAMPLING_NOTHINK otherwise; cap = --cap tokens of tail + turn).
+    Forward only: own KL = KL(8B native || 8B on the mapped cache) along the arm's own tokens; TF KL = the same along
+    8B's natural turn (the fit's rollouts at --tf-cap, truncated to --cap) -> OUT/round3/gendrift/<tag>/<row>.<arm>.npz."""
+    import torch
+
+    from kvt.distill import chat_stop_ids, policy_continuations
+    from kvt.reason import SAMPLING, SAMPLING_NOTHINK
+
+    m = Models(args.device)
+    arms = parse_arms(args.arms)
+    od = R3 / "gendrift" / args.tag
+    od.mkdir(parents=True, exist_ok=True)
+    rows_arg = args.rows or gendrift_rows()
+    ns = argparse.Namespace(cap=args.tf_cap, max_len=args.tf_max_len, n_train=args.n_train, n_heldout=args.n_heldout,
+                            rows=rows_arg, rollouts=args.rollouts, generate=args.generate)
+    rows = longval_rows(m, ns)
+    info_p = od / "info.json"
+    info = json.loads(info_p.read_text()) if info_p.exists() else {}
+    info.update({"cap": args.cap, "tf_cap": args.tf_cap, "tf_max_len": args.tf_max_len, "rows": rows_arg,
+                 "tf_rollouts": rows[0]["sources"] if rows else {}, "arms": {**info.get("arms", {}), **arms}})
+    info_p.write_text(json.dumps(info, indent=1))
+    stop = chat_stop_ids(m.tok)
+    dev = m.device
+    for name, spec in arms.items():
+        todo = [r for r in rows if not (od / f"{r['row']:03d}.{name}.npz").exists()]
+        if not todo:
+            continue
+        art = synth(spec, dev)
+        own: dict[int, list[int]] = {}
+        for flag, sampling in ((True, SAMPLING), (False, SAMPLING_NOTHINK)):
+            grp = [r for r in todo if bool(r["thinking"]) == flag]
+            if not grp:
+                continue
+            budget = args.cap - len(grp[0]["tail"])
+            got = policy_continuations(m.B, m_decode(), [r["prompt"] + r["tail"] for r in grp], budget, seed=0,
+                                       sampling=sampling, stop_ids=stop,
+                                       mapped=(m.A, art, [len(r["prompt"]) for r in grp]),
+                                       item_keys=[str(r["index"]) for r in grp])
+            own.update({r["row"]: c for r, c in zip(grp, got)})
+        for r in todo:
+            split = len(r["prompt"])
+            out: dict[str, Any] = {}
+            for kind, turn in (("own", own[r["row"]]), ("tf", r["turn"][: args.cap - len(r["tail"])])):
+                ids = r["prompt"] + r["tail"] + turn
+                nxt = torch.tensor(ids[split + 1:] + [-1], device=dev)
+                th = _hidden(m.B, ids, None, split)
+                sh = _hidden(m.B, ids, bridged(m, art, ids[:split]), split)
+                kl, _, nt = _kl_nll(m.B, th, sh, nxt)
+                out[f"{kind}_kl"], out[f"{kind}_natp"] = kl, np.exp(-nt)
+                del th, sh
+            budget = args.cap - len(r["tail"])
+            ot = own[r["row"]]
+            meta = {"row": r["row"], "id": r["id"], "family": r["family"], "thinking": r["thinking"],
+                    "own_turn": len(ot), "own_stopped": bool(ot) and ot[-1] in stop,
+                    "own_capped": len(ot) >= budget and not (ot and ot[-1] in stop), "tf_turn_full": len(r["turn"])}
+            np.savez_compressed(od / f"{r['row']:03d}.{name}.npz", **out)
+            (od / f"{r['row']:03d}.{name}.json").write_text(json.dumps(meta))
+            print(f"[gendrift] {args.tag} {name} row {r['row']} {r['family']} think={r['thinking']} own {len(ot)} tok "
+                  f"(capped {meta['own_capped']}): own KL {out['own_kl'].mean():.4f} TF KL {out['tf_kl'].mean():.4f}",
+                  flush=True)
+            torch.cuda.empty_cache()
+        del art
+    gendsum(args.tag)
+
+
+def _boot_se(fn: Any, n: int, reps: int = 2000) -> float:
+    rng = np.random.default_rng(0)
+    vals = [fn(rng.integers(0, n, n)) for _ in range(reps)]
+    vals = [v for v in vals if np.isfinite(v)]
+    return float(np.std(vals, ddof=1)) if len(vals) > 1 else float("nan")
+
+
+def gendsum(tag: str) -> dict:
+    """Per arm and bin (balanced: rows whose own AND TF positions reach the bin): own KL, TF KL (token means of the
+    pooled rows), ratio own/TF of the token means (ratio of sums), bootstrap SE over rows; pooled late 1k-8k ratio;
+    fraction of own trajectories hitting the cap; native p < .01 events per 1k own tokens."""
+    od = R3 / "gendrift" / tag
+    info = json.loads((od / "info.json").read_text())
+    res: dict[str, Any] = {"tag": tag, "cap": info["cap"], "arms": {}}
+    lines = [f"gendrift {tag} (cap {info['cap']}; TF = fit rollouts at cap {info['tf_cap']}, truncated)",
+             "| arm | n | " + " | ".join(f"{lo}-{hi}: own / TF / ratio ± SE (n)" for lo, hi in GD_BINS)
+             + " | late 1k-8k ratio ± SE (n) | capped | natp<.01 per 1k |", "|---" * (5 + len(GD_BINS)) + "|"]
+    for a in info["arms"]:
+        A, M = [], []
+        for p in sorted(od.glob(f"[0-9][0-9][0-9].{a}.npz")):
+            with np.load(p) as z:
+                A.append({k: z[k] for k in z.files})
+            M.append(json.loads(p.with_suffix(".json").read_text()))
+        if not A:
+            continue
+        r: dict[str, Any] = {"n": len(A), "bins": {}}
+
+        def bin_stats(lo: int, hi: int) -> dict | None:
+            on_n = np.array([x["own_kl"][lo:hi].sum() for x in A])
+            on_d = np.array([len(x["own_kl"][lo:hi]) for x in A], float)
+            tf_n = np.array([x["tf_kl"][lo:hi].sum() for x in A])
+            tf_d = np.array([len(x["tf_kl"][lo:hi]) for x in A], float)
+            idx = np.flatnonzero((on_d > 0) & (tf_d > 0))
+            if len(idx) == 0:
+                return None
+            rat = lambda s: float((on_n[s].sum() / on_d[s].sum()) / (tf_n[s].sum() / tf_d[s].sum()))
+            return {"n": int(len(idx)), "own": float(on_n[idx].sum() / on_d[idx].sum()),
+                    "tf": float(tf_n[idx].sum() / tf_d[idx].sum()), "ratio": rat(idx),
+                    "ratio_se": _boot_se(lambda b: rat(idx[b]), len(idx)) if len(idx) > 1 else float("nan")}
+
+        for lo, hi in GD_BINS:
+            r["bins"][f"{lo}-{hi}"] = bin_stats(lo, hi)
+        r["late_1k_8k"] = bin_stats(1024, 8192)
+        r["capped_frac"] = float(np.mean([x["own_capped"] for x in M]))
+        own_tok = sum(len(x["own_natp"]) for x in A)
+        r["natp_events_per_1k"] = float(1000 * sum(int((x["own_natp"] < 0.01).sum()) for x in A) / max(1, own_tok))
+        r["own_len_mean"] = float(np.mean([x["own_turn"] for x in M]))
+        res["arms"][a] = r
+        f = lambda b: "—" if b is None else f"{b['own']:.4f} / {b['tf']:.4f} / {b['ratio']:.2f} ± {b['ratio_se']:.2f} ({b['n']})"
+        lines.append(f"| {a} | {len(A)} | " + " | ".join(f(r["bins"][f"{lo}-{hi}"]) for lo, hi in GD_BINS)
+                     + f" | {f(r['late_1k_8k'])} | {r['capped_frac']:.2f} | {r['natp_events_per_1k']:.2f} |")
+    (od / "summary.json").write_text(json.dumps(res, indent=1))
+    (od / "summary.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    return res
+
+
 # ============================================================================================ CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1210,6 +1360,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tag", required=True)
     p.add_argument("--arms", nargs="+", required=True)
     p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("gendrift")
+    p.add_argument("--cap", type=int, default=8192, help="own-trajectory cap: tail + turn tokens")
+    p.add_argument("--tf-cap", type=int, default=16384, help="the fit whose natural turns are the TF trace (G2n8long)")
+    p.add_argument("--tf-max-len", type=int, default=24576)
+    p.add_argument("--n-train", type=int, default=1280)
+    p.add_argument("--n-heldout", type=int, default=100)
+    p.add_argument("--rows", default="", help="held-out row positions (default: every puzzle row + the 10 longest "
+                                              "code and 10 longest AM-chat prompts)")
+    p.add_argument("--rollouts", nargs="*", default=None)
+    p.add_argument("--generate", action="store_true", help="sample missing TF (native) held-out rollouts")
+    p.add_argument("--tag", required=True)
+    p.add_argument("--arms", nargs="+", required=True)
+    p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("gendsum")
+    p.add_argument("--tag", required=True)
     p = sub.add_parser("longsum")
     p.add_argument("--tag", required=True)
     p = sub.add_parser("maptime")
@@ -1239,6 +1404,10 @@ def main(argv: list[str] | None = None) -> int:
         longval(args)
     elif args.mode == "longsum":
         longsum(args.tag)
+    elif args.mode == "gendrift":
+        gendrift(args)
+    elif args.mode == "gendsum":
+        gendsum(args.tag)
     elif args.mode == "maptime":
         maptime(args)
     elif args.mode == "fusedcheck":
