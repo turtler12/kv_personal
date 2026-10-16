@@ -1086,3 +1086,17 @@ fresh puzzles. It was selection / noise. Corrected H-dom verdict: generic self-s
 contexts (G2n8) lowers drift and gains on puzzles over the AM-chat stage 2 (G1n8, +.085 on the 200 items; G1n8 was not
 run on the fresh set). Raising the constraint-logic share from 13% to 50% adds nothing measurable. On ZebraLogic every
 generic map ties 1.7B at best (fresh: −.06, CI touching 0).
+
+**key_renorm (eval-time key renormalisation): broken arm and false premise; not run on G4.** GPU check (8B native
+cache and G4's mapped cache, 300-token context):
+* `kvt.arm.renorm_keys` is not idempotent on NATIVE keys: relative error .006 / .38 / .010 at layers 0 / 10 / 35. Several
+  k_norm gains are ≈ 0 (layer 10: min −3e-4, clamped to 1e-4), so dividing by g amplifies bf16 noise. Applied to G4's
+  keys it destroys them (norm ratio renormed/native .03–.57). That is why the rc-3ba4 + key_renorm arm emitted only "."
+  (§9.2).
+* The premise does not hold for the generic maps: G4's mapped keys already have native norm (mapped / native key norm
+  .99 / .97 / 1.04 at layers 0 / 10 / 35). There is no regression-to-the-mean shrinkage to undo. **Killed.** A correct
+  renorm would exclude near-zero-gain dimensions, but with no shrinkage there is nothing for it to fix.
+
+**Stage-2 data volume (option a): skipped.** G4's stage 2 early-stopped at 130 steps (best at 110) = 1,040 item-views,
+under one pass over its 1,280 rows, with the held-out curve flat. The run was not data-limited, and logic share (b)
+did not replicate on fresh puzzles either.
