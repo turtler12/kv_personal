@@ -980,3 +980,10 @@ logic / state-tracking set was available offline (bAbI / vartrack exist only as 
 −.002 [−.026, .023] vs G1n8 (tie). The self-study stage 2 lowers DevEval TF F further (.163 → .139) without moving
 pass@1. Two different generic stage-2 corpora on the same ν 8 broad base both beat 1.7B on code, so the DevEval win is
 robust to the stage-2 data choice.
+
+**G2n8 ZebraLogic 200 (paired, puzzle-clustered):** **.510 [.440, .575]**, −.085 [−.155, −.015] vs 1.7B (still a
+loss), +.115 [.045, .185] vs rc-3ba4, **+.085 [+.030, +.145] vs G1n8** (one knob: stage-2 data AM chat → generic
+self-study), +.065 [.005, .125] vs G3_M1. Late own/TF drift **2.02 [1.73, 2.35]** (G1n8 2.75 [2.43, 3.14]; task map
+1.07); TF F proxy .148. **H-dom gets partial support:** a stage 2 of 8B's own long responses over diverse contexts, 13%
+of them constraint-logic, lowers the drift and gives the largest ZebraLogic gain of any generic change, but does not
+remove the drift. G4 (50% logic) tests the dose.
