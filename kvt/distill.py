@@ -144,6 +144,24 @@ class DistillConfig:
     # Optimizer for the stage-2 adapter params: "adamw" (historical) | "muon" (Newton-Schulz
     # orthogonalised momentum for the 2-D A/B factors; Adam fallback for any 1-D params).
     optimizer: str = "adamw"
+    # ---- 1017 anchor-aware distillation (train/deploy match for the anchor-tail recompute arm) ----
+    # anchor_tokens m > 0 reproduces the DEPLOYED configuration (eval --native-window m) inside the
+    # objective: per training doc of length S (prefix P = S - continuation_len), the source prefills ONLY
+    # [0, P - m); the trainable map bridges those positions; the student (decode model B) then runs the
+    # last m prefix tokens + the continuation in ONE forward over the mapped past -- B natively recomputes
+    # the anchor span [P - m, P) exactly as the eval's run-on-prefix recompute does (causal attention makes
+    # the single forward identical to anchor-then-continuation) -- and the loss stays the full-vocab
+    # forward KL on the continuation rows vs the UNCHANGED native teacher. Gradients flow from that KL
+    # through B's frozen forward over the anchor span into the mapped prefix (plain autograd through the
+    # student forward; recompute_layers_in_backward keeps memory flat; logits_to_keep bounds the lm_head
+    # to the loss rows). The held-out checkpoint KL uses the SAME anchored configuration, so early
+    # stopping selects on the deployed objective -- anchored KL values are NOT comparable to
+    # anchor_tokens=0 KL values. 0 (default) = exact historical behaviour (tests/kvt/test_distill_anchor.py
+    # proves loss/grad equality at 0). Requires anchor_tokens < distill_seq_len - continuation_len
+    # (the bridge needs a non-empty mapped prefix: at L1024/cont128, P=896 < m=1024 is impossible --
+    # anchor-aware distillation needs longer docs, e.g. L4096 for m=1024). Composes only with the
+    # default objective (final-logit KL on corpus docs).
+    anchor_tokens: int = 0
 
     def __post_init__(self) -> None:
         from .calibration import DOC_OVERLAP
@@ -162,6 +180,25 @@ class DistillConfig:
             raise ValueError(f"DistillConfig: base_fit must be 'ridge' or 'recolor', got {self.base_fit!r}")
         if self.optimizer not in ("adamw", "muon"):
             raise ValueError(f"DistillConfig: optimizer must be 'adamw' or 'muon', got {self.optimizer!r}")
+        if self.anchor_tokens < 0:
+            raise ValueError(f"DistillConfig: anchor_tokens must be >= 0, got {self.anchor_tokens}")
+        if self.anchor_tokens > 0:
+            if self.anchor_tokens >= self.distill_seq_len - self.continuation_len:
+                raise ValueError(
+                    f"DistillConfig: anchor_tokens {self.anchor_tokens} leaves no mapped prefix: need "
+                    f"anchor_tokens < distill_seq_len - continuation_len "
+                    f"({self.distill_seq_len} - {self.continuation_len} = "
+                    f"{self.distill_seq_len - self.continuation_len}); use longer distill docs "
+                    f"(e.g. distill_seq_len=4096 for anchor_tokens=1024)")
+            incompatible = [n for n, v in (("onpolicy_frac", self.onpolicy_frac),
+                                           ("moment_weight", self.moment_weight),
+                                           ("loss_attn_out", self.loss_attn_out),
+                                           ("loss_attn_map", self.loss_attn_map),
+                                           ("loss_hidden", self.loss_hidden)) if v > 0]
+            if incompatible or self.data != "corpus":
+                raise ValueError("DistillConfig: anchor_tokens > 0 composes only with the default objective "
+                                 f"(final-logit KL on corpus docs); remove {incompatible or [self.data]} "
+                                 "(their position bookkeeping assumes anchor_tokens=0)")
 
         es = ("es_patience", "es_min_delta")
         validate("DistillConfig", self.stopping, self.es_patience, self.es_min_delta,
@@ -901,8 +938,20 @@ class DocObjective:
         """Training loss for one doc. pure_kl=True returns the plain final-logit KL instead (checkpoint
         selection uses it for EVERY objective, so runs differ only in what they train on).
 
+        cfg.anchor_tokens m > 0 (anchor-aware distillation, 1017): the deployed anchor-recompute
+        configuration is reproduced INSIDE the objective. The source prefills only [0, split - m); the
+        map bridges those positions; the student runs the last m prefix tokens + the continuation in ONE
+        forward over the mapped past (by causality identical to the eval's anchor-recompute-then-question
+        two-step: every KV the loss rows attend to is computed from the same inputs), and the KL is taken
+        on the final cont_len rows against the unchanged native teacher. Gradients reach the adapter
+        through B's frozen forward over the anchor span (plain autograd; recompute_layers_in_backward
+        keeps memory flat; logits_to_keep bounds the lm_head to the loss rows). pure_kl (held-out
+        checkpoint selection) uses the SAME anchored configuration -- early stopping selects on the
+        deployed objective, and anchored KL values are not comparable across different anchor_tokens.
+        m = 0 is the historical objective (equality proven in tests/kvt/test_distill_anchor.py).
+
         Training-only extensions (never on the pure_kl held-out checks, so checkpoint selection stays the
-        pure teacher-forced KL for every arm):
+        pure teacher-forced KL for every arm; both refused with anchor_tokens > 0 at config time):
         * cfg.onpolicy_frac > 0: with that probability the continuation rows are the student's OWN sampled
           tokens (:meth:`_rollout`, no grad); the teacher logits are recomputed on those SAME tokens over
           B's native cache of the prefix (no memo: the tokens differ per visit) and the loss is the usual
@@ -916,7 +965,12 @@ class DocObjective:
         torch, cfg, cont_len, plc, per_layer = self.torch, self.cfg, self.cont_len, self.plc, self.per_layer
         train_dev, tgt_dev, teacher = self.train_dev, self.tgt_dev, self.teacher
         _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
-        src_layers = self.source_layers(doc[:split])
+        anchor = int(cfg.anchor_tokens)
+        if anchor >= split:
+            raise ValueError(f"anchor_tokens {anchor} >= prefix length {split}: the bridge needs a "
+                             f"non-empty mapped prefix (doc length {len(doc)}, continuation {cont_len})")
+        map_split = split - anchor  # source prefills / map bridges [0, map_split); B recomputes [map_split, split)
+        src_layers = self.source_layers(doc[:map_split])
         layer_devs = [next(l.parameters()).device for l in self.target_model.model.layers]
         training = torch.is_grad_enabled() and not pure_kl
         onpolicy = (training and cfg.onpolicy_frac > 0 and not per_layer
@@ -925,18 +979,19 @@ class DocObjective:
         cont_input = doc[split:split + cont_len]
         if onpolicy:  # sample the continuation from the CURRENT adapter's mapped cache (no grad)
             with torch.no_grad():
-                samp = self.map_cache(src_layers, torch.arange(split, device=train_dev))
+                samp = self.map_cache(src_layers, torch.arange(map_split, device=train_dev))
                 cont_input = self._rollout(
                     [(k.to(layer_devs[i]), v.to(layer_devs[i])) for i, (k, v) in enumerate(samp)],
                     doc[split], split, cont_len)
             del samp
             self.onpolicy_docs += 1
-        mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev))
+        mapped = self.map_cache(src_layers, torch.arange(map_split, device=train_dev))
         mapped_stats = self._mapped_stats(mapped) if moment else None
         cache = prefix_cache([(k.to(layer_devs[i]), v.to(layer_devs[i])) for i, (k, v) in enumerate(mapped)])
         del mapped, src_layers  # still referenced by the cache / the map's checkpoints as needed
-        cont_tokens = torch.tensor([cont_input], device=tgt_dev, dtype=torch.long)
-        cont_positions = torch.arange(split, split + cont_len, device=tgt_dev)
+        student_input = doc[map_split:split] + cont_input  # anchor span ([] at m=0) + supervised rows
+        cont_tokens = torch.tensor([student_input], device=tgt_dev, dtype=torch.long)
+        cont_positions = torch.arange(map_split, split + cont_len, device=tgt_dev)
         if per_layer:
             plc.start(slice(0, cont_len))
         try:
@@ -944,10 +999,11 @@ class DocObjective:
                 student = self.target_model(
                     input_ids=cont_tokens, past_key_values=cache,
                     cache_position=cont_positions, position_ids=cont_positions.unsqueeze(0), use_cache=True,
+                    **({"logits_to_keep": cont_len} if anchor else {}),  # lm_head on the loss rows only
                 )
         finally:
             s_capt = plc.stop() if per_layer else None
-        student_logits = student.logits[0].to(train_dev)  # [m, vocab]
+        student_logits = student.logits[0, -cont_len:].to(train_dev)  # [cont_len, vocab]
         del student, cache
 
         def _with_extras(loss: Any) -> Any:
@@ -1247,6 +1303,11 @@ def distill_artifact(
                      "distill_onpolicy_docs": str(objective.onpolicy_docs)})
     if cfg.moment_weight > 0:
         meta["distill_moment_weight"] = str(cfg.moment_weight)
+    if cfg.anchor_tokens > 0:  # anchor-aware distillation (1017): held-out selection runs anchored too
+        meta.update({"distill_anchor_tokens": str(cfg.anchor_tokens),
+                     "distill_selection": (f"held-out final-logit KL in the anchored configuration "
+                                           f"(anchor_tokens={cfg.anchor_tokens}; values not comparable to "
+                                           "anchor_tokens=0 runs)")})
     if cfg.optimizer != "adamw":
         meta["distill_optimizer"] = cfg.optimizer
     if cfg.base_fit != "ridge":

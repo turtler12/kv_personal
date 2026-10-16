@@ -191,6 +191,10 @@ class DistillStage:
     moment_weight: float = 0.0        # lambda of the mapped-vs-native prefix (mu, diag-var) penalty
     base_fit: str = "ridge"           # "ridge" | "recolor" (stage-1 base family)
     optimizer: str = "adamw"          # "adamw" | "muon" (stage-2 adapter optimizer)
+    # 1017 anchor-aware distillation (kvt/distill.py DistillConfig.anchor_tokens): m > 0 trains in the deployed
+    # anchor-recompute configuration (source maps [0, P-m); B natively recomputes the last m prefix tokens;
+    # KL on the continuation; held-out selection anchored too). Hashed/serialised only when set.
+    anchor_tokens: int = 0
 
     def stop_slug(self) -> str:
         """'' for fixed_best; e.g. 'stop:early(p3,every10)' for early_stop."""
@@ -220,6 +224,8 @@ class DistillStage:
         s += " loss:" + "+".join(losses or ["none"])
         if self.onpolicy_frac:
             s += f" onpolicy{self.onpolicy_frac:g}(T{self.onpolicy_temperature:g},p{self.onpolicy_top_p:g},k{self.onpolicy_top_k})"
+        if self.anchor_tokens:
+            s += f" anchor{self.anchor_tokens}"
         if self.moment_weight:
             s += f" moment{self.moment_weight:g}"
         if self.base_fit != "ridge":
@@ -241,7 +247,9 @@ _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_ev
                 "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views",
                 # 1016 manifold knobs (DistillStage only)
                 "onpolicy_frac", "onpolicy_temperature", "onpolicy_top_p", "onpolicy_top_k",
-                "moment_weight", "base_fit", "optimizer")  # warmup_frac: CalibStage only (DistillStage's has no default: always kept)
+                "moment_weight", "base_fit", "optimizer",
+                # 1017 anchor-aware distillation (DistillStage only)
+                "anchor_tokens")  # warmup_frac: CalibStage only (DistillStage's has no default: always kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -465,7 +473,8 @@ class RunConfig:
                                   trace_tokens=d.trace_tokens,
                                   onpolicy_frac=d.onpolicy_frac, onpolicy_temperature=d.onpolicy_temperature,
                                   onpolicy_top_p=d.onpolicy_top_p, onpolicy_top_k=d.onpolicy_top_k,
-                                  moment_weight=d.moment_weight, base_fit=d.base_fit, optimizer=d.optimizer)
+                                  moment_weight=d.moment_weight, base_fit=d.base_fit, optimizer=d.optimizer,
+                                  anchor_tokens=d.anchor_tokens)
             else:
                 distill = base
         return attn, distill
@@ -545,7 +554,8 @@ def _distill_stage(d: Any) -> DistillStage:
                         data=d.data, trace_tokens=d.trace_tokens,
                         onpolicy_frac=d.onpolicy_frac, onpolicy_temperature=d.onpolicy_temperature,
                         onpolicy_top_p=d.onpolicy_top_p, onpolicy_top_k=d.onpolicy_top_k,
-                        moment_weight=d.moment_weight, base_fit=d.base_fit, optimizer=d.optimizer)
+                        moment_weight=d.moment_weight, base_fit=d.base_fit, optimizer=d.optimizer,
+                        anchor_tokens=d.anchor_tokens)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

@@ -80,6 +80,10 @@ def build_parser() -> argparse.ArgumentParser:
                               "truncate to --distill-seq-len (same docs across distill lengths).")
     p_learn.add_argument("--distill-cont", type=int, default=None,
                          help="ridge_distill: supervised continuation length per doc (default 128).")
+    p_learn.add_argument("--distill-anchor-tokens", type=int, default=None,
+                         help="ridge_distill: anchor-aware distillation (1017): B natively recomputes the last m "
+                              "prefix tokens over the mapped cache inside the objective (train/deploy match for "
+                              "the eval --native-window m arm); held-out selection runs anchored too. Default 0.")
     p_learn.add_argument("--attn-tail", type=int, default=None,
                          help="heterofold: calibration query-window size (default 64); larger pairs "
                               "well with a longer-context calibration preset")
@@ -328,6 +332,8 @@ def learn_stage_configs(args: Any) -> tuple[Any, Any]:
         _distill_over["distill_draw_len"] = args.distill_draw_len
     if args.distill_cont is not None:
         _distill_over["continuation_len"] = args.distill_cont
+    if args.distill_anchor_tokens is not None:
+        _distill_over["anchor_tokens"] = args.distill_anchor_tokens
     distill_cfg: Any = _dc.replace(base_distill, **_distill_over)
     return attn_cfg, distill_cfg
 
