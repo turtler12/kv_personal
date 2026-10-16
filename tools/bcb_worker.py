@@ -9,7 +9,8 @@ Input JSONL rows {"i", "mode", "task_id", "program" | "text", "code_prompt", "te
                with calibrated=True, its default).
 Each program runs through ``bigcodebench.eval.untrusted_check`` with the benchmark's defaults (max_as_limit = max_data_limit
 = 30*1024 MB, max_stack_limit = 10 MB, min_time_limit = 1, gt_time_limit = 1 -> 240 s per task), in a
-ProcessPoolExecutor of ``--workers`` (<= 48), as bigcodebench.evaluate does. Output JSONL rows {"i", "status"
+``--workers`` (<= 48) parallel tasks, each in its own child process / process group that is SIGKILLed after the task
+(:func:`run_isolated`; nothing a test starts can outlive it). Output JSONL rows {"i", "status"
 (pass / fail / timeout / no_code), "details" (first failing test trace, truncated)}.
 """
 
@@ -18,7 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 
 MAX_AS, MAX_DATA, MAX_STACK, MIN_TIME, GT_TIME = 30 * 1024, 30 * 1024, 10, 1.0, 1.0
 
@@ -46,7 +47,41 @@ def one(row: dict) -> dict:
     return {"i": row["i"], "status": stat, "details": d[:800]}
 
 
+OUTER_TIMEOUT_S = 300  # > the benchmark's 240 s per-task limit + process start-up
+
+
+def run_isolated(row: dict) -> dict:
+    """``one(row)`` in a fresh child process that leads its OWN session / process group; after it returns (or after
+    OUTER_TIMEOUT_S) the whole group is SIGKILLed, so no test child (untrusted_check's Process / Manager, or
+    anything the tested code started) can outlive the task."""
+    import os
+    import signal
+    import subprocess
+
+    p = subprocess.Popen([sys.executable, "-I", os.path.abspath(__file__), "--one"], stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True, text=True)
+    try:
+        out, _ = p.communicate(json.dumps(row), timeout=OUTER_TIMEOUT_S)
+        res = json.loads(out.strip().splitlines()[-1]) if out.strip() else None
+    except subprocess.TimeoutExpired:
+        res = {"i": row["i"], "status": "timeout", "details": f"outer timeout {OUTER_TIMEOUT_S}s"}
+    except (json.JSONDecodeError, IndexError):
+        res = None
+    finally:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        p.wait()
+    return res or {"i": row["i"], "status": "fail", "details": f"worker child exited {p.returncode} without a result"}
+
+
 def main() -> int:
+    if sys.argv[1:] == ["--one"]:  # child mode: one row on stdin -> its result on stdout
+        print(json.dumps(one(json.loads(sys.stdin.read()))), flush=True)
+        return 0
+    from concurrent.futures import ThreadPoolExecutor
+
     ap = argparse.ArgumentParser()
     ap.add_argument("inp")
     ap.add_argument("out")
@@ -54,8 +89,8 @@ def main() -> int:
     a = ap.parse_args()
     rows = [json.loads(ln) for ln in open(a.inp) if ln.strip()]
     res = []
-    with ProcessPoolExecutor(max_workers=min(a.workers, 48)) as ex:
-        futs = [ex.submit(one, r) for r in rows]
+    with ThreadPoolExecutor(max_workers=min(a.workers, 48)) as ex:
+        futs = [ex.submit(run_isolated, r) for r in rows]
         for k, f in enumerate(as_completed(futs)):
             res.append(f.result())
             if (k + 1) % 200 == 0:
