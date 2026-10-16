@@ -19,6 +19,15 @@ P = "/opt/kv-venv/bin/python"
 SEEDS = "1 2 3 4"
 GEN = {"deveval": "--retry-oob-from 1024 --max-new 4096", "qmsum": "--retry-oob-from 512 --max-new 1024"}
 N_EVAL = {"deveval": 500, "qmsum": 274}
+# thinking-on benches (1015 phase 4): the eval protocol of the 1013 thinking-on groups (seed 0, first pass 4,096 +
+# out-of-budget retry 8,192); eval sets = the full canonical sets the plot's A / B / T bars use
+THINK_GEN = "--retry-oob-from 4096 --max-new 8192"
+THINK_EVAL = {"zebralogic": ("zebralogic", 200), "quality": ("quality_d50q10_think", 500),
+              "contractnli": ("contractnli_d50q10_think", 500), "longhealth": ("longhealth_test_think", 200),
+              "bamboo": ("bamboo_paperqa_16k_think", 84), "longbench2": ("longbench2_28k_think", 97)}
+THINK_ORDER = ("zebralogic", "longhealth", "bamboo", "quality", "contractnli", "longbench2")
+VAL_SELECT = ("zebralogic", "quality", "contractnli")  # val >= 50 items: epoch by val; others: fixed E*
+LOCAL_REASON = "/root/ft1015/reason_local"  # 8B thinking-on targets are generated + built here (local disk)
 FAMILIES = {  # family -> (target, mode, lrs, extra train flags)
     "f1": ("gold", "full", ("5e-06", "1e-05", "2e-05"), ""),
     "f2": ("gold", "lora", ("0.0001", "0.0003"), ""),
@@ -114,6 +123,48 @@ def t_configs(bench: str, variants: list[dict], outdir: str) -> list[str]:
     return out
 
 
+def think_targets(benches: list[str]) -> list[str]:
+    """8B full thinking-on responses (seed 0, eval protocol, token ids saved) on <b>_task_{train,val}, generated on
+    LOCAL disk, then the 8b_think target files (also local; copied to /workspace once, by hand, single writer)."""
+    from kvt.taskdata import task_items
+
+    out = []
+    for b in benches:
+        gens = [f"KVT_REASON_SAVE_IDS=1 KVT_REASON_ROOT={LOCAL_REASON} {P} -m kvt.reason --bench {b}_task_{sp} "
+                f"--prefill 1.7B --decode 8B --arms B --examples {len(task_items(b, sp))} --batch auto --seed 0 "
+                f"{THINK_GEN} --device cuda:0" for sp in ("train", "val")]
+        out.append(f"th8b_{b}\t" + " && ".join(gens) + f" && {P} -m kvt.sft_small targets {b} 8b_think --root {LOCAL_REASON}")
+    return out
+
+
+def think_train(benches: list[str], lr: str, val_seeds: str = "1") -> list[str]:
+    """F-KD on the 8B's finished thinking-on responses (3 epochs, a checkpoint each) + the val evals of every epoch
+    (and native A, the OOB guard's base) where val >= 50 items; targets read from the local reason root."""
+    from kvt.taskdata import task_items
+
+    out = []
+    for b in benches:
+        name = f"th_fkdf_{b}_lr{lr}_s0"
+        cmd = f"KVT_REASON_ROOT={LOCAL_REASON} " + train_cmd(b, "8b_think", "full", lr, name, "--kd --finished-only")
+        if b in VAL_SELECT:
+            nv = len(task_items(b, "val"))
+            arms = " ".join(f"A@sft:{name}-ep{e}" for e in (1, 2, 3)) + " A"
+            cmd += (f" && {P} -m kvt.reason --bench {b}_task_val --prefill 1.7B --decode 8B --arms {arms} --examples {nv}"
+                    f" --batch auto --seeds {val_seeds} {THINK_GEN} --device cuda:0")
+        out.append(f"{name}\t{cmd}")
+    return out
+
+
+def think_eval(sel: dict[str, str]) -> list[str]:
+    """Seed-0 eval of each selected checkpoint {bench: checkpoint name} on its full eval set (the group's protocol)."""
+    out = []
+    for b, ck in sel.items():
+        eb, n = THINK_EVAL[b]
+        out.append(f"thev_{ck}\t{P} -m kvt.reason --bench {eb} --prefill 1.7B --decode 8B --arms A@sft:{ck} --examples {n}"
+                   f" --batch auto --seed 0 {THINK_GEN} --device cuda:0")
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -137,10 +188,26 @@ def main() -> int:
     t.add_argument("--bench", required=True)
     t.add_argument("--variants", required=True, help="JSON list")
     t.add_argument("--outdir", default="sweeps")
+    tt = sub.add_parser("think-targets")
+    tt.add_argument("--benches", nargs="+", default=list(THINK_ORDER))
+    tr = sub.add_parser("think-train")
+    tr.add_argument("--benches", nargs="+", default=list(THINK_ORDER))
+    tr.add_argument("--lr", required=True)
+    tr.add_argument("--val-seeds", default="1")
+    te = sub.add_parser("think-eval")
+    te.add_argument("--sel", required=True, help='JSON {bench: checkpoint name}')
     a = ap.parse_args()
     if a.cmd == "cv-deveval":
         lines = cv_deveval(a.families, a.lrs, a.seeds, a.id_prefix) + (cv_native(a.seeds, a.id_prefix) if a.native
                                                                          else [])
+    elif a.cmd == "think-targets":
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        lines = think_targets(a.benches)
+    elif a.cmd == "think-train":
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        lines = think_train(a.benches, a.lr, a.val_seeds)
+    elif a.cmd == "think-eval":
+        lines = think_eval(json.loads(a.sel))
     elif a.cmd == "refit":
         lines = refit(a.bench, a.family, a.target, a.mode, a.lr, a.epochs, a.seeds, a.extra, a.base)
     else:
