@@ -879,7 +879,7 @@ def selfstudy_rows_for(fam: str, units: list[Unit], need: int, tok: Any, ntok: d
                 n += ntok[u.uid]
             add(repo, "github-code-clean", parts, head_tokens(tok, text, CONTEXT_TOKENS), 0)
     elif fam == "dialogue":
-        for chunk_round in range(3):  # first chunk of every meeting, then second chunks, ...
+        for chunk_round in range(8):  # first chunk of every meeting, then second chunks, ...
             for u in units:
                 if len(out) >= need:
                     break
