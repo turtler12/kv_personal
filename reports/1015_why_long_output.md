@@ -912,12 +912,16 @@ the predictive directions. Ridge on the top-variance subspace is not reduced-ran
 
 ## 10. Verdict (2026-10-16 morning): Round 3 (why) + Round 4 (fixing generic training)
 
-**Headline.** A single GENERIC map (no eval data, no per-task maps), **G4**, **beats 1.7B native on two of the three
-long-output tasks**: DevEval (+.062 [+.020, +.097]; +.068 [+.027, +.108] on selection-free items) and QuALITY with
-reasoning on (+.090 [+.030, +.150], pre-registered). It also keeps the short-output win (QuALITY letters +.115). It
-**does not beat 1.7B on ZebraLogic**: a tie on the 200 eval
-items (−.015 [−.085, .055]) and on 274 fresh, never-touched puzzles (pre-registered: −.058 [−.120, +.011], a tie
-leaning toward a loss). Every generic map before this round lost clearly on both.
+**Headline (final, 20:30 UTC).** The canonical generic map v2 is **G2n8**, selected on generic validation only
+(long generic validation §10.5; recipe and justification: `reports/1016_canonical_generic_map.md`). On every eval of
+`plots/1013_p1_accuracy.png`, with the plot's exact protocol, **it beats 1.7B on 11 of 16 evals** (CI excludes 0):
+- short QA (HellaSwag / PIQA / ARC-C);
+- long-context QA reasoning-off: QuALITY, ContractNLI, BAMBOO, LongBench v2;
+- reasoning-on: QuALITY, ContractNLI, LongBench v2;
+- DevEval.
+It **ties on 4** (LongHealth off / on, BAMBOO-think, QMSum) and **loses only on ZebraLogic**: −.085 on the 200 eval items,
+a tie (−.062 [−.128, .007]) on 274 fresh puzzles. G4 (a 50%-logic stage 2, chosen earlier partly on eval-subset
+proxies) is equivalent on the clean evals and is reported as a secondary row below.
 
 **Per-benchmark verdict for the best single generic map (G4; G2n8 is equivalent on every confirmation run), paired
 clustered 95% CIs vs 1.7B native:**
@@ -1306,3 +1310,17 @@ the exposure amplification and slightly worsens the per-token fit. The truncatio
 one-knob test refutes it, so truncated traces were not why the generic maps drift. **Canonical generic v2 = G2n8**
 (selected on long generic validation). G4 (+.0025), G4n16s65 (+.0053), G2n8long (+.0012) and G2n8text are all worse
 on it. Pending: the generic drift metric (§10.6) for G2n8 / G4 / G4n16s65 / G2n8long, and G2n8-full.
+
+
+### 10.7 All-eval result for the canonical map (G2n8) — every eval of plots/1013_p1_accuracy.png
+
+The full per-eval table (1.7B / 8B / old generic / G2n8 / task map, clustered CIs, G2n8 − 1.7B) is in
+`reports/1016_canonical_generic_map.md` §2. Summary vs 1.7B:
+- **beats** (11): HellaSwag +.084, PIQA +.034, ARC-C +.068, QuALITY +.070, ContractNLI +.214, BAMBOO +.143, LongBench v2
+  +.155 (all reasoning off), QuALITY-think +.054, ContractNLI-think +.112, LongBench v2-think +.165, DevEval +.050;
+- **ties** (4): LongHealth off +.000, LongHealth on +.045, BAMBOO-think +.036, QMSum +.012;
+- **loses** (1): ZebraLogic −.085 (200 eval items; fresh 274: −.062, a tie).
+Against the old 1013 generic map, the big gains are on long contexts: ZebraLogic .185 → .510, LongHealth .540 / .520 →
+.675 / .820, ContractNLI .632 → .692, LongBench v2 .330 / .299 → .412 / .371, QMSum .272 → .334. It is slightly below on
+the short-QA trio and BAMBOO-think. The plot (generic bar replaced by "generic v2 (G2n8)") is at
+`/workspace/lambda_OT/kvt/plots/1013_p1_accuracy.png` (`tools/plot_1013_p1.py --v2-name G2n8`; plots/ is gitignored).
