@@ -22,6 +22,11 @@ common prefix so far for thinking-on) and, for task-specific maps, the training 
     python tools/plot_1013_p1.py --cfgs cfgs.json --pair 1.7B-8B --out plots/1013_p1_accuracy.png
 (prints every plotted number with its n, so the bars can be checked against the result files).
 
+KVLingo only (--kvlingo-only / --no-kvlingo-only, default ON since 2026-10-16): the map-method bars show only KVLingo
+(its generic -- or generic v2 -- bar and its task bar); ridge and HeteroFold bars (generic and task) and their legend
+entries are hidden, the remaining bars are packed without gaps. Natives, A + FT (task) arms, chance / Bq lines and the
+rule box are unchanged. The per-eval table and the printed analysis are not affected.
+
 Generic v2 (2026-10-16, --v2-name/--v2-off/--v2-on): the KVLingo generic bar is replaced by a newer generic map
 ("generic v2 (<name>)") whose result files live in OTHER roots than the 1013 arms. Its per-item results are read by a
 subprocess of this script under --v2-env (KVT_CACHE_ROOT / KVT_REASON_ROOT / KVT_MAPPER_ROOT / KVT_RUNCONFIG_ROOT ...;
@@ -496,6 +501,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ft-caption", default=FT_CAPTION, help="caption line of the A + FT (task) bars")
     ap.add_argument("--deveval-scorer", default="deveval-score-v2-clean", help="required DevEval scorer key")
     ap.add_argument("--no-validate", action="store_true")
+    ap.add_argument("--kvlingo-only", action=argparse.BooleanOptionalAction, default=True,
+                    help="map-method bars: KVLingo only (generic / generic v2 + task); ridge and HeteroFold hidden")
     ap.add_argument("--v2-name", default=None, help="generic v2: replaces the KVLingo generic bar ('generic v2 (NAME)')")
     ap.add_argument("--v2-off", default=None, help="generic v2: cfg of its evaluate-benchmark rows (rc-<hash>)")
     ap.add_argument("--v2-on", default=None, help="generic v2: kvt.reason arm cfg (file:<name> or rc-<hash>)")
@@ -538,6 +545,8 @@ def main(argv: list[str] | None = None) -> int:
     X = a.extra_native if a.extra_native not in ("", A, B) else None
     if X:
         collect_extra_native(d, a.pair, X)
+
+    shown = tuple((m, c) for m, c in METHODS if not a.kvlingo_only or m == "KVLingo")  # drawn map methods
 
     def card(method: str, key: str) -> dict:
         return d.get(f"{a.pair}/card/{method.lower()}/{key}", {})
@@ -585,9 +594,9 @@ def main(argv: list[str] | None = None) -> int:
             task = TASK_OF.get(bench)
             bars = [("native", None, f"{A} native", "white", 1.0)]
             bars += [("generic", m, f"generic v2 ({a.v2_name})" if (v2 is not None and m == "KVLingo")
-                      else f"{m} generic", c, 1.0) for m, c in METHODS]
+                      else f"{m} generic", c, 1.0) for m, c in shown]
             if task:
-                bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in METHODS]
+                bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in shown]
             if regime in ("on", "gen"):  # A + FT (task) arms of this benchmark in the cfg JSON (scored or pending)
                 fm = ft_methods(e)
                 bars += [("ft", m, f"A + {m} (task)", ft_color(m), TASK_ALPHA) for m in fm]  # task-trained: translucent
@@ -690,7 +699,14 @@ def main(argv: list[str] | None = None) -> int:
     s2 = card("kvlingo", "generic").get("stage2_seen") or card("heterofold", "generic").get("stage2_seen")
     fig.suptitle(f"{A}→{B} KV-cache transfer: accuracy per benchmark (A = {A} alone, B = {B} alone)",
                  fontsize=14, y=0.995)
-    if v2 is None:
+    if a.kvlingo_only:
+        gk = ("" if v2 is not None else
+              f"Generic KVLingo: FineWeb-Edu — stage 1: {gen.get('stage1_docs', 200)} train docs × 32,768 tokens "
+              f"(+32 selection docs); stage 2: up to 1,280 train docs × 1,024 tokens (+100 held-out)"
+              f"{f'; used {s2}' if s2 else ''}.   ")
+        sub = (f"{gk}Map bars: KVLingo only (ridge / HeteroFold hidden).   Reasoning-on n = questions scored (common "
+               f"prefix of all arms); task-specific maps are trained on each benchmark's own training split.")
+    elif v2 is None:
         sub = (f"Generic maps: FineWeb-Edu — stage 1: {gen.get('stage1_docs', 200)} train docs × 32,768 tokens "
                f"(+32 selection docs); stage 2 (HeteroFold, KVLingo): up to 1,280 train docs × 1,024 tokens "
                f"(+100 held-out){f'; KVLingo used {s2}' if s2 else ''}.   Reasoning-on n = questions scored so far "
@@ -715,9 +731,9 @@ def main(argv: list[str] | None = None) -> int:
              bbox=dict(boxstyle="round,pad=0.5", facecolor="white", edgecolor="#444444", linewidth=1.2))
     handles = [Patch(facecolor="white", edgecolor="black", label=f"{A} native")]
     handles += [Patch(facecolor=c, edgecolor="black", label=(f"KVLingo generic v2 ({a.v2_name})" if (
-        v2 is not None and m == "KVLingo") else f"{m} (generic)")) for m, c in METHODS]
+        v2 is not None and m == "KVLingo") else f"{m} (generic)")) for m, c in shown]
     handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
-                for m, c in METHODS]
+                for m, c in shown]
     handles += [Patch(facecolor=ft_color(m), alpha=TASK_ALPHA, edgecolor="black",
                       label=f"A + {m} (task, val-selected)")
                 for m in sorted(ft_seen, key=lambda m: (FT_ORDER.index(m) if m in FT_ORDER else 99, m))]
