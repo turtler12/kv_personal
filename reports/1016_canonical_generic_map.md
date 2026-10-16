@@ -68,10 +68,35 @@ Qwen3-8B cache, and Qwen3-8B reads the question and decodes as usual. No eval da
 | DevEval 500 (code, ~450-token outputs) | .324 | .274 | +.050 [+.014, +.084] | **beats 1.7B** (ties the DevEval task map .306) |
 | ZebraLogic, 274 fresh puzzles (5–8k-token reasoning) | .547 | .609 | −.062 [−.128, +.007] | tie, leaning toward a loss |
 | ZebraLogic 200 (eval items) | .510 | .595 | −.085 [−.155, −.015] | loses |
-| every other eval in `plots/1013_p1_accuracy.png` | pending | | | the all-eval run is finishing; table in §10 when done |
 
-Old generic (1013) on the same: DevEval .218, ZebraLogic 200 .185. G4 (the same recipe with a 50% logic stage 2) beat 1.7B on
-QuALITY-think (+.090) and QuALITY letters (+.115). G2n8's numbers there come with the all-eval run.
+**Every eval in `plots/1013_p1_accuracy.png`** (the plot's own items, prompts, thinking flags, budgets and scorers;
+`tools/plot_1013_p1.py --v2-name G2n8`; clustered 95% CIs as the plot; * = CI of G2n8 − 1.7B excludes 0):
+
+| eval | n (clusters) | 1.7B | 8B | old generic (1013) | **G2n8** | task map | G2n8 − 1.7B | verdict |
+|---|---|---|---|---|---|---|---|---|
+| HellaSwag, reasoning off | 500 (500) | .594 | .744 | .684 | .678 | — | +.084 [+.052, +.116]* | beats |
+| PIQA, off | 500 (500) | .734 | .790 | .776 | .768 | — | +.034 [+.004, +.064]* | beats |
+| ARC-C, off | 500 (500) | .382 | .552 | .478 | .450 | — | +.068 [+.030, +.108]* | beats |
+| QuALITY, off | 500 (50) | .552 | .768 | .594 | .622 | — | +.070 [+.026, +.114]* | beats |
+| ContractNLI, off | 500 (50) | .478 | .636 | .632 | .692 | — | +.214 [+.166, +.264]* | beats |
+| BAMBOO, off | 84 (22) | .679 | .869 | .774 | .821 | — | +.143 [+.070, +.224]* | beats |
+| LongHealth, off | 200 (10) | .675 | .815 | .540 | .675 | — | +.000 [−.055, +.055] | tie |
+| LongBench v2, off | 97 (96) | .258 | .443 | .330 | .412 | — | +.155 [+.040, +.276]* | beats |
+| ZebraLogic, reasoning on | 200 (200) | .595 | .790 | .185 | .510 | .790 | −.085 [−.155, −.015]* | loses (fresh 274: tie, −.062) |
+| QuALITY, on | 500 (50) | .638 | .838 | .630 | .692 | .720 | +.054 [+.014, +.094]* | beats |
+| ContractNLI, on | 500 (50) | .628 | .758 | .672 | .740 | .740 | +.112 [+.068, +.158]* | beats |
+| BAMBOO, on | 84 (22) | .798 | .893 | .845 | .833 | .881 | +.036 [−.049, +.127] | tie |
+| LongHealth, on | 200 (10) | .775 | .870 | .520 | .820 | .780 | +.045 [−.010, +.100] | tie |
+| LongBench v2, on | 97 (96) | .206 | .454 | .299 | .371 | .330 | +.165 [+.052, +.276]* | beats |
+| DevEval, generation | 500 (76 repos) | .274 | .380 | — | .324 | .306 | +.050 [+.014, +.084]* | beats |
+| QMSum, generation (judge) | 274 (34 meetings) | .322 | .395 | .272 | .334 | .344 | +.012 [−.016, +.038] | tie |
+
+**G2n8 beats 1.7B on 11 of 16 evals, ties on 4 (LongHealth off / on, BAMBOO-think, QMSum) and loses on 1 (ZebraLogic,
+which is a tie on fresh puzzles).** It is above the old 1013 generic map on 12 of 15 (not HellaSwag / PIQA / ARC-C,
+where both are close) and matches or beats the per-task maps on ContractNLI-think, LongHealth-think, LongBench v2-think
+and DevEval. Run notes: the old generic has no DevEval v2-clean score in the store ("—"); natives were recomputed
+locally for a check and match the plot's natives exactly; the plot is `/workspace/lambda_OT/kvt/plots/1013_p1_accuracy.png`
+(the generic bar replaced by "generic v2 (G2n8)").
 
 ## 3. Why each choice (evidence; one knob per contrast unless noted)
 
@@ -168,6 +193,7 @@ QuALITY-think (+.090) and QuALITY letters (+.115). G2n8's numbers there come wit
 - **Open one-knob arms:**
   - ν 12 (the validation-preferred band at this data size);
   - full-map training (G2n8-full).
-- **LongHealth:** every generic map so far lost to 1.7B there. Check the all-eval table.
+- **LongHealth:** the old generic map lost to 1.7B there (.540 / .520 vs .675 / .775); G2n8 ties it (off +.000 [−.055,
+  +.055], on +.045 [−.010, +.100]). Still below 8B (.815 / .870). Also ties: BAMBOO-think (+.036) and QMSum (+.012).
 - **Statistics:** single fit seed (G4's seed-1 refit reproduced its proxies). Natives and the 1013 maps were evaluated on
   H100, the v2 maps on H200 (declared).
