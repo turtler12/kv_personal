@@ -1,0 +1,84 @@
+{
+ "bench": "qmsum",
+ "pair": "1.7B-8B",
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "latency": null,
+ "ref": "A (1.7B)",
+ "top": "B (8B)",
+ "transfer": "T",
+ "arms": [
+  {
+   "label": "A (1.7B)",
+   "fits": [
+    {
+     "arm": "A"
+    }
+   ]
+  },
+  {
+   "label": "B (8B)",
+   "fits": [
+    {
+     "arm": "B"
+    }
+   ]
+  },
+  {
+   "label": "T",
+   "fits": [
+    {
+     "arm": "A->B@rc-4b3e9ddea946"
+    }
+   ]
+  },
+  {
+   "label": "F-KD (lr5e-06 repo-CV; ep3 val-selected)",
+   "fits": [
+    {
+     "arm": "A@sft:q_fkdf_lr5e-06_s0-ep3"
+    }
+   ]
+  },
+  {
+   "label": "F1 (lr1e-05 repo-CV; ep3 val-selected)",
+   "fits": [
+    {
+     "arm": "A@sft:q_f1_lr1e-05_s0-ep3"
+    }
+   ]
+  },
+  {
+   "label": "F-KD lr1e-05 ep1 (old lr; val-selected)",
+   "fits": [
+    {
+     "arm": "A@sft:q_fkd_lr1e-05_s0-ep1"
+    }
+   ]
+  },
+  {
+   "label": "F1 lr5e-06 ep3 (old lr; val-selected)",
+   "fits": [
+    {
+     "arm": "A@sft:q_f1_lr5e-06_s0-ep3"
+    }
+   ]
+  }
+ ],
+ "families": {},
+ "ni_pairs": [
+  [
+   "F-KD (lr5e-06 repo-CV; ep3 val-selected)",
+   "T"
+  ],
+  [
+   "F1 (lr1e-05 repo-CV; ep3 val-selected)",
+   "T"
+  ]
+ ],
+ "strata": null
+}
