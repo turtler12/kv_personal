@@ -917,6 +917,16 @@ the predictive directions. Ridge on the top-variance subspace is not reduced-ran
 items (−.015 [−.085, .055]) and on 274 fresh, never-touched puzzles (pre-registered: −.058 [−.120, +.011], a tie
 leaning toward a loss). Every generic map before this round lost clearly on both.
 
+**Per-benchmark verdict for the best single generic map (G4; G2n8 is equivalent on every confirmation run), paired
+clustered 95% CIs vs 1.7B native:**
+
+| benchmark (output length) | G4 | 1.7B | Δ | verdict |
+|---|---|---|---|---|
+| DevEval 500, pass@1 (code, ~450 tokens) | .336 | .274 | **+.062 [+.020, +.097]**; selection-free 400: +.068 [+.027, +.108] | **beats 1.7B** |
+| ZebraLogic, 274 fresh puzzles (reasoning, 5–8k tokens) | .551 | .609 | −.058 [−.120, +.011] | **tie, leaning toward a loss** |
+| ZebraLogic, 200 eval items (used for screening) | .580 | .595 | −.015 [−.085, +.055] | tie |
+| QuALITY letters, 200 (1 token, reasoning off) | .685 | .570 | **+.115 [+.040, +.195]** | **beats 1.7B** (short-output win kept) |
+
 | map (generic unless noted) | DevEval 500 pass@1 (Δ vs 1.7B) | ZebraLogic 200 acc (Δ vs 1.7B) | late drift | apply cost |
 |---|---|---|---|---|
 | 1.7B native | .274 | .595 | — | — |
