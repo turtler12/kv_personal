@@ -9,8 +9,10 @@ long context reasoning off | long context reasoning on | generation reasoning of
 recall; per-item scores of tools/gen_analyze.py, same clustered bootstrap; the 8B without context (Bq) as a dashed
 dark-grey line; groups without scored results are skipped). Bars per group, left to right: A native (white),
 ridge / HeteroFold / KVLingo generic (blue / orange / green), the same three task-specific maps where they exist
-(same hue, lighter), then on thinking-on and generation groups whose cfg JSON has them the matched A + LoRA (task) arms
-(A fine-tuned on the same traces / responses, generating alone; LoRA r3 pink, r32 purple), an extra native model
+(same hue, lighter), then on thinking-on and generation groups whose cfg JSON has them the 1015 A + FT (task) arms
+(the 1.7B fully fine-tuned on the task, kvt/sft_small.py, generating alone; cfg "sft:<checkpoint>": "FT distill-8B"
+= CE + KL to the 8B on the 8B's finished responses, pink; "FT gold" = CE on gold answers, purple; translucent like the
+task maps; LongBench v2 hatched: tiny training set), an extra native model
 (--extra-native, default 4B: grey, scored alone with the identical protocol / items / seed as B's native), B native
 (black). Arms
 named in the cfg JSON without scored results show "pending". All bars outlined. A light grey line across each group = pure-guessing
@@ -54,25 +56,29 @@ BQ_COLOR = "#404040"  # generation groups: the decode model without context (Bq)
 SHORT_OUT_BG, LONG_OUT_BG = "#e8f5e9", "#fdecea"  # background: short output (reasoning off) / long (reasoning on, gen)
 METHODS = (("ridge", "#1f77b4"), ("HeteroFold", "#ff7f0e"), ("KVLingo", "#2ca02c"))
 TASK_ALPHA = 0.38
-LORA_COLORS = {3: "#e377c2", 32: "#9467bd"}  # A + LoRA (task): r3 pink, r32 purple
-LORA_FALLBACK = "#ddd0ea"
+FT_COLORS = {"FT distill-8B": "#e377c2", "FT gold": "#9467bd"}  # A + FT (task): distill pink, gold purple
+FT_ORDER = tuple(FT_COLORS)
+FT_FALLBACK = "#ddd0ea"
+FT_HATCH = {"longbench2_28k_think": "//"}  # FT on a tiny training set (13 items): hatched + labelled
+FT_CAPTION = ("A + FT = the 1.7B fully fine-tuned on the task's train split, generating alone: lr fixed from DevEval "
+              "repo-CV, applied unchanged; epoch by each bench's val. FT ids = the map's train ids minus unfinished 8B "
+              "responses (DevEval 12/454, QMSum 0, thinking-on: per bench).")
 EXTRA_NATIVE_COLOR = "#9e9e9e"  # a third native model (default Qwen3-4B), solid: native, not task-specific
 
 
-def lora_methods(e: dict) -> list[str]:
-    """'LoRA r<k>' arms present in a thinking-on / generation result (scored rows or pending entries), by rank."""
-    import re
-
-    found = {r["method"] for r in e.get("rows", []) if r.get("kind") == "lora"}
+def ft_methods(e: dict) -> list[str]:
+    """A + FT (task) arms (kind "ft", arm A@sft:<name>) present in a thinking-on / generation result (scored rows or
+    pending entries), distill first. LoRA arms are no longer drawn (2026-10-16)."""
+    found = {r["method"] for r in e.get("rows", []) if r.get("kind") == "ft"}
     for pe in e.get("pending", []):
-        m = re.search(r"LoRA r(\d+)", pe.get("label", "")) if pe.get("arm", "").startswith("A@lora:") else None
-        if m:
-            found.add(f"LoRA r{m.group(1)}")
-    return sorted(found, key=lambda m: int(m.split("r")[-1]))
+        lab = pe.get("label", "")
+        if pe.get("arm", "").startswith("A@sft:") and lab.startswith("A + ") and lab.endswith(" (task)"):
+            found.add(lab[len("A + "):-len(" (task)")])
+    return sorted(found, key=lambda m: (FT_ORDER.index(m) if m in FT_ORDER else 99, m))
 
 
-def lora_color(method: str) -> str:
-    return LORA_COLORS.get(int(method.split("r")[-1]), LORA_FALLBACK)
+def ft_color(method: str) -> str:
+    return FT_COLORS.get(method, FT_FALLBACK)
 
 
 def pretty(bench: str) -> str:
@@ -171,6 +177,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--examples", type=int, default=None, help="thinking on: first N items (default: common prefix)")
     ap.add_argument("--extra-native", default="4B", help="a third native model drawn left of B native ('' = none)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--ft-caption", default=FT_CAPTION, help="caption line of the A + FT (task) bars")
     a = ap.parse_args(argv)
     d = collect(json.loads(Path(a.cfgs).read_text()), a.pair, a.examples)
     from chance_levels import chance
@@ -211,7 +218,8 @@ def main(argv: list[str] | None = None) -> int:
 
     fig, ax = plt.subplots(figsize=(34, 8.5))
     x, ticks, ticklabels, group_mid, seps, super_spans = 0.0, [], [], [], [], []
-    lora_seen: set[str] = set()
+    ft_seen: set[str] = set()
+    hatched_seen = False
     bq_drawn = False
     w, gap = 0.82, 1.6
     for si, (sname, regime, benches) in enumerate(SUPER):
@@ -226,10 +234,10 @@ def main(argv: list[str] | None = None) -> int:
             bars += [("generic", m, f"{m} generic", c, 1.0) for m, c in METHODS]
             if task:
                 bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in METHODS]
-            if regime in ("on", "gen"):  # A + LoRA (task) arms of this benchmark in the cfg JSON (scored or pending)
-                lm = lora_methods(e)
-                bars += [("lora", m, f"A + {m} (task)", lora_color(m), TASK_ALPHA) for m in lm]  # task-trained: translucent
-                lora_seen.update(lm)
+            if regime in ("on", "gen"):  # A + FT (task) arms of this benchmark in the cfg JSON (scored or pending)
+                fm = ft_methods(e)
+                bars += [("ft", m, f"A + {m} (task)", ft_color(m), TASK_ALPHA) for m in fm]  # task-trained: translucent
+                ft_seen.update(fm)
             if X:
                 bars += [("extra", X, f"{X} native", EXTRA_NATIVE_COLOR, 1.0)]
             bars += [("native", "B", f"{B} native", "black", 1.0)]
@@ -250,18 +258,24 @@ def main(argv: list[str] | None = None) -> int:
                     if n and acc.get("n") and acc["n"] < n:  # this arm has fewer scored questions (e.g. screen only)
                         lab = f"{lab} (n={acc['n']})"
                         short_n.add(acc["n"])
+                    hatch = FT_HATCH.get(bench) if kind == "ft" else None
+                    if hatch:
+                        lab = f"{lab} [tiny train]"
+                        hatched_seen = True
                     ax.bar(x, acc["est"], width=w, color=color, alpha=alpha, edgecolor="black", linewidth=0.8,
                            zorder=3)
                     if alpha < 1:  # keep the outline fully opaque on the lighter task bars
-                        ax.bar(x, acc["est"], width=w, fill=False, edgecolor="black", linewidth=0.8, zorder=4)
+                        ax.bar(x, acc["est"], width=w, fill=False, edgecolor="black", linewidth=0.8, zorder=4,
+                               hatch=hatch)
                     ax.errorbar(x, acc["est"], yerr=[[acc["est"] - acc["lo"]], [acc["hi"] - acc["est"]]],
                                 fmt="none", ecolor="black", elinewidth=1.0, capsize=2.5, zorder=5)
+                    oc = r.get("outcomes_after")
                     print(f"{bench:28s} {lab:20s} acc={acc['est']:.3f} [{acc['lo']:.3f}, {acc['hi']:.3f}] "
-                          f"n={acc.get('n')} clusters={acc.get('clusters')}")
+                          f"n={acc.get('n')} clusters={acc.get('clusters')}"
+                          + (f" outcomes={oc}" if kind == "ft" and oc else "") + (f" arm={r.get('arm')}" if kind == "ft"
+                                                                                  else ""))
                 else:
-                    pend = next((pe["status"] for pe in e.get("pending", []) if kind == "lora"
-                                 and pe.get("label") == f"A + {m} (task)"), "")
-                    txt = "step 0 = A" if pend.startswith("selected step 0") else "pending"
+                    txt = "pending"
                     ax.text(x, 0.01, txt, rotation=90, fontsize=6, ha="center", va="bottom", color="#777777")
                 ticks.append(x)
                 ticklabels.append(lab)
@@ -327,6 +341,8 @@ def main(argv: list[str] | None = None) -> int:
            f"(+100 held-out){f'; KVLingo used {s2}' if s2 else ''}.   Reasoning-on n = questions scored so far "
            f"(common prefix of all arms); task-specific maps are trained on each benchmark's own training split.")
     fig.text(0.43, 0.955, sub, ha="center", fontsize=9.5, color="#333333")  # left of the rule box
+    if ft_seen:
+        fig.text(0.43, 0.94, a.ft_caption, ha="center", fontsize=9.5, color="#333333")
     fig.text(0.995, 0.995, "translucent = task specific, solid = generic\n"
              "green background = short output, red background = long output",
              ha="right", va="top", fontsize=13, fontweight="bold", linespacing=1.5,
@@ -335,9 +351,11 @@ def main(argv: list[str] | None = None) -> int:
     handles += [Patch(facecolor=c, edgecolor="black", label=f"{m} (generic)") for m, c in METHODS]
     handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
                 for m, c in METHODS]
-    handles += [Patch(facecolor=lora_color(m), alpha=TASK_ALPHA, edgecolor="black",
-                      label=f"{A} + {m} (task traces; {A} alone)")
-                for m in sorted(lora_seen, key=lambda m: int(m.split("r")[-1]))]
+    handles += [Patch(facecolor=ft_color(m), alpha=TASK_ALPHA, edgecolor="black",
+                      label=f"A + {m} (task, val-selected)")
+                for m in sorted(ft_seen, key=lambda m: (FT_ORDER.index(m) if m in FT_ORDER else 99, m))]
+    if hatched_seen:
+        handles += [Patch(facecolor="white", hatch="//", edgecolor="black", label="FT on a tiny train set (LongBench v2)")]
     if X:
         handles += [Patch(facecolor=EXTRA_NATIVE_COLOR, edgecolor="black", label=f"{X} native")]
     handles += [Patch(facecolor="black", edgecolor="black", label=f"{B} native")]
@@ -348,7 +366,8 @@ def main(argv: list[str] | None = None) -> int:
         handles += [Line2D([0], [0], color=BQ_COLOR, linestyle="--", linewidth=1.8, label=f"{B} without context")]
     handles += [Patch(facecolor=SHORT_OUT_BG, edgecolor="none", label="short output (reasoning off)"),
                 Patch(facecolor=LONG_OUT_BG, edgecolor="none", label="long output (reasoning on, code, summary)")]
-    fig.legend(handles=handles, ncol=min(len(handles), 11), loc="upper center", bbox_to_anchor=(0.5, 0.94), frameon=False, fontsize=9.5)
+    fig.legend(handles=handles, ncol=min(len(handles), 11), loc="upper center",
+               bbox_to_anchor=(0.5, 0.925 if ft_seen else 0.94), frameon=False, fontsize=9.5)
     fig.subplots_adjust(left=0.035, right=0.995, top=0.84, bottom=0.30)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out, dpi=130)

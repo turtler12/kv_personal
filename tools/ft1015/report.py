@@ -353,7 +353,11 @@ def plot(rows: list[dict], path: str, title: str, style: dict) -> None:
 
 
 def cv(a: argparse.Namespace) -> int:
-    """CV selection table: pass@1 per (lr, epoch) pooled over the folds' held-out items x seeds."""
+    """CV selection table: pass@1 per (lr, epoch) pooled over the folds' held-out items x seeds (every fold's held-out
+    items must all be scored, else the point counts as missing). Rule: argmax of the pooled score; exact ties -> lower
+    lr, then earlier epoch."""
+    from kvt.sft_small import cv_items
+
     res = {}
     for lr in a.lrs:
         for ep in range(1, a.epochs + 1):
@@ -364,14 +368,15 @@ def cv(a: argparse.Namespace) -> int:
                 fv = []
                 for s in a.seeds:
                     rows = fit_rows(bench, a.pair, arm, s, a.first_max_new)
-                    if rows is None:
+                    want = [it.id for it in cv_items(a.bench, f)]
+                    if rows is None or any(i not in rows for i in want):
                         missing.append(f"f{f}s{s}")
                         continue
-                    fv += [r["score"] for r in rows.values()]
+                    fv += [rows[i]["score"] for i in want]
                 vals += fv
                 per_fold.append(float(np.mean(fv)) if fv else float("nan"))
             res[(lr, ep)] = (float(np.mean(vals)) if vals else float("nan"), len(vals), missing, per_fold)
-    best = max((k for k, v in res.items() if not v[2]), key=lambda k: res[k][0], default=None)
+    best = max((k for k, v in res.items() if not v[2]), key=lambda k: (res[k][0], -float(k[0]), -k[1]), default=None)
     refs = {}  # the same held-out items: native A (deveval_cv<f>) and the 8B's samples (task train / val benches)
     b8 = {}
     for split in ("train", "val"):

@@ -327,18 +327,21 @@ def load_bench(bench: str) -> Any:
 # ------------------------------------------------------------------------------------------------------ map specs
 @dataclass(frozen=True)
 class MapSpec:
-    method: str  # ridge | HeteroFold | KVLingo (or any other label) | "LoRA r<rank>" (kind "lora")
-    kind: str  # "generic" | "task" | "lora" (A + a LoRA trained on the task's traces; A generates alone)
-    cfg: str  # rc-<hash> / legacy id / file:<name> | lora:<name>
+    method: str  # ridge | HeteroFold | KVLingo (or any other label) | "LoRA r<rank>" (kind "lora") | FT label (kind "ft")
+    kind: str  # "generic" | "task" | "lora" (A + a LoRA trained on the task's traces; A generates alone) | "ft" (A fully
+    #            fine-tuned on the task, kvt/sft_small.py; A generates alone)
+    cfg: str  # rc-<hash> / legacy id / file:<name> | lora:<name> | sft:<checkpoint name>
 
     @property
     def label(self) -> str:
-        return f"A + {self.method} (task)" if self.kind == "lora" else f"{self.method} {self.kind}"
+        return f"A + {self.method} (task)" if self.kind in ("lora", "ft") else f"{self.method} {self.kind}"
 
     @property
     def arm(self) -> str:
         if self.cfg.startswith("lora:"):
             return f"A@lora:{self.cfg[len('lora:'):]}"
+        if self.cfg.startswith("sft:"):
+            return f"A@sft:{self.cfg[len('sft:'):]}"
         return f"A->B@{self.cfg}"
 
 
@@ -363,14 +366,15 @@ def maps_from_cfgs(cfgs: dict, pair: str, bench: str | None) -> list[MapSpec]:
             if not cfg:
                 continue
             is_lora = cfg.startswith("lora:")
+            is_ft = cfg.startswith("sft:")  # 1015: A + full fine-tune (task) arm A@sft:<name>
             if kind == "generic":
-                if is_lora:
-                    raise ValueError(f"{method}: a LoRA arm is task-specific (task:<key>), not generic")
+                if is_lora or is_ft:
+                    raise ValueError(f"{method}: a LoRA / FT arm is task-specific (task:<key>), not generic")
                 out.append(MapSpec(m, "generic", cfg))
             elif kind.startswith("task") and bench is not None and short_bench(kind) == short_bench(bench):
-                out.append(MapSpec(m, "lora" if is_lora else "task", cfg))
+                out.append(MapSpec(m, "lora" if is_lora else "ft" if is_ft else "task", cfg))
     order = {m: i for i, m in enumerate(METHODS)}
-    kinds = {"generic": 0, "task": 1, "lora": 2}
+    kinds = {"generic": 0, "task": 1, "lora": 2, "ft": 3}
     return sorted(out, key=lambda s: (kinds.get(s.kind, 3), order.get(s.method, 99), lora_rank(s.method), s.method))
 
 

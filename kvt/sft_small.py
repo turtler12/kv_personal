@@ -237,7 +237,7 @@ def build_8b_filt(bench: str, split: str, seeds: tuple[int, ...] = SAMPLE_SEEDS)
     return p
 
 
-def build_8b_think(bench: str, split: str, root: str | None = None) -> Path:
+def build_8b_think(bench: str, split: str, root: str | None = None, partial: bool = False) -> Path:
     """Target file of the 8B's full thinking-on responses (module doc) from the seed-0 result files of
     ``<bench>_task_<split>`` under ``root`` (a LOCAL kvt.reason root, KVT_REASON_ROOT of the generation job; default the
     current one). Every row keeps its ``gen_ids``; the header counts finished / out-of-budget / looped."""
@@ -259,6 +259,8 @@ def build_8b_think(bench: str, split: str, root: str | None = None) -> Path:
     retry = read_results(f.retry) if f.retry is not None else {}
     merged = merge_retry(first, retry)
     items = task_items(bench, split)
+    if partial:  # smoke only: the items generated so far (header marks it)
+        items = [it for it in items if it.id in merged]
     miss = [it.id for it in items if it.id not in merged]
     if miss:
         raise SystemExit(f"{rb}: {len(miss)} items without a response, e.g. {miss[:3]}")
@@ -279,7 +281,7 @@ def build_8b_think(bench: str, split: str, root: str | None = None) -> Path:
                                                                                if "gen_ids" in r else {}))
     p = target_path(bench, split, "8b_think")
     hdr = {"settings": {"targets": "8b_think", "bench": rb, "seed": 0, "first_max_new": THINK_FIRST,
-                        "retry_max_new": THINK_RETRY, "thinking": True},
+                        "retry_max_new": THINK_RETRY, "thinking": True, "partial": partial},
            "files": [str(f.first), str(f.retry) if f.retry else None], "stats": stats, "task_digest": task_digest(bench),
            "built": time.strftime("%Y-%m-%d %H:%M:%S")}
     _write_targets(p, hdr, rows)
@@ -772,6 +774,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("bench")
     t.add_argument("kind", choices=("gold", "8b_filt", "8b_think"))
     t.add_argument("--root", default=None, help="8b_think: the kvt.reason root holding the 8B samples (local)")
+    t.add_argument("--partial", action="store_true", help="8b_think smoke: only the items generated so far")
     t.add_argument("--splits", nargs="+", default=["train", "val"])
     g = sub.add_parser("check-gold")
     g.add_argument("bench")
@@ -816,7 +819,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "targets":
         for s in a.splits:
             if a.kind == "8b_think":
-                build_8b_think(a.bench, s, a.root)
+                build_8b_think(a.bench, s, a.root, a.partial)
             else:
                 (build_gold if a.kind == "gold" else build_8b_filt)(a.bench, s)
         return 0
