@@ -70,6 +70,9 @@ CORPORA = {
     "generic-selfstudy": {"repo": "kvt.generic_data", "rev": "41ee9cde6b78c5468a61a9105e921114232ca6cd743aa39f24a82299dca69cb4",
                           "files": (), "format": "selfstudy",
                           "sampling": "local"},
+    # the logic-heavy variant (arm G4): half Knights-and-Knaves / FLD logic rows (kvt.generic_data.build_selfstudy_logic)
+    "generic-selfstudy-logic": {"repo": "kvt.generic_data", "rev": "unbuilt", "files": (), "format": "selfstudy",
+                                "sampling": "local"},
 }
 
 
@@ -82,7 +85,7 @@ def selfstudy_rows(name: str, n: int, max_prefix: int | None) -> list[dict]:
     """The first ``n`` rows of the local self-study corpus, checked against its pinned sha256 and the prompt cap."""
     from .generic_data import selfstudy_path
 
-    path = selfstudy_path()
+    path = selfstudy_path(name)
     if not path.exists():
         raise FileNotFoundError(f"{path} missing: build it with `python -m kvt.generic_data selfstudy` (or set "
                                 "KVT_SELFSTUDY_DIR)")

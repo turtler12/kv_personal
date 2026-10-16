@@ -143,6 +143,13 @@ PINS = {
     "fld": Pin("hitachi-nlp/FLD.v2", "7ead9a0429604efb473e96d4dc279bc3453ce995",
                ("data/train-00000-of-00001-81d338afabf39c32.parquet",), "not stated on the card"),
 }
+# Logic variant (generic-selfstudy-logic): EVERY Knights-and-Knaves file of the pinned revision (train + test, 2-8
+# people); FLD.v2 as in PINS["fld"].
+KK_ALL = Pin("K-and-K/knights-and-knaves", "2f68547989981b1af37cb3dde5fdefa847aa8619",
+             tuple(f"train/people{n}_num{200 if n == 2 else 1000}.jsonl" for n in range(2, 9))
+             + tuple(f"test/people{n}_num100.jsonl" for n in range(2, 9)), "cc-by-nc-sa-4.0")
+LOGIC_NAME = "generic-selfstudy-logic"
+LOGIC_PATTERN = ("logic", "code", "logic", "dialogue", "logic", "web", "logic", "chat")
 WEB_POOL = "rows250k-2250k"
 WEB_SHA = "a3eac51c51cb150cd0e5dbda98521d1fee5447017b9d369ff7f3fce965f608c3"
 AM_S0 = ("am-qwen3-reasoning-r49844817-resp1024-pre8192-s0-dc2.jsonl", "am-qwen3-chat-r49844817-resp1024-pre8192-s0-dc2.jsonl")
@@ -192,8 +199,8 @@ def selfstudy_dir() -> Path:
     return Path(os.environ.get("KVT_SELFSTUDY_DIR", str(root())))
 
 
-def selfstudy_path() -> Path:
-    return selfstudy_dir() / f"{SELFSTUDY_NAME}-{VERSION}.jsonl"
+def selfstudy_path(name: str = SELFSTUDY_NAME) -> Path:
+    return selfstudy_dir() / f"{name}-{VERSION}.jsonl"
 
 
 def _h(*parts: str) -> str:
@@ -991,6 +998,108 @@ def build_selfstudy(n: int = 1_380, n_heldout: int = 100, *, procs: int = 32, lo
     return meta
 
 
+# ---------------------------------------------------------------------------------------------- G4: logic variant
+def _kk_units(files: tuple[str, ...]) -> list[Unit]:
+    out = []
+    for f in files:
+        for i, line in enumerate((pin_dir("kk") / f).open(encoding="utf-8")):
+            r = json.loads(line)
+            uid = f"kk:{Path(f).stem}:{i}" if f.startswith("train/") else f"kk:test-{Path(f).stem}:{i}"
+            out.append(Unit(uid, "logic", "kk", uid, r["quiz"].strip(), {"problem": r["quiz"].strip()}))
+    return out
+
+
+def build_selfstudy_logic(n: int = 1_380, n_heldout: int = 100, log: Any = print) -> dict[str, Any]:
+    """``generic-selfstudy-logic`` v1: the self-study corpus with HALF its rows constraint / state-tracking LOGIC
+    (thinking ON): Knights-and-Knaves (every train + test file, 2-8 people) and FLD.v2 deduction, alternating; the
+    other half = generic-selfstudy v1's code / dialogue / web / chat rows (the first rows of each family, v1 order).
+    Logic units come from the 'selfstudy' side of the group hash split only (never a G1-pool or stream unit), minus
+    GRID-regex matches and any unit sharing a word 13-gram with ZebraLogic (STRICT). Row order: the pattern
+    LOGIC_PATTERN (logic, code, logic, dialogue, logic, web, logic, chat) for the first 8 * floor(n / 8) rows, then
+    logic rows -> 1,380 rows = 692 logic + 172 per generic family; the 100 held-out rows (first) = 50 logic + 13
+    code + 13 dialogue + 12 web + 12 chat."""
+    from .domain import ngram_hashes
+    from .reasoning_corpus import HEAD, selfstudy_rows
+    from .registry import load_tokenizer
+
+    t0 = time.time()
+    v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)  # pinned sha256
+    n_cyc = n // len(LOGIC_PATTERN) * len(LOGIC_PATTERN)
+    need = Counter(LOGIC_PATTERN[i % len(LOGIC_PATTERN)] for i in range(n_cyc))
+    need["logic"] += n - n_cyc
+    gen = {f: [r for r in v1 if r["family"] == f][: need[f]] for f in ("code", "dialogue", "web", "chat")}
+    zeb: set[int] = set()
+    for _, t in decontam_texts()["zebralogic"]:
+        zeb.update(ngram_hashes(t))
+    fld = [u for u in _puzzle_units()["fld"]]
+    kk = _order(_kk_units(KK_ALL.files))
+    stats = Counter()
+    tok = load_tokenizer("8B")
+    src_units = {}
+    for name, us in (("kk", kk), ("fld", fld)):
+        keep = []
+        for u in us:
+            if side_of(u.group) != "selfstudy":
+                continue
+            if GRID.search(u.text):
+                stats[f"{name}_grid"] += 1
+                continue
+            if ngram_hashes(u.meta["problem"]) & zeb:
+                stats[f"{name}_zebralogic"] += 1
+                continue
+            keep.append(u)
+        src_units[name] = keep
+    logic, it, j = [], {k: iter(v) for k, v in src_units.items()}, 0
+    while len(logic) < need["logic"]:
+        s_ = ("kk", "fld")[j % 2]
+        j += 1
+        u = next(it[s_])
+        prefix = HEAD + u.meta["problem"] + "\n\nSolve the problem step by step."
+        logic.append({"id": f"logic:{u.uid}#0", "family": "logic", "category": "logic", "source": s_,
+                      "parts": [u.uid], "template": "solve", "thinking": True, "prefix": prefix, "response": "",
+                      "prefix_tokens": len(tok.encode(prefix, add_special_tokens=False)),
+                      "context_tokens": len(tok.encode(u.meta["problem"], add_special_tokens=False)),
+                      "response_tokens": 0})
+    per = {**gen, "logic": logic}
+    pos, rows = Counter(), []
+    for i in range(n):
+        f = LOGIC_PATTERN[i % len(LOGIC_PATTERN)] if i < n_cyc else "logic"
+        rows.append(per[f][pos[f]])
+        pos[f] += 1
+    path = selfstudy_path(LOGIC_NAME)
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(payload)
+    os.replace(tmp, path)
+    kk_sizes = Counter(re.search(r"people(\d+)", r["parts"][0]).group(1) for r in logic if r["source"] == "kk")
+    meta = {"name": LOGIC_NAME, "version": VERSION, "n": n, "n_heldout": n_heldout,
+            "sha256": hashlib.sha256(payload).hexdigest(), "pattern": list(LOGIC_PATTERN),
+            "rows_per_family": dict(Counter(r["family"] for r in rows)),
+            "heldout_per_family": dict(Counter(r["family"] for r in rows[:n_heldout])),
+            "logic_sources": dict(Counter(r["source"] for r in logic)), "kk_people": dict(sorted(kk_sizes.items())),
+            "kk_test_split_rows": sum(":test-" in r["parts"][0] for r in logic),
+            "logic_prefix_tokens_max": max(r["prefix_tokens"] for r in logic),
+            "logic_candidates_selfstudy_side": {k: len(v) for k, v in src_units.items()}, "dropped": dict(stats),
+            "kk_pin": [KK_ALL.repo, KK_ALL.rev, list(KK_ALL.files)], "fld_pin": [PINS["fld"].repo, PINS["fld"].rev],
+            "generic_rows_from": f"{SELFSTUDY_NAME} {VERSION}", "built_seconds": round(time.time() - t0)}
+    path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
+    log(f"[generic] logic self-study -> {path}: " + json.dumps(meta))
+    return meta
+
+
+def with_stage2_data(rc: Any, data: str) -> Any:
+    """``rc`` with ONLY learned.data changed (store tag reset as kvt.sweeps.vary)."""
+    import dataclasses
+
+    from .sweeps import diff
+
+    out = dataclasses.replace(rc, learned=dataclasses.replace(rc.learned, data=data), store_tag=None, legacy_id="",
+                              _preset="", _flags=())
+    if set(diff(rc, out)) != {"learned.data"}:
+        raise AssertionError(f"unexpected diff {sorted(diff(rc, out))}")
+    return out
+
+
 # ---------------------------------------------------------------------------------------------- the 4k scaling stream
 def stream_dir() -> Path:
     return Path(os.environ.get("KVT_GEN_STREAM", str(raw_dir() / "generic_stream")))
@@ -1155,6 +1264,8 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--n", type=int, default=1_380)
     q.add_argument("--heldout", type=int, default=100)
     q.add_argument("--procs", type=int, default=32)
+    lg = sub.add_parser("selfstudy-logic")
+    lg.add_argument("--n", type=int, default=1_380)
     st = sub.add_parser("stream")
     st.add_argument("--stratum-tokens", type=int, default=STREAM_STRATUM_TOKENS)
     st.add_argument("--procs", type=int, default=32)
@@ -1175,6 +1286,8 @@ def main(argv: list[str] | None = None) -> int:
         build_pool(procs=a.procs, log=log)
     elif a.cmd == "selfstudy":
         build_selfstudy(a.n, a.heldout, procs=a.procs, log=log)
+    elif a.cmd == "selfstudy-logic":
+        build_selfstudy_logic(a.n, log=log)
     elif a.cmd == "stream":
         build_stream(a.stratum_tokens, procs=a.procs, log=log)
     else:
@@ -1184,6 +1297,8 @@ def main(argv: list[str] | None = None) -> int:
         base = RunConfig.from_dict(json.loads(Path(a.base).read_text()))
         which = a.which.split(",")
         todo = []
+        if "G4" in which:  # --base = G2n8: only learned.data -> the logic variant
+            todo.append(("G4", with_stage2_data(base, f"reasoning:{LOGIC_NAME}"), base))
         if "G2p" in which:
             todo.append(("G2p", selfstudy_stage2(base), base))
         if "G1" in which or "G2" in which:

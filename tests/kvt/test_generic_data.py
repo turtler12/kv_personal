@@ -377,3 +377,14 @@ def test_distill_fit_on_selfstudy_uses_per_row_tails(tmp_path, monkeypatch):
     assert sorted(seen) == list(range(6))
     st = json.loads(art.metadata["distill_policy_natural"])
     assert set(st) == {"thinking_on", "thinking_off"} and st["thinking_off"]["n"] == len(off)
+
+
+def test_g4_logic_variant_changes_only_learned_data():
+    from kvt.generic_data import LOGIC_NAME, selfstudy_stage2, with_stage2_data
+    from kvt.reasoning_corpus import policy_only
+    from kvt.sweeps import diff
+
+    g2 = selfstudy_stage2(_rc3ba4())
+    g4 = with_stage2_data(g2, f"reasoning:{LOGIC_NAME}")
+    assert set(diff(g2, g4)) == {"learned.data"} and policy_only(g4.learned.data)
+    assert g4.run_hash() != g2.run_hash() and "data:generic-selfstudy-logic" in g4.slug()
