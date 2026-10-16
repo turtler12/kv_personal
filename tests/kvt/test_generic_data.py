@@ -388,3 +388,14 @@ def test_g4_logic_variant_changes_only_learned_data():
     g4 = with_stage2_data(g2, f"reasoning:{LOGIC_NAME}")
     assert set(diff(g2, g4)) == {"learned.data"} and policy_only(g4.learned.data)
     assert g4.run_hash() != g2.run_hash() and "data:generic-selfstudy-logic" in g4.slug()
+
+
+def test_logic_layouts():
+    from collections import Counter
+
+    from kvt.generic_data import LOGIC75_NAME, LOGIC_NAME, _layout
+
+    a, b = _layout(LOGIC_NAME, 1380), _layout(LOGIC75_NAME, 1380)
+    assert Counter(a) == {"logic": 692, "code": 172, "dialogue": 172, "web": 172, "chat": 172}
+    assert Counter(b) == {"logic": 1035, "code": 87, "dialogue": 86, "web": 86, "chat": 86}
+    assert Counter(b[:100]) == {"logic": 75, "code": 7, "dialogue": 6, "web": 6, "chat": 6}

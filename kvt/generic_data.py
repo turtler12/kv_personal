@@ -150,6 +150,7 @@ KK_ALL = Pin("K-and-K/knights-and-knaves", "2f68547989981b1af37cb3dde5fdefa847aa
              + tuple(f"test/people{n}_num100.jsonl" for n in range(2, 9)), "cc-by-nc-sa-4.0")
 LOGIC_NAME = "generic-selfstudy-logic"
 LOGIC_PATTERN = ("logic", "code", "logic", "dialogue", "logic", "web", "logic", "chat")
+LOGIC75_NAME = "generic-selfstudy-logic75"  # 75% logic: row i is logic unless i % 4 == 3 (then code/dialogue/web/chat)
 WEB_POOL = "rows250k-2250k"
 WEB_SHA = "a3eac51c51cb150cd0e5dbda98521d1fee5447017b9d369ff7f3fce965f608c3"
 AM_S0 = ("am-qwen3-reasoning-r49844817-resp1024-pre8192-s0-dc2.jsonl", "am-qwen3-chat-r49844817-resp1024-pre8192-s0-dc2.jsonl")
@@ -1009,7 +1010,20 @@ def _kk_units(files: tuple[str, ...]) -> list[Unit]:
     return out
 
 
-def build_selfstudy_logic(n: int = 1_380, n_heldout: int = 100, log: Any = print) -> dict[str, Any]:
+def _layout(name: str, n: int) -> list[str]:
+    """Family of each row: LOGIC_NAME = LOGIC_PATTERN cycles then logic; LOGIC75_NAME = 3 logic rows, then the next
+    generic family (code, dialogue, web, chat in turn)."""
+    if name == LOGIC_NAME:
+        n_cyc = n // len(LOGIC_PATTERN) * len(LOGIC_PATTERN)
+        return [LOGIC_PATTERN[i % len(LOGIC_PATTERN)] if i < n_cyc else "logic" for i in range(n)]
+    if name == LOGIC75_NAME:
+        gen = ("code", "dialogue", "web", "chat")
+        return ["logic" if i % 4 != 3 else gen[(i // 4) % 4] for i in range(n)]
+    raise KeyError(name)
+
+
+def build_selfstudy_logic(n: int = 1_380, n_heldout: int = 100, log: Any = print, *,
+                          name: str = LOGIC_NAME) -> dict[str, Any]:
     """``generic-selfstudy-logic`` v1: the self-study corpus with HALF its rows constraint / state-tracking LOGIC
     (thinking ON): Knights-and-Knaves (every train + test file, 2-8 people) and FLD.v2 deduction, alternating; the
     other half = generic-selfstudy v1's code / dialogue / web / chat rows (the first rows of each family, v1 order).
@@ -1024,9 +1038,8 @@ def build_selfstudy_logic(n: int = 1_380, n_heldout: int = 100, log: Any = print
 
     t0 = time.time()
     v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)  # pinned sha256
-    n_cyc = n // len(LOGIC_PATTERN) * len(LOGIC_PATTERN)
-    need = Counter(LOGIC_PATTERN[i % len(LOGIC_PATTERN)] for i in range(n_cyc))
-    need["logic"] += n - n_cyc
+    layout = _layout(name, n)
+    need = Counter(layout)
     gen = {f: [r for r in v1 if r["family"] == f][: need[f]] for f in ("code", "dialogue", "web", "chat")}
     zeb: set[int] = set()
     for _, t in decontam_texts()["zebralogic"]:
@@ -1062,18 +1075,18 @@ def build_selfstudy_logic(n: int = 1_380, n_heldout: int = 100, log: Any = print
                       "response_tokens": 0})
     per = {**gen, "logic": logic}
     pos, rows = Counter(), []
-    for i in range(n):
-        f = LOGIC_PATTERN[i % len(LOGIC_PATTERN)] if i < n_cyc else "logic"
+    for f in layout:
         rows.append(per[f][pos[f]])
         pos[f] += 1
-    path = selfstudy_path(LOGIC_NAME)
+    path = selfstudy_path(name)
     payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(payload)
     os.replace(tmp, path)
     kk_sizes = Counter(re.search(r"people(\d+)", r["parts"][0]).group(1) for r in logic if r["source"] == "kk")
-    meta = {"name": LOGIC_NAME, "version": VERSION, "n": n, "n_heldout": n_heldout,
-            "sha256": hashlib.sha256(payload).hexdigest(), "pattern": list(LOGIC_PATTERN),
+    meta = {"name": name, "version": VERSION, "n": n, "n_heldout": n_heldout,
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "pattern": list(LOGIC_PATTERN) if name == LOGIC_NAME else "logic x3, then code/dialogue/web/chat in turn",
             "rows_per_family": dict(Counter(r["family"] for r in rows)),
             "heldout_per_family": dict(Counter(r["family"] for r in rows[:n_heldout])),
             "logic_sources": dict(Counter(r["source"] for r in logic)), "kk_people": dict(sorted(kk_sizes.items())),
@@ -1266,6 +1279,7 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--procs", type=int, default=32)
     lg = sub.add_parser("selfstudy-logic")
     lg.add_argument("--n", type=int, default=1_380)
+    lg.add_argument("--name", default=LOGIC_NAME, choices=(LOGIC_NAME, LOGIC75_NAME))
     st = sub.add_parser("stream")
     st.add_argument("--stratum-tokens", type=int, default=STREAM_STRATUM_TOKENS)
     st.add_argument("--procs", type=int, default=32)
@@ -1287,7 +1301,7 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "selfstudy":
         build_selfstudy(a.n, a.heldout, procs=a.procs, log=log)
     elif a.cmd == "selfstudy-logic":
-        build_selfstudy_logic(a.n, log=log)
+        build_selfstudy_logic(a.n, log=log, name=a.name)
     elif a.cmd == "stream":
         build_stream(a.stratum_tokens, procs=a.procs, log=log)
     else:
@@ -1299,6 +1313,8 @@ def main(argv: list[str] | None = None) -> int:
         todo = []
         if "G4" in which:  # --base = G2n8: only learned.data -> the logic variant
             todo.append(("G4", with_stage2_data(base, f"reasoning:{LOGIC_NAME}"), base))
+        if "G5" in which:  # --base = G4: only learned.data -> the 75% logic variant
+            todo.append(("G5", with_stage2_data(base, f"reasoning:{LOGIC75_NAME}"), base))
         if "G2p" in which:
             todo.append(("G2p", selfstudy_stage2(base), base))
         if "G1" in which or "G2" in which:
