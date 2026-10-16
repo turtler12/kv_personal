@@ -1074,3 +1074,7 @@ reasoning tokens; at QuALITY's ~1k tokens it stays small.
 *Incident (15:00 UTC):* /dev/shm filled to 100% (capture store 107 GB of generic-mix base captures + teacher-logit
 memo 103 GB). The first G5 fit died saving its rollouts. Both are exact caches: the capture store was cleared (bases
 are in the base cache) and the teacher memo trimmed to the last hour. G5 was restarted at 15:16; no result is affected.
+
+**G4 fit-seed check (G4s1 `rc-96f5253aed0c`, seed 1, proxies only):** early stop at 130 (best held-out .0705 @110 vs
+G4 .0694 @110). TF F ZebraLogic-50 .142 [.134, .150] (G4 .139), DevEval-100 .146 [.132, .160] (G4 .151), DevEval K/V
+R² .59/.45 (G4 .58/.45). **The recipe reproduces across fit seeds within the CIs.**
