@@ -594,3 +594,9 @@ archived in `/root/why_long/broken/keyrenorm_1016`; not debugged (demoted).
 The 160-step (1 pass/doc) KVLingo budget used by every generic run since 10-13 does not converge, at least with the MLP
 adapter. This is the same budget as the 1014 "rank 16 → 256: no effect" round. So that null result was measured on
 under-trained adapters and is not trusted as a capacity verdict (R2 = rc-3ba4 at 640 steps answers it for rank 16).
+
+### 9.4 Proxy results per arm (tfx F on ZebraLogic 50 / DevEval 100 with rc-3ba4 in the same pass; ZebraLogic first-50 generation with the eval protocol; late own/TF ratio on those 50)
+
+| arm | hypothesis tested | ZebraLogic-50 TF F (arm / rc-3ba4) | DevEval-100 TF F (arm / rc-3ba4) | late own/TF (arm / rc-3ba4, first 50) | ZebraLogic first-50 acc (Δ vs rc-3ba4; 1.7B .58, rc-3ba4 .36) | verdict |
+|---|---|---|---|---|---|---|
+| R1 (MLP adapter, 160 steps) | a non-linear (cheap) correction adds needed capacity | .213 [.202, .224] / .216 | .309 [.286, .328] / .322 | 2.69 [2.20, 3.24] / 2.74 | .42 (+.06 [−.06, .18]) | **flat → killed**. Belief: the stage-2 adapter's form is not the limit (KL deltas −.001 / −.003) |
