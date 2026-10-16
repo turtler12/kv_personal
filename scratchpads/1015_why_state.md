@@ -15,16 +15,14 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 10:55 UTC)
-- HEADLINE: G1n8 (rc-1a6a3cbe1089; map /root/r4/maps/G1n8.safetensors) BEATS 1.7B on DevEval 500: .326 vs .274,
-  +.052 [.018, .084] (+.060 on items 100–499); contamination check clean (/root/dc/dc_report.json). Loses on
-  ZebraLogic 200 (.425 vs .595; drift 2.75). Fused apply: KVT_MAP_FUSED=1 (k8 4.6 ms/1k).
-- G3: G3_C == G1n8 bit-identical (off-policy control: best at step 0). G3_M1 best held-out .0213 @30 (vs .0226).
-- running: GPU0 full_zebra_G3_M1 (+ readout); GPU1 G2n8_fit (rc-55454b9da9ab).
-- queue: solve_extra, G1b_fit, ctx0_zebralogic, R1b_fit. Parked: full_zebra_G3_C (/root/r3/parked.txt; redundant).
-- next: G3_M1 M1−G1n8 paired (why_long_round2.py --n 200 --extra G1n8 G3_M1); G2n8 proxies
-  (`bash /root/r3/px_tfx.sh G2n8 rc-55454b9da9ab`), DevEval for G2n8/G3_M1 if proxies say so
-  (`bash /root/r3/qfull.sh <name>` + `tmux new -d -s score<name> "bash /root/r3/scoredev.sh <name> > /root/r4/score_<name>.log"`).
+## Running / done / next (2026-10-16 11:45 UTC)
+- HEADLINE: G1n8 beats 1.7B on DevEval 500 (+.052 [.018, .084]); loses ZebraLogic 200 (.425). Verdict draft = report §10.
+- G2n8 (rc-55454b9da9ab): TF DevEval F .139, ZebraLogic-50 .48, drift 2.20. Running: GPU1 full_dev_G2n8 (auto-score
+  tmux scoreG2n8 → /root/r4/score_G2n8.log), then full_zebra_G2n8.
+- G4 (rc-5b5b6b1655f9, 50% logic self-study): fitting on GPU0 (rollouts), then px_G4 (tfx + ZebraLogic-50 + drift).
+  Full ZebraLogic 200 for G4 only if drift ≤ 1.8 (`python3 /root/r3/qzebG2n8.py` pattern, name G4).
+- killed/parked: G1b (preempted twice; at queue end), R1b, ctx0_zebralogic (fillers), full_zebra_G3_C (= G1n8).
+- DevEval table for file arms: `python /root/r3/pair.py deveval 500 G1n8 G2n8`; ZebraLogic: `pair.py zebralogic 200 ...`.
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
