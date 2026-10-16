@@ -525,3 +525,28 @@ ties.** Screening: every arm on ZebraLogic 200 first. DevEval + QMSum for arms w
 * **G3 = on-policy M1 vs matched control C on top of the best of G1/G2** (d1 ≥ 1.8 justified it). Runs only after
   G1/G2 screen, with the round-2 rules (§7.1: success = M1 − C ≥ +.10, CI excluding 0, and the late ratio → ~1).
 * Fillers: key_renorm at eval (rc-3ba4 now, the best G arm later), temperature 0.3 retry.
+
+### 8.3 (a1) DevEval in-sample oracle — ridge cannot reach the cliff on code even in-sample
+
+`rc-a196c7ba002c` (task recipe fit on all 500 DevEval eval contexts + 8B's eval responses; diagnostic only), fitted on
+this pod (local store, 17 min; trace stage 2 early-stopped at step 120, best val trace KL .0243 at step 100). TF on the
+first 100 DevEval items (16 repos):
+
+| arm | K / V R² unif | K / V R² attn-w | TF KL | **F** |
+|---|---|---|---|---|
+| task base (other DevEval-repo docs) | .66 / .50 | .57 / .36 | .242 | .902 [.852, .948] |
+| **oracle base (ridge IN-SAMPLE on these contexts)** | **.69 / .54** | .59 / .40 | .207 | **.773 [.736, .808]** |
+| task map | .60 / .46 | .52 / .32 | .042 | .157 [.145, .170] |
+| oracle map (in-sample base + trace distill) | .65 / .52 | .56 / .37 | .026 | .096 [.086, .108] |
+
+Pre-registered: oracle base R² < .85 → the threshold test is inconclusive on code itself. But the number answers a
+more useful question. **The relative-depth ridge family (nu 2, k = 2 source layers per target layer) tops out at R²
+≈ .69 / .54 on code even when fit on the very contexts it is scored on.** Code is not "special" in how R² maps to F
+(a2: the same cliff on puzzles), but it is far harder to reconstruct linearly per token: ZebraLogic's
+out-of-sample in-domain base reaches .90/.92. So, for a generic map:
+* **More data alone cannot lift code's stage-1 read past ~.7** with this feature set (the in-sample fit is an upper
+  bound for any data). The stage-1 lever on code is capacity (more source layers / heads, neighbour tokens, mixtures,
+  non-linearity). Round 4 tests this with in-sample capacity ceilings first (cheap), then generic data.
+* On code, the decoder-side supervision (trace distillation) is what works: in-sample oracle map F .096, task map .157,
+  generic chat-distilled rc-3ba4 .32 (b1). The DevEval linear-family ceiling (F .096 with an in-sample map) is well
+  below every current generic map, so better generic stage-2 supervision has room.
