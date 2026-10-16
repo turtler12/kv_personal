@@ -54,20 +54,46 @@ repaired targets) in the JSON.
 - `sweeps/1016_bandwarp_14b.json` (`rc-c9a0b21f1e92`): 1015v_rank64 (ν2 rank64) + the
   14B override, same discipline.
 
-## Results — 7B→72B
-
-STATUS: PENDING (queued second on deepseek 4-7 behind hedgehog's TTFT run).
+## Results — 7B→72B (deepseek 4-7, 72B sharded on 3; run 02:57–03:39Z)
 
 | arm | QuALITY | ContractNLI | held-out distill KL | stage-1 NRMSE |
 |---|---|---|---|---|
-| 1015v_nu4 champion | .680 | .687 | 0.202 | — |
-| 1016_warp free-set (worker 4) | .587 | .567 | 0.2333 | 0.4228 |
-| **1016_bandwarp (this arm)** | TBD | TBD | TBD | TBD |
+| 1015v_nu4 champion (unwarped band) | **.680** | **.687** | **0.202** | 0.4397 (ν2 slot)¹ |
+| 1016_warp free-set (worker 4) | .587 [.507, .66] | .567 [.487, .647] | 0.2333 | 0.4228 |
+| **1016_bandwarp (this arm)** | .580 [.500, .660] | .593 [.513, .673] | 0.2266 (best @ 159/160) | 0.4227 |
+| q25-7B native (A) | .707 | .507 | — | — |
+| q25-72B native (B) | .880 | .767 | — | — |
+
+¹ same caveat as WORKER4-RESULTS.md: the ν4-band NRMSE wasn't cached; 0.4397 is the ν2-band
+figure on the same captures.
 
 Eval: `kvt evaluate-benchmark`, quality_d50q10 + contractnli_d50q10, letters, n=150,
-`--transfer-split ctx`, seed 0 — identical to the 1015 sweep.
+`--transfer-split ctx`, seed 0 — identical to the 1015 sweep. Mapper
+`mapper-k4-l0.01-s16-std0-503e38cab3e6-ridge_distill.safetensors`, digest `fc4c3dc81eef…`,
+file sha256 `84ff6f66df3d5c6b88dd…`; base cache `ridge_distill_base-837a8836cd05abfa`
+(override digest `1f714854b0e2daf0`, heldout NRMSE 0.42268). Raw:
+`raw/1016_bandwarp_7b_{quality,contractnli}.json`.
 
-## Results — 14B→72B
+**Verdict: clear negative, −.100 QuALITY / −.093 ContractNLI vs the champion — statistically
+indistinguishable from the free-set warp (.587/.567).** Preserving contiguity, overlap, and
+monotonicity while shifting the band centers by the measured S-curve recovers essentially
+nothing. The warped stage-1 again reconstructs *better* (NRMSE 0.4227 vs 0.4397) and its
+held-out distill KL (0.2266) lands between the champion (0.202) and the free-set warp
+(0.2333), yet both evals regress by the same ~.09-.10 as the free set — the fifth instance of
+"proxy metrics rank checkpoints, not configs".
+
+**Interpretation.** Worker 4's hypothesis that contiguity is THE load-bearing property is now
+falsified in its strong form: a fully contiguous, overlap-preserving band at shifted centers
+loses just as badly as decorrelated free sets. The remaining explanation is that the
+*proportional-depth alignment itself* is load-bearing: the distill stage (and possibly the
+decode-side attention structure) depends on each target layer reading sources at its
+depth-proportional location, and any systematic deviation — however structured — breaks it.
+Equivalently: the probe's feature-alignment measurements (CKA/R², computed on content-space
+K/V in isolation) do not capture what the 72B decoder actually needs from a transplanted
+cache. Layer-selection in ANY probe-guided form (free or banded) is now a dead end for this
+campaign; the headroom lives elsewhere (capacity, anchors — per round-2's other arms).
+
+## Results — 14B→72B (hannah; launched 03:33Z)
 
 STATUS: staged (config + override committed); run only if GPU time allows.
 
