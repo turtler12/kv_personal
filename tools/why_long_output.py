@@ -1417,6 +1417,94 @@ def tf2(args: argparse.Namespace) -> None:
         torch.cuda.empty_cache()
 
 
+# ============================================================================================ round-2 readout
+def arm_rows(bench: str, arm_file: str, items_by_id: dict[str, Any]) -> dict[str, dict]:
+    """Merged (first pass + budget retry) eval rows of a kvt.reason arm whose result files match ``arm_file`` (a glob
+    under the round-2 local reason store or OUT/results)."""
+    import glob
+
+    from kvt import reason as R
+
+    b = R.REASON_BENCHES[bench]
+    files = sorted(glob.glob(arm_file))
+    first = [f for f in files if "retry_of_max_new" not in _header(Path(f)).get("settings", {})
+             and not f.endswith(".scores.jsonl")]
+    retry = [f for f in files if "retry_of_max_new" in _header(Path(f)).get("settings", {})]
+    if len(first) != 1 or len(retry) > 1:
+        raise ValueError(f"{arm_file}: expected 1 first-pass (+<=1 retry) file, got {files}")
+    fr = R.read_results(Path(first[0]), b, items_by_id)
+    return R.merge_retry(fr, R.read_results(Path(retry[0]), b, items_by_id)) if retry else fr
+
+
+def readout(args: argparse.Namespace) -> None:
+    """Mechanism readout on N eval items for several maps: teacher-forced KL on 8B's own response (first --tokens
+    tokens) and KL / native log p along each map's OWN eval trajectory (same cap), + 8B question-only KL (for F)."""
+    import numpy as np
+    import torch
+
+    from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
+    from kvt.mapper import load_mapper_artifact
+
+    bench = args.bench
+    b = R.REASON_BENCHES[bench]
+    items = b.load()[:args.n]
+    by_id = {it.id: it for it in items}
+    m = Models(args.device)
+    arms = {}
+    for spec in args.arms:
+        name, mapper, rows_glob = spec.split("=", 2)
+        arms[name] = (load_mapper_artifact(mapper, device=args.device), arm_rows(bench, rows_glob, by_id))
+    nat_rows = eval_rows(bench, "B", by_id)
+    od = OUT / "readout" / bench / "-".join(arms)
+    od.mkdir(parents=True, exist_ok=True)
+    T = args.tokens
+    for j, it in enumerate(items):
+        path = od / f"{j:03d}.npz"
+        if path.exists():
+            continue
+        ids, split = R.build_ids(m.tok, it, thinking=b.thinking)
+        q_len = len(ids) - split
+        resp = m.tok.encode(nat_rows[it.id]["text"], add_special_tokens=False)[:T]
+        full = ids + resp
+        cont = len(full) - split
+        rows = slice(q_len - 1, q_len - 1 + len(resp))
+        toks = torch.tensor(resp, device=m.device)
+        with torch.inference_mode():
+            t_logp = torch.log_softmax(m.B(input_ids=torch.tensor([full], device=m.device), use_cache=False,
+                                           logits_to_keep=cont).logits[0][rows].float(), dim=-1)
+        out: dict[str, Any] = {}
+        q_ids, _ = R.build_ids(m.tok, it, with_context=False, thinking=b.thinking)
+        qlog, _, _ = run_full(m.B, list(q_ids) + resp, len(resp) + 1)
+        out["Bq.tf_kl"] = token_metrics(t_logp, qlog[:len(resp)], toks)["kl"]
+        del qlog
+        npref = native_prefix(m, ids[:split])
+        for name, (art, rws) in arms.items():
+            pref = bridged(m, art, ids[:split])
+            slog, _, _ = run_tail(m.B, ids[split:] + resp, pref)
+            out[f"{name}.tf_kl"] = token_metrics(t_logp, slog[rows], toks)["kl"]
+            del slog
+            if it.id in rws:
+                own = m.tok.encode(rws[it.id]["text"], add_special_tokens=False)[:T]
+                if own:
+                    orows = slice(q_len - 1, q_len - 1 + len(own))
+                    otoks = torch.tensor(own, device=m.device)
+                    nlog, _, _ = run_tail(m.B, ids[split:] + own, npref)
+                    tl = torch.log_softmax(nlog[orows].float(), dim=-1)
+                    del nlog
+                    mlog, _, _ = run_tail(m.B, ids[split:] + own, pref)
+                    r = token_metrics(tl, mlog[orows], otoks)
+                    out[f"{name}.own_kl"] = r["kl"]
+                    out[f"{name}.own_natp"] = tl.gather(-1, otoks[:, None])[:, 0].exp()
+                    del mlog, tl
+            del pref
+        np.savez_compressed(path, **{k: v.float().cpu().numpy() for k, v in out.items()})
+        if j % 10 == 0:
+            print(f"[readout] {bench} {j}: " + " ".join(f"{k} {float(v.mean()):.3f}" for k, v in out.items()
+                                                       if k.endswith("_kl")), flush=True)
+        torch.cuda.empty_cache()
+
+
 # ============================================================================================ CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1465,6 +1553,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--conditions", nargs="+", default=list(SWAP_CONDITIONS))
     p.add_argument("--slots", type=int, default=40)
     p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("readout")
+    p.add_argument("--bench", default="zebralogic")
+    p.add_argument("--n", type=int, default=200)
+    p.add_argument("--tokens", type=int, default=2048)
+    p.add_argument("--arms", nargs="+", required=True, help="name=mapper_file=result_glob")
+    p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("summarize")
     p.add_argument("--plots", default="plots")
     args = ap.parse_args(argv)
@@ -1476,6 +1570,8 @@ def main(argv: list[str] | None = None) -> int:
         onpolicy(args)
     elif args.mode == "reanchor":
         reanchor(args)
+    elif args.mode == "readout":
+        readout(args)
     elif args.mode == "tf2":
         tf2(args)
     elif args.mode == "kvrecon":
