@@ -64,6 +64,10 @@ class DistillConfig:
     # be folded, so the artifact carries U, b1, V per layer and kind (kvt.mapper.MlpResidual) and every apply path adds
     # it. Needs distill_rank > 0 and no distill_alpha.
     adapter: str = "linear"
+    # 1015 null-map CONTROL (kvt.runconfig.DistillStage.pair_shuffle): "cross_doc" = stage 1 and stage 2 see mismatched
+    # (source doc d, target doc sigma(d)) pairs; sigma = :func:`pair_partner` within the train docs and within the
+    # held-out docs. "none" = the normal aligned fit (bitwise unchanged).
+    pair_shuffle: str = "none"
     # Stage-2 (self-distillation) knobs. Scaled to MATCH the repo's frugal ridge/heterofold regime
     # (heterofold calibrates on 50 train + 25 held-out FineWeb docs, tail 64) -- NOT the paper's
     # 2000-doc / 5000-step chat-SFT regime. The loss, schedule, and no-bias map stay paper-faithful;
@@ -171,6 +175,8 @@ class DistillConfig:
 
         if self.adapter not in ("linear", "mlp"):
             raise ValueError(f"DistillConfig: adapter must be 'linear' or 'mlp', got {self.adapter!r}")
+        if self.pair_shuffle not in ("none", "cross_doc"):
+            raise ValueError(f"DistillConfig: pair_shuffle must be 'none' or 'cross_doc', got {self.pair_shuffle!r}")
         if self.adapter == "mlp" and (int(self.distill_rank) < 1 or self.distill_alpha is not None):
             raise ValueError("DistillConfig: adapter='mlp' needs distill_rank >= 1 (the hidden width) and no "
                              "distill_alpha")
@@ -255,6 +261,13 @@ DISTILL_CONFIGS: dict[str, DistillConfig] = {
 # These mirror kvt.attn_calib._reconstruct_layer_affine / _reslice_layer_affine deliberately so
 # ridge_distill stays decoupled from that actively-edited module.
 # --------------------------------------------------------------------------------------------
+
+def pair_partner(n: int) -> list[int]:
+    """The null-map pairing: doc i is paired with doc (i + 1) mod n (a derangement for n >= 2)."""
+    if n < 2:
+        raise ValueError("pair_shuffle needs at least 2 documents per block")
+    return [(i + 1) % n for i in range(n)]
+
 
 def reconstruct_layer_affine(head_maps: tuple[LinearHeadMap, ...]) -> tuple[Any, Any, Any]:
     """Concatenate per-head ``(weights, y_mean)`` into the shared layer affine ``(x_mean, coef, y_mean)``.
@@ -759,6 +772,9 @@ class DocObjective:
         # doc_conts (set by distill_artifact for continuation_mode="natural"): doc index -> its supervised length (the
         # doc's last doc_conts[di] tokens); None = every doc supervises cont_len (the historical path, unchanged).
         self.doc_conts: list[int] | None = None
+        # src_partner (pair_shuffle="cross_doc", set by distill_artifact): doc index -> the OTHER doc whose tokens the
+        # source model prefills for this doc's mapped prefix (same length); None = the doc itself (aligned, default).
+        self.src_partner: dict[int, list[int]] | None = None
 
     def cont_of(self, di: int | None) -> int:
         """Supervised length (the doc's last N tokens) of doc ``di``."""
@@ -852,7 +868,10 @@ class DocObjective:
         from .cache_adapter import to_legacy_cache
 
         torch = self.torch
-        prefix_ids = self._ids(prefix, di, 0, len(prefix), self.src_dev)
+        if self.src_partner is not None and di is not None:  # null-map control: the partner doc's prefix tokens
+            prefix_ids = self._ids(self.src_partner[di], None, 0, len(prefix), self.src_dev)
+        else:
+            prefix_ids = self._ids(prefix, di, 0, len(prefix), self.src_dev)
         with torch.no_grad():
             src_out = self.source_model(input_ids=prefix_ids, use_cache=True, logits_to_keep=1)
         legacy = to_legacy_cache(src_out.past_key_values)
@@ -871,7 +890,11 @@ class DocObjective:
         from .cache_adapter import to_legacy_cache
 
         torch = self.torch
-        ids = torch.cat([self._ids(p, di, 0, len(p), self.src_dev) for p, di in zip(prefixes, dis)])
+        if self.src_partner is not None:  # null-map control: the partner docs' prefix tokens
+            ids = torch.cat([self._ids(self.src_partner[di], None, 0, len(p), self.src_dev)
+                             for p, di in zip(prefixes, dis)])
+        else:
+            ids = torch.cat([self._ids(p, di, 0, len(p), self.src_dev) for p, di in zip(prefixes, dis)])
         with torch.no_grad():
             src_out = self.source_model(input_ids=ids, use_cache=True, logits_to_keep=1)
         legacy = to_legacy_cache(src_out.past_key_values)
@@ -1181,6 +1204,17 @@ def distill_artifact(
     objective = DocObjective(source.model, target.model, base, cfg, coefs=coefs, lora=lora, means=means,
                              teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype)
     objective.doc_conts = conts
+    if cfg.pair_shuffle == "cross_doc":  # null-map control: mismatched (source doc, target doc) pairs, per block
+        partner = {}
+        for lo, hi in ((0, n_train), (n_train, len(all_docs))):
+            if hi - lo:
+                for j, pj in enumerate(pair_partner(hi - lo)):
+                    partner[lo + j] = all_docs[lo + pj]
+        if any(len(partner[i]) < len(all_docs[i]) for i in partner):
+            raise ValueError("pair_shuffle: a partner doc is shorter than its doc (needs equal-length docs)")
+        objective.src_partner = partner
+        print(f"distill {prefill}->{decode}: pair_shuffle=cross_doc (null-map control): source prefixes from the "
+              f"partner doc (i+1 mod n) within the {n_train} train / {len(all_docs) - n_train} held-out docs", flush=True)
     terms_log = objective.terms_log
     _doc_kl = objective.loss
     objective.src_cache_ids = set(range(n_train, len(all_docs)))  # held-out docs (KVT_HELDOUT_SRC_CACHE_GB)

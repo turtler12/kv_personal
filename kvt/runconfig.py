@@ -195,9 +195,17 @@ class DistillStage:
     # DistillConfig.adapter: "linear" (low-rank x A B, folded into W) | "mlp" (non-linear gelu(x U + b1) V residual,
     # hidden width = rank, carried in the artifact; kvt.mapper.MlpResidual)
     adapter: str = "linear"
+    # 1015 CONTROL (tools/why_long_output.py, never a result map): "cross_doc" = every stage trains on MISMATCHED
+    # pairs -- source (A) K/V of document d against target (B) K/V / teacher of document sigma(d) at the same positions
+    # (sigma = cyclic shift by one within the run's train docs, and separately within the held-out docs) -> a map with
+    # no information about the token content given position (the "null map"). Also enters the stage-1 base-cache key.
+    pair_shuffle: str = "none"
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "prefix_mix", tuple(int(p) for p in self.prefix_mix))  # JSON lists -> tuple
+        if self.pair_shuffle not in ("none", "cross_doc") or (self.pair_shuffle != "none" and self.data != "corpus"):
+            raise ValueError(f"DistillStage: pair_shuffle must be 'none' or 'cross_doc' (corpus data only), got "
+                             f"{self.pair_shuffle!r}")
         if self.trace_target not in ("model", "gold", "8b_filt") or self.trace_loss not in ("kl", "ce") or (
                 (self.trace_target, self.trace_loss) != ("model", "kl") and self.data != "traces"):
             raise ValueError(f"DistillStage: trace_target {self.trace_target!r} / trace_loss {self.trace_loss!r} "
@@ -270,6 +278,8 @@ class DistillStage:
             s += f" lr:{self.lr_schedule}"
         if self.doc_overlap != "exclude":
             s += " docs:overlap-base"
+        if self.pair_shuffle != "none":
+            s += " shuffle:cross-doc"
         return s
 
 
@@ -278,7 +288,7 @@ class DistillStage:
 _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
                 "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views",
                 "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response", "trace_target", "trace_loss",
-                "adapter")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
+                "adapter", "pair_shuffle")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -492,7 +502,7 @@ class RunConfig:
                                   continuation_source=d.continuation_source, chat_layout=d.chat_layout,
                                   continuation_mode=d.continuation_mode, min_response=d.min_response,
                                   trace_target=d.trace_target, trace_loss=d.trace_loss,
-                                  adapter=d.adapter)
+                                  adapter=d.adapter, pair_shuffle=d.pair_shuffle)
             else:
                 distill = base
         return attn, distill

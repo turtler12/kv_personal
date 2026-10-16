@@ -87,10 +87,25 @@ def _train_captures(prefill: str, decode: str, train_tokens: Any, *, stride: int
     return src_k, src_v, tgt_k, tgt_v
 
 
+def shuffle_doc_rows(t: Any, n_docs: int) -> Any:
+    """Null-map control (pair_shuffle="cross_doc"): the capture rows [..., seq_total, d] (dim 3) of EQUAL-sized
+    document blocks reordered so block i holds document (i + 1) mod n's rows (kvt.distill.pair_partner)."""
+    from .distill import pair_partner
+
+    torch = _torch()
+    rows = int(t.shape[3])
+    if rows % n_docs:
+        raise ValueError(f"pair_shuffle: {rows} capture rows do not split into {n_docs} equal documents")
+    r = rows // n_docs
+    idx = torch.cat([torch.arange(p * r, (p + 1) * r) for p in pair_partner(n_docs)])
+    return t.index_select(3, idx)
+
+
 def _stage1_moments(prefill: str, decode: str, train_tokens: Any, *, stride: int, device: str, dtype: str,
-                    stats_device: Any) -> tuple[Any, Any]:
+                    stats_device: Any, pair_shuffle: str = "none") -> tuple[Any, Any]:
     """(K, V) float64 sufficient statistics of the base docs on ``stats_device``: captures from the store (host
-    memory-mapped), streamed in row chunks (``KVT_SUFFSTATS_CHUNK_ROWS``, default 4096)."""
+    memory-mapped), streamed in row chunks (``KVT_SUFFSTATS_CHUNK_ROWS``, default 4096). ``pair_shuffle="cross_doc"``
+    (null-map control): the target rows of doc d are those of doc (d + 1) mod n (equal-length docs only)."""
     import os
     import time
 
@@ -98,6 +113,12 @@ def _stage1_moments(prefill: str, decode: str, train_tokens: Any, *, stride: int
 
     src_k, src_v, tgt_k, tgt_v = _train_captures(prefill, decode, train_tokens, stride=stride, device=device,
                                                  dtype=dtype)
+    if pair_shuffle == "cross_doc":
+        if len({len(t) for t in train_tokens}) != 1:
+            raise ValueError("pair_shuffle: the base docs must have equal lengths")
+        tgt_k, tgt_v = shuffle_doc_rows(tgt_k, len(train_tokens)), shuffle_doc_rows(tgt_v, len(train_tokens))
+        print(f"learn {prefill}->{decode}: pair_shuffle=cross_doc -- stage-1 target rows of doc d = doc (d+1) mod "
+              f"{len(train_tokens)}", flush=True)
     need = MomentAccumulator.bytes_for(source_layers=src_k.shape[0], target_layers=tgt_k.shape[0],
                                        kv_heads=src_k.shape[2], source_dim=src_k.shape[4],
                                        target_dim=tgt_k.shape[4])
@@ -472,7 +493,9 @@ def _learn_ridge_distill(
                                        standardize=standardize, dtype=dtype,
                                        fit_device_type=fit_dev.type,
                                        tokens_sha=basecache.tokens_digest(train_tokens, selection_tokens),
-                                       nu=nu, center_ridge=cfg.center_ridge, **_stats_knob(use_moments))
+                                       nu=nu, center_ridge=cfg.center_ridge, **_stats_knob(use_moments),
+                                       **({"pair_shuffle": cfg.pair_shuffle}
+                                          if getattr(cfg, "pair_shuffle", "none") != "none" else {}))
     cached = basecache.load("ridge_distill_base", prefill, decode, bkey)
     if cached is not None:
         base, bmeta = cached
@@ -551,7 +574,8 @@ def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpe
                   flush=True)
         else:
             acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
-                                           dtype=dtype, stats_device=torch.device(fit_device or device))
+                                           dtype=dtype, stats_device=torch.device(fit_device or device),
+                                           pair_shuffle=getattr(cfg, "pair_shuffle", "none"))
             n_src, n_tgt = acc_k.source_layers, acc_k.target_layers
             if not 1 <= nu <= n_src:
                 raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
@@ -569,6 +593,8 @@ def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpe
                 resume.save_artifact("base", base)
         return base, _base_heldout_nrmse(prefill, decode, base, selection_tokens, device=device, dtype=dtype,
                                          resume=resume)
+    if getattr(cfg, "pair_shuffle", "none") != "none":
+        raise NotImplementedError("pair_shuffle: only the streamed-moments stage 1 (accelerator fit device)")
     src_train_k, src_train_v, tgt_train_k, tgt_train_v = _train_captures(
         prefill, decode, train_tokens, stride=spec.capture_stride, device=device, dtype=dtype)
     source = load_model(prefill, device=device, dtype=dtype)
