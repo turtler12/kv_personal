@@ -653,6 +653,58 @@ def resolve(rc_name: str, root: Path) -> str:
     return str(rec.path)
 
 
+def maptime(args: argparse.Namespace) -> None:
+    """Inference cost per map file: parameters, FLOPs/token (2 x weights), and measured GPU time (bf16 eval path,
+    kvt.arm.bridge_cache on a precomputed 1.7B cache) per 1k context tokens, vs 1.7B and 8B prefill of the same tokens.
+    Median of --reps after one warm-up."""
+    import statistics
+
+    import torch
+
+    from kvt.arm import bridge_cache
+
+    m = Models(args.device)
+    ids = (list(range(1000, 1000 + args.tokens)))
+    x = torch.tensor([ids], device=m.device)
+
+    def timed(fn: Any) -> float:
+        fn()
+        torch.cuda.synchronize()
+        ts = []
+        for _ in range(args.reps):
+            t0 = time.time()
+            fn()
+            torch.cuda.synchronize()
+            ts.append(time.time() - t0)
+        return statistics.median(ts)
+
+    with torch.inference_mode():
+        tA = timed(lambda: m.A(input_ids=x, use_cache=True, logits_to_keep=1))
+        tB = timed(lambda: m.B(input_ids=x, use_cache=True, logits_to_keep=1))
+        src = m.A(input_ids=x, use_cache=True, logits_to_keep=1).past_key_values
+        rows = []
+        for spec in args.maps:
+            name, _, path = spec.partition("=")
+            art = _load(path, m.device)
+            n_par = sum(int(torch.as_tensor(h.weights).numel()) for l in art.layer_maps
+                        for h in (*l.key_maps, *l.value_maps))
+            # head maps of one layer may share inputs; count the distinct (input x output) matmul size per layer
+            t = timed(lambda: bridge_cache(m.A, m.B, art, src, bridge="mapped", source_rope=m.srope,
+                                           target_rope=m.trope))
+            rows.append({"map": name, "params_B": n_par / 1e9, "gflop_per_tok": 2 * n_par / 1e9,
+                         "ms_per_1k": 1000 * t / args.tokens * 1000})
+            del art
+            torch.cuda.empty_cache()
+    out = {"tokens": args.tokens, "ms_per_1k_prefill_1.7B": 1000 * tA / args.tokens * 1000,
+           "ms_per_1k_prefill_8B": 1000 * tB / args.tokens * 1000, "maps": rows}
+    for r in rows:
+        r["share_of_8B_prefill_time"] = r["ms_per_1k"] / out["ms_per_1k_prefill_8B"]
+        r["share_of_8B_prefill_flops"] = r["gflop_per_tok"] / 16.0
+    print(json.dumps(out, indent=1))
+    R3.mkdir(parents=True, exist_ok=True)
+    (R3 / f"maptime_{args.tokens}.json").write_text(json.dumps(out, indent=1))
+
+
 # ============================================================================================ CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -674,6 +726,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--target-v", type=float, default=0.51)
     p.add_argument("--device", default="cuda:0")
     sub.add_parser("summ")
+    p = sub.add_parser("maptime")
+    p.add_argument("--maps", nargs="+", required=True, help="name=path")
+    p.add_argument("--tokens", type=int, default=8192)
+    p.add_argument("--reps", type=int, default=5)
+    p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("proxy")
     p.add_argument("names", nargs="+")
     p = sub.add_parser("resolve", help="print the selected mapper file of a run config in a store root")
@@ -683,7 +740,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.mode == "resolve":
         print(resolve(args.rc, Path(args.root)))
         return 0
-    if args.mode == "proxy":
+    if args.mode == "maptime":
+        maptime(args)
+    elif args.mode == "proxy":
         proxy(args)
     elif args.mode == "tfx":
         tfx(args)
