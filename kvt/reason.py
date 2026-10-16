@@ -616,6 +616,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         if not bench.thinking:
             settings["thinking"] = False
             settings["sampling"] = SAMPLING_NOTHINK
+        if os.environ.get("KVT_SAMPLING_TEMPERATURE"):  # 1015 diagnostic: same seeds, another temperature (own result set)
+            settings["sampling"] = {**settings["sampling"], "temperature": float(os.environ["KVT_SAMPLING_TEMPERATURE"])}
         if cfg and key_renorm:  # transfer arms only: re-impose B's key RMS-norm invariant on mapped keys
             settings["key_renorm"] = True
         if cfg and os.environ.get("KVT_MAP_FP32") == "1":  # diagnostic: map applied in fp32 (kvt.arm.bridge_cache)
@@ -744,7 +746,9 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                     for it, ids, split in prepared)
             try:
                 st = generate(gm, jobs, slots=slots, cache_len=cache_len(pad_all, max(mx, alloc_new or 0)), stop_ids=stop,
-                              on_done=done, compiled=compiled, sampling=None if bench.thinking else SAMPLING_NOTHINK,
+                              on_done=done, compiled=compiled,
+                              sampling=(settings["sampling"] if os.environ.get("KVT_SAMPLING_TEMPERATURE")
+                                        else None if bench.thinking else SAMPLING_NOTHINK),
                               label=f"{bench_name} {arm}")
             finally:
                 flush()
