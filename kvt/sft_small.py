@@ -264,8 +264,9 @@ def build_example(tok: Any, item: Any, row: dict) -> tuple[list[int], int]:
     return prompt + ans, len(ans)
 
 
-def examples(tok: Any, bench: str, kind: str, items: list[Any]) -> list[tuple[str, list[int], int]]:
-    rows = {}
+def examples(tok: Any, bench: str, kind: str, items: list[Any], extra_rows: dict | None = None
+             ) -> list[tuple[str, list[int], int]]:
+    rows = dict(extra_rows or {})
     for split in ("train", "val"):
         try:
             rows.update(target_rows(bench, split, kind))
@@ -396,9 +397,17 @@ def train(a: argparse.Namespace) -> int:
     else:
         items = task_items(a.bench, "train")
         held = []
+    aug_rows: dict = {}
+    if a.aug:  # 1015 F1-aug: synthetic train-repo items (kvt/deveval_aug.py), appended; gold targets only
+        from .deveval_aug import load_aug
+
+        if a.target != "gold" or a.fold is not None:
+            raise SystemExit("--aug: target gold, no --fold")
+        aug_items, aug_rows = load_aug(a.aug)
+        items = items + aug_items
     if a.smoke_items:
-        items = items[:a.smoke_items]
-    data = examples(tok, a.bench, a.target, items)
+        items = items[:a.smoke_items] if not a.aug else items[:a.smoke_items // 2] + items[-(a.smoke_items // 2):]
+    data = examples(tok, a.bench, a.target, items, aug_rows)
     n = len(data)
     eff = a.eff_batch or (8 if n < 500 else 16)
     steps_per_epoch = math.ceil(n / eff)
@@ -507,6 +516,7 @@ def train(a: argparse.Namespace) -> int:
                "weight_decay": 0.01 if a.mode == "full" else 0.0, "grad_clip": 1.0, "schedule": "cosine",
                "warmup_steps": warmup, "eff_batch": eff, "steps_per_epoch": steps_per_epoch, "steps_done": step,
                "n_items": n, "train_ids": [d[0] for d in data], "held_out_ids": held,
+               "aug": a.aug, "aug_sha256": (hashlib.sha256(Path(a.aug).read_bytes()).hexdigest() if a.aug else None),
                "n_answer_tokens": sum(d[2] for d in data), "n_params_trained": n_params,
                "task_digest": task_digest(a.bench), "git_commit": _git_commit(),
                "gpu": torch.cuda.get_device_name(dev), "train_s": time.time() - t_train,
@@ -594,6 +604,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--out", required=True)
     r.add_argument("--device", default="cuda:0")
     r.add_argument("--smoke-items", type=int, default=None)
+    r.add_argument("--aug", default=None, help="synthetic items jsonl (kvt/deveval_aug.py build), appended to train")
     a = ap.parse_args(argv)
     if a.cmd == "targets":
         for s in a.splits:
