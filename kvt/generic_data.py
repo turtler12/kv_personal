@@ -1049,19 +1049,19 @@ def build_selfstudy_logic(n: int = 1_380, n_heldout: int = 100, log: Any = print
     stats = Counter()
     tok = load_tokenizer("8B")
     src_units = {}
-    for name, us in (("kk", kk), ("fld", fld)):
+    for src, us in (("kk", kk), ("fld", fld)):
         keep = []
         for u in us:
             if side_of(u.group) != "selfstudy":
                 continue
             if GRID.search(u.text):
-                stats[f"{name}_grid"] += 1
+                stats[f"{src}_grid"] += 1
                 continue
             if ngram_hashes(u.meta["problem"]) & zeb:
-                stats[f"{name}_zebralogic"] += 1
+                stats[f"{src}_zebralogic"] += 1
                 continue
             keep.append(u)
-        src_units[name] = keep
+        src_units[src] = keep
     logic, it, j = [], {k: iter(v) for k, v in src_units.items()}, 0
     while len(logic) < need["logic"]:
         s_ = ("kk", "fld")[j % 2]
