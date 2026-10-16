@@ -11,18 +11,20 @@ touch $Q/toscore.txt $Q/scored.txt $Q/claimed.txt
 source /root/kvenv-gpu.sh
 cd /opt/kv_cache
 LOG=/root/ft1015/logs/scorer.log
-next_unit() {  # first unclaimed (line, seed): eval-set lines first
+next_unit() {  # first unclaimed (line, seed): eval-set lines first; within them seeds 1-2 of every line before 3-4
   local pending
   pending=$(cat $Q/scored.txt $Q/claimed.txt | grep -vxF -f - $Q/toscore.txt)
   for pass in eval rest; do
-    while IFS= read -r l; do
-      [ -z "$l" ] && continue
-      if [ $pass = eval ]; then echo "$l" | grep -qE "^[^|]*\|deveval\|" || continue; fi
-      for s in $SEEDS; do
-        u="$l|s$s"
-        grep -qxF "$u" $Q/scored.txt $Q/claimed.txt || { echo "$u"; return; }
-      done
-    done <<< "$pending"
+    for group in "1 2" "3 4 0"; do
+      while IFS= read -r l; do
+        [ -z "$l" ] && continue
+        if [ $pass = eval ]; then echo "$l" | grep -qE "^[^|]*\|deveval\|" || continue; fi
+        for s in $group; do
+          u="$l|s$s"
+          grep -qxF "$u" $Q/scored.txt $Q/claimed.txt || { echo "$u"; return; }
+        done
+      done <<< "$pending"
+    done
   done
 }
 while [ ! -f $Q/STOPSCORE ]; do
