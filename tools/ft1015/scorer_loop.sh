@@ -8,6 +8,7 @@
 # a group ("line|s<k>", older loops) covers both groups. Polls local disk only. STOPSCORE stops every loop.
 Q=/root/ft1015/q
 H=${HARNESS:-/root/deveval}
+CV_SEEDS=${CV_SEEDS:-1}  # CV / task-split lines: sampling seeds scored (2026-10-16: CV k = 1, seed 1)
 touch $Q/toscore.txt $Q/scored.txt $Q/claimed.txt
 source /root/kvenv-gpu.sh
 cd /opt/kv_cache
@@ -17,7 +18,7 @@ taken() { grep -qxF -e "$1" -e "${1%|g*}" $Q/scored.txt $Q/claimed.txt; }
 next_unit() {
   local pending
   pending=$(cat $Q/scored.txt $Q/claimed.txt | grep -vxF -f - $Q/toscore.txt)
-  for step in "eval|1 2|main" "eval|1 2|e1" "eval|3 4 0|main" "eval|3 4 0|e1" "rest|1 2|main" "rest|1 2|e1"; do
+  for step in "eval|1 2|main" "eval|1 2|e1" "eval|3 4 0|main" "eval|3 4 0|e1" "rest|$CV_SEEDS|main" "rest|$CV_SEEDS|e1"; do
     IFS='|' read -r pass seeds grp <<< "$step"
     while IFS= read -r l; do
       [ -z "$l" ] && continue
