@@ -1,0 +1,142 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/home/ubuntu/kvt/cache"
+ ],
+ "clusters_file": "/home/ubuntu/results_wa/clusters.json",
+ "pairs": {
+  "7B nu4+fp32+sink1+anc1k": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024+fp32map)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.04666666666666667,
+     "ci95": [
+      -0.10666666666666667,
+      0.02
+     ],
+     "p_gt": 0.0757,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.76,
+     "acc_b": 0.8066666666666666,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.04,
+     "ci95": [
+      -0.03333333333333333,
+      0.12
+     ],
+     "p_gt": 0.84435,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.72,
+     "acc_b": 0.68,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.0033333333333333335,
+    "ci95": [
+     -0.05333333333333334,
+     0.05
+    ],
+    "p_gt": 0.44225,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "7B nu4+fp32+anc1k": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+win1024+fp32map)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.05333333333333334,
+     "ci95": [
+      -0.10666666666666667,
+      0.006666666666666667
+     ],
+     "p_gt": 0.0397,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7533333333333333,
+     "acc_b": 0.8066666666666666,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.013333333333333334,
+     "ci95": [
+      -0.06666666666666667,
+      0.09333333333333334
+     ],
+     "p_gt": 0.62935,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.6933333333333334,
+     "acc_b": 0.68,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.02,
+    "ci95": [
+     -0.07,
+     0.03
+    ],
+    "p_gt": 0.22395,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "7B nu4+sink1+anc1k bf16 n300 (ctrl)": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.05,
+     "ci95": [
+      -0.1,
+      0.0
+     ],
+     "p_gt": 0.02695,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.78,
+     "acc_b": 0.83,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.02666666666666667,
+     "ci95": [
+      -0.09,
+      0.03666666666666667
+     ],
+     "p_gt": 0.2045,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.6733333333333333,
+     "acc_b": 0.7,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.03833333333333333,
+    "ci95": [
+     -0.07833333333333334,
+     0.0033333333333333335
+    ],
+    "p_gt": 0.03245,
+    "n": 600,
+    "n_docs": 60,
+    "n_benches": 2
+   }
+  }
+ }
+}

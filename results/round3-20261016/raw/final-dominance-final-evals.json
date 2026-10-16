@@ -1,0 +1,230 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/home/ubuntu/kvt/cache"
+ ],
+ "clusters_file": "/home/ubuntu/results_wa/clusters.json",
+ "pairs": {
+  "7B fp32+sink1+anc1k n300": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024+fp32map)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.05,
+     "ci95": [
+      -0.1,
+      0.0
+     ],
+     "p_gt": 0.02695,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.78,
+     "acc_b": 0.83,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.023333333333333334,
+     "ci95": [
+      -0.08666666666666667,
+      0.04
+     ],
+     "p_gt": 0.2434,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.6766666666666666,
+     "acc_b": 0.7,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.03666666666666667,
+    "ci95": [
+     -0.07833333333333334,
+     0.005
+    ],
+    "p_gt": 0.04065,
+    "n": 600,
+    "n_docs": 60,
+    "n_benches": 2
+   }
+  },
+  "7B fp32+sink1+anc1k n150": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024+fp32map)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.05,
+     "ci95": [
+      -0.1,
+      0.0
+     ],
+     "p_gt": 0.02695,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.78,
+     "acc_b": 0.83,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.023333333333333334,
+     "ci95": [
+      -0.08666666666666667,
+      0.04
+     ],
+     "p_gt": 0.2434,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.6766666666666666,
+     "acc_b": 0.7,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.03666666666666667,
+    "ci95": [
+     -0.07833333333333334,
+     0.005
+    ],
+    "p_gt": 0.04065,
+    "n": 600,
+    "n_docs": 60,
+    "n_benches": 2
+   }
+  },
+  "7B fp32+anc1k n150": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+win1024+fp32map)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.05333333333333334,
+     "ci95": [
+      -0.10666666666666667,
+      0.006666666666666667
+     ],
+     "p_gt": 0.0397,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7533333333333333,
+     "acc_b": 0.8066666666666666,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.013333333333333334,
+     "ci95": [
+      -0.06666666666666667,
+      0.09333333333333334
+     ],
+     "p_gt": 0.62935,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.6933333333333334,
+     "acc_b": 0.68,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.02,
+    "ci95": [
+     -0.07,
+     0.03
+    ],
+    "p_gt": 0.22395,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "3B fp32+sink1+anc1k n150 vs 7B": {
+   "transfer": "transfer/q25-3B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024+fp32map)@rc-6bd2e414ba68",
+   "native": "q25-7B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.02,
+     "ci95": [
+      -0.06666666666666667,
+      0.02666666666666667
+     ],
+     "p_gt": 0.2219,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.6866666666666666,
+     "acc_b": 0.7066666666666667,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.20666666666666667,
+     "ci95": [
+      0.13333333333333333,
+      0.28
+     ],
+     "p_gt": 1.0,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7133333333333334,
+     "acc_b": 0.5066666666666667,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": 0.09333333333333334,
+    "ci95": [
+     0.05,
+     0.13666666666666666
+    ],
+    "p_gt": 1.0,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "3B fp32+sink1+anc1k n150 vs 14B": {
+   "transfer": "transfer/q25-3B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024+fp32map)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.12,
+     "ci95": [
+      -0.2,
+      -0.04666666666666667
+     ],
+     "p_gt": 0.00055,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.6866666666666666,
+     "acc_b": 0.8066666666666666,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.03333333333333333,
+     "ci95": [
+      -0.04,
+      0.11333333333333333
+     ],
+     "p_gt": 0.8016,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7133333333333334,
+     "acc_b": 0.68,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.043333333333333335,
+    "ci95": [
+     -0.09666666666666666,
+     0.01
+    ],
+    "p_gt": 0.0601,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  }
+ }
+}

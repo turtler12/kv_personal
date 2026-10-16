@@ -1,0 +1,6 @@
+prefill=q25-7B  examples=150  (acc ± 95% bootstrap half-CI)
+decode   benchmark             A->A          A->B(ctx)@rc-6bd2e414ba68  B->B          retention(ctx)  n  
+-------  --------------------  ------------  -------------------------  ------------  --------------  ---
+q25-72B  longhealth_test_abcd  0.813 ±0.060  0.553 ±0.080               0.860 ±0.057  0.5354          150
+
+wrote /home/ubuntu/kvt/runs/20261016T113201Z-evaluate-benchmark/result.json

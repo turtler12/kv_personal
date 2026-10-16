@@ -1,0 +1,7 @@
+prefill=q25-7B  examples=150  (acc ± 95% bootstrap half-CI)
+decode   benchmark                A->A          A->B(ctx+sink1+win1024+fp32map)@rc-6bd2e414ba68  B->B          retention(ctx)  n  
+-------  -----------------------  ------------  -----------------------------------------------  ------------  --------------  ---
+q25-72B  quality_d50q10_abcd      0.707 ±0.073  0.760 ±0.070                                     0.880 ±0.053  0.8095          150
+q25-72B  contractnli_d50q10_abcd  0.507 ±0.080  0.720 ±0.070                                     0.767 ±0.067  0.8923          150
+
+wrote /home/ubuntu/kvt/runs/20261016T113417Z-evaluate-benchmark/result.json
