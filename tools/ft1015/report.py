@@ -169,8 +169,16 @@ def tables(a: argparse.Namespace) -> int:
         per_item = np.nanmean(sc.reshape(-1, len(ids)), axis=0) if np.isfinite(sc).any() else None
         arms[sa["label"]] = {**sa, **m, "complete": complete, "per_item": per_item}
     for fam, labels in spec.get("families", {}).items():  # oracle row = the best config ON EVAL (labelled)
-        cands = [(float(np.mean(arms[l]["per_item"])), l) for l in labels if l in arms and arms[l]["per_item"] is not None
+        sel = spec.get("oracle_seeds", [1, 2])  # every config compared on the same k (= 2) samples
+
+        def sel_score(r: dict) -> float:
+            idx = [k for k, sd in enumerate(r["seeds"]) if sd in sel]
+            v = r["scores"][:, idx, :]
+            return float(np.nanmean(v)) if idx and np.isfinite(v).all() else float("nan")
+
+        cands = [(sel_score(arms[l]), l) for l in labels if l in arms and arms[l]["per_item"] is not None
                  and np.isfinite(arms[l]["per_item"]).all()]
+        cands = [c for c in cands if np.isfinite(c[0])]
         if cands:
             best = max(cands)[1]
             arms[f"{fam} (oracle best on eval: {best})"] = {**arms[best], "label": f"{fam} oracle"}
