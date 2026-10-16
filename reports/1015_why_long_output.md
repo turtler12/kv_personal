@@ -1324,3 +1324,33 @@ Against the old 1013 generic map, the big gains are on long contexts: ZebraLogic
 .675 / .820, ContractNLI .632 → .692, LongBench v2 .330 / .299 → .412 / .371, QMSum .272 → .334. It is slightly below on
 the short-QA trio and BAMBOO-think. The plot (generic bar replaced by "generic v2 (G2n8)") is at
 `/workspace/lambda_OT/kvt/plots/1013_p1_accuracy.png` (`tools/plot_1013_p1.py --v2-name G2n8`; plots/ is gitignored).
+
+### 10.8 Generic own-trajectory drift (§10.6 secondary metric) and the selection
+
+40 held-out generic prompts (20 puzzle rows K&K / FLD / OpenThoughts, thinking on; 10 code + 10 AM-chat rows with the
+longest prompts; never ZebraLogic). Each map samples its own turn (cap 8,192, eval sampling). Teacher-forced reference =
+8B's natural turn for the same prompt. Own ÷ TF KL by bin (balanced, ratio of sums, SE over rows):
+
+| map | 0–256 | 256–1k | 1–2k | 2–4k | 4–8k | **late 1–8k** | own capped | native p<.01 / 1k |
+|---|---|---|---|---|---|---|---|---|
+| **G2n8** | 1.13 ± .07 | 1.38 ± .10 | 1.66 ± .30 | 1.00 ± .14 | 1.21 ± .10 | **1.32 ± .13** | .10 | 1.65 |
+| G4 | 1.31 ± .13 | 1.23 ± .11 | 1.23 ± .13 | 1.01 ± .09 | 1.20 ± .11 | **1.09 ± .08** | .17 | 1.48 |
+| G4n16s65 | 1.10 ± .09 | 1.32 ± .08 | 1.25 ± .16 | 1.13 ± .16 | 1.03 ± .11 | **1.17 ± .08** | .12 | 1.66 |
+| G2n8long | 1.18 ± .07 | 1.36 ± .14 | 1.22 ± .16 | 1.29 ± .20 | 0.98 ± .14 | **1.18 ± .08** | .17 | 1.51 |
+
+* **Selection by the pre-registered rule:** eligible = long-val TF KL within 2 paired SE of the best (G2n8). G4 is +3.1 SE,
+  G4n16s65 +5.3 SE and G2n8long +2.4 SE, so only G2n8 is eligible. **G2n8 remains the canonical generic map.**
+* **The generic drift metric does not reproduce ZebraLogic's amplification.** On generic prompts every map's own
+  trajectory costs only 1.1–1.3× its teacher-forced KL, vs 2.0–2.8× on ZebraLogic, and the arm differences are within
+  ~1.5 SE. Its ranking also disagrees with ZebraLogic's (generic: G4 < G4n16s65 ≈ G2n8long < G2n8; ZebraLogic 8k:
+  G4n16s65 < G2n8 < G4 < G2n8long). So the large drift is specific to long constraint-tracking reasoning over a
+  structured context, which the generic held-out prompts (whose contexts are mostly short) do not exercise. A generic
+  proxy for it would need long-context, long-reasoning prompts, e.g. other generators' structured puzzles with 5–8k
+  reasoning. **Open.**
+
+**G2n8-full (whole ν 8 map trained from W0), lr 3e-5:** held-out .2923 (base) → .1546 @4 → **.1287 @14** (lr still warming
+up, 1.4e-5), then no further improvement as the lr reached 3e-5; early stop at 35 (22.7 s / step, 46.5 GiB peak). The
+rank-16 adapter reached .1004. Training the full map learns fast at a tiny lr but stalls well above the low-rank adapter.
+Data (1,280 rows) is the limit, not capacity; the low-rank adapter regularizes. With 2 values max, the second value is
+lr 1e-5 (`rc-f538337203bf`, running) rather than 1e-4 (which diverged in the smoke and would be past the point where
+3e-5 stalled).
