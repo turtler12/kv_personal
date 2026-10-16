@@ -1103,7 +1103,7 @@ def build_selfstudy_logic(n: int = 1_380, n_heldout: int = 100, log: Any = print
     return meta
 
 
-def build_selfstudy_text(log: Any = print) -> dict[str, Any]:
+def build_selfstudy_text(log: Any = print, match_policy: tuple[str, str] | None = None) -> dict[str, Any]:
     """``generic-selfstudy-text`` v1 (the no-generation contrast): the rows / families / order / held-out split of
     generic-selfstudy v1 with NO instruction, each row's response = the REAL source text that follows its context
     (plain text in the user turn, the FineWeb continuation recipe), capped at TEXT_CONT_CAP tokens at a line end:
@@ -1113,7 +1113,12 @@ def build_selfstudy_text(log: Any = print) -> dict[str, Any]:
                 FLD proof + answer);  chat  the AM row's own rendered response (TAIL + thinking + answer).
     Code / dialogue / web rows with < TEXT_MIN_FOLLOW following tokens (whole small repo / last chunk / short doc)
     are SPLIT instead: the context's own tail becomes the response (context + following text split so the response
-    is min(cap, half) of it; prefix = its start) -- counted in the meta (template "text-split")."""
+    is min(cap, half) of it; prefix = its start) -- counted in the meta (template "text-split").
+
+    ``match_policy`` = (thinking-ON, thinking-OFF) policy-store files of the generic-selfstudy v1 fit (G2 / G2n8:
+    kvt.distill.mixed_thinking_turns, rows in [*train, *held-out] order): each row's response is then capped at ITS OWN
+    policy-supervised length (tail + sampled turn) instead of TEXT_CONT_CAP, and a split row's response targets that
+    length -- per-row length-matched to the generation arm (shorter only where the source text runs out)."""
     from .reasoning_corpus import HEAD, selfstudy_rows
     from .registry import load_tokenizer
 
@@ -1126,9 +1131,19 @@ def build_selfstudy_text(log: Any = print) -> dict[str, Any]:
         repo_files[u.group].append(u)
     tok = load_tokenizer("8B")
     ntok = lambda t: len(tok.encode(t, add_special_tokens=False))
+    target: dict[str, int] = {}
+    if match_policy is not None:
+        order = v1[100:] + v1[:100]
+        for fn, flag, tail in ((match_policy[0], True, 3), (match_policy[1], False, 5)):
+            conts = json.loads(Path(fn).read_text())["continuations"]
+            ids = [r["id"] for r in order if r["thinking"] == flag]
+            if len(ids) != len(conts):
+                raise ValueError(f"{fn}: {len(conts)} continuations for {len(ids)} thinking={flag} rows")
+            target.update({i: min(TEXT_CONT_CAP, tail + len(c)) for i, c in zip(ids, conts)})
     rows, stats = [], Counter()
     for r in v1:
         fam = r["family"]
+        cap = target.get(r["id"], TEXT_CONT_CAP)
         body = r["prefix"][len(HEAD):]
         if fam == "chat":
             u = by_id[r["parts"][0]]
@@ -1153,12 +1168,12 @@ def build_selfstudy_text(log: Any = print) -> dict[str, Any]:
         if fam in ("code", "dialogue", "web") and ntok(follow) < TEXT_MIN_FOLLOW:
             whole = context + follow
             n = ntok(whole)
-            context = head_tokens(tok, whole, n - min(TEXT_CONT_CAP, n // 2))
+            context = head_tokens(tok, whole, n - min(cap, n // 2))
             follow = whole[len(context):]
             template = "text-split"
         if not follow.strip():
             raise RuntimeError(f"{r['id']}: no continuation text")
-        follow = head_tokens(tok, follow, TEXT_CONT_CAP)
+        follow = head_tokens(tok, follow, cap)
         prefix = HEAD + context
         stats[f"{fam}:{template}"] += 1
         rows.append({"id": r["id"], "family": fam, "category": fam, "source": r["source"], "parts": r["parts"],
@@ -1173,6 +1188,7 @@ def build_selfstudy_text(log: Any = print) -> dict[str, Any]:
     meta = {"name": TEXT_NAME, "version": VERSION, "n": len(rows), "sha256": hashlib.sha256(payload).hexdigest(),
             "from": f"{SELFSTUDY_NAME} {VERSION} (same rows, order, held-out split)", "cap": TEXT_CONT_CAP,
             "min_follow": TEXT_MIN_FOLLOW, "rows_by_family_template": dict(stats),
+            "length_matched_to": [Path(f).name for f in match_policy] if match_policy else None,
             "response_tokens_p10_p50_p90_max": {f: [q([x["response_tokens"] for x in rows if x["family"] == f], v)
                                                     for v in (.1, .5, .9, .999)] for f in FAMILIES},
             "prefix_tokens_p10_p50_p90_max": {f: [q([x["prefix_tokens"] for x in rows if x["family"] == f], v)
@@ -1360,7 +1376,9 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--n", type=int, default=1_380)
     q.add_argument("--heldout", type=int, default=100)
     q.add_argument("--procs", type=int, default=32)
-    sub.add_parser("selfstudy-text")
+    tx = sub.add_parser("selfstudy-text")
+    tx.add_argument("--match-policy", nargs=2, default=None, metavar=("ON_FILE", "OFF_FILE"),
+                    help="policy-store files of the generic-selfstudy fit: cap each response at its row's policy length")
     lg = sub.add_parser("selfstudy-logic")
     lg.add_argument("--n", type=int, default=1_380)
     lg.add_argument("--name", default=LOGIC_NAME, choices=(LOGIC_NAME, LOGIC75_NAME))
@@ -1385,7 +1403,7 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "selfstudy":
         build_selfstudy(a.n, a.heldout, procs=a.procs, log=log)
     elif a.cmd == "selfstudy-text":
-        build_selfstudy_text(log=log)
+        build_selfstudy_text(log=log, match_policy=tuple(a.match_policy) if a.match_policy else None)
     elif a.cmd == "selfstudy-logic":
         build_selfstudy_logic(a.n, log=log, name=a.name)
     elif a.cmd == "stream":
