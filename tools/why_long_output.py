@@ -1433,7 +1433,18 @@ def arm_rows(bench: str, arm_file: str, items_by_id: dict[str, Any]) -> dict[str
     if len(first) != 1 or len(retry) > 1:
         raise ValueError(f"{arm_file}: expected 1 first-pass (+<=1 retry) file, got {files}")
     fr = R.read_results(Path(first[0]), b, items_by_id)
-    return R.merge_retry(fr, R.read_results(Path(retry[0]), b, items_by_id)) if retry else fr
+    rows = R.merge_retry(fr, R.read_results(Path(retry[0]), b, items_by_id)) if retry else fr
+    # DevEval pass@1 joined from the score files (by id + text sha256), as eval_rows does for staged arms
+    for f in first + retry:
+        sc = Path(f[:-len(".jsonl")] + ".scores.jsonl")
+        if sc.exists():
+            for line in sc.read_text().splitlines():
+                r = json.loads(line)
+                row = rows.get(r.get("id"))
+                if row is not None and "pass" in r and \
+                        r.get("text_sha256") == hashlib.sha256(row["text"].encode()).hexdigest():
+                    row["pass"] = bool(r["pass"])
+    return rows
 
 
 def readout(args: argparse.Namespace) -> None:
