@@ -10,7 +10,9 @@ cd /opt/kv_cache
 LOG=/root/ft1015/logs/scorer.log
 while [ ! -f $Q/STOPSCORE ]; do
   exec 8>$Q/score_claim.lock; flock 8
-  line=$(cat $Q/scored.txt $Q/claimed.txt | grep -vxF -f - $Q/toscore.txt | head -1)
+  # eval-set lines first (the report's tables), then the CV / task-split lines
+  line=$(cat $Q/scored.txt $Q/claimed.txt | grep -vxF -f - $Q/toscore.txt | grep -E "^[^|]*\|deveval\|" | head -1)
+  [ -z "$line" ] && line=$(cat $Q/scored.txt $Q/claimed.txt | grep -vxF -f - $Q/toscore.txt | head -1)
   [ -n "$line" ] && echo "$line" >> $Q/claimed.txt
   flock -u 8
   if [ -z "$line" ]; then sleep 60; continue; fi
