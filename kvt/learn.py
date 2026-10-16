@@ -89,10 +89,25 @@ def _train_captures(prefill: str, decode: str, train_tokens: Any, *, stride: int
     return src_k, src_v, tgt_k, tgt_v
 
 
+def shuffle_doc_rows(t: Any, n_docs: int) -> Any:
+    """Null-map control (pair_shuffle="cross_doc"): the capture rows [..., seq_total, d] (dim 3) of EQUAL-sized
+    document blocks reordered so block i holds document (i + 1) mod n's rows (kvt.distill.pair_partner)."""
+    from .distill import pair_partner
+
+    torch = _torch()
+    rows = int(t.shape[3])
+    if rows % n_docs:
+        raise ValueError(f"pair_shuffle: {rows} capture rows do not split into {n_docs} equal documents")
+    r = rows // n_docs
+    idx = torch.cat([torch.arange(p * r, (p + 1) * r) for p in pair_partner(n_docs)])
+    return t.index_select(3, idx)
+
+
 def _stage1_moments(prefill: str, decode: str, train_tokens: Any, *, stride: int, device: str, dtype: str,
-                    stats_device: Any) -> tuple[Any, Any]:
+                    stats_device: Any, pair_shuffle: str = "none") -> tuple[Any, Any]:
     """(K, V) float64 sufficient statistics of the base docs on ``stats_device``: captures from the store (host
-    memory-mapped), streamed in row chunks (``KVT_SUFFSTATS_CHUNK_ROWS``, default 4096)."""
+    memory-mapped), streamed in row chunks (``KVT_SUFFSTATS_CHUNK_ROWS``, default 4096). ``pair_shuffle="cross_doc"``
+    (null-map control): the target rows of doc d are those of doc (d + 1) mod n (equal-length docs only)."""
     import os
     import time
 
@@ -100,6 +115,12 @@ def _stage1_moments(prefill: str, decode: str, train_tokens: Any, *, stride: int
 
     src_k, src_v, tgt_k, tgt_v = _train_captures(prefill, decode, train_tokens, stride=stride, device=device,
                                                  dtype=dtype)
+    if pair_shuffle == "cross_doc":
+        if len({len(t) for t in train_tokens}) != 1:
+            raise ValueError("pair_shuffle: the base docs must have equal lengths")
+        tgt_k, tgt_v = shuffle_doc_rows(tgt_k, len(train_tokens)), shuffle_doc_rows(tgt_v, len(train_tokens))
+        print(f"learn {prefill}->{decode}: pair_shuffle=cross_doc -- stage-1 target rows of doc d = doc (d+1) mod "
+              f"{len(train_tokens)}", flush=True)
     need = MomentAccumulator.bytes_for(source_layers=src_k.shape[0], target_layers=tgt_k.shape[0],
                                        kv_heads=src_k.shape[2], source_dim=src_k.shape[4],
                                        target_dim=tgt_k.shape[4])
@@ -150,15 +171,18 @@ def learn(
     distill_config: Any = None,
     seed: int | None = None,
 ) -> LearnedMapper:
-    """Fit (or reuse) a mapper for prefill(A)->decode(B), selecting k on held-out FineWeb.
+    """Fit (or reuse) a mapper for prefill(A)->decode(B) (ridge / rwridge: k selected on the held-out selection docs).
 
-    ``map_method`` is ``"ridge"`` (centered ridge, reconstruction MSE) or ``"heterofold"``
-    (closed-form Recolor moment match + optional rank-16 attention-output calibration). k is
-    always chosen by the canonical rule on the base map; for heterofold the chosen k's map is
-    then calibrated (unless ``calibrate=False``) and re-recorded under the same selection.
+    ``map_method``:
 
-    Pass ``k`` to force a fixed value (skips selection); otherwise every candidate in
-    ``k_candidates`` is fit and the canonical rule (kvt.select_k) picks k.
+    * ``"ridge"`` (centered ridge, reconstruction MSE): every candidate in ``k_candidates`` is fit and the
+      canonical rule (kvt.select_k) picks k; pass ``k`` to force a fixed value (skips selection).
+    * ``"heterofold"`` (closed-form Recolor moment match + optional rank-16 attention-output calibration):
+      NO k selection -- the paper's fixed source neighbourhood {pi-4, pi, pi+4} per target layer, one map
+      recorded under the sentinel k = 0 (``_HETEROFOLD_K``); calibrated unless ``calibrate=False``. ``k`` is refused.
+    * ``"ridge_distill"`` (KVLingo): relative-depth ridge base (band ``DistillConfig.nu``, ``selected_k = nu``),
+      then self-distillation unless ``calibrate=False``. ``k`` is refused.
+    * ``"rwridge"``: retrieval-weighted ridge (archived method); same features and k selection as ridge.
     """
 
     if prefill == decode:
@@ -415,10 +439,10 @@ def _learn_ridge_distill(
     calibrate: bool,
     distill_config: Any,
 ) -> LearnedMapper:
-    """KV-Lingo ``ridge_distill``. Stage 1 fits a ridge base (reusing :func:`kvt.mapper.fit_transfer_map`
-    / the centered-ridge solver) but assigns each target layer's source layers by the paper's
-    RELATIVE-DEPTH scheme (:func:`kvt.layer_selection.relative_depth_scores`) with a band width
-    ``nu`` (``DistillConfig.nu``) -- NOT the repo's R²/boundary-NLL k-selection. Stage 2 self-distils
+    """KV-Lingo ``ridge_distill``. Stage 1 fits a ridge base (``DistillConfig.center_ridge``: False = the paper's
+    uncentered no-bias map, ``kvt.distill``'s uncentered solve; True = :func:`kvt.mapper.fit_transfer_map`'s centered
+    ridge) but assigns each target layer's source layers by the paper's RELATIVE-DEPTH scheme
+    (:func:`kvt.layer_selection.relative_depth_scores`) with a band width ``nu`` (``DistillConfig.nu``) -- NOT the repo's R²/boundary-NLL k-selection. Stage 2 self-distils
     that base (logit-KL, :func:`kvt.distill.distill_artifact`). The result is recorded under the
     ``ridge_distill`` store namespace with its own selection JSON (``selected_k = nu``). With
     ``calibrate=False`` the relative-depth ridge base is kept as-is (no Stage 2)."""
@@ -465,7 +489,7 @@ def _learn_ridge_distill(
                 return LearnedMapper(art, prefill, decode, existing.k, existing.path)
 
     # Stage 1: capture content caches (as the ridge path does) and fit the base with RELATIVE-DEPTH
-    # source-layer assignment (band width nu). Reuses fit_transfer_map / the centered-ridge solver.
+    # source-layer assignment (band width nu). Ridge solve uncentered unless cfg.center_ridge (kvt.distill).
     # The base is shared by every learned-stage variant on the same base docs -> kvt/basecache.py.
     from . import basecache
 
@@ -481,6 +505,8 @@ def _learn_ridge_distill(
                                        nu=nu, center_ridge=cfg.center_ridge, **_stats_knob(use_moments),
                                        # hashed only when set away from the default: existing keys unchanged
                                        **({"base_fit": cfg.base_fit} if cfg.base_fit != "ridge" else {}),
+                                       **({"pair_shuffle": cfg.pair_shuffle}
+                                          if getattr(cfg, "pair_shuffle", "none") != "none" else {}),
                                        **_override_knob(layer_override))
     cached = basecache.load("ridge_distill_base", prefill, decode, bkey)
     if cached is not None:
@@ -509,9 +535,11 @@ def _learn_ridge_distill(
             rs.clear()
 
     # Stage 2: self-distil the relative-depth ridge base (unless --no-calibrate -> keep the base).
+    distill_resume: list = []  # distillation crash-resume state: deleted once the artifact is saved (below)
     if calibrate:
         artifact = distill_artifact(
             prefill, decode, base, k=nu, calibration=spec, device=device, dtype=dtype, config=cfg,
+            keep_resume=distill_resume,
         )
     else:
         artifact = dataclasses.replace(base, metadata={**base.metadata, "fit": "ridge_distill",
@@ -535,6 +563,8 @@ def _learn_ridge_distill(
         "selected_digest": artifact.digest(), "distilled": bool(calibrate),
         "distill_improved_over_ridge": bool(improved) if calibrate else None,
     }, indent=1))
+    for drs in distill_resume:
+        drs.clear()
     if calibrate and not improved:
         print(f"learn {prefill}->{decode}: ridge_distill WARNING: self-distillation did NOT beat the "
               f"ridge base on held-out KL; the selected map IS the undistilled relative-depth ridge "
@@ -590,7 +620,8 @@ def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpe
                   flush=True)
         else:
             acc_k, acc_v = _stage1_moments(prefill, decode, train_tokens, stride=spec.capture_stride, device=device,
-                                           dtype=dtype, stats_device=torch.device(fit_device or device))
+                                           dtype=dtype, stats_device=torch.device(fit_device or device),
+                                           pair_shuffle=getattr(cfg, "pair_shuffle", "none"))
             n_src, n_tgt = acc_k.source_layers, acc_k.target_layers
             if not 1 <= nu <= n_src:
                 raise ValueError(f"DistillConfig.nu must satisfy 1 <= nu <= {n_src} (source layers), got {nu}")
@@ -610,6 +641,8 @@ def _fit_relative_depth_stage(prefill: str, decode: str, *, spec: CalibrationSpe
                 resume.save_artifact("base", base)
         return base, _base_heldout_nrmse(prefill, decode, base, selection_tokens, device=device, dtype=dtype,
                                          resume=resume)
+    if getattr(cfg, "pair_shuffle", "none") != "none":
+        raise NotImplementedError("pair_shuffle: only the streamed-moments stage 1 (accelerator fit device)")
     src_train_k, src_train_v, tgt_train_k, tgt_train_v = _train_captures(
         prefill, decode, train_tokens, stride=spec.capture_stride, device=device, dtype=dtype)
     source = load_model(prefill, device=device, dtype=dtype)

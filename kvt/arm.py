@@ -19,7 +19,8 @@ from typing import Any, Literal
 from .cache_adapter import to_legacy_cache
 from .decode import _torch, decode_boundary, model_device
 from .device import DeviceBridgedRopeAdapter, cache_to_device, source_cache_rope_for_device
-from .mapper import map_source_cache_to_target_cache, nearest_layer_copy
+from .map_fused import fused_enabled, map_cache
+from .mapper import nearest_layer_copy
 
 Bridge = Literal["mapped", "direct"]
 
@@ -130,8 +131,12 @@ def bridge_cache(
             source_device=str(source_device),
             target_device=str(target_device),
         )
-        packed = os.environ.get("KVT_PACKED", "1") != "0" and _fast_path_ropes(
-            mapping_rope, None if key_renorm else target_rope, key_renorm=key_renorm)
+        # Apply order: the PACKED fast path (KVT_PACKED, default on; round 3 W-B) unless KVT_MAP_FUSED=1
+        # (lily's fused apply, kvt/map_fused.py) or the artifact carries non-linear (mlp) residuals /
+        # non-fast ropes -- those fall through to map_cache, which dispatches fused vs the per-head path.
+        packed = (not fused_enabled() and not getattr(artifact, "has_mlp", False)
+                  and os.environ.get("KVT_PACKED", "1") != "0" and _fast_path_ropes(
+                      mapping_rope, None if key_renorm else target_rope, key_renorm=key_renorm))
         if packed:
             out = _mapped_packed(
                 decode_model, artifact, source, positions,
@@ -143,7 +148,7 @@ def bridge_cache(
                 # diagnostic: apply the map (RoPE strip, linear maps, RoPE) in fp32 -- maps are TRAINED in fp32
                 source = tuple((k.float(), v.float()) for k, v in source)
             with _maybe_phase(timer, "map"):
-                mapped = map_source_cache_to_target_cache(
+                mapped = map_cache(
                     source, artifact, positions=positions,
                     source_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
                 )

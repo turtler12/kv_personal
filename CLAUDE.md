@@ -59,6 +59,14 @@ Cross-model **KV-cache transfer** inside the Qwen3 family: model **A** prefills 
 * **geesefs limits:** no chmod/chown/utime/hardlinks (rsync with `-rl --no-perms --no-owner --no-group
   --omit-dir-times --inplace`; `shutil.copyfile`, not `copy2`); renames of big files are copies; listing is slow.
   fcntl locks only on LOCAL disk (`KVT_SHARED_LOCK=$KVT_QUEUE_DIR/shared.lock`).
+* **Limit `/workspace` traffic — NO heavy concurrent reads/writes.** geesefs (host-side, can't be restarted from the
+  pod) wedges under load: at most 2–4 processes doing big reads/writes on `/workspace` at once (8 parallel readers →
+  ENOMEM + hung reads even with 440 GB RAM free). Hot I/O (checkpoints, `_resume` state, logs, per-job scratch,
+  pip/HF/uv caches, constraint files read by many workers) goes to local disk or capped `/dev/shm`; sync to
+  `/workspace` with ONE serialized writer (whole-file copies), not every job writing there. Copy shared inputs to
+  local once — never `/workspace`→`/workspace` copies, never per-job re-copies. Stagger launches. Don't poll
+  `/workspace` from many loops (each hung poll leaves an unkillable D-state process); probe it with
+  `timeout 10 stat`/`head` and alert on failure. More pod RAM does not fix this.
 * **Git is the single source of truth; branch `lily`.** Edit locally → commit → `git push
   ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily` → on the pod (agent forwarding with the GitHub key:
   `ssh-add ~/.ssh/id_ed25519_github; ssh -A ...`) `git pull`. Never sync code machine↔machine. Artifacts never in git.
@@ -73,9 +81,9 @@ A **run** = method + BASE fit + optional LEARNED stage, all fields explicit:
 
 | class | fields |
 |---|---|
-| `BaseFit` | `corpus` (`fineweb` \| `domain:<pool>` \| `evalmatched:<corpus>`), `n_train`, `n_select`, `context_len`, `stride`, `draw_len` (0 = docs reach `context_len`; N = docs reach N, truncated), `scan_limit`, `extra_pool`, `reseed`, `chat_wrap`, `dedupe`; `samples` = n_train × ⌈context_len/stride⌉ |
-| `CalibStage` (HeteroFold) | `n_train`, `n_heldout`, `context_len`, `epochs`, `rank`, `tail_window`, `lr`, `weight_decay`, `grad_clip`, `init_std`, KL/out weights, `value_eps`; `stopping` (`fixed_best` \| `early_stop`), `es_patience`, `es_min_delta`, `es_eval_every`, `es_continuation` |
-| `DistillStage` (KVLingo) | `n_train`, `n_heldout`, `context_len`, `draw_len`, `steps`, `rank`, `continuation`, `eff_batch`, `lr`, … , loss weights; `passes_per_doc` = steps × eff_batch / n_train; `lr_schedule` (`cosine` \| `constant`), `stopping`, `es_patience`, `es_min_delta` (early stop uses `eval_every`) |
+| `BaseFit` | `corpus` (`fineweb` \| `domain:<pool>` \| `evalmatched:<corpus>`), `n_train`, `n_select`, `context_len`, `stride`, `draw_len` (0 = docs reach `context_len`; N = docs reach N, truncated), `scan_limit`, `extra_pool`, `reseed`, `chat_wrap`, `dedupe`, `token_cap` (`task:<bench>` corpora: natural-length docs while the token total ≤ cap; hashed only when set); `samples` = n_train × ⌈context_len/stride⌉ (0 for a task corpus: known only from the data) |
+| `CalibStage` (HeteroFold) | `n_train`, `n_heldout`, `context_len`, `epochs`, `rank`, `tail_window`, `lr`, `weight_decay`, `grad_clip`, `init_std`, KL/out weights, `value_eps`; `stopping` (`fixed_best` \| `early_stop`), `es_patience`, `es_min_delta`, `es_eval_every` (per-layer steps between whole-map checks), `es_continuation` (KL tokens); `doc_overlap` (`exclude` = disjoint from base docs \| `allow`), `warmup_frac` (linear lr warmup over this fraction of the per-layer budget), `data` (`corpus` \| `traces` = task stage 2 on B's thinking traces; n_train/n_heldout = train/val items), `trace_tokens` (query positions = first T trace tokens), `item_views` (per-layer steps over the items) |
+| `DistillStage` (KVLingo) | `n_train`, `n_heldout`, `context_len`, `draw_len`, `steps`, `rank`, `continuation`, `eff_batch`, `lr`, … , loss weights; `passes_per_doc` = steps × eff_batch / n_train; `lr_schedule` (`cosine` \| `constant`), `stopping`, `es_patience`, `es_min_delta` (early stop uses `eval_every`); `doc_overlap`, `data` (`corpus` \| `traces`), `trace_tokens` (KL over the first T trace tokens), `adapter` (`linear` \| `mlp` = non-linear gelu residual, hidden = rank, carried in the artifact \| `full` = the whole W trained from W0, rank unused; METHODS §4.2) |
 | `RunConfig` | `method` (`ridge` \| `rwridge` \| `heterofold` \| `ridge_distill`), `base`, `learned`, `ridge_lambda`, `k_candidates`, `kv_nu`, `kv_center_ridge`, `store_tag`, `seed` (None = unseeded, all legacy runs; set it for new runs) |
 
 * **Stage-2 stopping.** `stopping="fixed_best"` (default; every run before 2026-10-14): train the full budget, keep the
@@ -83,9 +91,13 @@ A **run** = method + BASE fit + optional LEARNED stage, all fields explicit:
   (the canonical choice from 2026-10-14; `kvt/early_stop.py`): check the END-TO-END held-out continuation KL (B's
   next-token KL through the mapped cache on the held-out docs; step 0 = the stage-1 map is a candidate) every
   `eval_every` steps (KVLingo) / `es_eval_every` per-layer steps (HeteroFold), stop after `es_patience` checks without
-  a new best, keep the best; KVLingo then requires `lr_schedule="constant"`. HeteroFold trains to the cap and selects
-  the whole-map step afterwards (same pick as online stopping). New fields equal to their defaults are not hashed, so
-  old run hashes are unchanged. Never rank methods or configs by held-out KL — it selects a checkpoint within a run.
+  a new best, keep the best; KVLingo then requires `lr_schedule="constant"`. HeteroFold trains every layer to the cap
+  and selects the whole-map step afterwards (same pick as online stopping). Same KL, two code paths: HeteroFold via the
+  eval path (`bridge_cache`, bf16 map), generic KVLingo via its training objective (fp32 map); task mode (`data=
+  "traces"`): both use `TraceKL` on the val items. Fields added since 10-14 (`token_cap`, the `stopping`/`es_*`
+  fields, `lr_schedule`, `doc_overlap`, CalibStage `warmup_frac`, `data`, `trace_tokens`, `item_views`, `adapter`) are hashed
+  only when set away from their defaults, so old run hashes are unchanged. Never rank methods or configs by held-out
+  KL — it selects a checkpoint within a run.
 * `rc.slug()` — the human name, every knob visible, e.g.
   `heterofold · fineweb n200+6 L16384 s16 scan160000 · calib n200+25 L1024 ep4 rank16 tail64`.
   Use slugs (not legacy ids) in reports, tables and plots.
@@ -111,19 +123,24 @@ A **run** = method + BASE fit + optional LEARNED stage, all fields explicit:
 ## 4. Methods (`kvt learn --map-method ...`)
 
 * **ridge** — per target layer: rank source layers by single-source ridge R², take the top-k layers' KV heads as
-  features, centered ridge (λ=0.01) to K and V; canonical k selection (§1.3). Keys are RoPE-free (`RoPE(k_norm(k))`
-  with RoPE stripped), B's RoPE re-applied.
+  features, centered ridge (λ=0.01, see the λ note) to K and V; canonical k selection (§1.3). Keys are RoPE-free
+  (`RoPE(k_norm(k))` with RoPE stripped), B's RoPE re-applied.
 * **heterofold** — Recolor (moment-matched) base on a fixed 3-layer neighbourhood {π-4, π, π+4} (no k sweep; k=0),
-  then (unless `--no-calibrate`) rank-16 attention-output calibration on `CalibStage` docs drawn disjoint (by
-  identity) from the base docs. `--fit-device cuda` streams the Recolor statistics on the GPU (float-tolerance equal
-  to the CPU fit).
-* **ridge_distill (KVLingo)** — relative-depth ridge base (band `nu`), then (unless `--no-calibrate`) a rank-r
-  low-rank adapter distilled by final-logit forward KL over a continuation (two passes of B: teacher on the whole
-  doc, student on the mapped prefix). Memory-lean at 16k/32k context (bitwise-equal to the old objective on CPU).
+  then (unless `--no-calibrate`) rank-16 attention-output calibration on `CalibStage` docs (see doc overlap below).
+  `--fit-device cuda` reads Recolor off ONE fp64 sufficient-statistics pass on the fit GPU (`KVT_STAGE1_MOMENTS`,
+  default on; `off` = the old per-target-layer streamed pass); float-tolerance equal to the CPU fit.
+* **ridge_distill (KVLingo)** — relative-depth ridge base (band `nu`; `kv_center_ridge=False` = the paper's
+  uncentered no-bias map, as in 1013), then (unless `--no-calibrate`) a rank-r low-rank adapter distilled by
+  final-logit forward KL over a continuation (two passes of B: teacher on the whole doc, student on the mapped
+  prefix). Memory-lean at 16k/32k context (bitwise-equal to the old objective on CPU).
 * **Learned-stage corpus (derived, shown in the slug as `on <corpus>`):** HeteroFold calibration always draws from the
   base corpus; KVLingo distillation draws from the base corpus for domain / eval-matched pools and from **FineWeb**
-  otherwise (`RunConfig.learned_corpus`). Learned-stage docs are disjoint from the base docs by identity.
-* **λ = 0.01 only** (`RunConfig` refuses others): k-selection, evals and timing all look mappers up at λ=0.01.
+  otherwise (`RunConfig.learned_corpus`). Learned-stage docs vs the base docs: `doc_overlap="exclude"` (default) =
+  disjoint by identity; `"allow"` = the first docs in key order, base docs included (the 1013 generic configs use
+  `"allow"`). Task stage 2 (`data="traces"`) uses the task's items, not documents.
+* **λ = 0.01 only** (`RunConfig` refuses others): k-selection, evals and timing all look mappers up at λ=0.01. It is
+  added to the unnormalised Gram (a sum over all fit rows), so the effective shrinkage is tiny. The layer-scoring
+  probes (ranking source layers by single-source R²) use λ = 1e-6 (`kvt/learn.py` `_LAYER_SCORING_REGULARIZATION`).
 * **rwridge** — retrieval-weighted ridge (archived method; see `reports/1006_methods_archive.md`).
 * Archived methods (per-layer distillation losses, rwridge) stay importable but are not part of current sweeps.
 
@@ -234,8 +251,14 @@ baseline (.555), 8B .649 (question-only .565).
   forward IS deterministic (the teacher memo relies on that).
 * Per-prompt cache flushes on network storage under one global lock starved 4 GPUs; HF Hub rate limits (429) killed
   evals; 4 parallel CPU-heavy fits oversubscribed 224 cores. Now: throttled flushes, offline datasets, thread caps.
+* `/workspace` geesefs died (10-14 21:32 UTC, "Transport endpoint is not connected") and then hung (10-15 06:16 UTC:
+  `ls` OK, every read/write blocked forever, 6×H200 idle ~9.5 h) under ~10 concurrent writers (609 MB
+  `/workspace`→`/workspace` copies, mapper saves, corpus build, judge, 16-worker gold check) after "all writes to
+  `/workspace`". cgroup memory was fine (oom_kill 0). Now: limited `/workspace` traffic (§2), local-first writes.
 
 ## Other docs
+* `METHODS.md` — exact current implementation of ridge / HeteroFold / KVLingo (generic + task) and the A+LoRA arm,
+  with file:line references; §8 lists where docs and code disagree (the code is what ran).
 * `STARTUP.md` (what kvt is, simplest tests), `kvt/benchmarks/README.md` (add a benchmark), `docs/runpod-setup.md`.
 * `docs/lambda-setup.md` is historical (Lambda retired 2026-10-08).
 * `papers/` (local only, not tracked in git) — NVIDIA (closed-form ridge), HeteroFold and KVLingo papers; our k rule

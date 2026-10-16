@@ -29,6 +29,12 @@ the queries at its tail, the per-layer training is EXACTLY kvt.attn_calib's (tes
 Captures (host RAM, layer groups within the host budget like kvt/attn_calib.py): per DOCUMENT the mapped content and
 B's native K/V of the prefix (shared by every item of the document -- causal); per ITEM B's native K/V of question +
 trace, queries and attention output at the trace positions.
+
+THINKING-OFF task benches (instructions/1014_code_summ.md §3; ``<bench>_task_*`` registered with thinking=False,
+:func:`kvt.taskdata.nothink_budget`): the same code path with "trace" = B's RESPONSE. The prompt is the eval's own
+thinking-off template (``build_ids(..., thinking=False)``: question + header + empty think block), the response file is
+the one generated at the bench's first-pass ``max_new`` (no margin), the stored stop token (<|im_end|>) is stripped
+before tokenising, out-of-budget (truncated) responses are KEPT and counted, looped / empty ones dropped and counted.
 """
 
 from __future__ import annotations
@@ -64,16 +70,30 @@ class TraceItem:
 
 
 # ----------------------------------------------------------------------------------------------- items + traces
-def trace_file(bench: str, split: str, model: str, trace_tokens: int) -> Path:
+def trace_file(bench: str, split: str, model: str, trace_tokens: int, target: str = "model") -> Path:
     """The unique native result file of ``model`` on ``<bench>_task_<split>`` at seed 0 and max_new = trace_tokens +
-    TRACE_MAX_NEW_MARGIN (``KVT_TASK_TRACES_<BENCH>_<SPLIT>`` overrides with an explicit path)."""
+    TRACE_MAX_NEW_MARGIN; for a thinking-off bench max_new = the bench's first-pass budget
+    (``kvt.taskdata.nothink_budget``; trace_tokens <= it). ``KVT_TASK_TRACES_<BENCH>_<SPLIT>`` overrides with an
+    explicit path. ``target`` other than "model" (1015 T-gold / T-filt; DistillStage.trace_target) = the kvt/sft_small.py
+    target file of that kind (gold answers, rejection-filtered 8B answers) instead of B's own seed-0 responses."""
+    if target != "model":
+        from .sft_small import target_path
+
+        p = target_path(bench, split, target)
+        if not p.exists():
+            raise FileNotFoundError(f"{p} missing (python -m kvt.sft_small targets {bench} {target})")
+        return p
     env = os.environ.get(f"KVT_TASK_TRACES_{bench.upper()}_{split.upper()}")
     if env:
         return Path(env)
     from .reason import _reason_root
+    from .taskdata import nothink_budget
 
     root = _reason_root() / f"{bench}_task_{split}" / "native" / model
-    want = trace_tokens + TRACE_MAX_NEW_MARGIN
+    budget = nothink_budget(bench)
+    if budget is not None and trace_tokens > budget:
+        raise ValueError(f"{bench}: trace_tokens {trace_tokens} > the responses' budget {budget}")
+    want = budget if budget is not None else trace_tokens + TRACE_MAX_NEW_MARGIN
     hits = []
     for p in sorted(root.glob("full-*.jsonl")) if root.exists() else ():
         with p.open() as f:
@@ -82,19 +102,36 @@ def trace_file(bench: str, split: str, model: str, trace_tokens: int) -> Path:
         if st.get("seed") == 0 and st.get("max_new") == want and st.get("native") == "full":
             hits.append(p)
     if len(hits) != 1:
+        gen = (f"--max-new {want} --batch auto --seed 0" if budget is not None
+               else f"--max-new {want} --alloc-new 4096 --seed 0")
         raise FileNotFoundError(f"need exactly one {model} trace file for {bench}_task_{split} (seed 0, max_new {want}) "
                                 f"under {root}; found {[str(h) for h in hits]} (generate: python -m kvt.reason --bench "
-                                f"{bench}_task_{split} --prefill <A> --decode {model} --arms B --max-new {want} "
-                                "--alloc-new 4096 --seed 0)")
+                                f"{bench}_task_{split} --prefill <A> --decode {model} --arms B {gen})")
     return hits[0]
 
 
-def build_trace_items(tok: Any, items: list[Any], rows: dict[str, dict], trace_tokens: int
+STOP_TEXTS = ("<|im_end|>", "<|endoftext|>")  # kvt.reason's stop tokens; the stored text keeps the one that ended a row
+
+
+def response_text(text: str) -> str:
+    """A thinking-off response without its trailing stop token (the target rows exclude it)."""
+    changed = True
+    while changed:
+        changed = False
+        for stop in STOP_TEXTS:
+            if text.endswith(stop):
+                text, changed = text[:-len(stop)], True
+    return text
+
+
+def build_trace_items(tok: Any, items: list[Any], rows: dict[str, dict], trace_tokens: int, *, thinking: bool = True
                       ) -> tuple[list[TraceItem], dict[str, Any]]:
-    """TraceItems in ``items`` order; looped / missing / empty traces are dropped (counted in the info dict)."""
+    """TraceItems in ``items`` order; looped / missing / empty traces are dropped (counted in the info dict).
+    ``thinking=False`` (a thinking-off bench): the prompt is the eval's thinking-off template and the target = B's
+    response without its stop token; out-of-budget (truncated) responses are kept and counted."""
     from .reason import build_ids
 
-    out, missing, looped, short = [], [], [], []
+    out, missing, looped, short, oob = [], [], [], [], []
     for it in items:
         row = rows.get(it.id)
         if row is None:
@@ -103,37 +140,42 @@ def build_trace_items(tok: Any, items: list[Any], rows: dict[str, dict], trace_t
         if row.get("looped"):
             looped.append(it.id)
             continue
-        trace = tok.encode(row["text"], add_special_tokens=False)[:trace_tokens]
+        text = row["text"] if thinking else response_text(row["text"])
+        trace = tok.encode(text, add_special_tokens=False)[:trace_tokens]
         if not trace:
             short.append(it.id)
             continue
-        ids, split = build_ids(tok, it)
+        if not row.get("finished", True):
+            oob.append(it.id)
+        ids, split = build_ids(tok, it) if thinking else build_ids(tok, it, thinking=False)
         out.append(TraceItem(id=it.id, doc_id=it.meta.get("doc_id", it.id), ids=tuple(ids + trace), split=split,
                              q_len=len(ids) - split, t_len=len(trace)))
     info = {"items": len(items), "used": len(out), "missing_trace": missing, "looped": looped, "empty": short,
+            "out_of_budget": oob, "thinking": thinking,
             "mean_trace_tokens": (sum(t.t_len for t in out) / len(out)) if out else 0.0}
     return out, info
 
 
-def load_trace_items(bench: str, split: str, tok: Any, model: str, trace_tokens: int, *, expect: int
-                     ) -> tuple[list[TraceItem], dict[str, Any]]:
+def load_trace_items(bench: str, split: str, tok: Any, model: str, trace_tokens: int, *, expect: int,
+                     target: str = "model") -> tuple[list[TraceItem], dict[str, Any]]:
     """Items of ``taskdata.task_items(bench, split)`` (must be ``expect`` many: the config's explicit count) joined
     with ``model``'s traces. A missing trace is an error (generate the traces first); looped ones are dropped."""
     from .artifacts import sha256_file
     from .reason import read_results
-    from .taskdata import task_items
+    from .taskdata import nothink_budget, task_items
 
     items = task_items(bench, split)
     if len(items) != expect:
         raise ValueError(f"task:{bench} {split}: {len(items)} items in the task file, the run config says {expect}")
-    path = trace_file(bench, split, model, trace_tokens)
-    out, info = build_trace_items(tok, items, read_results(path), trace_tokens)
+    path = trace_file(bench, split, model, trace_tokens, target)
+    out, info = build_trace_items(tok, items, read_results(path), trace_tokens,
+                                  thinking=nothink_budget(bench) is None)
     if info["missing_trace"]:
         raise ValueError(f"{path}: no trace for {len(info['missing_trace'])} {split} items (e.g. "
                          f"{info['missing_trace'][:3]}); finish the trace generation first")
     if not out:
         raise ValueError(f"task:{bench} {split}: no usable trace items")
-    info.update(path=str(path), sha256=sha256_file(path))
+    info.update(path=str(path), sha256=sha256_file(path), **({"target": target} if target != "model" else {}))
     return out, info
 
 
@@ -207,6 +249,20 @@ class TraceKL:
         return sum(vals) / len(vals)
 
 
+class TraceCE(TraceKL):
+    """1015 T-ce early-stopping metric: mean over the val items of the cross-entropy of the kept target tokens under B
+    on the mapped cache (the evaluation path of :func:`student_rows`); no teacher."""
+
+    def item_kl(self, artifact: Any, j: int) -> float:  # the CE, under TraceKL's interface
+        import torch
+
+        it = self.items[j]
+        s = student_rows(self.source, self.target, artifact, it, source_rope=self.srope, target_rope=self.trope)
+        start = it.split + it.q_len
+        tgt = torch.tensor(list(it.ids[start:start + it.t_len]), device=s.device, dtype=torch.long)
+        return float(torch.nn.functional.cross_entropy(s.float(), tgt))
+
+
 def trace_meta(prefix: str, train_info: dict, val_info: dict, n_views: int, trace_tokens: int) -> dict[str, str]:
     used = max(1, train_info["used"])
     return {
@@ -216,8 +272,13 @@ def trace_meta(prefix: str, train_info: dict, val_info: dict, n_views: int, trac
         f"{prefix}_traces_train": f"{train_info['path']} sha256:{train_info['sha256'][:16]}",
         f"{prefix}_traces_val": f"{val_info['path']} sha256:{val_info['sha256'][:16]}",
         f"{prefix}_dropped_looped": json.dumps({"train": len(train_info["looped"]), "val": len(val_info["looped"])}),
+        f"{prefix}_dropped_empty": json.dumps({"train": len(train_info.get("empty", [])),
+                                              "val": len(val_info.get("empty", []))}),
+        f"{prefix}_out_of_budget_kept": json.dumps({"train": len(train_info.get("out_of_budget", [])),
+                                                   "val": len(val_info.get("out_of_budget", []))}),
         f"{prefix}_mean_trace_tokens": json.dumps({"train": round(train_info["mean_trace_tokens"], 1),
                                                   "val": round(val_info["mean_trace_tokens"], 1)}),
+        **({f"{prefix}_targets": "responses (thinking off)"} if train_info.get("thinking") is False else {}),
     }
 
 

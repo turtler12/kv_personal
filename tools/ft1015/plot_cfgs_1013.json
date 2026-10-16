@@ -1,0 +1,74 @@
+{
+ "1.7B-8B": {
+  "ridge": {
+   "generic": "rc-9e9550b4a812",
+   "task:zebralogic": "rc-63e2e2eb156b",
+   "task:quality": "rc-7ecd2efbd4df",
+   "task:contractnli": "rc-30dcce8f7afa",
+   "task:longhealth": "rc-395c0314105e",
+   "task:bamboo": "rc-c5389a57593d",
+   "task:longbench2": "rc-9da9e523fd0e",
+   "task:qmsum": "rc-24238eab6b7b",
+   "task:deveval": "rc-7dbec83c5ee1"
+  },
+  "heterofold": {
+   "generic": "rc-aba17df13c7f",
+   "task:zebralogic": "rc-b16fd2a259ca",
+   "task:quality": "rc-1a5c31389d37",
+   "task:contractnli": "rc-dcda5b9066ec",
+   "task:longhealth": "rc-e2d3dba04801",
+   "task:bamboo": "rc-559663c46e98",
+   "task:longbench2": "rc-9223571d468d",
+   "task:qmsum": "rc-3eef90d50303",
+   "task:deveval": "rc-c28448617e0f"
+  },
+  "kvlingo": {
+   "generic": "rc-a11b3dc31fd7",
+   "task:zebralogic": "rc-d20f4e599ee7",
+   "task:quality": "rc-15cdc8b30cb2",
+   "task:contractnli": "rc-6c99947b58e6",
+   "task:longhealth": "rc-6a531035888f",
+   "task:bamboo": "rc-743302a6dd78",
+   "task:longbench2": "rc-2b7995768d0c",
+   "task:qmsum": "rc-4b3e9ddea946",
+   "task:deveval": "rc-90962817986b"
+  },
+  "lora_r3": {
+   "task:zebralogic": "lora:lora_r3_task_zebralogic",
+   "task:quality": "lora:lora_r3_task_quality",
+   "task:contractnli": "lora:lora_r3_task_contractnli",
+   "task:longhealth": "lora:lora_r3_task_longhealth",
+   "task:bamboo": "lora:lora_r3_task_bamboo",
+   "task:longbench2": "lora:lora_r3_task_longbench2",
+   "task:qmsum": "lora:lora_r3_task_qmsum",
+   "task:deveval": "lora:lora_r3_task_deveval"
+  },
+  "lora_r32": {
+   "task:zebralogic": "lora:lora_r32_task_zebralogic",
+   "task:quality": "lora:lora_r32_task_quality",
+   "task:contractnli": "lora:lora_r32_task_contractnli",
+   "task:longhealth": "lora:lora_r32_task_longhealth",
+   "task:bamboo": "lora:lora_r32_task_bamboo",
+   "task:longbench2": "lora:lora_r32_task_longbench2",
+   "task:qmsum": "lora:lora_r32_task_qmsum",
+   "task:deveval": "lora:lora_r32_task_deveval"
+  }
+ },
+ "8B-32B": {
+  "ridge": {
+   "generic": "rc-9e9550b4a812",
+   "task:zebralogic": "rc-63e2e2eb156b",
+   "task:contractnli": "rc-30dcce8f7afa"
+  },
+  "heterofold": {
+   "generic": "rc-aba17df13c7f",
+   "task:zebralogic": "rc-b16fd2a259ca",
+   "task:contractnli": "rc-dcda5b9066ec"
+  },
+  "kvlingo": {
+   "generic": "rc-a11b3dc31fd7",
+   "task:zebralogic": "rc-d20f4e599ee7",
+   "task:contractnli": "rc-6c99947b58e6"
+  }
+ }
+}

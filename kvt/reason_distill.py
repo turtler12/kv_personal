@@ -35,7 +35,7 @@ from typing import Any
 
 from dataclasses import replace
 
-from .distill import DistillConfig, DocObjective, _cosine_lr, init_trainable, reslice_layer_affine
+from .distill import DistillConfig, DocObjective, _cosine_lr, clone_state, init_trainable, reslice_layer_affine
 
 
 class SplitObjective(DocObjective):
@@ -45,7 +45,8 @@ class SplitObjective(DocObjective):
     weights: dict = {}
     src_trainable: bool = False  # True: A carries a trainable LoRA (--prefill-lora-rank) -> prefill WITH grad
 
-    def source_layers(self, prefix: list[int]) -> list:  # type: ignore[override]
+    def source_layers(self, prefix: list[int], di: int | None = None) -> list:  # type: ignore[override]
+        # di (DocObjective's held-out source cache key, added with the speed knobs) is ignored: items are never cached
         if not self.src_trainable:
             return super().source_layers(prefix)
         from .distill import CacheLayer
@@ -105,29 +106,52 @@ class TraceObjective(SplitObjective):
         return out
 
 
+class TraceCEObjective(TraceObjective):
+    """1015 T-ce: the same items and student path (A prefills the prefix, the trainable map, B decodes question +
+    target on the mapped cache), loss = mean cross-entropy of the target tokens at the ``rows`` (no teacher)."""
+
+    def loss(self, doc: Any, di: int, pure_kl: bool = False) -> Any:  # type: ignore[override]
+        from .distill import prefix_cache, recompute_layers_in_backward
+
+        torch = self.torch
+        ids, split, rows = doc
+        ids = list(ids)
+        src_layers = self.source_layers(ids[:split], di)
+        mapped = self.map_cache(src_layers, torch.arange(split, device=self.train_dev))
+        cache = prefix_cache([(k.to(self.tgt_dev), v.to(self.tgt_dev)) for k, v in mapped])
+        del mapped, src_layers
+        cont = torch.tensor([ids[split:]], device=self.tgt_dev, dtype=torch.long)
+        pos = torch.arange(split, len(ids), device=self.tgt_dev)
+        with recompute_layers_in_backward(self.target_model, enabled=torch.is_grad_enabled() and self.recompute):
+            out = self.target_model(input_ids=cont, past_key_values=cache, cache_position=pos,
+                                    position_ids=pos.unsqueeze(0), use_cache=True)
+        logits = out.logits[0][rows].to(self.train_dev).float()
+        del out, cache
+        tgt = cont[0, rows.start + 1:rows.stop + 1].to(self.train_dev)
+        return torch.nn.functional.cross_entropy(logits, tgt)
+
+
 def fold_lora(base: Any, coefs: dict, lora: dict, means: dict, state: dict | None, *, rank: int,
-              alpha: float | None) -> Any:
+              alpha: float | None, adapter: str = "linear") -> Any:
     """The map W0 + scale * A @ B (rank > 0; ``state`` = {(layer, kind): (A, B)}, None = the current params) or the
-    full coef (rank 0) as a TransferMapArtifact (the base's metadata)."""
+    full coef (rank 0) as a TransferMapArtifact (the base's metadata). ``adapter="mlp"`` (``state`` entries (U, b1, V)):
+    W0 + the non-linear residual, carried as the layer maps' MlpResidual (kvt.distill.adapter_maps; cannot be folded)."""
     from dataclasses import replace
 
+    from .distill import adapter_maps
     from .mapper import TargetLayerMap
 
-    def eff(key: tuple) -> Any:
-        if rank > 0:
-            a, b = (state or lora)[key]
-            return coefs[key].detach() + (1.0 if alpha is None else alpha / rank) * (a.detach() @ b.detach())
-        return (state or coefs)[key].detach()
-
+    cfg = DistillConfig(distill_rank=max(rank, 1) if adapter == "mlp" else rank, distill_alpha=alpha, adapter=adapter)
     layer_maps = []
     for li, lm in enumerate(base.layer_maps):
-        _xk, yk = means[(li, "key")]
-        _xv, yv = means[(li, "value")]
+        kinds = {}
+        for kind, head_maps in (("key", lm.key_maps), ("value", lm.value_maps)):
+            entry = (state or (lora if rank > 0 else coefs))[(li, kind)]
+            kinds[kind] = adapter_maps(head_maps, coefs[(li, kind)], means[(li, kind)][1], entry, rank=rank, cfg=cfg,
+                                       head_dim=base.head_dim)
         layer_maps.append(TargetLayerMap(target_layer=lm.target_layer, source_layers=lm.source_layers,
-                                         key_maps=reslice_layer_affine(lm.key_maps, eff((li, "key")), yk.detach(),
-                                                                       base.head_dim),
-                                         value_maps=reslice_layer_affine(lm.value_maps, eff((li, "value")),
-                                                                         yv.detach(), base.head_dim)))
+                                         key_maps=kinds["key"][0], value_maps=kinds["value"][0],
+                                         key_mlp=kinds["key"][1], value_mlp=kinds["value"][1]))
     return replace(base, layer_maps=tuple(layer_maps))
 
 
@@ -148,7 +172,7 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
     from .early_stop import PatienceTracker
     from .registry import load_model
     from .task_corpus import bench_of
-    from .task_stage2 import TraceKL, load_trace_items, trace_meta
+    from .task_stage2 import TraceCE, TraceKL, load_trace_items, trace_meta
 
     if cfg.stopping != "early_stop" or cfg.lr_schedule != "constant" or cfg.trace_tokens < 1:
         raise ValueError("trace distillation needs stopping='early_stop', lr_schedule='constant', trace_tokens >= 1")
@@ -160,27 +184,27 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
         p.requires_grad_(False)
     if items is None:
         bench = bench_of(spec.dataset)
-        train, tinfo = load_trace_items(bench, "train", tgt.tokenizer, decode, cfg.trace_tokens, expect=cfg.distill_docs)
-        val, vinfo = load_trace_items(bench, "val", tgt.tokenizer, decode, cfg.trace_tokens, expect=cfg.heldout_docs)
+        train, tinfo = load_trace_items(bench, "train", tgt.tokenizer, decode, cfg.trace_tokens, expect=cfg.distill_docs,
+                                       target=cfg.trace_target)
+        val, vinfo = load_trace_items(bench, "val", tgt.tokenizer, decode, cfg.trace_tokens, expect=cfg.heldout_docs,
+                                     target=cfg.trace_target)
     else:
         train, val, tinfo, vinfo = items
     docs = [(list(it.ids), it.split, it.rows) for it in train]
     n = len(docs)
     views = cfg.steps * cfg.eff_batch
     train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
-    rank = int(cfg.distill_rank)
+    rank = cfg.trainable_rank  # adapter='full': 0 (the whole W trains)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
-    obj = TraceObjective(src.model, tgt.model, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+    obj = (TraceCEObjective if cfg.trace_loss == "ce" else TraceObjective)(src.model, tgt.model, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
                          train_dev=train_dev, rt_dtype=runtime_dtype(dtype))
     obj.masks = {}
-    scorer = TraceKL(src.model, tgt.model, val)
+    scorer = (TraceCE if cfg.trace_loss == "ce" else TraceKL)(src.model, tgt.model, val)  # early-stop metric
     tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta)
 
     def snapshot() -> dict:
-        if rank > 0:
-            return {k: (a.detach().clone(), b.detach().clone()) for k, (a, b) in lora.items()}
-        return {k: c.detach().clone() for k, c in coefs.items()}
+        return clone_state(lora if rank > 0 else coefs)
 
     def check(step: int, art: Any) -> bool:
         kl = scorer(art)
@@ -210,7 +234,8 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
         opt.step()
         if (step + 1) % cfg.eval_every == 0 or step == cfg.steps - 1:
             state = snapshot()
-            if check(step + 1, fold_lora(base, coefs, lora, means, state, rank=rank, alpha=cfg.distill_alpha)):
+            if check(step + 1, fold_lora(base, coefs, lora, means, state, rank=rank, alpha=cfg.distill_alpha,
+                                         adapter=cfg.adapter)):
                 best_state = state
             print(f"distill(traces): step {step + 1}/{cfg.steps} lr={_cosine_lr(step, cfg):.2e} train KL {tot:.4f}",
                   flush=True)
@@ -220,7 +245,7 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
                       flush=True)
                 break
     art = base if best_state is None else fold_lora(base, coefs, lora, means, best_state, rank=rank,
-                                                    alpha=cfg.distill_alpha)
+                                                    alpha=cfg.distill_alpha, adapter=cfg.adapter)
     del src, tgt, scorer, obj
     empty_cuda()
     improved = tracker.best_step != 0
@@ -237,6 +262,8 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
         "distill_es_min_delta": str(cfg.es_min_delta), "distill_es_eval_every": str(cfg.eval_every),
         "distill_eff_batch": str(cfg.eff_batch), "distill_warmup_frac": str(cfg.warmup_frac),
         "distill_selection": "val-item trace KL (first trace_tokens trace tokens, evaluation path), early stopping",
+        **({"distill_trace_target": cfg.trace_target} if cfg.trace_target != "model" else {}),
+        **({"distill_trace_loss": cfg.trace_loss, "distill_selection": "val-item trace CE (first trace_tokens target tokens, evaluation path), early stopping"} if cfg.trace_loss != "kl" else {}),
         **trace_meta("distill", tinfo, vinfo, views, cfg.trace_tokens)})
     return replace(art, metadata=meta)
 

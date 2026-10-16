@@ -51,7 +51,12 @@ def option_counts(bench: str) -> tuple[int, ...] | None:
     return tuple(len(r.choices) for r in load_benchmark_rows(spec, examples=EVAL_ROWS))
 
 
+NO_CHANCE = ("deveval", "qmsum")  # 1014 generation benchmarks: free text (the option-line regex would run on code)
+
+
 def chance(bench: str, n: int | None = None) -> float | None:
+    if bench in NO_CHANCE:
+        return None
     counts = option_counts(bench)
     if not counts:
         return None

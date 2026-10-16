@@ -127,12 +127,14 @@ class CalibStage:
     data: str = "corpus"
     trace_tokens: int = 0
     item_views: int = 0
+    draw_len: int = 0                 # AttnCalibConfig.cal_draw_len: > context_len = docs reaching draw_len, truncated
 
     def slug(self) -> str:
         if self.data == "traces":
             return (f"calib traces n{self.n_train}+{self.n_heldout}val T{self.trace_tokens} views{self.item_views} "
                     f"rank{self.rank}" + (f" warmup{self.warmup_frac:g}" if self.warmup_frac else ""))
-        return (f"calib n{self.n_train}+{self.n_heldout} L{self.context_len} ep{self.epochs} rank{self.rank} "
+        return (f"calib n{self.n_train}+{self.n_heldout} L{self.context_len}" + (f" draw{self.draw_len}" if self.draw_len else "")
+                + f" ep{self.epochs} rank{self.rank} "
                 f"tail{self.tail_window}" + (f" warmup{self.warmup_frac:g}" if self.warmup_frac else "")
                 + (" docs:overlap-base" if self.doc_overlap != "exclude" else ""))
 
@@ -195,6 +197,69 @@ class DistillStage:
     # anchor-recompute configuration (source maps [0, P-m); B natively recomputes the last m prefix tokens;
     # KL on the continuation; held-out selection anchored too). Hashed/serialised only when set.
     anchor_tokens: int = 0
+    prefix_mix: tuple[int, ...] = ()  # DistillConfig.prefix_mix: mixed mapped-prefix lengths (() = single length)
+    continuation_source: str = "next"  # DistillConfig.continuation_source: "next" | "repeat" (restatement) | "policy" (B samples)
+    # Generic CHAT corpus (data="reasoning:<corpus>[/<domain>]", kvt/reasoning_corpus.py; DistillConfig.chat_layout /
+    # continuation_mode): "prompt" layout = mapped prefix is the prompt, supervised = the response ("fixed": its first
+    # `continuation` tokens; "natural": the whole response capped at `continuation`); "transcript" = the whole
+    # conversation as a FineWeb-style doc (draw_len / context_len / continuation / prefix_mix as for FineWeb).
+    chat_layout: str = "prompt"
+    continuation_mode: str = "fixed"
+    min_response: int = 0             # chat prompt layout: keep rows with responses >= N tokens (0 = mode default)
+    # 1015 task stage 2 variants (data="traces" only): trace_target = the answer text the loss runs over -- "model"
+    # (B's own sampled responses, kvt.task_stage2.trace_file) | "gold" / "8b_filt" (kvt/sft_small.py target files);
+    # trace_loss = "kl" (KL to B native on that text) | "ce" (cross-entropy of the target tokens through the mapped
+    # cache, no teacher; early stopping on the val CE)
+    trace_target: str = "model"
+    trace_loss: str = "kl"
+    # DistillConfig.adapter: "linear" (low-rank x A B, folded into W) | "mlp" (non-linear gelu(x U + b1) V residual,
+    # hidden width = rank, carried in the artifact; kvt.mapper.MlpResidual) | "full" (the whole W trained directly from
+    # W0, saved as the folded linear map; rank and init_std are unused -- slug "rank<r> adapter:full" keeps them visible)
+    adapter: str = "linear"
+    # 1015 CONTROL (tools/why_long_output.py, never a result map): "cross_doc" = every stage trains on MISMATCHED
+    # pairs -- source (A) K/V of document d against target (B) K/V / teacher of document sigma(d) at the same positions
+    # (sigma = cyclic shift by one within the run's train docs, and separately within the held-out docs) -> a map with
+    # no information about the token content given position (the "null map"). Also enters the stage-1 base-cache key.
+    pair_shuffle: str = "none"
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "prefix_mix", tuple(int(p) for p in self.prefix_mix))  # JSON lists -> tuple
+        if self.pair_shuffle not in ("none", "cross_doc") or (self.pair_shuffle != "none" and self.data != "corpus"):
+            raise ValueError(f"DistillStage: pair_shuffle must be 'none' or 'cross_doc' (corpus data only), got "
+                             f"{self.pair_shuffle!r}")
+        if self.trace_target not in ("model", "gold", "8b_filt") or self.trace_loss not in ("kl", "ce") or (
+                (self.trace_target, self.trace_loss) != ("model", "kl") and self.data != "traces"):
+            raise ValueError(f"DistillStage: trace_target {self.trace_target!r} / trace_loss {self.trace_loss!r} "
+                             "(model|gold|8b_filt / kl|ce; data='traces' only)")
+        if self.adapter not in ("linear", "mlp", "full") or (self.adapter == "mlp" and self.rank < 1):
+            raise ValueError(f"DistillStage: adapter must be 'linear', 'mlp' or 'full' (mlp: rank >= 1 = hidden width), got "
+                             f"{self.adapter!r} rank {self.rank}")
+        if self.continuation_mode not in ("fixed", "natural") or self.chat_layout not in ("prompt", "transcript"):
+            raise ValueError(f"DistillStage: continuation_mode {self.continuation_mode!r} / chat_layout "
+                             f"{self.chat_layout!r} unknown")
+        if self.data.startswith("reasoning:"):
+            from .reasoning_corpus import parse_data
+
+            parse_data(self.data)
+            if self.chat_layout == "prompt" and (self.prefix_mix or self.draw_len
+                                                 or self.continuation_source not in ("next", "policy")):
+                raise ValueError("DistillStage: a chat corpus in the 'prompt' layout takes no prefix_mix / draw_len "
+                                 "and continuation_source 'next' or 'policy'")
+            if self.chat_layout == "transcript" and (self.continuation_mode != "fixed" or self.min_response):
+                raise ValueError("DistillStage: chat_layout='transcript' takes continuation_mode='fixed', no min_response")
+            from .reasoning_corpus import policy_only
+
+            if policy_only(self.data) and (self.chat_layout, self.continuation_mode, self.continuation_source,
+                                           self.min_response) != ("prompt", "natural", "policy", 0):
+                raise ValueError(f"DistillStage: {self.data} has no responses: it needs chat_layout='prompt', "
+                                 "continuation_mode='natural', continuation_source='policy', min_response=0")
+        elif self.continuation_mode != "fixed" or self.chat_layout != "prompt" or self.min_response:
+            raise ValueError("DistillStage: continuation_mode / chat_layout need data='reasoning:<corpus>'")
+
+    @property
+    def chat_data(self) -> str | None:
+        """'am-qwen3/chat' for data='reasoning:am-qwen3/chat'; None for FineWeb / traces."""
+        return self.data.split(":", 1)[1] if self.data.startswith("reasoning:") else None
 
     def stop_slug(self) -> str:
         """'' for fixed_best; e.g. 'stop:early(p3,every10)' for early_stop."""
@@ -213,12 +278,24 @@ class DistillStage:
         if self.data == "traces":
             s = (f"distill traces n{self.n_train}+{self.n_heldout}val T{self.trace_tokens} steps{self.steps}x"
                  f"{self.eff_batch} ({self.steps * self.eff_batch / max(1, self.n_train):.2f} passes/item) "
-                 f"rank{self.rank} loss:kl{self.loss_kl:g}" + (f" lr:{self.lr_schedule}" if self.lr_schedule != "cosine"
-                                                               else ""))
+                 f"rank{self.rank}" + (f" adapter:{self.adapter}" if self.adapter != "linear" else "")
+                 + f" loss:kl{self.loss_kl:g}" + (f" lr:{self.lr_schedule}" if self.lr_schedule != "cosine" else ""))
+            if self.trace_target != "model":
+                s += f" targets:{self.trace_target}"
+            if self.trace_loss != "kl":
+                s += f" trace-loss:{self.trace_loss}"
             return s
         s = (f"distill n{self.n_train}+{self.n_heldout} L{self.context_len}"
              + (f" draw{self.draw_len}" if self.draw_len else "")
-             + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank} cont{self.continuation}")
+             + (f" prefixes{'+'.join(str(p) for p in self.prefix_mix)}" if self.prefix_mix else "")
+             + f" steps{self.steps} ({self.passes_per_doc:.1f} passes/doc) rank{self.rank}"
+             + (f" adapter:{self.adapter}" if self.adapter != "linear" else "")
+             + (" means:trained" if self.train_means else "") + f" cont{self.continuation}"
+             + (f":{self.continuation_source}" if self.continuation_source != "next" else "")
+             + (":natural" if self.continuation_mode != "fixed" else ""))
+        if self.chat_data:  # e.g. "data:am-qwen3/chat" (prompt layout) / "data:am-qwen3/chat:transcript"
+            s += (f" data:{self.chat_data}" + (f":{self.chat_layout}" if self.chat_layout != "prompt" else "")
+                  + (f" resp>={self.min_response}" if self.min_response else ""))
         losses = [f"{n}{v:g}" for n, v in (("kl", self.loss_kl), ("attn_out", self.loss_attn_out),
                                            ("attn_map", self.loss_attn_map), ("hidden", self.loss_hidden)) if v]
         s += " loss:" + "+".join(losses or ["none"])
@@ -238,6 +315,8 @@ class DistillStage:
             s += f" lr:{self.lr_schedule}"
         if self.doc_overlap != "exclude":
             s += " docs:overlap-base"
+        if self.pair_shuffle != "none":
+            s += " shuffle:cross-doc"
         return s
 
 
@@ -249,7 +328,9 @@ _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_ev
                 "onpolicy_frac", "onpolicy_temperature", "onpolicy_top_p", "onpolicy_top_k",
                 "moment_weight", "base_fit", "optimizer",
                 # 1017 anchor-aware distillation (DistillStage only)
-                "anchor_tokens")  # warmup_frac: CalibStage only (DistillStage's has no default: always kept)
+                "anchor_tokens",
+                "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response", "trace_target", "trace_loss",
+                "adapter", "pair_shuffle")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -396,8 +477,9 @@ class RunConfig:
             parts.append(f"base nu{self.kv_nu} {'centered' if self.kv_center_ridge else 'uncentered'}"
                          + (" layers:override" if self.kv_layer_override is not None else ""))
         if self.learned is not None:
-            parts.append(self.learned.slug() + (f" on {self.learned_corpus}" if self.learned_corpus != self.base.corpus
-                                                else ""))
+            on = (self.learned_corpus != self.base.corpus
+                  and not (isinstance(self.learned, DistillStage) and self.learned.chat_data))  # data: in the slug
+            parts.append(self.learned.slug() + (f" on {self.learned_corpus}" if on else ""))
         elif self.method in ("heterofold", "ridge_distill"):
             parts.append("no learned stage")
         if self.learned is not None and self.learned.stop_slug():
@@ -451,7 +533,7 @@ class RunConfig:
                                    stopping=c.stopping, es_patience=c.es_patience, es_min_delta=c.es_min_delta,
                                    es_eval_every=c.es_eval_every, es_continuation=c.es_continuation,
                                    doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac, data=c.data,
-                                   trace_tokens=c.trace_tokens, item_views=c.item_views)
+                                   trace_tokens=c.trace_tokens, item_views=c.item_views, cal_draw_len=c.draw_len)
         if self.method == "ridge_distill":
             d = self.learned
             base = DistillConfig(nu=self.kv_nu, center_ridge=self.kv_center_ridge,
@@ -474,7 +556,11 @@ class RunConfig:
                                   onpolicy_frac=d.onpolicy_frac, onpolicy_temperature=d.onpolicy_temperature,
                                   onpolicy_top_p=d.onpolicy_top_p, onpolicy_top_k=d.onpolicy_top_k,
                                   moment_weight=d.moment_weight, base_fit=d.base_fit, optimizer=d.optimizer,
-                                  anchor_tokens=d.anchor_tokens)
+                                  anchor_tokens=d.anchor_tokens, prefix_mix=tuple(d.prefix_mix),
+                                  continuation_source=d.continuation_source, chat_layout=d.chat_layout,
+                                  continuation_mode=d.continuation_mode, min_response=d.min_response,
+                                  trace_target=d.trace_target, trace_loss=d.trace_loss,
+                                  adapter=d.adapter, pair_shuffle=d.pair_shuffle)
             else:
                 distill = base
         return attn, distill
@@ -486,6 +572,8 @@ class RunConfig:
         otherwise (kvt/distill.py)."""
         if self.learned is None:
             return None
+        if isinstance(self.learned, DistillStage) and self.learned.chat_data:  # generic chat corpus (data=reasoning:)
+            return self.learned.data
         if self.method == "heterofold" or not self.base.corpus.startswith("fineweb"):
             return self.base.corpus
         return "fineweb"
@@ -538,7 +626,7 @@ def _calib_stage(attn_cfg: Any, base: BaseFit) -> CalibStage:
                       max_train_docs=c.max_train_docs, stopping=c.stopping, es_patience=c.es_patience,
                       es_min_delta=c.es_min_delta, es_eval_every=c.es_eval_every,
                       es_continuation=c.es_continuation, doc_overlap=c.doc_overlap, warmup_frac=c.warmup_frac,
-                      data=c.data, trace_tokens=c.trace_tokens, item_views=c.item_views)
+                      data=c.data, trace_tokens=c.trace_tokens, item_views=c.item_views, draw_len=c.cal_draw_len)
 
 
 def _distill_stage(d: Any) -> DistillStage:
@@ -555,7 +643,10 @@ def _distill_stage(d: Any) -> DistillStage:
                         onpolicy_frac=d.onpolicy_frac, onpolicy_temperature=d.onpolicy_temperature,
                         onpolicy_top_p=d.onpolicy_top_p, onpolicy_top_k=d.onpolicy_top_k,
                         moment_weight=d.moment_weight, base_fit=d.base_fit, optimizer=d.optimizer,
-                        anchor_tokens=d.anchor_tokens)
+                        anchor_tokens=d.anchor_tokens, prefix_mix=tuple(d.prefix_mix),
+                        continuation_source=d.continuation_source, chat_layout=d.chat_layout,
+                        continuation_mode=d.continuation_mode, min_response=d.min_response,
+                        trace_target=d.trace_target, trace_loss=d.trace_loss)
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

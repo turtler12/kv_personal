@@ -339,7 +339,7 @@ class EarlyStopResumeTest(unittest.TestCase):
         self.env.stop()
         self.tmp.cleanup()
 
-    def _corpus(self, crash: str = "", keep: list | None = None):
+    def _corpus(self, crash: str = "", keep: list | None = None, budget: str | None = None):
         import kvt.attn_calib as ac
         from kvt.calibration import FINEWEB_1K
 
@@ -366,7 +366,7 @@ class EarlyStopResumeTest(unittest.TestCase):
             return kl(*a, **kw)
 
         torch.manual_seed(123)
-        env = {"KVT_CALIB_HOST_GB": "1000", **({"KVT_TEST_CRASH_AT": crash} if crash else {})}
+        env = {"KVT_CALIB_HOST_GB": budget or "1000", **({"KVT_TEST_CRASH_AT": crash} if crash else {})}
         with mock.patch("kvt.registry.load_model", lambda name, **kw: SimpleNamespace(model=models[name],
                                                                                         tokenizer=None)), \
                 mock.patch("kvt.calibration.disjoint_docs", lambda *a, **kw: (docs[2:], docs[:2])), \
@@ -401,6 +401,23 @@ class EarlyStopResumeTest(unittest.TestCase):
         art2, n2 = self._corpus()
         self.assertEqual((n2["capture"], n2["adamw"], n2["kl"]), (0, 0, 0))
         self.assertEqual(art2.digest(), ref.digest())
+        self.assertEqual(list(Path(self.tmp.name).glob("*/*")), [])
+
+    def test_corpus_crash_after_layer_group(self) -> None:
+        """Layer groups (tiny host budget -> one layer per group): a crash after group 1 resumes with the trained
+        layers loaded, captures + trains only the missing layers, and returns the uninterrupted result bitwise."""
+        from kvt.resume import SimulatedCrash
+
+        tiny = "0.0000001"
+        ref, n_ref = self._corpus(budget=tiny)
+        with self.assertRaises(SimulatedCrash):
+            self._corpus(crash="calibrate:group1", budget=tiny)  # layers of groups 0 and 1 saved
+        art, n = self._corpus(budget=tiny)
+        self.assertEqual(n_ref["adamw"], 4)  # 4 target layers, one optimizer each
+        self.assertEqual(n["adamw"], 2)  # only the 2 layers the crashed run had not saved
+        self.assertLess(n["capture"], n_ref["capture"])
+        self.assertEqual(art.digest(), ref.digest())
+        self.assertEqual(art.metadata, ref.metadata)
         self.assertEqual(list(Path(self.tmp.name).glob("*/*")), [])
 
     def test_traces_crash_after_check(self) -> None:
@@ -453,3 +470,86 @@ class EarlyStopResumeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class DistillResumeTest(unittest.TestCase):
+    """KVLingo distillation (tests/kvt/test_early_stop.py fixtures): crash after a held-out check, re-run resumes from
+    the saved step and returns exactly the uninterrupted result (CPU, float32)."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = mock.patch.dict(os.environ, {"KVT_RESUME_ROOT": self.tmp.name})
+        self.env.start()
+
+    def tearDown(self) -> None:
+        self.env.stop()
+        self.tmp.cleanup()
+
+    def _run(self, crash: str = "", keep: list | None = None, lr: float = 1e-2, **cfg_kw):
+        from kvt.calibration import FINEWEB_1K
+        from kvt.distill import DistillConfig, distill_artifact
+
+        h = _helpers("test_distill_memory")
+        models = {"S": h._model(3, seed=1, hidden=48), "T": h._model(4, seed=2, hidden=64)}
+        g = torch.Generator().manual_seed(7)
+        docs = [torch.randint(0, h.VOCAB, (40,), generator=g).tolist() for _ in range(5)]
+        base = h._base(3, 4, k=2, seed=3)
+        cfg = DistillConfig(steps=9, eff_batch=2, eval_every=2, distill_docs=3, heldout_docs=2, distill_seq_len=40,
+                            continuation_len=8, distill_rank=4, lr=lr, **cfg_kw)
+        n = {"steps": 0}
+        step = torch.optim.AdamW.step
+
+        def c_step(self_, *a, **kw):
+            n["steps"] += 1
+            return step(self_, *a, **kw)
+
+        torch.manual_seed(0)
+        env = {"KVT_TEST_CRASH_AT": crash} if crash else {}
+        with mock.patch("kvt.registry.load_model", lambda name, **kw: SimpleNamespace(model=models[name],
+                                                                                        tokenizer=None)), \
+                mock.patch("kvt.calibration.disjoint_docs", lambda *a, **kw: (docs[2:], docs[:2])), \
+                mock.patch.object(torch.optim.AdamW, "step", c_step), mock.patch.dict("os.environ", env):
+            art = distill_artifact("S", "T", base, k=2, calibration=FINEWEB_1K, device="cpu", dtype="float32",
+                                   config=cfg, keep_resume=keep)
+        return art, n
+
+    def _check(self, **cfg_kw) -> None:
+        from kvt.resume import SimulatedCrash
+
+        ref, n_ref = self._run(**cfg_kw)
+        self.assertEqual(n_ref["steps"], 9)
+        self.assertEqual(list(Path(self.tmp.name).glob("*/*")), [])  # cleared (no keep_resume)
+        with self.assertRaises(SimulatedCrash):
+            self._run(crash="distill:step4", **cfg_kw)  # checks after steps 2 and 4 saved
+        keep: list = []
+        art, n = self._run(keep=keep, **cfg_kw)
+        self.assertEqual(n["steps"], 9 - 4)  # only the steps after the last saved check
+        self.assertEqual(art.digest(), ref.digest())  # bitwise the uninterrupted result
+        self.assertEqual(art.metadata, ref.metadata)
+        self.assertEqual(len(keep), 1)
+        self.assertTrue(keep[0].dir.exists())  # kept for the caller until the artifact is saved
+        keep[0].clear()
+        self.assertEqual(list(Path(self.tmp.name).glob("*/*")), [])
+
+    def test_fixed_best_crash_resumes_bitwise(self) -> None:
+        self._check()
+
+    def test_early_stop_crash_resumes_bitwise(self) -> None:
+        self._check(stopping="early_stop", lr_schedule="constant", es_patience=100)
+
+    def test_early_stop_crash_at_the_stopping_check(self) -> None:
+        """lr so large the held-out KL worsens: patience 1 stops early; a crash right at that check resumes to the
+        same stopped result without another optimizer step."""
+        from kvt.resume import SimulatedCrash
+
+        kw = {"stopping": "early_stop", "lr_schedule": "constant", "es_patience": 1, "lr": 3.0}
+        ref, _ = self._run(**kw)
+        stop = int(ref.metadata["distill_es_stop_step"])
+        self.assertLess(stop, 9)
+        with self.assertRaises(SimulatedCrash):
+            self._run(crash=f"distill:step{stop}", **kw)
+        art, n = self._run(**kw)
+        self.assertEqual(n["steps"], 0)
+        self.assertEqual(art.digest(), ref.digest())
+        self.assertEqual(art.metadata, ref.metadata)

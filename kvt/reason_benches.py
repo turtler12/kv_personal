@@ -772,3 +772,126 @@ register(ReasonBench(
     note="Arena human-preference-100k first user turns > 8k tokens (uniform sample of 50, fits the window), free-form "
          "non-thinking replies; 'correct' = finished with a non-empty reply; quality = loop rate (tools/chat_arena.py)",
 ))
+
+
+# ---------------------------------------------------------------- generation benchmarks, reasoning OFF (2026-10-14)
+# instructions/1014_code_summ.md: free-text outputs scored AFTER generation (never inside a kvt.reason job), so the
+# in-run "correct" only means "finished with a non-empty reply" (as chat_arena). Task-specific items of these benches
+# (``<bench>_task_{train,val}``) are registered thinking OFF at the bench's first-pass budget, overriding the default
+# thinking-on letter registration of _register_task_benches: B's responses on them are the task-map targets
+# (kvt.task_stage2 keys the response file by this max_new; kvt.taskdata.nothink_budget reads it from here).
+def register_nothink_task_benches(bench: str, max_new: int) -> None:
+    from .taskdata import task_items
+
+    for split in ("train", "val"):
+        register(ReasonBench(
+            name=f"{bench}_task_{split}", load=lambda b=bench, s=split: task_items(b, s),
+            extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None, max_new=max_new,
+            thinking=False, note=f"{bench} task-specific {split} items (kvt/taskdata.py; eval-format, thinking off; "
+                                 f"targets = B's responses at max_new {max_new})",
+        ))
+
+
+# QMSum (kvt/gen_qmsum.py): query-focused meeting summary, ~80 words; context = the transcript (A prefills it),
+# question = the instruction + query (B). Score: key-fact recall (tools/qmsum_score.py). Clusters = meetings.
+def _qmsum_eval() -> list[ReasonItem]:
+    from .gen_qmsum import eval_items
+
+    return eval_items()
+
+
+register(ReasonBench(
+    name="qmsum", load=_qmsum_eval, extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None,
+    max_new=512, thinking=False,
+    note="QMSum original release, 274 test queries / 34 meetings (prefill <= 28k tokens), thinking off; 'correct' = "
+         "finished with a non-empty reply; score = key-fact recall after generation (tools/qmsum_score.py)",
+))
+register_nothink_task_benches("qmsum", 512)
+
+
+# DevEval (kvt/gen_deveval.py): write the body of a real repository function; context = the target's file above the
+# function, fenced as Python (A prefills it), question = "Please complete the <f> function based on the code above." +
+# signature/docstring + "Completed code:" (B). Eval = the frozen scorable set, <= 10 items per repository, 500 items;
+# clusters = repositories (meta document = project_path). Score: pass@1 after generation (python -m kvt.gen_deveval score).
+def _deveval_eval() -> list[ReasonItem]:
+    from .gen_deveval import eval_items
+
+    return eval_items()
+
+
+register(ReasonBench(
+    name="deveval", load=_deveval_eval, extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None,
+    max_new=1024, thinking=False,
+    note="DevEval local-file completion, 500 scorable items / <=10 per repository (prefill <= 28k tokens), thinking "
+         "off; 'correct' = finished with a non-empty reply; score = pass@1 after generation (kvt/gen_deveval.py)",
+))
+register_nothink_task_benches("deveval", 1024)
+register_nothink_task_benches("deveval_evalctx", 1024)  # 1015 oracle-capacity diagnostic (kvt/taskdata.py)
+
+
+# 1015 fine-tune vs transfer (kvt/sft_small.py): DevEval repo-grouped CV folds over the task train + val pool (held-out
+# fold i = bench deveval_cv<i>; thinking off, the eval's budget). Selection only -- never an eval item.
+def _register_cv(bench: str, max_new: int, folds: int = 4) -> None:
+    for i in range(folds):
+        def load(i: int = i) -> list[ReasonItem]:
+            from .sft_small import cv_items
+
+            return cv_items(bench, i)
+
+        register(ReasonBench(name=f"{bench}_cv{i}", load=load, extract=lambda t: t.strip() or None,
+                             check=lambda pred, it: pred is not None, max_new=max_new, thinking=False,
+                             note=f"{bench} task pool, CV fold {i} (kvt/sft_small.py; 1015 selection only)"))
+
+
+_register_cv("deveval", 1024)
+
+
+# 1015 diagnostic: QMSum specific queries with the context = the annotated relevant turns only (kvt.gen_qmsum.span_items)
+def _qmsum_span() -> list[ReasonItem]:
+    from .gen_qmsum import span_items
+
+    return span_items()
+
+
+register(ReasonBench(
+    name="qmsum_span", load=_qmsum_span, extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None,
+    max_new=512, thinking=False,
+    note="QMSum eval specific queries, context = relevant_text_span turns only (1015 long-context diagnostic); scored "
+         "with the eval's frozen key facts (tools/qmsum_score.py --bench qmsum_span)",
+))
+
+
+# 1015 builder 2: MATH (kvt/gen_math500.py) and BigCodeBench (kvt/gen_bcb.py), thinking off. The problem / the complete
+# prompt is the CONTEXT (A prefills it, the map transfers it); B reads only a fixed instruction natively. Scored after
+# generation (math_verify / the benchmark's unit tests); in-run 'correct' = finished with a non-empty reply.
+def _math500_eval() -> list[ReasonItem]:
+    from .gen_math500 import eval_items
+
+    return eval_items()
+
+
+def _bcb_eval() -> list[ReasonItem]:
+    from .gen_bcb import eval_items
+
+    return eval_items()
+
+
+def _register_b2() -> None:
+    from .gen_bcb import MAX_NEW as BCB_MAX_NEW
+    from .gen_math500 import MAX_NEW as MATH_MAX_NEW
+
+    register(ReasonBench(
+        name="math500", load=_math500_eval, extract=lambda t: t.strip() or None,
+        check=lambda pred, it: pred is not None, max_new=MATH_MAX_NEW, thinking=False,
+        note="MATH-500 (HuggingFaceH4), problem = context, fixed boxed-answer instruction (B); thinking off; score = "
+             "math_verify of the last box after generation (python -m kvt.gen_math500 score)"))
+    register_nothink_task_benches("math500", MATH_MAX_NEW)
+    register(ReasonBench(
+        name="bcb", load=_bcb_eval, extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None,
+        max_new=BCB_MAX_NEW, thinking=False,
+        note="BigCodeBench v0.1.4 complete prompts, library-disjoint eval (kvt/gen_bcb.py); prompt = context, fixed "
+             "instruction (B); thinking off; score = the benchmark's unit tests (python -m kvt.gen_bcb score)"))
+    register_nothink_task_benches("bcb", BCB_MAX_NEW)
+
+
+_register_b2()

@@ -273,6 +273,23 @@ are unchanged (`:213-226`). It is never selected on eval benchmarks.
   `W0` frozen, `A ∈ R^{2048×16}` initialised `N(0, 0.02²)` and `B ∈ R^{16×1024}` initialised **0**. The scale is 1
   (`distill_alpha=None`) and the means stay frozen at 0 (`train_means=False`). That is 36 × 2 × 16 × (2048 + 1024)
   = **3,538,944** parameters, and all 72 adapters train **jointly**, because the loss runs through B's full forward.
+* **Non-linear option** (`adapter="mlp"`, DistillStage/DistillConfig field, default `"linear"`, hashed only when set;
+  slug `adapter:mlp`): the residual is `gelu(x U + b1) V` (exact erf GELU) instead of `x A B`, hidden width = `rank`,
+  `U ~ N(0, 0.02²)` (the same draw as `A`), `b1 = 0`, `V = 0` → training starts exactly at the ridge base. It cannot be
+  folded into `W`, so the artifact keeps `W0` in the head maps and carries `U, b1, V` per layer and kind
+  (`kvt.mapper.MlpResidual`, `TargetLayerMap.key_mlp / value_mlp`; safetensors `layer.<t>.<kind>.mlp.{up,bias,down}`);
+  `map_source_cache_to_target_cache` (every eval / reason / timing / select_k path) adds it, in the cache dtype. The
+  fit logs the pre-activation `z = x U + b1` on the held-out docs (std, fraction |z| > 1; metadata
+  `distill_mlp_z_init` / `distill_mlp_z_best`) — |z| ≪ 1 means GELU ≈ z/2, i.e. the residual is effectively linear.
+  First-step lr matching vs linear adapters: `tools/adapter_step_scale.py`.
+* **Full-map option** (`adapter="full"`, same field, hashed only when set; slug `rank<r> adapter:full`, rank and
+  `init_std` unused): no adapter -- a trainable fp32 copy of the whole base `W` of every target layer and kind,
+  initialised exactly at `W0` (the `distill_rank = 0` path, `DistillConfig.trainable_rank`; bitwise equal to it on CPU,
+  `tests/kvt/test_full_adapter.py`); `x_mean` / `y_mean` as the base (0 for the uncentered base; frozen unless
+  `train_means`). Same loss, data, schedule, clip and early stopping; the artifact is the trained `W` (folded linear
+  maps, metadata `distill_adapter=full`, `distill_rank=0`, `distill_trainable_params`). ν = 8 at 1.7B→8B: 72 × 8·1024 ×
+  1024 = 603,979,776 params (2.25 GiB fp32; + grads 2.25 + AdamW 4.5 GiB; + one 2.25 GiB best snapshot; each resume
+  checkpoint writes params + AdamW + best ≈ 9 GiB). No alpha / rank scaling anywhere (`distill_alpha` refused).
 * **Per document** (`DocObjective.loss`, `kvt/distill.py:644-707`):
   1. Split the doc into prefix and continuation: `split = L − continuation` (`kvt/calibration.py:309-328`).
   2. A prefills `doc[:split]` with no grad. The keys are RoPE-stripped, and K/V are kept in bf16 (`:624-642`).
@@ -429,6 +446,12 @@ Notes on the realised values:
   3. `(x − x_mean) W + y_mean` is applied per head in the **cache dtype (bf16)**; the weights are cast to the feature
      dtype (`kvt/mapper.py:1194-1229`). `KVT_MAP_FP32=1` is a diagnostic that applies the map in fp32.
   4. B's RoPE is applied to the mapped keys at positions `0…L−1`, and the result is cast to the cache dtype.
+  5. `KVT_MAP_FUSED=1` (opt-in, default off; `kvt/map_fused.py`) computes the same function for LINEAR maps with the
+     weights stacked once per (artifact, device, dtype): source features stripped/gathered once, one GEMM per kind over
+     all target layers (chunked over tokens), vectorised RoPE. Same casts, centring and bias adds as steps 2–4; only
+     the GEMM accumulation order differs (bf16 output-rounding noise). MLP-residual maps and maps whose heads have
+     different `x_mean` fall back to the per-head path. `kvt.reason` keys fused runs as their own result set
+     (`map_fused` setting); `evaluate_benchmark` / timing use it through `bridge_cache` / `map_cache` unkeyed.
 
   The bridged cache depends only on the prefix tokens, so it is computed **once per document** and reused for every
   question on that document (`kvt/arm.py:175-198`).
@@ -503,13 +526,13 @@ The arm is matched **field by field to the KVLingo task map**. Every hyperparame
 1. **"Learned-stage docs are disjoint from the base docs by identity"**: CLAUDE.md §4, the `AttnCalibConfig` comment
    (`kvt/attn_calib.py:51-53`) and the `distill_artifact` comment (`kvt/distill.py:755-757`) all say this. The 1013
    generic configs set `doc_overlap="allow"`, which excludes nothing (`kvt/calibration.py:272-280`). The task stage 2
-   draws no documents (it uses items).
+   draws no documents (it uses items). *(fixed in `4dc2c7e3`)*
 2. **"End-to-end held-out continuation KL" for both stages** (CLAUDE.md §3, `kvt/early_stop.py:1-13`): this is the
    same quantity computed by **two code paths**. HeteroFold scores through `bridge_cache`, the evaluation path with
    the map applied in bf16 (`kvt/attn_calib.py:397-419`). Generic KVLingo scores through its training objective
    `DocObjective.loss(pure_kl=True)`, with the map applied in fp32 (`kvt/distill.py:583-612`, `819-827`). The docs,
    positions and teacher are identical; only the map precision differs. In task mode both methods use `TraceKL` (the
-   evaluation path).
+   evaluation path). *(fixed in `4dc2c7e3`)*
 3. **"HeteroFold and KVLingo do not use selection docs"** (`instructions/1013_sweep.md` §3.1): they still select the
    32 docs, compute the held-out NRMSE on them as a diagnostic (`kvt/learn.py:563`, `766`) and hash them into the
    base-cache key (`kvt/learn.py:471`, `696`). This has no effect on the map.
@@ -517,12 +540,12 @@ The arm is matched **field by field to the KVLingo task map**. Every hyperparame
    * bamboo "~17 passes" vs config 67 train items = **19.10** passes per item;
    * longbench2 "~19 items, ~67 passes" vs config 15 train + 4 val = 85.33 passes, and **13 used** (2 looped traces
      dropped) = **98.46** passes realised. `1013_sweep_lora.md` has the correct 13 / ≈98.
-5. **`reports/1013_sweep.md` training cards**:
+5. **`reports/1013_sweep.md` training cards**: *(fixed in the report tool, `4dc2c7e3`: it recounts task stage-1 rows and labels HeteroFold's stop as the last scored check; re-render the report)*
    * Task maps show stage-1 rows "0", because `BaseFit.samples` returns 0 for a task corpus
      (`kvt/runconfig.py:67-68`). The real rows are the train prefill tokens at stride 1 (§5.3: 149,888 … 1,198,505).
    * HeteroFold's "stage-2 seen (stop)" (e.g. 280) is the last *scored* check (`calib_es_stop_step = max(curve)`,
      `kvt/attn_calib.py:920`). Every layer actually trained all 1,280 per-layer steps (`calib_es_budget_steps`).
-6. **Stale in-code docstrings**:
+6. **Stale in-code docstrings**: *(fixed in `4dc2c7e3`)*
    * `kvt/learn.py:153-156` says HeteroFold's k is chosen by the canonical rule; it is a fixed neighbourhood with
      sentinel k = 0 (`:177-184`, `633`).
    * `kvt/distill.py:5-13` says stage 1 is the selected-k ridge map with a cosine schedule. KVLingo's base is the
@@ -532,13 +555,13 @@ The arm is matched **field by field to the KVLingo task map**. Every hyperparame
 7. **CLAUDE.md §4 HeteroFold `--fit-device cuda`** "streams the Recolor statistics" (the old per-target-layer streamed
    pass). With `KVT_STAGE1_MOMENTS` on (the default), Recolor is read off **one** fp64 accumulation of all moments
    (`kvt/learn.py:748-767`). The two agree to float tolerance; the stored maps carry
-   `recolor_moments: streamed-float64` either way.
+   `recolor_moments: streamed-float64` either way. *(fixed in `4dc2c7e3`)*
 8. **λ scale**: the docs say "centered ridge (λ=0.01)". The code adds 0.01 to the **unnormalised** Gram (a sum over
    409,600 rows for generic, ~65k–1.2M rows for task), so the effective shrinkage is tiny. The layer-scoring probes use
-   **λ = 1e-6** (`kvt/learn.py:34`), not 0.01.
+   **λ = 1e-6** (`kvt/learn.py:34`), not 0.01. *(fixed in `4dc2c7e3`)*
 9. **CLAUDE.md §3 field lists** omit `BaseFit.token_cap`, `CalibStage.doc_overlap / warmup_frac / data / trace_tokens /
    item_views` and `DistillStage.doc_overlap / data / trace_tokens` (`kvt/runconfig.py:61`, `115-122`, `173-177`).
-   These enter the hash only when they differ from their defaults (`kvt/runconfig.py:214-234`).
+   These enter the hash only when they differ from their defaults (`kvt/runconfig.py:214-234`). *(fixed in `4dc2c7e3`)*
 10. **LoRA arm vs KVLingo task (`instructions/1013_sweep_lora.md` "teacher … identical")**: the math is identical, but
     two implementation details differ.
     * The LoRA fit runs **both A and B with flash causal SDPA** (`kvt/reason_sft.py:227-229`), while the KVLingo task fit

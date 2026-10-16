@@ -1,0 +1,533 @@
+# 1015: the strongest fine-tuned Qwen3-1.7B vs task-specific KV-cache transfer (1.7B prefill → map → 8B decode)
+
+Plan: `instructions/1015_finetune_vs_transfer.md`. Its §11 design-review amendments and the coordinator's round-1/2
+decisions override the plan where they conflict; they are listed in "Deviations" below.
+Code:
+- `kvt/sft_small.py`: SFT of the small model, plus held-out `eval-loss`.
+- `kvt/deveval_aug.py`: synthetic training items for F1-aug.
+- `kvt.reason` arm `A@sft:<name>`.
+- Task-stage-2 variants `DistillStage.trace_target` / `trace_loss`, giving T-gold, T-ce and T-filt.
+- `tools/ft1015/`: worker, scorer loops, `report.py`, `spec_deveval_eval.json`.
+
+**Question.** Why prefill with the 1.7B, map its cache and decode with the 8B, when we could just fine-tune the 1.7B
+(fast prefill AND fast decode)? This report measures accuracy only. Latency and the 4B reference are parked.
+
+## Method (fixed before the results were read)
+
+**Arms.** A fine-tuned (FT) arm is the 1.7B generating alone. A transfer arm is: the 1.7B prefills the context, the task
+map translates its cache, and the 8B decodes the question and the answer.
+
+| arm | training text | loss | what is trained | paired with |
+|---|---|---|---|---|
+| A / B | — | — | — | native 1.7B / 8B |
+| T | the 8B's own seed-0 answers to the 454 train items | KL to native 8B (1013 task KVLingo) | rank-16 map adapter (3.5M) | F-KD |
+| T-gold | gold reference functions | KL to native 8B on the gold text | map | (data contrast vs T) |
+| T-ce | gold | CE of the gold tokens through the mapped cache | map | F1 |
+| T-filt | rejection-filtered 8B answers (k = 4, shortest passing) | KL | map | F3 |
+| F-KD | the same 8B answers as T | CE + full-vocab KL(8B ‖ 1.7B) on the answer rows | all 1.7B weights | T |
+| F1 | gold | CE | all weights | T-ce |
+| F1-aug | gold, 454 + 3,632 synthetic items (§ data scale) | CE | all weights | F1 (one variable: data) |
+| F3 | filtered 8B answers | CE | all weights | T-filt |
+| LoRA r3 / r32 | 8B answers | KL (1013 recipe) | LoRA | old control (H100, 1 sample) |
+
+**SFT recipe.**
+- Completion-only CE: the prompt is masked and logits are computed only on the answer rows. The loss is the token-level
+  mean over the effective batch of 8 sequences.
+- Full FT: fp32 master weights with bf16 autocast, AdamW (wd .01), cosine schedule, 5% warmup, 3 epochs, clip 1.0.
+- Micro-batch 1, untruncated items, flash SDPA, per-layer checkpointing.
+- One checkpoint per epoch.
+- F-KD adds the exact KL to the 8B's logits on the same rows, with weight 1.
+- Grid: lr {5e-6, 1e-5, 2e-5} × epoch {1, 2, 3}, seed 0, training on the 454 task-train items (32 repos, disjoint from
+  the 76 eval repos).
+
+**Gold targets.** Each target is a fenced ```python block holding the question's signature + docstring and the reference
+body. Checked on all 520 train + val items:
+- the scorer's extractor recovers the reference body's AST for 520/520;
+- the harness passes 520/520.
+
+**Selection: oracle, labelled.** Each FT family is represented by its *best config on the eval set*:
+- the max over its lr × epoch points, compared on the same 2 samples;
+- this inflates FT, which is conservative for any claim in transfer's favour;
+- the repo-CV selection of the plan was dropped for GPU time; its partial runs are not used.
+
+T's lr is the 1013 value 3e-4, chosen by val trace KL among {1e-4: .0654 (at the step cap), 3e-4: .0635, 1e-3: .0677}.
+All three tie on eval (.307 / .306 / .305), so the choice is immaterial.
+
+**Evaluation.**
+- The benchmark's protocol: thinking off, t .7 / top-p .8 / top-k 20, first pass at 1,024 tokens, out-of-budget items
+  retried at 4,096.
+- 500 eval items over 76 repos. Sampling seeds 1–4 (k = 4) or 1–2 (k = 2) per item, labelled per row. Score = the
+  per-item mean pass@1.
+- Paired differences on identical items, with 95% CIs from a cluster bootstrap over whole repositories (10,000
+  resamples, shared across all statistics).
+
+**Pre-registered decision rule.** For an FT arm vs its paired transfer arm, with a margin of ±.03:
+- CI of FT − transfer above 0 → FT better;
+- lower bound above −.03 → FT non-inferior (and, being faster, FT wins);
+- upper bound below 0 → transfer better;
+- otherwise inconclusive.
+- A CI containing 0 is a tie.
+
+**Scoring hygiene.** All results were re-scored on one pod (2×H200, 192 cores) under scorer key `deveval-score-v1-pod2`,
+at controlled load (4 harness copies × 16 workers).
+- Why re-score: the first pod scored under heavy CPU load, and that undercounted passes. The same T file gave 140
+  passes there vs 149 here, with 9 flips, all fail → pass (TimeOut or Error → Pass).
+- Harness repair: the harness tree restored on the new pod held 1,021 Source_Code files that differed from the pinned
+  HF tarball (leftover completions). They were restored from the tarball. After that, gold passes 520/520, and the
+  reference check file reproduces the original scores exactly (112/112).
+- Harness copies: validated identical to the original under load.
+- TimeOut rates: 0–0.8% of samples per arm (table below).
+- Low-load re-test of every TimeOut row (`tools/ft1015/rescore_timeouts.py`, 4 workers): 128 rows in 68 files,
+  16 now pass. The final tables include the re-test.
+
+## DevEval (500 items / 76 repos)
+
+### Main result (final; after the low-load TimeOut re-test: 16 of 128 TimeOut samples became passes)
+
+Rows are k = 4 unless marked. Δ columns are paired, with repo-clustered 95% CIs.
+
+| arm | k | pass@1 [95% CI] | − A | − T | gap closed (arm−A)/(B−A) |
+|---|---|---|---|---|---|
+| A, 1.7B native | 4 | .251 [.214, .288] | — | −.057 [−.087, −.027] | — |
+| B, 8B native | 4 | .391 [.339, .440] | +.140 [+.109, +.171] | +.083 [+.057, +.111] | 100% |
+| **T**, task KVLingo map (training seed 0) | 4 | **.307 [.259, .356]** | **+.057 [+.027, +.087]** | — | 41% [22%, 57%] |
+| T, training seed 1 | 2 | .304 [.252, .355] | +.053 | −.004 [−.020, +.012] | 38% |
+| T lr1e-4 / T lr1e-3 | 4 | .309 / .308 | +.059 / +.058 | +.002 / +.001 (ties) | 42% / 41% |
+| T-gold | 4 | .306 [.258, .355] | +.056 | −.001 [−.020, +.018] | 40% |
+| T-ce | 4 | .284 [.246, .322] | +.034 [+.010, +.057] | −.024 [−.052, +.005] | 24% [8%, 40%] |
+| T-filt | 2 | .312 [.261, .363] | +.061 [+.028, +.094] | +.004 [−.012, +.021] | 44% |
+| **F-KD oracle** (lr1e-5 ep2; best of 9) | 4 | **.259 [.219, .301]** | +.009 [−.011, +.027] | **−.049 [−.077, −.020]** | 6% [−9%, 18%] |
+| **F1 oracle** (lr5e-6 ep1; best of 9) | 4 | **.256 [.216, .296]** | +.005 [−.016, +.026] | **−.052 [−.085, −.018]** | 4% |
+| **F1-aug oracle** (lr1e-5 ep3; best of 3) | 4 | **.254 [.208, .301]** | +.003 [−.025, +.030] | **−.054 [−.096, −.011]** | 2% |
+| **F3 oracle** (filtered 8B answers, lr5e-6 ep3; best of 3) | 2 | **.267 [.227, .308]** | +.017 [−.007, +.041] | **−.041 [−.076, −.005]** | 12% |
+| LoRA r3 / r32 (1013 KL recipe; H100 generations, seed 0 only) | 1 | .264 / .260 | ties with A | −.042 / −.046 | |
+
+Pre-registered comparisons (FT − transfer, margin ±.03), all paired:
+
+| FT | transfer | FT − transfer [95% CI] | verdict |
+|---|---|---|---|
+| F-KD | T (same teacher, items, loss family) | −.049 [−.077, −.020] | **transfer better** |
+| F1 | T-ce (same gold, CE) | −.029 [−.053, −.004] | **transfer better** |
+| F3 | T-filt (same filtered answers) | −.045 [−.081, −.010] | **transfer better** |
+| F1 / F3 / F1-aug | T | −.052 / −.041 / −.054 | **transfer better** (all CIs < 0) |
+| F1-aug | F1 (data contrast) | −.002 [−.032, +.030] | no gain from 9× data |
+
+### The FT baseline works; it does not generalise
+
+**D1, held-out loss.** Measured on the 66 val items (2 repos) that no s0 refit saw. Columns: KL(8B ‖ model) on the 8B's
+val-trace answer rows (the rows and quantity of T's val KL), CE on those traces, and CE on gold. A full-forward check
+reproduces the logits_to_keep CE exactly (.667197).
+
+| model | KL to 8B | CE 8B traces | CE gold |
+|---|---|---|---|
+| base 1.7B | .479 | .528 | .883 |
+| F-KD lr1e-5 ep1 / 2 / 3 | **.183** / .194 / .204 | .339 / .335 / .338 | .494 / .555 / .578 |
+| F1 lr5e-6 ep1 / 2 / 3 | .389 / .428 / .455 | .564 / .600 / .624 | **.356** / .366 / .376 |
+| (T, the map, for reference) | **.0635** | | |
+
+F-KD cuts the held-out KL to the 8B by 62%, but it stays at 2.9× (ep1) to 3.2× (ep3) T's KL. F1 halves the held-out
+gold CE. No checkpoint is worse than base, and held-out loss is lowest at epoch 1, which is part of the oracle grid.
+
+**D2, in-sample pass@1.** The 454 train items, seed 1.
+
+| | A | F1 lr5e-6 ep3 | F-KD lr1e-5 ep2 | 8B |
+|---|---|---|---|---|
+| pass@1 | .183 | **.410** | .330 | .317 |
+
+F1 memorises its training repos (+.227 over A). F-KD reaches the 8B's own in-sample pass rate. On eval repos both are
+back at A + .01. Training took effect; the gain does not transfer to unseen repositories.
+
+### Data scale (F1-aug)
+
+**Synthetic items.** Built from the 32 train repos' own source (pinned HF tarball; never val or eval repos):
+- every non-test function / method with a docstring and a 2–80-line body that is not one of the 1,825 DevEval items;
+- rendered with DevEval's exact template, which regenerates 520/520 official train + val prompts character-identically;
+- gold in the same fenced format, 3,632/3,632 passing the extractor check;
+- selected round robin over repos, capped at ≈8×.
+
+Training held fixed vs F1 lr1e-5: full FT, CE on gold, eff. batch 8, seed 0, 3 epochs (steps scale with n: 1,533 vs 171).
+
+| | ep1 | ep2 | ep3 |
+|---|---|---|---|
+| F1 lr1e-5 (454 items) | .237 | .256 | .250 |
+| F1-aug lr1e-5 (4,086 items) | .256 | .247 | .260 |
+
+Pre-registered reading:
+- At k = 2, epoch 3 looked best (.260). Its k = 4 confirmation is **.254**.
+- F1-aug − T upper bound is below 0 (−.054 [−.096, −.011]): **transfer beats even 9×-data gold FT**.
+- F1-aug − F1 = −.002 [−.032, +.030], lower bound not above 0: **FT is not data-limited** at this scale.
+
+### Where the edge comes from
+
+**H1, whose decoder.** Items are split by native A / B on sampling seeds 1–2 (pass = mean ≥ .5). A and B are reported on
+the disjoint seeds 3–4, so there is no regression to the mean. T and F-KD use all their own samples.
+
+| stratum | items | A | B | T | F-KD | F-KD − T [95% CI] | gap closed by T |
+|---|---|---|---|---|---|---|---|
+| B-only (8B passes, 1.7B fails) | 90 | .078 | .783 | .433 | .206 | **−.228 [−.320, −.134]** | 50% [38%, 62%] |
+| A-only | 17 | .647 | .176 | .426 | .382 | −.044 (n = 17: not interpretable) | — |
+| both | 125 | .836 | .912 | .778 | .806 | +.028 [−.044, +.102] | — |
+| neither | 268 | .006 | .032 | .036 | .014 | −.022 [−.041, −.005] | — |
+| interaction, B-only − rest | 500 | | | | | −.219 [−.315, −.122] | |
+
+- Prediction confirmed: FT − T < 0 on B-only items, with the CI excluding 0.
+- On the B-only items, T recovers half of the 8B's advantage and FT almost none.
+- On "both" items they tie.
+
+**H3, knowledge vs copying.** Items are split at the median share (.33) of reference-body identifiers that do not
+appear in the shown context.
+
+| half | items | T − F-KD [95% CI] |
+|---|---|---|
+| high out-of-context | 227 | +.051 [+.011, +.093] |
+| low out-of-context | 273 | +.047 [+.004, +.090] |
+| interaction (high − low) | 500 | +.004 [−.059, +.067] |
+
+**Not supported.** T's edge is the same whether or not the needed names are visible in the context.
+
+### Verdict (DevEval)
+
+**Why use the 8B's decode over fine-tuning the 1.7B?** On DevEval, every reasonable way of fine-tuning the 1.7B on the
+task leaves it tied with the untuned 1.7B on unseen repositories (F3 at most +.017):
+- CE on gold;
+- KD on the 8B's own answers (the same teacher, data and loss family as the map);
+- CE on rejection-filtered 8B answers;
+- 9× more gold data;
+- the old LoRA controls.
+
+Each FT family's best config on eval sits .041–.054 below transfer, and the CIs exclude 0, even though the
+best-on-eval selection favours FT.
+
+The FT baseline is not broken:
+- it memorises its training repos (in-sample +.23);
+- it moves its held-out distribution toward the 8B (KL −62%).
+
+It does not generalise to new repositories.
+
+Transfer's advantage is concentrated on the items only the 8B can solve: B-only items, where T recovers half of the 8B's
+lead and FT none. It is not about out-of-context API names. So on this task the 8B's decoding carries capability that
+task fine-tuning of the 1.7B cannot instil from the available data. Transfer delivers 40% of the 8B's gain at 1.7B
+prefill cost.
+
+### Caveats
+
+- One task.
+- Latency was not measured: the GPUs were throttled and the user parked it. So "transfer is worth it" is shown for
+  accuracy only.
+- Cost profile: DevEval contexts are short (p50 ≈ 900 tokens) and outputs long (≈ 450 tokens). Transfer therefore runs
+  at close to 8B cost here, while plain 8B scores .391. Transfer's prefill saving matters most when inputs are long and
+  outputs short, which is exactly where it failed (QMSum, below).
+- The 4B reference is parked. Earlier, 4B native scored .356 (old scorer key), above T; this report does not compare
+  against it.
+- Oracle selection favours FT: max over 9 (F-KD, F1) or 3 (F1-aug) configs at k = 2.
+- F3, T-filt and T seed 1 are at k = 2. Everything else in the main table is at k = 4.
+- Single training seed for every FT config.
+- T is reported from training seed 0 (k = 4). Seed 1 (k = 2) agrees (.304).
+- The synthetic F1-aug items come only from the train repos, with their own docstrings rather than DevEval-written
+  requirements.
+- Dropped for GPU time: repo-CV selection, F2 LoRA r64, the second extra T seed, val pass@1 of the T lr sweep.
+
+**Done:** T seed 1, T-filt, F3, the k = 4 follow-ups (F1 oracle, F1-aug ep3, T-ce), and the low-load TimeOut re-test.
+**Not done (dropped for GPU time):** repo-CV selection, F2, the second extra T seed, val pass@1 of the T lr sweep.
+
+<details><summary>Full FT grid (pass@1, k = 2 except F-KD lr1e-5 / 2e-5 at k = 4; Δ vs T)</summary>
+
+| config | ep1 | ep2 | ep3 |
+|---|---|---|---|
+| F-KD lr5e-6 | .257 (−.049) | .252 (−.054) | .248 (−.058) |
+| F-KD lr1e-5 | .251 (−.056) | .259 (−.047) | .259 (−.048) |
+| F-KD lr2e-5 | .242 (−.064) | .242 (−.064) | .251 (−.055) |
+| F1 lr5e-6 | .258 (−.048) | .251 (−.055) | .244 (−.062) |
+| F1 lr1e-5 | .237 (−.069) | .256 (−.050) | .250 (−.056) |
+| F1 lr2e-5 | .217 (−.089) | .208 (−.098) | .226 (−.080) |
+| F1-aug lr1e-5 | .256 (−.050) | .247 (−.059) | .260 (−.046) |
+
+Mean generated tokens: F1 / F1-aug ≈ 220, since the gold format has no explanation. F-KD, A, B and T ≈ 430–460.
+
+</details>
+
+<details><summary>TimeOut rates (share of scored samples)</summary>
+
+- A .40%, B .30%, T .40%, T lr1e-4 .70%, T lr1e-3 .80%, T-gold .30%, T-ce .50%.
+- F-KD .20–.50%, F1 .10–.20%, F1-aug 0–.10%, LoRA 0–.40%.
+- Every arm is below 1%.
+
+</details>
+
+## QMSum (274 queries / 34 meetings; key-fact recall, Gemini 2.5 Flash judge, frozen key facts)
+
+**Pre-registered hypothesis.** Transfer's edge over FT comes from capability that only the 8B has and that FT cannot
+instil on unseen groups. On summarisation, FT learns the transferable style, so T − F ≈ 0 on QMSum, while T − F =
++.047 on DevEval.
+- **Supported** if the interaction Δ_DevEval − Δ_QMSum (Δ = T − F\*) has its CI above 0 AND T − F\* on QMSum has its
+  upper bound below +.03.
+- **Falsified** if T − F\* on QMSum has its lower bound above 0.
+- Otherwise **inconclusive**.
+
+**Design.**
+- Arms: A, B, T (the 1013 task map rc-4b3e9ddea946), F-KD (lr1e-5), F1 (gold human references, lr5e-6).
+- Training: full FT on 1,280 train queries (178 meetings, disjoint from the test meetings), 3 epochs, eff. batch 16,
+  contexts up to 27k tokens untruncated.
+- Memory smoke on the 2 longest items: peak 84 GB (KD) / 67 GB.
+- **Epoch chosen on VAL**, not oracle: key-fact recall on the 100 val queries (13 meetings), k = 2, with val key facts
+  extracted once using the frozen eval prompt and judge.
+- F\* = the better of F-KD and F1 on val.
+- Test at k = 4.
+
+**Val selection** (recall, k = 2):
+
+| config | ep1 | ep2 | ep3 | words ep1/2/3 |
+|---|---|---|---|---|
+| F-KD lr1e-5 | **.369** | .346 | .348 | 76 / 74 / 74 |
+| F1 lr5e-6 | .243 | .283 | **.293** | 63 / 67 / 64 |
+
+F\* = F-KD ep1.
+
+**Test** (k = 4, CIs from a meeting-clustered bootstrap):
+
+| arm | recall [95% CI] | − A | − T | gap closed | words | ROUGE-L |
+|---|---|---|---|---|---|---|
+| A 1.7B | .329 [.292, .368] | — | −.002 [−.024, +.020] | — | 78.7 | .199 |
+| B 8B | .394 [.355, .430] | +.064 [+.036, +.094] | +.062 [+.039, +.085] | 100% | 72.0 | .202 |
+| T (rc-4b3e9ddea946) | .332 [.302, .363] | +.002 [−.020, +.024] | — | 3% [−46%, 30%] | 74.4 | .198 |
+| **F-KD ep1 (val-selected)** | **.350 [.312, .389]** | +.021 [+.001, +.040] | **+.019 [+.000, +.039]** | 32% | 75.5 | .206 |
+| F1 ep3 (val-selected) | .302 [.268, .334] | −.028 [−.056, −.000] | −.030 [−.055, −.007] | −43% | 60.3 | .253 |
+
+**Pre-registered test** (`tools/ft1015/interaction.py`; DevEval F\* = the F-KD oracle at k = 4, before the TimeOut
+re-test: T .306 vs .307 after it):
+
+| | Δ = T − F\* [95% CI] |
+|---|---|
+| DevEval | +.047 [+.018, +.075] |
+| QMSum | −.019 [−.039, −.000] |
+| **interaction Δ_DevEval − Δ_QMSum** | **+.066 [+.031, +.100]** |
+
+**SUPPORTED.**
+- On QMSum, F-KD vs T is a tie or a slight FT lead. The upper bound is −.000, so the lead is marginal.
+- The +.066 interaction is carried mostly by DevEval.
+- F-KD's recall edge is not length-driven: 75.5 vs 74.4 words.
+- F1 on human references writes shorter, more reference-like summaries (ROUGE-L .253), with lower recall.
+
+**Strata by per-item B − A tercile** (split on A/B seeds 1–2; A/B measured on seeds 3–4), T − F\*:
+
+| tercile | items | T − F\* |
+|---|---|---|
+| low | 62 | −.055 [−.091, −.016] |
+| mid | 114 | −.002 [−.023, +.017] |
+| high | 98 | −.016 [−.052, +.018] |
+
+T has no edge even where the 8B helps most.
+
+**D1 on QMSum: mechanism.** Same quantity as on DevEval: exact KL(8B ‖ model) on the 8B's val-trace answer rows (first
+512 tokens).
+
+| model | KL to 8B (val) | CE 8B traces | gold CE |
+|---|---|---|---|
+| base 1.7B | 1.770 | 1.934 | 5.485 |
+| F-KD ep1 / ep2 / ep3 | **.653** / .685 / .757 | .880 / .894 / .952 | 3.04 / 3.33 / 3.62 |
+| F1 ep3 (gold) | 1.514 | 1.762 | **2.008** |
+| T, the map (rc-4b3e9ddea946 early-stop best; ridge base 2.010) | **.559** | | |
+
+- On DevEval, T got 2.9× closer to the 8B than F-KD did (.0635 vs .183).
+- On QMSum, T is only 1.17× closer (.559 vs .653). The prediction (≤ 1.5×) holds; the refutation (≥ 2.5×) does not.
+- Mechanism: transfer wins where the map gets much closer to the 8B than fine-tuning can. On QMSum it cannot: the map
+  is only a little closer than F-KD.
+
+**Descriptive: gap closed by T per context-length tercile** (k = 4). On QMSum, length is confounded with the meeting.
+
+| bench | tercile (median ctx tokens) | T − A | gap closed |
+|---|---|---|---|
+| DevEval | short (211) / mid (913) / long (3,168) | +.072 / +.038 / +.061 | 57% / 24% / 45% |
+| QMSum | short (6.9k) / mid (11.7k) / long (19.9k) | +.001 / −.018 / +.024 | 1% / −30% / 26% |
+
+QMSum shows no recovery at its shortest contexts either, and neither does the span diagnostic below.
+
+**Span diagnostic: is QMSum's failure long-context map quality?** (round 4, pre-registered.)
+- Items: the 238 eval *specific* queries, scored with the same frozen key facts and judge.
+- Context: only the annotated `relevant_text_span` turns (`qmsum_span`, prefill p50 ≈ 700 tokens, max 9.5k) instead
+  of the whole meeting.
+- The same map, with no retraining. k = 2.
+- Rule, on GC = (T − A) / (B − A) over spans:
+  - B − A < .04 or its CI includes 0 → inconclusive;
+  - GC ≥ .35 with T − A's CI excluding 0 → (a) long-context map quality;
+  - GC ≤ .15 → (b) the map does not carry the 8B's QMSum edge even on short contexts;
+  - otherwise partial.
+
+| context | A | B | T | B − A [95% CI] | T − A [95% CI] | GC [95% CI] |
+|---|---|---|---|---|---|---|
+| relevant spans | .467 | .515 | .442 | +.048 [+.023, +.073] | **−.024 [−.050, −.002]** | **−51% [−186%, −3%]** |
+| full transcript (same 238 queries, seeds 1–2) | .320 | .392 | .328 | +.072 [+.033, +.111] | +.008 [−.024, +.041] | 11% [−61%, 46%] |
+
+**Reading (b).** With short span contexts the 8B still beats the 1.7B (+.048), but the mapped cache does not deliver
+that edge; T is even slightly below A. So QMSum's failure is not the map degrading on long contexts.
+
+Caveat: the map was trained on full transcripts, so spans are a distribution shift for it. A span-trained map was not
+tested.
+
+## Overall answer
+
+**Why use the 8B's decoding over fine-tuning the 1.7B?**
+
+On code completion in unseen repositories (DevEval), the 8B's decoding is worth it:
+- no fine-tune of the 1.7B gets beyond the untuned 1.7B — CE on gold, KD on the 8B's own answers, filtered answers,
+  or 9× more gold data;
+- transfer keeps 41% of the 8B's gain, and is about +.05 better than every fine-tune;
+- the gain sits on the problems only the 8B can solve.
+
+On meeting summarisation (QMSum), the answer is no:
+- the map recovers essentially none of the 8B's advantage, even when the context is cut to the short relevant spans;
+- a KD-fine-tuned 1.7B ties or slightly beats transfer;
+- the map gets only 1.17× closer to the 8B than the fine-tune, against 2.9× on DevEval.
+
+So transfer pays off where the decoder needs capability that cannot be fine-tuned into the small model from the
+available task data, and the map can deliver the 8B's cache faithfully. Two things are not shown here:
+- latency, which was parked;
+- the 4B reference, also parked: earlier 4B native scored .356 on DevEval and .380 on QMSum under older scorer keys,
+  i.e. above T on both.
+
+## MATH-500 and BigCodeBench (builder 2): pre-registration
+
+Written 2026-10-16, before any eval number was seen. Code: `kvt/gen_math500.py`, `kvt/gen_bcb.py`,
+`tools/math_verify_worker.py`, `tools/bcb_worker.py`, `tools/bcb_harness.sh`; tests `tests/kvt/test_b2_gen.py`.
+
+**Shared protocol (as DevEval / QMSum).**
+- Thinking off, sampling t .7 / top-p .8 / top-k 20.
+- The CONTEXT is the part the 1.7B prefills and the map transfers: the problem statement (MATH) or the complete prompt
+  (BCB). The 8B reads only a fixed instruction natively. Otherwise transfer would trivially equal the 8B.
+- Arms: A, B, Bq (8B without the context), T, F-KD, F1.
+- T = the task KVLingo map with the 1013/1014 recipe: `sweeps/1013_task_deveval_kvlingo.json` analogue, KL on the 8B's
+  seed-0 thinking-off responses, at most 1,280 train item-views, early stopping on the task val split.
+- F-KD / F1 follow builder 1's standardised recipe:
+  - lr fixed from DevEval;
+  - epoch chosen on the bench's val split by the task metric;
+  - F-KD trains only on finished 8B responses;
+  - FT trains on the map's train ids.
+- Eval at k = 4 (seeds 1–4) plus seed 0 for the plot. Paired cluster-bootstrap CIs vs T and vs A. Ties are ties.
+- Mechanism number: R = val KL(8B ‖ F-KD) / val KL(8B ‖ T).
+
+**Go rule (pilot).** Native A and B, seed 0, on the first 50 eval items of each bench (the eval order is a hash order,
+so this is a uniform sample). Proceed with a bench only if B − A ≥ .08 on the pilot. Otherwise report and stop that
+bench.
+
+**Budget rule.**
+- The pilot runs with a first pass of 1,024 tokens and retries out-of-budget items at 4,096.
+- The final first pass stays 1,024 if A's and B's first-pass out-of-budget rates are both ≤ 10% on the pilot; else 2,048.
+- The retry budget stays 4,096 unless more than 5% of items are still out of budget after the retry; then 8,192.
+- Fixed before the full eval. Out of budget after the retry = wrong.
+
+**MATH.**
+- Eval: HuggingFaceH4/MATH-500 @ 6e4ed1a2 (500).
+- Train pool: EleutherAI/hendrycks_math @ 21a56338 train (7,500 problems with worked solutions), minus:
+  - solutions without a box (0);
+  - problems whose normalised text equals a MATH-500 problem (0);
+  - within-train duplicates (2).
+- Val = 100 problems stratified by subject × level (proportional allocation). kvt.taskdata's 10% rule caps val at 100.
+- Train = 7,398 in seeded order; the first 1,280 are used, as for every task map.
+- Question: "Solve the problem above. Put your final answer within \boxed{}."
+- Score: the reply's last `\boxed{}` vs the key with math_verify 0.8.0, run in its own venv: `verify(parse("$key$"),
+  parse("$pred$"))`. No box = wrong. The key of a train/val item = the last box of its gold solution.
+- Clusters = problems (iid).
+- Gold checks:
+  - MATH-500 reference solutions' boxes vs their answers (rate reported);
+  - every train/val gold solution scores as correct through the scorer path.
+- Contamination probe: greedy continuation of the first half (tokens) of 50 MATH-500 problems (and 50 train problems
+  as a reference), 1.7B and 8B. Verbatim = the next min(32, rest) tokens are reproduced exactly; count reported.
+
+**BigCodeBench.**
+- Data: bigcode/bigcodebench @ b74c0d0b v0.1.4, complete prompts, 1,140 tasks.
+- Context: the complete prompt (imports + signature + docstring), fenced.
+- Question: "Please provide a self-contained Python script that solves the problem above in a markdown code block." This
+  is the official chat instruction.
+- Scoring:
+  - harness `bigcode-project/bigcodebench` @ 09dd993f: its `sanitize` + calibrated program (`code_prompt + pass +
+    solution`) + `untrusted_check` with its default limits (30 GB AS/data, 10 MB stack, 240 s);
+  - pinned requirements-eval.txt in a Python 3.10 venv on local disk;
+  - ≤ 48 workers.
+- **Gold check first.** Every reference program runs 3 times. Scorable = passes all 3. Failing tasks are dropped from
+  eval and training, and reported.
+- **Library-disjoint split.**
+  - CORE = non-stdlib libraries used by ≥ 20% of tasks (pandas, numpy, matplotlib). They are treated as background,
+    like the stdlib.
+  - Group = the task's rarest non-stdlib, non-core library; otherwise `core:`/`std:` + its rarest stdlib module.
+  - Groups with > 60 tasks go to train.
+  - The rest, in a hash order: eval up to ~500 (≤ 520), val ~60 (≤ 75), train the remainder. No group is in two splits.
+  - Justification: union-find over shared non-stdlib libraries puts 800 / 1,140 tasks in one component (375 even
+    without the core three). The plain rarest-library rule gives 3 core-stack groups of 104–152 tasks that would
+    dominate the eval bootstrap.
+  - Pre-gold-check sizes: eval 503 / 95 groups (largest 47), val 70 / 17, train 567 / 48.
+  - **Consequence: the eval contains none of the big-library groups** (sklearn 126, scipy 82, seaborn 68,
+    `core:matplotlib` 67; all are train). It tests unseen, rarer libraries plus core-stack/stdlib tasks. The eval's
+    library mix is reported with the results.
+- Cluster bootstrap by group.
+- F1 gold target = the reference function (prompt + canonical body) in one fenced block. All train/val gold targets
+  must pass through the generation scorer path.
+
+### Builder-2 pilot and gold checks (2026-10-16)
+
+**Gold / harness checks.**
+- MATH: the boxes of the MATH-500 reference solutions verify against their answers 500/500. Train/val gold solutions
+  pass the scorer path 1,280/1,280 + 100/100. A negative control behaves (½ vs 0.6, "Evelyn" vs "Bob", 10 vs 11 are
+  rejected).
+- MATH contamination probe (greedy continuation of the first half of a problem, 32 tokens, verbatim = exact):
+  - 1.7B: 2/50 MATH-500 problems (both formula-pattern continuations, e.g. `\frac{1}{c} + \frac{1}{d}`), 0/50 train;
+  - 8B: 0/50 and 0/50;
+  - mean prefix match .09–.20.
+- BCB: references pass 3/3 runs for **1,126/1,140** tasks. The 14 dropped tasks:
+  - 6 timeouts: tensorflow/keras tasks whose threads cannot start under the benchmark's 30 GB address-space limit,
+    plus others;
+  - 6 fail in every run: root-permission tests, a numba import, network;
+  - 2 flaky.
+- BCB: all train/val gold targets pass the generation scorer path, 564/564 + 62/62.
+- BCB split, final:
+  - eval 500 tasks / 96 groups (largest 47), val 62 / 13, train 564 / 46.
+  - Eval library mix:
+    - 90 tasks whose specific library is unseen in the train groups (bs4 12, dateutil 11, pytz 9, cv2 8, statsmodels 7,
+      django 6, …);
+    - 242 core-stack tasks (pandas / numpy / matplotlib + stdlib);
+    - 168 stdlib-only tasks.
+    - Eval uses sklearn / scipy / seaborn 0%, train 26% / 15% / 12%.
+  - 16 eval tasks' specific library also appears in some train task as a non-key library.
+  - Val is mostly stdlib-only (55/62).
+
+**Pilot** (first 50 eval items = uniform sample, seed 0, first pass 1,024 / retry 4,096; `tools/b2_pilot.py`):
+
+| bench | A 1.7B | B 8B | Bq | B − A [95% CI] | first-pass OOB A / B | OOB after retry A / B | gen tokens p50 / p95 (B) |
+|---|---|---|---|---|---|---|---|
+| MATH-500 | .70 | .76 | .00 | +.06 [−.06, +.18] | 32% / 30% | 4% / 6% | 508 / 3,860 |
+| BigCodeBench | .40 | .46 | .00 | +.06 [−.06, +.17] (34 groups) | 0% / 2% | 0% / 0% | 500 / 817 |
+
+**Pre-registered go rule (B − A ≥ .08): NOT met on either bench → both stopped at the pilot**, pending the
+coordinator's decision. Had MATH gone ahead, the budget rule would have set the first pass to 2,048 (first-pass OOB
+> 10%) and the retry to 8,192 (6% of B still out of budget after the retry). BCB's budgets would have stayed
+1,024 / 4,096.
+
+**Re-pilot with a generous budget** (the user asked for more answer budget; coordinator 2026-10-16):
+- Setup: first pass 4,096, retry 16,384 (capped at the context), A and B, seed 0, the first 200 eval items (a uniform
+  sample, a superset of the 50 above).
+- The go rule is unchanged: B − A ≥ .08.
+
+| bench | A 1.7B | B 8B | B − A [95% CI] | first-pass OOB A / B | OOB after retry | looped A / B | gen tokens p50 / p95 / max (B) |
+|---|---|---|---|---|---|---|---|
+| MATH-500 | .680 | .840 | **+.160 [+.10, +.22]** (200 problems) | 3% / 1% | 0 / 0 | 0 / 0 | 548 / 2,572 / 6,537 |
+| BigCodeBench | .320 | .515 | **+.195 [+.13, +.25]** (72 groups) | 0% / 0% | 0 / 0 | 1% / .5% | 484 / 855 / 1,114 |
+
+**Both pass. Protocol budget for both benches = 4,096 first pass / 16,384 retry** (`MAX_NEW` / `RETRY_MAX_NEW` in
+the modules). The seed-0 rows of these 200 items are part of the full seed-0 eval.
+- MATH's gap matches the Qwen3 report's non-thinking MATH-500 (73.0 → 87.4).
+- The 50-item pilot's +.06 on each bench was sampling noise; for MATH it was also the 1,024 cap (32% of A out of
+  budget).
+- BCB never needed more than 1,244 tokens, so its budget is not binding.
+
+**Step-3 decisions** (coordinator, 2026-10-16; fixed before any T or FT number):
+- 8B seed-0 targets on task train + val use the eval protocol: first pass 4,096 + retry 16,384.
+  - T follows the task_stage2 rule: it reads the first-pass file and keeps truncated responses; looped and empty rows
+    are dropped.
+  - F-KD follows the finished-only rule: unfinished and looped targets are dropped. Counts are reported.
+- T = the 1013/1014 task KVLingo recipe unchanged, except trace tokens = the bench's first-pass budget (the DevEval
+  rule) = 4,096, which covers whole responses:
+  - item cap 1,280 item-views, rank 16, lr 3e-4 constant after 5% warmup, batch 8;
+  - early stopping on the task val split (every 5 steps, patience 4);
+  - `sweeps/1013_task_math500_kvlingo.json` = rc-b4fb9b1d6e07 (1,280 train / 100 val items, 1.00 passes per item);
+  - `sweeps/1013_task_bcb_kvlingo.json` = rc-acb576d4a353 (564 / 62, 2.27 passes per item).
+- Arms: A, B, T, F-KD, F1. Eval at k = 4 (seeds 1–4) on the full eval sets, plus seed 0 for the plot.
+- The FT lr comes from DevEval CV; the epoch is chosen on the bench's val split by the task metric.

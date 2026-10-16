@@ -280,6 +280,110 @@ Answer:                                       <- reasoning off (then the letter 
 Think it through, then answer with the letter of the correct option, in the form "Answer: X".   <- reasoning on
 ```
 
+## Generation, reasoning off: code (DevEval) and summarization (QMSum)
+
+These test whether the decoding model can USE the transferred context to *write* something correct, not just pick an
+option. Both split cleanly into **context** (prefilled by the small model; the only part that is transferred) and
+**question** (read natively by the big model, which then generates). Thinking off (Qwen3 chat template with the empty
+think block). Sweep spec: `instructions/1014_code_summ.md`.
+
+| benchmark | what it tests | context (prefilled, transferred) | question (big model, native) | output and score | eval set (canonical) | clusters |
+|---|---|---|---|---|---|---|
+| **DevEval** (`deveval`; data `seketeam/DevEval` GitHub `data.tar.gz` + `LJ0815/DevEval` HF `Source_Code.tar.gz`; Li et al., 2024; CC-BY-4.0 per HF tag) | repository-level code generation: write the body of a real function from 115 PyPI repositories, given the code above it in its file | the target's file above the target function, fenced as Python | "Please complete the `<f>` function based on the code above." + the signature and docstring (requirement) + "Completed code:" | the function body (taken from the reply's code block; signature/docstring dropped), inserted at the reference position; **pass@1** = all of the item's own repository tests pass (DevEval `pass_k.py`, `python setup.py pytest`) | **scorable** items only (the reference body passes its tests in our harness; the set is computed once and frozen), context ≤ 28,000 tokens; repositories in a fixed hash order, **at most 10 items per repository**, until 500 items | repositories |
+| **QMSum** (`qmsum`; original release `Yale-LILY/QMSum` GitHub, commit `83d7768c`, `data/ALL/{train,val,test}`; Zhong et al., 2021; MIT) | query-focused meeting summarization (product, academic and parliamentary meetings) | the meeting transcript (`speaker: utterance` lines) | "Answer the following query about the meeting above in about 80 words." + `Query: <query>` | a ~80-word answer; **key-fact recall**: key facts extracted once from the reference answer by Gemini 2.5 Flash (OpenRouter, temperature 0) and frozen; the judge marks which facts the answer states; per-item recall = supported / total, averaged | all **test** queries whose transcript ≤ 28,000 tokens: **274 of 281, 34 of 35 meetings** (one test meeting is 33.8k tokens) | meetings |
+
+**Item selection.** DevEval: first restrict to scorable items (gold check, below), then the length rule, then at most 10
+items per repository; no other filter. QMSum: the length rule only. Length rule (eval AND training): the prefill span
+(chat header + context) ≤ 28,000 tokens, never truncated (room for the question and the output inside 32k). QMSum
+transcripts are kept verbatim (`speaker: content` lines, markup such as `{disfmarker}` included); item ids are
+positional (`<meeting file>#g<i>` / `#s<i>`), since one test meeting repeats a query text.
+
+**DevEval gold check (scorability).** Every item's reference body is run through its own tests once in our harness
+(`tools/gen_pilot.py gold`); items whose reference fails (Error / OOM / TimeOut after one low-parallelism retry) are
+unscorable and excluded from eval AND training. Harness facts (verified 2026-10-14):
+- Python 3.9 environment with DevEval's pins: `pytest==7.4.0`, `pytest-runner==6.0.0`, `setuptools==68.0.0` (newer
+  setuptools lacks `pkg_resources`), **`pip==23.3`** (`setup.py pytest` fetches each repo's `install_requires` as
+  eggs on its first run: needs pip and network), plus `requirement.txt`.
+- On LOCAL disk: `/dev/shm` on RunPod is mounted noexec (compiled extensions fail) and `/workspace` (geesefs) is too slow
+  for the per-item file swaps.
+- Items of one repository must run sequentially (the harness swaps the file in place); repositories can run in parallel.
+  Under heavy parallel load (48 repos at once) ~20% of items time out at DevEval's 60 s limit, so re-run TimeOut items
+  once with ≤ 8 repos at a time.
+
+**Scoring details.**
+- DevEval: extract the reply's longest fenced code block (` ```python ` / ` ```py ` / ` ```python3 ` / bare), else the
+  whole reply; if it defines the target function, keep its body without the docstring, else treat the block as the
+  body (`tools/gen_pilot.py extract_body`). Report no-block / unparseable / empty completions and out-of-budget
+  generations separately (they score 0).
+- QMSum judge: a reply with no parsable list (or truncated) is MISSING and retried, never scored as 0; key facts are
+  extracted once per eval reference (2–8 each) and frozen with the model id, reasoning setting and prompt hash.
+- QMSum: also report ROUGE-L (`rouge-score`, stemmed) and mean answer length in words. ROUGE barely separates model sizes
+  on QMSum (published LongBench ROUGE-L for very different models sits around .20–.25), so key-fact recall is the
+  primary score. Answer length is held by the instruction; report it per arm, since longer answers cover more facts.
+
+**Pilot (2026-10-14, 1.7B and 8B natives, thinking off, greedy; 20 items each; not the canonical sets).**
+
+| arm | DevEval pass@1 (20 items, 18 repos; first 20 scorable in hash order) | QMSum key-fact recall (20 SCROLLS validation items; Gemini 2.5 Flash judge) | QMSum ROUGE-L |
+|---|---|---|---|
+| 1.7B (with context) | .25 | .27 | .200 |
+| 8B (with context) | .45 | .38 | .216 |
+| 8B without context (question only) | .15 | .00 | .172 |
+| Gemini 2.5 Flash, same prompt (reference) | — | .50 | — |
+
+8B − 1.7B: DevEval +.20 [−.05, +.46] (repo-clustered), QMSum +.13 [+.00, +.26]. Both need the context (the 8B
+without it drops to .15 / .00). Pilot code and outputs: `tools/gen_pilot.py`, `/workspace/lambda_OT/pilot_gen_1014/`.
+
+**Task-training data** (task-specific maps; disjoint from the eval set):
+- DevEval: every scorable, length-fitting item of the repositories NOT used by the eval (an eval repository's leftover
+  items are used nowhere); val = 10% of items (4–100), chosen by repository.
+- QMSum: every length-fitting query of the release's train and val meetings (≈ 1,230 + 259; no meeting is shared with
+  test); our val = 10% (4–100) of that pool, chosen by meeting.
+- Targets for task-specific maps: the 8B's own thinking-off responses to these items (truncated responses kept), see
+  `instructions/1014_code_summ.md` §3.
+
+**QMSum data build (2026-10-15; `kvt/gen_qmsum.py`, `python -m kvt.gen_qmsum stats`, `python -m kvt.taskdata stats
+qmsum`).** Release commit `83d7768c`, 232 meeting files pinned by a files digest (`97041251…`); prefill span counted
+with the Qwen3 tokenizer (chat header + transcript + blank line).
+- Eval (`qmsum`): **274 queries (36 general, 238 specific) on 34 meetings**, clusters = meetings; prefill span per item
+  min / median / max 3,812 / 11,703 / 26,939 tokens. Excluded by the length rule: test meeting `Bmr006` (33,788 tokens,
+  7 queries). Item order = sha256("qmsum-v1\0" + id); one test meeting asks a query text twice (positional ids keep both).
+- Task pool (`qmsum_task_{train,val}`): 1,529 candidate queries of the 197 train + val meetings; 6 meetings over 28,000
+  tokens dropped (`Bmr003` 35,703, `Buw001` 30,015, `covid_1` 31,087, `Bmr016` 29,265, `Bed015` 30,380, `covid_2`
+  30,283), one repeated query on a meeting deduplicated, no eval-overlap meeting: **1,488 queries on 191 meetings
+  (2.40M tokens)**. Val (by meeting) = **100 queries / 13 meetings** (170k tokens); train = **1,388 queries / 178
+  meetings** (2.23M tokens; meeting length min / median / p90 / max 1,540 / 11,615 / 21,015 / 27,868), of which the
+  first 1,280 in the seeded order are used (all 178 meetings; 1.00 pass per item at the 1,280-view cap).
+- Task-map stage 1 = the 178 train meetings (stride 1, all within the 6,553,600-token cap); ridge k-selection = the 13
+  val meetings. Targets = the 8B's responses at max_new 512 (`--max-new 512 --batch auto --seed 0`, no retry), T = 512.
+
+**DevEval data build (2026-10-15; `kvt/gen_deveval.py`, `python -m kvt.gen_deveval stats`, `python -m kvt.taskdata stats
+deveval`).** GitHub `seketeam/DevEval` @ `c1653455e0a1`, HF `LJ0815/DevEval` @ `16ff740d87f5` (sha256 of every file in
+`$HF_HOME/kvt-raw/deveval/manifest.json`); harness on local disk (`/root/deveval`, Python 3.9 venv `/root/deveval-venv`,
+`bash tools/deveval_harness.sh`).
+- Harness environment: **dependency time pin** -- DevEval pins only its direct requirements and each repository's
+  `setup.py pytest` fetches its `install_requires` as eggs, which pip would resolve to today's releases (2025-26
+  releases break the 2024 harness). Every unpinned package is bounded ABOVE (`pkg<=v`, not `==`: exact pins broke
+  repositories with their own ranges) by its newest release uploaded before the Source_Code upload (2024-06-20):
+  `constraints-2024-06-20.txt` (535 packages, sha256 `f31ca6a5…`), `PIP_CONSTRAINT` for the venv and every egg fetch,
+  read from the harness's local copy. Exceptions (`UNPINNED_EGG_REPOS`, chosen once on this gold check: pinned, their
+  own ranges resolve to versions without py3.9 wheels or conflict; unpinned, their references pass): zulip-term,
+  arctic-latest, bentoml, datasets, pandas-profiling, ydata-profiling, sacred, pycorrector, threatingestor. NLTK
+  `punkt` (sumy's tests need it) from `nltk/nltk_data` at a pinned commit (`5db857e6`), `NLTK_DATA=<harness>/nltk_data`.
+- Gold check (16 repos in parallel, TimeOut re-run once at 8): **1,672 / 1,825 scorable** (reference `Pass`); failure
+  kinds Error 148, TimeOut 5 (19 TimeOuts re-run, 13 passed); 5 repositories have no scorable item (mongo-doc-manager,
+  djangorestframework-simplejwt, pyramid, cupy, trailscraper). Frozen `deveval_scorable.json`, sha256 `4680a631…`.
+- Length rule: 1 scorable item over 28,000 tokens (`peewee.sort_models`).
+- Eval (`deveval`, `deveval-eval-v1.json`, sha256 `b0f7be2d…`): **500 items on 76 repositories** (37 repositories give
+  the full 10 items; 9 give 1); prefill span per item min / p25 / median / p75 / p90 / max 8 / 339 / 914 / 2,278 /
+  4,840 / 15,521 tokens (mean 1,803). The other 651 scorable items of the eval repositories are used nowhere.
+- Task pool (`deveval_task_{train,val}`, task file sha256 `8881ecf0…`): the 34 remaining repositories, **520 items**
+  (one context each; 1.59M tokens; context min / median / max 14 / 1,580 / 21,356 tokens). Val (by repository) = **66
+  items / 2 repositories** (IMAPClient, datasette); train = **454 items / 32 repositories**, all used (2.82 passes per
+  item at the 1,280-view cap).
+- Task-map stage 1 = per file its longest train-item context: **209 files, 471,331 tokens** (stride 1, far below the
+  6,553,600-token cap); ridge k-selection = 12 val-repository files (41,190 tokens). Targets = the 8B's responses at
+  max_new 1,024 (`--max-new 1024 --batch auto --seed 0`, no retry), T = 1,024.
+
 ## 8B→32B suite (2026-10-14)
 
 A separate, small suite for the **8B→32B** pair: the benchmarks above leave 8B→32B no headroom

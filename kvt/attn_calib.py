@@ -48,12 +48,16 @@ class AttnCalibConfig:
     key_kl_weight: float = 1.0
     key_out_weight: float = 1.0
     value_eps: float = 1e-6
-    # Calibration documents are drawn from the SAME FineWeb stream as the mapper but from a DISJOINT
-    # block (the docs AFTER the mapper's train+selection set), so Recolor and calibration never share
-    # documents. cal_train docs train B,G; cal_heldout docs pick the best checkpoint.
+    # Calibration documents are drawn from the base corpus; vs the mapper's train+selection docs per doc_overlap
+    # (below): "exclude" (default) = disjoint by identity, "allow" = may share documents with Recolor.
+    # cal_train docs train B,G; cal_heldout docs pick the best checkpoint.
     cal_train: int = 50
     cal_heldout: int = 25
     cal_seq_len: int | None = None  # calibration-doc length (tokens); None = the base preset's length
+    # > cal_seq_len: calibration docs are drawn among docs reaching cal_draw_len tokens and truncated to cal_seq_len,
+    # so configs differing only in cal_seq_len calibrate on the SAME docs (KVLingo's distill_draw_len). 0 = docs
+    # must reach cal_seq_len (historical).
+    cal_draw_len: int = 0
     max_train_docs: int | None = None  # cap cal_train docs (smoke); None = all
     # Stopping rule (kvt/early_stop.py). "fixed_best" = the historical per-layer best epoch by the per-layer held-out
     # attention loss (bit-for-bit unchanged). "early_stop" = every layer still trains the full budget (n_train x
@@ -501,7 +505,10 @@ def es_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *, kin
 
     from .resume import ResumeState, device_identity
 
-    fields = {"kind": kind, "base_digest": base.digest(), "cfg": dataclasses.asdict(cfg), "spec": repr(spec),
+    acfg = dataclasses.asdict(cfg)
+    if not acfg["cal_draw_len"]:  # added 2026-10-14: absent at its default, so existing resume keys are unchanged
+        del acfg["cal_draw_len"]
+    fields = {"kind": kind, "base_digest": base.digest(), "cfg": acfg, "spec": repr(spec),
               "data_sha": data_sha, "dtype": dtype, "gpu": device_identity(device),
               "torch": torch.__version__.split("+")[0]}
     import hashlib
@@ -519,6 +526,33 @@ def save_es_snaps(rs: Any, snaps: dict[int, dict[int, tuple]]) -> None:
     rs.save_tensors("es_snaps", tensors, steps=sorted(snaps), n_layers=len(next(iter(snaps.values()), {})))
     print(f"calibrate: early-stop snapshots saved for resume ({len(snaps)} steps, {n_bytes / 2**20:.0f} MiB) -> "
           f"{rs.dir}", flush=True)
+
+
+def save_layer_snaps(rs: Any, snaps: dict[int, dict[int, tuple]], layers: list[int]) -> None:
+    """Persist the early-stopping snapshots of ``layers`` (one finished layer group), every step."""
+    tensors = {f"s{s}.l{li}.{j}": p for s, per in snaps.items() for li, params in per.items() if li in layers
+               for j, p in enumerate(params)}
+    rs.save_tensors(f"es_layers_{min(layers)}_{max(layers)}", tensors, layers=sorted(layers), steps=sorted(snaps))
+
+
+def load_layer_snaps(rs: Any) -> dict[int, dict[int, tuple]]:
+    """Every layer snapshot saved by :func:`save_layer_snaps` for this key ({} if none / changed)."""
+    if not rs.resumed:
+        return {}
+    out: dict[int, dict[int, list]] = {}
+    steps = None
+    for name in [k[len("tensors:"):] for k in rs.entries if k.startswith("tensors:es_layers_")]:
+        got = rs.load_tensors(name)
+        if got is None:
+            continue
+        tensors, entry = got
+        if steps is not None and entry.get("steps") != steps:  # every group must cover the same steps
+            return {}
+        steps = entry.get("steps")
+        for nm, t in tensors.items():
+            st, li, j = nm.split(".")
+            out.setdefault(int(st[1:]), {}).setdefault(int(li[1:]), [None] * 4)[int(j)] = t
+    return {st: {li: tuple(p) for li, p in sorted(per.items())} for st, per in sorted(out.items())}
 
 
 def load_es_snaps(rs: Any) -> dict[int, dict[int, tuple]] | None:
@@ -622,14 +656,15 @@ def calibrate_artifact(
 
     # ---- capture ---------------------------------------------------------------------------
     src = load_model(prefill, device=device, dtype=dtype)
-    # Calibration docs: disjoint BY IDENTITY from the base fit's train+selection docs (same corpus).
+    # Calibration docs (same corpus) vs the base fit's train+selection docs per cfg.doc_overlap: "exclude" (default)
+    # = disjoint BY IDENTITY; "allow" = the first docs in key order, base docs included.
     # (Mappers fitted before 2026-10-07 14:00 UTC used train-block-first; their stored artifacts are unaffected.)
     from .calibration import disjoint_docs
 
     # Held-out block FIRST so the checkpoint-selection docs stay fixed as cal_train grows (docs sweeps nest).
     train_docs, heldout_docs = disjoint_docs(spec, src.tokenizer, length=cfg.cal_seq_len or spec.sequence_length,
                                              n_train=cfg.cal_train, n_heldout=cfg.cal_heldout, heldout_first=True,
-                                             overlap=cfg.doc_overlap)
+                                             overlap=cfg.doc_overlap, draw_length=cfg.cal_draw_len)
     if cfg.max_train_docs is not None:
         train_docs = train_docs[: cfg.max_train_docs]
     n_train = len(train_docs)
@@ -683,6 +718,19 @@ def calibrate_artifact(
             del src
             src = src_rotary = None
             empty_cuda()
+        else:  # layers finished by an interrupted run (saved per layer group): train only the missing ones
+            done = load_layer_snaps(es_rs)
+            if done:
+                done_layers = set(next(iter(done.values())))
+                for st, layers in done.items():
+                    es_snaps.setdefault(st, {}).update(layers)
+                groups = [g for g in ([li for li in grp if li not in done_layers] for grp in groups) if g]
+                print(f"calibrate {prefill}->{decode}: resuming -- {len(done_layers)}/{n_layers} layers already trained "
+                      f"(from {es_rs.dir}); {sum(len(g) for g in groups)} left in {len(groups)} group(s)", flush=True)
+                if not groups:
+                    del src
+                    src = src_rotary = None
+                    empty_cuda()
 
     for gi, group in enumerate(groups):
         # Per-layer lists over docs of CPU tensors (keyed by layer index li).
@@ -877,6 +925,11 @@ def calibrate_artifact(
         layer_t = None
         del y0_key, y0_val, q_cap, k_cap, v_cap, o_cap
         empty_cuda()
+        if es_rs is not None:  # this group's layers are final: a crash later never retrains them
+            from .resume import crash_point
+
+            save_layer_snaps(es_rs, es_snaps, group)
+            crash_point(f"calibrate:group{gi}")
     # The last layer's training state (optimizer, (B, G), W_o, loss) and the per-layer inits / RoPE tables live on the
     # train device; none is used past training (snapshots and folded maps are separate tensors).
     opt = bk = gk = bv = gv = wo_l = q_pos = loss = best = inits = cos = sin = tail_idx = None

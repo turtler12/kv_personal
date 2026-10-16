@@ -164,11 +164,13 @@ PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
     #   Defaults preserve old fits exactly: _stage1_scores(..., None) returns relative_depth_scores verbatim and
     #   _override_knob(None) == {} (asserted in tests/kvt/test_layer_override.py::run-hash/base-key discipline),
     #   so every existing cache key and its fit are unchanged; overrides enter the key only when set.
-    "ridge_distill_base": ("relative-depth-v3", "bd17c2986fd4541e"),
-    # Re-pinned 2026-10-15 without a SCHEME bump: 2a53fca3 (fit_heterofold_map) only RELAXED input validation
-    # (batch+token axes must match; KV-head counts may now differ for e.g. 2-head->8-head pairs). Equal-head
-    # inputs -- the only kind any cached heterofold base was fit from -- pass both the old and new check and
-    # fit byte-identically; unequal-head inputs previously raised, so no cached base exists for them.
+    # Re-pinned 2026-10-16 without a SCHEME bump: the 1015 pair_shuffle null-map control adds a branch taken only with
+    # pair_shuffle="cross_doc" (which also enters the base-cache key); the default path is unchanged.
+    # Re-pinned 2026-10-16 (round4-g2n8 merge of manifold-1015 + lily a10b9456) without a SCHEME bump: the merged
+    # _fit_relative_depth_stage / base_key carry the UNION of both branches' default-off knobs (layer_override,
+    # base_fit, pair_shuffle); every knob enters the base-cache key only when set away from its default, so every
+    # existing cached base keeps its key and meaning (both parents assert this for their own knobs).
+    "ridge_distill_base": ("relative-depth-v3", "d016abd779107a9a"),
     "heterofold_base": ("recolor-radius4-v3", "e559ce0e5821a4d2"),
 }
 

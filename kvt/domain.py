@@ -40,7 +40,14 @@ Files: ``$HF_HOME/kvt-raw/domain/<pool>-v1.jsonl`` (``{row, id, text}`` per kept
 sidecar ``<pool>-v1.json`` (source pin, filter counts, decontamination details, sha256, Qwen3 length counts).
 The pool's DatasetPin revision is the jsonl sha256 (from the sidecar), so a rebuilt pool changes every key.
 
+  - ``generic-mix`` (Source kind "mix"; kvt/generic_data.py): the GENERIC base pool -- five source families (code,
+    dialogue, web, puzzle, chat), each doc a concatenation of same-source rows packed to >= 32,768 Qwen3 tokens, 48 docs
+    per family, decontaminated against SEVERAL benchmarks (``Source.bench`` is a tuple: ZebraLogic strict, DevEval /
+    QMSum / the long-QA evals refined); built by ``kvt.generic_data.build_pool`` (see that module).
+
 Build (CPU; run on the pod):  python -m kvt.domain build [pool ...] [--procs 16]   (idempotent; + length stats)
+``$KVT_DOMAIN_DIR`` overrides the pool directory (default ``$HF_HOME/kvt-raw/domain``; e.g. build on local disk, then
+copy the jsonl + sidecar once to the volume).
 """
 
 from __future__ import annotations
@@ -72,11 +79,11 @@ LENGTHS = (1_024, 16_384, 32_768)
 
 @dataclass(frozen=True)
 class Source:
-    kind: str                     # "gutenberg" | "contracts" | "edgar" | "wikipedia" (reader + cleaner)
+    kind: str                     # "gutenberg" | "contracts" | "edgar" | "wikipedia" (reader + cleaner) | "mix"
     dataset_id: str
     revision: str
     files: tuple[str, ...]
-    bench: str
+    bench: str | tuple[str, ...]  # the benchmark(s) the pool is decontaminated against (a tuple: several)
     rows: tuple[int, int] | None = None   # absolute rows over the concatenated files (None = all)
     match: str = ""               # gutenberg: keep a book iff this regex matches its lowercased subjects;bookshelves
     note: str = ""
@@ -109,12 +116,18 @@ SOURCES: dict[str, Source] = {
         ("data/train.atticus_contracts.0.jsonl.xz", "data/train.atticus_contracts.1.jsonl.xz"), "contractnli",
         rows=(0, CONTRACT_ROWS),
         note="atticus_contracts (EDGAR material contracts), rows [0, CONTRACT_ROWS) of shards 0+1 concatenated"),
+    # GENERIC (not eval-matched) pool: five source families packed to >= 32k tokens (kvt/generic_data.py, build_pool)
+    "generic-mix": Source("mix", "kvt.generic_data", "generic-v1", (), ("zebralogic", "deveval", "qmsum", "longqa"),
+                          note="code / dialogue / web / puzzle / chat families, same-source rows packed to >= 32,768 "
+                               "tokens, 48 docs each, selection keys stratified (kvt/generic_data.py)"),
 }
 
 
 # ---- paths / pin / loader (used by kvt/calibration.py) ----
 
 def pool_dir() -> Path:
+    if os.environ.get("KVT_DOMAIN_DIR"):  # e.g. a local-disk build / read (the default is the shared volume's copy)
+        return Path(os.environ["KVT_DOMAIN_DIR"])
     root = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface"))
     return root / "kvt-raw" / "domain"
 
@@ -326,13 +339,21 @@ _EDGAR_ITEMS = tuple(f"section_{s}" for s in ("1", "1A", "1B", "2", "3", "4", "5
                                               "10", "11", "12", "13", "14", "15"))
 
 
-def benchmark_docs(bench: str) -> list[tuple[str, str]]:
+def benchmark_docs(bench: str | tuple[str, ...]) -> list[tuple[str, str]]:
     """Every document of the matched benchmark, all splits of the pinned mirror (the eval-matched candidates):
     QuALITY = tasksource/QuALITY train + validation articles (the mirror's only splits); ContractNLI =
     contractnli_b train + validation + test contracts (contractnli_a only holds evidence SPANS of the same
-    contracts, which would double-count n-grams in the benchmark document frequency)."""
+    contracts, which would double-count n-grams in the benchmark document frequency). A tuple of benchmarks = the
+    union, ids prefixed ``<bench>:``. The generic benchmarks (``zebralogic``, ``deveval``, ``qmsum``, ``longqa``) are
+    kvt.generic_data.bench_docs."""
     from . import evalmatched
 
+    if isinstance(bench, tuple):
+        return [(f"{b}:{i}", t) for b in bench for i, t in benchmark_docs(b)]
+    if bench in ("zebralogic", "deveval", "qmsum", "longqa"):
+        from .generic_data import bench_docs
+
+        return bench_docs(bench)
     if bench == "quality":
         return evalmatched._quality_candidates()
     if bench == "contractnli":
@@ -397,7 +418,7 @@ def _params(name: str) -> dict[str, Any]:
     s, tok = SOURCES[name], resolve("1.7B")
     return {"pool": name, "version": VERSION, "source": s.dataset_id, "source_revision": s.revision,
             "source_files": list(s.files), "source_rows": list(s.rows) if s.rows else None, "filter": s.note,
-            "bench": s.bench, "match": s.match, "min_chars": MIN_CHARS, "max_chars": MAX_CHARS, "ngram": NGRAM,
+            "bench": list(s.bench) if isinstance(s.bench, tuple) else s.bench, "match": s.match, "min_chars": MIN_CHARS, "max_chars": MAX_CHARS, "ngram": NGRAM,
             "decontam": {"bench_common": BENCH_COMMON, "pool_common": POOL_COMMON, "drop_frac": DROP_FRAC,
                          "drop_count": DROP_COUNT, "copy_frac": COPY_FRAC},
             "n_tokens_tokenizer": [tok.model_id, tok.revision]}
@@ -418,6 +439,10 @@ def build(name: str, *, procs: int = 16, log: Any = print) -> dict[str, Any]:
     """Clean, length-filter, truncate, dedupe, decontaminate and token-count one pool; idempotent."""
     import multiprocessing as mp
 
+    if SOURCES[name].kind == "mix":  # the generic pool has its own builder (packing, several benchmarks, strata)
+        from .generic_data import build_pool
+
+        return build_pool(name, procs=procs, log=log)
     params = _params(name)
     out, meta = pool_path(name), meta_path(name)
     if meta.exists() and out.exists():

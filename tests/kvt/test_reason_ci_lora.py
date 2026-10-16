@@ -72,12 +72,24 @@ def test_lora_rows_contrasts_and_step0(bench, monkeypatch, tmp_path):
     line = REP._sum_line(res)
     assert "A + LoRA r3 (task) +0.100" in line and "KVLingo task − LoRA r3 +0.500" in line
     assert "A + LoRA r32 (task): selected step 0 = A" in line
-    assert PLOT.lora_methods(res) == ["LoRA r3", "LoRA r32"]
-    assert PLOT.lora_color("LoRA r3") != PLOT.lora_color("LoRA r32")
+    assert PLOT.ft_methods(res) == []  # the plot no longer draws LoRA arms (2026-10-16: A + FT (task) bars instead)
     # no LoRA entries: the old result shape (empty lora_contrasts, nothing extra rendered)
     old = RC.analyze_think("t_think", "1.7B-8B", maps[:3], examples=10, n_boot=300)
-    assert old["lora_contrasts"] == [] and PLOT.lora_methods(old) == []
+    assert old["lora_contrasts"] == [] and PLOT.ft_methods(old) == []
     assert "LoRA" not in "\n".join(RC.render(old))
+
+
+def test_ft_arms_from_cfgs():
+    cfgs = {"1.7B-8B": {"FT gold": {"task:t": "sft:g-ep1"}, "FT distill-8B": {"task:t": "sft:d-ep2"},
+                        "kvlingo": {"generic": "rc-x", "task:t": "rc-y"}}}
+    maps = RC.maps_from_cfgs(cfgs, "1.7B-8B", "t_think")
+    ft = [m for m in maps if m.kind == "ft"]
+    assert [(m.label, m.arm) for m in ft] == [("A + FT distill-8B (task)", "A@sft:d-ep2"), ("A + FT gold (task)", "A@sft:g-ep1")]
+    res = {"rows": [{"kind": "ft", "method": "FT gold"}], "pending": [{"label": "A + FT distill-8B (task)", "arm": "A@sft:d-ep2"}]}
+    assert PLOT.ft_methods(res) == ["FT distill-8B", "FT gold"]
+    assert PLOT.ft_color("FT gold") != PLOT.ft_color("FT distill-8B")
+    with pytest.raises(ValueError):
+        RC.maps_from_cfgs({"1.7B-8B": {"FT gold": {"generic": "sft:g"}}}, "1.7B-8B", None)
 
 
 def test_lora_card(monkeypatch, tmp_path):
