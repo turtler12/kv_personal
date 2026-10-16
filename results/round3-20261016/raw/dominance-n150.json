@@ -1,0 +1,321 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/tmp/kvtcache/nipun",
+  "/tmp/kvtcache/deepseek",
+  "/tmp/kvtcache/hannah",
+  "/tmp/kvtcache/megha"
+ ],
+ "clusters_file": "/tmp/kvtcache/clusters-wd.json",
+ "pairs": {
+  "7B nu4+sink1+anc1k vs 14B native": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.04666666666666667,
+     "ci95": [
+      -0.10666666666666667,
+      0.02
+     ],
+     "p_gt": 0.0757,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.76,
+     "acc_b": 0.8066666666666666,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.04,
+     "ci95": [
+      -0.03333333333333333,
+      0.11333333333333333
+     ],
+     "p_gt": 0.8572,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.72,
+     "acc_b": 0.68,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.0033333333333333335,
+    "ci95": [
+     -0.05,
+     0.04666666666666667
+    ],
+    "p_gt": 0.45085,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "7B nu4+anc1k vs 14B native": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-6bd2e414ba68",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.05333333333333334,
+     "ci95": [
+      -0.11333333333333333,
+      0.013333333333333334
+     ],
+     "p_gt": 0.04945,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7533333333333333,
+     "acc_b": 0.8066666666666666,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.0,
+     "ci95": [
+      -0.08666666666666667,
+      0.08
+     ],
+     "p_gt": 0.5042,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.68,
+     "acc_b": 0.68,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.02666666666666667,
+    "ci95": [
+     -0.08,
+     0.02666666666666667
+    ],
+    "p_gt": 0.1591,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "14B r64+anc1k vs 32B native": {
+   "transfer": "transfer/q25-14B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-a8f1502cbf38",
+   "native": "q25-32B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.11333333333333333,
+     "ci95": [
+      -0.18,
+      -0.04
+     ],
+     "p_gt": 0.00045,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7666666666666667,
+     "acc_b": 0.88,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.006666666666666667,
+     "ci95": [
+      -0.07333333333333333,
+      0.06
+     ],
+     "p_gt": 0.4265,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7133333333333334,
+     "acc_b": 0.72,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.06,
+    "ci95": [
+     -0.11,
+     -0.01
+    ],
+    "p_gt": 0.0068,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "14B r64+anc1k vs 14B native": {
+   "transfer": "transfer/q25-14B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-a8f1502cbf38",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.04,
+     "ci95": [
+      -0.1,
+      0.02
+     ],
+     "p_gt": 0.09415,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7666666666666667,
+     "acc_b": 0.8066666666666666,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.03333333333333333,
+     "ci95": [
+      -0.03333333333333333,
+      0.1
+     ],
+     "p_gt": 0.83705,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7133333333333334,
+     "acc_b": 0.68,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.0033333333333333335,
+    "ci95": [
+     -0.05,
+     0.04
+    ],
+    "p_gt": 0.44715,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "32B r64s480+anc1k vs 32B native": {
+   "transfer": "transfer/q25-32B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-a49e49ef820c",
+   "native": "q25-32B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.12666666666666668,
+     "ci95": [
+      -0.22,
+      -0.04666666666666667
+     ],
+     "p_gt": 0.0005,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7533333333333333,
+     "acc_b": 0.88,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.02666666666666667,
+     "ci95": [
+      -0.02666666666666667,
+      0.07333333333333333
+     ],
+     "p_gt": 0.84745,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7466666666666667,
+     "acc_b": 0.72,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.05,
+    "ci95": [
+     -0.10666666666666667,
+     0.0
+    ],
+    "p_gt": 0.0241,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "32B r64s480+anc1k vs 72B native": {
+   "transfer": "transfer/q25-32B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-a49e49ef820c",
+   "native": "q25-72B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.12666666666666668,
+     "ci95": [
+      -0.22,
+      -0.04666666666666667
+     ],
+     "p_gt": 0.0005,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7533333333333333,
+     "acc_b": 0.88,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.02,
+     "ci95": [
+      -0.08,
+      0.04
+     ],
+     "p_gt": 0.2552,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7466666666666667,
+     "acc_b": 0.7666666666666667,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.07333333333333333,
+    "ci95": [
+     -0.13,
+     -0.023333333333333334
+    ],
+    "p_gt": 0.00185,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "7B nu4+sink1+anc1k vs 7B native": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-6bd2e414ba68",
+   "native": "q25-7B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": 0.05333333333333334,
+     "ci95": [
+      0.0,
+      0.10666666666666667
+     ],
+     "p_gt": 0.97445,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.76,
+     "acc_b": 0.7066666666666667,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.21333333333333335,
+     "ci95": [
+      0.15333333333333332,
+      0.2733333333333333
+     ],
+     "p_gt": 1.0,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.72,
+     "acc_b": 0.5066666666666667,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": 0.13333333333333333,
+    "ci95": [
+     0.09333333333333334,
+     0.17333333333333334
+    ],
+    "p_gt": 1.0,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  }
+ }
+}
