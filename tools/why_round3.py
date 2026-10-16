@@ -691,14 +691,23 @@ def maptime(args: argparse.Namespace) -> None:
             # head maps of one layer may share inputs; count the distinct (input x output) matmul size per layer
             t = timed(lambda: bridge_cache(m.A, m.B, art, src, bridge="mapped", source_rope=m.srope,
                                            target_rope=m.trope))
+            from kvt.mapper import map_source_cache_to_target_cache_packed, pack_linear_mapper
+
+            rt = pack_linear_mapper(art, device=m.device, dtype=torch.bfloat16)
+            pos = torch.arange(args.tokens, device=m.device)
+            legacy = [(l.keys, l.values) for l in __import__("kvt.mapper", fromlist=["x"]).normalise_cache_layers(src)]
+            tp = timed(lambda: map_source_cache_to_target_cache_packed(legacy, rt, positions=pos, source_rope=m.srope,
+                                                                         target_rope=m.trope))
+            del rt
             rows.append({"map": name, "params_B": n_par / 1e9, "gflop_per_tok": 2 * n_par / 1e9,
-                         "ms_per_1k": 1000 * t / args.tokens * 1000})
+                         "ms_per_1k": 1000 * t / args.tokens * 1000, "ms_per_1k_packed": 1000 * tp / args.tokens * 1000})
             del art
             torch.cuda.empty_cache()
     out = {"tokens": args.tokens, "ms_per_1k_prefill_1.7B": 1000 * tA / args.tokens * 1000,
            "ms_per_1k_prefill_8B": 1000 * tB / args.tokens * 1000, "maps": rows}
     for r in rows:
         r["share_of_8B_prefill_time"] = r["ms_per_1k"] / out["ms_per_1k_prefill_8B"]
+        r["share_of_8B_prefill_time_packed"] = r["ms_per_1k_packed"] / out["ms_per_1k_prefill_8B"]
         r["share_of_8B_prefill_flops"] = r["gflop_per_tok"] / 16.0
     print(json.dumps(out, indent=1))
     R3.mkdir(parents=True, exist_ok=True)
