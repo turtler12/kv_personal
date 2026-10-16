@@ -90,11 +90,18 @@ Qwen3-8B cache, and Qwen3-8B reads the question and decodes as usual. No eval da
 | LongBench v2, on | 97 (96) | .206 | .454 | .299 | .371 | .330 | +.165 [+.052, +.276]* | beats |
 | DevEval, generation | 500 (76 repos) | .274 | .380 | — | .324 | .306 | +.050 [+.014, +.084]* | beats |
 | QMSum, generation (judge) | 274 (34 meetings) | .322 | .395 | .272 | .334 | .344 | +.012 [−.016, +.038] | tie |
+| MATH-500, generation (math-verify) | 500 (500 problems) | .712 | .842 | — | .816 | .794 | +.104 [+.068, +.142]* | beats |
+| BigCodeBench, generation (pass@1) | 500 (96 library groups) | .310 | .492 | — | .458 | .448 | +.148 [+.106, +.192]* | beats |
 
-**G2n8 beats 1.7B on 11 of 16 evals, ties on 4 (LongHealth off / on, BAMBOO-think, QMSum) and loses on 1 (ZebraLogic,
+**G2n8 beats 1.7B on 13 of 18 evals, ties on 4 (LongHealth off / on, BAMBOO-think, QMSum) and loses on 1 (ZebraLogic,
 which is a tie on fresh puzzles).** It is above the old 1013 generic map on 11 of 15 (slightly below on HellaSwag / PIQA / ARC-C
 and BAMBOO-think: .678 / .768 / .450 / .833 vs .684 / .776 / .478 / .845) and matches or beats the per-task maps on ContractNLI-think, LongHealth-think, LongBench v2-think
-and DevEval. Run notes: the old generic has no DevEval v2-clean score in the store ("—"); natives were recomputed
+and DevEval, and ties the task maps on MATH-500 (G2n8 − task +.022 [−.010, +.054]) and BigCodeBench (+.010 [−.030, +.052]).
+MATH-500 / BigCodeBench rows: thinking off, seed 0, all 500 items, first pass 4,096 + out-of-budget retry 16,384
+(the protocol of their 1.7B / 8B / task rows; the 1013 generic map was never run on them, hence "—"); G2n8 rows in
+`/workspace/lambda_OT/kvt/v2_g2n8/reason/{math500,bcb}`. The BigCodeBench seed-0 natives and task map had only their first
+200 items scored in the 1015 store; the other 300 were scored on local copies with the same pinned harness (scorer key
+bcb-score-v1+env-dbe2f5ec18a6; re-scoring the scored 200 agreed 200/200). Run notes: the old generic has no DevEval v2-clean score in the store ("—"); natives were recomputed
 locally for a check and match the plot's natives exactly; the plot is `/workspace/lambda_OT/kvt/plots/1013_p1_accuracy.png`
 (the generic bar replaced by "generic v2 (G2n8)").
 
