@@ -1373,3 +1373,9 @@ lr 1e-5 (`rc-f538337203bf`, running) rather than 1e-4 (which diverged in the smo
   not the key: off-policy gold text works as well, and full ZebraLogic fresh 274 + DevEval 500 are run for it.
 * **Seed noise:** the G2n8 seed-1 refit (`rc-c5c9ff6025f4`, running) gives the seed-to-seed spread of every proxy,
   reported next to all arm differences.
+
+**G2n8-full, second lr (1e-5, `rc-f538337203bf`):** held-out (G2n8's own self-study held-out, same targets) .2923 (base) →
+.1450 @9 → .1194 @24 → .1124 @64 → **.1096 @120**, early stop at 140. Both lrs end above the rank-16 adapter's **.1004**
+(lr 3e-5: .1287, stalled once lr passed ~1.5e-5). **Training the whole 0.6 B-parameter map directly from the ridge init is
+worse than the rank-16 correction at both lrs. Not adopted.** With 1,280 rows × < 1 pass, the low-rank adapter is the
+better-regularised choice, and capacity in the correction is not the bottleneck (cf. R1: MLP, 1014: rank 256).
