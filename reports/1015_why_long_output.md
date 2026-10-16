@@ -1139,7 +1139,12 @@ volume). Proxies first, selected by stage-2 held-out KL.
 - thinking-off rows (n 516): median 792, p90 2,054, 3% at the cap.
 ZebraLogic reasoning runs 5–8k tokens, so the map has **never been trained on its own long-reasoning regime past
 ~4k tokens**. That is a candidate cause of the residual drift (2.0–2.2×), which grows exactly there.
-**G2n8long** `rc-a45e1725bee4` = G2n8 with the continuation cap 4,096 → 12,288 and context_len 12,288 → 20,480 (coupled:
-the prompt cap stays 8,192). Everything else is held, including the rows and the early-stop rule; G2n8 was chosen as
-the cleaner base recipe. Readouts: the new truncation rate, stage-2 held-out KL, late drift measured out to 8k tokens
-on ZebraLogic 50, DevEval TF F. Fresh ZebraLogic 274 only if drift drops clearly.
+**G2n8long** `rc-456c2cd9d847`: the principle under test is "train on 8B's FULL natural output, whatever the input;
+truncate nothing". It is G2n8 with the output cap raised to a safety-only 16,384 tokens and context_len 12,288 → 24,576
+(coupled: the prompt cap stays 8,192; Qwen3's own limit is the ceiling). One knob: output truncation. The inputs are
+still the same contexts, chunked at ≤ 7,500 tokens; "natural input length" is a possible later one-knob arm. The rows
+and the early-stop rule are held; G2n8 was chosen as the cleaner base recipe. (A 12,288-cap version was started and
+replaced after 2 min.) Readouts: the cap hit rate (goal ≲ 2–5%) and what the capped rows look like (loops?), the
+per-family share of supervised tokens before vs after (with natural lengths, long reasoning rows dominate the loss;
+that shift is part of this knob), stage-2 held-out KL, late drift out to 8k tokens on ZebraLogic 50, DevEval TF F.
+Fresh ZebraLogic 274 only if drift drops clearly.
