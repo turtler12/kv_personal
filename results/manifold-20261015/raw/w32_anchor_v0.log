@@ -1,0 +1,20 @@
+[anchor] SKIP (exists) /home/ubuntu/results/manifold-20261015/anchor32b/anchor-q25-32B-q25-72B-quality_d50q10-m0.json
+[anchor] SKIP (exists) /home/ubuntu/results/manifold-20261015/anchor32b/anchor-q25-32B-q25-72B-quality_d50q10-m64.json
+[anchor] SKIP (exists) /home/ubuntu/results/manifold-20261015/anchor32b/anchor-q25-32B-q25-72B-quality_d50q10-m256.json
+[anchor] SKIP (exists) /home/ubuntu/results/manifold-20261015/anchor32b/anchor-q25-32B-q25-72B-quality_d50q10-m1024.json
+[anchor] RUN contractnli_d50q10 m0: /home/ubuntu/kv-venv/bin/python -m kvt --device cuda:3 --json evaluate-benchmark --prefill q25-32B --decode q25-72B --benchmarks contractnli_d50q10 --run-config sweeps/1015_generic_kvlingo.json --option-format letters --transfer-split ctx --examples 150 --gpus 1
+[anchor] OK contractnli_d50q10 m0 (0.2 min) -> /home/ubuntu/results/manifold-20261015/anchor32b/anchor-q25-32B-q25-72B-contractnli_d50q10-m0.json
+[anchor] RUN contractnli_d50q10 m64: /home/ubuntu/kv-venv/bin/python -m kvt --device cuda:3 --json evaluate-benchmark --prefill q25-32B --decode q25-72B --benchmarks contractnli_d50q10 --run-config sweeps/1015_generic_kvlingo.json --option-format letters --transfer-split ctx --examples 150 --gpus 1 --native-window 64
+[anchor] OK contractnli_d50q10 m64 (1.6 min) -> /home/ubuntu/results/manifold-20261015/anchor32b/anchor-q25-32B-q25-72B-contractnli_d50q10-m64.json
+[anchor] RUN contractnli_d50q10 m256: /home/ubuntu/kv-venv/bin/python -m kvt --device cuda:3 --json evaluate-benchmark --prefill q25-32B --decode q25-72B --benchmarks contractnli_d50q10 --run-config sweeps/1015_generic_kvlingo.json --option-format letters --transfer-split ctx --examples 150 --gpus 1 --native-window 256
+[anchor] OK contractnli_d50q10 m256 (1.7 min) -> /home/ubuntu/results/manifold-20261015/anchor32b/anchor-q25-32B-q25-72B-contractnli_d50q10-m256.json
+[anchor] RUN contractnli_d50q10 m1024: /home/ubuntu/kv-venv/bin/python -m kvt --device cuda:3 --json evaluate-benchmark --prefill q25-32B --decode q25-72B --benchmarks contractnli_d50q10 --run-config sweeps/1015_generic_kvlingo.json --option-format letters --transfer-split ctx --examples 150 --gpus 1 --native-window 1024
+[anchor] OK contractnli_d50q10 m1024 (2.2 min) -> /home/ubuntu/results/manifold-20261015/anchor32b/anchor-q25-32B-q25-72B-contractnli_d50q10-m1024.json
+[anchor] quality_d50q10_abcd m=m0: A->B(ctx)@rc-a11b3dc31fd7 = 0.5800
+[anchor] quality_d50q10_abcd m=m64: A->B(ctx+win64)@rc-a11b3dc31fd7 = 0.5533
+[anchor] quality_d50q10_abcd m=m256: A->B(ctx+win256)@rc-a11b3dc31fd7 = 0.5000
+[anchor] quality_d50q10_abcd m=m1024: A->B(ctx+win1024)@rc-a11b3dc31fd7 = 0.6933
+[anchor] contractnli_d50q10_abcd m=m0: A->B(ctx)@rc-a11b3dc31fd7 = 0.6667
+[anchor] contractnli_d50q10_abcd m=m64: A->B(ctx+win64)@rc-a11b3dc31fd7 = 0.6667
+[anchor] contractnli_d50q10_abcd m=m256: A->B(ctx+win256)@rc-a11b3dc31fd7 = 0.6600
+[anchor] contractnli_d50q10_abcd m=m1024: A->B(ctx+win1024)@rc-a11b3dc31fd7 = 0.6933

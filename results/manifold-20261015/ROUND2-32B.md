@@ -16,7 +16,9 @@ rows (A→A 32B .880/.720, B→B 72B .880/.767 reproduced on every row; floors .
 | v0 + anchor m=256 | .500 | .660 | QuALITY worse still |
 | v0 + anchor m=1024 | **.693** | **.693** | +.113 / +.027 |
 | r64 (1016_32b_r64, rc-a8f1502cbf38) | .727 | .613 | KL .1853; QuALITY +.147, ContractNLI −.054 |
-| **r64 + anchor m=1024** | **.740** | **.740** | campaign-best 32B line |
+| **r64 + anchor m=1024** | **.740** | **.740** | best 160-step line |
+| r64_s480 (1016_32b_r64_s480, rc-a49e49ef820c) | .733 | .693 | early stop @125, KL .2067 |
+| **r64_s480 + anchor m=1024** | **.753** | **.747** | campaign-best 32B line |
 
 ## Arm 1 — anchor-tail recompute on the v0 mapper (no training)
 
@@ -58,12 +60,31 @@ now ABOVE the 32B source's own .720). Normalized recovered headroom on ContractN
 (.740−.720)/(.767−.720) = 0.43 above the source. KL ordering holds again:
 .1853 → .727 QuALITY vs .200 → .580.
 
+## Arm 3 — rank 64 + steps 480 (1016_32b_r64_s480)
+
+`sweeps/1016_32b_r64_s480.json` (rank 64, steps 160→480, lr unchanged; run_hash
+a49e49ef820c). Early-stopped at step 125/480 (patience 4), best held-out KL **0.2067 @ 105**.
+Note the longer schedule means a longer warmup (warmup_frac 0.05 → 24 steps vs 8), so this is
+NOT r64 trained longer — the lr trajectory differs, and it stopped EARLIER (125 vs 160) at a
+WORSE held-out KL (.2067 vs .1853). Mapper digest `802e46ab74bb`.
+
+Eval: **.733/.693** at m=0 — despite the worse KL, it beats r64's .727/.613 on ContractNLI by
++.080 and roughly matches on QuALITY. With anchor m=1024: **.753/.747**, the campaign-best
+32B→72B line on both benches (ContractNLI above the 32B source's own .720; QuALITY at the 7B
++anchor champion level, ContractNLI well above every other source line).
+
+This is the first clean break in the "held-out distill KL rank-orders QA" rule within a
+source: KL .2067 > .1853 but QA is equal-or-better, driven entirely by ContractNLI. The
+r64@160 checkpoint may be mildly overfit to the fineweb distill distribution in a way that
+hurts contracts; the earlier-stopping s480 schedule avoids it. Worth a seed-1 replicate
+before leaning on this.
+
 ## Reproducibility
 - Configs: `sweeps/1016_32b_r64.json` (+ `sweeps/1016_32b_r64_s480.json`, authored for the
   optional step-extension arm).
 - Raw JSONs: `raw/anchor-q25-32B-q25-72B-{quality,contractnli}_d50q10-m{0,64,256,1024}.json`
-  (v0 mapper), `raw/anchor-r64-q25-32B-q25-72B-*-m{0,1024}.json` (r64 mapper),
-  `raw/w32_*`.
+  (v0 mapper), `raw/anchor-r64-...-m{0,1024}.json` (r64), `raw/anchor-r64s480-...-m{0,1024}.json`
+  (r64_s480), fit logs `raw/w32_fit_1016_32b_r64{,_s480}.log`, eval logs `raw/w32_anchor_{v0,r64,s480}.log`.
 - Sharding: fit on GPUs 0-3 (`KVT_SHARD="q25-72B=cuda:0,1,2;q25-32B=cuda:2,3"`, driver
   cuda:3); evals on GPUs 4-7 (`KVT_SHARD="q25-72B=cuda:0,1,2"`, driver cuda:3 within the
   visible set). Note: 32B source + 72B driver share won't fit one 80GB card during learn;
