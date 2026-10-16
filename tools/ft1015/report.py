@@ -422,6 +422,31 @@ def files(a: argparse.Namespace) -> int:
     return 0
 
 
+def val(a: argparse.Namespace) -> int:
+    """Val-selection table: mean score (QMSum: key-fact recall) and mean words per arm over the given seeds."""
+    print(f"| arm ({a.bench}, seeds {a.seeds}) | n | mean score | mean words | mean gen tokens |")
+    print("|---|---|---|---|---|")
+    best = None
+    for arm in a.arms:
+        vals, wds, gts = [], [], []
+        for sd in a.seeds:
+            rows = fit_rows(a.bench, a.pair, arm, sd, a.first_max_new)
+            if rows is None:
+                continue
+            vals += [r["score"] for r in rows.values()]
+            wds += [r.get("words") or 0 for r in rows.values()]
+            gts += [r["gen_tokens"] for r in rows.values()]
+        if not vals:
+            print(f"| {arm} | pending | | | |")
+            continue
+        m = float(np.mean(vals))
+        best = max(best or (m, arm), (m, arm))
+        print(f"| {arm} | {len(vals)} | {m:.4f} | {np.mean(wds):.1f} | {np.mean(gts):.1f} |")
+    if best:
+        print(f"selected: {best[1]} ({best[0]:.4f})")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tools/ft1015/report.py")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -445,8 +470,14 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
     c.add_argument("--first-max-new", type=int, default=1024)
     c.add_argument("--json", default=None)
+    v = sub.add_parser("val")
+    v.add_argument("--bench", default="qmsum_task_val")
+    v.add_argument("--pair", default="1.7B-8B")
+    v.add_argument("--arms", nargs="+", required=True)
+    v.add_argument("--seeds", type=int, nargs="+", default=[1, 2])
+    v.add_argument("--first-max-new", type=int, default=512)
     a = ap.parse_args(argv)
-    return {"tables": tables, "cv": cv, "files": files}[a.cmd](a)
+    return {"tables": tables, "cv": cv, "files": files, "val": val}[a.cmd](a)
 
 
 if __name__ == "__main__":
