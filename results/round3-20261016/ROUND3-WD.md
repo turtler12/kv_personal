@@ -111,6 +111,16 @@ the dominance bar.
   chance) while its mapped cache in 72B scores .636–.667 — the transfer extracts context
   information the source cannot use.
 
+## W-A anchor-aware arms, independent scoring (raw `raw/dominance-wa-arms.json`)
+
+All four W-A anchor-aware 7B arms are pooled-NEGATIVE vs the 14B native at n=150
+(best: m1024L4096+sink1+anc1k, −.013 [−.070,+.040] P=.32; worst −.087 P≈0). This
+independently confirms raccoon's ROUND3-WA verdict with the same harness used for every
+other arm. Anchor-aware distillation did not close the QuALITY gap this round.
+
+Cross-validation: raccoon's independently-computed champion-vs-14B delta (−.038
+[−.078,+.003], P=.032) matches this file's `dominance-7b-n300.json` to all reported digits.
+
 ## What would change the verdict
 
 W-A's anchor-aware arms (or any new arm) can be scored against this exact harness in minutes
