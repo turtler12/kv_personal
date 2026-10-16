@@ -15,19 +15,16 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 09:25 UTC)
-- KEY FINDINGS so far (report §9.6–9.8): broad generic base (G1) is the best k2 arm (DevEval F .231, ZebraLogic .185);
-  more SOURCE LAYERS (kv_nu) cut F sharply (generic base-only ν8: DevEval .50, ZebraLogic .55 vs ν2 .73/.95); ν28 is
-  data-limited (65M run decides). Generic arms all still drift (late own/TF ≈ 2.7). ZebraLogic-50: G1 .46, G2' .44,
-  R1 .42, R2 .32, rc-3ba4 .36, 1.7B .58.
-- running: GPU0 G1n8_fit rc-1a6a3cbe1089 (G1 with kv_nu 8, 640 steps early-stop); GPU1 scale_generic (65M snapshot
-  ~10:00, then R² + TF F per rung; tags scale_<tokens>).
-- queue: maptime2 (packed-runtime timing), solve_extra (sp4/sp8/pca rungs on FineWeb 6.5M moments, tag capfw2),
-  G1b_fit (rc-5978e4d587dc), G2n8_fit (rc-55454b9da9ab = G1n8 + self-study), ctx0_zebralogic, R1b_fit.
-- after G1n8: `bash /root/r3/px_tfx.sh G1n8 rc-1a6a3cbe1089 && bash /root/r3/px_gen.sh G1n8`; if promising →
-  full ZebraLogic 200 + DevEval (harness building in tmux `harness` → /root/deveval, /root/deveval-venv).
-- summaries: `python /root/r3/capsum.py <tags>`, `python tools/why_round3.py proxy <names>`,
-  `python tools/why_long_round2.py --bench zebralogic --n 50 --extra <names>`.
+## Running / done / next (2026-10-16 10:25 UTC)
+- DONE: G1n8 (rc-1a6a3cbe1089, generic-mix base ν8 + rc-3ba4 stage 2, converged) — TF F DevEval .163 (= task map),
+  ZebraLogic .147; full ZebraLogic 200 = .425 (vs 1.7B −.17 [−.255, −.095]; drift 2.75). 65M scaling: data alone
+  flat beyond 6.5M; ν28 only ≈ ν8 at 65M. Fused map apply (KVT_MAP_FUSED=1): k8 4.6 ms/1k (was 24.4).
+- running: GPU1 full_dev_G1n8 (DevEval 500, retry pass); tmux `scoreG1n8` auto-scores it when done
+  (log /root/r4/score_G1n8.log); GPU0 G3_M1 (on-policy from G1n8, ν8, 640 budget; smoke passed).
+- queue: G3_C, solve_extra (sp/pca rungs, tag capfw2), G2n8_fit, G1b_fit, ctx0_zebralogic, R1b_fit.
+- after G3_M1/G3_C: ZebraLogic 200 each (`bash /root/r3/qfull.sh <name>` queues zebra+dev; for zebra only edit) +
+  readout drift (`python /root/r3/drift.py <sub>:<arm>`), M1 − C paired (why_long_round2.py --extra G3_M1 G3_C).
+- DevEval table: `python tools/why_long_round2.py --bench deveval --n 500 --extra G1n8`.
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
