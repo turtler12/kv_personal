@@ -1232,3 +1232,20 @@ position bin (0–1k / 1–2k / 2–4k / 4k+). Secondary: the short self-study h
 forward only: G4, G4n16s65, G2n8, G2n8long, G1n8. **If G4n16s65 wins on long validation it is adopted**, and the
 canonical candidate becomes the ν 16 / 65M base + G2n8long's full-length stage 2 (an assembly of individually tested
 knobs, declared).
+
+**G2n8long rollouts (natural length, safety cap 16,384):** thinking-on n 552: median 4,491 tokens, p75 7,161, p90 11,592,
+mean 5,572; **cap hit 4.2%** (23 rows, 2 of them loops). Thinking-off n 828: median 761, p90 1,663; **cap hit 2.1%** (17
+rows, 13 of them loops). Loops overall 2 / 552 and 13 / 828. Per family, before (G2n8, cap ~4k) → after (G2n8long):
+
+| family | share of supervised tokens | mean tokens / row | rows at the cap |
+|---|---|---|---|
+| code | .159 → .155 | 1,541 → 2,330 | 6.2% → 5.1% |
+| dialogue | .073 → .050 | 704 → 745 | 0.4% → 0.4% |
+| web | .071 → .054 | 690 → 804 | 0.7% → 0.7% |
+| puzzle | .376 → .390 | 3,647 → 5,858 | **63.4% → 3.6%** |
+| chat | .321 → .352 | 3,114 → 5,286 | **43.5% → 4.7%** |
+| total | 2.68M → 4.15M tokens (1.55×) | | |
+
+The reweighting is modest (reasoning rows .70 → .74 of the loss). The main change is that 8B's reasoning is now seen to
+its end (median 4.5k, p90 11.6k tokens), i.e. the 5–8k regime ZebraLogic drifts in. The inputs are unchanged (contexts
+≤ 7.5k tokens).
