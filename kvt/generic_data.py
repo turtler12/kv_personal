@@ -33,8 +33,15 @@ against SEVERAL benchmarks (word 13-grams, ``kvt.domain.ngram_hashes``):
     transcript + queries + answers), the long-QA evals (reasoning_corpus.DECONTAM minus zebralogic: distinct contexts):
     the REFINED rule of kvt.domain (boilerplate = bench-df >= 3 or pool-df >= 10; drop at >= 3% of a bench doc's
     distinctive 13-grams, >= 100 of them, or >= 30% of its bench-rare 13-grams), pool-df over all candidate units.
-The kept units are split into two DISJOINT sides by a hash of their group (repo / meeting / unit): ``pool`` (G1) and
-``selfstudy`` (G2), so no G2 context comes from a G1 doc (nor from the same repo / meeting).
+The kept units are split into three DISJOINT sides by a hash of their group (repo / meeting / unit; side_of): ``pool``
+(G1, 10%), ``selfstudy`` (G2, 10%) and ``stream`` (the 4k data-scaling stream, 80%), so no two consumers share a unit,
+repo or meeting. (The deveval_repos list also holds DevEval's category directory names, e.g. "Internet": a repo of that
+name is excluded too -- harmless.)
+
+Scaling stream (:func:`build_stream`, ``python -m kvt.generic_data stream``): side ``stream``, per stratum same-source
+text cut into 4,096-token docs, equal quotas (ceil(18M / 4096) docs per stratum, or the smallest stratum's count),
+``$KVT_GEN_STREAM`` (default ``$KVT_GEN_RAW/generic_stream``)/<stratum>.jsonl + the round-robin interleaved
+stream.jsonl (any prefix stratified) + stream.meta.json.
 
 G1 pool (:func:`build_pool`, ``python -m kvt.domain build generic-mix``): per family DOCS_PER_FAMILY (48) docs, each a
 concatenation (joined by a blank line) of consecutive same-source units until >= 32,768 Qwen3 tokens (exact count of
@@ -109,6 +116,8 @@ CANDIDATES = {"web": 3_000, "code": None, "dialogue": None, "openthoughts": None
               "chat": None}
 STREAM_DOC_TOKENS = 4_096       # the scaling stream: same-source text cut into 4,096-token docs
 STREAM_STRATUM_TOKENS = 18_000_000
+STREAM_MARGIN = 64              # each window holds 4,096 + 64 tokens: decode -> re-encode does not round-trip exactly,
+                                # the margin keeps every stored text >= 4,096 tokens (consumers take the first 4,096)
 
 
 @dataclass(frozen=True)
@@ -1024,7 +1033,8 @@ def _windows(units: list[Unit], pool: Any, sep: list[int], n_docs: int, size: in
 
 def build_stream(stratum_tokens: int = STREAM_STRATUM_TOKENS, *, procs: int = 32, log: Any = print) -> dict[str, Any]:
     """The data-scaling stage-1 stream (side 'stream': disjoint from the G1 pool and the G2 self-study units, repos
-    and meetings): per stratum, same-source text cut into STREAM_DOC_TOKENS-token docs (consecutive units joined by a
+    and meetings): per stratum, same-source text cut into STREAM_DOC_TOKENS-token docs (windows of 4,096 + 64 tokens,
+    decoded; ``n_tokens`` = the stored text's exact count, always >= 4,096; consumers take the first 4,096) (consecutive units joined by a
     blank line, a window may span unit boundaries but never sources); equal quotas = ceil(stratum_tokens / 4096) docs
     per stratum (or the smallest stratum's count); puzzle sources rotate. Files: <stratum>.jsonl and the round-robin
     interleaved stream.jsonl (any prefix is stratified; prefix order = the canonical order) + stream.meta.json."""
@@ -1044,12 +1054,15 @@ def build_stream(stratum_tokens: int = STREAM_STRATUM_TOKENS, *, procs: int = 32
             srcs = PUZZLE_SOURCES if fam == "puzzle" else (fam,)
             per_src = {}
             for s_ in srcs:
-                wins = _windows(side[s_], pool, sep, q, STREAM_DOC_TOKENS)
+                wins = _windows(side[s_], pool, sep, q, STREAM_DOC_TOKENS + STREAM_MARGIN)
                 texts = pool.map(_decode, [w for w, _ in wins], chunksize=8)
+                keep = [n >= STREAM_DOC_TOKENS for _, n in texts]
+                wins = [w for w, k in zip(wins, keep) if k]
+                texts = [t for t, k in zip(texts, keep) if k]
                 src_name = {"web": "fineweb", "code": "github-code-clean", "dialogue": "meetingbank",
                             "chat": "am-qwen3"}.get(s_, s_)
-                per_src[s_] = [{"stratum": fam, "source": src_name, "text": t, "n_tokens": STREAM_DOC_TOKENS,
-                                "n_tokens_reencoded": n, "parts": parts} for (w, parts), (t, n) in zip(wins, texts)]
+                per_src[s_] = [{"stratum": fam, "source": src_name, "text": t, "n_tokens": n,
+                                "parts": parts} for (w, parts), (t, n) in zip(wins, texts)]
                 log(f"[generic] stream {fam}/{s_}: {len(per_src[s_])} docs ({time.time() - t0:.0f}s)")
             out, j = [], 0
             while len(out) < q and any(per_src.values()):
@@ -1063,7 +1076,7 @@ def build_stream(stratum_tokens: int = STREAM_STRATUM_TOKENS, *, procs: int = 32
     n = min(len(v) for v in docs.values())
     d_ = stream_dir()
     d_.mkdir(parents=True, exist_ok=True)
-    fields = ("stratum", "source", "doc_id", "text", "n_tokens", "n_tokens_reencoded", "parts")
+    fields = ("stratum", "source", "doc_id", "text", "n_tokens", "parts")
 
     def write(path: Path, rows: list[dict]) -> str:
         payload = "".join(json.dumps({k: r[k] for k in fields}, ensure_ascii=False) + "\n" for r in rows).encode()
@@ -1079,8 +1092,9 @@ def build_stream(stratum_tokens: int = STREAM_STRATUM_TOKENS, *, procs: int = 32
             "tokens_total": n * len(FAMILIES) * STREAM_DOC_TOKENS, "quota_requested_docs": q,
             "available_docs": {f: len(v) for f, v in docs.items()},
             "sources": {f: dict(Counter(r["source"] for r in docs[f][:n])) for f in FAMILIES},
-            "reencoded_below_4096": {f: sum(r["n_tokens_reencoded"] < STREAM_DOC_TOKENS for r in docs[f][:n])
-                                     for f in FAMILIES},
+            "window_tokens": STREAM_DOC_TOKENS + STREAM_MARGIN,
+            "n_tokens_min_max": {f: [min(r["n_tokens"] for r in docs[f][:n]), max(r["n_tokens"] for r in docs[f][:n])]
+                                 for f in FAMILIES},
             "sha256": shas, "decontam": decontam_summary(units, rec),
             "disjoint": "side 'stream' of the group hash split (pool 10% / selfstudy 10% / stream 80%)",
             "built_seconds": round(time.time() - t0)}
