@@ -975,3 +975,8 @@ no houses, attributes or positional clues and no multiple-choice options. A rege
 item; no ZebraLogic data, kvt.zebra_synth outputs, LogiQA2 or GSM-Infinite were used; every unit was checked strictly
 against all ZebraLogic test puzzles and questions (any shared word 13-gram drops it; none dropped). No other ungated
 logic / state-tracking set was available offline (bAbI / vartrack exist only as registered kvt evals and were excluded).
+
+**G2n8 DevEval 500:** pass@1 .324 [.275, .376]: **+.050 [+.014, +.084] vs 1.7B** (also beats it), +.100 vs rc-3ba4,
+−.002 [−.026, .023] vs G1n8 (tie). The self-study stage 2 lowers DevEval TF F further (.163 → .139) without moving
+pass@1. Two different generic stage-2 corpora on the same ν 8 broad base both beat 1.7B on code, so the DevEval win is
+robust to the stage-2 data choice.
