@@ -77,7 +77,7 @@ CORPORA = {
                                 "sampling": "local"},    # no-generation contrast (G2n8text): v1's contexts + their real following source text as the response (format
     # "localtext": a local prebuilt corpus WITH responses -> the standard prompt-layout path, continuation_source "next")
     "generic-selfstudy-text": {"repo": "kvt.generic_data",
-                               "rev": "e73cfdb106a2f9a01f71d14ae79d24fb26aa6df92a80c98286443e84db873baf",
+                               "rev": "1421bc65d2f2c40179755f844313fbbdceab062c420186628aaa867bea248b59",
                                "files": (), "format": "localtext",
                                "sampling": "local"},
     # 75% logic (arm G5): the same logic row stream (G4's logic rows first) + the first rows of each v1 generic family
