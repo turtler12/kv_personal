@@ -45,6 +45,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--divergence", choices=["forward", "reverse"], default="forward")
     ap.add_argument("--cap", type=int, default=2048, help="rollout cap (continuation_len) -- same in every arm")
     ap.add_argument("--out", default="/dev/shm/why_long_maps")
+    ap.add_argument("--k", type=int, default=None, help="source-layer band of the init map (default: the init run's kv_nu)")
+    ap.add_argument("--steps", type=int, default=None, help="stage-2 step budget (default: the init run's; early stop kept)")
     ap.add_argument("--smoke", type=int, default=0, help="N train docs / 2 held-out / 2 steps (code check)")
     ap.add_argument("--device", default="cuda:0")
     a = ap.parse_args(argv)
@@ -62,6 +64,9 @@ def main(argv: list[str] | None = None) -> int:
     prompt_cap = d0.distill_seq_len - d0.continuation_len
     cfg = dataclasses.replace(d0, continuation_source=a.source, heldout_source="student", divergence=a.divergence,
                               continuation_len=a.cap, distill_seq_len=prompt_cap + a.cap)
+    if a.steps:
+        cfg = dataclasses.replace(cfg, steps=a.steps)
+    k = a.k if a.k is not None else rc.kv_nu
     if a.smoke:
         cfg = dataclasses.replace(cfg, distill_docs=a.smoke, heldout_docs=2, steps=2, eval_every=1, eff_batch=2)
     maps = json.loads((OUT / "maps.json").read_text())
@@ -74,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
           f"divergence {a.divergence}, cap {a.cap}, prompt cap {prompt_cap}, docs {cfg.distill_docs}+"
           f"{cfg.heldout_docs}, steps {cfg.steps}x{cfg.eff_batch}", flush=True)
     t0 = time.time()
-    art = distill_artifact("1.7B", "8B", base, k=rc.kv_nu, calibration=spec, device=a.device, dtype="bfloat16",
+    art = distill_artifact("1.7B", "8B", base, k=k, calibration=spec, device=a.device, dtype="bfloat16",
                            config=cfg)
     art = dataclasses.replace(art, metadata={**art.metadata, "why1015_arm": a.name, "why1015_init": a.init_file or a.init,
                                              "why1015_init_digest": base.digest()})
@@ -83,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     path = out / f"{a.name}{'-smoke' if a.smoke else ''}.safetensors"
     save_mapper_artifact(art, path)
     rec = {"name": a.name, "init": a.init_file or a.init, "init_digest": base.digest(), "digest": art.digest(),
-           "source": a.source, "divergence": a.divergence, "cap": a.cap, "smoke": a.smoke,
+           "source": a.source, "divergence": a.divergence, "cap": a.cap, "smoke": a.smoke, "k": k,
            "distill_config": {k: (list(v) if isinstance(v, tuple) else v) for k, v in dataclasses.asdict(cfg).items()},
            "metadata": dict(art.metadata), "seconds": round(time.time() - t0)}
     path.with_suffix(".json").write_text(json.dumps(rec, indent=1, default=str))
