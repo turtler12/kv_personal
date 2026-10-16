@@ -1100,3 +1100,8 @@ cache and G4's mapped cache, 300-token context):
 **Stage-2 data volume (option a): skipped.** G4's stage 2 early-stopped at 130 steps (best at 110) = 1,040 item-views,
 under one pass over its 1,280 rows, with the held-out curve flat. The run was not data-limited, and logic share (b)
 did not replicate on fresh puzzles either.
+
+**No-regression check on short outputs (QuALITY letters, reasoning off, first 200 questions / 20 articles,
+`kvt evaluate-benchmark --option-format letters --transfer-split ctx`, local result cache):** G4 .685 [.605, .755] vs
+1.7B .570 [.500, .635]: **+.115 [+.040, +.195]**, article-clustered. vs 8B .760: −.075 [−.125, −.020]. The G4 recipe
+keeps the generic maps' short-output win (FineWeb KVLingo was .674 on the 500-item set).
