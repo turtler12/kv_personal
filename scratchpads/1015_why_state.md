@@ -15,14 +15,14 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 11:45 UTC)
-- HEADLINE: G1n8 beats 1.7B on DevEval 500 (+.052 [.018, .084]); loses ZebraLogic 200 (.425). Verdict draft = report §10.
-- G2n8 (rc-55454b9da9ab): TF DevEval F .139, ZebraLogic-50 .48, drift 2.20. Running: GPU1 full_dev_G2n8 (auto-score
-  tmux scoreG2n8 → /root/r4/score_G2n8.log), then full_zebra_G2n8.
-- G4 (rc-5b5b6b1655f9, 50% logic self-study): fitting on GPU0 (rollouts), then px_G4 (tfx + ZebraLogic-50 + drift).
-  Full ZebraLogic 200 for G4 only if drift ≤ 1.8 (`python3 /root/r3/qzebG2n8.py` pattern, name G4).
-- killed/parked: G1b (preempted twice; at queue end), R1b, ctx0_zebralogic (fillers), full_zebra_G3_C (= G1n8).
-- DevEval table for file arms: `python /root/r3/pair.py deveval 500 G1n8 G2n8`; ZebraLogic: `pair.py zebralogic 200 ...`.
+## Running / done / next (2026-10-16 12:35 UTC)
+- RESULTS (report §10): G1n8 DevEval .326 (+.052 vs 1.7B), ZebraLogic .425; G2n8 DevEval .324 (+.050), ZebraLogic
+  .510 (−.085 vs 1.7B; drift 2.02) = best single generic map. Contamination clean. Fused apply 4.6 ms/1k (k8).
+- running: GPU0 G4_fit (rc-5b5b6b1655f9, 50% logic self-study; training), GPU1 G1b_fit (rc-5978e4d587dc, ν2 pair).
+- queue: px_G4 (tfx + ZebraLogic-50 + drift), pxtfx_G1b, fillers (ctx0_zebralogic, R1b_fit).
+- if G4 late drift (first 50) ≤ 1.8: queue full ZebraLogic 200 for G4 (pattern /root/r3/qzebG2n8.py with n="G4")
+  and DevEval 500 (`full_dev` pattern /root/r3/qdevG2n8.py, then scoredev2.sh G4).
+- maps for evals: /root/r4/maps/{G1n8,G2n8,G3_M1,G4,...}.safetensors; local store /root/r4/store.
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
