@@ -78,6 +78,15 @@ than its n=150 subsample suggested.
 - hannah's n=300 7B-champion eval had 3 failed shard workers; parent recomputed the remaining
   rows on cuda:3 — row validity unaffected (accuracy rows, no timing).
 
+## Dominance restated with W-B's optimized TTFT (raw `raw/ttft-optimized-*.json`)
+
+W-B's packed-map pipeline cuts measured e2e TTFT @32k: 7B+anc1k 3224 → **2720ms**, 14B+anc1k
+4914 → **4448ms** (3×H100-class, same protocol). The TTFT half of every dominance condition is
+comfortably satisfied (7B arm vs 14B native 2720 < 3267ms; 14B arm vs 32B native 4448 <
+5805ms). **Dominance now rests entirely on the quality half** — which n=300 shows is a real
+−.038 pooled deficit for the 7B champion. Equivalently: any future arm that closes the quality
+gap inherits a ~550ms TTFT margin; quality, not speed, is the binding constraint everywhere.
+
 ## Pending at time of writing
 
 - deepseek queue (raccoon): 14B champion n=300, 32B champion n=300, then champion rows on
