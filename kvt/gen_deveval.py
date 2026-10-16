@@ -526,7 +526,10 @@ def run_repos(h: Path, venv: Path, work: Path, jobs: dict[str, list[tuple[str, l
 
 
 def _repo_tag(prefix: str, repo: str, comps: list[dict]) -> str:
-    return f"{prefix}_{_sha(repo)[:12]}_{_sha(json.dumps(comps, sort_keys=True))[:10]}"
+    """pass_k work-dir tag (run_pass_k RESUMES from an existing log of the same tag): the scorer version is part of the
+    key, so a resume never crosses scorer versions (2026-10-16 incident: a restored work dir handed old-pod results to
+    the v1-pod2 re-scoring)."""
+    return f"{prefix}_{_sha(SCORER_VERSION + '|' + repo)[:12]}_{_sha(json.dumps(comps, sort_keys=True))[:10]}"
 
 
 def _copy_logs(work: Path, dest: Path, tags: list[str]) -> None:

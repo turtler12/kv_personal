@@ -171,3 +171,16 @@ def test_score_files_without_harness_and_merge(tmp_path, monkeypatch):
     from kvt.reason import read_results
     ls = deveval_score.load_scores(first, read_results(first))
     assert set(ls) == {"m.f0", "m.f1", "m.f2", "m.f3"} and ls["m.f2"]["unusable"] and ls["m.f2"]["score"] == 0.0
+
+
+def test_pass_k_tag_keyed_by_scorer_version(monkeypatch):
+    """2026-10-16 incident: a pass_k log of another scorer version must never be resumed (tag differs)."""
+    from kvt import gen_deveval as G
+
+    comps = [{"namespace": "a.b.c", "completion": "    return 1\n"}]
+    monkeypatch.setattr(G, "SCORER_VERSION", "deveval-score-v1")
+    t1 = G._repo_tag("score", "/x/f.jsonl|repo", comps)
+    monkeypatch.setattr(G, "SCORER_VERSION", "deveval-score-v1-pod2")
+    t2 = G._repo_tag("score", "/x/f.jsonl|repo", comps)
+    assert t1 != t2 and t1.startswith("score_") and t2.startswith("score_")
+    assert G._repo_tag("score", "/x/f.jsonl|repo", comps) == t2  # deterministic within a version
