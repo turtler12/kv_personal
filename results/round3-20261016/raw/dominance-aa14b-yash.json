@@ -1,0 +1,235 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/tmp/kvtcache/yash",
+  "/tmp/kvtcache/hannah2",
+  "/tmp/kvtcache/megha",
+  "/tmp/kvtcache/david",
+  "/tmp/kvtcache/nipun",
+  "/tmp/kvtcache/deepseek"
+ ],
+ "clusters_file": "/tmp/kvtcache/clusters-wd.json",
+ "pairs": {
+  "aa14b m2048 vs 32B native": {
+   "transfer": "transfer/q25-14B-to-q25-72B",
+   "arm": "A->B(ctx+win2048)@rc-175102cc0dc6",
+   "native": "q25-32B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.14,
+     "ci95": [
+      -0.21333333333333335,
+      -0.06666666666666667
+     ],
+     "p_gt": 0.0,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.74,
+     "acc_b": 0.88,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.006666666666666667,
+     "ci95": [
+      -0.07349999999999984,
+      0.08
+     ],
+     "p_gt": 0.5849,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7266666666666667,
+     "acc_b": 0.72,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.06666666666666667,
+    "ci95": [
+     -0.12,
+     -0.016666666666666666
+    ],
+    "p_gt": 0.00595,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "aa14b m2048 vs 14B native": {
+   "transfer": "transfer/q25-14B-to-q25-72B",
+   "arm": "A->B(ctx+win2048)@rc-175102cc0dc6",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.06666666666666667,
+     "ci95": [
+      -0.13333333333333333,
+      -0.006666666666666667
+     ],
+     "p_gt": 0.0165,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.74,
+     "acc_b": 0.8066666666666666,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.04666666666666667,
+     "ci95": [
+      -0.013333333333333334,
+      0.11333333333333333
+     ],
+     "p_gt": 0.92605,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7266666666666667,
+     "acc_b": 0.68,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.01,
+    "ci95": [
+     -0.056666666666666664,
+     0.03666666666666667
+    ],
+    "p_gt": 0.33035,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "aa14b m1024 vs 32B native": {
+   "transfer": "transfer/q25-14B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-175102cc0dc6",
+   "native": "q25-32B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.16666666666666666,
+     "ci95": [
+      -0.24,
+      -0.09333333333333334
+     ],
+     "p_gt": 0.0,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7133333333333334,
+     "acc_b": 0.88,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.02,
+     "ci95": [
+      -0.12,
+      0.06666666666666667
+     ],
+     "p_gt": 0.34375,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7,
+     "acc_b": 0.72,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.09333333333333334,
+    "ci95": [
+     -0.15333333333333332,
+     -0.03666666666666667
+    ],
+    "p_gt": 0.0004,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "aa14b m1024 vs 14B native": {
+   "transfer": "transfer/q25-14B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-175102cc0dc6",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.09333333333333334,
+     "ci95": [
+      -0.17333333333333334,
+      -0.013333333333333334
+     ],
+     "p_gt": 0.01365,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7133333333333334,
+     "acc_b": 0.8066666666666666,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.02,
+     "ci95": [
+      -0.04,
+      0.08
+     ],
+     "p_gt": 0.7367,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7,
+     "acc_b": 0.68,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.03666666666666667,
+    "ci95": [
+     -0.09,
+     0.013333333333333334
+    ],
+    "p_gt": 0.0807,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  },
+  "aa14b m3072 vs 32B native": {
+   "transfer": "transfer/q25-14B-to-q25-72B",
+   "arm": "A->B(ctx+win3072)@rc-175102cc0dc6",
+   "native": "q25-32B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.10666666666666667,
+     "ci95": [
+      -0.18,
+      -0.04
+     ],
+     "p_gt": 0.00035,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7733333333333333,
+     "acc_b": 0.88,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.04666666666666667,
+     "ci95": [
+      -0.18666666666666668,
+      0.06
+     ],
+     "p_gt": 0.2416,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.6733333333333333,
+     "acc_b": 0.72,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.07666666666666666,
+    "ci95": [
+     -0.15666666666666668,
+     -0.01
+    ],
+    "p_gt": 0.00975,
+    "n": 300,
+    "n_docs": 30,
+    "n_benches": 2
+   }
+  }
+ }
+}
