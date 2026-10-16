@@ -38,6 +38,13 @@ URL = "https://openrouter.ai/api/v1/chat/completions"
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524, 529}
 
 
+def err_text(e: object) -> str:
+    """An API error as code + message only (never its metadata: OpenRouter attaches response headers there)."""
+    if isinstance(e, dict):
+        return f"{e.get('code')} {str(e.get('message'))[:300]}"
+    return str(e)[:300]
+
+
 def row_cost(row: dict) -> float:
     """USD of one raw row: the API's usage.cost, else the estimate stored at write time (cost_est)."""
     c = (row.get("usage") or {}).get("cost")
@@ -93,7 +100,7 @@ def call(sess: requests.Session, key: str, body: dict, a: argparse.Namespace) ->
                 ch = d["choices"][0]
                 msg = ch.get("message") or {}
                 if ch.get("error"):
-                    last = f"choice error: {str(ch['error'])[:300]}"
+                    last = f"choice error: {err_text(ch['error'])}"
                 else:
                     det = msg.get("reasoning_details") or []
                     return {"finish_reason": ch.get("finish_reason"), "native_finish_reason": ch.get("native_finish_reason"),
@@ -102,7 +109,7 @@ def call(sess: requests.Session, key: str, body: dict, a: argparse.Namespace) ->
                             "provider": d.get("provider"), "model": d.get("model"), "gen_id": d.get("id"),
                             "usage": d.get("usage"), "latency_s": round(time.time() - t0, 1), "attempts": attempt + 1}
             else:
-                last = f"HTTP {status}: {str(d.get('error'))[:300]}"
+                last = f"HTTP {status}: {err_text(d.get('error'))}"
                 if status not in RETRY_STATUS and status != 200:
                     return {"error": last, "attempts": attempt + 1}
         except requests.RequestException as e:  # message holds the URL, never the headers
