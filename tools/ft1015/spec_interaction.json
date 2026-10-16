@@ -1,0 +1,9 @@
+{
+ "deveval": {"t": {"label": "T", "fits": [{"arm": "A->B@rc-90962817986b"}]},
+             "f": {"label": "F-KD oracle (lr1e-5 ep2)", "fits": [{"arm": "A@sft:dv_fkd_lr1e-05_s0r-ep2"}]}},
+ "qmsum": {"t": {"label": "T", "fits": [{"arm": "A->B@rc-4b3e9ddea946"}]},
+           "f": {"label": "F-KD val-selected (lr1e-5 ep1)", "fits": [{"arm": "A@sft:q_fkd_lr1e-05_s0-ep1"}]}},
+ "qmsum_arms": {"A": {"fits": [{"arm": "A"}]}, "B": {"fits": [{"arm": "B"}]}, "T": {"fits": [{"arm": "A->B@rc-4b3e9ddea946"}]},
+                "F-KD ep1": {"fits": [{"arm": "A@sft:q_fkd_lr1e-05_s0-ep1"}]}, "F1 ep3": {"fits": [{"arm": "A@sft:q_f1_lr5e-06_s0-ep3"}]}},
+ "qmsum_strata": {"a": {"label": "A", "fits": [{"arm": "A"}]}, "b": {"label": "B", "fits": [{"arm": "B"}]}}
+}
