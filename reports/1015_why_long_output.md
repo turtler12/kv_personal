@@ -651,3 +651,7 @@ Paired KL, G2' − control: DevEval −.008 [−.013, −.003], ZebraLogic +.006
 contexts in the stage-2 prompts buys a real but small per-token gain on code** (F .303 → .274, and context-copy F
 halves: .249 → .115). It costs a little on puzzles. This is far from the task map (DevEval F .157). Held-out
 self-study KL was nearly flat at the end (best .1260 at step 144 of 160), so the budget was roughly converged.
+* **Caveat (found 07:50): these ceiling fits excluded token 0 (the `<|im_start|>` attention sink) from the fit rows
+  (`--skip-first 1`).** R² excludes token 0 too, so the R² table stands. But the maps' sink K/V is unconstrained and their
+  TF F is meaningless: in-sample k2 F 2.17 vs the kvt oracle base's .77 at the same R². They are being refit with token 0
+  included (`ctx0_*` jobs) before any F is read. Lesson: R² excluding the sink cannot validate a map; F must be checked.

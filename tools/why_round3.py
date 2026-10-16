@@ -628,6 +628,8 @@ TFX_TABLES = [
     ("b1", "deveval", [("kbvm", "tb"), ("kmvb", "tb"), ("l0", "tb"), ("l1", "tb"), ("l2", "tb")],
      [("tb", "kbvm", "tm"), ("tb", "kmvb", "tm"), ("tb", "l0", "tm"), ("tb", "l1", "tm"), ("tb", "l2", "tm")]),
     ("c1", "deveval", [("s1", "tb"), ("m3b", "tb")], [("tb", "s1", "tm"), ("tb", "m3b", "tm")]),
+    ("cap0", "deveval", [("k4", "k2"), ("k8", "k2"), ("k28", "k2"), ("ph28", "k2")], []),
+    ("cap0", "zebralogic", [("k4", "k2"), ("k8", "k2"), ("k28", "k2"), ("ph28", "k2")], []),
 ]
 
 
