@@ -962,8 +962,9 @@ code needs supervision" vs the "fidelity cliff"):
    it (1.07×). On ZebraLogic, a better read alone (G1n8: F .225 → .154) bought +.03 and one on-policy round (G3) +.02.
    Replacing the AM-chat stage 2 with 8B's own long responses to generic instructions over code / meetings / web /
    puzzle contexts (G2n8) cut the drift to 2.02 and bought +.085. Making half of those responses constraint-logic
-   reasoning (G4) bought another +.070, reaching 1.7B, without lowering the drift further (2.19). **ZebraLogic is bound
-   by drift and by reasoning-trace coverage, not by the read.** The remaining drift is the gap to the task map (.79).
+   reasoning (G4) looked like another +.070 on the 200 eval items, but on 274 fresh puzzles G4 − G2n8 = +.004. Both tie
+   1.7B there (−.06, CI touching 0). **ZebraLogic is bound by drift, not by the read.** The remaining drift (2.0–2.2
+   vs the task map's 1.07) is the gap to the task map (.79).
 
 **Tried and killed (one knob each, proxies first):** non-linear MLP adapter (R1, flat at 160 steps); 4× stage-2 budget alone
 (R2: converges at ~280 steps, small TF gain, no accuracy gain); more generic data for the base (flat beyond 6.5M
@@ -1078,3 +1079,10 @@ less drift.
 (−.015) holds up as a tie, so there is no win claim. Reproducibility: the local 1.7B rerun gives .595 on the first
 200 items, as the canonical run (172 / 200 identical outcomes; the rest differ through batch-dependent numerics).
 G2n8 on the fresh items is running.
+
+**Secondary (fresh 274):** G2n8 .547 [.489, .606], −.062 [−.128, .007] vs 1.7B; **G4 − G2n8 +.004 [−.055, .066]**.
+**The logic-dose gain does not replicate:** +.070 on the 200 eval items (where G4 was screened and chosen), +.004 on
+fresh puzzles. It was selection / noise. Corrected H-dom verdict: generic self-study long reasoning over diverse
+contexts (G2n8) lowers drift and gains on puzzles over the AM-chat stage 2 (G1n8, +.085 on the 200 items; G1n8 was not
+run on the fresh set). Raising the constraint-logic share from 13% to 50% adds nothing measurable. On ZebraLogic every
+generic map ties 1.7B at best (fresh: −.06, CI touching 0).
