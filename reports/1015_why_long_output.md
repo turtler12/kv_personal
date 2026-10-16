@@ -356,8 +356,24 @@ performs well, so this is suggestive, not decisive. The causal test is the `key_
   conclude.
 * **Verdict:** a termination fix (stop supervision) is **not** supported. The trajectory never converges.
 
+### 7.3 Zero-training accuracy (ZebraLogic 200, eval protocol, paired puzzle-clustered CIs)
+
+| arm | accuracy | correct / wrong / out-of-budget / looped | Δ vs best generic rc-3ba4 | Δ vs 1.7B | Δ vs task map |
+|---|---|---|---|---|---|
+| 8B native | .790 [.735, .845] | 158/1/41/0 | +.395 | +.195 | .000 |
+| task map | .790 [.735, .845] | 158/3/39/0 | +.395 | +.195 | — |
+| ORACLE (in-sample, diagnostic) | .785 | 157/1/42/0 | +.390 | +.190 | −.005 |
+| 1.7B native | .595 [.530, .670] | 119/6/75/0 | +.200 | — | −.195 |
+| **M3 (a): task stage-1 base alone** (unlabeled in-domain documents, no stage 2) | **.605 [.535, .670]** | 121/1/73/5 | **+.210 [.140, .290]** | +.010 [−.050, .070] | −.185 [−.245, −.130] |
+| best generic rc-3ba4 | .395 [.325, .465] | 79/4/114/3 | — | −.200 | −.395 |
+
+A ridge base fit only on unlabeled in-domain contexts, with no labels, traces or distillation, closes ~53% of the
+generic → task gap on ZebraLogic and ties 1.7B. Trace distillation (the task map) adds the remaining .185. This matches
+the teacher-forced decomposition (C6). On DevEval the base carries no gain (stage-1 share 0), so arm (a) is expected to
+tie the generic base there.
+
 *Pending:*
 - temperature 0.3 eval (same seeds);
 - `key_renorm` eval;
-- M3 (a): task base alone on ZebraLogic / DevEval / QMSum;
+- M3 (a) on DevEval / QMSum;
 - M1 / C fits and their ZebraLogic 200 evals.
