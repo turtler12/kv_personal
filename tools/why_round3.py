@@ -465,7 +465,7 @@ def tfx_summary(tag: str, bench: str, ref: str | None, pairs: list[tuple[str, st
     return out
 
 
-def readout_summary(sub: str, bench: str = "zebralogic") -> dict:
+def readout_summary(sub: str, bench: str = "zebralogic", n: int = 0) -> dict:
     """Own-trajectory / teacher-forced KL ratio by position (balanced bins, as why_long_p0) + F proxy
     sum(KL_tf) / sum(KL_Bq) (the split floor ~.001 is ignored), per readout arm."""
     from why_long_summary import POS_BINS, _weights, boot_stat, cluster_map
@@ -477,6 +477,8 @@ def readout_summary(sub: str, bench: str = "zebralogic") -> dict:
     arrs, ids = [], []
     items = R.REASON_BENCHES[bench].load()
     for p in sorted(d.glob("[0-9][0-9][0-9].npz")):
+        if n and int(p.stem) >= n:
+            continue
         with np.load(p) as z:
             arrs.append({k: z[k] for k in z.files})
         ids.append(items[int(p.stem)].id)
@@ -512,6 +514,33 @@ def readout_summary(sub: str, bench: str = "zebralogic") -> dict:
                              "own_events_per_1k": float(1000 * hz_on[both].sum() / on_d[both].sum())}
         out[arm] = r
     return out
+
+
+def proxy(args: argparse.Namespace) -> None:
+    """Round-4 proxy table per arm name: tfx F on ZebraLogic 50 / DevEval 100 vs rc-3ba4 in the same pass (paired KL
+    difference), late (1-2k) own/TF ratio on the first 50 ZebraLogic items vs rc-3ba4's on the same items."""
+    from why_long_summary import fmt
+
+    ref = readout_summary("taskbase-task-rc3ba4", n=50).get("rc3ba4", {})
+    L = ["| arm | ZebraLogic-50 F (arm / rc-3ba4) | ΔKL arm − rc-3ba4 | DevEval-100 F (arm / rc-3ba4) | ΔKL | "
+         "K/V R² DevEval (arm) | late own/TF ratio, first 50 (arm / rc-3ba4) |", "|---|---|---|---|---|---|---|"]
+    for name in args.names:
+        cells = []
+        for bench in ("zebralogic", "deveval"):
+            r = tfx_summary(f"px_{name}", bench, None, [(name, "g3ba4")], [])
+            if not r:
+                cells += ["–", "–"]
+                continue
+            cells.append(f"{fmt(r[name]['F'])} / {r['g3ba4']['F']['est']:.3f}")
+            cells.append(fmt(r[f"d_kl:{name}-g3ba4"]))
+            if bench == "deveval" and "k_r2u" in r[name]:
+                kv = f"{r[name]['k_r2u']['est']:.2f} / {r[name]['v_r2u']['est']:.2f}"
+        ro = readout_summary(name, n=50).get(name, {}) if (OUT / "readout" / "zebralogic" / name).exists() else {}
+        late = fmt(ro["pos1024"]["ratio"], 2) if "pos1024" in ro else "–"
+        lref = fmt(ref["pos1024"]["ratio"], 2) if "pos1024" in ref else "–"
+        L.append(f"| {name} | {cells[0]} | {cells[1]} | {cells[2]} | {cells[3]} | {locals().get('kv', '–')} | "
+                 f"{late} / {lref} |")
+    print("\n".join(L))
 
 
 def summ(args: argparse.Namespace) -> None:
@@ -643,6 +672,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--target-v", type=float, default=0.51)
     p.add_argument("--device", default="cuda:0")
     sub.add_parser("summ")
+    p = sub.add_parser("proxy")
+    p.add_argument("names", nargs="+")
     p = sub.add_parser("resolve", help="print the selected mapper file of a run config in a store root")
     p.add_argument("--rc", required=True)
     p.add_argument("--root", default="/root/r4/store")
@@ -650,7 +681,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.mode == "resolve":
         print(resolve(args.rc, Path(args.root)))
         return 0
-    if args.mode == "tfx":
+    if args.mode == "proxy":
+        proxy(args)
+    elif args.mode == "tfx":
         tfx(args)
     elif args.mode == "r2curve":
         r2curve(args)

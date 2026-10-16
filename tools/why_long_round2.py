@@ -94,7 +94,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bench", default="zebralogic")
     ap.add_argument("--n", type=int, default=200)
+    ap.add_argument("--extra", nargs="*", default=[], help="round-4 arms: kvt.reason file-arm names (A->B@file:<name>)")
     a = ap.parse_args()
+    for name in a.extra:
+        ARMS[name] = ("glob", "{L}/{b}/1.7B-to-8B/A-_B@file_" + name + "-*.jsonl")
     from kvt import reason as R
     from kvt import reason_benches  # noqa: F401
 
@@ -133,8 +136,9 @@ def main() -> int:
         L.append(f"| {k} | {fmt(acc)} | {cnt} | {toks:.0f} | " + " | ".join(diffs) + " |")
     md = "\n".join(L)
     print(md)
-    (OUT / f"round2_{a.bench}.json").write_text(json.dumps(res, indent=1))
-    (OUT / f"round2_{a.bench}.md").write_text(md + "\n")
+    tag = f"_n{a.n}" if a.n != 200 or a.extra else ""
+    (OUT / f"round2_{a.bench}{tag}.json").write_text(json.dumps(res, indent=1))
+    (OUT / f"round2_{a.bench}{tag}.md").write_text(md + "\n")
     return 0
 
 
