@@ -532,37 +532,49 @@ the modules). The seed-0 rows of these 200 items are part of the full seed-0 eva
 - Arms: A, B, T, F-KD, F1. Eval at k = 4 (seeds 1–4) on the full eval sets, plus seed 0 for the plot.
 - The FT lr comes from DevEval CV; the epoch is chosen on the bench's val split by the task metric.
 
-## Thinking-on benches: "FT gold" targets from a big Qwen (builder 3): pre-registration
+## Thinking-on benches: "FT gold" targets from a frontier model (builder 3): pre-registration
 
 Written 2026-10-16, before any full-run yield or FT number. Code: `kvt/gold_traces.py` (prompt, budget, judge, keeper,
 target file), `tools/ft1015/or_traces.py` (OpenRouter runner), `tests/kvt/test_gold_traces.py`.
 
 **Why.** ZebraLogic, QuALITY, ContractNLI, BAMBOO PaperQA, LongHealth and LongBench v2 have gold LABELS but no gold
-reasoning. The purple bar ("fine-tune on gold answers") on these benches = CE on a much bigger open-weight Qwen's
-reasoning, rejection-filtered to the gold label (target kind `bigqwen`).
+reasoning. The purple bar ("fine-tune on gold answers") on these benches = standard off-policy synthetic-data SFT: CE
+on a frontier model's real answer (reasoning + answer), rejection-filtered to the gold label (target kind `bigqwen`,
+name kept from the first design).
+
+**Teacher (user decision).** `google/gemini-3-flash-preview` (the only "Gemini 3 Flash" id on OpenRouter; newer
+3.5–3.8 Flash ids exist), provider pinned to `google-ai-studio` (standard tier, no fallbacks), provider + model id per row.
+- Variant A (thinking on, exact eval prompt, the API's reasoning field as `<think>`) was tested first under the
+  pre-registered raw check (student tokens of the reasoning ≥ .8 × API reasoning_tokens on ≥ 90% of samples, and a
+  continuous chain). It FAILS: without a reasoning request the model does not think (reasoning_tokens 0, no text);
+  with `effort: high` the field is a summary (ratio .25–.31, 0% of samples ≥ .8, 5–18 bold "**Analyzing …**" headings
+  per sample).
+- **Variant B (used):** thinking at the minimum (`reasoning.effort = minimal`; measured reasoning_tokens = 0), the
+  reasoning field is never read, and the model writes its reasoning VISIBLY. Prompt = the eval's thinking-on user turn
+  verbatim (incl. its `Answer: X` instruction) + this fixed suffix (teacher only; the student trains on the eval prompt):
+  `\n\nWrite out your complete step-by-step reasoning first. Then end your response with one final line of the form
+  "Answer: X" (X = the letter of the correct option) and nothing after it.`
+- Split: answer = the LAST non-empty line of the visible response, which must parse under the eval's own extractor;
+  reasoning = everything before it (must be non-empty). Otherwise the sample counts as not finished.
 
 **Items.** Exactly `kvt.taskdata.task_items(bench, "train")`, the task map's train ids: ZebraLogic 465, LongHealth 160,
 BAMBOO 67, QuALITY 1,280, ContractNLI 1,280, LongBench v2 15. No val targets: the epoch is selected on val gold labels.
 
-**Prompt.** The eval's thinking-on user turn, verbatim (the text of `kvt.reason.build_ids(thinking=True)` between the
-chat header and the end of turn), including its `Answer: X` instruction, as one user message, no system prompt.
-
-**Sampling.** t .6, top-p .95, top-k 20 (Qwen3 thinking defaults = `kvt.reason.SAMPLING`). Provider pinned (no
-fallbacks, `require_parameters`); provider recorded per row. API output cap = the student's budget + 16.
+**Sampling.** Gemini 3 defaults t 1.0 / top-p .95 (no top-k on this API; Google advises against t < 1 for Gemini 3),
+per-(item, sample) seed. API output cap = the student's budget + 16 + 1,024.
 
 **Budget.** The student's thinking-on protocol is 4,096 first pass + out-of-budget retry at min(8,192, 32,768 −
 prompt). A trace is kept only if its student token ids (Qwen3 tokeniser, `<|im_end|>` included) fit that retry budget.
 LongBench v2's long prompts leave 938–8,192 tokens.
 
 **Rejection rule.** 2 samples per item; 2 more only for items without a keeper (at most 4). Keeper = the SHORTEST
-sample that finished (API stop, non-empty reasoning and answer), is correct under the bench's own extractor + check
+sample that finished (API stop + the split above), is correct under the bench's own extractor + check
 (`<bench>_task_train`: last `Answer: X` after `</think>`) against the gold letter, and fits the budget. Ties → lower
 sample index. Items without a keeper are dropped from training (reported per bench as the yield).
 
-**Target text.** `<think>\n{reasoning}\n</think>\n\n{answer}<|im_end|>`, the 1.7B's own thinking-on format (the 8B's
-generated ids retokenise from their text exactly, 300/300 on ZebraLogic train), stored with `gen_ids`.
+**Target text.** `<think>\n{visible reasoning}\n</think>\n\n{answer line}<|im_end|>`, the 1.7B's thinking-on format
+(the 8B's generated ids retokenise from their text exactly, 300/300 on ZebraLogic train), stored with `gen_ids`.
 
-**Teacher.** The strongest open-weight Qwen on OpenRouter whose raw reasoning is exposed and whose projected cost fits;
-chosen on the 5-item-per-bench smoke below (coordinator decision). Hard cost cap $200.
+**Cost.** Go if the projection ≤ $150; hard cap $200 including all smoke spend.
 
 **Reported per bench.** Yield (keepers / train ids), keeper length distribution, correct rate per sample, cost.
