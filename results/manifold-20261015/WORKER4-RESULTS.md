@@ -68,7 +68,43 @@ decorrelated across neighbouring target layers, which the distill stage could no
 
 ## Results — 14B→72B (config `sweeps/1016_warp_14b.json`, `rc-553815cc605f`, seed 0)
 
-<!-- 14B_RESULTS -->
+| arm | QuALITY | ContractNLI | held-out distill KL | stage-1 NRMSE |
+|---|---|---|---|---|
+| 1015v_rank64 champion (relative-depth band, ν2) | **.720** | **.660** | 0.2375² | 0.4234 |
+| **1016_warp (greedy R²-K top-4)** | .680 [.607, .753] | .567 [.487, .647] | **0.2115** (early stop @ 155, best @ 135) | **0.4164** |
+| q25-14B native (A) | .807 | .680 | — | — |
+| q25-72B native (B) | .880 | .767 | — | — |
+
+² the rank64+s480 ledger lists the rank64 family's KLs as 0.2375 → 0.2233 (160 vs 480 steps);
+0.2375 is the comparable 160-step number.
+Mapper: `mapper-k2-l0.01-s16-std0-4c6acdb59815-ridge_distill.safetensors`, digest
+`a89f2bade387…`, file sha256 `726e90ebfb3ee17c…`. Stage-1 on CPU moments
+(`KVT_STAGE1_MOMENTS=force --fit-device cpu`: 104 GB fp64 statistics do not fit one H100),
+matching how the 1015 14B bases were fit. Raw: `raw/1016_warp_14b_eval.json`.
+
+**Verdict: negative here too, −.040 QuALITY / −.093 ContractNLI vs the rank64 champion —
+despite the warp run winning BOTH proxy metrics** (held-out KL 0.2115 vs 0.2375, NRMSE 0.4164
+vs 0.4234). The 14B divergence hypothesis (lower window overlap 0.3 → more to gain) did not
+hold: the warp hurt less than for 7B but still hurt.
+
+## Overall verdict
+
+The warped-window arm is a **consistent, informative negative** on both pairs:
+
+1. **Per-layer probe alignment (CKA / same-head R²) does not transfer to decode quality.**
+   Both warp fits improved stage-1 reconstruction NRMSE, and the 14B warp even improved the
+   held-out distill KL, yet all four eval numbers regressed. This is the strongest instance yet
+   of the campaign's "proxy metrics rank checkpoints, not configs" finding — now shown for
+   NRMSE and KL simultaneously.
+2. **The relative-depth band's structure (contiguity + overlap between neighbouring target
+   layers) appears to be load-bearing**, not just a convenient prior: greedy per-layer sets are
+   non-contiguous and decorrelated across adjacent target layers, and the distill stage cannot
+   repair that within the standard budget.
+3. Consequence for the campaign: per Worker 3's sequencing, the correspondence story did NOT
+   land, so a learned-selection training run is **not** justified. If layer selection is ever
+   revisited, constrain it to contiguous (shifted/warped-center) bands rather than free sets —
+   the S-shaped *center* warp could still be tested with a band-center offset at ~zero extra
+   cost, which this arm's free-set result does not rule out.
 
 ## Reproduce
 

@@ -1,0 +1,63 @@
+{
+ "benchmarks": [
+  "quality_d50q10_abcd",
+  "contractnli_d50q10_abcd"
+ ],
+ "command": "evaluate-benchmark",
+ "decode_names": [
+  "q25-72B"
+ ],
+ "examples": 150,
+ "include_direct": false,
+ "option_format": "letters",
+ "prefill": "q25-14B",
+ "rows": [
+  {
+   "A->A": 0.8066666666666666,
+   "A->A_ci": [
+    0.7465,
+    0.8667
+   ],
+   "A->B(ctx)@rc-553815cc605f": 0.68,
+   "A->B(ctx)@rc-553815cc605f_ci": [
+    0.6067,
+    0.7533
+   ],
+   "B->B": 0.88,
+   "B->B_ci": [
+    0.8267,
+    0.9333
+   ],
+   "benchmark": "quality_d50q10_abcd",
+   "chance": 0.25,
+   "decode": "q25-72B",
+   "n": 150,
+   "retention_ctx": 0.6825396825396826
+  },
+  {
+   "A->A": 0.68,
+   "A->A_ci": [
+    0.6067,
+    0.7533
+   ],
+   "A->B(ctx)@rc-553815cc605f": 0.5666666666666667,
+   "A->B(ctx)@rc-553815cc605f_ci": [
+    0.4867,
+    0.6467
+   ],
+   "B->B": 0.7666666666666667,
+   "B->B_ci": [
+    0.7,
+    0.8333
+   ],
+   "benchmark": "contractnli_d50q10_abcd",
+   "chance": 0.33333333333333326,
+   "decode": "q25-72B",
+   "n": 150,
+   "retention_ctx": 0.5384615384615384
+  }
+ ],
+ "transfer_splits": [
+  "ctx"
+ ]
+}
