@@ -1181,3 +1181,9 @@ Proxies are reported for information only.
    - DevEval (no QMSum).
    Then a macro table per supergroup with "gap closed". If GPU time is short, this screen comes before any further
    knob exploration.
+
+**G4n16s65 proxies (information only; not adopted):** TF F ZebraLogic-50 .151 [.143, .159] (G4 .139), DevEval-100 .151
+(= G4), DevEval K/V R² .64/.47 (G4 .58/.45); ZebraLogic first-50 .58 (+.02 vs G4). Own/TF drift from the 8,192-token readout:
+1.67 / 1.51 / 1.86 / 1.80 at 256–1k / 1–2k / 2–4k / 4–8k. The matched 8k baselines for G4 and G2n8 are queued; the
+2,048-token readouts above are not directly comparable. Higher K/V R² with a slightly worse puzzle F matches its
+worse stage-2 validation KL.
