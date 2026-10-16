@@ -9,11 +9,11 @@
   "n_select": 32,
   "n_train": 200,
   "reseed": 0,
-  "scan_limit": 160000,
+  "scan_limit": 240,
   "stride": 16
  },
  "base_samples": 409600,
- "calib_key": "c73cbe9fa6a9",
+ "calib_key": "a13db8cba6d5",
  "k_candidates": [
   1,
   2,
@@ -25,8 +25,7 @@
   "context_len": 12288,
   "continuation": 2048,
   "continuation_mode": "natural",
-  "continuation_source": "policy",
-  "data": "reasoning:generic-selfstudy",
+  "data": "reasoning:generic-selfstudy-q25",
   "doc_overlap": "allow",
   "draw_len": 0,
   "eff_batch": 8,
@@ -52,14 +51,14 @@
   "warmup_frac": 0.05,
   "weight_decay": 0.0
  },
- "learned_corpus": "reasoning:generic-selfstudy",
+ "learned_corpus": "reasoning:generic-selfstudy-q25",
  "learned_kind": "DistillStage",
  "legacy_id": "",
  "legacy_v1_doc_order": false,
  "method": "ridge_distill",
  "ridge_lambda": 0.01,
- "run_hash": "ae60754dca8c",
+ "run_hash": "2f2679dbc092",
  "seed": 0,
- "slug": "kvlingo \u00b7 domain:generic-mix n200+32 L32768 s16 scan160000 \u00b7 base nu8 uncentered \u00b7 distill n1280+100 L12288 steps640 (4.0 passes/doc) rank64 cont2048:policy:natural data:generic-selfstudy loss:kl1 lr:constant docs:overlap-base \u00b7 stop:early(p4,every5) \u00b7 seed0",
- "store_tag": "g2n8-14b-r64"
+ "slug": "kvlingo \u00b7 domain:generic-mix n200+32 L32768 s16 scan240 \u00b7 base nu8 uncentered \u00b7 distill n1280+100 L12288 steps640 (4.0 passes/doc) rank64 cont2048:natural data:generic-selfstudy-q25 loss:kl1 lr:constant docs:overlap-base \u00b7 stop:early(p4,every5) \u00b7 seed0",
+ "store_tag": "g2n8-14b-569063f4"
 }
