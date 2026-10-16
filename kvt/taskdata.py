@@ -272,6 +272,64 @@ CUSTOM_BUILD["deveval"] = _deveval_build
 BENCH_MAX_DOC_TOKENS["deveval"] = 28_000
 
 
+# ---- 1015 ORACLE-CAPACITY DIAGNOSTIC (tools/why_long_output.py; never a result): "<eval>_evalctx" = the eval's OWN
+# items and contexts as the task training data (in-sample). train = every eval item (one document per distinct
+# context); val = the first ORACLE_VAL eval items, on "#val" copies of their documents (the stage-1 held-out docs and
+# the early-stopping val items -- in-sample too, by design). Targets = 8B's own eval responses (point
+# KVT_TASK_TRACES_<BENCH>_{TRAIN,VAL} at the 8B native eval result file).
+ORACLE_VAL = {"zebralogic": 20, "deveval": 30}
+
+
+def _evalctx_build(eval_bench: str) -> Callable[[bool], Any]:
+    def build_(force: bool) -> Any:
+        from .reason import REASON_BENCHES
+        from . import reason_benches  # noqa: F401
+
+        bench = f"{eval_bench}_evalctx"
+        path = task_file(bench)
+        if path.exists() and not force:
+            return path
+        items = REASON_BENCHES[eval_bench].load()
+        count = _tokenizer_count()
+        doc_of: dict[str, str] = {}
+        docs = []
+        for it in items:
+            key = _h(it.context)
+            if key not in doc_of:
+                doc_of[key] = f"ev-{key}"
+                docs.append({"doc_id": f"ev-{key}", "context": it.context, "tokens": count(prefill_text(it.context)),
+                             "split": "train"})
+        nval = ORACLE_VAL[eval_bench]
+        val_items = items[:nval]
+        seen_val = set()
+        for it in val_items:
+            d = doc_of[_h(it.context)] + "#val"
+            if d not in seen_val:
+                seen_val.add(d)
+                docs.append({"doc_id": d, "context": it.context, "tokens": count(prefill_text(it.context)),
+                             "split": "val"})
+        row = lambda it, suffix="": {"id": it.id, "doc_id": doc_of[_h(it.context)] + suffix,  # noqa: E731
+                                     "question": it.question, "answer": it.answer}
+        rec = {"bench": bench, "version": VERSION, "eval_bench": eval_bench, "oracle_in_sample": True,
+               "docs": docs, "train": [row(it) for it in items], "val": [row(it, "#val") for it in val_items]}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f"{path.name}.{os.getpid()}.part")
+        tmp.write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+        print(f"[taskdata] {bench} (ORACLE, in-sample): wrote {path} (train {len(rec['train'])} items / "
+              f"{sum(d['split'] == 'train' for d in docs)} docs, val {len(rec['val'])})", flush=True)
+        return path
+    return build_
+
+
+for _eb in ORACLE_VAL:
+    TASK_BENCHES = (*TASK_BENCHES, f"{_eb}_evalctx")
+    EVAL_BENCH[f"{_eb}_evalctx"] = _eb
+    CANDIDATES[f"{_eb}_evalctx"] = lambda: ([], None)
+    CUSTOM_BUILD[f"{_eb}_evalctx"] = _evalctx_build(_eb)
+BENCH_MAX_DOC_TOKENS["deveval_evalctx"] = 28_000
+
+
 def nothink_budget(bench: str) -> int | None:
     """First-pass max_new of a THINKING-OFF task bench (its ``<bench>_task_train`` registration has thinking=False):
     B's target responses are generated at this budget and keyed by it (kvt.task_stage2.trace_file). None = thinking on

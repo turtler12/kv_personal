@@ -826,6 +826,7 @@ register(ReasonBench(
          "off; 'correct' = finished with a non-empty reply; score = pass@1 after generation (kvt/gen_deveval.py)",
 ))
 register_nothink_task_benches("deveval", 1024)
+register_nothink_task_benches("deveval_evalctx", 1024)  # 1015 oracle-capacity diagnostic (kvt/taskdata.py)
 
 
 # 1015 fine-tune vs transfer (kvt/sft_small.py): DevEval repo-grouped CV folds over the task train + val pool (held-out
