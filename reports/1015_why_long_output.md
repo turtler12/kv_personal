@@ -386,3 +386,34 @@ was stopped at ~05:00; resume state is in `instructions/1015_why_resume.md`.
 - `key_renorm` eval;
 - M3 (a) on DevEval / QMSum;
 - M1 / C fits and their ZebraLogic 200 evals.
+
+## 8. Round 3: refocus (why) — new pod 2×H200, 2026-10-16
+
+Plan: `scratchpads/1015_why_refocus.md`. Tool: `tools/why_round3.py` (outputs `/root/why_long/round3/`, summaries
+`round3/summary.md`). Goal update from the user (2026-10-16 ~05:15): the why-steps exist to decide how to train ONE
+GENERIC map that beats 1.7B native on long outputs (Round 4, §9). (b) is demoted to what is cheap (b0 on CPU, hybrid
+and attention-weighted arms riding along in the DevEval teacher-forced pass).
+
+### 8.1 Pre-registered readouts and decision rules (written before any round-3 result)
+
+* **(d1) Compounding at a good read.** `why_long_output.py readout`, ZebraLogic 200, each arm's own eval trajectory vs
+  8B's response, first 2,048 tokens: own ÷ teacher-forced KL ratio by position (balanced bins, puzzle-clustered CIs).
+  Arms: task stage-1 base (M3a trajectories, TF F .099), task map, rc-3ba4. **Late (1–2k) ratio of the task base
+  ≤ 1.3 → compounding is a symptom of the poor read, on-policy training is not needed (G3 skipped); ≥ 1.8 → drift
+  persists at a good read, on-policy (G3 / M1 vs C) is justified; in between → ambiguous, G3 only as a filler.**
+* **(a2) Matched-R² control on ZebraLogic, zero training.** Exact output-space interpolation W = α_K/α_V · task base +
+  (1 − α) · generic base (both "base nu2 uncentered": same source layers). α_K, α_V chosen on the first 50 ZebraLogic
+  contexts so that mean centred K/V R² = .67 / .51 (DevEval's task base). TF F on the 50 tf puzzles, plus a same-α
+  grid {0, .25, .5, .75, 1} for the F(R²) curve. The interpolated error is generic-shaped by construction (declared).
+  **F ≥ .7 → the R² → F cliff is domain-general (code's ridge just sits below it); F ≤ .4 → code is special at equal
+  R²; in between → partial.**
+* **(a1) DevEval in-sample oracle** `rc-a196c7ba002c` (ridge + trace stage 2 fit on the eval contexts + 8B's eval
+  responses): uniform centred K/V R² of its stage-1 base and TF F of base and full oracle, DevEval items (repo-
+  clustered). **Oracle base R² ≥ .85 with F ≤ .3 → threshold; R² ≥ .85 with F ≥ .7 → ridge's uniform MSE misses what
+  code needs (code needs a learned objective); oracle base R² < .85 → the threshold test is inconclusive (reported
+  as such).** The full oracle's F is DevEval's linear-family ceiling.
+* **(a0, CPU)** DevEval tf_base per-item F vs context length (terciles, Spearman). Rising F with length → length is a
+  confound of "code".
+* **(b, cheap only)** b0: per-layer ‖W_map − W_base‖/‖W_base‖, K vs V. In the DevEval TF pass: hybrids K-base/V-map,
+  K-map/V-base and map-only-in-layer-thirds (gain share each), and the attention-weighted K/V R² (weights = native
+  response-query attention) vs uniform R². Only read as a hint for a generic loss (key- or read-weighted).
