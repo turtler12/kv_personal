@@ -372,8 +372,17 @@ generic → task gap on ZebraLogic and ties 1.7B. Trace distillation (the task m
 the teacher-forced decomposition (C6). On DevEval the base carries no gain (stage-1 share 0), so arm (a) is expected to
 tie the generic base there.
 
+**Temperature check (partial):** rc-3ba4 at sampling temperature .3, same seeds, first pass (4096 tokens):
+.130 vs .145 at the canonical .6 (n=200; paired −.015 [−.060, .030], a tie). Outcomes 26 correct / 166 out of budget /
+8 looped, vs 29 / 170 / 0. A colder sampler does not help and loops more. The 8192-token retry was interrupted by the
+pod move.
+
+**Hardware note:** from ~03:30 UTC all four H200s ran power-brake-throttled (SM ~480 MHz of 1980; reasons 0x88/0x8C).
+The temperature run and the first, aborted M1 rollouts were throttled. This affects timing only, not results. The pod
+was stopped at ~05:00; resume state is in `instructions/1015_why_resume.md`.
+
 *Pending:*
-- temperature 0.3 eval (same seeds);
+- the temperature-0.3 retry;
 - `key_renorm` eval;
 - M3 (a) on DevEval / QMSum;
 - M1 / C fits and their ZebraLogic 200 evals.

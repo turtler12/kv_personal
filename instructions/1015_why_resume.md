@@ -1,47 +1,110 @@
-# Resume the "why" work (1015) on a fresh pod
+# 1015 why-long-output — resume state (pod 213.181.111.137:12261 stopped 2026-10-16 ~05:00 UTC, GPUs throttled)
 
-Saved 2026-10-16 ~04:55 UTC when the throttled 4×H200 pod (213.181.111.137:12261) was stopped. Report:
-`reports/1015_why_long_output.md` (round-1 verdicts final; round-2 section in progress). Plan / ranking:
-`scratchpads/1015_long_output_robustness_plan.md`; round-2 design review: `scratchpads/1015_why_round2_review.md`.
+Report: `reports/1015_why_long_output.md` (§7 = round 2). Code is all on `lily`:
+- tools: `why_long_output.py`, `why_long_summary.py`, `why_long_p0.py`, `why_long_p1.py`, `why_long_tier0.py`,
+  `why_long_round2.py`, `onpolicy_distill.py`;
+- kvt changes:
+  - `kvt/distill.py`: `pair_shuffle`; `continuation_source="student"`, `heldout_source`, `divergence`; `KVT_POLICY_COMPILE`;
+  - `kvt/learn.py`, `kvt/runconfig.py`: `pair_shuffle`;
+  - `kvt/taskdata.py`: `<eval>_evalctx` oracle data;
+  - `kvt/reason.py`: `KVT_SAMPLING_TEMPERATURE`.
 
-## Where the state is (network volume)
-`/workspace/lambda_OT/kvt/analysis/why_long_state/` (copied with one writer; `SAVED_AT` marks completion):
-- `why_long/` = the pod's `/root/why_long` (results, tf/, tf_base/, tf2/, onpolicy/, reanchor/, kvrecon/, oracle/
-  configs, readout/, queue2.txt, worker2.sh, logs, tier0.md, round2_zebralogic.md, p0/p1, summary.json, plots)
-- `why_long_store/` = `/dev/shm/why_long_store` (local store: mappers, runconfigs, reason results of the local maps,
-  policy_cont_smoke)
-- `why_long_maps/` = `/dev/shm/why_long_maps` (flat copies of every map + base used by the why evals, incl. the in-sample
-  oracle rc-363f884710b4 and the stage-1-only bases `base-rc-*`)
-All code is on `lily` (tools/why_long_{output,summary,p0,p1}.py, tools/onpolicy_distill.py, kvt changes).
+All throttled runs (04:00–05:00: temperature 0.3, the M1 rollouts) were affected in timing only, not in results.
 
-## Restore on the new pod
-1. Standard setup (CLAUDE.md §2): clone `lily` → `/opt/kv_cache`, venv, weights 1.7B + 8B into `/dev/shm/hf-hub`
-   (`KVT_ENV=/root/kvenv-gpu.sh bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B`; a local copy of
-   `/workspace/kvenv-gpu.sh` at `/root/kvenv-gpu.sh` avoids a slow /workspace read).
-2. Copy the state back to the SAME local paths (the queued commands use them), one copy at a time:
+## Where everything is (network volume, ONE copy, verified file counts / bytes)
+
+`/workspace/lambda_OT/kvt/analysis/why_long_state/` holds:
+
+| path | restore to | what |
+|---|---|---|
+| `why_long/` (7,016 files, 774 MB) | `/root/why_long/` | the working dir |
+| `why_long_store/` | `/dev/shm/why_long_store/` | local diagnostic store, see below |
+| `why_long_maps/` (18 files, 9.7 GB) | `/dev/shm/why_long_maps/` | staged maps, see below |
+
+`why_long/` contents:
+- `results/`: staged eval rows of every arm and native;
+- `tf/`, `tf2/`, `tf_base/`, `onpolicy/`, `reanchor/`, `kvrecon/`, `readout/`: per-item npz;
+- `maps.json`, `oracle/*.json`: run configs of the oracle / null control;
+- `queue2.txt`: remaining jobs; `worker2.sh`, `run.sh`, `state.py`;
+- `logs/`;
+- summaries: `tables.md`, `p0.md`, `p1.md`, `tier0.md`, `round2_zebralogic.md`.
+
+`why_long_store/` contents:
+- `mappers/1.7B-to-8B`: the oracle map `rc-363f884710b4` with its base cache;
+- `runconfigs/`: rc-363f884710b4, rc-a196c7ba002c, rc-a0df95f05330;
+- `reason/`: round-2 eval rows — oracle ZebraLogic, M3(a) ZebraLogic, temperature-0.3 first pass.
+
+`why_long_maps/`: staged copies of the 7 maps and their stage-1 bases (re-creatable with `stage`) + smoke maps.
+
+Oracle task files are already on the volume: `$HF_HOME/kvt-raw/taskdata/{zebralogic,deveval}_evalctx-v1.json`.
+
+## State of each round-2 job
+
+| job | state | note |
+|---|---|---|
+| stage-1 decomposition (`tf --bases`) | **done** | ZebraLogic 50; DevEval 32 of 50 items. QMSum / QuALITY not run (dropped). |
+| M3 (a) ZebraLogic (task base alone) | **done** | .605 (report §7.3) |
+| temperature 0.3, ZebraLogic | **partial** | first pass (4096) done for 200 items: .13 vs .145 at t .6 (tie); the out-of-budget retry (166 items at 8192) has 1 row. Re-run the same command: it only adds the missing retry rows. |
+| key_renorm, ZebraLogic | not started | (an earlier attempt ran a broken arm; its rows are archived in `why_long/broken/`, not used) |
+| M3 (a) DevEval, QMSum | not started | DevEval needs scoring afterwards, QMSum the judge |
+| M1 r1 (student rollouts) | not started | the first attempt was killed during rollouts; nothing was cached |
+| C r1 (8B rollouts) | not started | |
+| ZebraLogic 200 evals of M1 / C + `readout` | not started | |
+| null-map fit, DevEval oracle, generation K/V swap, 1.7B on-policy scoring, P1 on DevEval/QMSum/QuALITY | dropped earlier | commands in `why_long/queue2.dropped.txt` / `queue2.other_session.txt` |
+
+## Relaunch on a fresh pod
+
+1. Set up the pod (CLAUDE.md §2):
    ```
-   S=/workspace/lambda_OT/kvt/analysis/why_long_state
-   rsync -rl $S/why_long/ /root/why_long/
-   rsync -rl $S/why_long_store/ /dev/shm/why_long_store/
-   rsync -rl $S/why_long_maps/ /dev/shm/why_long_maps/
-   rm -f /root/why_long/STOP2
+   ssh-add ~/.ssh/id_ed25519_github; ssh -A -p <PORT> -i ~/.ssh/id_ed25519 root@<IP>
+   bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B
    ```
-3. Relaunch one worker per GPU you get for "why" (the fine-tune session uses its own queue /root/ft1015):
-   `cd /root/why_long && setsid nohup ./worker2.sh <gpu> > /dev/null 2>&1 < /dev/null &` (it drains `queue2.txt`;
-   jobs only start on a GPU with no compute process). Check the H200 clocks first:
-   `nvidia-smi --query-gpu=clocks.sm,clocks.max.sm,clocks_throttle_reasons.active --format=csv`.
+   (or the script from `tools/setup_pod.sh`; it writes the env file and downloads the pinned weights to `/dev/shm`).
+   Then `cd /opt/kv_cache && git pull ... lily`. The env file must export `HF_DATASETS_OFFLINE=1`.
+2. Restore the state to local disk, ONE serial copy:
+   ```
+   D=/workspace/lambda_OT/kvt/analysis/why_long_state
+   R="rsync -rl --no-perms --no-owner --no-group --omit-dir-times"
+   $R $D/why_long/ /root/why_long/
+   $R $D/why_long_store/ /dev/shm/why_long_store/
+   $R $D/why_long_maps/ /dev/shm/why_long_maps/
+   ```
+3. If `/root/kvenv-gpu.sh` does not exist on the new pod, edit `worker2.sh` and `run.sh` to source the env file setup
+   wrote (e.g. `/workspace/kvenv-gpu.sh`). Then put the remaining jobs in order in `/root/why_long/queue2.txt`:
+   key_renorm → temperature 0.3 (retry completes) → m3a_deveval → m3a_qmsum → od_M1_r1 → od_C_r1 → eval_M1_zebra →
+   eval_C_zebra → readout_zebra. The current file has all except temp03; append:
+   ```
+   temp03_zebra<TAB>KVT_REASON_MAPPER_ROOT=/dev/shm/why_long_maps KVT_SAMPLING_TEMPERATURE=0.3 /opt/kv-venv/bin/python -m kvt.reason --bench zebralogic --prefill 1.7B --decode 8B --examples 200 --batch auto --seed 0 --retry-oob-from 4096 --max-new 8192 --arms A-\>B@file:rc-3ba4e6d11ff0
+   ```
+   Note `A-\>B` with ONE backslash: two backslashes break the arm.
+4. Start one worker per GPU you own. Remove any `STOP2` first:
+   ```
+   cd /root/why_long && rm -f STOP2 && setsid nohup ./worker2.sh <gpu> >/dev/null 2>&1 </dev/null &
+   ```
+   Several GPUs can drain the same queue (flock). M1 and C are independent and can run in parallel on two GPUs.
+5. Scoring (CPU, after the evals):
+   - DevEval:
+     ```
+     KVT_DEVEVAL_ROOT=/root/deveval_work/logs_local python -m kvt.gen_deveval score <result files>
+     ```
+     The harness must be installed on the new pod; see `tools/deveval_harness.sh`.
+   - QMSum:
+     ```
+     python tools/qmsum_score.py judge --file <result>
+     ```
+     The key is `/root/.openrouter_key`; it must be copied to the new pod, and never printed.
+6. Analyses:
+   ```
+   python tools/why_long_round2.py --bench zebralogic   # accuracy table, paired CIs
+   python tools/why_long_output.py summarize --plots /root/why_long/plots
+   python tools/why_long_p0.py
+   python tools/why_long_p1.py
+   python tools/why_long_tier0.py
+   ```
+   Then copy the summaries once to `/workspace/lambda_OT/kvt/analysis/why_long/`.
 
-## Round-2 job state at the stop
-| job | state |
-|---|---|
-| M3(a) ZebraLogic (task stage-1 base alone) | **done**: .605 [.535, .670], n=200 (+.210 vs generic rc-3ba4; ties 1.7B; −.185 vs task map) |
-| temp03_zebra (generic rc-3ba4 at temperature 0.3) | **partial** (killed at the stop; NOT in queue2.txt any more — re-add it; kvt.reason resumes the rows already written) |
-| keyrenorm_zebra (generic rc-3ba4 + key_renorm at eval) | not run (an earlier attempt hit a quoting bug, archived in why_long/broken/) — in queue2.txt |
-| m3a_deveval, m3a_qmsum | not run — in queue2.txt |
-| od_M1_r1 (on-policy rollouts from rc-3ba4 + fit), od_C_r1 (matched 8B-sampled control) | not run (smokes passed; M1 rollouts were NOT cached) — in queue2.txt |
-| eval_M1_zebra, eval_C_zebra, readout_zebra | not run — in queue2.txt |
+## Pre-registered decision rules (report §7.1)
 
-Order (decided): temperature 0.3 → key_renorm → M3(a) DevEval / QMSum → M1 r1 → C r1 (full scale: 1,280 + 100 AM
-prompts, cap 2,048, same init and fixed held-out rollouts) → their ZebraLogic 200 evals + the 200-trajectory
-mechanism readout. Pre-registered gate: M1 − C ≥ +.10 on ZebraLogic (CI excluding 0) and the late (1–2k)
-on-policy/TF error ratio → ~1. Round 2 of M1 only if M1 r1 − C ≥ +.05.
+- **M1 − C on ZebraLogic:** success = ≥ +.10 with the CI excluding 0, plus the late own/teacher-forced KL ratio → ~1.
+- **Round 2 of M1:** only if M1 − C ≥ +.05.
+- **M2 (reverse KL):** must beat the temperature check.
