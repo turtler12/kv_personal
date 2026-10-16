@@ -1064,3 +1064,15 @@ less drift.
 * Next arms (one knob each): **G5** = G4 with a 75% logic share (G4's stage 2 is not data-limited: early stop at 130
   steps = 1,040 item-views, under one pass over its 1,280 rows, with held-out plateaued). **G4s1** `rc-96f5253aed0c` =
   G4 with seed 1 (fit-seed variability; proxies only).
+
+**§10.2 result (pre-registered primary):** fresh ZebraLogic items 200–473 (274 items / 274 untouched puzzles):
+
+| arm | accuracy | out of budget | Δ vs 1.7B (paired, puzzle-clustered) |
+|---|---|---|---|
+| 1.7B native (rerun, local) | .609 [.551, .668] | 99 | — |
+| **G4** | **.551 [.493, .609]** | 119 | **−.058 [−.120, +.011]** |
+
+**Verdict: G4 does NOT beat 1.7B on ZebraLogic; on fresh puzzles it ties, leaning toward a loss.** The 200-item tie
+(−.015) holds up as a tie, so there is no win claim. Reproducibility: the local 1.7B rerun gives .595 on the first
+200 items, as the canonical run (172 / 200 identical outcomes; the rest differ through batch-dependent numerics).
+G2n8 on the fresh items is running.
