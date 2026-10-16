@@ -273,11 +273,12 @@ BENCH_MAX_DOC_TOKENS["deveval"] = 28_000
 
 
 # ---- 1015 ORACLE-CAPACITY DIAGNOSTIC (tools/why_long_output.py; never a result): "<eval>_evalctx" = the eval's OWN
-# items and contexts as the task training data (in-sample). train = every eval item (one document per distinct
+# items and contexts as the task training data (in-sample). train = every SCORED eval item (ORACLE_N) (one document per distinct
 # context); val = the first ORACLE_VAL eval items, on "#val" copies of their documents (the stage-1 held-out docs and
 # the early-stopping val items -- in-sample too, by design). Targets = 8B's own eval responses (point
 # KVT_TASK_TRACES_<BENCH>_{TRAIN,VAL} at the 8B native eval result file).
 ORACLE_VAL = {"zebralogic": 20, "deveval": 30}
+ORACLE_N = {"zebralogic": 200, "deveval": 500}  # the eval prefix that is scored (kvt.reason --examples)
 
 
 def _evalctx_build(eval_bench: str) -> Callable[[bool], Any]:
@@ -289,7 +290,7 @@ def _evalctx_build(eval_bench: str) -> Callable[[bool], Any]:
         path = task_file(bench)
         if path.exists() and not force:
             return path
-        items = REASON_BENCHES[eval_bench].load()
+        items = REASON_BENCHES[eval_bench].load()[:ORACLE_N[eval_bench]]
         count = _tokenizer_count()
         doc_of: dict[str, str] = {}
         docs = []
