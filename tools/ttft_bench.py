@@ -7,6 +7,13 @@ Measures, per context length, CUDA-synced wall time of:
             Source prefill is INCLUDED (CLAUDE.md rule 6: end-to-end vs the bigger model).
 Also reports the mapping phase alone. Equal B hardware for both arms (same loaded instance).
 
+--anchor-m (round 2 coordinator extras): additionally time the anchor-tail recompute arm.
+For each m > 0, A prefills + maps only positions [0, L-m); B then natively recomputes the
+last m context tokens ON TOP of the mapped cache and decodes 1 token (one run_on_prefix call
+with m+1 tail tokens) -- exactly anchor_eval.py / evaluate-benchmark --native-window semantics,
+timed end to end. m=0 is the plain transfer arm (identical path to the historical bench) and
+serves as the in-run control.
+
     python tools/ttft_bench.py --prefill q25-1.5B --decode q25-72B \
         --run-config sweeps/1015_generic_kvlingo.json --lengths 4096 32768 \
         --reps 10 --warmup 3 --device cuda:3 --out ~/results/ttft-1.5b.json
@@ -43,6 +50,11 @@ def main() -> int:
     ap.add_argument("--reps", type=int, default=10)
     ap.add_argument("--warmup", type=int, default=3)
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--anchor-m", nargs="*", type=int, default=[0],
+                    help="anchor-tail sizes m; B natively recomputes the last m context tokens "
+                         "on top of the mapped cache (0 = plain transfer control)")
+    ap.add_argument("--skip-native", action="store_true",
+                    help="skip the native-B timing arm (reuse historical numbers)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -79,33 +91,48 @@ def main() -> int:
         docs = disjoint_docs(spec, tok, n_train=0, n_heldout=3, length=length + 8,
                              draw_length=0, overlap="allow", heldout_first=True)[1]
         prompt = torch.tensor([docs[0][:length]])
-        natives, transfers, maps = [], [], []
-        for rep in range(args.warmup + args.reps):
-            _sync_all(); t0 = time.perf_counter()
-            run_native(B.model, prompt)
-            _sync_all(); t1 = time.perf_counter()
-            if rep >= args.warmup:
-                natives.append((t1 - t0) * 1e3)
-        for rep in range(args.warmup + args.reps):
-            _sync_all(); t0 = time.perf_counter()
-            cache = bridged_prefix_cache(A.model, B.model, artifact, prompt, bridge="mapped",
-                                         source_rope=rope_a, target_rope=rope_b)
-            _sync_all(); t_mapped = time.perf_counter()
-            run_on_prefix(B.model, one, cache)
-            _sync_all(); t2 = time.perf_counter()
-            if rep >= args.warmup:
-                transfers.append((t2 - t0) * 1e3)
-                maps.append((t_mapped - t0) * 1e3)
-            del cache
-        entry = {
-            "native_ms_p50": st.median(natives), "native_ms_all": natives,
-            "transfer_ms_p50": st.median(transfers), "transfer_ms_all": transfers,
-            "prefill_plus_map_ms_p50": st.median(maps),
-            "speedup_p50": st.median(natives) / st.median(transfers),
-        }
+        entry: dict = {"anchor": {}}
+        if not args.skip_native:
+            natives = []
+            for rep in range(args.warmup + args.reps):
+                _sync_all(); t0 = time.perf_counter()
+                run_native(B.model, prompt)
+                _sync_all(); t1 = time.perf_counter()
+                if rep >= args.warmup:
+                    natives.append((t1 - t0) * 1e3)
+            entry["native_ms_p50"] = st.median(natives)
+            entry["native_ms_all"] = natives
+        for m in args.anchor_m:
+            if not 0 <= m < length:
+                raise SystemExit(f"--anchor-m {m} must satisfy 0 <= m < length {length}")
+            prefix, tail = prompt[:, : length - m], prompt[:, length - m :]
+            tail = torch.cat([tail, one], dim=1)  # m recomputed ctx tokens + 1 question token on B
+            transfers, maps = [], []
+            for rep in range(args.warmup + args.reps):
+                _sync_all(); t0 = time.perf_counter()
+                cache = bridged_prefix_cache(A.model, B.model, artifact, prefix, bridge="mapped",
+                                             source_rope=rope_a, target_rope=rope_b)
+                _sync_all(); t_mapped = time.perf_counter()
+                run_on_prefix(B.model, tail, cache)
+                _sync_all(); t2 = time.perf_counter()
+                if rep >= args.warmup:
+                    transfers.append((t2 - t0) * 1e3)
+                    maps.append((t_mapped - t0) * 1e3)
+                del cache
+            arm = {
+                "transfer_ms_p50": st.median(transfers), "transfer_ms_all": transfers,
+                "prefill_plus_map_ms_p50": st.median(maps),
+            }
+            if "native_ms_p50" in entry:
+                arm["speedup_p50"] = entry["native_ms_p50"] / arm["transfer_ms_p50"]
+            entry["anchor"][str(m)] = arm
+            if m == 0:  # keep the historical flat schema for the plain arm
+                entry.update({k: v for k, v in arm.items()})
+            native_txt = f"native {entry['native_ms_p50']:.0f} ms, " if "native_ms_p50" in entry else ""
+            speed_txt = f", speedup x{arm['speedup_p50']:.2f}" if "speedup_p50" in arm else ""
+            print(f"[ttft] {args.prefill}->{args.decode} L={length} m={m}: {native_txt}"
+                  f"transfer {arm['transfer_ms_p50']:.0f} ms{speed_txt}", flush=True)
         out["lengths"][str(length)] = entry
-        print(f"[ttft] {args.prefill}->{args.decode} L={length}: native {entry['native_ms_p50']:.0f} ms, "
-              f"transfer {entry['transfer_ms_p50']:.0f} ms, speedup x{entry['speedup_p50']:.2f}", flush=True)
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=1))
