@@ -214,7 +214,7 @@ def _grouped_logit(y1: np.ndarray, y0: np.ndarray, X: np.ndarray, iters: int = 5
 def onpolicy_analyses(bench: str, tf_ids: list[str]) -> dict[str, Any]:
     cm = cluster_map(bench)
     out: dict[str, Any] = {}
-    data = {lab: load_op(bench, lab) for lab in ["B"] + MAPS}
+    data = {lab: load_op(bench, lab) for lab in ["B", "A"] + MAPS + ["null", "oracle"]}
     data = {k: v for k, v in data.items() if v[0]}
     # pooled entropy deciles (all arms' positions) and position bins
     ent = np.concatenate([a["nat_entropy"] for _, arrs in data.values() for a in arrs[:50]])
@@ -222,7 +222,7 @@ def onpolicy_analyses(bench: str, tf_ids: list[str]) -> dict[str, Any]:
     nb_ = len(OP_BINS)
     # --- C4: adjusted odds ratio of an event for 8B-intent classes
     ors = {}
-    for lab in MAPS:
+    for lab in ["A"] + MAPS + ["null", "oracle"]:
         if lab not in data:
             continue
         ms, arrs = data[lab]
@@ -268,10 +268,12 @@ def onpolicy_analyses(bench: str, tf_ids: list[str]) -> dict[str, Any]:
     recs, tfa = load_tf(bench)
     tf_by = {r["id"]: a for r, a in zip(recs, tfa)}
     c2 = {}
-    for lab in MAPS:
+    for lab in MAPS + ["null", "oracle"]:
         if lab not in data:
             continue
         ms, arrs = data[lab]
+        if f"{lab}.kl" not in tfa[0] or "kl" not in arrs[0]:
+            continue
         op_by = {m["id"]: a for m, a in zip(ms, arrs)}
         ids = [i for i in tf_ids if i in op_by and i in tf_by]
         W = _weights([cm[i] for i in ids])
@@ -436,7 +438,7 @@ def tables(P: dict[str, Any]) -> str:
     L.append("|---|---|---|---|---|---|")
     for b, s in P["onpolicy"].items():
         c3 = s.get("calibrated_divergence", {})
-        for a in ["B"] + MAPS:
+        for a in ["B", "A"] + MAPS + ["null", "oracle"]:
             if a in c3:
                 r = c3[a]
                 L.append(f"| {b} | {LABEL[a]} | {r['n']} | {fmt(r['frac_diverged'], 2)} | "

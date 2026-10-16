@@ -1032,6 +1032,26 @@ def kv_metrics(M: Any, N: Any) -> dict[str, Any]:
             "ccos": torch.nn.functional.cosine_similarity(M - mu, N - mu, dim=-1).mean(1)}
 
 
+FINEWEB_HELDOUT_TOKENS = 8192
+
+
+def kvrecon_items(bench: str, n: int) -> list[Any]:
+    """Eval items, or for "fineweb_heldout" the first ``n`` distinct haystack texts of the needle2 set (FineWeb rows
+    200k-250k: reserved, never in any map's training data; each carries one planted needle sentence)."""
+    if bench != "fineweb_heldout":
+        return bench_items(bench, n)
+    root = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface"))
+    rows = json.loads((root / "kvt-raw" / "needle" / "v2" / "needle.json").read_text())["rows"]
+    out, seen = [], set()
+    for r in rows:
+        if r.get("length") == FINEWEB_HELDOUT_TOKENS and r["context"][:200] not in seen:
+            seen.add(r["context"][:200])
+            out.append(r["context"])
+        if len(out) == n:
+            break
+    return out
+
+
 def kvrecon(args: argparse.Namespace) -> None:
     """Context K/V reconstruction vs 8B native with floors (mean predictor, token-shuffled mapped K/V) and centred
     metrics, per layer and KV head. Keys compared RoPE-free (8B's RoPE stripped from both). The first context token
@@ -1045,10 +1065,14 @@ def kvrecon(args: argparse.Namespace) -> None:
     m = Models(args.device)
     gen = {k: v[0] for k, v in GENERIC.items()}
     for bench in args.benches:
-        b = R.REASON_BENCHES[bench]
-        rcs = {**gen, "task": TASK[bench], "generic_base": f"base:{gen['kvlingo_old']}",
-               "task_base": f"base:{TASK[bench]}"}
-        arms = list(KVRECON_ARMS)
+        b = R.REASON_BENCHES.get(bench)
+        if bench == "fineweb_heldout":  # no task map: generic maps, their shared base and the floors
+            rcs = {**gen, "generic_base": f"base:{gen['kvlingo_old']}"}
+            arms = [a for a in KVRECON_ARMS if a not in ("task", "task_base", "shuffled:task")]
+        else:
+            rcs = {**gen, "task": TASK[bench], "generic_base": f"base:{gen['kvlingo_old']}",
+                   "task_base": f"base:{TASK[bench]}"}
+            arms = list(KVRECON_ARMS)
         if args.extra:  # 1015 controls into kvrecon_<names>/
             rcs = extra_maps(bench, args.extra)
             arms = list(rcs) + [f"shuffled:{x}" for x in rcs]
@@ -1056,12 +1080,16 @@ def kvrecon(args: argparse.Namespace) -> None:
         od = OUT / ("kvrecon" + (f"_{'_'.join(args.extra)}" if args.extra else "")) / bench
         od.mkdir(parents=True, exist_ok=True)
         (od / "info.json").write_text(json.dumps({"arms": arms, "rcs": rcs}))
-        for j, it in enumerate(bench_items(bench, args.n)):
+        for j, it in enumerate(kvrecon_items(bench, args.n)):
             path = od / f"{j:03d}.npz"
             if path.exists():
                 continue
-            ids, split = R.build_ids(m.tok, it, thinking=b.thinking)
-            ctx = ids[:split]
+            if isinstance(it, str):  # held-out FineWeb text: raw tokens (the generic maps' training format)
+                ctx = m.tok.encode(it, add_special_tokens=False)[:FINEWEB_HELDOUT_TOKENS]
+                split = len(ctx)
+            else:
+                ids, split = R.build_ids(m.tok, it, thinking=b.thinking)
+                ctx = ids[:split]
             pos = torch.arange(split, device=m.device)
             content = lambda c: [(m.trope.strip_keys(k.to(m.device), pos)[0, :, 1:].float(),  # noqa: E731
                                   v.to(m.device)[0, :, 1:].float()) for k, v in c]

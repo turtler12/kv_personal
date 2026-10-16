@@ -16,7 +16,8 @@ MAPS = ["kvlingo_old", "reason_nat4k", "fineweb1k", "task"]
 REFS = ["A", "Bq", "native_split"]
 LABEL = {"kvlingo_old": "generic KVLingo (old)", "reason_nat4k": "generic reasoning-chat 4k",
          "fineweb1k": "generic FineWeb 1k", "task": "task map", "A": "1.7B native", "Bq": "8B q-only",
-         "native_split": "8B split (floor)", "B": "8B native"}
+         "native_split": "8B split (floor)", "B": "8B native", "null": "NULL map (cross-doc shuffled)",
+         "oracle": "ORACLE (in-sample task recipe)", "shuffled:null": "SHUFFLED null (floor)"}
 POS_BINS = [(0, 64), (64, 256), (256, 1024), (1024, 2048)]
 OP_BINS = [(0, 64), (64, 256), (256, 1024), (1024, 2048), (2048, 4096), (4096, 8192)]
 ENT_BINS = [0.0, 0.1, 0.5, 1.5, np.inf]
@@ -441,10 +442,10 @@ def reanchor_summary(bench: str) -> dict[str, Any]:
     return out
 
 
-def kvrecon_summary(bench: str) -> dict[str, Any]:
+def kvrecon_summary(bench: str, sub: str = "kvrecon") -> dict[str, Any]:
     """Per arm, K and V: mean over items and heads, per layer and overall, of rel err / raw cos / R^2 / centred cos;
     overall with an item-bootstrap CI (items = documents here: one per document in the first 50)."""
-    d = OUT / "kvrecon" / bench
+    d = OUT / sub / bench
     files = sorted(d.glob("[0-9][0-9][0-9].npz")) if d.exists() else []
     if not files:
         return {}
@@ -655,7 +656,7 @@ def tables(S: dict[str, Any]) -> str:
         names = {"mean": "MEAN predictor (floor)", "shuffled:kvlingo_old": "SHUFFLED old generic (floor)",
                  "shuffled:task": "SHUFFLED task map (floor)", "generic_base": "generic base (stage 1 only)",
                  "task_base": "task base (stage 1 only)"}
-        for b, s_ in S["kvrecon"].items():
+        for b, s_ in [*S["kvrecon"].items(), *[(f"{k} — null map", v) for k, v in S.get("kvrecon_null", {}).items()]]:
             L.append(f"\n**{b}** (n = {s_['n_items']} documents)\n")
             L.append("| arm | K rel err | K raw cos | K R² | K centred cos | V rel err | V raw cos | V R² | V centred cos |")
             L.append("|---|---|---|---|---|---|---|---|---|")
@@ -668,7 +669,7 @@ def tables(S: dict[str, Any]) -> str:
             L.append(f"\nper layer band, R² (K / V):\n\n| arm | " + " | ".join(f"L{lo}–{hi - 1}" for lo, hi in bands)
                      + " |")
             L.append("|---|" + "---|" * len(bands))
-            for a in ("kvlingo_old", "reason_nat4k", "generic_base", "task_base", "task"):
+            for a in [x for x in ("kvlingo_old", "reason_nat4k", "generic_base", "task_base", "task") if x in s_]:
                 r = s_[a]
                 L.append(f"| {names.get(a, LABEL.get(a, a))} | " + " | ".join(
                     f"{np.mean(r['k_r2_layers'][lo:hi]):.2f} / {np.mean(r['v_r2_layers'][lo:hi]):.2f}"
@@ -845,8 +846,10 @@ def summarize(args: Any) -> None:
             S["onpolicy"][b] = s
             print(f"[summary] onpolicy {b}: {[(k, v['n']) for k, v in s.items()]}", flush=True)
     S["reanchor"] = reanchor_summary("zebralogic")
-    S["kvrecon"] = {b: s for b in ("zebralogic", "quality_d50q10_think", "deveval", "qmsum")
+    S["kvrecon"] = {b: s for b in ("zebralogic", "quality_d50q10_think", "deveval", "qmsum", "fineweb_heldout")
                     if (s := kvrecon_summary(b))}
+    S["kvrecon_null"] = {b: s for b in ("zebralogic", "quality_d50q10_think", "deveval", "qmsum", "fineweb_heldout")
+                         if (s := kvrecon_summary(b, "kvrecon_null"))}
     S["swap"] = {b: s for b in ("zebralogic", "deveval") if (s := swap_summary(b))}
     S["tf_base"] = {}
     for b in ("zebralogic", "quality_d50q10_think", "deveval", "qmsum"):
