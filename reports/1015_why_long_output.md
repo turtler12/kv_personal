@@ -417,3 +417,51 @@ and attention-weighted arms riding along in the DevEval teacher-forced pass).
 * **(b, cheap only)** b0: per-layer ‖W_map − W_base‖/‖W_base‖, K vs V. In the DevEval TF pass: hybrids K-base/V-map,
   K-map/V-base and map-only-in-layer-thirds (gain share each), and the attention-weighted K/V R² (weights = native
   response-query attention) vs uniform R². Only read as a hint for a generic loss (key- or read-weighted).
+
+### 8.2 Results (filled in as they land)
+
+**(d1) Compounding at a good read — drift persists; only stage-2 supervision removes it.** `readout`, ZebraLogic 200,
+each arm's own eval trajectory vs 8B's response (first 2,048 tokens), balanced bins, puzzle-clustered 95% CIs. F proxy
+= Σ KL_TF / Σ KL_q-only (the split floor .001 ignored).
+
+| arm (n = 200) | F proxy | own ÷ TF 0–64 | 64–256 | 256–1k | **1k–2k** (own / TF KL) | own p<.01 events / 1k, 1k–2k |
+|---|---|---|---|---|---|---|
+| rc-3ba4 (best generic) | .225 [.218, .232] | 1.08 [1.01, 1.16] | 1.75 [1.61, 1.91] | 2.42 [2.23, 2.66] | **2.48 [2.21, 2.79]** (.067 / .027) | 3.6 |
+| task stage-1 base (M3a) | .104 [.099, .110] | 1.18 [0.99, 1.40] | 1.93 [1.71, 2.16] | 2.51 [2.22, 2.82] | **3.40 [2.89, 3.94]** (.041 / .012) | 2.1 |
+| task map | .046 [.044, .048] | 1.04 [0.95, 1.14] | 1.25 [1.09, 1.43] | 1.10 [0.98, 1.26] | **1.07 [0.98, 1.17]** (.008 / .008) | 0.2 |
+
+Pre-registered rule: ≥ 1.8 → on-policy justified. **Verdict: compounding is NOT only a symptom of a poor read.** Halving
+F (rc-3ba4 .22 → task base .10) leaves the late ratio at 3.4. The task map (task base + trace distillation on 8B's own
+long responses, off-policy) removes it entirely (1.07). The amplification is removed by stage-2 supervision on long
+responses over the right contexts. Better reconstruction alone does not remove it, and on-policy sampling may not be
+needed (its added value over off-policy in-domain trace distillation is untested). This is why M3a (.605) stays far below the
+task map (.79) despite F .10.
+
+**(a2) Matched-R² control — the fidelity cliff is domain-general.** ZebraLogic, 50 tf puzzles. Exact output-space
+interpolation of the task base (α = 1) and the generic base (α = 0); R² = mean centred per-head R² on the first 50
+contexts (reproduces kvrecon: .567/.392 at α 0, .899/.916 at α 1).
+
+| arm | α_K / α_V | K / V R² | TF KL | **F** | F ctx-copy |
+|---|---|---|---|---|---|
+| generic base | 0 / 0 | .57 / .39 | .279 [.263, .294] | 1.054 [1.030, 1.078] | .89 |
+| **matched to DevEval's task base** | .15 / .12 | **.67 / .51** | .240 [.225, .254] | **.905 [.876, .936]** | .68 |
+| α .25 | .25 | .73 / .62 | .196 | .741 [.711, .775] | .46 |
+| α .5 | .5 | .84 / .79 | .107 | .402 [.381, .426] | .16 |
+| α .75 | .75 | .89 / .88 | .053 | .200 [.185, .217] | .07 |
+| α .9 | .9 | .90 / .91 | .034 | .125 [.114, .137] | .05 |
+| task base | 1 / 1 | .90 / .92 | .027 [.023, .030] | .099 [.088, .109] | .04 |
+| K matched, V task base | .15 / 1 | .67 / .92 | .170 | .641 [.612, .673] | .47 |
+| K task base, V matched | 1 / .12 | .90 / .51 | .101 | .379 [.364, .396] | .09 |
+
+Pre-registered: F ≥ .7 → domain-general cliff. **Verdict: at DevEval's task-base fidelity a ZebraLogic map is as
+useless as on code (F .905 vs DevEval's .89).** F falls steeply between R² ≈ .7 and ≈ .9 (F .74 → .20), on puzzles as on
+code. Code's in-domain ridge is not special; it sits below the cliff. Keys degrade more than values at equal
+interpolation (.64 vs .38), as in C4. Caveat: interpolation makes the error generic-shaped by construction.
+
+**(a0) Length is not the confound.** DevEval tf_base items (n 32, 9 repos) have short contexts (19–1,545 tokens, median
+662; ZebraLogic median 305). The task base's F does not rise with length (Spearman −.34; terciles .96 / .91 / .84).
+
+**(b0) Stage 2 changes values, not keys.** ‖W_map − W_base‖ / ‖W_base‖, mean over layers: DevEval K .001, V .037 (V
+rises with depth: .026 / .038 / .046 by layer thirds). ZebraLogic K .000, V .014. So the trace distillation that closes
+DevEval's whole gap (§C6) acts through the value maps, although keys carry more of the generic damage (C4). The keys of
+the task map ARE its in-domain base's.
