@@ -1,0 +1,160 @@
+# 1015 fine-tune vs transfer — state + how to continue (2026-10-16 ~01:20 UTC)
+
+Plan: `instructions/1015_finetune_vs_transfer.md` (§11 amendments win). Report skeleton (method section written, DevEval
+results pending, uncommitted): `reports/1015_finetune_vs_transfer.md`. DevEval ONLY until its section is committed.
+
+## Code (all committed on lily, pulled on the pod /opt/kv_cache)
+| what | file | commit |
+|---|---|---|
+| SFT of the small model (full / LoRA r64 / KD, gold / 8b_filt / 8b_s0 targets, repo-CV folds, per-epoch bf16 checkpoints in `$KVT_SFT_ROOT`=/dev/shm/ft1015, `sft.json` digest) | `kvt/sft_small.py` | 0c7b31d, c7930ec |
+| eval arm `A@sft:<name>-ep<e>` (results keyed by `sft_digest`), `kvt.reason --seeds 1 2 3 4` (models loaded once) | `kvt/reason.py` | 0c7b31d |
+| CV benches `deveval_cv0..3` (held-out folds of the 520-item train+val pool) | `kvt/reason_benches.py` | 0c7b31d |
+| T variants: `DistillStage.trace_target` (model\|gold\|8b_filt), `trace_loss` (kl\|ce), hashed only when set; `TraceCEObjective`, `TraceCE` | `kvt/runconfig.py`, `kvt/distill.py`, `kvt/reason_distill.py`, `kvt/task_stage2.py` | 0c7b31d |
+| CPU tests (27 pass on pod with test_reason_sft_task + test_task_stage2) | `tests/kvt/test_sft1015.py` | |
+| queue worker (one per GPU; takes a job only on a GPU with NO compute process), relaunch helper | `tools/ft1015/worker.sh`, `relaunch_workers.sh` | f9b8b57 |
+| scorer loop (claims lines of `/root/ft1015/q/toscore.txt` under flock; one loop per harness copy) + serialized scorer | `tools/ft1015/scorer_loop.sh`, `score_deveval.sh` | d380a15 |
+| latency (TTFT per item, batch-1 ms/token grid, batch-16 throughput) | `tools/ft1015/latency.py` | c7930ec (smoke OK) |
+| analysis: `cv`, `tables` (k-sample paired cluster CIs, NI ±.03, gap closed, latency, plot), `files` | `tools/ft1015/report.py` | e1bfe10, d35c232 |
+| queue-line generator: `cv-deveval`, `refit`, `t` (writes sweeps/1015_task_<bench>_<name>.json) | `tools/ft1015/jobs.py` | 4590772 |
+| T configs | `sweeps/1015_task_deveval_{lr1e-4,lr1e-3,gold,ce,filt}.json` = rc-f481b3943fb4, rc-da6d61949738, rc-b1970d8a8f03, rc-80c9f05e79b3, rc-ef9fc0696610 | 6c467af, 328f7d6 |
+
+## Validations done
+- Gold DevEval targets (fenced signature+docstring+reference body): 520/520 through the extractor (AST equal) and 520/520
+  Pass in the harness. 2 docstrings contained a bare ``` line -> dropped in the target.
+- SFT smoke: lr=0 full-FT checkpoint generates token-identical texts to native A (seeds 1, 2) -> save/load exact. LoRA and
+  KD paths run. Full FT on 390 DevEval items x 3 epochs ~ 4 min; a CV job (fit + 3 ckpts x 130 items x 4 seeds) ~16 min.
+- T smoke (gold/ce, gold/kl, model/ce on 4 items): losses decrease; CE metric ok.
+- Harness copies `/dev/shm/deveval_c{1,2,3}` (cp -a of /root/deveval; /dev/shm is NOEXEC so every *.so is symlinked to
+  /root/deveval's): 500/500 identical scores vs the original on an eval file, 519/520 on the gold pool (imapclient
+  `_consume_until_tagged_response` flaked once, passes by hand). Copies share work dir /dev/shm/deveval_work (pass_k
+  RESUMES from logs of the same tag -> delete it before any re-validation).
+
+## Data built
+- 8B k=4 samples (seeds 1-4, 1024 + retry 4096) on deveval_task_train/val: done + scored (8B pass ~32% train, ~15% val).
+- Target files `$KVT_ROOT/reason/deveval_task_{train,val}/targets/{gold,8b_filt}.jsonl`; 8b_filt yield: train 184/454
+  passing (270 shortest-finished fallbacks), val 12/66.
+
+## Results so far
+F1 (full FT, gold) CV, pooled pass@1 over held-out folds x 4 seeds (fold 3 of lr5e-6 not yet scored):
+lr5e-6: ep1 .200, ep2 .210, ep3 .205 (per fold .17/.26/.17-.19). Others pending. Reference to compute: cvA_f* (native A on
+the folds, queued) and the 8B samples on the same items (already scored; seeds 1-4).
+T lr sweep (val trace KL at the early-stopping best): lr1e-3 .0677 (stopped step 75); lr1e-4 .0667 at step 140 (run
+finished fitting; eval running); lr3e-4 = the 1013 map rc-90962817986b (read `distill_es_curve` from its mapper metadata).
+
+## Queue (/root/ft1015/q; only writer = this session; never reuse a job id; check done/ + run/ markers)
+- done: dv8b_* (8), dv_f1_lr5e-06_f*, dv_f1_lr1e-05_f*, lat_smoke
+- running: t_deveval_gold, t_deveval_lr1e-3, t_deveval_lr1e-4 (fit + k=4 test eval each)
+- queued in order: tval_{f481b3943fb4,da6d61949738,90962817986b} (T val pass@1, 66 x 4), cvA_f0..3, t_deveval_ce,
+  lat_deveval (native 1.7B/4B/8B + transfer rc-9096 on the 500 eval items), t_deveval_filt, dv_f1_lr2e-05_f*, dv_f2_*
+  (8), dv_fkd_* (12), dv_ABT_s1..4 (A, B, T at seeds 1-4), dv_4B_s1..4.
+- workers: `bash /opt/kv_cache/tools/ft1015/worker.sh <G>` x4 (gate: GPU with no compute process; GPU 2 = why diagnostic).
+  scorer loops: 4 (HARNESS=/root/deveval + 3 copies). Logs: /root/ft1015/logs/<job id>.log, worker<G>.log, scorer.log.
+
+## NOT yet queued (next steps)
+1. After CV is scored: `python tools/ft1015/report.py cv --family dv_f1 --lrs 5e-06 1e-05 2e-05` (also dv_f2 with
+   `--lrs 0.0001 0.0003`, dv_fkd) -> selected (lr, epoch) per family = max pooled CV score.
+2. Refits (`python tools/ft1015/jobs.py refit --bench deveval --family dv_f1 --target gold --mode full --lr <lr>
+   --epochs 1 2 3 --seeds 0 1 2`, KD: `--family dv_fkd --target 8b_s0 --extra --kd`; F2: `--mode lora`; F3: `--family dv_f3
+   --target 8b_filt` at F1's lr; oracle: seed-0 refits of EVERY lr of F1 and F-KD, all 3 epochs evaluated; 4B FT:
+   `--base 4B` winner recipe seed 0) -> append to any.txt (they announce themselves to toscore.txt).
+   NB refit evals all listed epochs on the 500 test items with seeds 1-4; keep checkpoints until done, then copy only the
+   selected final models to /workspace/lambda_OT/kvt/sft1015/ once.
+3. T: select lr by val KL (es best); report val pass@1 (tval_* jobs) next to it. Then 2 extra seeds of the selected lr
+   (`jobs.py t --variants '[{"name":"s1","lr":...,"seed":1},{"name":"s2",...,"seed":2}]'`; generate ON THE POD, scp the
+   JSON back, commit, delete on pod, pull). If the selected lr != 3e-4, refit T-gold / T-ce / T-filt at it.
+4. Latency: lat_deveval queued. TTFT of F/LoRA arms = native:1.7B; 4B = native:4B; T* = transfer kind.
+5. `report.py tables spec.json --md ... --plot plots/1015_finetune_vs_transfer_deveval.png` with a spec listing arms
+   (fits = arm labels per pair; LoRA r3/r32 = seed 0 only, H100, labelled), ni_pairs [[F-KD,T],[F1,T-ce],[F2,T-ce],
+   [F3,T-filt]], then write + commit the DevEval section, message the coordinator, then QMSum.
+
+## Gotchas
+- Scoring is the bottleneck (items of one repo run sequentially; CV folds have 4-11 repos): ~20 min per CV job per
+  harness -> 4 loops. One scorer per harness copy (flock), never two on the same Source_Code.
+- `KVT_DEVEVAL_ROOT=/root/deveval_work/logs_local` (local; set in score_deveval.sh). Never poll /workspace in loops; never
+  `pgrep -f`/`pkill -f` inside an ssh command line (script files only). /root has ~8 GB free; checkpoints on /dev/shm.
+- Another agent's queue (/root/dcq/ov/worker.sh) and the why diagnostic (/root/why_long) also run on this pod.
+- The k=4 protocol = sampling seeds 1-4 for every arm (seed-0 rows of A/B/T are the old H100/H200 single samples; not
+  mixed in).
+
+## Update 2026-10-16 ~04:50 UTC (pod being replaced; FREEZE on the old pod)
+- Decisions (coordinator): F2 CV dropped (F2 reported from eval refits only, "best on eval (oracle)"); CV k = 2 (seeds 1-2;
+  selection only); eval scoring order = seeds 1-2 of epochs 2-3, then epoch 1, then seeds 3-4 (scorer_loop.sh 0dec5dd,
+  committed, NOT yet pulled on the pod); latency parked (GPUs throttled); 4B parked (/root/ft1015/q/parked.txt).
+- T lr selected = 3e-4 (val KL .0635 vs 1e-4 .0654 at cap, 1e-3 .0677); T seeds 1/2 = rc-9ff36148914d / rc-ce2610f0279e
+  (queued). T val pass@1 jobs tval_* queued.
+- Done on the old pod: dv8b_* (8B k=4 train/val, scored), F1 CV lr5e-6 + lr1e-5 (generated; lr5e-6 folds 0-2 scored
+  .200/.210/.205 by epoch over 3 folds), T lr1e-4 / lr1e-3 / T-gold fits + k=4 eval generation (partly scored), dv_ABT_s1..4
+  (A/B/T k=4 generated; scoring in progress), F-KD refits lr5e-6/1e-5/2e-5 running at the freeze.
+- Incidents: /root disk filled by a completion's recursive /tmp/tmpXXXX/subfolder (watchdog tools/ft1015/tmp_watchdog.sh);
+  score_deveval.sh was truncated 03:17-03:42 (fixed; failed units re-queued); scoring CPU-capped ~8k completions/h.
+
+## Restore checklist (new pod)
+Persisting already (on /workspace, written by kvt.reason / scorers): every result .jsonl + .scores.jsonl under
+$KVT_ROOT/reason/{deveval,deveval_cv*,deveval_task_*}/, target files (deveval_task_*/targets/{gold,8b_filt}.jsonl), mapper
+store (T variants, under $KVT_MAPPER_ROOT/1.7B-to-8B), run-config registry.
+Lost unless copied (local / RAM): (1) /root/ft1015/q/{any.txt,parked.txt,toscore.txt,scored.txt,claimed.txt,done/,
+run/,relaunch.log} + /root/ft1015/logs (small, < 50 MB); (2) /dev/shm/ft1015/<name>-ep*/ SFT checkpoints (3.4 GB each,
+model.safetensors + sft.json; the sft.json records alone are needed so A@sft results keep their digest -- copy every
+sft.json, and the model.safetensors only of checkpoints still to be evaluated or selected); (3) harness copies
+/dev/shm/deveval_c* (do NOT copy: rebuild with tools/ft1015/make_harness_copy.sh from /root/deveval, then validate).
+On the new pod: setup_pod.sh (models incl. 1.7B/4B/8B in /dev/shm), DevEval harness (tools/deveval_harness.sh ->
+/root/deveval, /root/deveval-venv; constraints from $HF_HOME/kvt-raw/deveval), copy back queue state, KVT_SFT_ROOT
+records, pull lily, relaunch workers (tools/ft1015/worker.sh <G>) + tmp watchdog + scorer loops
+(tools/ft1015/restart_scorers.sh <harnesses>). Jobs that were running at the freeze (run/ markers) must be re-run
+under NEW ids (their outputs may be partial: kvt.reason resumes appends per item; sft_small refuses existing
+checkpoint dirs -> new --out names).
+
+## NEW POD (2026-10-16 05:00 UTC): root@103.196.86.10 -p 25129 (2x H200, 192 cores); old pod retired
+- Env /root/kvenv-gpu.sh (+ KVT_SFT_ROOT=/root/sftroot/ft1015, KVT_DEVEVAL_SCORER_VERSION=deveval-score-v1-pod2).
+  ALL 1015 DevEval scores are re-scored on this pod under v1-pod2 (old-pod scores were biased low by CPU load: T lr1e-4
+  s2 140 -> 149 passes). Old v1 rows stay on disk, unread.
+- Harness: /root/deveval restored from backup, 1,021 Source_Code files differing from the pinned HF tarball restored to
+  pristine (leftover completions); validated: gold pool 520/520, eval check 112/112 identical. Copies /root/deveval_c1..c3
+  (plain cp -a on /, exec ok) validated identical under load (TimeOut 2-3/500). Scorer loops: 4 (one per harness).
+- Queue: interrupted F-KD refits re-queued as dv_fkd_lr*_s0r; F2 CV + duplicate t_deveval_seed1/2 parked; CV at k=2
+  (--seeds 1 2) moved to the END with cvA / tval (run only if time). Checkpoints in /root/sftroot/ft1015.
+- F1-aug (round-1 decision 1): kvt/deveval_aug.py; gate (a) 520/520 official prompts regenerated exactly; gate (b)
+  3,632 synthetic items (32 train repos, round robin, max 231/repo; 9,388 candidates, 271 too long, 5 extractor fails
+  dropped) all pass the extractor check; file /root/ft1015/aug/deveval_aug_v1.jsonl. Gate (c) GPU smoke queued
+  (aug_smoke). F1-aug run: after F1's oracle lr is known (spec labels "F1-aug lr? ep*" -> fill in).
+- report.py: oracle row per family, TimeOut per arm, H1 / H3 strata (spec tools/ft1015/spec_deveval_eval.json).
+
+## 2026-10-16 ~09:00 UTC: DevEval section committed (see git log: reports/1015_finetune_vs_transfer.md)
+Oracle rows vs T: F-KD .259 (-.047), F1 .258 (-.048), F1-aug .260 (-.046); T .306, A .251, B .390. D1/D2 in report.
+Pending DevEval: T s1 (rc-9ff36148914d), T-filt (rc-ef9fc0696610), F3 lr5e-6, k=4 follow-ups (fu_*), TimeOut re-test
+(tools/ft1015/rescore_timeouts.py on every 1015 result file at low load), then regenerate tables with report.py and
+update the section. CV / cvA / tval dropped. Next: QMSum (design in coordinator message: A/B/T k=4, F-KD lr1e-5 and F1
+lr5e-6 on 1,280 train, epoch by val key-fact recall k=2, interaction test vs DevEval).
+- Restore checklist addition: pip install rouge-score==0.1.2 (+ nltk) into /opt/kv-venv for tools/qmsum_score.py (ROUGE-L).
+
+## 2026-10-16 ~11:25 UTC: BOTH sections final (commit 3700b41a)
+- DevEval (k=4 after TimeOut re-test): A .251, B .391, T .307; FT oracles F-KD .259 / F1 .256 / F1-aug .254 / F3 .267
+  (k=2) -> all transfer better (CIs < 0); paired F1 vs T-ce -.029 [-.053, -.004]; F3 vs T-filt -.045.
+- QMSum (k=4): A .329, B .394, T .332, F-KD ep1 (val-selected) .350 (+.019 vs T [+.000, +.039]), F1 ep3 .302.
+  Interaction Δ_DevEval − Δ_QMSum = +.066 [+.031, +.100] -> SUPPORTED. QMSum D1: T KL .559 vs F-KD .653 (1.17x;
+  DevEval 2.9x). Span diagnostic (238 specific queries, relevant turns only): B−A +.048, T−A −.024, GC −51% -> (b).
+- Selected models copied once (single writer) to /workspace/lambda_OT/kvt/sft1015/ (+ all_sft_records.tar).
+- Pod GPUs idle; workers / scorer loops / judge loop / tmp watchdog still running on 103.196.86.10:25129.
+- Not done: latency, 4B, repo-CV, F2, extra T seed, forgetting check.
+
+## 2026-10-16 ~16:30 UTC: standardised FT recipes + plot (builder session; coordinator amendments)
+Plan (coordinator, amended): DevEval repo-CV (4 folds over the 520 pool, k = 1 seed 1, lr {5e-6,1e-5,2e-5} x ep {1,2,3},
+argmax pooled pass@1, ties -> lower lr then earlier epoch) for F1 (gold CE) and F-KD = **fkdf** (CE + KL(8B) on the 8B's
+FINISHED responses only: `sft_small train --kd --finished-only`; DevEval 442/454 train, folds filtered the same way;
+QMSum 1280/1280). Final FT ids = the map's train ids minus unfinished 8B responses (verified: F1/QMSum records == map ids).
+- Code: 247b023 (--finished-only, jobs.py cv-deveval --lrs/--seeds/--id-prefix/--native), 8fb49cc / 4e17584 (8b_think
+  targets with gen_ids, thinking-on prompts, chunked CE/KL > 4,096 rows, teacher memo of HIDDEN states, eval-loss
+  --trace-tokens; kvt.reason KVT_REASON_SAVE_IDS=1), 5de51e4 (plot: A + FT bars replace LoRA, reason_ci kind "ft" / cfg
+  "sft:<name>"), a72393e (plot validator, report.py val thinking-on + strict ties). GPU check: old vs new code, lr 0,
+  DevEval fold-0 24 items KD: CE/KL identical to 6 decimals every step, grad norm within 0.1%; chunked (128 rows) same.
+  Memory: longbench2 longest item 31.8k prompt + 8,192 answer with KD: peak 107.7 GB.
+- Queue: CV jobs cv1_dv_{fkdf,f1}_lr*_f* + cv1_cvA_f* in any.txt (F1 lr5e-6 / 1e-5 CV generations reused, seed 1).
+  Pod helper scripts in /root/ft1015/scripts (qprepend.sh / qfront.sh edit any.txt under claim.lock). Builder 2 appends
+  bcb_* / math_* jobs to the same any.txt (under claim.lock); its pilots go to the front.
+- **INCIDENT (scoring):** /root/deveval_work/score on this pod held 3,044 pass_k logs restored from the OLD loaded pod;
+  run_pass_k resumes from a log with the same tag (path+repo+completions, no scorer version) -> 1,792 (file, repo) units
+  "re-scored" under v1-pod2 were old-pod results (incl. plot seed-0 files, A/B/T eval files, F1 CV, 8B task samples).
+  Fix: tag now includes the scorer version (07a87c6 + CPU test); old logs archived; user decision: ONE clean rescore
+  under **deveval-score-v2-clean** (kvenv-gpu.sh switched 16:23 UTC; fresh /root/deveval_work/{score,rescore}; old
+  scorer queue state archived as *.v1pod2.<ts>.txt; 4 loops x 12 workers fixed; TimeOut re-test applied uniformly at the
+  end). Now only CV lines are scored; every other DevEval file waits for the final clean pass. Report reads v2-clean only.
