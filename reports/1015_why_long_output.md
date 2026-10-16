@@ -1360,7 +1360,7 @@ lr 1e-5 (`rc-f538337203bf`, running) rather than 1e-4 (which diverged in the smo
 * **Arm G2n8-q38** (user decision; replaces the Gemini / DeepSeek-R1 / DeepSeek-v4-pro variants, of which only R1 had
   started: 42 rows, $0.26, unused): identical to G2n8 (same ν 8 generic-mix base, the exact 1,380 generic-selfstudy v1
   prompts / order / split, rank 16, lr, early stop, seed 0) except **the author of the stage-2 responses**. They come
-  from **qwen/qwen3.8-2.4t-a95b** (Qwen3.8 2.4T-A95B, open weights) via OpenRouter instead of 8B. Thinking-on rows carry R1's
+  from **qwen/qwen3.8-2.4t-a95b** (Qwen3.8 2.4T-A95B, open weights) via OpenRouter instead of 8B. Thinking-on rows carry Qwen3.8's
   raw chain of thought, rendered `<think>\n{reasoning}\n</think>\n\n{answer}`; thinking-off rows carry a no-reasoning
   answer after the empty think block. The same ≤ 4,096-token cap rule as G2n8. 8B stays the teacher (KL of 8B on its own
   cache vs the mapped cache over the Qwen3.8 tokens). Declared coupling: continuation_source policy → next (fixed corpus).
@@ -1397,3 +1397,36 @@ better-regularised choice, and capacity in the correction is not the bottleneck 
   (2× the seed gap: marginal).
 * The canonical recipe reproduces across fit seeds. The selection of G2n8 by long-val stands. The generic drift metric
   cannot separate arms at this n.
+
+### 10.11 Does supervision length matter? G2n8-sup1k (supervised turn capped at 1,024 instead of 4,096)
+
+* **Arm** `rc-8660e1807241`: G2n8 with `learned.continuation` 4096 → 1024 (declared coupling: `learned.context_len`
+  12288 → 9216, so the prompt cap stays 8,192). It reuses **G2n8's exact cached 8B turns**, each cut to its first
+  1,024 tokens (`tools/truncate_policy_store.py`: same rows / order / split / prefixes / sampling, recomputed stop
+  stats). There is no new generation. Early stop at step 205 (best held-out .1037 @185, on its own 1k targets, so not
+  comparable to G2n8's .1004). Fit time 41 min.
+* **What the cap changes (part of the knob, stated plainly):** supervised tokens 2.69M → 1.18M (43.9%). The cap cuts
+  59% of training turns: puzzle 100%, chat 96%, code 67%, dialogue 20%, web 11%. So the **family mix shifts** as well
+  (share of supervised tokens: puzzle 37.5 → 23.9%, chat 32.0 → 23.7%, code 15.9 → 21.3%, dialogue 7.3 → 15.6%,
+  web 7.2 → 15.5%). Thinking-on turns become almost all reasoning prefixes (539 of 552 capped).
+
+| readout | G2n8 | **G2n8-sup1k** | sup1k − G2n8 (paired) | sup1k − 1.7B | seed gap (§10.10) |
+|---|---|---|---|---|---|
+| long-val TF KL (100 rows, 8B's untruncated answers) | .0970 | **.0936** | **−.0034 ± .0009 SE** (better, 3.8 SE) | — | .0006 |
+| long-val by length 0–1k / 1–2k / 2–4k / 4k+ | .1047 / .0237 / .0118 / .0073 | .1008 / .0229 / .0118 / .0080 | gain in 0–1k, 4k+ slightly worse | — | — |
+| long-val thinking on / off | .016 / .151 | .0159 / .1454 | gain is in thinking-off rows | — | — |
+| DevEval 500 pass@1 | .324 | **.336** | +.012 [−.018, +.039] (tie) | **+.062 [+.019, +.097]** | — |
+| ZebraLogic eval 200 | .510 | .500 | −.010 [−.070, +.045] (tie) | −.095 [−.165, −.030] | — |
+| ZebraLogic fresh 274 | .547 | .540 | −.007 [−.062, +.044] (tie) | −.069 [−.131, −.011] | — |
+| TF F ZebraLogic-50 / DevEval-100 | .141 / .139 | .139 / .141 | −.002 / +.002 (tie) | — | ≤ .004 |
+| ZebraLogic 8k drift, 1–2k / 4–8k | 2.20 / 2.60 | 2.04 / 2.21 | −.16 / −.39 (within seed noise at n 50) | — | .26 / .13 |
+| ZebraLogic first-50 accuracy | .48 | .50 | +.02 | — | .06 |
+
+* **Verdict:** supervising only the first 1,024 tokens of each answer is **at least as good**: long-val is slightly
+  better (beyond seed noise), and DevEval and ZebraLogic tie G2n8. Against 1.7B, ZebraLogic fresh moves from a
+  borderline tie (G2n8 −.062 [−.128, +.007]) to a narrow loss (−.069 [−.131, −.011]); the sup1k − G2n8 difference itself
+  is −.007, so this is the same result on either side of the CI edge, not a change. **Long supervised answers are not
+  what makes the map work on long outputs.** The long-val gain comes from the short / thinking-off rows, which have a
+  larger share of the supervision under the cap, so it may be a mix effect rather than a length effect (not separated).
+  Supervision past 1k tokens buys nothing measurable here, and a 1k cap cuts stage-2 supervised tokens to 44%
+  (rollouts could also stop at 1k). The canonical recipe is not changed by this (one arm, one seed).
