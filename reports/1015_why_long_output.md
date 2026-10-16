@@ -852,3 +852,7 @@ End to end (1.7B prefill 12.0 + map) vs 8B prefill 37.3: k2 14.1 ms (2.6× faste
 selection). It ties the DevEval-specific task map, which itself only ties 1.7B. It uses no DevEval data: broad
 generic base data (permissive GitHub Python, DevEval repos excluded and 13-gram decontaminated, plus web, dialogue,
 puzzles and chat), 8 source layers per target layer, and rc-3ba4's AM-chat stage 2 at the converged budget.
+* **Pending before this is headlined: the contamination check** of G1n8's training data against DevEval's eval repos
+  (repo names; exact files; 13-gram / 50-char coverage of eval contexts by the pool's code docs and by rc-3ba4's AM-chat
+  stage-2 rows, which were never decontaminated against DevEval; FineWeb boilerplate reference). If the overlap is
+  non-trivial, the base is refit without the responsible docs and DevEval re-run.
