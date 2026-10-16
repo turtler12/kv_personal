@@ -405,7 +405,9 @@ def train(a: argparse.Namespace) -> int:
             raise SystemExit("--aug: target gold, no --fold")
         aug_items, aug_rows = load_aug(a.aug)
         items = items + aug_items
-    if a.smoke_items:
+    if a.smoke_longest:  # dev smoke: the N items with the longest contexts (memory check)
+        items = sorted(items, key=lambda it: -len(it.context))[:a.smoke_items or 1]
+    elif a.smoke_items:
         items = items[:a.smoke_items] if not a.aug else items[:a.smoke_items // 2] + items[-(a.smoke_items // 2):]
     data = examples(tok, a.bench, a.target, items, aug_rows)
     n = len(data)
@@ -521,6 +523,7 @@ def train(a: argparse.Namespace) -> int:
                "task_digest": task_digest(a.bench), "git_commit": _git_commit(),
                "gpu": torch.cuda.get_device_name(dev), "train_s": time.time() - t_train,
                "peak_gpu_gb": torch.cuda.max_memory_allocated(dev) / 1e9, "smoke_items": a.smoke_items,
+               "smoke_longest": bool(a.smoke_longest), "max_item_tokens": max(len(d[1]) for d in data),
                "log": log}
         model.eval()
         save_checkpoint(model, f"{a.out}-ep{epoch}", rec, lora, scale)
@@ -675,6 +678,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--out", required=True)
     r.add_argument("--device", default="cuda:0")
     r.add_argument("--smoke-items", type=int, default=None)
+    r.add_argument("--smoke-longest", action="store_true", help="smoke on the --smoke-items longest items")
     r.add_argument("--aug", default=None, help="synthetic items jsonl (kvt/deveval_aug.py build), appended to train")
     a = ap.parse_args(argv)
     if a.cmd == "targets":
