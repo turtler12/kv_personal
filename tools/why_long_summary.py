@@ -63,8 +63,8 @@ _CMAP: dict[str, dict[str, str]] = {}
 
 
 def cluster_map(bench: str) -> dict[str, str]:
-    """item id -> bootstrap cluster: DevEval = repository (project_path), QMSum = meeting (doc_id), QuALITY = document,
-    ZebraLogic = the puzzle (item)."""
+    """item id -> bootstrap cluster: DevEval = repository (project_path), QMSum = meeting, ZebraLogic = puzzle (the
+    id before '#': several questions per puzzle), QuALITY = article (context)."""
     if bench not in _CMAP:
         import hashlib
 
@@ -74,9 +74,13 @@ def cluster_map(bench: str) -> dict[str, str]:
         src = "quality_d50q10_think" if bench == "quality_short" else bench
         out = {}
         for it in R.REASON_BENCHES[src].load():
-            m = it.meta
-            key = m.get("project_path") if bench == "deveval" else m.get("doc_id")
-            out[it.id] = str(key) if key else hashlib.sha1(it.context.encode()).hexdigest()
+            if bench == "deveval":
+                key = it.meta["project_path"]  # repository
+            elif bench in ("zebralogic", "qmsum"):
+                key = it.id.split("#")[0]  # puzzle (several questions per puzzle) / meeting
+            else:
+                key = hashlib.sha1(it.context.encode()).hexdigest()  # QuALITY article
+            out[it.id] = str(key)
         _CMAP[bench] = out
     return _CMAP[bench]
 
@@ -421,7 +425,7 @@ def reanchor_summary(bench: str) -> dict[str, Any]:
             g = {i: by[(i, point)] for i in ids}
             nat = np.array([g[i]["native"]["correct"] for i in ids], float)
             mp = np.array([g[i]["mapped"]["correct"] for i in ids], float)
-            W = _weights(ids)
+            W = _weights([cluster_map(bench)[i] for i in ids])
             r = {"n": len(ids),
                  "native_cache_solved": boot_stat(lambda w: float((w * nat).sum() / w.sum()), W, len(ids)),
                  "mapped_cache_solved": boot_stat(lambda w: float((w * mp).sum() / w.sum()), W, len(ids)),
@@ -488,7 +492,7 @@ def swap_summary(bench: str) -> dict[str, Any]:
     ids = sorted(set.intersection(*[set(v) for v in res.values()])) if res else []
     if not ids:
         return {}
-    W = _weights(ids)
+    W = _weights([cluster_map(bench)[i] for i in ids])
     out: dict[str, Any] = {"n": len(ids), "generic": info["generic"]}
     base = np.array([res["KgVg"][i]["correct"] for i in ids], float) if "KgVg" in res else None
     for cond, rows in res.items():
