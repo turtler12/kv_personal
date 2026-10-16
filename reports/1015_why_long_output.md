@@ -805,3 +805,19 @@ eval contexts' distribution, not data volume or linear capacity (beyond ν 8).**
 DevEval / −.13 ZebraLogic F per decade) does not reach the in-sample level within any feasible data budget. Belief
 change on the user's hypothesis: a larger linear map helps up to ν ≈ 8 (and that gain is real, cheap and kept by stage
 2, §9.9). Beyond that, more generic data buys little; the ν 28 rung pays only with ≫ 65M tokens.
+
+**G1n8 full ZebraLogic 200 (eval protocol, paired puzzle-clustered CIs):**
+
+| arm | accuracy | correct / wrong / out-of-budget | Δ vs 1.7B | Δ vs rc-3ba4 | late own/TF (n 200) | F proxy |
+|---|---|---|---|---|---|---|
+| 8B native | .790 | 158/1/41 | +.195 [.130, .260] | | | |
+| 1.7B native | .595 [.530, .670] | 119/6/75 | — | +.200 | | |
+| task map (per bench) | .790 | 158/3/39 | +.195 | +.395 | 1.07 [.98, 1.17] | .046 |
+| M3a task base alone | .605 | 121/1/73 | +.010 [−.050, .070] | +.210 | 3.40 | .104 |
+| rc-3ba4 (old best generic) | .395 [.325, .465] | 79/4/114 | −.200 [−.280, −.135] | — | 2.48 [2.21, 2.79] | .225 |
+| **G1n8 (new best generic, ν 8)** | **.425 [.355, .490]** | 85/2/113 | **−.170 [−.255, −.095]** | +.030 [−.045, .095] | **2.75 [2.43, 3.14]** | .154 |
+
+**Verdict (ZebraLogic): G1n8 does NOT beat 1.7B** (−.17, CI excludes 0). It ties rc-3ba4 although its teacher-forced
+loss is a third lower. The failures are out-of-budget rambles (113/200) with unchanged exposure amplification (2.75).
+On long reasoning outputs the generic map's remaining problem is the drift, which a better per-token read did not fix
+(F .225 → .154, accuracy +.03). M3a at F .10 reaches .605 because its read is in-domain; G1n8 at F .15 does not.
