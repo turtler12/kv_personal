@@ -305,14 +305,16 @@ def stage(args: argparse.Namespace) -> None:
     # eval result files: 8B native (both stores have the shared native set; take the shared store's) + mapped arms
     index = {}
     for bench in ONPOLICY_BENCHES:
-        want = {"B": None, **{rc: maps[rc]["digest"] for rc in maps_for(bench).values()}}
+        want = {"B": None, "A": None, **{rc: maps[rc]["digest"] for rc in maps_for(bench).values()}}
         for label, digest in want.items():
+            if (OUT / "results" / bench / f"{label}.first.jsonl").exists():
+                continue
             found = []
             for st, root in STORES.items():
-                if label == "B":
+                if label in ("B", "A"):
                     if st != "shared":
                         continue
-                    d = root / "reason" / bench / "native" / DECODE
+                    d = root / "reason" / bench / "native" / (DECODE if label == "B" else PREFILL)
                     cands = sorted(d.glob("full-*.jsonl")) if d.exists() else []
                 else:
                     d = root / "reason" / bench / f"{PREFILL}-to-{DECODE}"
@@ -327,6 +329,11 @@ def stage(args: argparse.Namespace) -> None:
                     found.append((st, p, s))
             firsts = [f for f in found if "retry_of_max_new" not in f[2]]
             retries = [f for f in found if "retry_of_max_new" in f[2]]
+            if label == "A" and not firsts:
+                print(f"[stage] {bench} A: no 1.7B native results, skipped", flush=True)
+                continue
+            if label in ("A", "B") and len(firsts) > 1:  # several native sets: the one at the eval's first budget
+                firsts = [f for f in firsts if f[2].get("max_new") == min(x[2].get("max_new", 0) for x in firsts)]
             if len(firsts) != 1 or len(retries) > 1:
                 raise ValueError(f"{bench} {label}: expected 1 first-pass (+<=1 retry) file, got "
                                  f"{[str(f[1]) for f in found]}")
@@ -344,7 +351,11 @@ def stage(args: argparse.Namespace) -> None:
                 entry[kind] = {"src": str(p), "store": st, "settings": s}
             index.setdefault(bench, {})[label] = entry
             print(f"[stage] {bench} {label}: {[(k, v['src']) for k, v in entry.items()]}", flush=True)
-    (OUT / "results" / "index.json").write_text(json.dumps(index, indent=1))
+    ip = OUT / "results" / "index.json"
+    old_index = json.loads(ip.read_text()) if ip.exists() else {}
+    for b_, v in index.items():
+        old_index.setdefault(b_, {}).update(v)
+    ip.write_text(json.dumps(old_index, indent=1))
 
 
 def load_maps(device: str, rcs: list[str]) -> dict[str, Any]:
@@ -840,14 +851,17 @@ def onpolicy(args: argparse.Namespace) -> None:
     b = R.REASON_BENCHES[args.bench]
     items = R.REASON_BENCHES[args.bench].load()
     by_id = {it.id: it for it in items}
-    labels = {"B": None, **maps_for(args.bench)}
+    labels = {"B": None, "A": None, **maps_for(args.bench)}
     if args.labels:
         labels = {k: v for k, v in labels.items() if k in args.labels}
     arts = load_maps(args.device, sorted({rc for rc in labels.values() if rc}))
     for lab, rc in labels.items():
         od = OUT / "onpolicy" / args.bench / lab
         od.mkdir(parents=True, exist_ok=True)
-        rows = eval_rows(args.bench, "B" if rc is None else rc, by_id)
+        if rc is None and not (OUT / "results" / args.bench / f"{lab}.first.jsonl").exists():
+            print(f"[onpolicy] {args.bench} {lab}: no staged result file, skipped", flush=True)
+            continue
+        rows = eval_rows(args.bench, lab if rc is None else rc, by_id)
         order = [it for it in items if it.id in rows][:args.n] if args.n else [it for it in items if it.id in rows]
         if args.smoke:
             order = order[:args.smoke]
@@ -1138,6 +1152,210 @@ def swap(args: argparse.Namespace) -> None:
               f"{ {o: sum(r['outcome'] == o for r in merged.values()) for o in R.OUTCOMES} }", flush=True)
 
 
+# ============================================================================================ P1: teacher-forced controls
+TF2_HYB = {"KgVn": ("gen", "native"), "KnVg": ("native", "gen"), "KtVg": ("task", "gen"), "KgVt": ("gen", "task")}
+TF2_PERT = ("Kres", "Vres", "Kiso", "Viso", "Kiso@V", "Viso@K", "KViso")
+
+
+def sampler_hazard(t_logp: Any, s_logits: Any, sampling: dict) -> tuple[Any, Any]:
+    """Per row: probability that the arm's eval SAMPLER (temperature / top-k / top-p, as kvt.reason._pick) emits a
+    token native 8B gives p < .01 (h_tf), and the arm's T=1 probability mass on such tokens (tail1)."""
+    import torch
+
+    low = t_logp.exp() < 0.01
+    top = torch.topk(s_logits.float() / sampling["temperature"], sampling["top_k"], dim=-1)
+    probs = torch.softmax(top.values, dim=-1)
+    probs = probs * (torch.cumsum(probs, dim=-1) - probs < sampling["top_p"])
+    probs = probs / probs.sum(-1, keepdim=True)
+    h = (probs * low.gather(-1, top.indices).float()).sum(-1)
+    tail1 = (torch.softmax(s_logits.float(), dim=-1) * low.float()).sum(-1)
+    return h, tail1
+
+
+def ctx_out(p: Any, V: Any, split: int) -> Any:
+    """Context-renormalised attention output sum_ctx p v / sum_ctx p, per head, flattened [n, Hq*d]."""
+    import torch
+
+    n, hq, _ = p.shape
+    hk = V.shape[0]
+    pc = p[..., :split]
+    pc = pc / pc.sum(-1, keepdim=True).clamp_min(1e-30)
+    return torch.einsum("nkgt,ktd->nkgd", pc.reshape(n, hk, hq // hk, split), V[:, :split].float()).reshape(n, -1)
+
+
+def iso_block(qn: Any, nK: Any, nV: Any, aK: Any, aV: Any, qpos: Any, split: int) -> dict[str, Any]:
+    """Native queries on [arm context K/V ; native tail K/V] vs native: full and context-renormalised output error, JS,
+    attention-logit error, context mass (chunked over queries)."""
+    import torch
+
+    iK = torch.cat([aK, nK[:, split:]], dim=1)
+    iV = torch.cat([aV, nV[:, split:]], dim=1)
+    dK = aK - nK[:, :split]
+    acc: dict[str, list] = {}
+    for s in range(0, len(qpos), 128):
+        e = min(len(qpos), s + 128)
+        pn, on = attend(qn[s:e], nK, nV, qpos[s:e])
+        pi, oi = attend(qn[s:e], iK, iV, qpos[s:e])
+        r = compare_attn(pn, on, pi, oi, split)
+        cn, ci = ctx_out(pn, nV, split), ctx_out(pi, iV, split)
+        r["ctx_err"] = (ci - cn).norm(dim=-1) / cn.norm(dim=-1).clamp_min(1e-30)
+        r.update(logit_error(qn[s:e], dK, pn, split))
+        for k, v in r.items():
+            acc.setdefault(k, []).append(v)
+        del pn, on, pi, oi
+    return {k: torch.cat(v) for k, v in acc.items()}
+
+
+def perturbed(m: Models, nat: list, gen: list, split: int, kind: str, seed: int) -> list:
+    """Native context cache with a matched-magnitude perturbation (per layer and KV head; position 0 = the attention
+    sink keeps the generic map's own residual). Keys are perturbed RoPE-free (8B RoPE stripped, perturbed, re-applied).
+    Kres / Vres: the generic map's residual (mapped - native) token-shuffled within the context (its covariance, no
+    alignment). Kiso / Viso: isotropic Gaussian noise with the residual's Frobenius norm. Kiso@V: key noise at the VALUES'
+    relative error (||dV|| / ||V||) x ||K||; Viso@K: value noise at the keys' relative error. KViso: Kiso + Viso."""
+    import torch
+
+    pos = torch.arange(split, device=m.device)
+    g = torch.Generator(device=m.device).manual_seed(seed)
+    perm = torch.randperm(split - 1, generator=g, device=m.device) + 1
+    out = []
+    for (nk, nv), (gk, gv) in zip(nat, gen):
+        ck, cg = m.trope.strip_keys(nk, pos).float(), m.trope.strip_keys(gk, pos).float()
+        V, GV = nv.float(), gv.float()
+        rk, rv = cg - ck, GV - V
+
+        def iso(x: Any, norm: Any) -> Any:  # per head: noise over tokens 1.. scaled to `norm` [H]
+            z = torch.randn(x[:, :, 1:].shape, generator=g, device=x.device)
+            z = z * (norm / z.square().sum((2, 3)).sqrt().clamp_min(1e-30))[..., None, None]
+            return torch.cat([x[:, :, :1], z], dim=2)
+
+        nrk, nrv = rk[:, :, 1:].square().sum((2, 3)).sqrt(), rv[:, :, 1:].square().sum((2, 3)).sqrt()
+        relk = nrk / ck[:, :, 1:].square().sum((2, 3)).sqrt()
+        relv = nrv / V[:, :, 1:].square().sum((2, 3)).sqrt()
+        dk = torch.zeros_like(ck)
+        dv = torch.zeros_like(V)
+        if kind == "Kres":
+            dk = torch.cat([rk[:, :, :1], rk[:, :, perm]], dim=2)
+        elif kind == "Vres":
+            dv = torch.cat([rv[:, :, :1], rv[:, :, perm]], dim=2)
+        elif kind in ("Kiso", "KViso"):
+            dk = iso(rk, nrk)
+        if kind in ("Viso", "KViso"):
+            dv = iso(rv, nrv)
+        if kind == "Kiso@V":
+            dk = iso(rk, relv * ck[:, :, 1:].square().sum((2, 3)).sqrt())
+        if kind == "Viso@K":
+            dv = iso(rv, relk * V[:, :, 1:].square().sum((2, 3)).sqrt())
+        out.append((m.trope.apply_keys(ck + dk, pos).to(nk.dtype), (V + dv).to(nv.dtype)))
+    return out
+
+
+def tf2_item(m: Models, arts: dict[str, Any], ti: Any, bench: str, j: int, controls: bool) -> dict[str, Any]:
+    """P1 teacher-forced pass: per arm token KL / top-1 / sampler hazard / T=1 tail mass on 8B's own response, and iso
+    attention metrics (incl. the context-renormalised output error) under response AND web queries. Arms: native_split,
+    the 4 maps, 1.7B (logits only); with ``controls``: the hybrid K/V caches and the matched-magnitude perturbations of
+    the native cache (generic = reasoning-chat map)."""
+    import numpy as np
+    import torch
+
+    from kvt import reason as R
+
+    t0 = time.time()
+    dev = m.device
+    ids = list(ti.ids)
+    split, q_len, t_len = ti.split, ti.q_len, ti.t_len
+    cont = len(ids) - split
+    rows = slice(q_len - 1, q_len - 1 + t_len)
+    qpos = torch.arange(split + q_len - 1, split + q_len - 1 + t_len, device=dev)
+    L = SAMPLED_LAYERS
+    sampling = R.SAMPLING if R.REASON_BENCHES[bench].thinking else R.SAMPLING_NOTHINK
+    _, ncache, ncap = run_full(m.B, ids, cont, cap=(L, qpos, 0))
+    logits = m.B(input_ids=torch.tensor([ids], device=dev), use_cache=False, logits_to_keep=cont).logits[0]
+    t_logp = torch.log_softmax(logits[rows].float(), dim=-1)
+    del logits
+    toks = torch.tensor(ids[split + q_len:split + q_len + t_len], device=dev)
+    arr: dict[str, Any] = {}
+    h, tail = sampler_hazard(t_logp, t_logp, sampling)
+    arr["native.h_tf"], arr["native.tail1"] = h, tail
+    qn = {l: queries(m.B.model.layers[l].self_attn, ncap[l]["h"], ncap[l]["cos"], ncap[l]["sin"]) for l in L}
+    del ncap
+    nat_ctx = [(k[:, :, :split], v[:, :, :split]) for k, v in ncache]
+    # web queries (same context prefix; 8B's own plain-text continuation; same seed stream as the tf pass)
+    pre = [(k[:, :, :split - 1], v[:, :, :split - 1]) for k, v in ncache]
+    wtoks = sample_continuation(m, pre, ids[split - 1], split - 1, ti.id, WEB_TOKENS)
+    wpos = torch.arange(split, split + len(wtoks), device=dev)
+    _, wcache, wcap = run_tail(m.B, wtoks, nat_ctx, cap=(L, wpos, split))
+    wq = {l: queries(m.B.model.layers[l].self_attn, wcap[l]["h"], wcap[l]["cos"], wcap[l]["sin"]) for l in L}
+    del pre, wcap
+    prefixes: dict[str, list] = {"native_split": native_prefix(m, ids[:split])}
+    gen_lab, rcs = "reason_nat4k", maps_for(bench)
+    for lab, rc in rcs.items():
+        prefixes[lab] = bridged(m, arts[rc], ids[:split])
+    if controls:
+        src = {"native": nat_ctx, "gen": prefixes[gen_lab], "task": prefixes["task"]}
+        for name, (ks, vs) in TF2_HYB.items():
+            prefixes[name] = [(src[ks][l][0], src[vs][l][1]) for l in range(len(nat_ctx))]
+        for kind in TF2_PERT:
+            prefixes[kind] = perturbed(m, nat_ctx, prefixes[gen_lab], split, kind, seed=j)
+    for lab, pref in prefixes.items():
+        slog, _, _ = run_tail(m.B, ids[split:], pref)
+        sl = slog[rows]
+        del slog
+        for k, v in token_metrics(t_logp, sl, toks).items():
+            arr[f"{lab}.{k}"] = v
+        h, tail = sampler_hazard(t_logp, sl, sampling)
+        arr[f"{lab}.h_tf"], arr[f"{lab}.tail1"] = h, tail
+        del sl
+        if lab == "native_split":
+            continue
+        for li, l in enumerate(L):
+            nK, nV = ncache[l][0][0], ncache[l][1][0]
+            aK, aV = pref[l][0][0], pref[l][1][0]
+            for qname, q, qp, kk, vv in (("resp", qn[l], qpos, nK, nV),
+                                         ("web", wq[l], wpos, wcache[l][0][0], wcache[l][1][0])):
+                r = iso_block(q, kk, vv, aK, aV, qp, split)
+                for k, v in r.items():
+                    arr.setdefault(f"{lab}.{qname}_{k}", torch.zeros(len(L), len(qp), device=dev))[li] = v
+    alog, _, _ = run_full(m.A, ids, cont)
+    for k, v in token_metrics(t_logp, alog[rows], toks).items():
+        arr[f"A.{k}"] = v
+    h, tail = sampler_hazard(t_logp, alog[rows], sampling)
+    arr["A.h_tf"], arr["A.tail1"] = h, tail
+    del alog
+    out = {k: v.detach().float().cpu().numpy() for k, v in arr.items()}
+    out = {k: (v.astype(np.float32) if v.dtype == np.float64 else v) for k, v in out.items()}
+    rec = {"id": ti.id, "split": split, "q_len": q_len, "t_len": t_len, "web_tokens": len(wtoks),
+           "controls": controls, "seconds": round(time.time() - t0, 1)}
+    return {"rec": rec, "arr": out}
+
+
+def tf2(args: argparse.Namespace) -> None:
+    import numpy as np
+    import torch
+
+    m = Models(args.device)
+    rcs = maps_for(args.bench)
+    arts = load_maps(args.device, sorted(set(rcs.values())))
+    items, info = tf_items(m, args.bench, args.n)
+    od = OUT / "tf2" / args.bench
+    od.mkdir(parents=True, exist_ok=True)
+    (od / "info.json").write_text(json.dumps({"info": info, "rcs": rcs, "layers": SAMPLED_LAYERS,
+                                              "controls": args.controls, "generic_for_controls": "reason_nat4k"}))
+    todo = items[:args.smoke] if args.smoke else items
+    for j, (ti, _letters, _it) in enumerate(todo):
+        path = od / f"{j:03d}.npz"
+        if path.exists() and not args.smoke:
+            continue
+        res = tf2_item(m, arts, ti, args.bench, j, args.controls)
+        np.savez_compressed(path, **res["arr"])
+        (od / f"{j:03d}.json").write_text(json.dumps(res["rec"]))
+        a = res["arr"]
+        labs = ["native_split", *rcs] + (list(TF2_HYB) + list(TF2_PERT) if args.controls else []) + ["A"]
+        print(f"[tf2] {args.bench} {j} t {ti.t_len}: " + " ".join(f"{x} {a[f'{x}.kl'].mean():.3f}/h{a[f'{x}.h_tf'].mean():.4f}"
+                                                                for x in labs) +
+              f" | {res['rec']['seconds']}s peak {torch.cuda.max_memory_allocated() / 1e9:.0f} GB", flush=True)
+        torch.cuda.empty_cache()
+
+
 # ============================================================================================ CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1166,6 +1384,12 @@ def main(argv: list[str] | None = None) -> int:
                    help="where to hand over: 'onset' and/or absolute trajectory positions")
     p.add_argument("--slots", type=int, default=32)
     p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("tf2")
+    p.add_argument("--bench", required=True, choices=ONPOLICY_BENCHES)
+    p.add_argument("--n", type=int, default=50)
+    p.add_argument("--controls", action="store_true", help="hybrid K/V caches + matched-magnitude perturbations")
+    p.add_argument("--smoke", type=int, default=0)
+    p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("kvrecon")
     p.add_argument("--benches", nargs="+", default=["zebralogic", "deveval", "qmsum", "quality_d50q10_think"])
     p.add_argument("--n", type=int, default=50)
@@ -1188,6 +1412,8 @@ def main(argv: list[str] | None = None) -> int:
         onpolicy(args)
     elif args.mode == "reanchor":
         reanchor(args)
+    elif args.mode == "tf2":
+        tf2(args)
     elif args.mode == "kvrecon":
         kvrecon(args)
     elif args.mode == "swap":
