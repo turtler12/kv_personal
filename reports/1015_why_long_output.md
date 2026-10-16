@@ -223,9 +223,23 @@ stage 1 (ridge on the eval contexts) is the generic recipe.
   - The generic ridge base alone carries no usable context on ZebraLogic (F ≈ 1, the question-only level). Its
     distillation recovers part of it; a ridge fit on unlabeled in-domain documents recovers almost all of it, with
     no labels, queries or traces.
-  - **This agrees with the K/V reconstruction result** (task base R² .90/.92 ≥ task map .88/.90; generic base
-    .57/.39).
-  - DevEval: *pending* (the `tf --bases` pass is running).
+  - On ZebraLogic **this agrees with the K/V reconstruction result** (task base R² .90/.92 ≥ task map .88/.90;
+    generic base .57/.39).
+  - **DevEval is different** (32 items / 9 repositories; the bases pass covered 32 of the 50 items):
+
+    | DevEval | TF KL | F | KL on context-copy tokens |
+    |---|---|---|---|
+    | generic stage-1 base | .244 [.206, .290] | .89 [.84, .92] | 1.40 |
+    | task stage-1 base | .244 [.197, .292] | .89 [.79, .94] | 1.34 |
+    | old / reasoning-chat generic maps | .125 / .092 | .45 / .34 | .66 / .50 |
+    | task map | .042 [.038, .046] | .15 [.14, .16] | .11 |
+
+    Paired: stage 1 gives .000 [−.006, .011] and stage 2 gives .202 [.157, .245], so stage 1's share is 0.
+
+    On code, the in-domain ridge base reconstructs K/V much better (R² .67/.51 vs .40/.18), yet end-to-end it is
+    exactly as useless as the generic base: both lose ~90% of the context. The whole task gain there comes from the
+    trace-distillation stage. **So the K/V R² result and the KL result agree on ZebraLogic but NOT on DevEval:**
+    reconstruction fidelity is not sufficient, and the "stage-1 domain is the lever" reading holds for ZebraLogic only.
   - Zero-training accuracy of the task base alone (M3a): §7.
 * **Where (layers):** generic V R² is worst in layers 9–17 (.24–.25 on ZebraLogic vs .89 task); the task map lifts every
   band (tables §K/V reconstruction).
