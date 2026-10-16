@@ -55,6 +55,7 @@ def arm_matrix(spec_arm: dict, bench: str, pair: str, seeds: list[int], ids: lis
     sds = spec_arm.get("seeds", seeds)
     sc = np.full((len(fits), len(sds), len(ids)), np.nan)
     gt = np.full_like(sc, np.nan)
+    timeouts = 0
     missing = []
     for fi, f in enumerate(fits):
         for si, s in enumerate(sds):
@@ -64,7 +65,62 @@ def arm_matrix(spec_arm: dict, bench: str, pair: str, seeds: list[int], ids: lis
                 continue
             sc[fi, si] = [rows[i]["score"] for i in ids]
             gt[fi, si] = [rows[i]["gen_tokens"] for i in ids]
-    return {"scores": sc, "gen_tokens": gt, "missing": missing, "seeds": sds}
+            timeouts += sum(rows[i].get("result") == "TimeOut" for i in ids)
+    return {"scores": sc, "gen_tokens": gt, "missing": missing, "seeds": sds, "timeouts": timeouts}
+
+
+def stratum_stat(boot: Any, v: np.ndarray, mask: np.ndarray) -> Any:
+    """Mean of v over the items in mask, with the SAME cluster resamples (W) as every other statistic."""
+    sv = np.bincount(boot.idx, weights=np.where(mask, v, 0.0), minlength=boot.G)
+    sc = np.bincount(boot.idx, weights=mask.astype(float), minlength=boot.G)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        boots = (boot.W @ sv) / (boot.W @ sc)
+        point = sv.sum() / sc.sum() if sc.sum() else float("nan")
+    return boot._stat(point, boots)
+
+
+def interaction_stat(boot: Any, v: np.ndarray, hi: np.ndarray) -> Any:
+    """mean(v | hi) - mean(v | not hi), joint resamples."""
+    def parts(m: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return (np.bincount(boot.idx, weights=np.where(m, v, 0.0), minlength=boot.G),
+                np.bincount(boot.idx, weights=m.astype(float), minlength=boot.G))
+    (s1, c1), (s0, c0) = parts(hi), parts(~hi)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        boots = (boot.W @ s1) / (boot.W @ c1) - (boot.W @ s0) / (boot.W @ c0)
+        point = s1.sum() / c1.sum() - s0.sum() / c0.sum()
+    return boot._stat(point, boots)
+
+
+def out_of_context_share(bench: str, items: list) -> np.ndarray:
+    """Per eval item: share of the reference body's identifiers (Python names, keywords / builtins excluded) that do NOT
+    occur as a name in the shown context (H3). Reference bodies from the pinned Source_Code tar, cached locally."""
+    import builtins
+    import keyword
+    import re
+
+    cache = Path("/root/ft1015/eval_ref_bodies.json")
+    if cache.exists():
+        bodies = json.loads(cache.read_text())
+    else:
+        from kvt.deveval_aug import _rows, source_files
+
+        rows = _rows()
+        files = source_files({rows[it.id]["project_path"] for it in items})
+        bodies = {}
+        for it in items:
+            r = rows[it.id]
+            lines = files[r["completion_path"]].splitlines(keepends=True)
+            s0, e0 = r["body_position"]
+            bodies[it.id] = "".join(lines[s0 - 1:e0])
+        cache.write_text(json.dumps(bodies))
+    skip = set(keyword.kwlist) | set(dir(builtins)) | {"self", "cls"}
+    name = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+    out = []
+    for it in items:
+        ids = {x for x in name.findall(bodies[it.id]) if x not in skip}
+        ctx = set(name.findall(it.context)) | set(name.findall(it.question))
+        out.append(len(ids - ctx) / len(ids) if ids else 0.0)
+    return np.array(out)
 
 
 def stat_str(s: Any, pct: bool = False) -> str:
@@ -112,6 +168,12 @@ def tables(a: argparse.Namespace) -> int:
         complete = not m["missing"]
         per_item = np.nanmean(sc.reshape(-1, len(ids)), axis=0) if np.isfinite(sc).any() else None
         arms[sa["label"]] = {**sa, **m, "complete": complete, "per_item": per_item}
+    for fam, labels in spec.get("families", {}).items():  # oracle row = the best config ON EVAL (labelled)
+        cands = [(float(np.mean(arms[l]["per_item"])), l) for l in labels if l in arms and arms[l]["per_item"] is not None
+                 and np.isfinite(arms[l]["per_item"]).all()]
+        if cands:
+            best = max(cands)[1]
+            arms[f"{fam} (oracle best on eval: {best})"] = {**arms[best], "label": f"{fam} oracle"}
     ref, top, tr = spec.get("ref"), spec.get("top"), spec.get("transfer")
     out_rows = []
     md = [f"### {bench}: score per arm (k = {len(seeds)} samples per item; mean over fits x samples), 95% CIs = "
@@ -169,7 +231,8 @@ def tables(a: argparse.Namespace) -> int:
     # pre-registered non-inferiority: FT arm - transfer arm, margin NI_MARGIN
     ni = []
     for p in spec.get("ni_pairs", []):
-        x, y = arms.get(p[0]), arms.get(p[1])
+        look = lambda k: arms.get(k) or next((v for lab, v in arms.items() if lab.startswith(f"{k} (oracle")), None)  # noqa: E731
+        x, y = look(p[0]), look(p[1])
         if not x or not y or x["per_item"] is None or y["per_item"] is None:
             continue
         if not (np.isfinite(x["per_item"]).all() and np.isfinite(y["per_item"]).all()):
@@ -178,6 +241,33 @@ def tables(a: argparse.Namespace) -> int:
         verdict = ("FT better (CI > 0)" if d.lo > 0 else "FT non-inferior (CI lower bound > −margin)" if d.lo > -NI_MARGIN
                    else "transfer better (CI < 0)" if d.hi < 0 else "inconclusive (CI crosses −margin)")
         ni.append({"ft": p[0], "transfer": p[1], "d": (d.est, d.lo, d.hi), "verdict": verdict})
+    md += ["", "TimeOut rate per arm (share of scored samples whose harness result is TimeOut)", "",
+           "| arm | TimeOut / samples |", "|---|---|"]
+    for label, r in arms.items():
+        if r["per_item"] is not None and np.isfinite(r["per_item"]).all() and "oracle" not in label:
+            n_s = int(np.isfinite(r["scores"]).sum())
+            md.append(f"| {label} | {r['timeouts']} / {n_s} = {r['timeouts'] / max(1, n_s):.2%} |")
+    st = spec.get("strata")
+    res = lambda k: arms.get(k) or next((v for lab, v in arms.items() if lab.startswith(f"{k} (oracle")), None)  # noqa: E731
+    ok = lambda r: r is not None and r["per_item"] is not None and np.isfinite(r["per_item"]).all()  # noqa: E731
+    if st and all(ok(res(st[k])) for k in ("ft", "t", "a", "b")):
+        a_p, b_p = res(st["a"])["per_item"] >= 0.5, res(st["b"])["per_item"] >= 0.5
+        d = res(st["ft"])["per_item"] - res(st["t"])["per_item"]
+        md += ["", f"H1 (whose decoder): items split by native A / B (majority of their own {len(seeds)} samples; the "
+               f"split shares A's and B's samples, not the compared arms'); {st['ft']} − {st['t']} per stratum", "",
+               "| stratum | items | FT − T [95% CI] |", "|---|---|---|"]
+        for nm, m in (("B-only (8B passes, 1.7B fails)", b_p & ~a_p), ("A-only", a_p & ~b_p), ("both", a_p & b_p),
+                      ("neither", ~a_p & ~b_p)):
+            sres = stratum_stat(boot, d, m)
+            md.append(f"| {nm} | {int(m.sum())} | {stat_str(sres)} |")
+        share = out_of_context_share(bench, items)
+        hi = share > np.median(share)
+        md += ["", f"H3 (knowledge vs copying): items split at the median share of reference-body identifiers NOT in the "
+               f"shown context (median {np.median(share):.2f}); T − FT per half and the interaction", "",
+               "| half | items | T − FT [95% CI] |", "|---|---|---|"]
+        for nm, m in (("high out-of-context", hi), ("low out-of-context", ~hi)):
+            md.append(f"| {nm} | {int(m.sum())} | {stat_str(stratum_stat(boot, -d, m))} |")
+        md.append(f"| interaction (high − low) | {len(items)} | {stat_str(interaction_stat(boot, -d, hi))} |")
     if ni:
         md += ["", f"Pre-registered non-inferiority (margin ±{NI_MARGIN}): FT − transfer, paired, clustered", "",
                "| FT arm | transfer arm | FT − transfer [95% CI] | verdict |", "|---|---|---|---|"]

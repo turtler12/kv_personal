@@ -10,7 +10,7 @@
  "latency": null,
  "ref": "A (1.7B)",
  "top": "B (8B)",
- "transfer": "T",
+ "transfer": "T (3 seeds)",
  "arms": [
   {
    "label": "A (1.7B)",
@@ -31,10 +31,16 @@
    "kind": "native:8B"
   },
   {
-   "label": "T",
+   "label": "T (3 seeds)",
    "fits": [
     {
      "arm": "A->B@rc-90962817986b"
+    },
+    {
+     "arm": "A->B@rc-9ff36148914d"
+    },
+    {
+     "arm": "A->B@rc-ce2610f0279e"
     }
    ],
    "kind": "transfer:rc-90962817986b"
@@ -88,7 +94,7 @@
    "label": "F-KD lr5e-06 ep1",
    "fits": [
     {
-     "arm": "A@sft:dv_fkd_lr5e-06_s0-ep1"
+     "arm": "A@sft:dv_fkd_lr5e-06_s0r-ep1"
     }
    ],
    "kind": "native:1.7B"
@@ -97,7 +103,7 @@
    "label": "F-KD lr5e-06 ep2",
    "fits": [
     {
-     "arm": "A@sft:dv_fkd_lr5e-06_s0-ep2"
+     "arm": "A@sft:dv_fkd_lr5e-06_s0r-ep2"
     }
    ],
    "kind": "native:1.7B"
@@ -106,7 +112,7 @@
    "label": "F-KD lr5e-06 ep3",
    "fits": [
     {
-     "arm": "A@sft:dv_fkd_lr5e-06_s0-ep3"
+     "arm": "A@sft:dv_fkd_lr5e-06_s0r-ep3"
     }
    ],
    "kind": "native:1.7B"
@@ -115,7 +121,7 @@
    "label": "F-KD lr1e-05 ep1",
    "fits": [
     {
-     "arm": "A@sft:dv_fkd_lr1e-05_s0-ep1"
+     "arm": "A@sft:dv_fkd_lr1e-05_s0r-ep1"
     }
    ],
    "kind": "native:1.7B"
@@ -124,7 +130,7 @@
    "label": "F-KD lr1e-05 ep2",
    "fits": [
     {
-     "arm": "A@sft:dv_fkd_lr1e-05_s0-ep2"
+     "arm": "A@sft:dv_fkd_lr1e-05_s0r-ep2"
     }
    ],
    "kind": "native:1.7B"
@@ -133,7 +139,7 @@
    "label": "F-KD lr1e-05 ep3",
    "fits": [
     {
-     "arm": "A@sft:dv_fkd_lr1e-05_s0-ep3"
+     "arm": "A@sft:dv_fkd_lr1e-05_s0r-ep3"
     }
    ],
    "kind": "native:1.7B"
@@ -142,7 +148,7 @@
    "label": "F-KD lr2e-05 ep1",
    "fits": [
     {
-     "arm": "A@sft:dv_fkd_lr2e-05_s0-ep1"
+     "arm": "A@sft:dv_fkd_lr2e-05_s0r-ep1"
     }
    ],
    "kind": "native:1.7B"
@@ -151,7 +157,7 @@
    "label": "F-KD lr2e-05 ep2",
    "fits": [
     {
-     "arm": "A@sft:dv_fkd_lr2e-05_s0-ep2"
+     "arm": "A@sft:dv_fkd_lr2e-05_s0r-ep2"
     }
    ],
    "kind": "native:1.7B"
@@ -160,7 +166,7 @@
    "label": "F-KD lr2e-05 ep3",
    "fits": [
     {
-     "arm": "A@sft:dv_fkd_lr2e-05_s0-ep3"
+     "arm": "A@sft:dv_fkd_lr2e-05_s0r-ep3"
     }
    ],
    "kind": "native:1.7B"
@@ -404,7 +410,108 @@
     0
    ],
    "kind": "native:1.7B"
+  },
+  {
+   "label": "F1-aug lr? ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1aug_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1-aug lr? ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1aug_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B"
+  },
+  {
+   "label": "F1-aug lr? ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f1aug_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B"
   }
  ],
- "ni_pairs": []
+ "ni_pairs": [
+  [
+   "F-KD",
+   "T (3 seeds)"
+  ],
+  [
+   "F3",
+   "T-filt"
+  ],
+  [
+   "F3",
+   "T (3 seeds)"
+  ],
+  [
+   "F1",
+   "T-ce"
+  ],
+  [
+   "F1",
+   "T (3 seeds)"
+  ],
+  [
+   "F2",
+   "T-ce"
+  ]
+ ],
+ "families": {
+  "F-KD": [
+   "F-KD lr5e-06 ep1",
+   "F-KD lr5e-06 ep2",
+   "F-KD lr5e-06 ep3",
+   "F-KD lr1e-05 ep1",
+   "F-KD lr1e-05 ep2",
+   "F-KD lr1e-05 ep3",
+   "F-KD lr2e-05 ep1",
+   "F-KD lr2e-05 ep2",
+   "F-KD lr2e-05 ep3"
+  ],
+  "F3": [
+   "F3 lr5e-06 ep1",
+   "F3 lr5e-06 ep2",
+   "F3 lr5e-06 ep3",
+   "F3 lr1e-05 ep1",
+   "F3 lr1e-05 ep2",
+   "F3 lr1e-05 ep3",
+   "F3 lr2e-05 ep1",
+   "F3 lr2e-05 ep2",
+   "F3 lr2e-05 ep3"
+  ],
+  "F1": [
+   "F1 lr5e-06 ep1",
+   "F1 lr5e-06 ep2",
+   "F1 lr5e-06 ep3",
+   "F1 lr1e-05 ep1",
+   "F1 lr1e-05 ep2",
+   "F1 lr1e-05 ep3",
+   "F1 lr2e-05 ep1",
+   "F1 lr2e-05 ep2",
+   "F1 lr2e-05 ep3"
+  ],
+  "F2": [
+   "F2 lr0.0001 ep1",
+   "F2 lr0.0001 ep2",
+   "F2 lr0.0001 ep3",
+   "F2 lr0.0003 ep1",
+   "F2 lr0.0003 ep2",
+   "F2 lr0.0003 ep3"
+  ]
+ },
+ "strata": {
+  "ft": "F-KD",
+  "t": "T (3 seeds)",
+  "a": "A (1.7B)",
+  "b": "B (8B)"
+ }
 }
