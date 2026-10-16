@@ -947,3 +947,31 @@ code needs supervision" vs the "fidelity cliff"):
 tokens); all-28-layer map (data-limited, ≈ ν 8 at 65M, 3.5× cost); spread-layer and PCA-factorized maps (worse than
 the contiguous band); generic self-study stage 2 on the FineWeb base (G2': small code gain, ties on puzzles, no drift
 change); on-policy round 1 on the best map (G3, tie); sampling temperature .3 (tie); key renorm (arm broken).
+
+### 10.1 Late additions: G2n8 and G4 (H-dom: drift falls with long reasoning over constraint contexts)
+
+**G2n8** `rc-55454b9da9ab` = G1n8's base with stage 2 swapped to the generic self-study corpus (8B responses on code /
+dialogue / web / AM chat / puzzle contexts; the puzzle family is 92 Knights & Knaves + 92 FLD + 92 OpenThoughts, so
+13% constraint-logic rows), converged (early stop at 115, best held-out self-study KL .1004 vs G2' .1260 on the ν 2
+FineWeb base).
+
+| proxy (same items) | rc-3ba4 | G1n8 | **G2n8** | task map |
+|---|---|---|---|---|
+| DevEval-100 TF F | .322 | .163 | **.139 [.127, .150]** | .157 |
+| ZebraLogic-50 TF F | .216 | .147 | **.141 [.132, .149]** | .044 |
+| ZebraLogic first-50 accuracy (1.7B .58) | .36 | .42 | **.48** (−.10 [−.26, .06] vs 1.7B) | .82 |
+| late own/TF drift, first 50 | 2.74 | 2.68 | **2.20 [1.67, 2.89]** | 1.07 (n 200) |
+
+Teacher-forced on code, G2n8 is below the DevEval task map. Its drift is lower than G1n8's (CIs overlap). Full DevEval 500
+and ZebraLogic 200 for G2n8 are running.
+
+**G4** `rc-5b5b6b1655f9` = G2n8 with ONLY the stage-2 corpus changed to `generic-selfstudy-logic` v1 (sha 2580e9c0):
+692 logic rows (346 Knights & Knaves of 2–8 people + 346 FLD.v2 deductions, thinking ON) + 172 each of code /
+dialogue / web / AM chat (the first rows of each v1 family). Pre-registered screen: TF F + late drift on ZebraLogic 50
+and DevEval TF F (code regression check). Full ZebraLogic 200 only if drift ≤ 1.8.
+*Why G4 is not eval-matched:* its logic half comes from two other generators and task families: truth-teller / liar
+puzzles and formal deduction ("proved / disproved / unknown" from listed facts). There are no grid / assignment puzzles,
+no houses, attributes or positional clues and no multiple-choice options. A regex removed every grid / zebra-style
+item; no ZebraLogic data, kvt.zebra_synth outputs, LogiQA2 or GSM-Infinite were used; every unit was checked strictly
+against all ZebraLogic test puzzles and questions (any shared word 13-gram drops it; none dropped). No other ungated
+logic / state-tracking set was available offline (bAbI / vartrack exist only as registered kvt evals and were excluded).
