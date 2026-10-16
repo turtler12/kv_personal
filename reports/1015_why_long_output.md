@@ -1015,3 +1015,9 @@ remove the drift. G4 (50% logic) tests the dose.
    in-sample gain (F .17 on code).
 4. *Confirmation:* re-run the DevEval comparison on DevEval items outside the 500-item eval set (other repos) and a
    second seed of the G2n8 fit (GPU fits are not bitwise reproducible).
+
+**ν attribution at the converged budget (one knob, G1b vs G1n8):** G1b `rc-5978e4d587dc` = G1n8 with kv_nu 8 → 2 (both
+early-stopped at 175, best held-out AM-chat KL .0177 vs .0138). TF F: ZebraLogic-50 .181 [.172, .192] → **.147**;
+DevEval-100 .232 [.216, .248] → **.163**; DevEval K/V R² .54/.39 → .60/.44. G1b ≈ G1 (160 steps: .185 / .231), so for this
+base the budget was not the issue. **The source-layer band (ν 2 → 8) is the whole G1 → G1n8 gain, and it survives
+stage 2.**
