@@ -273,7 +273,7 @@ def files(a: argparse.Namespace) -> int:
         fm = RC.load_bench(bench).max_new
         for s in a.seeds:
             for arm, f in RC.discover(bench, a.pair, first_max_new=fm, seed=s).items():
-                if any(arm == p or arm.startswith(p) for p in a.arms):
+                if any(arm == p or (p.endswith("*") and arm.startswith(p[:-1])) for p in a.arms):
                     out += [str(x) for x in (f.first, f.retry) if x is not None]
     print("\n".join(sorted(set(out))))
     return 0
@@ -285,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
     fl = sub.add_parser("files")
     fl.add_argument("--benches", nargs="+", required=True)
     fl.add_argument("--pair", default="1.7B-8B")
-    fl.add_argument("--arms", nargs="+", required=True, help="arm labels or prefixes (e.g. A@sft:dv_f1)")
+    fl.add_argument("--arms", nargs="+", required=True, help="arm labels (exact) or prefixes ending in * (e.g. 'A@sft:dv_f1*')")
     fl.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
     t = sub.add_parser("tables")
     t.add_argument("spec")
