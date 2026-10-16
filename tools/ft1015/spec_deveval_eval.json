@@ -10,7 +10,7 @@
  "latency": null,
  "ref": "A (1.7B)",
  "top": "B (8B)",
- "transfer": "T (2 seeds)",
+ "transfer": "T",
  "arms": [
   {
    "label": "A (1.7B)",
@@ -31,14 +31,24 @@
    "kind": "native:8B"
   },
   {
-   "label": "T (2 seeds)",
+   "label": "T",
    "fits": [
     {
      "arm": "A->B@rc-90962817986b"
-    },
+    }
+   ],
+   "kind": "transfer:rc-90962817986b"
+  },
+  {
+   "label": "T training seed 1",
+   "fits": [
     {
      "arm": "A->B@rc-9ff36148914d"
     }
+   ],
+   "seeds": [
+    1,
+    2
    ],
    "kind": "transfer:rc-90962817986b"
   },
@@ -79,7 +89,9 @@
    "kind": "transfer:rc-90962817986b",
    "seeds": [
     1,
-    2
+    2,
+    3,
+    4
    ]
   },
   {
@@ -198,7 +210,9 @@
    "kind": "native:1.7B",
    "seeds": [
     1,
-    2
+    2,
+    3,
+    4
    ]
   },
   {
@@ -306,6 +320,45 @@
    ]
   },
   {
+   "label": "F3 lr5e-06 ep1",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr5e-06_s0-ep1"
+    }
+   ],
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "label": "F3 lr5e-06 ep2",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr5e-06_s0-ep2"
+    }
+   ],
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "label": "F3 lr5e-06 ep3",
+   "fits": [
+    {
+     "arm": "A@sft:dv_f3_lr5e-06_s0-ep3"
+    }
+   ],
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
    "label": "LoRA r3 (1013 KL; H100, seed 0 only)",
    "fits": [
     {
@@ -365,14 +418,16 @@
    "kind": "native:1.7B",
    "seeds": [
     1,
-    2
+    2,
+    3,
+    4
    ]
   }
  ],
  "ni_pairs": [
   [
    "F-KD",
-   "T (2 seeds)"
+   "T"
   ],
   [
    "F3",
@@ -380,7 +435,7 @@
   ],
   [
    "F3",
-   "T (2 seeds)"
+   "T"
   ],
   [
    "F1",
@@ -388,11 +443,11 @@
   ],
   [
    "F1",
-   "T (2 seeds)"
+   "T"
   ],
   [
    "F1-aug",
-   "T (2 seeds)"
+   "T"
   ],
   [
    "F1-aug",
@@ -422,6 +477,11 @@
    "F1 lr2e-05 ep2",
    "F1 lr2e-05 ep3"
   ],
+  "F3": [
+   "F3 lr5e-06 ep1",
+   "F3 lr5e-06 ep2",
+   "F3 lr5e-06 ep3"
+  ],
   "F1-aug": [
    "F1-aug lr1e-05 ep1",
    "F1-aug lr1e-05 ep2",
@@ -430,7 +490,7 @@
  },
  "strata": {
   "ft": "F-KD",
-  "t": "T (2 seeds)",
+  "t": "T",
   "a": "A (1.7B)",
   "b": "B (8B)"
  }
