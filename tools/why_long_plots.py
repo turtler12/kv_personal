@@ -79,7 +79,7 @@ def exposure(P0: dict, P1: dict, out: Path) -> Path:
         ax.set_xlabel("position")
     np.atleast_1d(axes)[0].set_ylabel("KL on own trajectory ÷ KL on 8B's response\n(same items)")
     np.atleast_1d(axes)[0].legend(fontsize=7, frameon=False)
-    fig.suptitle("Exposure amplification: on their own trajectories generic maps err 2–3× more late in the response",
+    fig.suptitle("Exposure amplification: on their own trajectories, generic maps' per-token KL grows vs teacher forcing",
                  fontsize=10)
     fig.tight_layout()
     p = out / "1015_why_exposure.png"
@@ -96,7 +96,7 @@ def kv(P1: dict, out: Path) -> Path:
             ("KtVg", "task K + gen V"), ("KgVt", "gen K + task V"), ("task", "task K+V"),
             ("Kiso", "K noise\n|K err|"), ("Viso", "V noise\n|V err|"), ("Kres", "K err\nshuffled"),
             ("Vres", "V err\nshuffled")]
-    fig, axes = plt.subplots(1, len(benches), figsize=(5.2 * len(benches), 3.2))
+    fig, axes = plt.subplots(1, len(benches), figsize=(max(8.0, 5.2 * len(benches)), 3.4))
     for ax, b in zip(np.atleast_1d(axes), benches):
         s = P1["kl"][b]
         a = [x for x in arms if x[0] in s]
@@ -111,8 +111,8 @@ def kv(P1: dict, out: Path) -> Path:
         ax.set_yscale("log")
         ax.set_title(f"{BENCH[b]} (n={s['n_items']}): teacher-forced KL", fontsize=9)
     np.atleast_1d(axes)[0].set_ylabel("token-mean KL(8B ‖ arm)")
-    fig.suptitle("Keys, not values: generic KEYS cost more KL, and keys are far more sensitive per unit of error",
-                 fontsize=10)
+    fig.suptitle("Generic KEYS cost more KL than generic values; keys are far more sensitive per unit of error",
+                 fontsize=9)
     fig.tight_layout()
     p = out / "1015_why_kv.png"
     fig.savefig(p, dpi=150)
