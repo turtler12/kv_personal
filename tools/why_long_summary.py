@@ -775,7 +775,7 @@ def plots(S: dict[str, Any], out_dir: Path) -> list[str]:
         ax.set_xlabel("response position")
     np.atleast_1d(axes)[0].set_ylabel("token-mean KL(8B native ‖ arm), nats")
     np.atleast_1d(axes)[-1].legend(fontsize=7, frameon=False, loc="upper right")
-    fig.suptitle("Per-token KL on 8B's own responses does not grow with position", fontsize=10)
+    fig.suptitle("Raw per-token KL by response position (teacher-forced on 8B's own responses)", fontsize=10)
     fig.tight_layout()
     p = out_dir / "1015_why_kl_position.png"
     fig.savefig(p, dpi=150)

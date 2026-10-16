@@ -469,6 +469,58 @@ def tables(P: dict[str, Any]) -> str:
     return "\n".join(L) + "\n"
 
 
+def plot_f(P: dict[str, Any], out: Path) -> None:
+    """F (fraction of the context information lost) by response position, and the on-policy / teacher-forced KL
+    ratio by position (ZebraLogic, QuALITY-think, DevEval, QMSum)."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from why_long_summary import COLORS
+
+    plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
+                         "grid.color": "#e6e5e0", "grid.linewidth": 0.6})
+    benches = [b for b in LONG if P["tf"].get(b)]
+    fig, axes = plt.subplots(2, len(benches), figsize=(3.2 * len(benches), 5.6))
+    for j, b in enumerate(benches):
+        ax = axes[0, j]
+        for a in MAPS + ["A"]:
+            r = P["tf"][b][a]["F_pos"]
+            ks = list(r)
+            x = np.arange(len(ks))
+            ax.plot(x, [r[k]["est"] for k in ks], marker="o", ms=4, lw=2, color=COLORS[a],
+                    ls="--" if a == "A" else "-", label=LABEL[a])
+            ax.fill_between(x, [r[k]["lo"] for k in ks], [r[k]["hi"] for k in ks], color=COLORS[a], alpha=0.12, lw=0)
+        ax.set_xticks(range(len(ks)), [k.replace("(", "").replace(")", "").replace(", ", "–") for k in ks], fontsize=7)
+        ax.set_ylim(0, 1.0)
+        ax.set_title(f"{b} (n={P['tf'][b]['n_items']})", fontsize=9)
+        if j == 0:
+            ax.set_ylabel("F = fraction of context info lost\n(KL_arm / KL_q-only)")
+        ax = axes[1, j]
+        c2 = P["onpolicy"][b].get("onpolicy_vs_tf_kl", {})
+        for a in MAPS:
+            if a not in c2:
+                continue
+            ks = [k for k in c2[a] if k.startswith("pos")]
+            x = np.arange(len(ks))
+            ax.plot(x, [c2[a][k]["ratio"]["est"] for k in ks], marker="o", ms=4, lw=2, color=COLORS[a], label=LABEL[a])
+            ax.fill_between(x, [c2[a][k]["ratio"]["lo"] for k in ks], [c2[a][k]["ratio"]["hi"] for k in ks],
+                            color=COLORS[a], alpha=0.12, lw=0)
+            ax.set_xticks(range(len(ks)), [f"{POS_BINS[int(i)][0]}–{POS_BINS[int(i)][1]}" for i in
+                                           [[lo for lo, _ in POS_BINS].index(int(k[3:])) for k in ks]], fontsize=7)
+        ax.axhline(1, color="#a3a29c", lw=1)
+        if j == 0:
+            ax.set_ylabel("KL on own trajectory ÷\nKL on 8B's response (same items)")
+        ax.set_xlabel("response position")
+    axes[0, -1].legend(fontsize=6, frameon=False)
+    fig.suptitle("Generic maps lose a growing share of the context, and err more on their own prefixes as they go",
+                 fontsize=10)
+    fig.tight_layout()
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+
+
 def main() -> int:
     P: dict[str, Any] = {"tf": {}, "onpolicy": {}, "h3": {}}
     for b in LONG:
@@ -481,6 +533,7 @@ def main() -> int:
     (OUT / "p0.json").write_text(json.dumps(P, indent=1, default=float))
     md = tables(P)
     (OUT / "p0.md").write_text(md)
+    plot_f(P, OUT / "plots" / "1015_why_F_position.png")
     print(md)
     return 0
 
