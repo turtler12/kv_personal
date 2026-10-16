@@ -1013,8 +1013,8 @@ of them constraint-logic, lowers the drift and gives the largest ZebraLogic gain
 remove the drift. G4 (50% logic) tests the dose.
 
 **Next steps (recommendation).**
-1. *Train the generic map as G4 does* (ν 8 broad base + logic-heavy generic self-study stage 2 at the converged
-   budget) and adopt `KVT_MAP_FUSED=1` for timing. This is the default generic recipe now: it beats 1.7B on code, ties
+1. *Train the generic map as G2n8 / G4 do* (ν 8 broad base + generic self-study stage 2 at the converged budget; the
+   logic share, 13% vs 50%, does not matter on fresh puzzles) and adopt `KVT_MAP_FUSED=1` for timing. This is the default generic recipe now: it beats 1.7B on code, ties
    it on puzzles, at 2.2× the speed of 8B prefill.
 2. *Drift is the open problem on long reasoning.* G4 (below) tests whether more constraint-logic practice in stage 2
    lowers it further. If it does, scale that family (more generators: scheduling / seating / deduction; still not grid
