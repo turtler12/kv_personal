@@ -14,6 +14,7 @@ our measured pipeline 3530/4448 ms — real headroom).
   to seal's 72B self-study generation instance first (LOWEST fit priority).
 - [x] Stage-1 ν8 memory feasibility: **ν8 is FINE, no fallback needed.**
 - [x] Both configs authored (below); calib_key provisional until the generic-mix pool lands.
+- [x] Branch `round4-g2n8` staged + checked out on nipun `~/kv_m1015`; **Linux CPU gate: suffstats 8/8, stage-1 path green** (see Blockers for the two integrator-side items).
 - [ ] Fit rank16 → evals → (conditional) r64.
 
 ## Stage-1 memory decision: ν8 goes ahead (no ν4-mix fallback)
@@ -81,9 +82,7 @@ r64 fires only if rank16 lands close to the .794 bar.
 
 ## Blockers / notes
 
-- BLOCKED on: (a) stallion's round4-g2n8 CPU tests green (NOTE: `tests/kvt/test_suffstats.py::
-  SuffStatsTest::test_relative_depth_base` FAILS on the merge commit cb4bbf78 itself — float
-  tolerance 3.7e-4 vs 2e-4 bound, pre-existing before my files; flagged to stallion), (b) seal's
+- BLOCKED on: (a) stallion's round4-g2n8 CPU tests green. **Linux gate on nipun (my fit host): tests/kvt 564 passed / 3 failed** — 2 are test-ordering pollution (pass in isolation); the real one is `test_qmsum_gen.py::test_task_configs_thinking_off_and_1013_unchanged` (missing `sweeps/1013_task_bcb_ridge.json`, absent on BOTH parents — integrator-side test/data mismatch, not on my stage-1 path). `test_suffstats.py` 8/8 PASS on Linux; the macOS failure is an arm64 tolerance issue, confirmed identical on both parents by stallion. (b) seal's
   generic-mix pool + selfstudy-q25 corpus + 72B generation (nipun may serve a gen shard first).
 - The eval-overlap decontamination extension to our letters benches (PLAN decision #4) is on
   W-INT/W-DATA; I verify the pool sidecar's drop counts before fitting.
