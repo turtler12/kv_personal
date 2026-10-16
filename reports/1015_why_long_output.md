@@ -1119,3 +1119,27 @@ so 1.7B prefill + map = 19.9 ms vs 37.1 (1.9× faster; ν 8: 2.2×).
 **Caveat for the full recipe:** these bases use 65M tokens (4.1M rows); the G-arms' base is the 240 × 32k pool (≈ 0.48M
 rows), where ν 16 could overfit. The ν for a full-recipe arm is therefore chosen by the same validation rule on bases
 fit to the POOL docs (next job), before any G-arm with a new ν is fit.
+
+**ν at the pool's data scale (same validation rule; bases fit with `why_scale.py` on the exact 232 pool docs the G-arms
+use, ≈ 0.46M rows):** pool ν 8 .1241 ± .0072 (+.0084 vs pool best), **pool ν 12 .1157** (best), pool ν 16 .1160 (+.0003
+± .0012, i.e. within 1 SE but larger ν), reference ν 16 fit on the 65M-token stream **.1020**. Rule → **ν 12 on the
+pool**. ν 16 overfits the pool: it needs the bigger base data (65M ν 16 is −.014 below every pool rung). Following the
+pre-agreed ladder: (1) the pool-chosen ν is 12 < 16, so (2) **G4n16s65** = G4's stage 2 (same data, budget, early stop)
+on the ν 16 base fit to the 65M-token generic stream (`tools/stage2_on_base.py`; one knob vs a ν 16 pool base: base data
+volume). Proxies first, selected by stage-2 held-out KL.
+
+**G5 (75% logic) screen:** early stop 140 (best .0387 @120, own logic-75 held-out). TF F ZebraLogic-50 .130, DevEval-100
+.152; ZebraLogic first-50 .60 (+.04 [−.06, .12] vs G4); late drift 2.23 (G4 2.24). **Gate not met** (no drift drop; the
+50-item gains did not replicate for G4 either). No fresh-set run. The logic share is exhausted as a knob.
+
+**Finding: the stage-2 reasoning traces are truncated before ZebraLogic's length.** The policy responses in G4's stage
+2 (from `/root/r4/policy_store`; checked by the coordinator):
+- thinking-on rows (n 864, cap 4,091 tokens): median = the cap, p10 2,082, **57% truncated at the cap**, often before
+  the answer;
+- thinking-off rows (n 516): median 792, p90 2,054, 3% at the cap.
+ZebraLogic reasoning runs 5–8k tokens, so the map has **never been trained on its own long-reasoning regime past
+~4k tokens**. That is a candidate cause of the residual drift (2.0–2.2×), which grows exactly there.
+**G2n8long** `rc-a45e1725bee4` = G2n8 with the continuation cap 4,096 → 12,288 and context_len 12,288 → 20,480 (coupled:
+the prompt cap stays 8,192). Everything else is held, including the rows and the early-stop rule; G2n8 was chosen as
+the cleaner base recipe. Readouts: the new truncation rate, stage-2 held-out KL, late drift measured out to 8k tokens
+on ZebraLogic 50, DevEval TF F. Fresh ZebraLogic 274 only if drift drops clearly.
