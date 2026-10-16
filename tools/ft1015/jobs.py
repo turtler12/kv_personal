@@ -23,6 +23,8 @@ FAMILIES = {  # family -> (target, mode, lrs, extra train flags)
     "f1": ("gold", "full", ("5e-06", "1e-05", "2e-05"), ""),
     "f2": ("gold", "lora", ("0.0001", "0.0003"), ""),
     "fkd": ("8b_s0", "full", ("5e-06", "1e-05", "2e-05"), "--kd"),
+    # 2026-10-16 standardised F-KD: the 8B's FINISHED responses only (out-of-budget / looped targets dropped)
+    "fkdf": ("8b_s0", "full", ("5e-06", "1e-05", "2e-05"), "--kd --finished-only"),
 }
 
 
@@ -33,32 +35,41 @@ def train_cmd(bench: str, target: str, mode: str, lr: str, out: str, extra: str 
             + (f" {extra}" if extra else ""))
 
 
-def eval_cmd(bench: str, arms: str, n: int, prefill: str = "1.7B", jid: str = "") -> str:
+def eval_cmd(bench: str, arms: str, n: int, prefill: str = "1.7B", jid: str = "", seeds: str = SEEDS) -> str:
     """kvt.reason k=4 eval + a line for the scorer loop (tools/ft1015/scorer_loop.sh; DevEval benches)."""
     b = bench.split("_")[0]
     labels = " ".join(x if not x.startswith("--") else "" for x in arms.split()).split()
     if arms.startswith("--cfg"):
         labels = [f"A->B@{x}" for x in arms.split()[1:]]
     cmd = (f"{P} -m kvt.reason --bench {bench} --prefill {prefill} --decode 8B {arms} --examples {n} --batch auto "
-           f"--seeds {SEEDS} {GEN[b]} --device cuda:0")
+           f"--seeds {seeds} {GEN[b]} --device cuda:0")
     if b == "deveval":
         cmd += f" && echo '{jid}|{bench}|{prefill}-8B|{' '.join(labels)}' >> /root/ft1015/q/toscore.txt"
     return cmd
 
 
-def cv_deveval(families: list[str]) -> list[str]:
+def cv_deveval(families: list[str], lrs: list[str] | None = None, seeds: str = "1", id_prefix: str = "",
+               folds: tuple[int, ...] = (0, 1, 2, 3)) -> list[str]:
+    """Repo-CV fits (pool minus fold f) + their held-out-fold evals at sampling ``seeds`` (2026-10-16: k = 1, seed 1);
+    the fold checkpoints' weights are deleted after their generations (the sft.json records stay)."""
     out = []
     for fam in families:
-        target, mode, lrs, extra = FAMILIES[fam]
-        for lr in lrs:
-            for f in range(4):
+        target, mode, flrs, extra = FAMILIES[fam]
+        for lr in lrs or flrs:
+            for f in folds:
                 name = f"dv_{fam}_lr{lr}_f{f}"
                 arms = "--arms " + " ".join(f"A@sft:{name}-ep{e}" for e in (1, 2, 3))
                 cmd = (train_cmd("deveval", target, mode, lr, name, extra, fold=f) + " && "
-                       + eval_cmd(f"deveval_cv{f}", arms, 130, jid=name)
-                       + f" && rm -f /dev/shm/ft1015/{name}-ep*/model.safetensors")
-                out.append(f"{name}\t{cmd}")
+                       + eval_cmd(f"deveval_cv{f}", arms, 130, jid=name, seeds=seeds)
+                       + f" && rm -f ${{KVT_SFT_ROOT:?}}/{name}-ep*/model.safetensors")
+                out.append(f"{id_prefix}{name}\t{cmd}")
     return out
+
+
+def cv_native(seeds: str = "1", id_prefix: str = "") -> list[str]:
+    """Native A on the CV folds (reference row of the CV table)."""
+    return [f"{id_prefix}cvA_f{f}\t" + eval_cmd(f"deveval_cv{f}", "--arms A", 130, jid=f"{id_prefix}cvA_f{f}", seeds=seeds)
+            for f in range(4)]
 
 
 def refit(bench: str, family: str, target: str, mode: str, lr: str, epochs: list[int], seeds: list[int],
@@ -107,7 +118,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("cv-deveval")
-    c.add_argument("--families", nargs="+", default=list(FAMILIES))
+    c.add_argument("--families", nargs="+", default=["f1", "fkdf"])
+    c.add_argument("--lrs", nargs="+", default=None)
+    c.add_argument("--seeds", default="1", help="sampling seeds of the fold evals (space-separated)")
+    c.add_argument("--id-prefix", default="", help="queue job id prefix (job ids are never reused)")
+    c.add_argument("--native", action="store_true", help="also native A on the 4 folds")
     r = sub.add_parser("refit")
     r.add_argument("--bench", required=True)
     r.add_argument("--family", required=True)
@@ -124,7 +139,8 @@ def main() -> int:
     t.add_argument("--outdir", default="sweeps")
     a = ap.parse_args()
     if a.cmd == "cv-deveval":
-        lines = cv_deveval(a.families)
+        lines = cv_deveval(a.families, a.lrs, a.seeds, a.id_prefix) + (cv_native(a.seeds, a.id_prefix) if a.native
+                                                                         else [])
     elif a.cmd == "refit":
         lines = refit(a.bench, a.family, a.target, a.mode, a.lr, a.epochs, a.seeds, a.extra, a.base)
     else:

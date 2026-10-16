@@ -264,8 +264,11 @@ def build_example(tok: Any, item: Any, row: dict) -> tuple[list[int], int]:
     return prompt + ans, len(ans)
 
 
-def examples(tok: Any, bench: str, kind: str, items: list[Any], extra_rows: dict | None = None
-             ) -> list[tuple[str, list[int], int]]:
+def examples(tok: Any, bench: str, kind: str, items: list[Any], extra_rows: dict | None = None,
+             finished_only: bool = False, dropped: list | None = None) -> list[tuple[str, list[int], int]]:
+    """(id, ids, n_answer) per item; looped targets are always skipped; ``finished_only`` also skips targets whose
+    response did not finish (out of budget; 1015 rule from 2026-10-16: F-KD trains on the 8B's FINISHED responses).
+    Skipped ids are appended to ``dropped``."""
     rows = dict(extra_rows or {})
     for split in ("train", "val"):
         try:
@@ -278,7 +281,9 @@ def examples(tok: Any, bench: str, kind: str, items: list[Any], extra_rows: dict
         raise SystemExit(f"{bench} {kind}: no target for {len(missing)} items, e.g. {missing[:3]}")
     out = []
     for it in items:
-        if rows[it.id].get("looped"):
+        if rows[it.id].get("looped") or (finished_only and not rows[it.id].get("finished", True)):
+            if dropped is not None:
+                dropped.append(it.id)
             continue
         ids, n = build_example(tok, it, rows[it.id])
         out.append((it.id, ids, n))
@@ -409,7 +414,8 @@ def train(a: argparse.Namespace) -> int:
         items = sorted(items, key=lambda it: -len(it.context))[:a.smoke_items or 1]
     elif a.smoke_items:
         items = items[:a.smoke_items] if not a.aug else items[:a.smoke_items // 2] + items[-(a.smoke_items // 2):]
-    data = examples(tok, a.bench, a.target, items, aug_rows)
+    dropped: list[str] = []
+    data = examples(tok, a.bench, a.target, items, aug_rows, finished_only=a.finished_only, dropped=dropped)
     n = len(data)
     eff = a.eff_batch or (8 if n < 500 else 16)
     steps_per_epoch = math.ceil(n / eff)
@@ -518,6 +524,7 @@ def train(a: argparse.Namespace) -> int:
                "weight_decay": 0.01 if a.mode == "full" else 0.0, "grad_clip": 1.0, "schedule": "cosine",
                "warmup_steps": warmup, "eff_batch": eff, "steps_per_epoch": steps_per_epoch, "steps_done": step,
                "n_items": n, "train_ids": [d[0] for d in data], "held_out_ids": held,
+               "finished_only": bool(a.finished_only), "dropped_ids": dropped,
                "aug": a.aug, "aug_sha256": (hashlib.sha256(Path(a.aug).read_bytes()).hexdigest() if a.aug else None),
                "n_answer_tokens": sum(d[2] for d in data), "n_params_trained": n_params,
                "task_digest": task_digest(a.bench), "git_commit": _git_commit(),
@@ -679,6 +686,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--device", default="cuda:0")
     r.add_argument("--smoke-items", type=int, default=None)
     r.add_argument("--smoke-longest", action="store_true", help="smoke on the --smoke-items longest items")
+    r.add_argument("--finished-only", action="store_true",
+                   help="train only on targets whose response finished (drop out-of-budget + looped)")
     r.add_argument("--aug", default=None, help="synthetic items jsonl (kvt/deveval_aug.py build), appended to train")
     a = ap.parse_args(argv)
     if a.cmd == "targets":
