@@ -558,7 +558,14 @@ def summ(args: argparse.Namespace) -> None:
                          f" | {cells[3]} ({late.get('own', float('nan')):.3f} / {late.get('tf', float('nan')):.3f})"
                          f" | {late.get('own_events_per_1k', float('nan')):.1f} |")
         L.append("")
-    for tag, bench, pairs, share in TFX_TABLES:
+    tables = list(TFX_TABLES)
+    known = {(t, b) for t, b, _, _ in tables}
+    for d in sorted(R3.glob("px_*/*")):  # round-4 proxies: every arm vs the reference arms in the same pass
+        if d.is_dir() and (d.parent.name, d.name) not in known:
+            arms = list(json.loads((d / "info.json").read_text())["arms"]) if (d / "info.json").exists() else []
+            refs = [r for r in ("g3ba4", "c0e57", "tb") if r in arms]
+            tables.append((d.parent.name, d.name, [(a, r) for a in arms for r in refs if a != r], []))
+    for tag, bench, pairs, share in tables:
         res = tfx_summary(tag, bench, None, pairs, share)
         if not res:
             continue
@@ -595,6 +602,26 @@ TFX_TABLES = [
 ]
 
 
+def resolve(rc_name: str, root: Path) -> str:
+    """Selected mapper file of ``rc_name`` under a store root (<root>/runconfigs, <root>/mappers)."""
+    from kvt import store as kstore
+    from kvt.evaluate_benchmark import _LAMBDA, _STANDARDIZE
+    from kvt.runconfig import RunConfig
+
+    rc = RunConfig.from_dict(json.loads((root / "runconfigs" / f"{rc_name}.json").read_text()))
+    spec = rc.calibration_spec()
+    old = kstore.MAPPER_ROOT
+    kstore.MAPPER_ROOT = root / "mappers"
+    try:
+        rec = kstore.find("1.7B", "8B", lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
+                          calib_key=spec.key(), method=rc.method, k=None)
+    finally:
+        kstore.MAPPER_ROOT = old
+    if rec is None:
+        raise FileNotFoundError(f"{rc_name}: no selected mapper under {root}")
+    return str(rec.path)
+
+
 # ============================================================================================ CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -616,7 +643,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--target-v", type=float, default=0.51)
     p.add_argument("--device", default="cuda:0")
     sub.add_parser("summ")
+    p = sub.add_parser("resolve", help="print the selected mapper file of a run config in a store root")
+    p.add_argument("--rc", required=True)
+    p.add_argument("--root", default="/root/r4/store")
     args = ap.parse_args(argv)
+    if args.mode == "resolve":
+        print(resolve(args.rc, Path(args.root)))
+        return 0
     if args.mode == "tfx":
         tfx(args)
     elif args.mode == "r2curve":
