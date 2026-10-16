@@ -1284,3 +1284,12 @@ prompts). G2n8long is added to this table after its fit.
 * Queued after the plot suite and the drift metric (lower priority): **G2n8-full** = G2n8 with the whole ν 8 map (≈ 0.6 B
   params) trained directly from the ridge init instead of a rank-16 adapter. G2n8-r256 was dropped by the user. R1b
   (MLP adapter at the converged budget) was preempted and never completed.
+
+**G2n8long fit:** early stop at 115, best held-out KL .0981 @95. This is on its own untruncated held-out targets, so it is
+not comparable to G2n8's .1004; the comparison is the shared long validation in §10.5 (running).
+**G2n8-full (adapter="full", commit b4e212e7):** the whole ν 8 map (603,979,776 fp32 params; + grads + AdamW = 9 GiB of
+state) is trained directly from the ridge init W0 with the same loss / data / early stop. GPU smoke (4 docs, 2 steps, no
+real warmup): peak 71.5 GiB (G2n8's linear fit: 38 GiB), 17.1 s per step. At lr 1e-4 the held-out KL jumped .523 → 1.186
+in 2 steps, so early stopping kept W0. The lr 3e-5 config `rc-0f740edd1574` runs first (queued after the plot suite);
+lr 1e-4 `rc-3c8f33490a35` only if 3e-5 learns. The existing low-rank adapter uses no alpha/rank scaling (scale 1, A ~
+N(0, .02²), B = 0).
