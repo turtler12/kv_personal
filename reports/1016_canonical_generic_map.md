@@ -91,7 +91,10 @@ Qwen3-8B cache, and Qwen3-8B reads the question and decodes as usual. No eval da
 | DevEval, generation | 500 (76 repos) | .274 | .380 | — | .324 | .306 | +.050 [+.014, +.084]* | beats |
 | QMSum, generation (judge) | 274 (34 meetings) | .322 | .395 | .272 | .334 | .344 | +.012 [−.016, +.038] | tie |
 | MATH-500, generation (math-verify) | 500 (500 problems) | .712 | .842 | — | .816 | .794 | +.104 [+.068, +.142]* | beats |
-| BigCodeBench, generation (pass@1) | 500 (96 library groups) | .310 | .492 | — | .458 | .448 | +.148 [+.106, +.192]* | beats |
+| BigCodeBench, generation (pass@1)¹ | 500 (96 library groups) | .310 | .492 | — | .458 | .448 | +.148 [+.106, +.192]* | beats |
+
+¹ Scored with scorer key bcb-score-v1+env-dbe2f5ec18a6. The plot uses Finetuning's re-scoring after 18270dff (BCB worker
+with a per-task process-group kill, so the scorer env key changes); its values may differ slightly.
 
 **G2n8 beats 1.7B on 13 of 18 evals, ties on 4 (LongHealth off / on, BAMBOO-think, QMSum) and loses on 1 (ZebraLogic,
 which is a tie on fresh puzzles).** It is above the old 1013 generic map on 11 of 15 (slightly below on HellaSwag / PIQA / ARC-C
