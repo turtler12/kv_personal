@@ -550,3 +550,37 @@ out-of-sample in-domain base reaches .90/.92. So, for a generic map:
 * On code, the decoder-side supervision (trace distillation) is what works: in-sample oracle map F .096, task map .157,
   generic chat-distilled rc-3ba4 .32 (b1). The DevEval linear-family ceiling (F .096 with an in-sample map) is well
   below every current generic map, so better generic stage-2 supervision has room.
+
+### 9.2 Arms as built (definitions fixed before their results)
+
+* **Capacity of the stage-2 adapter / budget (no new data):**
+  - **R1** `rc-5a0d273048a6` = rc-3ba4 with `learned.adapter = "mlp"` (gelu residual, hidden 16; cheap at inference).
+  - **R2** `rc-49ca5d588ea4` = rc-3ba4 with `learned.steps` 160 → 640 (4 passes/doc, early stop p4/every 5 kept). This is the
+    under-training check behind 1014's "rank 16 → 256: no effect", which ran at the same 1-pass budget. It was preempted
+    at 06:10 for G2', and requeued.
+* **G2'** `rc-93692fe95298` = rc-0e5719c23993 (rc-3ba4's FineWeb base + 8B's OWN natural-length policy responses on
+  AM-Qwen3 prompts, n1280+100, 160 steps, cont 4096) with ONLY the prompt corpus changed:
+  - Corpus: `learned.data` = `generic-selfstudy` v1 (sha256 41ee9cde; `kvt/selfstudy.py`, pinned in
+    `kvt/reasoning_corpus.py`).
+  - Declared coupling: min_response 1024 → 0, because the policy responses do not exist before the fit.
+  - 1,380 rows, 276 per family; held-out = 100 rows, 20 per family.
+  - Families (prompt tokens median / max) and thinking mode:
+
+    | family | median / max | thinking |
+    |---|---|---|
+    | code (permissive GitHub Python, whole repos, DevEval repos and 13-gram hits removed: 168 + 18 files) | 1,496 / 7,536 | OFF |
+    | dialogue (MeetingBank council meetings; no AMI/ICSI) | 5,696 / 7,534 | OFF |
+    | web (FineWeb) | 7,463 / 7,529 | OFF |
+    | puzzle / science (OpenThoughts; grid puzzles excluded; ZebraLogic strict 13-gram: 0 hits) | 146 / 690 | ON |
+    | AM-Qwen3 chat | 80 / 742 | ON |
+
+    The instruction templates are implement / complete / explain / write tests (code), summarize / decisions / action
+    items (dialogue), summarize / answer / continue (web), and solve step by step.
+  - The contrast with rc-0e5719 isolates context/prompt-domain coverage. Response author (8B), length cap, steps and
+    base are held.
+* G1 / G2 (generic-mix base) and the data-scaling ladder: being built; defined in 9.1.
+
+**Filler result: sampling temperature .3 on rc-3ba4 (ZebraLogic 200):** .370 vs .395 at the canonical .6, paired
+−.025 [−.085, .025]. A tie, with more loops (21 vs 3 of 200). A colder sampler is not a fix.
+**key_renorm at eval: the arm is broken.** rc-3ba4 + `--key-renorm` emits only "." (0/200, 169 looped). Rows are
+archived in `/root/why_long/broken/keyrenorm_1016`; not debugged (demoted).
