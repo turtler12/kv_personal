@@ -1354,3 +1354,21 @@ rank-16 adapter reached .1004. Training the full map learns fast at a tiny lr bu
 Data (1,280 rows) is the limit, not capacity; the low-rank adapter regularizes. With 2 values max, the second value is
 lr 1e-5 (`rc-f538337203bf`, running) rather than 1e-4 (which diverged in the smoke and would be past the point where
 3e-5 stalled).
+
+### 10.9 Is on-policy (8B-authored) supervision the key? G2n8 vs G2n8-r1 (same prompts) — pre-registered 21:00 UTC
+
+* **Arm G2n8-r1:** identical to G2n8 (same ν 8 generic-mix base, the exact 1,380 generic-selfstudy v1 prompts / order /
+  split, rank 16, lr, early stop, seed 0) except **the author of the stage-2 responses**. They come from DeepSeek-R1
+  via OpenRouter (exact id recorded at generation; fallbacks in a fixed order) instead of 8B. Thinking-on rows carry R1's
+  raw chain of thought, rendered `<think>\n{reasoning}\n</think>\n\n{answer}`; thinking-off rows carry a no-reasoning
+  answer after the empty think block. The same ≤ 4,096-token cap rule as G2n8. 8B stays the teacher (KL of 8B on its own
+  cache vs the mapped cache over the R1 tokens). Declared coupling: continuation_source policy → next (fixed corpus).
+  (A Gemini version was replaced before generation: Gemini returns only reasoning summaries.)
+* **Readout:** shared long-val TF KL (the 100 held-out rows with 8B's untruncated answers = the deployment
+  distribution) and the generic drift metric, by the §10.6 rule; proxies TF F ZebraLogic-50 / DevEval-100 and 8k
+  ZebraLogic drift.
+* **Decision rule:** if G2n8-r1 is worse than G2n8 on long-val by > 2 paired SE → on-policy (8B-authored) supervision
+  matters, and the canonical recipe keeps 8B's own answers. If it ties (within 2 SE) or beats → the response author is
+  not the key: off-policy gold text works as well, and full ZebraLogic fresh 274 + DevEval 500 are run for it.
+* **Seed noise:** the G2n8 seed-1 refit (`rc-c5c9ff6025f4`, running) gives the seed-to-seed spread of every proxy,
+  reported next to all arm differences.
