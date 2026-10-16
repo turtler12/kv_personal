@@ -87,43 +87,50 @@ FRONTIER_LEGEND = [
 
 
 def plot_frontier(ax, xscale, show_legend=False):
-    # explicit label placement: (dx multiplier for log, dy, ha)
-    LABEL_POS = {
-        "1.5B native":        (1.07, -0.004, "left"),
-        "7B native":          (1.07, 0.002, "left"),
-        "14B native":         (1.06, -0.022, "left"),
-        "32B native":         (1.07, 0.004, "left"),
-        "72B native":         (1.05, -0.018, "left"),
-        "1.5B\u219272B":      (1.07, 0.008, "left"),
-        "7B\u219272B v0":     (1.07, -0.014, "left"),
-        "7B\u219272B nu4":    (1.07, -0.012, "left"),
-        "14B\u219272B v0":    (1.07, -0.004, "left"),
-        "14B\u219272B r64":   (0.93, -0.022, "right"),
-        "32B\u219272B":       (1.07, -0.004, "left"),
-        "7B nu4 +anchor1k":   (1.06, -0.016, "left"),
-        "14B r64 +anchor1k":  (0.94, 0.012, "right"),
-        "7B nu4+sink1+anc1k": (1.08, 0.016, "left"),
-        "32B r64s480":        (1.06, -0.016, "left"),
-        "32B r64s480 +anc1k (est.)": (1.00, 0.022, "center"),
+    # label placement in POINTS relative to each marker (dx, dy, ha, va);
+    # a thin grey leader line ties displaced labels to their marker.
+    OFFSETS = {
+        "1.5B native":        (-10, 8, "right", "bottom"),
+        "7B native":          (9, 2, "left", "center"),
+        "14B native":         (14, -14, "left", "top"),
+        "32B native":         (9, 2, "left", "center"),
+        "72B native":         (8, -16, "left", "top"),
+        "1.5B\u219272B":      (9, 4, "left", "bottom"),
+        "7B\u219272B v0":     (9, -4, "left", "top"),
+        "7B\u219272B nu4":    (10, -8, "left", "top"),
+        "14B\u219272B v0":    (9, 2, "left", "center"),
+        "14B\u219272B r64":   (-4, -22, "right", "top"),
+        "32B\u219272B":       (9, 2, "left", "center"),
+        "7B nu4 +anchor1k":   (-14, -10, "right", "top"),
+        "14B r64 +anchor1k":  (-12, 10, "right", "bottom"),
+        "7B nu4+sink1+anc1k\nbest tradeoff: .760/.720 @ 3.8\u00d7": (26, 16, "left", "bottom"),
+        "32B r64s480":        (-10, -6, "right", "top"),
+        "32B r64s480 +anc1k (est.)\nbest quality: .753/.747": (-12, 14, "right", "bottom"),
     }
+    # display label -> ARMS key (two labels carry their note text)
+    DISPLAY = {
+        "7B nu4+sink1+anc1k\nbest tradeoff: .760/.720 @ 3.8\u00d7": "7B nu4+sink1+anc1k",
+        "32B r64s480 +anc1k (est.)\nbest quality: .753/.747": "32B r64s480 +anc1k (est.)",
+    }
+    arm_keys = {v: k for k, v in DISPLAY.items()}
     for label, (ms, acc, kind) in ARMS.items():
         speed = NATIVE_72B_32K_MS / ms
         kw = dict(STYLE[kind]); s = kw.pop("s", 130)
         ax.scatter(speed, acc, s=s, zorder=4 if kind == "anchor" else 3, **kw)
-        mult, dy, ha = LABEL_POS.get(label, (1.07, 0.006, "left"))
-        ax.annotate(label, (speed * mult, acc + dy), fontsize=10,
-                    ha=ha, color=STYLE[kind]["color"],
-                    fontweight="bold" if kind != "native" else "normal")
+        disp = arm_keys.get(label, label)
+        dx, dy, ha, va = OFFSETS.get(disp, (9, 2, "left", "center"))
+        needs_leader = (dx * dx + dy * dy) ** 0.5 > 14
+        ax.annotate(
+            disp, (speed, acc), xytext=(dx, dy), textcoords="offset points",
+            fontsize=10, ha=ha, va=va, color=STYLE[kind]["color"], zorder=6,
+            fontweight="bold" if kind != "native" else "normal",
+            arrowprops=(dict(arrowstyle="-", color="#aaaaaa", lw=0.8, shrinkA=2, shrinkB=4)
+                        if needs_leader else None),
+        )
     ax.axhline(ARMS["72B native"][1], color="k", ls=":", lw=1, alpha=0.6)
     ax.axhline(QONLY_FLOOR, color="#8899aa", ls="--", lw=1)
     ax.text(1.03, QONLY_FLOOR + 0.004, "72B no-document floor", fontsize=8.5, color="#667788")
     ax.text(1.35, ARMS["72B native"][1] + 0.004, "native 72B quality", fontsize=8.5, color="k")
-    # text notes on the two best arms
-    for name, note, tx, ty in (("32B r64s480 +anc1k (est.)", "best quality: .753/.747 (mean .750)", 0.72, -0.062),
-                               ("7B nu4+sink1+anc1k", "best tradeoff: .760/.720 @ 3.8\u00d7 (measured)", 1.45, -0.075)):
-        bx = NATIVE_72B_32K_MS / ARMS[name][0]
-        by = ARMS[name][1]
-        ax.annotate(note, (bx, by), xytext=(bx * tx, by + ty), fontsize=9.5, color="#1a7a1a")
     ax.set_xscale(xscale)
     if xscale == "log":
         ticks = [1, 2, 4, 8, 16, 24]
