@@ -282,10 +282,10 @@ class TestAnchorAwareDistill(unittest.TestCase):
         orig_src = obj.source_layers
         orig_tgt_fwd = obj.target_model.forward
 
-        def spy_src(prefix):
+        def spy_src(prefix, di=None):
             seen["src_len"] = len(prefix)
             seen["src_tokens"] = list(prefix)
-            return orig_src(prefix)
+            return orig_src(prefix, di)
 
         def spy_tgt(*a, **kw):
             if "past_key_values" in kw:
