@@ -137,6 +137,26 @@ Event rate by position (ZebraLogic, old generic, per 1k tokens): 22 (0–64), 44
 
 ## 4. Preliminary reading
 
+> **⚠ CORRECTIONS (baseline review, 2026-10-16; plan: `scratchpads/1015_why_baselines_plan.md`).** Several readings
+> below do NOT survive proper baselines and are being re-done:
+> 1. "Front-loaded": generic KL ÷ question-only KL by position (fraction of the context information lost) RISES with
+>    position on ZebraLogic (0.14 / 0.28 / 0.59 / 0.67 for 0–64 / 64–256 / 256–1k / 1–2k), and on DevEval / QMSum.
+>    The raw KL is high early only because early tokens depend most on the context. **Retracted.**
+> 2. The DevEval copy-token excess is context-dependence, not a recall-specific failure: normalized by question-only
+>    KL, copy and other tokens lose similar fractions (0.39 vs 0.44). Onsets classed by "8B's next token is a lookup"
+>    are not enriched (0.17 vs 0.21). **The H2 evidence is withdrawn pending the normalized analysis.**
+> 3. "Onset at token ~32 in 100% of generic trajectories" has no reference: 8B's own sampler essentially never emits
+>    p < .01 tokens, so any imperfect map shows early onsets by construction (the task map: onsets in 49%, still .73
+>    correct on those). Needs a calibrated divergence definition.
+> 4. ZebraLogic on-policy CIs are invalid (cluster key collapsed 200 puzzles into 4 clusters; fix: cluster by puzzle).
+> 5. H3: the < 1 ratios are mostly a context-attention-mass effect; generic ÷ task ratio = 1.19 on ZebraLogic
+>    (≈ 15% of the generic–task gap) — **H3 partly supported on ZebraLogic**, ≈ 1 elsewhere.
+> 6. K/V reconstruction cannot explain differences AMONG the generic maps (same stage-1 base, same K/V errors,
+>    accuracy .185 / .395 / .35); the value-vs-key claim needs floors and the causal swap.
+> New controls being run: a trained **null map** (cross-document shuffled pairs, same pipeline: the no-information
+> floor for every metric), a matched-error task map (partially shuffled training), K/V floors and centered metrics,
+> teacher-forced K/V swaps, matched-noise K vs V perturbations, calibrated onsets.
+
 - **Not H1 (compounding).** The per-token error is not uniform and does not grow with length; it is largest in the
   first ~256 response tokens, where 8B first reads / restates the context, and falls afterwards. Every generic
   ZebraLogic trajectory leaves 8B's distribution within the first ~35 tokens.
