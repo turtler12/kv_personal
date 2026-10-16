@@ -89,7 +89,10 @@ FT_CAPTION = ("A + FT (task) = the 1.7B fully fine-tuned on the task's train spl
               "responses (DevEval 12/454, QMSum 0, thinking-on: per bench). Bar order between the FT arms at seed 0 is a tie (see the "
               "k=4 table in reports/1015_finetune_vs_transfer.md).\n"
               "Seed-0 natives / maps generated on earlier pods (H100 / H200), FT arms on the 1015 H200 pod; all DevEval scored "
-              "under {key} on one pod.")
+              "under {key} on one pod.\n"
+              "Task maps: one recipe on every bench; supervision = the first <= 1,024 tokens of the 8B's seed-0 response on the "
+              "task's train items (QMSum config T = 512, but every QMSum response is < 512 tokens, so identical to 1,024; "
+              "MATH-500 / BigCodeBench maps refit at 1,024).")
 EXTRA_NATIVE_COLOR = "#9e9e9e"  # a third native model (default Qwen3-4B), solid: native, not task-specific
 
 
@@ -732,7 +735,7 @@ def main(argv: list[str] | None = None) -> int:
     if ft_seen:
         fig.text(0.43, y_cap + 0.007, a.ft_caption.replace("{key}", a.deveval_scorer), ha="center", va="top",
                  fontsize=9.5, color="#333333", linespacing=1.4)
-        y_cap -= 0.05
+        y_cap -= 0.065
     fig.text(0.995, 0.995, "translucent = task specific, solid = generic\n"
              "green background = short output, red background = long output",
              ha="right", va="top", fontsize=13, fontweight="bold", linespacing=1.5,
