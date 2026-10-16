@@ -1,0 +1,41 @@
+{
+ "anchor_tail": "m1024",
+ "benchmarks": [
+  "quality_d50q10_abcd"
+ ],
+ "command": "evaluate-benchmark",
+ "decode_names": [
+  "q25-72B"
+ ],
+ "examples": 150,
+ "include_direct": false,
+ "option_format": "letters",
+ "prefill": "q25-32B",
+ "rows": [
+  {
+   "A->A": 0.88,
+   "A->A_ci": [
+    0.8267,
+    0.9267
+   ],
+   "A->B(ctx+win1024)@rc-a11b3dc31fd7": 0.6933333333333334,
+   "A->B(ctx+win1024)@rc-a11b3dc31fd7_ci": [
+    0.62,
+    0.7667
+   ],
+   "B->B": 0.88,
+   "B->B_ci": [
+    0.8267,
+    0.9333
+   ],
+   "benchmark": "quality_d50q10_abcd",
+   "chance": 0.25,
+   "decode": "q25-72B",
+   "n": 150,
+   "retention_ctx": 0.7037037037037037
+  }
+ ],
+ "transfer_splits": [
+  "ctx"
+ ]
+}

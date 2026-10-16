@@ -1,0 +1,55 @@
+# Round 2 — Worker 32B: 32B→72B anchor grid + rank-64 capacity arm
+
+Branch `manifold-1015`, host deepseek_host (8×H100). Code 98901342 (checkout ~/kv_32b,
+shared mapper store KVT_ROOT=~/kvt). Eval protocol as everywhere: `kvt evaluate-benchmark`,
+letters, n=150, `--transfer-split ctx`, quality_d50q10 + contractnli_d50q10, seed 0, paired
+rows (A→A 32B .880/.720, B→B 72B .880/.767 reproduced on every row; floors .456/.468).
+
+## Headline table (A→B ctx accuracy)
+
+| arm | QuALITY | ContractNLI | notes |
+|---|---|---|---|
+| 32B native (A→A) | .880 | .720 | |
+| 72B native (B→B) | .880 | .767 | |
+| **v0 mapper (1013 recipe, k2 r16, rc-a11b3dc31fd7)** | **.580** | **.667** | m=0 gate reproduced exactly |
+| v0 + anchor m=64 | .553 | .667 | QuALITY WORSE |
+| v0 + anchor m=256 | .500 | .660 | QuALITY worse still |
+| v0 + anchor m=1024 | **.693** | **.693** | +.113 / +.027 |
+| r64 (1016_32b_r64, rc-a8f1502cbf38) | TBD | TBD | |
+| r64 + anchor m=1024 | TBD | TBD | |
+
+## Arm 1 — anchor-tail recompute on the v0 mapper (no training)
+
+`tools/anchor_eval.py`, m ∈ {0, 64, 256, 1024}, prefill q25-32B decode q25-72B,
+run-config `sweeps/1015_generic_kvlingo.json` (run_hash a11b3dc31fd7 = the stored v0
+selection config; mapper mapper-k2-l0.01-s16-std0-6d7310934058-ridge_distill).
+
+- Gate: m=0 reproduces .580/.667 exactly. ✓
+- m=1024 is again the reliable QuALITY win (+.113 → .693), consistent with 7B (+.073)
+  and 14B (+.047) round-1 anchors; ContractNLI gets a smaller +.027.
+- NEW for this source: small anchors HURT QuALITY (m64 .553, m256 .500 vs .580).
+  7B/14B never showed a non-monotonic dip this deep. Interpretation: the v0 32B mapper's
+  mapped tail is better than a short native re-anchor boundary — recomputing a short
+  suffix creates a mapped→native seam mid-document that confuses retrieval until the
+  recomputed span is long enough (1024) to cover the question-relevant tail.
+
+## Arm 2 — rank 16→64 (1016_32b_r64)
+
+Single-knob capacity arm on the v0 recipe (`sweeps/1016_32b_r64.json`, distill rank 16→64,
+everything else identical; run_hash a8f1502cbf38 — same hash family as the 14B
+`1015v_rank64.json` precedent). Stage-1 base reused from cache
+`ridge_distill_base-5b5f7d1a73df8d9d` (held-out NRMSE 0.4149; the fit requires
+`--fit-device cpu` + `KVT_STAGE1_MOMENTS=force` to rebuild the cached key — without
+those flags it recomputes stage-1 from scratch and OOMs on a 4-GPU layout).
+
+(fit running; this section updated when eval lands)
+
+## Reproducibility
+- Configs: `sweeps/1016_32b_r64.json` (+ `sweeps/1016_32b_r64_s480.json`, authored for the
+  optional step-extension arm).
+- Raw JSONs: `raw/anchor-q25-32B-q25-72B-{quality,contractnli}_d50q10-m{0,64,256,1024}.json`,
+  `raw/w32_*`.
+- Sharding: fit on GPUs 0-3 (`KVT_SHARD="q25-72B=cuda:0,1,2;q25-32B=cuda:2,3"`, driver
+  cuda:3); evals on GPUs 4-7 (`KVT_SHARD="q25-72B=cuda:0,1,2"`, driver cuda:3 within the
+  visible set). Note: 32B source + 72B driver share won't fit one 80GB card during learn;
+  the 2-GPU 32B shard is required.
