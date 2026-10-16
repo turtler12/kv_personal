@@ -118,9 +118,7 @@ def bridge_cache(
         layers = cache_to_device(source_cache, target_device)
     source = tuple((layer.keys, layer.values) for layer in layers)
     out_dtype = source[0][0].dtype
-    if bridge == "mapped" and os.environ.get("KVT_MAP_FP32") == "1":
-        # diagnostic: apply the map (RoPE strip, linear maps, adapters, RoPE) in fp32 -- maps are TRAINED in fp32
-        source = tuple((k.float(), v.float()) for k, v in source)
+    map_fp32 = bridge == "mapped" and os.environ.get("KVT_MAP_FP32") == "1"
 
     if bridge == "mapped":
         positions = torch.arange(source[0][0].shape[2], device=target_device)
@@ -138,9 +136,12 @@ def bridge_cache(
             out = _mapped_packed(
                 decode_model, artifact, source, positions,
                 mapping_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
-                timer=timer,
+                timer=timer, map_dtype=torch.float32 if map_fp32 else None, out_dtype=out_dtype,
             )
         else:
+            if map_fp32:
+                # diagnostic: apply the map (RoPE strip, linear maps, RoPE) in fp32 -- maps are TRAINED in fp32
+                source = tuple((k.float(), v.float()) for k, v in source)
             with _maybe_phase(timer, "map"):
                 mapped = map_source_cache_to_target_cache(
                     source, artifact, positions=positions,
@@ -217,15 +218,29 @@ def _mapped_packed(
     mapping_rope: Any,
     target_rope: Any,
     timer: Any | None,
+    map_dtype: Any | None = None,
+    out_dtype: Any | None = None,
 ) -> tuple:
     """Packed mapped bridge: strip each source layer ONCE with precomputed angles, map with the
     device-resident packed runtime, re-apply B's RoPE with precomputed angles. Bitwise-equivalent
-    to the unpacked path on one device (same elementwise ops, same einsum contraction)."""
+    to the unpacked path on one device (same elementwise ops, same einsum contraction).
+
+    ``map_dtype`` (the KVT_MAP_FP32 diagnostic) switches to a STREAMING loop: keys are stripped
+    in fp32 per source layer, each target layer is mapped + re-roped in fp32 and immediately cast
+    to ``out_dtype`` ON ITS DECODER LAYER'S DEVICE. A monolithic fp32 cache (source + 80 mapped
+    layers) at 32k is ~36 GB and OOMs next to a 72B shard; streaming keeps the fp32 footprint to
+    the stripped keys plus one transient layer. Same arithmetic as the unpacked fp32 path."""
 
     from .mapper import CacheLayer, map_source_cache_to_target_cache_packed
     from .rope import apply_rope, invert_rope
 
     keys0 = source[0][0]
+    if map_dtype is not None and map_dtype != keys0.dtype:
+        return _mapped_packed_streaming(
+            decode_model, artifact, source, positions, mapping_rope=mapping_rope,
+            target_rope=target_rope, timer=timer, map_dtype=map_dtype,
+            out_dtype=out_dtype if out_dtype is not None else keys0.dtype,
+        )
     runtime = _packed_runtime(artifact, keys0.device, keys0.dtype)
     with _maybe_phase(timer, "strip"):
         cos_s, sin_s = _adapter_cos_sin(mapping_rope, keys0, positions)
@@ -241,6 +256,66 @@ def _mapped_packed(
     with _maybe_phase(timer, "reapply"):
         cos_t, sin_t = _adapter_cos_sin(target_rope, mapped[0].keys, positions)
         return tuple((apply_rope(layer.keys, cos_t, sin_t), layer.values) for layer in mapped)
+
+
+def _mapped_packed_streaming(
+    decode_model: Any,
+    artifact: Any,
+    source: tuple,
+    positions: Any,
+    *,
+    mapping_rope: Any,
+    target_rope: Any,
+    timer: Any | None,
+    map_dtype: Any,
+    out_dtype: Any,
+) -> tuple:
+    """fp32-diagnostic packed bridge with bounded memory (see `_mapped_packed`)."""
+
+    from .mapper import _apply_packed_map, _concat, _flatten_heads
+    from .rope import apply_rope, invert_rope
+
+    keys0 = source[0][0]
+    runtime = _packed_runtime(artifact, keys0.device, map_dtype)
+    needed = sorted({s for lm in runtime.layer_maps for s in lm.source_layers})
+    with _maybe_phase(timer, "strip"):
+        # cos/sin computed at map_dtype (what the unpacked fp32 path sees from fp32 keys)
+        cos_s, sin_s = _adapter_cos_sin(mapping_rope, keys0.to(map_dtype), positions)
+        flat_keys: dict[int, Any] = {}
+        flat_values: dict[int, Any] = {}
+        for index in needed:
+            k, v = source[index]
+            flat_keys[index] = _flatten_heads(
+                invert_rope(k.to(map_dtype), cos_s, sin_s)
+            ).contiguous()
+            flat_values[index] = _flatten_heads(v).contiguous()  # cast to fp32 per use
+    decode_layers = decode_model.model.layers
+    out: list[tuple[Any, Any]] = []
+    with _maybe_phase(timer, "map"):
+        cos_t = sin_t = None
+        for lm in runtime.layer_maps:
+            features = _concat([flat_keys[s] for s in lm.source_layers], axis=-1)
+            value_features = _concat(
+                [flat_values[s] for s in lm.source_layers], axis=-1
+            ).to(map_dtype)
+            keys = _apply_packed_map(
+                features, lm.key_head_weights, lm.key_x_means, lm.key_y_means,
+                target_kv_heads=lm.target_kv_heads, head_dim=lm.head_dim,
+                x_shared=lm.key_x_shared,
+            )
+            values = _apply_packed_map(
+                value_features, lm.value_head_weights, lm.value_x_means, lm.value_y_means,
+                target_kv_heads=lm.target_kv_heads, head_dim=lm.head_dim,
+                x_shared=lm.value_x_shared,
+            )
+            if target_rope is not None:
+                if cos_t is None:
+                    cos_t, sin_t = _adapter_cos_sin(target_rope, keys, positions)
+                keys = apply_rope(keys, cos_t, sin_t)
+            device = next(decode_layers[lm.target_layer].parameters()).device
+            out.append((keys.to(device=device, dtype=out_dtype),
+                        values.to(device=device, dtype=out_dtype)))
+    return tuple(out)
 
 
 def _per_layer_devices(decode_model: Any, cache: tuple) -> tuple:

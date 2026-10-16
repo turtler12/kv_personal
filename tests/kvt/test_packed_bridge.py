@@ -97,6 +97,18 @@ class PackedBridgeEquivalenceTest(unittest.TestCase):
             self.assertTrue(torch.equal(ks, kf))
             self.assertTrue(torch.equal(vs, vf))
 
+    def test_streaming_fp32_on_bf16_models_matches_unpacked(self) -> None:
+        """bf16 caches + KVT_MAP_FP32 take the STREAMING packed path; must match unpacked fp32."""
+        self.source = self.source.to(torch.bfloat16)
+        self.target = self.target.to(torch.bfloat16)
+        prompt = torch.randint(0, 128, (1, 32))
+        slow = self._bridge(False, prompt=prompt, fp32=True)
+        fast = self._bridge(True, prompt=prompt, fp32=True)
+        for (ks, vs), (kf, vf) in zip(slow, fast):
+            self.assertEqual(ks.dtype, kf.dtype)
+            torch.testing.assert_close(ks.float(), kf.float(), rtol=0, atol=0)
+            torch.testing.assert_close(vs.float(), vf.float(), rtol=0, atol=0)
+
     def test_key_renorm_refuses_fast_path(self) -> None:
         """key_renorm must keep the validated unpacked path (renorm re-applies RoPE itself)."""
         from kvt.arm import _fast_path_ropes
