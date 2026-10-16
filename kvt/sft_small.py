@@ -12,6 +12,9 @@ finished, looped, pred, correct} -- so the KVLingo task stage 2 reads the SAME f
   8b_filt  DevEval: the 8B's thinking-off responses at the eval protocol (first pass 1,024, out-of-budget retry 4,096),
            k = 4 samples per item (kvt.reason seeds 1-4 on ``deveval_task_{train,val}``), keep the SHORTEST one that
            PASSES its tests; none passes -> the shortest finished one; none finished -> seed 1's (rejection sampling).
+  8b_think thinking-ON benches (1015 phase 4): the 8B's FULL thinking-on responses at the eval protocol (seed 0, first
+           pass 4,096 + out-of-budget retry 8,192, merged), generated with KVT_REASON_SAVE_IDS=1 so the rows carry the
+           generated token ids (``gen_ids``: trained on as generated, never re-tokenised); ``build-think``.
   8b_s0    the KVLingo task map's own targets: the 8B's seed-0 responses at the first-pass budget (the trace file of
            ``kvt.task_stage2.trace_file``; out-of-budget = truncated, kept, no stop token). F-KD trains on these (the
            same items / text as the map T).
@@ -49,7 +52,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-TARGET_KINDS = ("gold", "8b_filt", "8b_s0")
+TARGET_KINDS = ("gold", "8b_filt", "8b_s0", "8b_think")
+THINK_FIRST, THINK_RETRY = 4096, 8192  # thinking-on eval protocol: first pass + out-of-budget retry (kvt.reason)
 CV_FOLDS = 4
 SAMPLE_SEEDS = (1, 2, 3, 4)  # 8B rejection-sampling seeds (kvt.reason --seed) = the k = 4 eval sample seeds
 LORA_TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
@@ -233,6 +237,63 @@ def build_8b_filt(bench: str, split: str, seeds: tuple[int, ...] = SAMPLE_SEEDS)
     return p
 
 
+def build_8b_think(bench: str, split: str, root: str | None = None) -> Path:
+    """Target file of the 8B's full thinking-on responses (module doc) from the seed-0 result files of
+    ``<bench>_task_<split>`` under ``root`` (a LOCAL kvt.reason root, KVT_REASON_ROOT of the generation job; default the
+    current one). Every row keeps its ``gen_ids``; the header counts finished / out-of-budget / looped."""
+    import sys
+
+    from .reason import merge_retry, read_results
+    from .taskdata import task_digest, task_items
+
+    if root:
+        os.environ["KVT_REASON_ROOT"] = root
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import reason_ci as RC  # noqa: E402
+
+    rb = f"{bench}_task_{split}"
+    f = RC.discover(rb, "1.7B-8B", first_max_new=THINK_FIRST, seed=0).get("B")
+    if f is None or f.first is None:
+        raise FileNotFoundError(f"no 8B seed-0 {THINK_FIRST}-token samples on {rb} under {os.environ.get('KVT_REASON_ROOT')}")
+    first = read_results(f.first)
+    retry = read_results(f.retry) if f.retry is not None else {}
+    merged = merge_retry(first, retry)
+    items = task_items(bench, split)
+    miss = [it.id for it in items if it.id not in merged]
+    if miss:
+        raise SystemExit(f"{rb}: {len(miss)} items without a response, e.g. {miss[:3]}")
+    pend = [it.id for it in items if merged[it.id]["outcome"] == "out_of_budget" and not merged[it.id]["retried"]]
+    if pend:
+        raise SystemExit(f"{rb}: {len(pend)} out-of-budget items not retried yet, e.g. {pend[:3]}")
+    rows, stats = [], {"finished": 0, "out_of_budget": 0, "looped": 0, "retried": 0, "no_ids": 0}
+    for it in items:
+        r = merged[it.id]
+        if "gen_ids" not in r:
+            stats["no_ids"] += 1
+        stats["finished"] += bool(r["finished"])
+        stats["looped"] += bool(r.get("looped"))
+        stats["out_of_budget"] += (not r["finished"]) and not r.get("looped")
+        stats["retried"] += bool(r["retried"])
+        rows.append({k: r[k] for k in ("id", "text", "finished", "looped", "pred", "correct", "outcome", "gen_tokens",
+                                       "think_closed", "retried") if k in r} | ({"gen_ids": r["gen_ids"]}
+                                                                               if "gen_ids" in r else {}))
+    p = target_path(bench, split, "8b_think")
+    hdr = {"settings": {"targets": "8b_think", "bench": rb, "seed": 0, "first_max_new": THINK_FIRST,
+                        "retry_max_new": THINK_RETRY, "thinking": True},
+           "files": [str(f.first), str(f.retry) if f.retry else None], "stats": stats, "task_digest": task_digest(bench),
+           "built": time.strftime("%Y-%m-%d %H:%M:%S")}
+    _write_targets(p, hdr, rows)
+    print(f"[sft_small] {p}: {len(rows)} targets, {stats}", flush=True)
+    return p
+
+
+def is_thinking(bench: str) -> bool:
+    """A thinking-ON task bench (no first-pass response budget registered for thinking off)."""
+    from .taskdata import nothink_budget
+
+    return nothink_budget(bench) is None
+
+
 def target_rows(bench: str, split: str, kind: str) -> dict[str, dict]:
     """{item id: target row} of a target kind (8b_s0 = the task map's own trace file)."""
     from .reason import read_results
@@ -250,15 +311,20 @@ def target_rows(bench: str, split: str, kind: str) -> dict[str, dict]:
 
 
 # ------------------------------------------------------------------------------------------------ examples
-def build_example(tok: Any, item: Any, row: dict) -> tuple[list[int], int]:
-    """(ids, n_answer): the eval prompt + the target tokens (+ <|im_end|> when the response finished)."""
+def build_example(tok: Any, item: Any, row: dict, thinking: bool = False) -> tuple[list[int], int]:
+    """(ids, n_answer): the eval prompt (thinking off, or on for a thinking-on bench) + the target tokens: the row's
+    generated ids as generated (``gen_ids``, stop token included when finished) or else the text's tokens (stop token
+    stripped) + <|im_end|> when the response finished."""
     from .reason import build_ids
     from .task_stage2 import response_text
 
-    prompt, _split = build_ids(tok, item, thinking=False)
-    ans = tok.encode(response_text(row["text"]), add_special_tokens=False)
-    if row.get("finished", True):
-        ans = ans + [tok.convert_tokens_to_ids("<|im_end|>")]
+    prompt, _split = build_ids(tok, item, thinking=thinking)
+    if row.get("gen_ids"):
+        ans = [int(t) for t in row["gen_ids"]]
+    else:
+        ans = tok.encode(response_text(row["text"]), add_special_tokens=False)
+        if row.get("finished", True):
+            ans = ans + [tok.convert_tokens_to_ids("<|im_end|>")]
     if not ans:
         raise ValueError(f"{item.id}: empty target")
     return prompt + ans, len(ans)
@@ -280,12 +346,13 @@ def examples(tok: Any, bench: str, kind: str, items: list[Any], extra_rows: dict
     if missing:
         raise SystemExit(f"{bench} {kind}: no target for {len(missing)} items, e.g. {missing[:3]}")
     out = []
+    think = is_thinking(bench)
     for it in items:
         if rows[it.id].get("looped") or (finished_only and not rows[it.id].get("finished", True)):
             if dropped is not None:
                 dropped.append(it.id)
             continue
-        ids, n = build_example(tok, it, rows[it.id])
+        ids, n = build_example(tok, it, rows[it.id], thinking=think)
         out.append((it.id, ids, n))
     return out
 
@@ -412,6 +479,9 @@ def train(a: argparse.Namespace) -> int:
         items = items + aug_items
     if a.smoke_longest:  # dev smoke: the N items with the longest contexts (memory check)
         items = sorted(items, key=lambda it: -len(it.context))[:a.smoke_items or 1]
+    elif a.smoke_ids:  # dev smoke: explicit items (e.g. the longest answers)
+        want = set(a.smoke_ids.split(","))
+        items = [it for it in items if it.id in want]
     elif a.smoke_items:
         items = items[:a.smoke_items] if not a.aug else items[:a.smoke_items // 2] + items[-(a.smoke_items // 2):]
     dropped: list[str] = []
@@ -453,20 +523,43 @@ def train(a: argparse.Namespace) -> int:
         for i, m in enumerate(layers):
             m.gradient_checkpointing = i >= free
 
+    # teacher memo: the teacher's final (normed) hidden states on the answer rows, bf16, in host RAM up to the budget
+    # (beyond it: recomputed); logits = teacher.lm_head(hidden) -- the op of the teacher's own logits_to_keep forward
+    # (full vocab, exact). Hidden states are d_model wide (4,096 for the 8B) instead of 151,936: ~37x less RAM.
     memo: dict[int, Any] = {}
     memo_budget = float(os.environ.get("KVT_SFT_TEACHER_MEMO_GB", "40")) * 2**30
     memo_bytes = [0]
+    memo_stats = {"hits": 0, "computed": 0, "stored": 0}
+    chunk = int(os.environ.get("KVT_SFT_CHUNK_ROWS", "4096"))
 
-    def teacher_logits(di: int, x: Any, n_ans: int) -> Any:
+    def teacher_hidden(di: int, x: Any, n_ans: int) -> Any:
         if di in memo:
+            memo_stats["hits"] += 1
             return memo[di].to(dev)
         with torch.inference_mode():
-            t = teacher(input_ids=x, use_cache=False, logits_to_keep=n_ans + 1).logits[0, :-1].to(torch.bfloat16)
-        nb = t.numel() * t.element_size()
+            h = teacher.model(input_ids=x, use_cache=False).last_hidden_state[:, -(n_ans + 1):]  # logits_to_keep rows
+        memo_stats["computed"] += 1
+        nb = h.numel() * h.element_size()
         if memo_bytes[0] + nb <= memo_budget:
-            memo[di] = t.to("cpu", copy=True)
+            memo[di] = h.to("cpu", copy=True)
             memo_bytes[0] += nb
-        return t.clone()
+            memo_stats["stored"] += 1
+        return h.clone()
+
+    def teacher_logits(th: Any, lo: int | None = None, hi: int | None = None) -> Any:
+        """Rows [lo, hi) of the teacher's answer-row logits; no bounds = all rows, computed exactly as the teacher's
+        own ``logits_to_keep=n_ans + 1`` forward (lm_head on the n_ans + 1 kept rows, last row dropped)."""
+        with torch.inference_mode():
+            if lo is None:
+                return teacher.lm_head(th).to(torch.bfloat16)[0, :-1]
+            return teacher.lm_head(th[:, lo:hi]).to(torch.bfloat16)[0]
+
+    def row_loss(lf: Any, tgt: Any, tl: Any) -> tuple[Any, Any]:
+        ce = torch.nn.functional.cross_entropy(lf, tgt, reduction="sum")
+        if tl is None:
+            return ce, None
+        tp = torch.log_softmax(tl.float(), -1)
+        return ce, (tp.exp() * (tp - torch.log_softmax(lf, -1))).sum()
 
     print(f"[sft_small] {a.out}: {a.bench} target {a.target}{' + KD(' + a.teacher + ')' if a.kd else ''}, {a.mode} "
           f"{'' if a.mode == 'full' else f'r{a.rank} a{a.alpha} '}lr {a.lr}, {n} items (fold {a.fold}), eff batch {eff},"
@@ -492,21 +585,40 @@ def train(a: argparse.Namespace) -> int:
                 _id, ids, n_ans = data[di]
                 x = torch.tensor([ids], device=dev, dtype=torch.long)
                 set_ckpt(len(ids))
-                with torch.autocast("cuda", dtype=torch.bfloat16):
-                    logits = model(input_ids=x, use_cache=False, logits_to_keep=n_ans + 1).logits[0, :-1]
-                lf = logits.float()
                 tgt = x[0, -n_ans:]
-                ce = torch.nn.functional.cross_entropy(lf, tgt, reduction="sum")
-                loss = ce
-                if teacher is not None:
-                    tl = teacher_logits(di, x, n_ans).float()
-                    tp = torch.log_softmax(tl, -1)
-                    kl = (tp.exp() * (tp - torch.log_softmax(lf, -1))).sum()
-                    loss = loss + a.kd_weight * kl
+                th = teacher_hidden(di, x, n_ans) if teacher is not None else None
+                if n_ans <= chunk:  # one block of rows (every DevEval / QMSum item)
+                    with torch.autocast("cuda", dtype=torch.bfloat16):
+                        logits = model(input_ids=x, use_cache=False, logits_to_keep=n_ans + 1).logits[0, :-1]
+                    ce, kl = row_loss(logits.float(), tgt, teacher_logits(th) if th is not None else None)
+                    del logits
+                else:  # long answers: lm_head + CE (+ KL) per block of rows, recomputed in backward (checkpoint)
+                    from torch.utils.checkpoint import checkpoint
+
+                    with torch.autocast("cuda", dtype=torch.bfloat16):
+                        hid = model.model(input_ids=x, use_cache=False).last_hidden_state[:, -(n_ans + 1):-1]
+                    ce = kl = 0.0
+
+                    def block(hc: Any, tc: Any, tlc: Any) -> tuple[Any, Any]:
+                        with torch.autocast("cuda", dtype=torch.bfloat16):
+                            lfc = model.lm_head(hc)[0].float()
+                        c, k = row_loss(lfc, tc, tlc)
+                        return c, (k if k is not None else torch.zeros((), device=c.device))
+
+                    for lo in range(0, n_ans, chunk):
+                        hi = min(n_ans, lo + chunk)
+                        tlc = teacher_logits(th, lo, hi) if th is not None else None
+                        c, k = checkpoint(block, hid[:, lo:hi], tgt[lo:hi], tlc, use_reentrant=False)
+                        ce, kl = ce + c, kl + k
+                    del hid
+                    if th is None:
+                        kl = None
+                loss = ce if kl is None else ce + a.kd_weight * kl
+                if kl is not None:
                     kl_sum += float(kl.detach())
                 (loss / n_tok).backward()
                 ce_sum += float(ce.detach())
-                del logits, lf, loss
+                del loss, th
             gn = torch.nn.utils.clip_grad_norm_(params, 1.0)
             opt.step()
             step += 1
@@ -531,6 +643,8 @@ def train(a: argparse.Namespace) -> int:
                "gpu": torch.cuda.get_device_name(dev), "train_s": time.time() - t_train,
                "peak_gpu_gb": torch.cuda.max_memory_allocated(dev) / 1e9, "smoke_items": a.smoke_items,
                "smoke_longest": bool(a.smoke_longest), "max_item_tokens": max(len(d[1]) for d in data),
+               "max_answer_tokens": max(d[2] for d in data), "thinking": is_thinking(a.bench),
+               "chunk_rows": chunk, "teacher_memo": dict(memo_stats, gb=round(memo_bytes[0] / 2**30, 2)),
                "log": log}
         model.eval()
         save_checkpoint(model, f"{a.out}-ep{epoch}", rec, lora, scale)
@@ -557,14 +671,19 @@ def eval_loss(a: argparse.Namespace) -> int:
     dev = torch.device(a.device)
     te = load_model(a.teacher, device=a.device, dtype="bfloat16")
     tok = te.tokenizer
-    traces, _info = load_trace_items(a.bench, a.split, tok, a.teacher, nothink_budget(a.bench), expect=len(task_items(
-        a.bench, a.split)))
+    tt = a.trace_tokens or nothink_budget(a.bench)
+    if tt is None:
+        raise SystemExit("eval-loss on a thinking-on bench: --trace-tokens (the map's DistillStage.trace_tokens)")
+    traces, _info = load_trace_items(a.bench, a.split, tok, a.teacher, tt, expect=len(task_items(a.bench, a.split)))
     teach = [teacher_rows(te.model, it) for it in traces]
     del te
     torch.cuda.empty_cache()
     items = task_items(a.bench, a.split)
-    gold = target_rows(a.bench, a.split, "gold")
-    gex = [build_example(tok, it, gold[it.id]) for it in items]
+    try:
+        gold = target_rows(a.bench, a.split, "gold")
+        gex = [build_example(tok, it, gold[it.id]) for it in items]
+    except FileNotFoundError:  # thinking-on benches: no gold answer text (letters only)
+        gex = []
     out = {}
     for name in a.names:
         st = load_model(a.base, device=a.device, dtype="bfloat16")
@@ -583,7 +702,7 @@ def eval_loss(a: argparse.Namespace) -> int:
                 x = torch.tensor([ids], device=dev)
                 lg = m(input_ids=x, use_cache=False, logits_to_keep=n_ans + 1).logits[0, :-1].float()
                 ce_g.append(float(torch.nn.functional.cross_entropy(lg, x[0, -n_ans:])))
-            if a.check and name == "base":
+            if a.check and name == "base" and gex:
                 ids, n_ans = gex[0]
                 x = torch.tensor([ids], device=dev)
                 full = m(input_ids=x, use_cache=False).logits[0].float()
@@ -593,7 +712,8 @@ def eval_loss(a: argparse.Namespace) -> int:
                 if abs(ref - ce_g[0]) > 1e-2:
                     raise SystemExit("eval-loss check FAILED")
         out[name] = {"kl_8b_traces": sum(kl) / len(kl), "ce_8b_traces": sum(ce_t) / len(ce_t),
-                     "ce_gold": sum(ce_g) / len(ce_g), "n_trace_items": len(kl), "n_gold_items": len(ce_g)}
+                     "ce_gold": sum(ce_g) / len(ce_g) if ce_g else None, "n_trace_items": len(kl),
+                     "n_gold_items": len(ce_g), "trace_tokens": tt}
         print(f"[sft_small] eval-loss {a.bench}/{a.split} {name}: {json.dumps(out[name])}", flush=True)
         del st, m
         torch.cuda.empty_cache()
@@ -650,7 +770,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("targets")
     t.add_argument("bench")
-    t.add_argument("kind", choices=("gold", "8b_filt"))
+    t.add_argument("kind", choices=("gold", "8b_filt", "8b_think"))
+    t.add_argument("--root", default=None, help="8b_think: the kvt.reason root holding the 8B samples (local)")
     t.add_argument("--splits", nargs="+", default=["train", "val"])
     g = sub.add_parser("check-gold")
     g.add_argument("bench")
@@ -663,6 +784,7 @@ def main(argv: list[str] | None = None) -> int:
     el.add_argument("--teacher", default="8B")
     el.add_argument("--device", default="cuda:0")
     el.add_argument("--check", action="store_true")
+    el.add_argument("--trace-tokens", type=int, default=None, help="thinking-on: the map's trace_tokens (1,024)")
     el.add_argument("--out", default=None)
     f = sub.add_parser("folds")
     f.add_argument("bench")
@@ -686,13 +808,17 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--device", default="cuda:0")
     r.add_argument("--smoke-items", type=int, default=None)
     r.add_argument("--smoke-longest", action="store_true", help="smoke on the --smoke-items longest items")
+    r.add_argument("--smoke-ids", default=None, help="smoke on these comma-separated item ids")
     r.add_argument("--finished-only", action="store_true",
                    help="train only on targets whose response finished (drop out-of-budget + looped)")
     r.add_argument("--aug", default=None, help="synthetic items jsonl (kvt/deveval_aug.py build), appended to train")
     a = ap.parse_args(argv)
     if a.cmd == "targets":
         for s in a.splits:
-            (build_gold if a.kind == "gold" else build_8b_filt)(a.bench, s)
+            if a.kind == "8b_think":
+                build_8b_think(a.bench, s, a.root)
+            else:
+                (build_gold if a.kind == "gold" else build_8b_filt)(a.bench, s)
         return 0
     if a.cmd == "eval-loss":
         return eval_loss(a)

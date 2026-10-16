@@ -737,6 +737,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                        "text": text, "sampler": SAMPLER}
                 if "retry_of_max_new" in key:
                     row["max_new"] = job.budget
+                if os.environ.get("KVT_REASON_SAVE_IDS") == "1":  # 1015 SFT targets: the generated token ids
+                    row["gen_ids"] = [int(x) for x in g]  # (stop token included when finished); not in the key
                 row["outcome"] = outcome(row)
                 row["correct"] = row["outcome"] == "correct"
                 pending.append(row)
