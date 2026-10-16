@@ -1,0 +1,630 @@
+"""1015 why, ROUND 3 (refocus plan scratchpads/1015_why_refocus.md): code-special vs fidelity cliff, what stage 2
+changes, and whether compounding vanishes at a good read. Outputs on LOCAL disk under OUT/round3 (default
+/root/why_long/round3); maps from /dev/shm/why_long_maps or any local mapper file.
+
+Arm specs (``name=SPEC``) -- every arm is a mapper artifact applied through the eval path (kvt.arm.bridge_cache):
+  file:<path>                      a mapper file
+  interp:<A>:<B>:<aK>:<aV>         per head K = aK*A + (1-aK)*B, V = aV*A + (1-aV)*B (exact output-space interpolation;
+                                   both maps must use the same source layers per target layer)
+  hyb:<K>:<V>                      key maps of <K>, value maps of <V> (same source layers)
+  layers:<X>:<Y>:<lo>-<hi>         target layers lo..hi (inclusive) from <X>, every other layer from <Y>
+
+Modes:
+  a0       CPU. DevEval / ZebraLogic stage-1 bases: per-item F (tf_base) vs context length (bins + Spearman, CIs).
+  b0       CPU. Per-layer relative Frobenius norm of (task map - task base), K vs V (the stage-2 delta).
+  r2curve  GPU. Centred K/V R^2 (as why_long_output.kvrecon: RoPE-free keys, first token excluded, mean over
+           items x layers x heads of the per-head R^2) of the interpolation a*A + (1-a)*B for every a, from the exact
+           per-head quadratic ||(B-N) + a (A-B)||^2 (one pass); picks a_K, a_V matching target R^2s.
+  tfx      GPU. Teacher-forced on 8B's own eval response (why_long_output.tf_items: first <= 2,048 tokens): per arm
+           token KL(native || arm) and top-1, + native_split (numerics floor) and Bq (8B, context absent) for
+           F = sum(KL - KL_split) / sum(KL_Bq - KL_split); copy flags. --kvw adds, per arm, layer and KV head, the
+           uniform centred R^2 of the context K/V and the ATTENTION-WEIGHTED one: weights w_t = native 8B response
+           queries' context-renormalised attention on context position t (mean over response rows and the query heads
+           of the KV group; token 0 excluded); wR^2 = 1 - sum_t w_t ||dX_t||^2 / sum_t w_t ||X_t - mu||^2 (mu = the
+           uniform per-head mean, as R^2).
+  summ     CPU. Tables (cluster-bootstrap CIs) of every round-3 output present -> OUT/round3/summary.{md,json}.
+
+    python tools/why_round3.py a0
+    CUDA_VISIBLE_DEVICES=0 python tools/why_round3.py r2curve --bench zebralogic --a <task base> --b <generic base>
+    CUDA_VISIBLE_DEVICES=0 python tools/why_round3.py tfx --bench deveval --n 100 --tag b1 --kvw --arms tb=file:... tm=file:...
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from why_long_output import (MAP_DIR, OUT, Models, attend, bridged, copy_flags, native_prefix, queries,  # noqa: E402
+                             run_full, run_tail, tf_items, token_metrics)
+
+R3 = OUT / "round3"
+ALL_LAYERS = tuple(range(36))
+
+
+# ============================================================================================ synthetic artifacts
+def _load(path: str, device: str = "cpu") -> Any:
+    from kvt.mapper import load_mapper_artifact
+
+    return load_mapper_artifact(path, device=device)
+
+
+def _check_pair(a: Any, b: Any) -> None:
+    if len(a.layer_maps) != len(b.layer_maps):
+        raise ValueError("maps differ in layer count")
+    for la, lb in zip(a.layer_maps, b.layer_maps):
+        if la.target_layer != lb.target_layer or tuple(la.source_layers) != tuple(lb.source_layers):
+            raise ValueError(f"target layer {la.target_layer}: source layers differ {la.source_layers} vs "
+                             f"{lb.source_layers}")
+        if la.key_mlp is not None or la.value_mlp is not None or lb.key_mlp is not None or lb.value_mlp is not None:
+            raise ValueError("non-linear residual maps are not supported here")
+
+
+def _interp_head(ha: Any, hb: Any, a: float) -> Any:
+    """Head map whose output is exactly a * ha(x) + (1 - a) * hb(x): weights aWa + (1-a)Wb, x_mean 0,
+    y_mean = a (ya - xa Wa) + (1 - a)(yb - xb Wb)."""
+    import torch
+
+    Wa, Wb = torch.as_tensor(ha.weights).double(), torch.as_tensor(hb.weights).double()
+    xa, xb = torch.as_tensor(ha.x_mean).double(), torch.as_tensor(hb.x_mean).double()
+    ya, yb = torch.as_tensor(ha.y_mean).double(), torch.as_tensor(hb.y_mean).double()
+    W = a * Wa + (1 - a) * Wb
+    y = a * (ya - xa @ Wa) + (1 - a) * (yb - xb @ Wb)
+    dt = torch.as_tensor(ha.weights).dtype
+    return dataclasses.replace(ha, weights=W.to(dt), x_mean=torch.zeros_like(xa).to(dt), y_mean=y.to(dt))
+
+
+def synth(spec: str, device: str) -> Any:
+    """Mapper artifact of an arm spec (module docstring)."""
+    kind, _, rest = spec.partition(":")
+    if kind == "file":
+        return _load(rest, device)
+    parts = rest.split(":")
+    if kind == "interp":
+        pa, pb, ak, av = parts[0], parts[1], float(parts[2]), float(parts[3])
+        A, B = _load(pa), _load(pb)
+        _check_pair(A, B)
+        layers = tuple(dataclasses.replace(
+            la, key_maps=tuple(_interp_head(x, y, ak) for x, y in zip(la.key_maps, lb.key_maps)),
+            value_maps=tuple(_interp_head(x, y, av) for x, y in zip(la.value_maps, lb.value_maps)))
+            for la, lb in zip(A.layer_maps, B.layer_maps))
+    elif kind == "hyb":
+        A, B = _load(parts[0]), _load(parts[1])
+        _check_pair(A, B)
+        layers = tuple(dataclasses.replace(la, value_maps=lb.value_maps) for la, lb in zip(A.layer_maps, B.layer_maps))
+    elif kind == "layers":
+        A, B = _load(parts[0]), _load(parts[1])
+        _check_pair(A, B)
+        lo, hi = (int(x) for x in parts[2].split("-"))
+        layers = tuple(la if lo <= la.target_layer <= hi else lb for la, lb in zip(A.layer_maps, B.layer_maps))
+    else:
+        raise ValueError(f"unknown arm spec {spec}")
+    art = dataclasses.replace(A, layer_maps=layers, metadata={**A.metadata, "round3_spec": spec})
+    return _to_device(art, device)
+
+
+def _to_device(art: Any, device: str) -> Any:
+    import torch
+
+    def mv(h: Any) -> Any:
+        return dataclasses.replace(h, **{f: torch.as_tensor(getattr(h, f)).to(device) for f in
+                                         ("weights", "x_mean", "y_mean")})
+
+    return dataclasses.replace(art, layer_maps=tuple(
+        dataclasses.replace(l, key_maps=tuple(mv(h) for h in l.key_maps), value_maps=tuple(mv(h) for h in l.value_maps))
+        for l in art.layer_maps))
+
+
+def parse_arms(specs: list[str]) -> dict[str, str]:
+    out = {}
+    for s in specs:
+        name, _, spec = s.partition("=")
+        if not spec or name in out:
+            raise ValueError(f"bad arm {s}")
+        out[name] = spec
+    return out
+
+
+# ============================================================================================ K/V metrics
+def strip(m: Models, cache: list, split: int) -> list[tuple[Any, Any]]:
+    """Context K (RoPE-free) / V per layer, [Hk, split-1, d] float, token 0 (the attention sink) dropped."""
+    import torch
+
+    pos = torch.arange(split, device=m.device)
+    return [(m.trope.strip_keys(k[:, :, :split].to(m.device), pos)[0, :, 1:].float(),
+             v[:, :, :split].to(m.device)[0, :, 1:].float()) for k, v in cache]
+
+
+def r2_pair(M: Any, N: Any, w: Any | None) -> tuple[Any, Any]:
+    """Per head: uniform centred R^2 and (w given: [H, T] summing to 1 per head) the attention-weighted one."""
+    mu = N.mean(1, keepdim=True)
+    e = (M - N).square().sum(-1)  # [H, T]
+    d = (N - mu).square().sum(-1)
+    r2u = 1 - e.sum(1) / d.sum(1)
+    r2w = (1 - (w * e).sum(1) / (w * d).sum(1)) if w is not None else None
+    return r2u, r2w
+
+
+def native_read_weights(m: Models, ncap: dict, nK: list, qpos: Any, split: int, layers: tuple[int, ...]) -> dict:
+    """Per layer: [Hk, split-1] mean context-renormalised attention of 8B's response queries (token 0 excluded,
+    renormalised to sum 1 per KV head)."""
+    import torch
+
+    out = {}
+    for l in layers:
+        q = queries(m.B.model.layers[l].self_attn, ncap[l]["h"], ncap[l]["cos"], ncap[l]["sin"])
+        K = nK[l]
+        hk = K.shape[0]
+        acc = torch.zeros(hk, split, device=m.device)
+        for s in range(0, len(qpos), 128):
+            e = min(len(qpos), s + 128)
+            p, _ = attend(q[s:e], K, K, qpos[s:e])  # only the probabilities are used (K stands in for V)
+            pc = p[..., :split]
+            pc = pc / pc.sum(-1, keepdim=True).clamp_min(1e-30)
+            acc += pc.reshape(e - s, hk, -1, split).sum((0, 2))
+            del p, pc
+        w = acc[:, 1:]
+        out[l] = w / w.sum(1, keepdim=True).clamp_min(1e-30)
+    return out
+
+
+# ============================================================================================ tfx
+def tfx(args: argparse.Namespace) -> None:
+    import torch
+
+    from kvt import reason as R
+
+    m = Models(args.device)
+    arms = parse_arms(args.arms)
+    arts = {n: synth(s, args.device) for n, s in arms.items()}
+    od = R3 / args.tag / args.bench
+    od.mkdir(parents=True, exist_ok=True)
+    items, info = tf_items(m, args.bench, args.n)
+    meta = {"info": info, "arms": arms, "digests": {n: a.digest() for n, a in arts.items()}, "kvw": args.kvw}
+    mp = od / "info.json"
+    if mp.exists():
+        old = json.loads(mp.read_text())
+        if old["arms"] != arms:
+            raise ValueError(f"{od}: arms differ from the existing run {old['arms']}")
+    mp.write_text(json.dumps(meta, indent=1))
+    todo = items[:args.smoke] if args.smoke else items
+    for j, (ti, _letters, it) in enumerate(todo):
+        path = od / f"{j:03d}.npz"
+        if path.exists() and not args.smoke:
+            continue
+        t0 = time.time()
+        dev = m.device
+        ids = list(ti.ids)
+        split, q_len, t_len = ti.split, ti.q_len, ti.t_len
+        cont = len(ids) - split
+        rows = slice(q_len - 1, q_len - 1 + t_len)
+        qpos = torch.arange(split + q_len - 1, split + q_len - 1 + t_len, device=dev)
+        arr: dict[str, Any] = {}
+        # teacher logits exactly as why_long_output.tf_item (use_cache=False)
+        logits = m.B(input_ids=torch.tensor([ids], device=dev), use_cache=False, logits_to_keep=cont).logits[0]
+        t_logp = torch.log_softmax(logits[rows].float(), dim=-1)
+        del logits
+        toks = torch.tensor(ids[split + q_len:split + q_len + t_len], device=dev)
+        fl = copy_flags(ids, split, split + q_len, alt=t_logp.argmax(-1).tolist())
+        for k in ("ctx", "self", "lookup"):
+            arr[f"flag_{k}"] = np.asarray(fl[k][:t_len], dtype=bool)
+        arr["native_entropy"] = -(t_logp.exp() * t_logp).sum(-1)
+        wts = nat = None
+        if args.kvw:
+            _, ncache, ncap = run_full(m.B, ids, cont, cap=(ALL_LAYERS, qpos, 0))
+            nK = [k[0] for k, _ in ncache]
+            wts = native_read_weights(m, ncap, nK, qpos, split, ALL_LAYERS)
+            del ncap, nK
+            nat = strip(m, [(k, v) for k, v in ncache], split)
+            del ncache
+            torch.cuda.empty_cache()
+        pref = native_prefix(m, ids[:split])
+        slog, _, _ = run_tail(m.B, ids[split:], pref)
+        arr["native_split.kl"] = token_metrics(t_logp, slog[rows], toks)["kl"]
+        del slog, pref
+        for name, art in arts.items():
+            pref = bridged(m, art, ids[:split])
+            slog, _, _ = run_tail(m.B, ids[split:], pref)
+            for k, v in token_metrics(t_logp, slog[rows], toks).items():
+                if k != "p_tok":
+                    arr[f"{name}.{k}"] = v
+            del slog
+            if args.kvw:
+                mapped = strip(m, pref, split)
+                res = {f"{kind}_{w}": [] for kind in ("k", "v") for w in ("r2u", "r2w")}
+                for l in ALL_LAYERS:
+                    for kind, idx in (("k", 0), ("v", 1)):
+                        u, w = r2_pair(mapped[l][idx], nat[l][idx], wts[l])
+                        res[f"{kind}_r2u"].append(u)
+                        res[f"{kind}_r2w"].append(w)
+                for k, v in res.items():
+                    arr[f"{name}.{k}"] = torch.stack(v)  # [layers, heads]
+                del mapped
+            del pref
+            torch.cuda.empty_cache()
+        q_ids, _ = R.build_ids(m.tok, it, with_context=False, thinking=R.REASON_BENCHES[args.bench].thinking)
+        qlog, _, _ = run_full(m.B, list(q_ids) + ids[split + q_len:], t_len + 1)
+        arr["Bq.kl"] = token_metrics(t_logp, qlog[:t_len], toks)["kl"]
+        del qlog, nat, wts
+        out = {k: (v.detach().float().cpu().numpy() if hasattr(v, "detach") else v) for k, v in arr.items()}
+        np.savez_compressed(path, **out)
+        rec = {"id": ti.id, "split": split, "q_len": q_len, "t_len": t_len, "seconds": round(time.time() - t0, 1)}
+        (od / f"{j:03d}.json").write_text(json.dumps(rec))
+        msg = " ".join(f"{n} {out[f'{n}.kl'].mean():.3f}" for n in ["native_split", *arts, "Bq"])
+        if args.kvw:
+            msg += " | K r2u/r2w " + " ".join(f"{n} {out[f'{n}.k_r2u'].mean():.2f}/{out[f'{n}.k_r2w'].mean():.2f}"
+                                             for n in arts)
+        print(f"[tfx] {args.tag} {args.bench} {j} T={split} t={t_len}: {msg} | {rec['seconds']}s "
+              f"peak {torch.cuda.max_memory_allocated() / 1e9:.0f} GB", flush=True)
+        torch.cuda.empty_cache()
+
+
+# ============================================================================================ r2curve
+def r2curve(args: argparse.Namespace) -> None:
+    """Exact per-head quadratic of the interpolation error (see module docstring), on the kvrecon items."""
+    import torch
+
+    from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
+    from why_long_output import bench_items
+
+    m = Models(args.device)
+    A, B = _load(args.a, args.device), _load(args.b, args.device)
+    _check_pair(A, B)
+    b = R.REASON_BENCHES[args.bench]
+    od = R3 / "r2curve" / args.bench
+    od.mkdir(parents=True, exist_ok=True)
+    for j, it in enumerate(bench_items(args.bench, args.n)):
+        path = od / f"{j:03d}.npz"
+        if path.exists():
+            continue
+        ids, split = R.build_ids(m.tok, it, thinking=b.thinking)
+        ctx = ids[:split]
+        nat = strip(m, native_prefix(m, ctx), split)
+        ma = strip(m, bridged(m, A, ctx), split)
+        mb = strip(m, bridged(m, B, ctx), split)
+        out = {}
+        for kind, idx in (("k", 0), ("v", 1)):
+            eb, c, d, den = [], [], [], []
+            for l in range(len(nat)):
+                N, Ma, Mb = nat[l][idx], ma[l][idx], mb[l][idx]
+                rb, dd = Mb - N, Ma - Mb
+                eb.append(rb.square().sum((1, 2)))
+                c.append((rb * dd).sum((1, 2)))
+                d.append(dd.square().sum((1, 2)))
+                den.append((N - N.mean(1, keepdim=True)).square().sum((1, 2)))
+            for nm, v in (("eb", eb), ("c", c), ("d", d), ("den", den)):
+                out[f"{kind}_{nm}"] = torch.stack(v).double().cpu().numpy()  # [layers, heads]
+        np.savez_compressed(path, **out)
+        r0 = {k: float(np.mean(1 - out[f"{k}_eb"] / out[f"{k}_den"])) for k in "kv"}
+        r1 = {k: float(np.mean(1 - (out[f"{k}_eb"] + 2 * out[f"{k}_c"] + out[f"{k}_d"]) / out[f"{k}_den"]))
+              for k in "kv"}
+        print(f"[r2curve] {args.bench} {j} T={split}: a=0 K {r0['k']:.3f} V {r0['v']:.3f} | a=1 K {r1['k']:.3f} "
+              f"V {r1['v']:.3f}", flush=True)
+        del nat, ma, mb
+        torch.cuda.empty_cache()
+    pick(args.bench, args.target_k, args.target_v)
+
+
+def r2_of(z: list[dict], kind: str, a: float) -> float:
+    return float(np.mean([np.mean(1 - (x[f"{kind}_eb"] + 2 * a * x[f"{kind}_c"] + a * a * x[f"{kind}_d"])
+                                  / x[f"{kind}_den"]) for x in z]))
+
+
+def pick(bench: str, tk: float, tv: float) -> dict:
+    od = R3 / "r2curve" / bench
+    z = []
+    for p in sorted(od.glob("[0-9][0-9][0-9].npz")):
+        with np.load(p) as f:
+            z.append({k: f[k] for k in f.files})
+    grid = np.round(np.linspace(0, 1, 201), 3)
+    curve = {k: [r2_of(z, k, a) for a in grid] for k in "kv"}
+    res = {"n": len(z), "grid": grid.tolist(), "curve": curve}
+    for k, t in (("k", tk), ("v", tv)):
+        i = int(np.argmin(np.abs(np.array(curve[k]) - t)))
+        res[f"a_{k}"] = float(grid[i])
+        res[f"r2_{k}_at_pick"] = curve[k][i]
+    (od / "pick.json").write_text(json.dumps(res))
+    print(f"[r2curve] n {len(z)}: a=0 K {curve['k'][0]:.3f} V {curve['v'][0]:.3f}; a=1 K {curve['k'][-1]:.3f} "
+          f"V {curve['v'][-1]:.3f}; pick a_K {res['a_k']} (R2 {res['r2_k_at_pick']:.3f}) a_V {res['a_v']} "
+          f"(R2 {res['r2_v_at_pick']:.3f})", flush=True)
+    return res
+
+
+# ============================================================================================ CPU: a0, b0
+def a0(args: argparse.Namespace) -> dict:
+    from why_long_summary import _weights, boot_stat, cluster_map, load_tf
+
+    out: dict[str, Any] = {}
+    for bench in ("deveval", "zebralogic"):
+        recs, arrs = load_tf(bench, "tf_base")
+        frec, farr = load_tf(bench)
+        fid = {r["id"]: a for r, a in zip(frec, farr)}
+        keep = [i for i, r in enumerate(recs) if r["id"] in fid]
+        recs, arrs = [recs[i] for i in keep], [arrs[i] for i in keep]
+        full = [fid[r["id"]] for r in recs]
+        cm = cluster_map(bench)
+        L = np.array([r["split"] for r in recs], float)
+        res: dict[str, Any] = {"n": len(recs), "ctx_len": {"min": float(L.min()), "median": float(np.median(L)),
+                                                           "max": float(L.max())}}
+        den = np.array([(f["Bq.kl"] - f["native_split.kl"]).sum() for f in full])
+        for lab, src in (("task_base", arrs), ("generic_base", arrs), ("task", full), ("reason_nat4k", full)):
+            num = np.array([(a[f"{lab}.kl"] - f["native_split.kl"]).sum() for a, f in zip(src, full)])
+            Fi = num / den
+            edges = np.quantile(L, [0, 1 / 3, 2 / 3, 1]) if bench == "deveval" else None
+            r: dict[str, Any] = {"spearman_F_len": _spear(L, Fi)}
+            if edges is not None:
+                bins = np.clip(np.searchsorted(edges, L, side="right") - 1, 0, 2)
+                for bi in range(3):
+                    sel = bins == bi
+                    ids = [recs[i]["id"] for i in np.nonzero(sel)[0]]
+                    W = _weights([cm[x] for x in ids])
+                    nn, dd = num[sel], den[sel]
+                    r[f"tercile{bi}"] = {"len": [float(L[sel].min()), float(L[sel].max())], "n": int(sel.sum()),
+                                         "n_clusters": len({cm[x] for x in ids}),
+                                         "F": boot_stat(lambda w, a=nn, b=dd: float((w * a).sum() / (w * b).sum()),
+                                                        W, int(sel.sum()))}
+            res[lab] = r
+        out[bench] = res
+    return out
+
+
+def _spear(x: np.ndarray, y: np.ndarray) -> float:
+    rx, ry = np.argsort(np.argsort(x)), np.argsort(np.argsort(y))
+    return float(np.corrcoef(rx, ry)[0, 1])
+
+
+def b0(args: argparse.Namespace) -> dict:
+    """||W_map - W_base||_F / ||W_base||_F per target layer, K vs V (+ the y_mean shift), per bench."""
+    import torch
+
+    maps = json.loads((OUT / "maps.json").read_text())
+    out = {}
+    for bench, rc in (("deveval", "rc-90962817986b"), ("zebralogic", "rc-d20f4e599ee7")):
+        M, Bs = _load(maps[rc]["local"]), _load(maps[f"base:{rc}"]["local"])
+        _check_pair(M, Bs)
+        res: dict[str, list] = {"k": [], "v": [], "k_abs": [], "v_abs": []}
+        for lm, lb in zip(M.layer_maps, Bs.layer_maps):
+            for kind, hm, hb in (("k", lm.key_maps, lb.key_maps), ("v", lm.value_maps, lb.value_maps)):
+                dW = sum(float((torch.as_tensor(a.weights).double() - torch.as_tensor(b.weights).double()).square()
+                               .sum()) for a, b in zip(hm, hb))
+                W = sum(float(torch.as_tensor(b.weights).double().square().sum()) for b in hb)
+                res[kind].append((dW / W) ** 0.5)
+                res[f"{kind}_abs"].append(dW ** 0.5)
+        out[bench] = res
+    return out
+
+
+# ============================================================================================ summaries
+def load_dir(d: Path) -> tuple[list[dict], list[dict]]:
+    recs, arrs = [], []
+    for p in sorted(d.glob("[0-9][0-9][0-9].npz")):
+        recs.append(json.loads(p.with_suffix(".json").read_text()))
+        with np.load(p) as z:
+            arrs.append({k: z[k] for k in z.files})
+    return recs, arrs
+
+
+def tfx_summary(tag: str, bench: str, ref: str | None, pairs: list[tuple[str, str]],
+                share: list[tuple[str, str, str]]) -> dict:
+    """Per arm: KL, top-1, F (all / ctx-copy / other tokens), K/V uniform + attention-weighted R^2; paired
+    differences in KL (a - b) and gain shares (F_lo -> arm) / (F_lo -> F_hi)."""
+    from why_long_summary import _weights, boot_stat, cluster_map
+
+    od = R3 / tag / bench
+    recs, arrs = load_dir(od)
+    if not recs:
+        return {}
+    info = json.loads((od / "info.json").read_text())
+    cm = cluster_map(bench)
+    W = _weights([cm[r["id"]] for r in recs])
+    n = len(recs)
+    out: dict[str, Any] = {"n_items": n, "n_clusters": len({cm[r["id"]] for r in recs}), "arms": info["arms"]}
+    tok = np.array([len(a["Bq.kl"]) for a in arrs], float)
+    den = np.array([(a["Bq.kl"] - a["native_split.kl"]).sum() for a in arrs])
+    for lab in ["native_split", *info["arms"], "Bq"]:
+        row: dict[str, Any] = {}
+        kl = np.array([a[f"{lab}.kl"].sum() for a in arrs])
+        row["kl"] = boot_stat(lambda w, x=kl: float((w * x).sum() / (w * tok).sum()), W, n)
+        if lab in info["arms"]:
+            row["top1"] = boot_stat(lambda w, x=np.array([a[f"{lab}.top1"].sum() for a in arrs], float):
+                                    float((w * x).sum() / (w * tok).sum()), W, n)
+            num = np.array([(a[f"{lab}.kl"] - a["native_split.kl"]).sum() for a in arrs])
+            row["F"] = boot_stat(lambda w, a_=num: float((w * a_).sum() / (w * den).sum()), W, n)
+            for cname in ("ctx_copy", "other"):
+                msk = [a["flag_ctx"] if cname == "ctx_copy" else (~a["flag_ctx"] & ~a["flag_self"]) for a in arrs]
+                nu = np.array([(a[f"{lab}.kl"] - a["native_split.kl"])[x].sum() for a, x in zip(arrs, msk)])
+                de = np.array([(a["Bq.kl"] - a["native_split.kl"])[x].sum() for a, x in zip(arrs, msk)])
+                row[f"F_{cname}"] = boot_stat(lambda w, a_=nu, b_=de: float((w * a_).sum() / (w * b_).sum()), W, n)
+            if f"{lab}.k_r2u" in arrs[0]:
+                for k in ("k_r2u", "k_r2w", "v_r2u", "v_r2w"):
+                    x = np.array([a[f"{lab}.{k}"].mean() for a in arrs])
+                    row[k] = boot_stat(lambda w, x_=x: float((w * x_).sum() / w.sum()), W, n)
+                    row[f"{k}_layers"] = np.mean([a[f"{lab}.{k}"].mean(1) for a in arrs], 0).round(4).tolist()
+        out[lab] = row
+    for a_, b_ in pairs:
+        if a_ in info["arms"] and b_ in info["arms"]:
+            d = np.array([(x[f"{a_}.kl"] - x[f"{b_}.kl"]).sum() for x in arrs])
+            out[f"d_kl:{a_}-{b_}"] = boot_stat(lambda w, d_=d: float((w * d_).sum() / (w * tok).sum()), W, n)
+    for lo, arm, hi in share:
+        if all(x in info["arms"] for x in (lo, arm, hi)):
+            l_ = np.array([x[f"{lo}.kl"].sum() for x in arrs])
+            m_ = np.array([x[f"{arm}.kl"].sum() for x in arrs])
+            h_ = np.array([x[f"{hi}.kl"].sum() for x in arrs])
+            out[f"share:{lo}->{arm}/{hi}"] = boot_stat(
+                lambda w, l=l_, m=m_, h=h_: float((w * (l - m)).sum() / (w * (l - h)).sum()), W, n)
+    return out
+
+
+def readout_summary(sub: str, bench: str = "zebralogic") -> dict:
+    """Own-trajectory / teacher-forced KL ratio by position (balanced bins, as why_long_p0) + F proxy
+    sum(KL_tf) / sum(KL_Bq) (the split floor ~.001 is ignored), per readout arm."""
+    from why_long_summary import POS_BINS, _weights, boot_stat, cluster_map
+
+    from kvt import reason as R
+    from kvt import reason_benches  # noqa: F401
+
+    d = OUT / "readout" / bench / sub
+    arrs, ids = [], []
+    items = R.REASON_BENCHES[bench].load()
+    for p in sorted(d.glob("[0-9][0-9][0-9].npz")):
+        with np.load(p) as z:
+            arrs.append({k: z[k] for k in z.files})
+        ids.append(items[int(p.stem)].id)
+    if not arrs:
+        return {}
+    cm = cluster_map(bench)
+    arms = sorted({k.split(".")[0] for k in arrs[0] if k.endswith(".tf_kl") and not k.startswith("Bq")})
+    out: dict[str, Any] = {"n_items": len(arrs)}
+    for arm in arms:
+        sel = [i for i, a in enumerate(arrs) if f"{arm}.own_kl" in a]
+        W = _weights([cm[ids[i]] for i in sel])
+        A = [arrs[i] for i in sel]
+        r: dict[str, Any] = {"n": len(sel)}
+        tfk = np.array([a[f"{arm}.tf_kl"].sum() for a in A])
+        bq = np.array([a["Bq.tf_kl"].sum() for a in A])
+        r["F_proxy"] = boot_stat(lambda w, a_=tfk, b_=bq: float((w * a_).sum() / (w * b_).sum()), W, len(sel))
+        for lo, hi in POS_BINS:
+            on_n = np.array([a[f"{arm}.own_kl"][lo:hi].sum() for a in A])
+            on_d = np.array([len(a[f"{arm}.own_kl"][lo:hi]) for a in A], float)
+            tf_n = np.array([a[f"{arm}.tf_kl"][lo:hi].sum() for a in A])
+            tf_d = np.array([len(a[f"{arm}.tf_kl"][lo:hi]) for a in A], float)
+            both = (on_d > 0) & (tf_d > 0)
+            if both.sum() < 5:
+                continue
+            Wb = W * both
+
+            def rat(w: np.ndarray, a=on_n, b=on_d, c=tf_n, e=tf_d) -> float:
+                return float(((w * a).sum() / (w * b).sum()) / ((w * c).sum() / (w * e).sum()))
+
+            hz_on = np.array([(a[f"{arm}.own_natp"][lo:hi] < 0.01).sum() for a in A], float)
+            r[f"pos{lo}"] = {"n": int(both.sum()), "own": float(on_n[both].sum() / on_d[both].sum()),
+                             "tf": float(tf_n[both].sum() / tf_d[both].sum()), "ratio": boot_stat(rat, Wb, len(sel)),
+                             "own_events_per_1k": float(1000 * hz_on[both].sum() / on_d[both].sum())}
+        out[arm] = r
+    return out
+
+
+def summ(args: argparse.Namespace) -> None:
+    from why_long_summary import fmt
+
+    S: dict[str, Any] = {}
+    L: list[str] = []
+    if (OUT / "tf_base").exists():
+        S["a0"] = a0(args)
+        L.append("## a0: stage-1 base F vs context length (tf_base items)\n")
+        for bench, res in S["a0"].items():
+            L.append(f"{bench}: n {res['n']}, context tokens {res['ctx_len']}")
+            for lab in ("task_base", "generic_base", "task", "reason_nat4k"):
+                r = res[lab]
+                ter = " ".join(f"T{i} {r[f'tercile{i}']['len']} n{r[f'tercile{i}']['n']}/{r[f'tercile{i}']['n_clusters']}c "
+                               f"F {fmt(r[f'tercile{i}']['F'])}" for i in range(3) if f"tercile{i}" in r)
+                L.append(f"- {lab}: Spearman(F, len) {r['spearman_F_len']:.2f} {ter}")
+            L.append("")
+    try:
+        S["b0"] = b0(args)
+        L.append("## b0: stage-2 delta ||W_map - W_base|| / ||W_base|| per layer\n")
+        for bench, r in S["b0"].items():
+            L.append(f"{bench}: K mean {np.mean(r['k']):.3f} V mean {np.mean(r['v']):.3f}; K by thirds "
+                     f"{[round(float(np.mean(r['k'][i:i + 12])), 3) for i in (0, 12, 24)]} V by thirds "
+                     f"{[round(float(np.mean(r['v'][i:i + 12])), 3) for i in (0, 12, 24)]}")
+        L.append("")
+    except FileNotFoundError as e:
+        L.append(f"b0 skipped: {e}")
+    rd = OUT / "readout" / "zebralogic"
+    if rd.exists():
+        S["d1"] = {}
+        L.append("## d1: own-trajectory / teacher-forced KL ratio (ZebraLogic, readout)\n")
+        L.append("| arm | n | F proxy | 0–64 | 64–256 | 256–1k | 1k–2k (own / tf) | own p<.01 events/1k at 1k–2k |")
+        L.append("|---|---|---|---|---|---|---|---|")
+        for sub in sorted(p.name for p in rd.iterdir() if p.is_dir()):
+            res = readout_summary(sub)
+            S["d1"][sub] = res
+            for arm, r in res.items():
+                if arm == "n_items":
+                    continue
+                cells = [fmt(r[f"pos{lo}"]["ratio"], 2) if f"pos{lo}" in r else "–" for lo in (0, 64, 256, 1024)]
+                late = r.get("pos1024", {})
+                L.append(f"| {sub}/{arm} | {r['n']} | {fmt(r['F_proxy'])} | " + " | ".join(cells[:3]) +
+                         f" | {cells[3]} ({late.get('own', float('nan')):.3f} / {late.get('tf', float('nan')):.3f})"
+                         f" | {late.get('own_events_per_1k', float('nan')):.1f} |")
+        L.append("")
+    for tag, bench, pairs, share in TFX_TABLES:
+        res = tfx_summary(tag, bench, None, pairs, share)
+        if not res:
+            continue
+        S[f"tfx:{tag}:{bench}"] = res
+        L.append(f"## tfx {tag} / {bench}: n {res['n_items']} items, {res['n_clusters']} clusters\n")
+        L.append("| arm | KL | F | F ctx-copy | F other | top-1 | K R² unif / attn-w | V R² unif / attn-w |")
+        L.append("|---|---|---|---|---|---|---|---|")
+        for lab in res["arms"]:
+            r = res[lab]
+            kv = (f"{fmt(r['k_r2u'], 2)} / {fmt(r['k_r2w'], 2)} | {fmt(r['v_r2u'], 2)} / {fmt(r['v_r2w'], 2)}"
+                  if "k_r2u" in r else "– | –")
+            L.append(f"| {lab} | {fmt(r['kl'])} | {fmt(r['F'])} | {fmt(r['F_ctx_copy'])} | {fmt(r['F_other'])} | "
+                     f"{fmt(r['top1'])} | {kv} |")
+        L.append(f"| 8B split floor | {fmt(res['native_split']['kl'])} | | | | | | |")
+        L.append(f"| 8B q-only | {fmt(res['Bq']['kl'])} | 1 | | | | | |")
+        for k, v in res.items():
+            if k.startswith(("d_kl:", "share:")):
+                L.append(f"- {k}: {fmt(v)}")
+        L.append("")
+    R3.mkdir(parents=True, exist_ok=True)
+    (R3 / "summary.json").write_text(json.dumps(S, indent=1, default=float))
+    (R3 / "summary.md").write_text("\n".join(L))
+    print("\n".join(L))
+
+
+# (tag, bench, paired KL differences, gain shares (low arm, arm, high arm))
+TFX_TABLES = [
+    ("smoke", "zebralogic", [], []),
+    ("a2", "zebralogic", [("matched", "tb"), ("matched", "gb")], [("gb", "matched", "tb")]),
+    ("a1", "deveval", [("ob", "tb"), ("om", "tm")], [("tb", "ob", "tm")]),
+    ("b1", "deveval", [("kbvm", "tb"), ("kmvb", "tb"), ("l0", "tb"), ("l1", "tb"), ("l2", "tb")],
+     [("tb", "kbvm", "tm"), ("tb", "kmvb", "tm"), ("tb", "l0", "tm"), ("tb", "l1", "tm"), ("tb", "l2", "tm")]),
+    ("c1", "deveval", [("s1", "tb"), ("m3b", "tb")], [("tb", "s1", "tm"), ("tb", "m3b", "tm")]),
+]
+
+
+# ============================================================================================ CLI
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="mode", required=True)
+    p = sub.add_parser("tfx")
+    p.add_argument("--bench", required=True)
+    p.add_argument("--n", type=int, default=50)
+    p.add_argument("--tag", required=True)
+    p.add_argument("--arms", nargs="+", required=True)
+    p.add_argument("--kvw", action="store_true")
+    p.add_argument("--smoke", type=int, default=0)
+    p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("r2curve")
+    p.add_argument("--bench", default="zebralogic")
+    p.add_argument("--n", type=int, default=50)
+    p.add_argument("--a", required=True, help="map at a = 1 (task base)")
+    p.add_argument("--b", required=True, help="map at a = 0 (generic base)")
+    p.add_argument("--target-k", type=float, default=0.67)
+    p.add_argument("--target-v", type=float, default=0.51)
+    p.add_argument("--device", default="cuda:0")
+    sub.add_parser("summ")
+    args = ap.parse_args(argv)
+    if args.mode == "tfx":
+        tfx(args)
+    elif args.mode == "r2curve":
+        r2curve(args)
+    else:
+        summ(args)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
