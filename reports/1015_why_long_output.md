@@ -1157,3 +1157,27 @@ continuation_source policy → next. Each response is capped at that row's own G
 part of the knob:** the text arm supervises 0.54× the tokens (1.46M vs 2.68M). Puzzle solutions are 0.09× as long as 8B's
 thinking traces, and code is 0.62×; dialogue / web / chat are ≈ 0.9×. In 359 rows (code 216, dialogue 93, web 50) too
 little real text follows the context, so the context's own tail is the response.
+
+**G4n16s65 (G4's stage 2 on the ν 16 base fit to 65M generic tokens):** early stop at 70, best stage-2 held-out KL
+**.0725 @50 vs G4's .0694** (same held-out rows and the same cached 8B turns). The ν 16 / 65M base is better alone (base
+validation KL .102 vs pool ν 8 .124) but worse after stage 2. **Not adopted** (selection = stage-2 validation KL).
+Proxies are reported for information only.
+
+### 10.4 Agreed plan from here (16:50 UTC)
+
+1. The three running arms are one knob each vs their parent, selected on validation KL and then proxies:
+   - G2n8long: full natural output vs G2n8;
+   - G4n16s65: ν 16 / 65M base vs G4 (not adopted: worse stage-2 validation);
+   - G2n8text: real-text continuations, no generation, vs G2n8.
+2. **Canonical generic v2** = G2n8's recipe plus whichever knobs clearly help on validation + proxies. G2n8text is
+   adopted only if it ties G2n8, as the simpler "no generation" recipe. If two knobs help, the combined map is fit once
+   (declared as an assembly of individually tested knobs), selected by validation KL, and its proxies checked.
+3. Rigorous evals for the canonical map: fresh ZebraLogic 274 + DevEval 500, paired vs 1.7B, clustered.
+4. If it beats or ties 1.7B there: the all-eval screen at reduced n (as in 1014), vs 1.7B / 8B / old generic
+   rc-a11b3dc31fd7 / rc-3ba4 / G4:
+   - short QA, reasoning off (HellaSwag, PIQA, ARC-C, 50 each);
+   - long-context QA, reasoning off (QuALITY, ContractNLI, BAMBOO, LongHealth, LongBench v2; 200 or the eval size);
+   - reasoning on (QuALITY-think 200, LongHealth-think 100, ContractNLI / BAMBOO / LongBench-think 50);
+   - DevEval (no QMSum).
+   Then a macro table per supergroup with "gap closed". If GPU time is short, this screen comes before any further
+   knob exploration.
