@@ -180,6 +180,50 @@ def cmd_generate(a: argparse.Namespace) -> None:
     print(f"[teacher] done: {tot['done']} ok, {tot['failed']} failed; this run's cost ${tot['cost']:.2f}", flush=True)
 
 
+def redo_needed(rec: dict) -> bool:
+    """A thinking-off row whose visible answer is missing or unfinished (empty content, or finish != stop): the model
+    spent max_tokens on its excluded internal reasoning (or the provider errored)."""
+    return (not rec["thinking"]) and (not (rec.get("content") or "").strip() or rec.get("finish_reason") != "stop")
+
+
+def cmd_redo(a: argparse.Namespace) -> None:
+    """Re-request the thinking-off rows flagged by redo_needed with a larger max_tokens (same model, sampling and
+    reasoning request); old replies are archived to <raw-dir>/_superseded/<round>/ (never deleted). Up to --rounds
+    tries per row; rows still flagged after the last round are listed (their newest reply is kept)."""
+    key = read_key()
+    rd = Path(a.raw_dir)
+    SETTINGS["max_tokens"] = a.max_tokens
+    rs = {raw_name(r): r for r in rows()}
+    total = 0.0
+    for rnd in range(1, a.rounds + 1):
+        todo = [(n, r) for n, r in rs.items() if (rd / n).exists() and redo_needed(json.loads((rd / n).read_text()))]
+        print(f"[redo] round {rnd}: {len(todo)} rows flagged (max_tokens {a.max_tokens})", flush=True)
+        if not todo:
+            break
+        arch = rd / "_superseded" / f"round{rnd}"
+        arch.mkdir(parents=True, exist_ok=True)
+
+        def one(nr: tuple) -> float:
+            n, r = nr
+            info = ask(key, a.model, r)
+            rec = {"id": r["id"], "family": r["family"], "thinking": r["thinking"], "request_model": a.model,
+                   "settings": dict(SETTINGS), "reasoning_request": REASONING[bool(r["thinking"])], **info,
+                   "redo_round": rnd, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            if info.get("error") and not (info.get("content") or "").strip():
+                (arch / ("failed-" + n)).write_text(json.dumps(rec))  # keep the old reply in place
+            else:
+                (rd / n).replace(arch / n)
+                (rd / n).write_text(json.dumps(rec))
+            return float((info.get("usage") or {}).get("cost") or 0.0)
+
+        with ThreadPoolExecutor(a.workers) as ex:
+            c = sum(ex.map(one, todo))
+        total += c
+        print(f"[redo] round {rnd} cost ${c:.2f}", flush=True)
+    left = [r["id"] for n, r in rs.items() if (rd / n).exists() and redo_needed(json.loads((rd / n).read_text()))]
+    print(f"[redo] done; cost ${total:.2f}; still flagged {len(left)}: {left}", flush=True)
+
+
 def response_text(rec: dict) -> str:
     from kvt.reason import NO_THINK
     from kvt.reasoning_corpus import TAIL
@@ -201,6 +245,7 @@ def cmd_package(a: argparse.Namespace) -> None:
     rd = Path(a.raw_dir)
     rs = rows()
     out, models, providers, cost = [], Counter(), Counter(), 0.0
+    maxtok, finish = Counter(), Counter()
     for r in rs:
         p = rd / raw_name(r)
         if not p.exists():
@@ -209,6 +254,8 @@ def cmd_package(a: argparse.Namespace) -> None:
         text = response_text(rec)
         n = len(tok.encode(text, add_special_tokens=False))
         models[rec.get("model")] += 1
+        maxtok[str((rec.get("settings") or {}).get("max_tokens"))] += 1
+        finish[f"{'on' if rec['thinking'] else 'off'}:{rec.get('finish_reason')}"] += 1
         providers[rec.get("provider")] += 1
         cost += float((rec.get("usage") or {}).get("cost") or 0.0)
         out.append({**{k: r[k] for k in ("id", "family", "category", "source", "parts", "template", "thinking",
@@ -219,6 +266,8 @@ def cmd_package(a: argparse.Namespace) -> None:
     path.write_bytes(payload)
     meta = {"name": a.name, "n": len(out), "sha256": hashlib.sha256(payload).hexdigest(), "from": f"{SOURCE} v1",
             "teacher_models": dict(models), "providers": dict(providers), "settings": SETTINGS,
+            "max_tokens_per_row": dict(maxtok), "finish_per_row": dict(finish),
+            "empty_answers_off": sum(1 for x in out if not x["thinking"] and x["response"].endswith("</think>\n\n")),
             "reasoning_requests": sorted({json.dumps(json.loads(p.read_text()).get("reasoning_request"), sort_keys=True)
                                          for p in rd.glob("*.json") if not p.name.startswith("failed")}),
             "cost_usd_usage_field": round(cost, 4), "layout": "TAIL + <think>\\n{reasoning}\\n</think>\\n\\n{answer}"
@@ -239,10 +288,16 @@ def main() -> int:
     p.add_argument("--raw-dir", required=True)
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--max-cost", type=float, default=60.0, help="stop when this run's usage cost exceeds it (USD)")
+    p = sub.add_parser("redo")
+    p.add_argument("--model", required=True)
+    p.add_argument("--raw-dir", required=True)
+    p.add_argument("--workers", type=int, default=8)
+    p.add_argument("--max-tokens", type=int, default=32_000)
+    p.add_argument("--rounds", type=int, default=2)
     p = sub.add_parser("package")
     p.add_argument("--raw-dir", required=True)
     p.add_argument("--name", required=True)
-    for q in (sub.choices["probe"], sub.choices["generate"]):
+    for q in (sub.choices["probe"], sub.choices["generate"], sub.choices["redo"]):
         q.add_argument("--on-reasoning", default=None, help='JSON reasoning object for thinking-on rows, e.g. {"effort": "high"}')
         q.add_argument("--off-reasoning", default=None, help='JSON reasoning object for thinking-off rows, e.g. {"enabled": false}')
     a = ap.parse_args()
@@ -250,7 +305,8 @@ def main() -> int:
         REASONING[True] = json.loads(a.on_reasoning)
     if getattr(a, "off_reasoning", None):
         REASONING[False] = json.loads(a.off_reasoning)
-    {"models": cmd_models, "probe": cmd_probe, "generate": cmd_generate, "package": cmd_package}[a.cmd](a)
+    {"models": cmd_models, "probe": cmd_probe, "generate": cmd_generate, "redo": cmd_redo,
+     "package": cmd_package}[a.cmd](a)
     return 0
 
 
