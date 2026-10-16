@@ -1058,3 +1058,9 @@ less drift.
 * **Primary: G4 − 1.7B on the 274 fresh items, paired, puzzle-clustered 95% bootstrap CI. "G4 beats 1.7B on ZebraLogic"
   only if the CI excludes 0 above. Otherwise it is a tie (or a loss).** Secondary: G2n8 − 1.7B, G4 − G2n8.
 * DevEval selection-free check (already run): G4 on items 100–499, reported next to it.
+* **DevEval selection-free (items 100–499, 400 items / 60 repos, never used by any proxy):** G4 .338 vs 1.7B .270,
+  **+.068 [+.027, +.108]**; G2n8 +.055 [+.015, +.097]; G1n8 +.060 [+.021, +.096]. All three ν 8 generic maps beat 1.7B
+  on selection-free DevEval items.
+* Next arms (one knob each): **G5** = G4 with a 75% logic share (G4's stage 2 is not data-limited: early stop at 130
+  steps = 1,040 item-views, under one pass over its 1,280 rows, with held-out plateaued). **G4s1** `rc-96f5253aed0c` =
+  G4 with seed 1 (fit-seed variability; proxies only).
