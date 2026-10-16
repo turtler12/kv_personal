@@ -465,3 +465,63 @@ interpolation (.64 vs .38), as in C4. Caveat: interpolation makes the error gene
 rises with depth: .026 / .038 / .046 by layer thirds). ZebraLogic K .000, V .014. So the trace distillation that closes
 DevEval's whole gap (§C6) acts through the value maps, although keys carry more of the generic damage (C4). The keys of
 the task map ARE its in-domain base's.
+
+**(b, cheap) What stage 2 changes on code — both K and V, mid layers; not "fidelity moved to read tokens".** DevEval
+first 100 items (16 repos), TF on 8B's responses, repo-clustered CIs. tb = task stage-1 base, tm = task map (tb +
+trace distillation). Hybrids/layer arms combine tb and tm per head map. R² = mean centred per-head R² of the context
+K/V (RoPE-free keys, token 0 excluded); attn-w = weighted by native 8B response-query attention on each context token.
+
+| arm | TF KL | F | F ctx-copy | gain share of tb → tm | K R² unif / attn-w | V R² unif / attn-w |
+|---|---|---|---|---|---|---|
+| generic base | .241 | .900 [.870, .929] | .97 | — | .40 / .32 | .18 / .01 |
+| rc-3ba4 (generic, chat-distilled) | .086 | .322 [.296, .342] | .28 | — | .31 / .26 | .15 / −.04 |
+| task base tb | .242 [.207, .276] | .902 [.852, .948] | .90 | 0 | .66 / .57 | .50 / .36 |
+| K tb + V tm | .093 | .346 | .28 | .746 [.723, .774] | .66 / .57 | .46 / .32 |
+| K tm + V tb | .097 | .361 | .21 | .727 [.709, .742] | .60 / .52 | .50 / .36 |
+| tm only in layers 0–11 | .176 | .656 | .64 | .331 [.313, .347] | | |
+| tm only in layers 12–23 | .082 | .305 | .21 | **.801 [.779, .821]** | | |
+| tm only in layers 24–35 | .163 | .606 | .52 | .397 [.377, .417] | | |
+| task map tm | .042 [.037, .047] | .157 [.145, .170] | .07 | 1 | .60 / .52 | .46 / .32 |
+
+* Stage 2's K change is tiny in weight norm (b0: .001) yet worth as much as its V change (.73 vs .75 of the gain):
+  keys are that sensitive (C4). The two are strongly sub-additive (each alone ≈ ¾ of the whole).
+* The gain concentrates in the middle third of layers (12–23: .80 of it on its own).
+* Attention-weighted R² is LOWER than uniform for every map: the context tokens 8B's response queries read are
+  reconstructed worse than average (DevEval keys .57 vs .66, values .36 vs .50 for tb; generic values ≈ 0). The task
+  map does not raise it (.52/.32 < tb's .57/.36). **Stage 2 does not "move fidelity to the read tokens" in R² terms; it
+  lowers every R² while cutting KL 6×.** What it learns is output-relevant, not reconstruction. A read-weighted ridge
+  would target a real deficit (read tokens are the worst reconstructed), but this pass gives no evidence it would help.
+* A generic chat-distilled map (rc-3ba4) already gets F .32 on code with R² .31/.15. On code, supervision through the
+  decoder matters far more than reconstruction fidelity at the reachable R².
+
+## 9. Round 4: fixing GENERIC training (one generic map that beats 1.7B on long outputs)
+
+### 9.1 Pre-registered (written before any round-4 result)
+
+**Eval set (long outputs):** ZebraLogic 200 (puzzle-clustered), DevEval 500 (canonical eval set, 76 repos,
+repo-clustered; pass@1 via the local harness), QMSum 274 (meeting-clustered, judge). References on the same items and
+seeds: 1.7B native .595 / .274 / .322; rc-3ba4 .395 / .224 / .280; FineWeb-1k rc-ba298 — / .216 / .312.
+**"Beats 1.7B" = paired difference vs 1.7B with the clustered 95% CI excluding 0 (above). Small or n.s. differences are
+ties.** Screening: every arm on ZebraLogic 200 first. DevEval + QMSum for arms with ZebraLogic ≥ .55 or targeting code
+(G2 always). Mechanism readouts per arm: tfx F + K/V R² (ZebraLogic 50, DevEval 100), readout late own/TF ratio (ZebraLogic).
+
+**Arms (one knob each; all data GENERIC: no eval train sets, no benchmark pooling; decontaminated against ZebraLogic
+(strict 13-gram), DevEval (refined + repo-name exclusion), QMSum (refined + AMI/ICSI/parliament sources excluded)):**
+* **G1 = rc-3ba4 with base.corpus FineWeb → `domain:generic-mix`** (web + permissive code + non-AMI/ICSI dialogue +
+  puzzle/reasoning text + AM-Qwen3 chat, equal strata, same-source docs packed to 32k; declared coupling: extra_pool
+  cleared). Held fixed: n200+32, L32768, s16, nu2 uncentered, λ .01, k grid, and the whole learned stage (am-qwen3/
+  reasoning natural cont4096, L12288, resp ≥ 1024, n1280+100, 160 steps, rank 16, constant lr, early stop p4/5, seed 0).
+  *Prediction (from a2 / d1):* ZebraLogic F falls toward the task base's level only if the mix pushes puzzle-context R²
+  past ~.85. Accuracy gains over rc-3ba4 if so. DevEval changes little (its F is decoder-supervision-bound).
+  *Refuted if* the generic-mix base's ZebraLogic R² rises but F / accuracy do not.
+* **G2 = G1 with learned.data am-qwen3 → generic self-study** (contexts from the same families, docs disjoint from the
+  pool, templated generic instructions: implement / complete / explain / test code; summarize / what was decided in
+  dialogues; summarize / answer for web; solve for puzzles; AM-Qwen3 prompts; 8B writes natural-length responses in
+  the fit (`continuation_source="policy"`), thinking ON for puzzle + AM-Qwen3 rows, OFF for code/dialogue/web).
+  Declared couplings: continuation_source policy, min_response 0.
+  *Prediction (b1, d1):* DevEval F moves from rc-3ba4's .32 toward the task map's .16. The late own/TF ratio on
+  ZebraLogic falls toward 1 (the task map's in-domain trace distillation removed the drift). *Refuted if* DevEval F and
+  pass@1 tie G1's.
+* **G3 = on-policy M1 vs matched control C on top of the best of G1/G2** (d1 ≥ 1.8 justified it). Runs only after
+  G1/G2 screen, with the round-2 rules (§7.1: success = M1 − C ≥ +.10, CI excluding 0, and the late ratio → ~1).
+* Fillers: key_renorm at eval (rc-3ba4 now, the best G arm later), temperature 0.3 retry.
