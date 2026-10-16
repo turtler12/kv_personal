@@ -10,7 +10,7 @@
  "latency": null,
  "ref": "A (1.7B)",
  "top": "B (8B)",
- "transfer": "T (3 seeds)",
+ "transfer": "T (2 seeds)",
  "arms": [
   {
    "label": "A (1.7B)",
@@ -31,16 +31,13 @@
    "kind": "native:8B"
   },
   {
-   "label": "T (3 seeds)",
+   "label": "T (2 seeds)",
    "fits": [
     {
      "arm": "A->B@rc-90962817986b"
     },
     {
      "arm": "A->B@rc-9ff36148914d"
-    },
-    {
-     "arm": "A->B@rc-ce2610f0279e"
     }
    ],
    "kind": "transfer:rc-90962817986b"
@@ -79,7 +76,11 @@
      "arm": "A->B@rc-80c9f05e79b3"
     }
    ],
-   "kind": "transfer:rc-90962817986b"
+   "kind": "transfer:rc-90962817986b",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "T-filt",
@@ -88,7 +89,11 @@
      "arm": "A->B@rc-ef9fc0696610"
     }
    ],
-   "kind": "transfer:rc-90962817986b"
+   "kind": "transfer:rc-90962817986b",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F-KD lr5e-06 ep1",
@@ -97,7 +102,11 @@
      "arm": "A@sft:dv_fkd_lr5e-06_s0r-ep1"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F-KD lr5e-06 ep2",
@@ -106,7 +115,11 @@
      "arm": "A@sft:dv_fkd_lr5e-06_s0r-ep2"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F-KD lr5e-06 ep3",
@@ -115,7 +128,11 @@
      "arm": "A@sft:dv_fkd_lr5e-06_s0r-ep3"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F-KD lr1e-05 ep1",
@@ -172,94 +189,17 @@
    "kind": "native:1.7B"
   },
   {
-   "label": "F3 lr5e-06 ep1",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f3_lr5e-06_s0-ep1"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F3 lr5e-06 ep2",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f3_lr5e-06_s0-ep2"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F3 lr5e-06 ep3",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f3_lr5e-06_s0-ep3"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F3 lr1e-05 ep1",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f3_lr1e-05_s0-ep1"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F3 lr1e-05 ep2",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f3_lr1e-05_s0-ep2"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F3 lr1e-05 ep3",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f3_lr1e-05_s0-ep3"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F3 lr2e-05 ep1",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f3_lr2e-05_s0-ep1"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F3 lr2e-05 ep2",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f3_lr2e-05_s0-ep2"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F3 lr2e-05 ep3",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f3_lr2e-05_s0-ep3"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
    "label": "F1 lr5e-06 ep1",
    "fits": [
     {
      "arm": "A@sft:dv_f1_lr5e-06_s0-ep1"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F1 lr5e-06 ep2",
@@ -268,7 +208,11 @@
      "arm": "A@sft:dv_f1_lr5e-06_s0-ep2"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F1 lr5e-06 ep3",
@@ -277,7 +221,11 @@
      "arm": "A@sft:dv_f1_lr5e-06_s0-ep3"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F1 lr1e-05 ep1",
@@ -286,7 +234,11 @@
      "arm": "A@sft:dv_f1_lr1e-05_s0-ep1"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F1 lr1e-05 ep2",
@@ -295,7 +247,11 @@
      "arm": "A@sft:dv_f1_lr1e-05_s0-ep2"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F1 lr1e-05 ep3",
@@ -304,7 +260,11 @@
      "arm": "A@sft:dv_f1_lr1e-05_s0-ep3"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F1 lr2e-05 ep1",
@@ -313,7 +273,11 @@
      "arm": "A@sft:dv_f1_lr2e-05_s0-ep1"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F1 lr2e-05 ep2",
@@ -322,7 +286,11 @@
      "arm": "A@sft:dv_f1_lr2e-05_s0-ep2"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "F1 lr2e-05 ep3",
@@ -331,61 +299,11 @@
      "arm": "A@sft:dv_f1_lr2e-05_s0-ep3"
     }
    ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F2 lr0.0001 ep1",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f2_lr0.0001_s0-ep1"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F2 lr0.0001 ep2",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f2_lr0.0001_s0-ep2"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F2 lr0.0001 ep3",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f2_lr0.0001_s0-ep3"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F2 lr0.0003 ep1",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f2_lr0.0003_s0-ep1"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F2 lr0.0003 ep2",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f2_lr0.0003_s0-ep2"
-    }
-   ],
-   "kind": "native:1.7B"
-  },
-  {
-   "label": "F2 lr0.0003 ep3",
-   "fits": [
-    {
-     "arm": "A@sft:dv_f2_lr0.0003_s0-ep3"
-    }
-   ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
    "label": "LoRA r3 (1013 KL; H100, seed 0 only)",
@@ -412,37 +330,49 @@
    "kind": "native:1.7B"
   },
   {
-   "label": "F1-aug lr? ep1",
+   "label": "F1-aug lr1e-05 ep1",
    "fits": [
     {
-     "arm": "A@sft:dv_f1aug_s0-ep1"
+     "arm": "A@sft:dv_f1aug_lr1e-05_s0-ep1"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
-   "label": "F1-aug lr? ep2",
+   "label": "F1-aug lr1e-05 ep2",
    "fits": [
     {
-     "arm": "A@sft:dv_f1aug_s0-ep2"
+     "arm": "A@sft:dv_f1aug_lr1e-05_s0-ep2"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   },
   {
-   "label": "F1-aug lr? ep3",
+   "label": "F1-aug lr1e-05 ep3",
    "fits": [
     {
-     "arm": "A@sft:dv_f1aug_s0-ep3"
+     "arm": "A@sft:dv_f1aug_lr1e-05_s0-ep3"
     }
    ],
-   "kind": "native:1.7B"
+   "kind": "native:1.7B",
+   "seeds": [
+    1,
+    2
+   ]
   }
  ],
  "ni_pairs": [
   [
    "F-KD",
-   "T (3 seeds)"
+   "T (2 seeds)"
   ],
   [
    "F3",
@@ -450,7 +380,7 @@
   ],
   [
    "F3",
-   "T (3 seeds)"
+   "T (2 seeds)"
   ],
   [
    "F1",
@@ -458,11 +388,15 @@
   ],
   [
    "F1",
-   "T (3 seeds)"
+   "T (2 seeds)"
   ],
   [
-   "F2",
-   "T-ce"
+   "F1-aug",
+   "T (2 seeds)"
+  ],
+  [
+   "F1-aug",
+   "F1"
   ]
  ],
  "families": {
@@ -477,17 +411,6 @@
    "F-KD lr2e-05 ep2",
    "F-KD lr2e-05 ep3"
   ],
-  "F3": [
-   "F3 lr5e-06 ep1",
-   "F3 lr5e-06 ep2",
-   "F3 lr5e-06 ep3",
-   "F3 lr1e-05 ep1",
-   "F3 lr1e-05 ep2",
-   "F3 lr1e-05 ep3",
-   "F3 lr2e-05 ep1",
-   "F3 lr2e-05 ep2",
-   "F3 lr2e-05 ep3"
-  ],
   "F1": [
    "F1 lr5e-06 ep1",
    "F1 lr5e-06 ep2",
@@ -499,18 +422,15 @@
    "F1 lr2e-05 ep2",
    "F1 lr2e-05 ep3"
   ],
-  "F2": [
-   "F2 lr0.0001 ep1",
-   "F2 lr0.0001 ep2",
-   "F2 lr0.0001 ep3",
-   "F2 lr0.0003 ep1",
-   "F2 lr0.0003 ep2",
-   "F2 lr0.0003 ep3"
+  "F1-aug": [
+   "F1-aug lr1e-05 ep1",
+   "F1-aug lr1e-05 ep2",
+   "F1-aug lr1e-05 ep3"
   ]
  },
  "strata": {
   "ft": "F-KD",
-  "t": "T (3 seeds)",
+  "t": "T (2 seeds)",
   "a": "A (1.7B)",
   "b": "B (8B)"
  }
