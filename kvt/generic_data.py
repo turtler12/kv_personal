@@ -1418,7 +1418,7 @@ def main(argv: list[str] | None = None) -> int:
         if "G4" in which:  # --base = G2n8: only learned.data -> the logic variant
             todo.append(("G4", with_stage2_data(base, f"reasoning:{LOGIC_NAME}"), base))
         # --base = G2n8: stage-2 data -> a corpus WITH responses (coupling: continuation_source policy -> next)
-        for tag_, corpus_ in (("G2n8text", TEXT_NAME), ("G2n8dsv4", "generic-selfstudy-dsv4pro")):
+        for tag_, corpus_ in (("G2n8text", TEXT_NAME), ("G2n8q38", "generic-selfstudy-q38")):
             if tag_ not in which:
                 continue
             import dataclasses as _dc

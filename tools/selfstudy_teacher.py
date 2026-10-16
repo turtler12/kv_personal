@@ -1,4 +1,4 @@
-"""Off-policy stage-2 responses for the generic self-study prompts (arm G2n8-dsv4 (deepseek/deepseek-v4-pro-0813; an R1-0528 run was stopped after 42 rows, unused)): the EXACT 1,380 rows of
+"""Off-policy stage-2 responses for the generic self-study prompts (arm G2n8-q38: qwen/qwen3.8-2.4t-a95b; earlier R1-0528 / deepseek-v4-pro-0813 runs were stopped, unused): the EXACT 1,380 rows of
 generic-selfstudy v1 answered by an external reasoning model via OpenRouter, packaged as a ``localtext`` corpus
 (kvt/reasoning_corpus.py; continuation_source "next": the row's response is the supervised span).
 
@@ -14,9 +14,9 @@ The OpenRouter key is read from $OPENROUTER_API_KEY or /root/.openrouter_key (to
 printed, logged or written. Raw replies (+ usage / cost / provider) go to --raw-dir, one json per row; resumable.
 
     python tools/selfstudy_teacher.py models --match deepseek
-    python tools/selfstudy_teacher.py probe --model deepseek/deepseek-v4-pro-0813
-    python tools/selfstudy_teacher.py generate --model deepseek/deepseek-v4-pro-0813 --raw-dir /root/r4/data/dsv4pro_raw --workers 8
-    python tools/selfstudy_teacher.py package --raw-dir /root/r4/data/dsv4pro_raw --name generic-selfstudy-dsv4pro
+    python tools/selfstudy_teacher.py probe --model qwen/qwen3.8-2.4t-a95b
+    python tools/selfstudy_teacher.py generate --model qwen/qwen3.8-2.4t-a95b --raw-dir /root/r4/data/q38_raw --workers 8
+    python tools/selfstudy_teacher.py package --raw-dir /root/r4/data/q38_raw --name generic-selfstudy-q38
 """
 
 from __future__ import annotations
@@ -41,6 +41,7 @@ ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 MODELS = "https://openrouter.ai/api/v1/models"
 KEY_FILE = "/root/.openrouter_key"
 SETTINGS = {"temperature": 0.6, "top_p": 0.95, "max_tokens": 12_000}
+REASONING = {True: {"enabled": True}, False: {"exclude": True}}  # per thinking flag; --on-reasoning / --off-reasoning
 SOURCE = "generic-selfstudy"
 
 
@@ -66,7 +67,7 @@ def messages(prefix: str) -> list[dict]:
 
 def body(model: str, row: dict) -> dict:
     b = {"model": model, **SETTINGS, "messages": messages(row["prefix"]), "usage": {"include": True},
-         "reasoning": {"enabled": True} if row["thinking"] else {"exclude": True}}
+         "reasoning": REASONING[bool(row["thinking"])]}
     return b
 
 
@@ -155,7 +156,7 @@ def cmd_generate(a: argparse.Namespace) -> None:
         info = ask(key, a.model, r)
         ok = bool(info.get("content", "").strip() or info.get("finish_reason") == "length") and not info.get("error")
         rec = {"id": r["id"], "family": r["family"], "thinking": r["thinking"], "request_model": a.model,
-               "settings": SETTINGS, "reasoning_mode": "enabled" if r["thinking"] else "exclude", **info,
+               "settings": SETTINGS, "reasoning_request": REASONING[bool(r["thinking"])], **info,
                "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         with lock:
             tot["cost"] += float((info.get("usage") or {}).get("cost") or 0.0)
@@ -218,8 +219,8 @@ def cmd_package(a: argparse.Namespace) -> None:
     path.write_bytes(payload)
     meta = {"name": a.name, "n": len(out), "sha256": hashlib.sha256(payload).hexdigest(), "from": f"{SOURCE} v1",
             "teacher_models": dict(models), "providers": dict(providers), "settings": SETTINGS,
-            "reasoning": "thinking-on rows: reasoning.enabled, raw reasoning returned and rendered in <think>; "
-                         "thinking-off rows: reasoning.exclude (model-internal reasoning not returned / not used)",
+            "reasoning_requests": sorted({json.dumps(json.loads(p.read_text()).get("reasoning_request"), sort_keys=True)
+                                         for p in rd.glob("*.json") if not p.name.startswith("failed")}),
             "cost_usd_usage_field": round(cost, 4), "layout": "TAIL + <think>\\n{reasoning}\\n</think>\\n\\n{answer}"
                                                                "<|im_end|> (on) / TAIL + NO_THINK + answer + <|im_end|> (off)"}
     path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
@@ -241,7 +242,14 @@ def main() -> int:
     p = sub.add_parser("package")
     p.add_argument("--raw-dir", required=True)
     p.add_argument("--name", required=True)
+    for q in (sub.choices["probe"], sub.choices["generate"]):
+        q.add_argument("--on-reasoning", default=None, help='JSON reasoning object for thinking-on rows, e.g. {"effort": "high"}')
+        q.add_argument("--off-reasoning", default=None, help='JSON reasoning object for thinking-off rows, e.g. {"enabled": false}')
     a = ap.parse_args()
+    if getattr(a, "on_reasoning", None):
+        REASONING[True] = json.loads(a.on_reasoning)
+    if getattr(a, "off_reasoning", None):
+        REASONING[False] = json.loads(a.off_reasoning)
     {"models": cmd_models, "probe": cmd_probe, "generate": cmd_generate, "package": cmd_package}[a.cmd](a)
     return 0
 

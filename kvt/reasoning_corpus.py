@@ -80,10 +80,10 @@ CORPORA = {
                                "rev": "1421bc65d2f2c40179755f844313fbbdceab062c420186628aaa867bea248b59",
                                "files": (), "format": "localtext",
                                "sampling": "local"},
-    # off-policy contrast (G2n8dsv4): v1's exact prompts answered by deepseek/deepseek-v4-pro-0813 via OpenRouter
+    # off-policy contrast (G2n8q38): v1's exact prompts answered by qwen/qwen3.8-2.4t-a95b via OpenRouter
     # (tools/selfstudy_teacher.py; raw reasoning in <think> for thinking-on rows), localtext like generic-selfstudy-text
-    "generic-selfstudy-dsv4pro": {"repo": "tools/selfstudy_teacher.py", "rev": "unbuilt", "files": (),
-                                  "format": "localtext", "sampling": "local"},
+    "generic-selfstudy-q38": {"repo": "tools/selfstudy_teacher.py", "rev": "unbuilt", "files": (),
+                              "format": "localtext", "sampling": "local"},
     # 75% logic (arm G5): the same logic row stream (G4's logic rows first) + the first rows of each v1 generic family
     "generic-selfstudy-logic75": {"repo": "kvt.generic_data",
                                   "rev": "2ff6cf85458a5538ce0680a0eda5a397fef49072817d6dfc70cce63c810951d2",
