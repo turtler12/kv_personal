@@ -1,0 +1,2 @@
+[native_eval] q25-7B quality_d50q10_abcd: acc 0.710 (n=500)
+[native_eval] q25-7B contractnli_d50q10_abcd: acc 0.522 (n=500)

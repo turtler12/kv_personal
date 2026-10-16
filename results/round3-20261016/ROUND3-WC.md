@@ -6,22 +6,20 @@ TTFT < 1453ms @32k. Protocol: exact 1015 (n=150, letters, `--transfer-split ctx`
 paired rows). Source: **Qwen2.5-3B-Instruct** (36L, 2 KV heads × 128, pinned `aa8e7253…`),
 tok-gate vs q25-72B PASSED (207 texts byte-identical, `logs/wc_tokgate.log`).
 
-## Verdict
+## Verdict (final, full-n = 500 rows / 50 docs per bench, paired vs 7B-native on identical items)
 
-**Point dominance over 7B native achieved; CI-grade dominance pending n=300** (in flight
-at deadline, see §5):
-
-| arm | QuALITY | CNLI | mean | TTFT @32k (measured) | vs 7B native (.607 @ 1453ms) |
+| arm | QuALITY | CNLI | mean | TTFT @32k | vs 7B native (n=500: .710/.522, mean .616 @ 1453ms) |
 |---|---|---|---|---|---|
-| **nu4 + anchor m128** | .627 | .647 | **.637** | **1377ms** | **faster AND better (point)** |
-| nu4 + anchor m192 | .613 | .647 | .630 | 1369ms | faster AND better (point) |
-| **nu4 + sink1 + anchor m1024** | .687 | .713 | **.700** | 2144ms+ε | quality win **significant** (Δ=+.093, CI [+.043,+.143], p=1e-4), 1.47× TTFT |
+| **nu4 + anchor m128** | .644 | .636 | **.640** | **1377ms** | **POINT dominance** (faster AND better); combined Δ=+.024, CI [−.008, +.056], p(Δ≤0)=.075 — CI-grade misses narrowly |
+| **nu4 + sink1 + anchor m1024** | .700 | .664 | **.682** | 2144ms | quality win **SIGNIFICANT**: Δ=+.066, CI [+.035, +.096], p<1e-4, at 1.47× 7B TTFT (5.7× faster than 72B) |
 
 The m128 arm is the first measured transfer point that beats a pre-existing native model on
-both axes simultaneously. Its combined paired bootstrap (per-doc, bench-stratified, 10k
-resamples vs cached 7B-native rows on identical items): Δ=+.030, CI [−.027, +.087],
-p(Δ≤0)=.16 — the CI straddles 0 because QuALITY-d50q10 has only 15 documents at n=150.
-n=300 replicates (m128, m1024+sink1, 7B native) were launched to close this.
+both axes simultaneously at full-n: better mean quality (.640 > .616) and lower TTFT
+(1377 < 1453ms, same 3×H100-shard class). The strict claim rule (paired CI > 0) is not met
+(p=.075 one-sided): per-bench, CNLI is hugely significant (+.114 [+.068,+.162]) but QuALITY
+is significantly NEGATIVE (−.066 [−.112,−.022]) — 7B native is QuALITY-heavy. The
+honest statement: **m128 Pareto-dominates 7B native in point estimate; the quality margin
+is not yet CI-separable; m1024+sink1 is a CI-grade quality win at a 47% TTFT premium.**
 
 ## 1. Arms (one knob per arm, fit 34–35 min each on cuda:3)
 
@@ -86,10 +84,20 @@ Combined mean (bench-stratified doc resampling, 10k): `raw/wc/wc-dominance-combi
 | m1024 | .683 | +.077 | [+.020, +.133] | .0044 |
 | **m1024+sink1** | **.700** | **+.093** | **[+.043, +.143]** | **.0001** |
 
-Per-bench: CNLI deltas are individually significant from m0 up (m1024 +.167 [+.07,+.26]);
-QuALITY never is (7B native QuALITY .707 is strong; 15 docs). n=300 reruns of m128,
-m1024+sink1 and the 7B-native rows were launched (`~/wc_phase5.sh` on nipun,
-`raw/wc/n300-*.json` + `native-7b-n300.json` when done) to give the m128 claim CI support.
+Scaling n (rows per bench; docs 15→30→50 for QuALITY):
+
+| arm | n=150 | n=300 | n=500 (full) |
+|---|---|---|---|
+| m128 | +.030 [−.027,+.087] p=.16 | +.030 [−.010,+.070] p=.077 | **+.024 [−.008,+.056] p=.075** |
+| m1024+sink1 | +.093 [+.043,+.143] p=1e-4 | +.078 [+.037,+.118] p=4e-4 | **+.066 [+.035,+.096] p<1e-4** |
+
+Per-bench at n=500: m128 CNLI +.114 [+.068,+.162] (significant), QuALITY −.066
+[−.112,−.022] (significantly negative); m1024+sink1 CNLI +.142 [+.098,+.186], QuALITY
+−.010 [−.054,+.030] (parity). The m128 arm wins the mean because 7B-native CNLI (.522)
+is weak; a QuALITY-heavy workload would not dominate. Next lever for the CI-grade claim:
+anchor-aware distillation (W-A recipe) at m=128 on the 3B, or the fp32-map (+.074 CNLI on
+7B in W-B, untested here, +~400ms — fits: 1377+~400 ≈ 1780 > 1453, so fp32 only helps the
+m0 arm: 1102+400 ≈ 1500ms, marginal).
 
 ## 6. Infra notes
 

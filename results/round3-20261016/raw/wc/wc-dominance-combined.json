@@ -14,17 +14,17 @@
   ]
  },
  "m128": {
-  "mean_acc": 0.6367,
-  "native7b_mean": 0.6067,
-  "delta": 0.03,
+  "mean_acc": 0.64,
+  "native7b_mean": 0.616,
+  "delta": 0.024,
   "ci95": [
-   -0.0267,
-   0.0867
+   -0.008,
+   0.056
   ],
-  "p_delta_le_0": 0.1641,
+  "p_delta_le_0": 0.075,
   "docs_per_bench": [
-   15,
-   150
+   50,
+   500
   ]
  },
  "m192": {
@@ -84,14 +84,28 @@
   ]
  },
  "m1024sink1": {
-  "mean_acc": 0.7,
-  "native7b_mean": 0.6067,
-  "delta": 0.0933,
+  "mean_acc": 0.682,
+  "native7b_mean": 0.616,
+  "delta": 0.066,
   "ci95": [
-   0.0433,
-   0.1433
+   0.035,
+   0.096
   ],
-  "p_delta_le_0": 0.0001,
+  "p_delta_le_0": 0.0,
+  "docs_per_bench": [
+   50,
+   500
+  ]
+ },
+ "m128sink1": {
+  "mean_acc": 0.5867,
+  "native7b_mean": 0.6067,
+  "delta": -0.02,
+  "ci95": [
+   -0.0767,
+   0.0367
+  ],
+  "p_delta_le_0": 0.7616,
   "docs_per_bench": [
    15,
    150
