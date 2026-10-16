@@ -79,10 +79,17 @@ TASK_ALPHA = 0.38
 FT_COLORS = {"FT distill-8B": "#e377c2", "FT gold": "#9467bd"}  # A + FT (task): distill pink, gold purple
 FT_ORDER = tuple(FT_COLORS)
 FT_FALLBACK = "#ddd0ea"
-FT_HATCH = {"longbench2_28k_think": "//"}  # FT on a tiny training set (13 items): hatched + labelled
-FT_CAPTION = ("A + FT = the 1.7B fully fine-tuned on the task's train split, generating alone: lr fixed from DevEval "
-              "repo-CV, applied unchanged; epoch by each bench's val. FT ids = the map's train ids minus unfinished 8B "
-              "responses (DevEval 12/454, QMSum 0, thinking-on: per bench).")
+FT_HATCH = {b: "//" for b in ("bamboo_paperqa_16k_think", "longhealth_test_think", "longbench2_28k_think")}  # tiny
+FT_CAPTION = ("A + FT (task) = the 1.7B fully fine-tuned on the task's train split, generating alone; ONE seed-0 sample at the "
+              "group's budgets / items. lr per recipe from DevEval repo-CV, applied unchanged (distill 5e-6, gold 1e-5); "
+              "epoch: DevEval repo-CV, QMSum / ZebraLogic / QuALITY / ContractNLI val, fixed E* on BAMBOO / LongHealth / "
+              "LongBench v2 (hatched: tiny train / val).\n"
+              "Distill = CE + KL to the 8B on the 8B's FINISHED responses (thinking on: full responses; the task maps train on "
+              "the first 1,024 trace tokens); gold = CE on gold answers. FT ids = the map's train ids minus unfinished 8B "
+              "responses (DevEval 12/454, QMSum 0, thinking-on: per bench). Bar order between the FT arms at seed 0 is a tie (see the "
+              "k=4 table in reports/1015_finetune_vs_transfer.md).\n"
+              "Seed-0 natives / maps generated on earlier pods (H100 / H200), FT arms on the 1015 H200 pod; all DevEval scored "
+              "under {key} on one pod.")
 EXTRA_NATIVE_COLOR = "#9e9e9e"  # a third native model (default Qwen3-4B), solid: native, not task-specific
 
 
@@ -723,8 +730,9 @@ def main(argv: list[str] | None = None) -> int:
                  fontsize=9.5, color="#333333")
         y_cap -= 0.015
     if ft_seen:
-        fig.text(0.43, y_cap, a.ft_caption, ha="center", fontsize=9.5, color="#333333")
-        y_cap -= 0.015
+        fig.text(0.43, y_cap + 0.007, a.ft_caption.replace("{key}", a.deveval_scorer), ha="center", va="top",
+                 fontsize=9.5, color="#333333", linespacing=1.4)
+        y_cap -= 0.05
     fig.text(0.995, 0.995, "translucent = task specific, solid = generic\n"
              "green background = short output, red background = long output",
              ha="right", va="top", fontsize=13, fontweight="bold", linespacing=1.5,
@@ -735,10 +743,10 @@ def main(argv: list[str] | None = None) -> int:
     handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
                 for m, c in shown]
     handles += [Patch(facecolor=ft_color(m), alpha=TASK_ALPHA, edgecolor="black",
-                      label=f"A + {m} (task, val-selected)")
+                      label=f"A + {m} (task)")
                 for m in sorted(ft_seen, key=lambda m: (FT_ORDER.index(m) if m in FT_ORDER else 99, m))]
     if hatched_seen:
-        handles += [Patch(facecolor="white", hatch="//", edgecolor="black", label="FT on a tiny train set (LongBench v2)")]
+        handles += [Patch(facecolor="white", hatch="//", edgecolor="black", label="FT, tiny train / val (fixed epoch E*)")]
     if X:
         handles += [Patch(facecolor=EXTRA_NATIVE_COLOR, edgecolor="black", label=f"{X} native")]
     handles += [Patch(facecolor="black", edgecolor="black", label=f"{B} native")]
@@ -751,7 +759,7 @@ def main(argv: list[str] | None = None) -> int:
                 Patch(facecolor=LONG_OUT_BG, edgecolor="none", label="long output (reasoning on, code, summary)")]
     fig.legend(handles=handles, ncol=min(len(handles), 11), loc="upper center",
                bbox_to_anchor=(0.5, y_cap), frameon=False, fontsize=9.5)
-    fig.subplots_adjust(left=0.035, right=0.995, top=0.84, bottom=0.30)
+    fig.subplots_adjust(left=0.035, right=0.995, top=min(0.84, y_cap - 0.095), bottom=0.30)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out, dpi=130)
     print(f"wrote {a.out}")

@@ -34,10 +34,12 @@
    "task:deveval": "rc-90962817986b"
   },
   "FT distill-8B": {
-   "task:deveval": "sft:dv_fkdf_lr5e-06_s0-ep3"
+   "task:deveval": "sft:dv_fkdf_lr5e-06_s0-ep3",
+   "task:qmsum": "sft:q_fkdf_lr5e-06_s0-ep_pending"
   },
   "FT gold": {
-   "task:deveval": "sft:dv_f1_lr1e-05_s0-ep2"
+   "task:deveval": "sft:dv_f1_lr1e-05_s0-ep2",
+   "task:qmsum": "sft:q_f1_lr1e-05_s0-ep_pending"
   }
  }
 }
