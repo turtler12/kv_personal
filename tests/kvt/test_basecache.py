@@ -155,7 +155,9 @@ PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
     # (kvt/task_corpus.py; a new dataset pin) and a token_cap guard -- every existing spec selects exactly as before.
     # Re-pinned 2026-10-14 without a SCHEME bump: crash-resume (kvt/resume.py) -- the moment-path base is saved to
     # the resume state right after its fit and the held-out NRMSE is checkpointed per doc; the fit is unchanged.
-    "ridge_distill_base": ("relative-depth-v3", "96094049f8632f1a"),
+    # Re-pinned 2026-10-16 without a SCHEME bump: the 1015 pair_shuffle null-map control adds a branch taken only with
+    # pair_shuffle="cross_doc" (which also enters the base-cache key); the default path is unchanged.
+    "ridge_distill_base": ("relative-depth-v3", "1b63660b743260ec"),
     "heterofold_base": ("recolor-radius4-v3", "90c532ec8bbf302e"),
 }
 
