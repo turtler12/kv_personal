@@ -1208,3 +1208,27 @@ The ν 16 / 65M-token base cuts the exposure amplification more than any stage-2
 Its stage-2 validation KL was worse, so it was not adopted by the selection rule. This is the first generic change that
 moves the drift clearly, and a candidate for the canonical recipe if its accuracy follows. Noted for the user's
 decision; not part of the pre-registered selection.
+
+### 10.5 Shared generic validation of the full maps (generic stream, 100 held-out docs, 3,072-token mapped prefix → 1,024-token continuation)
+
+| map | val KL (± SE) | Δ vs best (± paired SE) | F_val | K / V R² |
+|---|---|---|---|---|
+| **G4** | **.0631 ± .0032** | best | .217 | .645 / .549 |
+| G2n8text | .0635 ± .0033 | +.0004 ± .0009 | .219 | .697 / .571 |
+| G2n8 | .0639 ± .0031 | +.0008 ± .0004 | .220 | .683 / .557 |
+| G1n8 | .0675 ± .0035 | +.0044 ± .0008 | .232 | .667 / .530 |
+| G2' (ν 2 FineWeb base + self-study) | .1398 ± .0055 | +.0767 | .482 | .533 / .361 |
+| rc-3ba4 | .1463 ± .0055 | +.0833 | .504 | .489 / .358 |
+
+A short-continuation generic validation agrees with the proxies on the big steps (ν 8 broad base ≫ rc-3ba4) but cannot
+separate the stage-2 variants. Neither it nor the stage-2 held-out KL (on self-study rows whose reasoning traces were 57%
+truncated at ~4k) can see the long-output regime where the drift lives.
+
+**Pre-registered (17:45 UTC, before any scoring): the selection metric for long-output generic recipes = LONG-validation
+teacher-forced KL** on the 100 held-out rows of G2n8long's untruncated natural-length 8B rollouts (generic self-study
+prompts, not eval data), averaged over all response tokens (late bins weighted as all tokens). It is also reported by
+position bin (0–1k / 1–2k / 2–4k / 4k+). Secondary: the short self-study held-out KL, the generic-stream val KL above, and
+(if cheap) own-trajectory vs TF drift on ~30 held-out generic logic prompts (K&K / FLD, not ZebraLogic) out to 8k. Arms,
+forward only: G4, G4n16s65, G2n8, G2n8long, G1n8. **If G4n16s65 wins on long validation it is adopted**, and the
+canonical candidate becomes the ν 16 / 65M base + G2n8long's full-length stage 2 (an assembly of individually tested
+knobs, declared).
