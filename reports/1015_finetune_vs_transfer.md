@@ -517,3 +517,17 @@ the modules). The seed-0 rows of these 200 items are part of the full seed-0 eva
 - The 50-item pilot's +.06 on each bench was sampling noise; for MATH it was also the 1,024 cap (32% of A out of
   budget).
 - BCB never needed more than 1,244 tokens, so its budget is not binding.
+
+**Step-3 decisions** (coordinator, 2026-10-16; fixed before any T or FT number):
+- 8B seed-0 targets on task train + val use the eval protocol: first pass 4,096 + retry 16,384.
+  - T follows the task_stage2 rule: it reads the first-pass file and keeps truncated responses; looped and empty rows
+    are dropped.
+  - F-KD follows the finished-only rule: unfinished and looped targets are dropped. Counts are reported.
+- T = the 1013/1014 task KVLingo recipe unchanged, except trace tokens = the bench's first-pass budget (the DevEval
+  rule) = 4,096, which covers whole responses:
+  - item cap 1,280 item-views, rank 16, lr 3e-4 constant after 5% warmup, batch 8;
+  - early stopping on the task val split (every 5 steps, patience 4);
+  - `sweeps/1013_task_math500_kvlingo.json` = rc-b4fb9b1d6e07 (1,280 train / 100 val items, 1.00 passes per item);
+  - `sweeps/1013_task_bcb_kvlingo.json` = rc-acb576d4a353 (564 / 62, 2.27 passes per item).
+- Arms: A, B, T, F-KD, F1. Eval at k = 4 (seeds 1–4) on the full eval sets, plus seed 0 for the plot.
+- The FT lr comes from DevEval CV; the epoch is chosen on the bench's val split by the task metric.
