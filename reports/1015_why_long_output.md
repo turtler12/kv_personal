@@ -912,8 +912,10 @@ the predictive directions. Ridge on the top-variance subspace is not reduced-ran
 
 ## 10. Verdict (2026-10-16 morning): Round 3 (why) + Round 4 (fixing generic training)
 
-**Headline.** A single GENERIC map (no eval data, no per-task maps), **G4**, **beats 1.7B native on DevEval** (+.062
-[+.020, +.097]; +.068 [+.027, +.108] on selection-free items). It **does not beat it on ZebraLogic**: a tie on the 200 eval
+**Headline.** A single GENERIC map (no eval data, no per-task maps), **G4**, **beats 1.7B native on two of the three
+long-output tasks**: DevEval (+.062 [+.020, +.097]; +.068 [+.027, +.108] on selection-free items) and QuALITY with
+reasoning on (+.090 [+.030, +.150], pre-registered). It also keeps the short-output win (QuALITY letters +.115). It
+**does not beat 1.7B on ZebraLogic**: a tie on the 200 eval
 items (−.015 [−.085, .055]) and on 274 fresh, never-touched puzzles (pre-registered: −.058 [−.120, +.011], a tie
 leaning toward a loss). Every generic map before this round lost clearly on both.
 
@@ -925,6 +927,7 @@ clustered 95% CIs vs 1.7B native:**
 | DevEval 500, pass@1 (code, ~450 tokens) | .336 | .274 | **+.062 [+.020, +.097]**; selection-free 400: +.068 [+.027, +.108] | **beats 1.7B** |
 | ZebraLogic, 274 fresh puzzles (reasoning, 5–8k tokens) | .551 | .609 | −.058 [−.120, +.011] | **tie, leaning toward a loss** |
 | ZebraLogic, 200 eval items (used for screening) | .580 | .595 | −.015 [−.085, +.055] | tie |
+| **QuALITY-think, 200 (long context + ~1k-token reasoning output)** | **.755** | .665 | **+.090 [+.030, +.150]** | **beats 1.7B** (pre-registered) |
 | QuALITY letters, 200 (1 token, reasoning off) | .685 | .570 | **+.115 [+.040, +.195]** | **beats 1.7B** (short-output win kept) |
 
 | map (generic unless noted) | DevEval 500 pass@1 (Δ vs 1.7B) | ZebraLogic 200 acc (Δ vs 1.7B) | late drift | apply cost |
@@ -1053,3 +1056,17 @@ remove the drift. G4 (50% logic) tests the dose.
   Earlier generic maps only tied 1.7B here (+.028 at n 50).
 * **"G4 beats 1.7B on QuALITY-think" iff the CI of G4 − 1.7B excludes 0 above.** Also reported: the late own/TF drift
   ratio on G4's trajectories (`readout`, first 200 items).
+
+**§10.3 result:** QuALITY-think, first 200 questions / 20 articles, paired, article-clustered:
+
+| arm | accuracy | Δ vs 1.7B |
+|---|---|---|
+| 8B native | .865 [.815, .915] | +.200 [.145, .255] |
+| **G4 (generic)** | **.755 [.695, .815]** | **+.090 [+.030, +.150]** |
+| rc-3ba4 (old best generic) | .700 [.640, .765] | +.035 [−.020, .090] |
+| 1.7B native | .665 [.600, .735] | — |
+
+**Pre-registered criterion met: G4 beats 1.7B on QuALITY with reasoning on** (G4 − rc-3ba4 +.055 [.000, .110]). Mean
+output ~1,060 tokens, 99% finished. Late own/TF drift: 1.03 / 1.18 / 1.29 / 1.56 at 0–64 / 64–256 / 256–1k / 1–2k (the
+last bin has only 26 trajectories), far milder than on ZebraLogic. The drift that blocks ZebraLogic builds over 5–8k
+reasoning tokens; at QuALITY's ~1k tokens it stays small.
