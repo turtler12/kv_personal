@@ -890,3 +890,18 @@ distillation on generic AM prompts moves the drift ratio a little (2.75 → 2.39
 all. Belief change: the exposure amplification of generic maps is not removed by a generic on-policy round at this
 scale (1,280 rollouts of ≤ 2k tokens, 50 effective steps). The only intervention seen to remove it is in-domain trace
 distillation (task map, 1.07). Round 2 of M1 is not run (rule: only if M1 − C ≥ +.05).
+
+**Cheaper high-capacity rungs (FineWeb 6.5M base, base-only TF F; same moments as §9.7):**
+
+| rung | params / multiply-adds per token | DevEval-100 F | ZebraLogic-50 F |
+|---|---|---|---|
+| k4 (contiguous band, 4 nearest layers) | 0.30 B | .768 | .798 |
+| sp4 (nearest + 3 spread over depth) | 0.30 B | .796 [.765, .821] | .789 [.766, .811] |
+| k8 (contiguous band) | 0.60 B | **.667** | **.547** |
+| sp8 (nearest + 7 spread) | 0.60 B | .903 [.860, .948] | .780 [.750, .811] |
+| pca1024 / 2048 / 4096 (shared top-r projection of all 28 layers, then ridge) | 0.13 / 0.27 / 0.54 B | 1.44 / 1.37 / 1.09 | 1.44 / 1.32 / .97 |
+
+**Killed: both cheap alternatives are worse than the contiguous band at equal cost.** Neighbouring source layers carry
+the information. A variance-ranked shared projection (99.8% / 98.7% of the source K / V energy at r 4096) throws away
+the predictive directions. Ridge on the top-variance subspace is not reduced-rank regression; a predictive
+(RRR / CCA) projection would be the right factorization (not built).
