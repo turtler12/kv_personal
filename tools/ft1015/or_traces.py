@@ -107,6 +107,7 @@ def call(sess: requests.Session, key: str, body: dict, a: argparse.Namespace) ->
                     return {"error": last, "attempts": attempt + 1}
         except requests.RequestException as e:  # message holds the URL, never the headers
             last = f"{type(e).__name__}: {str(e)[:200]}"
+        print(f"[or] retry {attempt + 1}/{a.max_attempts}: {last}", flush=True)
         time.sleep(min(300, a.backoff * 2 ** attempt) * (0.5 + random.random()))
     return {"error": last, "attempts": a.max_attempts}
 
