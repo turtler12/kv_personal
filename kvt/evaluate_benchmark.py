@@ -14,6 +14,7 @@ Scoring = per-choice continuation NLL, prediction = argmin.
 
 from __future__ import annotations
 
+import os
 import re
 import time
 from collections.abc import Sequence
@@ -457,8 +458,12 @@ def evaluate_benchmark(
         payload = _json.loads(raw)
         hnm_stats = payload["stats"] if "stats" in payload else payload
         anchors.append(f"hnm{_hashlib.sha256(raw).hexdigest()[:8]}")
+    if os.environ.get("KVT_MAP_FP32") == "1":  # fp32-map diagnostic must never share cache
+        anchors.append("fp32map")              # entries with the production bf16 rows
     ctx_arm = (f"A->B(ctx+{'+'.join(anchors)})" if anchors else "A->B(ctx)") + at
-    full_arm = ("A->B(full+kn)" if key_renorm else "A->B") + at
+    full_arm = ("A->B(full+kn+fp32map)" if key_renorm else "A->B(full+fp32map)") + at \
+        if os.environ.get("KVT_MAP_FP32") == "1" else \
+        (("A->B(full+kn)" if key_renorm else "A->B") + at)
     if option_format == "letters":  # same rows, options listed A-D, cached as <name>_abcd
         specs = [with_letter_options(s) for s in specs]
     elif option_format == "chat":  # same rows, Qwen3 chat template, cached as <name>_chat
