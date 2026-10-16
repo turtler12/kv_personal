@@ -176,3 +176,6 @@ QMSum 1280/1280). Final FT ids = the map's train ids minus unfinished 8B respons
   targets 626/626 pass. PILOTS (seed 0, 50 items): MATH A .70 / B .76 / Bq 0; BCB A .40 / B .46 / Bq 0 -> B-A = .06 on
   both < .08 go rule -> both STOPPED pending coordinator. Pilot rows scored (native files under $KVT_ROOT/reason/
   {math500,bcb}/native/, scores in _scores/). Probe: /root/b2/out/math_probe_{1.7B,8B}.json (local).
+- ~19:00 UTC: re-pilot at 4,096 / 16,384, n = 200 (jobs b2p2_math, b2p2_bcb): MATH A .680 B .840 (+.160 [.10,.22]);
+  BCB A .320 B .515 (+.195 [.13,.25], 72 groups) -> BOTH GO. Protocol budget = 4,096 / 16,384 (modules updated).
+  Waiting for the coordinator's step-3 confirmation (8B targets on task train+val -> T, F-KD, F1; k=4 eval).

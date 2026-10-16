@@ -500,3 +500,20 @@ bench.
 coordinator's decision. Had MATH gone ahead, the budget rule would have set the first pass to 2,048 (first-pass OOB
 > 10%) and the retry to 8,192 (6% of B still out of budget after the retry). BCB's budgets would have stayed
 1,024 / 4,096.
+
+**Re-pilot with a generous budget** (the user asked for more answer budget; coordinator 2026-10-16):
+- Setup: first pass 4,096, retry 16,384 (capped at the context), A and B, seed 0, the first 200 eval items (a uniform
+  sample, a superset of the 50 above).
+- The go rule is unchanged: B − A ≥ .08.
+
+| bench | A 1.7B | B 8B | B − A [95% CI] | first-pass OOB A / B | OOB after retry | looped A / B | gen tokens p50 / p95 / max (B) |
+|---|---|---|---|---|---|---|---|
+| MATH-500 | .680 | .840 | **+.160 [+.10, +.22]** (200 problems) | 3% / 1% | 0 / 0 | 0 / 0 | 548 / 2,572 / 6,537 |
+| BigCodeBench | .320 | .515 | **+.195 [+.13, +.25]** (72 groups) | 0% / 0% | 0 / 0 | 1% / .5% | 484 / 855 / 1,114 |
+
+**Both pass. Protocol budget for both benches = 4,096 first pass / 16,384 retry** (`MAX_NEW` / `RETRY_MAX_NEW` in
+the modules). The seed-0 rows of these 200 items are part of the full seed-0 eval.
+- MATH's gap matches the Qwen3 report's non-thinking MATH-500 (73.0 → 87.4).
+- The 50-item pilot's +.06 on each bench was sampling noise; for MATH it was also the 1,024 cap (32% of A out of
+  budget).
+- BCB never needed more than 1,244 tokens, so its budget is not binding.

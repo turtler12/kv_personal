@@ -244,7 +244,7 @@ def task_jobs(benches: list[str], cfg_dir: str, *, on_examples: int = 100, timeo
 # ----------------------------------------------------------------------------------------------- 1014 gen evals
 # thinking-off generation benches (instructions/1014_code_summ.md §1): first pass at the registered max_new, then the
 # out-of-budget items once more at this budget (kvt.reason --retry-oob-from <first> --max-new <retry>)
-NOTHINK_RETRY_MAX_NEW = {"qmsum": 1024, "deveval": 4096, "math500": 4096, "bcb": 4096}
+NOTHINK_RETRY_MAX_NEW = {"qmsum": 1024, "deveval": 4096, "math500": 16384, "bcb": 16384}
 GEN_GENERIC = ("rc-9e9550b4a812", "rc-aba17df13c7f", "rc-a11b3dc31fd7")  # the 1013 P1 generic ridge / HF / KVLingo
 
 
