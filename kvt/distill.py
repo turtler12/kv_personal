@@ -1199,9 +1199,9 @@ def distill_artifact(
             def roll(ps: list[list[int]], student: bool) -> list[list[int]]:
                 """B's own turn after each prompt + TAIL: native (policy) or on the base map's cache of the prompt
                 (student, the mapped model = the eval path); same streams, stop rule and cap either way."""
+                extra = {"mapped": (tok.model, base, [len(p) for p in ps])} if student else {}
                 return policy_continuations(target.model, decode, [p + tail for p in ps], cont_len - len(tail),
-                                            seed=0, sampling=THINKING, stop_ids=stop,
-                                            mapped=(tok.model, base, [len(p) for p in ps]) if student else None)
+                                            seed=0, sampling=THINKING, stop_ids=stop, **extra)
 
             if cfg.heldout_source == "student":  # train and held-out sampled separately; held-out = base-map rollouts
                 pol_tr = (roll(prompts[:n_train], cfg.continuation_source == "student")
