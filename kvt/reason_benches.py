@@ -844,3 +844,18 @@ def _register_cv(bench: str, max_new: int, folds: int = 4) -> None:
 
 
 _register_cv("deveval", 1024)
+
+
+# 1015 diagnostic: QMSum specific queries with the context = the annotated relevant turns only (kvt.gen_qmsum.span_items)
+def _qmsum_span() -> list[ReasonItem]:
+    from .gen_qmsum import span_items
+
+    return span_items()
+
+
+register(ReasonBench(
+    name="qmsum_span", load=_qmsum_span, extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None,
+    max_new=512, thinking=False,
+    note="QMSum eval specific queries, context = relevant_text_span turns only (1015 long-context diagnostic); scored "
+         "with the eval's frozen key facts (tools/qmsum_score.py --bench qmsum_span)",
+))

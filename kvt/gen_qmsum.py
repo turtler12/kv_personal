@@ -198,6 +198,37 @@ def eval_items() -> list[Any]:
     return list(_eval_items())
 
 
+def span_context(rec: dict, spans: list) -> str:
+    """The annotated relevant turns of one query (QMSum ``relevant_text_span``: [[start, end], ...] turn indices,
+    inclusive), each turn rendered as in :func:`transcript` (``speaker: content``), in transcript order, deduplicated."""
+    turns = rec["meeting_transcripts"]
+    keep = sorted({i for s0, e0 in spans for i in range(int(s0), int(e0) + 1) if 0 <= i < len(turns)})
+    return "\n".join(f"{turns[i]['speaker']}: {turns[i]['content']}" for i in keep)
+
+
+@lru_cache(maxsize=1)
+def _span_items() -> tuple[Any, ...]:
+    from .reason import ReasonItem
+
+    recs = dict(meetings("test"))
+    out = []
+    for it in eval_items():
+        if it.meta["kind"] != "specific":
+            continue
+        name, tag = it.id.split("#")
+        q = recs[name]["specific_query_list"][int(tag[1:])]
+        ctx = span_context(recs[name], q["relevant_text_span"])
+        out.append(ReasonItem(id=it.id, context=ctx, question=it.question, answer=it.answer,
+                              meta={**it.meta, "context": "relevant_text_span"}))
+    return tuple(out)
+
+
+def span_items() -> list[Any]:
+    """1015 diagnostic ``qmsum_span``: the eval's SPECIFIC queries (same ids, questions, references, key facts) with the
+    context = only the annotated relevant transcript turns (not the whole meeting)."""
+    return list(_span_items())
+
+
 def task_candidates() -> list[Any]:
     """The task-training pool before kvt.taskdata.split_items (which applies the eval-overlap check, the length rule
     and the split by meeting): every query of the release's train + val meetings."""

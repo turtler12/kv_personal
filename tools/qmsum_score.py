@@ -201,7 +201,8 @@ def reason_root() -> Path:
 
 
 def keyfacts_path() -> Path:
-    return reason_root() / BENCH / KEYFACTS_NAME
+    # qmsum_span (1015 diagnostic) = a subset of the eval items with the same queries / references: the eval's file
+    return reason_root() / ("qmsum" if BENCH == "qmsum_span" else BENCH) / KEYFACTS_NAME
 
 
 def eval_items() -> list[Any]:
@@ -399,7 +400,15 @@ def cmd_judge(a: argparse.Namespace) -> int:
                          f"{ROUGE_REQ})") from e
     kf, kf_sha = load_keyfacts(Path(a.keyfacts) if a.keyfacts else None)
     items = {it.id: it for it in eval_items()}
-    if kf["header"]["eval_sha256"] != eval_sha(list(items.values())) or set(kf["facts"]) != set(items):
+    if BENCH == "qmsum_span":  # subset of the eval
+        from kvt import reason as R  # noqa: N812
+        from kvt import reason_benches  # noqa: F401
+        # (the span items are the eval's specific queries): every item must be an eval item with the same query + reference
+        full = {it.id: it for it in R.REASON_BENCHES["qmsum"].load()}
+        if kf["header"]["eval_sha256"] != eval_sha(list(full.values())) or not set(items) <= set(kf["facts"]) or any(
+                (query_of(it), it.answer) != (query_of(full[i]), full[i].answer) for i, it in items.items()):
+            raise SystemExit("qmsum_span items do not match the frozen eval key facts")
+    elif kf["header"]["eval_sha256"] != eval_sha(list(items.values())) or set(kf["facts"]) != set(items):
         raise SystemExit("key-fact file does not match the current qmsum eval set")
     files = result_files(a.pair, a.file)
     if not files:
@@ -443,7 +452,7 @@ def cmd_summary(a: argparse.Namespace) -> int:
     return 0
 
 
-BENCHES = ("qmsum", "qmsum_task_val", "qmsum_task_train")
+BENCHES = ("qmsum", "qmsum_task_val", "qmsum_task_train", "qmsum_span")
 
 
 def set_bench(name: str) -> None:

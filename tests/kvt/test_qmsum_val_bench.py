@@ -22,3 +22,11 @@ def test_bench_switch_and_query(monkeypatch, tmp_path):
     assert Q.query_of(it).strip() == "What was decided?"
     it2 = ReasonItem(id="m#g0", context="c", question="x", answer="ref", meta={"query": "Q2"})
     assert Q.query_of(it2) == "Q2"
+
+
+def test_span_context_keeps_annotated_turns_in_order():
+    from kvt.gen_qmsum import span_context
+
+    rec = {"meeting_transcripts": [{"speaker": f"S{i}", "content": f"c{i}"} for i in range(10)]}
+    assert span_context(rec, [["5", "6"], ["1", "2"], ["6", "7"]]) == "S1: c1\nS2: c2\nS5: c5\nS6: c6\nS7: c7"
+    assert span_context(rec, [[8, 20]]) == "S8: c8\nS9: c9"
