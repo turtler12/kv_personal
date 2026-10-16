@@ -121,9 +121,8 @@ locally for a check and match the plot's natives exactly; the plot is `/workspac
 - After stage 2, G1b (ν 2) → G1n8 (ν 8), same data: TF F DevEval .219 → .163, ZebraLogic .181 → .147.
 - Base mix + ν 8 together took DevEval pass@1 from .224 (rc-3ba4) to .326 (G1n8).
 - Cost stays small (7.5% of an 8B prefill vs ~2% for ν 2).
-- *Caveat (open):* 8 was fixed before the validation-based ν sweep. At this base-data size, the pre-registered validation
-  rule prefers **12** (base val KL ν 8 .124, ν 12 .116, ν 16 .116; §10.3). ν 16 only wins with 65M tokens of base data,
-  and then it was worse after stage 2 (G4n16s65). A ν 12 version of G2n8 has not been fit yet.
+- *ν 8 kept by user decision (cost / simplicity).* The pool-scale validation rule would prefer ν 12 (.116 vs .124); not
+  pursued for now. (ν 16 only wins with 65M tokens of base data, and then it was worse after stage 2: G4n16s65.)
 
 **Stage 2 on 8B's own generated answers (not real text, not another model's answers).**
 - The map's job is to make 8B behave as it would with its own cache, so the most direct target is 8B's own continuation
@@ -190,9 +189,9 @@ locally for a check and match the plot's natives exactly; the plot is `/workspac
   - Only the per-task map removes it (1.07×).
   - Among generic changes, only the ν 16 base on 65M tokens lowered it (1.51×), but it was worse after stage 2.
   - The generic drift metric decides whether that comes back.
-- **Open one-knob arms:**
-  - ν 12 (the validation-preferred band at this data size);
-  - full-map training (G2n8-full).
+- **ν 8 kept by user decision (cost / simplicity).** The pool-scale validation rule would prefer ν 12 (.116 vs .124); not
+  pursued for now.
+- **Open one-knob arm:** full-map training (G2n8-full, lr 3e-5; queued).
 - **LongHealth:** the old generic map lost to 1.7B there (.540 / .520 vs .675 / .775); G2n8 ties it (off +.000 [−.055,
   +.055], on +.045 [−.010, +.100]). Still below 8B (.815 / .870). Also ties: BAMBOO-think (+.036) and QMSum (+.012).
 - **Statistics:** single fit seed (G4's seed-1 refit reproduced its proxies). Natives and the 1013 maps were evaluated on
