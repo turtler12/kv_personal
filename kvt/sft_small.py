@@ -171,10 +171,10 @@ def build_gold(bench: str, split: str) -> Path:
     if bench == "deveval":
         bodies = deveval_gold_bodies([it.id for it in items])
         rows = [_row(it.id, deveval_gold_text(it, bodies[it.id]) + "<|im_end|>", True) for it in items]
-    elif bench == "qmsum":
+    elif bench in ("qmsum", "math500", "bcb"):  # the release's reference answer (math500 / bcb: builder 2's it.answer)
         rows = [_row(it.id, str(it.answer).strip() + "<|im_end|>", True) for it in items]
     else:
-        raise SystemExit(f"gold targets: deveval / qmsum only, not {bench}")
+        raise SystemExit(f"gold targets: deveval / qmsum / math500 / bcb only, not {bench}")
     p = target_path(bench, split, "gold")
     _write_targets(p, {"settings": {"targets": "gold", "bench": f"{bench}_task_{split}"}, "task_digest":
                        task_digest(bench), "built": time.strftime("%Y-%m-%d %H:%M:%S")}, rows)
@@ -296,6 +296,22 @@ def is_thinking(bench: str) -> bool:
     return nothink_budget(bench) is None
 
 
+def _seed0_retry(bench: str, split: str, first: Path, budget: int | None) -> Path | None:
+    """The 8B's seed-0 out-of-budget retry file matching the 8b_s0 first-pass file ``first`` (None when there is none:
+    DevEval / QMSum targets are first pass only)."""
+    import sys
+
+    if budget is None:
+        return None
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import reason_ci as RC  # noqa: E402
+
+    f = RC.discover(f"{bench}_task_{split}", "1.7B-8B", first_max_new=budget, seed=0).get("B")
+    if f is None or f.retry is None or Path(f.first) != Path(first):
+        return None
+    return Path(f.retry)
+
+
 def target_rows(bench: str, split: str, kind: str) -> dict[str, dict]:
     """{item id: target row} of a target kind (8b_s0 = the task map's own trace file)."""
     from .reason import read_results
@@ -304,7 +320,13 @@ def target_rows(bench: str, split: str, kind: str) -> dict[str, dict]:
         from .task_stage2 import trace_file
         from .taskdata import nothink_budget
 
-        p = trace_file(bench, split, "8B", nothink_budget(bench))
+        budget = nothink_budget(bench)
+        p = trace_file(bench, split, "8B", budget)
+        retry = _seed0_retry(bench, split, p, budget)
+        if retry is not None:  # out-of-budget responses re-generated at the retry budget (math500 / bcb): merged rows
+            from .reason import merge_retry
+
+            return merge_retry(read_results(p), read_results(retry))
     else:
         p = target_path(bench, split, kind)
         if not p.exists():

@@ -17,8 +17,9 @@ from pathlib import Path
 REPO = "/opt/kv_cache"
 P = "/opt/kv-venv/bin/python"
 SEEDS = "1 2 3 4"
-GEN = {"deveval": "--retry-oob-from 1024 --max-new 4096", "qmsum": "--retry-oob-from 512 --max-new 1024"}
-N_EVAL = {"deveval": 500, "qmsum": 274}
+GEN = {"deveval": "--retry-oob-from 1024 --max-new 4096", "qmsum": "--retry-oob-from 512 --max-new 1024",
+       "math500": "--retry-oob-from 4096 --max-new 16384", "bcb": "--retry-oob-from 4096 --max-new 16384"}  # builder 2
+N_EVAL = {"deveval": 500, "qmsum": 274, "math500": 500, "bcb": 500}
 # thinking-on benches (1015 phase 4): the eval protocol of the 1013 thinking-on groups (seed 0, first pass 4,096 +
 # out-of-budget retry 8,192); eval sets = the full canonical sets the plot's A / B / T bars use
 THINK_GEN = "--retry-oob-from 4096 --max-new 8192"
