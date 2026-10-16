@@ -1417,17 +1417,20 @@ def main(argv: list[str] | None = None) -> int:
         todo = []
         if "G4" in which:  # --base = G2n8: only learned.data -> the logic variant
             todo.append(("G4", with_stage2_data(base, f"reasoning:{LOGIC_NAME}"), base))
-        if "G2n8text" in which:  # --base = G2n8: stage-2 data -> real following text (coupling: dataset responses)
+        # --base = G2n8: stage-2 data -> a corpus WITH responses (coupling: continuation_source policy -> next)
+        for tag_, corpus_ in (("G2n8text", TEXT_NAME), ("G2n8r1", "generic-selfstudy-r1")):
+            if tag_ not in which:
+                continue
             import dataclasses as _dc
 
             from .sweeps import diff as _diff
 
-            t = _dc.replace(base, learned=_dc.replace(base.learned, data=f"reasoning:{TEXT_NAME}",
+            t = _dc.replace(base, learned=_dc.replace(base.learned, data=f"reasoning:{corpus_}",
                                                       continuation_source="next"),
                             store_tag=None, legacy_id="", _preset="", _flags=())
             if set(_diff(base, t)) != {"learned.data", "learned.continuation_source"}:
                 raise AssertionError(sorted(_diff(base, t)))
-            todo.append(("G2n8text", t, base))
+            todo.append((tag_, t, base))
         if "G5" in which:  # --base = G4: only learned.data -> the 75% logic variant
             todo.append(("G5", with_stage2_data(base, f"reasoning:{LOGIC75_NAME}"), base))
         if "G2p" in which:
