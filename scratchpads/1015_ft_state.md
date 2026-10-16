@@ -158,3 +158,21 @@ QMSum 1280/1280). Final FT ids = the map's train ids minus unfinished 8B respons
   under **deveval-score-v2-clean** (kvenv-gpu.sh switched 16:23 UTC; fresh /root/deveval_work/{score,rescore}; old
   scorer queue state archived as *.v1pod2.<ts>.txt; 4 loops x 12 workers fixed; TimeOut re-test applied uniformly at the
   end). Now only CV lines are scored; every other DevEval file waits for the final clean pass. Report reads v2-clean only.
+
+## BUILDER 2 (MATH-500 + BigCodeBench) -- state, 2026-10-16 ~17:00 UTC
+- Code (side branch `b2-wip` until GPU smokes pass, then merged into lily): `kvt/gen_math500.py`, `kvt/gen_bcb.py`,
+  `tools/math_verify_worker.py`, `tools/bcb_worker.py`, `tools/bcb_harness.sh`, `tests/kvt/test_b2_gen.py` (8 pass);
+  registrations in kvt/taskdata.py, kvt/reason_benches.py, tools/gen_analyze.py, tools/reason_ci.py (cluster noun),
+  kvt/task_configs.py (retry budget). Pre-registration: end of reports/1015_finetune_vs_transfer.md.
+- Pod clone: /root/b2/kv_cache (my jobs `cd` there; PYTHONPATH=/root/b2/kv_cache). Envs: /root/b2/mvenv (math-verify
+  0.8.0, latex2sympy2_extended 1.10.2), /root/bcb/venv (py3.10, BCB requirements-eval @ 09dd993f; built by
+  tools/bcb_harness.sh, log /root/b2/harness.log). Score rows keyed by scorer version + env hash (never reused across envs).
+- MATH task file built ($HF_HOME/kvt-raw/taskdata/math500-v1.json): train 7,398 (1,280 used) / val 100 stratified; 0 eval
+  overlap, 2 dups. Gold: MATH-500 solution boxes vs answers 500/500; train/val gold 1,280/1,280 + 100/100.
+- Queue (/root/ft1015/q/any.txt, append under flock claim.lock): math_pilot_s0 (A/B/Bq 50 items), math_probe
+  (outputs /root/b2/out/math_probe_*.json).
+- Next: BCB gold (3 runs) -> bcb_scorable.json -> splits -> bcb_pilot_s0; score pilots; [REPORT] go rule B-A >= .08.
+- 17:40 UTC: BCB gold 1,126/1,140 (bcb_scorable.json frozen), splits built (eval 500/96 groups, val 62, train 564), gold
+  targets 626/626 pass. PILOTS (seed 0, 50 items): MATH A .70 / B .76 / Bq 0; BCB A .40 / B .46 / Bq 0 -> B-A = .06 on
+  both < .08 go rule -> both STOPPED pending coordinator. Pilot rows scored (native files under $KVT_ROOT/reason/
+  {math500,bcb}/native/, scores in _scores/). Probe: /root/b2/out/math_probe_{1.7B,8B}.json (local).

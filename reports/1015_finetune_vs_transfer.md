@@ -384,3 +384,119 @@ available task data, and the map can deliver the 8B's cache faithfully. Two thin
 - latency, which was parked;
 - the 4B reference, also parked: earlier 4B native scored .356 on DevEval and .380 on QMSum under older scorer keys,
   i.e. above T on both.
+
+## MATH-500 and BigCodeBench (builder 2): pre-registration
+
+Written 2026-10-16, before any eval number was seen. Code: `kvt/gen_math500.py`, `kvt/gen_bcb.py`,
+`tools/math_verify_worker.py`, `tools/bcb_worker.py`, `tools/bcb_harness.sh`; tests `tests/kvt/test_b2_gen.py`.
+
+**Shared protocol (as DevEval / QMSum).**
+- Thinking off, sampling t .7 / top-p .8 / top-k 20.
+- The CONTEXT is the part the 1.7B prefills and the map transfers: the problem statement (MATH) or the complete prompt
+  (BCB). The 8B reads only a fixed instruction natively. Otherwise transfer would trivially equal the 8B.
+- Arms: A, B, Bq (8B without the context), T, F-KD, F1.
+- T = the task KVLingo map with the 1013/1014 recipe: `sweeps/1013_task_deveval_kvlingo.json` analogue, KL on the 8B's
+  seed-0 thinking-off responses, at most 1,280 train item-views, early stopping on the task val split.
+- F-KD / F1 follow builder 1's standardised recipe:
+  - lr fixed from DevEval;
+  - epoch chosen on the bench's val split by the task metric;
+  - F-KD trains only on finished 8B responses;
+  - FT trains on the map's train ids.
+- Eval at k = 4 (seeds 1–4) plus seed 0 for the plot. Paired cluster-bootstrap CIs vs T and vs A. Ties are ties.
+- Mechanism number: R = val KL(8B ‖ F-KD) / val KL(8B ‖ T).
+
+**Go rule (pilot).** Native A and B, seed 0, on the first 50 eval items of each bench (the eval order is a hash order,
+so this is a uniform sample). Proceed with a bench only if B − A ≥ .08 on the pilot. Otherwise report and stop that
+bench.
+
+**Budget rule.**
+- The pilot runs with a first pass of 1,024 tokens and retries out-of-budget items at 4,096.
+- The final first pass stays 1,024 if A's and B's first-pass out-of-budget rates are both ≤ 10% on the pilot; else 2,048.
+- The retry budget stays 4,096 unless more than 5% of items are still out of budget after the retry; then 8,192.
+- Fixed before the full eval. Out of budget after the retry = wrong.
+
+**MATH.**
+- Eval: HuggingFaceH4/MATH-500 @ 6e4ed1a2 (500).
+- Train pool: EleutherAI/hendrycks_math @ 21a56338 train (7,500 problems with worked solutions), minus:
+  - solutions without a box (0);
+  - problems whose normalised text equals a MATH-500 problem (0);
+  - within-train duplicates (2).
+- Val = 100 problems stratified by subject × level (proportional allocation). kvt.taskdata's 10% rule caps val at 100.
+- Train = 7,398 in seeded order; the first 1,280 are used, as for every task map.
+- Question: "Solve the problem above. Put your final answer within \boxed{}."
+- Score: the reply's last `\boxed{}` vs the key with math_verify 0.8.0, run in its own venv: `verify(parse("$key$"),
+  parse("$pred$"))`. No box = wrong. The key of a train/val item = the last box of its gold solution.
+- Clusters = problems (iid).
+- Gold checks:
+  - MATH-500 reference solutions' boxes vs their answers (rate reported);
+  - every train/val gold solution scores as correct through the scorer path.
+- Contamination probe: greedy continuation of the first half (tokens) of 50 MATH-500 problems (and 50 train problems
+  as a reference), 1.7B and 8B. Verbatim = the next min(32, rest) tokens are reproduced exactly; count reported.
+
+**BigCodeBench.**
+- Data: bigcode/bigcodebench @ b74c0d0b v0.1.4, complete prompts, 1,140 tasks.
+- Context: the complete prompt (imports + signature + docstring), fenced.
+- Question: "Please provide a self-contained Python script that solves the problem above in a markdown code block." This
+  is the official chat instruction.
+- Scoring:
+  - harness `bigcode-project/bigcodebench` @ 09dd993f: its `sanitize` + calibrated program (`code_prompt + pass +
+    solution`) + `untrusted_check` with its default limits (30 GB AS/data, 10 MB stack, 240 s);
+  - pinned requirements-eval.txt in a Python 3.10 venv on local disk;
+  - ≤ 48 workers.
+- **Gold check first.** Every reference program runs 3 times. Scorable = passes all 3. Failing tasks are dropped from
+  eval and training, and reported.
+- **Library-disjoint split.**
+  - CORE = non-stdlib libraries used by ≥ 20% of tasks (pandas, numpy, matplotlib). They are treated as background,
+    like the stdlib.
+  - Group = the task's rarest non-stdlib, non-core library; otherwise `core:`/`std:` + its rarest stdlib module.
+  - Groups with > 60 tasks go to train.
+  - The rest, in a hash order: eval up to ~500 (≤ 520), val ~60 (≤ 75), train the remainder. No group is in two splits.
+  - Justification: union-find over shared non-stdlib libraries puts 800 / 1,140 tasks in one component (375 even
+    without the core three). The plain rarest-library rule gives 3 core-stack groups of 104–152 tasks that would
+    dominate the eval bootstrap.
+  - Pre-gold-check sizes: eval 503 / 95 groups (largest 47), val 70 / 17, train 567 / 48.
+  - **Consequence: the eval contains none of the big-library groups** (sklearn 126, scipy 82, seaborn 68,
+    `core:matplotlib` 67; all are train). It tests unseen, rarer libraries plus core-stack/stdlib tasks. The eval's
+    library mix is reported with the results.
+- Cluster bootstrap by group.
+- F1 gold target = the reference function (prompt + canonical body) in one fenced block. All train/val gold targets
+  must pass through the generation scorer path.
+
+### Builder-2 pilot and gold checks (2026-10-16)
+
+**Gold / harness checks.**
+- MATH: the boxes of the MATH-500 reference solutions verify against their answers 500/500. Train/val gold solutions
+  pass the scorer path 1,280/1,280 + 100/100. A negative control behaves (½ vs 0.6, "Evelyn" vs "Bob", 10 vs 11 are
+  rejected).
+- MATH contamination probe (greedy continuation of the first half of a problem, 32 tokens, verbatim = exact):
+  - 1.7B: 2/50 MATH-500 problems (both formula-pattern continuations, e.g. `\frac{1}{c} + \frac{1}{d}`), 0/50 train;
+  - 8B: 0/50 and 0/50;
+  - mean prefix match .09–.20.
+- BCB: references pass 3/3 runs for **1,126/1,140** tasks. The 14 dropped tasks:
+  - 6 timeouts: tensorflow/keras tasks whose threads cannot start under the benchmark's 30 GB address-space limit,
+    plus others;
+  - 6 fail in every run: root-permission tests, a numba import, network;
+  - 2 flaky.
+- BCB: all train/val gold targets pass the generation scorer path, 564/564 + 62/62.
+- BCB split, final:
+  - eval 500 tasks / 96 groups (largest 47), val 62 / 13, train 564 / 46.
+  - Eval library mix:
+    - 90 tasks whose specific library is unseen in the train groups (bs4 12, dateutil 11, pytz 9, cv2 8, statsmodels 7,
+      django 6, …);
+    - 242 core-stack tasks (pandas / numpy / matplotlib + stdlib);
+    - 168 stdlib-only tasks.
+    - Eval uses sklearn / scipy / seaborn 0%, train 26% / 15% / 12%.
+  - 16 eval tasks' specific library also appears in some train task as a non-key library.
+  - Val is mostly stdlib-only (55/62).
+
+**Pilot** (first 50 eval items = uniform sample, seed 0, first pass 1,024 / retry 4,096; `tools/b2_pilot.py`):
+
+| bench | A 1.7B | B 8B | Bq | B − A [95% CI] | first-pass OOB A / B | OOB after retry A / B | gen tokens p50 / p95 (B) |
+|---|---|---|---|---|---|---|---|
+| MATH-500 | .70 | .76 | .00 | +.06 [−.06, +.18] | 32% / 30% | 4% / 6% | 508 / 3,860 |
+| BigCodeBench | .40 | .46 | .00 | +.06 [−.06, +.17] (34 groups) | 0% / 2% | 0% / 0% | 500 / 817 |
+
+**Pre-registered go rule (B − A ≥ .08): NOT met on either bench → both stopped at the pilot**, pending the
+coordinator's decision. Had MATH gone ahead, the budget rule would have set the first pass to 2,048 (first-pass OOB
+> 10%) and the retry to 8,192 (6% of B still out of budget after the retry). BCB's budgets would have stayed
+1,024 / 4,096.

@@ -272,6 +272,29 @@ CUSTOM_BUILD["deveval"] = _deveval_build
 BENCH_MAX_DOC_TOKENS["deveval"] = 28_000
 
 
+
+# ---- 1015 builder 2 (thinking OFF): MATH (kvt/gen_math500.py; train = hendrycks_math train, val = 100 stratified by
+# subject x level, each problem its own document) and BigCodeBench (kvt/gen_bcb.py; library-disjoint split, meta group =
+# the task's rarest non-stdlib library). Both write their own task file (CUSTOM_BUILD); answer = the gold target text.
+def _math500_build(force: bool) -> Any:
+    from .gen_math500 import build_task_file
+
+    return build_task_file(force=force)
+
+
+def _bcb_build(force: bool) -> Any:
+    from .gen_bcb import build_splits
+
+    return build_splits(force=force)
+
+
+TASK_BENCHES = (*TASK_BENCHES, "math500", "bcb")
+EVAL_BENCH.update({"math500": "math500", "bcb": "bcb"})
+EXPECTED.update({"math500": (7400, 7400, 700_000), "bcb": (600, 600, 250_000)})  # approximate (built 2026-10-16)
+CANDIDATES.update({"math500": lambda: ([], None), "bcb": lambda: ([], None)})
+CUSTOM_BUILD.update({"math500": _math500_build, "bcb": _bcb_build})
+BENCH_MAX_DOC_TOKENS.update({"math500": 28_000, "bcb": 28_000})
+
 # ---- 1015 ORACLE-CAPACITY DIAGNOSTIC (tools/why_long_output.py; never a result): "<eval>_evalctx" = the eval's OWN
 # items and contexts as the task training data (in-sample). train = every SCORED eval item (ORACLE_N) (one document per distinct
 # context); val = the first ORACLE_VAL eval items, on "#val" copies of their documents (the stage-1 held-out docs and

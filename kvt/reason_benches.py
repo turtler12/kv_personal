@@ -859,3 +859,39 @@ register(ReasonBench(
     note="QMSum eval specific queries, context = relevant_text_span turns only (1015 long-context diagnostic); scored "
          "with the eval's frozen key facts (tools/qmsum_score.py --bench qmsum_span)",
 ))
+
+
+# 1015 builder 2: MATH (kvt/gen_math500.py) and BigCodeBench (kvt/gen_bcb.py), thinking off. The problem / the complete
+# prompt is the CONTEXT (A prefills it, the map transfers it); B reads only a fixed instruction natively. Scored after
+# generation (math_verify / the benchmark's unit tests); in-run 'correct' = finished with a non-empty reply.
+def _math500_eval() -> list[ReasonItem]:
+    from .gen_math500 import eval_items
+
+    return eval_items()
+
+
+def _bcb_eval() -> list[ReasonItem]:
+    from .gen_bcb import eval_items
+
+    return eval_items()
+
+
+def _register_b2() -> None:
+    from .gen_bcb import MAX_NEW as BCB_MAX_NEW
+    from .gen_math500 import MAX_NEW as MATH_MAX_NEW
+
+    register(ReasonBench(
+        name="math500", load=_math500_eval, extract=lambda t: t.strip() or None,
+        check=lambda pred, it: pred is not None, max_new=MATH_MAX_NEW, thinking=False,
+        note="MATH-500 (HuggingFaceH4), problem = context, fixed boxed-answer instruction (B); thinking off; score = "
+             "math_verify of the last box after generation (python -m kvt.gen_math500 score)"))
+    register_nothink_task_benches("math500", MATH_MAX_NEW)
+    register(ReasonBench(
+        name="bcb", load=_bcb_eval, extract=lambda t: t.strip() or None, check=lambda pred, it: pred is not None,
+        max_new=BCB_MAX_NEW, thinking=False,
+        note="BigCodeBench v0.1.4 complete prompts, library-disjoint eval (kvt/gen_bcb.py); prompt = context, fixed "
+             "instruction (B); thinking off; score = the benchmark's unit tests (python -m kvt.gen_bcb score)"))
+    register_nothink_task_benches("bcb", BCB_MAX_NEW)
+
+
+_register_b2()
