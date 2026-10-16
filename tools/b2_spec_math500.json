@@ -1,5 +1,56 @@
-{"bench": "math500", "pair": "1.7B-8B", "seeds": [1, 2, 3, 4], "latency": null, "ref": "A (1.7B)", "top": "B (8B)",
+{
+ "bench": "math500",
+ "pair": "1.7B-8B",
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "latency": null,
+ "ref": "A (1.7B)",
+ "top": "B (8B)",
  "transfer": "T",
- "arms": [{"label": "A (1.7B)", "fits": [{"arm": "A"}]}, {"label": "B (8B)", "fits": [{"arm": "B"}]},
-          {"label": "T", "fits": [{"arm": "A->B@rc-b4fb9b1d6e07"}]}],
- "families": {}, "ni_pairs": [], "strata": null}
+ "arms": [
+  {
+   "label": "A (1.7B)",
+   "fits": [
+    {
+     "arm": "A"
+    }
+   ]
+  },
+  {
+   "label": "B (8B)",
+   "fits": [
+    {
+     "arm": "B"
+    }
+   ]
+  },
+  {
+   "label": "T",
+   "fits": [
+    {
+     "arm": "A->B@rc-cdb7968ee8e1"
+    }
+   ]
+  },
+  {
+   "label": "T trace 4,096",
+   "fits": [
+    {
+     "arm": "A->B@rc-b4fb9b1d6e07"
+    }
+   ]
+  }
+ ],
+ "families": {},
+ "ni_pairs": [
+  [
+   "T trace 4,096",
+   "T"
+  ]
+ ],
+ "strata": null
+}

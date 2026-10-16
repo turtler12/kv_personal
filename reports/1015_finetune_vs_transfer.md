@@ -37,6 +37,10 @@ map translates its cache, and the 8B decodes the question and the answer.
 - Micro-batch 1, untruncated items, flash SDPA, per-layer checkpointing.
 - One checkpoint per epoch.
 - F-KD adds the exact KL to the 8B's logits on the same rows, with weight 1.
+- **Standardised F-KD (2026-10-16): trained only on the 8B's FINISHED responses** (out-of-budget / looped dropped;
+  `sft_small train --finished-only`). FT ids = the map's train ids minus unfinished 8B responses: DevEval 442 of 454
+  (12 out of budget at the 1,024-token first pass), QMSum 1,280 of 1,280. F1 (gold) trains on all 454 = the map's ids.
+  Id sets checked against the map's own trace items (`build_trace_items` on its trace file).
 - Grid: lr {5e-6, 1e-5, 2e-5} × epoch {1, 2, 3}, seed 0, training on the 454 task-train items (32 repos, disjoint from
   the 76 eval repos).
 
@@ -45,10 +49,37 @@ body. Checked on all 520 train + val items:
 - the scorer's extractor recovers the reference body's AST for 520/520;
 - the harness passes 520/520.
 
-**Selection: oracle, labelled.** Each FT family is represented by its *best config on the eval set*:
-- the max over its lr × epoch points, compared on the same 2 samples;
-- this inflates FT, which is conservative for any claim in transfer's favour;
-- the repo-CV selection of the plan was dropped for GPU time; its partial runs are not used.
+**Selection: repo-grouped CV (headline), oracle rows labelled.**
+- Headline FT rows are selected WITHOUT the eval set: 4-fold CV over the 520 train + val items, folds grouped by
+  repository (a fold's repos never appear in its training items; `sft_small.cv_assignment`: groups by size, balanced,
+  130 items per fold). For each (lr, epoch) of the grid the recipe is trained on the other 3 folds (390 items; F-KD:
+  minus unfinished targets) and generates once (sampling seed 1, k = 1) on the held-out fold; score = pass@1 pooled
+  over all 520 held-out items. Rule (pre-registered): argmax; exact ties -> lower lr, then earlier epoch.
+- The selected config is refit on the 454 train items (seed 0) and evaluated at k = 4: **F-KD = lr 5e-6, epoch 3**
+  (`dv_fkdf_lr5e-06_s0-ep3`, 442 finished targets), **F1 = lr 1e-5, epoch 2** (`dv_f1_lr1e-05_s0-ep2`).
+- The same per-recipe lr is applied unchanged to every other benchmark (QMSum, MATH-500, BigCodeBench, thinking-on);
+  only the epoch is chosen on each benchmark's val split.
+- CV picks are frozen: selection was made on the v2-clean scores before the final TimeOut re-test.
+- Oracle rows (best config on the eval set, max over the grid on the same 2 samples) are kept and labelled: they inflate
+  FT, which is conservative for claims in transfer's favour. The old F-KD grid (454 targets incl. 12 truncated,
+  `dv_fkd_*_s0r`) is a different set of checkpoints from the finished-only F-KD; it is labelled F-KD(454).
+
+CV tables (pass@1 pooled over the 520 held-out items, k = 1; per fold .108-.285; scored under v2-clean):
+
+| F1 (gold CE) | ep1 | ep2 | ep3 |
+|---|---|---|---|
+| lr 5e-6 | .173 | .173 | .179 |
+| lr 1e-5 | .175 | **.192** | .175 |
+| lr 2e-5 | .150 | .185 | .179 |
+
+| F-KD (finished-only) | ep1 | ep2 | ep3 |
+|---|---|---|---|
+| lr 5e-6 | .183 | .181 | **.198** |
+| lr 1e-5 | .162 | .169 | .196 |
+| lr 2e-5 | .154 | .167 | .181 |
+
+References on the same 520 items: native 1.7B .171, native 8B .296 (seed 1). Every grid point is within ±.03 of the
+1.7B, so the argmax is noisy (k = 1); it is the pre-registered rule.
 
 T's lr is the 1013 value 3e-4, chosen by val trace KL among {1e-4: .0654 (at the step cap), 3e-4: .0635, 1e-3: .0677}.
 All three tie on eval (.307 / .306 / .305), so the choice is immaterial.
@@ -68,8 +99,17 @@ All three tie on eval (.307 / .306 / .305), so the choice is immaterial.
 - otherwise inconclusive.
 - A CI containing 0 is a tie.
 
-**Scoring hygiene.** All results were re-scored on one pod (2×H200, 192 cores) under scorer key `deveval-score-v1-pod2`,
-at controlled load (4 harness copies × 16 workers).
+**Scoring hygiene (v2-clean, 2026-10-16).** Every DevEval number in this report is scored ONCE under scorer key
+`deveval-score-v2-clean` on one pod (2×H200, 192 cores; 4 harness copies × 12 workers, fixed), from a fresh harness
+work dir, then one uniform low-load TimeOut re-test (8 workers; all scorers paused; load gate ≤ 40).
+- Why v2-clean: the earlier `deveval-score-v1-pod2` re-score was contaminated. The harness work dir restored on this
+  pod held 3,044 pass_k logs of the old, CPU-loaded pod, and pass_k resumes from a log with the same tag (path + repo +
+  completions, no scorer version). 1,792 (file, repo) units "re-scored" under v1-pod2 had in fact reused old-pod
+  results. Fix: the scorer version is now part of the tag (a resume can never cross versions); old logs archived;
+  every file re-scored from scratch under v2-clean. v1-pod2 rows stay on disk, unread.
+- The G2n8 / G4 generic-map DevEval rows drawn in plots/1013_p1_accuracy.png were re-tested in our local mirror of the
+  Why session's results, so they can differ slightly from that session's un-re-tested numbers.
+- History (v1-pod2, superseded): at controlled load (4 harness copies × 16 workers).
 - Why re-score: the first pod scored under heavy CPU load, and that undercounted passes. The same T file gave 140
   passes there vs 149 here, with 9 flips, all fail → pass (TimeOut or Error → Pass).
 - Harness repair: the harness tree restored on the new pod held 1,021 Source_Code files that differed from the pinned
@@ -82,35 +122,43 @@ at controlled load (4 harness copies × 16 workers).
 
 ## DevEval (500 items / 76 repos)
 
-### Main result (final; after the low-load TimeOut re-test: 16 of 128 TimeOut samples became passes)
+### Main result (v2-clean; BEFORE the TimeOut re-test — numbers are updated once it is done)
 
-Rows are k = 4 unless marked. Δ columns are paired, with repo-clustered 95% CIs.
+Rows are k = 4 unless marked. Δ columns are paired, with repo-clustered 95% CIs. Headline FT rows = repo-CV selected.
 
 | arm | k | pass@1 [95% CI] | − A | − T | gap closed (arm−A)/(B−A) |
 |---|---|---|---|---|---|
-| A, 1.7B native | 4 | .251 [.214, .288] | — | −.057 [−.087, −.027] | — |
-| B, 8B native | 4 | .391 [.339, .440] | +.140 [+.109, +.171] | +.083 [+.057, +.111] | 100% |
-| **T**, task KVLingo map (training seed 0) | 4 | **.307 [.259, .356]** | **+.057 [+.027, +.087]** | — | 41% [22%, 57%] |
-| T, training seed 1 | 2 | .304 [.252, .355] | +.053 | −.004 [−.020, +.012] | 38% |
-| T lr1e-4 / T lr1e-3 | 4 | .309 / .308 | +.059 / +.058 | +.002 / +.001 (ties) | 42% / 41% |
-| T-gold | 4 | .306 [.258, .355] | +.056 | −.001 [−.020, +.018] | 40% |
-| T-ce | 4 | .284 [.246, .322] | +.034 [+.010, +.057] | −.024 [−.052, +.005] | 24% [8%, 40%] |
-| T-filt | 2 | .312 [.261, .363] | +.061 [+.028, +.094] | +.004 [−.012, +.021] | 44% |
-| **F-KD oracle** (lr1e-5 ep2; best of 9) | 4 | **.259 [.219, .301]** | +.009 [−.011, +.027] | **−.049 [−.077, −.020]** | 6% [−9%, 18%] |
-| **F1 oracle** (lr5e-6 ep1; best of 9) | 4 | **.256 [.216, .296]** | +.005 [−.016, +.026] | **−.052 [−.085, −.018]** | 4% |
-| **F1-aug oracle** (lr1e-5 ep3; best of 3) | 4 | **.254 [.208, .301]** | +.003 [−.025, +.030] | **−.054 [−.096, −.011]** | 2% |
-| **F3 oracle** (filtered 8B answers, lr5e-6 ep3; best of 3) | 2 | **.267 [.227, .308]** | +.017 [−.007, +.041] | **−.041 [−.076, −.005]** | 12% |
-| LoRA r3 / r32 (1013 KL recipe; H100 generations, seed 0 only) | 1 | .264 / .260 | ties with A | −.042 / −.046 | |
+| A, 1.7B native | 4 | .252 [.215, .289] | — | −.056 [−.086, −.025] | — |
+| B, 8B native | 4 | .391 [.340, .441] | +.140 [+.109, +.170] | +.084 [+.057, +.112] | 100% |
+| **T**, task KVLingo map (training seed 0) | 4 | **.307 [.259, .355]** | **+.056 [+.025, +.086]** | — | 40% [20%, 57%] |
+| T, training seed 1 | 2 | .304 [.252, .355] | +.052 | −.003 [−.020, +.013] | 38% |
+| T lr1e-4 / T lr1e-3 | 4 | .309 / .308 | +.058 / +.057 | +.003 / +.002 (ties) | 42% / 41% |
+| T-gold | 4 | .306 [.258, .355] | +.055 | −.001 [−.020, +.019] | 39% |
+| T-ce | 4 | .284 [.247, .323] | +.033 [+.010, +.057] | −.022 [−.051, +.006] | 24% [7%, 40%] |
+| T-filt | 2 | .312 [.261, .363] | +.060 [+.027, +.094] | +.005 [−.011, +.021] | 43% |
+| **F-KD, repo-CV selected** (lr5e-6 ep3, 442 finished; `dv_fkdf_lr5e-06_s0-ep3`) | 4 | **.259 [.218, .299]** | +.007 [−.012, +.026] | **−.049 [−.081, −.017]** | 5% [−9%, 17%] |
+| **F1, repo-CV selected** (lr1e-5 ep2; `dv_f1_lr1e-05_s0-ep2`) | 4 | **.249 [.212, .287]** | −.003 [−.025, +.020] | **−.058 [−.096, −.022]** | −2% [−19%, 14%] |
+| F-KD(454) oracle (lr5e-6 ep1; best of 9 on eval; 454 targets incl. 12 truncated) | 2 | .257 [.218, .297] | +.005 | −.050 [−.079, −.022] | 4% |
+| F-KD(454) lr1e-5 ep2 (the former oracle, `dv_fkd_lr1e-05_s0r-ep2`) | 4 | .259 [.218, .301] | +.007 | −.049 [−.077, −.020] | 5% |
+| F1 oracle (lr5e-6 ep1; best of 9) | 4 | .257 [.217, .297] | +.005 | −.051 [−.083, −.017] | 4% |
+| F1-aug oracle (lr1e-5 ep3; best of 3) | 4 | .254 [.208, .301] | +.002 | −.053 [−.095, −.011] | 1% |
+| F3 oracle (filtered 8B answers, lr5e-6 ep3; best of 3) | 2 | .267 [.227, .308] | +.015 [−.008, +.039] | −.040 [−.076, −.005] | 11% |
+| LoRA r3 / r32 (1013 KL recipe; H100 generations, seed 0 only) | 1 | .264 / .260 | ties with A | −.043 / −.047 | |
 
 Pre-registered comparisons (FT − transfer, margin ±.03), all paired:
 
 | FT | transfer | FT − transfer [95% CI] | verdict |
 |---|---|---|---|
-| F-KD | T (same teacher, items, loss family) | −.049 [−.077, −.020] | **transfer better** |
-| F1 | T-ce (same gold, CE) | −.029 [−.053, −.004] | **transfer better** |
-| F3 | T-filt (same filtered answers) | −.045 [−.081, −.010] | **transfer better** |
-| F1 / F3 / F1-aug | T | −.052 / −.041 / −.054 | **transfer better** (all CIs < 0) |
-| F1-aug | F1 (data contrast) | −.002 [−.032, +.030] | no gain from 9× data |
+| **F-KD, repo-CV selected** | T (same teacher, items minus 12 unfinished, loss family) | −.049 [−.081, −.017] | **transfer better** |
+| **F1, repo-CV selected** | T-ce (same gold, CE) | −.035 [−.060, −.011] | **transfer better** |
+| **F1, repo-CV selected** | T | −.058 [−.096, −.022] | **transfer better** |
+| F-KD(454) oracle | T | −.050 [−.079, −.022] | transfer better |
+| F1 oracle | T-ce / T | −.028 [−.052, −.004] / −.051 [−.083, −.017] | transfer better |
+| F3 oracle | T-filt / T | −.045 [−.081, −.010] / −.040 [−.076, −.005] | transfer better |
+| F1-aug oracle | T | −.053 [−.095, −.011] | transfer better (all CIs < 0) |
+| F1-aug oracle | F1 oracle (data contrast) | −.003 [−.034, +.030] | no gain from 9× data |
+
+Every grid point of every FT family is below T on eval (full grid below; CIs of FT − T all < 0).
 
 ### The FT baseline works; it does not generalise
 
@@ -128,7 +176,8 @@ reproduces the logits_to_keep CE exactly (.667197).
 F-KD cuts the held-out KL to the 8B by 62%, but it stays at 2.9× (ep1) to 3.2× (ep3) T's KL. F1 halves the held-out
 gold CE. No checkpoint is worse than base, and held-out loss is lowest at epoch 1, which is part of the oracle grid.
 
-**D2, in-sample pass@1.** The 454 train items, seed 1.
+**D2, in-sample pass@1.** The 454 train items, seed 1 (v2-clean: identical to v1-pod2). Diagnostic checkpoints: F1 lr5e-6
+ep3 and the F-KD(454) lr1e-5 ep2 grid point (not the CV picks).
 
 | | A | F1 lr5e-6 ep3 | F-KD lr1e-5 ep2 | 8B |
 |---|---|---|---|---|
@@ -153,22 +202,23 @@ Training held fixed vs F1 lr1e-5: full FT, CE on gold, eff. batch 8, seed 0, 3 e
 | F1-aug lr1e-5 (4,086 items) | .256 | .247 | .260 |
 
 Pre-registered reading:
-- At k = 2, epoch 3 looked best (.260). Its k = 4 confirmation is **.254**.
-- F1-aug − T upper bound is below 0 (−.054 [−.096, −.011]): **transfer beats even 9×-data gold FT**.
-- F1-aug − F1 = −.002 [−.032, +.030], lower bound not above 0: **FT is not data-limited** at this scale.
+- At k = 2, epoch 3 looked best (.260 under v1-pod2). Its k = 4 confirmation is **.254** (v2-clean).
+- F1-aug − T upper bound is below 0 (−.053 [−.095, −.011], v2-clean): **transfer beats even 9×-data gold FT**.
+- F1-aug − F1 = −.003 [−.034, +.030] (v2-clean), lower bound not above 0: **FT is not data-limited** at this scale.
 
 ### Where the edge comes from
 
 **H1, whose decoder.** Items are split by native A / B on sampling seeds 1–2 (pass = mean ≥ .5). A and B are reported on
-the disjoint seeds 3–4, so there is no regression to the mean. T and F-KD use all their own samples.
+the disjoint seeds 3–4, so there is no regression to the mean. T and F-KD use all their own samples. F-KD = the repo-CV
+selected F-KD (`dv_fkdf_lr5e-06_s0-ep3`; before the TimeOut re-test).
 
 | stratum | items | A | B | T | F-KD | F-KD − T [95% CI] | gap closed by T |
 |---|---|---|---|---|---|---|---|
-| B-only (8B passes, 1.7B fails) | 90 | .078 | .783 | .433 | .206 | **−.228 [−.320, −.134]** | 50% [38%, 62%] |
-| A-only | 17 | .647 | .176 | .426 | .382 | −.044 (n = 17: not interpretable) | — |
-| both | 125 | .836 | .912 | .778 | .806 | +.028 [−.044, +.102] | — |
-| neither | 268 | .006 | .032 | .036 | .014 | −.022 [−.041, −.005] | — |
-| interaction, B-only − rest | 500 | | | | | −.219 [−.315, −.122] | |
+| B-only (8B passes, 1.7B fails) | 90 | .078 | .778 | .433 | .181 | **−.253 [−.344, −.162]** | 51% [39%, 63%] |
+| A-only | 17 | .647 | .176 | .426 | .397 | −.029 (n = 17: not interpretable) | — |
+| both | 125 | .836 | .912 | .778 | .816 | +.038 [−.046, +.124] | — |
+| neither | 268 | .006 | .032 | .037 | .016 | −.021 [−.039, −.005] | — |
+| interaction, B-only − rest | 500 | | | | | −.249 [−.340, −.157] | |
 
 - Prediction confirmed: FT − T < 0 on B-only items, with the CI excluding 0.
 - On the B-only items, T recovers half of the 8B's advantage and FT almost none.
@@ -179,8 +229,8 @@ appear in the shown context.
 
 | half | items | T − F-KD [95% CI] |
 |---|---|---|
-| high out-of-context | 227 | +.051 [+.011, +.093] |
-| low out-of-context | 273 | +.047 [+.004, +.090] |
+| high out-of-context | 227 | +.051 [+.005, +.099] |
+| low out-of-context | 273 | +.047 [+.005, +.090] |
 | interaction (high − low) | 500 | +.004 [−.059, +.067] |
 
 **Not supported.** T's edge is the same whether or not the needed names are visible in the context.
@@ -195,8 +245,8 @@ task leaves it tied with the untuned 1.7B on unseen repositories (F3 at most +.0
 - 9× more gold data;
 - the old LoRA controls.
 
-Each FT family's best config on eval sits .041–.054 below transfer, and the CIs exclude 0, even though the
-best-on-eval selection favours FT.
+The repo-CV selected F-KD and F1 sit .049 / .058 below transfer, and each FT family's best config on eval sits
+.040–.053 below it; every CI excludes 0, even though the best-on-eval selection favours FT.
 
 The FT baseline is not broken:
 - it memorises its training repos (in-sample +.23);
@@ -219,30 +269,36 @@ prefill cost.
   outputs short, which is exactly where it failed (QMSum, below).
 - The 4B reference is parked. Earlier, 4B native scored .356 (old scorer key), above T; this report does not compare
   against it.
-- Oracle selection favours FT: max over 9 (F-KD, F1) or 3 (F1-aug) configs at k = 2.
+- Headline FT rows are repo-CV selected (k = 1 CV: noisy argmax). Oracle rows favour FT: max over 9 (F-KD, F1) or 3
+  (F1-aug) configs at k = 2.
 - F3, T-filt and T seed 1 are at k = 2. Everything else in the main table is at k = 4.
 - Single training seed for every FT config.
 - T is reported from training seed 0 (k = 4). Seed 1 (k = 2) agrees (.304).
 - The synthetic F1-aug items come only from the train repos, with their own docstrings rather than DevEval-written
   requirements.
-- Dropped for GPU time: repo-CV selection, F2 LoRA r64, the second extra T seed, val pass@1 of the T lr sweep.
+- Dropped for GPU time: F2 LoRA r64, the second extra T seed, val pass@1 of the T lr sweep. (Repo-CV selection was
+  run on 2026-10-16 and is now the headline selection.)
 
 **Done:** T seed 1, T-filt, F3, the k = 4 follow-ups (F1 oracle, F1-aug ep3, T-ce), and the low-load TimeOut re-test.
-**Not done (dropped for GPU time):** repo-CV selection, F2, the second extra T seed, val pass@1 of the T lr sweep.
+**Not done (dropped for GPU time):** F2, the second extra T seed, val pass@1 of the T lr sweep.
 
-<details><summary>Full FT grid (pass@1, k = 2 except F-KD lr1e-5 / 2e-5 at k = 4; Δ vs T)</summary>
+<details><summary>Full FT grid (v2-clean, before the TimeOut re-test; pass@1, k = 2 except F-KD(454) lr1e-5 / 2e-5 and F1 lr5e-6 ep1 at k = 4; Δ vs T)</summary>
 
 | config | ep1 | ep2 | ep3 |
 |---|---|---|---|
-| F-KD lr5e-6 | .257 (−.049) | .252 (−.054) | .248 (−.058) |
-| F-KD lr1e-5 | .251 (−.056) | .259 (−.047) | .259 (−.048) |
-| F-KD lr2e-5 | .242 (−.064) | .242 (−.064) | .251 (−.055) |
-| F1 lr5e-6 | .258 (−.048) | .251 (−.055) | .244 (−.062) |
-| F1 lr1e-5 | .237 (−.069) | .256 (−.050) | .250 (−.056) |
-| F1 lr2e-5 | .217 (−.089) | .208 (−.098) | .226 (−.080) |
-| F1-aug lr1e-5 | .256 (−.050) | .247 (−.059) | .260 (−.046) |
+| F-KD(454) lr5e-6 | .257 (−.050) | .253 (−.054) | .247 (−.060) |
+| F-KD(454) lr1e-5 | .251 (−.057) | .259 (−.049) | .259 (−.049) |
+| F-KD(454) lr2e-5 | .243 (−.064) | .241 (−.066) | .252 (−.056) |
+| F1 lr5e-6 | .257 (−.051) | .250 (−.057) | .244 (−.063) |
+| F1 lr1e-5 | .237 (−.070) | .256 (−.051) | .250 (−.057) |
+| F1 lr2e-5 | .217 (−.090) | .208 (−.099) | .227 (−.080) |
+| F3 lr5e-6 | .246 (−.061) | .263 (−.044) | .267 (−.040) |
+| F1-aug lr1e-5 | .256 (−.051) | .247 (−.060) | .254 (−.053) |
+| F-KD finished-only lr5e-6 ep3 (CV pick) | | | .259 (−.049), k = 4 |
+| F1 lr1e-5 ep2 (CV pick) | | .249 (−.058), k = 4 | |
 
-Mean generated tokens: F1 / F1-aug ≈ 220, since the gold format has no explanation. F-KD, A, B and T ≈ 430–460.
+Every Δ vs T has its 95% CI below 0. Mean generated tokens: F1 / F1-aug ≈ 220 (the gold format has no explanation); F-KD, A, B and T
+≈ 430–460.
 
 </details>
 
@@ -582,3 +638,14 @@ sample index. Items without a keeper are dropped from training (reported per ben
 **Cost.** Go if the projection ≤ $150; hard cap $200 including all smoke spend.
 
 **Reported per bench.** Yield (keepers / train ids), keeper length distribution, correct rate per sample, cost.
+
+**Amendment (user decision, 2026-10-16 ~22:30 UTC; before any T-1024 number).** All task maps use trace tokens 1,024,
+the 1013 convention. Headline T = the 1,024-token refit:
+- `sweeps/1015_task_math500_t1024.json` = rc-cdb7968ee8e1;
+- `sweeps/1015_task_bcb_t1024.json` = rc-3301dd41ada8.
+
+One knob changes vs the 4,096 maps: `trace_tokens` 4,096 → 1,024, plus the coupled `continuation`, which is the same
+value by construction in kvt.task_configs. The targets are the same 8B seed-0 responses (their first 1,024 tokens); the
+item cap, early stopping and lr are unchanged. The 4,096-token maps (rc-b4fb9b1d6e07 / rc-acb576d4a353) are reported
+as a labelled one-knob side contrast, "T trace 4,096", with a paired CI vs T. The MATH-500 A/B/T numbers posted
+earlier used the 4,096 map.
