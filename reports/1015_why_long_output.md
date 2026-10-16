@@ -1187,3 +1187,24 @@ Proxies are reported for information only.
 1.67 / 1.51 / 1.86 / 1.80 at 256–1k / 1–2k / 2–4k / 4–8k. The matched 8k baselines for G4 and G2n8 are queued; the
 2,048-token readouts above are not directly comparable. Higher K/V R² with a slightly worse puzzle F matches its
 worse stage-2 validation KL.
+
+**G2n8text (no generation) result:** early stop at 85 (best own-text held-out KL .0820; not comparable to G2n8's .1004, which
+uses different targets; the shared generic validation is in §10.5). Proxies vs G2n8: TF F ZebraLogic-50 **.191** [.181,
+.200] vs .141; DevEval-100 .158 vs .139; ZebraLogic first-50 .46 vs .48. **Does not tie G2n8 → not adopted.** Real-text
+continuations (with their short puzzle solutions) do not replace 8B's own responses. The "no generation" recipe loses
+most of the puzzle-read gain.
+
+**Matched own/TF drift out to 8k tokens** (readout with 8,192-token trajectories, ZebraLogic first 50; bins 256–1k / 1–2k /
+2–4k / 4–8k; 4–8k has n ≈ 31):
+
+| map | 256–1k | 1–2k | 2–4k | 4–8k |
+|---|---|---|---|---|
+| G2n8 | 2.18 [1.81, 2.57] | 2.20 [1.67, 2.89] | 2.00 [1.52, 2.55] | 2.60 [1.72, 3.07] |
+| G4 | 2.12 [1.74, 2.54] | 2.24 [1.69, 2.79] | 2.50 [1.72, 3.41] | 3.01 [2.03, 3.86] |
+| G2n8text | 2.07 | 2.39 | 2.17 | 2.51 |
+| **G4n16s65 (ν 16 base on 65M tokens)** | **1.67 [1.39, 1.96]** | **1.51 [1.20, 1.86]** | 1.86 [1.29, 2.70] | **1.80 [1.31, 2.45]** |
+
+The ν 16 / 65M-token base cuts the exposure amplification more than any stage-2 change (1–2k: 1.51 vs 2.24 for G4).
+Its stage-2 validation KL was worse, so it was not adopted by the selection rule. This is the first generic change that
+moves the drift clearly, and a candidate for the canonical recipe if its accuracy follows. Noted for the user's
+decision; not part of the pre-registered selection.
