@@ -1097,3 +1097,25 @@ heads of S_t.
   context F (DevEval-100 / ZebraLogic-50) is a secondary column, reported only to check that validation tracks it.
 * **Declared:** the eval-context F of ν 4/6/12/16 (65M tokens) was computed and seen at 15:49, before this rule was
   written (in response to the earlier request). The rule above uses validation data only.
+
+**§9.12 result (generic stage-1 bases from the 65M-token generic stream, base only; validation = 100 held-out generic
+documents):**
+
+| ν | **val KL (± SE)** | Δ vs best (± paired SE) | F_val | val K / V R² | *DevEval-100 F (secondary)* | *ZebraLogic-50 F (secondary)* | params | fused ms / 1k tok (8B prefill 37.1) |
+|---|---|---|---|---|---|---|---|---|
+| 2 | .2024 ± .0100 | +.1004 ± .0060 | .697 | .691 / .524 | .737 | .956 | 0.15 B | 2.1 |
+| 4 | .1563 ± .0086 | +.0543 ± .0036 | .538 | .725 / .573 | .636 | .748 | 0.30 B | 2.9 |
+| 6 | .1312 ± .0078 | +.0292 ± .0023 | .452 | .741 / .597 | .560 | .639 | 0.45 B | 3.7 |
+| 8 | .1174 ± .0072 | +.0154 ± .0016 | .405 | .751 / .612 | .511 | .550 | 0.60 B | 4.6 |
+| 12 | .1061 ± .0066 | +.0041 ± .0006 | .365 | .761 / .627 | .470 | .480 | 0.91 B | 6.2 |
+| **16** | **.1020 ± .0064** | **best** | .351 | .766 / .634 | **.463** | **.448** | 1.21 B | 7.9 |
+| 28 | .1044 ± .0067 | +.0024 ± .0029 | .360 | .777 / .654 | .547 | .524 | 2.11 B | 7.1 (shared GEMM) |
+
+No-context KL .2902. **Pre-registered pick: ν 16** (the smallest ν within 1 paired SE of the best is ν 16 itself; only ν 28
+is within 1 SE). **Validation and eval-context F agree:** both rank ν 16 first, ν 12 second, ν 28 behind ν 12.
+So ν 8 is not the plateau. The validation loss keeps falling to ν 16 (ν 8 → 16: −.0154 ± .0016, ~10 SE) and turns up at
+ν 28 (overfit at 4M rows). Cost at ν 16: 1.2 B params, 2.4 GFLOP / token (15% of an 8B prefill), 7.9 ms / 1k fused,
+so 1.7B prefill + map = 19.9 ms vs 37.1 (1.9× faster; ν 8: 2.2×).
+**Caveat for the full recipe:** these bases use 65M tokens (4.1M rows); the G-arms' base is the 240 × 32k pool (≈ 0.48M
+rows), where ν 16 could overfit. The ν for a full-recipe arm is therefore chosen by the same validation rule on bases
+fit to the POOL docs (next job), before any G-arm with a new ν is fit.
