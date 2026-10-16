@@ -584,3 +584,13 @@ out-of-sample in-domain base reaches .90/.92. So, for a generic map:
 −.025 [−.085, .025]. A tie, with more loops (21 vs 3 of 200). A colder sampler is not a fix.
 **key_renorm at eval: the arm is broken.** rc-3ba4 + `--key-renorm` emits only "." (0/200, 169 looped). Rows are
 archived in `/root/why_long/broken/keyrenorm_1016`; not debugged (demoted).
+
+### 9.3 Training curves (held-out selection KL, logged every 5 steps; the best so far is kept)
+
+| run | step 20 | 40 | 60 | 80 | 100 | 120 | 140 | 160 | at the end |
+|---|---|---|---|---|---|---|---|---|---|
+| R1 (rc-3ba4 + MLP adapter), held-out AM-chat KL | .0423 | .0293 | .0252 | .0236 | .0222 | .0211 | .0208 | **.0202 (@154)** | **still improving at the budget** (−4% over the last 40 steps) → extension queued |
+
+The 160-step (1 pass/doc) KVLingo budget used by every generic run since 10-13 does not converge, at least with the MLP
+adapter. This is the same budget as the 1014 "rank 16 → 256: no effect" round. So that null result was measured on
+under-trained adapters and is not trusted as a capacity verdict (R2 = rc-3ba4 at 640 steps answers it for rank 16).
