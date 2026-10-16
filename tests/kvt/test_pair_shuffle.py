@@ -71,4 +71,4 @@ def test_config_hash_changes_only_when_set():
     rc2 = RunConfig.from_dict(d2)
     assert rc2.run_hash() != rc.run_hash() and rc2.calib_key() != rc.calib_key()
     assert "shuffle:cross-doc" in rc2.slug()
-    assert rc2.learn_args() is not None
+    assert rc2.stage_configs()[1].pair_shuffle == "cross_doc" and rc.stage_configs()[1].pair_shuffle == "none"
