@@ -1026,3 +1026,9 @@ stage 2.**
 .139 [.131, .148] (G2n8 .141); DevEval-100 F .151 [.136, .165] (G2n8 .139; overlapping CIs, no clear code regression);
 DevEval K/V R² .58/.45. Teacher-forced, the logic-heavy stage 2 ties G2n8. The deciding readout is the drift on G4's own
 ZebraLogic trajectories (first 50, generating now).
+
+**G4 generation screen (ZebraLogic first 50):** .56 (−.02 [−.16, .14] vs 1.7B .58; +.08 [−.06, .20] vs G2n8 .48; +.20
+vs rc-3ba4). Late own/TF drift **2.24 [1.69, 2.79]** (G2n8 2.20). The pre-registered gate for a full ZebraLogic 200
+(drift ≤ 1.8) is **not met**: the extra logic practice does not lower drift further. Because the accuracy proxy rose
+and both GPUs were otherwise idle, ZebraLogic 200 + DevEval 500 for G4 were run anyway, **labelled exploratory**
+(outside the pre-registered rule). The 50-item gain may be noise (CI −.06 to .20).
