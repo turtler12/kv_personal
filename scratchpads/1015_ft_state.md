@@ -205,3 +205,10 @@ QMSum 1280/1280). Final FT ids = the map's train ids minus unfinished 8B respons
 - Findings worth keeping: Qwen raw reasoning is exposed (reasoning_tokens ~= text tokens); Alibaba ignores max_tokens
   (2.4T ZebraLogic traces to 21k, 33% over the student budget); Gemini 3 Flash returns summaries / encrypted thoughts
   only; Gemini visible write-ups: ZebraLogic .19 correct/sample.
+- 2026-10-16 ~23:00 UTC: v2-clean final (uniform TimeOut re-test 21:56-22:42, 8 workers, load 13.9 -> 12.5: 0/1,693
+  passes, 1,503 Error) -> DevEval numbers unchanged. QMSum refits at CV lrs: F-KD lr5e-6 ep3 .358 (+.026 vs T, FT
+  better), F1 lr1e-5 ep3 .308; interaction +.075 [+.040, +.111] SUPPORTED. D1 R: DevEval 3.08, QMSum 1.26.
+- INCIDENT (git): builder 2's commit 21a7e2cc swept my uncommitted DevEval report edits from the shared working tree
+  into its commit (before coordinator review). Rule: commit with explicit paths only (`git commit <paths>`), never -a.
+- Stage-1 plot: render from HEAD with the G2n8 flags (mirror of V at /root/ft1015/plot/v2_g2n8); image goes to
+  local plots/ + /workspace/lambda_OT/kvt/plots/ (previous kept as 1013_p1_accuracy_prev.png) after the auditor check.

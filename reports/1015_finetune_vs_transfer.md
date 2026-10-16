@@ -81,6 +81,9 @@ CV tables (pass@1 pooled over the 520 held-out items, k = 1; per fold .108-.285;
 References on the same 520 items: native 1.7B .171, native 8B .296 (seed 1). Every grid point is within ±.03 of the
 1.7B, so the argmax is noisy (k = 1); it is the pre-registered rule.
 
+Task maps: one recipe on every bench; supervision = the first ≤ 1,024 tokens of the 8B's seed-0 response on the task's
+train items (QMSum config T = 512, but every QMSum response is < 512 tokens, so identical to 1,024).
+
 T's lr is the 1013 value 3e-4, chosen by val trace KL among {1e-4: .0654 (at the step cap), 3e-4: .0635, 1e-3: .0677}.
 All three tie on eval (.307 / .306 / .305), so the choice is immaterial.
 
@@ -101,7 +104,9 @@ All three tie on eval (.307 / .306 / .305), so the choice is immaterial.
 
 **Scoring hygiene (v2-clean, 2026-10-16).** Every DevEval number in this report is scored ONCE under scorer key
 `deveval-score-v2-clean` on one pod (2×H200, 192 cores; 4 harness copies × 12 workers, fixed), from a fresh harness
-work dir, then one uniform low-load TimeOut re-test (8 workers; all scorers paused; load gate ≤ 40).
+work dir, then one uniform low-load TimeOut re-test (8 workers; all our scorers paused; load gate ≤ 40; 2026-10-16
+21:56–22:42 UTC, load average 13.9 at start / 12.5 at end; 389 files): 0 of 1,693 TimeOut samples passed (1,503 Error,
+the rest TimeOut again), so TimeOut under load was failing tests running long, not lost passes.
 - Why v2-clean: the earlier `deveval-score-v1-pod2` re-score was contaminated. The harness work dir restored on this
   pod held 3,044 pass_k logs of the old, CPU-loaded pod, and pass_k resumes from a log with the same tag (path + repo +
   completions, no scorer version). 1,792 (file, repo) units "re-scored" under v1-pod2 had in fact reused old-pod
@@ -122,7 +127,8 @@ work dir, then one uniform low-load TimeOut re-test (8 workers; all scorers paus
 
 ## DevEval (500 items / 76 repos)
 
-### Main result (v2-clean; BEFORE the TimeOut re-test — numbers are updated once it is done)
+### Main result (v2-clean, final: after the uniform low-load TimeOut re-test — 0 of 1,693 TimeOut samples became passes,
+1,503 re-tested as Error; every number below is unchanged at 3 decimals)
 
 Rows are k = 4 unless marked. Δ columns are paired, with repo-clustered 95% CIs. Headline FT rows = repo-CV selected.
 
@@ -210,7 +216,7 @@ Pre-registered reading:
 
 **H1, whose decoder.** Items are split by native A / B on sampling seeds 1–2 (pass = mean ≥ .5). A and B are reported on
 the disjoint seeds 3–4, so there is no regression to the mean. T and F-KD use all their own samples. F-KD = the repo-CV
-selected F-KD (`dv_fkdf_lr5e-06_s0-ep3`; before the TimeOut re-test).
+selected F-KD (`dv_fkdf_lr5e-06_s0-ep3`).
 
 | stratum | items | A | B | T | F-KD | F-KD − T [95% CI] | gap closed by T |
 |---|---|---|---|---|---|---|---|
@@ -282,7 +288,7 @@ prefill cost.
 **Done:** T seed 1, T-filt, F3, the k = 4 follow-ups (F1 oracle, F1-aug ep3, T-ce), and the low-load TimeOut re-test.
 **Not done (dropped for GPU time):** F2, the second extra T seed, val pass@1 of the T lr sweep.
 
-<details><summary>Full FT grid (v2-clean, before the TimeOut re-test; pass@1, k = 2 except F-KD(454) lr1e-5 / 2e-5 and F1 lr5e-6 ep1 at k = 4; Δ vs T)</summary>
+<details><summary>Full FT grid (v2-clean, final; pass@1, k = 2 except F-KD(454) lr1e-5 / 2e-5 and F1 lr5e-6 ep1 at k = 4; Δ vs T)</summary>
 
 | config | ep1 | ep2 | ep3 |
 |---|---|---|---|
@@ -321,7 +327,10 @@ instil on unseen groups. On summarisation, FT learns the transferable style, so 
 - Otherwise **inconclusive**.
 
 **Design.**
-- Arms: A, B, T (the 1013 task map rc-4b3e9ddea946), F-KD (lr1e-5), F1 (gold human references, lr5e-6).
+- Arms: A, B, T (the 1013 task map rc-4b3e9ddea946), F-KD and F1 (gold human references).
+- **Standardised (2026-10-16): lr per recipe from DevEval repo-CV, applied unchanged: F-KD lr 5e-6 (finished-only; all
+  1,280 QMSum targets are finished), F1 lr 1e-5** (`q_fkdf_lr5e-06_s0`, `q_f1_lr1e-05_s0`). The first run (F-KD lr1e-5,
+  F1 lr5e-6, chosen before the CV existed) is kept below, labelled "old lr".
 - Training: full FT on 1,280 train queries (178 meetings, disjoint from the test meetings), 3 epochs, eff. batch 16,
   contexts up to 27k tokens untruncated.
 - Memory smoke on the 2 longest items: peak 84 GB (KD) / 67 GB.
@@ -334,10 +343,12 @@ instil on unseen groups. On summarisation, FT learns the transferable style, so 
 
 | config | ep1 | ep2 | ep3 | words ep1/2/3 |
 |---|---|---|---|---|
-| F-KD lr1e-5 | **.369** | .346 | .348 | 76 / 74 / 74 |
-| F1 lr5e-6 | .243 | .283 | **.293** | 63 / 67 / 64 |
+| **F-KD lr5e-6 (repo-CV lr)** | .351 | .360 | **.373** | 74 / 76 / 75 |
+| **F1 lr1e-5 (repo-CV lr)** | .265 | .280 | **.297** | 70 / 63 / 65 |
+| F-KD lr1e-5 (old lr) | **.369** | .346 | .348 | 76 / 74 / 74 |
+| F1 lr5e-6 (old lr) | .243 | .283 | **.293** | 63 / 67 / 64 |
 
-F\* = F-KD ep1.
+F\* = F-KD lr5e-6 ep3 (old lr run: F-KD ep1).
 
 **Test** (k = 4, CIs from a meeting-clustered bootstrap):
 
@@ -346,31 +357,35 @@ F\* = F-KD ep1.
 | A 1.7B | .329 [.292, .368] | — | −.002 [−.024, +.020] | — | 78.7 | .199 |
 | B 8B | .394 [.355, .430] | +.064 [+.036, +.094] | +.062 [+.039, +.085] | 100% | 72.0 | .202 |
 | T (rc-4b3e9ddea946) | .332 [.302, .363] | +.002 [−.020, +.024] | — | 3% [−46%, 30%] | 74.4 | .198 |
-| **F-KD ep1 (val-selected)** | **.350 [.312, .389]** | +.021 [+.001, +.040] | **+.019 [+.000, +.039]** | 32% | 75.5 | .206 |
-| F1 ep3 (val-selected) | .302 [.268, .334] | −.028 [−.056, −.000] | −.030 [−.055, −.007] | −43% | 60.3 | .253 |
+| **F-KD lr5e-6 ep3 (repo-CV lr, val-selected epoch)** | **.358 [.323, .393]** | +.029 [+.010, +.047] | **+.026 [+.010, +.043]** | 44% [21%, 64%] | 73.3 | .201 |
+| **F1 lr1e-5 ep3 (repo-CV lr, val-selected epoch)** | .308 [.276, .339] | −.022 [−.056, +.010] | −.024 [−.054, +.003] | −34% | 59.6 | .253 |
+| F-KD lr1e-5 ep1 (old lr; val-selected) | .350 [.312, .389] | +.021 [+.001, +.040] | +.019 [+.000, +.039] | 32% | 75.5 | .206 |
+| F1 lr5e-6 ep3 (old lr; val-selected) | .302 [.268, .334] | −.028 [−.056, −.000] | −.030 [−.055, −.007] | −43% | 60.3 | .253 |
 
-**Pre-registered test** (`tools/ft1015/interaction.py`; DevEval F\* = the F-KD oracle at k = 4, before the TimeOut
-re-test: T .306 vs .307 after it):
+Pre-registered FT − T (margin ±.03): F-KD +.026 [+.010, +.043] → **FT better**; F1 −.024 [−.054, +.003] → inconclusive.
+
+**Pre-registered test** (`tools/ft1015/interaction.py`, spec `tools/ft1015/spec_interaction_v2.json`; DevEval F\* = the
+repo-CV selected F-KD, v2-clean after the TimeOut re-test; QMSum F\* = F-KD lr5e-6 ep3):
 
 | | Δ = T − F\* [95% CI] |
 |---|---|
-| DevEval | +.047 [+.018, +.075] |
-| QMSum | −.019 [−.039, −.000] |
-| **interaction Δ_DevEval − Δ_QMSum** | **+.066 [+.031, +.100]** |
+| DevEval | +.049 [+.017, +.081] |
+| QMSum | −.026 [−.043, −.010] |
+| **interaction Δ_DevEval − Δ_QMSum** | **+.075 [+.040, +.111]** |
 
-**SUPPORTED.**
-- On QMSum, F-KD vs T is a tie or a slight FT lead. The upper bound is −.000, so the lead is marginal.
-- The +.066 interaction is carried mostly by DevEval.
-- F-KD's recall edge is not length-driven: 75.5 vs 74.4 words.
+**SUPPORTED** (first run with the old lrs and the DevEval oracle: +.066 [+.031, +.100]).
+- On QMSum the standardised F-KD now beats T (upper bound −.010).
+- The interaction is carried by both benches in opposite directions.
+- F-KD's recall edge is not length-driven: 73.3 vs 74.4 words.
 - F1 on human references writes shorter, more reference-like summaries (ROUGE-L .253), with lower recall.
 
 **Strata by per-item B − A tercile** (split on A/B seeds 1–2; A/B measured on seeds 3–4), T − F\*:
 
 | tercile | items | T − F\* |
 |---|---|---|
-| low | 62 | −.055 [−.091, −.016] |
-| mid | 114 | −.002 [−.023, +.017] |
-| high | 98 | −.016 [−.052, +.018] |
+| low | 62 | −.049 [−.084, −.014] |
+| mid | 114 | −.020 [−.042, −.003] |
+| high | 98 | −.018 [−.051, +.015] |
 
 T has no edge even where the 8B helps most.
 
@@ -382,10 +397,13 @@ T has no edge even where the 8B helps most.
 | base 1.7B | 1.770 | 1.934 | 5.485 |
 | F-KD ep1 / ep2 / ep3 | **.653** / .685 / .757 | .880 / .894 / .952 | 3.04 / 3.33 / 3.62 |
 | F1 ep3 (gold) | 1.514 | 1.762 | **2.008** |
+| **F-KD lr5e-6 ep3 (standardised)** | .702 | .910 | 3.33 |
+| **F1 lr1e-5 ep3 (standardised)** | 1.616 | 1.861 | 2.082 |
 | T, the map (rc-4b3e9ddea946 early-stop best; ridge base 2.010) | **.559** | | |
 
-- On DevEval, T got 2.9× closer to the 8B than F-KD did (.0635 vs .183).
-- On QMSum, T is only 1.17× closer (.559 vs .653). The prediction (≤ 1.5×) holds; the refutation (≥ 2.5×) does not.
+- Ratio R = KL(8B ‖ F-KD) / KL(8B ‖ T) on the same val rows. DevEval: 2.9 (F-KD(454) ep1) / **3.08** (standardised
+  F-KD, .196 vs .0635). QMSum: 1.17 (old lr ep1) / **1.26** (standardised, .702 vs .559).
+- The prediction (≤ 1.5× on QMSum) holds; the refutation (≥ 2.5×) does not.
 - Mechanism: transfer wins where the map gets much closer to the 8B than fine-tuning can. On QMSum it cannot: the map
   is only a little closer than F-KD.
 
@@ -432,8 +450,8 @@ On code completion in unseen repositories (DevEval), the 8B's decoding is worth 
 
 On meeting summarisation (QMSum), the answer is no:
 - the map recovers essentially none of the 8B's advantage, even when the context is cut to the short relevant spans;
-- a KD-fine-tuned 1.7B ties or slightly beats transfer;
-- the map gets only 1.17× closer to the 8B than the fine-tune, against 2.9× on DevEval.
+- the standardised KD-fine-tuned 1.7B beats transfer (+.026 [+.010, +.043]; the first run with the old lr: +.019, a tie);
+- the map gets only 1.26× closer to the 8B than the fine-tune (held-out KL), against 3.08× on DevEval.
 
 So transfer pays off where the decoder needs capability that cannot be fine-tuned into the small model from the
 available task data, and the map can deliver the 8B's cache faithfully. Two things are not shown here:
