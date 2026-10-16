@@ -905,3 +905,45 @@ distillation (task map, 1.07). Round 2 of M1 is not run (rule: only if M1 − C 
 the information. A variance-ranked shared projection (99.8% / 98.7% of the source K / V energy at r 4096) throws away
 the predictive directions. Ridge on the top-variance subspace is not reduced-rank regression; a predictive
 (RRR / CCA) projection would be the right factorization (not built).
+
+## 10. Verdict (2026-10-16 morning): Round 3 (why) + Round 4 (fixing generic training)
+
+**Headline.** One GENERIC map (no eval data, no per-task maps), **G1n8**, beats 1.7B native on DevEval and loses on
+ZebraLogic.
+* **DevEval 500:** pass@1 .326 vs 1.7B .274, **+.052 [+.018, +.084]** (+.060 [+.021, +.096] on the 400 items no proxy
+  touched). It ties the DevEval-specific task map (.306) and beats the old best generic rc-3ba4 (.224) by +.102.
+  Contamination check: clean.
+* **ZebraLogic 200:** .425 vs 1.7B .595, −.170 [−.255, −.095]. A tie with rc-3ba4 (.395).
+* **Recipe:** stage-1 base = ridge on a broad generic mix (web + permissive GitHub Python + council-meeting transcripts
+  + logic/science puzzles + AM chat; 240 × 32k-token docs, decontaminated) with **8 source layers per target layer**
+  (kv_nu 8 instead of 2). Stage 2 = rc-3ba4's AM reasoning-chat KVLingo distillation at its **converged budget**
+  (early stop, ~1–1.75 passes).
+* **Cost:** a 0.6 B-parameter linear map, 1.2 GFLOP / token (7.5% of an 8B prefill). With the fused apply
+  (`KVT_MAP_FUSED=1`) it runs at 4.6 ms per 1k context tokens: 1.7B prefill + map = 16.6 ms vs 8B prefill 37.3 ms, i.e.
+  2.2× faster.
+
+**Why generic maps fail on long outputs, and what each fix did** (the hypothesis "ZebraLogic just needs the context,
+code needs supervision" vs the "fidelity cliff"):
+1. *The read:* uniform-R² fidelity has one steep cliff for every domain. At DevEval's in-domain R², puzzles are as
+   unreadable as code (F .905, §8.2 a2). Code is not special in how R² maps to F. It is harder to reconstruct
+   linearly with 2 source layers: even in-sample, ridge tops out at R² .69/.54 (§8.3).
+2. *The lever for the read is source-layer capacity, then coverage:* more source layers cut F far more than R² suggests
+   (in-sample DevEval F .77 → .17 from 2 → 28 layers; generic ν 8 base-only .90 → .50 on code, 1.05 → .55 on puzzles,
+   §9.7). Broad generic data coverage helps code a lot (FineWeb → generic mix: base F .67 → .50 at ν 8). Data VOLUME
+   beyond ~6.5M tokens does nothing for ν ≤ 8, and ν 28 only catches ν 8 at 65M tokens (§9.8). The remaining gap to the
+   in-sample ceiling is coverage of the eval distribution, not volume.
+3. *Code needs supervision, which can be generic:* on code, decoder-side distillation does most of the work.
+   rc-3ba4's generic AM-chat stage 2 alone takes the base's F .90 → .32. On G1n8's ν 8 broad base the same stage 2 reaches
+   the task map's F (.163 vs .157) and the task map's pass@1. The user's "code needs supervision" holds, but
+   task-specific supervision is not needed.
+4. *Long reasoning outputs fail by exposure amplification, which no generic fix removed:* every generic map's own-
+   trajectory KL is 2.4–2.8× its teacher-forced KL by 1–2k tokens. This holds even at a good read (task base F .10:
+   3.4×; G1n8 F .15: 2.75×). Only the task map's in-domain trace distillation removed it (1.07×). A better read
+   (G1n8: F .225 → .154) bought +.03 accuracy on ZebraLogic. One on-policy round (G3, M1 vs C) moved drift 2.75 → 2.39 and
+   accuracy +.02 (tie). **ZebraLogic is bound by drift, not by the read.**
+
+**Tried and killed (one knob each, proxies first):** non-linear MLP adapter (R1, flat at 160 steps); 4× stage-2 budget alone
+(R2: converges at ~280 steps, small TF gain, no accuracy gain); more generic data for the base (flat beyond 6.5M
+tokens); all-28-layer map (data-limited, ≈ ν 8 at 65M, 3.5× cost); spread-layer and PCA-factorized maps (worse than
+the contiguous band); generic self-study stage 2 on the FineWeb base (G2': small code gain, ties on puzzles, no drift
+change); on-policy round 1 on the best map (G3, tie); sampling temperature .3 (tie); key renorm (arm broken).
