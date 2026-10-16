@@ -118,12 +118,11 @@ def plot_frontier(ax, xscale, show_legend=False):
     ax.axhline(QONLY_FLOOR, color="#8899aa", ls="--", lw=1)
     ax.text(1.03, QONLY_FLOOR + 0.004, "72B no-document floor", fontsize=8.5, color="#667788")
     ax.text(1.35, ARMS["72B native"][1] + 0.004, "native 72B quality", fontsize=8.5, color="k")
-    # highlight the two best arms
+    # text notes on the two best arms
     for name, note, tx, ty in (("32B r64s480 +anc1k (est.)", "best quality: .753/.747 (mean .750)", 0.72, -0.062),
                                ("7B nu4+sink1+anc1k", "best tradeoff: .760/.720 @ 3.8\u00d7 (measured)", 1.45, -0.075)):
         bx = NATIVE_72B_32K_MS / ARMS[name][0]
         by = ARMS[name][1]
-        ax.scatter([bx], [by], s=420, facecolors="none", edgecolors="#2ca02c", lw=2.2, zorder=5)
         ax.annotate(note, (bx, by), xytext=(bx * tx, by + ty), fontsize=9.5, color="#1a7a1a")
     ax.set_xscale(xscale)
     if xscale == "log":
