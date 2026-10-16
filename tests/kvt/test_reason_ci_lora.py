@@ -76,6 +76,7 @@ def test_lora_rows_contrasts_and_step0(bench, monkeypatch, tmp_path):
     # no LoRA entries: the old result shape (empty lora_contrasts, nothing extra rendered)
     old = RC.analyze_think("t_think", "1.7B-8B", maps[:3], examples=10, n_boot=300)
     assert old["lora_contrasts"] == [] and PLOT.ft_methods(old) == []
+    assert "LoRA" not in "\n".join(RC.render(old))
 
 
 def test_ft_arms_from_cfgs():
@@ -89,7 +90,6 @@ def test_ft_arms_from_cfgs():
     assert PLOT.ft_color("FT gold") != PLOT.ft_color("FT distill-8B")
     with pytest.raises(ValueError):
         RC.maps_from_cfgs({"1.7B-8B": {"FT gold": {"generic": "sft:g"}}}, "1.7B-8B", None)
-    assert "LoRA" not in "\n".join(RC.render(old))
 
 
 def test_lora_card(monkeypatch, tmp_path):
