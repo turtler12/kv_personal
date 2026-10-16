@@ -655,3 +655,25 @@ self-study KL was nearly flat at the end (best .1260 at step 144 of 160), so the
   (`--skip-first 1`).** R² excludes token 0 too, so the R² table stands. But the maps' sink K/V is unconstrained and their
   TF F is meaningless: in-sample k2 F 2.17 vs the kvt oracle base's .77 at the same R². They are being refit with token 0
   included (`ctx0_*` jobs) before any F is read. Lesson: R² excluding the sink cannot validate a map; F must be checked.
+
+### 9.6 Budget (R2) and broad-domain base (G1): teacher-forced proxies
+
+R2's held-out curve (rc-3ba4 recipe, budget 640, early stop p4/every 5): .0223 @105, .0215 @130, .0205 @155, .0201
+@180, .0195 @205, .0193 @225, .0189 @255, **.0185 @280**, early stop at 300. **The generic KVLingo stage 2 converges at
+≈ 280 steps (1.75 passes/doc); the canonical 160 is ~10% short in held-out KL.** G1 (generic-mix base, 160 steps):
+.0303 @25, .0225 @50, .0204 @75, .0190 @100, … **.0176 @154** (best at the last check, i.e. still improving). Its held-out
+AM-chat KL at every step is below rc-3ba4's/R2's at equal steps (.0190 vs .0223 at 100).
+
+| arm (one knob vs rc-3ba4) | ZebraLogic-50 F | ΔKL vs rc-3ba4 | DevEval-100 F | ΔKL vs rc-3ba4 | DevEval K/V R² |
+|---|---|---|---|---|---|
+| rc-3ba4 | .216 [.205, .228] | — | .322 [.296, .342] | — | .31 / .15 |
+| R2: budget 160 → 640 (stopped 300) | .196 [.186, .205] | −.005 [−.007, −.004] | .305 [.281, .326] | −.004 [−.006, −.003] | .29 / .12 |
+| **G1: base FineWeb → generic-mix** (160 steps) | **.185 [.175, .195]** | **−.008 [−.010, −.007]** | **.231 [.215, .247]** | **−.024 [−.029, −.019]** | **.53 / .39** |
+| G2': stage-2 AM 235B → self-study 8B (FineWeb base) | .227 [.217, .238] | +.003 [.002, .004] | .274 [.253, .296] | −.013 [−.019, −.007] | .35 / .15 |
+| (task map, per-bench, reference) | .044 | | .157 | | .60 / .46 |
+
+* **Broad generic base coverage is the biggest generic lever so far.** G1 cuts DevEval F by 28% (.322 → .231) and
+  ZebraLogic F by 14%, with code K/V R² up .22/.24, without any eval data.
+* The R2 gain is small but CI-separated, so per the pre-registered rule R1 and G2 are re-run at the converged budget:
+  **G1b** `rc-5978e4d587dc`, **G2b** `rc-bb33d856ce3e`, **R1b** `rc-b1347258b6cf` (each = its 160-step config with
+  steps 640 + early stop). Clean one-knob pairs: R2 vs G1b (base corpus), G1b vs G2b (stage-2 data), R2 vs R1b (adapter).
