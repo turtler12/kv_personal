@@ -637,3 +637,17 @@ of those same items; diagnostic only, never a candidate):
 * Cross-head mixing is essential (per-head maps lose .18 K at ν 2).
 * Readout pending: TF F of the in-sample k2/k8/k28 maps on DevEval 100 (does .81/.72 buy a usable F?), the same
   ceilings on ZebraLogic, and the generic-data scaling ladder (0.65M → 6.5M → 65M tokens × the same rungs).
+
+**G2' proxies (teacher-forced; same pass holds rc-3ba4 and G2''s control rc-0e5719 = same base + 8B policy responses
+on AM prompts):**
+
+| map | DevEval-100 F | DevEval F ctx-copy | DevEval K/V R² | ZebraLogic-50 F | ZebraLogic F ctx-copy |
+|---|---|---|---|---|---|
+| rc-3ba4 (235B AM responses) | .322 [.296, .342] | .277 | .31 / .15 | .216 [.205, .228] | .055 |
+| rc-0e5719 (8B policy on AM prompts; control) | .303 [.281, .323] | .249 | .32 / .14 | .204 [.193, .215] | .064 |
+| **G2' (8B policy on generic self-study prompts)** | **.274 [.253, .296]** | **.115** | .35 / .15 | .227 [.217, .238] | .051 |
+
+Paired KL, G2' − control: DevEval −.008 [−.013, −.003], ZebraLogic +.006 [+.005, +.007]. **Covering code / dialogue / web
+contexts in the stage-2 prompts buys a real but small per-token gain on code** (F .303 → .274, and context-copy F
+halves: .249 → .115). It costs a little on puzzles. This is far from the task map (DevEval F .157). Held-out
+self-study KL was nearly flat at the end (best .1260 at step 144 of 160), so the budget was roughly converged.
