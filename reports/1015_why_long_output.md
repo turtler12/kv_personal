@@ -821,3 +821,18 @@ change on the user's hypothesis: a larger linear map helps up to ν ≈ 8 (and t
 loss is a third lower. The failures are out-of-budget rambles (113/200) with unchanged exposure amplification (2.75).
 On long reasoning outputs the generic map's remaining problem is the drift, which a better per-token read did not fix
 (F .225 → .154, accuracy +.03). M3a at F .10 reaches .605 because its read is in-domain; G1n8 at F .15 does not.
+
+**Map apply cost, fixed (`kvt/map_fused.py`, commit ef809a87; opt-in `KVT_MAP_FUSED=1`, so existing results are
+unchanged).** It packs each map once and runs one `index_select` + one `bmm` per K/V (ν ≤ 8, "gather"), or a single
+[T, 28,672] × [28,672, 36,864] GEMM (all-layer maps, "shared"), in bf16, chunked over tokens. GPU closeness check on
+2 ZebraLogic + 2 DevEval contexts: k2 / k8 / G1n8 bitwise identical to the old path (max rel error 0, KL 0). k28 is at
+bf16 rounding (max rel 4e-4, teacher-forced KL(old ‖ fused) 3e-4). H200, 8,192-token context, ms per 1k tokens:
+
+| map | old eval path | packed | **fused** | fused share of 8B prefill (37.3) | GFLOP/token share |
+|---|---|---|---|---|---|
+| k2 | 7.35 | 6.71 | **2.08** | 5.6% | 1.9% |
+| k8 (= G1n8) | 24.4 | 23.5 | **4.57** | 12% | 7.5% |
+| k28 | 81.1 | 79.8 | **7.21** | 19% | 26% |
+
+End to end (1.7B prefill 12.0 + map) vs 8B prefill 37.3: k2 14.1 ms (2.6× faster than 8B prefill), **G1n8 16.6 ms
+(2.2×)**, k28 19.2 ms (1.9×), all per 1k context tokens.
