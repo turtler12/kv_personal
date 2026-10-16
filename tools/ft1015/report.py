@@ -253,14 +253,38 @@ def cv(a: argparse.Namespace) -> int:
                 per_fold.append(float(np.mean(fv)) if fv else float("nan"))
             res[(lr, ep)] = (float(np.mean(vals)) if vals else float("nan"), len(vals), missing, per_fold)
     best = max((k for k, v in res.items() if not v[2]), key=lambda k: res[k][0], default=None)
+    refs = {}  # the same held-out items: native A (deveval_cv<f>) and the 8B's samples (task train / val benches)
+    b8 = {}
+    for split in ("train", "val"):
+        for s in a.seeds:
+            rows = fit_rows(f"{a.bench}_task_{split}", a.pair, "B", s, a.first_max_new) or {}
+            for i, r in rows.items():
+                b8.setdefault(i, []).append(r["score"])
+    for label in ("A", "B"):
+        vals, per_fold = [], []
+        for f in range(a.folds):
+            fv = []
+            if label == "A":
+                for s in a.seeds:
+                    rows = fit_rows(f"{a.bench}_cv{f}", a.pair, "A", s, a.first_max_new)
+                    fv += [r["score"] for r in rows.values()] if rows else []
+            else:
+                from kvt.sft_small import cv_items
+
+                fv = [x for it in cv_items(a.bench, f) for x in b8.get(it.id, [])]
+            vals += fv
+            per_fold.append(float(np.mean(fv)) if fv else float("nan"))
+        refs[label] = (float(np.mean(vals)) if vals else float("nan"), len(vals), per_fold)
     print(f"CV {a.family} ({a.bench}, {a.folds} repo-grouped folds, seeds {a.seeds}):")
     print("| lr | epoch | CV score | n | per fold | missing |")
     print("|---|---|---|---|---|---|")
     for (lr, ep), (m, n, miss, pf) in res.items():
         mark = " **(selected)**" if (lr, ep) == best else ""
         print(f"| {lr} | {ep} | {m:.3f}{mark} | {n} | {', '.join(f'{x:.3f}' for x in pf)} | {len(miss)} |")
+    for label, (m, n, pf) in refs.items():
+        print(f"| ({'native 1.7B' if label == 'A' else 'native 8B'}) | — | {m:.3f} | {n} | {', '.join(f'{x:.3f}' for x in pf)} | |")
     if a.json:
-        Path(a.json).write_text(json.dumps({"family": a.family, "best": best, "table": {f"{k[0]}|{k[1]}": v for k, v
+        Path(a.json).write_text(json.dumps({"family": a.family, "best": best, "refs": refs, "table": {f"{k[0]}|{k[1]}": v for k, v
                                                                                        in res.items()}}, indent=1))
     return 0
 
