@@ -870,3 +870,9 @@ puzzles and chat), 8 source layers per target layer, and rc-3ba4's AM-chat stage
     50-char shingles. With comment lines removed it is .0057 vs .0056.
   - Every long shared span checked by hand is license text (longest: 180 words of the MIT licence).
   - The DevEval gain is therefore not memorised eval code. No refit is needed.
+
+**G3 so far.** G3_C (8B-native rollouts on the AM prompts, fresh adapter on G1n8) early-stopped at step 20 with its
+best held-out KL at **step 0** (.0226 on G1n8's own held-out rollouts). The control cannot improve G1n8 on its own
+trajectories, and the saved map is **bit-identical to G1n8** (max weight difference 0). So C's ZebraLogic score is
+G1n8's (.425; same weights, same seeds), and M1 − C = M1 − G1n8. G3_M1 (the mapped model's own rollouts) does
+improve the same held-out set (.0226 → .0216 by step 20; still training).
