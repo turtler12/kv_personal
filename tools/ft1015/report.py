@@ -251,15 +251,36 @@ def tables(a: argparse.Namespace) -> int:
     res = lambda k: arms.get(k) or next((v for lab, v in arms.items() if lab.startswith(f"{k} (oracle")), None)  # noqa: E731
     ok = lambda r: r is not None and r["per_item"] is not None and np.isfinite(r["per_item"]).all()  # noqa: E731
     if st and all(ok(res(st[k])) for k in ("ft", "t", "a", "b")):
-        a_p, b_p = res(st["a"])["per_item"] >= 0.5, res(st["b"])["per_item"] >= 0.5
-        d = res(st["ft"])["per_item"] - res(st["t"])["per_item"]
-        md += ["", f"H1 (whose decoder): items split by native A / B (majority of their own {len(seeds)} samples; the "
-               f"split shares A's and B's samples, not the compared arms'); {st['ft']} − {st['t']} per stratum", "",
-               "| stratum | items | FT − T [95% CI] |", "|---|---|---|"]
-        for nm, m in (("B-only (8B passes, 1.7B fails)", b_p & ~a_p), ("A-only", a_p & ~b_p), ("both", a_p & b_p),
+        def seed_mean(r: dict, want: list[int]) -> np.ndarray:
+            idx = [k for k, sd in enumerate(r["seeds"]) if sd in want]
+            return np.nanmean(r["scores"][:, idx, :].reshape(-1, len(ids)), axis=0)
+
+        ra, rb, rt, rf = res(st["a"]), res(st["b"]), res(st["t"]), res(st["ft"])
+        split_seeds, rep_seeds = st.get("split_seeds", [1, 2]), st.get("report_seeds", [3, 4])
+        a_p, b_p = seed_mean(ra, split_seeds) >= 0.5, seed_mean(rb, split_seeds) >= 0.5
+        a_r, b_r = seed_mean(ra, rep_seeds), seed_mean(rb, rep_seeds)
+        t_v, f_v = rt["per_item"], rf["per_item"]
+        d = f_v - t_v
+        md += ["", f"H1 (whose decoder): strata from native A / B on sampling seeds {split_seeds} (pass = mean >= .5); "
+               f"A and B REPORTED on the disjoint seeds {rep_seeds} (no regression to the mean); T and {st['ft']} on all "
+               f"their own samples (independent of the split)", "",
+               "| stratum | items | A | B | T | FT | FT − T [95% CI] | gap closed by T (T−A)/(B−A) |",
+               "|---|---|---|---|---|---|---|---|"]
+        b_only = b_p & ~a_p
+        for nm, m in (("B-only (8B passes, 1.7B fails)", b_only), ("A-only", a_p & ~b_p), ("both", a_p & b_p),
                       ("neither", ~a_p & ~b_p)):
+            mm = lambda v: float(v[m].mean()) if m.any() else float("nan")  # noqa: E731
+            if nm == "A-only":
+                md.append(f"| {nm} | {int(m.sum())} | {mm(a_r):.3f} | {mm(b_r):.3f} | {mm(t_v):.3f} | {mm(f_v):.3f} | "
+                          f"{mm(d):+.3f} (not interpretable: n={int(m.sum())}) | — |")
+                continue
             sres = stratum_stat(boot, d, m)
-            md.append(f"| {nm} | {int(m.sum())} | {stat_str(sres)} |")
+            gap = boot.ratio(np.where(m, t_v - a_r, 0.0), np.where(m, b_r - a_r, 0.0)) if m.any() else None
+            gtxt = f"{gap.est:.0%} [{gap.lo:.0%}, {gap.hi:.0%}]" if gap is not None and np.isfinite(gap.est) else "—"
+            md.append(f"| {nm} | {int(m.sum())} | {mm(a_r):.3f} | {mm(b_r):.3f} | {mm(t_v):.3f} | {mm(f_v):.3f} | "
+                      f"{stat_str(sres)} | {gtxt} |")
+        md.append(f"| interaction: B-only − rest (FT − T) | {len(ids)} | | | | | {stat_str(interaction_stat(boot, d, b_only))}"
+                  " | (secondary) |")
         share = out_of_context_share(bench, items)
         hi = share > np.median(share)
         md += ["", f"H3 (knowledge vs copying): items split at the median share of reference-body identifiers NOT in the "
