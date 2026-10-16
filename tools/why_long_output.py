@@ -62,7 +62,9 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 LOT = Path(os.environ.get("LOT", "/workspace/lambda_OT"))
-STORES = {"shared": LOT / "kvt", "h200": LOT / "kvt_dc_h200"}
+STORES = {"shared": LOT / "kvt", "h200": LOT / "kvt_dc_h200",
+          # diagnostic controls fitted for 1015 (null map, oracle) live in a LOCAL store, never the shared one
+          "local": Path(os.environ.get("WHY_LONG_LOCAL_STORE", "/dev/shm/why_long_store"))}
 OUT = Path(os.environ.get("WHY_LONG_OUT", "/root/why_long"))
 MAP_DIR = Path(os.environ.get("WHY_LONG_MAPS", "/dev/shm/why_long_maps"))
 PREFILL, DECODE = "1.7B", "8B"
@@ -80,6 +82,20 @@ SAMPLED_LAYERS = (2, 9, 16, 23, 30, 35)
 TRACE_TOKENS = 2048
 WEB_TOKENS = 256
 NGRAM = 4
+
+
+# 1015 diagnostic controls (local store): label -> {bench or "*": rc}
+EXTRA = {"null": {"*": "rc-a0df95f05330"},  # rc-a11b3dc31fd7 + learned.pair_shuffle=cross_doc (no-information map)
+         "oracle": {"zebralogic": "rc-363f884710b4", "deveval": "rc-a196c7ba002c"}}  # in-sample task recipe
+
+
+def extra_maps(bench: str, names: list[str] | None) -> dict[str, str]:
+    out = {}
+    for n in names or []:
+        rc = EXTRA[n].get(bench, EXTRA[n].get("*"))
+        if rc:
+            out[n] = rc
+    return out
 
 
 def all_rcs() -> dict[str, str]:
@@ -252,7 +268,10 @@ def stage(args: argparse.Namespace) -> None:
     (OUT / "results").mkdir(parents=True, exist_ok=True)
     maps_json = OUT / "maps.json"
     maps = json.loads(maps_json.read_text()) if maps_json.exists() else {}
-    for rc, st in all_rcs().items():
+    wanted = all_rcs()
+    for n in args.extra or []:
+        wanted.update({rc: "local" for rc in EXTRA[n].values()})
+    for rc, st in wanted.items():
         if rc in maps and Path(maps[rc]["local"]).exists():
             continue
         info = resolve_map(rc, st)
@@ -273,7 +292,7 @@ def stage(args: argparse.Namespace) -> None:
 
     from kvt.runconfig import RunConfig
 
-    for rc, st in all_rcs().items():
+    for rc, st in all_rcs().items():  # (bases of the 1015 controls are not needed)
         if f"base:{rc}" in maps and Path(maps[f"base:{rc}"]["local"]).exists():
             continue
         cfg = RunConfig.from_dict(json.loads((STORES[st] / "runconfigs" / f"{rc}.json").read_text()))
@@ -305,7 +324,9 @@ def stage(args: argparse.Namespace) -> None:
     # eval result files: 8B native (both stores have the shared native set; take the shared store's) + mapped arms
     index = {}
     for bench in ONPOLICY_BENCHES:
-        want = {"B": None, "A": None, **{rc: maps[rc]["digest"] for rc in maps_for(bench).values()}}
+        want = {"B": None, "A": None, **{rc: maps[rc]["digest"] for rc in maps_for(bench).values()},
+                **{rc: maps[rc]["digest"] for rc in extra_maps(bench, args.extra).values()}}
+        optional = set(extra_maps(bench, args.extra).values())
         for label, digest in want.items():
             if (OUT / "results" / bench / f"{label}.first.jsonl").exists():
                 continue
@@ -329,6 +350,9 @@ def stage(args: argparse.Namespace) -> None:
                     found.append((st, p, s))
             firsts = [f for f in found if "retry_of_max_new" not in f[2]]
             retries = [f for f in found if "retry_of_max_new" in f[2]]
+            if label in optional and not firsts:
+                print(f"[stage] {bench} {label}: no eval results yet, skipped", flush=True)
+                continue
             if label == "A" and not firsts:
                 print(f"[stage] {bench} A: no 1.7B native results, skipped", flush=True)
                 continue
@@ -851,14 +875,14 @@ def onpolicy(args: argparse.Namespace) -> None:
     b = R.REASON_BENCHES[args.bench]
     items = R.REASON_BENCHES[args.bench].load()
     by_id = {it.id: it for it in items}
-    labels = {"B": None, "A": None, **maps_for(args.bench)}
+    labels = {"B": None, "A": None, **maps_for(args.bench), **extra_maps(args.bench, list(EXTRA))}
     if args.labels:
         labels = {k: v for k, v in labels.items() if k in args.labels}
     arts = load_maps(args.device, sorted({rc for rc in labels.values() if rc}))
     for lab, rc in labels.items():
         od = OUT / "onpolicy" / args.bench / lab
         od.mkdir(parents=True, exist_ok=True)
-        if rc is None and not (OUT / "results" / args.bench / f"{lab}.first.jsonl").exists():
+        if not (OUT / "results" / args.bench / f"{lab if rc is None else rc}.first.jsonl").exists():
             print(f"[onpolicy] {args.bench} {lab}: no staged result file, skipped", flush=True)
             continue
         rows = eval_rows(args.bench, lab if rc is None else rc, by_id)
@@ -1024,10 +1048,14 @@ def kvrecon(args: argparse.Namespace) -> None:
         b = R.REASON_BENCHES[bench]
         rcs = {**gen, "task": TASK[bench], "generic_base": f"base:{gen['kvlingo_old']}",
                "task_base": f"base:{TASK[bench]}"}
+        arms = list(KVRECON_ARMS)
+        if args.extra:  # 1015 controls into kvrecon_<names>/
+            rcs = extra_maps(bench, args.extra)
+            arms = list(rcs) + [f"shuffled:{x}" for x in rcs]
         arts = load_maps(args.device, sorted(set(rcs.values())))
-        od = OUT / "kvrecon" / bench
+        od = OUT / ("kvrecon" + (f"_{'_'.join(args.extra)}" if args.extra else "")) / bench
         od.mkdir(parents=True, exist_ok=True)
-        (od / "info.json").write_text(json.dumps({"arms": KVRECON_ARMS, "rcs": rcs}))
+        (od / "info.json").write_text(json.dumps({"arms": arms, "rcs": rcs}))
         for j, it in enumerate(bench_items(bench, args.n)):
             path = od / f"{j:03d}.npz"
             if path.exists():
@@ -1042,7 +1070,7 @@ def kvrecon(args: argparse.Namespace) -> None:
             g = torch.Generator().manual_seed(j)
             perm = torch.randperm(split - 1, generator=g).to(m.device)
             out: dict[str, Any] = {}
-            for arm in KVRECON_ARMS:
+            for arm in arms:
                 per = {f"{kind}_{met}": [] for kind in ("k", "v") for met in ("rel", "cos", "r2", "ccos")}
                 for l in range(len(nat)):
                     for kind, idx in (("k", 0), ("v", 1)):
@@ -1059,8 +1087,8 @@ def kvrecon(args: argparse.Namespace) -> None:
                     out[f"{arm}.{k}"] = torch.stack(v).cpu().numpy()  # [layers, heads]
             np.savez_compressed(path, **out)
             print(f"[kvrecon] {bench} {j} T={split}: " + " ".join(
-                f"{a} K r2 {out[f'{a}.k_r2'].mean():.3f} V r2 {out[f'{a}.v_r2'].mean():.3f}" for a in
-                ("kvlingo_old", "task", "generic_base", "task_base", "shuffled:task")), flush=True)
+                f"{a} K r2 {out[f'{a}.k_r2'].mean():.3f} V r2 {out[f'{a}.v_r2'].mean():.3f}" for a in arms[:6]),
+                flush=True)
             del nat, mapped
             torch.cuda.empty_cache()
 
@@ -1249,7 +1277,8 @@ def perturbed(m: Models, nat: list, gen: list, split: int, kind: str, seed: int)
     return out
 
 
-def tf2_item(m: Models, arts: dict[str, Any], ti: Any, bench: str, j: int, controls: bool) -> dict[str, Any]:
+def tf2_item(m: Models, arts: dict[str, Any], ti: Any, bench: str, j: int, controls: bool,
+             rcs: dict[str, str] | None = None) -> dict[str, Any]:
     """P1 teacher-forced pass: per arm token KL / top-1 / sampler hazard / T=1 tail mass on 8B's own response, and iso
     attention metrics (incl. the context-renormalised output error) under response AND web queries. Arms: native_split,
     the 4 maps, 1.7B (logits only); with ``controls``: the hybrid K/V caches and the matched-magnitude perturbations of
@@ -1287,7 +1316,8 @@ def tf2_item(m: Models, arts: dict[str, Any], ti: Any, bench: str, j: int, contr
     wq = {l: queries(m.B.model.layers[l].self_attn, wcap[l]["h"], wcap[l]["cos"], wcap[l]["sin"]) for l in L}
     del pre, wcap
     prefixes: dict[str, list] = {"native_split": native_prefix(m, ids[:split])}
-    gen_lab, rcs = "reason_nat4k", maps_for(bench)
+    gen_lab = "reason_nat4k"
+    rcs = rcs if rcs is not None else maps_for(bench)
     for lab, rc in rcs.items():
         prefixes[lab] = bridged(m, arts[rc], ids[:split])
     if controls:
@@ -1334,9 +1364,12 @@ def tf2(args: argparse.Namespace) -> None:
 
     m = Models(args.device)
     rcs = maps_for(args.bench)
+    od = OUT / "tf2" / args.bench
+    if args.extra:  # 1015 controls only (null / oracle), into tf2_<names>/
+        rcs = extra_maps(args.bench, args.extra)
+        od = OUT / f"tf2_{'_'.join(args.extra)}" / args.bench
     arts = load_maps(args.device, sorted(set(rcs.values())))
     items, info = tf_items(m, args.bench, args.n)
-    od = OUT / "tf2" / args.bench
     od.mkdir(parents=True, exist_ok=True)
     (od / "info.json").write_text(json.dumps({"info": info, "rcs": rcs, "layers": SAMPLED_LAYERS,
                                               "controls": args.controls, "generic_for_controls": "reason_nat4k"}))
@@ -1345,7 +1378,7 @@ def tf2(args: argparse.Namespace) -> None:
         path = od / f"{j:03d}.npz"
         if path.exists() and not args.smoke:
             continue
-        res = tf2_item(m, arts, ti, args.bench, j, args.controls)
+        res = tf2_item(m, arts, ti, args.bench, j, args.controls, rcs=rcs)
         np.savez_compressed(path, **res["arr"])
         (od / f"{j:03d}.json").write_text(json.dumps(res["rec"]))
         a = res["arr"]
@@ -1360,7 +1393,8 @@ def tf2(args: argparse.Namespace) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="mode", required=True)
-    sub.add_parser("stage")
+    p = sub.add_parser("stage")
+    p.add_argument("--extra", nargs="*", default=None, choices=sorted(EXTRA))
     p = sub.add_parser("tf")
     p.add_argument("--bench", required=True, choices=TF_BENCHES)
     p.add_argument("--n", type=int, default=50)
@@ -1386,12 +1420,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("tf2")
     p.add_argument("--bench", required=True, choices=ONPOLICY_BENCHES)
+    p.add_argument("--extra", nargs="*", default=None, choices=sorted(EXTRA))
     p.add_argument("--n", type=int, default=50)
     p.add_argument("--controls", action="store_true", help="hybrid K/V caches + matched-magnitude perturbations")
     p.add_argument("--smoke", type=int, default=0)
     p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("kvrecon")
     p.add_argument("--benches", nargs="+", default=["zebralogic", "deveval", "qmsum", "quality_d50q10_think"])
+    p.add_argument("--extra", nargs="*", default=None, choices=sorted(EXTRA))
     p.add_argument("--n", type=int, default=50)
     p.add_argument("--device", default="cuda:0")
     p = sub.add_parser("swap")
