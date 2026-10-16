@@ -729,3 +729,24 @@ faster than 8B prefill (37 ms). At the FLOP bound, ν 8 adds 7.5% of an 8B prefi
 (`kvt.mapper.pack_linear_mapper`) timing is queued. A fused one-GEMM-per-layer apply is an engineering task, not a
 research one. ν 28 is out on cost unless factorized (shared low-rank input projection `pca<r>`; spread band `sp<ν>`:
 rungs being added).
+
+### 9.8 Data × capacity ladder of the GENERIC stage-1 base (base only, no stage 2; TF F on DevEval 100 / ZebraLogic 50)
+
+Generic stream (`/root/gen_raw/generic_stream/stream.jsonl`, 90M tokens, five strata round-robin: permissive GitHub
+Python, MeetingBank, FineWeb, OpenThoughts/FLD/K&K, AM-Qwen3 chat; disjoint from the pool and self-study, decontaminated)
+cut into 4,096-token windows, stride 16. Snapshots are prefixes of one stream (nested data). Reference: rc-3ba4's FineWeb
+base docs (200 × 32k).
+
+| base data | tokens (rows) | DevEval F: ν 2 / 8 / 28 | ZebraLogic F: ν 2 / 8 / 28 |
+|---|---|---|---|
+| generic mix | 0.65M (41k) | .733 / .518 / 5.07 (overfit) | .955 / .638 / 4.40 (overfit) |
+| generic mix | 6.5M (406k) | .730 [.687, .764] / **.504 [.464, .537]** / .568 [.535, .605] | .952 / **.550 [.527, .576]** / .658 [.632, .686] |
+| FineWeb 32k docs (rc-3ba4 base) | 6.5M (410k) | .900 / .667 / .900 | 1.054 / .547 / .864 |
+| generic mix | 65M (4.1M) | *running* | *running* |
+
+* ν 2 (every current map) is saturated at 0.65M tokens: more data does nothing for the narrow band.
+* ν 8 is nearly saturated by 6.5M. The generic mix beats FineWeb on code at equal tokens (.50 vs .67), and they tie on
+  puzzles (.55).
+* ν 28 is strongly data-limited: F 5.1 → .57 (DevEval) from 0.65M to 6.5M tokens, still behind ν 8. The 65M snapshot
+  shows whether it keeps falling below ν 8 (the user's "large expressive map + data" hypothesis).
+* Context-copy F improves monotonically with ν at every data size (ZebraLogic .83 → .24 → .12 at 6.5M).
