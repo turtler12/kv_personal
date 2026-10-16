@@ -308,8 +308,10 @@ def source_eig(acc: Any, r_max: int) -> dict[str, Any]:
     g.addr_(acc.sum_x, acc.sum_x, alpha=-1.0 / n)  # centered sum
     g.addr_(xm, xm, alpha=n)  # + N mean mean^T = raw sum x x^T (the algebra of raw_block)
     _symmetrize_(g)
-    evals, evecs = torch.linalg.eigh(g)
-    P = evecs[:, -r_max:].flip(-1).contiguous()
+    # cuSOLVER's fp64 syevd cannot size its workspace at p = 28,672 (CUSOLVER_STATUS_INVALID_VALUE): LAPACK on the host
+    evals, evecs = torch.linalg.eigh(g.cpu())
+    evals, evecs = evals.to(g.device), evecs[:, -r_max:].to(g.device)
+    P = evecs.flip(-1).contiguous()
     del evecs
     evals = evals.flip(0)
     gz = P.transpose(0, 1) @ (g @ P)
