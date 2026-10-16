@@ -183,3 +183,11 @@ QMSum 1280/1280). Final FT ids = the map's train ids minus unfinished 8B respons
   kvt learn T (rc-b4fb9b1d6e07 / rc-acb576d4a353, T4096) -> T eval 500 x seeds 0-4), b2_AB_{math500,bcb} (A, B 500 x
   seeds 0-4). FT (F-KD, F1) waits for builder 1's DevEval-CV lr + sft_small build_gold hook (it.answer) + jobs.py
   GEN/N_EVAL entries. Score with `python -m kvt.gen_{math500,bcb} score <files> --workers <=48` (pod clone).
+- 19:55 UTC: CV picks (v2-clean, k=1): F1 lr1e-5 ep2 (.192), F-KD(fkdf) lr5e-6 ep3 (.198); A .171, 8B .296 (tables:
+  /root/ft1015/cv_dv_{f1,fkdf}.json). DevEval k=4 (pre TimeOut re-test): A .252, B .391, T .307, F-KD-CV .259
+  (dv_fkdf_lr5e-06_s0-ep3, 442 ids), F1-CV .249 (dv_f1_lr1e-05_s0-ep2) -> transfer better. Spec tools/ft1015/spec_deveval_v2.json.
+- Clean pass driver /root/ft1015/scripts/clean_driver.sh (groups clean_g2..g4 appended to toscore.txt in order).
+- QMSum retrain at CV lrs: q_fkdf_lr5e-06_s0, q_f1_lr1e-05_s0 (val k=2 via judge loop) -> then test k=4 + seed 0.
+- Phase 4 (go given, <= 12 GPU-h): th8b_<bench> (8B seed 0, 4096+8192, gen_ids, LOCAL /root/ft1015/reason_local;
+  copy to /workspace once at the end), th_fkdf_<bench>_lr5e-06_s0 (waits for its targets; val evals for zebralogic /
+  quality / contractnli). ZebraLogic targets: train 300/465 finished (64.5%), val 36/52.
