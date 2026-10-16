@@ -179,3 +179,7 @@ QMSum 1280/1280). Final FT ids = the map's train ids minus unfinished 8B respons
 - ~19:00 UTC: re-pilot at 4,096 / 16,384, n = 200 (jobs b2p2_math, b2p2_bcb): MATH A .680 B .840 (+.160 [.10,.22]);
   BCB A .320 B .515 (+.195 [.13,.25], 72 groups) -> BOTH GO. Protocol budget = 4,096 / 16,384 (modules updated).
   Waiting for the coordinator's step-3 confirmation (8B targets on task train+val -> T, F-KD, F1; k=4 eval).
+- ~19:40 UTC: step-3 GO (coordinator). Queued FIFO: b2_chainT_{math500,bcb} (8B s0 targets train+val at 4096/16384 ->
+  kvt learn T (rc-b4fb9b1d6e07 / rc-acb576d4a353, T4096) -> T eval 500 x seeds 0-4), b2_AB_{math500,bcb} (A, B 500 x
+  seeds 0-4). FT (F-KD, F1) waits for builder 1's DevEval-CV lr + sft_small build_gold hook (it.answer) + jobs.py
+  GEN/N_EVAL entries. Score with `python -m kvt.gen_{math500,bcb} score <files> --workers <=48` (pod clone).
