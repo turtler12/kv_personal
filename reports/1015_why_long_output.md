@@ -876,3 +876,17 @@ best held-out KL at **step 0** (.0226 on G1n8's own held-out rollouts). The cont
 trajectories, and the saved map is **bit-identical to G1n8** (max weight difference 0). So C's ZebraLogic score is
 G1n8's (.425; same weights, same seeds), and M1 − C = M1 − G1n8. G3_M1 (the mapped model's own rollouts) does
 improve the same held-out set (.0226 → .0216 by step 20; still training).
+
+**G3 result (ZebraLogic 200, paired puzzle-clustered).** G3_M1 trained 50 steps (early stop; best held-out own-rollout
+KL .0213 at step 30 vs G1n8's .0226).
+
+| arm | accuracy | Δ vs 1.7B | Δ vs C (= G1n8) | late own/TF | TF F proxy |
+|---|---|---|---|---|---|
+| G1n8 = G3_C | .425 [.355, .490] | −.170 [−.255, −.095] | — | 2.75 [2.43, 3.14] | .154 |
+| **G3_M1 (on-policy)** | **.445 [.375, .510]** | **−.150 [−.230, −.080]** | **+.020 [−.030, .075]** | **2.39 [2.06, 2.76]** | .152 |
+
+Pre-registered success (M1 − C ≥ +.10, CI excluding 0, ratio → ≈ 1): **not met, a tie.** One round of on-policy
+distillation on generic AM prompts moves the drift ratio a little (2.75 → 2.39, CIs overlap) and the accuracy not at
+all. Belief change: the exposure amplification of generic maps is not removed by a generic on-policy round at this
+scale (1,280 rollouts of ≤ 2k tokens, 50 effective steps). The only intervention seen to remove it is in-domain trace
+distillation (task map, 1.07). Round 2 of M1 is not run (rule: only if M1 − C ≥ +.05).
