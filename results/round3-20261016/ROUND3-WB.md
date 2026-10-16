@@ -85,19 +85,27 @@ Changes (packed fast path, `KVT_PACKED=1` default, `=0` restores the old path):
 
 ## Step 5 — KVT_MAP_FP32 quality check (7B ν4 champion)
 
-TTFT cost first (measured, `raw/phase-breakdown-q25-7B-packed-fp32.json`):
-fp32 map on the packed path costs {FP32_TTFT_DELTA}ms over bf16
-(map phase {FP32_MAP}ms vs 92ms) — e2e {FP32_E2E}ms vs 1706ms at m=0.
+TTFT cost first (measured, `raw/phase-breakdown-q25-7B-packed-fp32.json`, 5 reps):
+fp32 map on the packed streaming path costs **+474ms** over bf16 — e2e **2180ms**
+vs 1706ms at m=0 (map phase 622ms vs 92: fp32 doubles every tensor and the einsum
+runs at fp32 throughput; the bf16 cast happens per layer on its shard device, so
+per_layer_moves drops to ~1ms). Memory note: the naive monolithic fp32 cache OOMed
+next to the 72B shard at 32k; the committed path streams per target layer
+(`_mapped_packed_streaming`, exact-match CPU test on bf16 models).
 
-Quality (letters n=150, ctx split, plain A→B(ctx), fp32 cache arm `+fp32map`):
+Quality (letters n=150, ctx split, plain A→B(ctx), fp32 cache arm `+fp32map`,
+`raw/eval-7b-fp32map-n150.json`):
 
 | bench | bf16 map (round 1/2) | fp32 map | Δ |
 |---|---|---|---|
-| QuALITY | .680 | {FP32_QUALITY} | |
-| ContractNLI | .613 | {FP32_CNLI} | |
+| QuALITY | .680 | .680 ±.077 | 0 |
+| ContractNLI | .613 | **.687 ±.073** | **+.074** |
 
-(eval ran with the new `+fp32map` cache label so diagnostic rows can never alias
-production bf16 rows — `kvt/evaluate_benchmark.py` fix in this branch.)
+NOT free quality (+474ms), but a real finding: the bf16 map loses ~7 ContractNLI
+points to mapping precision alone (mean .647 → .683). Worth a follow-up arm:
+fp32 map + anchor1k would sit at ~3194ms — still left of 14B native (3267) with
+mean ≈ champion-level quality from precision alone; composing fp32 with sink1+anc1k
+could be the cheapest remaining quality knob on the 7B line.
 
 ## Deliverables / commits
 
