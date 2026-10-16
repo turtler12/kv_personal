@@ -852,7 +852,21 @@ End to end (1.7B prefill 12.0 + map) vs 8B prefill 37.3: k2 14.1 ms (2.6× faste
 selection). It ties the DevEval-specific task map, which itself only ties 1.7B. It uses no DevEval data: broad
 generic base data (permissive GitHub Python, DevEval repos excluded and 13-gram decontaminated, plus web, dialogue,
 puzzles and chat), 8 source layers per target layer, and rc-3ba4's AM-chat stage 2 at the converged budget.
-* **Pending before this is headlined: the contamination check** of G1n8's training data against DevEval's eval repos
-  (repo names; exact files; 13-gram / 50-char coverage of eval contexts by the pool's code docs and by rc-3ba4's AM-chat
-  stage-2 rows, which were never decontaminated against DevEval; FineWeb boilerplate reference). If the overlap is
-  non-trivial, the base is refit without the responsible docs and DevEval re-run.
+* **Contamination check (CPU; `/root/dc/dc_report.json` on the pod): CLEAN.** Training data = the 232 pool docs used (47
+  of 48 code docs: 1,001 permissive GitHub Python files from 833 repos) + the 1,380 AM-chat stage-2 rows. The AM rows were
+  never decontaminated against DevEval (`kvt/reasoning_corpus.py` DECONTAM = ZebraLogic + 5 long-QA); the pool was (repo-name
+  filter: 168 files; refined 13-gram rule: 18 files).
+  - Names: 0 of the 76 eval repos (basenames and package names) among the pool's 833 code repos (also 0 in self-study).
+    Substring hits are unrelated projects (django-* apps, oauthlib). Vendored Django / DRF copies in two pool docs share 0
+    13-grams with the Django / DRF eval contexts.
+  - Exact files (whitespace-normalised hash): 1 of 1,035 pool files matches any of the 61,251 DevEval .py files (vendored
+    boto/sqs/message.py; boto is not an eval repo).
+  - Word 13-gram coverage of the 500 eval contexts:
+    - pool code docs: mean .038, median 0, p95 .224;
+    - matched-size reference sample of other GitHub Python (the 4k stream): .039 / 0 / .212;
+    - AM-chat rows: 0;
+    - FineWeb: 0.
+    The pool's excess over the GitHub reference is +0.34% (13-grams), +0.04% for word-only 13-grams, and +0.44% for
+    50-char shingles. With comment lines removed it is .0057 vs .0056.
+  - Every long shared span checked by hand is license text (longest: 180 words of the MIT licence).
+  - The DevEval gain is therefore not memorised eval code. No refit is needed.
