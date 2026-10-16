@@ -95,7 +95,14 @@ campaign; the headroom lives elsewhere (capacity, anchors — per round-2's othe
 
 ## Results — 14B→72B (hannah; launched 03:33Z)
 
-STATUS: staged (config + override committed); run only if GPU time allows.
+STATUS: **in flight at the round deadline, left running unattended.** hannah's /dev/shm had
+been cleared, so the run had to re-capture (14B 80.5 GB done 03:53Z, 72B 134.2 GB done
+~04:30Z) and was accumulating the 104.4 GB fp64 CPU stage-1 moments
+(`KVT_STAGE1_MOMENTS=force --fit-device cpu`, matching the 1015 14B bases) at 04:45Z.
+Distill + evals (~1h) will land after the window. Crash-resume checkpoints the base, logs at
+hannah `~/bandwarp_14b_{run,fit}.log`, config `rc-c9a0b21f1e92`; anyone can harvest
+`kvt evaluate-benchmark` output or re-run the two evals from the finished mapper. Given the
+7B result (and the free-set 14B result), the prior is strongly negative.
 
 ## Secondary: basecache scheme-pin re-pin (`4d143d04`)
 
