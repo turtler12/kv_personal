@@ -164,6 +164,58 @@ def collect(cfgs: dict, pair: str, examples: int | None) -> dict:
     return d
 
 
+def validate(d: dict, pair: str, deveval_key: str) -> list[str]:
+    """Pre-plot protocol check of every plotted arm's result files (reason_ci.discover matches only seed + budget):
+    within a bench group every arm's first pass must share the natives' sampling, seed (0) and thinking setting, its retry
+    must be the retry of that first pass, an A@sft arm's sft_digest must equal its checkpoint record's, and DevEval
+    must be read under ``deveval_key``. Returns the problems (empty = ok)."""
+    import os
+
+    import reason_ci as RC
+
+    bad = []
+    if os.environ.get("KVT_DEVEVAL_SCORER_VERSION") != deveval_key:
+        bad.append(f"KVT_DEVEVAL_SCORER_VERSION={os.environ.get('KVT_DEVEVAL_SCORER_VERSION')!r}, expected {deveval_key!r}")
+    for _, regime, benches in SUPER:
+        if regime == "off":
+            continue
+        for bench in benches:
+            e = d.get(f"{pair}/{regime}/{bench}")
+            if not e or not e.get("rows"):
+                continue
+            fm = e.get("first_max_new") or RC.FIRST_MAX_NEW
+            found = RC.discover(bench, pair, first_max_new=fm, seed=0)
+            ref = (found.get("A") or found.get("B"))
+            if ref is None:
+                bad.append(f"{bench}: no native A/B files")
+                continue
+            r0 = ref.first_settings or {}
+            for row in e["rows"]:
+                f = found.get(row["arm"])
+                if f is None:
+                    continue
+                st = f.first_settings or {}
+                for k in ("sampling", "version"):
+                    if st.get(k) != r0.get(k):
+                        bad.append(f"{bench} {row['arm']}: {k} {st.get(k)} != natives' {r0.get(k)}")
+                if st.get("seed", 0) != 0:
+                    bad.append(f"{bench} {row['arm']}: seed {st.get('seed')}")
+                want_think = regime == "on"
+                if "thinking" in st and bool(st["thinking"]) != want_think:
+                    bad.append(f"{bench} {row['arm']}: thinking {st['thinking']} in a reasoning-{regime} group")
+                if f.retry is not None:
+                    rst = RC._header(f.retry).get("settings", {})
+                    if int(rst.get("retry_of_max_new", -1)) != int(st.get("max_new", -2)):
+                        bad.append(f"{bench} {row['arm']}: retry of {rst.get('retry_of_max_new')} != first {st.get('max_new')}")
+                if row["arm"].startswith("A@sft:"):
+                    from kvt.sft_small import read_record
+
+                    rec = read_record(row["arm"][len("A@sft:"):])
+                    if st.get("sft_digest") != rec.get("digest"):
+                        bad.append(f"{bench} {row['arm']}: sft_digest {st.get('sft_digest')} != record {rec.get('digest')}")
+    return bad
+
+
 def main(argv: list[str] | None = None) -> int:
     import matplotlib
 
@@ -178,8 +230,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--extra-native", default="4B", help="a third native model drawn left of B native ('' = none)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--ft-caption", default=FT_CAPTION, help="caption line of the A + FT (task) bars")
+    ap.add_argument("--deveval-scorer", default="deveval-score-v2-clean", help="required DevEval scorer key")
+    ap.add_argument("--no-validate", action="store_true")
     a = ap.parse_args(argv)
     d = collect(json.loads(Path(a.cfgs).read_text()), a.pair, a.examples)
+    problems = validate(d, a.pair, a.deveval_scorer)
+    for pr in problems:
+        print(f"[plot] VALIDATION: {pr}")
+    if problems and not a.no_validate:
+        raise SystemExit(f"[plot] {len(problems)} protocol problems (--no-validate to plot anyway)")
+    print(f"[plot] DevEval scores read under {a.deveval_scorer}")
     from chance_levels import chance
     A, B = a.pair.split("-")
     X = a.extra_native if a.extra_native not in ("", A, B) else None

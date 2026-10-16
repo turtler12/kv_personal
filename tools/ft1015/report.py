@@ -33,13 +33,28 @@ import reason_ci as RC  # noqa: E402
 NI_MARGIN = 0.03
 
 
+def think_scores(first: Path, retry: Path | None, bench: str) -> dict[str, dict]:
+    """Thinking-on (letters / answer-key) benches: kvt.reason's merged first pass + retry; score = correct (outcome)."""
+    from kvt.reason import merge_retry, read_results
+
+    b = RC.load_bench(bench)
+    by_id = {it.id: it for it in b.load()}
+    a = {i: r for i, r in read_results(first, b, by_id).items() if i in by_id}
+    r = {i: x for i, x in read_results(retry, b, by_id).items() if i in by_id} if retry else {}
+    return {i: {**x, "score": float(x["correct"])} for i, x in merge_retry(a, r).items()}
+
+
 def fit_rows(bench: str, pair: str, arm: str, seed: int, first_max_new: int) -> dict[str, dict] | None:
-    """{item id: merged row with 'score'} of one result set (arm, seed), or None when it is not there / not scored."""
+    """{item id: merged row with 'score'} of one result set (arm, seed), or None when it is not there / not scored.
+    Generation benches score through kvt.gen_<bench>.arm_scores; any other (thinking-on) bench = answer-key correctness."""
     found = RC.discover(bench, pair, first_max_new=first_max_new, seed=seed)
     f = found.get(arm)
     if f is None or f.first is None:
         return None
-    fn = importlib.import_module(f"kvt.gen_{bench.split('_')[0]}").arm_scores
+    try:
+        fn = importlib.import_module(f"kvt.gen_{bench.split('_')[0]}").arm_scores
+    except ModuleNotFoundError:
+        return think_scores(f.first, f.retry, bench)
     try:
         rows = fn(f.first, f.retry, bench=bench) if bench.startswith("qmsum") else fn(f.first, f.retry)
     except KeyError:
@@ -428,27 +443,39 @@ def files(a: argparse.Namespace) -> int:
 
 
 def val(a: argparse.Namespace) -> int:
-    """Val-selection table: mean score (QMSum: key-fact recall) and mean words per arm over the given seeds."""
-    print(f"| arm ({a.bench}, seeds {a.seeds}) | n | mean score | mean words | mean gen tokens |")
-    print("|---|---|---|---|---|")
-    best = None
-    for arm in a.arms:
-        vals, wds, gts = [], [], []
+    """Val-selection table: mean score (QMSum: key-fact recall; thinking-on: answer-key accuracy) per arm over the given
+    seeds, with mean words / gen tokens and the out-of-budget-after-retry rate. Every arm must have every val item at
+    every seed (else: exit 1, nothing selected). Rule: argmax; exact ties -> the EARLIER arm in --arms order (pass the
+    epochs in increasing order). ``--base`` (e.g. A): its OOB rate is printed for the +10-point OOB guard."""
+    items = [it.id for it in RC.load_bench(a.bench).load()]
+    print(f"| arm ({a.bench}, seeds {a.seeds}, n items {len(items)}) | n | mean score | mean words | mean gen tokens | "
+          "OOB after retry |")
+    print("|---|---|---|---|---|---|")
+    res, missing = [], []
+    for k, arm in enumerate(a.arms + ([a.base] if a.base else [])):
+        vals, wds, gts, oob = [], [], [], []
         for sd in a.seeds:
             rows = fit_rows(a.bench, a.pair, arm, sd, a.first_max_new)
-            if rows is None:
+            miss = [i for i in items if rows is None or i not in rows]
+            if miss:
+                missing.append(f"{arm} seed {sd}: {len(miss)} items")
                 continue
-            vals += [r["score"] for r in rows.values()]
-            wds += [r.get("words") or 0 for r in rows.values()]
-            gts += [r["gen_tokens"] for r in rows.values()]
+            vals += [rows[i]["score"] for i in items]
+            wds += [rows[i].get("words") or 0 for i in items]
+            gts += [rows[i]["gen_tokens"] for i in items]
+            oob += [rows[i].get("outcome") == "out_of_budget" for i in items]
         if not vals:
-            print(f"| {arm} | pending | | | |")
+            print(f"| {arm} | MISSING | | | | |")
             continue
         m = float(np.mean(vals))
-        best = max(best or (m, arm), (m, arm))
-        print(f"| {arm} | {len(vals)} | {m:.4f} | {np.mean(wds):.1f} | {np.mean(gts):.1f} |")
-    if best:
-        print(f"selected: {best[1]} ({best[0]:.4f})")
+        if k < len(a.arms):
+            res.append((m, -k, arm))
+        print(f"| {arm} | {len(vals)} | {m:.4f} | {np.mean(wds):.1f} | {np.mean(gts):.1f} | {np.mean(oob):.3f} |")
+    if missing:
+        print("MISSING (no selection): " + "; ".join(missing))
+        return 1
+    best = max(res)
+    print(f"selected: {best[2]} ({best[0]:.4f})")
     return 0
 
 
@@ -481,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--arms", nargs="+", required=True)
     v.add_argument("--seeds", type=int, nargs="+", default=[1, 2])
     v.add_argument("--first-max-new", type=int, default=512)
+    v.add_argument("--base", default=None, help="reference arm (e.g. A) printed for the OOB guard")
     a = ap.parse_args(argv)
     return {"tables": tables, "cv": cv, "files": files, "val": val}[a.cmd](a)
 
