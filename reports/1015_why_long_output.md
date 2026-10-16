@@ -1047,3 +1047,14 @@ and both GPUs were otherwise idle, ZebraLogic 200 + DevEval 500 for G4 were run 
 constraint-logic practice in the generic stage 2 raises puzzle accuracy (dose: 13% → 50% logic rows, +.07) but does not
 lower exposure amplification further. The accuracy gain comes from better long reasoning on the map, not from
 less drift.
+
+### 10.2 Fresh confirmation on ZebraLogic (pre-registered 13:45 UTC, before any run)
+
+* Items: ZebraLogic items 200–473 = **274 items from 274 puzzles never used** by any proxy, selection, oracle or eval in
+  this work. The protocol is identical to the 200-item eval (seed 0, first pass 4,096 tokens, out-of-budget retry at
+  8,192, item-seeded sampling).
+* Arms: **G4**, **G2n8**, **1.7B native**. The 1.7B native is regenerated on all 474 items in the local store, so its
+  first 200 also check reproducibility against the canonical .595.
+* **Primary: G4 − 1.7B on the 274 fresh items, paired, puzzle-clustered 95% bootstrap CI. "G4 beats 1.7B on ZebraLogic"
+  only if the CI excludes 0 above. Otherwise it is a tie (or a loss).** Secondary: G2n8 − 1.7B, G4 − G2n8.
+* DevEval selection-free check (already run): G4 on items 100–499, reported next to it.
