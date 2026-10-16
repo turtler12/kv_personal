@@ -283,7 +283,22 @@ def tf_base_summary(bench: str) -> dict[str, Any]:
         if f"{lab}.iso_out_err" in A[0]:
             row["iso_out_err"] = float(np.mean([a[f"{lab}.iso_out_err"].mean() for a in A]))
             row["sys_js"] = float(np.mean([a[f"{lab}.sys_js"].mean() for a in A]))
+        # F = sum(KL - KL_split) / sum(KL_q-only - KL_split), q-only and split from the full tf pass (same teacher)
+        F_ = [fid[r["id"]] for r in recs]
+        row["F"] = ratio(np.array([(a[f"{lab}.kl"] - f["native_split.kl"]).sum() for a, f in zip(A, F_)]),
+                         np.array([(f["Bq.kl"] - f["native_split.kl"]).sum() for f in F_]), W)
         out[lab] = row
+    # paired decomposition of the task map's TF gain over the generic base: stage 1 (generic base -> task base) vs
+    # stage 2 (task base -> task map)
+    full = [fid[r["id"]] for r in recs]
+    tok = np.array([len(a["task.kl"]) for a in full], float)
+    gb = np.array([a["generic_base.kl"].sum() for a in arrs])
+    tb = np.array([a["task_base.kl"].sum() for a in arrs])
+    tm = np.array([a["task.kl"].sum() for a in full])
+    n = len(recs)
+    out["stage1_gain"] = boot_stat(lambda w: float((w * (gb - tb)).sum() / (w * tok).sum()), W, n)
+    out["stage2_gain"] = boot_stat(lambda w: float((w * (tb - tm)).sum() / (w * tok).sum()), W, n)
+    out["stage1_share"] = boot_stat(lambda w: float((w * (gb - tb)).sum() / (w * (gb - tm)).sum()), W, n)
     return out
 
 
@@ -638,8 +653,8 @@ def tables(S: dict[str, Any]) -> str:
     if S.get("tf_base"):
         L.append("\n### Stage-1 base alone vs full map (same items, same teacher): is the task gain in the base "
                  "(fit on the task's documents) or in the learned stage (8B's traces)?\n")
-        L.append("| bench | n | arm | KL all | KL ctx-copy | KL other | top-1 | K rel err | V rel err | iso out err |")
-        L.append("|---|---|---|---|---|---|---|---|---|---|")
+        L.append("| bench | n | arm | KL all | F | KL ctx-copy | KL other | top-1 | K rel err | V rel err | iso out err |")
+        L.append("|---|---|---|---|---|---|---|---|---|---|---|")
         names = {"generic_base": "generic base (FineWeb ridge, no distill)", "task_base": "task base (task-doc ridge, "
                  "no trace distill)"}
         for b, s_ in S["tf_base"].items():
@@ -647,9 +662,15 @@ def tables(S: dict[str, Any]) -> str:
                 r = s_[a]
                 kv = r.get("kv", {})
                 L.append(f"| {b} | {s_['n_items']} | {names.get(a, LABEL.get(a, a))} | {fmt(r['kl_all'])} | "
-                         f"{fmt(r['kl_ctx_copy'])} | {fmt(r['kl_other'])} | {fmt(r['top1'])} | "
+                         f"{fmt(r['F'])} | {fmt(r['kl_ctx_copy'])} | {fmt(r['kl_other'])} | {fmt(r['top1'])} | "
                          f"{kv.get('k_rel', float('nan')):.3f} | {kv.get('v_rel', float('nan')):.3f} | "
                          f"{r.get('iso_out_err', float('nan')):.3f} |")
+            L.append(f"| {b} | {s_['n_items']} | **stage-1 gain** (generic base − task base, KL) | "
+                     f"{fmt(s_['stage1_gain'])} | | | | | | | |")
+            L.append(f"| {b} | {s_['n_items']} | **stage-2 gain** (task base − task map, KL) | "
+                     f"{fmt(s_['stage2_gain'])} | | | | | | | |")
+            L.append(f"| {b} | {s_['n_items']} | **stage-1 share** of the generic-base → task-map KL gain | "
+                     f"{fmt(s_['stage1_share'], 2)} | | | | | | | |")
     if S.get("kvrecon"):
         L.append("\n### Context K/V reconstruction vs 8B native with floors and centred metrics (RoPE-free keys; "
                  "first token excluded; mean over the 36 layers × 8 KV heads; 95% CI over items)\n")
