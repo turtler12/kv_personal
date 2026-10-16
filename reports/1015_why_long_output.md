@@ -769,3 +769,13 @@ Teacher-forced, **one generic map matches the DevEval task map** (F .163 vs .157
 ZebraLogic task base. Cost: 0.6 B map parameters, 1.2 GFLOP / token (7.5% of an 8B prefill).
 Full ZebraLogic 200 and DevEval 500 generation evals are running (§9.10). The DevEval scorer was rebuilt on local disk
 and validated: re-scoring rc-3ba4's 500 rows reproduces 500/500 stored outcomes (112 passes).
+
+### 9.10 Full evaluation of the candidate (pre-registered before any G1n8 generation result)
+
+* Candidate: **G1n8**, chosen on teacher-forced proxies. **Declared selection effect:** the proxies were computed on the
+  first 50 ZebraLogic / 100 DevEval eval items (teacher-forced on 8B's responses, no accuracy), and the full evals include
+  those items. With ~6 arms screened, the bias is small but not zero. A clean confirmation would use held-out items
+  (ZebraLogic items 200+, DevEval items outside the 500-item eval set), noted as a follow-up.
+* Readout: ZebraLogic 200 accuracy and DevEval 500 pass@1 (local harness), paired vs 1.7B native (.595 / .274) and vs
+  rc-3ba4 (.395 / .224); puzzle / repository-clustered 95% CIs. **"Beats 1.7B" = CI excludes 0 above; otherwise a tie
+  (or a loss).** Also the late own/TF drift ratio on all 200 ZebraLogic trajectories (rule of §8.1 / d1).
