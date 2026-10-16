@@ -550,8 +550,9 @@ def train(a: argparse.Namespace) -> int:
 
     def teacher_logits(th: Any, lo: int | None = None, hi: int | None = None) -> Any:
         """Rows [lo, hi) of the teacher's answer-row logits; no bounds = all rows, computed exactly as the teacher's
-        own ``logits_to_keep=n_ans + 1`` forward (lm_head on the n_ans + 1 kept rows, last row dropped)."""
-        with torch.inference_mode():
+        own ``logits_to_keep=n_ans + 1`` forward (lm_head on the n_ans + 1 kept rows, last row dropped). no_grad, not
+        inference_mode: the result enters the autograd graph of the KL (saved for backward)."""
+        with torch.no_grad():
             if lo is None:
                 return teacher.lm_head(th).to(torch.bfloat16)[0, :-1]
             return teacher.lm_head(th[:, lo:hi]).to(torch.bfloat16)[0]
