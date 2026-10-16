@@ -1266,3 +1266,21 @@ teacher-forced KL on reasoning tokens is small and falls with position (.10 at 0
 the long-output loss sits in the thinking-off rows and the first 1k tokens. A teacher-forced metric cannot measure
 exposure amplification; only own-trajectory readouts do (still owed: the generic own-trajectory drift on held-out logic
 prompts). G2n8long is added to this table after its fit.
+
+### 10.6 Selection rule for long-output generic recipes (pre-registered 19:15 UTC, before any drift scoring)
+
+* **Primary:** LONG-validation teacher-forced KL (§10.5). **Secondary, for exposure amplification (which teacher-forced
+  KL cannot see):** a GENERIC own-trajectory drift metric on ~40 held-out generic prompts (K&K / FLD / OpenThoughts from
+  the held-out side of generic-selfstudy v1, never ZebraLogic, plus a few long code / chat prompts). Each map samples
+  its own trajectory (8B decoding on the map's cache, eval-protocol sampling, cap 8,192). The metric is the own-
+  trajectory ÷ teacher-forced KL ratio by position bin out to 8k, where the teacher-forced reference is 8B's own natural
+  trace for the same prompt (G2n8long's untruncated rollouts).
+* **Rule: a recipe is eligible if its long-val TF KL is not worse than the best by > 2 paired SE; among eligible
+  recipes, the lower generic late drift (1–8k bins pooled) wins.** Arms: G2n8, G4, G4n16s65, G2n8long.
+* By the primary metric alone (§10.5), **G2n8** is the selected generic map (G4 is +.0025 ± .0008, ~3 SE worse).
+  The all-plot evaluation therefore uses G2n8. G4's finished rows are kept as a secondary row. G4 had been chosen
+  partly on eval-subset proxies; per the user's rule, the selection is now on generic validation only. On the clean
+  evals the two tie (fresh ZebraLogic +.004; DevEval .336 vs .324).
+* Queued after the plot suite and the drift metric (lower priority): **G2n8-full** = G2n8 with the whole ν 8 map (≈ 0.6 B
+  params) trained directly from the ridge init instead of a rank-16 adapter. G2n8-r256 was dropped by the user. R1b
+  (MLP adapter at the converged budget) was preempted and never completed.
