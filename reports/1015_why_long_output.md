@@ -1045,3 +1045,11 @@ remove the drift. G4 (50% logic) tests the dose.
    reduced-rank (RRR / CCA) factorization; a variance (PCA) projection does not work.
 4. *Confirmation still owed:* a second fit seed of G4 (running: proxies) and DevEval on items outside the 500-item
    eval set (other repositories).
+
+### 10.3 QuALITY with reasoning ON (long context + long output) — pre-registered 14:50 UTC, before the run
+
+* G4 on the first 200 questions of `quality_d50q10_think` (eval protocol: seed 0, first pass 4,096 tokens, out-of-budget
+  retry at 8,192), paired with the staged 1.7B / 8B / rc-3ba4 rows of the same items, **article-clustered** 95% CIs.
+  Earlier generic maps only tied 1.7B here (+.028 at n 50).
+* **"G4 beats 1.7B on QuALITY-think" iff the CI of G4 − 1.7B excludes 0 above.** Also reported: the late own/TF drift
+  ratio on G4's trajectories (`readout`, first 200 items).
