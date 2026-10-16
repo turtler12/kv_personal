@@ -1249,3 +1249,20 @@ rows, 13 of them loops). Loops overall 2 / 552 and 13 / 828. Per family, before 
 The reweighting is modest (reasoning rows .70 → .74 of the loss). The main change is that 8B's reasoning is now seen to
 its end (median 4.5k, p90 11.6k tokens), i.e. the 5–8k regime ZebraLogic drifts in. The inputs are unchanged (contexts
 ≤ 7.5k tokens).
+
+**§10.5 result: LONG generic validation** (100 held-out self-study rows with G2n8long's untruncated 8B turns, teacher-
+forced, forward only; native 8B NLL .2571):
+
+| map | **long-val KL (± SE)** | Δ vs best (± paired SE) | KL 0–1k | 1–2k (n 57) | 2–4k (n 36) | 4k+ (n 27) | KL think on / off | mapped NLL |
+|---|---|---|---|---|---|---|---|---|
+| **G2n8** | **.0970 ± .0093** | best | .1047 | .0237 | .0118 | .0073 | .016 / .151 | .359 |
+| G4 | .0995 ± .0097 | +.0025 ± .0008 | .1071 | .0239 | .0109 | .0066 | .015 / .156 | .360 |
+| G4n16s65 | .1023 ± .0096 | +.0053 ± .0010 | .1098 | .0257 | .0138 | .0082 | .018 / .159 | .364 |
+| G1n8 | .1227 ± .0121 | +.0257 ± .0031 | .1310 | .0245 | .0120 | .0065 | .014 / .195 | .385 |
+
+**Pre-registered metric → G2n8 is best; G4n16s65 is not adopted** (worse overall and in the 2–4k / 4k+ bins). So the
+ν 16 / 65M base's lower ZebraLogic drift does not show up as a better teacher-forced fit of long generic reasoning. The
+teacher-forced KL on reasoning tokens is small and falls with position (.10 at 0–1k, < .01 after 2k), because most of
+the long-output loss sits in the thinking-off rows and the first 1k tokens. A teacher-forced metric cannot measure
+exposure amplification; only own-trajectory readouts do (still owed: the generic own-trajectory drift on held-out logic
+prompts). G2n8long is added to this table after its fit.
