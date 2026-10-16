@@ -68,7 +68,7 @@ def arm_matrix(spec_arm: dict, bench: str, pair: str, seeds: list[int], ids: lis
 
 
 def stat_str(s: Any, pct: bool = False) -> str:
-    return f"{s.point:+.3f} [{s.lo:+.3f}, {s.hi:+.3f}]" if not pct else f"{s.point:.0%} [{s.lo:.0%}, {s.hi:.0%}]"
+    return f"{s.est:+.3f} [{s.lo:+.3f}, {s.hi:+.3f}]" if not pct else f"{s.est:.0%} [{s.lo:.0%}, {s.hi:.0%}]"
 
 
 def latency_table(lat: dict, kind: str, ids: list[str], gen_tokens: np.ndarray) -> dict[str, float] | None:
@@ -130,24 +130,24 @@ def tables(a: argparse.Namespace) -> int:
                       + " |" * 9)
             continue
         s = boot.mean(pi)
-        row: dict[str, Any] = {"label": label, "score": s.point, "lo": s.lo, "hi": s.hi,
+        row: dict[str, Any] = {"label": label, "score": s.est, "lo": s.lo, "hi": s.hi,
                                "n_fits": r["scores"].shape[0], "n_samples": r["scores"].shape[1],
                                "complete": r["complete"]}
         cells = [label + ("" if r["complete"] else " (incomplete)"),
-                 f"{r['scores'].shape[0]} x {r['scores'].shape[1]}", f"{s.point:.3f} [{s.lo:.3f}, {s.hi:.3f}]"]
+                 f"{r['scores'].shape[0]} x {r['scores'].shape[1]}", f"{s.est:.3f} [{s.lo:.3f}, {s.hi:.3f}]"]
         for other in (ref, tr):
             o = arms.get(other)
             if o is None or o["per_item"] is None or other == label or not np.isfinite(o["per_item"]).all():
                 cells.append("—")
                 continue
             d = boot.mean(pi - o["per_item"])
-            row[f"d_{other}"] = (d.point, d.lo, d.hi)
+            row[f"d_{other}"] = (d.est, d.lo, d.hi)
             cells.append(stat_str(d))
         if ref in arms and top in arms and arms[ref]["per_item"] is not None and arms[top]["per_item"] is not None \
                 and label not in (ref,):
             g = boot.ratio(pi - arms[ref]["per_item"], arms[top]["per_item"] - arms[ref]["per_item"])
-            row["gap_closed"] = (g.point, g.lo, g.hi)
-            cells.append(f"{g.point:.0%} [{g.lo:.0%}, {g.hi:.0%}]")
+            row["gap_closed"] = (g.est, g.lo, g.hi)
+            cells.append(f"{g.est:.0%} [{g.lo:.0%}, {g.hi:.0%}]")
         else:
             cells.append("—")
         fm = np.nanmean(r["scores"], axis=(1, 2))
@@ -177,7 +177,7 @@ def tables(a: argparse.Namespace) -> int:
         d = boot.mean(x["per_item"] - y["per_item"])
         verdict = ("FT better (CI > 0)" if d.lo > 0 else "FT non-inferior (CI lower bound > −margin)" if d.lo > -NI_MARGIN
                    else "transfer better (CI < 0)" if d.hi < 0 else "inconclusive (CI crosses −margin)")
-        ni.append({"ft": p[0], "transfer": p[1], "d": (d.point, d.lo, d.hi), "verdict": verdict})
+        ni.append({"ft": p[0], "transfer": p[1], "d": (d.est, d.lo, d.hi), "verdict": verdict})
     if ni:
         md += ["", f"Pre-registered non-inferiority (margin ±{NI_MARGIN}): FT − transfer, paired, clustered", "",
                "| FT arm | transfer arm | FT − transfer [95% CI] | verdict |", "|---|---|---|---|"]
