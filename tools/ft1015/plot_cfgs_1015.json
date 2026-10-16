@@ -31,15 +31,21 @@
    "task:bamboo": "rc-743302a6dd78",
    "task:longbench2": "rc-2b7995768d0c",
    "task:qmsum": "rc-4b3e9ddea946",
-   "task:deveval": "rc-90962817986b"
+   "task:deveval": "rc-90962817986b",
+   "task:math500": "rc-cdb7968ee8e1",
+   "task:bcb": "rc-3301dd41ada8"
   },
   "FT distill-8B": {
    "task:deveval": "sft:dv_fkdf_lr5e-06_s0-ep3",
-   "task:qmsum": "sft:q_fkdf_lr5e-06_s0-ep3"
+   "task:qmsum": "sft:q_fkdf_lr5e-06_s0-ep3",
+   "task:math500": "sft:math_fkd_lr5e-06_s0-ep3",
+   "task:bcb": "sft:bcb_fkd_lr5e-06_s0-ep2"
   },
   "FT gold": {
    "task:deveval": "sft:dv_f1_lr1e-05_s0-ep2",
-   "task:qmsum": "sft:q_f1_lr1e-05_s0-ep3"
+   "task:qmsum": "sft:q_f1_lr1e-05_s0-ep3",
+   "task:math500": "sft:math_f1_lr1e-05_s0-ep1",
+   "task:bcb": "sft:bcb_f1_lr1e-05_s0-ep3"
   }
  }
 }

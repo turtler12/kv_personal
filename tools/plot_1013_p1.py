@@ -58,6 +58,7 @@ PRETTY = {
     "quality_d50q10": "QuALITY", "contractnli_d50q10": "ContractNLI", "bamboo_paperqa_16k": "BAMBOO PaperQA",
     "longhealth_test": "LongHealth", "longbench2_28k": "LongBench v2",
     "deveval": "DevEval (code)", "qmsum": "QMSum (summarization)",
+    "math500": "MATH-500 (math)", "bcb": "BigCodeBench (code)",
 }
 SUPER = (
     ("short context · reasoning off", "off", ("hellaswag", "piqa", "arc_challenge")),
@@ -67,11 +68,11 @@ SUPER = (
     ("long context · reasoning on", "on",
      ("quality_d50q10_think", "contractnli_d50q10_think", "bamboo_paperqa_16k_think", "longhealth_test_think",
       "longbench2_28k_think")),
-    ("generation · reasoning off", "gen", ("deveval", "qmsum")),
+    ("generation · reasoning off", "gen", ("deveval", "qmsum", "math500", "bcb")),
 )
 TASK_OF = {"zebralogic": "zebralogic", "quality_d50q10_think": "quality", "contractnli_d50q10_think": "contractnli",
            "bamboo_paperqa_16k_think": "bamboo", "longhealth_test_think": "longhealth",
-           "longbench2_28k_think": "longbench2", "deveval": "deveval", "qmsum": "qmsum"}
+           "longbench2_28k_think": "longbench2", "deveval": "deveval", "qmsum": "qmsum", "math500": "math500", "bcb": "bcb"}
 BQ_COLOR = "#404040"  # generation groups: the decode model without context (Bq), dashed
 SHORT_OUT_BG, LONG_OUT_BG = "#e8f5e9", "#fdecea"  # background: short output (reasoning off) / long (reasoning on, gen)
 METHODS = (("ridge", "#1f77b4"), ("HeteroFold", "#ff7f0e"), ("KVLingo", "#2ca02c"))
@@ -83,7 +84,9 @@ FT_HATCH = {b: "//" for b in ("bamboo_paperqa_16k_think", "longhealth_test_think
 FT_EPOCH_SRC = {"deveval": "DevEval repo-CV", "qmsum": "QMSum val", "zebralogic": "ZebraLogic val",
                 "quality_d50q10_think": "QuALITY val", "contractnli_d50q10_think": "ContractNLI val",
                 "math500": "MATH-500 val", "bcb": "BigCodeBench val"}  # else: fixed E* (FT_HATCH benches)
-FT_IDS = {"deveval": "DevEval 12/454", "qmsum": "QMSum 0"}  # unfinished 8B responses dropped from the map's train ids
+FT_IDS = {"deveval": "DevEval 12/454", "qmsum": "QMSum 0"}
+GEN_TRAIN_NOTE = {"math500": "task train: 1,280 train / 100 val problems", "bcb": "task train: 564 train / 62 val items"}
+BCB_KEY = "bcb-score-v1+env-31ee2bc7f098"  # the BigCodeBench scorer key the plot must read (kvt.gen_bcb.scorer_key())  # unfinished 8B responses dropped from the map's train ids
 
 
 def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
@@ -123,7 +126,8 @@ def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
         l2 += (" On DevEval the bar order between the FT arms at seed 0 is a tie (see the k=4 table in "
                "reports/1015_finetune_vs_transfer.md).")
     l3 = "Seed-0 natives / maps generated on earlier pods (H100 / H200), FT arms on the 1015 H200 pod" + (
-        f"; all DevEval scored under {key} on one pod." if "deveval" in drawn else ".")
+        f"; all DevEval scored under {key} on one pod" if "deveval" in drawn else "") + (
+        f"; BigCodeBench under {BCB_KEY}" if "bcb" in drawn else "") + "."
     extra = [b for b in ("math500", "bcb") if b in drawn]
     l4 = ("Task maps: one recipe on every bench; supervision = the first <= 1,024 tokens of the 8B's seed-0 response on the "
           "task's train items" + ("; QMSum config T = 512, but every QMSum response is < 512 tokens, so identical to 1,024"
@@ -494,6 +498,11 @@ def validate(d: dict, pair: str, deveval_key: str) -> list[str]:
     bad = []
     if os.environ.get("KVT_DEVEVAL_SCORER_VERSION") != deveval_key:
         bad.append(f"KVT_DEVEVAL_SCORER_VERSION={os.environ.get('KVT_DEVEVAL_SCORER_VERSION')!r}, expected {deveval_key!r}")
+    if d.get(f"{pair}/gen/bcb", {}).get("rows"):
+        from kvt.gen_bcb import scorer_key
+
+        if scorer_key() != BCB_KEY:
+            bad.append(f"BigCodeBench scorer key {scorer_key()!r}, expected {BCB_KEY!r}")
     for _, regime, benches in SUPER:
         if regime == "off":
             continue
@@ -588,7 +597,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[plot] VALIDATION: {pr}")
     if problems and not a.no_validate:
         raise SystemExit(f"[plot] {len(problems)} protocol problems (--no-validate to plot anyway)")
-    print(f"[plot] DevEval scores read under {a.deveval_scorer}")
+    print(f"[plot] DevEval scores read under {a.deveval_scorer}; BigCodeBench under {BCB_KEY}")
     from chance_levels import chance
     A, B = a.pair.split("-")
     X = a.extra_native if a.extra_native not in ("", A, B) else None
@@ -606,6 +615,8 @@ def main(argv: list[str] | None = None) -> int:
                      if card(m, f"task:{task}").get("stage1_docs") not in (None, "—")), None)
         items = next((v for m in ("kvlingo", "heterofold") for k, v in (card(m, f"task:{task}").get("task") or {}).items()
                       if k.endswith("_train_items")), None)
+        if task in GEN_TRAIN_NOTE:  # 1015 builder-2 groups: fixed note (train / val sizes of the task split)
+            return GEN_TRAIN_NOTE[task]
         if task == "qmsum":
             parts = [f"{docs} meetings" if docs else None, f"{items} items" if items else None]
         else:
