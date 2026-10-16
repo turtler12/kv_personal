@@ -215,6 +215,12 @@ def eval_sha(items: list[Any]) -> str:
     return sha256_text(json.dumps([[it.id, it.meta.get("query"), it.answer] for it in items], ensure_ascii=False))
 
 
+def query_of(it: Any) -> str:
+    """The item's query: eval items carry it in meta; task items (kvt.taskdata) only in the question text."""
+    q = it.meta.get("query")
+    return q if q else it.question.split("Query:", 1)[1]
+
+
 def load_keyfacts(path: Path | None = None) -> tuple[dict, str]:
     """(file dict, sha256 of the file bytes)."""
     p = path or keyfacts_path()
@@ -244,7 +250,7 @@ def extract_facts(items: list[Any], judge: Judge, *, workers: int = 8) -> tuple[
         return f if f is not None and lo <= len(f) <= hi else None
 
     def one(it: Any) -> tuple[str, list[str] | None, dict]:
-        val, info = judge.ask(FACTS_PROMPT.format(query=it.meta["query"].strip(), ref=it.answer.strip()),
+        val, info = judge.ask(FACTS_PROMPT.format(query=query_of(it).strip(), ref=it.answer.strip()),
                               FACTS_MAX_TOKENS, accept)
         return it.id, val, info
 
@@ -437,8 +443,22 @@ def cmd_summary(a: argparse.Namespace) -> int:
     return 0
 
 
+BENCHES = ("qmsum", "qmsum_task_val", "qmsum_task_train")
+
+
+def set_bench(name: str) -> None:
+    """Which kvt.reason bench the commands work on (default the eval, ``qmsum``). ``qmsum_task_val`` (1015 val
+    selection): its own frozen key-fact file <reason root>/qmsum_task_val/keyfacts_..., the SAME prompt / judge /
+    settings; items = the task val split (references = the release's answers)."""
+    global BENCH
+    if name not in BENCHES:
+        raise SystemExit(f"--bench {name!r}: one of {BENCHES}")
+    BENCH = name
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tools/qmsum_score.py")
+    ap.add_argument("--bench", default="qmsum", help=f"one of {BENCHES} (default the eval)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("facts", help="extract + freeze the eval references' key facts (once)")
     f.add_argument("--out", default=None)
@@ -454,6 +474,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--attempts", type=int, default=6)
         p.add_argument("--workers", type=int, default=8)
     a = ap.parse_args(argv)
+    set_bench(a.bench)
     return {"facts": cmd_facts, "judge": cmd_judge, "summary": cmd_summary}[a.cmd](a)
 
 

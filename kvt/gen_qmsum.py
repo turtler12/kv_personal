@@ -235,7 +235,8 @@ def load_scores(result: Path, rows: dict[str, dict]) -> dict[str, dict]:
     return {i: r for i, r in sc.items() if i in rows and r.get("text_sha256") == sha256_text(rows[i]["text"])}
 
 
-def arm_scores(first: Path, retry: Path | None = None, ids: list[str] | None = None) -> dict[str, dict]:
+def arm_scores(first: Path, retry: Path | None = None, ids: list[str] | None = None, bench: str = "qmsum"
+               ) -> dict[str, dict]:
     """Analyzer API (as kvt.gen_deveval.arm_scores): per item of an arm, the first pass + budget retry merged with
     ``kvt.reason.merge_retry``; each row (the merged kvt.reason row) gets ``score`` (the recall of the file the row
     came from), ``first_score``, ``rougeL``, ``words``, ``zero_reason`` (looped / out_of_budget / empty -> 0),
@@ -244,7 +245,7 @@ def arm_scores(first: Path, retry: Path | None = None, ids: list[str] | None = N
     from . import reason_benches  # noqa: F401
     from .reason import REASON_BENCHES, merge_retry, read_results
 
-    bench = REASON_BENCHES["qmsum"]
+    bench = REASON_BENCHES[bench]  # "qmsum" (eval) or "qmsum_task_val" (1015 val selection)
     items = {it.id: it for it in bench.load()}
     a = {i: r for i, r in read_results(Path(first), bench, items).items() if i in items}
     has_retry = retry is not None and Path(retry).exists()

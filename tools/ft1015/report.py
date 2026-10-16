@@ -41,7 +41,7 @@ def fit_rows(bench: str, pair: str, arm: str, seed: int, first_max_new: int) -> 
         return None
     fn = importlib.import_module(f"kvt.gen_{bench.split('_')[0]}").arm_scores
     try:
-        rows = fn(f.first, f.retry)
+        rows = fn(f.first, f.retry, bench=bench) if bench.startswith("qmsum") else fn(f.first, f.retry)
     except KeyError:
         return None
     return {i: {**r, "score": float(r["score"]) if r.get("score") is not None else float(bool(r["pass"]))}
