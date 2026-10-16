@@ -742,7 +742,7 @@ base docs (200 × 32k).
 | generic mix | 0.65M (41k) | .733 / .518 / 5.07 (overfit) | .955 / .638 / 4.40 (overfit) |
 | generic mix | 6.5M (406k) | .730 [.687, .764] / **.504 [.464, .537]** / .568 [.535, .605] | .952 / **.550 [.527, .576]** / .658 [.632, .686] |
 | FineWeb 32k docs (rc-3ba4 base) | 6.5M (410k) | .900 / .667 / .900 | 1.054 / .547 / .864 |
-| generic mix | 65M (4.1M) | *running* | *running* |
+| generic mix | **65M (4.1M)** | .737 [.693, .770] / .511 [.471, .543] / .547 [.514, .584] | .956 / .550 [.527, .574] / .524 [.504, .548] |
 
 * ν 2 (every current map) is saturated at 0.65M tokens: more data does nothing for the narrow band.
 * ν 8 is nearly saturated by 6.5M. The generic mix beats FineWeb on code at equal tokens (.50 vs .67), and they tie on
@@ -794,3 +794,14 @@ ZebraLogic bottleneck for the best generic map.**
   cached), budget 640 with early stop p4/every 5 (converged-budget rule), seed 0. GPU smoke (2 steps) before each.
 * Primary readout: M1 − C on ZebraLogic 200, paired, puzzle-clustered. **Success = ≥ +.10 with the CI excluding 0 AND
   the late own/TF ratio moving toward ≈ 1 while C's does not.** Smaller = tie. DevEval no-harm check if time allows.
+
+**65M-token result (§9.8 table completed) — data alone does not do it.** Base-only F is flat from 6.5M to 65M tokens
+for ν 2 and ν 8 (DevEval .73 → .74, .50 → .51; ZebraLogic .95 → .96, .55 → .55). ν 28 keeps improving slowly (DevEval .57 →
+.55, ZebraLogic .66 → .52) and only reaches ν 8's level at 65M tokens, at 3.5× ν 8's cost. Uniform K/V R² of the same
+bases (DevEval / ZebraLogic, K): ν 2 .57 → .61 → .61 / .60 → .64 → .64; ν 8 .56 → .67 → .68 / .58 → .69 → .70; ν 28 −.17 → .68 →
+.71 / → .69 → .72 (0.65M → 6.5M → 65M). That is about +.03 per decade for ν 28, nowhere near the in-sample .81, and its in-sample
+F of .17 is far below the generic .55. **What separates a generic base from the in-sample ceiling is coverage of the
+eval contexts' distribution, not data volume or linear capacity (beyond ν 8).** Extrapolating ν 28's slope (−.02
+DevEval / −.13 ZebraLogic F per decade) does not reach the in-sample level within any feasible data budget. Belief
+change on the user's hypothesis: a larger linear map helps up to ν ≈ 8 (and that gain is real, cheap and kept by stage
+2, §9.9). Beyond that, more generic data buys little; the ν 28 rung pays only with ≫ 65M tokens.
