@@ -677,3 +677,34 @@ AM-chat KL at every step is below rc-3ba4's/R2's at equal steps (.0190 vs .0223 
 * The R2 gain is small but CI-separated, so per the pre-registered rule R1 and G2 are re-run at the converged budget:
   **G1b** `rc-5978e4d587dc`, **G2b** `rc-bb33d856ce3e`, **R1b** `rc-b1347258b6cf` (each = its 160-step config with
   steps 640 + early stop). Clean one-knob pairs: R2 vs G1b (base corpus), G1b vs G2b (stage-2 data), R2 vs R1b (adapter).
+
+### 9.7 Capacity of the stage-1 linear map: MORE SOURCE LAYERS cut F sharply (R² understates it)
+
+Teacher-forced F of stage-1 ridge bases alone (no stage 2), every rung solved from one moment pass (`why_scale.py`),
+sink token included. "in-sample" = fit on all 500 DevEval eval contexts (diagnostic ceiling); "generic FineWeb" = rc-3ba4's
+own 200 × 32k FineWeb base docs (6.5M tokens, 410k rows; out-of-sample for both evals).
+
+| source layers per target layer (ν) | 2 (every current map) | 4 | 8 | 28 (all) | 28 per-head |
+|---|---|---|---|---|---|
+| DevEval-100 F, **in-sample** | .773 [.736, .807] | .512 [.477, .548] | .322 [.293, .351] | **.170 [.152, .185]** | .529 |
+| DevEval-100 K/V R², in-sample | .69 / .54 | .73 / .60 | .76 / .65 | .81 / .72 | .71 / .55 |
+| DevEval-100 F, generic FineWeb base | .900 [.870, .929] | .768 [.731, .796] | **.667 [.630, .695]** | .900 [.855, .960] | .987 |
+| ZebraLogic-50 F, generic FineWeb base | 1.054 [1.030, 1.078] | .798 [.771, .827] | **.547 [.524, .570]** | .864 [.825, .908] | 1.124 |
+| (task map / rc-3ba4 / G1, with stage 2: DevEval F) | .157 / .322 / .231 | | | | |
+
+* **The linear per-token family is far more expressive than the ν = 2 band every map uses.** Fit in-sample, an all-layer
+  ridge reaches DevEval F .17, the level of the task map (.157), with no stage 2 at all. R² rises only .69 → .81, so
+  R² understates what extra source layers buy for the decoder (the a2 R² → F curve holds within one band only).
+* **It generalizes, up to the data it is fit on.** A generic FineWeb base at ν 8 halves ZebraLogic F (1.05 → .55) and
+  cuts DevEval F by a quarter (.90 → .67) out-of-sample, base-only. At ν 28 (28,672 features, 410k rows) it overfits
+  (F back to .86–.90 while context-copy F keeps falling). Whether more generic data rescues ν 28 is the scaling run
+  (65M tokens, §9.8).
+* Cross-head mixing is essential (per-head ν 28 ≈ useless).
+* Inference cost of ν 8 / 28: the map is applied once per context token: 36 layers × K,V × (ν·1,024 × 1,024) ≈ 0.6 /
+  2.1 GFLOP per token, vs ≈ 3.4 for 1.7B's own prefill and ≈ 16 for 8B's. Cheap enough: still a one-pass linear map.
+* **Next (queued):** G1n8 `rc-1a6a3cbe1089` = G1 at the converged budget with kv_nu 2 → 8 (one knob vs G1b).
+
+**Generation proxies (ZebraLogic first 50, eval protocol; 1.7B .58, rc-3ba4 .36 on the same 50):** G1 .46 (+.10 [.00,
+.22] vs rc-3ba4; −.12 [−.26, .04] vs 1.7B), G2' .44 (+.08 [−.06, .22]), R1 .42 (+.06). The late own/TF drift ratio is
+≈ 2.7 for every generic arm (rc-3ba4 2.74 on the same items). Neither a broad base nor generic self-study removes the
+compounding; only the task map's in-domain trace distillation did (§8.2).
