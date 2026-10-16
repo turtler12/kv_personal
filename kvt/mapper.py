@@ -156,6 +156,8 @@ class PackedTargetLayerMap:
     value_y_means: Any
     target_kv_heads: int
     head_dim: int
+    key_x_shared: bool = False
+    value_x_shared: bool = False
 
     @property
     def resident_bytes(self) -> int:
@@ -325,6 +327,8 @@ def pack_linear_mapper(
                     value_y_means=value_y_means,
                     target_kv_heads=layer_map.kv_heads,
                     head_dim=artifact.head_dim,
+                    key_x_shared=_rows_identical(key_x_means),
+                    value_x_shared=_rows_identical(value_x_means),
                 )
             )
     return PackedLinearMapperRuntime(
@@ -354,25 +358,30 @@ def map_source_cache_to_target_cache_packed(
         positions if positions is not None else _default_positions(layers[0].keys)
     )
 
+    # Flatten each needed source layer ONCE per kind (the permute+reshape is the
+    # memory-bound part of feature construction; repeating it for every target layer
+    # that selects the same source layer re-reads the whole cache from HBM).
+    needed = sorted({s for lm in runtime.layer_maps for s in lm.source_layers})
+    flat: dict[tuple[str, int], Any] = {}
+    for source_layer in needed:
+        if source_layer >= len(layers):
+            raise ValueError(f"source layer {source_layer} is not present in cache")
+        for kind in ("key", "value"):
+            tensor = layers[source_layer].keys if kind == "key" else layers[source_layer].values
+            if kind == "key" and source_rope is not None:
+                tensor = _call_rope(source_rope, "strip", tensor, positions, source_layer)
+            _validate_cache_tensor(
+                tensor, source_kv_heads=runtime.source_kv_heads, head_dim=runtime.head_dim
+            )
+            flat[(kind, source_layer)] = _flatten_heads(tensor).contiguous()
+
     mapped_layers: list[CacheLayer] = []
     for layer_map in runtime.layer_maps:
-        features = _concat_source_features(
-            layers,
-            layer_map.source_layers,
-            source_kv_heads=runtime.source_kv_heads,
-            head_dim=runtime.head_dim,
-            positions=positions,
-            source_rope=source_rope,
-            kind="key",
+        features = _concat(
+            [flat[("key", s)] for s in layer_map.source_layers], axis=-1
         )
-        value_features = _concat_source_features(
-            layers,
-            layer_map.source_layers,
-            source_kv_heads=runtime.source_kv_heads,
-            head_dim=runtime.head_dim,
-            positions=positions,
-            source_rope=None,
-            kind="value",
+        value_features = _concat(
+            [flat[("value", s)] for s in layer_map.source_layers], axis=-1
         )
         keys = _apply_packed_map(
             features,
@@ -381,6 +390,7 @@ def map_source_cache_to_target_cache_packed(
             layer_map.key_y_means,
             target_kv_heads=layer_map.target_kv_heads,
             head_dim=layer_map.head_dim,
+            x_shared=layer_map.key_x_shared,
         )
         values = _apply_packed_map(
             value_features,
@@ -389,6 +399,7 @@ def map_source_cache_to_target_cache_packed(
             layer_map.value_y_means,
             target_kv_heads=layer_map.target_kv_heads,
             head_dim=layer_map.head_dim,
+            x_shared=layer_map.value_x_shared,
         )
         if target_rope is not None:
             keys = _call_rope(
@@ -1270,6 +1281,22 @@ def _pack_head_maps(
     )
 
 
+def _rows_identical(matrix: Any) -> bool:
+    """True when every row of a [heads, features] tensor is bitwise identical.
+
+    Ridge/distill fits share one design matrix across a layer's heads, so x_mean is the
+    same row repeated; per-head-fit methods (e.g. Recolor) genuinely differ. Detected at
+    pack time so `_apply_packed_map` can center ONCE instead of materializing the
+    [batch, heads, seq, features] broadcast (8x the memory traffic at 32k).
+    """
+
+    import torch
+
+    if matrix.ndim != 2 or matrix.shape[0] <= 1:
+        return True
+    return bool(torch.equal(matrix, matrix[0].expand_as(matrix)))
+
+
 def _apply_packed_map(
     features: Any,
     head_weights: Any,
@@ -1278,6 +1305,7 @@ def _apply_packed_map(
     *,
     target_kv_heads: int,
     head_dim: int,
+    x_shared: bool = False,
 ) -> Any:
     import torch
 
@@ -1294,6 +1322,15 @@ def _apply_packed_map(
         y_means.shape
     ) != (target_kv_heads, head_dim):
         raise ValueError("packed mapper mean shape does not match source features")
+    if x_shared:
+        # one shared x_mean row (ridge/distill fits): center once [b, s, f] and batch the
+        # per-head GEMMs over the SAME centered tensor. Identical arithmetic to the
+        # broadcast form (the subtrahend rows are bitwise equal), ~8x less memory traffic.
+        centered = features - x_means[0]
+        return (
+            torch.einsum("bsf,hfd->bhsd", centered, head_weights)
+            + y_means[None, :, None, :]
+        )
     centered = features.unsqueeze(1) - x_means[None, :, None, :]
     return (
         torch.einsum("bhsf,hfd->bhsd", centered, head_weights)
