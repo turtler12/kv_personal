@@ -15,15 +15,13 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 13:45 UTC)
-- RESULTS (report §10): G4 (rc-5b5b6b1655f9; ν8 generic-mix base + logic-heavy generic self-study stage 2):
-  DevEval .336 (+.062 [.020, .097] vs 1.7B; selection-free +.068 [.027, .108]); ZebraLogic 200 .580 (−.015 tie;
-  EXPLORATORY: gate not met). G2n8: DevEval +.050, ZebraLogic .510. G1n8: DevEval +.052, ZebraLogic .425.
-- running: fresh ZebraLogic confirmation (§10.2 pre-registered): conf_A (1.7B native, all 474 items, local store),
-  conf_G4, conf_G2n8 (--examples 474; items 200–473 = 274 untouched puzzles). Table: `START=200 python /root/r3/pair2.py
-  zebralogic 474 G2n8 G4` (needs 1.7B rows from the LOCAL store: edit pair2 to read A via arm_rows of
-  /dev/shm/why_long_store/reason/zebralogic/native/1.7B/full-*.jsonl).
-- queued: G4s1_fit (seed 1, proxies only). Building (subagent): G5 = 75% logic (/root/r4/G5.json) → fit → px → fresh set.
+## Running / done / next (2026-10-16 14:05 UTC)
+- RESULTS (report §10): G4 beats 1.7B on DevEval (+.062; selection-free +.068). ZebraLogic: tie on the 200 items
+  (−.015) and on 274 FRESH puzzles (pre-registered, −.058 [−.120, .011]) → no ZebraLogic win claim.
+- running: GPU1 G5_fit (rc-1cb9e7b496f3, 75% logic), GPU0 conf_G2n8 (fresh set). Then G4s1_fit (seed 1, proxies
+  only) and px_G5 (tfx + ZebraLogic-50 + drift). If G5's 50-item proxy clearly beats G4 (.56): run G5 on the fresh set
+  (`--examples 474`, arm A->B@file:G5) and compare with `python /root/r3/conf.py G4 G5`.
+- analysis: /root/r3/conf.py <arms> (first 200 + fresh 274 vs local 1.7B), /root/r3/pair2.py (START=…).
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
