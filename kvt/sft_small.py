@@ -530,6 +530,68 @@ def train(a: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------------------------ held-out loss (D1)
+def eval_loss(a: argparse.Namespace) -> int:
+    """1015 D1: held-out losses of the base model / fine-tuned checkpoints on the task's VAL items (never seen by the
+    refits): per item the mean over its answer rows, then the mean over items, of (i) the exact full-vocab forward
+    KL(8B native || student) on the 8B's val traces (kvt.task_stage2.load_trace_items: the rows and the quantity of the
+    task map's val trace KL), (ii) the student's CE on those trace tokens, (iii) the CE on the gold answer tokens (+ stop
+    token). Teacher logits computed once. ``--check``: item 0's CE through logits_to_keep vs a full-logits forward."""
+    import torch
+
+    from .distill import full_forward_kl
+    from .registry import load_model
+    from .task_stage2 import load_trace_items, teacher_rows
+    from .taskdata import nothink_budget, task_items
+
+    dev = torch.device(a.device)
+    te = load_model(a.teacher, device=a.device, dtype="bfloat16")
+    tok = te.tokenizer
+    traces, _info = load_trace_items(a.bench, a.split, tok, a.teacher, nothink_budget(a.bench), expect=len(task_items(
+        a.bench, a.split)))
+    teach = [teacher_rows(te.model, it) for it in traces]
+    del te
+    torch.cuda.empty_cache()
+    items = task_items(a.bench, a.split)
+    gold = target_rows(a.bench, a.split, "gold")
+    gex = [build_example(tok, it, gold[it.id]) for it in items]
+    out = {}
+    for name in a.names:
+        st = load_model(a.base, device=a.device, dtype="bfloat16")
+        m = st.model.eval()
+        if name != "base":
+            load_into(m, name)
+        kl, ce_t, ce_g = [], [], []
+        with torch.inference_mode():
+            for it, t in zip(traces, teach):
+                x = torch.tensor([list(it.ids)], device=dev)
+                lg = m(input_ids=x, use_cache=False, logits_to_keep=it.t_len + 1).logits[0, :-1].float()
+                kl.append(float(full_forward_kl(t.to(dev), lg)))
+                tgt = x[0, -it.t_len:]
+                ce_t.append(float(torch.nn.functional.cross_entropy(lg, tgt)))
+            for ids, n_ans in gex:
+                x = torch.tensor([ids], device=dev)
+                lg = m(input_ids=x, use_cache=False, logits_to_keep=n_ans + 1).logits[0, :-1].float()
+                ce_g.append(float(torch.nn.functional.cross_entropy(lg, x[0, -n_ans:])))
+            if a.check and name == "base":
+                ids, n_ans = gex[0]
+                x = torch.tensor([ids], device=dev)
+                full = m(input_ids=x, use_cache=False).logits[0].float()
+                ref = float(torch.nn.functional.cross_entropy(full[-n_ans - 1:-1], x[0, -n_ans:]))
+                print(f"[sft_small] eval-loss check: item 0 gold CE {ce_g[0]:.6f} (logits_to_keep) vs {ref:.6f} (full "
+                      f"forward)", flush=True)
+                if abs(ref - ce_g[0]) > 1e-2:
+                    raise SystemExit("eval-loss check FAILED")
+        out[name] = {"kl_8b_traces": sum(kl) / len(kl), "ce_8b_traces": sum(ce_t) / len(ce_t),
+                     "ce_gold": sum(ce_g) / len(ce_g), "n_trace_items": len(kl), "n_gold_items": len(ce_g)}
+        print(f"[sft_small] eval-loss {a.bench}/{a.split} {name}: {json.dumps(out[name])}", flush=True)
+        del st, m
+        torch.cuda.empty_cache()
+    if a.out:
+        Path(a.out).write_text(json.dumps(out, indent=1))
+    return 0
+
+
 # ------------------------------------------------------------------------------------------------ gold check
 def check_gold(bench: str, out: str | None) -> int:
     """Every gold target through the scorer's extractor: kind 'ok' and the extracted body == the reference body (same
@@ -583,6 +645,15 @@ def main(argv: list[str] | None = None) -> int:
     g = sub.add_parser("check-gold")
     g.add_argument("bench")
     g.add_argument("--out", default=None)
+    el = sub.add_parser("eval-loss")
+    el.add_argument("--bench", default="deveval")
+    el.add_argument("--split", default="val")
+    el.add_argument("--names", nargs="+", required=True, help="'base' and/or checkpoint names")
+    el.add_argument("--base", default="1.7B")
+    el.add_argument("--teacher", default="8B")
+    el.add_argument("--device", default="cuda:0")
+    el.add_argument("--check", action="store_true")
+    el.add_argument("--out", default=None)
     f = sub.add_parser("folds")
     f.add_argument("bench")
     r = sub.add_parser("train")
@@ -610,6 +681,8 @@ def main(argv: list[str] | None = None) -> int:
         for s in a.splits:
             (build_gold if a.kind == "gold" else build_8b_filt)(a.bench, s)
         return 0
+    if a.cmd == "eval-loss":
+        return eval_loss(a)
     if a.cmd == "check-gold":
         return check_gold(a.bench, a.out)
     if a.cmd == "folds":
