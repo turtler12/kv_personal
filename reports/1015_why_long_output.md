@@ -912,8 +912,10 @@ the predictive directions. Ridge on the top-variance subspace is not reduced-ran
 
 ## 10. Verdict (2026-10-16 morning): Round 3 (why) + Round 4 (fixing generic training)
 
-**Headline.** A single GENERIC map (no eval data, no per-task maps), **G4**, **beats 1.7B native on DevEval and ties it
-on ZebraLogic**. Every generic map before this round lost on both.
+**Headline.** A single GENERIC map (no eval data, no per-task maps), **G4**, **beats 1.7B native on DevEval** (+.062
+[+.020, +.097]; +.068 [+.027, +.108] on selection-free items). It **does not beat it on ZebraLogic**: a tie on the 200 eval
+items (−.015 [−.085, .055]) and on 274 fresh, never-touched puzzles (pre-registered: −.058 [−.120, +.011], a tie
+leaning toward a loss). Every generic map before this round lost clearly on both.
 
 | map (generic unless noted) | DevEval 500 pass@1 (Δ vs 1.7B) | ZebraLogic 200 acc (Δ vs 1.7B) | late drift | apply cost |
 |---|---|---|---|---|
@@ -921,7 +923,7 @@ on ZebraLogic**. Every generic map before this round lost on both.
 | rc-3ba4 (old best generic) | .224 (−.050 [−.097, −.006]) | .395 (−.200 [−.280, −.135]) | 2.48 | ν 2 |
 | G1n8 (ν 8 broad base + AM-chat stage 2) | .326 (**+.052 [+.018, +.084]**) | .425 (−.170 [−.255, −.095]) | 2.75 | ν 8 |
 | G2n8 (ν 8 broad base + generic self-study stage 2) | .324 (**+.050 [+.014, +.084]**) | .510 (−.085 [−.155, −.015]) | 2.02 | ν 8 |
-| **G4 (ν 8 broad base + logic-heavy generic self-study stage 2)** | **.336 (+.062 [+.020, +.097])** | **.580 (−.015 [−.085, .055]: tie)** | 2.19 | ν 8 |
+| **G4 (ν 8 broad base + logic-heavy generic self-study stage 2)** | **.336 (+.062 [+.020, +.097])** | **.580 (−.015 [−.085, .055]: tie); fresh 274: .551 vs .609 (−.058 [−.120, .011])** | 2.19 | ν 8 |
 | task maps (one per bench, reference) | .306 | .790 | 1.07 | ν 2 |
 | 8B native | .380 | .790 | — | — |
 
