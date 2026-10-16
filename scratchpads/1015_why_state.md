@@ -15,14 +15,14 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 20:30 UTC)
-- DONE: canonical generic v2 = G2n8 (ν 8 kept by user decision). All-plot eval: beats 1.7B on 11/16, ties 4, loses
-  ZebraLogic (fresh: tie). Plot /workspace/lambda_OT/kvt/plots/1013_p1_accuracy.png ("generic v2 (G2n8)",
-  --kvlingo-only). Reports: 1016_canonical_generic_map.md (§2 table), 1015 §10.
-- running: GPU0 gendrift_g8k (G2n8 / G4 / G4n16s65 / G2n8long; summary `python tools/why_round3.py gendsum --tag g8k`);
-  GPU1 → G2n8full_lr3e5_fit (adapter=full, rc-0f740edd1574) next.
-- after G2n8full: long-val (`bash /root/r4/longval_g16k.sh G2n8full=file:<map>`), gendrift, TF proxies; selection by
-  §10.6 rule. lr 1e-4 (rc-3c8f33490a35) only if 3e-5 learns.
+## Running / done / next (2026-10-16 21:45 UTC)
+- CANONICAL = G2n8 (ν 8 kept by user decision). Not adopted: G4, G4n16s65, G2n8long, G2n8text, G5, G2n8-full (lr 3e-5
+  .1287, 1e-5 .1096 vs .1004), ν12 cancelled by the user. Generic drift metric: mild, does not track ZebraLogic (§10.8).
+- running: GPU0 G2n8s1 (seed-1 refit rc-c5c9ff6025f4 + chained proxies: px_tfx, px_long, longval, gendrift);
+  GPU1 ap_G2n8_math500 then ap_G2n8_bcb (plot agent; results → /workspace/lambda_OT/kvt/v2_g2n8/reason/, 1016 §2 rows;
+  NO plot re-render: the Finetuning session renders).
+- API: G2n8-q38 corpus (qwen/qwen3.8-2.4t-a95b; /root/r4/data/q38_raw/; no hard stop, user decision; ETA ~22:25) →
+  pin → /root/r4/G2n8q38.json → fit on first free GPU → long-val + gendrift + TF / 8k proxies (§10.9 rule).
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
