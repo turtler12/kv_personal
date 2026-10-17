@@ -74,9 +74,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", default="1.7B")
     ap.add_argument("--name", default="SELF1017")
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--cw-eps", type=float, default=None, help="context-weighted KL (DistillConfig.cw_eps; SELF-CW)")
     a = ap.parse_args(argv)
     rc = RunConfig.from_dict(json.loads(Path(a.rc).read_text()))
     d = rc.stage_configs()[1]
+    if a.cw_eps is not None:
+        d = dataclasses.replace(d, cw_eps=a.cw_eps)
     if not d.teacher:
         raise SystemExit("the parent config has no teacher")
     if rc.seed is not None:  # as kvt learn seeds a fit

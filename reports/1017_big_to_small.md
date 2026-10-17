@@ -20,6 +20,40 @@
   - gap closed = Σ(map − 1.7B) / Σ(8B − 1.7B);
   - small or n.s. differences are ties.
 
+### 0.1 Round 2 pre-registration (written 2026-10-17 ~22:45 UTC, before any FUSION / FUSION-CW readout)
+
+The binding question (coordinator, user away): can 8B → 1.7B transfer with a trained LINEAR map beat 1.7B native on the
+evals, changing only the training objective / technique? The data mix, context sizes and doc counts stay identical.
+The critic's diagnosis is in `scratchpads/1017_bigsmall_critic.md`.
+
+- **Arms** (each one knob; same data / stage-2 recipe / early stopping / seed):
+  - **FUSION** (`file:FUSE1017`, `tools/fusion_1017.py`, `kvt/fusion.py`):
+    - the 1.7B prefills its own cache and the 8B prefills too;
+    - per target layer t the linear map reads [1.7B own K/V of layer t ; 8B ν-8 band at t·35/27];
+    - W0 is the identity on the own block (step 0 = native 1.7B);
+    - the rank-16 correction reads only the 8B band (`DistillConfig.adapter_skip`), so its capacity equals SELF's.
+  - **FUSION-CW** (`file:FUSECW1017`): FUSION with one change, the context-weighted KL (`DistillConfig.cw_eps = .1`).
+    - Per token, w_t = .1 + .9 · d_t / mean_doc(d), with d_t = KL(8B with the prompt ‖ 8B on [chat header] +
+      continuation).
+    - The doc loss is Σ w KL / Σ w.
+    - Early stopping uses the same weighted held-out KL.
+  - The rank-256 pilot is **dropped** (critic §2.3). FUSION + r256 runs only if a FUSION arm beats SELF on CW-KL by > 2 SE.
+- **Selection / headline:** fixed by held-out (CW-)KL on the 100 held-out rows (select-on-val). QuALITY-off 500 is a
+  compute gate only:
+  - every arm is reported on it;
+  - only arms ≥ native on it, plus the pilot / SELF pair, get DevEval → QuALITY-think → ZebraLogic.
+- **FUSION-CW predictions:**
+  - held-out CW-KL ≤ 0.9 × SELF's;
+  - QuALITY-off ≥ native + .03 (CI excluding 0) and ≥ FUSION + .02.
+- **FUSION-CW refuted if** it ties FUSION on QuALITY-off (CI spans 0 or |Δ| < .02) AND its CW-KL is not below SELF's by
+  > 2 SE. Then the linear channel into a frozen 1.7B is exhausted: we stop linear variants and say so.
+- **If FUSION-CW wins:** run DevEval → QuALITY-think → ZebraLogic, and fit SELF-CW before claiming that 8B information
+  helps.
+- **Predicted:** FUSION ties SELF on standard KL (critic §1.2). That tie is weak evidence, which is why CW-KL is read out.
+- **Two bars are reported for every arm:**
+  - "beats 1.7B native" (the user's bar); a SELF-style win over native is steering and is labelled so;
+  - "beats SELF" (the pre-registered test that 8B information transfers).
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).

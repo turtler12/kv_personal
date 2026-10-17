@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rc", required=True, help="the big->small run config (its stage 2 is reused verbatim)")
     ap.add_argument("--name", default="FUSE1017")
     ap.add_argument("--rank", type=int, default=None, help="override the correction rank (round-2 arm c)")
+    ap.add_argument("--cw-eps", type=float, default=None, help="context-weighted KL (DistillConfig.cw_eps; FUSION-CW: .1)")
     ap.add_argument("--device", default="cuda:0")
     a = ap.parse_args(argv)
     rc = RunConfig.from_dict(json.loads(Path(a.rc).read_text()))
@@ -55,7 +56,8 @@ def main(argv: list[str] | None = None) -> int:
     hd = getattr(cs, "head_dim", None) or cs.hidden_size // cs.num_attention_heads
     n_kv = cs.num_key_value_heads
     assert (cb.num_key_value_heads, getattr(cb, "head_dim", hd), cb.rope_theta) == (n_kv, hd, cs.rope_theta)
-    d = dataclasses.replace(d, adapter_skip=n_kv * hd, **({"distill_rank": a.rank} if a.rank else {}))
+    d = dataclasses.replace(d, adapter_skip=n_kv * hd, **({"distill_rank": a.rank} if a.rank else {}),
+                            **({"cw_eps": a.cw_eps} if a.cw_eps is not None else {}))
     if not d.teacher:
         raise SystemExit("the parent config has no teacher")
     if rc.seed is not None:  # as kvt learn seeds a fit

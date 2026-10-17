@@ -189,6 +189,13 @@ class DistillConfig:
     # 1017 FUSION (tools/fusion_1017.py): the low-rank correction reads only input features [adapter_skip:] (rows
     # [:adapter_skip] of A are zero and stay zero: their gradient is masked). 0 = every feature (historical).
     adapter_skip: int = 0
+    # 1017 round 2, FUSION-CW (scratchpads/1017_bigsmall_critic.md §2.1): CONTEXT-WEIGHTED KL. None (default) = the
+    # plain per-doc mean KL (historical). eps in [0, 1]: token t of a doc's continuation weighs
+    #   w_t = eps + (1 - eps) * d_t / mean_doc(d),   d_t = KL(T(. | prompt, y<t) || T(. | chat header, y<t))
+    # (T = the teacher; the "no-context" pass keeps only the leading '<|im_start|>user\n' header + the continuation),
+    # so per doc mean(w) = 1 and the doc loss = sum(w KL) / sum(w). Tokens the teacher predicts without the prompt
+    # (style, copied from the continuation) get ~eps. The held-out early-stopping KL uses the same weights.
+    cw_eps: float | None = None
     # 1015 task-trace variants (data="traces"; kvt.runconfig.DistillStage): the answer text ("model" | "gold" |
     # "8b_filt") and the loss over it ("kl" to B native | "ce" through the mapped cache)
     trace_target: str = "model"
@@ -258,6 +265,10 @@ class DistillConfig:
             raise ValueError("DistillConfig: teacher (a model other than the decode model) supports the exact final-logit "
                              "KL only: no teacher_topk, no per-layer loss terms, no data='traces', no student rollouts")
 
+        if self.cw_eps is not None and (not 0.0 <= float(self.cw_eps) <= 1.0 or self.teacher_topk is not None
+                                        or self.loss_attn_out or self.loss_attn_map or self.loss_hidden
+                                        or self.data == "traces"):
+            raise ValueError("DistillConfig: cw_eps in [0, 1], exact final-logit KL only (no top-k / per-layer / traces)")
         if self.adapter_skip and (self.adapter != "linear" or int(self.distill_rank) < 1 or self.adapter_skip < 0):
             raise ValueError("DistillConfig: adapter_skip needs the linear low-rank adapter (rank >= 1)")
 
@@ -852,6 +863,37 @@ class DocObjective:
         # source model prefills for this doc's mapped prefix (same length); None = the doc itself (aligned, default).
         self.src_partner: dict[int, list[int]] | None = None
         self.reverse = getattr(cfg, "divergence", "forward") == "reverse"  # training loss KL(student || teacher)
+        # context weighting (cfg.cw_eps; set by distill_artifact): the chat header kept in the no-context teacher pass,
+        # and the per-doc weights (computed once per doc, exact: two deterministic no-grad teacher forwards)
+        self.cw_eps = getattr(cfg, "cw_eps", None)
+        self.cw_header: list[int] = []
+        self.cw_memo: dict[int, Any] = {}
+
+    def context_weights(self, doc: list[int], cont_len: int, t_logits: Any) -> Any:
+        """w_t = eps + (1 - eps) d_t / mean(d) over the doc's last ``cont_len`` tokens (cfg.cw_eps), d_t = KL(teacher with
+        the prompt || teacher on [chat header] + continuation), on the train device."""
+        torch = self.torch
+        split = len(doc) - cont_len
+        hdr = self.cw_header if doc[:len(self.cw_header)] == self.cw_header and len(self.cw_header) <= split else []
+        ids = torch.tensor([hdr + doc[split:]], device=self.teacher_dev, dtype=torch.long)
+        with torch.no_grad():
+            t0 = self.teacher_model(input_ids=ids, use_cache=False, logits_to_keep=cont_len).logits[0, -cont_len:, :]
+            tp = torch.log_softmax(t_logits.to(self.train_dev).float(), dim=-1)
+            d = (tp.exp() * (tp - torch.log_softmax(t0.to(self.train_dev).float(), dim=-1))).sum(-1)
+        eps = float(self.cw_eps)
+        return eps + (1.0 - eps) * d / d.mean().clamp_min(1e-8)
+
+    def _kl_weights(self, doc: list[int], di: int | None, cont_len: int, t_logits: Any, pure_kl: bool) -> Any:
+        """The KL position weights: cw (when cfg.cw_eps is set: training AND held-out checks), else pos_weight
+        (training only; kvt/reason_distill.py), else None."""
+        if self.cw_eps is None:
+            return None if pure_kl else getattr(self, "pos_weight", None)
+        w = self.cw_memo.get(di) if di is not None else None
+        if w is None:
+            w = self.context_weights(doc, cont_len, t_logits)
+            if di is not None:
+                self.cw_memo[di] = w
+        return w
 
     def cont_of(self, di: int | None) -> int:
         """Supervised length (the doc's last N tokens) of doc ``di``."""
@@ -987,6 +1029,7 @@ class DocObjective:
         teachers, unequal lengths or a single doc."""
         torch = self.torch
         if (len(docs) == 1 or self.per_layer or self.teacher is not None or len({len(d) for d in docs}) > 1
+                or self.cw_eps is not None
                 or len({self.cont_of(di) for di in dis}) > 1):
             return [self.loss(d, di, pure_kl) for d, di in zip(docs, dis)]
         from .calibration import split_prefix_continuation
@@ -1088,7 +1131,7 @@ class DocObjective:
             self.teacher_memo_hits += 1
             kl = (full_reverse_kl(self.teacher_memo[di].to(train_dev), student_logits) if self.reverse and not pure_kl
                   else full_forward_kl(self.teacher_memo[di].to(train_dev), student_logits,
-                                       None if pure_kl else getattr(self, "pos_weight", None)))
+                                       self._kl_weights(doc, di, cont_len, self.teacher_memo[di], pure_kl)))
             return kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
         if teacher is None or per_layer:  # teacher pass on the fly (exact KL and/or per-layer targets)
             full_doc = self._ids(doc, di, 0, len(doc), self.teacher_dev)
@@ -1105,7 +1148,7 @@ class DocObjective:
                     self.memo_put(di, t_logits)
                 kl = (full_reverse_kl(t_logits.to(train_dev), student_logits) if self.reverse and not pure_kl
                       else full_forward_kl(t_logits.to(train_dev), student_logits,
-                                           None if pure_kl else getattr(self, "pos_weight", None)))
+                                           self._kl_weights(doc, di, cont_len, t_logits, pure_kl)))
             else:
                 top_i, top_p = teacher[di]
                 kl = topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)
@@ -1345,6 +1388,10 @@ def distill_artifact(
                              teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype,
                              teacher_model=None if tmodel is target else tmodel.model)
     objective.doc_conts = conts
+    if cfg.cw_eps is not None:  # context-weighted KL: the chat header the no-context teacher pass keeps
+        objective.cw_header = tok.tokenizer.encode("<|im_start|>user\n", add_special_tokens=False)
+        print(f"distill {prefill}->{decode}: CONTEXT-WEIGHTED KL eps={cfg.cw_eps} (header {objective.cw_header}); "
+              "held-out checks use the same weights", flush=True)
     if cfg.pair_shuffle == "cross_doc":  # null-map control: mismatched (source doc, target doc) pairs, per block
         partner = {}
         for lo, hi in ((0, n_train), (n_train, len(all_docs))):
@@ -1573,6 +1620,10 @@ def distill_artifact(
                      "distill_continuation_source": cfg.continuation_source,
                      "distill_heldout_source": cfg.heldout_source, "distill_divergence": cfg.divergence,
                      "distill_kl_norm": "per-doc mean over its supervised tokens, then mean over docs"})
+    if cfg.cw_eps is not None:
+        meta.update({"distill_cw_eps": repr(float(cfg.cw_eps)),
+                     "distill_cw_note": "per-token KL weight eps + (1-eps) d_t/mean(d), d_t = KL(T with prompt || T on "
+                                        "chat header + continuation); held-out KL weighted the same"})
     if cfg.teacher is not None:  # (default-teacher metadata unchanged: the artifact digest covers it)
         meta.update({"distill_teacher": teacher_name,
                      "distill_teacher_note": "KL(teacher native on the whole sequence || decode model on the mapped "
@@ -1845,7 +1896,8 @@ def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *
 
     cd = dataclasses.asdict(cfg)
     for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0), ("trace_target", "model"), ("trace_loss", "kl"),  # added 10-15
-                       ("adapter", "linear"), ("teacher", None), ("adapter_skip", 0)):  # teacher / skip: added 10-17
+                       ("adapter", "linear"), ("teacher", None), ("adapter_skip", 0),
+                       ("cw_eps", None)):  # teacher / skip / cw: added 10-17
         if cd[k] == default:
             del cd[k]
     fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": cd,

@@ -276,3 +276,97 @@ class TestFusion(unittest.TestCase):
             self.assertGreater(float((a[skip:] - before[key][skip:]).abs().max()), 0.0)  # the big band trains
         with self.assertRaises(ValueError):
             DistillConfig(adapter="mlp", adapter_skip=8)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestContextWeightedKL(unittest.TestCase):
+    """DistillConfig.cw_eps (FUSION-CW): eps = 1 (all weights 1) reproduces the plain loss and gradients; eps = .1 equals
+    the hand-computed weighted KL; the held-out (pure_kl) value is weighted the same way."""
+
+    def _obj(self, eps, teacher_is_source=True):
+        from kvt.distill import DistillConfig, DocObjective, init_trainable
+        from test_distill_memory import _base, _model
+
+        torch.manual_seed(0)
+        src, tgt = _model(3, seed=1, hidden=48), _model(4, seed=2, hidden=64)
+        base = _base(3, 4, k=2, seed=3)
+        cfg = DistillConfig(distill_rank=4, continuation_len=8, cw_eps=eps)
+        params, coefs, lora, means = init_trainable(base, cfg, torch.device("cpu"))
+        with torch.no_grad():
+            for _a, b in lora.values():
+                b.normal_(0.0, 0.05)
+        obj = DocObjective(src, tgt, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+                           train_dev=torch.device("cpu"), rt_dtype=torch.float32,
+                           **({"teacher_model": src} if teacher_is_source else {}))
+        obj.cw_header = [5, 6]
+        return obj, params, src, tgt
+
+    def _docs(self):
+        from test_distill_memory import VOCAB
+
+        g = torch.Generator().manual_seed(4)
+        return [[5, 6] + torch.randint(0, VOCAB, (38,), generator=g).tolist() for _ in range(3)]
+
+    def test_eps_one_is_plain(self):
+        from kvt.distill import DocObjective
+
+        docs = self._docs()
+        plain, p_params, _s, _t = self._obj(None)
+        cw, c_params, _s2, _t2 = self._obj(1.0)
+        res = []
+        for obj, params in ((plain, p_params), (cw, c_params)):
+            for p in params:
+                p.grad = None
+            tot = 0.0
+            for di, d in enumerate(docs):
+                loss = DocObjective.loss(obj, d, di) / len(docs)
+                loss.backward()
+                tot += float(loss)
+            res.append((tot, [p.grad.clone() for p in params]))
+        self.assertAlmostEqual(res[0][0], res[1][0], places=6)
+        for a, b in zip(res[0][1], res[1][1], strict=True):
+            torch.testing.assert_close(a, b, rtol=1e-5, atol=1e-7)
+
+    def test_eps_weighting_matches_hand_computation(self):
+        from kvt.distill import full_forward_kl
+        from test_distill_memory import reference_loss
+
+        obj, _params, src, tgt = self._obj(0.1)
+        doc = self._docs()[0]
+        c = 8
+        split = len(doc) - c
+
+        class Route:  # the reference's student calls carry past_key_values; its teacher call does not
+            def __call__(self, **kw):
+                return (tgt if kw.get("past_key_values") is not None else src)(**kw)
+
+        import types
+
+        ref_obj = types.SimpleNamespace(**vars(obj))
+        ref_obj.target_model = Route()
+        with torch.no_grad():
+            plain = float(reference_loss(ref_obj, doc, 0, pure_kl=True))
+            t = src(input_ids=torch.tensor([doc])).logits[0, split:split + c]
+            t0 = src(input_ids=torch.tensor([[5, 6] + doc[split:]])).logits[0, -c:]
+            tp, t0p = torch.log_softmax(t, -1), torch.log_softmax(t0, -1)
+            dd = (tp.exp() * (tp - t0p)).sum(-1)
+            w = 0.1 + 0.9 * dd / dd.mean()
+            got_train = float(obj.loss(doc, 0))
+            got_val = float(obj.loss(doc, 0, pure_kl=True))
+        # weighted KL with the same student: recover per-position KL through the unweighted value's student
+        self.assertAlmostEqual(float(w.mean()), 1.0, places=5)
+        self.assertAlmostEqual(got_train, got_val, places=6)
+        self.assertNotAlmostEqual(got_val, plain, places=4)
+        # hand: student logits from the objective's own pass, weights from the two teacher passes
+        from kvt.distill import prefix_cache
+
+        with torch.no_grad():
+            srcl = obj.source_layers(doc[:split], None)
+            mapped = obj.map_cache(srcl, torch.arange(split))
+            cache = prefix_cache(mapped)
+            pos = torch.arange(split, len(doc))
+            s = tgt(input_ids=torch.tensor([doc[split:]]), past_key_values=cache, cache_position=pos,
+                    position_ids=pos[None], use_cache=True).logits[0]
+            hand = float(full_forward_kl(t, s, w))
+            self.assertAlmostEqual(float(full_forward_kl(t, s)), plain, places=5)
+        self.assertAlmostEqual(got_val, hand, places=5)
