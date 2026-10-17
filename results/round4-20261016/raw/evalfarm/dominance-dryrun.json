@@ -1,0 +1,203 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/home/ubuntu/kvt/cache",
+  "/home/ubuntu/results/evalfarm/root-david",
+  "/home/ubuntu/results/evalfarm/root-nipun",
+  "/home/ubuntu/results/evalfarm/root-placeholder"
+ ],
+ "clusters_file": "/home/ubuntu/results/evalfarm/clusters-r4.json",
+ "pairs": {
+  "3B-arm PLACEHOLDER vs 7B native": {
+   "transfer": "transfer/q25-3B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-PLACEHOLDER",
+   "native": "q25-7B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.048,
+     "ci95": [
+      -0.09,
+      -0.006
+     ],
+     "p_gt": 0.01155,
+     "n": 500,
+     "n_docs": 50,
+     "acc_a": 0.662,
+     "acc_b": 0.71,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.214,
+     "ci95": [
+      -0.264,
+      -0.164
+     ],
+     "p_gt": 0.0,
+     "n": 500,
+     "n_docs": 50,
+     "acc_a": 0.308,
+     "acc_b": 0.522,
+     "rows_without_cluster_map": 0
+    },
+    "longhealth_test": {
+     "n": 0
+    },
+    "bamboo_paperqa_16k": {
+     "n": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.131,
+    "ci95": [
+     -0.164,
+     -0.099
+    ],
+    "p_gt": 0.0,
+    "n": 1000,
+    "n_docs": 100,
+    "n_benches": 2
+   }
+  },
+  "7B-arm PLACEHOLDER vs 14B native": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-PLACEHOLDER",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.12,
+     "ci95": [
+      -0.152,
+      -0.088
+     ],
+     "p_gt": 0.0,
+     "n": 500,
+     "n_docs": 50,
+     "acc_a": 0.71,
+     "acc_b": 0.83,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.184,
+     "ci95": [
+      -0.228,
+      -0.142
+     ],
+     "p_gt": 0.0,
+     "n": 500,
+     "n_docs": 50,
+     "acc_a": 0.522,
+     "acc_b": 0.706,
+     "rows_without_cluster_map": 0
+    },
+    "longhealth_test": {
+     "delta": -0.045,
+     "ci95": [
+      -0.09,
+      -0.01
+     ],
+     "p_gt": 0.0084,
+     "n": 200,
+     "n_docs": 10,
+     "acc_a": 0.8,
+     "acc_b": 0.845,
+     "rows_without_cluster_map": 0
+    },
+    "bamboo_paperqa_16k": {
+     "delta": -0.03571428571428571,
+     "ci95": [
+      -0.1111111111111111,
+      0.0375
+     ],
+     "p_gt": 0.18635,
+     "n": 84,
+     "n_docs": 22,
+     "acc_a": 0.8214285714285714,
+     "acc_b": 0.8571428571428571,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.1277258566978193,
+    "ci95": [
+     -0.15058019976498238,
+     -0.10583657587548638
+    ],
+    "p_gt": 0.0,
+    "n": 1284,
+    "n_docs": 132,
+    "n_benches": 4
+   }
+  },
+  "14B-arm PLACEHOLDER vs 32B native": {
+   "transfer": "transfer/q25-14B-to-q25-72B",
+   "arm": "A->B(ctx+win1024)@rc-PLACEHOLDER",
+   "native": "q25-32B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.042,
+     "ci95": [
+      -0.078,
+      -0.008
+     ],
+     "p_gt": 0.00565,
+     "n": 500,
+     "n_docs": 50,
+     "acc_a": 0.83,
+     "acc_b": 0.872,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": -0.01,
+     "ci95": [
+      -0.058,
+      0.038
+     ],
+     "p_gt": 0.34305,
+     "n": 500,
+     "n_docs": 50,
+     "acc_a": 0.706,
+     "acc_b": 0.716,
+     "rows_without_cluster_map": 0
+    },
+    "longhealth_test": {
+     "delta": -0.03,
+     "ci95": [
+      -0.075,
+      0.005
+     ],
+     "p_gt": 0.0523,
+     "n": 200,
+     "n_docs": 10,
+     "acc_a": 0.845,
+     "acc_b": 0.875,
+     "rows_without_cluster_map": 0
+    },
+    "bamboo_paperqa_16k": {
+     "delta": 0.023809523809523808,
+     "ci95": [
+      -0.047058823529411764,
+      0.08333333333333333
+     ],
+     "p_gt": 0.7679,
+     "n": 84,
+     "n_docs": 22,
+     "acc_a": 0.8571428571428571,
+     "acc_b": 0.8333333333333334,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.02336448598130841,
+    "ci95": [
+     -0.04813664596273292,
+     1.9319938175916693e-05
+    ],
+    "p_gt": 0.02705,
+    "n": 1284,
+    "n_docs": 132,
+    "n_benches": 4
+   }
+  }
+ }
+}
