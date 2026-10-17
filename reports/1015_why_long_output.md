@@ -912,6 +912,23 @@ the predictive directions. Ridge on the top-variance subspace is not reduced-ran
 
 ## 10. Verdict (2026-10-16 morning): Round 3 (why) + Round 4 (fixing generic training)
 
+> **Bottom line (2026-10-17 03:00 UTC, interim; final summary replaces this when round 5 closes).**
+> - **The generic map wins broadly.** G2n8 beats 1.7B on 13 of 18 plot evals, ties 4, and loses only ZebraLogic (fresh
+>   274: a tie, −.062 [−.128, +.007]). Without multiplicity control about one "beat" is expected by chance (PIQA's CI
+>   edge is +.004). G2n8-sup1k (supervised turns cut to 1k) beats 1.7B on 12, ties 5, loses ZebraLogic, and **ties G2n8
+>   on 17 of 18** (1016 §2). It is better on long generic validation (−.0034 ± .0009) at 44% of the supervised tokens.
+> - **8B-authored supervision matters** (§10.9): the same prompts answered by Qwen3.8 2.4T give a clearly worse map
+>   (long-val +.0042 ± .0009).
+> - **ZebraLogic-type long grid reasoning ties to narrowly loses vs 1.7B; the only demonstrated fix is task-specific**
+>   (task map .79). The failure is exposure amplification, and several things about it are now established:
+>   - it predicts failure within a puzzle (§10.14 b);
+>   - it scales with puzzle size, not with context length (§10.14 c);
+>   - it is not caused by generator novelty on K&K (§10.15);
+>   - it is not fixed by a better base fit (H1's premise did not hold, §10.14 a), by supervision length (§10.6, §10.11),
+>     or by long-context reasoning rows (H2, §10.17).
+> - **`sup1k+ctab` (§10.16) is the last generic attempt**, eval-informed and reported separately. If it is refuted or
+>   partial, the question closes: ZebraLogic needs a task-specific map.
+
 **Headline (final, 20:30 UTC).** The canonical generic map v2 is **G2n8**, selected on generic validation only
 (long generic validation §10.5; recipe and justification: `reports/1016_canonical_generic_map.md`). On every eval of
 `plots/1013_p1_accuracy.png`, with the plot's exact protocol, **it beats 1.7B on 11 of 16 evals** (CI excludes 0):
