@@ -39,7 +39,13 @@
    "task:deveval": "sft:dv_fkdf_lr5e-06_s0-ep3",
    "task:qmsum": "sft:q_fkdf_lr5e-06_s0-ep3",
    "task:math500": "sft:math_fkd_lr5e-06_s0-ep3",
-   "task:bcb": "sft:bcb_fkd_lr5e-06_s0-ep2"
+   "task:bcb": "sft:bcb_fkd_lr5e-06_s0-ep2",
+   "task:zebralogic": "sft:th_fkdf_zebralogic_lr5e-06_s0b-ep3",
+   "task:quality": "sft:th_fkdf_quality_lr5e-06_s0b-ep3",
+   "task:contractnli": "sft:th_fkdf_contractnli_lr5e-06_s0b-ep2",
+   "task:longhealth": "sft:th_fkdf_longhealth_lr5e-06_s0-ep3",
+   "task:bamboo": "sft:th_fkdf_bamboo_lr5e-06_s0-ep3",
+   "task:longbench2": "sft:th_fkdf_longbench2_lr5e-06_s0b-ep3"
   },
   "FT gold": {
    "task:deveval": "sft:dv_f1_lr1e-05_s0-ep2",

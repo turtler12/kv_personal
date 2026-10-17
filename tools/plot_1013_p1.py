@@ -89,7 +89,10 @@ FT_HATCH = {b: "//" for b in ("bamboo_paperqa_16k_think", "longhealth_test_think
 FT_EPOCH_SRC = {"deveval": "DevEval repo-CV", "qmsum": "QMSum val", "zebralogic": "ZebraLogic val",
                 "quality_d50q10_think": "QuALITY val", "contractnli_d50q10_think": "ContractNLI val",
                 "math500": "MATH-500 val", "bcb": "BigCodeBench val"}  # else: fixed E* (FT_HATCH benches)
-FT_IDS = {"deveval": "DevEval 12/454", "qmsum": "QMSum 0/1,280", "math500": "MATH-500 14/1,280", "bcb": "BCB 1/564"}
+FT_IDS = {"deveval": "DevEval 12/454", "qmsum": "QMSum 0/1,280", "math500": "MATH-500 14/1,280", "bcb": "BCB 1/564",
+          "zebralogic": "ZebraLogic 165/465", "quality_d50q10_think": "QuALITY 0/1,280",
+          "contractnli_d50q10_think": "ContractNLI 0/1,280", "bamboo_paperqa_16k_think": "BAMBOO 1/67",
+          "longhealth_test_think": "LongHealth 1/160", "longbench2_28k_think": "LongBench v2 1/13"}
 GEN_TRAIN_NOTE = {"math500": "task train: 1,280 train / 100 val problems", "bcb": "task train: 564 train / 62 val items"}
 BCB_KEY = "bcb-score-v1+env-31ee2bc7f098"  # the BigCodeBench scorer key the plot must read (kvt.gen_bcb.scorer_key())  # unfinished 8B responses dropped from the map's train ids
 
@@ -123,7 +126,7 @@ def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
             src.setdefault(s_.rsplit(" ", 1)[1], []).append(s_.rsplit(" ", 1)[0])
     ep = "; ".join(f"{' / '.join(v)} {k}" for k, v in src.items())
     if fixed:
-        ep += f"; fixed E* on {names(fixed)} (hatched: tiny train / val)"
+        ep += f"; fixed E* = epoch 3 (modal val pick) on {names(fixed)} (hatched: tiny train / val)"
     lrs = ", ".join(x for x, ok in (("distill 5e-6", has_kd), ("gold 1e-5", has_gold)) if ok)
     l1 = ("A + FT (task) = the 1.7B fully fine-tuned on the task's train split, generating alone; ONE seed-0 sample at the "
           f"group's budgets / items. lr per recipe from DevEval repo-CV, applied unchanged ({lrs}); epoch: {ep}.")
@@ -137,7 +140,7 @@ def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
                                                                                     else ""))
     if has_gold:
         parts.append("gold = CE on gold answers")
-    ids = [FT_IDS[b] for b in benches if b in FT_IDS] + (["thinking-on: per bench"] if think else [])
+    ids = [FT_IDS[b] for b in benches if b in FT_IDS]
     l2 = "; ".join(parts) + (f". FT ids = the map's train ids minus unfinished 8B responses ({', '.join(ids)} dropped)"
                              if has_kd else "") + "."
     if "deveval" in drawn and len(drawn["deveval"]) > 1:
