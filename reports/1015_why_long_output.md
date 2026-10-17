@@ -1613,15 +1613,68 @@ Long-val (no harm): .0946 vs G2n8 .0970, **−.0023 ± .0008 paired (better)**. 
 115 steps, on a different held-out set) and/or the smaller puzzle share (as with sup1k: the gain is in the thinking-off
 rows, .1467 vs .151). Not separated.
 
-* **Verdict: REFUTED** by the pre-registered rule (K&K Δratio CI includes 0 and |Δ| < .2). Removing K&K from stage 2
-  makes the map's per-token error on fresh K&K about 30% larger along BOTH 8B's trace and its own trajectory: absolute
-  own KL and TF KL rise together, and the hazard rises slightly. It creates **no amplification**: the ratio stays ≈ 1.0.
-  Coverage of a generator buys fidelity on it, but **being out of coverage is not what makes a long reasoning trace
-  amplify**.
-* Even the parent shows no amplification on 6–8-person K&K (ratio 1.00), although these traces are long
-  (constraint-logic reasoning to the 8k cap). The 2–2.6× amplification is specific to ZebraLogic. Within ZebraLogic it
-  scales with puzzle size (§10.14 (c)). So the driver is something about grid / multi-attribute constraint tracking, not
-  long logic reasoning in general and not generator novelty. The critic's refuted-branch follow-up (K&K depth 3 vs 8
-  under the parent) is unlikely to be informative, since K&K at 6–8 people already reads 1.0.
-* Consequence: the generic route "add more structured generators to stage 2" (critic option c) is dropped. A generic
-  proxy for the ZebraLogic regime would need grid-style multi-attribute puzzles from another generator.
+* **Verdict: REFUTED, for what it tested** (pre-registered rule: K&K Δratio CI includes 0 and |Δ| < .2). Removing K&K
+  from stage 2 makes the map's per-token error on fresh K&K about 30% larger along BOTH 8B's trace and its own trajectory:
+  absolute own KL and TF KL rise together, and the hazard rises slightly. The ratio stays ≈ 1.0, so it creates no
+  amplification. **Generator novelty does not cause amplification on K&K.** Coverage of a generator buys per-token
+  fidelity on it.
+* **Scope (corrected after critic round 2, `scratchpads/1017_critic_round2.md` §0):**
+  - K&K never amplified: the parent reads 1.00 on 6–8-person K&K even at the 8k cap. The child keeps FLD / OpenThoughts,
+    which are close neighbours of K&K's regime.
+  - So LOGO-KK does **not** test the claim that matters: that ZebraLogic amplifies because **no grid / multi-attribute
+    constraint-table regime is in stage 2 at all**.
+  - That claim still has positive evidence. With an in-domain base alone (M3a, F .10), drift is 3.40×. With in-domain
+    stage-2 supervision of only ≤ 1k tokens per answer (the task map), drift is 1.07×.
+  - Within ZebraLogic, drift scales with puzzle size (§10.14 (c)).
+* **Consequence:** dropped = adding more generators of regimes stage 2 already covers (critic option (c) as stated).
+  Untested = grid-regime coverage, which is the last generic lever with a mechanistic route: arm `sup1k+ctab`, §10.16.
+  The K&K-depth follow-up is not run, since K&K reads 1.0 at 6–8 people.
+
+### 10.16 Last generic attempt: `sup1k+ctab` (constraint-table family; EVAL-INFORMED) — pre-registered 2026-10-17 02:45 UTC, before any build output or readout
+
+Adopted by main from critic round 2 (`scratchpads/1017_critic_round2.md` §2). **Label everywhere: "eval-informed:
+constraint-table family added after the ZebraLogic loss".** It is reported in its own column / row and never folded into
+the blind-generic claim (G2n8 / sup1k stay the canonical blind-generic maps). Run ONCE: no dose sweep, no re-tuning on
+ZebraLogic afterwards.
+
+**Arm.**
+- Parent: G2n8-sup1k (`rc-8660e1807241`).
+- One knob: **a sixth stage-2 family, "constraint tables", 276 rows** (one equal stratum; 20 held out), from a NEW
+  generator written for this.
+- Everything else is reused bitwise: the 1,380 existing rows, their cached 8B turns cut to 1k, the base, rank, lr, early
+  stop, seed 0.
+- Only 276 new 8B turns (thinking on, cap 1,024, the fit's own sampler).
+- Declared couplings: +20% rows (n 1,536 + 120); the puzzle-like share of thinking-on rows rises from 1/5 to 1/3.
+
+**Non-matching constraints (strict):**
+- scheduling / roster / assignment framing with time-ordering constraints;
+- NO houses / neighbours / left-right positions;
+- no value from ZebraLogic's attribute vocabularies (checked against the test set's vocabularies; overlaps dropped);
+- free-text answer, not ZebraLogic's JSON / grid answer format or question template;
+- solver-checked unique solutions;
+- the existing strict ZebraLogic 13-gram filter.
+
+The generator and the per-rule drop counts are documented below when built.
+
+**Readouts** (paired vs sup1k, puzzle-clustered bootstrap, seed gap printed next to each difference):
+- **Decision:** ZebraLogic **fresh 274** accuracy (items 200–473), child − sup1k. The 200 set was used for screening and
+  is information only.
+- **Mechanism:** ZebraLogic-50 at 8k (§10.14 method): late 1–8k **absolute own KL** and **hazard per 1k**. Ratio and TF F
+  are information.
+- **No harm** (thresholds declared up front):
+  - long-val TF KL within **+.004** of sup1k, reported by thinking mode (adding thinking-on rows is expected to worsen
+    long-val mechanically; mix effects seen so far: sup1k −.0034, nokk −.0023);
+  - DevEval-100 TF F within **+.005** of sup1k.
+
+**Rule:**
+- **Supported:** fresh-274 Δ ≥ **+.09**, CI excludes 0, AND hazard or absolute own KL lower than sup1k's beyond the seed
+  gap (CI excluding 0). Then the 18-eval suite is run, and a win over 1.7B on ZebraLogic is claimed only if child − 1.7B
+  on fresh 274 has a CI excluding 0.
+- **Refuted:** fresh Δ CI includes 0 with point < **+.05**, AND drift inside the seed gap. Then grid-regime coverage at a
+  generic share does not transfer under the generic base: ZebraLogic-type long grid reasoning needs a task-specific map,
+  and generic ZebraLogic work stops.
+- **Otherwise: partial.** Reported, no escalation, and the conclusion is still "not reached by a generic map at this
+  budget".
+- Ties are ties.
+- **Seed gap:** the sup1k seed-1 refit (`rc-57434da8c427`, queued on GPU1) gives sup1k's own spread on long-val / TF F /
+  ZebraLogic-50 drift.
