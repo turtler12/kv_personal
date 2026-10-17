@@ -1770,3 +1770,27 @@ enrichment = share of events / share of tokens:
   divergence, not its trigger.
 * Caveats: there is no native-trajectory baseline for class rates (a clue-number choice may simply be a high-entropy
   decision for 8B as well). K&K has no stored tokens, so there is no cross-task comparison.
+
+### 10.18 Seed spread of G2n8-sup1k (seed 1, `rc-57434da8c427`: same recipe, same stored 1k turns, fit seed 0 → 1)
+
+Early stop at 160, best held-out .1045 @140 (seed 0: 205, .1037 @185).
+
+| readout | sup1k s0 | sup1k s1 | s1 − s0 (seed gap) | G2n8 s0 / s1 |
+|---|---|---|---|---|
+| **long-val TF KL** | .0936 | .0951 | +.0016 ± .0006 | .0970 / .0976 |
+| sup1k − G2n8 on long-val, same seed | −.0034 ± .0009 (3.8 SE) | **−.0025 ± .0006 (4.1 SE)** | — | — |
+| TF F ZebraLogic-50 / DevEval-100 | .139 / .141 | .138 / .137 | ≤ .004 | .141 / .139, .145 / .138 |
+| ZebraLogic-50 late 1–8k own KL / hazard per 1k | .0280 / 1.18 | .0279 / 1.18 | −.0000 [−.0049, +.0052] / +.00 [−.34, +.40] | .0287 / 1.50, .0302 / 1.34 |
+| ZebraLogic 8k own/TF ratio 1–2k / 4–8k | 2.04 / 2.21 | 1.81 / 2.48 | — | 2.20 / 2.60 |
+| ZebraLogic first-50 accuracy | .50 | .56 | +.06 | .48 / .54 |
+
+* **The long-val advantage of the 1k cap reproduces across fit seeds.** It is −.0034 at seed 0 and −.0025 at seed 1
+  (each vs G2n8 at the same seed), i.e. about −.003 on average, ~2× sup1k's own seed gap and 5× G2n8's.
+* Everything else (TF F, ZebraLogic drift, accuracy) is within seed noise of G2n8.
+* sup1k's seed gap on ZebraLogic drift is essentially zero (hazard +.00 [−.34, +.40]). It is the seed gap for the ctab
+  mechanism readout (§10.16).
+* **Selection by the pre-registered generic rule (§10.6):**
+  - Eligible on long-val (within 2 paired SE of the best): sup1k (best) and H2 (+1.2 SE).
+  - G2n8 is +3.8 SE (not eligible), LOGO-KK +2.75 SE, q38 +7.6 SE.
+  - Between sup1k and H2 the secondary metric (generic drift; H2 1.30 ± .13) cannot separate (seed spread ~.16), and H2
+    ties sup1k on every eval it ran. **The simpler / cheaper sup1k is selected.**
