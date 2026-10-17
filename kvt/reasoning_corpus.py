@@ -93,6 +93,11 @@ CORPORA = {
     "generic-selfstudy-nokk": {"repo": "kvt.generic_data",
                                "rev": "d70e4cc5165c1bdae36ba4f5eae25380b2361f72e21235ef337697426af891ad",
                                "files": (), "format": "selfstudy", "sampling": "local"},
+    # sup1k+ctab: v1 + 276 constraint-table (scheduling / time-order) puzzle rows as a sixth family (kvt.ctab_gen;
+    # prompts-only, policy; held-out = v1's 100 + the first 20 ctab rows)
+    "generic-selfstudy-ctab": {"repo": "kvt.ctab_gen",
+                               "rev": "e58ad8def4f9dfb3b587b6b0babb028046706a4227ba6bfdf0d493b4c6d7f4f3",
+                               "files": (), "format": "selfstudy", "sampling": "local"},
     # LOGO-KK readout prompts: 48 fresh K&K (6-8 people) + 48 fresh FLD (kvt.generic_data.build_kkfld_fresh); never
     # trained -- a readout row source only (tools/why_round3.py gendrift --data)
     "generic-kkfld-fresh": {"repo": "kvt.generic_data",
