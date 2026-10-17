@@ -46,6 +46,14 @@ Second generic v2 bar (2026-10-17, --v2b-name/--v2b-off/--v2b-on, optional --v2b
 right of "generic v2 (<v2-name>)", solid in a darker green (V2B_COLOR), legend + slug caption line; its rows come from
 the same --v2-env roots and pass the same per-item reconstruction and protocol checks; the table gets its column plus
 "<v2b> − 1.7B" and "<v2b> − <v2>" (paired, same resamples).
+
+Reversed-pair bar (2026-10-17, --rev-name/--rev-off/--rev-on/--rev-pair/--rev-env, optional --rev-label): a map of the
+OTHER direction (default pair 8B-1.7B: the 8B prefills, the map turns its cache into a 1.7B cache, the 1.7B decodes;
+reports/1017_big_to_small.md) drawn as a solid RED bar (REV_COLOR) right of the generic map bars, only in groups where
+it has results (partly covered groups: "pending"). Its per-item rows are read by the same dump subprocess under
+--rev-env with pair --rev-pair, scored on exactly the plotted items / clusters / resamples of the group, with the same
+protocol checks; --rev-json writes its per-group accuracy, paired differences vs the plotted A / B natives and gap
+closed sum(rev − A) / sum(B − A).
 """
 
 from __future__ import annotations
@@ -166,6 +174,7 @@ def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
     return "\n".join(textwrap.fill(x, width=330) for x in (l1, l2, l3, l4))
 
 
+REV_COLOR = "#d62728"  # reversed-pair (big->small) map: solid red
 V2B_COLOR = "#145a14"  # second generic v2 bar: solid, darker green than KVLingo's #2ca02c
 EXTRA_NATIVE_COLOR = "#9e9e9e"  # a third native model (default Qwen3-4B), solid: native, not task-specific
 
@@ -407,6 +416,67 @@ def v2_collect(d: dict, cfgs: dict, pair: str, a: argparse.Namespace) -> dict:
     return out
 
 
+def rev_label(a: argparse.Namespace) -> str:
+    return a.rev_label or f"{a.rev_pair.split('-')[0]} prefill → {a.rev_pair.split('-')[1]} decode ({a.rev_name})"
+
+
+def rev_collect(d: dict, pair: str, a: argparse.Namespace) -> dict:
+    """The reversed-pair map (--rev-*): dump its per-item rows under --rev-env / --rev-pair, score them on each group's
+    plotted items (same clusters / resamples as the bars) and add a ("rev", "rev") row where every item is present."""
+    import os
+    import subprocess
+    import tempfile
+
+    import numpy as np
+    import reason_ci as RC
+
+    env = dict(os.environ)
+    for kv in a.rev_env:
+        k, _, v = kv.partition("=")
+        env[k] = v
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
+        tmp = tf.name
+    spec = [{"name": a.rev_name, "off": a.rev_off, "on": a.rev_on}]
+    subprocess.run([sys.executable, str(Path(__file__).resolve()), "--v2-dump", json.dumps(spec), "--pair", a.rev_pair,
+                    "--out", tmp, "--cfgs", a.cfgs], env=env, check=True)
+    dump = json.loads(Path(tmp).read_text())[a.rev_name]
+    Path(tmp).unlink()
+    out = {"slug": dump["slug"], "pair": a.rev_pair, "groups": {}}
+    for _, regime, benches in SUPER:
+        for bench in benches:
+            e = d.get(f"{pair}/{regime}/{bench}")
+            r = dump["benches"].get(f"{regime}/{bench}", {})
+            vals = r.get("vals", {})
+            if not e or not e.get("rows") or not vals:
+                continue
+            ids, clusters = plotted_items(bench, regime, pair, e)
+            boot = RC.ClusterBoot(clusters, n_boot=RC.N_BOOT, seed=RC.BOOT_SEED)
+            have = sum(1 for i in ids if i in vals)
+            g = {"n": len(ids), "n_have": have, "clusters": boot.G, "settings": r.get("settings"),
+                 "retry_of": r.get("retry_of"), "first": r.get("first"), "retry": r.get("retry"), "error": r.get("error")}
+            if regime == "on":
+                g["retry_pending"] = sum(1 for i in r.get("oob_ids", []) if i in set(ids))
+            elif regime == "gen":
+                g["retry_pending"] = r.get("retry_pending")
+            if ids and have == len(ids):
+                v = np.array([vals[i] for i in ids])
+                g["acc"] = boot.mean(v).to_dict()
+                nat = {arm: arm_items(bench, regime, pair, arm)["vals"] for arm in ("A", "B")}
+                if all(all(i in nat[arm] for i in ids) for arm in nat):
+                    va, vb = (np.array([nat[arm][i] for i in ids]) for arm in ("A", "B"))
+                    g["A"], g["B"] = boot.mean(va).to_dict(), boot.mean(vb).to_dict()
+                    g["d_vs_A"], g["d_vs_B"] = boot.mean(v - va).to_dict(), boot.mean(v - vb).to_dict()
+                    g["gap_closed"] = boot.ratio(v - va, vb - va).to_dict()
+                g["status"] = "ok"
+                e["rows"].append({"label": rev_label(a), "arm": f"{a.rev_pair}:A->B@{a.rev_on}", "method": "rev",
+                                  "kind": "rev", "cfg": a.rev_on, "acc": g["acc"]})
+            else:
+                g["status"] = f"pending ({have}/{len(ids)} items)"
+            e["rev_status"] = g["status"]
+            out["groups"][f"{regime}/{bench}"] = g
+    return out
+
+
 def v2b_label(a: argparse.Namespace) -> str:
     return a.v2b_label or f"generic v2-b ({a.v2b_name})"
 
@@ -622,6 +692,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--v2b-off", default=None, help="second generic v2: cfg of its evaluate-benchmark rows (rc-<hash>)")
     ap.add_argument("--v2b-on", default=None, help="second generic v2: kvt.reason arm cfg (file:<name> or rc-<hash>)")
     ap.add_argument("--v2b-label", default=None, help="bar / legend label of the second v2 (default 'generic v2-b (NAME)')")
+    ap.add_argument("--rev-name", default=None, help="reversed-pair map drawn as a solid red bar (e.g. bigsmall)")
+    ap.add_argument("--rev-off", default=None, help="reversed-pair map: cfg of its evaluate-benchmark rows (rc-<hash>)")
+    ap.add_argument("--rev-on", default=None, help="reversed-pair map: kvt.reason arm cfg (rc-<hash> or file:<name>)")
+    ap.add_argument("--rev-pair", default="8B-1.7B", help="the reversed map's pair (prefill-decode)")
+    ap.add_argument("--rev-env", action="append", default=[], help="KEY=VALUE env of the reversed map's result roots")
+    ap.add_argument("--rev-label", default=None, help="bar / legend label of the reversed map")
+    ap.add_argument("--rev-json", default=None, help="write the reversed map's per-group statistics here")
     ap.add_argument("--v2-table", default=None, help="write the per-eval markdown table here")
     ap.add_argument("--v2-json", default=None, help="write the v2 per-group statistics here")
     ap.add_argument("--v2-dump", default=None, help=argparse.SUPPRESS)  # internal: subprocess mode (spec JSON)
@@ -648,9 +725,25 @@ def main(argv: list[str] | None = None) -> int:
         if a.v2_table:
             Path(a.v2_table).write_text(v2_table(v2, d, a.pair, a.v2_name, a.v2b_name))
             print(f"[v2] wrote {a.v2_table}")
+    rev = None
+    if a.rev_name:
+        if not (a.rev_off and a.rev_on):
+            raise SystemExit("--rev-name needs --rev-off and --rev-on")
+        rev = rev_collect(d, a.pair, a)
+        for key, g in rev["groups"].items():
+            acc = g.get("acc")
+            print(f"[rev] {a.rev_name} {key:34s} {g['status']:22s} "
+                  + (f"{acc['est']:.3f} [{acc['lo']:.3f}, {acc['hi']:.3f}] n={g['n']} clusters={g['clusters']}"
+                     if acc else "")
+                  + "".join(f" {k}={g[k]['est']:+.3f} [{g[k]['lo']:+.3f}, {g[k]['hi']:+.3f}]"
+                            for k in ("d_vs_A", "d_vs_B", "gap_closed") if g.get(k)))
+        if a.rev_json:
+            Path(a.rev_json).write_text(json.dumps(rev, indent=1))
     problems = validate(d, a.pair, a.deveval_scorer)
     if v2 is not None:
         problems += v2_validate(v2, d, a.pair)
+    if rev is not None:
+        problems += v2_validate({a.rev_name: rev}, d, a.pair)
     for pr in problems:
         print(f"[plot] VALIDATION: {pr}")
     if problems and not a.no_validate:
@@ -717,6 +810,8 @@ def main(argv: list[str] | None = None) -> int:
             if v2 is not None and a.v2b_name and any(m == "KVLingo" for m, _ in shown):
                 i_kv = max(i for i, b_ in enumerate(bars) if b_[0] == "generic" and b_[1] == "KVLingo")
                 bars.insert(i_kv + 1, ("generic_v2b", "KVLingo", v2b_label(a), V2B_COLOR, 1.0))
+            if rev is not None and e.get("rev_status"):  # reversed-pair map: only where it has results
+                bars += [("rev", "rev", rev_label(a), REV_COLOR, 1.0)]
             if task:
                 bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in shown]
             if regime in ("on", "gen"):  # A + FT (task) arms of this benchmark in the cfg JSON (scored or pending)
@@ -852,6 +947,10 @@ def main(argv: list[str] | None = None) -> int:
             fig.text(0.43, y_cap, f"KVLingo {v2b_label(a)} = {v2[a.v2b_name]['slug']}", ha="center",
                      fontsize=9.5, color="#333333")
             y_cap -= 0.015
+    if rev is not None:
+        fig.text(0.43, y_cap, f"{rev_label(a)} (pair {rev['pair'].replace('-', '→')}) = {rev['slug']}", ha="center",
+                 fontsize=9.5, color=REV_COLOR)
+        y_cap -= 0.015
     if ft_seen:
         cap = a.ft_caption.replace("{key}", a.deveval_scorer) if a.ft_caption else ft_caption(ft_drawn, a.deveval_scorer)
         print("[plot] FT caption:\n" + cap)
@@ -867,6 +966,8 @@ def main(argv: list[str] | None = None) -> int:
         v2 is not None and m == "KVLingo") else f"{m} (generic)")) for m, c in shown]
     if v2 is not None and a.v2b_name and any(m == "KVLingo" for m, _ in shown):
         handles += [Patch(facecolor=V2B_COLOR, edgecolor="black", label=f"KVLingo {v2b_label(a)}")]
+    if rev is not None and rev["groups"]:
+        handles += [Patch(facecolor=REV_COLOR, edgecolor="black", label=rev_label(a))]
     handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
                 for m, c in shown]
     handles += [Patch(facecolor=ft_color(m), alpha=TASK_ALPHA, edgecolor="black",
