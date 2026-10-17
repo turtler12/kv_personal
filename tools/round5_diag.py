@@ -155,7 +155,21 @@ def part_b(items, data, cm) -> None:
 
 
 def part_c(items, data) -> None:
-    from scipy.stats import spearmanr
+    def spearmanr(x: np.ndarray, y: np.ndarray, perms: int = 10000) -> tuple[float, float]:
+        """Spearman rho (average ranks for ties) + two-sided permutation p (numpy only; no scipy on the pod)."""
+        def rank(v: np.ndarray) -> np.ndarray:
+            o = np.argsort(v, kind="mergesort")
+            r = np.empty(len(v))
+            r[o] = np.arange(len(v), dtype=float)
+            for u in np.unique(v):  # average ties
+                m = v == u
+                r[m] = r[m].mean()
+            return r
+        rx, ry = rank(x), rank(y)
+        rho = float(np.corrcoef(rx, ry)[0, 1])
+        rng = np.random.default_rng(0)
+        null = np.array([np.corrcoef(rx, rng.permutation(ry))[0, 1] for _ in range(perms)])
+        return rho, float((np.abs(null) >= abs(rho)).mean())
 
     print("\n## (c) drift vs context length (item level; drift averaged over maps)")
     ctx = np.array([data[next(iter(data))][j]["ctx"] for j in range(len(items))], float)
