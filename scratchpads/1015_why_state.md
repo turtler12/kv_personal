@@ -15,25 +15,26 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-17 03:10 UTC; builder resumed after a restart; user away until ~05:00)
-- **DONE:**
-  - §10.13 / §10.14 (diagnostics; H1 skipped).
-  - §10.9 q38: 8B-authored supervision matters.
-  - Plot with two generic bars + /workspace v2_sup1k; 1016 §2 sup1k column.
-  - §10.15 LOGO-KK refuted (generator novelty on K&K only; the seed floor equals the child's absolute changes).
-  - §10.17 H2: ties on all targets, not adopted. Token-class side check.
-  - Interim bottom line at the top of §10 and in 1016 §4.
-- **GPU0:** `ctab_sup1kctab` = `/root/r4/ctab_pipeline.sh` (rc-1420c04e3643; pre-registered §10.16): fit → long-val → TF F →
-  ZebraLogic-50 8k → ZebraLogic 474 (fresh 274 = items 200–473 decides). ETA ~05:20.
-  - Analysis: fresh 274 via `/root/r3/conf.py G2n8sup1k G2n8sup1kctab` (prints the first-200 / FRESH tables);
-    mechanism via `tools/round5_diag.py --maps G2n8sup1k G2n8sup1ks1 G2n8sup1kctab --ref G2n8sup1k`.
-  - No-harm: long-val ≤ +.004 vs sup1k; DevEval-100 TF F ≤ +.005.
-- **GPU1:** sup1ks1 (rc-57434da8c427, `/root/r4/sup1ks1.sh`, fit + long-val + TF F + 8k drift; store_tag bug fixed by the
-  ctab builder), then gd_sup1k (generic drift for sup1k s0 / s1).
-- **Final recommendation rule (§10.6):** long-val-eligible = sup1k (best), H2 (+1.2 SE); G2n8 is +3.8 SE (not eligible).
-  Secondary = generic drift. Settle with sup1k seed 1: if s1 also beats G2n8 on long-val beyond the seed gap →
-  recommend sup1k.
-- Stale watcher `/root/r4/teacher_q38_nocap.sh` (PID 508511): leave it (main raised it with the user). API: q38 $36.73.
+## Status (2026-10-17 04:45 UTC): ROUND 5 CLOSED; both GPUs idle (nothing queued)
+- Final summary at the top of 1015 §10 (commit 18913d7b).
+  - sup1k ≡ G2n8 on 17 / 18 evals.
+  - q38: 8B-authored supervision matters.
+  - Diagnostics §10.14.
+  - LOGO-KK refuted (§10.15), H2 null (§10.17), sup1k+ctab REFUTED (§10.16: fresh 274 +.018 [−.033, +.066], drift
+    unchanged), so the 18-eval suite was not run.
+  - ZebraLogic grid reasoning needs a task-specific map.
+- Recommended canonical: G2n8-sup1k (rc-8660e1807241; §10.6 rule at two seeds, §10.18). G2n8 is the reference. The 1016
+  re-title is the user's call (note at the top of 1016).
+- Plot with both generic bars: plots/1013_p1_accuracy{,_2generic}.png on the pod and in /workspace/lambda_OT/kvt/plots/.
+  Outputs: /workspace/lambda_OT/kvt/v2_sup1k/ (self-contained). Render script with /workspace roots:
+  /root/allplot/run_plot_ws.sh.
+- Maps in /root/r4/maps: G2n8sup1ks1, G2n8sup1kthink, G2n8nokk, G2n8sup1kctab, G2n8q38. Readouts: longval g16k,
+  gendrift g8k, gdkk, readout/zebralogic/*_8k.
+- Not done:
+  - ctab outputs are not copied to /workspace (refuted arm; local only);
+  - stale watcher /root/r4/teacher_q38_nocap.sh (PID 508511) still sleeping; the user was told; kill was denied to the
+    builder.
+- API: q38 $36.73 total.
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
