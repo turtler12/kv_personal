@@ -223,7 +223,10 @@ def qa_rows(who: str, a: str, b: str, bench: str, split: bool) -> dict:
         from kvt.reason import reason_mapper_path
 
         name = who[len("file:"):]
-        digest = load_mapper_artifact(str(reason_mapper_path(name)), device="cpu").digest()
+        path = reason_mapper_path(name)
+        rec = path.with_suffix(".json")  # the record carries the digest (no 0.6-2 GB load); else load the map
+        digest = (json.loads(rec.read_text()).get("digest") if rec.exists() else None) \
+            or load_mapper_artifact(str(path), device="cpu").digest()
         return _rowvals(C.transfer_cache(a, b, key).path,
                         _want(key, split, arm=("A->B(ctx)" if split else "A->B") + f"@file:{name}", mapper_digest=digest))
     c = parse(who)
