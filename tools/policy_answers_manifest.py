@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sampler", default="8B")
     ap.add_argument("--out", required=True)
     ap.add_argument("--truncated-from", default=None)
+    ap.add_argument("--note", default=None, help="free-text provenance note (e.g. 'generated at cap 1024 (not truncated)')")
     a = ap.parse_args(argv)
     tok = load_tokenizer(a.prefill)
     fi = fit_inputs(a.rc, a.prefill, a.sampler, tok)
@@ -93,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
            "thinking_flags_source": "kvt/generic_data.py THINKING", "seed_rule": "item_seed(seed=0, str(fit index))",
            "sampling": sampling, "store_files": files, "git_commit": commit, "gpu": gpu,
            "created_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "truncated_from": a.truncated_from, "generator": "kvt.distill.mixed_thinking_turns / policy_continuations",
+           "truncated_from": a.truncated_from, "note": a.note, "generator": "kvt.distill.mixed_thinking_turns / policy_continuations",
            "reproducibility": "GPU sampling is not bitwise reproducible; same streams / distribution"}
     (out / "manifest.json").write_text(json.dumps(man, indent=1))
     for f in files:
