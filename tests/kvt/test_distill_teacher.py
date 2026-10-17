@@ -172,3 +172,33 @@ class TestTeacherObjective(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestSelfControlIdentityBase(unittest.TestCase):
+    """tools/self_control_1017.py: the identity base maps a model's own cache to itself, so the student pass on the
+    mapped prefix reproduces the native logits (KL ~ 0) and the rank-r correction starts exactly there."""
+
+    def test_identity_base_is_native(self):
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+        from self_control_1017 import identity_artifact
+        from test_distill_memory import HEAD_DIM, N_KV, VOCAB, _model
+
+        from kvt.distill import DistillConfig, DocObjective, init_trainable
+
+        m = _model(4, seed=5, hidden=64)
+        base = identity_artifact(4, N_KV, HEAD_DIM, nu=3)
+        self.assertEqual([lm.source_layers[0] for lm in base.layer_maps], [0, 1, 2, 3])
+        cfg = DistillConfig(distill_rank=4, continuation_len=8)
+        dev = torch.device("cpu")
+        _params, coefs, lora, means = init_trainable(base, cfg, dev)
+        obj = DocObjective(m, m, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+                           train_dev=dev, rt_dtype=torch.float32)
+        g = torch.Generator().manual_seed(6)
+        doc = torch.randint(0, VOCAB, (40,), generator=g).tolist()
+        with torch.no_grad():
+            kl = float(obj.loss(doc, 0, pure_kl=True))
+        self.assertLess(kl, 1e-6)
