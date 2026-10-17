@@ -208,7 +208,7 @@ class Sweep:
                     name = register(rc)
                     fit_args = eval_args = f"--run-config {registry_root() / (name + '.json')}"
                 pre = f"export HF_DATASETS_OFFLINE=1; {python} -m kvt"
-                out.append(f"{name}__fit__{pair}\t{fit_timeout(rc)}\t{pre} learn --prefill {a} --decode {b} {fit_args} "
+                out.append(f"{name}__fit__{pair}\t{fit_timeout(rc, b)}\t{pre} learn --prefill {a} --decode {b} {fit_args} "
                            f"--fit-device {fit_device}")
                 for e in evals:
                     if e == "n2":
@@ -260,13 +260,23 @@ def _v1_presets(prefill: str, decode: str) -> set[str]:
     return out
 
 
-def fit_timeout(rc: RunConfig) -> int:
+# bf16 weight bytes of the receivers (= kvt.reason.MODEL_BYTES; duplicated so this module stays torch-free)
+_DECODE_BYTES = {"0.6B": 1.5e9, "1.7B": 4.1e9, "4B": 8.1e9, "8B": 16.4e9, "14B": 29.6e9, "32B": 65.6e9}
+
+
+def fit_timeout(rc: RunConfig, decode: str | None = None) -> int:
     """Queue timeout (s) for one fit, scaled like the campaign's: KVLingo distillation >= 16k context ~1500 s per k
-    tokens of context (32k -> ~13 h ceiling); HeteroFold calibration >= 16k ~ context/2 s; otherwise 4 h."""
+    tokens of context (32k -> ~13 h ceiling); HeteroFold calibration >= 16k ~ context/2 s; otherwise 4 h. All of these
+    were sized for an 8B decode model: with ``decode`` given, a bigger receiver scales the timeout by its weight bytes
+    relative to the 8B (14B x1.8, 32B x4.0; never below the 8B value)."""
     if rc.learned is not None and rc.learned.context_len >= 16384:
         per_k = rc.learned.context_len // 1024
-        return max(14400, 1500 * per_k) if rc.method == "ridge_distill" else max(14400, rc.learned.context_len // 2)
-    return 14400
+        t = max(14400, 1500 * per_k) if rc.method == "ridge_distill" else max(14400, rc.learned.context_len // 2)
+    else:
+        t = 14400
+    if decode is not None:
+        t = int(t * max(1.0, _DECODE_BYTES.get(decode, _DECODE_BYTES["8B"]) / _DECODE_BYTES["8B"]))
+    return t
 
 
 def load_spec(d: dict[str, Any]) -> Sweep:
