@@ -1,0 +1,3 @@
+[generic] q25 self-study -> /home/ubuntu/kvt/reasoning_corpus/generic-selfstudy-q25-xl-v1.jsonl
+  sha256 9052ec4014bc9104bee6cc9b37cd27db60390c8d42b3b10917df9e5819abe173  <- PIN as CORPORA['generic-selfstudy-q25-xl']['rev'] in kvt/reasoning_corpus.py
+  {"code": [642, 1091, 2039, 2048], "dialogue": [211, 400, 679, 1240], "web": [287, 448, 710, 2040], "puzzle": [436, 803, 1264, 2034], "chat": [221, 465, 960, 2042]}

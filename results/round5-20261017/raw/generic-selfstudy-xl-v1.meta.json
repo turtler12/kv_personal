@@ -1,0 +1,229 @@
+{
+ "name": "generic-selfstudy-xl",
+ "version": "v1",
+ "n": 5520,
+ "n_heldout": 400,
+ "families": [
+  "code",
+  "dialogue",
+  "web",
+  "puzzle",
+  "chat"
+ ],
+ "side": "stream",
+ "excluded_pool600_units": 12337,
+ "round4_overlap": "checked against generic-selfstudy-v1.jsonl: 0 shared ids, 0 shared units (1380 round-4 rows)",
+ "thinking": {
+  "code": false,
+  "dialogue": false,
+  "web": false,
+  "puzzle": true,
+  "chat": true
+ },
+ "context_tokens_cap": 7500,
+ "max_prompt": 8192,
+ "sha256": "9d9b03e344301d09806b0eb7cf763710a4a33094e700f50b5ac2e826b885c4dc",
+ "per_family": {
+  "code": {
+   "rows": 1104,
+   "heldout": 80,
+   "sources": {
+    "github-code-clean": 1104
+   },
+   "templates": {
+    "implement": 234,
+    "explain": 231,
+    "tests": 236,
+    "complete": 180,
+    "refactor": 223
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    669,
+    1513,
+    5429,
+    7538
+   ]
+  },
+  "dialogue": {
+   "rows": 1104,
+   "heldout": 80,
+   "sources": {
+    "meetingbank": 1104
+   },
+   "templates": {
+    "topic": 284,
+    "actions": 274,
+    "summarize": 280,
+    "speaker": 266
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    2141,
+    5907,
+    7469,
+    7534
+   ]
+  },
+  "web": {
+   "rows": 1104,
+   "heldout": 80,
+   "sources": {
+    "fineweb": 1104
+   },
+   "templates": {
+    "argument": 291,
+    "question": 291,
+    "summarize": 247,
+    "continue": 275
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    7222,
+    7462,
+    7513,
+    7529
+   ]
+  },
+  "puzzle": {
+   "rows": 1104,
+   "heldout": 80,
+   "sources": {
+    "openthoughts": 368,
+    "kk": 368,
+    "fld": 368
+   },
+   "templates": {
+    "solve": 1104
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    59,
+    141,
+    434,
+    709
+   ]
+  },
+  "chat": {
+   "rows": 1104,
+   "heldout": 80,
+   "sources": {
+    "am-qwen3": 1104
+   },
+   "templates": {
+    "as-is": 1104
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    35,
+    81,
+    338,
+    1247
+   ]
+  }
+ },
+ "decontam": {
+  "web": {
+   "candidates": 3000,
+   "kept": 3000,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 291,
+   "selfstudy_side_kept": 304
+  },
+  "code": {
+   "candidates": 20550,
+   "kept": 20532,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 18,
+   "dropped_refined_by_bench": {
+    "deveval": 18
+   },
+   "pool_side_kept": 1956,
+   "selfstudy_side_kept": 2088,
+   "file_filter": {
+    "python_files": 32213,
+    "deveval_repo": 168,
+    "non_permissive": 11495
+   }
+  },
+  "dialogue": {
+   "candidates": 1249,
+   "kept": 1249,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 121,
+   "selfstudy_side_kept": 128
+  },
+  "openthoughts": {
+   "candidates": 23899,
+   "kept": 23899,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 2411,
+   "selfstudy_side_kept": 2394
+  },
+  "kk": {
+   "candidates": 6000,
+   "kept": 6000,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 599,
+   "selfstudy_side_kept": 628
+  },
+  "fld": {
+   "candidates": 29984,
+   "kept": 29984,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 3007,
+   "selfstudy_side_kept": 3003
+  },
+  "chat": {
+   "candidates": 6000,
+   "kept": 6000,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 583,
+   "selfstudy_side_kept": 580
+  }
+ },
+ "disjoint_from_pools_checked": [
+  "generic-mix",
+  "generic-mix-600"
+ ],
+ "pins": {
+  "code": [
+   "codeparrot/github-code-clean",
+   "c48d40f9e70f0196f8236901ee35807f7d6c44c0"
+  ],
+  "dialogue": [
+   "lytang/MeetingBank-transcript",
+   "f9666c2537e9235b36f7088640add39f6f4fc068"
+  ],
+  "openthoughts": [
+   "open-thoughts/OpenThoughts-114k",
+   "bd093c3994fd54d2390985b66988ddf282a55eb6"
+  ],
+  "kk": [
+   "K-and-K/knights-and-knaves",
+   "2f68547989981b1af37cb3dde5fdefa847aa8619"
+  ],
+  "fld": [
+   "hitachi-nlp/FLD.v2",
+   "7ead9a0429604efb473e96d4dc279bc3453ce995"
+  ]
+ },
+ "web": [
+  "rows250k-2250k",
+  "a3eac51c51cb150cd0e5dbda98521d1fee5447017b9d369ff7f3fce965f608c3",
+  232
+ ],
+ "chat": [
+  "am-qwen3 reasoning",
+  1,
+  6000
+ ],
+ "built_seconds": 217
+}

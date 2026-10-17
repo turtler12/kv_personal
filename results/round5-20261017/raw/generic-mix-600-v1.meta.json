@@ -1,0 +1,266 @@
+{
+ "built_seconds": 127,
+ "code_licenses": {
+  "apache-2.0": 792,
+  "bsd-2-clause": 110,
+  "bsd-3-clause": 445,
+  "cc0-1.0": 11,
+  "isc": 14,
+  "mit": 1187,
+  "unlicense": 28
+ },
+ "decontam": {
+  "chat": {
+   "candidates": 6000,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "dropped_zebralogic_strict": 0,
+   "kept": 6000,
+   "pool_side_kept": 583,
+   "selfstudy_side_kept": 580
+  },
+  "code": {
+   "candidates": 20550,
+   "dropped_refined": 18,
+   "dropped_refined_by_bench": {
+    "deveval": 18
+   },
+   "dropped_zebralogic_strict": 0,
+   "file_filter": {
+    "deveval_repo": 168,
+    "non_permissive": 11495,
+    "python_files": 32213
+   },
+   "kept": 20532,
+   "pool_side_kept": 1956,
+   "selfstudy_side_kept": 2088
+  },
+  "dialogue": {
+   "candidates": 1249,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "dropped_zebralogic_strict": 0,
+   "kept": 1249,
+   "pool_side_kept": 121,
+   "selfstudy_side_kept": 128
+  },
+  "fld": {
+   "candidates": 29984,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "dropped_zebralogic_strict": 0,
+   "kept": 29984,
+   "pool_side_kept": 3007,
+   "selfstudy_side_kept": 3003
+  },
+  "kk": {
+   "candidates": 6000,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "dropped_zebralogic_strict": 0,
+   "kept": 6000,
+   "pool_side_kept": 599,
+   "selfstudy_side_kept": 628
+  },
+  "openthoughts": {
+   "candidates": 23899,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "dropped_zebralogic_strict": 0,
+   "kept": 23899,
+   "pool_side_kept": 2411,
+   "selfstudy_side_kept": 2394
+  },
+  "web": {
+   "candidates": 3000,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "dropped_zebralogic_strict": 0,
+   "kept": 3000,
+   "pool_side_kept": 291,
+   "selfstudy_side_kept": 304
+  }
+ },
+ "docs": 600,
+ "params": {
+  "builder": "kvt.generic_data v1",
+  "candidates": {
+   "chat": null,
+   "code": null,
+   "dialogue": null,
+   "fld": null,
+   "kk": null,
+   "openthoughts": null,
+   "web": 3000
+  },
+  "chat": [
+   "am-qwen3 reasoning",
+   1,
+   6000
+  ],
+  "doc_tokens": 32768,
+  "docs_per_family": 120,
+  "families": [
+   "code",
+   "dialogue",
+   "web",
+   "puzzle",
+   "chat"
+  ],
+  "n_tokens_tokenizer": [
+   "Qwen/Qwen3-1.7B",
+   "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  ],
+  "permissive": [
+   "mit",
+   "apache-2.0",
+   "bsd-3-clause",
+   "bsd-2-clause",
+   "isc",
+   "unlicense",
+   "cc0-1.0"
+  ],
+  "pins": {
+   "code": [
+    "codeparrot/github-code-clean",
+    "c48d40f9e70f0196f8236901ee35807f7d6c44c0",
+    [
+     "data/train-00000-of-00880.parquet",
+     "data/train-00001-of-00880.parquet",
+     "data/train-00002-of-00880.parquet",
+     "data/train-00003-of-00880.parquet"
+    ],
+    "dataset apache-2.0; per-file licenses, permissive kept"
+   ],
+   "dialogue": [
+    "lytang/MeetingBank-transcript",
+    "f9666c2537e9235b36f7088640add39f6f4fc068",
+    [
+     "train.csv",
+     "val.csv",
+     "test.csv"
+    ],
+    "cc-by-nc-sa-4.0"
+   ],
+   "fld": [
+    "hitachi-nlp/FLD.v2",
+    "7ead9a0429604efb473e96d4dc279bc3453ce995",
+    [
+     "data/train-00000-of-00001-81d338afabf39c32.parquet"
+    ],
+    "not stated on the card"
+   ],
+   "kk": [
+    "K-and-K/knights-and-knaves",
+    "2f68547989981b1af37cb3dde5fdefa847aa8619",
+    [
+     "train/people3_num1000.jsonl",
+     "train/people4_num1000.jsonl",
+     "train/people5_num1000.jsonl",
+     "train/people6_num1000.jsonl",
+     "train/people7_num1000.jsonl",
+     "train/people8_num1000.jsonl"
+    ],
+    "cc-by-nc-sa-4.0"
+   ],
+   "openthoughts": [
+    "open-thoughts/OpenThoughts-114k",
+    "bd093c3994fd54d2390985b66988ddf282a55eb6",
+    [
+     "metadata/train-00000-of-00012.parquet",
+     "metadata/train-00001-of-00012.parquet",
+     "metadata/train-00011-of-00012.parquet"
+    ],
+    "apache-2.0"
+   ]
+  },
+  "pool": "generic-mix-600",
+  "refined": [
+   "deveval",
+   "qmsum",
+   "longqa"
+  ],
+  "side": "stream",
+  "strict": [
+   "zebralogic"
+  ],
+  "version": "v1",
+  "web": [
+   "rows250k-2250k",
+   "a3eac51c51cb150cd0e5dbda98521d1fee5447017b9d369ff7f3fce965f608c3",
+   232
+  ]
+ },
+ "qwen3_docs_reaching_tokens": {
+  "1024": 600,
+  "16384": 600,
+  "32768": 600
+ },
+ "qwen3_tokens_total": 22459991,
+ "selection": "keys stratified: doc i = family FAMILIES[i % 5]; its id nonce puts its canonical key in the i-th of n equal ranges (key order == file order, verified at build)",
+ "sha256": "726ea6504f09a3eb0174b5704c3e491617250d92cda1387087b40ad3b5229e5b",
+ "strata": {
+  "chat": {
+   "docs": 120,
+   "sources": {
+    "am-qwen3": 120
+   },
+   "tokens": 4387396,
+   "tokens_min_max": [
+    32812,
+    48139
+   ],
+   "units": 984
+  },
+  "code": {
+   "docs": 120,
+   "sources": {
+    "github-code-clean": 120
+   },
+   "tokens": 4475055,
+   "tokens_min_max": [
+    32776,
+    121561
+   ],
+   "units": 2587
+  },
+  "dialogue": {
+   "docs": 120,
+   "sources": {
+    "meetingbank": 120
+   },
+   "tokens": 4941832,
+   "tokens_min_max": [
+    33018,
+    45469
+   ],
+   "units": 329
+  },
+  "puzzle": {
+   "docs": 120,
+   "sources": {
+    "fld": 40,
+    "kk": 40,
+    "openthoughts": 40
+   },
+   "tokens": 3972609,
+   "tokens_min_max": [
+    32785,
+    33697
+   ],
+   "units": 8060
+  },
+  "web": {
+   "docs": 120,
+   "sources": {
+    "fineweb": 120
+   },
+   "tokens": 4683099,
+   "tokens_min_max": [
+    32856,
+    47111
+   ],
+   "units": 377
+  }
+ }
+}

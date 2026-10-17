@@ -1,0 +1,44 @@
+{
+ "name": "generic-selfstudy-q25-xl",
+ "version": "v1",
+ "n": 5520,
+ "n_heldout": 400,
+ "from": "generic-selfstudy-xl v1 (same rows, order, held-out split; q25-72B responses)",
+ "sha256": "9052ec4014bc9104bee6cc9b37cd27db60390c8d42b3b10917df9e5819abe173",
+ "cap": 2048,
+ "thinking": "ALL rows non-thinking (Qwen2.5 port)",
+ "contaminated_responses": [],
+ "response_tokens_p10_p50_p90_max": {
+  "code": [
+   642,
+   1091,
+   2039,
+   2048
+  ],
+  "dialogue": [
+   211,
+   400,
+   679,
+   1240
+  ],
+  "web": [
+   287,
+   448,
+   710,
+   2040
+  ],
+  "puzzle": [
+   436,
+   803,
+   1264,
+   2034
+  ],
+  "chat": [
+   221,
+   465,
+   960,
+   2042
+  ]
+ },
+ "built_seconds": 91
+}

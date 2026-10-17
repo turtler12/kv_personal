@@ -1,0 +1,17 @@
+{
+ "name": "generic-selfstudy-q25-xl-prompts",
+ "version": "v1",
+ "n": 5520,
+ "from": "generic-selfstudy-xl v1",
+ "sha256": "c7dba294448e24ff4c6b725cbb4cbab937cd1ff6d6f4bedc7b7ba77880a55afc",
+ "cap": 2048,
+ "sampling": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20
+ },
+ "seed_salt": "selfstudy-q25-xl-v1",
+ "thinking": "ALL rows non-thinking (Qwen2.5 port, PLAN decision 2)",
+ "tokenizer_gate": "q25-72B == Qwen3 token counts on all 5520 prompts",
+ "built_seconds": 34
+}
