@@ -103,4 +103,33 @@ Paired differences (same items, same resamples; * = CI excludes 0):
     unchanged (.880, as in 1014).
 
 ## 2. Maps (Phase 2–3)
-*(pending)*
+
+### 2.1 Fits (rc-8660e1807241, `kvt learn --prefill 1.7B --decode M`, H200, answers from the cache)
+| receiver | map | held-out KL base → best (step) | stop | stage-2 s / step | notes |
+|---|---|---|---|---|---|
+| 4B | 72 × (8,192 → 1,024) | .4084 → .1396 (60) | early, step 80 | 10.7 | flat for 4 checks after step 60 |
+| 8B (1016) | 72 | — → .10 (≈115) | early | — | reused |
+| 14B | 80 | .3184 → … | running | 14.4 | |
+| 32B | 128 | … | running | 27 | peak 93 GiB allocated |
+
+Code note (declared): the 4B fit ran on the code before 4325b76 (another session's FUSION change: new fields, hashed
+only when set). The 14B / 32B fits ran on the code after it. The first 14B attempt crashed at the start of stage 2,
+because a mid-run pull changed `kvt/reason.py`'s imports; it was re-run from the shared base cache.
+
+### 2.2 Core 5: map vs natives (paired, clustered; gap recovered = (map − 1.7B) / (M − 1.7B))
+| eval | 1.7B | map→4B | 4B | map4B − 1.7B | gap rec. 4B | map→8B | 8B | map8B − 1.7B | gap rec. 8B |
+|---|---|---|---|---|---|---|---|---|---|
+| QuALITY-off | .552 | .590 | .706 | +.038 [−.012, +.088] | .25 [−.09, .50] | .634 | .768 | +.082* | .38 [.19, .55] |
+| LB2-off | .258 | .330 | .381 | +.072 [−.041, +.186] | .58 [−.60, 1.67] | .464 | .443 | +.206* | 1.11 [.68, 2.0] |
+| ZebraLogic | .595 | .515 | .800 | −.080 [−.155, .000] | −.39 [−1.03, .00] | .500 | .790 | −.095* | −.49 [−1.08, −.12] |
+| DevEval | .274 | .296 | .356 | +.022 [−.013, +.054] | .27 [−.18, .63] | .336 | .380 | +.062* | .59 [.28, .87] |
+| QMSum | .322 | .315 | .380 | −.006 [−.036, +.022] | −.11 [−.91, .35] | .316 | .395 | −.006 | −.08 [−.54, .25] |
+
+- **1.7B → 4B ties 1.7B on all five.**
+  - It is significantly below the 4B native on four of them (QuALITY −.116, ZebraLogic −.285, DevEval −.060, QMSum
+    −.064); LB2 is a tie.
+  - ZebraLogic shows the familiar long-reasoning failure: 90 / 200 run out of budget at 8,192 tokens.
+- **Recovery is lower at 4B than at 8B** on the benches where both are defined (QuALITY .25 vs .38, DevEval .27 vs
+  .59). The CIs overlap.
+  - The map costs about as much as at 8B (map − M ≈ −.06 to −.13 on QuALITY / DevEval / QMSum).
+  - The 4B's gap over 1.7B is smaller, so less of it is left after that cost.

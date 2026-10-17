@@ -19,9 +19,21 @@ Inputs copied once (Phase 0): generic-mix-v1.jsonl (+ .json), generic-selfstudy-
 QMSum key facts, existing natives (zebralogic / deveval / qmsum native/{1.7B,4B,8B,32B}; cache/native/*/{quality_d50q10,
 longbench2_28k}_abcd.json).
 
+## Goal (user, via main, 2026-10-17 ~20:50 UTC; user away 5-6 h)
+"How usable is 1.7B as a source cache, even up to 32B; how does source / receiver scale". Deliverables in order:
+(1) plots/1013_p1_accuracy_{4B,14B,32B}.png (18 evals; 1.7B native / 1.7B->xB generic sup1k map / xB native), mirrored
+to /workspace/lambda_OT/kvt/plots/ + local plots/; (2) scaling summary in the report (gap recovered per eval x receiver
++ measured fused prefill speedup); (3) if 1.7B->32B recovers badly: one-knob arms selected on held-out val KL with a
+critic each round (nu 12/16, longer stage 2, more stage-1 data); (4) if time: 4B-source maps (4B->14B / 4B->32B).
+
 ## Status
-- 2026-10-17 ~19:50 UTC: Phase 0. venv rebuild (first uv sync stalled on 7 nvidia wheels; killed + re-run, log
-  /root/rebuild_venv.log); weights → /dev/shm/hf-hub via /root/dl_weights.sh (pinned revs); DevEval harness building.
+- 19:50 UTC Phase 0 (venv: PyPI fastly stalls -> 7 nvidia wheels from pypi.nvidia.com, sha-checked, /root/finish_venv.sh).
+- 20:45 Phase 1 natives done (5 core benches x 5 sizes; report §1). Answers 4B / 14B published (policy_answers/<M>/cap1024).
+- 20:47 32B stage-2 smoke OK (peak 75.4 GiB alloc, 20 s/step).
+- 20:51 queues: GPU0 remaining natives (14B all rest evals, 32B think extensions with explicit --batch 17/18/11 = the
+  existing result keys, 32B math500 / bcb); GPU1 fit_4B; GPU2 fit_14B; GPU3 gen_32B -> fit_32B.
+- Builders: MATH-500 / BCB scorer envs (keys must match the plot's); plot_1013_p1 --receiver option.
+- After each fit: KL curve + map shape, `bash /root/rs/map_eval_jobs.sh <M> <gpu> smoke`, check, then `core`, then `rest`.
 
 ## Resume
 1. weights: `bash /root/dl_weights.sh` (after a pod restart /dev/shm is empty); venv: `bash /root/rebuild_venv.sh`.
