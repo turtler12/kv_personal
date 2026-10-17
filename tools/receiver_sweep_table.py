@@ -38,6 +38,7 @@ REST = (("off", "hellaswag"), ("off", "piqa"), ("off", "arc_challenge"), ("off",
         ("on", "contractnli_d50q10_think"), ("on", "bamboo_paperqa_16k_think"), ("on", "longhealth_test_think"),
         ("on", "longbench2_28k_think"), ("gen", "math500"), ("gen", "bcb"))
 SOURCE = "1.7B"
+NOBODY = "none"  # pseudo decode model of the native pseudo pairs (a == b would label the native "B")
 
 
 def _parse_maps(vals: list[str]) -> dict[str, tuple[str, str]]:
@@ -73,7 +74,7 @@ def collect(regime: str, bench: str, models: list[str], maps: dict[str, tuple[st
     arms: dict[str, dict] = {}
     notes: dict[str, str] = {}
     for m in models:
-        r = arm_items(bench, regime, f"{m}-{m}", "A")
+        r = arm_items(bench, regime, f"{m}-{NOBODY}", "A")  # natives are model-keyed: arm A of a pseudo pair
         if r.get("error") or not r["vals"]:
             notes[m] = r.get("error") or "no rows"
         else:
@@ -153,7 +154,7 @@ def _f(d: dict | None, signed: bool = True) -> str:
 
 
 def render(res: list[dict], models: list[str], maps: dict) -> str:
-    lines = ["| eval | n (clusters) | " + " | ".join(models) + " | " + " | ".join(f"map→{m}" for m in maps) + " |",
+    lines = ["| eval | n (clusters) | " + " | ".join([*models, *(f"map→{m}" for m in maps)]) + " |",
              "|---|---|" + "---|" * (len(models) + len(maps))]
     for r in res:
         cells = [_f(r["acc"].get(m), signed=False) if m in r["acc"] else
@@ -167,6 +168,8 @@ def render(res: list[dict], models: list[str], maps: dict) -> str:
         for m, g in r["gap"].items():
             lines.append(f"  - gap recovered 1.7B→{m}: " + (g["note"] if "note" in g else _f(g, signed=False)))
         if r["notes"]:
+            if not r["diff"]:
+                lines.append(f"- **{r['bench']} ({r['regime']})**: no paired differences")
             lines.append("  - notes: " + "; ".join(f"{k}: {v}" for k, v in r["notes"].items()))
     return "\n".join(lines)
 
