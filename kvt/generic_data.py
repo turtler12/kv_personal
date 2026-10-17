@@ -151,6 +151,8 @@ KK_ALL = Pin("K-and-K/knights-and-knaves", "2f68547989981b1af37cb3dde5fdefa847aa
 LOGIC_NAME = "generic-selfstudy-logic"
 LOGIC_PATTERN = ("logic", "code", "logic", "dialogue", "logic", "web", "logic", "chat")
 THINK_NAME = "generic-selfstudy-think"   # H2 (sup1k-think): v1 with EVERY row thinking-on
+NOKK_NAME = "generic-selfstudy-nokk"     # LOGO-KK: v1 minus its Knights-and-Knaves rows (train + held-out)
+FRESH_NAME = "generic-kkfld-fresh"       # LOGO-KK readout prompts: fresh K&K (6-8 people) + fresh FLD (never trained)
 TEXT_NAME = "generic-selfstudy-text"     # no-generation contrast: v1 contexts + their REAL following source text
 TEXT_CONT_CAP = 4_096
 TEXT_MIN_FOLLOW = 512                    # code / dialogue / web: less real following text -> split the context itself
@@ -1127,6 +1129,141 @@ def build_selfstudy_think(log: Any = print) -> dict[str, Any]:
     return meta
 
 
+def build_selfstudy_nokk(log: Any = print) -> dict[str, Any]:
+    """``generic-selfstudy-nokk`` v1 (arm LOGO-KK, report 1015_why_long_output.md §10.13): generic-selfstudy v1 byte for
+    byte minus every row whose source is Knights-and-Knaves (``source == "kk"``), order kept -- so the held-out split
+    (the first rows) loses its K&K rows too: n_heldout = 100 - (K&K rows among v1's first 100)."""
+    from .reasoning_corpus import selfstudy_rows
+
+    v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)  # pinned sha256
+    rows = [r for r in v1 if r["source"] != "kk"]
+    held_kk = sum(r["source"] == "kk" for r in v1[:100])
+    path = selfstudy_path(NOKK_NAME)
+    payload = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows).encode("utf-8")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(payload)
+    os.replace(tmp, path)
+    meta = {"name": NOKK_NAME, "version": VERSION, "n": len(rows), "n_heldout": 100 - held_kk,
+            "n_train": len(rows) - (100 - held_kk), "sha256": hashlib.sha256(payload).hexdigest(),
+            "from": f"{SELFSTUDY_NAME} {VERSION}", "changed": "rows with source == 'kk' removed (order kept)",
+            "removed_heldout": held_kk, "removed_train": sum(r["source"] == "kk" for r in v1[100:]),
+            "rows_per_source": dict(Counter(r["source"] for r in rows))}
+    path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
+    log(f"[generic] no-K&K self-study -> {path}: " + json.dumps(meta))
+    return meta
+
+
+def kk_answer_correct(text: str, gold: list[list[str]]) -> bool:
+    """K&K check: in the final answer (after the last ``</think>``, else the whole text), the LAST statement
+    '<name> is (a) <role>' for every person names their gold role (the puzzle's own role words)."""
+    ans = text.rsplit("</think>", 1)[-1]
+    roles = sorted({r for _, r in gold}, key=len, reverse=True)
+    alt = "|".join(re.escape(r) for r in roles)
+    for name, role in gold:
+        hits = re.findall(rf"\b{re.escape(name)}\b\W{{0,4}}(?:is|was|must be|=)\W{{0,4}}(?:an?\s+)?\**\s*({alt})\b",
+                          ans, re.I)
+        if not hits or hits[-1].lower() != role.lower():
+            return False
+    return True
+
+
+def build_kkfld_fresh(n_kk: int = 48, n_fld: int = 48, people: tuple[int, ...] = (6, 7, 8),
+                      log: Any = print) -> dict[str, Any]:
+    """``generic-kkfld-fresh`` v1: LOGO-KK's generic readout prompts (report 1015 §10.13; never trained, never eval
+    data). Fresh = a unit on the 'selfstudy' side of the group hash split (so never in the G1 pool or the scaling
+    stream) that NO self-study corpus uses (v1 / logic / logic75 parts; think / text / q38 / nokk reuse v1's), minus
+    GRID-regex matches and any unit sharing a word 13-gram with ZebraLogic (STRICT). K&K: the train files with 6-8
+    people, n_kk / len(people) per size, in the deterministic unit order; FLD.v2: the first n_fld eligible units.
+    Rows alternate K&K, FLD; prompt = HEAD + problem + the v1 puzzle instruction; thinking on; every row is held-out
+    (use n_train 0, n_heldout n_kk + n_fld). K&K rows carry ``gold`` = [[name, role word], ...] (kk_answer_correct)."""
+    import ast
+
+    from .domain import ngram_hashes
+    from .reasoning_corpus import HEAD, selfstudy_rows
+    from .registry import load_tokenizer
+
+    used: set[str] = set()
+    for name in (SELFSTUDY_NAME, LOGIC_NAME, LOGIC75_NAME):
+        for r in selfstudy_rows(name, 1_380, None):
+            used.update(r["parts"])
+    zeb: set[int] = set()
+    for _, t in decontam_texts()["zebralogic"]:
+        zeb.update(ngram_hashes(t))
+    stats: Counter = Counter()
+
+    def eligible(src: str, uid: str, group: str, problem: str) -> bool:
+        if side_of(group) != "selfstudy":
+            return False
+        if uid in used:
+            stats[f"{src}_used"] += 1
+            return False
+        if GRID.search(problem):
+            stats[f"{src}_grid"] += 1
+            return False
+        if ngram_hashes(problem) & zeb:
+            stats[f"{src}_zebralogic"] += 1
+            return False
+        return True
+
+    per = n_kk // len(people)
+    kk_by: dict[int, list[dict]] = {n: [] for n in people}
+    for n in people:
+        f = f"train/people{n}_num1000.jsonl"
+        units = []
+        for i, line in enumerate((pin_dir("kk") / f).open(encoding="utf-8")):
+            r = json.loads(line)
+            uid = f"kk:{Path(f).stem}:{i}"
+            units.append((Unit(uid, "puzzle", "kk", uid, r["quiz"].strip(), {"problem": r["quiz"].strip()}), r))
+        rec = {u.uid: r for u, r in units}
+        for u in _order([u for u, _ in units]):
+            if len(kk_by[n]) >= per:
+                break
+            if eligible("kk", u.uid, u.group, u.meta["problem"]):
+                r = rec[u.uid]
+                names = ast.literal_eval(r["names"]) if isinstance(r["names"], str) else r["names"]
+                sol = ast.literal_eval(r["solution"]) if isinstance(r["solution"], str) else r["solution"]
+                kn = ast.literal_eval(r["knight_knave"]) if isinstance(r["knight_knave"], str) else r["knight_knave"]
+                kk_by[n].append({"unit": u, "gold": [[nm, kn["knight"] if s else kn["knave"]]
+                                                     for nm, s in zip(names, sol)]})
+        if len(kk_by[n]) < per:
+            raise ValueError(f"K&K people{n}: only {len(kk_by[n])} fresh units")
+    kk = [kk_by[n][j] for j in range(per) for n in people]  # sizes interleaved
+    fld = []
+    for u in _puzzle_units()["fld"]:
+        if len(fld) >= n_fld:
+            break
+        if eligible("fld", u.uid, u.group, u.meta["problem"]):
+            fld.append({"unit": u, "gold": u.text.rsplit("Answer: ", 1)[-1].strip()})
+    if len(fld) < n_fld:
+        raise ValueError(f"FLD: only {len(fld)} fresh units")
+    tok = load_tokenizer("8B")
+    rows = []
+    for j in range(max(len(kk), len(fld))):
+        for src, xs in (("kk", kk), ("fld", fld)):
+            if j >= len(xs):
+                continue
+            u = xs[j]["unit"]
+            prefix = HEAD + u.meta["problem"] + "\n\nSolve the problem step by step."
+            rows.append({"id": f"fresh:{u.uid}#0", "family": "puzzle", "category": "puzzle", "source": src,
+                         "parts": [u.uid], "template": "solve", "thinking": True, "prefix": prefix, "response": "",
+                         "prefix_tokens": len(tok.encode(prefix, add_special_tokens=False)),
+                         "context_tokens": len(tok.encode(u.meta["problem"], add_special_tokens=False)),
+                         "response_tokens": 0, "gold": xs[j]["gold"]})
+    path = selfstudy_path(FRESH_NAME)
+    payload = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows).encode("utf-8")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(payload)
+    os.replace(tmp, path)
+    meta = {"name": FRESH_NAME, "version": VERSION, "n": len(rows), "n_heldout": len(rows), "n_train": 0,
+            "sha256": hashlib.sha256(payload).hexdigest(), "rows_per_source": dict(Counter(r["source"] for r in rows)),
+            "kk_people": {n: per for n in people}, "dropped": dict(stats), "used_parts_excluded": len(used),
+            "prefix_tokens_max": max(r["prefix_tokens"] for r in rows),
+            "kk_pin": [PINS["kk"].repo, PINS["kk"].rev], "fld_pin": [PINS["fld"].repo, PINS["fld"].rev]}
+    path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
+    log(f"[generic] fresh K&K / FLD readout prompts -> {path}: " + json.dumps(meta))
+    return meta
+
+
 def build_selfstudy_text(log: Any = print, match_policy: tuple[str, str] | None = None) -> dict[str, Any]:
     """``generic-selfstudy-text`` v1 (the no-generation contrast): the rows / families / order / held-out split of
     generic-selfstudy v1 with NO instruction, each row's response = the REAL source text that follows its context
@@ -1401,6 +1538,8 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--heldout", type=int, default=100)
     q.add_argument("--procs", type=int, default=32)
     sub.add_parser("selfstudy-think")
+    sub.add_parser("selfstudy-nokk")
+    sub.add_parser("kkfld-fresh")
     tx = sub.add_parser("selfstudy-text")
     tx.add_argument("--match-policy", nargs=2, default=None, metavar=("ON_FILE", "OFF_FILE"),
                     help="policy-store files of the generic-selfstudy fit: cap each response at its row's policy length")
@@ -1429,6 +1568,10 @@ def main(argv: list[str] | None = None) -> int:
         build_selfstudy(a.n, a.heldout, procs=a.procs, log=log)
     elif a.cmd == "selfstudy-think":
         build_selfstudy_think(log=log)
+    elif a.cmd == "selfstudy-nokk":
+        build_selfstudy_nokk(log=log)
+    elif a.cmd == "kkfld-fresh":
+        build_kkfld_fresh(log=log)
     elif a.cmd == "selfstudy-text":
         build_selfstudy_text(log=log, match_policy=tuple(a.match_policy) if a.match_policy else None)
     elif a.cmd == "selfstudy-logic":
@@ -1460,6 +1603,22 @@ def main(argv: list[str] | None = None) -> int:
             todo.append((tag_, t, base))
         if "G2n8sup1kthink" in which:  # --base = G2n8sup1k: only learned.data -> every row thinking-on (H2)
             todo.append(("G2n8sup1kthink", with_stage2_data(base, f"reasoning:{THINK_NAME}"), base))
+        if "G2n8nokk" in which:  # --base = G2n8: learned.data -> no-K&K rows; n_train / n_heldout lose them (coupling)
+            import dataclasses as _dc
+
+            from .reasoning_corpus import selfstudy_rows
+            from .sweeps import diff as _diff
+
+            v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)
+            nh = base.learned.n_heldout
+            kh, kt = (sum(r["source"] == "kk" for r in v1[:nh]),
+                      sum(r["source"] == "kk" for r in v1[nh:nh + base.learned.n_train]))
+            t = _dc.replace(base, learned=_dc.replace(base.learned, data=f"reasoning:{NOKK_NAME}",
+                                                      n_train=base.learned.n_train - kt, n_heldout=nh - kh),
+                            store_tag=None, legacy_id="", _preset="", _flags=())
+            if set(_diff(base, t)) != {"learned.data", "learned.n_train", "learned.n_heldout"}:
+                raise AssertionError(sorted(_diff(base, t)))
+            todo.append(("G2n8nokk", t, base))
         if "G5" in which:  # --base = G4: only learned.data -> the 75% logic variant
             todo.append(("G5", with_stage2_data(base, f"reasoning:{LOGIC75_NAME}"), base))
         if "G2p" in which:

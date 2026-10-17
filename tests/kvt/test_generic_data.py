@@ -442,3 +442,32 @@ def test_think_variant_flips_only_thinking(tmp_path, monkeypatch):
     g2 = selfstudy_stage2(_rc3ba4())
     h2 = with_stage2_data(g2, f"reasoning:{THINK_NAME}")
     assert set(diff(g2, h2)) == {"learned.data"} and RC.policy_only(h2.learned.data)
+
+
+def test_nokk_variant_drops_only_kk_rows(tmp_path, monkeypatch):
+    """generic-selfstudy-nokk = v1 minus its K&K rows (order kept); G2n8nokk's config changes learned.data and
+    n_train / n_heldout by exactly the dropped rows (declared coupling)."""
+    from kvt import reasoning_corpus as RC
+    from kvt.generic_data import NOKK_NAME, build_selfstudy_nokk
+
+    rows = _rows(1380)
+    for i, r in enumerate(rows):
+        r["source"] = ("kk" if i % 15 == 3 else "fld") if r["family"] == "puzzle" else r["family"]
+    _selfstudy(tmp_path, monkeypatch, rows)
+    meta = build_selfstudy_nokk(log=lambda m: None)
+    monkeypatch.setitem(RC.CORPORA, NOKK_NAME, {**RC.CORPORA[NOKK_NAME], "rev": meta["sha256"]})
+    got = RC.selfstudy_rows(NOKK_NAME, meta["n"], None)
+    assert got == [r for r in rows if r["source"] != "kk"]
+    assert meta["removed_heldout"] == sum(r["source"] == "kk" for r in rows[:100])
+    assert meta["removed_heldout"] + meta["removed_train"] == sum(r["source"] == "kk" for r in rows)
+    assert meta["n_heldout"] == 100 - meta["removed_heldout"] and meta["n_train"] + meta["n_heldout"] == meta["n"]
+
+
+def test_kk_answer_check():
+    from kvt.generic_data import kk_answer_correct
+
+    gold = [["Zoey", "knight"], ["Luke", "knave"]]
+    assert kk_answer_correct("<think>Zoey is a knave? no</think>\n\n(1) Zoey is a knight\n(2) Luke is a knave", gold)
+    assert not kk_answer_correct("<think>x</think> Zoey is a knight and Luke is a knight.", gold)
+    assert not kk_answer_correct("<think>x</think> Zoey is a knight.", gold)  # Luke missing
+    assert kk_answer_correct("**Zoey** is a **knight**, Luke is a **knave**", gold)

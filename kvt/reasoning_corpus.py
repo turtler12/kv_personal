@@ -89,6 +89,13 @@ CORPORA = {
     "generic-selfstudy-think": {"repo": "kvt.generic_data",
                                 "rev": "2111ab6793f0239b5e88f188f7757c443cbb281695d19cc1b4fad45c0e778011",
                                 "files": (), "format": "selfstudy", "sampling": "local"},
+    # LOGO-KK: v1 minus its Knights-and-Knaves rows (kvt.generic_data.build_selfstudy_nokk; prompts-only, policy)
+    "generic-selfstudy-nokk": {"repo": "kvt.generic_data", "rev": "unbuilt", "files": (), "format": "selfstudy",
+                               "sampling": "local"},
+    # LOGO-KK readout prompts: 48 fresh K&K (6-8 people) + 48 fresh FLD (kvt.generic_data.build_kkfld_fresh); never
+    # trained -- a readout row source only (tools/why_round3.py gendrift --data)
+    "generic-kkfld-fresh": {"repo": "kvt.generic_data", "rev": "unbuilt", "files": (), "format": "selfstudy",
+                            "sampling": "local"},
     # 75% logic (arm G5): the same logic row stream (G4's logic rows first) + the first rows of each v1 generic family
     "generic-selfstudy-logic75": {"repo": "kvt.generic_data",
                                   "rev": "2ff6cf85458a5538ce0680a0eda5a397fef49072817d6dfc70cce63c810951d2",

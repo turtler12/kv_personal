@@ -969,14 +969,15 @@ LV_DATA = "reasoning:generic-selfstudy"
 def longval_rows(m: Models, args: argparse.Namespace) -> list[dict]:
     """Held-out rows (prompt ids, tail, turn, thinking) exactly as the fit builds them; turns from the fit's store."""
     from kvt.distill import mixed_thinking_requests, policy_continuations, policy_store_path
-    from kvt.reasoning_corpus import distill_docs, row_thinking, selfstudy_rows
+    from kvt.reasoning_corpus import distill_docs, parse_data, row_thinking, selfstudy_rows
 
+    data = getattr(args, "data", None) or LV_DATA  # gendrift --data: another prompts-only row source (e.g. fresh K&K)
     n_tr, n_he = args.n_train, args.n_heldout
-    tr, he, tc, hc = distill_docs(LV_DATA, m.tok, n_train=n_tr, n_heldout=n_he, cont_len=args.cap,
+    tr, he, tc, hc = distill_docs(data, m.tok, n_train=n_tr, n_heldout=n_he, cont_len=args.cap,
                                   max_len=args.max_len, mode="natural")
     docs, conts = [*tr, *he], [*tc, *hc]
     prompts = [d[:-c] for d, c in zip(docs, conts)]
-    ft, fh = row_thinking(LV_DATA, n_train=n_tr, n_heldout=n_he)
+    ft, fh = row_thinking(data, n_train=n_tr, n_heldout=n_he)
     thinking = [*ft, *fh]
     tails, reqs = mixed_thinking_requests(m.tok, prompts, thinking, args.cap)
     over = dict(x.split("=", 1) for x in (args.rollouts or []))  # on=<file> off=<file>
@@ -1008,13 +1009,14 @@ def longval_rows(m: Models, args: argparse.Namespace) -> list[dict]:
                                    item_keys=[r["item_keys"][j] for j in sel])
         turns.update(zip([r["idx"][j] for j in sel], got))
         src[kind] = f"generated (held-out only, item keys = fit indices) into {os.environ.get('KVT_POLICY_STORE')}"
-    meta = selfstudy_rows("generic-selfstudy", n_tr + n_he, None)
+    meta = selfstudy_rows(parse_data(data)[0], n_tr + n_he, None)
     order = meta[n_he:] + meta[:n_he]  # distill_docs order: [*train, *held-out]
     out = []
     for j in pick:
         i = n_tr + j
         out.append({"row": j, "index": i, "id": order[i]["id"], "family": order[i]["family"], "thinking": thinking[i],
-                    "prompt": prompts[i], "tail": tails[i], "turn": turns[i], "sources": src})
+                    "prompt": prompts[i], "tail": tails[i], "turn": turns[i], "sources": src,
+                    "source": order[i].get("source"), "gold": order[i].get("gold")})
     return out
 
 
@@ -1208,13 +1210,14 @@ def gendrift(args: argparse.Namespace) -> None:
     arms = parse_arms(args.arms)
     od = R3 / "gendrift" / args.tag
     od.mkdir(parents=True, exist_ok=True)
-    rows_arg = args.rows or gendrift_rows()
+    data = args.data or LV_DATA
+    rows_arg = args.rows or (gendrift_rows() if data == LV_DATA else ",".join(map(str, range(args.n_heldout))))
     ns = argparse.Namespace(cap=args.tf_cap, max_len=args.tf_max_len, n_train=args.n_train, n_heldout=args.n_heldout,
-                            rows=rows_arg, rollouts=args.rollouts, generate=args.generate)
+                            rows=rows_arg, rollouts=args.rollouts, generate=args.generate, data=data)
     rows = longval_rows(m, ns)
     info_p = od / "info.json"
     info = json.loads(info_p.read_text()) if info_p.exists() else {}
-    info.update({"cap": args.cap, "tf_cap": args.tf_cap, "tf_max_len": args.tf_max_len, "rows": rows_arg,
+    info.update({"data": data, "cap": args.cap, "tf_cap": args.tf_cap, "tf_max_len": args.tf_max_len, "rows": rows_arg,
                  "tf_rollouts": rows[0]["sources"] if rows else {}, "arms": {**info.get("arms", {}), **arms}})
     info_p.write_text(json.dumps(info, indent=1))
     stop = chat_stop_ids(m.tok)
@@ -1250,7 +1253,13 @@ def gendrift(args: argparse.Namespace) -> None:
             ot = own[r["row"]]
             meta = {"row": r["row"], "id": r["id"], "family": r["family"], "thinking": r["thinking"],
                     "own_turn": len(ot), "own_stopped": bool(ot) and ot[-1] in stop,
-                    "own_capped": len(ot) >= budget and not (ot and ot[-1] in stop), "tf_turn_full": len(r["turn"])}
+                    "own_capped": len(ot) >= budget and not (ot and ot[-1] in stop), "tf_turn_full": len(r["turn"]),
+                    "source": r.get("source")}
+            if r.get("source") == "kk" and isinstance(r.get("gold"), list):  # K&K: own answer vs gold roles
+                from kvt.generic_data import kk_answer_correct
+
+                meta["own_correct"] = kk_answer_correct(m.tok.decode(ot, skip_special_tokens=False), r["gold"])
+                meta["tf_correct"] = kk_answer_correct(m.tok.decode(r["turn"], skip_special_tokens=False), r["gold"])
             np.savez_compressed(od / f"{r['row']:03d}.{name}.npz", **out)
             (od / f"{r['row']:03d}.{name}.json").write_text(json.dumps(meta))
             print(f"[gendrift] {args.tag} {name} row {r['row']} {r['family']} think={r['thinking']} own {len(ot)} tok "
@@ -1318,6 +1327,71 @@ def gendsum(tag: str) -> dict:
     return res
 
 
+def gdpair(args: argparse.Namespace) -> dict:
+    """Paired child - parent gendrift readout (LOGO-KK, report 1015 §10.13) per row source (e.g. kk / fld): rows where
+    BOTH arms' own trajectories and the TF trace reach the late window [--lo, --hi); per arm: late own/TF ratio (ratio
+    of token sums), absolute own KL (token mean), native p<.01 hazard per 1k own tokens in the window; delta = child -
+    parent, bootstrap over prompts (same resamples for both arms); plus own-answer accuracy where scored."""
+    od = R3 / "gendrift" / args.tag
+    lo, hi = args.lo, args.hi
+    load = lambda a, p: (dict(np.load(p)), json.loads(p.with_suffix(".json").read_text()))
+    rows = {}
+    for p in sorted(od.glob(f"[0-9][0-9][0-9].{args.parent}.npz")):
+        q = p.with_name(p.name.replace(f".{args.parent}.npz", f".{args.child}.npz"))
+        if q.exists():
+            rows[p.name[:3]] = (load(args.parent, p), load(args.child, q))
+    out: dict[str, Any] = {"tag": args.tag, "parent": args.parent, "child": args.child, "window": [lo, hi], "sources": {}}
+    lines = [f"gdpair {args.tag}: {args.child} - {args.parent}, window {lo}-{hi} (rows where both own and TF reach {lo})",
+             "| source | n | ratio parent / child / Δ [95% CI] | own KL parent / child / Δ [95% CI] | hazard/1k parent / "
+             "child / Δ [95% CI] | acc parent / child (n) |", "|---|---|---|---|---|---|"]
+    srcs = sorted({x[0][1].get("source") or "all" for x in rows.values()})
+    for src in srcs:
+        sel = [k for k, x in rows.items() if (x[0][1].get("source") or "all") == src]
+        acc = {}
+        for side, j in (("parent", 0), ("child", 1)):
+            v = [rows[k][j][1].get("own_correct") for k in sel]
+            v = [x for x in v if x is not None]
+            acc[side] = (float(np.mean(v)), len(v)) if v else None
+        use = [k for k in sel if all(len(rows[k][j][0]["own_kl"]) > lo and len(rows[k][j][0]["tf_kl"]) > lo
+                                     for j in (0, 1))]
+        if not use:
+            continue
+
+        def sums(j: int) -> np.ndarray:  # per row: own sum, own n, tf sum, tf n, hazard events
+            a = []
+            for k in use:
+                z = rows[k][j][0]
+                o, t, pn = z["own_kl"][lo:hi], z["tf_kl"][lo:hi], z["own_natp"][lo:hi]
+                a.append([o.sum(), len(o), t.sum(), len(t), (pn < 0.01).sum()])
+            return np.array(a, float)
+
+        P, C = sums(0), sums(1)
+        stat = lambda X, b: (X[b, 0].sum() / X[b, 1].sum() / (X[b, 2].sum() / X[b, 3].sum()),
+                             X[b, 0].sum() / X[b, 1].sum(), 1000 * X[b, 4].sum() / X[b, 1].sum())
+        allb = np.arange(len(use))
+        sp, sc = stat(P, allb), stat(C, allb)
+        rng = np.random.default_rng(0)
+        boots = []
+        for _ in range(4000):
+            b = rng.integers(0, len(use), len(use))
+            boots.append(np.subtract(stat(C, b), stat(P, b)))
+        boots = np.array(boots)
+        ci = np.percentile(boots, [2.5, 97.5], axis=0)
+        res = {"n": len(use), "n_rows": len(sel), "acc": acc}
+        for i, nm in enumerate(("ratio", "own_kl", "hazard_per_1k")):
+            res[nm] = {"parent": float(sp[i]), "child": float(sc[i]), "delta": float(sc[i] - sp[i]),
+                       "ci": [float(ci[0, i]), float(ci[1, i])]}
+        out["sources"][src] = res
+        f = lambda d, w: f"{d['parent']:.{w}f} / {d['child']:.{w}f} / {d['delta']:+.{w}f} [{d['ci'][0]:+.{w}f}, {d['ci'][1]:+.{w}f}]"
+        fa = lambda a: "—" if a is None else f"{a[0]:.3f} ({a[1]})"
+        lines.append(f"| {src} | {len(use)}/{len(sel)} | {f(res['ratio'], 2)} | {f(res['own_kl'], 4)} | "
+                     f"{f(res['hazard_per_1k'], 2)} | {fa(acc['parent'])} / {fa(acc['child'])} |")
+    (od / f"gdpair.{args.child}-{args.parent}.json").write_text(json.dumps(out, indent=1))
+    (od / f"gdpair.{args.child}-{args.parent}.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    return out
+
+
 # ============================================================================================ CLI
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1370,9 +1444,17 @@ def main(argv: list[str] | None = None) -> int:
                                               "code and 10 longest AM-chat prompts)")
     p.add_argument("--rollouts", nargs="*", default=None)
     p.add_argument("--generate", action="store_true", help="sample missing TF (native) held-out rollouts")
+    p.add_argument("--data", default=None, help="prompts-only row source (default reasoning:generic-selfstudy); e.g. "
+                                                "reasoning:generic-kkfld-fresh with --n-train 0 --n-heldout 96")
     p.add_argument("--tag", required=True)
     p.add_argument("--arms", nargs="+", required=True)
     p.add_argument("--device", default="cuda:0")
+    p = sub.add_parser("gdpair")
+    p.add_argument("--tag", required=True)
+    p.add_argument("--parent", required=True)
+    p.add_argument("--child", required=True)
+    p.add_argument("--lo", type=int, default=1024)
+    p.add_argument("--hi", type=int, default=8192)
     p = sub.add_parser("gendsum")
     p.add_argument("--tag", required=True)
     p = sub.add_parser("longsum")
@@ -1406,6 +1488,8 @@ def main(argv: list[str] | None = None) -> int:
         longsum(args.tag)
     elif args.mode == "gendrift":
         gendrift(args)
+    elif args.mode == "gdpair":
+        gdpair(args)
     elif args.mode == "gendsum":
         gendsum(args.tag)
     elif args.mode == "maptime":
