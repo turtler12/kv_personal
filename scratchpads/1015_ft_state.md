@@ -218,3 +218,36 @@ QMSum 1280/1280). Final FT ids = the map's train ids minus unfinished 8B respons
   (builder 2): results" (landed in commit 40973184 via the shared index). Tables: /root/b2/out/{math500,bcb}_main.md
   (tools/ft1015/report.py tables tools/b2_spec_*.json). Scorer env spec: /workspace/lambda_OT/kvt/bcb_env/.
   /dev/shm captures removed. Nothing of mine queued.
+- INCIDENT (disk, 2026-10-16 ~23:45 UTC): pod / 100% full (sftroot 214 GB); th_fkdf_quality died on ENOSPC saving a checkpoint.
+  Deleted model.safetensors ONLY (every sft.json kept) of 45 evaluated, scored, unselected checkpoints (141 GB, ~3.2 GB each):
+    bcb_f1_lr1e-05_s0-ep1 bcb_f1_lr1e-05_s0-ep2 bcb_fkd_lr5e-06_s0-ep1 bcb_fkd_lr5e-06_s0-ep3 dv_f1_lr1e-05_s0-ep1 
+  dv_f1_lr1e-05_s0-ep3 dv_f1_lr2e-05_s0-ep1 dv_f1_lr2e-05_s0-ep2 dv_f1_lr2e-05_s0-ep3 dv_f1_lr5e-06_s0-ep1 
+  dv_f1_lr5e-06_s0-ep2 dv_f1_lr5e-06_s0-ep3 dv_f1aug_lr1e-05_s0-ep1 dv_f1aug_lr1e-05_s0-ep2 dv_f1aug_lr1e-05_s0-ep3 
+  dv_f3_lr5e-06_s0-ep1 dv_f3_lr5e-06_s0-ep2 dv_f3_lr5e-06_s0-ep3 dv_fkd_lr1e-05_s0r-ep1 dv_fkd_lr1e-05_s0r-ep2 
+  dv_fkd_lr1e-05_s0r-ep3 dv_fkd_lr2e-05_s0r-ep1 dv_fkd_lr2e-05_s0r-ep2 dv_fkd_lr2e-05_s0r-ep3 dv_fkd_lr5e-06_s0r-ep1 
+  dv_fkd_lr5e-06_s0r-ep2 dv_fkd_lr5e-06_s0r-ep3 dv_fkdf_lr5e-06_s0-ep1 dv_fkdf_lr5e-06_s0-ep2 math_f1_lr1e-05_s0-ep2 
+  math_f1_lr1e-05_s0-ep3 math_fkd_lr5e-06_s0-ep1 math_fkd_lr5e-06_s0-ep2 q_f1_lr1e-05_s0-ep1 q_f1_lr1e-05_s0-ep2 
+  q_f1_lr5e-06_s0-ep1 q_f1_lr5e-06_s0-ep2 q_f1_lr5e-06_s0-ep3 q_fkd_lr1e-05_s0-ep1 q_fkd_lr1e-05_s0-ep2 
+  q_fkd_lr1e-05_s0-ep3 q_fkdf_lr5e-06_s0-ep1 q_fkdf_lr5e-06_s0-ep2 th_fkdf_quality_lr5e-06_s0-ep1 
+  th_fkdf_quality_lr5e-06_s0-ep2 
+  Kept weights: the 8 selected (dv_fkdf_lr5e-06_s0-ep3, dv_f1_lr1e-05_s0-ep2, q_fkdf_lr5e-06_s0-ep3, q_f1_lr1e-05_s0-ep3,
+  math_fkd_lr5e-06_s0-ep3, math_f1_lr1e-05_s0-ep1, bcb_fkd_lr5e-06_s0-ep2, bcb_f1_lr1e-05_s0-ep3) + every th_fkdf_* epoch pending selection.
+
+## 2026-10-17 ~02:05 UTC: FINAL (builder 1) — ready for shutdown
+- Done: DevEval repo-CV picks (F1 lr1e-5 ep2, F-KD finished-only lr5e-6 ep3), v2-clean clean scoring + uniform TimeOut
+  re-test, QMSum refits at the CV lrs (F-KD ep3, F1 ep3), thinking-on F-KD on 6 benches (val k=2: ZL ep3, QuALITY ep3,
+  CNLI ep2; E* = 3 for BAMBOO / LongHealth / LongBench v2), R mechanism test (rho .44, p .10), report sections committed
+  (3e0aec37, df766967), plot stages 1-3 (final render from df766967 with the G2n8 + G2n8-sup1k flags; sha256 b4291d9c;
+  local plots/ + /workspace/lambda_OT/kvt/plots/, previous as _prev).
+- Selected checkpoints (model + sft.json, sha256-verified copies) in /workspace/lambda_OT/kvt/sft1015/: dv_fkdf_lr5e-06_s0-ep3,
+  dv_f1_lr1e-05_s0-ep2, q_fkdf_lr5e-06_s0-ep3, q_f1_lr1e-05_s0-ep3, math_fkd_lr5e-06_s0-ep3, math_f1_lr1e-05_s0-ep1,
+  bcb_fkd_lr5e-06_s0-ep2, bcb_f1_lr1e-05_s0-ep3, th_fkdf_{zebralogic,quality}_lr5e-06_s0b-ep3,
+  th_fkdf_contractnli_lr5e-06_s0b-ep2, th_fkdf_{longhealth,bamboo}_lr5e-06_s0-ep3, th_fkdf_longbench2_lr5e-06_s0b-ep3.
+- Backup dir /workspace/lambda_OT/kvt/ft1015_backup/2026-10-17/ (all sha256-verified): sft_records (176 sft.json),
+  ft1015_state (/root/ft1015: queue, logs, scripts, tables / json, plot renders; minus code copies + v2 mirrors),
+  reason_local (8B thinking-on targets incl. gen_ids; also copied file-by-file into reason/<b>_task_*/), deveval_work_logs
+  (pass_k logs v2-clean + archives), b2_local, b2_mvenv, bcb_venv (env hashes), bcb_harness, b3_local (minus its git clone),
+  pod_env (kvenv-gpu.sh incl. v2-clean key).
+- Resume: pod restore = setup_pod.sh + DevEval harness (tools/deveval_harness.sh; validate) + untar ft1015_state into /,
+  sft records into /root/sftroot/ft1015, selected weights from sft1015/; scorer key deveval-score-v2-clean; the v2 mirrors
+  are re-copied from /workspace/lambda_OT/kvt/v2_sup1k (read-only).
