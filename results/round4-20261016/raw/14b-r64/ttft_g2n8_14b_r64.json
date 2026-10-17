@@ -1,0 +1,25 @@
+{
+ "prefill": "q25-14B",
+ "decode": "q25-72B",
+ "method": "ridge_distill",
+ "k": 8,
+ "run_hash": "2f2679dbc092",
+ "reps": 3,
+ "lengths": {
+  "32768": {
+   "anchor": {
+    "1024": {
+     "transfer_ms_p50": 4678.600910992827,
+     "transfer_ms_all": [
+      4678.596537036356,
+      4680.648349050898,
+      4678.600910992827
+     ],
+     "prefill_plus_map_ms_p50": 3501.9589010044
+    }
+   }
+  }
+ },
+ "packed": true,
+ "map_fp32": false
+}

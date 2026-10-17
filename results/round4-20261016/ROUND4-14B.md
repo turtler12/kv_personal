@@ -91,3 +91,72 @@ on the accuracy axis.
 - Mapper: nipun `~/kvt/mappers/q25-14B-to-q25-72B/mapper-k8-l0.01-s16-std0-012b909f3be4-ridge_distill.safetensors`
   (digest `c186ff46e96b…`), store_tag `g2n8-14b-67ebbd70`.
 - Fit/eval logs: nipun `~/r4logs/` (fit-14b-1018_g2n8_14b.log, eval-14b-r16*, ttft-14b.log).
+
+---
+
+# R64 ADDENDUM (2026-10-17, closing worker; vole's rank16 content above kept intact)
+
+The declared one-knob variant `sweeps/1018_g2n8_14b_r64.json` (rc-`2f2679dbc092`, ONLY
+`learned.rank` 16→64, calib_key `a13db8cba6d5`, store_tag `g2n8-14b-569063f4`) was fired
+after all (per the integrator's re-open). Same host/layout as rank16.
+
+## VERDICT (r64): NO DOMINANCE, but the regression is FIXED. New line-best pooled **.740**
+— exactly ties the OLD round-2 champion (r64+anc1024, .740) under the G2n8 recipe, +.153
+over the rank16 arm (.587), but below the .77 n=300 trigger, so no n=300 extension and no
+dominance test vs 32B native (bar .794). The round-2 capacity diagnosis is confirmed:
+rank, not recipe/data, was the 14B line's binding constraint — yet r64 only RECOVERS the
+old ceiling, it does not break it. The 14B→72B map appears capacity-saturated at ≈.74
+pooled across two different recipes.
+
+## Fit (nipun, 2026-10-17 05:26–06:30Z)
+
+- Stage-1 base reused from cache `71ba12a9b17c` (held-out NRMSE 0.3980).
+- Stage-2: 94.37M trainable params (4× rank16's 23.6M), 39.4 s/step, gpu_peak 43.8 GiB.
+  EARLY STOP **95/640**, best heldout **KL 0.1236 @ step 75** (rank16: 0.1009 @ 165 —
+  higher KL, better evals: further confirmation that heldout selfstudy KL does not rank
+  eval quality). Digest `e277c0ff6cfb`, k=8.
+- Mapper: nipun `~/kvt/mappers/q25-14B-to-q25-72B/mapper-k8-l0.01-s16-std0-a13db8cba6d5-ridge_distill.safetensors`.
+
+## Evals (letters n=150, ctx split, seed 0; raw/14b-r64/)
+
+Eval-path gate: rank16 CNLI m1024+sink1 reproduced exactly (.607 ✓,
+`raw/14b-r64/gate-r16-cnli-m1024sink1.json`).
+
+| arm (A→B, rc-2f2679dbc092) | QuALITY | CNLI | pooled(Q,C) | LongHealth | bamboo |
+|---|---|---|---|---|---|
+| **anchor m=1024+sink1** | **.760** | **.720** | **.740** | .733 | .821 |
+| m=0+sink1 | .740 | .653 | .697 | **.753** | .821 |
+| bare anchor m=1024 (doc point) | .267 | .260 | .263 | — | — |
+| (ref) rank16 m1024+sink1 | .567 | .607 | .587 | .553 | .810 |
+| (ref) OLD 14B champion (round 2) | .767 | .713 | .740 | — | — |
+| (ref) 14B native A→A | .807 | .680 | — | .860 | .857 |
+| (ref) 72B native B→B | .880 | .767 | — | .860 | .869 |
+
+**Findings**
+
+1. **r64 recovers the full rank16 deficit** (+.193 Q, +.113 CNLI, +.18 LongHealth,
+   pooled .587→.740) and lands on the old champion's pooled number to three decimals —
+   with CNLI now at .720 > old .713 and QuALITY .760 < old .767. LongHealth .733 is a big
+   gain over both rank16 (.553) and the old universal-collapse (.550): the G2n8 recipe DOES
+   add value on the 14B line once capacity is restored.
+2. **Bare-anchor arms remain chance-level (.263)** — position-0 pathology is unchanged by
+   rank; sink1 stays mandatory (same as rank16 and the 3B/7B lines).
+3. m0+sink1 at .697 pooled is only −.043 below m1024+sink1 (rank16 gap from m0-class was
+   far larger), and actually WINS LongHealth (.753). The anchor budget matters less at r64.
+4. No n=300 / dominance run: pooled .740 < .77 trigger. Gap to the 32B bar is −.054
+   pooled, consistent with the native 14B-vs-32B ladder gap — the line is mapping-limited
+   at the source model's own ceiling.
+
+## TTFT (verification only, 3 reps @ m1024, 32k; raw/14b-r64/ttft_g2n8_14b_r64.json)
+
+r64 m1024 p50 **4,679 ms** (reps 4678.6/4680.6/4678.6) vs rank16's 4,691 ms — rank-identical
+map geometry confirmed, map-cost delta ≈ −12 ms (noise). Inherit vole's full rank16 table
+(m0 3,789 / m1024 4,691 / 72B native 12,103 / 32B class bar 5,805): both arms keep ≥1.1 s
+headroom under the class bar.
+
+## Deliverables (r64)
+
+- raw: `raw/14b-r64/anchor-*.json` (9 cells + gate), `raw/14b-r64/ttft_g2n8_14b_r64.json`.
+- Logs: nipun `~/r4logs/fit-14b-1018_g2n8_14b_r64.log`, `eval-14b-r64/`, `ttft-14b-r64.log`.
+- Line status: best-known arm is now **r64 G2n8 m1024+sink1, pooled .740** (ties old champion,
+  beats it on CNLI/LongHealth coverage). Dominance vs 32B native remains NOT achieved.
