@@ -1,0 +1,98 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/home/ubuntu/kvt/cache"
+ ],
+ "clusters_file": null,
+ "pairs": {
+  "3B g2n8 m128+sink1": {
+   "transfer": "transfer/q25-3B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win128)@rc-83a7699e5f5d",
+   "native": "q25-7B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.02666666666666667,
+     "ci95": [
+      -0.07333333333333333,
+      0.02
+     ],
+     "p_gt": 0.1368,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.6933333333333334,
+     "acc_b": 0.72,
+     "rows_without_cluster_map": 300
+    },
+    "contractnli_d50q10": {
+     "delta": 0.15,
+     "ci95": [
+      0.09666666666666666,
+      0.20333333333333334
+     ],
+     "p_gt": 1.0,
+     "n": 300,
+     "n_docs": 300,
+     "acc_a": 0.6633333333333333,
+     "acc_b": 0.5133333333333333,
+     "rows_without_cluster_map": 300
+    }
+   },
+   "pooled": {
+    "delta": 0.06166666666666667,
+    "ci95": [
+     0.02666666666666667,
+     0.09666666666666666
+    ],
+    "p_gt": 0.9999,
+    "n": 600,
+    "n_docs": 330,
+    "n_benches": 2
+   }
+  },
+  "3B g2n8 m1024+sink1": {
+   "transfer": "transfer/q25-3B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-83a7699e5f5d",
+   "native": "q25-7B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": 0.02666666666666667,
+     "ci95": [
+      -0.02,
+      0.07333333333333333
+     ],
+     "p_gt": 0.87045,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7333333333333333,
+     "acc_b": 0.7066666666666667,
+     "rows_without_cluster_map": 150
+    },
+    "contractnli_d50q10": {
+     "delta": 0.21333333333333335,
+     "ci95": [
+      0.12666666666666668,
+      0.3
+     ],
+     "p_gt": 1.0,
+     "n": 150,
+     "n_docs": 150,
+     "acc_a": 0.72,
+     "acc_b": 0.5066666666666667,
+     "rows_without_cluster_map": 150
+    }
+   },
+   "pooled": {
+    "delta": 0.12,
+    "ci95": [
+     0.07333333333333333,
+     0.16666666666666666
+    ],
+    "p_gt": 1.0,
+    "n": 300,
+    "n_docs": 165,
+    "n_benches": 2
+   }
+  }
+ }
+}

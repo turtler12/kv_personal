@@ -1,0 +1,4 @@
+[gpus] 4 shard workers, run e22a5657, logs /home/ubuntu/kvt/runs/20261017T032547Z-evaluate-benchmark-shards-e22a5657
+[gpus] merged 40 cached results from 4 shards
+[gpus] shard(s) [1, 2, 3] FAILED (see /home/ubuntu/kvt/runs/20261017T032547Z-evaluate-benchmark-shards-e22a5657); their remaining rows run on cuda:3 now
+{"benchmarks": ["longhealth_test_abcd"], "command": "evaluate-benchmark", "decode_names": ["q25-72B"], "examples": 150, "include_direct": false, "option_format": "letters", "prefill": "q25-3B", "rows": [{"A->A": 0.7333333333333333, "A->A_ci": [0.66, 0.8067], "A->B(ctx+sink1+win1024)@rc-83a7699e5f5d": 0.6, "A->B(ctx+sink1+win1024)@rc-83a7699e5f5d_ci": [0.52, 0.68], "B->B": 0.86, "B->B_ci": [0.8, 0.9133], "benchmark": "longhealth_test_abcd", "chance": 0.19999999999999996, "decode": "q25-72B", "n": 150, "retention_ctx": 0.6060606060606061}], "transfer_splits": ["ctx"]}
