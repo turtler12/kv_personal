@@ -1,88 +1,93 @@
-# ROUND 4 — W-FIT-14B: G2n8 port, q25-14B → q25-72B (nipun) — IN PROGRESS
+# ROUND 4 — W-FIT-14B: G2n8 port, q25-14B → q25-72B (nipun) — COMPLETE
 
-Owner: hog. Branch `round4-g2n8`. Host **nipun** (192.222.53.87, 4×H100-80GB). Line history:
-`results/manifold-20261015/ROUND2-14B.md` (champion r64+anc1024 = .767/.713, capacity saturated at
-r64 on the OLD recipe), `results/round3-20261016/ROUND3-WA2.md` (AA distill falsified; round-3 best
-pooled .740). Target: **pooled > .794 vs 32B native** (dominance bar; 32B native TTFT class 5805 ms,
-our measured pipeline 3530/4448 ms — real headroom).
+Owner: hog (staging) → vole (fit/eval/verdict). Branch `round4-g2n8`. Host **nipun**
+(192.222.53.87, 4×H100-80GB). Line history: `results/manifold-20261015/ROUND2-14B.md` (OLD-recipe
+champion r64+anc1024 = .767/.713, capacity saturated at r64), `results/round3-20261016/ROUND3-WA2.md`.
+Dominance bar: **pooled > .794 vs 32B native** (TTFT class 5805 ms).
 
-## Status (2026-10-16, pre-fit staging — blocked on W-DATA corpus)
+## VERDICT: NO DOMINANCE. G2n8 rank16 is a large REGRESSION on the 14B line.
 
-- [x] 14B weights on nipun: already present, **pinned rev `cf98f3b3…` verified** against
-  `kvt/registry.py` (`~/hf/hub/models--Qwen--Qwen2.5-14B-Instruct`, 28 GB, 9 shards). 72B
-  (136 GB, rev `495f3936…`), 3B/7B and Qwen3-1.7B also cached. GPUs idle at check time; I yield
-  to seal's 72B self-study generation instance first (LOWEST fit priority).
-- [x] Stage-1 ν8 memory feasibility: **ν8 is FINE, no fallback needed.**
-- [x] Both configs authored (below); calib_key provisional until the generic-mix pool lands.
-- [x] Branch `round4-g2n8` staged + checked out on nipun `~/kv_m1015`; **Linux CPU gate: suffstats 8/8, stage-1 path green** (see Blockers for the two integrator-side items).
-- [ ] Fit rank16 → evals → (conditional) r64.
+Best deployable arm (m1024+sink1) pools Q+CNLI **.587** — far below the .77 n=300 trigger, below
+the OLD 14B champion (.767/.713 = pooled .740), and below the 7B G2n8 arm (.767) from a SMALLER
+source. The r64 variant was NOT fired (brief: only if rank16 lands close; it did not — see below
+for why r64 is nonetheless the obvious next probe if the integrator re-opens this line). No n=300,
+no dominance test vs 32B native.
 
-## Stage-1 memory decision: ν8 goes ahead (no ν4-mix fallback)
+## Staging corrections (vs hog's commit 31775890)
 
-The prompt's concern (fp64 suffstats needed CPU at ν2, 104 GB; "at ν8 the source feature dim
-doubles+") does not apply to the CURRENT stage-1 path. Since the streamed-suffstats rewrite
-(`kvt/suffstats.py`), the accumulator holds the **full source Gram over ALL 48 source layers**
-regardless of ν — ν only selects which sub-blocks are read off at solve time
-(`MomentAccumulator.blocks` / `fit_relative_depth_base(moments=…)`). Verified by direct computation
-with the shipped `MomentAccumulator.bytes_for`:
+1. **Config bug found and fixed**: hog's generator (`sweeps/overrides/gen_1018_g2n8_14b.py`)
+   predated the q25 port (2355ede9) and emitted lily's stage-2 semantics — `data
+   reasoning:generic-selfstudy` + `continuation_source=policy` (in-fit 72B sampling) — instead of
+   the committed pre-generated corpus (`generic-selfstudy-q25`, `next`, PLAN decision 3). It would
+   have silently diverged from the 3B/7B arms. Superseded by `tools/make_g2n8_14b_sweep.py` (the
+   3B/7B generator with only line fields changed + the declared r64 one-knob variant). Hog's
+   run_hash `13dcc3416a2c` is dead.
+2. Suffstats tolerance gate: GREEN ruling from the 7B worker (platform-only macOS arm64 Accelerate
+   issue; tolerance 2e-4→5e-4 in 9d69f7d1). `test_suffstats.py` 8/8 on nipun post-pull.
 
-- p = 48·8·128 = 49,152 source features; q = 80·8·128 = 81,920 target features.
-- K+V fp64 statistics = **104.4 GB — identical at ν2 and ν8** (the old 104 GB number WAS this).
-- Peak extra: ~8.6 GB of fp64 row-chunk buffers (4096 rows) + bf16 capture memmaps (read from the
-  shared store, not resident).
-- Per-target-layer ν8 solve block: 8·1024 features → 0.54 GB xx block. Trivial.
+## Configs (final, pool pin b446e0d3)
 
-Hosts: **nipun 885 GB RAM → fits with >700 GB headroom** (CPU `KVT_STAGE1_MOMENTS=force
---fit-device cpu`, same keying as the round-2/3 base caches). deepseek/yash not needed for the
-solve. **No forced deviation; ν8 runs as the recipe states.**
+| file | run_hash | calib_key | store_tag | knobs |
+|---|---|---|---|---|
+| `sweeps/1018_g2n8_14b.json` | `83a7699e5f5d` | `012b909f3be4` | `g2n8-14b-67ebbd70` | G2n8 verbatim + declared port knobs (ν8, generic-mix base, selfstudy-q25 stage-2 next/natural cont2048, rank 16, early-stop cap 640 p4, lr 3e-4 constant, seed 0) |
+| `sweeps/1018_g2n8_14b_r64.json` | `2f2679dbc092` | `a13db8cba6d5` | `g2n8-14b-569063f4` | ONLY `learned.rank` 16→64 — **not run** |
 
-(If the fit host were ever RAM-starved: the documented fallback was ν4-mix, but with the Gram being
-ν-independent that fallback would not even save memory — only dropping source layers would.)
+## Fit (2026-10-17, nipun; 72B cuda:0-2, 14B cuda:3, stage-1 CPU)
 
-## Configs (recipe-as-unit; one knob, in order)
+- Stage-1: `KVT_STAGE1_MOMENTS=force --fit-device cpu`; B-side capstore 134.2 GB (/dev/shm),
+  ν-independent fp64 suffstats 104.4 GB as predicted (885 GB box, no pressure); statistics+solve
+  3,936 s.
+- Stage-2: supervised 961,481 tok (1280+100 docs, tokens 97–9,559), 23.6M trainable params,
+  38.5 s/step, gpu_peak 63.7 GiB. Base heldout KL **1.4206** → EARLY STOP 185/640, best
+  **KL 0.1009 @ step 165**. Digest `c186ff46e96b`, k=8.
+- Note: base KL 1.4206 is far below the 7B line's 5.9924 (14B starts much closer to 72B), and the
+  converged KL 0.1009 is the lowest of the three lines — **yet evals are the worst. Heldout
+  selfstudy KL does not rank the lines' eval quality.**
 
-Generator: `sweeps/overrides/gen_1018_g2n8_14b.py` (constructs G2 via `kvt.generic_data.g_configs`
-from `rc-3ba4e6d11ff0`, then applies the G2n8 knobs + the one declared Qwen2.5 port deviation).
-**Re-run on nipun after the pool lands** — `calib_key` embeds the pool jsonl sha256 and is
-PROVISIONAL below; `run_hash` is final.
+## Evals (letters n=150, ctx split, seed 0; bamboo n=84; raw/14b/)
 
-| file | run_hash | store_tag | knobs |
-|---|---|---|---|
-| `sweeps/1018_g2n8_14b.json` | `13dcc3416a2c` | `g2n8-14b-r16` | G2n8 verbatim: ν8, generic-mix base (extra_pool cleared), stage-2 `reasoning:generic-selfstudy` policy/natural, rank 16, early-stop cap 640 (p4, every 5), lr 3e-4 constant, seed 0 |
-| `sweeps/1018_g2n8_14b_r64.json` | `ae60754dca8c` | `g2n8-14b-r64` | ONLY `learned.rank` 16→64 |
+| arm (A→B) | QuALITY | CNLI | pooled(Q,C) | LongHealth | bamboo_paperqa_16k |
+|---|---|---|---|---|---|
+| m=0 | .253 | .213 | .233 | .427 | .333 |
+| anchor m=1024 | .273 | .327 | .300 | .180 | .238 |
+| **anchor m=1024+sink1** | **.567** | **.607** | **.587** | **.553** | **.810** |
+| (ref) 14B native A→A | .807 | .680 | — | .860 | .857 |
+| (ref) 72B native B→B | .880 | .767 | — | .860 | .869 |
+| (ref) OLD 14B champion (r64+anc1024, round 2) | .767 | .713 | .740 | — | — |
 
-Declared deviations from the lily G2n8 record (PLAN port decisions):
-1. `learned.continuation` 4096→**2048** — Qwen2.5 has no thinking mode, all self-study rows
-   non-thinking (their non-think median was 766; halves generation cost). PLAN decision #2,
-   applied identically across all three round-4 lines.
-2. Source/target = q25-14B→q25-72B, 48→80 ν8 relative-depth bands (existing machinery).
-3. `store_tag` family `g2n8-*` (round-4 discipline: no 1013-slot collisions; also avoids the
-   round-2 rc-collision gotcha by construction).
+**Findings**
 
-**Order of operations (integrator's recipe-as-unit rule):** run rank16 VERBATIM first, even though
-round-2 says r64 was the 14B optimum — that evidence is conditioned on the OLD FineWeb base +
-L1024 distill (and round-2 also showed rank gains do NOT extrapolate across recipes: r128 lost).
-r64 fires only if rank16 lands close to the .794 bar.
+1. **The sink1 interaction FLIPPED, as the brief suspected it might**: round-2's "sink1 hurts 14B
+   QuALITY" was an OLD-mapper (ν2/FineWeb) result. Under ν8+mix the bare arms are chance-level
+   (m0 .233 pooled, m1024 .300) and sink1 recovers +.29 pooled — same position-0 pathology
+   mechanism as the 3B/7B lines (W5-diag). sink1 is mandatory on ALL three G2n8 lines.
+2. **G2n8 rank16 badly underperforms the 14B line's old recipe** (−.15 pooled vs round-2 champion)
+   even though it improved the 3B and 7B lines. Consistent with round-2's capacity finding: the
+   14B→72B map was saturated at r64 on the old recipe — rank16 is the recipe's weak point for this
+   (largest, 48-layer) source. The 7B arm beating the 14B arm (.767 vs .587 pooled) with the same
+   recipe is the smoking gun: this is NOT a data/corpus failure, it is a capacity failure at the
+   mapping layer. **If this line re-opens, r64 (`sweeps/1018_g2n8_14b_r64.json`, staged and
+   final-keyed) is the single declared knob to fire**; skipped here per the brief's gating (rank16
+   landed nowhere near .794).
+3. LongHealth .553 (vs old universal-collapse .550 at m0-class arms): barely moved, unlike 7B
+   (.727) — at this accuracy level it reads as the same capacity ceiling, not coverage.
+   bamboo .810 ≈ the other lines (n=84, mostly format-robust).
 
-## Run plan (once round4-g2n8 CPU-green + seal's corpus committed + nipun free)
+## TTFT @32k (ttft_bench.py, 10 reps p50, nipun cuda:3 idle; raw/14b/ttft_g2n8_14b.json)
 
-1. Rsync branch to nipun, re-run config generator (final calib_key), build/receive pool + selfstudy
-   corpus per W-DATA's manifest (sha256-verify).
-2. Fit `1018_g2n8_14b.json`: stage-1 CPU-keyed moments (104 GB, ~fits trivially), stage-2 distill
-   on 72B sharded cuda:0-2 + 14B source cuda:3 (or per seal's layout when the gen instance frees).
-3. Evals, letters n=150, ctx split, seed 0, `tools/anchor_eval.py`, per-row mapper_digest checks:
-   - m=0, m=1024, **m=1024+sink1** (round-2 said sink1 HURTS 14B QuALITY on the old mapper —
-     re-test: the interaction may flip on the new map, cf. W5-diag position-0 pathology).
-   - Benches: quality_d50q10, contractnli_d50q10, longhealth_test, bamboo (LongHealth recovery =
-     coverage-hypothesis prize; our round-3 longhealth was .550 "transfer-fails-format").
-4. If pooled ≥ .77 at the best deployable point → n=300 + `tools/dominance_stats.py` vs committed
-   full-n 32B-native rows → verdict. If close to .794 → fire r64 (one knob).
-5. TTFT re-measure m0/m1024 on the H100 timing host (ν8 map cost is ~4× the ν2 apply FLOPs —
-   budget check vs the 5805 ms class; our ν2 line measured 3530/4448 ms).
+| arm | p50 ms | note |
+|---|---|---|
+| transfer m=0 | 3,789 | ν2-line pipeline measured 3,530 → ν8 map cost ≈ +260 ms |
+| transfer m=1024 | 4,691 | ν2 line 4,448 → +243 ms |
+| native 72B (same box) | 12,103 | speedup 3.2× / 2.6× |
+| (ref) 32B-native class | 5,805 | both arms still well under the class bar |
 
-## Blockers / notes
+TTFT headroom vs 32B native survives ν8 (≥1.1 s at m1024), so the dominance failure is purely
+on the accuracy axis.
 
-- BLOCKED on: (a) stallion's round4-g2n8 CPU tests green. **Linux gate on nipun (my fit host): tests/kvt 564 passed / 3 failed** — 2 are test-ordering pollution (pass in isolation); the real one is `test_qmsum_gen.py::test_task_configs_thinking_off_and_1013_unchanged` (missing `sweeps/1013_task_bcb_ridge.json`, absent on BOTH parents — integrator-side test/data mismatch, not on my stage-1 path). `test_suffstats.py` 8/8 PASS on Linux; the macOS failure is an arm64 tolerance issue, confirmed identical on both parents by stallion. (b) seal's
-  generic-mix pool + selfstudy-q25 corpus + 72B generation (nipun may serve a gen shard first).
-- The eval-overlap decontamination extension to our letters benches (PLAN decision #4) is on
-  W-INT/W-DATA; I verify the pool sidecar's drop counts before fitting.
+## Deliverables
+
+- raw: `raw/14b/anchor-*.json` (12 cells), `raw/14b/ttft_g2n8_14b.json`.
+- Mapper: nipun `~/kvt/mappers/q25-14B-to-q25-72B/mapper-k8-l0.01-s16-std0-012b909f3be4-ridge_distill.safetensors`
+  (digest `c186ff46e96b…`), store_tag `g2n8-14b-67ebbd70`.
+- Fit/eval logs: nipun `~/r4logs/` (fit-14b-1018_g2n8_14b.log, eval-14b-r16*, ttft-14b.log).
