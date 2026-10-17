@@ -25,6 +25,11 @@ while true; do
   busy=$(nvidia-smi --query-compute-apps=gpu_uuid --format=csv,noheader | tr -d ' ' | grep -c "$uuid")
   # only an EMPTY GPU (no compute process of anyone: other agents' diagnostics have priority)
   if [ "${free:-0}" -lt "$MIN_FREE_MB" ] || [ "${busy:-1}" -gt 0 ]; then sleep 60; continue; fi
+  # disk guard (2026-10-16 ENOSPC incident): no new job while / has < MIN_DISK_GB free (checkpoints are ~3.4 GB each)
+  disk=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
+  if [ "${disk:-0}" -lt "${MIN_DISK_GB:-30}" ]; then
+    echo "=== $(date -u +%FT%TZ) disk guard: / has ${disk} GB free < ${MIN_DISK_GB:-30} GB, waiting" >> $Q/worker$G.log; sleep 300; continue
+  fi
   exec 9>$Q/claim.lock; flock 9
   line=$(pick $Q/gpu$G.txt); [ -z "$line" ] && line=$(pick $Q/any.txt)
   if [ -n "$line" ]; then id=${line%%$'\t'*}; echo "gpu$G $(date -u +%FT%TZ)" > $Q/run/$id; fi
