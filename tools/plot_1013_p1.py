@@ -297,6 +297,16 @@ def v2_dump(spec_json: str, pair: str, out: str) -> int:
             slug = load_registered(m["off"]).slug()
         except Exception as e:  # noqa: BLE001
             slug = f"(slug unavailable: {type(e).__name__})"
+            if str(m["off"]).startswith("file:"):  # a reasoning-store mapper: describe it from its record
+                try:
+                    from kvt.reason import reason_mapper_path
+
+                    rec = json.loads(reason_mapper_path(m["off"][5:]).with_suffix(".json").read_text())
+                    parent = (rec.get("parent_run_config") or {}).get("slug", "")
+                    slug = (f"{m['off']}: {rec.get('base', '')}; stage 2 = {parent.split(' · ', 3)[-1] if parent else '?'}"
+                            + (f", rank {rec['rank']}" if rec.get("rank") else ""))
+                except Exception:  # noqa: BLE001
+                    pass
         res[m["name"]] = {"slug": slug, "benches": {}}
         for _, regime, benches in SUPER:
             for bench in benches:
@@ -904,7 +914,7 @@ def main(argv: list[str] | None = None) -> int:
                     hatch = FT_HATCH.get(bench) if kind == "ft" else None
                     if kind == "rev":
                         hatch = revs[m][0]["hatch"]
-                    if hatch:
+                    if hatch and kind == "ft":
                         lab = f"{lab} [tiny train]"
                         hatched_seen = True
                     ax.bar(x, acc["est"], width=w, color=color, alpha=alpha, edgecolor="black", linewidth=0.8,
