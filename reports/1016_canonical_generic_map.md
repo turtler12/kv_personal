@@ -72,41 +72,58 @@ Qwen3-8B cache, and Qwen3-8B reads the question and decodes as usual. No eval da
 **Every eval in `plots/1013_p1_accuracy.png`** (the plot's own items, prompts, thinking flags, budgets and scorers;
 `tools/plot_1013_p1.py --v2-name G2n8`; clustered 95% CIs as the plot; * = CI of G2n8 − 1.7B excludes 0):
 
-| eval | n (clusters) | 1.7B | 8B | old generic (1013) | **G2n8** | task map | G2n8 − 1.7B | verdict |
-|---|---|---|---|---|---|---|---|---|
-| HellaSwag, reasoning off | 500 (500) | .594 | .744 | .684 | .678 | — | +.084 [+.052, +.116]* | beats |
-| PIQA, off | 500 (500) | .734 | .790 | .776 | .768 | — | +.034 [+.004, +.064]* | beats |
-| ARC-C, off | 500 (500) | .382 | .552 | .478 | .450 | — | +.068 [+.030, +.108]* | beats |
-| QuALITY, off | 500 (50) | .552 | .768 | .594 | .622 | — | +.070 [+.026, +.114]* | beats |
-| ContractNLI, off | 500 (50) | .478 | .636 | .632 | .692 | — | +.214 [+.166, +.264]* | beats |
-| BAMBOO, off | 84 (22) | .679 | .869 | .774 | .821 | — | +.143 [+.070, +.224]* | beats |
-| LongHealth, off | 200 (10) | .675 | .815 | .540 | .675 | — | +.000 [−.055, +.055] | tie |
-| LongBench v2, off | 97 (96) | .258 | .443 | .330 | .412 | — | +.155 [+.040, +.276]* | beats |
-| ZebraLogic, reasoning on | 200 (200) | .595 | .790 | .185 | .510 | .790 | −.085 [−.155, −.015]* | loses (fresh 274: tie, −.062) |
-| QuALITY, on | 500 (50) | .638 | .838 | .630 | .692 | .720 | +.054 [+.014, +.094]* | beats |
-| ContractNLI, on | 500 (50) | .628 | .758 | .672 | .740 | .740 | +.112 [+.068, +.158]* | beats |
-| BAMBOO, on | 84 (22) | .798 | .893 | .845 | .833 | .881 | +.036 [−.049, +.127] | tie |
-| LongHealth, on | 200 (10) | .775 | .870 | .520 | .820 | .780 | +.045 [−.010, +.100] | tie |
-| LongBench v2, on | 97 (96) | .206 | .454 | .299 | .371 | .330 | +.165 [+.052, +.276]* | beats |
-| DevEval, generation | 500 (76 repos) | .274 | .380 | — | .324 | .306 | +.050 [+.014, +.084]* | beats |
-| QMSum, generation (judge) | 274 (34 meetings) | .322 | .395 | .272 | .334 | .344 | +.012 [−.016, +.038] | tie |
-| MATH-500, generation (math-verify) | 500 (500 problems) | .712 | .842 | — | .816 | .794 | +.104 [+.068, +.142]* | beats |
-| BigCodeBench, generation (pass@1)¹ | 500 (96 library groups) | .310 | .492 | — | .458 | .448 | +.148 [+.106, +.192]* | beats |
+| eval | n (clusters) | 1.7B | 8B | old generic (1013) | **G2n8** | G2n8-sup1k | task map | G2n8 − 1.7B | verdict | sup1k − 1.7B | sup1k − G2n8 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HellaSwag, reasoning off | 500 (500) | .594 | .744 | .684 | .678 | .684 | — | +.084 [+.052, +.116]* | beats | +.090 [+.058, +.124]* | +.006 [−.008, +.020] |
+| PIQA, off | 500 (500) | .734 | .790 | .776 | .768 | .768 | — | +.034 [+.004, +.064]* | beats | +.034 [+.004, +.064]* | +.000 [−.014, +.014] |
+| ARC-C, off | 500 (500) | .382 | .552 | .478 | .450 | .460 | — | +.068 [+.030, +.108]* | beats | +.078 [+.040, +.116]* | +.010 [−.006, +.028] |
+| QuALITY, off | 500 (50) | .552 | .768 | .594 | .622 | .634 | — | +.070 [+.026, +.114]* | beats | +.082 [+.034, +.128]* | +.012 [−.012, +.034] |
+| ContractNLI, off | 500 (50) | .478 | .636 | .632 | .692 | .652 | — | +.214 [+.166, +.264]* | beats | +.174 [+.126, +.222]* | −.040 [−.066, -.016]* |
+| BAMBOO, off | 84 (22) | .679 | .869 | .774 | .821 | .833 | — | +.143 [+.070, +.224]* | beats | +.155 [+.076, +.239]* | +.012 [+.000, +.037] |
+| LongHealth, off | 200 (10) | .675 | .815 | .540 | .675 | .675 | — | +.000 [−.055, +.055] | tie | +.000 [−.060, +.065] | +.000 [−.035, +.035] |
+| LongBench v2, off | 97 (96) | .258 | .443 | .330 | .412 | .464 | — | +.155 [+.040, +.276]* | beats | +.206 [+.091, +.323]* | +.052 [−.010, +.115] |
+| ZebraLogic, reasoning on | 200 (200) | .595 | .790 | .185 | .510 | .500 | .790 | −.085 [−.155, -.015]* | loses (fresh 274: tie, −.062) | −.095 [−.165, -.025]* | −.010 [−.070, +.050] |
+| QuALITY, on | 500 (50) | .638 | .838 | .630 | .692 | .708 | .720 | +.054 [+.014, +.094]* | beats | +.070 [+.028, +.114]* | +.016 [−.018, +.052] |
+| ContractNLI, on | 500 (50) | .628 | .758 | .672 | .740 | .732 | .740 | +.112 [+.068, +.158]* | beats | +.104 [+.062, +.146]* | −.008 [−.040, +.024] |
+| BAMBOO, on | 84 (22) | .798 | .893 | .845 | .833 | .869 | .881 | +.036 [−.049, +.127] | tie | +.071 [+.000, +.150] | +.036 [+.000, +.078] |
+| LongHealth, on | 200 (10) | .775 | .870 | .520 | .820 | .785 | .780 | +.045 [−.010, +.100] | tie | +.010 [−.060, +.070] | −.035 [−.075, +.010] |
+| LongBench v2, on | 97 (96) | .206 | .454 | .299 | .371 | .309 | .330 | +.165 [+.052, +.276]* | beats | +.103 [+.000, +.206] | −.062 [−.125, +.000] |
+| DevEval, generation | 500 (76) | .274 | .380 | .218 | .324 | .336 | .306 | +.050 [+.014, +.084]* | beats | +.062 [+.023, +.098]* | +.012 [−.017, +.041] |
+| QMSum, generation (judge) | 274 (34) | .322 | .395 | .272 | .334 | .316 | .344 | +.012 [−.016, +.038] | tie | −.006 [−.032, +.020] | −.018 [−.046, +.011] |
+| MATH-500, generation (math-verify) | 500 (500) | .712 | .842 | — | .816 | .812 | .794 | +.104 [+.068, +.142]* | beats | +.100 [+.062, +.138]* | −.004 [−.034, +.026] |
+| BigCodeBench, generation (pass@1)¹ | 500 (96) | .308 | .492 | — | .458 | .458 | .464 | +.150 [+.108, +.194]* | beats | +.150 [+.109, +.191]* | +.000 [−.036, +.035] |
 
-¹ Scored with scorer key bcb-score-v1+env-dbe2f5ec18a6. The plot uses Finetuning's re-scoring after 18270dff (BCB worker
-with a per-task process-group kill, so the scorer env key changes); its values may differ slightly.
+¹ All BigCodeBench rows use scorer key bcb-score-v1+env-31ee2bc7f098 (the BCB worker with a per-task process-group kill,
+after 18270dff). G2n8 was re-scored under it on 2026-10-17: 229 / 500 = .458, the same as under the earlier key
+env-dbe2f5ec18a6. Under the new key the plot's 1.7B / task rows read .308 / .464 (were .310 / .448), and G2n8 − 1.7B is
++.150 [+.108, +.194]. The old generic DevEval cell (.218) now comes from the plot's v2-clean store.
+
+**G2n8-sup1k column** (`rc-8660e1807241`, §10.11 of the 1015 report: G2n8's exact 8B turns cut to their first 1,024
+tokens; same plot protocol, items, scorers and clustered resamples):
+- **vs 1.7B:** beats on 12, ties on 5 (LongHealth off / on, BAMBOO-think, LongBench v2-think, QMSum), loses ZebraLogic
+  (−.095).
+- **vs G2n8, paired:** a tie on 17 of 18 evals. The one CI that excludes 0 is ContractNLI-off (−.040 [−.066, −.016]).
+  With 18 tests, about one is expected by chance. The borderline CIs, all touching 0: LongBench v2-think −.062,
+  BAMBOO-think +.036, LongBench v2-off +.052.
+- Same picture as the 474 / 500 confirmation runs (ZebraLogic fresh −.007, DevEval +.012): **sup1k and G2n8 are
+  equivalent on the evals**. sup1k is better on long generic validation (−.0034 ± .0009) and costs 44% of the stage-2
+  supervised tokens.
+- The plot (`plots/1013_p1_accuracy.png`, copy `_2generic.png`, both also in `/workspace/lambda_OT/kvt/plots/`) draws
+  both maps as solid greens: "generic v2 (G2n8)" and a darker "generic v2-1k (G2n8-sup1k)". Outputs are in
+  `/workspace/lambda_OT/kvt/v2_sup1k/` (self-contained: sup1k + G2n8 rows and store entries).
 
 **G2n8 beats 1.7B on 13 of 18 evals, ties on 4 (LongHealth off / on, BAMBOO-think, QMSum) and loses on 1 (ZebraLogic,
-which is a tie on fresh puzzles).** It is above the old 1013 generic map on 11 of 15 (slightly below on HellaSwag / PIQA / ARC-C
+which is a tie on fresh puzzles).** It is above the old 1013 generic map on 12 of 16 (slightly below on HellaSwag / PIQA / ARC-C
 and BAMBOO-think: .678 / .768 / .450 / .833 vs .684 / .776 / .478 / .845) and matches or beats the per-task maps on ContractNLI-think, LongHealth-think, LongBench v2-think
-and DevEval, and ties the task maps on MATH-500 (G2n8 − task +.022 [−.010, +.054]) and BigCodeBench (+.010 [−.030, +.052]).
+and DevEval, and ties the task maps on MATH-500 (G2n8 − task +.022 [−.010, +.054]) and BigCodeBench (.458 vs .464 under the new
+scorer key; +.010 [−.030, +.052] under the old one).
 MATH-500 / BigCodeBench rows: thinking off, seed 0, all 500 items, first pass 4,096 + out-of-budget retry 16,384
 (the protocol of their 1.7B / 8B / task rows; the 1013 generic map was never run on them, hence "—"); G2n8 rows in
 `/workspace/lambda_OT/kvt/v2_g2n8/reason/{math500,bcb}`. The BigCodeBench seed-0 natives and task map had only their first
 200 items scored in the 1015 store; the other 300 were scored on local copies with the same pinned harness (scorer key
-bcb-score-v1+env-dbe2f5ec18a6; re-scoring the scored 200 agreed 200/200). Run notes: the old generic has no DevEval v2-clean score in the store ("—"); natives were recomputed
+bcb-score-v1+env-dbe2f5ec18a6; re-scoring the scored 200 agreed 200/200; all BCB rows are now under env-31ee2bc7f098, footnote ¹). Run notes: natives were recomputed
 locally for a check and match the plot's natives exactly; the plot is `/workspace/lambda_OT/kvt/plots/1013_p1_accuracy.png`
-(the generic bar replaced by "generic v2 (G2n8)").
+(generic bars: "generic v2 (G2n8)" and, since 2026-10-17, "generic v2-1k (G2n8-sup1k)").
 
 ## 3. Why each choice (evidence; one knob per contrast unless noted)
 
