@@ -60,6 +60,10 @@ def main() -> int:
                          "few ms, so e2e numbers for the frontier come from runs WITHOUT --phases")
     ap.add_argument("--skip-native", action="store_true",
                     help="skip the native-B timing arm (reuse historical numbers)")
+    ap.add_argument("--mapper-path", default=None,
+                    help="explicit mapper artifact path (bypasses the store selection lookup). "
+                         "Round-4 early-TTFT use: time the stage-1-only base from _base_cache/ "
+                         "(identical map FLOPs to the folded stage-2 mapper) before the fit finishes.")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -76,14 +80,22 @@ def main() -> int:
 
     rc = RunConfig.from_dict(json.loads(open(args.run_config).read()))
     spec = rc.calibration_spec()
-    sel = store.selection_path(args.prefill, args.decode, lam=rc.ridge_lambda,
-                               stride=spec.capture_stride, standardize=False,
-                               calib_key=spec.key(), method=rc.method)
-    k = json.loads(sel.read_text())["selected_k"]
-    mapper = store.mapper_path(args.prefill, args.decode, k=k, lam=rc.ridge_lambda,
-                               stride=spec.capture_stride, standardize=False,
-                               calib_key=spec.key(), method=rc.method)
+    if args.mapper_path:
+        mapper = Path(args.mapper_path)
+        if not mapper.exists():
+            raise SystemExit(f"--mapper-path {mapper} does not exist")
+        k = None  # read off the artifact below; the run config only supplies the calibration docs
+    else:
+        sel = store.selection_path(args.prefill, args.decode, lam=rc.ridge_lambda,
+                                   stride=spec.capture_stride, standardize=False,
+                                   calib_key=spec.key(), method=rc.method)
+        k = json.loads(sel.read_text())["selected_k"]
+        mapper = store.mapper_path(args.prefill, args.decode, k=k, lam=rc.ridge_lambda,
+                                   stride=spec.capture_stride, standardize=False,
+                                   calib_key=spec.key(), method=rc.method)
     artifact = load_mapper_artifact(mapper, device=args.device)
+    if k is None:
+        k = len(artifact.layer_maps[0].source_layers)
 
     tok = load_tokenizer(args.prefill)
     A = load_model(args.prefill, device=args.device, dtype="bfloat16")
@@ -93,6 +105,7 @@ def main() -> int:
 
     out = {"prefill": args.prefill, "decode": args.decode, "method": rc.method, "k": k,
            "run_hash": rc.run_hash(), "reps": args.reps, "lengths": {},
+           "mapper_path": str(mapper),
            "packed": os.environ.get("KVT_PACKED", "1") != "0",
            "map_fp32": os.environ.get("KVT_MAP_FP32") == "1"}
     timer = PhaseTimer(synchronize=_sync_all) if args.phases else None
