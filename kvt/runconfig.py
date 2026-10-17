@@ -201,9 +201,17 @@ class DistillStage:
     # (sigma = cyclic shift by one within the run's train docs, and separately within the held-out docs) -> a map with
     # no information about the token content given position (the "null map"). Also enters the stage-1 base-cache key.
     pair_shuffle: str = "none"
+    # 1017 big->small (DistillConfig.teacher): "" = the decode model is the teacher (historical); a registry name (e.g.
+    # "8B") = KL to THAT model's native next-token distribution over the whole sequence, and policy continuations sampled
+    # by it. Hashed only when set.
+    teacher: str = ""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "prefix_mix", tuple(int(p) for p in self.prefix_mix))  # JSON lists -> tuple
+        if self.teacher and (self.teacher_topk is not None or self.loss_attn_out or self.loss_attn_map
+                             or self.loss_hidden or self.data == "traces"):
+            raise ValueError("DistillStage: teacher supports the exact final-logit KL only (no teacher_topk, per-layer "
+                             "terms or data='traces')")
         if self.pair_shuffle not in ("none", "cross_doc") or (self.pair_shuffle != "none" and self.data != "corpus"):
             raise ValueError(f"DistillStage: pair_shuffle must be 'none' or 'cross_doc' (corpus data only), got "
                              f"{self.pair_shuffle!r}")
@@ -287,6 +295,8 @@ class DistillStage:
             s += " docs:overlap-base"
         if self.pair_shuffle != "none":
             s += " shuffle:cross-doc"
+        if self.teacher:
+            s += f" teacher:{self.teacher}"
         return s
 
 
@@ -295,7 +305,7 @@ class DistillStage:
 _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_eval_every", "es_continuation",
                 "doc_overlap", "warmup_frac", "data", "trace_tokens", "item_views",
                 "draw_len", "prefix_mix", "continuation_source", "chat_layout", "continuation_mode", "min_response", "trace_target", "trace_loss",
-                "adapter", "pair_shuffle")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
+                "adapter", "pair_shuffle", "teacher")  # warmup_frac, draw_len: CalibStage only (DistillStage's: no default, kept)
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
@@ -509,7 +519,7 @@ class RunConfig:
                                   continuation_source=d.continuation_source, chat_layout=d.chat_layout,
                                   continuation_mode=d.continuation_mode, min_response=d.min_response,
                                   trace_target=d.trace_target, trace_loss=d.trace_loss,
-                                  adapter=d.adapter, pair_shuffle=d.pair_shuffle)
+                                  adapter=d.adapter, pair_shuffle=d.pair_shuffle, teacher=d.teacher or None)
             else:
                 distill = base
         return attn, distill
@@ -591,7 +601,8 @@ def _distill_stage(d: Any) -> DistillStage:
                         data=d.data, trace_tokens=d.trace_tokens, prefix_mix=tuple(d.prefix_mix),
                         continuation_source=d.continuation_source, chat_layout=d.chat_layout,
                         continuation_mode=d.continuation_mode, min_response=d.min_response,
-                                  trace_target=d.trace_target, trace_loss=d.trace_loss)
+                                  trace_target=d.trace_target, trace_loss=d.trace_loss,
+                        teacher=getattr(d, "teacher", None) or "")
 
 
 def from_learn_args(map_method: str, calibration: str, flags: list[str] | tuple[str, ...] = (),

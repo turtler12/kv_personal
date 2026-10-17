@@ -178,6 +178,14 @@ class DistillConfig:
     # is KL(student || teacher) (mode seeking); checkpoint selection always uses the forward KL.
     heldout_source: str = "same"
     divergence: str = "forward"
+    # 1017 big->small: the TEACHER model (registry short name). None (default, historical) = the decode model B: the KL
+    # target is B's next-token distribution with its own cache, and policy continuations are B's own samples. Set
+    # (e.g. "8B" for an 8B->1.7B map): the KL target is THIS model's native next-token distribution over the whole
+    # sequence (prompt + continuation, its own cache), and every policy continuation (continuation_source="policy") is
+    # sampled by THIS model (store key / file name under its name) -- the student is still B decoding the continuation on
+    # the mapped cache. Qwen3 models share one tokenizer / vocab, so the logits align (checked at load). Exact-KL
+    # objective only: no teacher_topk, no per-layer terms, no student rollouts, no task traces.
+    teacher: str | None = None
     # 1015 task-trace variants (data="traces"; kvt.runconfig.DistillStage): the answer text ("model" | "gold" |
     # "8b_filt") and the loss over it ("kl" to B native | "ce" through the mapped cache)
     trace_target: str = "model"
@@ -239,6 +247,13 @@ class DistillConfig:
                 self.data.startswith("reasoning:") and self.chat_layout == "prompt" and self.continuation_mode == "natural"):
             raise ValueError("DistillConfig: student rollouts need data='reasoning:...', chat_layout='prompt', "
                              "continuation_mode='natural'")
+
+        if self.teacher is not None and (
+                not self.teacher or self.teacher_topk is not None or self.loss_attn_out or self.loss_attn_map
+                or self.loss_hidden or self.data == "traces" or self.continuation_source == "student"
+                or self.heldout_source != "same"):
+            raise ValueError("DistillConfig: teacher (a model other than the decode model) supports the exact final-logit "
+                             "KL only: no teacher_topk, no per-layer loss terms, no data='traces', no student rollouts")
 
         if self.prefix_mix:
             if any(int(p) < 1 for p in self.prefix_mix):
@@ -764,7 +779,7 @@ class DocObjective:
 
     def __init__(self, source_model: Any, target_model: Any, base: TransferMapArtifact, cfg: DistillConfig, *,
                  coefs: dict, lora: dict, means: dict, teacher: list | None, plc: PerLayerCapture | None,
-                 train_dev: Any, rt_dtype: Any) -> None:
+                 train_dev: Any, rt_dtype: Any, teacher_model: Any = None) -> None:
         import torch
 
         from .decode import model_device
@@ -779,6 +794,10 @@ class DocObjective:
         self.cont_len = cfg.continuation_len
         self.train_dev, self.rt_dtype = train_dev, rt_dtype
         self.src_dev, self.tgt_dev = model_device(source_model), model_device(target_model)
+        # teacher_model (DistillConfig.teacher): the model whose native pass over the whole doc is the KL target;
+        # None = the target (decode) model itself (historical, the identical calls).
+        self.teacher_model = target_model if teacher_model is None else teacher_model
+        self.teacher_dev = self.tgt_dev if teacher_model is None else model_device(teacher_model)
         self.src_rotary, self.tgt_rotary = QwenRotaryAdapter(source_model), QwenRotaryAdapter(target_model)
         self.ordered = sorted(base.layer_maps, key=lambda m: m.target_layer)
         self.n_kv, self.head_dim = base.source_kv_heads, base.head_dim
@@ -1009,9 +1028,9 @@ class DocObjective:
                 self.teacher_memo_hits += 1
                 t_of[i] = self.teacher_memo[di].to(train_dev)
         if need:
-            full = torch.cat([self._ids(docs[i], dis[i], 0, len(docs[i]), tgt_dev) for i in need])
+            full = torch.cat([self._ids(docs[i], dis[i], 0, len(docs[i]), self.teacher_dev) for i in need])
             with torch.no_grad():
-                t_out = self.target_model(input_ids=full, use_cache=False, logits_to_keep=cont_len)
+                t_out = self.teacher_model(input_ids=full, use_cache=False, logits_to_keep=cont_len)
             for j, i in enumerate(need):
                 t_logits = t_out.logits[j, -cont_len:, :]
                 if self.memo_ids is None or dis[i] in self.memo_ids:
@@ -1061,12 +1080,12 @@ class DocObjective:
                                        None if pure_kl else getattr(self, "pos_weight", None)))
             return kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
         if teacher is None or per_layer:  # teacher pass on the fly (exact KL and/or per-layer targets)
-            full_doc = self._ids(doc, di, 0, len(doc), tgt_dev)
+            full_doc = self._ids(doc, di, 0, len(doc), self.teacher_dev)
             if per_layer:
                 plc.start(slice(split, split + cont_len))
             try:
                 with torch.no_grad():
-                    t_out = self.target_model(input_ids=full_doc, use_cache=False, logits_to_keep=cont_len)
+                    t_out = self.teacher_model(input_ids=full_doc, use_cache=False, logits_to_keep=cont_len)
             finally:
                 t_capt = plc.stop() if per_layer else None
             if teacher is None:  # logits of positions [split, split + cont_len) = the last cont_len
@@ -1204,6 +1223,21 @@ def distill_artifact(
     head_dim = base.head_dim
 
     target = load_model(decode, device=device, dtype=dtype)
+    # Teacher (cfg.teacher; default = the decode model, the historical path, unchanged): KL target + policy sampler.
+    teacher_name = cfg.teacher or decode
+    if teacher_name == decode:
+        tmodel = target
+    elif teacher_name == prefill:
+        tmodel = source  # the already-resident source model (big->small: the 8B prefills AND teaches)
+    else:
+        tmodel = load_model(teacher_name, device=device, dtype=dtype)
+    if tmodel is not target:
+        tv, sv = tmodel.model.get_output_embeddings().weight.shape[0], target.model.get_output_embeddings().weight.shape[0]
+        if tv != sv or len(tmodel.tokenizer) != len(target.tokenizer):
+            raise ValueError(f"distill teacher {teacher_name}: vocab {tv} / tokenizer {len(tmodel.tokenizer)} != decode "
+                             f"{decode}: {sv} / {len(target.tokenizer)} (logits must align)")
+        print(f"distill {prefill}->{decode}: TEACHER = {teacher_name} (native logits over the whole sequence; policy "
+              f"continuations sampled by {teacher_name}); student = {decode} on the mapped cache", flush=True)
     if (cfg.continuation_source in ("policy", "student") or cfg.heldout_source == "student") \
             and cfg.data.startswith("reasoning:") and cfg.chat_layout == "prompt":
         # chat prompt layout: supervised span = the chat TAIL + B's own THINKING-mode response sampled after it
@@ -1212,7 +1246,7 @@ def distill_artifact(
 
         tail = tok.tokenizer.encode(TAIL, add_special_tokens=False)
         if conts is None:  # fixed: continuation_len supervised tokens per doc (no stop token)
-            pol = policy_continuations(target.model, decode,
+            pol = policy_continuations(tmodel.model, teacher_name,
                                        [d[:-cont_len] + tail for d in [*train_docs, *heldout_docs]],
                                        cont_len - len(tail), seed=0, sampling=THINKING)
             train_docs = [d[:-cont_len] + tail + c for d, c in zip(train_docs, pol[:n_train])]
@@ -1221,7 +1255,8 @@ def distill_artifact(
             stop = chat_stop_ids(tok.tokenizer)
             prompts = [d[:-conts[i]] for i, d in enumerate([*train_docs, *heldout_docs])]
             if thinking is not None:  # per-row thinking flag: ON = TAIL + thinking turn, OFF = TAIL + empty think block
-                tails_, pol = mixed_thinking_turns(target.model, decode, tok.tokenizer, prompts, thinking, cont_len)
+                tails_, pol = mixed_thinking_turns(tmodel.model, teacher_name, tok.tokenizer, prompts, thinking,
+                                                   cont_len)
                 docs_ = [p + t + c for p, t, c in zip(prompts, tails_, pol)]
                 train_docs, heldout_docs = docs_[:n_train], docs_[n_train:]
                 conts = [len(t) + len(c) for t, c in zip(tails_, pol)]
@@ -1237,7 +1272,8 @@ def distill_artifact(
                     """B's own turn after each prompt + TAIL: native (policy) or on the base map's cache of the prompt
                     (student, the mapped model = the eval path); same streams, stop rule and cap either way."""
                     extra = {"mapped": (tok.model, base, [len(p) for p in ps])} if student else {}
-                    return policy_continuations(target.model, decode, [p + tail for p in ps], cont_len - len(tail),
+                    return policy_continuations(tmodel.model, teacher_name, [p + tail for p in ps],
+                                                cont_len - len(tail),
                                                 seed=0, sampling=THINKING, stop_ids=stop, **extra)
 
                 if cfg.heldout_source == "student":  # train and held-out sampled separately; held-out = base-map rollouts
@@ -1261,7 +1297,7 @@ def distill_artifact(
                 print(f"[kvt] distill {cfg.continuation_source} natural (held-out {cfg.heldout_source}): {policy_stats}",
                       flush=True)
     elif cfg.continuation_source == "policy":  # supervised span = B's own sampled continuation of each prefix
-        pol = policy_continuations(target.model, decode, [d[:-cont_len] for d in [*train_docs, *heldout_docs]],
+        pol = policy_continuations(tmodel.model, teacher_name, [d[:-cont_len] for d in [*train_docs, *heldout_docs]],
                                    cont_len, seed=0)
         train_docs = [d[:-cont_len] + c for d, c in zip(train_docs, pol[:n_train])]
         heldout_docs = [d[:-cont_len] + c for d, c in zip(heldout_docs, pol[n_train:])]
@@ -1295,7 +1331,8 @@ def distill_artifact(
     hooks = plc.hooks if plc else []
 
     objective = DocObjective(source.model, target.model, base, cfg, coefs=coefs, lora=lora, means=means,
-                             teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype)
+                             teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype,
+                             teacher_model=None if tmodel is target else tmodel.model)
     objective.doc_conts = conts
     if cfg.pair_shuffle == "cross_doc":  # null-map control: mismatched (source doc, target doc) pairs, per block
         partner = {}
@@ -1325,12 +1362,12 @@ def distill_artifact(
         from .teachercache import teachers as _shared_teachers
 
         if conts is None:
-            for j, t_logits in enumerate(_shared_teachers(target.model, decode, list(heldout_docs), cont_len)):
+            for j, t_logits in enumerate(_shared_teachers(tmodel.model, teacher_name, list(heldout_docs), cont_len)):
                 if not objective.memo_put(n_train + j, t_logits):
                     break
         else:  # natural: each held-out doc its own supervised length (stored per doc), until the memo is full
             for j, d in enumerate(heldout_docs):
-                if not objective.memo_put(n_train + j, _shared_teachers(target.model, decode, [d],
+                if not objective.memo_put(n_train + j, _shared_teachers(tmodel.model, teacher_name, [d],
                                                                         conts[n_train + j])[0]):
                     break
 
@@ -1505,7 +1542,7 @@ def distill_artifact(
 
     for h in hooks:
         h.remove()
-    del source, target
+    del source, target, tmodel
     empty_cuda()
 
     meta = dict(base.metadata)
@@ -1525,6 +1562,10 @@ def distill_artifact(
                      "distill_continuation_source": cfg.continuation_source,
                      "distill_heldout_source": cfg.heldout_source, "distill_divergence": cfg.divergence,
                      "distill_kl_norm": "per-doc mean over its supervised tokens, then mean over docs"})
+    if cfg.teacher is not None:  # (default-teacher metadata unchanged: the artifact digest covers it)
+        meta.update({"distill_teacher": teacher_name,
+                     "distill_teacher_note": "KL(teacher native on the whole sequence || decode model on the mapped "
+                                             "cache); policy continuations sampled by the teacher"})
     if cfg.adapter == "full":  # (linear / mlp metadata unchanged)
         meta.update({"distill_adapter": "full", "distill_trainable_params": str(n_trainable),
                      "distill_best_heldout_kl": repr(float(best["loss"]))})
@@ -1793,7 +1834,7 @@ def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *
 
     cd = dataclasses.asdict(cfg)
     for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0), ("trace_target", "model"), ("trace_loss", "kl"),  # added 10-15
-                       ("adapter", "linear")):
+                       ("adapter", "linear"), ("teacher", None)):  # teacher: added 10-17
         if cd[k] == default:
             del cd[k]
     fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": cd,
