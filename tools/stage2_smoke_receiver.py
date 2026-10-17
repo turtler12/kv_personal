@@ -196,6 +196,8 @@ def main(argv: list[str] | None = None) -> int:
     torch.optim.AdamW = TimedAdamW
 
     t0 = time.time()
+    torch.cuda.set_device(dev)
+    torch.zeros(1, device=dev)  # initialise the CUDA context (reset_peak_memory_stats needs it)
     torch.cuda.reset_peak_memory_stats(dev)
     if a.base == "identity":
         base = identity_band_base(a.prefill, a.decode, rc.kv_nu)
