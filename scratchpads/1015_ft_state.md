@@ -212,3 +212,9 @@ QMSum 1280/1280). Final FT ids = the map's train ids minus unfinished 8B respons
   into its commit (before coordinator review). Rule: commit with explicit paths only (`git commit <paths>`), never -a.
 - Stage-1 plot: render from HEAD with the G2n8 flags (mirror of V at /root/ft1015/plot/v2_g2n8); image goes to
   local plots/ + /workspace/lambda_OT/kvt/plots/ (previous kept as 1013_p1_accuracy_prev.png) after the auditor check.
+- 2026-10-17 ~00:30 UTC: DONE (both benches). Headline T = trace-1024 maps (math rc-cdb7968ee8e1, bcb rc-3301dd41ada8);
+  4,096 maps = side contrast (ties). MATH k=4: A .721 B .843 T .803 F-KD(ep3) .735 F1(ep1) .293; R 5.1x.
+  BCB k=4: A .305 B .496 T .446 F-KD(ep2) .305 F1(ep3) .285; R 3.3x. Report section "MATH-500 and BigCodeBench
+  (builder 2): results" (landed in commit 40973184 via the shared index). Tables: /root/b2/out/{math500,bcb}_main.md
+  (tools/ft1015/report.py tables tools/b2_spec_*.json). Scorer env spec: /workspace/lambda_OT/kvt/bcb_env/.
+  /dev/shm captures removed. Nothing of mine queued.
