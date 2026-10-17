@@ -1626,15 +1626,22 @@ own 93 held-out rows; G2n8 stopped at 115).
 | **K&K (left out)** | 48 | 1.00 → 1.02, **+.02 [−.06, +.11]** | .0078 → .0103, +.0025 [+.0018, +.0032] | .10 → .18, +.08 [+.01, +.14] | .438 / .396 (8B native .354 at the 8k cap) |
 | FLD (control) | 47 | 1.40 → 1.47, +.07 [−.24, +.39] | .0181 → .0190, +.0009 [−.0030, +.0052] | .78 → .64, −.14 [−.52, +.24] | — |
 
+**Noise floor (G2n8 seed 1 − seed 0 on the same 96 prompts, `gdpair.G2n8s1-G2n8`):**
+- K&K: Δratio **+.21 [+.05, +.38]**, own KL +.0019 [+.0006, +.0035], hazard +.10 [+.02, +.20];
+- FLD: Δratio +.17 [−.11, +.45].
+
+So the child's absolute increases on K&K (+.0025 own KL, +.08 hazard) are **the size of the seed-to-seed spread**, and
+the "coverage buys ~30% fidelity" reading below is NOT established beyond seed noise. The ratio refutation stands:
+Δ +.02 is below the floor itself, and the pre-registered threshold (+.4) is about 2× the floor.
+
 Long-val (no harm): .0946 vs G2n8 .0970, **−.0023 ± .0008 paired (better)**. This is probably the stopping point (195 vs
 115 steps, on a different held-out set) and/or the smaller puzzle share (as with sup1k: the gain is in the thinking-off
 rows, .1467 vs .151). Not separated.
 
 * **Verdict: REFUTED, for what it tested** (pre-registered rule: K&K Δratio CI includes 0 and |Δ| < .2). Removing K&K
   from stage 2 makes the map's per-token error on fresh K&K about 30% larger along BOTH 8B's trace and its own trajectory:
-  absolute own KL and TF KL rise together, and the hazard rises slightly. The ratio stays ≈ 1.0, so it creates no
-  amplification. **Generator novelty does not cause amplification on K&K.** Coverage of a generator buys per-token
-  fidelity on it.
+  absolute own KL and TF KL rise together, and the hazard rises slightly (both within the seed floor above). The ratio
+  stays ≈ 1.0, so it creates no amplification. **Generator novelty does not cause amplification on K&K.**
 * **Scope (corrected after critic round 2, `scratchpads/1017_critic_round2.md` §0):**
   - K&K never amplified: the parent reads 1.00 on 6–8-person K&K even at the 8k cap. The child keeps FLD / OpenThoughts,
     which are close neighbours of K&K's regime.
@@ -1695,3 +1702,71 @@ The generator and the per-rule drop counts are documented below when built.
 - Ties are ties.
 - **Seed gap:** the sup1k seed-1 refit (`rc-57434da8c427`, queued on GPU1) gives sup1k's own spread on long-val / TF F /
   ZebraLogic-50 drift.
+
+**Built (ctab_builder, 2026-10-17 03:00 UTC; the pre-registration above is unchanged):**
+- **Generator** `kvt/ctab_gen.py` (tests `tests/kvt/test_ctab_gen.py`, incl. an independent brute-force uniqueness check).
+  - Framing: a workshop week. n people each run one session, each with a different day (Monday onward), room, topic
+    and, for k = 4, role.
+  - Clue types: direct facts, negations, cross-attribute links, time order (earlier in the week / the day after / not on
+    consecutive days / exactly one day apart / first or last session). No houses, streets, neighbours or left / right
+    (regex-enforced).
+  - Sizes fixed in advance: n ∈ {3, 4, 5} × k ∈ {3, 4}, 46 puzzles per cell. Clues 4–17 (mean 9.3).
+  - An exhaustive solver keeps a clue set only if it has exactly one solution; redundant clues are removed one at a time
+    with a re-check.
+  - Seeded per puzzle from sha256("ctab-v1:{n}x{k}:{idx}"). It never uses zebra_synth / ZebraLogic / LogiQA2 /
+    GSM-Infinite.
+  - Prompt: "Work out each participant's …" + v1's "Solve the problem step by step." (free-text answer).
+- **Filters:**
+  - pools of 40 names / 12 rooms / 12 topics / 8 roles vs all 143 ZebraLogic attribute values (whole value or any word):
+    0 dropped (the pools were chosen to avoid them);
+  - strict ZebraLogic 13-gram rule, GRID regex, banned-word check: 0 dropped;
+  - longest prompt 407 tokens.
+- **Corpus** `generic-selfstudy-ctab` v1 (sha e58ad8de): 1,656 rows; every v1 row keeps its side; 20 ctab rows held out.
+- **Config** `rc-1420c04e3643` (passes/doc 3.3 vs 4.0 at the same 640-step cap; early stop governs).
+- **Store:** 276 new 8B turns (all hit the 1,019 cap, like sup1k's puzzle rows). 1,380 turns are bitwise sup1k's; the fit
+  triggers no generation.
+- Queued on GPU0 (`/root/r4/ctab_pipeline.sh`), ETA ~05:20 UTC.
+
+### 10.17 H2 (sup1k-think) verdict, retargeted rule of §10.13 (4)
+
+Arm `rc-a01eac11d7e6`: sup1k with thinking ON for the 828 code / meetings / web rows. New 8B turns for those rows only
+(1k cap); the other 552 turns are bitwise sup1k's. Fit early-stopped; done 02:09.
+
+| readout | sup1k | **H2** | H2 − sup1k (paired) | H2 − G2n8 |
+|---|---|---|---|---|
+| long-val TF KL (no-harm gate) | .0936 | .0945 | +.0009 ± .0008 (1.2 SE: **eligible**) | −.0025 ± .0009 |
+| long-val thinking on / off | .0159 / .1454 | .0146 / .1477 | better on thinking-on rows, worse on thinking-off rows | — |
+| **LongHealth-think 200** (10 patients) | .785 | .815 | **+.030 [−.025, +.095]** | −.005 [−.060, +.055] |
+| **BAMBOO-think 84** (22 papers) | .869 | .869 | **+.000 [−.033, +.036]** | +.036 [+.000, +.079] |
+| **QuALITY-think 500** (50 articles) | .708 | .710 | **+.002 [−.032, +.036]** | +.018 [−.016, +.052] |
+| TF F ZebraLogic-50 / DevEval-100 | .139 / .141 | .127 / .139 | −.012 / −.002 | — |
+| ZebraLogic-50 late 1–8k own KL / hazard | .0280 / 1.18 | .0292 / 1.22 | +.0013 [−.0038, +.0057] / +.04 [−.34, +.42] | — |
+| generic drift, late 1–8k ratio | — | 1.30 ± .13 | (G2n8 1.32, G2n8 s1 1.16) | — |
+| ZebraLogic first-50 accuracy (information) | .50 | .58 | +.08 (seed gap .06) | — |
+
+* **Verdict: H2 does not help.** No target eval moves beyond its CI; all three are ties with sup1k. Long-val passes the
+  no-harm gate. ZebraLogic drift is unchanged (it is information only, and its contexts are short anyway).
+* Training long reasoning over long mapped contexts improves the teacher-forced fit of thinking-on tokens (long-val
+  thinking-on .0146 vs .0159; ZebraLogic TF F .127 vs .139). That gain does not reach accuracy on long-context
+  reasoning evals, where the generic map already ties or beats 1.7B.
+* Not adopted. It stays eligible on long-val, but by §10.6 it would replace sup1k only by a lower generic drift, and
+  1.30 ± .13 is within the seed spread.
+
+**Side check (critic round 2; zero training; `tools/round5_tokclass.py`, `/root/r4/round5_tokclass.txt`): where do the
+hazard events fall on ZebraLogic own trajectories?** Per token class, on the 8k ZebraLogic-50 trajectories, as
+enrichment = share of events / share of tokens:
+
+| map | value tokens (13.6% of tokens) | position (11%) | clue refs "clue N" (4%) | other (71%) |
+|---|---|---|---|---|
+| G2n8: all events / FIRST event / late 1k+ events | 1.27× / 0.60× / 1.24× | 0.22× / 0.00× / 0.17× | **5.33× / 1.10× / 8.17×** | 0.85× / 1.23× / 0.74× |
+| sup1k | 1.94× / 0.59× / 2.06× | 0.28× / 0.75× / 0.15× | **4.15× / 0.94× / 6.74×** | 0.74× / 1.12× / 0.60× |
+| G4n16s65 | 1.82× / 0.72× / 1.92× | 0.09× / 0.18× / 0.13× | **4.72× / 2.15× / 7.33×** | 0.79× / 1.13× / 0.64× |
+
+* The critic's binding prediction (first hazard events ≥ 2× on value / position tokens) is **not supported**. The first
+  event per trajectory falls on ordinary "other" tokens (~1.1–1.2×), and position tokens are depleted.
+* **Late** events concentrate on clue references (6.7–8.2×) and, less, on attribute values (1.2–2.1×). So once a
+  trajectory has diverged, its least-native choices are which clue to cite or re-check next and which value to bind.
+  That fits the "re-reading clues" pattern in the late, rambling part of failing traces, but as a consequence of the
+  divergence, not its trigger.
+* Caveats: there is no native-trajectory baseline for class rates (a clue-number choice may simply be a high-entropy
+  decision for 8B as well). K&K has no stored tokens, so there is no cross-task comparison.
