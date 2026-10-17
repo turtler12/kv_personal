@@ -1508,3 +1508,56 @@ long-context reasoning evals where G2n8 only ties 1.7B, on the plot's item sets:
 and QuALITY-think 500. Each is paired vs sup1k on the same items, with clustered CIs. ZebraLogic is information only.
 H2 is reported as helping only if the CI of H2 − sup1k excludes 0 on at least one target eval with no target eval
 clearly worse.
+
+### 10.14 Round-5 diagnostics (zero training; results 2026-10-17 01:00 UTC, before any round-5 arm read out)
+
+Data: the existing 8k ZebraLogic first-50 readouts (per-token TF KL on 8B's own response, and own-trajectory KL plus
+8B-native probability along each map's own eval trajectory, cap 8,192), 50 items = 50 puzzle clusters, 1,000
+puzzle-cluster resamples, paired (same resamples) vs G2n8 s0. Script `tools/round5_diag.py`; output
+`/root/r4/round5_diag.txt`. "Hazard" = native p < .01 tokens per 1k own tokens.
+
+**(a) Drift decomposed, late 1–8k pooled:**
+
+| map | own KL / token | TF KL / token | ratio | hazard /1k | own KL − G2n8 | hazard − G2n8 | ratio − G2n8 |
+|---|---|---|---|---|---|---|---|
+| G2n8 (s0) | .0287 | .0134 | 2.15 | 1.50 | — | — | — |
+| G2n8 s1 (seed gap) | .0302 | .0136 | 2.23 | 1.34 | +.0015 [−.0052, +.0082] | −.16 [−.66, +.29] | +.08 [−.42, +.55] |
+| G4 | .0318 | .0130 | 2.44 | 1.64 | +.0031 [−.0049, +.0114] | +.14 [−.50, +.80] | +.29 [−.31, +.91] |
+| **G4n16s65** | .0254 | **.0152** | **1.67** | 1.02 | **−.0033 [−.0098, +.0036]** | **−.49 [−.99, +.01]** | −.48 [−.96, −.01] |
+| G2n8long | .0347 | .0140 | 2.48 | 1.51 | +.0060 [−.0027, +.0149] | +.01 [−.56, +.57] | +.33 [−.30, +.96] |
+| G2n8-sup1k | .0280 | .0140 | 2.00 | 1.18 | −.0008 [−.0067, +.0048] | −.33 [−.78, +.08] | −.15 [−.57, +.25] |
+
+- G4n16s65's ratio cut is about half denominator: its TF KL is 13% HIGHER than G2n8's (.0152 vs .0134). Its absolute
+  own KL is −12%, and the CI includes 0.
+- Its hazard is −.49 per 1k, 3× the seed gap, but the CI touches 0 ([−.99, +.01]). By bin, only 4–8k excludes 0
+  (−.53 [−1.07, −.02]). At 0–1k its own KL is clearly lower (−.020 [−.037, −.004]).
+- So the "drift cut" is **real in direction but not established**: the absolute own KL is not below G2n8's beyond
+  noise, and the hazard is borderline.
+- No other map differs from G2n8 beyond noise on absolute own KL or hazard.
+
+**(b) Does drift predict failure?** Yes, within puzzle. Per (map, item), 6 maps × 50 items, item fixed effects (linear
+probability, within-item demeaned, puzzle bootstrap):
+
+| predictor | within-item slope (accuracy per unit) [95% CI] | effect of +1 SD | discordant pairs (wrong map has higher drift) |
+|---|---|---|---|
+| hazard /1k, whole trajectory | −.054 [−.097, −.019] | −.09 | 111 / 182 (sign test p .004) |
+| own KL, whole trajectory | −4.25 [−7.02, −1.90] | −.10 | 122 / 182 (p < .001) |
+
+The late-1k+ versions agree (−.057 / −.094 per SD). Association only: a trajectory that has already gone wrong may also
+produce surprising tokens. The causal part is the earlier re-anchoring result (§8): ~100% rescued at the first
+divergence.
+
+**(c) Drift vs context length.** Item-level drift averaged over maps; ZebraLogic contexts are 202–489 tokens (median 304).
+- Hazard vs context length: ρ +.73, own KL ρ +.69, ratio ρ +.60, TF KL ρ +.32 (all p < .03).
+- But context length is puzzle size (houses × attributes vs context: ρ +.93).
+- **Within a puzzle size, hazard does not follow context length (ρ +.17, p .26).** Bigger puzzles drift more: deeper
+  constraint tracking, not longer context.
+- Long-context training (H2) has no route to ZebraLogic, as the critic expected.
+
+**Consequences (rules of §10.13):**
+- **H1 is SKIPPED.** Its precondition was (a) AND (b). (b) holds, but (a) does not: G4n16s65's absolute own KL is not
+  lower beyond noise, its hazard CI includes 0, and part of its ratio cut comes from a worse teacher-forced fit.
+- **H2 stays retargeted** to the long-context reasoning evals (§10.13 (4)). ZebraLogic is information only.
+- **LOGO-KK proceeds** as pre-registered. Since drift scales with puzzle size, its readout set (K&K with 6–8 people)
+  sits in the high-depth regime. If LOGO-KK is refuted, the critic's next test (drift vs K&K depth, 3 vs 8 people) is
+  supported a priori by (c).
