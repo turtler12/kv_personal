@@ -86,8 +86,9 @@ CORPORA = {
                               "rev": "35f6e8a22b116cd5e75defa1ef17654e52ac05a1f498d40a29c00b19b59fdf09", "files": (),
                               "format": "localtext", "sampling": "local"},
     # H2 sup1k-think: v1 with every row thinking-on (kvt.generic_data.build_selfstudy_think; prompts-only, policy)
-    "generic-selfstudy-think": {"repo": "kvt.generic_data", "rev": "unbuilt", "files": (), "format": "selfstudy",
-                                "sampling": "local"},
+    "generic-selfstudy-think": {"repo": "kvt.generic_data",
+                                "rev": "2111ab6793f0239b5e88f188f7757c443cbb281695d19cc1b4fad45c0e778011",
+                                "files": (), "format": "selfstudy", "sampling": "local"},
     # 75% logic (arm G5): the same logic row stream (G4's logic rows first) + the first rows of each v1 generic family
     "generic-selfstudy-logic75": {"repo": "kvt.generic_data",
                                   "rev": "2ff6cf85458a5538ce0680a0eda5a397fef49072817d6dfc70cce63c810951d2",
