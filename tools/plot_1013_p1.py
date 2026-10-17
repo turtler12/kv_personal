@@ -742,7 +742,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("--receiver draws natives + one generic map only (no --cfgs / --v2* / --rev*)")
         a.pair, a.extra_native, a.kvlingo_only = f"1.7B-{a.receiver}", "", True
         a.out = a.out or f"plots/1013_p1_accuracy_{a.receiver}.png"
-        cfgs = {a.pair: {"KVLingo": {"generic": a.receiver_cfg}}}
+        cfgs = {a.pair: {"kvlingo": {"generic": a.receiver_cfg}}}  # lower case: the card key
     elif not (a.cfgs and a.out):
         raise SystemExit("--cfgs and --out are required (unless --receiver)")
     else:
