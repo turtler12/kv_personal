@@ -1459,3 +1459,52 @@ Eval proxies (TF F ZebraLogic-50 / DevEval-100, 8k ZebraLogic drift, ZebraLogic-
 * **Decision:** an arm replaces sup1k / G2n8 as the recommended canonical map only if it is eligible on long-val AND
   clearly better on ZebraLogic fresh 274 (CI of the difference excludes 0) without losing DevEval. Otherwise the
   canonical map stays as it is, and the arm's readouts are reported as information.
+
+### 10.13 Round 5, revised after the critic review (`scratchpads/1017_critic_round.md`; adopted 2026-10-17 00:30 UTC, pre-registered before any round-5 arm reads out)
+
+The critic found that the §10.12 selection cannot judge a ZebraLogic fix. Long-val TF KL is blind to drift: it is
+dominated by thinking-off rows and the first 1k tokens, and its paired SE is ~.001. The gendrift proxy uses held-out
+ROWS of the training generators, not held-out generators. H1 is likely rejected by long-val before its readout means
+anything, because G4n16s65 was +5.3 SE. H2 targets the wrong regime for ZebraLogic, whose contexts are short (median
+~305 tokens). The plan is therefore:
+
+**(1) Round-5 diagnostics (CPU, zero training; existing 8k ZebraLogic-50 readouts; results in §10.14 before any arm
+reads out).**
+- (a) Decompose the drift ratio: ABSOLUTE own-trajectory KL and the native-p<.01 hazard per 1k tokens at 1–8k for G2n8
+  s0 / s1, G4, G4n16s65, G2n8long and sup1k. If G4n16s65's absolute KL / hazard is not below G2n8's beyond the s0–s1
+  gap, its "drift cut" is a denominator effect.
+- (b) Does drift predict failure? Per item, correctness on own hazard with puzzle fixed effects (maps × 50 puzzles).
+- (c) Drift vs context length.
+
+**(2) LOGO-KK (replaces H1 on GPU1): is amplification caused by the context generator being absent from stage 2?**
+- **Arm** = G2n8 seed 0 (`rc-55454b9da9ab`) minus its Knights & Knaves stage-2 rows (train and held-out). It reuses
+  G2n8's cached 8B turns: no generation, same base, same early-stop rule. One knob: **K&K rows in stage 2** (declared
+  coupling: ~7% fewer rows; FLD / OpenThoughts kept).
+- **Readout set (generic, never ZebraLogic):**
+  - 48 fresh K&K puzzles (6–8 people, outside every corpus split);
+  - 48 fresh FLD.v2 items as the in-coverage control;
+  - ZebraLogic 13-gram decontamination rule;
+  - TF reference: 8B native natural turns, cap 8,192;
+  - each map samples its own trajectory with eval sampling.
+- **Primary:** late 1–8k own/TF ratio on the K&K prompts, child − parent, paired by prompt, bootstrap over prompts.
+  Every ratio is reported with the absolute own KL and the native p<.01 hazard per 1k.
+- **Secondary:** the same on FLD (specificity); long-val TF KL (no harm); K&K accuracy (information).
+- **Prediction if novelty holds:** K&K late ratio parent ~1.2 → child ≥ 1.6, with the hazard rising alike; FLD changes
+  by < .2; long-val within noise.
+- **Rule:**
+  - **Supported:** K&K Δratio ≥ +.4, CI excluding 0, hazard up, and FLD |Δ| < .2. Then the secondary metric is rebuilt
+    as leave-generator-out drift, the generic route to ZebraLogic becomes generator breadth, and H1 is re-judged on
+    held-out-generator drift.
+  - **Refuted:** K&K Δratio CI includes 0 and |Δ| < .2. Then coverage is not the driver (long constraint-tracking
+    depth or length is), and the next test is drift vs reasoning depth (K&K 3 vs 8 people) under the parent.
+  - **In between:** reported, nothing changes. Ties are ties.
+
+**(3) H1 (sup1k-n16s65) is on hold.** It runs after LOGO-KK only if diagnostic (a) shows G4n16s65's ABSOLUTE drift is
+lower beyond the seed gap AND (b) shows hazard predicts correctness. Otherwise it is skipped, with the reason stated.
+
+**(4) H2 (sup1k-think) is retargeted to long context × reasoning** (GPU0, after the plot suite). The arm is unchanged
+from §10.12. **Selection:** long-val no harm (within 2 paired SE of sup1k, or better). **Target readouts:** the
+long-context reasoning evals where G2n8 only ties 1.7B, on the plot's item sets: LongHealth-think 200, BAMBOO-think 84,
+and QuALITY-think 500. Each is paired vs sup1k on the same items, with clustered CIs. ZebraLogic is information only.
+H2 is reported as helping only if the CI of H2 − sup1k excludes 0 on at least one target eval with no target eval
+clearly worse.
