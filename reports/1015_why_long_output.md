@@ -1430,3 +1430,32 @@ better-regularised choice, and capacity in the correction is not the bottleneck 
   larger share of the supervision under the cap, so it may be a mix effect rather than a length effect (not separated).
   Supervision past 1k tokens buys nothing measurable here, and a 1k cap cuts stage-2 supervised tokens to 44%
   (rollouts could also stop at 1k). The canonical recipe is not changed by this (one arm, one seed).
+
+### 10.12 Round 5: improving the generic map further (pre-registered 2026-10-17 00:20 UTC, before any run)
+
+ZebraLogic is the only remaining loss of the generic map vs 1.7B, and its failure mode is late own-trajectory drift
+(§10.1, §10.8). Arms build on **G2n8-sup1k's stage 2** (it ties G2n8 and is cheaper) and change one knob each.
+**Selection:** long-val TF KL (primary; eligible = within 2 paired SE of the best, or better), generic drift (secondary).
+Eval proxies (TF F ZebraLogic-50 / DevEval-100, 8k ZebraLogic drift, ZebraLogic-50 accuracy) are for information only.
+**Full ZebraLogic 474 (200 eval + 274 fresh) + DevEval 500 only for arms eligible on long-val.** Seed noise from §10.10.
+
+* **H1: base fidelity drives drift.** The only generic change that lowered ZebraLogic drift beyond seed noise was the
+  ν16 / 65M-token ridge base (G4n16s65: 8k drift 1.51 / 1.80 vs 2.2–2.7), which was tested under G4's stage 2.
+  **Arm sup1k-n16s65** = sup1k's stage 2 unchanged (`tools/stage2_on_base.py --run-config /root/r4/G2n8sup1k.json`),
+  on the base `/root/r4/scale/generic_s16_w4096/base_65000000_k16.safetensors` (ν16, 65M generic-stream tokens,
+  stride 16; `tools/why_scale.py`). One knob vs sup1k: **the stage-1 base**. The ν (8 → 16) and the token count
+  (6.5M generic-mix → 65M generic stream) change together, as in G4n16s65. **Prediction if H1 holds:** 8k ZebraLogic
+  drift clearly below sup1k's (2.04 / 2.21, beyond the seed gap .26 / .13), long-val not worse, and ZebraLogic
+  accuracy up. **Cost:** ν16 apply = ~15% of an 8B prefill (1.9× faster end to end), vs ν8 ~8%.
+* **H2: long context × long reasoning is never trained.** In generic-selfstudy v1, every long-context row (code /
+  dialogue / web) is thinking-OFF, and the thinking-ON rows (puzzle / chat) have short contexts. So the map never sees
+  long reasoning over a long mapped context, which is the regime of ZebraLogic / QuALITY / LongHealth / BAMBOO-think.
+  **Arm sup1k-think** = sup1k with **thinking ON for the code / dialogue / web rows**: the same prompts, new 8B
+  natural-mode rollouts for those 828 rows, the same 1,024-token cap, per-row seeds unchanged. One knob vs sup1k:
+  **the thinking flag of the long-context rows** (and, by consequence, their responses become reasoning + answer).
+  **Prediction if H2 holds:** lower 8k ZebraLogic drift and better TF F on ZebraLogic, long-val not worse on thinking-on
+  rows. If it is eligible, QuALITY-think / LongHealth-think 200 are added to its readouts.
+* **H3 (only if time remains):** ν28 base on the same 65M tokens + sup1k stage 2 (**cost ~26% of an 8B prefill**).
+* **Decision:** an arm replaces sup1k / G2n8 as the recommended canonical map only if it is eligible on long-val AND
+  clearly better on ZebraLogic fresh 274 (CI of the difference excludes 0) without losing DevEval. Otherwise the
+  canonical map stays as it is, and the arm's readouts are reported as information.
