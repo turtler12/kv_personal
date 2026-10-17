@@ -70,29 +70,19 @@ rank16 best arm (m1024+sink1) pools Q+CNLI **.587**; the authorized r64 one-knob
    (.727) — at this accuracy level it reads as the same capacity ceiling, not coverage.
    bamboo .810 ≈ the other lines (n=84, mostly format-robust).
 
-## r64 one-knob run (coordinator-authorized 05:07Z; fit 05:26–06:39Z, stage-1 reused)
+## r64 one-knob run — summary (full record: R64 ADDENDUM below, written by the closing worker
+in parallel; eval cells byte-identical, raws deduped to `raw/14b-r64/`)
 
-- Stage-2 only (base cache hot): 94.4M params, 39.5 s/step, gpu_peak 42.7 GiB. Base KL 1.4206 →
-  EARLY STOP 95/640, best **KL 0.1236 @ step 75**. Digest `e277c0ff6cfb`.
+- Coordinator-authorized 05:07Z; fit 05:26–06:39Z, stage-1 reused. Base KL 1.4206 → EARLY STOP
+  95/640, best **KL 0.1236 @ step 75**. Digest `e277c0ff6cfb`.
 - **Heldout KL inverts again: r64's 0.1236 is WORSE than rank16's 0.1009, yet evals are +.15
   pooled.** Two data points on one line: heldout selfstudy KL must not be used for arm selection.
-
-| arm (A→B, n=150; bamboo n=84) | QuALITY | CNLI | pooled(Q,C) | LongHealth | bamboo |
-|---|---|---|---|---|---|
-| bare m=1024 (doc point) | .267 | .260 | .263 | — | — |
-| m=0+sink1 | .740 | .653 | .697 | **.753** | .821 |
-| **m=1024+sink1** | **.760** | **.720** | **.740** | .733 | .821 |
-
-- **Capacity hypothesis CONFIRMED**: +.153 pooled from the single rank knob; round-2's "14B is
-  capacity-starved below r64" transfers to the G2n8 recipe.
-- **LongHealth RECOVERED on this line too**: .553 → .733/.753 (vs round-3 collapse ≈.55 and
-  source-native .860). PLAN secondary criterion (coverage) holds on all three lines once capacity
-  suffices. bamboo .821 = source-native .821.
-- Pooled .740 exactly ties the OLD champion's pooled (.767/.713) with different composition
-  (Q −.007, CNLI +.007) and much better LongHealth/bamboo — but misses the .77 trigger, so no
-  n=300/dominance per the authorization conditions. The .794 bar is out of reach at n=150 CIs.
-- TTFT r64 @32k: m0 3,793 / m1024 4,693 ms (raw/14b/r64/ttft_g2n8_14b_r64.json) — identical to
-  rank16 (map cost is ridge-path-dominated, not rank-dominated); headroom vs the 5805 class stands.
+- m1024+sink1 Q **.760** / CNLI **.720** (pooled **.740**), LH .733, bamboo .821; m0+sink1 pooled
+  .697 with LH **.753**; bare m1024 chance (.263). Capacity hypothesis CONFIRMED (+.153 pooled
+  from the rank knob); LongHealth recovered on this line too; .740 < .77 trigger → no
+  n=300/dominance.
+- TTFT r64 @32k, 10 reps (`raw/14b-r64/ttft_g2n8_14b_r64_10rep.json`): m0 3,793 / m1024 4,693 ms
+  — rank-identical map cost; headroom vs the 5805 class stands.
 
 ## TTFT @32k (ttft_bench.py, 10 reps p50, nipun cuda:3 idle; raw/14b/ttft_g2n8_14b.json)
 
@@ -108,8 +98,8 @@ on the accuracy axis.
 
 ## Deliverables
 
-- raw: `raw/14b/anchor-*.json` (12 rank16 cells), `raw/14b/r64/anchor-*.json` (10 r64 cells),
-  `raw/14b/ttft_g2n8_14b.json`, `raw/14b/r64/ttft_g2n8_14b_r64.json`.
+- raw: `raw/14b/anchor-*.json` (12 rank16 cells) + `raw/14b/ttft_g2n8_14b.json`; r64:
+  `raw/14b-r64/` (eval cells, gate, 3-rep + 10-rep TTFT).
 - Mappers: nipun `~/kvt/mappers/q25-14B-to-q25-72B/` — rank16 `…012b909f3be4…` (digest
   `c186ff46e96b`), r64 `…a13db8cba6d5…` (digest `e277c0ff6cfb`); store_tags `g2n8-14b-67ebbd70`
   / `g2n8-14b-569063f4`.
