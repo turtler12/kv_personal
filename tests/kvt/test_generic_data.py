@@ -424,3 +424,21 @@ def test_text_variant_uses_row_responses(tmp_path, monkeypatch):
     t = dataclasses.replace(g2, learned=dataclasses.replace(g2.learned, data=f"reasoning:{TEXT_NAME}",
                                                             continuation_source="next"), store_tag=None)
     assert "cont4096:natural data:generic-selfstudy-text" in t.slug()
+
+
+def test_think_variant_flips_only_thinking(tmp_path, monkeypatch):
+    """generic-selfstudy-think = v1 with thinking=True on every row; its config changes only learned.data."""
+    from kvt import reasoning_corpus as RC
+    from kvt.generic_data import THINK_NAME, build_selfstudy_think, selfstudy_stage2, with_stage2_data
+    from kvt.sweeps import diff
+
+    _selfstudy(tmp_path, monkeypatch, _rows(1380))
+    meta = build_selfstudy_think(log=lambda m: None)
+    monkeypatch.setitem(RC.CORPORA, THINK_NAME, {**RC.CORPORA[THINK_NAME], "rev": meta["sha256"]})
+    v1, th = RC.selfstudy_rows("generic-selfstudy", 1380, None), RC.selfstudy_rows(THINK_NAME, 1380, None)
+    assert all(t["thinking"] for t in th) and meta["flipped_rows"] == sum(not r["thinking"] for r in v1) == 828
+    assert [{k: v for k, v in t.items() if k != "thinking"} for t in th] == \
+        [{k: v for k, v in r.items() if k != "thinking"} for r in v1]
+    g2 = selfstudy_stage2(_rc3ba4())
+    h2 = with_stage2_data(g2, f"reasoning:{THINK_NAME}")
+    assert set(diff(g2, h2)) == {"learned.data"} and RC.policy_only(h2.learned.data)

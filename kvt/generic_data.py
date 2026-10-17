@@ -150,6 +150,7 @@ KK_ALL = Pin("K-and-K/knights-and-knaves", "2f68547989981b1af37cb3dde5fdefa847aa
              + tuple(f"test/people{n}_num100.jsonl" for n in range(2, 9)), "cc-by-nc-sa-4.0")
 LOGIC_NAME = "generic-selfstudy-logic"
 LOGIC_PATTERN = ("logic", "code", "logic", "dialogue", "logic", "web", "logic", "chat")
+THINK_NAME = "generic-selfstudy-think"   # H2 (sup1k-think): v1 with EVERY row thinking-on
 TEXT_NAME = "generic-selfstudy-text"     # no-generation contrast: v1 contexts + their REAL following source text
 TEXT_CONT_CAP = 4_096
 TEXT_MIN_FOLLOW = 512                    # code / dialogue / web: less real following text -> split the context itself
@@ -1103,6 +1104,29 @@ def build_selfstudy_logic(n: int = 1_380, n_heldout: int = 100, log: Any = print
     return meta
 
 
+def build_selfstudy_think(log: Any = print) -> dict[str, Any]:
+    """``generic-selfstudy-think`` v1 (arm H2 sup1k-think, report 1015_why_long_output.md §10.12): generic-selfstudy v1
+    byte for byte (prompts, ids, order, held-out split) except ``thinking`` = True on EVERY row -- the code / dialogue /
+    web rows (thinking-off in v1) become thinking-on, so B's policy turn after their long contexts is reasoning +
+    answer (TAIL, Qwen3 thinking sampling) instead of the empty think block + answer."""
+    from .reasoning_corpus import selfstudy_rows
+
+    v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)  # pinned sha256
+    rows = [dict(r, thinking=True) for r in v1]
+    path = selfstudy_path(THINK_NAME)
+    payload = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows).encode("utf-8")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(payload)
+    os.replace(tmp, path)
+    meta = {"name": THINK_NAME, "version": VERSION, "n": len(rows), "sha256": hashlib.sha256(payload).hexdigest(),
+            "from": f"{SELFSTUDY_NAME} {VERSION}", "changed": "thinking=True on every row",
+            "flipped_rows": sum(not r["thinking"] for r in v1),
+            "flipped_by_family": dict(Counter(r["family"] for r in v1 if not r["thinking"]))}
+    path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
+    log(f"[generic] think self-study -> {path}: " + json.dumps(meta))
+    return meta
+
+
 def build_selfstudy_text(log: Any = print, match_policy: tuple[str, str] | None = None) -> dict[str, Any]:
     """``generic-selfstudy-text`` v1 (the no-generation contrast): the rows / families / order / held-out split of
     generic-selfstudy v1 with NO instruction, each row's response = the REAL source text that follows its context
@@ -1376,6 +1400,7 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--n", type=int, default=1_380)
     q.add_argument("--heldout", type=int, default=100)
     q.add_argument("--procs", type=int, default=32)
+    sub.add_parser("selfstudy-think")
     tx = sub.add_parser("selfstudy-text")
     tx.add_argument("--match-policy", nargs=2, default=None, metavar=("ON_FILE", "OFF_FILE"),
                     help="policy-store files of the generic-selfstudy fit: cap each response at its row's policy length")
@@ -1402,6 +1427,8 @@ def main(argv: list[str] | None = None) -> int:
         build_pool(procs=a.procs, log=log)
     elif a.cmd == "selfstudy":
         build_selfstudy(a.n, a.heldout, procs=a.procs, log=log)
+    elif a.cmd == "selfstudy-think":
+        build_selfstudy_think(log=log)
     elif a.cmd == "selfstudy-text":
         build_selfstudy_text(log=log, match_policy=tuple(a.match_policy) if a.match_policy else None)
     elif a.cmd == "selfstudy-logic":
@@ -1431,6 +1458,8 @@ def main(argv: list[str] | None = None) -> int:
             if set(_diff(base, t)) != {"learned.data", "learned.continuation_source"}:
                 raise AssertionError(sorted(_diff(base, t)))
             todo.append((tag_, t, base))
+        if "G2n8sup1kthink" in which:  # --base = G2n8sup1k: only learned.data -> every row thinking-on (H2)
+            todo.append(("G2n8sup1kthink", with_stage2_data(base, f"reasoning:{THINK_NAME}"), base))
         if "G5" in which:  # --base = G4: only learned.data -> the 75% logic variant
             todo.append(("G5", with_stage2_data(base, f"reasoning:{LOGIC75_NAME}"), base))
         if "G2p" in which:

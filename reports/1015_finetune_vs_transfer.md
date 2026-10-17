@@ -667,3 +667,125 @@ value by construction in kvt.task_configs. The targets are the same 8B seed-0 re
 item cap, early stopping and lr are unchanged. The 4,096-token maps (rc-b4fb9b1d6e07 / rc-acb576d4a353) are reported
 as a labelled one-knob side contrast, "T trace 4,096", with a paired CI vs T. The MATH-500 A/B/T numbers posted
 earlier used the 4,096 map.
+
+## MATH-500 and BigCodeBench (builder 2): results
+
+**Protocol.**
+- Pre-registered above, with the amendments. Thinking off; first pass 4,096 tokens, retry 16,384.
+- k = 4 (sampling seeds 1–4) on all 500 eval items. Paired 95% CIs from a 10,000-resample cluster bootstrap: MATH
+  clusters are problems, BCB clusters are the 96 library groups.
+- T = the task KVLingo map with trace tokens 1,024: MATH rc-cdb7968ee8e1, BCB rc-3301dd41ada8.
+- FT = full fine-tuning of the 1.7B with builder 1's standardised recipe:
+  - lr fixed from the DevEval repo-CV (F-KD 5e-6, F1 1e-5), eff. batch 16, 3 epochs;
+  - the epoch is chosen on the bench's val split by the task metric at k = 2;
+  - training ids = the map's train ids; F-KD trains on the 8B's finished responses only.
+- Scorer keys: `math500-score-v1+env-9899c2d7a885`, `bcb-score-v1+env-31ee2bc7f098` (one uniform BCB pass after the
+  worker change).
+- T's metadata: `distill_trace_tokens` 1,024; the traces are the seed-0 first-pass (4,096-budget) 8B responses
+  (`math500_task_train/native/8B/full-5c7f10935a.jsonl`; mean 587 trace tokens used).
+
+**Targets.**
+- MATH 8B seed-0 train responses: 32 / 1,280 out of budget and 9 looped at the first pass; after the retry 14 looped,
+  0 out of budget.
+  - T keeps the 32 truncated first-pass rows and drops the looped ones.
+  - F-KD trains on 1,266 / 1,280 finished responses; F1 on all 1,280 gold solutions.
+- BCB: 563 / 564 train and 62 / 62 val responses finished; 1 looped. F-KD trains on 563 / 564, F1 on all 564 gold
+  functions.
+
+**Val selection** (k = 2):
+
+| bench | config | ep1 | ep2 | ep3 | selected |
+|---|---|---|---|---|---|
+| MATH (100 problems) | F-KD | .680 | .705 | **.755** | ep3 |
+| MATH (100 problems) | F1 (gold) | **.325** | .305 | .320 | ep1 |
+| BCB (62 items) | F-KD | .347 | **.371** | .306 | ep2 |
+| BCB (62 items) | F1 (gold) | .315 | .363 | **.371** | ep3 |
+
+### MATH-500 (500 problems; math_verify of the last box)
+
+| arm | k | accuracy [95% CI] | − A | − T [95% CI] | gap closed | mean gen tokens |
+|---|---|---|---|---|---|---|
+| A, 1.7B | 4 | .721 [.686, .754] | — | −.082 [−.108, −.057] | — | 818 |
+| B, 8B | 4 | .843 [.816, .870] | +.122 [+.098, +.147] | +.040 [+.020, +.060] | 100% | 844 |
+| **T**, task map (T 1,024) | 4 | **.803 [.772, .832]** | +.082 [+.057, +.108] | — | **67% [51%, 83%]** | 844 |
+| T trace 4,096 (side contrast) | 4 | .798 [.768, .827] | +.077 | −.004 [−.021, +.011] (tie) | 64% | 840 |
+| **F-KD** ep3 (val-selected) | 4 | **.735 [.702, .766]** | +.013 [−.005, +.033] | **−.069 [−.093, −.043]** | 11% | 948 |
+| **F1** gold ep1 (val-selected) | 4 | **.293 [.263, .325]** | −.427 | **−.509 [−.544, −.475]** | — | 252 |
+
+- Seed 0, the plot sample: A .712, B .842, 4B native .852, Bq .002, T .794, F-KD .724, F1 .326. G2n8 (Why session)
+  .816.
+- Pre-registered verdicts: F-KD − T and F1 − T both have CI < 0, so **transfer is better**.
+- **Why F1 collapses.** The hendrycks gold solutions are terse: mean 225 tokens per target (median 156), against
+  about 830 for the 8B's responses. F1 learns that style: 252 generated tokens per answer, against 818–948 for the
+  other arms. With much less step-by-step work it falls from .721 to .293 (seed 0 .326). It also misses the box more
+  often (86 no-box answers out of 2,000, against 0–2 for the other arms). On held-out gold text its CE drops 2.12 → .67,
+  so it did learn the targets; the collapse is a style effect, not a training failure. BCB gold targets are whole
+  reference functions (mean 417 tokens); F1 there writes shorter code (398 vs 502–548 tokens) and ties A.
+- **Mechanism.** Val KL(8B ‖ model) over the first 1,024 tokens of the 8B's val responses (98 items, `kvt.sft_small
+  eval-loss`; T = its early-stopping best on the same val responses, .0146):
+
+  | model | KL |
+  |---|---|
+  | base 1.7B | .111 |
+  | F-KD ep1 / 2 / 3 | .069 / .071 / .074 |
+  | F1 | .373 |
+
+  **R = .074 / .0146 = 5.1×** (DevEval 2.9×, QMSum 1.17×).
+
+**Outcome counts** (k = 4, 2,000 samples per arm):
+
+| arm | first-pass out of budget (retried) | looped after retry | out of budget after retry | no box |
+|---|---|---|---|---|
+| A | 34 | 15 | 0 | 0 |
+| B | 46 | 16 | 6 | 0 |
+| T | 61 | 26 | 2 | 0 |
+| T trace 4,096 | 66 | 35 | 2 | 0 |
+| F-KD | 89 | 45 | 5 | 2 |
+| F1 | 30 | 62 | 5 | 86 |
+
+### BigCodeBench (500 tasks / 96 library groups; the benchmark's unit tests)
+
+| arm | k | pass@1 [95% CI] | − A | − T [95% CI] | gap closed | mean gen tokens | TimeOut |
+|---|---|---|---|---|---|---|---|
+| A, 1.7B | 4 | .305 [.265, .344] | — | −.141 [−.177, −.104] | — | 548 | .35% |
+| B, 8B | 4 | .496 [.447, .541] | +.191 [+.153, +.227] | +.050 [+.027, +.074] | 100% | 515 | 0 |
+| **T**, task map (T 1,024) | 4 | **.446 [.399, .489]** | +.141 [+.104, +.177] | — | **74% [62%, 85%]** | 541 | .20% |
+| T trace 4,096 (side contrast) | 4 | .453 [.407, .494] | +.147 | +.006 [−.011, +.022] (tie) | 77% | 520 | .10% |
+| **F-KD** ep2 (val-selected) | 4 | **.305 [.261, .346]** | −.001 [−.027, +.024] | **−.141 [−.184, −.099]** | 0% | 502 | .50% |
+| **F1** gold ep3 (val-selected) | 4 | **.285 [.246, .328]** | −.020 [−.048, +.014] | **−.161 [−.202, −.115]** | −10% | 398 | .20% |
+
+- Seed 0: A .308, B .492, 4B native .438, Bq .002, T .464, F-KD .336, F1 .292. G2n8 (Why session; rescored under the
+  current key in the local mirror) .460.
+- Pre-registered verdicts: both FT arms have CI < 0 vs T, so **transfer is better**.
+- **Mechanism.** Val KL(8B ‖ model), first 1,024 tokens, 62 items:
+
+  | model | KL |
+  |---|---|
+  | base | .256 |
+  | F-KD ep1 / 2 / 3 | .112 / .111 / .115 |
+  | F1 | .302 |
+  | T (early-stopping best) | .0336 |
+
+  **R = .111 / .0336 = 3.3×.**
+- Outcome counts (k = 4, 2,000 samples per arm): out of budget after retry 0 for every arm; looped A 6, B 4, T 23,
+  T trace 4,096 21, F-KD 11, F1 8; no `no_code` replies.
+- The eval excludes the big-library groups (sklearn, scipy, seaborn and the core-matplotlib group are train-only), so it
+  measures unseen, rarer libraries plus core-stack / stdlib tasks. As on DevEval, FT does not move unseen-group
+  performance off the 1.7B, while T keeps three quarters of the 8B's gain.
+
+### Reading (builder 2 benches)
+
+- Both new long-generation benches behave like DevEval, not QMSum.
+- T closes 67% (MATH) and 74% (BCB) of the 1.7B→8B gap.
+- Every FT arm is clearly below T: F-KD −.069 / −.141; gold F1 is worse still.
+- The KL ratio R (5.1×, 3.3×) sits with DevEval (2.9×), far from QMSum (1.17×). The map gets much closer to the 8B than
+  fine-tuning can, and that is where transfer wins.
+- Trace length 4,096 vs 1,024 is a tie on both benches.
+
+**Caveats.**
+- One training seed per arm. The FT lr was transferred from DevEval, not tuned per bench.
+- MATH train/test are public and likely seen in pretraining. The contamination probe found 2 / 50 (1.7B) and 0 / 50
+  (8B) verbatim continuations, both formula patterns.
+- BCB val is mostly stdlib-only (55 / 62), unlike the eval mix.
+- The 4B native is close to or above T (MATH .852, BCB .438 at seed 0; latency not measured).
+- BCB runs as root in our harness: 14 / 1,140 references fail and are excluded.
