@@ -156,7 +156,7 @@ def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
           + (f"; {' and '.join(names([b]) for b in extra)} maps refit at 1,024" if extra else "") + ".")
     import textwrap
 
-    return "\n".join(textwrap.fill(x, width=230) for x in (l1, l2, l3, l4))
+    return "\n".join(textwrap.fill(x, width=330) for x in (l1, l2, l3, l4))
 
 
 V2B_COLOR = "#145a14"  # second generic v2 bar: solid, darker green than KVLingo's #2ca02c
@@ -848,7 +848,7 @@ def main(argv: list[str] | None = None) -> int:
         print("[plot] FT caption:\n" + cap)
         fig.text(0.43, y_cap + 0.007, cap, ha="center", va="top",
                  fontsize=9.5, color="#333333", linespacing=1.4)
-        y_cap -= 0.0135 * (cap.count("\n") + 1) + 0.011
+        y_cap -= 0.0215 * (cap.count("\n") + 1) + 0.006
     fig.text(0.995, 0.995, "translucent = task specific, solid = generic\n"
              "green background = short output, red background = long output",
              ha="right", va="top", fontsize=13, fontweight="bold", linespacing=1.5,
