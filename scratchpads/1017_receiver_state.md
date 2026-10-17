@@ -33,6 +33,17 @@ critic each round (nu 12/16, longer stage 2, more stage-1 data); (4) if time: 4B
 - 20:51 queues: GPU0 remaining natives (14B all rest evals, 32B think extensions with explicit --batch 17/18/11 = the
   existing result keys, 32B math500 / bcb); GPU1 fit_4B; GPU2 fit_14B; GPU3 gen_32B -> fit_32B.
 - Builders: MATH-500 / BCB scorer envs (keys must match the plot's); plot_1013_p1 --receiver option.
+- 21:04 fit_4B done (stop 80, best .1396 @ 60); 21:54 fit_14B done (stop 195, best .0998 @ 175; 1st attempt crashed
+  on a mid-run pull -> NEVER pull on the pod while fits run; .rs1017/push.sh pulls only with PULL=1);
+  22:51 fit_32B done (stop 165, best .1122 @ 145). Maps in /root/rs/mappers/1.7B-to-<M>/.
+- 22:53 plots/1013_p1_accuracy_4B.png final (local + /workspace/lambda_OT/kvt/plots/). 14B / 32B evals running.
+- Scorers: MATH-500 /root/b2/mvenv, BCB /root/bcb (keys identical to the plot's; /root/rs/score_gen.sh; BCB scoring
+  creates /nonexistent_path = the old pods' state, item 536). /root/rs/autoscore.sh loop (CPU) scores / judges every
+  quiet generation file every 5 min (touch /root/rs/q/STOPSCORE to stop).
+- Queued after the 32B map evals: fit_4Bsrc_14B (GPU0), fit_4Bsrc_32B (GPU1) = `kvt learn --prefill 4B --decode M`.
+- Tables: `tools/receiver_sweep_table.py --models 1.7B 4B 8B 14B 32B --map 4B=rc-8660e1807241 --map
+  "8B=rc-8660e1807241|file:G2n8sup1k" --map 14B=rc-8660e1807241 --map 32B=rc-8660e1807241 [--rest]`.
+  Plots: `tools/plot_1013_p1.py --receiver <M> --out /root/rs/plots/1013_p1_accuracy_<M>.png`.
 - After each fit: KL curve + map shape, `bash /root/rs/map_eval_jobs.sh <M> <gpu> smoke`, check, then `core`, then `rest`.
 
 ## Resume
