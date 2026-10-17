@@ -5,13 +5,13 @@ Owner: hog (staging) → vole (fit/eval/verdict). Branch `round4-g2n8`. Host **n
 champion r64+anc1024 = .767/.713, capacity saturated at r64), `results/round3-20261016/ROUND3-WA2.md`.
 Dominance bar: **pooled > .794 vs 32B native** (TTFT class 5805 ms).
 
-## VERDICT: NO DOMINANCE. G2n8 rank16 is a large REGRESSION on the 14B line.
+## VERDICT: NO DOMINANCE on either rank. r64 (coordinator-authorized) confirms the capacity
+diagnosis and ties the old champion's pooled with far better LongHealth/bamboo, but stays below
+the .77 n=300 trigger.
 
-Best deployable arm (m1024+sink1) pools Q+CNLI **.587** — far below the .77 n=300 trigger, below
-the OLD 14B champion (.767/.713 = pooled .740), and below the 7B G2n8 arm (.767) from a SMALLER
-source. The r64 variant was NOT fired (brief: only if rank16 lands close; it did not — see below
-for why r64 is nonetheless the obvious next probe if the integrator re-opens this line). No n=300,
-no dominance test vs 32B native.
+rank16 best arm (m1024+sink1) pools Q+CNLI **.587**; the authorized r64 one-knob run lifts it to
+**.740** (+.153 from rank alone). .740 < .77 trigger → no n=300, no dominance test vs 32B native
+(bar .794 out of reach).
 
 ## Staging corrections (vs hog's commit 31775890)
 
@@ -30,7 +30,7 @@ no dominance test vs 32B native.
 | file | run_hash | calib_key | store_tag | knobs |
 |---|---|---|---|---|
 | `sweeps/1018_g2n8_14b.json` | `83a7699e5f5d` | `012b909f3be4` | `g2n8-14b-67ebbd70` | G2n8 verbatim + declared port knobs (ν8, generic-mix base, selfstudy-q25 stage-2 next/natural cont2048, rank 16, early-stop cap 640 p4, lr 3e-4 constant, seed 0) |
-| `sweeps/1018_g2n8_14b_r64.json` | `2f2679dbc092` | `a13db8cba6d5` | `g2n8-14b-569063f4` | ONLY `learned.rank` 16→64 — **not run** |
+| `sweeps/1018_g2n8_14b_r64.json` | `2f2679dbc092` | `a13db8cba6d5` | `g2n8-14b-569063f4` | ONLY `learned.rank` 16→64 — run under coordinator authorization after rank16's verdict |
 
 ## Fit (2026-10-17, nipun; 72B cuda:0-2, 14B cuda:3, stage-1 CPU)
 
@@ -65,13 +65,34 @@ no dominance test vs 32B native.
    even though it improved the 3B and 7B lines. Consistent with round-2's capacity finding: the
    14B→72B map was saturated at r64 on the old recipe — rank16 is the recipe's weak point for this
    (largest, 48-layer) source. The 7B arm beating the 14B arm (.767 vs .587 pooled) with the same
-   recipe is the smoking gun: this is NOT a data/corpus failure, it is a capacity failure at the
-   mapping layer. **If this line re-opens, r64 (`sweeps/1018_g2n8_14b_r64.json`, staged and
-   final-keyed) is the single declared knob to fire**; skipped here per the brief's gating (rank16
-   landed nowhere near .794).
+   recipe was the smoking gun — **confirmed by the r64 run below**.
 3. LongHealth .553 (vs old universal-collapse .550 at m0-class arms): barely moved, unlike 7B
    (.727) — at this accuracy level it reads as the same capacity ceiling, not coverage.
    bamboo .810 ≈ the other lines (n=84, mostly format-robust).
+
+## r64 one-knob run (coordinator-authorized 05:07Z; fit 05:26–06:39Z, stage-1 reused)
+
+- Stage-2 only (base cache hot): 94.4M params, 39.5 s/step, gpu_peak 42.7 GiB. Base KL 1.4206 →
+  EARLY STOP 95/640, best **KL 0.1236 @ step 75**. Digest `e277c0ff6cfb`.
+- **Heldout KL inverts again: r64's 0.1236 is WORSE than rank16's 0.1009, yet evals are +.15
+  pooled.** Two data points on one line: heldout selfstudy KL must not be used for arm selection.
+
+| arm (A→B, n=150; bamboo n=84) | QuALITY | CNLI | pooled(Q,C) | LongHealth | bamboo |
+|---|---|---|---|---|---|
+| bare m=1024 (doc point) | .267 | .260 | .263 | — | — |
+| m=0+sink1 | .740 | .653 | .697 | **.753** | .821 |
+| **m=1024+sink1** | **.760** | **.720** | **.740** | .733 | .821 |
+
+- **Capacity hypothesis CONFIRMED**: +.153 pooled from the single rank knob; round-2's "14B is
+  capacity-starved below r64" transfers to the G2n8 recipe.
+- **LongHealth RECOVERED on this line too**: .553 → .733/.753 (vs round-3 collapse ≈.55 and
+  source-native .860). PLAN secondary criterion (coverage) holds on all three lines once capacity
+  suffices. bamboo .821 = source-native .821.
+- Pooled .740 exactly ties the OLD champion's pooled (.767/.713) with different composition
+  (Q −.007, CNLI +.007) and much better LongHealth/bamboo — but misses the .77 trigger, so no
+  n=300/dominance per the authorization conditions. The .794 bar is out of reach at n=150 CIs.
+- TTFT r64 @32k: m0 3,793 / m1024 4,693 ms (raw/14b/r64/ttft_g2n8_14b_r64.json) — identical to
+  rank16 (map cost is ridge-path-dominated, not rank-dominated); headroom vs the 5805 class stands.
 
 ## TTFT @32k (ttft_bench.py, 10 reps p50, nipun cuda:3 idle; raw/14b/ttft_g2n8_14b.json)
 
@@ -87,10 +108,12 @@ on the accuracy axis.
 
 ## Deliverables
 
-- raw: `raw/14b/anchor-*.json` (12 cells), `raw/14b/ttft_g2n8_14b.json`.
-- Mapper: nipun `~/kvt/mappers/q25-14B-to-q25-72B/mapper-k8-l0.01-s16-std0-012b909f3be4-ridge_distill.safetensors`
-  (digest `c186ff46e96b…`), store_tag `g2n8-14b-67ebbd70`.
-- Fit/eval logs: nipun `~/r4logs/` (fit-14b-1018_g2n8_14b.log, eval-14b-r16*, ttft-14b.log).
+- raw: `raw/14b/anchor-*.json` (12 rank16 cells), `raw/14b/r64/anchor-*.json` (10 r64 cells),
+  `raw/14b/ttft_g2n8_14b.json`, `raw/14b/r64/ttft_g2n8_14b_r64.json`.
+- Mappers: nipun `~/kvt/mappers/q25-14B-to-q25-72B/` — rank16 `…012b909f3be4…` (digest
+  `c186ff46e96b`), r64 `…a13db8cba6d5…` (digest `e277c0ff6cfb`); store_tags `g2n8-14b-67ebbd70`
+  / `g2n8-14b-569063f4`.
+- Fit/eval logs: nipun `~/r4logs/`.
 
 ---
 
