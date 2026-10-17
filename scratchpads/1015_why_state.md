@@ -15,27 +15,24 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-17 00:30 UTC; builder resumed after a restart; user away until ~05:00)
-- CANONICAL = G2n8 (ν 8). G2n8-sup1k (rc-8660e1807241, §10.11) ties it on DevEval / ZebraLogic; long-val is better.
-- **Plan after the critic** (`scratchpads/1017_critic_round.md`, adopted by main 00:30; pre-registered in §10.13):
-  - diagnostics done (§10.14);
-  - H1 SKIPPED (precondition (a) failed; job line kept in `/root/r4/H1_held.txt`);
-  - LOGO-KK on GPU1 after the q38 readouts (a builder fork makes the corpus, store, fresh K&K / FLD readout set and
-    queue lines);
-  - H2 retargeted to LongHealth / BAMBOO / QuALITY-think on GPU0 after the plot suite.
-- **GPU0:** queueA `/root/allplot/queueA.txt` (worker `/root/allplot/worker_ap.sh 0`, STOP `/root/allplot/STOPA`).
-  - sup1k plot items ap_sup1k_* run first, then `H2_sup1kthink` = `/root/r4/h2_pipeline.sh` (generate 828 flipped rows →
-    compose → smoke → fit rc-a01eac11d7e6 → long-val → lhthink 200 / bamthink 84 / qthink 500 → px / gendrift).
-  - `/root/allplot/post_sup1k.sh` (PID 591200, log post_sup1k.log) waits for ap_sup1k_qmsum → QMSum judge, then for
-    ap_sup1k_bcb → BCB score (key bcb-score-v1+env-31ee2bc7f098) → touches POST_SUP1K_DONE.
-  - Then, BY HAND: pull lily on the pod (needs ssh -A), `bash /root/allplot/run_plot2.sh plots/1013_p1_accuracy.png
-    <table> <json>` (+ a copy as _2generic), copy to /workspace v2_sup1k + plots.
-- **GPU1:** queue3 (worker3 1). G2n8-q38 fit done 00:23 (early stop 115, best .1009 @95 on its own Qwen3.8 targets);
-  px_G2n8q38 (TF, long-val, 8k drift, gendrift) started 00:24. Full ZebraLogic 474 + DevEval 500 if long-val is
-  within 2 SE of G2n8. Verdict → §10.9.
-- G2n8 BCB re-scored under bcb-score-v1+env-31ee2bc7f098: 229 / 500 = .458 (unchanged). sup1k DevEval v2-clean 168 / 500.
-- Stale watcher `/root/r4/teacher_q38_nocap.sh` (PID 508511): leave it (main raised it with the user).
-- API: q38 total $36.73.
+## Running / done / next (2026-10-17 01:30 UTC; builder resumed after a restart; user away until ~05:00)
+- **DONE:**
+  - §10.13 (critic plan, pre-registered) and §10.14 (round-5 diagnostics; H1 SKIPPED, job held in `/root/r4/H1_held.txt`).
+  - §10.9 q38 verdict: long-val +.0042 ± .0009, i.e. 8B-authored supervision matters. Full evals not run, per the rule.
+  - sup1k plot suite + QMSum judge + BCB (key env-31ee2bc7f098) + MATH-500 scoring.
+  - Plot with two generic bars: plots/1013_p1_accuracy{,_2generic}.png on the pod and in /workspace/lambda_OT/kvt/plots/.
+  - /workspace/lambda_OT/kvt/v2_sup1k/ (self-contained: sup1k + G2n8 outputs and store entries; a render from it
+    reproduces the table 18/18).
+  - 1016 §2: sup1k column, BCB footnote.
+  - Flags sent to main (`/root/allplot/run_plot_ws.sh` = the /workspace version).
+- **GPU0:** `H2_sup1kthink` = `/root/r4/h2_pipeline.sh` (log `/root/why_long/logs/H2_sup1kthink.log`): generate → compose
+  → smoke → fit rc-a01eac11d7e6 → long-val → lhthink 200 / bamthink 84 / qthink 500 → px / gendrift. ETA ~03:00.
+  - Analysis: `tools/pair_reason_arms.py <bench> <n> G2n8sup1kthink G2n8sup1k G2n8` (env3 + KVT_REASON_ROOT=
+    /dev/shm/why_long_store/reason). Rule: §10.13 (4).
+- **GPU1:** LOGO-KK (rc-b89bb9b43999; scripts `/root/r4/nokk/`). ref_parent done 01:17, then nokk_fit (running) →
+  nokk_px (child trajectories, gdpair child − parent, long-val) → nokk_floor. Paired table at
+  `/root/why_long/round3/gendrift/gdkk/gdpair.G2n8nokk-G2n8.md`. Rule: §10.13 (2). ETA ~02:45.
+- Stale watcher `/root/r4/teacher_q38_nocap.sh` (PID 508511): leave it (main raised it with the user). API: q38 $36.73.
 - At the end: short summary at the top of §10 (sup1k vs G2n8 on all evals, q38 verdict, LOGO-KK / H2, recommended map).
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
