@@ -453,6 +453,23 @@ On meeting summarisation (QMSum), the answer is no:
 - the standardised KD-fine-tuned 1.7B beats transfer (+.026 [+.010, +.043]; the first run with the old lr: +.019, a tie);
 - the map gets only 1.26× closer to the 8B than the fine-tune (held-out KL), against 3.08× on DevEval.
 
+Across the other eight benches (2026-10-16, the standardised recipes; details in the MATH-500 / BigCodeBench and
+thinking-on sections):
+- generation, k = 4: MATH-500 and BigCodeBench behave like DevEval: every FT arm is clearly below T (F-KD −.069 /
+  −.141), T closes 67% / 74% of the gap;
+- thinking-on QA, seed 0: T beats F-KD clearly on ZebraLogic (+.095), QuALITY (+.066) and BAMBOO (+.083); they tie on
+  ContractNLI, LongHealth and LongBench v2; FT is never clearly ahead of T on a thinking-on bench;
+- QMSum stays the one bench where the KD-fine-tuned 1.7B beats transfer.
+- The held-out KL ratio R predicts the extremes (R >= 2.5 → T wins on 4 of 5 benches; R <= 1.5 → no T edge) but does not
+  rank the benches (Spearman ρ = .44, p = .10).
+
+**Tally over all 10 benches (transfer T vs the standardised fine-tuned 1.7B):** transfer clearly better on 6 (DevEval,
+MATH-500, BigCodeBench, ZebraLogic, QuALITY, BAMBOO), ties on 3 (ContractNLI, LongHealth, LongBench v2), FT better on 1
+(QMSum). The generation benches are at k = 4 samples, the thinking-on benches at k = 1 (seed 0), so their ties are wide.
+
+**Scope.** The 4B native is at or above T on several benches (seed 0: MATH-500 .852, DevEval .356, QMSum .380), and
+latency was not measured. The claim is therefore "transfer vs a fine-tuned 1.7B", not "transfer vs every alternative".
+
 So transfer pays off where the decoder needs capability that cannot be fine-tuned into the small model from the
 available task data, and the map can deliver the 8B's cache faithfully. Two things are not shown here:
 - latency, which was parked;
@@ -789,3 +806,97 @@ earlier used the 4,096 map.
 - BCB val is mostly stdlib-only (55 / 62), unlike the eval mix.
 - The 4B native is close to or above T (MATH .852, BCB .438 at seed 0; latency not measured).
 - BCB runs as root in our harness: 14 / 1,140 references fail and are excluded.
+
+## Thinking-on benches: A + FT distill-8B (builder 1)
+
+### Pre-registration (fixed before any thinking-on FT result was read)
+
+- **Arm.** F-KD only (the "pink" bar): full FT of the 1.7B, CE + full-vocab KL(8B ‖ 1.7B) weight 1, on the 8B's own
+  FINISHED thinking-on responses; no gold reasoning traces exist, so no F1 / purple bar (a big-model gold-trace arm was
+  dropped by the user).
+- **Recipe = the standardised one, unchanged**: lr 5e-6 from the DevEval repo-CV, AdamW wd .01, cosine, 5% warmup,
+  3 epochs (a checkpoint each), eff. batch 8 (< 500 items) / 16, micro-batch 1, no truncation, completion-only loss.
+  Long answers: CE / KL computed in 4,096-row blocks (checkpointed; the GPU check against the unchunked path matched to
+  1e-6); teacher = the 8B, its final hidden states memoised in host RAM (exact logits = lm_head of the stored rows).
+- **Targets.** The 8B's seed-0 responses at the eval protocol (thinking on, first pass 4,096, out-of-budget retry 8,192,
+  merged), generated fresh on the task's train + val items with the token ids saved (`KVT_REASON_SAVE_IDS=1`) and trained
+  on as generated, never re-tokenised. Not the map's traces: the maps train on the first 1,024 tokens of an earlier
+  seed-0 sample (sampling at 4,096 does not reproduce them: common prefix 8-105 tokens). Target files:
+  `reason/<bench>_task_{train,val}/targets/8b_think.jsonl` (+ the native result files with `gen_ids`).
+- **Train ids** = the map's train ids minus unfinished 8B responses (after the retry; out of budget or looped).
+- **Epoch.** On val (gold answer key, the student generating, seeds 1-2, k = 2; ties -> earlier) where val >= 50
+  items (ZebraLogic, QuALITY, ContractNLI). BAMBOO / LongHealth / LongBench v2: fixed E* = the modal val-selected epoch
+  over ZebraLogic, QuALITY, ContractNLI, DevEval-CV (F-KD) and QMSum (F-KD); ties -> earlier. OOB guard: if the selected
+  checkpoint's val out-of-budget rate exceeds the base 1.7B's + 10 points, it is reported as a failure mode (not re-picked).
+- **Eval.** The selected checkpoint generates ONE seed-0 sample on the full eval set at the group's budgets (the plot's
+  protocol, the same items as the group's A / B / T bars). Paired differences with cluster-bootstrap CIs (10,000 resamples;
+  clusters as in the 1013 analyses). k = 1: a CI containing 0 is a tie.
+- **Mechanism test (pre-registered by the coordinator).** R = val KL(8B ‖ F-KD selected) / val KL(8B ‖ T) on the same
+  first-1,024-token val trace rows T was trained / early-stopped on (`sft_small eval-loss --trace-tokens 1024`; T = its
+  card's `kl_selected`). Known before: DevEval 2.9, QMSum 1.17. Prediction: T − F-KD > 0 where R >= 2.5; tie or FT ahead
+  where R <= 1.5; positive rank correlation across benches.
+
+### Targets and selection
+
+| bench | train finished / items (map ids) | val finished | val pass (k = 2): ep1 / ep2 / ep3 (A) | epoch |
+|---|---|---|---|---|
+| ZebraLogic | 300 / 465 (**64.5%**: 165 out of budget at 8,192) | 36 / 52 | .654 / .673 / **.692** (.664) | 3 |
+| QuALITY | 1,280 / 1,280 | 99 / 99 | .657 / .702 / **.717** (.687) | 3 |
+| ContractNLI | 1,280 / 1,280 | 85 / 85 | .724 / **.747** / .741 (.594) | 2 |
+| LongHealth | 159 / 160 | 40 / 40 | (val 40 < 50) | E* = 3 |
+| BAMBOO | 66 / 67 (1 looped) | 7 / 7 | (val 7) | E* = 3 |
+| LongBench v2 | 12 / 13 (map: 15 minus 2 looped; 1 out of budget) | 4 / 4 | (val 4) | E* = 3 |
+
+- E* = 3 (votes: ZebraLogic 3, QuALITY 3, ContractNLI 2, DevEval-CV 3, QMSum 3).
+- OOB guard: ZebraLogic val out of budget .308 vs base .327; the others ≈ 0. No failure mode.
+- Every yield is above the 60% flag; ZebraLogic is the lowest (64.5%).
+- Two runs died on a full disk (QuALITY, LongBench v2) and ZebraLogic / ContractNLI were first selected at k = 1 and
+  their unselected weights deleted before the k = 2 rule arrived; all four were retrained from scratch (`*_s0b`) and
+  selected at k = 2. The k = 1 picks (ep3 / ep3) are not used.
+
+### Results (seed 0, the plot's sample; F-KD checkpoints `th_fkdf_<bench>_lr5e-06_s0[b]-ep<e>`)
+
+| bench | n (clusters) | A | B | T (task map) | **F-KD** | F-KD − T [95% CI] | T − A | F-KD − A | R |
+|---|---|---|---|---|---|---|---|---|---|
+| ZebraLogic | 200 (200) | .595 | .790 | .790 | .695 | **−.095 [−.155, −.030]** | +.195 | +.100 [+.035, +.165] | 7.06 |
+| QuALITY | 500 (50) | .638 | .838 | .720 | .654 | **−.066 [−.112, −.018]** | +.082 | +.016 | 2.16 |
+| ContractNLI | 500 (50) | .628 | .758 | .740 | .760 | +.020 [−.008, +.048] (tie) | +.112 | +.132 [+.090, +.172] | 2.64 |
+| LongHealth | 200 (10) | .775 | .870 | .780 | .785 | +.005 [−.050, +.055] (tie) | +.005 | +.010 | 1.89 |
+| BAMBOO | 84 (22) | .798 | .893 | .881 | .798 | **−.083 [−.148, −.023]** | +.083 | .000 | 1.74 |
+| LongBench v2 | 97 (96) | .206 | .454 | .330 | .237 | −.093 [−.198, +.010] (tie) | +.124 | +.031 | 1.40 |
+
+- Outcome counts of F-KD (correct / wrong / looped / out of budget after the retry): ZebraLogic 139 / 2 / 0 / 59 (A:
+  119 / 6 / 0 / 75); QuALITY 327 / 167 / 4 / 2; ContractNLI 380 / 120 / 0 / 0; LongHealth 157 / 37 / 5 / 1; BAMBOO
+  67 / 17 / 0 / 0; LongBench v2 23 / 70 / 3 / 1.
+- KL to the 8B on the val rows (base / F-KD / T): ZebraLogic .281 / .125 / .0177; QuALITY 1.056 / .502 / .233;
+  ContractNLI .809 / .234 / .0884; LongHealth .645 / .269 / .142; BAMBOO .785 / .328 / .188; LongBench v2 .841 / .491 / .351.
+- Transfer is clearly better on ZebraLogic, QuALITY and BAMBOO; F-KD ties T on ContractNLI and LongHealth (where it
+  gains +.132 over A on ContractNLI, the largest FT gain anywhere in 1015); LongBench v2 (12 train items) is a tie at k = 1.
+
+### Mechanism test across all 10 benches
+
+| bench | R | T − F-KD | k |
+|---|---|---|---|
+| ZebraLogic | 7.06 | +.095 | 1 |
+| MATH-500 | 5.1 | +.069 | 4 |
+| BigCodeBench | 3.3 | +.141 | 4 |
+| DevEval | 3.08 | +.049 | 4 |
+| ContractNLI | 2.64 | −.020 (tie) | 1 |
+| QuALITY | 2.16 | +.066 | 1 |
+| LongHealth | 1.89 | −.005 (tie) | 1 |
+| BAMBOO | 1.74 | +.083 | 1 |
+| LongBench v2 | 1.40 | +.093 (tie) | 1 |
+| QMSum | 1.26 | −.026 | 4 |
+
+- R >= 2.5 → T − F-KD > 0: holds on ZebraLogic, MATH-500, BigCodeBench, DevEval; **fails on ContractNLI** (tie).
+- R <= 1.5 → tie or FT ahead: holds (QMSum FT ahead; LongBench v2 tie).
+- Rank correlation: **Spearman ρ = .44, one-sided permutation p = .10 (n = 10): not significant.** The four k = 4
+  generation benches order perfectly enough (ρ = .80); the thinking-on benches alone do not (ρ = −.09): BAMBOO and
+  QuALITY show a clear T edge at R ≈ 2, ContractNLI none at R 2.6.
+- Reading: a large R goes with a transfer win in 4 of 5 cases, but R does not rank the benches. On thinking-on QA,
+  "the map gets much closer to the 8B than FT can" is not enough on its own to predict the size of transfer's edge.
+
+**Caveats (thinking-on).** One training seed; one eval sample (k = 1) per arm, so ties are wide; the lr is the DevEval
+CV pick, not tuned per bench; BAMBOO / LongHealth / LongBench v2 FT use a fixed epoch on tiny data (hatched in the plot);
+targets are the 8B's full responses while the maps saw only the first 1,024 trace tokens (by design: FT gets the
+strongest target available); ZebraLogic F-KD trains on the 64.5% of puzzles the 8B finishes.
