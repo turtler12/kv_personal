@@ -109,7 +109,7 @@ Paired differences (same items, same resamples; * = CI excludes 0):
 |---|---|---|---|---|---|
 | 4B | 72 × (8,192 → 1,024) | .4084 → .1396 (60) | early, step 80 | 10.7 | flat for 4 checks after step 60 |
 | 8B (1016) | 72 | — → .10 (≈115) | early | — | reused |
-| 14B | 80 | .3184 → … | running | 14.4 | |
+| 14B | 80 | .3184 → .0998 (175) | early, step 195 | 14.4 | |
 | 32B | 128 | … | running | 27 | peak 93 GiB allocated |
 
 Code note (declared): the 4B fit ran on the code before 4325b76 (another session's FUSION change: new fields, hashed
@@ -133,3 +133,24 @@ because a mid-run pull changed `kvt/reason.py`'s imports; it was re-run from the
   .59). The CIs overlap.
   - The map costs about as much as at 8B (map − M ≈ −.06 to −.13 on QuALITY / DevEval / QMSum).
   - The 4B's gap over 1.7B is smaller, so less of it is left after that cost.
+
+**1.7B → 14B (core 5):**
+
+| eval | 1.7B | map→14B | 14B | map − 1.7B | map − 14B | gap rec. 14B |
+|---|---|---|---|---|---|---|
+| QuALITY-off | .552 | .644 | .788 | +.092 [+.042, +.142]* | −.144* | .39 [.21, .54] |
+| LB2-off | .258 | .423 | .392 | +.165 [+.051, +.281]* | +.031 | 1.23 [.50, 3.6] |
+| ZebraLogic | .595 | .565 | .860 | −.030 [−.100, +.040] | −.295* | −.11 [−.46, .13] |
+| DevEval | .274 | .322 | .422 | +.048 [+.011, +.084]* | −.100* | .32 [.09, .52] |
+| QMSum | .322 | .348 | .414 | +.026 [+.004, +.047]* | −.066* | .29 [.05, .49] |
+
+### 2.3 Measured prefill cost (fused apply, `tools/receiver_maptime.py`, H200, synthetic ids, median of 10)
+
+All times are ms per 1k context tokens.
+
+| receiver | map params | tokens | 1.7B prefill | fused apply | receiver prefill | speedup (receiver / (1.7B + map)) |
+|---|---|---|---|---|---|---|
+| 4B | 0.60B | 1k | 18.2 | 5.0 | 27.0 | 1.16× |
+| 4B | 0.60B | 8k | 12.1 | 4.6 | 26.9 | 1.61× |
+| 14B | 0.67B | 1k | 16.0 | 5.5 | 59.0 | 2.74× |
+| 14B | 0.67B | 8k | 12.1 | 5.1 | 62.9 | 3.66× |
