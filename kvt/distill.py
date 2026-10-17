@@ -196,6 +196,10 @@ class DistillConfig:
     # so per doc mean(w) = 1 and the doc loss = sum(w KL) / sum(w). Tokens the teacher predicts without the prompt
     # (style, copied from the continuation) get ~eps. The held-out early-stopping KL uses the same weights.
     cw_eps: float | None = None
+    # 1017 round 2, FUSION-anchor (critic §2.4): training loss + anchor_alpha * KL(decode model native || student), the
+    # decode model's own next-token distribution over the whole doc (an extra no-grad forward per doc). 0 = off
+    # (historical). Held-out early stopping keeps the teacher KL alone.
+    anchor_alpha: float = 0.0
     # 1015 task-trace variants (data="traces"; kvt.runconfig.DistillStage): the answer text ("model" | "gold" |
     # "8b_filt") and the loss over it ("kl" to B native | "ce" through the mapped cache)
     trace_target: str = "model"
@@ -269,6 +273,9 @@ class DistillConfig:
                                         or self.loss_attn_out or self.loss_attn_map or self.loss_hidden
                                         or self.data == "traces"):
             raise ValueError("DistillConfig: cw_eps in [0, 1], exact final-logit KL only (no top-k / per-layer / traces)")
+        if self.anchor_alpha and (self.anchor_alpha < 0 or self.teacher_topk is not None or self.loss_attn_out
+                                  or self.loss_attn_map or self.loss_hidden or self.data == "traces"):
+            raise ValueError("DistillConfig: anchor_alpha >= 0, exact final-logit KL only")
         if self.adapter_skip and (self.adapter != "linear" or int(self.distill_rank) < 1 or self.adapter_skip < 0):
             raise ValueError("DistillConfig: adapter_skip needs the linear low-rank adapter (rank >= 1)")
 
@@ -883,6 +890,17 @@ class DocObjective:
         eps = float(self.cw_eps)
         return eps + (1.0 - eps) * d / d.mean().clamp_min(1e-8)
 
+    def _anchored(self, loss: Any, doc: list[int], di: int | None, cont_len: int, student_logits: Any,
+                  pure_kl: bool) -> Any:
+        """+ anchor_alpha * KL(decode model native over the whole doc || student) on training losses (cfg.anchor_alpha)."""
+        alpha = float(getattr(self.cfg, "anchor_alpha", 0.0) or 0.0)
+        if pure_kl or not alpha:
+            return loss
+        with self.torch.no_grad():
+            native = self.target_model(input_ids=self._ids(doc, di, 0, len(doc), self.tgt_dev), use_cache=False,
+                                       logits_to_keep=cont_len).logits[0, -cont_len:, :]
+        return loss + alpha * full_forward_kl(native.to(self.train_dev), student_logits)
+
     def _kl_weights(self, doc: list[int], di: int | None, cont_len: int, t_logits: Any, pure_kl: bool) -> Any:
         """The KL position weights: cw (when cfg.cw_eps is set: training AND held-out checks), else pos_weight
         (training only; kvt/reason_distill.py), else None."""
@@ -1029,7 +1047,7 @@ class DocObjective:
         teachers, unequal lengths or a single doc."""
         torch = self.torch
         if (len(docs) == 1 or self.per_layer or self.teacher is not None or len({len(d) for d in docs}) > 1
-                or self.cw_eps is not None
+                or self.cw_eps is not None or getattr(self.cfg, "anchor_alpha", 0.0)
                 or len({self.cont_of(di) for di in dis}) > 1):
             return [self.loss(d, di, pure_kl) for d, di in zip(docs, dis)]
         from .calibration import split_prefix_continuation
@@ -1132,7 +1150,8 @@ class DocObjective:
             kl = (full_reverse_kl(self.teacher_memo[di].to(train_dev), student_logits) if self.reverse and not pure_kl
                   else full_forward_kl(self.teacher_memo[di].to(train_dev), student_logits,
                                        self._kl_weights(doc, di, cont_len, self.teacher_memo[di], pure_kl)))
-            return kl if pure_kl else (cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev))
+            return kl if pure_kl else self._anchored(cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros(
+                (), device=train_dev), doc, di, cont_len, student_logits, pure_kl)
         if teacher is None or per_layer:  # teacher pass on the fly (exact KL and/or per-layer targets)
             full_doc = self._ids(doc, di, 0, len(doc), self.teacher_dev)
             if per_layer:
@@ -1158,6 +1177,7 @@ class DocObjective:
                     self.terms_log["layer"] = self.terms_log.get("layer", 0.0) + float(plc.loss(t_capt, s_capt))
                 return kl
             loss = cfg.loss_kl * kl if cfg.loss_kl > 0 else torch.zeros((), device=train_dev)
+            loss = self._anchored(loss, doc, di, cont_len, student_logits, pure_kl)
             if per_layer:
                 loss = loss + plc.loss(t_capt, s_capt)
             return loss
@@ -1620,6 +1640,8 @@ def distill_artifact(
                      "distill_continuation_source": cfg.continuation_source,
                      "distill_heldout_source": cfg.heldout_source, "distill_divergence": cfg.divergence,
                      "distill_kl_norm": "per-doc mean over its supervised tokens, then mean over docs"})
+    if cfg.anchor_alpha:
+        meta["distill_anchor_alpha"] = repr(float(cfg.anchor_alpha))
     if cfg.cw_eps is not None:
         meta.update({"distill_cw_eps": repr(float(cfg.cw_eps)),
                      "distill_cw_note": "per-token KL weight eps + (1-eps) d_t/mean(d), d_t = KL(T with prompt || T on "
@@ -1897,7 +1919,7 @@ def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *
     cd = dataclasses.asdict(cfg)
     for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0), ("trace_target", "model"), ("trace_loss", "kl"),  # added 10-15
                        ("adapter", "linear"), ("teacher", None), ("adapter_skip", 0),
-                       ("cw_eps", None)):  # teacher / skip / cw: added 10-17
+                       ("cw_eps", None), ("anchor_alpha", 0.0)):  # teacher / skip / cw / anchor: added 10-17
         if cd[k] == default:
             del cd[k]
     fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": cd,

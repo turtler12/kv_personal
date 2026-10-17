@@ -370,3 +370,41 @@ class TestContextWeightedKL(unittest.TestCase):
             hand = float(full_forward_kl(t, s, w))
             self.assertAlmostEqual(float(full_forward_kl(t, s)), plain, places=5)
         self.assertAlmostEqual(got_val, hand, places=5)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestAnchor(unittest.TestCase):
+    """DistillConfig.anchor_alpha (FUSION-anchor): training loss = teacher KL + alpha KL(decode native || student);
+    alpha = 0 is the plain loss; the held-out (pure_kl) value is the teacher KL alone."""
+
+    def test_anchor(self):
+        from kvt.distill import DistillConfig, DocObjective, full_forward_kl, init_trainable, prefix_cache
+        from test_distill_memory import VOCAB, _base, _model
+
+        torch.manual_seed(0)
+        src, tgt = _model(3, seed=1, hidden=48), _model(4, seed=2, hidden=64)
+        base = _base(3, 4, k=2, seed=3)
+        g = torch.Generator().manual_seed(4)
+        doc = torch.randint(0, VOCAB, (40,), generator=g).tolist()
+        vals = {}
+        for alpha in (0.0, 0.3):
+            cfg = DistillConfig(distill_rank=4, continuation_len=8, anchor_alpha=alpha)
+            torch.manual_seed(5)
+            _p, coefs, lora, means = init_trainable(base, cfg, torch.device("cpu"))
+            with torch.no_grad():
+                for _a, b in lora.values():
+                    b.normal_(0.0, 0.05)
+            obj = DocObjective(src, tgt, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+                               train_dev=torch.device("cpu"), rt_dtype=torch.float32, teacher_model=src)
+            with torch.no_grad():
+                vals[alpha] = (float(obj.loss(doc, 0)), float(obj.loss(doc, 0, pure_kl=True)))
+                split = len(doc) - 8
+                mapped = obj.map_cache(obj.source_layers(doc[:split], None), torch.arange(split))
+                pos = torch.arange(split, len(doc))
+                s = tgt(input_ids=torch.tensor([doc[split:]]), past_key_values=prefix_cache(mapped),
+                        cache_position=pos, position_ids=pos[None], use_cache=True).logits[0]
+                nat = tgt(input_ids=torch.tensor([doc])).logits[0, split:]
+                anchor = float(full_forward_kl(nat, s))
+        self.assertAlmostEqual(vals[0.0][0], vals[0.0][1], places=6)
+        self.assertAlmostEqual(vals[0.3][1], vals[0.0][1], places=6)
+        self.assertAlmostEqual(vals[0.3][0], vals[0.0][0] + 0.3 * anchor, places=5)
