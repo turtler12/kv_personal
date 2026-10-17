@@ -54,6 +54,10 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
 
 # Calibration corpus the ridge mapper is always trained on.
 # id_key matches the original config (configs/kv-transfer/*.yaml data.calibration.id_key).
+# 1017 big->small FUSION (kvt/fusion.py): "<big>&<small>" = a dual-prefill source (the big model's cache, then the small
+# model's own cache of the same prefix). resolve() gives the big model's pin (tokenizer / revision / source model id).
+DUAL: dict[str, tuple[str, str]] = {"8B&1.7B": ("8B", "1.7B")}
+
 FINEWEB = DatasetPin(
     dataset_id="HuggingFaceFW/fineweb-edu",
     name="sample-10BT",
@@ -84,6 +88,8 @@ def available() -> list[str]:
 
 
 def resolve(name: str) -> PinnedCheckpoint:
+    if name in DUAL:
+        return REGISTRY[DUAL[name][0]]
     try:
         return REGISTRY[name]
     except KeyError:
@@ -126,6 +132,12 @@ def load_model(
     """Load a registered model pinned to one GPU, or GPU+CPU-offloaded if it has a
     ``KVT_MAX_GPU_GB`` budget."""
 
+    if name in DUAL:  # dual-prefill source (kvt/fusion.py)
+        from .fusion import DualPrefillModel
+
+        big, small = (load_model(n, device=device, dtype=dtype, local_files_only=local_files_only) for n in DUAL[name])
+        return LoadedCheckpoint(spec=big.spec, tokenizer=big.tokenizer,
+                                model=DualPrefillModel(big.model, small.model).eval(), config=big.config)
     budget = gpu_budget_gb(name)
     if budget is None:
         return load_pinned_checkpoint(

@@ -186,6 +186,9 @@ class DistillConfig:
     # the mapped cache. Qwen3 models share one tokenizer / vocab, so the logits align (checked at load). Exact-KL
     # objective only: no teacher_topk, no per-layer terms, no student rollouts, no task traces.
     teacher: str | None = None
+    # 1017 FUSION (tools/fusion_1017.py): the low-rank correction reads only input features [adapter_skip:] (rows
+    # [:adapter_skip] of A are zero and stay zero: their gradient is masked). 0 = every feature (historical).
+    adapter_skip: int = 0
     # 1015 task-trace variants (data="traces"; kvt.runconfig.DistillStage): the answer text ("model" | "gold" |
     # "8b_filt") and the loss over it ("kl" to B native | "ce" through the mapped cache)
     trace_target: str = "model"
@@ -254,6 +257,9 @@ class DistillConfig:
                 or self.heldout_source != "same"):
             raise ValueError("DistillConfig: teacher (a model other than the decode model) supports the exact final-logit "
                              "KL only: no teacher_topk, no per-layer loss terms, no data='traces', no student rollouts")
+
+        if self.adapter_skip and (self.adapter != "linear" or int(self.distill_rank) < 1 or self.adapter_skip < 0):
+            raise ValueError("DistillConfig: adapter_skip needs the linear low-rank adapter (rank >= 1)")
 
         if self.prefix_mix:
             if any(int(p) < 1 for p in self.prefix_mix):
@@ -614,6 +620,11 @@ def init_trainable(base: TransferMapArtifact, cfg: DistillConfig, train_dev: Any
                 in_f, out_f = int(coef.shape[0]), int(coef.shape[1])
                 a = (torch.randn(in_f, rank, device=train_dev) * cfg.distill_init_std).requires_grad_(True)
                 b = torch.zeros(rank, out_f, device=train_dev).requires_grad_(True)
+                skip = int(getattr(cfg, "adapter_skip", 0) or 0)
+                if skip:  # FUSION: the correction ignores the first `skip` input features (A rows zero, frozen)
+                    with torch.no_grad():
+                        a[:skip].zero_()
+                    a.register_hook(lambda g, s=skip: torch.cat([torch.zeros_like(g[:s]), g[s:]]))
                 if getattr(cfg, "adapter", "linear") == "mlp":  # (U, b1, V): same U init draw as the linear A
                     b1 = torch.zeros(rank, device=train_dev).requires_grad_(True)
                     lora[(li, kind)] = (a, b1, b)
@@ -1834,7 +1845,7 @@ def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *
 
     cd = dataclasses.asdict(cfg)
     for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0), ("trace_target", "model"), ("trace_loss", "kl"),  # added 10-15
-                       ("adapter", "linear"), ("teacher", None)):  # teacher: added 10-17
+                       ("adapter", "linear"), ("teacher", None), ("adapter_skip", 0)):  # teacher / skip: added 10-17
         if cd[k] == default:
             del cd[k]
     fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": cd,

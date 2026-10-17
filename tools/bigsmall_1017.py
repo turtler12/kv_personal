@@ -20,11 +20,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
-def build(parent: dict) -> tuple[object, object]:
+def build(parent: dict, rank: int | None = None) -> tuple[object, object]:
+    """(parent, new): new = parent with learned.teacher = "8B" (unless already set) and, with ``rank``, learned.rank
+    (round-2 arm b: the parent is then the big->small pilot and rank is the one knob)."""
     from kvt.runconfig import RunConfig
 
     rc = RunConfig.from_dict(parent)
-    new = dataclasses.replace(rc, learned=dataclasses.replace(rc.learned, teacher="8B"), store_tag=None)
+    kw = {"teacher": "8B"} if rank is None else {"rank": rank}
+    new = dataclasses.replace(rc, learned=dataclasses.replace(rc.learned, **kw), store_tag=None)
     return rc, new
 
 
@@ -32,9 +35,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--parent", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--rank", type=int, default=None, help="round 2 (b): parent = the pilot, change learned.rank only")
     a = ap.parse_args(argv)
     parent = json.loads(Path(a.parent).read_text())
-    rc, new = build(parent)
+    rc, new = build(parent, a.rank)
     d0, d1 = rc.to_dict(), new.to_dict()
     print(f"parent rc-{rc.run_hash()}: {rc.slug()}\nnew    rc-{new.run_hash()}: {new.slug()}\n")
     print("HELD FIXED (identical to the parent):")
@@ -50,14 +54,15 @@ def main(argv: list[str] | None = None) -> int:
         for k in sorted(set(d0[sect]) | set(d1[sect])):
             if d0[sect].get(k) != d1[sect].get(k):
                 print(f"  {sect}.{k}: {d0[sect].get(k)!r} -> {d1[sect].get(k)!r}")
-    print("  pair (kvt learn --prefill/--decode, not a config field): 1.7B -> 8B  =>  8B -> 1.7B (store dir 8B-to-1.7B)")
+    if a.rank is None:
+        print("  pair (kvt learn --prefill/--decode, not a config field): 1.7B -> 8B  =>  8B -> 1.7B (store dir 8B-to-1.7B)")
     print("  store_tag (derived from the learned stage): "
           f"{d0['store_tag']} -> {d1['store_tag']}")
     print("DECLARED COUPLINGS forced by the direction: stage-1 source/target layer counts (8B 36 -> 1.7B 28 layers, "
           "c(t) = t*35/27, 8 nearest source layers); the docs are tokenized by the 8B tokenizer (identical to the "
           "1.7B's); the student (decode) is the 1.7B, so the map's output space is the 1.7B's KV (28 x 8 x 128).")
     assert [k for k in set(d0["learned"]) | set(d1["learned"]) if d0["learned"].get(k) != d1["learned"].get(k)] \
-        == ["teacher"]
+        == (["teacher"] if a.rank is None else ["rank"])
     assert d0["base"] == d1["base"]
     Path(a.out).write_text(json.dumps(d1, indent=1, sort_keys=True))
     print(f"\nwrote {a.out}")

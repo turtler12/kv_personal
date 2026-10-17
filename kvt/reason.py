@@ -428,6 +428,11 @@ def native_results_path(bench: str, model: str, nsettings: dict[str, Any]) -> Pa
 MODEL_BYTES = {"0.6B": 1.5e9, "1.7B": 4.1e9, "4B": 8.1e9, "8B": 16.4e9, "14B": 29.6e9, "32B": 65.6e9}
 KV_BYTES_PER_TOKEN = {"0.6B": 114688, "1.7B": 114688, "4B": 147456, "8B": 147456, "14B": 163840, "32B": 262144}
 AUTO_BATCH_MAX = 32
+from .registry import DUAL as _DUAL  # noqa: E402
+
+for _dual, (_big, _small) in _DUAL.items():  # kvt/fusion.py dual-prefill sources
+    MODEL_BYTES[_dual] = MODEL_BYTES[_big] + MODEL_BYTES[_small]
+    KV_BYTES_PER_TOKEN[_dual] = KV_BYTES_PER_TOKEN[_big] + KV_BYTES_PER_TOKEN[_small]
 
 
 def auto_batch(gen: str, prefill: str | None, *, pad_to: int, max_new: int, gpu_bytes: float) -> int:

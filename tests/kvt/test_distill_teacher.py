@@ -202,3 +202,77 @@ class TestSelfControlIdentityBase(unittest.TestCase):
         with torch.no_grad():
             kl = float(obj.loss(doc, 0, pure_kl=True))
         self.assertLess(kl, 1e-6)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestFusion(unittest.TestCase):
+    """kvt/fusion.py + DistillConfig.adapter_skip (tools/fusion_1017.py): the dual source cache is [big ; small] exactly,
+    the fusion base reproduces the small model's native logits, and the correction never reads the own block."""
+
+    def _models(self):
+        from test_distill_memory import _model
+
+        return _model(3, seed=7, hidden=48), _model(4, seed=8, hidden=64)
+
+    def test_dual_cache_and_identity(self):
+        from test_distill_memory import HEAD_DIM, N_KV, VOCAB
+
+        from kvt.cache_adapter import to_legacy_cache
+        from kvt.distill import DistillConfig, DocObjective, init_trainable
+        from kvt.fusion import DualPrefillModel, fusion_base
+
+        big, small = self._models()
+        dual = DualPrefillModel(big, small).eval()
+        g = torch.Generator().manual_seed(9)
+        ids = torch.randint(0, VOCAB, (1, 30), generator=g)
+        with torch.no_grad():
+            out = dual(input_ids=ids, use_cache=True, logits_to_keep=1)
+            ref = list(to_legacy_cache(big(input_ids=ids, use_cache=True).past_key_values)) + list(
+                to_legacy_cache(small(input_ids=ids, use_cache=True).past_key_values))
+        self.assertEqual(len(out.past_key_values), 7)
+        for (k, v), (rk, rv) in zip(out.past_key_values, ref, strict=True):
+            torch.testing.assert_close(k, rk)
+            torch.testing.assert_close(v, rv)
+        base = fusion_base(3, 4, N_KV, HEAD_DIM, nu=2)
+        self.assertEqual([lm.source_layers[0] for lm in base.layer_maps], [3, 4, 5, 6])
+        cfg = DistillConfig(distill_rank=4, continuation_len=8, adapter_skip=N_KV * HEAD_DIM)
+        _p, coefs, lora, means = init_trainable(base, cfg, torch.device("cpu"))
+        obj = DocObjective(dual, small, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+                           train_dev=torch.device("cpu"), rt_dtype=torch.float32)
+        doc = torch.randint(0, VOCAB, (40,), generator=g).tolist()
+        with torch.no_grad():
+            self.assertLess(float(obj.loss(doc, 0, pure_kl=True)), 1e-6)  # = the small model's native cache
+
+    def test_adapter_skip_keeps_own_block_frozen(self):
+        from test_distill_memory import HEAD_DIM, N_KV, VOCAB
+
+        from kvt.distill import DistillConfig, DocObjective, init_trainable
+        from kvt.fusion import DualPrefillModel, fusion_base
+
+        big, small = self._models()
+        dual = DualPrefillModel(big, small).eval()
+        skip = N_KV * HEAD_DIM
+        base = fusion_base(3, 4, N_KV, HEAD_DIM, nu=2)
+        cfg = DistillConfig(distill_rank=4, continuation_len=8, adapter_skip=skip)
+        params, coefs, lora, means = init_trainable(base, cfg, torch.device("cpu"))
+        with torch.no_grad():
+            for _a, b in lora.values():
+                b.normal_(0.0, 0.05)
+        before = {k: a.detach().clone() for k, (a, _b) in lora.items()}
+        for a, _b in lora.values():
+            self.assertEqual(float(a[:skip].abs().max()), 0.0)
+        # teacher = the BIG model (KL to it), as in the arm
+        obj = DocObjective(dual, small, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+                           train_dev=torch.device("cpu"), rt_dtype=torch.float32, teacher_model=big)
+        opt = torch.optim.AdamW(params, lr=1e-2, weight_decay=0.0)
+        g = torch.Generator().manual_seed(10)
+        doc = torch.randint(0, VOCAB, (40,), generator=g).tolist()
+        loss = obj.loss(doc, 0)
+        self.assertGreater(float(loss), 0.0)
+        loss.backward()
+        opt.step()
+        for key, (a, _b) in lora.items():
+            self.assertEqual(float(a[:skip].abs().max()), 0.0)          # own block: never read
+            self.assertGreater(float((a[skip:] - before[key][skip:]).abs().max()), 0.0)  # the big band trains
+        with self.assertRaises(ValueError):
+            DistillConfig(adapter="mlp", adapter_skip=8)
