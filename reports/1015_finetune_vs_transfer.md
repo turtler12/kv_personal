@@ -824,6 +824,7 @@ earlier used the 4,096 map.
   seed-0 sample (sampling at 4,096 does not reproduce them: common prefix 8-105 tokens). Target files:
   `reason/<bench>_task_{train,val}/targets/8b_think.jsonl` (+ the native result files with `gen_ids`).
 - **Train ids** = the map's train ids minus unfinished 8B responses (after the retry; out of budget or looped).
+  Exception found by the audit: LongBench v2 (12 of 15 task items; the map's 13 drop different looped items).
 - **Epoch.** On val (gold answer key, the student generating, seeds 1-2, k = 2; ties -> earlier) where val >= 50
   items (ZebraLogic, QuALITY, ContractNLI). BAMBOO / LongHealth / LongBench v2: fixed E* = the modal val-selected epoch
   over ZebraLogic, QuALITY, ContractNLI, DevEval-CV (F-KD) and QMSum (F-KD); ties -> earlier. OOB guard: if the selected
@@ -845,7 +846,7 @@ earlier used the 4,096 map.
 | ContractNLI | 1,280 / 1,280 | 85 / 85 | .724 / **.747** / .741 (.594) | 2 |
 | LongHealth | 159 / 160 | 40 / 40 | (val 40 < 50) | E* = 3 |
 | BAMBOO | 66 / 67 (1 looped) | 7 / 7 | (val 7) | E* = 3 |
-| LongBench v2 | 12 / 13 (map: 15 minus 2 looped; 1 out of budget) | 4 / 4 | (val 4) | E* = 3 |
+| LongBench v2 | 12 of 15 task items (map: 13 = 15 minus 2 looped in ITS traces; our 8B sample: 2 looped + 1 out of budget, a different looped set, so 1 FT item is not in the map's set) | 4 / 4 | (val 4) | E* = 3 |
 
 - E* = 3 (votes: ZebraLogic 3, QuALITY 3, ContractNLI 2, DevEval-CV 3, QMSum 3).
 - OOB guard: ZebraLogic val out of budget .308 vs base .327; the others ≈ 0. No failure mode.
@@ -863,7 +864,7 @@ earlier used the 4,096 map.
 | ContractNLI | 500 (50) | .628 | .758 | .740 | .760 | +.020 [−.008, +.048] (tie) | +.112 | +.132 [+.090, +.172] | 2.64 |
 | LongHealth | 200 (10) | .775 | .870 | .780 | .785 | +.005 [−.050, +.055] (tie) | +.005 | +.010 | 1.89 |
 | BAMBOO | 84 (22) | .798 | .893 | .881 | .798 | **−.083 [−.148, −.023]** | +.083 | .000 | 1.74 |
-| LongBench v2 | 97 (96) | .206 | .454 | .330 | .237 | −.093 [−.198, +.010] (tie) | +.124 | +.031 | 1.40 |
+| LongBench v2 (12 train items) | 97 (96) | .206 | .454 | .330 | .237 | −.093 [−.198, +.010] (tie) | +.124 | +.031 | 1.40 |
 
 - Outcome counts of F-KD (correct / wrong / looped / out of budget after the retry): ZebraLogic 139 / 2 / 0 / 59 (A:
   119 / 6 / 0 / 75); QuALITY 327 / 167 / 4 / 2; ContractNLI 380 / 120 / 0 / 0; LongHealth 157 / 37 / 5 / 1; BAMBOO

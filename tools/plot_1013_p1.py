@@ -92,7 +92,8 @@ FT_EPOCH_SRC = {"deveval": "DevEval repo-CV", "qmsum": "QMSum val", "zebralogic"
 FT_IDS = {"deveval": "DevEval 12/454", "qmsum": "QMSum 0/1,280", "math500": "MATH-500 14/1,280", "bcb": "BCB 1/564",
           "zebralogic": "ZebraLogic 165/465", "quality_d50q10_think": "QuALITY 0/1,280",
           "contractnli_d50q10_think": "ContractNLI 0/1,280", "bamboo_paperqa_16k_think": "BAMBOO 1/67",
-          "longhealth_test_think": "LongHealth 1/160", "longbench2_28k_think": "LongBench v2 1/13"}
+          "longhealth_test_think": "LongHealth 1/160"}
+FT_IDS_NOTE = {"longbench2_28k_think": "LongBench v2 FT trains on 12 of 15 task items (map: 13; their looped items differ)"}
 GEN_TRAIN_NOTE = {"math500": "task train: 1,280 train / 100 val problems", "bcb": "task train: 564 train / 62 val items"}
 BCB_KEY = "bcb-score-v1+env-31ee2bc7f098"  # the BigCodeBench scorer key the plot must read (kvt.gen_bcb.scorer_key())  # unfinished 8B responses dropped from the map's train ids
 
@@ -143,6 +144,9 @@ def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
     ids = [FT_IDS[b] for b in benches if b in FT_IDS]
     l2 = "; ".join(parts) + (f". FT ids = the map's train ids minus unfinished 8B responses ({', '.join(ids)} dropped)"
                              if has_kd else "") + "."
+    notes_ids = [FT_IDS_NOTE[b] for b in benches if b in FT_IDS_NOTE]
+    if notes_ids:
+        l2 += " " + "; ".join(notes_ids) + "."
     if "deveval" in drawn and len(drawn["deveval"]) > 1:
         l2 += (" On DevEval the bar order between the FT arms at seed 0 is a tie (see the k=4 table in "
                "reports/1015_finetune_vs_transfer.md).")
@@ -806,7 +810,9 @@ def main(argv: list[str] | None = None) -> int:
     ax.set_xticks(ticks)
     ax.set_xticklabels(ticklabels, rotation=90, fontsize=7)
     for gx, lab in group_mid:
-        ax.text(gx, -0.30, lab, ha="center", va="top", fontsize=8.5, transform=ax.get_xaxis_transform())
+        from matplotlib.transforms import blended_transform_factory  # group labels at a fixed figure height, below
+        ax.text(gx, 0.135, lab, ha="center", va="top", fontsize=8.5,  # the longest rotated bar label
+                transform=blended_transform_factory(ax.transData, fig.transFigure))
     ax.set_xlim(-1, x - gap + 0.5)
     ax.set_ylim(0, 1.0)
     ax.set_ylabel("score (accuracy / pass@1 / key-fact recall)")
@@ -880,7 +886,7 @@ def main(argv: list[str] | None = None) -> int:
                 Patch(facecolor=LONG_OUT_BG, edgecolor="none", label="long output (reasoning on, code, summary)")]
     fig.legend(handles=handles, ncol=min(len(handles), 11), loc="upper center",
                bbox_to_anchor=(0.5, y_cap), frameon=False, fontsize=9.5)
-    fig.subplots_adjust(left=0.035, right=0.995, top=min(0.84, y_cap - 0.095), bottom=0.30)
+    fig.subplots_adjust(left=0.035, right=0.995, top=min(0.84, y_cap - 0.095), bottom=0.37)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out, dpi=130)
     print(f"wrote {a.out}")
