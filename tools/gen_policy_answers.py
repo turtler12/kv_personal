@@ -3,26 +3,22 @@ the fit's code path, then a manifest; nothing is trained.
 
     KVT_POLICY_STORE=/root/rs/policy_cont python tools/gen_policy_answers.py gen --rc rc-8660e1807241.json --model 32B \\
         [--prefill 1.7B] [--device cuda:0] [--limit N]
-    python tools/gen_policy_answers.py publish --rc ... --model 32B --dest /workspace/lambda_OT/kvt/policy_answers/32B/cap1024
+    python tools/policy_answers_manifest.py --rc rc-8660e1807241.json --prefill 1.7B --sampler 32B \
+        --out /root/rs/answers/32B/cap1024      # the shared-cache manifest.json (format agreed with big->small)
 
 ``gen``: kvt.distill.mixed_thinking_turns(model=<M>) -- the SAME call distill_artifact makes (the same prompts / rows /
 order, per-row seeded streams item_seed(0, str(i)) with i = the fit index, the same sampling per thinking flag, the
 same stop ids and cap = continuation - len(tail)) -- so the store files land under exactly the keys a ``kvt learn
 --decode <M> --run-config <rc>`` fit looks up (KVT_POLICY_STORE) and the fit generates nothing. A group whose file is
 already present is reused, not re-sampled. Then the fit's own lookup is re-run with model=None (a miss would raise
-instead of sampling) and ``manifest.json`` is written next to the store files (KVT_POLICY_STORE).
+instead of sampling) and a generation record ``gen-<M>.json`` (wall time, peak GPU memory, slots, per-file stats and
+row ids) is written next to the store files (KVT_POLICY_STORE).
 
 ``--limit N`` (GPU smoke only): the first N rows of each thinking group, written to whatever KVT_POLICY_STORE says
 (use a scratch dir); its keys differ from the full set's (other prefixes), so it can never be mistaken for it.
 
-``publish``: copies the store files + manifest whole (shutil.copyfile; one writer) to ``--dest`` and verifies every
-copy by sha256. Store files stay byte-identical to the local KVT_POLICY_STORE files.
-
-Manifest (format agreed with the 1017 big->small session): model, model_rev, corpus + its full sha256, n_rows, file
-order = fit index order (train = corpus rows n_heldout.., then held-out = corpus rows 0..n_heldout-1; ``row_ids`` per
-store file = corpus row ids in file order), cap, thinking-flag source, seed rule, sampling per mode, store_files
-[{name, sha256, rows, thinking, cap, cap_hit_rate, len_p50, len_p90, row_ids, stats}], git_commit, gpu, created_utc,
-truncated_from.
+The shared cache's manifest.json (/workspace/lambda_OT/kvt/policy_answers/<M>/cap<N>/) is written by
+tools/policy_answers_manifest.py (one format for every session); copy that dir to /workspace with ONE writer.
 """
 from __future__ import annotations
 
@@ -31,7 +27,6 @@ import datetime as _dt
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -160,7 +155,7 @@ def cmd_gen(a: argparse.Namespace) -> int:
     gpu = torch.cuda.get_device_name(a.device)
     man = manifest(fi, a.model, wall_s=round(wall, 1), gpu=gpu, limit=a.limit)
     man["peak_gpu_gib"] = round(peak, 2)
-    out = Path(store) / (f"manifest-{a.model}.json" if a.limit is None else f"manifest-{a.model}-limit{a.limit}.json")
+    out = Path(store) / (f"gen-{a.model}.json" if a.limit is None else f"gen-{a.model}-limit{a.limit}.json")
     out.write_text(json.dumps(man, indent=1))
     for f in man["store_files"]:
         print(f"  {f['name']}: thinking={f['thinking']} rows {f['rows']} cap {f['cap']} cap-hit {f['cap_hit_rate']:.1%}"
@@ -169,47 +164,16 @@ def cmd_gen(a: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_publish(a: argparse.Namespace) -> int:
-    store = Path(os.environ["KVT_POLICY_STORE"])
-    man_p = store / f"manifest-{a.model}.json"
-    man = json.loads(man_p.read_text())
-    if man.get("limit") is not None:
-        raise SystemExit("refusing to publish a --limit smoke manifest")
-    dest = Path(a.dest)
-    dest.mkdir(parents=True, exist_ok=True)
-    for f in man["store_files"]:
-        src = store / f["name"]
-        assert _sha(src) == f["sha256"], f"{src}: changed since the manifest"
-        dst = dest / f["name"]
-        if dst.exists() and _sha(dst) == f["sha256"]:
-            print(f"  {f['name']}: already published (sha ok)")
-            continue
-        if dst.exists():
-            raise SystemExit(f"{dst} exists with DIFFERENT bytes: refusing to overwrite")
-        shutil.copyfile(src, dst)
-        assert _sha(dst) == f["sha256"], f"{dst}: sha mismatch after copy"
-        print(f"  {f['name']}: copied, sha ok")
-    tmp = dest / "manifest.json.tmp"
-    tmp.write_text(json.dumps(man, indent=1))
-    shutil.copyfile(tmp, dest / "manifest.json")
-    tmp.unlink()
-    print(f"published {len(man['store_files'])} files + manifest.json -> {dest}")
-    return 0
-
-
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["gen", "publish"])
+    ap.add_argument("cmd", choices=["gen"])
     ap.add_argument("--rc", required=True, help="run config JSON of the natural-policy stage 2 (e.g. sup1k)")
     ap.add_argument("--model", required=True, help="the receiver (decode model) that samples its own turns")
     ap.add_argument("--prefill", default="1.7B", help="the fit's source model (its tokenizer draws the prompts)")
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--limit", type=int, default=None, help="GPU smoke: first N rows per thinking group")
-    ap.add_argument("--dest", default=None)
     a = ap.parse_args(argv)
-    if a.cmd == "publish" and not a.dest:
-        raise SystemExit("publish needs --dest")
-    return cmd_gen(a) if a.cmd == "gen" else cmd_publish(a)
+    return cmd_gen(a)
 
 
 if __name__ == "__main__":

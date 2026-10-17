@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""1017 receiver-size study: per bench, the natives 1.7B / 4B / 8B / 14B / 32B and (Phase 3) one generic 1.7B -> M map
+per receiver M, with paired, cluster-resampled 95% CIs on ONE common item list per bench.
+
+Per-item results are read exactly as tools/plot_1013_p1.py reads them (``arm_items``: thinking off = native / transfer
+cache rows, letters + ctx split; thinking on = first pass + out-of-budget retry, kvt.reason.merge_retry; generation =
+the bench's scorer, DevEval under $KVT_DEVEVAL_SCORER_VERSION, QMSum judge recall). Clusters: long QA = documents
+(kvt.analysis.doc_clusters), thinking on / generation = reason_ci.item_cluster (ZebraLogic puzzles, DevEval repos,
+QMSum meetings). Bootstrap = reason_ci.ClusterBoot (10,000 resamples, seed 0; every statistic of a bench uses the same
+resamples). Items: thinking off = the intersection of every included arm's rows; ZebraLogic = the first 200 items of
+the canonical order; generation = every eval item. An arm that lacks any common item is listed as pending, not used.
+
+Headline per receiver M (Phase 3): gap recovered = (map − 1.7B) / (M − 1.7B) (ratio of paired sums on the same
+resamples; shown only when M − 1.7B's CI excludes 0), map − 1.7B and map − M.
+
+    python tools/receiver_sweep_table.py --models 1.7B 4B 8B 14B 32B \\
+        [--map 4B=rc-xxxx --map 8B=rc-8660e1807241 ...] [--benches ...] [--json out.json] [--md out.md]
+
+``--map M=CFG`` (CFG = rc-<hash>: evaluate-benchmark rows for thinking off, the kvt.reason arm A->B@CFG for thinking on /
+generation; ``M=OFFCFG|ONCFG`` when the two differ, e.g. a file: map).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+CORE = (("off", "quality_d50q10"), ("off", "longbench2_28k"), ("on", "zebralogic"), ("gen", "deveval"),
+        ("gen", "qmsum"))
+REST = (("off", "hellaswag"), ("off", "piqa"), ("off", "arc_challenge"), ("off", "contractnli_d50q10"),
+        ("off", "bamboo_paperqa_16k"), ("off", "longhealth_test"), ("on", "quality_d50q10_think"),
+        ("on", "contractnli_d50q10_think"), ("on", "bamboo_paperqa_16k_think"), ("on", "longhealth_test_think"),
+        ("on", "longbench2_28k_think"), ("gen", "math500"), ("gen", "bcb"))
+SOURCE = "1.7B"
+
+
+def _parse_maps(vals: list[str]) -> dict[str, tuple[str, str]]:
+    out = {}
+    for v in vals:
+        m, _, cfg = v.partition("=")
+        off, _, on = cfg.partition("|")
+        out[m] = (off, on or off)
+    return out
+
+
+def bench_items(regime: str, bench: str) -> tuple[list[str] | None, dict[str, str]]:
+    """(canonical item order or None = from the rows, cluster per item id)."""
+    import reason_ci as RC
+
+    if regime == "off":
+        from kvt.analysis import doc_clusters
+
+        if bench in ("hellaswag", "piqa", "arc_challenge"):
+            return None, {}
+        cl = doc_clusters([bench])
+        return list(cl), cl
+    bm = RC.load_bench(bench)
+    items = bm.load()
+    if bench == "zebralogic":
+        items = items[: RC.FULL_N["zebralogic"]]
+    return [it.id for it in items], {it.id: RC.item_cluster(bench, it) for it in items}
+
+
+def collect(regime: str, bench: str, models: list[str], maps: dict[str, tuple[str, str]]) -> dict:
+    from plot_1013_p1 import arm_items
+
+    arms: dict[str, dict] = {}
+    notes: dict[str, str] = {}
+    for m in models:
+        r = arm_items(bench, regime, f"{m}-{m}", "A")
+        if r.get("error") or not r["vals"]:
+            notes[m] = r.get("error") or "no rows"
+        else:
+            arms[m] = r["vals"]
+            if r.get("oob_ids"):
+                notes[m] = f"{len(r['oob_ids'])} out-of-budget first passes without a retry row"
+    for m, (off, on) in maps.items():
+        lab = f"map:{m}"
+        cfg = off if regime == "off" else on
+        r = arm_items(bench, regime, f"{SOURCE}-{m}", "A->B@" + cfg, cfg=off)
+        if r.get("error") or not r["vals"]:
+            notes[lab] = r.get("error") or "no rows"
+        else:
+            arms[lab] = r["vals"]
+    return {"arms": arms, "notes": notes}
+
+
+def analyze(regime: str, bench: str, models: list[str], maps: dict[str, tuple[str, str]]) -> dict:
+    import reason_ci as RC
+
+    got = collect(regime, bench, models, maps)
+    arms, notes = got["arms"], got["notes"]
+    order, cl = bench_items(regime, bench)
+    if order is None:
+        order = sorted(set().union(*[set(v) for v in arms.values()])) if arms else []
+    # the common item list: required = every eval item for on / gen; for off the natives' intersection
+    if regime == "off":
+        nat = [arms[m] for m in models if m in arms]
+        ref = set.intersection(*[set(v) for v in nat]) if nat else set()
+        ids = [i for i in order if i in ref]
+    else:
+        ids = list(order)
+    inc = {k: v for k, v in arms.items() if ids and all(i in v for i in ids)}
+    for k, v in arms.items():
+        if k not in inc:
+            notes[k] = f"pending ({sum(1 for i in ids if i in v)}/{len(ids)} items)" + (
+                f"; {notes[k]}" if k in notes else "")
+    out = {"regime": regime, "bench": bench, "n": len(ids), "notes": notes, "acc": {}, "diff": {}, "gap": {}}
+    if not ids or not inc:
+        return out
+    clusters = [cl.get(i, i) for i in ids]
+    boot = RC.ClusterBoot(clusters)
+    out["clusters"] = boot.G
+    vec = {k: np.array([float(v[i]) for i in ids]) for k, v in inc.items()}
+    for k in vec:
+        out["acc"][k] = boot.mean(vec[k]).to_dict()
+    present = [m for m in models if m in vec]
+    for x, y in zip(present[1:], present[:-1]):  # adjacent sizes
+        out["diff"][f"{x} − {y}"] = boot.mean(vec[x] - vec[y]).to_dict()
+    for m in present:
+        if m != SOURCE and SOURCE in vec:
+            out["diff"][f"{m} − {SOURCE}"] = boot.mean(vec[m] - vec[SOURCE]).to_dict()
+    if "32B" in vec and "8B" in vec:
+        out["diff"]["32B − 8B"] = boot.mean(vec["32B"] - vec["8B"]).to_dict()
+    for m in maps:
+        lab = f"map:{m}"
+        if lab not in vec:
+            continue
+        if SOURCE in vec:
+            out["diff"][f"{lab} − {SOURCE}"] = boot.mean(vec[lab] - vec[SOURCE]).to_dict()
+        if m in vec:
+            out["diff"][f"{lab} − {m}"] = boot.mean(vec[lab] - vec[m]).to_dict()
+            gap = boot.mean(vec[m] - vec[SOURCE])
+            if gap.sig and gap.est > 0:
+                out["gap"][m] = boot.ratio(vec[lab] - vec[SOURCE], vec[m] - vec[SOURCE]).to_dict()
+            else:
+                out["gap"][m] = {"note": f"{m} − {SOURCE} not significant ({gap.fmt()}): gap recovered undefined"}
+    return out
+
+
+def _f(d: dict | None, signed: bool = True) -> str:
+    if not d or "est" not in d:
+        return "—"
+    import reason_ci as RC
+
+    return RC.Stat(d["est"], d["lo"], d["hi"]).fmt(signed=signed)
+
+
+def render(res: list[dict], models: list[str], maps: dict) -> str:
+    lines = ["| eval | n (clusters) | " + " | ".join(models) + " | " + " | ".join(f"map→{m}" for m in maps) + " |",
+             "|---|---|" + "---|" * (len(models) + len(maps))]
+    for r in res:
+        cells = [_f(r["acc"].get(m), signed=False) if m in r["acc"] else
+                 ("pending" if m in r["notes"] else "—") for m in models]
+        cells += [_f(r["acc"].get(f"map:{m}"), signed=False) if f"map:{m}" in r["acc"] else "pending" for m in maps]
+        lines.append(f"| {r['bench']} ({r['regime']}) | {r['n']} ({r.get('clusters', 0)}) | " + " | ".join(cells) + " |")
+    lines += ["", "Paired differences (same items, same cluster resamples; * = 95% CI excludes 0):", ""]
+    for r in res:
+        if r["diff"]:
+            lines.append(f"- **{r['bench']} ({r['regime']})**: " + "; ".join(f"{k} {_f(v)}" for k, v in r["diff"].items()))
+        for m, g in r["gap"].items():
+            lines.append(f"  - gap recovered 1.7B→{m}: " + (g["note"] if "note" in g else _f(g, signed=False)))
+        if r["notes"]:
+            lines.append("  - notes: " + "; ".join(f"{k}: {v}" for k, v in r["notes"].items()))
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--models", nargs="+", default=["1.7B", "4B", "8B", "14B", "32B"])
+    ap.add_argument("--map", action="append", default=[], help="M=CFG or M=OFFCFG|ONCFG")
+    ap.add_argument("--benches", nargs="*", default=None, help="regime/bench (default: the 5 core benches)")
+    ap.add_argument("--rest", action="store_true", help="the remaining plot evals instead of the core 5")
+    ap.add_argument("--json", default=None)
+    ap.add_argument("--md", default=None)
+    a = ap.parse_args(argv)
+    maps = _parse_maps(a.map)
+    todo = [tuple(b.split("/", 1)) for b in a.benches] if a.benches else list(REST if a.rest else CORE)
+    res = []
+    for regime, bench in todo:
+        r = analyze(regime, bench, a.models, maps)
+        res.append(r)
+        print(f"[table] {bench} ({regime}): n {r['n']}; " + ", ".join(f"{k} {_f(v, False)}" for k, v in r["acc"].items())
+              + (f"; notes {r['notes']}" if r["notes"] else ""), flush=True)
+    md = render(res, a.models, maps)
+    print(md)
+    if a.json:
+        Path(a.json).write_text(json.dumps(res, indent=1))
+    if a.md:
+        Path(a.md).write_text(md + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
