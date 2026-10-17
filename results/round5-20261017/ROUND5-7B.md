@@ -42,9 +42,14 @@ projected 72.2 GiB; KVT_DISTILL_RECOMPUTE default on, expandable_segments set).
 Fallback if the train device still OOMs: ctx 16,384 (projected 15.2 + 1.33×28.5 ≈ 53 GiB,
 safe) and document the knob change. Throughput estimate: 33 s/step × ~2 (ctx) ≈ 66 s/step.
 
-## Gate (round-4 row reproduction) — RUNNING
+## Gate (round-4 row reproduction) — PASSED
 
-`r5_gate_7b.sh` on GPUs 4-7: 1018_g2n8_7b m1024+sink1 QuALITY n150 must reproduce .773.
+1018_g2n8_7b QuALITY m1024+sink1 n150, recomputed on a FRESH cache root
+(`KVT_CACHE_ROOT=~/kvt/cache-r5gate`, GPUs 4-7, repo @ 787b0c68): **.773333 — exact match**
+to round-4 (A→A .7067, B→B .880 also identical). Eval-path numerics unchanged.
+Raw: `raw/7b/gate_q_m1024_sink1_recompute.json`. Note: the first attempt trivially cache-hit
+in 19 s (the per-prompt result cache is keyed by mapper digest + exact ids, so a hit is
+provably identical work); the fresh-root rerun is the honest gate.
 
 ## Results
 
