@@ -1446,7 +1446,7 @@ Eval proxies (TF F ZebraLogic-50 / DevEval-100, 8k ZebraLogic drift, ZebraLogic-
   stride 16; `tools/why_scale.py`). One knob vs sup1k: **the stage-1 base**. The ν (8 → 16) and the token count
   (6.5M generic-mix → 65M generic stream) change together, as in G4n16s65. **Prediction if H1 holds:** 8k ZebraLogic
   drift clearly below sup1k's (2.04 / 2.21, beyond the seed gap .26 / .13), long-val not worse, and ZebraLogic
-  accuracy up. **Cost:** ν16 apply = ~15% of an 8B prefill (1.9× faster end to end), vs ν8 ~8%.
+  accuracy up. **Cost:** ν16 apply = ~15% of an 8B prefill (1.9× faster end to end), vs ν8 4.6 ms per 1k context tokens = ~12%.
 * **H2: long context × long reasoning is never trained.** In generic-selfstudy v1, every long-context row (code /
   dialogue / web) is thinking-OFF, and the thinking-ON rows (puzzle / chat) have short contexts. So the map never sees
   long reasoning over a long mapped context, which is the regime of ZebraLogic / QuALITY / LongHealth / BAMBOO-think.

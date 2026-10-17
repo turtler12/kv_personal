@@ -15,18 +15,20 @@ Plan: `scratchpads/1015_why_refocus.md`; goal update (user, 10-16): ONE GENERIC 
 - `/root/r3/worker3.sh <gpu>` pops `/root/r3/queue3.txt` (`name<TAB>cmd`) only when the GPU has no compute process;
   `touch /root/r3/STOP3` stops after the current job.
 
-## Running / done / next (2026-10-16 22:45 UTC)
-- CANONICAL = G2n8 (ν 8 kept by user decision). Not adopted: G4, G4n16s65, G2n8long, G2n8text, G5, G2n8-full (lr 3e-5
-  .1287, 1e-5 .1096 vs .1004), ν12 cancelled by the user. Generic drift metric: mild, does not track ZebraLogic (§10.8).
-- done: G2n8s1 seed refit (§10.10); G2n8 MATH-500 .816 / BCB .458 (1016 §2, 5cbec738; BCB footnote ac360159).
-- running GPU0 (manual, /root/r4/sup1k_fit.sh, log /root/r4/logs/G2n8sup1k_fit.log): G2n8-sup1k fit rc-8660e1807241
-  (continuation 1024 + coupled context_len 9216; truncated store files via tools/truncate_policy_store.py).
-  When it ends: `python3 /root/r3/qsup1k.py` queues lvzb_G2n8sup1k (resolve -> /root/r4/maps, long-val, ZebraLogic 474)
-  and full_dev_G2n8sup1k (DevEval 500 + score).
-- API: G2n8-q38 resume generation (key limit raised; /root/r4/logs/teacher_gen_q38_resume.log; 877 done before,
-  first run $22.05). Then: package (tools/selfstudy_teacher.py package --name generic-selfstudy-q38), pin rev in
-  kvt/reasoning_corpus.py, `python -m kvt.generic_data configs --base /root/r4/G2n8.json --which G2n8q38 --out-dir
-  /root/r4`, then `bash /root/r4/q38_fit.sh` on GPU1 (smoke + fit), readouts per §10.9.
+## Running / done / next (2026-10-17 00:25 UTC; user away 5+ h, coordinator plan 23:58)
+- CANONICAL = G2n8 (ν 8). G2n8-sup1k (rc-8660e1807241, §10.11) ties it on DevEval / ZebraLogic, long-val better.
+- **GPU split:** GPU0 = plot-suite queue `/root/allplot/queueA.txt` (worker `/root/r3/worker_ap.sh 0`, STOP
+  `/root/allplot/STOPA`; worker3 0 stopped) -> plot agent aeb7ef07: sup1k on all 18 plot evals + QMSum judge, BCB
+  re-score (new key bcb-score-v1+env-31ee2bc7f098) of sup1k + G2n8, /workspace/lambda_OT/kvt/v2_sup1k/, second green
+  bar in tools/plot_1013_p1.py, 1016 §2 sup1k column. GPU1 = queue3 (worker3 1).
+- GPU1 running: G2n8-q38 refit (manual `/root/r4/q38_refit.sh`, log `/root/r4/logs/G2n8q38_fit.log.tmp`; corpus
+  re-pinned 35f6e8a2; superseded 12k fit archived in store `_archive/superseded-q38-maxtok12k/`). Watcher
+  `/root/r4/q38_watch2.sh` prepends px_G2n8q38 (TF, long-val, 8k drift, gendrift) on END rc=0. If q38 within 2 SE of
+  G2n8 on long-val: ZebraLogic 474 + DevEval 500 for it (conf.py / qsup1k pattern). Verdict -> §10.9.
+- queue3 next: H1_sup1kn16s65 (stage2_on_base on base_65000000_k16 + readouts). H2 sup1k-think: agent a481d56 builds
+  corpus/config/smoke, returns the fit command. H3 (ν28) only if time. Pre-registration §10.12.
+- API: q38 total $36.73 (22.05 + 9.61 + redo 5.07); R1 + v4-pro ~$0.94 unused.
+- At the end: short summary at the top of §10 (sup1k vs G2n8 all evals, q38 verdict, H1/H2, recommended map).
 ## Resume
 Re-run the restore (above) if /dev/shm was wiped, `bash /opt/kv_cache/tools/setup_pod.sh 1.7B 8B` for weights, then
 restart workers: `cd /root/r3 && rm -f STOP3 && setsid nohup ./worker3.sh 0 >/dev/null 2>&1 </dev/null &` (and 1).
