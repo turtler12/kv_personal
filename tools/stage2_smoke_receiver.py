@@ -171,12 +171,15 @@ def main(argv: list[str] | None = None) -> int:
                   f"{torch.cuda.max_memory_reserved(dev) / 2**30:.1f} GiB", flush=True)
             torch.cuda.reset_peak_memory_stats(dev)
             self._t0 = None
+            self._t_setup = time.perf_counter()
 
         def zero_grad(self, *args, **kw):
             torch.cuda.synchronize(dev)
             if self._t0 is None:  # the first window also covered the held-out teacher prefill + step-0 check
                 print(f"[smoke] step-0 held-out check (+teacher prefill) peak: alloc "
-                      f"{torch.cuda.max_memory_allocated(dev) / 2**30:.1f} GiB", flush=True)
+                      f"{torch.cuda.max_memory_allocated(dev) / 2**30:.1f} GiB, wall "
+                      f"{time.perf_counter() - self._t_setup:.1f} s for {a.heldout} held-out docs (teacher + student "
+                      f"forward each; later checks reuse memoised teachers)", flush=True)
             torch.cuda.reset_peak_memory_stats(dev)
             self._t0 = time.perf_counter()
             return super().zero_grad(*args, **kw)
