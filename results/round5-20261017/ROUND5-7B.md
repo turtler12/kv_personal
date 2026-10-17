@@ -1,0 +1,51 @@
+# ROUND 5 — W-7B5: q25-7B → q25-72B G2n8 + XL corpus (2026-10-17)
+
+Owner: W-7B5 (puppy). Branch: round4-g2n8. Fit host: deepseek (8×H100, idle at claim).
+Goal: close the −.050 QuALITY residual to 14B native; convert round-4 parity
+(pooled −.008 CI [−.048, +.032] @ 1.17× TTFT) into strict dominance. Knob: stage-2 corpus ×4.
+
+## Staging (while blocked on W-DATA5's XL corpus broadcast)
+
+- **Configs**: `tools/make_g2n8_7b_xl_sweep.py` → `sweeps/1018_g2n8_7b_xl.json`
+  (ONE knob from 1018_g2n8_7b: data → XL corpus, n_train 1280→5120, n_heldout 100→400,
+  early-stop cap 640→1280 = 2.0 passes/doc; diff-asserted in the generator) +
+  `sweeps/1018_g2n8_7b_xl_ctx24k.json` (ONE knob on top: distill context 12,288→24,576;
+  run ONLY if XL pooled > .757). Final regeneration after the corpus name/rev is pinned.
+- **Stage-1 base cache reuse VERIFIED on deepseek**: the base key is corpus-independent
+  (kvt/basecache.py: CalibrationSpec without tag + tokens digest). Untagged calib key of the
+  XL config = `61f5081fd07e` = `base_calib_key` of the cached round-4 ν8 base
+  (`ridge_distill_base-d00d0fd229ae7680`, nu 8, scan 240, fp64 suffstats, fit cpu,
+  heldout NRMSE .3668). No stage-1 code drift 9d69f7d1..HEAD in basecache/learn/calibration/
+  capstore/domain/registry/runconfig (`git diff --stat` empty). Stage 1 will be a cache HIT.
+
+## ctx24k memory arithmetic (pre-authored; decides shard layout BEFORE any launch)
+
+Round-4 observation (w7b_fit log): ctx 12,288, train device (cuda:3) peak
+**alloc 43.7 GiB / reserved 45.0 GiB**; 72B student sharded over 3 GPUs
+(KVT_SHARD q25-72B=cuda:0,1,2, frac 0.72 → 57.6 GB weight cap/GPU, ~45 GB weights/GPU
+actual, ~35 GB physical headroom/GPU for its activations at 12k).
+
+Train device decomposition: q25-7B weights bf16 ≈ 15.2 GiB (context-independent) +
+≈ 28.5 GiB context-dependent (7B capture/activations, map tensors, mapped-cache staging).
+Context-dependent terms are ~linear in ctx ⇒ 24,576:
+
+    projected train-dev alloc ≈ 15.2 + 2 × 28.5 = **72.2 GiB** (reserved ≈ 74+)
+
+→ ~90% of an H100's 80 GB: **marginal / likely OOM with allocator fragmentation**, and the
+3-GPU 72B shard's per-GPU headroom (~35 GB) also absorbs 2× the 72B's activation+cache
+footprint. Decision: do NOT attempt ctx24k on the round-4 4-GPU slice.
+
+**ctx24k shard plan (5 GPUs)**: `CUDA_VISIBLE_DEVICES=0,1,2,3,4`,
+`KVT_SHARD="q25-72B=cuda:0,1,2,3"` (weights ≈ 34 GB/GPU, headroom ≈ 46 GB/GPU — 2×
+activation scale fits comfortably), train `--device cuda:4` (dedicated 80 GB for the
+projected 72.2 GiB; KVT_DISTILL_RECOMPUTE default on, expandable_segments set).
+Fallback if the train device still OOMs: ctx 16,384 (projected 15.2 + 1.33×28.5 ≈ 53 GiB,
+safe) and document the knob change. Throughput estimate: 33 s/step × ~2 (ctx) ≈ 66 s/step.
+
+## Gate (round-4 row reproduction) — RUNNING
+
+`r5_gate_7b.sh` on GPUs 4-7: 1018_g2n8_7b m1024+sink1 QuALITY n150 must reproduce .773.
+
+## Results
+
+(pending)
