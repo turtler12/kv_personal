@@ -102,7 +102,7 @@ CORPORA = {
     # sampling, per-row seeds -- salt "selfstudy-q25-xl-v1" -- and response-side decontam as round 4). Revs pinned
     # by W-DATA5 from the build output.
     "generic-selfstudy-xl": {"repo": "kvt.generic_data",
-                             "rev": "unbuilt",
+                             "rev": "9d9b03e344301d09806b0eb7cf763710a4a33094e700f50b5ac2e826b885c4dc",
                              "files": (), "format": "selfstudy",
                              "sampling": "local"},
     "generic-selfstudy-q25-xl": {"repo": "kvt.generic_data",
