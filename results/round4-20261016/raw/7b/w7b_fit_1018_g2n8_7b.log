@@ -1,0 +1,58 @@
+date: extra operand ‘%T’
+Try 'date --help' for more information.
+[run_7b_g2n8] start  commit 9d69f7d1
+run config rc-83a7699e5f5d: kvlingo · domain:generic-mix n200+32 L32768 s16 scan240 · base nu8 uncentered · distill n1280+100 L12288 steps640 (4.0 passes/doc) rank16 cont2048:natural data:generic-selfstudy-q25 loss:kl1 lr:constant docs:overlap-base · stop:early(p4,every5) · seed0
+capstore: stored q25-7B 200 docs stride 16 (23.5 GB) -> /dev/shm/kvt-cap/1d0ba72be8045b79f1e8
+capstore: stored q25-72B 200 docs stride 16 (134.2 GB) -> /dev/shm/kvt-cap/f7c48886a01a004ee79c
+learn q25-7B->q25-72B: stage-1 sufficient statistics (409600 rows, 13.0 GB float64 K+V on cpu)
+learn q25-7B->q25-72B: statistics in 630s
+distill q25-7B->q25-72B: data reasoning:generic-selfstudy-q25 layout prompt continuation natural 2048: 1280+100 docs, tokens 97-9559, supervised 961481 tokens
+distill q25-7B->q25-72B: adapter=linear trainable params 13,107,200 (0.05 GiB fp32; + grads 0.05 GiB + optimizer state 0.10 GiB)
+distill q25-7B->q25-72B: base (step -1) heldout KL=5.9924 (rank=16, docs=1280, cont=2048, steps=640)
+distill q25-7B->q25-72B: step 5/640 lr=4.69e-05 best heldout KL=5.0679 @ step 4 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.4s/step
+distill q25-7B->q25-72B: step 10/640 lr=9.37e-05 best heldout KL=1.8894 @ step 9 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 15/640 lr=1.41e-04 best heldout KL=0.6457 @ step 14 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.1s/step
+distill q25-7B->q25-72B: step 20/640 lr=1.87e-04 best heldout KL=0.3820 @ step 19 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.5s/step
+distill q25-7B->q25-72B: step 25/640 lr=2.34e-04 best heldout KL=0.2823 @ step 24 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 30/640 lr=2.81e-04 best heldout KL=0.2360 @ step 29 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 35/640 lr=3.00e-04 best heldout KL=0.2047 @ step 34 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 40/640 lr=3.00e-04 best heldout KL=0.1833 @ step 39 gpu_peak alloc=43.7GiB reserved=45.0GiB 32.9s/step
+distill q25-7B->q25-72B: step 45/640 lr=3.00e-04 best heldout KL=0.1754 @ step 44 gpu_peak alloc=43.7GiB reserved=45.0GiB 32.8s/step
+distill q25-7B->q25-72B: step 50/640 lr=3.00e-04 best heldout KL=0.1655 @ step 49 gpu_peak alloc=43.7GiB reserved=45.0GiB 32.8s/step
+distill q25-7B->q25-72B: step 55/640 lr=3.00e-04 best heldout KL=0.1555 @ step 54 gpu_peak alloc=43.7GiB reserved=45.0GiB 32.9s/step
+distill q25-7B->q25-72B: step 60/640 lr=3.00e-04 best heldout KL=0.1555 @ step 54 gpu_peak alloc=43.7GiB reserved=45.0GiB 32.8s/step
+distill q25-7B->q25-72B: step 65/640 lr=3.00e-04 best heldout KL=0.1501 @ step 64 gpu_peak alloc=43.7GiB reserved=45.0GiB 32.9s/step
+distill q25-7B->q25-72B: step 70/640 lr=3.00e-04 best heldout KL=0.1464 @ step 69 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.1s/step
+distill q25-7B->q25-72B: step 75/640 lr=3.00e-04 best heldout KL=0.1442 @ step 74 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.1s/step
+distill q25-7B->q25-72B: step 80/640 lr=3.00e-04 best heldout KL=0.1416 @ step 79 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 85/640 lr=3.00e-04 best heldout KL=0.1416 @ step 79 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 90/640 lr=3.00e-04 best heldout KL=0.1400 @ step 89 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 95/640 lr=3.00e-04 best heldout KL=0.1400 @ step 89 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 100/640 lr=3.00e-04 best heldout KL=0.1374 @ step 99 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 105/640 lr=3.00e-04 best heldout KL=0.1347 @ step 104 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 110/640 lr=3.00e-04 best heldout KL=0.1340 @ step 109 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 115/640 lr=3.00e-04 best heldout KL=0.1329 @ step 114 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 120/640 lr=3.00e-04 best heldout KL=0.1307 @ step 119 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.4s/step
+distill q25-7B->q25-72B: step 125/640 lr=3.00e-04 best heldout KL=0.1275 @ step 124 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 130/640 lr=3.00e-04 best heldout KL=0.1275 @ step 124 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 135/640 lr=3.00e-04 best heldout KL=0.1271 @ step 134 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 140/640 lr=3.00e-04 best heldout KL=0.1271 @ step 134 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 145/640 lr=3.00e-04 best heldout KL=0.1271 @ step 134 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 150/640 lr=3.00e-04 best heldout KL=0.1255 @ step 149 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 155/640 lr=3.00e-04 best heldout KL=0.1255 @ step 149 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.3s/step
+distill q25-7B->q25-72B: step 160/640 lr=3.00e-04 best heldout KL=0.1244 @ step 159 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.2s/step
+distill q25-7B->q25-72B: step 165/640 lr=3.00e-04 best heldout KL=0.1244 @ step 164 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.0s/step
+distill q25-7B->q25-72B: step 170/640 lr=3.00e-04 best heldout KL=0.1244 @ step 164 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.0s/step
+distill q25-7B->q25-72B: step 175/640 lr=3.00e-04 best heldout KL=0.1236 @ step 174 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.0s/step
+distill q25-7B->q25-72B: step 180/640 lr=3.00e-04 best heldout KL=0.1221 @ step 179 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.0s/step
+distill q25-7B->q25-72B: step 185/640 lr=3.00e-04 best heldout KL=0.1221 @ step 179 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.0s/step
+distill q25-7B->q25-72B: step 190/640 lr=3.00e-04 best heldout KL=0.1221 @ step 179 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.0s/step
+distill q25-7B->q25-72B: step 195/640 lr=3.00e-04 best heldout KL=0.1221 @ step 179 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.0s/step
+distill q25-7B->q25-72B: step 200/640 lr=3.00e-04 best heldout KL=0.1221 @ step 179 gpu_peak alloc=43.7GiB reserved=45.0GiB 33.0s/step
+distill q25-7B->q25-72B: EARLY STOP at step 200/640: 4 checks without a new best (patience 4); best heldout KL=0.1221 @ step 180
+learn q25-7B->q25-72B: ridge_distill nu=8 DISTILLED -> digest 6ba6c1da24c6
+q25-7B -> q25-72B: k=8 /home/ubuntu/kvt/mappers/q25-7B-to-q25-72B/mapper-k8-l0.01-s16-std0-8eed9a46a649-ridge_distill.safetensors
+wrote /home/ubuntu/kvt/runs/20261017T025140Z-learn/result.json
+date: extra operand ‘%T’
+Try 'date --help' for more information.
+[run_7b_g2n8] done 

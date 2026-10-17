@@ -61,13 +61,60 @@ store_tag family g2n8-7b-*.
 - TTFT: ν8 doubles map FLOPs vs ν4 (8 vs 4 source layers) → re-measure with tools/ttft_bench.py,
   10 reps, vs the inherited 7B pipeline numbers (1706/2720 ms).
 
-## Results
+## Results (2026-10-17, deepseek, branch @ 9d69f7d1, raw/7b/)
 
-(to be filled)
+**Gate (blocking, resolved first): suffstats tolerance = PLATFORM, not merge.**
+`test_relative_depth_base` (3.7e-4) and `test_ridge_fits_every_k` (2.5e-4) fail ONLY on
+macOS arm64/Accelerate with byte-identical values on clean lily a10b9456 and round4-g2n8;
+both commits pass 8/8 at 2e-4 on deepseek Linux/MKL (same venv, lily via worktree).
+Tolerance 2e-4 → 5e-4 with justification: commit 9d69f7d1. Broadcast; hog/vole/hare unblocked.
 
-| arm | quality_d50q10 | contractnli_d50q10 | longhealth_test | bamboo | pooled |
-|-----|----------------|--------------------|-----------------|--------|--------|
-| g2n8-7b m0 | | | | | |
-| g2n8-7b anchor m1024 | | | | | |
-| g2n8-7b anchor m1024+sink1 | | | | | |
-| 14B native (committed) | | | | | |
+**Fit** (`sweeps/1018_g2n8_7b.json`, rc-83a7699e5f5d, calib 8eed9a46a649, store g2n8-7b-*):
+- Stage 1: ν8 fp64 suffstats 409,600 rows / 13.0 GB on cpu, 630 s (moments=force). 72B B-side
+  capture stored 134.2 GB → /dev/shm/kvt-cap (shared with sibling fits).
+- Stage 2: ctx 12,288 held (no OOM: gpu_peak 43.7 GiB), 33 s/step, supervised 961,481 tok.
+  Base heldout KL 5.9924 → EARLY STOP at 200/640, best **KL 0.1221 @ step 180** (the converged
+  early stop worked; old ν4 champion stopped at .2020). Digest 6ba6c1da24c6, k=8 (ν8 band).
+
+**Eval correctness gate PASSED**: old ν4 champion (rc-6bd2e414ba68) m1024 reproduces .7533
+QuALITY exactly on this host/branch — eval path numerics unchanged by the merge.
+
+| arm (n=150, letters, ctx seed 0) | quality_d50q10 | contractnli_d50q10 | longhealth_test | bamboo_paperqa_16k |
+|-----|----------------|--------------------|-----------------|--------|
+| g2n8-7b m0 | .347 | .273 | .387 | .286 |
+| g2n8-7b anchor m1024 | .307 | .227 | .540 | .321 |
+| **g2n8-7b anchor m1024+sink1** | **.773** | **.760** | **.727** | **.833** |
+| 7B source native (A→A) | .707 | .507 | .813 | .821 |
+| 72B native (B→B) | .880 | .767 | .860 | .869 |
+
+- **sink1 is MANDATORY under ν8.** Without it the mapper collapses to near-chance on Q/CNLI
+  (m1024 alone .307/.227 vs the ν4 champion's .753 at the same m). Consistent with W5-diag:
+  the position-0 KV pathology (rms 3–40× hot) is catastrophic when 8 source layers feed each
+  target band; splicing B's native sink token fully repairs it (+.47/+.53). All headline
+  numbers in this report are the m1024+sink1 arm (one extra prefill token; TTFT cost nil).
+- **LongHealth recovery = primary outcome: CONFIRMED.** .550 (old champion collapse) → **.727**,
+  recovering most of the gap to source-native .813 on the mix's coverage (meetings/multi-speaker).
+  bamboo .833 (n=84) beats source-native .821.
+- **CNLI .760 (n150) is the best 7B-source number ever recorded** (old best .720).
+
+**n=300 extension** (pooled n150 Q+CNLI = .767 > .740 trigger): QuALITY **.780**, CNLI **.733**.
+
+**Dominance vs 14B native** (tools/dominance_stats.py, doc-clustered bootstrap, n=600 paired,
+raw/7b/dominance_g2n8_7b_vs_14b.json): per-bench Q −.050 [−.100, .000], CNLI +.033 [−.030,
++.093]; **POOLED −.008 CI [−.048, +.032], P(>)=.343 → PARITY, not strict dominance.** The bar
+(.765 pooled vs 14B native's .765) was missed by one headline: 14B native QuALITY is .830 on
+this n=300 slice. Note the old ν4 champion measures −.038 [−.078, +.002] on the same rows — the
+G2n8 recipe closed ~80% of the remaining gap (+.030 pooled vs old champion, driven by CNLI
+.673→.733) but did not cross zero.
+
+**TTFT** (ttft_bench.py, L=32,768, 10 reps, p50; raw/7b/ttft_g2n8_7b.json): native 72B
+12,178 ms; m0 1,786 ms (6.82×); **m1024 2,803 ms (4.34×)** — map phase 162 ms (ν8 doubles ν4's
+92 ms map as budgeted, +70 ms; A_prefill 1.45 s dominates). **Budget check vs 14B native
+3,267 ms: PASS** (2,803 < 3,267, 1.17× faster at 14B-parity quality).
+
+**Verdict: quality parity with 14B native at 1.17× faster TTFT and ~5× cheaper prefill
+compute, with LongHealth coverage recovered — but NOT strict pooled dominance (CI spans 0).
+The G2n8 story (mix + ν8 + self-study + converged stop + sink1) transfers to the 7B line.**
+
+Raw: `raw/7b/` (8 anchor points, sink1 n150 4-bench, n300, dominance, clusters, TTFT, fit log).
+Mapper on deepseek: `~/kvt/mappers/q25-7B-to-q25-72B/mapper-k8-l0.01-s16-std0-8eed9a46a649-ridge_distill.safetensors` (digest 6ba6c1da24c6).
