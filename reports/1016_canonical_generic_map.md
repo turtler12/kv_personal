@@ -224,8 +224,9 @@ locally for a check and match the plot's natives exactly; the plot is `/workspac
   - The generic map wins broadly: G2n8 13 / 18 beats, sup1k 12 / 18, and the two tie each other on 17 / 18.
   - ZebraLogic-type long grid reasoning ties to narrowly loses vs 1.7B. The only demonstrated fix is task-specific (task
     map .79).
-  - One last generic attempt, an eval-informed constraint-table stage-2 family (`sup1k+ctab`, 1015 §10.16), is running.
-    It is reported in its own column. If it is refuted or partial, the question closes.
+  - The last generic attempt, an eval-informed constraint-table stage-2 family (`sup1k+ctab`, 1015 §10.16), was
+    **refuted** (fresh 274 +.018 [−.033, +.066] vs sup1k; drift unchanged). The question is closed: ZebraLogic-type grid
+    reasoning needs a task-specific map.
 - **Long reasoning (ZebraLogic, 5–8k tokens): ties 1.7B, does not beat it.** The failure is exposure amplification: the
   map's per-token error is 2.0–2.6× larger along its own long output than along 8B's.
   - Only the per-task map removes it (1.07×).

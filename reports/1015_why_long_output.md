@@ -912,22 +912,32 @@ the predictive directions. Ridge on the top-variance subspace is not reduced-ran
 
 ## 10. Verdict (2026-10-16 morning): Round 3 (why) + Round 4 (fixing generic training)
 
-> **Bottom line (2026-10-17 03:00 UTC, interim; final summary replaces this when round 5 closes).**
-> - **The generic map wins broadly.** G2n8 beats 1.7B on 13 of 18 plot evals, ties 4, and loses only ZebraLogic (fresh
->   274: a tie, −.062 [−.128, +.007]). Without multiplicity control about one "beat" is expected by chance (PIQA's CI
->   edge is +.004). G2n8-sup1k (supervised turns cut to 1k) beats 1.7B on 12, ties 5, loses ZebraLogic, and **ties G2n8
->   on 17 of 18** (1016 §2). It is better on long generic validation (−.0034 ± .0009) at 44% of the supervised tokens.
-> - **8B-authored supervision matters** (§10.9): the same prompts answered by Qwen3.8 2.4T give a clearly worse map
->   (long-val +.0042 ± .0009).
-> - **ZebraLogic-type long grid reasoning ties to narrowly loses vs 1.7B; the only demonstrated fix is task-specific**
->   (task map .79). The failure is exposure amplification, and several things about it are now established:
->   - it predicts failure within a puzzle (§10.14 b);
->   - it scales with puzzle size, not with context length (§10.14 c);
->   - it is not caused by generator novelty on K&K (§10.15);
->   - it is not fixed by a better base fit (H1's premise did not hold, §10.14 a), by supervision length (§10.6, §10.11),
->     or by long-context reasoning rows (H2, §10.17).
-> - **`sup1k+ctab` (§10.16) is the last generic attempt**, eval-informed and reported separately. If it is refuted or
->   partial, the question closes: ZebraLogic needs a task-specific map.
+> **Summary (final, 2026-10-17 04:40 UTC; round 5 closed).**
+> - **sup1k vs G2n8 on all evals: equivalent.**
+>   - G2n8-sup1k (8B turns cut to 1k) ties G2n8 on 17 of 18 plot evals. The one CI excluding 0 is ContractNLI-off,
+>     −.040; about one is expected by chance in 18.
+>   - It also ties on the 474 / 500 confirmation runs: ZebraLogic fresh −.007, DevEval +.012.
+>   - vs 1.7B: sup1k beats on 12, ties 5, loses ZebraLogic; G2n8 beats on 13, ties 4, loses ZebraLogic (fresh 274: a tie).
+>   - sup1k is better on long generic validation at both fit seeds (−.0034 ± .0009, −.0025 ± .0006; §10.11, §10.18).
+> - **q38 verdict: 8B-authored supervision matters** (§10.9). The same prompts answered by Qwen3.8 2.4T give a clearly
+>   worse map (long-val +.0042 ± .0009, 4.8 SE). Its lower ZebraLogic drift ratio is a denominator effect.
+> - **Round-5 diagnostics (§10.14):**
+>   - drift predicts failure within a puzzle (hazard −.09 accuracy per SD);
+>   - it scales with puzzle size, not context length;
+>   - the ν16 / 65M base's "drift cut" is not established in absolute terms, so **H1 was skipped**.
+> - **Round-5 arms, all one knob:**
+>   - **LOGO-KK** (§10.15): refuted for generator novelty. K&K never amplifies, with or without K&K in stage 2.
+>   - **H2** (thinking on for long-context rows, §10.17): ties sup1k on LongHealth / BAMBOO / QuALITY-think. Not adopted.
+>   - **sup1k+ctab** (eval-informed constraint-table family, §10.16): **refuted.** Fresh 274 +.018 [−.033, +.066], drift
+>     unchanged.
+> - **Bottom line:**
+>   - The generic map wins broadly.
+>   - ZebraLogic-type long grid reasoning ties to narrowly loses vs 1.7B (best fresh-274 point: ctab −.051; G2n8
+>     −.062). Every generic knob tried moves it by ≤ .02 on fresh items.
+>   - **The only demonstrated fix is task-specific** (task map .79). The question is closed.
+> - **Recommended canonical generic map: G2n8-sup1k** (`rc-8660e1807241`). It is selected by the pre-registered generic
+>   rule (§10.6) at two seeds, ties G2n8 on the evals, and uses 44% of the stage-2 supervised tokens. **G2n8 stays the
+>   reference**; re-titling 1016 is the user's call.
 
 **Headline (final, 20:30 UTC).** The canonical generic map v2 is **G2n8**, selected on generic validation only
 (long generic validation §10.5; recipe and justification: `reports/1016_canonical_generic_map.md`). On every eval of
@@ -1727,6 +1737,29 @@ The generator and the per-rule drop counts are documented below when built.
   triggers no generation.
 - Queued on GPU0 (`/root/r4/ctab_pipeline.sh`), ETA ~05:20 UTC.
 
+**`sup1k+ctab` RESULT (2026-10-17 04:35 UTC; rule of §10.16, applied as written).**
+- Fit: early stop at 160, best held-out .0953 @140, on its own 120 held-out rows (not comparable).
+- Label: **eval-informed, constraint-table family added after the ZebraLogic loss.**
+
+| readout | sup1k | **sup1k+ctab** | ctab − sup1k (paired) | seed gap (sup1k s1 − s0, §10.18) |
+|---|---|---|---|---|
+| **ZebraLogic fresh 274 (decision)** | .540 | .558 | **+.018 [−.033, +.066]** | — |
+| ZebraLogic 200 (screening set, information) | .500 | .560 | +.060 [−.005, +.125] | — |
+| ctab − 1.7B, fresh 274 | — | — | −.051 [−.109, +.007] | — |
+| ZebraLogic-50 late 1–8k **absolute own KL** | .0280 | .0284 | +.0004 [−.0064, +.0075] | −.0000 [−.0049, +.0052] |
+| ZebraLogic-50 late 1–8k **hazard /1k** | 1.18 | 1.41 | +.23 [−.26, +.76] | +.00 [−.34, +.40] |
+| ratio / TF F ZebraLogic-50 (information) | 2.00 / .139 | 2.06 / .138 | +.06 / −.001 | +.02 / −.001 |
+| no harm: long-val TF KL (≤ +.004) | .0936 | .0947 | +.0011 ± .0006 (thinking on .0158 vs .0159, off .1473 vs .1454): **passes** | +.0016 |
+| no harm: DevEval-100 TF F (≤ +.005) | .141 | .144 | +.003: **passes** | −.004 |
+
+* **Verdict: REFUTED.** The fresh-274 Δ CI includes 0 with point +.018 < +.05, and drift is not lower: absolute own KL
+  +.0004, hazard +.23, both inside the seed spread.
+* A sixth stage-2 family of 8B's own reasoning over constraint tables (scheduling / ordering, solver-unique, 1/6 share)
+  does not transfer to ZebraLogic under the generic base. The per-token read (TF F .138) and the own-trajectory drift
+  are unchanged.
+* Per the pre-registration: **ZebraLogic-type long grid reasoning needs a task-specific map (in-domain base + stage 2),
+  and generic ZebraLogic work stops.** The 18-eval suite is not run for this arm.
+
 ### 10.17 H2 (sup1k-think) verdict, retargeted rule of §10.13 (4)
 
 Arm `rc-a01eac11d7e6`: sup1k with thinking ON for the 828 code / meetings / web rows. New 8B turns for those rows only
@@ -1789,6 +1822,12 @@ Early stop at 160, best held-out .1045 @140 (seed 0: 205, .1037 @185).
 * Everything else (TF F, ZebraLogic drift, accuracy) is within seed noise of G2n8.
 * sup1k's seed gap on ZebraLogic drift is essentially zero (hazard +.00 [−.34, +.40]). It is the seed gap for the ctab
   mechanism readout (§10.16).
+* **Generic drift (§10.6 secondary), late 1–8k own/TF ratio:**
+  - sup1k s0 1.22 ± .07, s1 1.20 ± .12;
+  - G2n8 s0 1.32 ± .13, s1 1.16 ± .08;
+  - H2 1.30 ± .13.
+
+  All within the seed spread.
 * **Selection by the pre-registered generic rule (§10.6):**
   - Eligible on long-val (within 2 paired SE of the best): sup1k (best) and H2 (+1.2 SE).
   - G2n8 is +3.8 SE (not eligible), LOGO-KK +2.75 SE, q38 +7.6 SE.
