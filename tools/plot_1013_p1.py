@@ -89,9 +89,18 @@ FT_HATCH = {b: "//" for b in ("bamboo_paperqa_16k_think", "longhealth_test_think
 FT_EPOCH_SRC = {"deveval": "DevEval repo-CV", "qmsum": "QMSum val", "zebralogic": "ZebraLogic val",
                 "quality_d50q10_think": "QuALITY val", "contractnli_d50q10_think": "ContractNLI val",
                 "math500": "MATH-500 val", "bcb": "BigCodeBench val"}  # else: fixed E* (FT_HATCH benches)
-FT_IDS = {"deveval": "DevEval 12/454", "qmsum": "QMSum 0"}
+FT_IDS = {"deveval": "DevEval 12/454", "qmsum": "QMSum 0/1,280", "math500": "MATH-500 14/1,280", "bcb": "BCB 1/564"}
 GEN_TRAIN_NOTE = {"math500": "task train: 1,280 train / 100 val problems", "bcb": "task train: 564 train / 62 val items"}
 BCB_KEY = "bcb-score-v1+env-31ee2bc7f098"  # the BigCodeBench scorer key the plot must read (kvt.gen_bcb.scorer_key())  # unfinished 8B responses dropped from the map's train ids
+
+
+def _math_key() -> str:
+    try:
+        from kvt.gen_math500 import scorer_key
+
+        return scorer_key()
+    except Exception:  # noqa: BLE001
+        return "math500-score-v1"
 
 
 def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
@@ -120,24 +129,31 @@ def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
           f"group's budgets / items. lr per recipe from DevEval repo-CV, applied unchanged ({lrs}); epoch: {ep}.")
     parts = []
     if has_kd:
-        parts.append("Distill = CE + KL to the 8B on the 8B's FINISHED responses" + (
-            " (thinking on: full responses; the task maps train on the first 1,024 trace tokens)" if think else ""))
+        mb = [b for b in ("math500", "bcb") if b in drawn and "FT distill-8B" in drawn[b]]
+        notes = ([f"{names(mb)}: full responses at the 4,096 + 16,384 protocol"
+                  + (", MATH up to ~6.8k tokens" if "math500" in mb else "")] if mb else []) + (
+            ["thinking on: full responses; the task maps train on the first 1,024 trace tokens"] if think else [])
+        parts.append("Distill = CE + KL to the 8B on the 8B's FINISHED responses" + (f" ({'; '.join(notes)})" if notes
+                                                                                    else ""))
     if has_gold:
         parts.append("gold = CE on gold answers")
     ids = [FT_IDS[b] for b in benches if b in FT_IDS] + (["thinking-on: per bench"] if think else [])
-    l2 = "; ".join(parts) + (f". FT ids = the map's train ids minus unfinished 8B responses ({', '.join(ids)})" if has_kd
-                             else "") + "."
+    l2 = "; ".join(parts) + (f". FT ids = the map's train ids minus unfinished 8B responses ({', '.join(ids)} dropped)"
+                             if has_kd else "") + "."
     if "deveval" in drawn and len(drawn["deveval"]) > 1:
         l2 += (" On DevEval the bar order between the FT arms at seed 0 is a tie (see the k=4 table in "
                "reports/1015_finetune_vs_transfer.md).")
-    l3 = "Seed-0 natives / maps generated on earlier pods (H100 / H200), FT arms on the 1015 H200 pod" + (
+    nb = [b for b in ("math500", "bcb") if b in drawn]
+    l3 = ("Seed-0 natives / maps of the 1013 groups generated on earlier pods (H100 / H200); "
+          + (f"{names(nb)} natives / maps and " if nb else "") + "FT arms on the 1015 H200 pod") + (
         f"; all DevEval scored under {key} on one pod" if "deveval" in drawn else "") + (
-        f"; BigCodeBench under {BCB_KEY}" if "bcb" in drawn else "") + "."
+        f"; BigCodeBench under {BCB_KEY}" if "bcb" in drawn else "") + (
+        f"; MATH-500 under {_math_key()}" if "math500" in drawn else "") + "."
     extra = [b for b in ("math500", "bcb") if b in drawn]
     l4 = ("Task maps: one recipe on every bench; supervision = the first <= 1,024 tokens of the 8B's seed-0 response on the "
           "task's train items" + ("; QMSum config T = 512, but every QMSum response is < 512 tokens, so identical to 1,024"
                                   if "qmsum" in drawn else "")
-          + (f"; {names(extra)} maps refit at 1,024" if extra else "") + ".")
+          + (f"; {' and '.join(names([b]) for b in extra)} maps refit at 1,024" if extra else "") + ".")
     return "\n".join([l1, l2, l3, l4])
 
 
