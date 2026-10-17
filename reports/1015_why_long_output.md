@@ -1590,3 +1590,38 @@ divergence.
 - **LOGO-KK proceeds** as pre-registered. Since drift scales with puzzle size, its readout set (K&K with 6–8 people)
   sits in the high-depth regime. If LOGO-KK is refuted, the critic's next test (drift vs K&K depth, 3 vs 8 people) is
   supported a priori by (c).
+
+### 10.15 LOGO-KK result (pre-registered §10.13 (2)): is amplification caused by the generator being absent from stage 2?
+
+**Arm** `rc-b89bb9b43999` = G2n8 minus its 85 train + 7 held-out Knights & Knaves stage-2 rows. It reuses G2n8's cached
+8B turns bitwise; corpus `generic-selfstudy-nokk` v1 (sha d70e4cc5). Early stop at 195, best held-out .1036 @175 (on its
+own 93 held-out rows; G2n8 stopped at 115).
+
+**Readout set** `generic-kkfld-fresh` v1 (sha 8424c03f):
+- 48 fresh K&K puzzles (6 / 7 / 8 people, 16 each) + 48 fresh FLD.v2 items;
+- self-study-side units used by no corpus; 13-gram filters dropped 0;
+- 8B native turns at cap 8,192 as the TF reference;
+- each map's own trajectory with eval sampling;
+- window 1–8k (rows where both own and TF reach 1,024); 4,000 bootstraps over prompts, paired.
+
+| source | n | own/TF ratio parent → child, Δ [95% CI] | absolute own KL, Δ | hazard /1k, Δ | accuracy parent / child |
+|---|---|---|---|---|---|
+| **K&K (left out)** | 48 | 1.00 → 1.02, **+.02 [−.06, +.11]** | .0078 → .0103, +.0025 [+.0018, +.0032] | .10 → .18, +.08 [+.01, +.14] | .438 / .396 (8B native .354 at the 8k cap) |
+| FLD (control) | 47 | 1.40 → 1.47, +.07 [−.24, +.39] | .0181 → .0190, +.0009 [−.0030, +.0052] | .78 → .64, −.14 [−.52, +.24] | — |
+
+Long-val (no harm): .0946 vs G2n8 .0970, **−.0023 ± .0008 paired (better)**. This is probably the stopping point (195 vs
+115 steps, on a different held-out set) and/or the smaller puzzle share (as with sup1k: the gain is in the thinking-off
+rows, .1467 vs .151). Not separated.
+
+* **Verdict: REFUTED** by the pre-registered rule (K&K Δratio CI includes 0 and |Δ| < .2). Removing K&K from stage 2
+  makes the map's per-token error on fresh K&K about 30% larger along BOTH 8B's trace and its own trajectory: absolute
+  own KL and TF KL rise together, and the hazard rises slightly. It creates **no amplification**: the ratio stays ≈ 1.0.
+  Coverage of a generator buys fidelity on it, but **being out of coverage is not what makes a long reasoning trace
+  amplify**.
+* Even the parent shows no amplification on 6–8-person K&K (ratio 1.00), although these traces are long
+  (constraint-logic reasoning to the 8k cap). The 2–2.6× amplification is specific to ZebraLogic. Within ZebraLogic it
+  scales with puzzle size (§10.14 (c)). So the driver is something about grid / multi-attribute constraint tracking, not
+  long logic reasoning in general and not generator novelty. The critic's refuted-branch follow-up (K&K depth 3 vs 8
+  under the parent) is unlikely to be informative, since K&K at 6–8 people already reads 1.0.
+* Consequence: the generic route "add more structured generators to stage 2" (critic option c) is dropped. A generic
+  proxy for the ZebraLogic regime would need grid-style multi-attribute puzzles from another generator.
