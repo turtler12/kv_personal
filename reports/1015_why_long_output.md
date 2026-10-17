@@ -1380,6 +1380,35 @@ lr 1e-5 (`rc-f538337203bf`, running) rather than 1e-4 (which diverged in the smo
 worse than the rank-16 correction at both lrs. Not adopted.** With 1,280 rows × < 1 pass, the low-rank adapter is the
 better-regularised choice, and capacity in the correction is not the bottleneck (cf. R1: MLP, 1014: rank 256).
 
+**G2n8-q38 result (verdict, 2026-10-17 01:00 UTC; rule above).**
+- Fit `rc-1a22600347b9`, corpus `generic-selfstudy-q38` v1 (sha 35f6e8a2, after regenerating 47 empty rows).
+- Early stop at 115, best held-out .1009 @95. That held-out set is Qwen3.8's own answers, so it is not comparable to
+  G2n8's .1004.
+- API cost $36.73.
+
+| readout | G2n8 | **G2n8-q38** | q38 − G2n8 | seed gap (§10.10) |
+|---|---|---|---|---|
+| **long-val TF KL** (8B's untruncated answers) | .0970 | **.1012** | **+.0042 ± .0009 paired (4.8 SE worse)** | .0006 |
+| long-val by length 0–1k / 1–2k / 2–4k / 4k+ | .1047 / .0237 / .0118 / .0073 | .1096 / .0264 / .0129 / .0088 | worse in every bin | — |
+| long-val thinking on / off | .016 / .151 | .018 / .157 | worse in both | — |
+| TF F ZebraLogic-50 / DevEval-100 | .141 / .139 | .163 / .149 | +.022 / +.010 (CIs separate on ZebraLogic) | ≤ .004 |
+| ZebraLogic 8k own/TF ratio, 1–2k / 4–8k | 2.20 / 2.60 | 1.94 / 2.26 | lower, but see the next row | .26 / .13 |
+| ZebraLogic late 1–8k absolute own KL / hazard per 1k (§10.14 method) | .0287 / 1.50 | .0277 / 1.20 | −.0011 [−.0065, +.0053] / −.30 [−.76, +.18] (ties) | +.0015 / −.16 |
+| generic drift, late 1–8k ratio | 1.32 ± .13 | 1.31 ± .21 | tie | .16 |
+| ZebraLogic first-50 accuracy | .48 | .52 | +.04 (within the seed gap) | .06 |
+
+- **Verdict: on-policy (8B-authored) supervision matters.** Gold answers from a far stronger model (Qwen3.8
+  2.4T-A95B) on the exact same prompts make the map clearly worse on long generic validation: 4.8 paired SE, 7× the
+  seed gap, worse in every position bin and in both thinking modes. Teacher-forced fidelity on ZebraLogic is also
+  worse (F +.022).
+- Its lower ZebraLogic drift ratio is a denominator effect: TF KL is higher (.0149 vs .0134), while absolute own KL
+  and hazard tie G2n8. So off-policy text does not buy less drift either.
+- Mechanism (consistent with §3 of 1016): distilling 8B's next-token distribution along token sequences 8B itself
+  would produce trains the map where 8B actually decodes. Another model's text puts the supervised positions on
+  sequences 8B finds less likely (q38 mapped NLL on long-val .365 vs .359).
+- Per the pre-registered rule, the full ZebraLogic 474 / DevEval 500 evals are NOT run for q38. The canonical recipe
+  keeps 8B's own answers.
+
 ### 10.10 Seed-to-seed spread of the canonical recipe (G2n8 seed 0 vs seed 1 `rc-c5c9ff6025f4`, same recipe and data)
 
 | readout | G2n8 seed 0 | G2n8 seed 1 | seed gap | largest arm gaps vs G2n8, for comparison |
