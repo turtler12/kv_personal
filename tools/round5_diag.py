@@ -182,6 +182,18 @@ def part_c(items, data) -> None:
         ok = np.isfinite(v)
         r, p = spearmanr(ctx[ok], v[ok])
         print(f"- {lab}: Spearman rho {r:+.2f} (p {p:.3f}, n {int(ok.sum())})")
+        if lab.startswith("hazard"):
+            import re
+            cells = np.array([np.prod([int(g) for g in re.search(r"(\d+)x(\d+)", it.id).groups()]) for it in items], float)
+            r1, p1 = spearmanr(cells, ctx)
+            r2, p2 = spearmanr(cells[ok], v[ok])
+            # residualize hazard ranks on puzzle size ranks within the same-size groups: hazard vs ctx within size
+            within = [(c, j) for c in np.unique(cells) for j in np.where((cells == c) & ok)[0]]
+            xs = np.array([ctx[j] - ctx[(cells == c) & ok].mean() for c, j in within])
+            ys = np.array([v[j] - v[(cells == c) & ok].mean() for c, j in within])
+            r3, p3 = spearmanr(xs, ys)
+            print(f"  puzzle size (houses × attributes): vs context rho {r1:+.2f} (p {p1:.3f}); vs hazard rho {r2:+.2f} "
+                  f"(p {p2:.3f}); hazard vs context WITHIN size (demeaned per size) rho {r3:+.2f} (p {p3:.3f})")
 
 
 def main() -> int:
