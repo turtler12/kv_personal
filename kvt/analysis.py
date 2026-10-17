@@ -218,6 +218,14 @@ def qa_rows(who: str, a: str, b: str, bench: str, split: bool) -> dict:
         model = a if who == "A" else b
         return _rowvals(C.native_cache(model, key).path,
                         _want(key, split, arm="native", model_id=resolve(model).model_id))
+    if who.startswith("file:"):  # a reasoning-store mapper (`kvt evaluate-benchmark --mapper-file <name>`)
+        from kvt.mapper import load_mapper_artifact
+        from kvt.reason import reason_mapper_path
+
+        name = who[len("file:"):]
+        digest = load_mapper_artifact(str(reason_mapper_path(name)), device="cpu").digest()
+        return _rowvals(C.transfer_cache(a, b, key).path,
+                        _want(key, split, arm=("A->B(ctx)" if split else "A->B") + f"@file:{name}", mapper_digest=digest))
     c = parse(who)
     digest = sel_digest(a, b, c["method"], c["calib"])
     if digest is None:
