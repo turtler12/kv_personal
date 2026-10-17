@@ -41,6 +41,11 @@ v2 − 1.7B paired, cluster-resampled). An arm missing any plotted item is "pend
         --v2-on file:G2n8 --v2-env KVT_CACHE_ROOT=/root/r4/cache --v2-env KVT_REASON_ROOT=/dev/shm/.../reason \\
         --v2-env KVT_MAPPER_ROOT=/root/r4/store/mappers --v2-env KVT_RUNCONFIG_ROOT=/root/r4/store/runconfigs \\
         --v2-also 'G4|rc-5b5b6b1655f9|file:G4' --v2-table table.md
+
+Second generic v2 bar (2026-10-17, --v2b-name/--v2b-off/--v2b-on, optional --v2b-label): another generic map drawn
+right of "generic v2 (<v2-name>)", solid in a darker green (V2B_COLOR), legend + slug caption line; its rows come from
+the same --v2-env roots and pass the same per-item reconstruction and protocol checks; the table gets its column plus
+"<v2b> − 1.7B" and "<v2b> − <v2>" (paired, same resamples).
 """
 
 from __future__ import annotations
@@ -136,6 +141,7 @@ def ft_caption(drawn: dict[str, set[str]], key: str) -> str:
     return "\n".join([l1, l2, l3, l4])
 
 
+V2B_COLOR = "#145a14"  # second generic v2 bar: solid, darker green than KVLingo's #2ca02c
 EXTRA_NATIVE_COLOR = "#9e9e9e"  # a third native model (default Qwen3-4B), solid: native, not task-specific
 
 
@@ -295,6 +301,8 @@ def v2_collect(d: dict, cfgs: dict, pair: str, a: argparse.Namespace) -> dict:
     import reason_ci as RC
 
     spec = [{"name": a.v2_name, "off": a.v2_off, "on": a.v2_on}]
+    if a.v2b_name:
+        spec.append({"name": a.v2b_name, "off": a.v2b_off, "on": a.v2b_on})
     for s in a.v2_also:
         n_, off, on = s.split("|")
         spec.append({"name": n_, "off": off, "on": on})
@@ -362,7 +370,20 @@ def v2_collect(d: dict, cfgs: dict, pair: str, a: argparse.Namespace) -> dict:
                 e["rows"].append({"label": f"generic v2 ({a.v2_name})", "arm": f"A->B@{a.v2_on}",
                                   "method": "KVLingo", "kind": "generic", "cfg": a.v2_on, "acc": p["acc"], "v2": True})
             e["v2_status"] = p["status"]
+            if a.v2b_name:
+                pb = out[a.v2b_name]["groups"][f"{regime}/{bench}"]
+                if pb["status"] == "ok":
+                    if p["status"] == "ok":  # second v2 vs the first, paired on the same items / resamples
+                        va = np.array([dump[a.v2_name]["benches"][f"{regime}/{bench}"]["vals"][i] for i in ids])
+                        vb = np.array([dump[a.v2b_name]["benches"][f"{regime}/{bench}"]["vals"][i] for i in ids])
+                        pb["d_vs_v2"] = boot.mean(vb - va).to_dict()
+                    e["rows"].append({"label": v2b_label(a), "arm": f"A->B@{a.v2b_on}", "method": "KVLingo",
+                                      "kind": "generic_v2b", "cfg": a.v2b_on, "acc": pb["acc"], "v2": True})
     return out
+
+
+def v2b_label(a: argparse.Namespace) -> str:
+    return a.v2b_label or f"generic v2-b ({a.v2b_name})"
 
 
 def v2_validate(v2: dict, d: dict, pair: str) -> list[str]:
@@ -399,7 +420,7 @@ def v2_validate(v2: dict, d: dict, pair: str) -> list[str]:
     return bad
 
 
-def v2_table(v2: dict, d: dict, pair: str, primary: str) -> str:
+def v2_table(v2: dict, d: dict, pair: str, primary: str, second: str | None = None) -> str:
     """Per-eval markdown table: accuracy [95% CI] of 1.7B / 8B / old generic / v2 / task (KVLingo) / extra maps,
     and v2 − A paired (same clustered resamples)."""
     import reason_ci as RC
@@ -407,7 +428,8 @@ def v2_table(v2: dict, d: dict, pair: str, primary: str) -> str:
     A, B = pair.split("-")
     extra = [n for n in v2 if n != primary]
     head = (["eval", "n (clusters)", f"{A}", f"{B}", "old generic (KVLingo)", f"generic v2 ({primary})",
-             "KVLingo task"] + [f"{n}" for n in extra] + [f"{primary} − {A} (paired)"])
+             "KVLingo task"] + [f"{n}" for n in extra] + [f"{primary} − {A} (paired)"]
+            + ([f"{second} − {A} (paired)", f"{second} − {primary} (paired)"] if second else []))
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
 
     def s(st: dict | None) -> str:
@@ -432,8 +454,13 @@ def v2_table(v2: dict, d: dict, pair: str, primary: str) -> str:
             for x in extra:
                 gx = v2[x]["groups"].get(f"{regime}/{bench}", {})
                 cells.append(s(gx.get("acc")) if gx.get("status") == "ok" else gx.get("status", "—"))
-            dA = g.get("d_vs_A")
-            cells.append(RC.Stat(**{k: dA[k] for k in ("est", "lo", "hi", "n", "clusters")}).fmt() if dA else "—")
+            def dfmt(st: dict | None) -> str:
+                return RC.Stat(**{k: st[k] for k in ("est", "lo", "hi", "n", "clusters")}).fmt() if st else "—"
+
+            cells.append(dfmt(g.get("d_vs_A")))
+            if second:
+                gb = v2[second]["groups"].get(f"{regime}/{bench}", {})
+                cells += [dfmt(gb.get("d_vs_A")), dfmt(gb.get("d_vs_v2"))]
             lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
 
@@ -566,6 +593,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--v2-on", default=None, help="generic v2: kvt.reason arm cfg (file:<name> or rc-<hash>)")
     ap.add_argument("--v2-env", action="append", default=[], help="KEY=VALUE env of the v2 result roots (repeat)")
     ap.add_argument("--v2-also", action="append", default=[], help="table-only map 'NAME|OFFCFG|ONCFG' (repeat)")
+    ap.add_argument("--v2b-name", default=None, help="second generic v2 bar (darker green), same --v2-env roots")
+    ap.add_argument("--v2b-off", default=None, help="second generic v2: cfg of its evaluate-benchmark rows (rc-<hash>)")
+    ap.add_argument("--v2b-on", default=None, help="second generic v2: kvt.reason arm cfg (file:<name> or rc-<hash>)")
+    ap.add_argument("--v2b-label", default=None, help="bar / legend label of the second v2 (default 'generic v2-b (NAME)')")
     ap.add_argument("--v2-table", default=None, help="write the per-eval markdown table here")
     ap.add_argument("--v2-json", default=None, help="write the v2 per-group statistics here")
     ap.add_argument("--v2-dump", default=None, help=argparse.SUPPRESS)  # internal: subprocess mode (spec JSON)
@@ -577,6 +608,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.v2_name:
         if not (a.v2_off and a.v2_on):
             raise SystemExit("--v2-name needs --v2-off and --v2-on")
+        if a.v2b_name and not (a.v2b_off and a.v2b_on):
+            raise SystemExit("--v2b-name needs --v2b-off and --v2b-on")
         v2 = v2_collect(d, json.loads(Path(a.cfgs).read_text()), a.pair, a)
         for name, mv in v2.items():
             for key, g in mv["groups"].items():
@@ -588,7 +621,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.v2_json:
             Path(a.v2_json).write_text(json.dumps(v2, indent=1))
         if a.v2_table:
-            Path(a.v2_table).write_text(v2_table(v2, d, a.pair, a.v2_name))
+            Path(a.v2_table).write_text(v2_table(v2, d, a.pair, a.v2_name, a.v2b_name))
             print(f"[v2] wrote {a.v2_table}")
     problems = validate(d, a.pair, a.deveval_scorer)
     if v2 is not None:
@@ -656,6 +689,9 @@ def main(argv: list[str] | None = None) -> int:
             bars = [("native", None, f"{A} native", "white", 1.0)]
             bars += [("generic", m, f"generic v2 ({a.v2_name})" if (v2 is not None and m == "KVLingo")
                       else f"{m} generic", c, 1.0) for m, c in shown]
+            if v2 is not None and a.v2b_name and any(m == "KVLingo" for m, _ in shown):
+                i_kv = max(i for i, b_ in enumerate(bars) if b_[0] == "generic" and b_[1] == "KVLingo")
+                bars.insert(i_kv + 1, ("generic_v2b", "KVLingo", v2b_label(a), V2B_COLOR, 1.0))
             if task:
                 bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in shown]
             if regime in ("on", "gen"):  # A + FT (task) arms of this benchmark in the cfg JSON (scored or pending)
@@ -785,6 +821,10 @@ def main(argv: list[str] | None = None) -> int:
         fig.text(0.43, y_cap, f"KVLingo generic v2 ({a.v2_name}) = {v2[a.v2_name]['slug']}", ha="center",
                  fontsize=9.5, color="#333333")
         y_cap -= 0.015
+        if a.v2b_name:
+            fig.text(0.43, y_cap, f"KVLingo {v2b_label(a)} = {v2[a.v2b_name]['slug']}", ha="center",
+                     fontsize=9.5, color="#333333")
+            y_cap -= 0.015
     if ft_seen:
         cap = a.ft_caption.replace("{key}", a.deveval_scorer) if a.ft_caption else ft_caption(ft_drawn, a.deveval_scorer)
         print("[plot] FT caption:\n" + cap)
@@ -798,6 +838,8 @@ def main(argv: list[str] | None = None) -> int:
     handles = [Patch(facecolor="white", edgecolor="black", label=f"{A} native")]
     handles += [Patch(facecolor=c, edgecolor="black", label=(f"KVLingo generic v2 ({a.v2_name})" if (
         v2 is not None and m == "KVLingo") else f"{m} (generic)")) for m, c in shown]
+    if v2 is not None and a.v2b_name and any(m == "KVLingo" for m, _ in shown):
+        handles += [Patch(facecolor=V2B_COLOR, edgecolor="black", label=f"KVLingo {v2b_label(a)}")]
     handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
                 for m, c in shown]
     handles += [Patch(facecolor=ft_color(m), alpha=TASK_ALPHA, edgecolor="black",
