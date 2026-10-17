@@ -161,6 +161,19 @@ LOGIC75_NAME = "generic-selfstudy-logic75"  # 75% logic: row i is logic unless i
 # emptied: Qwen2.5's template has no <think> tokens). Response cap Q25_CONT_CAP tokens at generation time.
 Q25_NAME = "generic-selfstudy-q25"
 Q25_CONT_CAP = 2_048
+# Round-5 data scaling (results/round5-20261017/PLAN.md, W-DATA5): the XL self-study corpus = 4 x round 4 (5,520 rows,
+# held-out 400 -- proportional to v1's 100/1,380), SAME five families / templates / decontam / caps, drawn from the
+# SCALING-STREAM side of the group hash split (side_of == "stream"), so zero unit / repo / meeting overlap with the
+# round-4 pool or selfstudy sides. The extended stage-1 pool generic-mix-600 (600 docs x 32k, 120 per family) is built
+# from the SAME stream side FIRST; the XL self-study then excludes its units -> the two round-5 consumers are disjoint
+# from each other by construction and from every round-4 artifact by the side split (both asserted at build).
+XL_NAME = "generic-selfstudy-xl"            # prompts corpus (format "selfstudy"; the q25 responses are merged below)
+Q25_XL_NAME = "generic-selfstudy-q25-xl"    # THE round-5 stage-2 corpus (format "localtext")
+XL_N = 5_520
+XL_HELDOUT = 400
+XL_SEED_SALT = "selfstudy-q25-xl-v1"        # per-row generation seed salt (round 4 used "selfstudy-q25-v1")
+POOL600_NAME = "generic-mix-600"            # extended stage-1 pool: 600 docs x 32k from the stream side
+DOCS_PER_FAMILY_600 = 120
 WEB_POOL = "rows250k-2250k"
 WEB_SHA = "a3eac51c51cb150cd0e5dbda98521d1fee5447017b9d369ff7f3fce965f608c3"
 AM_S0 = ("am-qwen3-reasoning-r49844817-resp1024-pre8192-s0-dc2.jsonl", "am-qwen3-chat-r49844817-resp1024-pre8192-s0-dc2.jsonl")
@@ -737,9 +750,9 @@ def interleave(per_family: dict[str, list[Any]], n: int) -> list[Any]:
 
 
 def pool_docs(units: dict[str, list[Unit]], rec: dict[str, dict], tok: Any,
-              per_family: int = DOCS_PER_FAMILY) -> dict[str, list[dict]]:
+              per_family: int = DOCS_PER_FAMILY, side_name: str = "pool") -> dict[str, list[dict]]:
     """The G1 docs per family (puzzle: sources rotate openthoughts, kk, fld)."""
-    side = kept(units, rec, "pool")
+    side = kept(units, rec, side_name)
     ntok = {uid: r["n_tokens"] for uid, r in rec.items()}
     out: dict[str, list[dict]] = {}
     for fam in FAMILIES:
@@ -760,16 +773,20 @@ def pool_docs(units: dict[str, list[Unit]], rec: dict[str, dict], tok: Any,
 
 
 def build_pool(name: str = POOL_NAME, *, procs: int = 32, log: Any = print) -> dict[str, Any]:
-    """Build the G1 pool (see module doc) at kvt.domain.pool_path(name); idempotent."""
+    """Build the G1 pool (see module doc) at kvt.domain.pool_path(name); idempotent. ``generic-mix-600`` (round 5)
+    is the same recipe at 120 docs per family drawn from the SCALING-STREAM side (disjoint from every round-4
+    consumer by the group hash split; the XL self-study then excludes its units -> disjoint within round 5 too)."""
     from . import domain
     from .calibration import NAMESPACE
     from .data import build_selection_key, content_sha256
     from .registry import load_tokenizer, resolve
 
+    per_family = DOCS_PER_FAMILY_600 if name == POOL600_NAME else DOCS_PER_FAMILY
+    side_name = "stream" if name == POOL600_NAME else "pool"
     out_path, meta_path = domain.pool_path(name), domain.meta_path(name)
     tok_pin = resolve("1.7B")
     params = {"pool": name, "version": domain.VERSION, "builder": f"kvt.generic_data {VERSION}", "families":
-              list(FAMILIES), "docs_per_family": DOCS_PER_FAMILY, "doc_tokens": DOC_TOKENS,
+              list(FAMILIES), "docs_per_family": per_family, "doc_tokens": DOC_TOKENS, "side": side_name,
               "pins": {k: [p.repo, p.rev, list(p.files), p.license] for k, p in PINS.items()},
               "web": [WEB_POOL, WEB_SHA, BASE_EXCLUDE], "chat": ["am-qwen3 reasoning", CHAT_SEED, CHAT_ROWS],
               "candidates": CANDIDATES, "strict": list(STRICT), "refined": list(REFINED),
@@ -782,8 +799,8 @@ def build_pool(name: str = POOL_NAME, *, procs: int = 32, log: Any = print) -> d
     t0 = time.time()
     units, rec = scan(procs, log=log)
     tok = load_tokenizer("1.7B")
-    fam_docs = pool_docs(units, rec, tok)
-    rows = interleave(fam_docs, DOCS_PER_FAMILY * len(FAMILIES))
+    fam_docs = pool_docs(units, rec, tok, per_family, side_name)
+    rows = interleave(fam_docs, per_family * len(FAMILIES))
     ds_name, n = domain.dataset_id(name), len(rows)
     for slot, d in enumerate(rows):
         j = sum(r["family"] == d["family"] for r in rows[:slot])
@@ -804,9 +821,12 @@ def build_pool(name: str = POOL_NAME, *, procs: int = 32, log: Any = print) -> d
     strata = {f: {"docs": len(fam_docs[f]), "tokens": sum(d["n_tokens"] for d in fam_docs[f]),
                   "units": sum(len(d["parts"]) for d in fam_docs[f]),
                   "sources": dict(Counter(d["source"] for d in fam_docs[f])),
-                  "tokens_min_max": [min(d["n_tokens"] for d in fam_docs[f]), max(d["n_tokens"] for d in fam_docs[f])],
-                  "in_first_200": sum(d["family"] == f for d in first[:200]),
-                  "in_200_232": sum(d["family"] == f for d in first[200:])} for f in FAMILIES}
+                  "tokens_min_max": [min(d["n_tokens"] for d in fam_docs[f]), max(d["n_tokens"] for d in fam_docs[f])]}
+              for f in FAMILIES}
+    if name == POOL_NAME:  # the round-4 base shape (200 train + 32 select); other shapes: any prefix is stratified
+        for f in FAMILIES:
+            strata[f]["in_first_200"] = sum(d["family"] == f for d in first[:200])
+            strata[f]["in_200_232"] = sum(d["family"] == f for d in first[200:])
     done = {"params": params, "docs": len(rows), "sha256": hashlib.sha256(payload).hexdigest(),
             "strata": strata, "code_licenses": dict(lic), "decontam": decontam_summary(units, rec),
             "selection": "keys stratified: doc i = family FAMILIES[i % 5]; its id nonce puts its canonical key in "
@@ -1005,6 +1025,84 @@ def build_selfstudy(n: int = 1_380, n_heldout: int = 100, *, procs: int = 32, lo
             "chat": ["am-qwen3 reasoning", CHAT_SEED, CHAT_ROWS], "built_seconds": round(time.time() - t0)}
     path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
     log(f"[generic] self-study: {len(rows)} rows -> {path} (sha256 {meta['sha256']})\n"
+        + json.dumps(meta["per_family"], indent=1))
+    return meta
+
+
+def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int = 32,
+                       log: Any = print) -> dict[str, Any]:
+    """Round-5 XL self-study prompts (``generic-selfstudy-xl``): build_selfstudy's exact recipe (same five families,
+    TEMPLATES, caps, interleave, decontaminated scan) at 4x the rows, drawn from the SCALING-STREAM side of the group
+    hash split -- zero unit / repo / meeting overlap with the round-4 pool ('pool' side) or self-study ('selfstudy'
+    side). Units consumed by the built ``generic-mix-600`` pool (also stream-side) are EXCLUDED first, and overlap is
+    ASSERTED against: the generic-mix + generic-mix-600 pool parts, and the round-4 generic-selfstudy v1 parts + ids
+    (when the file is present). Held-out = the first ``n_heldout`` rows (80 per family), proportional to v1's 100."""
+    from .registry import load_tokenizer
+
+    if n % len(FAMILIES) or n_heldout % len(FAMILIES):
+        raise ValueError(f"n {n} and n_heldout {n_heldout} must be multiples of {len(FAMILIES)} (equal strata)")
+    t0 = time.time()
+    units, rec = scan(procs, log=log)
+    side = kept(units, rec, "stream")
+    from . import domain
+
+    used: dict[str, set[str]] = {}  # parts of the built pools: exclusion (mix-600) + assertion (both)
+    for pool_name_ in (POOL_NAME, POOL600_NAME):
+        parts: set[str] = set()
+        if domain.pool_path(pool_name_).exists():
+            for line in domain.pool_path(pool_name_).read_bytes().split(b"\n"):
+                if line.strip():
+                    parts.update(json.loads(line)["parts"])
+        used[pool_name_] = parts
+    if not used[POOL600_NAME]:
+        raise FileNotFoundError(f"{domain.pool_path(POOL600_NAME)} missing: build generic-mix-600 FIRST (the XL "
+                                "self-study excludes its units)")
+    excl = used[POOL600_NAME]
+    side = {k: [u for u in us if u.uid not in excl] for k, us in side.items()}
+    tok = load_tokenizer("8B")
+    ntok = {uid: r["n_tokens"] for uid, r in rec.items()}
+    per = n // len(FAMILIES)
+    fam_rows = {}
+    for fam in FAMILIES:
+        src = {s: side[s] for s in PUZZLE_SOURCES} if fam == "puzzle" else side[fam]
+        fam_rows[fam] = selfstudy_rows_for(fam, src, per, tok, ntok)  # type: ignore[arg-type]
+    rows = interleave(fam_rows, n)
+    # overlap assertions: pool parts (both pools) and the round-4 self-study corpus (parts + ids), when present
+    for pool_name_, parts in used.items():
+        clash = [r["id"] for r in rows if set(r["parts"]) & parts]
+        if clash:
+            raise AssertionError(f"XL self-study rows share units with {pool_name_}: {clash[:3]}")
+    r4_path, r4_overlap = selfstudy_path(SELFSTUDY_NAME), "round-4 corpus not present on this host"
+    if r4_path.exists():
+        r4 = [json.loads(x) for x in r4_path.read_bytes().split(b"\n") if x.strip()]
+        r4_parts = {p for r in r4 for p in r["parts"]}
+        r4_ids = {r["id"] for r in r4}
+        clash = [r["id"] for r in rows if r["id"] in r4_ids or set(r["parts"]) & r4_parts]
+        if clash:
+            raise AssertionError(f"XL self-study overlaps the round-4 corpus: {clash[:3]}")
+        r4_overlap = f"checked against {r4_path.name}: 0 shared ids, 0 shared units ({len(r4)} round-4 rows)"
+    path = selfstudy_path(XL_NAME)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(payload)
+    os.replace(tmp, path)
+    q = lambda xs, f: sorted(xs)[min(len(xs) - 1, int(len(xs) * f))]
+    meta = {"name": XL_NAME, "version": VERSION, "n": n, "n_heldout": n_heldout, "families": list(FAMILIES),
+            "side": "stream", "excluded_pool600_units": len(excl), "round4_overlap": r4_overlap,
+            "thinking": THINKING, "context_tokens_cap": CONTEXT_TOKENS, "max_prompt": MAX_PROMPT,
+            "sha256": hashlib.sha256(payload).hexdigest(),
+            "per_family": {f: {"rows": len(fam_rows[f]), "heldout": sum(r["family"] == f for r in rows[:n_heldout]),
+                               "sources": dict(Counter(r["source"] for r in fam_rows[f])),
+                               "templates": dict(Counter(r["template"] for r in fam_rows[f])),
+                               "prefix_tokens_p10_p50_p90_max": [q([r["prefix_tokens"] for r in fam_rows[f]], x)
+                                                                 for x in (.1, .5, .9, .999)]}
+                           for f in FAMILIES},
+            "decontam": decontam_summary(units, rec), "disjoint_from_pools_checked": sorted(used),
+            "pins": {k: [p.repo, p.rev] for k, p in PINS.items()}, "web": [WEB_POOL, WEB_SHA, BASE_EXCLUDE],
+            "chat": ["am-qwen3 reasoning", CHAT_SEED, CHAT_ROWS], "built_seconds": round(time.time() - t0)}
+    path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
+    log(f"[generic] XL self-study: {len(rows)} rows -> {path} (sha256 {meta['sha256']}; {r4_overlap})\n"
         + json.dumps(meta["per_family"], indent=1))
     return meta
 
@@ -1220,7 +1318,7 @@ def with_stage2_data(rc: Any, data: str) -> Any:
 
 
 # ------------------------------------------------------------------------------- round 4: Qwen2.5 self-study port
-def build_selfstudy_q25_prompts(log: Any = print) -> dict[str, Any]:
+def build_selfstudy_q25_prompts(src: str = SELFSTUDY_NAME, *, log: Any = print) -> dict[str, Any]:
     """``generic-selfstudy-q25`` generation prompts (round 4, PLAN decisions 2+3): v1's 1,380 rows re-flagged for
     Qwen2.5 -- the SAME prompt text (HEAD + context + instruction: the v1 user turn is already the exact Qwen2.5 chat
     template user turn, no system header, matching the eval prompts), ALL rows thinking=False (Qwen2.5 has no thinking
@@ -1231,12 +1329,17 @@ def build_selfstudy_q25_prompts(log: Any = print) -> dict[str, Any]:
 
     TOKENIZER GATE (PLAN port decision 5): every v1 prefix is re-counted with the pinned q25-72B tokenizer and must
     equal the stored Qwen3-counted ``prefix_tokens`` (the Qwen2.5/Qwen3 BPE is byte-identical on plain text,
-    tools/tok_gate.py precedent) -- a mismatch aborts the build."""
+    tools/tok_gate.py precedent) -- a mismatch aborts the build.
+
+    Round 5: ``src = XL_NAME`` emits the XL prompts (5,520 rows, seed salt XL_SEED_SALT) for ``Q25_XL_NAME`` --
+    same template / sampling / cap, written to ``selfstudy_path(Q25_XL_NAME + '-prompts')``."""
     from .reasoning_corpus import TAIL, selfstudy_rows
     from .registry import load_tokenizer
 
     t0 = time.time()
-    v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)
+    out_name, salt = (Q25_XL_NAME, XL_SEED_SALT) if src == XL_NAME else (Q25_NAME, "selfstudy-q25-v1")
+    n_rows = XL_N if src == XL_NAME else 1_380
+    v1 = selfstudy_rows(src, n_rows, None)
     tok = load_tokenizer("q25-72B")
     bad = []
     for r in v1:
@@ -1248,15 +1351,16 @@ def build_selfstudy_q25_prompts(log: Any = print) -> dict[str, Any]:
                              f"{bad[:5]}")
     sampling = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen2.5-Instruct generation defaults
     rows = [{"id": r["id"], "prompt": r["prefix"] + TAIL, "max_new_tokens": Q25_CONT_CAP, "sampling": sampling,
-             "seed_salt": "selfstudy-q25-v1"} for r in v1]
-    path = selfstudy_path(Q25_NAME + "-prompts")
+             "seed_salt": salt} for r in v1]
+    path = selfstudy_path(out_name + "-prompts")
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows).encode("utf-8")
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(payload)
     os.replace(tmp, path)
-    meta = {"name": Q25_NAME + "-prompts", "version": VERSION, "n": len(rows), "from": f"{SELFSTUDY_NAME} {VERSION}",
+    meta = {"name": out_name + "-prompts", "version": VERSION, "n": len(rows), "from": f"{src} {VERSION}",
             "sha256": hashlib.sha256(payload).hexdigest(), "cap": Q25_CONT_CAP, "sampling": sampling,
+            "seed_salt": salt,
             "thinking": "ALL rows non-thinking (Qwen2.5 port, PLAN decision 2)",
             "tokenizer_gate": f"q25-72B == Qwen3 token counts on all {len(v1)} prompts",
             "built_seconds": round(time.time() - t0)}
@@ -1265,7 +1369,8 @@ def build_selfstudy_q25_prompts(log: Any = print) -> dict[str, Any]:
     return meta
 
 
-def build_selfstudy_q25(responses_file: str, *, allow_contaminated: bool = False, log: Any = print) -> dict[str, Any]:
+def build_selfstudy_q25(responses_file: str, src: str = SELFSTUDY_NAME, *, allow_contaminated: bool = False,
+                        log: Any = print) -> dict[str, Any]:
     """Merge the pre-generated q25-72B responses into the ``generic-selfstudy-q25`` corpus (format "localtext",
     continuation_source "next"): v1's rows / ids / ORDER / held-out split (first 100 = 20 per family), thinking=False
     everywhere, response = TAIL + the 72B text + '<|im_end|>' capped so response_tokens <= Q25_CONT_CAP (the fit's
@@ -1274,14 +1379,18 @@ def build_selfstudy_q25(responses_file: str, *, allow_contaminated: bool = False
     ``responses_file``: one JSON per line, {id, response} (raw generated text, no template markers), every v1 id
     exactly once. Each response is DECONTAMINATED against the eval 13-grams (the 72B could regurgitate eval text the
     prompts were already screened for): any hit aborts (regenerate those rows) unless ``allow_contaminated``.
-    Prints the corpus sha256 -- PIN IT as CORPORA["generic-selfstudy-q25"]["rev"] in kvt/reasoning_corpus.py."""
+    Prints the corpus sha256 -- PIN IT as CORPORA["generic-selfstudy-q25"]["rev"] in kvt/reasoning_corpus.py.
+
+    Round 5: ``src = XL_NAME`` merges into ``Q25_XL_NAME`` (5,520 rows, n_heldout 400 -- same recipe)."""
     import numpy as np
 
     from .reasoning_corpus import TAIL, eval_gram_hashes, gram_hashes, selfstudy_rows
     from .registry import load_tokenizer
 
     t0 = time.time()
-    v1 = selfstudy_rows(SELFSTUDY_NAME, 1_380, None)
+    out_name = Q25_XL_NAME if src == XL_NAME else Q25_NAME
+    n_rows, n_heldout = (XL_N, XL_HELDOUT) if src == XL_NAME else (1_380, 100)
+    v1 = selfstudy_rows(src, n_rows, None)
     resp: dict[str, str] = {}
     for line in Path(responses_file).open(encoding="utf-8"):
         if line.strip():
@@ -1316,14 +1425,14 @@ def build_selfstudy_q25(responses_file: str, *, allow_contaminated: bool = False
     if contaminated and not allow_contaminated:
         raise ValueError(f"{len(contaminated)} responses share an eval 13-gram (regenerate them): "
                          f"{contaminated[:10]}")
-    path = selfstudy_path(Q25_NAME)
+    path = selfstudy_path(out_name)
     payload = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows).encode("utf-8")
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(payload)
     os.replace(tmp, path)
     q = lambda xs, f: sorted(xs)[min(len(xs) - 1, int(len(xs) * f))]
-    meta = {"name": Q25_NAME, "version": VERSION, "n": len(rows), "n_heldout": 100,
-            "from": f"{SELFSTUDY_NAME} {VERSION} (same rows, order, held-out split; q25-72B responses)",
+    meta = {"name": out_name, "version": VERSION, "n": len(rows), "n_heldout": n_heldout,
+            "from": f"{src} {VERSION} (same rows, order, held-out split; q25-72B responses)",
             "sha256": hashlib.sha256(payload).hexdigest(), "cap": Q25_CONT_CAP,
             "thinking": "ALL rows non-thinking (Qwen2.5 port)", "contaminated_responses": contaminated,
             "response_tokens_p10_p50_p90_max": {f: [q([x["response_tokens"] for x in rows if x["family"] == f], v)
@@ -1331,7 +1440,7 @@ def build_selfstudy_q25(responses_file: str, *, allow_contaminated: bool = False
             "built_seconds": round(time.time() - t0)}
     path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
     log(f"[generic] q25 self-study -> {path}\n  sha256 {meta['sha256']}  <- PIN as "
-        f"CORPORA[{Q25_NAME!r}]['rev'] in kvt/reasoning_corpus.py\n  "
+        f"CORPORA[{out_name!r}]['rev'] in kvt/reasoning_corpus.py\n  "
         + json.dumps(meta["response_tokens_p10_p50_p90_max"]))
     return meta
 
@@ -1495,11 +1604,17 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("scan")
     s.add_argument("--procs", type=int, default=32)
     p = sub.add_parser("pool")
+    p.add_argument("--name", default=POOL_NAME, choices=(POOL_NAME, POOL600_NAME))
     p.add_argument("--procs", type=int, default=32)
     q = sub.add_parser("selfstudy")
     q.add_argument("--n", type=int, default=1_380)
     q.add_argument("--heldout", type=int, default=100)
     q.add_argument("--procs", type=int, default=32)
+    xl = sub.add_parser("selfstudy-xl", help="round 5: the 4x corpus from the SCALING-STREAM side (builds after "
+                                             "generic-mix-600; overlap vs round 4 asserted)")
+    xl.add_argument("--n", type=int, default=XL_N)
+    xl.add_argument("--heldout", type=int, default=XL_HELDOUT)
+    xl.add_argument("--procs", type=int, default=32)
     tx = sub.add_parser("selfstudy-text")
     tx.add_argument("--match-policy", nargs=2, default=None, metavar=("ON_FILE", "OFF_FILE"),
                     help="policy-store files of the generic-selfstudy fit: cap each response at its row's policy length")
@@ -1507,9 +1622,11 @@ def main(argv: list[str] | None = None) -> int:
     lg.add_argument("--n", type=int, default=1_380)
     lg.add_argument("--name", default=LOGIC_NAME, choices=(LOGIC_NAME, LOGIC75_NAME))
     sub.add_parser("selfstudy-q25-prompts",
-                   help="round 4: v1 prompts re-rendered for Qwen2.5 (non-thinking) + tokenizer gate")
+                   help="round 4: v1 prompts re-rendered for Qwen2.5 (non-thinking) + tokenizer gate")\
+       .add_argument("--src", default=SELFSTUDY_NAME, choices=(SELFSTUDY_NAME, XL_NAME))
     qp = sub.add_parser("selfstudy-q25", help="round 4: merge pre-generated q25-72B responses into the corpus")
     qp.add_argument("--responses", required=True, help="jsonl of {id, response} for every v1 row")
+    qp.add_argument("--src", default=SELFSTUDY_NAME, choices=(SELFSTUDY_NAME, XL_NAME))
     qp.add_argument("--allow-contaminated", action="store_true")
     st = sub.add_parser("stream")
     st.add_argument("--stratum-tokens", type=int, default=STREAM_STRATUM_TOKENS)
@@ -1528,17 +1645,19 @@ def main(argv: list[str] | None = None) -> int:
         units, rec = scan(a.procs, log=log)
         print(json.dumps(decontam_summary(units, rec), indent=1))
     elif a.cmd == "pool":
-        build_pool(procs=a.procs, log=log)
+        build_pool(a.name, procs=a.procs, log=log)
     elif a.cmd == "selfstudy":
         build_selfstudy(a.n, a.heldout, procs=a.procs, log=log)
+    elif a.cmd == "selfstudy-xl":
+        build_selfstudy_xl(a.n, a.heldout, procs=a.procs, log=log)
     elif a.cmd == "selfstudy-text":
         build_selfstudy_text(log=log, match_policy=tuple(a.match_policy) if a.match_policy else None)
     elif a.cmd == "selfstudy-logic":
         build_selfstudy_logic(a.n, log=log, name=a.name)
     elif a.cmd == "selfstudy-q25-prompts":
-        build_selfstudy_q25_prompts(log=log)
+        build_selfstudy_q25_prompts(a.src, log=log)
     elif a.cmd == "selfstudy-q25":
-        build_selfstudy_q25(a.responses, allow_contaminated=a.allow_contaminated, log=log)
+        build_selfstudy_q25(a.responses, a.src, allow_contaminated=a.allow_contaminated, log=log)
     elif a.cmd == "stream":
         build_stream(a.stratum_tokens, procs=a.procs, log=log)
     else:

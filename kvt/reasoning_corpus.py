@@ -94,6 +94,21 @@ CORPORA = {
                               "rev": "1e36695e00893413d8db5285e41caacef4aeca95b333c2e8a8e8cd7a1b676fa0",
                               "files": (), "format": "localtext",
                               "sampling": "local"},
+    # Round-5 XL data scaling (results/round5-20261017/PLAN.md, W-DATA5): 5,520 rows = 4x round 4, SAME five families
+    # and templates, drawn from the SCALING-STREAM side of kvt.generic_data.side_of (zero unit/repo/meeting overlap
+    # with the round-4 pool or selfstudy sides; asserted at build). Held-out = first 400 rows (80 per family,
+    # proportional to v1's 100/1,380). generic-selfstudy-xl = the prompts (kvt.generic_data.build_selfstudy_xl);
+    # generic-selfstudy-q25-xl = THE round-5 stage-2 corpus with the pre-generated q25-72B responses (same engine,
+    # sampling, per-row seeds -- salt "selfstudy-q25-xl-v1" -- and response-side decontam as round 4). Revs pinned
+    # by W-DATA5 from the build output.
+    "generic-selfstudy-xl": {"repo": "kvt.generic_data",
+                             "rev": "unbuilt",
+                             "files": (), "format": "selfstudy",
+                             "sampling": "local"},
+    "generic-selfstudy-q25-xl": {"repo": "kvt.generic_data",
+                                 "rev": "unbuilt",
+                                 "files": (), "format": "localtext",
+                                 "sampling": "local"},
 }
 
 

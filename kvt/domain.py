@@ -120,6 +120,13 @@ SOURCES: dict[str, Source] = {
     "generic-mix": Source("mix", "kvt.generic_data", "generic-v1", (), ("zebralogic", "deveval", "qmsum", "longqa"),
                           note="code / dialogue / web / puzzle / chat families, same-source rows packed to >= 32,768 "
                                "tokens, 48 docs each, selection keys stratified (kvt/generic_data.py)"),
+    # Round-5 extended stage-1 pool (W-DATA5): the same recipe at 120 docs per family (600 docs) drawn from the
+    # SCALING-STREAM side of the group hash split -- disjoint from generic-mix, the round-4 self-study and the XL
+    # self-study (which excludes this pool's units at its build).
+    "generic-mix-600": Source("mix", "kvt.generic_data", "generic-v1", (),
+                              ("zebralogic", "deveval", "qmsum", "longqa"),
+                              note="generic-mix recipe, 120 docs per family (600 total) from the stream side "
+                                   "(kvt/generic_data.py POOL600_NAME; round 5 stage-1 data arm)"),
 }
 
 
