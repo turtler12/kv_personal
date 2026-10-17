@@ -38,8 +38,69 @@ work for other receiver sizes? How much of each 1.7B → M gap does the map reco
   - The 4B / 14B rows and 32B items 100–199 come from the continuous sampler (`continuous-v1`).
   - Both use the same sampling distribution and settings; the random streams differ.
 
-## 1. Natives (Phase 1)
-*(pending)*
+## 1. Natives (Phase 1 readout, 2026-10-17 20:50 UTC)
+
+Five core benches, the plot's own items / prompts / budgets / scorers (`tools/receiver_sweep_table.py`; the same per-item
+readers and cluster bootstrap as `plots/1013_p1_accuracy.png`). Clustered 95% CIs; n (clusters) per row.
+- **New runs (H200):** 14B on all five benches; 32B DevEval, QMSum and ZebraLogic items 100–199.
+- **Reused:** the rest (§0).
+- **Scoring:** DevEval under `deveval-score-v2-clean`, QMSum under judge `qmsum-score-v1` (Gemini 2.5 Flash). For
+  14B / 32B: 274 / 274 judged, 0 missing.
+
+| eval | n (clusters) | 1.7B | 4B | 8B | 14B | 32B |
+|---|---|---|---|---|---|---|
+| QuALITY, off | 500 (50) | .552 | .706 | .768 | .788 | .812 |
+| LongBench v2, off | 97 (96) | .258 | .381 | .443 | .392 | .423 |
+| ZebraLogic, on | 200 (200) | .595 | .800 | .790 | .860 | .865 |
+| DevEval (pass@1) | 500 (76) | .274 | .356 | .380 | .422 | .456 |
+| QMSum (key-fact recall) | 274 (34) | .322 | .380 | .395 | .414 | .429 |
+
+Paired differences (same items, same resamples; * = CI excludes 0):
+
+| eval | 4B − 1.7B | 8B − 4B | 14B − 8B | 32B − 14B | **32B − 8B** |
+|---|---|---|---|---|---|
+| QuALITY, off | +.154* | +.062* | +.020 [−.010, +.052] | +.024 [−.010, +.058] | **+.044 [+.012, +.076]*** |
+| LongBench v2, off | +.124* | +.062 [−.031, +.155] | −.052 [−.135, +.041] | +.031 [−.072, +.135] | −.021 [−.122, +.082] |
+| ZebraLogic, on | +.205* | −.010 [−.060, +.040] | +.070 [+.025, +.120]* | +.005 [−.030, +.040] | **+.075 [+.030, +.120]*** |
+| DevEval | +.082* | +.024 [−.008, +.055] | +.042 [+.008, +.077]* | +.034 [+.004, +.064]* | **+.076 [+.039, +.114]*** |
+| QMSum | +.058* | +.016 [−.012, +.043] | +.019 [−.012, +.051] | +.015 [−.019, +.051] | **+.034 [+.010, +.059]*** |
+
+**Gap to close (M − 1.7B, the denominator of "gap recovered"), all significant:**
+
+| eval | 4B | 8B | 14B | 32B |
+|---|---|---|---|---|
+| QuALITY, off | +.154 | +.216 | +.236 | +.260 |
+| LongBench v2, off | +.124 | +.186 | +.134 | +.165 |
+| ZebraLogic, on | +.205 | +.195 | +.265 | +.270 |
+| DevEval | +.082 | +.106 | +.148 | +.182 |
+| QMSum | +.058 | +.073 | +.092 | +.107 |
+
+**Readout.**
+- **Most of the 1.7B → 32B gap is already there at 4B.**
+  - The 1.7B → 4B step is the largest one on every bench. It is 45–76% of the 1.7B → 32B gap:
+    QuALITY .59, LB2 .75, ZebraLogic .76, DevEval .45, QMSum .54.
+  - 8B − 4B is a tie on 4 of 5 benches (QuALITY +.062* is the exception). On ZebraLogic the 4B equals the 8B
+    (.800 vs .790).
+- **Is 32B much better than 8B? Better, but not by much.**
+  - 32B − 8B is +.03 to +.08 and significant on 4 of 5: QuALITY +.044, ZebraLogic +.075, DevEval +.076, QMSum +.034.
+  - LB2-off is a tie (−.021).
+  - Most of the 8B → 32B gain is already at 14B. 32B − 14B ties on 4 of 5; DevEval +.034* is the exception.
+  - So a 32B map has 4–8 points more headroom than an 8B map on DevEval / ZebraLogic / QuALITY. That is a
+    wider gap to recover, not a different regime.
+- **Gaps are small on QMSum (.06–.11) and LB2 (n 97).** A ratio there will have wide CIs. Gap recovered is
+  reported with its CI and is defined only where M − 1.7B is significant, which holds for all 20 cells here.
+- **32B letter-mass caveat (thinking off; `reports/1014_8b32b_headroom_and_benchmarks.md` §1.2).**
+  - With the raw `…⏎Answer:` cue, the 32B puts only 6–51% of its next-token mass on the option letters; the 8B
+    puts 73–96%.
+  - Its thinking-off letter scores therefore understate it, most on LongBench v2. Thinking on, 32B scores .526 vs
+    .454 for 8B there; thinking off, .423.
+  - Read the 32B LB2-off (and to a lesser degree QuALITY-off) native as a floor. The 14B LB2-off dip (.392, a tie
+    with 8B at n 97) has not been checked for the same artefact.
+- **ZebraLogic halves** (1.7B / 4B / 8B / 14B / 32B):
+  - first 100: .630 / .820 / .800 / .880 / .880;
+  - items 100–199: .560 / .780 / .780 / .840 / .850.
+  - The 32B extension behaves like every other model (the second half is .03–.07 harder). The reused first 100 are
+    unchanged (.880, as in 1014).
 
 ## 2. Maps (Phase 2–3)
 *(pending)*
