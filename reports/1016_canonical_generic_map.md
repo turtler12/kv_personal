@@ -1,5 +1,14 @@
 # Canonical generic map v2 (1.7B → 8B): G2n8
 
+> **Recommendation (2026-10-17, for the user to decide on a re-title).** By the pre-registered generic selection rule (1015
+> §10.6: long generic validation first, then generic drift), the recommended canonical map is **G2n8-sup1k**
+> (`rc-8660e1807241`: this recipe with the supervised turn capped at 1,024 tokens).
+> - It is better on long-val at two fit seeds (−.0034 ± .0009 and −.0025 ± .0006 vs G2n8; 1015 §10.11, §10.18).
+> - It ties G2n8 on 17 of 18 plot evals (§2).
+> - It uses 44% of the stage-2 supervised tokens.
+>
+> G2n8 stays the reference. Both maps are drawn in `plots/1013_p1_accuracy.png`.
+
 *2026-10-16.* Evidence: `reports/1015_why_long_output.md` §8–10 (section numbers below refer to it). Run config
 `rc-55454b9da9ab`. Supersedes the 1013 generic KVLingo map `rc-a11b3dc31fd7` ("old generic").
 
