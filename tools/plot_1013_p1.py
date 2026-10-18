@@ -751,6 +751,8 @@ def main(argv: list[str] | None = None) -> int:
                     "slot (e.g. quality_d50q10=quality_d50q10_bos; labels / chance from OLD) (repeat)")
     ap.add_argument("--bench-n", action="append", default=[], help="thinking-on / generation BENCH=N: score the common "
                     "first N items (repeat; overrides --examples)")
+    ap.add_argument("--drop-bench", action="append", default=[], help="--receiver-pair: leave BENCH out of the plot "
+                    "(a group left empty is dropped) (repeat)")
     ap.add_argument("--names", nargs=2, default=None, metavar=("A", "B"), help="display names of A / B (title, legend)")
     ap.add_argument("--tick-names", nargs=2, default=None, metavar=("A", "B"), help="names of A / B in the bar labels")
     ap.add_argument("--group-note", action="append", default=[], help="BENCH=TEXT: an extra group-label line (repeat)")
@@ -789,8 +791,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.v2_dump:
         return v2_dump(a.v2_dump, a.pair, a.out)
     fam = a.receiver_pair is not None  # family-pair receiver plot (1018)
-    if (a.bench_sub or a.names or a.tick_names or a.group_note or a.header_line) and not fam:
-        raise SystemExit("--bench-sub / --names / --tick-names / --group-note / --header-line need --receiver-pair")
+    if (a.bench_sub or a.names or a.tick_names or a.group_note or a.header_line or a.drop_bench) and not fam:
+        raise SystemExit("--bench-sub / --names / --tick-names / --group-note / --header-line / --drop-bench need "
+                         "--receiver-pair")
     if fam:
         import reason_ci as RC
 
@@ -802,7 +805,10 @@ def main(argv: list[str] | None = None) -> int:
         known = {b for _, _, bs in SUPER for b in bs}
         if set(sub) - known:
             raise SystemExit(f"--bench-sub: unknown benches {sorted(set(sub) - known)}")
-        SUPER = tuple((sn, rg, tuple(sub.get(b, b) for b in bs)) for sn, rg, bs in SUPER)
+        if set(a.drop_bench) - known:
+            raise SystemExit(f"--drop-bench: unknown benches {sorted(set(a.drop_bench) - known)}")
+        SUPER = tuple((sn, rg, tuple(sub.get(b, b) for b in bs if b not in a.drop_bench)) for sn, rg, bs in SUPER)
+        SUPER = tuple(g for g in SUPER if g[2])
         _SUB_ORIG.update({v: k for k, v in sub.items()})
     bench_n = {k: int(v) for k, v in (x.split("=", 1) for x in a.bench_n)}
     group_note = dict(x.split("=", 1) for x in a.group_note)

@@ -239,6 +239,10 @@ dropped it, so position 0 was a mapped content token (→ chance, §2.1).
   `zebralogic_cot` (commit 6779f7b): the same items / ids / gold / order, the answer line replaced by the think benches'
   instruction ("Think it through, then answer with the letter of the correct option, in the form "Answer: X"."), same
   budget (4,096 + 8,192) — the Mistral protocol for reasoning benches;
+- **the 5 long-QA reasoning-on benches (`*_think`) are omitted** for Mistral (user decision): the read-only audit found
+  that under reasoning_effort none the 3B answers immediately (72–100% of its outputs start with "Answer: X", median 4
+  tokens; QuALITY-think .730 vs off .710), so those cells don't test reasoning. Its 3B rows are kept (archived), not plotted.
+  Plot groups: short QA off, long QA off, ZebraLogic (CoT), generation;
 - guard: `ChatFormat.requires_bos` (mistral3 only) — every encoded Mistral prompt on every eval path (evaluate-benchmark
   natives / bridged ids / ctx split, native_eval, timing, kvt.reason `build_ids`) must start with `<s>` exactly once,
   else the run is refused (`tests/kvt/test_bos_variant.py`, 20 tests, real Mistral + Qwen tokenizers);

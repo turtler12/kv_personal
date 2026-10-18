@@ -44,8 +44,11 @@ NAMES = ("Ministral-3-3B", "Mistral-Medium-3.5-128B")
 TICK_NAMES = ("3B", "128B")
 OFF = ("hellaswag", "piqa", "arc_challenge", "quality_d50q10", "contractnli_d50q10", "bamboo_paperqa_16k",
        "longhealth_test", "longbench2_28k")
-ON = ("zebralogic_cot", "quality_d50q10_think", "contractnli_d50q10_think", "bamboo_paperqa_16k_think",
-      "longhealth_test_think", "longbench2_28k_think")
+ON = ("zebralogic_cot",)
+# The 5 long-QA _think benches are NOT evaluated / plotted for Mistral (user decision 2026-10-18): under reasoning_effort
+# none the 3B answers immediately ("Answer: X" first in 72-100% of its outputs), so those cells don't test reasoning.
+DROPPED = ("quality_d50q10_think", "contractnli_d50q10_think", "bamboo_paperqa_16k_think", "longhealth_test_think",
+           "longbench2_28k_think")
 GEN = ("deveval", "qmsum", "math500", "bcb")
 FIRST_N = 200  # thinking on, MATH-500, BigCodeBench: the first 200 items (DevEval / QMSum: every item)
 GEN_N = {"math500": FIRST_N, "bcb": FIRST_N}
@@ -64,9 +67,10 @@ def header_lines(bcb_key: str) -> list[str]:
         "Thinking off: raw letters (long QA; ctx split: the 3B prefills the document, the 128B reads the question) / option "
         "text (short QA) with <s> prepended (Mistral's BOS), as the Qwen 1013 rows but with BOS (evaluate-benchmark --bos); "
         f"n ≤ {FIRST_N}.",
-        "Reasoning on + generation: every arm in Mistral's chat template, reasoning_effort none (the 3B has no thinking "
-        "toggle); reasoning on = the bench's own think-then-answer instruction under that template (ZebraLogic: zebralogic_cot "
-        "= its items with that instruction).",
+        "ZebraLogic + generation: every arm in Mistral's chat template, reasoning_effort none (the 3B has no thinking "
+        "toggle); ZebraLogic = zebralogic_cot (its items + the think-then-answer instruction: visible CoT for every arm). "
+        "The long-QA reasoning-on benches are omitted: under reasoning_effort none the 3B answers immediately, so they "
+        "would not test reasoning.",
         f"n: DevEval 500, QMSum 274 (every item); every other eval the first {FIRST_N} items (BAMBOO 84, LongBench v2 97: all). "
         f"Scorers: DevEval {DEVEVAL_KEY}; BigCodeBench {bcb_key}; MATH-500 {_math_key()}; QMSum judge key-fact recall "
         "(qmsum-score-v1). 95% CIs: paired cluster bootstrap (documents / repos / meetings / puzzles / library groups).",
@@ -79,6 +83,7 @@ def plot_argv(out: str, bcb_key: str, extra: list[str]) -> list[str]:
             "--examples", str(FIRST_N), "--group-note", f"zebralogic_cot={ZEBRA_NOTE}"]
     argv += [x for b in OFF for x in ("--bench-sub", f"{b}={b}_bos")] + ["--bench-sub", "zebralogic=zebralogic_cot"]
     argv += [x for b, n in GEN_N.items() for x in ("--bench-n", f"{b}={n}")]
+    argv += [x for b in DROPPED for x in ("--drop-bench", b)]
     argv += [x for hl in header_lines(bcb_key) for x in ("--header-line", hl)]
     return argv + extra
 
