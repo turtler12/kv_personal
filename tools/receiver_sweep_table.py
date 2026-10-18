@@ -16,7 +16,8 @@ resamples; shown only when M − 1.7B's CI excludes 0), map − 1.7B and map −
     python tools/receiver_sweep_table.py --models 1.7B 4B 8B 14B 32B \\
         [--map 4B=rc-xxxx --map 8B=rc-8660e1807241 ...] [--benches ...] [--json out.json] [--md out.md]
 
-``--map M=CFG`` (CFG = rc-<hash>: evaluate-benchmark rows for thinking off, the kvt.reason arm A->B@CFG for thinking on /
+``--map M=CFG`` / ``--map SRC>M=CFG`` (another source, e.g. ``4B>32B=rc-...``: gap recovered is then relative to the
+SRC native, (map − SRC) / (M − SRC), and the map is also compared with the 1.7B-source map of the same receiver) (CFG = rc-<hash>: evaluate-benchmark rows for thinking off, the kvt.reason arm A->B@CFG for thinking on /
 generation; ``M=OFFCFG|ONCFG`` when the two differ, e.g. a file: map).
 """
 from __future__ import annotations
@@ -39,6 +40,11 @@ REST = (("off", "hellaswag"), ("off", "piqa"), ("off", "arc_challenge"), ("off",
         ("on", "longbench2_28k_think"), ("gen", "math500"), ("gen", "bcb"))
 SOURCE = "1.7B"
 NOBODY = "none"  # pseudo decode model of the native pseudo pairs (a == b would label the native "B")
+
+
+def _src_recv(key: str) -> tuple[str, str]:
+    """map key "M" (source = SOURCE) or "SRC>M" (e.g. 4B>32B: a 4B-source map into 32B)."""
+    return tuple(key.split(">", 1)) if ">" in key else (SOURCE, key)  # type: ignore[return-value]
 
 
 def _parse_maps(vals: list[str]) -> dict[str, tuple[str, str]]:
@@ -83,8 +89,9 @@ def collect(regime: str, bench: str, models: list[str], maps: dict[str, tuple[st
                 notes[m] = f"{len(r['oob_ids'])} out-of-budget first passes without a retry row"
     for m, (off, on) in maps.items():
         lab = f"map:{m}"
+        src, recv = _src_recv(m)
         cfg = off if regime == "off" else on
-        r = arm_items(bench, regime, f"{SOURCE}-{m}", "A->B@" + cfg, cfg=off)
+        r = arm_items(bench, regime, f"{src}-{recv}", "A->B@" + cfg, cfg=off)
         if r.get("error") or not r["vals"]:
             notes[lab] = r.get("error") or "no rows"
         else:
@@ -133,15 +140,21 @@ def analyze(regime: str, bench: str, models: list[str], maps: dict[str, tuple[st
         lab = f"map:{m}"
         if lab not in vec:
             continue
+        src, recv = _src_recv(m)
         if SOURCE in vec:
             out["diff"][f"{lab} − {SOURCE}"] = boot.mean(vec[lab] - vec[SOURCE]).to_dict()
-        if m in vec:
-            out["diff"][f"{lab} − {m}"] = boot.mean(vec[lab] - vec[m]).to_dict()
-            gap = boot.mean(vec[m] - vec[SOURCE])
-            if gap.sig and gap.est > 0:
-                out["gap"][m] = boot.ratio(vec[lab] - vec[SOURCE], vec[m] - vec[SOURCE]).to_dict()
+        if src != SOURCE and src in vec:
+            out["diff"][f"{lab} − {src}"] = boot.mean(vec[lab] - vec[src]).to_dict()
+        for other in maps:  # same receiver, other source: map vs map
+            if other != m and _src_recv(other)[1] == recv and _src_recv(other)[0] < src and f"map:{other}" in vec:
+                out["diff"][f"{lab} − map:{other}"] = boot.mean(vec[lab] - vec[f"map:{other}"]).to_dict()
+        if recv in vec and src in vec:
+            out["diff"][f"{lab} − {recv}"] = boot.mean(vec[lab] - vec[recv]).to_dict()
+            gap = boot.mean(vec[recv] - vec[src])
+            if gap.sig and gap.est > 0:  # gap recovered relative to the map's OWN source native
+                out["gap"][m] = boot.ratio(vec[lab] - vec[src], vec[recv] - vec[src]).to_dict()
             else:
-                out["gap"][m] = {"note": f"{m} − {SOURCE} not significant ({gap.fmt()}): gap recovered undefined"}
+                out["gap"][m] = {"note": f"{recv} − {src} not significant ({gap.fmt()}): gap recovered undefined"}
     return out
 
 
