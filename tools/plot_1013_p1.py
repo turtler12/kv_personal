@@ -61,7 +61,8 @@ Receiver plots (2026-10-17, --receiver R; reports/1017_receiver_size.md): pair 1
 1.7B→R generic map (--receiver-cfg, default rc-8660e1807241 = the G2n8-sup1k recipe, the same config for every receiver;
 thinking off: evaluate-benchmark rows of that cfg, thinking on / generation: kvt.reason arm A->B@<cfg>), R native. No task
 maps, FT arms, extra native, v2 or reversed-pair bars; an unreadable / unscored group shows "pending" bars. No --cfgs
-needed; --out defaults to plots/1013_p1_accuracy_<R>.png.
+needed; --out defaults to plots/1013_p1_accuracy_<R>.png. --receiver-task BENCH=CFG (repeatable) adds that group's 1.7B→R
+KVLingo TASK map (kvt.reason arm A->B@CFG, translucent task bar, legend + slug caption line; "pending" until scored).
 
     python tools/plot_1013_p1.py --receiver 4B
 """
@@ -715,6 +716,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--receiver", default=None, help="receiver plot: pair 1.7B-R, 1.7B native / generic map / R native")
     ap.add_argument("--receiver-cfg", default="rc-8660e1807241", help="--receiver: the generic map's cfg (every receiver)")
     ap.add_argument("--receiver-name", default="G2n8-sup1k", help="--receiver: the generic map's name in labels")
+    ap.add_argument("--receiver-task", action="append", default=[], help="--receiver: BENCH=CFG task map (repeat)")
     ap.add_argument("--ft-caption", default=None, help="override the A + FT (task) caption (default: built from the drawn groups)")
     ap.add_argument("--deveval-scorer", default="deveval-score-v2-clean", help="required DevEval scorer key")
     ap.add_argument("--no-validate", action="store_true")
@@ -753,6 +755,14 @@ def main(argv: list[str] | None = None) -> int:
         a.pair, a.extra_native, a.kvlingo_only = f"1.7B-{a.receiver}", "", True
         a.out = a.out or f"plots/1013_p1_accuracy_{a.receiver}.png"
         cfgs = {a.pair: {"kvlingo": {"generic": a.receiver_cfg}}}  # lower case: the card key
+        for bt in a.receiver_task:  # task maps, keyed by the short task name (TASK_OF values)
+            bn, _, cf = bt.partition("=")
+            tk = TASK_OF.get(bn, bn)
+            if tk not in TASK_OF.values() or not cf:
+                raise SystemExit(f"--receiver-task {bt!r}: want BENCH=CFG with BENCH in {sorted(set(TASK_OF.values()))}")
+            cfgs[a.pair]["kvlingo"][f"task:{tk}"] = cf
+    elif a.receiver_task:
+        raise SystemExit("--receiver-task needs --receiver")
     elif not (a.cfgs and a.out):
         raise SystemExit("--cfgs and --out are required (unless --receiver)")
     else:
@@ -883,8 +893,9 @@ def main(argv: list[str] | None = None) -> int:
             for rs, _rv in revs.values():  # other-pair maps: only where they have results
                 if rs["key"] in (e.get("rev_status") or {}):
                     bars += [("rev", rs["key"], rs["label"], rs["color"], 1.0)]
-            if task and not a.receiver:
-                bars += [("task", m, f"{m} task", c, TASK_ALPHA) for m, c in shown]
+            rtask = task and a.receiver and f"task:{task}" in cfgs[a.pair]["kvlingo"]  # receiver: --receiver-task only
+            if task and (not a.receiver or rtask):
+                bars += [("task", m, f"{A}→{B} {m} task" if a.receiver else f"{m} task", c, TASK_ALPHA) for m, c in shown]
             if regime in ("on", "gen"):  # A + FT (task) arms of this benchmark in the cfg JSON (scored or pending)
                 fm = ft_methods(e)
                 bars += [("ft", m, f"A + {m} (task)", ft_color(m), TASK_ALPHA) for m in fm]  # task-trained: translucent
@@ -954,7 +965,7 @@ def main(argv: list[str] | None = None) -> int:
                 label = f"{pretty(bench)}\nn={n} questions" if n else pretty(bench)
             if short_n:
                 label += " (bars marked n=" + "/".join(map(str, sorted(short_n))) + ": fewer)"
-            if task and not a.receiver:
+            if task and (not a.receiver or rtask):
                 note = train_note_gen(task) if regime == "gen" else train_note(task)
                 label += f"\n{note}" if note else ""
             group_mid.append(((g0 + x - 1) / 2, label))
@@ -994,8 +1005,9 @@ def main(argv: list[str] | None = None) -> int:
     fig.suptitle(f"{A}→{B} KV-cache transfer: accuracy per benchmark (A = {A} alone, B = {B} alone)",
                  fontsize=14, y=0.995)
     if a.receiver:
-        sub = (f"Map bars: the {A}→{B} generic KVLingo map {a.receiver_name} (the same config for every receiver; no "
-               f"task-specific maps).   Reasoning-on n = questions scored (common prefix of all arms).")
+        sub = (f"Map bars: the {A}→{B} generic KVLingo map {a.receiver_name} (the same config for every receiver; "
+               f"{'task-specific maps only where named' if a.receiver_task else 'no task-specific maps'}).   "
+               f"Reasoning-on n = questions scored (common prefix of all arms).")
     elif a.kvlingo_only:
         gk = ("" if v2 is not None else
               f"Generic KVLingo: FineWeb-Edu — stage 1: {gen.get('stage1_docs', 200)} train docs × 32,768 tokens "
@@ -1020,6 +1032,11 @@ def main(argv: list[str] | None = None) -> int:
                  f"{card('kvlingo', 'generic').get('slug') or card('kvlingo', 'generic').get('status', '—')}",
                  ha="center", fontsize=9.5, color="#333333")
         y_cap -= 0.015
+        for kd in (k for k in cfgs[a.pair]["kvlingo"] if k.startswith("task:")):
+            fig.text(0.43, y_cap, f"{A}→{B} KVLingo task ({kd[5:]}) = {cfgs[a.pair]['kvlingo'][kd]} = "
+                     f"{card('kvlingo', kd).get('slug') or card('kvlingo', kd).get('status', '—')}",
+                     ha="center", fontsize=9.5, color="#333333")
+            y_cap -= 0.015
     if v2 is not None:
         fig.text(0.43, y_cap, f"KVLingo generic v2 ({a.v2_name}) = {v2[a.v2_name]['slug']}", ha="center",
                  fontsize=9.5, color="#333333")
@@ -1051,8 +1068,8 @@ def main(argv: list[str] | None = None) -> int:
     for rs, rv in revs.values():
         if rv["groups"]:
             handles += [Patch(facecolor=rs["color"], hatch=rs["hatch"], edgecolor="black", label=rs["label"])]
-    handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{m} (task-specific)")
-                for m, c in shown if not a.receiver]
+    handles += [Patch(facecolor=c, alpha=TASK_ALPHA, edgecolor="black", label=f"{A}→{B} {m} (task-specific)"
+                      if a.receiver else f"{m} (task-specific)") for m, c in shown if not a.receiver or a.receiver_task]
     handles += [Patch(facecolor=ft_color(m), alpha=TASK_ALPHA, edgecolor="black",
                       label=f"A + {m} (task)")
                 for m in sorted(ft_seen, key=lambda m: (FT_ORDER.index(m) if m in FT_ORDER else 99, m))]
