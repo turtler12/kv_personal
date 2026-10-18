@@ -346,6 +346,49 @@ The pooled recovery is descriptive (a sum over benches with different clustering
   - In other words, the more of the gap the source already covers, the less is left for the map to recover. Its
     roughly fixed cost against the receiver (≈ −.02 to −.10) then eats most of the remaining headroom.
 
+## 5. ZebraLogic task maps for 14B and 32B (user decision: ZebraLogic only)
+
+**Recipe and setup.**
+- The 1013 task-KVLingo recipe, `sweeps/1013_task_zebralogic_kvlingo.json` = rc-d20f4e599ee7, unchanged. The only
+  change is decode = M.
+- Recipe details: stage 1 on the ZebraLogic train documents (465 items / 149,888 tokens, stride 1), ν 2; stage 2 = KL
+  on the first 1,024 tokens of M's own thinking traces of the 465 train items; early stop on the 52 val items.
+- Traces: `kvt.reason --bench zebralogic_task_{train,val} --decode M --arms B --max-new 1088 --alloc-new 4096 --seed 0
+  --batch 32`. This is the 8B protocol; batch 32 = auto_batch at 4,096 on an H200 for both receivers.
+  - Cached byte-identical, with a manifest, in `/workspace/lambda_OT/kvt/policy_answers/<M>/task-zebralogic/`.
+  - 32B: 146 / 465 train traces finish within 1,088 tokens; 14B: 63.
+- No code change was needed: traces are looked up model-keyed. `TASK_PAIR` / `taskdata.stats` use "8B" only for the
+  tokenizer and for printing.
+
+**Fits** (val trace KL, step 0 → best):
+
+| receiver | step 0 | best (step) | stop |
+|---|---|---|---|
+| 14B | .0543 | .0197 (115) | 135 |
+| 32B | .1372 | .0605 (70) | 90 |
+
+**ZebraLogic, paired and puzzle-clustered** (`.rs1017/task_zebra.py`; fresh = items 200–473):
+
+| receiver | set | 1.7B | generic map | **task map** | M native | task − 1.7B | task − generic | task − M | gap recovered (task) |
+|---|---|---|---|---|---|---|---|---|---|
+| 14B | eval 200 | .595 | .565 | **.830** | .860 | +.235* | +.265* | −.030 [−.070, +.010] | .89 [.73, 1.04] |
+| 14B | fresh 274 | .569 | .533 | **.821** | .858 | +.252* | +.288* | −.036 [−.077, +.004] | .87 [.74, 1.01] |
+| 32B | eval 200 | .595 | .630 | **.785** | .865 | +.190* | +.155* | −.080 [−.130, −.030]* | .70 [.53, .88] |
+| 32B | fresh 274 | .569 | .609 | **.825** | .865 | +.255* | +.215* | −.040 [−.080, +.004] | .86 [.73, 1.01] |
+
+**Reading.**
+- **The ZebraLogic task map works at every receiver size.** Generic maps only tie 1.7B. The task map recovers
+  .70–.89 of the 1.7B → M gap and ties the receiver native on 3 of 4 (eval, fresh) × (14B, 32B) cells. It reproduces
+  the 1013 8B result (task map .79 = 8B native).
+- **At 32B the task map is a little weaker.** It is −.080* below the 32B native on the 200 eval items and a tie
+  (−.040) on fresh.
+  - It also makes the 32B think longer: 277 / 474 first passes run out of budget at 4,096 tokens, and 84 / 474 are
+    still out of budget at 8,192. The native ran out on 12 / 100 in 1014.
+  - So the residual 32B loss is a long-output (drift) effect, as diagnosed for generic maps in 1015. It is not a
+    reading failure.
+- The light-green task bar is drawn in the ZebraLogic group of `plots/1013_p1_accuracy_{14B,32B}.png`, with
+  `tools/plot_1013_p1.py --receiver M --receiver-task zebralogic=rc-d20f4e599ee7`.
+
 ## 6. Reasoning on vs off for code (DevEval, BigCodeBench). Pre-registered 2026-10-18 03:35 UTC, before any think row exists
 
 **Benches.**
