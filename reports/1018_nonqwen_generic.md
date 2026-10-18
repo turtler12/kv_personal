@@ -142,8 +142,8 @@ tokens; written before it runs):**
 | letters (canonical; raw text, no BOS) | .696 | .252 (chance) | **.254 (chance)** | .638 | .886 |
 | chat (the receiver's template, `<s>` first; diagnostic) | .698 | — | **.678** | .670 | .882 |
 
-- letters: map − 3B −.442 [−.494, −.390]*; with native position 0: −.058 [−.102, −.018]*; base map + native
-  position 0 .248 (still chance).
+- letters: map − 3B −.442 [−.494, −.390]*; with native position 0: −.058 [−.102, −.018]*; native first 4 / 16
+  tokens: .642 / .628 (− 3B −.054* / −.068*); base map + native position 0 .248 (still chance).
 - chat: map − 3B **−.020 [−.064, +.024] (tie)**; map − 128B −.204 [−.242, −.164]*.
 - The chat-format arm rules out an eval-path bug (critic's main alternative): in the format stage 2 was trained on, the
   same map and code give a sane cache. It ties the 3B and does not beat it.
