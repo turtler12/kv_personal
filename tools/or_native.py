@@ -22,19 +22,25 @@ capture, the stage-2 fit, the mapped arm and prefill timing run on the pod.
   * sampling = kvt.reason SAMPLING (t 0.6, top-p 0.95, top-k 20; the HF arms' settings), seed = item_seed % 2^31.
     Reasoning effort "high" for every call (user decision; the GLM5 receiver markup's effort line).
 
-``policy``: GLM-5.3's own answers to the 1,380 generic self-study prompts (sup1k: cap 1,024), packaged as the
-KVT_POLICY_STORE file the fit reads (kvt.distill.policy_store_path for the prompts tools/truncate_policy_store.fit_inputs
-builds). ALL rows thinking-on (GLM-5.3 has no thinking-off mode; user decision 2026-10-18 -- the one recipe deviation):
-ONE group, tail "<|assistant|><think>", SAMPLING, stop ids of the GLM5 format, item keys str(fit index), cap = 1,024 -
-len(tail). Turn ids = encode(reasoning + "</think>" + answer) + [<|user|>] when the reply finished, cut at the cap.
-Raw replies: one json per fit index in --raw-dir (resumable); ``policy-package`` writes the store file + gen-glm5.3.json.
+``policy``: GLM-5.3's own answers to the 1,380 generic self-study prompts (sup1k: continuation 1,024), written as
+the stage-2 contract file the map builder's fit reads (env KVT_GLM5_POLICY; default /root/kvt/policy/glm5.3_cap1024.json):
+{decode, chat_family "glm5_high", cont_len 1024, source "openrouter:<model>@<provider>", sampling (as sent), corpus,
+rows: {corpus row id "0".."1379": turn ids}} + <file>.manifest.json. Prompt = kvt.reasoning_corpus.selfstudy_prompt_ids
+(GLM5 High markup); the turn starts right after the tail "<|assistant|><think>": ids of reasoning + "</think>" + answer,
+then <|user|> when the reply finished; cap 1,022 (a capped turn has no stop id). ALL rows thinking-on (GLM-5.3 has no
+thinking-off mode; user decision 2026-10-18 -- the one recipe deviation). Raw replies: one json per row id in --raw-dir
+(resumable).
+
+Probe (2026-10-18): GLM-5.3 on Z.AI (z-ai/fp8): effort high < default (max) reasoning length; reasoning cannot be
+disabled ("Reasoning is mandatory"). GLM-4.7-Flash (Venice fp8, the only up endpoint): the effort field has no effect
+(its own default thinking); reasoning can be disabled (unused).
 
 The key is read from $OPENROUTER_API_KEY or /root/.openrouter_key and never printed, logged or written.
 
     python tools/or_native.py probe --model glm5.3
     python tools/or_native.py native --model glm5.3 --bench zebralogic --examples 200 --workers 24
     python tools/or_native.py policy --raw-dir /root/kvt/or_policy/glm5.3 --workers 24 [--limit N]
-    KVT_POLICY_STORE=/root/kvt/policy_cont python tools/or_native.py policy-package --raw-dir /root/kvt/or_policy/glm5.3
+    python tools/or_native.py policy-package --raw-dir /root/kvt/or_policy/glm5.3 [--out /root/kvt/policy/glm5.3_cap1024.json]
 """
 
 from __future__ import annotations
@@ -298,43 +304,39 @@ def cmd_native(a: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------------------------------------- policy answers
-def policy_inputs(rc: str, prefill: str, decode: str, tok: Any) -> dict:
-    """The fit's prompts (tools/truncate_policy_store.fit_inputs) with EVERY row thinking-on (GLM-5.3 has no off mode):
-    one mixed_thinking_requests group, its store path, and each fit index's user content (asserted to encode to the
-    fit's prompt under the GLM5 head)."""
-    from gen_policy_answers import fit_index_to_row
-    from truncate_policy_store import fit_inputs
+CORPUS, N_ROWS = "generic-selfstudy", 1380
 
+
+def policy_inputs(tok: Any) -> dict:
+    """The stage-2 prompts (kvt.reasoning_corpus.selfstudy_prompt_ids: the corpus rows re-wrapped in the GLM5 High
+    markup), keyed by corpus row id, each with its user content (asserted to re-encode to the prompt), the thinking-on
+    tail "<|assistant|><think>", the cap (1,024 - len(tail)) and the GLM5 stop ids."""
     from kvt.chat import for_tokenizer, rewrap_qwen_prompt
-    from kvt.distill import mixed_thinking_requests, policy_store_path
-    from kvt.reasoning_corpus import parse_data, selfstudy_rows
+    from kvt.reasoning_corpus import selfstudy_prompt_ids, selfstudy_rows
 
     fmt = for_tokenizer(tok)
-    if not fmt.family.startswith("glm5"):
-        raise SystemExit(f"policy: the GLM5 receiver markup is required, the tokenizer gives {fmt.family}")
-    fi = fit_inputs(rc, prefill, decode, tok)
-    n = len(fi["prompts"])
-    thinking = [True] * n
-    tails, reqs = mixed_thinking_requests(tok, fi["prompts"], thinking, fi["d"].continuation_len)
-    assert len(reqs) == 1 and reqs[0]["flag"] is True and reqs[0]["idx"] == list(range(n))
-    r = reqs[0]
-    r["path"] = policy_store_path(decode, r["prefixes"], r["cap"], seed=0, sampling=r["sampling"],
-                                  stop_ids=r["stop_ids"], item_keys=r["item_keys"])
-    rows = selfstudy_rows(parse_data(fi["d"].data)[0], fi["n_train"] + fi["n_heldout"], None)
+    if fmt.family != "glm5_high":
+        raise SystemExit(f"policy: the GLM5 High receiver markup is required, the tokenizer gives {fmt.family}")
+    prompts, _tail = selfstudy_prompt_ids(CORPUS, N_ROWS, tok, max_prefix=None)
+    rows = selfstudy_rows(CORPUS, N_ROWS, None)
     contents = []
-    for i in range(n):
-        row = rows[fit_index_to_row(i, fi["n_train"], fi["n_heldout"])]
+    for i, row in enumerate(rows):
         c = rewrap_qwen_prompt(row["prefix"], fmt)[len(fmt.head):]
-        if tok.encode(fmt.head + c, add_special_tokens=False) != fi["prompts"][i]:
-            raise SystemExit(f"policy: fit index {i}: the user content does not re-encode to the fit's prompt")
+        if tok.encode(fmt.head + c, add_special_tokens=False) != prompts[i]:
+            raise SystemExit(f"policy: row {i}: the user content does not re-encode to the stage-2 prompt")
         contents.append(c)
-    return {**fi, "thinking": thinking, "tails": tails, "reqs": reqs, "contents": contents, "fmt": fmt}
+    tail = tok.encode(fmt.assistant_open(True), add_special_tokens=False)
+    return {"fmt": fmt, "prompts": prompts, "contents": contents, "tail": tail, "cap": CONT_LEN - len(tail),
+            "stop_ids": {int(t) for t in fmt.stop_ids(tok)}}
+
+
+CONT_LEN = 1024  # the sup1k continuation (tail + turn)
 
 
 def turn_ids(tok: Any, info: dict, *, cap: int, stop_ids: set[int], end_id: int, close: str = "</think>"
              ) -> list[int]:
-    """The policy turn after "<|assistant|><think>": encode(reasoning + close + answer) (+ ``end_id`` when the reply
-    finished), cut at the first stop id it contains (kept) and at ``cap`` tokens -- valid for policy_continuations."""
+    """The policy turn after "<|assistant|><think>": encode(reasoning + close + answer) + ``end_id`` when the reply
+    finished, cut at the first stop id it contains (kept) and at ``cap`` tokens (a capped turn has no stop id)."""
     ids = tok.encode(reply_text(info, close), add_special_tokens=False)
     if info.get("finish_reason") == "stop":
         ids = ids + [end_id]
@@ -352,93 +354,109 @@ def _load_tok_hf(model: str) -> Any:
     return load_tokenizer(model)
 
 
-def cmd_policy(a: argparse.Namespace) -> int:
-    from kvt.reason import item_seed
+def policy_sampling(cap: int, provider: str) -> dict:
+    """The request fields every policy row is sent with (= the contract's ``sampling``; seed per row)."""
+    from kvt.reason import SAMPLING
 
-    tok = _load_tok_hf(a.prefill)
-    pi = policy_inputs(a.rc, a.prefill, a.model, tok)
-    r = pi["reqs"][0]
+    return {**SAMPLING, "max_tokens": cap, "reasoning": REASONING, "seed": "kvt.reason.item_seed(0, str(row id)) % "
+            "(2**31 - 1)", "provider": {"order": [provider], "allow_fallbacks": False}}
+
+
+def cmd_policy(a: argparse.Namespace) -> int:
+    from kvt.reason import SAMPLING, item_seed
+
+    tok = _load_tok_hf(a.model)
+    pi = policy_inputs(tok)
     raw = Path(a.raw_dir)
     raw.mkdir(parents=True, exist_ok=True)
-    idx = r["idx"][: a.limit] if a.limit else r["idx"]
-    todo = [i for i in idx if not (raw / f"{i}.json").exists()]
+    ids = list(range(a.limit or N_ROWS))
+    todo = [i for i in ids if not (raw / f"{i}.json").exists()]
     provider = a.provider or MODELS[a.model]["provider"]
-    print(f"[or-policy] {a.model}: {len(idx)} rows ({len(todo)} to ask), cap {r['cap']} (all thinking-on), "
-          f"sampling {r['sampling']}, provider {provider} -> {raw}", flush=True)
+    print(f"[or-policy] {a.model}: {len(ids)} rows ({len(todo)} to ask), cap {pi['cap']} (all thinking-on, effort "
+          f"high), provider {provider} -> {raw}", flush=True)
     key = read_key()
     lock = threading.Lock()
     tot = [0.0, 0]
 
     def one(i: int) -> None:
-        body = request_body(a.model, pi["contents"][i], max_tokens=r["cap"], sampling=r["sampling"],
-                            seed=item_seed(0, r["item_keys"][i]), provider=provider)
+        body = request_body(a.model, pi["contents"][i], max_tokens=pi["cap"], sampling=SAMPLING,
+                            seed=item_seed(0, str(i)), provider=provider)
         info = ask(key, body)
         if info.get("finish_reason") not in ("stop", "length"):
-            print(f"[or-policy] fit index {i}: no reply ({info.get('error')}); left for a resume", flush=True)
+            print(f"[or-policy] row {i}: no reply ({info.get('error')}); left for a resume", flush=True)
             return
-        rec = {"fit_index": i, "item_key": r["item_keys"][i], "request": {k: v for k, v in body.items()
-                                                                           if k != "messages"}, **info}
+        rec = {"row": i, "request": {k: v for k, v in body.items() if k != "messages"}, **info}
         tmp = raw / f"{i}.json.tmp"
         tmp.write_text(json.dumps(rec, ensure_ascii=False))
         tmp.replace(raw / f"{i}.json")
         with lock:
             tot[0] += float((info.get("usage") or {}).get("cost") or 0.0)
             tot[1] += 1
-            if tot[1] % 50 == 0:
+            if tot[1] % 100 == 0:
                 print(f"[or-policy] {tot[1]}/{len(todo)} rows, ${tot[0]:.2f}", flush=True)
 
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         for fut in as_completed([ex.submit(one, i) for i in todo]):
             fut.result()
-    print(f"[or-policy] done: {tot[1]} new rows, ${tot[0]:.2f}; {sum(1 for i in idx if (raw / f'{i}.json').exists())}"
-          f"/{len(idx)} present", flush=True)
+    print(f"[or-policy] done: {tot[1]} new rows, ${tot[0]:.2f}; {sum((raw / f'{i}.json').exists() for i in ids)}"
+          f"/{len(ids)} present", flush=True)
     return 0
 
 
 def cmd_policy_package(a: argparse.Namespace) -> int:
-    from gen_policy_answers import manifest
+    """The stage-2 contract file (KVT_GLM5_POLICY): {decode, chat_family, cont_len, source, sampling, corpus,
+    rows: {row id: turn ids}} + a sidecar manifest <out>.manifest.json."""
+    import hashlib
 
-    from kvt.distill import mixed_thinking_turns, natural_policy_stats
+    from kvt.distill import natural_policy_stats
+    from kvt.reason import is_looping
 
-    store = os.environ.get("KVT_POLICY_STORE")
-    if not store:
-        raise SystemExit("set KVT_POLICY_STORE (a local dir)")
-    tok = _load_tok_hf(a.prefill)
-    pi = policy_inputs(a.rc, a.prefill, a.model, tok)
-    r, fmt = pi["reqs"][0], pi["fmt"]
+    tok = _load_tok_hf(a.model)
+    pi = policy_inputs(tok)
+    fmt, cap, stop = pi["fmt"], pi["cap"], pi["stop_ids"]
     raw = Path(a.raw_dir)
-    missing = [i for i in r["idx"] if not (raw / f"{i}.json").exists()]
+    missing = [i for i in range(N_ROWS) if not (raw / f"{i}.json").exists()]
     if missing:
-        raise SystemExit(f"policy-package: {len(missing)} fit indices without a reply (e.g. {missing[:5]})")
-    end_id = tok.convert_tokens_to_ids(fmt.stop_tokens[0])  # <|user|>: GLM ends an assistant turn with the next role
-    stop = {int(t) for t in r["stop_ids"]}
+        raise SystemExit(f"policy-package: {len(missing)} rows without a reply (e.g. {missing[:5]})")
+    end_id = tok.convert_tokens_to_ids("<|user|>")  # GLM ends an assistant turn with the next role token
     assert end_id in stop, (end_id, stop)
-    recs = [json.loads((raw / f"{i}.json").read_text()) for i in r["idx"]]
-    conts = [turn_ids(tok, rec, cap=r["cap"], stop_ids=stop, end_id=end_id, close=fmt.think_close) for rec in recs]
+    recs = [json.loads((raw / f"{i}.json").read_text()) for i in range(N_ROWS)]
+    conts = [turn_ids(tok, rec, cap=cap, stop_ids=stop, end_id=end_id, close=fmt.think_close) for rec in recs]
     providers = sorted({str(rec.get("provider")) for rec in recs})
-    record = {"decode": a.model, "cont_len": r["cap"], "seed": 0, "sampling": r["sampling"], "continuations": conts,
-              "stop": sorted(stop), "stats": natural_policy_stats(conts, r["cap"], stop),
-              "source": {"generator": "openrouter", "model": MODELS[a.model]["or"], "providers": providers,
-                         "reasoning": REASONING, "thinking": "all rows thinking-on (GLM-5.3 has no off mode)",
-                         "cost_usd": round(sum(float((rec.get("usage") or {}).get("cost") or 0.0) for rec in recs), 4)}}
-    path = Path(r["path"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
+    if len(providers) != 1:
+        raise SystemExit(f"policy-package: replies from several providers {providers}")
+    provider_tag = recs[0]["request"].get("provider", {}).get("order", ["?"])[0]
+    out = Path(a.out)
+    record = {"decode": a.model, "chat_family": fmt.family, "cont_len": CONT_LEN,
+              "source": f"openrouter:{MODELS[a.model]['or']}@{provider_tag}",
+              "sampling": policy_sampling(cap, provider_tag), "corpus": CORPUS,
+              "rows": {str(i): c for i, c in enumerate(conts)}}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(record))
-    tmp.replace(path)
-    # the fit's own lookup (model=None: a store miss raises instead of sampling) reads exactly these turns
-    tails2, pol2 = mixed_thinking_turns(None, a.model, tok, pi["prompts"], pi["thinking"], pi["d"].continuation_len)
-    assert tails2 == pi["tails"] and pol2 == conts, "store read-back differs from the packaged turns"
-    man = manifest({**pi, "reqs": [r]}, a.model, wall_s=None, gpu="none (OpenRouter)", limit=None,
-                   chat_family=fmt.family)
-    man.update(generator=record["source"], thinking_flags_source="ALL thinking-on (GLM-5.3 has no thinking-off mode; "
-               "user decision 2026-10-18; the per-row flags of kvt/generic_data.py THINKING are NOT used)")
-    out = Path(store) / f"gen-{a.model}.json"
-    out.write_text(json.dumps(man, indent=1))
-    st = record["stats"]
-    print(f"[or-policy] {path.name}: {st['n']} turns, stopped {st['stopped']}, capped {st['capped']}, p50 "
-          f"{st['len_p50']} p90 {st['len_p90']}, loops {st['loops']}, ${record['source']['cost_usd']:.2f}; "
-          f"manifest {out}", flush=True)
+    tmp.replace(out)
+    st = natural_policy_stats(conts, cap, stop)
+    usage = [rec.get("usage") or {} for rec in recs]
+    fin = [rec.get("finish_reason") for rec in recs]
+    man = {"file": str(out), "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "decode": a.model,
+           "or_model": MODELS[a.model]["or"], "provider_tag": provider_tag, "provider_names": providers,
+           "served_models": sorted({str(rec.get("model")) for rec in recs}), "chat_family": fmt.family,
+           "cont_len": CONT_LEN, "tail_ids": pi["tail"], "cap": cap, "stop_ids": sorted(stop), "end_id": end_id,
+           "thinking": "ALL rows thinking-on, reasoning effort high (GLM-5.3 has no thinking-off mode; user decision "
+                       "2026-10-18; the corpus' per-row thinking flags are NOT used)",
+           "turn_layout": "tokenizer ids of reasoning + '</think>' + answer, then <|user|> when the reply finished; "
+                          "cut at the cap (no stop id); re-tokenised from the API text",
+           "finish_reason": {k: fin.count(k) for k in sorted(set(map(str, fin)))},
+           "length_stats": st, "loops": sum(map(is_looping, conts)),
+           "no_close_rows": sum(1 for rec in recs if rec.get("finish_reason") == "length" and not rec.get("content")),
+           "usage_total": {k: sum(int(u.get(k) or 0) for u in usage) for k in ("prompt_tokens", "completion_tokens")},
+           "reasoning_tokens_total": sum(int((u.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0)
+                                         for u in usage),
+           "cost_usd": round(sum(float(u.get("cost") or 0.0) for u in usage), 4),
+           "raw_dir": str(raw), "tokenizer": "kvt.registry.load_tokenizer(" + repr(a.model) + ")"}
+    Path(str(out) + ".manifest.json").write_text(json.dumps(man, indent=1))
+    print(f"[or-policy] {out}: {st['n']} turns, stopped {st['stopped']}, capped {st['capped']}, p50 {st['len_p50']} "
+          f"p90 {st['len_p90']}, loops {man['loops']}, ${man['cost_usd']:.2f}, sha256 {man['sha256'][:12]}", flush=True)
     return 0
 
 
@@ -503,14 +521,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--provider", default=None)
     for name in ("policy", "policy-package"):
         p = sub.add_parser(name)
-        p.add_argument("--rc", default=str(Path(__file__).resolve().parents[1] / "sweeps/1017_receiver_sup1k.json"))
         p.add_argument("--model", default="glm5.3", choices=["glm5.3"])
-        p.add_argument("--prefill", default="glm4.7-flash")
         p.add_argument("--raw-dir", required=True)
         if name == "policy":
             p.add_argument("--workers", type=int, default=24)
-            p.add_argument("--limit", type=int, default=None)
+            p.add_argument("--limit", type=int, default=None, help="smoke: the first N corpus rows")
             p.add_argument("--provider", default=None)
+        else:
+            p.add_argument("--out", default="/root/kvt/policy/glm5.3_cap1024.json")
     a = ap.parse_args(argv)
     return {"probe": cmd_probe, "native": cmd_native, "policy": cmd_policy,
             "policy-package": cmd_policy_package}[a.cmd](a)

@@ -3,7 +3,6 @@ fields, outcome rules, answer extraction), result files land where tools/reason_
 with its retry, and policy turns are valid policy_continuations samples. CPU only, no network, no models."""
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -130,25 +129,26 @@ def test_turn_ids_valid_policy_samples():
     long = ON.turn_ids(tok, reply("length", reasoning="w " * 2000, content=""), cap=1022, stop_ids=stop,
                        end_id=154827)
     assert len(long) == 1022 and not any(t in stop for t in long)
+    full = ON.turn_ids(tok, reply("stop", reasoning="w " * 1021, content="x"), cap=1022, stop_ids=stop,
+                       end_id=154827)
+    assert len(full) == 1022 and not any(t in stop for t in full)  # finished, but the stop id falls past the cap
     inner = ON.turn_ids(tok, reply("stop", content="a <|user|> b"), cap=1022, stop_ids=stop, end_id=154827)
     assert inner[-1] == 154827 and inner.count(154827) == 1
-    for c in (fin, long, inner):  # = policy_continuations' validity check
+    for c in (fin, long, full, inner):  # = policy_continuations' validity check
         assert 1 <= len(c) <= 1022 and (len(c) == 1022 or c[-1] in stop) and not any(t in stop for t in c[:-1])
 
 
-def test_policy_inputs_all_thinking_on():
+def test_policy_inputs_glm5_prompts():
     """Real GLM-5 tokenizer + the self-study corpus when present (the pod); else skipped."""
     from kvt.generic_data import selfstudy_path
 
     if not selfstudy_path().exists():
         pytest.skip("generic-selfstudy corpus not present")
     try:
-        tok = ON._load_tok_hf("glm4.7-flash")
+        tok = ON._load_tok_hf("glm5.3")
     except Exception as e:  # noqa: BLE001
         pytest.skip(f"GLM-5 tokenizer unavailable: {type(e).__name__}")
-    pi = ON.policy_inputs(str(Path(__file__).resolve().parents[2] / "sweeps/1017_receiver_sup1k.json"),
-                          "glm4.7-flash", "glm5.3", tok)
-    r = pi["reqs"][0]
-    assert len(pi["contents"]) == 1380 and r["idx"] == list(range(1380)) and r["sampling"] == R.SAMPLING
-    assert r["cap"] == 1024 - len(tok.encode("<|assistant|><think>", add_special_tokens=False))
-    assert json.dumps(pi["thinking"]) == json.dumps([True] * 1380)
+    pi = ON.policy_inputs(tok)
+    assert len(pi["contents"]) == 1380 and pi["fmt"].family == "glm5_high"
+    assert pi["tail"] == tok.encode("<|assistant|><think>", add_special_tokens=False) and pi["cap"] == 1024 - len(pi["tail"])
+    assert {154827, 154820} <= pi["stop_ids"]
