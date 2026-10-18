@@ -3,7 +3,39 @@
 *2026-10-17 / 18. Pod: 1×H200 (213.181.104.52). Outputs: `/workspace/lambda_OT/kvt/v3_bigsmall/`. Plot:
 `plots/1013_p1_accuracy.png` (copy `_bigsmall.png`): red = big→small pilot, hatched light red = SELF control.*
 
-## Verdict (top-line)
+## Final verdict (2026-10-18, after rounds 1–8; supersedes the round-1 verdict below)
+
+**Big → small does not work as an information transfer.** With the 8B prefilling and the 1.7B decoding, no method
+tried beats BOTH native 1.7B and its matched own-cache control: linear, non-linear, fused or replaced caches, reader
+LoRA, on-policy, context-weighted or QA objectives, split or prompt layout, and protocol A or B.
+
+- **Generic, protocol A** (the target: the 8B prefills the context, the 1.7B reads the question):
+  - every arm lands at native ± .02 on QuALITY-off, and ties its own-cache control (§0.10);
+  - replace-cache arms lose 6–8 points;
+  - the best point estimate, FUSER-MLP-CW .570, is a tie with native (+.018 [−.010, +.046]) and with its control
+    (+.026 [−.002, +.054]);
+  - its own-cache control collapses on ZebraLogic (.180), the fused one does not (.565). The 8B band acts as a
+    stabiliser, not as an information source.
+- **Generic, protocol B** (the 8B also prefills the question; flagged):
+  - the replace-cache pilot gains on single-token letter scoring (QuALITY-off .666 vs .552; with a reader LoRA .664);
+  - it breaks generation: QuALITY-think .438 with 32% loops, DevEval .202 / .224 (with LoRA), ZebraLogic .430;
+  - fused / own-cache maps under B stay at native (.554 / .538).
+- **Task-specific** (labelled):
+  - ZebraLogic task map TASK-Z .670 vs native .595, BUT its own-cache control TASK-Z-SELF reaches .665 on the same 8B
+    traces.
+  - The gain is task-specific steering of the 1.7B, which needs no 8B prefill. It is not the 8B's representation.
+  - TASK-Z − 1.7B: +.075 [+.015, +.135]; TASK-Z − TASK-Z-SELF: +.005 [−.055, +.065] (§0.11).
+- **What the KL objective measures:** every arm halves the held-out KL to the 8B on the 8B's own answers (.555 →
+  ~.27). The own-cache controls do the same. That KL is a style / steering metric, not a reading metric, at this
+  context split.
+- **No clean recipe to recommend.** The ablation ladder was never triggered, because no arm passed both bars.
+- **Recommended instead** (outside these rules, for the user to decide):
+  - if the goal is 8B quality at 1.7B decode cost, use plain task distillation of the 8B into the 1.7B (the own-cache
+    / LoRA controls are as good);
+  - if the goal is cache transfer, keep the forward direction (1.7B → 8B, `reports/1016_canonical_generic_map.md`),
+    where the reader is the strong model.
+
+## Verdict, round 1 (top-line)
 
 **No.** In this setup a trained linear map from the 8B's cache into a frozen 1.7B does not beat the 1.7B alone on
 any eval. The 8B's information does not help through this channel.
@@ -275,6 +307,22 @@ is labelled TASK-SPECIFIC.
 - **Then the QuALITY task map** (rc-dff01c5265c8) with its SELF control, gate on QuALITY-off; then DevEval
   (rc-c5e95dbcf8d5) if time.
 - **Success:** > native with CI excluding 0 AND > the matched control.
+
+### 0.11 Task-specific results (round 8, §0.9; ZebraLogic 200, protocol A, paired clustered CIs)
+
+| arm | ZebraLogic | − 1.7B native (.595) | gap closed (8B .790) |
+|---|---|---|---|
+| TASK-Z (FUSION task map; 8B ZebraLogic task traces) | .670 | **+.075 [+.015, +.135]** | .39 [.10, .64] |
+| TASK-Z-SELF (same objective / data on the 1.7B's own cache) | .665 | **+.070 [+.015, +.125]** | .36 [.09, .59] |
+| TASK-Z − TASK-Z-SELF | — | +.005 [−.055, +.065] (tie) | — |
+
+- Both beat native with the CI excluding 0. TASK-Z does NOT beat its matched control, so per §0.9 it is not a success
+  for "the 8B's representation helps".
+- The win is task-specific steering of the 1.7B's own cache on the 8B's task traces, which needs no 8B prefill. That is
+  the same mechanism as the forward-direction task maps / A+FT.
+- Val-item trace KL: TASK-Z .1326, TASK-Z-SELF .1312.
+- The QuALITY task pair was fitted after ZebraLogic (results below if available). The DevEval task pair was not run
+  (out of time).
 
 ### 0.10 Protocol A: consolidated negative (rounds 2–7; written ~11:15 UTC 10-18)
 
