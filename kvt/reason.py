@@ -557,7 +557,7 @@ MODEL_BYTES.update({"ministral-3B": 7.7e9, "mistral-128B": 250e9})
 KV_BYTES_PER_TOKEN.update({"ministral-3B": 106496, "mistral-128B": 360448})
 # GPUs a model's layers are split over (accelerate device_map); absent = 1. Static so auto_batch (and a native arm's
 # key) never depend on the machine; KVT_MODEL_GPUS="mistral-128B=4" overrides (and the key records it).
-MODEL_GPUS = {"mistral-128B": 3, "glm5.3": 8}
+MODEL_GPUS = {"mistral-128B": 3, "glm5.3": 7}  # glm5.3: GPUs 1-7 (KVT_RECEIVER_GPUS), the source on GPU 0
 # GLM-5 pair (1018): GLM-4.7-Flash bf16 (31.2e9 params); GLM-5.3 as stored (FP8: 751e9 x 1 B + 2e9 BF16 x 2 B). KV =
 # the compressed MLA cache, 2 B x layers x (512 + 64), + GLM-5.3's indexer keys (128 x 2 B on its full layers). NOT
 # counted: the per-layer decode transient (expand_kv: [batch, 64 heads, T, 256 + 256] bf16) -- pass --batch explicitly.
@@ -745,7 +745,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
     from . import store
     from .evaluate_benchmark import _LAMBDA, _STANDARDIZE
     from .mapper import load_mapper_artifact
-    from .registry import load_model, load_tokenizer
+    from .registry import CUSTOM_LOADERS, load_model, load_tokenizer
     from .modeling import QwenRotaryAdapter
 
     bench = REASON_BENCHES[bench_name]
@@ -837,6 +837,11 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             settings["map_fp32"] = True
         if cfg and os.environ.get("KVT_MAP_FUSED") == "1":  # fused map apply (kvt/map_fused.py): own result set
             settings["map_fused"] = True
+        if cfg and CUSTOM_LOADERS.get(prefill.split("+")[0]) == "glm5":
+            # the GLM-5 bridge (kvt/glm5_map.py) has none of these knobs: refuse them rather than record them
+            ignored = [k for k in ("key_renorm", "map_fp32", "map_fused") if settings.get(k)]
+            if ignored:
+                raise SystemExit(f"{arm}: {ignored} have no effect on the GLM-5 bridge; unset them")
         artifact = None
         if cfg and cfg.startswith("file:"):  # a mapper file from the reasoning store (kvt/reason_distill.py)
             fpath = reason_mapper_path(cfg[len("file:"):])
@@ -848,8 +853,12 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 settings["prefill_lora"] = artifact.metadata["prefill_lora"]
         elif cfg:
             method, _preset, spec = resolve_cfg(cfg)
+            from .glm5_map import calib_key as glm5_calib_key
+            from .glm5_map import is_glm5_pair
+
+            ckey = glm5_calib_key(spec) if is_glm5_pair(prefill, decode) else spec.key()  # GLM-5: + chat family
             rec = store.find(prefill, decode, lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
-                             calib_key=spec.key(), method=method, k=None)
+                             calib_key=ckey, method=method, k=None)
             if rec is None:
                 raise SystemExit(f"no stored mapper for {cfg} ({prefill}->{decode}); fit it first")
             settings["mapper_digest"] = rec.digest

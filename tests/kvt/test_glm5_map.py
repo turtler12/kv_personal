@@ -112,9 +112,14 @@ class Stage1Test(unittest.TestCase):
         docs = [_ids(40, i) for i in range(3)]
         acc = capture_moments(src, tgt, docs, stride=2, device="cpu")
         held = capture_moments(src, tgt, [_ids(40, 9)], stride=2, device="cpu")
-        art, nrmse = solve_base(acc, 2, 0.01, held=held, ids=IDS)
+        art, nrmse = solve_base(acc, 2, 0.01, held=held, ids=IDS, index_intercept="off")
         self.assertTrue(all(0 < v < 10 for v in nrmse.values()), nrmse)
         self.assertEqual(set(nrmse), {"key", "value", "index", "pooled"})
+        sel, nr_sel = solve_base(acc, 2, 0.01, held=held, ids=IDS)  # "select": both reported, the lower one kept
+        self.assertEqual({"index_no_intercept", "index_intercept"} <= set(nr_sel), True)
+        kept = sel.metadata["index_intercept"] == "true"
+        self.assertEqual(kept, nr_sel["index_intercept"] < nr_sel["index_no_intercept"])
+        self.assertEqual(any(k.endswith(".index_bias") for k in sel.weights), kept)
         # direct: stack the features of target layer 2's band and solve the ridge in float64
         sf, tf = {"key": [], "value": []}, {"key": [], "value": [], "index": []}
         for d in docs:
@@ -132,6 +137,13 @@ class Stage1Test(unittest.TestCase):
             w = torch.linalg.solve(x.T @ x + 0.01 * torch.eye(x.shape[1], dtype=x.dtype), x.T @ y)
             torch.testing.assert_close(art.weights[f"2.{kind}"].double(), w, rtol=1e-4, atol=1e-5)
         self.assertFalse(art.has_index(1))  # a "shared" indexer layer has no index slot
+        # the intercept variant == a direct ridge with a column of ones (layer 2, index slot)
+        on, _ = solve_base(acc, 2, 0.01, held=held, ids=IDS, index_intercept="on")
+        xi = torch.cat([xk, xv, torch.ones(xk.shape[0], 1, dtype=xk.dtype)], -1)
+        y = torch.cat([f[2] for f in tf["index"]]).double()
+        w = torch.linalg.solve(xi.T @ xi + 0.01 * torch.eye(xi.shape[1], dtype=xi.dtype), xi.T @ y)
+        torch.testing.assert_close(on.weights["2.index"].double(), w[:-1], rtol=1e-4, atol=1e-5)
+        torch.testing.assert_close(on.weights["2.index_bias"].double(), w[-1], rtol=1e-4, atol=1e-5)
         self.assertEqual(len(art.source_layers), 4)
         self.assertTrue(all(len(b) == 2 for b in art.source_layers))
 
@@ -225,6 +237,62 @@ class Stage2Test(unittest.TestCase):
         logits.float().logsumexp(-1).sum().backward()
         self.assertTrue(all(lat.grad is not None and float(lat.grad.abs().sum()) > 0 for lat, _ in leaves))
         self.assertEqual([k.shape for k, _ in leaves], before)
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class GuardsTest(unittest.TestCase):
+    def test_read_policy_validates(self) -> None:
+        import json
+
+        from kvt.glm5_map import read_policy
+
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "pol.json"
+            rec = {"decode": "glm5.3", "chat_family": "glm5_high", "rows": {"0": [5, 6, 7], "1": [8] * 12}}
+            p.write_text(json.dumps(rec))
+            rows, st = read_policy(p, n_rows=2, cap=10, stop_ids={7}, chat_family="glm5_high")
+            self.assertEqual((rows[0], len(rows[1]), st["truncated_to_cap"], st["stopped"]), ([5, 6, 7], 10, 1, 1))
+            with self.assertRaisesRegex(ValueError, "chat family"):
+                read_policy(p, n_rows=2, cap=10, stop_ids={7}, chat_family="glm5_max")
+            p.write_text(json.dumps({**rec, "decode": "glm4.7-flash"}))
+            with self.assertRaisesRegex(ValueError, "decode"):
+                read_policy(p, n_rows=2, cap=10, stop_ids={7})
+            p.write_text(json.dumps({**rec, "rows": {"0": [7, 5]}}))
+            with self.assertRaises(ValueError):  # missing row 1 / stop id inside a turn
+                read_policy(p, n_rows=2, cap=10, stop_ids={7})
+
+    def test_fp8_input_grads_sets_eager_and_checks_grad_fn(self) -> None:
+        from kvt.fp8_grad import experts_implementation, fp8_input_grads
+
+        model = _dsa()
+        before = experts_implementation(model)
+        with fp8_input_grads(model):
+            self.assertEqual(experts_implementation(model), "eager")
+            moe = next(m for m in model.modules() if type(m).__name__.endswith("MoE"))
+            x = torch.randn(1, 3, 64, requires_grad=True)
+            self.assertIsNotNone(moe(x).grad_fn)
+            with mock.patch.object(type(moe), "forward", lambda self, h: h.detach() * 1.0):  # a grad-less kernel
+                with self.assertRaisesRegex(RuntimeError, "grad_fn"):
+                    moe(x)
+        self.assertEqual(experts_implementation(model), before)
+
+    def test_bf16_checkpoint_modules_check(self) -> None:
+        from kvt.glm5 import check_bf16_modules
+
+        model = _dsa()
+        check_bf16_modules(model)  # weights_proj is a plain (bf16/fp32) linear
+        ix = next(m for m in model.modules() if type(m).__name__.endswith("Indexer"))
+        ix.weights_proj.weight = torch.nn.Parameter(ix.weights_proj.weight.to(torch.float8_e4m3fn), requires_grad=False)
+        with self.assertRaisesRegex(RuntimeError, "loaded as FP8"):
+            check_bf16_modules(model)
+
+    def test_calib_key_carries_the_effort(self) -> None:
+        from kvt.glm5_map import calib_key
+
+        spec = SimpleNamespace(key=lambda: "abc")
+        self.assertEqual(calib_key(spec), "abc-glm5_high")
+        with mock.patch.dict(os.environ, {"KVT_GLM5_EFFORT": "max"}):
+            self.assertEqual(calib_key(spec), "abc-glm5_max")
 
 
 @unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")

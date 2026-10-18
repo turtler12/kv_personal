@@ -176,6 +176,7 @@ class Moments:
         self.fy = at
         z = lambda *s: torch.zeros(*s, dtype=torch.float64, device=device)  # noqa: E731
         self.G, self.C, self.yy, self.ys, self.n = z(self.fx, self.fx), z(self.fx, self.fy), z(self.fy), z(self.fy), 0
+        self.xs = z(self.fx)
 
     def add(self, src: dict[str, list], tgt: dict[str, list]) -> None:
         import torch
@@ -195,6 +196,7 @@ class Moments:
         self.C.addmm_(x.T, y)
         self.yy += (y * y).sum(0)
         self.ys += y.sum(0)
+        self.xs += x.sum(0)
         self.n += int(x.shape[0])
 
     def x_index(self, band: tuple[int, ...], kind: str) -> Any:
@@ -218,10 +220,28 @@ class Moments:
         return torch.arange(lo, hi)
 
 
+def _augmented(m: Moments, xi: Any, yi: Any, intercept: bool) -> tuple[Any, Any]:
+    """(G, C) of the design restricted to ``xi`` (+ a constant column of ones when ``intercept``: [[G, xs], [xs', n]],
+    [[C], [ys]])."""
+    import torch
+
+    g, c = m.G[xi][:, xi], m.C[xi][:, yi]
+    if not intercept:
+        return g, c
+    xs = m.xs[xi]
+    g = torch.cat([torch.cat([g, xs[:, None]], 1), torch.cat([xs, xs.new_tensor([float(m.n)])])[None]], 0)
+    return g, torch.cat([c, m.ys[yi][None]], 0)
+
+
 def solve_base(acc: Moments, nu: int, lam: float, *, held: Moments | None = None,
-               ids: tuple[str, str, str, str]) -> tuple[Glm5Map, dict]:
+               ids: tuple[str, str, str, str], index_intercept: str = "select") -> tuple[Glm5Map, dict]:
     """Uncentered ridge per target layer and slot from the moments: W = (G_II + lam I)^-1 C_IJ. With ``held``:
-    held-out NRMSE per slot sqrt(SSE / SST), SSE = sum(yy) - 2 <W, C> + <W, G W> on the held-out moments."""
+    held-out NRMSE per slot sqrt(SSE / SST), SSE = sum(yy) - 2 <W, C> + <W, G W> on the held-out moments.
+
+    Index slot only (declared): the indexer key is a LayerNorm WITH bias of a linear map, so it carries a constant the
+    uncentered (no-intercept) map of the other slots cannot express. ``index_intercept`` = "select" fits it both
+    without and with a per-layer constant term (``"<t>.index_bias"``) and keeps the one with the lower pooled held-out
+    index NRMSE (needs ``held``; no held-out -> without); "on" / "off" force it. Both NRMSEs are reported."""
     import torch
 
     from .layer_selection import relative_depth_scores, select_top_k_source_layers
@@ -230,8 +250,11 @@ def solve_base(acc: Moments, nu: int, lam: float, *, held: Moments | None = None
     scores = relative_depth_scores(acc.n_src, n_tgt)
     weights: dict[str, Any] = {}
     bands: list[tuple[int, ...]] = []
-    sse = {k: 0.0 for k in KINDS}
+    variants = {"key": (False,), "value": (False,), "index": (False, True) if index_intercept == "select" and held
+                is not None else ((index_intercept == "on"),)}
+    sse = {(k, b): 0.0 for k in KINDS for b in (False, True)}
     sst = {k: 0.0 for k in KINDS}
+    fitted: dict[tuple[int, str, bool], Any] = {}
     for t in range(n_tgt):
         band = tuple(select_top_k_source_layers(scores, target_layer=t, k=nu))
         bands.append(band)
@@ -239,21 +262,36 @@ def solve_base(acc: Moments, nu: int, lam: float, *, held: Moments | None = None
             if kind == "index" and acc.tgt_dims[t][2] == 0:
                 continue
             xi, yi = acc.x_index(band, kind).to(acc.G.device), acc.y_index(t, kind).to(acc.G.device)
-            g = acc.G[xi][:, xi]
-            g = g + lam * torch.eye(g.shape[0], dtype=g.dtype, device=g.device)
-            w = torch.linalg.solve(g, acc.C[xi][:, yi])
-            weights[f"{t}.{kind}"] = w.float().cpu()
+            for bias in variants[kind]:
+                g, c = _augmented(acc, xi, yi, bias)
+                w = torch.linalg.solve(g + lam * torch.eye(g.shape[0], dtype=g.dtype, device=g.device), c)
+                fitted[(t, kind, bias)] = w
+                if held is not None:
+                    hg, hc = _augmented(held, xi, yi, bias)
+                    sse[(kind, bias)] += float(held.yy[yi].sum() - 2 * (w * hc).sum() + (w * (hg @ w)).sum())
             if held is not None:
-                hg, hc = held.G[xi][:, xi], held.C[xi][:, yi]
                 yy, ys = held.yy[yi], held.ys[yi]
-                sse[kind] += float(yy.sum() - 2 * (w * hc).sum() + (w * (hg @ w)).sum())
                 sst[kind] += float((yy - ys * ys / max(held.n, 1)).sum())
+    nr = lambda k, b: math.sqrt(max(sse[(k, b)], 0.0) / sst[k]) if sst[k] > 0 else float("nan")  # noqa: E731
+    use_bias = variants["index"][-1] if len(variants["index"]) == 1 else nr("index", True) < nr("index", False)
+    for (t, kind, bias), w in fitted.items():
+        if kind == "index" and bias != use_bias:
+            continue
+        if bias:
+            weights[f"{t}.{kind}"], weights[f"{t}.{kind}_bias"] = w[:-1].float().cpu(), w[-1].float().cpu()
+        else:
+            weights[f"{t}.{kind}"] = w.float().cpu()
     art = Glm5Map(*ids, source_layers=bands, weights=weights,
                   metadata={"fit": "ridge_distill", "stage": "base", "center": "false", "nu": str(nu),
-                            "layer_scheme": "relative-depth", "ridge_lambda": str(lam), "format": FORMAT})
-    nrmse = {k: math.sqrt(max(sse[k], 0.0) / sst[k]) for k in KINDS if sst[k] > 0}
-    if nrmse:
-        nrmse["pooled"] = math.sqrt(max(sum(sse.values()), 0.0) / sum(sst.values()))
+                            "layer_scheme": "relative-depth", "ridge_lambda": str(lam), "format": FORMAT,
+                            "index_intercept": str(bool(use_bias)).lower(), "index_intercept_rule": index_intercept})
+    nrmse: dict = {}
+    if held is not None:
+        nrmse = {"key": nr("key", False), "value": nr("value", False), "index": nr("index", bool(use_bias))}
+        if len(variants["index"]) == 2:
+            nrmse["index_no_intercept"], nrmse["index_intercept"] = nr("index", False), nr("index", True)
+        tot_sse = sse[("key", False)] + sse[("value", False)] + sse[("index", bool(use_bias))]
+        nrmse["pooled"] = math.sqrt(max(tot_sse, 0.0) / sum(sst.values()))
     return art, nrmse
 
 
@@ -326,6 +364,8 @@ def map_cache(art: Glm5Map, source: Any, target: Any, src_rc: Any, *, adapters: 
         pairs.append((lat, k_rot))
         if art.has_index(t):
             ix = torch.cat([xk, xv], -1) @ art.weights[f"{t}.index"]
+            if f"{t}.index_bias" in art.weights:
+                ix = ix + art.weights[f"{t}.index_bias"]
             index.append(trope.apply_keys(ix.to(tdev)[None, None], pos)[0, 0].to(dtype)[None])
         else:
             index.append(None)
@@ -403,10 +443,17 @@ def doc_kl(source: Any, target: Any, art: Glm5Map, doc: list[int], cont: int, *,
     return full_forward_kl(teacher.to(train_dev), student.to(train_dev))
 
 
-def read_policy(path: str | Path, *, n_rows: int, cap: int, stop_ids: set[int]) -> tuple[dict[int, list[int]], dict]:
-    """The KVT_GLM5_POLICY turns by corpus row id (validated; longer turns truncated to ``cap``) + stats."""
+def read_policy(path: str | Path, *, n_rows: int, cap: int, stop_ids: set[int], decode: str = "glm5.3",
+                chat_family: str | None = None) -> tuple[dict[int, list[int]], dict]:
+    """The KVT_GLM5_POLICY turns by corpus row id (validated: ``decode`` / ``chat_family`` must match the fit; longer
+    turns truncated to ``cap``) + stats."""
     raw = Path(path).read_bytes()
     rec = json.loads(raw)
+    if rec.get("decode") != decode:
+        raise ValueError(f"{path}: policy turns of decode {rec.get('decode')!r}, the fit's receiver is {decode!r}")
+    if chat_family is not None and rec.get("chat_family") != chat_family:
+        raise ValueError(f"{path}: policy turns in chat family {rec.get('chat_family')!r}, the fit uses {chat_family!r}"
+                         " (KVT_GLM5_EFFORT)")
     rows = {int(k): [int(x) for x in v] for k, v in rec["rows"].items()}
     missing = [i for i in range(n_rows) if i not in rows]
     if missing:
@@ -444,7 +491,8 @@ def stage2_docs(cfg: Any, tok: Any, policy_path: str | Path) -> tuple[list, list
     tail = tok.encode(fmt.assistant_open(True), add_special_tokens=False)
     cap = cfg.continuation_len - len(tail)
     n_tr, n_he = len(tr), len(he)
-    rows, stats = read_policy(policy_path, n_rows=n_tr + n_he, cap=cap, stop_ids=fmt.stop_ids(tok))
+    rows, stats = read_policy(policy_path, n_rows=n_tr + n_he, cap=cap, stop_ids=fmt.stop_ids(tok),
+                              chat_family=fmt.family)
     row_of = [n_he + i for i in range(n_tr)] + list(range(n_he))  # fit index -> corpus row id
     docs = [p + tail + rows[r] for p, r in zip(prompts, row_of)]
     conts = [len(tail) + len(rows[r]) for r in row_of]
@@ -455,13 +503,23 @@ def stage2_docs(cfg: Any, tok: Any, policy_path: str | Path) -> tuple[list, list
 def distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[list, list], heldout: tuple[list, list],
             *, train_dev: Any, log: Any = print) -> tuple[Glm5Map, dict]:
     """Stage 2 (see the module docstring). Returns (best map with the correction folded in, summary)."""
+    from .fp8_grad import fp8_input_grads
+
+    with fp8_input_grads(target):  # EVERY pass (step-0 eval, teacher memo, training) on the same (eager) experts
+        return _distill(source, target, base, cfg, train, heldout, train_dev=train_dev, log=log)
+
+
+def _distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[list, list],
+             heldout: tuple[list, list], *, train_dev: Any, log: Any) -> tuple[Glm5Map, dict]:
     import random
 
     import torch
 
     from .distill import _cosine_lr
-    from .fp8_grad import fp8_input_grads
 
+    for m in (source, target):  # frozen (kvt.distill does the same): only the adapters train
+        for p in m.parameters():
+            p.requires_grad_(False)
     rank, init_std = int(cfg.distill_rank), float(cfg.distill_init_std)
     art = base.to(train_dev)
     adapters: dict = {}
@@ -504,37 +562,36 @@ def distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[list
     log(f"[glm5-map] stage 2: step 0 (stage-1 map) held-out KL {best_kl:.5f}")
     history = [(0, best_kl)]
     bad, t0, step = 0, time.time(), 0
-    with fp8_input_grads(target):
-        for step in range(1, cfg.steps + 1):
-            for g in opt.param_groups:
-                g["lr"] = _cosine_lr(step - 1, cfg)
-            opt.zero_grad(set_to_none=True)
-            tot = 0.0
-            for _ in range(cfg.eff_batch):
-                if not order:
-                    order = list(range(len(tr_docs)))
-                    rng.shuffle(order)
-                i = order.pop()
-                loss = doc_kl(source, target, art, tr_docs[i], tr_conts[i], adapters=adapters,
-                              teacher=teacher(i, tr_docs[i], tr_conts[i], False).float(),
-                              train_dev=train_dev) / cfg.eff_batch
-                loss.backward()
-                tot += float(loss.detach())
-            torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
-            opt.step()
-            if step % cfg.eval_every == 0 or step == cfg.steps:
-                kl = heldout_kl()
-                history.append((step, kl))
-                improved = kl < best_kl - float(getattr(cfg, "es_min_delta", 0.0) or 0.0)
-                if improved:
-                    best_kl, best_step, best_state, bad = kl, step, snapshot(), 0
-                else:
-                    bad += 1
-                log(f"[glm5-map] stage 2 step {step}: train KL {tot:.5f}, held-out KL {kl:.5f} (best {best_kl:.5f} @ "
-                    f"{best_step}), {time.time() - t0:.0f}s")
-                if cfg.stopping == "early_stop" and bad >= cfg.es_patience:
-                    log(f"[glm5-map] stage 2 early stop at step {step} (patience {cfg.es_patience})")
-                    break
+    for step in range(1, cfg.steps + 1):
+        for g in opt.param_groups:
+            g["lr"] = _cosine_lr(step - 1, cfg)
+        opt.zero_grad(set_to_none=True)
+        tot = 0.0
+        for _ in range(cfg.eff_batch):
+            if not order:
+                order = list(range(len(tr_docs)))
+                rng.shuffle(order)
+            i = order.pop()
+            loss = doc_kl(source, target, art, tr_docs[i], tr_conts[i], adapters=adapters,
+                          teacher=teacher(i, tr_docs[i], tr_conts[i], False).float(),
+                          train_dev=train_dev) / cfg.eff_batch
+            loss.backward()
+            tot += float(loss.detach())
+        torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
+        opt.step()
+        if step % cfg.eval_every == 0 or step == cfg.steps:
+            kl = heldout_kl()
+            history.append((step, kl))
+            improved = kl < best_kl - float(getattr(cfg, "es_min_delta", 0.0) or 0.0)
+            if improved:
+                best_kl, best_step, best_state, bad = kl, step, snapshot(), 0
+            else:
+                bad += 1
+            log(f"[glm5-map] stage 2 step {step}: train KL {tot:.5f}, held-out KL {kl:.5f} (best {best_kl:.5f} @ "
+                f"{best_step}), {time.time() - t0:.0f}s")
+            if cfg.stopping == "early_stop" and bad >= cfg.es_patience:
+                log(f"[glm5-map] stage 2 early stop at step {step} (patience {cfg.es_patience})")
+                break
     weights = dict(art.weights)
     for (t, kind), (a, b) in best_state.items():
         weights[f"{t}.{kind}"] = (art.weights[f"{t}.{kind}"] + a @ b).detach()
@@ -548,6 +605,14 @@ def distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[list
 
 
 # ---------------------------------------------------------------------------------------------- kvt learn
+def calib_key(spec: Any) -> str:
+    """The store key of a GLM-5 map: the calibration key + the chat family (the effort line is part of every
+    stage-2 prompt and eval prompt, so maps fitted under different KVT_GLM5_EFFORT never share a slot)."""
+    from .chat import glm5_format
+
+    return f"{spec.key()}-{glm5_format().family}"
+
+
 def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float, standardize: bool, reuse: bool,
           device: str, dtype: str, fit_device: str | None, calibrate: bool, distill_config: Any) -> Any:
     """``kvt learn --map-method ridge_distill`` for the GLM-5 pair (kvt.learn dispatches here): stage 1 (cached under
@@ -567,10 +632,22 @@ def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float
     if cfg.center_ridge:
         raise ValueError("GLM-5 map: only the uncentered (paper) base is implemented")
     nu = int(cfg.nu)
-    find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize, calib_key=spec.key(),
+    find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize, calib_key=calib_key(spec),
                    method="ridge_distill")
     if reuse and (existing := store.find(prefill_name, decode_name, **find_kw)) is not None:
-        return LearnedMapper(load(existing.path, device=device), prefill_name, decode_name, existing.k, existing.path)
+        # the generic guard (kvt.learn._learn_ridge_distill): a base-only request never reuses a distilled map and a
+        # distilled request never reuses a base-only one
+        sel_path = store.selection_path(prefill_name, decode_name, **find_kw)
+        try:
+            stored_distilled = bool(json.loads(sel_path.read_text()).get("distilled"))
+        except (json.JSONDecodeError, OSError):
+            stored_distilled = False
+        if not calibrate and stored_distilled:
+            raise ValueError(f"{prefill_name}->{decode_name} GLM-5 slot {find_kw['calib_key']} holds a distilled map "
+                             "but --no-calibrate was requested (same key, different run)")
+        if stored_distilled or not calibrate:
+            return LearnedMapper(load(existing.path, device=device), prefill_name, decode_name, existing.k,
+                                 existing.path)
     sp, tp = resolve(prefill_name), resolve(decode_name)
     tok = load_tokenizer(prefill_name)
     train_tokens, selection_tokens = select_calibration_tokens(spec, tok)
@@ -579,6 +656,9 @@ def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float
         f"glm5-base-nu{nu}-l{ridge_lambda}-s{spec.capture_stride}-{dig}.safetensors")
     source = load_model(prefill_name, device=device, dtype=dtype).model.eval()
     target = load_model(decode_name, device=device, dtype=dtype).model.eval()
+    for m in (source, target):
+        for p in m.parameters():
+            p.requires_grad_(False)
     stats_dev = torch.device(fit_device or device)
     ids = (sp.model_id, sp.revision, tp.model_id, tp.revision)
     if base_path.exists():
@@ -591,6 +671,8 @@ def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float
         held = capture_moments(source, target, selection_tokens, stride=spec.capture_stride, device=stats_dev,
                                label="held-out")
         base, nrmse = solve_base(acc, nu, ridge_lambda, held=held, ids=ids)
+        print(f"[glm5-map] stage-1 held-out NRMSE per slot {nrmse}; index intercept "
+              f"{base.metadata['index_intercept']} (rule: lower held-out index NRMSE)", flush=True)
         del acc, held
         torch.cuda.empty_cache()
         base.metadata.update(heldout_nrmse=json.dumps(nrmse), base_docs=str(len(train_tokens)),

@@ -331,6 +331,16 @@ def cmd_map(a: argparse.Namespace) -> int:
     ids, split = build_ids(tok, items[0], thinking=True, chat=GLM5)
     diff = lambda x, y: float((x.float() - y.float().to(x.device)).abs().max())  # noqa: E731
 
+    # 0. FP8 sanity on the real weights: kernel vs blockwise dequant (one linear, one expert); the indexer
+    #    weights_proj stays bf16 (stored without a scale; kvt.glm5.BF16_IN_CHECKPOINT)
+    from kvt.fp8_grad import experts_implementation, fp8_kernel_check
+
+    ix = next(m for m in tmodel.modules() if type(m).__name__.endswith("Indexer"))
+    out["fp8_kernel_check"] = fp8_kernel_check(tmodel)
+    out["indexer_weights_proj"] = {"type": type(ix.weights_proj).__name__, "dtype": str(ix.weights_proj.weight.dtype)}
+    out["experts_implementation_default"] = experts_implementation(tmodel)
+    print(f"[smoke] fp8 check {out['fp8_kernel_check']} weights_proj {out['indexer_weights_proj']}", flush=True)
+
     # 1. slot round trip
     rt = {}
     for name, m in (("glm4.7-flash", smodel), ("glm5.3", tmodel)):
@@ -411,6 +421,16 @@ def cmd_map(a: argparse.Namespace) -> int:
     out["stage2"] = {"doc_tokens": len(doc), "cont": len(cont), "history": summ["history"],
                      "wall_s": round(time.time() - t0, 1), "finite": all(math.isfinite(k) for _s, k in summ["history"]),
                      "peak_gib": _peaks()}
+    if a.stage2_doc:  # 6. stage-2 memory at the recipe's size: a doc of --stage2-doc tokens, the last --stage2-cont supervised
+        stream = (ids * (a.stage2_doc // len(ids) + 1))[: a.stage2_doc]
+        big = SimpleNamespace(**{**vars(cfg), "steps": 1, "eval_every": 1})
+        _reset_peaks()
+        t0 = time.time()
+        _art, summ = distill(smodel, tmodel, base, big, ([stream], [a.stage2_cont]), ([stream], [a.stage2_cont]),
+                             train_dev=torch.device(a.source_device), log=lambda m: print(m, flush=True))
+        out["stage2_full_size"] = {"doc_tokens": len(stream), "cont": a.stage2_cont, "history": summ["history"],
+                                   "wall_s": round(time.time() - t0, 1), "peak_gib": _peaks()}
+        print(f"[smoke] stage-2 at {len(stream)} tokens: {out['stage2_full_size']}", flush=True)
     out["peak_gib"] = _peaks()
     print(json.dumps(out), flush=True)
     if a.out:
@@ -453,6 +473,9 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--base-docs", type=int, default=2)
     m.add_argument("--nu", type=int, default=8)
     m.add_argument("--cont", type=int, default=128)
+    m.add_argument("--stage2-doc", type=int, default=0, help="also one stage-2 step on a doc of this many tokens "
+                   "(recipe: context_len 9216 = prompt + supervised turn; 10240 bounds it from above); 0 = skip")
+    m.add_argument("--stage2-cont", type=int, default=1024)
     m.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     if a.cmd == "native":

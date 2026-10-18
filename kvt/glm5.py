@@ -322,6 +322,20 @@ def device_map_for(cfg: Any, devices: list[str], *, fp8: bool) -> dict[str, str]
                                head_bytes=0.0 if getattr(cfg, "tie_word_embeddings", False) else vocab)
 
 
+# module-name suffixes stored in BF16 (no weight_scale_inv) in GLM-5.3's FP8 checkpoint that its config does not
+# exclude under transformers' names (see load_glm5)
+BF16_IN_CHECKPOINT = ("indexer.weights_proj",)
+
+
+def check_bf16_modules(model: Any) -> None:
+    """Raise unless every BF16_IN_CHECKPOINT module of a loaded FP8 model kept a >1-byte weight (not an FP8Linear)."""
+    bad = [n for n, m in model.named_modules() if n.endswith(BF16_IN_CHECKPOINT)
+           and getattr(getattr(m, "weight", None), "element_size", lambda: 2)() < 2]
+    if bad:
+        raise RuntimeError(f"{len(bad)} modules stored in BF16 were loaded as FP8 (e.g. {bad[:3]}): "
+                           "modules_to_not_convert did not reach the quantizer")
+
+
 def load_tokenizer(*, local_files_only: bool = False) -> Any:
     from transformers import AutoTokenizer
 
@@ -347,11 +361,33 @@ def load_glm5(spec: Any, *, device: str = "cuda:0", dtype: str = "bfloat16", loc
     cfg = AutoConfig.from_pretrained(spec.model_id, revision=spec.revision, local_files_only=local_files_only)
     assert_expected_shape(spec, infer_model_shape(cfg))
     fp8 = getattr(cfg, "quantization_config", None) is not None
+    if fp8:
+        # GLM-5.3's checkpoint stores the DSA indexer's weights_proj in BF16 (no weight_scale_inv), but its
+        # modules_to_not_convert names it "self_attn.indexers_proj" -- not a module of transformers' tree
+        # ("self_attn.indexer.weights_proj"), so the quantizer would build an FP8Linear with an uninitialised scale.
+        # Keep every module whose checkpoint has no scale in bf16 (checked after loading, below).
+        q = cfg.quantization_config
+        skip = list((q.get("modules_to_not_convert") if isinstance(q, dict) else q.modules_to_not_convert) or [])
+        for name in BF16_IN_CHECKPOINT:
+            if name not in skip:
+                skip.append(name)
+        if isinstance(q, dict):
+            q["modules_to_not_convert"] = skip
+        else:
+            q.modules_to_not_convert = skip
     receiver = cfg.model_type == "glm_moe_dsa"
     devs = devices if devices is not None else (receiver_devices(device) if receiver else [device])
     dmap = device_map_for(cfg, devs, fp8=fp8) if len(devs) > 1 else {"": devs[0]}
     model = AutoModelForCausalLM.from_pretrained(spec.model_id, revision=spec.revision, local_files_only=local_files_only,
-                                                 device_map=dmap, dtype=rt, attn_implementation="sdpa").eval()
+                                                 config=cfg, device_map=dmap, dtype=rt,
+                                                 attn_implementation="sdpa").eval()
+    if fp8:
+        check_bf16_modules(model)
+    ix = next((m for m in model.modules() if type(m).__name__.endswith("Indexer")), None)
+    if ix is not None:  # the DSA indexer's projections as loaded (weights_proj must stay bf16, wk is FP8)
+        print(f"[glm5] indexer: weights_proj {type(ix.weights_proj).__name__} {ix.weights_proj.weight.dtype}, "
+              f"wk {type(ix.wk).__name__} {ix.wk.weight.dtype}, wq_b {type(ix.wq_b).__name__} "
+              f"{ix.wq_b.weight.dtype}", flush=True)
     print(f"[glm5] {spec.model_id}: {cfg.model_type}{' FP8' if fp8 else ''} over {sorted(set(dmap.values()))}",
           flush=True)
     return LoadedCheckpoint(spec=spec, tokenizer=load_tokenizer(local_files_only=local_files_only), model=model,

@@ -76,27 +76,82 @@ class _FP8Linear:
         return fp8_linear
 
 
+def _moe_modules(model: Any) -> list:
+    return [m for m in model.modules() if type(m).__name__.endswith("MoE")]
+
+
+def _check_grad_fn(module: Any, args: Any, output: Any) -> None:
+    """Forward hook on a MoE block inside :func:`fp8_input_grads`: with grad on and a grad-requiring input, the output
+    must carry a grad_fn (else a kernel without backward slipped through and the map would get no gradient)."""
+    import torch
+
+    x = args[0] if args else None
+    out = output[0] if isinstance(output, tuple) else output
+    if torch.is_grad_enabled() and x is not None and x.requires_grad and out.grad_fn is None:
+        raise RuntimeError(f"{type(module).__name__}: output has no grad_fn under fp8_input_grads (experts "
+                           f"implementation {getattr(module, 'config', None) and getattr(module.config, '_experts_implementation', None)!r})")
+
+
 @contextlib.contextmanager
 def fp8_input_grads(model: Any = None) -> Any:
     """Within the block, transformers' FP8 linears pass input gradients (see the module docstring); ``model`` (if
-    given) runs its experts eagerly so every expert matmul goes through ``fp8_linear``."""
+    given) runs its experts eagerly so every expert matmul goes through ``fp8_linear`` -- asserted: the experts
+    implementation reads "eager" and every MoE block's output carries a grad_fn when its input requires grad."""
     from transformers.integrations import finegrained_fp8 as f8
 
     original = f8.fp8_linear
     if getattr(original, "__wrapped__", None) is not None:  # nested: already wrapped
         yield
         return
-    prev_impl = None
-    if model is not None and hasattr(model, "set_experts_implementation"):
-        prev_impl = getattr(model.config, "_experts_implementation", None)
-        try:
-            model.set_experts_implementation("eager")
-        except (ValueError, AttributeError):  # a model without settable experts (e.g. a dense test model)
-            prev_impl = None
+    prev_impl, hooks = None, []
+    if model is not None and hasattr(model, "set_experts_implementation") and _moe_modules(model):
+        prev_impl = experts_implementation(model)
+        model.set_experts_implementation("eager")
+        got = experts_implementation(model)
+        if got != "eager":
+            raise RuntimeError(f"fp8_input_grads: experts implementation is {got!r} after setting 'eager'")
+        hooks = [m.register_forward_hook(_check_grad_fn) for m in _moe_modules(model)]
     f8.fp8_linear = _FP8Linear.wrap(original)
     try:
         yield
     finally:
         f8.fp8_linear = original
+        for h in hooks:
+            h.remove()
         if prev_impl is not None:
             model.set_experts_implementation(prev_impl)
+
+
+def experts_implementation(model: Any) -> Any:
+    """The model's experts implementation as transformers resolved it (``config._experts_implementation``)."""
+    cfg = model.config
+    return getattr(cfg, "_experts_implementation_internal", None) or getattr(cfg, "_experts_implementation", None)
+
+
+def fp8_kernel_check(model: Any, x_rows: int = 4) -> dict:
+    """GPU check on the REAL weights: for the first FP8Linear and the first FP8Experts expert of ``model``,
+    ``x @ dequant(W).T`` (float32) vs the kernel's ``fp8_linear(x, W)`` on random bf16 x -- relative error, the scale
+    dtype (fp32 vs ue8m0) and the block size."""
+    import torch
+    from transformers.integrations import finegrained_fp8 as f8
+
+    out: dict = {}
+    for name, mod in model.named_modules():
+        if "linear" not in out and isinstance(mod, f8.FP8Linear) and mod.weight.element_size() == 1:
+            w, s = mod.weight, mod.weight_scale_inv
+            x = torch.randn(x_rows, w.shape[1], device=w.device, dtype=torch.bfloat16)
+            y = f8.fp8_linear(x, w, s, mod.block_size).float()
+            ref = x.float() @ dequant_fp8_block(w, s, mod.block_size).T
+            out["linear"] = {"module": name, "scale_dtype": str(s.dtype), "block": list(mod.block_size or []),
+                             "rel_err": float((y - ref).norm() / ref.norm())}
+        if "expert" not in out and isinstance(mod, f8.FP8Experts):
+            w = mod.gate_up_proj[0] if mod.has_gate else mod.up_proj[0]
+            s = mod.gate_up_proj_scale_inv[0] if mod.has_gate else mod.up_proj_scale_inv[0]
+            x = torch.randn(x_rows, w.shape[1], device=w.device, dtype=torch.bfloat16)
+            y = f8.fp8_linear(x, w, s, mod.block_size).float()
+            ref = x.float() @ dequant_fp8_block(w, s, mod.block_size).T
+            out["expert"] = {"module": f"{name}[0].gate_up", "scale_dtype": str(s.dtype),
+                             "block": list(mod.block_size or []), "rel_err": float((y - ref).norm() / ref.norm())}
+        if "linear" in out and "expert" in out:
+            break
+    return out
