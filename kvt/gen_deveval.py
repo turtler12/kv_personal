@@ -41,7 +41,9 @@ docstring, else the block as the body. Kinds: ``ok`` / ``no_block`` (no fence: t
 completions can pass. Repositories in parallel (<= 16), items of one repository sequentially, TimeOut re-run once at
 <= 8 repositories; ``check_source_code.py`` before every harness job; one harness job per Source_Code copy at a time
 (an fcntl lock on the harness directory). Analyzer API: :func:`arm_scores` (first pass + retry merged with
-``kvt.reason.merge_retry``).
+``kvt.reason.merge_retry``). Bench ``deveval_think`` (same items, thinking on; header settings.bench): the same
+extraction on ONLY the text after </think>; thinking never closed -> ``unparseable`` (not run). Plug-in alias
+``kvt.gen_deveval_think``; its score files sit next to its own result files (reason/deveval_think/...).
 
 CLI (on the pod; the harness is built by ``bash tools/deveval_harness.sh``):
   python -m kvt.gen_deveval fetch                          # pinned raw files + manifest (network)
@@ -827,6 +829,11 @@ def arm_key(path: Path) -> str:
     return f"{pair}:{s.get('arm', path.stem)}"
 
 
+def is_think(path: Path) -> bool:
+    """A thinking-on result file (bench ``deveval_think``): only the text after </think> is scored."""
+    return str(_header(path).get("settings", {}).get("bench", "")).endswith("_think")
+
+
 def scores_path(result: Path) -> Path:
     return result.with_name(result.stem + ".scores.jsonl")
 
@@ -857,8 +864,9 @@ def _gen_kind(r: dict) -> str | None:
 
 def score_files(paths: list[Path], workers: int = 16, retry_workers: int = 8) -> dict[str, dict]:
     """Score every row of every result file not yet scored (by id + text sha + arm key + scorer version); append to
-    ``<result>.scores.jsonl``. Returns {result path: per-file summary}."""
-    from .reason import final_part
+    ``<result>.scores.jsonl``. Returns {result path: per-file summary}. Thinking-on files (``deveval_think``): the code
+    is extracted from the text after </think> only; never closed -> kind ``unparseable`` (``think_closed`` False)."""
+    from .reason import final_part, think_answer
 
     meta = {r["namespace"]: r for r in _data_rows()}
     h, venv = harness_dir(), harness_venv()
@@ -866,6 +874,7 @@ def score_files(paths: list[Path], workers: int = 16, retry_workers: int = 8) ->
     new_rows: dict[Path, list[dict]] = defaultdict(list)
     for p in paths:
         akey = arm_key(p)
+        think = is_think(p)
         have = read_scores(p)
         rows = [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
         rows = [r for r in rows if "id" in r]
@@ -881,7 +890,11 @@ def score_files(paths: list[Path], workers: int = 16, retry_workers: int = 8) ->
             if gk is not None:
                 new_rows[p].append({**base, "kind": gk, "result": None, "pass": False})
                 continue
-            kind, body = extract_body(final_part(r["text"]), meta[r["id"]]["namespace"].split(".")[-1])
+            reply = think_answer(r["text"]) if think else final_part(r["text"])
+            if reply is None:  # thinking never closed: no answer
+                new_rows[p].append({**base, "kind": "unparseable", "result": None, "pass": False, "think_closed": False})
+                continue
+            kind, body = extract_body(reply, meta[r["id"]]["namespace"].split(".")[-1])
             if kind in ("unparseable", "empty_body"):
                 new_rows[p].append({**base, "kind": kind, "result": None, "pass": False})
                 continue

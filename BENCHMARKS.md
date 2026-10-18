@@ -384,6 +384,15 @@ deveval`).** GitHub `seketeam/DevEval` @ `c1653455e0a1`, HF `LJ0815/DevEval` @ `
   6,553,600-token cap); ridge k-selection = 12 val-repository files (41,190 tokens). Targets = the 8B's responses at
   max_new 1,024 (`--max-new 1024 --batch auto --seed 0`, no retry), T = 1,024.
 
+**Code with reasoning ON (1017): `deveval_think`, `bcb_think`.** The SAME items as `deveval` / `bcb` (ids, context,
+question, meta, clusters = repositories / library groups; 500 eval items each), only the Qwen3 thinking template (no
+empty think block, sampling 0.6 / 0.95 / 20) at the thinking benches' budget (registered max_new 4,096; runs
+`--retry-oob-from 4096 --max-new 8192`). Score = the SAME scorers and scorer keys (`python -m kvt.gen_deveval score`
+under `$KVT_DEVEVAL_SCORER_VERSION`; `python -m kvt.gen_bcb score`) applied to ONLY the text after `</think>`
+(`kvt.reason.think_answer`; the scorers read `settings.bench` from the result header); a generation that never closes
+`</think>` has no answer: fail (DevEval kind `unparseable`, BCB `no_code`, score row `think_closed: false`). Plug-ins
+`kvt.gen_deveval_think` / `kvt.gen_bcb_think` (tools/gen_analyze.py); CPU test `tests/kvt/test_code_think.py`.
+
 ## 8B→32B suite (2026-10-14)
 
 A separate, small suite for the **8B→32B** pair: the benchmarks above leave 8B→32B no headroom

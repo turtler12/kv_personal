@@ -95,6 +95,12 @@ def final_part(text: str) -> str:
     return out
 
 
+def think_answer(text: str) -> str | None:
+    """Thinking-on generation -> the visible answer after the LAST </think> (:func:`final_part`); None when thinking
+    never closed (no answer). The post-think scorers of ``deveval_think`` / ``bcb_think`` read code only from this."""
+    return final_part(text) if "</think>" in text else None
+
+
 def boxed(text: str) -> str | None:
     """Content of the last \\boxed{...} (balanced braces)."""
     i = text.rfind("\\boxed{")

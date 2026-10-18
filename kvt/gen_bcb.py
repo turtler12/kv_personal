@@ -33,6 +33,8 @@ in sha256("bcb-v1\\0" + task_id) order (any prefix is a uniform sample); cluster
 Scores: one ``_scores/<result>.scores.jsonl`` per result file (rows keyed by id + sha256 of the generated text);
 kinds ``ok`` (tested: status pass / fail / timeout) / ``no_code`` (sanitize found nothing) / ``looped`` /
 ``out_of_budget``; only ``pass`` passes. Analyzer API :func:`arm_scores` (shape of kvt.gen_deveval.arm_scores).
+Bench ``bcb_think`` (same items, thinking on; header settings.bench): only the text after </think> is scored; thinking
+never closed -> ``no_code`` (not run). Plug-in alias ``kvt.gen_bcb_think``.
 
     python -m kvt.gen_bcb fetch
     python -m kvt.gen_bcb groups                 # group table (no harness)
@@ -413,8 +415,10 @@ def read_score_rows(path: Path) -> dict[tuple[str, str], dict]:
 
 
 def score_files(paths: list[Path], workers: int = 48) -> dict[str, dict]:
-    """Score every unscored row of each result file (all files' rows in ONE worker run); returns per-file counts."""
-    from .reason import final_part, read_results
+    """Score every unscored row of each result file (all files' rows in ONE worker run); returns per-file counts.
+    Thinking-on files (bench ``bcb_think``): only the text after </think> goes to the scorer; never closed -> kind
+    ``no_code`` (status ``no_code``, ``think_closed`` False), not run."""
+    from .reason import final_part, read_results, think_answer
 
     plan: list[tuple[Path, dict]] = []
     jobs: list[dict] = []
@@ -437,8 +441,12 @@ def score_files(paths: list[Path], workers: int = 48) -> dict[str, dict]:
                 new[p].append({**base, "pass": False, "kind": "looped" if r.get("looped") else "out_of_budget",
                                "status": None})
                 continue
+            reply = think_answer(r["text"]) if str(bench).endswith("_think") else final_part(r["text"])
+            if reply is None:  # thinking never closed: no answer
+                new[p].append({**base, "pass": False, "kind": "no_code", "status": "no_code", "think_closed": False})
+                continue
             plan.append((p, base))
-            jobs.append({"mode": "gen", "task_id": i, "text": final_part(r["text"])})
+            jobs.append({"mode": "gen", "task_id": i, "text": reply})
     for (p, base), res in zip(plan, run_worker(jobs, workers=workers)):
         kind = "no_code" if res["status"] == "no_code" else "ok"
         new[p].append({**base, "pass": res["status"] == "pass", "kind": kind, "status": res["status"],

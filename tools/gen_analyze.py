@@ -42,9 +42,12 @@ GEN: dict[str, GenBench] = {
     "deveval": GenBench(metric="pass@1"),
     "math500": GenBench(metric="accuracy (math_verify)"),   # 1015 builder 2 (kvt/gen_math500.py)
     "bcb": GenBench(metric="pass@1"),                       # 1015 builder 2 (kvt/gen_bcb.py)
+    "deveval_think": GenBench(metric="pass@1"),             # 1017: same items, thinking on (kvt/gen_deveval_think.py)
+    "bcb_think": GenBench(metric="pass@1"),                 # 1017: same items, thinking on (kvt/gen_bcb_think.py)
 }
 UNUSABLE = {"qmsum": ("zero_reason", ("empty",)), "deveval": ("kind", ("no_block", "unparseable", "empty_body")),
             "math500": ("kind", ("no_boxed",)), "bcb": ("kind", ("no_code",))}
+UNUSABLE.update({"deveval_think": UNUSABLE["deveval"], "bcb_think": UNUSABLE["bcb"]})
 HEALTH_UNUSABLE = 0.30   # 1014 §4: looped + unusable output above this -> stop extending the arm, report it
 HEALTH_B_OOB = 0.10      # report B's out-of-budget rate above this
 

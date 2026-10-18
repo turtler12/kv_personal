@@ -829,6 +829,28 @@ register_nothink_task_benches("deveval", 1024)
 register_nothink_task_benches("deveval_evalctx", 1024)  # 1015 oracle-capacity diagnostic (kvt/taskdata.py)
 
 
+# 1017 reasoning-ON variants of the code benches (``deveval_think`` / ``bcb_think``): the SAME items (ids, context,
+# question, meta / clusters) as ``deveval`` / ``bcb``, only the Qwen3 thinking template (kvt.reason SAMPLING, no empty
+# think block) at the thinking benches' budget (first pass 4096; runs --retry-oob-from 4096 --max-new 8192). Scored by
+# the SAME scorers (python -m kvt.gen_deveval score / kvt.gen_bcb score; same scorer versions) on ONLY the text after
+# </think> (kvt.reason.think_answer): the scorers detect the bench from the result header (settings.bench "*_think");
+# a generation that never closes </think> has no answer (fail). In-run 'correct' = closed thinking + a non-empty reply.
+THINK_CODE_MAX_NEW = 4096
+
+
+def _post_think_reply(t: str) -> str | None:
+    """In-run pred of a thinking-on code bench (``t`` = kvt.reason.final_part(text)): None when thinking never closed
+    (final_part then returns the whole text, which still holds the opening <think>), else the non-empty reply."""
+    return None if "<think>" in t else (t.strip() or None)
+
+
+register(ReasonBench(
+    name="deveval_think", load=_deveval_eval, extract=_post_think_reply, check=lambda pred, it: pred is not None,
+    max_new=THINK_CODE_MAX_NEW,
+    note="DevEval (the deveval items) WITH thinking; score = pass@1 of the code after </think> (kvt/gen_deveval.py)",
+))
+
+
 # 1015 fine-tune vs transfer (kvt/sft_small.py): DevEval repo-grouped CV folds over the task train + val pool (held-out
 # fold i = bench deveval_cv<i>; thinking off, the eval's budget). Selection only -- never an eval item.
 def _register_cv(bench: str, max_new: int, folds: int = 4) -> None:
@@ -892,6 +914,11 @@ def _register_b2() -> None:
         note="BigCodeBench v0.1.4 complete prompts, library-disjoint eval (kvt/gen_bcb.py); prompt = context, fixed "
              "instruction (B); thinking off; score = the benchmark's unit tests (python -m kvt.gen_bcb score)"))
     register_nothink_task_benches("bcb", BCB_MAX_NEW)
+    register(ReasonBench(
+        name="bcb_think", load=_bcb_eval, extract=_post_think_reply, check=lambda pred, it: pred is not None,
+        max_new=THINK_CODE_MAX_NEW,
+        note="BigCodeBench (the bcb items) WITH thinking; score = the unit tests on the reply after </think> "
+             "(python -m kvt.gen_bcb score)"))
 
 
 _register_b2()
