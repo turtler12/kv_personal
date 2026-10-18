@@ -43,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="KVT_PREFILL_CHUNK values timed for the stage-1 capture (the first is used for the map)")
     ap.add_argument("--experts", choices=["default", "eager"], default="default")
     ap.add_argument("--steps", type=int, nargs="+", default=[100, 200, 640])
+    ap.add_argument("--batched", type=int, nargs="*", default=[],
+                    help="also time doc_kl_many with these docs-per-forward (held-out no-grad, train fwd+bwd)")
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
 
@@ -51,7 +53,8 @@ def main(argv: list[str] | None = None) -> int:
     from kvt.calibration import select_calibration_tokens
     from kvt.distill import DistillConfig
     from kvt.fp8_grad import experts_implementation, fp8_input_grads
-    from kvt.glm5_map import capture_moments, doc_kl, heldout_nrmse, solve_base, stage2_docs, teacher_logits
+    from kvt.glm5_map import (capture_moments, doc_kl, doc_kl_many, heldout_nrmse, solve_base, stage2_docs,
+                              teacher_logits)
     from kvt.registry import load_model, load_tokenizer, resolve
     from kvt.runconfig import RunConfig
 
@@ -133,6 +136,34 @@ def main(argv: list[str] | None = None) -> int:
                                  "student_s": round(t_student, 2)})
                     print(f"[bench] {rows[-1]}", flush=True)
                     torch.cuda.empty_cache()
+        batched = {}
+        with fp8_input_grads(tgt):
+            for bsz in a.batched:
+                for kind, docs, conts in (("heldout", he[:bsz], hec[:bsz]), ("train", tr[:bsz], trc[:bsz])):
+                    ts = [teacher_logits(tgt, d, c).to("cpu") for d, c in zip(docs, conts)]
+                    ad = None
+                    if kind == "train":
+                        ad = {(t, k): ((torch.randn(base.weights[f"{t}.{k}"].shape[0], 16, device=dev0) * 0.02)
+                                       .requires_grad_(True), torch.zeros(16, base.weights[f"{t}.{k}"].shape[1],
+                                                                          device=dev0).requires_grad_(True))
+                              for t in range(base.n_target) for k in ("key", "value")}
+                    _sync()
+                    t0 = time.time()
+                    try:
+                        if kind == "heldout":
+                            with torch.no_grad():
+                                doc_kl_many(src, tgt, base, docs, conts, adapters=None, teachers=ts, train_dev=dev0)
+                        else:
+                            sum(doc_kl_many(src, tgt, base, docs, conts, adapters=ad, teachers=ts,
+                                            train_dev=dev0)).backward()
+                        _sync()
+                        batched[f"{kind}_b{bsz}"] = {"s_per_doc": round((time.time() - t0) / bsz, 2),
+                                                     "mean_tokens": round(statistics.mean(map(len, docs)))}
+                    except torch.OutOfMemoryError as e:
+                        batched[f"{kind}_b{bsz}"] = {"oom": str(e)[:120]}
+                    print(f"[bench] batched {batched}", flush=True)
+                    torch.cuda.empty_cache()
+        out["batched"] = batched
     finally:
         if prev is not None:
             tgt.set_experts_implementation(prev)
