@@ -136,8 +136,9 @@ def load_model(
         from .fusion import DualPrefillModel
 
         big, small = (load_model(n, device=device, dtype=dtype, local_files_only=local_files_only) for n in DUAL[name])
-        return LoadedCheckpoint(spec=big.spec, tokenizer=big.tokenizer,
-                                model=DualPrefillModel(big.model, small.model).eval(), config=big.config)
+        dual = DualPrefillModel(big.model, small.model).eval()
+        dual.big_name, dual.small_name = DUAL[name]
+        return LoadedCheckpoint(spec=big.spec, tokenizer=big.tokenizer, model=dual, config=big.config)
     budget = gpu_budget_gb(name)
     if budget is None:
         return load_pinned_checkpoint(

@@ -239,8 +239,8 @@ class DistillConfig:
             from .reasoning_corpus import policy_only
 
             if policy_only(self.data) and (self.chat_layout, self.continuation_mode, self.continuation_source,
-                                           self.min_response, self.heldout_source) != (
-                    "prompt", "natural", "policy", 0, "same"):
+                                           self.min_response, self.heldout_source) not in (
+                    ("prompt", "natural", "policy", 0, "same"), ("prompt", "natural", "student", 0, "same")):
                 raise ValueError(f"DistillConfig: {self.data} has no responses: it needs chat_layout='prompt', "
                                  "continuation_mode='natural', continuation_source='policy', min_response=0, "
                                  "heldout_source='same'")
@@ -264,10 +264,10 @@ class DistillConfig:
 
         if self.teacher is not None and (
                 not self.teacher or self.teacher_topk is not None or self.loss_attn_out or self.loss_attn_map
-                or self.loss_hidden or self.data == "traces" or self.continuation_source == "student"
-                or self.heldout_source != "same"):
+                or self.loss_hidden or self.data == "traces" or self.heldout_source != "same"):
             raise ValueError("DistillConfig: teacher (a model other than the decode model) supports the exact final-logit "
-                             "KL only: no teacher_topk, no per-layer loss terms, no data='traces', no student rollouts")
+                             "KL only: no teacher_topk, no per-layer loss terms, no data='traces', heldout_source "
+                             "'same'")
 
         if self.cw_eps is not None and (not 0.0 <= float(self.cw_eps) <= 1.0 or self.teacher_topk is not None
                                         or self.loss_attn_out or self.loss_attn_map or self.loss_hidden
@@ -1303,6 +1303,10 @@ def distill_artifact(
         tmodel = target
     elif teacher_name == prefill:
         tmodel = source  # the already-resident source model (big->small: the 8B prefills AND teaches)
+    elif hasattr(source.model, "big") and getattr(source.model, "big_name", None) == teacher_name:
+        from types import SimpleNamespace  # dual-prefill source (kvt/fusion.py): its big model IS the teacher
+
+        tmodel = SimpleNamespace(model=source.model.big, tokenizer=source.tokenizer)
     else:
         tmodel = load_model(teacher_name, device=device, dtype=dtype)
     if tmodel is not target:
@@ -1329,8 +1333,14 @@ def distill_artifact(
             stop = chat_stop_ids(tok.tokenizer)
             prompts = [d[:-conts[i]] for i, d in enumerate([*train_docs, *heldout_docs])]
             if thinking is not None:  # per-row thinking flag: ON = TAIL + thinking turn, OFF = TAIL + empty think block
-                tails_, pol = mixed_thinking_turns(tmodel.model, teacher_name, tok.tokenizer, prompts, thinking,
-                                                   cont_len)
+                if cfg.continuation_source == "student":  # 1017 GKD: B's own turns on the base map's cache (on-policy)
+                    tails_, pol = mixed_thinking_turns(target.model, decode, tok.tokenizer, prompts, thinking, cont_len,
+                                                       mapped_src=(tok.model, base))
+                    print(f"[kvt] distill student rollouts: {decode} on the base map's cache of each prompt "
+                          f"(prefill {prefill}), scored by teacher {teacher_name}", flush=True)
+                else:
+                    tails_, pol = mixed_thinking_turns(tmodel.model, teacher_name, tok.tokenizer, prompts, thinking,
+                                                       cont_len)
                 docs_ = [p + t + c for p, t, c in zip(prompts, tails_, pol)]
                 train_docs, heldout_docs = docs_[:n_train], docs_[n_train:]
                 conts = [len(t) + len(c) for t, c in zip(tails_, pol)]
@@ -1738,22 +1748,29 @@ def natural_policy_stats(conts: list[list[int]], cap: int, stop_ids: set[int]) -
 
 
 def mixed_thinking_turns(model: Any, decode: str, tokenizer: Any, prompts: list[list[int]], thinking: list[bool],
-                         cont_len: int) -> tuple[list[list[int]], list[list[int]]]:
+                         cont_len: int, mapped_src: tuple[Any, Any] | None = None
+                         ) -> tuple[list[list[int]], list[list[int]]]:
     """(tails, turns): B's own natural turn after each chat prompt with a PER-ROW thinking flag (prompts-only corpora,
     kvt.reasoning_corpus.row_thinking). Thinking ON: tail = TAIL ('<|im_end|>\\n<|im_start|>assistant\\n'), Qwen3
     thinking sampling (kvt.reason.SAMPLING) -- exactly the historical chat policy layout. Thinking OFF: tail = TAIL +
     kvt.reason.NO_THINK (the empty think block Qwen3's template adds with enable_thinking=False; the layout
     kvt.reason.build_ids builds for thinking-off benches), non-thinking sampling (kvt.reason.SAMPLING_NOTHINK).
     Each turn stops at a chat stop token or at cont_len - len(its tail) tokens, so tail + turn <= cont_len. Row i
-    samples from the stream item_seed(0, str(i)) (its index in ``prompts``), whatever the grouping."""
+    samples from the stream item_seed(0, str(i)) (its index in ``prompts``), whatever the grouping.
+
+    ``mapped_src = (source model, map)`` (1017 GKD, continuation_source="student"): the turn is B's own sample on the
+    MAPPED cache of the prompt (the source prefills the prompt, the map bridges it, B runs the tail natively: the eval
+    path, kvt.arm.bridged_prefix_cache), same streams / sampling / stop rule / cap; store key includes the map digest."""
     from .reason import NO_THINK, SAMPLING, SAMPLING_NOTHINK
     from .reasoning_corpus import TAIL
 
     tails, reqs = mixed_thinking_requests(tokenizer, prompts, thinking, cont_len)
     out: list[list[int] | None] = [None] * len(prompts)
     for r in reqs:
+        extra = ({"mapped": (mapped_src[0], mapped_src[1], [len(prompts[i]) for i in r["idx"]])}
+                 if mapped_src is not None else {})
         got = policy_continuations(model, decode, r["prefixes"], r["cap"], seed=0, sampling=r["sampling"],
-                                   stop_ids=r["stop_ids"], item_keys=r["item_keys"])
+                                   stop_ids=r["stop_ids"], item_keys=r["item_keys"], **extra)
         for i, c in zip(r["idx"], got):
             out[i] = c
     return tails, out  # type: ignore[return-value]
