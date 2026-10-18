@@ -109,6 +109,20 @@ CORPORA = {
                                  "rev": "9052ec4014bc9104bee6cc9b37cd27db60390c8d42b3b10917df9e5819abe173",
                                  "files": (), "format": "localtext",
                                  "sampling": "local"},
+    # Round-5 long-doc variant (W-7B6, results/round5-20261017/ROUND5-7B-CTX24K.md): same recipe/templates/decontam as
+    # the XL corpus, ONE declared knob = the stage-2 prompt-length distribution (context cap 7,500 -> 21,000, prompt
+    # cap 8,192 -> 22,528) at 1x round-4 rows (1,380, held-out 100). generic-selfstudy-long = the prompts
+    # (kvt.generic_data.build_selfstudy_xl name=LONG_NAME); generic-selfstudy-q25-long = the stage-2 corpus with
+    # pre-generated q25-72B responses (salt "selfstudy-q25-long-v1"). Revs pinned by W-7B6 from the build output;
+    # loading before then fails loudly on the sha256 check.
+    "generic-selfstudy-long": {"repo": "kvt.generic_data",
+                               "rev": "",
+                               "files": (), "format": "selfstudy",
+                               "sampling": "local"},
+    "generic-selfstudy-q25-long": {"repo": "kvt.generic_data",
+                                   "rev": "",
+                                   "files": (), "format": "localtext",
+                                   "sampling": "local"},
 }
 
 

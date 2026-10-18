@@ -172,6 +172,20 @@ Q25_XL_NAME = "generic-selfstudy-q25-xl"    # THE round-5 stage-2 corpus (format
 XL_N = 5_520
 XL_HELDOUT = 400
 XL_SEED_SALT = "selfstudy-q25-xl-v1"        # per-row generation seed salt (round 4 used "selfstudy-q25-v1")
+# Round-5 long-doc variant (W-7B6, results/round5-20261017/ROUND5-7B-CTX24K.md): the ctx24k arm was vacuous because
+# every XL prompt is <= 8,192 tokens. This corpus is the SAME recipe (families, TEMPLATES, decontam, stream side,
+# interleave) with ONE declared knob: the stage-2 prompt-length distribution -- context cap 7,500 -> 21,000 and prompt
+# cap 8,192 -> 22,528 (so docs actually exercise distill context 24,576 = prompt 22,528 + continuation 2,048). 1x
+# round-4 row count (1,380 + 100 held-out: the 7B data-scaling null says volume is not the binding constraint).
+# EXPECTED FAMILY SKEW (documented, not hidden): code/dialogue/web contexts grow toward 21k; puzzle problems and chat
+# prompts (am-qwen3 drawn at pre8192) stay at their natural lengths -- the long tail is code/meetings/web.
+LONG_NAME = "generic-selfstudy-long"          # prompts corpus (format "selfstudy")
+Q25_LONG_NAME = "generic-selfstudy-q25-long"  # the W-7B6 stage-2 corpus (format "localtext")
+LONG_N = 1_380
+LONG_HELDOUT = 100
+LONG_SEED_SALT = "selfstudy-q25-long-v1"      # per-row generation seed salt
+LONG_CONTEXT_TOKENS = 21_000                  # context cap: prompt (+ header + instruction) stays <= LONG_MAX_PROMPT
+LONG_MAX_PROMPT = 22_528                      # 24,576 (distill ctx) - 2,048 (continuation cap)
 POOL600_NAME = "generic-mix-600"            # extended stage-1 pool: 600 docs x 32k from the stream side
 DOCS_PER_FAMILY_600 = 120
 WEB_POOL = "rows250k-2250k"
@@ -884,8 +898,11 @@ def _prompt(context: str, instruction: str) -> str:
     return HEAD + context.rstrip() + ("\n\n" + instruction if instruction else "")
 
 
-def selfstudy_rows_for(fam: str, units: list[Unit], need: int, tok: Any, ntok: dict[str, int]) -> list[dict]:
-    """``need`` self-study rows of one family from its (self-study side, kept) units, in unit order."""
+def selfstudy_rows_for(fam: str, units: list[Unit], need: int, tok: Any, ntok: dict[str, int], *,
+                       ctx_cap: int = CONTEXT_TOKENS, max_prompt: int = MAX_PROMPT) -> list[dict]:
+    """``need`` self-study rows of one family from its (self-study side, kept) units, in unit order.
+
+    ``ctx_cap`` / ``max_prompt`` (round-5 long-doc variant): context / prompt token caps; defaults = the v1 caps."""
     out: list[dict] = []
     tmpl = TEMPLATES[fam]
 
@@ -903,7 +920,7 @@ def selfstudy_rows_for(fam: str, units: list[Unit], need: int, tok: Any, ntok: d
             return False
         prefix = _prompt(context, ins.format(**fill) if fill else ins) if fam != "chat" else context
         n_pre = len(tok.encode(prefix, add_special_tokens=False))
-        if n_pre > MAX_PROMPT or (fam == "chat" and n_pre > CONTEXT_TOKENS):
+        if n_pre > max_prompt or (fam == "chat" and n_pre > ctx_cap):
             return False
         out.append({"id": rid, "family": fam, "category": fam, "source": source, "parts": parts, "template": name,
                     "thinking": THINKING[fam], "prefix": prefix, "response": "", "prefix_tokens": n_pre,
@@ -919,12 +936,12 @@ def selfstudy_rows_for(fam: str, units: list[Unit], need: int, tok: Any, ntok: d
                 break
             parts, text, n = [], "", 0
             for u in us:
-                if n + ntok[u.uid] > CONTEXT_TOKENS and parts:
+                if n + ntok[u.uid] > ctx_cap and parts:
                     break
                 parts.append(u.uid)
                 text = (text + "\n\n" + u.text) if text else u.text
                 n += ntok[u.uid]
-            add(repo, "github-code-clean", parts, head_tokens(tok, text, CONTEXT_TOKENS), 0)
+            add(repo, "github-code-clean", parts, head_tokens(tok, text, ctx_cap), 0)
     elif fam == "dialogue":
         for chunk_round in range(8):  # first chunk of every meeting, then second chunks, ...
             for u in units:
@@ -938,7 +955,7 @@ def selfstudy_rows_for(fam: str, units: list[Unit], need: int, tok: Any, ntok: d
                     chunk, refs, n = [], [], 0
                     while start < len(segs):
                         m = len(tok.encode(segs[start]["text"], add_special_tokens=False))
-                        if chunk and n + m > CONTEXT_TOKENS:
+                        if chunk and n + m > ctx_cap:
                             break
                         chunk.append(segs[start]["text"])
                         refs.append(segs[start]["reference"])
@@ -946,7 +963,7 @@ def selfstudy_rows_for(fam: str, units: list[Unit], need: int, tok: Any, ntok: d
                         start += 1
                 if not chunk:
                     continue
-                text = head_tokens(tok, "\n\n".join(chunk), CONTEXT_TOKENS)
+                text = head_tokens(tok, "\n\n".join(chunk), ctx_cap)
                 add(u.uid, "meetingbank", [u.uid], text, chunk_round, speaker=_speaker(text) or "",
                     topic=_topic(refs) or "")
             if len(out) >= need:
@@ -955,7 +972,7 @@ def selfstudy_rows_for(fam: str, units: list[Unit], need: int, tok: Any, ntok: d
         for u in units:
             if len(out) >= need:
                 break
-            add(u.uid, "fineweb", [u.uid], head_tokens(tok, u.text, CONTEXT_TOKENS), 0)
+            add(u.uid, "fineweb", [u.uid], head_tokens(tok, u.text, ctx_cap), 0)
     elif fam == "puzzle":
         it = {s: iter(units_s) for s, units_s in units.items()}  # type: ignore[union-attr]
         j, dry = 0, set()
@@ -1030,13 +1047,18 @@ def build_selfstudy(n: int = 1_380, n_heldout: int = 100, *, procs: int = 32, lo
 
 
 def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int = 32,
+                       name: str = XL_NAME, ctx_cap: int = CONTEXT_TOKENS, max_prompt: int = MAX_PROMPT,
                        log: Any = print) -> dict[str, Any]:
     """Round-5 XL self-study prompts (``generic-selfstudy-xl``): build_selfstudy's exact recipe (same five families,
     TEMPLATES, caps, interleave, decontaminated scan) at 4x the rows, drawn from the SCALING-STREAM side of the group
     hash split -- zero unit / repo / meeting overlap with the round-4 pool ('pool' side) or self-study ('selfstudy'
     side). Units consumed by the built ``generic-mix-600`` pool (also stream-side) are EXCLUDED first, and overlap is
     ASSERTED against: the generic-mix + generic-mix-600 pool parts, and the round-4 generic-selfstudy v1 parts + ids
-    (when the file is present). Held-out = the first ``n_heldout`` rows (80 per family), proportional to v1's 100."""
+    (when the file is present). Held-out = the first ``n_heldout`` rows (80 per family), proportional to v1's 100.
+
+    ``name=LONG_NAME`` + ``ctx_cap``/``max_prompt`` overrides (W-7B6 long-doc variant): same recipe and stream side
+    with longer contexts; source-unit overlap with the XL corpus is allowed BY DESIGN (the declared knob is the
+    prompt-length distribution, not the sources) and reported in the meta."""
     from .registry import load_tokenizer
 
     if n % len(FAMILIES) or n_heldout % len(FAMILIES):
@@ -1065,7 +1087,8 @@ def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int
     fam_rows = {}
     for fam in FAMILIES:
         src = {s: side[s] for s in PUZZLE_SOURCES} if fam == "puzzle" else side[fam]
-        fam_rows[fam] = selfstudy_rows_for(fam, src, per, tok, ntok)  # type: ignore[arg-type]
+        fam_rows[fam] = selfstudy_rows_for(fam, src, per, tok, ntok, ctx_cap=ctx_cap,  # type: ignore[arg-type]
+                                           max_prompt=max_prompt)
     rows = interleave(fam_rows, n)
     # overlap assertions: pool parts (both pools) and the round-4 self-study corpus (parts + ids), when present
     for pool_name_, parts in used.items():
@@ -1081,16 +1104,23 @@ def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int
         if clash:
             raise AssertionError(f"XL self-study overlaps the round-4 corpus: {clash[:3]}")
         r4_overlap = f"checked against {r4_path.name}: 0 shared ids, 0 shared units ({len(r4)} round-4 rows)"
-    path = selfstudy_path(XL_NAME)
+    xl_overlap = ""
+    if name != XL_NAME and selfstudy_path(XL_NAME).exists():  # long-doc variant: XL unit reuse is allowed, reported
+        xl_rows = [json.loads(x) for x in selfstudy_path(XL_NAME).read_bytes().split(b"\n") if x.strip()]
+        xl_parts = {p for r in xl_rows for p in r["parts"]}
+        shared = sum(1 for r in rows if set(r["parts"]) & xl_parts)
+        xl_overlap = f"{shared}/{len(rows)} rows share >=1 source unit with {XL_NAME} (allowed: knob is length)"
+    path = selfstudy_path(name)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(payload)
     os.replace(tmp, path)
     q = lambda xs, f: sorted(xs)[min(len(xs) - 1, int(len(xs) * f))]
-    meta = {"name": XL_NAME, "version": VERSION, "n": n, "n_heldout": n_heldout, "families": list(FAMILIES),
+    meta = {"name": name, "version": VERSION, "n": n, "n_heldout": n_heldout, "families": list(FAMILIES),
             "side": "stream", "excluded_pool600_units": len(excl), "round4_overlap": r4_overlap,
-            "thinking": THINKING, "context_tokens_cap": CONTEXT_TOKENS, "max_prompt": MAX_PROMPT,
+            **({"xl_overlap": xl_overlap} if xl_overlap else {}),
+            "thinking": THINKING, "context_tokens_cap": ctx_cap, "max_prompt": max_prompt,
             "sha256": hashlib.sha256(payload).hexdigest(),
             "per_family": {f: {"rows": len(fam_rows[f]), "heldout": sum(r["family"] == f for r in rows[:n_heldout]),
                                "sources": dict(Counter(r["source"] for r in fam_rows[f])),
@@ -1102,7 +1132,7 @@ def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int
             "pins": {k: [p.repo, p.rev] for k, p in PINS.items()}, "web": [WEB_POOL, WEB_SHA, BASE_EXCLUDE],
             "chat": ["am-qwen3 reasoning", CHAT_SEED, CHAT_ROWS], "built_seconds": round(time.time() - t0)}
     path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1))
-    log(f"[generic] XL self-study: {len(rows)} rows -> {path} (sha256 {meta['sha256']}; {r4_overlap})\n"
+    log(f"[generic] {name}: {len(rows)} rows -> {path} (sha256 {meta['sha256']}; {r4_overlap})\n"
         + json.dumps(meta["per_family"], indent=1))
     return meta
 
@@ -1332,13 +1362,15 @@ def build_selfstudy_q25_prompts(src: str = SELFSTUDY_NAME, *, log: Any = print) 
     tools/tok_gate.py precedent) -- a mismatch aborts the build.
 
     Round 5: ``src = XL_NAME`` emits the XL prompts (5,520 rows, seed salt XL_SEED_SALT) for ``Q25_XL_NAME`` --
-    same template / sampling / cap, written to ``selfstudy_path(Q25_XL_NAME + '-prompts')``."""
+    same template / sampling / cap, written to ``selfstudy_path(Q25_XL_NAME + '-prompts')``. ``src = LONG_NAME``
+    (W-7B6): the long-doc prompts (1,380 rows, salt LONG_SEED_SALT) for ``Q25_LONG_NAME``."""
     from .reasoning_corpus import TAIL, selfstudy_rows
     from .registry import load_tokenizer
 
     t0 = time.time()
-    out_name, salt = (Q25_XL_NAME, XL_SEED_SALT) if src == XL_NAME else (Q25_NAME, "selfstudy-q25-v1")
-    n_rows = XL_N if src == XL_NAME else 1_380
+    out_name, salt = {XL_NAME: (Q25_XL_NAME, XL_SEED_SALT), LONG_NAME: (Q25_LONG_NAME, LONG_SEED_SALT)}.get(
+        src, (Q25_NAME, "selfstudy-q25-v1"))
+    n_rows = {XL_NAME: XL_N, LONG_NAME: LONG_N}.get(src, 1_380)
     v1 = selfstudy_rows(src, n_rows, None)
     tok = load_tokenizer("q25-72B")
     bad = []
@@ -1381,15 +1413,16 @@ def build_selfstudy_q25(responses_file: str, src: str = SELFSTUDY_NAME, *, allow
     prompts were already screened for): any hit aborts (regenerate those rows) unless ``allow_contaminated``.
     Prints the corpus sha256 -- PIN IT as CORPORA["generic-selfstudy-q25"]["rev"] in kvt/reasoning_corpus.py.
 
-    Round 5: ``src = XL_NAME`` merges into ``Q25_XL_NAME`` (5,520 rows, n_heldout 400 -- same recipe)."""
+    Round 5: ``src = XL_NAME`` merges into ``Q25_XL_NAME`` (5,520 rows, n_heldout 400 -- same recipe);
+    ``src = LONG_NAME`` (W-7B6) into ``Q25_LONG_NAME`` (1,380 rows, n_heldout 100)."""
     import numpy as np
 
     from .reasoning_corpus import TAIL, eval_gram_hashes, gram_hashes, selfstudy_rows
     from .registry import load_tokenizer
 
     t0 = time.time()
-    out_name = Q25_XL_NAME if src == XL_NAME else Q25_NAME
-    n_rows, n_heldout = (XL_N, XL_HELDOUT) if src == XL_NAME else (1_380, 100)
+    out_name = {XL_NAME: Q25_XL_NAME, LONG_NAME: Q25_LONG_NAME}.get(src, Q25_NAME)
+    n_rows, n_heldout = {XL_NAME: (XL_N, XL_HELDOUT), LONG_NAME: (LONG_N, LONG_HELDOUT)}.get(src, (1_380, 100))
     v1 = selfstudy_rows(src, n_rows, None)
     resp: dict[str, str] = {}
     for line in Path(responses_file).open(encoding="utf-8"):
@@ -1615,6 +1648,11 @@ def main(argv: list[str] | None = None) -> int:
     xl.add_argument("--n", type=int, default=XL_N)
     xl.add_argument("--heldout", type=int, default=XL_HELDOUT)
     xl.add_argument("--procs", type=int, default=32)
+    lo = sub.add_parser("selfstudy-long", help="round 5 W-7B6: the long-doc variant (ctx cap 21,000 / prompt cap "
+                                               "22,528, 1,380 rows) from the SCALING-STREAM side")
+    lo.add_argument("--n", type=int, default=LONG_N)
+    lo.add_argument("--heldout", type=int, default=LONG_HELDOUT)
+    lo.add_argument("--procs", type=int, default=32)
     tx = sub.add_parser("selfstudy-text")
     tx.add_argument("--match-policy", nargs=2, default=None, metavar=("ON_FILE", "OFF_FILE"),
                     help="policy-store files of the generic-selfstudy fit: cap each response at its row's policy length")
@@ -1623,10 +1661,10 @@ def main(argv: list[str] | None = None) -> int:
     lg.add_argument("--name", default=LOGIC_NAME, choices=(LOGIC_NAME, LOGIC75_NAME))
     sub.add_parser("selfstudy-q25-prompts",
                    help="round 4: v1 prompts re-rendered for Qwen2.5 (non-thinking) + tokenizer gate")\
-       .add_argument("--src", default=SELFSTUDY_NAME, choices=(SELFSTUDY_NAME, XL_NAME))
+       .add_argument("--src", default=SELFSTUDY_NAME, choices=(SELFSTUDY_NAME, XL_NAME, LONG_NAME))
     qp = sub.add_parser("selfstudy-q25", help="round 4: merge pre-generated q25-72B responses into the corpus")
     qp.add_argument("--responses", required=True, help="jsonl of {id, response} for every v1 row")
-    qp.add_argument("--src", default=SELFSTUDY_NAME, choices=(SELFSTUDY_NAME, XL_NAME))
+    qp.add_argument("--src", default=SELFSTUDY_NAME, choices=(SELFSTUDY_NAME, XL_NAME, LONG_NAME))
     qp.add_argument("--allow-contaminated", action="store_true")
     st = sub.add_parser("stream")
     st.add_argument("--stratum-tokens", type=int, default=STREAM_STRATUM_TOKENS)
@@ -1650,6 +1688,9 @@ def main(argv: list[str] | None = None) -> int:
         build_selfstudy(a.n, a.heldout, procs=a.procs, log=log)
     elif a.cmd == "selfstudy-xl":
         build_selfstudy_xl(a.n, a.heldout, procs=a.procs, log=log)
+    elif a.cmd == "selfstudy-long":
+        build_selfstudy_xl(a.n, a.heldout, procs=a.procs, name=LONG_NAME, ctx_cap=LONG_CONTEXT_TOKENS,
+                           max_prompt=LONG_MAX_PROMPT, log=log)
     elif a.cmd == "selfstudy-text":
         build_selfstudy_text(log=log, match_policy=tuple(a.match_policy) if a.match_policy else None)
     elif a.cmd == "selfstudy-logic":
