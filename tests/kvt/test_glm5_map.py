@@ -91,35 +91,29 @@ class SlotRopeTest(unittest.TestCase):
             r = model.config.qk_rope_head_dim
             for li, (lat, k_rot) in enumerate(rc):
                 pre = caps[("kv", li)][0, :, -r:]
-                torch.testing.assert_close(feats["key"][li], _deinterleave(pre), rtol=1e-5, atol=1e-5)
-                torch.testing.assert_close(rope.apply_keys(feats["key"][li][None, None], pos), k_rot, rtol=1e-5,
-                                           atol=1e-5)
+                # features are rounded to bf16 after the strip (as the Qwen capture): one bf16 ulp
+                torch.testing.assert_close(feats["key"][li], _deinterleave(pre), rtol=1e-2, atol=1e-2)
+                torch.testing.assert_close(rope.apply_keys(feats["key"][li][None, None], pos), k_rot, rtol=1e-2,
+                                           atol=1e-2)
                 if rc.indexer[li] is not None:
                     pk = caps[("ix", li)][0]
                     want = torch.cat([_deinterleave(pk[:, :r]), pk[:, r:]], -1)
-                    torch.testing.assert_close(feats["index"][li], want, rtol=1e-5, atol=1e-5)
+                    torch.testing.assert_close(feats["index"][li], want, rtol=1e-2, atol=1e-2)
                     back = rope.apply_keys(feats["index"][li][None, None], pos)[0, 0]
-                    torch.testing.assert_close(back, rc.indexer[li][0], rtol=1e-5, atol=1e-5)
+                    torch.testing.assert_close(back, rc.indexer[li][0], rtol=1e-2, atol=1e-2)
 
 
 @unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
 class Stage1Test(unittest.TestCase):
     def test_moments_solve_equals_direct_ridge(self) -> None:
         from kvt.glm5 import prefill
-        from kvt.glm5_map import cache_features, capture_moments, solve_base
+        from kvt.glm5_map import cache_features, capture_moments, heldout_nrmse, solve_base
 
         src, tgt = _lite(), _dsa()
         docs = [_ids(40, i) for i in range(3)]
         acc = capture_moments(src, tgt, docs, stride=2, device="cpu")
-        held = capture_moments(src, tgt, [_ids(40, 9)], stride=2, device="cpu")
-        art, nrmse = solve_base(acc, 2, 0.01, held=held, ids=IDS, index_intercept="off")
-        self.assertTrue(all(0 < v < 10 for v in nrmse.values()), nrmse)
-        self.assertEqual(set(nrmse), {"key", "value", "index", "pooled"})
-        sel, nr_sel = solve_base(acc, 2, 0.01, held=held, ids=IDS)  # "select": both reported, the lower one kept
-        self.assertEqual({"index_no_intercept", "index_intercept"} <= set(nr_sel), True)
-        kept = sel.metadata["index_intercept"] == "true"
-        self.assertEqual(kept, nr_sel["index_intercept"] < nr_sel["index_no_intercept"])
-        self.assertEqual(any(k.endswith(".index_bias") for k in sel.weights), kept)
+        art = solve_base(acc, 2, 0.01, ids=IDS, index_intercept=False)
+        on = solve_base(acc, 2, 0.01, ids=IDS, index_intercept=True)
         # direct: stack the features of target layer 2's band and solve the ridge in float64
         sf, tf = {"key": [], "value": []}, {"key": [], "value": [], "index": []}
         for d in docs:
@@ -135,17 +129,31 @@ class Stage1Test(unittest.TestCase):
         for kind, x in (("key", xk), ("value", xv), ("index", torch.cat([xk, xv], -1))):
             y = torch.cat([f[2] for f in tf[kind]]).double()
             w = torch.linalg.solve(x.T @ x + 0.01 * torch.eye(x.shape[1], dtype=x.dtype), x.T @ y)
-            torch.testing.assert_close(art.weights[f"2.{kind}"].double(), w, rtol=1e-4, atol=1e-5)
-        self.assertFalse(art.has_index(1))  # a "shared" indexer layer has no index slot
-        # the intercept variant == a direct ridge with a column of ones (layer 2, index slot)
-        on, _ = solve_base(acc, 2, 0.01, held=held, ids=IDS, index_intercept="on")
+            torch.testing.assert_close(art.weights[f"2.{kind}"].double(), w, rtol=2e-3, atol=2e-3)  # fp32 solve
         xi = torch.cat([xk, xv, torch.ones(xk.shape[0], 1, dtype=xk.dtype)], -1)
         y = torch.cat([f[2] for f in tf["index"]]).double()
         w = torch.linalg.solve(xi.T @ xi + 0.01 * torch.eye(xi.shape[1], dtype=xi.dtype), xi.T @ y)
-        torch.testing.assert_close(on.weights["2.index"].double(), w[:-1], rtol=1e-4, atol=1e-5)
-        torch.testing.assert_close(on.weights["2.index_bias"].double(), w[-1], rtol=1e-4, atol=1e-5)
+        torch.testing.assert_close(on.weights["2.index"].double(), w[:-1], rtol=2e-3, atol=2e-3)
+        torch.testing.assert_close(on.weights["2.index_bias"].double(), w[-1], rtol=2e-3, atol=2e-3)
+        self.assertFalse(art.has_index(1))  # a "shared" indexer layer has no index slot
         self.assertEqual(len(art.source_layers), 4)
         self.assertTrue(all(len(b) == 2 for b in art.source_layers))
+        # held-out NRMSE (stride 1, raw sum ref^2) == a direct computation
+        held = [_ids(40, 9)]
+        per = heldout_nrmse(src, tgt, {"a": art, "b": on}, held)
+        s_, t_ = cache_features(src, prefill(src, held[0])[1]), cache_features(tgt, prefill(tgt, held[0])[1], index=True)
+        num = den = 0.0
+        for t, b in enumerate(art.source_layers):
+            xk_, xv_ = torch.cat([s_["key"][i] for i in b], -1), torch.cat([s_["value"][i] for i in b], -1)
+            for kind, pred in (("key", xk_ @ art.weights[f"{t}.key"]), ("value", xv_ @ art.weights[f"{t}.value"])):
+                num += float(((pred.double() - t_[kind][t].double()) ** 2).sum())
+                den += float((t_[kind][t].double() ** 2).sum())
+            if art.has_index(t):
+                pred = torch.cat([xk_, xv_], -1) @ art.weights[f"{t}.index"]
+                num += float(((pred.double() - t_["index"][t].double()) ** 2).sum())
+                den += float((t_["index"][t].double() ** 2).sum())
+        self.assertAlmostEqual(per["a"]["pooled"], (num / den) ** 0.5, places=5)
+        self.assertEqual(set(per["b"]), {"key", "value", "index", "pooled"})
 
 
 def _identity_map(model, n_layers: int, index_from=None):
@@ -176,15 +184,16 @@ class IdentityBridgeTest(unittest.TestCase):
         ids = _ids(30, 3)
         _, rc = prefill(model, ids[:22])
         mapped = map_cache(art, model, model, rc)
-        for (lat, kr), (lat0, kr0) in zip(mapped, rc):
+        for (lat, kr), (lat0, kr0) in zip(mapped, rc):  # the stripped rope key is rounded to bf16 (Qwen capture)
             torch.testing.assert_close(lat, lat0, rtol=1e-5, atol=1e-5)
-            torch.testing.assert_close(kr, kr0, rtol=1e-5, atol=1e-5)
+            torch.testing.assert_close(kr, kr0, rtol=1e-2, atol=1e-2)
         self.assertEqual([i is None for i in mapped.indexer], [i is None for i in rc.indexer])
         native = arm_mod.run_native(model, torch.tensor([ids])).logits
         cache = arm_mod.bridged_prefix_cache(model, model, art, torch.tensor([ids[:22]]), bridge="mapped",
                                              source_rope=None, target_rope=None)
         out = arm_mod.run_on_prefix(model, torch.tensor([ids[22:]]), cache).logits
-        torch.testing.assert_close(out, native, rtol=1e-4, atol=1e-4)
+        lp, lq = torch.log_softmax(native.float(), -1), torch.log_softmax(out.float(), -1)
+        self.assertLess(float((lp.exp() * (lp - lq)).sum()), 1e-4)  # bf16-rounded keys: KL ~ 0, not bitwise
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "m.safetensors"
             art.save(p)
@@ -203,8 +212,8 @@ class Stage2Test(unittest.TestCase):
         src, tgt = _lite(), _dsa()
         for p in list(src.parameters()) + list(tgt.parameters()):
             p.requires_grad_(False)
-        base, _ = solve_base(capture_moments(src, tgt, [_ids(40, i) for i in range(3)], stride=1, device="cpu"),
-                             2, 0.01, ids=IDS)
+        base = solve_base(capture_moments(src, tgt, [_ids(40, i) for i in range(3)], stride=1, device="cpu"),
+                          2, 0.01, ids=IDS)
         cfg = SimpleNamespace(distill_rank=4, distill_init_std=0.02, lr=1e-2, weight_decay=0.0, steps=2, eff_batch=2,
                               eval_every=1, warmup_frac=0.0, lr_schedule="constant", stopping="early_stop",
                               es_patience=4, es_min_delta=0.0, grad_clip=1.0)
@@ -285,6 +294,27 @@ class GuardsTest(unittest.TestCase):
         ix.weights_proj.weight = torch.nn.Parameter(ix.weights_proj.weight.to(torch.float8_e4m3fn), requires_grad=False)
         with self.assertRaisesRegex(RuntimeError, "loaded as FP8"):
             check_bf16_modules(model)
+
+    def test_config_guard(self) -> None:
+        import json
+
+        from kvt.distill import DistillConfig
+        from kvt.glm5_map import check_config
+        from kvt.runconfig import RunConfig
+
+        d = os.environ.get("KVT_TEST_GLM5_DOMAIN_DIR")
+        if not d:
+            self.skipTest("set KVT_TEST_GLM5_DOMAIN_DIR (the generic-mix pool sidecar) to rebuild the run config")
+        with mock.patch.dict(os.environ, {"KVT_DOMAIN_DIR": d}):
+            rc = RunConfig.from_dict(json.load(open(Path(__file__).resolve().parents[2] / "sweeps/1018_glm5_sup1k.json")))
+            cfg = DistillConfig.resolve(rc.stage_configs()[1])
+        check_config(cfg)  # the sup1k recipe passes
+        import dataclasses
+
+        for field, value in (("loss_hidden", 0.1), ("adapter", "mlp"), ("teacher_topk", 64), ("train_means", True),
+                             ("continuation_source", "next"), ("center_ridge", True)):
+            with self.assertRaisesRegex(ValueError, field):
+                check_config(dataclasses.replace(cfg, **{field: value}))
 
     def test_calib_key_carries_the_effort(self) -> None:
         from kvt.glm5_map import calib_key

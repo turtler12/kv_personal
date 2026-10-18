@@ -27,7 +27,8 @@ from typing import Any
 
 # v2: token-digest key. v3 (2026-10-14): train captures via the shared capture store (exact); accelerator fits read
 # off streamed float64 sufficient statistics (key knob stage1_stats; float tolerance vs full-tensor fits).
-SCHEME = {"ridge_distill_base": "relative-depth-v3", "heterofold_base": "recolor-radius4-v3"}
+SCHEME = {"ridge_distill_base": "relative-depth-v3", "heterofold_base": "recolor-radius4-v3",
+          "glm5_base": "glm5-mla-v1"}  # the GLM-5 pair's MLA base (kvt/glm5_map.py; its own file format)
 
 
 def tokens_digest(train_tokens: Any, selection_tokens: Any) -> str:

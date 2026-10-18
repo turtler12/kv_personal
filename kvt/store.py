@@ -74,11 +74,19 @@ def config_path(prefill: str, decode: str, *, lam: float, stride: int, standardi
     return sel.with_name(sel.stem + ".config.json")
 
 
+def slot_key(prefill: str, decode: str, spec: Any) -> str:
+    """The calib_key of a pair's store slot: ``spec.key()``, or for the GLM-5 pair that key + its chat family
+    (kvt.glm5_map.calib_key)."""
+    from .glm5_map import calib_key, is_glm5_pair
+
+    return calib_key(spec) if is_glm5_pair(prefill, decode) else spec.key()
+
+
 def read_run_config(prefill: str, decode: str, rc: Any) -> dict | None:
     """The stored config record for the store slot ``rc`` resolves to (None if no record)."""
     spec = rc.calibration_spec()
     path = config_path(prefill, decode, lam=rc.ridge_lambda, stride=spec.capture_stride, standardize=False,
-                       calib_key=spec.key(), method=rc.method)
+                       calib_key=slot_key(prefill, decode, spec), method=rc.method)
     try:
         return json.loads(path.read_text()) if path.exists() else None
     except (OSError, json.JSONDecodeError):
@@ -105,7 +113,7 @@ def write_run_config(prefill: str, decode: str, rc: Any, *, extra: dict | None =
     """Save the run config next to the selection file (atomic). ``rc`` is a kvt.runconfig.RunConfig."""
     spec = rc.calibration_spec()
     path = config_path(prefill, decode, lam=rc.ridge_lambda, stride=spec.capture_stride, standardize=False,
-                       calib_key=spec.key(), method=rc.method)
+                       calib_key=slot_key(prefill, decode, spec), method=rc.method)
     write_json_atomic(path, {**rc.to_dict(), "pair": f"{prefill}->{decode}", **(extra or {})})
     return path
 

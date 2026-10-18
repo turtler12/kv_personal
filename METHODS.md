@@ -728,9 +728,9 @@ This mirrors the Qwen maps (K from the band's K, V from the band's V, §4.1). Th
 | `base.draw_len` / `scan_limit` / `extra_pool` / `reseed` / `dedupe` / `chat_wrap` | 0 / 160,000 / "" / 0 / false / false | the shared selector | same |
 | `kv_nu` | 8 | `DistillConfig.nu` → `solve_base(nu)` (`:634`, `673`) | same rule; 47 → 78 layers |
 | `kv_center_ridge` | false | refused if true (`:632-633`) | same |
-| `ridge_lambda` | 0.01 | `solve_base(lam)` (`:267`) | same (raw Gram). Solved in fp64 (Qwen: fp32 Cholesky, fp64 fallback) |
+| `ridge_lambda` | 0.01 | `solve_base(lam)` | same (raw Gram from fp64 moments, fp32 `kvt.ridge._solve_spd`: Cholesky, direct-solve fallback, as Qwen) |
 | `k_candidates` | [1, 2, 4] | unused (ridge only) | same (unused in Qwen ridge_distill too) |
-| `seed` | 0 | `kvt/learn.py:199-208` (torch / numpy / random); adapter init | same. The doc shuffle uses its own `Random(0)`, see 10.5 |
+| `seed` | 0 | `kvt/learn.py:199-208` (torch / numpy / random); adapter init | same |
 | `learned.data` | `reasoning:generic-selfstudy` | `stage2_docs` → `distill_docs` (`:486-489`) | same rows; GLM5 markup (forced) |
 | `learned.n_train` / `n_heldout` | 1,280 / 100 | `distill_docs` (`:486`) | same split (held-out = rows 0–99) |
 | `learned.context_len` | 9,216 | `distill_docs(max_len=…)` | same. Re-tokenised prompts over 8,192 are kept, not dropped (`kvt/reasoning_corpus.py:148-173`) |
@@ -741,13 +741,13 @@ This mirrors the Qwen maps (K from the band's K, V from the band's V, §4.1). Th
 | `learned.doc_overlap` | `allow` | not read | not read by the Qwen chat path either |
 | `learned.rank` / `init_std` | 16 / 0.02 | `:523`, `530-531` | same |
 | `learned.steps` | 640 (cap) | `:565` | same |
-| `learned.eff_batch` | 8 | `:570-578` | same accumulation; **order differs** (10.5) |
+| `learned.eff_batch` | 8 | `_distill` loop | same accumulation and order: doc `((step-1)·8 + j) mod 1280` (`kvt/distill.py:1673`) |
 | `learned.lr` / `lr_schedule` / `warmup_frac` | 3e-4 / constant / 0.05 | `:534`, `567` (`kvt.distill._cosine_lr`) | same |
 | `learned.weight_decay` / `grad_clip` | 0 / 1.0 | `:534`, `580` | same |
-| `learned.stopping` / `eval_every` / `es_patience` | early_stop / 5 / 4 | `:582-594` | same cadence. Rule `kl < best − δ` vs Qwen `kl < best·(1−δ)`, identical at δ = 0 |
-| `learned.es_min_delta` | 0 (default) | `:585` | see above |
-| `learned.loss_kl` / `loss_attn_out` / `loss_attn_map` / `loss_hidden` / `loss_every` | 1 / 0 / 0 / 0 / 1 | **not read**: KL only, weight 1 | same values. Non-defaults are not refused (10.5) |
-| `learned.teacher_topk` / `train_means` / `max_train_docs` | null / false / null | not read / not read / `:689-690` | same |
+| `learned.stopping` / `eval_every` / `es_patience` | early_stop / 5 / 4 | `_distill` | same: `kvt.early_stop.PatienceTracker` (step 0 = the stage-1 map, snapshot on a new best, stop when exhausted) |
+| `learned.es_min_delta` | 0 (default) | `PatienceTracker` | same |
+| `learned.loss_kl` / `loss_attn_out` / `loss_attn_map` / `loss_hidden` / `loss_every` | 1 / 0 / 0 / 0 / 1 | KL only, weight 1 | same; any other value is refused (`glm5_map.check_config`) |
+| `learned.teacher_topk` / `train_means` / `max_train_docs` | null / false / null | refused unless default / refused unless default / read | same |
 
 ### 10.5 Known differences from the Qwen ladder recipe
 **(a) Forced by the architecture, the tokenizer or the serving setup (declared):**
@@ -765,31 +765,25 @@ This mirrors the Qwen maps (K from the band's K, V from the band's V, §4.1). Th
    off mode). Qwen: B's own HF samples in-run, with the corpus's per-row thinking on/off flags.
 8. Store key = calib_key + `-glm5_high` (the effort line is in every prompt).
 
-**(b) Incidental (to be made identical; not changed yet):**
-1. **Training doc order**: GLM uses a `random.Random(0)` shuffle per pass (`:559-574`); Qwen visits
-   `di = (step·8 + j) mod 1280` in row order (`kvt/distill.py:1673`).
-2. **Early-stop rule**: a hand-rolled absolute `kl < best − δ` (`:585`) instead of `kvt.early_stop.PatienceTracker`'s
-   relative `kl < best·(1−δ)` (equal at δ = 0).
-3. **Eval-path map precision**: the GLM bridge applies the map in fp32 (`:342-369`). The Qwen bridge applies it in
-   the cache dtype bf16 (fp32 only with the `KVT_MAP_FP32=1` diagnostic, §6), and `kvt.reason` refuses `map_fp32` for
-   GLM as "no effect" (`kvt/reason.py:840-844`).
-4. **Feature rounding**: the RoPE-stripped A keys stay fp32 (`:140-150`). Qwen rounds them to bf16 (stage-1 capture
-   and stage-2 source layers). This is float-tolerance only.
-5. **Stage-1 solve**: fp64 `linalg.solve` vs Qwen's fp32 Cholesky with fp64 fallback (`kvt/ridge.py:97-103`).
-   Float-tolerance only.
-6. **Held-out NRMSE**: centered SST at stride 16 vs Qwen's `sqrt(Σ(pred−ref)²/Σref²)` at stride 1. It is a diagnostic,
-   but its stride also feeds the index-intercept choice.
-7. **Ignored config fields are not refused** (`continuation_source`, `loss_*`, `teacher_topk`, `train_means`,
-   `adapter`, `teacher`, `prefix_mix`, `heldout_source`, `cw_eps`, `split_at_context`, …). They are at the assumed
-   values here, so this has no effect on this run.
-8. Teacher memo in bf16 with a 64 GB default (Qwen: the logits' dtype, 24 GB). The base-cache key holds only
-   ν / λ / stride / token digest (Qwen `kvt/basecache.py` also keys revisions, dtype, device, GPU and torch). There is
-   no crash-resume and no `KVT_DISTILL_STOP_FILE`.
+**(b) Incidental -- made identical to the Qwen path (2026-10-18):**
+1. **Training doc order**: same: doc `((step-1)·eff_batch + j) mod n_train` in row order (`kvt/distill.py:1673`).
+2. **Early-stop rule**: same: `kvt.early_stop.PatienceTracker(es_patience, es_min_delta)` (step-0 update = the stage-1
+   map, snapshot on a new best, stop when exhausted).
+3. **Eval-path map precision**: same: the eval bridge applies the map in the cache dtype (bf16; fp32 only with
+   `KVT_MAP_FP32=1`, which `kvt.reason` now records instead of refusing); training and held-out checks in fp32.
+4. **Feature rounding**: same: RoPE-stripped keys rounded to bf16 (`.to(bf16).float()`) in stage 1, stage 2 and eval.
+5. **Stage-1 solve**: same: fp64 moments, fp32 `kvt.ridge._solve_spd` (Cholesky, direct-solve fallback).
+6. **Held-out NRMSE**: same: `sqrt(Σ(pred−ref)²/Σref²)` on the 32 held-out docs at stride 1, pooled over slots; the
+   index-intercept choice uses it.
+7. **Config guard**: same behaviour as reading every field: `glm5_map.check_config` refuses any learned-stage field this
+   path does not implement at a non-default value (`continuation_source` must be policy, `continuation_mode` natural,
+   `loss_*` KL-only, `teacher_topk` / `train_means` / `adapter` / `teacher` / `prefix_mix` / … at their defaults).
+8. **Teacher memo / base cache**: same: memo in the model's dtype up to `KVT_TEACHER_MEMO_GB` (default 24); the base
+   cache keyed by `kvt.basecache.base_key("glm5_base", …)` (doc digest, revisions, dtype, device type, GPU, torch,
+   ν, chat family). Still no crash-resume / `KVT_DISTILL_STOP_FILE` (optional).
 
-**(c) Store bookkeeping bug (not a method difference):** the manifest row is written with `calib_key=spec.key()`
-(`:698`), but `store.find` looks the slot up with `spec.key() + "-glm5_high"` (`:637`, `kvt/reason.py:859-862`). So a
-fitted map is not found: `kvt learn` re-runs stage 2, and the mapped arm exits "no stored mapper". The CLI's run-config
-record and collision guard (`kvt/store.py:77-110`) also use `spec.key()`, so they sit outside the GLM slot.
+**(c) Store bookkeeping bug -- fixed:** the manifest row, the selection file, the CLI's run-config record and collision
+guard and `kvt.reason`'s lookup all use one slot key, `kvt.store.slot_key` (= calib_key + `-glm5_high` for this pair).
 
 ### 10.6 Data and evaluation protocol
 * **Benches** (all thinking-on, effort High): ZebraLogic (200; `--max-new 8192 --retry-oob-from 4096`),

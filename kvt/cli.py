@@ -387,7 +387,8 @@ def main(argv: list[str] | None = None) -> int:
                     _spec = rc.calibration_spec()
                     sel = store.selection_path(args.prefill, decode, lam=rc.ridge_lambda,
                                                stride=_spec.capture_stride, standardize=False,
-                                               calib_key=_spec.key(), method=rc.method)
+                                               calib_key=store.slot_key(args.prefill, decode, _spec),
+                                               method=rc.method)
                 def _mapper_mtimes() -> dict[str, float]:  # did THIS call write a mapper file for the slot?
                     if sel is None:
                         return {}

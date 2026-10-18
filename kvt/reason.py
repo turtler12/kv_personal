@@ -838,8 +838,9 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         if cfg and os.environ.get("KVT_MAP_FUSED") == "1":  # fused map apply (kvt/map_fused.py): own result set
             settings["map_fused"] = True
         if cfg and CUSTOM_LOADERS.get(prefill.split("+")[0]) == "glm5":
-            # the GLM-5 bridge (kvt/glm5_map.py) has none of these knobs: refuse them rather than record them
-            ignored = [k for k in ("key_renorm", "map_fp32", "map_fused") if settings.get(k)]
+            # the GLM-5 bridge (kvt/glm5_map.py) has none of these knobs (map_fp32 it does read): refuse them rather
+            # than record them
+            ignored = [k for k in ("key_renorm", "map_fused") if settings.get(k)]
             if ignored:
                 raise SystemExit(f"{arm}: {ignored} have no effect on the GLM-5 bridge; unset them")
         artifact = None
@@ -853,12 +854,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 settings["prefill_lora"] = artifact.metadata["prefill_lora"]
         elif cfg:
             method, _preset, spec = resolve_cfg(cfg)
-            from .glm5_map import calib_key as glm5_calib_key
-            from .glm5_map import is_glm5_pair
-
-            ckey = glm5_calib_key(spec) if is_glm5_pair(prefill, decode) else spec.key()  # GLM-5: + chat family
             rec = store.find(prefill, decode, lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
-                             calib_key=ckey, method=method, k=None)
+                             calib_key=store.slot_key(prefill, decode, spec), method=method, k=None)
             if rec is None:
                 raise SystemExit(f"no stored mapper for {cfg} ({prefill}->{decode}); fit it first")
             settings["mapper_digest"] = rec.digest

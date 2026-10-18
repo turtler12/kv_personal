@@ -321,7 +321,7 @@ def cmd_map(a: argparse.Namespace) -> int:
     from kvt.chat import GLM5
     from kvt.distill import full_forward_kl
     from kvt.glm5 import RowCache, prefill
-    from kvt.glm5_map import _rope, capture_moments, distill, map_cache, solve_base
+    from kvt.glm5_map import _rope, capture_moments, distill, heldout_nrmse, solve_base
     from kvt.reason import build_ids
     from kvt.registry import load_model, resolve
 
@@ -385,18 +385,24 @@ def cmd_map(a: argparse.Namespace) -> int:
     t0 = time.time()
     acc = capture_moments(smodel, tmodel, docs[: a.base_docs], stride=16, device=torch.device(a.source_device),
                           label="smoke")
-    held = capture_moments(smodel, tmodel, docs[a.base_docs: a.base_docs + 1], stride=16,
-                           device=torch.device(a.source_device), label="smoke-held")
     t_cap = time.time() - t0
     sp, tp = resolve("glm4.7-flash"), resolve("glm5.3")
     t0 = time.time()
-    base, nrmse = solve_base(acc, a.nu, 0.01, held=held, ids=(sp.model_id, sp.revision, tp.model_id, tp.revision))
-    out["stage1"] = {"docs": a.base_docs, "doc_len": a.doc_len, "rows": acc.n, "capture_s": round(t_cap, 1),
-                     "solve_s": round(time.time() - t0, 1), "heldout_nrmse": nrmse,
+    ids_ = (sp.model_id, sp.revision, tp.model_id, tp.revision)
+    arts = {"no_intercept": solve_base(acc, a.nu, 0.01, ids=ids_, index_intercept=False),
+            "index_intercept": solve_base(acc, a.nu, 0.01, ids=ids_, index_intercept=True)}
+    t_solve = time.time() - t0
+    n_rows = acc.n
+    del acc
+    torch.cuda.empty_cache()
+    arts = {k: v.to(a.source_device) for k, v in arts.items()}
+    per = heldout_nrmse(smodel, tmodel, arts, docs[a.base_docs: a.base_docs + 1], label="smoke")
+    base = arts["no_intercept"]
+    out["stage1"] = {"docs": a.base_docs, "doc_len": a.doc_len, "rows": n_rows, "capture_s": round(t_cap, 1),
+                     "solve_s": round(t_solve, 1), "heldout_nrmse": per,
                      "index_layers": sum(base.has_index(t) for t in range(base.n_target)),
                      "bands_first_last": [base.source_layers[0], base.source_layers[-1]]}
-    del acc, held
-    torch.cuda.empty_cache()
+    del arts
 
     # 4. mini map: mapped prefix + tail vs native
     base = base.to(a.source_device)
