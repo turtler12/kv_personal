@@ -77,3 +77,20 @@ critic each round (nu 12/16, longer stage 2, more stage-1 data); (4) if time: 4B
   32B estimate 83–92 GiB alloc; smoke: `nohup setsid bash /root/rs/smoke_32B.sh <GPU> > /root/rs/smoke_32B.log 2>&1 &`.
 - /dev/shm: 3 fits concurrently with the shared capture store fit (100 + 47 + 60 + 67 + 107 = 381 of 469 GB). Fits:
   KVT_TEACHER_STORE=off (or local disk), keep KVT_CAPTURE_STORE default.
+
+## Resume the Qwen receiver study later (everything needed)
+- Results (self-contained copy, ONE writer: `bash /root/rs/sync_ws.sh`): `/workspace/lambda_OT/kvt/receiver1017/{reason,
+  cache,mappers,runconfigs,q_logs}` (local roots /root/rs/* minus the reused 1.7B / 8B natives, which stay in the main
+  /workspace stores). Receiver answers: `/workspace/lambda_OT/kvt/policy_answers/<M>/cap1024/` (+ task-zebralogic/).
+  Plots: `/workspace/lambda_OT/kvt/plots/1013_p1_accuracy_{4B,14B,32B}.png`, `1017_receiver_ladder.png`.
+- Restore on a new pod: setup (PyPI fastly may stall -> /root/fetch_wheels.sh + /root/finish_venv.sh pattern), weights
+  (/root/dl_weights.sh), `rsync` receiver1017/{reason,cache,mappers,runconfigs} -> /root/rs/ (serially), copy the 8B
+  map file `v2_sup1k/mappers/G2n8sup1k.safetensors` -> /root/rs/maps8B/, the 1.7B / 8B natives (`.rs1017/copy_inputs.sh`,
+  `copy_rest.sh`, `copy_8bmap.sh`), scorer envs (`/root/rs/build_scorers.sh`; recipe /workspace/lambda_OT/kvt/bcb_env),
+  DevEval harness (`tools/deveval_harness.sh`), env `/root/rs_env.sh` (+ /root/rs/rs_env_extra.sh). All helper scripts
+  are mirrored in the local checkout under `.rs1017/` (untracked; copy to the pod).
+- Tables / plots: `tools/receiver_sweep_table.py` (maps `M=rc-8660e1807241`, `8B=rc-8660e1807241|file:G2n8sup1k`,
+  `4B>M=...`), `tools/plot_1013_p1.py --receiver M [--receiver-task zebralogic=rc-d20f4e599ee7]`,
+  `tools/plot_receiver_ladder.py [--with-think-code]`, `.rs1017/{task_zebra,think_code,fresh274}.py`.
+- Open items: §6 readout (reasoning-on code) if not finished; maps for 4B-source plots (not requested); task maps for
+  other benches (user: NOT wanted); a second fit seed per receiver (never run).
