@@ -163,8 +163,11 @@ PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
     # Re-pinned 2026-10-18 without a SCHEME bump: select_calibration_tokens prepends the family's sequence start
     # (kvt.chat.seq_prefix_ids: [gMASK] <sop> for GLM tokenizers only; [] for Qwen3 / ERNIE / Mistral) -- every
     # existing spec selects exactly the same token ids (and the base-cache key carries the token digest anyway).
-    "ridge_distill_base": ("relative-depth-v3", "c95287a655f1147c"),
-    "heterofold_base": ("recolor-radius4-v3", "2053cea97240cd03"),
+    # Re-pinned 2026-10-18 without a SCHEME bump: BaseFit.bos / CalibrationSpec.bos (Mistral 3 `<s>`): with bos=True
+    # every doc = [bos] + content[:L-1]; bos=False (every existing spec) selects exactly the same token ids, and a bos
+    # fit differs in the token digest and the calib key, both in the base-cache key.
+    "ridge_distill_base": ("relative-depth-v3", "ba10de4c28ebc449"),
+    "heterofold_base": ("recolor-radius4-v3", "3c9e280c5147a84a"),
 }
 
 

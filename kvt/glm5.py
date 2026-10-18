@@ -99,6 +99,18 @@ def from_dynamic(dyn: Any) -> RowCache:
                     [getattr(layer, "indexer_keys", None) for layer in dyn.layers])
 
 
+def sync_all() -> None:
+    """Synchronise every visible GPU. Called before ``torch.cuda.empty_cache()`` after freeing tensors that cross-device
+    copies (receiver GPU -> stats GPU) may still be reading: the caching allocator ties a block's reuse only to its own
+    stream, and with expandable segments empty_cache UNMAPS freed memory -- an in-flight peer copy then faults ("illegal
+    memory access" at the next empty_cache, never reproducible under CUDA_LAUNCH_BLOCKING)."""
+    import torch
+
+    if torch.cuda.is_available():
+        for i in range(torch.cuda.device_count()):
+            torch.cuda.synchronize(i)
+
+
 def input_device(model: Any) -> Any:
     return model.get_input_embeddings().weight.device
 
@@ -155,6 +167,10 @@ def generate(model: Any, jobs: Any, *, slots: int, stop_ids: set[int], on_done: 
     from .reason import _pick, _Row, _uniforms
 
     gc.collect()
+    if getattr(model.config, "model_type", "") == "glm_moe_dsa":  # absorbed-MLA decode steps (kvt/glm5_absorb.py)
+        from .glm5_absorb import install_absorbed_decode
+
+        install_absorbed_decode(model)
     jobs = iter(jobs)
     dev = input_device(model)
     rows: list[Any] = [None] * slots
@@ -323,6 +339,42 @@ def device_map_for(cfg: Any, devices: list[str], *, fp8: bool, first_share: floa
                                first_share=first_share)
 
 
+# The fine-grained FP8 Triton linear (transformers' fp8_linear -> kernels-community/finegrained-fp8 matmul) indexes
+# its output with 32-bit offsets: rows x out_features >= 2^31 writes out of bounds ("CUDA error: an illegal memory
+# access", reproduced on an H200 at M = 74,898+ rows for N = 28,672; 2026-10-18). GLM-5.3's kv_b_proj (N = 64 x
+# (192 + 256)) runs over EVERY cached latent in expand_kv, so a decode batch of B rows over T cached tokens crosses it
+# at B x T >= 74,898 (e.g. 25 x 3k). install_fp8_row_chunking() splits such calls into row blocks below the limit:
+# exact (the kernel quantises activations per row and the rows are independent).
+FP8_MAX_OUT_ELEMS = 2**31 - 1
+
+
+def install_fp8_row_chunking() -> None:
+    """Wrap transformers' module-level ``fp8_linear`` (used by FP8Linear and the eager FP8Experts loop) so that no
+    single kernel call writes >= FP8_MAX_OUT_ELEMS output elements (idempotent)."""
+    import torch
+    from transformers.integrations import finegrained_fp8 as f8
+
+    orig = f8.fp8_linear
+    if getattr(orig, "_kvt_row_chunked", False):
+        return
+
+    def fp8_linear(input: Any, weight: Any, weight_scale_inv: Any, block_size: Any = None, bias: Any = None,
+                   activation_scale: Any = None, allow_deepgemm: bool = True) -> Any:
+        n, k = int(weight.shape[0]), int(input.shape[-1])
+        rows = input.numel() // max(k, 1)
+        if rows * n <= FP8_MAX_OUT_ELEMS:
+            return orig(input, weight, weight_scale_inv, block_size, bias, activation_scale, allow_deepgemm)
+        step = max(1, FP8_MAX_OUT_ELEMS // n)
+        x = input.reshape(rows, k)
+        out = torch.cat([orig(x[i:i + step], weight, weight_scale_inv, block_size, bias, activation_scale,
+                              allow_deepgemm) for i in range(0, rows, step)])
+        return out.reshape(*input.shape[:-1], out.shape[-1])
+
+    fp8_linear._kvt_row_chunked = True
+    fp8_linear._kvt_orig = orig
+    f8.fp8_linear = fp8_linear
+
+
 # module-name suffixes stored in BF16 (no weight_scale_inv) in GLM-5.3's FP8 checkpoint that its config does not
 # exclude under transformers' names (see load_glm5)
 BF16_IN_CHECKPOINT = ("indexer.weights_proj",)
@@ -387,6 +439,7 @@ def load_glm5(spec: Any, *, device: str = "cuda:0", dtype: str = "bfloat16", loc
                                                  attn_implementation="sdpa").eval()
     if fp8:
         check_bf16_modules(model)
+        install_fp8_row_chunking()
     ix = next((m for m in model.modules() if type(m).__name__.endswith("Indexer")), None)
     if ix is not None:  # the DSA indexer's projections as loaded (weights_proj must stay bf16, wk is FP8)
         print(f"[glm5] indexer: weights_proj {type(ix.weights_proj).__name__} {ix.weights_proj.weight.dtype}, "

@@ -105,3 +105,17 @@ Local helper `.rs1018/pod.sh` now points here; new pod scripts mirrored in `.rs1
   (kvt.reason resumes finished rows).
 - Table: `tools/receiver_sweep_table.py --source ministral-3B --models ministral-3B mistral-128B --map
   mistral-128B=rc-f6d4a0544319 --benches off/quality_d50q10_bos ...` (CUDA_VISIBLE_DEVICES=).
+
+## 2026-10-18 ~21:40 UTC: the 4×H200 pod DIED (RunPod-side, during warm_128B_bos; reboot wiped /dev/shm, then gone)
+Lost (pod-local only, never synced — lesson: mirror to /workspace continuously): the 3B BOS natives (8 off benches n200,
+zebralogic_cot, MATH-500, BCB + scores), the QuALITY BOS screen rows (3B .710 / ν8 map .670 / 128B .870), the partial
+128B QMSum (248/274), the ν16 no-BOS checkpoint (best held-out KL .1761 @ 59, archived intermediate), the scorer envs.
+Safe on /workspace: nonqwen1018 (ν8 map c08951762ba6 + base, DevEval 3 arms + scores (H200), QMSum 3B + judge, QuALITY
+letters/chat rows), policy_answers/mistral-128B/cap1024, bcb_env reference files. Code: all on lily.
+New-pod kit (`.rs1018/p2/`, copy to /root/rs/): setup_new.sh (venv ∥ weights ∥ restore, then rouge-score, Qwen3-1.7B
+tokenizer, mk_runconfigs.sh, DevEval / BCB / MATH scorer envs, sync loop), restore.sh (ONE /workspace reader; the live
+mirror mistral1018 last), sync_loop.sh (ONE writer every 600 s: /root/m18/{runconfigs,cache,reason,mappers incl.
+_base_cache + _resume,runs,plots,logs,q} -> /workspace/lambda_OT/kvt/mistral1018), worker.sh, killjob.sh,
+scorer_env.sh / score_gen.sh. Local watcher: `.rs1018/watch_local.sh` (Monitor; alerts only). `.rs1018/pod_addr` = "ip port".
+Stage-2 crash-resume = kvt/resume.py (KVLingo: params + AdamW + best + early-stop tracker at every held-out check =
+every 5 steps; key includes the GPU model, so it resumes on the same GPU type only); the base is saved in _base_cache.

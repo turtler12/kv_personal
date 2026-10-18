@@ -270,20 +270,32 @@ class GuardsTest(unittest.TestCase):
             with self.assertRaises(ValueError):  # missing row 1 / stop id inside a turn
                 read_policy(p, n_rows=2, cap=10, stop_ids={7})
 
-    def test_fp8_input_grads_sets_eager_and_checks_grad_fn(self) -> None:
-        from kvt.fp8_grad import experts_implementation, fp8_input_grads
+    def test_experts_grad_wrapper_equals_autograd(self) -> None:
+        """Inside fp8_input_grads every experts module keeps its own forward and gets the recompute backward: the
+        gradients w.r.t. the input embeddings (through experts AND router weights) equal plain autograd."""
+        from kvt.fp8_grad import _experts_modules, fp8_input_grads
 
         model = _dsa()
-        before = experts_implementation(model)
-        with fp8_input_grads(model):
-            self.assertEqual(experts_implementation(model), "eager")
+        for p_ in model.parameters():
+            p_.requires_grad_(False)
+        ids = torch.tensor([_ids(12, 4)])
+
+        def grad() -> torch.Tensor:
+            emb = model.get_input_embeddings()(ids).detach().requires_grad_(True)
+            logits = model(inputs_embeds=emb).logits
+            (logits.float().logsumexp(-1).sum()).backward()
+            return emb.grad
+
+        ref = grad()
+        with fp8_input_grads(model), mock.patch.dict(os.environ, {"KVT_FP8_BWD_DTYPE": "fp32"}):
+            self.assertTrue(all(getattr(m.forward, "_kvt_experts_grad", False) for m in _experts_modules(model)))
+            got = grad()
             moe = next(m for m in model.modules() if type(m).__name__.endswith("MoE"))
-            x = torch.randn(1, 3, 64, requires_grad=True)
-            self.assertIsNotNone(moe(x).grad_fn)
             with mock.patch.object(type(moe), "forward", lambda self, h: h.detach() * 1.0):  # a grad-less kernel
                 with self.assertRaisesRegex(RuntimeError, "grad_fn"):
-                    moe(x)
-        self.assertEqual(experts_implementation(model), before)
+                    moe(torch.randn(1, 3, 64, requires_grad=True))
+        self.assertFalse(any("forward" in m.__dict__ for m in _experts_modules(model)))  # unpatched on exit
+        torch.testing.assert_close(got, ref, rtol=1e-4, atol=1e-5)
 
     def test_bf16_checkpoint_modules_check(self) -> None:
         from kvt.glm5 import check_bf16_modules
@@ -323,6 +335,122 @@ class GuardsTest(unittest.TestCase):
         self.assertEqual(calib_key(spec), "abc-glm5_high")
         with mock.patch.dict(os.environ, {"KVT_GLM5_EFFORT": "max"}):
             self.assertEqual(calib_key(spec), "abc-glm5_max")
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class BatchedStudentTest(unittest.TestCase):
+    def test_doc_kl_many_equals_per_doc(self) -> None:
+        """Several docs in one padded student forward == one doc at a time: per-doc KLs and adapter gradients."""
+        from kvt.glm5_map import capture_moments, doc_kl, doc_kl_many, solve_base, teacher_logits
+
+        src, tgt = _lite(), _dsa()
+        for p_ in list(src.parameters()) + list(tgt.parameters()):
+            p_.requires_grad_(False)
+        base = solve_base(capture_moments(src, tgt, [_ids(40, i) for i in range(3)], stride=1, device="cpu"),
+                          2, 0.01, ids=IDS)
+        docs, conts = [_ids(n, 50 + n) for n in (30, 22, 35)], [8, 5, 11]
+        teachers = [teacher_logits(tgt, d, c).clone() for d, c in zip(docs, conts)]
+        g = torch.Generator().manual_seed(0)
+        ad = {(t, k): ((torch.randn(base.weights[f"{t}.{k}"].shape[0], 4, generator=g) * 0.1).requires_grad_(True),
+                       (torch.randn(4, base.weights[f"{t}.{k}"].shape[1], generator=g) * 0.1).requires_grad_(True))
+              for t in range(base.n_target) for k in ("key", "value")}
+        ref = [doc_kl(src, tgt, base, d, c, adapters=ad, teacher=t, train_dev="cpu")
+               for d, c, t in zip(docs, conts, teachers)]
+        sum(ref).backward()
+        g_ref = {k: (a.grad.clone(), b.grad.clone()) for k, (a, b) in ad.items()}
+        for a, b in ad.values():
+            a.grad = b.grad = None
+        got = doc_kl_many(src, tgt, base, docs, conts, adapters=ad, teachers=teachers, train_dev="cpu")
+        sum(got).backward()
+        for r, x in zip(ref, got):
+            torch.testing.assert_close(x.detach(), r.detach(), rtol=1e-4, atol=1e-6)
+        for k, (a, b) in ad.items():
+            torch.testing.assert_close(a.grad, g_ref[k][0], rtol=1e-3, atol=1e-6)
+            torch.testing.assert_close(b.grad, g_ref[k][1], rtol=1e-3, atol=1e-6)
+
+    def test_batched_distill_equals_unbatched(self) -> None:
+        from kvt.glm5_map import capture_moments, distill, solve_base
+
+        src, tgt = _lite(), _dsa()
+        base = solve_base(capture_moments(src, tgt, [_ids(40, i) for i in range(3)], stride=1, device="cpu"),
+                          2, 0.01, ids=IDS)
+        cfg = SimpleNamespace(distill_rank=4, distill_init_std=0.02, lr=1e-2, weight_decay=0.0, steps=3, eff_batch=3,
+                              eval_every=1, warmup_frac=0.0, lr_schedule="constant", stopping="early_stop",
+                              es_patience=10, es_min_delta=0.0, grad_clip=1.0)
+        docs = [_ids(25 + 3 * i, 70 + i) for i in range(6)]
+        args = (src, tgt, base, cfg, (docs[:4], [8, 6, 9, 7]), (docs[4:], [8, 5]))
+
+        def run(env):
+            torch.manual_seed(0)
+            with mock.patch.dict(os.environ, env):
+                return distill(*args, train_dev="cpu", log=lambda *_: None)
+
+        ref, rs = run({})
+        got, gs = run({"KVT_GLM5_HELDOUT_BATCH": "2", "KVT_GLM5_TRAIN_BATCH": "3"})
+        for (s1, k1), (s2, k2) in zip(rs["history"], gs["history"]):
+            self.assertEqual(s1, s2)
+            self.assertAlmostEqual(k1, k2, delta=1e-5 * max(1.0, abs(k1)))
+        for k, v in ref.weights.items():
+            torch.testing.assert_close(got.weights[k], v, rtol=1e-3, atol=1e-5)
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class ResumeTest(unittest.TestCase):
+    """An interrupted + resumed fit equals an uninterrupted one (kvt.resume.ResumeState on a temp KVT_RESUME_ROOT)."""
+
+    def test_stage1_moments_resume(self) -> None:
+        from kvt.glm5_map import _MOMENT_FIELDS, capture_moments
+        from kvt.resume import ResumeState, SimulatedCrash
+
+        src, tgt = _lite(), _dsa()
+        docs = [_ids(30, i) for i in range(4)]
+        ref = capture_moments(src, tgt, docs, stride=2, device="cpu")
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_RESUME_ROOT": d}):
+            rs = ResumeState("a", "b", "s1", {"k": 1})
+            with mock.patch.dict(os.environ, {"KVT_TEST_CRASH_AT": "glm5_stage1:doc3"}):
+                with self.assertRaises(SimulatedCrash):
+                    capture_moments(src, tgt, docs, stride=2, device="cpu", resume=rs, every=2)
+            rs2 = ResumeState("a", "b", "s1", {"k": 1})
+            self.assertTrue(rs2.resumed)
+            got = capture_moments(src, tgt, docs, stride=2, device="cpu", resume=rs2, every=2)
+        self.assertEqual(got.n, ref.n)
+        for f in _MOMENT_FIELDS:
+            torch.testing.assert_close(getattr(got, f), getattr(ref, f), rtol=1e-12, atol=1e-12)
+
+    def test_stage2_resume_equals_uninterrupted(self) -> None:
+        from kvt.glm5_map import capture_moments, distill, solve_base
+        from kvt.resume import ResumeState, SimulatedCrash
+
+        src, tgt = _lite(), _dsa()
+        base = solve_base(capture_moments(src, tgt, [_ids(40, i) for i in range(3)], stride=1, device="cpu"),
+                          2, 0.01, ids=IDS)
+        cfg = SimpleNamespace(distill_rank=4, distill_init_std=0.02, lr=1e-2, weight_decay=0.0, steps=5, eff_batch=2,
+                              eval_every=1, warmup_frac=0.0, lr_schedule="constant", stopping="early_stop",
+                              es_patience=10, es_min_delta=0.0, grad_clip=1.0)
+        docs = [_ids(30, 20 + i) for i in range(5)]
+        args = (src, tgt, base, cfg, (docs[:4], [8, 8, 9, 7]), (docs[4:], [8]))
+
+        def run(**kw):
+            torch.manual_seed(0)
+            return distill(*args, train_dev="cpu", log=lambda *_: None, **kw)
+
+        ref, ref_s = run()
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_RESUME_ROOT": d}):
+            with mock.patch.dict(os.environ, {"KVT_TEST_CRASH_AT": "glm5_stage2:step3"}):
+                with self.assertRaises(SimulatedCrash):
+                    run(resume=ResumeState("a", "b", "s2", {"k": 2}))
+            torch.manual_seed(123)  # a different init: everything must come from the checkpoint
+            got, got_s = distill(*args, train_dev="cpu", log=lambda *_: None, resume=ResumeState("a", "b", "s2", {"k": 2}))
+            stop = os.path.join(d, "STOP")
+            open(stop, "w").close()
+            with mock.patch.dict(os.environ, {"KVT_DISTILL_STOP_FILE": stop}):
+                _o, st = run()
+        self.assertEqual(got_s["history"], ref_s["history"])
+        self.assertEqual(got_s["best_step"], ref_s["best_step"])
+        for k, v in ref.weights.items():
+            torch.testing.assert_close(got.weights[k], v, rtol=1e-6, atol=1e-7)
+        self.assertTrue(st["stopped_by_file"])
+        self.assertEqual(st["steps_run"], 1)  # stopped at the first held-out check
 
 
 @unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")

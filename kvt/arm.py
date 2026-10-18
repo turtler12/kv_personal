@@ -230,6 +230,20 @@ def bridged_prefix_cache(
     )
 
 
+def with_native_sink(decode_model: Any, bridged: tuple, prefix_tokens: Any, sink: int) -> tuple:
+    """1018 diagnostic: positions [0, ``sink``) of a bridged prefix cache replaced by the decode model's OWN K/V of
+    ``prefix_tokens[:, :sink]`` (a ``sink``-token native prefill; exact, since by causality B's K/V there depend only on
+    those tokens); every later position stays mapped. Same construction as evaluate-benchmark's ``--native-sink``."""
+
+    if sink <= 0:
+        return bridged
+    torch = _torch()
+    native = native_prefix_cache(decode_model, prefix_tokens[:, :sink])
+    return tuple((torch.cat([nk.to(bk.device, bk.dtype), bk[:, :, sink:]], dim=2),
+                  torch.cat([nv.to(bv.device, bv.dtype), bv[:, :, sink:]], dim=2))
+                 for (nk, nv), (bk, bv) in zip(native, bridged))
+
+
 def run_on_prefix(decode_model: Any, tail_tokens: Any, prefix_cache: tuple, *,
                   capture_attention: bool = False) -> BoundaryResult:
     """B runs ``tail_tokens`` [1, T] on a prefix cache (native or bridged). ``prefix_cache`` (a tuple) is NOT modified

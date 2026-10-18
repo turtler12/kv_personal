@@ -274,16 +274,24 @@ def solve_base(acc: Moments, nu: int, lam: float, *, ids: tuple[str, str, str, s
 
 
 def heldout_nrmse(source: Any, target: Any, arts: dict[str, Glm5Map], docs: list[list[int]], *,
-                  label: str = "") -> dict[str, dict[str, float]]:
+                  label: str = "", resume: Any = None) -> dict[str, dict[str, float]]:
     """Content-space reconstruction NRMSE of each map on the held-out docs at stride 1, as the Qwen base reports it
-    (kvt.learn._heldout_nrmse): sqrt(sum (pred - ref)^2 / sum ref^2) per slot and pooled over every slot."""
+    (kvt.learn._heldout_nrmse): sqrt(sum (pred - ref)^2 / sum ref^2) per slot and pooled over every slot. ``resume``:
+    the running float64 sums are checkpointed after every doc (floats as hex) and a re-run continues."""
     import torch
 
-    from .glm5 import prefill
+    from .glm5 import prefill, sync_all
+    from .resume import hexf, unhexf
 
     sums = {n: {k: [0.0, 0.0] for k in KINDS} for n in arts}
+    start = 0
+    if resume is not None and (st := resume.get("nrmse")) is not None:
+        sums = {n: {k: [unhexf(a), unhexf(b)] for k, (a, b) in per.items()} for n, per in st["sums"].items()}
+        start = int(st["docs_done"])
     t0 = time.time()
     for i, doc in enumerate(docs):
+        if i < start:
+            continue
         src = cache_features(source, prefill(source, doc)[1])
         tgt = cache_features(target, prefill(target, doc)[1], index=True)
         with torch.no_grad():
@@ -302,6 +310,10 @@ def heldout_nrmse(source: Any, target: Any, arts: dict[str, Glm5Map], docs: list
                         sums[name][kind][0] += float(((pred.double() - ref) ** 2).sum())
                         sums[name][kind][1] += float((ref * ref).sum())
         del src, tgt
+        sync_all()
+        if resume is not None:
+            resume.put("nrmse", {"docs_done": i + 1, "sums": {n: {k: [hexf(a), hexf(b)] for k, (a, b) in per.items()}
+                                                             for n, per in sums.items()}})
         if (i + 1) % 8 == 0 or i + 1 == len(docs):
             print(f"[glm5-map] {label} held-out NRMSE docs {i + 1}/{len(docs)}, {time.time() - t0:.0f}s", flush=True)
     out = {}
@@ -312,17 +324,33 @@ def heldout_nrmse(source: Any, target: Any, arts: dict[str, Glm5Map], docs: list
     return out
 
 
+_MOMENT_FIELDS = ("G", "C", "yy", "ys", "xs")
+
+
 def capture_moments(source: Any, target: Any, docs: list[list[int]], *, stride: int, device: Any,
-                    label: str = "") -> Moments:
+                    label: str = "", resume: Any = None, every: int = 0) -> Moments:
     """Prefill every doc on both models (chunked, kvt.glm5.prefill), keep positions [::stride] of every slot and
-    accumulate the moments on ``device``."""
+    accumulate the moments on ``device``. ``resume`` (a kvt.resume.ResumeState keyed by the exact docs, models,
+    dtype, device and GPU): the moments are checkpointed every ``every`` docs (KVT_GLM5_MOMENTS_EVERY, default 20) and
+    a re-run continues after the last checkpointed doc with the stored float64 sums (bitwise the same moments)."""
     import torch
 
-    from .glm5 import prefill
+    from .glm5 import prefill, sync_all
+    from .resume import crash_point
 
-    acc = None
+    every = every or int(os.environ.get("KVT_GLM5_MOMENTS_EVERY", "20"))
+    acc, start = None, 0
+    if resume is not None and (got := resume.load_tensors("moments")) is not None:
+        tensors, entry = got
+        acc = Moments(int(entry["n_src"]), tuple(entry["src_dims"]), [tuple(d) for d in entry["tgt_dims"]], device)
+        for f in _MOMENT_FIELDS:
+            getattr(acc, f).copy_(tensors[f].to(device))
+        acc.n, start = int(entry["n"]), int(entry["docs_done"])
+        print(f"[glm5-map] {label} stage-1 capture RESUMED after {start}/{len(docs)} docs ({acc.n} rows)", flush=True)
     t0 = time.time()
     for i, doc in enumerate(docs):
+        if i < start:
+            continue
         sel = slice(0, len(doc), stride)
         _, src_rc = prefill(source, doc)
         src = cache_features(source, src_rc, positions=sel)
@@ -340,7 +368,14 @@ def capture_moments(source: Any, target: Any, docs: list[list[int]], *, stride: 
         if (i + 1) % 10 == 0 or i + 1 == len(docs):
             print(f"[glm5-map] {label} stage-1 capture {i + 1}/{len(docs)} docs, {acc.n} rows, "
                   f"{time.time() - t0:.0f}s", flush=True)
-        torch.cuda.empty_cache() if torch.cuda.is_available() else None
+        if resume is not None and ((i + 1) % every == 0 or i + 1 == len(docs)):
+            resume.save_tensors("moments", {f: getattr(acc, f) for f in _MOMENT_FIELDS}, docs_done=i + 1, n=acc.n,
+                                n_src=acc.n_src, src_dims=list(acc.src_dims),
+                                tgt_dims=[list(d) for d in acc.tgt_dims])
+        crash_point(f"glm5_stage1:doc{i + 1}")
+        if torch.cuda.is_available():
+            sync_all()  # the features were copied from the receiver GPUs; finish before releasing their memory
+            torch.cuda.empty_cache()
     return acc
 
 
@@ -465,6 +500,63 @@ def doc_kl(source: Any, target: Any, art: Glm5Map, doc: list[int], cont: int, *,
     return full_forward_kl(teacher.to(train_dev), student.to(train_dev))
 
 
+def _pad_left_cat(caches: list, width: int) -> Any:
+    """One batch RowCache from per-doc RowCaches (batch 1 each), every row's window right-aligned at ``width`` and the
+    left filled with zeros (masked by the caller); differentiable in the cached tensors."""
+    import torch
+
+    from .glm5 import RowCache
+
+    pairs, index = [], []
+    for li in range(len(caches[0])):
+        ks, vs, ixs = [], [], []
+        for rc in caches:
+            k, v = rc[li]
+            n = int(k.shape[2])
+            ks.append(torch.cat([k.new_zeros((1, 1, width - n, k.shape[-1])), k], dim=2))
+            vs.append(torch.cat([v.new_zeros((1, 1, width - n, v.shape[-1])), v], dim=2))
+            ix = rc.indexer[li]
+            if ix is not None:
+                ixs.append(torch.cat([ix.new_zeros((1, width - n, ix.shape[-1])), ix], dim=1))
+        pairs.append((torch.cat(ks), torch.cat(vs)))
+        index.append(torch.cat(ixs) if ixs else None)
+    return RowCache(pairs, index)
+
+
+def doc_kl_many(source: Any, target: Any, art: Glm5Map, docs: list[list[int]], conts: list[int], *,
+                adapters: dict | None, teachers: list, train_dev: Any, pad_id: int = 0) -> list:
+    """:func:`doc_kl` for several docs in ONE student forward of the receiver (float-tolerance equal to one doc at a
+    time, as kvt.distill's KVT_DISTILL_BATCH): each doc's mapped prefix is left-padded to the longest, its supervised
+    span right-padded to the longest; a 2-D mask hides every pad and each row has its own positions. Returns the
+    per-doc KLs (differentiable in ``adapters`` when grad is enabled)."""
+    import torch
+
+    from .distill import full_forward_kl, recompute_layers_in_backward
+    from .glm5 import input_device, prefill
+
+    splits = [len(d) - c for d, c in zip(docs, conts)]
+    mapped = []
+    for d, sp in zip(docs, splits):
+        _, src_rc = prefill(source, d[:sp])
+        mapped.append(map_cache(art, source, target, src_rc, adapters=adapters, train_dev=train_dev))
+        del src_rc
+    width, m = max(splits), max(conts)
+    batch = _pad_left_cat(mapped, width)
+    del mapped
+    dev = input_device(target)
+    ids = torch.full((len(docs), m), pad_id, dtype=torch.long, device=dev)
+    mask = torch.zeros((len(docs), width + m), dtype=torch.long, device=dev)
+    pos = torch.zeros((len(docs), m), dtype=torch.long, device=dev)
+    for i, (d, sp, c) in enumerate(zip(docs, splits, conts)):
+        ids[i, :c] = torch.tensor(d[sp:], device=dev)
+        mask[i, width - sp: width + c] = 1
+        pos[i] = sp + torch.arange(m, device=dev)
+    with recompute_layers_in_backward(target, enabled=torch.is_grad_enabled()):
+        logits = target(input_ids=ids, attention_mask=mask, position_ids=pos, past_key_values=frozen_cache(target, batch),
+                        use_cache=True).logits
+    return [full_forward_kl(t.to(train_dev), logits[i, :c].to(train_dev)) for i, (t, c) in enumerate(zip(teachers, conts))]
+
+
 def read_policy(path: str | Path, *, n_rows: int, cap: int, stop_ids: set[int], decode: str = "glm5.3",
                 chat_family: str | None = None) -> tuple[dict[int, list[int]], dict]:
     """The KVT_GLM5_POLICY turns by corpus row id (validated: ``decode`` / ``chat_family`` must match the fit; longer
@@ -523,16 +615,67 @@ def stage2_docs(cfg: Any, tok: Any, policy_path: str | Path) -> tuple[list, list
 
 
 def distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[list, list], heldout: tuple[list, list],
-            *, train_dev: Any, log: Any = print) -> tuple[Glm5Map, dict]:
+            *, train_dev: Any, log: Any = print, resume: Any = None) -> tuple[Glm5Map, dict]:
     """Stage 2 (see the module docstring). Returns (best map with the correction folded in, summary)."""
     from .fp8_grad import fp8_input_grads
 
     with fp8_input_grads(target):  # EVERY pass (step-0 eval, teacher memo, training) on the same (eager) experts
-        return _distill(source, target, base, cfg, train, heldout, train_dev=train_dev, log=log)
+        return _distill(source, target, base, cfg, train, heldout, train_dev=train_dev, log=log, resume=resume)
+
+
+def _save_stage2(resume: Any, step: int, adapters: dict, best_state: dict, opt: Any, tracker: Any,
+                 history: list) -> None:
+    """Checkpoint the whole stage-2 state at a held-out check (adapters, best snapshot, AdamW state, tracker)."""
+    from .resume import hexf
+
+    tensors = {}
+    for (t, kind), (a, b) in adapters.items():
+        tensors[f"cur.{t}.{kind}.A"], tensors[f"cur.{t}.{kind}.B"] = a, b
+    for (t, kind), (a, b) in best_state.items():
+        tensors[f"best.{t}.{kind}.A"], tensors[f"best.{t}.{kind}.B"] = a, b
+    for i, st in opt.state_dict()["state"].items():
+        for name, v in st.items():
+            tensors[f"opt.{i}.{name}"] = v.reshape(-1) if v.ndim == 0 else v
+    resume.save_tensors("stage2", tensors, step=step)
+    resume.put("stage2_meta", {"step": step, "history": [[s, hexf(k)] for s, k in history],
+                               "tracker": {"best": hexf(tracker.best), "best_step": tracker.best_step,
+                                           "bad": tracker.bad, "curve": {str(k): hexf(v)
+                                                                         for k, v in tracker.curve.items()}}})
+
+
+def _load_stage2(resume: Any, adapters: dict, opt: Any, tracker: Any) -> tuple[int, dict, list] | None:
+    """(step, best snapshot, history) of a checkpointed stage 2 (adapters / optimizer / tracker restored in place),
+    or None."""
+    import torch
+
+    from .resume import unhexf
+
+    meta = resume.get("stage2_meta")
+    got = resume.load_tensors("stage2")
+    if meta is None or got is None or int(got[1].get("step", -1)) != int(meta["step"]):
+        return None
+    tensors, _ = got
+    best = {}
+    with torch.no_grad():
+        for (t, kind), (a, b) in adapters.items():
+            a.copy_(tensors[f"cur.{t}.{kind}.A"].to(a.device))
+            b.copy_(tensors[f"cur.{t}.{kind}.B"].to(b.device))
+            best[(t, kind)] = (tensors[f"best.{t}.{kind}.A"].to(a.device), tensors[f"best.{t}.{kind}.B"].to(b.device))
+    sd = opt.state_dict()
+    for i, p in enumerate(sd["param_groups"][0]["params"]):
+        names = sorted({k.split(".", 2)[2] for k in tensors if k.startswith(f"opt.{i}.")})
+        if names:
+            sd["state"][p] = {n: (tensors[f"opt.{i}.{n}"].reshape(()) if n == "step" else tensors[f"opt.{i}.{n}"])
+                              for n in names}
+    opt.load_state_dict(sd)
+    tr = meta["tracker"]
+    tracker.best, tracker.best_step, tracker.bad = unhexf(tr["best"]), tr["best_step"], int(tr["bad"])
+    tracker.curve = {int(k): unhexf(v) for k, v in tr["curve"].items()}
+    return int(meta["step"]), best, [(int(s), unhexf(k)) for s, k in meta["history"]]
 
 
 def _distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[list, list],
-             heldout: tuple[list, list], *, train_dev: Any, log: Any) -> tuple[Glm5Map, dict]:
+             heldout: tuple[list, list], *, train_dev: Any, log: Any, resume: Any = None) -> tuple[Glm5Map, dict]:
     import torch
 
     from .distill import _cosine_lr
@@ -570,10 +713,23 @@ def _distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[lis
             memo[key], memo_bytes[0] = tl, memo_bytes[0] + nb
         return tl
 
+    hb = max(1, int(os.environ.get("KVT_GLM5_HELDOUT_BATCH", "1")))  # held-out docs per student forward
+    tb = max(1, int(os.environ.get("KVT_GLM5_TRAIN_BATCH", "1")))  # training docs per student forward (<= eff_batch)
+
     def heldout_kl() -> float:
+        kls: list[float] = []
         with torch.no_grad():
-            kls = [float(doc_kl(source, target, art, d, c, adapters=adapters, teacher=teacher(i, d, c, True),
-                                train_dev=train_dev)) for i, (d, c) in enumerate(zip(he_docs, he_conts))]
+            for g0 in range(0, len(he_docs), hb):
+                idx = list(range(g0, min(g0 + hb, len(he_docs))))
+                if len(idx) == 1:
+                    i = idx[0]
+                    kls.append(float(doc_kl(source, target, art, he_docs[i], he_conts[i], adapters=adapters,
+                                            teacher=teacher(i, he_docs[i], he_conts[i], True), train_dev=train_dev)))
+                    continue
+                ts = [teacher(i, he_docs[i], he_conts[i], True) for i in idx]
+                kls += [float(k) for k in doc_kl_many(source, target, art, [he_docs[i] for i in idx],
+                                                      [he_conts[i] for i in idx], adapters=adapters, teachers=ts,
+                                                      train_dev=train_dev)]
         return sum(kls) / len(kls)
 
     def snapshot() -> dict:
@@ -583,21 +739,45 @@ def _distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[lis
     n_train = len(tr_docs)
     # early stop (as kvt.distill): kvt.early_stop.PatienceTracker over the held-out KL, step 0 = the stage-1 map
     tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta)
-    kl0 = heldout_kl()
-    tracker.update(0, kl0)
-    best_state = snapshot()
-    log(f"[glm5-map] stage 2: step 0 (stage-1 map) held-out KL {kl0:.5f}")
-    history = [(0, kl0)]
-    t0, step = time.time(), 0
-    for step in range(1, cfg.steps + 1):
+    from .resume import crash_point
+
+    loaded = _load_stage2(resume, adapters, opt, tracker) if resume is not None else None
+    if loaded is not None:
+        start, best_state, history = loaded
+        log(f"[glm5-map] stage 2 RESUMED after step {start} (best held-out KL {tracker.best:.5f} @ "
+            f"{tracker.best_step}, {tracker.bad} checks without a new best)")
+    else:
+        kl0 = heldout_kl()
+        tracker.update(0, kl0)
+        best_state = snapshot()
+        log(f"[glm5-map] stage 2: step 0 (stage-1 map) held-out KL {kl0:.5f}")
+        history, start = [(0, kl0)], 0
+        if resume is not None:
+            _save_stage2(resume, 0, adapters, best_state, opt, tracker, history)
+    stopped_by_file = False
+    t0, step = time.time(), start
+    for step in range(start + 1, cfg.steps + 1):
+        if cfg.stopping == "early_stop" and tracker.exhausted:  # a resume after the stopping check
+            step -= 1
+            break
         for g in opt.param_groups:
             g["lr"] = _cosine_lr(step - 1, cfg)
         opt.zero_grad(set_to_none=True)
         tot = 0.0
-        for j in range(cfg.eff_batch):
-            i = ((step - 1) * cfg.eff_batch + j) % n_train  # the Qwen order (kvt.distill: di = (step*eff + j) % n)
-            loss = doc_kl(source, target, art, tr_docs[i], tr_conts[i], adapters=adapters,
-                          teacher=teacher(i, tr_docs[i], tr_conts[i], False), train_dev=train_dev) / cfg.eff_batch
+        idx = [((step - 1) * cfg.eff_batch + j) % n_train for j in range(cfg.eff_batch)]  # the Qwen order
+        if tb > 1:  # equal-length docs share a forward (sum over docs is order-free), as kvt.distill's batch path
+            idx = sorted(idx, key=lambda i: (len(tr_docs[i]), tr_conts[i]))
+        for g0 in range(0, len(idx), tb):
+            grp = idx[g0:g0 + tb]
+            if len(grp) == 1:
+                i = grp[0]
+                losses = [doc_kl(source, target, art, tr_docs[i], tr_conts[i], adapters=adapters,
+                                 teacher=teacher(i, tr_docs[i], tr_conts[i], False), train_dev=train_dev)]
+            else:
+                losses = doc_kl_many(source, target, art, [tr_docs[i] for i in grp], [tr_conts[i] for i in grp],
+                                     adapters=adapters, teachers=[teacher(i, tr_docs[i], tr_conts[i], False)
+                                                                  for i in grp], train_dev=train_dev)
+            loss = torch.stack([x.reshape(()) for x in losses]).sum() / cfg.eff_batch
             loss.backward()
             tot += float(loss.detach())
         torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
@@ -609,8 +789,17 @@ def _distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[lis
                 best_state = snapshot()
             log(f"[glm5-map] stage 2 step {step}: train KL {tot:.5f}, held-out KL {kl:.5f} (best {tracker.best:.5f} @ "
                 f"{tracker.best_step}), {time.time() - t0:.0f}s")
+            if resume is not None:
+                _save_stage2(resume, step, adapters, best_state, opt, tracker, history)
+            crash_point(f"glm5_stage2:step{step}")
             if cfg.stopping == "early_stop" and tracker.exhausted:
                 log(f"[glm5-map] stage 2 early stop at step {step} (patience {cfg.es_patience})")
+                break
+            stop_file = os.environ.get("KVT_DISTILL_STOP_FILE")  # wall-clock stop at a held-out check (as kvt.distill)
+            if stop_file and os.path.exists(stop_file):
+                stopped_by_file = True
+                log(f"[glm5-map] stage 2 STOPPED by {stop_file} at step {step} (NOT converged: {tracker.bad} checks "
+                    f"without a new best); best held-out KL {tracker.best:.5f} @ {tracker.best_step}")
                 break
     best_kl, best_step = tracker.best, int(tracker.best_step or 0)
     weights = dict(art.weights)
@@ -621,8 +810,10 @@ def _distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[lis
                   {**art.metadata, "stage": "distilled", "distill_best_step": str(best_step),
                    "distill_best_kl": f"{best_kl:.6f}", "distill_step0_kl": f"{history[0][1]:.6f}",
                    "distill_improved": "true" if best_step > 0 else "false", "distill_rank": str(rank),
-                   "index_trained": "false"})
-    return out, {"history": history, "best_step": best_step, "best_kl": best_kl, "steps_run": step}
+                   "index_trained": "false", "distill_es_curve": tracker.curve_json(),
+                   "distill_stop_step": str(step), "distill_stopped_by_file": str(stopped_by_file).lower()})
+    return out, {"history": history, "best_step": best_step, "best_kl": best_kl, "steps_run": step,
+                 "stopped_by_file": stopped_by_file}
 
 
 # ---------------------------------------------------------------------------------------------- kvt learn
@@ -720,14 +911,18 @@ def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float
         nrmse = json.loads(base.metadata.get("heldout_nrmse", "{}"))
         print(f"[glm5-map] stage-1 base from {base_path} (held-out NRMSE {nrmse})", flush=True)
     else:
+        from .resume import ResumeState, device_identity
+
+        rs1 = ResumeState(prefill_name, decode_name, f"glm5_stage1-{bkey}",
+                          {"kind": "glm5_stage1", "base_key": bkey, "gpu": device_identity(stats_dev)})
         acc = capture_moments(source, target, train_tokens, stride=spec.capture_stride, device=stats_dev,
-                              label="train")
+                              label="train", resume=rs1)
         arts = {"no_intercept": solve_base(acc, nu, ridge_lambda, ids=ids, index_intercept=False),
                 "index_intercept": solve_base(acc, nu, ridge_lambda, ids=ids, index_intercept=True)}
         del acc
         torch.cuda.empty_cache()
         arts = {k: v.to(stats_dev) for k, v in arts.items()}
-        per = heldout_nrmse(source, target, arts, selection_tokens, label="stage-1")
+        per = heldout_nrmse(source, target, arts, selection_tokens, label="stage-1", resume=rs1)
         pick = "index_intercept" if per["index_intercept"]["index"] < per["no_intercept"]["index"] else "no_intercept"
         base = arts[pick].to("cpu")
         nrmse = {**per[pick], "index_no_intercept": per["no_intercept"]["index"],
@@ -739,6 +934,7 @@ def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float
                              heldout_docs=str(len(selection_tokens)), stride=str(spec.capture_stride),
                              base_key=bkey, base_key_fields=json.dumps(bfields, sort_keys=True))
         base.save(base_path)
+        rs1.clear()  # the base cache file is the stage-1 result from here on
         print(f"[glm5-map] stage-1 base -> {base_path}", flush=True)
     art = base
     summary: dict = {}
@@ -750,7 +946,12 @@ def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float
         if cfg.max_train_docs is not None:
             tr, trc = tr[: cfg.max_train_docs], trc[: cfg.max_train_docs]
         print(f"[glm5-map] stage 2 data: {len(tr)} train + {len(he)} held-out docs, policy {pstats}", flush=True)
-        art, summary = distill(source, target, base, cfg, (tr, trc), (he, hec), train_dev=stats_dev)
+        from .resume import ResumeState, device_identity, tokens_sha
+
+        rs2 = ResumeState(prefill_name, decode_name, f"glm5_stage2-{find_kw['calib_key']}",
+                          {"kind": "glm5_stage2", "base": base.digest(), "cfg": repr(cfg), "docs": tokens_sha(tr + he),
+                           "conts": [*trc, *hec], "policy": pstats["sha256"], "gpu": device_identity(stats_dev)})
+        art, summary = distill(source, target, base, cfg, (tr, trc), (he, hec), train_dev=stats_dev, resume=rs2)
         art.metadata.update(policy=json.dumps(pstats, sort_keys=True))
     path = store.mapper_path(prefill_name, decode_name, k=nu, **find_kw)
     art.save(path)
@@ -769,6 +970,8 @@ def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float
         "calibration": find_kw["calib_key"], "selected_k": nu, "selected_path": str(path), "selected_digest": art.digest(),
         "distilled": bool(calibrate), "heldout_nrmse": nrmse, "stage2": summary,
         "distill_improved_over_ridge": (summary.get("best_step", 0) > 0) if calibrate else None}, indent=1))
+    if calibrate:
+        rs2.clear()  # the map is saved and recorded
     print(f"[glm5-map] {prefill_name}->{decode_name} nu={nu} {'DISTILLED' if calibrate else 'BASE'} -> "
           f"{art.digest()[:12]} {path}", flush=True)
     return LearnedMapper(art, prefill_name, decode_name, nu, str(path))

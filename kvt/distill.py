@@ -694,6 +694,29 @@ def adapter_maps(head_maps: tuple[LinearHeadMap, ...], coef: Any, y_mean: Any, e
     return reslice_layer_affine(head_maps, eff, y_mean.detach(), head_dim), None
 
 
+def saved_map_state(art: TransferMapArtifact, cfg: DistillConfig, train_dev: Any) -> tuple[DistillConfig, dict, dict]:
+    """A SAVED linear map (a fitted mapper file: the low-rank adapter already folded into W = W0 + A @ B) as the
+    training objective's state, for scoring it with the fit's own held-out check (tools/heldout_kl.py):
+    ``(cfg', coefs, means)`` with ``cfg'`` = ``cfg`` on the rank-0 ("full") path, so :class:`DocObjective` maps
+    ``(x - x_mean) @ W + y_mean`` in fp32 (no grad; pass ``lora={}``). ``coefs`` / ``means`` are keyed by
+    ``(layer index, kind)`` with the values :func:`init_trainable` would build from ``art``. An mlp adapter artifact
+    (W0 + a non-linear residual) is refused."""
+
+    import torch
+
+    if any(lm.key_mlp is not None or lm.value_mlp is not None for lm in art.layer_maps):
+        raise ValueError("saved_map_state: mlp-adapter artifacts are not supported (linear maps only)")
+    cfg0 = replace(cfg, adapter="full", distill_alpha=None, adapter_skip=0, train_means=False)
+    coefs: dict[tuple[int, str], Any] = {}
+    means: dict[tuple[int, str], tuple[Any, Any]] = {}
+    for li, lm in enumerate(art.layer_maps):
+        for kind, head_maps in (("key", lm.key_maps), ("value", lm.value_maps)):
+            x_mean, coef, y_mean = reconstruct_layer_affine(head_maps)
+            coefs[(li, kind)] = coef.to(train_dev, torch.float32)
+            means[(li, kind)] = (x_mean.to(train_dev, torch.float32), y_mean.to(train_dev, torch.float32))
+    return cfg0, coefs, means
+
+
 def clone_state(state: dict) -> dict:
     """Detached copy of a ``{key: tensor | tuple of tensors}`` trainable state (checkpoint snapshots)."""
     return {k: (tuple(t.detach().clone() for t in v) if isinstance(v, tuple) else v.detach().clone())
@@ -1222,58 +1245,42 @@ class DocObjective:
         return topk_forward_kl(top_i.to(train_dev), top_p.to(train_dev), student_logits)
 
 
-def distill_artifact(
-    prefill: str,
-    decode: str,
-    base: TransferMapArtifact,
-    *,
-    k: int,
-    calibration: Any,
-    device: str = "cuda:0",
-    dtype: str = "bfloat16",
-    config: Any = None,
-    snapshot: Any = None,
-    snapshot_every: int = 0,
-    keep_resume: list | None = None,
-    extra_out: dict | None = None,
-) -> TransferMapArtifact:
-    """Self-distil the ridge ``base`` map into a drop-in ``TransferMapArtifact``.
+@dataclass
+class DistillData:
+    """The learned stage's documents and models, as :func:`distill_artifact` uses them (built by
+    :func:`prepare_distill_data`): ``all_docs = [*train_docs, *heldout_docs]``; ``conts`` = per-doc supervised lengths
+    (the doc's last N tokens; None = ``continuation_len`` each); ``split_masks`` = split_at_context KL masks."""
 
-    ``snapshot(step, heldout_kl, artifact)`` (optional, with ``snapshot_every`` > 0) receives the CURRENT map
-    (not the best) before training (step 0) and after every ``snapshot_every`` optimizer steps -- trajectory
-    studies (tools/trajectory.py). It does not change training or the returned (best-checkpoint) artifact.
+    source: Any
+    target: Any
+    tmodel: Any
+    teacher_name: str
+    train_docs: list
+    heldout_docs: list
+    conts: list | None
+    split_masks: dict | None
+    policy_stats: dict | None
 
-    ``cfg.stopping == "early_stop"`` (needs ``lr_schedule="constant"``): the held-out KL checks (step 0 = the ridge
-    base, then every ``eval_every`` steps and at the cap ``steps``) feed :class:`kvt.early_stop.PatienceTracker`;
-    training STOPS after ``es_patience`` consecutive checks without a new best and the best checkpoint is returned;
-    the metadata records the curve, best / stop step and the knobs (``distill_es_*``).
+    @property
+    def n_train(self) -> int:
+        return len(self.train_docs)
 
-    Signature matches :func:`kvt.attn_calib.calibrate_artifact`. Both the prefill (source) and decode
-    (target) models stay resident and FROZEN: the source re-prefills each doc's prefix (no grad) to
-    feed the differentiable map; the target runs the continuation forward (with grad w.r.t. the map)
-    for the student logits. Teacher = the target on the whole doc (its own cache): by default (``teacher_topk=None``)
-    the exact full-vocab logits computed on the fly, memoised in host RAM within the run (``KVT_TEACHER_MEMO_GB``;
-    held-out docs pre-filled; exact); ``teacher_topk=K`` precomputes a biased top-K teacher (smoke runs only).
+    @property
+    def all_docs(self) -> list:
+        return [*self.train_docs, *self.heldout_docs]
 
-    Crash-resumable (kvt/resume.py): every held-out check saves the trainable params, the AdamW state, the best
-    checkpoint and the patience tracker; a re-run of the same fit (same base, config, docs, dtype, GPU model)
-    continues after the last saved check instead of from step 0 (the doc order is a function of the step). The state
-    is cleared once the artifact is returned, or handed to the caller via ``keep_resume`` (cleared after the save).
-    """
+
+def prepare_distill_data(prefill: str, decode: str, base: Any, cfg: DistillConfig, spec: Any, *, device: str,
+                         dtype: str, models: tuple | None = None) -> DistillData:
+    """The fit's train / held-out documents and the loaded models (source, decode, teacher): the exact code path of
+    :func:`distill_artifact` (shared with tools/heldout_kl.py). ``models = (source, target, teacher)`` reuses already
+    loaded models (``load_model`` results) instead of loading them. ``base`` is read only by student rollouts
+    (``continuation_source`` / ``heldout_source`` = "student")."""
 
     import torch
 
-    from .calibration import CALIBRATIONS
-    from .decode import empty_cuda, runtime_dtype
     from .registry import FINEWEB, load_model
 
-    cfg = DistillConfig.resolve(config)
-    spec = CALIBRATIONS[calibration] if isinstance(calibration, str) else calibration
-    if cfg.data == "traces":  # task stage 2 on B's thinking traces (1013 §3.2)
-        from .reason_distill import distill_traces
-
-        return distill_traces(prefill, decode, base, spec=spec, cfg=cfg, device=device, dtype=dtype)
-    rt_dtype = runtime_dtype(dtype)
     cont_len = cfg.continuation_len
 
     # ---- distill docs vs the base fit's train+selection docs per cfg.doc_overlap: "exclude" (default) = disjoint BY
@@ -1283,7 +1290,8 @@ def distill_artifact(
     from .calibration import disjoint_docs
     from .evalmatched import is_evalmatched
 
-    tok = load_model(prefill, device=device, dtype=dtype)  # the source model: its tokenizer draws the docs, then it stays
+    # the source model: its tokenizer draws the docs, then it stays resident
+    tok = load_model(prefill, device=device, dtype=dtype) if models is None else models[0]
     conts: list[int] | None = None  # per-doc supervised lengths (continuation_mode="natural"); None = cont_len each
     policy_stats: dict | None = None  # chat policy + natural: sampled-turn lengths (stopped / capped / loops)
     thinking: list[bool] | None = None  # per-doc thinking flags (prompts-only chat corpora); None = all thinking-on
@@ -1331,29 +1339,30 @@ def distill_artifact(
     if conts is None and cont_len >= seq:
         raise ValueError(f"continuation_len {cont_len} must be < doc length {seq}")
 
-    source = tok  # keep the already-loaded source resident
-    head_dim = base.head_dim
-
-    target = load_model(decode, device=device, dtype=dtype)
-    # Teacher (cfg.teacher; default = the decode model, the historical path, unchanged): KL target + policy sampler.
-    teacher_name = cfg.teacher or decode
-    if teacher_name == decode:
-        tmodel = target
-    elif teacher_name == prefill:
-        tmodel = source  # the already-resident source model (big->small: the 8B prefills AND teaches)
-    elif hasattr(source.model, "big") and getattr(source.model, "big_name", None) == teacher_name:
-        from types import SimpleNamespace  # dual-prefill source (kvt/fusion.py): its big model IS the teacher
-
-        tmodel = SimpleNamespace(model=source.model.big, tokenizer=source.tokenizer)
+    if models is not None:  # preloaded (source, decode model, teacher model) -- tools/heldout_kl.py
+        target, tmodel = models[1], models[2]
+        teacher_name = cfg.teacher or decode
     else:
-        tmodel = load_model(teacher_name, device=device, dtype=dtype)
-    if tmodel is not target:
-        tv, sv = tmodel.model.get_output_embeddings().weight.shape[0], target.model.get_output_embeddings().weight.shape[0]
-        if tv != sv or len(tmodel.tokenizer) != len(target.tokenizer):
-            raise ValueError(f"distill teacher {teacher_name}: vocab {tv} / tokenizer {len(tmodel.tokenizer)} != decode "
-                             f"{decode}: {sv} / {len(target.tokenizer)} (logits must align)")
-        print(f"distill {prefill}->{decode}: TEACHER = {teacher_name} (native logits over the whole sequence; policy "
-              f"continuations sampled by {teacher_name}); student = {decode} on the mapped cache", flush=True)
+        target = load_model(decode, device=device, dtype=dtype)
+        # Teacher (cfg.teacher; default = the decode model, the historical path, unchanged): KL target + policy sampler.
+        teacher_name = cfg.teacher or decode
+        if teacher_name == decode:
+            tmodel = target
+        elif teacher_name == prefill:
+            tmodel = tok  # the already-resident source model (big->small: the 8B prefills AND teaches)
+        elif hasattr(tok.model, "big") and getattr(tok.model, "big_name", None) == teacher_name:
+            from types import SimpleNamespace  # dual-prefill source (kvt/fusion.py): its big model IS the teacher
+
+            tmodel = SimpleNamespace(model=tok.model.big, tokenizer=tok.tokenizer)
+        else:
+            tmodel = load_model(teacher_name, device=device, dtype=dtype)
+        if tmodel is not target:
+            tv, sv = tmodel.model.get_output_embeddings().weight.shape[0], target.model.get_output_embeddings().weight.shape[0]
+            if tv != sv or len(tmodel.tokenizer) != len(target.tokenizer):
+                raise ValueError(f"distill teacher {teacher_name}: vocab {tv} / tokenizer {len(tmodel.tokenizer)} != decode "
+                                 f"{decode}: {sv} / {len(target.tokenizer)} (logits must align)")
+            print(f"distill {prefill}->{decode}: TEACHER = {teacher_name} (native logits over the whole sequence; policy "
+                  f"continuations sampled by {teacher_name}); student = {decode} on the mapped cache", flush=True)
     if (cfg.continuation_source in ("policy", "student") or cfg.heldout_source == "student") \
             and cfg.data.startswith("reasoning:") and cfg.chat_layout == "prompt":
         # chat prompt layout: supervised span = the chat TAIL + B's own THINKING-mode response sampled after it
@@ -1449,7 +1458,170 @@ def distill_artifact(
         print(f"distill {prefill}->{decode}: SPLIT layout: mapped prefix = context piece; decode-side span "
               f"{sum(new_conts) / len(new_conts):.0f} tokens on average (supervised {sum(conts) / len(conts):.0f})",
               flush=True)
-        conts = new_conts
+    return DistillData(source=tok, target=target, tmodel=tmodel, teacher_name=teacher_name,
+                       train_docs=train_docs, heldout_docs=heldout_docs, conts=conts, split_masks=split_masks,
+                       policy_stats=policy_stats)
+
+
+def build_objective(prefill: str, decode: str, data: DistillData, base: TransferMapArtifact, cfg: DistillConfig, *,
+                    coefs: dict, lora: dict, means: dict, teacher: list | None, plc: Any, train_dev: Any,
+                    rt_dtype: Any) -> DocObjective:
+    """The fit's :class:`DocObjective` over ``data`` for the map state ``(coefs, lora, means)`` (see
+    :func:`init_trainable`), wired exactly as :func:`distill_artifact` wires it (supervised lengths, split masks,
+    context weights, pair shuffle, held-out source-cache ids, teacher-memo ids, uploaded token rows). Shared with
+    tools/heldout_kl.py; the held-out teacher memo is filled separately (:func:`prefill_heldout_teachers`)."""
+
+    import torch
+
+    source, target, tmodel, tok = data.source, data.target, data.tmodel, data.source
+    conts, split_masks, all_docs, n_train = data.conts, data.split_masks, data.all_docs, data.n_train
+    per_layer = plc is not None
+    objective = DocObjective(source.model, target.model, base, cfg, coefs=coefs, lora=lora, means=means,
+                             teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype,
+                             teacher_model=None if tmodel is target else tmodel.model)
+    objective.doc_conts = conts
+    objective.doc_masks = split_masks
+    if cfg.cw_eps is not None:  # context-weighted KL: the chat header the no-context teacher pass keeps
+        from .chat import for_tokenizer, head_ids  # the family's user header (Qwen3: '<|im_start|>user\n', as before)
+
+        objective.cw_header = head_ids(for_tokenizer(tok.tokenizer), tok.tokenizer)
+        print(f"distill {prefill}->{decode}: CONTEXT-WEIGHTED KL eps={cfg.cw_eps} (header {objective.cw_header}); "
+              "held-out checks use the same weights", flush=True)
+    if cfg.pair_shuffle == "cross_doc":  # null-map control: mismatched (source doc, target doc) pairs, per block
+        partner = {}
+        for lo, hi in ((0, n_train), (n_train, len(all_docs))):
+            if hi - lo:
+                for j, pj in enumerate(pair_partner(hi - lo)):
+                    partner[lo + j] = all_docs[lo + pj]
+        if any(len(partner[i]) < len(all_docs[i]) for i in partner):
+            raise ValueError("pair_shuffle: a partner doc is shorter than its doc (needs equal-length docs)")
+        objective.src_partner = partner
+        print(f"distill {prefill}->{decode}: pair_shuffle=cross_doc (null-map control): source prefixes from the "
+              f"partner doc (i+1 mod n) within the {n_train} train / {len(all_docs) - n_train} held-out docs", flush=True)
+    objective.src_cache_ids = set(range(n_train, len(all_docs)))  # held-out docs (KVT_HELDOUT_SRC_CACHE_GB)
+    if teacher is None and not per_layer and cfg.steps * cfg.eff_batch <= n_train:
+        objective.memo_ids = set(range(n_train, len(all_docs)))  # one pass: a training doc is never revisited
+    if len({len(d) for d in all_docs}) == 1:  # equal-length docs: token ids uploaded once (no per-doc copy)
+        objective.doc_rows = torch.tensor(all_docs, dtype=torch.long, device=objective.tgt_dev)
+    return objective
+
+
+def prefill_heldout_teachers(objective: DocObjective, data: DistillData, cfg: DistillConfig, teacher: list | None,
+                             plc: Any) -> None:
+    """Pre-fill the objective's in-run teacher memo with the held-out docs' teacher logits (shared store
+    kvt/teachercache.py when enabled), until the memo budget is full -- as :func:`distill_artifact` does (exact)."""
+
+    tmodel, teacher_name, heldout_docs = data.tmodel, data.teacher_name, data.heldout_docs
+    conts, n_train, cont_len, per_layer = data.conts, data.n_train, cfg.continuation_len, plc is not None
+    if teacher is None and not per_layer and objective.teacher_memo_budget > 0 and len(heldout_docs) > 0:
+        # held-out teachers from the shared store (kvt/teachercache.py; the identical forward HeteroFold's early
+        # stopping uses, so the pair's two methods compute it once): pre-fills the in-run memo, exact
+        from .teachercache import teachers as _shared_teachers
+
+        if conts is None:
+            for j, t_logits in enumerate(_shared_teachers(tmodel.model, teacher_name, list(heldout_docs), cont_len)):
+                if not objective.memo_put(n_train + j, t_logits):
+                    break
+        else:  # natural: each held-out doc its own supervised length (stored per doc), until the memo is full
+            for j, d in enumerate(heldout_docs):
+                if not objective.memo_put(n_train + j, _shared_teachers(tmodel.model, teacher_name, [d],
+                                                                        conts[n_train + j])[0]):
+                    break
+
+
+def distill_batches() -> tuple[int, int]:
+    """(docs per training forward, docs per held-out forward): $KVT_DISTILL_BATCH (default 1, <= eff_batch) and
+    $KVT_DISTILL_EVAL_BATCH (default = the training batch)."""
+    import os as _os
+
+    train_batch = max(1, int(_os.environ.get("KVT_DISTILL_BATCH", "1")))  # docs per training forward (<= eff_batch)
+    eval_batch = max(1, int(_os.environ.get("KVT_DISTILL_EVAL_BATCH", str(train_batch))))  # docs per held-out forward
+    return train_batch, eval_batch
+
+
+def heldout_kls(objective: DocObjective, all_docs: list, n_train: int, eval_batch: int) -> list[float]:
+    """The held-out check of :func:`distill_artifact`: per held-out doc (``all_docs[n_train:]``, in order) the pure
+    final-logit KL ``objective.loss(doc, di, pure_kl=True)`` (map applied in fp32 by the training objective);
+    ``eval_batch`` > 1 = that many equal-length held-out docs per forward (``loss_many``). The fit's held-out KL is
+    ``sum(vals) / len(vals)``."""
+
+    import torch
+
+    with torch.no_grad():  # one host sync per check (.tolist() == float() of each element)
+        if eval_batch <= 1:
+            kls = [objective.loss(all_docs[n_train + j], n_train + j, pure_kl=True)
+                   for j in range(len(all_docs) - n_train)]
+        else:  # KVT_DISTILL_EVAL_BATCH held-out docs per forward
+            order = sorted(range(n_train, len(all_docs)),  # equal-length (and equal-split) chunks
+                           key=lambda i: (len(all_docs[i]), objective.cont_of(i)))
+            got = {}
+            for c0 in range(0, len(order), eval_batch):
+                ids = order[c0:c0 + eval_batch]
+                got.update(zip(ids, objective.loss_many([all_docs[i] for i in ids], ids, pure_kl=True)))
+            kls = [got[i] for i in range(n_train, len(all_docs))]  # held-out order (float sum order unchanged)
+        return torch.stack([v.reshape(()) for v in kls]).tolist()
+
+
+def distill_artifact(
+    prefill: str,
+    decode: str,
+    base: TransferMapArtifact,
+    *,
+    k: int,
+    calibration: Any,
+    device: str = "cuda:0",
+    dtype: str = "bfloat16",
+    config: Any = None,
+    snapshot: Any = None,
+    snapshot_every: int = 0,
+    keep_resume: list | None = None,
+    extra_out: dict | None = None,
+) -> TransferMapArtifact:
+    """Self-distil the ridge ``base`` map into a drop-in ``TransferMapArtifact``.
+
+    ``snapshot(step, heldout_kl, artifact)`` (optional, with ``snapshot_every`` > 0) receives the CURRENT map
+    (not the best) before training (step 0) and after every ``snapshot_every`` optimizer steps -- trajectory
+    studies (tools/trajectory.py). It does not change training or the returned (best-checkpoint) artifact.
+
+    ``cfg.stopping == "early_stop"`` (needs ``lr_schedule="constant"``): the held-out KL checks (step 0 = the ridge
+    base, then every ``eval_every`` steps and at the cap ``steps``) feed :class:`kvt.early_stop.PatienceTracker`;
+    training STOPS after ``es_patience`` consecutive checks without a new best and the best checkpoint is returned;
+    the metadata records the curve, best / stop step and the knobs (``distill_es_*``).
+
+    Signature matches :func:`kvt.attn_calib.calibrate_artifact`. Both the prefill (source) and decode
+    (target) models stay resident and FROZEN: the source re-prefills each doc's prefix (no grad) to
+    feed the differentiable map; the target runs the continuation forward (with grad w.r.t. the map)
+    for the student logits. Teacher = the target on the whole doc (its own cache): by default (``teacher_topk=None``)
+    the exact full-vocab logits computed on the fly, memoised in host RAM within the run (``KVT_TEACHER_MEMO_GB``;
+    held-out docs pre-filled; exact); ``teacher_topk=K`` precomputes a biased top-K teacher (smoke runs only).
+
+    Crash-resumable (kvt/resume.py): every held-out check saves the trainable params, the AdamW state, the best
+    checkpoint and the patience tracker; a re-run of the same fit (same base, config, docs, dtype, GPU model)
+    continues after the last saved check instead of from step 0 (the doc order is a function of the step). The state
+    is cleared once the artifact is returned, or handed to the caller via ``keep_resume`` (cleared after the save).
+    """
+
+    import torch
+
+    from .calibration import CALIBRATIONS
+    from .decode import empty_cuda, runtime_dtype
+
+    cfg = DistillConfig.resolve(config)
+    spec = CALIBRATIONS[calibration] if isinstance(calibration, str) else calibration
+    if cfg.data == "traces":  # task stage 2 on B's thinking traces (1013 §3.2)
+        from .reason_distill import distill_traces
+
+        return distill_traces(prefill, decode, base, spec=spec, cfg=cfg, device=device, dtype=dtype)
+    rt_dtype = runtime_dtype(dtype)
+    cont_len = cfg.continuation_len
+
+    data = prepare_distill_data(prefill, decode, base, cfg, spec, device=device, dtype=dtype)
+    source, target, tmodel, teacher_name = data.source, data.target, data.tmodel, data.teacher_name
+    tok = source  # the source model (its tokenizer drew the docs); stays resident
+    train_docs, heldout_docs, conts = data.train_docs, data.heldout_docs, data.conts
+    policy_stats, n_train = data.policy_stats, data.n_train
+    head_dim = base.head_dim
+
     train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
     for p in source.model.parameters():
         p.requires_grad_(False)
@@ -1497,53 +1669,14 @@ def distill_artifact(
     every = plc.every if plc else max(1, int(cfg.loss_every))
     hooks = plc.hooks if plc else []
 
-    objective = DocObjective(source.model, target.model, base, cfg, coefs=coefs, lora=lora, means=means,
-                             teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype,
-                             teacher_model=None if tmodel is target else tmodel.model)
-    objective.doc_conts = conts
-    objective.doc_masks = split_masks
-    if cfg.cw_eps is not None:  # context-weighted KL: the chat header the no-context teacher pass keeps
-        from .chat import for_tokenizer, head_ids  # the family's user header (Qwen3: '<|im_start|>user\n', as before)
-
-        objective.cw_header = head_ids(for_tokenizer(tok.tokenizer), tok.tokenizer)
-        print(f"distill {prefill}->{decode}: CONTEXT-WEIGHTED KL eps={cfg.cw_eps} (header {objective.cw_header}); "
-              "held-out checks use the same weights", flush=True)
-    if cfg.pair_shuffle == "cross_doc":  # null-map control: mismatched (source doc, target doc) pairs, per block
-        partner = {}
-        for lo, hi in ((0, n_train), (n_train, len(all_docs))):
-            if hi - lo:
-                for j, pj in enumerate(pair_partner(hi - lo)):
-                    partner[lo + j] = all_docs[lo + pj]
-        if any(len(partner[i]) < len(all_docs[i]) for i in partner):
-            raise ValueError("pair_shuffle: a partner doc is shorter than its doc (needs equal-length docs)")
-        objective.src_partner = partner
-        print(f"distill {prefill}->{decode}: pair_shuffle=cross_doc (null-map control): source prefixes from the "
-              f"partner doc (i+1 mod n) within the {n_train} train / {len(all_docs) - n_train} held-out docs", flush=True)
+    objective = build_objective(prefill, decode, data, base, cfg, coefs=coefs, lora=lora, means=means,
+                                teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype)
     terms_log = objective.terms_log
     _doc_kl = objective.loss
-    objective.src_cache_ids = set(range(n_train, len(all_docs)))  # held-out docs (KVT_HELDOUT_SRC_CACHE_GB)
     import os as _os
 
-    train_batch = max(1, int(_os.environ.get("KVT_DISTILL_BATCH", "1")))  # docs per training forward (<= eff_batch)
-    eval_batch = max(1, int(_os.environ.get("KVT_DISTILL_EVAL_BATCH", str(train_batch))))  # docs per held-out forward
-    if teacher is None and not per_layer and cfg.steps * cfg.eff_batch <= n_train:
-        objective.memo_ids = set(range(n_train, len(all_docs)))  # one pass: a training doc is never revisited
-    if len({len(d) for d in all_docs}) == 1:  # equal-length docs: token ids uploaded once (no per-doc copy)
-        objective.doc_rows = torch.tensor(all_docs, dtype=torch.long, device=objective.tgt_dev)
-    if teacher is None and not per_layer and objective.teacher_memo_budget > 0 and len(heldout_docs) > 0:
-        # held-out teachers from the shared store (kvt/teachercache.py; the identical forward HeteroFold's early
-        # stopping uses, so the pair's two methods compute it once): pre-fills the in-run memo, exact
-        from .teachercache import teachers as _shared_teachers
-
-        if conts is None:
-            for j, t_logits in enumerate(_shared_teachers(tmodel.model, teacher_name, list(heldout_docs), cont_len)):
-                if not objective.memo_put(n_train + j, t_logits):
-                    break
-        else:  # natural: each held-out doc its own supervised length (stored per doc), until the memo is full
-            for j, d in enumerate(heldout_docs):
-                if not objective.memo_put(n_train + j, _shared_teachers(tmodel.model, teacher_name, [d],
-                                                                        conts[n_train + j])[0]):
-                    break
+    train_batch, eval_batch = distill_batches()
+    prefill_heldout_teachers(objective, data, cfg, teacher, plc)
 
     z_last: dict[str, Any] = {}  # mlp adapter: z statistics of the latest held-out check
 
@@ -1561,18 +1694,7 @@ def distill_artifact(
                 objective.z_stats = None
 
     def _heldout_kl_inner() -> float:
-        with torch.no_grad():  # one host sync per check (.tolist() == float() of each element)
-            if eval_batch <= 1:
-                kls = [_doc_kl(all_docs[n_train + j], n_train + j, pure_kl=True) for j in range(len(heldout_docs))]
-            else:  # KVT_DISTILL_EVAL_BATCH held-out docs per forward
-                order = sorted(range(n_train, len(all_docs)),  # equal-length (and equal-split) chunks
-                               key=lambda i: (len(all_docs[i]), objective.cont_of(i)))
-                got = {}
-                for c0 in range(0, len(order), eval_batch):
-                    ids = order[c0:c0 + eval_batch]
-                    got.update(zip(ids, objective.loss_many([all_docs[i] for i in ids], ids, pure_kl=True)))
-                kls = [got[i] for i in range(n_train, len(all_docs))]  # held-out order (float sum order unchanged)
-            vals = torch.stack([v.reshape(()) for v in kls]).tolist()
+        vals = heldout_kls(objective, all_docs, n_train, eval_batch)  # (shared with tools/heldout_kl.py)
         if "layer" in terms_log:
             terms_log["layer"] /= len(heldout_docs)
         return sum(vals) / len(vals)
@@ -1725,7 +1847,7 @@ def distill_artifact(
 
     for h in hooks:
         h.remove()
-    del source, target, tmodel
+    del source, target, tmodel, data
     empty_cuda()
 
     meta = dict(base.metadata)
