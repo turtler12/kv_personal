@@ -6,9 +6,9 @@ pass over the captures (row chunks streamed to the GPU) replaces moving the whol
 big pairs) onto the GPU or fitting on the CPU for hours. Per cache kind (K or V) one :class:`MomentAccumulator`
 holds, in float64 on its device:
 
-* the FULL source Gram over all source layers ``[p, p]`` (p = source layers x kv heads x head_dim),
-* the cross moments with every target layer ``[p, q]`` (q = target layers x kv heads x head_dim),
-* the block-diagonal target moments ``[target layers, b, b]`` (b = kv heads x head_dim; one joint all-head block per
+* the FULL source Gram over all source layers ``[p, p]`` (p = source layers x source kv heads x head_dim),
+* the cross moments with every target layer ``[p, q]`` (q = target layers x target kv heads x head_dim),
+* the block-diagonal target moments ``[target layers, b, b]`` (b = target kv heads x head_dim; one joint all-head block per
   target layer -- all Recolor and the per-head scorer need),
 * the feature sums and the row count N,
 
@@ -53,17 +53,21 @@ class Moments:
 class MomentAccumulator:
     """float64 sufficient statistics of one cache kind over paired source/target rows (see the module docstring).
 
-    ``update(src_chunk, tgt_chunk)`` takes row chunks shaped ``[source layers, kv heads, rows, head_dim]`` and
-    ``[target layers, kv heads, rows, head_dim]`` (any float dtype; moved to the accumulator's device)."""
+    ``update(src_chunk, tgt_chunk)`` takes row chunks shaped ``[source layers, source kv heads, rows, head_dim]`` and
+    ``[target layers, target kv heads, rows, head_dim]`` (any float dtype; moved to the accumulator's device).
+    ``kv_heads`` = both sides' KV head count (every Qwen3 pair); ``source_kv_heads`` / ``target_kv_heads`` when they
+    differ (e.g. ERNIE 2 -> 4)."""
 
-    def __init__(self, *, source_layers: int, target_layers: int, kv_heads: int, source_dim: int, target_dim: int,
-                 device: Any) -> None:
+    def __init__(self, *, source_layers: int, target_layers: int, source_dim: int, target_dim: int, device: Any,
+                 kv_heads: int | None = None, source_kv_heads: int | None = None,
+                 target_kv_heads: int | None = None) -> None:
         import torch
 
         self.source_layers, self.target_layers = int(source_layers), int(target_layers)
-        self.kv_heads, self.source_dim, self.target_dim = int(kv_heads), int(source_dim), int(target_dim)
-        self.src_block = self.kv_heads * self.source_dim  # features per source layer
-        self.tgt_block = self.kv_heads * self.target_dim  # features per target layer
+        self.source_kv_heads, self.target_kv_heads = _kv_heads(kv_heads, source_kv_heads, target_kv_heads)
+        self.source_dim, self.target_dim = int(source_dim), int(target_dim)
+        self.src_block = self.source_kv_heads * self.source_dim  # features per source layer
+        self.tgt_block = self.target_kv_heads * self.target_dim  # features per target layer
         self.p = self.source_layers * self.src_block
         self.q = self.target_layers * self.tgt_block
         self.device = torch.device(device)
@@ -82,15 +86,26 @@ class MomentAccumulator:
         """Accumulator for captures shaped ``[layers, batch, kv heads, seq, head_dim]``."""
         if source.ndim != 5 or target.ndim != 5:
             raise ValueError("captures must be [layers, batch, kv heads, seq, head_dim]")
-        if source.shape[1:4] != target.shape[1:4]:
-            raise ValueError("source and target batch, KV-head, and sequence axes must match")
-        return cls(source_layers=source.shape[0], target_layers=target.shape[0], kv_heads=source.shape[2],
-                   source_dim=source.shape[4], target_dim=target.shape[4], device=device)
+        if (source.shape[1], source.shape[3]) != (target.shape[1], target.shape[3]):
+            raise ValueError("source and target batch and sequence axes must match")
+        return cls(source_layers=source.shape[0], target_layers=target.shape[0], source_kv_heads=source.shape[2],
+                   target_kv_heads=target.shape[2], source_dim=source.shape[4], target_dim=target.shape[4],
+                   device=device)
+
+    @property
+    def kv_heads(self) -> int:
+        """The shared KV head count (only defined when source and target have the same number)."""
+        if self.source_kv_heads != self.target_kv_heads:
+            raise ValueError(f"source ({self.source_kv_heads}) and target ({self.target_kv_heads}) KV head counts "
+                             f"differ: use source_kv_heads / target_kv_heads")
+        return self.source_kv_heads
 
     @staticmethod
-    def bytes_for(*, source_layers: int, target_layers: int, kv_heads: int, source_dim: int,
-                  target_dim: int) -> int:
-        p, q, b = source_layers * kv_heads * source_dim, target_layers * kv_heads * target_dim, kv_heads * target_dim
+    def bytes_for(*, source_layers: int, target_layers: int, source_dim: int, target_dim: int,
+                  kv_heads: int | None = None, source_kv_heads: int | None = None,
+                  target_kv_heads: int | None = None) -> int:
+        hs, ht = _kv_heads(kv_heads, source_kv_heads, target_kv_heads)
+        p, q, b = source_layers * hs * source_dim, target_layers * ht * target_dim, ht * target_dim
         return 8 * (p * p + p * q + target_layers * b * b + p + q)
 
     def update(self, src_chunk: Any, tgt_chunk: Any) -> None:
@@ -103,10 +118,10 @@ class MomentAccumulator:
             raise ValueError("source and target chunks must have the same row count")
         if rows == 0:
             return
-        if (tuple(src_chunk.shape[:2]), int(src_chunk.shape[3])) != ((self.source_layers, self.kv_heads),
+        if (tuple(src_chunk.shape[:2]), int(src_chunk.shape[3])) != ((self.source_layers, self.source_kv_heads),
                                                                       self.source_dim):
             raise ValueError(f"source chunk shape {tuple(src_chunk.shape)} does not match the accumulator")
-        if (tuple(tgt_chunk.shape[:2]), int(tgt_chunk.shape[3])) != ((self.target_layers, self.kv_heads),
+        if (tuple(tgt_chunk.shape[:2]), int(tgt_chunk.shape[3])) != ((self.target_layers, self.target_kv_heads),
                                                                       self.target_dim):
             raise ValueError(f"target chunk shape {tuple(tgt_chunk.shape)} does not match the accumulator")
         src = src_chunk.to(device=self.device)
@@ -179,6 +194,9 @@ class MomentAccumulator:
         import torch
 
         self._check()
+        if self.source_kv_heads != self.target_kv_heads:
+            raise ValueError(f"same-head layer scoring pairs source head h with target head h: needs equal KV head "
+                             f"counts, got {self.source_kv_heads} -> {self.target_kv_heads}")
         ls, lt, h, d, dt = self.source_layers, self.target_layers, self.kv_heads, self.source_dim, self.target_dim
         n = float(self.n)
         sx = self.sum_x.view(ls, h, d)
@@ -193,6 +211,17 @@ class MomentAccumulator:
         sxy = sxy - sx.view(1, ls, h, d, 1) * sy.view(lt, 1, h, 1, dt) / n
         syy = torch.diagonal(self.gyy, dim1=1, dim2=2).view(lt, h, dt) - sy * sy / n
         return sxx, sxy, syy, self.n
+
+
+def _kv_heads(kv_heads: int | None, source_kv_heads: int | None, target_kv_heads: int | None) -> tuple[int, int]:
+    """(source, target) KV head counts from either the shared ``kv_heads`` or both explicit counts."""
+    if kv_heads is not None:
+        if source_kv_heads is not None or target_kv_heads is not None:
+            raise ValueError("pass kv_heads OR source_kv_heads/target_kv_heads, not both")
+        return int(kv_heads), int(kv_heads)
+    if source_kv_heads is None or target_kv_heads is None:
+        raise ValueError("kv_heads (shared) or both source_kv_heads and target_kv_heads are required")
+    return int(source_kv_heads), int(target_kv_heads)
 
 
 def accumulate_moments(source: Any, target: Any, *, device: Any, chunk_rows: int = 4096) -> MomentAccumulator:

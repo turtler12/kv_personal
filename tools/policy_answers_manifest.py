@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 def main(argv: list[str] | None = None) -> int:
     from truncate_policy_store import fit_inputs
 
+    from kvt.chat import for_tokenizer
     from kvt.reasoning_corpus import CORPORA, parse_data, selfstudy_rows
     from kvt.registry import load_tokenizer, resolve
 
@@ -92,7 +93,9 @@ def main(argv: list[str] | None = None) -> int:
            "cap": cap, "cap_note": "continuation cap incl. the chat tail; per-file cont_len = cap - len(tail)",
            "prompt_cap": d.distill_seq_len - d.continuation_len,
            "thinking_flags_source": "kvt/generic_data.py THINKING", "seed_rule": "item_seed(seed=0, str(fit index))",
-           "sampling": sampling, "store_files": files, "git_commit": commit, "gpu": gpu,
+           "sampling": sampling, "chat_family": for_tokenizer(tok).family,
+           # False (ERNIE-4.5): no thinking mode -- both thinking groups are the plain turn, non-thinking sampling
+           "thinking_toggle": for_tokenizer(tok).supports_thinking, "store_files": files, "git_commit": commit, "gpu": gpu,
            "created_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "truncated_from": a.truncated_from, "note": a.note, "generator": "kvt.distill.mixed_thinking_turns / policy_continuations",
            "reproducibility": "GPU sampling is not bitwise reproducible; same streams / distribution"}

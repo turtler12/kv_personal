@@ -277,8 +277,10 @@ def run_timing(
 
 
 def model_size(name: str) -> float:
-    """Parameter count in billions from a registry short name ("1.7B" -> 1.7)."""
-    return float(name.rstrip("Bb"))
+    """Parameter count in billions from a registry short name ("1.7B" -> 1.7, "ernie-21B" -> 21)."""
+    from .registry import model_size_b
+
+    return model_size_b(name)
 
 
 def summarize(ph: _Phases, items: list[dict[str, Any]], a: str, b: str, pair: str) -> dict[str, Any]:

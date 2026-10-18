@@ -27,6 +27,7 @@ from pathlib import Path
 from dataclasses import replace
 
 from .runconfig import BaseFit, CalibStage, DistillStage, RunConfig
+from .registry import split_pair
 
 GENERIC_BASE = BaseFit(corpus="fineweb", n_train=200, n_select=32, context_len=32768, stride=16, draw_len=0,
                        scan_limit=160000, extra_pool="rows250k-2250k", reseed=0, chat_wrap=False, dedupe=False)
@@ -147,7 +148,7 @@ def generic_jobs(pairs: list[str], *, on_examples: int = 100, timeout_fit: int =
     rcs = generic_configs()
     out = []
     for pair in pairs:
-        a, b = pair.split("-")
+        a, b = split_pair(pair)
         cap = [f"cap_{m}__generic__{pair}" for m in ("A", "B")]
         cfg_ridge = f"{REPO}/sweeps/1013_generic_ridge.json"
         for m, model in zip(("A", "B"), (a, b)):
@@ -268,7 +269,7 @@ def gen_eval_jobs(benches: list[str], pairs: list[str], *, generic: tuple[str, .
     python -m kvt.gen_deveval score)."""
     out = []
     for pair in pairs:
-        a, b = pair.split("-")
+        a, b = split_pair(pair)
         for bench in benches:
             for arm in ("A", "B", "Bq"):
                 out.append(f"gen_{arm}__{bench}__{pair}\t{timeout_eval}\t{gen_eval_cmd(bench, a, b, f'--arms {arm}')}")

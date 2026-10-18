@@ -783,6 +783,7 @@ def calibrate_artifact(
         v_cap: dict[int, list[Any]] = {li: [] for li in group}
         o_cap: dict[int, list[Any]] = {li: [] for li in group}
         tgt_rotary = QwenRotaryAdapter(tgt.model)
+        tgt_rotary.require_half_split("HeteroFold attention calibration")
         for doc in all_docs:
             tokens = torch.tensor([doc], device=tgt_dev, dtype=torch.long)
             q_tail, k_full, v_full, o_tail = _native_attention_capture(tgt.model, tokens, tail, layer_ids=group)

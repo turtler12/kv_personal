@@ -25,6 +25,15 @@ of the row's tokens; ``looped`` = True, scored wrong). Loops are a diagnostic of
 training signal. Rows written by this generator carry ``"sampler": "continuous-v1"``; rows without it come from the
 former static-batch sampler (batch-offset RNG) and are kept as they are -- a run only ADDS the missing items.
 
+Model families (1018, kvt.chat): the markup is the ChatFormat of the generating model's tokenizer -- Qwen3 (the literals
+above, unchanged) or ERNIE 4.5 (``<|begin_of_sentence|>User: {context}\n\n{question}\nAssistant: ``, stop at
+<|end_of_sentence|> / </s>). ERNIE has NO thinking toggle: a thinking-on bench is served the plain turn (the same prompt as
+thinking-off), its whole generation is the answer (final_part / think_answer), and its rows have ``think_closed`` False /
+``think_tokens`` 0; sampling stays the bench's (SAMPLING / SAMPLING_NOTHINK) so a bench samples alike in every family.
+A non-Qwen run's settings carry ``"chat": <family>`` (Qwen3 keys unchanged); read_results / the scorers read it from the
+result header. The prefill and decode models of a run must share one family and one vocabulary (asserted). Models
+that cannot be compiled fullgraph (MoE: data-dependent expert routing, e.g. ERNIE-4.5-21B-A3B) decode eagerly.
+
 Results (one JSON line per item, resumable): ``$KVT_ROOT/reason/<bench>/<A>-to-<B>/<arm>-<settings hash>.jsonl``
 with the full generated text, the extracted answer, correctness, generated / thinking token counts.
 
@@ -45,8 +54,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-HEAD = "<|im_start|>user\n"
-TAIL = "<|im_end|>\n<|im_start|>assistant\n"
+from .chat import FORMATS, QWEN3, ChatFormat, for_name, for_tokenizer
+
+HEAD = QWEN3.head  # Qwen3 literals, kept for importers (kvt.taskdata, ...); per-family markup: kvt.chat
+TAIL = QWEN3.tail
 SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20}
 SAMPLING_NOTHINK = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen3's recommended non-thinking settings
 REASON_VERSION = "v1"
@@ -86,19 +97,31 @@ def register(bench: ReasonBench) -> ReasonBench:
 
 # ---- answer extraction helpers ----
 
-def final_part(text: str) -> str:
-    """The text after the LAST </think> (the visible answer); the whole text if thinking never closed."""
-    i = text.rfind("</think>")
-    out = text[i + len("</think>"):] if i >= 0 else text
-    for special in ("<|im_end|>", "<|endoftext|>"):  # stored text keeps the stop token; never part of the answer
-        out = out.replace(special, "")
-    return out
+def final_part(text: str, chat: ChatFormat | None = None) -> str:
+    """The text after the LAST </think> (the visible answer); the whole text if thinking never closed. ``chat`` = the
+    generating model's format (None = Qwen3); a family without a reasoning block: the whole text. Stop-token strings
+    are removed (stored text keeps the stop token; never part of the answer)."""
+    fmt = chat or QWEN3
+    close = fmt.think_close
+    i = text.rfind(close) if close else -1
+    out = text[i + len(close):] if i >= 0 else text
+    return fmt.strip_stops(out)
 
 
-def think_answer(text: str) -> str | None:
+def think_answer(text: str, chat: ChatFormat | None = None) -> str | None:
     """Thinking-on generation -> the visible answer after the LAST </think> (:func:`final_part`); None when thinking
-    never closed (no answer). The post-think scorers of ``deveval_think`` / ``bcb_think`` read code only from this."""
-    return final_part(text) if "</think>" in text else None
+    never closed (no answer). The post-think scorers of ``deveval_think`` / ``bcb_think`` read code only from this.
+    A family without a reasoning block (ERNIE: served the plain turn): the whole text is the answer."""
+    fmt = chat or QWEN3
+    if fmt.think_close is None:
+        return final_part(text, fmt)
+    return final_part(text, fmt) if fmt.think_close in text else None
+
+
+def chat_of_settings(settings: dict[str, Any] | None) -> ChatFormat:
+    """The chat format a result set was generated with (its settings' ``chat``; absent = Qwen3, every run before
+    2026-10-18)."""
+    return FORMATS[(settings or {}).get("chat", QWEN3.family)]
 
 
 def boxed(text: str) -> str | None:
@@ -138,17 +161,55 @@ def last_number(text: str) -> float | None:
 
 # ---- prompt / ids ----
 
-NO_THINK = "<think>\n\n</think>\n\n"  # Qwen3 chat template with enable_thinking=False appends this to the prompt
+NO_THINK = QWEN3.no_think  # Qwen3 chat template with enable_thinking=False appends this to the prompt
+
+try:
+    from weakref import WeakKeyDictionary
+
+    _TOK_CHAT: Any = WeakKeyDictionary()
+except ImportError:  # pragma: no cover
+    _TOK_CHAT = {}
 
 
-def build_ids(tok: Any, item: ReasonItem, *, with_context: bool = True, thinking: bool = True) -> tuple[list[int], int]:
-    """(token ids, split) -- split = number of leading tokens that belong to the context span (A prefills them)."""
-    # no question (chat_arena: context = the whole user turn) -> the user turn VERBATIM = the exact Qwen3 chat template;
+def chat_format(tok: Any) -> ChatFormat:
+    """The chat format of a tokenizer (kvt.chat.for_tokenizer, memoised per tokenizer: it reads the vocabulary). A
+    stand-in without a vocabulary (unit-test stubs) is Qwen3, the format every such stub imitates."""
+    try:
+        return _TOK_CHAT[tok]
+    except (KeyError, TypeError):
+        pass
+    inner = getattr(tok, "tokenizer", tok)
+    fmt = for_tokenizer(tok) if hasattr(inner, "get_vocab") else QWEN3
+    try:
+        _TOK_CHAT[tok] = fmt
+    except TypeError:  # not weak-referenceable
+        pass
+    return fmt
+
+
+def build_ids(tok: Any, item: ReasonItem, *, with_context: bool = True, thinking: bool = True,
+              chat: ChatFormat | None = None) -> tuple[list[int], int]:
+    """(token ids, split) -- split = number of leading tokens that belong to the context span (A prefills them).
+    Markup = ``chat`` or the tokenizer's family (:func:`chat_format`): head + context + blank line | question + the
+    assistant opening (thinking-off: + the empty think block, for a family that has the toggle)."""
+    fmt = chat or chat_format(tok)
+    # no question (chat_arena: context = the whole user turn) -> the user turn VERBATIM = the exact chat template;
     # otherwise context and question are joined by a blank line
     ctx = (item.context.strip() + "\n\n" if item.question.strip() else item.context) if with_context else ""
-    first = HEAD + ctx
+    first = fmt.head + ctx
+    rest = item.question.strip() + fmt.assistant_open(thinking)
+    if fmt.family != QWEN3.family and first.endswith(" "):
+        # a piece ending in a space (ERNIE's head "User: " when there is no context): SentencePiece glues that space
+        # to the next word ("▁What"), so piecewise ids would differ from the chat template's. Tokenise the turn whole;
+        # the prefix = the tokens of the text before the trailing space (asserted to be a token boundary).
+        # Qwen3 ids are frozen (piecewise, as always).
+        whole = tok.encode(first + rest, add_special_tokens=False)
+        a = tok.encode(first.rstrip(" "), add_special_tokens=False)
+        if whole[:len(a)] != a:
+            raise ValueError(f"build_ids: {first.rstrip(' ')!r} is not a token boundary of the {fmt.family} turn")
+        return whole, len(a)
     a = tok.encode(first, add_special_tokens=False)
-    b = tok.encode(item.question.strip() + TAIL + ("" if thinking else NO_THINK), add_special_tokens=False)
+    b = tok.encode(rest, add_special_tokens=False)
     return a + b, len(a)
 
 
@@ -247,6 +308,13 @@ def _step_fn(model: Any, compiled: bool) -> Any:
     model. Shapes are static (fixed slots, fixed cache length, full-length mask), so it compiles once per shape."""
     if not compiled:
         return model.forward
+    if not getattr(model, "_can_compile_fullgraph", False):
+        # MoE (e.g. ERNIE-4.5-21B-A3B): the expert loop is data-dependent (nonzero / where) -> no fullgraph CUDA graph;
+        # decode eagerly (same tokens, slower). Qwen3 dense models compile as before.
+        if id(model) not in _COMPILED:
+            print(f"[reason] {type(model).__name__} cannot be compiled fullgraph (MoE routing): eager decode", flush=True)
+            _COMPILED[id(model)] = model.forward
+        return _COMPILED[id(model)]
     if id(model) not in _COMPILED:
         import torch
         import torch._dynamo
@@ -256,6 +324,18 @@ def _step_fn(model: Any, compiled: bool) -> Any:
         torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, 64)
         _COMPILED[id(model)] = torch.compile(model.forward, mode="reduce-overhead", fullgraph=True)
     return _COMPILED[id(model)]
+
+
+def _check_prefix_geometry(config: Any, c: Any, n_layers: int) -> None:
+    """A prefix cache (native, or bridged from another model) must have the GENERATING model's geometry: one entry per
+    layer, its KV heads and head dim (the StaticCache ring is sized from it; a bridge that kept the source's heads
+    would otherwise fail deep inside attention, or silently misalign a layer count via zip)."""
+    heads = getattr(config, "num_key_value_heads", None) or config.num_attention_heads
+    dim = getattr(config, "head_dim", None) or config.hidden_size // config.num_attention_heads
+    got = (len(c), int(c[0][0].shape[1]), int(c[0][0].shape[3]))
+    if got != (n_layers, heads, dim):
+        raise ValueError(f"prefix cache geometry (layers, kv heads, head dim) = {got}, generating model expects "
+                         f"{(n_layers, heads, dim)}")
 
 
 @dataclass
@@ -333,6 +413,7 @@ def generate(model: Any, jobs: Any, *, slots: int, cache_len: int, stop_ids: set
             if n != job.length:
                 raise ValueError(f"job {job.key}: prefix cache has {n} positions, expected {job.length}")
             if not cache.layers[0].is_initialized:
+                _check_prefix_geometry(model.config, c, len(cache.layers))
                 for layer in cache.layers:
                     k0 = c[0][0]
                     layer.lazy_initialization(torch.empty((slots, k0.shape[1], 0, k0.shape[3]), dtype=k0.dtype,
@@ -433,6 +514,10 @@ def native_results_path(bench: str, model: str, nsettings: dict[str, Any]) -> Pa
 # n=100 and n=500 runs.
 MODEL_BYTES = {"0.6B": 1.5e9, "1.7B": 4.1e9, "4B": 8.1e9, "8B": 16.4e9, "14B": 29.6e9, "32B": 65.6e9}
 KV_BYTES_PER_TOKEN = {"0.6B": 114688, "1.7B": 114688, "4B": 147456, "8B": 147456, "14B": 163840, "32B": 262144}
+# ERNIE 4.5 (pinned configs, 1018): 0.3B = 0.36e9 params (tied embeddings) x 2 B; 21B-A3B = every expert resident, MTP
+# block not loaded (index total 43.9e9 incl. MTP); KV = 2 x layers x kv heads x head dim x 2 B: 18 x 2 x 128, 28 x 4 x 128
+MODEL_BYTES.update({"ernie-0.3B": 0.72e9, "ernie-21B": 43.6e9})
+KV_BYTES_PER_TOKEN.update({"ernie-0.3B": 18432, "ernie-21B": 57344})
 AUTO_BATCH_MAX = 32
 from .registry import DUAL as _DUAL  # noqa: E402
 
@@ -476,14 +561,17 @@ def read_results(path: Path, bench: ReasonBench | None = None, items: dict[str, 
     if not path.exists():
         return {}
     out = {}
+    chat = QWEN3
     for line in path.read_text().splitlines():
         r = json.loads(line)
+        if "settings" in r and "id" not in r:  # the header: the chat format the rows were generated with
+            chat = chat_of_settings(r["settings"])
         if "id" in r:
             if bench is not None and items is not None and r["id"] in items:
-                pred = bench.extract(final_part(r["text"])) if r["finished"] else None
+                pred = bench.extract(final_part(r["text"], chat)) if r["finished"] else None
                 r = {**r, "pred": pred, "correct": bool(r["finished"] and bench.check(pred, items[r["id"]]))}
                 if bench.score is not None:
-                    r["score"] = float(bench.score(final_part(r["text"]), items[r["id"]]))
+                    r["score"] = float(bench.score(final_part(r["text"], chat), items[r["id"]]))
             r["outcome"] = outcome(r)
             r["correct"] = r["outcome"] == "correct"
             out[r["id"]] = r
@@ -549,6 +637,30 @@ def _by_document(prepared: list[tuple]) -> list[tuple]:
     for _it, ids, split in prepared:
         first.setdefault(tuple(ids[:split]), len(first))
     return sorted(prepared, key=lambda x: first[tuple(x[1][:x[2]])])
+
+
+def run_chat(names: list[str], toks: list[Any] = ()) -> ChatFormat:
+    """The ONE chat format of a run: every model (registry name, "+lora:"/"+sft:" suffixes ignored) and every loaded
+    tokenizer must agree (prefill and decode share the token ids, so they must share the markup). Names / stub
+    tokenizers the chat registry does not know are skipped; nothing known -> Qwen3 (every run before 2026-10-18)."""
+    fams: dict[str, str] = {}
+    for n in names:
+        try:
+            fams[n] = for_name(n.split("+")[0]).family
+        except (KeyError, ValueError):
+            pass
+    for i, t in enumerate(toks):
+        if hasattr(getattr(t, "tokenizer", t), "get_vocab"):
+            fams[f"tokenizer {i}"] = chat_format(t).family
+    if len(set(fams.values())) > 1:
+        raise SystemExit(f"models of one run must share a chat family: {fams}")
+    return FORMATS[next(iter(fams.values()))] if fams else QWEN3
+
+
+def _same_vocab(t1: Any, t2: Any) -> bool:
+    """Two tokenizers map text to the same ids (stubs without a vocabulary: assumed)."""
+    g1, g2 = (getattr(getattr(t, "tokenizer", t), "get_vocab", None) for t in (t1, t2))
+    return g1 is None or g2 is None or t1 is t2 or g1() == g2()
 
 
 def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples: int, batch: int | str,
@@ -620,8 +732,18 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 raise SystemExit(f"{arm}: fine-tuned from {srec['base']}, not --prefill {prefill}")
             gen_name, sft_digest = f"{prefill}+sft:{arm[len('A@sft:'):]}", srec["digest"]
         native = arm in NATIVE_ARMS
+        tok_only = load_tokenizer(gen_name.split("+")[0])
+        if cfg:  # the source prefills the generating model's token ids: one vocabulary, one markup
+            src_tok = load_tokenizer(prefill.split("+")[0])
+            if not _same_vocab(tok_only, src_tok):
+                raise SystemExit(f"{arm}: {prefill} and {decode} tokenizers differ; kvt.reason needs one vocabulary")
+            chat = run_chat([prefill, decode], [tok_only, src_tok])
+        else:
+            chat = run_chat([gen_name], [tok_only])
         settings = {"bench": bench_name, "arm": arm, "version": REASON_VERSION, "sampling": SAMPLING, "seed": seed,
                     "max_new": max_new}
+        if chat is not QWEN3:  # non-Qwen family (1018): its own key; Qwen3 keys unchanged
+            settings["chat"] = chat.family
         if sft_digest is not None:  # results of a fine-tuned checkpoint are keyed by its weights' digest
             settings["sft_digest"] = sft_digest
         if not bench.thinking:
@@ -664,9 +786,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             _COMPILED.pop(id(models.pop(name)[0]), None)  # the compiled forward would keep the model alive
         torch.cuda.empty_cache()
 
-        tok_only = load_tokenizer(gen_name.split("+")[0])
         with_ctx = arm not in ("Bq", "Aq")
-        pad_all = max(len(build_ids(tok_only, it, with_context=with_ctx, thinking=bench.thinking)[0])
+        pad_all = max(len(build_ids(tok_only, it, with_context=with_ctx, thinking=bench.thinking, chat=chat)[0])
                       for it in all_items)
 
         def batch_for(mx: int) -> int:
@@ -723,9 +844,11 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             if not path.exists():
                 path.write_text(json.dumps({"settings": key, "batch": nb, "sampler": SAMPLER}) + "\n")
             gm, tok, _ = model(gen_name)
-            stop = {tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")}
+            if run_chat([gen_name], [tok]) is not chat:
+                raise SystemExit(f"{gen_name}: loaded tokenizer is not the {chat.family} format of this run")
+            stop = chat.stop_ids(tok)  # Qwen3: {<|im_end|>, <|endoftext|>} (its eos is <|im_end|>)
             prepared = _by_document([(it, *((lambda ids_, sp_: (ids_, len(ids_) - 1 if full_split else sp_))(
-                *build_ids(tok, it, with_context=with_ctx, thinking=bench.thinking)))) for it in todo])
+                *build_ids(tok, it, with_context=with_ctx, thinking=bench.thinking, chat=chat)))) for it in todo])
             pending: list[dict] = []
             last = [time.time()]
 
@@ -741,14 +864,15 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             def done(job: GenJob, g: list[int], fin: bool) -> None:
                 it, ids, split = job.key
                 text = tok.decode(g, skip_special_tokens=False)
-                pred = bench.extract(final_part(text)) if fin else None
-                think = text.find("</think>")
+                pred = bench.extract(final_part(text, chat)) if fin else None
+                think = text.find(chat.think_close) if chat.think_close else -1
                 row = {"id": it.id, "arm": arm, "pred": pred, "gold": it.answer,
                        "correct": bool(fin and bench.check(pred, it)), "finished": fin,
-                       "score": (float(bench.score(final_part(text), it)) if bench.score is not None else None),
+                       "score": (float(bench.score(final_part(text, chat), it)) if bench.score is not None else None),
                        "looped": (not fin) and is_looping(g),
                        "gen_tokens": len(g), "think_closed": think >= 0,
-                       "think_tokens": len(tok.encode(text[:think], add_special_tokens=False)) if think >= 0 else len(g),
+                       "think_tokens": (len(tok.encode(text[:think], add_special_tokens=False)) if think >= 0
+                                        else len(g) if chat.think_close else 0),
                        "prompt_tokens": len(ids), "context_tokens": split if with_ctx else 0,
                        "text": text, "sampler": SAMPLER}
                 if "retry_of_max_new" in key:
@@ -804,7 +928,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             summary[arm] = _print_rows(bench, bench_name, arm, rows, f" [after retry, max_new {max_new}]")
         for r in rows[:show]:  # eyeball the outputs (sanity check)
             print(f"  --- {r['id']} gold={r['gold']!r} pred={r['pred']!r} correct={r['correct']} "
-                  f"gen={r['gen_tokens']}\n  {final_part(r['text'])[-400:]!r}", flush=True)
+                  f"gen={r['gen_tokens']}\n  {final_part(r['text'], chat)[-400:]!r}", flush=True)
     return summary
 
 

@@ -192,8 +192,9 @@ def acc_from_state(st: dict[str, Any], device: Any) -> Any:
 
     acc = MomentAccumulator.__new__(MomentAccumulator)  # no zero-allocation: the state tensors are moved in
     acc.source_layers, acc.target_layers = int(st["source_layers"]), int(st["target_layers"])
-    acc.kv_heads, acc.source_dim, acc.target_dim = int(st["kv_heads"]), int(st["source_dim"]), int(st["target_dim"])
-    acc.src_block, acc.tgt_block = acc.kv_heads * acc.source_dim, acc.kv_heads * acc.target_dim
+    acc.source_kv_heads = acc.target_kv_heads = int(st["kv_heads"])  # (kv_heads is a read-only property)
+    acc.source_dim, acc.target_dim = int(st["source_dim"]), int(st["target_dim"])
+    acc.src_block, acc.tgt_block = acc.source_kv_heads * acc.source_dim, acc.target_kv_heads * acc.target_dim
     acc.p, acc.q = acc.source_layers * acc.src_block, acc.target_layers * acc.tgt_block
     import torch
 

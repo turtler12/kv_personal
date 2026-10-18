@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from .runconfig import BaseFit, RunConfig, register, registry_root
+from .registry import split_pair
 
 NEEDLE_SCREEN = ["needle2s_1k", "needle2s_8k", "needle2s_16k", "needle2s_32k"]
 NEEDLE_CONFIRM = ["needle2c_1k", "needle2c_2k", "needle2c_4k", "needle2c_8k", "needle2c_16k", "needle2c_32k"]
@@ -187,7 +188,7 @@ class Sweep:
         self.check()
         out = []
         for pair in pairs:
-            a, b = pair.split("-")
+            a, b = split_pair(pair)
             existing = _live_records(a, b)
             v1_presets = _v1_presets(a, b)
             for rc in self.points():
@@ -261,7 +262,8 @@ def _v1_presets(prefill: str, decode: str) -> set[str]:
 
 
 # bf16 weight bytes of the receivers (= kvt.reason.MODEL_BYTES; duplicated so this module stays torch-free)
-_DECODE_BYTES = {"0.6B": 1.5e9, "1.7B": 4.1e9, "4B": 8.1e9, "8B": 16.4e9, "14B": 29.6e9, "32B": 65.6e9}
+_DECODE_BYTES = {"0.6B": 1.5e9, "1.7B": 4.1e9, "4B": 8.1e9, "8B": 16.4e9, "14B": 29.6e9, "32B": 65.6e9,
+                 "ernie-0.3B": 0.72e9, "ernie-21B": 43.6e9}  # ERNIE: from the configs (0.3B tied embeddings; 21B MoE)
 
 
 def fit_timeout(rc: RunConfig, decode: str | None = None) -> int:

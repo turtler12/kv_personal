@@ -42,7 +42,39 @@ _STRIDE = 4
 _STANDARDIZE = False
 
 
+def _chat_family(tokenizer: Any) -> Any:
+    """The tokenizer's chat format (kvt.chat) when it is NOT Qwen3, else None (None = the historical Qwen3 path: the
+    benchmark rows carry Qwen3 markup, tokenised as they are). Tokenizers of no known family also get None."""
+    from .chat import QWEN3, for_tokenizer
+
+    try:
+        fmt = for_tokenizer(tokenizer)
+    except KeyError:
+        return None
+    return None if fmt is QWEN3 else fmt
+
+
+def _family_chat_ids(tokenizer: Any, fmt: Any, text: str) -> list[int] | None:
+    """Ids of a text that ends with the Qwen3 assistant header (chat option format, kvt.benchmarks.spec CHAT_CLOSE)
+    in the family ``fmt``'s markup, tokenised piecewise: [user part] + [assistant header] (kvt.chat.rewrap_qwen_chat;
+    the header is the family's thinking-off turn opening, as CHAT_CLOSE is Qwen3's). None: not a chat text."""
+    from .benchmarks.spec import CHAT_CLOSE
+    from .chat import rewrap_qwen_chat
+
+    if not text.endswith(CHAT_CLOSE):
+        if any(m in text for m in ("<|im_start|>", "<|im_end|>")):
+            raise ValueError(f"{fmt.family} tokenizer: text carries Qwen3 chat markup that kvt cannot re-wrap")
+        return None
+    user, close = rewrap_qwen_chat(text, fmt, close=CHAT_CLOSE)
+    return tokenizer.encode(user, add_special_tokens=False) + tokenizer.encode(close, add_special_tokens=False)
+
+
 def _encode(tokenizer: Any, text: str) -> list[int]:
+    fmt = _chat_family(tokenizer)
+    if fmt is not None:  # non-Qwen family: chat-format prompts re-wrapped (letters / text prompts carry no markup)
+        ids = _family_chat_ids(tokenizer, fmt, text)
+        if ids is not None:
+            return ids
     ids = tokenizer.encode(text, add_special_tokens=False)
     if len(ids) < 2:
         ids = tokenizer.encode("Question: " + text, add_special_tokens=False)
@@ -124,6 +156,21 @@ def _timed(clock: Any, lat: dict[str, float] | None, phase: str, fn: Any) -> Any
 
 
 def _split_tokens(tokenizer: Any, row: BenchmarkRow) -> tuple[list[int], list[int]]:
+    """(context ids, tail ids) of a split row; every arm (native and transfer) tokenises the row through here, so the
+    native sequence is exactly context ids + tail ids. A non-Qwen chat family (kvt.chat) re-wraps chat-format rows:
+    context = the family head + the document part, tail = [question part] + [the family's assistant header]."""
+    fmt = _chat_family(tokenizer)
+    if fmt is not None:
+        from .chat import rewrap_qwen_prompt  # strips QWEN3.head == spec.CHAT_OPEN (tests/kvt/test_chat_family.py)
+
+        tail_ids = _family_chat_ids(tokenizer, fmt, row.tail)
+        if tail_ids is not None:
+            ctx_ids = tokenizer.encode(rewrap_qwen_prompt(row.context, fmt), add_special_tokens=False)
+            if not ctx_ids or not tail_ids:
+                raise ValueError(f"split row {row.exact_id} has empty context or tail after tokenization")
+            return ctx_ids, tail_ids
+        if any(m in row.context for m in ("<|im_start|>", "<|im_end|>")):
+            raise ValueError(f"{fmt.family} tokenizer: split row {row.exact_id} context carries Qwen3 chat markup")
     ctx_ids = tokenizer.encode(row.context, add_special_tokens=False)
     tail_ids = tokenizer.encode(row.tail, add_special_tokens=False)
     if not ctx_ids or not tail_ids:
@@ -133,8 +180,16 @@ def _split_tokens(tokenizer: Any, row: BenchmarkRow) -> tuple[list[int], list[in
 
 def _user_turn_end(tokenizer: Any, ids: list[int]) -> int | None:
     """Index of the chat end-of-user-turn token (<|im_end|>) in `ids`, else None. In chat format
-    the assistant turn (header + prefill + answer) belongs to model B: A->B hands off there."""
+    the assistant turn (header + prefill + answer) belongs to model B: A->B hands off there.
 
+    A non-Qwen family (kvt.chat; ERNIE-4.5 ends the user turn with ``\\nAssistant: ``, no single special token):
+    chat ids are built piecewise (_family_chat_ids: [user part] + [assistant header]), so the hand-off is where the
+    header's ids start when `ids` ends with them, else None."""
+
+    fmt = _chat_family(tokenizer)
+    if fmt is not None:
+        close = tokenizer.encode(fmt.assistant_open(False), add_special_tokens=False)
+        return len(ids) - len(close) if len(ids) > len(close) and ids[-len(close):] == close else None
     convert = getattr(tokenizer, "convert_tokens_to_ids", None)
     eot = convert("<|im_end|>") if convert is not None else None
     return ids.index(eot) if isinstance(eot, int) and eot in ids else None
@@ -239,7 +294,10 @@ def _generate_and_parse(model: Any, tokenizer: Any, row: BenchmarkRow, logits: A
     options = [t for _, t in re.findall(r"\n([A-J])\. (.*)", row.prompt)][-len(letters):]
     stop = {tokenizer.eos_token_id}
     convert = getattr(tokenizer, "convert_tokens_to_ids", None)
-    if convert is not None:
+    fmt = _chat_family(tokenizer)
+    if fmt is not None:  # non-Qwen family: its end-of-turn tokens (kvt.chat; ERNIE <|end_of_sentence|>, </s>)
+        stop |= fmt.stop_ids(tokenizer)
+    elif convert is not None:
         stop.add(convert("<|im_end|>"))
     dynamic = create_dynamic_cache(to_legacy_cache(cache))
     position = int(to_legacy_cache(cache)[0][0].shape[2])

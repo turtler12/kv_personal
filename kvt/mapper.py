@@ -601,8 +601,7 @@ def fit_transfer_map(
         raise ValueError("source key and value cache shapes differ")
     if target_keys.shape != target_values.shape:
         raise ValueError("target key and value cache shapes differ")
-    if source_keys.shape[1:4] != target_keys.shape[1:4]:
-        raise ValueError("source and target batch, head, and token axes must match")
+    _check_pair_axes(source_keys, target_keys)
     if k <= 0 or k > source_keys.shape[0]:
         raise ValueError("k must be between one and the source layer count")
 
@@ -658,6 +657,16 @@ def fit_transfer_map(
             "standardize": str(standardize).lower(),
         },
     )
+
+
+def _check_pair_axes(source_keys: Any, target_keys: Any) -> None:
+    """Paired captures ``[layers, batch, heads, seq, head_dim]``: batch and token axes must match; KV head counts may
+    differ (e.g. ERNIE 2 -> 4); head_dim must be equal (the artifact's single ``head_dim``)."""
+    from .arch import check_same_head_dim
+
+    if (source_keys.shape[1], source_keys.shape[3]) != (target_keys.shape[1], target_keys.shape[3]):
+        raise ValueError("source and target batch and token axes must match")
+    check_same_head_dim(source_keys.shape[4], target_keys.shape[4], where="paired captures")
 
 
 def layer_alignment_neighborhood(
@@ -726,8 +735,7 @@ def fit_heterofold_map(
             raise ValueError(f"{name} must be [layers, batch, heads, sequence, dim]")
         if not _all_finite_chunked(tensor):
             raise ValueError(f"{name} contains non-finite values")
-    if source_keys.shape[1:4] != target_keys.shape[1:4]:
-        raise ValueError("source and target batch, head, and token axes must match")
+    _check_pair_axes(source_keys, target_keys)
 
     n_source = int(source_keys.shape[0])
     n_target = int(target_keys.shape[0])
@@ -823,7 +831,7 @@ def _ridge_layer_maps_from_moments(
             m = acc.blocks(selected, target_layer, center=center)
             fitted = ridge_from_moments(m.xx, m.xy, m.x_mean, m.y_mean, m.n, regularization=ridge_lambda,
                                         solve_dtype=solve_dtype, standardize=standardize, center=center)
-            maps[kind] = _head_maps_from_ridge(fitted, target_heads=acc.kv_heads, target_dim=acc.target_dim,
+            maps[kind] = _head_maps_from_ridge(fitted, target_heads=acc.target_kv_heads, target_dim=acc.target_dim,
                                                selected_layers=selected, target_layer=target_layer,
                                                kind=cast(CacheKind, kind), ridge_lambda=ridge_lambda)
             del m, fitted
@@ -861,7 +869,7 @@ def fit_transfer_map_from_moments(
         target_model_id=target_model_id,
         target_revision=target_revision,
         layer_maps=tuple(layer_maps),
-        source_kv_heads=int(key_moments.kv_heads),
+        source_kv_heads=int(key_moments.source_kv_heads),
         head_dim=int(key_moments.source_dim),
         metadata={
             "k": str(k),
@@ -912,7 +920,7 @@ def fit_heterofold_map_from_moments(
                 raise ValueError(f"source feature dim {m.xx.shape[0]} must be >= target feature dim {m.yy.shape[0]}")
             fitted = recolor_from_moments(m.x_mean.to(work), m.y_mean.to(work), (m.xx / n).to(work),
                                           (m.yy / n).to(work), (m.xy / n).to(work), jitter=jitter)
-            maps[kind] = _head_maps_from_ridge(fitted, target_heads=acc.kv_heads, target_dim=acc.target_dim,
+            maps[kind] = _head_maps_from_ridge(fitted, target_heads=acc.target_kv_heads, target_dim=acc.target_dim,
                                                selected_layers=selected, target_layer=target_layer,
                                                kind=cast(CacheKind, kind), ridge_lambda=jitter)
             del m, fitted
@@ -924,7 +932,7 @@ def fit_heterofold_map_from_moments(
         target_model_id=target_model_id,
         target_revision=target_revision,
         layer_maps=tuple(layer_maps),
-        source_kv_heads=int(key_moments.kv_heads),
+        source_kv_heads=int(key_moments.source_kv_heads),
         head_dim=int(key_moments.source_dim),
         metadata={
             "fit": "heterofold",

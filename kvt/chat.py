@@ -1,0 +1,198 @@
+"""Chat markup per model family (1018 non-Qwen generic map).
+
+kvt was Qwen3-only: the one-user-turn chat layout was hard-coded as Qwen3 strings in several modules (kvt.reason HEAD /
+TAIL / NO_THINK, kvt.benchmarks.spec CHAT_OPEN / CLOSE, kvt.reasoning_corpus, kvt.distill stop ids, ...). This module is
+the single place that knows each family's markup; every call site asks for the format of ITS tokenizer (or registry
+name) instead of using a literal. The Qwen3 format reproduces the former literals byte for byte, so every Qwen3 token
+sequence (and every Qwen3 result key) is unchanged.
+
+A one-user-turn prompt is always laid out as
+
+    head + <user content> + tail [+ no_think]          (the model then generates its assistant turn)
+
+and is tokenised piecewise exactly as before (kvt.reason: [head + context + blank line] and [question + tail ...]).
+
+Families:
+  qwen3     ``<|im_start|>user\\n`` ... ``<|im_end|>\\n<|im_start|>assistant\\n``; thinking toggle: the thinking-off
+            turn starts after the empty think block ``<think>\\n\\n</think>\\n\\n`` (enable_thinking=False); stop at
+            <|im_end|> / <|endoftext|> (+ the tokenizer's eos).
+  ernie4_5  (baidu/ERNIE-4.5-*-PT chat_template.jinja) ``<|begin_of_sentence|>User: `` ... ``\\nAssistant: ``; NO
+            thinking toggle (``supports_thinking`` False: a thinking-on request is served as the plain turn, the
+            "no-think equivalent"); stop at <|end_of_sentence|> (the template's sep) / </s> (eos).
+
+Call sites (1018): stage-2 prompts (kvt.reasoning_corpus.selfstudy_prompt_ids: the generic-selfstudy rows' stored
+Qwen3 prefix re-wrapped, rewrap_qwen_prompt), policy turns (kvt.distill.mixed_thinking_requests: tails, stop ids; a
+family without a thinking toggle samples every row with kvt.reason.SAMPLING_NOTHINK), the context-weighted KL header
+(kvt.distill, head_ids) and the chat option format of kvt.evaluate_benchmark (rewrap_qwen_chat; the canonical
+``--option-format letters`` prompts carry no chat markup). Qwen3 always takes the historical code path.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True)
+class ChatFormat:
+    family: str
+    head: str  # opens the user turn (includes the conversation-start token, if the family has one)
+    tail: str  # closes the user turn and opens the assistant turn
+    no_think: str  # appended after ``tail`` for a thinking-off turn ("" = the family has no toggle)
+    stop_tokens: tuple[str, ...]  # tokens that end an assistant turn (the tokenizer's eos is always added)
+    supports_thinking: bool
+    think_open: str | None = None  # opening / closing reasoning markers (None = no reasoning block)
+    think_close: str | None = None
+    user_marker: str = ""  # a token unique to the head, used to locate turn boundaries (kvt.evaluate_benchmark)
+    end_of_user: str = ""  # first token of ``tail``'s end-of-user marker when it is a single special token, else ""
+
+    def assistant_open(self, thinking: bool) -> str:
+        """The text after the user content: tail, plus the empty think block for a thinking-off turn (if any)."""
+        return self.tail + ("" if (thinking and self.supports_thinking) else self.no_think)
+
+    def stop_ids(self, tokenizer: Any) -> set[int]:
+        """Token ids that end an assistant turn (+ the tokenizer's eos), as kvt.reason / kvt.distill used them."""
+        ids = {tokenizer.convert_tokens_to_ids(t) for t in self.stop_tokens} | {getattr(tokenizer, "eos_token_id", None)}
+        unk = getattr(tokenizer, "unk_token_id", None)
+        out = {int(i) for i in ids if isinstance(i, int) and i >= 0 and i != unk}
+        if not out:
+            raise ValueError(f"stop_ids: the tokenizer has none of {self.stop_tokens} / an eos token")
+        return out
+
+    def strip_stops(self, text: str) -> str:
+        """``text`` without the stop-token strings (stored generations keep the token that ended them)."""
+        for special in self.stop_tokens:
+            text = text.replace(special, "")
+        return text
+
+
+QWEN3 = ChatFormat(
+    family="qwen3",
+    head="<|im_start|>user\n",
+    tail="<|im_end|>\n<|im_start|>assistant\n",
+    no_think="<think>\n\n</think>\n\n",
+    stop_tokens=("<|im_end|>", "<|endoftext|>"),
+    supports_thinking=True,
+    think_open="<think>",
+    think_close="</think>",
+    user_marker="<|im_start|>",
+    end_of_user="<|im_end|>",
+)
+
+ERNIE4_5 = ChatFormat(
+    family="ernie4_5",
+    head="<|begin_of_sentence|>User: ",
+    tail="\nAssistant: ",
+    no_think="",
+    stop_tokens=("<|end_of_sentence|>", "</s>"),
+    supports_thinking=False,
+    user_marker="<|begin_of_sentence|>",
+    end_of_user="",
+)
+
+FORMATS: dict[str, ChatFormat] = {f.family: f for f in (QWEN3, ERNIE4_5)}
+
+# model_type (config.json) -> family
+_MODEL_TYPES = {"qwen3": "qwen3", "qwen3_moe": "qwen3", "ernie4_5": "ernie4_5", "ernie4_5_moe": "ernie4_5"}
+# Hub org/name prefix -> family (registry pins; no config load needed)
+_MODEL_ID_PREFIXES = (("Qwen/Qwen3", "qwen3"), ("baidu/ERNIE-4.5", "ernie4_5"))
+
+
+def family_of_model_id(model_id: str) -> str:
+    for prefix, fam in _MODEL_ID_PREFIXES:
+        if model_id.startswith(prefix):
+            return fam
+    raise KeyError(f"no chat family known for {model_id!r}")
+
+
+def for_name(name: str) -> ChatFormat:
+    """Chat format of a registry model name (``kvt.registry``)."""
+    from .registry import resolve
+
+    return FORMATS[family_of_model_id(resolve(name).model_id)]
+
+
+def for_model_type(model_type: str) -> ChatFormat:
+    return FORMATS[_MODEL_TYPES[model_type]]
+
+
+def _known_token(tok: Any, token: str) -> bool | None:
+    """True / False: the tokenizer has / lacks ``token`` as one id; None: it cannot be asked (a test double)."""
+    convert = getattr(tok, "convert_tokens_to_ids", None)
+    if convert is None:
+        return None
+    try:
+        i = convert(token)
+    except (KeyError, ValueError, TypeError):
+        return None
+    return isinstance(i, int) and i >= 0 and i != getattr(tok, "unk_token_id", None)
+
+
+def for_tokenizer(tokenizer: Any) -> ChatFormat:
+    """Chat format of a loaded tokenizer, read off its special tokens (no name plumbing needed at call sites).
+
+    A Qwen3 tokenizer has ``<|im_start|>``, an ERNIE-4.5 one ``<|begin_of_sentence|>``; a real tokenizer (one with a
+    vocabulary) with neither raises KeyError. Test doubles that expose no vocabulary (the CPU tests' character / tail
+    tokenizers) get the historical Qwen3 layout, which is what every such test was written against."""
+    tok = getattr(tokenizer, "tokenizer", tokenizer)  # kvt wrappers keep the HF tokenizer in .tokenizer
+    if _known_token(tok, "<|im_start|>"):
+        return QWEN3
+    if _known_token(tok, "<|begin_of_sentence|>"):
+        return ERNIE4_5
+    if hasattr(tok, "get_vocab"):
+        raise KeyError(f"no chat family recognised for tokenizer {type(tok).__name__}")
+    return QWEN3
+
+
+# Qwen3 markup that must never reach a non-Qwen model (rewrap_qwen_prompt / rewrap_qwen_chat check for it)
+_QWEN_MARKUP = ("<|im_start|>", "<|im_end|>", "<|endoftext|>", "<think>", "</think>")
+
+
+def _plain_body(body: str, what: str) -> str:
+    bad = [m for m in _QWEN_MARKUP if m in body]
+    if bad:
+        raise ValueError(f"{what}: the user content carries Qwen3 markup {bad}; it cannot be re-wrapped")
+    return body
+
+
+def rewrap_qwen_prompt(prefix: str, fmt: ChatFormat) -> str:
+    """A one-user-turn prompt stored in Qwen3 markup (``QWEN3.head + content``, no tail; e.g. the generic-selfstudy
+    rows' ``prefix``) in ``fmt``'s markup: ``fmt.head + content``. Qwen3: the text itself (the historical path)."""
+    if fmt is QWEN3:
+        return prefix
+    if not prefix.startswith(QWEN3.head):
+        raise ValueError(f"prompt does not start with the Qwen3 user header {QWEN3.head!r}: {prefix[:60]!r}")
+    return fmt.head + _plain_body(prefix[len(QWEN3.head):], "rewrap_qwen_prompt")
+
+
+def head_ids(fmt: ChatFormat, tokenizer: Any) -> list[int]:
+    """The ids of ``fmt.head`` that open EVERY ``head + content`` encoding (the content is tokenised together with
+    the head). Qwen3: encode(head) (its last token, ``\\n``, never merges). ERNIE: ``User: `` ends in a bare ``▁``,
+    which merges with the content's first word, so the stable header is ``<|begin_of_sentence|>User:``."""
+    enc = lambda t: tokenizer.encode(t, add_special_tokens=False)  # noqa: E731
+    ids = enc(fmt.head)
+    if fmt is QWEN3:
+        return ids
+    for probe in ("The", "a", "1", "\n", "Hello world", "(", "Ab"):
+        other = enc(fmt.head + probe)
+        n = 0
+        while n < min(len(ids), len(other)) and ids[n] == other[n]:
+            n += 1
+        ids = ids[:n]
+    return ids
+
+
+def rewrap_qwen_chat(text: str, fmt: ChatFormat, *, close: str) -> tuple[str, str]:
+    """(user part, assistant opening) of a chat text written with the Qwen3 literals (kvt.benchmarks.spec CHAT_OPEN
+    at the start when present, ``close`` = CHAT_CLOSE at the end) in ``fmt``'s markup. The assistant opening is
+    ``fmt.assistant_open(False)`` (thinking off, as CHAT_CLOSE is); a Qwen3 tokenizer never gets here."""
+    if fmt is QWEN3:
+        raise ValueError("rewrap_qwen_chat: Qwen3 keeps the text as it is")
+    if not text.endswith(close):
+        raise ValueError(f"chat text does not end with the Qwen3 assistant header {close!r}")
+    body = text[: -len(close)]
+    if body.startswith(QWEN3.head):
+        body = fmt.head + _plain_body(body[len(QWEN3.head):], "rewrap_qwen_chat")
+    else:
+        _plain_body(body, "rewrap_qwen_chat")
+    return body, fmt.assistant_open(False)

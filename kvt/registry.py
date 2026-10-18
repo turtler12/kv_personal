@@ -1,8 +1,10 @@
-"""Model registry: short names -> pinned Qwen3 checkpoints, plus a loader.
+"""Model registry: short names -> pinned checkpoints, plus a loader.
 
 All same-family Qwen3 dense models share num_key_value_heads=8 and head_dim=128
-(only layer/attention-head counts differ), which is what makes the ridge transfer
-geometry valid across every pair here.
+(only layer/attention-head counts differ). The ERNIE 4.5 pair ("ernie-0.3B" -> "ernie-21B") has 2 -> 4 KV heads
+(head_dim 128 both); kvt maps between any KV head counts at equal head_dim (kvt/arch.py: per-family geometry and
+RoPE convention). Short names are not always "<size>B": parse pairs with :func:`split_pair`, sizes with
+:func:`model_size_b`.
 """
 
 from __future__ import annotations
@@ -50,6 +52,17 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
         "Qwen/Qwen3-32B", "9216db5781bf21249d130ec9da846c4624c16137",
         expected_layers=64, expected_kv_heads=8, expected_head_dim=128,
     ),
+    # 1018 non-Qwen pair (ERNIE 4.5, both native in transformers >= 4.54): interleaved RoPE (kvt/arch.py),
+    # rope_theta 5e5, full attention, vocab 103,424. Source 2 KV heads -> receiver 4 KV heads (head_dim 128 both;
+    # the 21B config has no head_dim: 2560 / 20 heads). The receiver is MoE (64 experts top-6, 3B active).
+    "ernie-0.3B": PinnedCheckpoint(
+        "baidu/ERNIE-4.5-0.3B-PT", "b565cf6caebdb7a1eadf00100857b1ed5e044f12",
+        expected_layers=18, expected_kv_heads=2, expected_head_dim=128, expected_rope_theta=500_000.0,
+    ),
+    "ernie-21B": PinnedCheckpoint(
+        "baidu/ERNIE-4.5-21B-A3B-PT", "87db95487941cb39592ee0abca3b9155a6d19c5c",
+        expected_layers=28, expected_kv_heads=4, expected_head_dim=128, expected_rope_theta=500_000.0,
+    ),
 }
 
 # Calibration corpus the ridge mapper is always trained on.
@@ -85,6 +98,38 @@ WIKITEXT = DatasetPin(
 
 def available() -> list[str]:
     return list(REGISTRY)
+
+
+def model_size_b(name: str) -> float:
+    """Parameter count in billions from a short name: the first "<number>B" in it ("1.7B" -> 1.7, "ernie-21B" -> 21,
+    "8B&1.7B" -> 8); 0.0 when there is none."""
+    import re
+
+    match = re.search(r"([0-9]+(?:\.[0-9]+)?)[Bb]", name)
+    return float(match.group(1)) if match else 0.0
+
+
+def split_pair(pair: str) -> tuple[str, str]:
+    """``"A-B"`` / ``"A->B"`` / ``"A-to-B"`` -> ``(A, B)``. A plain ``"1.7B-8B"`` splits on its single dash (as
+    before); a name containing dashes (``"ernie-0.3B-ernie-21B"``) splits at the unique point where both halves are
+    known model names."""
+    for sep in ("->", "-to-"):
+        if sep in pair:
+            a, b = pair.split(sep, 1)
+            return a, b
+    parts = pair.split("-")
+    if len(parts) == 2:
+        return parts[0], parts[1]
+    known = set(REGISTRY) | set(DUAL)
+
+    def is_model(n: str) -> bool:
+        return n in known or n.split("+lora:", 1)[0] in known
+
+    hits = [("-".join(parts[:i]), "-".join(parts[i:])) for i in range(1, len(parts))]
+    hits = [h for h in hits if is_model(h[0]) and is_model(h[1])]
+    if len(hits) != 1:
+        raise ValueError(f"cannot split model pair {pair!r} into two registered model names")
+    return hits[0]
 
 
 def resolve(name: str) -> PinnedCheckpoint:
@@ -175,7 +220,10 @@ def _offload_device_map(name: str, device: str, budget_gb: float) -> dict[str, s
     spec = resolve(name)
     cfg = AutoConfig.from_pretrained(spec.model_id, revision=spec.revision)
     h, m, layers = cfg.hidden_size, cfg.intermediate_size, cfg.num_hidden_layers
-    q, kv = cfg.num_attention_heads * cfg.head_dim, cfg.num_key_value_heads * cfg.head_dim
+    head_dim = getattr(cfg, "head_dim", None) or h // cfg.num_attention_heads  # ERNIE-4.5-21B: no head_dim
+    q, kv = cfg.num_attention_heads * head_dim, cfg.num_key_value_heads * head_dim
+    if getattr(cfg, "moe_num_experts", None):  # ERNIE MoE: every expert + shared experts per layer (upper bound)
+        m = cfg.moe_intermediate_size * (cfg.moe_num_experts + (getattr(cfg, "moe_num_shared_experts", 0) or 0))
     bytes_per = 2  # bf16
     layer_gb = (2 * h * q + 2 * h * kv + 3 * h * m) * bytes_per / 2**30
     embed_gb = cfg.vocab_size * h * bytes_per / 2**30 * (1 if cfg.tie_word_embeddings else 2)

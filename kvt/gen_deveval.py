@@ -866,7 +866,7 @@ def score_files(paths: list[Path], workers: int = 16, retry_workers: int = 8) ->
     """Score every row of every result file not yet scored (by id + text sha + arm key + scorer version); append to
     ``<result>.scores.jsonl``. Returns {result path: per-file summary}. Thinking-on files (``deveval_think``): the code
     is extracted from the text after </think> only; never closed -> kind ``unparseable`` (``think_closed`` False)."""
-    from .reason import final_part, think_answer
+    from .reason import chat_of_settings, final_part, think_answer
 
     meta = {r["namespace"]: r for r in _data_rows()}
     h, venv = harness_dir(), harness_venv()
@@ -875,6 +875,7 @@ def score_files(paths: list[Path], workers: int = 16, retry_workers: int = 8) ->
     for p in paths:
         akey = arm_key(p)
         think = is_think(p)
+        chat = chat_of_settings(_header(p).get("settings"))  # the generating family's stop strings (Qwen3 if unset)
         have = read_scores(p)
         rows = [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
         rows = [r for r in rows if "id" in r]
@@ -890,7 +891,7 @@ def score_files(paths: list[Path], workers: int = 16, retry_workers: int = 8) ->
             if gk is not None:
                 new_rows[p].append({**base, "kind": gk, "result": None, "pass": False})
                 continue
-            reply = think_answer(r["text"]) if think else final_part(r["text"])
+            reply = think_answer(r["text"], chat) if think else final_part(r["text"], chat)
             if reply is None:  # thinking never closed: no answer
                 new_rows[p].append({**base, "kind": "unparseable", "result": None, "pass": False, "think_closed": False})
                 continue

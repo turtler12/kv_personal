@@ -39,6 +39,7 @@ under ``$KVT_ROOT/reasoning_corpus/`` and reused.
   continuation_source="policy" + continuation_mode="natural" (the decode model writes the responses in-fit) and
   min_response 0. Each row carries a ``thinking`` flag: thinking-off rows are sampled after TAIL + the empty think block
   (kvt.reason.NO_THINK, Qwen3 enable_thinking=False) with the non-thinking sampling (kvt.distill.mixed_thinking_turns).
+  Rows store Qwen3 markup; a non-Qwen tokenizer (kvt.chat family) gets them re-wrapped in its own (selfstudy_prompt_ids).
   The local jsonl (``$KVT_SELFSTUDY_DIR``, default this root) is pinned by its sha256 (``rev``); no DECONTAM_TAG (it is
   decontaminated by its own rules, see kvt.generic_data).
 
@@ -137,6 +138,34 @@ def selfstudy_rows(name: str, n: int, max_prefix: int | None) -> list[dict]:
     if CORPORA[name]["format"] == "localtext" and any(not r["response"] for r in rows):
         raise ValueError(f"{name}: rows without a response")
     return rows
+
+
+def selfstudy_prompt_ids(name: str, n: int, tok: Any, *, max_prefix: int | None
+                         ) -> tuple[list[list[int]], list[int]]:
+    """(prompt ids of the first ``n`` rows, tail ids) of a prompts-only corpus for a NON-Qwen chat family (1018): each
+    row's stored Qwen3 ``prefix`` (``<|im_start|>user\\n`` + context chunk + blank line + instruction) re-wrapped as
+    the family head + the same content (kvt.chat.rewrap_qwen_prompt: checked to carry no other Qwen markup), encoded
+    in one piece exactly like the Qwen path; tail = the family's user-turn close + assistant header (the placeholder
+    span the policy turn replaces).
+
+    Prompt cap: the rows were selected by their Qwen3 token counts (``prefix_tokens``, the corpus build); here the
+    prompts are counted with THIS tokenizer. Rows over ``max_prefix`` are KEPT (never dropped or truncated: the row
+    set, row ids and thinking flags stay those of the shared corpus) and reported -- a natural-mode doc is prompt +
+    tail + turn <= prompt + continuation tokens, so an over-long prompt only lengthens its own doc."""
+    from .chat import QWEN3, for_tokenizer, rewrap_qwen_prompt
+
+    fmt = for_tokenizer(tok)
+    if fmt is QWEN3:
+        raise ValueError("selfstudy_prompt_ids is the non-Qwen path; Qwen3 encodes the stored prefixes as they are")
+    rows = selfstudy_rows(name, n, None)
+    prompts = [tok.encode(rewrap_qwen_prompt(r["prefix"], fmt), add_special_tokens=False) for r in rows]
+    tail = tok.encode(fmt.tail, add_special_tokens=False)
+    lens = [len(p) for p in prompts]
+    over = [i for i, k in enumerate(lens) if max_prefix is not None and k > max_prefix]
+    print(f"[kvt] {name}: {len(rows)} prompts re-wrapped for {fmt.family}: tokens {min(lens)}-{max(lens)} (Qwen3 "
+          f"{min(r['prefix_tokens'] for r in rows)}-{max(r['prefix_tokens'] for r in rows)}); prompt cap "
+          f"{max_prefix}: {len(over)} over it, KEPT (rows {over[:10]}{'...' if len(over) > 10 else ''})", flush=True)
+    return prompts, tail
 
 
 def row_thinking(data: str, *, n_train: int, n_heldout: int) -> tuple[list[bool], list[bool]] | None:
@@ -625,14 +654,25 @@ def distill_docs(data: str, tok: Any, *, n_train: int, n_heldout: int, cont_len:
       tokens, truncated to ``max_len`` -- exactly a FineWeb doc (mapped prefix = all but the last ``cont_len``)."""
     a = build_args(data, cont_len=cont_len, max_len=max_len, mode=mode, layout=layout, draw_len=draw_len,
                    min_response=min_response)
+    from .chat import QWEN3, for_tokenizer
+
+    fmt = for_tokenizer(tok)
     if policy_only(data):  # prompts only: doc = prompt + TAIL (a placeholder span, replaced by the policy turn)
         if layout != "prompt" or mode != "natural" or min_response:
             raise ValueError(f"{data}: a prompts-only corpus needs layout 'prompt', mode 'natural', min_response 0")
+        if fmt is not QWEN3:  # another chat family: the same rows re-wrapped in its markup (selfstudy_prompt_ids)
+            prompts, tail = selfstudy_prompt_ids(a["name"], n_train + n_heldout, tok, max_prefix=a["max_prefix"])
+            docs = [p + tail for p in prompts]
+            conts = [len(tail)] * len(docs)
+            return docs[n_heldout:], docs[:n_heldout], conts[n_heldout:], conts[:n_heldout]
         tail = tok.encode(TAIL, add_special_tokens=False)
         rows = selfstudy_rows(a["name"], n_train + n_heldout, a["max_prefix"])
         docs = [tok.encode(r["prefix"], add_special_tokens=False) + tail for r in rows]
         conts = [len(tail)] * len(docs)
         return docs[n_heldout:], docs[:n_heldout], conts[n_heldout:], conts[:n_heldout]
+    if fmt is not QWEN3:  # these corpora's prompts AND responses are rendered in Qwen3 markup (render / render_messages)
+        raise NotImplementedError(f"{data}: rows are rendered in Qwen3 chat markup; only prompts-only corpora "
+                                  f"(generic-selfstudy*) are re-wrapped for the {fmt.family} chat format")
     rows = build(a["name"], tok, n_train + n_heldout, min_response=a["min_response"], max_prefix=a["max_prefix"],
                  seed=seed, domain=a["domain"], min_total=a["min_total"])
     docs, conts = [], []
@@ -647,6 +687,29 @@ def distill_docs(data: str, tok: Any, *, n_train: int, n_heldout: int, cont_len:
             docs.append(p + c)
             conts.append(len(c))
     return docs[n_heldout:], docs[:n_heldout], conts[n_heldout:], conts[:n_heldout]
+
+
+def prompt_lengths(name: str, tok: Any, *, n: int, max_prefix: int) -> int:
+    """Print the prompt lengths of the first ``n`` rows of a prompts-only corpus as a fit with ``tok`` encodes them
+    (Qwen3: the stored prefix; other families: :func:`selfstudy_prompt_ids`) vs the stored Qwen3 counts."""
+    from .chat import QWEN3, for_tokenizer
+
+    fmt = for_tokenizer(tok)
+    rows = selfstudy_rows(name, n, None)
+    if fmt is QWEN3:
+        lens = [len(tok.encode(r["prefix"], add_special_tokens=False)) for r in rows]
+    else:
+        lens = [len(p) for p in selfstudy_prompt_ids(name, n, tok, max_prefix=max_prefix)[0]]
+    qwen = [int(r["prefix_tokens"]) for r in rows]
+    over = [i for i, k in enumerate(lens) if k > max_prefix]
+    v = sorted(lens)
+    ratio = sorted(k / q for k, q in zip(lens, qwen))
+    print(f"{name} rows {len(rows)} family {fmt.family}: prompt tokens "
+          + " ".join(f"p{q} {v[min(len(v) - 1, int(len(v) * q / 100))]}" for q in (50, 90, 99)) + f" max {v[-1]}; "
+          f"stored Qwen3 max {max(qwen)}; tokens / Qwen3 tokens median {ratio[len(ratio) // 2]:.3f} max {ratio[-1]:.3f}")
+    print(f"over the cap {max_prefix}: {len(over)} rows" + (f" (row ids {[rows[i].get('id', i) for i in over][:20]}, "
+                                                            f"lengths {[lens[i] for i in over][:20]})" if over else ""))
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -664,7 +727,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=16, help="parallel range reads (does not change the kept rows)")
     f = sub.add_parser("for-config", help="build the corpus a run config's learned stage needs")
     f.add_argument("run_config")
+    pl = sub.add_parser("prompt-lengths", help="prompt token counts of a prompts-only corpus under a model's tokenizer "
+                        "and chat family (1018: non-Qwen families re-wrap the rows; nothing is written)")
+    pl.add_argument("name", help="e.g. generic-selfstudy")
+    pl.add_argument("--model", required=True, help="registry name whose tokenizer counts (e.g. ernie-0.3B)")
+    pl.add_argument("--n", type=int, default=1380)
+    pl.add_argument("--max-prefix", type=int, required=True, help="the fit's prompt cap: context_len - continuation")
     a = ap.parse_args(argv)
+    if a.cmd == "prompt-lengths":
+        return prompt_lengths(a.name, load_tokenizer(a.model), n=a.n, max_prefix=a.max_prefix)
     tok = load_tokenizer("8B")
     if a.cmd == "for-config":
         from .runconfig import RunConfig

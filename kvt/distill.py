@@ -492,7 +492,7 @@ def fit_relative_depth_base(
         return TransferMapArtifact(
             source_model_id=source_model_id, source_revision=source_revision,
             target_model_id=target_model_id, target_revision=target_revision,
-            layer_maps=tuple(layer_maps), source_kv_heads=int(key_moments.kv_heads),
+            layer_maps=tuple(layer_maps), source_kv_heads=int(key_moments.source_kv_heads),
             head_dim=int(key_moments.source_dim),
             metadata={"fit": "ridge_distill", "stage": "base", "center": "false", "stage1_stats": SCHEME},
         )
@@ -504,8 +504,11 @@ def fit_relative_depth_base(
             source_model_id=source_model_id, source_revision=source_revision,
             target_model_id=target_model_id, target_revision=target_revision,
         )
+    from .mapper import _check_pair_axes
+
+    _check_pair_axes(source_keys, target_keys)  # batch/seq equal, head_dim equal; KV head counts may differ
     n_tgt = int(target_keys.shape[0])
-    n_kv = int(source_keys.shape[2])  # the artifact records the SOURCE kv heads (== target's for Qwen3 pairs)
+    n_kv = int(source_keys.shape[2])  # the artifact records the SOURCE kv heads (target heads = len(key_maps))
     head_dim = int(target_keys.shape[4])
     layer_maps: list[TargetLayerMap] = []
     for target_layer in range(n_tgt):
@@ -834,6 +837,10 @@ class DocObjective:
         self.teacher_model = target_model if teacher_model is None else teacher_model
         self.teacher_dev = self.tgt_dev if teacher_model is None else model_device(teacher_model)
         self.src_rotary, self.tgt_rotary = QwenRotaryAdapter(source_model), QwenRotaryAdapter(target_model)
+        if getattr(cfg, "key_renorm", False):  # the receiver's k_norm invariant (Qwen3 only; ERNIE has no k_norm)
+            from .arch import require_k_norm
+
+            require_k_norm(target_model, "DistillConfig.key_renorm")
         self.ordered = sorted(base.layer_maps, key=lambda m: m.target_layer)
         self.n_kv, self.head_dim = base.source_kv_heads, base.head_dim
         self.per_layer = plc is not None
@@ -1445,7 +1452,9 @@ def distill_artifact(
                              teacher_model=None if tmodel is target else tmodel.model)
     objective.doc_conts = conts
     if cfg.cw_eps is not None:  # context-weighted KL: the chat header the no-context teacher pass keeps
-        objective.cw_header = tok.tokenizer.encode("<|im_start|>user\n", add_special_tokens=False)
+        from .chat import for_tokenizer, head_ids  # the family's user header (Qwen3: '<|im_start|>user\n', as before)
+
+        objective.cw_header = head_ids(for_tokenizer(tok.tokenizer), tok.tokenizer)
         print(f"distill {prefill}->{decode}: CONTEXT-WEIGHTED KL eps={cfg.cw_eps} (header {objective.cw_header}); "
               "held-out checks use the same weights", flush=True)
     if cfg.pair_shuffle == "cross_doc":  # null-map control: mismatched (source doc, target doc) pairs, per block
@@ -1752,13 +1761,12 @@ POLICY_SAMPLING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}  # Qwen3 non-t
 
 
 def chat_stop_ids(tokenizer: Any) -> set[int]:
-    """Token ids that end an assistant turn: <|im_end|>, <|endoftext|> and the tokenizer's eos (as kvt.reason)."""
-    ids = {tokenizer.convert_tokens_to_ids("<|im_end|>"), tokenizer.convert_tokens_to_ids("<|endoftext|>"),
-           getattr(tokenizer, "eos_token_id", None)}
-    ids = {int(i) for i in ids if isinstance(i, int) and i >= 0 and i != getattr(tokenizer, "unk_token_id", None)}
-    if not ids:
-        raise ValueError("chat_stop_ids: the tokenizer has no <|im_end|> / eos token")
-    return ids
+    """Token ids that end an assistant turn in the tokenizer's chat family (kvt.chat) + the tokenizer's eos. Qwen3:
+    <|im_end|>, <|endoftext|> and eos (as kvt.reason; the same set as before kvt.chat); ERNIE-4.5: <|end_of_sentence|>,
+    </s>."""
+    from .chat import for_tokenizer
+
+    return for_tokenizer(tokenizer).stop_ids(tokenizer)
 
 
 def natural_policy_stats(conts: list[list[int]], cap: int, stop_ids: set[int]) -> dict:
@@ -1791,10 +1799,12 @@ def mixed_thinking_turns(model: Any, decode: str, tokenizer: Any, prompts: list[
 
     ``mapped_src = (source model, map)`` (1017 GKD, continuation_source="student"): the turn is B's own sample on the
     MAPPED cache of the prompt (the source prefills the prompt, the map bridges it, B runs the tail natively: the eval
-    path, kvt.arm.bridged_prefix_cache), same streams / sampling / stop rule / cap; store key includes the map digest."""
-    from .reason import NO_THINK, SAMPLING, SAMPLING_NOTHINK
-    from .reasoning_corpus import TAIL
+    path, kvt.arm.bridged_prefix_cache), same streams / sampling / stop rule / cap; store key includes the map digest.
 
+    Chat family (kvt.chat, read off ``tokenizer``; 1018): the tails / stop ids are the family's. A family WITHOUT a
+    thinking toggle (ERNIE-4.5) serves every row as its plain turn (the "no-think equivalent": tail = the family's
+    assistant header for both flags) with the NON-thinking sampling (kvt.reason.SAMPLING_NOTHINK, t 0.7 / top-p 0.8 /
+    top-k 20) -- see :func:`mixed_thinking_requests`."""
     tails, reqs = mixed_thinking_requests(tokenizer, prompts, thinking, cont_len)
     out: list[list[int] | None] = [None] * len(prompts)
     for r in reqs:
@@ -1810,17 +1820,26 @@ def mixed_thinking_turns(model: Any, decode: str, tokenizer: Any, prompts: list[
 def mixed_thinking_requests(tokenizer: Any, prompts: list[list[int]], thinking: list[bool], cont_len: int
                             ) -> tuple[list[list[int]], list[dict]]:
     """(per-row tails, the policy_continuations calls of :func:`mixed_thinking_turns`: one per thinking flag present,
-    {flag, idx, prefixes, cap, sampling, stop_ids, item_keys}) -- shared with readers of the policy store."""
-    from .reason import NO_THINK, SAMPLING, SAMPLING_NOTHINK
-    from .reasoning_corpus import TAIL
+    {flag, idx, prefixes, cap, sampling, stop_ids, item_keys}) -- shared with readers of the policy store.
+
+    Tails / stop ids follow the tokenizer's chat family (kvt.chat.for_tokenizer). Qwen3: ON = TAIL, OFF = TAIL +
+    NO_THINK, SAMPLING / SAMPLING_NOTHINK, stop <|im_end|> / <|endoftext|> / eos -- the identical token ids, sampling
+    dicts and hence store keys as before kvt.chat. A family without a thinking toggle (ERNIE-4.5): both flags get the
+    plain turn (tail = ``fmt.assistant_open(...)`` = its assistant header) and the non-thinking sampling
+    (SAMPLING_NOTHINK: temperature 0.7, top-p 0.8, top-k 20; there is no thinking mode to sample for). The per-flag
+    GROUPS are kept anyway (identical tails / sampling, so they could be one call): one store file per group, rows
+    keep their streams item_seed(0, str(i)) (a row's tokens do not depend on the grouping), the manifest keeps its
+    per-thinking-group format; the decode name in the store key separates the families."""
+    from .chat import for_tokenizer
+    from .reason import SAMPLING, SAMPLING_NOTHINK
 
     if len(thinking) != len(prompts):
         raise ValueError(f"mixed_thinking_turns: {len(thinking)} flags for {len(prompts)} prompts")
+    fmt = for_tokenizer(tokenizer)
     stop = chat_stop_ids(tokenizer)
-    tails = {True: tokenizer.encode(TAIL, add_special_tokens=False),
-             False: tokenizer.encode(TAIL + NO_THINK, add_special_tokens=False)}
+    tails = {flag: tokenizer.encode(fmt.assistant_open(flag), add_special_tokens=False) for flag in (True, False)}
     reqs = []
-    for flag, sampling in ((True, SAMPLING), (False, SAMPLING_NOTHINK)):
+    for flag, sampling in ((True, SAMPLING if fmt.supports_thinking else SAMPLING_NOTHINK), (False, SAMPLING_NOTHINK)):
         idx = [i for i, t in enumerate(thinking) if bool(t) == flag]
         if idx:
             reqs.append({"flag": flag, "idx": idx, "prefixes": [prompts[i] + tails[flag] for i in idx],

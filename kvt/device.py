@@ -30,6 +30,7 @@ def _sibling_rope_compatible(source_model: Any, target_model: Any) -> bool:
     source_config = getattr(source_model, "config", None)
     target_config = getattr(target_model, "config", None)
     fields = (
+        "model_type",  # the RoPE convention follows the family (kvt/arch.py: half-split vs ERNIE interleaved)
         "rope_theta",
         "rope_scaling",
         "max_position_embeddings",

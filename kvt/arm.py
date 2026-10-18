@@ -151,8 +151,10 @@ def renorm_keys(decode_model: Any, layers: list, positions: Any, target_rope: An
     restores the receiver's own norm invariant (idempotent on native keys). Values unchanged.
     """
 
+    from .arch import require_k_norm
     from .mapper import _call_rope
 
+    require_k_norm(decode_model, "key_renorm (kvt.arm.renorm_keys)")
     torch = _torch()
     out = []
     for index, (keys, values) in enumerate(layers):

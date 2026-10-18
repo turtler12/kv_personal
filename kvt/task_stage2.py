@@ -392,6 +392,7 @@ def train_layers(*, base: Any, group: list[int], docs: dict[str, list[int]], ite
         del q, kf, vf, o
     max_len = max(len(it.ids) for it in items)
     trope = QwenRotaryAdapter(target)
+    trope.require_half_split("task stage 2 (attention calibration on traces)")
     ref = torch.zeros(1, n_kv, max_len, head_dim, device=tgt_dev)
     cos, sin = trope._cos_sin(ref, torch.arange(max_len, device=tgt_dev))
     cos, sin = cos[0].detach().to(train_dev), sin[0].detach().to(train_dev)

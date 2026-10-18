@@ -79,12 +79,20 @@ def _train_captures(prefill: str, decode: str, train_tokens: Any, *, stride: int
 
     src_k, src_v = cached_capture(prefill, train_tokens, stride=stride, dtype=dtype, device=device)
     tgt_k, tgt_v = cached_capture(decode, train_tokens, stride=stride, dtype=dtype, device=device)
-    if src_k.shape[1:4] != tgt_k.shape[1:4]:
-        raise ValueError(
-            f"prefill/decode caches disagree on (batch, kv-heads, seq) "
-            f"{tuple(src_k.shape[1:4])} vs {tuple(tgt_k.shape[1:4])}"
-        )
+    _check_capture_pair(src_k, tgt_k)
     return src_k, src_v, tgt_k, tgt_v
+
+
+def _check_capture_pair(src_k: Any, tgt_k: Any) -> None:
+    """Paired captures must agree on (batch, seq) and head_dim; KV head counts may differ (ERNIE 2 -> 4)."""
+    from .arch import check_same_head_dim
+
+    if (src_k.shape[1], src_k.shape[3]) != (tgt_k.shape[1], tgt_k.shape[3]):
+        raise ValueError(
+            f"prefill/decode caches disagree on (batch, seq) "
+            f"{(int(src_k.shape[1]), int(src_k.shape[3]))} vs {(int(tgt_k.shape[1]), int(tgt_k.shape[3]))}"
+        )
+    check_same_head_dim(src_k.shape[4], tgt_k.shape[4], where="prefill/decode captures")
 
 
 def shuffle_doc_rows(t: Any, n_docs: int) -> Any:
@@ -120,8 +128,8 @@ def _stage1_moments(prefill: str, decode: str, train_tokens: Any, *, stride: int
         print(f"learn {prefill}->{decode}: pair_shuffle=cross_doc -- stage-1 target rows of doc d = doc (d+1) mod "
               f"{len(train_tokens)}", flush=True)
     need = MomentAccumulator.bytes_for(source_layers=src_k.shape[0], target_layers=tgt_k.shape[0],
-                                       kv_heads=src_k.shape[2], source_dim=src_k.shape[4],
-                                       target_dim=tgt_k.shape[4])
+                                       source_kv_heads=src_k.shape[2], target_kv_heads=tgt_k.shape[2],
+                                       source_dim=src_k.shape[4], target_dim=tgt_k.shape[4])
     print(f"learn {prefill}->{decode}: stage-1 sufficient statistics ({src_k.shape[3]} rows, "
           f"{2 * need / 1e9:.1f} GB float64 K+V on {stats_device})", flush=True)
     start = time.time()
@@ -288,7 +296,7 @@ def learn(
     src_sel_k, src_sel_v = src_sel_k.to(dev), src_sel_v.to(dev)
     tgt_sel_k, tgt_sel_v = tgt_sel_k.to(dev), tgt_sel_v.to(dev)
 
-    if src_train_k.shape[1:4] != tgt_train_k.shape[1:4]:
+    if src_train_k.shape[1:4] != tgt_train_k.shape[1:4]:  # ridge/rwridge: the same-head R^2 scorer needs equal heads
         raise ValueError(
             f"prefill/decode caches disagree on (batch, kv-heads, seq) "
             f"{tuple(src_train_k.shape[1:4])} vs {tuple(tgt_train_k.shape[1:4])}"

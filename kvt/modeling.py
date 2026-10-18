@@ -91,7 +91,12 @@ class ModelShape:
 
 @dataclass(frozen=True, slots=True)
 class QwenRotaryAdapter:
-    """Expose a loaded Qwen3 model's exact rotary embedding as cache operations."""
+    """Expose a loaded model's exact rotary embedding as cache operations.
+
+    Historical name (``kvt.map_fused`` dispatches on it): the convention follows the model's family
+    (:func:`kvt.arch.rope_convention` on ``model.config.model_type``) -- Qwen/Llama half-split (the original
+    :mod:`kvt.rope` path, unchanged) or ERNIE-4.5 interleaved (:func:`kvt.arch.apply_rope_interleaved`). Strip is the
+    exact inverse of the model's forward rotation, incl. a non-unit ``rotary_emb.attention_scaling``."""
 
     model: Any
 
@@ -100,14 +105,50 @@ class QwenRotaryAdapter:
 
         del layer_index
         cos, sin = self._cos_sin(keys, positions)
-        return invert_rope(keys, cos, sin)
+        if self.interleaved:
+            from .arch import apply_rope_interleaved
+
+            return apply_rope_interleaved(keys, cos, sin, inverse=True, scaling=self.attention_scaling)
+        out = invert_rope(keys, cos, sin)
+        scaling = self.attention_scaling
+        if scaling != 1.0:  # cos/sin carry the scaling s: forward = s*R, so the inverse is R^T / s = (.)/s^2
+            out = out / (scaling * scaling)
+        return out
 
     def apply_keys(self, keys: Any, positions: Any, layer_index: int | None = None) -> Any:
         """Apply the model's RoPE rotation to content-space cache keys."""
 
         del layer_index
         cos, sin = self._cos_sin(keys, positions)
+        if self.interleaved:
+            from .arch import apply_rope_interleaved
+
+            return apply_rope_interleaved(keys, cos, sin)
         return apply_rope(keys, cos, sin)
+
+    @property
+    def rope_convention(self) -> str:
+        from .arch import rope_convention
+
+        return rope_convention(getattr(self.model, "config", None))
+
+    @property
+    def interleaved(self) -> bool:
+        from .arch import INTERLEAVED
+
+        return self.rope_convention == INTERLEAVED
+
+    @property
+    def attention_scaling(self) -> float:
+        rotary = getattr(getattr(self.model, "model", None), "rotary_emb", None)
+        return float(getattr(rotary, "attention_scaling", 1.0) or 1.0)
+
+    def require_half_split(self, where: str) -> None:
+        """Raise for a model whose RoPE is not the half-split convention (code paths that apply
+        ``kvt.rope.apply_rope`` to precomputed ``_cos_sin`` angles directly)."""
+        if self.interleaved:
+            raise NotImplementedError(f"{where} applies Qwen/Llama half-split RoPE to precomputed angles; "
+                                      f"{getattr(self.model.config, 'model_type', '?')} uses interleaved RoPE")
 
     def _cos_sin(self, keys: Any, positions: Any) -> tuple[Any, Any]:
         import torch

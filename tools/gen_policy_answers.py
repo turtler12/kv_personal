@@ -14,6 +14,12 @@ already present is reused, not re-sampled. Then the fit's own lookup is re-run w
 instead of sampling) and a generation record ``gen-<M>.json`` (wall time, peak GPU memory, slots, per-file stats and
 row ids) is written next to the store files (KVT_POLICY_STORE).
 
+Non-Qwen pairs (1018): the same run config, e.g. ``gen --rc sweeps/1017_receiver_sup1k.json --model ernie-21B
+--prefill ernie-0.3B``; the chat family (kvt.chat) is read off the prefill tokenizer: prompts re-wrapped in its markup
+(kvt.reasoning_corpus.selfstudy_prompt_ids), its tails / stop ids, and for a family without a thinking toggle both
+thinking groups are the plain turn with the non-thinking sampling (kvt.distill.mixed_thinking_requests); the manifest
+records ``chat_family``.
+
 ``--limit N`` (GPU smoke only): the first N rows of each thinking group, written to whatever KVT_POLICY_STORE says
 (use a scratch dir); its keys differ from the full set's (other prefixes), so it can never be mistaken for it.
 
@@ -64,10 +70,9 @@ def limited(fi: dict, limit: int) -> dict:
             "keep": keep}
 
 
-def manifest(fi: dict, model: str, *, wall_s: float | None, gpu: str, limit: int | None) -> dict:
+def manifest(fi: dict, model: str, *, wall_s: float | None, gpu: str, limit: int | None, chat_family: str) -> dict:
     from kvt.distill import natural_policy_stats
     from kvt.generic_data import THINKING
-    from kvt.reason import SAMPLING, SAMPLING_NOTHINK
     from kvt.reasoning_corpus import CORPORA, parse_data
     from kvt.registry import resolve
 
@@ -103,7 +108,10 @@ def manifest(fi: dict, model: str, *, wall_s: float | None, gpu: str, limit: int
         "thinking_flags_source": "kvt/generic_data.py THINKING " + json.dumps(THINKING, sort_keys=True),
         "seed_rule": "row at fit index i samples from kvt.reason.item_seed(0, str(i)) (kvt.distill.mixed_thinking_turns"
                      " -> policy_continuations); tokens do not depend on batch / slots (up to bf16 numerics)",
-        "sampling": {"thinking_on": SAMPLING, "thinking_off": SAMPLING_NOTHINK},
+        # per thinking group, as sampled (kvt.distill.mixed_thinking_requests): Qwen3 SAMPLING / SAMPLING_NOTHINK; a
+        # family without a thinking toggle (ERNIE-4.5) serves both groups as the plain turn with SAMPLING_NOTHINK
+        "sampling": {("thinking_on" if r["flag"] else "thinking_off"): r["sampling"] for r in fi["reqs"]},
+        "chat_family": chat_family,
         "derived_from_run_config": f"rc-{fi['rc'].run_hash()}",
         "store_files": files, "limit": limit,
         "git_commit": _git_commit(), "gpu": gpu, "torch": torch.__version__, "transformers": transformers.__version__,
@@ -118,6 +126,7 @@ def cmd_gen(a: argparse.Namespace) -> int:
     import torch
     from truncate_policy_store import fit_inputs
 
+    from kvt.chat import for_tokenizer
     from kvt.distill import mixed_thinking_requests, mixed_thinking_turns, policy_store_path
     from kvt.registry import load_model, load_tokenizer
 
@@ -125,6 +134,7 @@ def cmd_gen(a: argparse.Namespace) -> int:
     if not store:
         raise SystemExit("set KVT_POLICY_STORE (a local dir)")
     tok = load_tokenizer(a.prefill)
+    fmt = for_tokenizer(tok)  # the chat family of the prompts / tails / stop ids (kvt.chat; ERNIE pairs: ernie4_5)
     fi = fit_inputs(a.rc, a.prefill, a.model, tok)
     if a.limit is not None:
         fi = limited(fi, a.limit)
@@ -134,7 +144,7 @@ def cmd_gen(a: argparse.Namespace) -> int:
                                           stop_ids=r["stop_ids"], item_keys=r["item_keys"])
         fi = {**fi, "reqs": reqs, "tails": tails}
     print(f"[gen] {a.model}: {len(fi['prompts'])} prompts (limit {a.limit}), continuation {fi['d'].continuation_len}, "
-          f"store {store}", flush=True)
+          f"chat family {fmt.family}, store {store}", flush=True)
     for r in fi["reqs"]:
         print(f"  thinking={r['flag']}: {len(r['idx'])} rows cap {r['cap']} {r['sampling']} -> {Path(r['path']).name} "
               f"({'present' if Path(r['path']).exists() else 'missing'})", flush=True)
@@ -153,7 +163,7 @@ def cmd_gen(a: argparse.Namespace) -> int:
     print(f"[gen] fit lookup (model=None): {len(pol2)} turns from the store, no generation; wall {wall:.0f}s, "
           f"peak {peak:.1f} GiB", flush=True)
     gpu = torch.cuda.get_device_name(a.device)
-    man = manifest(fi, a.model, wall_s=round(wall, 1), gpu=gpu, limit=a.limit)
+    man = manifest(fi, a.model, wall_s=round(wall, 1), gpu=gpu, limit=a.limit, chat_family=fmt.family)
     man["peak_gpu_gib"] = round(peak, 2)
     out = Path(store) / (f"gen-{a.model}.json" if a.limit is None else f"gen-{a.model}-limit{a.limit}.json")
     out.write_text(json.dumps(man, indent=1))

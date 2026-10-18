@@ -157,8 +157,11 @@ PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
     # the resume state right after its fit and the held-out NRMSE is checkpointed per doc; the fit is unchanged.
     # Re-pinned 2026-10-16 without a SCHEME bump: the 1015 pair_shuffle null-map control adds a branch taken only with
     # pair_shuffle="cross_doc" (which also enters the base-cache key); the default path is unchanged.
-    "ridge_distill_base": ("relative-depth-v3", "1b63660b743260ec"),
-    "heterofold_base": ("recolor-radius4-v3", "90c532ec8bbf302e"),
+    # Re-pinned 2026-10-18 without a SCHEME bump: source/target KV head counts may differ (ERNIE 2 -> 4; the pair
+    # checks compare batch/seq + head_dim instead of batch/heads/seq, moments expose source_/target_kv_heads) and the
+    # RoPE strip dispatches on the model family (kvt/arch.py) -- every Qwen3 fit is numerically identical.
+    "ridge_distill_base": ("relative-depth-v3", "172c0d1b3fe12398"),
+    "heterofold_base": ("recolor-radius4-v3", "c07cc14943a32e9b"),
 }
 
 
