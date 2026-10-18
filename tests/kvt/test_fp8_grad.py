@@ -8,6 +8,7 @@ and transformers' ``FP8Linear`` (forward via the module-global ``fp8_linear``) p
 
 from __future__ import annotations
 
+import os
 import unittest
 from unittest import mock
 
@@ -49,6 +50,7 @@ class Fp8GradTest(unittest.TestCase):
         q, _s, _ = _quantized(64, 64)
         self.assertTrue(torch.equal(dequant_fp8_block(q, torch.tensor(0.5), None), q.float() * 0.5))
 
+    @mock.patch.dict(os.environ, {"KVT_FP8_BWD_DTYPE": "fp32"})
     def test_wrapper_forward_and_input_grad(self) -> None:
         from kvt.fp8_grad import _FP8Linear
 
@@ -67,6 +69,22 @@ class Fp8GradTest(unittest.TestCase):
         with torch.no_grad():  # no grad needed -> the kernel is called directly
             self.assertTrue(torch.equal(wrapped(x.detach(), q, s, [128, 128]), _cpu_kernel(x.detach(), q, s, [128, 128])))
 
+    def test_bf16_backward_close_to_fp32(self) -> None:
+        """The default backward (bf16 matmul, the Qwen path's precision) is within bf16 tolerance of fp32."""
+        from kvt.fp8_grad import _FP8Linear
+
+        q, s, _ = _quantized(256, 384, seed=8)
+        wrapped = _FP8Linear.wrap(_cpu_kernel)
+        grads = {}
+        for dt in ("fp32", "bf16"):
+            with mock.patch.dict(os.environ, {"KVT_FP8_BWD_DTYPE": dt}):
+                x = torch.randn(6, 384, generator=torch.Generator().manual_seed(9)).requires_grad_(True)
+                wrapped(x, q, s, [128, 128]).square().sum().backward()
+                grads[dt] = x.grad
+        rel = float((grads["bf16"] - grads["fp32"]).norm() / grads["fp32"].norm())
+        self.assertLess(rel, 1e-2)
+
+    @mock.patch.dict(os.environ, {"KVT_FP8_BWD_DTYPE": "fp32"})
     def test_context_patches_fp8linear_and_restores(self) -> None:
         from transformers.integrations import finegrained_fp8 as f8
 
@@ -91,6 +109,7 @@ class Fp8GradTest(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
 class RowChunkingTest(unittest.TestCase):
+    @mock.patch.dict(os.environ, {"KVT_FP8_BWD_DTYPE": "fp32"})
     def test_large_calls_split_below_the_int32_limit(self) -> None:
         """kvt.glm5.install_fp8_row_chunking: a call whose output would reach FP8_MAX_OUT_ELEMS is split into row
         blocks under it; the result equals one call; small calls pass through; the wrapper composes with

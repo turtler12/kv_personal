@@ -18,7 +18,16 @@ the eager per-expert loop instead: same math, ~7x slower forwards.)
 from __future__ import annotations
 
 import contextlib
+import os
 from typing import Any
+
+
+def bwd_dtype() -> Any:
+    """Matmul dtype of the backward passes (KVT_FP8_BWD_DTYPE: bf16 (default) -- the precision of the Qwen path, whose
+    bf16 receiver backpropagates in bf16 with fp32 accumulation -- or fp32)."""
+    import torch
+
+    return torch.float32 if os.environ.get("KVT_FP8_BWD_DTYPE", "bf16") == "fp32" else torch.bfloat16
 
 
 def dequant_fp8_block(weight: Any, scale_inv: Any, block_size: Any, dtype: Any = None) -> Any:
@@ -59,8 +68,9 @@ class _FP8Linear:
             @staticmethod
             def backward(ctx: Any, grad_out: Any) -> Any:
                 weight, scale_inv = ctx.saved_tensors
-                w = dequant_fp8_block(weight, scale_inv, ctx.block_size)
-                grad_in = (grad_out.to(torch.float32) @ w).to(grad_out.dtype)
+                dt = bwd_dtype()
+                w = dequant_fp8_block(weight, scale_inv, ctx.block_size, dt)
+                grad_in = (grad_out.to(dt) @ w).to(grad_out.dtype)
                 return grad_in, None, None, None, None, None, None
 
         return Fn
@@ -91,16 +101,14 @@ def _experts_modules(model: Any) -> list:
             and getattr(getattr(m, "down_proj", None), "ndim", 0) == 3]
 
 
-def _expert_weights(mod: Any, e: int) -> tuple[Any, Any]:
-    """float32 (gate_up [2I, H], down [H, I]) of expert ``e`` (FP8: blockwise dequantised)."""
-    import torch
-
+def _expert_weights(mod: Any, e: int, dtype: Any) -> tuple[Any, Any]:
+    """(gate_up [2I, H], down [H, I]) of expert ``e`` in ``dtype`` (FP8: blockwise dequantised in float32 first)."""
     gu, dn = mod.gate_up_proj[e], mod.down_proj[e]
     if gu.element_size() == 1:
         bs = getattr(mod, "block_size", None)
-        return (dequant_fp8_block(gu, mod.gate_up_proj_scale_inv[e], bs),
-                dequant_fp8_block(dn, mod.down_proj_scale_inv[e], bs))
-    return gu.to(torch.float32), dn.to(torch.float32)
+        return (dequant_fp8_block(gu, mod.gate_up_proj_scale_inv[e], bs, dtype),
+                dequant_fp8_block(dn, mod.down_proj_scale_inv[e], bs, dtype))
+    return gu.to(dtype), dn.to(dtype)
 
 
 def _gate(mod: Any, gate_up: Any) -> Any:
@@ -140,7 +148,8 @@ class _ExpertsGrad:
                 order = torch.argsort(flat, stable=True)
                 counts = torch.bincount(flat, minlength=int(mod.gate_up_proj.shape[0])).tolist()
                 tok, slot = order // k, order % k
-                go = grad_out.to(torch.float32)
+                dt = bwd_dtype()
+                go = grad_out.to(dt)
                 dx = torch.zeros(hidden.shape, dtype=torch.float32, device=hidden.device)
                 dw = torch.zeros(weights.shape, dtype=torch.float32, device=weights.device)
                 start = 0
@@ -150,14 +159,14 @@ class _ExpertsGrad:
                         continue
                     t, sl = tok[start:start + c], slot[start:start + c]
                     start += c
-                    w_gu, w_dn = _expert_weights(mod, e)
+                    w_gu, w_dn = _expert_weights(mod, e, dt)
                     with torch.enable_grad():
-                        xe = hidden[t].to(torch.float32).detach().requires_grad_(True)
+                        xe = hidden[t].to(dt).detach().requires_grad_(True)
                         h = _gate(mod, xe @ w_gu.T) @ w_dn.T
-                        gh = go[t] * weights[t, sl].to(torch.float32).unsqueeze(-1)
+                        gh = (go[t].to(torch.float32) * weights[t, sl].to(torch.float32).unsqueeze(-1)).to(dt)
                         (gx,) = torch.autograd.grad(h, xe, gh)
-                    dx.index_add_(0, t, gx)
-                    dw[t, sl] = (go[t] * h.detach()).sum(-1)
+                    dx.index_add_(0, t, gx.to(torch.float32))
+                    dw[t, sl] = (go[t].to(torch.float32) * h.detach().to(torch.float32)).sum(-1)
                 return dx.to(hidden.dtype), dw.to(weights.dtype), None, None, None
 
         cls.fn = Fn

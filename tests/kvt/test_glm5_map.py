@@ -287,7 +287,7 @@ class GuardsTest(unittest.TestCase):
             return emb.grad
 
         ref = grad()
-        with fp8_input_grads(model):
+        with fp8_input_grads(model), mock.patch.dict(os.environ, {"KVT_FP8_BWD_DTYPE": "fp32"}):
             self.assertTrue(all(getattr(m.forward, "_kvt_experts_grad", False) for m in _experts_modules(model)))
             got = grad()
             moe = next(m for m in model.modules() if type(m).__name__.endswith("MoE"))
