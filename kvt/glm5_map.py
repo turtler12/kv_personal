@@ -497,6 +497,63 @@ def doc_kl(source: Any, target: Any, art: Glm5Map, doc: list[int], cont: int, *,
     return full_forward_kl(teacher.to(train_dev), student.to(train_dev))
 
 
+def _pad_left_cat(caches: list, width: int) -> Any:
+    """One batch RowCache from per-doc RowCaches (batch 1 each), every row's window right-aligned at ``width`` and the
+    left filled with zeros (masked by the caller); differentiable in the cached tensors."""
+    import torch
+
+    from .glm5 import RowCache
+
+    pairs, index = [], []
+    for li in range(len(caches[0])):
+        ks, vs, ixs = [], [], []
+        for rc in caches:
+            k, v = rc[li]
+            n = int(k.shape[2])
+            ks.append(torch.cat([k.new_zeros((1, 1, width - n, k.shape[-1])), k], dim=2))
+            vs.append(torch.cat([v.new_zeros((1, 1, width - n, v.shape[-1])), v], dim=2))
+            ix = rc.indexer[li]
+            if ix is not None:
+                ixs.append(torch.cat([ix.new_zeros((1, width - n, ix.shape[-1])), ix], dim=1))
+        pairs.append((torch.cat(ks), torch.cat(vs)))
+        index.append(torch.cat(ixs) if ixs else None)
+    return RowCache(pairs, index)
+
+
+def doc_kl_many(source: Any, target: Any, art: Glm5Map, docs: list[list[int]], conts: list[int], *,
+                adapters: dict | None, teachers: list, train_dev: Any, pad_id: int = 0) -> list:
+    """:func:`doc_kl` for several docs in ONE student forward of the receiver (float-tolerance equal to one doc at a
+    time, as kvt.distill's KVT_DISTILL_BATCH): each doc's mapped prefix is left-padded to the longest, its supervised
+    span right-padded to the longest; a 2-D mask hides every pad and each row has its own positions. Returns the
+    per-doc KLs (differentiable in ``adapters`` when grad is enabled)."""
+    import torch
+
+    from .distill import full_forward_kl, recompute_layers_in_backward
+    from .glm5 import input_device, prefill
+
+    splits = [len(d) - c for d, c in zip(docs, conts)]
+    mapped = []
+    for d, sp in zip(docs, splits):
+        _, src_rc = prefill(source, d[:sp])
+        mapped.append(map_cache(art, source, target, src_rc, adapters=adapters, train_dev=train_dev))
+        del src_rc
+    width, m = max(splits), max(conts)
+    batch = _pad_left_cat(mapped, width)
+    del mapped
+    dev = input_device(target)
+    ids = torch.full((len(docs), m), pad_id, dtype=torch.long, device=dev)
+    mask = torch.zeros((len(docs), width + m), dtype=torch.long, device=dev)
+    pos = torch.zeros((len(docs), m), dtype=torch.long, device=dev)
+    for i, (d, sp, c) in enumerate(zip(docs, splits, conts)):
+        ids[i, :c] = torch.tensor(d[sp:], device=dev)
+        mask[i, width - sp: width + c] = 1
+        pos[i] = sp + torch.arange(m, device=dev)
+    with recompute_layers_in_backward(target, enabled=torch.is_grad_enabled()):
+        logits = target(input_ids=ids, attention_mask=mask, position_ids=pos, past_key_values=frozen_cache(target, batch),
+                        use_cache=True).logits
+    return [full_forward_kl(t.to(train_dev), logits[i, :c].to(train_dev)) for i, (t, c) in enumerate(zip(teachers, conts))]
+
+
 def read_policy(path: str | Path, *, n_rows: int, cap: int, stop_ids: set[int], decode: str = "glm5.3",
                 chat_family: str | None = None) -> tuple[dict[int, list[int]], dict]:
     """The KVT_GLM5_POLICY turns by corpus row id (validated: ``decode`` / ``chat_family`` must match the fit; longer
@@ -653,10 +710,23 @@ def _distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[lis
             memo[key], memo_bytes[0] = tl, memo_bytes[0] + nb
         return tl
 
+    hb = max(1, int(os.environ.get("KVT_GLM5_HELDOUT_BATCH", "1")))  # held-out docs per student forward
+    tb = max(1, int(os.environ.get("KVT_GLM5_TRAIN_BATCH", "1")))  # training docs per student forward (<= eff_batch)
+
     def heldout_kl() -> float:
+        kls: list[float] = []
         with torch.no_grad():
-            kls = [float(doc_kl(source, target, art, d, c, adapters=adapters, teacher=teacher(i, d, c, True),
-                                train_dev=train_dev)) for i, (d, c) in enumerate(zip(he_docs, he_conts))]
+            for g0 in range(0, len(he_docs), hb):
+                idx = list(range(g0, min(g0 + hb, len(he_docs))))
+                if len(idx) == 1:
+                    i = idx[0]
+                    kls.append(float(doc_kl(source, target, art, he_docs[i], he_conts[i], adapters=adapters,
+                                            teacher=teacher(i, he_docs[i], he_conts[i], True), train_dev=train_dev)))
+                    continue
+                ts = [teacher(i, he_docs[i], he_conts[i], True) for i in idx]
+                kls += [float(k) for k in doc_kl_many(source, target, art, [he_docs[i] for i in idx],
+                                                      [he_conts[i] for i in idx], adapters=adapters, teachers=ts,
+                                                      train_dev=train_dev)]
         return sum(kls) / len(kls)
 
     def snapshot() -> dict:
@@ -691,10 +761,20 @@ def _distill(source: Any, target: Any, base: Glm5Map, cfg: Any, train: tuple[lis
             g["lr"] = _cosine_lr(step - 1, cfg)
         opt.zero_grad(set_to_none=True)
         tot = 0.0
-        for j in range(cfg.eff_batch):
-            i = ((step - 1) * cfg.eff_batch + j) % n_train  # the Qwen order (kvt.distill: di = (step*eff + j) % n)
-            loss = doc_kl(source, target, art, tr_docs[i], tr_conts[i], adapters=adapters,
-                          teacher=teacher(i, tr_docs[i], tr_conts[i], False), train_dev=train_dev) / cfg.eff_batch
+        idx = [((step - 1) * cfg.eff_batch + j) % n_train for j in range(cfg.eff_batch)]  # the Qwen order
+        if tb > 1:  # equal-length docs share a forward (sum over docs is order-free), as kvt.distill's batch path
+            idx = sorted(idx, key=lambda i: (len(tr_docs[i]), tr_conts[i]))
+        for g0 in range(0, len(idx), tb):
+            grp = idx[g0:g0 + tb]
+            if len(grp) == 1:
+                i = grp[0]
+                losses = [doc_kl(source, target, art, tr_docs[i], tr_conts[i], adapters=adapters,
+                                 teacher=teacher(i, tr_docs[i], tr_conts[i], False), train_dev=train_dev)]
+            else:
+                losses = doc_kl_many(source, target, art, [tr_docs[i] for i in grp], [tr_conts[i] for i in grp],
+                                     adapters=adapters, teachers=[teacher(i, tr_docs[i], tr_conts[i], False)
+                                                                  for i in grp], train_dev=train_dev)
+            loss = torch.stack([x.reshape(()) for x in losses]).sum() / cfg.eff_batch
             loss.backward()
             tot += float(loss.detach())
         torch.nn.utils.clip_grad_norm_(params, cfg.grad_clip)
