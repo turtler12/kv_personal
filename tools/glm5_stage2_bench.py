@@ -39,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run-config", default="sweeps/1018_glm5_sup1k.json")
     ap.add_argument("--docs", type=int, default=8)
     ap.add_argument("--capture-docs", type=int, default=1)
+    ap.add_argument("--capture-chunks", type=int, nargs="+", default=[1024],
+                    help="KVT_PREFILL_CHUNK values timed for the stage-1 capture (the first is used for the map)")
     ap.add_argument("--experts", choices=["default", "eager"], default="default")
     ap.add_argument("--steps", type=int, nargs="+", default=[100, 200, 640])
     ap.add_argument("--out", default=None)
@@ -66,11 +68,20 @@ def main(argv: list[str] | None = None) -> int:
 
     # stage 1
     train_tokens, sel_tokens = select_calibration_tokens(rc.calibration_spec(), tok)
-    _sync()
-    t0 = time.time()
-    acc = capture_moments(src, tgt, train_tokens[: a.capture_docs], stride=rc.base.stride, device=dev0, label="bench")
-    _sync()
-    cap = (time.time() - t0) / a.capture_docs
+    caps = {}
+    acc = None
+    for ch in a.capture_chunks:
+        os.environ["KVT_PREFILL_CHUNK"] = str(ch)
+        _sync()
+        t0 = time.time()
+        got = capture_moments(src, tgt, train_tokens[: a.capture_docs], stride=rc.base.stride, device=dev0,
+                              label=f"bench chunk {ch}")
+        _sync()
+        caps[ch] = (time.time() - t0) / a.capture_docs
+        acc = acc or got
+        torch.cuda.empty_cache()
+    os.environ["KVT_PREFILL_CHUNK"] = str(a.capture_chunks[0])
+    cap = caps[a.capture_chunks[0]]
     sp, tp = resolve("glm4.7-flash"), resolve("glm5.3")
     base = solve_base(acc, int(cfg.nu), rc.ridge_lambda, ids=(sp.model_id, sp.revision, tp.model_id, tp.revision),
                       index_intercept=True).to(dev0)
@@ -81,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
     _sync()
     nr = time.time() - t0
     out["stage1"] = {"doc_tokens": len(train_tokens[0]), "capture_s_per_doc": round(cap, 1),
+                     "capture_s_per_doc_by_chunk": {str(k): round(v, 1) for k, v in caps.items()},
+                     "peak_gib_after_capture": {f"cuda:{i}": round(torch.cuda.max_memory_allocated(i) / 2**30, 1)
+                                                for i in range(torch.cuda.device_count())},
                      "heldout_nrmse_s_per_doc": round(nr, 1),
                      "projected_h": round((len(train_tokens) * cap + len(sel_tokens) * nr) / 3600, 2)}
     print(f"[bench] stage 1: {out['stage1']}", flush=True)

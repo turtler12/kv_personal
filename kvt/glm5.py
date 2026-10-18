@@ -155,6 +155,10 @@ def generate(model: Any, jobs: Any, *, slots: int, stop_ids: set[int], on_done: 
     from .reason import _pick, _Row, _uniforms
 
     gc.collect()
+    if getattr(model.config, "model_type", "") == "glm_moe_dsa":  # absorbed-MLA decode steps (kvt/glm5_absorb.py)
+        from .glm5_absorb import install_absorbed_decode
+
+        install_absorbed_decode(model)
     jobs = iter(jobs)
     dev = input_device(model)
     rows: list[Any] = [None] * slots
