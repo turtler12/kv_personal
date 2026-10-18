@@ -167,7 +167,11 @@ tokens; written before it runs):**
    learned nothing); stage 2 compensates elsewhere (KL .17) while those keys drift further (rel. error 2–5).
 3. Position 0's K / V (the attention sink, massive activations) are mispredicted by 4–6× its norm even after stage 2.
 
-**Verdict for Mistral:** the method transfers mechanically (the cache is usable in the trained prompt format) but does
+**DevEval (generation, thinking off, the receiver's chat template = the stage-2 format; deveval-score-v2-clean, 500
+items, 76 repo clusters):** 3B .280 [.233, .328] (140 / 500; 63 first passes out of budget at 4,096), **sup1k map .384
+[.332, .438]**, map − 3B **+.104 [+.063, +.144]*** (map turns: mean 262 tokens, 2 out of budget). 128B native: running.
+
+**Verdict for Mistral (QuALITY part; DevEval above changes the picture):** the method transfers mechanically (the cache is usable in the trained prompt format) but does
 **not** work by the criterion: the map ties the 3B source at best (chat format) and loses in the canonical letters
 format. Two reasons: (a) the 3B source is already strong here (.696 vs .886: gap .19 vs .33 for ERNIE, .22–.26 for
 Qwen 1.7B → 8B–32B), while the map costs ≈ .20 against its receiver — the same size as the Qwen maps' cost (QuALITY
