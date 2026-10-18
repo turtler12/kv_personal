@@ -270,20 +270,32 @@ class GuardsTest(unittest.TestCase):
             with self.assertRaises(ValueError):  # missing row 1 / stop id inside a turn
                 read_policy(p, n_rows=2, cap=10, stop_ids={7})
 
-    def test_fp8_input_grads_sets_eager_and_checks_grad_fn(self) -> None:
-        from kvt.fp8_grad import experts_implementation, fp8_input_grads
+    def test_experts_grad_wrapper_equals_autograd(self) -> None:
+        """Inside fp8_input_grads every experts module keeps its own forward and gets the recompute backward: the
+        gradients w.r.t. the input embeddings (through experts AND router weights) equal plain autograd."""
+        from kvt.fp8_grad import _experts_modules, fp8_input_grads
 
         model = _dsa()
-        before = experts_implementation(model)
+        for p_ in model.parameters():
+            p_.requires_grad_(False)
+        ids = torch.tensor([_ids(12, 4)])
+
+        def grad() -> torch.Tensor:
+            emb = model.get_input_embeddings()(ids).detach().requires_grad_(True)
+            logits = model(inputs_embeds=emb).logits
+            (logits.float().logsumexp(-1).sum()).backward()
+            return emb.grad
+
+        ref = grad()
         with fp8_input_grads(model):
-            self.assertEqual(experts_implementation(model), "eager")
+            self.assertTrue(all(getattr(m.forward, "_kvt_experts_grad", False) for m in _experts_modules(model)))
+            got = grad()
             moe = next(m for m in model.modules() if type(m).__name__.endswith("MoE"))
-            x = torch.randn(1, 3, 64, requires_grad=True)
-            self.assertIsNotNone(moe(x).grad_fn)
             with mock.patch.object(type(moe), "forward", lambda self, h: h.detach() * 1.0):  # a grad-less kernel
                 with self.assertRaisesRegex(RuntimeError, "grad_fn"):
-                    moe(x)
-        self.assertEqual(experts_implementation(model), before)
+                    moe(torch.randn(1, 3, 64, requires_grad=True))
+        self.assertFalse(any("forward" in m.__dict__ for m in _experts_modules(model)))  # unpatched on exit
+        torch.testing.assert_close(got, ref, rtol=1e-4, atol=1e-5)
 
     def test_bf16_checkpoint_modules_check(self) -> None:
         from kvt.glm5 import check_bf16_modules
