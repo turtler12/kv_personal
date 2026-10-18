@@ -1082,13 +1082,20 @@ def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int
     excl = used[POOL600_NAME]
     side = {k: [u for u in us if u.uid not in excl] for k, us in side.items()}
     xl_parts: set[str] = set()
-    if name != XL_NAME:  # long-doc variant: the XL corpus's units are excluded too (zero overlap asserted below)
+    xl_reused: dict[str, int] = {}
+    if name != XL_NAME:  # long-doc variant: the XL corpus's units are excluded (zero overlap asserted below) --
+        # EXCEPT dialogue: MeetingBank's stream side holds 1,000 kept meetings and mix-600 + XL consumed all but ~29
+        # (each below MIN_CONTEXT), so the dialogue family reuses XL meetings FRESH-FIRST (fresh meetings ordered
+        # before XL-used ones; the 21k chunking differs from XL's 7.5k chunks). Reuse is counted in the meta --
+        # benign here because the long corpus REPLACES the XL corpus in the fit rather than joining it.
         if not selfstudy_path(XL_NAME).exists():
             raise FileNotFoundError(f"{selfstudy_path(XL_NAME)} missing: the long-doc variant excludes the XL "
                                     "corpus's units (build/stage generic-selfstudy-xl first)")
         xl_rows = [json.loads(x) for x in selfstudy_path(XL_NAME).read_bytes().split(b"\n") if x.strip()]
         xl_parts = {p for r in xl_rows for p in r["parts"]}
-        side = {k: [u for u in us if u.uid not in xl_parts] for k, us in side.items()}
+        side = {k: ([u for u in us if u.uid not in xl_parts] + [u for u in us if u.uid in xl_parts]
+                    if k == "dialogue" else [u for u in us if u.uid not in xl_parts])
+                for k, us in side.items()}
     tok = load_tokenizer("8B")
     ntok = {uid: r["n_tokens"] for uid, r in rec.items()}
     per = n // len(FAMILIES)
@@ -1113,11 +1120,17 @@ def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int
             raise AssertionError(f"XL self-study overlaps the round-4 corpus: {clash[:3]}")
         r4_overlap = f"checked against {r4_path.name}: 0 shared ids, 0 shared units ({len(r4)} round-4 rows)"
     xl_overlap = ""
-    if name != XL_NAME:  # long-doc variant: zero overlap with the XL corpus, asserted (units were excluded above)
-        clash = [r["id"] for r in rows if set(r["parts"]) & xl_parts]
+    if name != XL_NAME:  # long-doc variant: zero XL overlap asserted for every family EXCEPT dialogue (reuse counted)
+        clash = [r["id"] for r in rows if r["family"] != "dialogue" and set(r["parts"]) & xl_parts]
         if clash:
             raise AssertionError(f"long self-study rows share units with {XL_NAME}: {clash[:3]}")
-        xl_overlap = f"checked against {XL_NAME}: 0 shared units ({len(xl_parts)} XL units excluded up front)"
+        d = [r for r in rows if r["family"] == "dialogue"]
+        xl_reused = {"dialogue_rows_reusing_xl_meetings": sum(1 for r in d if set(r["parts"]) & xl_parts),
+                     "dialogue_rows": len(d),
+                     "dialogue_ids_shared_with_xl": sum(1 for r in d if r["id"] in {x["id"] for x in xl_rows})}
+        xl_overlap = (f"checked against {XL_NAME}: 0 shared units outside dialogue; dialogue reuses "
+                      f"{xl_reused['dialogue_rows_reusing_xl_meetings']}/{len(d)} meetings (stream side exhausted; "
+                      "fresh-first order, 21k chunking; the long corpus REPLACES the XL corpus in the fit)")
     path = selfstudy_path(name)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
@@ -1127,7 +1140,7 @@ def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int
     q = lambda xs, f: sorted(xs)[min(len(xs) - 1, int(len(xs) * f))]
     meta = {"name": name, "version": VERSION, "n": n, "n_heldout": n_heldout, "families": list(FAMILIES),
             "side": "stream", "excluded_pool600_units": len(excl), "round4_overlap": r4_overlap,
-            **({"xl_overlap": xl_overlap} if xl_overlap else {}),
+            **({"xl_overlap": xl_overlap, "xl_reuse": xl_reused} if xl_overlap else {}),
             "thinking": THINKING, "context_tokens_cap": ctx_cap, "max_prompt": max_prompt,
             "sha256": hashlib.sha256(payload).hexdigest(),
             "per_family": {f: {"rows": len(fam_rows[f]), "heldout": sum(r["family"] == f for r in rows[:n_heldout]),
