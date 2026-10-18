@@ -160,8 +160,11 @@ PINNED = {  # kind -> (SCHEME it was pinned with, source hash)
     # Re-pinned 2026-10-18 without a SCHEME bump: source/target KV head counts may differ (ERNIE 2 -> 4; the pair
     # checks compare batch/seq + head_dim instead of batch/heads/seq, moments expose source_/target_kv_heads) and the
     # RoPE strip dispatches on the model family (kvt/arch.py) -- every Qwen3 fit is numerically identical.
-    "ridge_distill_base": ("relative-depth-v3", "172c0d1b3fe12398"),
-    "heterofold_base": ("recolor-radius4-v3", "c07cc14943a32e9b"),
+    # Re-pinned 2026-10-18 without a SCHEME bump: select_calibration_tokens prepends the family's sequence start
+    # (kvt.chat.seq_prefix_ids: [gMASK] <sop> for GLM tokenizers only; [] for Qwen3 / ERNIE / Mistral) -- every
+    # existing spec selects exactly the same token ids (and the base-cache key carries the token digest anyway).
+    "ridge_distill_base": ("relative-depth-v3", "c95287a655f1147c"),
+    "heterofold_base": ("recolor-radius4-v3", "2053cea97240cd03"),
 }
 
 

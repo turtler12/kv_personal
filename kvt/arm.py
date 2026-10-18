@@ -213,6 +213,12 @@ def bridged_prefix_cache(
     The result depends only on the prefix tokens, so a document's bridged cache serves every question on it."""
 
     torch = _torch()
+    from .glm5_map import Glm5Map
+
+    if isinstance(artifact, Glm5Map):  # GLM-5 pair: the whole compressed MLA + indexer cache (kvt/glm5_map.py)
+        from .glm5_map import bridged_prefix_cache as glm5_bridged
+
+        return glm5_bridged(prefill_model, decode_model, artifact, prefix_tokens)
     with torch.inference_mode():
         # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
         # would otherwise materialize ~4.6 GB of full-vocab logits).

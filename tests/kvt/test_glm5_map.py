@@ -1,0 +1,254 @@
+"""GLM-5 pair map (1018, kvt/glm5_map.py), CPU, transformers >= 5.15: tiny Glm4MoeLite source -> tiny GlmMoeDsa target.
+
+(a) slot RoPE: the stripped rope key is the model's de-interleaved pre-RoPE key (kv_a_proj_with_mqa output) and
+    re-applying the rotation reproduces the cached key; the indexer key likewise on its first rope dims (rest pass);
+(b) stage-1 moments + solve == a direct uncentered ridge on the stacked features; held-out NRMSE finite;
+(c) identity map (source == target, nu = 1): map_cache reproduces the native latent / rope key bitwise-close, and with
+    a dense indexer (top-k >= T) the bridged prefix + tail logits equal the native ones; save / load / digest and
+    kvt.mapper.load_mapper_artifact dispatch;
+(d) stage 2: frozen_cache gives gradients to the mapped prefix; distill() runs 2 steps (finite KL, adapters move,
+    the best map is the folded W0 + A B); the index slot is not trained;
+(e) the stage-1 documents of a GLM tokenizer start with [gMASK] <sop> and keep the context length (Qwen unchanged).
+"""
+
+from __future__ import annotations
+
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+try:
+    import torch
+    import transformers
+
+    HAVE_TF5 = tuple(int(x) for x in transformers.__version__.split(".")[:2]) >= (5, 15)
+except ImportError:  # pragma: no cover
+    HAVE_TF5 = False
+
+VOCAB = 97
+IDS = ("s", "r", "t", "r")
+
+
+def _dsa(layers: int = 4, seed: int = 1, topk: int = 4):
+    from transformers import GlmMoeDsaConfig, GlmMoeDsaForCausalLM
+
+    torch.manual_seed(seed)
+    cfg = GlmMoeDsaConfig(vocab_size=VOCAB, hidden_size=64, intermediate_size=96, moe_intermediate_size=32,
+                          num_hidden_layers=layers, num_attention_heads=4, num_key_value_heads=4, kv_lora_rank=16,
+                          q_lora_rank=24, qk_rope_head_dim=8, qk_nope_head_dim=8, v_head_dim=8, n_routed_experts=8,
+                          num_experts_per_tok=2, n_shared_experts=1, first_k_dense_replace=1, index_n_heads=16,
+                          index_head_dim=16, index_topk=topk, indexer_types=["full", "shared"] * (layers // 2),
+                          pad_token_id=0, eos_token_id=1, max_position_embeddings=512,
+                          rope_parameters={"rope_theta": 8_000_000.0, "rope_type": "default"})
+    cfg._attn_implementation = "sdpa"
+    return GlmMoeDsaForCausalLM(cfg).eval()
+
+
+def _lite(layers: int = 3, seed: int = 2):
+    from transformers import Glm4MoeLiteConfig, Glm4MoeLiteForCausalLM
+
+    torch.manual_seed(seed)
+    cfg = Glm4MoeLiteConfig(vocab_size=VOCAB, hidden_size=48, intermediate_size=96, moe_intermediate_size=32,
+                            num_hidden_layers=layers, num_attention_heads=4, num_key_value_heads=4, kv_lora_rank=16,
+                            q_lora_rank=24, qk_rope_head_dim=8, qk_nope_head_dim=8, v_head_dim=8, n_routed_experts=8,
+                            num_experts_per_tok=2, n_shared_experts=1, first_k_dense_replace=1, pad_token_id=0,
+                            eos_token_id=1, max_position_embeddings=512)
+    cfg._attn_implementation = "sdpa"
+    return Glm4MoeLiteForCausalLM(cfg).eval()
+
+
+def _ids(n: int, seed: int) -> list[int]:
+    return torch.randint(2, VOCAB, (n,), generator=torch.Generator().manual_seed(seed)).tolist()
+
+
+def _deinterleave(x):
+    return torch.cat([x[..., 0::2], x[..., 1::2]], dim=-1)
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class SlotRopeTest(unittest.TestCase):
+    def test_strip_is_the_preroped_key(self) -> None:
+        from kvt.glm5 import prefill
+        from kvt.glm5_map import _rope, cache_features
+
+        for model in (_lite(), _dsa()):
+            caps: dict = {}
+            hooks = [layer.self_attn.kv_a_proj_with_mqa.register_forward_hook(
+                lambda _m, _i, o, li=li: caps.__setitem__(("kv", li), o)) for li, layer in enumerate(model.model.layers)]
+            for li, layer in enumerate(model.model.layers):
+                ix = getattr(layer.self_attn, "indexer", None)
+                if ix is not None:
+                    hooks.append(ix.k_norm.register_forward_hook(lambda _m, _i, o, li=li: caps.__setitem__(("ix", li), o)))
+            ids = _ids(20, 0)
+            _, rc = prefill(model, ids, chunk=1000)
+            for h in hooks:
+                h.remove()
+            feats = cache_features(model, rc, index=True)
+            rope, pos = _rope(model), torch.arange(20)
+            r = model.config.qk_rope_head_dim
+            for li, (lat, k_rot) in enumerate(rc):
+                pre = caps[("kv", li)][0, :, -r:]
+                torch.testing.assert_close(feats["key"][li], _deinterleave(pre), rtol=1e-5, atol=1e-5)
+                torch.testing.assert_close(rope.apply_keys(feats["key"][li][None, None], pos), k_rot, rtol=1e-5,
+                                           atol=1e-5)
+                if rc.indexer[li] is not None:
+                    pk = caps[("ix", li)][0]
+                    want = torch.cat([_deinterleave(pk[:, :r]), pk[:, r:]], -1)
+                    torch.testing.assert_close(feats["index"][li], want, rtol=1e-5, atol=1e-5)
+                    back = rope.apply_keys(feats["index"][li][None, None], pos)[0, 0]
+                    torch.testing.assert_close(back, rc.indexer[li][0], rtol=1e-5, atol=1e-5)
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class Stage1Test(unittest.TestCase):
+    def test_moments_solve_equals_direct_ridge(self) -> None:
+        from kvt.glm5 import prefill
+        from kvt.glm5_map import cache_features, capture_moments, solve_base
+
+        src, tgt = _lite(), _dsa()
+        docs = [_ids(40, i) for i in range(3)]
+        acc = capture_moments(src, tgt, docs, stride=2, device="cpu")
+        held = capture_moments(src, tgt, [_ids(40, 9)], stride=2, device="cpu")
+        art, nrmse = solve_base(acc, 2, 0.01, held=held, ids=IDS)
+        self.assertTrue(all(0 < v < 10 for v in nrmse.values()), nrmse)
+        self.assertEqual(set(nrmse), {"key", "value", "index", "pooled"})
+        # direct: stack the features of target layer 2's band and solve the ridge in float64
+        sf, tf = {"key": [], "value": []}, {"key": [], "value": [], "index": []}
+        for d in docs:
+            s = cache_features(src, prefill(src, d)[1], positions=slice(0, 40, 2))
+            t = cache_features(tgt, prefill(tgt, d)[1], positions=slice(0, 40, 2), index=True)
+            for k in sf:
+                sf[k].append(s[k])
+            for k in tf:
+                tf[k].append(t[k])
+        band = art.source_layers[2]
+        xk = torch.cat([torch.cat([f[s] for s in band], -1) for f in sf["key"]]).double()
+        xv = torch.cat([torch.cat([f[s] for s in band], -1) for f in sf["value"]]).double()
+        for kind, x in (("key", xk), ("value", xv), ("index", torch.cat([xk, xv], -1))):
+            y = torch.cat([f[2] for f in tf[kind]]).double()
+            w = torch.linalg.solve(x.T @ x + 0.01 * torch.eye(x.shape[1], dtype=x.dtype), x.T @ y)
+            torch.testing.assert_close(art.weights[f"2.{kind}"].double(), w, rtol=1e-4, atol=1e-5)
+        self.assertFalse(art.has_index(1))  # a "shared" indexer layer has no index slot
+        self.assertEqual(len(art.source_layers), 4)
+        self.assertTrue(all(len(b) == 2 for b in art.source_layers))
+
+
+def _identity_map(model, n_layers: int, index_from=None):
+    from kvt.glm5_map import Glm5Map
+
+    r, kv = model.config.qk_rope_head_dim, model.config.kv_lora_rank
+    w = {}
+    for t in range(n_layers):
+        w[f"{t}.key"] = torch.eye(r)
+        w[f"{t}.value"] = torch.eye(kv)
+        if index_from is not None and index_from[t] is not None:
+            w[f"{t}.index"] = index_from[t]
+    return Glm5Map(*IDS, source_layers=[(t,) for t in range(n_layers)], weights=w, metadata={"fit": "test"})
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class IdentityBridgeTest(unittest.TestCase):
+    def test_identity_map_reproduces_native(self) -> None:
+        from kvt import arm as arm_mod
+        from kvt.glm5 import prefill
+        from kvt.glm5_map import Glm5Map, load, map_cache
+        from kvt.mapper import load_mapper_artifact
+
+        model = _dsa(topk=1000)  # dense indexer: the (unmappable-by-identity) indexer keys do not change attention
+        n = len(model.model.layers)
+        idx = [torch.zeros(8 + 16, 16) if t % 2 == 0 else None for t in range(n)]  # any index map
+        art = _identity_map(model, n, idx)
+        ids = _ids(30, 3)
+        _, rc = prefill(model, ids[:22])
+        mapped = map_cache(art, model, model, rc)
+        for (lat, kr), (lat0, kr0) in zip(mapped, rc):
+            torch.testing.assert_close(lat, lat0, rtol=1e-5, atol=1e-5)
+            torch.testing.assert_close(kr, kr0, rtol=1e-5, atol=1e-5)
+        self.assertEqual([i is None for i in mapped.indexer], [i is None for i in rc.indexer])
+        native = arm_mod.run_native(model, torch.tensor([ids])).logits
+        cache = arm_mod.bridged_prefix_cache(model, model, art, torch.tensor([ids[:22]]), bridge="mapped",
+                                             source_rope=None, target_rope=None)
+        out = arm_mod.run_on_prefix(model, torch.tensor([ids[22:]]), cache).logits
+        torch.testing.assert_close(out, native, rtol=1e-4, atol=1e-4)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "m.safetensors"
+            art.save(p)
+            back = load(p)
+            via = load_mapper_artifact(p)
+        self.assertIsInstance(via, Glm5Map)
+        self.assertEqual(back.digest(), art.digest())
+        self.assertEqual(back.source_layers, art.source_layers)
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class Stage2Test(unittest.TestCase):
+    def test_distill_two_steps(self) -> None:
+        from kvt.glm5_map import capture_moments, distill, solve_base
+
+        src, tgt = _lite(), _dsa()
+        for p in list(src.parameters()) + list(tgt.parameters()):
+            p.requires_grad_(False)
+        base, _ = solve_base(capture_moments(src, tgt, [_ids(40, i) for i in range(3)], stride=1, device="cpu"),
+                             2, 0.01, ids=IDS)
+        cfg = SimpleNamespace(distill_rank=4, distill_init_std=0.02, lr=1e-2, weight_decay=0.0, steps=2, eff_batch=2,
+                              eval_every=1, warmup_frac=0.0, lr_schedule="constant", stopping="early_stop",
+                              es_patience=4, es_min_delta=0.0, grad_clip=1.0)
+        docs = [_ids(30, 20 + i) for i in range(4)]
+        with mock.patch.dict(os.environ, {"KVT_TEACHER_MEMO_GB": "1"}):
+            out, summ = distill(src, tgt, base, cfg, (docs[:3], [8, 8, 8]), (docs[3:], [8]), train_dev="cpu",
+                                log=lambda *_: None)
+        self.assertEqual(len(summ["history"]), 3)  # step 0 + 2 steps
+        self.assertTrue(all(torch.isfinite(torch.tensor(kl)) for _s, kl in summ["history"]))
+        self.assertEqual(out.metadata["index_trained"], "false")
+        for k, v in base.weights.items():
+            if k.endswith(".index"):
+                self.assertTrue(torch.equal(out.weights[k], v))
+        if summ["best_step"] > 0:
+            self.assertTrue(any(not torch.equal(out.weights[k], v) for k, v in base.weights.items()))
+
+    def test_frozen_cache_passes_gradients(self) -> None:
+        from kvt.glm5 import RowCache, prefill
+        from kvt.glm5_map import _logits_on, frozen_cache
+
+        model = _dsa()
+        for p in model.parameters():
+            p.requires_grad_(False)
+        ids = _ids(20, 5)
+        _, rc = prefill(model, ids[:14])
+        leaves = [(lat.clone().requires_grad_(True), kr.clone().requires_grad_(True)) for lat, kr in rc]
+        rc2 = RowCache(leaves, rc.indexer)
+        before = [k.shape for k, _ in leaves]
+        logits = _logits_on(model, ids[14:], frozen_cache(model, rc2), 14)
+        logits.float().logsumexp(-1).sum().backward()
+        self.assertTrue(all(lat.grad is not None and float(lat.grad.abs().sum()) > 0 for lat, _ in leaves))
+        self.assertEqual([k.shape for k, _ in leaves], before)
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class DocPrefixTest(unittest.TestCase):
+    def test_stage1_docs_start_with_gmask_sop(self) -> None:
+        from transformers import AutoTokenizer
+
+        from kvt import domain
+        from kvt.calibration import CalibrationSpec, _domain_pin, select_calibration_tokens
+
+        d = os.environ.get("KVT_TEST_GLM5_TOKDIR")
+        if not d or not (Path(d) / "GLM-5.3" / "tokenizer.json").exists():
+            self.skipTest("GLM-5 tokenizer files not available (set KVT_TEST_GLM5_TOKDIR)")
+        tok = AutoTokenizer.from_pretrained(Path(d) / "GLM-5.3")
+        rows = [{"text": f"Document {i}. " + "word " * 300, "id": str(i)} for i in range(12)]
+        spec = CalibrationSpec(train_sequences=3, selection_prompts=1, sequence_length=64, capture_stride=4,
+                               scan_limit=100, dataset=_domain_pin("generic-mix"))
+        with mock.patch.object(domain, "eligible_records", lambda *a, **k: (rows, len(rows), False)):
+            train, sel = select_calibration_tokens(spec, tok)
+        for doc in train + sel:
+            self.assertEqual(len(doc), 64)
+            self.assertEqual(doc[:2], [154822, 154824])
+            self.assertNotIn(154822, doc[2:])
+
+
+if __name__ == "__main__":
+    unittest.main()

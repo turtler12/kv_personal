@@ -193,6 +193,13 @@ def select_calibration_tokens(
             tokenized = tokenized + _extra_tier(spec, tokenizer, elig, requested - len(tokenized),
                                                 exclude={x.content_hash for x in samples})
     docs = [list(sample.token_ids)[: spec.sequence_length] for sample in tokenized[:requested]]
+    from .chat import seq_prefix_ids
+
+    start = seq_prefix_ids(tokenizer)  # GLM: [gMASK] <sop> (position 0 never a raw token); every other family: []
+    if start:
+        if spec.chat_wrap:
+            raise ValueError("chat_wrap carries Qwen3 markup; not for a family with a sequence start")
+        docs = [start + doc[: spec.sequence_length - len(start)] for doc in docs]
     if spec.chat_wrap:  # keep length exact: header + document[:L - header - footer] + footer
         from .benchmarks.spec import CHAT_CLOSE, CHAT_OPEN
 

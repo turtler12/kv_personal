@@ -465,6 +465,14 @@ def _learn_ridge_distill(
             f"got calibration dataset {spec.dataset.dataset_id!r}. Use a fineweb-* calibration preset."
         )
 
+    from .glm5_map import is_glm5_pair
+
+    if is_glm5_pair(prefill, decode):  # GLM-5 pair: compressed MLA + DSA indexer cache, its own map (kvt/glm5_map.py)
+        from .glm5_map import learn as glm5_learn
+
+        return glm5_learn(prefill, decode, spec=spec, ridge_lambda=ridge_lambda, standardize=standardize, reuse=reuse,
+                          device=device, dtype=dtype, fit_device=fit_device, calibrate=calibrate,
+                          distill_config=distill_config)
     cfg = DistillConfig.resolve(distill_config)
     nu = cfg.nu
     find_kw = dict(lam=ridge_lambda, stride=spec.capture_stride, standardize=standardize,

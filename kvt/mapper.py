@@ -957,6 +957,10 @@ def load_mapper_artifact(
     # Read fully into host memory (no mmap: mapper files live on the geesefs network volume, where an mmap under load
     # can SIGBUS) with transient-error retries; bit-identical tensors to safetensors' load_file(path, device).
     tensors, metadata = load_safetensors_robust(path, device=device)
+    if "glm5_map" in metadata:  # the GLM-5 pair's MLA map (kvt/glm5_map.py)
+        from .glm5_map import Glm5Map
+
+        return Glm5Map.from_tensors(tensors, metadata)  # type: ignore[return-value]
     if "artifact_json" not in metadata:
         raise ValueError("mapper artifact is missing artifact_json metadata")
     description = json.loads(metadata.pop("artifact_json"))
