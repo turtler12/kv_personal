@@ -79,4 +79,38 @@ store g2n8-7b-00714e04; deepseek GPUs 0-3, launched 19:11 UTC):
 - Pooled n150 Q+CNLI = .760 ≥ .757 trigger → n=300 + dominance extension launched.
 - One eval cell (LH m1024+sink1) needed a retry: transient HF Hub ReadTimeout, clean on rerun.
 
-(n300 + dominance pending)
+**n=300 extension** (n150 pooled .760 ≥ .757 trigger): QuALITY **.773**, CNLI **.730**
+(round-4: .780/.733). Pooled .7517 — *below* round-4's .757 on the same rows.
+
+**Δ(XL − round-4), paired doc-clustered bootstrap on the same n=300 rows**
+(raw/7b/delta_xl_vs_r4.json): Q −.007 [−.027, +.013], CNLI −.003 [−.023, +.017];
+**POOLED −.005 CI [−.018, +.008], P(>)=.241 — the 4× corpus produced a precisely-measured
+ZERO.** This is the 7B (mid-size) data-scaling point: tokens-per-mapper-param rose from
+.0014 to .0058 and the mapper didn't care; early stop landed at ~the same step (170 vs 180)
+with ~the same heldout KL (.1232 vs .1221). On this line, stage-2 data is NOT the binding
+constraint — consistent with the converged early stop already seen in round 4.
+
+**Dominance vs 14B native** (raw/7b/dominance_g2n8_7b_xl_vs_14b.json, n=600 paired):
+per-bench Q −.057 [−.107, −.007], CNLI +.030 [−.027, +.083];
+**POOLED −.013 CI [−.052, +.025], P(>)=.245 → PARITY, not strict dominance** —
+statistically indistinguishable from round-4's −.008 [−.048, +.032] on the same rows.
+The −.050 QuALITY residual did not close.
+
+**ctx24k secondary: NOT RUN.** The trigger (XL beats round-4's .757 pooled) failed at
+n=300 (.7517 < .757; paired Δ negative). Config + 5-GPU shard plan remain staged
+(sweeps/1018_g2n8_7b_xl_ctx24k.json) if the coordinator wants the context-capacity knob
+tested despite the data-knob null.
+
+**TTFT: inherited** from round 4 (same mapper architecture, same ν8 map FLOPs, same eval
+pipeline): m1024 2,803 ms vs 14B native 3,267 ms → still 1.17× faster at parity quality.
+
+**Verdict: NULL RESULT for data scaling on the 7B line — Δ(XL − round-4) pooled
+−.005 [−.018, +.008]. Round-4's parity-at-1.17×-speed stands as the 7B headline; strict
+dominance was NOT achieved, and the residual is concentrated in QuALITY (−.057). For the
+3-point scaling read: the 7B mid-size point contributes Δ ≈ 0 with a tight CI, so any
+data-scaling curve must come from the 14B (most data-starved) line.**
+
+Raw: `raw/7b/` (gate recompute, fit log, 8 bare anchors, 8 sink1 n150 cells, n300,
+dominance, paired delta). Mapper on deepseek:
+`~/kvt/mappers/q25-7B-to-q25-72B/mapper-k8-l0.01-s16-std0-e654ea5bda7d-ridge_distill.safetensors`
+(digest 10f1d3c7e5c0).

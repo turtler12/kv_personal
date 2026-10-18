@@ -1,0 +1,98 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/home/ubuntu/kvt/cache"
+ ],
+ "clusters_file": "/home/ubuntu/results/round4-7b/clusters.json",
+ "pairs": {
+  "g2n8-7b-XL sink1+anc1k": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-99db43373379",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.056666666666666664,
+     "ci95": [
+      -0.10666666666666667,
+      -0.006666666666666667
+     ],
+     "p_gt": 0.011,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.7733333333333333,
+     "acc_b": 0.83,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.03,
+     "ci95": [
+      -0.02666666666666667,
+      0.08333333333333333
+     ],
+     "p_gt": 0.84425,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.73,
+     "acc_b": 0.7,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.013333333333333334,
+    "ci95": [
+     -0.051666666666666666,
+     0.025
+    ],
+    "p_gt": 0.24465,
+    "n": 600,
+    "n_docs": 60,
+    "n_benches": 2
+   }
+  },
+  "r4 champ (same rows)": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-83a7699e5f5d",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.05,
+     "ci95": [
+      -0.1,
+      0.0
+     ],
+     "p_gt": 0.02275,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.78,
+     "acc_b": 0.83,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.03333333333333333,
+     "ci95": [
+      -0.03,
+      0.09333333333333334
+     ],
+     "p_gt": 0.849,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.7333333333333333,
+     "acc_b": 0.7,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.008333333333333333,
+    "ci95": [
+     -0.04833333333333333,
+     0.03166666666666667
+    ],
+    "p_gt": 0.34315,
+    "n": 600,
+    "n_docs": 60,
+    "n_benches": 2
+   }
+  }
+ }
+}
