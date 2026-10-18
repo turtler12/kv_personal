@@ -25,6 +25,16 @@ Families:
             carries the bos ``<s>`` as text: encode with add_special_tokens=False (as every kvt call site does).
             ``requires_bos``: every eval prompt must start with that BOS exactly once (check_bos; raw letters /
             text rows only with ``evaluate-benchmark --bos``).
+  glm4      (zai-org/GLM-4.7 chat_template.jinja, the RECEIVER's, used by every arm of the GLM pair incl. the
+            GLM-4-9B-0414 source, all tokenised with the 4.7 tokenizer: kvt.glm) ``[gMASK]<sop><|user|>`` ... (no
+            newline) ``<|assistant|>`` + ``<think>`` (thinking on: the template opens the reasoning block in the prompt)
+            or ``</think>`` (enable_thinking=False); stop at <|user|> / <|observation|> / <|endoftext|> (eos).
+            ``requires_bos`` with the two-token sequence start ``start_tokens`` = ``[gMASK]<sop>`` (no tokenizer BOS):
+            every prompt AND every stage-1 / calibration document opens with it exactly once (check_bos,
+            seq_prefix_ids, kvt.calibration), so position 0 is never a raw content token (attention sink).
+  glm4_0414 (zai-org/GLM-4-9B-0414 chat_template.jinja) ``[gMASK]<sop><|user|>\n`` ... ``<|assistant|>``, no thinking
+            toggle (the 9B never saw <think>): ONLY the 9B's own native arms (kvt.reason --native-chat glm4_0414); never
+            a transfer arm (the source prefills the receiver's glm4 markup).
 
 Call sites (1018): stage-2 prompts (kvt.reasoning_corpus.selfstudy_prompt_ids: the generic-selfstudy rows' stored
 Qwen3 prefix re-wrapped, rewrap_qwen_prompt), policy turns (kvt.distill.mixed_thinking_requests: tails, stop ids; a
@@ -54,10 +64,17 @@ class ChatFormat:
     # every prompt must start with the tokenizer's BOS id, exactly once (check_bos): Mistral 3 models use position 0
     # (<s>) as the attention sink, so a prompt without it (raw letters / text) is refused. Qwen3 / ERNIE: False.
     requires_bos: bool = False
+    # appended after ``tail`` for a thinking-ON turn when the template opens the reasoning block itself (GLM-4.7:
+    # "<think>"); "" = the model opens it (Qwen3)
+    think_on: str = ""
+    # the sequence start every prompt / training document opens with (GLM: "[gMASK]", "<sop>"); () = the tokenizer's
+    # BOS id (Mistral 3, with requires_bos) or nothing
+    start_tokens: tuple[str, ...] = ()
 
     def assistant_open(self, thinking: bool) -> str:
-        """The text after the user content: tail, plus the empty think block for a thinking-off turn (if any)."""
-        return self.tail + ("" if (thinking and self.supports_thinking) else self.no_think)
+        """The text after the user content: tail, plus the empty think block for a thinking-off turn (if any), or the
+        template's own think opening for a thinking-on turn (GLM-4.7)."""
+        return self.tail + (self.think_on if (thinking and self.supports_thinking) else self.no_think)
 
     def stop_ids(self, tokenizer: Any) -> set[int]:
         """Token ids that end an assistant turn (+ the tokenizer's eos), as kvt.reason / kvt.distill used them."""
@@ -116,14 +133,85 @@ MISTRAL3 = ChatFormat(
     requires_bos=True,
 )
 
-FORMATS: dict[str, ChatFormat] = {f.family: f for f in (QWEN3, ERNIE4_5, MISTRAL3)}
+# GLM (1018 GLM pair glm4-9B -> glm4.7-355B): EVERY arm uses the RECEIVER's (GLM-4.7) chat_template.jinja for one user
+# turn with add_generation_prompt -- byte-identical to apply_chat_template (tests/kvt/test_chat_glm.py):
+#   thinking on  (default / enable_thinking=True):  "[gMASK]<sop><|user|>{content}<|assistant|><think>"
+#   thinking off (enable_thinking=False):           "[gMASK]<sop><|user|>{content}<|assistant|></think>"
+# The template puts no newline after <|user|> and closes nothing after the answer: the model ends its turn with the next
+# role token (<|user|> / <|observation|>) or <|endoftext|> (eos).
+_GLM_START = ("[gMASK]", "<sop>")
+GLM4 = ChatFormat(
+    family="glm4",
+    head="[gMASK]<sop><|user|>",
+    tail="<|assistant|>",
+    no_think="</think>",
+    stop_tokens=("<|user|>", "<|observation|>", "<|endoftext|>"),
+    supports_thinking=True,
+    think_open="<think>",
+    think_close="</think>",
+    user_marker="<|user|>",
+    end_of_user="<|assistant|>",
+    requires_bos=True,
+    think_on="<think>",
+    start_tokens=_GLM_START,
+)
+# the 9B's OWN template (GLM-4-9B-0414 chat_template.jinja): "[gMASK]<sop><|user|>\n{content}<|assistant|>" (the model
+# writes the "\n" that opens its answer); no thinking toggle. Only for the 9B's own native arms (kvt.reason
+# --native-chat glm4_0414), tokenised with the shared 4.7 tokenizer (identical ids: none of the 4.7-only specials).
+GLM4_0414 = ChatFormat(
+    family="glm4_0414",
+    head="[gMASK]<sop><|user|>\n",
+    tail="<|assistant|>",
+    no_think="",
+    stop_tokens=("<|user|>", "<|observation|>", "<|endoftext|>"),
+    supports_thinking=False,
+    user_marker="<|user|>",
+    end_of_user="<|assistant|>",
+    requires_bos=True,
+    start_tokens=_GLM_START,
+)
+
+FORMATS: dict[str, ChatFormat] = {f.family: f for f in (QWEN3, ERNIE4_5, MISTRAL3, GLM4, GLM4_0414)}
+# native-arm overrides a run may request (kvt.reason --native-chat): run family -> formats allowed for natives
+NATIVE_OVERRIDES: dict[str, tuple[str, ...]] = {"glm4": ("glm4_0414",)}
 
 # model_type (config.json) -> family
 _MODEL_TYPES = {"qwen3": "qwen3", "qwen3_moe": "qwen3", "ernie4_5": "ernie4_5", "ernie4_5_moe": "ernie4_5",
-                "mistral3": "mistral3", "ministral3": "mistral3", "mistral": "mistral3"}
+                "mistral3": "mistral3", "ministral3": "mistral3", "mistral": "mistral3", "glm4": "glm4",
+                "glm4_moe": "glm4"}
 # Hub org/name prefix -> family (registry pins; no config load needed)
 _MODEL_ID_PREFIXES = (("Qwen/Qwen3", "qwen3"), ("baidu/ERNIE-4.5", "ernie4_5"), ("mistralai/Ministral-3", "mistral3"),
-                      ("mistralai/Mistral-Medium-3.5", "mistral3"))
+                      ("mistralai/Mistral-Medium-3.5", "mistral3"), ("zai-org/GLM-4", "glm4"))
+
+
+def start_ids(fmt: ChatFormat, tokenizer: Any) -> list[int]:
+    """The ids every sequence of ``fmt`` opens with: its ``start_tokens`` (GLM: [gMASK] <sop>), else the tokenizer's
+    BOS id (Mistral 3)."""
+    tok = getattr(tokenizer, "tokenizer", tokenizer)
+    if fmt.start_tokens:
+        unk = getattr(tok, "unk_token_id", None)
+        ids = [tok.convert_tokens_to_ids(t) for t in fmt.start_tokens]
+        if any(not isinstance(i, int) or i < 0 or i == unk for i in ids):
+            raise ValueError(f"{fmt.family}: the tokenizer lacks the sequence start {fmt.start_tokens} ({ids})")
+        return [int(i) for i in ids]
+    bos = getattr(tok, "bos_token_id", None)
+    if bos is None:
+        raise ValueError(f"{fmt.family}: the tokenizer has no bos_token_id")
+    return [int(bos)]
+
+
+def seq_prefix_ids(tokenizer: Any) -> list[int]:
+    """Ids prepended to every TRAINING document (stage 1 / calibration, kvt.calibration) of the tokenizer's family:
+    the ``start_tokens`` of a family that has them (GLM), else [] (Qwen3 / ERNIE / Mistral 3: documents unchanged).
+    Test doubles without a vocabulary and tokenizers of no known family: []."""
+    tok = getattr(tokenizer, "tokenizer", tokenizer)
+    if not hasattr(tok, "get_vocab"):
+        return []
+    try:
+        fmt = for_tokenizer(tok)
+    except KeyError:
+        return []
+    return start_ids(fmt, tok) if fmt.start_tokens else []
 
 
 def check_bos(fmt: ChatFormat | None, tokenizer: Any, ids: list[int], what: str = "prompt") -> list[int]:
@@ -133,6 +221,16 @@ def check_bos(fmt: ChatFormat | None, tokenizer: Any, ids: list[int], what: str 
     if fmt is None or not fmt.requires_bos:
         return ids
     tok = getattr(tokenizer, "tokenizer", tokenizer)
+    if fmt.start_tokens:  # GLM: a multi-token sequence start ([gMASK] <sop>), exactly once
+        pre = start_ids(fmt, tok)
+        n = len(pre)
+        if [int(i) for i in ids[:n]] != pre:
+            raise ValueError(f"{fmt.family} {what}: the ids must start with {''.join(fmt.start_tokens)} {pre} (the "
+                             f"family's sequence start); got {list(ids[:4])}... -- raw letters / text prompts need "
+                             "--bos (evaluate-benchmark) or the family chat template")
+        if [int(i) for i in ids[n:2 * n]] == pre:
+            raise ValueError(f"{fmt.family} {what}: the sequence start {pre} is doubled at the start of the ids")
+        return ids
     bos = getattr(tok, "bos_token_id", None)
     if bos is None:
         raise ValueError(f"{fmt.family} {what}: the tokenizer has no bos_token_id")
@@ -179,7 +277,7 @@ def for_tokenizer(tokenizer: Any) -> ChatFormat:
     """Chat format of a loaded tokenizer, read off its special tokens (no name plumbing needed at call sites).
 
     A Qwen3 tokenizer has ``<|im_start|>``, an ERNIE-4.5 one ``<|begin_of_sentence|>``, a Mistral-3 one ``[INST]`` +
-    ``[SYSTEM_PROMPT]``; a real tokenizer (one with a
+    ``[SYSTEM_PROMPT]``, a GLM one ``[gMASK]`` + ``<sop>`` (always :data:`GLM4`, the receiver's markup); a real tokenizer (one with a
     vocabulary) with neither raises KeyError. Test doubles that expose no vocabulary (the CPU tests' character / tail
     tokenizers) get the historical Qwen3 layout, which is what every such test was written against."""
     tok = getattr(tokenizer, "tokenizer", tokenizer)  # kvt wrappers keep the HF tokenizer in .tokenizer
@@ -189,6 +287,8 @@ def for_tokenizer(tokenizer: Any) -> ChatFormat:
         return ERNIE4_5
     if _known_token(tok, "[INST]") and _known_token(tok, "[SYSTEM_PROMPT]"):
         return MISTRAL3
+    if _known_token(tok, "[gMASK]") and _known_token(tok, "<sop>"):  # GLM-4 / 4.5 / 4.7 (the pair: the 4.7 file)
+        return GLM4
     if hasattr(tok, "get_vocab"):
         raise KeyError(f"no chat family recognised for tokenizer {type(tok).__name__}")
     return QWEN3

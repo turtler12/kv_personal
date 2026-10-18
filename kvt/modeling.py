@@ -96,7 +96,9 @@ class QwenRotaryAdapter:
     Historical name (``kvt.map_fused`` dispatches on it): the convention follows the model's family
     (:func:`kvt.arch.rope_convention` on ``model.config.model_type``) -- Qwen/Llama half-split (the original
     :mod:`kvt.rope` path, unchanged) or ERNIE-4.5 interleaved (:func:`kvt.arch.apply_rope_interleaved`). Strip is the
-    exact inverse of the model's forward rotation, incl. a non-unit ``rotary_emb.attention_scaling``."""
+    exact inverse of the model's forward rotation, incl. a non-unit ``rotary_emb.attention_scaling``. PARTIAL rotary
+    (GLM: the rotary module's angles are narrower than the head, ``rotary_dim = cos.shape[-1]`` as the model takes it):
+    the convention is applied to ``keys[..., :rotary_dim]`` and the remaining dims pass through unchanged."""
 
     model: Any
 
@@ -105,6 +107,29 @@ class QwenRotaryAdapter:
 
         del layer_index
         cos, sin = self._cos_sin(keys, positions)
+        return self._partial(keys, cos, sin, self._strip)
+
+    def apply_keys(self, keys: Any, positions: Any, layer_index: int | None = None) -> Any:
+        """Apply the model's RoPE rotation to content-space cache keys."""
+
+        del layer_index
+        cos, sin = self._cos_sin(keys, positions)
+        return self._partial(keys, cos, sin, self._apply)
+
+    @staticmethod
+    def _partial(keys: Any, cos: Any, sin: Any, fn: Any) -> Any:
+        """``fn`` on the whole head (full-width angles: every family but GLM, the unchanged path) or on the first
+        ``cos.shape[-1]`` dims with the rest passed through (partial rotary)."""
+        rd = int(cos.shape[-1])
+        if rd == int(keys.shape[-1]):
+            return fn(keys, cos, sin)
+        if rd > int(keys.shape[-1]) or rd % 2:
+            raise ValueError(f"rotary angles of width {rd} do not fit keys of head_dim {int(keys.shape[-1])}")
+        import torch
+
+        return torch.cat([fn(keys[..., :rd], cos, sin), keys[..., rd:]], dim=-1)
+
+    def _strip(self, keys: Any, cos: Any, sin: Any) -> Any:
         if self.interleaved:
             from .arch import apply_rope_interleaved
 
@@ -115,16 +140,22 @@ class QwenRotaryAdapter:
             out = out / (scaling * scaling)
         return out
 
-    def apply_keys(self, keys: Any, positions: Any, layer_index: int | None = None) -> Any:
-        """Apply the model's RoPE rotation to content-space cache keys."""
-
-        del layer_index
-        cos, sin = self._cos_sin(keys, positions)
+    def _apply(self, keys: Any, cos: Any, sin: Any) -> Any:
         if self.interleaved:
-            from .arch import apply_rope_interleaved
+            from .arch import NATIVE_DTYPE_MATH, apply_rope_interleaved
 
-            return apply_rope_interleaved(keys, cos, sin)
+            native = str(getattr(getattr(self.model, "config", None), "model_type", "") or "") in NATIVE_DTYPE_MATH
+            return apply_rope_interleaved(keys, cos, sin, native_dtype=native)
         return apply_rope(keys, cos, sin)
+
+    @property
+    def partial(self) -> bool:
+        """The model rotates only part of each head (GLM ``partial_rotary_factor`` < 1)."""
+        from .arch import rotary_dim
+
+        config = getattr(self.model, "config", None)
+        head_dim = getattr(config, "head_dim", None) or 0
+        return bool(head_dim) and rotary_dim(config, int(head_dim)) < int(head_dim)
 
     @property
     def rope_convention(self) -> str:
@@ -144,11 +175,16 @@ class QwenRotaryAdapter:
         return float(getattr(rotary, "attention_scaling", 1.0) or 1.0)
 
     def require_half_split(self, where: str) -> None:
-        """Raise for a model whose RoPE is not the half-split convention (code paths that apply
-        ``kvt.rope.apply_rope`` to precomputed ``_cos_sin`` angles directly)."""
+        """Raise for a model whose RoPE is not the FULL-WIDTH half-split convention (code paths that apply
+        ``kvt.rope.apply_rope`` to precomputed ``_cos_sin`` angles directly: on partial-rotary angles that would
+        silently rotate the whole head)."""
         if self.interleaved:
             raise NotImplementedError(f"{where} applies Qwen/Llama half-split RoPE to precomputed angles; "
                                       f"{getattr(self.model.config, 'model_type', '?')} uses interleaved RoPE")
+        if self.partial:
+            raise NotImplementedError(f"{where} applies full-width half-split RoPE to precomputed angles; "
+                                      f"{getattr(self.model.config, 'model_type', '?')} rotates only part of each head "
+                                      "(partial_rotary_factor < 1)")
 
     def _cos_sin(self, keys: Any, positions: Any) -> tuple[Any, Any]:
         import torch

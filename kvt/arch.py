@@ -12,6 +12,13 @@ property of the model family, dispatched on ``config.model_type``:
   rotary module's ``cos`` / ``sin`` ``repeat_interleave(2)``-ed, ``rotate_half(x) = stack((-x[..., 1::2],
   x[..., 0::2]), -1).flatten(-2)``, computed in float32 and cast back to the key dtype -- exactly the model's own
   arithmetic, so :func:`apply_rope_interleaved` reproduces the cached keys from the pre-RoPE keys.
+* GLM (1018 GLM pair; transformers ``models/glm4`` / ``models/glm4_moe`` ``apply_rotary_pos_emb``): PARTIAL rotary
+  (``partial_rotary_factor`` 0.5: only dims ``[0, rotary_dim)`` = [0, 64) of 128 rotate, the rest pass through; the
+  rotary module's ``cos`` / ``sin`` are ``rotary_dim`` wide, and the models take ``rotary_dim = cos.shape[-1]``).
+  ``glm4`` (GLM-4-9B-0414) rotates those dims INTERLEAVED in the key dtype (no float32 upcast: :data:`NATIVE_DTYPE_MATH`);
+  ``glm4_moe`` (GLM-4.5 / 4.6 / 4.7) rotates them HALF-SPLIT (pairs ``(i, i + rotary_dim/2)``, the :mod:`kvt.rope` math).
+  :class:`kvt.modeling.QwenRotaryAdapter` applies the family convention to the first ``rotary_dim`` dims and keeps the
+  rest (:func:`rotary_dim`); a full-width model (every other family) takes the unchanged code path.
 
 The rotary module's ``cos`` / ``sin`` already carry ``attention_scaling`` (s; 1.0 for default RoPE): the forward
 rotation is ``s * R``, so its exact inverse is ``R^T / s`` = ``(x cos - rot(x) sin) / s^2``. The division happens only
@@ -37,12 +44,24 @@ _ROPE_BY_MODEL_TYPE: dict[str, str] = {
     # MistralForCausalLM; yarn RoPE with attention_scaling 1.416 on the 128B, inverted exactly by the strip)
     "mistral": HALF_SPLIT,
     "ministral3": HALF_SPLIT,
+    # GLM (1018): both partial (rotary_dim 64 of head_dim 128); the 9B dense model interleaved, the MoE models half-split
+    "glm4": INTERLEAVED,
+    "glm4_moe": HALF_SPLIT,
 }
+# interleaved families whose model rotates in the KEY dtype (cos / sin cast to it; ERNIE upcasts to float32)
+NATIVE_DTYPE_MATH: frozenset[str] = frozenset({"glm4"})
 
 
 def rope_convention(config: Any) -> str:
     """``"interleaved"`` for the families in ``_ROPE_BY_MODEL_TYPE``, else ``"half_split"`` (Qwen / Llama)."""
     return _ROPE_BY_MODEL_TYPE.get(str(getattr(config, "model_type", "") or ""), HALF_SPLIT)
+
+
+def rotary_dim(config: Any, head_dim: int) -> int:
+    """Rotated dims per head: ``int(head_dim * partial_rotary_factor)`` (transformers' default RoPE init; 1.0 when the
+    config has no factor) -- GLM: 64 of 128; every other family: ``head_dim``."""
+    factor = getattr(config, "partial_rotary_factor", None)
+    return int(head_dim * float(1.0 if factor is None else factor))
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +71,7 @@ class KVGeometry:
     kv_heads: int
     head_dim: int
     rope: str
+    rotary_dim: int | None = None  # rotated dims per head (None = head_dim; GLM: 64)
 
 
 def kv_geometry(config: Any) -> KVGeometry:
@@ -60,7 +80,8 @@ def kv_geometry(config: Any) -> KVGeometry:
 
     shape = infer_model_shape(config)
     return KVGeometry(model_type=str(getattr(config, "model_type", "") or ""), layers=shape.layers,
-                      kv_heads=shape.kv_heads, head_dim=shape.head_dim, rope=rope_convention(config))
+                      kv_heads=shape.kv_heads, head_dim=shape.head_dim, rope=rope_convention(config),
+                      rotary_dim=rotary_dim(config, shape.head_dim))
 
 
 def check_same_head_dim(source_dim: int, target_dim: int, *, where: str) -> None:
@@ -95,9 +116,12 @@ def _rotate_interleaved(x: Any) -> Any:
     return torch.stack((-x[..., 1::2], x[..., 0::2]), dim=-1).flatten(-2)
 
 
-def apply_rope_interleaved(values: Any, cos: Any, sin: Any, *, inverse: bool = False, scaling: float = 1.0) -> Any:
+def apply_rope_interleaved(values: Any, cos: Any, sin: Any, *, inverse: bool = False, scaling: float = 1.0,
+                           native_dtype: bool = False) -> Any:
     """ERNIE-4.5 interleaved RoPE on ``[batch, heads, seq, d]`` (float32 math, cast back to ``values.dtype``);
-    ``inverse=True`` is the exact inverse of the forward rotation (incl. ``attention_scaling``)."""
+    ``inverse=True`` is the exact inverse of the forward rotation (incl. ``attention_scaling``). ``native_dtype``
+    (GLM-4 ``glm4``): the FORWARD rotation in ``values.dtype`` with ``cos`` / ``sin`` cast to it, as that model computes
+    it (bitwise in bf16 too); the inverse stays in float32."""
     import torch
 
     if values.ndim != 4:
@@ -108,6 +132,9 @@ def apply_rope_interleaved(values: Any, cos: Any, sin: Any, *, inverse: bool = F
         raise TypeError("values must be a floating-point tensor")
     c = _interleaved_angles(cos, values)
     s = _interleaved_angles(sin, values)
+    if native_dtype and not inverse:
+        c, s = c.to(values.dtype), s.to(values.dtype)
+        return (values * c) + (_rotate_interleaved(values) * s)
     x = values.float()
     if not inverse:
         return ((x * c) + (_rotate_interleaved(x) * s)).to(values.dtype)

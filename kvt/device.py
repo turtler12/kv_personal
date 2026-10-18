@@ -33,6 +33,7 @@ def _sibling_rope_compatible(source_model: Any, target_model: Any) -> bool:
         "model_type",  # the RoPE convention follows the family (kvt/arch.py: half-split vs ERNIE interleaved)
         "rope_theta",
         "rope_scaling",
+        "partial_rotary_factor",  # GLM: rotary on part of each head (absent elsewhere: None == None)
         "max_position_embeddings",
         "hidden_size",
         "num_attention_heads",
