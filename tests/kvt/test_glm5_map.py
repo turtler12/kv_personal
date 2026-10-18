@@ -338,6 +338,65 @@ class GuardsTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class ResumeTest(unittest.TestCase):
+    """An interrupted + resumed fit equals an uninterrupted one (kvt.resume.ResumeState on a temp KVT_RESUME_ROOT)."""
+
+    def test_stage1_moments_resume(self) -> None:
+        from kvt.glm5_map import _MOMENT_FIELDS, capture_moments
+        from kvt.resume import ResumeState, SimulatedCrash
+
+        src, tgt = _lite(), _dsa()
+        docs = [_ids(30, i) for i in range(4)]
+        ref = capture_moments(src, tgt, docs, stride=2, device="cpu")
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_RESUME_ROOT": d}):
+            rs = ResumeState("a", "b", "s1", {"k": 1})
+            with mock.patch.dict(os.environ, {"KVT_TEST_CRASH_AT": "glm5_stage1:doc3"}):
+                with self.assertRaises(SimulatedCrash):
+                    capture_moments(src, tgt, docs, stride=2, device="cpu", resume=rs, every=2)
+            rs2 = ResumeState("a", "b", "s1", {"k": 1})
+            self.assertTrue(rs2.resumed)
+            got = capture_moments(src, tgt, docs, stride=2, device="cpu", resume=rs2, every=2)
+        self.assertEqual(got.n, ref.n)
+        for f in _MOMENT_FIELDS:
+            torch.testing.assert_close(getattr(got, f), getattr(ref, f), rtol=1e-12, atol=1e-12)
+
+    def test_stage2_resume_equals_uninterrupted(self) -> None:
+        from kvt.glm5_map import capture_moments, distill, solve_base
+        from kvt.resume import ResumeState, SimulatedCrash
+
+        src, tgt = _lite(), _dsa()
+        base = solve_base(capture_moments(src, tgt, [_ids(40, i) for i in range(3)], stride=1, device="cpu"),
+                          2, 0.01, ids=IDS)
+        cfg = SimpleNamespace(distill_rank=4, distill_init_std=0.02, lr=1e-2, weight_decay=0.0, steps=5, eff_batch=2,
+                              eval_every=1, warmup_frac=0.0, lr_schedule="constant", stopping="early_stop",
+                              es_patience=10, es_min_delta=0.0, grad_clip=1.0)
+        docs = [_ids(30, 20 + i) for i in range(5)]
+        args = (src, tgt, base, cfg, (docs[:4], [8, 8, 9, 7]), (docs[4:], [8]))
+
+        def run(**kw):
+            torch.manual_seed(0)
+            return distill(*args, train_dev="cpu", log=lambda *_: None, **kw)
+
+        ref, ref_s = run()
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_RESUME_ROOT": d}):
+            with mock.patch.dict(os.environ, {"KVT_TEST_CRASH_AT": "glm5_stage2:step3"}):
+                with self.assertRaises(SimulatedCrash):
+                    run(resume=ResumeState("a", "b", "s2", {"k": 2}))
+            torch.manual_seed(123)  # a different init: everything must come from the checkpoint
+            got, got_s = distill(*args, train_dev="cpu", log=lambda *_: None, resume=ResumeState("a", "b", "s2", {"k": 2}))
+            stop = os.path.join(d, "STOP")
+            open(stop, "w").close()
+            with mock.patch.dict(os.environ, {"KVT_DISTILL_STOP_FILE": stop}):
+                _o, st = run()
+        self.assertEqual(got_s["history"], ref_s["history"])
+        self.assertEqual(got_s["best_step"], ref_s["best_step"])
+        for k, v in ref.weights.items():
+            torch.testing.assert_close(got.weights[k], v, rtol=1e-6, atol=1e-7)
+        self.assertTrue(st["stopped_by_file"])
+        self.assertEqual(st["steps_run"], 1)  # stopped at the first held-out check
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
 class DocPrefixTest(unittest.TestCase):
     def test_stage1_docs_start_with_gmask_sop(self) -> None:
         from transformers import AutoTokenizer
