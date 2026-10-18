@@ -8,6 +8,7 @@ arithmetic). Deterministic from the item index; answers are exact integers. It c
 
 from __future__ import annotations
 
+import dataclasses
 import random
 from collections.abc import Callable
 from typing import Any
@@ -140,6 +141,29 @@ register(ReasonBench(
     name="zebralogic", load=_zebra_items, extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"),
     check=lambda pred, it: pred == it.answer, max_new=8192,
     note="ZebraLogic mc_mode, Medium+Large sizes, one question per puzzle (474 puzzles); context ~330 tokens",
+))
+
+# 1018 Mistral protocol: Ministral-3B has no thinking toggle, so every arm (3B, map, 128B) runs the family chat template
+# with reasoning_effort none and a VISIBLE chain of thought. ``zebralogic_cot`` = the SAME items / ids / gold / order as
+# ``zebralogic``, only the answer-format line is replaced by the think benches' instruction (THINK_INSTRUCTION below:
+# "Think it through, then answer with the letter of the correct option, in the form "Answer: X"."). Same parser.
+_ZEBRA_ANSWER_LINE = '\n\nAnswer with the letter of the correct option, in the form "Answer: X".'
+_COT_INSTRUCTION = '\n\nThink it through, then answer with the letter of the correct option, in the form "Answer: X".'
+
+
+def _zebra_cot_items() -> list[ReasonItem]:
+    out = []
+    for it in _zebra_items():
+        if not it.question.endswith(_ZEBRA_ANSWER_LINE):
+            raise ValueError(f"zebralogic item {it.id}: unexpected answer-format line")
+        out.append(dataclasses.replace(it, question=it.question[: -len(_ZEBRA_ANSWER_LINE)] + _COT_INSTRUCTION))
+    return out
+
+
+register(ReasonBench(
+    name="zebralogic_cot", load=_zebra_cot_items, extract=_letter(r"Answer:\s*\**\s*\(?([A-J])\b"),
+    check=lambda pred, it: pred == it.answer, max_new=8192,
+    note="zebralogic items with the think-then-answer instruction (1018 Mistral protocol: visible CoT, no toggle)",
 ))
 
 
