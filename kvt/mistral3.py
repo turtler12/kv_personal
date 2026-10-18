@@ -407,7 +407,9 @@ def load_ministral3(spec: Any, *, device: str = "cuda:0", dtype: str | Any = "bf
                                                                       local_files_only=local_files_only)
     cfg = mistral_config(text_config_dict(snap / "config.json"))
     assert_expected_shape(spec, infer_model_shape(cfg))
-    devs = devices if devices is not None else receiver_devices(device)
+    # only a model too big for one GPU (the 128B receiver) spreads over GPUs; the 3B source stays on ``device``
+    multi = spec.model_id.startswith("mistralai/Mistral-Medium")
+    devs = devices if devices is not None else (receiver_devices(device) if multi else [device])
     dmap = receiver_device_map(cfg.num_hidden_layers, devs) if len(devs) > 1 else {
         "model.embed_tokens": devs[0], "model.rotary_emb": devs[0], "model.layers": devs[0], "model.norm": devs[0],
         "lm_head": devs[0]}
