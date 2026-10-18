@@ -242,3 +242,87 @@ G2n8-sup1k map). The protocol, items and scorers are those of `plots/1013_p1_acc
 | BigCodeBench | +0.100 [+0.051, +0.146]* | +0.150 [+0.109, +0.191]* | +0.138 [+0.087, +0.189]* | +0.166 [+0.114, +0.213]* | 0.77 [0.50, 1.04] | 0.82 [0.65, 1.01] | 0.70 [0.51, 0.89] | 0.78 [0.63, 0.93] |
 
 The pooled recovery is descriptive (a sum over benches with different clusterings; no CI). The per-eval CIs are above.
+
+**ZebraLogic fresh 274** (items 200–473, never used anywhere in this study; puzzle-clustered, paired):
+
+| arm | accuracy |
+|---|---|
+| 1.7B | .569 [.507, .628] |
+| 1.7B→32B map | .609 [.551, .668] |
+| 32B | .865 [.825, .905] |
+| 1.7B→8B sup1k map | .540 [.482, .599] |
+
+- Map 32B − 1.7B: +.040 [−.026, +.106], a tie. The 8B map − 1.7B is −.029 [−.095, +.040], also a tie.
+- On both ZebraLogic sets the 32B map is a tie with a positive point estimate (+.035 on 200, +.040 on fresh 274).
+  The 8B map was negative on both sets. So the 32B map **no longer trails** 1.7B on long grid reasoning, but it does
+  not clearly beat it either.
+- Declared: the 1.7B fresh rows here are a new draw (continuous sampler; .569). The 1016 fresh-274 1.7B native
+  (.609) came from another store and run.
+
+## 4. Source axis: does a bigger source cache transfer better? (4B → 8B / 14B / 32B, same recipe)
+
+*(2026-10-18 02:30 UTC; core 5. The other 13 evals are running.)*
+- **Setup:** the same rc-8660e1807241, run as `kvt learn --prefill 4B --decode M`, so only the source changes.
+- **Couplings forced by the source (declared):**
+  - stage-1 features are the 4B's 8-layer relative-depth band of its 36 layers (c(t) = t·35/(L−1));
+  - the docs are tokenized by the 4B tokenizer, which is byte-identical to the 1.7B's.
+- **Stage-2 supervision:** the same cached receiver answers.
+  - For 8B these are the big→small session's cap-1024 answers, generated at cap 1,024. The 1.7B→8B sup1k map used
+    8B's cap-4,096 turns cut to 1,024: same streams and distribution, not bitwise.
+- **Fits** (held-out KL, base → best (step); descriptive only, never used to rank):
+
+| pair | base | best (step) | stop |
+|---|---|---|---|
+| 4B→8B | .1231 | .0569 (105) | 125 |
+| 4B→14B | .2187 | .0651 (180) | 200 |
+| 4B→32B | .3381 | .0908 (165) | 185 |
+
+  For comparison, the 1.7B-source best KLs on the same receivers are ≈.10 (8B), .0998 (14B) and .1122 (32B).
+
+**Receiver 8B** (natives 1.7B / 4B / 8B; maps 1.7B→8B and 4B→8B):
+
+| eval | 1.7B | 4B | 8B | map 1.7B→8B | map 4B→8B | 4B-src − 1.7B-src map | 4B-src map − 4B | 4B-src map − 8B | gap rec. vs 4B |
+|---|---|---|---|---|---|---|---|---|---|
+| QuALITY-off | 0.552 | 0.706 | 0.768 | 0.634 | 0.700 | +0.066 [+0.030, +0.102]* | -0.006 [-0.034, +0.024] | -0.068 [-0.096, -0.040]* | -0.10 [-1.00, 0.29] |
+| LB2-off | 0.258 | 0.381 | 0.443 | 0.464 | 0.433 | -0.031 [-0.133, +0.072] | +0.052 [-0.041, +0.146] | -0.010 [-0.093, +0.073] | n.d. |
+| ZebraLogic | 0.595 | 0.800 | 0.790 | 0.500 | 0.760 | +0.260 [+0.195, +0.325]* | -0.040 [-0.095, +0.015] | -0.030 [-0.090, +0.030] | n.d. |
+| DevEval | 0.274 | 0.356 | 0.380 | 0.336 | 0.378 | +0.042 [+0.016, +0.068]* | +0.022 [-0.004, +0.048] | -0.002 [-0.031, +0.027] | n.d. |
+| QMSum | 0.322 | 0.380 | 0.395 | 0.316 | pending | — | — | — | n.d. |
+
+**Receiver 14B** (natives 1.7B / 4B / 14B; maps 1.7B→14B and 4B→14B):
+
+| eval | 1.7B | 4B | 14B | map 1.7B→14B | map 4B→14B | 4B-src − 1.7B-src map | 4B-src map − 4B | 4B-src map − 14B | gap rec. vs 4B |
+|---|---|---|---|---|---|---|---|---|---|
+| QuALITY-off | 0.552 | 0.706 | 0.788 | 0.644 | 0.720 | +0.076 [+0.044, +0.108]* | +0.014 [-0.022, +0.050] | -0.068 [-0.100, -0.036]* | 0.17 [-0.38, 0.51] |
+| LB2-off | 0.258 | 0.381 | 0.392 | 0.423 | 0.330 | -0.093 [-0.177, -0.010]* | -0.052 [-0.165, +0.062] | -0.062 [-0.153, +0.031] | n.d. |
+| ZebraLogic | 0.595 | 0.800 | 0.860 | 0.565 | 0.735 | +0.170 [+0.105, +0.235]* | -0.065 [-0.125, -0.005]* | -0.125 [-0.180, -0.075]* | -1.08 [-6.67, 0.00] |
+| DevEval | 0.274 | 0.356 | 0.422 | 0.322 | 0.398 | +0.076 [+0.043, +0.113]* | +0.042 [+0.009, +0.077]* | -0.024 [-0.051, +0.004] | 0.64 [0.19, 1.06] |
+| QMSum | 0.322 | 0.380 | 0.414 | 0.348 | 0.395 | +0.047 [+0.021, +0.070]* | +0.015 [-0.006, +0.035] | -0.019 [-0.047, +0.007] | 0.44 [-0.22, 1.45] |
+
+**Receiver 32B** (natives 1.7B / 4B / 32B; maps 1.7B→32B and 4B→32B):
+
+| eval | 1.7B | 4B | 32B | map 1.7B→32B | map 4B→32B | 4B-src − 1.7B-src map | 4B-src map − 4B | 4B-src map − 32B | gap rec. vs 4B |
+|---|---|---|---|---|---|---|---|---|---|
+| QuALITY-off | 0.552 | 0.706 | 0.812 | 0.644 | 0.716 | +0.072 [+0.042, +0.104]* | +0.010 [-0.024, +0.044] | -0.096 [-0.132, -0.062]* | 0.09 [-0.28, 0.38] |
+| LB2-off | 0.258 | 0.381 | 0.423 | 0.361 | 0.381 | +0.021 [-0.061, +0.103] | +0.000 [-0.112, +0.113] | -0.041 [-0.135, +0.052] | n.d. |
+| ZebraLogic | 0.595 | 0.800 | 0.865 | 0.630 | 0.650 | +0.020 [-0.045, +0.085] | -0.150 [-0.220, -0.085]* | -0.215 [-0.280, -0.150]* | -2.31 [-12.01, -0.73] |
+| DevEval | 0.274 | 0.356 | 0.456 | 0.360 | 0.388 | +0.028 [-0.002, +0.059] | +0.032 [+0.000, +0.062] | -0.068 [-0.106, -0.030]* | 0.32 [0.00, 0.63] |
+| QMSum | 0.322 | 0.380 | 0.429 | 0.345 | 0.358 | +0.013 [-0.014, +0.040] | -0.022 [-0.050, +0.005] | -0.071 [-0.101, -0.043]* | -0.44 [-2.05, 0.08] |
+
+
+**Reading (core 5).**
+- **A 4B source cache is much better than a 1.7B one for the same receiver at 8B and 14B.**
+  - The 4B-source map beats the 1.7B-source map on QuALITY (+.066 / +.076), ZebraLogic (+.260 / +.170) and
+    DevEval (+.042 / +.076). At 14B it also wins QMSum (+.047).
+  - LB2-off is a tie at 8B and −.093* at 14B (n 97).
+  - 4B→8B is within ±.03 of the 8B native on LB2, ZebraLogic and DevEval, but −.068 on QuALITY.
+- **At 32B the source upgrade buys much less.**
+  - Only QuALITY improves (+.072*). ZebraLogic +.020, DevEval +.028, QMSum +.013 and LB2 +.021 are all ties.
+  - 4B→32B stays well below the 32B native (−.07 to −.22) and roughly at the 4B native's level. So with a 4B source,
+    a 32B receiver adds little on these five benches beyond what the 4B already does alone.
+  - The 64-layer receiver seems to be the bottleneck here, not the source.
+- **Gap recovered against the map's own source**, (map − 4B) / (M − 4B), is small or undefined.
+  - M − 4B is small (8B ≈ 4B on 4 of 5), so the ratio is mostly undefined.
+  - Where it is defined: DevEval .64 (14B) and .32 (32B), QuALITY .17 / .09.
+  - In other words, the more of the gap the source already covers, the less is left for the map to recover. Its
+    roughly fixed cost against the receiver (≈ −.02 to −.10) then eats most of the remaining headroom.
