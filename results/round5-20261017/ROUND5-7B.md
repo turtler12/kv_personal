@@ -53,4 +53,13 @@ provably identical work); the fresh-root rerun is the honest gate.
 
 ## Results
 
-(pending)
+**Fit** (`sweeps/1018_g2n8_7b_xl.json`, rc-99db43373379, calib e654ea5bda7d, corpus 9052ec40,
+store g2n8-7b-00714e04; deepseek GPUs 0-3, launched 19:11 UTC):
+- Stage 1: **base cache HIT** (`d00d0fd229ae7680`, heldout NRMSE .3668) as verified — zero recompute.
+- Stage 2: 5,120+400 docs, **supervised 3,872,804 tokens = 4.03× round-4's 961,481** (knob is clean).
+  ctx 12,288, gpu_peak alloc 24.4 GiB (lower than round-4's 43.7 — the larger heldout set streams).
+  Base heldout KL 5.9290 → **EARLY STOP 190/1280, best KL 0.1232 @ step 170**
+  (round-4: 0.1221 @ 180 — but on a DIFFERENT 400-doc heldout; not directly comparable).
+  ~142 s/step amortized (4× heldout checks dominate). Digest **10f1d3c7e5c0**.
+
+(evals pending)
