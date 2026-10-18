@@ -140,7 +140,7 @@ tokens; written before it runs):**
 | prompt format | 3B native | base map | sup1k map | sup1k map, pos. 0 native (`--native-sink 1`) | 128B native |
 |---|---|---|---|---|---|
 | letters (canonical; raw text, no BOS) | .696 | .252 (chance) | **.254 (chance)** | .638 | .886 |
-| chat (the receiver's template, `<s>` first; diagnostic) | .698 | — | **.678** | running | .882 |
+| chat (the receiver's template, `<s>` first; diagnostic) | .698 | — | **.678** | .670 | .882 |
 
 - letters: map − 3B −.442 [−.494, −.390]*; with native position 0: −.058 [−.102, −.018]*; base map + native
   position 0 .248 (still chance).
@@ -175,3 +175,14 @@ map − receiver −.13 to −.17); (b) the receiver's early-layer keys and sink
 map from this source predicts. Candidate fixes (all need a refit; not run): a native sink / first-W-tokens window in
 training and eval; more source layers for target layers 2–5 (ν 12 / 16); the receiver computing its first ~6 layers
 natively (cheap: 6 / 88 of its prefill).
+
+**Prefill cost (`tools/receiver_maptime.py`, fused apply, synthetic ids, median of 5):** map 1.48B params (88 × 2
+matrices of 8,192 → 1,024). 3B prefill + map on one H200 vs the 128B on 3 H200s (pipelined layers, no tensor
+parallelism; declared):
+
+| tokens | 3B prefill | map apply | 128B prefill | speedup |
+|---|---|---|---|---|
+| 1k | 18.8 ms | 13.9 ms | 418.0 ms | 12.8× |
+| 8k | 19.3 ms / 1k | 11.6 ms / 1k | 456.9 ms / 1k | 14.8× |
+
+The cost saving is real (≈ 0.07× of the receiver's prefill time, and 1 GPU instead of 3); the accuracy is not there.
