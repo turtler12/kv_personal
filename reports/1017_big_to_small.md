@@ -276,6 +276,44 @@ is labelled TASK-SPECIFIC.
   (rc-c5e95dbcf8d5) if time.
 - **Success:** > native with CI excluding 0 AND > the matched control.
 
+### 0.10 Protocol A: consolidated negative (rounds 2–7; written ~11:15 UTC 10-18)
+
+Protocol A is the target setup: the 8B prefills the context only, and the 1.7B reads the question and decodes. The
+table gives every generic arm's QuALITY-off 500. The gate is native .552; gate-passers and pre-registered controls got
+the panel.
+
+| arm | family | what changes | held-out KL (layout) | QuALITY-off | panel (ZebraLogic / DevEval / QuALITY-think) |
+|---|---|---|---|---|---|
+| 1.7B native | — | — | .555 (prompt) | .552 | .595 / .274 / .638 |
+| pilot (rc-5c68571f87df) | replace | 8B→1.7B ridge + rank-16 KL-to-8B | .2985 | .492 | .385 / .200 / .568 |
+| stage-1 base alone | replace | ridge only | .996 | .456 | — |
+| SELF | own cache | identity + rank-16 on own band | .2824 | .546 | .585 / .234 / .624 |
+| FUSION | fused | own + 8B band → rank-16 | .2816 | .530 | gated |
+| FUSION-CW | fused | + context-weighted KL | CW .581 | .544 | gated |
+| FUSION-anchor | fused | + .1 KL to native | .2821 | .534 | gated |
+| SELF-CW | own cache | CW on SELF | CW .577 | .552 | .550 / .238 / .624 |
+| FUSE-GKD | fused | on-policy student rollouts | .2748 (own rollouts) | .526 | gated (.572 gate) |
+| FUSER-MLP | fused | non-linear residual (hidden 1,024) | .2833 | .530 | gated |
+| SELF-MLP | own cache | same MLP on own band | .2855 | .520 | gated |
+| **FUSER-MLP-CW** | fused | MLP + CW | CW .5881 | **.570** (vs native +.018 [−.010, +.046]) | .565 / pending / pending |
+| SELF-MLP-CW | own cache | its control | CW .5880 | .544 | (control) running |
+| FUSE-LoRA | fused + reader | + rank-32 decoder LoRA | .2708 | .544 (its LoRA'd 1.7B alone .546) | gated |
+| LoRA-only (distillation baseline) | own cache + reader | identity map frozen + rank-32 LoRA | .2723 | .538 (merged native .546) | .555 / .244 / .620 |
+| #2 QA-SPLIT-FUSE-LoRA | fused + reader | split layout + QA data | .2885 (split) | .548 | gated (.572) |
+| #3 QA-SPLIT LoRA-only | own cache + reader | its control | .2907 (split) | .552 (merged .554) | — |
+| #2r QA-SPLIT-PILOT-LoRA | replace + reader | pilot map + LoRA, split, QA | .3172 (split) | .470 | closed (§0.8) |
+
+**Read:**
+1. Every cache-side design that keeps the 1.7B as the reader lands at native ± .02 on QuALITY-off. Each is
+   indistinguishable from its own-cache control (SELF, SELF-MLP, SELF-CW, LoRA-only, QA LoRA-only). The 8B's
+   information does not get through a frozen or LoRA-adapted 1.7B reader at the context split.
+2. Replace-cache designs (pilot, #2r) lose 6–8 points: the translation loss is never recovered.
+3. Held-out KL to the 8B on the 8B's own turns falls by half for every arm (.555 → ~.27–.29), but it is not a proxy
+   for reading. It measures steering the 1.7B toward the 8B's style, which the own-cache controls achieve equally.
+4. The only point estimate above native, FUSER-MLP-CW .570, is a tie in CI (+.018 [−.010, +.046]). Its control
+   SELF-MLP-CW reads .544 (difference +.026, CI pending). It is not a win by the pre-registered bar, and the ablation
+   ladder was not triggered.
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).
