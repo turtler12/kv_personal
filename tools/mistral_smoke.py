@@ -204,6 +204,9 @@ def main() -> int:
         legacy, _ = caches["tgt"]
         n = min(1024, a.ctx)
         ldevs = layer_devices(tgt.model)
+        for m_ in (src.model, tgt.model):  # frozen models, as in kvt.distill (else backward allocates weight grads)
+            for p_ in m_.parameters():
+                p_.requires_grad_(False)
         params = [(k[:, :, :n].detach().to(dev).clone().requires_grad_(True),
                    v[:, :, :n].detach().to(dev).clone().requires_grad_(True)) for k, v in legacy]
         with torch.no_grad():
