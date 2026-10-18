@@ -38,7 +38,10 @@ def _reset_peaks() -> None:
     import torch
 
     for i in range(torch.cuda.device_count()):
-        torch.cuda.reset_peak_memory_stats(i)
+        try:
+            torch.cuda.reset_peak_memory_stats(i)
+        except RuntimeError:  # a device with no allocation yet ("Invalid device argument")
+            pass
 
 
 def _zebra_items(n: int) -> list:
