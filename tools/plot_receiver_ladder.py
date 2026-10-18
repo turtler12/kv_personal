@@ -34,13 +34,17 @@ def tint(hex_color: str, f: float = 0.55) -> str:
     return "#{:02x}{:02x}{:02x}".format(*(round(c + (255 - c) * f) for c in (r, g, b)))
 
 
-def collect() -> list[dict]:
+EXTRA = ("generation · reasoning on (code)", "gen", ("deveval_think", "bcb_think"))
+EXTRA_PRETTY = {"deveval_think": "DevEval (think)", "bcb_think": "BCB (think)"}
+
+
+def collect(extra: bool = False) -> list[dict]:
     import plot_1013_p1 as P
     import receiver_sweep_table as T
 
     maps = T._parse_maps([f"{m}={c}" for m, c in MAPS.items()])
     out = []
-    for title, regime, benches in P.SUPER:
+    for title, regime, benches in (*P.SUPER, *((EXTRA,) if extra else ())):
         for bench in benches:
             r = T.analyze(regime, bench, ["1.7B", *RECEIVERS], maps)
             r["super"] = title
@@ -65,7 +69,7 @@ def draw(res: list[dict], out: str) -> None:
         bars += [(f"map:{m}", f"1.7B→{m} map", tint(COLORS[m]), COLORS[m]),
                  (m, f"{m} native", COLORS[m], COLORS[m])]
     nb, w, gap = len(bars), 0.8, 1.6
-    fig, ax = plt.subplots(figsize=(34, 9.5))
+    fig, ax = plt.subplots(figsize=(34 + 3.8 * max(0, len(res) - 18), 9.5))
     x0, centers, supers = 0.0, [], []
     for r in res:
         xs = [x0 + i * w for i in range(nb)]
@@ -96,7 +100,7 @@ def draw(res: list[dict], out: str) -> None:
         if i:
             ax.axvline(lo - gap / 2 + w / 2, color="#333333", linestyle="--", linewidth=1.1, zorder=1)
     ax.set_xticks(centers)
-    ax.set_xticklabels([f"{P.pretty(r['bench'])}\nn={r['n']}" for r in res], fontsize=9)
+    ax.set_xticklabels([f"{EXTRA_PRETTY.get(r['bench'], P.pretty(r['bench']))}\nn={r['n']}" for r in res], fontsize=9)
     ax.set_xlim(-w, x0 - gap)
     ax.set_ylim(0, 1.0)
     ax.set_ylabel("score (accuracy / pass@1 / key-fact recall)", fontsize=11)
@@ -131,8 +135,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="plots/1017_receiver_ladder.png")
     ap.add_argument("--json", default=None, help="write the per-eval numbers (receiver_sweep_table.analyze dicts)")
     ap.add_argument("--from-json", default=None, help="draw from a saved --json instead of recomputing")
+    ap.add_argument("--with-think-code", action="store_true",
+                    help="append the reasoning-on code group (deveval_think, bcb_think; report §6)")
     a = ap.parse_args(argv)
-    res = json.loads(Path(a.from_json).read_text()) if a.from_json else collect()
+    res = json.loads(Path(a.from_json).read_text()) if a.from_json else collect(a.with_think_code)
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1))
     draw(res, a.out)
