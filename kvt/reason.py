@@ -629,6 +629,11 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             settings["sampling"] = SAMPLING_NOTHINK
         if os.environ.get("KVT_SAMPLING_TEMPERATURE"):  # 1015 diagnostic: same seeds, another temperature (own result set)
             settings["sampling"] = {**settings["sampling"], "temperature": float(os.environ["KVT_SAMPLING_TEMPERATURE"])}
+        # 1017 PROTOCOL B (KVT_REASON_TRANSFER_SPLIT=full): a transfer arm's source prefills the WHOLE prompt (question,
+        # chat header and tail included) except its last token; B runs that token and generates. Own result set.
+        full_split = bool(cfg) and os.environ.get("KVT_REASON_TRANSFER_SPLIT", "ctx") == "full"
+        if full_split:
+            settings["transfer_split"] = "full"
         if cfg and key_renorm:  # transfer arms only: re-impose B's key RMS-norm invariant on mapped keys
             settings["key_renorm"] = True
         if cfg and os.environ.get("KVT_MAP_FP32") == "1":  # diagnostic: map applied in fp32 (kvt.arm.bridge_cache)
@@ -719,8 +724,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 path.write_text(json.dumps({"settings": key, "batch": nb, "sampler": SAMPLER}) + "\n")
             gm, tok, _ = model(gen_name)
             stop = {tok.convert_tokens_to_ids("<|im_end|>"), tok.convert_tokens_to_ids("<|endoftext|>")}
-            prepared = _by_document([(it, *build_ids(tok, it, with_context=with_ctx, thinking=bench.thinking))
-                                     for it in todo])
+            prepared = _by_document([(it, *((lambda ids_, sp_: (ids_, len(ids_) - 1 if full_split else sp_))(
+                *build_ids(tok, it, with_context=with_ctx, thinking=bench.thinking)))) for it in todo])
             pending: list[dict] = []
             last = [time.time()]
 

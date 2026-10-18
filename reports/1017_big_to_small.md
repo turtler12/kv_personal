@@ -167,6 +167,33 @@ contexts and doc counts stay identical.
      - "The 8B's representation helps" = joint > LoRA-only. User's bar = > native.
      - Decode speed is measured after the merge.
 
+### 0.4 Round 5 pre-registration: "make big→small work with any method" (user goal 2026-10-18 ~04:40 UTC; written before any readout below)
+
+- **Goal:** 1.7B decoding with the 8B's prefill beats native 1.7B, ideally on every eval (first ZebraLogic, QuALITY
+  off + think, DevEval), and ideally also beats the plain distillation baseline. Prefill cost does not matter; decode
+  stays 1.7B.
+- **Distillation baseline = LoRA-only** (`LORAONLY1017`):
+  - the same rank-32 decoder LoRA, trained on the same data / KL-to-8B, with the 1.7B's own cache through a frozen
+    identity map;
+  - it gets the FULL panel regardless of the gate;
+  - every later arm reports paired CIs vs native AND vs LoRA-only.
+- **Two protocols, always labelled:**
+  - **A** — the 8B prefills the context only; the 1.7B processes the question (the target setup).
+  - **B** — the 8B prefills the whole prompt including the question, except the last token; the 1.7B decodes.
+    - QuALITY-off: `evaluate-benchmark --transfer-split full`.
+    - Reasoning / generation benches: `KVT_REASON_TRANSFER_SPLIT=full`, separate result root `reason_B/`.
+    - Stage 2 already trains in this layout (the whole prompt is mapped), so no retraining is needed for B.
+    - The dual-prefill source now extends its cache (FUSE arms can run B).
+  - Both protocols are reported; "beats native" is claimed per protocol.
+- **Order:**
+  1. Round 4 as running (FUSE-GKD gate; FUSER-MLP vs SELF-MLP; FUSE-LoRA vs LoRA-only).
+  2. The pilot's protocol-B panel (QuALITY-off .666 is already in): ZebraLogic / DevEval / QuALITY-think.
+  3. Protocol B for the best FUSE-family arm.
+  4. Task-specific fallback once the generic protocol-A arms are exhausted: the best protocol-A method trained per eval
+     on its task data (kvt/taskdata.py splits, never eval items; stage 2 on 8B traces of task-train items, as in the
+     1013 task maps), labelled task-specific.
+- **Gate:** QuALITY-off first (≥ .552), then the panel. Selection by held-out KL; evals are reported.
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).

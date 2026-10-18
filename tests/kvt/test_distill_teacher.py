@@ -459,3 +459,32 @@ class TestDecoderLoraMerge(unittest.TestCase):
             merge_lora(m2, path)
         with torch.no_grad():
             torch.testing.assert_close(m2(input_ids=ids).logits, wrapped, rtol=1e-4, atol=1e-4)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestDualExtend(unittest.TestCase):
+    """kvt.fusion.DualPrefillModel extends its own [big ; small] cache (protocol B's 'full' split): prefill 20 tokens
+    then extend by 10 == prefill all 30 at once (both parts), and the logits are the big model's."""
+
+    def test_extend(self):
+        from test_distill_memory import VOCAB, _model
+
+        from kvt.cache_adapter import to_legacy_cache
+        from kvt.fusion import DualPrefillModel
+
+        big, small = _model(3, seed=21, hidden=48), _model(4, seed=22, hidden=64)
+        dual = DualPrefillModel(big, small).eval()
+        ids = torch.randint(0, VOCAB, (1, 30), generator=torch.Generator().manual_seed(23))
+        with torch.no_grad():
+            full = dual(input_ids=ids, use_cache=True, logits_to_keep=1)
+            a = dual(input_ids=ids[:, :20], use_cache=True, logits_to_keep=1)
+            pos = torch.arange(20, 30)
+            b = dual(input_ids=ids[:, 20:], use_cache=True, logits_to_keep=1, past_key_values=a.past_key_values,
+                     cache_position=pos, position_ids=pos[None])
+            ref_logits = big(input_ids=ids).logits[:, -1:]
+        lf, lb = to_legacy_cache(full.past_key_values), to_legacy_cache(b.past_key_values)
+        self.assertEqual(len(lb), 7)
+        for (k1, v1), (k2, v2) in zip(lf, lb, strict=True):
+            torch.testing.assert_close(k1, k2, rtol=1e-4, atol=1e-5)
+            torch.testing.assert_close(v1, v2, rtol=1e-4, atol=1e-5)
+        torch.testing.assert_close(b.logits, ref_logits, rtol=1e-4, atol=1e-4)
