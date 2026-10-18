@@ -327,3 +327,29 @@ The pooled recovery is descriptive (a sum over benches with different clustering
   - Where it is defined: DevEval .64 (14B) and .32 (32B), QuALITY .17 / .09.
   - In other words, the more of the gap the source already covers, the less is left for the map to recover. Its
     roughly fixed cost against the receiver (≈ −.02 to −.10) then eats most of the remaining headroom.
+
+## 6. Reasoning on vs off for code (DevEval, BigCodeBench). Pre-registered 2026-10-18 03:35 UTC, before any think row exists
+
+**Benches.**
+- `deveval_think` / `bcb_think`: the same 500 items, contexts and instructions as `deveval` / `bcb`. Only the Qwen3
+  thinking template is switched on.
+- Budget: first pass 4,096, out-of-budget retry 8,192.
+- Scoring: only the text after `</think>`, with the same scorers and keys (deveval-score-v2-clean;
+  bcb-score-v1+env-31ee2bc7f098, with /nonexistent_path present). No closed answer = fail.
+
+**Arms, seed 0, all 500 items.**
+1. Natives 1.7B, 8B and 32B; the 1.7B→8B map (G2n8-sup1k file) and the 1.7B→32B map.
+2. If time allows: 4B / 14B natives and maps.
+
+**Readout, fixed in advance.** Per receiver M and bench, paired and cluster-resampled (DevEval: repos; BCB: library
+groups):
+- (a) the native reasoning effect, M_on − M_off;
+- (b) the map reasoning effect, map_on − map_off;
+- (c) the map's gain over 1.7B with thinking on, map_on − 1.7B_on, against the off value map_off − 1.7B_off.
+
+**Decision rule.**
+- "The map's gain survives reasoning" = (c-on) has a CI above 0.
+- "Shrinks" = (c-on) is a tie, or its paired difference to (c-off) is significantly negative. That second test uses
+  the per-item difference-in-differences (map_on − 1.7B_on) − (map_off − 1.7B_off) on the same resamples.
+- Small or non-significant differences are ties. The off rows are the existing ones (§3).
+- No other contrasts are added after looking.
