@@ -141,7 +141,10 @@ contexts and doc counts stay identical.
 - **Also reported:** each arm vs its matched control.
 - **Gate:** QuALITY-off 500 first; only gate-passers (≥ native .552) get ZebraLogic / DevEval / QuALITY-think.
 - **Arms, in order:**
-  0. **Q-IN-PREFILL** (zero training; an eval-protocol change the user now allows).
+  0. **Q-IN-PREFILL** — DEMOTED by the user's clarification (~03:30 UTC, before any readout): the target setup is the
+     ctx split (the 8B prefills the context only; the 1.7B processes the question). Q-IN-PREFILL runs only in idle gaps,
+     is reported as "protocol variant, not the target setup", and never counts toward success. The priority is now
+     FUSER-MLP vs SELF-MLP, then READER-LoRA + map vs LoRA-only, all with `--transfer-split ctx`.
      - The existing pilot, FUSION and FUSION-CW maps, evaluated with the question INSIDE the mapped prefix:
        `evaluate-benchmark --transfer-split full`, i.e. the source prefills the whole prompt and the 1.7B decodes only
        the boundary.
