@@ -129,3 +129,49 @@ tokens; written before it runs):**
    eval-time variant **"receiver computes position 0 natively"** (`evaluate-benchmark --native-sink 1`: a 1-token
    receiver prefill replaces the mapped K/V at position 0) is evaluated on QuALITY-off for the trained map and the base
    map, with and without it (no refit). A refit with it only if it clearly helps and time allows.
+
+### 2.1 Mistral results (2026-10-18 ~14:15 UTC)
+
+**Stage 2 stopped by the wall clock** at step 215 (`KVT_DISTILL_STOP_FILE`, 13:30 UTC): best held-out KL **.1706 @ step
+199**, 3 of the 4 patience checks already without a new best (essentially at early stop). Declared: best-so-far.
+
+**QuALITY, paired, 50 docs, n = 500:**
+
+| prompt format | 3B native | base map | sup1k map | sup1k map, pos. 0 native (`--native-sink 1`) | 128B native |
+|---|---|---|---|---|---|
+| letters (canonical; raw text, no BOS) | .696 | .252 (chance) | **.254 (chance)** | .638 | .886 |
+| chat (the receiver's template, `<s>` first; diagnostic) | .698 | — | **.678** | running | .882 |
+
+- letters: map − 3B −.442 [−.494, −.390]*; with native position 0: −.058 [−.102, −.018]*; base map + native
+  position 0 .248 (still chance).
+- chat: map − 3B **−.020 [−.064, +.024] (tie)**; map − 128B −.204 [−.242, −.164]*.
+- The chat-format arm rules out an eval-path bug (critic's main alternative): in the format stage 2 was trained on, the
+  same map and code give a sane cache. It ties the 3B and does not beat it.
+
+**Diagnostic readout (pre-registered; `tools/map_diag.py`, 2 chat-wrapped docs, 2,048-token prefix):**
+
+| | base map | sup1k map |
+|---|---|---|
+| KL, all positions mapped | 5.30 / 5.83 | .65 / .52 |
+| KL, position 0 native | 5.98 / 5.61 | .52 / .55 |
+| KL, keys mapped only (values native) | 5.49 / 5.96 | .42 / .50 |
+| KL, values mapped only (keys native) | 3.63 / 3.89 | .52 / .42 |
+| worst single layers (KL with only that layer mapped) | L3 1.2–2.2, L5 1.0, L4 .7–.8, then ≤ .24 | |
+| key rel. error, positions ≥ 1, layers 2–5 | 1.0–1.13 (other layers ≤ .47) | 2.0–5.1 |
+| position-0 rel. error K / V (mean over layers) | 3.9 / 6.1 | 4.9 / 5.4 |
+
+1. Position 0 does not carry most of the base KL on generic chat text (rule not met), so the native-sink variant was
+   not pre-selected; it was run because QuALITY letters prompts have no BOS (position 0 = the first document token, the
+   receiver's sink), and there it moves the map from chance to .638.
+2. Keys dominate; four early receiver layers (2–5) are not linearly predictable from the 3B (ridge rel. error ≈ 1 =
+   learned nothing); stage 2 compensates elsewhere (KL .17) while those keys drift further (rel. error 2–5).
+3. Position 0's K / V (the attention sink, massive activations) are mispredicted by 4–6× its norm even after stage 2.
+
+**Verdict for Mistral:** the method transfers mechanically (the cache is usable in the trained prompt format) but does
+**not** work by the criterion: the map ties the 3B source at best (chat format) and loses in the canonical letters
+format. Two reasons: (a) the 3B source is already strong here (.696 vs .886: gap .19 vs .33 for ERNIE, .22–.26 for
+Qwen 1.7B → 8B–32B), while the map costs ≈ .20 against its receiver — the same size as the Qwen maps' cost (QuALITY
+map − receiver −.13 to −.17); (b) the receiver's early-layer keys and sink tokens are outside what a per-token linear
+map from this source predicts. Candidate fixes (all need a refit; not run): a native sink / first-W-tokens window in
+training and eval; more source layers for target layers 2–5 (ν 12 / 16); the receiver computing its first ~6 layers
+natively (cheap: 6 / 88 of its prefill).
