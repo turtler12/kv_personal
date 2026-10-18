@@ -157,13 +157,17 @@ def selfstudy_prompt_ids(name: str, n: int, tok: Any, *, max_prefix: int | None
     prompts are counted with THIS tokenizer. Rows over ``max_prefix`` are KEPT (never dropped or truncated: the row
     set, row ids and thinking flags stay those of the shared corpus) and reported -- a natural-mode doc is prompt +
     tail + turn <= prompt + continuation tokens, so an over-long prompt only lengthens its own doc."""
-    from .chat import QWEN3, for_tokenizer, rewrap_qwen_prompt
+    from .chat import QWEN3, check_bos, for_tokenizer, rewrap_qwen_prompt
 
     fmt = for_tokenizer(tok)
     if fmt is QWEN3:
         raise ValueError("selfstudy_prompt_ids is the non-Qwen path; Qwen3 encodes the stored prefixes as they are")
     rows = selfstudy_rows(name, n, None)
     prompts = [tok.encode(rewrap_qwen_prompt(r["prefix"], fmt), add_special_tokens=False) for r in rows]
+    if fmt.requires_bos:  # Mistral 3: every stage-2 sequence (train + held-out) opens with exactly one <s> (raises)
+        prompts = [check_bos(fmt, tok, p, f"{name} row {i}") for i, p in enumerate(prompts)]
+        print(f"[kvt] {name}: BOS guard OK -- all {len(prompts)} prompts start with exactly one BOS "
+              f"(id {getattr(getattr(tok, 'tokenizer', tok), 'bos_token_id', None)})", flush=True)
     tail = tok.encode(fmt.tail, add_special_tokens=False)
     lens = [len(p) for p in prompts]
     over = [i for i, k in enumerate(lens) if max_prefix is not None and k > max_prefix]

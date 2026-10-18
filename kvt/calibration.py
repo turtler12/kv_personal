@@ -247,6 +247,9 @@ def _prepend_bos(docs: list[list[int]], tokenizer: Any, spec: CalibrationSpec, s
         if doc and int(doc[0]) == bos:
             raise ValueError(f"bos refused: calibration doc {i} content already starts with the BOS id {bos}")
         out.append([bos] + list(doc[: spec.sequence_length - 1]))
+    if not all(int(d[0]) == bos and bos not in d[1:2] for d in out):  # guard: exactly one BOS, at position 0
+        raise ValueError("bos: a calibration doc does not start with exactly one BOS")
+    print(f"[kvt] stage-1 docs: BOS guard OK -- all {len(out)} docs start with exactly one BOS (id {bos})", flush=True)
     return out
 
 
