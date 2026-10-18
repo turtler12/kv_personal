@@ -311,6 +311,24 @@ The pooled recovery is descriptive (a sum over benches with different clustering
 | QMSum | 0.322 | 0.380 | 0.429 | 0.345 | 0.358 | +0.013 [-0.014, +0.040] | -0.022 [-0.050, +0.005] | -0.071 [-0.101, -0.043]* | -0.44 [-2.05, 0.08] |
 
 
+
+**All 18 evals** (beats / ties / losses):
+
+| receiver M | 4B→M vs 1.7B→M map | 4B→M vs the 4B native | 4B→M vs 1.7B | 4B→M vs M native |
+|---|---|---|---|---|
+| 8B | 10 / 8 / 0 | 3 / 15 / 0 | 18 / 0 / 0 | 1 / 12 / 5 |
+| 14B | 8 / 9 / 1 | 4 / 13 / 1 | 17 / 1 / 0 | 0 / 9 / 9 |
+| 32B | 5 / 12 / 1 | 1 / 16 / 1 | 16 / 2 / 0 | 0 / 7 / 11 |
+
+- **Source vs receiver.** A bigger source lifts every map. But the 4B-source maps essentially reproduce the 4B native:
+  they tie it on 13–16 of 18. Beats over it: 8B HellaSwag / ContractNLI-off / BCB; 14B HellaSwag / DevEval /
+  BAMBOO-think / BCB; 32B HellaSwag.
+- **Gains shrink as the receiver grows.** The map's gain over its own source shrinks with receiver size, and its
+  deficit to the receiver native grows (5 → 9 → 11 losses).
+- **Interpretation:** with this recipe, a map carries the receiver's decoding benefit on top of the source cache only
+  when the source → receiver gap is large (1.7B → 14B / 32B). From a 4B cache, the 32B receiver decodes about as
+  well as the 4B itself.
+
 **Reading (core 5).**
 - **A 4B source cache is much better than a 1.7B one for the same receiver at 8B and 14B.**
   - The 4B-source map beats the 1.7B-source map on QuALITY (+.066 / +.076), ZebraLogic (+.260 / +.170) and
