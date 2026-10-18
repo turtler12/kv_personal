@@ -69,9 +69,13 @@ REASONING = {"effort": "high"}
 # registry name -> OpenRouter model, the chat format of its kvt.reason prompt (GLM5 receiver markup / Flash's own
 # template, as kvt.reason --native-chat glm4_flash), default provider endpoint tag (pinned, no fallbacks)
 MODELS = {
-    "glm5.3": {"or": "z-ai/glm-5.3", "chat": "glm5_high", "provider": "z-ai/fp8"},
-    "glm4.7-flash": {"or": "z-ai/glm-4.7-flash", "chat": "glm4_flash", "provider": "venice/fp8"},
+    "glm5.3": {"or": "z-ai/glm-5.3", "chat": "glm5_high", "provider": "z-ai/fp8", "rpm": 18},
+    "glm4.7-flash": {"or": "z-ai/glm-4.7-flash", "chat": "glm4_flash", "provider": "venice/fp8", "rpm": 0},
 }
+# OpenRouter limits a new account to 20 requests / minute per model (HTTP 429 "new-account-rpm", seen 2026-10-18):
+# request STARTS are spaced 60 / rpm s apart across every process of this machine (fcntl lock on a local file per
+# model), so parallel bench / policy jobs share the budget instead of failing on 429s. rpm 0 = no limit.
+RATE_DIR = Path(os.environ.get("KVT_OR_RATE_DIR", "/tmp/kvt-or-rate"))
 FIRST_MAX_NEW, MAX_NEW = 4096, 8192
 
 
@@ -107,12 +111,37 @@ def request_body(model: str, content: str, *, max_tokens: int, sampling: dict, s
     return b
 
 
+def rate_wait(or_model: str, rpm: float) -> None:
+    """Block until this process may START a request to ``or_model`` (shared spacing 60 / rpm s; see RATE_DIR)."""
+    if not rpm:
+        return
+    import fcntl
+
+    RATE_DIR.mkdir(parents=True, exist_ok=True)
+    with open(RATE_DIR / (or_model.replace("/", "_") + ".next"), "a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        txt = f.read().strip()
+        now = time.time()
+        start = max(now, float(txt) if txt else 0.0)
+        f.seek(0)
+        f.truncate()
+        f.write(f"{start + 60.0 / rpm:.3f}")
+        f.flush()
+        fcntl.flock(f, fcntl.LOCK_UN)
+    if start > now:
+        time.sleep(start - now)
+
+
 def ask(key: str, body: dict, attempts: int = 8) -> dict:
     """One reply: {content, reasoning, finish_reason, usage, model, provider, attempts} or {"error": ...}. Accepted:
     finish "length", or finish "stop" with a non-empty answer (an empty answer is re-asked, then accepted)."""
     info: dict[str, Any] = {}
+    rpm = next((m.get("rpm", 0) for m in MODELS.values() if m["or"] == body.get("model")), 0)
+    rpm = float(os.environ.get("KVT_OR_RPM", rpm))
     for a in range(attempts):
         try:
+            rate_wait(str(body.get("model")), rpm)
             resp = post(key, body)
             ch = (resp.get("choices") or [{}])[0]
             msg = ch.get("message") or {}

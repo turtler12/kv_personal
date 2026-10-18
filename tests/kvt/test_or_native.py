@@ -152,3 +152,15 @@ def test_policy_inputs_glm5_prompts():
     assert len(pi["contents"]) == 1380 and pi["fmt"].family == "glm5_high"
     assert pi["tail"] == tok.encode("<|assistant|><think>", add_special_tokens=False) and pi["cap"] == 1024 - len(pi["tail"])
     assert {154827, 154820} <= pi["stop_ids"]
+
+
+def test_rate_wait_spaces_request_starts(tmp_path, monkeypatch):
+    import time
+
+    monkeypatch.setattr(ON, "RATE_DIR", tmp_path)
+    t0 = time.time()
+    for _ in range(5):
+        ON.rate_wait("z-ai/glm-5.3", 600)  # 0.1 s spacing, shared through the lock file
+    assert time.time() - t0 >= 0.39
+    ON.rate_wait("z-ai/glm-4.7-flash", 0)  # no limit: returns at once, no file
+    assert not (tmp_path / "z-ai_glm-4.7-flash.next").exists()
