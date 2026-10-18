@@ -217,3 +217,43 @@ parallelism; declared):
 | 8k | 19.3 ms / 1k | 11.6 ms / 1k | 456.9 ms / 1k | 14.8× |
 
 The cost saving is real (≈ 0.07× of the receiver's prefill time, and 1 GPU instead of 3); the accuracy is not there.
+
+### 2.2 Eval-format fix (2026-10-18 evening, new pod; binding user decision: map the ENTIRE cache, fix only the format)
+
+**Protocol check (code).** The Qwen thinking-off rows of the 1013 plot were NOT chat-wrapped: short QA = raw option-text
+continuation, long QA = raw letters (`--option-format letters`), both tokenised with `add_special_tokens=False`
+(`BENCHMARKS.md` "no generation, no chat template"; `kvt/benchmarks/spec.py` `_letter_options`; the chat template only in
+the separate generative `_chat` variant). Qwen3 has no BOS token, so raw text is its natural input. Mistral's tokenizer
+prepends `<s>` by default and both Mistral models use position 0 (`<s>`) as the attention sink; the Mistral letters run
+dropped it, so position 0 was a mapped content token (→ chance, §2.1).
+
+**Fix = the minimal parity protocol (user decision):**
+- thinking-off groups (short QA, long QA): exactly the Qwen raw-text protocol (logit scoring, no chat template) with ONLY
+  `<s>` prepended (unsplit rows: before the prompt; ctx-split rows: before the context), for ALL arms
+  (`evaluate-benchmark --bos` / `tools/native_eval.py --bos`; cache names `<b>_abcd_bos`, `<b>_bos`; commit 110a3bf3);
+- kvt.reason generation / "reasoning on" benches: the family chat template (`<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT]
+  [MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]…[/INST]`), as the Qwen kvt.reason benches used
+  the Qwen chat template; the 3B has no thinking toggle, so "reasoning on" = the bench's own think-then-answer
+  instruction under the same template for every arm (ZebraLogic has no such instruction: answer-only, declared);
+- guard: `ChatFormat.requires_bos` (mistral3 only) — every encoded Mistral prompt on every eval path (evaluate-benchmark
+  natives / bridged ids / ctx split, native_eval, timing, kvt.reason `build_ids`) must start with `<s>` exactly once,
+  else the run is refused (`tests/kvt/test_bos_variant.py`, 20 tests, real Mistral + Qwen tokenizers);
+- the map = the existing sup1k map, unchanged (rc-f6d4a0544319, `mapper-…-c08951762ba6-ridge_distill`, digest
+  9898681…, sha256 4283aee6…); every cache position mapped (no native sink / native layers); no retraining.
+
+**Sanity screen (QuALITY, raw letters + `<s>`, first 200 questions = 20 docs, paired, document-clustered):**
+
+| arm | accuracy |
+|---|---|
+| Ministral-3B native | .710 [.655, .765] |
+| sup1k map (entire cache mapped) | .670 [.580, .760] |
+| Mistral-128B native | .870 [.840, .900] |
+
+map − 3B −.040 [−.115, +.035] (tie); 128B − 3B +.160 [+.100, +.220]*; map − 128B −.200 [−.285, −.115]*. The fix works:
+the same map moves from chance (.254, no BOS) to .670, matching the chat-format diagnostic (.678, §2.1).
+
+**Full evals (n ≤ 200 per eval, user-approved; DevEval 500 / QMSum 274 all items):** 128B on GPUs 0–2 (pipelined, one
+active at a time; bf16 ≈ 250 GB does not fit 2 × 141 GB with 32k activations, so no second receiver instance), 3B natives
+on GPU 3. Budgets as the protocol: DevEval 1,024 + 4,096 retry; QMSum 512 + 1,024; MATH-500 / BCB 4,096 + 16,384;
+think benches / ZebraLogic 4,096 + 8,192. Reasoning-on and generation arms: kvt.reason `--batch auto --gpu-gb 128`
+(128B / map), auto (3B).
