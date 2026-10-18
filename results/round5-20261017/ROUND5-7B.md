@@ -62,4 +62,21 @@ store g2n8-7b-00714e04; deepseek GPUs 0-3, launched 19:11 UTC):
   (round-4: 0.1221 @ 180 — but on a DIFFERENT 400-doc heldout; not directly comparable).
   ~142 s/step amortized (4× heldout checks dominate). Digest **10f1d3c7e5c0**.
 
-(evals pending)
+**Evals** (letters n=150 ctx seed 0; raw/7b/):
+
+| arm | quality_d50q10 | contractnli_d50q10 | longhealth_test | bamboo_paperqa_16k |
+|-----|----------------|--------------------|-----------------|--------|
+| XL m0 (bare) | .527 | .360 | .633 | .702 |
+| XL m1024 (bare) | .340 | .407 | .493 | .357 |
+| XL m0+sink1 | .713 | .673 | .693 | .833 |
+| **XL m1024+sink1 (primary)** | **.760** | **.760** | **.707** | **.833** |
+| round-4 m1024+sink1 | .773 | .760 | .727 | .833 |
+| 7B source native (A→A) | .707 | .507 | .813 | .821 |
+| 72B native (B→B) | .880 | .767 | .860 | .869 |
+
+- **Δ(XL − round-4) at n150: Q −.013, CNLI .000, LH −.020, bamboo .000 — the 4× corpus moved
+  NOTHING outside noise on the 7B line.** sink1 remains mandatory (bare m1024 near chance).
+- Pooled n150 Q+CNLI = .760 ≥ .757 trigger → n=300 + dominance extension launched.
+- One eval cell (LH m1024+sink1) needed a retry: transient HF Hub ReadTimeout, clean on rerun.
+
+(n300 + dominance pending)
