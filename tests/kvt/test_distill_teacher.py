@@ -78,7 +78,7 @@ class TestRunConfigTeacher(unittest.TestCase):
         from kvt.distill import DistillConfig
 
         DistillConfig(teacher="8B")
-        for bad in ({"teacher_topk": 64}, {"loss_hidden": 1.0}, {"data": "traces"}):
+        for bad in ({"teacher_topk": 64}, {"loss_hidden": 1.0}):  # (traces + teacher: allowed since 10-18, task maps)
             with self.assertRaises(ValueError):
                 DistillConfig(teacher="8B", **bad)
         with self.assertRaises(ValueError):

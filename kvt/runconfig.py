@@ -209,9 +209,9 @@ class DistillStage:
     def __post_init__(self) -> None:
         object.__setattr__(self, "prefix_mix", tuple(int(p) for p in self.prefix_mix))  # JSON lists -> tuple
         if self.teacher and (self.teacher_topk is not None or self.loss_attn_out or self.loss_attn_map
-                             or self.loss_hidden or self.data == "traces"):
+                             or self.loss_hidden or self.trace_loss != "kl"):
             raise ValueError("DistillStage: teacher supports the exact final-logit KL only (no teacher_topk, per-layer "
-                             "terms or data='traces')")
+                             "terms or trace_loss != 'kl')")
         if self.pair_shuffle not in ("none", "cross_doc") or (self.pair_shuffle != "none" and self.data != "corpus"):
             raise ValueError(f"DistillStage: pair_shuffle must be 'none' or 'cross_doc' (corpus data only), got "
                              f"{self.pair_shuffle!r}")

@@ -182,12 +182,25 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
     tgt = load_model(decode, device=device, dtype=dtype)
     for p in (*src.model.parameters(), *tgt.model.parameters()):
         p.requires_grad_(False)
+    # 1017 big->small (DistillConfig.teacher): the teacher's native logits + the TEACHER's traces (default = B, unchanged)
+    teacher_name = getattr(cfg, "teacher", None) or decode
+    tmodel = None
+    if teacher_name != decode:
+        if teacher_name == prefill:
+            tmodel = src.model
+        elif getattr(src.model, "big_name", None) == teacher_name:  # dual-prefill source: its big model
+            tmodel = src.model.big
+        else:
+            tmodel = load_model(teacher_name, device=device, dtype=dtype).model
+        for p in tmodel.parameters():
+            p.requires_grad_(False)
+        print(f"distill(traces) {prefill}->{decode}: TEACHER = {teacher_name} (its traces and native logits)", flush=True)
     if items is None:
         bench = bench_of(spec.dataset)
-        train, tinfo = load_trace_items(bench, "train", tgt.tokenizer, decode, cfg.trace_tokens, expect=cfg.distill_docs,
-                                       target=cfg.trace_target)
-        val, vinfo = load_trace_items(bench, "val", tgt.tokenizer, decode, cfg.trace_tokens, expect=cfg.heldout_docs,
-                                     target=cfg.trace_target)
+        train, tinfo = load_trace_items(bench, "train", tgt.tokenizer, teacher_name, cfg.trace_tokens,
+                                       expect=cfg.distill_docs, target=cfg.trace_target)
+        val, vinfo = load_trace_items(bench, "val", tgt.tokenizer, teacher_name, cfg.trace_tokens,
+                                     expect=cfg.heldout_docs, target=cfg.trace_target)
     else:
         train, val, tinfo, vinfo = items
     docs = [(list(it.ids), it.split, it.rows) for it in train]
@@ -197,10 +210,12 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
     rank = cfg.trainable_rank  # adapter='full': 0 (the whole W trains)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
+    tkw = {} if tmodel is None else {"teacher_model": tmodel}
     obj = (TraceCEObjective if cfg.trace_loss == "ce" else TraceObjective)(src.model, tgt.model, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
-                         train_dev=train_dev, rt_dtype=runtime_dtype(dtype))
+                         train_dev=train_dev, rt_dtype=runtime_dtype(dtype), **tkw)
     obj.masks = {}
-    scorer = (TraceCE if cfg.trace_loss == "ce" else TraceKL)(src.model, tgt.model, val)  # early-stop metric
+    scorer = (TraceCE if cfg.trace_loss == "ce" else TraceKL)(src.model, tgt.model, val, **({} if tmodel is None else {
+        "teacher_model": tmodel}))  # early-stop metric
     tracker = PatienceTracker(cfg.es_patience, cfg.es_min_delta)
 
     def snapshot() -> dict:
@@ -265,6 +280,8 @@ def distill_traces(prefill: str, decode: str, base: Any, *, spec: Any, cfg: Dist
         **({"distill_trace_target": cfg.trace_target} if cfg.trace_target != "model" else {}),
         **({"distill_trace_loss": cfg.trace_loss, "distill_selection": "val-item trace CE (first trace_tokens target tokens, evaluation path), early stopping"} if cfg.trace_loss != "kl" else {}),
         **trace_meta("distill", tinfo, vinfo, views, cfg.trace_tokens)})
+    if tmodel is not None:  # (default-teacher metadata unchanged: the artifact digest covers it)
+        meta["distill_teacher"] = teacher_name
     return replace(art, metadata=meta)
 
 

@@ -271,10 +271,9 @@ class DistillConfig:
 
         if self.teacher is not None and (
                 not self.teacher or self.teacher_topk is not None or self.loss_attn_out or self.loss_attn_map
-                or self.loss_hidden or self.data == "traces" or self.heldout_source != "same"):
+                or self.loss_hidden or self.heldout_source != "same"):
             raise ValueError("DistillConfig: teacher (a model other than the decode model) supports the exact final-logit "
-                             "KL only: no teacher_topk, no per-layer loss terms, no data='traces', heldout_source "
-                             "'same'")
+                             "KL only: no teacher_topk, no per-layer loss terms, heldout_source 'same'")
 
         if self.cw_eps is not None and (not 0.0 <= float(self.cw_eps) <= 1.0 or self.teacher_topk is not None
                                         or self.loss_attn_out or self.loss_attn_map or self.loss_hidden
@@ -506,7 +505,7 @@ def fit_relative_depth_base(
             target_model_id=target_model_id, target_revision=target_revision,
         )
     n_tgt = int(target_keys.shape[0])
-    n_kv = int(target_keys.shape[2])
+    n_kv = int(source_keys.shape[2])  # the artifact records the SOURCE kv heads (== target's for Qwen3 pairs)
     head_dim = int(target_keys.shape[4])
     layer_maps: list[TargetLayerMap] = []
     for target_layer in range(n_tgt):
@@ -971,7 +970,8 @@ class DocObjective:
                 scale = 1.0 if self.cfg.distill_alpha is None else self.cfg.distill_alpha / rank
                 flat = flat + scale * ((centered @ a) @ b)
             bsz, s = flat.shape[0], flat.shape[1]
-            heads = flat.view(bsz, s, self.n_kv, self.head_dim).permute(0, 2, 1, 3)  # [B, n_kv, s, d]
+            # target kv heads = output width / head_dim (1018: may differ from the source's n_kv, e.g. ERNIE 2 -> 4)
+            heads = flat.view(bsz, s, flat.shape[-1] // self.head_dim, self.head_dim).permute(0, 2, 1, 3)
             if kind == "key" and self.cfg.key_renorm:  # same math as kvt.arm.renorm_keys (before B's RoPE)
                 norm = self.target_model.model.layers[layer].self_attn.k_norm
                 g = norm.weight.to(heads.device, torch.float32)

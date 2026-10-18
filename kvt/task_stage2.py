@@ -218,10 +218,11 @@ class TraceKL:
     """Mean val-item trace KL of a map (see the module doc). Teachers are computed once (memoised on CPU up to
     ``KVT_TRACE_TEACHER_GB``, default 64 GiB; beyond that recomputed per call -- the forward is deterministic)."""
 
-    def __init__(self, source: Any, target: Any, items: list[TraceItem]) -> None:
+    def __init__(self, source: Any, target: Any, items: list[TraceItem], teacher_model: Any = None) -> None:
         from .modeling import QwenRotaryAdapter
 
         self.source, self.target, self.items = source, target, items
+        self.teacher_model = target if teacher_model is None else teacher_model  # 1017: another teacher (default B)
         self.srope, self.trope = QwenRotaryAdapter(source), QwenRotaryAdapter(target)
         self.budget = float(os.environ.get("KVT_TRACE_TEACHER_GB", "64")) * 2**30
         self.memo: dict[int, Any] = {}
@@ -230,7 +231,7 @@ class TraceKL:
     def teacher(self, j: int) -> Any:
         if j in self.memo:
             return self.memo[j]
-        t = teacher_rows(self.target, self.items[j])
+        t = teacher_rows(self.teacher_model, self.items[j])
         nbytes = t.numel() * t.element_size()
         if self.used + nbytes <= self.budget:
             self.memo[j] = t
