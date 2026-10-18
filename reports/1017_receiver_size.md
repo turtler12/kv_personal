@@ -414,3 +414,36 @@ groups):
   the per-item difference-in-differences (map_on − 1.7B_on) − (map_off − 1.7B_off) on the same resamples.
 - Small or non-significant differences are ties. The off rows are the existing ones (§3).
 - No other contrasts are added after looking.
+
+### 6.1 Results (2026-10-18 06:45 UTC; partial, user decision: GPUs moved to the non-Qwen study)
+
+Status of the pre-registered arms:
+- **Complete (500 items each, 4,096 + 8k retry):** 1.7B, 8B and 32B arms are listed below; complete are 1.7B
+  native, 8B native, 1.7B→8B map (G2n8-sup1k file) and 1.7B→14B map, on both benches.
+- **Parked (commands in `/root/rs/q/PARKED_think_4B_14B.txt`; kvt.reason resumes finished rows):**
+  - 32B native: DevEval-think 196 / 500 rows, BCB-think 223 / 500.
+  - 1.7B→32B map: DevEval-think first pass 500 / 500, retry not run; BCB-think not started.
+  - The optional 4B / 14B natives and the 4B map.
+- No 32B contrast is reported.
+
+**Pre-registered readout** (paired, cluster-resampled: DevEval repos, BCB library groups; * = CI excludes 0):
+
+| receiver | bench | 1.7B off / on | M off / on | map off / on | (a) M on − off | (b) map on − off | (c-off) map − 1.7B | **(c-on) map − 1.7B** | DiD (c-on) − (c-off) |
+|---|---|---|---|---|---|---|---|---|---|
+| 8B | DevEval | .274 / .234 | .380 / .400 | .336 / .322 | +.020 (tie) | −.014 (tie) | +.062* | **+.088 [+.046, +.132]*** | +.026 [−.025, +.080] |
+| 8B | BCB | .308 / .334 | .492 / .502 | .458 / .430 | +.010 (tie) | −.028 (tie) | +.150* | **+.096 [+.045, +.141]*** | **−.054 [−.109, −.006]*** |
+| 14B | DevEval | .274 / .234 | .422 / (parked) | .322 / .390 | — | **+.068*** | +.048* | **+.156 [+.116, +.198]*** | **+.108 [+.054, +.164]*** |
+| 14B | BCB | .308 / .334 | .504 / (parked) | .446 / .468 | — | +.022 (tie) | +.138* | **+.134 [+.074, +.187]*** | −.004 (tie) |
+
+**Verdicts by the pre-registered rule.**
+- **The map's gain over 1.7B survives reasoning in all four complete cells:** (c-on) CI above 0 everywhere.
+- **8B BCB also "shrinks":** the DiD is significantly negative (−.054). The gain falls from +.150 to +.096 while
+  staying significant.
+- **8B DevEval:** survives, no change (DiD a tie).
+- **14B DevEval:** the gain grows (+.048 → +.156, DiD +.108*). Thinking helps the 14B map (+.068*) while it hurts
+  1.7B (−.040*, below).
+- **14B BCB:** survives, unchanged.
+
+**Descriptive** (not part of the decision):
+- Thinking does not help the natives on code: 1.7B DevEval −.040* (BCB +.026, tie); 8B ties on both.
+- Thinking is expensive: the 8B native runs out of budget at 4,096 tokens on 280 / 500 DevEval items (retried at 8k).
