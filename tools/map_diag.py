@@ -8,6 +8,9 @@ cached turn; falls back to real text) compares the receiver's next-token distrib
   all-mapped; mapped but position 0 native (BOS / sink); keys mapped + values native; values mapped + keys native;
   only layer L mapped (every layer, the worst listed); and the per-layer relative error ||M - N|| / ||N|| of K and V
   (keys compared after RoPE, i.e. as the receiver reads them), with position 0 split out.
+Also (1018 Qwen sink diagnostic): KL with ONLY position 0 mapped (the rest native), and the per-position relative error
+pooled over layers (positions 0 / 1 / 2-3 / 4-15 / 16+). ``--format raw`` drops the chat head, so position 0 is the
+first text token (as in the raw-letters QuALITY prompts); ``--format chat`` (default) opens with the family's head.
 """
 from __future__ import annotations
 
@@ -30,6 +33,9 @@ def main() -> int:
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--layers", action="store_true", help="also the only-layer-L-mapped sweep (slow: one pass per layer)")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--format", choices=("chat", "raw"), default="chat",
+                    help="chat: the family's chat head first (Qwen3 <|im_start|>user); raw: the text's first token first")
+    ap.add_argument("--text", default=None, help="text file the prompts are cut from (default: the repo's METHODS.md)")
     a = ap.parse_args()
 
     import torch
@@ -52,10 +58,10 @@ def main() -> int:
     dev0 = torch.device(a.device)
 
     docs = []
-    text = Path(__file__).resolve().parents[1].joinpath("METHODS.md").read_text()
+    text = Path(a.text).read_text() if a.text else Path(__file__).resolve().parents[1].joinpath("METHODS.md").read_text()
     ids = tok.encode(text, add_special_tokens=False)
     from kvt.chat import for_tokenizer
-    head = tok.encode(for_tokenizer(tok).head, add_special_tokens=False)
+    head = tok.encode(for_tokenizer(tok).head, add_special_tokens=False) if a.format == "chat" else []
     for i in range(a.docs):
         body = ids[i * (a.ctx + a.cont):(i + 1) * (a.ctx + a.cont)]
         docs.append(head + body)
@@ -95,6 +101,28 @@ def main() -> int:
                 out.append((mk, mv))
             return out
         res["kl_mapped_pos0_native"] = kl(ref, cont_logits(pos0_native(mp), L, cont))
+
+        def only_pos0_mapped():
+            out = []
+            for (mk, mv), (nk, nv) in zip(mp, nat):
+                k, v = nk.clone(), nv.clone()
+                k[:, :, :1], v[:, :, :1] = mk[:, :, :1].to(k.device), mv[:, :, :1].to(v.device)
+                out.append((k, v))
+            return out
+        res["kl_only_pos0_mapped"] = kl(ref, cont_logits(only_pos0_mapped(), L, cont))
+        res["first_token"] = tok.decode(pre[:1])
+        bands = {"0": (0, 1), "1": (1, 2), "2-3": (2, 4), "4-15": (4, 16), "16+": (16, L)}
+        prof = {}
+        for kind, idx in (("k", 0), ("v", 1)):
+            for name, (lo, hi) in bands.items():
+                num = sum(((m[idx][:, :, lo:hi].float() - n[idx][:, :, lo:hi].float()) ** 2).sum().item() for m, n in zip(mp, nat))
+                den = sum((n[idx][:, :, lo:hi].float() ** 2).sum().item() for n in nat)
+                prof[f"{kind}_rel_pos{name}"] = (num / den) ** 0.5
+            # how big the native position-0 vectors are relative to a typical later position (pooled over layers)
+            n0 = sum((n[idx][:, :, :1].float() ** 2).sum().item() for n in nat)
+            nr = sum((n[idx][:, :, 16:].float() ** 2).sum().item() for n in nat) / max(L - 16, 1)
+            prof[f"{kind}_pos0_norm_vs_pos16plus"] = (n0 / nr) ** 0.5
+        res["position_profile"] = prof
         res["kl_keys_mapped_values_native"] = kl(ref, cont_logits([(mk, nv) for (mk, _), (_, nv) in zip(mp, nat)], L, cont))
         res["kl_values_mapped_keys_native"] = kl(ref, cont_logits([(nk, mv) for (_, mv), (nk, _) in zip(mp, nat)], L, cont))
         per = []
@@ -117,6 +145,11 @@ def main() -> int:
         print("  worst layers (pos >= 1):", [(r["layer"], round(r["k_rel"], 3), round(r["v_rel"], 3)) for r in worst])
         print("  pos-0 rel err K/V (mean over layers): %.3f / %.3f" % (
             sum(r["k0_rel"] for r in per) / len(per), sum(r["v0_rel"] for r in per) / len(per)), flush=True)
+        print("  pos >= 1 rel err K/V (mean over layers): %.3f / %.3f" % (
+            sum(r["k_rel"] for r in per) / len(per), sum(r["v_rel"] for r in per) / len(per)), flush=True)
+        w0 = sorted(per, key=lambda r: -max(r["k0_rel"], r["v0_rel"]))[:6]
+        print("  worst layers at pos 0 (k0, v0):", [(r["layer"], round(r["k0_rel"], 2), round(r["v0_rel"], 2)) for r in w0],
+              flush=True)
     if a.out:
         Path(a.out).write_text(json.dumps(rows, indent=1))
     return 0

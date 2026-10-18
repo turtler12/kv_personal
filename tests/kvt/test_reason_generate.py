@@ -199,3 +199,69 @@ def test_run_extends_existing_rows_and_retries_in_one_call(tiny_run):
     again = path.read_bytes()
     go(examples=6, max_new=8, retry_oob_from=4)  # nothing left to do: no file changes
     assert path.read_bytes() == again and len(files()["retry"][1]) == len(oob)
+
+
+# ------------------------------------------------------------------------------------- native sink (1018 diagnostic)
+def test_with_native_sink_is_exact_receiver_kv_at_the_sink_only():
+    """Position 0 of the anchored cache = B's own K/V (a 1-token B prefill == B's full prefill there, by causality);
+    every later position is the bridged cache unchanged."""
+    a, b = _model(0), _model(1)
+    doc = torch.tensor([[3, 1, 4, 1, 5, 9, 2, 6]])
+    bridged = arm_mod.bridged_prefix_cache(a, b, None, doc, bridge="direct", source_rope=None, target_rope=None)
+    full_b = arm_mod.native_prefix_cache(b, doc)
+    for s in (1, 3):
+        got = arm_mod.with_native_sink(b, bridged, doc, s)
+        assert len(got) == len(bridged)
+        for (gk, gv), (bk, bv), (nk, nv) in zip(got, bridged, full_b):
+            assert gk.shape == bk.shape and gv.shape == bv.shape
+            assert torch.allclose(gk[:, :, :s], nk[:, :, :s], atol=1e-6) and torch.allclose(gv[:, :, :s], nv[:, :, :s], atol=1e-6)
+            assert torch.equal(gk[:, :, s:], bk[:, :, s:]) and torch.equal(gv[:, :, s:], bv[:, :, s:])
+            assert not torch.allclose(bk[:, :, :s], nk[:, :, :s])  # the two models differ (the test can fail)
+    assert arm_mod.with_native_sink(b, bridged, doc, 0) is bridged
+
+
+def test_run_native_sink_transfer_arm_own_key_and_items_from(monkeypatch, tmp_path):
+    """kvt.reason --native-sink: the transfer arm's prefix cache has B's K/V at position 0 and A's (bridged) after it;
+    the rows go to their own result set (settings native_sink); --items-from runs only items [N, examples)."""
+    import json
+    from types import SimpleNamespace
+
+    from kvt import mapper, registry
+
+    models = {"1.7B": _model(0), "8B": _model(1)}
+    monkeypatch.setattr(registry, "load_model",
+                        lambda name, device, dtype: SimpleNamespace(model=models[name], tokenizer=_Tok()))
+    monkeypatch.setattr(registry, "load_tokenizer", lambda name: _Tok())
+    monkeypatch.setattr(mapper, "load_mapper_artifact", lambda path, device: SimpleNamespace(digest=lambda: "d0", metadata={}))
+    orig = arm_mod.bridged_prefix_cache
+    monkeypatch.setattr(arm_mod, "bridged_prefix_cache", lambda pm, gm, art, t, **kw: orig(
+        pm, gm, None, t, bridge="direct", source_rope=None, target_rope=None))
+    seen, run_on = [], arm_mod.run_on_prefix
+    monkeypatch.setattr(arm_mod, "run_on_prefix", lambda gm, tail, c, **kw: (seen.append(c), run_on(gm, tail, c, **kw))[1])
+    monkeypatch.setenv("KVT_REASON_ROOT", str(tmp_path))
+    monkeypatch.setenv("KVT_REASON_MAPPER_ROOT", str(tmp_path / "maps"))
+    items = [R.ReasonItem(id=f"q{i}", context=f"doc {i // 3} text", question=f"question {i}?", answer="A")
+             for i in range(6)]
+    R.REASON_BENCHES["t_sink"] = R.ReasonBench(name="t_sink", load=lambda: items, extract=lambda t: t[-1:] or None,
+                                               check=lambda p, it: p == it.answer, max_new=4)
+    try:
+        for sink in (0, 1):
+            seen.clear()
+            R.run("t_sink", "1.7B", "8B", ["A->B@file:stub"], examples=6, items_from=3, batch=2, seed=0, device="cpu",
+                  dtype="float32", compiled=False, gpu_gb=1.0, show=0, max_new=4, native_sink=sink)
+            assert seen
+            for c in seen:  # every prefix cache handed to B: position 0 native iff sink, the rest A's (direct bridge)
+                L = c[0][0].shape[2]
+                ids = torch.tensor([R.build_ids(_Tok(), items[3], thinking=True)[0][:L]])
+                na, nb = arm_mod.native_prefix_cache(models["1.7B"], ids), arm_mod.native_prefix_cache(models["8B"], ids)
+                for (k, v), (ak, av), (bk, bv) in zip(c, na, nb):
+                    ref_k, ref_v = (bk, bv) if sink else (ak, av)
+                    assert torch.allclose(k[:, :, :1], ref_k[:, :, :1], atol=1e-6) and torch.allclose(v[:, :, :1], ref_v[:, :, :1], atol=1e-6)
+                    assert torch.allclose(k[:, :, 1:], ak[:, :, 1:], atol=1e-6)
+        files = {}
+        for p in tmp_path.rglob("*.jsonl"):
+            lines = p.read_text().splitlines()
+            files[json.loads(lines[0])["settings"].get("native_sink", 0)] = [json.loads(x)["id"] for x in lines[1:]]
+        assert set(files) == {0, 1} and all(sorted(v) == ["q3", "q4", "q5"] for v in files.values())
+    finally:
+        R.REASON_BENCHES.pop("t_sink", None)

@@ -731,14 +731,17 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         show: int = 2, compiled: bool = True, key_renorm: bool = False, retry_oob_from: int | None = None,
         alloc_new: int | None = None, gpu_gb: float | None = None,
         on_batch: Callable[[], None] | None = None, models_cache: dict | None = None,
-        native_chat: str | None = None) -> dict[str, float]:
+        native_chat: str | None = None, native_sink: int = 0, items_from: int = 0) -> dict[str, float]:
     """Generate every arm on the first ``examples`` items: only items WITHOUT a row in the arm's result file are
     generated and appended (existing rows are never rewritten). ``batch`` = the number of slots of :func:`generate`
     (``"auto"``: :func:`auto_batch` from the benchmark's FULL item set). ``retry_oob_from=N``: first the items still
     missing a first pass at ``max_new=N``, then ONLY the items whose first-pass outcome was ``out_of_budget`` are re-run
     at a per-item budget of ``min(max_new, CONTEXT_CAP - prompt tokens)``, stored as a separate result set (settings
     ``retry_of_max_new``); the reported result per item is :func:`merge_retry`. Native arms (B/A/Bq/Aq) are keyed by
-    model, not pair. ``on_batch`` is called after every flush of new rows (e.g. to refresh a table)."""
+    model, not pair. ``on_batch`` is called after every flush of new rows (e.g. to refresh a table).
+    ``native_sink=S`` (1018 diagnostic, transfer arms only): the first S prefix positions of the bridged cache are the
+    decode model's own K/V (:func:`kvt.arm.with_native_sink`); own result set (settings ``native_sink``).
+    ``items_from=N``: only items ``[N, examples)`` (same fixed order; not part of the result key)."""
     import torch
 
     from . import arm as arm_mod
@@ -750,7 +753,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
 
     bench = REASON_BENCHES[bench_name]
     all_items = bench.load()
-    items = all_items[:examples]
+    items = all_items[items_from:examples]
     by_id = {it.id: it for it in items}
     max_new = max_new or bench.max_new
     if retry_oob_from is not None and retry_oob_from >= max_new:
@@ -833,6 +836,10 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             settings["transfer_split"] = "full"
         if cfg and key_renorm:  # transfer arms only: re-impose B's key RMS-norm invariant on mapped keys
             settings["key_renorm"] = True
+        if cfg and native_sink:  # 1018 diagnostic: B computes the first native_sink prefix positions itself
+            if full_split:
+                raise SystemExit("--native-sink: ctx split only (KVT_REASON_TRANSFER_SPLIT=full is not supported)")
+            settings["native_sink"] = int(native_sink)
         if cfg and os.environ.get("KVT_MAP_FP32") == "1":  # diagnostic: map applied in fp32 (kvt.arm.bridge_cache)
             settings["map_fp32"] = True
         if cfg and os.environ.get("KVT_MAP_FUSED") == "1":  # fused map apply (kvt/map_fused.py): own result set
@@ -840,7 +847,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         if cfg and CUSTOM_LOADERS.get(prefill.split("+")[0]) == "glm5":
             # the GLM-5 bridge (kvt/glm5_map.py) has none of these knobs (map_fp32 it does read): refuse them rather
             # than record them
-            ignored = [k for k in ("key_renorm", "map_fused") if settings.get(k)]
+            ignored = [k for k in ("key_renorm", "map_fused", "native_sink") if settings.get(k)]
             if ignored:
                 raise SystemExit(f"{arm}: {ignored} have no effect on the GLM-5 bridge; unset them")
         artifact = None
@@ -908,6 +915,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                     pm, _, srope = model(prefill_name)
                     c = arm_mod.bridged_prefix_cache(pm, gm, artifact, t, bridge="mapped", source_rope=srope,
                                                      target_rope=trope, key_renorm=bool(settings.get("key_renorm")))
+                    if settings.get("native_sink"):
+                        c = arm_mod.with_native_sink(gm, c, t, settings["native_sink"])
                 else:
                     c = arm_mod.native_prefix_cache(gm, t)
                 prefix.update(ids=ids[:split], cache=c)
@@ -1052,6 +1061,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--native-chat", default=None,
                     help="native arms in their model's OWN chat template (kvt.chat.NATIVE_OVERRIDES, e.g. glm4_flash "
                          "for GLM-4.7-Flash natives of the GLM-5 pair); own result key")
+    ap.add_argument("--native-sink", type=int, default=0,
+                    help="transfer arms: B computes the first S prefix positions natively (attention sink; 1018 "
+                         "diagnostic); own result key")
+    ap.add_argument("--items-from", type=int, default=0,
+                    help="run only items [N, --examples) of the fixed item order (not part of the result key)")
     a = ap.parse_args(argv)
     arms = a.arms + [f"A->B@{c}" for c in a.cfg]
     batch = a.batch if a.batch == "auto" else int(a.batch)
@@ -1060,7 +1074,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(mod.run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=batch,
                                  max_new=a.max_new, seed=seed, device=a.device, compiled=not a.no_compile,
                                  key_renorm=a.key_renorm, retry_oob_from=a.retry_oob_from, alloc_new=a.alloc_new,
-                                 gpu_gb=a.gpu_gb, models_cache=cache, native_chat=a.native_chat)), flush=True)
+                                 gpu_gb=a.gpu_gb, models_cache=cache, native_chat=a.native_chat,
+                                 native_sink=a.native_sink, items_from=a.items_from)), flush=True)
     return 0
 
 
