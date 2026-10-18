@@ -1057,8 +1057,8 @@ def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int
     (when the file is present). Held-out = the first ``n_heldout`` rows (80 per family), proportional to v1's 100.
 
     ``name=LONG_NAME`` + ``ctx_cap``/``max_prompt`` overrides (W-7B6 long-doc variant): same recipe and stream side
-    with longer contexts; source-unit overlap with the XL corpus is allowed BY DESIGN (the declared knob is the
-    prompt-length distribution, not the sources) and reported in the meta."""
+    with longer contexts; the built XL corpus's units are EXCLUDED first (like the mix-600 pool) and zero overlap is
+    ASSERTED -- the long corpus shares no unit with the round-4 corpus, the XL corpus, or either pool."""
     from .registry import load_tokenizer
 
     if n % len(FAMILIES) or n_heldout % len(FAMILIES):
@@ -1081,6 +1081,14 @@ def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int
                                 "self-study excludes its units)")
     excl = used[POOL600_NAME]
     side = {k: [u for u in us if u.uid not in excl] for k, us in side.items()}
+    xl_parts: set[str] = set()
+    if name != XL_NAME:  # long-doc variant: the XL corpus's units are excluded too (zero overlap asserted below)
+        if not selfstudy_path(XL_NAME).exists():
+            raise FileNotFoundError(f"{selfstudy_path(XL_NAME)} missing: the long-doc variant excludes the XL "
+                                    "corpus's units (build/stage generic-selfstudy-xl first)")
+        xl_rows = [json.loads(x) for x in selfstudy_path(XL_NAME).read_bytes().split(b"\n") if x.strip()]
+        xl_parts = {p for r in xl_rows for p in r["parts"]}
+        side = {k: [u for u in us if u.uid not in xl_parts] for k, us in side.items()}
     tok = load_tokenizer("8B")
     ntok = {uid: r["n_tokens"] for uid, r in rec.items()}
     per = n // len(FAMILIES)
@@ -1105,11 +1113,11 @@ def build_selfstudy_xl(n: int = XL_N, n_heldout: int = XL_HELDOUT, *, procs: int
             raise AssertionError(f"XL self-study overlaps the round-4 corpus: {clash[:3]}")
         r4_overlap = f"checked against {r4_path.name}: 0 shared ids, 0 shared units ({len(r4)} round-4 rows)"
     xl_overlap = ""
-    if name != XL_NAME and selfstudy_path(XL_NAME).exists():  # long-doc variant: XL unit reuse is allowed, reported
-        xl_rows = [json.loads(x) for x in selfstudy_path(XL_NAME).read_bytes().split(b"\n") if x.strip()]
-        xl_parts = {p for r in xl_rows for p in r["parts"]}
-        shared = sum(1 for r in rows if set(r["parts"]) & xl_parts)
-        xl_overlap = f"{shared}/{len(rows)} rows share >=1 source unit with {XL_NAME} (allowed: knob is length)"
+    if name != XL_NAME:  # long-doc variant: zero overlap with the XL corpus, asserted (units were excluded above)
+        clash = [r["id"] for r in rows if set(r["parts"]) & xl_parts]
+        if clash:
+            raise AssertionError(f"long self-study rows share units with {XL_NAME}: {clash[:3]}")
+        xl_overlap = f"checked against {XL_NAME}: 0 shared units ({len(xl_parts)} XL units excluded up front)"
     path = selfstudy_path(name)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode("utf-8")
