@@ -117,6 +117,22 @@ The critic's diagnosis is in `scratchpads/1017_bigsmall_critic.md`.
   - "beats 1.7B native" (the user's bar); a SELF-style win over native is steering and is labelled so;
   - "beats SELF" (the pre-registered test that 8B information transfers).
 
+### 0.2 Round 3 pre-registration: FUSE-GKD (written 2026-10-18 ~02:30 UTC, before any FUSE-GKD fit or readout)
+
+- **Arm FUSE-GKD** (`file:FUSEGKD1017`): the FUSION setup exactly (identity on the own block; the rank-16 correction
+  reads only the 8B band). One knob changes: the stage-2 continuations are **ON-POLICY**.
+  - The 1.7B student generates each turn from the fused cache of the prompt: `continuation_source="student"`, cap 1,024,
+    the same prompts, per-row seed rule `item_seed(0, row)` and thinking / non-thinking sampling as the 8B turns.
+  - Loss = KL(8B teacher with its native cache ‖ student) on those student-generated tokens (GKD / DAgger-style).
+  - The rollouts are sampled ONCE from the base map (= the native 1.7B cache at init), as in the existing 1015
+    student-rollout path. They are not refreshed during training (declared).
+  - The held-out rows use the student's own rollouts as well, so held-out KL is not comparable to the earlier arms'.
+  - Early stopping as usual.
+- **Gate:** QuALITY-off ≥ .552 + .02 = .572.
+- **If it passes:** fit SELF-GKD (the same on the SELF base), then ZebraLogic / DevEval / QuALITY-think on both.
+- **Success:** FUSE-GKD > native with the CI excluding 0 on ≥ 2 evals AND > SELF-GKD.
+- **If it fails the gate:** the final verdict above stands.
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).
