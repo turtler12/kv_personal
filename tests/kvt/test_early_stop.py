@@ -115,6 +115,25 @@ class TestDistillEarlyStop(unittest.TestCase):
             if best_i == 0:
                 self.assertTrue(_same(art, base, 1e-6))
 
+    def test_stop_file_stops_at_a_check_and_keeps_best(self) -> None:
+        """1018 KVT_DISTILL_STOP_FILE: an existing stop file ends training at the next held-out check (not converged),
+        returns the best checkpoint so far and records the stop step; absent file = the unchanged run."""
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            stop = os.path.join(d, "STOP")
+            open(stop, "w").close()
+            snaps = []
+            with mock.patch.dict(os.environ, {"KVT_DISTILL_STOP_FILE": stop}):
+                art, _ = self._run(lr=1e-2, lr_schedule="constant", stopping="early_stop", es_patience=50,
+                                   snapshot=lambda step, hl, a: snaps.append((step, hl, a)))
+            self.assertEqual(art.metadata.get("distill_stopped_by_file"), "1")  # eval_every 1: the first check
+            self.assertEqual([s for s, _, _ in snaps], [0, 1])  # step 0 (base) + the one trained check
+            with mock.patch.dict(os.environ, {"KVT_DISTILL_STOP_FILE": os.path.join(d, "absent")}):
+                art2, _ = self._run(steps=3, lr=1e-2, lr_schedule="constant", stopping="early_stop", es_patience=50)
+            self.assertNotIn("distill_stopped_by_file", art2.metadata)
+
     def test_never_exhausted_equals_fixed_best(self) -> None:
         """Same checks, same rule at es_min_delta = 0: a patience that never runs out selects what fixed_best does
         (bitwise), on the same constant schedule."""

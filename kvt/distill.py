@@ -1656,6 +1656,7 @@ def distill_artifact(
         print(f"distill {prefill}->{decode}: mlp adapter hidden {rank}: init z = x U + b1 on the held-out docs "
               f"{_zfmt(z_init)}", flush=True)
     stop_step = cfg.steps  # optimizer steps actually run (early_stop may end before the cap)
+    stopped_by_file = False  # 1018: KVT_DISTILL_STOP_FILE (wall-clock stop at a held-out check; recorded in the metadata)
     import time as _time
 
     t_train = _time.perf_counter()  # wall time per optimizer step (incl. the held-out checks), printed with each check
@@ -1705,6 +1706,14 @@ def distill_artifact(
                   f"without a new best (patience {cfg.es_patience}); best heldout KL={tracker.best:.4f} "
                   f"@ step {tracker.best_step}", flush=True)
             break
+        stop_file = _os.environ.get("KVT_DISTILL_STOP_FILE")  # 1018: wall-clock stop, at a held-out check only
+        if stop_file and (step + 1) % cfg.eval_every == 0 and _os.path.exists(stop_file):
+            stop_step = step + 1
+            stopped_by_file = True
+            print(f"distill {prefill}->{decode}: STOPPED by {stop_file} at step {stop_step}/{cfg.steps} (NOT converged: "
+                  f"{tracker.bad} checks without a new best, patience {cfg.es_patience}); best heldout KL="
+                  f"{best['loss']:.4f} @ step {best['step']}", flush=True)
+            break
 
     # ---- restore the best held-out checkpoint and write trained coef back per head ----
     improved = best["step"] >= 0  # step -1 = the pure ridge base (no training) won checkpoint selection
@@ -1726,6 +1735,7 @@ def distill_artifact(
         "distill_continuation": str(cont_len), "distill_teacher_topk": str(cfg.teacher_topk),
         "distill_rank": str(rank), "distill_best_step": str(best["step"]),
         "distill_improved": "true" if improved else "false",
+        **({"distill_stopped_by_file": str(stop_step)} if stopped_by_file else {}),
         "distill_loss": (f"kl={cfg.loss_kl},attn_out={cfg.loss_attn_out},attn_map={cfg.loss_attn_map},"
                          f"hidden={cfg.loss_hidden},every={every}"),
         "distill_selection": "held-out final-logit KL (all objectives)",
