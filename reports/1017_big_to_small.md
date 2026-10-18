@@ -133,6 +133,37 @@ The critic's diagnosis is in `scratchpads/1017_bigsmall_critic.md`.
 - **Success:** FUSE-GKD > native with the CI excluding 0 on ≥ 2 evals AND > SELF-GKD.
 - **If it fails the gate:** the final verdict above stands.
 
+### 0.3 Round 4 pre-registration: beyond a linear map (user direction 2026-10-18; written ~03:10 UTC, before any readout)
+
+User's direction: "try stuff beyond a linear map. Higher prefill cost is fine; decode must stay ~1.7B speed." The data,
+contexts and doc counts stay identical.
+- **Success (user's bar):** above native 1.7B on the evals, with paired clustered CIs excluding 0.
+- **Also reported:** each arm vs its matched control.
+- **Gate:** QuALITY-off 500 first; only gate-passers (≥ native .552) get ZebraLogic / DevEval / QuALITY-think.
+- **Arms, in order:**
+  0. **Q-IN-PREFILL** (zero training; an eval-protocol change the user now allows).
+     - The existing pilot, FUSION and FUSION-CW maps, evaluated with the question INSIDE the mapped prefix:
+       `evaluate-benchmark --transfer-split full`, i.e. the source prefills the whole prompt and the 1.7B decodes only
+       the boundary.
+     - Training already maps the instruction (`chat_layout="prompt"`), so this matches training.
+     - Compared with native 1.7B on the same items: native is unaffected by the split.
+     - Prediction: up to +.03 vs the ctx split for the fusion maps; still ≤ native for the pilot.
+  1. **FUSER-MLP** (C2C-style, prefill-only).
+     - Per target layer and kind: the FUSION base (identity on the 1.7B's own K/V) plus a NON-LINEAR residual
+       gelu(x U + b1) V, where x = [1.7B own layer t ; 8B ν-8 band] (9,216 features).
+     - Hidden width 1,024. U ~ N(0, .02²), b1 = 0, V = 0, so the start is exactly the native 1.7B cache. With V = 0 a
+       separate per-head gate would only re-parametrise V; declared instead of built.
+     - Same data / KL-to-8B / early stopping (`adapter="mlp"`, `kvt.mapper.MlpResidual`).
+     - Control: **SELF-MLP**, the same MLP on the SELF base (x = the 1.7B's own ν-8 band).
+     - Decode cost: identical cache shape. Decode ms/token is reported from the reason harness against native.
+  2. **READER-LoRA + map (joint).**
+     - A LoRA on the 1.7B decoder (attention q/k/v/o + MLP), trained jointly with the FUSION linear map on the same
+       KL-to-8B, data and early stopping. It is merged after training (zero decode cost).
+     - Control: **LoRA-only** on the native cache (same rank / data / steps = plain generic distillation of the 8B into
+       the 1.7B).
+     - "The 8B's representation helps" = joint > LoRA-only. User's bar = > native.
+     - Decode speed is measured after the merge.
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).
