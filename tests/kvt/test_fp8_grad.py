@@ -89,5 +89,39 @@ class Fp8GradTest(unittest.TestCase):
             self.assertIsNone(lin.weight.grad)
 
 
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class RowChunkingTest(unittest.TestCase):
+    def test_large_calls_split_below_the_int32_limit(self) -> None:
+        """kvt.glm5.install_fp8_row_chunking: a call whose output would reach FP8_MAX_OUT_ELEMS is split into row
+        blocks under it; the result equals one call; small calls pass through; the wrapper composes with
+        fp8_input_grads (input gradients still flow)."""
+        from transformers.integrations import finegrained_fp8 as f8
+
+        import kvt.glm5 as g
+        from kvt.fp8_grad import fp8_input_grads
+
+        q, s, ref_w = _quantized(256, 384, seed=6)
+        calls: list[int] = []
+
+        def kernel(x, w, sc, bs=None, bias=None, act=None, dg=True):
+            calls.append(int(x.reshape(-1, x.shape[-1]).shape[0]))
+            return _cpu_kernel(x, w, sc, bs, bias, act, dg)
+
+        with mock.patch.object(f8, "fp8_linear", kernel), mock.patch.object(g, "FP8_MAX_OUT_ELEMS", 256 * 10):
+            g.install_fp8_row_chunking()
+            g.install_fp8_row_chunking()  # idempotent
+            x = torch.randn(3, 9, 384, generator=torch.Generator().manual_seed(7))
+            y = f8.fp8_linear(x, q, s, [128, 128])
+            self.assertEqual(calls, [10, 10, 7])  # 27 rows x 256 outputs in blocks of 10 rows
+            torch.testing.assert_close(y, _cpu_kernel(x, q, s, [128, 128]), rtol=1e-5, atol=1e-4)  # CPU stand-in: blocked matmul
+            calls.clear()
+            f8.fp8_linear(x[:, :2], q, s, [128, 128])
+            self.assertEqual(calls, [6])  # under the limit: one call
+            with fp8_input_grads():
+                xg = x.clone().requires_grad_(True)
+                f8.fp8_linear(xg, q, s, [128, 128]).sum().backward()
+            torch.testing.assert_close(xg.grad, torch.ones(3, 9, 256) @ ref_w, rtol=1e-4, atol=1e-4)
+
+
 if __name__ == "__main__":
     unittest.main()
