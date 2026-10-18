@@ -88,6 +88,8 @@ def available() -> list[str]:
 
 
 def resolve(name: str) -> PinnedCheckpoint:
+    if "+lora:" in name:  # "<model>+lora:<name>" = that model with a reasoning-store LoRA merged (same pin)
+        return resolve(name.split("+lora:", 1)[0])
     if name in DUAL:
         return REGISTRY[DUAL[name][0]]
     try:
@@ -132,6 +134,14 @@ def load_model(
     """Load a registered model pinned to one GPU, or GPU+CPU-offloaded if it has a
     ``KVT_MAX_GPU_GB`` budget."""
 
+    if "+lora:" in name:  # 1017 READER-LoRA: the base model with <name>.lora.safetensors merged (kvt.reason_sft)
+        from .reason import reason_mapper_path
+        from .reason_sft import merge_lora
+
+        base_name, lora = name.split("+lora:", 1)
+        b = load_model(base_name, device=device, dtype=dtype, local_files_only=local_files_only)
+        merge_lora(b.model, reason_mapper_path(lora).with_suffix(".lora.safetensors"))
+        return b
     if name in DUAL:  # dual-prefill source (kvt/fusion.py)
         from .fusion import DualPrefillModel
 

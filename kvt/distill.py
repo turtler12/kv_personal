@@ -200,6 +200,13 @@ class DistillConfig:
     # decode model's own next-token distribution over the whole doc (an extra no-grad forward per doc). 0 = off
     # (historical). Held-out early stopping keeps the teacher KL alone.
     anchor_alpha: float = 0.0
+    # 1017 round 4, READER-LoRA (tools/fusion_1017.py / self_control_1017.py --decoder-lora): a LoRA (kvt.reason_sft.add_lora:
+    # q/k/v/o + MLP projections, alpha = rank, A ~ N(0, .02), B = 0) on the DECODE model, trained jointly with the map on
+    # the same loss; the decode model's prefill of its own cache (a dual source) is NOT LoRA'd. 0 = off. The best
+    # checkpoint's LoRA is handed back through distill_artifact(extra_out=...) and merged at eval ("<model>+lora:<name>").
+    decoder_lora_rank: int = 0
+    # freeze_map: the map's parameters are not trained (LoRA-only control on an identity base).
+    freeze_map: bool = False
     # 1015 task-trace variants (data="traces"; kvt.runconfig.DistillStage): the answer text ("model" | "gold" |
     # "8b_filt") and the loss over it ("kl" to B native | "ce" through the mapped cache)
     trace_target: str = "model"
@@ -1198,6 +1205,7 @@ def distill_artifact(
     snapshot: Any = None,
     snapshot_every: int = 0,
     keep_resume: list | None = None,
+    extra_out: dict | None = None,
 ) -> TransferMapArtifact:
     """Self-distil the ridge ``base`` map into a drop-in ``TransferMapArtifact``.
 
@@ -1403,6 +1411,24 @@ def distill_artifact(
     # ---- trainable params init from ridge; means frozen by default (see init_trainable) ----
     rank = cfg.trainable_rank  # adapter="full": 0 (the whole W trains)
     params, coefs, lora, means = init_trainable(base, cfg, train_dev)
+    if getattr(cfg, "freeze_map", False):  # LoRA-only control: the map stays at its base
+        for p_ in params:
+            p_.requires_grad_(False)
+        params = []
+    dec_lora_rank = int(getattr(cfg, "decoder_lora_rank", 0) or 0)
+    if dec_lora_rank:  # READER-LoRA on the decode model, trained jointly (kvt.reason_sft.add_lora; alpha = rank)
+        from .reason_sft import add_lora
+
+        if tok.model is target.model:
+            raise ValueError("decoder_lora: the decode model must not be the source model instance")
+        dstate = add_lora(target.model, dec_lora_rank, float(dec_lora_rank), 0.02, train_dev)
+        for name_, (a_, b_) in dstate.items():
+            lora[("dec", name_)] = (a_, b_)
+            params += [a_, b_]
+        print(f"distill {prefill}->{decode}: decoder LoRA rank {dec_lora_rank} on {len(dstate)} projections "
+              f"({sum(a_.numel() + b_.numel() for a_, b_ in dstate.values()):,} params)", flush=True)
+    if not params:
+        raise ValueError("distill: nothing to train")
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
     n_trainable = sum(int(p.numel()) for p in params)
     print(f"distill {prefill}->{decode}: adapter={cfg.adapter} trainable params {n_trainable:,} "
@@ -1492,7 +1518,7 @@ def distill_artifact(
         return sum(vals) / len(vals)
 
     def _snapshot() -> dict[tuple[int, str], Any]:
-        state = clone_state(lora if rank > 0 else coefs)
+        state = clone_state(lora if rank > 0 else {**coefs, **{k: v for k, v in lora.items() if k[0] == "dec"}})
         if cfg.train_means:  # the trained output means belong to the checkpoint too (before 10-15 the best checkpoint
             # was returned with the LAST step's means)
             state.update({(layer, f"{kind}_ymean"): ym.detach().clone() for (layer, kind), (_x, ym) in means.items()})
@@ -1686,6 +1712,11 @@ def distill_artifact(
             "distill_es_eval_every": str(cfg.eval_every),
             "distill_selection": "held-out final-logit KL, early stopping (patience rule)",
         })
+    if extra_out is not None and dec_lora_rank:  # the best checkpoint's decoder LoRA (merged at eval)
+        extra_out["decoder_lora"] = {k[1]: tuple(t.detach().cpu() for t in v) for k, v in best["state"].items()
+                                     if k[0] == "dec"}
+        extra_out["decoder_lora_rank"] = dec_lora_rank
+        meta["distill_decoder_lora_rank"] = str(dec_lora_rank)
     if rs is not None:  # the result is final: drop the resume state now, or once the caller has saved the artifact
         if keep_resume is not None:
             keep_resume.append(rs)
@@ -1936,7 +1967,8 @@ def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *
     cd = dataclasses.asdict(cfg)
     for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0), ("trace_target", "model"), ("trace_loss", "kl"),  # added 10-15
                        ("adapter", "linear"), ("teacher", None), ("adapter_skip", 0),
-                       ("cw_eps", None), ("anchor_alpha", 0.0)):  # teacher / skip / cw / anchor: added 10-17
+                       ("cw_eps", None), ("anchor_alpha", 0.0), ("decoder_lora_rank", 0),
+                       ("freeze_map", False)):  # teacher / skip / cw / anchor / lora: added 10-17 / 18
         if cd[k] == default:
             del cd[k]
     fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": cd,

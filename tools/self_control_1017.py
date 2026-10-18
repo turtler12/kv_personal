@@ -63,6 +63,25 @@ def identity_base(model: str, nu: int):
     return identity_artifact(cfg.num_hidden_layers, cfg.num_key_value_heads, hd, nu, pin.model_id, pin.revision)
 
 
+def save_decoder_lora(name: str, extra: dict, record: dict) -> None:
+    """<name>.lora.safetensors + <name>.lora.json (kvt.reason_sft.merge_lora format: {name}.A / {name}.B, args.rank /
+    args.alpha) of a distill_artifact(extra_out=...) decoder LoRA."""
+    from safetensors.torch import save_file
+
+    from kvt.reason import reason_mapper_path
+
+    r = int(extra["decoder_lora_rank"])
+    tensors = {}
+    for mod, (a_, b_) in extra["decoder_lora"].items():
+        tensors[f"{mod}.A"] = a_.contiguous()
+        tensors[f"{mod}.B"] = b_.contiguous()
+    out = reason_mapper_path(name).with_suffix(".lora.safetensors")
+    save_file(tensors, str(out), metadata={"kind": "decoder_lora_1017", "rank": str(r)})
+    out.with_suffix(".json").write_text(json.dumps({"args": {"rank": r, "alpha": float(r)}, **record}, indent=1,
+                                                   default=str))
+    print(f"saved decoder LoRA {out} ({len(extra['decoder_lora'])} projections, rank {r})", flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     from kvt.distill import distill_artifact
     from kvt.mapper import save_mapper_artifact
@@ -74,6 +93,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", default="1.7B")
     ap.add_argument("--name", default="SELF1017")
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--adapter", default=None, choices=["linear", "mlp"], help="round 4: mlp = FUSER-MLP / SELF-MLP")
+    ap.add_argument("--hidden", type=int, default=None, help="mlp adapter hidden width (= DistillConfig.distill_rank)")
+    ap.add_argument("--decoder-lora", type=int, default=0, help="round 4: READER-LoRA rank on the decode model")
+    ap.add_argument("--freeze-map", action="store_true", help="round 4: LoRA-only control (map frozen at its base)")
     ap.add_argument("--student-rollouts", action="store_true",
                     help="1017 GKD: on-policy continuations = the decode model's own turns on the base map's cache")
     ap.add_argument("--cw-eps", type=float, default=None, help="context-weighted KL (DistillConfig.cw_eps; SELF-CW)")
@@ -82,6 +105,10 @@ def main(argv: list[str] | None = None) -> int:
     d = rc.stage_configs()[1]
     if a.cw_eps is not None:
         d = dataclasses.replace(d, cw_eps=a.cw_eps)
+    if a.adapter == "mlp":  # FUSER-MLP / SELF-MLP: non-linear residual reading the whole feature (no skip)
+        d = dataclasses.replace(d, adapter="mlp", adapter_skip=0, distill_rank=a.hidden or 1024)
+    if a.decoder_lora or a.freeze_map:
+        d = dataclasses.replace(d, decoder_lora_rank=a.decoder_lora, freeze_map=a.freeze_map)
     if a.student_rollouts:
         d = dataclasses.replace(d, continuation_source="student")
     if not d.teacher:
@@ -99,8 +126,9 @@ def main(argv: list[str] | None = None) -> int:
     base = identity_base(a.model, rc.kv_nu)
     print(f"[self] identity base {a.model}->{a.model}: {len(base.layer_maps)} target layers, nu {rc.kv_nu}; stage 2 = "
           f"{rc.learned.slug()} (teacher {d.teacher})", flush=True)
+    extra: dict = {}
     art = distill_artifact(a.model, a.model, base, k=rc.kv_nu, calibration=rc.calibration_spec(), device=a.device,
-                           dtype="bfloat16", config=d)
+                           dtype="bfloat16", config=d, extra_out=extra)
     art = dataclasses.replace(art, metadata={**art.metadata, "control": "SELF1017: own cache + KL-to-teacher adapter",
                                              "parent_run": f"rc-{rc.run_hash()}"})
     out = reason_mapper_path(a.name)
@@ -113,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
            "stop_step": art.metadata.get("distill_es_stop_step"), "env": {k: v for k, v in os.environ.items()
                                                                           if k.startswith("KVT_")}}
     out.with_suffix(".json").write_text(json.dumps(rec, indent=1, default=str))
+    if extra.get("decoder_lora"):
+        save_decoder_lora(a.name, extra, {"map": a.name, "map_digest": art.digest()})
     print(f"[self] saved {out} digest {art.digest()[:16]}", flush=True)
     return 0
 

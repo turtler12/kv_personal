@@ -408,3 +408,54 @@ class TestAnchor(unittest.TestCase):
         self.assertAlmostEqual(vals[0.0][0], vals[0.0][1], places=6)
         self.assertAlmostEqual(vals[0.3][1], vals[0.0][1], places=6)
         self.assertAlmostEqual(vals[0.3][0], vals[0.0][0] + 0.3 * anchor, places=5)
+
+
+class TestRound4Config(unittest.TestCase):
+    """Round 4 plumbing: '<model>+lora:<name>' resolves to the base pin; the decoder-LoRA / freeze-map / mlp-fusion
+    configs validate; defaults leave the resume-state key unchanged."""
+
+    def test_lora_name_and_configs(self):
+        from kvt.distill import DistillConfig
+        from kvt.registry import resolve
+
+        self.assertEqual(resolve("1.7B+lora:FUSELORA1017"), resolve("1.7B"))
+        DistillConfig(decoder_lora_rank=32, freeze_map=True)
+        DistillConfig(adapter="mlp", distill_rank=1024, teacher="8B")
+        self.assertEqual(DistillConfig().decoder_lora_rank, 0)
+        self.assertFalse(DistillConfig().freeze_map)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestDecoderLoraMerge(unittest.TestCase):
+    """kvt.reason_sft.add_lora starts exactly at the model (B = 0) and merge_lora of the saved factors reproduces the
+    wrapped forward (the READER-LoRA eval path merges the best checkpoint into the decode model)."""
+
+    def test_add_then_merge(self):
+        import json as _json
+        import tempfile
+        from pathlib import Path
+
+        from safetensors.torch import save_file
+
+        from kvt.reason_sft import add_lora, merge_lora
+        from test_distill_memory import VOCAB, _model
+
+        m = _model(2, seed=11, hidden=48)
+        ids = torch.randint(0, VOCAB, (1, 12), generator=torch.Generator().manual_seed(12))
+        with torch.no_grad():
+            ref = m(input_ids=ids).logits
+        state = add_lora(m, 4, 4.0, 0.02, torch.device("cpu"))
+        with torch.no_grad():
+            torch.testing.assert_close(m(input_ids=ids).logits, ref)  # B = 0: unchanged
+            for _a, b in state.values():
+                b.normal_(0.0, 0.05)
+            wrapped = m(input_ids=ids).logits
+        m2 = _model(2, seed=11, hidden=48)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x.lora.safetensors"
+            save_file({f"{n}.A": a.detach().contiguous() for n, (a, b) in state.items()}
+                      | {f"{n}.B": b.detach().contiguous() for n, (a, b) in state.items()}, str(path))
+            path.with_suffix(".json").write_text(_json.dumps({"args": {"rank": 4, "alpha": 4.0}}))
+            merge_lora(m2, path)
+        with torch.no_grad():
+            torch.testing.assert_close(m2(input_ids=ids).logits, wrapped, rtol=1e-4, atol=1e-4)
