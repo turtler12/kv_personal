@@ -409,6 +409,14 @@ def cmd_policy(a: argparse.Namespace) -> int:
         for c in raw.glob("*.claim"):
             c.unlink()
     ids = list(range(a.limit or N_ROWS))
+    if a.rows:  # re-ask these rows (e.g. budget-cut replies that re-tokenise SHORTER than the cap: no stop id, not
+        # capped -- an invalid turn); the old replies are kept under _superseded/
+        ids = [int(x) for x in a.rows.split(",")]
+        old = raw / "_superseded"
+        old.mkdir(exist_ok=True)
+        for i in ids:
+            if (raw / f"{i}.json").exists():
+                (raw / f"{i}.json").replace(old / f"{i}.{int(time.time())}.json")
     todo = [i for i in ids if not (raw / f"{i}.json").exists()]
     provider = a.provider or MODELS[a.model]["provider"]
     print(f"[or-policy] {a.model}: {len(ids)} rows ({len(todo)} to ask), cap {pi['cap']} (all thinking-on, effort "
@@ -426,7 +434,7 @@ def cmd_policy(a: argparse.Namespace) -> int:
             os.close(os.open(claim, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
         except FileExistsError:
             return
-        body = request_body(a.model, pi["contents"][i], max_tokens=pi["cap"], sampling=SAMPLING,
+        body = request_body(a.model, pi["contents"][i], max_tokens=a.max_tokens or pi["cap"], sampling=SAMPLING,
                             seed=item_seed(0, str(i)), provider=provider)
         info = ask(key, body)
         if info.get("finish_reason") not in ("stop", "length"):
@@ -484,12 +492,18 @@ def cmd_policy_package(a: argparse.Namespace) -> int:
     tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(record))
     tmp.replace(out)
+    short = [i for i, c in enumerate(conts) if len(c) < cap and c[-1] not in stop]
+    if short:  # the API cut the reply at its budget, but it re-tokenises shorter than the cap: re-ask with more budget
+        raise SystemExit(f"policy-package: {len(short)} budget-cut turns shorter than the cap {cap} without a stop id; "
+                         f"re-ask: policy --rows {','.join(map(str, short))} --max-tokens {cap + 64}")
     st = natural_policy_stats(conts, cap, stop)
     usage = [rec.get("usage") or {} for rec in recs]
     fin = [rec.get("finish_reason") for rec in recs]
     man = {"file": str(out), "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "decode": a.model,
            "or_model": MODELS[a.model]["or"], "provider_tag": provider_tag, "provider_names": providers,
            "rows_per_provider": {t: row_tag.count(t) for t in tags},
+           "rows_api_budget": {str(i): rec["request"]["max_tokens"] for i, rec in enumerate(recs)
+                               if rec["request"]["max_tokens"] != cap},
            "row_provider": {str(i): f"{t} ({rec.get('provider')})" for i, (t, rec) in enumerate(zip(row_tag, recs))},
            "served_models": sorted({str(rec.get("model")) for rec in recs}), "chat_family": fmt.family,
            "cont_len": CONT_LEN, "tail_ids": pi["tail"], "cap": cap, "stop_ids": sorted(stop), "end_id": end_id,
@@ -579,6 +593,9 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--limit", type=int, default=None, help="smoke: the first N corpus rows")
             p.add_argument("--provider", default=None)
             p.add_argument("--clear-claims", action="store_true", help="drop stale row claims (no other process)")
+            p.add_argument("--rows", default=None, help="comma-separated row ids to re-ask (old replies -> _superseded)")
+            p.add_argument("--max-tokens", type=int, default=None, help="API budget (default: the cap); the turn is "
+                           "still cut at the cap")
         else:
             p.add_argument("--out", default="/root/kvt/policy/glm5.3_cap1024.json")
     a = ap.parse_args(argv)
