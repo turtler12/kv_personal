@@ -368,4 +368,4 @@ Paired differences (SE over the 100 docs):
   - `tools/plot_1013_p1.py` (`--rev-*`, `--rev2-*`);
   - tools `bigsmall_1017.py`, `regen_policy_store.py`, `bigsmall_diag.py`, `bigsmall_ctxsplit.py`,
     `self_control_1017.py`, `fusion_1017.py`, `policy_answers_manifest.py`;
-  - tests: `tests/kvt/test_distill_teacher.py` (12 CPU tests).
+  - tests: `tests/kvt/test_distill_teacher.py` (11 CPU tests).
