@@ -305,6 +305,11 @@ def discover(bench: str, pair: str, *, first_max_new: int = FIRST_MAX_NEW, seed:
 
 
 def split_pair(pair: str) -> tuple[str, str]:
+    for sep in ("->", "-to-", "→"):  # explicit separators first (1018: names with dashes, e.g. ernie-0.3B-to-ernie-21B)
+        if sep in pair:
+            a, b = (x.strip() for x in pair.split(sep, 1))
+            if a and b:
+                return a, b
     m = re.fullmatch(r"\s*(\S+?)\s*(?:->|-to-|→|-)\s*(\S+)\s*", pair)
     if not m:
         raise ValueError(f"pair must look like 1.7B-8B, got {pair!r}")

@@ -190,12 +190,15 @@ def render(res: list[dict], models: list[str], maps: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["1.7B", "4B", "8B", "14B", "32B"])
+    ap.add_argument("--source", default="1.7B", help="the source model (1018: ernie-0.3B, ministral-3B)")
     ap.add_argument("--map", action="append", default=[], help="M=CFG or M=OFFCFG|ONCFG")
     ap.add_argument("--benches", nargs="*", default=None, help="regime/bench (default: the 5 core benches)")
     ap.add_argument("--rest", action="store_true", help="the remaining plot evals instead of the core 5")
     ap.add_argument("--json", default=None)
     ap.add_argument("--md", default=None)
     a = ap.parse_args(argv)
+    global SOURCE
+    SOURCE = a.source
     maps = _parse_maps(a.map)
     todo = [tuple(b.split("/", 1)) for b in a.benches] if a.benches else list(REST if a.rest else CORE)
     res = []
