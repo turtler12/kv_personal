@@ -194,6 +194,18 @@ contexts and doc counts stay identical.
      1013 task maps), labelled task-specific.
 - **Gate:** QuALITY-off first (≥ .552), then the panel. Selection by held-out KL; evals are reported.
 
+### 0.5 Rounds 3–5 results so far (running log; paired CIs where computed)
+
+| arm (protocol A unless noted) | held-out KL | QuALITY-off | gate | note |
+|---|---|---|---|---|
+| FUSE-GKD (on-policy student rollouts) | .2748 (own rollouts; not comparable) | .526 | failed (needed .572) | §0.2 verdict stands. Run 1 crashed: /dev/shm full (capture + teacher stores); re-run after moving the stores to local disk |
+| FUSER-MLP (non-linear residual, hidden 1,024) | .2833 @ 90 | .530 | failed | |
+| SELF-MLP (control) | .2855 @ 90 | .520 | failed | FUSER-MLP − SELF-MLP: KL −.002, QuALITY-off +.010 |
+| pilot, **protocol B** (question in the 8B prefill) | — | **.666** (native .552, 8B .768) | — | protocol variant; panel running |
+
+- FUSE / FUSE-CW under protocol B failed in the first attempt: the dual source could not extend its cache. That is fixed
+  (5e26146a) and they will be rerun.
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).
