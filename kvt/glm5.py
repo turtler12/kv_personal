@@ -99,6 +99,18 @@ def from_dynamic(dyn: Any) -> RowCache:
                     [getattr(layer, "indexer_keys", None) for layer in dyn.layers])
 
 
+def sync_all() -> None:
+    """Synchronise every visible GPU. Called before ``torch.cuda.empty_cache()`` after freeing tensors that cross-device
+    copies (receiver GPU -> stats GPU) may still be reading: the caching allocator ties a block's reuse only to its own
+    stream, and with expandable segments empty_cache UNMAPS freed memory -- an in-flight peer copy then faults ("illegal
+    memory access" at the next empty_cache, never reproducible under CUDA_LAUNCH_BLOCKING)."""
+    import torch
+
+    if torch.cuda.is_available():
+        for i in range(torch.cuda.device_count()):
+            torch.cuda.synchronize(i)
+
+
 def input_device(model: Any) -> Any:
     return model.get_input_embeddings().weight.device
 

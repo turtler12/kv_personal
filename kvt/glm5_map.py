@@ -280,7 +280,7 @@ def heldout_nrmse(source: Any, target: Any, arts: dict[str, Glm5Map], docs: list
     the running float64 sums are checkpointed after every doc (floats as hex) and a re-run continues."""
     import torch
 
-    from .glm5 import prefill
+    from .glm5 import prefill, sync_all
     from .resume import hexf, unhexf
 
     sums = {n: {k: [0.0, 0.0] for k in KINDS} for n in arts}
@@ -310,6 +310,7 @@ def heldout_nrmse(source: Any, target: Any, arts: dict[str, Glm5Map], docs: list
                         sums[name][kind][0] += float(((pred.double() - ref) ** 2).sum())
                         sums[name][kind][1] += float((ref * ref).sum())
         del src, tgt
+        sync_all()
         if resume is not None:
             resume.put("nrmse", {"docs_done": i + 1, "sums": {n: {k: [hexf(a), hexf(b)] for k, (a, b) in per.items()}
                                                              for n, per in sums.items()}})
@@ -334,7 +335,7 @@ def capture_moments(source: Any, target: Any, docs: list[list[int]], *, stride: 
     a re-run continues after the last checkpointed doc with the stored float64 sums (bitwise the same moments)."""
     import torch
 
-    from .glm5 import prefill
+    from .glm5 import prefill, sync_all
     from .resume import crash_point
 
     every = every or int(os.environ.get("KVT_GLM5_MOMENTS_EVERY", "20"))
@@ -372,7 +373,9 @@ def capture_moments(source: Any, target: Any, docs: list[list[int]], *, stride: 
                                 n_src=acc.n_src, src_dims=list(acc.src_dims),
                                 tgt_dims=[list(d) for d in acc.tgt_dims])
         crash_point(f"glm5_stage1:doc{i + 1}")
-        torch.cuda.empty_cache() if torch.cuda.is_available() else None
+        if torch.cuda.is_available():
+            sync_all()  # the features were copied from the receiver GPUs; finish before releasing their memory
+            torch.cuda.empty_cache()
     return acc
 
 
