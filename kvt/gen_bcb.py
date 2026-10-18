@@ -418,7 +418,7 @@ def score_files(paths: list[Path], workers: int = 48) -> dict[str, dict]:
     """Score every unscored row of each result file (all files' rows in ONE worker run); returns per-file counts.
     Thinking-on files (bench ``bcb_think``): only the text after </think> goes to the scorer; never closed -> kind
     ``no_code`` (status ``no_code``, ``think_closed`` False), not run."""
-    from .reason import final_part, read_results, think_answer
+    from .reason import chat_of_settings, final_part, read_results, think_answer
 
     plan: list[tuple[Path, dict]] = []
     jobs: list[dict] = []
@@ -441,7 +441,8 @@ def score_files(paths: list[Path], workers: int = 48) -> dict[str, dict]:
                 new[p].append({**base, "pass": False, "kind": "looped" if r.get("looped") else "out_of_budget",
                                "status": None})
                 continue
-            reply = think_answer(r["text"]) if str(bench).endswith("_think") else final_part(r["text"])
+            chat = chat_of_settings(_header(p))  # the generating family's stop strings (Qwen3 if unset)
+            reply = think_answer(r["text"], chat) if str(bench).endswith("_think") else final_part(r["text"], chat)
             if reply is None:  # thinking never closed: no answer
                 new[p].append({**base, "pass": False, "kind": "no_code", "status": "no_code", "think_closed": False})
                 continue
