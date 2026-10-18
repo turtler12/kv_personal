@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""1018 Mistral study (reports/1018_nonqwen_generic.md §2): the 1013-layout accuracy plot for Ministral-3-3B ->
+Mistral-Medium-3.5-128B, and the per-eval table for the report. A thin wrapper: the plot is tools/plot_1013_p1.py
+--receiver-pair (same drawing code, readers and clustered bootstrap), the table is tools/receiver_sweep_table.py --wide.
+
+Bars per eval (exactly 3): Ministral-3-3B native (white), the ONE generic map ministral-3B -> mistral-128B @
+rc-f6d4a0544319 (KVLingo generic sup1k, green), Mistral-Medium-3.5-128B native (black); an arm without (complete)
+results shows "pending", so the script is re-run as results arrive.
+
+Protocol (declared in the plot header):
+* thinking off: evaluate-benchmark rows of the BOS variant (``--bos``: cache names ``<b>_abcd_bos`` long QA, ctx split;
+  ``<b>_bos`` short QA): raw letters / option text with ``<s>`` prepended, as the Qwen 1013 rows but with BOS; arms
+  A / B natives, A->B(ctx)@rc-f6d4a0544319 (long QA) / A->B@rc-f6d4a0544319 (short QA); n <= 200 (A ∩ B rows).
+* reasoning on + generation: kvt.reason results, arms A / B / A->B@rc-f6d4a0544319, every arm in Mistral's chat
+  template with reasoning_effort none (the 3B has no thinking toggle); "reasoning on" = the bench's own think-then-answer
+  instruction under that template; ZebraLogic = ``zebralogic_cot`` (zebralogic's items / ids / gold / order with the
+  think benches' instruction).
+* n: DevEval 500 and QMSum 274 (every item); every other eval the first 200 items (BAMBOO 84 / LongBench v2 97 = all;
+  LongHealth 200). Clusters as in the readers (documents / patients / papers / puzzles / repos / meetings / library
+  groups); paired, 10,000 resamples, seed 0.
+* scorers: DevEval $KVT_DEVEVAL_SCORER_VERSION (required deveval-score-v2-clean), BigCodeBench --bcb-scorer (required
+  kvt.gen_bcb.scorer_key()), MATH-500 kvt.gen_math500.scorer_key(), QMSum judge key-fact recall (qmsum-score-v1).
+
+On the pod (analysis only, no GPU):
+    source /root/rs/rs_env.sh
+    CUDA_VISIBLE_DEVICES= nice -n 10 python tools/plot_1018_mistral.py [--out plots/1018_mistral_accuracy.png] \\
+        [--table-json t.json --table-md t.md] [--bcb-scorer KEY] [--no-validate]
+``--table-only`` skips the plot. Extra arguments after ``--`` go to plot_1013_p1.py unchanged.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+SRC, RECV = "ministral-3B", "mistral-128B"
+PAIR = f"{SRC}-to-{RECV}"
+CFG = "rc-f6d4a0544319"  # mistral_sup1k_L31500: the KVLingo generic sup1k recipe, context 31,500 (report §2)
+MAP_NAME = "sup1k"
+NAMES = ("Ministral-3-3B", "Mistral-Medium-3.5-128B")
+TICK_NAMES = ("3B", "128B")
+OFF = ("hellaswag", "piqa", "arc_challenge", "quality_d50q10", "contractnli_d50q10", "bamboo_paperqa_16k",
+       "longhealth_test", "longbench2_28k")
+ON = ("zebralogic_cot", "quality_d50q10_think", "contractnli_d50q10_think", "bamboo_paperqa_16k_think",
+      "longhealth_test_think", "longbench2_28k_think")
+GEN = ("deveval", "qmsum", "math500", "bcb")
+FIRST_N = 200  # thinking on, MATH-500, BigCodeBench: the first 200 items (DevEval / QMSum: every item)
+GEN_N = {"math500": FIRST_N, "bcb": FIRST_N}
+DEVEVAL_KEY = "deveval-score-v2-clean"
+ZEBRA_NOTE = "think-then-answer instruction\n(visible CoT; no thinking toggle in the 3B)"
+
+
+def _math_key() -> str:
+    from plot_1013_p1 import _math_key as mk
+
+    return mk()
+
+
+def header_lines(bcb_key: str) -> list[str]:
+    return [
+        "Thinking off: raw letters (long QA; ctx split: the 3B prefills the document, the 128B reads the question) / option "
+        "text (short QA) with <s> prepended (Mistral's BOS), as the Qwen 1013 rows but with BOS (evaluate-benchmark --bos); "
+        f"n ≤ {FIRST_N}.",
+        "Reasoning on + generation: every arm in Mistral's chat template, reasoning_effort none (the 3B has no thinking "
+        "toggle); reasoning on = the bench's own think-then-answer instruction under that template (ZebraLogic: zebralogic_cot "
+        "= its items with that instruction).",
+        f"n: DevEval 500, QMSum 274 (every item); every other eval the first {FIRST_N} items (BAMBOO 84, LongBench v2 97: all). "
+        f"Scorers: DevEval {DEVEVAL_KEY}; BigCodeBench {bcb_key}; MATH-500 {_math_key()}; QMSum judge key-fact recall "
+        "(qmsum-score-v1). 95% CIs: paired cluster bootstrap (documents / repos / meetings / puzzles / library groups).",
+    ]
+
+
+def plot_argv(out: str, bcb_key: str, extra: list[str]) -> list[str]:
+    argv = ["--receiver-pair", PAIR, "--receiver-cfg", CFG, "--receiver-name", MAP_NAME, "--out", out,
+            "--names", *NAMES, "--tick-names", *TICK_NAMES, "--deveval-scorer", DEVEVAL_KEY, "--bcb-scorer", bcb_key,
+            "--examples", str(FIRST_N), "--group-note", f"zebralogic_cot={ZEBRA_NOTE}"]
+    argv += [x for b in OFF for x in ("--bench-sub", f"{b}={b}_bos")] + ["--bench-sub", "zebralogic=zebralogic_cot"]
+    argv += [x for b, n in GEN_N.items() for x in ("--bench-n", f"{b}={n}")]
+    argv += [x for hl in header_lines(bcb_key) for x in ("--header-line", hl)]
+    return argv + extra
+
+
+def table_argv(js: str | None, md: str | None) -> list[str]:
+    benches = [f"off/{b}_bos" for b in OFF] + [f"on/{b}" for b in ON] + [f"gen/{b}" for b in GEN]
+    argv = ["--source", SRC, "--models", SRC, RECV, "--map", f"{RECV}={CFG}", "--benches", *benches,
+            "--examples", str(FIRST_N), "--wide"]
+    argv += [x for b, n in GEN_N.items() for x in ("--bench-n", f"{b}={n}")]
+    return argv + (["--json", js] if js else []) + (["--md", md] if md else [])
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    extra = argv[argv.index("--") + 1:] if "--" in argv else []
+    argv = argv[:argv.index("--")] if "--" in argv else argv
+    ap = argparse.ArgumentParser(prog="tools/plot_1018_mistral.py")
+    ap.add_argument("--out", default="plots/1018_mistral_accuracy.png")
+    ap.add_argument("--bcb-scorer", default=None, help="required BigCodeBench scorer key (default: plot_1013_p1.BCB_KEY)")
+    ap.add_argument("--no-validate", action="store_true")
+    ap.add_argument("--table-json", default=None, help="also write the per-eval table JSON (receiver_sweep_table)")
+    ap.add_argument("--table-md", default=None, help="also write the per-eval table markdown (--wide)")
+    ap.add_argument("--table-only", action="store_true", help="only the table (no plot)")
+    a = ap.parse_args(argv)
+    import os
+
+    import plot_1013_p1 as P
+
+    bcb = a.bcb_scorer or P.BCB_KEY
+    if os.environ.get("KVT_DEVEVAL_SCORER_VERSION") != DEVEVAL_KEY:
+        print(f"[1018] WARNING: KVT_DEVEVAL_SCORER_VERSION={os.environ.get('KVT_DEVEVAL_SCORER_VERSION')!r}, "
+              f"expected {DEVEVAL_KEY!r}")
+    rc = 0
+    if not a.table_only:
+        rc = P.main(plot_argv(a.out, bcb, extra + (["--no-validate"] if a.no_validate else [])))
+    if a.table_json or a.table_md or a.table_only:
+        try:
+            from kvt.gen_bcb import scorer_key
+
+            if scorer_key() != bcb:
+                print(f"[1018] WARNING: BigCodeBench scorer key {scorer_key()!r} != {bcb!r} (table reads the current key)")
+        except Exception as e:  # noqa: BLE001
+            print(f"[1018] BigCodeBench scorer key unavailable ({type(e).__name__}: {e})")
+        import receiver_sweep_table as T
+
+        rc = T.main(table_argv(a.table_json, a.table_md)) or rc
+    return rc
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

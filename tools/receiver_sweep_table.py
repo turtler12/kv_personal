@@ -21,6 +21,12 @@ SRC native, (map − SRC) / (M − SRC), and the map is also compared with the 1
 generation; ``M=OFFCFG|ONCFG`` when the two differ, e.g. a file: map). Thinking-off BOS-variant rows
 (``kvt evaluate-benchmark --bos``, Mistral 3 pair): ``--benches off/quality_d50q10_bos off/hellaswag_bos ...`` (cache
 names ``<bench>_abcd_bos`` / ``<bench>_bos``; items and document clusters of the base bench).
+
+First-n evals (1018): ``--examples N`` scores every thinking-on bench on the first N items of its canonical order (the
+common prefix of all arms; an arm lacking any of them is pending), ``--bench-n BENCH=N`` the same per bench (thinking
+on or generation, e.g. ``--bench-n math500=200``; overrides --examples). Default: unchanged (every eval item; ZebraLogic /
+zebralogic_cot the first 200). ``--wide``: one markdown row per eval with, per map, map − SRC, map − RECV, RECV − SRC
+and gap recovered as columns (the JSON is the same).
 """
 from __future__ import annotations
 
@@ -58,8 +64,9 @@ def _parse_maps(vals: list[str]) -> dict[str, tuple[str, str]]:
     return out
 
 
-def bench_items(regime: str, bench: str) -> tuple[list[str] | None, dict[str, str]]:
-    """(canonical item order or None = from the rows, cluster per item id)."""
+def bench_items(regime: str, bench: str, n: int | None = None) -> tuple[list[str] | None, dict[str, str]]:
+    """(canonical item order or None = from the rows, cluster per item id); ``n``: thinking on / generation, the first
+    n items only."""
     import reason_ci as RC
 
     if regime == "off":
@@ -71,18 +78,21 @@ def bench_items(regime: str, bench: str) -> tuple[list[str] | None, dict[str, st
         return list(cl), cl
     bm = RC.load_bench(bench)
     items = bm.load()
-    if bench == "zebralogic":
-        items = items[: RC.FULL_N["zebralogic"]]
+    items = items[: RC.FULL_N.get(bench, len(items))]
+    if n:
+        items = items[:n]
     return [it.id for it in items], {it.id: RC.item_cluster(bench, it) for it in items}
 
 
-def collect(regime: str, bench: str, models: list[str], maps: dict[str, tuple[str, str]]) -> dict:
+def collect(regime: str, bench: str, models: list[str], maps: dict[str, tuple[str, str]],
+            ids: list[str] | None = None) -> dict:
+    """Per-item results of every arm; ``ids`` (generation): score only these items (unscored rows elsewhere ignored)."""
     from plot_1013_p1 import arm_items
 
     arms: dict[str, dict] = {}
     notes: dict[str, str] = {}
     for m in models:
-        r = arm_items(bench, regime, f"{m}-to-{NOBODY}", "A")  # natives are model-keyed: arm A of a pseudo pair
+        r = arm_items(bench, regime, f"{m}-to-{NOBODY}", "A", ids=ids)  # natives are model-keyed: arm A of a pseudo pair
         if r.get("error") or not r["vals"]:
             notes[m] = r.get("error") or "no rows"
         else:
@@ -93,7 +103,7 @@ def collect(regime: str, bench: str, models: list[str], maps: dict[str, tuple[st
         lab = f"map:{m}"
         src, recv = _src_recv(m)
         cfg = off if regime == "off" else on
-        r = arm_items(bench, regime, f"{src}-to-{recv}", "A->B@" + cfg, cfg=off)
+        r = arm_items(bench, regime, f"{src}-to-{recv}", "A->B@" + cfg, cfg=off, ids=ids)
         if r.get("error") or not r["vals"]:
             notes[lab] = r.get("error") or "no rows"
         else:
@@ -101,12 +111,13 @@ def collect(regime: str, bench: str, models: list[str], maps: dict[str, tuple[st
     return {"arms": arms, "notes": notes}
 
 
-def analyze(regime: str, bench: str, models: list[str], maps: dict[str, tuple[str, str]]) -> dict:
+def analyze(regime: str, bench: str, models: list[str], maps: dict[str, tuple[str, str]], n: int | None = None
+            ) -> dict:
     import reason_ci as RC
 
-    got = collect(regime, bench, models, maps)
+    order, cl = bench_items(regime, bench, n if regime != "off" else None)
+    got = collect(regime, bench, models, maps, ids=list(order) if regime == "gen" and n else None)
     arms, notes = got["arms"], got["notes"]
-    order, cl = bench_items(regime, bench)
     if order is None:
         order = sorted(set().union(*[set(v) for v in arms.values()])) if arms else []
     # the common item list: required = every eval item for on / gen; for off the natives' intersection
@@ -189,6 +200,30 @@ def render(res: list[dict], models: list[str], maps: dict) -> str:
     return "\n".join(lines)
 
 
+def render_wide(res: list[dict], models: list[str], maps: dict) -> str:
+    """One row per eval: accuracy [CI] per arm, then per map: map − SRC, map − RECV, RECV − SRC (paired; * = CI excludes
+    0) and gap recovered (map − SRC) / (RECV − SRC), n (clusters)."""
+    head = ["eval", "n (clusters)", *models, *(f"map→{m}" for m in maps)]
+    for m in maps:
+        src, recv = _src_recv(m)
+        head += [f"map→{recv} − {src}", f"map→{recv} − {recv}", f"{recv} − {src}", f"gap recovered ({src}→{recv})"]
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for r in res:
+        cells = [f"{r['bench']} ({r['regime']})", f"{r['n']} ({r.get('clusters', 0)})"]
+        cells += [_f(r["acc"].get(k), signed=False) if k in r["acc"] else ("pending" if k in r["notes"] else "—")
+                  for k in [*models, *(f"map:{m}" for m in maps)]]
+        for m in maps:
+            src, recv = _src_recv(m)
+            g = r["gap"].get(m)
+            d_rs = r["diff"].get(f"{recv} − {src}")
+            cells += [_f(r["diff"].get(f"map:{m} − {src}")), _f(r["diff"].get(f"map:{m} − {recv}")), _f(d_rs),
+                      ("n.s. gap" if g and "note" in g else _f(g, signed=False))]
+        lines.append("| " + " | ".join(cells) + " |")
+    pend = [f"- {r['bench']} ({r['regime']}): " + "; ".join(f"{k}: {v}" for k, v in r["notes"].items())
+            for r in res if r["notes"]]
+    return "\n".join(lines + ([""] + ["Notes (pending arms / readers):"] + pend if pend else []))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["1.7B", "4B", "8B", "14B", "32B"])
@@ -196,6 +231,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--map", action="append", default=[], help="M=CFG or M=OFFCFG|ONCFG")
     ap.add_argument("--benches", nargs="*", default=None, help="regime/bench (default: the 5 core benches)")
     ap.add_argument("--rest", action="store_true", help="the remaining plot evals instead of the core 5")
+    ap.add_argument("--examples", type=int, default=None, help="thinking on: the first N items of every bench")
+    ap.add_argument("--bench-n", action="append", default=[], help="BENCH=N: first N items (on / gen; repeat)")
+    ap.add_argument("--wide", action="store_true", help="markdown: paired differences + gap recovered as columns")
     ap.add_argument("--json", default=None)
     ap.add_argument("--md", default=None)
     a = ap.parse_args(argv)
@@ -204,12 +242,14 @@ def main(argv: list[str] | None = None) -> int:
     maps = _parse_maps(a.map)
     todo = [tuple(b.split("/", 1)) for b in a.benches] if a.benches else list(REST if a.rest else CORE)
     res = []
+    bench_n = {k: int(v) for k, v in (x.split("=", 1) for x in a.bench_n)}
     for regime, bench in todo:
-        r = analyze(regime, bench, a.models, maps)
+        r = analyze(regime, bench, a.models, maps,
+                    bench_n.get(bench, a.examples if regime == "on" else None) if regime != "off" else None)
         res.append(r)
         print(f"[table] {bench} ({regime}): n {r['n']}; " + ", ".join(f"{k} {_f(v, False)}" for k, v in r["acc"].items())
               + (f"; notes {r['notes']}" if r["notes"] else ""), flush=True)
-    md = render(res, a.models, maps)
+    md = render_wide(res, a.models, maps) if a.wide else render(res, a.models, maps)
     print(md)
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1))

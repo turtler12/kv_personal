@@ -55,7 +55,8 @@ FIRST_MAX_NEW = 4096
 SCREEN = 100
 THINK_BENCHES = ("zebralogic", "quality_d50q10_think", "contractnli_d50q10_think", "bamboo_paperqa_16k_think",
                  "longhealth_test_think", "longbench2_28k_think")
-FULL_N = {"zebralogic": 200}  # canonical eval set = the first 200 items of the fixed order (others: every item)
+FULL_N = {"zebralogic": 200, "zebralogic_cot": 200}  # canonical eval set = the first 200 items of the fixed order
+#                                                      (others: every item); zebralogic_cot = zebralogic's items (1018)
 TINY_TASK = {"longhealth", "bamboo", "longbench2"}  # task maps trained on tiny data (sweep 3.2 flags)
 METHODS = ("ridge", "HeteroFold", "KVLingo")
 _METHOD_ALIASES = {"ridge": "ridge", "heterofold": "HeteroFold", "hf": "HeteroFold", "kvlingo": "KVLingo",

@@ -87,9 +87,11 @@ def scores(bench: str, pair: str, **kw: Any) -> dict[str, dict[str, float]]:
 
 
 def analyze_gen(bench: str, pair: str, maps: list[RC.MapSpec] | None = None, *, n_boot: int = RC.N_BOOT,
-                boot_seed: int = RC.BOOT_SEED, seed: int = 0, natives: tuple[str, ...] = ("A", "B", "Bq")) -> dict:
+                boot_seed: int = RC.BOOT_SEED, seed: int = 0, natives: tuple[str, ...] = ("A", "B", "Bq"),
+                examples: int | None = None) -> dict:
     """The result dict of reason_ci.analyze_think (regime "gen") on the per-item scores: every eval item is paired
-    (all rows are generated); ``acc`` holds the mean SCORE (recall / pass@1) with its clustered CI."""
+    (all rows are generated); ``acc`` holds the mean SCORE (recall / pass@1) with its clustered CI. ``examples`` N:
+    only the first N items of the fixed order (an arm lacking any of them is pending)."""
     a_model, b_model = RC.split_pair(pair)
     spec = GEN.get(bench)
     out: dict[str, Any] = {"bench": bench, "pair": f"{a_model}-{b_model}", "regime": "gen", "status": "ok",
@@ -107,8 +109,8 @@ def analyze_gen(bench: str, pair: str, maps: list[RC.MapSpec] | None = None, *, 
         out["status"] = f"pending ({type(e).__name__}: {e})"
         return out
     by_id = {it.id: it for it in items}
-    ids = [it.id for it in items]
-    out.update({"n": len(ids), "full_n": len(ids), "screen": False, "first_max_new": b.max_new})
+    ids = [it.id for it in items][:examples or None]
+    out.update({"n": len(ids), "full_n": len(items), "screen": len(ids) < len(items), "first_max_new": b.max_new})
     if maps is None:
         maps = [RC.MapSpec(a[len("A->B@"):], "map", a[len("A->B@"):]) for a in sorted(found) if a.startswith("A->B@")]
     wanted = [(k, k, None) for k in natives] + [(m.label, m.arm, m) for m in maps]

@@ -65,6 +65,16 @@ needed; --out defaults to plots/1013_p1_accuracy_<R>.png. --receiver-task BENCH=
 KVLingo TASK map (kvt.reason arm A->B@CFG, translucent task bar, legend + slug caption line; "pending" until scored).
 
     python tools/plot_1013_p1.py --receiver 4B
+
+Family-pair receiver plots (2026-10-18, --receiver-pair A-to-B; reports/1018_nonqwen_generic.md): the same three bars for
+any source -> receiver pair (e.g. ministral-3B-to-mistral-128B), --receiver-cfg = its generic map. Options for such a
+pair (they leave every other plot unchanged): --bench-sub OLD=NEW (repeat) reads another bench name in a group (e.g.
+quality_d50q10=quality_d50q10_bos: the BOS-variant evaluate-benchmark rows; zebralogic=zebralogic_cot; labels / chance
+from OLD); --bench-n BENCH=N (repeat) scores thinking-on / generation benches on the common first-N items of every arm
+(an arm lacking any of them is "pending"; --examples N = the same for every thinking-on bench); --names / --tick-names
+(display names of A / B in title + legend / bar labels); --group-note BENCH=TEXT (an extra group-label line);
+--header-line TEXT (repeat: protocol declarations under the title); --bcb-scorer KEY (the required BigCodeBench key).
+A group without scored rows still shows its n (the first-N set). Wrapper: tools/plot_1018_mistral.py.
 """
 
 from __future__ import annotations
@@ -82,7 +92,7 @@ PRETTY = {
     "quality_d50q10": "QuALITY", "contractnli_d50q10": "ContractNLI", "bamboo_paperqa_16k": "BAMBOO PaperQA",
     "longhealth_test": "LongHealth", "longbench2_28k": "LongBench v2",
     "deveval": "DevEval (code)", "qmsum": "QMSum (summarization)",
-    "math500": "MATH-500 (math)", "bcb": "BigCodeBench (code)",
+    "math500": "MATH-500 (math)", "bcb": "BigCodeBench (code)", "zebralogic_cot": "ZebraLogic",
 }
 SUPER = (
     ("short context · reasoning off", "off", ("hellaswag", "piqa", "arc_challenge")),
@@ -206,7 +216,11 @@ def ft_color(method: str) -> str:
     return FT_COLORS.get(method, FT_FALLBACK)
 
 
+_SUB_ORIG: dict[str, str] = {}  # --bench-sub: substituted bench name -> the canonical one (labels, chance)
+
+
 def pretty(bench: str) -> str:
+    bench = _SUB_ORIG.get(bench, bench)
     return PRETTY.get(bench.removesuffix("_think"), bench)
 
 
@@ -241,11 +255,13 @@ def collect_extra_native(d: dict, pair: str, extra: str) -> None:
                 d[f"{pair}/{regime}/{bench}/extra"] = r
 
 
-def arm_items(bench: str, regime: str, pair: str, arm: str, cfg: str | None = None) -> dict:
+def arm_items(bench: str, regime: str, pair: str, arm: str, cfg: str | None = None,
+              ids: list[str] | None = None) -> dict:
     """Per-item results of one arm under the CURRENT env roots: {"vals": {item id: 0/1 or score}, "settings": first-pass
     settings (thinking on / gen), "retry_of": the retry file's retry_of_max_new, "retry_pending": out-of-budget first
     passes without a retry row, "error": why the arm is unreadable}. ``arm`` "A" / "B" (natives) or a kvt.reason arm
-    (A->B@<cfg>); thinking off reads evaluate-benchmark cache rows of ``cfg`` (natives: "A" / "B")."""
+    (A->B@<cfg>); thinking off reads evaluate-benchmark cache rows of ``cfg`` (natives: "A" / "B"). ``ids`` (generation
+    only): score just these items (those the arm has generated), so unscored rows outside them do not block the arm."""
     import reason_ci as RC
     import sweep1013_report as R
 
@@ -268,8 +284,13 @@ def arm_items(bench: str, regime: str, pair: str, arm: str, cfg: str | None = No
     if regime == "gen":
         import gen_analyze as GA
 
+        if ids is not None:  # the requested items this arm has generated (the scorers require every requested id)
+            from kvt import reason as KR
+
+            have = set(KR.read_results(f.first)) | (set(KR.read_results(f.retry)) if f.retry else set())
+            ids = [i for i in ids if i in have]
         try:
-            rows = GA.scorer(bench)(f.first, f.retry, ids=None)
+            rows = GA.scorer(bench)(f.first, f.retry, ids=ids)
         except KeyError as e:
             return {**out, "vals": {}, "error": str(e.args[0] if e.args else e)}
         out["vals"] = {i: GA.score_of(r) for i, r in rows.items()}
@@ -344,6 +365,8 @@ def plotted_items(bench: str, regime: str, pair: str, e: dict) -> tuple[list[str
     order = [it.id for it in items]
     if regime == "on":
         order = order[:min(RC.FULL_N.get(bench, len(items)), len(items))][:e.get("n") or 0]
+    elif e.get("n"):  # gen: every item, or the --bench-n prefix the analyzer scored
+        order = order[:e["n"]]
     return order, [RC.item_cluster(bench, by_id[i]) for i in order]
 
 
@@ -597,8 +620,9 @@ def v2_table(v2: dict, d: dict, pair: str, primary: str, second: str | None = No
     return "\n".join(lines) + "\n"
 
 
-def collect(cfgs: dict, pair: str, examples: int | None) -> dict:
-    """Score every arm from the raw result files (same code path as tools/sweep1013_report.py)."""
+def collect(cfgs: dict, pair: str, examples: int | None, bench_n: dict[str, int] | None = None) -> dict:
+    """Score every arm from the raw result files (same code path as tools/sweep1013_report.py). ``bench_n``: thinking-on
+    / generation benches scored on their first N items (overrides ``examples``)."""
     import reason_ci as RC
     import sweep1013_report as R
 
@@ -610,7 +634,8 @@ def collect(cfgs: dict, pair: str, examples: int | None) -> dict:
                 try:
                     import gen_analyze as GA
 
-                    d[f"{pair}/gen/{bench}"] = GA.analyze_gen(bench, pair, RC.maps_from_cfgs(cfgs, pair, bench))
+                    d[f"{pair}/gen/{bench}"] = GA.analyze_gen(bench, pair, RC.maps_from_cfgs(cfgs, pair, bench),
+                                                              examples=(bench_n or {}).get(bench))
                 except Exception as e:  # noqa: BLE001
                     print(f"[plot] {bench}: skipped ({type(e).__name__}: {e})")
                 continue
@@ -618,8 +643,9 @@ def collect(cfgs: dict, pair: str, examples: int | None) -> dict:
                 d[f"{pair}/off/{bench}"] = R.analyze_off(bench, pair, gmaps)
             else:
                 maps = RC.maps_from_cfgs(cfgs, pair, bench)
-                if examples is not None:
-                    d[f"{pair}/on/{bench}"] = RC.analyze_think(bench, pair, maps, examples=examples)
+                ex = (bench_n or {}).get(bench, examples)
+                if ex is not None:
+                    d[f"{pair}/on/{bench}"] = RC.analyze_think(bench, pair, maps, examples=ex)
                     continue
                 # every arm at the largest set it has scored: the full eval set where complete, else the n=100
                 # screen (e.g. the LoRA arms are screen-only by spec); each bar states its own n
@@ -645,7 +671,7 @@ def collect(cfgs: dict, pair: str, examples: int | None) -> dict:
     return d
 
 
-def validate(d: dict, pair: str, deveval_key: str) -> list[str]:
+def validate(d: dict, pair: str, deveval_key: str, bcb_key: str = BCB_KEY) -> list[str]:
     """Pre-plot protocol check of every plotted arm's result files (reason_ci.discover matches only seed + budget):
     within a bench group every arm's first pass must share the natives' sampling, seed (0) and thinking setting, its retry
     must be the retry of that first pass, an A@sft arm's sft_digest must equal its checkpoint record's, and DevEval
@@ -660,8 +686,8 @@ def validate(d: dict, pair: str, deveval_key: str) -> list[str]:
     if d.get(f"{pair}/gen/bcb", {}).get("rows"):
         from kvt.gen_bcb import scorer_key
 
-        if scorer_key() != BCB_KEY:
-            bad.append(f"BigCodeBench scorer key {scorer_key()!r}, expected {BCB_KEY!r}")
+        if scorer_key() != bcb_key:
+            bad.append(f"BigCodeBench scorer key {scorer_key()!r}, expected {bcb_key!r}")
     for _, regime, benches in SUPER:
         if regime == "off":
             continue
@@ -719,6 +745,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--receiver-cfg", default="rc-8660e1807241", help="--receiver: the generic map's cfg (every receiver)")
     ap.add_argument("--receiver-name", default="G2n8-sup1k", help="--receiver: the generic map's name in labels")
     ap.add_argument("--receiver-task", action="append", default=[], help="--receiver: BENCH=CFG task map (repeat)")
+    ap.add_argument("--receiver-pair", default=None, help="receiver plot of any pair SRC-to-RECV (e.g. ministral-3B-to-"
+                    "mistral-128B): SRC native / generic map (--receiver-cfg) / RECV native")
+    ap.add_argument("--bench-sub", action="append", default=[], help="--receiver-pair: OLD=NEW reads bench NEW in OLD's "
+                    "slot (e.g. quality_d50q10=quality_d50q10_bos; labels / chance from OLD) (repeat)")
+    ap.add_argument("--bench-n", action="append", default=[], help="thinking-on / generation BENCH=N: score the common "
+                    "first N items (repeat; overrides --examples)")
+    ap.add_argument("--names", nargs=2, default=None, metavar=("A", "B"), help="display names of A / B (title, legend)")
+    ap.add_argument("--tick-names", nargs=2, default=None, metavar=("A", "B"), help="names of A / B in the bar labels")
+    ap.add_argument("--group-note", action="append", default=[], help="BENCH=TEXT: an extra group-label line (repeat)")
+    ap.add_argument("--header-line", action="append", default=[], help="a protocol line under the title (repeat)")
+    ap.add_argument("--bcb-scorer", default=BCB_KEY, help="required BigCodeBench scorer key (kvt.gen_bcb.scorer_key())")
     ap.add_argument("--ft-caption", default=None, help="override the A + FT (task) caption (default: built from the drawn groups)")
     ap.add_argument("--deveval-scorer", default="deveval-score-v2-clean", help="required DevEval scorer key")
     ap.add_argument("--no-validate", action="store_true")
@@ -751,10 +788,30 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.v2_dump:
         return v2_dump(a.v2_dump, a.pair, a.out)
+    fam = a.receiver_pair is not None  # family-pair receiver plot (1018)
+    if (a.bench_sub or a.names or a.tick_names or a.group_note or a.header_line) and not fam:
+        raise SystemExit("--bench-sub / --names / --tick-names / --group-note / --header-line need --receiver-pair")
+    if fam:
+        import reason_ci as RC
+
+        if a.receiver:
+            raise SystemExit("--receiver-pair and --receiver are exclusive")
+        _src, a.receiver = RC.split_pair(a.receiver_pair)
+        global SUPER
+        sub = dict(x.split("=", 1) for x in a.bench_sub)
+        known = {b for _, _, bs in SUPER for b in bs}
+        if set(sub) - known:
+            raise SystemExit(f"--bench-sub: unknown benches {sorted(set(sub) - known)}")
+        SUPER = tuple((sn, rg, tuple(sub.get(b, b) for b in bs)) for sn, rg, bs in SUPER)
+        _SUB_ORIG.update({v: k for k, v in sub.items()})
+    bench_n = {k: int(v) for k, v in (x.split("=", 1) for x in a.bench_n)}
+    group_note = dict(x.split("=", 1) for x in a.group_note)
     if a.receiver:  # receiver plot: natives + the one generic map only
         if a.v2_name or a.v2b_name or a.v2_also or a.rev_name or a.rev2_name or a.cfgs:
             raise SystemExit("--receiver draws natives + one generic map only (no --cfgs / --v2* / --rev*)")
-        a.pair, a.extra_native, a.kvlingo_only = f"1.7B-{a.receiver}", "", True
+        a.pair, a.extra_native, a.kvlingo_only = (a.receiver_pair if fam else f"1.7B-{a.receiver}"), "", True
+        if fam and not a.out:
+            raise SystemExit("--receiver-pair needs --out")
         a.out = a.out or f"plots/1013_p1_accuracy_{a.receiver}.png"
         cfgs = {a.pair: {"kvlingo": {"generic": a.receiver_cfg}}}  # lower case: the card key
         for bt in a.receiver_task:  # task maps, keyed by the short task name (TASK_OF values)
@@ -769,7 +826,7 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("--cfgs and --out are required (unless --receiver)")
     else:
         cfgs = json.loads(Path(a.cfgs).read_text())
-    d = collect(cfgs, a.pair, a.examples)
+    d = collect(cfgs, a.pair, a.examples, bench_n)
     v2 = None
     if a.v2_name:
         if not (a.v2_off and a.v2_on):
@@ -818,7 +875,7 @@ def main(argv: list[str] | None = None) -> int:
         Path(a.rev_json).write_text(json.dumps({k: {kk: vv for kk, vv in rv.items() if kk != "_vals"}
                                                 for k, (_rs, rv) in revs.items()}, indent=1))
     rev = revs or None
-    problems = validate(d, a.pair, a.deveval_scorer)
+    problems = validate(d, a.pair, a.deveval_scorer, a.bcb_scorer)
     if v2 is not None:
         problems += v2_validate(v2, d, a.pair)
     for rs, rv in revs.values():
@@ -827,12 +884,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[plot] VALIDATION: {pr}")
     if problems and not a.no_validate:
         raise SystemExit(f"[plot] {len(problems)} protocol problems (--no-validate to plot anyway)")
-    print(f"[plot] DevEval scores read under {a.deveval_scorer}; BigCodeBench under {BCB_KEY}")
+    print(f"[plot] DevEval scores read under {a.deveval_scorer}; BigCodeBench under {a.bcb_scorer}")
     from chance_levels import chance
-    A, B = a.pair.split("-")
+    import reason_ci as RC
+
+    A, B = RC.split_pair(a.pair)
     X = a.extra_native if a.extra_native not in ("", A, B) else None
     if X:
         collect_extra_native(d, a.pair, X)
+    tA, tB = a.tick_names or (A, B)  # bar labels
+    if a.names:  # title / legend / captions
+        A, B = a.names
 
     shown = tuple((m, c) for m, c in METHODS if not a.kvlingo_only or m == "KVLingo")  # drawn map methods
 
@@ -885,9 +947,9 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             rows = {(r["kind"], r.get("method")): r for r in e["rows"]}
             task = TASK_OF.get(bench)
-            bars = [("native", None, f"{A} native", "white", 1.0)]
+            bars = [("native", None, f"{tA} native", "white", 1.0)]
             bars += [("generic", m, f"generic v2 ({a.v2_name})" if (v2 is not None and m == "KVLingo")
-                      else f"{A}→{B} generic ({a.receiver_name})" if a.receiver else f"{m} generic", c, 1.0)
+                      else f"{tA}→{tB} generic ({a.receiver_name})" if a.receiver else f"{m} generic", c, 1.0)
                      for m, c in shown]
             if v2 is not None and a.v2b_name and any(m == "KVLingo" for m, _ in shown):
                 i_kv = max(i for i, b_ in enumerate(bars) if b_[0] == "generic" and b_[1] == "KVLingo")
@@ -897,16 +959,18 @@ def main(argv: list[str] | None = None) -> int:
                     bars += [("rev", rs["key"], rs["label"], rs["color"], 1.0)]
             rtask = task and a.receiver and f"task:{task}" in cfgs[a.pair]["kvlingo"]  # receiver: --receiver-task only
             if task and (not a.receiver or rtask):
-                bars += [("task", m, f"{A}→{B} {m} task" if a.receiver else f"{m} task", c, TASK_ALPHA) for m, c in shown]
+                bars += [("task", m, f"{tA}→{tB} {m} task" if a.receiver else f"{m} task", c, TASK_ALPHA) for m, c in shown]
             if regime in ("on", "gen"):  # A + FT (task) arms of this benchmark in the cfg JSON (scored or pending)
                 fm = ft_methods(e)
                 bars += [("ft", m, f"A + {m} (task)", ft_color(m), TASK_ALPHA) for m in fm]  # task-trained: translucent
                 ft_seen.update(fm)
             if X:
                 bars += [("extra", X, f"{X} native", EXTRA_NATIVE_COLOR, 1.0)]
-            bars += [("native", "B", f"{B} native", "black", 1.0)]
+            bars += [("native", "B", f"{tB} native", "black", 1.0)]
             g0 = x
             n = max((rr["acc"].get("n") or 0 for rr in e["rows"] if isinstance(rr.get("acc"), dict)), default=0) or None
+            if fam and not n:  # no arm scored yet: the group's item set (thinking off: A ∩ B rows) still labels it
+                n = e.get("n") or None
             short_n = set()
             for kind, m, lab, color, alpha in bars:
                 key = ("native", None) if (kind == "native" and m is None) else (kind, m)
@@ -948,7 +1012,7 @@ def main(argv: list[str] | None = None) -> int:
                 ticks.append(x)
                 ticklabels.append(lab)
                 x += 1.0
-            ch = chance(bench, n)
+            ch = chance(_SUB_ORIG.get(bench, bench), n)
             if ch is not None:  # pure guessing: mean over the scored questions of 1/(their option count)
                 ax.hlines(ch, g0 - 0.5, x - 0.5, colors="#b0b0b0", linewidth=2.0, zorder=6)
                 print(f"{bench:28s} {'chance':20s} {ch:.3f} (n={n})")
@@ -961,8 +1025,8 @@ def main(argv: list[str] | None = None) -> int:
                       f"{bq['acc']['hi']:.3f}] n={bq['acc'].get('n')}")
             if regime == "gen":
                 cl = next((rr["acc"].get("clusters") for rr in e["rows"] if isinstance(rr.get("acc"), dict)), None)
-                label = (f"{pretty(bench)}\nn={n} items, {cl} {e.get('noun', 'documents')}\n{e.get('metric', '')}"
-                         if n else pretty(bench))
+                label = (f"{pretty(bench)}\nn={n} items" + (f", {cl} {e.get('noun', 'documents')}" if cl else "")
+                         + f"\n{e.get('metric', '')}" if n else pretty(bench))
             else:
                 label = f"{pretty(bench)}\nn={n} questions" if n else pretty(bench)
             if short_n:
@@ -970,6 +1034,8 @@ def main(argv: list[str] | None = None) -> int:
             if task and (not a.receiver or rtask):
                 note = train_note_gen(task) if regime == "gen" else train_note(task)
                 label += f"\n{note}" if note else ""
+            if bench in group_note:
+                label += "\n" + group_note[bench]
             group_mid.append(((g0 + x - 1) / 2, label))
             x += gap
         if x == s0:  # nothing of this supergroup has results (e.g. generation before its scoring): no header
@@ -1006,7 +1072,10 @@ def main(argv: list[str] | None = None) -> int:
     s2 = card("kvlingo", "generic").get("stage2_seen") or card("heterofold", "generic").get("stage2_seen")
     fig.suptitle(f"{A}→{B} KV-cache transfer: accuracy per benchmark (A = {A} alone, B = {B} alone)",
                  fontsize=14, y=0.995)
-    if a.receiver:
+    if fam:
+        sub = (f"Map bar: the {A}→{B} generic KVLingo map {a.receiver_name} ({a.receiver_cfg}); no task-specific maps.   "
+               f"n = items scored per eval (the common item set of all arms; first-n prefix where set).")
+    elif a.receiver:
         sub = (f"Map bars: the {A}→{B} generic KVLingo map {a.receiver_name} (the same config for every receiver; "
                f"{'task-specific maps only where named' if a.receiver_task else 'no task-specific maps'}).   "
                f"Reasoning-on n = questions scored (common prefix of all arms).")
@@ -1038,6 +1107,9 @@ def main(argv: list[str] | None = None) -> int:
             fig.text(0.43, y_cap, f"{A}→{B} KVLingo task ({kd[5:]}) = {cfgs[a.pair]['kvlingo'][kd]} = "
                      f"{card('kvlingo', kd).get('slug') or card('kvlingo', kd).get('status', '—')}",
                      ha="center", fontsize=9.5, color="#333333")
+            y_cap -= 0.015
+        for hl in a.header_line:  # --receiver-pair protocol declarations
+            fig.text(0.43, y_cap, hl, ha="center", fontsize=9.5, color="#333333")
             y_cap -= 0.015
     if v2 is not None:
         fig.text(0.43, y_cap, f"KVLingo generic v2 ({a.v2_name}) = {v2[a.v2_name]['slug']}", ha="center",

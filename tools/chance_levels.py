@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 SHORT = ("hellaswag", "piqa", "arc_challenge", "arc_easy")
 EVAL_ROWS = 500  # thinking-off evals score --examples 500 (every long-QA set is smaller; short QA = first 500)
-EVAL_N = {"zebralogic": 200}  # eval sets smaller than what the loader returns (ZebraLogic: first 200 of 474)
+EVAL_N = {"zebralogic": 200, "zebralogic_cot": 200}  # eval sets smaller than what the loader returns (ZebraLogic: first 200 of 474)
 OPTION_LINE = re.compile(r"^\s*([A-J])\.\s", re.M)
 
 
