@@ -164,3 +164,14 @@ def test_rate_wait_spaces_request_starts(tmp_path, monkeypatch):
     assert time.time() - t0 >= 0.39
     ON.rate_wait("z-ai/glm-4.7-flash", 0)  # no limit: returns at once, no file
     assert not (tmp_path / "z-ai_glm-4.7-flash.next").exists()
+
+
+def test_only_limited_endpoints_are_throttled(monkeypatch):
+    waits = []
+    monkeypatch.setattr(ON, "rate_wait", lambda model, rpm: waits.append((model, rpm)))
+    monkeypatch.setattr(ON, "post", lambda key, body: {"choices": [{"message": {"content": "x", "reasoning": "r"},
+                                                                     "finish_reason": "stop"}]})
+    for prov in ("z-ai/fp8", "sail-research/fp8", "venice/fp8"):
+        model = "glm4.7-flash" if prov == "venice/fp8" else "glm5.3"
+        ON.ask("k", ON.request_body(model, "hi", max_tokens=8, sampling=R.SAMPLING, seed=1, provider=prov))
+    assert waits == [("z-ai/glm-5.3", 18.0), ("z-ai/glm-5.3", 0), ("z-ai/glm-4.7-flash", 0)]

@@ -69,12 +69,16 @@ REASONING = {"effort": "high"}
 # registry name -> OpenRouter model, the chat format of its kvt.reason prompt (GLM5 receiver markup / Flash's own
 # template, as kvt.reason --native-chat glm4_flash), default provider endpoint tag (pinned, no fallbacks)
 MODELS = {
-    "glm5.3": {"or": "z-ai/glm-5.3", "chat": "glm5_high", "provider": "z-ai/fp8", "rpm": 18},
-    "glm4.7-flash": {"or": "z-ai/glm-4.7-flash", "chat": "glm4_flash", "provider": "venice/fp8", "rpm": 0},
+    "glm5.3": {"or": "z-ai/glm-5.3", "chat": "glm5_high", "provider": "z-ai/fp8"},
+    "glm4.7-flash": {"or": "z-ai/glm-4.7-flash", "chat": "glm4_flash", "provider": "venice/fp8"},
 }
-# OpenRouter limits a new account to 20 requests / minute per model (HTTP 429 "new-account-rpm", seen 2026-10-18):
-# request STARTS are spaced 60 / rpm s apart across every process of this machine (fcntl lock on a local file per
-# model), so parallel bench / policy jobs share the budget instead of failing on 429s. rpm 0 = no limit.
+# OpenRouter limits a NEW account to 20 requests / minute per model on SOME endpoints (HTTP 429 "new-account-rpm/
+# z-ai/glm-5.3-20260816", limit_source "openrouter_new_account"; measured 2026-10-18 with 30-call bursts while the Z.AI
+# stream was at its limit: z-ai, akashml, atlas-cloud, parasail fp8 -> 429; sail-research, novita, siliconflow, baidu
+# fp8 -> 30/30 OK, i.e. not limited). Requests to a LIMITED endpoint have their STARTS spaced 60 / rpm s apart across
+# every process of this machine (fcntl lock on a local file per model); other endpoints are not throttled.
+LIMITED_ENDPOINTS = {"z-ai/glm-5.3": {"z-ai/fp8", "z-ai", "akashml/fp8", "atlas-cloud/fp8", "parasail/fp8"}}
+LIMITED_RPM = 18
 RATE_DIR = Path(os.environ.get("KVT_OR_RATE_DIR", "/tmp/kvt-or-rate"))
 FIRST_MAX_NEW, MAX_NEW = 4096, 8192
 
@@ -137,8 +141,9 @@ def ask(key: str, body: dict, attempts: int = 8) -> dict:
     """One reply: {content, reasoning, finish_reason, usage, model, provider, attempts} or {"error": ...}. Accepted:
     finish "length", or finish "stop" with a non-empty answer (an empty answer is re-asked, then accepted)."""
     info: dict[str, Any] = {}
-    rpm = next((m.get("rpm", 0) for m in MODELS.values() if m["or"] == body.get("model")), 0)
-    rpm = float(os.environ.get("KVT_OR_RPM", rpm))
+    endpoint = ((body.get("provider") or {}).get("order") or [None])[0]
+    limited = endpoint is None or endpoint in LIMITED_ENDPOINTS.get(str(body.get("model")), ())
+    rpm = float(os.environ.get("KVT_OR_RPM", LIMITED_RPM)) if limited and body.get("model") in LIMITED_ENDPOINTS else 0
     for a in range(attempts):
         try:
             rate_wait(str(body.get("model")), rpm)
@@ -384,11 +389,13 @@ def _load_tok_hf(model: str) -> Any:
 
 
 def policy_sampling(cap: int, provider: str) -> dict:
-    """The request fields every policy row is sent with (= the contract's ``sampling``; seed per row)."""
+    """The request fields every policy row is sent with (= the contract's ``sampling``; seed per row; ``provider`` =
+    the pinned endpoint(s), one per row: the manifest's row_provider)."""
     from kvt.reason import SAMPLING
 
     return {**SAMPLING, "max_tokens": cap, "reasoning": REASONING, "seed": "kvt.reason.item_seed(0, str(row id)) % "
-            "(2**31 - 1)", "provider": {"order": [provider], "allow_fallbacks": False}}
+            "(2**31 - 1)", "provider": {"order": provider.split(","), "allow_fallbacks": False,
+                                        "note": "one endpoint per row (manifest row_provider)"}}
 
 
 def cmd_policy(a: argparse.Namespace) -> int:
@@ -398,6 +405,9 @@ def cmd_policy(a: argparse.Namespace) -> int:
     pi = policy_inputs(tok)
     raw = Path(a.raw_dir)
     raw.mkdir(parents=True, exist_ok=True)
+    if a.clear_claims:  # claims left by a killed process (only when no other policy process is running)
+        for c in raw.glob("*.claim"):
+            c.unlink()
     ids = list(range(a.limit or N_ROWS))
     todo = [i for i in ids if not (raw / f"{i}.json").exists()]
     provider = a.provider or MODELS[a.model]["provider"]
@@ -408,16 +418,26 @@ def cmd_policy(a: argparse.Namespace) -> int:
     tot = [0.0, 0]
 
     def one(i: int) -> None:
+        # several processes (one per provider) may share --raw-dir: a row is CLAIMED (O_EXCL file) before it is asked
+        claim = raw / f"{i}.claim"
+        if (raw / f"{i}.json").exists():
+            return
+        try:
+            os.close(os.open(claim, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        except FileExistsError:
+            return
         body = request_body(a.model, pi["contents"][i], max_tokens=pi["cap"], sampling=SAMPLING,
                             seed=item_seed(0, str(i)), provider=provider)
         info = ask(key, body)
         if info.get("finish_reason") not in ("stop", "length"):
             print(f"[or-policy] row {i}: no reply ({info.get('error')}); left for a resume", flush=True)
+            claim.unlink(missing_ok=True)
             return
         rec = {"row": i, "request": {k: v for k, v in body.items() if k != "messages"}, **info}
         tmp = raw / f"{i}.json.tmp"
         tmp.write_text(json.dumps(rec, ensure_ascii=False))
         tmp.replace(raw / f"{i}.json")
+        claim.unlink(missing_ok=True)
         with lock:
             tot[0] += float((info.get("usage") or {}).get("cost") or 0.0)
             tot[1] += 1
@@ -452,9 +472,9 @@ def cmd_policy_package(a: argparse.Namespace) -> int:
     recs = [json.loads((raw / f"{i}.json").read_text()) for i in range(N_ROWS)]
     conts = [turn_ids(tok, rec, cap=cap, stop_ids=stop, end_id=end_id, close=fmt.think_close) for rec in recs]
     providers = sorted({str(rec.get("provider")) for rec in recs})
-    if len(providers) != 1:
-        raise SystemExit(f"policy-package: replies from several providers {providers}")
-    provider_tag = recs[0]["request"].get("provider", {}).get("order", ["?"])[0]
+    row_tag = [((rec["request"].get("provider") or {}).get("order") or ["?"])[0] for rec in recs]
+    tags = sorted(set(row_tag))
+    provider_tag = ",".join(tags)
     out = Path(a.out)
     record = {"decode": a.model, "chat_family": fmt.family, "cont_len": CONT_LEN,
               "source": f"openrouter:{MODELS[a.model]['or']}@{provider_tag}",
@@ -469,6 +489,8 @@ def cmd_policy_package(a: argparse.Namespace) -> int:
     fin = [rec.get("finish_reason") for rec in recs]
     man = {"file": str(out), "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), "decode": a.model,
            "or_model": MODELS[a.model]["or"], "provider_tag": provider_tag, "provider_names": providers,
+           "rows_per_provider": {t: row_tag.count(t) for t in tags},
+           "row_provider": {str(i): f"{t} ({rec.get('provider')})" for i, (t, rec) in enumerate(zip(row_tag, recs))},
            "served_models": sorted({str(rec.get("model")) for rec in recs}), "chat_family": fmt.family,
            "cont_len": CONT_LEN, "tail_ids": pi["tail"], "cap": cap, "stop_ids": sorted(stop), "end_id": end_id,
            "thinking": "ALL rows thinking-on, reasoning effort high (GLM-5.3 has no thinking-off mode; user decision "
@@ -556,6 +578,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--workers", type=int, default=24)
             p.add_argument("--limit", type=int, default=None, help="smoke: the first N corpus rows")
             p.add_argument("--provider", default=None)
+            p.add_argument("--clear-claims", action="store_true", help="drop stale row claims (no other process)")
         else:
             p.add_argument("--out", default="/root/kvt/policy/glm5.3_cap1024.json")
     a = ap.parse_args(argv)
