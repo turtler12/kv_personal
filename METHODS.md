@@ -15,7 +15,8 @@ The generic fits ran at git `c26918ca`, the task fits at `bb912a65`, and the LoR
 All of them ran on `cuda:0` (NVIDIA H200) in bf16. The later method-code commits listed in §9 (`2ec14c39`, `56bf19ae`)
 change only memory use and crash-resume, not the computation.
 
-Notation: **A** = prefill (source) model, **B** = decode (target) model. P1 = Qwen3-1.7B → Qwen3-8B.
+Notation: **A** = prefill (source) model, **B** = decode (target) model. P1 = Qwen3-1.7B → Qwen3-8B. §10 covers the
+non-Qwen GLM-4.7-Flash → GLM-5.3 pair (1018, MLA + DSA receiver).
 
 | model | registry pin | decoder layers | KV heads × head_dim | query heads | hidden |
 |---|---|---|---|---|---|
@@ -591,3 +592,218 @@ The arm is matched **field by field to the KVLingo task map**. Every hyperparame
 | 10-14 15:20 | `f167840c` | **one generation path** in `kvt.reason`: continuous batching (ring StaticCache), per-item RNG, per-document prefix reuse, first pass + retry in one process |
 | 10-14 15:45 / 15:50 | `93e750f0`, `df2c8465` | `reason_sft` task mode: flash causal SDPA without a materialised mask; per-layer gradient checkpointing sized by `KVT_LORA_ACT_GB` |
 | 10-14 15:57 | `595b9804` | `kvt.reason`: never more generation slots than items (the result key keeps the batch) |
+
+---------------------------------------------------------------------------------------------------------------------
+## 10. GLM-4.7-Flash → GLM-5.3 (1018, MLA + DSA receiver)
+
+One generic KVLingo map for the pair `glm4.7-flash` (A) → `glm5.3` (B), with the **same recipe as the 1017 Qwen receiver
+ladder** (G2n8-sup1k, `sweeps/1017_receiver_sup1k.json` = `rc-8660e1807241`, 1.7B → 4B / 8B / 14B / 32B). The run
+config is `sweeps/1018_glm5_sup1k.json` = **`rc-0d2800dd76de`** (calib_key `d3ded72a5b6b`). It is the 1017 config with
+exactly one field changed, `base.context_len` 32,768 → **31,488** (forced, see 10.4), made with `kvt.sweeps.vary`
+(`83953ffa`). The code is `kvt/glm5_map.py` (stage 1, stage 2, apply), `kvt/glm5.py` (loader, `RowCache`, chunked
+prefill, decode), `kvt/fp8_grad.py` (FP8 input gradients) and the dispatch in `kvt/learn.py:468-475`,
+`kvt/arm.py:59-73`, `190-193`, `216-221`, `kvt/reason.py:399-404`, `840-862`. Line numbers are at `83953ffa` (lily,
+2026-10-18).
+
+**Status: nothing in this section has run on a GPU with the real weights yet** (CPU tests on tiny random
+models only; the GPU smoke `tools/glm5_smoke.py` exists, and no result is recorded in the repo). Every "realised"
+value (NRMSE, KL curve, stop step, policy statistics) is still to come.
+
+| model | registry pin | arch | decoder layers | cached state per layer |
+|---|---|---|---|---|
+| A = `glm4.7-flash` | `zai-org/GLM-4.7-Flash` @ `7dd20894…` (`kvt/registry.py:83`) | `glm4_moe_lite`, 31B MoE (~3B active), bf16 | 47 | MLA: latent 512 + rope key 64 |
+| B = `glm5.3` | `zai-org/GLM-5.3` @ `ba32f8c1…` (`kvt/registry.py:87`) | `glm_moe_dsa`, 753B MoE (~40B active), FP8 e4m3 128×128 blocks | 78 | MLA: latent 512 + rope key 64; + DSA indexer key 128 on the 21 "full" indexer layers |
+
+The two models share one tokenizer (GLM-5.3 pin; Flash's `tokenizer.json` is byte-identical, vocab 154,880;
+`kvt/glm5.py:35`). Both need transformers ≥ 5.15, and `kvt/glm5.py` is imported lazily. B runs over
+`KVT_RECEIVER_GPUS` (GPUs 1–7, layer-balanced). A, the map and the stage-1 moments sit on `cuda:0`.
+
+### 10.1 What is mapped (`kvt/glm5_map.py:1-28`, `130-158`, `331-372`)
+There are no per-head K/V. Both models cache the **compressed MLA state**, and the map writes **the whole of B's
+cache**, slot by slot. A target layer t has the weights `"<t>.key"`, `"<t>.value"` and (index layers only)
+`"<t>.index"`, with `y = x @ W`, no bias. The index slot can take an optional bias.
+
+| slot | B dims | input features x (band `S_t`, ν = 8) | W shape | RoPE |
+|---|---|---|---|---|
+| `key` = the shared rope key | 64 | A's RoPE-free rope keys of the band, concatenated: 8·64 = 512 | [512, 64] | A's RoPE stripped with A's own cos/sin (θ 1e6); B's RoPE (θ 8e6) re-applied at absolute positions. The models' interleaved RoPE writes the rotated pairs de-interleaved, so the half-split strip / apply of `kvt.modeling.QwenRotaryAdapter` inverts it exactly (`:5-9`, `124-151`, `361-362`) |
+| `value` = the latent `kv_a_layernorm(c_kv)` | 512 | A's latents of the band: 8·512 = 4,096 | [4096, 512] | none |
+| `index` = B's DSA indexer key (21 layers) | 128 | `[keys | latents]` of the band: 8·576 = 4,608 | [4608, 128] (+ optional bias [128]) | partial: the first 64 dims are rotated (stripped from B's native capture, re-applied on mapping), the other 64 pass through (`:149`, `366-369`) |
+
+This mirrors the Qwen maps (K from the band's K, V from the band's V, §4.1). The index slot is the only new kind.
+* **Layer bands 47 → 78** (`solve_base`, `kvt/glm5_map.py:247-260`): `relative_depth_scores(47, 78)` and
+  `select_top_k_source_layers(k=ν=8)`, the same two functions as the Qwen path (`kvt/layer_selection.py:313-355`).
+  `c(t) = t·46/77`, and `S_t` = the 8 source layers nearest `c(t)`, ordered by distance with ties to the lower index.
+  For example t = 0 and 1 → {0…7}, t = 38 → {19…26}, t = 39 → {20…27}, t = 76 and 77 → {39…46}. One band per target
+  layer is shared by all three slots.
+* **Size**: the stage-1 map has 78·(512·64 + 4096·512) + 21·4608·128 = **178,520,064** weights (fp32 on disk,
+  `:90-102`). The rank-16 stage-2 correction trains 78·16·(512+64 + 4096+512) = **6,469,632** parameters.
+* **Apply at inference** (`bridged_prefix_cache`, `:375-384` ← `kvt/arm.py:216-221`): A prefills the context piece
+  (chunked), `cache_features` strips its RoPE (fp32), `map_cache` applies the three slots **in fp32** and casts the
+  result to B's dtype on each layer's device. The result is a `RowCache` (latent, rope key, indexer key). B continues
+  on it through `kvt.glm5.generate` (`kvt/reason.py:399-404`).
+
+### 10.2 Stage 1: relative-depth uncentered ridge from fp64 moments (`kvt/glm5_map.py:162-327`, `651-681`)
+1. **Docs**: `select_calibration_tokens(spec, tok)` (the shared selector, §1.3) with A's tokenizer on
+   `domain:generic-mix`. That gives the same 232 docs (200 train + 32 held-out) in the same key order as the Qwen
+   ladder. GLM sequences open with `[gMASK]<sop>` (`kvt/calibration.py:196-201`, `kvt.chat.seq_prefix_ids`): every doc
+   = `[gMASK]<sop>` + 31,486 content tokens = 31,488 tokens. `chat_wrap` is refused for this family.
+2. **Capture** (`capture_moments`, `:298-327`): A and B each prefill every doc **chunked** (`kvt.glm5.prefill`,
+   `KVT_PREFILL_CHUNK` = 1024 queries at a time, `kvt/glm5.py:106-107`). Positions `[::16]` of every slot are kept
+   (positions 0, 16, …; position 0 = `[gMASK]`): 200 × ⌈31,488/16⌉ = **393,600** rows (Qwen 1017: 409,600). Keys and
+   indexer keys are RoPE-stripped in fp32 and kept in fp32.
+3. **Moments** (`Moments`, `:162-220`): raw float64 `G = XᵀX` over all 47·576 = 27,072 source features, `C = XᵀY`
+   against all 78·576 + 21·128 = 47,616 target features, plus `Σy²`, `Σy`, `Σx` and n. That is ≈ 16 GB per
+   accumulator on the fit device, one for the train docs and one for the held-out docs. There is no shift.
+4. **Solve** (`solve_base`, `:236-295`): per (t, slot), `W = (G_II + λI)⁻¹ C_IJ` on the **raw, unnormalised** moments
+   (uncentered: no means, no bias). λ = 0.01, solved in fp64 with `torch.linalg.solve`.
+5. **Index intercept** (declared, `:241-244`, `253-254`, `276`): B's indexer key is a LayerNorm *with bias* of a linear
+   map, so it carries a constant that a no-bias map cannot express. The rule `index_intercept="select"` (the default;
+   `learn` does not override it) fits the index slot both without and with a per-layer constant column (`_augmented`,
+   `:223-233`; λ also lands on the constant). It keeps the variant with the lower **pooled held-out index NRMSE** on the
+   32 selection docs, and one choice holds for all 21 layers. The key / latent slots are always no-bias.
+6. **Held-out NRMSE** (`:269-294`): `sqrt(SSE / SST)` per slot and pooled, on the held-out moments at the capture
+   stride 16, with SST **centered** (`Σy² − (Σy)²/n`). It is a diagnostic for key / latent and the selection metric
+   for the index intercept.
+7. The base is cached at `<pair>/_base_cache/glm5-base-nu8-l0.01-s16-<sha16 of the token ids>.safetensors`
+   (`:654-656`, `664-680`).
+
+### 10.3 Stage 2: rank-16 distilled forward KL on B's own policy turns (`kvt/glm5_map.py:388-604`, `684-693`)
+* **Data** (`stage2_docs`, `:476-500`): `kvt.reasoning_corpus.distill_docs` (the Qwen function) on
+  `generic-selfstudy`. With a non-Qwen tokenizer it re-wraps each stored Qwen3 prompt in the GLM5 High markup
+  (`selfstudy_prompt_ids`, `kvt/reasoning_corpus.py:148-173`): `[gMASK]<sop><|system|>Reasoning Effort: High<|user|>`
+  + the same content (`kvt/chat.py:184-204`). The row split is the same as Qwen's: **held-out = corpus rows 0–99,
+  train = rows 100–1,379**. A doc = prompt + the thinking-on tail `<|assistant|><think>` (2 tokens) + the policy turn,
+  and the supervised span `cont` = tail + turn ≤ 1,024 (the turn is capped at 1,022).
+* **Policy turns** (`KVT_GLM5_POLICY`, `read_policy`, `:446-473`): one JSON file built by `tools/or_native.py policy` +
+  `policy-package` (`tools/or_native.py:1-36`, `344-520`). It holds GLM-5.3's own answers to the 1,380 prompts through
+  **OpenRouter**:
+  * model `z-ai/glm-5.3`, FP8 provider endpoints pinned per row with no fallbacks (default `z-ai/fp8`; the manifest
+    records `row_provider`, and the other endpoints used are fp8 ones such as sail-research / novita / siliconflow /
+    baidu);
+  * **all rows thinking-on**, `reasoning.effort = "high"` (reasoning is mandatory on the API);
+  * sampling = `kvt.reason.SAMPLING` (temperature 0.6, top-p 0.95, top-k 20), seed `item_seed(0, str(row id))`,
+    `max_tokens` = 1,022 (re-asked with more budget when a cut reply re-tokenises shorter than the cap);
+  * turn ids = reasoning + `</think>` + answer, then `<|user|>` if the reply finished, cut at 1,022.
+
+  The fit checks `decode == "glm5.3"`, chat family `glm5_high`, all 1,380 rows present, no empty turn and no stop id
+  before the end. It truncates longer turns to the cap and writes the file's sha256 and length statistics into the map
+  metadata (`:691-693`).
+* **Teacher** (`teacher_logits`, `:416-425`): B native, i.e. a chunked prefill of `doc[:split]` and then one forward of
+  `doc[split:]` on that cache. **Student** (`doc_kl`, `:428-443`): A prefills `doc[:split]` (chunked), `map_cache`
+  writes B's whole cache (the key and latent maps with the adapters in fp32, the indexer keys from the frozen stage-1
+  map), and B runs `doc[split:]` at positions `split…` on a non-storing `frozen_cache` (`:388-401`, the analogue of
+  `kvt.distill.prefix_cache`), with decoder layers recomputed in backward (`kvt.distill.recompute_layers_in_backward`).
+* **Loss**: `kvt.distill.full_forward_kl` (`kvt/distill.py:407-420`): the exact full-vocab forward KL(teacher ‖ student)
+  from fp32 log-softmax (temperature 1), averaged over the `cont` rows (tail + turn), with no weights.
+* **FP8 backward** (`kvt/fp8_grad.py`; `distill`, `:503-509`): inside `fp8_input_grads(target)` (around **every**
+  stage-2 pass: step-0 check, teacher memo, training), the FP8 linear kernel keeps its forward. Its backward is
+  `grad_in = grad_out @ dequant(W)` (blockwise `weight_scale_inv`, fp32) and gives no weight gradients. The experts run
+  the `"eager"` implementation (the grouped kernels have no hook).
+* **Trainable** (`:520-534`): B and A frozen. For every target layer and slot ∈ {key, value}, `W = W0 + A B` with
+  `A ~ N(0, 0.02²)` [in, 16] and `B = 0` [16, out]. The draws are in layer order, key then value, from the torch RNG
+  that `kvt learn` seeds with `rc.seed = 0` (`kvt/learn.py:199-208`). The **index slot is not trained** (it only feeds
+  the non-differentiable top-k selection).
+* **Optimisation** (`:534`, `565-581`): `AdamW(lr=3e-4, weight_decay=0)` with torch default betas / eps. `eff_batch = 8`
+  docs per step by gradient accumulation (loss ÷ 8), global grad-norm clip 1.0, and lr = `kvt.distill._cosine_lr`
+  (linear warmup over `int(0.05·640) = 32` steps, then constant). **Doc order: a `random.Random(0)` shuffle of the
+  train docs, re-shuffled each pass** (Qwen: sequential, see 10.5).
+* **Early stopping** (`:549-594`): the held-out KL (mean of `doc_kl` over the 100 held-out docs, the training-objective
+  path with the map in fp32) at step 0 (the stage-1 map is a candidate), every 5 steps and at the cap of 640. A new best
+  needs `kl < best − es_min_delta` (0). Training stops after 4 checks without a new best, and the best snapshot is
+  folded (`W ← W0 + A B`, `:595-603`).
+* **Teacher memo** (`:536-547`): bf16 on the host, up to `KVT_TEACHER_MEMO_GB` (default **64** here; Qwen 24). The
+  held-out docs come first. The memo saves forward passes and does not change any value (assuming B's logits are bf16;
+  not yet verified).
+* **Store** (`calib_key`, `:608-613`; `:694-711`): slot `mapper-k8-l0.01-s16-std0-<calib_key>-glm5_high-ridge_distill`.
+  The chat family is part of the key because the effort line is in every stage-2 and eval prompt.
+
+### 10.4 Parameter table (the run config field by field; Qwen = the 1017 ladder `rc-8660e1807241`)
+| field | value | GLM consumer (file:line) | vs Qwen ladder |
+|---|---|---|---|
+| `method` | `ridge_distill` | `kvt/learn.py:217-225` → `:468-475` → `glm5_map.learn` | same |
+| `base.corpus` | `domain:generic-mix` | `runconfig.calibration_spec` → `select_calibration_tokens` (`glm5_map.py:653`) | same |
+| `base.n_train` / `n_select` | 200 / 32 | same call; train → stage-1 moments, select → held-out moments (`:669-672`) | same docs. The 32 also choose the index intercept (forced) |
+| `base.context_len` | **31,488** | same call; `[gMASK]<sop>` + 31,486 (`kvt/calibration.py:196-201`) | **forced**: GLM tokens ≈ 0.98× Qwen3, and only 186 of 240 docs reach 32,768. 31,488 keeps the same 232 docs in the same order |
+| `base.stride` | 16 | `capture_moments(stride=…)` (`:669-672`) | same (393,600 rows vs 409,600) |
+| `base.draw_len` / `scan_limit` / `extra_pool` / `reseed` / `dedupe` / `chat_wrap` | 0 / 160,000 / "" / 0 / false / false | the shared selector | same |
+| `kv_nu` | 8 | `DistillConfig.nu` → `solve_base(nu)` (`:634`, `673`) | same rule; 47 → 78 layers |
+| `kv_center_ridge` | false | refused if true (`:632-633`) | same |
+| `ridge_lambda` | 0.01 | `solve_base(lam)` (`:267`) | same (raw Gram). Solved in fp64 (Qwen: fp32 Cholesky, fp64 fallback) |
+| `k_candidates` | [1, 2, 4] | unused (ridge only) | same (unused in Qwen ridge_distill too) |
+| `seed` | 0 | `kvt/learn.py:199-208` (torch / numpy / random); adapter init | same. The doc shuffle uses its own `Random(0)`, see 10.5 |
+| `learned.data` | `reasoning:generic-selfstudy` | `stage2_docs` → `distill_docs` (`:486-489`) | same rows; GLM5 markup (forced) |
+| `learned.n_train` / `n_heldout` | 1,280 / 100 | `distill_docs` (`:486`) | same split (held-out = rows 0–99) |
+| `learned.context_len` | 9,216 | `distill_docs(max_len=…)` | same. Re-tokenised prompts over 8,192 are kept, not dropped (`kvt/reasoning_corpus.py:148-173`) |
+| `learned.continuation` | 1,024 | tail + turn cap (`:492-494`) | same |
+| `learned.continuation_mode` | `natural` | `distill_docs(mode=…)` | same |
+| `learned.continuation_source` | `policy` | **not read**: always the policy file | GLM policy = OpenRouter file, all thinking-on (forced). Qwen: B samples in-run, per-row thinking flags |
+| `learned.draw_len` / `min_response` / chat layout | 0 / 0 / `prompt` | `distill_docs` | same |
+| `learned.doc_overlap` | `allow` | not read | not read by the Qwen chat path either |
+| `learned.rank` / `init_std` | 16 / 0.02 | `:523`, `530-531` | same |
+| `learned.steps` | 640 (cap) | `:565` | same |
+| `learned.eff_batch` | 8 | `:570-578` | same accumulation; **order differs** (10.5) |
+| `learned.lr` / `lr_schedule` / `warmup_frac` | 3e-4 / constant / 0.05 | `:534`, `567` (`kvt.distill._cosine_lr`) | same |
+| `learned.weight_decay` / `grad_clip` | 0 / 1.0 | `:534`, `580` | same |
+| `learned.stopping` / `eval_every` / `es_patience` | early_stop / 5 / 4 | `:582-594` | same cadence. Rule `kl < best − δ` vs Qwen `kl < best·(1−δ)`, identical at δ = 0 |
+| `learned.es_min_delta` | 0 (default) | `:585` | see above |
+| `learned.loss_kl` / `loss_attn_out` / `loss_attn_map` / `loss_hidden` / `loss_every` | 1 / 0 / 0 / 0 / 1 | **not read**: KL only, weight 1 | same values. Non-defaults are not refused (10.5) |
+| `learned.teacher_topk` / `train_means` / `max_train_docs` | null / false / null | not read / not read / `:689-690` | same |
+
+### 10.5 Known differences from the Qwen ladder recipe
+**(a) Forced by the architecture, the tokenizer or the serving setup (declared):**
+1. Slots: an MLA latent (512) and a rope key (64) instead of per-head K/V; each model's own RoPE θ and convention.
+2. The DSA indexer key slot: fitted in stage 1 only, not trained in stage 2 (top-k is non-differentiable). Its
+   per-layer intercept is chosen by held-out index NRMSE. The student's sparse selection uses these frozen mapped keys.
+3. FP8 receiver: input gradients only (dequantised-weight backward) and eager experts on every stage-2 pass.
+4. Chunked prefill (1,024 queries per chunk) for every prefill: stage-1 captures, teacher prefix, student source, eval.
+   It is exact in math; the numeric parity is measured by `tools/glm5_smoke.py` (`ec106b3a`), with no result recorded
+   yet.
+5. `[gMASK]<sop>` opens every sequence (stage-1 docs, stage-2 prompts, eval prompts), and `base.context_len` is 31,488
+   (tokenizer-forced, the same 232 docs).
+6. Stage-2 prompts are the same rows in the GLM5 High markup. Prompts over the 8,192 cap after re-tokenising are kept.
+7. Policy turns: GLM-5.3 via OpenRouter on FP8 provider endpoints, **all thinking-on at effort High** (the API has no
+   off mode). Qwen: B's own HF samples in-run, with the corpus's per-row thinking on/off flags.
+8. Store key = calib_key + `-glm5_high` (the effort line is in every prompt).
+
+**(b) Incidental (to be made identical; not changed yet):**
+1. **Training doc order**: GLM uses a `random.Random(0)` shuffle per pass (`:559-574`); Qwen visits
+   `di = (step·8 + j) mod 1280` in row order (`kvt/distill.py:1673`).
+2. **Early-stop rule**: a hand-rolled absolute `kl < best − δ` (`:585`) instead of `kvt.early_stop.PatienceTracker`'s
+   relative `kl < best·(1−δ)` (equal at δ = 0).
+3. **Eval-path map precision**: the GLM bridge applies the map in fp32 (`:342-369`). The Qwen bridge applies it in
+   the cache dtype bf16 (fp32 only with the `KVT_MAP_FP32=1` diagnostic, §6), and `kvt.reason` refuses `map_fp32` for
+   GLM as "no effect" (`kvt/reason.py:840-844`).
+4. **Feature rounding**: the RoPE-stripped A keys stay fp32 (`:140-150`). Qwen rounds them to bf16 (stage-1 capture
+   and stage-2 source layers). This is float-tolerance only.
+5. **Stage-1 solve**: fp64 `linalg.solve` vs Qwen's fp32 Cholesky with fp64 fallback (`kvt/ridge.py:97-103`).
+   Float-tolerance only.
+6. **Held-out NRMSE**: centered SST at stride 16 vs Qwen's `sqrt(Σ(pred−ref)²/Σref²)` at stride 1. It is a diagnostic,
+   but its stride also feeds the index-intercept choice.
+7. **Ignored config fields are not refused** (`continuation_source`, `loss_*`, `teacher_topk`, `train_means`,
+   `adapter`, `teacher`, `prefix_mix`, `heldout_source`, `cw_eps`, `split_at_context`, …). They are at the assumed
+   values here, so this has no effect on this run.
+8. Teacher memo in bf16 with a 64 GB default (Qwen: the logits' dtype, 24 GB). The base-cache key holds only
+   ν / λ / stride / token digest (Qwen `kvt/basecache.py` also keys revisions, dtype, device, GPU and torch). There is
+   no crash-resume and no `KVT_DISTILL_STOP_FILE`.
+
+**(c) Store bookkeeping bug (not a method difference):** the manifest row is written with `calib_key=spec.key()`
+(`:698`), but `store.find` looks the slot up with `spec.key() + "-glm5_high"` (`:637`, `kvt/reason.py:859-862`). So a
+fitted map is not found: `kvt learn` re-runs stage 2, and the mapped arm exits "no stored mapper". The CLI's run-config
+record and collision guard (`kvt/store.py:77-110`) also use `spec.key()`, so they sit outside the GLM slot.
+
+### 10.6 Data and evaluation protocol
+* **Benches** (all thinking-on, effort High): ZebraLogic (200; `--max-new 8192 --retry-oob-from 4096`),
+  `quality_d50q10_think` (500), DevEval `deveval_think` (500; `--max-new 4096 --retry-oob-from 1024`, scorer v2-clean).
+* **Split** (`kvt/reason.py:190-220`): piece 1 = GLM5 High head + context + blank line, which A prefills and the map
+  bridges (once per document). Piece 2 = question + `<|assistant|><think>`, run by B, which generates the trace and the
+  answer (`kvt.glm5.generate`: left-padded continuous batching, eager decode, `kvt.reason.SAMPLING`, per-item seeds).
+* **Natives via OpenRouter** (`tools/or_native.py native`, user decision 2026-10-18): GLM-5.3 = `z-ai/glm-5.3` @
+  `z-ai/fp8` and GLM-4.7-Flash = `z-ai/glm-4.7-flash` @ `venice/fp8` (the only endpoint up; the effort field has no
+  effect there). Both are pinned with no fallbacks. They use the same sampling and per-item seeds and
+  `reasoning.effort = "high"`, and the provider applies the chat template (Flash: its own template, the `glm4_flash`
+  native format). The settings record `api` = {service, model, provider, reasoning}. **Declared deviation**: the
+  natives run on the provider's kernels while the mapped arm runs in HF. A HF-vs-API parity check on ~20 ZebraLogic
+  rows is planned (not done).
+* Mapped arm: `python -m kvt.reason --bench <b> --prefill glm4.7-flash --decode glm5.3 --cfg rc-0d2800dd76de`.
+  Fit: `KVT_RECEIVER_GPUS=1,…,7 KVT_GLM5_POLICY=<turns.json> python -m kvt learn --prefill glm4.7-flash
+  --decode glm5.3 --run-config sweeps/1018_glm5_sup1k.json --device cuda:0`.
