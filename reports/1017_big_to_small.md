@@ -606,8 +606,12 @@ Paired differences (SE over the 100 docs):
   - Needs `KVT_SFT_ROOT=/workspace/lambda_OT/kvt/sft1015` and the MATH / BCB scorer venvs (`tools/bcb_harness.sh`; BCB
     needed `smart_open==8.0.3` to reproduce key `env-31ee2bc7f098`).
 - **Shared 8B answer cache:** `/workspace/lambda_OT/kvt/policy_answers/8B/cap1024/` (the fit's turns, generated at cap
-  1,024). The natural-length `cap16384/` generation (G2n8long-style config `rc/bigsmall_gen16k.json`) was started last
-  and writes its store files + manifest there when it finishes.
+  1,024).
+- **Natural-length `cap16384/`** (G2n8long-style config `rc/bigsmall_gen16k.json`): done 10-18 15:07 UTC.
+  - Thinking on: 552 rows, cap hit 4.2%, p50 4,531 / p90 10,589 tokens.
+  - Thinking off: 828 rows, cap hit 1.5%, p50 765 / p90 1,744.
+  - The first attempt OOM'd on the thinking-off half; the saved thinking-on half was reused.
+- **QA corpus** `generic-selfstudy-qa-v1` (sha 33d85889) is also in `/workspace/lambda_OT/kvt/reasoning_corpus/`.
 - **Code (branch `lily`):**
   - `kvt/distill.py` (`teacher`, `adapter_skip`, `cw_eps`, `anchor_alpha`; all default-off);
   - `kvt/runconfig.py` (`DistillStage.teacher`);
