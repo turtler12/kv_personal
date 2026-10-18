@@ -1,0 +1,235 @@
+{
+ "name": "generic-selfstudy-long",
+ "version": "v1",
+ "n": 1380,
+ "n_heldout": 100,
+ "families": [
+  "code",
+  "dialogue",
+  "web",
+  "puzzle",
+  "chat"
+ ],
+ "side": "stream",
+ "excluded_pool600_units": 12337,
+ "round4_overlap": "checked against generic-selfstudy-v1.jsonl: 0 shared ids, 0 shared units (1380 round-4 rows)",
+ "xl_overlap": "checked against generic-selfstudy-xl: 0 shared units outside dialogue; dialogue reuses 276/276 meetings (stream side exhausted; fresh-first order, 21k chunking; the long corpus REPLACES the XL corpus in the fit)",
+ "xl_reuse": {
+  "dialogue_rows_reusing_xl_meetings": 276,
+  "dialogue_rows": 276,
+  "dialogue_ids_shared_with_xl": 266
+ },
+ "thinking": {
+  "code": false,
+  "dialogue": false,
+  "web": false,
+  "puzzle": true,
+  "chat": true
+ },
+ "context_tokens_cap": 21000,
+ "max_prompt": 22528,
+ "sha256": "0834a253d0def0c0e9b79f88cfda13d3ab00fab3704f0699bfcc585a8822b561",
+ "per_family": {
+  "code": {
+   "rows": 276,
+   "heldout": 20,
+   "sources": {
+    "github-code-clean": 276
+   },
+   "templates": {
+    "complete": 45,
+    "explain": 60,
+    "refactor": 59,
+    "tests": 54,
+    "implement": 58
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    668,
+    2025,
+    11813,
+    21036
+   ]
+  },
+  "dialogue": {
+   "rows": 276,
+   "heldout": 20,
+   "sources": {
+    "meetingbank": 276
+   },
+   "templates": {
+    "topic": 72,
+    "actions": 74,
+    "summarize": 56,
+    "speaker": 74
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    2567,
+    12299,
+    20389,
+    21011
+   ]
+  },
+  "web": {
+   "rows": 276,
+   "heldout": 20,
+   "sources": {
+    "fineweb": 276
+   },
+   "templates": {
+    "question": 69,
+    "argument": 68,
+    "continue": 66,
+    "summarize": 73
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    7392,
+    10685,
+    20257,
+    21015
+   ]
+  },
+  "puzzle": {
+   "rows": 276,
+   "heldout": 20,
+   "sources": {
+    "openthoughts": 92,
+    "kk": 92,
+    "fld": 92
+   },
+   "templates": {
+    "solve": 276
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    56,
+    141,
+    443,
+    716
+   ]
+  },
+  "chat": {
+   "rows": 276,
+   "heldout": 20,
+   "sources": {
+    "am-qwen3": 276
+   },
+   "templates": {
+    "as-is": 276
+   },
+   "prefix_tokens_p10_p50_p90_max": [
+    32,
+    87,
+    295,
+    1745
+   ]
+  }
+ },
+ "decontam": {
+  "web": {
+   "candidates": 3000,
+   "kept": 3000,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 291,
+   "selfstudy_side_kept": 304
+  },
+  "code": {
+   "candidates": 20550,
+   "kept": 20532,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 18,
+   "dropped_refined_by_bench": {
+    "deveval": 18
+   },
+   "pool_side_kept": 1956,
+   "selfstudy_side_kept": 2088,
+   "file_filter": {
+    "python_files": 32213,
+    "deveval_repo": 168,
+    "non_permissive": 11495
+   }
+  },
+  "dialogue": {
+   "candidates": 1249,
+   "kept": 1249,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 121,
+   "selfstudy_side_kept": 128
+  },
+  "openthoughts": {
+   "candidates": 23899,
+   "kept": 23899,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 2411,
+   "selfstudy_side_kept": 2394
+  },
+  "kk": {
+   "candidates": 6000,
+   "kept": 6000,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 599,
+   "selfstudy_side_kept": 628
+  },
+  "fld": {
+   "candidates": 29984,
+   "kept": 29984,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 3007,
+   "selfstudy_side_kept": 3003
+  },
+  "chat": {
+   "candidates": 6000,
+   "kept": 6000,
+   "dropped_zebralogic_strict": 0,
+   "dropped_refined": 0,
+   "dropped_refined_by_bench": {},
+   "pool_side_kept": 583,
+   "selfstudy_side_kept": 580
+  }
+ },
+ "disjoint_from_pools_checked": [
+  "generic-mix",
+  "generic-mix-600"
+ ],
+ "pins": {
+  "code": [
+   "codeparrot/github-code-clean",
+   "c48d40f9e70f0196f8236901ee35807f7d6c44c0"
+  ],
+  "dialogue": [
+   "lytang/MeetingBank-transcript",
+   "f9666c2537e9235b36f7088640add39f6f4fc068"
+  ],
+  "openthoughts": [
+   "open-thoughts/OpenThoughts-114k",
+   "bd093c3994fd54d2390985b66988ddf282a55eb6"
+  ],
+  "kk": [
+   "K-and-K/knights-and-knaves",
+   "2f68547989981b1af37cb3dde5fdefa847aa8619"
+  ],
+  "fld": [
+   "hitachi-nlp/FLD.v2",
+   "7ead9a0429604efb473e96d4dc279bc3453ce995"
+  ]
+ },
+ "web": [
+  "rows250k-2250k",
+  "a3eac51c51cb150cd0e5dbda98521d1fee5447017b9d369ff7f3fce965f608c3",
+  232
+ ],
+ "chat": [
+  "am-qwen3 reasoning",
+  1,
+  6000
+ ],
+ "built_seconds": 78
+}

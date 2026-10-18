@@ -1,0 +1,95 @@
+[generic] generic-selfstudy-long: 1380 rows -> /home/ubuntu/kvt/reasoning_corpus/generic-selfstudy-long-v1.jsonl (sha256 0834a253d0def0c0e9b79f88cfda13d3ab00fab3704f0699bfcc585a8822b561; checked against generic-selfstudy-v1.jsonl: 0 shared ids, 0 shared units (1380 round-4 rows))
+{
+ "code": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "github-code-clean": 276
+  },
+  "templates": {
+   "complete": 45,
+   "explain": 60,
+   "refactor": 59,
+   "tests": 54,
+   "implement": 58
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   668,
+   2025,
+   11813,
+   21036
+  ]
+ },
+ "dialogue": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "meetingbank": 276
+  },
+  "templates": {
+   "topic": 72,
+   "actions": 74,
+   "summarize": 56,
+   "speaker": 74
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   2567,
+   12299,
+   20389,
+   21011
+  ]
+ },
+ "web": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "fineweb": 276
+  },
+  "templates": {
+   "question": 69,
+   "argument": 68,
+   "continue": 66,
+   "summarize": 73
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   7392,
+   10685,
+   20257,
+   21015
+  ]
+ },
+ "puzzle": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "openthoughts": 92,
+   "kk": 92,
+   "fld": 92
+  },
+  "templates": {
+   "solve": 276
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   56,
+   141,
+   443,
+   716
+  ]
+ },
+ "chat": {
+  "rows": 276,
+  "heldout": 20,
+  "sources": {
+   "am-qwen3": 276
+  },
+  "templates": {
+   "as-is": 276
+  },
+  "prefix_tokens_p10_p50_p90_max": [
+   32,
+   87,
+   295,
+   1745
+  ]
+ }
+}

@@ -120,7 +120,7 @@ CORPORA = {
                                "files": (), "format": "selfstudy",
                                "sampling": "local"},
     "generic-selfstudy-q25-long": {"repo": "kvt.generic_data",
-                                   "rev": "",
+                                   "rev": "cf0d34b4b4e8fc77964f238ef61a37ffa1bca90d11b4c9e205b7ffc3896b3914",
                                    "files": (), "format": "localtext",
                                    "sampling": "local"},
 }
