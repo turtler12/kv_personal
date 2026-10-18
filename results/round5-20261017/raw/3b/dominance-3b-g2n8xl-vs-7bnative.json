@@ -1,0 +1,98 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/home/ubuntu/kvt/cache"
+ ],
+ "clusters_file": null,
+ "pairs": {
+  "3B g2n8-XL m128+sink1": {
+   "transfer": "transfer/q25-3B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win128)@rc-99db43373379",
+   "native": "q25-7B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.016666666666666666,
+     "ci95": [
+      -0.06666666666666667,
+      0.03333333333333333
+     ],
+     "p_gt": 0.2677,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.7033333333333334,
+     "acc_b": 0.72,
+     "rows_without_cluster_map": 300
+    },
+    "contractnli_d50q10": {
+     "delta": 0.17333333333333334,
+     "ci95": [
+      0.12,
+      0.22666666666666666
+     ],
+     "p_gt": 1.0,
+     "n": 300,
+     "n_docs": 300,
+     "acc_a": 0.6866666666666666,
+     "acc_b": 0.5133333333333333,
+     "rows_without_cluster_map": 300
+    }
+   },
+   "pooled": {
+    "delta": 0.07833333333333334,
+    "ci95": [
+     0.041666666666666664,
+     0.115
+    ],
+    "p_gt": 1.0,
+    "n": 600,
+    "n_docs": 330,
+    "n_benches": 2
+   }
+  },
+  "3B g2n8-XL m1024+sink1": {
+   "transfer": "transfer/q25-3B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-99db43373379",
+   "native": "q25-7B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": 0.02,
+     "ci95": [
+      -0.02,
+      0.06666666666666667
+     ],
+     "p_gt": 0.8253,
+     "n": 150,
+     "n_docs": 15,
+     "acc_a": 0.7266666666666667,
+     "acc_b": 0.7066666666666667,
+     "rows_without_cluster_map": 150
+    },
+    "contractnli_d50q10": {
+     "delta": 0.22666666666666666,
+     "ci95": [
+      0.14,
+      0.31333333333333335
+     ],
+     "p_gt": 1.0,
+     "n": 150,
+     "n_docs": 150,
+     "acc_a": 0.7333333333333333,
+     "acc_b": 0.5066666666666667,
+     "rows_without_cluster_map": 150
+    }
+   },
+   "pooled": {
+    "delta": 0.12333333333333334,
+    "ci95": [
+     0.07333333333333333,
+     0.17333333333333334
+    ],
+    "p_gt": 0.99995,
+    "n": 300,
+    "n_docs": 165,
+    "n_benches": 2
+   }
+  }
+ }
+}
