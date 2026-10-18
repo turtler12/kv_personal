@@ -78,6 +78,13 @@ critic each round (nu 12/16, longer stage 2, more stage-1 data); (4) if time: 4B
 - /dev/shm: 3 fits concurrently with the shared capture store fit (100 + 47 + 60 + 67 + 107 = 381 of 469 GB). Fits:
   KVT_TEACHER_STORE=off (or local disk), keep KVT_CAPTURE_STORE default.
 
+- 06:40 (10-18) Qwen work stopped for the night (user: GPUs to the non-Qwen study). Workers 0-3 + cpu worker +
+  autoscore stopped (/root/rs/stop_workers.sh). Parked jobs (resume by appending to /root/rs/q/gpu<G>.txt and starting
+  `setsid nohup bash /root/rs/worker.sh <G>` after `rm /root/rs/q/STOP<G>`): /root/rs/q/PARKED_think_4B_14B.txt =
+  n14B / m4B / n4B think (both benches) + m32B / n32B think (32B native DevEval 196/500, BCB 223/500 rows; 32B map
+  DevEval first pass 500/500, retry pending; BCB not started). §6.1 written from the complete arms. Ladder plot NOT
+  yet extended with the think columns (`tools/plot_receiver_ladder.py --with-think-code` once the arms are complete).
+
 ## Resume the Qwen receiver study later (everything needed)
 - Results (self-contained copy, ONE writer: `bash /root/rs/sync_ws.sh`): `/workspace/lambda_OT/kvt/receiver1017/{reason,
   cache,mappers,runconfigs,q_logs}` (local roots /root/rs/* minus the reused 1.7B / 8B natives, which stay in the main

@@ -418,7 +418,7 @@ groups):
 ### 6.1 Results (2026-10-18 06:45 UTC; partial, user decision: GPUs moved to the non-Qwen study)
 
 Status of the pre-registered arms:
-- **Complete (500 items each, 4,096 + 8k retry):** 1.7B, 8B and 32B arms are listed below; complete are 1.7B
+- **Complete (500 items each, 4,096 + 8k retry):** 1.7B
   native, 8B native, 1.7B→8B map (G2n8-sup1k file) and 1.7B→14B map, on both benches.
 - **Parked (commands in `/root/rs/q/PARKED_think_4B_14B.txt`; kvt.reason resumes finished rows):**
   - 32B native: DevEval-think 196 / 500 rows, BCB-think 223 / 500.
