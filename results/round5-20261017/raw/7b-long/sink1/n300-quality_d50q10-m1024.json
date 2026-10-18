@@ -1,0 +1,4 @@
+[gpus] 4 shard workers, run cc60a4c6, logs /home/ubuntu/kvt/runs/20261018T094009Z-evaluate-benchmark-shards-cc60a4c6
+[gpus] merged 40 cached results from 4 shards
+[gpus] shard(s) [0, 1, 2] FAILED (see /home/ubuntu/kvt/runs/20261018T094009Z-evaluate-benchmark-shards-cc60a4c6); their remaining rows run on cuda:3 now
+{"benchmarks": ["quality_d50q10_abcd"], "command": "evaluate-benchmark", "decode_names": ["q25-72B"], "examples": 300, "include_direct": false, "option_format": "letters", "prefill": "q25-7B", "rows": [{"A->A": 0.72, "A->A_ci": [0.6667, 0.7733], "A->B(ctx+sink1+win1024)@rc-8734690b583b": 0.79, "A->B(ctx+sink1+win1024)@rc-8734690b583b_ci": [0.7467, 0.8367], "B->B": 0.88, "B->B_ci": [0.8433, 0.9167], "benchmark": "quality_d50q10_abcd", "chance": 0.25, "decode": "q25-72B", "n": 300, "retention_ctx": 0.8571428571428572}], "transfer_splits": ["ctx"]}

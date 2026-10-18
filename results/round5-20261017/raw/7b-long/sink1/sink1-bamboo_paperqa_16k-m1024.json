@@ -1,0 +1,5 @@
+[gpus] 4 shard workers, run dde1671d, logs /home/ubuntu/kvt/runs/20261018T092244Z-evaluate-benchmark-shards-dde1671d
+[gpus] merged 20 cached results from 4 shards
+[gpus] shard(s) [0, 1, 2] FAILED (see /home/ubuntu/kvt/runs/20261018T092244Z-evaluate-benchmark-shards-dde1671d); their remaining rows run on cuda:3 now
+[bamboo_paperqa_16k_abcd] requested 150 examples but only 84 exist; using 84
+{"benchmarks": ["bamboo_paperqa_16k_abcd"], "command": "evaluate-benchmark", "decode_names": ["q25-72B"], "examples": 150, "include_direct": false, "option_format": "letters", "prefill": "q25-7B", "rows": [{"A->A": 0.8214285714285714, "A->A_ci": [0.7381, 0.8932], "A->B(ctx+sink1+win1024)@rc-8734690b583b": 0.8333333333333334, "A->B(ctx+sink1+win1024)@rc-8734690b583b_ci": [0.75, 0.9051], "B->B": 0.8690476190476191, "B->B_ci": [0.7857, 0.9405], "benchmark": "bamboo_paperqa_16k_abcd", "chance": 0.25, "decode": "q25-72B", "n": 84, "retention_ctx": 0.9423076923076923}], "transfer_splits": ["ctx"]}

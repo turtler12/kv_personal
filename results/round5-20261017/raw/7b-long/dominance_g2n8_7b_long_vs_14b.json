@@ -1,0 +1,54 @@
+{
+ "n_boot": 10000,
+ "seed": 0,
+ "roots": [
+  "/home/ubuntu/kvt/cache"
+ ],
+ "clusters_file": "/home/ubuntu/results_wa/clusters.json",
+ "pairs": {
+  "7B long m1024+sink1": {
+   "transfer": "transfer/q25-7B-to-q25-72B",
+   "arm": "A->B(ctx+sink1+win1024)@rc-8734690b583b",
+   "native": "q25-14B",
+   "per_bench": {
+    "quality_d50q10": {
+     "delta": -0.04,
+     "ci95": [
+      -0.09,
+      0.01
+     ],
+     "p_gt": 0.05415,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.79,
+     "acc_b": 0.83,
+     "rows_without_cluster_map": 0
+    },
+    "contractnli_d50q10": {
+     "delta": 0.023333333333333334,
+     "ci95": [
+      -0.03333333333333333,
+      0.08
+     ],
+     "p_gt": 0.78635,
+     "n": 300,
+     "n_docs": 30,
+     "acc_a": 0.7233333333333334,
+     "acc_b": 0.7,
+     "rows_without_cluster_map": 0
+    }
+   },
+   "pooled": {
+    "delta": -0.008333333333333333,
+    "ci95": [
+     -0.045,
+     0.03
+    ],
+    "p_gt": 0.3279,
+    "n": 600,
+    "n_docs": 60,
+    "n_benches": 2
+   }
+  }
+ }
+}

@@ -1,0 +1,4 @@
+[gpus] 4 shard workers, run 199e9434, logs /home/ubuntu/kvt/runs/20261018T092932Z-evaluate-benchmark-shards-199e9434
+[gpus] merged 40 cached results from 4 shards
+[gpus] shard(s) [0, 2, 3] FAILED (see /home/ubuntu/kvt/runs/20261018T092932Z-evaluate-benchmark-shards-199e9434); their remaining rows run on cuda:3 now
+{"benchmarks": ["longhealth_test_abcd"], "command": "evaluate-benchmark", "decode_names": ["q25-72B"], "examples": 150, "include_direct": false, "option_format": "letters", "prefill": "q25-7B", "rows": [{"A->A": 0.8133333333333334, "A->A_ci": [0.7533, 0.8733], "A->B(ctx+sink1)@rc-8734690b583b": 0.7666666666666667, "A->B(ctx+sink1)@rc-8734690b583b_ci": [0.7, 0.8268], "B->B": 0.86, "B->B_ci": [0.8, 0.9133], "benchmark": "longhealth_test_abcd", "chance": 0.19999999999999996, "decode": "q25-72B", "n": 150, "retention_ctx": 0.8585858585858587}], "transfer_splits": ["ctx"]}
