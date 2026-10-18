@@ -129,9 +129,13 @@ def rouge_l(reference: str, text: str) -> float:
 
 def answer_text(row: dict) -> str:
     """The visible answer of a stored kvt.reason row (stop token removed; thinking off has no think text)."""
+    from kvt.chat import ERNIE4_5
     from kvt.reason import final_part
 
-    return final_part(row["text"]).strip()
+    text = final_part(row["text"])
+    for stop in ERNIE4_5.stop_tokens:  # 1018: an ERNIE row ends with its stop token (suffix only; Qwen text unchanged)
+        text = text.removesuffix(stop)
+    return text.strip()
 
 
 # ------------------------------------------------------------------------------------------------ API
