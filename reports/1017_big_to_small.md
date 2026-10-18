@@ -201,7 +201,9 @@ contexts and doc counts stay identical.
 | FUSE-GKD (on-policy student rollouts) | .2748 (own rollouts; not comparable) | .526 | failed (needed .572) | §0.2 verdict stands. Run 1 crashed: /dev/shm full (capture + teacher stores); re-run after moving the stores to local disk |
 | FUSER-MLP (non-linear residual, hidden 1,024) | .2833 @ 90 | .530 | failed | |
 | SELF-MLP (control) | .2855 @ 90 | .520 | failed | FUSER-MLP − SELF-MLP: KL −.002, QuALITY-off +.010 |
-| pilot, **protocol B** (question in the 8B prefill) | — | **.666** (native .552, 8B .768) | — | protocol variant; panel running |
+| pilot, **protocol B** (question in the 8B prefill) | — | **.666** (native .552, 8B .768) | — | protocol variant. B panel: QuALITY-think **.438** (32% loops; native .638), DevEval **.202** (native .274), ZebraLogic re-queued (OOM) |
+| SELF, protocol B (step 0) | — | .538 | — | the protocol-B control |
+| FUSION, protocol B (step 0) | — | .554 | — | native + small residual stays native even with the question mapped. Only replace-cache carries the 8B's state |
 
 - FUSE / FUSE-CW under protocol B failed in the first attempt: the dual source could not extend its cache. That is fixed
   (5e26146a) and they will be rerun.
