@@ -188,7 +188,8 @@ G2n8-sup1k map). The protocol, items and scorers are those of `plots/1013_p1_acc
   - The mean absolute gain is the same (+.099 vs +.096). The 32B's extra headroom over 14B is small (Phase 1), and the
     map's cost against 32B is slightly larger.
   - 32B's distinctive result is ZebraLogic. It is the only generic map that does not trail 1.7B there: +.035
-    [−.035, +.105], against −.095* (8B) and −.080 / −.030 (4B / 14B). A fresh-274 check is running.
+    [−.035, +.105], against −.095* (8B) and −.080 / −.030 (4B / 14B). On the fresh 274 puzzles it is again a tie,
+    +.040 [−.026, +.106] (below).
 - **Cost / benefit.**
   - Prefill speedup grows from 1.2–1.6× (4B, where transfer barely pays) to 5.3–7.4× (32B).
   - So the largest receiver gives the best trade: about the same accuracy gain over 1.7B as 14B, at 2× the speedup.
