@@ -5,7 +5,8 @@ receiver-generic version of tools/why_round3.py maptime (which is fixed to 1.7B 
 
 Per receiver M and context length T (synthetic token ids, as maptime): median of --reps (after one warm-up) of
   * 1.7B prefill (use_cache, logits_to_keep=1), * M prefill (same), * the fused map apply on 1.7B's cache;
-speedup = M prefill / (1.7B prefill + fused apply). Also the map's parameters / FLOPs per token. All on one GPU.
+speedup = M prefill / (1.7B prefill + fused apply). Also the map's parameters / FLOPs per token. All on one GPU
+(1018: ``--source``; a receiver too big for one GPU spreads over all visible GPUs, and timing syncs every GPU).
 
     python tools/receiver_maptime.py --map 4B=<mapper.safetensors> --map 32B=<...> --tokens 1000 8000 --out t.json
 (``--map M=rc-<hash>`` looks the mapper up in the store of pair 1.7B-to-M.)
@@ -55,18 +56,25 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--reps", type=int, default=10)
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--source", default="1.7B", help="1018: ernie-0.3B / ministral-3B")
     a = ap.parse_args(argv)
+    global SOURCE
+    SOURCE = a.source
     dev = torch.device(a.device)
     torch.set_grad_enabled(False)
 
+    def sync() -> None:  # every visible GPU (1018: a receiver spread over several GPUs); one GPU = as before
+        for i in range(torch.cuda.device_count()):
+            torch.cuda.synchronize(i)
+
     def timed(fn) -> float:
         fn()
-        torch.cuda.synchronize(dev)
+        sync()
         ts = []
         for _ in range(a.reps):
             t0 = time.perf_counter()
             fn()
-            torch.cuda.synchronize(dev)
+            sync()
             ts.append(time.perf_counter() - t0)
         return statistics.median(ts)
 
