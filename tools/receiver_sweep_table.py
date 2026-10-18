@@ -179,7 +179,7 @@ def render(res: list[dict], models: list[str], maps: dict) -> str:
         if r["diff"]:
             lines.append(f"- **{r['bench']} ({r['regime']})**: " + "; ".join(f"{k} {_f(v)}" for k, v in r["diff"].items()))
         for m, g in r["gap"].items():
-            lines.append(f"  - gap recovered 1.7B→{m}: " + (g["note"] if "note" in g else _f(g, signed=False)))
+            lines.append(f"  - gap recovered {_src_recv(m)[0]}→{_src_recv(m)[1]} (vs the {_src_recv(m)[0]} native): " + (g["note"] if "note" in g else _f(g, signed=False)))
         if r["notes"]:
             if not r["diff"]:
                 lines.append(f"- **{r['bench']} ({r['regime']})**: no paired differences")
