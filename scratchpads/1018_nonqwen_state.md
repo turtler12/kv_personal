@@ -33,3 +33,18 @@ only the pair changes (`--prefill ernie-0.3B --decode ernie-21B`).
   (3B -> /root/hf-mistral, 128B FP8 model-*.safetensors -> /dev/shm/hf-mistral; 2 streams).
   Code: kvt/mistral3.py (4.57 Ministral3 + FP8-dequant loader + device_map), multi-GPU receiver (capture / distill /
   arm / reason), chat family mistral3 = the receiver's template, reasoning_effort none, for every arm.
+- 06:40 Mistral 9-step smoke ALL PASS (GPUs 1-3; `tools/mistral_smoke.py`). Qwen 4B-32B weights removed from /dev/shm
+  (log /root/rs1018/m0_freed.log; the shared Qwen3 tokenizer.json blob was re-downloaded for 1.7B).
+- Mistral base docs: only 215/240 reach 32,768 Mistral tokens (23 puzzle + 2 web short, 31,573-32,758) -> context
+  31,500 (same 232 docs / order): /root/e18/runconfigs/mistral_sup1k_L31500.json (rc-f6d4a0544319) and
+  mistral_base_nu8_L31500.json (base only, rc-5e8e943f7ce6). ERNIE base-only: /root/e18/runconfigs/base_nu8.json
+  (rc-15070586ee33).
+- Policy generation slot rule (65,536 // longest prompt) gives 6 slots for the long-prompt group -> restarted group 2
+  with KVT_POLICY_SLOTS (ERNIE 48, Mistral 24; per-row streams independent of slots; group 1 files reused).
+- ERNIE QuALITY-off (paired, 50 docs): 0.3B .360, base map .474, 21B .692; base − 0.3B +.114 [+.072, +.158]*,
+  gap recovered .34 [.23, .46].
+- Ministral-3B natives: QuALITY-off .696; DevEval .268 (134/500; 63 out of budget at 4,096); QMSum judged (274).
+- Pending on GPUs 1-3 (worker1 queue): mgen_b -> mwarm_tgt -> mbase -> mnat128_quality -> mbasemap_quality; then the
+  stage-2 fit (rc-f6d4a0544319). GPU0 (worker0): gen_ernie21B_b -> r2_ernie -> fit_ernie -> QuALITY smoke / natives / map.
+- Tables: `tools/receiver_sweep_table.py --source <src> --models <src> <recv> --map <recv>=rc-<hash> --benches off/quality_d50q10`
+  (source /root/e18_env.sh; CUDA_VISIBLE_DEVICES=).

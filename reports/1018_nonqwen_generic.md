@@ -51,8 +51,9 @@ bf16 near-ties (top-2 margin ≤ .125 logit at every divergence; CPU fp32 test e
 | 0.3B → 21B, base map (stage 1 only) | .474 ± .044 |
 | ERNIE-21B-A3B native | .692 ± .040 |
 
-Stage 1 alone recovers about a third of the gap ((.474 − .360) / (.692 − .360) = .34). Paired clustered CIs and the
-stage-2 (sup1k) map follow.
+Paired, document-clustered (50 docs; `tools/receiver_sweep_table.py --source ernie-0.3B`): base map − 0.3B **+.114
+[+.072, +.158]***; 21B − 0.3B +.332 [+.280, +.384]*; base map − 21B −.218 [−.264, −.170]*; **gap recovered .34 [.23,
+.46]**. So stage 1 alone already beats the source clearly. The stage-2 (sup1k) map follows.
 
 ## 2. Mistral (Ministral-3-3B → Mistral-Medium-3.5-128B)
 
