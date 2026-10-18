@@ -321,8 +321,11 @@ is labelled TASK-SPECIFIC.
 - The win is task-specific steering of the 1.7B's own cache on the 8B's task traces, which needs no 8B prefill. That is
   the same mechanism as the forward-direction task maps / A+FT.
 - Val-item trace KL: TASK-Z .1326, TASK-Z-SELF .1312.
-- The QuALITY task pair was fitted after ZebraLogic (results below if available). The DevEval task pair was not run
-  (out of time).
+- **QuALITY task pair: NOT COMPLETED** (out of time). It was stopped at check step 50 of 160, with val trace KL
+  TASKFUSE_quality .5335 vs TASKSELF_quality .5321: the same own-cache tie. The DevEval task pair was not run.
+- **Protocol B with a reader LoRA** (#Br, PILOT-B-LoRA; held-out KL .2858):
+  - QuALITY-off-B .664 (gate ≥ .62 passed);
+  - DevEval-B 112/500 = .224 (gate ≥ .274 failed); stopped there per §0.8.
 
 ### 0.10 Protocol A: consolidated negative (rounds 2–7; written ~11:15 UTC 10-18)
 
