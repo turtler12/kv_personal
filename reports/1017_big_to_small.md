@@ -206,6 +206,30 @@ contexts and doc counts stay identical.
 - FUSE / FUSE-CW under protocol B failed in the first attempt: the dual source could not extend its cache. That is fixed
   (5e26146a) and they will be rerun.
 
+### 0.6 Round 6 pre-registration (critic `scratchpads/1018_bigsmall_iterate.md`; written ~06:30 UTC 10-18, before any readout below)
+
+The user's feedback: task-specific maps are "kinda cheating", so the task lane is paused (code / configs kept) and the
+work is generic only.
+- **Step 0 (zero training):**
+  - SELF-B and FUSION-B QuALITY-off (protocol B controls). Prediction: SELF-B .54–.56, FUSION-B .68–.72.
+  - `1.7B+lora:LORAONLY1017` as a plain native arm (merged LoRA; the true distillation baseline), full panel.
+- **FUSER-MLP-CW** (FUSER-MLP + cw_eps .1; one knob): QuALITY-off gate ≥ .552.
+- **#1 SPLIT-FUSE-LoRA:** FUSE-LoRA with one knob, `DistillConfig.split_at_context`.
+  - The mapped / fused prefix is only `<|im_start|>user\n` + context + `\n\n` (the eval's ctx piece).
+  - The 1.7B (with its LoRA) runs instruction + tail + continuation natively.
+  - KL on the continuation only, for training and the held-out check. Chat rows (20%) have no instruction, so their
+    whole prompt is the context.
+  - Gate QuALITY-off ≥ .572. If it reaches ≥ FUSE-LoRA + .02, the layout was binding.
+- **#2 QA-SPLIT-FUSE-LoRA:**
+  - The code / dialogue / web rows' instruction + continuation are replaced by ONE free-form question about the same
+    context, written by the 8B, plus the 8B's own short answer (cap 256). Same contexts and doc counts. Puzzle and chat
+    rows are unchanged. The letter-MC variant is held pending the user's OK.
+  - Gate ≥ .572. Beats native (CI) under protocol A, and > #3 (CI) means "the 8B cache helps beyond distillation".
+  - If #2 fails: stop protocol-A cache variants.
+- **#3 QA-SPLIT LoRA-only:** the same data, map frozen at identity. Also evaluated as a merged native arm.
+- **Only if #2 passes:** #4 q/o-only LoRA, #5 frozen QA-SPLIT-FUSION.
+- **Every arm:** QuALITY-off first, paired CIs vs native and vs LoRA-only.
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).

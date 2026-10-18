@@ -70,6 +70,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--hidden", type=int, default=None, help="mlp adapter hidden width (= DistillConfig.distill_rank)")
     ap.add_argument("--decoder-lora", type=int, default=0, help="round 4: READER-LoRA rank on the decode model")
     ap.add_argument("--freeze-map", action="store_true", help="round 4: LoRA-only control (map frozen at its base)")
+    ap.add_argument("--split-at-context", action="store_true", help="1018: SPLIT layout (map only the context piece)")
     ap.add_argument("--student-rollouts", action="store_true",
                     help="1017 GKD: on-policy continuations = the decode model's own turns on the base map's cache")
     a = ap.parse_args(argv)
@@ -89,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
         d = dataclasses.replace(d, adapter="mlp", adapter_skip=0, distill_rank=a.hidden or 1024)
     if a.decoder_lora or a.freeze_map:
         d = dataclasses.replace(d, decoder_lora_rank=a.decoder_lora, freeze_map=a.freeze_map)
+    if a.split_at_context:
+        d = dataclasses.replace(d, split_at_context=True)
     if a.student_rollouts:
         d = dataclasses.replace(d, continuation_source="student")
     if not d.teacher:

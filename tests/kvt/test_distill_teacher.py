@@ -488,3 +488,42 @@ class TestDualExtend(unittest.TestCase):
             torch.testing.assert_close(k1, k2, rtol=1e-4, atol=1e-5)
             torch.testing.assert_close(v1, v2, rtol=1e-4, atol=1e-5)
         torch.testing.assert_close(b.logits, ref_logits, rtol=1e-4, atol=1e-4)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch required")
+class TestSplitMask(unittest.TestCase):
+    """split_at_context: the decode model runs a longer span natively (instruction + continuation) and the KL covers only
+    the masked-in continuation rows; a mask of all ones over the plain continuation reproduces the plain loss."""
+
+    def test_split_mask(self):
+        from kvt.distill import DistillConfig, DocObjective, full_forward_kl, init_trainable, prefix_cache
+        from test_distill_memory import VOCAB, _base, _model
+
+        torch.manual_seed(0)
+        src, tgt = _model(3, seed=1, hidden=48), _model(4, seed=2, hidden=64)
+        base = _base(3, 4, k=2, seed=3)
+        cfg = DistillConfig(distill_rank=4, continuation_len=8)
+        _p, coefs, lora, means = init_trainable(base, cfg, torch.device("cpu"))
+        with torch.no_grad():
+            for _a, b in lora.values():
+                b.normal_(0.0, 0.05)
+        obj = DocObjective(src, tgt, base, cfg, coefs=coefs, lora=lora, means=means, teacher=None, plc=None,
+                           train_dev=torch.device("cpu"), rt_dtype=torch.float32, teacher_model=src)
+        doc = torch.randint(0, VOCAB, (40,), generator=torch.Generator().manual_seed(4)).tolist()
+        with torch.no_grad():
+            plain = float(obj.loss(doc, 0, pure_kl=True))
+            obj.doc_conts, obj.doc_masks = [8], {0: torch.ones(8)}
+            obj.teacher_memo.clear()
+            self.assertAlmostEqual(float(obj.loss(doc, 0, pure_kl=True)), plain, places=6)
+            # split 5 tokens earlier: decode side runs 13 tokens, KL over the last 8
+            obj.doc_conts, obj.doc_masks = [13], {0: torch.cat([torch.zeros(5), torch.ones(8)])}
+            obj.teacher_memo.clear()
+            got = float(obj.loss(doc, 0, pure_kl=True))
+            split = len(doc) - 13
+            mapped = obj.map_cache(obj.source_layers(doc[:split], None), torch.arange(split))
+            pos = torch.arange(split, len(doc))
+            s = tgt(input_ids=torch.tensor([doc[split:]]), past_key_values=prefix_cache(mapped), cache_position=pos,
+                    position_ids=pos[None], use_cache=True).logits[0][5:]
+            t = src(input_ids=torch.tensor([doc])).logits[0, -8:]
+            self.assertAlmostEqual(got, float(full_forward_kl(t, s)), places=5)
+            self.assertNotAlmostEqual(got, plain, places=4)

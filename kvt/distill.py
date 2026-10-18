@@ -205,6 +205,12 @@ class DistillConfig:
     # the same loss; the decode model's prefill of its own cache (a dual source) is NOT LoRA'd. 0 = off. The best
     # checkpoint's LoRA is handed back through distill_artifact(extra_out=...) and merged at eval ("<model>+lora:<name>").
     decoder_lora_rank: int = 0
+    # 1018 SPLIT layout (scratchpads/1018_bigsmall_iterate.md #1; chat prompt layout, generic-selfstudy rows only):
+    # the mapped prefix is only the CONTEXT piece of the prompt ('<|im_start|>user\n' + context + '\n\n', as the
+    # eval's ctx split builds it); the decode model runs the instruction + chat tail + continuation natively (with any
+    # decoder LoRA), and the KL (training and held-out) covers the continuation only. Chat rows (no instruction): the
+    # whole prompt is the context. False = the whole prompt is mapped (historical).
+    split_at_context: bool = False
     # freeze_map: the map's parameters are not trained (LoRA-only control on an identity base).
     freeze_map: bool = False
     # 1015 task-trace variants (data="traces"; kvt.runconfig.DistillStage): the answer text ("model" | "gold" |
@@ -888,6 +894,7 @@ class DocObjective:
         self.cw_eps = getattr(cfg, "cw_eps", None)
         self.cw_header: list[int] = []
         self.cw_memo: dict[int, Any] = {}
+        self.doc_masks: dict[int, Any] | None = None  # split_at_context: per-doc 0/1 KL mask over the decode-side span
 
     def context_weights(self, doc: list[int], cont_len: int, t_logits: Any) -> Any:
         """w_t = eps + (1 - eps) d_t / mean(d) over the doc's last ``cont_len`` tokens (cfg.cw_eps), d_t = KL(teacher with
@@ -917,6 +924,9 @@ class DocObjective:
     def _kl_weights(self, doc: list[int], di: int | None, cont_len: int, t_logits: Any, pure_kl: bool) -> Any:
         """The KL position weights: cw (when cfg.cw_eps is set: training AND held-out checks), else pos_weight
         (training only; kvt/reason_distill.py), else None."""
+        mask = self.doc_masks.get(di) if (self.doc_masks is not None and di is not None) else None
+        if mask is not None and self.cw_eps is None:  # split layout: KL over the continuation rows only
+            return mask
         if self.cw_eps is None:
             return None if pure_kl else getattr(self, "pos_weight", None)
         w = self.cw_memo.get(di) if di is not None else None
@@ -924,7 +934,7 @@ class DocObjective:
             w = self.context_weights(doc, cont_len, t_logits)
             if di is not None:
                 self.cw_memo[di] = w
-        return w
+        return w if mask is None else w * mask.to(w.device)
 
     def cont_of(self, di: int | None) -> int:
         """Supervised length (the doc's last N tokens) of doc ``di``."""
@@ -1061,7 +1071,7 @@ class DocObjective:
         teachers, unequal lengths or a single doc."""
         torch = self.torch
         if (len(docs) == 1 or self.per_layer or self.teacher is not None or len({len(d) for d in docs}) > 1
-                or self.cw_eps is not None or getattr(self.cfg, "anchor_alpha", 0.0)
+                or self.cw_eps is not None or getattr(self.cfg, "anchor_alpha", 0.0) or self.doc_masks is not None
                 or len({self.cont_of(di) for di in dis}) > 1):
             return [self.loss(d, di, pure_kl) for d, di in zip(docs, dis)]
         from .calibration import split_prefix_continuation
@@ -1400,6 +1410,33 @@ def distill_artifact(
                                    cont_len, seed=0)
         train_docs = [d[:-cont_len] + c for d, c in zip(train_docs, pol[:n_train])]
         heldout_docs = [d[:-cont_len] + c for d, c in zip(heldout_docs, pol[n_train:])]
+    split_masks: dict[int, Any] | None = None
+    if getattr(cfg, "split_at_context", False):  # 1018 SPLIT layout: map only the context piece of each prompt
+        from .reasoning_corpus import parse_data, selfstudy_rows
+
+        if not (cfg.data.startswith("reasoning:") and cfg.chat_layout == "prompt" and conts is not None):
+            raise ValueError("split_at_context needs a generic self-study chat corpus in the natural prompt layout")
+        n_he = len(heldout_docs)
+        rows = selfstudy_rows(parse_data(cfg.data)[0], n_train + n_he, None)
+        order = [rows[n_he + i] for i in range(n_train)] + [rows[j] for j in range(n_he)]  # [*train, *held-out]
+        split_masks, new_conts = {}, []
+        all_d = [*train_docs, *heldout_docs]
+        for i, (r, d) in enumerate(zip(order, all_d)):
+            pre = r["prefix"]
+            cut = pre.rfind("\n\n") if r["family"] != "chat" else -1
+            if cut < 0:  # chat (or no instruction): the whole prompt is the context
+                b = len(d) - conts[i]
+            else:
+                b = len(tok.tokenizer.encode(pre[:cut + 2], add_special_tokens=False))
+                if d[:b] != tok.tokenizer.encode(pre[:cut + 2], add_special_tokens=False):
+                    raise ValueError(f"split_at_context: doc {i} does not start with its context piece")
+            span = len(d) - b
+            split_masks[i] = torch.cat([torch.zeros(span - conts[i]), torch.ones(conts[i])])
+            new_conts.append(span)
+        print(f"distill {prefill}->{decode}: SPLIT layout: mapped prefix = context piece; decode-side span "
+              f"{sum(new_conts) / len(new_conts):.0f} tokens on average (supervised {sum(conts) / len(conts):.0f})",
+              flush=True)
+        conts = new_conts
     train_dev = torch.device(device if torch.cuda.is_available() else "cpu")
     for p in source.model.parameters():
         p.requires_grad_(False)
@@ -1451,6 +1488,7 @@ def distill_artifact(
                              teacher=teacher, plc=plc, train_dev=train_dev, rt_dtype=rt_dtype,
                              teacher_model=None if tmodel is target else tmodel.model)
     objective.doc_conts = conts
+    objective.doc_masks = split_masks
     if cfg.cw_eps is not None:  # context-weighted KL: the chat header the no-context teacher pass keeps
         from .chat import for_tokenizer, head_ids  # the family's user header (Qwen3: '<|im_start|>user\n', as before)
 
@@ -1987,7 +2025,7 @@ def distill_resume_state(prefill: str, decode: str, base: TransferMapArtifact, *
     for k, default in (("chat_layout", "prompt"), ("continuation_mode", "fixed"), ("min_response", 0), ("trace_target", "model"), ("trace_loss", "kl"),  # added 10-15
                        ("adapter", "linear"), ("teacher", None), ("adapter_skip", 0),
                        ("cw_eps", None), ("anchor_alpha", 0.0), ("decoder_lora_rank", 0),
-                       ("freeze_map", False)):  # teacher / skip / cw / anchor / lora: added 10-17 / 18
+                       ("freeze_map", False), ("split_at_context", False)):  # teacher / skip / cw / anchor / lora: added 10-17 / 18
         if cd[k] == default:
             del cd[k]
     fields = {"kind": "kvlingo-distill", "base_digest": base.digest(), "cfg": cd,
