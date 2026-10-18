@@ -75,9 +75,24 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
         "mistralai/Mistral-Medium-3.5-128B", "22b2b868a15677cfa6061277ed2f653d1349a9ab",
         expected_layers=88, expected_kv_heads=8, expected_head_dim=128, expected_rope_theta=1_000_000.0,
     ),
+    # 1018 GLM-5 pair (transformers >= 5.15 only: kvt/glm5.py, the /opt/kv-venv5 venv). Compressed MLA caches
+    # (latent 512 + rope key 64 per layer, interleaved RoPE); "kv heads" / head_dim below are the configs' nominal
+    # values (num_key_value_heads, qk_rope_head_dim / head_dim), not the cache geometry. Source GLM-4.7-Flash (bf16,
+    # 31.2B MoE, 47 layers, rope theta 1e6) -> receiver GLM-5.3 (FP8 e4m3 blocks as stored, 753B MoE, 78 layers + MTP
+    # layer not loaded, rope theta 8e6, DSA indexer). One tokenizer (byte-identical tokenizer.json, vocab 154,880).
+    "glm4.7-flash": PinnedCheckpoint(
+        "zai-org/GLM-4.7-Flash", "7dd20894a642a0aa287e9827cb1a1f7f91386b67",
+        expected_layers=47, expected_kv_heads=20,
+    ),
+    "glm5.3": PinnedCheckpoint(
+        "zai-org/GLM-5.3", "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+        expected_layers=78, expected_kv_heads=64,
+    ),
 }
-# short names loaded by a kvt loader instead of AutoModelForCausalLM (configs transformers 4.57 cannot build)
-CUSTOM_LOADERS: dict[str, str] = {"ministral-3B": "mistral3", "mistral-128B": "mistral3"}
+# short names loaded by a kvt loader instead of AutoModelForCausalLM (configs transformers 4.57 cannot build / GLM-5:
+# transformers 5.x, FP8 receiver over several GPUs, shared tokenizer)
+CUSTOM_LOADERS: dict[str, str] = {"ministral-3B": "mistral3", "mistral-128B": "mistral3", "glm4.7-flash": "glm5",
+                                  "glm5.3": "glm5"}
 
 # Calibration corpus the ridge mapper is always trained on.
 # id_key matches the original config (configs/kv-transfer/*.yaml data.calibration.id_key).
@@ -216,6 +231,10 @@ def load_model(
         from .mistral3 import load_ministral3
 
         return load_ministral3(resolve(name), device=device, dtype=dtype, local_files_only=local_files_only)
+    if CUSTOM_LOADERS.get(name) == "glm5":  # GLM-5 pair (transformers 5.x; FP8 receiver over KVT_RECEIVER_GPUS)
+        from .glm5 import load_glm5
+
+        return load_glm5(resolve(name), device=device, dtype=dtype, local_files_only=local_files_only)
     budget = gpu_budget_gb(name)
     if budget is None:
         return load_pinned_checkpoint(

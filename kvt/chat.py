@@ -45,6 +45,7 @@ family without a thinking toggle samples every row with kvt.reason.SAMPLING_NOTH
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -171,17 +172,64 @@ GLM4_0414 = ChatFormat(
     start_tokens=_GLM_START,
 )
 
-FORMATS: dict[str, ChatFormat] = {f.family: f for f in (QWEN3, ERNIE4_5, MISTRAL3, GLM4, GLM4_0414)}
+# GLM-5 pair (1018: glm4.7-flash -> glm5.3; one tokenizer, vocab 154,880): EVERY arm except the Flash natives uses the
+# RECEIVER's (GLM-5.3) chat_template.jinja -- byte-identical to apply_chat_template (tests/kvt/test_chat_glm5.py):
+#   thinking on  (the template's only generation prompt): "[gMASK]<sop><|system|>Reasoning Effort: High<|user|>{content}
+#                                                          <|assistant|><think>"
+#   thinking off (no template toggle; the empty block the template renders for a non-thinking assistant turn):
+#                                                         "...<|assistant|><think></think>"
+# The effort line is the template's ``reasoning_effort`` (its own default max / high / low): one format per effort
+# (glm5_max, glm5_high, glm5_low). The pair's default is HIGH (user decision 2026-10-18, every arm); KVT_GLM5_EFFORT
+# selects another for a GLM-5 tokenizer / model name.
+def _glm5(effort: str) -> ChatFormat:
+    return ChatFormat(
+        family=f"glm5_{effort}",
+        head=f"[gMASK]<sop><|system|>Reasoning Effort: {effort.capitalize()}<|user|>",
+        tail="<|assistant|>",
+        no_think="<think></think>",
+        stop_tokens=("<|user|>", "<|observation|>", "<|endoftext|>"),
+        supports_thinking=True,
+        think_open="<think>",
+        think_close="</think>",
+        user_marker="<|user|>",
+        end_of_user="<|assistant|>",
+        requires_bos=True,
+        think_on="<think>",
+        start_tokens=_GLM_START,
+    )
+
+
+GLM5_EFFORTS = ("max", "high", "low")
+GLM5_BY_EFFORT: dict[str, ChatFormat] = {e: _glm5(e) for e in GLM5_EFFORTS}
+GLM5_DEFAULT_EFFORT = "high"
+GLM5 = GLM5_BY_EFFORT[GLM5_DEFAULT_EFFORT]
+# GLM-4.7-Flash's OWN template (its native arms only, kvt.reason --native-chat glm4_flash): the GLM-4.7 layout
+# "[gMASK]<sop><|user|>{content}<|assistant|><think>" / "...<|assistant|></think>" on the GLM-5 vocabulary
+GLM4_FLASH = ChatFormat(**{**GLM4.__dict__, "family": "glm4_flash"})
+
+
+def glm5_format() -> ChatFormat:
+    """The GLM-5 receiver format of this process: KVT_GLM5_EFFORT (max / high / low; default high)."""
+    effort = os.environ.get("KVT_GLM5_EFFORT", GLM5_DEFAULT_EFFORT).strip().lower() or GLM5_DEFAULT_EFFORT
+    if effort not in GLM5_BY_EFFORT:
+        raise ValueError(f"KVT_GLM5_EFFORT must be one of {GLM5_EFFORTS}, got {effort!r}")
+    return GLM5_BY_EFFORT[effort]
+
+
+FORMATS: dict[str, ChatFormat] = {f.family: f for f in (QWEN3, ERNIE4_5, MISTRAL3, GLM4, GLM4_0414, GLM4_FLASH,
+                                                        *GLM5_BY_EFFORT.values())}
 # native-arm overrides a run may request (kvt.reason --native-chat): run family -> formats allowed for natives
-NATIVE_OVERRIDES: dict[str, tuple[str, ...]] = {"glm4": ("glm4_0414",)}
+NATIVE_OVERRIDES: dict[str, tuple[str, ...]] = {"glm4": ("glm4_0414",),
+                                                **{f.family: ("glm4_flash",) for f in GLM5_BY_EFFORT.values()}}
 
 # model_type (config.json) -> family
 _MODEL_TYPES = {"qwen3": "qwen3", "qwen3_moe": "qwen3", "ernie4_5": "ernie4_5", "ernie4_5_moe": "ernie4_5",
                 "mistral3": "mistral3", "ministral3": "mistral3", "mistral": "mistral3", "glm4": "glm4",
-                "glm4_moe": "glm4"}
+                "glm4_moe": "glm4", "glm_moe_dsa": "glm5", "glm4_moe_lite": "glm5"}
 # Hub org/name prefix -> family (registry pins; no config load needed)
 _MODEL_ID_PREFIXES = (("Qwen/Qwen3", "qwen3"), ("baidu/ERNIE-4.5", "ernie4_5"), ("mistralai/Ministral-3", "mistral3"),
-                      ("mistralai/Mistral-Medium-3.5", "mistral3"), ("zai-org/GLM-4", "glm4"))
+                      ("mistralai/Mistral-Medium-3.5", "mistral3"), ("zai-org/GLM-5", "glm5"),
+                      ("zai-org/GLM-4.7-Flash", "glm5"), ("zai-org/GLM-4", "glm4"))
 
 
 def start_ids(fmt: ChatFormat, tokenizer: Any) -> list[int]:
@@ -254,11 +302,16 @@ def for_name(name: str) -> ChatFormat:
     """Chat format of a registry model name (``kvt.registry``)."""
     from .registry import resolve
 
-    return FORMATS[family_of_model_id(resolve(name).model_id)]
+    return _resolve_family(family_of_model_id(resolve(name).model_id))
 
 
 def for_model_type(model_type: str) -> ChatFormat:
-    return FORMATS[_MODEL_TYPES[model_type]]
+    return _resolve_family(_MODEL_TYPES[model_type])
+
+
+def _resolve_family(family: str) -> ChatFormat:
+    """FORMATS[family]; "glm5" = the effort-selected GLM-5 format (:func:`glm5_format`)."""
+    return glm5_format() if family == "glm5" else FORMATS[family]
 
 
 def _known_token(tok: Any, token: str) -> bool | None:
@@ -287,8 +340,10 @@ def for_tokenizer(tokenizer: Any) -> ChatFormat:
         return ERNIE4_5
     if _known_token(tok, "[INST]") and _known_token(tok, "[SYSTEM_PROMPT]"):
         return MISTRAL3
-    if _known_token(tok, "[gMASK]") and _known_token(tok, "<sop>"):  # GLM-4 / 4.5 / 4.7 (the pair: the 4.7 file)
-        return GLM4
+    if _known_token(tok, "[gMASK]") and _known_token(tok, "<sop>"):
+        # GLM-4 / 4.5 / 4.7 vocabulary ([gMASK] = 151331) -> GLM4; the GLM-5 vocabulary (GLM-5.x, GLM-4.7-Flash:
+        # [gMASK] = 154822) -> the effort-selected GLM-5 receiver format
+        return GLM4 if tok.convert_tokens_to_ids("[gMASK]") == 151331 else glm5_format()
     if hasattr(tok, "get_vocab"):
         raise KeyError(f"no chat family recognised for tokenizer {type(tok).__name__}")
     return QWEN3
