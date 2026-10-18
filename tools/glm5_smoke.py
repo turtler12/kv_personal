@@ -15,6 +15,16 @@ Run in the transformers-5 venv, e.g. on an 8 x H200 pod:
   5. peak memory per GPU.
 One JSON line per model at the end (also written to ``--out``).
 
+``parity`` (per model; ``--models``): chunked prefill vs ONE full forward on 2 real prompts (the ZebraLogic prompt,
+~400 tokens, and ~``--long-tokens`` from several ZebraLogic contexts), after a warm-up forward:
+  * per position: mean / max KL(full || variant) of the next-token distributions, top-1 agreement over ALL positions;
+  * per layer and slot (latent, rope key, indexer key): per-token relative error ||d|| / ||x|| -- median / max /
+    fraction > 0.1 per layer, summarised over layers (+ the first layer whose median exceeds 1e-2);
+  * variants: kvt.glm5.prefill at ``--chunks`` (each <= the prompt) and at chunk = prompt length (the same single
+    forward: must be exact), plus the NOISE FLOOR = the same prompt as row 0 of a left-padded batch of 2 (one full
+    forward, another prompt in row 1);
+  * wall time per variant (warm).
+
 ``map`` (both models resident, the stage-2 layout): on a ZebraLogic prompt + a short greedy continuation,
   1. slot round trip per model: strip -> re-apply of the rope key and (GLM-5.3) the indexer key == the cached
      tensors (max |diff|), latent untouched;
@@ -149,6 +159,148 @@ def native_one(name: str, device: str, a: argparse.Namespace) -> dict:
     del model, b
     torch.cuda.empty_cache()
     return out
+
+
+def _forward_all(model, ids: list[int], *, chunk: int | None):
+    """(logits [T, V] float32, RowCache): one forward (chunk None) or kvt.glm5.prefill's chunking, all positions."""
+    import torch
+    from transformers import DynamicCache
+
+    from kvt.glm5 import from_dynamic, input_device
+
+    dev = input_device(model)
+    t = torch.tensor([ids], device=dev)
+    dyn = DynamicCache(config=model.config)
+    chunk = chunk or len(ids)
+    out = []
+    with torch.inference_mode():
+        for s in range(0, len(ids), chunk):
+            pos = torch.arange(s, min(s + chunk, len(ids)), device=dev).unsqueeze(0)
+            o = model(input_ids=t[:, s:s + chunk], past_key_values=dyn, position_ids=pos, use_cache=True)
+            out.append(o.logits[0].float())
+            dyn = o.past_key_values
+    return torch.cat(out), from_dynamic(dyn)
+
+
+def _forward_batch2(model, ids: list[int], other: list[int], pad: int):
+    """Row 0 of a left-padded batch of 2 (``ids`` padded, ``other`` in row 1): (logits [T, V], RowCache of row 0)."""
+    import torch
+    from transformers import DynamicCache
+
+    from kvt.glm5 import RowCache, input_device
+
+    dev = input_device(model)
+    L = max(len(ids) + 7, len(other))
+    rows = [[pad] * (L - len(ids)) + ids, [pad] * (L - len(other[:L])) + other[:L]]
+    mask = torch.tensor([[0] * (L - len(ids)) + [1] * len(ids), [0] * (L - len(other[:L])) + [1] * len(other[:L])],
+                        device=dev)
+    pos = (mask.cumsum(-1) - 1).clamp(min=0)
+    with torch.inference_mode():
+        o = model(input_ids=torch.tensor(rows, device=dev), attention_mask=mask, position_ids=pos,
+                  past_key_values=DynamicCache(config=model.config), use_cache=True)
+    n = len(ids)
+    dyn = o.past_key_values
+    rc = RowCache([(layer.keys[:1, :, -n:], layer.values[:1, :, -n:]) for layer in dyn.layers],
+                  [None if getattr(layer, "indexer_keys", None) is None else layer.indexer_keys[:1, -n:]
+                   for layer in dyn.layers])
+    return o.logits[0, -n:].float(), rc
+
+
+def _compare(ref_logits, ref_rc, logits, rc) -> dict:
+    import torch
+
+    lp = torch.log_softmax(ref_logits, -1)
+    lq = torch.log_softmax(logits.to(ref_logits.device), -1)
+    kl = (lp.exp() * (lp - lq)).sum(-1)
+    top1 = (ref_logits.argmax(-1) == logits.to(ref_logits.device).argmax(-1)).float()
+    out = {"kl_mean": float(kl.mean()), "kl_max": float(kl.max()), "kl_last": float(kl[-1]),
+           "top1_rate": float(top1.mean()), "top1_last": bool(top1[-1] > 0), "positions": int(kl.numel())}
+
+    def rel(a, b):  # per token
+        a, b = a.float().reshape(-1, a.shape[-1]), b.float().to(a.device).reshape(-1, b.shape[-1])
+        return (a - b).norm(dim=-1) / a.norm(dim=-1).clamp_min(1e-12)
+
+    slots = {"latent": [], "rope_key": [], "indexer": []}
+    for li, ((l0, k0), (l1, k1)) in enumerate(zip(ref_rc, rc)):
+        slots["latent"].append(rel(l0, l1))
+        slots["rope_key"].append(rel(k0, k1))
+        if ref_rc.indexer[li] is not None:
+            slots["indexer"].append(rel(ref_rc.indexer[li], rc.indexer[li]))
+    for name, per_layer in slots.items():
+        if not per_layer:
+            continue
+        med = [float(r.median()) for r in per_layer]
+        mx = [float(r.max()) for r in per_layer]
+        frac = [float((r > 0.1).float().mean()) for r in per_layer]
+        first = next((i for i, m in enumerate(med) if m > 1e-2), None)
+        out[name] = {"median_by_layer": [round(m, 5) for m in med], "max_by_layer": [round(m, 4) for m in mx],
+                     "frac_gt_0.1_by_layer": [round(f, 4) for f in frac], "worst_median": max(med),
+                     "worst_max": max(mx), "mean_frac_gt_0.1": sum(frac) / len(frac),
+                     "first_layer_median_gt_1e-2": first}
+    return out
+
+
+def parity_one(name: str, device: str, a: argparse.Namespace) -> dict:
+    import torch
+
+    from kvt.chat import GLM5
+    from kvt.reason import ReasonItem, build_ids
+    from kvt.registry import load_model
+
+    b = load_model(name, device=device)
+    model, tok = b.model, b.tokenizer
+    items = _zebra_items(12)
+    short, _ = build_ids(tok, items[0], thinking=True, chat=GLM5)
+    ctx, k = "", 1
+    while len(tok.encode(ctx, add_special_tokens=False)) < a.long_tokens and k < len(items):
+        ctx += items[k].context.strip() + "\n\n"
+        k += 1
+    long_, _ = build_ids(tok, ReasonItem(id="long", context=ctx, question=items[0].question, answer=None),
+                         thinking=True, chat=GLM5)
+    other, _ = build_ids(tok, items[-1], thinking=True, chat=GLM5)
+    pad = int(tok.pad_token_id if tok.pad_token_id is not None else 0)
+    t0 = time.time()
+    _forward_all(model, short[:64], chunk=None)  # warm-up (kernel load / JIT)
+    out: dict = {"model": name, "warmup_s": round(time.time() - t0, 1), "prompts": {}}
+    for label, ids in (("short", short), ("long", long_)):
+        torch.cuda.synchronize()
+        t0 = time.time()
+        ref_logits, ref_rc = _forward_all(model, ids, chunk=None)
+        torch.cuda.synchronize()
+        res = {"tokens": len(ids), "full_s": round(time.time() - t0, 2), "variants": {}}
+        variants = [("chunk=T", len(ids))] + [(f"chunk={c}", c) for c in a.chunks if c < len(ids)]
+        for vname, c in variants:
+            t0 = time.time()
+            lg, rc = _forward_all(model, ids, chunk=c)
+            torch.cuda.synchronize()
+            res["variants"][vname] = {"wall_s": round(time.time() - t0, 2), **_compare(ref_logits, ref_rc, lg, rc)}
+            del lg, rc
+            print(f"[parity] {name} {label} {vname}: kl_mean {res['variants'][vname]['kl_mean']:.3g} top1 "
+                  f"{res['variants'][vname]['top1_rate']:.4f}", flush=True)
+        t0 = time.time()
+        lg, rc = _forward_batch2(model, ids, other if len(other) > len(ids) else long_ + other, pad)
+        res["variants"]["noise_floor_batch2_padded"] = {"wall_s": round(time.time() - t0, 2),
+                                                        **_compare(ref_logits, ref_rc, lg, rc)}
+        print(f"[parity] {name} {label} batch2: kl_mean {res['variants']['noise_floor_batch2_padded']['kl_mean']:.3g}"
+              f" top1 {res['variants']['noise_floor_batch2_padded']['top1_rate']:.4f}", flush=True)
+        del lg, rc, ref_logits, ref_rc
+        torch.cuda.empty_cache()
+        out["prompts"][label] = res
+    del model, b
+    torch.cuda.empty_cache()
+    return out
+
+
+def cmd_parity(a: argparse.Namespace) -> int:
+    results = []
+    for name in a.models:
+        dev = a.source_device if name == "glm4.7-flash" else "cuda:0"
+        r = parity_one(name, dev, a)
+        print(json.dumps(r), flush=True)
+        results.append(r)
+    if a.out:
+        Path(a.out).write_text("\n".join(json.dumps(r) for r in results) + "\n")
+    return 0
 
 
 def cmd_map(a: argparse.Namespace) -> int:
@@ -289,6 +441,12 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--batches", type=int, nargs="+", default=[1, 8, 32])
     n.add_argument("--tp-steps", type=int, default=64)
     n.add_argument("--out", default=None)
+    q = sub.add_parser("parity")
+    q.add_argument("--models", nargs="+", default=["glm4.7-flash", "glm5.3"])
+    q.add_argument("--source-device", default="cuda:0")
+    q.add_argument("--chunks", type=int, nargs="+", default=[256, 1024, 2048])
+    q.add_argument("--long-tokens", type=int, default=3000)
+    q.add_argument("--out", default=None)
     m = sub.add_parser("map")
     m.add_argument("--source-device", default="cuda:0")
     m.add_argument("--doc-len", type=int, default=4096)
@@ -299,6 +457,8 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == "native":
         return cmd_native(a)
+    if a.cmd == "parity":
+        return cmd_parity(a)
     return cmd_map(a)
 
 
