@@ -59,6 +59,9 @@ class BaseFit:
     # Task corpora ("task:<bench>", kvt/task_corpus.py): documents at their natural length (context_len = the
     # per-document maximum, never truncated) taken while the token total stays <= token_cap. Hashed only when set.
     token_cap: int = 0
+    # Families whose native input opens with a BOS token (Mistral 3 `<s>`): every stage-1 doc (train + selection) =
+    # [bos_token_id] + content[:context_len - 1] (length unchanged; same doc set / order). Hashed only when True.
+    bos: bool = False
 
     @property
     def samples(self) -> int:
@@ -84,6 +87,8 @@ class BaseFit:
             s += " chat"
         if self.dedupe:
             s += " dedupe"
+        if self.bos:
+            s += " bos"
         return s
 
 
@@ -309,10 +314,13 @@ _HASH_IF_SET = ("lr_schedule", "stopping", "es_patience", "es_min_delta", "es_ev
 
 
 def _base_dict(base: BaseFit) -> dict[str, Any]:
-    """asdict(base) minus token_cap when 0 (added 2026-10-14 for task corpora; old hashes unchanged)."""
+    """asdict(base) minus token_cap when 0 (added 2026-10-14 for task corpora) and bos when False (added 2026-10-18):
+    old hashes unchanged."""
     out = asdict(base)
     if not out["token_cap"]:
         del out["token_cap"]
+    if not out["bos"]:
+        del out["bos"]
     return out
 
 
@@ -411,7 +419,7 @@ class RunConfig:
                                sequence_length=b.context_len, capture_stride=b.stride, scan_limit=b.scan_limit,
                                namespace=ns, dedupe=b.dedupe, chat_wrap=b.chat_wrap, tag=self.tag(),
                                draw_length=b.draw_len,
-                               extra_pool=b.extra_pool, token_cap=b.token_cap)
+                               extra_pool=b.extra_pool, token_cap=b.token_cap, bos=b.bos)
 
     def calib_key(self) -> str:
         return self.calibration_spec().key()
@@ -570,7 +578,7 @@ def base_from_spec(spec: Any) -> BaseFit:
                    context_len=spec.sequence_length, stride=spec.capture_stride,
                    draw_len=spec.draw_length,
                    scan_limit=spec.scan_limit, extra_pool=spec.extra_pool, reseed=reseed,
-                   chat_wrap=spec.chat_wrap, dedupe=spec.dedupe, token_cap=spec.token_cap)
+                   chat_wrap=spec.chat_wrap, dedupe=spec.dedupe, token_cap=spec.token_cap, bos=spec.bos)
 
 
 def _calib_stage(attn_cfg: Any, base: BaseFit) -> CalibStage:

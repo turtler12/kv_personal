@@ -59,6 +59,9 @@ class CalibrationSpec:
     # running token total stays <= token_cap; sequence_length is then the per-document MAXIMUM (never truncated).
     # 0 = not a task corpus (key unchanged).
     token_cap: int = 0
+    # BOS-start families (Mistral 3 `<s>`): every doc = [tokenizer.bos_token_id] + content[:sequence_length - 1].
+    # Eligibility is unchanged (the doc set and order are the bos=False ones). False = old behaviour and keys.
+    bos: bool = False
 
     def key(self) -> str:
         payload = {
@@ -85,6 +88,8 @@ class CalibrationSpec:
             payload["extra_pool"] = self.extra_pool
         if self.token_cap:
             payload["token_cap"] = self.token_cap
+        if self.bos:
+            payload["bos"] = True
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:12]
 
     def to_dict(self) -> dict[str, Any]:
@@ -112,6 +117,8 @@ def select_calibration_tokens(
     from .task_corpus import is_task
 
     if is_task(spec.dataset):  # task-specific corpus: natural-length documents + the bench's val docs
+        if spec.bos:
+            raise ValueError("bos is implemented for fixed-length corpora only, not task corpora")
         from .task_corpus import select_tokens
 
         return select_tokens(spec, tokenizer)
@@ -200,6 +207,8 @@ def select_calibration_tokens(
         if spec.chat_wrap:
             raise ValueError("chat_wrap carries Qwen3 markup; not for a family with a sequence start")
         docs = [start + doc[: spec.sequence_length - len(start)] for doc in docs]
+    if spec.bos:
+        docs = _prepend_bos(docs, tokenizer, spec, start)
     if spec.chat_wrap:  # keep length exact: header + document[:L - header - footer] + footer
         from .benchmarks.spec import CHAT_CLOSE, CHAT_OPEN
 
@@ -213,6 +222,32 @@ def select_calibration_tokens(
             f"needed {requested} (raise scan_limit{' or extend the extra pool' if spec.extra_pool else ''})"
         )
     return docs[: spec.train_sequences], docs[spec.train_sequences : requested]
+
+
+def _prepend_bos(docs: list[list[int]], tokenizer: Any, spec: CalibrationSpec, start: list[int]) -> list[list[int]]:
+    """``spec.bos``: [bos_token_id] + doc[:sequence_length - 1] for every doc (length stays sequence_length).
+
+    The doc SET and ORDER are exactly the bos=False ones: eligibility above is still computed on the raw content at
+    the unchanged threshold ``max(sequence_length, draw_length)`` content tokens (one more than the bos doc needs),
+    and the content is only truncated by one token here -- so docs[i][1:] == bos-free docs[i][:sequence_length - 1].
+    Refused with chat_wrap (Qwen3 markup), with a family sequence start (GLM's [gMASK] <sop> already opens every
+    doc), for a tokenizer without a BOS token (Qwen3), and for content that already starts with the BOS id."""
+    if spec.chat_wrap:
+        raise ValueError("bos and chat_wrap are mutually exclusive (chat_wrap carries Qwen3 markup)")
+    if start:
+        raise ValueError(f"bos refused: this family already prepends its own sequence start {start}")
+    tok = getattr(tokenizer, "tokenizer", tokenizer)
+    bos = getattr(tok, "bos_token_id", None)
+    if bos is None:
+        raise ValueError(f"bos=True but the tokenizer {type(tok).__name__} has no bos_token_id (e.g. Qwen3): "
+                         "leave base.bos False for this family")
+    bos = int(bos)
+    out = []
+    for i, doc in enumerate(docs):
+        if doc and int(doc[0]) == bos:
+            raise ValueError(f"bos refused: calibration doc {i} content already starts with the BOS id {bos}")
+        out.append([bos] + list(doc[: spec.sequence_length - 1]))
+    return out
 
 
 def _extra_tier(spec: CalibrationSpec, tokenizer: Any, elig: int, need: int,
