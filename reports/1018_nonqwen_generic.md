@@ -80,3 +80,26 @@ and its order are exactly the Qwen / ERNIE set (200 train + 32 selection, 40 per
 393,800 (−3.9%). Run configs: `mistral_sup1k_L31500` (rc-f6d4a0544319) and the base-only `mistral_base_nu8_L31500`.
 
 **Natives so far (QuALITY-off, n = 500):** Ministral-3-3B .696.
+
+**Natives (QuALITY-off, n = 500, 50 docs):** Ministral-3B .696 [.658, .736]; Mistral-Medium-3.5-128B .886 [.858, .912].
+Ministral-3B DevEval .280 (140 / 500), QMSum key-fact recall .454 [.413, .494].
+
+**Stage 1:** held-out NRMSE .414 (ERNIE .428). **Stage 2 (sup1k, rc-f6d4a0544319):** 55 s / step on 3 H200s (peak 72 GiB
+on the train GPU); held-out KL base (step 0) **5.55** → 5.27 / 4.27 / 2.73 at steps 5 / 10 / 15. The base KL is
+anomalous (Qwen bases .3–.4, ERNIE .53): the base map has some large systematic error that a rank-16 correction removes
+quickly.
+
+**Checked (rotary conventions):** the source-side strip uses the 3B's own rotary: its YaRN (factor 16, mscale = mscale_all_dim
+= 1) has attention_scaling 1.000 (read from the loaded model, smoke step 3); the receiver's is 1.416 and its strip divides
+by s² (strip vs k_proj 2.7e-3, round trip 8e-8). The llama-4 query scaling multiplies queries after RoPE, so the
+cached keys / values (and the captures) never see it (`kvt/mistral3.py` Ministral3Attention).
+
+**Pre-registered diagnostic readout (`tools/map_diag.py`, base map, 2 docs × 2,048-token prefix + 128 continuation
+tokens; written before it runs):**
+1. Share of the base KL from position 0 (BOS / sink): KL(all mapped) vs KL(mapped, position 0 native).
+2. Keys vs values: KL with only keys mapped vs only values mapped.
+3. Per layer: KL with only layer L mapped (10 worst), and per-layer relative error of K / V (position 0 split out).
+4. Decision rule: if position 0 carries most of the base KL (KL with position 0 native < ½ of all-mapped), the declared
+   eval-time variant **"receiver computes position 0 natively"** (`evaluate-benchmark --native-sink 1`: a 1-token
+   receiver prefill replaces the mapped K/V at position 0) is evaluated on QuALITY-off for the trained map and the base
+   map, with and without it (no refit). A refit with it only if it clearly helps and time allows.
