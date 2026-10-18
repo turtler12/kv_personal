@@ -78,10 +78,11 @@ Pushed on lily (each with CPU tests on tiny random models; GLM-5 code runs on tr
 - df25b767 kvt/glm5.py: FP8 receiver over KVT_RECEIVER_GPUS, RowCache (latent 512 + rope key 64 + indexer 128),
   chunked prefill (KVT_PREFILL_CHUNK), left-padded continuous-batching decode; kvt.arm/decode/reason dispatch.
 - e7f7e086 / 9040fa31 tools/glm5_smoke.py native.
+- sweeps/1018_glm5_sup1k.json = 1017 sup1k with base.context_len 31488 (tokenizer-forced: GLM tokens ~0.98x Qwen3; only 186 of the 240 generic-mix docs reach 32,768 GLM tokens, all reach 31,491) -> rc-0d2800dd76de; the same 232 docs, stride 16.
 - 7b5bdb90 kvt/glm5_map.py (stage 1 moments ridge, stage 2 rank-16 KL with FP8 input grads, indexer map stage 1
   only), kvt/fp8_grad.py, stage-1 [gMASK]<sop>, sweeps/1018_glm5_sup1k.json, glm5_smoke.py map.
 Fit: KVT_RECEIVER_GPUS=1,...,7 KVT_GLM5_POLICY=<turns.json> python -m kvt learn --prefill glm4.7-flash
-  --decode glm5.3 --run-config sweeps/1018_glm5_sup1k.json --device cuda:0
+  --decode glm5.3 --run-config sweeps/1018_glm5_sup1k.json --device cuda:0   (rc-0d2800dd76de)
 Mapped arm: python -m kvt.reason --bench {zebralogic,quality_d50q10_think,deveval_think} --prefill glm4.7-flash
   --decode glm5.3 --cfg rc-<hash> --examples N --batch <explicit>
 Declared deviations: indexer map not trained in stage 2; GLM-5.3 thinking-off = "<think></think>"; stage-2 turns from
