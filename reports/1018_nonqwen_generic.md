@@ -53,7 +53,21 @@ bf16 near-ties (top-2 margin ≤ .125 logit at every divergence; CPU fp32 test e
 
 Paired, document-clustered (50 docs; `tools/receiver_sweep_table.py --source ernie-0.3B`): base map − 0.3B **+.114
 [+.072, +.158]***; 21B − 0.3B +.332 [+.280, +.384]*; base map − 21B −.218 [−.264, −.170]*; **gap recovered .34 [.23,
-.46]**. So stage 1 alone already beats the source clearly. The stage-2 (sup1k) map follows.
+.46]**. So stage 1 alone already beats the source clearly.
+
+**Stage 2 (sup1k, rc-8660e1807241 unchanged; 27 s / step on one H200):** held-out KL .534 (base) → best **.1996 @ step
+365**, early stop at 385 (the Qwen fits stopped at 80–195; this one kept improving slowly). QuALITY-off, paired, 50 docs:
+
+| arm | accuracy | − 0.3B | gap recovered |
+|---|---|---|---|
+| ERNIE-0.3B native | .360 [.310, .410] | | |
+| base map (stage 1) | .474 [.428, .520] | +.114 [+.072, +.158]* | .34 [.23, .46] |
+| **sup1k map** | **.530 [.478, .582]** | **+.170 [+.118, +.222]*** | **.51 [.38, .63]** |
+| ERNIE-21B-A3B native | .692 [.642, .740] | +.332 [+.280, +.384]* | |
+
+sup1k map − base map +.056 [+.018, +.094]*; sup1k map − 21B −.162 [−.208, −.118]*. **The recipe works on ERNIE as is**:
+the map beats the source clearly and recovers half of the gap (the Qwen 1.7B → 8B / 14B / 32B maps: .38 / .39 / .35 on
+this bench).
 
 ## 2. Mistral (Ministral-3-3B → Mistral-Medium-3.5-128B)
 
