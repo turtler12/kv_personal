@@ -260,6 +260,22 @@ two arms each change one knob vs their named parent:
   with loops < 10% → ZebraLogic.
 - SPLIT-FUSE-LoRA was stopped at step 45 to give #2r the GPU. SELF-MLP-CW was close to its end and was left to finish.
 
+### 0.9 Round 8 pre-registration: TASK-SPECIFIC (written ~11:05 UTC 10-18, before any task-map readout)
+
+Generic protocol A is closed (§0.8: #2r .470). The user's goal allows task-specific maps as the fallback. Every arm here
+is labelled TASK-SPECIFIC.
+- **TASK-Z** (`file:TASKFUSE_zebralogic`):
+  - FUSION task map (dual source 8B&1.7B, identity on the own block + a rank-16 correction on the 8B ν-8 band);
+  - stage 2 on the 8B's traces of ZebraLogic task-train items (rc-ea20437a2141 = the 1013 task KVLingo config with
+    teacher 8B, ν 8; first 1,024 trace tokens; val-item trace KL early stopping);
+  - eval: ZebraLogic 200 (the fresh 274 if it wins).
+- **TASK-Z-SELF** (`file:TASKSELF_zebralogic`): the same objective / data on the 1.7B's own cache (identity base + the
+  same correction).
+  - A task LoRA-only was not built: the trace-stage trainer has no decoder-LoRA path (declared).
+- **Then the QuALITY task map** (rc-dff01c5265c8) with its SELF control, gate on QuALITY-off; then DevEval
+  (rc-c5e95dbcf8d5) if time.
+- **Success:** > native with CI excluding 0 AND > the matched control.
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).
