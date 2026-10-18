@@ -169,16 +169,25 @@ def _pool(per: list[dict]) -> dict:
 
 
 _DOC_CLUSTERS: dict = {}
+BOS_SUFFIX = "_bos"  # `kvt evaluate-benchmark --bos` rows (kvt.benchmarks.spec.with_bos): <bench>[_abcd]_bos
+
+
+def base_bench(bench: str) -> str:
+    """The benchmark a BOS-variant name was derived from (``quality_d50q10_bos`` -> ``quality_d50q10``; same rows,
+    exact ids and documents), else ``bench``."""
+    return bench[: -len(BOS_SUFFIX)] if bench.endswith(BOS_SUFFIX) else bench
+
+
 def doc_clusters(benches: list[str]) -> dict:
     """exact_id -> hash of the row's context (its document), for the long-context benchmarks
-    (letters format, 500 examples, exactly as evaluated)."""
+    (letters format, 500 examples, exactly as evaluated). A ``_bos`` name clusters as its base benchmark."""
     import hashlib
 
     from kvt.benchmarks import get_specs, load_benchmark_rows
     from kvt.benchmarks.spec import with_letter_options
 
     out = {}
-    for name in benches:
+    for name in map(base_bench, benches):
         if name not in _DOC_CLUSTERS:
             spec = with_letter_options(get_specs([name])[0])
             _DOC_CLUSTERS[name] = {r.exact_id: hashlib.sha1((r.context or r.prompt).encode()).hexdigest()[:12]
@@ -191,7 +200,9 @@ def qa_rows(who: str, a: str, b: str, bench: str, split: bool) -> dict:
     """QA rows (exact_id -> (correct, log p)) for a transfer cfg or for 'A'/'B' natives.
 
     `<cfg>@evalmatched-longhealth` (no fold) = the 2-fold patient-split union: the f1 mapper's rows on f1's
-    held-out patients plus the f2 mapper's rows on f2's held-out patients (never a mapper's own patients)."""
+    held-out patients plus the f2 mapper's rows on f2's held-out patients (never a mapper's own patients).
+    `<bench>_bos` = the BOS-variant rows (`evaluate-benchmark --bos`): cache name `<bench>_abcd_bos` (split, letters)
+    or `<bench>_bos` (short QA, option text)."""
     if "@evalmatched-longhealth" in who and "@evalmatched-longhealth_f" not in who:
         from kvt.evalmatched import longhealth_test_patients
 
@@ -207,7 +218,8 @@ def qa_rows(who: str, a: str, b: str, bench: str, split: bool) -> dict:
     from kvt import cache as C
     from kvt.registry import resolve
 
-    key = f"{bench}_abcd" if split else bench
+    base = base_bench(bench)
+    key = (f"{base}_abcd" if split else base) + (BOS_SUFFIX if base != bench else "")
     if who.startswith("A@lora:"):  # 1.7B + LoRA control scored alone (kvt/lora_native.py)
         from kvt.lora_native import lora_cache_model
 

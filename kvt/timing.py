@@ -39,7 +39,7 @@ import numpy as np
 from . import cache as cache_mod
 from . import store
 from .benchmarks import get_specs, load_benchmark_rows
-from .benchmarks.spec import with_chat_options, with_letter_options
+from .benchmarks.spec import with_bos, with_chat_options, with_letter_options
 from .calibration import CALIBRATIONS, CalibrationSpec
 from .decode import _torch, decode_boundary, empty_cuda
 from .device import cache_to_device, source_cache_rope_for_device
@@ -59,17 +59,17 @@ def _tokenizer(name: str) -> Any:
     return AutoTokenizer.from_pretrained(pin.model_id, revision=pin.revision)
 
 
-def scored_spec(benchmark: str, option_format: str) -> Any:
-    """The exact spec evaluate-benchmark scores for (benchmark, option_format)."""
+def scored_spec(benchmark: str, option_format: str, bos: bool = False) -> Any:
+    """The exact spec evaluate-benchmark scores for (benchmark, option_format, bos)."""
 
     (spec,) = get_specs([benchmark])
     if option_format == "letters":
-        return with_letter_options(spec)
-    if option_format == "chat":
-        return with_chat_options(spec)
-    if option_format != "text":
+        spec = with_letter_options(spec)
+    elif option_format == "chat":
+        spec = with_chat_options(spec)
+    elif option_format != "text":
         raise ValueError(f"unknown option_format {option_format!r}")
-    return spec
+    return with_bos(spec) if bos else spec
 
 
 def _items(spec: Any, tok: Any, *, examples: int | None, samples: int) -> list[dict[str, Any]]:
@@ -92,7 +92,7 @@ def _items(spec: Any, tok: Any, *, examples: int | None, samples: int) -> list[d
             cut = len(tail) - 1 if cut is None else cut
             items.append({"id": row.exact_id, "ids": ctx + tail, "ctx": len(ctx), "full": len(ctx) + cut})
         else:
-            ids = _encode(tok, row.prompt)
+            ids = _encode(tok, row.prompt, bos=row.bos)
             cut = _user_turn_end(tok, ids)
             items.append({"id": row.exact_id, "ids": ids, "ctx": None,
                           "full": len(ids) - 1 if cut is None else cut})
@@ -156,6 +156,7 @@ def run_timing(
     calibration: str,
     map_method: str,
     option_format: str = "text",
+    bos: bool = False,
     examples: int | None = None,
     samples: int = 12,
     warmups: int = 10,
@@ -201,7 +202,7 @@ def run_timing(
         return models
 
     for benchmark in benchmarks:
-        spec = scored_spec(benchmark, option_format)
+        spec = scored_spec(benchmark, option_format, bos)
         suite = spec.name  # cache/report under the scored variant's name (e.g. quality_abcd)
         items = _items(spec, tok, examples=examples, samples=samples)
         ph = _Phases(suite, devices, dtype, warmups, repetitions)

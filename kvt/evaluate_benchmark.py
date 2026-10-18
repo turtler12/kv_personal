@@ -25,7 +25,7 @@ from . import arm as arm_mod
 from . import cache as cache_mod
 from . import store
 from .benchmarks import get_specs, load_benchmark_rows
-from .benchmarks.spec import BenchmarkRow, with_chat_options, with_letter_options
+from .benchmarks.spec import BenchmarkRow, with_bos, with_chat_options, with_letter_options
 from .calibration import CALIBRATIONS, DEFAULT_CALIBRATION
 from .cache_adapter import create_dynamic_cache, to_legacy_cache
 from .decode import _torch, decode_boundary, empty_cuda, model_device, score_continuation
@@ -69,16 +69,37 @@ def _family_chat_ids(tokenizer: Any, fmt: Any, text: str) -> list[int] | None:
     return tokenizer.encode(user, add_special_tokens=False) + tokenizer.encode(close, add_special_tokens=False)
 
 
-def _encode(tokenizer: Any, text: str) -> list[int]:
+def _prepend_bos(tokenizer: Any, ids: list[int]) -> list[int]:
+    """[BOS] + ids for a BOS-variant row (kvt.benchmarks.spec.with_bos). Refuses a tokenizer without a BOS token
+    (Qwen3: its raw no-BOS prompt already is its natural input) and ids that already start with it."""
+    bos = getattr(tokenizer, "bos_token_id", None)
+    if bos is None:
+        raise ValueError(f"--bos: tokenizer {getattr(tokenizer, 'name_or_path', type(tokenizer).__name__)!r} has no "
+                         "bos_token_id (Qwen3 has none; evaluate it without --bos)")
+    if ids and ids[0] == bos:
+        raise ValueError(f"--bos: the ids already start with the BOS token {bos}")
+    return [int(bos), *ids]
+
+
+def _encode(tokenizer: Any, text: str, *, bos: bool = False) -> list[int]:
+    """Prompt ids of an unsplit row (every arm, incl. the bridged A->B ids); ``bos`` (the row's ``BenchmarkRow.bos``,
+    raw text only): [BOS] + the raw ids. A family with ``requires_bos`` (Mistral 3, kvt.chat.check_bos): the ids must
+    open with BOS exactly once, so only chat-format or --bos rows pass."""
+    from .chat import check_bos
+
     fmt = _chat_family(tokenizer)
     if fmt is not None:  # non-Qwen family: chat-format prompts re-wrapped (letters / text prompts carry no markup)
         ids = _family_chat_ids(tokenizer, fmt, text)
         if ids is not None:
-            return ids
+            if bos:
+                raise ValueError("--bos is for raw-text prompts, not chat-format rows")
+            return check_bos(fmt, tokenizer, ids, "evaluate-benchmark prompt")
     ids = tokenizer.encode(text, add_special_tokens=False)
     if len(ids) < 2:
         ids = tokenizer.encode("Question: " + text, add_special_tokens=False)
-    return ids
+    if bos:
+        ids = _prepend_bos(tokenizer, ids)
+    return check_bos(fmt, tokenizer, ids, "evaluate-benchmark prompt")
 
 
 # Cache-key tag for split rows: their context prefill is computed once per document and the
@@ -165,24 +186,32 @@ def _timed(clock: Any, lat: dict[str, float] | None, phase: str, fn: Any) -> Any
 def _split_tokens(tokenizer: Any, row: BenchmarkRow) -> tuple[list[int], list[int]]:
     """(context ids, tail ids) of a split row; every arm (native and transfer) tokenises the row through here, so the
     native sequence is exactly context ids + tail ids. A non-Qwen chat family (kvt.chat) re-wraps chat-format rows:
-    context = the family head + the document part, tail = [question part] + [the family's assistant header]."""
+    context = the family head + the document part, tail = [question part] + [the family's assistant header].
+    A BOS-variant row (``row.bos``, raw text only): context ids = [BOS] + the raw context ids; tail unchanged.
+    A family with ``requires_bos`` (Mistral 3, kvt.chat.check_bos): the context ids must open with BOS exactly once."""
+    from .chat import check_bos
+
     fmt = _chat_family(tokenizer)
     if fmt is not None:
         from .chat import rewrap_qwen_prompt  # strips QWEN3.head == spec.CHAT_OPEN (tests/kvt/test_chat_family.py)
 
         tail_ids = _family_chat_ids(tokenizer, fmt, row.tail)
         if tail_ids is not None:
+            if row.bos:
+                raise ValueError(f"--bos is for raw-text prompts, not chat-format rows ({row.exact_id})")
             ctx_ids = tokenizer.encode(rewrap_qwen_prompt(row.context, fmt), add_special_tokens=False)
             if not ctx_ids or not tail_ids:
                 raise ValueError(f"split row {row.exact_id} has empty context or tail after tokenization")
-            return ctx_ids, tail_ids
+            return check_bos(fmt, tokenizer, ctx_ids, f"split row {row.exact_id} context"), tail_ids
         if any(m in row.context for m in ("<|im_start|>", "<|im_end|>")):
             raise ValueError(f"{fmt.family} tokenizer: split row {row.exact_id} context carries Qwen3 chat markup")
     ctx_ids = tokenizer.encode(row.context, add_special_tokens=False)
     tail_ids = tokenizer.encode(row.tail, add_special_tokens=False)
     if not ctx_ids or not tail_ids:
         raise ValueError(f"split row {row.exact_id} has empty context or tail after tokenization")
-    return ctx_ids, tail_ids
+    if row.bos:
+        ctx_ids = _prepend_bos(tokenizer, ctx_ids)
+    return check_bos(fmt, tokenizer, ctx_ids, f"split row {row.exact_id} context"), tail_ids
 
 
 def _user_turn_end(tokenizer: Any, ids: list[int]) -> int | None:
@@ -361,7 +390,7 @@ def _native_result(
     torch = _torch()
     clock = prefixes.clock
     if row.context is None:
-        prompt = torch.tensor([_encode(tokenizer, row.prompt)], dtype=torch.long)
+        prompt = torch.tensor([_encode(tokenizer, row.prompt, bos=row.bos)], dtype=torch.long)
         res = _timed(clock, lat, "prefill", lambda: arm_mod.run_native(model, prompt))
         return _score(model, tokenizer, row, res.logits, res.cache)
     ctx_ids, tail_ids = _split_tokens(tokenizer, row)
@@ -440,6 +469,7 @@ def evaluate_benchmark(
     option_format: str = "text",
     native_sink: int = 0,
     native_window: int = 0,
+    bos: bool = False,
     calibration: str,
     key_renorm: bool = False,
     k: int | None = None,
@@ -461,7 +491,10 @@ def evaluate_benchmark(
 
     `transfer_splits` picks the A->B hand-off for split (context+tail) benchmarks: "ctx"
     (A prefills context, B runs the question) and/or "full" (A prefills everything, B decodes
-    the answer). Non-split benchmarks always run their single (full) A->B arm."""
+    the answer). Non-split benchmarks always run their single (full) A->B arm.
+
+    `bos`: the BOS variant of the (text / letters) benchmarks (`kvt.benchmarks.spec.with_bos`, cached as
+    `<name>[_abcd]_bos`): every arm prepends the tokenizer's BOS id (prompt ids, or the context ids of split rows)."""
 
     unknown = set(transfer_splits) - {"ctx", "full"}
     if unknown or not transfer_splits:
@@ -485,6 +518,8 @@ def evaluate_benchmark(
         specs = [with_letter_options(s) for s in specs]
     elif option_format == "chat":  # same rows, Qwen3 chat template, cached as <name>_chat
         specs = [with_chat_options(s) for s in specs]
+    if bos:  # same rows/text, [BOS] + ids in every arm, cached as <name>_bos (applied after the letters variant)
+        specs = [with_bos(s) for s in specs]
     rows_by_bench = {s.name: load_benchmark_rows(s, examples=examples) for s in specs}
     if shard is not None:
         rows_by_bench = {name: shard_rows(rows, *shard) for name, rows in rows_by_bench.items()}
@@ -683,7 +718,7 @@ def evaluate_benchmark(
                                 key_renorm=key_renorm, lat=lat,
                             )
                         else:
-                            ids = _encode(dtok, row.prompt)
+                            ids = _encode(dtok, row.prompt, bos=row.bos)
                             prompt = torch.tensor([ids], dtype=torch.long)
                             out = _timed(clock, lat, "A-prefill+bridge+B", lambda: arm_mod.run_bridged(
                                 pmodel, dmodel, artifact, prompt, bridge=bridge, source_rope=srope,
@@ -758,6 +793,6 @@ def evaluate_benchmark(
         "command": "evaluate-benchmark", "prefill": prefill_name,
         "decode_names": list(decode_names), "benchmarks": [s.name for s in specs],
         "examples": examples, "include_direct": include_direct,
-        "transfer_splits": list(transfer_splits), "option_format": option_format,
+        "transfer_splits": list(transfer_splits), "option_format": option_format, "bos": bos,
         "rows": report_rows,
     }

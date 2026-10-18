@@ -23,6 +23,8 @@ Families:
             Ministral-3-3B source) ``<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "none"}
             [/MODEL_SETTINGS][INST]`` (one line) ... ``[/INST]``; reasoning off, no toggle; stop at </s>. The head
             carries the bos ``<s>`` as text: encode with add_special_tokens=False (as every kvt call site does).
+            ``requires_bos``: every eval prompt must start with that BOS exactly once (check_bos; raw letters /
+            text rows only with ``evaluate-benchmark --bos``).
 
 Call sites (1018): stage-2 prompts (kvt.reasoning_corpus.selfstudy_prompt_ids: the generic-selfstudy rows' stored
 Qwen3 prefix re-wrapped, rewrap_qwen_prompt), policy turns (kvt.distill.mixed_thinking_requests: tails, stop ids; a
@@ -49,6 +51,9 @@ class ChatFormat:
     think_close: str | None = None
     user_marker: str = ""  # a token unique to the head, used to locate turn boundaries (kvt.evaluate_benchmark)
     end_of_user: str = ""  # first token of ``tail``'s end-of-user marker when it is a single special token, else ""
+    # every prompt must start with the tokenizer's BOS id, exactly once (check_bos): Mistral 3 models use position 0
+    # (<s>) as the attention sink, so a prompt without it (raw letters / text) is refused. Qwen3 / ERNIE: False.
+    requires_bos: bool = False
 
     def assistant_open(self, thinking: bool) -> str:
         """The text after the user content: tail, plus the empty think block for a thinking-off turn (if any)."""
@@ -108,6 +113,7 @@ MISTRAL3 = ChatFormat(
     supports_thinking=False,
     user_marker="[INST]",
     end_of_user="[/INST]",
+    requires_bos=True,
 )
 
 FORMATS: dict[str, ChatFormat] = {f.family: f for f in (QWEN3, ERNIE4_5, MISTRAL3)}
@@ -118,6 +124,25 @@ _MODEL_TYPES = {"qwen3": "qwen3", "qwen3_moe": "qwen3", "ernie4_5": "ernie4_5", 
 # Hub org/name prefix -> family (registry pins; no config load needed)
 _MODEL_ID_PREFIXES = (("Qwen/Qwen3", "qwen3"), ("baidu/ERNIE-4.5", "ernie4_5"), ("mistralai/Ministral-3", "mistral3"),
                       ("mistralai/Mistral-Medium-3.5", "mistral3"))
+
+
+def check_bos(fmt: ChatFormat | None, tokenizer: Any, ids: list[int], what: str = "prompt") -> list[int]:
+    """``ids`` unchanged; for a family with ``requires_bos`` (Mistral 3) raises unless ids[0] is the tokenizer's BOS
+    id and ids[1] is not (BOS exactly once). A prompt that does not open with the family's chat head (e.g. the raw
+    ``--option-format letters`` / text prompts) is refused: evaluate the Mistral pair with ``--option-format chat``."""
+    if fmt is None or not fmt.requires_bos:
+        return ids
+    tok = getattr(tokenizer, "tokenizer", tokenizer)
+    bos = getattr(tok, "bos_token_id", None)
+    if bos is None:
+        raise ValueError(f"{fmt.family} {what}: the tokenizer has no bos_token_id")
+    if not ids or ids[0] != bos:
+        raise ValueError(f"{fmt.family} {what}: the ids must start with BOS {bos} (the family's chat head); got "
+                         f"{list(ids[:4])}... -- raw letters / text prompts are not supported for {fmt.family}: use "
+                         "--option-format chat (kvt.reason: the family chat template)")
+    if len(ids) > 1 and ids[1] == bos:
+        raise ValueError(f"{fmt.family} {what}: BOS {bos} is doubled at the start of the ids")
+    return ids
 
 
 def family_of_model_id(model_id: str) -> str:

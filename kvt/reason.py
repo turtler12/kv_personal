@@ -54,7 +54,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .chat import FORMATS, QWEN3, ChatFormat, for_name, for_tokenizer
+from .chat import FORMATS, QWEN3, ChatFormat, check_bos, for_name, for_tokenizer
 
 HEAD = QWEN3.head  # Qwen3 literals, kept for importers (kvt.taskdata, ...); per-family markup: kvt.chat
 TAIL = QWEN3.tail
@@ -191,7 +191,14 @@ def build_ids(tok: Any, item: ReasonItem, *, with_context: bool = True, thinking
               chat: ChatFormat | None = None) -> tuple[list[int], int]:
     """(token ids, split) -- split = number of leading tokens that belong to the context span (A prefills them).
     Markup = ``chat`` or the tokenizer's family (:func:`chat_format`): head + context + blank line | question + the
-    assistant opening (thinking-off: + the empty think block, for a family that has the toggle)."""
+    assistant opening (thinking-off: + the empty think block, for a family that has the toggle). A family with
+    ``requires_bos`` (Mistral 3): the ids must open with BOS exactly once (kvt.chat.check_bos)."""
+    ids, split = _build_ids(tok, item, with_context=with_context, thinking=thinking, chat=chat)
+    return check_bos(chat or chat_format(tok), tok, ids, f"kvt.reason prompt {item.id}"), split
+
+
+def _build_ids(tok: Any, item: ReasonItem, *, with_context: bool, thinking: bool,
+               chat: ChatFormat | None) -> tuple[list[int], int]:
     fmt = chat or chat_format(tok)
     # no question (chat_arena: context = the whole user turn) -> the user turn VERBATIM = the exact chat template;
     # otherwise context and question are joined by a blank line

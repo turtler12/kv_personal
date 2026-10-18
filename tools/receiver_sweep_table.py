@@ -18,7 +18,9 @@ resamples; shown only when M − 1.7B's CI excludes 0), map − 1.7B and map −
 
 ``--map M=CFG`` / ``--map SRC>M=CFG`` (another source, e.g. ``4B>32B=rc-...``: gap recovered is then relative to the
 SRC native, (map − SRC) / (M − SRC), and the map is also compared with the 1.7B-source map of the same receiver) (CFG = rc-<hash>: evaluate-benchmark rows for thinking off, the kvt.reason arm A->B@CFG for thinking on /
-generation; ``M=OFFCFG|ONCFG`` when the two differ, e.g. a file: map).
+generation; ``M=OFFCFG|ONCFG`` when the two differ, e.g. a file: map). Thinking-off BOS-variant rows
+(``kvt evaluate-benchmark --bos``, Mistral 3 pair): ``--benches off/quality_d50q10_bos off/hellaswag_bos ...`` (cache
+names ``<bench>_abcd_bos`` / ``<bench>_bos``; items and document clusters of the base bench).
 """
 from __future__ import annotations
 
@@ -61,9 +63,9 @@ def bench_items(regime: str, bench: str) -> tuple[list[str] | None, dict[str, st
     import reason_ci as RC
 
     if regime == "off":
-        from kvt.analysis import doc_clusters
+        from kvt.analysis import base_bench, doc_clusters
 
-        if bench in ("hellaswag", "piqa", "arc_challenge"):
+        if base_bench(bench) in ("hellaswag", "piqa", "arc_challenge"):  # (<bench>_bos: same items as <bench>)
             return None, {}
         cl = doc_clusters([bench])
         return list(cl), cl

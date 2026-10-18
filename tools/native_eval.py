@@ -4,6 +4,9 @@ scoring and NATIVE CACHE KEYS as ``kvt evaluate-benchmark``, so a later full eva
 
     python tools/native_eval.py --models 1.7B 8B --benchmarks longbench2_28k longbench2_28k_qonly \\
         --option-format letters --examples 500
+
+``--bos`` (Mistral 3 pair): the BOS variant, cached as ``<benchmark>[_abcd]_bos`` -- the native rows of
+``kvt evaluate-benchmark --bos``.
 """
 
 from __future__ import annotations
@@ -20,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from kvt import cache as cache_mod
     from kvt.benchmarks import get_specs, load_benchmark_rows
-    from kvt.benchmarks.spec import with_letter_options
+    from kvt.benchmarks.spec import with_bos, with_letter_options
     from kvt.evaluate_benchmark import _AMORTIZED, _native_result, _PrefixCache
     from kvt.registry import load_model, resolve
 
@@ -29,11 +32,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--benchmarks", nargs="+", required=True)
     ap.add_argument("--option-format", choices=["text", "letters"], required=True)
     ap.add_argument("--examples", type=int, required=True)
+    ap.add_argument("--bos", action="store_true",
+                    help="BOS variant (same as kvt evaluate-benchmark --bos): cached as <benchmark>[_abcd]_bos")
     ap.add_argument("--device", default="cuda:0")
     a = ap.parse_args(argv)
     specs = get_specs(a.benchmarks)
     if a.option_format == "letters":
         specs = [with_letter_options(s) for s in specs]
+    if a.bos:  # after the letters variant, as evaluate-benchmark does
+        specs = [with_bos(s) for s in specs]
     rows = {s.name: load_benchmark_rows(s, examples=a.examples) for s in specs}
     for name in a.models:
         pin = resolve(name)

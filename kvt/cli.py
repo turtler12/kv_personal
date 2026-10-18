@@ -119,6 +119,10 @@ def build_parser() -> argparse.ArgumentParser:
                          help="ctx mode: B computes the first S context tokens natively (attention sink)")
     p_bench.add_argument("--native-window", type=int, default=0,
                          help="ctx mode: B natively processes the last W context tokens (earlier hand-off)")
+    p_bench.add_argument("--bos", action="store_true",
+                         help="prepend the tokenizer's BOS id to every arm's prompt ids (split rows: the context "
+                              "ids), for families whose models expect <s> at position 0 (Mistral 3); text / letters "
+                              "only (applied after the letters variant), cached as <benchmark>[_abcd]_bos")
     p_bench.add_argument("--calibration", default=None,
                          help="mapper calibration preset; non-default arms are labelled A->B...@<name>")
     p_bench.add_argument("--k", type=int, default=None,
@@ -161,6 +165,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_time.add_argument("--calibration", required=True, help="calibration preset / rc-<hash> of the timed mapper")
     p_time.add_argument("--map-method", required=True, choices=["ridge", "heterofold", "ridge_distill", "rwridge"])
     p_time.add_argument("--option-format", choices=["text", "letters", "chat"], default="text")
+    p_time.add_argument("--bos", action="store_true", help="time the BOS variant (same as evaluate-benchmark --bos)")
     p_time.add_argument("--examples", type=int, default=None, help="same as evaluate-benchmark --examples")
     p_time.add_argument("--samples", type=int, default=12, help="scored prompts timed per benchmark")
     p_time.add_argument("--warmups", type=int, default=10)
@@ -480,7 +485,7 @@ def main(argv: list[str] | None = None) -> int:
             examples=args.examples, include_direct=args.include_direct, dtype=args.dtype,
             transfer_splits=("ctx", "full") if args.transfer_split == "both" else (args.transfer_split,),
             option_format=args.option_format,
-            native_sink=args.native_sink, native_window=args.native_window,
+            native_sink=args.native_sink, native_window=args.native_window, bos=args.bos,
             calibration=args.calibration, key_renorm=args.key_renorm, k=args.k, latency=args.latency,
             map_method=args.map_method, fit_missing=args.fit_missing, mapper_file=args.mapper_file,
         )
@@ -515,7 +520,7 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 timing = run_timing(args.prefill, decode, args.benchmarks, calibration=args.calibration,
                                     map_method=args.map_method, option_format=args.option_format,
-                                    examples=args.examples, samples=args.timing_samples,
+                                    bos=args.bos, examples=args.examples, samples=args.timing_samples,
                                     dtype=args.dtype)  # split-GPU: cuda:0 (A) + cuda:1 (B)
                 _emit(timing, tables.render_timing_table(timing), as_json=args.json, command="timing")
         return 0
@@ -525,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
         for decode in args.decode:
             report = run_timing(
                 args.prefill, decode, args.benchmarks, calibration=args.calibration, map_method=args.map_method,
-                option_format=args.option_format,
+                option_format=args.option_format, bos=args.bos,
                 examples=args.examples, samples=args.samples,
                 warmups=args.warmups, repetitions=args.repetitions, source_device=args.source_device,
                 target_device=args.target_device, dtype=args.dtype,

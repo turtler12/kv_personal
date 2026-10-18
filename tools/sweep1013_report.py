@@ -96,9 +96,12 @@ def analyze_off(bench: str, pair: str, maps: list, *, n_boot: int = RC.N_BOOT, b
     reason_ci.analyze_think (regime "off"). Paired ids = A ∩ B (natives score every row first); an arm missing any of
     them is "pending (k/N)". Long QA clusters = documents (kvt.analysis.doc_clusters: hash of the row's context;
     LongHealth = the patient record); the _qonly rows share their exact ids with the full rows."""
+    from kvt.analysis import BOS_SUFFIX, base_bench
+
     S = _s1006()
     a, b = RC.split_pair(pair)
-    split = bench not in SHORT
+    base = base_bench(bench)  # <bench>_bos: the BOS-variant rows (same items / documents as <bench>)
+    split = base not in SHORT
     out: dict[str, Any] = {"bench": bench, "pair": f"{a}-{b}", "regime": "off", "status": "ok",
                            "noun": RC.cluster_noun(bench), "rows": [], "pending": [], "notes": [], "n_boot": n_boot,
                            "boot_seed": boot_seed}
@@ -106,7 +109,7 @@ def analyze_off(bench: str, pair: str, maps: list, *, n_boot: int = RC.N_BOOT, b
     for nat in natives:
         if nat == "Bq":
             if split:
-                wanted.append(("Bq", "Bq", None, "B", f"{bench}_qonly"))
+                wanted.append(("Bq", "Bq", None, "B", f"{base}_qonly" + (BOS_SUFFIX if base != bench else "")))
         else:
             wanted.append((nat, nat, None, nat, bench))
     wanted += [(m.label, m.arm, m, m.cfg, bench) for m in maps]

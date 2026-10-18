@@ -27,6 +27,9 @@ class BenchmarkRow:
     # Chat format: score by GENERATING the reply and parsing which option it picks (no prefill,
     # no assumption that the first token is the letter). See evaluate_benchmark._generate_and_parse.
     generative: bool = False
+    # Raw-text prompt with the tokenizer's BOS prepended (``with_bos``): evaluate_benchmark puts
+    # ``tokenizer.bos_token_id`` before the prompt ids (unsplit rows) or the CONTEXT ids (split rows), for every arm.
+    bos: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +75,9 @@ class BenchmarkSpec:
     n_docs: int | None = None
     questions_per_doc: int | None = None
     base: str = ""
+    # BOS variant (set via `with_bos`): same rows and text; every arm tokenises [BOS] + the raw ids. For families
+    # whose models use position 0 (<s>) as the attention sink (Mistral 3); Qwen3 has no BOS token (refused at eval).
+    bos: bool = False
 
 
 # ---- registry: benchmark modules self-register; the package auto-imports them ----
@@ -198,7 +204,7 @@ def build_row(spec: BenchmarkSpec, metadata: Mapping[str, Any], exact_id: str, t
         elif spec.lettered:
             prompt, choices = _letter_options(prompt, choices)
     return BenchmarkRow(exact_id=exact_id, prompt=prompt, choices=choices, label=label, context=context, tail=tail,
-                        generative=spec.chat)
+                        generative=spec.chat, bos=spec.bos)
 
 
 _ANSWER_CUE = "\nAnswer:"
@@ -243,6 +249,18 @@ def with_chat_options(spec: BenchmarkSpec) -> BenchmarkSpec:
     """Chat-template variant of `spec` (same rows), cached under `<name>_chat`."""
 
     return dataclasses.replace(spec, name=f"{spec.name}_chat", lettered=True, chat=True)
+
+
+def with_bos(spec: BenchmarkSpec) -> BenchmarkSpec:
+    """The BOS variant of a raw-text spec (text or letters options; apply after `with_letter_options`): same rows and
+    prompt text, every arm prepends the tokenizer's BOS id (evaluate_benchmark), cached under `<name>_bos` (e.g.
+    `quality_d50q10_abcd_bos`, `hellaswag_bos`). Chat specs carry their family's turn markup and are refused."""
+
+    if spec.chat:
+        raise ValueError(f"{spec.name}: the BOS variant is for raw-text prompts, not chat-format specs")
+    if spec.bos:
+        raise ValueError(f"{spec.name}: already a BOS variant")
+    return dataclasses.replace(spec, name=f"{spec.name}_bos", bos=True)
 
 
 def with_doc_sampling(spec: BenchmarkSpec, n_docs: int, questions_per_doc: int) -> BenchmarkSpec:

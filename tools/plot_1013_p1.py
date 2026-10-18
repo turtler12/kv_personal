@@ -252,7 +252,9 @@ def arm_items(bench: str, regime: str, pair: str, arm: str, cfg: str | None = No
     a, b = RC.split_pair(pair)
     if regime == "off":
         try:
-            rows = R._s1006().qa_rows(arm if arm in ("A", "B") else cfg, a, b, bench, bench not in R.SHORT)
+            from kvt.analysis import base_bench  # <bench>_bos: the BOS-variant rows of <bench>
+
+            rows = R._s1006().qa_rows(arm if arm in ("A", "B") else cfg, a, b, bench, base_bench(bench) not in R.SHORT)
         except Exception as e:  # noqa: BLE001
             return {"vals": {}, "error": f"{type(e).__name__}: {e}"}
         return {"vals": {i: float(v[0]) for i, v in rows.items()}}
