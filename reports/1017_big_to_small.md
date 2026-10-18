@@ -248,6 +248,18 @@ two arms each change one knob vs their named parent:
   - Evaluated under protocol B.
 - **Gates:** QuALITY-off ≥ .572, then the panel including QuALITY-think. Paired CIs vs native and vs LoRA-only.
 
+### 0.8 #2r / #Br decision rules (critic 3, `scratchpads/1018_bigsmall_critic3.md`; written ~10:30 UTC, before either readout)
+
+- **#2r QA-SPLIT-PILOT-LoRA** (QuALITY-off 500; matched control = QA-SPLIT LoRA-only, .552 transfer / .554 merged):
+  - base check: the base is the pilot's distilled map (digest 38ea841b = the pilot fit). Its step-0 held-out KL in the
+    split / QA layout is .3534, not comparable to the prompt layout's .2985;
+  - ≥ .590 with CI vs native excluding 0 → DevEval → QuALITY-think → ZebraLogic on #2r AND its LoRA-only control;
+  - .572–.589 → tie: DevEval as a damage check; if ≥ 3 h remain, 3–4× QA data for #2r + control;
+  - < .572 → protocol A closed; write the negative up cleanly.
+- **#Br PILOT-B-LoRA** (protocol B, labelled), gates in order: QuALITY-off ≥ .62 → DevEval ≥ .274 → QuALITY-think ≥ .638
+  with loops < 10% → ZebraLogic.
+- SPLIT-FUSE-LoRA was stopped at step 45 to give #2r the GPU. SELF-MLP-CW was close to its end and was left to finish.
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).
