@@ -84,3 +84,24 @@ only the pair changes (`--prefill ernie-0.3B --decode ernie-21B`).
   nonqwen1018/. ERNIE DevEval .072 / map .208 / .320 (gap rec .55); ERNIE QMSum .212 / .220 / .419 (tie). Mistral DevEval
   .280 / map .384 / 128B .494 (gap rec .49). Workers stopped (STOP files); pod idle; /dev/shm left as is (Mistral
   128B weights + ERNIE/Mistral stage-1 captures).
+
+## 2026-10-18 evening: NEW POD (Mistral format fix + full evals for the plot)
+`ssh -o ConnectTimeout=15 root@212.247.220.199 -p 18380 -i ~/.ssh/id_ed25519` (4×H200, 352 GB /dev/shm, 300 GB disk).
+Local helper `.rs1018/pod.sh` now points here; new pod scripts mirrored in `.rs1018/p2/` (untracked).
+- Code /opt/kv_cache (lily), venv /opt/kv-venv (uv sync, PyPI OK on this pod). Env: `source /root/rs/rs_env.sh`
+  (= /workspace/kvenv-gpu.sh + LOCAL roots under /root/m18: mappers, runconfigs, cache, reason, runs, plots, q, logs;
+  HF_HOME=/root/hf (datasets + kvt-raw copied once), HF_HUB_CACHE=/dev/shm/hf-hub, KVT_DEVEVAL_SCORER_VERSION v2-clean).
+- Weights at the registry pins in /dev/shm/hf-hub (`/root/rs/dl_mistral.sh`, 2 streams): 3B b6d637be, 128B 22b2b868 (FP8, 133 GB).
+- Restored (`/root/rs/restore.sh`, one serial reader): nonqwen1018/{runconfigs,cache,reason} + the Mistral mapper pair.
+  sup1k map = mapper-k8-l0.01-s16-std0-c08951762ba6-ridge_distill (rc-f6d4a0544319, digest 9898681…, sha 4283aee6…);
+  base-only = 3b1546d5a7a4.
+- User decisions: map the ENTIRE cache (no native sink / layers), no retrain, the one map = sup1k unchanged; thinking-off
+  groups = raw letters / option text + `<s>` (`--bos`, commit 110a3bf3); kvt.reason benches = chat format + `<s>`;
+  ZebraLogic = `zebralogic_cot` (6779f7b). Guard: mistral3 prompts must start with `<s>` once.
+- Screen QuALITY _bos n200: 3B .710, map .670, 128B .870; map − 3B −.040 [−.115, +.035] tie.
+- Queues (`/root/rs/worker.sh <Q> <DEVS>`, `/root/m18/q/<Q>.txt`, logs /root/m18/logs/<name>.log, STOP: touch
+  /root/m18/q/STOP_<Q>): `big` on GPUs 0,1,2 (128B native B + map; QMSum → off_longqa → MATH → BCB → off_short → 5 think →
+  zebralogic_cot); `g3` on GPU 3 (3B arm A of the reason benches). Kill a job: `bash /root/rs/killjob.sh <substr>...`
+  (kvt.reason resumes finished rows).
+- Table: `tools/receiver_sweep_table.py --source ministral-3B --models ministral-3B mistral-128B --map
+  mistral-128B=rc-f6d4a0544319 --benches off/quality_d50q10_bos ...` (CUDA_VISIBLE_DEVICES=).
