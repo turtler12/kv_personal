@@ -77,3 +77,49 @@ the dominance failure is purely accuracy-side, now by a wider margin).
 (9 cells), sweep-1018_g2n8_14b_r64_xl.json, fit-14b-1018_g2n8_14b_r64_xl.log.
 Mapper: nipun `~/kvt/mappers/q25-14B-to-q25-72B/mapper-k8-l0.01-s16-std0-06e22378e47a-ridge_distill.safetensors`
 (digest `80076cce625d`). Logs: nipun `~/r5logs/`.
+
+## Confound verification (2026-10-18, post-harvest; worker on nipun)
+
+The harvester exited before the coordinator's confound checks ran. All four were executed
+after the fact; **all pass — the −.187 point STANDS** (no digest mixup, no eval-path drift,
+checkpoint fold correct).
+
+1. **Eval-row digest — PASS.** Committed raws only carry rc hashes, so verification went to
+   the per-example transfer cache (`~/kvt/cache/transfer/q25-14B-to-q25-72B/`, keyed by
+   `components.mapper_digest`) plus `store.find`: calib `06e22378e47a` (XL) → digest
+   `80076cce625d` and calib `a13db8cba6d5` (round-4 r64) → `e277c0ff6cfb` (NOT the rank16
+   `c186ff46e96b`; the round-4 addendum confirms `e277c0ff6cfb` is the r64 digest). Every
+   XL cell (`@rc-1c4d405aa8bf`) resolves to `80076cce625d` and every cached-row recount
+   reproduces the table EXACTLY per digest: XL m1024+sink1 Q .5867/C .5200/LH .5000/
+   bamboo .7738; XL m0+sink1 .6400/.5467/.6267/.7619; r64 (`e277c0ff6cfb`) .7600/.7200/
+   .7333/.8214 and m0+sink1 .7400/.6533/.7533/.8214. No row with a wrong digest exists.
+   Committed raws are byte-identical (sha256) to the chain outputs in nipun
+   `~/r5logs/eval-14b-xl/`. Selection file `selection-…06e22378e47a-ridge_distill.json`
+   pins `selected_digest` 80076cce625d… at the exact mapper path in this report.
+2. **Post-chain gate — PASS.** Round-4 r64 gate row (CNLI m1024+sink1, n=150,
+   `sweeps/1018_g2n8_14b_r64.json`) rerun 09:22Z under a FRESH cache root
+   (`~/kvt/cache_verify1018`, true recompute: both models loaded, 450 new per-example rows,
+   all digest `e277c0ff6cfb`): **.720** (108/150), A→A .68, B→B .7667 — identical to the
+   pre-fit gate and round 4. The eval path did not drift across the 5h34m chain.
+   Raw: `raw/14b/postchain-gate-r64-cnli-m1024sink1.json`.
+3. **Train-vs-heldout KL — PASS with a caveat.** `kvt.distill` logs NO train-side loss
+   (held-out final-logit KL only, every 5 steps), so a literal train/heldout divergence
+   check is not possible from the fit log. The full ES curves (safetensors metadata
+   `distill_es_curve`) show no overfit signature in the observable window: XL descends
+   1.4469 → .1254@100 then oscillates (.1389/.1529/.1493/.1299 at 105–120) — a plateau
+   with eval noise, not a train-down/heldout-up divergence; round-4 r64 is the same shape
+   (1.4206 → .1236@75, then .1254–.1272). Capacity-overfit-to-corpus in the strict sense
+   is therefore NOT demonstrable from these logs; what IS established is that held-out
+   selfstudy KL (.1254 vs .1236, statistically a tie) fails to detect a −.19 eval
+   regression — reinforcing verdict point 2 (heldout-KL/eval decoupling) rather than a
+   train-side overfit mechanism. If the mechanism line is wanted, a refit logging train
+   KL (or an eval of the step-50/75 checkpoint) is the follow-up.
+4. **Checkpoint sanity — PASS.** Mapper metadata: `distill_es_best_step` 100,
+   `distill_best_step` 99 (0-indexed internal), `distill_es_stop_step` 120,
+   `distill_es_stopped_early` true, best KL .1254 = the curve's minimum at step 100.
+   The folded weights are the step-100 best state.
+
+Conclusion: the −.187 is a real effect of the one-knob XL data change, not an artifact.
+No rerun of the champion cell needed. Mechanism wording in the verdict should prefer
+"distribution shift at early stop + heldout-KL blindness" over "capacity overfit"
+(train-side evidence unavailable).
