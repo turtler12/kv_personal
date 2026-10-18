@@ -2,6 +2,18 @@
 
 *2026-10-18, in progress.* Live state / resume commands: `scratchpads/1018_nonqwen_state.md`.
 
+**Headline (2026-10-18 ~15:05 UTC).**
+- **ERNIE-4.5 0.3B → 21B-A3B (MoE): the canonical recipe works as is.** QuALITY-off: map .530 vs 0.3B .360, **+.170
+  [+.118, +.222]***, gap recovered **.51 [.38, .63]** (Qwen 1.7B → 8B / 14B / 32B: .38 / .39 / .35); stage 2 adds +.056*
+  over the stage-1 base. Prefill 9.5× faster at 8k (eager-MoE receiver; ~7× by active parameters).
+- **Ministral-3-3B → Mistral-Medium-3.5-128B (dense, 3 GPUs): works on chat-format generation, fails on raw letters.**
+  DevEval map .384 vs 3B .280, **+.104 [+.063, +.144]***; chat-format QuALITY a tie (−.020); canonical letters QuALITY
+  at chance (.254; .638 with the receiver computing position 0, still −.058* below the 3B). Diagnosis: the 128B's
+  first-token sink K / V and its layer-2–5 keys are not linearly predictable from the 3B; letters prompts have no BOS,
+  so position 0 is a mapped content token the receiver uses as its sink. Prefill 12.8–14.8× faster (1 GPU vs 3).
+- Code: `kvt/arch.py`, `kvt/chat.py`, `kvt/mistral3.py`, KV-head mismatch, multi-GPU receiver; Qwen3 ids / keys /
+  numerics unchanged (CPU tests).
+
 **Re-plan (user, 2026-10-18 ~06:20 UTC: "no niche models").**
 - **Primary:** `mistralai/Ministral-3-3B-Instruct-2512-BF16` → `mistralai/Mistral-Medium-3.5-128B` (dense, 8 KV × 128 both,
   full attention, shared tokenizer; YaRN differs: source factor 16 / orig 16,384 + llama-4 query scaling β .1, receiver
