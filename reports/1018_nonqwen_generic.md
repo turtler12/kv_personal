@@ -234,7 +234,11 @@ dropped it, so position 0 was a mapped content token (→ chance, §2.1).
 - kvt.reason generation / "reasoning on" benches: the family chat template (`<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT]
   [MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]…[/INST]`), as the Qwen kvt.reason benches used
   the Qwen chat template; the 3B has no thinking toggle, so "reasoning on" = the bench's own think-then-answer
-  instruction under the same template for every arm (ZebraLogic has no such instruction: answer-only, declared);
+  instruction under the same template for every arm, i.e. a visible chain of thought (no thinking toggle in the 3B).
+  ZebraLogic's prompt has no such wording (answer-only would sit near the floor for every arm), so it runs as
+  `zebralogic_cot` (commit 6779f7b): the same items / ids / gold / order, the answer line replaced by the think benches'
+  instruction ("Think it through, then answer with the letter of the correct option, in the form "Answer: X"."), same
+  budget (4,096 + 8,192) — the Mistral protocol for reasoning benches;
 - guard: `ChatFormat.requires_bos` (mistral3 only) — every encoded Mistral prompt on every eval path (evaluate-benchmark
   natives / bridged ids / ctx split, native_eval, timing, kvt.reason `build_ids`) must start with `<s>` exactly once,
   else the run is refused (`tests/kvt/test_bos_variant.py`, 20 tests, real Mistral + Qwen tokenizers);
