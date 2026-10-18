@@ -116,7 +116,7 @@ CORPORA = {
     # pre-generated q25-72B responses (salt "selfstudy-q25-long-v1"). Revs pinned by W-7B6 from the build output;
     # loading before then fails loudly on the sha256 check.
     "generic-selfstudy-long": {"repo": "kvt.generic_data",
-                               "rev": "",
+                               "rev": "0834a253d0def0c0e9b79f88cfda13d3ab00fab3704f0699bfcc585a8822b561",
                                "files": (), "format": "selfstudy",
                                "sampling": "local"},
     "generic-selfstudy-q25-long": {"repo": "kvt.generic_data",
