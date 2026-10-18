@@ -1,0 +1,28 @@
+{
+  "claim": "learned.context_len 12288 -> 24576 is a NO-OP for the XL corpus: it is only a doc-length cap (distill_seq_len -> distill_docs max_len), and every XL doc is already under the 12,288 cap",
+  "corpus_analysis": {
+    "corpus": "reasoning:generic-selfstudy-q25-xl (rev 9052ec40)",
+    "generation_prompt_cap": "MAX_PROMPT = 8192 (kvt/generic_data.py:103), context chunk cap 7500",
+    "doc_set_digest_12k_vs_24k": "IDENTICAL (sha256 over train+heldout docs+conts of 1018_g2n8_7b_xl.json vs 1018_g2n8_7b_xl_ctx24k.json): eccbfba26292aa86",
+    "n_train": 5120,
+    "n_heldout": 400,
+    "max_doc_tokens": 9578,
+    "cap_12k": 12288,
+    "cap_24k": 24576
+  },
+  "empirical_closure": {
+    "setup": "8+2 docs, 4 steps, seed 0, staged 5-GPU layout (KVT_SHARD q25-72B=cuda:0,1,2,3, train cuda:4), KVT_STAGE1_MOMENTS=force (stage-1 base cache HIT d00d0fd229ae7680 in all fits)",
+    "fit_12k": {"rc": "2bae5b784a84", "calib": "9158a78ef50b", "docs_tokens": "379-7938", "supervised": 6007, "heldout_kl_step3": 1.4691, "digest": "f63d8b9f67e8"},
+    "fit_24k": {"rc": "409377b88f09", "calib": "c56d2a036cd8", "docs_tokens": "379-7938", "supervised": 6007, "heldout_kl_step3": 1.4679, "digest": "56b1ac99e5f0"},
+    "fit_12k_rerun_control": {"calib": "085f20e060da", "heldout_kl_step3": 1.4531, "digest": "ca45e1323c67"},
+    "tensor_comparison": {
+      "12k_vs_24k": {"tensors": 3840, "differing": 1280, "max_abs_diff": 0.00023832212900742888},
+      "12k_vs_12k_rerun": {"tensors": 3840, "differing": 1280, "max_abs_diff": 0.00030573061667382717}
+    },
+    "conclusion": "the 12k-vs-24k difference (2.4e-4) is SMALLER than same-config rerun nondeterminism (3.1e-4): the context knob has zero effect beyond GPU numeric noise"
+  },
+  "memory_note": "ctx24k smoke on the staged 5-GPU layout ran clean: train-dev peak alloc 21.7 GiB (no doc exceeds 9.6k tokens, so the 72.2 GiB ctx24k projection never materializes with this corpus)",
+  "host": "deepseek",
+  "checkout": "~/kv_r4data @ adefaace",
+  "date": "2026-10-18"
+}

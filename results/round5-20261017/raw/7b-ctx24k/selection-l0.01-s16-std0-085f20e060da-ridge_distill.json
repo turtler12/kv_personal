@@ -1,0 +1,9 @@
+{
+ "selection_rule": "ridge_distill: relative-depth source-layer assignment (nu=8), then KV-Lingo logit-KL self-distillation",
+ "calibration": "085f20e060da",
+ "selected_k": 8,
+ "selected_path": "/home/ubuntu/kvt/mappers/q25-7B-to-q25-72B/mapper-k8-l0.01-s16-std0-085f20e060da-ridge_distill.safetensors",
+ "selected_digest": "ca45e1323c67e0f63644edc9e1101743a5c9cbe0f12c9c22839e719ec53d9bec",
+ "distilled": true,
+ "distill_improved_over_ridge": true
+}

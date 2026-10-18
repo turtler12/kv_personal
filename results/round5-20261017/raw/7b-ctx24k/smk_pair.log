@@ -1,0 +1,27 @@
+=== FIT /tmp/smk12.json ===
+run config rc-2bae5b784a84: kvlingo · domain:generic-mix n200+32 L32768 s16 scan240 · base nu8 uncentered · distill n8+2 L12288 steps4 (4.0 passes/doc) rank16 cont2048:natural data:generic-selfstudy-q25-xl loss:kl1 lr:constant docs:overlap-base · stop:early(p4,every5) · seed0
+learn q25-7B->q25-72B: ridge_distill base from cache d00d0fd229ae7680 (held-out NRMSE=0.3668)
+distill q25-7B->q25-72B: data reasoning:generic-selfstudy-q25-xl layout prompt continuation natural 2048: 8+2 docs, tokens 379-7938, supervised 6007 tokens
+distill q25-7B->q25-72B: adapter=linear trainable params 13,107,200 (0.05 GiB fp32; + grads 0.05 GiB + optimizer state 0.10 GiB)
+teachercache: hit q25-72B 1 docs cont 782 -> /dev/shm/kvt-teacher/ecc18f4469654b4f4794.pt
+teachercache: hit q25-72B 1 docs cont 89 -> /dev/shm/kvt-teacher/6de60beb6b1db97c5858.pt
+distill q25-7B->q25-72B: base (step -1) heldout KL=6.6473 (rank=16, docs=8, cont=2048, steps=4)
+distill q25-7B->q25-72B: step 4/4 lr=3.00e-04 best heldout KL=1.4691 @ step 3 gpu_peak alloc=21.7GiB reserved=22.0GiB 12.7s/step
+learn q25-7B->q25-72B: ridge_distill nu=8 DISTILLED -> digest f63d8b9f67e8
+q25-7B -> q25-72B: k=8 /home/ubuntu/kvt/mappers/q25-7B-to-q25-72B/mapper-k8-l0.01-s16-std0-9158a78ef50b-ridge_distill.safetensors
+
+wrote /home/ubuntu/kvt/runs/20261018T050443Z-learn/result.json
+=== FIT /tmp/smk24.json ===
+run config rc-409377b88f09: kvlingo · domain:generic-mix n200+32 L32768 s16 scan240 · base nu8 uncentered · distill n8+2 L24576 steps4 (4.0 passes/doc) rank16 cont2048:natural data:generic-selfstudy-q25-xl loss:kl1 lr:constant docs:overlap-base · stop:early(p4,every5) · seed0
+learn q25-7B->q25-72B: ridge_distill base from cache d00d0fd229ae7680 (held-out NRMSE=0.3668)
+distill q25-7B->q25-72B: data reasoning:generic-selfstudy-q25-xl layout prompt continuation natural 2048: 8+2 docs, tokens 379-7938, supervised 6007 tokens
+distill q25-7B->q25-72B: adapter=linear trainable params 13,107,200 (0.05 GiB fp32; + grads 0.05 GiB + optimizer state 0.10 GiB)
+teachercache: hit q25-72B 1 docs cont 782 -> /dev/shm/kvt-teacher/ecc18f4469654b4f4794.pt
+teachercache: hit q25-72B 1 docs cont 89 -> /dev/shm/kvt-teacher/6de60beb6b1db97c5858.pt
+distill q25-7B->q25-72B: base (step -1) heldout KL=6.6473 (rank=16, docs=8, cont=2048, steps=4)
+distill q25-7B->q25-72B: step 4/4 lr=3.00e-04 best heldout KL=1.4679 @ step 3 gpu_peak alloc=21.7GiB reserved=22.0GiB 12.9s/step
+learn q25-7B->q25-72B: ridge_distill nu=8 DISTILLED -> digest 56b1ac99e5f0
+q25-7B -> q25-72B: k=8 /home/ubuntu/kvt/mappers/q25-7B-to-q25-72B/mapper-k8-l0.01-s16-std0-c56d2a036cd8-ridge_distill.safetensors
+
+wrote /home/ubuntu/kvt/runs/20261018T050656Z-learn/result.json
+=== DONE ===
