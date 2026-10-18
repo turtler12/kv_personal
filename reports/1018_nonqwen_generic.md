@@ -69,6 +69,18 @@ sup1k map − base map +.056 [+.018, +.094]*; sup1k map − 21B −.162 [−.208
 the map beats the source clearly and recovers half of the gap (the Qwen 1.7B → 8B / 14B / 32B maps: .38 / .39 / .35 on
 this bench).
 
+**Stage-1 held-out R² (8 selection docs, `tools/stage1_r2.py`):** mean K .709, V .517 (last layers V ≈ .33–.37).
+
+**Prefill cost (`tools/receiver_maptime.py`, H200, fused apply, synthetic ids, median of 10):** map 0.059B params.
+
+| tokens | 0.3B prefill | map apply | 21B-A3B prefill | speedup |
+|---|---|---|---|---|
+| 1k | 10.4 ms | 1.5 ms | 313.6 ms | 26.3× |
+| 8k | 4.7 ms / 1k | 1.0 ms / 1k | 54.8 ms / 1k | 9.5× |
+
+Caveat: the receiver runs transformers' eager MoE (a Python loop over experts), which is far from an optimised MoE
+kernel; by active parameters (0.36B + 0.06B vs ~3B) the saving is ~7×.
+
 ## 2. Mistral (Ministral-3-3B → Mistral-Medium-3.5-128B)
 
 **Code path** (`kvt/mistral3.py`): transformers 4.57 has no `ministral3`; it is Mistral + a llama-4 query scale after RoPE
