@@ -71,7 +71,16 @@ def _family_chat_ids(tokenizer: Any, fmt: Any, text: str) -> list[int] | None:
 
 def _prepend_bos(tokenizer: Any, ids: list[int]) -> list[int]:
     """[BOS] + ids for a BOS-variant row (kvt.benchmarks.spec.with_bos). Refuses a tokenizer without a BOS token
-    (Qwen3: its raw no-BOS prompt already is its natural input) and ids that already start with it."""
+    (Qwen3: its raw no-BOS prompt already is its natural input) and ids that already start with it. A family with a
+    multi-token sequence start (GLM: [gMASK] <sop>, kvt.chat.start_ids) gets that start instead."""
+    fmt = _chat_family(tokenizer)
+    if fmt is not None and fmt.start_tokens:
+        from .chat import start_ids
+
+        pre = start_ids(fmt, tokenizer)
+        if [int(i) for i in ids[:len(pre)]] == pre:
+            raise ValueError(f"--bos: the ids already start with the sequence start {pre}")
+        return [*pre, *ids]
     bos = getattr(tokenizer, "bos_token_id", None)
     if bos is None:
         raise ValueError(f"--bos: tokenizer {getattr(tokenizer, 'name_or_path', type(tokenizer).__name__)!r} has no "
@@ -243,7 +252,7 @@ def _decode_tail(model: Any, tail_ids: list[int], prefix_cache: tuple) -> tuple[
     torch = _torch()
     tail = torch.tensor([tail_ids], device=model_device(model), dtype=torch.long)
     out = decode_boundary(model, tail, prefix_cache)
-    cache = tuple((k.detach(), v.detach()) for k, v in to_legacy_cache(out.past_key_values))
+    cache = arm_mod._detached_legacy(out.past_key_values)  # (a GLM-5 RowCache keeps its indexer keys)
     return out.logits[:, -1, :].detach(), cache
 
 
@@ -326,6 +335,10 @@ def _generate_and_parse(model: Any, tokenizer: Any, row: BenchmarkRow, logits: A
     of turn or as soon as an explicit answer appears. Parse failure counts as incorrect."""
 
     torch = _torch()
+    from .glm5 import RowCache
+
+    if isinstance(cache, RowCache):
+        raise NotImplementedError("chat-format (generative) rows on a GLM-5 model: use --option-format letters --bos")
     letters = "".join(row.choices)
     options = [t for _, t in re.findall(r"\n([A-J])\. (.*)", row.prompt)][-len(letters):]
     stop = {tokenizer.eos_token_id}

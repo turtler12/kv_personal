@@ -56,6 +56,10 @@ class AttentionCapture:
 
 
 def _detached_legacy(cache: Any) -> tuple:
+    from .glm5 import RowCache
+
+    if isinstance(cache, RowCache):  # GLM-5 pair: keep the indexer keys (kvt/glm5.py)
+        return cache.detach()
     return tuple((key.detach(), value.detach()) for key, value in to_legacy_cache(cache))
 
 
@@ -63,6 +67,13 @@ def run_native(model: Any, prompt_tokens: Any, *, capture_attention: bool = Fals
     """Native arm (prefill == decode == model): full prefill of the prompt."""
 
     torch = _torch()
+    from .glm5 import is_glm5_model
+
+    if is_glm5_model(model) and not capture_attention:  # chunked prefill, RowCache (kvt/glm5.py)
+        from .glm5 import prefill
+
+        logits, cache = prefill(model, prompt_tokens)
+        return BoundaryResult(logits=logits, cache=cache, attentions=None)
     tokens = prompt_tokens.to(model_device(model))
     if capture_attention:
         with AttentionCapture(model) as captured, torch.inference_mode():
@@ -176,6 +187,12 @@ def native_prefix_cache(model: Any, prefix_tokens: Any) -> tuple:
     """A model's own legacy cache of ``prefix_tokens`` [1, L] (no logits needed: keep one row)."""
 
     torch = _torch()
+    from .glm5 import is_glm5_model
+
+    if is_glm5_model(model):  # chunked prefill, RowCache (kvt/glm5.py)
+        from .glm5 import prefill
+
+        return prefill(model, prefix_tokens)[1]
     with torch.inference_mode():
         output = model(input_ids=prefix_tokens.to(model_device(model)), use_cache=True, logits_to_keep=1)
     return _detached_legacy(output.past_key_values)

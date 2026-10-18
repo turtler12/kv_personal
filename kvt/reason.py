@@ -396,6 +396,13 @@ def generate(model: Any, jobs: Any, *, slots: int, cache_len: int, stop_ids: set
     (_pick moves the row uniforms there). Decoded EAGERLY (no CUDA graph across devices), with a printed note."""
     import gc
 
+    from .glm5 import is_glm5_model
+
+    if is_glm5_model(model):  # GLM-5 pair (compressed MLA + DSA indexer cache): its own left-padded batching
+        from .glm5 import generate as glm5_generate
+
+        return glm5_generate(model, jobs, slots=slots, stop_ids=stop_ids, on_done=on_done, greedy=greedy,
+                             sampling=sampling, label=label, stop_loops=stop_loops)
     import torch
     from transformers import StaticCache
 
@@ -550,7 +557,12 @@ MODEL_BYTES.update({"ministral-3B": 7.7e9, "mistral-128B": 250e9})
 KV_BYTES_PER_TOKEN.update({"ministral-3B": 106496, "mistral-128B": 360448})
 # GPUs a model's layers are split over (accelerate device_map); absent = 1. Static so auto_batch (and a native arm's
 # key) never depend on the machine; KVT_MODEL_GPUS="mistral-128B=4" overrides (and the key records it).
-MODEL_GPUS = {"mistral-128B": 3}
+MODEL_GPUS = {"mistral-128B": 3, "glm5.3": 8}
+# GLM-5 pair (1018): GLM-4.7-Flash bf16 (31.2e9 params); GLM-5.3 as stored (FP8: 751e9 x 1 B + 2e9 BF16 x 2 B). KV =
+# the compressed MLA cache, 2 B x layers x (512 + 64), + GLM-5.3's indexer keys (128 x 2 B on its full layers). NOT
+# counted: the per-layer decode transient (expand_kv: [batch, 64 heads, T, 256 + 256] bf16) -- pass --batch explicitly.
+MODEL_BYTES.update({"glm4.7-flash": 62.4e9, "glm5.3": 755e9})
+KV_BYTES_PER_TOKEN.update({"glm4.7-flash": 47 * 576 * 2, "glm5.3": 78 * 576 * 2 + 21 * 128 * 2})
 AUTO_BATCH_MAX = 32
 
 
@@ -718,7 +730,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         max_new: int | None, seed: int, device: str = "cuda:0", dtype: str = "bfloat16",
         show: int = 2, compiled: bool = True, key_renorm: bool = False, retry_oob_from: int | None = None,
         alloc_new: int | None = None, gpu_gb: float | None = None,
-        on_batch: Callable[[], None] | None = None, models_cache: dict | None = None) -> dict[str, float]:
+        on_batch: Callable[[], None] | None = None, models_cache: dict | None = None,
+        native_chat: str | None = None) -> dict[str, float]:
     """Generate every arm on the first ``examples`` items: only items WITHOUT a row in the arm's result file are
     generated and appended (existing rows are never rewritten). ``batch`` = the number of slots of :func:`generate`
     (``"auto"``: :func:`auto_batch` from the benchmark's FULL item set). ``retry_oob_from=N``: first the items still
@@ -791,6 +804,14 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             chat = run_chat([prefill, decode], [tok_only, src_tok])
         else:
             chat = run_chat([gen_name], [tok_only])
+        run_fmt = chat  # the run's (receiver) markup; a native arm may be served its model's own template instead
+        if native_chat and native:  # e.g. GLM-4.7-Flash natives in its own template (kvt.chat.NATIVE_OVERRIDES)
+            from .chat import NATIVE_OVERRIDES
+
+            if native_chat not in NATIVE_OVERRIDES.get(chat.family, ()):
+                raise SystemExit(f"--native-chat {native_chat}: not an override of the {chat.family} format "
+                                 f"(allowed: {NATIVE_OVERRIDES.get(chat.family, ())})")
+            chat = FORMATS[native_chat]
         settings = {"bench": bench_name, "arm": arm, "version": REASON_VERSION, "sampling": SAMPLING, "seed": seed,
                     "max_new": max_new}
         if chat is not QWEN3:  # non-Qwen family (1018): its own key; Qwen3 keys unchanged
@@ -905,7 +926,7 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             if placed != gen_gpus:  # the key / batch assume model_gpus(gen_name) GPUs
                 raise SystemExit(f"{gen_name}: layers on {placed} devices, but model_gpus = {gen_gpus} "
                                  f"(set KVT_MODEL_GPUS or fix the device_map)")
-            if run_chat([gen_name], [tok]) is not chat:
+            if run_chat([gen_name], [tok]) is not run_fmt:
                 raise SystemExit(f"{gen_name}: loaded tokenizer is not the {chat.family} format of this run")
             stop = chat.stop_ids(tok)  # Qwen3: {<|im_end|>, <|endoftext|>} (its eos is <|im_end|>)
             prepared = _by_document([(it, *((lambda ids_, sp_: (ids_, len(ids_) - 1 if full_split else sp_))(
@@ -1022,6 +1043,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--no-compile", action="store_true", help="eager per-token forward (no CUDA graphs)")
     ap.add_argument("--key-renorm", action="store_true", help="transfer arms: re-impose B's k_norm invariant (arm.renorm_keys)")
+    ap.add_argument("--native-chat", default=None,
+                    help="native arms in their model's OWN chat template (kvt.chat.NATIVE_OVERRIDES, e.g. glm4_flash "
+                         "for GLM-4.7-Flash natives of the GLM-5 pair); own result key")
     a = ap.parse_args(argv)
     arms = a.arms + [f"A->B@{c}" for c in a.cfg]
     batch = a.batch if a.batch == "auto" else int(a.batch)
@@ -1030,7 +1054,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(mod.run(a.bench, a.prefill, a.decode, arms, examples=a.examples, batch=batch,
                                  max_new=a.max_new, seed=seed, device=a.device, compiled=not a.no_compile,
                                  key_renorm=a.key_renorm, retry_oob_from=a.retry_oob_from, alloc_new=a.alloc_new,
-                                 gpu_gb=a.gpu_gb, models_cache=cache)), flush=True)
+                                 gpu_gb=a.gpu_gb, models_cache=cache, native_chat=a.native_chat)), flush=True)
     return 0
 
 

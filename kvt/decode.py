@@ -61,6 +61,12 @@ def decode_boundary(model: Any, boundary: Any, legacy_cache: Any) -> Any:
     """
 
     torch = _torch()
+    from .glm5 import RowCache
+
+    if isinstance(legacy_cache, RowCache):  # GLM-5 pair: compressed MLA + indexer cache (kvt/glm5.py), chunked
+        from .glm5 import forward_on_cache
+
+        return forward_on_cache(model, boundary, legacy_cache)
     owned = isinstance(legacy_cache, list)
     legacy = to_legacy_cache(legacy_cache)
     prefix_length = int(legacy[0][0].shape[2])
@@ -109,6 +115,11 @@ def score_continuation(
     token_count = 1
     if continuation.shape[1] == 1:
         return float(total_nll.item())
+    from .glm5 import RowCache
+
+    if isinstance(boundary_cache, RowCache):
+        raise NotImplementedError("multi-token continuations on a GLM-5 RowCache: score single-token letters "
+                                  "(--option-format letters --bos)")
     # create_dynamic_cache already copies (DynamicCache concatenates into new tensors and
     # never writes into the source), so the boundary cache stays intact for the next choice
     # without an extra clone -- which on a 15k-token prefix cost another ~2 GB.
