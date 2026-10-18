@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from .cache_adapter import to_legacy_cache
-from .decode import _torch, decode_boundary, model_device
+from .decode import _torch, decode_boundary, layer_devices, model_device
 from .device import cache_to_device, source_cache_rope_for_device
 from .map_fused import map_cache
 from .mapper import nearest_layer_copy
@@ -124,6 +124,10 @@ def bridge_cache(
             out = renorm_keys(decode_model, [(l.keys, l.values) for l in mapped], positions, target_rope)
         else:
             out = tuple((layer.keys, layer.values) for layer in mapped)
+        devs = layer_devices(decode_model)
+        if len(set(devs)) > 1 and len(devs) == len(out):  # multi-GPU receiver: layer i's K/V on layer i's device
+            return tuple((k.to(device=d, dtype=out_dtype), v.to(device=d, dtype=out_dtype))
+                         for (k, v), d in zip(out, devs))
         return tuple((k.to(out_dtype), v.to(out_dtype)) for k, v in out)
     if bridge == "direct":
         copied = nearest_layer_copy(source, decode_model.config.num_hidden_layers)

@@ -63,7 +63,21 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
         "baidu/ERNIE-4.5-21B-A3B-PT", "87db95487941cb39592ee0abca3b9155a6d19c5c",
         expected_layers=28, expected_kv_heads=4, expected_head_dim=128, expected_rope_theta=500_000.0,
     ),
+    # 1018 Mistral pair (Mistral3ForConditionalGeneration checkpoints; kvt/mistral3.py loads the TEXT model on
+    # transformers 4.57 as "ministral3" = Mistral + Llama-4 query scaling, half-split RoPE with yarn). Source 26 layers
+    # x 8 KV heads; receiver 88 layers x 8 KV heads, FP8 weights dequantized to bf16, spread over the visible GPUs
+    # (KVT_RECEIVER_GPUS). Both use the 128B's tokenizer.json (kvt.mistral3.load_tokenizer).
+    "ministral-3B": PinnedCheckpoint(
+        "mistralai/Ministral-3-3B-Instruct-2512-BF16", "b6d637bef2393152b3da2b2fde72eecdee30557e",
+        expected_layers=26, expected_kv_heads=8, expected_head_dim=128, expected_rope_theta=1_000_000.0,
+    ),
+    "mistral-128B": PinnedCheckpoint(
+        "mistralai/Mistral-Medium-3.5-128B", "22b2b868a15677cfa6061277ed2f653d1349a9ab",
+        expected_layers=88, expected_kv_heads=8, expected_head_dim=128, expected_rope_theta=1_000_000.0,
+    ),
 }
+# short names loaded by a kvt loader instead of AutoModelForCausalLM (configs transformers 4.57 cannot build)
+CUSTOM_LOADERS: dict[str, str] = {"ministral-3B": "mistral3", "mistral-128B": "mistral3"}
 
 # Calibration corpus the ridge mapper is always trained on.
 # id_key matches the original config (configs/kv-transfer/*.yaml data.calibration.id_key).
@@ -165,6 +179,10 @@ def load_tokenizer(name: str) -> Any:
     """The pinned tokenizer alone (same files/revision as load_model's), without loading any weights."""
     from transformers import AutoTokenizer  # lazy
 
+    if CUSTOM_LOADERS.get(name.split("+lora:", 1)[0]) == "mistral3":
+        from .mistral3 import load_tokenizer as mistral3_tokenizer
+
+        return mistral3_tokenizer(local_files_only=os.environ.get("HF_HUB_OFFLINE", "0") == "1")
     spec = resolve(name)
     return AutoTokenizer.from_pretrained(spec.model_id, revision=spec.revision, trust_remote_code=False)
 
@@ -194,6 +212,10 @@ def load_model(
         dual = DualPrefillModel(big.model, small.model).eval()
         dual.big_name, dual.small_name = DUAL[name]
         return LoadedCheckpoint(spec=big.spec, tokenizer=big.tokenizer, model=dual, config=big.config)
+    if CUSTOM_LOADERS.get(name) == "mistral3":  # text model of a Mistral3 checkpoint (multi-GPU for the 128B)
+        from .mistral3 import load_ministral3
+
+        return load_ministral3(resolve(name), device=device, dtype=dtype, local_files_only=local_files_only)
     budget = gpu_budget_gb(name)
     if budget is None:
         return load_pinned_checkpoint(

@@ -57,8 +57,10 @@ from huggingface_hub import snapshot_download
 from kvt.registry import REGISTRY
 for name in sys.argv[1:]:
     p = REGISTRY[name]
-    print(name, snapshot_download(p.model_id, revision=p.revision, allow_patterns=["*.json", "*.safetensors", "*.txt"]),
-          flush=True)
+    # never the Mistral-format duplicate weights (consolidated*.safetensors: +133 GB for mistral-128B)
+    print(name, snapshot_download(p.model_id, revision=p.revision, allow_patterns=["*.json", "*.safetensors", "*.txt",
+                                                                                   "*.jinja"],
+                                  ignore_patterns=["consolidated*"]), flush=True)
 EOF
 "$UV_PROJECT_ENVIRONMENT/bin/python" -c "import torch; print('torch', torch.__version__, 'gpus', torch.cuda.device_count())"
 df -h / /dev/shm | tail -2

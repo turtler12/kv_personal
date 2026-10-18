@@ -848,6 +848,12 @@ class DocObjective:
 
             require_k_norm(target_model, "DistillConfig.key_renorm")
         self.ordered = sorted(base.layer_maps, key=lambda m: m.target_layer)
+        # multi-GPU target (accelerate device_map, e.g. mistral-128B): mapped layer i lives on target layer i's device
+        # (its prefix-cache layer concatenates the student's new keys there); one device: None = everything on tgt_dev
+        from .decode import layer_devices
+
+        devs = layer_devices(target_model)
+        self.cache_devs = [devs[lm.target_layer] for lm in self.ordered] if len(set(devs)) > 1 else None
         self.n_kv, self.head_dim = base.source_kv_heads, base.head_dim
         self.per_layer = plc is not None
         self.terms_log: dict[str, float] = {}
@@ -1000,6 +1006,13 @@ class DocObjective:
             out_kv[kind] = heads.to(self.rt_dtype)
         return out_kv["key"], out_kv["value"]
 
+    def to_cache_devices(self, mapped: list[tuple[Any, Any]]) -> list[tuple[Any, Any]]:
+        """Mapped (key, value) pairs (ascending target layer) on the student's cache devices: ``tgt_dev`` on one device
+        (the historical ``.to(tgt_dev)``), else each target layer's own device (autograd copies across devices)."""
+        if self.cache_devs is None:
+            return [(k.to(self.tgt_dev), v.to(self.tgt_dev)) for k, v in mapped]
+        return [(k.to(d), v.to(d)) for (k, v), d in zip(mapped, self.cache_devs, strict=True)]
+
     def map_cache(self, src_layers: list[CacheLayer], positions: Any) -> list[tuple[Any, Any]]:
         """All target layers (ascending target layer); each recomputed in backward when grad is on."""
 
@@ -1105,7 +1118,7 @@ class DocObjective:
                                      values=torch.cat([per_doc[i][li].values for i in range(bsz)]))
                           for li in range(len(per_doc[0]))]
         mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev))
-        cache = prefix_cache([(k.to(tgt_dev), v.to(tgt_dev)) for k, v in mapped])
+        cache = prefix_cache(self.to_cache_devices(mapped))
         del mapped, src_layers, batch_layers, per_doc
         cont_tokens = torch.cat([self._ids(d, di, split, split + cont_len, tgt_dev) for d, di in zip(docs, dis)])
         cont_positions = torch.arange(split, split + cont_len, device=tgt_dev)
@@ -1152,7 +1165,7 @@ class DocObjective:
         _prefix, _cont, split = split_prefix_continuation(doc, cont_len)
         src_layers = self.source_layers(doc[:split], di)
         mapped = self.map_cache(src_layers, torch.arange(split, device=train_dev))
-        cache = prefix_cache([(k.to(tgt_dev), v.to(tgt_dev)) for k, v in mapped])
+        cache = prefix_cache(self.to_cache_devices(mapped))
         del mapped, src_layers  # still referenced by the cache / the map's checkpoints as needed
         cont_tokens = self._ids(doc, di, split, split + cont_len, tgt_dev)
         cont_positions = torch.arange(split, split + cont_len, device=tgt_dev)

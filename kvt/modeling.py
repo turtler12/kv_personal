@@ -279,8 +279,12 @@ def load_pinned_checkpoint(
 
 
 def infer_model_shape(config: Any) -> ModelShape:
-    """Extract Qwen-style KV geometry from a Transformers config-like object."""
+    """Extract Qwen-style KV geometry from a Transformers config-like object (a multimodal config's ``text_config``
+    when the top level has no decoder geometry, e.g. Mistral3)."""
 
+    text = getattr(config, "text_config", None)
+    if text is not None and getattr(config, "num_hidden_layers", None) is None:
+        config = text
     hidden_size = _get_int(config, "hidden_size")
     attention_heads = _get_int(config, "num_attention_heads")
     head_dim = _get_optional_int(config, "head_dim")

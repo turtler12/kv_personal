@@ -33,6 +33,10 @@ INTERLEAVED = "interleaved"
 _ROPE_BY_MODEL_TYPE: dict[str, str] = {
     "ernie4_5": INTERLEAVED,
     "ernie4_5_moe": INTERLEAVED,
+    # explicit for documentation (= the default): Mistral / Ministral-3 (kvt/mistral3.py builds them as 4.57
+    # MistralForCausalLM; yarn RoPE with attention_scaling 1.416 on the 128B, inverted exactly by the strip)
+    "mistral": HALF_SPLIT,
+    "ministral3": HALF_SPLIT,
 }
 
 
