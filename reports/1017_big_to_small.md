@@ -230,6 +230,22 @@ work is generic only.
 - **Only if #2 passes:** #4 q/o-only LoRA, #5 frozen QA-SPLIT-FUSION.
 - **Every arm:** QuALITY-off first, paired CIs vs native and vs LoRA-only.
 
+### 0.7 Round 7 pre-registration (written ~07:25 UTC 10-18, after step 0 showed FUSION-B .554 vs pilot-B .666, before any readout below)
+
+Step 0 showed that only the REPLACE-cache pilot carries the 8B's state; native + small-residual designs stay native. So
+two arms each change one knob vs their named parent:
+- **#2r QA-SPLIT-PILOT-LoRA** (parent #2; knob: replace vs fusion).
+  - The cache is the pilot's 8B → 1.7B map, initialised at the pilot's distilled map (`rc-5c68571f87df`), with its
+    rank-16 correction trained further jointly with the rank-32 decoder LoRA.
+  - Split layout, QA data (`generic-selfstudy-qa`), KL to the 8B, early stopping as usual (`tools/pilot_lora_1018.py`).
+- **#Br PILOT-B-LoRA** (parent: the pilot; knob: + decoder LoRA). PROTOCOL B, flagged.
+  - The pilot recipe from its stage-1 ridge base (whole prompt mapped, as stage 2 always trains) + the rank-32 decoder
+    LoRA, trained jointly.
+  - Aim: keep pilot-B's QuALITY-off letter gain (.666) while fixing its generation loops (QuALITY-think .438, 32%
+    loops).
+  - Evaluated under protocol B.
+- **Gates:** QuALITY-off ≥ .572, then the panel including QuALITY-think. Paired CIs vs native and vs LoRA-only.
+
 ## 1. Method: what changed vs G2n8-sup1k
 
 Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, `reports/1016_canonical_generic_map.md`).
