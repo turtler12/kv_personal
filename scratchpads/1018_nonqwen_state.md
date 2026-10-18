@@ -48,3 +48,22 @@ only the pair changes (`--prefill ernie-0.3B --decode ernie-21B`).
   stage-2 fit (rc-f6d4a0544319). GPU0 (worker0): gen_ernie21B_b -> r2_ernie -> fit_ernie -> QuALITY smoke / natives / map.
 - Tables: `tools/receiver_sweep_table.py --source <src> --models <src> <recv> --map <recv>=rc-<hash> --benches off/quality_d50q10`
   (source /root/e18_env.sh; CUDA_VISIBLE_DEVICES=).
+- 11:17 ERNIE fit early-stopped (step 385, best held-out KL .1996 @ 365). QuALITY-off sup1k map .530 (−0.3B +.170*,
+  gap rec .51); − base map +.056*; --native-sink 1 identical (.530). R2 K .709 / V .517. Prefill speedup 26× (1k) /
+  9.5× (8k) vs the eager-MoE receiver. map_diag (base): position-0-native does not help; keys-only-mapped KL < all.
+- Mistral stage 2 (mfit, rc-f6d4a0544319): base KL 5.55 -> .183 @ 145 (12:30), 55.8 s/step; wall-clock stop armed at
+  13:30 UTC (/root/e18/stop_at.sh touches /root/e18/q/STOP_MFIT -> stops at the next held-out check, best-so-far).
+- Then worker1 queue: mmap_quality, mbasemap_quality, mdiag (pre-registered readout in the report), mmap/mbasemap
+  _quality_sink1, maptime_mistral, mdeveval_B, mdeveval_map (score: bash /root/e18/score_deveval.sh <files>).
+- Sync to /workspace (ONE writer): bash /root/e18/sync_ws.sh -> /workspace/lambda_OT/kvt/nonqwen1018/{reason,cache,
+  mappers,runconfigs} + policy_answers/<M>/cap1024.
+
+## Resume (new pod)
+1. code: clone lily to /opt/kv_cache_e18; env /root/e18_env.sh (sources /root/rs_env.sh; outputs /root/e18/*).
+   sentencepiece + protobuf into /opt/kv-venv (uv, tsinghua mirror).
+2. weights: /root/rs1018/dl_ernie.sh (ERNIE -> /root/hf-ernie), /root/rs1018/dl_mistral.sh (3B -> /root/hf-mistral,
+   128B FP8 model-*.safetensors -> /dev/shm/hf-mistral); symlink the repo dirs into $HF_HUB_CACHE (/dev/shm/hf-hub).
+3. results: rsync /workspace/lambda_OT/kvt/nonqwen1018/{reason,cache,mappers,runconfigs} -> /root/e18/ (serially);
+   answers: /workspace/lambda_OT/kvt/policy_answers/{ernie-21B,mistral-128B}/cap1024 -> /root/e18/policy_cont.
+4. workers: setsid nohup bash /root/e18/worker.sh <G> & (queue /root/e18/q/gpu<G>.txt; GPUs 1-3 jobs set
+   CUDA_VISIBLE_DEVICES=1,2,3 KVT_RECEIVER_GPUS=0,1,2 in the line).
