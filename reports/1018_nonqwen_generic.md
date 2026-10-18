@@ -265,3 +265,17 @@ active at a time; bf16 ≈ 250 GB does not fit 2 × 141 GB with 32k activations,
 on GPU 3. Budgets as the protocol: DevEval 1,024 + 4,096 retry; QMSum 512 + 1,024; MATH-500 / BCB 4,096 + 16,384;
 think benches / ZebraLogic 4,096 + 8,192. Reasoning-on and generation arms: kvt.reason `--batch auto --gpu-gb 128`
 (128B / map), auto (3B).
+
+### 2.3 ν 16 + `<s>`-prefixed stage-1 docs (2026-10-18 night; user decisions)
+- **ν 16 (no BOS), H200:** rc-534afba18e33 = rc-f6d4a0544319 with only `kv_nu` 8 → 16 (map 2.95B params). Base held-out
+  KL 4.457 (ν 8: 5.55); stage 2 stopped by the user at step 60 (best .1761 @ 59; archived intermediate, not evaluated).
+  The 4×H200 pod then died (RunPod-side) during the BOS recapture; its local results were lost (state file).
+- **Stage-1 docs with BOS** (`base.bos`, commit 5c21935d; hashed only when on): each of the 232 docs = `<s>` + its first
+  31,499 content tokens (same docs / order; content truncated by 1 token, declared). Guards: every stage-1 doc and every
+  stage-2 prompt (1,380) starts with exactly one `<s>` (logged OK in the fit). Run rc-fdbb2bdf6ef3 = rc-534afba18e33
+  with only `base.bos` on; same cached 128B answers, rank 16, lr, early stop, seed; 2×B200 (128B over 2 GPUs, 33 / 55
+  layers; peak 134 GiB alloc on the train GPU).
+- **Base held-out KL (step −1, same 100 held-out rows):** ν 8 5.55 → ν 16 4.457 → **ν 16 + BOS 0.257**. The stage-1 base
+  was broken by the position-0 mismatch (stage-1 docs started with a raw content token; every stage-2 / eval sequence
+  starts with `<s>`, the receiver's attention sink); with `<s>` in stage 1 the base alone sits in the range of the Qwen
+  bases (.3–.4). (ERNIE's stage-1 docs also had no BOS; noted, not rerun.)
