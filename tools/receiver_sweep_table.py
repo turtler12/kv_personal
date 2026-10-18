@@ -80,7 +80,7 @@ def collect(regime: str, bench: str, models: list[str], maps: dict[str, tuple[st
     arms: dict[str, dict] = {}
     notes: dict[str, str] = {}
     for m in models:
-        r = arm_items(bench, regime, f"{m}-{NOBODY}", "A")  # natives are model-keyed: arm A of a pseudo pair
+        r = arm_items(bench, regime, f"{m}-to-{NOBODY}", "A")  # natives are model-keyed: arm A of a pseudo pair
         if r.get("error") or not r["vals"]:
             notes[m] = r.get("error") or "no rows"
         else:
@@ -91,7 +91,7 @@ def collect(regime: str, bench: str, models: list[str], maps: dict[str, tuple[st
         lab = f"map:{m}"
         src, recv = _src_recv(m)
         cfg = off if regime == "off" else on
-        r = arm_items(bench, regime, f"{src}-{recv}", "A->B@" + cfg, cfg=off)
+        r = arm_items(bench, regime, f"{src}-to-{recv}", "A->B@" + cfg, cfg=off)
         if r.get("error") or not r["vals"]:
             notes[lab] = r.get("error") or "no rows"
         else:
