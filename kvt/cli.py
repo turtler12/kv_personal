@@ -93,6 +93,17 @@ def build_parser() -> argparse.ArgumentParser:
                          help="heterofold: number of held-out calibration docs for checkpoint selection "
                               "(default 25)")
 
+    p_serve = sub.add_parser("serve", help="persistent OpenAI-compatible Qwen3 1.7B->8B KV-transfer service")
+    p_serve.add_argument("--mapper", type=Path, required=True, help="explicit mapper safetensors path")
+    p_serve.add_argument("--mapper-digest", required=True,
+                         help="expected semantic SHA-256 from mapper artifact.digest()")
+    p_serve.add_argument("--bind", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8000)
+    p_serve.add_argument("--model-id", default="kvt-qwen3-1.7b-to-8b")
+    p_serve.add_argument("--max-context-tokens", type=int, default=32_768)
+    p_serve.add_argument("--max-new-tokens", type=int, default=1_024)
+    p_serve.add_argument("--local-files-only", action="store_true")
+
     p_lm = sub.add_parser("evaluate-lm", help="LM metrics A->B vs B->B")
     p_lm.add_argument("--prefill", required=True)
     p_lm.add_argument("--decode", required=True)
@@ -337,6 +348,16 @@ def main(argv: list[str] | None = None) -> int:
 
         args.out_dir = os.environ.get("KVT_PLOT_ROOT") or str(Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "plots")
     # imports deferred so `kvt --help` / unit tests don't require torch
+    if args.command == "serve":
+        from .serve import serve_from_args, validate_mapper_digest
+
+        try:
+            validate_mapper_digest(args.mapper_digest)
+            if not 1 <= args.port <= 65_535:
+                raise ValueError("port must be from 1 to 65535")
+            return serve_from_args(args)
+        except ValueError as exc:
+            raise SystemExit(f"kvt serve: {exc}") from exc
     if args.command == "learn":
         from .learn import learn
 
