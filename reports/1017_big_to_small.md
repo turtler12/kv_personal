@@ -34,9 +34,30 @@ any eval. The 8B's information does not help through this channel.
 | SELF | .2824 | .660 | .546 | (pre-registered pair) |
 | FUSION (1.7B own KV + 8B band → correction) | .2816 | .651 | .530 | out |
 | FUSION-CW (+ context-weighted KL) | .3159 | **.581** | .544 | out |
-| FUSION-anchor (+ .1 · KL to native 1.7B) | PENDING | PENDING | PENDING | PENDING |
-| SELF-CW (CW objective on the SELF base) | PENDING | PENDING | PENDING | PENDING |
+| FUSION-anchor (+ .1 · KL to native 1.7B) | .2821 | .655 | .534 | out |
+| SELF-CW (CW objective on the SELF base; control for FUSION-CW) | .3143 | **.577** | .552 | passed (= native) → full panel |
 
+- **Each round-2 arm vs 1.7B native and vs its no-8B control** (QuALITY-off, paired, clustered):
+
+| arm | − 1.7B | − control |
+|---|---|---|
+| FUSION | −.022 [−.044, +.000] | − SELF: −.016 [−.036, +.004] |
+| FUSION-anchor | −.018 [−.040, +.004] | − SELF: −.012 [−.028, +.004] |
+| FUSION-CW | −.008 [−.036, +.020] | − SELF-CW: −.008 [−.032, +.016] |
+
+  - **SELF-CW full panel vs 1.7B:**
+    - QuALITY-off +.000 [−.032, +.032];
+    - QuALITY-think −.014 [−.052, +.024];
+    - ZebraLogic −.045 [−.110, +.020];
+    - DevEval −.036 [−.069, −.004].
+  - So no arm beats native anywhere, and every arm that adds 8B information is ≤ its no-8B control.
+- **§0.1 verdict for FUSION-CW: refuted** by both pre-registered clauses:
+  - (a) it ties FUSION on QuALITY-off (+.014, < .02);
+  - (b) its CW-KL is not below the matched control's: SELF-CW .5772 vs FUSION-CW .5809, SELF-CW − FUSION-CW = −.0037 ±
+    .0045. The matched control is, if anything, lower.
+  - Per §0.1: **the linear channel into a frozen 1.7B is exhausted; we stop linear variants.**
+  - The prediction (CW-KL ≤ .9 × SELF) was met only against the un-weighted SELF. Against SELF-CW it is a tie: the
+    CW-KL gain is the objective, not the 8B.
 - **Why**, from the held-out readouts (§4–5): everything the KL-to-8B objective buys is *steering* the 1.7B's own
   distribution (SELF gets it with no 8B information).
   - Matched FUSION ties SELF on KL and CW-KL (±1–2 SE).
@@ -213,8 +234,8 @@ Round-2 fits (same data, same stage-2 recipe; early stopping on the held-out obj
 |---|---|---|---|
 | FUSION (`file:FUSE1017`) | 19.4 | KL .2816 @ 175 | 195 |
 | FUSION-CW (`file:FUSECW1017`) | 19–22 | CW-KL .5810 @ 180 | 200 |
-| FUSION-anchor (`file:FUSEANC1017`) | ~22 | PENDING | |
-| SELF-CW (`file:SELFCW1017`) | | PENDING | |
+| FUSION-anchor (`file:FUSEANC1017`) | ~24 | KL .2821 @ 175 | 195 |
+| SELF-CW (`file:SELFCW1017`) | 17.7 | CW-KL .5775 @ 175 | 195 |
 
 ## 5. Evals and held-out readouts
 
@@ -239,7 +260,12 @@ Outcome detail:
   - so the pilot's drop is reading, not letter calibration.
 - **QuALITY-off gate:** FUSION .530, FUSION-CW .544. Both are below native .552, so neither got further evals
   (pre-registered gate; reported, not hidden).
-  - FUSION-anchor: PENDING. SELF-CW: PENDING.
+- **QuALITY-off gate, continued:**
+  - FUSION-anchor .534: out.
+  - SELF-CW .552: passed (= native), so it got the full panel:
+    - QuALITY-think .624;
+    - ZebraLogic .550 (outcomes on `eval_selfcw.log`);
+    - DevEval .238 (119 / 500).
 
 ### 5.2 Held-out readouts (100 held-out stage-2 rows, 87,830 continuation tokens; `tools/bigsmall_ctxsplit.py`)
 
@@ -260,6 +286,8 @@ Definitions:
 | SELF | .2823 ± .015 | .660 ± .043 | .619 | .166 | .267 |
 | FUSION | .2816 ± .015 | .651 ± .042 | .613 | .167 | .268 |
 | FUSION-CW | .3159 ± .016 | .581 ± .031 | .626 | .203 | .339 |
+| FUSION-anchor | .2821 ± .015 | .655 ± .043 | .617 | .166 | .234 |
+| SELF-CW | .3143 ± .016 | .577 ± .031 | .627 | .200 | .329 |
 
 Paired differences (SE over the 100 docs):
 
@@ -267,7 +295,9 @@ Paired differences (SE over the 100 docs):
 |---|---|---|---|
 | pilot − SELF | +.0162 ± .0027 | +.0800 ± .0113 | SELF better at ~6–7 SE |
 | SELF − FUSION | +.0008 ± .0006 | +.0095 ± .0054 | tie (< 2 SE) |
-| SELF − FUSION-CW | −.0336 ± .0017 | +.0792 ± .0184 | FUSION-CW trades standard KL for CW-KL. SELF was not CW-trained → SELF-CW decides (PENDING) |
+| SELF − FUSION-CW | −.0336 ± .0017 | +.0792 ± .0184 | FUSION-CW trades standard KL for CW-KL. SELF was not CW-trained, so this comparison favours CW |
+| SELF-CW − FUSION-CW | −.0016 ± .0008 | −.0037 ± .0045 | the matched control: tie (SELF-CW slightly lower) → clause (b) |
+| SELF − FUSION-anchor | +.0003 ± .0005 | +.0048 ± .0048 | tie; the anchor moves less on context tokens (fid. .234 vs .267) |
 | FUSION − FUSION-CW | −.0344 ± .0018 | +.0697 ± .0199 | |
 
 - Arm (c), FUSION + r256, was conditional on FUSION beating SELF on CW-KL by > 2 SE. It did not (1.8 SE), so (c) was
@@ -292,9 +322,10 @@ Paired differences (SE over the 100 docs):
 - **Feeding the 8B's information through a linear channel next to the 1.7B's own cache (FUSION) adds nothing
   measurable.** It ties SELF on KL and CW-KL, and its QuALITY-off is .530.
   - Re-weighting the loss toward context-dependent tokens (FUSION-CW) lowers the CW-KL but not QuALITY-off (.544).
-  - Anchor and SELF-CW: PENDING.
-- **Conclusion (pending the last two arms):** with a frozen 1.7B reader at the context split, a linear cache map does
-  not transfer the 8B's reading.
+    The same objective on the 1.7B's own cache (SELF-CW) gets the same CW-KL (.577) and QuALITY-off .552.
+  - Anchoring to native (FUSION-anchor) keeps the arm closer to native but reads no better (.534).
+- **Conclusion:** with a frozen 1.7B reader at the context split, a linear cache map does not transfer the 8B's
+  reading.
   - The remaining levers are outside the current rules and need the user's sign-off (critic §2.4 / brainstorm #2–#3):
     a reader-side LoRA on the 1.7B's q/o projections trained with the map, the question inside the 8B's prefill, or
     cross-attention into the 8B's native KV.
@@ -307,3 +338,34 @@ Paired differences (SE over the 100 docs):
     equivalent).
   - Natives from the plot (H100), arms on H200 (the QuALITY-off natives were re-checked on H200: identical).
   - Selection used held-out (CW-)KL; QuALITY-off was a compute gate only.
+
+## 7. Artifacts
+
+- **`/workspace/lambda_OT/kvt/v3_bigsmall/`** (one serialized writer from the pod's local `/root/bs`):
+  - `cache/`, `reason/` (DevEval `.scores.jsonl` included);
+  - `runconfigs/` (`rc-5c68571f87df` pilot, `rc-15070586ee33` stage-1 base);
+  - `mappers/8B-to-1.7B/` (selections, records, safetensors);
+  - `reason_mappers/` (SELF1017, FUSE1017, FUSECW1017, FUSEANC1017, SELFCW1017: `.safetensors` + `.json` records);
+  - `rc/` (configs, incl. `bigsmall_gen16k.json`), `readouts/` (`ctxsplit1-4.json`, `rev_*.json` plot statistics),
+    `logs/`, `plots/`;
+  - `plot_base.sh` / `plot_rev.sh`: the exact render commands.
+  - The plot re-rendered from these roots reproduces the local render's statistics exactly.
+- **Plot:** `plots/1013_p1_accuracy.png` and `plots/1013_p1_accuracy_bigsmall.png` (local and
+  `/workspace/lambda_OT/kvt/plots/`).
+  - The render uses `tools/ft1015/plot_cfgs_1015.json`, the two generic v2 bars (`/workspace/lambda_OT/kvt/v2_sup1k/`),
+    `--rev-*` = pilot (red) and `--rev2-*` = SELF (light red, hatched).
+  - The gated round-2 arms are reported in the tables only.
+  - Needs `KVT_SFT_ROOT=/workspace/lambda_OT/kvt/sft1015` and the MATH / BCB scorer venvs (`tools/bcb_harness.sh`; BCB
+    needed `smart_open==8.0.3` to reproduce key `env-31ee2bc7f098`).
+- **Shared 8B answer cache:** `/workspace/lambda_OT/kvt/policy_answers/8B/cap1024/` (the fit's turns, generated at cap
+  1,024). The natural-length `cap16384/` generation (G2n8long-style config `rc/bigsmall_gen16k.json`) was started last
+  and writes its store files + manifest there when it finishes.
+- **Code (branch `lily`):**
+  - `kvt/distill.py` (`teacher`, `adapter_skip`, `cw_eps`, `anchor_alpha`; all default-off);
+  - `kvt/runconfig.py` (`DistillStage.teacher`);
+  - `kvt/fusion.py` + `kvt/registry.py` (`DUAL` "8B&1.7B"), `kvt/reason.py` (byte tables), `kvt/analysis.py`
+    (`file:` arms);
+  - `tools/plot_1013_p1.py` (`--rev-*`, `--rev2-*`);
+  - tools `bigsmall_1017.py`, `regen_policy_store.py`, `bigsmall_diag.py`, `bigsmall_ctxsplit.py`,
+    `self_control_1017.py`, `fusion_1017.py`, `policy_answers_manifest.py`;
+  - tests: `tests/kvt/test_distill_teacher.py` (12 CPU tests).
