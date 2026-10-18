@@ -33,3 +33,49 @@ small → large pair with a real cost saving, where the receiver is a MoE?
   as the plain turn (the no-think equivalent) with the non-thinking sampling (T .7, top-p .8, top-k 20); per-row
   streams `item_seed(0, str(i))` unchanged. Answers = the receiver's own turns, cap 1,024.
 - **Evals:** natives (source, receiver) and the map, paired, document-clustered 95% CIs; reasoning off.
+
+## 1. ERNIE proof of concept (0.3B → 21B-A3B)
+
+**Code path validated** (7-step GPU smoke, `tools/arch_smoke.py`): load 41 GiB; full-length caches with each model's own
+heads (2 / 4); RoPE strip vs pre-RoPE key max rel. err 1.8e-3 (bf16), round trip 6e-8; identity bridge KL 0; backward
+through the bf16 MoE finite / non-zero; chat ids == apply_chat_template. Ring decode vs HF generate diverges only at
+bf16 near-ties (top-2 margin ≤ .125 logit at every divergence; CPU fp32 test exact).
+
+**Stage 1** (ν 8, uncentered ridge on the 200 × 32,768 generic-mix docs): held-out NRMSE .4275 (32 selection docs).
+
+**QuALITY-off, early read on the stage-1 base map (no stage 2)**, n = 500 (50 docs), unpaired 95% half-CIs:
+
+| arm | accuracy |
+|---|---|
+| ERNIE-0.3B native | .360 ± .044 |
+| 0.3B → 21B, base map (stage 1 only) | .474 ± .044 |
+| ERNIE-21B-A3B native | .692 ± .040 |
+
+Stage 1 alone recovers about a third of the gap ((.474 − .360) / (.692 − .360) = .34). Paired clustered CIs and the
+stage-2 (sup1k) map follow.
+
+## 2. Mistral (Ministral-3-3B → Mistral-Medium-3.5-128B)
+
+**Code path** (`kvt/mistral3.py`): transformers 4.57 has no `ministral3`; it is Mistral + a llama-4 query scale after RoPE
+(q × (1 + β log(1 + ⌊pos / orig⌋)); β .1 / orig 16,384 for the 3B, 0 for the 128B). Our 4.57 class equals transformers
+5.6.2 bitwise (tiny models, both real rope configs, prefill + cached decode). The 128B FP8 checkpoint (per-tensor
+`weight_scale_inv`) is dequantised to bf16 at load (bitwise = 5.6's Fp8Dequantize) and spread over 3 H200s (layers
+20 / 34 / 34; 61 / 88 / 91 GiB). One tokenizer for both (the 128B's tokenizer.json; = 5.6's on 1,140 texts).
+
+**9-step GPU smoke** (`tools/mistral_smoke.py`): all pass — real-text NLL 3B 3.7 / 2.5, 128B 3.3 / 2.4 nats; caches on each
+layer's device; RoPE strip vs k_proj max rel. err 2.7e-3 with the receiver's YaRN attention factor 1.416, round trip
+8e-8; identity bridge KL 8e-5 (argmax 1278 / 1278); ring decode == HF generate; backward across 3 GPUs finite;
+build_ids == apply_chat_template; mini stage 1 + 2.
+
+**Prompt format (all arms):** the receiver's chat template, empty system prompt, reasoning_effort none:
+`<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]…[/INST]`
+(declared: the 3B source sees the two [MODEL_SETTINGS] tokens, which its own template never emits; their embedding
+rows look untrained, norm .27 like the other unused specials).
+
+**Stage-1 docs: one declared shape change.** With the Mistral tokenizer only 215 of the 240 generic-mix docs reach 32,768
+tokens: 23 puzzle docs and 2 web docs are 31,573–32,758 tokens. Dropping them would cut the puzzle stratum from 40 to 23
+of the 200 train docs. Instead the context is shortened to **31,500 tokens** (the shortest doc is 31,573), so the doc set
+and its order are exactly the Qwen / ERNIE set (200 train + 32 selection, 40 per family). Base rows 200 × ⌈31,500 / 16⌉ =
+393,800 (−3.9%). Run configs: `mistral_sup1k_L31500` (rc-f6d4a0544319) and the base-only `mistral_base_nu8_L31500`.
+
+**Natives so far (QuALITY-off, n = 500):** Ministral-3-3B .696.
