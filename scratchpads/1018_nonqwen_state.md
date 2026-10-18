@@ -80,3 +80,7 @@ only the pair changes (`--prefill ernie-0.3B --decode ernie-21B`).
   and `--source ministral-3B --models ministral-3B mistral-128B --map mistral-128B=rc-f6d4a0544319 --benches gen/deveval
   off/quality_d50q10`. Chat-format QuALITY: `python /root/e18/paired_cache.py ministral-3B mistral-128B quality_d50q10_chat "A->B(ctx)@rc-f6d4a0544319"`.
 - Pod helper scripts mirrored in .rs1018/pod_scripts/ (untracked). Workers keep polling: touch /root/e18/q/STOP<G> to stop.
+- 16:15 FINAL: all jobs done, scored (DevEval v2-clean, QMSum judged) and synced once to /workspace/lambda_OT/kvt/
+  nonqwen1018/. ERNIE DevEval .072 / map .208 / .320 (gap rec .55); ERNIE QMSum .212 / .220 / .419 (tie). Mistral DevEval
+  .280 / map .384 / 128B .494 (gap rec .49). Workers stopped (STOP files); pod idle; /dev/shm left as is (Mistral
+  128B weights + ERNIE/Mistral stage-1 captures).

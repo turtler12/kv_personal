@@ -2,12 +2,14 @@
 
 *2026-10-18, in progress.* Live state / resume commands: `scratchpads/1018_nonqwen_state.md`.
 
-**Headline (2026-10-18 ~15:05 UTC).**
+**Headline (2026-10-18 ~16:15 UTC, final for tonight).**
 - **ERNIE-4.5 0.3B → 21B-A3B (MoE): the canonical recipe works as is.** QuALITY-off: map .530 vs 0.3B .360, **+.170
-  [+.118, +.222]***, gap recovered **.51 [.38, .63]** (Qwen 1.7B → 8B / 14B / 32B: .38 / .39 / .35); stage 2 adds +.056*
-  over the stage-1 base. Prefill 9.5× faster at 8k (eager-MoE receiver; ~7× by active parameters).
+  [+.118, +.222]***, gap recovered **.51 [.38, .63]** (Qwen 1.7B → 8B / 14B / 32B: .38 / .39 / .35); DevEval: map .208 vs
+  .072, **+.136 [+.101, +.173]***, gap recovered **.55 [.43, .68]**; QMSum: a tie (+.008 [−.019, +.034]). Stage 2 adds
+  +.056* over the stage-1 base on QuALITY. Prefill 9.5× faster at 8k (eager-MoE receiver; ~7× by active parameters).
 - **Ministral-3-3B → Mistral-Medium-3.5-128B (dense, 3 GPUs): works on chat-format generation, fails on raw letters.**
-  DevEval map .384 vs 3B .280, **+.104 [+.063, +.144]***; chat-format QuALITY a tie (−.020); canonical letters QuALITY
+  DevEval map .384 vs 3B .280, **+.104 [+.063, +.144]***, gap recovered **.49 [.32, .64]** (128B .494); chat-format
+  QuALITY a tie (−.020); canonical letters QuALITY
   at chance (.254; .638 with the receiver computing position 0, still −.058* below the 3B). Diagnosis: the 128B's
   first-token sink K / V and its layer-2–5 keys are not linearly predictable from the 3B; letters prompts have no BOS,
   so position 0 is a mapped content token the receiver uses as its sink. Prefill 12.8–14.8× faster (1 GPU vs 3).
@@ -80,6 +82,17 @@ Paired, document-clustered (50 docs; `tools/receiver_sweep_table.py --source ern
 sup1k map − base map +.056 [+.018, +.094]*; sup1k map − 21B −.162 [−.208, −.118]*. **The recipe works on ERNIE as is**:
 the map beats the source clearly and recovers half of the gap (the Qwen 1.7B → 8B / 14B / 32B maps: .38 / .39 / .35 on
 this bench).
+
+**DevEval and QMSum (generation, thinking off, ERNIE's chat template; paired; DevEval 500 items / 76 repos,
+deveval-score-v2-clean; QMSum 274 / 34 meetings, judge qmsum-score-v1):**
+
+| eval | 0.3B | sup1k map | 21B | map − 0.3B | map − 21B | gap recovered |
+|---|---|---|---|---|---|---|
+| DevEval | .072 [.049, .096] | **.208 [.169, .249]** | .320 [.269, .371] | **+.136 [+.101, +.173]*** | −.112 [−.151, −.071]* | **.55 [.43, .68]** |
+| QMSum | .212 [.183, .242] | .220 [.188, .252] | .419 [.385, .451] | +.008 [−.019, +.034] | −.199 [−.230, −.167]* | .04 [−.10, .15] |
+
+QMSum is a tie with the source (the map's answers are short: mean 80 tokens vs 91 for the 21B), as it was for the Qwen
+1.7B → 8B map (−.006).
 
 **Stage-1 held-out R² (8 selection docs, `tools/stage1_r2.py`):** mean K .709, V .517 (last layers V ≈ .33–.37).
 
@@ -181,7 +194,9 @@ tokens; written before it runs):**
 
 **DevEval (generation, thinking off, the receiver's chat template = the stage-2 format; deveval-score-v2-clean, 500
 items, 76 repo clusters):** 3B .280 [.233, .328] (140 / 500; 63 first passes out of budget at 4,096), **sup1k map .384
-[.332, .438]**, map − 3B **+.104 [+.063, +.144]*** (map turns: mean 262 tokens, 2 out of budget). 128B native: running.
+[.332, .438]**, 128B .494 [.448, .541]; map − 3B **+.104 [+.063, +.144]***, map − 128B −.110 [−.149, −.074]*, **gap
+recovered .49 [.32, .64]** (map turns: mean 262 tokens, 2 out of budget; the 128B native ran at batch 10 after the
+auto-batch run ran out of memory on GPU 2).
 
 **Verdict for Mistral (QuALITY part; DevEval above changes the picture):** the method transfers mechanically (the cache is usable in the trained prompt format) but does
 **not** work by the criterion: the map ties the 3B source at best (chat format) and loses in the canonical letters
