@@ -51,6 +51,12 @@ critic each round (nu 12/16, longer stage 2, more stage-1 data); (4) if time: 4B
   (`bash /root/rs/map_eval_jobs.sh <M> <gpu> <smoke|core|rest> 4B`, job names s4B_<M>_*). Table:
   `--map "4B>32B=rc-8660e1807241"` (gap vs the 4B native; map vs the 1.7B-source map).
 - GPU3: ZebraLogic fresh 274 (items 200-473): fresh_n17 (1.7B native), fresh_m32 (1.7B->32B map), fresh_n32 (32B native).
+- 02:30 source-axis core 5 done (report §4). 02:45 ZebraLogic task maps (1013 recipe rc-d20f4e599ee7, decode M):
+  `bash /root/rs/jobs_task.sh <M> <gpu>` = traces (zebralogic_task_{train,val}, --max-new 1088 --alloc-new 4096 --batch 32)
+  -> fit -> ZebraLogic 474; traces cached by /root/rs/task_traces_manifest.py <M> -> policy_answers/<M>/task-zebralogic/.
+  32B task fit: val trace KL .137 -> .0605 (@70, stop 90). 14B: traces done, fit running (GPU0).
+- 03:05 ladder plot plots/1017_receiver_ladder.png (tools/plot_receiver_ladder.py; numbers /root/rs/plots/
+  1017_receiver_ladder.json). Fresh-274 for 14B (generic map + native) queued on GPU1 for the 14B task comparison.
 - After each fit: KL curve + map shape, `bash /root/rs/map_eval_jobs.sh <M> <gpu> smoke`, check, then `core`, then `rest`.
 
 ## Resume
