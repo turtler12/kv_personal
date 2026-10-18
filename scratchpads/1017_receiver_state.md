@@ -57,6 +57,11 @@ critic each round (nu 12/16, longer stage 2, more stage-1 data); (4) if time: 4B
   32B task fit: val trace KL .137 -> .0605 (@70, stop 90). 14B: traces done, fit running (GPU0).
 - 03:05 ladder plot plots/1017_receiver_ladder.png (tools/plot_receiver_ladder.py; numbers /root/rs/plots/
   1017_receiver_ladder.json). Fresh-274 for 14B (generic map + native) queued on GPU1 for the 14B task comparison.
+- 04:30 §5 ZebraLogic task maps done (14B: ties native; 32B: .785 / .825, gap rec. .70 / .86); 14B / 32B plots
+  re-rendered with `--receiver-task zebralogic=rc-d20f4e599ee7`. Analysis: `python /root/rs/task_zebra.py 14B 32B`.
+- 03:40- reasoning-on code (deveval_think / bcb_think, 41095c7): `bash /root/rs/jobs_think.sh <gpu> n1.7B n<M> m<M>`
+  (m8B = file:G2n8sup1k with KVT_REASON_MAPPER_ROOT=/root/rs/maps8B); autoscorer /root/rs/autoscore4.sh (stop:
+  touch /root/rs/q/STOPSCORE4) scores think files too. §6 readout pre-registered (61d5b51).
 - After each fit: KL curve + map shape, `bash /root/rs/map_eval_jobs.sh <M> <gpu> smoke`, check, then `core`, then `rest`.
 
 ## Resume
