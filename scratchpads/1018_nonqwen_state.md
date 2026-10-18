@@ -67,3 +67,16 @@ only the pair changes (`--prefill ernie-0.3B --decode ernie-21B`).
    answers: /workspace/lambda_OT/kvt/policy_answers/{ernie-21B,mistral-128B}/cap1024 -> /root/e18/policy_cont.
 4. workers: setsid nohup bash /root/e18/worker.sh <G> & (queue /root/e18/q/gpu<G>.txt; GPUs 1-3 jobs set
    CUDA_VISIBLE_DEVICES=1,2,3 KVT_RECEIVER_GPUS=0,1,2 in the line).
+- 13:30 Mistral fit stopped by the wall clock at step 215 (best held-out KL .1706 @ 199; 3/4 patience used).
+  QuALITY letters: map .254 / base .252 (chance); native sink 1 / 4 / 16: .638 / .642 / .628 (3B .696, 128B .886).
+  QuALITY chat format (diagnostic): 3B .698, map .678 (tie, −.020), sink1 .670, 128B .882. map_diag readout in report.
+  DevEval: 3B .280, map .384 (+.104*). Prefill 12.8× (1k) / 14.8× (8k). ERNIE DevEval (3 arms) running on GPU0.
+- 15:30 STILL RUNNING at hand-off (they finish ~16:00 UTC; /root/e18/finish.sh then scores every DevEval file and
+  syncs to /workspace once):
+  * GPU0: edeveval (ERNIE: 21B native done, map arm, then 0.3B arm A), then eqmsum (judge: bash /root/e18/judge_qmsum.sh <files>).
+  * GPUs 1-3: mdeveval_B8 (128B native DevEval, batch 10; the auto-batch run OOMed on GPU 2 after 69 rows).
+  Readout: `source /root/e18_env.sh; CUDA_VISIBLE_DEVICES= HF_DATASETS_OFFLINE=1 python tools/receiver_sweep_table.py
+  --source ernie-0.3B --models ernie-0.3B ernie-21B --map ernie-21B=rc-8660e1807241 --benches gen/deveval off/quality_d50q10`
+  and `--source ministral-3B --models ministral-3B mistral-128B --map mistral-128B=rc-f6d4a0544319 --benches gen/deveval
+  off/quality_d50q10`. Chat-format QuALITY: `python /root/e18/paired_cache.py ministral-3B mistral-128B quality_d50q10_chat "A->B(ctx)@rc-f6d4a0544319"`.
+- Pod helper scripts mirrored in .rs1018/pod_scripts/ (untracked). Workers keep polling: touch /root/e18/q/STOP<G> to stop.
