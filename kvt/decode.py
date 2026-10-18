@@ -64,8 +64,13 @@ def decode_boundary(model: Any, boundary: Any, legacy_cache: Any) -> Any:
     owned = isinstance(legacy_cache, list)
     legacy = to_legacy_cache(legacy_cache)
     prefix_length = int(legacy[0][0].shape[2])
+    # a multi-GPU model (accelerate device_map): layer i's prefix goes to layer i's device (its DynamicCache layer
+    # concatenates the new keys there); one device: everything on the boundary's device, as always
+    devices = layer_devices(model)
+    if len(set(devices)) <= 1 or len(devices) != len(legacy):
+        devices = [boundary.device] * len(legacy)
     device_legacy = tuple(
-        (key.to(device=boundary.device), value.to(device=boundary.device)) for key, value in legacy
+        (key.to(device=dev), value.to(device=dev)) for (key, value), dev in zip(legacy, devices)
     )
     cache = create_dynamic_cache(device_legacy)
     del legacy, device_legacy
@@ -97,8 +102,9 @@ def score_continuation(
     torch = _torch()
     if continuation.ndim != 2 or continuation.shape[0] != 1 or continuation.shape[1] < 1:
         raise ValueError("continuation must have shape [1, tokens] with at least one token")
+    # labels on the logits' device (a multi-GPU model's lm_head sits on its last GPU; one device: a no-op)
     total_nll = torch.nn.functional.cross_entropy(
-        boundary_logits.float(), continuation[:, 0], reduction="sum"
+        boundary_logits.float(), continuation[:, 0].to(boundary_logits.device), reduction="sum"
     )
     token_count = 1
     if continuation.shape[1] == 1:
@@ -125,8 +131,8 @@ def score_continuation(
             )
         cache = output.past_key_values
         logits = output.logits.float().reshape(-1, output.logits.shape[-1])
-        expected = labels[:, start:end].reshape(-1)
-        total_nll = total_nll + torch.nn.functional.cross_entropy(logits, expected, reduction="sum")
+        expected = labels[:, start:end].reshape(-1).to(logits.device)
+        total_nll = total_nll + torch.nn.functional.cross_entropy(logits, expected, reduction="sum").to(total_nll.device)
         token_count += int(expected.numel())
     return float((total_nll / token_count).item())
 
@@ -170,3 +176,56 @@ def token_agreement(first: list[int], second: list[int]) -> float:
     if not pairs:
         return 0.0
     return sum(left == right for left, right in pairs) / len(pairs)
+
+
+# ---- multi-GPU placement (1018: the mistral-128B receiver spans several GPUs via an accelerate device_map) ----
+
+_LAYER_PATHS = ("model.layers", "model.language_model.layers", "language_model.model.layers", "language_model.layers",
+                "layers")
+
+
+def decoder_layers(model: Any) -> list[Any]:
+    """The model's decoder layers in order ([] when none are found, e.g. a test double)."""
+    for path in _LAYER_PATHS:
+        obj = model
+        for part in path.split("."):
+            obj = getattr(obj, part, None)
+            if obj is None:
+                break
+        if obj is not None:
+            try:
+                return list(obj)
+            except TypeError:
+                continue
+    return []
+
+
+def _hook_device(module: Any) -> Any:
+    hook = getattr(module, "_hf_hook", None)
+    for h in [hook, *getattr(hook, "hooks", ())]:  # accelerate AlignDevicesHook, possibly inside a SequentialHook
+        dev = getattr(h, "execution_device", None)
+        if dev is not None:
+            torch = _torch()
+            return torch.device(f"cuda:{dev}" if isinstance(dev, int) else dev)
+    return None
+
+
+def layer_device(model: Any, index: int) -> Any:
+    """The device layer ``index`` RUNS on: its accelerate hook's execution device (also for CPU-offloaded layers,
+    whose parameters sit on meta/cpu), else its first parameter's device, else the model's device."""
+    layer = decoder_layers(model)[index]
+    dev = _hook_device(layer)
+    if dev is not None:
+        return dev
+    param = next(layer.parameters(), None) if hasattr(layer, "parameters") else None
+    return param.device if param is not None else model_device(model)
+
+
+def layer_devices(model: Any) -> list[Any]:
+    """:func:`layer_device` of every decoder layer, in order."""
+    return [layer_device(model, i) for i in range(len(decoder_layers(model)))]
+
+
+def is_multi_device(model: Any) -> bool:
+    """The decoder layers run on more than one device (a device_map split; offload to one GPU is NOT multi-device)."""
+    return len(set(layer_devices(model))) > 1

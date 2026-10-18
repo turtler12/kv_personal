@@ -19,6 +19,10 @@ Families:
   ernie4_5  (baidu/ERNIE-4.5-*-PT chat_template.jinja) ``<|begin_of_sentence|>User: `` ... ``\\nAssistant: ``; NO
             thinking toggle (``supports_thinking`` False: a thinking-on request is served as the plain turn, the
             "no-think equivalent"); stop at <|end_of_sentence|> (the template's sep) / </s> (eos).
+  mistral3  (mistralai/Mistral-Medium-3.5-128B chat_template.jinja, the RECEIVER's, used by every arm incl. the
+            Ministral-3-3B source) ``<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "none"}
+            [/MODEL_SETTINGS][INST]`` (one line) ... ``[/INST]``; reasoning off, no toggle; stop at </s>. The head
+            carries the bos ``<s>`` as text: encode with add_special_tokens=False (as every kvt call site does).
 
 Call sites (1018): stage-2 prompts (kvt.reasoning_corpus.selfstudy_prompt_ids: the generic-selfstudy rows' stored
 Qwen3 prefix re-wrapped, rewrap_qwen_prompt), policy turns (kvt.distill.mixed_thinking_requests: tails, stop ids; a
@@ -90,12 +94,30 @@ ERNIE4_5 = ChatFormat(
     end_of_user="",
 )
 
-FORMATS: dict[str, ChatFormat] = {f.family: f for f in (QWEN3, ERNIE4_5)}
+# Mistral 3 (1018 primary pair ministral-3B -> mistral-128B): EVERY arm uses the RECEIVER's (Mistral-Medium-3.5-128B)
+# chat_template.jinja for [system "", user content] with add_generation_prompt and reasoning_effort "none" -- identical
+# token sequences for every arm. The 3B source's own template differs (no [MODEL_SETTINGS] block; its vocabulary names
+# ids 36/37 <SPECIAL_36>/<SPECIAL_37>): it sees two special tokens its own template never uses (declared). Reasoning
+# off: no thinking toggle is used ([THINK] blocks only with reasoning_effort "high"). Stop at </s> (eos).
+MISTRAL3 = ChatFormat(
+    family="mistral3",
+    head='<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]',
+    tail="[/INST]",
+    no_think="",
+    stop_tokens=("</s>",),
+    supports_thinking=False,
+    user_marker="[INST]",
+    end_of_user="[/INST]",
+)
+
+FORMATS: dict[str, ChatFormat] = {f.family: f for f in (QWEN3, ERNIE4_5, MISTRAL3)}
 
 # model_type (config.json) -> family
-_MODEL_TYPES = {"qwen3": "qwen3", "qwen3_moe": "qwen3", "ernie4_5": "ernie4_5", "ernie4_5_moe": "ernie4_5"}
+_MODEL_TYPES = {"qwen3": "qwen3", "qwen3_moe": "qwen3", "ernie4_5": "ernie4_5", "ernie4_5_moe": "ernie4_5",
+                "mistral3": "mistral3", "ministral3": "mistral3", "mistral": "mistral3"}
 # Hub org/name prefix -> family (registry pins; no config load needed)
-_MODEL_ID_PREFIXES = (("Qwen/Qwen3", "qwen3"), ("baidu/ERNIE-4.5", "ernie4_5"))
+_MODEL_ID_PREFIXES = (("Qwen/Qwen3", "qwen3"), ("baidu/ERNIE-4.5", "ernie4_5"), ("mistralai/Ministral-3", "mistral3"),
+                      ("mistralai/Mistral-Medium-3.5", "mistral3"))
 
 
 def family_of_model_id(model_id: str) -> str:
@@ -131,7 +153,8 @@ def _known_token(tok: Any, token: str) -> bool | None:
 def for_tokenizer(tokenizer: Any) -> ChatFormat:
     """Chat format of a loaded tokenizer, read off its special tokens (no name plumbing needed at call sites).
 
-    A Qwen3 tokenizer has ``<|im_start|>``, an ERNIE-4.5 one ``<|begin_of_sentence|>``; a real tokenizer (one with a
+    A Qwen3 tokenizer has ``<|im_start|>``, an ERNIE-4.5 one ``<|begin_of_sentence|>``, a Mistral-3 one ``[INST]`` +
+    ``[SYSTEM_PROMPT]``; a real tokenizer (one with a
     vocabulary) with neither raises KeyError. Test doubles that expose no vocabulary (the CPU tests' character / tail
     tokenizers) get the historical Qwen3 layout, which is what every such test was written against."""
     tok = getattr(tokenizer, "tokenizer", tokenizer)  # kvt wrappers keep the HF tokenizer in .tokenizer
@@ -139,6 +162,8 @@ def for_tokenizer(tokenizer: Any) -> ChatFormat:
         return QWEN3
     if _known_token(tok, "<|begin_of_sentence|>"):
         return ERNIE4_5
+    if _known_token(tok, "[INST]") and _known_token(tok, "[SYSTEM_PROMPT]"):
+        return MISTRAL3
     if hasattr(tok, "get_vocab"):
         raise KeyError(f"no chat family recognised for tokenizer {type(tok).__name__}")
     return QWEN3

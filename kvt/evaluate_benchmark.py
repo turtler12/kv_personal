@@ -135,15 +135,22 @@ class _Clock:
     """CUDA-synchronized wall time of one phase, in ms (perf_counter between device syncs, the
     kvt.latency / research timer protocol), single-shot: every scored prompt is timed once."""
 
-    def __init__(self, device: str) -> None:
+    def __init__(self, device: str, all_devices: bool = False) -> None:
         self.torch = _torch()
         self.device = self.torch.device(device)
+        # a multi-GPU (device_map) model in the arm: sync EVERY visible GPU (1018 mistral-128B)
+        self.devices = ([self.torch.device("cuda", i) for i in range(self.torch.cuda.device_count())]
+                        if all_devices else [self.device])
+
+    def _sync(self) -> None:
+        for d in self.devices:
+            self.torch.cuda.synchronize(d)
 
     def __call__(self, fn: Any) -> tuple[Any, float]:
-        self.torch.cuda.synchronize(self.device)
+        self._sync()
         start = time.perf_counter()
         out = fn()
-        self.torch.cuda.synchronize(self.device)
+        self._sync()
         return out, (time.perf_counter() - start) * 1000.0
 
 
@@ -499,6 +506,8 @@ def evaluate_benchmark(
 
     def lat_key(comp: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         lcomp = {**comp, "gpu": gpu, "latency": _LATENCY_VERSION}
+        if n_gpus > 1:  # a device_map arm: its own latency rows (single-GPU keys unchanged)
+            lcomp["gpus"] = n_gpus
         return cache_mod.make_key(lcomp), lcomp
 
     report_rows: list[dict[str, Any]] = []
@@ -507,7 +516,10 @@ def evaluate_benchmark(
         offloaded = [m for m in (prefill_name, decode_name) if gpu_budget_gb(m) is not None]
         if gpu and offloaded:
             print(f"[latency] skipped {prefill_name}->{decode_name}: {offloaded} CPU-offloaded")
-        clock = _Clock(device) if gpu and not offloaded else None
+        from .reason import model_gpus
+
+        n_gpus = max(model_gpus(prefill_name), model_gpus(decode_name))
+        clock = _Clock(device, all_devices=n_gpus > 1) if gpu and not offloaded else None
         if mapper_file:
             from .reason import reason_mapper_path
 

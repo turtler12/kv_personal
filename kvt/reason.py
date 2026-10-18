@@ -330,6 +330,8 @@ def _check_prefix_geometry(config: Any, c: Any, n_layers: int) -> None:
     """A prefix cache (native, or bridged from another model) must have the GENERATING model's geometry: one entry per
     layer, its KV heads and head dim (the StaticCache ring is sized from it; a bridge that kept the source's heads
     would otherwise fail deep inside attention, or silently misalign a layer count via zip)."""
+    if hasattr(config, "get_text_config"):  # a composite (vision + text) config: the decoder's
+        config = config.get_text_config(decoder=True)
     heads = getattr(config, "num_key_value_heads", None) or config.num_attention_heads
     dim = getattr(config, "head_dim", None) or config.hidden_size // config.num_attention_heads
     got = (len(c), int(c[0][0].shape[1]), int(c[0][0].shape[3]))
@@ -379,11 +381,18 @@ def generate(model: Any, jobs: Any, *, slots: int, cache_len: int, stop_ids: set
     Keys carry their RoPE positions (each row has its own position ids), so where a key sits does not matter; a 4-D
     boolean mask shows each row exactly its own live window (other slots are masked: exact zeros in the softmax). Needs
     length + budget <= cache_len per job. Static shapes -> one CUDA graph per (model, slots, cache_len).
-    ``on_done(job, tokens, finished)`` is called as each job ends (finished = stopped on a stop token)."""
+    ``on_done(job, tokens, finished)`` is called as each job ends (finished = stopped on a stop token).
+
+    MULTI-GPU model (accelerate device_map, kvt.decode.is_multi_device; the mistral-128B receiver): the same ring, with
+    layer i's cache allocated on layer i's device (kvt.decode.layer_device); inputs, positions and the mask are built on
+    the input device and the device_map hooks move them to each layer, logits come back from the lm_head's device
+    (_pick moves the row uniforms there). Decoded EAGERLY (no CUDA graph across devices), with a printed note."""
     import gc
 
     import torch
     from transformers import StaticCache
+
+    from . import decode as _decode
 
     gc.collect()  # the previous cache is only freed by the cyclic GC (else two caches -> OOM on long prompts)
     jobs = iter(jobs)
@@ -394,7 +403,13 @@ def generate(model: Any, jobs: Any, *, slots: int, cache_len: int, stop_ids: set
     mask = torch.ones(slots, 1, 1, cache_len, dtype=torch.bool, device=dev)  # idle rows see everything (finite)
     _register_gqa()
     prev_impl = model.config._attn_implementation
-    step_fn = _step_fn(model, compiled)
+    devs = _decode.layer_devices(model)
+    multi = len(set(devs)) > 1 and len(devs) == len(cache.layers)
+    ldevs = devs if multi else [dev] * len(cache.layers)  # one device: everything on ``dev``, as always
+    if multi and compiled:
+        print(f"[reason] {type(model).__name__} spans {len(set(devs))} devices: eager decode (no CUDA graph across "
+              f"devices)", flush=True)
+    step_fn = _step_fn(model, compiled and not multi)
     stats = {"steps": 0, "live_row_steps": 0, "prefill_s": 0.0, "jobs": 0}
 
     def place(b: int, step: int) -> None:
@@ -414,14 +429,18 @@ def generate(model: Any, jobs: Any, *, slots: int, cache_len: int, stop_ids: set
                 raise ValueError(f"job {job.key}: prefix cache has {n} positions, expected {job.length}")
             if not cache.layers[0].is_initialized:
                 _check_prefix_geometry(model.config, c, len(cache.layers))
-                for layer in cache.layers:
+                for layer, ldev in zip(cache.layers, ldevs):
                     k0 = c[0][0]
                     layer.lazy_initialization(torch.empty((slots, k0.shape[1], 0, k0.shape[3]), dtype=k0.dtype,
-                                                          device=dev))
+                                                          device=ldev))
             idx = torch.arange(step - n, step, device=dev) % cache_len
-            for layer, (k, v) in zip(cache.layers, c):
-                layer.keys[b].index_copy_(1, idx, k[0].to(dev))
-                layer.values[b].index_copy_(1, idx, v[0].to(dev))
+            idx_on = {dev: idx}
+            for layer, ldev, (k, v) in zip(cache.layers, ldevs, c):
+                li = idx_on.get(ldev)
+                if li is None:
+                    li = idx_on[ldev] = idx.to(ldev)
+                layer.keys[b].index_copy_(1, li, k[0].to(ldev))
+                layer.values[b].index_copy_(1, li, v[0].to(ldev))
             mask[b] = False
             mask[b, 0, 0, idx] = True
             row = _Row(job, None if greedy else _uniforms(job.seed, job.budget), stop_loops=stop_loops)
@@ -518,7 +537,25 @@ KV_BYTES_PER_TOKEN = {"0.6B": 114688, "1.7B": 114688, "4B": 147456, "8B": 147456
 # block not loaded (index total 43.9e9 incl. MTP); KV = 2 x layers x kv heads x head dim x 2 B: 18 x 2 x 128, 28 x 4 x 128
 MODEL_BYTES.update({"ernie-0.3B": 0.72e9, "ernie-21B": 43.6e9})
 KV_BYTES_PER_TOKEN.update({"ernie-0.3B": 18432, "ernie-21B": 57344})
+# Mistral 3 (1018 primary pair): Ministral-3-3B text model, bf16, tied embeddings; Mistral-Medium-3.5-128B bf16 total.
+# KV: 26 x 8 x 128 x 4 B and 88 x 8 x 128 x 4 B
+MODEL_BYTES.update({"ministral-3B": 7.7e9, "mistral-128B": 250e9})
+KV_BYTES_PER_TOKEN.update({"ministral-3B": 106496, "mistral-128B": 360448})
+# GPUs a model's layers are split over (accelerate device_map); absent = 1. Static so auto_batch (and a native arm's
+# key) never depend on the machine; KVT_MODEL_GPUS="mistral-128B=4" overrides (and the key records it).
+MODEL_GPUS = {"mistral-128B": 3}
 AUTO_BATCH_MAX = 32
+
+
+def model_gpus(name: str) -> int:
+    """Number of GPUs model ``name`` (suffixes "+lora:"/"+sft:" ignored) is split over: KVT_MODEL_GPUS, else MODEL_GPUS,
+    else 1."""
+    base = name.split("+")[0]
+    for item in os.environ.get("KVT_MODEL_GPUS", "").split(","):
+        n, _, g = item.partition("=")
+        if n.strip() == base and g.strip():
+            return int(g)
+    return MODEL_GPUS.get(base, 1)
 from .registry import DUAL as _DUAL  # noqa: E402
 
 for _dual, (_big, _small) in _DUAL.items():  # kvt/fusion.py dual-prefill sources
@@ -526,15 +563,22 @@ for _dual, (_big, _small) in _DUAL.items():  # kvt/fusion.py dual-prefill source
     KV_BYTES_PER_TOKEN[_dual] = KV_BYTES_PER_TOKEN[_big] + KV_BYTES_PER_TOKEN[_small]
 
 
-def auto_batch(gen: str, prefill: str | None, *, pad_to: int, max_new: int, gpu_bytes: float) -> int:
+def auto_batch(gen: str, prefill: str | None, *, pad_to: int, max_new: int, gpu_bytes: float,
+               gen_gpus: int = 1) -> int:
     """Largest batch (<= AUTO_BATCH_MAX) whose StaticCache [batch x (pad_to + max_new)] fits in 92% of the GPU beside
     the weights of the models the arm keeps loaded (``gen``, plus ``prefill`` for a transfer arm) and a reserve for
-    ONE row's prefill/bridge: 8 GB + 3 x that row's prefix cache on ``gen`` (+ 1 x its source cache on ``prefill``)."""
+    ONE row's prefill/bridge: 8 GB + 3 x that row's prefix cache on ``gen`` (+ 1 x its source cache on ``prefill``).
+    ``gen_gpus`` > 1 (a device_map model, :func:`model_gpus`): the budget is the SUM over its GPUs of (92% of a GPU
+    - the 8 GB per-GPU reserve), the source model sharing those GPUs; ``gpu_bytes`` = ONE GPU."""
     base = lambda m: m.split("+")[0]  # noqa: E731  ("<model>+lora:<file>" -> model)
     kv = KV_BYTES_PER_TOKEN[base(gen)]
     weights = MODEL_BYTES[base(gen)] + (MODEL_BYTES[base(prefill)] if prefill else 0.0)
-    reserve = 8e9 + 3 * kv * pad_to + (KV_BYTES_PER_TOKEN[base(prefill)] * pad_to if prefill else 0)
-    room = 0.92 * gpu_bytes - weights - reserve
+    if gen_gpus == 1:  # the historical expression (bitwise the same batch sizes)
+        reserve = 8e9 + 3 * kv * pad_to + (KV_BYTES_PER_TOKEN[base(prefill)] * pad_to if prefill else 0)
+        room = 0.92 * gpu_bytes - weights - reserve
+    else:
+        reserve = 3 * kv * pad_to + (KV_BYTES_PER_TOKEN[base(prefill)] * pad_to if prefill else 0)
+        room = gen_gpus * (0.92 * gpu_bytes - 8e9) - weights - reserve
     return max(1, min(AUTO_BATCH_MAX, int(room // (kv * (pad_to + max_new)))))
 
 
@@ -744,6 +788,9 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                     "max_new": max_new}
         if chat is not QWEN3:  # non-Qwen family (1018): its own key; Qwen3 keys unchanged
             settings["chat"] = chat.family
+        gen_gpus = model_gpus(gen_name)
+        if gen_gpus > 1:  # a device_map model (auto_batch budget over its GPUs): recorded in the key
+            settings["gpus"] = gen_gpus
         if sft_digest is not None:  # results of a fine-tuned checkpoint are keyed by its weights' digest
             settings["sft_digest"] = sft_digest
         if not bench.thinking:
@@ -792,7 +839,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
 
         def batch_for(mx: int) -> int:
             if batch == "auto":
-                return auto_batch(gen_name, prefill_name, pad_to=pad_all, max_new=mx, gpu_bytes=gpu_bytes)
+                return auto_batch(gen_name, prefill_name, pad_to=pad_all, max_new=mx, gpu_bytes=gpu_bytes,
+                                  gen_gpus=gen_gpus)
             return int(batch)
 
         def path_for(st: dict[str, Any]) -> tuple[Path, dict[str, Any], int]:
@@ -844,6 +892,12 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             if not path.exists():
                 path.write_text(json.dumps({"settings": key, "batch": nb, "sampler": SAMPLER}) + "\n")
             gm, tok, _ = model(gen_name)
+            from .decode import layer_devices
+
+            placed = len(set(layer_devices(gm))) or 1
+            if placed != gen_gpus:  # the key / batch assume model_gpus(gen_name) GPUs
+                raise SystemExit(f"{gen_name}: layers on {placed} devices, but model_gpus = {gen_gpus} "
+                                 f"(set KVT_MODEL_GPUS or fix the device_map)")
             if run_chat([gen_name], [tok]) is not chat:
                 raise SystemExit(f"{gen_name}: loaded tokenizer is not the {chat.family} format of this run")
             stop = chat.stop_ids(tok)  # Qwen3: {<|im_end|>, <|endoftext|>} (its eos is <|im_end|>)

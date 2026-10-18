@@ -150,10 +150,15 @@ def cmd_gen(a: argparse.Namespace) -> int:
               f"({'present' if Path(r['path']).exists() else 'missing'})", flush=True)
     t0 = time.time()
     model = load_model(a.model, device=a.device, dtype="bfloat16").model.eval()
-    torch.cuda.reset_peak_memory_stats(a.device)
+    from kvt.decode import layer_devices
+
+    # a device_map receiver (mistral-128B): the peak is summed over its GPUs (kvt.reason.generate decodes eagerly there)
+    devs = sorted({d for d in layer_devices(model) if d.type == "cuda"}, key=str) or [torch.device(a.device)]
+    for d in devs:
+        torch.cuda.reset_peak_memory_stats(d)
     tails, pol = mixed_thinking_turns(model, a.model, tok, fi["prompts"], fi["thinking"], fi["d"].continuation_len)
     wall = time.time() - t0
-    peak = torch.cuda.max_memory_allocated(a.device) / 2**30
+    peak = sum(torch.cuda.max_memory_allocated(d) for d in devs) / 2**30
     assert tails == fi["tails"] and len(pol) == len(fi["prompts"])
     del model
     torch.cuda.empty_cache()
@@ -165,6 +170,8 @@ def cmd_gen(a: argparse.Namespace) -> int:
     gpu = torch.cuda.get_device_name(a.device)
     man = manifest(fi, a.model, wall_s=round(wall, 1), gpu=gpu, limit=a.limit, chat_family=fmt.family)
     man["peak_gpu_gib"] = round(peak, 2)
+    if len(devs) > 1:
+        man["gpus"] = len(devs)
     out = Path(store) / (f"gen-{a.model}.json" if a.limit is None else f"gen-{a.model}-limit{a.limit}.json")
     out.write_text(json.dumps(man, indent=1))
     for f in man["store_files"]:
