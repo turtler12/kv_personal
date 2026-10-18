@@ -278,12 +278,20 @@ def parity_one(name: str, device: str, a: argparse.Namespace) -> dict:
             print(f"[parity] {name} {label} {vname}: kl_mean {res['variants'][vname]['kl_mean']:.3g} top1 "
                   f"{res['variants'][vname]['top1_rate']:.4f}", flush=True)
         t0 = time.time()
-        lg, rc = _forward_batch2(model, ids, other if len(other) > len(ids) else long_ + other, pad)
-        res["variants"]["noise_floor_batch2_padded"] = {"wall_s": round(time.time() - t0, 2),
-                                                        **_compare(ref_logits, ref_rc, lg, rc)}
-        print(f"[parity] {name} {label} batch2: kl_mean {res['variants']['noise_floor_batch2_padded']['kl_mean']:.3g}"
-              f" top1 {res['variants']['noise_floor_batch2_padded']['top1_rate']:.4f}", flush=True)
-        del lg, rc, ref_logits, ref_rc
+        try:  # the noise floor needs 2x the activations of the reference; an OOM is recorded, not fatal
+            lg, rc = _forward_batch2(model, ids, other if len(other) > len(ids) else long_ + other, pad)
+            res["variants"]["noise_floor_batch2_padded"] = {"wall_s": round(time.time() - t0, 2),
+                                                            **_compare(ref_logits, ref_rc, lg, rc)}
+            print(f"[parity] {name} {label} batch2: kl_mean "
+                  f"{res['variants']['noise_floor_batch2_padded']['kl_mean']:.3g} top1 "
+                  f"{res['variants']['noise_floor_batch2_padded']['top1_rate']:.4f}", flush=True)
+            del lg, rc
+        except torch.OutOfMemoryError as e:
+            res["variants"]["noise_floor_batch2_padded"] = {"skipped": f"OOM: {str(e)[:160]}"}
+            print(f"[parity] {name} {label} batch2: OOM, skipped", flush=True)
+        torch.cuda.empty_cache()
+        res["peak_gib"] = _peaks()
+        del ref_logits, ref_rc
         torch.cuda.empty_cache()
         out["prompts"][label] = res
     del model, b

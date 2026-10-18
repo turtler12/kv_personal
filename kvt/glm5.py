@@ -316,10 +316,11 @@ def balanced_device_map(sizes: list[float], devices: list[str], *, embed_bytes: 
     return dmap
 
 
-def device_map_for(cfg: Any, devices: list[str], *, fp8: bool) -> dict[str, str]:
+def device_map_for(cfg: Any, devices: list[str], *, fp8: bool, first_share: float | None = None) -> dict[str, str]:
     vocab = 2.0 * int(cfg.vocab_size) * int(cfg.hidden_size)  # embeddings / lm_head stay bf16
     return balanced_device_map(layer_bytes(cfg, bytes_per=1.0 if fp8 else 2.0), devices, embed_bytes=vocab,
-                               head_bytes=0.0 if getattr(cfg, "tie_word_embeddings", False) else vocab)
+                               head_bytes=0.0 if getattr(cfg, "tie_word_embeddings", False) else vocab,
+                               first_share=first_share)
 
 
 # module-name suffixes stored in BF16 (no weight_scale_inv) in GLM-5.3's FP8 checkpoint that its config does not
@@ -377,7 +378,10 @@ def load_glm5(spec: Any, *, device: str = "cuda:0", dtype: str = "bfloat16", loc
             q.modules_to_not_convert = skip
     receiver = cfg.model_type == "glm_moe_dsa"
     devs = devices if devices is not None else (receiver_devices(device) if receiver else [device])
-    dmap = device_map_for(cfg, devs, fp8=fp8) if len(devs) > 1 else {"": devs[0]}
+    # the first receiver GPU takes a reduced share (KVT_RECEIVER_GPU0_SHARE) only when it also holds the source
+    # (``device``); receiver GPUs 1-7 with the source on GPU 0 -> equal shares
+    share = None if devs[0] == device else 1.0
+    dmap = device_map_for(cfg, devs, fp8=fp8, first_share=share) if len(devs) > 1 else {"": devs[0]}
     model = AutoModelForCausalLM.from_pretrained(spec.model_id, revision=spec.revision, local_files_only=local_files_only,
                                                  config=cfg, device_map=dmap, dtype=rt,
                                                  attn_implementation="sdpa").eval()
