@@ -44,6 +44,13 @@ critic each round (nu 12/16, longer stage 2, more stage-1 data); (4) if time: 4B
 - Tables: `tools/receiver_sweep_table.py --models 1.7B 4B 8B 14B 32B --map 4B=rc-8660e1807241 --map
   "8B=rc-8660e1807241|file:G2n8sup1k" --map 14B=rc-8660e1807241 --map 32B=rc-8660e1807241 [--rest]`.
   Plots: `tools/plot_1013_p1.py --receiver <M> --out /root/rs/plots/1013_p1_accuracy_<M>.png`.
+- 00:10 (10-18) all 18 evals x {4B, 14B, 32B} maps done; plots 1013_p1_accuracy_{4B,14B,32B}.png published (local +
+  /workspace/lambda_OT/kvt/plots/); report §3 scaling summary (3bfd482). Deliverable 3 not triggered.
+- Deliverable 4 running: fit_4Bsrc_14B (GPU2), fit_4Bsrc_32B (GPU0), fit_4Bsrc_8B (GPU1; 8B cap1024 answers from
+  policy_answers/8B, generated at cap 1024 by the big->small session); /root/rs/after_fit.sh watchers queue smoke + core
+  (`bash /root/rs/map_eval_jobs.sh <M> <gpu> <smoke|core|rest> 4B`, job names s4B_<M>_*). Table:
+  `--map "4B>32B=rc-8660e1807241"` (gap vs the 4B native; map vs the 1.7B-source map).
+- GPU3: ZebraLogic fresh 274 (items 200-473): fresh_n17 (1.7B native), fresh_m32 (1.7B->32B map), fresh_n32 (32B native).
 - After each fit: KL curve + map shape, `bash /root/rs/map_eval_jobs.sh <M> <gpu> smoke`, check, then `core`, then `rest`.
 
 ## Resume
