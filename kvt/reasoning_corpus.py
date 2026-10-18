@@ -104,6 +104,11 @@ CORPORA = {
     "generic-kkfld-fresh": {"repo": "kvt.generic_data",
                             "rev": "8424c03f051f4c7fd1873bc34c9c3f6e6ceaec947c1f548e977b77bce136d8f1",
                             "files": (), "format": "selfstudy", "sampling": "local"},
+    # 1018 #2 (scratchpads/1018_bigsmall_iterate.md): v1 with the code / dialogue / web rows' instruction replaced by ONE
+    # free-form question about the same context written by the 8B (tools/build_qa_selfstudy_1018.py); prompts-only
+    "generic-selfstudy-qa": {"repo": "tools/build_qa_selfstudy_1018.py",
+                             "rev": "33d85889367d2127c37de4e5093d4602fb847ae0fb33e29dd89c4b97f72002d2",
+                             "files": (), "format": "selfstudy", "sampling": "local"},
     # 75% logic (arm G5): the same logic row stream (G4's logic rows first) + the first rows of each v1 generic family
     "generic-selfstudy-logic75": {"repo": "kvt.generic_data",
                                   "rev": "2ff6cf85458a5538ce0680a0eda5a397fef49072817d6dfc70cce63c810951d2",
