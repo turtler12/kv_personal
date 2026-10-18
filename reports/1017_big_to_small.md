@@ -1,6 +1,48 @@
 # 1017: big → small KV-cache transfer pilot (8B prefills → map → 1.7B decodes)
 
-*2026-10-17. Status: running (sections marked TBD are filled as results land).*
+*2026-10-17 / 18. Pod: 1×H200 (213.181.104.52). Outputs: `/workspace/lambda_OT/kvt/v3_bigsmall/`. Plot:
+`plots/1013_p1_accuracy.png` (copy `_bigsmall.png`): red = big→small pilot, hatched light red = SELF control.*
+
+## Verdict (top-line)
+
+**No.** In this setup a trained linear map from the 8B's cache into a frozen 1.7B does not beat the 1.7B alone on
+any eval. The 8B's information does not help through this channel.
+
+**Pilot: below 1.7B on all four evals, and below SELF on all four.**
+
+| eval | 1.7B | 8B | **pilot big→small** | pilot − 1.7B | **SELF** (own cache + KL-to-8B adapter) | SELF − 1.7B | pilot − SELF |
+|---|---|---|---|---|---|---|---|
+| QuALITY off, 500 (50 docs) | .552 | .768 | .492 | **−.060 [−.100, −.018]** | .546 | −.006 [−.026, +.014] | **−.054 [−.094, −.014]** |
+| QuALITY think, 500 | .638 | .838 | .568 | **−.070 [−.110, −.032]** | .624 | −.014 [−.048, +.018] | **−.056 [−.104, −.012]** |
+| DevEval 500 (76 repos) | .274 | .380 | .200 | **−.074 [−.105, −.044]** | .234 | **−.040 [−.069, −.011]** | **−.034 [−.064, −.004]** |
+| ZebraLogic 200 | .595 | .790 | .385 | **−.210 [−.275, −.145]** | .585 | −.010 [−.070, +.050] | **−.200 [−.270, −.130]** |
+
+- Paired, clustered 95% CIs with the plot's clusters / resamples (`tools/plot_1013_p1.py --rev-* --rev2-*`). Bold = the
+  CI excludes 0.
+- Gap closed (pilot): −.28 / −.35 / −.70 / −1.08, i.e. the pilot moves away from the 8B.
+- **Pre-registered rule (§0)** — "8B information helps iff big→small − SELF > 0 with CI excluding 0 on ≥ 2 of 4,
+  none significantly negative": **failed in the strongest way.** big→small − SELF is significantly NEGATIVE on all 4.
+- **User's bar** (beat 1.7B native): **not met by any arm.**
+  - SELF ties native on 3 of 4 and loses DevEval.
+  - The round-2 FUSION variants, which keep the 1.7B's own cache and add 8B information, all failed the QuALITY-off gate:
+
+| arm (round 2; one knob each vs the pilot recipe) | held-out KL | held-out CW-KL | QuALITY-off | gate |
+|---|---|---|---|---|
+| 1.7B native (reference) | .555 | 1.698 | .552 | — |
+| stage 1 alone (ridge base, no stage 2) | .996 | 3.503 | .456 | — |
+| pilot big→small | .2985 | .740 | .492 | (pre-registered pair) |
+| SELF | .2824 | .660 | .546 | (pre-registered pair) |
+| FUSION (1.7B own KV + 8B band → correction) | .2816 | .651 | .530 | out |
+| FUSION-CW (+ context-weighted KL) | .3159 | **.581** | .544 | out |
+| FUSION-anchor (+ .1 · KL to native 1.7B) | PENDING | PENDING | PENDING | PENDING |
+| SELF-CW (CW objective on the SELF base) | PENDING | PENDING | PENDING | PENDING |
+
+- **Why**, from the held-out readouts (§4–5): everything the KL-to-8B objective buys is *steering* the 1.7B's own
+  distribution (SELF gets it with no 8B information).
+  - Matched FUSION ties SELF on KL and CW-KL (±1–2 SE).
+  - The replace-cache pilot pays a large stage-1 reading loss that stage 2 cannot recover. It stays worse than SELF on
+    every readout.
+  - Lower KL to the 8B on the 8B's own continuations does not turn into better reading on the evals.
 
 ## 0. Pre-registration (written 2026-10-17 ~20:30 UTC, before any big→small or SELF eval result existed)
 
@@ -138,16 +180,130 @@ Parent: **G2n8-sup1k** (`rc-8660e1807241`, the canonical generic 1.7B→8B map, 
   - The stub base has 1,024 rows for 8,192 features. The uncentered ridge interpolates (one head's |W| = 57k).
   - The same stub in the normal direction (1.7B→8B, teacher = decode) gives 17.5 (|W| 635k).
   - So the stub breaks both directions equally. The teacher path is clean.
-- **Real base (200 × 32k, 409,600 rows):** TBD.
+- **Real base** (`rc-15070586ee33` = the pilot without a learned stage; 200 × 32k, 409,600 rows, ~15 min on the H200;
+  shares `_base_cache` with the pilot):
+  - one head's |W| is 340, so the base is well posed;
+  - diag on the 100 held-out stage-2 rows:
 
-## 4. Fit curve (held-out KL by step)
+  | KL | value |
+  |---|---|
+  | 8B ‖ 1.7B native | .555 |
+  | 8B ‖ 1.7B on the mapped base | .996 |
+  | 1.7B native ‖ 1.7B on the mapped base (map error alone) | .567 |
 
-TBD
+  - Stage 1 alone sits well below plain 1.7B relative to the 8B: the map's own error is as large as the whole
+    1.7B-vs-8B gap.
+  - **Stage-1-alone QuALITY-off 500: .456** (1.7B native .552, 8B .768).
 
-## 5. Evals
+## 4. Fit curves (held-out KL to the 8B by optimizer step; 100 held-out rows; check every 5 steps, patience 4)
 
-TBD
+| step | 0 | 10 | 20 | 50 | 100 | 150 | best (step) | stop |
+|---|---|---|---|---|---|---|---|---|
+| **pilot** big→small (`rc-5c68571f87df`) | .996 | .827 | .484 | .352 | .320 | .308 | **.2985** (255) | 275 |
+| **SELF** control (`file:SELF1017`) | .555 (= native) | .430 | .334 | .296 | .287 | .284 | **.2824** (170) | 190 |
+
+- **Pilot:** 11.2 s/step on the H200, about 51 min. Early stop on the held-out KL.
+- **SELF:** 13 s/step. Its step-0 value equals native KL(8B ‖ 1.7B), so the identity base is exact.
+- The pilot passes the native floor (.555) at about step 18 and ends 46% below it. SELF, with no 8B information, ends
+  lower.
+
+Round-2 fits (same data, same stage-2 recipe; early stopping on the held-out objective):
+
+| arm | s/step | best held-out (objective) @ step | stop |
+|---|---|---|---|
+| FUSION (`file:FUSE1017`) | 19.4 | KL .2816 @ 175 | 195 |
+| FUSION-CW (`file:FUSECW1017`) | 19–22 | CW-KL .5810 @ 180 | 200 |
+| FUSION-anchor (`file:FUSEANC1017`) | ~22 | PENDING | |
+| SELF-CW (`file:SELFCW1017`) | | PENDING | |
+
+## 5. Evals and held-out readouts
+
+### 5.1 Evals (paired, clustered 95% CIs; the plot's items / prompts / budgets / scorers)
+
+The pilot and SELF table is in the Verdict section. Protocol:
+- ZebraLogic: first 200 of the fixed order, thinking on, 4,096 + out-of-budget retry 8,192.
+- QuALITY off: `--option-format letters --transfer-split ctx`, 500 questions on 50 documents.
+- QuALITY think: same, 4,096 + 8,192.
+- DevEval: 500, pass@1, 1,024 + 4,096 retry, scorer `deveval-score-v2-clean`.
+- All on H200; the natives are the plot's (H100) rows. The pilot run also recomputed QuALITY-off natives on H200 and they
+  match exactly (.552 / .768).
+
+Outcome detail:
+- **Pilot ZebraLogic:** 77 correct, 9 wrong, 1 looped, **113 / 200 out of budget at 8,192**. The mapped cache makes the
+  1.7B reason without finishing.
+- **SELF ZebraLogic:** 76 out of budget.
+- **DevEval:** pilot 100 / 500 pass, SELF 117 / 500.
+- **QuALITY-off calibration (pilot vs native):**
+  - option mass is the same (mean .843 both);
+  - letter histogram 110 / 145 / 120 / 125 vs 117 / 145 / 130 / 108 (gold 124 / 121 / 122 / 133);
+  - so the pilot's drop is reading, not letter calibration.
+- **QuALITY-off gate:** FUSION .530, FUSION-CW .544. Both are below native .552, so neither got further evals
+  (pre-registered gate; reported, not hidden).
+  - FUSION-anchor: PENDING. SELF-CW: PENDING.
+
+### 5.2 Held-out readouts (100 held-out stage-2 rows, 87,830 continuation tokens; `tools/bigsmall_ctxsplit.py`)
+
+Definitions:
+- **KL:** the fit's held-out KL(8B ‖ arm), per-doc mean.
+- **CW-KL:** context-weighted, w_t = .1 + .9 d_t / mean_doc(d), with d_t = KL(8B with prompt ‖ 8B on [chat header] +
+  continuation).
+- **top-20 % / rest:** the token KL split at the 80th percentile of d_t. The context dependence is very concentrated:
+  mean d is 2.74 in the top 20 % vs .047 in the rest.
+- **fid.:** KL(native 1.7B ‖ arm) on the top-decile d tokens, i.e. how far the arm moves the 1.7B where the context
+  matters.
+
+| arm | KL | CW-KL | KL top-20 % | KL rest | fid. |
+|---|---|---|---|---|---|
+| 1.7B native | .5548 ± .030 | 1.698 ± .120 | 1.363 | .278 | 0 |
+| stage-1 base | .9961 | 3.503 | 2.722 | .455 | 2.373 |
+| pilot | .2985 ± .015 | .740 ± .042 | .681 | .172 | .529 |
+| SELF | .2823 ± .015 | .660 ± .043 | .619 | .166 | .267 |
+| FUSION | .2816 ± .015 | .651 ± .042 | .613 | .167 | .268 |
+| FUSION-CW | .3159 ± .016 | .581 ± .031 | .626 | .203 | .339 |
+
+Paired differences (SE over the 100 docs):
+
+| contrast | KL | CW-KL | verdict |
+|---|---|---|---|
+| pilot − SELF | +.0162 ± .0027 | +.0800 ± .0113 | SELF better at ~6–7 SE |
+| SELF − FUSION | +.0008 ± .0006 | +.0095 ± .0054 | tie (< 2 SE) |
+| SELF − FUSION-CW | −.0336 ± .0017 | +.0792 ± .0184 | FUSION-CW trades standard KL for CW-KL. SELF was not CW-trained → SELF-CW decides (PENDING) |
+| FUSION − FUSION-CW | −.0344 ± .0018 | +.0697 ± .0199 | |
+
+- Arm (c), FUSION + r256, was conditional on FUSION beating SELF on CW-KL by > 2 SE. It did not (1.8 SE), so (c) was
+  not run.
+- The r256 pilot was dropped per the critic (`scratchpads/1017_bigsmall_critic.md` §2.3).
 
 ## 6. Honest read
 
-TBD
+- **The big→small pilot fails cleanly.** It loses to the 1.7B alone on all four evals (−.06 to −.21) and to SELF on all
+  four.
+  - The stage-1 ridge cannot map the 8B's cache into the 1.7B's without losing what the 1.7B needs to read: the map's
+    own error (.567 nats vs native) is as large as the whole 1.7B–8B gap.
+  - Stage 2 recovers only part of it (QuALITY-off .456 → .492; native .552).
+  - In the forward direction (1.7B → 8B) the target model is the stronger reader and the map only has to reach its
+    space. Here the weak reader must read a translated cache.
+- **The KL-to-8B objective mainly buys steering.**
+  - SELF removes half of native's held-out KL to the 8B (.555 → .282), including on the context-dependent tokens
+    (1.36 → .62), with no 8B information at all.
+  - Yet it reads exactly as well as native: QuALITY-off .546, QuALITY-think .624, ZebraLogic .585.
+  - On code it is slightly worse (DevEval −.040). So lower teacher-forced KL on the 8B's own answers is not a proxy for
+    eval gains here.
+- **Feeding the 8B's information through a linear channel next to the 1.7B's own cache (FUSION) adds nothing
+  measurable.** It ties SELF on KL and CW-KL, and its QuALITY-off is .530.
+  - Re-weighting the loss toward context-dependent tokens (FUSION-CW) lowers the CW-KL but not QuALITY-off (.544).
+  - Anchor and SELF-CW: PENDING.
+- **Conclusion (pending the last two arms):** with a frozen 1.7B reader at the context split, a linear cache map does
+  not transfer the 8B's reading.
+  - The remaining levers are outside the current rules and need the user's sign-off (critic §2.4 / brainstorm #2–#3):
+    a reader-side LoRA on the 1.7B's q/o projections trained with the map, the question inside the 8B's prefill, or
+    cross-attention into the 8B's native KV.
+- **The SELF control** (the "open control" of the original task) was run because the user approved it. It is what
+  separates steering from information here. Its result: the pilot's apparent KL gain is steering, and the 8B route is
+  worse than steering alone.
+- **Caveats:**
+  - One fit seed per arm. GPU fits are not bitwise reproducible.
+  - The 8B turns were regenerated (cap 1,024, not sup1k's cached 4k-then-truncated turns; same keys, distributionally
+    equivalent).
+  - Natives from the plot (H100), arms on H200 (the QuALITY-off natives were re-checked on H200: identical).
+  - Selection used held-out (CW-)KL; QuALITY-off was a compute gate only.
