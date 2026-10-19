@@ -1,0 +1,373 @@
+{
+  "identity": {
+    "mapper": {
+      "file_sha256": "9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6",
+      "fused": true,
+      "name": "G2n8sup1k",
+      "recipe": "rc-8660e1807241",
+      "semantic_digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a"
+    },
+    "source_model": {
+      "model_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "target_model": {
+      "model_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    }
+  },
+  "protocol": {
+    "lily": {
+      "benchmark_suffix": "none",
+      "option_format": "text",
+      "sample_counts": [
+        84,
+        97,
+        200,
+        500
+      ],
+      "source": "reports/1016_canonical_generic_map.md"
+    },
+    "service": {
+      "benchmark_suffix": "_chat",
+      "long_n": 20,
+      "option_format": "chat",
+      "short_n": 100,
+      "transfer_split": "full"
+    }
+  },
+  "rows": [
+    {
+      "arms": {
+        "mapped": {
+          "lily": 0.684,
+          "lily_inside_service_ci": false,
+          "service": 0.45,
+          "service_ci": [
+            0.35,
+            0.55
+          ],
+          "service_minus_lily": -0.23400000000000004
+        },
+        "source": {
+          "lily": 0.594,
+          "lily_inside_service_ci": false,
+          "service": 0.38,
+          "service_ci": [
+            0.29,
+            0.48
+          ],
+          "service_minus_lily": -0.21399999999999997
+        },
+        "target": {
+          "lily": 0.744,
+          "lily_inside_service_ci": true,
+          "service": 0.73,
+          "service_ci": [
+            0.64,
+            0.81
+          ],
+          "service_minus_lily": -0.014000000000000012
+        }
+      },
+      "benchmark": "hellaswag_chat",
+      "context": "short",
+      "label": "HellaSwag",
+      "lily_n": 500,
+      "reasoning": "off",
+      "service_n": 100
+    },
+    {
+      "arms": {
+        "mapped": {
+          "lily": 0.768,
+          "lily_inside_service_ci": true,
+          "service": 0.75,
+          "service_ci": [
+            0.67,
+            0.83
+          ],
+          "service_minus_lily": -0.018000000000000016
+        },
+        "source": {
+          "lily": 0.734,
+          "lily_inside_service_ci": true,
+          "service": 0.79,
+          "service_ci": [
+            0.71,
+            0.87
+          ],
+          "service_minus_lily": 0.05600000000000005
+        },
+        "target": {
+          "lily": 0.79,
+          "lily_inside_service_ci": false,
+          "service": 0.9,
+          "service_ci": [
+            0.84,
+            0.96
+          ],
+          "service_minus_lily": 0.10999999999999999
+        }
+      },
+      "benchmark": "piqa_chat",
+      "context": "short",
+      "label": "PIQA",
+      "lily_n": 500,
+      "reasoning": "off",
+      "service_n": 100
+    },
+    {
+      "arms": {
+        "mapped": {
+          "lily": 0.46,
+          "lily_inside_service_ci": false,
+          "service": 0.59,
+          "service_ci": [
+            0.49,
+            0.69
+          ],
+          "service_minus_lily": 0.12999999999999995
+        },
+        "source": {
+          "lily": 0.382,
+          "lily_inside_service_ci": false,
+          "service": 0.53,
+          "service_ci": [
+            0.43,
+            0.63
+          ],
+          "service_minus_lily": 0.14800000000000002
+        },
+        "target": {
+          "lily": 0.552,
+          "lily_inside_service_ci": false,
+          "service": 0.83,
+          "service_ci": [
+            0.75,
+            0.9
+          ],
+          "service_minus_lily": 0.2779999999999999
+        }
+      },
+      "benchmark": "arc_challenge_chat",
+      "context": "short",
+      "label": "ARC-Challenge",
+      "lily_n": 500,
+      "reasoning": "off",
+      "service_n": 100
+    },
+    {
+      "arms": {
+        "mapped": {
+          "lily": 0.634,
+          "lily_inside_service_ci": true,
+          "service": 0.45,
+          "service_ci": [
+            0.25,
+            0.65
+          ],
+          "service_minus_lily": -0.184
+        },
+        "source": {
+          "lily": 0.552,
+          "lily_inside_service_ci": true,
+          "service": 0.6,
+          "service_ci": [
+            0.4,
+            0.8
+          ],
+          "service_minus_lily": 0.04799999999999993
+        },
+        "target": {
+          "lily": 0.768,
+          "lily_inside_service_ci": true,
+          "service": 0.85,
+          "service_ci": [
+            0.7,
+            1.0
+          ],
+          "service_minus_lily": 0.08199999999999996
+        }
+      },
+      "benchmark": "quality_d50q10_chat",
+      "context": "long",
+      "label": "QuALITY",
+      "lily_n": 500,
+      "reasoning": "off",
+      "service_n": 20
+    },
+    {
+      "arms": {
+        "mapped": {
+          "lily": 0.652,
+          "lily_inside_service_ci": false,
+          "service": 0.4,
+          "service_ci": [
+            0.2,
+            0.6
+          ],
+          "service_minus_lily": -0.252
+        },
+        "source": {
+          "lily": 0.478,
+          "lily_inside_service_ci": true,
+          "service": 0.4,
+          "service_ci": [
+            0.2,
+            0.6
+          ],
+          "service_minus_lily": -0.07799999999999996
+        },
+        "target": {
+          "lily": 0.636,
+          "lily_inside_service_ci": true,
+          "service": 0.8,
+          "service_ci": [
+            0.6,
+            0.95
+          ],
+          "service_minus_lily": 0.16400000000000003
+        }
+      },
+      "benchmark": "contractnli_d50q10_chat",
+      "context": "long",
+      "label": "ContractNLI",
+      "lily_n": 500,
+      "reasoning": "off",
+      "service_n": 20
+    },
+    {
+      "arms": {
+        "mapped": {
+          "lily": 0.833,
+          "lily_inside_service_ci": true,
+          "service": 0.65,
+          "service_ci": [
+            0.45,
+            0.85
+          ],
+          "service_minus_lily": -0.18299999999999994
+        },
+        "source": {
+          "lily": 0.679,
+          "lily_inside_service_ci": true,
+          "service": 0.5,
+          "service_ci": [
+            0.3,
+            0.7
+          ],
+          "service_minus_lily": -0.17900000000000005
+        },
+        "target": {
+          "lily": 0.869,
+          "lily_inside_service_ci": true,
+          "service": 0.75,
+          "service_ci": [
+            0.55,
+            0.9
+          ],
+          "service_minus_lily": -0.119
+        }
+      },
+      "benchmark": "bamboo_paperqa_16k_chat",
+      "context": "long",
+      "label": "BAMBOO PaperQA",
+      "lily_n": 84,
+      "reasoning": "off",
+      "service_n": 20
+    },
+    {
+      "arms": {
+        "mapped": {
+          "lily": 0.675,
+          "lily_inside_service_ci": true,
+          "service": 0.7,
+          "service_ci": [
+            0.5,
+            0.9
+          ],
+          "service_minus_lily": 0.02499999999999991
+        },
+        "source": {
+          "lily": 0.675,
+          "lily_inside_service_ci": true,
+          "service": 0.5,
+          "service_ci": [
+            0.3,
+            0.7
+          ],
+          "service_minus_lily": -0.17500000000000004
+        },
+        "target": {
+          "lily": 0.815,
+          "lily_inside_service_ci": true,
+          "service": 0.7,
+          "service_ci": [
+            0.5,
+            0.9
+          ],
+          "service_minus_lily": -0.11499999999999999
+        }
+      },
+      "benchmark": "longhealth_test_chat",
+      "context": "long",
+      "label": "LongHealth",
+      "lily_n": 200,
+      "reasoning": "off",
+      "service_n": 20
+    },
+    {
+      "arms": {
+        "mapped": {
+          "lily": 0.464,
+          "lily_inside_service_ci": false,
+          "service": 0.15,
+          "service_ci": [
+            0.0,
+            0.3
+          ],
+          "service_minus_lily": -0.31400000000000006
+        },
+        "source": {
+          "lily": 0.258,
+          "lily_inside_service_ci": true,
+          "service": 0.2,
+          "service_ci": [
+            0.05,
+            0.4
+          ],
+          "service_minus_lily": -0.057999999999999996
+        },
+        "target": {
+          "lily": 0.443,
+          "lily_inside_service_ci": false,
+          "service": 0.1,
+          "service_ci": [
+            0.0,
+            0.25
+          ],
+          "service_minus_lily": -0.34299999999999997
+        }
+      },
+      "benchmark": "longbench2_28k_chat",
+      "context": "long",
+      "label": "LongBench v2",
+      "lily_n": 97,
+      "reasoning": "off",
+      "service_n": 20
+    }
+  ],
+  "schema_version": 1,
+  "verdict": {
+    "comparisons": 24,
+    "inside_by_arm": {
+      "mapped": 4,
+      "source": 6,
+      "target": 5
+    },
+    "lily_estimates_inside_service_ci": 15,
+    "reason": "prompt and sample protocols differ; native and mapped arms both move materially",
+    "reproduces_lily": false
+  }
+}

@@ -14,6 +14,7 @@
 - All **61 live SSE performance requests succeeded**. Classification, arithmetic reasoning, and long-context retrieval returned the expected answers.
 - In the service-format quality pilot, the mapped arm generally sits between the 1.7B and native 8B, but recovery is uneven. It improves over 1.7B on HellaSwag, ARC-Challenge, BAMBOO PaperQA, and LongHealth; ties ContractNLI; and regresses on PIQA and QuALITY.
 - The quality pilot does **not** justify a broad quality-equivalence claim with native 8B. Short-task macro accuracy is `.597` mapped vs `.567` 1.7B and `.820` 8B. Long-task macro accuracy is `.470` mapped vs `.440` 1.7B and `.640` 8B, with wide `n=20` intervals and an unstable LongBench v2 slice.
+- This pilot also does **not reproduce Lily's canonical quality chart**. It uses chat-format prompts and 20–100 items, while Lily uses historical text-format prompts and 84–500 items. Only 4 of 8 canonical mapped-arm estimates fall inside this pilot's confidence intervals. See [`lily-quality-comparison.md`](lily-quality-comparison.md) for the exact per-benchmark comparison.
 
 ## Live service performance
 
