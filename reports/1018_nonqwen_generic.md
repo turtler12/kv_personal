@@ -279,3 +279,20 @@ think benches / ZebraLogic 4,096 + 8,192. Reasoning-on and generation arms: kvt.
   was broken by the position-0 mismatch (stage-1 docs started with a raw content token; every stage-2 / eval sequence
   starts with `<s>`, the receiver's attention sink); with `<s>` in stage 1 the base alone sits in the range of the Qwen
   bases (.3–.4). (ERNIE's stage-1 docs also had no BOS; noted, not rerun.)
+
+### 2.4 ν 16 + BOS fit and the winner (2×B200, paired, pre-registered)
+- **Fit rc-fdbb2bdf6ef3:** early stop of the recipe at step 140/640 (patience 4; the declared step-200 wall-clock cap did not
+  fire); best held-out KL **.1230 @ step 120** (base .257; ν 8 fit best .1706, old pod). Map
+  mapper-k16-l0.01-s16-std0-696d874cea7b-ridge_distill, digest 00b9341abcba; 52 s/step.
+- **Rule (pre-registered):** ν 16 + BOS wins iff it beats ν 8 on QuALITY-off or DevEval with a paired CI excluding 0 and
+  doesn't lose on the other; otherwise ν 8. Both maps evaluated on B200 with identical items / budgets / seed.
+
+| eval (B200) | n (clusters) | 3B | ν 8 map | ν 16 + BOS map | 128B | ν16+BOS − ν8 |
+|---|---|---|---|---|---|---|
+| QuALITY-off, raw letters + `<s>` | 200 (20 docs) | .715 | .680 | .705 | .880 | +.025 [−.050, +.095] (tie) |
+| DevEval (v2-clean, 1,024 + 4,096) | 500 (76 repos) | (B200 rerun pending) | .384 | .426 | (pending) | **+.042 [+.006, +.077]*** |
+
+**Winner: ν 16 + BOS** (DevEval CI excludes 0, QuALITY tie). ν 8's DevEval on B200 (.384) equals its H200 value. The full
+evals + plot use the ν 16 + BOS map with every bar (both natives included) from B200. Eval layout: the 128B over both
+B200s (44 / 44 layers, KVT_RECEIVER_GPU0_SHARE=1.0), batch 8 (auto batch assumed an even split and ran out of memory
+with the default 33 / 55 split).

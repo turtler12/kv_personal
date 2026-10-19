@@ -38,8 +38,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 SRC, RECV = "ministral-3B", "mistral-128B"
 PAIR = f"{SRC}-to-{RECV}"
-CFG = "rc-f6d4a0544319"  # mistral_sup1k_L31500: the KVLingo generic sup1k recipe, context 31,500 (report §2)
-MAP_NAME = "sup1k"
+# The winning map (report §2.3-2.4): sup1k with kv_nu 16 and <s>-prefixed stage-1 docs (base.bos), 2xB200; it beat the
+# nu 8 map rc-f6d4a0544319 under the pre-registered rule (DevEval +.042*, QuALITY tie). Override with --cfg.
+CFG = "rc-fdbb2bdf6ef3"
+MAP_NAME = "sup1k ν16+BOS"
+CFG_DEFAULT, MAP_NAME_DEFAULT = CFG, MAP_NAME
 NAMES = ("Ministral-3-3B", "Mistral-Medium-3.5-128B")
 TICK_NAMES = ("3B", "128B")
 OFF = ("hellaswag", "piqa", "arc_challenge", "quality_d50q10", "contractnli_d50q10", "bamboo_paperqa_16k",
@@ -102,12 +105,15 @@ def main(argv: list[str] | None = None) -> int:
     argv = argv[:argv.index("--")] if "--" in argv else argv
     ap = argparse.ArgumentParser(prog="tools/plot_1018_mistral.py")
     ap.add_argument("--out", default="plots/1018_mistral_accuracy.png")
+    ap.add_argument("--cfg", default=None, help=f"map cfg (default {CFG_DEFAULT})")
+    ap.add_argument("--map-name", default=None, help=f"map name in labels (default {MAP_NAME_DEFAULT!r})")
     ap.add_argument("--bcb-scorer", default=None, help="required BigCodeBench scorer key (default: plot_1013_p1.BCB_KEY)")
     ap.add_argument("--no-validate", action="store_true")
     ap.add_argument("--table-json", default=None, help="also write the per-eval table JSON (receiver_sweep_table)")
     ap.add_argument("--table-md", default=None, help="also write the per-eval table markdown (--wide)")
     ap.add_argument("--table-only", action="store_true", help="only the table (no plot)")
     a = ap.parse_args(argv)
+    globals().update(CFG=a.cfg or CFG_DEFAULT, MAP_NAME=a.map_name or MAP_NAME_DEFAULT)
     import os
 
     import plot_1013_p1 as P
