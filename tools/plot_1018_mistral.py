@@ -25,7 +25,9 @@ On the pod (analysis only, no GPU):
     source /root/rs/rs_env.sh
     CUDA_VISIBLE_DEVICES= nice -n 10 python tools/plot_1018_mistral.py [--out plots/1018_mistral_accuracy.png] \\
         [--table-json t.json --table-md t.md] [--bcb-scorer KEY] [--no-validate]
-``--table-only`` skips the plot. Extra arguments after ``--`` go to plot_1013_p1.py unchanged.
+``--table-only`` skips the plot. ``--only quality_d50q10 zebralogic_cot deveval`` restricts plot + table to those evals
+(names as in OFF / ON / GEN; the 1018 core-3 plot); ``--header-line TEXT`` (repeat) adds protocol lines to the plot.
+Extra arguments after ``--`` go to plot_1013_p1.py unchanged.
 """
 from __future__ import annotations
 
@@ -80,6 +82,16 @@ def header_lines(bcb_key: str) -> list[str]:
     ]
 
 
+ONLY: tuple[str, ...] = ()  # --only: plot / table just these evals (OFF / ON / GEN names)
+EXTRA_HEADER: list[str] = []
+# plot_1013_p1's SUPER names of the evals (zebralogic_cot is read in zebralogic's slot via --bench-sub)
+_PLOT_NAME = {"zebralogic_cot": "zebralogic"}
+
+
+def _keep(b: str) -> bool:
+    return not ONLY or b in ONLY
+
+
 def plot_argv(out: str, bcb_key: str, extra: list[str]) -> list[str]:
     argv = ["--receiver-pair", PAIR, "--receiver-cfg", CFG, "--receiver-name", MAP_NAME, "--out", out,
             "--names", *NAMES, "--tick-names", *TICK_NAMES, "--deveval-scorer", DEVEVAL_KEY, "--bcb-scorer", bcb_key,
@@ -87,12 +99,14 @@ def plot_argv(out: str, bcb_key: str, extra: list[str]) -> list[str]:
     argv += [x for b in OFF for x in ("--bench-sub", f"{b}={b}_bos")] + ["--bench-sub", "zebralogic=zebralogic_cot"]
     argv += [x for b, n in GEN_N.items() for x in ("--bench-n", f"{b}={n}")]
     argv += [x for b in DROPPED for x in ("--drop-bench", b)]
-    argv += [x for hl in header_lines(bcb_key) for x in ("--header-line", hl)]
+    argv += [x for b in (*OFF, *ON, *GEN) if not _keep(b) for x in ("--drop-bench", _PLOT_NAME.get(b, b))]
+    argv += [x for hl in header_lines(bcb_key) + EXTRA_HEADER for x in ("--header-line", hl)]
     return argv + extra
 
 
 def table_argv(js: str | None, md: str | None) -> list[str]:
-    benches = [f"off/{b}_bos" for b in OFF] + [f"on/{b}" for b in ON] + [f"gen/{b}" for b in GEN]
+    benches = ([f"off/{b}_bos" for b in OFF if _keep(b)] + [f"on/{b}" for b in ON if _keep(b)]
+               + [f"gen/{b}" for b in GEN if _keep(b)])
     argv = ["--source", SRC, "--models", SRC, RECV, "--map", f"{RECV}={CFG}", "--benches", *benches,
             "--examples", str(FIRST_N), "--wide"]
     argv += [x for b, n in GEN_N.items() for x in ("--bench-n", f"{b}={n}")]
@@ -112,8 +126,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--table-json", default=None, help="also write the per-eval table JSON (receiver_sweep_table)")
     ap.add_argument("--table-md", default=None, help="also write the per-eval table markdown (--wide)")
     ap.add_argument("--table-only", action="store_true", help="only the table (no plot)")
+    ap.add_argument("--only", nargs="+", default=None, help="plot / table only these evals (OFF / ON / GEN names)")
+    ap.add_argument("--header-line", action="append", default=[], help="an extra protocol line in the plot (repeat)")
     a = ap.parse_args(argv)
-    globals().update(CFG=a.cfg or CFG_DEFAULT, MAP_NAME=a.map_name or MAP_NAME_DEFAULT)
+    if a.only and set(a.only) - set(OFF + ON + GEN):
+        ap.error(f"--only: unknown evals {sorted(set(a.only) - set(OFF + ON + GEN))}")
+    globals().update(CFG=a.cfg or CFG_DEFAULT, MAP_NAME=a.map_name or MAP_NAME_DEFAULT, ONLY=tuple(a.only or ()),
+                     EXTRA_HEADER=list(a.header_line))
     import os
 
     import plot_1013_p1 as P
