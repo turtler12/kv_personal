@@ -130,8 +130,10 @@ def main() -> int:
             e = lambda m, n: ((m.float() - n.float()).norm() / n.float().norm()).item()  # noqa: E731
             per.append({"layer": li, "k_rel": e(mk[:, :, 1:], nk[:, :, 1:]), "v_rel": e(mv[:, :, 1:], nv[:, :, 1:]),
                         "k0_rel": e(mk[:, :, :1], nk[:, :, :1]), "v0_rel": e(mv[:, :, :1], nv[:, :, :1]),
-                        "k0_norm_ratio": (nk[:, :, :1].float().norm() / nk[:, :, 1:].float().norm(dim=-1).mean()).item(),
-                        "v0_norm_ratio": (nv[:, :, :1].float().norm() / nv[:, :, 1:].float().norm(dim=-1).mean()).item()})
+                        # per-head vector norms on both sides (before 1018-sink the numerator was the norm over all
+                        # KV heads at once, i.e. inflated by sqrt(#KV heads))
+                        "k0_norm_ratio": (nk[:, :, :1].float().norm(dim=-1).mean() / nk[:, :, 1:].float().norm(dim=-1).mean()).item(),
+                        "v0_norm_ratio": (nv[:, :, :1].float().norm(dim=-1).mean() / nv[:, :, 1:].float().norm(dim=-1).mean()).item()})
         res["per_layer"] = per
         if a.layers:
             only = []

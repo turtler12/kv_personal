@@ -15,16 +15,35 @@ Everything below is decided. If something is genuinely impossible as written, do
 what you changed and why in the report, and do not silently substitute.
 
 ---------------------------------------------------------------------------------------------------------------------
-## 0. Pod access (RunPod) — FILL IN BEFORE HANDING OFF
+## 0. Pod access (RunPod) 
+SSH
 
-```
-# ===== paste the pod's connection info here =====
-GPUs:                      7 × H200
-SSH via RunPod proxy:      ssh <POD_ID>-<NUM>@ssh.runpod.io -i ~/.ssh/id_ed25519
-SSH over exposed TCP:      ssh root@<IP> -p <PORT> -i ~/.ssh/id_ed25519
-Network volume mount:      /workspace            (fresh, empty)
-# ================================================
-```
+Connect to your Pod using SSH. (No support for SCP & SFTP)
+
+$
+ssh mzif925lv9diqc-64411f17@ssh.runpod.io -i ~/.ssh/id_ed25519
+
+SSH over exposed TCP
+
+Connect to your Pod using SSH over a direct TCP connection. (Supports SCP & SFTP)
+
+$
+ssh root@213.181.104.59 -p 18155 -i ~/.ssh/id_ed25519
+
+Web terminal
+
+Connect to your Pod using a terminal directly in your browser
+Enable web terminal
+Direct TCP ports
+
+Connect to your Pod using direct TCP connections to exposed ports.
+
+SSH 213.181.104.59:18155
+
+:22
+
+This is 6 H200s. Make sure to save all data in workspace/ (there's a network volume)
+
 
 How to work with the pod (you run on a separate machine and drive the pod over SSH):
 - **Use the exposed-TCP command** for everything (it supports `scp`/`rsync`; the RunPod proxy does not, and the proxy
