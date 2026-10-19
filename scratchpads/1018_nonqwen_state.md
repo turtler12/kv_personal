@@ -119,3 +119,50 @@ _base_cache + _resume,runs,plots,logs,q} -> /workspace/lambda_OT/kvt/mistral1018
 scorer_env.sh / score_gen.sh. Local watcher: `.rs1018/watch_local.sh` (Monitor; alerts only). `.rs1018/pod_addr` = "ip port".
 Stage-2 crash-resume = kvt/resume.py (KVLingo: params + AdamW + best + early-stop tracker at every held-out check =
 every 5 steps; key includes the GPU model, so it resumes on the same GPU type only); the base is saved in _base_cache.
+
+## 2026-10-19 ~06:10 UTC: 2×B200 pod STOPPED by the user (finish on a fresh pod)
+Last pod: `ssh -o ConnectTimeout=20 root@216.243.220.137 -p 11260 -i ~/.ssh/id_ed25519` (2×B200; gone after the stop).
+Mirror: `/workspace/lambda_OT/kvt/mistral1018/` (manual full sync 06:02–06:09 UTC, ok=1: all 3 mapper safetensors +
+runconfigs, cache, reason incl. scores and the PARTIAL zebralogic_cot native file, runs, logs, q). Kit scripts: all in
+`tools/mistral1018_pod/` (copy to /root/rs/ on the new pod).
+
+**Results so far (all B200, paired, clustered 95% CIs; `tools/plot_1018_mistral.py --table-only`):**
+- DevEval (v2-clean, 500 items / 76 repos): 3B **.294** [.249, .340] (B200 re-run in nat_deveval, `deveval/native/
+  ministral-3B/full-983797628e.jsonl`; the H200 run .280 sits in `_h200/`, not plotted), map ν16+BOS **.426**, 128B
+  **.490** (full-3dd7c7562b); map − 3B +.132 [+.093, +.171]*, map − 128B −.064*, gap recovered .67 [.52, .83].
+- QuALITY-off (raw letters + `<s>`, 200 q / 20 docs): 3B **.715** / map **.705** / 128B **.880**; map − 3B −.010
+  [−.075, +.040] (tie), gap recovered −.06 [−.63, .23].
+- Natives done + scored: QMSum 3B .452 / 128B .493; MATH-500 .820 / .935; BCB .380 / .610 (scorer
+  bcb-score-v1+env-31ee2bc7f098 = kvt.gen_bcb.scorer_key() on the pod; MATH math500-score-v1+env-9899c2d7a885).
+- zebralogic_cot natives: 128B first pass 200/200 done, its out-of-budget retry (25 rows, 8,192) was at 3/25 at the
+  stop; the 3B arm not started. Map arm not started.
+
+**Resume on a fresh 2×B200 pod (in order):**
+1. `ssh-add ~/.ssh/id_ed25519_github; ssh -A ...`; clone lily to /opt/kv_cache; `mkdir -p /root/rs; cp
+   /opt/kv_cache/tools/mistral1018_pod/* /root/rs/`; `bash /root/rs/setup_new.sh` = venv ∥ weights (`dl_mistral.sh`:
+   3B b6d637bef2393152b3da2b2fde72eecdee30557e, 128B FP8 22b2b868a15677cfa6061277ed2f653d1349a9ab → /dev/shm/hf-hub,
+   2 streams, 133 GB) ∥ `restore.sh` (ONE /workspace reader; the mistral1018 mirror last) → Qwen3-1.7B tokenizer,
+   `mk_runconfigs.sh`, /nonexistent_path, DevEval + BCB scorer envs, `sync_loop.sh 600` (ONE writer).
+   OpenRouter key for the QMSum judge: /root/.openrouter_key (scripts only; re-create on the new pod).
+2. Check: `ls /root/m18/mappers/ministral-3B-to-mistral-128B/` has mapper-k16-l0.01-s16-std0-696d874cea7b-
+   ridge_distill (rc-fdbb2bdf6ef3, digest 00b9341abcba); `/root/m18/runconfigs/mistral_sup1k_nu16_bos_L31500.json`.
+3. Queue `/root/m18/q/big.txt` (restored from the mirror): full_zebralogic_cot, full_deveval, full_qmsum, full_longqa,
+   full_math500, full_bcb, full_shortqa (map-only kvt.reason lines: no `--arms`, `--cfg rc-fdbb2bdf6ef3`; the
+   evaluate-benchmark lines run all 3 arms, `--bos`, n 200). PREPEND the native ZebraLogic job (it was popped):
+   `nat_zebralogic_cot<TAB>KVT_RECEIVER_GPUS=0,1 KVT_MODEL_GPUS=mistral-128B=2 KVT_RECEIVER_GPU0_SHARE=1.0
+   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True /opt/kv-venv/bin/python -m kvt.reason --prefill ministral-3B
+   --decode mistral-128B --arms A B --batch 8 --bench zebralogic_cot --examples 200 --retry-oob-from 4096 --max-new 8192`
+   (kvt.reason skips finished rows: only the 128B retry rows + the 3B arm run).
+4. Workers / helpers: `setsid nohup bash /root/rs/worker.sh big 0,1 &`; `setsid nohup bash /root/rs/autoscore.sh &`
+   (scores deveval / qmsum / math500 / bcb when their nat_/full_ job ends; reset `/root/m18/q/autoscore.done` entries
+   only if a bench needs re-scoring). Local watcher: `.rs1018/pod_addr` = "<ip> <port>", then Monitor
+   `bash tools/mistral1018_pod/watch_local.sh` (alerts + job start/end events; uses `.rs1018/pod.sh`).
+5. After full_zebralogic_cot ends: `bash /root/rs/core3_cmd.sh` → /root/m18/plots/1018_mistral_accuracy_core3.{png,md,json}
+   (QuALITY / ZebraLogic / DevEval; `plot_1018_mistral.py --only ...`); `bash /root/rs/sync_once.sh` (forced pass, same
+   flock as the loop); copy the png to the repo plots/ + /workspace/lambda_OT/kvt/plots/, commit.
+6. Then the rest of big.txt → 13-eval plot: `tools/plot_1018_mistral.py --out plots/1018_mistral_accuracy.png
+   --table-md ... --table-json ...` (report §3 table).
+**B200 layout:** the 128B over both GPUs, 44 / 44 layers (`KVT_RECEIVER_GPU0_SHARE=1.0`), batch 8 for kvt.reason
+(auto batch assumed an even split and OOMed with the default 33 / 55 split); evaluate-benchmark `--gpus 1` with
+`KVT_RECEIVER_GPUS=0,1 KVT_MODEL_GPUS=mistral-128B=2`. Eager decode across 2 devices (~70 ms / step at 8 slots,
+ZebraLogic 128B native ≈ 1.2 h for 200 items).

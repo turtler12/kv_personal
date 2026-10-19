@@ -15,7 +15,7 @@ from huggingface_hub import snapshot_download
 print(snapshot_download('Qwen/Qwen3-1.7B', revision='70d244cc86ccca08cf5af4e1e306ecf908b1ad5e', allow_patterns=['*.json','*.txt','merges.txt','vocab.json']))" && echo "qwen tokenizer ok"
 wait $S; echo "restore: $(tail -n1 logs/restore.log)"
 bash mk_runconfigs.sh
-mkdir -p /nonexistent_path /root/kvt-cap   # capstore warm is a silent no-op without its store dir
+mkdir -p /nonexistent_path
 ( bash build_deveval.sh > logs/build_deveval.log 2>&1; echo "deveval: $(tail -n1 logs/build_deveval.log)" ) &
 ( bash build_bcb.sh > logs/build_bcb.log 2>&1 && bash bcb_pin_fix.sh > logs/bcb_pin_fix.log 2>&1; echo "bcb: $(tail -n2 logs/bcb_pin_fix.log | tr '\n' ' ')" ) &
 setsid nohup bash sync_loop.sh 600 > /dev/null 2>&1 < /dev/null &
