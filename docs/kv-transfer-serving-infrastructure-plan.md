@@ -206,12 +206,16 @@ Measure per request:
 - Every response exposes deployment and artifact IDs in internal tracing.
 - Native fallback, if used, is visible in metrics and response metadata.
 
-## Interface validation completed during planning
+## Validation status after the H200 1.7B → 8B pilot
 
-- The real `python -m kvt.cli` interface exposes `evaluate-benchmark` with `--transfer-split ctx`, `--native-sink`, `--native-window`, mapper/run-config selection, and canonical `timing` over the same scored prompts.
-- OpenAI/SSE boundary contract tests in `research/kv-transfer/tests/test_benchmark_openai_sse.py` passed: **5/5**.
-- There is no production `serve` command in the current `kvt` CLI. The gateway and persistent workers described here are real missing integration work.
-- Full CUDA acceptance remains blocked until the H200 pilot exists. The planning host is macOS without NVIDIA GPUs, and its local Torch import also aborts on duplicate `libomp` initialization.
+- The 1.7B → 8B path now runs as a persistent OpenAI-compatible SSE service on one NVIDIA H200. The source and target models, canonical mapper, fused mapping path, and decode runtime are colocated on the GPU as planned.
+- The deployed manifest pins both model revisions, mapper file SHA-256 `9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6`, semantic digest `b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a`, BF16, and a 32,768-token context limit. See `results/serving-qwen3-1p7b-to-8b-h200-20261019/metadata.json`.
+- The localhost service campaign completed **61/61** requests across chat, classification, fixed decode, reasoning, 13.35k-token retrieval, and long fixed-decode profiles with zero HTTP or SSE errors. Median TTFT was about **44–46 ms** for short prompts and **293–295 ms** at 13.35k tokens. Fixed-output decode was about **50–52 tokens/s**.
+- The repository-native quality replay covers eight benchmarks using the same rows for native 1.7B, mapped 1.7B → 8B, and native 8B. The mapped arm is not quality-equivalent to native 8B, so the stored confidence intervals remain an active rollout gate rather than a completed equivalence claim.
+- A second end-user-boundary campaign exercised the deployed service through an SSH tunnel with eight additional cache-busted requests: five short and three 13.4k-token requests. All eight produced valid 160-token streamed outputs. The higher median TTFT, **621 ms short and 1,225 ms long**, measures WAN and tunnel overhead rather than on-host GPU execution.
+- Provider and SSE harness tests cover OpenAI-compatible and Anthropic event formats, usage accounting, cache busting, warmup exclusion, invalid outputs, and HTTP failures. The combined suite passes **10/10**.
+- The original CLI still has no generic production `serve` subcommand. This pilot uses the dedicated persistent serving entry point and validates the 1.7B → 8B cell, not the gateway, multi-replica admission control, cancellation matrix, or the 3B → 72B cell.
+- Full two-path infrastructure acceptance therefore remains blocked on deploying and validating 3B → 72B, then exercising cancellation, OOM recovery, restart, concurrency, and staged traffic gates on the planned multi-GPU node.
 
 ## Recommendation
 
