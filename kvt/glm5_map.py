@@ -853,6 +853,64 @@ def check_config(cfg: Any) -> None:
         raise ValueError(f"GLM-5 map (kvt/glm5_map.py) does not implement these learned-stage settings: {bad}")
 
 
+def stage1_states(prefill: str, decode: str, spec: Any, train_tokens: Any, selection_tokens: Any, *, bkey: str,
+                  ridge_lambda: float, standardize: bool, dtype: str, fit_device_type: str, chat: str,
+                  stats_dev: Any) -> tuple[Any, Any]:
+    """(moments state, held-out NRMSE state) of a stage-1 fit.
+
+    The moments (G = X'X over EVERY source feature, 47 layers x 576, and C = X'Y over EVERY receiver slot) do not
+    depend on nu, lambda or the index intercept: their state is keyed by ``kvt.basecache.base_key("glm5_moments", ...)``
+    WITHOUT nu / chat, so a fit with another nu on the same docs / models / dtype / device / GPU / torch re-solves from
+    them (minutes) instead of recapturing (~3.5 h). Found, in order: that state; the pre-2026-10-19 state of this fit's
+    own base key (``glm5_stage1-<base key>``: a restart of a fit begun with older code); a kept copy named by
+    KVT_GLM5_MOMENTS_IMPORT (a directory with that older state.json + its moments file; accepted only if its base key
+    equals this run's base key at SOME nu -- i.e. every other key field matches). The NRMSE sums depend on the maps,
+    so they are keyed by the full base key (nu included)."""
+    import shutil
+
+    from . import basecache
+    from .resume import ResumeState, device_identity
+
+    gpu = device_identity(stats_dev)
+    tsha = basecache.tokens_digest(train_tokens, selection_tokens)
+    mkey, _ = basecache.base_key("glm5_moments", prefill, decode, spec, ridge_lambda=ridge_lambda,
+                                 standardize=standardize, dtype=dtype, fit_device_type=fit_device_type,
+                                 tokens_sha=tsha)
+    rs_mom = ResumeState(prefill, decode, f"glm5_moments-{mkey}", {"kind": "glm5_moments", "moments_key": mkey,
+                                                                     "gpu": gpu})
+    if rs_mom.get("tensors:moments") is None:
+        legacy = ResumeState(prefill, decode, f"glm5_stage1-{bkey}", {"kind": "glm5_stage1", "base_key": bkey,
+                                                                      "gpu": gpu})
+        entry = legacy.get("tensors:moments")
+        imp = os.environ.get("KVT_GLM5_MOMENTS_IMPORT")
+        if entry is None and imp:
+            raw = json.loads((Path(imp) / "state.json").read_text())
+            want = raw.get("fields", {}).get("base_key")
+            n_src = 64  # any nu the import could have been fitted with
+            ok = raw.get("fields", {}).get("gpu") == gpu and any(
+                basecache.base_key("glm5_base", prefill, decode, spec, ridge_lambda=ridge_lambda,
+                                   standardize=standardize, dtype=dtype, fit_device_type=fit_device_type,
+                                   tokens_sha=tsha, nu=n, chat=chat)[0] == want for n in range(1, n_src + 1))
+            if not ok:
+                raise ValueError(f"KVT_GLM5_MOMENTS_IMPORT={imp}: its base key {want} is not this run's at any nu "
+                                 "(other docs / models / dtype / device / GPU / torch)")
+            entry = dict(raw["entries"]["tensors:moments"])
+            src = Path(imp) / Path(entry["path"]).name
+            rs_mom.dir.mkdir(parents=True, exist_ok=True)
+            dst = rs_mom.dir / "moments.safetensors"
+            if not dst.exists():
+                try:
+                    os.link(src, dst)
+                except OSError:
+                    shutil.copyfile(src, dst)
+            entry["path"] = str(dst)
+            print(f"[glm5-map] stage-1 moments imported from {imp} ({entry.get('docs_done')} docs)", flush=True)
+        if entry is not None:
+            rs_mom.put("tensors:moments", entry)
+    rs_nr = ResumeState(prefill, decode, f"glm5_nrmse-{bkey}", {"kind": "glm5_nrmse", "base_key": bkey, "gpu": gpu})
+    return rs_mom, rs_nr
+
+
 def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float, standardize: bool, reuse: bool,
           device: str, dtype: str, fit_device: str | None, calibrate: bool, distill_config: Any) -> Any:
     """``kvt learn --map-method ridge_distill`` for the GLM-5 pair (kvt.learn dispatches here): stage 1 (cached under
@@ -911,18 +969,18 @@ def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float
         nrmse = json.loads(base.metadata.get("heldout_nrmse", "{}"))
         print(f"[glm5-map] stage-1 base from {base_path} (held-out NRMSE {nrmse})", flush=True)
     else:
-        from .resume import ResumeState, device_identity
-
-        rs1 = ResumeState(prefill_name, decode_name, f"glm5_stage1-{bkey}",
-                          {"kind": "glm5_stage1", "base_key": bkey, "gpu": device_identity(stats_dev)})
+        rs_mom, rs_nr = stage1_states(prefill_name, decode_name, spec, train_tokens, selection_tokens, bkey=bkey,
+                                      ridge_lambda=ridge_lambda, standardize=standardize, dtype=dtype,
+                                      fit_device_type=torch.device(fit_device or device).type,
+                                      chat=calib_key(spec).rsplit("-", 1)[-1], stats_dev=stats_dev)
         acc = capture_moments(source, target, train_tokens, stride=spec.capture_stride, device=stats_dev,
-                              label="train", resume=rs1)
+                              label="train", resume=rs_mom)
         arts = {"no_intercept": solve_base(acc, nu, ridge_lambda, ids=ids, index_intercept=False),
                 "index_intercept": solve_base(acc, nu, ridge_lambda, ids=ids, index_intercept=True)}
         del acc
         torch.cuda.empty_cache()
         arts = {k: v.to(stats_dev) for k, v in arts.items()}
-        per = heldout_nrmse(source, target, arts, selection_tokens, label="stage-1", resume=rs1)
+        per = heldout_nrmse(source, target, arts, selection_tokens, label="stage-1", resume=rs_nr)
         pick = "index_intercept" if per["index_intercept"]["index"] < per["no_intercept"]["index"] else "no_intercept"
         base = arts[pick].to("cpu")
         nrmse = {**per[pick], "index_no_intercept": per["no_intercept"]["index"],
@@ -934,7 +992,8 @@ def learn(prefill_name: str, decode_name: str, *, spec: Any, ridge_lambda: float
                              heldout_docs=str(len(selection_tokens)), stride=str(spec.capture_stride),
                              base_key=bkey, base_key_fields=json.dumps(bfields, sort_keys=True))
         base.save(base_path)
-        rs1.clear()  # the base cache file is the stage-1 result from here on
+        rs_nr.clear()  # the base cache file is the stage-1 result; the MOMENTS are kept (nu-free: another nu
+        # re-solves from them instead of recapturing; delete <resume root>/<pair>/glm5_moments-* to free ~16 GB)
         print(f"[glm5-map] stage-1 base -> {base_path}", flush=True)
     art = base
     summary: dict = {}

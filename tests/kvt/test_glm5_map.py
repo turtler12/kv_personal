@@ -315,7 +315,7 @@ class GuardsTest(unittest.TestCase):
         from kvt.runconfig import RunConfig
 
         d = os.environ.get("KVT_TEST_GLM5_DOMAIN_DIR")
-        if not d:
+        if not d or not (Path(d) / "generic-mix-v1.json").exists():
             self.skipTest("set KVT_TEST_GLM5_DOMAIN_DIR (the generic-mix pool sidecar) to rebuild the run config")
         with mock.patch.dict(os.environ, {"KVT_DOMAIN_DIR": d}):
             rc = RunConfig.from_dict(json.load(open(Path(__file__).resolve().parents[2] / "sweeps/1018_glm5_sup1k.json")))
@@ -451,6 +451,70 @@ class ResumeTest(unittest.TestCase):
             torch.testing.assert_close(got.weights[k], v, rtol=1e-6, atol=1e-7)
         self.assertTrue(st["stopped_by_file"])
         self.assertEqual(st["steps_run"], 1)  # stopped at the first held-out check
+
+
+@unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
+class MomentsReuseTest(unittest.TestCase):
+    """The stage-1 moments are nu-free: a fit with another nu on the same docs finds them (own key, the legacy per-base
+    key of a fit begun with older code, or a kept copy via KVT_GLM5_MOMENTS_IMPORT) and re-solves instead of
+    recapturing; an import from other docs is refused."""
+
+    def _keys(self, nu: int, train, sel):
+        from kvt import basecache
+        from kvt.calibration import CalibrationSpec
+
+        spec = CalibrationSpec(train_sequences=2, selection_prompts=1, sequence_length=8, capture_stride=2,
+                               scan_limit=10)
+        b, _ = basecache.base_key("glm5_base", "glm4.7-flash", "glm5.3", spec, ridge_lambda=0.01, standardize=False,
+                                  dtype="bfloat16", fit_device_type="cpu",
+                                  tokens_sha=basecache.tokens_digest(train, sel), nu=nu, chat="glm5_high")
+        return spec, b
+
+    def _states(self, nu, train, sel):
+        from kvt.glm5_map import stage1_states
+
+        spec, b = self._keys(nu, train, sel)
+        return stage1_states("glm4.7-flash", "glm5.3", spec, train, sel, bkey=b, ridge_lambda=0.01,
+                             standardize=False, dtype="bfloat16", fit_device_type="cpu", chat="glm5_high",
+                             stats_dev="cpu")
+
+    def test_moments_found_across_nu_and_legacy_and_import(self) -> None:
+        import json
+
+        from kvt.resume import ResumeState
+
+        train, sel = [[1, 2, 3, 4]] * 2, [[5, 6, 7, 8]]
+        t = {"G": torch.ones(2, 2, dtype=torch.float64)}
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"KVT_RESUME_ROOT": d}):
+            m8, n8 = self._states(8, train, sel)
+            m8.save_tensors("moments", t, docs_done=2, n=4)
+            m16, n16 = self._states(16, train, sel)
+            self.assertEqual(m16.dir, m8.dir)  # one nu-free moments state
+            self.assertIsNotNone(m16.load_tensors("moments"))
+            self.assertNotEqual(n16.dir, n8.dir)  # NRMSE sums depend on the maps: per nu
+            m8.clear()
+            # legacy: a fit begun with the older code keeps its moments under glm5_stage1-<its base key>
+            _spec, b8 = self._keys(8, train, sel)
+            leg = ResumeState("glm4.7-flash", "glm5.3", f"glm5_stage1-{b8}",
+                              {"kind": "glm5_stage1", "base_key": b8, "gpu": "cpu"})
+            leg.save_tensors("moments", t, docs_done=2, n=4)
+            m8b, _ = self._states(8, train, sel)
+            self.assertIsNotNone(m8b.load_tensors("moments"))
+            # import: the legacy dir kept (hard link) after the older code cleared it, used by the nu=16 fit
+            keep = Path(d) / "keep"
+            keep.mkdir()
+            (keep / "state.json").write_text(leg.path.read_text())
+            os.link(leg.dir / "moments.safetensors", keep / "moments.safetensors")
+            m8b.clear()
+            leg.clear()
+            with mock.patch.dict(os.environ, {"KVT_GLM5_MOMENTS_IMPORT": str(keep)}):
+                m16b, _ = self._states(16, train, sel)
+                got = m16b.load_tensors("moments")
+                self.assertIsNotNone(got)
+                self.assertTrue(torch.equal(got[0]["G"], t["G"]))
+                m16b.clear()
+                with self.assertRaisesRegex(ValueError, "not this run"):
+                    self._states(16, [[9, 9, 9, 9]] * 2, sel)  # other docs
 
 
 @unittest.skipUnless(HAVE_TF5, "transformers >= 5.15 required")
