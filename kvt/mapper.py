@@ -225,6 +225,7 @@ def map_source_cache_to_target_cache(
     source_rope: Any | None = None,
     target_rope: Any | None = None,
     negative_control: NegativeControl = "none",
+    layer_devices: Any | None = None,
 ) -> tuple[CacheLayer, ...]:
     """Map a source cache into a target cache using the artifact's layer maps.
 
@@ -262,10 +263,15 @@ def map_source_cache_to_target_cache(
         )
         keys = _apply_head_maps(features, layer_map.key_maps)
         values = _apply_head_maps(value_features, layer_map.value_maps)
+        del features, value_features
         if target_rope is not None:
             keys = _call_rope(
                 target_rope, "apply", keys, positions, layer_map.target_layer
             )
+        if layer_devices is not None:  # stream each mapped layer to ITS device: at 124k the
+            # full 80-layer cache (~42 GB bf16) cannot accumulate on the mapping GPU
+            dev = layer_devices[layer_map.target_layer]
+            keys, values = keys.to(dev), values.to(dev)
         mapped_layers.append(CacheLayer(keys=keys, values=values))
 
     result = tuple(mapped_layers)

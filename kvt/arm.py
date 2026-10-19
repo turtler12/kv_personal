@@ -113,9 +113,13 @@ def bridge_cache(
             source_device=str(source_device),
             target_device=str(target_device),
         )
+        layer_devs = None
+        if not key_renorm:  # stream each layer straight to its decoder layer's device
+            layer_devs = [next(l.parameters()).device for l in decode_model.model.layers]
         mapped = map_source_cache_to_target_cache(
             source, artifact, positions=positions,
             source_rope=mapping_rope, target_rope=None if key_renorm else target_rope,
+            layer_devices=layer_devs,
         )
         if key_renorm:  # re-impose B's own k_norm invariant, then B's RoPE
             out = renorm_keys(decode_model, [(l.keys, l.values) for l in mapped], positions, target_rope)
