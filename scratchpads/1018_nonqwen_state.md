@@ -155,8 +155,9 @@ runconfigs, cache, reason incl. scores and the PARTIAL zebralogic_cot native fil
    (kvt.reason skips finished rows: only the 128B retry rows + the 3B arm run).
 4. Workers / helpers: `setsid nohup bash /root/rs/worker.sh big 0,1 &`; `setsid nohup bash /root/rs/autoscore.sh &`
    (scores deveval / qmsum / math500 / bcb when their nat_/full_ job ends; reset `/root/m18/q/autoscore.done` entries
-   only if a bench needs re-scoring). Local watcher: `.rs1018/pod_addr` = "<ip> <port>", then Monitor
-   `bash tools/mistral1018_pod/watch_local.sh` (alerts + job start/end events; uses `.rs1018/pod.sh`).
+   only if a bench needs re-scoring). Local watcher: `cp tools/mistral1018_pod/{pod.sh,watch_local.sh} .rs1018/`, write `.rs1018/pod_addr`
+   = "<ip> <port>", then Monitor `bash .rs1018/watch_local.sh` (alerts + job start/end events; pod.sh reads pod_addr
+   from its own directory).
 5. After full_zebralogic_cot ends: `bash /root/rs/core3_cmd.sh` → /root/m18/plots/1018_mistral_accuracy_core3.{png,md,json}
    (QuALITY / ZebraLogic / DevEval; `plot_1018_mistral.py --only ...`); `bash /root/rs/sync_once.sh` (forced pass, same
    flock as the loop); copy the png to the repo plots/ + /workspace/lambda_OT/kvt/plots/, commit.
