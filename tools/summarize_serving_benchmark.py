@@ -52,6 +52,8 @@ def _quality_rows(root: Path) -> list[dict[str, Any]]:
             rows.append(
                 {
                     "group": group,
+                    "context": group,
+                    "reasoning": "off",
                     "benchmark": raw["benchmark"],
                     "n": raw["n"],
                     "chance": raw["chance"],
@@ -77,8 +79,9 @@ def _draw(root: Path, performance: list[dict[str, Any]], quality: list[dict[str,
     import numpy as np
 
     colors = {"source": "#777777", "mapped": "#56B4E9", "target": "#009E73"}
+    context_colors = {"short": "#E8F5E9", "long": "#FDECEC"}
     perf = [row for row in performance if row["profile"] != "classification"]
-    fig, axes = plt.subplots(1, 3, figsize=(19, 6.5), gridspec_kw={"width_ratios": [1.0, 1.0, 1.9]})
+    fig, axes = plt.subplots(1, 3, figsize=(21, 7.2), gridspec_kw={"width_ratios": [1.0, 1.0, 2.15]})
 
     ax = axes[0]
     for row in perf:
@@ -108,33 +111,56 @@ def _draw(root: Path, performance: list[dict[str, Any]], quality: list[dict[str,
     ax.grid(True, alpha=0.25)
 
     ax = axes[2]
-    labels = [row["benchmark"].replace("_chat", "") for row in quality]
+    labels = [
+        f'{row["benchmark"].replace("_chat", "")}\n{row["context"]} context · reasoning {row["reasoning"]}'
+        for row in quality
+    ]
     x = np.arange(len(labels))
     width = 0.25
+    short_count = sum(row["context"] == "short" for row in quality)
+    boundary = short_count - 0.5
+    ax.axvspan(-0.5, boundary, color=context_colors["short"], zorder=0)
+    ax.axvspan(boundary, len(labels) - 0.5, color=context_colors["long"], zorder=0)
     for offset, key, label, color in (
         (-width, "source_1p7b", "1.7B native", colors["source"]),
         (0.0, "mapped_1p7b_to_8b", "1.7B->8B mapped", colors["mapped"]),
         (width, "native_8b", "8B native", colors["target"]),
     ):
         values = [row[key] for row in quality]
-        ax.bar(x + offset, values, width, label=label, color=color)
+        ax.bar(x + offset, values, width, label=label, color=color, zorder=2)
     for index, row in enumerate(quality):
-        ax.hlines(row["chance"], index - 0.42, index + 0.42, color="#999999", linewidth=1.4)
-    boundary = sum(row["group"] == "short" for row in quality) - 0.5
+        ax.hlines(row["chance"], index - 0.42, index + 0.42, color="#999999", linewidth=1.4, zorder=3)
     ax.axvline(boundary, color="#333333", linestyle="--", linewidth=1)
+    for center, label in (
+        ((short_count - 1) / 2, "SHORT CONTEXT\nREASONING OFF"),
+        ((short_count + len(labels) - 1) / 2, "LONG CONTEXT\nREASONING OFF"),
+    ):
+        ax.text(
+            center,
+            0.985,
+            label,
+            transform=ax.get_xaxis_transform(),
+            ha="center",
+            va="top",
+            fontsize=9,
+            fontweight="bold",
+            color="#333333",
+            bbox={"facecolor": "white", "alpha": 0.78, "edgecolor": "none", "pad": 3},
+        )
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, rotation=35, ha="right", fontsize=8)
+    ax.set_xticklabels(labels, rotation=35, ha="right", fontsize=7.5)
     ax.set_ylim(0, 1)
     ax.set_ylabel("accuracy")
     ax.set_title("Service-format quality pilot")
-    ax.legend(frameon=False, fontsize=8)
-    ax.grid(True, axis="y", alpha=0.25)
+    ax.legend(frameon=False, fontsize=8, loc="lower left")
+    ax.grid(True, axis="y", alpha=0.25, zorder=1)
 
     fig.suptitle("Qwen3 1.7B -> 8B KV-transfer serving benchmark on one H200", fontsize=15)
     fig.text(
         0.5,
         0.01,
-        "TTFT/TPS: localhost SSE client boundary. Quality: chat-format, full-prompt transfer; short n=100, long n=20.",
+        "TTFT/TPS: localhost SSE client boundary. Quality: green = short context, red = long context; "
+        "all quality rows reasoning off; short n=100, long n=20.",
         ha="center",
         fontsize=9,
     )

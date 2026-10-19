@@ -39,16 +39,16 @@ This uses Lily's repository-native deterministic benchmark loaders and scoring p
 - Native 1.7B, mapped 1.7B→8B, and native 8B are scored on the same selected items.
 - Short tasks use `n=100` each. Long tasks use `n=20` each because full-prompt native and mapped scoring at 16k–28k is expensive on a single GPU.
 
-| benchmark | n | 1.7B native | mapped 1.7B→8B | 8B native | mapped − 1.7B | mapped − 8B |
-|---|---:|---:|---:|---:|---:|---:|
-| HellaSwag | 100 | .38 [.29, .48] | .45 [.35, .55] | .73 [.64, .81] | +.07 | −.28 |
-| PIQA | 100 | .79 [.71, .87] | .75 [.67, .83] | .90 [.84, .96] | −.04 | −.15 |
-| ARC-Challenge | 100 | .53 [.43, .63] | .59 [.49, .69] | .83 [.75, .90] | +.06 | −.24 |
-| QuALITY | 20 | .60 [.40, .80] | .45 [.25, .65] | .85 [.70, 1.00] | −.15 | −.40 |
-| ContractNLI | 20 | .40 [.20, .60] | .40 [.20, .60] | .80 [.60, .95] | .00 | −.40 |
-| BAMBOO PaperQA 16k | 20 | .50 [.30, .70] | .65 [.45, .85] | .75 [.55, .90] | +.15 | −.10 |
-| LongHealth | 20 | .50 [.30, .70] | .70 [.50, .90] | .70 [.50, .90] | +.20 | .00 |
-| LongBench v2 28k | 20 | .20 [.05, .40] | .15 [.00, .30] | .10 [.00, .25] | −.05 | +.05 |
+| benchmark | context | reasoning | n | 1.7B native | mapped 1.7B→8B | 8B native | mapped − 1.7B | mapped − 8B |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| HellaSwag | short | off | 100 | .38 [.29, .48] | .45 [.35, .55] | .73 [.64, .81] | +.07 | −.28 |
+| PIQA | short | off | 100 | .79 [.71, .87] | .75 [.67, .83] | .90 [.84, .96] | −.04 | −.15 |
+| ARC-Challenge | short | off | 100 | .53 [.43, .63] | .59 [.49, .69] | .83 [.75, .90] | +.06 | −.24 |
+| QuALITY | long | off | 20 | .60 [.40, .80] | .45 [.25, .65] | .85 [.70, 1.00] | −.15 | −.40 |
+| ContractNLI | long | off | 20 | .40 [.20, .60] | .40 [.20, .60] | .80 [.60, .95] | .00 | −.40 |
+| BAMBOO PaperQA 16k | long | off | 20 | .50 [.30, .70] | .65 [.45, .85] | .75 [.55, .90] | +.15 | −.10 |
+| LongHealth | long | off | 20 | .50 [.30, .70] | .70 [.50, .90] | .70 [.50, .90] | +.20 | .00 |
+| LongBench v2 28k | long | off | 20 | .20 [.05, .40] | .15 [.00, .30] | .10 [.00, .25] | −.05 | +.05 |
 
 The LongBench v2 slice is below its `.25` chance line for all three arms, including native 8B. Treat it as a noisy or format-sensitive pilot result, not evidence that the mapped arm beats 8B.
 

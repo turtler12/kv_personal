@@ -83,6 +83,7 @@
     {
       "benchmark": "hellaswag_chat",
       "chance": 0.25,
+      "context": "short",
       "gap_recovered": 0.20000000000000004,
       "group": "short",
       "mapped_1p7b_to_8b": 0.45,
@@ -98,6 +99,7 @@
         0.64,
         0.81
       ],
+      "reasoning": "off",
       "source_1p7b": 0.38,
       "source_1p7b_ci": [
         0.29,
@@ -107,6 +109,7 @@
     {
       "benchmark": "piqa_chat",
       "chance": 0.5,
+      "context": "short",
       "gap_recovered": -0.363636363636364,
       "group": "short",
       "mapped_1p7b_to_8b": 0.75,
@@ -122,6 +125,7 @@
         0.84,
         0.96
       ],
+      "reasoning": "off",
       "source_1p7b": 0.79,
       "source_1p7b_ci": [
         0.71,
@@ -131,6 +135,7 @@
     {
       "benchmark": "arc_challenge_chat",
       "chance": 0.25,
+      "context": "short",
       "gap_recovered": 0.19999999999999984,
       "group": "short",
       "mapped_1p7b_to_8b": 0.59,
@@ -146,6 +151,7 @@
         0.75,
         0.9
       ],
+      "reasoning": "off",
       "source_1p7b": 0.53,
       "source_1p7b_ci": [
         0.43,
@@ -155,6 +161,7 @@
     {
       "benchmark": "quality_d50q10_chat",
       "chance": 0.25,
+      "context": "long",
       "gap_recovered": -0.5999999999999999,
       "group": "long",
       "mapped_1p7b_to_8b": 0.45,
@@ -170,6 +177,7 @@
         0.7,
         1.0
       ],
+      "reasoning": "off",
       "source_1p7b": 0.6,
       "source_1p7b_ci": [
         0.4,
@@ -179,6 +187,7 @@
     {
       "benchmark": "contractnli_d50q10_chat",
       "chance": 0.33333333333333326,
+      "context": "long",
       "gap_recovered": 0.0,
       "group": "long",
       "mapped_1p7b_to_8b": 0.4,
@@ -194,6 +203,7 @@
         0.6,
         0.95
       ],
+      "reasoning": "off",
       "source_1p7b": 0.4,
       "source_1p7b_ci": [
         0.2,
@@ -203,6 +213,7 @@
     {
       "benchmark": "bamboo_paperqa_16k_chat",
       "chance": 0.25,
+      "context": "long",
       "gap_recovered": 0.6000000000000001,
       "group": "long",
       "mapped_1p7b_to_8b": 0.65,
@@ -218,6 +229,7 @@
         0.55,
         0.9
       ],
+      "reasoning": "off",
       "source_1p7b": 0.5,
       "source_1p7b_ci": [
         0.3,
@@ -227,6 +239,7 @@
     {
       "benchmark": "longhealth_test_chat",
       "chance": 0.20000000000000004,
+      "context": "long",
       "gap_recovered": 1.0,
       "group": "long",
       "mapped_1p7b_to_8b": 0.7,
@@ -242,6 +255,7 @@
         0.5,
         0.9
       ],
+      "reasoning": "off",
       "source_1p7b": 0.5,
       "source_1p7b_ci": [
         0.3,
@@ -251,6 +265,7 @@
     {
       "benchmark": "longbench2_28k_chat",
       "chance": 0.25,
+      "context": "long",
       "gap_recovered": null,
       "group": "long",
       "mapped_1p7b_to_8b": 0.15,
@@ -266,6 +281,7 @@
         0.0,
         0.25
       ],
+      "reasoning": "off",
       "source_1p7b": 0.2,
       "source_1p7b_ci": [
         0.05,

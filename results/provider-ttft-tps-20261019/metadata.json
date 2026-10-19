@@ -1,0 +1,46 @@
+{
+  "campaign": "provider-ttft-tps-20261019",
+  "date": "2026-10-19",
+  "client": {
+    "location": "macOS development client",
+    "network_boundary": "Direct HTTPS for external providers; SSH tunnel to the RunPod H200 for KVT"
+  },
+  "method": {
+    "concurrency": 1,
+    "warmup_requests": 1,
+    "short_measured_requests": 5,
+    "long_measured_requests": 3,
+    "output_cap_provider_tokens": 160,
+    "cache_behavior": "bust",
+    "cache_bust_position": "Start of first user message",
+    "reasoning": "off",
+    "profiles": ["fixed_decode", "long_fixed_decode"]
+  },
+  "providers": {
+    "kvt": {
+      "display_name": "KVT 1.7B→8B",
+      "provider": "RunPod H200",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "endpoint_kind": "OpenAI-compatible through SSH tunnel"
+    },
+    "openai": {
+      "display_name": "OpenAI",
+      "provider": "OpenAI",
+      "model": "gpt-4.1-nano",
+      "endpoint_kind": "OpenAI Chat Completions"
+    },
+    "anthropic": {
+      "display_name": "Anthropic",
+      "provider": "Anthropic",
+      "model": "claude-haiku-4-5-20251001",
+      "endpoint_kind": "Anthropic Messages"
+    },
+    "deepseek": {
+      "display_name": "DeepSeek",
+      "provider": "DeepSeek",
+      "model": "deepseek-flash",
+      "endpoint_kind": "OpenAI-compatible Chat Completions",
+      "reasoning_effort": "none"
+    }
+  }
+}
