@@ -1,0 +1,75 @@
+# Generation, reasoning off (old group "generation · reasoning off"): free text scored after generation by the
+# scorer named here (kvt/scoring/<scorer>.py; versions are code constants). Sampling = old reason.SAMPLING_NOTHINK
+# (0.7 / 0.8 / 20). Budgets = old gen_*.MAX_NEW -> RETRY_MAX_NEW: DevEval 1024 -> 4096, QMSum 512 -> 1024, MATH-500 and
+# BigCodeBench 4096 -> 16384. n = every item (DevEval 500, QMSum 274, MATH-500 500, BCB 500); per-pair overrides cut
+# it (Mistral MATH / BCB first 200). Free-text answers have no chance level.
+
+extends = "_defaults"
+
+[deveval]
+bench = "deveval"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 1024
+budget_retry = 4096
+sampling = { temperature = 0.7, top_p = 0.8, top_k = 20 }
+n = 500
+scorer = "deveval"
+score_after_think = false
+group = "gen-off"
+label = "DevEval (code)"
+chance = "none"
+task_splits = true
+
+[qmsum]
+bench = "qmsum"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 512
+budget_retry = 1024
+sampling = { temperature = 0.7, top_p = 0.8, top_k = 20 }
+n = 274
+scorer = "qmsum_judge"
+score_after_think = false
+group = "gen-off"
+label = "QMSum (summarization)"
+chance = "none"
+task_splits = true
+
+[math500]
+bench = "math500"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 4096
+budget_retry = 16384
+sampling = { temperature = 0.7, top_p = 0.8, top_k = 20 }
+n = 500
+scorer = "math500"
+score_after_think = false
+group = "gen-off"
+label = "MATH-500 (math)"
+chance = "none"
+task_splits = true
+
+[bcb]
+bench = "bcb"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 4096
+budget_retry = 16384
+sampling = { temperature = 0.7, top_p = 0.8, top_k = 20 }
+n = 500
+scorer = "bcb"
+score_after_think = false
+group = "gen-off"
+label = "BigCodeBench (code)"
+chance = "none"
+task_splits = true

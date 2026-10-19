@@ -1,0 +1,43 @@
+# Short context, reasoning on (old group "short context · reasoning on"). ZebraLogic: the first 200 of the 474 items
+# (old reason_ci.FULL_N, BENCHMARKS.md), first pass 4096 -> retry 8192 (old --retry-oob-from 4096 --max-new 8192).
+# chance "none": 3-6 options per question; the plot computes it from the scored items (old tools/chance_levels.py).
+
+extends = "_defaults"
+
+[zebralogic]
+bench = "zebralogic"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 200
+scorer = "letter"
+score_after_think = false
+group = "short-on"
+label = "ZebraLogic"
+chance = "none"
+task_splits = true
+
+# 1018 Mistral protocol (old reason_benches.py:146-167): the zebralogic items with the think-then-answer
+# instruction, answered as a VISIBLE chain of thought by models without a thinking toggle (thinking =
+# false: no think block). Sampling stays the bench's thinking sampling (old bench.thinking = True ->
+# reason.SAMPLING); budgets 4096 -> 8192 (old mistral1018_pod/full_evals.sh).
+[zebralogic_cot]
+bench = "zebralogic_cot"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 200
+scorer = "letter"
+score_after_think = false
+group = "short-on"
+label = "ZebraLogic"
+chance = "none"
+task_splits = false

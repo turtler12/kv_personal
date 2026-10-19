@@ -1,0 +1,24 @@
+# Ministral-3-3B-Instruct-2512-BF16: the TEXT model of a Mistral3ForConditionalGeneration checkpoint (tf5 native
+# ``ministral3``: Mistral + Llama-4 query scaling beta 0.1 after RoPE; cached K/V are plain RoPE'd keys). GQA 8 KV heads
+# x 128, half-split RoPE theta 1e6 with yarn (factor 16, attention_scaling 1.0). Pin: old kvt/registry.py.
+# Tokenizer AND chat = the RECEIVER's (Mistral-Medium-3.5-128B): every Mistral arm sees identical ids (critic #25).
+# Raw sequences open with <s> (the attention sink); reasoning_effort "none", no thinking toggle.
+hf_id = "mistralai/Ministral-3-3B-Instruct-2512-BF16"
+revision = "b6d637bef2393152b3da2b2fde72eecdee30557e"
+adapter = "gqa"
+tokenizer_id = "mistralai/Mistral-Medium-3.5-128B"
+tokenizer_revision = "22b2b868a15677cfa6061277ed2f653d1349a9ab"
+chat = "mistral3"
+chat_options = {}
+thinking = "never"
+seq_prefix = ["<s>"]
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none" }
+geometry = { layers = 26, kv_heads = 8, head_dim = 128 }
+context_max = 32768
+hf_cache = "shm"
+gpus = 1
+prefill_chunk = "none"
+skip_modules = ["vision_tower", "multi_modal_projector"]
+weight_key_remap = { "language_model.model." = "model.", "language_model.lm_head." = "lm_head." }

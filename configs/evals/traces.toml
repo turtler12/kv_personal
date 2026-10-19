@@ -1,0 +1,189 @@
+# Traces protocol (critic #4): the receiver's native rows on the bench's task train / val splits (result items
+# task_train / task_val), the inputs of task stage 2 (TraceData.traces_eval) and of the trace-target controls.
+# Budget rule (old kvt/task_stage2.py:48,74-98, kvt/taskdata.py nothink_budget): thinking-on benches max_new =
+# trace_tokens + 64 (TRACE_MAX_NEW_MARGIN) = 1024 + 64 = 1088 with reason.SAMPLING; thinking-off benches (old
+# register_nothink_task_benches, reason_benches.py:833,852,943,949) the bench's first-pass budget (QMSum 512, DevEval
+# 1024, MATH-500 / BCB 4096) with SAMPLING_NOTHINK. No out-of-budget retry, seed 0. n = the train items the 1013 task
+# rcs use (stage-2 n_train; screen_n = n: traces are never screened). Not scored (scorer "none").
+
+extends = "_defaults"
+
+[zebralogic_traces]
+bench = "zebralogic"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 1088
+budget_retry = "none"
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 465
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "ZebraLogic"
+chance = "none"
+task_splits = true
+screen_n = 465
+
+[quality_traces]
+bench = "quality_d50q10"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 1088
+budget_retry = "none"
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 1280
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "QuALITY"
+chance = "none"
+task_splits = true
+screen_n = 1280
+
+[contractnli_traces]
+bench = "contractnli_d50q10"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 1088
+budget_retry = "none"
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 1280
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "ContractNLI"
+chance = "none"
+task_splits = true
+screen_n = 1280
+
+[bamboo_traces]
+bench = "bamboo_paperqa_16k"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 1088
+budget_retry = "none"
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 67
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "BAMBOO PaperQA"
+chance = "none"
+task_splits = true
+screen_n = 67
+
+[longhealth_traces]
+bench = "longhealth_test"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 1088
+budget_retry = "none"
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 160
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "LongHealth"
+chance = "none"
+task_splits = true
+screen_n = 160
+
+[longbench2_traces]
+bench = "longbench2_28k"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 1088
+budget_retry = "none"
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 15
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "LongBench v2"
+chance = "none"
+task_splits = true
+screen_n = 15
+
+[deveval_traces]
+bench = "deveval"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 1024
+budget_retry = "none"
+sampling = { temperature = 0.7, top_p = 0.8, top_k = 20 }
+n = 454
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "DevEval (code)"
+chance = "none"
+task_splits = true
+screen_n = 454
+
+[qmsum_traces]
+bench = "qmsum"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 512
+budget_retry = "none"
+sampling = { temperature = 0.7, top_p = 0.8, top_k = 20 }
+n = 1280
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "QMSum (summarization)"
+chance = "none"
+task_splits = true
+screen_n = 1280
+
+[math500_traces]
+bench = "math500"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 4096
+budget_retry = "none"
+sampling = { temperature = 0.7, top_p = 0.8, top_k = 20 }
+n = 1280
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "MATH-500 (math)"
+chance = "none"
+task_splits = true
+screen_n = 1280
+
+[bcb_traces]
+bench = "bcb"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 4096
+budget_retry = "none"
+sampling = { temperature = 0.7, top_p = 0.8, top_k = 20 }
+n = 564
+scorer = "none"
+score_after_think = false
+group = "traces"
+label = "BigCodeBench (code)"
+chance = "none"
+task_splits = true
+screen_n = 564

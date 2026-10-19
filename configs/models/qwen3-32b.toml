@@ -1,0 +1,18 @@
+# Qwen3 32B (dense, GQA 8 KV heads x 128, half-split RoPE theta 1e6). Pin: old kvt/registry.py.
+hf_id = "Qwen/Qwen3-32B"
+revision = "9216db5781bf21249d130ec9da846c4624c16137"
+adapter = "gqa"
+tokenizer_id = "Qwen/Qwen3-32B"
+tokenizer_revision = "9216db5781bf21249d130ec9da846c4624c16137"
+chat = "qwen3"
+chat_options = {}
+thinking = "toggle"
+seq_prefix = []
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none" }
+geometry = { layers = 64, kv_heads = 8, head_dim = 128 }
+context_max = 32768
+hf_cache = "shm"
+gpus = 1
+prefill_chunk = "none"

@@ -1,0 +1,38 @@
+# ERNIE-4.5-0.3B -> ERNIE-4.5-21B-A3B (1018 non-Qwen proof of concept, reports/1018_nonqwen_generic.md): the
+# canonical sup1k recipe (rc-8660e1807241) unchanged; all 240 generic-mix docs reach 32768 ERNIE tokens, so the
+# stage-1 doc set is the Qwen one. No thinking toggle (answers and evals are reasoning off); stage-1 docs carry no
+# start token (seq_prefix = [], as the fitted map).
+source = "ernie-0.3b"
+receiver = "ernie-21b"
+[layout]
+# One H200 holds source + receiver + map for this pair (old 1017 / 1018 runs: one job per GPU, no device_map).
+fit = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
+eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
+
+[backends]
+answers = "hf"
+natives = { "ernie-0.3b" = "hf", "ernie-21b" = "hf" }
+parity_n = 0
+
+[maps.sup1k]
+preset = "kvlingo"
+[maps.smoke]
+preset = "kvlingo-smoke"
+
+[controls]                      # A+LoRA / A+FT controls: none written yet
+
+# Reasoning-off evals only (no thinking toggle, no visible-CoT protocol run for ERNIE). The 1018 report scored
+# QuALITY-off, DevEval and QMSum (every item); the rest of off12 is new for this pair.
+[evals]
+suite = "off12"
+add = []
+drop = []
+substitute = {}
+n = {}
+n_all = "none"
+arms = ["native:source", "map:sup1k", "native:receiver"]
+
+[plot]
+source = "ERNIE-4.5-0.3B"
+receiver = "ERNIE-4.5-21B-A3B"
+models = {}

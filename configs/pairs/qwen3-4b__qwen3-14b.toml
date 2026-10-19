@@ -1,0 +1,34 @@
+# Qwen3-4B -> Qwen3-14B (Qwen3 ladder, 1017). Generic map = the canonical sup1k recipe (rc-8660e1807241) unchanged;
+# the pair only fixes the models (same tokenizer; stage-1 docs at 32768 Qwen3 tokens).
+# Source axis of the 1017 study (report section 4): `kvt learn --prefill 4B --decode M`, the same rc, the same cached
+# receiver answers. Evals: the 18-eval suite (core 5 first, then the other 13), every item.
+source = "qwen3-4b"
+receiver = "qwen3-14b"
+[layout]
+# One H200 holds source + receiver + map for this pair (old 1017 / 1018 runs: one job per GPU, no device_map).
+fit = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
+eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
+
+[backends]
+answers = "hf"
+natives = { "qwen3-4b" = "hf", "qwen3-14b" = "hf" }
+parity_n = 0
+
+[maps.sup1k]
+preset = "kvlingo"
+
+[controls]                      # A+LoRA / A+FT controls: none written yet
+
+[evals]
+suite = "full18"
+add = []
+drop = []
+substitute = {}
+n = {}
+n_all = "none"
+arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+
+[plot]
+source = "Qwen3-4B"
+receiver = "Qwen3-14B"
+models = {}

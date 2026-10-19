@@ -1,0 +1,69 @@
+# KVLingo generic recipe "G2n8-sup1k" (legacy rc-8660e1807241 =
+# scratchpads/cleanup/legacy_rc/1017_receiver_sup1k.json): relative-depth ridge base + rank-16 KL adapter trained on the
+# receiver's own answers to the generic-selfstudy-v1 prompts (stored answer set, cap >= 1024).
+# Value sources: "rc" = the legacy run config named above (field path in its JSON); "rc-default" = a field absent
+# from that JSON, i.e. at its old kvt/runconfig.py dataclass default (hashed only when set, _HASH_IF_SET); "old-code" =
+# a knob that was hard-coded or a DistillConfig default in the old code (file:line in ~/kvt_ref/kvt); "new" = a field
+# with no legacy counterpart (its value reproduces the old behaviour). Every value is written out; nothing is derived.
+# Dropped legacy fields (inert in this recipe): base.draw_len 0, extra_pool "", reseed 0, chat_wrap / dedupe false;
+# learned.draw_len 0, max_train_docs null, doc_overlap "allow" (never read by the selfstudy path, design.md §2.6);
+# k_candidates [1, 2, 4] (unused by ridge_distill).
+seed = 0                        # rc seed
+[stage1]
+kind = "reldepth_ridge"         # rc method = "ridge_distill"
+nu = 8                          # rc kv_nu
+lam = 0.01                      # rc ridge_lambda
+center = false                  # rc kv_center_ridge
+intercept = { "*" = "none" }    # new: no intercept (old fit_relative_depth_base: uncentered, no bias)
+[stage1.docs]
+source = "pool"                 # rc base.corpus = "domain:generic-mix"
+name = "generic-mix-v1"
+families = {}                   # new: no family quotas = key order over the whole pool (generic-mix-v1 recipe)
+n_train = 200                   # rc base.n_train
+n_select = 32                   # rc base.n_select
+context_len = 32768             # rc base.context_len (Qwen; GLM / Mistral pairs override, see configs/pairs)
+stride = 16                     # rc base.stride
+scan_limit = 160000             # rc base.scan_limit
+token_cap = 0                   # rc-default base.token_cap 0 (pool docs are truncated, not capped)
+[stage2]
+kind = "kl_distill"             # rc learned_kind = "DistillStage"
+[stage2.data]
+kind = "selfstudy"              # rc learned.data = "reasoning:generic-selfstudy"
+prompts = "generic-selfstudy-v1"
+n_train = 1280                  # rc learned.n_train
+n_heldout = 100                 # rc learned.n_heldout
+context_len = 9216              # rc learned.context_len
+[stage2.cont]
+source = "stored"               # rc learned.continuation_source = "policy" (the receiver's stored answer set)
+heldout_source = "same"         # old-code DistillConfig.heldout_source default (distill.py:179)
+mode = "natural"                # rc learned.continuation_mode
+length = 1024                   # rc learned.continuation (assistant-open tail included)
+[stage2.adapter]
+kind = "lowrank"                # rc-default adapter "linear"
+rank = 16                       # rc learned.rank
+hidden = 0                      # new (lowrank)
+activation = "none"             # new (lowrank)
+init_std = 0.02                 # rc learned.init_std
+alpha = "none"                  # old-code DistillConfig.distill_alpha default None (distill.py:60)
+train_means = false             # rc learned.train_means
+[stage2.loss]
+kl = 1.0                        # rc learned.loss_kl
+divergence = "forward"          # old-code DistillConfig.divergence default (distill.py:180)
+teacher_topk = "none"           # rc learned.teacher_topk null
+attn_out = 0.0                  # rc learned.loss_attn_out
+attn_map = 0.0                  # rc learned.loss_attn_map
+hidden = 0.0                    # rc learned.loss_hidden
+layer_every = 1                 # rc learned.loss_every
+[stage2.optim]
+steps = 640                     # rc learned.steps (a cap: early stop lands at 80-400)
+eff_batch = 8                   # rc learned.eff_batch
+lr = 0.0003                     # rc learned.lr
+schedule = "constant"           # rc learned.lr_schedule
+warmup_frac = 0.05              # rc learned.warmup_frac
+weight_decay = 0.0              # rc learned.weight_decay
+grad_clip = 1.0                 # rc learned.grad_clip
+[stage2.stop]
+rule = "early_stop"             # rc learned.stopping
+eval_every = 5                  # rc learned.eval_every
+patience = 4                    # rc learned.es_patience
+min_delta = 0.0                 # rc-default es_min_delta 0.0

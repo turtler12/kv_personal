@@ -1,0 +1,119 @@
+"""kvt.models.registry + configs/models/*.toml: all 12 model files load, their pins / geometry / tokenizer sources /
+GPU counts equal the old registry (tests/golden/P1-models/pins.json), the adapter table imports lazily, and each
+declared geometry matches the pinned config.json (when cached locally)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from kvt.config.schema import SpeedConfig
+from kvt.models import chat, registry
+from kvt.models.base import ModelAdapter
+
+GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "P1-models"
+PINS = json.loads((GOLDEN / "pins.json").read_text())
+OLD_NAME = {"qwen3-0.6b": "0.6B", "qwen3-1.7b": "1.7B", "qwen3-4b": "4B", "qwen3-8b": "8B", "qwen3-14b": "14B",
+            "qwen3-32b": "32B", "ernie-0.3b": "ernie-0.3B", "ernie-21b": "ernie-21B", "ministral-3b": "ministral-3B",
+            "mistral-128b": "mistral-128B", "glm4.7-flash": "glm4.7-flash", "glm5.3": "glm5.3"}
+SLOTS = {"gqa": {"k", "v"}, "mla_dsa": {"rope_k", "latent"}}
+
+
+@pytest.fixture(scope="module")
+def specs():
+    return registry.model_specs()
+
+
+def test_all_twelve_load(specs) -> None:
+    assert sorted(specs) == sorted(OLD_NAME)
+    for name, s in specs.items():
+        assert s.name == name
+        chat.for_spec(s)   # the chat format and its options resolve
+
+
+def test_pins_equal_old_registry(specs) -> None:
+    old = PINS["registry"]
+    assert sorted(OLD_NAME.values()) == sorted(old)
+    for name, s in specs.items():
+        o = old[OLD_NAME[name]]
+        assert (s.hf_id, s.revision) == (o["model_id"], o["revision"]), name
+        assert s.geometry["layers"] == o["layers"], name
+        if s.adapter == "gqa":
+            assert (s.geometry["kv_heads"], s.geometry["head_dim"]) == (o["kv_heads"], o["head_dim"]), name
+
+
+def test_tokenizer_sources_and_gpus(specs) -> None:
+    mistral_tok = tuple(PINS["mistral_tokenizer_repo"])
+    glm_tok = PINS["registry"][PINS["glm5_tokenizer_name"]]
+    for name, s in specs.items():
+        tok = (s.tokenizer_id, s.tokenizer_revision)
+        if PINS["custom_loaders"].get(OLD_NAME[name]) == "mistral3":
+            assert tok == mistral_tok, name
+        elif PINS["custom_loaders"].get(OLD_NAME[name]) == "glm5":
+            assert tok == (glm_tok["model_id"], glm_tok["revision"]), name
+        else:
+            assert tok == (s.hf_id, s.revision), name
+        assert s.gpus == PINS["model_gpus"].get(OLD_NAME[name], 1), name
+
+
+def test_family_properties(specs) -> None:
+    for name, s in specs.items():
+        slots = SLOTS[s.adapter] | ({"index"} if name == "glm5.3" else set())
+        assert set(s.rope) == slots, name
+        assert s.rope.get("v", "none") == "none" and s.rope.get("latent", "none") == "none"
+        fam = name.split("-")[0].split(".")[0]
+        if fam == "qwen3":
+            assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"]) == ("qwen3", "toggle", (), "half")
+        elif fam == "ernie":
+            assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"]) == ("ernie4_5", "never", (), "interleaved")
+        elif fam in ("ministral", "mistral"):
+            assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"]) == ("mistral3", "never", ("<s>",), "half")
+            assert s.skip_modules == tuple(PINS["mistral_skip"])
+            assert all(list(p) in PINS["mistral_prefixes"] for p in s.weight_key_remap.items())
+        else:
+            assert s.seq_prefix == ("[gMASK]", "<sop>") and s.thinking == "always" and s.prefill_chunk == 2048
+            assert s.rope["rope_k"] == "half"
+    assert specs["glm5.3"].chat_options == {"effort": "high"} and specs["glm5.3"].weights == "fp8_native"
+    assert specs["glm5.3"].fp8_bwd_dtype == "bf16" and specs["mistral-128b"].weights == "fp8_dequant"
+    assert len({str(s.identity()) for s in specs.values()}) == 12
+
+
+def test_adapter_table_lazy() -> None:
+    assert set(registry.ADAPTERS) == {"gqa", "mla_dsa"}
+    for kind in registry.ADAPTERS:
+        cls = registry.adapter_class(kind)
+        assert issubclass(cls, ModelAdapter) and cls.kind == kind
+    with pytest.raises(KeyError):
+        registry.adapter_class("ssm")  # type: ignore[arg-type]
+
+
+def test_prefill_chunk_resolution(specs) -> None:
+    assert registry.resolve_prefill_chunk(specs["glm5.3"], SpeedConfig()) == 2048
+    assert registry.resolve_prefill_chunk(specs["qwen3-8b"], SpeedConfig()) is None
+    assert registry.resolve_prefill_chunk(specs["qwen3-8b"], SpeedConfig(prefill_chunk=512)) == 512
+
+
+def test_geometry_matches_pinned_configs(specs) -> None:
+    from huggingface_hub import constants
+
+    checked = 0
+    for name, s in specs.items():
+        try:
+            cfg = registry.hf_config(s, cache_dir=constants.HF_HUB_CACHE, local_files_only=True).get_text_config()
+        except Exception:  # noqa: BLE001
+            continue
+        g = s.geometry
+        assert cfg.num_hidden_layers == g["layers"], name
+        if s.adapter == "gqa":
+            head_dim = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
+            assert (cfg.num_key_value_heads, head_dim) == (g["kv_heads"], g["head_dim"]), name
+        else:
+            assert (cfg.kv_lora_rank, cfg.qk_rope_head_dim) == (g["latent"], g["rope_k"]), name
+            if "index" in g:
+                full = sum(1 for t in cfg.indexer_types if t == "full")
+                assert (cfg.index_head_dim, full) == (g["index"], g["index_layers"]), name
+        checked += 1
+    if not checked:
+        pytest.skip("no pinned config.json in the local HF cache")

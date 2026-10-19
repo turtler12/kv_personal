@@ -1,0 +1,237 @@
+"""Eval types: arm references (config) and resolved arm ids (keys + paths), the result row and the RowLog header of
+result files. Owner: phase 1 (types); ``kvt/evals/*`` (agent H) implements prompts, arms, choice, generate, traces.
+
+Result files: ``results/<eval_id>/<ArmId.path_segment()>/<result_key>.jsonl`` (+ ``.shard<i>.jsonl``), header line
+first (:class:`ResultHeader`), then one :class:`ResultRow` JSON per line; rows dedup by ``rid`` (first wins), retry
+rows have ``pass="retry"``; shards are unioned. Exact JSON: SCHEMAS.md.
+"""
+
+from __future__ import annotations
+
+import fnmatch
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal, Protocol
+
+from kvt.config.schema import BackendId, MapDtype
+
+if TYPE_CHECKING:
+    from transformers import PreTrainedTokenizerBase
+
+ArmKind = Literal["native", "qonly", "mapped", "control"]
+ItemSet = Literal["eval", "task_train", "task_val"]
+Pass = Literal["first", "retry"]
+RESULTS_FORMAT = "kvt-results-v1"
+SCORES_FORMAT = "kvt-scores-v1"
+
+
+@dataclass(frozen=True)
+class ArmRef:
+    """An arm as written in ``PairConfig.evals.arms``: ``native:source|receiver|<model>``, ``qonly:<same>``,
+    ``map:<name or glob>``, ``control:<name or glob>``."""
+
+    kind: Literal["native", "qonly", "map", "control"]
+    name: str
+
+    @classmethod
+    def parse(cls, s: str) -> ArmRef:
+        kind, sep, name = s.partition(":")
+        if not sep or not name or kind not in ("native", "qonly", "map", "control"):
+            raise ValueError(f"bad arm {s!r} (native:|qonly:|map:|control:<name>)")
+        return cls(kind=kind, name=name)  # type: ignore[arg-type]
+
+    def matches(self, name: str) -> bool:
+        """Glob match for ``map:task_*`` / ``control:*``."""
+        return fnmatch.fnmatchcase(name, self.name)
+
+    def __str__(self) -> str:
+        return f"{self.kind}:{self.name}"
+
+
+@dataclass(frozen=True, kw_only=True)
+class ArmId:
+    """A resolved arm. Keyed fields (``kvt.config.keys.result_key``): native / qonly = (model identity, backend
+    identity); mapped = (map digest, source and receiver identity, map_dtype); control = (model identity, checkpoint
+    digest). ``label`` (the config arm string) and ``pair`` are for display / paths only."""
+
+    kind: ArmKind
+    label: str
+    model: str                         # decoding model: native/qonly the model, mapped the receiver, control the source
+    backend: BackendId                 # native/qonly: the pair's declared backend; mapped/control: hf
+    source: str | None = None          # mapped: the source model
+    pair: str | None = None            # mapped / control: the pair name
+    map_digest: str | None = None
+    map_dtype: MapDtype | None = None
+    ckpt_digest: str | None = None
+
+    def __post_init__(self) -> None:
+        mapped = (self.source, self.map_digest, self.map_dtype)
+        if self.kind == "mapped":
+            ok = None not in mapped and self.pair is not None and self.ckpt_digest is None
+        elif self.kind == "control":
+            ok = mapped == (None, None, None) and self.pair is not None and self.ckpt_digest is not None
+        else:
+            ok = mapped == (None, None, None) and self.ckpt_digest is None
+        if not ok or (self.kind in ("mapped", "control") and self.backend.kind != "hf"):
+            raise ValueError(f"inconsistent ArmId {self}")
+
+    def path_segment(self) -> str:
+        """``native/<model>`` (native and qonly), ``mapped/<pair>``, ``control/<pair>``."""
+        if self.kind in ("native", "qonly"):
+            return f"native/{self.model}"
+        return f"{self.kind}/{self.pair}"
+
+
+@dataclass(frozen=True, kw_only=True)
+class ResultRow:
+    """One scored-or-scorable item of one pass. ``pass_`` serialises as ``"pass"``. Choice rows: ``pred`` / ``gold``
+    letters or option index, ``correct``, ``option_nll`` (option_nll format) or ``option_mass`` (letters), no
+    generation fields. Generate / traces rows: ``finish``, token counts, ``text``; ``correct`` from an in-run scorer
+    (letter benches) or None (scored later); ``looped`` = out of budget and repeating; ``think_closed`` = the think
+    block was closed; ``context_tokens`` = tokens of the mapped / context piece (0 without context); ``sampler`` =
+    ``kvt.engine.base.SAMPLER``; ``gen_ids`` only on traces rows (trained on as generated); ``served`` = provenance
+    (hf: revision, gpu, tf, torch; openrouter: dated slug, provider, quantization)."""
+
+    id: str
+    doc: str
+    arm: str
+    pass_: Pass
+    pred: str | None
+    gold: str | None
+    correct: bool | None
+    score: float | None
+    finish: Literal["stop", "length", "error"] | None
+    looped: bool
+    think_closed: bool
+    think_tokens: int
+    gen_tokens: int
+    prompt_tokens: int
+    context_tokens: int
+    max_new: int | None
+    text: str | None
+    gen_ids: tuple[int, ...] | None
+    option_nll: tuple[float, ...] | None
+    option_mass: float | None
+    sampler: str | None
+    served: Mapping[str, str] = field(default_factory=dict)
+
+    @property
+    def rid(self) -> str:
+        """The RowLog dedup key: ``<id>|<pass>``."""
+        return f"{self.id}|{self.pass_}"
+
+    def to_json(self) -> dict[str, object]:
+        d = asdict(self)
+        d["pass"] = d.pop("pass_")
+        d["rid"] = self.rid
+        for k in ("gen_ids", "option_nll"):
+            if d[k] is not None:
+                d[k] = list(d[k])
+        d["served"] = dict(self.served)
+        return d
+
+    @classmethod
+    def from_json(cls, d: Mapping[str, object]) -> ResultRow:
+        body = {k: v for k, v in d.items() if k not in ("rid", "pass")}
+        body["pass_"] = d["pass"]
+        for k in ("gen_ids", "option_nll"):
+            if body.get(k) is not None:
+                body[k] = tuple(body[k])  # type: ignore[arg-type]
+        return cls(**body)  # type: ignore[arg-type]
+
+
+@dataclass(frozen=True, kw_only=True)
+class ResultHeader:
+    """First line of a result RowLog (``{"header": {...}}``). ``protocol`` = ``EvalSpec.protocol()``; ``arm`` = the
+    keyed arm fields (result_key input); ``env`` = {"gpu", "tf", "torch", "host"} of the writer (recorded, never
+    keyed); ``served_pin`` = OpenRouter dated slug / provider / quantization pinned from the first row (drift refused)."""
+
+    format: str
+    result_key: str
+    eval_id: str
+    bench: str
+    bench_version: str
+    items: ItemSet
+    protocol: Mapping[str, object]
+    arm: Mapping[str, object]
+    arm_label: str
+    shard: int | None
+    n_shards: int
+    code_commit: str
+    env: Mapping[str, str]
+    served_pin: Mapping[str, str] | None
+    created: str
+
+
+# ------------------------------------------------------------------------------------------------- benches
+@dataclass(frozen=True, kw_only=True)
+class BenchItem:
+    """One eval / task item. ``doc`` = the clustering unit (paired doc-clustered bootstrap); ``context`` = the piece a
+    ``ctx`` split maps ("" for short QA: the ``full`` split maps the whole prompt); ``options`` = choice options
+    (letters / option texts); ``gold`` = the reference (letter, option index, answer text or reference code)."""
+
+    id: str
+    doc: str
+    context: str
+    question: str
+    options: tuple[str, ...]
+    gold: str
+    meta: Mapping[str, str] = field(default_factory=dict)
+
+
+class Bench(Protocol):
+    """A kept benchmark loader (``kvt/evals/benches``). ``version`` enters result_key; ``items`` is deterministic and
+    applies the length filters with the ``filter_tokenizer`` (critic #13); task splits exist when ``task_splits``."""
+
+    name: str
+    version: str
+    task_splits: bool
+
+    def items(self, which: ItemSet, filter_tok: PreTrainedTokenizerBase) -> Sequence[BenchItem]: ...
+
+    def extract(self, text: str) -> str | None:
+        """The answer of a generated text (after the think block), or None."""
+        ...
+
+    def check(self, pred: str | None, item: BenchItem) -> bool | None:
+        """In-run correctness (letter benches); None when a separate scorer decides."""
+        ...
+
+
+# ------------------------------------------------------------------------------------------------- scores
+@dataclass(frozen=True, kw_only=True)
+class ScoreRow:
+    """One line of ``<result_key>.scores/<scorer>@<version>.jsonl``: keyed by (id, pass, text_sha) so a re-generated
+    text is never matched to an old score. ``harness_lock`` = sha of the scorer environment lock (BCB / DevEval
+    harness; None for pure-python scorers); a plotted set with mixed locks is refused (critic #21)."""
+
+    id: str
+    pass_: Pass
+    text_sha: str
+    scorer: str                      # "<name>@<version>"
+    harness_lock: str | None
+    correct: bool | None
+    score: float | None
+    detail: Mapping[str, object] = field(default_factory=dict)
+
+    @property
+    def rid(self) -> str:
+        return f"{self.id}|{self.pass_}|{self.text_sha}"
+
+    def to_json(self) -> dict[str, object]:
+        d = asdict(self)
+        d["pass"] = d.pop("pass_")
+        d["rid"] = self.rid
+        d["detail"] = dict(self.detail)
+        return d
+
+
+class Scorer(Protocol):
+    """A CPU scorer step (``kvt/scoring/*``); ``version`` is a code constant (no env overrides)."""
+
+    name: str
+    version: str
+
+    def score(self, rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *,
+              harness: Path | None) -> Iterator[ScoreRow]: ...

@@ -1,0 +1,53 @@
+# HeteroFold task recipe for qmsum
+# (legacy rc-3eef90d50303 = scratchpads/cleanup/legacy_rc/1013_task_qmsum_heterofold.json).
+# Value sources: "rc" = the legacy run config named above (field path in its JSON); "rc-default" = a field absent
+# from that JSON, i.e. at its old kvt/runconfig.py dataclass default (hashed only when set, _HASH_IF_SET); "old-code" =
+# a knob that was hard-coded or a DistillConfig default in the old code (file:line in ~/kvt_ref/kvt); "new" = a field
+# with no legacy counterpart (its value reproduces the old behaviour). Every value is written out; nothing is derived.
+# Dropped legacy fields (inert in this recipe): base.draw_len 0, extra_pool "", reseed 0, chat_wrap / dedupe false;
+# ridge_lambda 0.01 and k_candidates [1, 2, 4] (Recolor uses neither: fixed neighbourhood, jitter only);
+# learned.max_train_docs null, doc_overlap / draw_len at their defaults (traces data reads neither).
+seed = 0                        # rc seed
+[stage1]
+kind = "recolor"                # rc method = "heterofold" (stage 1 = Recolor)
+radius = 4                      # old-code fixed neighbourhood {pi-4, pi, pi+4} (learn.py:746,807; mapper.py:696)
+jitter = 1e-06                  # old-code fit_heterofold_map jitter default (mapper.py:697)
+solve_dtype = "float32"         # old-code hard-coded solve dtype (learn.py:746,807)
+[stage1.docs]
+source = "task"                 # rc base.corpus = "task:qmsum"
+name = "qmsum"
+families = {}                   # new: no family quotas (task sets have none)
+n_train = 178                   # rc base.n_train
+n_select = 13                   # rc base.n_select
+context_len = 32768             # rc base.context_len (natural-length docs, at most this)
+stride = 1                      # rc base.stride
+scan_limit = 0                  # rc base.scan_limit
+token_cap = 6553600             # rc base.token_cap
+[stage2]
+kind = "attn_calib"             # rc learned_kind = "CalibStage"
+rank = 16                       # rc learned.rank
+epochs = 1                      # rc learned.epochs
+item_views = 1280               # rc learned.item_views
+tail_window = 64                # rc learned.tail_window
+lr = 0.0003                     # rc learned.lr
+weight_decay = 0.0001           # rc learned.weight_decay
+grad_clip = 1.0                 # rc learned.grad_clip
+init_std = 0.02                 # rc learned.init_std
+warmup_frac = 0.05              # rc learned.warmup_frac
+key_kl_weight = 1.0             # rc learned.key_kl_weight
+key_out_weight = 1.0            # rc learned.key_out_weight
+value_eps = 1e-06               # rc learned.value_eps
+es_continuation = 512           # rc learned.es_continuation (== trace_tokens)
+[stage2.data]
+kind = "traces"                 # rc learned.data = "traces"
+task = "qmsum"
+traces_eval = "qmsum_traces"    # new: the eval whose rows are the traces (configs/evals/traces.toml)
+n_train = 1280                  # rc learned.n_train (train items)
+n_heldout = 100                 # rc learned.n_heldout (val items)
+context_len = 32768             # rc learned.context_len
+trace_tokens = 512              # rc learned.trace_tokens
+[stage2.stop]
+rule = "early_stop"             # rc learned.stopping
+eval_every = 40                 # rc learned.es_eval_every (per-layer steps between whole-map snapshots)
+patience = 4                    # rc learned.es_patience
+min_delta = 0.0                 # rc-default es_min_delta 0.0

@@ -1,0 +1,54 @@
+# GLM-4.7-Flash -> GLM-5.3 (1018; MLA + DSA). Maps (legacy run configs in scratchpads/cleanup/legacy_rc/):
+#   sup1k      = 1018_glm5_sup1k.json (rc-0d2800dd76de): kvlingo with stage-1 docs at 31488 tokens
+#   sup1k_nu16 = 1018_glm5_sup1k_nu16.json (rc-76cf888b3325): the same with nu 16 (shares sup1k's stats)
+# context_len 31488 keeps the generic-mix doc set and order under the GLM tokenizer (1018 run). index intercept "auto"
+# = the old hard-coded GLM rule (glm5_map.py:978-989): fit the index slot with and without an intercept, keep the lower
+# held-out NRMSE; rope_k / latent keep the uncentered no-intercept map ("*" = "none" from the preset).
+source = "glm4.7-flash"
+receiver = "glm5.3"
+[layout]
+# 8 x H200: the source (and map, moments, optimizer) on GPU 0, GLM-5.3 pipelined over GPUs 1-7 at equal byte shares
+# (old 1018 fit and evals; old MODEL_GPUS["glm5.3"] = 7).
+fit = { gpus = 8, source = [0], receiver = [1, 2, 3, 4, 5, 6, 7], first_share = 1.0 }
+eval = { gpus = 8, source = [0], receiver = [1, 2, 3, 4, 5, 6, 7], first_share = 1.0 }
+
+[backends]
+# New generations are pinned to Z.AI fp8 (PLAN user decision; configs/openrouter.toml). LEGACY: the migrated GLM-5.3
+# answer set (policy rows split over z-ai/fp8 + sail-research/fp8, old or_glm53_par.sh) and the migrated natives
+# (ZebraLogic on z-ai, every other eval on sail-research) are declared legacy-multi-provider sets by kvt.migrate
+# (SCHEMAS.md section 4: backend kind "legacy-multi-provider", read-only, plots annotated). PairConfig has no field
+# for that flag yet (scratchpads/cleanup/ifc_P1-configs.md #3).
+answers = "openrouter:glm5.3-zai-fp8"
+natives = { "glm4.7-flash" = "openrouter:glm4.7-flash-venice-fp8", "glm5.3" = "openrouter:glm5.3-zai-fp8" }
+parity_n = 20
+
+[maps.sup1k]
+preset = "kvlingo"
+override = { "stage1.docs.context_len" = 31488, "stage1.intercept" = { index = "auto" } }
+[maps.sup1k_nu16]
+preset = "kvlingo"
+override = { "stage1.nu" = 16, "stage1.docs.context_len" = 31488, "stage1.intercept" = { index = "auto" } }
+[maps.smoke]
+preset = "kvlingo-smoke"
+override = { "stage1.intercept" = { index = "auto" } }
+
+[controls]                      # A+LoRA / A+FT controls: none written yet
+
+# GLM-5.3 has no thinking-off mode: reasoning-on evals only, generation evals as their _think variants (old
+# --bench-sub), the first 200 items everywhere (old --examples 200; BAMBOO 84 and LongBench v2 97 = all).
+[evals]
+suite = "think_only"
+add = []
+drop = []
+substitute = {}
+n = { "bamboo_think" = 84, "longbench2_think" = 97 }
+n_all = 200
+arms = ["native:source", "map:sup1k", "native:receiver"]
+
+[plot]
+source = "GLM-4.7-Flash"
+receiver = "GLM-5.3"
+models = {}
+
+[speed]
+teacher_memo_gb = 420           # old fit_glm5.ready.sh KVT_TEACHER_MEMO_GB=420 (host RAM of the 8 x H200 pod)

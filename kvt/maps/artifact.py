@@ -1,0 +1,327 @@
+"""``kvt-slotmap-v1``: the one map artifact of every pair and method, with one apply formula shared by eval and the
+frozen base of training. Owner: phase 1 (interface); bodies: P1-maps.
+
+Per (target layer, target slot) a centered affine map over concatenated source slot features::
+
+    x = cat([src[slot][layer] for (layer, slot) in inputs], -1)            # [B, T, d_in]
+    y = (x - x_mean[g]) @ W[:, block g] + y_mean[block g]  (+ mlp(x - x_mean[0]))
+
+``heads`` = output head blocks (GQA n_kv, MLA 1); block g = columns [g*hd, (g+1)*hd), hd = d_out / heads. ``x_mean`` is
+[G, d_in] with G = 1 (broadcast to every block) or G = heads (rwridge: per-head weighted means).
+
+Why centered (not a folded bias): bf16 apply then reproduces the old eval arithmetic (``mapper.py:975-985`` casts W,
+x_mean, y_mean to the runtime dtype) and avoids bf16 cancellation between x W and x_mean W. With heads > 1 ``apply``
+uses the old per-head layout exactly (``mapper.py:1273-1306``, critic #7)::
+
+    Wh = W.view(d_in, heads, hd).permute(1, 0, 2)                       # [H, d_in, hd]
+    xm = x_mean expanded to [H, d_in]                                    # G = 1 -> the same row per head
+    out = einsum("bhsf,hfd->bhsd", x.unsqueeze(1) - xm[None, :, None, :], Wh) + y_mean.view(H, hd)[None, :, None, :]
+    y = out.permute(0, 2, 1, 3).reshape(B, T, H * hd)
+
+so a concatenated [d_in, H*hd] GEMM (which accumulates differently in bf16) is never used at eval.
+
+Converted legacy formats (``kvt/migrate``): per-head ``LinearHeadMap`` -> heads concatenated along out (G = heads only
+when per-head x_means differ); uncentered KVLingo -> x_mean / y_mean None, W byte-identical; Recolor + calibration ->
+``coef (I + B G)``, ``y_mean (I + B G)``; ``Glm5Map`` -> slots rope_k / latent / index (+ index intercept in y_mean).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import TYPE_CHECKING, ClassVar, Literal, get_args
+
+import torch
+from torch import Tensor
+from torch.nn import functional as F
+
+from kvt.config.keys import canonical_json, plain
+from kvt.store.atomic import load_safetensors, save_safetensors_atomic
+
+if TYPE_CHECKING:
+    from kvt.models.base import Slots
+
+FORMAT = "kvt-slotmap-v1"
+Activation = Literal["gelu_erf"]
+
+
+def _check(cond: bool, msg: str) -> None:
+    if not cond:
+        raise ValueError(msg)
+
+
+def _activate(h: Tensor, activation: Activation) -> Tensor:
+    if activation == "gelu_erf":
+        return F.gelu(h)        # exact erf GELU (the old ``MlpResidual.apply``)
+    raise ValueError(f"unknown mlp activation {activation!r}")
+
+
+def _fp32_bytes(t: Tensor) -> memoryview:
+    """Contiguous little-endian fp32 bytes of ``t`` (the digest's tensor encoding)."""
+    if sys.byteorder != "little":  # pragma: no cover - x86 / arm hosts only
+        raise RuntimeError("SlotMap digests need a little-endian host")
+    return memoryview(t.detach().to("cpu", torch.float32).contiguous().numpy()).cast("B")
+
+
+@dataclass(frozen=True)
+class MlpResidual:
+    """Non-linear residual of ``AdapterConfig(kind="mlp")``: ``act(x_c @ up + b1) @ down`` with x_c = x - x_mean[0];
+    ``up`` [d_in, h], ``b1`` [h], ``down`` [h, d_out], all fp32. ``activation`` is recorded in the artifact."""
+
+    up: Tensor
+    b1: Tensor
+    down: Tensor
+    activation: Activation
+
+    def __post_init__(self) -> None:
+        _check(self.activation in get_args(Activation), f"unknown mlp activation {self.activation!r}")
+        _check(self.up.ndim == 2 and self.b1.ndim == 1 and self.down.ndim == 2, "mlp: up / b1 / down must be 2-D / 1-D / 2-D")
+        _check(self.b1.shape[0] == self.up.shape[1] == self.down.shape[0],
+               f"mlp: hidden sizes disagree (up {tuple(self.up.shape)}, b1 {tuple(self.b1.shape)}, "
+               f"down {tuple(self.down.shape)})")
+
+    @property
+    def hidden(self) -> int:
+        return int(self.up.shape[1])
+
+    def __call__(self, x_c: Tensor, dtype: torch.dtype) -> Tensor:
+        """``act(x_c @ up + b1) @ down`` in ``dtype`` on x_c's device."""
+        up, b1, down = (t.to(x_c.device, dtype) for t in (self.up, self.b1, self.down))
+        return _activate(x_c @ up + b1, self.activation) @ down
+
+
+@dataclass(frozen=True)
+class SlotLayerMap:
+    """The map of one (target layer, target slot). Tensors are fp32 on save / load.
+
+    ``inputs`` = (source layer, source slot) blocks in concat order (``kvt.models.base.input_order``: slot-major for
+    multi-slot routes such as GLM index). ``W`` [d_in, d_out]; ``x_mean`` [G, d_in] or None (uncentered);
+    ``y_mean`` [d_out] or None (also the GLM index intercept, with x_mean None)."""
+
+    target_layer: int
+    target_slot: str
+    inputs: tuple[tuple[int, str], ...]
+    heads: int
+    W: Tensor
+    x_mean: Tensor | None
+    y_mean: Tensor | None
+    mlp: MlpResidual | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "inputs", tuple((int(layer), str(slot)) for layer, slot in self.inputs))
+        where = f"L{self.target_layer}.{self.target_slot}"
+        _check(len(self.inputs) > 0, f"{where}: no inputs")
+        _check(self.W.ndim == 2 and self.W.is_floating_point(), f"{where}: W must be a 2-D float tensor")
+        _check(self.heads >= 1 and self.d_out % self.heads == 0, f"{where}: d_out {self.d_out} not split into "
+                                                                 f"{self.heads} heads")
+        if self.x_mean is not None:
+            _check(self.x_mean.ndim == 2 and self.x_mean.shape[1] == self.d_in
+                   and self.x_mean.shape[0] in (1, self.heads),
+                   f"{where}: x_mean {tuple(self.x_mean.shape)} is not [1 or {self.heads}, {self.d_in}]")
+        if self.y_mean is not None:
+            _check(tuple(self.y_mean.shape) == (self.d_out,), f"{where}: y_mean {tuple(self.y_mean.shape)} is not "
+                                                              f"[{self.d_out}]")
+        if self.mlp is not None:
+            _check(self.mlp.up.shape[0] == self.d_in and self.mlp.down.shape[1] == self.d_out,
+                   f"{where}: mlp shapes do not match W {tuple(self.W.shape)}")
+
+    @property
+    def d_in(self) -> int:
+        return int(self.W.shape[0])
+
+    @property
+    def d_out(self) -> int:
+        return int(self.W.shape[1])
+
+    def apply(self, x: Tensor, *, dtype: torch.dtype) -> Tensor:
+        """Map concatenated features ``x`` [B, T, d_in] -> [B, T, d_out] computed in ``dtype`` (W, means and MLP cast to
+        ``dtype`` on x's device; per-head einsum when ``heads > 1``)."""
+        _check(x.ndim == 3 and x.shape[-1] == self.d_in,
+               f"L{self.target_layer}.{self.target_slot}: input {tuple(x.shape)} is not [B, T, {self.d_in}]")
+        dev = x.device
+        x = x.to(dtype)
+        W = self.W.to(dev, dtype)
+        xm = None if self.x_mean is None else self.x_mean.to(dev, dtype)
+        ym = None if self.y_mean is None else self.y_mean.to(dev, dtype)
+        H = self.heads
+        if H == 1:
+            y = (x if xm is None else x - xm[0]) @ W
+            if ym is not None:
+                y = y + ym
+        else:
+            # The old stacked per-head layout (mapper.py _apply_head_maps): a materialised [B, H, T, d_in] centered
+            # input and contiguous [H, d_in, hd] weights, so the bf16 GEMMs accumulate exactly as before. Uncentered
+            # maps subtract zeros (the old artifacts stored zero means), which keeps the same einsum path.
+            B, T = int(x.shape[0]), int(x.shape[1])
+            hd = self.d_out // H
+            Wh = W.reshape(self.d_in, H, hd).permute(1, 0, 2).contiguous()
+            xm_h = x.new_zeros(H, self.d_in) if xm is None else xm.expand(H, self.d_in)
+            centered = x.unsqueeze(1) - xm_h[None, :, None, :]
+            out = torch.einsum("bhsf,hfd->bhsd", centered, Wh)
+            if ym is not None:
+                out = out + ym.reshape(H, hd)[None, :, None, :]
+            y = out.permute(0, 2, 1, 3).reshape(B, T, self.d_out)
+        if self.mlp is not None:
+            y = y + self.mlp(x if xm is None else x - xm[0], dtype)
+        return y
+
+    def tensors(self) -> dict[str, Tensor]:
+        """The present tensors by file suffix, in digest order (W, x_mean, y_mean, mlp.up, mlp.b1, mlp.down)."""
+        out = {"W": self.W, "x_mean": self.x_mean, "y_mean": self.y_mean}
+        if self.mlp is not None:
+            out.update({"mlp.up": self.mlp.up, "mlp.b1": self.mlp.b1, "mlp.down": self.mlp.down})
+        return {k: t for k, t in out.items() if t is not None}
+
+    def structure(self) -> dict[str, object]:
+        """The digested structure: target_layer, target_slot, inputs, heads, shapes, which optional tensors exist,
+        mlp activation."""
+        return {
+            "target_layer": int(self.target_layer), "target_slot": self.target_slot,
+            "inputs": [[layer, slot] for layer, slot in self.inputs], "heads": int(self.heads),
+            "d_in": self.d_in, "d_out": self.d_out,
+            "x_mean_groups": None if self.x_mean is None else int(self.x_mean.shape[0]),
+            "y_mean": self.y_mean is not None,
+            "mlp": None if self.mlp is None else {"hidden": self.mlp.hidden, "activation": self.mlp.activation},
+        }
+
+
+@dataclass(frozen=True)
+class SlotMap:
+    """A whole map: ``layers`` sorted by (target_layer, target_slot), at most one per pair.
+
+    ``source`` / ``receiver`` = ``ModelSpec.identity()`` of the two models; ``n_target_layers`` = the receiver's layer
+    count (length of the output Slots lists). ``meta`` = method, run_key, records, curves, provenance: saved but NOT
+    digested (so re-recording provenance never changes the digest and eval rows stay keyed)."""
+
+    format: ClassVar[str] = FORMAT
+
+    source: Mapping[str, object]
+    receiver: Mapping[str, object]
+    n_target_layers: int
+    layers: tuple[SlotLayerMap, ...]
+    meta: Mapping[str, object]
+
+    def __post_init__(self) -> None:
+        layers = tuple(sorted(self.layers, key=lambda m: (m.target_layer, m.target_slot)))
+        object.__setattr__(self, "layers", layers)
+        seen: set[tuple[int, str]] = set()
+        for m in layers:
+            key = (m.target_layer, m.target_slot)
+            _check(key not in seen, f"two maps for target layer {key[0]} slot {key[1]!r}")
+            _check(0 <= m.target_layer < self.n_target_layers,
+                   f"target layer {m.target_layer} outside [0, {self.n_target_layers})")
+            seen.add(key)
+
+    def _header(self) -> dict[str, object]:
+        return {"source": plain(self.source), "receiver": plain(self.receiver),
+                "n_target_layers": int(self.n_target_layers), "layers": [m.structure() for m in self.layers]}
+
+    def digest(self) -> str:
+        """sha256 (first 16 hex) over: ``FORMAT``, canonical JSON of {source, receiver, n_target_layers, [structure()
+        per layer]}, then each layer's tensors as contiguous little-endian fp32 bytes in the order W, x_mean, y_mean,
+        mlp.up, mlp.b1, mlp.down (absent tensors contribute nothing; their absence is in the structure)."""
+        h = hashlib.sha256(FORMAT.encode())
+        h.update(canonical_json(self._header()).encode())
+        for m in self.layers:
+            for t in m.tensors().values():
+                h.update(_fp32_bytes(t))
+        return h.hexdigest()[:16]
+
+    def apply(self, src: Slots, *, dtype: torch.dtype) -> Slots:
+        """Source slots (RoPE-free, per source layer [B, T, w]) -> target slots: for every target slot of the map a list
+        of ``n_target_layers`` entries ([B, T, d_out] in ``dtype``, None for layers without a map). Eval: ``dtype`` =
+        ``EvalSpec.map_dtype`` (bf16 default, matching today's eval arithmetic).
+
+        Inputs of one target layer are concatenated on the device of its first input (other inputs are moved there);
+        the output stays on that device (the adapter's ``from_slots`` places each layer)."""
+        out: Slots = {s: [None] * self.n_target_layers for s in self.target_slots()}
+        for m in self.layers:
+            pieces = []
+            for layer, slot in m.inputs:
+                per_layer = src.get(slot)
+                t = None if per_layer is None or layer >= len(per_layer) else per_layer[layer]
+                if t is None:
+                    raise KeyError(f"map L{m.target_layer}.{m.target_slot} needs source slot {slot!r} of layer {layer}, "
+                                   "which the source slots lack")
+                pieces.append(t)
+            dev = pieces[0].device
+            x = torch.cat([t.to(dev) for t in pieces], dim=-1) if len(pieces) > 1 else pieces[0]
+            out[m.target_slot][m.target_layer] = m.apply(x, dtype=dtype)
+        return out
+
+    def target_slots(self) -> tuple[str, ...]:
+        """Target slots present, in first-appearance order."""
+        return tuple(dict.fromkeys(m.target_slot for m in self.layers))
+
+    def layer(self, target_layer: int, target_slot: str) -> SlotLayerMap:
+        for m in self.layers:
+            if m.target_layer == target_layer and m.target_slot == target_slot:
+                return m
+        raise KeyError(f"no map for target layer {target_layer} slot {target_slot!r}")
+
+    def with_meta(self, **meta: object) -> SlotMap:
+        """A copy with ``meta`` updated (digest unchanged)."""
+        return replace(self, meta={**self.meta, **meta})
+
+    def to(self, device: str | torch.device) -> SlotMap:
+        """A copy with every tensor on ``device`` (fp32 kept)."""
+
+        def mv(t: Tensor | None) -> Tensor | None:
+            return None if t is None else t.to(device)
+
+        layers = tuple(replace(m, W=mv(m.W), x_mean=mv(m.x_mean), y_mean=mv(m.y_mean),
+                               mlp=None if m.mlp is None else replace(m.mlp, up=mv(m.mlp.up), b1=mv(m.mlp.b1),
+                                                                     down=mv(m.mlp.down)))
+                       for m in self.layers)
+        return replace(self, layers=layers)
+
+    def save(self, path: Path) -> None:
+        """Atomic safetensors write (``kvt.store.atomic``). Tensor names ``L{t}.{slot}.W`` / ``.x_mean`` / ``.y_mean`` /
+        ``.mlp.up`` / ``.mlp.b1`` / ``.mlp.down``; ``__metadata__`` = {"format": FORMAT, "digest": digest(),
+        "artifact_json": canonical JSON of {source, receiver, n_target_layers, layers: [structure()], meta}}
+        (SCHEMAS.md "SlotMap safetensors")."""
+        tensors = {f"L{m.target_layer}.{m.target_slot}.{name}": t.detach().to("cpu", torch.float32)
+                   for m in self.layers for name, t in m.tensors().items()}
+        artifact = {**self._header(), "meta": plain(self.meta)}
+        save_safetensors_atomic(Path(path), tensors, {"format": FORMAT, "digest": self.digest(),
+                                                      "artifact_json": canonical_json(artifact)})
+
+    @staticmethod
+    def load(path: Path, device: str | torch.device = "cpu") -> SlotMap:
+        """Read (geesefs-robust, no long mmap), rebuild, and verify the recorded digest; mismatch raises."""
+        tensors, metadata = load_safetensors(Path(path), device=device)
+        _check(metadata.get("format") == FORMAT, f"{path}: format {metadata.get('format')!r} is not {FORMAT!r}")
+        _check("artifact_json" in metadata and "digest" in metadata, f"{path}: missing artifact_json / digest metadata")
+        art = json.loads(metadata["artifact_json"])
+        used: set[str] = set()
+
+        def take(name: str) -> Tensor:
+            _check(name in tensors, f"{path}: tensor {name} missing")
+            _check(tensors[name].dtype == torch.float32, f"{path}: tensor {name} is {tensors[name].dtype}, not fp32")
+            used.add(name)
+            return tensors[name]
+
+        layers = []
+        for st in art["layers"]:
+            base = f"L{st['target_layer']}.{st['target_slot']}"
+            mlp = None
+            if st["mlp"] is not None:
+                mlp = MlpResidual(up=take(f"{base}.mlp.up"), b1=take(f"{base}.mlp.b1"), down=take(f"{base}.mlp.down"),
+                                  activation=st["mlp"]["activation"])
+            m = SlotLayerMap(target_layer=int(st["target_layer"]), target_slot=st["target_slot"],
+                             inputs=tuple((int(a), str(b)) for a, b in st["inputs"]), heads=int(st["heads"]),
+                             W=take(f"{base}.W"),
+                             x_mean=None if st["x_mean_groups"] is None else take(f"{base}.x_mean"),
+                             y_mean=take(f"{base}.y_mean") if st["y_mean"] else None, mlp=mlp)
+            _check(m.structure() == st, f"{path}: {base} tensors do not match the recorded structure")
+            layers.append(m)
+        _check(used == set(tensors), f"{path}: unexpected tensors {sorted(set(tensors) - used)}")
+        out = SlotMap(source=art["source"], receiver=art["receiver"], n_target_layers=int(art["n_target_layers"]),
+                      layers=tuple(layers), meta=art["meta"])
+        got = out.digest()
+        _check(got == metadata["digest"], f"{path}: digest {got} != recorded {metadata['digest']}")
+        return out

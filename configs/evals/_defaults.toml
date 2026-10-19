@@ -1,0 +1,11 @@
+# Defaults shared by every eval group file (extends base: holds only [defaults]).
+# seed 0 (old --seed 0); screen_n 100 = the screen phase's first items (PLAN flagged default; old SCREEN = 100);
+# context_cap 32768 = the retry cap min(retry, cap - prompt) (old reason.CONTEXT_CAP); map_dtype bf16 = today's eval
+# map arithmetic (old mapper.py:975-985 casts to the runtime dtype); filter_tokenizer = the Qwen3-1.7B tokenizer that
+# defines every item-length filter, for every pair (critic #13: old reason_benches._ctx_tokens_ok, longbench2 28k).
+[defaults]
+seed = 0
+screen_n = 100
+context_cap = 32768
+map_dtype = "bf16"
+filter_tokenizer = "qwen3-1.7b"

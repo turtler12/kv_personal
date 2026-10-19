@@ -1,0 +1,89 @@
+# Qwen3-1.7B -> Qwen3-8B (Qwen3 ladder, 1017). Generic map = the canonical sup1k recipe (rc-8660e1807241) unchanged;
+# the pair only fixes the models (same tokenizer; stage-1 docs at 32768 Qwen3 tokens).
+# The migrated 8B sup1k map (G2n8sup1k) was trained on 8B answers sampled at cap 4096 and truncated to 1024 (its
+# answer set is migrated with cap 4096 and that note); the other receivers sampled at cap 1024. Same recipe.
+# Evals: the ladder suite (full18 + DevEval / BCB with thinking, old plot_receiver_ladder.py --with-think-code), every
+# item (old --examples 500; ZebraLogic 200). Controls (A+LoRA / A+FT bars of the 1013 plot) are not written yet.
+source = "qwen3-1.7b"
+receiver = "qwen3-8b"
+[layout]
+# One H200 holds source + receiver + map for this pair (old 1017 / 1018 runs: one job per GPU, no device_map).
+fit = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
+eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
+
+[backends]
+answers = "hf"
+natives = { "qwen3-1.7b" = "hf", "qwen3-8b" = "hf", "qwen3-4b" = "hf" }
+parity_n = 0
+
+[maps.sup1k]
+preset = "kvlingo"
+[maps.task_zebralogic]
+preset = "kvlingo-task-zebralogic"
+[maps.task_quality]
+preset = "kvlingo-task-quality"
+[maps.task_contractnli]
+preset = "kvlingo-task-contractnli"
+[maps.task_bamboo]
+preset = "kvlingo-task-bamboo"
+[maps.task_longhealth]
+preset = "kvlingo-task-longhealth"
+[maps.task_longbench2]
+preset = "kvlingo-task-longbench2"
+[maps.task_deveval]
+preset = "kvlingo-task-deveval"
+[maps.task_qmsum]
+preset = "kvlingo-task-qmsum"
+[maps.task_math500]
+preset = "kvlingo-task-math500"
+[maps.task_bcb]
+preset = "kvlingo-task-bcb"
+[maps.ridge_task_zebralogic]
+preset = "ridge-task-zebralogic"
+[maps.ridge_task_quality]
+preset = "ridge-task-quality"
+[maps.ridge_task_contractnli]
+preset = "ridge-task-contractnli"
+[maps.ridge_task_bamboo]
+preset = "ridge-task-bamboo"
+[maps.ridge_task_longhealth]
+preset = "ridge-task-longhealth"
+[maps.ridge_task_longbench2]
+preset = "ridge-task-longbench2"
+[maps.ridge_task_deveval]
+preset = "ridge-task-deveval"
+[maps.ridge_task_qmsum]
+preset = "ridge-task-qmsum"
+[maps.heterofold_task_zebralogic]
+preset = "heterofold-task-zebralogic"
+[maps.heterofold_task_quality]
+preset = "heterofold-task-quality"
+[maps.heterofold_task_contractnli]
+preset = "heterofold-task-contractnli"
+[maps.heterofold_task_bamboo]
+preset = "heterofold-task-bamboo"
+[maps.heterofold_task_longhealth]
+preset = "heterofold-task-longhealth"
+[maps.heterofold_task_longbench2]
+preset = "heterofold-task-longbench2"
+[maps.heterofold_task_deveval]
+preset = "heterofold-task-deveval"
+[maps.heterofold_task_qmsum]
+preset = "heterofold-task-qmsum"
+
+[controls]                      # A+LoRA / A+FT controls: none written yet
+
+# The 1013_p1 8B plot also shows the Qwen3-4B native (old --extra-native 4B).
+[evals]
+suite = "ladder"
+add = []
+drop = []
+substitute = {}
+n = {}
+n_all = "none"
+arms = ["native:source", "map:sup1k", "map:task_*", "native:qwen3-4b", "native:receiver", "qonly:receiver"]
+
+[plot]
+source = "Qwen3-1.7B"
+receiver = "Qwen3-8B"
+models = { "qwen3-4b" = "Qwen3-4B" }

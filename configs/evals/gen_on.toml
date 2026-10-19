@@ -1,0 +1,74 @@
+# Generation, reasoning on (old *_think gen benches: the ladder's think-code extra, every GLM gen eval): the same items
+# with thinking; the scorer runs on the reply after </think> (score_after_think replaces the gen_*_think shims).
+# Budgets: first pass 4096 (old THINK_CODE_MAX_NEW; MATH_MAX_NEW) -> retry 8192, MATH-500 16384 (old eval-path table).
+# Sampling = old reason.SAMPLING (thinking). n = every item (DevEval 500, QMSum 274, MATH-500 500, BCB 500).
+
+extends = "_defaults"
+
+[deveval_think]
+bench = "deveval"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 500
+scorer = "deveval"
+score_after_think = true
+group = "gen-on"
+label = "DevEval (code)"
+chance = "none"
+task_splits = true
+
+[qmsum_think]
+bench = "qmsum"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 274
+scorer = "qmsum_judge"
+score_after_think = true
+group = "gen-on"
+label = "QMSum (summarization)"
+chance = "none"
+task_splits = true
+
+[math500_think]
+bench = "math500"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 16384
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 500
+scorer = "math500"
+score_after_think = true
+group = "gen-on"
+label = "MATH-500 (math)"
+chance = "none"
+task_splits = true
+
+[bcb_think]
+bench = "bcb"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 500
+scorer = "bcb"
+score_after_think = true
+group = "gen-on"
+label = "BigCodeBench (code)"
+chance = "none"
+task_splits = true

@@ -1,0 +1,94 @@
+# Long context, reasoning off (old group "long context · reasoning off"): single-token letter argmax + option mass
+# (old evaluate-benchmark --option-format letters --transfer-split ctx: the source prefills the document, the receiver
+# the question). n = every eval row (old --examples 500 >= every set: 500 / 500 / 84 / 200 / 97, BENCHMARKS.md);
+# sets under 100 items are screened whole (screen_n = n).
+# chance = 1 / options (BENCHMARKS.md: 4 / 3 / 4 / 5 / 4 options).
+
+extends = "_defaults"
+
+[quality_off]
+bench = "quality_d50q10"
+mode = "choice"
+format = "letters"
+split = "ctx"
+thinking = false
+budget_first = "none"
+budget_retry = "none"
+sampling = "none"
+n = 500
+scorer = "choice"
+score_after_think = false
+group = "long-off"
+label = "QuALITY"
+chance = 0.25
+task_splits = true
+
+[contractnli_off]
+bench = "contractnli_d50q10"
+mode = "choice"
+format = "letters"
+split = "ctx"
+thinking = false
+budget_first = "none"
+budget_retry = "none"
+sampling = "none"
+n = 500
+scorer = "choice"
+score_after_think = false
+group = "long-off"
+label = "ContractNLI"
+chance = 0.3333333333333333
+task_splits = true
+
+[bamboo_off]
+bench = "bamboo_paperqa_16k"
+mode = "choice"
+format = "letters"
+split = "ctx"
+thinking = false
+budget_first = "none"
+budget_retry = "none"
+sampling = "none"
+n = 84
+scorer = "choice"
+score_after_think = false
+group = "long-off"
+label = "BAMBOO PaperQA"
+chance = 0.25
+task_splits = true
+screen_n = 84
+
+[longhealth_off]
+bench = "longhealth_test"
+mode = "choice"
+format = "letters"
+split = "ctx"
+thinking = false
+budget_first = "none"
+budget_retry = "none"
+sampling = "none"
+n = 200
+scorer = "choice"
+score_after_think = false
+group = "long-off"
+label = "LongHealth"
+chance = 0.2
+task_splits = true
+
+[longbench2_off]
+bench = "longbench2_28k"
+mode = "choice"
+format = "letters"
+split = "ctx"
+thinking = false
+budget_first = "none"
+budget_retry = "none"
+sampling = "none"
+n = 97
+scorer = "choice"
+score_after_think = false
+group = "long-off"
+label = "LongBench v2"
+chance = 0.25
+task_splits = true
+screen_n = 97

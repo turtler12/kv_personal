@@ -1,0 +1,62 @@
+{
+ "_env": {
+  "torch": "2.9.1+cu128",
+  "transformers": "4.57.3"
+ },
+ "ernie-0.3b.k": {
+  "attention_scaling": 1.0,
+  "convention": "interleaved",
+  "head_dim": 128,
+  "rotary_dim": 128,
+  "scaling": null,
+  "theta": 500000.0
+ },
+ "ernie-21b.k": {
+  "attention_scaling": 1.0,
+  "convention": "interleaved",
+  "head_dim": 128,
+  "rotary_dim": 128,
+  "scaling": null,
+  "theta": 500000.0
+ },
+ "ministral-3b.k": {
+  "attention_scaling": 1.0,
+  "convention": "half",
+  "head_dim": 128,
+  "rotary_dim": 128,
+  "scaling": {
+   "beta_fast": 32.0,
+   "beta_slow": 1.0,
+   "factor": 16.0,
+   "mscale": 1.0,
+   "mscale_all_dim": 1.0,
+   "original_max_position_embeddings": 16384,
+   "rope_type": "yarn"
+  },
+  "theta": 1000000.0
+ },
+ "mistral-128b.k": {
+  "attention_scaling": 1.4158883083359672,
+  "convention": "half",
+  "head_dim": 128,
+  "rotary_dim": 128,
+  "scaling": {
+   "beta_fast": 4.0,
+   "beta_slow": 1.0,
+   "factor": 64.0,
+   "mscale": 1.0,
+   "mscale_all_dim": 0.0,
+   "original_max_position_embeddings": 4096,
+   "rope_type": "yarn"
+  },
+  "theta": 1000000.0
+ },
+ "qwen3-8b.k": {
+  "attention_scaling": 1.0,
+  "convention": "half",
+  "head_dim": 128,
+  "rotary_dim": 128,
+  "scaling": null,
+  "theta": 1000000.0
+ }
+}

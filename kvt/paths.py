@@ -1,0 +1,303 @@
+"""Every artifact path of kvt, and the ONLY reader of ``KVT_DURABLE`` / ``KVT_HOT`` (set by ``scripts/env.sh``).
+
+Code writes to hot (``$KVT_HOT``, local disk); the single push writer mirrors hot to durable (``$KVT_DURABLE``, the
+geesefs volume) by relpath, and restore copies back by relpath. So every artifact is named by a *relpath* (``*_rel``
+functions, POSIX strings, layout = scratchpads/cleanup/SCHEMAS.md section 1) and turned into a location with
+:func:`hot` or :func:`durable`. ``<hot>/_hot/`` holds hot-only state (weights, venvs, captures, teacher logits,
+tokcache, scorer envs, rate-limit locks, ledgers) and is never pushed (:func:`pushable`).
+
+The roots are read from the environment on every call (no caching), so tests can point them at temporary dirs.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path, PurePosixPath
+from typing import Literal
+
+ENV_DURABLE = "KVT_DURABLE"
+ENV_HOT = "KVT_HOT"
+HOT_ONLY = "_hot"
+SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
+ARM_KINDS = ("native", "mapped", "control")
+
+
+class RootNotSet(RuntimeError):
+    """``KVT_DURABLE`` / ``KVT_HOT`` is unset or not an absolute path."""
+
+
+# ------------------------------------------------------------------------------------------------- roots
+def _root(var: str) -> Path:
+    value = os.environ.get(var, "")
+    if not value:
+        raise RootNotSet(f"${var} is not set (scripts/env.sh sets KVT_DURABLE and KVT_HOT)")
+    path = Path(value)
+    if not path.is_absolute():
+        raise RootNotSet(f"${var} must be an absolute path, got {value!r}")
+    return path
+
+
+def durable_root() -> Path:
+    """``$KVT_DURABLE`` (e.g. /workspace/kvt): the shared volume, written only by the push writer."""
+    return _root(ENV_DURABLE)
+
+
+def hot_root() -> Path:
+    """``$KVT_HOT`` (e.g. /root/kvt): local disk; every step writes here."""
+    return _root(ENV_HOT)
+
+
+def hot_only() -> Path:
+    """``<hot>/_hot``: weights, venvs, captures, teacher, tokcache, scorer_envs, ratelimit, ledger.sqlite, push.sqlite."""
+    return hot_root() / HOT_ONLY
+
+
+def repo_root() -> Path:
+    """The checkout holding the ``kvt`` package (code tree, not a data root)."""
+    return Path(__file__).resolve().parent.parent
+
+
+def configs_dir() -> Path:
+    """The repo's ``configs/`` directory (models, openrouter.toml, evals, methods, pairs, pipelines)."""
+    return repo_root() / "configs"
+
+
+def _check_rel(rel: str) -> PurePosixPath:
+    p = PurePosixPath(rel)
+    if not rel or p.is_absolute() or any(part in ("", ".", "..") for part in rel.split("/")):
+        raise ValueError(f"not a clean relative path: {rel!r}")
+    return p
+
+
+def hot(rel: str) -> Path:
+    """Location of ``rel`` on hot disk."""
+    return hot_root() / _check_rel(rel)
+
+
+def durable(rel: str) -> Path:
+    """Location of ``rel`` on the durable volume."""
+    return durable_root() / _check_rel(rel)
+
+
+def pushable(rel: str) -> bool:
+    """Whether the push writer may mirror ``rel`` to durable (everything except ``_hot/``)."""
+    return _check_rel(rel).parts[0] != HOT_ONLY
+
+
+# ------------------------------------------------------------------------------------------------- relpaths
+def _seg(s: str) -> str:
+    """One path component: non-empty, no separators, not ``.`` / ``..``."""
+    if not isinstance(s, str) or not s or s in (".", "..") or any(c in s for c in "/\\\0"):
+        raise ValueError(f"bad path component {s!r}")
+    return s
+
+
+def _rel(*segs: str) -> str:
+    return "/".join(_seg(s) for s in segs)
+
+
+def _arm(arm_segment: str) -> str:
+    """``ArmId.path_segment()``: ``native/<model>``, ``mapped/<pair>`` or ``control/<pair>``."""
+    kind, _, name = arm_segment.partition("/")
+    if kind not in ARM_KINDS:
+        raise ValueError(f"bad arm segment {arm_segment!r} (native|mapped|control/<name>)")
+    return _rel(kind, name)
+
+
+def data_rel(pin: str) -> str:
+    """``data/<pin>``: a pinned input (pool, prompt set, task splits, eval caches, filter tokenizer, ...)."""
+    return _rel("data", pin)
+
+
+def data_manifest_rel(pin: str) -> str:
+    return f"{data_rel(pin)}/MANIFEST.json"
+
+
+def policy_rel(receiver: str, answers_key: str) -> str:
+    """``policy/<receiver>/<answers_key>``: one answer set."""
+    return _rel("policy", receiver, answers_key)
+
+
+def answers_header_rel(receiver: str, answers_key: str) -> str:
+    return f"{policy_rel(receiver, answers_key)}/header.json"
+
+
+def answers_index_rel(receiver: str, answers_key: str) -> str:
+    """Row -> seed index map (only ever gains entries)."""
+    return f"{policy_rel(receiver, answers_key)}/index_map.json"
+
+
+def answers_rows_rel(receiver: str, answers_key: str) -> str:
+    return f"{policy_rel(receiver, answers_key)}/rows.jsonl"
+
+
+def answers_raw_rel(receiver: str, answers_key: str, rid: str) -> str:
+    """Raw OpenRouter reply of row ``rid`` (paid; durable)."""
+    return f"{policy_rel(receiver, answers_key)}/_raw/{_seg(rid)}.json"
+
+
+def stats_rel(pair: str, stats_key: str) -> str:
+    """``stats/<pair>/<stats_key>``: final nu-free fp64 moments."""
+    return _rel("stats", pair, stats_key)
+
+
+def stats_moments_rel(pair: str, stats_key: str) -> str:
+    return f"{stats_rel(pair, stats_key)}/moments.safetensors"
+
+
+def stats_record_rel(pair: str, stats_key: str) -> str:
+    return f"{stats_rel(pair, stats_key)}/record.json"
+
+
+def map_rel(pair: str, run_key: str) -> str:
+    """``maps/<pair>/<run_key>``: one fitted SlotMap + its record."""
+    return _rel("maps", pair, run_key)
+
+
+def map_file_rel(pair: str, run_key: str) -> str:
+    return f"{map_rel(pair, run_key)}/map.safetensors"
+
+
+def map_record_rel(pair: str, run_key: str) -> str:
+    return f"{map_rel(pair, run_key)}/record.json"
+
+
+def control_rel(pair: str, control_key: str) -> str:
+    """``controls/<pair>/<control_key>``: one control checkpoint + its record."""
+    return _rel("controls", pair, control_key)
+
+
+def control_weights_rel(pair: str, control_key: str) -> str:
+    return f"{control_rel(pair, control_key)}/weights.safetensors"
+
+
+def control_record_rel(pair: str, control_key: str) -> str:
+    return f"{control_rel(pair, control_key)}/record.json"
+
+
+def result_rel(eval_id: str, arm_segment: str, result_key: str, shard: int | None = None) -> str:
+    """``results/<eval_id>/<arm_segment>/<result_key>.jsonl`` or ``.shard<i>.jsonl``."""
+    if shard is not None and (isinstance(shard, bool) or not isinstance(shard, int) or shard < 0):
+        raise ValueError(f"bad shard {shard!r}")
+    suffix = ".jsonl" if shard is None else f".shard{shard}.jsonl"
+    return f"{_rel('results', eval_id)}/{_arm(arm_segment)}/{_seg(result_key)}{suffix}"
+
+
+def scores_rel(eval_id: str, arm_segment: str, result_key: str, scorer: str) -> str:
+    """``results/<eval_id>/<arm_segment>/<result_key>.scores/<scorer>.jsonl``; ``scorer`` = "<name>@<version>"."""
+    name, at, version = scorer.partition("@")
+    if not (name and at and version and "@" not in version):
+        raise ValueError(f"scorer must be '<name>@<version>', got {scorer!r}")
+    return f"{_rel('results', eval_id)}/{_arm(arm_segment)}/{_seg(result_key)}.scores/{_seg(scorer)}.jsonl"
+
+
+def resume_rel(job_key: str) -> str:
+    """``resume/<job_key>``: every checkpoint of one resume unit."""
+    return _rel("resume", job_key)
+
+
+def resume_slot_rel(job_key: str, name: str, slot: Literal["A", "B"]) -> str:
+    """``resume/<job_key>/<name>/<A|B>``: one alternating checkpoint slot."""
+    if slot not in ("A", "B"):
+        raise ValueError(f"slot must be 'A' or 'B', got {slot!r}")
+    return f"{resume_rel(job_key)}/{_rel(name, slot)}"
+
+
+def run_rel(pipeline: str) -> str:
+    """``runs/<pipeline>``: runner output."""
+    return _rel("runs", pipeline)
+
+
+def run_writer_rel(pipeline: str) -> str:
+    """The one-active-pod ``WRITER`` file."""
+    return f"{run_rel(pipeline)}/WRITER"
+
+
+def run_events_rel(pipeline: str) -> str:
+    return f"{run_rel(pipeline)}/events.jsonl"
+
+
+def run_status_rel(pipeline: str) -> str:
+    return f"{run_rel(pipeline)}/status.json"
+
+
+def run_log_rel(pipeline: str, step_key: str, attempt: int) -> str:
+    """``runs/<pipeline>/logs/<step_key>/<attempt>.log``."""
+    if isinstance(attempt, bool) or not isinstance(attempt, int) or attempt < 0:
+        raise ValueError(f"bad attempt {attempt!r}")
+    return f"{run_rel(pipeline)}/logs/{_seg(step_key)}/{attempt}.log"
+
+
+def run_plot_rel(pipeline: str, plot: str, phase: Literal["screen", "full"], ext: Literal["png", "json"] = "png") -> str:
+    """``runs/<pipeline>/plots/<plot>-<phase>.png`` (``.json``: the table of plotted numbers)."""
+    if phase not in ("screen", "full") or ext not in ("png", "json"):
+        raise ValueError(f"bad plot phase / ext {phase!r} {ext!r}")
+    return f"{run_rel(pipeline)}/plots/{_seg(plot)}-{phase}.{ext}"
+
+
+def migration_rel() -> str:
+    """``migration``: digest maps, verify reports and the bitwise gate report."""
+    return "migration"
+
+
+# ------------------------------------------------------------------------------------------------- hot only
+def weights_cache(kind: Literal["shm", "disk"]) -> Path:
+    """HF hub cache of a model (``ModelSpec.hf_cache``): ``shm`` = RAM (/dev/shm), ``disk`` = ``<hot>/_hot/weights``."""
+    if kind == "shm":
+        return SHM_WEIGHTS
+    if kind == "disk":
+        return hot_only() / "weights"
+    raise ValueError(f"hf_cache must be 'shm' or 'disk', got {kind!r}")
+
+
+def venv_dir() -> Path:
+    return hot_only() / "venv"
+
+
+def teacher_dir() -> Path:
+    """Persisted held-out teacher logits."""
+    return hot_only() / "teacher"
+
+
+def teacher_path(receiver: str, teacher_key: str) -> Path:
+    """``_hot/teacher/<receiver>/<teacher_key>.safetensors``."""
+    return teacher_dir() / _seg(receiver) / f"{_seg(teacher_key)}.safetensors"
+
+
+def tokcache_dir() -> Path:
+    return hot_only() / "tokcache"
+
+
+def captures_dir() -> Path:
+    """rwridge CaptureSets."""
+    return hot_only() / "captures"
+
+
+def scorer_envs_dir() -> Path:
+    return hot_only() / "scorer_envs"
+
+
+def scorer_env_dir(scorer: str) -> Path:
+    """``_hot/scorer_envs/<scorer>@<version>``."""
+    return scorer_envs_dir() / _seg(scorer)
+
+
+def ledger_path() -> Path:
+    """The runner's sqlite ledger."""
+    return hot_only() / "ledger.sqlite"
+
+
+def push_ledger_path() -> Path:
+    """The push writer's sqlite ledger."""
+    return hot_only() / "push.sqlite"
+
+
+def ratelimit_dir() -> Path:
+    """Hot-disk directory of the cross-process OpenRouter fcntl locks (critic #22)."""
+    return hot_only() / "ratelimit"
+
+
+def ratelimit_paths(endpoint: str) -> tuple[Path, Path]:
+    """(``<endpoint>.lock``, ``<endpoint>.next``) of one OpenRouter endpoint's spacing limiter."""
+    d = ratelimit_dir()
+    return d / f"{_seg(endpoint)}.lock", d / f"{_seg(endpoint)}.next"

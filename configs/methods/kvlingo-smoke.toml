@@ -1,0 +1,16 @@
+# GPU smoke recipe (PLAN S4: "4 stage-1 docs x 2k, 8 stage-2 docs, 4 steps"): the kvlingo recipe with only the
+# sizes shrunk, so a smoke exercises every stage-1 / stage-2 code path in minutes. Never a result map.
+extends = "kvlingo"
+[stage1.docs]
+n_train = 4                     # smoke: 4 stage-1 docs
+n_select = 2                    # smoke: 2 held-out NRMSE docs
+context_len = 2048              # smoke: 2k tokens per doc
+[stage2.data]
+n_train = 8                     # smoke: 8 stage-2 examples
+n_heldout = 4                   # smoke: 4 held-out examples
+[stage2.optim]
+steps = 4                       # smoke: 4 optimizer steps
+eff_batch = 2                   # smoke: 2 examples per step
+[stage2.stop]
+eval_every = 2                  # smoke: held-out checks at steps 0, 2, 4
+patience = 2

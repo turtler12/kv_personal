@@ -1,0 +1,94 @@
+# Long context, reasoning on (old group "long context · reasoning on", old benches <b>_think): the same items in the
+# chat format with thinking; first pass 4096 then the out-of-budget items once more at min(8192, 32768 - prompt)
+# (old reason_ci.FIRST_MAX_NEW = 4096, --retry-oob-from 4096 --max-new 8192; PLAN: GLM QuALITY-think too). Sampling =
+# old reason.SAMPLING (Qwen3 thinking: 0.6 / 0.95 / 20). In-run letter parse of the reply (old _letter). n = every
+# item (old --examples 500 on the ladder; per-pair n overrides cut it, e.g. GLM first 200).
+
+extends = "_defaults"
+
+[quality_think]
+bench = "quality_d50q10"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 500
+scorer = "letter"
+score_after_think = false
+group = "long-on"
+label = "QuALITY"
+chance = 0.25
+task_splits = true
+
+[contractnli_think]
+bench = "contractnli_d50q10"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 500
+scorer = "letter"
+score_after_think = false
+group = "long-on"
+label = "ContractNLI"
+chance = 0.3333333333333333
+task_splits = true
+
+[bamboo_think]
+bench = "bamboo_paperqa_16k"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 84
+scorer = "letter"
+score_after_think = false
+group = "long-on"
+label = "BAMBOO PaperQA"
+chance = 0.25
+task_splits = true
+screen_n = 84
+
+[longhealth_think]
+bench = "longhealth_test"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 200
+scorer = "letter"
+score_after_think = false
+group = "long-on"
+label = "LongHealth"
+chance = 0.2
+task_splits = true
+
+[longbench2_think]
+bench = "longbench2_28k"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = true
+budget_first = 4096
+budget_retry = 8192
+sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+n = 97
+scorer = "letter"
+score_after_think = false
+group = "long-on"
+label = "LongBench v2"
+chance = 0.25
+task_splits = true
+screen_n = 97

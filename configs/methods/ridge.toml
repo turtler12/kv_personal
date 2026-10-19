@@ -1,0 +1,28 @@
+# Ridge generic recipe: per target layer the top-k source layers by single-source R^2, centered ridge, canonical k.
+# Hyperparameters = the most recent generic ridge run, legacy rc-9e9550b4a812 = ~/kvt_ref/sweeps/1013_generic_ridge.json
+# ("rc" below). Its corpus was FineWeb (n200+32 L32768 s16 scan160000 + the rows250k-2250k pool), which is DROPPED:
+# the stage-1 docs are the canonical generic-mix-v1 docs of the 1017 KVLingo rc (same shape). Not a reproduction of
+# rc-9e9550b4a812 (corpus swapped); no legacy map uses this preset.
+# Value sources: "rc" = the legacy run config named above (field path in its JSON); "rc-default" = a field absent
+# from that JSON, i.e. at its old kvt/runconfig.py dataclass default (hashed only when set, _HASH_IF_SET); "old-code" =
+# a knob that was hard-coded or a DistillConfig default in the old code (file:line in ~/kvt_ref/kvt); "new" = a field
+# with no legacy counterpart (its value reproduces the old behaviour). Every value is written out; nothing is derived.
+seed = 0                        # rc seed ABSENT (legacy unseeded, seed None); new runs are seeded: 0 (closed form)
+stage2 = "none"                 # rc learned = null (closed form)
+[stage1]
+kind = "topk_ridge"             # rc method = "ridge"
+lam = 0.01                      # rc ridge_lambda
+score_lam = 1e-06               # old-code layer-scoring probe lambda (learn.py:34 _LAYER_SCORING_REGULARIZATION)
+k_candidates = [1, 2, 4]        # rc k_candidates
+center = true                   # old-code fit_centered_ridge(center=True) (ridge.py:113; mapper.py:865)
+solve_dtype = "float32"         # old-code hard-coded solve dtype (learn.py:329,397)
+[stage1.docs]
+source = "pool"                 # swapped: the old run used FineWeb (see header)
+name = "generic-mix-v1"
+families = {}                   # new: no family quotas = key order over the whole pool (generic-mix-v1 recipe)
+n_train = 200                   # 1017 rc base.n_train
+n_select = 32                   # 1017 rc base.n_select
+context_len = 32768             # 1017 rc base.context_len (Qwen; GLM / Mistral pairs override, see configs/pairs)
+stride = 16                     # 1017 rc base.stride
+scan_limit = 160000             # 1017 rc base.scan_limit
+token_cap = 0                   # 1017 rc-default base.token_cap 0 (pool docs are truncated, not capped)

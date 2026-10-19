@@ -1,0 +1,40 @@
+# GPU smoke pipeline (PLAN phase 4 step 3; S4 / S6): one tiny fit per model family through the real runner (answers /
+# stats -> fit -> natives -> screen -> score -> plot), Qwen / ERNIE / Mistral side by side, GLM on all 8 GPUs. The
+# "smoke" map of each pair = configs/methods/kvlingo-smoke.toml (4 stage-1 docs x 2k, 8 stage-2 examples, 4 steps).
+# Retries are short so the injected crash of S6 is retried within minutes.
+# NOTE: a job's evals follow its pair (the whole suite at screen_n); there is no per-pipeline eval subset or screen
+# size yet (scratchpads/cleanup/ifc_P1-configs.md #4), so `kvt smoke` (kvt/smoke.py) owns the few-item eval checks.
+gpus = 8
+retries = 3
+retry_backoff_s = [10, 30, 60]
+push_every_s = 600
+push_moments_every_s = 3600
+push_resume_every_s = 1800
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["smoke"]
+controls = []
+
+[[jobs]]
+pair = "ernie-0.3b__ernie-21b"
+maps = ["smoke"]
+controls = []
+
+[[jobs]]
+pair = "ministral-3b__mistral-128b"
+maps = ["smoke"]
+controls = []
+
+[[jobs]]
+pair = "glm4.7-flash__glm5.3"
+maps = ["smoke"]
+controls = []
+
+[[plots]]
+name = "qwen-smoke"
+kind = "pair"
+pair = "qwen3-1.7b__qwen3-4b"
+source = "none"
+receivers = []
+map = "none"

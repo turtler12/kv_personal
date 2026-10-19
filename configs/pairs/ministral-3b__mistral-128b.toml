@@ -1,0 +1,51 @@
+# Ministral-3-3B -> Mistral-Medium-3.5-128B (1018). Both use the 128B's tokenizer and chat template (critic #25).
+# Maps (legacy run configs in scratchpads/cleanup/legacy_rc/):
+#   sup1k      = 1018_mistral_sup1k_L31500.json (rc-f6d4a0544319): kvlingo, nu 8, stage-1 docs at 31500 tokens
+#   sup1k_nu16 = 1018_mistral_sup1k_nu16_bos_L31500.json (rc-fdbb2bdf6ef3, the 1018 winner): nu 16 + <s>-prefixed docs
+# context_len 31500: with the Mistral tokenizer only 215 of the 240 generic-mix docs reach 32768 tokens; 31500 keeps
+# the same 232-doc set and order (declared shape change, 1018 report). BOS is now a model property
+# (configs/models/*: seq_prefix = ["<s>"]), so BOTH maps fit on <s>-prefixed stage-1 docs: a new sup1k (nu 8) fit is
+# NOT rc-f6d4a0544319 (no BOS); the migrated nu8 map stays a read-only legacy artifact (PLAN: "Mistral nu8-no-BOS
+# becomes legacy"). The sup1k_nu16 entry also covers rc-534afba18e33 (nu 16 without BOS), whose method fields are
+# identical once BOS leaves the method.
+source = "ministral-3b"
+receiver = "mistral-128b"
+[layout]
+# 3 x H200 (old 1018 fit: receiver on GPUs 0-2, the 3B source + map on GPU 0, which takes a 0.6 share of the 128B's
+# layers, old KVT_RECEIVER_GPU0_SHARE = 0.6 -> 20/34/34 layers). Evals: equal shares (old evals used share 1.0).
+fit = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 0.6 }
+eval = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 1.0 }
+
+[backends]
+answers = "hf"
+natives = { "ministral-3b" = "hf", "mistral-128b" = "hf" }
+parity_n = 0
+
+[maps.sup1k]
+preset = "kvlingo"
+override = { "stage1.docs.context_len" = 31500 }
+[maps.sup1k_nu16]
+preset = "kvlingo"
+override = { "stage1.nu" = 16, "stage1.docs.context_len" = 31500 }
+[maps.smoke]
+preset = "kvlingo-smoke"
+
+[controls]                      # A+LoRA / A+FT controls: none written yet
+
+# 1018 Mistral protocol (old full_evals.sh, plot_1018_mistral.py): the 18 evals without the five long-QA _think
+# evals (user decision: under reasoning_effort none the 3B answers at once) and ZebraLogic as zebralogic_cot (visible
+# CoT; no thinking toggle) = the mistral13 suite. n: DevEval 500 and QMSum 274 (every item), every other eval the first
+# 200 (old --examples 200; BAMBOO 84 and LongBench v2 97 = all). Plotted map = sup1k_nu16 (the 1018 winner).
+[evals]
+suite = "full18"
+add = []
+drop = ["quality_think", "contractnli_think", "bamboo_think", "longhealth_think", "longbench2_think"]
+substitute = { "zebralogic" = "zebralogic_cot" }
+n = { "deveval" = 500, "qmsum" = 274, "bamboo_off" = 84, "longbench2_off" = 97 }
+n_all = 200
+arms = ["native:source", "map:sup1k_nu16", "native:receiver"]
+
+[plot]
+source = "Ministral-3-3B"
+receiver = "Mistral-Medium-3.5-128B"
+models = {}

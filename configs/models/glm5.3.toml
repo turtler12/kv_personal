@@ -1,0 +1,23 @@
+# GLM-5.3 (glm_moe_dsa: MLA + DSA indexer, 78 layers (+ MTP layer, not loaded), latent 512 + rope key 64, indexer key
+# 128 (RoPE on the first 64) on its 21 "full" indexer layers, RoPE theta 8e6; 753B MoE kept as stored, FP8 e4m3 128x128
+# blocks; input grads through fp8_grad in bf16, the old KVT_FP8_BWD_DTYPE default). Pin: old kvt/registry.py.
+# Default 7 GPUs (old MODEL_GPUS: the source on GPU 0). Chat = GLM-5.3 template, reasoning effort High (1018 user
+# decision, every arm); thinking always on; raw sequences open with [gMASK]<sop>. rope_k / index: GLM writes its
+# interleaved RoPE de-interleaved, which the half-split rotation strips exactly (glm5_map.py:5-9).
+hf_id = "zai-org/GLM-5.3"
+revision = "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+adapter = "mla_dsa"
+tokenizer_id = "zai-org/GLM-5.3"
+tokenizer_revision = "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+chat = "glm5"
+chat_options = { effort = "high" }
+thinking = "always"
+seq_prefix = ["[gMASK]", "<sop>"]
+weights = "fp8_native"
+fp8_bwd_dtype = "bf16"
+rope = { rope_k = "half", latent = "none", index = "half" }
+geometry = { layers = 78, latent = 512, rope_k = 64, index = 128, index_layers = 21 }
+context_max = 32768
+hf_cache = "disk"
+gpus = 7
+prefill_chunk = 2048

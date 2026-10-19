@@ -1,0 +1,19 @@
+# ERNIE-4.5-21B-A3B-PT (MoE 64 experts top-6, GQA 4 KV heads x 128 (config has no head_dim: 2560 / 20 heads),
+# INTERLEAVED RoPE theta 5e5; the MTP block is not loaded). Pin: old kvt/registry.py. No thinking toggle.
+hf_id = "baidu/ERNIE-4.5-21B-A3B-PT"
+revision = "87db95487941cb39592ee0abca3b9155a6d19c5c"
+adapter = "gqa"
+tokenizer_id = "baidu/ERNIE-4.5-21B-A3B-PT"
+tokenizer_revision = "87db95487941cb39592ee0abca3b9155a6d19c5c"
+chat = "ernie4_5"
+chat_options = {}
+thinking = "never"
+seq_prefix = []
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "interleaved", v = "none" }
+geometry = { layers = 28, kv_heads = 4, head_dim = 128 }
+context_max = 32768
+hf_cache = "shm"
+gpus = 1
+prefill_chunk = "none"

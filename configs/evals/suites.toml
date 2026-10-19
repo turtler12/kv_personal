@@ -1,0 +1,24 @@
+# Named eval suites (pair [evals].suite; add / drop / substitute / n refine them per pair).
+
+[suites]
+# The 18 evals of the 1013_p1-style plot (old tools/plot_1013_p1.py SUPER), in plot order.
+full18 = ["hellaswag", "piqa", "arc", "zebralogic", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
+          "longbench2_off", "quality_think", "contractnli_think", "bamboo_think", "longhealth_think",
+          "longbench2_think", "deveval", "qmsum", "math500", "bcb"]
+# The receiver ladder (1.7B -> 4B / 8B / 14B / 32B): full18 + the reasoning-on code evals of
+# old tools/plot_receiver_ladder.py --with-think-code (DevEval / BCB with thinking).
+ladder = ["hellaswag", "piqa", "arc", "zebralogic", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
+          "longbench2_off", "quality_think", "contractnli_think", "bamboo_think", "longhealth_think",
+          "longbench2_think", "deveval", "qmsum", "math500", "bcb", "deveval_think", "bcb_think"]
+# Thinking always on (GLM-5.3 has no thinking-off mode): every reasoning-on eval, gen evals as their _think variants.
+think_only = ["zebralogic", "quality_think", "contractnli_think", "bamboo_think", "longhealth_think",
+              "longbench2_think", "deveval_think", "qmsum_think", "math500_think", "bcb_think"]
+# The 13 Mistral evals (old tools/mistral1018_pod/full_evals.sh, plot_1018_mistral.py OFF / ON / GEN): full18 without
+# the 5 long-QA _think evals (user decision 2026-10-18) and zebralogic -> zebralogic_cot. The Mistral pair expresses
+# this as full18 + drop + substitute; tests/config/test_presets.py checks both resolve to the same list.
+mistral13 = ["hellaswag", "piqa", "arc", "zebralogic_cot", "quality_off", "contractnli_off", "bamboo_off",
+             "longhealth_off", "longbench2_off", "deveval", "qmsum", "math500", "bcb"]
+# Thinking-off evals only, for receivers without a thinking toggle that have no visible-CoT protocol (ERNIE-4.5-PT:
+# old 1018 report evaluated QuALITY-off, DevEval and QMSum, all reasoning off).
+off12 = ["hellaswag", "piqa", "arc", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
+         "longbench2_off", "deveval", "qmsum", "math500", "bcb"]

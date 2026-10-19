@@ -1,0 +1,38 @@
+# Brief for every cleanup implementation agent (read this first)
+
+You are rebuilding the `kvt` package from scratch in `/home/xqsun/kv_cache` (branch `lily`). The old code was deleted from
+HEAD and lives read-only in `~/kvt_ref/` (kvt/, tools/, tests/, sweeps/, METHODS.md, BENCHMARKS.md, CLAUDE.md).
+
+## Specs (in priority order; earlier wins on conflict)
+1. `scratchpads/cleanup/PLAN.md`: the binding plan (user decisions, layout, core design, phases).
+2. `scratchpads/cleanup/critic.md`: corrections to the design. All its fixes apply.
+3. `scratchpads/cleanup/design.md`: the detailed design (signatures, configs, keys, steps).
+4. `scratchpads/cleanup/SCHEMAS.md` and the phase-1 `*/base.py` + `kvt/config/schema.py`: the FROZEN interfaces, once
+   they exist. Do not change them. If you need a change, write it to `scratchpads/cleanup/ifc_<your-agent-id>.md`
+   (what, why, proposed diff) and work around it locally. The lead applies these between waves.
+5. `scratchpads/cleanup/readers/*.md`: 10 reports on the old code with file:line refs (into `~/kvt_ref`).
+6. `scratchpads/cleanup/legacy_rc/*.json`: the live legacy run configs (exact field values to reproduce).
+
+## Hard rules
+- Write ONLY the files your task assigns you (plus `tests/<your area>/`, `tests/golden/<your agent id>/`). Never edit another
+  agent's files. Never run git (no add/commit/stash/checkout); the lead commits.
+- No backwards-compat code, no legacy shims, no `_HASH_IF_SET`, no env-var knobs. All roots come from `kvt/paths.py`, the
+  only reader of `KVT_DURABLE` / `KVT_HOT`. Speed knobs are `SpeedConfig` fields, not env vars.
+- No model-name / model-type branches outside `kvt/models/`. Everything else talks to `ModelAdapter`, `CacheSpec` and slots.
+- Clean code: small modules, typed frozen dataclasses, docstrings that say what and why (not history). Match the old
+  code's numerics (the same math, dtype choices and order of operations) wherever the old code is the reference.
+  Float/GPU-noise differences are fine; byte-identity is not required unless a task says "bitwise".
+- Python env: `/home/xqsun/kv_cache/.venv` (torch 2.9.1 CPU-visible, transformers 5.20.1). Run tests with
+  `cd /home/xqsun/kv_cache && OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python -m pytest tests/<area> -x -q`.
+  Keep each test file fast (seconds). Tiny random models only; no real checkpoints, no GPU.
+- Old code as a reference: never import it next to the new `kvt` (same package name). To get reference values, run it in
+  a SEPARATE process: `cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python script.py`
+  (that venv is transformers 4.57.3), dump tensors/JSON into `tests/golden/<your agent id>/`, and compare in your tests.
+  Keep golden files small (< 2 MB each).
+- Shared HPC node: scope every shell command to a known directory with bounded depth, no `find /`, never touch
+  `/orcd/scratch` or `/orcd/pool`, keep output bounded, at most ~4 CPU threads, no long-running background processes.
+- Tokenizer files: if you need a real tokenizer (chat-template byte checks), download ONLY tokenizer files
+  (`tokenizer.json`, `tokenizer_config.json`, `chat_template.jinja`, `special_tokens_map.json`, `config.json`) at the pinned
+  revision via `huggingface_hub.hf_hub_download` into the default HF cache. Never download weights on this node.
+- When done, return: files written, tests run + results, interface change requests filed, and every judgment call you made
+  that the user might disagree with (be explicit; the user wants ambiguities flagged, not assumed).

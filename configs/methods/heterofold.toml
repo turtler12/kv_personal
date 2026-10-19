@@ -1,0 +1,59 @@
+# HeteroFold generic recipe: Recolor base + rank-16 output-side attention calibration on 1,024-token corpus docs.
+# Stage-2 hyperparameters = the most recent generic HeteroFold run, legacy rc-aba17df13c7f =
+# ~/kvt_ref/sweeps/1013_generic_heterofold.json ("1013 rc" below). Its stage-1 / stage-2 corpus was FineWeb (n200+32
+# L32768 s16 scan160000 + the rows250k-2250k long-doc pool), which is DROPPED (PLAN: generic-mix-v1 is canonical). Both
+# stages therefore read generic-mix-v1 here: stage 1 = the canonical KVLingo stage-1 docs (1017 rc =
+# scratchpads/cleanup/legacy_rc/1017_receiver_sup1k.json; same shape as the 1013 rc: 200 + 32 x 32768 at stride 16),
+# stage 2 = 1024-token generic-mix-v1 docs (1013 rc shape: 100 held-out + 1280 train, first in key order, stage-1
+# docs allowed). Not a reproduction of rc-aba17df13c7f (corpus swapped); no legacy map uses this preset.
+# Value sources: "rc" = the 1013 rc ("1017 rc" where said) (field path in its JSON); "rc-default" = a field absent
+# from that JSON, i.e. at its old kvt/runconfig.py dataclass default (hashed only when set, _HASH_IF_SET); "old-code" =
+# a knob that was hard-coded or a DistillConfig default in the old code (file:line in ~/kvt_ref/kvt); "new" = a field
+# with no legacy counterpart (its value reproduces the old behaviour). Every value is written out; nothing is derived.
+seed = 0                        # rc seed
+[stage1]
+kind = "recolor"                # rc method = "heterofold" (stage 1 = Recolor)
+radius = 4                      # old-code fixed neighbourhood {pi-4, pi, pi+4} (learn.py:746,807; mapper.py:696)
+jitter = 1e-06                  # old-code fit_heterofold_map jitter default (mapper.py:697)
+solve_dtype = "float32"         # old-code hard-coded solve dtype (learn.py:746,807)
+[stage1.docs]
+source = "pool"                 # swapped: the old run used FineWeb (see header)
+name = "generic-mix-v1"
+families = {}                   # new: no family quotas = key order over the whole pool (generic-mix-v1 recipe)
+n_train = 200                   # 1017 rc base.n_train
+n_select = 32                   # 1017 rc base.n_select
+context_len = 32768             # 1017 rc base.context_len (Qwen; GLM / Mistral pairs override, see configs/pairs)
+stride = 16                     # 1017 rc base.stride
+scan_limit = 160000             # 1017 rc base.scan_limit
+token_cap = 0                   # 1017 rc-default base.token_cap 0 (pool docs are truncated, not capped)
+[stage2]
+kind = "attn_calib"             # rc learned_kind = "CalibStage"
+rank = 16                       # rc learned.rank
+epochs = 1                      # rc learned.epochs
+item_views = 0                  # rc-default item_views 0 (corpus data)
+tail_window = 64                # rc learned.tail_window
+lr = 0.0003                     # rc learned.lr
+weight_decay = 0.0001           # rc learned.weight_decay
+grad_clip = 1.0                 # rc learned.grad_clip
+init_std = 0.02                 # rc learned.init_std
+warmup_frac = 0.05              # rc learned.warmup_frac
+key_kl_weight = 1.0             # rc learned.key_kl_weight
+key_out_weight = 1.0            # rc learned.key_out_weight
+value_eps = 1e-06               # rc learned.value_eps
+es_continuation = 128           # rc-default es_continuation 128 (end-to-end held-out KL tokens)
+[stage2.data]
+kind = "corpus"                 # rc learned.data default "corpus"
+source = "pool"                 # swapped: the old run used FineWeb 1024-token docs (see header)
+name = "generic-mix-v1"
+families = {}                   # new: no family quotas
+n_train = 1280                  # rc learned.n_train
+n_heldout = 100                 # rc learned.n_heldout
+context_len = 1024              # rc learned.context_len
+doc_overlap = "allow"           # rc learned.doc_overlap
+prefix_mix = []                 # new: one mapped-prefix length (the old calibration had no prefix mix)
+pair_shuffle = "none"           # new: matched pairs (the 1015 null-map control is "cross_doc")
+[stage2.stop]
+rule = "early_stop"             # rc learned.stopping
+eval_every = 40                 # rc learned.es_eval_every (per-layer steps between whole-map snapshots)
+patience = 4                    # rc learned.es_patience
+min_delta = 0.0                 # rc-default es_min_delta 0.0
