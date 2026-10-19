@@ -3,6 +3,8 @@
 base (no YaRN) vs YaRN-4, for both champion maps. Data from raw/long-*.json."""
 
 import json
+import math
+import statistics as st
 from pathlib import Path
 
 import matplotlib
@@ -19,6 +21,28 @@ def load(name):
             out[int(L)] = e
     return dict(sorted(out.items()))
 
+
+def wilson(h, n, z=1.96):
+    """95% binomial CI for h hits of n trials."""
+    if n == 0:
+        return (0.0, 1.0)
+    p = h / n
+    den = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / den
+    hw = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return (max(0.0, c - hw), min(1.0, c + hw))
+
+
+def kl_iqr(kls):
+    """Interquartile range of per-doc KLs (robust spread for a median point)."""
+    s = sorted(kls)
+    n = len(s)
+    if n < 2:
+        return (s[0], s[0])
+    q1 = s[max(0, int(0.25 * (n - 1)))]
+    q3 = s[min(n - 1, int(round(0.75 * (n - 1))))]
+    return (q1, q3)
+
 series = {
     # (data, color, linestyle, marker, fill)
     "7B ν4 · base (no YaRN)":   (load("long-7b-nu4-base.json"), "#b45f06", ":", "s", "none"),
@@ -29,8 +53,8 @@ series = {
 }
 
 fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.4))
-titles = ["held-out KL (median) — lower is better",
-          "needle retrieval through mapped cache (10/50/90% depths)",
+titles = ["held-out KL (median, bars = per-doc IQR) — lower is better",
+          "needle retrieval (bars = Wilson 95% CI, 9–18 trials/point)",
           "end-to-end TTFT speedup vs native 72B"]
 keys = ["kl_median", "needle_acc", "speedup"]
 for ax, title, key in zip(axes, titles, keys):
@@ -42,6 +66,24 @@ for ax, title, key in zip(axes, titles, keys):
         kw = dict(marker=marker, color=color, ls=ls, label=label, lw=2.2, ms=8)
         if fill == "none":
             kw.update(markerfacecolor="white", markeredgewidth=1.8, lw=1.6, alpha=0.85)
+        # error bars: KL -> per-doc IQR around the median; needle -> Wilson 95% CI on trials
+        lo = hi = None
+        if key == "kl_median":
+            lo = [data[L]["kl_median"] - kl_iqr(data[L]["kl_per_doc"])[0] for L in xs]
+            hi = [kl_iqr(data[L]["kl_per_doc"])[1] - data[L]["kl_median"] for L in xs]
+        elif key == "needle_acc":
+            los, his = [], []
+            for L in xs:
+                nd = data[L]["needle_per_doc"]
+                trials = 3 * len(nd)
+                hits = round(sum(nd) * 3)
+                w = wilson(hits, trials)
+                los.append(data[L]["needle_acc"] - w[0])
+                his.append(w[1] - data[L]["needle_acc"])
+            lo, hi = los, his
+        if lo is not None:
+            ax.errorbar(xs, ys, yerr=[[max(0, v) for v in lo], [max(0, v) for v in hi]],
+                        color=color, ls="none", elinewidth=1.3, capsize=3.5, alpha=0.65, zorder=2)
         ax.plot(xs, ys, **kw)
     ax.set_xscale("log")
     ax.set_xticks([16384, 32768, 65536, 98304, 126976])
