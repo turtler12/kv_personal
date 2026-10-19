@@ -1,0 +1,282 @@
+{
+  "achieved_requests_per_second": 0.7634712329261075,
+  "benchmark_wall_seconds": 13.098070456006099,
+  "configuration": {
+    "bearer_auth_configured": false,
+    "cache_behavior": "default",
+    "cache_run_id": null,
+    "concurrency": 1,
+    "data_parallel_rank": null,
+    "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+    "model": "kvt-qwen3-1.7b-to-8b",
+    "output_cap": 64,
+    "profile": "reasoning",
+    "repetitions_per_worker": 10,
+    "seed": 1,
+    "timeout_seconds": 300.0
+  },
+  "error_count": 0,
+  "exact_match_groups": [
+    {
+      "count": 10,
+      "response_reasoning_hash_pair": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "request_count": 10,
+  "rows": [
+    {
+      "decode_tokens_per_second_after_first": 48.902077946587305,
+      "error": null,
+      "first_answer_ms": 62.38231099996483,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 0,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 62.38231099996483,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1350.6711250010994
+    },
+    {
+      "decode_tokens_per_second_after_first": 49.864901734141384,
+      "error": null,
+      "first_answer_ms": 45.24210799718276,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 1,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 45.24210799718276,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1308.6558079958195
+    },
+    {
+      "decode_tokens_per_second_after_first": 49.42541666487989,
+      "error": null,
+      "first_answer_ms": 46.3121169959777,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 2,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 46.3121169959777,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1320.9599449983216
+    },
+    {
+      "decode_tokens_per_second_after_first": 51.69616084309276,
+      "error": null,
+      "first_answer_ms": 47.141898998233955,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 3,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 47.141898998233955,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1265.8010599989211
+    },
+    {
+      "decode_tokens_per_second_after_first": 49.30998186445643,
+      "error": null,
+      "first_answer_ms": 45.60874399612658,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 4,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 45.60874399612658,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1323.240525998699
+    },
+    {
+      "decode_tokens_per_second_after_first": 48.681230564020765,
+      "error": null,
+      "first_answer_ms": 46.70155900384998,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 5,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 46.70155900384998,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1340.8348270022543
+    },
+    {
+      "decode_tokens_per_second_after_first": 51.70631644477338,
+      "error": null,
+      "first_answer_ms": 46.180516001186334,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 6,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 46.180516001186334,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1264.6003210029448
+    },
+    {
+      "decode_tokens_per_second_after_first": 51.717146392934055,
+      "error": null,
+      "first_answer_ms": 44.61680300300941,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 7,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 44.61680300300941,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1262.7814619991113
+    },
+    {
+      "decode_tokens_per_second_after_first": 49.261496971951196,
+      "error": null,
+      "first_answer_ms": 45.24028400192037,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 8,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 45.24028400192037,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1324.1295560001163
+    },
+    {
+      "decode_tokens_per_second_after_first": 48.91981359303118,
+      "error": null,
+      "first_answer_ms": 45.0197960017249,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 9,
+      "response_sha256": "3ebe37ec5548b31970c76618ca745ff559e8a463d6c6d83c83b4f77b4f4514c0",
+      "response_text": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "sse_chunks": 67,
+      "ttft_ms": 45.0197960017249,
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 51,
+        "total_tokens": 115
+      },
+      "wall_ms": 1332.8415470023174
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 10,
+  "summaries": {
+    "completion_tokens": {
+      "count": 10,
+      "max": 64.0,
+      "mean": 64.0,
+      "min": 64.0,
+      "p50": 64.0,
+      "p90": 64.0,
+      "p95": 64.0,
+      "p99": 64.0
+    },
+    "decode_tokens_per_second_after_first": {
+      "count": 10,
+      "max": 51.717146392934055,
+      "mean": 49.948454301986835,
+      "min": 48.681230564020765,
+      "p50": 49.36769926466816,
+      "p90": 51.70631644477338,
+      "p95": 51.717146392934055,
+      "p99": 51.717146392934055
+    },
+    "first_answer_ms": {
+      "count": 10,
+      "max": 62.38231099996483,
+      "mean": 47.44461369991768,
+      "min": 44.61680300300941,
+      "p50": 45.894629998656455,
+      "p90": 47.141898998233955,
+      "p95": 62.38231099996483,
+      "p99": 62.38231099996483
+    },
+    "prompt_tokens": {
+      "count": 10,
+      "max": 51.0,
+      "mean": 51.0,
+      "min": 51.0,
+      "p50": 51.0,
+      "p90": 51.0,
+      "p95": 51.0,
+      "p99": 51.0
+    },
+    "ttft_ms": {
+      "count": 10,
+      "max": 62.38231099996483,
+      "mean": 47.44461369991768,
+      "min": 44.61680300300941,
+      "p50": 45.894629998656455,
+      "p90": 47.141898998233955,
+      "p95": 62.38231099996483,
+      "p99": 62.38231099996483
+    },
+    "wall_ms": {
+      "count": 10,
+      "max": 1350.6711250010994,
+      "mean": 1309.4516176999605,
+      "min": 1262.7814619991113,
+      "p50": 1322.1002354985103,
+      "p90": 1340.8348270022543,
+      "p95": 1350.6711250010994,
+      "p99": 1350.6711250010994
+    }
+  }
+}

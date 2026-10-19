@@ -1,0 +1,277 @@
+{
+  "performance": [
+    {
+      "completion_tokens_p50": 32,
+      "decode_tps_p50": 51.01375656062909,
+      "decode_tps_p95": 52.02497018021757,
+      "errors": 0,
+      "profile": "chat",
+      "prompt_tokens_p50": 34,
+      "requests": 15,
+      "sample_response": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "successes": 15,
+      "ttft_ms_p50": 43.71572399395518,
+      "ttft_ms_p95": 63.04102700232761
+    },
+    {
+      "completion_tokens_p50": 1.0,
+      "decode_tps_p50": null,
+      "decode_tps_p95": null,
+      "errors": 0,
+      "profile": "classification",
+      "prompt_tokens_p50": 37.0,
+      "requests": 10,
+      "sample_response": "READ",
+      "successes": 10,
+      "ttft_ms_p50": 44.89830099919345,
+      "ttft_ms_p95": 54.69898400042439
+    },
+    {
+      "completion_tokens_p50": 96.0,
+      "decode_tps_p50": 51.668187140809906,
+      "decode_tps_p95": 52.399024413150165,
+      "errors": 0,
+      "profile": "fixed_decode",
+      "prompt_tokens_p50": 47.0,
+      "requests": 12,
+      "sample_response": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "successes": 12,
+      "ttft_ms_p50": 44.51733850146411,
+      "ttft_ms_p95": 65.76472199958516
+    },
+    {
+      "completion_tokens_p50": 96.0,
+      "decode_tps_p50": 49.66280184860625,
+      "decode_tps_p95": 50.64702585794591,
+      "errors": 0,
+      "profile": "long_fixed_decode",
+      "prompt_tokens_p50": 13361.0,
+      "requests": 6,
+      "sample_response": "amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber amber",
+      "successes": 6,
+      "ttft_ms_p50": 294.69399549998343,
+      "ttft_ms_p95": 300.1254679984413
+    },
+    {
+      "completion_tokens_p50": 6.0,
+      "decode_tps_p50": 41.62177966740222,
+      "decode_tps_p95": 43.26814810735474,
+      "errors": 0,
+      "profile": "long_prefix",
+      "prompt_tokens_p50": 13351.0,
+      "requests": 8,
+      "sample_response": "The verification color is amber.",
+      "successes": 8,
+      "ttft_ms_p50": 293.16651999761234,
+      "ttft_ms_p95": 304.95053899358027
+    },
+    {
+      "completion_tokens_p50": 64.0,
+      "decode_tps_p50": 49.36769926466816,
+      "decode_tps_p95": 51.717146392934055,
+      "errors": 0,
+      "profile": "reasoning",
+      "prompt_tokens_p50": 51.0,
+      "requests": 10,
+      "sample_response": "To find the total number of requests handled, we multiply the number of requests per second by the number of seconds:\n\n$$\n12 \\text{ requests/second} \\times 15 \\text{ seconds} = 180 \\text{ requests}\n$$\n\n**Answer:** 180 requests",
+      "successes": 10,
+      "ttft_ms_p50": 45.894629998656455,
+      "ttft_ms_p95": 62.38231099996483
+    }
+  ],
+  "quality": [
+    {
+      "benchmark": "hellaswag_chat",
+      "chance": 0.25,
+      "gap_recovered": 0.20000000000000004,
+      "group": "short",
+      "mapped_1p7b_to_8b": 0.45,
+      "mapped_1p7b_to_8b_ci": [
+        0.35,
+        0.55
+      ],
+      "mapped_minus_source": 0.07,
+      "mapped_minus_target": -0.27999999999999997,
+      "n": 100,
+      "native_8b": 0.73,
+      "native_8b_ci": [
+        0.64,
+        0.81
+      ],
+      "source_1p7b": 0.38,
+      "source_1p7b_ci": [
+        0.29,
+        0.48
+      ]
+    },
+    {
+      "benchmark": "piqa_chat",
+      "chance": 0.5,
+      "gap_recovered": -0.363636363636364,
+      "group": "short",
+      "mapped_1p7b_to_8b": 0.75,
+      "mapped_1p7b_to_8b_ci": [
+        0.67,
+        0.83
+      ],
+      "mapped_minus_source": -0.040000000000000036,
+      "mapped_minus_target": -0.15000000000000002,
+      "n": 100,
+      "native_8b": 0.9,
+      "native_8b_ci": [
+        0.84,
+        0.96
+      ],
+      "source_1p7b": 0.79,
+      "source_1p7b_ci": [
+        0.71,
+        0.87
+      ]
+    },
+    {
+      "benchmark": "arc_challenge_chat",
+      "chance": 0.25,
+      "gap_recovered": 0.19999999999999984,
+      "group": "short",
+      "mapped_1p7b_to_8b": 0.59,
+      "mapped_1p7b_to_8b_ci": [
+        0.49,
+        0.69
+      ],
+      "mapped_minus_source": 0.05999999999999994,
+      "mapped_minus_target": -0.24,
+      "n": 100,
+      "native_8b": 0.83,
+      "native_8b_ci": [
+        0.75,
+        0.9
+      ],
+      "source_1p7b": 0.53,
+      "source_1p7b_ci": [
+        0.43,
+        0.63
+      ]
+    },
+    {
+      "benchmark": "quality_d50q10_chat",
+      "chance": 0.25,
+      "gap_recovered": -0.5999999999999999,
+      "group": "long",
+      "mapped_1p7b_to_8b": 0.45,
+      "mapped_1p7b_to_8b_ci": [
+        0.25,
+        0.65
+      ],
+      "mapped_minus_source": -0.14999999999999997,
+      "mapped_minus_target": -0.39999999999999997,
+      "n": 20,
+      "native_8b": 0.85,
+      "native_8b_ci": [
+        0.7,
+        1.0
+      ],
+      "source_1p7b": 0.6,
+      "source_1p7b_ci": [
+        0.4,
+        0.8
+      ]
+    },
+    {
+      "benchmark": "contractnli_d50q10_chat",
+      "chance": 0.33333333333333326,
+      "gap_recovered": 0.0,
+      "group": "long",
+      "mapped_1p7b_to_8b": 0.4,
+      "mapped_1p7b_to_8b_ci": [
+        0.2,
+        0.6
+      ],
+      "mapped_minus_source": 0.0,
+      "mapped_minus_target": -0.4,
+      "n": 20,
+      "native_8b": 0.8,
+      "native_8b_ci": [
+        0.6,
+        0.95
+      ],
+      "source_1p7b": 0.4,
+      "source_1p7b_ci": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "benchmark": "bamboo_paperqa_16k_chat",
+      "chance": 0.25,
+      "gap_recovered": 0.6000000000000001,
+      "group": "long",
+      "mapped_1p7b_to_8b": 0.65,
+      "mapped_1p7b_to_8b_ci": [
+        0.45,
+        0.85
+      ],
+      "mapped_minus_source": 0.15000000000000002,
+      "mapped_minus_target": -0.09999999999999998,
+      "n": 20,
+      "native_8b": 0.75,
+      "native_8b_ci": [
+        0.55,
+        0.9
+      ],
+      "source_1p7b": 0.5,
+      "source_1p7b_ci": [
+        0.3,
+        0.7
+      ]
+    },
+    {
+      "benchmark": "longhealth_test_chat",
+      "chance": 0.20000000000000004,
+      "gap_recovered": 1.0,
+      "group": "long",
+      "mapped_1p7b_to_8b": 0.7,
+      "mapped_1p7b_to_8b_ci": [
+        0.5,
+        0.9
+      ],
+      "mapped_minus_source": 0.19999999999999996,
+      "mapped_minus_target": 0.0,
+      "n": 20,
+      "native_8b": 0.7,
+      "native_8b_ci": [
+        0.5,
+        0.9
+      ],
+      "source_1p7b": 0.5,
+      "source_1p7b_ci": [
+        0.3,
+        0.7
+      ]
+    },
+    {
+      "benchmark": "longbench2_28k_chat",
+      "chance": 0.25,
+      "gap_recovered": null,
+      "group": "long",
+      "mapped_1p7b_to_8b": 0.15,
+      "mapped_1p7b_to_8b_ci": [
+        0.0,
+        0.3
+      ],
+      "mapped_minus_source": -0.05000000000000002,
+      "mapped_minus_target": 0.04999999999999999,
+      "n": 20,
+      "native_8b": 0.1,
+      "native_8b_ci": [
+        0.0,
+        0.25
+      ],
+      "source_1p7b": 0.2,
+      "source_1p7b_ci": [
+        0.05,
+        0.4
+      ]
+    }
+  ],
+  "schema_version": 1
+}

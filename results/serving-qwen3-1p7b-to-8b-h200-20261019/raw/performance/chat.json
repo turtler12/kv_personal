@@ -1,0 +1,377 @@
+{
+  "achieved_requests_per_second": 1.517914289963101,
+  "benchmark_wall_seconds": 9.881980885998928,
+  "configuration": {
+    "bearer_auth_configured": false,
+    "cache_behavior": "default",
+    "cache_run_id": null,
+    "concurrency": 1,
+    "data_parallel_rank": null,
+    "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+    "model": "kvt-qwen3-1.7b-to-8b",
+    "output_cap": 32,
+    "profile": "chat",
+    "repetitions_per_worker": 15,
+    "seed": 1,
+    "timeout_seconds": 300.0
+  },
+  "error_count": 0,
+  "exact_match_groups": [
+    {
+      "count": 15,
+      "response_reasoning_hash_pair": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "request_count": 15,
+  "rows": [
+    {
+      "decode_tokens_per_second_after_first": 51.01375656062909,
+      "error": null,
+      "first_answer_ms": 63.04102700232761,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 0,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 63.04102700232761,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 670.7202510006027
+    },
+    {
+      "decode_tokens_per_second_after_first": 49.331389322004085,
+      "error": null,
+      "first_answer_ms": 47.047690000908915,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 1,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 47.047690000908915,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 675.4508310041274
+    },
+    {
+      "decode_tokens_per_second_after_first": 49.4940102004378,
+      "error": null,
+      "first_answer_ms": 42.710950001492165,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 2,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 42.710950001492165,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 669.0493670030264
+    },
+    {
+      "decode_tokens_per_second_after_first": 47.84535593206155,
+      "error": null,
+      "first_answer_ms": 45.4072639986407,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 3,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 45.4072639986407,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 693.3280369994463
+    },
+    {
+      "decode_tokens_per_second_after_first": 49.475570760177455,
+      "error": null,
+      "first_answer_ms": 45.15431299660122,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 4,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 45.15431299660122,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 671.7261649973807
+    },
+    {
+      "decode_tokens_per_second_after_first": 48.654121070818604,
+      "error": null,
+      "first_answer_ms": 42.53129199787509,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 5,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 42.53129199787509,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 679.6818419970805
+    },
+    {
+      "decode_tokens_per_second_after_first": 48.61686798422504,
+      "error": null,
+      "first_answer_ms": 42.59144700336037,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 6,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 42.59144700336037,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 680.2302190044429
+    },
+    {
+      "decode_tokens_per_second_after_first": 51.92482017001802,
+      "error": null,
+      "first_answer_ms": 46.97040499740979,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 7,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 46.97040499740979,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 643.9873979979893
+    },
+    {
+      "decode_tokens_per_second_after_first": 52.02497018021757,
+      "error": null,
+      "first_answer_ms": 41.06867700465955,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 8,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 41.06867700465955,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 636.9363900012104
+    },
+    {
+      "decode_tokens_per_second_after_first": 51.75483266270695,
+      "error": null,
+      "first_answer_ms": 43.837771998369135,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 9,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 43.837771998369135,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 642.8156530018896
+    },
+    {
+      "decode_tokens_per_second_after_first": 50.66810174402341,
+      "error": null,
+      "first_answer_ms": 43.71572399395518,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 10,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 43.71572399395518,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 655.5404999962775
+    },
+    {
+      "decode_tokens_per_second_after_first": 51.70571671977573,
+      "error": null,
+      "first_answer_ms": 41.713977996550966,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 11,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 41.713977996550966,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 641.2608359969454
+    },
+    {
+      "decode_tokens_per_second_after_first": 51.84856413216703,
+      "error": null,
+      "first_answer_ms": 43.97873299603816,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 12,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 43.97873299603816,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 641.8737860003603
+    },
+    {
+      "decode_tokens_per_second_after_first": 51.94118091525374,
+      "error": null,
+      "first_answer_ms": 40.86977599945385,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 13,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 40.86977599945385,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 637.6987170006032
+    },
+    {
+      "decode_tokens_per_second_after_first": 51.959868758036244,
+      "error": null,
+      "first_answer_ms": 40.62914099631598,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 14,
+      "response_sha256": "5d4512b608f857807e3f59c80f4ab6a64425646dd69c928eb37f5388d6b1d218",
+      "response_text": "One benefit of prefix caching is that it improves the efficiency of IP address lookups by storing and reusing common prefixes, reducing the time needed to determine the correct",
+      "sse_chunks": 35,
+      "ttft_ms": 40.62914099631598,
+      "usage": {
+        "completion_tokens": 32,
+        "prompt_tokens": 34,
+        "total_tokens": 66
+      },
+      "wall_ms": 637.2434270015219
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 15,
+  "summaries": {
+    "completion_tokens": {
+      "count": 15,
+      "max": 32.0,
+      "mean": 32.0,
+      "min": 32.0,
+      "p50": 32.0,
+      "p90": 32.0,
+      "p95": 32.0,
+      "p99": 32.0
+    },
+    "decode_tokens_per_second_after_first": {
+      "count": 15,
+      "max": 52.02497018021757,
+      "mean": 50.550608474170154,
+      "min": 47.84535593206155,
+      "p50": 51.01375656062909,
+      "p90": 51.959868758036244,
+      "p95": 52.02497018021757,
+      "p99": 52.02497018021757
+    },
+    "first_answer_ms": {
+      "count": 15,
+      "max": 63.04102700232761,
+      "mean": 44.75121259893058,
+      "min": 40.62914099631598,
+      "p50": 43.71572399395518,
+      "p90": 47.047690000908915,
+      "p95": 63.04102700232761,
+      "p99": 63.04102700232761
+    },
+    "prompt_tokens": {
+      "count": 15,
+      "max": 34.0,
+      "mean": 34.0,
+      "min": 34.0,
+      "p50": 34.0,
+      "p90": 34.0,
+      "p95": 34.0,
+      "p99": 34.0
+    },
+    "ttft_ms": {
+      "count": 15,
+      "max": 63.04102700232761,
+      "mean": 44.75121259893058,
+      "min": 40.62914099631598,
+      "p50": 43.71572399395518,
+      "p90": 47.047690000908915,
+      "p95": 63.04102700232761,
+      "p99": 63.04102700232761
+    },
+    "wall_ms": {
+      "count": 15,
+      "max": 693.3280369994463,
+      "mean": 658.5028946001936,
+      "min": 636.9363900012104,
+      "p50": 655.5404999962775,
+      "p90": 680.2302190044429,
+      "p95": 693.3280369994463,
+      "p99": 693.3280369994463
+    }
+  }
+}

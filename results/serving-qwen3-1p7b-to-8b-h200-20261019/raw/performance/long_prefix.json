@@ -1,0 +1,244 @@
+{
+  "achieved_requests_per_second": 2.4150162287024624,
+  "benchmark_wall_seconds": 3.312607138999738,
+  "configuration": {
+    "bearer_auth_configured": false,
+    "cache_behavior": "default",
+    "cache_run_id": null,
+    "concurrency": 1,
+    "data_parallel_rank": null,
+    "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+    "model": "kvt-qwen3-1.7b-to-8b",
+    "output_cap": 16,
+    "profile": "long_prefix",
+    "repetitions_per_worker": 8,
+    "seed": 1,
+    "timeout_seconds": 300.0
+  },
+  "error_count": 0,
+  "exact_match_groups": [
+    {
+      "count": 8,
+      "response_reasoning_hash_pair": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "request_count": 8,
+  "rows": [
+    {
+      "decode_tokens_per_second_after_first": 42.8405395771636,
+      "error": null,
+      "first_answer_ms": 304.95053899358027,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 0,
+      "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+      "response_text": "The verification color is amber.",
+      "sse_chunks": 9,
+      "ttft_ms": 304.95053899358027,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13351,
+        "total_tokens": 13357
+      },
+      "wall_ms": 421.662420994835
+    },
+    {
+      "decode_tokens_per_second_after_first": 40.92264456304833,
+      "error": null,
+      "first_answer_ms": 293.8225659963791,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 1,
+      "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+      "response_text": "The verification color is amber.",
+      "sse_chunks": 9,
+      "ttft_ms": 293.8225659963791,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13351,
+        "total_tokens": 13357
+      },
+      "wall_ms": 416.0043079973548
+    },
+    {
+      "decode_tokens_per_second_after_first": 40.77325299979821,
+      "error": null,
+      "first_answer_ms": 292.51047399884555,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 2,
+      "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+      "response_text": "The verification color is amber.",
+      "sse_chunks": 9,
+      "ttft_ms": 292.51047399884555,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13351,
+        "total_tokens": 13357
+      },
+      "wall_ms": 415.1398850008263
+    },
+    {
+      "decode_tokens_per_second_after_first": 40.82648549365293,
+      "error": null,
+      "first_answer_ms": 290.622243002872,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 3,
+      "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+      "response_text": "The verification color is amber.",
+      "sse_chunks": 9,
+      "ttft_ms": 290.622243002872,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13351,
+        "total_tokens": 13357
+      },
+      "wall_ms": 413.0917610018514
+    },
+    {
+      "decode_tokens_per_second_after_first": 41.254496089785704,
+      "error": null,
+      "first_answer_ms": 294.4894030006253,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 4,
+      "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+      "response_text": "The verification color is amber.",
+      "sse_chunks": 9,
+      "ttft_ms": 294.4894030006253,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13351,
+        "total_tokens": 13357
+      },
+      "wall_ms": 415.68831400218187
+    },
+    {
+      "decode_tokens_per_second_after_first": 41.989063245018734,
+      "error": null,
+      "first_answer_ms": 291.37191100016935,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 5,
+      "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+      "response_text": "The verification color is amber.",
+      "sse_chunks": 9,
+      "ttft_ms": 291.37191100016935,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13351,
+        "total_tokens": 13357
+      },
+      "wall_ms": 410.4505379946204
+    },
+    {
+      "decode_tokens_per_second_after_first": 43.26814810735474,
+      "error": null,
+      "first_answer_ms": 295.98529899521964,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 6,
+      "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+      "response_text": "The verification color is amber.",
+      "sse_chunks": 9,
+      "ttft_ms": 295.98529899521964,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13351,
+        "total_tokens": 13357
+      },
+      "wall_ms": 411.5437459986424
+    },
+    {
+      "decode_tokens_per_second_after_first": 42.99871083170576,
+      "error": null,
+      "first_answer_ms": 289.81259900319856,
+      "ok": true,
+      "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reasoning_text": "",
+      "request_index": 7,
+      "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+      "response_text": "The verification color is amber.",
+      "sse_chunks": 9,
+      "ttft_ms": 289.81259900319856,
+      "usage": {
+        "completion_tokens": 6,
+        "prompt_tokens": 13351,
+        "total_tokens": 13357
+      },
+      "wall_ms": 406.0951549981837
+    }
+  ],
+  "schema_version": 1,
+  "success_count": 8,
+  "summaries": {
+    "completion_tokens": {
+      "count": 8,
+      "max": 6.0,
+      "mean": 6.0,
+      "min": 6.0,
+      "p50": 6.0,
+      "p90": 6.0,
+      "p95": 6.0,
+      "p99": 6.0
+    },
+    "decode_tokens_per_second_after_first": {
+      "count": 8,
+      "max": 43.26814810735474,
+      "mean": 41.859167613441,
+      "min": 40.77325299979821,
+      "p50": 41.62177966740222,
+      "p90": 43.26814810735474,
+      "p95": 43.26814810735474,
+      "p99": 43.26814810735474
+    },
+    "first_answer_ms": {
+      "count": 8,
+      "max": 304.95053899358027,
+      "mean": 294.1956292488612,
+      "min": 289.81259900319856,
+      "p50": 293.16651999761234,
+      "p90": 304.95053899358027,
+      "p95": 304.95053899358027,
+      "p99": 304.95053899358027
+    },
+    "prompt_tokens": {
+      "count": 8,
+      "max": 13351.0,
+      "mean": 13351.0,
+      "min": 13351.0,
+      "p50": 13351.0,
+      "p90": 13351.0,
+      "p95": 13351.0,
+      "p99": 13351.0
+    },
+    "ttft_ms": {
+      "count": 8,
+      "max": 304.95053899358027,
+      "mean": 294.1956292488612,
+      "min": 289.81259900319856,
+      "p50": 293.16651999761234,
+      "p90": 304.95053899358027,
+      "p95": 304.95053899358027,
+      "p99": 304.95053899358027
+    },
+    "wall_ms": {
+      "count": 8,
+      "max": 421.662420994835,
+      "mean": 413.709515998562,
+      "min": 406.0951549981837,
+      "p50": 414.11582300133887,
+      "p90": 421.662420994835,
+      "p95": 421.662420994835,
+      "p99": 421.662420994835
+    }
+  }
+}
