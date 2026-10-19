@@ -1,0 +1,329 @@
+{
+  "protocol": {
+    "lily_report": "reports/1016_canonical_generic_map.md",
+    "long": {
+      "examples_cap": 500,
+      "option_format": "letters",
+      "transfer_split": "ctx"
+    },
+    "mapper": "G2n8-sup1k (rc-8660e1807241)",
+    "short": {
+      "examples": 500,
+      "option_format": "text"
+    },
+    "source": "Qwen3-1.7B",
+    "target": "Qwen3-8B"
+  },
+  "rows": [
+    {
+      "arms": {
+        "mapped": {
+          "ci": [
+            0.644,
+            0.726
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.684,
+          "observed": 0.684
+        },
+        "source": {
+          "ci": [
+            0.554,
+            0.636
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.594,
+          "observed": 0.594
+        },
+        "target": {
+          "ci": [
+            0.706,
+            0.782
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.744,
+          "observed": 0.744
+        }
+      },
+      "benchmark": "hellaswag",
+      "label": "HellaSwag",
+      "lily_n": 500,
+      "n": 500
+    },
+    {
+      "arms": {
+        "mapped": {
+          "ci": [
+            0.732,
+            0.804
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.768,
+          "observed": 0.768
+        },
+        "source": {
+          "ci": [
+            0.698,
+            0.772
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.734,
+          "observed": 0.734
+        },
+        "target": {
+          "ci": [
+            0.754,
+            0.824
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.79,
+          "observed": 0.79
+        }
+      },
+      "benchmark": "piqa",
+      "label": "PIQA",
+      "lily_n": 500,
+      "n": 500
+    },
+    {
+      "arms": {
+        "mapped": {
+          "ci": [
+            0.418,
+            0.502
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.46,
+          "observed": 0.46
+        },
+        "source": {
+          "ci": [
+            0.34,
+            0.426
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.382,
+          "observed": 0.382
+        },
+        "target": {
+          "ci": [
+            0.508,
+            0.594
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.552,
+          "observed": 0.552
+        }
+      },
+      "benchmark": "arc_challenge",
+      "label": "ARC-Challenge",
+      "lily_n": 500,
+      "n": 500
+    },
+    {
+      "arms": {
+        "mapped": {
+          "ci": [
+            0.594,
+            0.674
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.634,
+          "observed": 0.634
+        },
+        "source": {
+          "ci": [
+            0.51,
+            0.596
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.552,
+          "observed": 0.552
+        },
+        "target": {
+          "ci": [
+            0.732,
+            0.806
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.768,
+          "observed": 0.768
+        }
+      },
+      "benchmark": "quality_d50q10_abcd",
+      "label": "QuALITY",
+      "lily_n": 500,
+      "n": 500
+    },
+    {
+      "arms": {
+        "mapped": {
+          "ci": [
+            0.61,
+            0.694
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.652,
+          "observed": 0.652
+        },
+        "source": {
+          "ci": [
+            0.434,
+            0.522
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.478,
+          "observed": 0.478
+        },
+        "target": {
+          "ci": [
+            0.596,
+            0.678
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.636,
+          "observed": 0.636
+        }
+      },
+      "benchmark": "contractnli_d50q10_abcd",
+      "label": "ContractNLI",
+      "lily_n": 500,
+      "n": 500
+    },
+    {
+      "arms": {
+        "mapped": {
+          "ci": [
+            0.75,
+            0.9167
+          ],
+          "delta": 0.00033333333333340764,
+          "exact": true,
+          "lily": 0.833,
+          "observed": 0.8333333333333334
+        },
+        "source": {
+          "ci": [
+            0.5833,
+            0.7738
+          ],
+          "delta": -0.0004285714285714448,
+          "exact": true,
+          "lily": 0.679,
+          "observed": 0.6785714285714286
+        },
+        "target": {
+          "ci": [
+            0.7976,
+            0.9405
+          ],
+          "delta": 4.7619047619074095e-05,
+          "exact": true,
+          "lily": 0.869,
+          "observed": 0.8690476190476191
+        }
+      },
+      "benchmark": "bamboo_paperqa_16k_abcd",
+      "label": "BAMBOO PaperQA",
+      "lily_n": 84,
+      "n": 84
+    },
+    {
+      "arms": {
+        "mapped": {
+          "ci": [
+            0.61,
+            0.74
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.675,
+          "observed": 0.675
+        },
+        "source": {
+          "ci": [
+            0.6099,
+            0.735
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.675,
+          "observed": 0.675
+        },
+        "target": {
+          "ci": [
+            0.76,
+            0.87
+          ],
+          "delta": 0.0,
+          "exact": true,
+          "lily": 0.815,
+          "observed": 0.815
+        }
+      },
+      "benchmark": "longhealth_test_abcd",
+      "label": "LongHealth",
+      "lily_n": 200,
+      "n": 200
+    },
+    {
+      "arms": {
+        "mapped": {
+          "ci": [
+            0.3711,
+            0.567
+          ],
+          "delta": -8.247422680413008e-05,
+          "exact": true,
+          "lily": 0.464,
+          "observed": 0.4639175257731959
+        },
+        "source": {
+          "ci": [
+            0.1753,
+            0.3505
+          ],
+          "delta": -0.00026804123711343664,
+          "exact": true,
+          "lily": 0.258,
+          "observed": 0.25773195876288657
+        },
+        "target": {
+          "ci": [
+            0.3505,
+            0.5464
+          ],
+          "delta": 0.00029896907216492297,
+          "exact": true,
+          "lily": 0.443,
+          "observed": 0.44329896907216493
+        }
+      },
+      "benchmark": "longbench2_28k_abcd",
+      "label": "LongBench v2",
+      "lily_n": 97,
+      "n": 97
+    }
+  ],
+  "schema_version": 1,
+  "verdict": {
+    "comparisons": 24,
+    "exact_comparisons": 24,
+    "exact_reproduction": true
+  }
+}
