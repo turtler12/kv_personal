@@ -1,3 +1,0 @@
-{"base_mode":"ridge","batch_size":2,"kl32":null,"kv_mse":0.037757640704512596,"lr":0.0001,"objective":"kv_mse","split":"train","step":1,"top1":null}
-{"base_mode":"ridge","batch_size":2,"kl32":0.0078125,"kv_mse":null,"lr":1e-05,"objective":"rollout_kl32","split":"train","step":2,"top1":0.96875}
-{"base_mode":"ridge","kl32":0.0139312744140625,"residual_scale":1.0,"split":"val","step":2,"top1":0.921875}

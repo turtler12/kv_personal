@@ -1,5 +1,0 @@
-{
-  "returncode": 0,
-  "stdout": "{\"schema\": \"routing-target-runtime-contract-probe/v2\", \"python\": \"3.10.12 (main, Jan 26 2026, 14:55:28) [GCC 11.4.0]\", \"torch\": \"2.7.0\", \"parameter_manifest_keys\": [\"manifest_sha256\", \"tensor_count\", \"tensors\"], \"actual_device_api_accepted\": true, \"fabricated_manifest_rejected\": true, \"exception_frames_released\": true, \"primary_trace_preserved\": true, \"gpu_initialized\": false, \"quality_certified\": false, \"protocol_sha256\": \"e03da982d97f4c39b9dd92814971fe68474b8bfe1729c1304f790d022c6d50f3\"}\n",
-  "stderr": ""
-}

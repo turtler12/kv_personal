@@ -1,9 +1,0 @@
-{
-  "arm": "parent",
-  "pid": 255782,
-  "promotion_allowed": false,
-  "protocol_sha256": "3bafb12efecd3c0e05e35a3e8c312b2a3c5f53488ed0accbbb9aab120ece7565",
-  "quality_certified": false,
-  "result_sha256": "44226a9bcd62d446cc79a549fe3614d7e3cb7178eb9acdd2e917c9252b63ad8f",
-  "unix": 1790733945.8310034
-}

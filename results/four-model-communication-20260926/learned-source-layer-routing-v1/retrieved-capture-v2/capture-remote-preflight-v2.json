@@ -1,7 +1,0 @@
-{
-  "returncode": 0,
-  "stdout": "{\"protocol_sha256\": \"bface144e8f5c94aeef5e9fae61685fb0a04d3f30f9c2fd909a6a8dd2d36a855\", \"base_validated\": true, \"torch_imported\": false, \"gpu_started\": false}\n",
-  "stderr": "",
-  "protocol_sha256": "bface144e8f5c94aeef5e9fae61685fb0a04d3f30f9c2fd909a6a8dd2d36a855",
-  "gpu_started": false
-}

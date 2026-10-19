@@ -1,54 +1,0 @@
-Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.63it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.65it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.64it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.79it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.36it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.01it/s]
-Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.66it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:08,  1.71it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:08,  1.73it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.73it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:02<00:06,  1.74it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.74it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:04<00:05,  1.74it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.74it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.74it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:04,  1.74it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.75it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:06<00:02,  1.75it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.75it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:08<00:01,  1.75it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.75it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.75it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.87it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.76it/s]
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/split_gpu_ttft_cost.py", line 416, in <module>
-    main()
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/split_gpu_ttft_cost.py", line 411, in main
-    payload = run(parse_args())
-              ^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/split_gpu_ttft_cost.py", line 304, in run
-    timings["optimized_mapped_e2e"] = bench(lambda: e2e(optimized_map), "optimized_mapped_e2e")
-                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/split_gpu_ttft_cost.py", line 223, in bench
-    return synchronized_benchmark(fn, phase=phase, warmups=args.warmups, repetitions=args.repetitions, synchronize=lambda: _synchronize_devices(torch, devices))
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/latency.py", line 177, in synchronized_benchmark
-    return _benchmark_with_setup(
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/latency.py", line 309, in _benchmark_with_setup
-    _run_once(setup=setup, fn=fn, synchronize=sync, timer=clock, measure=False)
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/latency.py", line 329, in _run_once
-    fn(payload)  # type: ignore[arg-type]
-    ^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/latency.py", line 179, in <lambda>
-    fn=lambda _payload: fn(),
-                        ^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/split_gpu_ttft_cost.py", line 304, in <lambda>
-    timings["optimized_mapped_e2e"] = bench(lambda: e2e(optimized_map), "optimized_mapped_e2e")
-                                                    ^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/split_gpu_ttft_cost.py", line 272, in e2e
-    mapped = moved if mapper is None else mapper(moved)
-                                          ^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/split_gpu_ttft_cost.py", line 262, in optimized_map
-    return apply_optimized_residual(optimized_base(cache), cache)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/split_gpu_ttft_cost.py", line 259, in apply_optimized_residual
-    return _apply_residual_to_base(base, residual, positions=positions, base_mode=residual_metadata["base_mode"], source_rope=mapping_source_rope, target_rope=target_rope, source_cache=cache, target_cache=None, feature_mode=residual_metadata["feature_mode"])
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py", line 740, in _apply_residual_to_base
-    apply_residual_to_layer(
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py", line 399, in apply_residual_to_layer
-    key_delta = target_rope.apply_keys(key_delta_content, positions, layer_index)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/modeling.py", line 110, in apply_keys
-    return apply_rope(keys, cos, sin)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/rope.py", line 108, in apply_rope
-    return (values * cos) + (_rotate_half_split(values) * sin)
-                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/rope.py", line 37, in _rotate_half_split
-    return _require_torch().cat((-second, first), dim=-1)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 79.18 GiB of which 2.31 MiB is free. Including non-PyTorch memory, this process has 79.17 GiB memory in use. Of the allocated memory 78.36 GiB is allocated by PyTorch, and 146.18 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

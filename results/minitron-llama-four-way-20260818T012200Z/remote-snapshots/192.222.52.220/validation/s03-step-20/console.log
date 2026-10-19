@@ -1,54 +1,0 @@
-VALIDATE arm=s03 step=20
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py", line 2118, in <module>
-    main()
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py", line 2113, in main
-    summary = run(parse_args(argv))
-              ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/residual_rollout.py", line 1072, in run
-    source = load_pinned_checkpoint(
-             ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/router/research/real_kv_transfer/modeling.py", line 192, in load_pinned_checkpoint
-    tokenizer = tokenizer_factory(spec.model_id, **common_kwargs)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/models/auto/tokenization_auto.py", line 1156, in from_pretrained
-    return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2113, in from_pretrained
-    return cls._from_pretrained(
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2395, in _from_pretrained
-    tokenizer = cls._patch_mistral_regex(
-                ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2438, in _patch_mistral_regex
-    if _is_local or is_base_mistral(pretrained_model_name_or_path):
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2432, in is_base_mistral
-    model = model_info(model_id)
-            ^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
-    return fn(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/huggingface_hub/hf_api.py", line 2660, in model_info
-    r = get_session().get(path, headers=headers, timeout=timeout, params=params)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/requests/sessions.py", line 671, in get
-    return self.request("GET", url, params=params, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
-    resp = self.send(prep, **send_kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/requests/sessions.py", line 784, in send
-    r = adapter.send(request, **kwargs)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 106, in send
-    raise OfflineModeIsEnabled(
-huggingface_hub.errors.OfflineModeIsEnabled: Cannot reach https://huggingface.co/api/models/nvidia/Llama-3.1-Minitron-4B-Width-Base: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.
-VALIDATE arm=s03 step=20
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.28it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.42it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.40it/s]
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.28it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.28it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:02<00:00,  1.28it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  1.83it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  1.58it/s]
-Using the latest cached version of the dataset since HuggingFaceFW/fineweb-edu couldn't be found on the Hugging Face Hub (offline mode is enabled).
-Found the latest cached dataset configuration 'sample-10BT' at /home/ubuntu/kv-transfer-local/huggingface/datasets/HuggingFaceFW___fineweb-edu/sample-10BT/0.0.0/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9 (last modified on Sun Aug 16 00:59:05 2026).
-{"base_mode": "direct", "feature_mode": "base", "mapper_digest": "52a3880f12ea5907493820fa95cfc9cc766d2afa2877cb8069ffa93bcd586c50", "mapper_path": "/home/ubuntu/kv-transfer-assets/minitron-to-llama/ridge/mapper-k1.safetensors", "rank": 8, "residual_better_samples": 5, "residual_kind": "linear", "residual_scale": 1.0, "ridge_better_samples": 2, "source_device": "cuda", "step": 20, "target_device": "cuda", "ties": 1, "validation_delta_kl32": -0.026519775390625, "validation_delta_kl32_se": 0.02515354930238228, "validation_kl32": 0.1173095703125, "validation_kl32_se": 0.03415099516166416, "validation_ridge_kl32": 0.143829345703125, "validation_top1": 0.8359375}

@@ -1,8 +1,0 @@
-started_at_utc=2026-08-16T05:26:56Z
-repo_commit=d08c0c9a65e36068d242c29fccf440f3e81507d5
-config_sha256=7299aea5c759c38f7d76f883ec898a29a4d0a92a5c03649a6dbca3618248ab49
-mapper_sha256=4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b
-ranks=2,8(existing),32
-base_modes=direct,ridge
-seed=20260816
-completed_at_utc=2026-08-16T07:11:24Z

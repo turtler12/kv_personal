@@ -1,7 +1,0 @@
-{
-  "status": "rejected_concurrent_gpu_work",
-  "artifact": "/home/ubuntu/ultravox_campaign/raw/ultravox-1b-native/sample-320-3w12r-20260830T2005Z.json",
-  "log": "/home/ubuntu/ultravox_campaign/raw/ultravox-1b-native/sample-320-3w12r-20260830T2005Z.log",
-  "reason": "Qwen speculative benchmark PID 185812 began at 2026-08-30T20:05:50Z and overlapped the Ultravox run; ridge fitting PID 186326 also began before the run ended. Timing is retained but must not be used as clean benchmark evidence.",
-  "observed_decode_tps_drift": {"first": 126.96775985368258, "last": 106.9164837136194}
-}

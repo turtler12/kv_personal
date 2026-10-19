@@ -1,6 +1,0 @@
-{
-  "status": "failed",
-  "supervisor_pid": 440839,
-  "time": 1790990906.5486195,
-  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/cross-family-sparse-scale32-20261002/supervise_v1.py\", line 152, in <module>\n    raise RuntimeError(f'{NAME} failed (exit {code}); preserve evidence')\nRuntimeError: comparison-v1 failed (exit 1); preserve evidence\n"
-}

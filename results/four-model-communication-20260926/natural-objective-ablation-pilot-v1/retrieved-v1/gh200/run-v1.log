@@ -1,119 +1,0 @@
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:00,  4.25it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:00<00:00,  4.05it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00,  6.01it/s]
-{"stage": "source_capture", "completed": 16, "total": 576}
-{"stage": "source_capture", "completed": 32, "total": 576}
-{"stage": "source_capture", "completed": 48, "total": 576}
-{"stage": "source_capture", "completed": 64, "total": 576}
-{"stage": "source_capture", "completed": 80, "total": 576}
-{"stage": "source_capture", "completed": 96, "total": 576}
-{"stage": "source_capture", "completed": 112, "total": 576}
-{"stage": "source_capture", "completed": 128, "total": 576}
-{"stage": "source_capture", "completed": 144, "total": 576}
-{"stage": "source_capture", "completed": 160, "total": 576}
-{"stage": "source_capture", "completed": 176, "total": 576}
-{"stage": "source_capture", "completed": 192, "total": 576}
-{"stage": "source_capture", "completed": 208, "total": 576}
-{"stage": "source_capture", "completed": 224, "total": 576}
-{"stage": "source_capture", "completed": 240, "total": 576}
-{"stage": "source_capture", "completed": 256, "total": 576}
-{"stage": "source_capture", "completed": 272, "total": 576}
-{"stage": "source_capture", "completed": 288, "total": 576}
-{"stage": "source_capture", "completed": 304, "total": 576}
-{"stage": "source_capture", "completed": 320, "total": 576}
-{"stage": "source_capture", "completed": 336, "total": 576}
-{"stage": "source_capture", "completed": 352, "total": 576}
-{"stage": "source_capture", "completed": 368, "total": 576}
-{"stage": "source_capture", "completed": 384, "total": 576}
-{"stage": "source_capture", "completed": 400, "total": 576}
-{"stage": "source_capture", "completed": 416, "total": 576}
-{"stage": "source_capture", "completed": 432, "total": 576}
-{"stage": "source_capture", "completed": 448, "total": 576}
-{"stage": "source_capture", "completed": 464, "total": 576}
-{"stage": "source_capture", "completed": 480, "total": 576}
-{"stage": "source_capture", "completed": 496, "total": 576}
-{"stage": "source_capture", "completed": 512, "total": 576}
-{"stage": "source_capture", "completed": 528, "total": 576}
-{"stage": "source_capture", "completed": 544, "total": 576}
-{"stage": "source_capture", "completed": 560, "total": 576}
-{"stage": "source_capture", "completed": 576, "total": 576}
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  3.33it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.51it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.28it/s]
-{"stage": "training", "arm": "unchanged_objective", "completed": 16, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 32, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 48, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 64, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 80, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 96, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 112, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 128, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 144, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 160, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 176, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 192, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 208, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 224, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 240, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 256, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 272, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 288, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 304, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 320, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 336, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 352, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 368, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 384, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 400, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 416, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 432, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 448, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 464, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 480, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 496, "total": 512}
-{"stage": "training", "arm": "unchanged_objective", "completed": 512, "total": 512}
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  3.32it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.51it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.28it/s]
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 16, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 32, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 48, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 64, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 80, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 96, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 112, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 128, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 144, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 160, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 176, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 192, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 208, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 224, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 240, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 256, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 272, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 288, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 304, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 320, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 336, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 352, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 368, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 384, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 400, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 416, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 432, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 448, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 464, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 480, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 496, "total": 512}
-{"stage": "training", "arm": "kl_cache_ablation", "completed": 512, "total": 512}
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  3.36it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.57it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.34it/s]
-{"stage": "evaluation", "candidate": "starting_checkpoint", "completed": 16, "total": 64}
-Traceback (most recent call last):
-  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py", line 605, in <module>
-    raise SystemExit(main())
-  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py", line 577, in main
-    recipient(protocol, payload, manifest, captures, output, torch, transformers, monitor)
-  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py", line 490, in recipient
-    results = {label: evaluate(
-  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py", line 490, in <dictcomp>
-    results = {label: evaluate(
-  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/pilot_driver.py", line 423, in evaluate
-    row = base.measure_case(
-  File "/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/code-v1/base_driver.py", line 228, in measure_case
-    raise ValueError(f'native cached parity failed: {case["id"]}: {parity}')
-ValueError: native cached parity failed: wikitext-train-ca15696364a5ca41a975a63b: {'maximum_abs_logit_delta': 0.000141143798828125, 'exact_argmax': False, 'maximum_abs_nll_delta': 4.76837158203125e-07, 'kl': 1.0416599138807214e-08, 'passed': False}

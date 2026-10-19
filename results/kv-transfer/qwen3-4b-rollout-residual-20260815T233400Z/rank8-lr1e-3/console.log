@@ -1,84 +1,0 @@
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.57it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.57it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.32it/s]
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.64it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.62it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.40it/s]
-'(ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=10)"), '(Request ID: a392b852-e0b4-42cf-9f92-c69c9a6fc94e)')' thrown while requesting HEAD https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/fineweb-edu.py
-Retrying in 1s [Retry 1/5].
-Token indices sequence length is longer than the specified maximum sequence length for this model (262210 > 262144). Running this sequence through the model will result in indexing errors
-{"direct_kl32": 0.08056640625, "direct_kl32_se": 0.0, "direct_top1": 0.84375, "residual_gap_recovery": 0.47878787878787876, "residual_kl32": 0.0419921875, "residual_kl32_se": 0.0, "residual_top1": 0.875, "ridge_gap_recovery": 0.4, "ridge_kl32": 0.04833984375, "ridge_kl32_se": 0.0, "ridge_top1": 0.90625}
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/router/research/real_kv_transfer/residual_rollout.py", line 865, in <module>
-    main()
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/router/research/real_kv_transfer/residual_rollout.py", line 860, in main
-    summary = run(parse_args(argv))
-              ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/router/research/real_kv_transfer/residual_rollout.py", line 376, in run
-    source = load_pinned_checkpoint(
-             ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/router/research/real_kv_transfer/modeling.py", line 192, in load_pinned_checkpoint
-    tokenizer = tokenizer_factory(spec.model_id, **common_kwargs)
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/models/auto/tokenization_auto.py", line 1156, in from_pretrained
-    return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2113, in from_pretrained
-    return cls._from_pretrained(
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2395, in _from_pretrained
-    tokenizer = cls._patch_mistral_regex(
-                ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2438, in _patch_mistral_regex
-    if _is_local or is_base_mistral(pretrained_model_name_or_path):
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/transformers/tokenization_utils_base.py", line 2432, in is_base_mistral
-    model = model_info(model_id)
-            ^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
-    return fn(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/huggingface_hub/hf_api.py", line 2660, in model_info
-    r = get_session().get(path, headers=headers, timeout=timeout, params=params)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/requests/sessions.py", line 671, in get
-    return self.request("GET", url, params=params, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
-    resp = self.send(prep, **send_kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/requests/sessions.py", line 784, in send
-    r = adapter.send(request, **kwargs)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/kv-transfer/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 106, in send
-    raise OfflineModeIsEnabled(
-huggingface_hub.errors.OfflineModeIsEnabled: Cannot reach https://huggingface.co/api/models/Qwen/Qwen3-4B-Instruct-2507: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.57it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.57it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.32it/s]
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.63it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.61it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.39it/s]
-Token indices sequence length is longer than the specified maximum sequence length for this model (262210 > 262144). Running this sequence through the model will result in indexing errors
-{"direct_kl32": 0.06683349609375, "direct_kl32_se": 0.004124601365516291, "direct_top1": 0.8816964285714286, "residual_gap_recovery": 0.3404761904761905, "residual_kl32": 0.044078281947544644, "residual_kl32_se": 0.0032357985272972152, "residual_top1": 0.9017857142857143, "ridge_gap_recovery": 0.3586105675146771, "ridge_kl32": 0.042866298130580356, "ridge_kl32_se": 0.0036095305212124466, "ridge_top1": 0.9095982142857143}
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.57it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.57it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.33it/s]
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.64it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.61it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.39it/s]
-Token indices sequence length is longer than the specified maximum sequence length for this model (262210 > 262144). Running this sequence through the model will result in indexing errors
-{"direct_kl32": 0.08349609375, "direct_kl32_se": 0.0, "direct_top1": 0.84375, "rank": 8, "residual_gap_recovery": 0.3713450292397661, "residual_kind": "linear", "residual_kl32": 0.052490234375, "residual_kl32_se": 0.0, "residual_top1": 0.84375, "ridge_gap_recovery": 0.5672514619883041, "ridge_kl32": 0.0361328125, "ridge_kl32_se": 0.0, "ridge_top1": 0.90625}
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.57it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.57it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.32it/s]
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.64it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.62it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.40it/s]
-Token indices sequence length is longer than the specified maximum sequence length for this model (262210 > 262144). Running this sequence through the model will result in indexing errors
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/router/research/real_kv_transfer/residual_rollout.py", line 1031, in <module>
-    main()
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/router/research/real_kv_transfer/residual_rollout.py", line 1026, in main
-    summary = run(parse_args(argv))
-              ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/router/research/real_kv_transfer/residual_rollout.py", line 501, in run
-    _load_final_wikitext_samples(
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/router/research/real_kv_transfer/residual_rollout.py", line 961, in _load_final_wikitext_samples
-    chunks = load_diagnostic_validation_chunks(
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_rollout_a00cc21/research/router/research/real_kv_transfer/diagnostic_execution.py", line 164, in load_diagnostic_validation_chunks
-    raise ValueError(f"WikiText diagnostic split supplied only {len(chunks)} complete chunks")
-ValueError: WikiText diagnostic split supplied only 27 complete chunks
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.57it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.57it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.33it/s]
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.64it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.61it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.39it/s]
-Token indices sequence length is longer than the specified maximum sequence length for this model (262210 > 262144). Running this sequence through the model will result in indexing errors
-{"direct_kl32": 0.06683349609375, "direct_kl32_se": 0.004124601365516291, "direct_top1": 0.8816964285714286, "rank": 8, "residual_gap_recovery": 0.3404761904761905, "residual_kind": "linear", "residual_kl32": 0.044078281947544644, "residual_kl32_se": 0.0032357985272972152, "residual_top1": 0.9017857142857143, "ridge_gap_recovery": 0.3586105675146771, "ridge_kl32": 0.042866298130580356, "ridge_kl32_se": 0.0036095305212124466, "ridge_top1": 0.9095982142857143}

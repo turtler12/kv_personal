@@ -1,7 +1,0 @@
-{
-  "host": "192.222.58.253",
-  "returncode": 0,
-  "stdout": "{\"unix\": 1790834774.5870323, \"protocol_sha256\": \"94da619279e390183c88c1d2a8a52d65409f292f8be6ba3929b6758b0450c44a\", \"all_payload_hashes_verified\": true, \"imported_modules\": [\"torch\", \"transformers\", \"mesh_rendering\", \"roster_runtime\", \"transfer_runtime\", \"transfer_controls\", \"mesh_adapter\", \"mesh_architectures\", \"descriptive_base\"], \"cuda_initialized\": false, \"cases\": 576}\n",
-  "stderr": "",
-  "entrypoint_sha256": "89af8c120eb52dc7149321a8ed4e99c3aa90b9039ae1a0536712cee732bb5cca"
-}

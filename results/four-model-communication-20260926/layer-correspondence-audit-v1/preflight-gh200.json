@@ -1,1 +1,0 @@
-{"driver": {"cuda_initialized": false, "edge": "qwen3_to_phi3", "validated": true}, "installed": {"files": 12, "manifest_sha256": "ec268f2eee6ba81f174b52ba7309551b0f08e710379f357db01887d6f983bf1b", "verified": true}, "worker": "gh200"}

@@ -1,7 +1,0 @@
-{
-  "returncode": 1,
-  "stdout": "",
-  "stderr": "{\"phase\": \"prehash-metadata-validated\"}\nTraceback (most recent call last):\n  File \"<string>\", line 379, in <module>\n  File \"<string>\", line 13, in bind\n  File \"<string>\", line 8, in sha\nRuntimeError: DIAGNOSTIC_STOP_BEFORE_ANY_TENSOR_HASH\n",
-  "diagnostic_blocks_all_tensor_hashing": true,
-  "collector_sha256": "fd3c8dbf97e1c32701c245ed91b57c4087d37cd807e048e4b2ac890d546a9690"
-}

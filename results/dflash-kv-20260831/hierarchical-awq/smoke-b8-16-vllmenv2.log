@@ -1,54 +1,0 @@
-W0831 23:14:21.071000 659453 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
-W0831 23:14:21.094000 659453 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
-Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 11762.29it/s]
-[transformers] `torch.bfloat16` is not supported for AWQ CUDA/XPU kernels yet. Casting to `torch.float16`.
-
-WARN  Python GIL is enabled: Multi-gpu quant acceleration for MoE models is sub-optimal and multi-core accelerated cpu packing is also disabled. We recommend Python >= 3.13.3t with Pytorch > 2.8 for mult-gpu quantization and multi-cpu packing with env `PYTHON_GIL=0`.
-INFO  ENV: Auto setting PYTORCH_ALLOC_CONF='expandable_segments:True,max_split_size_mb:256,garbage_collection_threshold:0.7' for memory saving.
-INFO  ENV: Auto setting CUDA_DEVICE_ORDER=PCI_BUS_ID for correctness.           
-fatal: not a git repository (or any of the parent directories): .git
-INFO  
-
-┌─────────────┐    ┌────────────────────────┐    ┌────────────┐    ┌─────────┐
-│ GPT-QModel  │ -> │ ▓▓▓▓▓▓▓▓▓▓▓▓ 16bit     │ -> │ ▒▒▒▒ 8bit  │ -> │ ░░ 4bit │
-└─────────────┘    └────────────────────────┘    └────────────┘    └─────────┘
-GPT-QModel   : 7.3.5
-Transformers : 5.16.1
-Torch        : 2.13.0+cu130
-Triton       : 3.7.1
-INFO  Machete: downloading CUTLASS v4.4.2 into `/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/build/_deps/cutlass-v4.4.2.tar.gz`.
-INFO  Machete: generating CUTLASS-backed kernel sources in `/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/gptqmodel_ext/machete/generated`.
-INFO  Machete: compiling torch.ops JIT extension in `/home/ubuntu/.cache/gptqmodel/torch_extensions/machete/1aadf0fe936a51d4`.
-Compiling extension: Machete... █░░░░░░░░░░░░░░░░░░░░░░░░░░░███| elapsed 0:00:00INFO  Machete: torch.ops JIT compilation failed in 0.0s; using fallback path.   
-Compiling extension: Machete... █░░░░░░░░░░░░░░░░░░░░░░░░░░░███| elapsed 0:00:00                                                                                INFO  Kernel: Auto-selection: adding candidate `AwqMarlinLinear`                
-INFO  Kernel: selected -> `AwqMarlinLinear`.                                    
-Loading weights:   0%|          | 0/1603 [00:00<?, ?it/s]Loading weights:   0%|          | 1/1603 [00:00<03:56,  6.78it/s]Loading weights:   0%|          | 2/1603 [00:00<04:05,  6.51it/s]Loading weights:   7%|▋         | 106/1603 [00:00<00:04, 360.27it/s]Loading weights:  11%|█▏        | 181/1603 [00:00<00:03, 463.81it/s]Loading weights:  16%|█▌        | 256/1603 [00:00<00:02, 538.01it/s]Loading weights:  21%|██        | 333/1603 [00:00<00:02, 593.38it/s]Loading weights:  26%|██▌       | 410/1603 [00:00<00:01, 630.25it/s]Loading weights:  30%|███       | 485/1603 [00:00<00:01, 650.79it/s]Loading weights:  35%|███▍      | 556/1603 [00:01<00:01, 658.95it/s]Loading weights:  40%|███▉      | 635/1603 [00:01<00:01, 687.34it/s]Loading weights:  44%|████▍     | 709/1603 [00:01<00:01, 688.60it/s]Loading weights:  49%|████▉     | 784/1603 [00:01<00:01, 697.08it/s]Loading weights:  54%|█████▎    | 860/1603 [00:01<00:01, 705.04it/s]Loading weights:  58%|█████▊    | 935/1603 [00:01<00:00, 702.95it/s]Loading weights:  63%|██████▎   | 1009/1603 [00:01<00:00, 701.60it/s]Loading weights:  67%|██████▋   | 1081/1603 [00:01<00:00, 695.97it/s]Loading weights:  72%|███████▏  | 1160/1603 [00:01<00:00, 714.21it/s]Loading weights:  77%|███████▋  | 1234/1603 [00:02<00:00, 710.53it/s]Loading weights:  82%|████████▏ | 1310/1603 [00:02<00:00, 715.34it/s]Loading weights:  86%|████████▋ | 1384/1603 [00:02<00:00, 709.40it/s]Loading weights:  91%|█████████ | 1459/1603 [00:02<00:00, 707.90it/s]Loading weights:  96%|█████████▌| 1535/1603 [00:02<00:00, 713.44it/s]Loading weights: 100%|██████████| 1603/1603 [00:02<00:00, 636.50it/s]
-INFO  Marlin fp16: compiling torch.ops JIT extension in `/home/ubuntu/.cache/gptqmodel/torch_extensions/marlin_fp16/7b9cb66b7238a562`.
-[0 of 100] ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░| 0:00:00 / 0:00:00 [0/100] 0.0%Compiling extension: Marlin fp16... elapsed 0.0s / estimated ~117s | 0:00:00 / 0INFO  Marlin fp16: torch.ops JIT compilation failed in 0.7s (estimated ~117s, -116s); using fallback path.
-Compiling extension: Marlin fp16... elapsed 0.0s / estimated ~117s | 0:00:00 / 0Compiling extension: Marlin fp16... elapsed 0.7s / estimated ~117s | 0:00:00 / 0                                                                                Traceback (most recent call last):
-  File "/home/ubuntu/kv_cache/research/kv-transfer/benchmark_qwen3_8b_dflash_32b_hierarchical.py", line 1153, in <module>
-    main()
-  File "/home/ubuntu/kv_cache/research/kv-transfer/benchmark_qwen3_8b_dflash_32b_hierarchical.py", line 1147, in main
-    payload = run(args)
-              ^^^^^^^^^
-  File "/home/ubuntu/kv_cache/research/kv-transfer/benchmark_qwen3_8b_dflash_32b_hierarchical.py", line 932, in run
-    target_model = AutoModelForCausalLM.from_pretrained(
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/transformers/models/auto/auto_factory.py", line 402, in from_pretrained
-    return model_class.from_pretrained(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/transformers/modeling_utils.py", line 4417, in from_pretrained
-    hf_quantizer.postprocess_model(
-  File "/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/transformers/quantizers/base.py", line 194, in postprocess_model
-    return self._process_model_after_weight_loading(model, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/transformers/quantizers/quantizer_awq.py", line 86, in _process_model_after_weight_loading
-    hf_gptqmodel_post_init(model, use_act_order=self.quantization_config.desc_act)
-  File "/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/gptqmodel/utils/model.py", line 1278, in hf_gptqmodel_post_init
-    return gptqmodel_post_init(model, use_act_order, quantize_config, max_input_length)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/gptqmodel/utils/model.py", line 1340, in gptqmodel_post_init
-    submodule.post_init()
-  File "/home/ubuntu/kv_cache/.venv-vllm/lib/python3.12/site-packages/gptqmodel/nn_modules/qlinear/marlin_awq.py", line 192, in post_init
-    raise ModuleNotFoundError(
-ModuleNotFoundError: Marlin torch.ops kernels are not properly installed. Error: Marlin fp16: failed to build torch.ops JIT extension: Ninja is required to load C++ extensions (pip install ninja to get it) | build_root=/home/ubuntu/.cache/gptqmodel/torch_extensions/marlin_fp16/7b9cb66b7238a562 | base_build_root=/home/ubuntu/.cache/gptqmodel/torch_extensions/marlin_fp16 | python=3.12.14 | pid=659453 | TORCH_EXTENSIONS_DIR= | GPTQMODEL_TORCH_EXTENSIONS_DIR= | candidate_binaries=/home/ubuntu/.cache/gptqmodel/torch_extensions/marlin_fp16/7b9cb66b7238a562/gptqmodel_marlin_fp16_ops.so:missing, /home/ubuntu/.cache/gptqmodel/torch_extensions/marlin_fp16/7b9cb66b7238a562/gptqmodel_marlin_fp16_ops.pyd:missing, /home/ubuntu/.cache/gptqmodel/torch_extensions/marlin_fp16/7b9cb66b7238a562/gptqmodel_marlin_fp16_ops.dylib:missing, /home/ubuntu/.cache/gptqmodel/torch_extensions/marlin_fp16/7b9cb66b7238a562/gptqmodel_marlin_fp16_ops.dll:missing | build_root_entries=[]

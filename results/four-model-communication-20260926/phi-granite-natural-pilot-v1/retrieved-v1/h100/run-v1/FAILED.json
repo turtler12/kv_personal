@@ -1,6 +1,0 @@
-{
-  "error": "ridge initialization report changed",
-  "quality_certified": false,
-  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/pilot_driver.py\", line 939, in main\n    initialization = initialize_and_scratch(\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/pilot_driver.py\", line 511, in initialize_and_scratch\n    adapter, report = _initialize(pairs, declarations, payload, torch)\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/pilot_driver.py\", line 379, in _initialize\n    return fresh.init_from_paired_captures(\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/fresh_adapter_init.py\", line 264, in init_from_paired_captures\n    raise FreshAdapterInitError(\"ridge initialization report changed\")\nfresh_adapter_init.FreshAdapterInitError: ridge initialization report changed\n",
-  "unix": 1790818576.281921
-}

@@ -1,9 +1,0 @@
-{
-  "error": "invalid binding: mesh_architectures",
-  "error_type": "DriverError",
-  "finished_unix": 1790725097.0506122,
-  "pid": 251432,
-  "promotion_allowed": false,
-  "quality_certified": false,
-  "schema": "cuda-training-pilot/v1/failed"
-}

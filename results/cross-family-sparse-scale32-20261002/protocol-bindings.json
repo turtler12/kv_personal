@@ -1,9 +1,0 @@
-{
-  "checkpoint_sha256": "b54d4d31709c269c5e4c6b2c03ff05a6acbf4cadf50b3c7bbb84311dcaf65174",
-  "deployment_manifest_sha256": "5f0287b972a298dcb82bc8647789f98f834ec07da6a0bec38cc2c5e96fcbfa63",
-  "final_sha256": "64738fda41937e4da531f4a1c16e27027fe3ea6fb56f4a289fd35cf0177a8136",
-  "plan_sha256": "56bd31a984cd204c96181c11d179cdb50a16b80c2c78756f151160b4491c4d3d",
-  "step": 512,
-  "target_first_gpu_layers": 6,
-  "target_revision": "9216db5781bf21249d130ec9da846c4624c16137"
-}

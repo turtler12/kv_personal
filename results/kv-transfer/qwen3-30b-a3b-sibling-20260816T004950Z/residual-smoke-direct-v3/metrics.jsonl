@@ -1,2 +1,0 @@
-{"base_mode":"direct","kl32":0.0167236328125,"split":"train","step":1,"top1":1.0}
-{"base_mode":"direct","kl32":0.015625,"split":"val","step":1,"top1":1.0}

@@ -1,4 +1,0 @@
-variant,collapse_rate,collapsed_prompts,continuation_tokens,mean_tokens_before_collapse,prompts,repetition_rate
-direct,1.0,50,128,0.0,50,0.8428125
-mapped,1.0,50,128,2.08,50,0.73296875
-oracle,0.82,41,128,128.0,50,0.64125

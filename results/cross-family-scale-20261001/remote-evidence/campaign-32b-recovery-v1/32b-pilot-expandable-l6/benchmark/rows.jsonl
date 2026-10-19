@@ -1,8 +1,0 @@
-{"arm": "native", "bucket": 1024, "case": "test-202610120-0000-t1024", "repeat": 0, "timing_mode": "end_to_end_noninstrumented", "total_first_logit_ms": 146.76317293196917}
-{"arm": "mapped", "bucket": 1024, "case": "test-202610120-0000-t1024", "repeat": 0, "timing_mode": "end_to_end_noninstrumented", "total_first_logit_ms": 151.98313212022185}
-{"arm": "mapped", "bucket": 1024, "case": "test-202610120-0001-t1024", "repeat": 0, "timing_mode": "end_to_end_noninstrumented", "total_first_logit_ms": 156.750634778291}
-{"arm": "native", "bucket": 1024, "case": "test-202610120-0001-t1024", "repeat": 0, "timing_mode": "end_to_end_noninstrumented", "total_first_logit_ms": 146.56345592811704}
-{"arm": "native", "bucket": 128, "case": "test-202610120-0000-t128", "repeat": 0, "timing_mode": "end_to_end_noninstrumented", "total_first_logit_ms": 66.2789880298078}
-{"arm": "mapped", "bucket": 128, "case": "test-202610120-0000-t128", "repeat": 0, "timing_mode": "end_to_end_noninstrumented", "total_first_logit_ms": 107.2235289029777}
-{"arm": "mapped", "bucket": 128, "case": "test-202610120-0001-t128", "repeat": 0, "timing_mode": "end_to_end_noninstrumented", "total_first_logit_ms": 106.33702436462045}
-{"arm": "native", "bucket": 128, "case": "test-202610120-0001-t128", "repeat": 0, "timing_mode": "end_to_end_noninstrumented", "total_first_logit_ms": 65.25093922391534}

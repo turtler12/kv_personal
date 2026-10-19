@@ -1,9 +1,0 @@
-{
-  "host": "ubuntu@192.222.58.253",
-  "unix": 1790731162.063238,
-  "queue_config_sha256": "1013f12f1e462679327a626df084def13a265af418c26640f8c559179494d78e",
-  "queue_code_sha256": "fb684d7f7f56373ced4ace0f4212fe8a79a9b9873f1790ed72b6e646f504f31b",
-  "mode": "foreground ssh command under managed exec session",
-  "remote_output": "/home/ubuntu/model-mesh-20260926/paired-source-objective-v1/queue-v2",
-  "quality_certified": false
-}

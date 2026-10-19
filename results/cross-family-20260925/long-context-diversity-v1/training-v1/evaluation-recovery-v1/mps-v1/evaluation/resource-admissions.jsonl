@@ -1,8 +1,0 @@
-{"committed_journal_bytes": 3506, "free_bytes": 36914454528, "measurement": null, "required_phase_peak_bytes": 33554432000}
-{"committed_journal_bytes": 3630, "free_bytes": 36914450432, "measurement": "runtime-parity-native", "required_phase_peak_bytes": 33554432000}
-{"committed_journal_bytes": 24943, "free_bytes": 36914966528, "measurement": "reference-no_context", "required_phase_peak_bytes": 33554432000}
-{"committed_journal_bytes": 2614458, "free_bytes": 36910952448, "measurement": "baseline-wrong_source", "required_phase_peak_bytes": 33554432000}
-{"committed_journal_bytes": 5874704, "free_bytes": 36915154944, "measurement": "baseline-sourcezero", "required_phase_peak_bytes": 33554432000}
-{"committed_journal_bytes": 13203279, "free_bytes": 34842624000, "measurement": "selected-wrong_source", "required_phase_peak_bytes": 33554432000}
-{"committed_journal_bytes": 16399664, "free_bytes": 34827259904, "measurement": "selected-sourcezero", "required_phase_peak_bytes": 33554432000}
-{"committed_journal_bytes": 23748312, "free_bytes": 34804940800, "measurement": "selected-sourcezero", "required_phase_peak_bytes": 33554432000}

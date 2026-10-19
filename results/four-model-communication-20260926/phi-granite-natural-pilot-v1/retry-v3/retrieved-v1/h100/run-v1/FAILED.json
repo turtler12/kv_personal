@@ -1,6 +1,0 @@
-{
-  "error": "native process exceeded its memory ceiling",
-  "quality_certified": false,
-  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1320, in main\n    recipient(\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1132, in recipient\n    results = {\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1133, in <dictcomp>\n    label: evaluate(\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1082, in evaluate\n    monitor({\"stage\": label, \"completed\": index + 1, \"total\": 32})\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/pilot_driver.py\", line 1291, in monitor\n    \"resources\": guard.resources(protocol, admission=False),\n  File \"/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v3/code-v1/resource_guard.py\", line 186, in resources\n    raise ValueError('native process exceeded its memory ceiling')\nValueError: native process exceeded its memory ceiling\n",
-  "unix": 1790835587.594832
-}

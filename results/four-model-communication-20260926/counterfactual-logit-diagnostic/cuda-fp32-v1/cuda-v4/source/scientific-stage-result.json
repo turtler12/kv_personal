@@ -1,7 +1,0 @@
-{
-  "capture_count": 64,
-  "case_count": 32,
-  "manifest": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/source/sources/manifest.json",
-  "manifest_sha256": "ed6c266eea8c2ca87a8cf4d71e49c1d248fd71cf69e74044b13ab2f80742ddba",
-  "quality_certified": false
-}

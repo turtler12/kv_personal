@@ -1,8 +1,0 @@
-{
-  "schema": "coverage-cpu-validation-snapshot/v1",
-  "full_suite_tests_passed": 85,
-  "ruff_clean": true,
-  "pyright_errors": 0,
-  "scope": "Full suite snapshot before final manifest hash distinction repair; changed comparator tests and both real TRAIN replays are separately verified afterward.",
-  "quality_certified": false
-}

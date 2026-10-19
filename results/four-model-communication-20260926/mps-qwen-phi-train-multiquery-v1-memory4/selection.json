@@ -1,9 +1,0 @@
-{
-  "step": 4608,
-  "score": [
-    -101.0,
-    -0.49339694366790354,
-    21.0
-  ],
-  "rule": "minimize native regressions, then natural NLL delta, then maximize mapped correct; earliest exact tie"
-}

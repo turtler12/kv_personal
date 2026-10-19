@@ -1,7 +1,0 @@
-{
-  "returncode": 1,
-  "stdout": "",
-  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 329, in <module>\nRuntimeError: admission changed\n",
-  "diagnostic_blocks_all_tensor_hashing": true,
-  "collector_sha256": "4bfc4ea59df0893aa9bf84ce5259240ae8f82540540311939ea1c2c7a1bccd66"
-}

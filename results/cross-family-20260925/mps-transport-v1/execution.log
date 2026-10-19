@@ -1,4 +1,0 @@
-`torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:02<00:05,  2.69s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:05<00:02,  2.68s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:05<00:00,  1.82s/it]
-{"event": "checkpoint_loaded", "path": "results/cross-family-20260925/mps-train-v7-fp16-all-queries/best.pt", "step": 768, "time": 1790384368.0240462}
-{"cache_tensors_bit_identical": true, "case_id": "20260931-0", "event": "transport_verified", "max_absolute_logit_difference": 0.0, "source_tokens": 140, "suffix_logits_bit_identical": true, "target_forward_lengths": [16, 16], "target_native_context_prefill": false, "target_prefix_tokens": 92, "time": 1790384372.380924, "transport_bytes": 13588233}

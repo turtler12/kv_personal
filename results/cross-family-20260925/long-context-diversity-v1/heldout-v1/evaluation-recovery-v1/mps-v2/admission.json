@@ -1,8 +1,0 @@
-{
-  "committed_journal_bytes": 61,
-  "empirical_transient_margin_bytes": 2846601216,
-  "free_bytes": 37483540480,
-  "launch_min_free_bytes": 36401033216,
-  "memory_free_percent": 88,
-  "required_phase_peak_bytes": 33554432000
-}

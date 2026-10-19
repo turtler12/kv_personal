@@ -1,7 +1,0 @@
-# GH200 layer-correspondence admission retry
-
-This additive retry reuses the exact installed `layer-correspondence-audit-v1/code-v1` code, data, model bindings, metrics, resource limits, and scientific gates. The retry protocol differs from the frozen GH200 protocol only at `output`, moving execution from `attempt-v1/gh200/run-v1` to the fresh `attempt-v2/gh200/run-v1` path. The first attempt and its admission-failure evidence remain immutable.
-
-Installation adds one new protocol file, `protocol-gh200-admission-retry-v1.json`, to the existing verified `code-v1` directory using exclusive hard-link publication. It does not replace any installed file or upload tensors. Before validation or dispatch, the operator rehashes all 12 originally installed manifest members, verifies the new protocol hash and one-field diff, verifies the original lock path/device/inode and obtains the lock nonblocking, rejects any prior audit driver, queue monitor, or completion verifier, requires the only GPU compute owner to be protected PID 25085, and requires at least the original 50 GiB of free GPU memory.
-
-There is no polling or busy retry. A failed admission stops the invocation. The queue and runtime bounds remain 14,400 and 7,200 seconds, allocator and process ceilings remain unchanged, and all nonqualification flags remain false. Root owns any later install, validation, or run action; this preparation performs no network or GPU action.

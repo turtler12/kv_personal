@@ -1,7 +1,0 @@
-{
-  "status": "stopped_for_numerical_diagnostic",
-  "stopped_pid": 41777,
-  "unix": 1790212682.5929978,
-  "scope": "Only this local MPS benchmark process was stopped. No remote process was accessed.",
-  "reason": "Native first answer emitted 1667 consecutive token-0 predictions after ~381 tokens. Suspected MPS SDPA numerical failure at KV length 1024; to be checked by direct finite-logit replay. No comparative result is inferred from the incomplete run."
-}

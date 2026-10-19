@@ -1,1 +1,0 @@
-{"driver": {"cuda_initialized": false, "edge": "phi3_to_granite", "validated": true}, "installed": {"files": 12, "manifest_sha256": "913c34d19dda741b243b30462e0ec88ee56cfbebfa2377d5bd924c3d7bbbe273", "verified": true}, "worker": "h100"}

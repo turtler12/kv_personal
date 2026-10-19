@@ -1,5 +1,0 @@
-# Large reproducible artifacts remain on the H100 host and are covered by SHA256SUMS.
-*.pt
-*.safetensors
-captures/
-source-cache/

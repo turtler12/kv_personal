@@ -1,14 +1,0 @@
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.03s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.33it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.26it/s]
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.02it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:02<00:02,  1.07s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:03<00:01,  1.05s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.33it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.17it/s]
-Traceback (most recent call last):
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/pilot_driver.py", line 1013, in <module>
-    main()
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/pilot_driver.py", line 939, in main
-    initialization = initialize_and_scratch(
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/pilot_driver.py", line 511, in initialize_and_scratch
-    adapter, report = _initialize(pairs, declarations, payload, torch)
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/pilot_driver.py", line 379, in _initialize
-    return fresh.init_from_paired_captures(
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/code-v1/fresh_adapter_init.py", line 264, in init_from_paired_captures
-    raise FreshAdapterInitError("ridge initialization report changed")
-fresh_adapter_init.FreshAdapterInitError: ridge initialization report changed

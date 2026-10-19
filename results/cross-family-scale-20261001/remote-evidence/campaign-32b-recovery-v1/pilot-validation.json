@@ -1,7 +1,0 @@
-{
-  "training_updates": 8,
-  "last_step": 8,
-  "completed_1024_updates": 4,
-  "last_1024_case": "train-202610120-0001-t1024",
-  "last_1024_gradient_norm": 0.00016938053886406124
-}

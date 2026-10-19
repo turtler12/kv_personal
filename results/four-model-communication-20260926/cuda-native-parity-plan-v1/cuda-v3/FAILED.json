@@ -1,7 +1,0 @@
-{
-  "error": "CUDA live tensor allocation did not drain to zero",
-  "error_type": "DiagnosticError",
-  "promotion_allowed": false,
-  "quality_certified": false,
-  "schema": "cuda-native-parity-failed/v2"
-}

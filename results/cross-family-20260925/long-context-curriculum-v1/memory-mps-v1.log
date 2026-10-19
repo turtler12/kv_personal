@@ -1,34 +1,0 @@
-`torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.13it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.01it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  1.51it/s]
-{"event": "checkpoint_loaded", "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt", "step": 512, "time": 1790652942.9510589}
-{"done": 1, "event": "capture", "source_tokens": 139, "target_tokens": 94, "time": 1790652946.564291, "total": 1}
-{"ce": 0.0013897024327889085, "document_index": 0, "event": "train", "grad_norm": 1.1859102249145508, "loss": 0.0044371080584824085, "mse": 0.06094811111688614, "queries": 8, "step": 1, "time": 1790652948.334307}
-{"answers": {"mapped": "yellow"}, "done": 1, "event": "evaluation", "label": "dev-step-00001", "time": 1790652949.7470121, "total": 1}
-{"event": "summary", "label": "dev-step-00001", "metrics": {"mapped": {"accuracy": 1, "correct": 1, "count": 1, "counterfactual_accuracy": 0, "mean_gold_first_token_nll": 7.152555099310121e-07, "median_total_ms": 483.0069160088897, "median_ttft_ms": 348.74158300226554, "termination_rate": 1}}, "time": 1790652949.747812}
-`torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:00,  2.37it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:00<00:00,  2.39it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00,  3.49it/s]
-{"event": "checkpoint_loaded", "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt", "step": 512, "time": 1790652969.797784}
-{"done": 1, "event": "capture", "source_tokens": 392, "target_tokens": 259, "time": 1790652972.451426, "total": 1}
-{"ce": 0.00021669499983545393, "document_index": 0, "event": "train", "grad_norm": 0.11262549459934235, "loss": 0.06202862039208412, "mse": 1.2362384796142578, "queries": 8, "step": 1, "time": 1790652974.6338649}
-{"answers": {"mapped": "yellow"}, "done": 1, "event": "evaluation", "label": "dev-step-00001", "time": 1790652976.829579, "total": 1}
-{"event": "summary", "label": "dev-step-00001", "metrics": {"mapped": {"accuracy": 1, "correct": 1, "count": 1, "counterfactual_accuracy": 0, "mean_gold_first_token_nll": 4.768370445162873e-07, "median_total_ms": 961.8449170375243, "median_ttft_ms": 837.6547920051962, "termination_rate": 1}}, "time": 1790652976.830024}
-`torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:00,  2.86it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:00<00:00,  2.83it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00,  4.19it/s]
-{"event": "checkpoint_loaded", "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt", "step": 512, "time": 1790652992.863561}
-{"done": 1, "event": "capture", "source_tokens": 776, "target_tokens": 515, "time": 1790652995.180779, "total": 1}
-{"ce": 1.1123971939086914, "document_index": 0, "event": "train", "grad_norm": 65.85140228271484, "loss": 1.193480134010315, "mse": 1.6216588020324707, "queries": 8, "step": 1, "time": 1790652998.0331059}
-{"answers": {"mapped": "yellow"}, "done": 1, "event": "evaluation", "label": "dev-step-00001", "time": 1790653000.235054, "total": 1}
-{"event": "summary", "label": "dev-step-00001", "metrics": {"mapped": {"accuracy": 1, "correct": 1, "count": 1, "counterfactual_accuracy": 0, "mean_gold_first_token_nll": 0.004756089765578508, "median_total_ms": 1213.9438330195844, "median_ttft_ms": 1041.3362919935025, "termination_rate": 1}}, "time": 1790653000.2355661}
-`torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:00,  2.86it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:00<00:00,  2.83it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00,  4.20it/s]
-{"event": "checkpoint_loaded", "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt", "step": 512, "time": 1790653017.496293}
-{"done": 1, "event": "capture", "source_tokens": 1544, "target_tokens": 1027, "time": 1790653022.214367, "total": 1}
-Traceback (most recent call last):
-  File "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory_probe.py", line 575, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory_probe.py", line 570, in main
-    orchestrate(args.protocol, protocol, cases, args.output)
-  File "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/memory_probe.py", line 535, in orchestrate
-    raise RuntimeError(f"bucket {bucket} child failed with exit code {code}")
-RuntimeError: bucket 1024 child failed with exit code 1

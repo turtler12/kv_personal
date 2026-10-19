@@ -1,9 +1,0 @@
-{
-  "schema": "counterfactual-logit-run-failed/v1",
-  "plan_sha256": "43fe799c23cb842493db1ece6e7583287ade4a97bd4dfaf77031e159c7154341",
-  "quality_certified": false,
-  "promotion_allowed": false,
-  "error_type": "CudaDriverError",
-  "error": "source stage exited 1; see /home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v3/stage-source.log",
-  "failed_unix": 1790640388.5782483
-}

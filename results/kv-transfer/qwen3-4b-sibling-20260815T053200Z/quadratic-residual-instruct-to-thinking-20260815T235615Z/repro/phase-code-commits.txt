@@ -1,2 +1,0 @@
-Pilot executable: aa634eb69823c2dbd3f42254992a88759b539e9a
-Final executable: 1b6e1d91b4e6386fe951cc912619463c31deedeb

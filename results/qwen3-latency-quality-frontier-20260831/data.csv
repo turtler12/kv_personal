@@ -1,7 +1,0 @@
-model,total_parameters_b,active_parameters_b,architecture,gpu_count,mmlu_pro,official_speed_tokens_s,total_tokens,derived_latency_s,dense_fit
-Qwen3-0.6B,0.6,0.6,Dense,1,24.74,414.17,2049,4.947244,true
-Qwen3-1.7B,1.7,1.7,Dense,1,36.76,227.80,2049,8.994732,true
-Qwen3-4B,4,4,Dense,1,50.58,133.13,2049,15.390971,true
-Qwen3-8B,8,8,Dense,1,56.73,81.73,2049,25.070354,true
-Qwen3-32B,32,32,Dense,1,65.54,20.72,2049,98.889961,true
-Qwen3-235B-A22B,235,22,MoE,8,68.18,74.50,2049,27.503356,false

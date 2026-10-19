@@ -1,8 +1,0 @@
-{
-  "reason": "Sustained swapping (~0.9GB swap-in and ~0.9GB swap-out in 3 seconds) during online training; restart with per-step Metal allocator trimming and a GPU memory ceiling.",
-  "pid": 7791,
-  "last_logged_step": 9,
-  "timestamp": 1790418788.121984,
-  "quality_certified": false,
-  "scientific_hypothesis_result": "not evaluated; execution environment restart"
-}

@@ -1,8 +1,0 @@
-{
-  "done_file_present": false,
-  "error": "RuntimeError('resource admission failed: disk=42033573888/33674481669, memory=35%')",
-  "exit_file_present": false,
-  "phase": "operation",
-  "terminal_state": "failed",
-  "traceback": "Traceback (most recent call last):\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 318, in execute_stage\n    result = operation()\n             ^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 371, in <lambda>\n    return execute_stage(args.output, lambda: evaluation(protocol, validated, args.output))\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 287, in evaluation\n    admit(\"after-model-load\")\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 283, in admit\n    append_json(output / \"resource-admissions.jsonl\", admission(protocol, output, label))\n                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-diversity-v1/mechanism-diagnostic-v1/run.py\", line 220, in admission\n    raise RuntimeError(f\"resource admission failed: disk={free}/{required}, memory={percent}%\")\nRuntimeError: resource admission failed: disk=42033573888/33674481669, memory=35%\n"
-}

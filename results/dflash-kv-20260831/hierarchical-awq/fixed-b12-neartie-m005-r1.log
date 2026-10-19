@@ -1,48 +1,0 @@
-W0901 00:36:02.011000 690227 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
-W0901 00:36:02.034000 690227 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
-Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 11684.93it/s]
-[transformers] `torch.bfloat16` is not supported for AWQ CUDA/XPU kernels yet. Casting to `torch.float16`.
-
-WARN  Python GIL is enabled: Multi-gpu quant acceleration for MoE models is sub-optimal and multi-core accelerated cpu packing is also disabled. We recommend Python >= 3.13.3t with Pytorch > 2.8 for mult-gpu quantization and multi-cpu packing with env `PYTHON_GIL=0`.
-INFO  ENV: Auto setting PYTORCH_ALLOC_CONF='expandable_segments:True,max_split_size_mb:256,garbage_collection_threshold:0.7' for memory saving.
-INFO  ENV: Auto setting CUDA_DEVICE_ORDER=PCI_BUS_ID for correctness.           
-fatal: not a git repository (or any of the parent directories): .git
-INFO  
-
-┌─────────────┐    ┌────────────────────────┐    ┌────────────┐    ┌─────────┐
-│ GPT-QModel  │ -> │ ▓▓▓▓▓▓▓▓▓▓▓▓ 16bit     │ -> │ ▒▒▒▒ 8bit  │ -> │ ░░ 4bit │
-└─────────────┘    └────────────────────────┘    └────────────┘    └─────────┘
-GPT-QModel   : 7.3.5
-Transformers : 5.16.1
-Torch        : 2.13.0+cu130
-Triton       : 3.7.1
-INFO  Kernel: Auto-selection: adding candidate `AwqMacheteLinear`               
-INFO  Kernel: selected -> `AwqMacheteLinear`.                                   
-Loading weights:   0%|          | 0/1603 [00:00<?, ?it/s]Loading weights:   0%|          | 2/1603 [00:00<01:23, 19.20it/s]Loading weights:   5%|▌         | 81/1603 [00:00<00:03, 450.30it/s]Loading weights:  10%|▉         | 160/1603 [00:00<00:02, 583.90it/s]Loading weights:  15%|█▍        | 235/1603 [00:00<00:02, 631.21it/s]Loading weights:  19%|█▉        | 309/1603 [00:00<00:01, 651.13it/s]Loading weights:  24%|██▍       | 382/1603 [00:00<00:01, 676.78it/s]Loading weights:  28%|██▊       | 456/1603 [00:00<00:01, 678.77it/s]Loading weights:  33%|███▎      | 532/1603 [00:00<00:01, 671.52it/s]Loading weights:  38%|███▊      | 609/1603 [00:00<00:01, 688.12it/s]Loading weights:  42%|████▏     | 681/1603 [00:01<00:01, 685.78it/s]Loading weights:  47%|████▋     | 756/1603 [00:01<00:01, 692.23it/s]Loading weights:  52%|█████▏    | 834/1603 [00:01<00:01, 707.28it/s]Loading weights:  57%|█████▋    | 909/1603 [00:01<00:00, 707.29it/s]Loading weights:  61%|██████▏   | 985/1603 [00:01<00:00, 712.01it/s]Loading weights:  66%|██████▌   | 1059/1603 [00:01<00:00, 708.69it/s]Loading weights:  71%|███████   | 1131/1603 [00:01<00:00, 698.86it/s]Loading weights:  75%|███████▌  | 1209/1603 [00:01<00:00, 710.35it/s]Loading weights:  80%|████████  | 1284/1603 [00:01<00:00, 710.53it/s]Loading weights:  85%|████████▍ | 1360/1603 [00:02<00:00, 714.07it/s]Loading weights:  90%|████████▉ | 1435/1603 [00:02<00:00, 712.17it/s]Loading weights:  94%|█████████▍| 1509/1603 [00:02<00:00, 707.71it/s]Loading weights:  99%|█████████▉| 1584/1603 [00:02<00:00, 706.45it/s]Loading weights: 100%|██████████| 1603/1603 [00:02<00:00, 683.69it/s]
-INFO  gc.collect() reclaimed 0 objects in 0.180s                                
-Loading weights:   0%|          | 0/58 [00:00<?, ?it/s]Loading weights: 100%|██████████| 58/58 [00:00<00:00, 11802.33it/s]
-[transformers] Calling `crop` with a positive value is deprecated and will be removed in version 5.18. Please use a negative integer to remove that number of tokens from the cache instead.
-{
-  "all_exact_native_32b": true,
-  "hierarchical_decode_elapsed_ms": {
-    "max": 4532.869701972231,
-    "mean": 2899.113266495988,
-    "median": 2816.936847520992,
-    "min": 1429.7096689697355
-  },
-  "hierarchical_total_elapsed_ms": {
-    "max": 4907.9408349934965,
-    "mean": 3075.6581002497114,
-    "median": 2927.754226489924,
-    "min": 1539.1831130255014
-  },
-  "mean_dflash_acceptance_rate": 0.22035268973769787,
-  "native_total_elapsed_ms": {
-    "max": 3470.1604220317677,
-    "mean": 3256.668649992207,
-    "median": 3188.657180464361,
-    "min": 3179.199817008339
-  },
-  "total_correction_replays": 3
-}
-wrote results/dflash-kv-20260831/hierarchical-awq/fixed-b12-neartie-m005-r1.json

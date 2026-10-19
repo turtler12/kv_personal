@@ -1,7 +1,0 @@
-2026-10-02T03:15:35Z
-0, GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 40435 MiB
-1, GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 62599 MiB
-GPU-159d274b-cc96-19b1-783a-9d5685f24c76, 68068, 40636 MiB
-GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e, 68068, 18472 MiB
-    PID    PPID     ELAPSED COMMAND
-  68068       1 23-08:51:17 /home/ubuntu/ultravox-live-venv/bin/python /home/ubuntu/ultravox_campaign/serve_live_comparison.py --port 8000 --local-files-only

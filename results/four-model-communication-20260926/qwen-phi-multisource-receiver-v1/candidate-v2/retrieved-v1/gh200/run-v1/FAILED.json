@@ -1,9 +1,0 @@
-{
-  "error": "'selected'",
-  "promotion_allowed": false,
-  "qualification_allowed": false,
-  "quality_certified": false,
-  "route_qualified": false,
-  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1/code-v1/pilot_driver.py\", line 1220, in main\n    run_recipient(protocol, payload, manifest, captures, output, torch, transformers, monitor)\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1/code-v1/pilot_driver.py\", line 1121, in run_recipient\n    write_failure_preserving(root / \"stage-error.json\", primary, formatted)\n  File \"/home/ubuntu/model-mesh-20260926/qwen-phi-multisource-receiver-v1/code-v1/pilot_driver.py\", line 298, in write_failure_preserving\n    raise detached\nKeyError: 'selected'\n",
-  "winner_selected": false
-}

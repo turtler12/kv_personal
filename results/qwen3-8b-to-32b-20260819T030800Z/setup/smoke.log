@@ -1,26 +1,0 @@
-Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.57it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.61it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.61it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.76it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.31it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  1.96it/s]
-Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.67it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:08,  1.67it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:08,  1.68it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.68it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:02<00:07,  1.69it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.70it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:04<00:05,  1.70it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.70it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.70it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:04,  1.71it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.72it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:07<00:02,  1.71it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.71it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:08<00:01,  1.71it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.71it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.71it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.83it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.73it/s]
-{"errors": [], "metrics": {"compatibility_reasons": [], "compatibility_waivers": [], "k1_solve_seconds": 0.0846848119981587, "projected_pilot_hours": 0.14701609798357823, "shard_write": {"elapsed_seconds": 0.02067822898970917, "path": "/home/ubuntu/kv-runs/qwen3-8b-to-32b-20260819T030800Z/ridge/smoke/source-prefix.safetensors", "size_bytes": 18882032, "write_mib_per_second": 870.8341980796588}, "smoke_vram_limit_gib": 75.21989135742187, "source": {"cache_shape": [1, 8, 128, 128], "elapsed_seconds": 0.5455671340168919, "model_id": "Qwen/Qwen3-8B", "peak_vram_gib": 15.346479892730713, "tokens_per_second": 1876.945908490695}, "target": {"cache_shape": [1, 8, 128, 128], "elapsed_seconds": 0.5737413440074306, "model_id": "Qwen/Qwen3-32B", "peak_vram_gib": 61.126232624053955, "tokens_per_second": 1784.7763817186897}}, "passed": true, "stage": "smoke"}
-	Command being timed: "/home/ubuntu/kv_cache/research/kv-transfer/.venv/bin/python -m research.real_kv_transfer.cli --config /home/ubuntu/kv_cache/configs/kv-transfer/qwen3-8b-to-32b.yaml --run-dir /home/ubuntu/kv-runs/qwen3-8b-to-32b-20260819T030800Z/ridge --json smoke"
-	User time (seconds): 68.36
-	System time (seconds): 16.93
-	Percent of CPU this job got: 113%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:15.33
-	Average shared text size (kbytes): 0
-	Average unshared data size (kbytes): 0
-	Average stack size (kbytes): 0
-	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 5453728
-	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 1838181
-	Voluntary context switches: 579
-	Involuntary context switches: 335
-	Swaps: 0
-	File system inputs: 0
-	File system outputs: 36944
-	Socket messages sent: 0
-	Socket messages received: 0
-	Signals delivered: 0
-	Page size (bytes): 4096
-	Exit status: 0

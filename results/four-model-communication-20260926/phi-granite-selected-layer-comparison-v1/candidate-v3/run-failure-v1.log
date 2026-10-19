@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1/code-v1/pilot_driver.py", line 1105, in <module>
-    raise SystemExit(main())
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1/code-v1/pilot_driver.py", line 1040, in main
-    admission = guard.resources(protocol, admission=True)
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-selected-layer-comparison-v1/code-v1/resource_guard.py", line 169, in resources
-    raise ValueError('GPU admission free-memory gate failed')
-ValueError: GPU admission free-memory gate failed

@@ -1,9 +1,0 @@
-{
-  "promotion_allowed": false,
-  "protocol_sha256": "bf9fe275783574f349df6609efcb79e1298ea9981d6780b736ba4919c8d8e428",
-  "quality_certified": false,
-  "schema": "natural-scale-pilot-result/v1",
-  "source_captures": 2112,
-  "updates": 2048,
-  "validation_cases_per_endpoint": 64
-}

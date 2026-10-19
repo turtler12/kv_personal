@@ -1,5 +1,0 @@
-{
-  "error": "ValueError('final cases contain repeated fact identities')",
-  "time": 1790910816.0901444,
-  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/cross-family-speed-20261002/src-v1/research/router/research/real_kv_transfer/cross_family_speed_experiments.py\", line 852, in main\n    validate_disjoint_final_cases(final_all, protocol)\n  File \"/home/ubuntu/cross-family-speed-20261002/src-v1/research/router/research/real_kv_transfer/cross_family_speed_experiments.py\", line 220, in validate_disjoint_final_cases\n    raise ValueError(\"final cases contain repeated fact identities\")\nValueError: final cases contain repeated fact identities\n"
-}

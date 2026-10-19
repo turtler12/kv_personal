@@ -1,7 +1,0 @@
-{
-  "unix": 1790925258.85181,
-  "failure": "Missing local sibling original-physical-closure-v1.json",
-  "remote_verification_started": false,
-  "fix": "Copy byte-identical pinned original accepted receipt from parent; no verifier/protocol change.",
-  "original_receipt_sha256": "4be79a02884363c0fc5491b661415e67bed37073a639ee2c98362ae5490dbe6d"
-}

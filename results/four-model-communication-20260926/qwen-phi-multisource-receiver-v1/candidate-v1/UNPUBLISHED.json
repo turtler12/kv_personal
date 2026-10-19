@@ -1,5 +1,0 @@
-{
-  "reason": "CPU-preflight candidate predates completed comparator and explicit frozen reference endpoint manifest binding. Never uploaded or run.",
-  "gpu_started": false,
-  "uploaded": false
-}

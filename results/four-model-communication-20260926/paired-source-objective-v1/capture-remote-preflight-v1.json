@@ -1,9 +1,0 @@
-{
-  "schema": "paired-capture-remote-preflight/v1",
-  "protocol_sha256": "101039a777ca5a89fdac8fd950d180a8a240e90d9bbcc5cb51f315adb52c11b6",
-  "base_validated": true,
-  "torch_imported": false,
-  "gpu_started": false,
-  "exit_code": 0,
-  "host": "ubuntu@192.222.58.253"
-}

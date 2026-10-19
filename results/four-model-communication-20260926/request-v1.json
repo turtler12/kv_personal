@@ -1,5 +1,0 @@
-{
-  "instruction": "Use only the archive description. Answer with exactly one lowercase color name.",
-  "document": "The archive entry named K29E257D900 carries the peach seal. The archive entry named KE9B9C4CC01 carries the olive seal. The archive entry named KE21C6BD202 carries the coral seal. The archive entry named KE67A60F303 carries the ivory seal. The archive entry named K45D3991904 carries the amber seal. The archive entry named K70E1207305 carries the azure seal. The archive entry named K16CA712E06 carries the lilac seal. The archive entry named K9876294707 carries the umber seal.",
-  "question": "What is the color of the seal carried by archive entry K29E257D900? Reply with only the single lowercase value, without explanation."
-}

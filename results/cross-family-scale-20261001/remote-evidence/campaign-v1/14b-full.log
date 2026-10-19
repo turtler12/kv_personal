@@ -1,16 +1,0 @@
-{"time": 1790904514.7827506, "stage": "prepare_data"}
-{"time": 1790904542.5754237, "stage": "load_models", "target_device_map": {"": "cuda:1"}}
-`torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.19it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.22it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:02<00:00,  1.26it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  1.81it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:02<00:00,  1.54it/s]
-Loading checkpoint shards:   0%|          | 0/8 [00:00<?, ?it/s]Loading checkpoint shards:  12%|█▎        | 1/8 [00:00<00:04,  1.62it/s]Loading checkpoint shards:  25%|██▌       | 2/8 [00:01<00:03,  1.62it/s]Loading checkpoint shards:  38%|███▊      | 3/8 [00:01<00:03,  1.62it/s]Loading checkpoint shards:  50%|█████     | 4/8 [00:02<00:02,  1.63it/s]Loading checkpoint shards:  62%|██████▎   | 5/8 [00:04<00:03,  1.25s/it]Loading checkpoint shards:  75%|███████▌  | 6/8 [00:05<00:02,  1.15s/it]Loading checkpoint shards:  88%|████████▊ | 7/8 [00:06<00:00,  1.02it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:06<00:00,  1.30it/s]Loading checkpoint shards: 100%|██████████| 8/8 [00:06<00:00,  1.19it/s]
-{"time": 1790904553.1322796, "stage": "native_preflight"}
-Traceback (most recent call last):
-  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
-    return _run_code(code, main_globals, None,
-  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
-    exec(code, run_globals)
-  File "/home/ubuntu/cross-family-scale-20261001/src-v3/research/router/research/real_kv_transfer/cross_family_scale.py", line 327, in <module>
-    main()
-  File "/home/ubuntu/cross-family-scale-20261001/src-v3/research/router/research/real_kv_transfer/cross_family_scale.py", line 239, in main
-    raise AssertionError('native/split-native preflight mismatch')
-AssertionError: native/split-native preflight mismatch

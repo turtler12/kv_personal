@@ -1,1 +1,0 @@
-**Figure. TrustAI's cache transfer vs KL.** Quality is shown as mean 32-step trajectory KL divergence on an untouched 20-window confirmation set, so lower is better. Ridge regression scores 0.0408, TrustAI ridge plus adapter prefilling scores 0.0361, and exact large-model prefill scores 0.

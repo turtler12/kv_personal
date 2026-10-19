@@ -1,4 +1,0 @@
-{
-  "error": "RuntimeError('MPS backend out of memory (MPS allocated: 18.61 GiB, other allocations: 5.25 MiB, max allowed: 18.72 GiB). Tried to allocate 981.75 MiB on private pool. Use PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 to disable upper limit for memory allocations (may cause system failure).')",
-  "time": 1790419106.684144
-}

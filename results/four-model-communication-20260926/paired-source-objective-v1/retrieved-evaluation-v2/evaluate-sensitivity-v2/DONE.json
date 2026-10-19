@@ -1,9 +1,0 @@
-{
-  "arm": "sensitivity",
-  "pid": 257075,
-  "promotion_allowed": false,
-  "protocol_sha256": "9b6b479887176f6755067df1e3f22a519eb25523b2b4ff633fc11368135ffc39",
-  "quality_certified": false,
-  "result_sha256": "5c20e8926e4fdae4ed6557a70ef45ab2bbb93edca801e3e292a104eecb8814ea",
-  "unix": 1790739538.9471526
-}

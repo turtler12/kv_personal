@@ -1,9 +1,0 @@
-{
-  "error": "binding must have exactly path, sha256, and bytes",
-  "error_type": "ValueError",
-  "finished_unix": 1790648446.5595756,
-  "pid": 245054,
-  "promotion_allowed": false,
-  "quality_certified": false,
-  "schema": "kv-hybrid-probe/v1/failed"
-}

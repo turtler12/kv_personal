@@ -1,3 +1,0 @@
-`torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:03<00:06,  3.17s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:08<00:04,  4.39s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:08<00:00,  2.44s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:08<00:00,  2.84s/it]
-{"event": "checkpoint_loaded", "path": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/mps-train-v8-lower-lr/best.pt", "step": 512, "time": 1790630704.602048}

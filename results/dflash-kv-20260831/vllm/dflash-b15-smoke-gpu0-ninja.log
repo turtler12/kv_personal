@@ -1,274 +1,0 @@
-W0831 23:46:16.927000 665446 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
-W0831 23:46:16.950000 665446 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
-INFO 08-31 23:46:18 [api_utils.py:272] non-default args: {'tokenizer': 'Qwen/Qwen3-8B', 'dtype': 'bfloat16', 'seed': 20260830, 'max_model_len': 512, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.35, 'spec_method': 'dflash', 'spec_model': 'z-lab/Qwen3-8B-DFlash-b16', 'spec_tokens': 15, 'model': 'Qwen/Qwen3-8B'}
-INFO 08-31 23:46:19 [model.py:672] Resolved architecture: Qwen3ForCausalLM
-INFO 08-31 23:46:19 [model.py:1965] Using max model len 512
-INFO 08-31 23:46:19 [model.py:672] Resolved architecture: DFlashDraftModel
-INFO 08-31 23:46:19 [model.py:1965] Using max model len 40960
-INFO 08-31 23:46:19 [speculative.py:1220] Overriding draft model max model len from 40960 to 512
-INFO 08-31 23:46:19 [scheduler.py:242] Chunked prefill is enabled with max_num_batched_tokens=16384.
-INFO 08-31 23:46:19 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
-WARNING 08-31 23:46:21 [system_utils.py:157] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reasons: CUDA is initialized
-W0831 23:46:25.445000 665615 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
-W0831 23:46:25.467000 665615 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
-(EngineCore pid=665615) INFO 08-31 23:46:26 [core.py:122] Initializing a V1 LLM engine (v0.28.0) with config: model='Qwen/Qwen3-8B', speculative_config=SpeculativeConfig(method='dflash', model='z-lab/Qwen3-8B-DFlash-b16', num_spec_tokens=15), tokenizer='Qwen/Qwen3-8B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=512, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=20260830, served_model_name=Qwen/Qwen3-8B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [16384], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_jit_warmup=True, enable_bf16x3_router_gemm=False, moe_backend='auto', linear_backend='auto')
-(EngineCore pid=665615) INFO 08-31 23:46:27 [parallel_state.py:1638] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_7e798889e82b4e82904010d4aa8a0af6 backend=nccl
-(EngineCore pid=665615) INFO 08-31 23:46:27 [parallel_state.py:1982] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
-(EngineCore pid=665615) INFO 08-31 23:46:27 [gpu_worker.py:396] Using V2 Model Runner
-(EngineCore pid=665615) INFO 08-31 23:46:28 [model_runner.py:358] Loading model from scratch...
-(EngineCore pid=665615) INFO 08-31 23:46:28 [cuda.py:486] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
-(EngineCore pid=665615) INFO 08-31 23:46:28 [flash_attn.py:866] Using FlashAttention version 3
-(EngineCore pid=665615) INFO 08-31 23:46:29 [weight_utils.py:858] Filesystem type for checkpoints: EXT4. Checkpoint size: 15.26 GiB. Available RAM: 429.48 GiB.
-(EngineCore pid=665615) INFO 08-31 23:46:29 [weight_utils.py:881] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
-(EngineCore pid=665615) Loading safetensors checkpoint shards:   0% Completed | 0/5 [00:00<?, ?it/s]
-(EngineCore pid=665615) Loading safetensors checkpoint shards:  20% Completed | 1/5 [00:00<00:02,  1.71it/s]
-(EngineCore pid=665615) Loading safetensors checkpoint shards:  40% Completed | 2/5 [00:01<00:01,  1.54it/s]
-(EngineCore pid=665615) Loading safetensors checkpoint shards:  60% Completed | 3/5 [00:01<00:01,  1.57it/s]
-(EngineCore pid=665615) Loading safetensors checkpoint shards:  80% Completed | 4/5 [00:02<00:00,  1.71it/s]
-(EngineCore pid=665615) Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:02<00:00,  2.23it/s]
-(EngineCore pid=665615) Loading safetensors checkpoint shards: 100% Completed | 5/5 [00:02<00:00,  1.91it/s]
-(EngineCore pid=665615) 
-(EngineCore pid=665615) INFO 08-31 23:46:31 [default_loader.py:430] Loading weights took 2.63 seconds
-(EngineCore pid=665615) INFO 08-31 23:46:31 [eagle3_utils.py:28] Using Eagle3 auxiliary layers from config: (2, 10, 18, 26, 34)
-(EngineCore pid=665615) INFO 08-31 23:46:31 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
-(EngineCore pid=665615) INFO 08-31 23:46:31 [weight_utils.py:858] Filesystem type for checkpoints: EXT4. Checkpoint size: 1.95 GiB. Available RAM: 429.50 GiB.
-(EngineCore pid=665615) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
-(EngineCore pid=665615) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 839.87it/s]
-(EngineCore pid=665615) 
-(EngineCore pid=665615) INFO 08-31 23:46:32 [default_loader.py:430] Loading weights took 0.33 seconds
-(EngineCore pid=665615) INFO 08-31 23:46:32 [model_runner.py:380] Model loading took 17.3 GiB memory and 4.687821 seconds
-(EngineCore pid=665615) INFO 08-31 23:46:32 [topk_topp_sampler.py:62] Using FlashInfer for top-p & top-k sampling.
-(EngineCore pid=665615) INFO 08-31 23:46:33 [caching.py:343] reconstructed serializable fn from standalone compile artifacts. num_artifacts=4 num_submods=37
-(EngineCore pid=665615) INFO 08-31 23:46:33 [decorators.py:311] Directly load AOT compilation from path /home/ubuntu/.cache/vllm/torch_compile_cache/torch_aot_compile/798c9d77e40756f1b824cca4efaa2f1717dbe6ba8b587abe9cb04687b8303900/rank_0_0/model
-(EngineCore pid=665615) INFO 08-31 23:46:33 [monitor.py:53] torch.compile took 0.58 s in total
-(EngineCore pid=665615) INFO 08-31 23:46:34 [monitor.py:81] Initial profiling/warmup run took 0.21 s
-(EngineCore pid=665615) INFO 08-31 23:46:34 [caching.py:343] reconstructed serializable fn from standalone compile artifacts. num_artifacts=3 num_submods=6
-(EngineCore pid=665615) INFO 08-31 23:46:34 [decorators.py:311] Directly load AOT compilation from path /home/ubuntu/.cache/vllm/torch_compile_cache/torch_aot_compile/4dfafb7dc85247c1b8dcbf0d8a771d72cb4c27f42248111fc2b5e07bc25aa9c6/rank_0_0/model
-(EngineCore pid=665615) INFO 08-31 23:46:34 [monitor.py:53] torch.compile took 0.09 s in total
-(EngineCore pid=665615) INFO 08-31 23:46:34 [monitor.py:81] Initial profiling/warmup run took 0.14 s
-(EngineCore pid=665615) INFO 08-31 23:46:35 [gpu_worker.py:578] Available KV cache memory: 3.65 GiB
-(EngineCore pid=665615) INFO 08-31 23:46:35 [kv_cache_utils.py:1869] GPU KV cache size: 23,344 tokens, Maximum concurrency for 512 tokens per request: 45.59x
-(EngineCore pid=665615) INFO 08-31 23:46:35 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
-(EngineCore pid=665615) INFO 08-31 23:46:35 [kernel_warmup.py:260] Using FlashInfer autotune cache file: /home/ubuntu/.cache/vllm/flashinfer_autotune_cache/0.6.16.post3/90a/1b09edbcb1c9acdd28277e775c3dbf86d19b94483359cfd9320782520c31ebf5/autotune_configs.json
-(EngineCore pid=665615) 2026-08-31 23:46:35,575 - INFO - autotuner.py:2397 - flashinfer.jit: [Autotuner]: Loaded 0 configs from /home/ubuntu/.cache/vllm/flashinfer_autotune_cache/0.6.16.post3/90a/1b09edbcb1c9acdd28277e775c3dbf86d19b94483359cfd9320782520c31ebf5/autotune_configs.json
-(EngineCore pid=665615) 2026-08-31 23:46:35,575 - INFO - autotuner.py:829 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
-(EngineCore pid=665615) 2026-08-31 23:46:35,920 - INFO - autotuner.py:852 - flashinfer.jit: [Autotuner]: Autotuning process ends
-(EngineCore pid=665615) 2026-08-31 23:46:35,924 - INFO - autotuner.py:2269 - flashinfer.jit: [Autotuner]: Saved 0 configs to /home/ubuntu/.cache/vllm/flashinfer_autotune_cache/0.6.16.post3/90a/1b09edbcb1c9acdd28277e775c3dbf86d19b94483359cfd9320782520c31ebf5/autotune_configs.json (0 new, 0 from previous config)
-(EngineCore pid=665615) Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 15.43it/s]Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 15.79it/s]Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 16.91it/s]Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 17.41it/s]Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 18.12it/s]Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:02, 18.49it/s]Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:00<00:01, 18.73it/s]Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 18.89it/s]Capturing CUDA graphs (PIECEWISE):  37%|███▋      | 19/51 [00:01<00:01, 19.70it/s]Capturing CUDA graphs (PIECEWISE):  41%|████      | 21/51 [00:01<00:01, 19.44it/s]Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 19.95it/s]Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:01<00:01, 19.99it/s]Capturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:01, 20.15it/s]Capturing CUDA graphs (PIECEWISE):  65%|██████▍   | 33/51 [00:01<00:00, 19.99it/s]Capturing CUDA graphs (PIECEWISE):  69%|██████▊   | 35/51 [00:01<00:00, 19.77it/s]Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:01<00:00, 19.38it/s]Capturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:02<00:00, 19.17it/s]Capturing CUDA graphs (PIECEWISE):  80%|████████  | 41/51 [00:02<00:00, 19.02it/s]Capturing CUDA graphs (PIECEWISE):  84%|████████▍ | 43/51 [00:02<00:00, 18.89it/s]Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:02<00:00, 18.85it/s]Capturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:02<00:00, 18.77it/s]Capturing CUDA graphs (PIECEWISE):  96%|█████████▌| 49/51 [00:02<00:00, 19.11it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 19.07it/s]
-(EngineCore pid=665615) Capturing CUDA graphs (FULL):   0%|          | 0/32 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):  16%|█▌        | 5/32 [00:00<00:00, 43.79it/s]Capturing CUDA graphs (FULL):  31%|███▏      | 10/32 [00:00<00:00, 45.70it/s]Capturing CUDA graphs (FULL):  47%|████▋     | 15/32 [00:00<00:00, 47.13it/s]Capturing CUDA graphs (FULL):  66%|██████▌   | 21/32 [00:00<00:00, 48.54it/s]Capturing CUDA graphs (FULL):  81%|████████▏ | 26/32 [00:00<00:00, 48.71it/s]Capturing CUDA graphs (FULL):  97%|█████████▋| 31/32 [00:00<00:00, 48.07it/s]Capturing CUDA graphs (FULL): 100%|██████████| 32/32 [00:00<00:00, 47.72it/s]
-(EngineCore pid=665615) INFO 08-31 23:46:39 [speculator.py:140] Capturing model for DFlash speculator...
-(EngineCore pid=665615) Capturing dflash CUDA graphs (FULL):   0%|          | 0/32 [00:00<?, ?it/s]Capturing dflash CUDA graphs (FULL):  47%|████▋     | 15/32 [00:00<00:00, 145.25it/s]Capturing dflash CUDA graphs (FULL):  97%|█████████▋| 31/32 [00:00<00:00, 149.60it/s]Capturing dflash CUDA graphs (FULL): 100%|██████████| 32/32 [00:00<00:00, 148.63it/s]
-(EngineCore pid=665615) INFO 08-31 23:46:39 [model_runner.py:906] Graph capturing finished in 4 secs, took 1.28 GiB
-(EngineCore pid=665615) INFO 08-31 23:46:39 [gpu_worker.py:804] Free memory on device (30.87/79.18 GiB) on startup. Desired GPU memory utilization is (0.35, 27.71 GiB). Actual usage is 18.59 GiB for consumed memory (weights + non-torch), 5.47 GiB for peak activation, and 1.28 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=2389911450` (2.23 GiB) to fit into requested memory, or `--kv-cache-memory=5784342016` (5.39 GiB) to fully utilize gpu memory. Current kv cache memory in use is 3.65 GiB.
-(EngineCore pid=665615) INFO 08-31 23:46:47 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
-(EngineCore pid=665615) INFO 08-31 23:46:47 [torch_utils.py:262] Reducing Torch threads from 26 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
-(EngineCore pid=665615) INFO 08-31 23:46:47 [core.py:347] init engine (profile, create kv cache, warmup model) took 14.82 s (compilation: 0.66 s)
-(EngineCore pid=665615) INFO 08-31 23:46:48 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-INFO 08-31 23:46:48 [hf.py:551] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
-(EngineCore pid=665615) WARNING 08-31 23:46:49 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _compute_local_logits_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
-(EngineCore pid=665615) WARNING 08-31 23:46:49 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _rejection_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
-(EngineCore pid=665615) WARNING 08-31 23:46:49 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _resample_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
-{
-  "schema_version": 1,
-  "vllm_version": "0.28.0",
-  "torch_version": "2.13.0+cu130",
-  "model": "Qwen/Qwen3-8B",
-  "spec_model": "z-lab/Qwen3-8B-DFlash-b16",
-  "spec_method": "dflash",
-  "spec_tokens": 15,
-  "tensor_parallel_size": 1,
-  "enable_prefix_caching": false,
-  "kv_transfer_config": null,
-  "max_new_tokens": 32,
-  "warmups": 1,
-  "repetitions": 1,
-  "prompt_count": 1,
-  "deterministic_within_case": true,
-  "token_ids": [
-    576,
-    12884,
-    7952,
-    6303,
-    4152,
-    311,
-    264,
-    24844,
-    2598,
-    13255,
-    62969,
-    71816,
-    11,
-    1380,
-    23327,
-    92859,
-    315,
-    3100,
-    320,
-    20805,
-    438,
-    6303,
-    323,
-    79736,
-    8,
-    525,
-    36967,
-    803,
-    13444,
-    553,
-    279,
-    44512
-  ],
-  "token_id_runs": [
-    [
-      576,
-      12884,
-      7952,
-      6303,
-      4152,
-      311,
-      264,
-      24844,
-      2598,
-      13255,
-      62969,
-      71816,
-      11,
-      1380,
-      23327,
-      92859,
-      315,
-      3100,
-      320,
-      20805,
-      438,
-      6303,
-      323,
-      79736,
-      8,
-      525,
-      36967,
-      803,
-      13444,
-      553,
-      279,
-      44512
-    ]
-  ],
-  "output_text": " The sky appears blue due to a phenomenon called Rayleigh scattering, where shorter wavelengths of light (such as blue and violet) are scattered more effectively by the gases",
-  "prompt_results": [
-    {
-      "prompt_index": 0,
-      "prompt": "Explain why the sky appears blue in one concise paragraph.",
-      "deterministic_within_case": true,
-      "token_ids": [
-        576,
-        12884,
-        7952,
-        6303,
-        4152,
-        311,
-        264,
-        24844,
-        2598,
-        13255,
-        62969,
-        71816,
-        11,
-        1380,
-        23327,
-        92859,
-        315,
-        3100,
-        320,
-        20805,
-        438,
-        6303,
-        323,
-        79736,
-        8,
-        525,
-        36967,
-        803,
-        13444,
-        553,
-        279,
-        44512
-      ],
-      "token_id_runs": [
-        [
-          576,
-          12884,
-          7952,
-          6303,
-          4152,
-          311,
-          264,
-          24844,
-          2598,
-          13255,
-          62969,
-          71816,
-          11,
-          1380,
-          23327,
-          92859,
-          315,
-          3100,
-          320,
-          20805,
-          438,
-          6303,
-          323,
-          79736,
-          8,
-          525,
-          36967,
-          803,
-          13444,
-          553,
-          279,
-          44512
-        ]
-      ],
-      "output_text": " The sky appears blue due to a phenomenon called Rayleigh scattering, where shorter wavelengths of light (such as blue and violet) are scattered more effectively by the gases",
-      "request_cache_metrics": [
-        {}
-      ],
-      "ttft": {
-        "samples_ms": [
-          8.874073973856866
-        ],
-        "median_ms": 8.874073973856866,
-        "mean_ms": 8.874073973856866,
-        "p95_ms": 8.874073973856866
-      },
-      "samples_ms": [
-        117.41142196115106
-      ],
-      "median_ms": 117.41142196115106,
-      "mean_ms": 117.41142196115106,
-      "p95_ms": 117.41142196115106
-    }
-  ],
-  "engine_cache_metrics": {},
-  "ttft": {
-    "samples_ms": [
-      8.874073973856866
-    ],
-    "median_ms": 8.874073973856866,
-    "mean_ms": 8.874073973856866,
-    "p95_ms": 8.874073973856866
-  },
-  "samples_ms": [
-    117.41142196115106
-  ],
-  "median_ms": 117.41142196115106,
-  "mean_ms": 117.41142196115106,
-  "p95_ms": 117.41142196115106
-}
-INFO 08-31 23:46:49 [utils.py:615] [shutdown] Process manager: send sigterm to process EngineCore
-(EngineCore pid=665615) INFO 08-31 23:46:49 [core.py:1329] [shutdown] EngineCore: trigger received signal=SIGTERM
-(EngineCore pid=665615) INFO 08-31 23:46:49 [core.py:1465] [shutdown] EngineCore: start mode=abort timeout=0s
-(EngineCore pid=665615) INFO 08-31 23:46:49 [core.py:1496] [shutdown] EngineCore: request processing complete; starting resource teardown
-(EngineCore pid=665615) INFO 08-31 23:46:49 [core.py:1342] [shutdown] EngineCore: exiting busy loop

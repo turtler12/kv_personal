@@ -1,8 +1,0 @@
-{
-  "schema": "mesh-functional-span-done/v1",
-  "oracle_target_prefill_used": true,
-  "quality_certified": false,
-  "checkpoint_promotion_allowed": false,
-  "rows": 48,
-  "summary_sha256": "72a3ff98da2f41acb9b673b9ab9f6303048433c9b09fc881543b9f92c15d4f0d"
-}

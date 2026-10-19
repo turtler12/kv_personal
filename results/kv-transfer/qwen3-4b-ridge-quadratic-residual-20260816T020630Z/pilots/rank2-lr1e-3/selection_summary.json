@@ -1,1 +1,0 @@
-{"base_mode":"ridge","mapper_digest":"d30d77e86b3f98891a12847c230d5f59f9486794427ec97c19bf6c1061fe8eb7","mapper_path":"/home/ubuntu/kv-runs/sibling-20260815T053200Z/instruct-to-thinking/fit/mapper-k8.safetensors","rank":2,"residual_kind":"quadratic","source_device":"cuda","step":40,"target_device":"cuda","validation_kl32":0.0274658203125,"validation_top1":0.8984375}

@@ -1,9 +1,0 @@
-{
-  "schema": "mesh-functional-execution-probe-done/v1",
-  "oracle_target_prefill_used": true,
-  "quality_certified": false,
-  "checkpoint_promotion_allowed": false,
-  "execution_probe": true,
-  "heldout_evaluation_performed": false,
-  "fits_frozen_sha256": "c44dd37ac6e5c9eb7d363816e93dc1a2ab916689fa700ab670c84fe374e7b457"
-}

@@ -1,9 +1,0 @@
-started_at_utc=2026-08-17T00:27:08Z
-host=192-222-53-114
-code_commits=987c1b8,901f341,048299e
-mapper_sha256=4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b
-checkpoint_sha256=132c367c1127f15036bfa68f79e925ee485a9d6351713a7c269f47e4b25a1312
-residual_scale=0.25
-max_new_tokens=512
-completed_at_utc=2026-08-17T02:39:22Z
-completed_at_utc=2026-08-17T02:39:29Z

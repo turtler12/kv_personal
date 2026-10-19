@@ -1,3 +1,0 @@
-ed2a7a33b6c65e374c85bb33528b7eb106d45bfa3621e7c605c8b9966544e247  /home/ubuntu/kv_cache_30b_pure_mse_20260817T235700Z/research/router/research/real_kv_transfer/residual_rollout.py
-7299aea5c759c38f7d76f883ec898a29a4d0a92a5c03649a6dbca3618248ab49  /home/ubuntu/kv_cache_30b_pure_mse_20260817T235700Z/configs/kv-transfer/qwen3-30b-a3b-instruct-2507-to-thinking-2507-small.yaml
-4dc482e7d0be2d1287407436b521798983567b2ce2230aa24c5cf5a4367eb51b  /home/ubuntu/kv-runs/qwen3-30b-sibling-20260816T004950Z/ridge/fit/mapper-k1.safetensors

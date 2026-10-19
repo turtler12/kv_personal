@@ -1,3 +1,0 @@
-# Retain local learned checkpoints/captures without adding multi-GB binaries to Git.
-*.pt
-models/

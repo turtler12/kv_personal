@@ -1,21 +1,0 @@
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.03s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.34it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.27it/s]
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:01<00:03,  1.09s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:02<00:02,  1.06s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:03<00:01,  1.05s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.33it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.16it/s]
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:01<00:03,  1.01s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:02<00:02,  1.02s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:03<00:01,  1.02s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.36it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:03<00:00,  1.19it/s]
-Traceback (most recent call last):
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/code-v1/pilot_driver.py", line 1343, in <module>
-    main()
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/code-v1/pilot_driver.py", line 1281, in main
-    recipient(
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/code-v1/pilot_driver.py", line 1080, in recipient
-    checkpoints = train(
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/code-v1/pilot_driver.py", line 939, in train
-    summary = train_core.train_128(
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/code-v1/train_core.py", line 428, in train_128
-    row_sink(row)
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/code-v1/pilot_driver.py", line 937, in row_sink
-    monitor({"stage": "training", "completed": row["step"], "total": 128})
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/code-v1/pilot_driver.py", line 1252, in monitor
-    "resources": guard.resources(protocol, admission=False),
-  File "/home/ubuntu/model-mesh-20260926/phi-granite-natural-pilot-v1/retry-v2/code-v1/resource_guard.py", line 186, in resources
-    raise ValueError('native process exceeded its memory ceiling')
-ValueError: native process exceeded its memory ceiling

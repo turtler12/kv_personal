@@ -1,1 +1,0 @@
-Attempt 1 stopped after 2/100 WikiText samples because FP32 cosine roundoff was measured at 1.0000011920928955, just above the former 1e-6 tolerance; final retry uses tested 1e-5 tolerance. Retry commit promotes cosine inputs to FP32 while preserving strict validation.

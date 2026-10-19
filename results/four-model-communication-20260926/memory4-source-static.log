@@ -1,6 +1,0 @@
-$ research/kv-transfer/.venv/bin/ruff check research/router/research/real_kv_transfer/mesh_adapter.py research/router/research/real_kv_transfer/mesh_architectures.py research/router/research/real_kv_transfer/mesh_campaign.py research/tests/real_kv_transfer/test_mesh_adapter.py research/tests/real_kv_transfer/test_mesh_architectures.py research/tests/real_kv_transfer/test_mesh_campaign.py
-All checks passed!
-exit_code=0
-$ research/kv-transfer/.venv/bin/pyright research/router/research/real_kv_transfer/mesh_adapter.py research/router/research/real_kv_transfer/mesh_architectures.py research/router/research/real_kv_transfer/mesh_campaign.py research/tests/real_kv_transfer/test_mesh_adapter.py research/tests/real_kv_transfer/test_mesh_architectures.py research/tests/real_kv_transfer/test_mesh_campaign.py
-0 errors, 0 warnings, 0 informations
-exit_code=0

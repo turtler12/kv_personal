@@ -1,25 +1,0 @@
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.57it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.57it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.32it/s]
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:00<00:01,  1.64it/s]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:01<00:00,  1.62it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:01<00:00,  2.40it/s]
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/ubuntu/kv_cache_quadratic_1b6e1d91b4e6/research/router/research/real_kv_transfer/residual_rollout.py", line 1184, in <module>
-    main()
-  File "/home/ubuntu/kv_cache_quadratic_1b6e1d91b4e6/research/router/research/real_kv_transfer/residual_rollout.py", line 1179, in main
-    summary = run(parse_args(argv))
-              ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_quadratic_1b6e1d91b4e6/research/router/research/real_kv_transfer/residual_rollout.py", line 583, in run
-    provenance = mapper_provenance(args.mapper, artifact)
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_quadratic_1b6e1d91b4e6/research/router/research/real_kv_transfer/residual_rollout.py", line 308, in mapper_provenance
-    return {"mapper_path": str(path), "mapper_digest": artifact.digest()}
-                                                       ^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_quadratic_1b6e1d91b4e6/research/router/research/real_kv_transfer/mapper.py", line 121, in digest
-    _update_tensor_hash(h, head_map.weights)
-  File "/home/ubuntu/kv_cache_quadratic_1b6e1d91b4e6/research/router/research/real_kv_transfer/mapper.py", line 657, in _update_tensor_hash
-    array = _to_numpy(tensor)
-            ^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/kv_cache_quadratic_1b6e1d91b4e6/research/router/research/real_kv_transfer/mapper.py", line 665, in _to_numpy
-    return value.detach().cpu().numpy()
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-TypeError: Got unsupported ScalarType BFloat16

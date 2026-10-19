@@ -1,7 +1,0 @@
-{
-  "plan_sha256": "5e18d8fc517d51fb9a6c9dafdf30881471350c392d304f9e47668360c8521a5f",
-  "promotion_allowed": false,
-  "quality_certified": false,
-  "schema": "counterfactual-native-parity-complete/v1",
-  "score_sha256": "eea6180a3aacecd8450d03d75f31c4dbc7fe468076bf11e3f8cd1e3f98843479"
-}

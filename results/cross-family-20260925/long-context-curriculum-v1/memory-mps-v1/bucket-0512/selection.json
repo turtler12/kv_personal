@@ -1,6 +1,0 @@
-{
-  "step": 1,
-  "accuracy": 1,
-  "mean_gold_first_token_nll": 0.004756089765578508,
-  "rule": "accuracy, then lower first-token NLL; earliest exact tie"
-}

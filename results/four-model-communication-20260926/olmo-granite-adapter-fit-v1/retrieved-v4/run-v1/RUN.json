@@ -1,7 +1,0 @@
-{
-  "config_sha256": "6b7f792c2fa902d7f539c67490f8480ae6bfd111e384b91b31a93f6eab260230",
-  "pid": 427921,
-  "schema": "olmo-granite-adapter-fit-run/v1",
-  "started_unix": 1790982424.7455904,
-  "worker_id": "h100"
-}

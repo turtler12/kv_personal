@@ -1,9 +1,0 @@
-{
-  "captures": 128,
-  "gpu_used": false,
-  "manifest_sha256": "3c8887f55a7a124c295dad8bf35f905546cfeb75f90826966560abb9751bf664",
-  "receipt_sha256": "0233a906e542ddfbe0368a8d1fa27cd3a86853824520ca73a9f2e6b231117e72",
-  "reused": true,
-  "source_capture_root": "/Users/medha/Desktop/yc/kv_cache/results/cross-family-20260925/long-context-curriculum-v1/training-v1/mps-v1/capture",
-  "stage": "capture"
-}

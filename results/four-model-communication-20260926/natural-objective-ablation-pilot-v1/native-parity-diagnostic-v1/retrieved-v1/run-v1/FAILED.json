@@ -1,5 +1,0 @@
-{
-  "error": "No module named 'mesh_architectures'",
-  "quality_certified": false,
-  "traceback": "Traceback (most recent call last):\n  File \"/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/parity_probe.py\", line 478, in main\n    result = run_probe(protocol, case, output, torch, transformers)\n  File \"/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/parity_probe.py\", line 412, in run_probe\n    result = _execute_probe_body(runtime, case, output, torch)\n  File \"/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/parity_probe.py\", line 327, in _execute_probe_body\n    import transfer_runtime as runtime_api\n  File \"/home/ubuntu/model-mesh-20260926/natural-objective-ablation-pilot-v1/native-parity-diagnostic-v1/code-v1/transfer_runtime.py\", line 8, in <module>\n    import mesh_architectures  # pyright: ignore[reportMissingImports]\nModuleNotFoundError: No module named 'mesh_architectures'\n"
-}

@@ -1,8 +1,0 @@
-{
-  "observed_at": "2026-09-29T23:38:29.745005+00:00",
-  "host": "ubuntu@192.222.58.253",
-  "path": "/home/ubuntu/model-mesh-20260926/cuda-training-pilot-v1/inputs-v1.tar",
-  "bytes": 3987968000,
-  "sha256": "f9e71e350723ce1bc7b6bdc3cbe90798d46fe4687410540fb7d593c354244406",
-  "exact_archive_preserved": true
-}

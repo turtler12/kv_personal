@@ -1,8 +1,0 @@
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.86it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.53it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.40it/s]
-{"bytes": 132909240, "done": 1, "event": "capture", "model": "phi3", "time": 1790389849.476419, "total": 48}
-{"bytes": 81397944, "done": 9, "event": "capture", "model": "phi3", "time": 1790389854.088073, "total": 48}
-{"bytes": 128583864, "done": 17, "event": "capture", "model": "phi3", "time": 1790389859.875903, "total": 48}
-{"bytes": 54659256, "done": 25, "event": "capture", "model": "phi3", "time": 1790389865.965321, "total": 48}
-{"bytes": 103418040, "done": 33, "event": "capture", "model": "phi3", "time": 1790389872.735646, "total": 48}
-{"bytes": 98306232, "done": 41, "event": "capture", "model": "phi3", "time": 1790389878.9979289, "total": 48}
-{"bytes": 98306232, "done": 48, "event": "capture", "model": "phi3", "time": 1790389884.285747, "total": 48}

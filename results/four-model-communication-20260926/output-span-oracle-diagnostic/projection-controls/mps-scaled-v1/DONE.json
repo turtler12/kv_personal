@@ -1,8 +1,0 @@
-{
-  "schema": "mesh-projection-controls-done/v1",
-  "quality_certified": false,
-  "oracle_target_prefill_used": true,
-  "checkpoint_promotion_allowed": false,
-  "rows": 48,
-  "summary_sha256": "f77805dff13197c00a5d7f94c2fa068fd59ae82ee273233cd022cb2afab424c7"
-}

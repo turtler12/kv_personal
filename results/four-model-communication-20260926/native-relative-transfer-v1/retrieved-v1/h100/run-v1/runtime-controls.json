@@ -1,9 +1,0 @@
-{
-  "cuda": "12.8",
-  "deterministic": true,
-  "fp16_accumulation": false,
-  "fp16_reduced_precision_reduction": false,
-  "gpu_uuid": "GPU-884d201e-f9b6-7c1f-7dce-0fed92e25b2e",
-  "tf32": false,
-  "torch": "2.7.0"
-}

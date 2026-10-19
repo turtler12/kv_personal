@@ -1,6 +1,0 @@
-{
-  "promotion_allowed": false,
-  "quality_certified": false,
-  "result_sha256": "1563459ad9e25738a0922d89cb17fdd5c91c5926def6e41aca6696b5de77cb88",
-  "schema": "cuda-native-parity-complete/v3"
-}

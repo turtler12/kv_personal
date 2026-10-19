@@ -1,9 +1,0 @@
-{
-  "quality_certified": false,
-  "execution_passed": false,
-  "completed_steps": 4,
-  "median_step_seconds": 3.11325964552816,
-  "maximum_driver_bytes_after_cleanup": 14117126144,
-  "failure": "step 5 longest relation backward exceeded 0.75 memory fraction (18.61 GiB live, 18.72 GiB limit, 981.75 MiB request)",
-  "decision": "reduce equivalent-loss backward allocations before retesting; no full run launched"
-}

@@ -1,7 +1,0 @@
-{
-  "time": 1790972980.1086662,
-  "files_verified": 40,
-  "local_pytest": "18 passed in parent focused check; agent reported76adjacentpassed/1CUDA skip",
-  "remote_pytest": "notinstalled; no dependency changes",
-  "remote_entrypoint_and_config_import_passed": true
-}

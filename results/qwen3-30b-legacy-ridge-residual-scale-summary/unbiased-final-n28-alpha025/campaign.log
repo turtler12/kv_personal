@@ -1,5 +1,0 @@
-[2026-08-16T22:29:44Z] QUEUED waiting_for=/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/COMPLETE
-[2026-08-17T23:05:49Z] START final n=28 rank=8 step=70 alpha=0.25 resume=true
-[2026-08-17T23:13:17Z] V2_QUEUED waiting_for=/home/ubuntu/kv-runs/qwen3-30b-ridge-nn-improved-20260816T190100Z/conservative-scale-followup/COMPLETE
-[2026-08-18T00:04:50Z] V2_START final n=28 rank=8 step=70 alpha=0.25 default_resume=true
-[2026-08-18T00:19:03Z] V2_COMPLETE final n=28 rank=8 step=70 alpha=0.25

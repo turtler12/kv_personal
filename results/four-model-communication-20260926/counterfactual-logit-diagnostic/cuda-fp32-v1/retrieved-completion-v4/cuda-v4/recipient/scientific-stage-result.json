@@ -1,8 +1,0 @@
-{
-  "physical_rows": 384,
-  "promotion_allowed": false,
-  "quality_certified": false,
-  "raw_rows_sha256": "b9a1dd3c603f84dbbbd5fdd9d6817149ce6dc73ae95de4f30f849471cb34b095",
-  "score": "/home/ubuntu/model-mesh-20260926/counterfactual-cuda-fp32-v1/cuda-v4/recipient/score.json",
-  "score_sha256": "930af7d8566cd2ef1864f177dfdec3df1614f1d78bab200d6ced12b02eecd8f0"
-}

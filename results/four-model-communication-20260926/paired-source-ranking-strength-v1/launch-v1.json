@@ -1,9 +1,0 @@
-{
-  "launch": {
-    "monitor_pid": 261724,
-    "output": "/home/ubuntu/model-mesh-20260926/paired-source-ranking-strength-v1/run-v1"
-  },
-  "prelaunch_gpu_processes": "25085, 25260 MiB\n\n",
-  "protocol_sha256": "f29418b6e693fd8efd8751bcc8aac407fd5a7cdd684ff5e20eda1ac248035119",
-  "quality_certified": false
-}

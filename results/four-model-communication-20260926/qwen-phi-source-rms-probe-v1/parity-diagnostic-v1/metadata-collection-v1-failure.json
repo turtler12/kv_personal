@@ -1,7 +1,0 @@
-{
-  "error_type": "ValueError",
-  "error": "metadata transport changed",
-  "reason": "Path.read_text universally normalized carriage returns in run.log; hash check rejected it. Five JSON files had already been preserved byte-exact.",
-  "original_collector_sha256": "ff4d63408820f62a263125f5649cc6cf42a5d899995b857bd57d5ecff4241cae",
-  "recovery": "collect_parity_recovery.py transfers only missing raw run.log, checks hashes of local five JSON without retransferring, no tensor read or transfer."
-}

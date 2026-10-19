@@ -1,34 +1,0 @@
-Loading checkpoint shards:   0%|          | 0/17 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▌         | 1/17 [00:00<00:09,  1.67it/s]Loading checkpoint shards:  12%|█▏        | 2/17 [00:01<00:08,  1.68it/s]Loading checkpoint shards:  18%|█▊        | 3/17 [00:01<00:08,  1.68it/s]Loading checkpoint shards:  24%|██▎       | 4/17 [00:02<00:07,  1.69it/s]Loading checkpoint shards:  29%|██▉       | 5/17 [00:02<00:07,  1.69it/s]Loading checkpoint shards:  35%|███▌      | 6/17 [00:03<00:06,  1.69it/s]Loading checkpoint shards:  41%|████      | 7/17 [00:04<00:05,  1.69it/s]Loading checkpoint shards:  47%|████▋     | 8/17 [00:04<00:05,  1.69it/s]Loading checkpoint shards:  53%|█████▎    | 9/17 [00:05<00:04,  1.69it/s]Loading checkpoint shards:  59%|█████▉    | 10/17 [00:05<00:04,  1.69it/s]Loading checkpoint shards:  65%|██████▍   | 11/17 [00:06<00:03,  1.69it/s]Loading checkpoint shards:  71%|███████   | 12/17 [00:07<00:02,  1.69it/s]Loading checkpoint shards:  76%|███████▋  | 13/17 [00:07<00:02,  1.69it/s]Loading checkpoint shards:  82%|████████▏ | 14/17 [00:08<00:01,  1.69it/s]Loading checkpoint shards:  88%|████████▊ | 15/17 [00:08<00:01,  1.69it/s]Loading checkpoint shards:  94%|█████████▍| 16/17 [00:09<00:00,  1.69it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.81it/s]Loading checkpoint shards: 100%|██████████| 17/17 [00:09<00:00,  1.71it/s]
-Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.67it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.66it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.67it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.80it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.37it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.02it/s]
-{
-  "errors": [],
-  "metrics": {
-    "positional_encoding_path": "artifacts/qwen3-32b-to-8b-20260825T212500Z/positional_encoding.json",
-    "source": {
-      "bytes_written": 2148570736,
-      "elapsed_seconds": 13.549322063999966,
-      "host_peak_rss_gib": 5.326812744140625,
-      "host_rss_gib": 1.8459205627441406,
-      "model_id": "Qwen/Qwen3-32B",
-      "peak_vram_gib": 61.22572183609009,
-      "revision": "9216db5781bf21249d130ec9da846c4624c16137",
-      "selection_sequences": 16,
-      "train_sequences": 64,
-      "write_mib_per_second": 151.22798898916767
-    },
-    "target": {
-      "bytes_written": 604472320,
-      "elapsed_seconds": 7.351440622999974,
-      "host_peak_rss_gib": 5.658618927001953,
-      "host_rss_gib": 1.9443740844726562,
-      "model_id": "Qwen/Qwen3-8B",
-      "peak_vram_gib": 15.417648792266846,
-      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
-      "selection_sequences": 0,
-      "train_sequences": 64,
-      "write_mib_per_second": 78.41588555567418
-    }
-  },
-  "passed": true,
-  "stage": "capture"
-}

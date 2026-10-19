@@ -1,3 +1,0 @@
-deepseek-v4 Up 6 minutes
-deepseek-lmcache Up 7 minutes
-deepseek-gateway Up 7 hours

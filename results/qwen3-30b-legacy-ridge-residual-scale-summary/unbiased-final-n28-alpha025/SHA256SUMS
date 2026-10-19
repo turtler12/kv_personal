@@ -1,8 +1,0 @@
-09dc1c601de3131ffb168ea11c97a4deb9b4fb7645b6e76a9c0cbd2888e74f5c  results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/final_summary.json
-a996f26b98141085c0ecf297e7adf8ca6ba707a792bbed6f6e6bebd78316d873  results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/final_samples.json
-b50202bc6d5337bde542d63645813a9449f70b66630b5fce4edfcff7c4657840  results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/progress.json
-237b8697d996e30876da3839a9bc5223c27448cf9b26826decb8ca607ea1c767  results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/sample_manifest.json
-768d8ebff7bda2189446d1b654480aeb8a1d46cec4155aadb2a66168ed3b1a49  results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/metadata.txt
-8e46d3d74bec0faf8e483cffa02a1597302722026111de43e857bf40773a203b  results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/campaign.log
-7d10f3dedac5fe43e74835f2350b7846b30eb8a32dd9b505371412a93a33a618  results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/console-v2.log
-3abc1e939a9dd5a9cb57e93d8e64560660f185abf1dc4f41be0532795d48e1af  results/qwen3-30b-legacy-ridge-residual-scale-summary/unbiased-final-n28-alpha025/run-v2.sh

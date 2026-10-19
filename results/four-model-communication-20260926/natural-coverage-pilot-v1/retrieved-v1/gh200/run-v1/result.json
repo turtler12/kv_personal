@@ -1,9 +1,0 @@
-{
-  "promotion_allowed": false,
-  "protocol_sha256": "84e293be91a262a9c7e8ce3d32d33052f5f3cff422528ebba238ef8673641c3d",
-  "quality_certified": false,
-  "schema": "natural-coverage-pilot-result/v1",
-  "source_captures": 544,
-  "updates": 512,
-  "validation_cases_per_endpoint": 32
-}
