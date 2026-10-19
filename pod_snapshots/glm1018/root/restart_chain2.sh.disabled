@@ -1,0 +1,5 @@
+#!/bin/bash
+SID=$(ps -eo sid,args | awk '/bash \/root\/eval_chain2.sh/ && !/awk/ {print $1; exit}')
+[ -n "$SID" ] && pkill -TERM -s "$SID"
+sleep 2; setsid nohup bash /root/eval_chain2.sh > /root/logs/eval_chain2.log 2>&1 < /dev/null &
+sleep 1; echo "chain2 re-armed"

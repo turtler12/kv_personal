@@ -1,0 +1,20 @@
+# GLM pod env (8xH200, 157.157.221.195:17498). Local-first roots; /workspace only via one serialized sync writer.
+export LOT=/workspace/lambda_OT
+export KVT_ROOT=/root/kvt
+export HF_HOME=/root/hf                         # datasets + kvt-raw (copied once from $LOT/hf)
+export HF_HUB_CACHE=/root/hf-hub               # weights on LOCAL disk (717 GB receiver > 704G /dev/shm)
+export HF_DATASETS_OFFLINE=1
+export UV_PROJECT_ENVIRONMENT=/opt/kv-venv
+export UV_CACHE_DIR=/root/uv-cache
+export UV_LINK_MODE=copy
+export KVT_MAPPER_ROOT=/root/kvt/mappers
+export KVT_CACHE_ROOT=/root/kvt/cache
+export KVT_RUN_ROOT=/root/kvt/runs
+export KVT_PLOT_ROOT=/root/kvt/plots
+export KVT_RUNCONFIG_ROOT=/root/kvt/runconfigs
+export KVT_QUEUE_DIR=/root/q
+export KVT_SHARED_LOCK=$KVT_QUEUE_DIR/shared.lock
+export TOKENIZERS_PARALLELISM=false
+export PYTORCH_ALLOC_CONF=expandable_segments:True
+export PYTHONPATH=/opt/kv_cache/research
+export OMP_NUM_THREADS=16

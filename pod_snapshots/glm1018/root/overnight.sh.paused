@@ -1,0 +1,49 @@
+#!/bin/bash
+# After the core-3 mapped evals + DevEval scoring: decide (decide.py, pre-registered), then
+#  WORKS -> mapped arm on the 7 other reasoning-on evals (natives' budgets), score them, full plot;
+#  SUCKS -> nu=16 map (one knob: kv_nu 8 -> 16, sweeps/1018_glm5_sup1k_nu16.json), its core-3 evals + DevEval score, plot.
+L=/root/logs; P=/root/kvt/plots; W=/workspace/lambda_OT/kvt/glm1018/plots
+until grep -q "SCORE_DONE" $L/score_after_evals.log 2>/dev/null; do
+  grep -q "fit gave up" $L/evals_after_fit.log 2>/dev/null && { echo "fit failed; stop"; exit 1; }; sleep 120; done
+bash /root/plot_full.sh $P/1018_glm5_accuracy_full.png > $L/plot_core3.txt 2>&1
+DEC=$(python3 /root/decide.py < $L/plot_core3.txt 2>$L/decide.txt); cat $L/decide.txt; echo "DECISION $DEC $(date -u)"
+mkdir -p $W; cp $P/1018_glm5_accuracy_full.png $L/decide.txt $W/ 2>/dev/null
+source /root/kvenv-glm.sh; unset HF_HUB_OFFLINE; cd /opt/kv_cache
+export KVT_RECEIVER_GPUS=1,2,3,4,5,6,7 KVT_PREFILL_CHUNK=2048 KVT_GLM5_EFFORT=high KVT_REASON_ROOT=/root/kvt/reason
+mapped() {  # cfg bench maxnew
+  for t in 1 2 3; do
+    echo "== $2 ($1) try $t $(date -u)"
+    /opt/kv-venv5/bin/python -m kvt.reason --bench $2 --prefill glm4.7-flash --decode glm5.3 --arms --cfg $1 \
+      --examples 200 --batch 16 --retry-oob-from 4096 --max-new $3 >> $L/eval_$2.log 2>&1 && { echo "EVAL_OK $2"; return 0; }
+    echo "EVAL_FAIL $2 try $t"; sleep 30
+  done
+}
+if [ "$DEC" = WORKS ]; then
+  for b in contractnli_d50q10_think longhealth_test_think bamboo_paperqa_16k_think longbench2_28k_think math500_think bcb_think qmsum_think; do
+    [ -e /root/STOP_OVERNIGHT ] && { echo "stopped"; exit 0; }
+    mx=8192; [ $b = math500_think ] && mx=16384
+    mapped rc-0d2800dd76de $b $mx
+  done
+  echo "=== score extras $(date -u)"
+  source /root/or_env.sh   # /root/or_code, /opt/or-venv: the natives' scorers
+  export CUDA_VISIBLE_DEVICES= KVT_BCB_ROOT=/root/bcb KVT_BCB_PYTHON=/root/bcb/venv/bin/python KVT_MV_PYTHON=/root/b2/mvenv/bin/python
+  R=/root/kvt/reason; fm() { find $R/$1 -path "*glm4.7-flash-to-glm5.3*" -name "*.jsonl" ! -name "*.scores.jsonl"; }
+  nice -n 10 $PY -m kvt.gen_math500 score $(fm math500_think) --workers 24; echo "SCORED math500 rc=$?"
+  nice -n 10 $PY -m kvt.gen_bcb score $(fm bcb_think) --workers 24; echo "SCORED bcb rc=$?"
+  for f in $(fm qmsum_think); do nice -n 10 $PY tools/qmsum_score.py --bench qmsum_think judge --file $f --workers 8; done; echo "SCORED qmsum rc=$?"
+  bash /root/plot_full.sh $P/1018_glm5_accuracy_full.png > $L/plot_full.txt 2>&1; cp $P/1018_glm5_accuracy_full.png $L/plot_full.txt $W/
+  echo "OVERNIGHT_DONE works $(date -u)"
+else
+  sed -e 's#sweeps/1018_glm5_sup1k.json#sweeps/1018_glm5_sup1k_nu16.json#' -e 's#fit_glm5.log#fit_glm5_nu16.log#' /root/fit_glm5.ready.sh > /root/fit_glm5_nu16.ready.sh
+  for a in 1 2 3 4 5 6; do echo "=== nu16 fit attempt $a $(date -u)"; bash /root/fit_glm5_nu16.ready.sh && break; sleep 30; done
+  CFG16=$(grep -ao "rc-[0-9a-f]\{12\}" $L/fit_glm5_nu16.log | head -1); echo "nu16 cfg $CFG16"
+  mapped $CFG16 zebralogic 8192
+  for t in 1 2 3; do /opt/kv-venv5/bin/python -m kvt.reason --bench quality_d50q10_think --prefill glm4.7-flash --decode glm5.3 \
+      --arms --cfg $CFG16 --examples 200 --batch 16 --max-new 4096 >> $L/eval_quality_d50q10_think.log 2>&1 && break; done
+  mapped $CFG16 deveval_think 8192
+  source /root/scorer_env.sh
+  F=$(find /root/kvt/reason/deveval_think -path "*glm4.7-flash-to-glm5.3*" -name "*.jsonl" ! -name "*.scores.jsonl")
+  nice -n 10 /opt/kv-venv/bin/python -m kvt.gen_deveval score $F --workers 12 --retry-workers 6
+  bash /root/plot_full.sh $P/1018_glm5_accuracy_nu16.png $CFG16 > $L/plot_nu16.txt 2>&1; cp $P/1018_glm5_accuracy_nu16.png $L/plot_nu16.txt $W/
+  echo "OVERNIGHT_DONE nu16 $(date -u)"
+fi

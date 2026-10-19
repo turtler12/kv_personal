@@ -1,0 +1,26 @@
+#!/bin/bash
+# After the fit succeeds (FIT_DONE): the ONE map's mapped arm A->B@rc-0d2800dd76de on the first 200 items of
+# QuALITY-think, ZebraLogic, DevEval-think (same budgets as the natives: --retry-oob-from 4096 --max-new 8192;
+# absorbed decode, batch 16; canonical ctx split), then DevEval v2-clean scoring and the plot.
+CFG=rc-0d2800dd76de
+until grep -q "FIT_DONE\|FIT_GAVE_UP\|restarts stopped" /root/logs/fit_autorestart.log 2>/dev/null; do sleep 60; done
+grep -q FIT_DONE /root/logs/fit_autorestart.log || { echo "EVAL_ABORT: fit did not succeed"; exit 1; }
+echo "fit done $(date -u)"
+source /root/kvenv-glm.sh
+unset HF_HUB_OFFLINE
+cd /opt/kv_cache
+export KVT_RECEIVER_GPUS=1,2,3,4,5,6,7 KVT_PREFILL_CHUNK=2048 KVT_GLM5_EFFORT=high KVT_REASON_ROOT=/root/kvt/reason
+for b in quality_d50q10_think zebralogic deveval_think; do
+  for try in 1 2 3; do   # kvt.reason resumes per item: a crashed run re-run skips the finished rows
+    echo "=== $b try $try $(date -u)"
+    /opt/kv-venv5/bin/python -m kvt.reason --bench $b --prefill glm4.7-flash --decode glm5.3 --arms "A->B@$CFG" \
+       --examples 200 --retry-oob-from 4096 --max-new 8192 --batch 16 >> /root/logs/eval_$b.log 2>&1 && { echo "$b OK"; break; }
+    echo "$b rc=$? $(date -u)"; sleep 30
+  done
+done
+echo "=== score DevEval $(date -u)"
+source /root/scorer_env.sh
+F=$(find /root/kvt/reason/deveval_think -path "*glm4.7-flash-to-glm5.3*" -name "full-*.jsonl" ! -name "*.scores.jsonl")
+echo "files: $F"
+nice -n 10 /opt/kv-venv/bin/python -m kvt.gen_deveval score $F --workers 12 --retry-workers 6 >> /root/logs/eval_deveval_score.log 2>&1
+echo "EVAL_DONE $(date -u)"
