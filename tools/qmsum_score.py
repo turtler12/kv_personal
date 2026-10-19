@@ -206,7 +206,8 @@ def reason_root() -> Path:
 
 def keyfacts_path() -> Path:
     # qmsum_span (1015 diagnostic) = a subset of the eval items with the same queries / references: the eval's file
-    return reason_root() / ("qmsum" if BENCH == "qmsum_span" else BENCH) / KEYFACTS_NAME
+    # qmsum_think (1018: the eval's items generated with thinking) = the eval's items too
+    return reason_root() / ("qmsum" if BENCH in ("qmsum_span", "qmsum_think") else BENCH) / KEYFACTS_NAME
 
 
 def eval_items() -> list[Any]:
@@ -456,7 +457,7 @@ def cmd_summary(a: argparse.Namespace) -> int:
     return 0
 
 
-BENCHES = ("qmsum", "qmsum_task_val", "qmsum_task_train", "qmsum_span")
+BENCHES = ("qmsum", "qmsum_task_val", "qmsum_task_train", "qmsum_span", "qmsum_think")
 
 
 def set_bench(name: str) -> None:

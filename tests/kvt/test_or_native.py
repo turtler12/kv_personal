@@ -175,3 +175,29 @@ def test_only_limited_endpoints_are_throttled(monkeypatch):
         model = "glm4.7-flash" if prov == "venice/fp8" else "glm5.3"
         ON.ask("k", ON.request_body(model, "hi", max_tokens=8, sampling=R.SAMPLING, seed=1, provider=prov))
     assert waits == [("z-ai/glm-5.3", 18.0), ("z-ai/glm-5.3", 0), ("z-ai/glm-4.7-flash", 0)]
+
+
+def test_glm5_think_variants_registered():
+    """1018: qmsum_think / math500_think = the qmsum / math500 items with thinking (GLM-5.3 has no off mode)."""
+    import importlib
+
+    import kvt.reason_benches as RB
+
+    RB._register_b2()  # idempotent (registers math500 / bcb / their think variants)
+    q, m = R.REASON_BENCHES["qmsum_think"], R.REASON_BENCHES["math500_think"]
+    assert q.thinking and m.thinking and q.max_new == 4096 and m.max_new == 4096
+    assert q.load is RB._qmsum_eval and m.load is RB._math500_eval
+    assert q.extract("x") == "x" and q.extract("<think> never closed") is None
+    from kvt.gen_math500 import answer_key
+
+    item = ReasonItem(id="p", context="c", question="q", answer="\\frac{1}{2}")
+    assert answer_key("math500_think", item) == answer_key("math500", item) == "\\frac{1}{2}"
+    for mod in ("kvt.gen_math500_think", "kvt.gen_qmsum_think"):
+        assert callable(importlib.import_module(mod).arm_scores)
+    import qmsum_score as QS
+
+    QS.set_bench("qmsum_think")
+    try:
+        assert QS.keyfacts_path().parent.name == "qmsum"
+    finally:
+        QS.set_bench("qmsum")

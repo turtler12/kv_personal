@@ -873,6 +873,15 @@ register(ReasonBench(
     max_new=THINK_CODE_MAX_NEW,
     note="DevEval (the deveval items) WITH thinking; score = pass@1 of the code after </think> (kvt/gen_deveval.py)",
 ))
+# 1018 GLM-5 pair (GLM-5.3 has no thinking-off mode): QMSum WITH thinking -- the qmsum items / prompts / key facts, the
+# thinking benches' budget (first pass 4096; runs --retry-oob-from 4096 --max-new 8192); the judge reads the reply
+# after </think> (tools/qmsum_score.py --bench qmsum_think; a generation that never closes thinking has no answer).
+register(ReasonBench(
+    name="qmsum_think", load=_qmsum_eval, extract=_post_think_reply, check=lambda pred, it: pred is not None,
+    max_new=THINK_CODE_MAX_NEW,
+    note="QMSum (the qmsum items) WITH thinking; score = key-fact recall of the reply after </think> "
+         "(tools/qmsum_score.py --bench qmsum_think; the eval's frozen key facts)",
+))
 
 
 # 1015 fine-tune vs transfer (kvt/sft_small.py): DevEval repo-grouped CV folds over the task train + val pool (held-out
@@ -943,6 +952,13 @@ def _register_b2() -> None:
         max_new=THINK_CODE_MAX_NEW,
         note="BigCodeBench (the bcb items) WITH thinking; score = the unit tests on the reply after </think> "
              "(python -m kvt.gen_bcb score)"))
+    # 1018 GLM-5 pair (GLM-5.3 has no thinking-off mode): MATH-500 WITH thinking -- the math500 items / prompt, its
+    # protocol budgets (first pass 4096, retry --max-new 16384); scored by math_verify on the reply after </think>
+    register(ReasonBench(
+        name="math500_think", load=_math500_eval, extract=_post_think_reply, check=lambda pred, it: pred is not None,
+        max_new=MATH_MAX_NEW,
+        note="MATH-500 (the math500 items) WITH thinking; score = math_verify of the last box after </think> "
+             "(python -m kvt.gen_math500 score)"))
 
 
 _register_b2()

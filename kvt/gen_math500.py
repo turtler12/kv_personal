@@ -272,7 +272,7 @@ def build_task_file(force: bool = False) -> Path:
 
 def answer_key(bench: str, item: Any) -> str | None:
     """The key an answer is checked against: the eval's ``answer``; a task item's = the last box of its gold solution."""
-    return str(item.answer) if bench == "math500" else last_boxed(str(item.answer))
+    return str(item.answer) if bench in ("math500", "math500_think") else last_boxed(str(item.answer))
 
 
 @lru_cache(maxsize=None)
