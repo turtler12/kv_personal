@@ -1,0 +1,34 @@
+{
+ "prefill": "q25-14B",
+ "decode": "q25-72B",
+ "method": "ridge_distill",
+ "k": 2,
+ "run_hash": "a8f1502cbf38",
+ "mapper": "/home/ubuntu/kvt/mappers/q25-14B-to-q25-72B/mapper-k2-l0.01-s16-std0-2757de4fa3c3-ridge_distill.safetensors",
+ "yarn": "factor=4",
+ "shard": "q25-72B=cuda:0,1,2,3,4,5",
+ "cont": 128,
+ "docs": 4,
+ "lengths": {
+  "98304": {
+   "kl_mean": 0.3073996677994728,
+   "kl_median": 0.3180687129497528,
+   "kl_per_doc": [
+    0.3502345085144043,
+    0.3609042167663574,
+    0.2325570285320282,
+    0.2859029173851013
+   ],
+   "needle_acc": 0.41666666666666663,
+   "needle_per_doc": [
+    0.3333333333333333,
+    1.0,
+    0.0,
+    0.3333333333333333
+   ],
+   "ttft_native_ms_p50": 60812.2700387612,
+   "ttft_transfer_ms_p50": 21335.65543126315,
+   "speedup": 2.850264911461447
+  }
+ }
+}

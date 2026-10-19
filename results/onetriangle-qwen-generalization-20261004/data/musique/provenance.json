@@ -1,0 +1,184 @@
+{
+  "archive_test_handling": {
+    "archive_downloaded": true,
+    "contains_sealed_test_bytes": true,
+    "sealed_members": [
+      {
+        "compressed_bytes": 239614,
+        "member": "data/dev_test_singlehop_questions_v1.0.json",
+        "opened_or_extracted": false,
+        "uncompressed_bytes": 915921
+      },
+      {
+        "compressed_bytes": 8265905,
+        "member": "data/musique_ans_v1.0_test.jsonl",
+        "opened_or_extracted": false,
+        "uncompressed_bytes": 28366572
+      },
+      {
+        "compressed_bytes": 19711560,
+        "member": "data/musique_full_v1.0_test.jsonl",
+        "opened_or_extracted": false,
+        "uncompressed_bytes": 55558292
+      }
+    ],
+    "statement": "The official archive packages test members. Test member metadata was listed from the ZIP central directory only; no test member was opened, decompressed, extracted, parsed, or used."
+  },
+  "extracted_data": {
+    "dev": {
+      "official_member": "data/musique_ans_v1.0_dev.jsonl",
+      "path": "musique_ans_v1.0_dev.jsonl"
+    },
+    "not_extracted_or_parsed": [
+      "musique_ans_v1.0_test.jsonl",
+      "all other test members"
+    ],
+    "train": {
+      "official_member": "data/musique_ans_v1.0_train.jsonl",
+      "path": "musique_ans_v1.0_train.jsonl"
+    }
+  },
+  "files": {
+    "musique_ans_v1.0_dev.jsonl": {
+      "bytes": 30439728,
+      "sha256": "15fa63794d18a94ce12411aca6e2327e65b6e83b0b1490efab3f1962e48abf3b"
+    },
+    "musique_ans_v1.0_train.jsonl": {
+      "bytes": 241046755,
+      "sha256": "83a75b1e11e4e9bb8f8308e72ac40ca617ae4431b3a0d955b61cab259248490a"
+    },
+    "musique_v1.0.zip": {
+      "bytes": 272049578,
+      "sha256": "98f839bf2fd5319f5c688aed77901a6d5c30b3b9f9f691ab9a8ecafb045ee0cd"
+    },
+    "official_scorer/evaluate_v1.0.py": {
+      "bytes": 4606,
+      "sha256": "f5fe66ae61dbea5172cba9d428d9924a5811f3457edc945fc1d81369c30e74b7"
+    },
+    "official_scorer/metrics/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "official_scorer/metrics/answer.py": {
+      "bytes": 2837,
+      "sha256": "10368f619b4d5ef5d83748c05a96c0afd332a14ab5c010740c98d58dfaefe974"
+    },
+    "official_scorer/metrics/group.py": {
+      "bytes": 1152,
+      "sha256": "b7bff5d19b426a353e50ad07db125fdb6fdd2660a229e1b11752b63e4ebd9087"
+    },
+    "official_scorer/metrics/group_answer_sufficiency.py": {
+      "bytes": 2320,
+      "sha256": "6fd72646055b736cfae474eba58f7d4823ee8f539c0746bb87dd5c8208d7abcc"
+    },
+    "official_scorer/metrics/group_support_sufficiency.py": {
+      "bytes": 2546,
+      "sha256": "ab6f9aa92243190b891d28a1787781029bd808616e347cbf325526bffcc10820"
+    },
+    "official_scorer/metrics/metric.py": {
+      "bytes": 628,
+      "sha256": "c858d1bfda2f0b005065e87a402cd2f82154eb7eed5916845ae130759cc3a299"
+    },
+    "official_scorer/metrics/support.py": {
+      "bytes": 2315,
+      "sha256": "ac16c0daf458a6a4d6db97682c2340fe5b5936a947bf32c04dc3bf16406077c6"
+    },
+    "upstream-commit.json": {
+      "bytes": 36797,
+      "sha256": "0be50bb053937a08c9e500cf914cece7cefb2a6da4ca2a3211b3f3b1d224a888"
+    }
+  },
+  "metadata_only_summary": {
+    "dev": {
+      "answerable_distribution": {
+        "true": 2417
+      },
+      "paragraph_count_distribution": {
+        "17": 2,
+        "18": 5,
+        "19": 9,
+        "20": 2401
+      },
+      "question_decomposition_hop_distribution": {
+        "2": 1252,
+        "3": 760,
+        "4": 405
+      },
+      "row_count": 2417,
+      "top_level_keys": [
+        "answer",
+        "answer_aliases",
+        "answerable",
+        "id",
+        "paragraphs",
+        "question",
+        "question_decomposition"
+      ],
+      "top_level_types": {
+        "answer": "str",
+        "answer_aliases": "list",
+        "answerable": "bool",
+        "id": "str",
+        "paragraphs": "list",
+        "question": "str",
+        "question_decomposition": "list"
+      }
+    },
+    "train": {
+      "answerable_distribution": {
+        "true": 19938
+      },
+      "paragraph_count_distribution": {
+        "16": 1,
+        "17": 2,
+        "18": 8,
+        "19": 10,
+        "20": 19917
+      },
+      "question_decomposition_hop_distribution": {
+        "2": 14376,
+        "3": 4387,
+        "4": 1175
+      },
+      "row_count": 19938,
+      "top_level_keys": [
+        "answer",
+        "answer_aliases",
+        "answerable",
+        "id",
+        "paragraphs",
+        "question",
+        "question_decomposition"
+      ],
+      "top_level_types": {
+        "answer": "str",
+        "answer_aliases": "list",
+        "answerable": "bool",
+        "id": "str",
+        "paragraphs": "list",
+        "question": "str",
+        "question_decomposition": "list"
+      }
+    }
+  },
+  "schema": "onetriangle.musique-acquisition.v1",
+  "selection_policy": "No outcome-based selection was performed. These raw files are ready only for a later deterministic Qwen-token length-admission manifest.",
+  "source": {
+    "commit": "922ac98f19a201998dbdae6d7f2887a5258dbdeb",
+    "license": "CC-BY-4.0",
+    "official_evaluator": {
+      "metrics_dir": "metrics/",
+      "path": "evaluate_v1.0.py",
+      "pinned_url": "https://raw.githubusercontent.com/StonyBrookNLP/musique/922ac98f19a201998dbdae6d7f2887a5258dbdeb/evaluate_v1.0.py"
+    },
+    "release": {
+      "download_url": "https://drive.usercontent.google.com/download?id=1tGdADlNjWFaHLeZZGShh2IRcpO6Lv24h&export=download&confirm=t",
+      "name": "musique_v1.0.zip",
+      "official_download_script": "https://raw.githubusercontent.com/StonyBrookNLP/musique/922ac98f19a201998dbdae6d7f2887a5258dbdeb/download_data.sh",
+      "official_google_drive_file_id": "1tGdADlNjWFaHLeZZGShh2IRcpO6Lv24h"
+    },
+    "repository": "https://github.com/StonyBrookNLP/musique",
+    "repository_commit_api": "https://api.github.com/repos/StonyBrookNLP/musique/commits/main"
+  },
+  "status": "ready_for_cpu_length_admission"
+}

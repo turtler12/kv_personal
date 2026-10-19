@@ -1,0 +1,7 @@
+KV_PERSONAL_ARCHIVED_BLOB_V1
+Original Git blob SHA1 3cc8a49c661b7ba5cdeb6801681c4a5dd7d94ec5
+Original bytes 142577659
+This file exceeds GitHub's standard Git file limit.
+Exact bytes are preserved in the private recovery archive.
+https://github.com/turtler12/kv_personal/releases/tag/kv-recovery-archive-v1
+Restore the archive and run git cat-file blob 3cc8a49c661b7ba5cdeb6801681c4a5dd7d94ec5 to recover this file.
