@@ -64,6 +64,10 @@ A smaller 6/2/4-document run produced similar ridge NRMSE values: `q` 0.4415, `k
 4. **Middle-layer value features are the hardest case.** At target layer 32, ridge NRMSE is 0.766 for `v`, compared with 0.184 at layer 0 and 0.545 at layer 62.
 5. **Learning component mappings is promising, but it does not eliminate the state problem.** Even accurately predicted `q/k/v/beta/g` must be replayed through the target recurrence over every prefix token to construct `S`. Mapping only the final `S` is fast but inaccurate. Replaying mapped update variables is more faithful but costs a prefix scan.
 
+## Acceptance status
+
+The component-prediction workflow is validated through the repository CLI on real pinned weights, and both disjoint-document runs show substantially lower held-out error than direct final-state mapping. However, end-user acceptance is **blocked** until a mapper artifact can replay predicted `k`, `v`, `beta`, and `g` through Qwen3.8's native recurrence. The current JSON diagnostic is not a `qwen35-hybrid-v1` artifact and therefore cannot yet be evaluated through `kvt evaluate-benchmark`, boundary-KL continuation, or the serving path. Those tests would be misleading until recurrence replay is implemented because individually accurate updates can still accumulate drift over a long prefix.
+
 ## Recommended next experiment
 
 Build a target-state constructor that maps `k`, `v`, `beta`, and `g` for each source prefix token and applies the native Qwen3.8 recurrence. Compare:
