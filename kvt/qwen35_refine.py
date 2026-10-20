@@ -1,0 +1,978 @@
+"""Lily-style stage-2 refinement for Qwen3.5 hybrid-state maps.
+
+The stage keeps both language models frozen and trains only per-target-layer,
+per-slot low-rank corrections ``A @ B`` on top of a stage-1 :class:`Qwen35Map`.
+The receiver teaches its own natural policy turns with exact full-vocabulary
+forward KL. Corrections remain structured in the artifact and are consumed
+natively by :func:`kvt.qwen35_map.map_state`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import platform
+import subprocess
+import sys
+import time
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+from typing import Any, Callable, Iterable, Mapping, Sequence
+
+from .early_stop import PatienceTracker
+from .qwen35_map import (
+    ATTENTION,
+    Qwen35Map,
+    correction_name,
+    map_state,
+)
+
+STAGE2_FORMAT = "qwen35-stage2-lily-v1"
+SLOT_FAMILIES: dict[str, tuple[str, ...]] = {
+    "attention": ("attn_key", "attn_value"),
+    "conv": ("linear_conv_q", "linear_conv_k", "linear_conv_v"),
+    "recurrent": ("linear_recurrent",),
+}
+ALL_FAMILIES = tuple(SLOT_FAMILIES)
+
+
+@dataclass(frozen=True, slots=True)
+class Stage2Config:
+    """Runnable defaults from the Qwen3.5 to Qwen3.8 campaign plan."""
+
+    rank: int = 16
+    init_std: float = 0.02
+    steps: int = 640
+    learning_rate: float = 3e-4
+    weight_decay: float = 0.0
+    warmup_fraction: float = 0.05
+    effective_batch: int = 8
+    grad_clip: float = 1.0
+    eval_every: int = 5
+    patience: int = 4
+    min_delta: float = 0.0
+    seed: int = 0
+    continuation_cap: int = 1024
+    context_length: int = 32768
+    train_documents: int = 1280
+    heldout_documents: int = 100
+    source_chunk: int = 256
+    target_chunk: int = 256
+    kl_position_chunk: int = 8
+    teacher_memo_gb: float = 24.0
+    correction_families: tuple[str, ...] = ALL_FAMILIES
+    recompute_layers: bool = True
+
+    def __post_init__(self) -> None:
+        positive = {
+            "rank": self.rank,
+            "steps": self.steps,
+            "effective_batch": self.effective_batch,
+            "eval_every": self.eval_every,
+            "patience": self.patience,
+            "continuation_cap": self.continuation_cap,
+            "context_length": self.context_length,
+            "train_documents": self.train_documents,
+            "heldout_documents": self.heldout_documents,
+            "source_chunk": self.source_chunk,
+            "target_chunk": self.target_chunk,
+            "kl_position_chunk": self.kl_position_chunk,
+        }
+        bad = {name: value for name, value in positive.items() if int(value) < 1}
+        if bad:
+            raise ValueError(f"stage-2 positive integer fields are invalid: {bad}")
+        if self.seed != 0:
+            raise ValueError("Qwen3.5 stage 2 is pre-registered at seed 0")
+        if self.init_std < 0 or self.learning_rate <= 0 or self.weight_decay < 0:
+            raise ValueError("invalid optimizer or initialization value")
+        if not 0.0 <= self.warmup_fraction < 1.0:
+            raise ValueError("warmup_fraction must be in [0, 1)")
+        if not 0.0 <= self.min_delta < 1.0:
+            raise ValueError("min_delta must be in [0, 1)")
+        if self.grad_clip <= 0 or self.teacher_memo_gb < 0:
+            raise ValueError("grad_clip must be positive and teacher_memo_gb non-negative")
+        families = tuple(dict.fromkeys(self.correction_families))
+        unknown = sorted(set(families) - set(SLOT_FAMILIES))
+        if unknown or not families:
+            raise ValueError(f"unknown or empty correction families: {unknown}")
+        object.__setattr__(self, "correction_families", families)
+        if self.context_length <= self.continuation_cap:
+            raise ValueError("context_length must exceed continuation_cap")
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyDocument:
+    """One receiver-tokenized prompt plus its natural receiver policy turn."""
+
+    row_index: int
+    token_ids: tuple[int, ...]
+    continuation_tokens: int
+    thinking: bool
+
+    @property
+    def prefix_tokens(self) -> int:
+        return len(self.token_ids) - self.continuation_tokens
+
+
+@dataclass(frozen=True, slots=True)
+class PolicySplit:
+    heldout: tuple[PolicyDocument, ...]
+    train: tuple[PolicyDocument, ...]
+    provenance: dict[str, Any]
+
+
+def _artifact_copy(
+    artifact: Qwen35Map,
+    *,
+    weights: Mapping[str, Any] | None = None,
+    metadata: Mapping[str, Any] | None = None,
+) -> Qwen35Map:
+    return replace(
+        artifact,
+        weights=dict(artifact.weights if weights is None else weights),
+        metadata=dict(artifact.metadata if metadata is None else metadata),
+    )
+
+
+def _slot_names(artifact: Qwen35Map, families: Iterable[str]) -> list[tuple[int, str]]:
+    wanted = {slot for family in families for slot in SLOT_FAMILIES[family]}
+    result: list[tuple[int, str]] = []
+    for target_layer, kind in enumerate(artifact.target_layer_types):
+        slots = SLOT_FAMILIES["attention"] if kind == ATTENTION else (
+            *SLOT_FAMILIES["conv"],
+            *SLOT_FAMILIES["recurrent"],
+        )
+        result.extend((target_layer, slot) for slot in slots if slot in wanted)
+    return result
+
+
+def initialize_corrections(
+    base: Qwen35Map,
+    config: Stage2Config,
+    *,
+    device: Any,
+) -> tuple[Qwen35Map, dict[str, Any]]:
+    """Create trainable per-slot factors, with every new ``A @ B`` exactly zero."""
+
+    import torch
+
+    artifact = base.to(device=device, dtype=torch.float32)
+    weights = dict(artifact.weights)
+    generator = torch.Generator(device="cpu").manual_seed(config.seed)
+    trainable: dict[str, Any] = {}
+    for target_layer, slot in _slot_names(artifact, config.correction_families):
+        base_weight = artifact.tensor(target_layer, slot)
+        if base_weight.ndim != 2:
+            raise ValueError(
+                f"stage 2 supports structured rank-2 slots, got {target_layer} {slot} {tuple(base_weight.shape)}"
+            )
+        a_name = correction_name(target_layer, slot, "a")
+        b_name = correction_name(target_layer, slot, "b")
+        if a_name in weights or b_name in weights:
+            if a_name not in weights or b_name not in weights:
+                raise ValueError(f"incomplete existing correction for target layer {target_layer} {slot}")
+            a = weights[a_name].detach().to(device=device, dtype=torch.float32).clone()
+            b = weights[b_name].detach().to(device=device, dtype=torch.float32).clone()
+            if tuple(a.shape) != (base_weight.shape[0], config.rank) or tuple(b.shape) != (
+                config.rank,
+                base_weight.shape[1],
+            ):
+                raise ValueError(
+                    f"existing correction for target layer {target_layer} {slot} is not rank {config.rank}"
+                )
+        else:
+            a = torch.randn(
+                base_weight.shape[0], config.rank, generator=generator, dtype=torch.float32
+            ).mul_(config.init_std).to(device)
+            b = torch.zeros(config.rank, base_weight.shape[1], device=device, dtype=torch.float32)
+        a.requires_grad_(True)
+        b.requires_grad_(True)
+        weights[a_name], weights[b_name] = a, b
+        trainable[a_name], trainable[b_name] = a, b
+    refined = _artifact_copy(artifact, weights=weights)
+    return refined, trainable
+
+
+def correction_state(trainable: Mapping[str, Any]) -> dict[str, Any]:
+    """Detached CPU snapshot of correction factors."""
+
+    return {name: tensor.detach().to("cpu").clone() for name, tensor in trainable.items()}
+
+
+def apply_correction_state(trainable: Mapping[str, Any], state: Mapping[str, Any]) -> None:
+    """Restore a correction snapshot into existing leaf tensors."""
+
+    import torch
+
+    if set(trainable) != set(state):
+        raise ValueError("stage-2 correction checkpoint names do not match the configured slots")
+    with torch.no_grad():
+        for name, tensor in trainable.items():
+            tensor.copy_(state[name].to(device=tensor.device, dtype=tensor.dtype))
+
+
+def freeze_models(*models: Any) -> None:
+    """Put source and receiver in eval mode and freeze every model parameter."""
+
+    for model in models:
+        model.eval()
+        for parameter in model.parameters():
+            parameter.requires_grad_(False)
+
+
+def receiver_policy_forward_kl(
+    teacher_logits: Any,
+    student_logits: Any,
+    *,
+    position_chunk: int = 8,
+) -> Any:
+    """Exact forward ``KL(receiver native || receiver on mapped prefix)``.
+
+    Positions are chunked only to limit temporary fp32 softmax storage. The
+    teacher can reside in host RAM while the differentiable student remains on
+    the receiver device.
+    """
+
+    import torch
+
+    if teacher_logits.ndim != 2 or student_logits.ndim != 2:
+        raise ValueError("stage-2 logits must be [positions, vocabulary]")
+    if tuple(teacher_logits.shape) != tuple(student_logits.shape):
+        raise ValueError(
+            f"teacher/student logit shape mismatch: {tuple(teacher_logits.shape)} vs {tuple(student_logits.shape)}"
+        )
+    positions = int(student_logits.shape[0])
+    if positions < 1:
+        raise ValueError("receiver-policy KL needs at least one continuation position")
+    chunk = max(1, int(position_chunk))
+    total = student_logits.new_zeros((), dtype=torch.float32)
+    for start in range(0, positions, chunk):
+        stop = min(start + chunk, positions)
+        teacher = teacher_logits[start:stop].to(student_logits.device, dtype=torch.float32)
+        student = student_logits[start:stop].float()
+        teacher_logp = torch.log_softmax(teacher, dim=-1)
+        student_logp = torch.log_softmax(student, dim=-1)
+        total = total + (teacher_logp.exp() * (teacher_logp - student_logp)).sum()
+    return total / positions
+
+
+def tokenizer_digest(tokenizer: Any) -> str:
+    """Stable digest of the receiver tokenizer implementation and special IDs."""
+
+    h = hashlib.sha256()
+    h.update(str(getattr(tokenizer, "name_or_path", "")).encode())
+    h.update(json.dumps(getattr(tokenizer, "special_tokens_map", {}), sort_keys=True, default=str).encode())
+    h.update(json.dumps(getattr(tokenizer, "all_special_ids", []), sort_keys=True).encode())
+    backend = getattr(tokenizer, "backend_tokenizer", None)
+    if backend is not None and hasattr(backend, "to_str"):
+        h.update(backend.to_str().encode())
+    elif hasattr(tokenizer, "get_vocab"):
+        for token, index in sorted(tokenizer.get_vocab().items()):
+            h.update(token.encode())
+            h.update(str(int(index)).encode())
+    else:
+        h.update(repr(tokenizer).encode())
+    return h.hexdigest()
+
+
+def policy_documents_digest(documents: Sequence[PolicyDocument]) -> str:
+    h = hashlib.sha256()
+    for document in documents:
+        h.update(str(document.row_index).encode())
+        h.update(str(document.continuation_tokens).encode())
+        h.update(b"1" if document.thinking else b"0")
+        for token in document.token_ids:
+            h.update(int(token).to_bytes(8, "little", signed=True))
+    return h.hexdigest()
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def prepare_policy_split(
+    tokenizer: Any,
+    target_model: Any,
+    *,
+    target_name: str,
+    config: Stage2Config,
+    corpus: str = "generic-selfstudy",
+) -> PolicySplit:
+    """Build receiver-policy documents with heldout rows first, training rows next."""
+
+    from .distill import mixed_thinking_requests, mixed_thinking_turns, policy_store_path
+    from .reasoning_corpus import CORPORA, selfstudy_rows
+
+    total = config.heldout_documents + config.train_documents
+    rows = selfstudy_rows(corpus, total, None)
+    prompts = [tokenizer.encode(row["prefix"], add_special_tokens=False) for row in rows]
+    max_prefix = config.context_length - config.continuation_cap
+    over = [index for index, prompt in enumerate(prompts) if len(prompt) > max_prefix]
+    if over:
+        raise ValueError(
+            f"{corpus}: {len(over)} receiver-tokenized prompts exceed the {max_prefix}-token prefix cap; "
+            f"first rows {over[:10]}"
+        )
+    thinking = [bool(row.get("thinking", True)) for row in rows]
+    tails, turns = mixed_thinking_turns(
+        target_model,
+        target_name,
+        tokenizer,
+        prompts,
+        thinking,
+        config.continuation_cap,
+    )
+    documents = tuple(
+        PolicyDocument(
+            row_index=index,
+            token_ids=tuple([*prompt, *tail, *turn]),
+            continuation_tokens=len(tail) + len(turn),
+            thinking=flag,
+        )
+        for index, (prompt, tail, turn, flag) in enumerate(
+            zip(prompts, tails, turns, thinking, strict=True)
+        )
+    )
+    if any(document.continuation_tokens > config.continuation_cap for document in documents):
+        raise RuntimeError("receiver policy generation exceeded the configured continuation cap")
+
+    _tails, requests = mixed_thinking_requests(
+        tokenizer, prompts, thinking, config.continuation_cap
+    )
+    policy_files = []
+    for request in requests:
+        path = Path(
+            policy_store_path(
+                target_name,
+                request["prefixes"],
+                request["cap"],
+                seed=config.seed,
+                sampling=request["sampling"],
+                stop_ids=request["stop_ids"],
+                item_keys=request["item_keys"],
+            )
+        )
+        if not path.exists():
+            raise RuntimeError(f"receiver policy store was not written: {path}")
+        policy_files.append(
+            {
+                "path": str(path.resolve()),
+                "sha256": _sha256_file(path),
+                "rows": len(request["idx"]),
+                "thinking": bool(request["flag"]),
+                "cap": int(request["cap"]),
+            }
+        )
+
+    provenance = {
+        "corpus": corpus,
+        "corpus_sha256": CORPORA[corpus]["rev"],
+        "row_order": "heldout rows [0,N), training rows [N,N+M)",
+        "heldout_rows": [0, config.heldout_documents],
+        "train_rows": [config.heldout_documents, total],
+        "token_ids_sha256": policy_documents_digest(documents),
+        "document_lengths": [len(document.token_ids) for document in documents],
+        "continuation_lengths": [document.continuation_tokens for document in documents],
+        "policy_files": policy_files,
+    }
+    return PolicySplit(
+        heldout=documents[: config.heldout_documents],
+        train=documents[config.heldout_documents :],
+        provenance=provenance,
+    )
+
+
+def frozen_hybrid_cache(cache: Any) -> Any:
+    """Make mapped Qwen3.5 cache updates functional for backward recomputation.
+
+    Full-attention updates concatenate without storing. DeltaNet convolution
+    updates expose the mapped history plus the new sequence without copying into
+    the cache, while recurrent updates return the new state without storing it.
+    Thus every checkpointed decoder-layer replay sees the identical mapped
+    prefix and gradients still reach all mapped slot tensors.
+    """
+
+    import torch
+
+    for layer in cache.layers:
+        if hasattr(layer, "conv_states") and hasattr(layer, "recurrent_states"):
+            conv = dict(layer.conv_states)
+
+            def update_conv_state(
+                new: Any,
+                state_idx: int = 0,
+                conv_kernel_size: int | None = None,
+                *,
+                _conv: Mapping[int, Any] = conv,
+                **_kwargs: Any,
+            ) -> Any:
+                del conv_kernel_size
+                prefix = _conv[state_idx]
+                return new if prefix is None else torch.cat((prefix, new), dim=-1)
+
+            def update_recurrent_state(
+                new: Any,
+                state_idx: int = 0,
+                **_kwargs: Any,
+            ) -> Any:
+                del state_idx
+                return new
+
+            layer.update_conv_state = update_conv_state
+            layer.update_recurrent_state = update_recurrent_state
+        else:
+            keys, values = layer.keys, layer.values
+
+            def update(
+                new_keys: Any,
+                new_values: Any,
+                *_args: Any,
+                _keys: Any = keys,
+                _values: Any = values,
+                **_kwargs: Any,
+            ) -> tuple[Any, Any]:
+                return (
+                    torch.cat((_keys, new_keys), dim=-2),
+                    torch.cat((_values, new_values), dim=-2),
+                )
+
+            layer.update = update
+    return cache
+
+
+def _continuation_logits(model: Any, ids: Sequence[int], cache: Any, *, start: int) -> Any:
+    import torch
+
+    from .qwen35 import input_device
+
+    device = input_device(model)
+    row = torch.tensor([list(ids)], device=device, dtype=torch.long)
+    positions = torch.arange(start, start + row.shape[1], device=device, dtype=torch.long)
+    output = model(
+        input_ids=row,
+        past_key_values=cache,
+        cache_position=positions,
+        position_ids=positions.unsqueeze(0),
+        use_cache=True,
+    )
+    return output.logits[0]
+
+
+def native_teacher_logits(
+    target_model: Any,
+    document: PolicyDocument,
+    *,
+    target_chunk: int,
+) -> Any:
+    """Receiver-native logits over exactly the stored receiver policy turn."""
+
+    import torch
+
+    from .qwen35 import prefill, to_dynamic
+
+    split = document.prefix_tokens
+    _, cache = prefill(target_model, document.token_ids[:split], chunk=target_chunk)
+    with torch.inference_mode():
+        logits = _continuation_logits(
+            target_model,
+            document.token_ids[split:],
+            to_dynamic(target_model, cache),
+            start=split,
+        )
+    return logits.detach()
+
+
+def mapped_student_logits(
+    source_model: Any,
+    target_model: Any,
+    artifact: Qwen35Map,
+    document: PolicyDocument,
+    *,
+    source_chunk: int,
+    recompute: bool,
+) -> Any:
+    """Receiver logits on the target IDs after a differentiably mapped source prefix."""
+
+    import torch
+
+    from .distill import recompute_layers_in_backward
+    from .qwen35 import prefill, to_dynamic
+
+    split = document.prefix_tokens
+    _, source_cache = prefill(source_model, document.token_ids[:split], chunk=source_chunk)
+    dynamic = to_dynamic(target_model, None)
+    embedding = target_model.get_input_embeddings().weight
+    map_state(
+        artifact,
+        source_cache,
+        dynamic,
+        device=embedding.device,
+        dtype=embedding.dtype,
+        compute_dtype=torch.float32,
+    )
+    del source_cache
+    dynamic = frozen_hybrid_cache(dynamic)
+    with recompute_layers_in_backward(
+        target_model, enabled=bool(recompute and torch.is_grad_enabled())
+    ):
+        return _continuation_logits(
+            target_model,
+            document.token_ids[split:],
+            dynamic,
+            start=split,
+        )
+
+
+def _cpu_tree(value: Any) -> Any:
+    import torch
+
+    if isinstance(value, torch.Tensor):
+        return value.detach().to("cpu")
+    if isinstance(value, dict):
+        return {key: _cpu_tree(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_cpu_tree(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_cpu_tree(item) for item in value)
+    return value
+
+
+def _save_checkpoint(
+    path: Path,
+    *,
+    resume_key: str,
+    step: int,
+    trainable: Mapping[str, Any],
+    best_state: Mapping[str, Any],
+    optimizer: Any,
+    tracker: PatienceTracker,
+    history: Sequence[tuple[int, float]],
+) -> None:
+    import torch
+
+    payload = {
+        "format": STAGE2_FORMAT,
+        "resume_key": resume_key,
+        "step": int(step),
+        "current": correction_state(trainable),
+        "best": dict(best_state),
+        "optimizer": _cpu_tree(optimizer.state_dict()),
+        "tracker": {
+            "best": tracker.best,
+            "best_step": tracker.best_step,
+            "bad": tracker.bad,
+            "curve": dict(tracker.curve),
+        },
+        "history": [(int(s), float(v)) for s, v in history],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    torch.save(payload, temporary)
+    temporary.replace(path)
+
+
+def _load_checkpoint(
+    path: Path,
+    *,
+    resume_key: str,
+    trainable: Mapping[str, Any],
+    optimizer: Any,
+    tracker: PatienceTracker,
+) -> tuple[int, dict[str, Any], list[tuple[int, float]]] | None:
+    import torch
+
+    if not path.exists():
+        return None
+    try:
+        payload = torch.load(path, map_location="cpu", weights_only=False)
+    except TypeError:  # pragma: no cover - older torch
+        payload = torch.load(path, map_location="cpu")
+    if payload.get("format") != STAGE2_FORMAT or payload.get("resume_key") != resume_key:
+        raise ValueError(f"stage-2 resume provenance mismatch: {path}")
+    apply_correction_state(trainable, payload["current"])
+    optimizer.load_state_dict(payload["optimizer"])
+    state = payload["tracker"]
+    tracker.best = float(state["best"])
+    tracker.best_step = None if state["best_step"] is None else int(state["best_step"])
+    tracker.bad = int(state["bad"])
+    tracker.curve = {int(key): float(value) for key, value in state["curve"].items()}
+    history = [(int(step), float(value)) for step, value in payload["history"]]
+    return int(payload["step"]), dict(payload["best"]), history
+
+
+def _step_learning_rate(step: int, config: Stage2Config) -> float:
+    warmup = max(1, int(math.ceil(config.steps * config.warmup_fraction)))
+    return config.learning_rate * min(1.0, step / warmup)
+
+
+def optimize_corrections(
+    trainable: Mapping[str, Any],
+    config: Stage2Config,
+    *,
+    train_count: int,
+    train_loss: Callable[[int], Any],
+    heldout_kl: Callable[[], float],
+    checkpoint_path: Path | None,
+    resume_key: str,
+    resume: bool = True,
+    stop_file: Path | None = None,
+    log: Callable[[dict[str, Any]], None] | None = None,
+    on_check: Callable[[int, float], None] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Deterministic AdamW loop with step-0 selection, patience, and resume."""
+
+    import torch
+
+    if train_count < 1:
+        raise ValueError("stage 2 needs at least one training document")
+    parameters = [trainable[name] for name in sorted(trainable)]
+    optimizer = torch.optim.AdamW(
+        parameters,
+        lr=config.learning_rate,
+        weight_decay=config.weight_decay,
+    )
+    tracker = PatienceTracker(config.patience, config.min_delta)
+    loaded = None
+    if resume and checkpoint_path is not None:
+        loaded = _load_checkpoint(
+            checkpoint_path,
+            resume_key=resume_key,
+            trainable=trainable,
+            optimizer=optimizer,
+            tracker=tracker,
+        )
+    if loaded is None:
+        value = float(heldout_kl())
+        tracker.update(0, value)
+        best_state = correction_state(trainable)
+        history = [(0, value)]
+        start = 0
+        if checkpoint_path is not None:
+            _save_checkpoint(
+                checkpoint_path,
+                resume_key=resume_key,
+                step=0,
+                trainable=trainable,
+                best_state=best_state,
+                optimizer=optimizer,
+                tracker=tracker,
+                history=history,
+            )
+        if log is not None:
+            log({"event": "stage2_eval", "step": 0, "heldout_kl": value, "best_step": 0})
+    else:
+        start, best_state, history = loaded
+        if log is not None:
+            log(
+                {
+                    "event": "stage2_resumed",
+                    "step": start,
+                    "best_step": tracker.best_step,
+                    "best_kl": tracker.best,
+                    "bad_checks": tracker.bad,
+                }
+            )
+
+    stopped_by_file = False
+    final_step = start
+    started = time.time()
+    for step in range(start + 1, config.steps + 1):
+        if tracker.exhausted:
+            break
+        final_step = step
+        for group in optimizer.param_groups:
+            group["lr"] = _step_learning_rate(step, config)
+        optimizer.zero_grad(set_to_none=True)
+        total = 0.0
+        indices = [
+            ((step - 1) * config.effective_batch + offset) % train_count
+            for offset in range(config.effective_batch)
+        ]
+        for index in indices:
+            loss = train_loss(index) / config.effective_batch
+            if not bool(torch.isfinite(loss.detach())):
+                raise FloatingPointError(f"non-finite stage-2 loss at step {step}, document {index}")
+            loss.backward()
+            total += float(loss.detach())
+        grad_norm = float(torch.nn.utils.clip_grad_norm_(parameters, config.grad_clip))
+        optimizer.step()
+
+        if step % config.eval_every == 0 or step == config.steps:
+            value = float(heldout_kl())
+            history.append((step, value))
+            if tracker.update(step, value):
+                best_state = correction_state(trainable)
+            if checkpoint_path is not None:
+                _save_checkpoint(
+                    checkpoint_path,
+                    resume_key=resume_key,
+                    step=step,
+                    trainable=trainable,
+                    best_state=best_state,
+                    optimizer=optimizer,
+                    tracker=tracker,
+                    history=history,
+                )
+            if log is not None:
+                log(
+                    {
+                        "event": "stage2_eval",
+                        "step": step,
+                        "train_kl": total,
+                        "heldout_kl": value,
+                        "best_kl": tracker.best,
+                        "best_step": tracker.best_step,
+                        "bad_checks": tracker.bad,
+                        "grad_norm": grad_norm,
+                        "learning_rate": optimizer.param_groups[0]["lr"],
+                        "elapsed_seconds": round(time.time() - started, 3),
+                    }
+                )
+            if on_check is not None:
+                on_check(step, value)
+            if tracker.exhausted:
+                break
+            if stop_file is not None and stop_file.exists():
+                stopped_by_file = True
+                break
+
+    summary = {
+        "history": history,
+        "best_step": int(tracker.best_step or 0),
+        "best_kl": float(tracker.best),
+        "step0_kl": float(history[0][1]),
+        "steps_run": int(final_step),
+        "stopped_early": bool(tracker.exhausted),
+        "stopped_by_file": stopped_by_file,
+        "curve": {str(step): value for step, value in sorted(tracker.curve.items())},
+    }
+    return best_state, summary
+
+
+class TeacherMemo:
+    """Bounded host-RAM memo of exact receiver-native policy logits."""
+
+    def __init__(self, budget_gb: float) -> None:
+        self.budget = int(float(budget_gb) * (1 << 30))
+        self.used = 0
+        self.values: dict[tuple[str, int], Any] = {}
+
+    def get(self, key: tuple[str, int], build: Callable[[], Any]) -> Any:
+        if key in self.values:
+            return self.values[key]
+        value = build().to("cpu")
+        size = int(value.numel() * value.element_size())
+        if self.used + size <= self.budget:
+            self.values[key] = value
+            self.used += size
+        return value
+
+
+def _json_digest(value: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()
+    ).hexdigest()
+
+
+def git_commit() -> str | None:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=Path(__file__).resolve().parents[1],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def environment_provenance() -> dict[str, Any]:
+    import torch
+
+    try:
+        import transformers
+
+        transformers_version = transformers.__version__
+    except ImportError:
+        transformers_version = None
+    return {
+        "python": sys.version,
+        "platform": platform.platform(),
+        "torch": torch.__version__,
+        "transformers": transformers_version,
+        "cuda": torch.version.cuda,
+        "visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+    }
+
+
+def write_json_atomic(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    temporary.write_text(json.dumps(value, sort_keys=True, indent=2, default=str) + "\n")
+    temporary.replace(path)
+
+
+def refine_stage2(
+    source_model: Any,
+    target_model: Any,
+    base: Qwen35Map,
+    split: PolicySplit,
+    config: Stage2Config,
+    *,
+    output: Path,
+    work_dir: Path,
+    provenance: Mapping[str, Any],
+    resume: bool = True,
+    stop_file: Path | None = None,
+    log: Callable[[dict[str, Any]], None] | None = None,
+) -> tuple[Qwen35Map, dict[str, Any]]:
+    """Run stage 2 over prepared receiver-policy documents and save the best map."""
+
+    import torch
+
+    freeze_models(source_model, target_model)
+    target_device = target_model.get_input_embeddings().weight.device
+    artifact, trainable = initialize_corrections(base, config, device=target_device)
+    if any(parameter.requires_grad for model in (source_model, target_model) for parameter in model.parameters()):
+        raise RuntimeError("source and receiver parameters must remain frozen in stage 2")
+
+    memo = TeacherMemo(config.teacher_memo_gb)
+
+    def teacher(kind: str, index: int, document: PolicyDocument) -> Any:
+        return memo.get(
+            (kind, index),
+            lambda: native_teacher_logits(
+                target_model,
+                document,
+                target_chunk=config.target_chunk,
+            ),
+        )
+
+    def document_loss(kind: str, index: int, document: PolicyDocument) -> Any:
+        student = mapped_student_logits(
+            source_model,
+            target_model,
+            artifact,
+            document,
+            source_chunk=config.source_chunk,
+            recompute=config.recompute_layers,
+        )
+        return receiver_policy_forward_kl(
+            teacher(kind, index, document),
+            student,
+            position_chunk=config.kl_position_chunk,
+        )
+
+    def train_loss(index: int) -> Any:
+        return document_loss("train", index, split.train[index])
+
+    def heldout_kl() -> float:
+        values = []
+        with torch.no_grad():
+            for index, document in enumerate(split.heldout):
+                values.append(float(document_loss("heldout", index, document)))
+        return sum(values) / len(values)
+
+    run_record = {
+        "format": STAGE2_FORMAT,
+        "stage1_digest": base.digest(),
+        "config": asdict(config),
+        "policy": split.provenance,
+        "provenance": dict(provenance),
+    }
+    resume_key = _json_digest(run_record)
+    manifest_path = work_dir / "manifest.json"
+    if manifest_path.exists():
+        existing = json.loads(manifest_path.read_text())
+        if existing != {**run_record, "resume_key": resume_key}:
+            raise ValueError(f"stage-2 work directory provenance mismatch: {manifest_path}")
+    else:
+        write_json_atomic(manifest_path, {**run_record, "resume_key": resume_key})
+
+    best_state, summary = optimize_corrections(
+        trainable,
+        config,
+        train_count=len(split.train),
+        train_loss=train_loss,
+        heldout_kl=heldout_kl,
+        checkpoint_path=work_dir / "stage2-checkpoint.pt",
+        resume_key=resume_key,
+        resume=resume,
+        stop_file=stop_file,
+        log=log,
+    )
+
+    weights = {name: tensor.detach().to("cpu") for name, tensor in base.weights.items()}
+    weights.update({name: tensor.detach().to("cpu") for name, tensor in best_state.items()})
+    metadata = {
+        **base.metadata,
+        "stage2": {
+            "format": STAGE2_FORMAT,
+            "base_digest": base.digest(),
+            "rank": config.rank,
+            "zero_initialized": True,
+            "correction_families": list(config.correction_families),
+            "objective": "receiver-policy full-vocabulary forward KL",
+            "source_frozen": True,
+            "receiver_frozen": True,
+            "seed": config.seed,
+            "heldout_first": config.heldout_documents,
+            "train_next": config.train_documents,
+            "continuation_cap": config.continuation_cap,
+            "resume_key": resume_key,
+            "policy": split.provenance,
+            "run_provenance": dict(provenance),
+            "selection": summary,
+        },
+    }
+    result = _artifact_copy(base, weights=weights, metadata=metadata)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    result.save(output)
+    final_manifest = {
+        **run_record,
+        "resume_key": resume_key,
+        "artifact": str(output.resolve()),
+        "artifact_digest": result.digest(),
+        "summary": summary,
+        "teacher_memo_bytes": memo.used,
+        "corrections": {
+            name: {"shape": list(tensor.shape), "dtype": str(tensor.dtype)}
+            for name, tensor in sorted(best_state.items())
+        },
+    }
+    write_json_atomic(output.with_name(f"{output.name}.json"), final_manifest)
+    return result, final_manifest
+
+
+__all__ = [
+    "ALL_FAMILIES",
+    "PolicyDocument",
+    "PolicySplit",
+    "SLOT_FAMILIES",
+    "STAGE2_FORMAT",
+    "Stage2Config",
+    "TeacherMemo",
+    "apply_correction_state",
+    "correction_state",
+    "environment_provenance",
+    "freeze_models",
+    "frozen_hybrid_cache",
+    "git_commit",
+    "initialize_corrections",
+    "mapped_student_logits",
+    "native_teacher_logits",
+    "optimize_corrections",
+    "policy_documents_digest",
+    "prepare_policy_split",
+    "receiver_policy_forward_kl",
+    "refine_stage2",
+    "tokenizer_digest",
+    "write_json_atomic",
+]

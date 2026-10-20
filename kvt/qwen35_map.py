@@ -35,6 +35,7 @@ SLOTS = (
     "linear_conv_v",
     "linear_recurrent",
 )
+CORRECTION_FACTORS = ("a", "b")
 
 _TYPE_ALIASES = {
     "attention": ATTENTION,
@@ -143,6 +144,17 @@ def weight_name(target_layer: int, slot: str) -> str:
     return f"layer.{int(target_layer)}.{slot}"
 
 
+def correction_name(target_layer: int, slot: str, factor: str) -> str:
+    """Canonical tensor name for one per-slot low-rank correction factor."""
+
+    if slot not in SLOTS:
+        raise ValueError(f"unknown Qwen3.5 map slot: {slot!r}")
+    factor = str(factor).lower()
+    if factor not in CORRECTION_FACTORS:
+        raise ValueError(f"unknown Qwen3.5 correction factor: {factor!r}")
+    return f"{weight_name(target_layer, slot)}.correction_{factor}"
+
+
 @dataclass
 class Qwen35Map:
     """A complete or partial Qwen3.5 hybrid-state mapper artifact.
@@ -215,6 +227,42 @@ class Qwen35Map:
                         f"target layer {target_layer} ({expected_type}) reads source layer "
                         f"{source_layer} ({self.source_layer_types[source_layer]})"
                     )
+        self._validate_corrections()
+
+    def _validate_corrections(self) -> None:
+        """Require paired rank-2 factors whose product matches the structured base slot."""
+
+        for target_layer, kind in enumerate(self.target_layer_types):
+            slots = ("attn_key", "attn_value") if kind == ATTENTION else (
+                "linear_conv_q",
+                "linear_conv_k",
+                "linear_conv_v",
+                "linear_recurrent",
+            )
+            for slot in slots:
+                a = self.weights.get(correction_name(target_layer, slot, "a"))
+                b = self.weights.get(correction_name(target_layer, slot, "b"))
+                if (a is None) != (b is None):
+                    raise ValueError(
+                        f"target layer {target_layer} {slot} correction needs both A and B"
+                    )
+                if a is None:
+                    continue
+                base = self.tensor(target_layer, slot)
+                if base.ndim != 2 or a.ndim != 2 or b.ndim != 2:
+                    raise ValueError(
+                        f"target layer {target_layer} {slot} low-rank correction requires rank-2 tensors"
+                    )
+                if a.shape[0] != base.shape[0] or b.shape[1] != base.shape[1]:
+                    raise ValueError(
+                        f"target layer {target_layer} {slot} correction shapes "
+                        f"{tuple(a.shape)} @ {tuple(b.shape)} do not match base {tuple(base.shape)}"
+                    )
+                if a.shape[1] != b.shape[0] or a.shape[1] < 1:
+                    raise ValueError(
+                        f"target layer {target_layer} {slot} correction rank mismatch: "
+                        f"{tuple(a.shape)} @ {tuple(b.shape)}"
+                    )
 
     @property
     def n_target(self) -> int:
@@ -234,6 +282,13 @@ class Qwen35Map:
         if optional:
             return None
         raise KeyError(f"missing weight for target layer {target_layer} slot {slot}")
+
+    def correction(self, target_layer: int, slot: str) -> tuple[Any, Any] | None:
+        """Return the optional structured ``A @ B`` correction for one slot."""
+
+        a = self.weights.get(correction_name(target_layer, slot, "a"))
+        b = self.weights.get(correction_name(target_layer, slot, "b"))
+        return None if a is None else (a, b)
 
     def digest(self) -> str:
         """Return a deterministic SHA-256 over artifact metadata and exact tensor bytes."""
@@ -481,6 +536,7 @@ def map_state(
             key = _apply_attention(
                 source_keys,
                 artifact.tensor(target_index, "attn_key"),
+                artifact.correction(target_index, "attn_key"),
                 artifact,
                 target_index,
                 "attn_key",
@@ -489,6 +545,7 @@ def map_state(
             value = _apply_attention(
                 source_values,
                 artifact.tensor(target_index, "attn_value"),
+                artifact.correction(target_index, "attn_value"),
                 artifact,
                 target_index,
                 "attn_value",
@@ -523,6 +580,7 @@ def map_state(
             recurrent = _apply_mixer(
                 source_recurrent,
                 artifact.tensor(target_index, "linear_recurrent"),
+                artifact.correction(target_index, "linear_recurrent"),
                 artifact.source_linear_value_heads,
                 artifact.target_linear_value_heads,
                 label=f"target layer {target_index} recurrent",
@@ -604,6 +662,7 @@ def _map_conv(
         mapped = _apply_mixer(
             reshaped,
             artifact.tensor(target_index, slot),
+            artifact.correction(target_index, slot),
             source_heads,
             target_heads,
             label=f"target layer {target_index} {slot}",
@@ -616,6 +675,7 @@ def _map_conv(
 def _apply_attention(
     tensors: Sequence[Any],
     weight: Any,
+    correction: tuple[Any, Any] | None,
     artifact: Qwen35Map,
     target_index: int,
     slot: str,
@@ -641,12 +701,17 @@ def _apply_attention(
     work_dtype = compute_dtype or weight.dtype
     work = [tensor.to(device=weight.device, dtype=work_dtype) for tensor in tensors]
     weight = weight.to(dtype=work_dtype)
+    factors = None
+    if correction is not None:
+        factors = tuple(value.to(device=weight.device, dtype=work_dtype) for value in correction)
     band = len(work)
     if weight.ndim == 2 and tuple(weight.shape) == (band * head_dim, head_dim):
         if artifact.target_attention_heads != source_heads:
             raise ValueError("head-preserving attention weight cannot change the head count")
         x = torch.cat(work, dim=-1)
         output = x @ weight
+        if factors is not None:
+            output = output + (x @ factors[0]) @ factors[1]
     else:
         x = torch.stack([tensor.permute(0, 2, 1, 3) for tensor in work], dim=2)
         x = x.reshape(batch, sequence, band * source_heads * head_dim)
@@ -663,6 +728,10 @@ def _apply_attention(
             output = (x @ weight).reshape(
                 batch, sequence, artifact.target_attention_heads, head_dim
             )
+            if factors is not None:
+                output = output + ((x @ factors[0]) @ factors[1]).reshape(
+                    batch, sequence, artifact.target_attention_heads, head_dim
+                )
         elif weight.ndim == 3:
             expected = (
                 artifact.target_attention_heads,
@@ -684,6 +753,7 @@ def _apply_attention(
 def _apply_mixer(
     tensors: Sequence[Any],
     mixer: Any,
+    correction: tuple[Any, Any] | None,
     source_heads: int,
     target_heads: int,
     *,
@@ -721,7 +791,12 @@ def _apply_mixer(
     else:
         raise ValueError(f"{label} mixer must be rank 2 or 3")
     matrix = matrix.to(device=flat.device, dtype=work_dtype)
-    return torch.einsum("bi...,io->bo...", flat, matrix)
+    output = torch.einsum("bi...,io->bo...", flat, matrix)
+    if correction is not None:
+        a, b = (value.to(device=flat.device, dtype=work_dtype) for value in correction)
+        hidden = torch.einsum("bi...,ir->br...", flat, a)
+        output = output + torch.einsum("br...,ro->bo...", hidden, b)
+    return output
 
 
 def _cache_layers(cache: Any) -> list[Any]:
@@ -904,6 +979,7 @@ __all__ = [
     "Qwen35MappedState",
     "Qwen35StateLayer",
     "canonical_layer_type",
+    "correction_name",
     "load",
     "load_map",
     "map_state",
