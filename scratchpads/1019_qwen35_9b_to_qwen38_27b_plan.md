@@ -1,6 +1,6 @@
 # Qwen3.5-9B to Qwen3.8-27B cache/state transfer campaign
 
-**Status:** planned only. No model downloads, training, GPU jobs, or benchmark jobs were started while writing this document.
+**Status:** execution in progress. The 24-hour preliminary campaign started on 2026-10-19 around 14:26 PDT. The 4-hour checkpoint verified pinned real-weight loading, integrated the typed hybrid cache and structured mapper artifact, and launched fitting/runtime work plus parallel benchmark-host preparation.
 
 **Date:** 2026-10-19
 
@@ -530,3 +530,16 @@ python -m kvt.reason \
 Proceed with the current H100 fleet. The first engineering milestone is not mapper training. It is a receiver-native `Qwen35RowCache` that can capture, serialize, reconstruct, and continue all four state components exactly: full-attention K, full-attention V, DeltaNet convolution history, and DeltaNet recurrent matrices.
 
 Once that passes, fit a structured `nu=4` stage-1 map, add the canonical rank-16 receiver-policy stage 2, and evaluate both pure mapping and a 1,024-token receiver-native tail. Do not request B200/B300 capacity unless the campaign expands beyond the initial 32k text-only objective or the real-weight stage-2 smoke proves H100 memory insufficient.
+
+## 13. Execution checkpoints
+
+### 4-hour checkpoint, 2026-10-19 18:36 PDT
+
+- Integrated commits: `06990865` loader/registry, `129b3763` structured mapper, `65d8093e` typed hybrid cache.
+- Remote focused validation: 17 tests and 2 subtests passed under Transformers 5.17.
+- Pinned snapshots present on `deepseek_host`: Qwen3.5-9B `c202236...` and Qwen3.8-27B `1d4bf0f...`.
+- Real H100 native generation passed for both models using the receiver tokenizer.
+- Real-weight typed-cache checks passed for 103-token prefixes on both models: correct layer/state shapes, immutable cache reuse produced exactly identical logits, and one-shot versus 7-token chunking preserved the greedy argmax. BF16 maximum absolute logit differences were 0.1875 for 9B and 0.375 for 27B.
+- Primary stage-1 fitter, mapped-continuation runtime, and benchmark integration are being implemented in parallel.
+- Pinned model downloads were launched on `hannah` and `nipun` for parallel evaluation.
+- Throughput blocker: the first optimized-kernel build failed because PyTorch CUDA 13.0 did not match system CUDA 12.8. An isolated CUDA 12.8 environment is being built from the existing Torch 2.9.1 installation. The correct PyTorch fallbacks work but are too slow for the final long-context campaign.
