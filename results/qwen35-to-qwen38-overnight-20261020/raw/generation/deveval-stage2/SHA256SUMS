@@ -1,0 +1,6 @@
+ed6a34e902446d3a05498938e7fe64d9761f5deca7be85b1049ce5711a3b1fc9  results/qwen35-to-qwen38-overnight-20261020/raw/generation/deveval-stage2/deveval-stage2-score-first.log
+59633edd0f6be1646eb6ef3cd31d51a52081e73d5ea4a60edd4fe9d7a98a44d3  results/qwen35-to-qwen38-overnight-20261020/raw/generation/deveval-stage2/deveval-stage2.log
+989878cdc203b0c92885c757ca02c0bb437ef4a3a4babac8c39c4b0aaadf34a4  results/qwen35-to-qwen38-overnight-20261020/raw/generation/deveval-stage2/results/deveval/qwen35-9B-to-qwen38-27B/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-6eebd28baf.jsonl
+ac3699fe585093a72acf20110ea8a6240b8a7427c8d5b72eaac98071bb993d2a  results/qwen35-to-qwen38-overnight-20261020/raw/generation/deveval-stage2/results/deveval/qwen35-9B-to-qwen38-27B/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-6eebd28baf.scores.jsonl
+87525a0f3e9cb0e62b240a4c1a5d878f0989cc884f74ec7bdb4b30682579fcbe  results/qwen35-to-qwen38-overnight-20261020/raw/generation/deveval-stage2/results/deveval/qwen35-9B-to-qwen38-27B/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-7f2a33aac2.jsonl
+30b633c289b612af1032317c909cf99a9ad27f3fc42477734e528aca94413e95  results/qwen35-to-qwen38-overnight-20261020/raw/generation/deveval-stage2/results/deveval/qwen35-9B-to-qwen38-27B/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-7f2a33aac2.scores.jsonl

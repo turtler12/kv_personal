@@ -1,0 +1,22 @@
+[bcb_worker] 200/497
+[bcb_worker] 400/497
+[bcb_worker] 497 done
+{
+ "/home/ubuntu/qwen35_campaign/reason-code-merged-20261020/bcb-native27/bcb/native/qwen38-27B/full-cbdb304130.jsonl": {
+  "bench": "bcb",
+  "rows": 500,
+  "scored": 500,
+  "new": 500,
+  "pass": 306,
+  "status": {
+   "pass": 306,
+   "fail": 191,
+   "null": 3
+  },
+  "kinds": {
+   "ok": 497,
+   "looped": 1,
+   "out_of_budget": 2
+  }
+ }
+}

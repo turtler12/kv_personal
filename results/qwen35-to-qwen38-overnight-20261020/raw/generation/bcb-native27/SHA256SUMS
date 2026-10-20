@@ -1,0 +1,8 @@
+c6e36ff44417de6290173d76a89a444c1e928f97769bbe26e1138210fc7374cb  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-native27/bcb-native27-retry.log
+550736221988869b5cc371997bbdc2907ec253ebe8ce80eead56372a9b1dd7ac  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-native27/bcb-native27-score-first.log
+9d6bc73bc8410dde843766b1ff68091dc584c6ce25a4b0b24fe15e2ef7e7de9a  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-native27/original-primary.log
+879532883c1dd76d30ba78713e068ce5f36b61da59ee15664fb0963e35fb152f  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-native27/original-tail.log
+828c7fc6945da9cef040af9640471bb9bd7fb30a390ab357f38a777438dd7eaf  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-native27/results/bcb/native/qwen38-27B/_scores/full-77c7f92f8f.scores.jsonl
+f406d29ee48182616897c9cead3cd69c24f7544cefb8531baf29858acba575e2  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-native27/results/bcb/native/qwen38-27B/_scores/full-cbdb304130.scores.jsonl
+61f079ecd88e669c7057b7b0db039a925406c666fa34832786fcf6625e613ee8  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-native27/results/bcb/native/qwen38-27B/full-77c7f92f8f.jsonl
+f6f79a79345c787b0511b058219c94977101e2b6447e125606716e40a85bf426  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-native27/results/bcb/native/qwen38-27B/full-cbdb304130.jsonl

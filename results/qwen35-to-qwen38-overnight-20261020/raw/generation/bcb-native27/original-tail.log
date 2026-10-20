@@ -1,0 +1,159 @@
+[reason] bcb B: slots 1 (batch 1), 250 to run -> /home/ubuntu/qwen35_campaign/reason-wave5-20261020/bcb-native27-tail/bcb/native/qwen38-27B/full-cbdb304130.jsonl
+Loading weights:   0%|          | 0/851 [00:00<?, ?it/s]Loading weights:   0%|          | 1/851 [00:00<07:13,  1.96it/s]Loading weights:   0%|          | 2/851 [00:01<07:51,  1.80it/s]Loading weights:   2%|▏         | 14/851 [00:01<00:49, 16.86it/s]Loading weights:   2%|▏         | 21/851 [00:01<00:33, 24.46it/s]Loading weights:   4%|▍         | 37/851 [00:01<00:17, 45.91it/s]Loading weights:   5%|▌         | 45/851 [00:01<00:18, 43.36it/s]Loading weights:   7%|▋         | 60/851 [00:01<00:13, 58.02it/s]Loading weights:   8%|▊         | 68/851 [00:01<00:12, 60.47it/s]Loading weights:  10%|▉         | 81/851 [00:02<00:10, 72.58it/s]Loading weights:  11%|█         | 93/851 [00:02<00:12, 61.63it/s]Loading weights:  14%|█▎        | 116/851 [00:02<00:07, 92.75it/s]Loading weights:  15%|█▌        | 128/851 [00:02<00:07, 92.75it/s]Loading weights:  16%|█▋        | 139/851 [00:02<00:08, 80.27it/s]Loading weights:  18%|█▊        | 149/851 [00:02<00:10, 64.18it/s]Loading weights:  20%|█▉        | 167/851 [00:03<00:09, 70.92it/s]Loading weights:  22%|██▏       | 183/851 [00:03<00:08, 82.27it/s]Loading weights:  23%|██▎       | 195/851 [00:03<00:08, 79.81it/s]Loading weights:  24%|██▍       | 206/851 [00:03<00:07, 82.66it/s]Loading weights:  26%|██▌       | 221/851 [00:03<00:08, 72.51it/s]Loading weights:  28%|██▊       | 235/851 [00:03<00:07, 84.59it/s]Loading weights:  29%|██▉       | 249/851 [00:04<00:06, 93.92it/s]Loading weights:  31%|███       | 260/851 [00:04<00:08, 68.59it/s]Loading weights:  33%|███▎      | 277/851 [00:04<00:06, 87.08it/s]Loading weights:  34%|███▍      | 288/851 [00:04<00:06, 82.16it/s]Loading weights:  35%|███▌      | 298/851 [00:04<00:07, 77.34it/s]Loading weights:  36%|███▌      | 307/851 [00:04<00:07, 69.59it/s]Loading weights:  37%|███▋      | 315/851 [00:05<00:07, 67.97it/s]Loading weights:  38%|███▊      | 326/851 [00:05<00:08, 62.76it/s]Loading weights:  40%|████      | 343/851 [00:05<00:06, 82.50it/s]Loading weights:  42%|████▏     | 355/851 [00:05<00:06, 77.96it/s]Loading weights:  43%|████▎     | 364/851 [00:05<00:07, 62.10it/s]Loading weights:  44%|████▍     | 378/851 [00:06<00:07, 63.25it/s]Loading weights:  47%|████▋     | 397/851 [00:06<00:06, 74.92it/s]Loading weights:  48%|████▊     | 411/851 [00:06<00:05, 80.21it/s]Loading weights:  49%|████▉     | 420/851 [00:06<00:06, 69.58it/s]Loading weights:  51%|█████     | 436/851 [00:06<00:05, 79.86it/s]Loading weights:  53%|█████▎    | 450/851 [00:06<00:05, 78.33it/s]Loading weights:  54%|█████▍    | 462/851 [00:07<00:06, 64.42it/s]Loading weights:  57%|█████▋    | 486/851 [00:07<00:03, 91.79it/s]Loading weights:  58%|█████▊    | 497/851 [00:07<00:04, 86.48it/s]Loading weights:  60%|█████▉    | 507/851 [00:07<00:04, 75.33it/s]Loading weights:  61%|██████    | 519/851 [00:07<00:04, 72.65it/s]Loading weights:  62%|██████▏   | 527/851 [00:07<00:04, 65.10it/s]Loading weights:  64%|██████▎   | 542/851 [00:08<00:04, 76.83it/s]Loading weights:  65%|██████▌   | 556/851 [00:08<00:04, 73.50it/s]Loading weights:  67%|██████▋   | 568/851 [00:08<00:03, 76.91it/s]Loading weights:  68%|██████▊   | 577/851 [00:08<00:03, 75.84it/s]Loading weights:  70%|██████▉   | 592/851 [00:08<00:03, 83.26it/s]Loading weights:  71%|███████   | 601/851 [00:08<00:03, 78.35it/s]Loading weights:  72%|███████▏  | 609/851 [00:08<00:03, 74.75it/s]Loading weights:  73%|███████▎  | 619/851 [00:09<00:03, 67.73it/s]Loading weights:  74%|███████▍  | 630/851 [00:09<00:03, 73.52it/s]Loading weights:  76%|███████▌  | 648/851 [00:09<00:02, 97.85it/s]Loading weights:  77%|███████▋  | 659/851 [00:09<00:02, 92.56it/s]Loading weights:  79%|███████▊  | 669/851 [00:09<00:02, 86.93it/s]Loading weights:  80%|███████▉  | 679/851 [00:09<00:02, 80.30it/s]Loading weights:  81%|████████  | 688/851 [00:09<00:02, 75.87it/s]Loading weights:  82%|████████▏ | 700/851 [00:10<00:02, 68.55it/s]Loading weights:  84%|████████▍ | 717/851 [00:10<00:01, 83.38it/s]Loading weights:  86%|████████▌ | 730/851 [00:10<00:01, 76.77it/s]Loading weights:  87%|████████▋ | 739/851 [00:10<00:01, 75.49it/s]Loading weights:  88%|████████▊ | 750/851 [00:10<00:01, 72.66it/s]Loading weights:  90%|████████▉ | 764/851 [00:10<00:01, 77.32it/s]Loading weights:  92%|█████████▏| 783/851 [00:11<00:00, 95.15it/s]Loading weights:  93%|█████████▎| 793/851 [00:11<00:00, 76.22it/s]Loading weights:  95%|█████████▍| 808/851 [00:11<00:00, 85.35it/s]Loading weights:  96%|█████████▌| 818/851 [00:11<00:00, 88.44it/s]Loading weights:  97%|█████████▋| 828/851 [00:11<00:00, 86.03it/s]Loading weights:  98%|█████████▊| 837/851 [00:11<00:00, 83.08it/s]Loading weights:  99%|█████████▉| 846/851 [00:11<00:00, 66.49it/s]Loading weights: 100%|██████████| 851/851 [00:11<00:00, 71.01it/s]
+[qwen35] bcb B step 1024: 1/1 rows live, 2 started, 50.7 ms/step, width 971
+[qwen35] bcb B step 2048: 1/1 rows live, 4 started, 50.7 ms/step, width 475
+[qwen35] bcb B step 3072: 1/1 rows live, 6 started, 50.8 ms/step, width 477
+[qwen35] bcb B step 4096: 1/1 rows live, 8 started, 50.9 ms/step, width 885
+[qwen35] bcb B step 5120: 1/1 rows live, 9 started, 50.9 ms/step, width 1665
+[qwen35] bcb B step 6144: 1/1 rows live, 10 started, 50.9 ms/step, width 719
+[qwen35] bcb B step 7168: 1/1 rows live, 11 started, 50.9 ms/step, width 896
+[qwen35] bcb B step 8192: 1/1 rows live, 12 started, 50.9 ms/step, width 1251
+[qwen35] bcb B step 9216: 1/1 rows live, 13 started, 50.8 ms/step, width 1196
+[qwen35] bcb B step 10240: 1/1 rows live, 13 started, 50.8 ms/step, width 2220
+[qwen35] bcb B step 11264: 1/1 rows live, 15 started, 50.8 ms/step, width 541
+[qwen35] bcb B step 12288: 1/1 rows live, 16 started, 50.8 ms/step, width 431
+[qwen35] bcb B step 13312: 1/1 rows live, 17 started, 50.8 ms/step, width 638
+[qwen35] bcb B step 14336: 1/1 rows live, 18 started, 50.8 ms/step, width 433
+[qwen35] bcb B step 15360: 1/1 rows live, 20 started, 50.9 ms/step, width 484
+[qwen35] bcb B step 16384: 1/1 rows live, 21 started, 50.9 ms/step, width 882
+[qwen35] bcb B step 17408: 1/1 rows live, 24 started, 50.9 ms/step, width 376
+[qwen35] bcb B step 18432: 1/1 rows live, 25 started, 50.9 ms/step, width 1204
+[qwen35] bcb B step 19456: 1/1 rows live, 27 started, 50.9 ms/step, width 856
+[qwen35] bcb B step 20480: 1/1 rows live, 29 started, 50.9 ms/step, width 316
+[qwen35] bcb B step 21504: 1/1 rows live, 31 started, 50.9 ms/step, width 480
+[qwen35] bcb B step 22528: 1/1 rows live, 33 started, 50.9 ms/step, width 416
+[qwen35] bcb B step 23552: 1/1 rows live, 34 started, 50.9 ms/step, width 541
+[qwen35] bcb B step 24576: 1/1 rows live, 36 started, 50.9 ms/step, width 622
+[qwen35] bcb B step 25600: 1/1 rows live, 39 started, 50.9 ms/step, width 593
+[qwen35] bcb B step 26624: 1/1 rows live, 42 started, 50.9 ms/step, width 251
+[qwen35] bcb B step 27648: 1/1 rows live, 44 started, 50.9 ms/step, width 1493
+[qwen35] bcb B step 28672: 1/1 rows live, 44 started, 50.9 ms/step, width 2517
+[qwen35] bcb B step 29696: 1/1 rows live, 45 started, 50.9 ms/step, width 196
+[qwen35] bcb B step 30720: 1/1 rows live, 47 started, 50.9 ms/step, width 789
+[qwen35] bcb B step 31744: 1/1 rows live, 49 started, 50.9 ms/step, width 874
+[qwen35] bcb B step 32768: 1/1 rows live, 52 started, 50.9 ms/step, width 742
+[qwen35] bcb B step 33792: 1/1 rows live, 53 started, 50.9 ms/step, width 646
+[qwen35] bcb B step 34816: 1/1 rows live, 56 started, 50.9 ms/step, width 259
+[qwen35] bcb B step 35840: 1/1 rows live, 57 started, 50.9 ms/step, width 1176
+[qwen35] bcb B step 36864: 1/1 rows live, 58 started, 50.9 ms/step, width 759
+[qwen35] bcb B step 37888: 1/1 rows live, 61 started, 50.9 ms/step, width 334
+[qwen35] bcb B step 38912: 1/1 rows live, 63 started, 50.9 ms/step, width 1109
+[qwen35] bcb B step 39936: 1/1 rows live, 66 started, 50.9 ms/step, width 332
+[qwen35] bcb B step 40960: 1/1 rows live, 68 started, 50.9 ms/step, width 439
+[qwen35] bcb B step 41984: 1/1 rows live, 69 started, 50.9 ms/step, width 1054
+[qwen35] bcb B step 43008: 1/1 rows live, 71 started, 50.9 ms/step, width 837
+[qwen35] bcb B step 44032: 1/1 rows live, 73 started, 50.9 ms/step, width 918
+[qwen35] bcb B step 45056: 1/1 rows live, 74 started, 50.9 ms/step, width 699
+[qwen35] bcb B step 46080: 1/1 rows live, 76 started, 51.0 ms/step, width 906
+[qwen35] bcb B step 47104: 1/1 rows live, 79 started, 51.0 ms/step, width 977
+[qwen35] bcb B step 48128: 1/1 rows live, 81 started, 51.0 ms/step, width 607
+[qwen35] bcb B step 49152: 1/1 rows live, 82 started, 51.0 ms/step, width 734
+[qwen35] bcb B step 50176: 1/1 rows live, 85 started, 51.0 ms/step, width 219
+[qwen35] bcb B step 51200: 1/1 rows live, 87 started, 51.0 ms/step, width 587
+[qwen35] bcb B step 52224: 1/1 rows live, 90 started, 51.0 ms/step, width 452
+[qwen35] bcb B step 53248: 1/1 rows live, 92 started, 51.0 ms/step, width 250
+[qwen35] bcb B step 54272: 1/1 rows live, 94 started, 51.0 ms/step, width 569
+[qwen35] bcb B step 55296: 1/1 rows live, 95 started, 51.0 ms/step, width 1403
+[qwen35] bcb B step 56320: 1/1 rows live, 98 started, 51.0 ms/step, width 381
+[qwen35] bcb B step 57344: 1/1 rows live, 100 started, 51.0 ms/step, width 268
+[qwen35] bcb B step 58368: 1/1 rows live, 101 started, 51.0 ms/step, width 1212
+[qwen35] bcb B step 59392: 1/1 rows live, 102 started, 51.0 ms/step, width 1117
+[qwen35] bcb B step 60416: 1/1 rows live, 104 started, 51.0 ms/step, width 712
+[qwen35] bcb B step 61440: 1/1 rows live, 106 started, 51.0 ms/step, width 567
+[qwen35] bcb B step 62464: 1/1 rows live, 107 started, 51.0 ms/step, width 392
+[qwen35] bcb B step 63488: 1/1 rows live, 109 started, 51.0 ms/step, width 583
+[qwen35] bcb B step 64512: 1/1 rows live, 112 started, 51.0 ms/step, width 301
+[qwen35] bcb B step 65536: 1/1 rows live, 114 started, 51.0 ms/step, width 547
+[qwen35] bcb B step 66560: 1/1 rows live, 116 started, 51.0 ms/step, width 625
+[qwen35] bcb B step 67584: 1/1 rows live, 118 started, 51.0 ms/step, width 381
+[qwen35] bcb B step 68608: 1/1 rows live, 120 started, 51.0 ms/step, width 1098
+[qwen35] bcb B step 69632: 1/1 rows live, 121 started, 51.0 ms/step, width 753
+[qwen35] bcb B step 70656: 1/1 rows live, 123 started, 51.0 ms/step, width 703
+[qwen35] bcb B step 71680: 1/1 rows live, 124 started, 51.0 ms/step, width 1278
+[qwen35] bcb B step 72704: 1/1 rows live, 125 started, 51.0 ms/step, width 1076
+[qwen35] bcb B step 73728: 1/1 rows live, 127 started, 51.0 ms/step, width 987
+[qwen35] bcb B step 74752: 1/1 rows live, 129 started, 51.0 ms/step, width 708
+[qwen35] bcb B step 75776: 1/1 rows live, 129 started, 51.0 ms/step, width 1732
+[qwen35] bcb B step 76800: 1/1 rows live, 131 started, 51.0 ms/step, width 906
+[qwen35] bcb B step 77824: 1/1 rows live, 133 started, 51.0 ms/step, width 737
+[qwen35] bcb B step 78848: 1/1 rows live, 135 started, 51.0 ms/step, width 480
+[qwen35] bcb B step 79872: 1/1 rows live, 136 started, 51.0 ms/step, width 1286
+[qwen35] bcb B step 80896: 1/1 rows live, 139 started, 51.0 ms/step, width 804
+[qwen35] bcb B step 81920: 1/1 rows live, 141 started, 51.0 ms/step, width 414
+[qwen35] bcb B step 82944: 1/1 rows live, 144 started, 51.0 ms/step, width 690
+[qwen35] bcb B step 83968: 1/1 rows live, 144 started, 51.0 ms/step, width 1714
+[qwen35] bcb B step 84992: 1/1 rows live, 146 started, 51.0 ms/step, width 959
+[qwen35] bcb B step 86016: 1/1 rows live, 147 started, 51.0 ms/step, width 253
+[qwen35] bcb B step 87040: 1/1 rows live, 148 started, 51.0 ms/step, width 968
+[qwen35] bcb B step 88064: 1/1 rows live, 150 started, 51.0 ms/step, width 659
+[qwen35] bcb B step 89088: 1/1 rows live, 150 started, 51.0 ms/step, width 1683
+[qwen35] bcb B step 90112: 1/1 rows live, 152 started, 51.0 ms/step, width 546
+[qwen35] bcb B step 91136: 1/1 rows live, 153 started, 51.0 ms/step, width 702
+[qwen35] bcb B step 92160: 1/1 rows live, 155 started, 51.0 ms/step, width 452
+[qwen35] bcb B step 93184: 1/1 rows live, 157 started, 51.0 ms/step, width 595
+[qwen35] bcb B step 94208: 1/1 rows live, 159 started, 51.0 ms/step, width 463
+[qwen35] bcb B step 95232: 1/1 rows live, 161 started, 51.0 ms/step, width 290
+[qwen35] bcb B step 96256: 1/1 rows live, 163 started, 51.0 ms/step, width 412
+[qwen35] bcb B step 97280: 1/1 rows live, 166 started, 51.0 ms/step, width 323
+[qwen35] bcb B step 98304: 1/1 rows live, 167 started, 51.0 ms/step, width 1006
+[qwen35] bcb B step 99328: 1/1 rows live, 168 started, 51.0 ms/step, width 616
+[qwen35] bcb B step 100352: 1/1 rows live, 169 started, 51.0 ms/step, width 408
+[qwen35] bcb B step 101376: 1/1 rows live, 170 started, 51.0 ms/step, width 828
+[qwen35] bcb B step 102400: 1/1 rows live, 173 started, 51.0 ms/step, width 454
+[qwen35] bcb B step 103424: 1/1 rows live, 175 started, 51.0 ms/step, width 700
+[qwen35] bcb B step 104448: 1/1 rows live, 176 started, 51.0 ms/step, width 665
+[qwen35] bcb B step 105472: 1/1 rows live, 178 started, 51.0 ms/step, width 681
+[qwen35] bcb B step 106496: 1/1 rows live, 180 started, 51.0 ms/step, width 362
+[qwen35] bcb B step 107520: 1/1 rows live, 182 started, 51.0 ms/step, width 937
+[qwen35] bcb B step 108544: 1/1 rows live, 183 started, 51.0 ms/step, width 711
+[qwen35] bcb B step 109568: 1/1 rows live, 185 started, 51.0 ms/step, width 487
+[qwen35] bcb B step 110592: 1/1 rows live, 186 started, 51.0 ms/step, width 1032
+[qwen35] bcb B step 111616: 1/1 rows live, 188 started, 51.0 ms/step, width 435
+[qwen35] bcb B step 112640: 1/1 rows live, 189 started, 51.0 ms/step, width 1113
+[qwen35] bcb B step 113664: 1/1 rows live, 190 started, 51.0 ms/step, width 2330
+[qwen35] bcb B step 114688: 1/1 rows live, 191 started, 51.0 ms/step, width 556
+[qwen35] bcb B step 115712: 1/1 rows live, 193 started, 51.0 ms/step, width 674
+[qwen35] bcb B step 116736: 1/1 rows live, 195 started, 51.0 ms/step, width 1239
+[qwen35] bcb B step 117760: 1/1 rows live, 197 started, 51.0 ms/step, width 785
+[qwen35] bcb B step 118784: 1/1 rows live, 198 started, 51.0 ms/step, width 542
+[qwen35] bcb B step 119808: 1/1 rows live, 199 started, 51.0 ms/step, width 1093
+[qwen35] bcb B step 120832: 1/1 rows live, 202 started, 51.0 ms/step, width 244
+[qwen35] bcb B step 121856: 1/1 rows live, 203 started, 51.0 ms/step, width 1135
+[qwen35] bcb B step 122880: 1/1 rows live, 205 started, 51.0 ms/step, width 584
+[qwen35] bcb B step 123904: 1/1 rows live, 206 started, 51.0 ms/step, width 737
+[qwen35] bcb B step 124928: 1/1 rows live, 208 started, 51.0 ms/step, width 1070
+[qwen35] bcb B step 125952: 1/1 rows live, 209 started, 51.0 ms/step, width 389
+[qwen35] bcb B step 126976: 1/1 rows live, 210 started, 51.1 ms/step, width 1234
+[qwen35] bcb B step 128000: 1/1 rows live, 212 started, 51.1 ms/step, width 535
+[qwen35] bcb B step 129024: 1/1 rows live, 213 started, 51.1 ms/step, width 807
+[qwen35] bcb B step 130048: 1/1 rows live, 215 started, 51.1 ms/step, width 848
+[qwen35] bcb B step 131072: 1/1 rows live, 216 started, 51.1 ms/step, width 995
+[qwen35] bcb B step 132096: 1/1 rows live, 216 started, 51.1 ms/step, width 2019
+[qwen35] bcb B step 133120: 1/1 rows live, 216 started, 51.1 ms/step, width 3043
+[qwen35] bcb B step 134144: 1/1 rows live, 216 started, 51.1 ms/step, width 4067
+[qwen35] bcb B step 135168: 1/1 rows live, 218 started, 51.1 ms/step, width 441
+[qwen35] bcb B step 136192: 1/1 rows live, 221 started, 51.1 ms/step, width 478
+[qwen35] bcb B step 137216: 1/1 rows live, 224 started, 51.1 ms/step, width 275
+[qwen35] bcb B step 138240: 1/1 rows live, 225 started, 51.1 ms/step, width 960
+[qwen35] bcb B step 139264: 1/1 rows live, 228 started, 51.1 ms/step, width 438
+[qwen35] bcb B step 140288: 1/1 rows live, 231 started, 51.1 ms/step, width 413
+[qwen35] bcb B step 141312: 1/1 rows live, 233 started, 51.1 ms/step, width 564
+[qwen35] bcb B step 142336: 1/1 rows live, 235 started, 51.1 ms/step, width 772
+[qwen35] bcb B step 143360: 1/1 rows live, 238 started, 51.1 ms/step, width 371
+[qwen35] bcb B step 144384: 1/1 rows live, 239 started, 51.1 ms/step, width 964
+[qwen35] bcb B step 145408: 1/1 rows live, 241 started, 51.1 ms/step, width 506
+[qwen35] bcb B step 146432: 1/1 rows live, 243 started, 51.1 ms/step, width 1026
+[qwen35] bcb B step 147456: 1/1 rows live, 243 started, 51.1 ms/step, width 2050
+[qwen35] bcb B step 148480: 1/1 rows live, 243 started, 51.1 ms/step, width 3074
+[qwen35] bcb B step 149504: 1/1 rows live, 243 started, 51.1 ms/step, width 4098
+[qwen35] bcb B step 150528: 1/1 rows live, 245 started, 51.1 ms/step, width 475
+[qwen35] bcb B step 151552: 1/1 rows live, 247 started, 51.1 ms/step, width 778
+[qwen35] bcb B step 152576: 1/1 rows live, 249 started, 51.1 ms/step, width 528
+[reason] bcb B: 250 items in 7889s (46s prefill), 153550 steps, 51.1 ms/step, rows live 1.00, 20 tok/s, cache 0, peak 55.2 GB
+[reason] bcb B: slots 1 (batch 1), 2 to run -> /home/ubuntu/qwen35_campaign/reason-wave5-20261020/bcb-native27-tail/bcb/native/qwen38-27B/full-77c7f92f8f.jsonl
+[qwen35] bcb B step 1024: 1/1 rows live, 2 started, 51.0 ms/step, width 481
+[qwen35] bcb B step 2048: 1/1 rows live, 2 started, 51.0 ms/step, width 1505
+[qwen35] bcb B step 3072: 1/1 rows live, 2 started, 50.9 ms/step, width 2529
+[qwen35] bcb B step 4096: 1/1 rows live, 2 started, 50.9 ms/step, width 3553
+[qwen35] bcb B step 5120: 1/1 rows live, 2 started, 50.9 ms/step, width 4577
+[qwen35] bcb B step 6144: 1/1 rows live, 2 started, 50.9 ms/step, width 5601
