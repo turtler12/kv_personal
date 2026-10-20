@@ -183,7 +183,9 @@ Eight independent H100 jobs are now active for the overnight reasoning compariso
 | 4-5 | ContractNLI thinking | 50 per artifact | receiver replay 2,048 |
 | 6-7 | LongHealth thinking | 30 per artifact | receiver replay 2,048 |
 
-After launch, all eight processes were live. Observed HBM usage ranged from 69.9 to 76.8 GB and GPU utilization from 56% to 96%, confirming that the full eight-GPU wave is executing rather than queued.
+After launch, all eight mapped processes were live. Observed HBM usage ranged from 69.9 to 76.8 GB and GPU utilization from 56% to 96%, confirming that the full eight-GPU wave is executing rather than queued.
+
+Eight additional H100s on the Hannah and Nipun hosts were then assigned to matched native baselines for the same item counts and 4,096-token budgets: native 9B and native 27B for each of ZebraLogic, QuALITY thinking, ContractNLI thinking, and LongHealth thinking. All eight native jobs were live after model loading. Native-9B jobs used 18.4 to 23.3 GB HBM, native-27B jobs used 53.4 to 62.1 GB, and every GPU showed active utilization. The overnight reasoning comparison therefore has mapped stage 1, mapped stage 2, native 9B, and native 27B running concurrently rather than comparing against stale baselines.
 
 ## Evidence
 
