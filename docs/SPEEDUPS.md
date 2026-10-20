@@ -5,12 +5,12 @@
 **Correctness:** every change keeps outputs equal up to float precision. A CPU equivalence test (`tests/perf_eq/`) checks each one.
 
 ## Directives for every speedup round (user, 2026-10-20)
-1. **Regressions first.** Wherever the new code is slower than the old code (`docs/perf_baseline_old.md`), diff the hot path against `~/kvt_ref`, find exactly why it is slower, and fix it.
-2. **Then the fastest way, from first principles.** For each stage, work out the fastest conceptual implementation:
+1. **Go straight to the FASTEST way.** Do not port or revert to the old code's approach. The old numbers (`docs/perf_baseline_old.md`) are only a yardstick: every stage must at least beat them.
+2. **Work the fastest way out from first principles, per stage:**
    - roofline: FLOPs and bytes vs H200 limits;
    - what must be computed at all vs what can be cached or skipped;
    - batching, padding waste, kernel choice (SDPA / flash), CUDA graphs, host↔device syncs, Python overhead.
-3. **Implement only that fastest way in the new code.** Replace the slow path; do not add an option next to it. Delete what it supersedes.
+3. **Implement only that fastest way.** Replace the slow path; do not add an option next to it. Delete what it supersedes.
 4. **Outputs equal up to float precision.** Each change has an equivalence test and a measured before/after (`kvt perf` on the H200).
 
 ## Round 0: new code after integration (2026-10-20 14:40), before any speedup round
