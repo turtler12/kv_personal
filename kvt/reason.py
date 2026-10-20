@@ -403,6 +403,13 @@ def generate(model: Any, jobs: Any, *, slots: int, cache_len: int, stop_ids: set
 
         return glm5_generate(model, jobs, slots=slots, stop_ids=stop_ids, on_done=on_done, greedy=greedy,
                              sampling=sampling, label=label, stop_loops=stop_loops)
+    from .qwen35 import is_qwen35_model
+
+    if is_qwen35_model(model):
+        from .qwen35 import generate as qwen35_generate
+
+        return qwen35_generate(model, jobs, slots=slots, stop_ids=stop_ids, on_done=on_done, greedy=greedy,
+                               sampling=sampling, label=label, stop_loops=stop_loops)
     import torch
     from transformers import StaticCache
 

@@ -13,6 +13,7 @@ dynamic attention layer grows them by assigning concatenated tensors.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Iterator, Literal, TypeAlias
 
@@ -302,6 +303,186 @@ def forward_on_cache(model: Any, tail: Any, cache: Qwen35Cache) -> ForwardOutput
     return ForwardOutput(logits=logits.unsqueeze(1), past_key_values=extended)
 
 
+def generate(
+    model: Any,
+    jobs: Any,
+    *,
+    slots: int,
+    stop_ids: set[int],
+    on_done: Callable[..., None],
+    greedy: bool = False,
+    sampling: dict | None = None,
+    label: str = "",
+    stop_loops: bool = True,
+    **_ignored: Any,
+) -> dict[str, float]:
+    """Continuous-batch generation for Qwen3.5 hybrid caches.
+
+    Full-attention histories are left padded to the longest live row while the
+    fixed-size convolution and recurrent states are stacked by batch row.  The
+    native ``DynamicCache`` is reused between decode steps, avoiding a clone of
+    every recurrent matrix on every generated token.  It is rebuilt only when a
+    row finishes and is replaced by another prompt.
+    """
+    import gc
+    import time
+
+    import torch
+
+    from .reason import _pick, _Row, _uniforms
+
+    if slots < 1:
+        raise ValueError(f"slots must be positive, got {slots}")
+    gc.collect()
+    jobs = iter(jobs)
+    dev = input_device(model)
+    rows: list[Any] = [None] * slots
+    lens = [0] * slots
+    feed, pos = [0] * slots, [0] * slots
+    dynamic = None
+    stats = {"steps": 0, "live_row_steps": 0, "prefill_s": 0.0, "jobs": 0}
+
+    def place(b: int) -> Qwen35Cache | None:
+        rows[b], feed[b], pos[b], lens[b] = None, 0, 0, 0
+        while (job := next(jobs, None)) is not None:
+            t0 = time.time()
+            logits, cache = job.start()
+            if not isinstance(cache, Qwen35Cache):
+                raise TypeError(
+                    f"job {job.key}: Qwen3.5 generation needs a Qwen35Cache prefix "
+                    f"(got {type(cache).__name__})"
+                )
+            if cache.length != job.length:
+                raise ValueError(
+                    f"job {job.key}: prefix cache has {cache.length} positions, expected {job.length}"
+                )
+            row = _Row(job, None if greedy else _uniforms(job.seed, job.budget), stop_loops=stop_loops)
+            u = None if greedy else torch.tensor(row.u[:1], device=logits.device)
+            token = int(_pick(logits.reshape(1, -1), u, sampling)[0, 0])
+            stats["prefill_s"] += time.time() - t0
+            stats["jobs"] += 1
+            if row.push(token, stop_ids):
+                on_done(job, row.out, row.finished)
+                continue
+            rows[b], feed[b], pos[b], lens[b] = row, token, cache.length, cache.length
+            return cache
+        return None
+
+    def rebuild(old: Qwen35Cache | None, new: dict[int, Qwen35Cache]) -> Qwen35Cache | None:
+        live = [b for b in range(slots) if rows[b] is not None]
+        if not live:
+            return None
+        width = max(lens[b] for b in live)
+        ref = new[next(iter(new))] if new else old
+        if ref is None:  # pragma: no cover - guarded by live rows
+            raise RuntimeError("cannot rebuild a Qwen cache without a reference cache")
+        old_width = 0 if old is None else old.length
+        layers: list[LayerState] = []
+        for layer_index, ref_state in enumerate(ref.layers):
+            if isinstance(ref_state, FullAttentionState):
+                if ref_state.keys is None or ref_state.values is None:
+                    raise ValueError(f"Qwen full-attention layer {layer_index} is uninitialized")
+                keys = ref_state.keys.new_zeros((slots, *ref_state.keys.shape[1:2], width, ref_state.keys.shape[-1]))
+                values = ref_state.values.new_zeros(
+                    (slots, *ref_state.values.shape[1:2], width, ref_state.values.shape[-1])
+                )
+                for b in live:
+                    n = lens[b]
+                    source = new[b] if b in new else old
+                    if source is None:  # pragma: no cover - guarded by live rows
+                        raise RuntimeError(f"missing source cache for live row {b}")
+                    state = source.layers[layer_index]
+                    if not isinstance(state, FullAttentionState) or state.keys is None or state.values is None:
+                        raise TypeError(f"Qwen cache layer {layer_index} changed type while batching")
+                    hi = state.length if hasattr(state, "length") else (n if b in new else old_width)
+                    lo = hi - n
+                    keys[b, :, width - n:] = state.keys[0, :, lo:hi].to(keys.device)
+                    values[b, :, width - n:] = state.values[0, :, lo:hi].to(values.device)
+                layers.append(FullAttentionState(keys, values, True))
+                continue
+
+            conv_ref = ref_state.conv_state
+            recurrent_ref = ref_state.recurrent_state
+            conv = None if conv_ref is None else conv_ref.new_zeros((slots, *conv_ref.shape[1:]))
+            recurrent = None if recurrent_ref is None else recurrent_ref.new_zeros((slots, *recurrent_ref.shape[1:]))
+            for b in live:
+                source = new[b] if b in new else old
+                if source is None:  # pragma: no cover - guarded by live rows
+                    raise RuntimeError(f"missing source cache for live row {b}")
+                state = source.layers[layer_index]
+                if not isinstance(state, LinearAttentionState):
+                    raise TypeError(f"Qwen cache layer {layer_index} changed type while batching")
+                if conv is not None and state.conv_state is not None:
+                    conv[b] = state.conv_state[0].to(conv.device)
+                if recurrent is not None and state.recurrent_state is not None:
+                    recurrent[b] = state.recurrent_state[0].to(recurrent.device)
+            layers.append(LinearAttentionState(conv, recurrent, conv is not None, recurrent is not None, True))
+        return Qwen35Cache(layers, width)
+
+    def mask_for(width: int) -> Any:
+        mask = torch.zeros(slots, width + 1, dtype=torch.long, device=dev)
+        for b in range(slots):
+            visible = lens[b] + 1 if rows[b] is not None else 1
+            mask[b, width + 1 - visible:] = 1
+        return mask
+
+    t_start, step = time.time(), 0
+    try:
+        placed = {b: cache for b in range(slots) if (cache := place(b)) is not None}
+        batch = rebuild(None, placed)
+        dynamic = None if batch is None else to_dynamic(model, batch)
+        while dynamic is not None:
+            width = int(dynamic.get_seq_length())
+            with torch.inference_mode():
+                output = model(
+                    input_ids=torch.tensor(feed, device=dev)[:, None],
+                    attention_mask=mask_for(width),
+                    position_ids=torch.tensor(pos, device=dev)[:, None],
+                    past_key_values=dynamic,
+                    use_cache=True,
+                    logits_to_keep=1,
+                )
+            dynamic = output.past_key_values
+            logits = output.logits[:, -1, :]
+            u = None if greedy else torch.tensor(
+                [row.u[len(row.out)] if row else 0.5 for row in rows], device=logits.device
+            )
+            nxt = _pick(logits, u, sampling)[:, 0].tolist()
+            del output
+            step += 1
+            live = sum(row is not None for row in rows)
+            stats["steps"], stats["live_row_steps"] = step, stats["live_row_steps"] + live
+            for b in range(slots):
+                if rows[b] is not None:
+                    lens[b] += 1
+            ended = []
+            for b, row in enumerate(rows):
+                if row is None:
+                    continue
+                if row.push(nxt[b], stop_ids):
+                    on_done(row.job, row.out, row.finished)
+                    ended.append(b)
+                else:
+                    feed[b], pos[b] = nxt[b], pos[b] + 1
+            if ended:
+                current = from_dynamic(dynamic)
+                placed = {b: cache for b in ended if (cache := place(b)) is not None}
+                batch = rebuild(current, placed)
+                dynamic = None if batch is None else to_dynamic(model, batch)
+            if step % 1024 == 0:
+                elapsed = time.time() - t_start
+                print(
+                    f"[qwen35] {label} step {step}: {live}/{slots} rows live, {stats['jobs']} started, "
+                    f"{1000 * (elapsed - stats['prefill_s']) / step:.1f} ms/step, width {width}",
+                    flush=True,
+                )
+    finally:
+        dynamic = None
+    stats["wall_s"] = time.time() - t_start
+    stats["slots"], stats["cache_len"] = slots, 0
+    return stats
+
+
 __all__ = [
     "ForwardOutput",
     "FullAttentionState",
@@ -310,6 +491,7 @@ __all__ = [
     "Qwen35Cache",
     "forward_on_cache",
     "from_dynamic",
+    "generate",
     "is_qwen35_model",
     "length",
     "prefill",

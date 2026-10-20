@@ -72,19 +72,20 @@ class _FakeModel:
     def __call__(self, *, input_ids, past_key_values, position_ids, **_kwargs):
         self.calls.append((input_ids[0].tolist(), position_ids[0].tolist()))
         linear, full = past_key_values.layers
-        signal = input_ids.to(torch.float32).sum()
+        batch = input_ids.shape[0]
+        signal = input_ids.to(torch.float32).sum(dim=1)
         if linear.conv_states[0] is None:
-            linear.conv_states[0] = torch.zeros(1, 3, 2)
-            linear.recurrent_states[0] = torch.zeros(1, 2, 2, 2)
+            linear.conv_states[0] = torch.zeros(batch, 3, 2)
+            linear.recurrent_states[0] = torch.zeros(batch, 2, 2, 2)
             linear.is_conv_states_initialized[0] = True
             linear.is_recurrent_states_initialized[0] = True
             linear.conv_kernel_size[0] = 2
             linear.device, linear.dtype = linear.conv_states[0].device, linear.conv_states[0].dtype
-        linear.conv_states[0].add_(signal)
-        linear.recurrent_states[0].add_(signal)
+        linear.conv_states[0].add_(signal.reshape(batch, 1, 1))
+        linear.recurrent_states[0].add_(signal.reshape(batch, 1, 1, 1))
         linear.has_previous_state[0] = True
 
-        piece = input_ids.to(torch.float32).view(1, 1, -1, 1).expand(-1, 2, -1, 2)
+        piece = input_ids.to(torch.float32).view(batch, 1, -1, 1).expand(-1, 2, -1, 2)
         values = piece + 100
         if full.keys is None:
             full.lazy_initialization(piece, values)
@@ -166,6 +167,44 @@ class HybridCacheUnitTest(unittest.TestCase):
         self.assertEqual(tuple(forwarded.logits.shape), (1, 1, 32))
         self.assertEqual(forwarded.past_key_values.length, 7)
         torch.testing.assert_close(parent[0].conv_state, parent_conv)
+
+    def test_continuous_generation_is_independent_of_slots_and_refills(self) -> None:
+        from kvt.qwen35 import generate, prefill
+        from kvt.reason import GenJob, item_seed
+
+        prompts = [[3, 4], [7, 8, 9, 10], [11]]
+
+        def run(slots: int, order: list[int]):
+            model = _FakeModel()
+            got = {}
+
+            def start(prompt):
+                return prefill(model, prompt)
+
+            jobs = [
+                GenJob(
+                    key=index,
+                    seed=item_seed(0, f"q{index}"),
+                    length=len(prompts[index]),
+                    budget=5,
+                    start=lambda prompt=prompts[index]: start(prompt),
+                )
+                for index in order
+            ]
+            fake_transformers = SimpleNamespace(DynamicCache=_DynamicCache)
+            with mock.patch.dict(sys.modules, {"transformers": fake_transformers}):
+                stats = generate(
+                    model,
+                    jobs,
+                    slots=slots,
+                    stop_ids=set(),
+                    on_done=lambda job, tokens, finished: got.__setitem__(job.key, (list(tokens), finished)),
+                )
+            self.assertEqual(stats["jobs"], len(prompts))
+            return got
+
+        reference = run(1, [0, 1, 2])
+        self.assertEqual(run(2, [2, 0, 1]), reference)
 
 
 def _tiny_qwen35():
