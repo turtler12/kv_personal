@@ -40,11 +40,10 @@ from . import cache as cache_mod
 from . import store
 from .benchmarks import get_specs, load_benchmark_rows
 from .benchmarks.spec import with_bos, with_chat_options, with_letter_options
-from .calibration import CALIBRATIONS, CalibrationSpec
-from .decode import _torch, decode_boundary, empty_cuda
-from .device import cache_to_device, source_cache_rope_for_device
+from .calibration import CALIBRATIONS
+from .decode import _torch, empty_cuda
+from .device import cache_to_device
 from .latency import synchronized_benchmark
-from .map_fused import map_cache
 from .mapper import load_mapper_artifact
 from .modeling import QwenRotaryAdapter
 from .registry import gpu_budget_gb, load_model, resolve
@@ -141,20 +140,15 @@ class _Phases:
         return value
 
 
-def _forward(model: Any, ids: Any) -> Any:
-    """TTFT forward: prefill `ids`, keep only last-position logits (as the research baseline)."""
-    torch = _torch()
-    with torch.inference_mode():
-        return model(input_ids=ids, use_cache=True, logits_to_keep=1)
-
-
 def run_timing(
     prefill_name: str,
     decode_name: str,
     benchmarks: Sequence[str],
     *,
-    calibration: str,
-    map_method: str,
+    calibration: str | None = None,
+    map_method: str | None = None,
+    mapper_file: str | None = None,
+    native_window: int = 0,
     option_format: str = "text",
     bos: bool = False,
     examples: int | None = None,
@@ -169,22 +163,45 @@ def run_timing(
         raise ValueError("repetitions must be >= 30 (research split-GPU protocol)")
     if source_device == target_device:
         raise ValueError("split-GPU timing needs two different devices (A on one, B on the other)")
+    if native_window < 0:
+        raise ValueError("native_window must be non-negative")
     for name in (prefill_name, decode_name):
         if gpu_budget_gb(name) is not None:
             raise ValueError(f"{name} has a KVT_MAX_GPU_GB offload budget; offloaded timings are meaningless")
     torch = _torch()
-    spec = CALIBRATIONS[calibration]  # time EXACTLY the mapper that was evaluated (its calibration + method)
-    rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=spec.capture_stride, standardize=_STANDARDIZE,
-                     calib_key=spec.key(), method=map_method)
-    if rec is None:
-        raise RuntimeError(f"no selected {map_method} mapper for {prefill_name}->{decode_name} @ {calibration}; "
-                           "run `kvt learn` first")
-    pair = f"{prefill_name}->{decode_name}@{rec.digest[:12]}"
+    direct_artifact = None
+    rec = None
+    if mapper_file:
+        from pathlib import Path
+
+        direct = Path(mapper_file).expanduser().resolve()
+        if not direct.is_file():
+            raise ValueError(f"mapper file does not exist: {direct}")
+        try:
+            from .qwen35_map import load as load_qwen35_map
+
+            direct_artifact = load_qwen35_map(direct, device="cpu")
+        except ValueError:
+            direct_artifact = load_mapper_artifact(str(direct), device="cpu")
+        mapper_digest, mapper_k, mapper_path = direct_artifact.digest(), None, str(direct)
+    else:
+        if not calibration or not map_method:
+            raise ValueError("pass mapper_file, or both calibration and map_method")
+        spec = CALIBRATIONS[calibration]
+        rec = store.find(prefill_name, decode_name, lam=_LAMBDA, stride=spec.capture_stride,
+                         standardize=_STANDARDIZE, calib_key=spec.key(), method=map_method)
+        if rec is None:
+            raise RuntimeError(f"no selected {map_method} mapper for {prefill_name}->{decode_name} @ {calibration}; "
+                               "run `kvt learn` first")
+        mapper_digest, mapper_k, mapper_path = rec.digest, rec.k, rec.path
+    pair = f"{prefill_name}->{decode_name}@{mapper_digest[:12]}+win{native_window}"
     devices = (source_device, target_device)
     tok = _tokenizer(decode_name)
     report: dict[str, Any] = {"command": "timing", "protocol": _PROTOCOL, "prefill": prefill_name,
                               "decode": decode_name, "calibration": calibration, "map_method": map_method,
-                              "mapper_k": rec.k, "mapper_digest": rec.digest,
+                              "mapper_file": mapper_path if mapper_file else None,
+                              "mapper_k": mapper_k, "mapper_digest": mapper_digest,
+                              "native_window": native_window,
                               "warmups": warmups, "repetitions": repetitions,
                               "source_device": source_device, "target_device": target_device, "suites": {}}
     models: dict[str, Any] = {}
@@ -193,12 +210,16 @@ def run_timing(
         if not models:
             models["A"] = load_model(prefill_name, device=source_device, dtype=dtype).model.eval()
             models["B"] = load_model(decode_name, device=target_device, dtype=dtype).model.eval()
-            models["artifact"] = load_mapper_artifact(rec.path, device=target_device)
-            srope, trope = QwenRotaryAdapter(models["A"]), QwenRotaryAdapter(models["B"])
+            if direct_artifact is not None and hasattr(direct_artifact, "to"):
+                models["artifact"] = direct_artifact.to(device=target_device)
+            else:
+                models["artifact"] = load_mapper_artifact(mapper_path, device=target_device)
+            from .qwen35 import is_qwen35_model
+
+            srope = None if is_qwen35_model(models["A"]) else QwenRotaryAdapter(models["A"])
+            trope = None if is_qwen35_model(models["B"]) else QwenRotaryAdapter(models["B"])
+            models["srope"] = srope
             models["trope"] = trope
-            models["map_srope"] = source_cache_rope_for_device(
-                source_model=models["A"], target_model=models["B"], source_rope=srope, target_rope=trope,
-                source_device=source_device, target_device=target_device)
         return models
 
     for benchmark in benchmarks:
@@ -223,53 +244,69 @@ def run_timing(
 
             phases = [("native", prefill_name), ("native", decode_name)] + [
                 (f"{c}_{s}", prefill_name if c == "prefill" else pair)
-                for s, _ in splits(it) for c in ("e2e", "prefill", "transfer", "map", "decode")]
+                for s, _ in splits(it)
+                for c in ("e2e", "prefill", "transfer", "map", "native_window", "decode")]
             if not any(need(p, w) for p, w in phases):
                 continue
             m = resident()
-            A, B, artifact, trope, map_srope = m["A"], m["B"], m["artifact"], m["trope"], m["map_srope"]
+            A, B, artifact, srope, trope = m["A"], m["B"], m["artifact"], m["srope"], m["trope"]
             ids_a = torch.tensor([it["ids"]], device=source_device, dtype=torch.long)
             ids_b = torch.tensor([it["ids"]], device=target_device, dtype=torch.long)
-            ph.run(it["id"], "native", decode_name, lambda: _forward(B, ids_b).logits[:, -1, :])
-            ph.run(it["id"], "native", prefill_name, lambda: _forward(A, ids_a).logits[:, -1, :])
+            from . import arm as arm_mod
+
+            ph.run(it["id"], "native", decode_name, lambda: arm_mod.run_native(B, ids_b).logits)
+            ph.run(it["id"], "native", prefill_name, lambda: arm_mod.run_native(A, ids_a).logits)
             for split, n in splits(it):
-                prefix, boundary = ids_a[:, :n], ids_b[:, n:]
-                positions = torch.arange(n, device=target_device)
+                replay = min(native_window, n - 1) if split == "ctx" else 0
+                source_n = n - replay
+                prefix = ids_a[:, :source_n]
+                native_suffix = ids_b[:, source_n:n]
+                boundary = ids_b[:, n:]
 
                 def source_prefill(p=prefix) -> Any:
-                    return _forward(A, p)
+                    return arm_mod.native_prefix_cache(A, p)
 
                 def transfer(cache: Any) -> Any:
+                    from .qwen35 import Qwen35Cache
+
+                    if isinstance(cache, Qwen35Cache):
+                        from .qwen35_fit import cache_to
+
+                        return cache_to(cache, target_device)
                     return cache_to_device(cache, target_device)
 
-                def ridge_map(cache: Any, pos=positions) -> Any:
-                    return map_cache(cache, artifact, positions=pos,  # KVT_MAP_FUSED as the eval path
-                                                            source_rope=map_srope, target_rope=trope)
+                def ridge_map(cache: Any) -> Any:
+                    return arm_mod.bridge_cache(A, B, artifact, cache, bridge="mapped",
+                                                source_rope=srope, target_rope=trope)
+
+                def replay_native(mapped: Any, suffix=native_suffix) -> Any:
+                    return mapped if suffix.shape[1] == 0 else arm_mod.run_on_prefix(B, suffix, mapped).cache
 
                 def inject(mapped: Any, b=boundary) -> Any:
-                    legacy = tuple((layer.keys, layer.values) for layer in mapped)
-                    return decode_boundary(B, b, legacy).logits[:, -1, :]
+                    return arm_mod.run_on_prefix(B, b, mapped).logits
 
                 def e2e() -> Any:
-                    out = source_prefill()
-                    ph.sync()
-                    moved = transfer(out.past_key_values)
-                    ph.sync()
-                    return inject(ridge_map(moved))
+                    mapped = arm_mod.bridged_prefix_with_native_window(
+                        A, B, artifact, ids_a[:, :n], window=replay, bridge="mapped",
+                        source_rope=srope, target_rope=trope,
+                    )
+                    return inject(mapped)
 
                 with torch.inference_mode():  # one untimed pass: sample inputs for the components
                     sample_out = source_prefill()
-                    sample_moved = transfer(sample_out.past_key_values)
+                    sample_moved = transfer(sample_out)
                     sample_mapped = ridge_map(sample_moved)
-                    logits = inject(sample_mapped)
+                    sample_replayed = replay_native(sample_mapped)
+                    logits = inject(sample_replayed)
                     if not bool(torch.isfinite(logits).all().item()):
                         raise ValueError(f"non-finite transfer logits for {it['id']} ({split})")
                 ph.run(it["id"], f"e2e_{split}", pair, e2e)
                 ph.run(it["id"], f"prefill_{split}", prefill_name, source_prefill)
-                ph.run(it["id"], f"transfer_{split}", pair, lambda c=sample_out.past_key_values: transfer(c))
+                ph.run(it["id"], f"transfer_{split}", pair, lambda c=sample_out: transfer(c))
                 ph.run(it["id"], f"map_{split}", pair, lambda c=sample_moved: ridge_map(c))
-                ph.run(it["id"], f"decode_{split}", pair, lambda c=sample_mapped: inject(c))
-                del sample_out, sample_moved, sample_mapped, logits
+                ph.run(it["id"], f"native_window_{split}", pair, lambda c=sample_mapped: replay_native(c))
+                ph.run(it["id"], f"decode_{split}", pair, lambda c=sample_replayed: inject(c))
+                del sample_out, sample_moved, sample_mapped, sample_replayed, logits
                 empty_cuda()
         report["suites"][suite] = summarize(ph, items, prefill_name, decode_name, pair)
     models.clear()
@@ -299,7 +336,9 @@ def summarize(ph: _Phases, items: list[dict[str, Any]], a: str, b: str, pair: st
             row[f"A->B({split})"] = p50(it["id"], f"e2e_{split}", pair)  # end-to-end, one timer
             row[f"A->B({split})_parts"] = {  # components, each timed on its own
                 "A_prefill": p50(it["id"], f"prefill_{split}", a), "transfer": p50(it["id"], f"transfer_{split}", pair),
-                "map": p50(it["id"], f"map_{split}", pair), "B_decode": p50(it["id"], f"decode_{split}", pair)}
+                "map": p50(it["id"], f"map_{split}", pair),
+                "B_native_window": p50(it["id"], f"native_window_{split}", pair),
+                "B_decode": p50(it["id"], f"decode_{split}", pair)}
         per_item.append(row)
 
     def med(key: str) -> float | None:

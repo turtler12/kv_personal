@@ -173,8 +173,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_time.add_argument("--decode", required=True, action="append")
     p_time.add_argument("--benchmarks", nargs="+", required=True,
                         help="time exactly the prompts evaluate-benchmark scores for these benchmarks")
-    p_time.add_argument("--calibration", required=True, help="calibration preset / rc-<hash> of the timed mapper")
-    p_time.add_argument("--map-method", required=True, choices=["ridge", "heterofold", "ridge_distill", "rwridge"])
+    p_time.add_argument("--calibration", default=None, help="calibration preset / rc-<hash> of the timed mapper")
+    p_time.add_argument("--map-method", default=None, choices=["ridge", "heterofold", "ridge_distill", "rwridge"])
+    p_time.add_argument("--mapper-file", default=None,
+                        help="explicit mapper artifact path; replaces --calibration/--map-method")
+    p_time.add_argument("--native-window", type=int, default=0,
+                        help="ctx mode: map before the final W context tokens, then replay those tokens natively on B")
     p_time.add_argument("--option-format", choices=["text", "letters", "chat"], default="text")
     p_time.add_argument("--bos", action="store_true", help="time the BOS variant (same as evaluate-benchmark --bos)")
     p_time.add_argument("--examples", type=int, default=None, help="same as evaluate-benchmark --examples")
@@ -541,7 +545,8 @@ def main(argv: list[str] | None = None) -> int:
                           f"(rerun `kvt timing` without KVT_MAX_GPU_GB)")
                     continue
                 timing = run_timing(args.prefill, decode, args.benchmarks, calibration=args.calibration,
-                                    map_method=args.map_method, option_format=args.option_format,
+                                    map_method=args.map_method, mapper_file=args.mapper_file,
+                                    native_window=args.native_window, option_format=args.option_format,
                                     bos=args.bos, examples=args.examples, samples=args.timing_samples,
                                     dtype=args.dtype)  # split-GPU: cuda:0 (A) + cuda:1 (B)
                 _emit(timing, tables.render_timing_table(timing), as_json=args.json, command="timing")
@@ -549,9 +554,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "timing":
         from .timing import run_timing
 
+        if args.mapper_file and (args.calibration or args.map_method):
+            raise SystemExit("kvt timing --mapper-file: drop --calibration/--map-method")
+        if not args.mapper_file and not (args.calibration and args.map_method):
+            raise SystemExit("kvt timing: pass --mapper-file, or both --calibration and --map-method")
+
         for decode in args.decode:
             report = run_timing(
                 args.prefill, decode, args.benchmarks, calibration=args.calibration, map_method=args.map_method,
+                mapper_file=args.mapper_file, native_window=args.native_window,
                 option_format=args.option_format, bos=args.bos,
                 examples=args.examples, samples=args.samples,
                 warmups=args.warmups, repetitions=args.repetitions, source_device=args.source_device,

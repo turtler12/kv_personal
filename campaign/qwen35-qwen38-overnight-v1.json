@@ -1,0 +1,220 @@
+{
+  "schema_version": "qwen-overnight-manifest/v1",
+  "campaign": "qwen35-9B-to-qwen38-27B-screen-v1",
+  "protocol": {
+    "quality_evaluator": "kvt evaluate-benchmark",
+    "reasoning_evaluator": "kvt.reason",
+    "ttft_protocol": "kvt timing split-gpu-v1",
+    "x_axis_benchmarks": [
+      "needle2s_1k",
+      "needle2s_8k",
+      "needle2s_16k",
+      "needle2s_32k"
+    ],
+    "arms": {
+      "A": "qwen35-9B native",
+      "M0": "explicit mapper, no receiver-native context window",
+      "M1024": "same explicit mapper, final 1024 context tokens replayed natively on qwen38-27B",
+      "B": "qwen38-27B native"
+    }
+  },
+  "jobs": [
+    {
+      "id": "quality_contract_m0",
+      "group": "quality_reasoning_off",
+      "arm": "M0",
+      "benchmark": "quality_d50q10,contractnli_d50q10",
+      "command": [
+        "{python}", "-m", "kvt", "--json", "--device", "cuda:0", "evaluate-benchmark",
+        "--prefill", "qwen35-9B", "--decode", "qwen38-27B", "--mapper-file", "{mapper}",
+        "--benchmarks", "quality_d50q10", "contractnli_d50q10", "--option-format", "letters",
+        "--transfer-split", "ctx", "--examples", "500", "--native-window", "0", "--gpus", "1"
+      ],
+      "env": {
+        "PYTHONPATH": "{repo}",
+        "HF_DATASETS_OFFLINE": "1",
+        "KVT_CACHE_ROOT": "{cache_root}",
+        "KVT_QWEN_SOURCE_DEVICE": "cuda:0",
+        "KVT_QWEN_TARGET_DEVICE": "cuda:1"
+      },
+      "artifact_globs": ["{cache_root}/**/*.json"]
+    },
+    {
+      "id": "quality_contract_m1024",
+      "group": "quality_reasoning_off",
+      "arm": "M1024",
+      "benchmark": "quality_d50q10,contractnli_d50q10",
+      "depends_on": ["quality_contract_m0"],
+      "command": [
+        "{python}", "-m", "kvt", "--json", "--device", "cuda:0", "evaluate-benchmark",
+        "--prefill", "qwen35-9B", "--decode", "qwen38-27B", "--mapper-file", "{mapper}",
+        "--benchmarks", "quality_d50q10", "contractnli_d50q10", "--option-format", "letters",
+        "--transfer-split", "ctx", "--examples", "500", "--native-window", "1024", "--gpus", "1"
+      ],
+      "env": {
+        "PYTHONPATH": "{repo}",
+        "HF_DATASETS_OFFLINE": "1",
+        "KVT_CACHE_ROOT": "{cache_root}",
+        "KVT_QWEN_SOURCE_DEVICE": "cuda:0",
+        "KVT_QWEN_TARGET_DEVICE": "cuda:1"
+      },
+      "artifact_globs": ["{cache_root}/**/*.json"]
+    },
+    {
+      "id": "zebralogic_first_screen_m0",
+      "group": "zebralogic_first_screen",
+      "arm": "A,M0,B",
+      "benchmark": "zebralogic",
+      "command": [
+        "{python}", "-m", "kvt.reason", "--bench", "zebralogic", "--prefill", "qwen35-9B",
+        "--decode", "qwen38-27B", "--arms", "A", "B", "--mapper-file", "{mapper}",
+        "--examples", "50", "--batch", "1", "--seed", "0", "--retry-oob-from", "4096",
+        "--max-new", "8192", "--native-window", "0", "--no-compile"
+      ],
+      "env": {
+        "PYTHONPATH": "{repo}",
+        "HF_DATASETS_OFFLINE": "1",
+        "KVT_REASON_ROOT": "{reason_root}",
+        "KVT_CACHE_ROOT": "{cache_root}",
+        "KVT_QWEN_SOURCE_DEVICE": "cuda:0",
+        "KVT_QWEN_TARGET_DEVICE": "cuda:1"
+      },
+      "artifact_globs": ["{reason_root}/zebralogic/**/*.jsonl"]
+    },
+    {
+      "id": "zebralogic_first_screen_m1024",
+      "group": "zebralogic_first_screen",
+      "arm": "M1024",
+      "benchmark": "zebralogic",
+      "depends_on": ["zebralogic_first_screen_m0"],
+      "command": [
+        "{python}", "-m", "kvt.reason", "--bench", "zebralogic", "--prefill", "qwen35-9B",
+        "--decode", "qwen38-27B", "--mapper-file", "{mapper}", "--examples", "50", "--batch", "1",
+        "--seed", "0", "--retry-oob-from", "4096", "--max-new", "8192", "--native-window", "1024",
+        "--no-compile"
+      ],
+      "env": {
+        "PYTHONPATH": "{repo}",
+        "HF_DATASETS_OFFLINE": "1",
+        "KVT_REASON_ROOT": "{reason_root}",
+        "KVT_CACHE_ROOT": "{cache_root}",
+        "KVT_QWEN_SOURCE_DEVICE": "cuda:0",
+        "KVT_QWEN_TARGET_DEVICE": "cuda:1"
+      },
+      "artifact_globs": ["{reason_root}/zebralogic/**/*.jsonl"]
+    },
+    {
+      "id": "deveval_screen_m0",
+      "group": "deveval_screen",
+      "arm": "A,M0,B",
+      "benchmark": "deveval",
+      "command": [
+        "{python}", "-m", "kvt.reason", "--bench", "deveval", "--prefill", "qwen35-9B",
+        "--decode", "qwen38-27B", "--arms", "A", "B", "--mapper-file", "{mapper}",
+        "--examples", "50", "--batch", "1", "--seed", "0", "--retry-oob-from", "1024",
+        "--max-new", "4096", "--native-window", "0", "--no-compile"
+      ],
+      "env": {
+        "PYTHONPATH": "{repo}",
+        "HF_DATASETS_OFFLINE": "1",
+        "KVT_REASON_ROOT": "{reason_root}",
+        "KVT_CACHE_ROOT": "{cache_root}",
+        "KVT_QWEN_SOURCE_DEVICE": "cuda:0",
+        "KVT_QWEN_TARGET_DEVICE": "cuda:1"
+      },
+      "artifact_globs": ["{reason_root}/deveval/**/*.jsonl"]
+    },
+    {
+      "id": "deveval_screen_m1024",
+      "group": "deveval_screen",
+      "arm": "M1024",
+      "benchmark": "deveval",
+      "depends_on": ["deveval_screen_m0"],
+      "command": [
+        "{python}", "-m", "kvt.reason", "--bench", "deveval", "--prefill", "qwen35-9B",
+        "--decode", "qwen38-27B", "--mapper-file", "{mapper}", "--examples", "50", "--batch", "1",
+        "--seed", "0", "--retry-oob-from", "1024", "--max-new", "4096", "--native-window", "1024",
+        "--no-compile"
+      ],
+      "env": {
+        "PYTHONPATH": "{repo}",
+        "HF_DATASETS_OFFLINE": "1",
+        "KVT_REASON_ROOT": "{reason_root}",
+        "KVT_CACHE_ROOT": "{cache_root}",
+        "KVT_QWEN_SOURCE_DEVICE": "cuda:0",
+        "KVT_QWEN_TARGET_DEVICE": "cuda:1"
+      },
+      "artifact_globs": ["{reason_root}/deveval/**/*.jsonl"]
+    },
+    {
+      "id": "deveval_score",
+      "group": "deveval_screen",
+      "arm": "all",
+      "benchmark": "deveval",
+      "depends_on": ["deveval_screen_m0", "deveval_screen_m1024"],
+      "command": ["{python}", "-m", "kvt.gen_deveval", "score"],
+      "append_globs": ["{reason_root}/deveval/**/*.jsonl"],
+      "append_exclude_suffixes": [".scores.jsonl"],
+      "env": {
+        "PYTHONPATH": "{repo}",
+        "KVT_REASON_ROOT": "{reason_root}",
+        "KVT_DEVEVAL_ROOT": "{run_root}/deveval"
+      },
+      "artifact_globs": ["{reason_root}/deveval/**/*.scores.jsonl", "{run_root}/deveval/**/*"]
+    },
+    {
+      "id": "ttft_xaxis_m0",
+      "group": "ttft_xaxis",
+      "arm": "M0",
+      "benchmark": "needle2s_1k,needle2s_8k,needle2s_16k,needle2s_32k",
+      "command": [
+        "{python}", "-m", "kvt", "--json", "timing", "--prefill", "qwen35-9B", "--decode", "qwen38-27B",
+        "--mapper-file", "{mapper}", "--benchmarks", "needle2s_1k", "needle2s_8k", "needle2s_16k",
+        "needle2s_32k", "--option-format", "text", "--examples", "40", "--samples", "12", "--warmups", "10",
+        "--repetitions", "30", "--source-device", "cuda:0", "--target-device", "cuda:1", "--native-window", "0"
+      ],
+      "env": {
+        "PYTHONPATH": "{repo}",
+        "HF_DATASETS_OFFLINE": "1",
+        "KVT_CACHE_ROOT": "{cache_root}"
+      },
+      "artifact_globs": ["{cache_root}/timing/**/*.json"]
+    },
+    {
+      "id": "ttft_xaxis_m1024",
+      "group": "ttft_xaxis",
+      "arm": "M1024",
+      "benchmark": "needle2s_1k,needle2s_8k,needle2s_16k,needle2s_32k",
+      "depends_on": ["ttft_xaxis_m0"],
+      "command": [
+        "{python}", "-m", "kvt", "--json", "timing", "--prefill", "qwen35-9B", "--decode", "qwen38-27B",
+        "--mapper-file", "{mapper}", "--benchmarks", "needle2s_1k", "needle2s_8k", "needle2s_16k",
+        "needle2s_32k", "--option-format", "text", "--examples", "40", "--samples", "12", "--warmups", "10",
+        "--repetitions", "30", "--source-device", "cuda:0", "--target-device", "cuda:1", "--native-window", "1024"
+      ],
+      "env": {
+        "PYTHONPATH": "{repo}",
+        "HF_DATASETS_OFFLINE": "1",
+        "KVT_CACHE_ROOT": "{cache_root}"
+      },
+      "artifact_globs": ["{cache_root}/timing/**/*.json"]
+    },
+    {
+      "id": "aggregate_report",
+      "group": "report",
+      "arm": "all",
+      "benchmark": "all",
+      "always_run": true,
+      "depends_on": [
+        "quality_contract_m0", "quality_contract_m1024", "zebralogic_first_screen_m0",
+        "zebralogic_first_screen_m1024", "deveval_score", "ttft_xaxis_m0", "ttft_xaxis_m1024"
+      ],
+      "command": [
+        "{python}", "{repo}/tools/qwen_campaign_report.py", "--run-root", "{run_root}", "--mapper", "{mapper}",
+        "--json-out", "{run_root}/report/report.json", "--markdown-out", "{run_root}/report/REPORT.md"
+      ],
+      "env": {"PYTHONPATH": "{repo}"},
+      "artifact_globs": ["{run_root}/report/*"]
+    }
+  ]
+}

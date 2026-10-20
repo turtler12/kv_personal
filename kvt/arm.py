@@ -282,6 +282,47 @@ def bridged_prefix_cache(
     )
 
 
+def bridged_prefix_with_native_window(
+    prefill_model: Any,
+    decode_model: Any,
+    artifact: Any,
+    prefix_tokens: Any,
+    *,
+    window: int,
+    bridge: Bridge = "mapped",
+    source_rope: Any,
+    target_rope: Any,
+    key_renorm: bool = False,
+) -> tuple:
+    """Map the early prefix and replay the final ``window`` tokens natively on B.
+
+    The returned cache represents all of ``prefix_tokens``.  Every token is processed
+    exactly once: A sees ``prefix_tokens[:, :-window]`` and B sees the remaining
+    window.  ``window=0`` is exactly :func:`bridged_prefix_cache`.
+    """
+
+    length = int(prefix_tokens.shape[1])
+    if length < 1:
+        raise ValueError("prefix_tokens must contain at least one token")
+    if window < 0:
+        raise ValueError("window must be non-negative")
+    replay = min(int(window), max(0, length - 1))
+    split = length - replay
+    bridged = bridged_prefix_cache(
+        prefill_model,
+        decode_model,
+        artifact,
+        prefix_tokens[:, :split],
+        bridge=bridge,
+        source_rope=source_rope,
+        target_rope=target_rope,
+        key_renorm=key_renorm,
+    )
+    if not replay:
+        return bridged
+    return run_on_prefix(decode_model, prefix_tokens[:, split:], bridged).cache
+
+
 def with_native_sink(decode_model: Any, bridged: tuple, prefix_tokens: Any, sink: int) -> tuple:
     """1018 diagnostic: positions [0, ``sink``) of a bridged prefix cache replaced by the decode model's OWN K/V of
     ``prefix_tokens[:, :sink]`` (a ``sink``-token native prefill; exact, since by causality B's K/V there depend only on

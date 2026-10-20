@@ -648,6 +648,18 @@ def reason_mapper_path(name: str) -> Path:
     return root / f"{name}.safetensors"
 
 
+def explicit_mapper_arm(path: str | Path) -> str:
+    """Stable short arm label for an explicit mapper artifact path."""
+
+    resolved = Path(path).expanduser().resolve()
+    h = hashlib.sha256()
+    with resolved.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            h.update(chunk)
+    safe = re.sub(r"[^A-Za-z0-9._+-]", "_", resolved.stem)[:48] or "mapper"
+    return f"A->B@artifact:{safe}-{h.hexdigest()[:12]}"
+
+
 def resolve_cfg(cfg: str) -> tuple[str, str, Any]:
     """(map method, calibration preset name, CalibrationSpec) of a legacy id or rc-<hash> name."""
     from .calibration import CALIBRATIONS
@@ -731,7 +743,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
         show: int = 2, compiled: bool = True, key_renorm: bool = False, retry_oob_from: int | None = None,
         alloc_new: int | None = None, gpu_gb: float | None = None,
         on_batch: Callable[[], None] | None = None, models_cache: dict | None = None,
-        native_chat: str | None = None, native_sink: int = 0, items_from: int = 0) -> dict[str, float]:
+        native_chat: str | None = None, native_sink: int = 0, native_window: int = 0,
+        mapper_files: dict[str, str] | None = None, items_from: int = 0) -> dict[str, float]:
     """Generate every arm on the first ``examples`` items: only items WITHOUT a row in the arm's result file are
     generated and appended (existing rows are never rewritten). ``batch`` = the number of slots of :func:`generate`
     (``"auto"``: :func:`auto_batch` from the benchmark's FULL item set). ``retry_oob_from=N``: first the items still
@@ -741,6 +754,8 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
     model, not pair. ``on_batch`` is called after every flush of new rows (e.g. to refresh a table).
     ``native_sink=S`` (1018 diagnostic, transfer arms only): the first S prefix positions of the bridged cache are the
     decode model's own K/V (:func:`kvt.arm.with_native_sink`); own result set (settings ``native_sink``).
+    ``native_window=W``: A maps the context before its final W tokens, then B processes those W tokens natively before
+    the question.  Explicit mapper paths are supplied through ``mapper_files`` and are keyed by artifact digest.
     ``items_from=N``: only items ``[N, examples)`` (same fixed order; not part of the result key)."""
     import torch
 
@@ -761,13 +776,20 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
     models: dict[str, Any] = models_cache if models_cache is not None else {}  # shared across seeds (main --seeds)
     flush_every = float(os.environ.get("KVT_FLUSH_EVERY_S", "60"))
 
+    mapper_files = mapper_files or {}
+
     def model(name: str) -> tuple[Any, Any, Any]:
         """``name`` = a registry model, "<model>+lora:<file>" = that model with a kvt/reason_sft.py LoRA merged in, or
         "<model>+sft:<name>" = that model with the weights of a kvt/sft_small.py checkpoint."""
         if name not in models:
             base_name, _, lora = name.partition("+lora:")
             base_name, _, sft = base_name.partition("+sft:")
-            b = load_model(base_name, device=device, dtype=dtype)
+            model_device = device
+            if base_name == prefill.split("+")[0]:
+                model_device = os.environ.get("KVT_QWEN_SOURCE_DEVICE", model_device)
+            if base_name == decode.split("+")[0]:
+                model_device = os.environ.get("KVT_QWEN_TARGET_DEVICE", model_device)
+            b = load_model(base_name, device=model_device, dtype=dtype)
             m = b.model.eval()
             if lora:
                 from .reason_sft import merge_lora
@@ -777,7 +799,9 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 from .sft_small import load_into
 
                 load_into(m, sft)
-            models[name] = (m, b.tokenizer, QwenRotaryAdapter(m))
+            from .qwen35 import is_qwen35_model
+
+            models[name] = (m, b.tokenizer, None if is_qwen35_model(m) else QwenRotaryAdapter(m))
         return models[name]
 
     def peak_gb() -> float:
@@ -840,6 +864,10 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             if full_split:
                 raise SystemExit("--native-sink: ctx split only (KVT_REASON_TRANSFER_SPLIT=full is not supported)")
             settings["native_sink"] = int(native_sink)
+        if cfg and native_window:
+            if full_split:
+                raise SystemExit("--native-window: ctx split only (KVT_REASON_TRANSFER_SPLIT=full is not supported)")
+            settings["native_window"] = int(native_window)
         if cfg and os.environ.get("KVT_MAP_FP32") == "1":  # diagnostic: map applied in fp32 (kvt.arm.bridge_cache)
             settings["map_fp32"] = True
         if cfg and os.environ.get("KVT_MAP_FUSED") == "1":  # fused map apply (kvt/map_fused.py): own result set
@@ -851,7 +879,19 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
             if ignored:
                 raise SystemExit(f"{arm}: {ignored} have no effect on the GLM-5 bridge; unset them")
         artifact = None
-        if cfg and cfg.startswith("file:"):  # a mapper file from the reasoning store (kvt/reason_distill.py)
+        if cfg and cfg.startswith("artifact:"):
+            if arm not in mapper_files:
+                raise SystemExit(f"{arm}: explicit mapper path was not supplied")
+            fpath = Path(mapper_files[arm]).expanduser().resolve()
+            try:
+                from .qwen35_map import load as load_qwen35_map
+
+                artifact = load_qwen35_map(fpath, device="cpu")
+            except ValueError:
+                artifact = load_mapper_artifact(str(fpath), device=device)
+            settings["mapper_path"] = str(fpath)
+            settings["mapper_digest"] = artifact.digest()
+        elif cfg and cfg.startswith("file:"):  # a mapper file from the reasoning store (kvt/reason_distill.py)
             fpath = reason_mapper_path(cfg[len("file:"):])
             artifact = load_mapper_artifact(str(fpath), device=device)
             settings["mapper_digest"] = artifact.digest()
@@ -913,8 +953,10 @@ def run(bench_name: str, prefill: str, decode: str, arms: list[str], *, examples
                 t = torch.tensor([ids[:split]], dtype=torch.long)
                 if cfg:
                     pm, _, srope = model(prefill_name)
-                    c = arm_mod.bridged_prefix_cache(pm, gm, artifact, t, bridge="mapped", source_rope=srope,
-                                                     target_rope=trope, key_renorm=bool(settings.get("key_renorm")))
+                    c = arm_mod.bridged_prefix_with_native_window(
+                        pm, gm, artifact, t, window=int(settings.get("native_window", 0)), bridge="mapped",
+                        source_rope=srope, target_rope=trope, key_renorm=bool(settings.get("key_renorm")),
+                    )
                     if settings.get("native_sink"):
                         c = arm_mod.with_native_sink(gm, c, t, settings["native_sink"])
                 else:
@@ -1041,6 +1083,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--decode", required=True)
     ap.add_argument("--arms", nargs="*", default=[], help="B A Bq Aq")
     ap.add_argument("--cfg", nargs="*", default=[], help="mapper configs (legacy id or rc-<hash>) -> A->B@<cfg> arms")
+    ap.add_argument("--mapper-file", action="append", default=[],
+                    help="explicit mapper artifact path; repeat for multiple mapped arms")
     ap.add_argument("--examples", type=int, required=True)
     ap.add_argument("--batch", default="16",
                     help="generation slots: int, or 'auto' (kvt.reason.auto_batch: per model + benchmark)")
@@ -1064,10 +1108,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--native-sink", type=int, default=0,
                     help="transfer arms: B computes the first S prefix positions natively (attention sink; 1018 "
                          "diagnostic); own result key")
+    ap.add_argument("--native-window", type=int, default=0,
+                    help="transfer arms: map the context before its final W tokens, then replay those W tokens "
+                         "natively on B; own result key")
     ap.add_argument("--items-from", type=int, default=0,
                     help="run only items [N, --examples) of the fixed item order (not part of the result key)")
     a = ap.parse_args(argv)
-    arms = a.arms + [f"A->B@{c}" for c in a.cfg]
+    explicit = {mod.explicit_mapper_arm(path): str(Path(path).expanduser().resolve()) for path in a.mapper_file}
+    arms = a.arms + [f"A->B@{c}" for c in a.cfg] + list(explicit)
     batch = a.batch if a.batch == "auto" else int(a.batch)
     cache: dict = {}
     for seed in (a.seeds or [a.seed]):
@@ -1075,7 +1123,8 @@ def main(argv: list[str] | None = None) -> int:
                                  max_new=a.max_new, seed=seed, device=a.device, compiled=not a.no_compile,
                                  key_renorm=a.key_renorm, retry_oob_from=a.retry_oob_from, alloc_new=a.alloc_new,
                                  gpu_gb=a.gpu_gb, models_cache=cache, native_chat=a.native_chat,
-                                 native_sink=a.native_sink, items_from=a.items_from)), flush=True)
+                                 native_sink=a.native_sink, native_window=a.native_window,
+                                 mapper_files=explicit, items_from=a.items_from)), flush=True)
     return 0
 
 
