@@ -32,10 +32,12 @@ Auxiliary losses use frozen calibration-batch scale constants. They are never su
 
 ## Launch state
 
-- Full KL control launched on Hannah H100 GPUs 0-1 under `/home/ubuntu/qwen35_component_campaign`.
-- Three-H200 pod provisioning uses `/dev/shm/qwen_hf` for pinned model snapshots because its persistent overlay is only 50 GB.
-- Component-replay runtime and normalized objective ablations are under implementation and focused testing.
-- Existing jobs on occupied Deepseek GPUs were not interrupted.
+- The initial sequential full-KL launch on Hannah was stopped before optimization because generating 1,380 receiver-policy continuations on one GPU pair was the dominant bottleneck. No checkpoint was lost because training had not begun.
+- Policy generation is now sharded deterministically across 17 idle accelerators: 16 H100s across Hannah, Nipun, Megha, David, and safe Deepseek slots, plus one GH200. Every shard uses identical code, corpus digest, pinned receiver model, global row keys, and a 17-way modulo partition.
+- The merge path fails closed unless it observes every global row exactly once. The merged policy store will feed both the Lily KL control and the `KL + state` arms, ensuring their continuation targets are identical.
+- Three independent 32/8/8 document, 1,024-token real-weight component-replay ablations are running on the three-H200 pod with source-band widths 4, 8, and 12.
+- The transition-loss modes remain intentionally unavailable for full training until a serving-path transition-replay callback is integrated. The CLI rejects those modes rather than silently omitting the requested loss.
+- Existing jobs on occupied Deepseek GPUs 1, 2, 3, and 7 were not interrupted.
 
 ## Promotion gates
 
