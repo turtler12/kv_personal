@@ -103,11 +103,12 @@ The protocol used two H100 80GB GPUs, three warmups, 30 repetitions, and two QuA
 | arm | median TTFT | native 27B TTFT | speedup | saved |
 |---|---:|---:|---:|---:|
 | `a001` M0 context handoff | 350.5 ms | 756.0 ms | **2.16x** | 405.5 ms |
+| stage-2 attention-only M0 context handoff | 392.2 ms | 750.0 ms | **1.91x** | 357.8 ms |
 | `nu2` with native window 1024 | 446.8 ms | 760.1 ms | **1.70x** | 313.3 ms |
 | stage-2 attention-only with native window 2048 | 598.5 ms | 757.7 ms | **1.27x** | 159.2 ms |
 | stage-2 attention-only with native window 4096 | 789.4 ms | 760.9 ms | **0.96x** | -28.4 ms |
 
-The 2,048-token promoted arm preserves a measured 1.27x TTFT speedup on the same two QuALITY contexts, with mapper plus transfer accounting for about 42.8 ms and native replay about 288.9 ms at the median. The 4,096-token arm raises accuracy further but takes 789.4 ms versus 760.9 ms for native 27B on the 7,157.5-token median QuALITY context, so it no longer provides a TTFT advantage. The 2,048 replay arm therefore remains the latency-aware deployment point, while 4,096 is an accuracy-only point on the measured context distribution.
+The promoted attention-only mapper's pure handoff preserves a 1.91x TTFT speedup on the measured QuALITY contexts, but its full accuracy is only 0.496. The 2,048-token promoted arm trades part of that speed for quality and still preserves a measured 1.27x TTFT speedup, with mapper plus transfer accounting for about 42.8 ms and native replay about 288.9 ms at the median. The 4,096-token arm raises accuracy further but takes 789.4 ms versus 760.9 ms for native 27B on the 7,157.5-token median QuALITY context, so it no longer provides a TTFT advantage. The 2,048 replay arm therefore remains the latency-aware deployment point, while 4,096 is an accuracy-only point on the measured context distribution.
 
 ## Overnight full-screen launch
 
@@ -143,7 +144,7 @@ Additional full canonical results now available:
 
 The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay reaches 0.720, while 4,096 replay reaches 0.816 and retains 92.2% of the receiver's native-over-chance margin, nearly matching native 9B at 0.824. ContractNLI rises monotonically from 0.452 M0 to 0.624, 0.706, and 0.756 as replay grows; the 4,096 point estimate slightly exceeds native 27B at 0.750, although their confidence intervals overlap. LongHealth similarly reaches 0.635 at 4,096 replay, or 66.4% retention. LongBench v2 rises from near-chance 0.268 M0 to 0.423, 0.454, and 0.474 across 1,024, 2,048, and 4,096 replay, with the largest replay recovering 73.1% of the receiver margin.
 
-The stage-1 versus stage-2 4,096 replay control is mixed rather than uniformly favorable to distillation. Stage 1 scores 0.804 QuALITY and 0.762 ContractNLI, while the attention-only stage-2 artifact scores 0.816 and 0.756. Stage 2 adds 1.2 QuALITY points but loses 0.6 ContractNLI points, so its promotion is based on the broader benchmark and policy-KL evidence rather than domination on every dataset.
+The stage-1 versus stage-2 4,096 replay control is mixed rather than uniformly favorable to distillation. Stage 1 scores 0.804 QuALITY and 0.762 ContractNLI, while the attention-only stage-2 artifact scores 0.816 and 0.756. On BAMBOO, stage 2 scores 0.8333 versus 0.7976 for stage 1, a 3.6-point gain. Stage 2 therefore improves two of the three completed 4,096-replay controls, but loses 0.6 points on ContractNLI, so its promotion is based on broader benchmark and policy-KL evidence rather than domination on every dataset.
 
 The canonical split-GPU timing run confirms that 4,096 replay is not a latency-efficient deployment point at the measured 7k context length: it is 0.96x native 27B TTFT. Accuracy and speed therefore define a real frontier rather than a single dominant replay length.
 
