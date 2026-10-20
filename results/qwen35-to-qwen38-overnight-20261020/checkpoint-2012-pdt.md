@@ -105,10 +105,11 @@ The protocol used two H100 80GB GPUs, three warmups, 30 repetitions, and two QuA
 | `a001` M0 context handoff | 350.5 ms | 756.0 ms | **2.16x** | 405.5 ms |
 | stage-2 attention-only M0 context handoff | 392.2 ms | 750.0 ms | **1.91x** | 357.8 ms |
 | `nu2` with native window 1024 | 446.8 ms | 760.1 ms | **1.70x** | 313.3 ms |
+| stage-2 attention-only with native window 1024 | 501.6 ms | 765.4 ms | **1.53x** | 263.9 ms |
 | stage-2 attention-only with native window 2048 | 598.5 ms | 757.7 ms | **1.27x** | 159.2 ms |
 | stage-2 attention-only with native window 4096 | 789.4 ms | 760.9 ms | **0.96x** | -28.4 ms |
 
-The promoted attention-only mapper's pure handoff preserves a 1.91x TTFT speedup on the measured QuALITY contexts, but its full accuracy is only 0.496. The 2,048-token promoted arm trades part of that speed for quality and still preserves a measured 1.27x TTFT speedup, with mapper plus transfer accounting for about 42.8 ms and native replay about 288.9 ms at the median. The 4,096-token arm raises accuracy further but takes 789.4 ms versus 760.9 ms for native 27B on the 7,157.5-token median QuALITY context, so it no longer provides a TTFT advantage. The 2,048 replay arm therefore remains the latency-aware deployment point, while 4,096 is an accuracy-only point on the measured context distribution.
+The promoted attention-only mapper's pure handoff preserves a 1.91x TTFT speedup on the measured QuALITY contexts, but its full accuracy is only 0.496. Replaying 1,024 receiver tokens gives 1.53x speedup, while the 2,048-token promoted arm trades more speed for quality and still preserves a measured 1.27x speedup. At 2,048 replay, mapper plus transfer accounts for about 42.8 ms and native replay about 288.9 ms at the median. The 4,096-token arm raises accuracy further but takes 789.4 ms versus 760.9 ms for native 27B on the 7,157.5-token median QuALITY context, so it no longer provides a TTFT advantage. The measured frontier is therefore M0 at 1.91x, replay 1,024 at 1.53x, replay 2,048 at 1.27x, and replay 4,096 at 0.96x.
 
 ## Overnight full-screen launch
 
