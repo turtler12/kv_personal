@@ -1,0 +1,50 @@
+{
+  "cuda": "12.8",
+  "finished_unix": 1792531758.96694,
+  "gpu_names": [
+    "NVIDIA H100 80GB HBM3",
+    "NVIDIA H100 80GB HBM3"
+  ],
+  "host": "192-222-53-87",
+  "mean_boundary_top1": 0.3333333333333333,
+  "mean_greedy_common_prefix": 2.6666666666666665,
+  "mean_teacher_forced_agreement": 0.8333333333333334,
+  "python": "3.12.15",
+  "repo_head": "9990a0a2f4d5bb23d4220a2743e83ffc502ac9f9",
+  "rows": [
+    {
+      "boundary_kl": 0.9160329103469849,
+      "boundary_logit_cosine": 0.9299864768981934,
+      "boundary_top1": false,
+      "greedy_common_prefix": 0,
+      "greedy_exact": false,
+      "prompt_index": 0,
+      "teacher_forced_agreement": 0.75,
+      "token_count": 77
+    },
+    {
+      "boundary_kl": 0.9615993499755859,
+      "boundary_logit_cosine": 0.8887343406677246,
+      "boundary_top1": false,
+      "greedy_common_prefix": 0,
+      "greedy_exact": false,
+      "prompt_index": 1,
+      "teacher_forced_agreement": 0.75,
+      "token_count": 61
+    },
+    {
+      "boundary_kl": 0.5444722771644592,
+      "boundary_logit_cosine": 0.877896249294281,
+      "boundary_top1": true,
+      "greedy_common_prefix": 8,
+      "greedy_exact": false,
+      "prompt_index": 2,
+      "teacher_forced_agreement": 1.0,
+      "token_count": 83
+    }
+  ],
+  "schema_version": "instruct-coder-smoke/v1",
+  "started_unix": 1792531684.5272937,
+  "status": "completed",
+  "torch": "2.9.1+cu128"
+}
