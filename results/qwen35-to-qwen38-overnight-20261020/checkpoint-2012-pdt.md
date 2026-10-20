@@ -312,6 +312,12 @@ The slowest core gap is stage 1's middle quarter. Nipun's remaining idle H100 wa
 
 At the 18-hour checkpoint, the optional all-state MATH ablation was deferred to protect the 24-hour preliminary deadline. Its partial outputs were preserved. Those two H100s were reassigned to the final native-9B and native-27B 50-item blocks, while the stage-1, attention-stage-2, and existing native shards continue. The primary A/M0/M1024/B quality and TTFT evidence is already complete; the full MATH screen is the remaining report enhancement rather than a blocker for the preliminary conclusion.
 
+## 08:50 PDT MATH-500 checkpoint
+
+Exact first-pass unique-ID coverage reached 500/500 for native 9B, 460/500 for native 27B, 402/500 for stage 1, and 477/500 for attention stage 2. The native-9B union was built from the primary and disjoint upper shard using the fail-closed merger; it accepted 500 unique rows with compatible settings and consistent overlaps. The canonical `math_verify` scorer passed 445/500 first-pass rows, for 0.890 pass@1 before budget retries. Forty-four out-of-budget rows are now running through the canonical 16,384-token retry path on Hannah.
+
+The redundant native-9B primary process was stopped only after the complete union was verified and scored. Its H100 was immediately reassigned to a stage-1 items-125-to-199 shard. Native 27B, stage 1, and attention stage 2 remain in active final coverage; no failing process or invalid shard was observed.
+
 ## Evidence
 
 Raw deterministic diagnostics: `raw/stage1-six-map-diagnostics.json`.
