@@ -1,0 +1,47 @@
+[reason] zebralogic A: slots 2 (batch 2), 40 to run -> /home/ubuntu/qwen35_campaign/reason-native-overnight-20261020/zebra-native9/zebralogic/native/qwen35-9B/full-7a0c483c70.jsonl
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<01:41,  4.19it/s]Loading weights:   0%|          | 2/427 [00:00<01:51,  3.82it/s]Loading weights:   7%|▋         | 28/427 [00:00<00:06, 64.59it/s]Loading weights:  11%|█         | 47/427 [00:00<00:04, 92.41it/s]Loading weights:  19%|█▊        | 80/427 [00:00<00:02, 149.74it/s]Loading weights:  23%|██▎       | 100/427 [00:00<00:02, 150.99it/s]Loading weights:  31%|███       | 133/427 [00:01<00:01, 192.34it/s]Loading weights:  36%|███▋      | 155/427 [00:01<00:01, 184.95it/s]Loading weights:  44%|████▎     | 186/427 [00:01<00:01, 212.64it/s]Loading weights:  49%|████▉     | 209/427 [00:01<00:01, 201.39it/s]Loading weights:  56%|█████▌    | 239/427 [00:01<00:00, 221.06it/s]Loading weights:  62%|██████▏   | 263/427 [00:01<00:00, 209.45it/s]Loading weights:  68%|██████▊   | 292/427 [00:01<00:00, 225.58it/s]Loading weights:  74%|███████▍  | 316/427 [00:01<00:00, 211.76it/s]Loading weights:  81%|████████  | 345/427 [00:02<00:00, 226.97it/s]Loading weights:  86%|████████▋ | 369/427 [00:02<00:00, 213.05it/s]Loading weights:  93%|█████████▎| 398/427 [00:02<00:00, 228.14it/s]Loading weights:  99%|█████████▉| 422/427 [00:02<00:00, 213.31it/s]Loading weights: 100%|██████████| 427/427 [00:02<00:00, 175.30it/s]
+[qwen35] zebralogic A step 1024: 2/2 rows live, 2 started, 34.1 ms/step, width 1483
+[qwen35] zebralogic A step 2048: 2/2 rows live, 2 started, 33.8 ms/step, width 2507
+[qwen35] zebralogic A step 3072: 2/2 rows live, 2 started, 33.7 ms/step, width 3531
+[qwen35] zebralogic A step 4096: 2/2 rows live, 4 started, 33.7 ms/step, width 540
+[qwen35] zebralogic A step 5120: 2/2 rows live, 4 started, 33.7 ms/step, width 1564
+[qwen35] zebralogic A step 6144: 2/2 rows live, 4 started, 33.7 ms/step, width 2588
+[qwen35] zebralogic A step 7168: 2/2 rows live, 6 started, 33.7 ms/step, width 1300
+[qwen35] zebralogic A step 8192: 2/2 rows live, 8 started, 33.7 ms/step, width 1050
+[qwen35] zebralogic A step 9216: 2/2 rows live, 10 started, 33.7 ms/step, width 631
+[qwen35] zebralogic A step 10240: 2/2 rows live, 11 started, 33.7 ms/step, width 1655
+[qwen35] zebralogic A step 11264: 2/2 rows live, 12 started, 33.7 ms/step, width 1910
+[qwen35] zebralogic A step 12288: 2/2 rows live, 15 started, 33.7 ms/step, width 1028
+[qwen35] zebralogic A step 13312: 2/2 rows live, 16 started, 33.7 ms/step, width 2052
+[qwen35] zebralogic A step 14336: 2/2 rows live, 19 started, 33.8 ms/step, width 734
+[qwen35] zebralogic A step 15360: 2/2 rows live, 19 started, 33.8 ms/step, width 1758
+[qwen35] zebralogic A step 16384: 2/2 rows live, 22 started, 33.7 ms/step, width 749
+[qwen35] zebralogic A step 17408: 2/2 rows live, 22 started, 33.7 ms/step, width 1773
+[qwen35] zebralogic A step 18432: 2/2 rows live, 22 started, 33.7 ms/step, width 2797
+[qwen35] zebralogic A step 19456: 2/2 rows live, 22 started, 33.7 ms/step, width 3821
+[qwen35] zebralogic A step 20480: 2/2 rows live, 24 started, 33.7 ms/step, width 1317
+[qwen35] zebralogic A step 21504: 2/2 rows live, 25 started, 33.7 ms/step, width 2341
+[qwen35] zebralogic A step 22528: 2/2 rows live, 26 started, 33.8 ms/step, width 3365
+[qwen35] zebralogic A step 23552: 2/2 rows live, 28 started, 33.8 ms/step, width 1264
+[qwen35] zebralogic A step 24576: 2/2 rows live, 29 started, 33.8 ms/step, width 1753
+[qwen35] zebralogic A step 25600: 2/2 rows live, 29 started, 33.8 ms/step, width 2777
+[qwen35] zebralogic A step 26624: 2/2 rows live, 31 started, 33.8 ms/step, width 514
+[qwen35] zebralogic A step 27648: 2/2 rows live, 31 started, 33.8 ms/step, width 1538
+[qwen35] zebralogic A step 28672: 2/2 rows live, 33 started, 33.8 ms/step, width 1328
+[qwen35] zebralogic A step 29696: 2/2 rows live, 33 started, 33.8 ms/step, width 2352
+[qwen35] zebralogic A step 30720: 2/2 rows live, 33 started, 33.8 ms/step, width 3376
+[qwen35] zebralogic A step 31744: 2/2 rows live, 33 started, 33.8 ms/step, width 4400
+[qwen35] zebralogic A step 32768: 2/2 rows live, 35 started, 33.8 ms/step, width 1322
+[qwen35] zebralogic A step 33792: 2/2 rows live, 37 started, 33.8 ms/step, width 903
+[qwen35] zebralogic A step 34816: 2/2 rows live, 37 started, 33.8 ms/step, width 1927
+[qwen35] zebralogic A step 35840: 2/2 rows live, 39 started, 33.8 ms/step, width 1117
+[qwen35] zebralogic A step 36864: 2/2 rows live, 39 started, 33.8 ms/step, width 2141
+[qwen35] zebralogic A step 37888: 1/2 rows live, 40 started, 33.8 ms/step, width 1312
+[reason] zebralogic A: 40 items in 1316s (5s prefill), 38779 steps, 33.8 ms/step, rows live 0.98, 58 tok/s, cache 0, peak 19.4 GB
+[reason] zebralogic A: acc 0.600 (n=40), finished 0.85, looped 0.05, mean gen 1895 tok
+[reason] zebralogic A: outcomes correct 24, wrong 8, unparseable 2, looped 2, out_of_budget 4
+  --- lgp-test-6x3-39#mc-14 gold='D' pred=None correct=False gen=4096
+  'd): Arnold was in House 2. Correctly discarded.\n\nIs there any other arrangement?\nWe established Alice must be H4.\nSamantha must be H3.\nCherry must be H2.\nMeredith/Dragonfruit in H6.\nArnold/Carol pair:\n- (1,2): Arnold=1, Carol=2. (Valid, leads to Scenario X).\n- (2,3): Arnold=2. (Invalid due to Clue 9).\n- (3,4): Carol=4. But H4 is Alice. Invalid.\n- (4,5): Arnold=4. But H4 is Alice. Invalid.\n- (5,6):'
+  --- lgp-test-6x2-23#mc-11 gold='C' pred=None correct=False gen=4096
+  '\n\nCheck Alice: Alice > Classical (H3).\nAlice $\\in$ {4, 5, 6}.\nH4 = Bob.\nSo Alice $\\in$ {5, 6}.\n\nCheck Carol > Jazz.\nMusic placed: H1(HipHop), H2(Pop), H3(Classical), H4(Country).\nMissing: Rock, Jazz. Spots: H5, H6.\nNames placed: H1(Peter), H2(Eric), H4(Bob).\nMissing: Alice, Carol, Arnold. Spots: H3, H5, H6.\nConstraint: Alice > H3. So Alice $\\in$ {5, 6}.\n\nCase B1: Jazz in H5.\nThen Carol > H5. Carol'
+{"A": 0.6}
