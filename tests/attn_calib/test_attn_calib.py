@@ -136,12 +136,12 @@ def test_patience_stops_scoring(models, tmp_path: Path) -> None:  # noqa: ANN001
     assert rec["curve"] == full["curve"][:3]
 
 
-def test_layer_groups_identical(models, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+def test_layer_groups_identical(models, tmp_path: Path) -> None:  # noqa: ANN001
     src, tgt = models
     base = base_map(src, tgt)
     one, rec1 = AttnCalib().train(trace_cfg(), base, make_ctx(src, tgt, trace_data(), tmp_path / "one"))
-    monkeypatch.setattr(ac, "host_budget", lambda: 1)
-    many, rec4 = AttnCalib().train(trace_cfg(), base, make_ctx(src, tgt, trace_data(), tmp_path / "many"))
+    many, rec4 = AttnCalib().train(trace_cfg(), base, make_ctx(src, tgt, trace_data(), tmp_path / "many",
+                                                               host_gb=1e-9))
     assert rec1["layer_groups"] == 1 and rec4["layer_groups"] == 4
     assert max_rel(one, many) == 0.0
 
@@ -157,8 +157,18 @@ def test_schedule_helpers() -> None:
     cfg = corpus_cfg(eval_every=4)
     assert ac.item_order(cfg, 3) == [0, 1, 2, 0, 1, 2]
     assert ac.snapshot_steps(cfg, 6) == [0, 4, 6]
-    assert ac.warmup_steps(cfg, 6) == 1 and ac.warmup_steps(corpus_cfg(warmup_frac=0.0), 6) == 0
     assert ac.item_order(trace_cfg(), 3) == [0, 1, 2, 0, 1]
+
+
+def test_query_positions() -> None:
+    ex = trace_data().train[0]
+    p, n = len(ex.prefix), len(ex.prefix) + len(ex.cont)
+    rows = [j for j, b in enumerate(ex.mask) if b]
+    assert ac.query_positions(trace_cfg(), ex) == (p, tuple(p + r + 1 for r in rows))     # the old trace positions
+    assert ac.query_positions(trace_cfg(queries="native"), ex) == (p, tuple(range(p, n)))
+    doc = corpus_data().train[0]
+    m = len(doc.prefix) + len(doc.cont)
+    assert ac.query_positions(corpus_cfg(), doc) == (m, tuple(range(m - 8, m)))
 
 
 def test_tail_window_not_clamped(models, tmp_path: Path) -> None:  # noqa: ANN001
@@ -168,9 +178,9 @@ def test_tail_window_not_clamped(models, tmp_path: Path) -> None:  # noqa: ANN00
                           make_ctx(src, tgt, corpus_data(), tmp_path))
 
 
-def test_heldout_cont_must_be_es_continuation(models, tmp_path: Path) -> None:  # noqa: ANN001
+def test_heldout_cont_must_be_cont_length(models, tmp_path: Path) -> None:  # noqa: ANN001
     src, tgt = models
-    with pytest.raises(ValueError, match="es_continuation"):
+    with pytest.raises(ValueError, match="cont.length"):
         AttnCalib().train(corpus_cfg(), base_map(src, tgt), make_ctx(src, tgt, corpus_data(cont=6), tmp_path))
 
 

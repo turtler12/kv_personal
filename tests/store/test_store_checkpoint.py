@@ -107,6 +107,8 @@ def test_bad_names(tmp_path):
             ck.save(bad, {}, {})
     with pytest.raises(ValueError):
         Checkpoint("a/b", F, root=tmp_path)
+    with pytest.raises(ValueError, match="exactly one"):
+        Checkpoint("ab", F)
 
 
 def test_sigkill_mid_save_keeps_last_good_state(tmp_path):

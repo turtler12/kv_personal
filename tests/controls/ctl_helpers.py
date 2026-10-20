@@ -11,7 +11,16 @@ from types import SimpleNamespace
 
 import torch
 
-from kvt.config.schema import LoraKLControl, OptimConfig, SftControl, SpeedConfig, StopConfig, TraceData
+from kvt.config.schema import (
+    ContinuationConfig,
+    EarlyStop,
+    HeldoutConfig,
+    LoraKLControl,
+    OptimConfig,
+    SftControl,
+    SpeedConfig,
+    TraceData,
+)
 from kvt.controls.finetune import ControlContext
 from kvt.data.base import Example
 from kvt.models.base import Placement
@@ -31,13 +40,6 @@ def golden() -> tuple[dict, dict[str, torch.Tensor]]:
         meta = json.loads(f.metadata()["golden"])
         tensors = {k: f.get_tensor(k) for k in f.keys()}  # noqa: SIM118
     return meta, tensors
-
-
-@dataclass(frozen=True)
-class RowsExample(Example):
-    """An Example with explicit supervised rows (the ``loss_rows`` field requested in ifc_D-stage2 #1)."""
-
-    loss_rows: tuple[int, int] | None = None
 
 
 @lru_cache(maxsize=1)
@@ -71,10 +73,11 @@ def adapter(which: str, root: Path, *, train: bool):  # noqa: ANN201
 def trace_data() -> Stage2Data:
     meta, _ = golden()
 
-    def ex(it: dict) -> RowsExample:
+    def ex(it: dict) -> Example:
         ids, s = it["ids"], it["split"]
-        return RowsExample(id=it["id"], prefix=tuple(ids[:s]), cont=tuple(ids[s:]), thinking=True, group=it["id"],
-                           loss_rows=(it["q_len"] - 1, it["q_len"] - 1 + it["t_len"]))
+        r0, r1 = it["q_len"] - 1, it["q_len"] - 1 + it["t_len"]
+        return Example(id=it["id"], prefix=tuple(ids[:s]), cont=tuple(ids[s:]), thinking=True, group=it["id"],
+                       loss_rows=tuple(r0 <= j < r1 for j in range(len(ids) - s)))
 
     items = meta["trace_items"]
     return Stage2Data(kind="traces", train=tuple(ex(it) for it in items["train"]),
@@ -82,9 +85,11 @@ def trace_data() -> Stage2Data:
 
 
 def target_data() -> Stage2Data:
+    """Gold targets as the data builder lays them out: the prompt's last token is ``cont[0]`` (its row predicts the
+    first answer token), every answer token is a target, the after-end row is not."""
     meta, _ = golden()
-    train = tuple(Example(id=i, prefix=tuple(ids[:-n]), cont=tuple(ids[-n:]), thinking=False, group=i)
-                  for i, ids, n in meta["sft_data"])
+    train = tuple(Example(id=i, prefix=tuple(ids[:-n - 1]), cont=tuple(ids[-n - 1:]), thinking=False, group=i,
+                          loss_rows=(True,) * n + (False,)) for i, ids, n in meta["sft_data"])
     return Stage2Data(kind="targets", train=train, heldout=(), inputs_key="gold-sha", sha="s")
 
 
@@ -93,12 +98,14 @@ def lora_cfg(**kw: object) -> LoraKLControl:
     c = meta["lora_cfg"]
     base = dict(task="toy", data=TraceData(task="toy", traces_eval="toy_traces", n_train=4, n_heldout=2,
                                            context_len=64, trace_tokens=6),
+                cont=ContinuationConfig(source="stored", mode="natural", length=6, supervise="both",
+                                        window="turn_prefix", supervise_question=False, on_unclosed="drop"),
                 rank=c["rank"], alpha=c["alpha"], init_std=c["init_std"], targets=tuple(meta["targets"]),
                 optim=OptimConfig(steps=c["steps"], eff_batch=c["eff_batch"], lr=c["lr"], schedule=c["lr_schedule"],
-                                  warmup_frac=c["warmup_frac"], weight_decay=c["weight_decay"],
-                                  grad_clip=c["grad_clip"]),
-                stop=StopConfig(rule="early_stop", eval_every=c["eval_every"], patience=c["patience"], min_delta=0.0),
-                seed=c["seed"])
+                                  warmup_steps=max(1, int(c["warmup_frac"] * c["steps"])),
+                                  weight_decay=c["weight_decay"], grad_clip=c["grad_clip"]),
+                heldout=HeldoutConfig(every=c["eval_every"], source="same", path="train_fp32"),
+                stop=EarlyStop(patience=c["patience"], min_delta=0.0), seed=c["seed"])
     return LoraKLControl(**{**base, **kw})
 
 
@@ -111,7 +118,8 @@ def sft_cfg(mode: str = "full", *, checkpoint_epoch: int = 2, **kw: object) -> S
     else:
         m = dict(mode="lora", kd=False, kd_weight=0.0, rank=c["rank"], alpha=c["alpha"], dropout=c["dropout"],
                  targets=tuple(meta["targets"]), weight_decay=0.0)
-    base = dict(task="qmsum", prompts_eval="qmsum", n_train=5, target="gold", target_eval=None, finished_only=False,
+    base = dict(task="qmsum", prompts_eval="qmsum", n_train=5, target="gold", target_eval=None, supervise="both",
+                on_unclosed="drop", finished_only=False,
                 lr=c["lr"], epochs=c["epochs"], checkpoint_epoch=checkpoint_epoch, eff_batch=c["eff_batch"],
                 grad_clip=1.0, warmup_frac=0.05, schedule="cosine", seed=c["seed"], **m)
     return SftControl(**{**base, **kw})
@@ -144,8 +152,8 @@ def make_ctx(cfg, data: Stage2Data, root: Path, *, src=None, stop: ScriptedStop 
     out = root / "out" / job
     out.mkdir(parents=True, exist_ok=True)
     source, receiver = models["gold-src"].spec, models["gold-tgt"].spec
-    pair = SimpleNamespace(name="gold-src__gold-tgt", controls={"ctl": cfg})
-    return ControlContext(pair=pair, source=source, receiver=receiver,  # type: ignore[arg-type]
+    pair = SimpleNamespace(name="gold-src__gold-tgt")
+    return ControlContext(pair=pair, name="ctl", source=source, receiver=receiver,  # type: ignore[arg-type]
                           layout=SimpleNamespace(source=(0,), receiver=(0,), first_share=1.0),  # type: ignore[arg-type]
                           data=data, teacher=TeacherCache(gpu_gb=0.0, host_gb=1.0, disk_dir=root / "teacher"),
                           control_key="ck", out_dir=out, ckpt=Checkpoint(job, {"run": 1}, root=root / "resume" / job),

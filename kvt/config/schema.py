@@ -6,12 +6,14 @@ users in ``docs/CONFIGS.md``; the on-disk layouts in ``scratchpads/cleanup/SCHEM
 
 Rules that this module enforces:
 
+* **Two layers** (SPEC section 2). :class:`GlobalsConfig` (``configs/globals.toml``) holds every shared rule, written
+  once; the run configs (models, pairs, methods, controls, prompts, evals, pipelines) hold real choices only.
 * **Nothing about a run is assumed.** Run-defining fields have NO defaults: a TOML that omits one fails to load.
-  Defaults exist only for discriminator tags (``kind``), load mechanics that never change numerics, and the
-  non-hashed ``SpeedConfig`` knobs (``"auto"``). Every value that decides which data is used, how it is tokenized,
-  truncated, filtered, ordered or supervised, or what the result is, is a field here (hashed where it matters), a
-  recorded provenance field of a pinned data file, a ``[speed]`` knob (numerics only) or a documented definition in a
-  docstring below (DECISIONS #33).
+  Defaults exist only for discriminator tags (``kind``), load mechanics, key-neutral or empty pair refinements and
+  the non-hashed knobs (``SpeedConfig``, layouts). Every value that decides which data is used, how it is tokenized,
+  truncated, filtered, ordered or supervised, or what the result is, is a field here or in the globals (hashed where
+  it matters), a recorded provenance field of a pinned data file, a ``[speed]`` knob (numerics only) or a documented
+  true constant (DECISIONS #33 / #42).
 * **Additive variants never re-key** (DECISIONS #18). Choices with variants are tagged unions dispatched on ``kind``
   (stage 1, stage 2, data, adapters, stopping rules, loss terms, controls) with no filler fields: adding a variant or
   a loss term leaves every existing canonical JSON, and so every existing key, unchanged. Loss terms are a map: an
@@ -23,115 +25,7 @@ Rules that this module enforces:
   ``kvt/config/validate.py``.
 * Only stdlib types here (no torch, no kvt imports): configs are loadable on any CPU box.
 
-Dropped legacy fields
----------------------
-Map from the old ``kvt/runconfig.py`` (``BaseFit``, ``CalibStage``, ``DistillStage``, ``RunConfig``),
-``kvt/distill.py`` ``DistillConfig``, ``kvt/attn_calib.py`` ``AttnCalibConfig``, ``kvt/rwridge.py`` ``RWRidgeConfig``,
-``kvt/sft_small.py`` / ``kvt/reason_sft.py`` CLI flags and the ``KVT_*`` env knobs to the new fields.
-"DROPPED" = removed per the user decisions in PLAN.md / DECISIONS.md (no compat code anywhere); a legacy map whose
-recipe used a dropped behaviour is migrated read-only with the difference written in its ``LEGACY.md`` (#35).
-
-``RunConfig``
-  method ``ridge``             -> stage1 ``TopkRidgeConfig``, stage2 None
-  method ``rwridge``           -> stage1 ``RwridgeConfig``, stage2 None
-  method ``heterofold``        -> stage1 ``RecolorConfig`` + stage2 ``AttnCalibConfig``
-  method ``ridge_distill``     -> stage1 ``ReldepthRidgeConfig`` + stage2 ``KLDistillConfig``
-  base                         -> ``<stage1>.docs`` (``DocSetConfig``)
-  learned                      -> ``MethodConfig.stage2``
-  ridge_lambda                 -> ``<stage1>.lam`` (explicit per stage-1 config; 0.01 in every kept recipe)
-  k_candidates                 -> ``TopkRidgeConfig.k_candidates`` / ``RwridgeConfig.k_candidates``
-  kv_nu                        -> ``ReldepthRidgeConfig.nu``
-  kv_center_ridge              -> ``ReldepthRidgeConfig.center``
-  seed                         -> ``MethodConfig.seed`` (required int; legacy ``None`` = unseeded exists only in
-                                  migrated map records)
-  store_tag, legacy_id, legacy_v1_doc_order, _preset, _flags        DROPPED (keys are hashes of resolved configs)
-  standardize (threaded, always False)                              DROPPED
-``BaseFit``
-  corpus ``domain:generic-mix`` -> ``DocSetConfig(source="pool", name="generic-mix-v1")``
-  corpus ``task:<bench>``       -> ``DocSetConfig(source="task", name="<bench>")``
-  corpus ``fineweb`` / ``domain:<other>`` / ``evalmatched:<c>``    DROPPED (corpus code deleted; FineWeb-like
-                                  sources come back as ``source="hf"`` or a ``families`` filter on the pool)
-  n_train, n_select, context_len, stride, scan_limit, token_cap  -> same names on ``DocSetConfig``
-  draw_len, extra_pool, reseed, chat_wrap, dedupe                 DROPPED (default in every kept recipe)
-  bos                          -> DROPPED; replaced by ``ModelSpec.seq_prefix`` (raw sequences only)
-  the pool eligibility "stored Qwen3-1.7B count AND own count >= L" DROPPED: own tokenizer only (DECISIONS #34)
-``CalibStage`` / ``AttnCalibConfig`` (HeteroFold stage 2)
-  n_train, n_heldout, context_len (cal_train, cal_heldout, cal_seq_len) -> ``AttnCalibConfig.data``
-                                  (Trace | SelfStudy | Corpus; the generic recipe trains on the KVLingo self-study
-                                  examples, DECISIONS #37)
-  epochs, rank, tail_window, lr, weight_decay, grad_clip, init_std, key_kl_weight, key_out_weight, value_eps,
-  item_views                   -> same names on ``AttnCalibConfig``
-  warmup_frac                  -> ``AttnCalibConfig.warmup_steps`` (old ``max(1, int(frac * n * epochs))``, written out)
-  es_continuation              -> ``AttnCalibConfig.cont.length`` (the end-to-end held-out KL span)
-  stopping / es_patience / es_min_delta -> ``AttnCalibConfig.stop`` (``EarlyStop`` | ``FixedBest``)
-  es_eval_every                -> ``AttnCalibConfig.snapshot_every`` (per-layer steps between whole-map snapshots)
-  the selection metric implied by stopping (fixed_best = per-layer attention loss, early_stop = e2e KL)
-                               -> ``AttnCalibConfig.select_metric``
-  doc_overlap                  -> ``CorpusData.doc_overlap``
-  data ``corpus`` | ``traces`` -> ``CorpusData`` | ``TraceData``;  trace_tokens -> ``TraceData.trace_tokens``
-  max_train_docs (smoke cap), draw_len / cal_draw_len             DROPPED
-``DistillStage`` / ``DistillConfig`` (KVLingo stage 2)
-  n_train / distill_docs, n_heldout / heldout_docs, context_len / distill_seq_len -> ``KLDistillConfig.data.*``
-  data ``reasoning:generic-selfstudy`` -> ``SelfStudyData(prompts="generic-selfstudy-v1")``; ``traces`` ->
-                                  ``TraceData``; ``corpus`` -> ``CorpusData``
-  steps, eff_batch, lr, weight_decay, grad_clip -> ``OptimConfig``; lr_schedule -> ``.schedule``
-  warmup_frac                  -> ``OptimConfig.warmup_steps`` (old ``max(1, int(frac * steps))``, written out)
-  AdamW betas / eps (hard-coded 0.9 / 0.999 / 1e-8) -> ``OptimConfig.betas / .eps``
-  rank / distill_rank          -> ``LowRankAdapter.rank`` (or ``MlpAdapter.hidden``; legacy hidden = rank)
-  init_std / distill_init_std, train_means, distill_alpha -> ``LowRankAdapter.init_std / .train_means / .alpha``
-  adapter ``linear`` | ``mlp`` | ``full`` -> ``LowRankAdapter`` | ``MlpAdapter`` | ``FullAdapter``
-  continuation / continuation_len -> ``ContinuationConfig.length`` (traces: == ``TraceData.trace_tokens``)
-  continuation_source ``policy`` -> ``cont.source="stored"`` (the answer set); ``student`` -> ``"student"``;
-                                  ``next`` -> ``"document"`` (corpus only); ``repeat`` DROPPED
-  continuation_mode            -> ``ContinuationConfig.mode``
-  heldout_source               -> ``HeldoutConfig.source``
-  the whole-turn loss mask     -> ``ContinuationConfig.supervise = "both"``, ``window = "turn_prefix"`` (DECISIONS #15)
-  chat_layout ``prompt``       -> implied by ``SelfStudyData``; ``transcript`` DROPPED
-  min_response                 DROPPED
-  eval_every                   -> ``HeldoutConfig.every``; stopping / es_patience / es_min_delta -> ``StopConfig``
-  the held-out selection path chosen by data kind (fp32 training path vs bf16 eval bridge) -> ``HeldoutConfig.path``
-  teacher_topk, divergence, loss_kl -> ``LossConfig.terms["kl"]`` (``KLTerm``)
-  loss_attn_out, loss_attn_map, loss_hidden, loss_every -> ``LossConfig.terms["attn_out" | "attn_map" | "hidden"]``
-                                  (absent = off; ``layer_every`` per term; they need ``Capability.ATTENTION_PROBS``)
-  the per-example-mean reduction -> ``LossConfig.reduce``
-  doc_overlap                  -> ``CorpusData.doc_overlap`` (selfstudy / traces: DROPPED, it was a no-op there)
-  prefix_mix, pair_shuffle     -> ``CorpusData.prefix_mix / .pair_shuffle``
-  trace_target ``model``       -> implied by ``TraceData`` (receiver traces); ``gold`` -> ``SftControl.target`` only;
-                                  ``8b_filt`` DROPPED
-  trace_loss ``kl`` implied; ``ce`` DROPPED
-  the trace-row filters (looped / empty dropped, out of budget kept, trailing stop ids stripped on thinking-off
-  benches)                     -> ``TraceData.drop_looped / drop_empty / keep_out_of_budget / strip_stop``
-  over-cap self-study prompts (Qwen raised, other families kept) DROPPED: one rule, skip + count (DECISIONS #35)
-  key_renorm                   DROPPED
-  teacher, adapter_skip, cw_eps, anchor_alpha, decoder_lora_rank, split_at_context, freeze_map   DROPPED (big->small)
-  max_train_docs, draw_len / distill_draw_len                     DROPPED
-  nu, center_ridge (stage-1 knobs inside DistillConfig) -> ``ReldepthRidgeConfig.nu / .center``
-GLM ``glm5_map`` index intercept "fit both, keep lower held-out NRMSE" -> ``ReldepthRidgeConfig.intercept = {index =
-  "auto"}``; the per-slot ``"none" | "fit" | "auto"`` is a general knob. Reldepth solve dtype (hard-coded float32)
-  -> ``ReldepthRidgeConfig.solve_dtype``.
-Recolor (``mapper.fit_heterofold*``): hard-coded radius 4, jitter 1e-6, solve float32 -> ``RecolorConfig``.
-``RWRidgeConfig`` gamma, clip_min, clip_max, min_gap, query_every, sinks -> ``RwridgeConfig``; query_block (memory
-  bound, exact) -> ``SpeedConfig.rw_query_block``. Layer-scoring probe lambda 1e-6 -> ``TopkRidgeConfig.score_lam``;
-  the scored slots (key + value R^2 averaged) -> ``score_slots``. k selection: lowest held-out NLL, then smaller k
-  (DECISIONS #36; the old cosine / mapping-time tie-breaks DROPPED).
-Controls: ``reason_sft --task`` (A+LoRA KL) -> ``LoraKLControl``; ``sft_small train`` -> ``SftControl`` (--mode,
-  --target, --kd, --kd-weight, --lr, --epochs, --eff-batch, --rank, --alpha, --dropout, --seed, --finished-only ->
-  ``finished_only``; the per-epoch checkpoint picked by val -> ``checkpoint_epoch``; the task-train items ->
-  ``n_train``). ``--fold`` (DevEval CV) DROPPED; target ``gold`` -> ``"gold"``; ``8b_s0`` (the task map's own
-  first-pass trace file) -> ``"traces"`` (DevEval / QMSum) or ``"eval_rows"`` (MATH-500 / BCB, whose 8b_s0 rows
-  were merged with the seed-0 out-of-budget retry); ``8b_think`` -> ``"eval_rows"`` (the receiver's eval-protocol rows
-  on the task splits, first pass + retry merged); ``8b_filt`` DROPPED; ``--teacher`` = the pair's receiver (not a
-  field). Eff batch "8 below 500 items, else 16" is written out per control. Control recipes are presets
-  (``configs/controls/*.toml``) referenced from a pair's ``[controls]`` (DECISIONS #26).
-Env knobs (never hashed): KVT_DISTILL_BATCH / KVT_GLM5_TRAIN_BATCH -> ``SpeedConfig.train_batch``;
-  KVT_DISTILL_EVAL_BATCH / KVT_GLM5_HELDOUT_BATCH -> ``heldout_batch``; KVT_TEACHER_MEMO_GB -> ``teacher_memo_gb``;
-  KVT_HELDOUT_SRC_CACHE_GB -> ``heldout_src_cache_gb``; KVT_PREFILL_CHUNK -> ``prefill_chunk`` (``"auto"`` =
-  ``ModelSpec.prefill_chunk``); KVT_GLM5_MOMENTS_EVERY -> ``moments_checkpoint_docs``; KVT_CALIB_HOST_GB /
-  KVT_JOB_MEM_GB -> ``calib_host_gb``; KVT_FP8_BWD_DTYPE -> ``ModelSpec.fp8_bwd_dtype`` (hashed into run_key via
-  ``ModelSpec.train_identity``); KVT_RECEIVER_GPUS / KVT_RECEIVER_GPU0_SHARE -> ``PairConfig.layout``;
-  KVT_GLM5_EFFORT -> ``ModelSpec.chat_options``;
-  KVT_STAGE1_MOMENTS, KVT_MAP_FP32, KVT_MAP_FUSED, KVT_RESUME, KVT_BASE_CACHE DROPPED (one path each);
-  ``EvalSpec.map_dtype`` replaces KVT_MAP_FP32.
+The map from the old ``kvt/runconfig.py`` / CLI / ``KVT_*`` fields to these is SCHEMAS.md section 15.
 """
 
 from __future__ import annotations
@@ -140,7 +34,7 @@ import functools
 import types
 import typing
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field, fields, is_dataclass
+from dataclasses import dataclass, field, fields
 from typing import Literal, TypeAlias, TypeVar
 
 _V = TypeVar("_V")
@@ -287,8 +181,7 @@ def _is_hex(s: str, n: int) -> bool:
 @config_dataclass
 class Sampling(_Config):
     """Temperature / top-k / top-p sampling (``kvt.engine.base.pick``: inverse CDF of the top-k distribution, top-p
-    applied inside the top-k). Greedy decoding is ``Sampling | None`` = None. Qwen3 thinking: (0.6, 0.95, 20);
-    non-thinking: (0.7, 0.8, 20)."""
+    applied inside the top-k). Greedy decoding is ``Sampling | None`` = None."""
 
     temperature: float
     top_p: float
@@ -300,11 +193,9 @@ class Sampling(_Config):
 
 @config_dataclass
 class LoopConfig(_Config):
-    """The loop detector of generated rows (old ``reason.is_looping``): a tail that repeats a period of
-    ``min_period``..``max_period`` tokens at least ``repeats`` times, checked every ``check_every`` generated tokens;
-    ``stop`` = end the row there (eval and traces generations; answer sets and student rollouts never stop). A looped
-    row is a failure for scoring, is never retried and is dropped by trace / SFT consumers (``TraceData.drop_looped``).
-    """
+    """The loop detector (``globals.toml [loop]``; old ``reason.is_looping``): a tail repeating a period of
+    ``min_period``..``max_period`` tokens ``repeats`` times, checked every ``check_every`` tokens; ``stop`` = end eval /
+    traces rows there (answer sets and rollouts never stop). A looped row scores as a failure and is never retried."""
 
     min_period: int
     max_period: int
@@ -322,27 +213,16 @@ class LoopConfig(_Config):
 class ModelSpec(_Config):
     """One pinned checkpoint (``configs/models/<name>.toml``).
 
-    ``adapter`` names an entry of ``kvt.models.registry.ADAPTERS`` (checked by ``load.py``; a new family is one
-    registry line); ``adapter_options`` = family options the adapter validates (e.g. a DSA dense / sparse switch;
-    ``{}`` for every current model). Both are identity.
-    ``tokenizer_id`` / ``tokenizer_revision`` and ``chat`` may name ANOTHER checkpoint's tokenizer and chat template
-    when a pair must see identical ids (``ministral-3b`` uses the Mistral-Medium-3.5-128B tokenizer and template,
-    critic #25); ``kvt run --plan`` refuses a pair whose source and receiver tokenizer fingerprints differ
-    (``kvt.config.validate.check_pair``, DECISIONS #20).
-    ``seq_prefix`` = start tokens (as token strings) of RAW (non-chat) sequences only: stage-1 docs and choice-mode
-    raw prompts. Chat formats own their start tokens (``kvt/models/chat.py``). Encoding always uses
-    ``add_special_tokens=False`` and every builder calls ``kvt.models.base.exactly_one_start``.
-    ``thinking`` = the model's thinking capability (DECISIONS #23): ``toggle`` (Qwen3), ``always`` (GLM: no real off
-    mode) or ``never`` (ERNIE, Mistral); ``kvt.models.thinking.resolve_thinking`` is the only consumer.
-    ``rope`` = the explicit RoPE convention of EVERY cache slot of this model's adapter (GQA: ``k``, ``v``; MLA:
-    ``rope_k``, ``latent`` and, on DSA models, ``index``); ``"none"`` for slots without RoPE. ``"half"`` = the
-    half-split strip/apply (Qwen, Mistral, and GLM's de-interleaved write); ``"interleaved"`` = ERNIE-4.5.
-    ``context_max`` = the model's REAL trained window from its pinned config / model card (DECISIONS #32; Qwen3 32768:
-    its config's 40960 is 32k output + 8k prompt headroom); ``--plan`` checks every recipe / eval length against
-    ``min(source, receiver).context_max``.
-    ``hf_cache`` picks the weight cache root that ``kvt/paths.py`` derives (``shm`` = /dev/shm, ``disk`` = hot disk);
-    one model, one cache dir (critic #20).
-    """
+    ``adapter`` names an entry of ``kvt.models.registry.ADAPTERS``; ``adapter_options`` = family options the adapter
+    validates (``{}`` for every current model); both are identity. ``tokenizer_*`` / ``chat`` may name ANOTHER
+    checkpoint's tokenizer and template so a pair sees identical ids (``ministral-3b`` uses the 128B's, critic #25;
+    ``--plan`` refuses differing fingerprints, DECISIONS #20). ``seq_prefix`` = start tokens of RAW sequences only
+    (stage-1 docs, raw choice prompts); chat formats own theirs; encoding uses ``add_special_tokens=False``.
+    ``thinking`` (DECISIONS #23): ``toggle`` (Qwen3), ``always`` (GLM) or ``never`` (ERNIE, Mistral), read only by
+    ``kvt.models.thinking``. ``rope`` = the RoPE convention of EVERY cache slot (``"none"`` without RoPE; ``"half"`` =
+    half-split, incl. GLM's de-interleaved write; ``"interleaved"`` = ERNIE-4.5). ``context_max`` = the REAL trained
+    window (DECISIONS #32; Qwen3 32768, not its config's 40960). ``hf_cache`` = the weight cache root ``kvt/paths.py``
+    derives (critic #20)."""
 
     name: str
     hf_id: str
@@ -363,6 +243,7 @@ class ModelSpec(_Config):
     hf_cache: Literal["shm", "disk"]
     gpus: int                                   # default device count of this model (not identity)
     prefill_chunk: int | None                   # recommended prefill chunk; SpeedConfig.prefill_chunk="auto" uses it
+    label: str | None = None                    # plot display name (None = name; not identity)
     skip_modules: tuple[str, ...] = ()          # modules not loaded (vision tower); load mechanics only
     weight_key_remap: Mapping[str, str] = field(default_factory=FrozenMap)   # checkpoint key prefix -> model prefix
 
@@ -376,7 +257,7 @@ class ModelSpec(_Config):
         self._require(self.prefill_chunk is None or self.prefill_chunk > 0, f"{self.name}: prefill_chunk > 0")
 
     def identity(self) -> dict[str, object]:
-        """The run-defining fields (embedded in answers / stats / run / result keys). Excludes name, geometry,
+        """The run-defining fields (embedded in answers / stats / run / result keys). Excludes name, label, geometry,
         context_max, hf_cache, gpus, prefill_chunk, skip_modules, weight_key_remap, thinking (eval protocols and answer
         headers carry the resolved thinking) and fp8_bwd_dtype (training only: :meth:`train_identity`)."""
         return {"hf_id": self.hf_id, "revision": self.revision, "adapter": self.adapter,
@@ -392,11 +273,9 @@ class ModelSpec(_Config):
 
 @config_dataclass
 class ReaskConfig(_Config):
-    """OpenRouter re-ask rules (they decide which rows exist, so they are identity). ``empty_accept_from``: a reply
-    that stops with an empty answer is asked again and accepted from this attempt on (old ``or_native``: the third).
-    ``cut_extra`` / ``cut_rounds``: an ANSWER-SET turn the provider cut at its budget that re-tokenises shorter than
-    the set's cap is asked again with ``cut_extra`` more tokens, at most ``cut_rounds`` times, then cut (evals accept
-    length stops as returned)."""
+    """OpenRouter re-asks (``globals.toml [reask]``; they decide which rows exist, so answer keys hash them): an empty
+    answer is asked again and accepted from attempt ``empty_accept_from``; an ANSWER-SET turn cut at its budget that
+    re-tokenises short of the cap is asked again with ``cut_extra`` more tokens, at most ``cut_rounds`` times."""
 
     empty_accept_from: int
     cut_extra: int
@@ -410,17 +289,12 @@ class ReaskConfig(_Config):
 class OpenRouterEndpoint(_Config):
     """A named, pinned OpenRouter endpoint (``configs/openrouter.toml``): requests send ``provider.order=[provider]``,
     ``allow_fallbacks=false`` and the quantization; the served dated slug is pinned from the first row and drift is
-    refused. ``rpm`` / ``workers`` are rate mechanics and ``legacy`` is a usage rule (none of them identity). A
-    ``legacy`` endpoint exists only so migrated rows resolve to a named endpoint: no pair backend may name it
-    (``kvt/config/load.py``), so no new generation ever uses it.
-
-    Thinking (DECISIONS #23): ``thinking_modes`` = the modes the provider HONOURS (``on`` / ``off``);
-    ``reasoning_returned`` = whether the reasoning text comes back (``full`` | ``summary`` | ``none``); ``effort`` =
-    the reasoning effort sent (None = not sent). A thinking-on request sends ``reasoning = {**reasoning, "effort":
-    effort}``; a thinking-off request sends ``{"enabled": false}``. ``reasoning`` holds the OTHER provider reasoning
-    parameters as typed (``{"max_tokens": 1024, "exclude": true}``); ``exclude = true`` means ``reasoning_returned =
-    "none"``. ``kvt.models.thinking.resolve_thinking`` refuses a mode the endpoint does not honour, and a served row
-    in the wrong mode is ``ServedDrift``."""
+    refused. ``rpm`` / ``workers`` (rate mechanics) and ``legacy`` are not identity; a ``legacy`` endpoint only names the
+    served endpoint of migrated rows and no pair backend may name it. Thinking (DECISIONS #23): ``thinking_modes`` =
+    the modes the provider honours; ``reasoning_returned`` = whether the reasoning text comes back; ``effort`` = the
+    effort sent (None = not sent). Thinking-on sends ``{**reasoning, "effort": effort}`` (``reasoning`` = the OTHER
+    provider parameters; ``exclude = true`` means ``reasoning_returned = "none"``), thinking-off ``{"enabled": false}``;
+    a served row in the wrong mode is ``ServedDrift``. Re-ask rules: ``GlobalsConfig.reask``."""
 
     name: str
     model: str | None                # ModelSpec name it stands for; None = a scorer-only endpoint (the QMSum judge)
@@ -431,7 +305,6 @@ class OpenRouterEndpoint(_Config):
     effort: str | None
     thinking_modes: tuple[Literal["on", "off"], ...]
     reasoning_returned: Literal["full", "summary", "none"]
-    reask: ReaskConfig
     rpm: int
     workers: int
     legacy: bool = False             # read-only: names the served endpoint of migrated rows; never generates
@@ -447,9 +320,7 @@ class OpenRouterEndpoint(_Config):
 
     def identity(self) -> dict[str, object]:
         return {"slug": self.slug, "provider": self.provider, "quantization": self.quantization,
-                "reasoning": dict(self.reasoning), "effort": self.effort,
-                "reask": {"empty_accept_from": self.reask.empty_accept_from, "cut_extra": self.reask.cut_extra,
-                          "cut_rounds": self.reask.cut_rounds}}
+                "reasoning": dict(self.reasoning), "effort": self.effort}
 
 
 @config_dataclass
@@ -607,9 +478,8 @@ class DocSetConfig(_Config):
 
     ``source`` / ``name``:
       * ``pool`` / ``<pinned pool>`` (e.g. ``generic-mix-v1``): rows of a pinned JSONL pool in canonical selection-key
-        order (namespace, dataset name and split recorded in the pool pin's manifest); a doc is eligible when the
-        MODEL'S OWN tokenizer gives it at least ``context_len`` tokens (``seq_prefix`` included in the length,
-        DECISIONS #34; so doc sets may differ per pair) and is truncated to its first ``context_len`` tokens.
+        order; a doc is eligible when the MODEL'S OWN tokenizer gives it at least ``context_len`` tokens (DECISIONS
+        #34; doc sets may differ per pair).
       * ``hf`` / ``<dataset>@<revision>:<split>:<field>``: streamed text docs reaching ``context_len``.
       * ``task`` / ``<bench>``: the bench's task-train documents (opened with the receiver's chat head) at natural
         length (never truncated, at most ``context_len``) in doc-id order, stopping at the first doc that would push
@@ -618,9 +488,7 @@ class DocSetConfig(_Config):
     no family filter (key order over all families, the canonical generic-mix-v1 recipe: 40 per family by construction).
     With quotas, ``n_train == sum(quotas)`` and the ``n_select`` held-out docs are the next docs in key order among the
     listed families. ``scan_limit`` caps the pool rows scanned (0 = task sets, where it is unused). ``stride`` = capture
-    stride: the fit samples are positions 0, stride, 2 * stride, ... of the whole sequence (start tokens included).
-    ``select_stride`` = the stride of the held-out NRMSE pass over the ``n_select`` docs (it decides intercept
-    ``auto``; select_k scores one boundary token per doc and does not use it).
+    stride (offset, truncation, held-out NRMSE stride and namespace: ``GlobalsConfig.docs``).
     """
 
     source: Literal["pool", "hf", "task"]
@@ -630,13 +498,12 @@ class DocSetConfig(_Config):
     n_select: int
     context_len: int
     stride: int
-    select_stride: int
     scan_limit: int
     token_cap: int
 
     def _check(self) -> None:
         self._require(self.n_train >= 1 and self.n_select >= 0, "n_train >= 1, n_select >= 0")
-        self._require(self.context_len >= 1 and self.stride >= 1 and self.select_stride >= 1 and self.scan_limit >= 0,
+        self._require(self.context_len >= 1 and self.stride >= 1 and self.scan_limit >= 0,
                       "bad length/stride/scan")
         self._require((self.token_cap > 0) == (self.source == "task"), "token_cap > 0 iff source == 'task'")
         self._require(not self.families or self.source == "pool", "families quotas apply to pool sources only")
@@ -651,8 +518,8 @@ class DocSetConfig(_Config):
 class ReldepthRidgeConfig(_Config):
     """KVLingo stage 1: target layer t reads the ``nu`` source layers nearest c(t) = t*(S-1)/(T-1) (0 when T = 1; ties
     to the lower layer, so an even ``nu`` gives a band one layer lower on the left; ``routing()`` decides which slots);
-    ridge with ``lam`` added to the SUMMED Gram (unnormalised: its effective strength is lam / rows), uncentered
-    (``center=False``: the paper's no-bias map) or centered, solved in ``solve_dtype``. ``intercept`` per TARGET slot
+    ridge with ``lam`` (scaling and solve dtype: ``GlobalsConfig.fit``), uncentered
+    (``center=False``: the paper's no-bias map) or centered. ``intercept`` per TARGET slot
     (key ``"*"`` = every slot not listed): ``none``; ``fit`` (augmented ones column, also penalised); ``auto`` = fit
     both and keep the intercept only if its held-out NRMSE is strictly lower (GLM index, ``glm5_map.py:978-989``)."""
 
@@ -662,7 +529,6 @@ class ReldepthRidgeConfig(_Config):
     lam: float
     center: bool
     intercept: Mapping[str, Literal["none", "fit", "auto"]]
-    solve_dtype: SolveDtype
 
     def _check(self) -> None:
         self._require(self.nu >= 1 and self.lam > 0, "nu >= 1, lam > 0")
@@ -675,12 +541,11 @@ class ReldepthRidgeConfig(_Config):
 @config_dataclass
 class TopkRidgeConfig(_Config):
     """Ridge on the top-k source layers per target layer, ranked by the mean single-source R^2 over ``score_slots``
-    (same-head ridge probes with ``score_lam``; a listed slot that cannot be scored is refused, never skipped; ties to
-    the lower layer; one layer set for every slot); every k in ``k_candidates`` fitted (``lam`` on the summed Gram,
-    centered (x_mean / y_mean) when ``center``), then the k rule (``kvt/methods/select_k.py``, DECISIONS #36): on the
-    ``n_select`` held-out stage-1 docs map the source's cache of [0, L-2), let the receiver decode token L-2 and take
-    the NLL of token L-1; the lowest mean NLL wins, ties go to the smaller k; a candidate with a non-finite doc NLL is
-    invalid."""
+    (same-head ridge probes with ``score_lam``; a listed slot that cannot be scored is refused, never skipped; one layer
+    set for every slot); every k in ``k_candidates`` fitted (centered (x_mean / y_mean) when ``center``), then the k
+    rule (``kvt/methods/select_k.py``, DECISIONS #36): on the ``n_select`` held-out stage-1 docs map the source's cache
+    of [0, L-2), let the receiver decode token L-2 and take the NLL of token L-1; a candidate with a non-finite doc NLL
+    is invalid. Lambda scaling, ties, the k rule and the solve dtype: ``GlobalsConfig.fit``."""
 
     kind: Literal["topk_ridge"] = "topk_ridge"
     docs: DocSetConfig
@@ -689,7 +554,6 @@ class TopkRidgeConfig(_Config):
     score_slots: tuple[str, ...]
     k_candidates: tuple[int, ...]
     center: bool
-    solve_dtype: SolveDtype
 
     def _check(self) -> None:
         self._require(self.lam > 0 and self.score_lam > 0 and bool(self.k_candidates), "lam, score_lam > 0; k grid")
@@ -701,15 +565,14 @@ class TopkRidgeConfig(_Config):
 @config_dataclass
 class RecolorConfig(_Config):
     """HeteroFold stage 1: closed-form moment-matching (Recolor) per target layer over the fixed source neighbourhood
-    {pi - radius, pi, pi + radius} (pi(t) = Python ``round`` (half to even) of the relative depth, clipped and
-    de-duplicated, so the edge layers read 2 layers); covariance floor ``jitter * (mean diag + jitter)``; needs target
+    {pi - radius, pi, pi + radius} (pi(t) = the relative depth rounded by ``GlobalsConfig.fit.align_round``, clipped
+    and de-duplicated, so the edge layers read 2 layers); covariance floor ``jitter * (mean diag + jitter)``; needs target
     covariances (``Stage1.target_cov``) and no receiver capability (runs on MLA pairs too, DECISIONS #1)."""
 
     kind: Literal["recolor"] = "recolor"
     docs: DocSetConfig
     radius: int
     jitter: float
-    solve_dtype: SolveDtype
 
     def _check(self) -> None:
         self._require(self.radius >= 0 and self.jitter > 0, "radius >= 0, jitter > 0")
@@ -734,7 +597,6 @@ class RwridgeConfig(_Config):
     min_gap: int
     query_every: int
     sinks: int
-    solve_dtype: SolveDtype
 
     def _check(self) -> None:
         self._require(self.lam > 0 and self.score_lam > 0 and bool(self.k_candidates), "lam, score_lam > 0; k grid")
@@ -755,17 +617,9 @@ class SelfStudyData(_Config):
     enters ``run_key`` / ``answers_key``): held-out = the first ``n_heldout`` rows, train = the next ``n_train``.
 
     ``mapped``: which part of the user turn the SOURCE prefills (DECISIONS #19): ``context+instruction`` (legacy) or
-    ``context`` (the receiver reads the instruction natively). ``prompt_cap``: a row whose prompt (the receiver chat
-    format's start tokens + head + assembled text, counted with the receiver's own tokenizer) is longer is SKIPPED and
-    counted in the record (one rule, DECISIONS #35); ``prompt_cap + cont.length == context_len`` (the
-    assistant-open tail counts in ``cont.length``).
-
-    ``answers_cap`` / ``answers_sampling`` (DECISIONS #5) = the answer set this recipe trains on: its generation
-    ``cap`` (tail + turn tokens, the header's ``cap``) and its per-thinking-flag sampling (keys ``think`` and
-    ``nothink``, the header's ``sampling``; a row samples with the entry of its flag under the receiver's thinking
-    rule). Both are hashed with the method, so a recipe names its answers explicitly; ``cont.length <= answers_cap``
-    (the stored turn is truncated to ``cont.length``). The canonical sup1k value is cap 1024. Student rollouts
-    (``cont.source`` / ``heldout.source`` = ``student``) sample with ``answers_sampling`` too."""
+    ``context``. ``prompt_cap``: a row whose prompt (start tokens + head + assembled text, receiver tokenizer) is longer
+    is SKIPPED and counted (DECISIONS #35); ``prompt_cap + cont.length == context_len``. ``answers_cap`` (DECISIONS #5)
+    = the generation cap of the answer set it trains on (tail + turn tokens); ``cont.length <= answers_cap``."""
 
     kind: Literal["selfstudy"] = "selfstudy"
     prompts: str
@@ -775,25 +629,22 @@ class SelfStudyData(_Config):
     prompt_cap: int
     context_len: int
     answers_cap: int
-    answers_sampling: Mapping[str, Sampling]
 
     def _check(self) -> None:
         self._require(self.n_train >= 1 and self.n_heldout >= 1 and self.context_len >= 1, "bad sizes")
         self._require(1 <= self.prompt_cap < self.context_len, "1 <= prompt_cap < context_len")
         self._require(self.answers_cap >= 1, "answers_cap >= 1")
-        self._require(set(self.answers_sampling) == {"think", "nothink"},
-                      f"answers_sampling keys must be think and nothink, got {sorted(self.answers_sampling)}")
 
 
 @config_dataclass
 class TraceData(_Config):
     """Task stage 2 on the receiver's traces of ``task`` (bench): the rows of eval ``traces_eval`` (mode ``traces``)
-    over the bench's task train / val splits; ``n_train`` / ``n_heldout`` = train / val ITEMS; the loss runs over the
-    first ``trace_tokens`` trace tokens (the trace = the row's generated ids).
+    over the bench's task train / val splits; ``n_train`` / ``n_heldout`` = train / val ITEMS.
 
-    Row filters (they decide which items train, so they are hashed): ``drop_looped`` (loop detector rows),
-    ``drop_empty`` (empty traces), ``keep_out_of_budget`` (rows that hit the budget); ``strip_stop`` = remove the
-    trailing stop ids of finished rows (legacy: true on thinking-off benches, false on thinking-on ones)."""
+    ``trace_tokens`` is a TRAINING setting (DECISIONS #41): the loss runs over the first ``trace_tokens`` tokens of the
+    saved traces, which are keyed by their own generation budget (``traces_eval.budget_first``); ``--plan`` refuses a
+    budget below ``trace_tokens`` (+ ``GlobalsConfig.traces.think_margin`` when thinking). The row filters are
+    ``GlobalsConfig.traces``."""
 
     kind: Literal["traces"] = "traces"
     task: str
@@ -802,10 +653,6 @@ class TraceData(_Config):
     n_heldout: int
     context_len: int
     trace_tokens: int
-    drop_looped: bool
-    drop_empty: bool
-    keep_out_of_budget: bool
-    strip_stop: bool
 
     def _check(self) -> None:
         self._require(self.n_train >= 1 and self.n_heldout >= 1 and self.trace_tokens >= 1, "bad sizes")
@@ -843,8 +690,8 @@ DataConfig: TypeAlias = SelfStudyData | TraceData | CorpusData
 # ------------------------------------------------------------------------------------------------- stage 2 parts
 @config_dataclass
 class ContinuationConfig(_Config):
-    """What is teacher-forced and supervised after the mapped prefix (``kvt/data/examples.py`` builds the one loss
-    mask, ``Example.loss_rows``, from these fields and ``ChatFormat.split_turn``; batching never derives it).
+    """What is teacher-forced and supervised after the mapped prefix (``kvt/data/examples.py`` builds the one per-row
+    loss mask, ``Example.loss_rows``, from these fields and ``ChatFormat.split_turn``; held-out KL uses the same mask).
 
     ``source``: ``stored`` = the receiver's stored turn (selfstudy: the answer set; traces: the trace rows);
     ``student`` = the base map's own rollout; ``document`` = the doc's own next tokens (corpus only).
@@ -852,21 +699,18 @@ class ContinuationConfig(_Config):
     ``length`` counts the assistant-open tail too (selfstudy); traces: ``length == TraceData.trace_tokens``.
 
     Supervision (DECISIONS #15 / #19 / #39). A loss row is the receiver's next-token distribution AT a continuation
-    token (row j predicts token j + 1; the first token is never predicted, the row after the last token is), and a row
-    carries loss when the token it predicts lies in the supervised span:
+    token (the row convention: ``GlobalsConfig.stage2.rows``), and a row carries loss when the token it predicts lies
+    in the supervised span:
       * ``supervise``: ``think`` = the reasoning block (open and close markers included); ``answer`` = the tokens after
         the block (a thinking-off turn: the whole turn); ``both`` = the whole continuation (assistant-open tail
         included: the legacy mask of every old recipe).
       * ``window``: ``turn_prefix`` = teacher-force the first ``length`` tokens and supervise the span inside them
         (legacy); ``span`` = teacher-force everything up to the span and take its first ``length`` tokens.
         ``both`` has one spelling: ``turn_prefix``.
-      * ``supervise_question``: the receiver-native question tokens carry loss too (traces: the question is read
-        natively; selfstudy only with ``mapped = "context"``). Legacy is false everywhere (#39: the trace loss sits on
-        the rows predicting the first ``trace_tokens`` trace tokens, including the last prompt row that predicts
-        trace[0]).
-      * ``on_unclosed``: under ``answer``, a row whose think block never closed (truncated at the cap) is dropped and
-        counted (``drop``) or refused (``error``); read only under ``answer``.
-    Held-out KL uses the same mask as training."""
+      * ``supervise_question``: the receiver-native question tokens carry loss too (selfstudy only with ``mapped =
+        "context"``). Legacy false (#39: traces supervise the rows predicting the first ``trace_tokens`` trace tokens,
+        including the last prompt row that predicts trace[0]).
+      * ``on_unclosed``: under ``answer``, a row whose think block never closed is dropped and counted or refused."""
 
     source: Literal["stored", "student", "document"]
     mode: Literal["natural", "fixed"]
@@ -885,16 +729,11 @@ class ContinuationConfig(_Config):
 @config_dataclass
 class HeldoutConfig(_Config):
     """The held-out check of stage 2 (the checkpoint-selection signal; never a ranking of methods): every ``every``
-    optimizer steps, plus at step 0 (the stage-1 map is a candidate) when ``at_step0``, plus the final step; the best
-    check wins, ties to the earliest. ``metric`` = the forward KL of the receiver through the mapped prefix over the
-    held-out examples' supervised rows (whatever the training divergence). ``source`` = the held-out continuations:
-    ``same`` as training, or ``student`` (the base map's rollouts; selfstudy only). ``path`` = how the map is applied
-    for the check: ``train_fp32`` (the training objective, fp32 map) or ``eval_dtype`` (the eval path, the cache dtype;
-    legacy task recipes)."""
+    optimizer steps plus the final step (metric and the step-0 candidate: ``GlobalsConfig.stage2``); the best check
+    wins, ties to the earliest. ``source``: ``same`` continuations as training, or ``student`` (the base map's
+    rollouts; selfstudy only). ``path``: ``train_fp32`` (the training objective) or ``eval_dtype`` (the eval path)."""
 
     every: int
-    at_step0: bool
-    metric: Literal["forward_kl"]
     source: Literal["same", "student"]
     path: Literal["train_fp32", "eval_dtype"]
 
@@ -1021,10 +860,10 @@ class LossConfig(_Config):
 
 @config_dataclass
 class OptimConfig(_Config):
-    """AdamW (``betas``, ``eps``, ``weight_decay``); ``eff_batch`` examples per step; example order cyclic
-    ((step-1)*eff_batch + j) % n_train, no shuffle; linear warmup over the first ``warmup_steps`` steps (written out;
-    the old rule was ``max(1, int(warmup_frac * steps))``), then ``schedule`` (constant, or cosine to 0); gradients
-    clipped to ``grad_clip`` (global norm)."""
+    """AdamW (``weight_decay``; betas / eps and the example order: ``GlobalsConfig.stage2``); ``eff_batch`` examples
+    per step; linear warmup over the first ``warmup_steps`` steps (written out; the old rule was ``max(1,
+    int(warmup_frac * steps))``), then ``schedule`` (constant, or cosine to 0); gradients clipped to ``grad_clip``
+    (global norm)."""
 
     steps: int
     eff_batch: int
@@ -1033,14 +872,11 @@ class OptimConfig(_Config):
     warmup_steps: int
     weight_decay: float
     grad_clip: float
-    betas: tuple[float, float]
-    eps: float
 
     def _check(self) -> None:
         self._require(self.steps >= 1 and self.eff_batch >= 1 and self.lr > 0, "steps, eff_batch >= 1; lr > 0")
         self._require(0 <= self.warmup_steps <= self.steps and self.weight_decay >= 0 and self.grad_clip > 0,
                       "bad optim (0 <= warmup_steps <= steps)")
-        self._require(all(0 <= b < 1 for b in self.betas) and self.eps > 0, "bad betas / eps")
 
 
 @config_dataclass
@@ -1109,22 +945,15 @@ class AttnCalibConfig(_Config):
     """HeteroFold output-side calibration y0 + (y0 B) G per target layer x {k, v}; its own per-layer-group loop and
     post-hoc whole-map snapshot selection (``kvt/methods/attn_calib.py``, critic #2). Needs ATTENTION_OUTPUT.
 
-    Data (DECISIONS #37): ``SelfStudyData`` = the same self-study examples as KVLingo (so HeteroFold vs KVLingo differ
-    only in the stage-2 objective); ``TraceData`` = the task traces; ``CorpusData`` = whole documents. Query positions:
-    ``queries = "native"`` = every position the receiver processes itself after the mapped prefix (selfstudy: the
-    assistant-open tail + the turn, plus the instruction under ``mapped = "context"``; traces: the question + the
-    trace); ``"supervised"`` = only the rows ``cont`` supervises. Corpus data queries the last ``tail_window``
-    positions of each document (``queries = "native"``); ``tail_window`` is None for the other data kinds and a
-    document no longer than it is refused (never clamped). ``cont`` = the continuation of the end-to-end held-out KL
-    (corpus: the document's last ``cont.length`` tokens).
-
-    Per-layer budget: ``item_views`` steps over the trace items (traces, ``epochs = 1``), else ``n_train * epochs``;
-    linear warmup over the first ``warmup_steps`` of it (written out; old ``max(1, int(frac * budget))``). B ~
-    N(0, init_std^2) drawn up front (key then value), G = 0; the loss is key KL (``key_kl_weight``) + key output
-    (``key_out_weight``, normalised by d_model, mean over heads) + value (``value_eps`` floor). Whole-map snapshots
-    every ``snapshot_every`` per-layer steps (and step 0) are scored by ``select_metric``: ``layer_attn`` = the
-    per-layer held-out calibration loss, ``e2e_kl`` = the end-to-end held-out KL through the eval path; ``stop``
-    picks among them (``EarlyStop``: stop after ``patience`` snapshots without a new best)."""
+    Data (DECISIONS #37): self-study (the same examples as KVLingo, so the two differ only in the objective), traces
+    or corpus. ``queries``: ``native`` = every position the receiver processes itself after the mapped prefix;
+    ``supervised`` = only the rows ``cont`` supervises. Corpus data queries each document's last ``tail_window``
+    positions (None for the other kinds; a shorter document is refused, never clamped). ``cont`` = the continuation of
+    the end-to-end held-out KL. Per-layer budget: ``item_views`` steps (traces, ``epochs = 1``), else ``n_train *
+    epochs``, with linear warmup over ``warmup_steps``. B ~ N(0, init_std^2) (key then value), G = 0; loss = key KL +
+    key output (normalised by d_model) + value (``value_eps`` floor). Whole-map snapshots every ``snapshot_every``
+    per-layer steps (and step 0) are scored by ``select_metric`` (``layer_attn`` = per-layer held-out loss, ``e2e_kl``
+    = end-to-end held-out KL through the eval path); ``stop`` picks among them."""
 
     kind: Literal["attn_calib"] = "attn_calib"
     data: SelfStudyData | TraceData | CorpusData
@@ -1230,13 +1059,12 @@ class SftControl(_Config):
       BCB). Trained on as generated (``gen_ids``).
 
     ``supervise`` (DECISIONS #19, the same meaning as ``ContinuationConfig.supervise`` over the target turn; gold
-    targets have no reasoning block: ``both``); ``on_unclosed`` as there. Looped targets are always dropped;
-    ``finished_only`` also drops out-of-budget ones. Loss: token-mean CE over the supervised target tokens of the
-    effective batch (+ ``kd_weight`` x forward KL to the receiver native when ``kd``; teacher logits rounded to bf16).
-    ``mode`` ``full``: fp32 master weights + bf16 autocast, rank / alpha / dropout 0; ``lora``: LoRA on ``targets``
-    (kaiming-uniform A from a CPU generator, B = 0). AdamW (fused on CUDA, default betas / eps); linear warmup over
-    ``max(1, round(warmup_frac * total steps))`` steps (the total depends on the targets kept), then ``schedule``; a
-    permutation per epoch seeded by ``Random(f"sft1015|{seed}|{epoch}")``. The kept checkpoint is the one after
+    targets have no reasoning block: ``both``); ``on_unclosed`` as there. ``finished_only`` also drops out-of-budget
+    targets. Loss: CE over the supervised target tokens (+ ``kd_weight`` x forward KL to the receiver native when
+    ``kd``; teacher logits rounded to bf16). ``mode`` ``full``: rank / alpha / dropout 0; ``lora``: LoRA on
+    ``targets``. AdamW; linear warmup over ``warmup_frac`` of the total steps (the total depends on the targets kept),
+    then ``schedule``. Reduction, precision, LoRA init, warmup rounding, the per-epoch shuffle salt and the looped-target
+    rule: ``GlobalsConfig.sft``; betas / eps: ``GlobalsConfig.stage2``. The kept checkpoint is the one after
     ``checkpoint_epoch`` epochs of that ``epochs``-epoch schedule (the old per-epoch checkpoint picked on val or by the
     fixed E*; CV folds dropped)."""
 
@@ -1324,30 +1152,26 @@ class PromptTemplate(_Config):
 
 @config_dataclass
 class EvalSpec(_Config):
-    """One resolved eval (``configs/evals/*.toml`` entry + ``[defaults]``).
+    """One resolved eval (``configs/evals/*.toml`` entry + its file's ``[defaults]``).
 
-    ``mode``: ``choice`` (letters argmax / option-text mean token NLL, first min wins; local HF only), ``generate``
-    (first pass at ``budget_first`` + out-of-budget retry at min(``budget_retry``, ``context_cap`` - prompt): only
-    rows that ran out of budget and did not loop are retried, a retry replaces its first-pass row, a correct row must
-    have stopped; retry rows have ``pass="retry"``), ``traces`` (receiver native rows on the bench's task train / val
-    splits: ``budget_first`` only, no retry, looped rows dropped by consumers). ``split``: ``ctx`` = the source
-    prefills the context piece and the receiver processes the question; ``full`` = the whole prompt is mapped (short
-    QA). ``sampler`` = the token sampler version (``continuous-v1``: top-k, softmax, top-p, inverse CDF with one fp64
-    uniform per token from the per-item stream ``item_seed(seed, id, salt)``); None for choice. ``loop`` = the loop
-    detector (None for choice). ``order``: ``bench`` = the bench's canonical item order; ``round_robin`` = interleaved
-    across documents (question 1 of every document, then 2, ...; the old chat-format ``<bench>_think`` order), on the
-    eval items only. ``prompt`` = the templates and the answer rule.
+    ``mode``: ``choice`` (letters argmax / option-text NLL, first min wins; local HF only), ``generate`` (first pass at
+    ``budget_first`` + out-of-budget retry at min(``budget_retry``, context cap - prompt): only rows that ran out of
+    budget and did not loop are retried, a retry replaces its first-pass row, a correct row must have stopped; retry
+    rows have ``pass="retry"``), ``traces`` (receiver native rows on the bench's task train / val splits:
+    ``budget_first`` only, no retry, looped rows dropped by consumers). ``split``: ``ctx`` = the source prefills the
+    context piece and the receiver processes the question; ``full`` = the whole prompt is mapped (short QA).
+    ``prompt`` = the templates and the answer rule. ``sampling`` = which ``GlobalsConfig.sampling`` profile a generating
+    eval samples with (``think`` / ``nothink``; usually its thinking flag, but Mistral's visible-CoT ``zebralogic_cot``
+    samples thinking-off with the ``think`` profile); None for choice. Sampler, loop detector, context cap, filter
+    tokenizer and the other eval rules: ``GlobalsConfig`` (``sampling``, ``loop``, ``evals``, ``items``, ``benches``);
+    the screen size: ``GlobalsConfig.runner``.
 
-    Hashed into result_key: mode, format, split, thinking, budgets, sampling, seed, context_cap, score_after_think,
-    filter_tokenizer, sampler, loop, order, prompt (+ bench version and the arm). Not hashed: n, screen_n, scorer,
-    group, label, chance, task_splits, data.
-
-    ``n`` = the items the eval holds after its filters (a pair's ``n`` / ``n_all`` only clip it,
-    :meth:`EvalSelection.n_for`). ``scorer``: a name of ``kvt.scoring.base.SCORERS`` (a separate CPU score step), or
-    None = the result row's ``correct`` is final (choice evals, scored in run) / never scored (traces). Traces evals:
-    the step extent comes from the consumer (``TraceData`` / control: ``n_train`` task-train items + ``n_heldout``
-    task-val items), never from ``n`` / ``screen_n``; ``n`` is the largest train-item count a consumer may ask for.
-    ``data`` = the data pins the eval reads (``data/<pin>``; restored for its steps)."""
+    ``order`` (DECISIONS #43) = the FILL order only (``bench`` canonical; ``round_robin`` = question 1 of every
+    document, then 2, ...); rows are keyed by item id, so it is never hashed. :meth:`protocol` lists the hashed fields
+    (``result_key`` adds the globals sections, bench version and arm). ``n`` = the items the eval holds after its
+    filters (pair ``n`` / ``n_all`` and the screen only clip it; traces: the largest train-item count a consumer may
+    ask for). ``scorer``: a ``kvt.scoring.base.SCORERS`` name, or None = ``correct`` is final (choice) / never scored
+    (traces). ``data`` = the data pins the eval reads."""
 
     id: str
     bench: str
@@ -1357,37 +1181,29 @@ class EvalSpec(_Config):
     thinking: bool
     budget_first: int | None
     budget_retry: int | None
-    sampling: Sampling | None
-    sampler: Literal["continuous-v1"] | None
-    loop: LoopConfig | None
+    sampling: Literal["think", "nothink"] | None
     order: Literal["bench", "round_robin"]
     prompt: PromptTemplate
     n: int
-    screen_n: int
     scorer: str | None
     score_after_think: bool
     group: str
     label: str
     chance: float | None
-    context_cap: int
     map_dtype: MapDtype
     seed: int
     task_splits: bool
-    filter_tokenizer: str            # ModelSpec name whose tokenizer defines item length filters (critic #13)
     data: tuple[str, ...]
 
     def _check(self) -> None:
-        self._require(1 <= self.screen_n <= self.n, f"{self.id}: 1 <= screen_n <= n")
+        self._require(self.n >= 1, f"{self.id}: n >= 1")
         if self.mode == "choice":
             self._require(self.format in ("letters", "option_nll") and self.budget_first is None
-                          and self.budget_retry is None and self.sampling is None and self.sampler is None
-                          and self.loop is None,
-                          f"{self.id}: choice = letters|option_nll, no budgets, sampling, sampler or loop detector")
-            self._require(self.scorer is None, f"{self.id}: choice evals are scored in run (scorer none)")
+                          and self.budget_retry is None and self.sampling is None and self.scorer is None,
+                          f"{self.id}: choice = letters|option_nll, no budgets or sampling, scored in run (scorer none)")
         else:
-            self._require(self.format == "chat" and self.budget_first is not None and self.sampling is not None
-                          and self.sampler is not None and self.loop is not None,
-                          f"{self.id}: generate/traces = chat format, budget_first, sampling, sampler, loop")
+            self._require(self.format == "chat" and self.budget_first is not None and self.sampling is not None,
+                          f"{self.id}: generate/traces = chat format, budget_first, sampling")
         if self.mode == "traces":
             self._require(self.budget_retry is None and self.task_splits and self.scorer is None,
                           f"{self.id}: traces = no retry, task splits, no scorer")
@@ -1396,16 +1212,19 @@ class EvalSpec(_Config):
                           f"{self.id}: budget_retry > budget_first")
         self._require(self.order == "bench" or self.format == "chat", f"{self.id}: round_robin is a chat-format order")
 
+    @property
+    def generates(self) -> bool:
+        """Generate / traces modes (they read the sampling and loop rules)."""
+        return self.mode != "choice"
+
     def protocol(self) -> dict[str, object]:
-        """The hashed protocol fields (``kvt.config.keys.result_key``)."""
+        """The hashed protocol fields of the eval itself (``kvt.config.keys.result_key`` adds the globals)."""
         from kvt.config.keys import plain  # lazy: keys imports schema types for annotations only
 
         return {"mode": self.mode, "format": self.format, "split": self.split, "thinking": self.thinking,
-                "budget_first": self.budget_first, "budget_retry": self.budget_retry,
-                "sampling": plain(self.sampling), "sampler": self.sampler, "loop": plain(self.loop),
-                "order": self.order, "prompt": plain(self.prompt),
-                "seed": self.seed, "context_cap": self.context_cap, "score_after_think": self.score_after_think,
-                "filter_tokenizer": self.filter_tokenizer}
+                "budget_first": self.budget_first, "budget_retry": self.budget_retry, "sampling": self.sampling,
+                "prompt": plain(self.prompt),
+                "seed": self.seed, "score_after_think": self.score_after_think}
 
 
 @config_dataclass
@@ -1448,7 +1267,6 @@ class SpeedConfig(_Config):
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
     rw_query_block: int = 256                      # rwridge sampled queries per softmax block
-    score_workers: int | Auto = "auto"             # CPU scorer processes
 
     def over(self, other: SpeedConfig) -> SpeedConfig:
         """``self`` with every field that ``other`` sets away from the class default taken from ``other``."""
@@ -1484,15 +1302,22 @@ class PhaseLayout(_Config):
 
 @config_dataclass
 class LayoutConfig(_Config):
+    """GPU layouts (never hashed). A pair that omits ``[layout]`` runs everything on one GPU (:meth:`one_gpu`)."""
+
     fit: PhaseLayout     # stats, fit (stage 1 + 2), controls
     eval: PhaseLayout    # mapped evals (natives use ModelSpec.gpus)
+
+    @classmethod
+    def one_gpu(cls) -> LayoutConfig:
+        one = PhaseLayout(gpus=1, source=(0,), receiver=(0,), first_share=1.0)
+        return cls(fit=one, eval=one)
 
 
 @config_dataclass
 class BackendsConfig(_Config):
     """``answers`` = backend of the receiver's answer sets; ``natives`` = backend per model name for native / qonly
     arms (``"hf"`` | ``"openrouter:<endpoint>"``, never a legacy endpoint); ``parity_n`` = rows of the optional,
-    non-blocking parity report.
+    non-blocking parity report (0 = none; it costs money).
 
     ``legacy`` declares the migrated ``legacy-multi-provider`` sets of this pair (SCHEMAS.md section 4): artifact
     (``"answers"`` | ``"native:<model>"``) -> the endpoint names (``configs/openrouter.toml``) its migrated rows mix, in
@@ -1502,7 +1327,7 @@ class BackendsConfig(_Config):
 
     answers: str
     natives: Mapping[str, str]
-    parity_n: int
+    parity_n: int = 0
     legacy: Mapping[str, tuple[str, ...]] = field(default_factory=FrozenMap)
 
     def _check(self) -> None:
@@ -1523,20 +1348,20 @@ def _check_scope(owner: _Config, evals: object, task: str | None) -> None:
 
 @config_dataclass
 class MapEntry(_Config):
-    """A named map of a pair: method preset + dotted overrides (recorded) -> the resolved ``method``.
+    """A named map of a pair: method preset (+ ``task``, the row of a task template's per-bench table) + dotted
+    overrides (recorded) -> the resolved ``method``.
 
     ``evals`` = the evals this map's arm runs on (DECISIONS #21 / #30): ``selection`` = every eval of the pair's
     selection; ``own_task`` = the selection's evals of the recipe's own bench (:meth:`MethodConfig.task`) whose
     thinking flag equals the recipe's traces eval (a stage-1-only task map: the bench's traces eval); or an explicit
     list (a subset of the selection, checked by ``kvt.config.validate``).
 
-    ``legacy_run_key`` (DECISIONS #7 / #35): set only for a MIGRATED, read-only map whose recipe the clean code does not
-    reproduce (Mistral nu8 / nu16 fitted on stage-1 docs without ``<s>``). It is never fitted and never re-keyed under
-    the current identity; it lives at ``maps/legacy/<pair>/<legacy_run_key>/`` with a ``LEGACY.md`` listing how its
-    recipe differs and the identities it was trained with in its record. The key is the legacy run hash
-    (``"rc-<12 hex>"``). ``method`` still holds the method fields the preset reproduces."""
+    ``legacy_run_key`` (DECISIONS #7 / #35, SPEC section 10) = the legacy run hash ``"rc-<12 hex>"`` of a MIGRATED,
+    read-only map the clean code does not reproduce (Mistral fitted without ``<s>``): never fitted or re-keyed, it lives
+    at ``maps/legacy/<pair>/<legacy_run_key>/`` with a ``LEGACY.md``; ``method`` holds what the preset reproduces."""
 
     preset: str
+    task: str | None
     override: Mapping[str, object]
     method: MethodConfig
     legacy_run_key: str | None
@@ -1551,11 +1376,12 @@ class MapEntry(_Config):
 
 @config_dataclass
 class ControlEntry(_Config):
-    """A named control of a pair (DECISIONS #26): control preset (``configs/controls/<preset>.toml``) + dotted
+    """A named control of a pair (DECISIONS #26): control preset (``configs/controls/<preset>.toml``) + ``task`` + dotted
     overrides (recorded) -> the resolved ``control``; ``evals`` as :class:`MapEntry` (controls are task-specific:
     ``own_task`` = the evals of the control's bench with its prompts / traces eval's thinking flag)."""
 
     preset: str
+    task: str
     override: Mapping[str, object]
     control: ControlConfig
     evals: tuple[str, ...] | Literal["selection", "own_task"]
@@ -1567,15 +1393,16 @@ class ControlEntry(_Config):
 @config_dataclass
 class EvalSelection(_Config):
     """WHICH evals a pair runs (orthogonal to WHAT runs on them: ``PairConfig.arms``, DECISIONS #25).
-    ids = suite + add - drop, then ``substitute`` (eval id -> eval id, e.g. Mistral zebralogic -> zebralogic_cot).
+    ids = suite + add - drop, then ``substitute`` (eval id -> eval id, e.g. Mistral zebralogic -> zebralogic_cot); the
+    refinements are optional (omitted = none).
     n per eval = :meth:`n_for` (a clip, never a request for more items than the eval holds)."""
 
     suite: str
-    add: tuple[str, ...]
-    drop: tuple[str, ...]
-    substitute: Mapping[str, str]
-    n: Mapping[str, int]
-    n_all: int | None
+    add: tuple[str, ...] = ()
+    drop: tuple[str, ...] = ()
+    substitute: Mapping[str, str] = field(default_factory=FrozenMap)
+    n: Mapping[str, int] = field(default_factory=FrozenMap)
+    n_all: int | None = None
 
     def _check(self) -> None:
         self._require(all(v >= 1 for v in self.n.values()) and (self.n_all is None or self.n_all >= 1), "n >= 1")
@@ -1594,39 +1421,29 @@ class EvalSelection(_Config):
 
 
 @config_dataclass
-class PlotNames(_Config):
-    """Display names: source, receiver, and any extra model shown (e.g. a native qwen3-4b bar)."""
-
-    source: str
-    receiver: str
-    models: Mapping[str, str]
-
-
-@config_dataclass
 class PairConfig(_Config):
     """``configs/pairs/<source>__<receiver>.toml`` (``name`` = the file stem = the durable ``<pair>`` dir).
 
-    Map resolution (``kvt/config/load.py``): preset -> ``map_override`` (dotted, every map of the pair) ->
-    ``stage1_context_len`` (preset stage-1 ``context_len`` -> this pair's, e.g. ``{"32768" = 31488}`` for GLM, so the
-    same docs survive under its tokenizer, DECISIONS #20) -> the entry's own ``override``. Both pair-level tables are
-    key-neutral spellings: only the resolved method is hashed.
+    Map resolution (``kvt/config/load.py``, key-neutral: only the resolved method is hashed): preset (a task template
+    filled with the entry's task row) -> ``map_override`` (every map) -> ``stage1_context_len`` (preset length -> this
+    pair's, e.g. ``{"32768" = 31488}`` for GLM, DECISIONS #20) -> the entry's ``override``.
     ``arms`` = WHAT runs on the selected evals (DECISIONS #25): ``native:source|receiver|<model>``,
     ``qonly:<same>``, ``map:<name>|<glob>``, ``control:<name>|<glob>``; a map / control arm runs on the evals its
-    entry's ``evals`` scope allows."""
+    entry's ``evals`` scope allows. Plots name models by ``ModelSpec.label``. Optional (key-neutral or unhashed):
+    ``layout`` (one GPU), ``stage1_context_len`` / ``map_override`` / ``controls`` (empty), ``speed`` (auto)."""
 
     name: str
     source: str
     receiver: str
-    layout: LayoutConfig
     backends: BackendsConfig
-    stage1_context_len: Mapping[str, int]
-    map_override: Mapping[str, object]
     maps: Mapping[str, MapEntry]
-    controls: Mapping[str, ControlEntry]
     evals: EvalSelection
     arms: tuple[str, ...]
-    plot: PlotNames
-    speed: SpeedConfig
+    layout: LayoutConfig = field(default_factory=LayoutConfig.one_gpu)
+    stage1_context_len: Mapping[str, int] = field(default_factory=FrozenMap)
+    map_override: Mapping[str, object] = field(default_factory=FrozenMap)
+    controls: Mapping[str, ControlEntry] = field(default_factory=FrozenMap)
+    speed: SpeedConfig = field(default_factory=SpeedConfig)
 
     def _check(self) -> None:
         self._require(self.name == f"{self.source}__{self.receiver}", f"pair name must be '{self.source}__"
@@ -1660,77 +1477,254 @@ class JobConfig(_Config):
 
 
 @config_dataclass
-class PlotStats(_Config):
-    """The statistics a plot reports: percentile bootstrap CIs (``ci = "percentile95"``: 2.5 / 97.5 percentiles,
-    linear interpolation; ratio resamples with a zero denominator dropped) over ``n_boot`` resamples of whole
-    documents drawn with seed ``boot_seed``. Gap recovered = sum(map - A) / sum(B - A) over the common items, reported
-    only when B - A is significant (``gap_require_sig``) and / or positive (``gap_require_positive``)."""
+class PairPlot(_Config):
+    """One pair (``pair``) with its configured arms."""
 
-    n_boot: int
-    boot_seed: int
-    ci: Literal["percentile95"]
-    gap_require_sig: bool
-    gap_require_positive: bool
-
-    def _check(self) -> None:
-        self._require(self.n_boot >= 100 and self.boot_seed >= 0, "n_boot >= 100, boot_seed >= 0")
+    kind: Literal["pair"] = "pair"
+    name: str
+    pair: str
 
 
 @config_dataclass
-class PlotConfig(_Config):
-    """``kind="pair"``: one pair (``pair``) with its configured arms; ``kind="ladder"``: one ``source`` and several
-    ``receivers`` for map ``map``. ``stats`` = the reported statistics."""
+class LadderPlot(_Config):
+    """One ``source`` and several ``receivers`` for map ``map``."""
 
+    kind: Literal["ladder"] = "ladder"
     name: str
-    kind: Literal["pair", "ladder"]
-    pair: str | None
-    source: str | None
+    source: str
     receivers: tuple[str, ...]
-    map: str | None
-    stats: PlotStats
+    map: str
 
     def _check(self) -> None:
-        if self.kind == "pair":
-            self._require(self.pair is not None and self.source is None and not self.receivers and self.map is None,
-                          "pair plot: pair only")
-        else:
-            self._require(self.pair is None and self.source is not None and bool(self.receivers)
-                          and self.map is not None, "ladder plot: source, receivers, map")
+        self._require(bool(self.receivers), "ladder plot: at least one receiver")
+
+
+PlotConfig: TypeAlias = PairPlot | LadderPlot
 
 
 @config_dataclass
 class PipelineConfig(_Config):
     """``configs/pipelines/<name>.toml``: what ``kvt run`` builds. Phases are fixed: answers/traces || stats -> fit ->
-    screen -> score -> plot -> full -> score -> plot; natives and controls are independent nodes.
+    screen -> score -> plot -> full -> score -> plot; natives and controls are independent nodes. Runner cadences
+    (push, heartbeat, stale) and plot statistics: ``GlobalsConfig.runner`` / ``.plot``.
 
     ``allow_paid`` (DECISIONS #4): paid OpenRouter calls need it set. Without it ``kvt run --plan`` refuses every step
     that would call OpenRouter: answer sets and native / qonly arms on an ``openrouter:`` backend, parity rows and
-    the QMSum judge (``kvt.scoring.base.SCORERS[...].endpoint``). ``screen_n`` replaces every eval's ``screen_n`` in the
-    screen phase (clipped to the eval's n); like n it never enters a key. ``heartbeat_s`` / ``stale_after_s``: a
-    running step heartbeats every ``heartbeat_s``; a dead pid or a heartbeat older than ``stale_after_s`` requeues it."""
+    the QMSum judge (``kvt.scoring.base.SCORERS[...].endpoint``). ``screen_n`` replaces ``GlobalsConfig.runner.screen_n``
+    in this pipeline's screens (clipped to each eval's n; never hashed)."""
 
     name: str
     gpus: int
     retries: int
     retry_backoff_s: tuple[int, ...]
-    push_every_s: int
-    push_moments_every_s: int
-    push_resume_every_s: int
-    heartbeat_s: int
-    stale_after_s: int
-    allow_paid: bool                 # False: --plan refuses every step that calls OpenRouter (DECISIONS #4)
-    screen_n: int | None             # overrides EvalSpec.screen_n for every screen of this pipeline (not hashed)
+    allow_paid: bool
+    screen_n: int | None
     jobs: tuple[JobConfig, ...]
     plots: tuple[PlotConfig, ...]
-    speed: SpeedConfig
+    speed: SpeedConfig = field(default_factory=SpeedConfig)
 
     def _check(self) -> None:
         self._require(self.gpus >= 0 and self.retries >= 0, "gpus, retries >= 0")
         self._require(len(self.retry_backoff_s) >= self.retries, "one backoff per retry")
         self._require(self.screen_n is None or self.screen_n >= 1, "screen_n >= 1")
+
+
+# ------------------------------------------------------------------------------------------------- globals
+# One class per ``configs/globals.toml`` section; the TOML comments give each value's provenance.
+@config_dataclass
+class DocRules(_Config):
+    """Stage-1 / corpus documents: selection-key ``namespace``; ``truncate`` (head = a long doc keeps its first
+    tokens); ``count_prefix`` (seq_prefix counts toward a doc's length); capture ``sample_offset``; the held-out NRMSE
+    ``select_stride`` (decides intercept ``auto``); ``heldout`` (first = the first n_heldout in key order);
+    ``corpus_identity`` (how ``doc_overlap = "exclude"`` compares docs)."""
+
+    namespace: str
+    truncate: Literal["head"]
+    count_prefix: bool
+    sample_offset: int
+    select_stride: int
+    heldout: Literal["first"]
+    corpus_identity: Literal["doc_id"]
+
+    def _check(self) -> None:
+        self._require(self.sample_offset >= 0 and self.select_stride >= 1, "sample_offset >= 0, select_stride >= 1")
+
+
+@config_dataclass
+class ItemRules(_Config):
+    """Eval items: sampling ``namespace`` (``str.format`` over the bench's sampling ``{name}``); the ModelSpec whose
+    tokenizer measures every item-length filter, for every pair (critic #13); ``train_cap`` task-train items used."""
+
+    namespace: str
+    filter_tokenizer: str
+    train_cap: int
+
+    def _check(self) -> None:
+        self._require("{name}" in self.namespace and self.train_cap >= 1, "namespace places {name}; train_cap >= 1")
+
+
+@config_dataclass
+class FitRules(_Config):
+    """Stage-1 solves: ``lam_scale`` (sum = lam on the summed Gram, effective lam / rows), ``solve_dtype``,
+    ``layer_tie`` (equal-distance / equal-score source layers), Recolor's ``align_round``, the k rule and its tie
+    (DECISIONS #36)."""
+
+    lam_scale: Literal["sum"]
+    solve_dtype: SolveDtype
+    layer_tie: Literal["lower"]
+    align_round: Literal["half_even"]
+    k_rule: Literal["lowest_nll"]
+    k_tie: Literal["smaller"]
+
+
+@config_dataclass
+class Stage2Rules(_Config):
+    """Stage-2 and control training: loss ``rows`` (after_token = row j is the next-token distribution after
+    ``cont[j]``, the after-end row included), example ``order`` (cyclic = ((step - 1) * eff_batch + j) % n_train),
+    AdamW ``betas`` / ``eps``, the held-out metric and whether the step-0 base map is a candidate."""
+
+    rows: Literal["after_token"]
+    order: Literal["cyclic"]
+    betas: tuple[float, float]
+    eps: float
+    heldout_metric: Literal["forward_kl"]
+    heldout_at_step0: bool
+
+    def _check(self) -> None:
+        self._require(all(0 <= b < 1 for b in self.betas) and self.eps > 0, "bad betas / eps")
+
+
+@config_dataclass
+class TraceRules(_Config):
+    """Task traces (DECISIONS #41): a consumer's traces eval needs ``budget_first >= trace_tokens`` (+
+    ``think_margin`` when thinking); the row filters; ``strip_stop`` (thinking_off = trailing stop ids of finished rows
+    are removed on thinking-off benches)."""
+
+    think_margin: int
+    drop_looped: bool
+    drop_empty: bool
+    keep_out_of_budget: bool
+    strip_stop: Literal["thinking_off"]
+
+
+@config_dataclass
+class SftRules(_Config):
+    """A+FT: loss ``reduce``, ``precision``, ``lora_init``, ``warmup_round`` (round_min1 = max(1, round(warmup_frac *
+    total))), the per-epoch permutation seed ``Random(f"{shuffle_salt}|{seed}|{epoch}")``, ``drop_looped`` targets."""
+
+    reduce: Literal["token_mean"]
+    precision: Literal["fp32_master_bf16_autocast"]
+    lora_init: Literal["kaiming_uniform_cpu"]
+    warmup_round: Literal["round_min1"]
+    shuffle_salt: str
+    drop_looped: bool
+
+
+@config_dataclass
+class SamplingRules(_Config):
+    """The two sampling profiles: answer sets and student rollouts pick by the row's thinking flag
+    (:meth:`for_thinking`), evals / traces by ``EvalSpec.sampling``. ``sampler`` continuous-v1 = top-k, softmax, top-p,
+    inverse CDF with one fp64 uniform per token from the per-item stream ``item_seed(seed, id, salt)``."""
+
+    sampler: Literal["continuous-v1"]
+    think: Sampling
+    nothink: Sampling
+
+    def for_thinking(self, thinking: bool) -> Sampling:
+        return self.think if thinking else self.nothink
+
+
+@config_dataclass
+class EvalRules(_Config):
+    """Evals: ``context_cap`` (retry cap min(budget_retry, cap - prompt)), ``retry_on``, ``option_score``, ``qonly_chat``
+    (drop = a chat qonly prompt drops the context; choice formats use ``prompt.qonly_context``)."""
+
+    context_cap: int
+    retry_on: Literal["out_of_budget"]
+    option_score: Literal["mean_nll"]
+    qonly_chat: Literal["drop"]
+
+
+@config_dataclass
+class PlotStats(_Config):
+    """Plot statistics: percentile bootstrap CIs (2.5 / 97.5, linear interpolation; ratio resamples with a zero
+    denominator dropped) over ``n_boot`` resamples of whole clusters (doc = an item's document; items without one are
+    their own cluster), seed ``boot_seed``. Gap recovered = sum(map - A) / sum(B - A) over the common items, shown only
+    when B - A is significant / positive as required. ``require_retry_complete`` false = a missing retry scores its
+    first-pass row and counts as pending."""
+
+    n_boot: int
+    boot_seed: int
+    ci: Literal["percentile95"]
+    cluster_by: Literal["doc"]
+    gap_require_sig: bool
+    gap_require_positive: bool
+    require_retry_complete: bool
+
+
+@config_dataclass
+class RunnerRules(_Config):
+    """Runner settings (never hashed): screen size (clipped to n; a pipeline's ``screen_n`` wins), cadences, staleness."""
+
+    screen_n: int
+    push_every_s: int
+    push_moments_every_s: int
+    push_resume_every_s: int
+    heartbeat_s: int
+    stale_after_s: int
+
+    def _check(self) -> None:
         self._require(1 <= self.heartbeat_s < self.stale_after_s, "1 <= heartbeat_s < stale_after_s")
 
 
-def iter_config_classes() -> Iterable[type]:
-    """Every config dataclass in this module (load.py dispatch tables and tests)."""
-    return tuple(v for v in globals().values() if isinstance(v, type) and is_dataclass(v) and issubclass(v, _Config))
+Setting: TypeAlias = int | float | str | bool | tuple[int, ...]
+
+
+@config_dataclass
+class GlobalsConfig(_Config):
+    """``configs/globals.toml``: the shared rules every run uses (SPEC section 2), loaded once
+    (``kvt.config.load.load_globals``). A key hashes only the sections its artifact reads (:meth:`part`;
+    ``kvt/config/keys.py``). ``benches.<bench id>`` = that bench's limits (hashed into its result keys); ``scorers.<name>``
+    = a scorer's settings (recorded in its score file header)."""
+
+    docs: DocRules
+    items: ItemRules
+    fit: FitRules
+    stage2: Stage2Rules
+    traces: TraceRules
+    sft: SftRules
+    sampling: SamplingRules
+    loop: LoopConfig
+    evals: EvalRules
+    reask: ReaskConfig
+    plot: PlotStats
+    runner: RunnerRules
+    benches: Mapping[str, Mapping[str, Setting]]
+    scorers: Mapping[str, Mapping[str, Setting]]
+
+    def bench(self, bench: str) -> Mapping[str, Setting]:
+        """The limits of ``bench`` (empty when it has none)."""
+        return self.benches.get(bench, FrozenMap())
+
+    def scorer(self, name: str) -> Mapping[str, Setting]:
+        if name not in self.scorers:
+            raise ConfigError(f"globals: no [scorers.{name}] table")
+        return self.scorers[name]
+
+    def part(self, *names: str) -> dict[str, object]:
+        """Sections for a key payload; ``"benches.<id>"`` / ``"scorers.<name>"`` pick one table (a bench without limits
+        contributes nothing)."""
+        out: dict[str, object] = {}
+        for n in names:
+            head, _, sub = n.partition(".")
+            if head == "benches" and sub:
+                if sub in self.benches:
+                    out[n] = self.benches[sub]
+            elif head == "scorers" and sub:
+                out[n] = self.scorer(sub)
+            elif not sub and head in {f.name for f in fields(self)}:
+                out[n] = getattr(self, n)
+            else:
+                raise ConfigError(f"globals: unknown section {n!r}")
+        return out
+

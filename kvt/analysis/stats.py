@@ -7,7 +7,7 @@ CIs. A resample draws the G clusters with replacement: ``numpy.random.default_rn
 cluster index = order of first appearance in the item list; ``W[b, g]`` = how often cluster g is drawn in resample b.
 Resample statistics come from per-cluster sums: ``(W @ sums) / (W @ counts)``. The CI is the 2.5 / 97.5 percentile
 (``numpy.percentile``, linear) of the finite resample values (``PlotStats.ci = "percentile95"``). ``n_boot`` and
-``seed`` have no defaults: they come from the plot's ``PlotStats`` (the plots of record: 10,000 / 0, old ``N_BOOT`` /
+``seed`` have no defaults: they come from ``GlobalsConfig.plot`` (the plots of record: 10,000 / 0, old ``N_BOOT`` /
 ``BOOT_SEED``). Changing the item order, the cluster labels' partition, the seed or ``n_boot`` changes the CIs, so
 callers pass the item list in the eval's canonical paired order (``kvt.analysis.results.pairing``).
 """
@@ -53,14 +53,6 @@ class Stat:
 
         return {"n": self.n, "mean": f(self.mean), "lo": f(self.lo), "hi": f(self.hi), "items_sha": self.items_sha,
                 "clusters": self.clusters, "sig": self.sig}
-
-    def fmt(self, signed: bool = False, digits: int = 3) -> str:
-        if not math.isfinite(self.mean):
-            return "—"
-        f = f"{{:{'+' if signed else ''}.{digits}f}}"
-        lo = f.format(self.lo) if math.isfinite(self.lo) else "?"
-        hi = f.format(self.hi) if math.isfinite(self.hi) else "?"
-        return f"{f.format(self.mean)} [{lo}, {hi}]" + (" *" if signed and self.sig else "")
 
 
 class ClusterBoot:
@@ -111,7 +103,7 @@ class ClusterBoot:
     def _nan(self) -> Stat:
         return Stat(self.n, float("nan"), float("nan"), float("nan"), self.sha, self.G)
 
-    # -- statistics on vectors (old reason_ci.ClusterBoot.mean / ratio / balanced_accuracy) -------------------------
+    # -- statistics on vectors (old reason_ci.ClusterBoot.mean / ratio) ---------------------------------------------
     def mean_vec(self, v: np.ndarray) -> Stat:
         """Item-weighted mean of ``v`` (a paired difference when ``v`` = x - y)."""
         if self.n == 0:
@@ -138,13 +130,10 @@ class ClusterBoot:
         """Paired difference mean(a - b) on the same items and resamples."""
         return self.mean_vec(self.vector(a) - self.vector(b))
 
-    def ratio_ci(self, num: Mapping[str, float], den: Mapping[str, float]) -> Stat:
-        return self.ratio_vec(self.vector(num), self.vector(den))
-
     def gap_recovered(self, mapped: Mapping[str, float], low: Mapping[str, float], high: Mapping[str, float], *,
                       require_sig: bool, require_positive: bool) -> Stat | None:
         """Share of the low -> high native gap the mapped arm recovers: sum(mapped - low) / sum(high - low), from the
-        same resamples (``PlotStats.gap_require_*``). ``require_sig``: defined only when the gap high - low is
+        same resamples (``GlobalsConfig.plot.gap_require_*``). ``require_sig``: defined only when the gap high - low is
         significant (CI excludes 0; old ``reason_ci`` "gap closed"); ``require_positive``: only when the gap is
         positive (old ``receiver_sweep_table``). The 1013 plot of record checks neither. Returns None when undefined
         (and a NaN mean when sum(high - low) = 0)."""
@@ -154,22 +143,3 @@ class ClusterBoot:
             if (require_sig and not gap.sig) or (require_positive and not gap.mean > 0):
                 return None
         return self.ratio_vec(m_v - lo_v, hi_v - lo_v)
-
-    def balanced_accuracy(self, correct: Mapping[str, float], gold: Mapping[str, str]) -> Stat:
-        """Mean over gold classes of the per-class recall; resamples where a class is absent average over the classes
-        present (old ``reason_ci.ClusterBoot.balanced_accuracy``)."""
-        if self.n == 0:
-            return self._nan()
-        c = self.vector(correct)
-        g = [gold[i] for i in self.items]
-        num, den = [], []
-        for cls in sorted(set(g)):
-            ind = np.array([x == cls for x in g], dtype=np.float64)
-            num.append(self._sums(c * ind))
-            den.append(self._sums(ind))
-        num_a, den_a = np.stack(num, 1), np.stack(den, 1)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            rec = (self.W @ num_a) / (self.W @ den_a)
-            boots = np.nanmean(rec, axis=1)
-            point = float(np.mean(num_a.sum(0) / den_a.sum(0)))
-        return self._stat(point, boots)

@@ -3,6 +3,7 @@ the paired item order / clusters."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,7 @@ from kvt.analysis.results import ItemList, item_list_of, merge_retry, pairing, r
 from kvt.config.load import load_evals, load_models
 from kvt.evals.base import BenchItem, ScoreRow
 from kvt.scoring.common import text_sha
-from tests.analysis.i_score_tree import BENCH_VERSION, mapped, native, row, write_result, write_scores
+from tests.analysis.i_score_tree import BENCH_VERSION, RULES, mapped, native, row, write_result, write_scores
 
 EVALS = load_evals()
 MODELS = load_models()
@@ -28,14 +29,14 @@ def test_choice_values_shards_and_pending(tmp_path: Path) -> None:
     rows = [row(f"q{i}", doc=f"d{i // 2}", finish=None, correct=bool(i % 2)) for i in range(4)]
     write_result(tmp_path, spec, arm, MODELS, rows[:2], shard=0, n_shards=2)
     write_result(tmp_path, spec, arm, MODELS, rows[2:], shard=1, n_shards=2)
-    av = values(spec, arm, wanted=["q0", "q1", "q2", "q3", "q4"], models=MODELS, bench_version=BENCH_VERSION,
-                root=tmp_path)
+    av = values(spec, arm, wanted=["q0", "q1", "q2", "q3", "q4"], models=MODELS, rules=RULES,
+                bench_version=BENCH_VERSION, root=tmp_path)
     assert av.values == {"q0": 0.0, "q1": 1.0, "q2": 0.0, "q3": 1.0}
-    assert av.pending == 1 and av.cover(["q0", "q1", "q2", "q3", "q4"]) == 4
-    assert av.clusters["q3"] == "d1" and av.exists
+    assert av.pending == 1
     assert av.env["gpu"] == ["NVIDIA H200"] and av.env["backend"] == ["hf"] and av.env["code_commit"] == ["dd434e7e"]
     other = native("qwen3-4b", "native:receiver")          # another arm: another key, nothing there
-    assert values(spec, other, wanted=["q0"], models=MODELS, bench_version=BENCH_VERSION, root=tmp_path).pending == 1
+    assert values(spec, other, wanted=["q0"], models=MODELS, rules=RULES, bench_version=BENCH_VERSION,
+                  root=tmp_path).pending == 1
 
 
 def test_retry_merge_and_score_join(tmp_path: Path) -> None:
@@ -51,11 +52,15 @@ def test_retry_merge_and_score_join(tmp_path: Path) -> None:
     scores = [_score(retry[0], True), _score(first[1], False), _score(first[2], False), _score(first[3], False),
               _score(first[0], False)]
     write_scores(base, "letter@v1", scores)
-    av = values(spec, arm, wanted=["a", "b", "c", "d", "e"], models=MODELS, bench_version=BENCH_VERSION,
-                root=tmp_path)
+    av = values(spec, arm, wanted=["a", "b", "c", "d", "e"], models=MODELS, rules=RULES,
+                bench_version=BENCH_VERSION, root=tmp_path)
     assert av.values == {"a": 1.0, "b": 0.0, "c": 0.0, "d": 0.0}     # e has no score row: pending
-    assert av.first["a"] == 0.0 and av.pending == 1 and av.retry_pending == 1
+    assert av.pending == 1 and av.retry_pending == 1
     assert av.harness_locks == (None,)
+    strict = replace(RULES, plot=replace(RULES.plot, require_retry_complete=True))
+    av = values(spec, arm, wanted=["a", "b", "c", "d", "e"], models=MODELS, rules=strict,
+                bench_version=BENCH_VERSION, root=tmp_path)
+    assert "c" not in av.values and av.pending == 2 and av.retry_pending == 0   # c waits for its retry row
 
 
 def test_stale_text_is_not_matched(tmp_path: Path) -> None:
@@ -64,7 +69,7 @@ def test_stale_text_is_not_matched(tmp_path: Path) -> None:
     base = write_result(tmp_path, spec, arm, MODELS, [row("a", text="new text")])
     write_scores(base, "letter@v1", [ScoreRow(id="a", pass_="first", text_sha=text_sha("old text"),
                                              scorer="letter@v1", harness_lock=None, correct=True, score=1.0)])
-    av = values(spec, arm, wanted=["a"], models=MODELS, bench_version=BENCH_VERSION, root=tmp_path)
+    av = values(spec, arm, wanted=["a"], models=MODELS, rules=RULES, bench_version=BENCH_VERSION, root=tmp_path)
     assert av.values == {} and av.pending == 1
 
 

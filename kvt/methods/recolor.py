@@ -3,7 +3,7 @@ source neighbourhood {pi - radius, pi, pi + radius} (paper Eq. 1-2, clipped and 
 the fp64 moments with target covariances (``target_cov``): whiten the source, rotate onto the whitened target
 (orthogonal Procrustes), recolor to the target covariance. Ports ``~/kvt_ref/kvt/moment_match.py``
 (``recolor_from_moments``) and ``mapper.fit_heterofold_map_from_moments`` (population covariances /N in fp64, cast to
-the solve dtype, eigenvalue floor ``jitter * (mean diag + jitter)``).
+``GlobalsConfig.fit.solve_dtype``, eigenvalue floor ``jitter * (mean diag + jitter)``).
 
 Needs no receiver capability (``requires = NONE``): it is pure moment algebra over cache slots, so it runs on MLA
 pairs too (DECISIONS #1, the user's decision). Only ``attn_calib`` and the per-layer stage-2 losses are
@@ -20,7 +20,7 @@ from torch import Tensor
 from kvt.config.schema import RecolorConfig
 from kvt.maps.artifact import SlotMap
 from kvt.methods.base import Record, Stage1Context, register_stage1
-from kvt.methods.ridge import _dtype, _square, build_map, fit_layers
+from kvt.methods.ridge import _dtype, _square, build_map, fit_layers, stage1_rules
 from kvt.models.base import Capability
 from kvt.stats.base import GroupMoments
 
@@ -82,6 +82,7 @@ class Recolor:
     target_cov: ClassVar[bool] = True
 
     def fit(self, cfg: RecolorConfig, ctx: Stage1Context) -> tuple[SlotMap, Record]:
+        dtype = stage1_rules().fit.solve_dtype
         m = ctx.moments()
         n_src = len(ctx.groups[0].layers)
         n_tgt = ctx.tgt_cache.n_layers
@@ -90,7 +91,7 @@ class Recolor:
             return alignment_neighbourhood(t, n_src, n_tgt, radius=cfg.radius)
 
         layers = fit_layers(m, ctx.routing, ctx.groups, ctx.tgt_cache, band, recolor_solve,
-                            lambda s: {"jitter": cfg.jitter, "solve_dtype": cfg.solve_dtype})
+                            lambda s: {"jitter": cfg.jitter, "solve_dtype": dtype})
         out = build_map(ctx.src_spec.identity(), ctx.tgt_spec.identity(), ctx.tgt_cache, layers)
         return out, {"kind": self.kind, "radius": cfg.radius, "jitter": cfg.jitter,
                      "neighbourhoods": {str(t): list(band(t)) for t in range(n_tgt)}}

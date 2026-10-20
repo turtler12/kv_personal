@@ -52,17 +52,13 @@ def test_routing_and_groups() -> None:
 
 def _docs(**kw: object) -> s.DocSetConfig:
     base = dict(source="pool", name="generic-mix-v1", families={}, n_train=4, n_select=2, context_len=2048, stride=16,
-                select_stride=1, scan_limit=100, token_cap=0)
+                scan_limit=100, token_cap=0)
     return s.DocSetConfig(**{**base, **kw})
-
-
-THINK = s.Sampling(temperature=0.6, top_p=0.95, top_k=20)
-NOTHINK = s.Sampling(temperature=0.7, top_p=0.8, top_k=20)
 
 
 CONT = s.ContinuationConfig(source="stored", mode="natural", length=64, supervise="both", window="turn_prefix",
                             supervise_question=False, on_unclosed="drop")
-HELDOUT = s.HeldoutConfig(every=1, at_step0=True, metric="forward_kl", source="same", path="train_fp32")
+HELDOUT = s.HeldoutConfig(every=1, source="same", path="train_fp32")
 TERMS = {"attn_out": s.AttnOutTerm, "attn_map": s.AttnMapTerm, "hidden": s.HiddenTerm}
 
 
@@ -71,20 +67,19 @@ def _kl(**loss: float) -> s.KLDistillConfig:
     terms.update({k: TERMS[k](weight=w, layer_every=1) for k, w in loss.items()})
     return s.KLDistillConfig(
         data=s.SelfStudyData(prompts="p", mapped="context+instruction", n_train=8, n_heldout=2, prompt_cap=960,
-                             context_len=1024, answers_cap=64, answers_sampling={"think": THINK, "nothink": NOTHINK}),
+                             context_len=1024, answers_cap=64),
         cont=CONT,
         adapter=s.LowRankAdapter(rank=4, init_std=0.02, alpha=None, train_means=False),
         loss=s.LossConfig(terms=terms, reduce="example_mean"),
         optim=s.OptimConfig(steps=3, eff_batch=2, lr=3e-4, schedule="constant", warmup_steps=0, weight_decay=0.0,
-                            grad_clip=1.0, betas=(0.9, 0.999), eps=1e-8),
+                            grad_clip=1.0),
         heldout=HELDOUT,
         stop=s.EarlyStop(patience=2, min_delta=0.0))
 
 
 def test_capabilities() -> None:
-    reldepth = s.ReldepthRidgeConfig(docs=_docs(), nu=2, lam=0.01, center=False, intercept={"*": "none", "index": "auto"},
-                                     solve_dtype="float32")
-    recolor = s.RecolorConfig(docs=_docs(), radius=4, jitter=1e-6, solve_dtype="float32")
+    reldepth = s.ReldepthRidgeConfig(docs=_docs(), nu=2, lam=0.01, center=False, intercept={"*": "none", "index": "auto"})
+    recolor = s.RecolorConfig(docs=_docs(), radius=4, jitter=1e-6)
     check_capabilities(s.MethodConfig(seed=0, stage1=reldepth, stage2=_kl()), MlaDsaAdapter, MlaDsaAdapter)
     check_capabilities(s.MethodConfig(seed=0, stage1=recolor, stage2=_kl(attn_map=1.0)), GqaAdapter, GqaAdapter)
     # DECISIONS #1: Recolor needs no capability (runs on MLA); attn_calib (ATTENTION_OUTPUT) stays gated
@@ -106,7 +101,7 @@ def test_capabilities() -> None:
 
 def test_config_rules() -> None:
     m = s.MethodConfig(seed=0, stage1=s.ReldepthRidgeConfig(docs=_docs(), nu=8, lam=0.01, center=False,
-                                                            intercept={"*": "none"}, solve_dtype="float32"),
+                                                            intercept={"*": "none"}),
                        stage2=_kl())
     assert m.stage2 is not None and m.stage2.loss.terms["kl"].weight == 1.0 and isinstance(m.stage1.intercept, s.FrozenMap)
     json.dumps(dataclasses.asdict(m))
@@ -115,7 +110,7 @@ def test_config_rules() -> None:
         _docs(token_cap=5)                      # token_cap only for task sets
     with pytest.raises(s.ConfigError):
         s.OptimConfig(steps=3, eff_batch=2, lr="x", schedule="constant", warmup_steps=0, weight_decay=0.0,
-                      grad_clip=1.0, betas=(0.9, 0.999), eps=1e-8)
+                      grad_clip=1.0)
     with pytest.raises(s.ConfigError):          # early_stop needs a constant schedule
         dataclasses.replace(_kl(), optim=dataclasses.replace(_kl().optim, schedule="cosine"))
     assert s.LossConfig(terms={"kl": s.KLTerm(weight=1, divergence="forward", teacher_topk=None)},

@@ -6,18 +6,19 @@ source feature, interleaved PER SOURCE LAYER as ``[key | value]`` (= new slots `
 per TARGET LAYER ``[key, value, index?]`` (= ``[rope_k, latent, index?]``), ``yy`` the diagonal only and raw fp64 sums
 of bf16-rounded features. The new layout is slot-major features and per-target-slot layer-major columns:
 ``kvt.stats.moments.from_layer_interleaved`` (agent C's converter spec) does the permutation / split; this module
-checks the legacy geometry against the two cache specs, keys the result (``stats_key`` of the map recipe's stage-1 doc
-set) and writes it. Nothing is re-accumulated, so a fit read off either layout agrees up to the solve.
+checks the legacy geometry against the two cache specs and writes it (keyed by ``stats_key`` over the map recipe's
+stage-1 doc set, capture stride and context length). Nothing is re-accumulated, so a fit read off either layout agrees
+up to the solve.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from kvt.config.keys import plain, stats_key
-from kvt.config.schema import DocSetConfig, ModelSpec
+from kvt.config.keys import plain
+from kvt.config.schema import GlobalsConfig, ModelSpec
 from kvt.models.base import CacheSpec, Routing, feature_groups
 from kvt.stats.base import MOMENTS_SCHEME, FeatureGroup, Moments
 from kvt.stats.moments import from_layer_interleaved, save_moments
@@ -72,28 +73,20 @@ def convert(tensors: Mapping[str, Any], entry: Mapping[str, Any], *, route: Rout
     return m, groups
 
 
-def key_of(m: Moments, groups: Sequence[FeatureGroup], *, source: ModelSpec, receiver: ModelSpec,
-           docs: DocSetConfig) -> str:
-    return stats_key(source=source, receiver=receiver, docs=docs, docs_sha=m.docs_sha, groups=tuple(groups),
-                     target_cov=m.target_cov, scheme=m.scheme)
-
-
-def write(out_dir: Path, m: Moments, *, key: str, source: ModelSpec, receiver: ModelSpec, docs: DocSetConfig,
-          tgt_cache: CacheSpec, legacy_path: str, legacy_entry: Mapping[str, Any], notes: Sequence[str]) -> None:
-    """``moments.safetensors`` then ``record.json`` (the record = the file's metadata + provenance + migrated_from)."""
+def write(out_dir: Path, m: Moments, *, source: ModelSpec, receiver: ModelSpec, context_len: int,
+          slot_schemes: Mapping[str, str], rules: GlobalsConfig, tgt_cache: CacheSpec, legacy_path: str,
+          legacy_entry: Mapping[str, Any]) -> None:
+    """``moments.safetensors`` (``kvt.stats.moments.save_moments``) then ``record.json`` (key inputs + provenance +
+    ``migrated_from``; the 'done' marker)."""
     out_dir = Path(out_dir)
-    save_moments(out_dir / "moments.safetensors", m, stats_key=key, source=source.identity(),
-                 receiver=receiver.identity(), docs=docs, tgt=tgt_cache)
+    key = save_moments(out_dir / "moments.safetensors", m, source=source, receiver=receiver, context_len=context_len,
+                       slot_schemes=slot_schemes, rules=rules, tgt=tgt_cache)
     fields = legacy_entry.get("fields") or {}
-    record = {"format": "kvt-stats-v1", "stats_key": key, "scheme": m.scheme, "docs": plain(docs),
-              "docs_sha": m.docs_sha, "stride": m.stride, "n_docs": m.n_docs, "target_cov": m.target_cov,
-              "groups": [{"name": gm.group.name, "slots": list(gm.group.slots), "layers": list(gm.group.layers),
-                          "widths": list(gm.group.widths), "n": gm.n} for gm in m.groups.values()],
-              "source": source.identity(), "receiver": receiver.identity(),
-              "provenance": {"code_commit": None, "gpu": fields.get("gpu") if isinstance(fields, Mapping) else None,
-                             "gpus": None, "tf": None, "torch": None, "host": None, "started": None,
-                             "finished": None},
+    record = {"format": "kvt-stats-v1", "stats_key": key, "scheme": m.scheme, "docs_sha": m.docs_sha,
+              "stride": m.stride, "context_len": context_len, "n_docs": m.n_docs, "target_cov": m.target_cov,
+              "slot_schemes": dict(slot_schemes), "source": source.identity(), "receiver": receiver.identity(),
+              "provenance": {"gpu": fields.get("gpu") if isinstance(fields, Mapping) else None},
               "migrated_from": {"path": legacy_path, "legacy_key": legacy_entry.get("key"),
                                 "legacy_fields": plain(fields), "legacy_sha256": legacy_entry.get("sha256"),
-                                "converter": CONVERTER, "notes": [*LEGACY_NOTES, *notes]}}
+                                "converter": CONVERTER, "notes": list(LEGACY_NOTES)}}
     write_json_atomic(out_dir / "record.json", record)

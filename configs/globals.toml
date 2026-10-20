@@ -1,0 +1,117 @@
+# The shared rules every run uses (SPEC section 2; kvt.config.schema.GlobalsConfig). Each table is one section; an
+# artifact key hashes only the sections it reads (kvt/config/keys.py), so editing a section re-keys exactly those
+# artifacts. Change a value only deliberately. Values reproduce the old code (file:line in ~/kvt_ref/kvt).
+
+[docs]                              # stage-1 / corpus documents
+namespace = "qwen3-kv-transfer-v1"  # selection-key namespace (old calibration.py)
+truncate = "head"                   # a doc over context_len keeps its first tokens
+count_prefix = true                 # seq_prefix tokens count toward a doc's length
+sample_offset = 0                   # capture samples 0, stride, 2 * stride, ...
+select_stride = 1                   # held-out NRMSE pass stride (old learn.py:278)
+heldout = "first"                   # held-out docs / rows = the first n_heldout in key order
+corpus_identity = "doc_id"          # doc_overlap = "exclude" compares doc ids (old: first 256 tokens; DECISIONS #35)
+
+[items]                             # eval items
+namespace = "qwen3-kv-transfer-{name}-v1"   # item-sampling namespace (old reason_benches spec names)
+filter_tokenizer = "qwen3-1.7b"     # measures every item-length filter, for every pair (critic #13)
+train_cap = 1280                    # task-train items used (old taskdata.TRAIN_CAP)
+
+[fit]                               # stage-1 solves
+lam_scale = "sum"                   # lam added to the summed Gram
+solve_dtype = "float32"             # old learn.py:329,397, distill.py:494, mapper.fit_heterofold
+layer_tie = "lower"                 # equal-distance / equal-score source layers -> the lower one
+align_round = "half_even"           # Recolor pi(t): Python round
+k_rule = "lowest_nll"               # DECISIONS #36
+k_tie = "smaller"
+
+[stage2]                            # stage-2 training and controls
+rows = "after_token"                # loss row j = next-token distribution after cont[j]
+order = "cyclic"                    # example ((step - 1) * eff_batch + j) % n_train, no shuffle
+betas = [0.9, 0.999]                # AdamW (old distill.py:1661)
+eps = 1e-08
+heldout_metric = "forward_kl"       # whatever the training divergence
+heldout_at_step0 = true             # the stage-1 map is a candidate (old distill.py:1757)
+
+[traces]                            # task traces (DECISIONS #41)
+think_margin = 64                   # thinking traces need budget >= trace_tokens + 64 (old TRACE_MAX_NEW_MARGIN)
+drop_looped = true                  # old task_stage2.py:140-149
+drop_empty = true
+keep_out_of_budget = true
+strip_stop = "thinking_off"         # old task_stage2.py:113
+
+[sft]                               # A+FT (old sft_small.py)
+reduce = "token_mean"
+precision = "fp32_master_bf16_autocast"
+lora_init = "kaiming_uniform_cpu"
+warmup_round = "round_min1"         # max(1, round(warmup_frac * total))
+shuffle_salt = "sft1015"
+drop_looped = true
+
+[sampling]                          # profiles (old reason.SAMPLING / _NOTHINK): rows by thinking flag, evals by name
+sampler = "continuous-v1"
+think = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+nothink = { temperature = 0.7, top_p = 0.8, top_k = 20 }
+
+[loop]                              # loop detector (old reason.is_looping)
+min_period = 4
+max_period = 256
+repeats = 3
+check_every = 256
+stop = true
+
+[evals]
+context_cap = 32768                 # retry cap min(budget_retry, cap - prompt) (old reason.CONTEXT_CAP)
+retry_on = "out_of_budget"
+option_score = "mean_nll"
+qonly_chat = "drop"
+
+[reask]                             # OpenRouter re-asks (old or_native)
+empty_accept_from = 3
+cut_extra = 64
+cut_rounds = 3
+
+[plot]                              # the 1013_p1 plot of record (old reason_ci)
+n_boot = 10000
+boot_seed = 0
+ci = "percentile95"
+cluster_by = "doc"
+gap_require_sig = false
+gap_require_positive = false
+require_retry_complete = false
+
+[runner]                            # never hashed
+screen_n = 100
+push_every_s = 600
+push_moments_every_s = 3600
+push_resume_every_s = 1800
+heartbeat_s = 30
+stale_after_s = 300
+
+[benches.quality_d50q10]
+max_article_chars = 100000          # old benchmarks/quality._MAX_ARTICLE_CHARS
+[benches.longbench2_28k]
+max_tokens = 28000                  # prefill span limit (filter tokenizer)
+max_chars = 224000                  # longer contexts are never tokenized
+[benches.longhealth_test]
+split = [8, 2, 10]                  # train / val / test patients
+split_salt = "longhealth-split-v1"
+[benches.qmsum]
+max_tokens = 28000
+eval = [274, 34]                    # queries, meetings
+[benches.math500]
+n = 500
+
+[scorers.deveval]
+workers = 16
+retry_workers = 8
+[scorers.bcb]
+workers = 48
+chunk = 240
+timeout_s = 300
+[scorers.math500]
+workers = 48
+timeout_s = 60
+[scorers.qmsum_judge]
+max_tokens = 4096
+attempts = 6
+sampling = "provider_default"       # no sampling parameters sent (old judge)

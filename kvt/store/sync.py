@@ -19,7 +19,7 @@ that wedges under concurrent heavy I/O) besides the WRITER claim.
   Anything else (another pod's file, a fresh pod that did not restore it) is refused and reported.
 * ``_hot/``, ``WRITER``, atomic-write temporaries (``.<name>.<host>.<pid>.<token>.tmp``) and ``*.sha256`` are never
   pushed.
-* **Resume slots** (``resume/<job_key>/<name>/{A,B}/``) are pushed latest-only: per checkpoint name, only the slot
+* **Resume slots** (``resume/<owner_key>/<job_key>/<name>/{A,B}/``) are pushed latest-only: per checkpoint name, only the slot
   with the highest ``SLOT.json`` seq, only when its files match the shas ``SLOT.json`` lists (a consistent snapshot),
   with ``SLOT.json`` uploaded after the slot's files. The other slot on durable keeps the previous good state, so a
   torn push never destroys it (``Checkpoint.load`` verifies the shas). ``stale-*`` dirs are not pushed. ``resume`` =
@@ -60,8 +60,6 @@ from kvt.store import atomic
 log = logging.getLogger(__name__)
 
 PROBE_TIMEOUT_S = 10
-SNAPSHOT_DIR = "push_snapshot"
-DISPLACED_DIR = "restore_displaced"
 SLOT_FILE = "SLOT.json"          # kvt.store.checkpoint.SIDECAR
 MOMENTS_CKPT = "moments"         # kvt.stats.capture.CKPT_NAME
 ResumeMode = Literal["all", "none", "moments", "other"]
@@ -100,7 +98,7 @@ def probe(timeout: int = PROBE_TIMEOUT_S) -> None:
 @contextlib.contextmanager
 def io_stream() -> Iterator[None]:
     """The one durable I/O stream: in-process lock + an exclusive flock on a hot-disk lock file."""
-    lock = paths.push_ledger_path().with_suffix(".lock")
+    lock = paths.push_lock_path()
     lock.parent.mkdir(parents=True, exist_ok=True)
     with _PROCESS_LOCK:
         fd = os.open(lock, os.O_RDWR | os.O_CREAT, 0o644)
@@ -185,18 +183,16 @@ def _hot_files(relpaths: Iterable[str] | None) -> list[str]:
     return sorted(r for r in out if paths.pushable(r) and not _skip_name(PurePosixPath(r).name))
 
 
-def _resume_parts(rel: str) -> tuple[str, str, str, str] | None:
-    """(job_key, name, slot, file) of a ``resume/<job>/<name>/<slot>/<file>`` relpath, else None."""
+def _resume_slot(rel: str) -> tuple[str, str, str, str] | None:
+    """(owner_key, job_key, name, slot) of a ``resume/<owner>/<job>/<name>/<A|B>/<file>`` relpath, else None."""
     parts = PurePosixPath(rel).parts
-    if len(parts) == 5 and parts[0] == "resume":
-        return parts[1], parts[2], parts[3], parts[4]
-    return None
+    return parts[1:5] if len(parts) == 6 and parts[4] in ("A", "B") else None   # type: ignore[return-value]
 
 
 class _Pusher:
     def __init__(self, ledger: PushLedger, report: SyncReport) -> None:
         self.ledger, self.report = ledger, report
-        self.snap_dir = paths.hot_only() / SNAPSHOT_DIR
+        self.snap_dir = paths.push_snapshot_dir()
         self.snap_dir.mkdir(parents=True, exist_ok=True)
         self._n = itertools.count()
 
@@ -286,17 +282,16 @@ class _Pusher:
 def _newest_slots(rels: list[str], mode: ResumeMode) -> tuple[list[str], list[list[str]]]:
     """Split relpaths into plain files and latest-only resume slots (each a list of relpaths)."""
     plain: list[str] = []
-    slots: dict[tuple[str, str, str], list[str]] = {}
+    slots: dict[tuple[str, str, str, str], list[str]] = {}
     for r in rels:
-        p = _resume_parts(r)
+        p = _resume_slot(r)
         if PurePosixPath(r).parts[0] != "resume":
             plain.append(r)
-        elif p is not None and p[2] in ("A", "B"):
-            slots.setdefault(p[:3], []).append(r)
-    chosen: list[list[str]] = []
-    best: dict[tuple[str, str], tuple[int, tuple[str, str, str]]] = {}
+        elif p is not None:
+            slots.setdefault(p, []).append(r)
+    best: dict[tuple[str, str, str], tuple[int, tuple[str, str, str, str]]] = {}
     for key, files in slots.items():
-        name = key[1]
+        name = key[2]
         if mode == "none" or (mode == "moments" and name != MOMENTS_CKPT) or (mode == "other" and name == MOMENTS_CKPT):
             continue
         side = [f for f in files if f.endswith("/" + SLOT_FILE)]
@@ -306,11 +301,9 @@ def _newest_slots(rels: list[str], mode: ResumeMode) -> tuple[list[str], list[li
             seq = int(json.loads(paths.hot(side[0]).read_bytes()).get("seq", -1))
         except (OSError, ValueError):
             continue
-        if seq > best.get(key[:2], (-2, key))[0]:
-            best[key[:2]] = (seq, key)
-    for _, key in best.values():
-        chosen.append(slots[key])
-    return plain, chosen
+        if seq > best.get(key[:3], (-2, key))[0]:
+            best[key[:3]] = (seq, key)
+    return plain, [slots[key] for _, key in best.values()]
 
 
 def push(relpaths: Iterable[str] | None = None, *, resume: ResumeMode = "all", probe_first: bool = True) -> int:
@@ -423,7 +416,7 @@ def restore_report(relpaths: Iterable[str], *, probe_first: bool = True) -> Sync
                 if st.st_size > dsize and _sha_prefix(dest, dsize) == want:
                     report.skipped += 1          # hot already extends the durable copy
                     continue
-                aside = paths.hot_only() / DISPLACED_DIR / f"{rel}.{int(time.time())}"
+                aside = paths.restore_displaced_dir() / f"{rel}.{int(time.time())}"
                 aside.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(dest, aside)
                 log.warning("restore: hot %s differed from durable; kept at %s", rel, aside)

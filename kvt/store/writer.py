@@ -4,14 +4,15 @@
 * ``kvt run`` calls :func:`claim` at start. No claim, or this pod's own claim: (re)claimed. Another pod's claim is
   refused with :class:`WriterHeld`, however old its heartbeat (DECISIONS #22: a stale WRITER is only ever taken over
   by hand, ``kvt run --takeover``, which records ``takeover_of``).
-* The runner's single I/O thread calls :func:`heartbeat` every :data:`HEARTBEAT_S` and before each push batch; once
-  the claim names another pod (a takeover elsewhere) it raises :class:`WriterHeld` and this pod stops pushing.
+* The runner's single I/O thread calls :func:`heartbeat` every ``globals [runner] heartbeat_s`` and before each push
+  batch; once the claim names another pod (a takeover elsewhere) it raises :class:`WriterHeld` and this pod stops
+  pushing.
 * The claim is written straight to durable (the one exception to hot-first writes; ``paths.pushable("WRITER")`` is
   False), as one small whole-file write, and read back: geesefs has no O_EXCL / fcntl guarantees, so a simultaneous
   claim by two pods resolves to the last writer and the other one sees it on read-back or at its next heartbeat.
 * The claim is never deleted (a later run of the same pod simply reclaims it).
 
-The pod id is the host name (a RunPod container's host name is its pod id), so ids never come from an env knob.
+The pod id is ``kvt.paths.pod_id()`` (``$KVT_POD``, else the host name).
 """
 
 from __future__ import annotations
@@ -24,17 +25,9 @@ from pathlib import Path
 
 from kvt import paths
 
-HEARTBEAT_S = 60.0
-"""Runner heartbeat period of the WRITER claim (recorded for ``kvt status``; staleness never auto-takes over)."""
-
 
 class WriterHeld(RuntimeError):
     """Another pod holds the durable tree."""
-
-
-def pod_id() -> str:
-    """This pod's id: the host name."""
-    return socket.gethostname()
 
 
 def _now() -> str:

@@ -46,7 +46,7 @@ def bcb_smoke(n: int = 3, env: Path | None = None) -> dict[str, object]:
     tasks = list(bcb.tasks().values())[:n]
     res = bcb.run_worker([{"mode": "gold", "task_id": t["task_id"],
                            "program": str(t["complete_prompt"]) + "\n" + str(t["canonical_solution"])}
-                          for t in tasks], env, workers=min(n, bcb.WORKERS))
+                          for t in tasks], env, workers=n)
     status = {str(t["task_id"]): str(r["status"]) for t, r in zip(tasks, res, strict=True)}
     return {"lock": lock, "results": status, "ok": all(v == "pass" for v in status.values())}
 

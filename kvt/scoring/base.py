@@ -10,7 +10,9 @@ with ``@register_scorer(NAME)`` (``kvt.evals.base.Scorer``); :func:`scorer_fn` i
 ``harness`` = the scorer runs in its own pinned environment (``_hot/scorer_envs/<name>@<version>``) whose lock hash is
 recorded per score row (``harness_lock`` = the old 12-hex env hash: sorted dist-info names + sha256 of the worker file,
 so a rebuilt environment reproduces the plotted legacy locks); ``endpoint`` = the pinned OpenRouter endpoint it calls
-(paid: needs ``PipelineConfig.allow_paid``). No heavy imports: ``kvt run --plan`` and the config loader read this
+(paid: needs ``PipelineConfig.allow_paid``). A scorer's settings (workers, chunks, timeouts, judge budget) live in
+``configs/globals.toml [scorers.<name>]`` (``GlobalsConfig.scorer(name)``), are passed as its ``options`` and are
+recorded in the score file header (``"settings"``). No heavy imports: ``kvt run --plan`` and the config loader read this
 table on CPU; a scorer module is imported only when it scores.
 """
 

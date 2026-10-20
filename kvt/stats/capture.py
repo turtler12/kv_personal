@@ -1,6 +1,5 @@
-"""Stage-1 capture with both models resident and no capture store: each train doc is prefilled (chunked,
-``ModelAdapter.prefill``) on the source and the receiver, read out as RoPE-free slots at the capture stride
-(``to_slots``) and streamed into a :class:`~kvt.stats.moments.MomentAccumulator`; the moments are checkpointed every
+"""Stage-1 capture with both models resident and no capture store: each train doc is captured on the source and the
+receiver (``ModelAdapter.capture_slots``: RoPE-free slots of one chunked prefill at the capture stride) and streamed into a :class:`~kvt.stats.moments.MomentAccumulator`; the moments are checkpointed every
 ``SpeedConfig.moments_checkpoint_docs`` docs, so a re-run continues from the last checkpoint with bit-identical sums
 (``glm5_map.capture_moments``). rwridge instead keeps a hot per-doc :class:`HotCaptureSet` (strided slots of both
 models + the receiver's retrieval attention mass), resumable per doc.
@@ -20,7 +19,7 @@ from kvt.config.keys import h16
 from kvt.config.schema import SpeedConfig
 from kvt.data.base import Doc, DocSet
 from kvt.models.base import ModelAdapter, Routing, Slots
-from kvt.models.placement import sync_all
+from kvt.models.placement import free_bytes, sync_all
 from kvt.stats.base import FeatureGroup, Moments
 from kvt.stats.moments import MomentAccumulator, accumulator_bytes, moments_device, round_features
 from kvt.store import atomic
@@ -31,10 +30,9 @@ CAPTURE_FORMAT = "kvt-captures-v1"
 
 
 def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int) -> Slots:
-    """RoPE-free slots of positions 0, stride, ... of a (chunked) prefill of ``ids`` [B, T] (no padding)."""
+    """RoPE-free slots of positions 0, stride, ... of unpadded ``ids`` [B, T] (``ModelAdapter.capture_slots``)."""
     with torch.no_grad():
-        out = adapter.prefill(ids.to(adapter.input_device), logits_to_keep=1)
-        return adapter.to_slots(out.cache, stride=stride)
+        return adapter.capture_slots(ids.to(adapter.input_device), stride=stride)
 
 
 def row(slots: Slots, b: int) -> Slots:
@@ -42,7 +40,8 @@ def row(slots: Slots, b: int) -> Slots:
     return {s: [None if t is None else t[b:b + 1] for t in per] for s, per in slots.items()}
 
 
-def _free() -> None:
+def free_device_memory() -> None:
+    """Release the captured doc's GPU memory before the next doc."""
     if torch.cuda.is_available():
         sync_all()  # features were copied off the model GPUs; finish before their memory is released
         torch.cuda.empty_cache()
@@ -61,18 +60,29 @@ def _batches(docs: Sequence[Doc], start: int, every: int, per_forward: int) -> I
         i = j
 
 
+def docs_per_forward(speed: SpeedConfig, models: Sequence[ModelAdapter], length: int) -> int:
+    """``speed.capture_docs_per_forward``; ``"auto"`` = 2 when the free memory of the models' devices holds a second
+    doc of ``length`` tokens twice per model (its native cache and its RoPE-free copy), else 1. Sizing only: batched
+    docs give the same sums (each doc's rows are still added on their own, in doc order)."""
+    if speed.capture_docs_per_forward != "auto":
+        return int(speed.capture_docs_per_forward)
+    devices = {d for a in models for d in a.layer_devices}
+    need = sum(2 * a.cache.bytes_for(length, a.dtype.itemsize) for a in models)
+    return 2 if sum(free_bytes(d) for d in devices) >= need else 1
+
+
 def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: Routing,
                     groups: tuple[FeatureGroup, ...], *, stride: int, target_cov: bool, ckpt: Checkpoint,
                     speed: SpeedConfig, log: Callable[[str], None]) -> Moments:
     """Moments of ``docs.train`` (held-out docs are re-prefilled later by select_k / NRMSE). Resumes from
     ``ckpt`` (name ``"moments"``, state ``{"docs_done", "n", "docs_sha", "stride"}``) and saves every
-    ``speed.moments_checkpoint_docs`` docs and after the last one. ``capture_docs_per_forward`` batches equal-length
-    docs into one forward (exact: each doc's rows are still added on their own, in doc order); ``"auto"`` = 1."""
+    ``speed.moments_checkpoint_docs`` docs and after the last one. Consecutive equal-length docs share one forward,
+    up to :func:`docs_per_forward`."""
     every = int(speed.moments_checkpoint_docs)
     if every < 1:
         raise ValueError("moments_checkpoint_docs must be >= 1")
-    per_forward = 1 if speed.capture_docs_per_forward == "auto" else int(speed.capture_docs_per_forward)
     train = docs.train
+    per_forward = docs_per_forward(speed, (src, tgt), max((len(d.ids) for d in train), default=1))
     dev = moments_device(speed, accumulator_bytes(groups, route, tgt.cache, target_cov=target_cov))
     acc = MomentAccumulator(groups, route, tgt.cache, target_cov=target_cov, device=dev)
     start = 0
@@ -93,7 +103,7 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
         for b in range(j - i):
             acc.add(row(s_slots, b), row(t_slots, b))
         del s_slots, t_slots
-        _free()
+        free_device_memory()
         if j // 10 > i // 10 or j == len(train):      # about every 10 docs
             log(f"stage-1 capture {j}/{len(train)} docs, {time.time() - t0:.0f}s")
         if j % every == 0 or j == len(train):
@@ -185,7 +195,7 @@ def capture_set(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, *, stride: i
                                                  sinks=sinks, stride=stride,
                                                  query_block=int(speed.rw_query_block)).float().cpu()
         atomic.save_safetensors_atomic(cs.path(i), tensors, {"doc_id": docs.train[i].id})
-        _free()
+        free_device_memory()
         if n_done % 10 == 0 or n_done == len(todo):
             log(f"rwridge captures {n_done}/{len(todo)} docs, {time.time() - t0:.0f}s")
     return cs

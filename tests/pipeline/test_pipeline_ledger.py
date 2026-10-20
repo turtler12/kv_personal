@@ -48,7 +48,7 @@ def test_mark_rows_events_knobs(tmp_path: Path) -> None:
     led.heartbeat(K, 5.0)
     assert led.row(K)["heartbeat"] == 5.0
     line = led.event(K, "start", {"attempt": 1})
-    assert line["event"] == "start" and line["attempt"] == 1 and line["step_key"] == str(K)
+    assert line["event"] == "start" and line["attempt"] == 1 and line["step_id"] == str(K)
     assert [e["event"] for e in led.events(K)] == ["start"]
     led.record_knobs(K, {"train_batch": 8, "teacher_memo_gb": 12.0})
     assert led.knobs(K) == {"train_batch": 8, "teacher_memo_gb": 12.0}

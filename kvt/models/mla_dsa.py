@@ -17,8 +17,8 @@ requires it to match across a pair. Frequencies come from the model's own rotary
 
 **Positions (B2).** Cache column t holds token position t only for an unpadded cache prefilled from position 0. A
 cache that ``forward`` saw left-padded (a 2-D mask with a pad before a real token) or fed at other positions, or that
-``from_slots`` built at other positions, is marked (:data:`SHIFTED_ATTR`): ``to_slots`` then needs ``positions``
-[B, T] and the decode state refuses it as a prefix.
+``from_slots`` built at other positions, is marked with the shared rule of ``kvt.models.base`` (``shifted_feed`` /
+``mark_shifted``): ``to_slots`` then needs ``positions`` [B, T] and the decode state refuses it as a prefix.
 
 **Prefill** is the base chunked prefill (``ModelAdapter.prefill``): the eager / SDPA DSA indexer materialises
 [B, S, H_idx, T] float32 scores (137 GB at 32k), so GLM prefills ``prefill_chunk`` queries at a time on the growing
@@ -74,6 +74,9 @@ from kvt.models.base import (
     RopeSpec,
     Slot,
     Slots,
+    is_shifted,
+    mark_shifted,
+    shifted_feed,
 )
 from kvt.models.rope import RotaryCodec, model_rotary, rope_spec
 
@@ -84,10 +87,6 @@ if TYPE_CHECKING:
 
 MIN_TRANSFORMERS = (5, 15)
 """Oldest transformers with the compressed MLA cache and the GlmMoeDsa / Glm4MoeLite classes (a true constant)."""
-
-SHIFTED_ATTR = "_kvt_columns_shifted"
-"""Attribute set (True) on a native cache whose column t may not hold token position t (B2; module docstring)."""
-
 
 @dataclass(frozen=True)
 class MlaVariant:
@@ -183,28 +182,6 @@ def _text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
 
 def _out_tensor(output: Any) -> Tensor:
     return output[0] if isinstance(output, tuple) else output
-
-
-def _shifted_feed(past: int, position_ids: Tensor, attention_mask: Tensor | None) -> bool:
-    """Whether a forward of ``position_ids`` [B, T] on a cache of ``past`` columns leaves some column != its token
-    position: a 2-D mask with a pad before a real token (left padding; right padding keeps column = position), or
-    positions other than ``past .. past + T - 1``."""
-    if attention_mask is not None and attention_mask.ndim == 2:
-        m = attention_mask.bool()
-        if bool((~m[:, :-1] & m[:, 1:]).any()):
-            return True
-    t = int(position_ids.shape[-1])
-    ref = torch.arange(past, past + t, device=position_ids.device)
-    return not bool((position_ids == ref).all())
-
-
-def _mark_shifted(cache: NativeCache) -> None:
-    setattr(cache, SHIFTED_ATTR, True)
-
-
-def is_shifted(cache: NativeCache) -> bool:
-    """Whether ``cache`` is marked as holding columns at positions other than their index (B2)."""
-    return bool(getattr(cache, SHIFTED_ATTR, False))
 
 
 # ------------------------------------------------------------------------------------------------- adapter
@@ -349,8 +326,8 @@ class MlaDsaAdapter(ModelAdapter):
     def forward(self, ids: Tensor, cache: NativeCache, *, position_ids: Tensor, attention_mask: Tensor | None = None,
                 logits_to_keep: int | slice = 1, hidden_layers: Sequence[int] = ()) -> ForwardOut:
         dev = self.input_device
-        if not is_shifted(cache) and _shifted_feed(int(cache.get_seq_length()), position_ids, attention_mask):
-            _mark_shifted(cache)
+        if not is_shifted(cache) and shifted_feed(int(cache.get_seq_length()), position_ids, attention_mask):
+            mark_shifted(cache)
         kw: dict[str, Any] = dict(input_ids=ids.to(dev), past_key_values=cache, position_ids=position_ids.to(dev),
                                   use_cache=True, logits_to_keep=logits_to_keep)
         if attention_mask is not None:
@@ -408,7 +385,7 @@ class MlaDsaAdapter(ModelAdapter):
         p = torch.as_tensor(positions).long()
         T = int(p.shape[-1])
         if not bool((p.cpu() == torch.arange(T)).all()):
-            _mark_shifted(cache)
+            mark_shifted(cache)
         for i, layer in enumerate(cache.layers):
             dev = self.layer_devices[i]
             pos = positions.to(dev)

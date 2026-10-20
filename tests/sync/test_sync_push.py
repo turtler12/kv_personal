@@ -132,11 +132,11 @@ def _slot(hot: Path, job: str, name: str, slot: str, seq: int, payload: bytes, *
 
 def test_resume_latest_slot_only_slot_json_last(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
     hot, dur = roots
-    _slot(hot, "j1", "stage2", "A", 3, b"old")
-    _slot(hot, "j1", "stage2", "B", 4, b"new")
-    _slot(hot, "j1", "moments", "A", 1, b"mom")
-    (hot / "resume/j1/stage2/stale-abc-seq1").mkdir()
-    (hot / "resume/j1/stage2/stale-abc-seq1/x").write_bytes(b"stale")
+    _slot(hot, "own/j1", "stage2", "A", 3, b"old")
+    _slot(hot, "own/j1", "stage2", "B", 4, b"new")
+    _slot(hot, "own/j1", "moments", "A", 1, b"mom")
+    (hot / "resume/own/j1/stage2/stale-abc-seq1").mkdir()
+    (hot / "resume/own/j1/stage2/stale-abc-seq1/x").write_bytes(b"stale")
     uploads: list[str] = []
     real = sync.shutil.copyfile
 
@@ -147,18 +147,18 @@ def test_resume_latest_slot_only_slot_json_last(roots: tuple[Path, Path], monkey
 
     monkeypatch.setattr(sync.shutil, "copyfile", spy)
     rep = sync.push_report(resume="other")
-    assert sorted(rep.copied) == ["resume/j1/stage2/B/SLOT.json", "resume/j1/stage2/B/state.json",
-                                  "resume/j1/stage2/B/tensors.safetensors"]
-    assert uploads[-1] == "resume/j1/stage2/B/SLOT.json"
-    assert not (dur / "resume/j1/stage2/A").exists() and not (dur / "resume/j1/stage2/stale-abc-seq1").exists()
-    assert sync.push_report(resume="moments").copied[-1] == "resume/j1/moments/A/SLOT.json"
+    assert sorted(rep.copied) == ["resume/own/j1/stage2/B/SLOT.json", "resume/own/j1/stage2/B/state.json",
+                                  "resume/own/j1/stage2/B/tensors.safetensors"]
+    assert uploads[-1] == "resume/own/j1/stage2/B/SLOT.json"
+    assert not (dur / "resume/own/j1/stage2/A").exists() and not (dur / "resume/own/j1/stage2/stale-abc-seq1").exists()
+    assert sync.push_report(resume="moments").copied[-1] == "resume/own/j1/moments/A/SLOT.json"
     # a slot whose files do not match its SLOT.json (being rewritten) is skipped this round
-    _slot(hot, "j1", "stage2", "A", 5, b"newer", consistent=False)
+    _slot(hot, "own/j1", "stage2", "A", 5, b"newer", consistent=False)
     assert sync.push_report(resume="all").copied == []
-    _slot(hot, "j1", "stage2", "A", 5, b"newer")
-    assert sync.push_report(resume="all").copied[-1] == "resume/j1/stage2/A/SLOT.json"
+    _slot(hot, "own/j1", "stage2", "A", 5, b"newer")
+    assert sync.push_report(resume="all").copied[-1] == "resume/own/j1/stage2/A/SLOT.json"
     # durable now holds both A (seq 5) and B (seq 4): the older good state survives
-    assert (dur / "resume/j1/stage2/B/SLOT.json").exists()
+    assert (dur / "resume/own/j1/stage2/B/SLOT.json").exists()
     assert sync.push_report(resume="none").copied == []
 
 
@@ -168,11 +168,11 @@ def test_real_checkpoint_round_trip(roots: tuple[Path, Path]) -> None:
     from kvt.store.checkpoint import Checkpoint
 
     hot, dur = roots
-    ck = Checkpoint("job", {"f": 1})
+    ck = Checkpoint("job", {"f": 1}, owner="run0")
     ck.save("stage2", {"w": torch.ones(3)}, {"step": 1})
     ck.save("stage2", {"w": torch.zeros(3)}, {"step": 2})
     sync.push()
-    got = Checkpoint("job", {"f": 1}, root=dur / "resume" / "job").load("stage2")
+    got = Checkpoint("job", {"f": 1}, root=dur / "resume" / "run0" / "job").load("stage2")
     assert got is not None and got[1] == {"step": 2}
 
 

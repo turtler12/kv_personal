@@ -7,26 +7,24 @@
 extends = "_defaults"
 
 [defaults]
-sampler = "none"
-loop = "none"
-
-[quality_off]
-bench = "quality_d50q10"
+sampling = "none"
 mode = "choice"
 format = "letters"
 split = "ctx"
 thinking = false
 budget_first = "none"
 budget_retry = "none"
-sampling = "none"
-n = 500
-scorer = "none"                 # choice: scored in run (the row's correct is final)
+order = "bench"
+scorer = "none"
 score_after_think = false
 group = "long-off"
+task_splits = true
+
+[quality_off]
+bench = "quality_d50q10"
+n = 500
 label = "QuALITY"
 chance = 0.25
-task_splits = true
-order = "bench"
 data = ["eval-hf-datasets", "eval-raw"]
 [quality_off.prompt]
 context = "{article}\n\n"
@@ -34,21 +32,9 @@ question = "Question: {question}"
 
 [contractnli_off]
 bench = "contractnli_d50q10"
-mode = "choice"
-format = "letters"
-split = "ctx"
-thinking = false
-budget_first = "none"
-budget_retry = "none"
-sampling = "none"
 n = 500
-scorer = "none"                 # choice: scored in run (the row's correct is final)
-score_after_think = false
-group = "long-off"
 label = "ContractNLI"
 chance = 0.3333333333333333
-task_splits = true
-order = "bench"
 data = ["eval-hf-datasets", "eval-raw"]
 [contractnli_off.prompt]
 context = "Contract:\n{premise}\n\n"
@@ -56,22 +42,9 @@ question = "Hypothesis: {hypothesis}\nQuestion: According to the contract, is th
 
 [bamboo_off]
 bench = "bamboo_paperqa_16k"
-mode = "choice"
-format = "letters"
-split = "ctx"
-thinking = false
-budget_first = "none"
-budget_retry = "none"
-sampling = "none"
 n = 84
-scorer = "none"                 # choice: scored in run (the row's correct is final)
-score_after_think = false
-group = "long-off"
 label = "BAMBOO PaperQA"
 chance = 0.25
-task_splits = true
-screen_n = 84
-order = "bench"
 data = ["eval-raw"]
 [bamboo_off.prompt]
 context = "Paper:\n{paper}\n\n"
@@ -79,21 +52,9 @@ question = "Question: {question}"
 
 [longhealth_off]
 bench = "longhealth_test"
-mode = "choice"
-format = "letters"
-split = "ctx"
-thinking = false
-budget_first = "none"
-budget_retry = "none"
-sampling = "none"
 n = 200
-scorer = "none"                 # choice: scored in run (the row's correct is final)
-score_after_think = false
-group = "long-off"
 label = "LongHealth"
 chance = 0.2
-task_splits = true
-order = "bench"
 data = ["eval-hf-datasets", "eval-raw"]
 [longhealth_off.prompt]
 context = "{record}"
@@ -101,22 +62,9 @@ question = "Question: {question}"
 
 [longbench2_off]
 bench = "longbench2_28k"
-mode = "choice"
-format = "letters"
-split = "ctx"
-thinking = false
-budget_first = "none"
-budget_retry = "none"
-sampling = "none"
 n = 97
-scorer = "none"                 # choice: scored in run (the row's correct is final)
-score_after_think = false
-group = "long-off"
 label = "LongBench v2"
 chance = 0.25
-task_splits = true
-screen_n = 97
-order = "bench"
 data = ["eval-raw"]
 [longbench2_off.prompt]
 context = "Document:\n{document}\n\n"

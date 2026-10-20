@@ -14,20 +14,20 @@ the stripped keys) and then accumulated in float64; the sums of one doc are adde
 from __future__ import annotations
 
 import json
-import os
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 import torch
 from torch import Tensor
 
-from kvt.config.keys import canonical_json, plain
-from kvt.config.schema import DocSetConfig, SpeedConfig
+from kvt.config.keys import canonical_json, plain, stats_key
+from kvt.config.schema import GlobalsConfig, ModelSpec, SpeedConfig
 from kvt.models.base import CacheSpec, Routing, Slots
+from kvt.models.placement import free_bytes
 from kvt.stats.base import MOMENTS_SCHEME, FeatureGroup, GroupMoments, Moments
 from kvt.store.atomic import load_safetensors, save_safetensors_atomic
 
-STATS_FORMAT = "kvt-stats-v1"
+STATS_FORMAT = "kvt-stats-v2"
 CHUNK_ROWS = 4096          # samples per accumulation GEMM (bounds the fp64 feature temporaries)
 
 
@@ -36,32 +36,16 @@ def round_features(t: Tensor) -> Tensor:
     return t.to(torch.bfloat16)
 
 
-def group_features(src: Slots, g: FeatureGroup, rows: slice, device: torch.device) -> Tensor:
-    """[rows, D] float64 group features of one doc's slots (``[B, T, w]`` per layer, flattened to B*T rows),
-    bf16-rounded, slot-major then layer (``FeatureGroup`` layout), on ``device``."""
+def features(slots: Slots, blocks: Iterable[tuple[str, int]], rows: slice, device: torch.device) -> Tensor:
+    """[rows, sum of widths] float64 features of the (slot, layer) ``blocks`` in order, bf16-rounded, on ``device``
+    (``[B, T, w]`` per layer flattened to B*T rows). A group's blocks are slot-major then layer (``FeatureGroup``
+    layout); a target slot's are its layers."""
     parts = []
-    for slot in g.slots:
-        per = src.get(slot)
-        if per is None:
-            raise KeyError(f"source slots lack {slot!r} (group {g.name})")
-        for layer in g.layers:
-            t = per[layer]
-            if t is None:
-                raise KeyError(f"source slot {slot!r} has no layer {layer}")
-            parts.append(round_features(t.reshape(-1, t.shape[-1])[rows]).to(device))
-    return torch.cat(parts, dim=-1).to(torch.float64)
-
-
-def target_features(tgt: Slots, slot: str, layers: tuple[int, ...], rows: slice, device: torch.device) -> Tensor:
-    """[rows, Lt * w] float64 bf16-rounded features of one target slot over its layers (layer-major)."""
-    per = tgt.get(slot)
-    if per is None:
-        raise KeyError(f"target slots lack {slot!r}")
-    parts = []
-    for layer in layers:
-        t = per[layer]
+    for slot, layer in blocks:
+        per = slots.get(slot)
+        t = None if per is None else per[layer]
         if t is None:
-            raise KeyError(f"target slot {slot!r} has no layer {layer}")
+            raise KeyError(f"slots lack {slot!r} on layer {layer}")
         parts.append(round_features(t.reshape(-1, t.shape[-1])[rows]).to(device))
     return torch.cat(parts, dim=-1).to(torch.float64)
 
@@ -139,13 +123,13 @@ class MomentAccumulator:
         for start in range(0, rows, CHUNK_ROWS):
             sel = slice(start, min(rows, start + CHUNK_ROWS))
             for g in self.groups:
-                x = group_features(src, g, sel, self.device)
+                x = features(src, [(s, layer) for s in g.slots for layer in g.layers], sel, self.device)
                 if not bool(torch.isfinite(x).all().item()):
                     raise ValueError(f"non-finite source features (group {g.name})")
                 self.G[g.name].addmm_(x.T, x)
                 for s in self.fed[g.name]:
                     sl = self.tgt.slot(s)
-                    y = target_features(tgt, s, sl.layers, sel, self.device)
+                    y = features(tgt, [(s, layer) for layer in sl.layers], sel, self.device)
                     if not bool(torch.isfinite(y).all().item()):
                         raise ValueError(f"non-finite target features (slot {s})")
                     self.C[g.name][s].addmm_(x.T, y)
@@ -160,24 +144,11 @@ class MomentAccumulator:
     # -- checkpoint state --------------------------------------------------------------------------------------------
     def state(self) -> tuple[dict[str, Tensor], dict[str, object]]:
         """(tensors named as the stats file, ``{"n": {group: n}}``) for ``Checkpoint.save``."""
-        return self._tensors(), {"n": dict(self.n)}
-
-    def _tensors(self) -> dict[str, Tensor]:
-        out: dict[str, Tensor] = {}
-        for g in self.groups:
-            out[f"{g.name}.G"] = self.G[g.name]
-            out[f"{g.name}.xs"] = self.xs[g.name]
-            for s in self.fed[g.name]:
-                out[f"{g.name}.C.{s}"] = self.C[g.name][s]
-                out[f"{g.name}.ys.{s}"] = self.ys[g.name][s]
-                out[f"{g.name}.yy_diag.{s}"] = self.yy_diag[g.name][s]
-                if self.target_cov:
-                    out[f"{g.name}.yy_block.{s}"] = self.yy_block[g.name][s]
-        return out
+        return moment_tensors(self._groups()), {"n": dict(self.n)}
 
     def load_state(self, tensors: Mapping[str, Tensor], state: Mapping[str, object]) -> None:
         """Restore a :meth:`state` exactly (float64 copies, so a resumed pass adds to bit-identical sums)."""
-        mine = self._tensors()
+        mine = moment_tensors(self._groups())
         if set(tensors) != set(mine):
             raise ValueError(f"moment state tensors differ: missing {sorted(set(mine) - set(tensors))}, extra "
                              f"{sorted(set(tensors) - set(mine))}")
@@ -190,22 +161,24 @@ class MomentAccumulator:
         assert isinstance(counts, Mapping)
         self.n = {g.name: int(counts[g.name]) for g in self.groups}
 
+    def _groups(self) -> dict[str, GroupMoments]:
+        return {g.name: GroupMoments(group=g, n=self.n[g.name], G=self.G[g.name], xs=self.xs[g.name],
+                                     C=dict(self.C[g.name]), ys=dict(self.ys[g.name]),
+                                     yy_diag=dict(self.yy_diag[g.name]),
+                                     yy_block=dict(self.yy_block[g.name]) if self.target_cov else None)
+                for g in self.groups}
+
     def result(self, *, docs_sha: str, stride: int, n_docs: int) -> Moments:
         """The accumulated :class:`Moments` (tensors shared with the accumulator, not copied)."""
-        groups = {}
-        for g in self.groups:
-            groups[g.name] = GroupMoments(group=g, n=self.n[g.name], G=self.G[g.name], xs=self.xs[g.name],
-                                          C=dict(self.C[g.name]), ys=dict(self.ys[g.name]),
-                                          yy_diag=dict(self.yy_diag[g.name]),
-                                          yy_block=dict(self.yy_block[g.name]) if self.target_cov else None)
-        return Moments(groups=groups, docs_sha=docs_sha, stride=stride, n_docs=n_docs, target_cov=self.target_cov,
-                       scheme=MOMENTS_SCHEME)
+        return Moments(groups=self._groups(), docs_sha=docs_sha, stride=stride, n_docs=n_docs,
+                       target_cov=self.target_cov, scheme=MOMENTS_SCHEME)
 
 
 # ------------------------------------------------------------------------------------------------- stats file
-def _moment_tensors(m: Moments) -> dict[str, Tensor]:
+def moment_tensors(groups: Mapping[str, GroupMoments]) -> dict[str, Tensor]:
+    """The stats-file tensor names of ``groups`` (``{g}.G``, ``{g}.xs``, ``{g}.C.{s}``, ...), tensors not copied."""
     out: dict[str, Tensor] = {}
-    for name, gm in m.groups.items():
+    for name, gm in groups.items():
         out[f"{name}.G"] = gm.G
         out[f"{name}.xs"] = gm.xs
         for s in gm.C:
@@ -217,22 +190,36 @@ def _moment_tensors(m: Moments) -> dict[str, Tensor]:
     return out
 
 
-def save_moments(path: Path, m: Moments, *, stats_key: str, source: Mapping[str, object],
-                 receiver: Mapping[str, object], docs: DocSetConfig, tgt: CacheSpec) -> None:
-    """Atomic ``moments.safetensors`` (SCHEMAS.md section 5): float64 tensors ``{g}.G``, ``{g}.xs``, ``{g}.C.{s}``,
-    ``{g}.ys.{s}``, ``{g}.yy_diag.{s}`` (+ ``{g}.yy_block.{s}``), ``__metadata__["kvt"]`` = canonical JSON of the
-    format, keys, doc set, groups (with n) and target slot geometry. ``source`` / ``receiver`` = identities."""
+def moments_key(m: Moments, *, source: ModelSpec, receiver: ModelSpec, context_len: int,
+                slot_schemes: Mapping[str, str], rules: GlobalsConfig) -> str:
+    """The ``stats_key`` of ``m``, its doc sha, stride, groups, target covariances and scheme read off ``m`` itself;
+    ``context_len`` = the doc set's, ``slot_schemes`` = both adapters' ``SLOT_SCHEME``."""
+    return stats_key(source=source, receiver=receiver, docs_sha=m.docs_sha, stride=m.stride, context_len=context_len,
+                     groups=tuple(gm.group for gm in m.groups.values()), target_cov=m.target_cov, scheme=m.scheme,
+                     slot_schemes=slot_schemes, rules=rules)
+
+
+def save_moments(path: Path, m: Moments, *, source: ModelSpec, receiver: ModelSpec, context_len: int,
+                 slot_schemes: Mapping[str, str], rules: GlobalsConfig, tgt: CacheSpec) -> str:
+    """Atomic ``moments.safetensors`` (SCHEMAS.md section 5); returns its :func:`moments_key`. float64 tensors
+    ``{g}.G``, ``{g}.xs``, ``{g}.C.{s}``, ``{g}.ys.{s}``, ``{g}.yy_diag.{s}`` (+ ``{g}.yy_block.{s}``);
+    ``__metadata__["kvt"]`` = canonical JSON of the format, the key and every key input, ``n_docs``, the groups (with
+    n) and the target slot geometry."""
+    key = moments_key(m, source=source, receiver=receiver, context_len=context_len, slot_schemes=slot_schemes,
+                      rules=rules)
     targets = {}
     for gm in m.groups.values():
         for s in gm.C:
             sl = tgt.slot(s)
             targets[s] = {"layers": list(sl.layers), "width": sl.width}
-    meta = {"format": STATS_FORMAT, "stats_key": stats_key, "scheme": m.scheme, "docs": plain(docs),
-            "docs_sha": m.docs_sha, "stride": m.stride, "n_docs": m.n_docs, "target_cov": m.target_cov,
+    meta = {"format": STATS_FORMAT, "stats_key": key, "scheme": m.scheme, "docs_sha": m.docs_sha, "stride": m.stride,
+            "context_len": context_len, "n_docs": m.n_docs, "target_cov": m.target_cov,
             "groups": [{"name": gm.group.name, "slots": list(gm.group.slots), "layers": list(gm.group.layers),
                         "widths": list(gm.group.widths), "n": gm.n} for gm in m.groups.values()],
-            "targets": targets, "source": plain(source), "receiver": plain(receiver)}
-    save_safetensors_atomic(Path(path), _moment_tensors(m), {"kvt": canonical_json(meta)})
+            "targets": targets, "source": plain(source.identity()), "receiver": plain(receiver.identity()),
+            "slot_schemes": dict(slot_schemes), "globals": plain(rules.part("docs"))}
+    save_safetensors_atomic(Path(path), moment_tensors(m.groups), {"kvt": canonical_json(meta)})
+    return key
 
 
 def load_moments(path: Path, device: str = "cpu") -> Moments:
@@ -267,17 +254,6 @@ def load_moments(path: Path, device: str = "cpu") -> Moments:
 
 
 # ------------------------------------------------------------------------------------------------- device choice
-def _host_available_bytes() -> int:
-    try:
-        with open("/proc/meminfo") as fh:
-            for line in fh:
-                if line.startswith("MemAvailable:"):
-                    return int(line.split()[1]) * 1024
-    except OSError:
-        pass
-    return int(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_AVPHYS_PAGES"))
-
-
 def moments_device(speed: SpeedConfig, need_bytes: int, *, headroom: float = 0.8) -> torch.device:
     """``SpeedConfig.moments_device``: an explicit device as given; ``"auto"`` = the visible GPU with the most free
     memory if ``need_bytes`` fits in ``headroom`` of it (critic #19: the moments may not fit beside both models), else
@@ -285,8 +261,7 @@ def moments_device(speed: SpeedConfig, need_bytes: int, *, headroom: float = 0.8
     if speed.moments_device != "auto":
         return torch.device(str(speed.moments_device))
     if torch.cuda.is_available():
-        free = [(torch.cuda.mem_get_info(i)[0], i) for i in range(torch.cuda.device_count())]
-        best, idx = max(free)
+        best, idx = max((free_bytes(f"cuda:{i}"), i) for i in range(torch.cuda.device_count()))
         if need_bytes <= headroom * best:
             return torch.device(f"cuda:{idx}")
     return torch.device("cpu")
@@ -295,9 +270,7 @@ def moments_device(speed: SpeedConfig, need_bytes: int, *, headroom: float = 0.8
 def host_budget_bytes(device: torch.device, *, fraction: float = 0.5) -> int:
     """A memory budget for temporary accumulators on ``device`` (rwridge per-head moments): ``fraction`` of the free
     GPU memory, or of the host's available memory."""
-    if device.type == "cuda":
-        return int(fraction * torch.cuda.mem_get_info(device)[0])
-    return int(fraction * _host_available_bytes())
+    return int(fraction * free_bytes(device))
 
 
 # ------------------------------------------------------------------------------------------------- legacy GLM layout

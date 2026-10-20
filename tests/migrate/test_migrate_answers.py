@@ -12,17 +12,14 @@ from pathlib import Path
 import pytest
 
 from kvt.config.keys import h16, plain
-from kvt.config.load import load_endpoints, load_model, load_pair
-from kvt.config.schema import BackendId, Sampling
-from kvt.data.base import PromptRow, PromptSet
-from kvt.data.prompts import prompt_sha
+from kvt.config.load import load_endpoints, load_globals, load_model, load_pair
+from kvt.config.schema import BackendId
 from kvt.gen.answers import plan_header, prompt_ids
 from kvt.migrate import answers as A
 from kvt.store.rowlog import read_rowlog
-from tests.migrate.k_fixtures import LEGACY, expect
+from tests.migrate.k_fixtures import LEGACY, expect, prompt_set
 
-SAMPLING = {"think": Sampling(temperature=0.6, top_p=0.95, top_k=20),
-            "nothink": Sampling(temperature=0.7, top_p=0.8, top_k=20)}
+RULES = load_globals()
 
 
 def _tok(name: str):  # noqa: ANN202
@@ -36,16 +33,11 @@ def _tok(name: str):  # noqa: ANN202
         pytest.skip(f"{name} tokenizer files not cached: {type(e).__name__}")
 
 
-def _prompt_set(rows: list[dict]) -> PromptSet:
-    prs = tuple(PromptRow(**r) for r in rows)
-    return PromptSet(name="generic-selfstudy-v1", sha=prompt_sha(prs), rows=prs)
-
-
 def _convert(rows: list[dict] | None = None) -> A.MigratedSet:
     receiver = load_model("qwen3-8b")
     return A.convert_group_stores(receiver=receiver, tok=_tok("qwen3-8b"),
-                                  prompt_set=_prompt_set(rows or expect()["policy"]["rows"]),
-                                  store_dir=LEGACY / "policy_answers" / "8B" / "cap40", cap=40, sampling=SAMPLING,
+                                  prompt_set=prompt_set(rows),
+                                  store_dir=LEGACY / "policy_answers" / "8B" / "cap40", cap=40, rules=RULES,
                                   served={"revision": receiver.revision})
 
 
@@ -63,7 +55,7 @@ def test_group_stores_reproduce_the_old_store_keys() -> None:
         assert len(r.ids) <= h.cap - len(h.tail_ids["think" if r.thinking else "nothink"])
     receiver = load_model("qwen3-8b")
     planned = plan_header(receiver, BackendId(kind="hf"), prompt_set=h.prompt_set, prompt_sha=h.prompt_sha, cap=40,
-                          sampling=SAMPLING, index_rule=h.index_rule, tok=_tok("qwen3-8b"))
+                          index_rule=h.index_rule, rules=RULES, tok=_tok("qwen3-8b"))
     assert replace(planned, created="", notes=()) == replace(h, created="", notes=())
 
 
@@ -105,14 +97,14 @@ def test_glm_contract_multi_provider(tmp_path: Path) -> None:
     Path(str(contract) + ".manifest.json").write_text(json.dumps({
         "tail_ids": tail, "stop_ids": stop, "served_models": ["z-ai/glm-5.3-20260816"],
         "row_provider": {str(i): ("z-ai/fp8 (Z.AI)" if i < 3 else "sail-research/fp8 (SAIL)") for i in range(6)}}))
-    ms = A.convert_glm_contract(receiver=receiver, tok=tok, prompt_set=_prompt_set(rows), contract=contract, cap=40,
-                                sampling=SAMPLING, endpoints=endpoints, declared=declared)
+    ms = A.convert_glm_contract(receiver=receiver, tok=tok, prompt_set=prompt_set(rows), contract=contract, cap=40,
+                                rules=RULES, endpoints=endpoints, declared=declared)
     h = ms.header
-    assert h.backend == A.legacy_backend(declared, endpoints)
+    assert h.backend == BackendId.legacy_set(declared, endpoints).identity()
     assert h.index_rule == "prompt_order" and h.seed_rule["fn"] == "provider"
     assert all(r.thinking for r in ms.rows)                       # GLM-5.3 thinking rule "always"
     assert ms.rows[0].finish == "length" and ms.rows[1].finish == "stop"
     assert ms.rows[4].served["provider"] == "sail-research"
     assert h.notes and "legacy-multi-provider" in h.notes[0]
-    assert ms.rows[2].prompt_sha == h16(list(prompt_ids(h, _prompt_set(rows).rows[2], tok)))
+    assert ms.rows[2].prompt_sha == h16(list(prompt_ids(h, prompt_set(rows).rows[2], tok, thinking=True)))
     assert plain(h.backend)["kind"] == "legacy-multi-provider"

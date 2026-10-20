@@ -10,8 +10,9 @@ Two declared data pins (SCHEMAS.md section 13; restored to hot before an eval st
   did (row order defines the item ids).
 
 A missing file raises ``FileNotFoundError`` naming the pin: eval steps never download. Item-length filters count
-tokens with the eval's ``filter_tokenizer`` (critic #13); counts are cached in ``_hot/tokcache`` under the
-tokenizer's content digest.
+tokens with ONE pinned tokenizer for every pair (:func:`filter_tokenizer`: ``globals [items].filter_tokenizer``, the
+ModelSpec whose tokenizer revision pins it; critic #13); counts are cached in ``_hot/tokcache`` under the tokenizer's
+content digest.
 """
 
 from __future__ import annotations
@@ -29,8 +30,10 @@ from kvt.store.atomic import read_text, write_text_atomic
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-__all__ = ["HF_PIN", "RAW_PIN", "count_tokens", "hf_dataset", "parquet_rows", "parquet_url", "raw_file", "raw_json",
-           "raw_text", "tokenizer_digest"]
+    from kvt.config.schema import GlobalsConfig
+
+__all__ = ["HF_PIN", "RAW_PIN", "count_tokens", "filter_tokenizer", "hf_dataset", "parquet_rows", "parquet_url",
+           "raw_file", "raw_json", "raw_text", "tokenizer_digest"]
 
 RAW_PIN = "eval-raw"
 HF_PIN = "eval-hf-datasets"
@@ -79,6 +82,14 @@ def parquet_url(url: str, *, split: str) -> Sequence[Mapping[str, Any]]:
 
 
 # ------------------------------------------------------------------------------------------------- token counts
+def filter_tokenizer(rules: GlobalsConfig) -> PreTrainedTokenizerBase:
+    """The pinned tokenizer every item-length filter counts with (module doc)."""
+    from kvt.config.load import load_model
+    from kvt.models.registry import load_tokenizer
+
+    return load_tokenizer(load_model(rules.items.filter_tokenizer))
+
+
 _DIGESTS: weakref.WeakKeyDictionary[object, str] = weakref.WeakKeyDictionary()
 
 

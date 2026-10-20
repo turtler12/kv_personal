@@ -39,11 +39,8 @@ def test_bitwise_vs_reason_ci(case: dict) -> None:
     _check(boot.diff_ci(arms["M"], arms["A"]), st["diff_M_A"], n)
     _check(boot.diff_ci(arms["M"], arms["B"]), st["diff_M_B"], n)
     _check(boot.diff_ci(arms["B"], arms["A"]), st["diff_B_A"], n)
-    diff = {i: arms["M"][i] - arms["A"][i] for i in ids}
-    gap = {i: arms["B"][i] - arms["A"][i] for i in ids}
-    _check(boot.ratio_ci(diff, gap), st["ratio_gap"], n)
-    m = arms["M"] if case["kind"] == "binary" else {i: float(v > 0.5) for i, v in arms["M"].items()}
-    _check(boot.balanced_accuracy(m, dict(zip(ids, case["gold"], strict=True))), st["bal_M"], n)
+    _check(boot.gap_recovered(arms["M"], arms["A"], arms["B"], require_sig=False, require_positive=False),
+           st["ratio_gap"], n)
 
 
 def test_items_sha_and_order_matter() -> None:

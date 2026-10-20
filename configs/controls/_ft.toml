@@ -1,15 +1,16 @@
-# Shared A+FT recipe (old kvt/sft_small.py train, 1015; the plot's "FT distill-8B" (pink) and "FT gold" (purple) bars):
-# full fine-tune of the source on the task's train split, generating alone. Standardised recipe
-# (reports/1015_finetune_vs_transfer.md): fp32 master weights + bf16 autocast, AdamW wd 0.01, clip 1.0, cosine over 3
-# epochs with 5% linear warmup (old max(1, round(0.05 * total)) steps), a seeded permutation per epoch, completion-only
-# token-mean loss; eff batch = old rule "8 below 500 training targets, else 16" (written per preset); the kept
-# checkpoint = the epoch picked on the bench's val split (fixed E* = 3 on BAMBOO / LongHealth / LongBench v2) =
-# checkpoint_epoch of the 3-epoch schedule. Old checkpoint names from tools/ft1015/plot_cfgs_1015.json.
-# An extends base of _ft-distill / _ft-gold.
+# Shared A+FT recipe (old kvt/sft_small.py train, 1015; reports/1015_finetune_vs_transfer.md): full fine-tune of the
+# source on the task's train items, generating alone; AdamW wd 0.01, clip 1.0, cosine over 3 epochs with 5% warmup.
+# Per task: the eval whose prompts it trains on, the kept epoch (picked on val; fixed E* = 3 on BAMBOO / LongHealth /
+# LongBench v2) and the eff batch (old rule "8 below 500 targets, else 16"), from tools/ft1015/plot_cfgs_1015.json.
 kind = "sft"
+task = "{bench}"
+prompts_eval = "{prompts_eval}"
+n_train = "{items_train}"
+checkpoint_epoch = "{checkpoint_epoch}"
+eff_batch = "{eff_batch}"
 mode = "full"
-supervise = "both"              # the whole target turn (legacy; DECISIONS #19)
-on_unclosed = "drop"            # read only under supervise = "answer"
+supervise = "both"
+on_unclosed = "drop"
 rank = 0
 alpha = 0.0
 dropout = 0.0

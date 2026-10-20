@@ -1,4 +1,6 @@
-"""Legacy maps -> ``kvt-slotmap-v1`` (SCHEMAS.md section 6) + their records (section 7), with the arithmetic kept.
+"""Legacy maps -> read-only ``kvt-slotmap-v1`` maps under ``maps/legacy/<pair>/<id>/`` (SCHEMAS.md sections 1, 6, 7):
+``map.safetensors``, ``record.json`` and a ``LEGACY.md`` listing how the recipe differs from the clean code (SPEC
+section 10), with the arithmetic kept.
 
 * **TransferMapArtifact** (Qwen / Mistral / ERNIE; ridge, HeteroFold, rwridge, KVLingo): per target layer and kind
   (key -> slot ``k``, value -> slot ``v``) the per-head maps are concatenated along the output (head h = columns
@@ -20,6 +22,7 @@ the float-tolerance verification (old ``mapper._apply_head_maps`` / ``_apply_mlp
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,7 +36,7 @@ from kvt.config.schema import MapEntry
 from kvt.maps.artifact import MlpResidual, SlotLayerMap, SlotMap
 from kvt.migrate.legacy import LegacyGlm5Map, LegacyHeadMap, LegacyMlp, LegacyTransferMap
 from kvt.models.base import Slots, input_order
-from kvt.store.atomic import write_json_atomic
+from kvt.store.atomic import write_json_atomic, write_text_atomic
 
 RECORD_FORMAT = "kvt-map-record-v1"
 CONVERTER = "kvt.migrate.maps"
@@ -50,7 +53,7 @@ def _check(ok: bool, msg: str) -> None:
         raise MapConversionError(msg)
 
 
-def _f32(t: Tensor, notes: list[str], what: str) -> Tensor:
+def _f32(t: Tensor, notes: list[str]) -> Tensor:
     if t.dtype != torch.float32:
         note = f"stored {t.dtype} tensors upcast to float32 (exact)"
         if note not in notes:
@@ -63,9 +66,9 @@ def _head_block(heads: Sequence[LegacyHeadMap], slot: str, t: int, inputs: tuple
                 mlp: LegacyMlp | None, notes: list[str]) -> SlotLayerMap:
     _check([h.head for h in heads] == list(range(len(heads))), f"L{t}.{slot}: heads {[h.head for h in heads]} are "
            "not 0..H-1 in order")
-    W = torch.cat([_f32(h.weights, notes, "W") for h in heads], dim=1)
-    xm = torch.stack([_f32(h.x_mean, notes, "x_mean") for h in heads])
-    ym = torch.cat([_f32(h.y_mean, notes, "y_mean") for h in heads])
+    W = torch.cat([_f32(h.weights, notes) for h in heads], dim=1)
+    xm = torch.stack([_f32(h.x_mean, notes) for h in heads])
+    ym = torch.cat([_f32(h.y_mean, notes) for h in heads])
     if not bool(xm.any()) and not bool(ym.any()):
         x_mean, y_mean = None, None
     else:
@@ -73,8 +76,8 @@ def _head_block(heads: Sequence[LegacyHeadMap], slot: str, t: int, inputs: tuple
         y_mean = ym
     res = None
     if mlp is not None:
-        res = MlpResidual(up=_f32(mlp.up, notes, "up"), b1=_f32(mlp.bias, notes, "b1"),
-                          down=_f32(mlp.down, notes, "down"), activation="gelu_erf")
+        res = MlpResidual(up=_f32(mlp.up, notes), b1=_f32(mlp.bias, notes),
+                          down=_f32(mlp.down, notes), activation="gelu_erf")
     return SlotLayerMap(target_layer=t, target_slot=slot, inputs=inputs, heads=len(heads), W=W, x_mean=x_mean,
                         y_mean=y_mean, mlp=res)
 
@@ -121,9 +124,9 @@ def glm5_layers(legacy: LegacyGlm5Map, *, widths: Mapping[str, int] | None, note
             bias = None
             if kind == "index" and f"{t}.index_bias" in legacy.weights:
                 used.add(f"{t}.index_bias")
-                bias = _f32(legacy.weights[f"{t}.index_bias"], notes, "index_bias").reshape(-1)
+                bias = _f32(legacy.weights[f"{t}.index_bias"], notes).reshape(-1)
             m = SlotLayerMap(target_layer=t, target_slot=slot, inputs=inputs, heads=1,
-                             W=_f32(legacy.weights[name], notes, "W"), x_mean=None, y_mean=bias)
+                             W=_f32(legacy.weights[name], notes), x_mean=None, y_mean=bias)
             if widths is not None and slot in widths:
                 _check(m.d_out == widths[slot], f"L{t}.{slot}: {m.d_out} outputs, receiver width {widths[slot]}")
             out.append(m)
@@ -135,8 +138,8 @@ def glm5_layers(legacy: LegacyGlm5Map, *, widths: Mapping[str, int] | None, note
 def convert(legacy: LegacyTransferMap | LegacyGlm5Map, *, source: Mapping[str, object], receiver: Mapping[str, object],
             n_target_layers: int, widths: Mapping[str, int] | None, meta: Mapping[str, object],
             notes: list[str]) -> SlotMap:
-    """The SlotMap of a legacy map. ``source`` / ``receiver`` = the identities the map is filed under (the trained
-    identities for a ``legacy_run_key`` map); ``widths`` = the receiver's slot widths (checked when given)."""
+    """The SlotMap of a legacy map. ``source`` / ``receiver`` = the identities it was trained with (today's, unless the
+    manifest overrides fields); ``widths`` = the receiver's slot widths (checked when given)."""
     if isinstance(legacy, LegacyGlm5Map):
         layers = glm5_layers(legacy, widths=widths, notes=notes)
         _check(len(legacy.source_layers) == n_target_layers, f"Glm5Map covers {len(legacy.source_layers)} target "
@@ -254,33 +257,44 @@ def legacy_summary(legacy: LegacyTransferMap | LegacyGlm5Map) -> dict[str, objec
             "metadata": legacy.metadata, "bands": [list(lm.source_layers) for lm in legacy.layers]}
 
 
-def map_record(*, run_key: str, slotmap: SlotMap, pair: str, map_name: str, entry: MapEntry,
-               source: Mapping[str, object], receiver: Mapping[str, object], train: Mapping[str, object],
-               docs_sha: str | None, stage2_inputs: str | None, legacy: LegacyTransferMap | LegacyGlm5Map,
-               legacy_path: str, selection: Mapping[str, object] | None, legacy_run_hash: str | None,
-               notes: Sequence[str]) -> dict[str, object]:
-    """``record.json`` of a migrated map (SCHEMAS.md section 7): the recipe the pair config gives it, the identities it
-    was trained with, the legacy fit's own records (metadata, selection JSON) and ``migrated_from``."""
+def map_record(*, legacy_run_key: str, slotmap: SlotMap, pair: str, map_name: str, entry: MapEntry,
+               answers_key: str | None, legacy: LegacyTransferMap | LegacyGlm5Map, legacy_path: str,
+               selection: Mapping[str, object] | None, notes: Sequence[str]) -> dict[str, object]:
+    """``record.json`` of a migrated read-only map (``maps/legacy/<pair>/<legacy_run_key>/``; SCHEMAS.md section 7):
+    the recipe the pair config gives it (what the clean code would reproduce), the identities it is filed under (the
+    SlotMap's: the trained ones), the answer set it trained on, the legacy fit's own records and ``migrated_from``."""
     summary = legacy_summary(legacy)
     meta = summary["metadata"]
-    stage2 = None
-    if entry.method.stage2 is not None:
-        stage2 = {"legacy": {k: v for k, v in meta.items() if "distill" in k or "calib" in k or "es_" in k},  # type: ignore[union-attr]
-                  "selection_stage2": (selection or {}).get("stage2")}
-    return {"format": RECORD_FORMAT, "run_key": run_key, "digest": slotmap.digest(), "pair": pair,
-            "map_name": map_name, "preset": entry.preset, "override": plain(entry.override),
-            "method": plain(entry.method), "source": plain(source), "receiver": plain(receiver), "train": plain(train),
-            "docs_sha": docs_sha, "stage2_inputs": stage2_inputs,
+    return {"format": RECORD_FORMAT, "run_key": legacy_run_key, "legacy_run_key": legacy_run_key,
+            "digest": slotmap.digest(), "pair": pair, "map_name": map_name, "preset": entry.preset, "task": entry.task,
+            "override": plain(entry.override), "method": plain(entry.method), "source": plain(slotmap.source),
+            "receiver": plain(slotmap.receiver), "answers_key": answers_key,
             "stage1": {"legacy": summary, "selection": plain(selection) if selection is not None else None},
-            "stage2": stage2,
             "provenance": {"code_commit": meta.get("git_commit") or meta.get("code_commit"),  # type: ignore[union-attr]
-                           "gpu": meta.get("gpu"), "gpus": None, "tf": meta.get("transformers"),  # type: ignore[union-attr]
-                           "torch": meta.get("torch"), "host": None, "started": None, "finished": None},  # type: ignore[union-attr]
-            "migrated_from": {"path": legacy_path, "legacy_digest": legacy.digest(), "legacy_run_hash": legacy_run_hash,
-                              "converter": CONVERTER, "notes": list(notes)}}
+                           "gpu": meta.get("gpu"), "tf": meta.get("transformers"),  # type: ignore[union-attr]
+                           "torch": meta.get("torch")},  # type: ignore[union-attr]
+            "migrated_from": {"path": legacy_path, "legacy_digest": legacy.digest(), "converter": CONVERTER,
+                              "notes": list(notes)}}
+
+
+def legacy_md(record: Mapping[str, Any]) -> str:
+    """``LEGACY.md``: what the map is and every way its recipe differs from the clean code (the record's notes)."""
+    mf = record["migrated_from"]
+    lines = [f"# Legacy map {record['legacy_run_key']} ({record['pair']} / {record['map_name']})", "",
+             "Read-only: converted from the old code's artifact, never fitted or re-keyed by the clean code "
+             "(SPEC section 10).", "",
+             f"- legacy file: `{mf['path']}` (old digest `{mf['legacy_digest']}`)",
+             f"- SlotMap digest: `{record['digest']}`",
+             f"- recipe of record: preset `{record['preset']}`" + (f", task `{record['task']}`" if record["task"] else "")
+             + (f", override `{json.dumps(record['override'], sort_keys=True)}`" if record["override"] else ""),
+             f"- answer set: `{record['answers_key']}`" if record["answers_key"] else "- answer set: none",
+             "", "## How its recipe differs from the clean code", ""]
+    return "\n".join(lines + [f"- {n}" for n in mf["notes"]]) + "\n"
 
 
 def write_map(out_dir: Path, slotmap: SlotMap, record: Mapping[str, Any]) -> None:
-    """``map.safetensors`` then ``record.json`` (atomic each; the record is the 'done' marker)."""
-    slotmap.save(Path(out_dir) / "map.safetensors")
-    write_json_atomic(Path(out_dir) / "record.json", dict(record))
+    """``map.safetensors``, ``LEGACY.md``, then ``record.json`` (atomic each; the record is the 'done' marker)."""
+    out_dir = Path(out_dir)
+    slotmap.save(out_dir / "map.safetensors")
+    write_text_atomic(out_dir / "LEGACY.md", legacy_md(record))
+    write_json_atomic(out_dir / "record.json", dict(record))

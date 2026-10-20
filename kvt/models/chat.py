@@ -332,20 +332,16 @@ def tail_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, thinking: bool) -> l
     return encode(tok, fmt.assistant_open(thinking))
 
 
-def prompt_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, *, context: str | None, question: str,
+def prompt_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, *, first: str, rest: str,
                thinking: bool) -> tuple[list[int], int]:
     """(ids, split) of one eval prompt, tokenised piecewise exactly as the old ``kvt.reason.build_ids``:
-    ``[head + context + "\\n\\n"]`` + ``[question + assistant_open(thinking)]``; ``split`` = tokens of the first
-    piece (the span the source prefills). ``context=None`` = question only (first piece = the head). A blank
-    ``question`` keeps the context verbatim (the user turn is the context itself). With ``merge_trailing_space``, a
-    first piece ending in a space is tokenised with the rest and ``split`` = the tokens of its space-stripped text
-    (asserted to be a token boundary)."""
-    if context is None:
-        ctx = ""
-    else:
-        ctx = context.strip() + "\n\n" if question.strip() else context
-    first = fmt.head + ctx
-    rest = question.strip() + fmt.assistant_open(thinking)
+    ``[head + first]`` + ``[rest + assistant_open(thinking)]``; ``split`` = tokens of the first piece (the span the
+    source prefills). The user text is joined by the caller, the one home of that rule (``kvt/evals/protocol.py`` with
+    ``PromptTemplate.chat_joiner``): ``first`` = the context piece with its joiner (``""`` = question only), ``rest`` =
+    the question. With ``merge_trailing_space``, a first piece ending in a space is tokenised with the rest and
+    ``split`` = the tokens of its space-stripped text (asserted to be a token boundary)."""
+    first = fmt.head + first
+    rest = rest + fmt.assistant_open(thinking)
     if fmt.merge_trailing_space and first.endswith(" "):
         ids = encode(tok, first + rest)
         a = encode(tok, first.rstrip(" "))

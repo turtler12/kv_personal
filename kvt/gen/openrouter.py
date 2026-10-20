@@ -6,29 +6,32 @@ Pinning. Every request names the endpoint's provider (``provider.order = [<tag>]
 live ``/models/<slug>/endpoints`` record is probed and must list that provider at that quantization
 (:func:`probe_endpoint`, :class:`EndpointPinError` otherwise). Each reply's served dated slug and provider are compared
 with the pin (``served_pin``: set by the caller from the first stored row of the set, else taken from the first reply
-of the run): a different one raises :class:`ServedDrift` and the run stops (the row is not kept). A reply in the wrong
-thinking mode (reasoning returned for a thinking-off request) is drift too (DECISIONS #23). Legacy endpoints
+of the run): a different one raises :class:`ServedDrift` and the run stops (the row is not kept). Each request's
+thinking mode goes through ``kvt.models.thinking.resolve_thinking`` (model rule + ``endpoint.thinking_modes``) before
+anything is paid. A reply served in the wrong mode is drift too (DECISIONS #23): ``served["reasoning"]`` (``field`` =
+the reasoning field, ``inline`` = a close marker inside the content, ``none``) must be ``field`` for a thinking-on
+request on an endpoint whose ``reasoning_returned`` is ``full`` / ``summary`` and ``none`` otherwise. Legacy endpoints
 (``OpenRouterEndpoint.legacy``) only name migrated rows and are refused here.
 
 Requests. One user message (the request's ``messages``); ``max_tokens`` = ``max_new`` (the provider counts reasoning
 + answer tokens); the request's sampling (greedy = temperature 0); ``seed`` = ``req.seed % (2**31 - 1)`` (sent, but
-sampling is provider-side: recorded, not reproducible); ``reasoning`` = the endpoint's mapping as typed when thinking,
-``{"enabled": false}`` when not; ``usage.include``. ``strict_prompt_ids`` requests (answer sets) first check that the
+sampling is provider-side: recorded, not reproducible); ``reasoning`` = ``{**endpoint.reasoning, "effort": effort}``
+(no ``effort`` key when it is None) when thinking, ``{"enabled": false}`` when not; ``usage.include``. ``strict_prompt_ids`` requests (answer sets) first check that the
 message re-encodes to ``prompt_ids`` (head + content in one piece, then the assistant-open tail).
 
 Replies. Accepted: finish ``length``, or ``stop`` with a non-empty answer (an empty answer is re-asked, then accepted
-from the third attempt), as before. Transient failures back off ``min(90, 2**a) * (1 + U(0, 0.25))`` s for up to
+from attempt ``GlobalsConfig.reask.empty_accept_from``). Transient failures back off ``min(90, 2**a) * (1 + U(0, 0.25))`` s for up to
 :data:`ATTEMPTS` attempts; a 429 also pushes the shared limiter (``kvt/gen/ratelimit.py``) out by its retry-after;
 configuration errors (400/401/402/403/404) fail at once. Requests run on ``endpoint.workers`` threads, every start
 spaced by the cross-process limiter at ``endpoint.rpm``; results reach ``sink`` on the calling thread. A failed row is
 an ``error`` result (never stored as done; a rerun resumes it).
 
 The turn. The reply is turned back into what local generation would have produced after the prompt's assistant-open
-tail (:func:`join_turn`: reasoning + think close + answer; a length stop inside the reasoning keeps the reasoning only)
-and re-tokenised with the receiver tokenizer; a finished turn gets the format's end token (``ChatFormat.stop[0]``,
+tail (``ChatFormat.join_turn``; a length stop inside the reasoning leaves the block open) and re-tokenised with the receiver tokenizer; a finished turn gets the format's end token (``ChatFormat.stop[0]``,
 GLM ``<|user|>``), the ids are cut at the first stop id (kept) and at ``max_new`` (a cut turn is ``length``).
 ``prompt_tokens`` = the provider's count, ``prompt_tokens_local`` = ``len(prompt_ids)`` (compared and recorded, never
-asserted: critic #23); ``gen_tokens`` = the provider's completion count. Raw replies (paid) are written atomically per
+asserted: critic #23); ``gen_tokens`` = the provider's completion count; ``reasoning`` / ``content`` keep the two reply
+texts. Raw replies (paid) are written atomically per
 row when ``raw_path`` is set and reused instead of re-asking on a rerun with the same request.
 
 The API key comes from ``$OPENROUTER_API_KEY`` or ``~/.openrouter_key`` and is never printed, logged or written.
@@ -47,10 +50,11 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from kvt.config.schema import BackendId, ModelSpec, OpenRouterEndpoint, Sampling, SpeedConfig
+from kvt.config.schema import BackendId, ModelSpec, OpenRouterEndpoint, ReaskConfig, Sampling, SpeedConfig
 from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.gen.ratelimit import RateLimiter
 from kvt.models import chat
+from kvt.models.thinking import resolve_thinking
 from kvt.store.atomic import write_json_atomic
 
 if TYPE_CHECKING:
@@ -58,7 +62,7 @@ if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
 __all__ = ["ATTEMPTS", "SAMPLER", "EndpointPinError", "OpenRouterClient", "OpenRouterGenerator", "Reply",
-           "ServedDrift", "check_served", "join_turn", "probe_endpoint", "read_key", "request_seed"]
+           "ServedDrift", "check_served", "probe_endpoint", "read_key", "request_seed"]
 
 log = logging.getLogger(__name__)
 
@@ -195,9 +199,11 @@ class OpenRouterClient:
 
     def body(self, messages: Iterable[Mapping[str, str]], *, max_tokens: int, sampling: Sampling | None, seed: int,
              thinking: bool) -> dict[str, Any]:
-        b: dict[str, Any] = {"model": self.endpoint.slug, "messages": [dict(m) for m in messages],
+        ep = self.endpoint
+        effort = {} if ep.effort is None else {"effort": ep.effort}
+        b: dict[str, Any] = {"model": ep.slug, "messages": [dict(m) for m in messages],
                              "max_tokens": int(max_tokens), "seed": request_seed(seed),
-                             "reasoning": dict(self.endpoint.reasoning) if thinking else {"enabled": False},
+                             "reasoning": {**ep.reasoning, **effort} if thinking else {"enabled": False},
                              "usage": {"include": True},
                              "provider": {"order": [self.provider_tag], "allow_fallbacks": False,
                                           "quantizations": [self.endpoint.quantization]}}
@@ -219,8 +225,10 @@ class OpenRouterClient:
             data = {**data, "error": {"message": f"HTTP {resp.status_code}"}}
         return resp.status_code, resp.headers, data
 
-    def ask(self, body: Mapping[str, Any], *, attempts: int = ATTEMPTS) -> Reply:
-        """One accepted reply, or the last failure (``error`` set) after ``attempts`` tries."""
+    def ask(self, body: Mapping[str, Any], *, attempts: int = ATTEMPTS, empty_accept_from: int | None = None) -> Reply:
+        """One accepted reply, or the last failure (``error`` set) after ``attempts`` tries. A finished reply with an
+        empty answer is accepted from attempt ``empty_accept_from`` (``GlobalsConfig.reask``; None = never: the
+        judge, whose retries are its own rule)."""
         reply = Reply(error="not asked")
         for a in range(attempts):
             try:
@@ -231,8 +239,9 @@ class OpenRouterClient:
                     self.limiter.backoff(_retry_after(headers, a))
                 elif status in FATAL_HTTP:
                     return reply
+                empty_ok = empty_accept_from is not None and a + 1 >= empty_accept_from
                 if reply.error is None and (reply.finish == "length" or
-                                            (reply.finish == "stop" and (reply.content.strip() or a >= 2))):
+                                            (reply.finish == "stop" and (reply.content.strip() or empty_ok))):
                     return reply
                 if reply.error is None:
                     reply = replace(reply, error=f"finish {reply.finish!r}, answer {len(reply.content)} chars")
@@ -247,21 +256,7 @@ class OpenRouterClient:
             self.http.close()
 
 
-# ------------------------------------------------------------------------------------------------- turns
-def join_turn(fmt: chat.ChatFormat, reasoning: str, content: str, *, thinking: bool, finish: str | None) -> str:
-    """The text a local generation would have produced after the assistant-open tail: thinking-on turns are
-    ``reasoning + think_close + content`` (a format whose tail does not open the block, ``think_on == ""``, gets the
-    ``think_open`` marker first), a length stop inside the reasoning (no answer yet) keeps the reasoning only;
-    thinking-off turns and formats without a reasoning block are the content alone. (Pending ``ChatFormat.join_turn``,
-    ifc_F-gen.md #3, which will own each family's whitespace around the markers.)"""
-    if not thinking or fmt.think_close is None:
-        return content
-    opener = (fmt.think_open or "") if fmt.think_on == "" else ""
-    if finish == "length" and not content:
-        return opener + reasoning
-    return opener + reasoning + fmt.think_close + content
-
-
+# ------------------------------------------------------------------------------------------------- drift
 def check_served(pin: Mapping[str, str] | None, served: Mapping[str, str]) -> None:
     """Raise :class:`ServedDrift` when ``served`` differs from ``pin`` on slug / provider / quantization."""
     if pin is None:
@@ -273,14 +268,15 @@ def check_served(pin: Mapping[str, str] | None, served: Mapping[str, str]) -> No
 
 # ------------------------------------------------------------------------------------------------- generator
 class OpenRouterGenerator:
-    """Generator on a pinned OpenRouter endpoint (module doc). ``served_pin`` = the pin of rows already stored for
-    this set (first row's ``served``); ``raw_path(rid)`` = where a row's raw reply is kept (None: not kept);
+    """Generator on a pinned OpenRouter endpoint (module doc). ``reask`` = the globals re-ask rule (empty answers);
+    ``served_pin`` = the pin of rows already stored for this set (first row's ``served``); ``raw_path(rid)`` = where a
+    row's raw reply is kept (None: not kept);
     ``client`` / ``api_key`` / ``tok`` / ``lock_dir`` default to a live httpx client, :func:`read_key`, the pinned
     receiver tokenizer and ``kvt.paths.ratelimit_dir()``."""
 
     backend: BackendId
 
-    def __init__(self, spec: ModelSpec, endpoint: OpenRouterEndpoint, *, speed: SpeedConfig,
+    def __init__(self, spec: ModelSpec, endpoint: OpenRouterEndpoint, *, speed: SpeedConfig, reask: ReaskConfig,
                  client: httpx.Client | None = None, api_key: str | None = None,
                  tok: PreTrainedTokenizerBase | None = None, lock_dir: Path | None = None,
                  raw_path: Callable[[str], Path] | None = None, served_pin: Mapping[str, str] | None = None,
@@ -291,7 +287,7 @@ class OpenRouterGenerator:
         if endpoint.model != spec.name:
             raise ValueError(f"endpoint {endpoint.name} serves {endpoint.model!r}, not model {spec.name!r}")
         del speed   # no speed knob applies: concurrency is endpoint.workers, spacing endpoint.rpm
-        self.spec, self.endpoint = spec, endpoint
+        self.spec, self.endpoint, self.reask = spec, endpoint, reask
         self.backend = BackendId(kind="openrouter", endpoint=endpoint)
         self.client = OpenRouterClient(endpoint, client=client, api_key=api_key, lock_dir=lock_dir, sleep=sleep)
         if tok is None:
@@ -299,7 +295,7 @@ class OpenRouterGenerator:
 
             tok = load_tokenizer(spec)
         self.tok = tok
-        self.fmt = chat.for_spec(spec)
+        self.fmt = chat.for_spec(spec, tok)
         self._end_id = chat.token_ids(tok, self.fmt.stop[:1], f"chat {self.fmt.name} end")[0]
         self.raw_path = raw_path
         self.served_pin: Mapping[str, str] | None = dict(served_pin) if served_pin else None
@@ -309,6 +305,7 @@ class OpenRouterGenerator:
     def _content(self, req: GenRequest) -> list[Mapping[str, str]]:
         if not req.messages:
             raise ValueError(f"{req.row_id}: an OpenRouter request needs its chat messages")
+        resolve_thinking(req.thinking, self.spec, self.backend, None)   # refused before anything is paid
         msgs = [dict(m) for m in req.messages]
         if req.strict_prompt_ids:
             if len(msgs) != 1 or msgs[0].get("role") != "user":
@@ -340,7 +337,7 @@ class OpenRouterGenerator:
         stored = self._raw_reply(req, body)
         if stored is not None:
             return stored
-        reply = self.client.ask(body)
+        reply = self.client.ask(body, empty_accept_from=self.reask.empty_accept_from)
         if reply.finish in ("stop", "length") and self.raw_path is not None:
             write_json_atomic(self.raw_path(req.row_id), {"rid": req.row_id, "request": _request_record(body),
                                                           "reply": dict(reply.raw), "attempts": reply.attempts},
@@ -349,8 +346,13 @@ class OpenRouterGenerator:
 
     # -- results ----------------------------------------------------------------------------------------------------
     def _served(self, reply: Reply, req: GenRequest) -> dict[str, str]:
-        close = self.fmt.think_close
-        mode = "field" if reply.reasoning else ("inline" if close and close in reply.content else "none")
+        """The row's provenance; raises :class:`ServedDrift` when its reasoning mode is not the requested one."""
+        inline = self.fmt.think_stats(chat.encode(self.tok, reply.content))[0]
+        mode = "field" if reply.reasoning else ("inline" if inline else "none")
+        want = "field" if req.thinking and self.endpoint.reasoning_returned != "none" else "none"
+        if mode != want:
+            raise ServedDrift(f"{req.row_id}: thinking-{'on' if req.thinking else 'off'} request served with reasoning "
+                              f"{mode!r}, expected {want!r} ({self.endpoint.name})")
         return {"slug": reply.model, "provider": reply.provider, "quantization": self.endpoint.quantization,
                 "reasoning": mode}
 
@@ -360,15 +362,14 @@ class OpenRouterGenerator:
                              prompt_tokens_local=len(req.prompt_ids), gen_tokens=0, served={},
                              error=reply.error or f"finish {reply.finish!r}")
         served = self._served(reply, req)
-        if not req.thinking and reply.reasoning:
-            raise ServedDrift(f"{req.row_id}: reasoning returned for a thinking-off request ({self.endpoint.name})")
         want = (self.client.pin or {}).get("provider")
         if want and reply.provider and _norm(reply.provider) != _norm(want):
             raise ServedDrift(f"{req.row_id}: served by {reply.provider!r}, the pinned endpoint is {want!r}")
         if self.served_pin is None:
             self.served_pin = {k: served[k] for k in DRIFT_KEYS}
         check_served(self.served_pin, served)
-        text = join_turn(self.fmt, reply.reasoning, reply.content, thinking=req.thinking, finish=reply.finish)
+        text = self.fmt.join_turn(reply.reasoning, reply.content, thinking=req.thinking,
+                                  closed=not (reply.finish == "length" and not reply.content))
         ids = chat.encode(self.tok, text)
         finish: Finish = "stop" if reply.finish == "stop" else "length"
         if finish == "stop":
@@ -385,7 +386,8 @@ class OpenRouterGenerator:
             log.debug("%s: provider prompt tokens %d, local %d", req.row_id, prompt_tokens, len(req.prompt_ids))
         return GenResult(row_id=req.row_id, ids=tuple(ids), text=text, finish=finish, prompt_tokens=prompt_tokens,
                          prompt_tokens_local=len(req.prompt_ids),
-                         gen_tokens=int(usage.get("completion_tokens") or len(ids)), served=served)
+                         gen_tokens=int(usage.get("completion_tokens") or len(ids)), served=served,
+                         reasoning=reply.reasoning, content=reply.content)
 
     # -- the Generator protocol -------------------------------------------------------------------------------------
     def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], None], *, done: frozenset[str]) -> None:

@@ -105,15 +105,16 @@ class AnswerSetHeader:
 
     ``cap`` = the cap on tail + turn tokens (the generation budget of a row is ``cap - len(tail_ids[flag])``; legacy
     ``cont_len``); stage 2 needs ``cont.length <= cap`` and truncates, so the sampled length stays separate from the
-    trained length. A recipe names its set by ``SelfStudyData.answers_cap`` / ``answers_sampling`` (= ``cap`` /
-    ``sampling`` here; DECISIONS #5). ``backend`` = ``BackendId.identity()``, or for a migrated mixed-provider set
+    trained length. A recipe names its set by ``SelfStudyData.answers_cap`` (= ``cap``; DECISIONS #5); ``sampling`` =
+    ``GlobalsConfig.sampling`` (recorded here, hashed via the globals section). ``backend`` = ``BackendId.identity()``, or for a migrated mixed-provider set
     ``{"kind": "legacy-multi-provider", "endpoints": [...]}`` built from ``BackendsConfig.legacy``. ``sampling`` per
     thinking flag ("think" / "nothink"); ``thinking_rule`` = ``ModelSpec.thinking`` (toggle: per-row flags of the prompt
     set; always / never: every row). ``seed_rule``: row r is sampled from ``item_seed(seed, str(seed_index[r]), salt)``
     with ``seed_index`` from ``index_map.json`` (legacy migrated sets: the legacy fit index, critic #8: train rows
     0..n_train-1, held-out rows n_train..; new sets: prompt-set order). ``stop`` = chat stop ids (kept in a finished
-    turn). Hashed into answers_key: format, receiver, prompt_set, prompt_sha, cap, sampling, thinking_rule, chat,
-    chat_options, seed_rule, stop_ids, backend. Not hashed: the index map, row count, provenance."""
+    turn). Hashed into answers_key (``kvt.config.keys.answers_key``): receiver identity (chat, chat_options), prompt_sha,
+    cap, thinking_rule, seed_rule, index_rule, stop_ids, backend and the globals ``sampling`` + ``reask``. Not hashed:
+    the prompt-set name, the index map, row count, provenance."""
 
     format: str
     receiver: str

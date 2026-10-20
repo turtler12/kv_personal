@@ -1,29 +1,21 @@
-# GLM-4.7-Flash -> GLM-5.3 (1018; MLA + DSA). Maps (legacy run configs in scratchpads/cleanup/legacy_rc/):
-#   sup1k      = 1018_glm5_sup1k.json (rc-0d2800dd76de): kvlingo with stage-1 docs at 31488 tokens
-#   sup1k_nu16 = 1018_glm5_sup1k_nu16.json (rc-76cf888b3325): the same with nu 16 (shares sup1k's stats)
-# context_len 31488 keeps the generic-mix doc set and order under the GLM tokenizer (1018 run). index intercept "auto"
-# = the old hard-coded GLM rule (glm5_map.py:978-989): fit the index slot with and without an intercept, keep the lower
-# held-out NRMSE; rope_k / latent keep the uncentered no-intercept map ("*" = "none" from the preset).
+# GLM-4.7-Flash -> GLM-5.3 (1018; MLA + DSA).
+#   sup1k      = legacy_rc/1018_glm5_sup1k.json (rc-0d2800dd76de): kvlingo with stage-1 docs at 31488 tokens
+#   sup1k_nu16 = legacy_rc/1018_glm5_sup1k_nu16.json (rc-76cf888b3325): nu 16 (shares sup1k's stats)
+# 31488 keeps the generic-mix doc set under the GLM tokenizer. index intercept "auto" = the old GLM rule
+# (glm5_map.py:978-989): fit the index slot with and without an intercept, keep the lower held-out NRMSE.
 source = "glm4.7-flash"
 receiver = "glm5.3"
-# preset 32768 -> 31488 GLM tokens: the same 232 generic-mix docs survive (1018 run; #20)
 stage1_context_len = { "32768" = 31488 }
-# old hard-coded GLM index intercept rule (glm5_map.py:978-989)
 map_override = { "stage1.intercept" = { index = "auto" } }
-# What runs on the selected evals (DECISIONS #25; map / control arms on the evals their entry's scope allows).
 arms = ["native:source", "map:sup1k", "native:receiver"]
 [layout]
-# 8 x H200: the source (and map, moments, optimizer) on GPU 0, GLM-5.3 pipelined over GPUs 1-7 at equal byte shares
-# (old 1018 fit and evals; old MODEL_GPUS["glm5.3"] = 7).
+# 8 x H200: source + map on GPU 0, GLM-5.3 pipelined over 1-7 (old MODEL_GPUS["glm5.3"] = 7).
 fit = { gpus = 8, source = [0], receiver = [1, 2, 3, 4, 5, 6, 7], first_share = 1.0 }
 eval = { gpus = 8, source = [0], receiver = [1, 2, 3, 4, 5, 6, 7], first_share = 1.0 }
 
 [backends]
-# New generations are pinned to Z.AI fp8 (PLAN user decision; configs/openrouter.toml). LEGACY (read-only, plots
-# annotated): the migrated GLM-5.3 answer set (policy rows split over z-ai/fp8 + sail-research/fp8, old
-# or_glm53_par.sh row_provider) and the migrated GLM-5.3 natives (ZebraLogic on z-ai, every other eval on
-# sail-research) are legacy-multi-provider sets (SCHEMAS.md section 4); kvt migrate builds their backend identity from
-# `legacy`, in this endpoint order. The GLM-4.7-Flash natives came from one endpoint (venice/fp8): not legacy.
+# New generations are pinned to Z.AI fp8. LEGACY (read-only): the migrated GLM-5.3 answer set and natives mix z-ai and
+# sail-research rows (old or_glm53_par.sh); kvt migrate builds their backend identity from `legacy`, in this order.
 answers = "openrouter:glm5.3-zai-fp8"
 natives = { "glm4.7-flash" = "openrouter:glm4.7-flash-venice-fp8", "glm5.3" = "openrouter:glm5.3-zai-fp8" }
 parity_n = 20
@@ -40,23 +32,10 @@ override = { "stage1.nu" = 16 }
 preset = "kvlingo-smoke"
 evals = "selection"
 
-[controls]                      # no controls for this pair (DECISIONS #26: presets in configs/controls, none run by default)
-
-# GLM-5.3 has no thinking-off mode: reasoning-on evals only, generation evals as their _think variants (old
-# --bench-sub), the first 200 items everywhere (old --examples 200; n_all clips: BAMBOO 84 and LongBench v2 97 = all).
-# DECISIONS #8: think_only (10 evals): the natives exist and are migrated, the mapped arms cost GPU only.
+# GLM-5.3 has no thinking-off mode: the reasoning-on evals, the first 200 items each (n_all clips; DECISIONS #8).
 [evals]
 suite = "think_only"
-add = []
-drop = []
-substitute = {}
-n = {}
 n_all = 200
 
-[plot]
-source = "GLM-4.7-Flash"
-receiver = "GLM-5.3"
-models = {}
-
 [speed]
-teacher_memo_gb = 420           # old fit_glm5.ready.sh KVT_TEACHER_MEMO_GB=420 (host RAM of the 8 x H200 pod)
+teacher_memo_gb = 420           # old fit_glm5.ready.sh (host RAM of the 8 x H200 pod)

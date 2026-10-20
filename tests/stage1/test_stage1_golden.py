@@ -53,15 +53,14 @@ def old_layer(prefix: str, t: int, kind: str) -> tuple[torch.Tensor, torch.Tenso
 
 
 def test_layer_scores_match_old_probes(moments) -> None:
-    scores, scored = layer_scores(moments, ROUTE, GROUPS, SRC, TGT, lam=1e-6)
-    assert scored == ("k", "v")
+    scores = layer_scores(moments, ROUTE, GROUPS, SRC, TGT, lam=1e-6, slots=("k", "v"))
     for t, s, _k, _v, mean in META["scores"]:
         assert float(scores[t][s]) == pytest.approx(mean, abs=1e-5)
 
 
 @pytest.mark.parametrize("k", [1, 2])
 def test_topk_ridge_matches_old_full_tensor_fit(moments, k: int) -> None:
-    scores, _ = layer_scores(moments, ROUTE, GROUPS, SRC, TGT, lam=1e-6)
+    scores = layer_scores(moments, ROUTE, GROUPS, SRC, TGT, lam=1e-6, slots=("k", "v"))
     layers = fit_layers(moments, ROUTE, GROUPS, TGT, lambda t: top_k_layers(scores[t], k), ridge_from_moments,
                         lambda s: {"lam": 0.01, "center": True, "intercept": False, "solve_dtype": "float32"})
     for lm in layers:
@@ -105,7 +104,7 @@ def test_temper_weights_match_old() -> None:
 
 
 def test_rwridge_matches_old_weighted_fit(moments) -> None:
-    scores, _ = layer_scores(moments, ROUTE, GROUPS, SRC, TGT, lam=1e-6)
+    scores = layer_scores(moments, ROUTE, GROUPS, SRC, TGT, lam=1e-6, slots=("k", "v"))
     weights = T["rw_weights"].double()
     src = [doc_slots(b) for b in range(2)]
     for t in range(4):

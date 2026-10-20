@@ -1,7 +1,8 @@
 """``Checkpoint(job_key, fields)``: crash-resume state of one resumable unit (moments pass, select_k, NRMSE, stage 2,
 attn_calib, control), as tensors + JSON state in alternating A / B slots.
 
-Layout (SCHEMAS.md "Checkpoint A/B slots"): ``resume/<job_key>/<name>/{A,B}/`` on hot, each slot holding
+Layout (SCHEMAS.md "Checkpoint A/B slots"): ``resume/<owner_key>/<job_key>/<name>/{A,B}/`` on hot
+(``kvt.paths.resume_rel``; ``owner_key`` = the stats / run / control key the state belongs to), each slot holding
 ``tensors.safetensors``, ``state.json`` and ``SLOT.json``. ``SLOT.json`` = ``{"seq", "job_key", "name", "fields",
 "files": {file: sha256}, "saved"}`` is written LAST, so a slot without it is incomplete.
 
@@ -68,17 +69,21 @@ class _SlotInfo:
 
 
 class Checkpoint:
-    """Resume state of one job (module doc). ``root`` = the job directory; default ``hot(resume_rel(job_key))``."""
+    """Resume state of one job (module doc) under ``root``, the job directory: by default
+    ``hot(resume_rel(owner, job_key))`` (exactly one of ``owner`` / ``root``)."""
 
-    def __init__(self, job_key: str, fields: Mapping[str, object], *, root: Path | None = None) -> None:
+    def __init__(self, job_key: str, fields: Mapping[str, object], *, owner: str | None = None,
+                 root: Path | None = None) -> None:
         if not job_key or "/" in job_key:
             raise ValueError(f"bad job_key {job_key!r}")
+        if (owner is None) == (root is None):
+            raise ValueError("Checkpoint needs exactly one of owner= (the owning artifact key) or root=")
         self.job_key = job_key
         self.fields = _normalise(fields)
         if root is None:
             from kvt import paths
 
-            root = paths.hot(paths.resume_rel(job_key))
+            root = paths.hot(paths.resume_rel(owner, job_key))   # type: ignore[arg-type]
         self.root = Path(root)
         self._current: dict[str, tuple[str, int]] = {}  # name -> (slot, seq) last saved / loaded by this object
 

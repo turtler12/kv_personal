@@ -1,0 +1,10 @@
+# KVLingo task template (1013 task rcs, e.g. rc-743302a6dd78 bamboo): nu 2, 160 steps on the receiver's traces;
+# selection through the bf16 eval bridge (old task_stage2.py:196-214). Filled per bench from _tasks.toml.
+extends = ["kvlingo", "_task"]
+[stage1]
+nu = 2
+[stage2.optim]
+steps = 160
+warmup_steps = 8                # old max(1, int(0.05 * 160))
+[stage2.heldout]
+path = "eval_dtype"

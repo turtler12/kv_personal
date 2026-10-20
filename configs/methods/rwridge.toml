@@ -1,35 +1,15 @@
-# Retrieval-weighted ridge generic recipe (archived method; no legacy run config exists: it was run only through the
-# old `kvt learn --map-method rwridge` CLI). Shared fields = the ridge preset (legacy rc-9e9550b4a812 =
-# ~/kvt_ref/sweeps/1013_generic_ridge.json, "rc" below) on the canonical generic-mix-v1 stage-1 docs of the 1017 rc;
-# weighting knobs = the old kvt/rwridge.py RWRidgeConfig defaults (DEFAULT_RW_CONFIG, rwridge.py:40-53), the only values
-# rwridge ever ran with (query_block 256 is SpeedConfig.rw_query_block: exact, not hashed).
-# Value sources: "rc" = the legacy run config named above (field path in its JSON); "rc-default" = a field absent
-# from that JSON, i.e. at its old kvt/runconfig.py dataclass default (hashed only when set, _HASH_IF_SET); "old-code" =
-# a knob that was hard-coded or a DistillConfig default in the old code (file:line in ~/kvt_ref/kvt); "new" = a field
-# with no legacy counterpart (its value reproduces the old behaviour). Every value is written out; nothing is derived.
-seed = 0                        # rc seed ABSENT (legacy unseeded, seed None); new runs are seeded: 0 (closed form)
-stage2 = "none"                 # closed form (old RunConfig refuses a learned stage for rwridge)
+# Retrieval-weighted ridge (archived method; old rwridge.RWRidgeConfig defaults), on the generic doc set.
+extends = "_generic-docs"
+stage2 = "none"
 [stage1]
-kind = "rwridge"                # old map_method "rwridge"
-lam = 0.01                      # rc ridge_lambda
-score_lam = 1e-06               # old-code layer-scoring probe lambda (learn.py:34 _LAYER_SCORING_REGULARIZATION)
-score_slots = ["k", "v"]        # old-code layer score = (key R^2 + value R^2) / 2 (layer_selection.py)
-k_candidates = [1, 2, 4]        # rc k_candidates
-gamma = 0.5                     # old-code RWRidgeConfig.gamma (rwridge.py:41)
-clip_min = 0.1                  # old-code RWRidgeConfig.clip_min (rwridge.py:42)
-clip_max = 10.0                 # old-code RWRidgeConfig.clip_max (rwridge.py:43)
-min_gap = 1024                  # old-code RWRidgeConfig.min_gap (rwridge.py:44)
-query_every = 64                # old-code RWRidgeConfig.query_every (rwridge.py:45)
-sinks = 4                       # old-code RWRidgeConfig.sinks (rwridge.py:46)
-solve_dtype = "float32"         # old-code fit_rwridge_map(solve_dtype="float32") (learn.py:321)
-[stage1.docs]
-source = "pool"                 # swapped: the old run used FineWeb (see header)
-name = "generic-mix-v1"
-families = {}                   # new: no family quotas = key order over the whole pool (generic-mix-v1 recipe)
-n_train = 200                   # 1017 rc base.n_train
-n_select = 32                   # 1017 rc base.n_select
-context_len = 32768             # 1017 rc base.context_len (Qwen; GLM / Mistral pairs override, see configs/pairs)
-stride = 16                     # 1017 rc base.stride
-select_stride = 1               # old-code held-out NRMSE pass at stride 1 (learn.py:278)
-scan_limit = 160000             # 1017 rc base.scan_limit
-token_cap = 0                   # 1017 rc-default base.token_cap 0 (pool docs are truncated, not capped)
+kind = "rwridge"
+lam = 0.01
+score_lam = 1e-06
+score_slots = ["k", "v"]
+k_candidates = [1, 2, 4]
+gamma = 0.5
+clip_min = 0.1
+clip_max = 10.0
+min_gap = 1024
+query_every = 64
+sinks = 4

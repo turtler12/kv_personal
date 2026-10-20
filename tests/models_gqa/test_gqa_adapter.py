@@ -188,6 +188,51 @@ def test_decode_state_capacity_and_refusals(tiny) -> None:  # noqa: ANN001
     assert ds.lengths().tolist() == [0, 0]
 
 
+def test_slots_strip_in_fp32_and_shifted_caches(tiny) -> None:  # noqa: ANN001
+    """B1: bf16 slots == the float32 strip rounded once. B2: a cache built at shifted positions is marked (to_slots
+    needs positions, the decode state refuses it). R3: load stored the self-check."""
+    fx = tiny("qwen3")
+    a = GqaAdapter.load(fx.spec, CPU)
+    assert a.dtype == torch.bfloat16 and set(a.rope_provenance["slots"]) == {"k"}
+    cache = a.prefill(fx.ids(12, 0)[None]).cache
+    k = cache.layers[1].keys
+    want = a.codec.strip(k.float(), torch.arange(12)).to(k.dtype)
+    assert torch.equal(a.to_slots(cache)["k"][1], want.transpose(1, 2).reshape(1, 12, -1))
+    shifted = a.from_slots(a.to_slots(cache), positions=torch.arange(12) + 5, dtype=a.dtype, frozen=False)
+    with pytest.raises(ValueError, match="positions"):
+        a.to_slots(shifted)
+    with pytest.raises(ValueError, match="B2"):
+        a.new_decode_state(1, 20).insert(0, shifted, 12)
+
+
+def test_compile_step_routes_step_through_forward(tiny) -> None:  # noqa: ANN001
+    """compile_step: refused on a non-graphable state; otherwise ``step`` (not ``extend``) calls the given forward.
+    MoE families never graph."""
+    from kvt.models.gqa import FAMILIES
+
+    assert not FAMILIES["ernie4_5_moe"].graphs
+    fx = tiny("qwen3")
+    a = GqaAdapter.load(fx.spec, CPU)
+    ds = a.new_decode_state(2, 20)
+    with pytest.raises(NotImplementedError):
+        ds.compile_step(a.model.forward)
+    calls = []
+    ds.graphable = True     # CPU stand-in for a single-GPU dense state
+
+    def forward(**kw):  # noqa: ANN003, ANN202
+        calls.append(1)
+        return a.model.forward(**kw)
+
+    ds.compile_step(forward)
+    ref = a.new_decode_state(2, 20)
+    for state in (ds, ref):
+        state.insert(0, a.prefill(fx.ids(6, 1)[None]).cache, 6)
+        state.extend(0, fx.ids(2, 2))
+    assert not calls
+    ids, active = torch.tensor([5, 0]), torch.tensor([True, False])
+    assert torch.equal(ds.step(ids, active)[0], ref.step(ids, active)[0]) and calls == [1]
+
+
 def test_mistral_tokenizer_prepends_bos_only_on_request() -> None:
     a = GqaAdapter.load(ministral3_spec(GOLDEN / "ministral3"), CPU)
     bos = a.tok.bos_token_id

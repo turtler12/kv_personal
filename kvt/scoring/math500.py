@@ -7,9 +7,9 @@ Kinds: ``looped`` / ``out_of_budget`` (fail, not verified), ``no_answer`` (an un
 reference box: task items whose gold solution has none), ``ok`` (verified; ``verify_err`` recorded). The reference of
 an eval item is its answer; of a task-split item the last box of its gold solution (old ``answer_key``).
 
-Documented constants (DECISIONS #33 (d)): :data:`WORKERS` = 48 parallel math_verify processes (old
-``gen_math500``); the per-answer 60 s verify timeout lives in the byte-pinned worker (inside the harness lock). The
-worker count is recorded on every score row (``detail.workers``): under heavy load a timeout scores as wrong.
+Settings (``[scorers.math500]``, recorded in the score header): ``workers`` parallel math_verify processes (old
+``gen_math500`` 48; under heavy load a timeout scores as wrong), ``timeout_s`` = the per-answer verify timeout
+(byte-pinned in the worker, inside the harness lock; checked equal).
 """
 
 from __future__ import annotations
@@ -24,11 +24,10 @@ from pathlib import Path
 from kvt.evals.base import BenchItem, ResultRow, ScoreRow
 from kvt.scoring.base import SCORERS, register_scorer, score_file_name
 from kvt.scoring.common import Reply, gen_outcome, score_row
-from kvt.scoring.harness import lock, python_of
+from kvt.scoring.harness import check_pinned, lock, python_of
 
 NAME = "math500"
 VERSION = SCORERS[NAME].version
-WORKERS = 48
 WORKER = Path(__file__).resolve().parent / "workers" / "math_verify_worker.py"
 TASK_SPLITS = ("task_train", "task_val")
 
@@ -68,7 +67,7 @@ def answer_key(item: BenchItem) -> str | None:
     return last_boxed(item.gold) if item.meta.get("split") in TASK_SPLITS else item.gold
 
 
-def verify_pairs(pairs: Sequence[tuple[str, str]], python: Path, *, workers: int = WORKERS) -> list[dict[str, object]]:
+def verify_pairs(pairs: Sequence[tuple[str, str]], python: Path, *, workers: int) -> list[dict[str, object]]:
     """[(gold, pred)] -> [{"ok", "err"}] through the math_verify worker in ``python``'s environment."""
     if not pairs:
         return []
@@ -85,11 +84,11 @@ def verify_pairs(pairs: Sequence[tuple[str, str]], python: Path, *, workers: int
 
 @register_scorer(NAME)
 def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
-          workers: int | None = None) -> Iterator[ScoreRow]:
+          workers: int, timeout_s: int) -> Iterator[ScoreRow]:
     lk = harness_lock(harness)
     assert harness is not None
+    check_pinned(WORKER, "OUTER_TIMEOUT_S", timeout_s)
     name = score_file_name(NAME)
-    n_workers = workers or WORKERS
     todo: list[tuple[ResultRow, str, str]] = []
     for r in rows:
         key = answer_key(items[r.id])
@@ -98,7 +97,7 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
         if kind is None and text is None:
             kind = "no_answer"
         pred = last_boxed(text) if text is not None else None
-        base = {"key": key, "pred": pred, "workers": n_workers}
+        base = {"key": key, "pred": pred}
         if kind is not None:
             yield score_row(r, name, correct=False, score=0.0, harness_lock=lk, detail={**base, "kind": kind})
         elif pred is None or key is None:
@@ -106,9 +105,8 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
                             detail={**base, "kind": "no_boxed" if pred is None else "no_key"})
         else:
             todo.append((r, key, pred))
-    res = verify_pairs([(k, p) for _, k, p in todo], python_of(harness), workers=n_workers)
+    res = verify_pairs([(k, p) for _, k, p in todo], python_of(harness), workers=workers)
     for (r, key, pred), v in zip(todo, res, strict=True):
         ok = bool(v["ok"])
         yield score_row(r, name, correct=ok, score=float(ok), harness_lock=lk,
-                        detail={"key": key, "pred": pred, "workers": n_workers, "kind": "ok",
-                                "verify_err": v["err"]})
+                        detail={"key": key, "pred": pred, "kind": "ok", "verify_err": v["err"]})

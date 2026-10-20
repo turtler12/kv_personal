@@ -63,7 +63,7 @@ def test_differing_hot_file_is_displaced_not_deleted(roots: tuple[Path, Path]) -
     (hot / "maps/p/k/record.json").write_bytes(b"local edit")
     assert sync.restore_report(["maps"]).copied == ["maps/p/k/record.json"]
     assert (hot / "maps/p/k/record.json").read_bytes() == b"durable"
-    kept = list((hot / "_hot" / sync.DISPLACED_DIR).rglob("record.json.*"))
+    kept = list(paths.restore_displaced_dir().rglob("record.json.*"))
     assert len(kept) == 1 and kept[0].read_bytes() == b"local edit"
 
 
@@ -104,3 +104,41 @@ def test_never_durable_to_durable(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     (tmp_path / "vol" / "hot").mkdir(parents=True)
     with pytest.raises(ValueError, match="durable -> hot only"):
         sync.restore(["maps"])
+
+
+def test_restore_pipeline_scope(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    """runs/<p>/ + every node's inputs and outputs, then resume state only of the nodes not done after that."""
+    from kvt.pipeline.base import Resources, StepKey
+    from kvt.pipeline.dag import Dag, Node, StepSpec
+    from kvt.pipeline.runner import restore_pipeline
+
+    hot, dur = roots
+    monkeypatch.setattr(sync, "probe", lambda: None)
+
+    class Body:
+        def __init__(self, out: str, resume: str) -> None:
+            self.out, self.resume = out, resume
+
+        def outputs(self) -> tuple[str, ...]:
+            return (self.out,)
+
+        def inputs(self) -> tuple[str, ...]:
+            return ()
+
+        def resume_rels(self) -> tuple[str, ...]:
+            return (self.resume,)
+
+        def done(self) -> bool:
+            return (hot / self.out).exists()
+
+    for rel in ("runs/p/plan.json", "maps/p/a/record.json", "resume/a/j/stage2/A/SLOT.json",
+                "resume/b/j/stage2/A/SLOT.json", "other/x"):
+        durable(dur, rel, b"x")
+    nodes = {}
+    for name in ("a", "b"):
+        k = StepKey("fit", f"p/{name}")
+        nodes[k] = Node(key=k, deps=(), phase=None, res=Resources(0, 1, 1.0), label=name,
+                        spec=StepSpec(kind="fit", phase=None, out=name, extent={}, args={}),
+                        _body=Body(f"maps/p/{name}/record.json", f"resume/{name}"))   # type: ignore[arg-type]
+    rep = restore_pipeline(Dag(steps=nodes, pipeline="p"))
+    assert sorted(rep.copied) == ["maps/p/a/record.json", "resume/b/j/stage2/A/SLOT.json", "runs/p/plan.json"]

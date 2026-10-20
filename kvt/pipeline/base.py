@@ -1,8 +1,7 @@
-"""Pipeline types: step keys, resources and the ``Step`` protocol the DAG, scheduler and runner work on.
-Owner: phase 1 (types); ``kvt/pipeline/{dag,scheduler,ledger,runner}.py`` (agent J), ``kvt/pipeline/steps.py``
-(phase 3).
+"""Pipeline types: step keys, resources and the ``Step`` protocol the DAG (``dag.py``), scheduler and runner work on.
 
-Each step runs as ``python -m kvt step <step_key>`` with ``CUDA_VISIBLE_DEVICES`` set to its contiguous GPU set.
+Each step runs as ``python -m kvt step <step_key> --pipeline P`` with ``CUDA_VISIBLE_DEVICES`` set to its contiguous
+GPU set.
 ``done()`` is a pure predicate on durable outputs (a map record exists, a RowLog has n rows, scores cover all rows);
 the ledger is advisory.
 """
@@ -18,20 +17,18 @@ if TYPE_CHECKING:
     from kvt.config.schema import SpeedConfig
 
 StepKind: TypeAlias = str
-"""A step kind: a key of the step registry (``kvt/pipeline/steps.py`` ``STEP_KINDS``): ``weights``, ``scorer_env``,
-``answers``, ``traces``, ``stats``, ``fit``, ``native``, ``eval``, ``control``, ``score``, ``plot``, ``parity``.
-Kind names contain no ``-``. ``weights`` = one node per model that fetches its checkpoint (an ``io_heavy`` token);
-every step that loads the model depends on it."""
+"""A step kind: a key of ``kvt.pipeline.steps.STEP_KINDS`` (= ``kvt.config.keys.STEP_EXTENTS``). Kind names contain
+no ``-``. ``weights`` = one node per model that fetches its checkpoint (an ``io_heavy`` token); every step that loads
+the model locally depends on it."""
 Phase = Literal["screen", "full"]
 
 
 @dataclass(frozen=True, order=True)
 class StepKey:
-    """``<kind>-<name>``: the step's kind and its id within the kind. ``name`` is a LOGICAL id computed from configs
-    only (``kvt/pipeline/dag.py``; ext critic A1 #13), so the plan is stable across a fit finishing (content keys such
-    as a map digest are resolved by the step body, :meth:`Step.result_key`). Steps with the same name collapse into
-    one DAG node (natives shared by pairs, stats shared by nu variants). A name may contain ``-`` and ``/``; code that
-    uses ``str(key)`` as a file name must escape ``/``."""
+    """``<kind>-<name>``: the step's kind and its LOGICAL id within the kind, ``/``-joined config names (e.g.
+    ``fit-<pair>/<map>``; ``kvt/pipeline/dag.py``), so the plan is stable across a fit finishing (content keys such as
+    a map digest are resolved by the step body, :meth:`Step.result_key`). Steps with the same name are one DAG node
+    (natives shared by pairs, stats shared by nu variants). ``<kind>/<name>`` (``keys.step_id``) is its log dir."""
 
     kind: StepKind
     name: str

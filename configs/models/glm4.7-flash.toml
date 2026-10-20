@@ -3,6 +3,7 @@
 # Chat = its OWN template (native arms); mapped arms prefill in the receiver's format. The rope_k slot is GLM's
 # interleaved RoPE written de-interleaved, stripped exactly by the half-split rotation (glm5_map.py:5-9).
 # Thinking always on (1018 user decision); raw sequences open with [gMASK]<sop>.
+label = "GLM-4.7-Flash"
 hf_id = "zai-org/GLM-4.7-Flash"
 revision = "7dd20894a642a0aa287e9827cb1a1f7f91386b67"
 adapter = "mla_dsa"

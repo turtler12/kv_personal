@@ -1,0 +1,21 @@
+# The task-recipe pieces filled from methods/_tasks.toml: stage-1 docs = the bench's task-train documents (natural
+# length, token cap), stage-2 data = the receiver's traces of the bench, loss over the first trace_tokens (1013 task
+# rcs). An extends base of the *-task templates.
+[stage1.docs]
+source = "task"
+name = "{bench}"
+n_train = "{docs_train}"
+n_select = "{docs_select}"
+stride = 1
+scan_limit = 0
+token_cap = 6553600
+[stage2.data]
+kind = "traces"
+task = "{bench}"
+traces_eval = "{task}_traces"
+n_train = "{items_train}"
+n_heldout = "{items_heldout}"
+context_len = 32768
+trace_tokens = "{trace_tokens}"
+[stage2.cont]
+length = "{trace_tokens}"

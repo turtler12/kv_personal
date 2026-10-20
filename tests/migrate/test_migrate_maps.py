@@ -93,13 +93,22 @@ def test_glm5_map() -> None:
     assert M.verify_apply(leg, sm).ok
 
 
-def test_save_load_and_record(tmp_path) -> None:  # noqa: ANN001
+def test_save_load_record_and_legacy_md(tmp_path) -> None:  # noqa: ANN001
+    from kvt.config.load import load_pair
+
     leg, sm = _convert("rwlike")
     assert M.verify_apply(leg, sm).ok
-    sm.save(tmp_path / "map.safetensors")
+    entry = load_pair("qwen3-1.7b__qwen3-8b").maps["sup1k"]
+    rec = M.map_record(legacy_run_key="rc-8660e1807241", slotmap=sm, pair="qwen3-1.7b__qwen3-8b", map_name="sup1k",
+                       entry=entry, answers_key="a" * 16, legacy=leg, legacy_path="mappers/x.safetensors",
+                       selection=None, notes=["trained without <s>"])
+    M.write_map(tmp_path, sm, rec)
     back = SlotMap.load(tmp_path / "map.safetensors")
-    assert back.digest() == sm.digest()
+    assert back.digest() == sm.digest() == rec["digest"]
+    assert rec["source"] == SRC_ID and rec["migrated_from"]["legacy_digest"] == leg.digest()
     assert M.legacy_summary(leg)["metadata"]["gpu"] == "NVIDIA H200"
+    md = (tmp_path / "LEGACY.md").read_text()
+    assert "rc-8660e1807241" in md and "- trained without <s>" in md and "aaaaaaaaaaaaaaaa" in md
 
 
 def test_geometry_mismatch_refused() -> None:

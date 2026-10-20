@@ -12,6 +12,12 @@ those names (:data:`FORBIDDEN_FIELDS`), so a provenance mapping passed by mistak
 Step digests (:func:`step_key`) are DAG-node ids, not artifact keys: their extent is a fixed per-kind field set and may
 name the shard.
 
+Globals (SPEC section 2): every artifact key hashes exactly the ``configs/globals.toml`` sections its artifact reads
+(``GlobalsConfig.part``): answers ``sampling`` + ``reask``; stats ``docs``; maps ``docs`` + ``fit`` (+ ``stage2``
+with a stage 2, + ``traces`` on trace data); results ``items`` + ``evals`` (+ ``sampling`` + ``loop`` when the eval
+generates, + ``benches.<bench>`` when the bench has limits); controls ``stage2`` + ``traces`` (+ ``sft``). A change to
+a section re-keys exactly the artifacts that read it.
+
 Key stability (DECISIONS #18): configs are tagged unions without filler fields and loss terms are a map (absent =
 off), so an additive variant (a new adapter, stopping rule, loss term or data kind) leaves every existing payload,
 and so every existing key, unchanged.
@@ -26,7 +32,7 @@ from dataclasses import fields, is_dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from kvt.config.schema import ControlConfig, EvalSpec, MethodConfig, ModelSpec, Sampling
+    from kvt.config.schema import ControlConfig, EvalSpec, GlobalsConfig, MethodConfig, ModelSpec
     from kvt.evals.base import ArmId, ItemSet
     from kvt.stats.base import FeatureGroup
 
@@ -110,55 +116,66 @@ def _schemes(slot_schemes: Mapping[str, str]) -> dict[str, str]:
 
 
 # ------------------------------------------------------------------------------------------------- artifact keys
-def answers_key(*, receiver: ModelSpec, prompt_sha: str, cap: int, sampling: Mapping[str, Sampling],
-                thinking_rule: str, stop_ids: tuple[int, ...], seed_rule: Mapping[str, object], index_rule: str,
-                backend: Mapping[str, object]) -> str:
+def answers_key(*, receiver: ModelSpec, prompt_sha: str, cap: int, thinking_rule: str, stop_ids: tuple[int, ...],
+                seed_rule: Mapping[str, object], index_rule: str, backend: Mapping[str, object],
+                rules: GlobalsConfig) -> str:
     """Key of an answer set (``policy/<receiver>/<answers_key>``). ``prompt_sha`` = the prompt set's CONTENT sha
     (``h16([[id, assembled_text, thinking], ...])``; the set's name is not hashed, so a renamed TOML keeps the key);
-    ``sampling`` keyed ``think`` / ``nothink``; ``stop_ids`` hashed sorted (a set); ``index_rule`` = the row -> seed
-    index rule (it decides every row's sample stream); ``backend`` = ``BackendId.identity()`` (the legacy
-    multi-provider identity for migrated sets). Row count, index map entries, notes and provenance are NOT hashed, so
+    ``stop_ids`` hashed sorted (a set); ``index_rule`` = the row -> seed index rule (it decides every row's sample
+    stream); ``backend`` = ``BackendId.identity()`` (the legacy multi-provider identity for migrated sets); globals
+    ``sampling`` (per thinking flag) + ``reask``. Row count, index map entries, notes and provenance are NOT hashed, so
     extending a set keeps its key."""
-    if not sampling or not set(sampling) <= {"think", "nothink"}:
-        raise KeyPayloadError(f"sampling keys must be think / nothink, got {sorted(sampling)}")
     if thinking_rule not in THINKING_RULES:
         raise KeyPayloadError(f"thinking_rule must be one of {sorted(THINKING_RULES)}, got {thinking_rule!r}")
     if cap < 1:
         raise KeyPayloadError(f"cap must be >= 1, got {cap}")
     if not index_rule:
         raise KeyPayloadError("index_rule must name the row -> seed index rule")
-    return _key({"format": "kvt-answers-v1", "receiver": receiver.identity(), "prompt_sha": prompt_sha, "cap": cap,
-                 "sampling": dict(sampling), "thinking_rule": thinking_rule, "stop_ids": sorted(set(stop_ids)),
-                 "seed_rule": seed_rule, "index_rule": index_rule, "backend": backend})
+    return _key({"format": "kvt-answers-v2", "receiver": receiver.identity(), "prompt_sha": prompt_sha, "cap": cap,
+                 "thinking_rule": thinking_rule, "stop_ids": sorted(set(stop_ids)), "seed_rule": seed_rule,
+                 "index_rule": index_rule, "backend": backend, "globals": rules.part("sampling", "reask")})
 
 
 def stats_key(*, source: ModelSpec, receiver: ModelSpec, docs_sha: str, stride: int, context_len: int,
-              groups: tuple[FeatureGroup, ...], target_cov: bool, scheme: str, slot_schemes: Mapping[str, str]) -> str:
+              groups: tuple[FeatureGroup, ...], target_cov: bool, scheme: str, slot_schemes: Mapping[str, str],
+              rules: GlobalsConfig) -> str:
     """Key of stage-1 moments (``stats/<pair>/<stats_key>``): what the moments are a function of. ``docs_sha`` = the
     token sha of the selected docs (so selection spellings with identical docs, e.g. ``scan_limit`` or an empty vs an
     all-family quota, share the moments), the capture ``stride`` and ``context_len``, the feature groups, target
-    covariances, the moments scheme and both adapters' slot schemes. nu-free: the nu variants of a recipe share it."""
+    covariances, the moments scheme, both adapters' slot schemes and globals ``docs``. nu-free: the nu variants of a
+    recipe share it."""
     if stride < 1 or context_len < 1:
         raise KeyPayloadError(f"stride and context_len must be >= 1, got {stride}, {context_len}")
-    return _key({"format": "kvt-stats-v2", "source": source.identity(), "receiver": receiver.identity(),
+    return _key({"format": "kvt-stats-v3", "source": source.identity(), "receiver": receiver.identity(),
                  "docs_sha": docs_sha, "stride": stride, "context_len": context_len, "groups": list(groups),
-                 "target_cov": target_cov, "scheme": scheme, "slot_schemes": _schemes(slot_schemes)})
+                 "target_cov": target_cov, "scheme": scheme, "slot_schemes": _schemes(slot_schemes),
+                 "globals": rules.part("docs")})
+
+
+def run_globals(method: MethodConfig) -> tuple[str, ...]:
+    """The globals sections a map reads: ``docs`` + ``fit``; + ``stage2`` with a stage 2; + ``traces`` on trace data."""
+    st2 = method.stage2
+    if st2 is None:
+        return ("docs", "fit")
+    return ("docs", "fit", "stage2", "traces") if st2.data.kind == "traces" else ("docs", "fit", "stage2")
 
 
 def run_key(*, method: MethodConfig, source: ModelSpec, receiver: ModelSpec, docs_sha: str,
-            stage2_inputs: Mapping[str, str | None] | None, slot_schemes: Mapping[str, str]) -> str:
+            stage2_inputs: Mapping[str, str | None] | None, slot_schemes: Mapping[str, str],
+            rules: GlobalsConfig) -> str:
     """Key of a fitted map (``maps/<pair>/<run_key>``): every method field + seed, both identities, both training
     identities, both adapters' slot schemes, the stage-1 doc-set sha and ``stage2_inputs`` = the stage-2 data kind's
     ``inputs_key`` mapping (``kvt/data/kinds.py``): selfstudy ``{"answers": answers_key | None (student
     continuations), "prompts": prompt_sha}``; traces ``{"train": result_key, "val": result_key}``; corpus
-    ``{"docs": doc-set sha}``; None without stage 2."""
+    ``{"docs": doc-set sha}``; None without stage 2; the globals sections of :func:`run_globals`."""
     if (method.stage2 is None) != (stage2_inputs is None):
         raise KeyPayloadError("stage2_inputs is set iff the method has a stage 2")
-    return _key({"format": "kvt-run-v2", "method": method, "source": source.identity(),
+    return _key({"format": "kvt-run-v3", "method": method, "source": source.identity(),
                  "receiver": receiver.identity(),
                  "train": {"source": source.train_identity(), "receiver": receiver.train_identity()},
                  "slot_schemes": _schemes(slot_schemes), "docs_sha": docs_sha,
-                 "stage2_inputs": None if stage2_inputs is None else dict(stage2_inputs)})
+                 "stage2_inputs": None if stage2_inputs is None else dict(stage2_inputs),
+                 "globals": rules.part(*run_globals(method))})
 
 
 def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]:
@@ -177,27 +194,39 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
     return {"kind": "control", "model": ident(arm.model), "ckpt": arm.ckpt_digest}
 
 
-def result_key(*, spec: EvalSpec, bench_version: str, items: ItemSet, arm: Mapping[str, object]) -> str:
+def result_globals(spec: EvalSpec) -> tuple[str, ...]:
+    """The globals sections an eval reads: ``items`` + ``evals``; + ``sampling`` + ``loop`` when it generates; +
+    ``benches.<bench>`` (contributes only when the bench has limits)."""
+    gen = ("sampling", "loop") if spec.generates else ()
+    return ("items", "evals", *gen, f"benches.{spec.bench}")
+
+
+def result_key(*, spec: EvalSpec, bench_version: str, items: ItemSet, arm: Mapping[str, object],
+               rules: GlobalsConfig) -> str:
     """Key of a result RowLog (``results/<eval>/<arm_seg>/<result_key>.jsonl``): eval id, bench + version, item set,
-    the hashed protocol (``EvalSpec.protocol()``: templates, sampler and loop detector included) and
-    :func:`arm_fields`. n / screen / shards / GPU never enter."""
+    the hashed protocol (``EvalSpec.protocol()``: templates included), the globals of :func:`result_globals` and
+    :func:`arm_fields`. n / screen / fill order / shards / GPU never enter."""
     if items not in ITEM_SETS:
         raise KeyPayloadError(f"items must be one of {sorted(ITEM_SETS)}, got {items!r}")
     if items != "eval" and not spec.task_splits:
         raise KeyPayloadError(f"{spec.id}: items {items!r} needs an eval with task splits")
     if spec.mode == "traces" and items == "eval":
         raise KeyPayloadError(f"{spec.id}: traces protocol runs on task_train / task_val items")
-    return _key({"format": "kvt-result-v1", "eval": spec.id, "bench": spec.bench, "bench_version": bench_version,
-                 "items": items, "protocol": spec.protocol(), "arm": arm})
+    return _key({"format": "kvt-result-v2", "eval": spec.id, "bench": spec.bench, "bench_version": bench_version,
+                 "items": items, "protocol": spec.protocol(), "arm": arm,
+                 "globals": rules.part(*result_globals(spec))})
 
 
-def control_key(*, control: ControlConfig, model: ModelSpec, receiver: ModelSpec, data_key: str) -> str:
+def control_key(*, control: ControlConfig, model: ModelSpec, receiver: ModelSpec, data_key: str,
+                rules: GlobalsConfig) -> str:
     """Key of a control checkpoint (``controls/<pair>/<control_key>``): the control config, the trained source's
     identity + training identity, the receiver (teacher / traces) identity and the data key (= the control's
     ``Stage2Data.inputs_key``: canonical {"train", "val"} result keys of the target rows it reads (lora_kl traces; sft
-    ``traces`` / ``eval_rows`` targets), or the gold-target sha)."""
-    return _key({"format": "kvt-control-v1", "control": control, "model": model.identity(),
-                 "receiver": receiver.identity(), "train": {"model": model.train_identity()}, "data_key": data_key})
+    ``traces`` / ``eval_rows`` targets), or the gold-target sha); globals ``stage2`` + ``traces`` (+ ``sft``)."""
+    sections = ("stage2", "traces", "sft") if control.kind == "sft" else ("stage2", "traces")
+    return _key({"format": "kvt-control-v2", "control": control, "model": model.identity(),
+                 "receiver": receiver.identity(), "train": {"model": model.train_identity()}, "data_key": data_key,
+                 "globals": rules.part(*sections)})
 
 
 def score_name(scorer: str, version: str) -> str:
@@ -209,11 +238,13 @@ def score_name(scorer: str, version: str) -> str:
 
 
 def teacher_key(*, receiver: ModelSpec, example_id: str, tokens_sha: str, teacher_topk: int | None,
-                loss_rows: tuple[int, ...] | tuple[bool, ...]) -> str:
+                loss_rows: tuple[bool, ...]) -> str:
     """Key of a teacher output (the in-run memo and the persisted held-out teachers,
     ``_hot/teacher/<receiver>/<teacher_key>.safetensors``): the receiver identity, the example, its tokens, the top-K
-    setting and the supervised rows (``Example.loss_rows`` as given), so an ``answer`` run never reads the stored
-    teacher of a ``both`` run over the same tokens."""
+    setting and the supervised rows (``Example.mask``: one bool per continuation row), so an ``answer`` run never reads
+    the stored teacher of a ``both`` run over the same tokens."""
+    if not loss_rows or not all(isinstance(b, bool) for b in loss_rows):
+        raise KeyPayloadError("loss_rows must be the per-row bool mask (Example.mask)")
     return _key({"receiver": receiver.identity(), "example": example_id, "tokens": tokens_sha,
                  "teacher_topk": teacher_topk, "rows": h16(list(loss_rows))})
 

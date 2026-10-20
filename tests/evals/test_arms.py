@@ -1,12 +1,12 @@
-"""Arm resolution on the real pair configs: grammar, globs, the own-task rule (DECISIONS #21), qonly only on context
-splits, missing artifacts, local-only choice evals, and the keyed ArmId fields."""
+"""Arm resolution on the real pair configs: grammar, globs, the entries' eval scopes (own task, DECISIONS #21), qonly
+only on context splits, missing artifacts, local-only choice evals, legacy natives and the keyed ArmId fields."""
 
 from __future__ import annotations
 
 import pytest
 
 from kvt.config.load import load_endpoints, load_evals, load_pair
-from kvt.evals.arms import ArtifactRef, control_scope, map_scope, resolve_arms
+from kvt.evals.arms import ArtifactRef, resolve_arms
 
 
 @pytest.fixture(scope="module")
@@ -58,12 +58,10 @@ def test_arm_fields(cfg):
 
 
 def test_scopes(cfg):
-    evals, _, pair = cfg
-    assert map_scope(pair.maps["sup1k"].method, evals) is None
-    s = map_scope(pair.maps["ridge_task_deveval"].method, evals)                     # stage-1-only task map
-    assert (s.bench, s.thinking) == ("deveval", False)
-    s = control_scope(pair.controls["ft_distill_zebralogic"], evals)
-    assert (s.bench, s.thinking) == ("zebralogic", True)
+    assert "map:task_deveval" in labels(arms(cfg, "deveval"))                # deveval traces: thinking off
+    assert "map:task_deveval" not in labels(arms(cfg, "deveval_think"))
+    assert "control:ft_distill_zebralogic" in labels(arms(cfg, "zebralogic"))
+    assert not any("zebralogic" in a for a in labels(arms(cfg, "quality_think")))
 
 
 def test_missing_artifacts_and_errors(cfg):
@@ -76,4 +74,4 @@ def test_missing_artifacts_and_errors(cfg):
     with pytest.raises(ValueError, match="choice evals run locally"):
         arms(cfg, "quality_off", pair=glm, maps={"sup1k": ArtifactRef("k" * 16, "d" * 16)}, controls={})
     got = arms(cfg, "quality_think", pair=glm, maps={"sup1k": ArtifactRef("k" * 16, "d" * 16)}, controls={})
-    assert [a.backend.kind for a in got] == ["openrouter", "hf", "openrouter"]
+    assert [a.backend.kind for a in got] == ["openrouter", "hf", "legacy"]           # the migrated GLM-5.3 natives

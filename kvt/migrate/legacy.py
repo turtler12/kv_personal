@@ -33,7 +33,7 @@ import json
 import logging
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -47,7 +47,6 @@ log = logging.getLogger(__name__)
 TRANSFER_FORMAT = "real-kv-transfer-map-v1"
 GLM5_FORMAT = "glm5-mla-v1"
 REASON_PASS_KEYS = frozenset({"max_new", "retry_of_max_new", "context_cap", "batch"})
-NATIVE_ARMS = {"B": "full", "A": "full", "Bq": "qonly", "Aq": "qonly"}
 
 
 class LegacyFormatError(ValueError):
@@ -235,11 +234,6 @@ def policy_store_key(decode: str, prefixes: Sequence[Sequence[int]], cont_len: i
               "seed": seed, "stop": sorted({int(t) for t in stop_ids}),
               "item_keys": hashlib.sha256(json.dumps(list(item_keys)).encode()).hexdigest()}
     return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:16]
-
-
-def policy_store_name(decode: str, n_rows: int, cont_len: int, key: str) -> str:
-    """``<decode>-c<cont_len>-stop-n<rows>-<key>.json``."""
-    return f"{decode}-c{cont_len}-stop-n{n_rows}-{key}.json"
 
 
 _STORE_NAME = re.compile(r"^(?P<decode>.+)-c(?P<cap>\d+)-stop-n(?P<n>\d+)-(?P<key>[0-9a-f]{16})\.json$")
@@ -524,15 +518,3 @@ def score_rows(result: Path, rule: ScoreFileRule) -> dict[tuple[str, str], dict[
 def text_sha256(text: str) -> str:
     """The legacy score-row join key (full sha256 hex of the UTF-8 text)."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-@dataclass(frozen=True)
-class LegacyRoots:
-    """The legacy roots of one study, searched in order (the old pods overlaid natives from the main store with the
-    study's own results): reason roots, evaluate-benchmark cache roots, mapper stores, reasoning-mapper roots."""
-
-    reason: tuple[Path, ...] = ()
-    cache: tuple[Path, ...] = ()
-    mappers: tuple[Path, ...] = ()
-    reason_mappers: tuple[Path, ...] = ()
-    extra: Mapping[str, tuple[Path, ...]] = field(default_factory=dict)

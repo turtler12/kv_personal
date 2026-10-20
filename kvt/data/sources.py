@@ -1,36 +1,42 @@
-"""DocSource plug-ins: where stage-1 documents (and corpus-mode stage-2 documents) come from.
+"""DocSource plug-ins (``DOC_SOURCES``, keyed by ``DocSetConfig.source`` / ``CorpusData.source``): where stage-1
+documents and corpus-mode stage-2 documents come from.
 
-* ``pool`` (:class:`PoolSource`): a pinned JSONL pool ``data/<name>/`` (rows ``{"id", "text", "family", "n_tokens"}``)
-  with per-family quotas. The canonical recipe is ``generic-mix-v1`` (families code / dialogue / web / puzzle / chat,
-  48 docs each; with no quotas its key order gives 40 per family in the first 200 docs, by construction of the pool).
+* ``pool`` (:class:`PoolSource`): a pinned JSONL pool ``data/<name>/`` (rows ``{"id", "text", "family", ...}``) with
+  per-family quotas. The canonical recipe is ``generic-mix-v1`` (with no quotas its key order gives 40 per family in
+  the first 200 docs, by construction of the pool).
 * ``hf`` (:class:`HfSource`): ``<dataset>[/<config>]@<revision>:<split>:<text field>[:<id field>]``, the rows of the
-  first ``scan_limit`` streamed records (the one small builder replacing the deleted FineWeb code).
+  first ``scan_limit`` streamed records.
 * ``task`` (:class:`TaskSource`): a bench's task-split documents (``taskdata/<bench>-v1.json`` of the ``eval-raw``
   pin) at natural length under a token cap.
 
 Selection rules (the old ``kvt/calibration.py`` / ``kvt/data.py`` / ``kvt/task_corpus.py`` selection, one rule each):
 
 * **Canonical key order** (pool, hf): each record's text is normalised by ``str.strip()`` (non-string or empty text is
-  skipped) and ranked by ``sha256(namespace \\0 dataset \\0 split \\0 row \\0 id \\0 sha256(text))`` (hex), ``row`` = its
-  0-based position in the record stream. A pool pin records its ``namespace`` / ``dataset_name`` / ``split`` in its
-  MANIFEST (``selection``); an hf source uses ``dataset`` = ``<dataset>[/<config>]``, its split and
-  :data:`HF_NAMESPACE`.
+  skipped) and ranked by ``sha256(namespace \\0 dataset \\0 split \\0 row \\0 id \\0 sha256(text))`` (hex),
+  ``row`` = its 0-based position in the record stream, ``namespace`` = ``GlobalsConfig.docs.namespace``. A pool pin
+  records its ``dataset_name`` / ``split`` (and the namespace it was built for, which must match) in its manifest's
+  ``provenance.selection``; an hf source uses ``<dataset>[/<config>]`` and its split.
 * **Eligibility** = the record's CONTENT reaches ``context_len`` tokens of the model's own tokenizer
-  (``add_special_tokens=False``; DECISIONS #34). Counted lazily in key order through the token-count cache.
-* **Raw sequences**: a selected doc is ``seq_prefix ids + content[:context_len - len(seq_prefix)]`` (``seq_prefix``
-  counts toward ``context_len``; eligibility is on the content alone, so a prefix never changes which docs are used),
-  checked with :func:`kvt.models.base.exactly_one_start`.
+  (``add_special_tokens=False``; DECISIONS #34), counted lazily in key order through the token-count cache.
+* **Raw sequences** (``docs.truncate = "head"``): a selected doc is ``seq_prefix ids + content[:n]`` with ``n =
+  context_len - len(seq_prefix)`` when ``docs.count_prefix`` (else ``context_len``), checked with
+  :func:`kvt.models.base.exactly_one_start`; eligibility is on the content alone, so a prefix never changes which docs
+  are used.
 * **Stage-1 split**: without family quotas, train = the first ``n_train`` eligible docs in key order and select = the
   next ``n_select``. With quotas (``{family: n}``, summing to ``n_train``), only the listed families are eligible;
   train = in key order, a doc is taken while its family's quota is open; select = the first ``n_select`` eligible docs
   AFTER the last train doc in key order.
-* **Corpus split** (stage 2): held-out FIRST (the first ``n_heldout`` eligible docs, so the held-out set does not move
-  as ``n_train`` varies), then train (the next ``n_train``; with quotas, per family as above), skipping ``exclude``.
+* **Corpus split** (stage 2, ``docs.heldout = "first"``): held-out FIRST (the first ``n_heldout`` eligible docs, so
+  the held-out set does not move as ``n_train`` varies), then train (the next ``n_train``; with quotas, per family as
+  above), skipping ``exclude`` (doc ids, ``docs.corpus_identity``).
 * **Task docs**: the split's documents sorted by ``doc_id``; text = the chat head of the decoding model + the stripped
   context + a blank line (exactly the span the source prefills for a task item, the first piece of
   :func:`kvt.models.chat.prompt_ids`), never truncated (a doc over ``context_len`` raises); train docs are taken while
   the running token total stays <= ``token_cap`` (stop at the first that would exceed it); val docs are uncapped;
   ``n_train`` / ``n_select`` must equal those counts (a changed task file is refused, not absorbed).
+
+Pins (SCHEMAS.md section 13) are read by :func:`read_pin`: the manifest names the pin, carries a ``provenance`` block
+(required) and lists each file with size and sha256, both checked.
 """
 
 from __future__ import annotations
@@ -39,6 +45,7 @@ import hashlib
 import json
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from itertools import islice
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 from kvt import paths
@@ -51,13 +58,31 @@ from kvt.store.atomic import read_bytes, read_json, sha256_file
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-    from kvt.config.schema import CorpusData, DocSetConfig
+    from kvt.config.schema import CorpusData, DocRules, DocSetConfig
 
-__all__ = ["DOC_SOURCES", "HF_NAMESPACE", "HfSource", "HfSpec", "PoolSource", "Record", "TaskSource", "doc_source",
-           "pool_records", "rank", "raw_doc", "selection_key"]
+__all__ = ["DOC_SOURCES", "HfSource", "HfSpec", "PoolSource", "Record", "TaskSource", "doc_source", "rank", "read_pin",
+           "selection_key"]
 
-HF_NAMESPACE = "qwen3-kv-transfer-v1"   # the canonical selection namespace of every kept recipe (old calibration.py)
-TASK_VERSION = "v1"                     # taskdata/<bench>-v1.json (the frozen task-split files)
+Picked = list[tuple["Record", list[int]]]
+
+
+# ------------------------------------------------------------------------------------------------- pins
+def read_pin(pin: str, file: str | None = None) -> tuple[dict[str, Any], str, list[dict[str, Any]]]:
+    """(manifest, file sha256, JSONL rows) of ``data/<pin>/`` on hot disk: ``file`` (or the manifest's one ``.jsonl``),
+    size + sha256 checked, the ``provenance`` block required. Lines split on ``b"\\n"`` only (``str.splitlines`` also
+    breaks on U+2028 / U+0085, which JSON leaves unescaped)."""
+    man = read_json(paths.hot(paths.data_manifest_rel(pin)))
+    if not isinstance(man, dict) or man.get("pin") != pin or not isinstance(man.get("provenance"), dict):
+        raise ValueError(f"data/{pin}/MANIFEST.json: not the manifest of pin {pin!r} with a provenance block")
+    files = [f for f in man.get("files", [])
+             if (f.get("path") == file if file else str(f.get("path")).endswith(".jsonl"))]
+    if len(files) != 1:
+        raise ValueError(f"pin {pin!r}: the manifest must list exactly one {file or '.jsonl'} file, got {files}")
+    path = paths.hot(paths.data_rel(pin)) / files[0]["path"]
+    sha = sha256_file(path)
+    if sha != files[0]["sha256"] or path.stat().st_size != int(files[0]["size"]):
+        raise ValueError(f"{path}: sha256 / size do not match the pin manifest")
+    return man, sha, [json.loads(x) for x in bytes(read_bytes(path)).split(b"\n") if x.strip()]
 
 
 # ------------------------------------------------------------------------------------------------- shared rules
@@ -85,13 +110,19 @@ def rank(records: Iterable[Record]) -> list[Record]:
     return sorted(records, key=lambda r: r.key)
 
 
-def raw_doc(content: Sequence[int], prefix: Sequence[int], context_len: int) -> tuple[int, ...]:
-    """``prefix + content[:context_len - len(prefix)]``, checked to open with ``prefix`` exactly once."""
-    if len(prefix) >= context_len:
-        raise ValueError(f"seq_prefix of {len(prefix)} tokens leaves no content in {context_len}")
-    ids = (*prefix, *content[: context_len - len(prefix)])
-    exactly_one_start(ids, prefix)
-    return tuple(int(i) for i in ids)
+def _records(rows: Iterable[Mapping[str, Any]], text_field: str, family_field: str | None,
+             id_of: Callable[[int, Mapping[str, Any]], str], *, namespace: str, dataset_name: str, split: str
+             ) -> list[Record]:
+    out = []
+    for row, rec in enumerate(rows):
+        text = rec.get(text_field)
+        if not isinstance(text, str) or not text.strip():
+            continue
+        rid = id_of(row, rec)
+        out.append(Record(row=row, id=rid, text=text.strip(), family=rec.get(family_field) if family_field else None,
+                          key=selection_key(namespace=namespace, dataset_name=dataset_name, split=split, row=row,
+                                            example_id=rid, text=text.strip())))
+    return out
 
 
 class _Eligible:
@@ -115,157 +146,104 @@ class _Eligible:
             self.cache.flush()
 
 
-def _split_stage1(elig: Iterable[tuple[Record, list[int]]], *, n_train: int, n_select: int,
-                  quotas: Mapping[str, int]) -> tuple[list[tuple[Record, list[int]]], list[tuple[Record, list[int]]]]:
-    """(train, select) per the stage-1 split rule (module docstring)."""
-    train: list[tuple[Record, list[int]]] = []
-    select: list[tuple[Record, list[int]]] = []
-    left = dict(quotas)
-    for rec, ids in elig:
-        if quotas and rec.family not in quotas:
-            continue
-        if len(train) < n_train:
-            if quotas:
-                if left[rec.family] == 0:     # type: ignore[index]
-                    continue
-                left[rec.family] -= 1         # type: ignore[index]
-            train.append((rec, ids))
-        else:
-            select.append((rec, ids))
-        if len(train) == n_train and len(select) == n_select:
-            break                             # never pull (encode) a doc that is not used
-    return train, select
-
-
-def _split_corpus(elig: Iterable[tuple[Record, list[int]]], *, n_train: int, n_heldout: int,
-                  quotas: Mapping[str, int], exclude: frozenset[str]
-                  ) -> tuple[list[tuple[Record, list[int]]], list[tuple[Record, list[int]]]]:
-    """(train, held-out) per the corpus split rule: held-out first, then train."""
-    held: list[tuple[Record, list[int]]] = []
-    train: list[tuple[Record, list[int]]] = []
+def _take(elig: Iterable[tuple[Record, list[int]]], first: int, second: int, quotas: Mapping[str, int], *,
+          quota_first: bool, exclude: frozenset[str] = frozenset()) -> tuple[Picked, Picked]:
+    """The first ``first`` then the next ``second`` eligible docs in key order (listed families only, ``exclude``
+    skipped); family quotas apply to the ``first`` block (stage 1: train) or the ``second`` (corpus: train)."""
+    if any(v < 0 for v in quotas.values()):
+        raise ValueError(f"negative family quota in {dict(quotas)}")
+    a: Picked = []
+    b: Picked = []
     left = dict(quotas)
     for rec, ids in elig:
         if rec.id in exclude or (quotas and rec.family not in quotas):
             continue
-        if len(held) < n_heldout:
-            held.append((rec, ids))
-        else:
-            if quotas:
-                if left[rec.family] == 0:     # type: ignore[index]
-                    continue
-                left[rec.family] -= 1         # type: ignore[index]
-            train.append((rec, ids))
-        if len(held) == n_heldout and len(train) == n_train:
-            break
-    return train, held
+        block = a if len(a) < first else b
+        if quotas and (block is a) == quota_first:
+            if left[rec.family] == 0:     # type: ignore[index]
+                continue
+            left[rec.family] -= 1         # type: ignore[index]
+        block.append((rec, ids))
+        if len(a) == first and len(b) == second:
+            break                         # never pull (encode) a doc that is not used
+    return a, b
 
 
-def _check_quotas(quotas: Mapping[str, int], n_train: int, what: str) -> None:
-    if quotas and sum(quotas.values()) != n_train:
-        raise ValueError(f"{what}: family quotas {dict(quotas)} must sum to n_train {n_train}")
-    if any(v < 0 for v in quotas.values()):
-        raise ValueError(f"{what}: negative family quota in {dict(quotas)}")
+class _RawSource:
+    """Shared selection of the pool and hf sources (module docstring): subclasses give ``_ranked`` records."""
 
+    kind: ClassVar[str]
 
-def _docs(picked: Sequence[tuple[Record, list[int]]], prefix: Sequence[int], context_len: int) -> tuple[Doc, ...]:
-    return tuple(Doc(id=r.id, ids=raw_doc(ids, prefix, context_len), family=r.family) for r, ids in picked)
+    def __init__(self, rules: DocRules, chat: ChatFormat) -> None:
+        self.rules, self.chat = rules, chat
 
+    def _ranked(self, name: str, scan_limit: int) -> tuple[str, list[Record]]:
+        """(token-cache pin string, records of the first ``scan_limit`` rows in key order)."""
+        raise NotImplementedError
 
-def _require(got: int, want: int, what: str) -> None:
-    if got < want:
-        raise ValueError(f"{what}: only {got} eligible docs, {want} needed")
-
-
-# ------------------------------------------------------------------------------------------------- pool
-@dataclass(frozen=True)
-class _Pool:
-    name: str
-    file_sha: str
-    namespace: str
-    dataset_name: str
-    split: str
-    records: tuple[Record, ...]
-
-
-def pool_records(name: str) -> _Pool:
-    """The pinned pool ``data/<name>/`` on hot disk: ``MANIFEST.json`` lists exactly one ``.jsonl`` (size + sha256
-    checked) and the selection provenance ``{"namespace", "dataset_name", "split"}``; rows ``{"id", "text",
-    "family", ...}`` in file order (row = line position)."""
-    root = paths.hot(paths.data_rel(name))
-    man = read_json(paths.hot(paths.data_manifest_rel(name)))
-    if not isinstance(man, dict) or man.get("pin") != name:
-        raise ValueError(f"{root}/MANIFEST.json: not the manifest of pin {name!r}")
-    files = [f for f in man.get("files", []) if str(f.get("path", "")).endswith(".jsonl")]
-    if len(files) != 1:
-        raise ValueError(f"pool pin {name!r}: the manifest must list exactly one .jsonl file, got {files}")
-    sel = man.get("selection")
-    if not isinstance(sel, dict) or set(sel) != {"namespace", "dataset_name", "split"}:
-        raise ValueError(f"pool pin {name!r}: MANIFEST needs selection = {{namespace, dataset_name, split}}, got {sel}")
-    path = root / files[0]["path"]
-    sha = sha256_file(path)
-    if sha != files[0]["sha256"] or path.stat().st_size != int(files[0]["size"]):
-        raise ValueError(f"{path}: sha256 / size do not match the pin manifest")
-    recs = []
-    # split on b"\n" only: str.splitlines() also breaks on U+2028 / U+0085, which JSON leaves unescaped
-    lines = [x for x in bytes(read_bytes(path)).split(b"\n") if x.strip()]
-    for row, line in enumerate(lines):
-        r = json.loads(line)
-        text = r.get("text")
-        if not isinstance(text, str) or not text.strip():
-            continue
-        text = text.strip()
-        rid = str(r["id"])
-        recs.append(Record(row=row, id=rid, text=text, family=r.get("family"),
-                           key=selection_key(namespace=sel["namespace"], dataset_name=sel["dataset_name"],
-                                             split=sel["split"], row=row, example_id=rid, text=text)))
-    ids = [r.id for r in recs]
-    if len(set(ids)) != len(ids):
-        raise ValueError(f"pool pin {name!r}: duplicate row ids")
-    return _Pool(name=name, file_sha=sha, namespace=sel["namespace"], dataset_name=sel["dataset_name"],
-                 split=sel["split"], records=tuple(recs))
-
-
-class PoolSource:
-    """``pool`` docs (module docstring)."""
-
-    kind: ClassVar[Literal["pool", "hf", "task"]] = "pool"
-
-    def _ranked(self, name: str, scan_limit: int | None, families: Mapping[str, int]) -> tuple[_Pool, list[Record]]:
-        pool = pool_records(name)
-        recs = [r for r in pool.records if scan_limit is None or r.row < scan_limit]
-        unknown = set(families) - {r.family for r in pool.records}
+    def _pick(self, name: str, scan_limit: int, families: Mapping[str, int], tok: PreTrainedTokenizerBase,
+              context_len: int, first: int, second: int, *, quota_first: bool, exclude: frozenset[str] = frozenset()
+              ) -> tuple[Picked, Picked]:
+        what = f"{self.kind}:{name} at {context_len} tokens in the first {scan_limit} rows"
+        if scan_limit < 1:
+            raise ValueError(f"{what}: scan_limit must be >= 1 (the rows scanned)")
+        if families and sum(families.values()) != (first if quota_first else second):
+            raise ValueError(f"{what}: family quotas {dict(families)} must sum to n_train")
+        pin, ranked = self._ranked(name, scan_limit)
+        unknown = set(families) - {r.family for r in ranked}
         if unknown:
-            raise ValueError(f"pool {name!r} has no family {sorted(unknown)}")
-        return pool, rank(recs)
+            raise ValueError(f"{what}: no family {sorted(unknown)}")
+        a, b = _take(_Eligible(ranked, tok, TokCache(pin, tok), context_len), first, second, families,
+                     quota_first=quota_first, exclude=exclude)
+        if len(a) + len(b) < first + second:
+            raise ValueError(f"{what}: only {len(a) + len(b)} eligible docs, {first + second} needed "
+                             f"({len(exclude)} excluded)")
+        return a, b
+
+    def _docs(self, picked: Picked, prefix: Sequence[int], context_len: int) -> tuple[Doc, ...]:
+        n = context_len - len(prefix) if self.rules.count_prefix else context_len
+        if n < 1:
+            raise ValueError(f"seq_prefix of {len(prefix)} tokens leaves no content in {context_len}")
+        out = []
+        for r, ids in picked:
+            doc = (*prefix, *ids[:n])
+            exactly_one_start(doc, prefix)
+            out.append(Doc(id=r.id, ids=tuple(int(i) for i in doc), family=r.family))
+        return tuple(out)
 
     def select(self, cfg: DocSetConfig, tok: PreTrainedTokenizerBase, seq_prefix_ids: tuple[int, ...]) -> DocSet:
-        if cfg.source != "pool":
-            raise ValueError(f"PoolSource got a {cfg.source!r} doc set")
-        if cfg.scan_limit < 1:
-            raise ValueError(f"{cfg.spec_str()}: a pool doc set needs scan_limit >= 1 (the rows scanned)")
-        _check_quotas(cfg.families, cfg.n_train, cfg.spec_str())
-        pool, ranked = self._ranked(cfg.name, cfg.scan_limit, cfg.families)
-        cache = TokCache(f"pool:{pool.name}@{pool.file_sha}", tok)
-        train, select = _split_stage1(_Eligible(ranked, tok, cache, cfg.context_len), n_train=cfg.n_train,
-                                      n_select=cfg.n_select, quotas=cfg.families)
-        cache.flush()
-        _require(len(train) + len(select), cfg.n_train + cfg.n_select, f"{cfg.spec_str()} at {cfg.context_len} tokens")
-        return DocSet.of(cfg.spec_str(), _docs(train, seq_prefix_ids, cfg.context_len),
-                         _docs(select, seq_prefix_ids, cfg.context_len))
+        train, select = self._pick(cfg.name, cfg.scan_limit, cfg.families, tok, cfg.context_len, cfg.n_train,
+                                   cfg.n_select, quota_first=True)
+        return DocSet.of(cfg.spec_str(), self._docs(train, seq_prefix_ids, cfg.context_len),
+                         self._docs(select, seq_prefix_ids, cfg.context_len))
 
     def corpus(self, cfg: CorpusData, tok: PreTrainedTokenizerBase, seq_prefix_ids: tuple[int, ...],
                exclude: frozenset[str]) -> tuple[tuple[Doc, ...], tuple[Doc, ...]]:
-        if cfg.source != "pool":
-            raise ValueError(f"PoolSource got a {cfg.source!r} corpus")
-        _check_quotas(cfg.families, cfg.n_train, f"corpus pool:{cfg.name}")
-        pool, ranked = self._ranked(cfg.name, None, cfg.families)
-        cache = TokCache(f"pool:{pool.name}@{pool.file_sha}", tok)
-        train, held = _split_corpus(_Eligible(ranked, tok, cache, cfg.context_len), n_train=cfg.n_train,
-                                    n_heldout=cfg.n_heldout, quotas=cfg.families, exclude=exclude)
-        cache.flush()
-        _require(len(train) + len(held), cfg.n_train + cfg.n_heldout,
-                 f"corpus pool:{cfg.name} at {cfg.context_len} tokens ({len(exclude)} excluded)")
-        return _docs(train, seq_prefix_ids, cfg.context_len), _docs(held, seq_prefix_ids, cfg.context_len)
+        held, train = self._pick(cfg.name, cfg.scan_limit, cfg.families, tok, cfg.context_len, cfg.n_heldout,
+                                 cfg.n_train, quota_first=False, exclude=exclude)
+        return self._docs(train, seq_prefix_ids, cfg.context_len), self._docs(held, seq_prefix_ids, cfg.context_len)
+
+
+# ------------------------------------------------------------------------------------------------- pool
+class PoolSource(_RawSource):
+    """``pool`` docs: rows of ``data/<name>/`` in file order (row = line position = the old file slot); the manifest's
+    ``provenance.selection = {namespace, dataset_name, split}`` names the selection-key parameters."""
+
+    kind: ClassVar[str] = "pool"
+
+    def _ranked(self, name: str, scan_limit: int) -> tuple[str, list[Record]]:
+        man, sha, rows = read_pin(name)
+        sel = man["provenance"].get("selection")
+        if not isinstance(sel, dict) or set(sel) != {"namespace", "dataset_name", "split"}:
+            raise ValueError(f"pool pin {name!r}: provenance.selection must be {{namespace, dataset_name, split}}")
+        if sel["namespace"] != self.rules.namespace:
+            raise ValueError(f"pool pin {name!r} was built for namespace {sel['namespace']!r}, globals docs.namespace "
+                             f"is {self.rules.namespace!r}")
+        recs = _records(rows[:scan_limit], "text", "family", lambda _row, r: str(r["id"]),
+                        namespace=self.rules.namespace, dataset_name=sel["dataset_name"], split=sel["split"])
+        if len({r.id for r in recs}) != len(recs):
+            raise ValueError(f"pool pin {name!r}: duplicate row ids")
+        return f"pool:{name}@{sha}", rank(recs)
 
 
 # ------------------------------------------------------------------------------------------------- hf
@@ -309,60 +287,34 @@ def _stream(spec: HfSpec) -> Iterable[Mapping[str, Any]]:
     return load_dataset(spec.dataset, name=spec.config, split=spec.split, streaming=True, revision=spec.revision)
 
 
-class HfSource:
-    """``hf`` docs: the first ``scan_limit`` streamed records of a pinned HF dataset (module docstring). ``loader``
-    replaces the streaming reader (tests)."""
+class HfSource(_RawSource):
+    """``hf`` docs: the first ``scan_limit`` streamed records of a pinned HF dataset. ``loader`` replaces the streaming
+    reader (tests)."""
 
-    kind: ClassVar[Literal["pool", "hf", "task"]] = "hf"
+    kind: ClassVar[str] = "hf"
 
-    def __init__(self, loader: Loader | None = None) -> None:
+    def __init__(self, rules: DocRules, chat: ChatFormat, loader: Loader | None = None) -> None:
+        super().__init__(rules, chat)
         self.loader = loader or _stream
 
-    def _records(self, spec: HfSpec, scan_limit: int) -> list[Record]:
-        out = []
-        for row, rec in enumerate(self.loader(spec)):
-            if row >= scan_limit:
-                break
-            text = rec.get(spec.text_field)
-            if not isinstance(text, str) or not text.strip():
-                continue
-            text = text.strip()
-            raw_id = rec.get(spec.id_field) if spec.id_field else None
-            rid = str(raw_id if raw_id is not None else row)
-            out.append(Record(row=row, id=rid, text=text, family=None,
-                              key=selection_key(namespace=HF_NAMESPACE, dataset_name=spec.dataset_name,
-                                                split=spec.split, row=row, example_id=rid, text=text)))
-        return out
+    def _ranked(self, name: str, scan_limit: int) -> tuple[str, list[Record]]:
+        spec = HfSpec.parse(name)
+        def rid(row: int, r: Mapping[str, Any]) -> str:
+            raw = r.get(spec.id_field) if spec.id_field else None
+            return str(raw if raw is not None else row)
 
-    def select(self, cfg: DocSetConfig, tok: PreTrainedTokenizerBase, seq_prefix_ids: tuple[int, ...]) -> DocSet:
-        if cfg.source != "hf":
-            raise ValueError(f"HfSource got a {cfg.source!r} doc set")
-        if cfg.scan_limit < 1:
-            raise ValueError(f"{cfg.spec_str()}: an hf doc set needs scan_limit >= 1 (the rows scanned)")
-        spec = HfSpec.parse(cfg.name)
-        ranked = rank(self._records(spec, cfg.scan_limit))
-        cache = TokCache(f"hf:{cfg.name}", tok)
-        train, select = _split_stage1(_Eligible(ranked, tok, cache, cfg.context_len), n_train=cfg.n_train,
-                                      n_select=cfg.n_select, quotas={})
-        cache.flush()
-        _require(len(train) + len(select), cfg.n_train + cfg.n_select,
-                 f"{cfg.spec_str()} at {cfg.context_len} tokens in the first {cfg.scan_limit} rows")
-        return DocSet.of(cfg.spec_str(), _docs(train, seq_prefix_ids, cfg.context_len),
-                         _docs(select, seq_prefix_ids, cfg.context_len))
-
-    def corpus(self, cfg: CorpusData, tok: PreTrainedTokenizerBase, seq_prefix_ids: tuple[int, ...],
-               exclude: frozenset[str]) -> tuple[tuple[Doc, ...], tuple[Doc, ...]]:
-        raise ValueError(f"corpus hf:{cfg.name}: CorpusData has no scan window for a streamed dataset (requested in "
-                         "scratchpads/cleanup/ifc_G-data.md); use a pool")
+        return f"hf:{name}", rank(_records(islice(self.loader(spec), scan_limit), spec.text_field, None, rid,
+                                           namespace=self.rules.namespace,
+                                           dataset_name=spec.dataset_name, split=spec.split))
 
 
 # ------------------------------------------------------------------------------------------------- task
 def task_documents(bench: str, split: Literal["train", "val"]) -> list[tuple[str, str]]:
-    """(doc_id, context) of every document of the split of ``taskdata/<bench>-v1.json``, sorted by doc_id (the
-    file's ``stage1_docs`` when present: DevEval's per-file longest item context; else ``docs``)."""
+    """(doc_id, context) of every document of the split of the frozen ``taskdata/<bench>-v1.json``, sorted by doc_id
+    (the file's ``stage1_docs`` when present: DevEval's per-file longest item context; else ``docs``)."""
     from kvt.evals.benches.sources import raw_json
 
-    rec = raw_json(f"taskdata/{bench}-{TASK_VERSION}.json")
+    rec = raw_json(f"taskdata/{bench}-v1.json")
     docs = rec.get("stage1_docs", rec["docs"])
     return sorted((str(d["doc_id"]), str(d["context"])) for d in docs if d["split"] == split)
 
@@ -372,10 +324,10 @@ class TaskSource:
     the eval prompts); task docs are chat sequences, so ``seq_prefix`` does not apply (the head's start ids are
     checked instead)."""
 
-    kind: ClassVar[Literal["pool", "hf", "task"]] = "task"
+    kind: ClassVar[str] = "task"
 
-    def __init__(self, chat: ChatFormat) -> None:
-        self.chat = chat
+    def __init__(self, rules: DocRules, chat: ChatFormat) -> None:
+        self.rules, self.chat = rules, chat
 
     def _docs(self, bench: str, split: Literal["train", "val"], tok: PreTrainedTokenizerBase, *, max_tokens: int,
               token_cap: int | None) -> list[Doc]:
@@ -394,8 +346,6 @@ class TaskSource:
         return out
 
     def select(self, cfg: DocSetConfig, tok: PreTrainedTokenizerBase, seq_prefix_ids: tuple[int, ...]) -> DocSet:
-        if cfg.source != "task":
-            raise ValueError(f"TaskSource got a {cfg.source!r} doc set")
         train = self._docs(cfg.name, "train", tok, max_tokens=cfg.context_len, token_cap=cfg.token_cap)
         val = self._docs(cfg.name, "val", tok, max_tokens=cfg.context_len, token_cap=None)
         if len(train) != cfg.n_train or len(val) != cfg.n_select:
@@ -410,19 +360,12 @@ class TaskSource:
 
 
 # ------------------------------------------------------------------------------------------------- registry
-DOC_SOURCES: dict[str, type] = {"pool": PoolSource, "hf": HfSource, "task": TaskSource}
+DOC_SOURCES: dict[str, Callable[[DocRules, ChatFormat], DocSource]] = {
+    "pool": PoolSource, "hf": HfSource, "task": TaskSource}
 
 
-def doc_source(kind: Literal["pool", "hf", "task"], *, chat: ChatFormat | None = None,
-               loader: Loader | None = None) -> DocSource:
-    """The DocSource plug-in of ``kind``. ``task`` needs the decoding model's ``chat`` format; ``loader`` replaces
-    the hf streaming reader (tests)."""
-    if kind == "pool":
-        return PoolSource()
-    if kind == "hf":
-        return HfSource(loader)
-    if kind == "task":
-        if chat is None:
-            raise ValueError("a task doc source needs the decoding model's chat format")
-        return TaskSource(chat)
-    raise ValueError(f"unknown doc source {kind!r} (known: {sorted(DOC_SOURCES)})")
+def doc_source(kind: str, rules: DocRules, chat: ChatFormat) -> DocSource:
+    """The DocSource plug-in of ``kind`` with the globals ``docs`` rules and the decoding model's chat format."""
+    if kind not in DOC_SOURCES:
+        raise ValueError(f"unknown doc source {kind!r} (known: {sorted(DOC_SOURCES)})")
+    return DOC_SOURCES[kind](rules, chat)

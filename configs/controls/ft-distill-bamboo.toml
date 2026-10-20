@@ -1,9 +1,0 @@
-# th_fkdf_bamboo_lr5e-06_s0-ep3: 8b_think: 66 / 67 (1 looped); fixed E* = 3: eff batch 8
-extends = "_ft-distill"
-task = "bamboo_paperqa_16k"
-prompts_eval = "bamboo_think"
-target = "eval_rows"
-target_eval = "bamboo_think"
-n_train = 67
-checkpoint_epoch = 3
-eff_batch = 8

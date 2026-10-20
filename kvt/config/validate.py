@@ -11,12 +11,13 @@ Rules (DECISIONS item in brackets):
 
 * **Selection** (#8, #25): the suite exists; ``add`` / ``drop`` / ``substitute`` / ``n`` name known evals; ``drop``
   removes something; ``substitute`` and ``n`` keys are in the resolved selection; no duplicates.
-* **Arms** (#25): ``native`` / ``qonly`` name ``source`` / ``receiver`` or an extra model with a native backend and a
-  plot name; ``map`` / ``control`` patterns match at least one entry.
+* **Arms** (#25): ``native`` / ``qonly`` name ``source`` / ``receiver`` or an extra model with a native backend;
+  ``map`` / ``control`` patterns match at least one entry.
 * **Eval scopes** (#21 / #30): an explicit list is a subset of the selection; ``own_task`` resolves to at least one
   selected eval (the recipe's bench and its traces / prompts eval's thinking flag).
-* **References**: every trace consumer names a ``traces`` eval of its bench whose first-pass budget holds its
-  ``trace_tokens`` (+ 64 when thinking; <=, see below) and whose ``n`` covers its train items; every SFT control's
+* **References**: every trace consumer names a ``traces`` eval of its bench whose generation budget holds its
+  training ``trace_tokens`` (+ ``globals.traces.think_margin`` when thinking; DECISIONS #41) and whose ``n`` covers
+  its train items; every SFT control's
   ``prompts_eval`` / ``target_eval`` exist with the right mode, bench and task splits; every self-study recipe names
   an existing prompt set.
 * **Thinking** (#23), through the ONE resolver ``kvt.models.thinking``: every selected generation eval's mode is
@@ -24,17 +25,15 @@ Rules (DECISIONS item in brackets):
   source locally when a control runs; every stage-2 recipe / control's ``supervise`` passes ``check_supervise``
   against the receiver and the backend its data comes from (the answers backend for stored self-study turns, local
   otherwise); an endpoint standing for a model with a ``chat_options.effort`` sends the same effort.
-* **Lengths** (#32): every stage-1 ``context_len``, stage-2 ``context_len`` and eval ``context_cap`` is at most
-  ``min(source, receiver).context_max``.
+* **Lengths** (#32): every stage-1 ``context_len``, stage-2 ``context_len`` and the eval context cap
+  (``globals.evals.context_cap``) is at most ``min(source, receiver).context_max``.
 * **Tokenizers** (#20): when fingerprints are given (``kvt run --plan`` computes them from the pinned tokenizer files,
   ``kvt.models.registry``), source and receiver must share one.
 * **Pipelines** (#4, ext A1 #15): jobs name the pair's maps / controls and a subset of its selection; layouts and
   native model GPUs fit ``gpus``; plots name existing pairs / receivers / maps; a job that would call OpenRouter (an
   OpenRouter answers backend for a stored-answer recipe, an OpenRouter native, a judge-scored eval) needs
   ``allow_paid``.
-
-The trace budget check is ``trace_tokens (+ 64 when thinking) <= budget_first``, not equality: the plotted MATH-500 /
-BCB t1024 task maps train on the first 1,024 tokens of the 4,096-budget traces (one knob vs the 4096 presets).
+* **Globals**: ``items.filter_tokenizer`` names a model.
 """
 
 from __future__ import annotations
@@ -48,6 +47,8 @@ from kvt.config.schema import (
     ConfigError,
     EvalRegistry,
     EvalSpec,
+    GlobalsConfig,
+    LadderPlot,
     LoraKLControl,
     MapEntry,
     ModelSpec,
@@ -59,8 +60,6 @@ from kvt.config.schema import (
     SftControl,
     TraceData,
 )
-
-TRACE_MARGIN = 64   # thinking-on traces are generated at trace_tokens + 64 (old task_stage2.TRACE_MAX_NEW_MARGIN)
 
 
 def _raise(what: str, problems: list[str]) -> None:
@@ -107,17 +106,16 @@ def scope_evals(entry: object, selection: tuple[str, ...], evals: EvalRegistry) 
     return tuple(i for i in selection if i in scope)
 
 
-def _check_trace_consumer(where: str, d: TraceData, evals: EvalRegistry, out: list[str]) -> None:
+def _check_trace_consumer(where: str, d: TraceData, evals: EvalRegistry, margin: int, out: list[str]) -> None:
     ev = evals.evals.get(d.traces_eval)
     if ev is None:
         out.append(f"{where}: unknown traces eval {d.traces_eval!r}")
         return
     if ev.mode != "traces" or ev.bench != d.task:
         out.append(f"{where}: {d.traces_eval} must be a traces eval of {d.task!r}")
-    need = d.trace_tokens + (TRACE_MARGIN if ev.thinking else 0)
-    if ev.budget_first is None or need > ev.budget_first:
-        out.append(f"{where}: trace_tokens {d.trace_tokens} (+{TRACE_MARGIN if ev.thinking else 0}) > "
-                   f"{d.traces_eval}.budget_first {ev.budget_first}")
+    m = margin if ev.thinking else 0
+    if ev.budget_first is None or d.trace_tokens + m > ev.budget_first:
+        out.append(f"{where}: trace_tokens {d.trace_tokens} (+{m}) > {d.traces_eval}.budget_first {ev.budget_first}")
     if d.n_train > ev.n:
         out.append(f"{where}: n_train {d.n_train} > {d.traces_eval}.n {ev.n}")
 
@@ -152,7 +150,7 @@ def _thinking_problem(fn: object, *args: object) -> str | None:
 
 def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], evals: EvalRegistry,
                endpoints: Mapping[str, OpenRouterEndpoint], prompts: Mapping[str, PromptSetConfig],
-               fingerprints: Mapping[str, str] | None = None) -> None:
+               rules: GlobalsConfig, fingerprints: Mapping[str, str] | None = None) -> None:
     """Every cross-file rule of one pair (module docstring); raises one ConfigError listing every problem."""
     out: list[str] = []
     for m in (pair.source, pair.receiver, *pair.backends.natives):
@@ -185,8 +183,8 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], evals: Eval
     for arm in pair.arms:
         kind, _, what = arm.partition(":")
         if kind in ("native", "qonly"):
-            if what not in ("source", "receiver") and (what not in pair.backends.natives or what not in pair.plot.models):
-                out.append(f"arm {arm!r}: an extra model needs a native backend and a plot name")
+            if what not in ("source", "receiver") and what not in pair.backends.natives:
+                out.append(f"arm {arm!r}: an extra model needs a native backend")
         elif kind == "map" and not fnmatch.filter(pair.maps, what):
             out.append(f"arm {arm!r}: no map matches")
         elif kind == "control" and not fnmatch.filter(pair.controls, what):
@@ -217,7 +215,7 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], evals: Eval
         if d.context_len > window:
             out.append(f"{where}: stage-2 context_len {d.context_len} > context_max {window}")
         if isinstance(d, TraceData):
-            _check_trace_consumer(where, d, evals, out)
+            _check_trace_consumer(where, d, evals, rules.traces.think_margin, out)
         if isinstance(d, SelfStudyData) and d.prompts not in prompts:
             out.append(f"{where}: unknown prompt set {d.prompts!r}")
         if d.kind != "corpus":
@@ -228,7 +226,7 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], evals: Eval
     for name, ce in pair.controls.items():
         where, c = f"controls.{name}", ce.control
         if isinstance(c, LoraKLControl):
-            _check_trace_consumer(where, c.data, evals, out)
+            _check_trace_consumer(where, c.data, evals, rules.traces.think_margin, out)
             if c.data.context_len > window:
                 out.append(f"{where}: context_len {c.data.context_len} > context_max {window}")
             msg = _thinking_problem(check_supervise, c.cont.supervise, rcv, local, None)
@@ -239,10 +237,10 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], evals: Eval
             out.append(f"{where}: {msg} (#23)")
 
     # evals x models / backends
+    if ids and rules.evals.context_cap > window:
+        out.append(f"globals evals.context_cap {rules.evals.context_cap} > context_max {window}")
     for i in ids:
         spec = evals.evals[i]
-        if spec.context_cap > window:
-            out.append(f"eval {i}: context_cap {spec.context_cap} > context_max {window}")
         need = _thinking_of(spec)
         if need is None:
             continue
@@ -308,8 +306,10 @@ def check_pipeline(pipe: PipelineConfig, *, pairs: Mapping[str, PairConfig], mod
             if paid:
                 out.append(f"{where}: paid OpenRouter calls without allow_paid: {sorted(set(paid))}")
     for plot in pipe.plots:
-        if plot.pair is not None and plot.pair not in pairs:
-            out.append(f"plot {plot.name}: unknown pair {plot.pair!r}")
+        if not isinstance(plot, LadderPlot):
+            if plot.pair not in pairs:
+                out.append(f"plot {plot.name}: unknown pair {plot.pair!r}")
+            continue
         for r in plot.receivers:
             p = pairs.get(f"{plot.source}__{r}")
             if p is None:
@@ -324,6 +324,9 @@ def validate_all(*, root: Path | None = None, fingerprints: Mapping[str, str] | 
     from kvt.config import load as L
 
     models = L.load_models(root=root)
+    rules = L.load_globals(root=root)
+    if rules.items.filter_tokenizer not in models:
+        raise ConfigError(f"globals items.filter_tokenizer {rules.items.filter_tokenizer!r} names no model")
     endpoints = L.load_endpoints(root=root)
     evals = L.load_evals(root=root)
     prompts = L.load_prompt_sets(root=root)
@@ -331,6 +334,7 @@ def validate_all(*, root: Path | None = None, fingerprints: Mapping[str, str] | 
     pairs = {p.stem: L.load_pair(p.stem, root=root) for p in sorted((d / "pairs").glob("*.toml"))
              if not p.stem.startswith("_")}
     for pair in pairs.values():
-        check_pair(pair, models=models, evals=evals, endpoints=endpoints, prompts=prompts, fingerprints=fingerprints)
+        check_pair(pair, models=models, evals=evals, endpoints=endpoints, prompts=prompts, rules=rules,
+                   fingerprints=fingerprints)
     for p in sorted((d / "pipelines").glob("*.toml")):
         check_pipeline(L.load_pipeline(p), pairs=pairs, models=models, evals=evals, endpoints=endpoints)

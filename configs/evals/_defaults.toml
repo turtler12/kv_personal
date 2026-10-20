@@ -1,19 +1,13 @@
-# Defaults shared by every eval group file (extends base: holds only [defaults]).
-# seed 0 (old --seed 0); screen_n 100 = the screen phase's first items (PLAN flagged default; old SCREEN = 100);
-# context_cap 32768 = the retry cap min(retry, cap - prompt) (old reason.CONTEXT_CAP); map_dtype bf16 = today's eval
-# map arithmetic (old mapper.py:975-985 casts to the runtime dtype); filter_tokenizer = the Qwen3-1.7B tokenizer that
-# defines every item-length filter, for every pair (critic #13: old reason_benches._ctx_tokens_ok, longbench2 28k).
+# Defaults shared by every eval group file (extends base: holds only [defaults]). seed 0 (old --seed 0); map_dtype bf16
+# = today's eval map arithmetic (old mapper.py:975-985 casts to the runtime dtype). Shared eval rules (sampling, loop
+# detector, context cap, filter tokenizer, screen size): configs/globals.toml.
 [defaults]
 seed = 0
-screen_n = 100
-context_cap = 32768
 map_dtype = "bf16"
-filter_tokenizer = "qwen3-1.7b"
 # The prompt templates every eval starts from (DECISIONS #16; field meanings: kvt.config.schema.PromptTemplate). Each
 # eval entry overrides its bench's fields in [<id>.prompt]. chat_joiner = old reason.build_ids' "\n\n" between the
 # stripped context and the stripped question; short_fallback = old evaluate_benchmark._encode's "Question: " for a raw
-# prompt of < 2 tokens; answer_pattern "none" = free text (the scorer reads it). Ported from the phase-2
-# configs/evals/prompts/templates.toml [defaults] (R2-evals owns the template texts).
+# prompt of < 2 tokens; answer_pattern "none" = free text (the scorer reads it). R2-evals owns the template texts.
 [defaults.prompt]
 context = ""
 question = ""

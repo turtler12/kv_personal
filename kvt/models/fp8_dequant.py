@@ -24,7 +24,7 @@ from torch import Tensor
 INDEX_FILE = "model.safetensors.index.json"
 SINGLE_FILE = "model.safetensors"
 SCALE_SUFFIX = "_scale_inv"                                  # "<x>.weight" -> "<x>.weight_scale_inv"
-DROPPED_SUFFIXES = (".weight_scale_inv", ".activation_scale", "_scale_inv")   # consumed / unused checkpoint tensors
+DROPPED_SUFFIXES = (SCALE_SUFFIX, ".activation_scale")    # consumed scales / unused static activation scales
 WEIGHT_PATTERNS = ("config.json", INDEX_FILE, "model-*.safetensors", SINGLE_FILE)   # never consolidated*.safetensors
 
 

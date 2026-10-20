@@ -10,11 +10,6 @@
 gpus = 8
 retries = 3
 retry_backoff_s = [10, 30, 60]
-push_every_s = 600
-push_moments_every_s = 3600
-push_resume_every_s = 1800
-heartbeat_s = 30                     # a running step heartbeats every 30 s (SCHEMAS.md section 11)
-stale_after_s = 300                  # a dead pid or a heartbeat older than 5 min requeues the step
 allow_paid = false
 screen_n = 10
 
@@ -50,8 +45,3 @@ stop_after_screen = true        # PLAN S6: screen only (2 evals, screen_n 10)
 name = "qwen-smoke"
 kind = "pair"
 pair = "qwen3-1.7b__qwen3-4b"
-source = "none"
-receivers = []
-map = "none"
-# the 1013_p1 plot of record: reason_ci N_BOOT 10000, BOOT_SEED 0, percentile CIs; gap recovered drawn unchecked
-stats = { n_boot = 10000, boot_seed = 0, ci = "percentile95", gap_require_sig = false, gap_require_positive = false }

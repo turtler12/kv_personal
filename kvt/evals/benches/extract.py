@@ -1,24 +1,13 @@
-"""Answer extraction of generated texts (old ``kvt/reason.py`` helpers and ``reason_benches._letter``): the visible
-answer after the think block, and the option letter it names."""
+"""Letter extraction of an answer text (old ``reason_benches._letter``). The caller passes the ANSWER part of a turn,
+already cut with ``ChatFormat.strip_think`` / ``strip_stops`` (``kvt.scoring.common.Reply``); the pattern is the eval's
+``PromptTemplate.answer_pattern``."""
 
 from __future__ import annotations
 
 import re
 from collections.abc import Callable
 
-from kvt.models.chat import ChatFormat
-
-__all__ = ["LETTER_PATTERN", "boxed", "final_part", "letter_extractor", "unwrap_tex"]
-
-LETTER_PATTERN = r"Answer:\s*\**\s*\(?([A-J])\b"   # old reason_benches: every letter bench (ZebraLogic, long QA)
-
-
-def final_part(text: str, fmt: ChatFormat) -> str:
-    """The text after the LAST think-close marker of ``fmt`` (the whole text when thinking never closed or the format
-    has no reasoning block), stop-token strings removed (old ``reason.final_part``)."""
-    close = fmt.think_close
-    i = text.rfind(close) if close else -1
-    return fmt.strip_stops(text[i + len(close):] if close and i >= 0 else text)
+__all__ = ["boxed", "letter_extractor", "unwrap_tex"]
 
 
 def boxed(text: str) -> str | None:
@@ -41,7 +30,7 @@ def unwrap_tex(s: str) -> str:
     return s.replace("$", "").strip()
 
 
-def letter_extractor(pattern: str = LETTER_PATTERN) -> Callable[[str], str | None]:
+def letter_extractor(pattern: str) -> Callable[[str], str | None]:
     """The last ``pattern`` match (case-insensitive, upper-cased), else a leading letter inside the last box."""
 
     def extract(text: str) -> str | None:

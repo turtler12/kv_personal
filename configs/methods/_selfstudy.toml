@@ -1,0 +1,23 @@
+# Generic stage-2 data: the receiver's stored answers (cap 1024) to the generic-selfstudy-v1 prompts, supervised over
+# the whole turn's first 1024 tokens (legacy mask; DECISIONS #15 / #19). An extends base of kvlingo / heterofold.
+[stage2.data]
+kind = "selfstudy"
+prompts = "generic-selfstudy-v1"
+mapped = "context+instruction"
+n_train = 1280
+n_heldout = 100
+prompt_cap = 8192               # = context_len - cont.length; over-cap rows are skipped (DECISIONS #35)
+context_len = 9216
+answers_cap = 1024              # DECISIONS #5
+[stage2.cont]
+source = "stored"
+mode = "natural"
+length = 1024                   # assistant-open tail included
+supervise = "both"
+window = "turn_prefix"
+supervise_question = false
+on_unclosed = "drop"            # read only under supervise = "answer"
+[stage2.stop]
+kind = "early_stop"
+patience = 4
+min_delta = 0.0

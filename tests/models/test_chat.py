@@ -79,9 +79,14 @@ def test_prompt_ids_equal_old_build_ids(name: str, opts: tuple[str, ...]) -> Non
     for key, want in old["ids"].items():
         item, think, ctx = key.split("|")
         context, question = ITEMS[item]
-        ids, split = chat.prompt_ids(fmt, tok, context=context if ctx == "ctx=True" else None, question=question,
-                                     thinking=think == "think=True")
+        ids, split = _pids(fmt, tok, context if ctx == "ctx=True" else None, question, think == "think=True")
         assert (ids, split) == (want["ids"], want["split"]), key
+
+
+def _pids(fmt, tok, context: str | None, question: str, thinking: bool) -> tuple[list[int], int]:
+    """The old ``reason.build_ids`` join (context.strip() + "\\n\\n" + question.strip()) through ``prompt_ids``."""
+    first = "" if context is None else (context.strip() + "\n\n" if question.strip() else context)
+    return chat.prompt_ids(fmt, tok, first=first, rest=question.strip(), thinking=thinking)
 
 
 def _template_ids(tok, messages, **kw) -> list[int]:
@@ -97,7 +102,7 @@ def test_qwen3_vs_template() -> None:
     for th in (True, False):
         want = _template_ids(tok, [{"role": "user", "content": CONTENT}], enable_thinking=th)
         assert chat.encode(tok, fmt.turn(CONTENT, th)) == want
-        ids, split = chat.prompt_ids(fmt, tok, context="Some content.", question="What is the answer?", thinking=th)
+        ids, split = _pids(fmt, tok, "Some content.", "What is the answer?", th)
         assert ids == want and ids[:split] == chat.encode(tok, fmt.head + "Some content.\n\n")
 
 
@@ -105,10 +110,10 @@ def test_ernie_vs_template() -> None:
     fmt, tok = chat.chat_format("ernie4_5", {}), _need("ernie-0.3b")
     want = _template_ids(tok, [{"role": "user", "content": CONTENT}])
     for th in (True, False):   # no toggle: both flags are the plain turn
-        assert chat.prompt_ids(fmt, tok, context="Some content.", question="What is the answer?", thinking=th)[0] \
+        assert _pids(fmt, tok, "Some content.", "What is the answer?", th)[0] \
             == want
     q_only = _template_ids(tok, [{"role": "user", "content": "What is the answer?"}])
-    ids, split = chat.prompt_ids(fmt, tok, context=None, question="What is the answer?", thinking=True)
+    ids, split = _pids(fmt, tok, None, "What is the answer?", True)
     assert ids == q_only and ids[:split] == chat.encode(tok, "<|begin_of_sentence|>User:")
     assert chat.start_ids(fmt, tok) == (ids[0],)
 
@@ -120,7 +125,7 @@ def test_mistral3_vs_template() -> None:
     msgs = [{"role": "system", "content": ""}, {"role": "user", "content": CONTENT}]
     want = _template_ids(tok, msgs, reasoning_effort="none")
     for th in (True, False):
-        ids, _ = chat.prompt_ids(fmt, tok, context="Some content.", question="What is the answer?", thinking=th)
+        ids, _ = _pids(fmt, tok, "Some content.", "What is the answer?", th)
         assert ids == want
     assert want[0] == tok.bos_token_id == 1 and want.count(1) == 1
     assert chat.stop_ids(fmt, tok) == {tok.eos_token_id}
@@ -135,7 +140,7 @@ def test_glm4_flash_vs_own_template() -> None:
         text = own.apply_chat_template([{"role": "user", "content": CONTENT}], tokenize=False,
                                        add_generation_prompt=True, enable_thinking=th)
         assert text == fmt.turn(CONTENT, th)
-        ids, _ = chat.prompt_ids(fmt, tok, context="Some content.", question="What is the answer?", thinking=th)
+        ids, _ = _pids(fmt, tok, "Some content.", "What is the answer?", th)
         assert ids == _template_ids(own, [{"role": "user", "content": CONTENT}], enable_thinking=th)
 
 
@@ -150,7 +155,7 @@ def test_glm5_vs_template(effort: str) -> None:
     hist = tok.apply_chat_template(m + [{"role": "assistant", "content": "ANS"}], tokenize=False,
                                    reasoning_effort=effort)
     assert hist.startswith(fmt.turn(CONTENT, False) + "ANS")
-    ids, _ = chat.prompt_ids(fmt, tok, context="Some content.", question="What is the answer?", thinking=True)
+    ids, _ = _pids(fmt, tok, "Some content.", "What is the answer?", True)
     assert ids == _template_ids(tok, m, reasoning_effort=effort)
     assert ids[:2] == list(chat.start_ids(fmt, tok)) == [154822, 154824]
     assert sorted(chat.stop_ids(fmt, tok)) == [154820, 154827, 154829]

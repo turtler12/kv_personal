@@ -17,18 +17,20 @@ from kvt.config.load import (
     load_control,
     load_endpoints,
     load_evals,
+    load_globals,
     load_method,
     load_model,
     load_pair,
     load_pipeline,
     load_prompts,
-    read_toml,
-    resolve_map_method,
+    preset_instances,
+    task_table,
 )
 from kvt.config.schema import (
     AttnCalibConfig,
     EvalSelection,
     KLDistillConfig,
+    LadderPlot,
     LoraKLControl,
     MethodConfig,
     SelfStudyData,
@@ -54,10 +56,15 @@ def resolve_evals(sel: EvalSelection, suites: Mapping[str, tuple[str, ...]]) -> 
     return list(sel.resolve(suites))
 
 
+def _methods() -> list[tuple[str, str | None, MethodConfig]]:
+    return [(p, t, load_method(p, task=t)) for p, t in preset_instances("methods")]
+
+
 # ------------------------------------------------------------------------------------------------- loading
-@pytest.mark.parametrize("preset", _stems("methods"))
-def test_method_preset_loads(preset: str) -> None:
-    assert isinstance(load_method(preset), MethodConfig)
+@pytest.mark.parametrize(("preset", "task"), preset_instances("methods"))
+def test_method_preset_loads(preset: str, task: str | None) -> None:
+    m = load_method(preset, task=task)
+    assert isinstance(m, MethodConfig) and (task is None) == (m.task() is None)
 
 
 def test_endpoints() -> None:
@@ -70,7 +77,8 @@ def test_endpoints() -> None:
     # DECISIONS #23: both GLMs think always; the reasoning text comes back (the judge excludes it)
     assert all(e.thinking_modes == ("on",) for e in eps.values())
     assert [n for n, e in eps.items() if e.reasoning_returned != "full"] == ["qmsum-judge-gemini-2.5-flash"]
-    assert pin.reask.empty_accept_from == 3 and (pin.reask.cut_extra, pin.reask.cut_rounds) == (64, 3)
+    reask = load_globals().reask      # shared by every endpoint (old or_native)
+    assert reask.empty_accept_from == 3 and (reask.cut_extra, reask.cut_rounds) == (64, 3)
     # old or_native LIMITED_ENDPOINTS: z-ai/fp8 is new-account limited (LIMITED_RPM 18); the others are not
     assert [eps[n].rpm for n in sorted(eps)] == [600, 18, 600, 600]
     models = set(_stems("models"))
@@ -88,10 +96,12 @@ def test_eval_registry() -> None:
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "think_only": 10,
                                                            "mistral13": 13, "off12": 12, "ernie3": 3}
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval_think", "bcb_think"}
+    g = load_globals()
+    assert g.items.filter_tokenizer == "qwen3-1.7b" and g.evals.context_cap == 32768 and g.runner.screen_n == 100
     for e in reg.evals.values():
-        assert e.filter_tokenizer == "qwen3-1.7b" and e.context_cap == 32768 and e.seed == 0
-        assert e.screen_n == min(100, e.n) or e.mode == "traces"
-        assert e.thinking or e.mode != "generate" or e.sampling is None or e.sampling.temperature in (0.6, 0.7)
+        assert e.seed == 0 and (e.sampling is None) == (e.mode == "choice")
+        # the profile is the thinking flag's, except Mistral's visible-CoT ZebraLogic (thinking off, think profile)
+        assert e.sampling in (None, "think" if e.thinking or e.id == "zebralogic_cot" else "nothink"), e.id
     assert all(not reg.evals[i].thinking for i in reg.suites["off12"])
     assert all(reg.evals[i].thinking for i in reg.suites["think_only"])
 
@@ -100,8 +110,8 @@ def test_trace_evals_match_task_presets() -> None:
     """Each trace stage 2 names a traces eval of the same bench, generated at the old budget rule
     (task_stage2.py:48,96: thinking on = trace_tokens + 64; thinking off = the bench budget = trace_tokens)."""
     reg = load_evals()
-    for preset in _stems("methods"):
-        data = getattr(load_method(preset).stage2, "data", None)
+    for preset, _, m in _methods():
+        data = getattr(m.stage2, "data", None)
         if not isinstance(data, TraceData):
             continue
         ev = reg.evals[data.traces_eval]
@@ -110,9 +120,9 @@ def test_trace_evals_match_task_presets() -> None:
         assert ev.n >= data.n_train, preset
 
 
-@pytest.mark.parametrize("preset", _stems("controls"))
-def test_control_preset_loads(preset: str) -> None:
-    assert isinstance(load_control(preset), LoraKLControl | SftControl)
+@pytest.mark.parametrize(("preset", "task"), preset_instances("controls"))
+def test_control_preset_loads(preset: str, task: str | None) -> None:
+    assert task is not None and isinstance(load_control(preset, task=task), LoraKLControl | SftControl)
 
 
 @pytest.mark.parametrize("name", _stems("pairs"))
@@ -143,21 +153,18 @@ def test_pipeline_loads(name: str) -> None:
     pairs = set(_stems("pairs"))
     for job in pipe.jobs:
         assert job.pair in pairs
-        maps = read_toml(CONFIGS / "pairs" / f"{job.pair}.toml")["maps"]
-        assert set(job.maps) <= set(maps), job
+        assert set(job.maps) <= set(load_pair(job.pair).maps), job
     for plot in pipe.plots:
-        assert plot.pair is None or plot.pair in pairs
-        assert all(f"{plot.source}__{r}" in pairs for r in plot.receivers)
+        if isinstance(plot, LadderPlot):
+            assert all(f"{plot.source}__{r}" in pairs for r in plot.receivers)
+        else:
+            assert plot.pair in pairs
 
 
 # ------------------------------------------------------------------------------------------------- legacy rcs
 def _pair_map(pair: str, map_name: str) -> MethodConfig:
-    """A pair's map entry resolved WITHOUT the model files (preset -> pair map_override -> stage1_context_len ->
-    override, straight from the pair TOML)."""
-    data = read_toml(CONFIGS / "pairs" / f"{pair}.toml")
-    body = data["maps"][map_name]
-    return resolve_map_method(body["preset"], body.get("override", {}), map_override=data["map_override"],
-                              stage1_context_len=data["stage1_context_len"])
+    """A pair's resolved map (preset -> pair map_override -> stage1_context_len -> override)."""
+    return load_pair(pair).maps[map_name].method
 
 
 # legacy rc file stem -> (replacement method, extra expected new fields that no rc field states)
@@ -177,14 +184,9 @@ REPLACEMENT: dict[str, tuple[Callable[[], MethodConfig], dict[str, object]]] = {
     "1018_mistral_base_nu8_L31500": (lambda: load_method("kvlingo", {"stage1.docs.context_len": 31500,
                                                                      "stage2": "none"}), NO_INTERCEPT),
 }
-# The supervision mode of each replacement (DECISIONS #15: the legacy whole-turn mask; #23: a never-thinking receiver
-# spells it "answer", which is the whole turn of a thinking-off turn).
-SUPERVISE = {"1018_mistral_sup1k_L31500": "answer", "1018_mistral_sup1k_nu16_bos_L31500": "answer",
-             "1018_mistral_sup1k_nu16_L31500": "answer"
-}
 for _p in sorted(LEGACY_RC.glob("1013_task_*.json")):
     _bench, _method = _p.stem.removeprefix("1013_task_").rsplit("_", 1)
-    REPLACEMENT[_p.stem] = ((lambda m=_method, b=_bench: load_method(f"{m}-task-{b}")),
+    REPLACEMENT[_p.stem] = ((lambda m=_method, b=_bench: load_method(f"{m}-task", task=b)),
                             NO_INTERCEPT if _method == "kvlingo" else {})
 
 # Legacy task corpus name -> kept bench id (the eval-set loader that owns the task splits).
@@ -208,7 +210,7 @@ LEGACY_DEFAULTS: dict[str, object] = {
     "DistillConfig.heldout_source": "same", "DistillConfig.divergence": "forward",
     "DistillConfig.distill_alpha": None,
 }
-# Old hard-coded AdamW constants (distill.py:1661) and the old warmup rounding (distill.py:539 / task_stage2.py:401).
+# Old hard-coded AdamW constants (distill.py:1661), now globals [stage2].
 BETAS, EPS = (0.9, 0.999), 1e-8
 
 
@@ -362,7 +364,8 @@ def test_legacy_rc_reproduced(stem: str) -> None:
         frac = _legacy(rc, "learned.warmup_frac")
         if isinstance(method.stage2, KLDistillConfig):
             o = method.stage2.optim
-            assert o.warmup_steps == max(1, int(frac * o.steps)) and (o.betas, o.eps) == (BETAS, EPS), stem
+            g = load_globals().stage2
+            assert o.warmup_steps == max(1, int(frac * o.steps)) and (g.betas, g.eps) == (BETAS, EPS), stem
             for old in LOSS_OFF:
                 assert _legacy(rc, old) == 0.0, (stem, old)
                 covered.add(old)
@@ -374,8 +377,8 @@ def test_legacy_rc_reproduced(stem: str) -> None:
             assert st2.select_metric == ("e2e_kl" if st2.stop.kind == "early_stop" else "layer_attn")
         covered.add("learned.warmup_frac")
         cont = method.stage2.cont
-        assert (cont.supervise, cont.window, cont.supervise_question) == (SUPERVISE.get(stem, "both"),
-                                                                         "turn_prefix", False), stem
+        # DECISIONS #15 / #40: the legacy whole-turn mask everywhere (never-thinking receivers included)
+        assert (cont.supervise, cont.window, cont.supervise_question) == ("both", "turn_prefix", False), stem
     # stage 2 present iff the rc has a learned stage; trace data reads the stage-1 task bench
     assert (method.stage2 is None) == (rc["learned"] is None)
     covered.add("learned_kind")      # mapped by DISTILL / CALIB, or None together with learned (closed form)
@@ -403,13 +406,14 @@ def test_every_legacy_rc_has_a_replacement() -> None:
     assert sorted(p.stem for p in LEGACY_RC.glob("*.json")) == sorted(REPLACEMENT)
 
 
-def test_task_presets_one_per_legacy_task_rc() -> None:
-    """critic #3: one explicit task preset per bench and method, each from its own 1013 rc (no extends)."""
-    task = sorted(p for p in _stems("methods") if "-task-" in p)
-    assert task == sorted(f"{m}-task-{b}" for b, m in (
-        p.stem.removeprefix("1013_task_").rsplit("_", 1) for p in LEGACY_RC.glob("1013_task_*.json")))
-    for preset in task:
-        assert "extends" not in (CONFIGS / "methods" / f"{preset}.toml").read_text().split("\n[")[0]
+def test_task_templates_cover_the_legacy_task_rcs() -> None:
+    """SPEC section 2: one template per method + the per-bench table; every 1013 task rc is one (template, row)."""
+    templates = {p for p, t in preset_instances("methods") if t is not None}
+    assert templates == {"kvlingo-task", "ridge-task", "heterofold-task"}
+    rows = task_table()
+    for p in LEGACY_RC.glob("1013_task_*.json"):
+        bench, method = p.stem.removeprefix("1013_task_").rsplit("_", 1)
+        assert f"{method}-task" in templates and bench in rows, p.stem
 
 
 # ------------------------------------------------------------------------------------------------- DECISIONS 1-9
@@ -467,12 +471,13 @@ def test_controls_of_the_plot_of_record() -> None:
     reg = load_evals().evals
     entries = load_pair("qwen3-1.7b__qwen3-8b").controls
     ctrls = {k: e.control for k, e in entries.items()}
-    assert all(e.preset == k.replace("_", "-") for k, e in entries.items())          # DECISIONS #26: presets
+    for k, e in entries.items():                                                     # DECISIONS #26: presets x tasks
+        assert k.endswith(f"_{e.task}") and k.replace("_task", "").removesuffix(f"_{e.task}") == e.preset.replace("-", "_")
     lora = {f"lora_r{r}_task_{b}" for r in (3, 32) for b in LORA_BENCHES}
     assert set(ctrls) == lora | set(FT_EPOCHS)
     for r in (3, 32):
         for b in LORA_BENCHES:
-            c, task = ctrls[f"lora_r{r}_task_{b}"], load_method(f"kvlingo-task-{b}")
+            c, task = ctrls[f"lora_r{r}_task_{b}"], load_method("kvlingo-task", task=b)
             assert isinstance(c, LoraKLControl) and isinstance(task.stage2, KLDistillConfig)
             assert (c.data, c.cont, c.optim, c.heldout, c.stop, c.seed) == (
                 task.stage2.data, task.stage2.cont, task.stage2.optim, task.stage2.heldout, task.stage2.stop, task.seed)
@@ -581,14 +586,10 @@ def test_stage2_presets_share_the_selfstudy_examples() -> None:
 
 def test_trace_filters_and_selection_paths() -> None:
     """hidden_constants J2-J4 / H10 written out: the old trace filters and the per-data-kind held-out path."""
-    reg = load_evals().evals
-    for preset in _stems("methods"):
-        st2 = load_method(preset).stage2
-        if st2 is None:
-            continue
-        if isinstance(st2.data, TraceData):
-            d = st2.data
-            assert (d.drop_looped, d.drop_empty, d.keep_out_of_budget) == (True, True, True), preset
-            assert d.strip_stop == (not reg[d.traces_eval].thinking), preset
+    t = load_globals().traces
+    assert (t.drop_looped, t.drop_empty, t.keep_out_of_budget, t.strip_stop, t.think_margin) == (
+        True, True, True, "thinking_off", 64)
+    for preset, _, m in _methods():
+        st2 = m.stage2
         if isinstance(st2, KLDistillConfig):
             assert st2.heldout.path == ("eval_dtype" if isinstance(st2.data, TraceData) else "train_fp32"), preset

@@ -10,7 +10,7 @@ before the fp64 accumulation (as the GLM moments were, critic #18), so migrated 
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
@@ -121,8 +121,3 @@ class CaptureSet(Protocol):
         ...
 
     def __iter__(self) -> Iterator[int]: ...
-
-
-def group_widths(groups: tuple[FeatureGroup, ...]) -> Mapping[str, int]:
-    """Group name -> feature count (memory planning for ``SpeedConfig.moments_device``)."""
-    return {g.name: g.n_features for g in groups}

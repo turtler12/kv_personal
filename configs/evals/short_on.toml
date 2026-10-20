@@ -5,34 +5,25 @@
 extends = "_defaults"
 
 [defaults]
-# sampler = old reason.py top-k / top-p inverse-CDF sampler (one fp64 uniform per token); loop = old
-# reason.is_looping (period 4..256, >= 3 repeats, checked every 256 tokens), stop_loops = True.
-sampler = "continuous-v1"
-loop = { min_period = 4, max_period = 256, repeats = 3, check_every = 256, stop = true }
-
-[zebralogic]
-bench = "zebralogic"
+sampling = "think"              # zebralogic_cot too: visible CoT samples with the thinking profile
 mode = "generate"
 format = "chat"
 split = "ctx"
-thinking = true
 budget_first = 4096
 budget_retry = 8192
-sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
+order = "bench"
 n = 200
 scorer = "letter"
 score_after_think = false
 group = "short-on"
 label = "ZebraLogic"
 chance = "none"
-task_splits = true
-
-# 1018 Mistral protocol (old reason_benches.py:146-167): the zebralogic items with the think-then-answer
-# instruction, answered as a VISIBLE chain of thought by models without a thinking toggle (thinking =
-# false: no think block). Sampling stays the bench's thinking sampling (old bench.thinking = True ->
-# reason.SAMPLING); budgets 4096 -> 8192 (old mistral1018_pod/full_evals.sh).
-order = "bench"
 data = ["eval-raw"]
+
+[zebralogic]
+bench = "zebralogic"
+thinking = true
+task_splits = true
 [zebralogic.prompt]
 context = "Solve the following logic puzzle.\n\n{puzzle}"
 question = "Question: {question}"
@@ -43,22 +34,8 @@ boxed_fallback = true
 
 [zebralogic_cot]
 bench = "zebralogic_cot"
-mode = "generate"
-format = "chat"
-split = "ctx"
 thinking = false
-budget_first = 4096
-budget_retry = 8192
-sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
-n = 200
-scorer = "letter"
-score_after_think = false
-group = "short-on"
-label = "ZebraLogic"
-chance = "none"
 task_splits = false
-order = "bench"
-data = ["eval-raw"]
 [zebralogic_cot.prompt]
 context = "Solve the following logic puzzle.\n\n{puzzle}"
 question = "Question: {question}"

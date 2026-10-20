@@ -13,16 +13,17 @@ from pathlib import Path
 
 import pytest
 
-from kvt.config.load import load_evals
+from kvt.config.load import load_evals, load_globals
 from kvt.evals.base import BenchItem
-from kvt.evals.benches.extract import LETTER_PATTERN
 from kvt.models.chat import FORMATS
 from kvt.scoring import bcb, deveval, letter, math500, qmsum_judge
 from kvt.scoring.base import SCORERS, register_scorer, score_file_name, scorer_fn
 from kvt.scoring.common import Reply, text_sha
-from kvt.scoring.harness import WORKERS_DIR, deveval_extra, env_hash, lock
+from kvt.scoring.harness import WORKERS_DIR, HarnessMismatch, deveval_extra, env_hash, lock
 from tests.analysis.i_score_tree import link_venv, row
 
+SETTINGS = load_globals().scorer
+LETTER_PATTERN = load_evals().evals["quality_think"].prompt.answer_pattern
 GOLDEN = json.loads((Path(__file__).resolve().parents[1] / "golden" / "I-score" / "scoring.json").read_text())
 
 
@@ -142,7 +143,8 @@ def test_math500_with_real_worker(tmp_path: Path) -> None:
             row("p5", text="\\boxed{2}<|im_end|>")]
     items = {"p1": item("p1", "\\frac{1}{2}"), "p2": item("p2", "4"), "p3": item("p3", "1"), "p4": item("p4", "1"),
              "p5": item("p5", "The answer is \\boxed{2}.", meta={"split": "task_train"})}
-    got = {s.id: s for s in math500.score(rows, items, harness=env, reply=QWEN, workers=2)}
+    got = {s.id: s for s in math500.score(rows, items, harness=env, reply=QWEN,
+                                                **{**SETTINGS("math500"), "workers": 2})}
     assert {i: (s.correct, s.detail["kind"]) for i, s in got.items()} == {
         "p1": (True, "ok"), "p2": (False, "ok"), "p3": (False, "no_boxed"), "p4": (False, "out_of_budget"),
         "p5": (True, "ok")}
@@ -204,14 +206,14 @@ def test_deveval_orchestration_with_fake_harness(tmp_path: Path) -> None:
         "div": (False, "empty_body", None), "neg": (False, "unparseable", None),
         "inc": (False, "out_of_budget", None)}
     assert got["mul"].detail["timeout_retried"] is True and got["add"].detail["timeout_retried"] is False
-    assert got["add"].detail["repo"] == "Topic/repo1" and got["add"].detail["workers"] == 2
+    assert got["add"].detail["repo"] == "Topic/repo1"
     assert len({s.harness_lock for s in got.values()}) == 1
 
 
 def test_deveval_unknown_namespace(tmp_path: Path) -> None:
     env = _fake_deveval_env(tmp_path)
     with pytest.raises(KeyError):
-        list(deveval.score([row("nope.f")], {}, harness=env, reply=QWEN))
+        list(deveval.score([row("nope.f")], {}, harness=env, reply=QWEN, **SETTINGS("deveval")))
 
 
 # ------------------------------------------------------------------------------------------------- bcb
@@ -220,10 +222,12 @@ def test_bcb_kinds_without_running(tmp_path: Path) -> None:
     rows = [row("BigCodeBench/1", text="x", finish="length"), row("BigCodeBench/2", text="y", looped=True),
             row("BigCodeBench/3", text="<think>no close", think_closed=False)]
     items = {r.id: item(r.id) for r in rows}
-    got = {s.id: s for s in bcb.score(rows, items, harness=env, reply=QWEN_THINK)}
+    got = {s.id: s for s in bcb.score(rows, items, harness=env, reply=QWEN_THINK, **SETTINGS("bcb"))}
     assert {i: s.detail["kind"] for i, s in got.items()} == {"BigCodeBench/1": "out_of_budget",
                                                              "BigCodeBench/2": "looped", "BigCodeBench/3": "no_code"}
     assert not any(s.correct for s in got.values())
+    with pytest.raises(HarnessMismatch):                  # the outer timeout is pinned in the byte-equal worker
+        list(bcb.score(rows, items, harness=env, reply=QWEN_THINK, **{**SETTINGS("bcb"), "timeout_s": 1}))
 
 
 # ------------------------------------------------------------------------------------------------- qmsum
@@ -263,15 +267,15 @@ def test_qmsum_judge(tmp_path: Path) -> None:
     items = {i: item(i, gold=f"reference of {i}") for i in facts}
     client = FakeClient({"A met B and they agreed.": [_Reply("[1, 2]")],
                          "Only X.": [_Reply("", finish="length"), _Reply("```json\n[1]\n```")],
-                         "garbage": [_Reply("none")] * qmsum_judge.ATTEMPTS})
+                         "garbage": [_Reply("none")] * int(SETTINGS("qmsum_judge")["attempts"])})
     got = {s.id: s for s in qmsum_judge.score(rows, items, harness=None, reply=QWEN, client=client,
-                                              keyfacts_path=kf, sleep=lambda s: None)}
+                                              keyfacts_path=kf, sleep=lambda s: None, **SETTINGS("qmsum_judge"))}
     assert set(got) == {"m#g0", "m#g1", "m#g2"}            # m#g3: judgment missing -> not written (pending)
     assert got["m#g0"].score == 1.0 and got["m#g1"].score == pytest.approx(1 / 3)
     assert got["m#g2"].score == 0.0 and got["m#g2"].detail["zero_reason"] == "looped"
     assert got["m#g1"].detail["attempts"] == 2 and got["m#g0"].detail["served"]["provider"] == "Google"
     assert "rougeL" in got["m#g0"].detail and got["m#g0"].detail["words"] == 6
-    assert all("seed" not in b for b in client.bodies)
+    assert all("seed" not in b and b["max_tokens"] == 4096 for b in client.bodies)
 
 
 def test_qmsum_served_drift(tmp_path: Path) -> None:
@@ -282,7 +286,7 @@ def test_qmsum_served_drift(tmp_path: Path) -> None:
     client = FakeClient({"ans": [_Reply("[1]", provider="Other")]})
     with pytest.raises(ServedDrift):
         list(qmsum_judge.score([row("m#g0", text="ans<|im_end|>")], {"m#g0": item("m#g0", "ref")}, harness=None,
-                               reply=QWEN, client=client, keyfacts_path=kf,
+                               reply=QWEN, client=client, keyfacts_path=kf, **SETTINGS("qmsum_judge"),
                                served_pin={"slug": "g-2.5-0619", "provider": "Google", "quantization": "unknown"}))
 
 

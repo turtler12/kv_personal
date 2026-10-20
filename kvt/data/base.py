@@ -59,13 +59,13 @@ class Example:
     reporting.
 
     Supervised rows (the ONLY place a loss mask comes from; built by ``kvt/data/examples.py`` from
-    ``ChatFormat.split_turn`` and ``ContinuationConfig.supervise / window``): row j of the continuation = the
-    receiver's next-token distribution AFTER ``cont[j]`` (the student runs ``cont`` on the mapped prefix, so the last
-    row predicts the token after the continuation, and the prediction of ``cont[0]`` from the last prefix token is
-    not a row). ``loss_rows`` = ``(r0, r1)``: the contiguous rows ``[r0, r1)`` that carry the loss; None = every row
-    ``[0, len(cont))`` (generic self-study under ``supervise = "both"``, corpus examples). Task traces supervise the
-    rows predicting the first ``trace_tokens`` trace tokens: ``(q_len - 1, q_len - 1 + T)`` of ``question + header +
-    trace`` (DECISIONS #39; the last header row predicts trace[0]).
+    ``ChatFormat.split_turn`` and ``ContinuationConfig``): row j of the continuation = the receiver's next-token
+    distribution AFTER ``cont[j]`` (``globals.toml [stage2] rows``: the last row predicts the token after the
+    continuation; the prediction of ``cont[0]`` from the last prefix token is not a row). ``loss_rows`` = the per-row
+    bool mask (one entry per continuation row, at least one True), so every supervise / mapped combination is
+    expressible (DECISIONS #44); None = every row (generic self-study under ``supervise = "both"``, corpus examples).
+    Task traces supervise the rows predicting the first ``trace_tokens`` trace tokens: rows ``q_len - 1 ..
+    q_len - 2 + T`` of ``question + header + trace`` (DECISIONS #39; the last header row predicts trace[0]).
 
     ``source_prefix`` = the tokens the SOURCE prefills when they differ from ``prefix`` (same length; the corpus
     ``pair_shuffle = "cross_doc"`` null-map control prefills doc sigma(d)'s prefix while student and teacher use doc
@@ -76,23 +76,22 @@ class Example:
     cont: tuple[int, ...]
     thinking: bool | None
     group: str
-    loss_rows: tuple[int, int] | None = None
+    loss_rows: tuple[bool, ...] | None = None
     source_prefix: tuple[int, ...] | None = None
 
     def __post_init__(self) -> None:
-        if self.loss_rows is not None:
-            r0, r1 = self.loss_rows
-            if not 0 <= r0 < r1 <= len(self.cont):
-                raise ValueError(f"example {self.id}: loss_rows [{r0}, {r1}) outside its {len(self.cont)} "
-                                 "continuation rows")
+        if self.loss_rows is not None and (len(self.loss_rows) != len(self.cont) or not any(self.loss_rows)
+                                           or not all(isinstance(b, bool) for b in self.loss_rows)):
+            raise ValueError(f"example {self.id}: loss_rows must be one bool per continuation row "
+                             f"({len(self.cont)}), at least one True")
         if self.source_prefix is not None and len(self.source_prefix) != len(self.prefix):
             raise ValueError(f"example {self.id}: source_prefix has {len(self.source_prefix)} tokens, prefix "
                              f"{len(self.prefix)}")
 
     @property
-    def rows(self) -> tuple[int, int]:
-        """``[r0, r1)`` of the supervised continuation rows (``loss_rows``, or every row)."""
-        return (0, len(self.cont)) if self.loss_rows is None else (int(self.loss_rows[0]), int(self.loss_rows[1]))
+    def mask(self) -> tuple[bool, ...]:
+        """The supervised-row mask (``loss_rows``, or every row): what batching, the loss and ``teacher_key`` read."""
+        return (True,) * len(self.cont) if self.loss_rows is None else self.loss_rows
 
     @property
     def source_ids(self) -> tuple[int, ...]:

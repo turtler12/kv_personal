@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from kvt import paths
+from kvt.config.load import load_globals
 from kvt.config.schema import PipelineConfig, SpeedConfig
 from kvt.pipeline import runner as runner_mod
 from kvt.pipeline.base import Resources, StepKey
@@ -24,6 +25,7 @@ from kvt.pipeline.scheduler import Scheduler
 
 FAKE = Path(__file__).with_name("fake_step.py")
 REPO = Path(__file__).resolve().parents[2]
+RULES = load_globals().runner
 
 
 @dataclass
@@ -37,6 +39,12 @@ class FakeBody:
     def inputs(self) -> tuple[str, ...]:
         return ()
 
+    def resume_rels(self) -> tuple[str, ...]:
+        return ()
+
+    def result_key(self) -> str | None:
+        return None
+
     def done(self) -> bool:
         return (self.spec_dir / "done" / self.key).exists()
 
@@ -48,15 +56,15 @@ class FakeBody:
 def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv(paths.ENV_HOT, str(tmp_path / "hot"))
     monkeypatch.setenv(paths.ENV_DURABLE, str(tmp_path / "durable"))
+    monkeypatch.setenv(paths.ENV_POD, "pod-t")
     monkeypatch.setenv("PYTHONPATH", str(REPO))
     (tmp_path / "spec").mkdir()
     return tmp_path / "spec"
 
 
 def pipe(gpus: int, retries: int = 3, backoff: tuple[int, ...] = (0, 0, 0)) -> PipelineConfig:
-    return PipelineConfig(name="fake", gpus=gpus, retries=retries, retry_backoff_s=backoff, push_every_s=600,
-                          push_moments_every_s=3600, push_resume_every_s=1800, allow_paid=False, screen_n=None,
-                          jobs=(), plots=(), speed=SpeedConfig(heldout_batch=4, cuda_graphs=True))
+    return PipelineConfig(name="fake", gpus=gpus, retries=retries, retry_backoff_s=backoff, allow_paid=False,
+                          screen_n=None, jobs=(), plots=(), speed=SpeedConfig(heldout_batch=4, cuda_graphs=True))
 
 
 def make_dag(spec_dir: Path, steps: dict[str, dict], ledger: Ledger) -> tuple[Dag, dict[str, StepKey]]:
@@ -80,7 +88,7 @@ def make_runner(spec_dir: Path, dag: Dag, ledger: Ledger, p: PipelineConfig, io:
     def command(key: StepKey) -> list[str]:
         return [sys.executable, str(FAKE), "step", str(key), str(spec_dir)]
 
-    return Runner(dag, pipeline=p, ledger=ledger, scheduler=Scheduler(p.gpus), command=command, io=io,
+    return Runner(dag, pipeline=p, rules=RULES, ledger=ledger, scheduler=Scheduler(p.gpus), command=command, io=io,
                   tick_s=0.02, cwd=REPO)
 
 
@@ -130,9 +138,9 @@ def test_crash_then_retry_succeeds(env: Path) -> None:
     assert row["status"] == "done" and row["attempt"] == 3
     names = [e["event"] for e in led.events(keys["x"])]
     assert names.count("retry") == 2 and names[-1] == "done"
-    logs = sorted(paths.hot(paths.run_log_rel("fake", str(keys["x"]), 1)).parent.glob("*.log"))
-    assert [p.name for p in logs] == ["1.log", "2.log", "3.log"]
-    events = paths.hot(paths.run_events_rel("fake")).read_text().splitlines()
+    logs = sorted(paths.hot(paths.run_log_rel("fake", dag.steps[keys["x"]].step_id, "pod-t", 1)).parent.glob("*.log"))
+    assert [p.name for p in logs] == ["pod-t-1.log", "pod-t-2.log", "pod-t-3.log"]
+    events = paths.hot(paths.run_events_rel("fake", "pod-t")).read_text().splitlines()
     assert any(json.loads(e)["event"] == "retry" for e in events)
 
 
@@ -273,7 +281,8 @@ def test_writer_loss_stops_launches(env: Path) -> None:
     def hb(pod: str) -> None:
         raise WriterHeld("taken over")
 
-    io = IoWorker(p, "pod-a", events=lambda e, d: events.append(e), push_fn=lambda *a, **k: None, heartbeat_fn=hb)
+    io = IoWorker(RULES, "pod-a", events=lambda e, d: events.append(e), push_fn=lambda *a, **k: None,
+                  heartbeat_fn=hb)
     r = make_runner(env, dag, led, p, io=io)
     r.start()
     io.request_push()
@@ -287,8 +296,7 @@ def test_writer_loss_stops_launches(env: Path) -> None:
 def test_io_worker_cadence() -> None:
     now = [1000.0]
     calls: list[str] = []
-    p = pipe(1)
-    io = IoWorker(p, "pod", events=lambda e, d: None, push_fn=lambda rel, resume: calls.append(resume),
+    io = IoWorker(RULES, "pod", events=lambda e, d: None, push_fn=lambda rel, resume: calls.append(resume),
                   heartbeat_fn=lambda pod: None, clock=lambda: now[0])
     io.step()
     assert calls == []
@@ -310,9 +318,9 @@ def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.C
     assert runner_mod.status(smoke, as_json=True) == 0
     snap = json.loads(capsys.readouterr().out)
     assert snap["pipeline"] == "smoke" and snap["counts"] == {"pending": sum(snap["counts"].values())}
-    from kvt.pipeline import dag as dag_mod
+    from kvt.pipeline.steps import missing_bodies
 
-    if not dag_mod.BODIES:          # phase 3 has not registered step bodies yet: run refuses before claiming
+    if missing_bodies({"fit"}):     # phase 3 has not registered step bodies yet: run refuses before claiming
         assert runner_mod.run(smoke, plan_only=False, takeover=False) == runner_mod.EXIT_PLAN
         assert not (Path(os.environ[paths.ENV_DURABLE]) / "WRITER").exists()
 
@@ -329,20 +337,26 @@ def test_stop_finalize_only_for_training_steps(env: Path) -> None:
     assert runner_mod.stop("nothing-*", mode="pause") == 1
 
 
-def test_planned_node_and_step_context(env: Path) -> None:
+def test_planned_node_frozen_plan_and_step_context(env: Path) -> None:
     from kvt.pipeline.dag import load_context, plan
+    from kvt.store import atomic
 
     smoke = REPO / "configs" / "pipelines" / "smoke.toml"
     led = Ledger(paths.ledger_path())
-    with pytest.raises(LookupError):
-        runner_mod.planned_node("fit-0000000000000000", led)
+    with pytest.raises(LookupError, match="not a step"):
+        runner_mod.planned_node(smoke, "fit-nope/nope")
     dag = plan(load_context(smoke))
-    led.set_meta("pipeline_path", str(smoke))
     key = next(k for k in dag.steps if k.kind == "fit")
-    node, ctx = runner_mod.planned_node(str(key), led)
+    node, ctx = runner_mod.planned_node(smoke, str(key))
     assert node.key == key and ctx.pipeline.name == "smoke"
-    with pytest.raises(LookupError, match="restart kvt run"):
-        runner_mod.planned_node("fit-0000000000000000", led)
+    frozen = dag.to_json()
+    for s in frozen["steps"]:
+        if s["key"] == str(key):
+            s["digest"] = "0" * 16
+    atomic.write_json_atomic(paths.hot(paths.run_plan_rel("smoke")), frozen)
+    with pytest.raises(LookupError, match="--replan"):
+        runner_mod.planned_node(smoke, str(key))
+    assert runner_mod.run(smoke, plan_only=True, takeover=False) == EXIT_OK      # --plan prints the diff only
     led.mark(key, "running", attempt=2)
     led.record_knobs(key, {"train_batch": 2})
     sc = runner_mod.step_context(node, ctx, led)

@@ -1,11 +1,12 @@
-"""Data of a tiny ``configs/`` tree (models with an extends base, an endpoint, a prompt set, method and control presets,
-evals, a pair, a pipeline)."""
+"""Data of a tiny ``configs/`` tree (the repo's globals, models with an extends base, an endpoint, a prompt set, method
+presets + a task template and its per-bench table, a control template, evals, a pair, a pipeline)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 FILES: dict[str, str] = {
+    "globals.toml": (Path(__file__).resolve().parents[2] / "configs/globals.toml").read_text(),
     "models/_gqa.toml": """
 adapter = "gqa"
 adapter_options = {}
@@ -25,12 +26,14 @@ prefill_chunk = "none"
 """,
     "models/tiny-a.toml": """
 extends = "_gqa"
+label = "Tiny A"
 hf_id = "Qwen/Qwen3-1.7B"
 revision = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
 geometry = { layers = 28, kv_heads = 8, head_dim = 128 }
 """,
     "models/tiny-b.toml": """
 extends = "_gqa"
+label = "Tiny B"
 hf_id = "Qwen/Qwen3-8B"
 revision = "b968826d9c46dd6066d109eabc6255188de91218"
 geometry = { layers = 36, kv_heads = 8, head_dim = 128 }
@@ -45,7 +48,6 @@ reasoning = {}
 effort = "none"
 thinking_modes = ["on", "off"]
 reasoning_returned = "full"
-reask = { empty_accept_from = 3, cut_extra = 64, cut_rounds = 3 }
 rpm = 60
 workers = 4
 """,
@@ -75,7 +77,6 @@ nu = 8
 lam = 0.01
 center = false
 intercept = { "*" = "none" }
-solve_dtype = "float32"
 [stage1.docs]
 source = "pool"
 name = "generic-mix-v1"
@@ -84,23 +85,61 @@ n_train = 200
 n_select = 32
 context_len = 32768
 stride = 16
-select_stride = 1
 scan_limit = 160000
 token_cap = 0
 [stage2]
 kind = "kl_distill"
-data = { kind = "selfstudy", prompts = "generic-selfstudy-v1", mapped = "context+instruction", n_train = 1280, n_heldout = 100, prompt_cap = 8192, context_len = 9216, answers_cap = 1024, answers_sampling = { think = { temperature = 0.6, top_p = 0.95, top_k = 20 }, nothink = { temperature = 0.7, top_p = 0.8, top_k = 20 } } }
+data = { kind = "selfstudy", prompts = "generic-selfstudy-v1", mapped = "context+instruction", n_train = 1280, n_heldout = 100, prompt_cap = 8192, context_len = 9216, answers_cap = 1024 }
 cont = { source = "stored", mode = "natural", length = 1024, supervise = "both", window = "turn_prefix", supervise_question = false, on_unclosed = "drop" }
 adapter = { kind = "lowrank", rank = 16, init_std = 0.02, alpha = "none", train_means = false }
 loss = { reduce = "example_mean", terms = { kl = { kind = "kl", weight = 1, divergence = "forward", teacher_topk = "none" } } }
-optim = { steps = 640, eff_batch = 8, lr = 3e-4, schedule = "constant", warmup_steps = 32, weight_decay = 0, grad_clip = 1, betas = [0.9, 0.999], eps = 1e-8 }
-heldout = { every = 5, at_step0 = true, metric = "forward_kl", source = "same", path = "train_fp32" }
+optim = { steps = 640, eff_batch = 8, lr = 3e-4, schedule = "constant", warmup_steps = 32, weight_decay = 0, grad_clip = 1 }
+heldout = { every = 5, source = "same", path = "train_fp32" }
 stop = { kind = "early_stop", patience = 4, min_delta = 0 }
 """,
     "methods/kvlingo-nu2.toml": """
 extends = "kvlingo"
 [stage1]
 nu = 2
+""",
+    "methods/_tasks.toml": """
+[deveval]
+bench = "deveval"
+docs_train = 209
+docs_select = 12
+items_train = 454
+items_heldout = 66
+trace_tokens = 1024
+[qmsum]
+bench = "qmsum"
+docs_train = 178
+docs_select = 13
+items_train = 1280
+items_heldout = 100
+trace_tokens = 512
+""",
+    "methods/kvlingo-task.toml": """
+extends = "kvlingo"
+[stage1]
+nu = 2
+[stage1.docs]
+source = "task"
+name = "{bench}"
+n_train = "{docs_train}"
+n_select = "{docs_select}"
+stride = 1
+scan_limit = 0
+token_cap = 6553600
+[stage2.data]
+kind = "traces"
+task = "{bench}"
+traces_eval = "{task}_traces"
+n_train = "{items_train}"
+n_heldout = "{items_heldout}"
+context_len = 32768
+trace_tokens = "{trace_tokens}"
+[stage2.cont]
+length = "{trace_tokens}"
 """,
     "methods/ridge.toml": """
 seed = 0
@@ -112,7 +151,6 @@ score_lam = 1e-6
 score_slots = ["k", "v"]
 k_candidates = [1, 2, 4]
 center = true
-solve_dtype = "float64"
 [stage1.docs]
 source = "pool"
 name = "generic-mix-v1"
@@ -121,17 +159,13 @@ n_train = 200
 n_select = 25
 context_len = 16384
 stride = 16
-select_stride = 1
 scan_limit = 160000
 token_cap = 0
 """,
     "evals/_base.toml": """
 [defaults]
 seed = 0
-screen_n = 100
-context_cap = 32768
 map_dtype = "bf16"
-filter_tokenizer = "qwen3-1.7b"
 task_splits = false
 score_after_think = false
 chance = "none"
@@ -163,8 +197,6 @@ thinking = false
 budget_first = "none"
 budget_retry = "none"
 sampling = "none"
-sampler = "none"
-loop = "none"
 n = 500
 scorer = "none"
 group = "long-off"
@@ -178,9 +210,7 @@ split = "ctx"
 thinking = true
 budget_first = 4096
 budget_retry = 8192
-sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
-sampler = "continuous-v1"
-loop = { min_period = 4, max_period = 256, repeats = 3, check_every = 256, stop = true }
+sampling = "think"
 order = "round_robin"
 n = 500
 scorer = "letter"
@@ -189,6 +219,34 @@ label = "QuALITY (think)"
 [quality_think.prompt]
 answer_pattern = 'Answer:\\s*\\(?([A-J])\\b'
 boxed_fallback = true
+[deveval_traces]
+bench = "deveval"
+mode = "traces"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 1024
+budget_retry = "none"
+sampling = "nothink"
+n = 454
+scorer = "none"
+task_splits = true
+group = "traces"
+label = "DevEval"
+[deveval_task]
+bench = "deveval"
+mode = "generate"
+format = "chat"
+split = "ctx"
+thinking = false
+budget_first = 1024
+budget_retry = "none"
+sampling = "nothink"
+n = 454
+scorer = "none"
+task_splits = true
+group = "gen-off"
+label = "DevEval"
 [suites]
 core = ["quality_off", "quality_think"]
 """,
@@ -203,8 +261,6 @@ thinking = false
 budget_first = "none"
 budget_retry = "none"
 sampling = "none"
-sampler = "none"
-loop = "none"
 n = 500
 scorer = "none"
 group = "short-off"
@@ -213,12 +269,7 @@ label = "HellaSwag"
     "pairs/tiny-a__tiny-b.toml": """
 source = "tiny-a"
 receiver = "tiny-b"
-stage1_context_len = {}
-map_override = {}
 arms = ["native:source", "map:sup1k", "native:receiver"]
-[layout]
-fit = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
-eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
 [backends]
 answers = "hf"
 natives = { "tiny-a" = "hf", "tiny-b" = "openrouter:tiny-b-pinned" }
@@ -231,19 +282,11 @@ preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 16, "stage1.intercept" = { index = "auto" } }
 [controls.ft_gold]
-preset = "ft-gold-deveval"
+preset = "ft-gold"
+tasks = ["deveval"]
 evals = ["quality_think"]
 [evals]
 suite = "core"
-add = []
-drop = []
-substitute = {}
-n = {}
-n_all = "none"
-[plot]
-source = "Tiny A"
-receiver = "Tiny B"
-models = {}
 [speed]
 teacher_memo_gb = 420
 """,
@@ -251,11 +294,6 @@ teacher_memo_gb = 420
 gpus = 8
 retries = 3
 retry_backoff_s = [60, 300, 900]
-push_every_s = 600
-push_moments_every_s = 3600
-push_resume_every_s = 1800
-heartbeat_s = 30
-stale_after_s = 300
 allow_paid = true
 screen_n = "none"
 [[jobs]]
@@ -266,17 +304,15 @@ evals = []
 [[plots]]
 name = "ladder"
 kind = "ladder"
-pair = "none"
 source = "tiny-a"
 receivers = ["tiny-b"]
 map = "sup1k"
-stats = { n_boot = 10000, boot_seed = 0, ci = "percentile95", gap_require_sig = false, gap_require_positive = false }
 """,
-    "controls/ft-gold-deveval.toml": """
+    "controls/ft-gold.toml": """
 kind = "sft"
-task = "deveval"
-prompts_eval = "deveval_task"
-n_train = 454
+task = "{bench}"
+prompts_eval = "{prompts_eval}"
+n_train = "{items_train}"
 mode = "full"
 target = "gold"
 target_eval = "none"
@@ -298,6 +334,8 @@ grad_clip = 1
 warmup_frac = 0.03
 schedule = "cosine"
 seed = 0
+[tasks]
+deveval = { prompts_eval = "deveval_task" }
 """,
 }
 

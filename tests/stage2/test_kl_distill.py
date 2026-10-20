@@ -9,10 +9,11 @@ import pytest
 import torch
 
 from kvt.config.schema import SpeedConfig
+from kvt.methods import kl_distill
 from kvt.methods.base import stage2_plugin
 from kvt.methods.kl_distill import KLDistill
 from kvt.train.loop import TrainingPaused
-from tests.stage2.conftest import RowsExample, ScriptedStop, distill_cfg, make_ctx, toy_examples, toy_map, toy_pair
+from tests.stage2.conftest import ScriptedStop, distill_cfg, make_ctx, toy_examples, toy_map, toy_pair, with_rows
 
 
 def _data():  # noqa: ANN202
@@ -119,14 +120,37 @@ def test_student_rollouts_sampled_once_and_restored(tmp_path: Path) -> None:
     assert calls == [3]
 
 
+def test_rollouts_resume_mid_set(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Rollouts are saved every ROLLOUT_CHUNK examples (masks included): a crash redoes only the unsaved chunk."""
+    src, tgt = toy_pair("gqa")
+    base = toy_map(src, tgt)
+    train, _held = _data()
+    monkeypatch.setattr(kl_distill, "ROLLOUT_CHUNK", 2)
+    calls: list[list[str]] = []
+
+    def rollout(m, prompts):  # noqa: ANN001, ANN202
+        calls.append([p.id for p in prompts])
+        if len(calls) == 2:
+            raise RuntimeError("crash")
+        return tuple(with_rows(replace(p, cont=(5, 6, 7, 8)), 1) for p in prompts)
+
+    ctx = make_ctx(src, tgt, train, (), root=tmp_path, rollout=rollout)
+    with pytest.raises(RuntimeError):
+        kl_distill.rollouts(ctx, base, train, "rollouts.train")
+    got = kl_distill.rollouts(make_ctx(src, tgt, train, (), root=tmp_path, rollout=rollout), base, train,
+                              "rollouts.train")
+    assert calls == [["ex0", "ex1"], ["ex2", "ex3"], ["ex2", "ex3"], ["ex4", "ex5"]]
+    assert [e.id for e in got] == [e.id for e in train] and all(e.mask == (False, True, True, True) for e in got)
+
+
 def test_traces_eval_path_and_rows(tmp_path: Path) -> None:
     src, tgt = toy_pair("gqa")
     base = toy_map(src, tgt)
     train, held = _data()
-    rows = lambda ex: tuple(RowsExample(**{**e.__dict__, "loss_rows": (1, len(e.cont))}) for e in ex)  # noqa: E731
+    rows = lambda ex: tuple(with_rows(e, 1) for e in ex)  # noqa: E731
     cfg = distill_cfg(steps=4, rule="early_stop", patience=2, traces=True, length=8)    # question rows unsupervised
     out, rec = KLDistill().train(cfg, base, make_ctx(src, tgt, rows(train), rows(held), root=tmp_path))
-    assert rec["selection"].startswith("eval path") and dict(rec["curve"])[0] > 0
+    assert rec["selection"] == "eval_dtype" and dict(rec["curve"])[0] > 0
 
 
 def test_per_layer_and_mlp_adapter(tmp_path: Path) -> None:
@@ -141,5 +165,5 @@ def test_per_layer_and_mlp_adapter(tmp_path: Path) -> None:
 def test_rejects_overlong_continuation(tmp_path: Path) -> None:
     src, tgt = toy_pair("gqa")
     train, held = _data()
-    with pytest.raises(ValueError, match="supervised rows > cont.length"):
+    with pytest.raises(ValueError, match="supervised rows vs cont.length"):
         KLDistill().train(distill_cfg(length=5), toy_map(src, tgt), make_ctx(src, tgt, train, held, root=tmp_path))

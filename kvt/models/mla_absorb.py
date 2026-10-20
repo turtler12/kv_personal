@@ -19,8 +19,8 @@ and context run in float32; what remains is accumulation order (float tolerance 
 Use: :func:`install_absorbed_decode` patches every MLA attention module of a model, but the absorbed form only runs
 for one-query calls on a cache that opts in (``kvt_absorb = True``: the static decode state of
 ``kvt.models.mla_dsa``); every other call (prefill, stage-2 forwards, plain DynamicCache decode) takes the
-transformers path unchanged. Ported from the old ``kvt/glm5_absorb.py`` (which patched GLM-5.3 only); here both GLM
-families use it because the math is the same MLA (judgment call, recorded in the agent report).
+transformers path unchanged. Both GLM families use it: the math is the same MLA (the old ``kvt/glm5_absorb.py``
+patched GLM-5.3 only, so Flash native decode differs from the old rows by float noise).
 """
 
 from __future__ import annotations

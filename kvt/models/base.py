@@ -370,8 +370,9 @@ class ModelAdapter(ABC):
 
         ``positions`` [B, T] int64 = the token position of every cache column per row (a left-padded batch: pad
         columns clamped to 0, real tokens at 0..len-1); the strip uses ``positions[:, ::stride]``. None = column t holds
-        position t, which is only true for an UNPADDED cache: an adapter that knows its cache came from a left-padded
-        forward (a 2-D ``attention_mask`` with zeros) raises ValueError when ``positions`` is None (B2)."""
+        position t, which is only true for an unshifted cache: every adapter marks a cache whose columns may hold other
+        positions (:func:`mark_shifted`, from :func:`shifted_feed` or ``from_slots`` at other positions) and raises
+        ValueError on a marked cache when ``positions`` is None (B2)."""
 
     @abstractmethod
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
@@ -451,12 +452,8 @@ CROSS_ROUTES: dict[tuple[str, str], Mapping[str, tuple[str, ...]]] = {}
 """(source kind, receiver kind) -> routing table for pairs of DIFFERENT adapter kinds. Empty: cross-family pairs are
 refused until a table is added here."""
 
-# TRANSITIONAL (deleted by the R2 adapter agents): the same-kind tables of adapters that do not declare ``ROUTES`` yet.
-# critic #1 (glm5_map.py:203-213, :258): keys from keys, latents from latents; only the index reads both, slot-major.
-_UNDECLARED_ROUTES: dict[str, Mapping[str, tuple[str, ...]]] = {
-    "gqa": {"k": ("k",), "v": ("v",)},
-    "mla_dsa": {"rope_k": ("rope_k",), "latent": ("latent",), "index": ("rope_k", "latent")},
-}
+# TRANSITIONAL (deleted once GqaAdapter and the test fakes declare ``ROUTES``; MLA declares its own).
+_UNDECLARED_ROUTES: dict[str, Mapping[str, tuple[str, ...]]] = {"gqa": {"k": ("k",), "v": ("v",)}}
 
 
 def _kind(a: type[ModelAdapter] | str) -> str:
@@ -558,6 +555,33 @@ def feature_groups(route: Routing, src_spec: CacheSpec) -> tuple[FeatureGroup, .
 
 
 # ------------------------------------------------------------------------------------------------- start tokens
+# ------------------------------------------------------------------------------------------------- shifted caches (B2)
+SHIFTED_ATTR = "_kvt_columns_shifted"
+"""Attribute set (True) on a native cache whose column t may not hold token position t."""
+
+
+def mark_shifted(cache: NativeCache) -> None:
+    """Mark ``cache`` as holding columns at positions other than their index (``to_slots`` then needs positions)."""
+    setattr(cache, SHIFTED_ATTR, True)
+
+
+def is_shifted(cache: NativeCache) -> bool:
+    return bool(getattr(cache, SHIFTED_ATTR, False))
+
+
+def shifted_feed(past: int, position_ids: Tensor, attention_mask: Tensor | None) -> bool:
+    """Whether a forward of ``position_ids`` [B, T] on a cache of ``past`` columns leaves some column != its token
+    position: a 2-D mask with a pad before a real token (left padding; right padding keeps column = position), or
+    positions other than ``past .. past + T - 1``. Adapters call it in ``forward`` and :func:`mark_shifted` the cache."""
+    if attention_mask is not None and attention_mask.ndim == 2:
+        m = attention_mask.bool()
+        if bool((~m[:, :-1] & m[:, 1:]).any()):
+            return True
+    t = int(position_ids.shape[-1])
+    ref = torch.arange(past, past + t, device=position_ids.device)
+    return not bool((position_ids == ref).all())
+
+
 def exactly_one_start(ids: Sequence[int], start: Sequence[int]) -> None:
     """The one start-token guard of stage 1, stage 2 and eval: ``ids`` must begin with ``start`` exactly once
     (raw sequences: ``seq_prefix`` ids; chat sequences: the chat head's start ids). Empty ``start`` passes."""

@@ -10,8 +10,9 @@ from pathlib import Path
 import pytest
 import torch
 
+from kvt.config.load import load_globals
 from kvt.config.schema import SpeedConfig
-from kvt.gen.base import GenRequest, GenResult, make_generator
+from kvt.gen.base import GenRequest, GenResult
 from kvt.gen.local import LocalGenerator
 from kvt.gen.parity import parity_report, turn_nll
 from kvt.models.base import Placement
@@ -19,6 +20,7 @@ from tests.fakes.fake_adapter import FakeAdapter, FakeConfig
 from tests.fixtures.tiny_models import build
 
 CPU = Placement(devices=("cpu",))
+LOOP = load_globals().loop
 
 
 @pytest.fixture
@@ -30,7 +32,7 @@ def roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
 
 def _greedy(a, prompts: dict[str, list[int]], n: int) -> dict[str, GenResult]:  # noqa: ANN001
     out: dict[str, GenResult] = {}
-    gen = LocalGenerator.from_adapter(a, speed=SpeedConfig(cuda_graphs=False))
+    gen = LocalGenerator.from_adapter(a, speed=SpeedConfig(cuda_graphs=False), loop=LOOP)
     gen.run([GenRequest(row_id=k, prompt_ids=tuple(p), messages=None, thinking=False, max_new=n, sampling=None,
                         seed=0, stop_ids=frozenset()) for k, p in prompts.items()],
             lambda r: out.__setitem__(r.row_id, r), done=frozenset())
@@ -62,10 +64,8 @@ def test_parity_report(tmp_path: Path) -> None:
 
 def test_owning_local_generator(roots: Path) -> None:
     fx = build("qwen3", roots / "tiny")
-    from kvt.config.schema import BackendId
-
-    gen = make_generator(fx.spec, BackendId(kind="hf"), placement=CPU, speed=SpeedConfig(cuda_graphs=False))
-    assert isinstance(gen, LocalGenerator) and gen.backend.identity() == {"kind": "hf"}
+    gen = LocalGenerator(fx.spec, placement=CPU, speed=SpeedConfig(cuda_graphs=False), loop=LOOP)
+    assert gen.backend.identity() == {"kind": "hf"}
     out: list[GenResult] = []
     gen.run([GenRequest(row_id="r", prompt_ids=tuple(fx.ids(6, 1).tolist()), messages=None, thinking=False,
                         max_new=3, sampling=None, seed=0, stop_ids=frozenset())], out.append, done=frozenset())

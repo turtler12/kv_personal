@@ -18,29 +18,46 @@ def tokenizer(name: str):
 
 
 # ------------------------------------------------------------------------------------------------- toy pieces
+import re  # noqa: E402
 from collections.abc import Callable, Iterable, Mapping, Sequence  # noqa: E402
 from dataclasses import dataclass, field, replace  # noqa: E402
 
 import torch  # noqa: E402
 
-from kvt.config.schema import EvalSpec, Sampling  # noqa: E402
+from kvt.config.load import load_globals  # noqa: E402
+from kvt.config.schema import EvalSpec, PromptTemplate  # noqa: E402
 from kvt.evals.base import BenchItem  # noqa: E402
 from kvt.evals.benches.core import BenchBase  # noqa: E402
-from kvt.evals.benches.templates import Templates, version  # noqa: E402
 from kvt.gen.base import GenRequest, GenResult  # noqa: E402
 from kvt.maps.artifact import SlotLayerMap, SlotMap  # noqa: E402
 from tests.fakes.fake_adapter import FakeTokenizer  # noqa: E402
 
-TEMPLATES = Templates(context="", question="Q: {q}", answer_cue="\nAnswer:", option_line="\n{letter}. {option}",
-                      letters="ABCDEFGHIJ", continuation=" {option}",
-                      chat_instruction='\n\nThink it through, then answer "Answer: X".', strip_before_instruction=True,
-                      qonly_context="(document omitted)\n\n")
+TEMPLATES = PromptTemplate(context="", question="Q: {q}", answer_cue="\nAnswer:", option_line="\n{letter}. {option}",
+                           letters="ABCDEFGHIJ", continuation=" {option}",
+                           chat_instruction='\n\nThink it through, then answer "Answer: X".',
+                           strip_before_instruction=True, qonly_context="(document omitted)\n\n", chat_joiner="\n\n",
+                           short_fallback="Question: ", answer_pattern=r"Answer:\s*\**\s*\(?([A-J])\b",
+                           boxed_fallback=True)
+RULES = load_globals()
+
+
+def rules_with(**evals):  # noqa: ANN003, ANN201
+    """The real globals with ``[evals]`` fields replaced (e.g. a small context cap)."""
+    return replace(RULES, evals=replace(RULES.evals, **evals))
 
 
 class ChatTok(FakeTokenizer):
-    """FakeTokenizer that also knows the Qwen3 stop tokens (single ids) so chat stop ids resolve."""
+    """FakeTokenizer that also knows the Qwen3 stop tokens and the reasoning markers (single added ids) so chat stop
+    ids resolve and ``ChatFormat.bind`` / ``think_stats`` work."""
 
-    extra = {"<|im_end|>": 2, "<|endoftext|>": 0, "<s>": 1}
+    extra = {"<|im_end|>": 2, "<|endoftext|>": 0, "<s>": 1, "<think>": 59, "</think>": 60}
+    added_tokens_decoder = {59: "<think>", 60: "</think>"}
+
+    def encode(self, text, add_special_tokens=False):  # noqa: ANN001, ANN201
+        out: list[int] = []
+        for piece in re.split("(</?think>)", text):
+            out += [self.extra[piece]] if piece in ("<think>", "</think>") else super().encode(piece, add_special_tokens)
+        return out
 
     def convert_tokens_to_ids(self, tokens):  # noqa: ANN001, ANN201
         if isinstance(tokens, str) and tokens in self.extra:
@@ -50,23 +67,13 @@ class ChatTok(FakeTokenizer):
 
 @dataclass
 class FakeBench(BenchBase):
-    """An in-memory bench: ``eval_items`` / ``tasks`` given, templates fixed (no TOML entry)."""
+    """An in-memory bench: ``eval_items`` / ``tasks`` given as rendered items (no loader, no templates)."""
 
     eval_items: list[BenchItem] = field(default_factory=list)
     tasks: dict[str, list[BenchItem]] = field(default_factory=dict)
-    fixed: Templates = TEMPLATES
 
-    def __post_init__(self) -> None:
-        self.templates = self.fixed
-        self.version = version(self.fixed)
-
-    def _load_eval(self, filter_tok):  # noqa: ANN001, ANN202
-        return list(self.eval_items)
-
-    def items(self, which, filter_tok=None):  # noqa: ANN001, ANN201
-        if which == "eval":
-            return super().items(which, filter_tok)
-        return list(self.tasks[which])
+    def items(self, which, *, prompt, rules, filter_tok=None):  # noqa: ANN001, ANN201
+        return list(self.eval_items) if which == "eval" else list(self.tasks[which])
 
 
 def item(i: int, doc: str = "d0", gold: str = "B", context: str | None = None, n_opts: int = 3) -> BenchItem:
@@ -76,9 +83,9 @@ def item(i: int, doc: str = "d0", gold: str = "B", context: str | None = None, n
 
 def make_spec(**kw) -> EvalSpec:  # noqa: ANN003
     base = dict(id="fake_gen", bench="fakebench", mode="generate", format="chat", split="ctx", thinking=True,
-                budget_first=16, budget_retry=48, sampling=Sampling(temperature=0.6, top_p=0.95, top_k=20), n=10,
-                screen_n=2, scorer="letter", score_after_think=False, group="g", label="Fake", chance=None,
-                context_cap=200, map_dtype="fp32", seed=0, task_splits=True, filter_tokenizer="qwen3-1.7b")
+                budget_first=16, budget_retry=48, sampling="think", order="bench", prompt=TEMPLATES, n=10,
+                scorer="letter", score_after_think=False, group="g", label="Fake", chance=None, map_dtype="fp32",
+                seed=0, task_splits=True, data=())
     base.update(kw)
     return EvalSpec(**base)
 
@@ -114,5 +121,5 @@ def identity_map(a) -> SlotMap:
     return SlotMap(source=ident, receiver=ident, n_target_layers=a.cache.n_layers, layers=tuple(layers), meta={})
 
 
-__all__ = ["TEMPLATES", "ChatTok", "FakeBench", "Scripted", "identity_map", "item", "make_spec", "replace",
-           "tokenizer"]
+__all__ = ["RULES", "TEMPLATES", "ChatTok", "FakeBench", "Scripted", "identity_map", "item", "make_spec", "replace",
+           "rules_with", "tokenizer"]

@@ -10,21 +10,16 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
 import torch
 
+from kvt.config.load import load_globals
 from kvt.config.schema import Sampling, SpeedConfig
 from kvt.engine.base import item_seed
-from kvt.engine.padded import (
-    LOOP_CHECK_EVERY,
-    PaddedEngine,
-    _Row,
-    is_looping,
-    plan_buckets,
-)
+from kvt.engine.padded import PaddedEngine, _Row, is_looping, plan_buckets
 from kvt.gen.base import GenRequest, GenResult
 from kvt.gen.local import LocalGenerator
 from kvt.models import registry
@@ -33,6 +28,7 @@ from tests.fakes.fake_adapter import FakeAdapter, FakeConfig, FakeMlaAdapter
 from tests.fixtures.tiny_models import REL_TOL, build
 
 CPU = Placement(devices=("cpu",))
+LOOP = load_globals().loop
 THINK = Sampling(temperature=0.6, top_p=0.95, top_k=20)
 NOTHINK = Sampling(temperature=0.7, top_p=0.8, top_k=20)
 
@@ -54,7 +50,7 @@ def _req(rid: str, prompt: list[int], max_new: int, *, sampling: Sampling | None
 
 def _run(adapter: ModelAdapter, reqs: list[GenRequest], *, slots: int | str = "auto",
          done: frozenset[str] = frozenset()) -> dict[str, GenResult]:
-    gen = LocalGenerator.from_adapter(adapter, speed=SpeedConfig(ring_slots=slots, cuda_graphs=False))
+    gen = LocalGenerator.from_adapter(adapter, speed=SpeedConfig(ring_slots=slots, cuda_graphs=False), loop=LOOP)
     out: dict[str, GenResult] = {}
     gen.run(reqs, lambda r: out.__setitem__(r.row_id, r), done=done)
     gen.close()
@@ -158,17 +154,23 @@ def test_stop_ids_budget_and_done() -> None:
 
 
 def test_loop_rule() -> None:
-    assert is_looping([1, 2, 3, 4] * 3)
-    assert not is_looping([1, 2, 3, 4] * 2 + [1, 2, 3])
-    assert not is_looping(list(range(40)))
-    loop = [5, 6, 7, 8] * (LOOP_CHECK_EVERY // 4)
-    req = _req("x", [1, 2], 10 * LOOP_CHECK_EVERY)
-    row = _Row(req, None)
-    assert not any(row.push(t) for t in loop)       # answer sets / rollouts keep loops
-    object.__setattr__(req, "stop_loops", True)     # eval rows stop at a loop (ifc_F-gen.md #1)
-    row = _Row(req, None)
-    ends = [row.push(t) for t in loop]
+    assert (LOOP.min_period, LOOP.max_period, LOOP.repeats, LOOP.check_every) == (4, 256, 3, 256)   # old reason
+    assert is_looping([1, 2, 3, 4] * 3, LOOP)
+    assert not is_looping([1, 2, 3, 4] * 2 + [1, 2, 3], LOOP)
+    assert not is_looping(list(range(40)), LOOP)
+    assert not is_looping([1, 2, 3] * 5, LOOP) and is_looping([1, 2, 3] * 5, replace(LOOP, min_period=3))
+    toks = [5, 6, 7, 8] * (LOOP.check_every // 4)
+    row = _Row(_req("x", [1, 2], 10 * LOOP.check_every), None, None)
+    assert not any(row.push(t) for t in toks)       # answer sets / rollouts keep loops
+    row = _Row(_req("x", [1, 2], 10 * LOOP.check_every), None, LOOP)
+    ends = [row.push(t) for t in toks]              # eval rows stop at a loop
     assert ends[-1] and not any(ends[:-1]) and row.finish == "length"
+    a = FakeAdapter.build(FakeConfig(family="gqa", seed=2))
+    stops = replace(_req("s", [5, 6], 2 * LOOP.check_every), stop_loops=True)
+    with pytest.MonkeyPatch.context() as mp:        # every check finds a loop: the row ends at check_every tokens
+        mp.setattr("kvt.engine.padded.is_looping", lambda toks, loop: True)
+        got = _run(a, [stops, replace(stops, row_id="k", stop_loops=False)])
+    assert len(got["s"].ids) == LOOP.check_every and len(got["k"].ids) == 2 * LOOP.check_every
 
 
 def test_validation() -> None:
@@ -239,7 +241,7 @@ def test_decode_states_sized_from_this_pass() -> None:
     a.new_decode_state = spy   # type: ignore[method-assign]
     long_done = _req("long", [5] * 200, 30)
     short = [_req(f"s{i}", [5 + i] * (4 + i), 6) for i in range(3)]
-    eng = PaddedEngine(a, slots=4)
+    eng = PaddedEngine(a, loop=LOOP, slots=4)
     eng.generate([long_done, *short], lambda r: None, done=frozenset({"long"}))
     assert made == [(3, 6 + 6)]                 # capacity from the 3 pending requests, slots <= requests
 

@@ -1,5 +1,6 @@
 # ERNIE-4.5-21B-A3B-PT (MoE 64 experts top-6, GQA 4 KV heads x 128 (config has no head_dim: 2560 / 20 heads),
 # INTERLEAVED RoPE theta 5e5; the MTP block is not loaded). Pin: old kvt/registry.py. No thinking toggle.
+label = "ERNIE-4.5-21B-A3B"
 hf_id = "baidu/ERNIE-4.5-21B-A3B-PT"
 revision = "87db95487941cb39592ee0abca3b9155a6d19c5c"
 adapter = "gqa"

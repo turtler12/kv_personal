@@ -1,9 +1,0 @@
-# th_fkdf_contractnli_lr5e-06_s0b-ep2: 8b_think: 1,280 / 1,280 finished: eff batch 16
-extends = "_ft-distill"
-task = "contractnli_d50q10"
-prompts_eval = "contractnli_think"
-target = "eval_rows"
-target_eval = "contractnli_think"
-n_train = 1280
-checkpoint_epoch = 2
-eff_batch = 16

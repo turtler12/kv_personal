@@ -1,5 +1,5 @@
-"""Choice mode on the toy adapter: decode-state option scoring equals a full forward, option batching is exact, the
-letter option mass, a mapped prefix through an identity map equals the native prefix, and run_choice rows."""
+"""Choice mode on the toy adapter: boundary-forward option scoring equals a full forward and leaves the prefix
+cache unchanged, option batching is exact, the letter option mass, a mapped prefix through an identity map equals the native prefix, and run_choice rows."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 import torch
-from h_evals_util import TEMPLATES, ChatTok, FakeBench, identity_map, item, make_spec
+from h_evals_util import RULES, TEMPLATES, ChatTok, FakeBench, identity_map, item, make_spec
 from torch.nn import functional as F
 
 from kvt.config.schema import BackendId, SpeedConfig
@@ -32,7 +32,7 @@ def adapter():
 
 def spec(**kw):  # noqa: ANN003
     base = dict(mode="choice", format="option_nll", thinking=False, budget_first=None, budget_retry=None,
-                sampling=None, scorer=None)
+                sampling=None, scorer=None, prompt=TEMPLATES)
     return make_spec(**{**base, **kw})
 
 
@@ -47,9 +47,10 @@ def reference_nll(adapter, ids, option):  # noqa: ANN001, ANN201
 
 def test_option_scores_equal_full_forward(adapter):
     it = item(1, n_opts=4)
-    p = build_prompt(spec(), it, adapter.spec, TOK, qonly=False, templates=TEMPLATES)
+    p = build_prompt(spec(), it, adapter.spec, TOK, qonly=False)
     cache = NativePrefix("k", p.ids[:p.context_len]).build(adapter)
     nll, mass = option_scores(adapter, cache, p, option_batch=None)
+    assert cache.get_seq_length() == p.context_len                       # the shared prefix is not extended
     ref = [reference_nll(adapter, p.ids, o) for o in p.options]
     assert nll == pytest.approx(ref, abs=1e-4) and mass is None
     one_by_one, _ = option_scores(adapter, cache, p, option_batch=1)
@@ -57,7 +58,7 @@ def test_option_scores_equal_full_forward(adapter):
 
 
 def test_letters_mass(adapter):
-    p = build_prompt(spec(format="letters"), item(2), adapter.spec, TOK, qonly=False, templates=LETTERS)
+    p = build_prompt(spec(format="letters", prompt=LETTERS), item(2), adapter.spec, TOK, qonly=False)
     assert all(len(o) == 1 for o in p.options)
     cache = NativePrefix("k", p.ids[:p.context_len]).build(adapter)
     nll, mass = option_scores(adapter, cache, p, option_batch=None)
@@ -69,7 +70,7 @@ def test_letters_mass(adapter):
 
 
 def test_mapped_identity_prefix_equals_native(adapter):
-    p = build_prompt(spec(format="letters"), item(3), adapter.spec, TOK, qonly=False, templates=LETTERS)
+    p = build_prompt(spec(format="letters", prompt=LETTERS), item(3), adapter.spec, TOK, qonly=False)
     ids = p.ids[:p.context_len]
     native, _ = option_scores(adapter, NativePrefix("n", ids).build(adapter), p, option_batch=None)
     mapped_cache = MappedPrefix("m", ids, source=adapter, slot_map=identity_map(adapter), map_dtype="fp32").build(adapter)
@@ -80,14 +81,14 @@ def test_mapped_identity_prefix_equals_native(adapter):
 def test_run_choice_rows_and_resume(roots, adapter, monkeypatch):
     items = [item(i, doc=f"d{i // 2}", gold="ABC"[i % 3]) for i in range(4)]
     monkeypatch.setitem(benches.BENCHES, "fakebench",
-                        FakeBench(name="fakebench", kind="letter", task=None, eval_items=items, fixed=LETTERS))
+                        FakeBench(name="fakebench", eval_items=items))
     arm = ArmId(kind="native", label="native:receiver", model=adapter.spec.name, backend=BackendId(kind="hf"))
     loaded = Loaded(model=adapter.spec, tok=TOK, decoder=adapter, served={"revision": "r"})
-    s = spec(format="letters", task_splits=False)
+    s = spec(format="letters", task_splits=False, prompt=LETTERS)
 
     def go(n):  # noqa: ANN001, ANN202
         return run_loaded(s, arm, loaded, models={adapter.spec.name: adapter.spec}, n=n, items="eval", shard=None,
-                          n_shards=1, speed=SpeedConfig(), filter_tok=None)
+                          n_shards=1, speed=SpeedConfig(), rules=RULES, filter_tok=None)
 
     path = go(3)
     _, rows = read_with_shards(path)

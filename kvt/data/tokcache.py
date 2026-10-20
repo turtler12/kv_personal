@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -23,18 +22,9 @@ from kvt.store.atomic import read_text, write_text_atomic
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-__all__ = ["TokCache", "count_tokens", "text_sha"]
+__all__ = ["TokCache"]
 
 FORMAT = "kvt-tokcache-v1"
-
-
-def text_sha(text: str) -> str:
-    """sha256 (16 hex) of the UTF-8 text."""
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
-
-
-def count_tokens(tok: PreTrainedTokenizerBase, text: str) -> int:
-    return len(tok.encode(text, add_special_tokens=False))
 
 
 class TokCache:
@@ -43,7 +33,6 @@ class TokCache:
 
     def __init__(self, dataset_pin: str, tok: PreTrainedTokenizerBase) -> None:
         self.dataset_pin = dataset_pin
-        self.tok = tok
         self.digest = tokenizer_digest(tok)
         self.path: Path = paths.tokcache_dir() / f"docs-{h16(dataset_pin)}-{self.digest}.json"
         self._counts: dict[str, int] = {}
@@ -56,7 +45,7 @@ class TokCache:
 
     @staticmethod
     def entry(row: int, text: str) -> str:
-        return f"{row}:{text_sha(text)}"
+        return f"{row}:{hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]}"
 
     def get(self, row: int, text: str) -> int | None:
         """The cached count of ``text`` at ``row``, or None."""
@@ -67,20 +56,6 @@ class TokCache:
         if self._counts.get(key) != n:
             self._counts[key] = int(n)
             self._dirty = True
-
-    def counts(self, rows: Sequence[int], texts: Sequence[str]) -> list[int]:
-        """Token counts of ``texts`` (row ``rows[i]``), computing and caching the missing ones."""
-        if len(rows) != len(texts):
-            raise ValueError(f"{len(rows)} rows for {len(texts)} texts")
-        out = []
-        for r, t in zip(rows, texts, strict=True):
-            n = self.get(r, t)
-            if n is None:
-                n = count_tokens(self.tok, t)
-                self.put(r, t, n)
-            out.append(n)
-        self.flush()
-        return out
 
     def flush(self) -> None:
         """Write the cache if it gained entries (atomic; the file only ever grows)."""

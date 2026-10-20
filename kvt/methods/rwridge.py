@@ -3,16 +3,16 @@ weighted, per target layer and head block, by the receiver's own long-range atte
 (``ModelAdapter.attention_mass``, ATTENTION_SCORES).
 
 1. Captures (:func:`kvt.stats.capture.capture_set`): strided slots of both models + the raw mass per train doc.
-2. Layer order: unweighted single-source same-head R^2 (``score_lam``) from moments accumulated over the captures,
-   as ridge (the old rwridge reused ridge's layer scores).
+2. Layer order: unweighted single-source same-head R^2 over ``score_slots`` (``score_lam``) from moments accumulated
+   over the captures, as ridge (the old rwridge reused ridge's layer scores).
 3. Weights (:func:`temper_weights`): each (layer, head) row over ALL train samples -> mean 1 -> ``** gamma`` -> clip
    to [clip_min, clip_max] -> mean 1 (an all-zero row falls back to uniform).
 4. Per (target layer, slot, head h): the weighted centered ridge ``x_mean = sum w x / sum w``,
    ``(Xc^T W Xc + lam I) B = Xc^T W Yc`` (``fit_weighted_centered_ridge``), read off weighted fp64 moments of the
    top-k_max layers' features (the top-k orders are prefixes of one ranking, so every k's system is a sub-block);
-   float64 re-solve on a non-finite ``solve_dtype`` solve, an error if still non-finite. Per-head means -> the
-   SlotMap's ``x_mean`` [heads, d_in].
-5. Every k of ``k_candidates`` -> canonical :func:`kvt.methods.select_k.select`; held-out NRMSE as a diagnostic.
+   float64 re-solve on a non-finite ``GlobalsConfig.fit.solve_dtype`` solve, an error if still non-finite. Per-head
+   means -> the SlotMap's ``x_mean`` [heads, d_in].
+5. Every k of ``k_candidates`` -> the k rule :func:`kvt.methods.select_k.select` (held-out NRMSE as a diagnostic).
 """
 
 from __future__ import annotations
@@ -27,16 +27,23 @@ from kvt.config.schema import RwridgeConfig
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.methods import select_k
 from kvt.methods.base import Record, Stage1Context, register_stage1
-from kvt.methods.nrmse import nrmse_from_sums, nrmse_sums
-from kvt.methods.ridge import build_map, group_for, layer_scores, solve_spd, top_k_layers
-from kvt.models.base import CacheSpec, Capability, Slots, input_order
+from kvt.methods.ridge import (
+    LAYER_SCORER,
+    Fallbacks,
+    build_map,
+    group_for,
+    layer_scores,
+    solve_spd,
+    stage1_rules,
+    top_k_layers,
+)
+from kvt.models.base import CacheSpec, Capability, input_order
 from kvt.stats.moments import (
     MomentAccumulator,
     accumulator_bytes,
+    features,
     host_budget_bytes,
     moments_device,
-    round_features,
-    target_features,
 )
 
 
@@ -79,7 +86,8 @@ class WeightedHeadMoments:
         self.swy += (w[:, :, None] * yh).sum(1)
         self.sw += w.sum(1)
 
-    def solve(self, cols: Tensor, *, lam: float, solve_dtype: str) -> tuple[Tensor, Tensor, Tensor]:
+    def solve(self, cols: Tensor, *, lam: float, solve_dtype: str,
+              fallbacks: Fallbacks | None = None) -> tuple[Tensor, Tensor, Tensor]:
         """(W [p_k, heads*hd], x_mean [heads, p_k], y_mean [heads*hd]) fp32 over the feature columns ``cols``."""
         if bool((self.sw <= 0).any()):
             raise ValueError("weights must have a positive sum")
@@ -90,7 +98,7 @@ class WeightedHeadMoments:
             g = self.swxx[h][cols[:, None], cols[None, :]] - torch.outer(sx, sx) / sw
             g = 0.5 * (g + g.transpose(0, 1))
             c = self.swxy[h][cols] - torch.outer(sx, sy) / sw
-            coefs.append(solve_spd(g, c, lam, dtype=solve_dtype).float())
+            coefs.append(solve_spd(g, c, lam, dtype=solve_dtype, fallbacks=fallbacks).float())
             xms.append((sx / sw).float())
             yms.append((sy / sw).float())
         return torch.cat(coefs, dim=1), torch.stack(xms), torch.cat(yms)
@@ -127,6 +135,8 @@ class Rwridge:
     target_cov: ClassVar[bool] = False
 
     def fit(self, cfg: RwridgeConfig, ctx: Stage1Context) -> tuple[SlotMap, Record]:
+        dtype = stage1_rules().fit.solve_dtype
+        fallbacks = Fallbacks()
         caps = ctx.captures()
         tgt: CacheSpec = ctx.tgt_cache
         # 2. unweighted layer scores from moments over the captures
@@ -135,7 +145,8 @@ class Rwridge:
         for i in caps:
             acc.add(caps.source(i), caps.target(i))
         m = acc.result(docs_sha=ctx.docs().sha, stride=cfg.docs.stride, n_docs=len(caps))
-        scores, scored = layer_scores(m, ctx.routing, ctx.groups, ctx.src_cache, tgt, lam=cfg.score_lam)
+        scores = layer_scores(m, ctx.routing, ctx.groups, ctx.src_cache, tgt, lam=cfg.score_lam,
+                              slots=cfg.score_slots)
         del acc, m
         # 3. tempered weights over every train sample
         masses = [caps.attention_mass(i) for i in caps]
@@ -170,8 +181,8 @@ class Rwridge:
                 w_doc = weights[:, :, offsets[i]:offsets[i + 1]].to(dev, torch.float64)
                 for u in batch:
                     t, slot, full = units[u]
-                    x = _features(src_slots, full, dev)
-                    y = target_features(tgt_slots, slot.name, (t,), slice(None), dev)
+                    x = features(src_slots, [(s, layer) for layer, s in full], slice(None), dev)
+                    y = features(tgt_slots, [(slot.name, t)], slice(None), dev)
                     accs[u].add(x, y, w_doc[t])
             for u in batch:
                 t, slot, full = units[u]
@@ -179,7 +190,7 @@ class Rwridge:
                     band_k = tuple(layer for layer, _ in full[:kmax])[:k]
                     sub = input_order(ctx.routing[slot.name], band_k)
                     W, xm, ym = accs[u].solve(_local_cols(full, sub, widths).to(dev), lam=cfg.lam,
-                                              solve_dtype=cfg.solve_dtype)
+                                              solve_dtype=dtype, fallbacks=fallbacks)
                     fitted[k][(t, slot.name)] = SlotLayerMap(target_layer=t, target_slot=slot.name, inputs=sub,
                                                              heads=slot.heads, W=W.cpu(), x_mean=xm.cpu(),
                                                              y_mean=ym.cpu())
@@ -187,23 +198,11 @@ class Rwridge:
             ctx.log(f"rwridge: weighted solves batch {bi + 1}/{len(batches)} ({len(batch)} (layer, slot) units)")
         candidates = {k: build_map(ctx.src_spec.identity(), ctx.tgt_spec.identity(), tgt, list(fitted[k].values()))
                       for k in ks}
-        sums = nrmse_sums({str(k): v for k, v in candidates.items()}, ctx, tag="candidates")
         chosen, decision = select_k.select(candidates, ctx)
-        rec: Record = {"kind": self.kind, "scored_slots": list(scored),
+        rec: Record = {"kind": self.kind, "layer_scorer": LAYER_SCORER,
                        "layer_scores": {str(t): [float(x) for x in v.tolist()] for t, v in sorted(scores.items())},
                        "weights": {"gamma": cfg.gamma, "clip_min": cfg.clip_min, "clip_max": cfg.clip_max,
                                    "min_gap": cfg.min_gap, "query_every": cfg.query_every, "sinks": cfg.sinks},
-                       "nrmse": {str(k): nrmse_from_sums(sums[str(k)]) for k in candidates},
-                       "k_decision": decision, "k": chosen}
+                       "solve_fallbacks": dict(fallbacks), "k_decision": decision, "k": chosen}
         return candidates[chosen], rec
 
-
-def _features(src: Slots, inputs: tuple[tuple[int, str], ...], device: torch.device) -> Tensor:
-    """[N, p] float64 bf16-rounded features of the ``inputs`` blocks, concatenated in order."""
-    parts = []
-    for layer, slot in inputs:
-        t = src[slot][layer]
-        if t is None:
-            raise KeyError(f"captures lack source slot {slot!r} of layer {layer}")
-        parts.append(round_features(t.reshape(-1, t.shape[-1])).to(device))
-    return torch.cat(parts, dim=-1).to(torch.float64)

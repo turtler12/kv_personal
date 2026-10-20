@@ -7,70 +7,40 @@
 extends = "_defaults"
 
 [defaults]
-sampler = "none"
-loop = "none"
-
-[hellaswag]
-bench = "hellaswag"
+sampling = "none"
 mode = "choice"
 format = "option_nll"
 split = "full"
 thinking = false
 budget_first = "none"
 budget_retry = "none"
-sampling = "none"
+order = "bench"
 n = 500
-scorer = "none"                 # choice: scored in run (the row's correct is final)
+scorer = "none"
 score_after_think = false
 group = "short-off"
+task_splits = false
+data = ["eval-hf-datasets"]
+
+[hellaswag]
+bench = "hellaswag"
 label = "HellaSwag"
 chance = 0.25
-task_splits = false
-order = "bench"
-data = ["eval-hf-datasets"]
 [hellaswag.prompt]
 question = "{text}"
 answer_cue = ""
 
 [piqa]
 bench = "piqa"
-mode = "choice"
-format = "option_nll"
-split = "full"
-thinking = false
-budget_first = "none"
-budget_retry = "none"
-sampling = "none"
-n = 500
-scorer = "none"                 # choice: scored in run (the row's correct is final)
-score_after_think = false
-group = "short-off"
 label = "PIQA"
 chance = 0.5
-task_splits = false
-order = "bench"
-data = ["eval-hf-datasets"]
 [piqa.prompt]
 question = "{text}"
 answer_cue = ""
 
 [arc]
 bench = "arc_challenge"
-mode = "choice"
-format = "option_nll"
-split = "full"
-thinking = false
-budget_first = "none"
-budget_retry = "none"
-sampling = "none"
-n = 500
-scorer = "none"                 # choice: scored in run (the row's correct is final)
-score_after_think = false
-group = "short-off"
 label = "ARC-Challenge"
 chance = "none"
-task_splits = false
-order = "bench"
-data = ["eval-hf-datasets"]
 [arc.prompt]
 question = "Question: {text}"

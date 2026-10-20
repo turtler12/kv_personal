@@ -1,4 +1,5 @@
 # Qwen3 4B (dense, GQA 8 KV heads x 128, half-split RoPE theta 1e6). Pin: old kvt/registry.py.
+label = "Qwen3-4B"
 hf_id = "Qwen/Qwen3-4B"
 revision = "1cfa9a7208912126459214e8b04321603b3df60c"
 adapter = "gqa"

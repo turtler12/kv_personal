@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import torch
 
-from kvt.config.schema import DocSetConfig
 from kvt.migrate import legacy as L
 from kvt.migrate import stats as S
 from kvt.models.base import CacheSpec, Slot, routing
@@ -62,15 +61,17 @@ def test_geometry_checked_and_written(tmp_path) -> None:  # noqa: ANN001
     else:
         raise AssertionError("a target layout without the index slot must be refused")
 
-    from kvt.config.load import load_model
+    import json
 
-    src, rcv = load_model("glm4.7-flash"), load_model("glm5.3")
-    docs = DocSetConfig(source="pool", name="generic-mix-v1", families={}, n_train=2, n_select=0, context_len=40,
-                        stride=1, scan_limit=10, token_cap=0)
-    key = S.key_of(m, groups, source=src, receiver=rcv, docs=docs)
-    S.write(tmp_path, m, key=key, source=src, receiver=rcv, docs=docs, tgt_cache=TGT, legacy_path="x",
-            legacy_entry=entry, notes=())
+    from kvt.config.load import load_globals, load_model
+    from kvt.stats.moments import moments_key
+
+    kw = {"source": load_model("glm4.7-flash"), "receiver": load_model("glm5.3"), "context_len": 40,
+          "slot_schemes": {"source": "mla-dsa-fp32strip-v1", "receiver": "mla-dsa-fp32strip-v1"},
+          "rules": load_globals()}
+    S.write(tmp_path, m, tgt_cache=TGT, legacy_path="x", legacy_entry=entry, **kw)
     back = load_moments(tmp_path / "moments.safetensors")
     g2 = back.groups["rope_k+latent"]
     assert torch.equal(g2.G, gm.G) and torch.equal(g2.C["index"], gm.C["index"])
-    assert (tmp_path / "record.json").exists()
+    record = json.loads((tmp_path / "record.json").read_text())
+    assert record["stats_key"] == moments_key(m, **kw) and record["migrated_from"]["path"] == "x"

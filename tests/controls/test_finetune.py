@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.config.schema import StopConfig
+from kvt.config.schema import EarlyStop, HeldoutConfig
 from kvt.controls import finetune as ft
 from kvt.controls.finetune import (
     LoraSet,
@@ -18,14 +18,13 @@ from kvt.controls.finetune import (
     load_control,
     logits_window,
     save_control,
-    target_window,
     train_lora_kl,
     train_sft,
+    window,
 )
 from kvt.data.base import Example
 from kvt.train.loop import TrainingPaused
 from tests.controls.ctl_helpers import (
-    RowsExample,
     ScriptedStop,
     adapter,
     golden,
@@ -112,25 +111,22 @@ def test_recompute_path_equals_plain(tmp_path: Path) -> None:
 
 # ------------------------------------------------------------------------------------------------- windows
 def test_windows() -> None:
-    ex = Example(id="a", prefix=(1, 2, 3), cont=(4, 5), thinking=None, group="a")
-    w = target_window(ex, "targets")
-    assert (w.lo, w.hi, w.targets) == (2, 4, [4, 5])
-    assert w.teacher_example().prefix == (1, 2) and w.teacher_example().cont == (3, 4)
-    tr = RowsExample(id="b", prefix=(1, 2), cont=(7, 8, 9, 10), thinking=True, group="b", loss_rows=(1, 3))
-    w = target_window(tr, "traces")
-    assert (w.lo, w.hi, w.targets) == (3, 5, [9, 10])
-    k = ft.kl_window(tr)
-    assert (k.lo, k.hi) == (3, 5)
+    gold = Example(id="a", prefix=(1, 2), cont=(3, 4, 5), thinking=None, group="a", loss_rows=(True, True, False))
+    w = window(gold)
+    assert (w.lo, w.hi, w.sel, w.targets) == (2, 4, (0, 1), [4, 5])
+    tr = Example(id="b", prefix=(1, 2), cont=(7, 8, 9, 10, 11), thinking=True, group="b",
+                 loss_rows=(False, True, False, True, False))
+    w = window(tr)
+    assert (w.lo, w.hi, w.sel, w.targets) == (3, 6, (0, 2), [9, 11])
     with pytest.raises(ValueError, match="past the sequence"):
-        target_window(RowsExample(id="c", prefix=(1,), cont=(2, 3), thinking=None, group="c", loss_rows=(0, 2)),
-                      "traces")
+        _ = window(Example(id="c", prefix=(1,), cont=(2, 3), thinking=None, group="c")).targets
 
 
 def test_schedule_helpers() -> None:
     cfg = sft_cfg("full")
     assert ft.sft_schedule(cfg, 5) == (3, 6, 1)
-    assert sorted(ft.epoch_order(5, 0, 1)) == list(range(5))
-    assert ft.epoch_order(5, 0, 1) != ft.epoch_order(5, 0, 2)
+    assert sorted(ft.epoch_order(5, 0, 1, "s")) == list(range(5))
+    assert ft.epoch_order(5, 0, 1, "s") != ft.epoch_order(5, 0, 2, "s")
     assert ft.sft_lr(0, cfg, 6, 1) == cfg.lr and ft.sft_lr(6, cfg, 6, 1) == pytest.approx(0.0)
 
 
@@ -158,7 +154,8 @@ def test_lora_kl_pause_resume(tmp_path: Path) -> None:
 
 def test_lora_kl_selects_step_0(tmp_path: Path) -> None:
     """finalized before any later check: step 0 (the source itself) wins and no tensors are stored."""
-    cfg = lora_cfg(stop=StopConfig(rule="early_stop", eval_every=100, patience=1, min_delta=0.0))
+    cfg = lora_cfg(heldout=HeldoutConfig(every=100, source="same", path="train_fp32"),
+                   stop=EarlyStop(patience=1, min_delta=0.0))
     ctx = make_ctx(cfg, trace_data(), tmp_path, stop=ScriptedStop(at=1, answer="finalize"))
     train_lora_kl(cfg, ctx)
     rec = json.loads((ctx.out_dir / "record.json").read_text())

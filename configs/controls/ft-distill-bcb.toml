@@ -1,9 +1,0 @@
-# bcb_fkd_lr5e-06_s0-ep2: 8b_s0 + seed-0 retry = the bcb protocol (4,096 + 16,384); 563 finished (1 looped): eff batch 16
-extends = "_ft-distill"
-task = "bcb"
-prompts_eval = "bcb"
-target = "eval_rows"
-target_eval = "bcb"
-n_train = 564
-checkpoint_epoch = 2
-eff_batch = 16

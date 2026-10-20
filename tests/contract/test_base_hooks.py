@@ -11,7 +11,17 @@ import torch
 
 from kvt.data.base import Example
 from kvt.models import base as B
-from kvt.models.base import CacheSpec, ModelAdapter, RopeSpec, Slot, route_table, routing
+from kvt.models.base import (
+    CacheSpec,
+    ModelAdapter,
+    RopeSpec,
+    Slot,
+    is_shifted,
+    mark_shifted,
+    route_table,
+    routing,
+    shifted_feed,
+)
 from kvt.pipeline.base import StepKey
 from kvt.train.base import Stage2Data
 
@@ -119,15 +129,15 @@ def test_clone_cache_is_independent() -> None:
 
 
 # ------------------------------------------------------------------------------------------------- other base types
-def test_example_rows_and_source_prefix() -> None:
+def test_example_mask_and_source_prefix() -> None:
+    """DECISIONS #44: the loss mask is one bool per continuation row, so non-contiguous supervision is expressible."""
     e = Example(id="a", prefix=(1, 2, 3), cont=(4, 5, 6, 7), thinking=True, group="d")
-    assert e.rows == (0, 4) and e.source_ids == (1, 2, 3)
-    t = replace(e, loss_rows=(2, 4), source_prefix=(9, 9, 9))
-    assert t.rows == (2, 4) and t.source_ids == (9, 9, 9)
-    with pytest.raises(ValueError, match="loss_rows"):
-        replace(e, loss_rows=(3, 5))
-    with pytest.raises(ValueError, match="loss_rows"):
-        replace(e, loss_rows=(2, 2))
+    assert e.mask == (True,) * 4 and e.source_ids == (1, 2, 3)
+    t = replace(e, loss_rows=(True, False, True, True), source_prefix=(9, 9, 9))   # question + trace, header unsupervised
+    assert t.mask == (True, False, True, True) and t.source_ids == (9, 9, 9)
+    for bad in ((True, True), (False,) * 4, (1, 0, 1, 1)):
+        with pytest.raises(ValueError, match="loss_rows"):
+            replace(e, loss_rows=bad)
     with pytest.raises(ValueError, match="source_prefix"):
         replace(e, source_prefix=(1, 2))
 
@@ -146,3 +156,22 @@ def test_step_key_logical_names() -> None:
     for bad in (("", "x"), ("a-b", "x"), ("fit", "")):
         with pytest.raises(ValueError):
             StepKey(*bad)
+
+
+def test_shifted_cache_marker() -> None:
+    """B2 (ifc_R2-mla #3): one marker for every adapter; left padding and off-index positions mark, right padding not."""
+    import torch
+
+    pos = torch.arange(4)[None].repeat(2, 1)
+    assert not shifted_feed(0, pos, None) and shifted_feed(1, pos, None)
+    right = torch.tensor([[1, 1, 1, 1], [1, 1, 0, 0]])
+    left = torch.tensor([[1, 1, 1, 1], [0, 0, 1, 1]])
+    assert not shifted_feed(0, pos, right) and shifted_feed(0, pos, left)
+
+    class C:
+        pass
+
+    c = C()
+    assert not is_shifted(c)
+    mark_shifted(c)
+    assert is_shifted(c)

@@ -13,7 +13,7 @@ from stage1_helpers import context, design, docset, gqa_pair, mla_pair, strided
 
 from kvt.config.schema import DocSetConfig, RecolorConfig, ReldepthRidgeConfig, RwridgeConfig, TopkRidgeConfig
 from kvt.methods.base import stage1_plugin
-from kvt.methods.nrmse import heldout_nrmse
+from kvt.methods.nrmse import heldout_pass
 from kvt.models.base import Capability
 
 DOCS = DocSetConfig(source="pool", name="test", families={}, n_train=4, n_select=2, context_len=44, stride=2,
@@ -86,7 +86,7 @@ def test_nrmse_resumes_per_doc(tmp_path: Path) -> None:
     ctx = context(src, tgt, docs, tmp_path)
     m, _ = fit("reldepth_ridge", ReldepthRidgeConfig(docs=DOCS, nu=1, lam=0.01, center=True, intercept={"*": "none"}),
                ctx)
-    whole = heldout_nrmse(m, ctx, tag="whole")
+    whole = heldout_pass({"m": m}, ctx, tag="whole", nll=False)["m"].nrmse()
     real = tgt.prefill
     calls = {"n": 0}
 
@@ -98,24 +98,35 @@ def test_nrmse_resumes_per_doc(tmp_path: Path) -> None:
 
     tgt.prefill = crashing  # type: ignore[method-assign]
     with pytest.raises(RuntimeError):
-        heldout_nrmse(m, ctx, tag="crash")
+        heldout_pass({"m": m}, ctx, tag="crash", nll=False)
     tgt.prefill = real  # type: ignore[method-assign]
     log: list[str] = []
     ctx.log = log.append
-    assert heldout_nrmse(m, ctx, tag="crash") == whole
+    assert heldout_pass({"m": m}, ctx, tag="crash", nll=False)["m"].nrmse() == whole
     assert any("resumed after 2/3" in s for s in log)
 
 
 def test_topk_ridge_selects_from_grid(tmp_path: Path) -> None:
     src, tgt = gqa_pair()
     ctx = context(src, tgt, docset(4, 2), tmp_path)
-    cfg = TopkRidgeConfig(docs=DOCS, lam=0.01, score_lam=1e-6, k_candidates=(1, 2), center=True,
-                          solve_dtype="float32")
+    cfg = TopkRidgeConfig(docs=DOCS, lam=0.01, score_lam=1e-6, score_slots=("k", "v"), k_candidates=(1, 2),
+                          center=True)
     m, rec = fit("topk_ridge", cfg, ctx)
     assert rec["k"] in (1, 2) and rec["k_decision"]["selected_k"] == rec["k"]
     assert m.digest() == rec["k_decision"]["selected_digest"]
     assert all(lm.x_mean is not None and len(lm.inputs) == rec["k"] for lm in m.layers)
-    assert set(rec["nrmse"]) == {"1", "2"}
+    assert [c["k"] for c in rec["k_decision"]["candidates"]] == [1, 2]
+    assert all("pooled" in c["nrmse"] for c in rec["k_decision"]["candidates"])
+    assert rec["solve_fallbacks"] == {}
+
+
+def test_unscorable_score_slot_is_refused(tmp_path: Path) -> None:
+    src, tgt = mla_pair()
+    ctx = context(src, tgt, docset(4, 2), tmp_path)
+    cfg = TopkRidgeConfig(docs=DOCS, lam=0.01, score_lam=1e-6, score_slots=("rope_k", "index"), k_candidates=(1,),
+                          center=True)
+    with pytest.raises(ValueError, match="'index' cannot be scored"):
+        fit("topk_ridge", cfg, ctx)
 
 
 @pytest.mark.parametrize("family", ["gqa", "mla"])
@@ -123,7 +134,7 @@ def test_recolor_matches_target_covariance(tmp_path: Path, family: str) -> None:
     src, tgt = gqa_pair() if family == "gqa" else mla_pair()
     assert stage1_plugin("recolor").requires == Capability.NONE        # runs on MLA (DECISIONS #1)
     ctx = context(src, tgt, docset(4, 0), tmp_path, target_cov=True)
-    cfg = RecolorConfig(docs=DOCS, radius=1, jitter=1e-6, solve_dtype="float64")
+    cfg = RecolorConfig(docs=DOCS, radius=1, jitter=1e-6)
     m, rec = fit("recolor", cfg, ctx)
     mom = ctx.moments()
     checked = 0
@@ -151,12 +162,12 @@ def test_rwridge_uniform_weights_equal_centered_topk(tmp_path: Path, monkeypatch
     docs = docset(4, 2)
     ctx = context(src, tgt, docs, tmp_path / "a", rw=(4, 8, 1))
     # gamma = 0: every weight is 1 after tempering -> the weighted fit is the plain centered ridge
-    rw = RwridgeConfig(docs=DOCS, lam=0.01, score_lam=1e-6, k_candidates=(1, 2), gamma=0.0, clip_min=0.1,
-                       clip_max=10.0, min_gap=8, query_every=4, sinks=1, solve_dtype="float64")
+    rw = RwridgeConfig(docs=DOCS, lam=0.01, score_lam=1e-6, score_slots=("k", "v"), k_candidates=(1, 2), gamma=0.0,
+                       clip_min=0.1, clip_max=10.0, min_gap=8, query_every=4, sinks=1)
     m_rw, rec_rw = fit("rwridge", rw, ctx)
     ctx2 = context(src, tgt, docs, tmp_path / "b")
-    tk = TopkRidgeConfig(docs=DOCS, lam=0.01, score_lam=1e-6, k_candidates=(1, 2), center=True,
-                         solve_dtype="float64")
+    tk = TopkRidgeConfig(docs=DOCS, lam=0.01, score_lam=1e-6, score_slots=("k", "v"), k_candidates=(1, 2),
+                         center=True)
     m_tk, rec_tk = fit("topk_ridge", tk, ctx2)
     assert rec_rw["k"] == rec_tk["k"]
     for a in m_rw.layers:
@@ -172,8 +183,8 @@ def test_rwridge_tempered_weights_change_the_map(tmp_path: Path, monkeypatch: py
     monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot"))
     src, tgt = gqa_pair()
     ctx = context(src, tgt, docset(4, 2), tmp_path, rw=(4, 8, 1))
-    rw = RwridgeConfig(docs=DOCS, lam=0.01, score_lam=1e-6, k_candidates=(1,), gamma=0.5, clip_min=0.1,
-                       clip_max=10.0, min_gap=8, query_every=4, sinks=1, solve_dtype="float32")
+    rw = RwridgeConfig(docs=DOCS, lam=0.01, score_lam=1e-6, score_slots=("k", "v"), k_candidates=(1,), gamma=0.5,
+                       clip_min=0.1, clip_max=10.0, min_gap=8, query_every=4, sinks=1)
     m, rec = fit("rwridge", rw, ctx)
     assert rec["k"] == 1 and all(lm.x_mean.shape == (lm.heads, lm.d_in) for lm in m.layers)
     assert stage1_plugin("rwridge").requires == Capability.ATTENTION_SCORES

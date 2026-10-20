@@ -1,8 +1,9 @@
-"""The pipeline DAG: built on CPU from a ``PipelineConfig`` plus the pair, model, eval and endpoint configs, and checked
-by ``kvt run --plan`` before anything runs.
+"""The pipeline DAG: built on CPU from a ``PipelineConfig`` plus the pair, model, eval, endpoint, prompt-set and globals
+configs, and checked by ``kvt run --plan`` before anything runs.
 
 **Nodes per job** (pair x its ``maps`` / ``controls`` / evals)::
 
+    weights(model)                                  every model a step loads locally (io_heavy)
     scorer_env(scorer)                              once per harness scorer
     answers(receiver answer set)  ─┐               maps with selfstudy data and stored continuations
     traces(<eval>, task_train|val) ┼→ fit(map) ──→ eval(map:<m>, e, screen) → eval(…, full)
@@ -13,49 +14,42 @@ by ``kvt run --plan`` before anything runs.
     plot(<plot>, screen|full) after every terminal step of its pairs and phase
     parity(endpoint)                                optional local-vs-OpenRouter report, nothing depends on it
 
-A full eval depends on its own screen (the two extend the same RowLog, so they never run at once) and a full score on
-the screen score (same score file). Scores run only after their eval finished (rc 0 and ``done()``).
+A full eval depends on its own screen (both extend the same RowLog) and a full score on the screen score (same score
+file). A job with ``stop_after_screen`` gets no full eval, full score or full plot. A local full eval / native /
+traces node is split into ``min(gpus // its gpus, n // screen size)`` shard nodes (extent ``shard = [i, S]``; each
+writes ``.shard<i>`` rows of the same RowLog, unioned by readers); its dependents wait for every shard.
 
-**Arms.** ``EvalSelection.arms`` restricted to the job: map / control globs only see the job's ``maps`` /
-``controls``; natives always run. Per eval the arms come from :func:`kvt.evals.arms.resolve_arms` (own-task scoping
-of task maps and controls, qonly only on context-split evals, choice evals local only), so the DAG and the plot agree.
+**Step ids** (ext A1 #13) are LOGICAL: ``StepKey(kind, name)`` with ``name`` = ``/``-joined config names, e.g.
+``fit-<pair>/<map>``, ``eval-<pair>/map:sup1k/quality_off/screen``, ``native-<model>/<backend>/<arm>/<eval>/<items>/
+<phase>``, ``plot-<plot>/<phase>``; ``kvt.config.keys.step_id`` (``<kind>/<name>``) is its log directory. Ids are fixed
+by configs alone, so the plan is stable across a fit finishing; steps with the same id are one node (natives shared by
+pairs, stats shared by nu variants) and n-kinds merge with the largest ``n``. Each node also carries ``out`` (h16 of
+the config fields and globals sections its output is a function of) and ``digest`` = ``keys.step_key(kind, out,
+extent)``; the frozen ``runs/<p>/plan.json`` records both, so an edit that changes what a node computes shows in
+:func:`plan_diff`. Content keys (answers / run / result keys) need data or a finished fit: the step body resolves them
+(``Step.result_key``).
 
-**Step keys** are ``kvt.config.keys.step_key(kind, out, extent)`` where ``out`` is the node's *logical* output key:
-an h16 of exactly the config fields the output is a function of (model identities, resolved method / control,
-eval protocol, item set, backend identity, prompt set + cap + sampling). Real content keys (``answers_key`` needs the
-prompt sha, ``run_key`` the stage-1 doc sha, a mapped ``result_key`` the map digest) need data or a finished fit, so
-step bodies resolve them at run time; the logical key is fixed by configs alone, so the plan is stable across a fit
-finishing and nodes with the same output collapse (natives shared by pairs, stats shared by nu variants). Nodes that
-write the same output in the same phase are merged with the largest ``n`` (two writers never share a RowLog).
+**Bodies.** What a node does (``outputs`` / ``inputs`` / ``resume_rels`` / ``result_key`` / ``done`` / ``run``) is
+made by the body factory of its kind (``kvt.pipeline.steps.STEP_KINDS``) from ``spec.args``, plain JSON.
 
-**Bodies.** What a node does (``outputs`` / ``inputs`` / ``done`` / ``run``) is a :class:`StepBody` made by the
-factory registered for its kind in :data:`BODIES` (``kvt/pipeline/steps.py``, phase 3, registers them on import).
-A node's ``spec.args`` carries everything a body needs, as plain JSON (pair, map, control, eval, arm label, model,
-items, n, scorer, plot, endpoint).
-
-**Plan checks** (:func:`plan`; errors stop ``kvt run``): pairs / maps / controls / job evals exist; method
-capabilities (``kvt.methods.base.check_capabilities``); source and receiver share a tokenizer (fingerprint of the
-pinned ``tokenizer.json`` vocab, or the same pinned tokenizer id; missing files are a warning); thinking modes
-(``kvt.evals.protocol.resolve_thinking`` per decoding model); choice evals never on an OpenRouter backend; no legacy
-endpoint as a backend; every paid OpenRouter call (answer sets, native arms, parity, the QMSum judge) needs
-``allow_paid``; every trace consumer fits its traces eval (``trace_tokens`` + 64 when thinking <= ``budget_first``,
-``n_train`` <= ``n``); trace / target evals have the right mode; every step's GPUs fit the pod.
+**Plan checks** (errors stop ``kvt run``): every cross-file rule of ``kvt.config.validate`` (``check_pair`` per job
+pair, ``check_pipeline``: selection, scopes, trace budgets, thinking, supervision, lengths, paid calls, layouts, plots),
+with the tokenizer fingerprints of the cached pinned tokenizers (uncached is a warning); plus method capabilities,
+arm resolution (choice evals local only), the thinking mode of traces / eval-rows generations, a paid parity report,
+and every step's GPUs fit the pod.
 """
 
 from __future__ import annotations
 
-import importlib
-import json
 import logging
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import TYPE_CHECKING, Literal
 
-from kvt import paths
 from kvt.config import load
-from kvt.config.keys import h16, plain, step_key
+from kvt.config.keys import h16, plain, result_globals, run_globals, step_id, step_key
 from kvt.config.schema import (
     BackendId,
     ConfigError,
@@ -63,6 +57,7 @@ from kvt.config.schema import (
     EvalRegistry,
     EvalSpec,
     FrozenMap,
+    GlobalsConfig,
     KLDistillConfig,
     LoraKLControl,
     MapEntry,
@@ -71,49 +66,41 @@ from kvt.config.schema import (
     OpenRouterEndpoint,
     PairConfig,
     PipelineConfig,
+    PromptSetConfig,
     SelfStudyData,
     SftControl,
     TraceData,
 )
 from kvt.pipeline.base import Phase, Resources, StepContext, StepKey, StepKind
+from kvt.pipeline.steps import STEP_KINDS, NoStepBody, StepBody
+
+if TYPE_CHECKING:
+    from kvt.methods.base import Stage1
 
 log = logging.getLogger(__name__)
 
-PLAN_FORMAT = "kvt-plan-v1"
-TRACE_THINK_MARGIN = 64
-"""Old ``TRACE_MAX_NEW_MARGIN``: a thinking traces eval needs ``trace_tokens + 64`` new tokens."""
-STEP_BODIES_MODULE = "kvt.pipeline.steps"
+PLAN_FORMAT = "kvt-plan-v2"
 COST: dict[tuple[str, str | None], float] = {
-    ("scorer_env", None): 0.5, ("answers", None): 2.0, ("traces", "full"): 2.0, ("stats", None): 2.0,
-    ("fit", None): 4.0, ("control", None): 3.0, ("native", "screen"): 0.3, ("native", "full"): 1.5,
-    ("eval", "screen"): 0.3, ("eval", "full"): 1.5, ("score", "screen"): 0.1, ("score", "full"): 0.2,
-    ("plot", "screen"): 0.02, ("plot", "full"): 0.02, ("parity", None): 0.3,
+    ("weights", None): 0.5, ("scorer_env", None): 0.5, ("answers", None): 2.0, ("traces", "full"): 2.0,
+    ("stats", None): 2.0, ("fit", None): 4.0, ("control", None): 3.0, ("native", "screen"): 0.3,
+    ("native", "full"): 1.5, ("eval", "screen"): 0.3, ("eval", "full"): 1.5, ("score", "screen"): 0.1,
+    ("score", "full"): 0.2, ("plot", "screen"): 0.02, ("plot", "full"): 0.02, ("parity", None): 0.3,
 }
 """Rough relative cost per (kind, phase), only for critical-path ordering (no timings are measured)."""
 TIER: dict[tuple[str, str | None], int] = {
-    ("scorer_env", None): 0, ("answers", None): 0, ("traces", "full"): 0, ("stats", None): 0, ("fit", None): 0,
-    ("control", None): 0, ("native", "screen"): 1, ("eval", "screen"): 2, ("score", "screen"): 3,
+    ("weights", None): 0, ("scorer_env", None): 0, ("answers", None): 0, ("traces", "full"): 0, ("stats", None): 0,
+    ("fit", None): 0, ("control", None): 0, ("native", "screen"): 1, ("eval", "screen"): 2, ("score", "screen"): 3,
     ("native", "full"): 4, ("eval", "full"): 4, ("score", "full"): 5, ("plot", "screen"): 6, ("plot", "full"): 6,
     ("parity", None): 7,
 }
-_PHASES: tuple[Phase, ...] = ("screen", "full")
 _N_KINDS = frozenset({"eval", "native", "traces", "answers"})
-"""Kinds merged by (kind, out, phase) with the largest n (answers: rows)."""
-
-
-class PlanError(RuntimeError):
-    """The pipeline cannot run: ``kvt run --plan`` found errors (listed in the message)."""
-
-
-class NoStepBody(NotImplementedError):
-    """No body factory is registered for a step kind (``kvt/pipeline/steps.py``)."""
+"""Kinds merged by id with the largest n (answers: rows)."""
 
 
 # ------------------------------------------------------------------------------------------------- context
 @dataclass
 class PlanContext:
-    """Every config the DAG and the step bodies read: the pipeline (and its file), the pairs of its jobs and plots,
-    all models, the eval registry and the OpenRouter endpoints."""
+    """Every config the DAG and the step bodies read."""
 
     pipeline: PipelineConfig
     path: Path | None
@@ -121,33 +108,29 @@ class PlanContext:
     models: dict[str, ModelSpec]
     evals: EvalRegistry
     endpoints: dict[str, OpenRouterEndpoint]
-    config_root: Path | None = None
+    prompts: dict[str, PromptSetConfig]
+    rules: GlobalsConfig
 
     def backend(self, spec: str) -> BackendId:
         return BackendId.parse(spec, self.endpoints)
 
 
-def plot_pairs(pipe: PipelineConfig) -> dict[str, tuple[str, ...]]:
-    """Plot name -> the pair names it draws."""
-    out: dict[str, tuple[str, ...]] = {}
-    for p in pipe.plots:
-        if p.kind == "pair":
-            out[p.name] = (str(p.pair),)
-        else:
-            out[p.name] = tuple(f"{p.source}__{r}" for r in p.receivers)
-    return out
+def plot_pairs(cfg: object) -> tuple[str, ...]:
+    """The pair names a plot draws."""
+    if cfg.kind == "pair":
+        return (str(cfg.pair),)   # type: ignore[attr-defined]
+    return tuple(f"{cfg.source}__{r}" for r in cfg.receivers)   # type: ignore[attr-defined]
 
 
 def load_context(path: Path, *, root: Path | None = None) -> PlanContext:
     """Load a pipeline TOML and every config its DAG needs (``root`` = another ``configs/`` dir)."""
     pipe = load.load_pipeline(Path(path))
     pairs_dir = (load.config_root() if root is None else Path(root)) / "pairs"
-    pairs = {j.pair: load.load_pair(j.pair, root=root) for j in pipe.jobs}
-    for n in (p for ps in plot_pairs(pipe).values() for p in ps):
-        if n not in pairs and (pairs_dir / f"{n}.toml").is_file():
-            pairs[n] = load.load_pair(n, root=root)
+    names = [j.pair for j in pipe.jobs] + [p for cfg in pipe.plots for p in plot_pairs(cfg)]
+    pairs = {n: load.load_pair(n, root=root) for n in dict.fromkeys(names) if (pairs_dir / f"{n}.toml").is_file()}
     return PlanContext(pipeline=pipe, path=Path(path).resolve(), pairs=pairs, models=load.load_models(root=root),
-                       evals=load.load_evals(root=root), endpoints=load.load_endpoints(root=root), config_root=root)
+                       evals=load.load_evals(root=root), endpoints=load.load_endpoints(root=root),
+                       prompts=load.load_prompt_sets(root=root), rules=load.load_globals(root=root))
 
 
 # ------------------------------------------------------------------------------------------------- nodes
@@ -162,41 +145,9 @@ class StepSpec:
     args: Mapping[str, object]
 
 
-class StepBody(Protocol):
-    """The work of one node (made by a :data:`BODIES` factory; ``kvt/pipeline/steps.py``)."""
-
-    def outputs(self) -> tuple[str, ...]: ...
-
-    def inputs(self) -> tuple[str, ...]: ...
-
-    def done(self) -> bool: ...
-
-    def run(self, ctx: StepContext) -> None: ...
-
-
-BodyFactory = Callable[["Node", PlanContext], StepBody]
-BODIES: dict[str, BodyFactory] = {}
-"""Step kind -> body factory (filled by ``kvt/pipeline/steps.py`` through :func:`register_body`)."""
-
-
-def register_body(kind: str) -> Callable[[BodyFactory], BodyFactory]:
-    """Decorator: register the body factory of a step kind."""
-    def deco(fn: BodyFactory) -> BodyFactory:
-        if kind in BODIES and BODIES[kind] is not fn:
-            raise ValueError(f"step kind {kind!r} has two body factories")
-        BODIES[kind] = fn
-        return fn
-    return deco
-
-
-def load_bodies() -> None:
-    """Import the step-body module (registration is an import side effect)."""
-    importlib.import_module(STEP_BODIES_MODULE)
-
-
 @dataclass(eq=False)
 class Node:
-    """One DAG node; implements ``kvt.pipeline.base.Step`` by delegating the work to its :class:`StepBody`."""
+    """One DAG node; implements ``kvt.pipeline.base.Step`` by delegating the work to its body."""
 
     key: StepKey
     deps: tuple[StepKey, ...]
@@ -207,17 +158,26 @@ class Node:
     ctx: PlanContext | None = None
     _body: StepBody | None = field(default=None, repr=False)
 
+    @property
+    def step_id(self) -> str:
+        """``<kind>/<name>``: the log directory (``kvt.paths.run_log_rel``)."""
+        return step_id(self.key.kind, *self.key.name.split("/"))
+
+    @property
+    def digest(self) -> str:
+        return step_key(self.key.kind, self.spec.out, self.spec.extent)
+
     def resources(self) -> Resources:
         return self.res
 
     def body(self) -> StepBody:
         if self._body is None:
-            factory = BODIES.get(self.key.kind)
-            if factory is None:
-                raise NoStepBody(f"no step body registered for kind {self.key.kind!r} ({STEP_BODIES_MODULE})")
+            info = STEP_KINDS.get(self.key.kind)
+            if info is None or info.body is None:
+                raise NoStepBody(f"no step body registered for kind {self.key.kind!r} (kvt/pipeline/steps.py)")
             if self.ctx is None:
                 raise NoStepBody(f"{self.key}: node has no PlanContext")
-            self._body = factory(self, self.ctx)
+            self._body = info.body(self, self.ctx)
         return self._body
 
     def outputs(self) -> tuple[str, ...]:
@@ -225,6 +185,12 @@ class Node:
 
     def inputs(self) -> tuple[str, ...]:
         return self.body().inputs()
+
+    def resume_rels(self) -> tuple[str, ...]:
+        return self.body().resume_rels()
+
+    def result_key(self) -> str | None:
+        return self.body().result_key()
 
     def done(self) -> bool:
         return self.body().done()
@@ -302,8 +268,7 @@ class Dag:
         """Critical-path length per node: its cost + the longest chain of costs below it."""
         ch, pri = self.children(), {}
         for k in reversed(self.topo()):
-            n = self.steps[k]
-            pri[k] = COST.get((k.kind, n.phase), 1.0) + max((pri[c] for c in ch[k]), default=0.0)
+            pri[k] = COST.get((k.kind, self.steps[k].phase), 1.0) + max((pri[c] for c in ch[k]), default=0.0)
         return pri
 
     def order(self, keys: Iterable[StepKey]) -> list[StepKey]:
@@ -315,547 +280,469 @@ class Dag:
         return [i for i in self.issues if i.level == "error"]
 
     def to_json(self) -> dict[str, object]:
-        """The plan as JSON (``kvt run --plan --json``; the runner records its sha)."""
+        """The plan as JSON: the frozen ``runs/<p>/plan.json`` (SCHEMAS.md section 12)."""
         return {"format": PLAN_FORMAT, "pipeline": self.pipeline,
                 "steps": [{"key": str(k), "kind": k.kind, "phase": n.phase, "label": n.label, "out": n.spec.out,
-                           "extent": plain(n.spec.extent), "args": plain(n.spec.args),
+                           "digest": n.digest, "extent": plain(n.spec.extent), "args": plain(n.spec.args),
                            "deps": [str(d) for d in n.deps], "gpus": n.res.gpus, "tokens": dict(n.res.tokens)}
-                          for k, n in self.steps.items()],
-                "issues": [{"level": i.level, "where": i.where, "msg": i.msg} for i in self.issues]}
+                          for k, n in self.steps.items()]}
 
     def sha(self) -> str:
-        return h16({"steps": self.to_json()["steps"]})
+        return h16(self.to_json()["steps"])
 
 
-# ------------------------------------------------------------------------------------------------- logical keys
-def _train_ident(m: ModelSpec) -> dict[str, object]:
-    return {**m.identity(), "train": m.train_identity()}
-
-
-def answers_out(receiver: ModelSpec, data: SelfStudyData, backend: BackendId) -> str:
-    return h16({"format": "kvt-plan-answers-v1", "receiver": receiver.identity(), "prompts": data.prompts,
-                "cap": data.answers_cap, "sampling": plain(data.answers_sampling), "thinking_rule": receiver.thinking,
-                "backend": backend.identity()})
-
-
-def stats_out(src: ModelSpec, tgt: ModelSpec, method: MethodConfig, target_cov: bool) -> str:
-    return h16({"format": "kvt-plan-stats-v1", "source": src.identity(), "receiver": tgt.identity(),
-                "adapters": [src.adapter, tgt.adapter], "docs": plain(method.stage1.docs), "target_cov": target_cov})
-
-
-def fit_out(src: ModelSpec, tgt: ModelSpec, entry: MapEntry) -> str:
-    if entry.legacy_run_key is not None:
-        return h16({"format": "kvt-plan-legacy-map-v1", "legacy_run_key": entry.legacy_run_key,
-                    "source": src.identity(), "receiver": tgt.identity()})
-    return h16({"format": "kvt-plan-fit-v1", "method": plain(entry.method), "source": _train_ident(src),
-                "receiver": _train_ident(tgt)})
-
-
-def control_out(src: ModelSpec, tgt: ModelSpec, control: ControlConfig) -> str:
-    return h16({"format": "kvt-plan-control-v1", "control": plain(control), "model": _train_ident(src),
-                "receiver": tgt.identity()})
-
-
-def result_out(spec: EvalSpec, items: str, arm: Mapping[str, object]) -> str:
-    return h16({"format": "kvt-plan-result-v1", "eval": spec.id, "bench": spec.bench, "items": items,
-                "protocol": spec.protocol(), "arm": dict(arm)})
+def plan_diff(frozen: Mapping[str, object], dag: Dag) -> list[str]:
+    """Lines ``+ key`` (new), ``- key`` (gone), ``~ key`` (same id, other digest) of ``dag`` vs a frozen plan."""
+    old = {s["key"]: s["digest"] for s in frozen.get("steps", [])}   # type: ignore[union-attr]
+    new = {str(k): n.digest for k, n in dag.steps.items()}
+    return ([f"+ {k}" for k in new if k not in old] + [f"- {k}" for k in old if k not in new]
+            + [f"~ {k}" for k in new if k in old and old[k] != new[k]])
 
 
 # ------------------------------------------------------------------------------------------------- builder
 @dataclass
 class _Req:
     kind: StepKind
+    name: str
     out: str
     phase: Phase | None
     n: int | None
     extent: dict[str, object]
     args: dict[str, object]
     res: Resources
-    deps: set[tuple] = field(default_factory=set)
+    deps: set[str] = field(default_factory=set)
 
 
-def _gpu_res(gpus: int, *, io_heavy: bool = False, threads: int = 8) -> Resources:
-    return Resources(gpus=gpus, cpu_threads=max(threads, 8 * gpus), host_ram_gb=float(32 * max(gpus, 1)),
-                     tokens={"io_heavy": 1} if io_heavy else {})
+def _gpu_res(gpus: int) -> Resources:
+    return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus))
 
 
 def _cpu_res(threads: int, ram: float, tokens: Mapping[str, int] | None = None) -> Resources:
     return Resources(gpus=0, cpu_threads=threads, host_ram_gb=ram, tokens=dict(tokens or {}))
 
 
+def _api_res(backend: BackendId) -> Resources:
+    return _cpu_res(2, 4.0, {f"openrouter:{backend.endpoint.name}": 1})   # type: ignore[union-attr]
+
+
+def _local_arm(model: ModelSpec, backend: BackendId) -> dict[str, object]:
+    return {"kind": "native", "model": model.identity(), "backend": backend.identity()}
+
+
 class _Builder:
     def __init__(self, ctx: PlanContext) -> None:
         self.ctx = ctx
-        self.reqs: dict[tuple, _Req] = {}
+        self.rules = ctx.rules
+        self.reqs: dict[str, _Req] = {}
         self.issues: list[PlanIssue] = []
-        self.terminal: dict[tuple[str, Phase], list[tuple]] = defaultdict(list)
+        self.terminal: dict[tuple[str, Phase], list[str]] = defaultdict(list)
+        self.full_pairs: set[str] = set()
+        self.screen = ctx.pipeline.screen_n or ctx.rules.runner.screen_n
 
     def issue(self, level: Literal["error", "warning"], where: str, msg: str) -> None:
         i = PlanIssue(level, where, msg)
         if i not in self.issues:
             self.issues.append(i)
 
-    def add(self, kind: StepKind, out: str, phase: Phase | None, *, args: Mapping[str, object], res: Resources,
-            n: int | None = None, extent: Mapping[str, object] | None = None, deps: Iterable[tuple] = ()) -> tuple:
-        """Add (or merge into) one node request; returns its group id."""
-        if kind in _N_KINDS:
-            gid: tuple = (kind, out, phase)
-        elif kind == "score":
-            gid = (kind, out, args["scorer"], phase)
-        else:
-            gid = (kind, out, json.dumps(plain(extent or {}), sort_keys=True))
-        r = self.reqs.get(gid)
+    def add(self, kind: StepKind, segs: Iterable[str], phase: Phase | None, *, out: str, args: Mapping[str, object],
+            res: Resources, n: int | None = None, extent: Mapping[str, object] | None = None,
+            deps: Iterable[str] = (), loads: Iterable[str] = ()) -> str:
+        """Add (or merge into) the node ``<kind>-<segs joined by />``; returns its key string. ``loads`` = the models
+        it loads locally (each adds a ``weights`` dependency)."""
+        name = "/".join(segs)
+        key = str(StepKey(kind, name))
+        step_id(kind, *segs)                                  # validates the segments
+        r = self.reqs.get(key)
         if r is None:
-            r = self.reqs[gid] = _Req(kind, out, phase, n, dict(extent or {}), dict(args), res)
+            r = self.reqs[key] = _Req(kind, name, out, phase, n, dict(extent or {}), dict(args), res)
         elif n is not None:
             r.n = max(r.n or 0, n)
         r.deps.update(deps)
-        return gid
+        for m in loads:
+            r.deps.add(self.add("weights", (m,), None, out=h16(self.ctx.models[m].identity()), args={"model": m},
+                                res=_cpu_res(2, 4.0, {"io_heavy": 1})))
+        return key
 
-    # -- per-kind helpers ---------------------------------------------------------------------------------------------
     def model(self, name: str) -> ModelSpec:
         return self.ctx.models[name]
 
-    def traces(self, pair: PairConfig, eval_id: str, n_train: int, n_val: int | None, where: str) -> list[tuple]:
-        """Traces nodes (task_train n_train [+ task_val n_val]) of ``eval_id`` on the pair's receiver."""
-        spec = self.ctx.evals.evals.get(eval_id)
-        if spec is None:
-            self.issue("error", where, f"unknown traces eval {eval_id!r}")
-            return []
-        if spec.mode != "traces":
-            self.issue("error", where, f"{eval_id} is a {spec.mode} eval, not a traces eval")
-            return []
-        if n_train > spec.n:
-            self.issue("error", where, f"{n_train} task-train items > {eval_id}.n = {spec.n}")
-        recv = self.model(pair.receiver)
-        self.thinking(spec, recv, where)
-        arm = {"kind": "native", "model": recv.identity(), "backend": BackendId(kind="hf").identity()}
-        out = []
-        for items, n in (("task_train", n_train), ("task_val", n_val)):
-            if n is None:
-                continue
-            out.append(self.add("traces", result_out(spec, items, arm), "full", n=n,
-                                args={"eval": eval_id, "model": recv.name, "items": items, "pair": pair.name},
-                                res=_gpu_res(recv.gpus)))
-        return out
-
-    def trace_fit(self, data: TraceData, where: str) -> None:
-        spec = self.ctx.evals.evals.get(data.traces_eval)
-        if spec is None or spec.mode != "traces" or spec.budget_first is None:
-            return
-        need = data.trace_tokens + (TRACE_THINK_MARGIN if spec.thinking else 0)
-        if need > spec.budget_first:
-            self.issue("error", where, f"trace_tokens {data.trace_tokens}{' + 64' if spec.thinking else ''} = {need} "
-                       f"> {spec.id}.budget_first {spec.budget_first}")
-
-    def thinking(self, spec: EvalSpec, model: ModelSpec, where: str) -> None:
-        from kvt.evals.protocol import resolve_thinking
+    def served(self, spec: EvalSpec, model: ModelSpec, where: str) -> None:
+        """A local generation of ``spec`` on ``model`` (traces, eval-rows targets) gets its thinking mode."""
+        from kvt.models.thinking import ThinkingUnsupported, resolve_thinking
 
         try:
-            resolve_thinking(spec, model)
-        except ValueError as e:
+            resolve_thinking(spec.thinking, model, BackendId(kind="hf"), None)
+        except (ThinkingUnsupported, ValueError) as e:
             self.issue("error", where, str(e))
 
-    def paid(self, what: str, where: str) -> None:
-        if not self.ctx.pipeline.allow_paid:
-            self.issue("error", where, f"{what} is a paid OpenRouter call; set allow_paid = true in the pipeline")
+    # -- artifacts ----------------------------------------------------------------------------------------------------
+    def traces(self, pair: PairConfig, eval_id: str, n_train: int, n_val: int | None, where: str) -> list[str]:
+        """Traces nodes (task_train n_train [+ task_val n_val]) of ``eval_id`` on the receiver (validated by
+        ``kvt.config.validate``: mode, bench, budget, n)."""
+        spec = self.ctx.evals.evals.get(eval_id)
+        if spec is None or spec.mode != "traces":
+            return []
+        recv = self.model(pair.receiver)
+        self.served(spec, recv, where)
+        arm = _local_arm(recv, BackendId(kind="hf"))
+        return [self.add("traces", (recv.name, eval_id, items), "full", n=n, out=self.result_out(spec, items, arm),
+                         args={"eval": eval_id, "model": recv.name, "items": items, "pair": pair.name},
+                         res=_gpu_res(recv.gpus), loads=(recv.name,))
+                for items, n in (("task_train", n_train), ("task_val", n_val)) if n is not None]
 
-    # -- jobs ---------------------------------------------------------------------------------------------------------
-    def fit(self, pair: PairConfig, name: str) -> tuple | None:
+    def result_out(self, spec: EvalSpec, items: str, arm: Mapping[str, object]) -> str:
+        return h16({"format": "kvt-plan-result-v2", "eval": spec.id, "bench": spec.bench, "items": items,
+                    "protocol": spec.protocol(), "arm": dict(arm), "globals": self.rules.part(*result_globals(spec))})
+
+    def fit_out(self, pair: PairConfig, entry: MapEntry) -> str:
+        src, tgt = self.model(pair.source), self.model(pair.receiver)
+        if entry.legacy_run_key is not None:
+            return h16({"format": "kvt-plan-legacy-map-v1", "legacy_run_key": entry.legacy_run_key,
+                        "source": src.identity(), "receiver": tgt.identity()})
+        return h16({"format": "kvt-plan-fit-v2", "method": plain(entry.method), "source": src.identity(),
+                    "receiver": tgt.identity(), "train": [src.train_identity(), tgt.train_identity()],
+                    "globals": self.rules.part(*run_globals(entry.method))})
+
+    def control_out(self, pair: PairConfig, control: ControlConfig) -> str:
+        src, tgt = self.model(pair.source), self.model(pair.receiver)
+        return h16({"format": "kvt-plan-control-v2", "control": plain(control), "model": src.identity(),
+                    "train": src.train_identity(), "receiver": tgt.identity(),
+                    "globals": self.rules.part("stage2", "traces", "sft")})
+
+    def fit(self, pair: PairConfig, name: str) -> str | None:
         """The fit node of map ``name`` (None for a read-only legacy map) with its stats / answers / traces deps."""
         entry, where = pair.maps[name], f"{pair.name}:map:{name}"
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         if entry.legacy_run_key is not None:
             self.issue("warning", where, f"read-only legacy map {entry.legacy_run_key}: never fitted; it must exist at "
-                       f"maps/{pair.name}/{entry.legacy_run_key}/ (kvt migrate)")
+                       f"maps/legacy/{pair.name}/{entry.legacy_run_key}/ (kvt migrate)")
             return None
-        m = entry.method
-        self.capabilities(m, src, tgt, where)
-        deps: list[tuple] = []
-        from kvt.methods.base import stage1_plugin
-
-        try:
-            s1 = stage1_plugin(m.stage1.kind)
-        except ConfigError as e:
-            self.issue("error", where, str(e))
-            s1 = None
+        m, deps, loads = entry.method, [], (src.name, tgt.name)
+        s1 = self.capabilities(m, src, tgt, where)
         if s1 is not None and s1.stats == "moments":
-            deps.append(self.add("stats", stats_out(src, tgt, m, s1.target_cov), None,
-                                 args={"pair": pair.name, "map": name}, res=_gpu_res(pair.layout.fit.gpus,
-                                                                                     io_heavy=True)))
+            out = h16({"format": "kvt-plan-stats-v2", "source": src.identity(), "receiver": tgt.identity(),
+                       "docs": plain(m.stage1.docs), "target_cov": s1.target_cov, "globals": self.rules.part("docs")})
+            deps.append(self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
+                                 res=_gpu_res(pair.layout.fit.gpus), loads=loads))
         s2 = m.stage2
-        if s2 is not None and isinstance(s2.data, SelfStudyData) and isinstance(s2, KLDistillConfig) \
-                and s2.cont.source == "stored":
+        if isinstance(s2, KLDistillConfig) and isinstance(s2.data, SelfStudyData) and s2.cont.source == "stored":
             deps.append(self.answers(pair, s2.data, where))
         if s2 is not None and isinstance(s2.data, TraceData):
-            self.trace_fit(s2.data, where)
             deps += self.traces(pair, s2.data.traces_eval, s2.data.n_train, s2.data.n_heldout, where)
-        return self.add("fit", fit_out(src, tgt, entry), None, args={"pair": pair.name, "map": name},
-                        res=_gpu_res(pair.layout.fit.gpus, io_heavy=True), deps=deps)
+        return self.add("fit", (pair.name, name), None, out=self.fit_out(pair, entry),
+                        args={"pair": pair.name, "map": name}, res=_gpu_res(pair.layout.fit.gpus), deps=deps,
+                        loads=loads)
 
-    def answers(self, pair: PairConfig, data: SelfStudyData, where: str) -> tuple:
+    def answers(self, pair: PairConfig, data: SelfStudyData, where: str) -> str:
         recv = self.model(pair.receiver)
         backend = self.ctx.backend(pair.backends.answers)
-        if backend.kind == "openrouter":
-            self.paid(f"answer set on {backend.spec_str()}", where)
-            res = _cpu_res(2, 4.0, {f"openrouter:{backend.endpoint.name}": 1})  # type: ignore[union-attr]
-        else:
-            res = _gpu_res(recv.gpus)
-        return self.add("answers", answers_out(recv, data, backend), None, n=data.n_heldout + data.n_train,
+        api = backend.kind == "openrouter"
+        out = h16({"format": "kvt-plan-answers-v2", "receiver": recv.identity(), "prompts": data.prompts,
+                   "cap": data.answers_cap, "thinking_rule": recv.thinking, "backend": backend.identity(),
+                   "globals": self.rules.part("sampling", "reask")})
+        return self.add("answers", (recv.name, data.prompts, f"cap{data.answers_cap}", backend.spec_str()), None,
+                        out=out, n=data.n_heldout + data.n_train,
                         args={"pair": pair.name, "receiver": recv.name, "prompts": data.prompts,
-                              "cap": data.answers_cap, "sampling": plain(data.answers_sampling),
-                              "backend": backend.spec_str()}, res=res)
+                              "cap": data.answers_cap, "backend": backend.spec_str()},
+                        res=_api_res(backend) if api else _gpu_res(recv.gpus), loads=() if api else (recv.name,))
 
-    def capabilities(self, m: MethodConfig, src: ModelSpec, tgt: ModelSpec, where: str) -> None:
-        from kvt.methods.base import check_capabilities
+    def capabilities(self, m: MethodConfig, src: ModelSpec, tgt: ModelSpec, where: str) -> type[Stage1] | None:
+        """The stage-1 plugin of ``m`` (None when unknown) after the adapters' capability check."""
+        from kvt.methods.base import check_capabilities, stage1_plugin
         from kvt.models.base import CapabilityError
         from kvt.models.registry import adapter_class
 
         try:
             check_capabilities(m, adapter_class(src.adapter), adapter_class(tgt.adapter))
+            return stage1_plugin(m.stage1.kind)
         except (CapabilityError, NotImplementedError, ConfigError, KeyError) as e:
             self.issue("error", where, f"capabilities: {e}")
+            return None
 
-    def control(self, pair: PairConfig, name: str) -> tuple:
-        c, where = pair.controls[name], f"{pair.name}:control:{name}"
-        src, tgt = self.model(pair.source), self.model(pair.receiver)
-        deps: list[tuple] = []
+    def control(self, pair: PairConfig, name: str) -> str:
+        c, where = pair.controls[name].control, f"{pair.name}:control:{name}"
         if isinstance(c, LoraKLControl):
-            self.trace_fit(c.data, where)
-            deps += self.traces(pair, c.data.traces_eval, c.data.n_train, c.data.n_heldout, where)
+            deps = self.traces(pair, c.data.traces_eval, c.data.n_train, c.data.n_heldout, where)
         else:
-            deps += self.sft_targets(pair, c, where)
-        return self.add("control", control_out(src, tgt, c), None, args={"pair": pair.name, "control": name},
-                        res=_gpu_res(pair.layout.fit.gpus, io_heavy=True), deps=deps)
+            deps = self.sft_targets(pair, c, where)
+        return self.add("control", (pair.name, name), None, out=self.control_out(pair, c),
+                        args={"pair": pair.name, "control": name}, res=_gpu_res(pair.layout.fit.gpus), deps=deps,
+                        loads=(pair.source, pair.receiver))
 
-    def sft_targets(self, pair: PairConfig, c: SftControl, where: str) -> list[tuple]:
-        evals = self.ctx.evals.evals
-        if c.prompts_eval not in evals:
-            self.issue("error", where, f"unknown prompts_eval {c.prompts_eval!r}")
-        else:
-            self.thinking(evals[c.prompts_eval], self.model(pair.source), where)
+    def sft_targets(self, pair: PairConfig, c: SftControl, where: str) -> list[str]:
+        """The generated targets of an SFT control (validated by ``kvt.config.validate``): traces or native
+        eval rows of the receiver on the task-train items; gold targets need none."""
         if c.target == "gold" or c.target_eval is None:
             return []
         if c.target == "traces":
             return self.traces(pair, c.target_eval, c.n_train, None, where)
-        spec = evals.get(c.target_eval)
-        if spec is None or spec.mode != "generate" or not spec.task_splits:
-            self.issue("error", where, f"eval_rows target {c.target_eval!r} must be a generate eval with task splits")
+        spec = self.ctx.evals.evals.get(c.target_eval)
+        if spec is None or spec.mode != "generate":
             return []
         recv = self.model(pair.receiver)
-        self.thinking(spec, recv, where)
-        arm = {"kind": "native", "model": recv.identity(), "backend": BackendId(kind="hf").identity()}
-        return [self.add("native", result_out(spec, "task_train", arm), "full", n=c.n_train,
+        self.served(spec, recv, where)
+        hf = BackendId(kind="hf")
+        return [self.add("native", (recv.name, "hf", "native", spec.id, "task_train", "full"), "full", n=c.n_train,
+                         out=self.result_out(spec, "task_train", _local_arm(recv, hf)),
                          args={"eval": spec.id, "model": recv.name, "arm": "native", "backend": "hf",
-                               "items": "task_train", "pair": pair.name}, res=_gpu_res(recv.gpus))]
+                               "items": "task_train", "pair": pair.name}, res=_gpu_res(recv.gpus),
+                         loads=(recv.name,))]
 
-    def job_pair(self, pair: PairConfig, maps: tuple[str, ...], controls: tuple[str, ...]) -> PairConfig:
-        """``pair`` restricted to the job's maps / controls, with the arms that still match something."""
-        from kvt.evals.base import ArmRef
-
-        keep_m = FrozenMap({k: v for k, v in pair.maps.items() if k in maps})
-        keep_c = FrozenMap({k: v for k, v in pair.controls.items() if k in controls})
-        arms = []
-        for text in pair.evals.arms:
-            ref = ArmRef.parse(text)
-            names = keep_m if ref.kind == "map" else keep_c if ref.kind == "control" else None
-            if names is None or any(ref.matches(n) for n in names):
-                arms.append(text)
-        return replace(pair, maps=keep_m, controls=keep_c, evals=replace(pair.evals, arms=tuple(arms)))
-
+    # -- jobs ---------------------------------------------------------------------------------------------------------
     def job(self, job_index: int) -> None:
         job = self.ctx.pipeline.jobs[job_index]
         where = f"jobs[{job_index}]:{job.pair}"
         pair = self.ctx.pairs.get(job.pair)
         if pair is None:
-            self.issue("error", where, f"unknown pair {job.pair!r}")
-            return
-        for name, have in (("map", pair.maps), ("control", pair.controls)):
-            for x in (job.maps if name == "map" else job.controls):
-                if x not in have:
-                    self.issue("error", where, f"unknown {name} {x!r} (pair has {sorted(have)})")
+            return                                            # reported by check_pipeline
         maps = tuple(m for m in job.maps if m in pair.maps)
         controls = tuple(c for c in job.controls if c in pair.controls)
-        self.tokenizers(pair, where)
-        self.layout(pair, where)
-        self.backends(pair, where)
         fits = {m: self.fit(pair, m) for m in maps}
         ctrls = {c: self.control(pair, c) for c in controls}
         if pair.backends.parity_n > 0:
             self.parity(pair, where)
-        from kvt.analysis.plot import pair_evals
-
+        if not job.stop_after_screen:
+            self.full_pairs.add(pair.name)
+        sel = pair.evals
         try:
-            selection = pair_evals(pair, self.ctx.evals)
-        except KeyError as e:
-            self.issue("error", where, f"eval selection: unknown suite / eval {e}")
-            return
-        ids = [i for i, _ in selection]
-        extra = [e for e in job.evals if e not in ids]
-        if extra:
-            self.issue("error", where, f"job evals {extra} are not in the pair's selection {ids}")
-        want = [(i, n) for i, n in selection if not job.evals or i in job.evals]
-        jp = self.job_pair(pair, maps, controls)
-        for eval_id, n in want:
-            self.eval_arms(jp, self.ctx.evals.evals[eval_id], n, fits, ctrls, where)
+            ids = list(dict.fromkeys(sel.resolve(self.ctx.evals.suites)))
+        except ConfigError:
+            return                                            # reported by check_pair
+        jp = _restrict(pair, maps, controls)
+        for eval_id in ids if jp is not None else ():
+            if eval_id in self.ctx.evals.evals and (not job.evals or eval_id in job.evals):
+                spec = self.ctx.evals.evals[eval_id]
+                self.eval_arms(jp, spec, sel.n_for(spec), fits, ctrls, not job.stop_after_screen, where)
 
-    def eval_arms(self, pair: PairConfig, spec: EvalSpec, n: int, fits: Mapping[str, tuple | None],
-                  ctrls: Mapping[str, tuple], where: str) -> None:
+    def eval_arms(self, pair: PairConfig, spec: EvalSpec, n: int, fits: Mapping[str, str | None],
+                  ctrls: Mapping[str, str], full: bool, where: str) -> None:
         from kvt.evals.arms import ArtifactRef, resolve_arms
 
         where = f"{where}:{spec.id}"
-        if spec.mode == "traces":
-            self.issue("error", where, "a traces eval has no arms (it is an input of task maps / controls)")
-            return
         planned = ArtifactRef(key="planned", digest="planned")
         try:
             arms = resolve_arms(pair, spec, maps={m: planned for m in pair.maps},
                                 controls={c: planned for c in pair.controls}, endpoints=self.ctx.endpoints,
                                 evals=self.ctx.evals)
-        except (ValueError, KeyError) as e:
+        except (ValueError, KeyError, ConfigError) as e:
             self.issue("error", where, f"arms: {e}")
             return
-        screen_n = min(self.ctx.pipeline.screen_n or spec.screen_n, n)
+        screen_n = min(self.screen, n)
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         for arm in arms:
-            dec = self.model(arm.model)
-            self.thinking(spec, dec, f"{where}:{arm.label}")
+            deps: list[str] = []
             if arm.kind in ("native", "qonly"):
+                if arm.backend.kind == "legacy":
+                    self.issue("warning", f"{where}:{arm.label}", "read-only legacy rows: plotted from the migrated "
+                               "results, never generated")
+                    continue
                 kind: StepKind = "native"
-                out = result_out(spec, "eval", {"kind": arm.kind, "model": dec.identity(),
-                                                "backend": arm.backend.identity()})
+                dec = self.model(arm.model)
+                segs = [dec.name, arm.backend.spec_str(), arm.kind, spec.id, "eval"]
+                out = self.result_out(spec, "eval", {"kind": arm.kind, "model": dec.identity(),
+                                                     "backend": arm.backend.identity()})
                 args = {"eval": spec.id, "model": dec.name, "arm": arm.kind, "backend": arm.backend.spec_str(),
                         "items": "eval", "pair": pair.name}
-                if arm.backend.kind == "openrouter":
-                    self.paid(f"{arm.label} on {arm.backend.spec_str()}", f"{where}:{arm.label}")
-                    res = _cpu_res(2, 4.0, {f"openrouter:{arm.backend.endpoint.name}": 1})  # type: ignore[union-attr]
-                else:
-                    res = _gpu_res(dec.gpus)
-                deps: list[tuple] = []
-            elif arm.kind == "mapped":
-                kind = "eval"
-                name = arm.label.split(":", 1)[1]
-                entry = pair.maps[name]
-                out = result_out(spec, "eval", {"kind": "mapped", "map": fit_out(src, tgt, entry),
-                                                "source": src.identity(), "receiver": tgt.identity(),
-                                                "map_dtype": spec.map_dtype})
-                args = {"eval": spec.id, "pair": pair.name, "arm": arm.label, "items": "eval"}
-                res = _gpu_res(pair.layout.eval.gpus)
-                deps = [fits[name]] if fits.get(name) is not None else []  # type: ignore[list-item]
+                api = arm.backend.kind == "openrouter"
+                res, loads = (_api_res(arm.backend), ()) if api else (_gpu_res(dec.gpus), (dec.name,))
             else:
                 kind = "eval"
                 name = arm.label.split(":", 1)[1]
-                out = result_out(spec, "eval", {"kind": "control", "model": src.identity(),
-                                                "ckpt": control_out(src, tgt, pair.controls[name])})
+                segs = [pair.name, arm.label, spec.id]
                 args = {"eval": spec.id, "pair": pair.name, "arm": arm.label, "items": "eval"}
-                res = _gpu_res(src.gpus)
-                deps = [ctrls[name]]
-            screen = self.add(kind, out, "screen", n=screen_n, args=args, res=res, deps=deps)
-            full = self.add(kind, out, "full", n=n, args=args, res=res, deps=[screen])
-            self.score(pair, spec, out, args, screen, full, screen_n, n, where)
+                if arm.kind == "mapped":
+                    out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
+                                                         "map_dtype": spec.map_dtype})
+                    res, loads = _gpu_res(pair.layout.eval.gpus), (src.name, tgt.name)
+                    deps = [fits[name]] if fits.get(name) is not None else []   # type: ignore[list-item]
+                else:
+                    out = self.result_out(spec, "eval", {"kind": "control",
+                                                         "ckpt": self.control_out(pair, pair.controls[name].control)})
+                    res, loads = _gpu_res(src.gpus), (src.name,)
+                    deps = [ctrls[name]]
+            screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res, deps=deps,
+                              loads=loads)
+            ev_full = self.add(kind, (*segs, "full"), "full", n=n, out=out, args=args, res=res, deps=[screen],
+                               loads=loads) if full else None
+            self.score(pair, spec, kind, segs, out, args, screen, ev_full, screen_n, n, where)
 
-    def score(self, pair: PairConfig, spec: EvalSpec, out: str, eval_args: Mapping[str, object], screen: tuple,
-              full: tuple, screen_n: int, n: int, where: str) -> None:
+    def score(self, pair: PairConfig, spec: EvalSpec, kind: str, segs: list[str], out: str,
+              eval_args: Mapping[str, object], screen: str, full: str | None, screen_n: int, n: int,
+              where: str) -> None:
+        phases = [("screen", screen, screen_n), *([("full", full, n)] if full else [])]
         if spec.scorer is None:
-            self.terminal[(pair.name, "screen")].append(screen)
-            self.terminal[(pair.name, "full")].append(full)
+            for phase, ev, _ in phases:
+                self.terminal[(pair.name, phase)].append(ev)   # type: ignore[arg-type]
             return
         from kvt.scoring.base import SCORERS, score_file_name
 
         info = SCORERS[spec.scorer]
-        tokens: dict[str, int] = {}
-        if info.endpoint is not None:
-            self.paid(f"scorer {info.name} (endpoint {info.endpoint})", where)
-            tokens[f"openrouter:{info.endpoint}"] = 1
-        env = []
-        if info.harness:
-            env = [self.add("scorer_env", score_file_name(info.name), None, extent={"scorer": info.name},
-                            args={"scorer": info.name}, res=_cpu_res(4, 8.0))]
+        tokens = {} if info.endpoint is None else {f"openrouter:{info.endpoint}": 1}
+        env = [self.add("scorer_env", (info.name,), None, out=score_file_name(info.name),
+                        extent={"scorer": info.name}, args={"scorer": info.name}, res=_cpu_res(4, 8.0))] \
+            if info.harness else []
         args = {**eval_args, "scorer": info.name}
-        res = _cpu_res(8 if info.harness else 2, 16.0 if info.harness else 4.0, tokens)
-        s_screen = self.add("score", out, "screen", n=screen_n, args=args, res=res, deps=[screen, *env])
-        s_full = self.add("score", out, "full", n=n, args=args, res=res, deps=[full, s_screen, *env])
-        self.terminal[(pair.name, "screen")].append(s_screen)
-        self.terminal[(pair.name, "full")].append(s_full)
+        res = _cpu_res(8, 16.0, tokens) if info.harness else _cpu_res(2, 4.0, tokens)
+        prev: list[str] = []
+        for phase, ev, n_ in phases:
+            s = self.add("score", (info.name, kind, *segs, phase), phase, n=n_, out=out, args=args, res=res,
+                         extent={"scorer": info.name}, deps=[ev, *prev, *env])   # type: ignore[list-item]
+            self.terminal[(pair.name, phase)].append(s)   # type: ignore[index]
+            prev = [s]
 
     def parity(self, pair: PairConfig, where: str) -> None:
         b = pair.backends
-        seen: set[str] = set()
-        for model, spec in (*[(pair.receiver, b.answers)], *b.natives.items()):
+        for model, spec in ((pair.receiver, b.answers), *b.natives.items()):
             backend = self.ctx.backend(spec)
-            if backend.endpoint is None or backend.endpoint.name in seen:
+            if backend.endpoint is None:
                 continue
-            seen.add(backend.endpoint.name)
-            self.paid(f"parity report on {spec}", where)
-            res = replace(_gpu_res(self.model(model).gpus), tokens={f"openrouter:{backend.endpoint.name}": 1})
-            self.add("parity", h16({"format": "kvt-plan-parity-v1", "endpoint": backend.identity(),
-                                    "model": self.model(model).identity()}), None,
-                     extent={"endpoint": backend.endpoint.name, "n": b.parity_n},
-                     args={"pair": pair.name, "model": model, "endpoint": backend.endpoint.name, "n": b.parity_n},
-                     res=res)
+            if not self.ctx.pipeline.allow_paid:
+                self.issue("error", where, f"parity report on {spec} is a paid OpenRouter call; set allow_paid = true")
+            ep = backend.endpoint.name
+            self.add("parity", (ep, model), None,
+                     out=h16({"format": "kvt-plan-parity-v1", "endpoint": backend.identity(),
+                              "model": self.model(model).identity()}),
+                     extent={"endpoint": ep, "n": b.parity_n},
+                     args={"pair": pair.name, "model": model, "endpoint": ep, "n": b.parity_n},
+                     res=replace(_gpu_res(self.model(model).gpus), tokens={f"openrouter:{ep}": 1}), loads=(model,))
 
-    # -- pair-level checks --------------------------------------------------------------------------------------------
-    def tokenizers(self, pair: PairConfig, where: str) -> None:
+    def fingerprints(self, pair: PairConfig) -> dict[str, str] | None:
+        """Tokenizer fingerprints of source and receiver for ``check_pair`` (#20): None when both pin the same
+        tokenizer (nothing to compare) or a pinned tokenizer is not cached (a warning; ``kvt weights`` fetches it)."""
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         if (src.tokenizer_id, src.tokenizer_revision) == (tgt.tokenizer_id, tgt.tokenizer_revision):
-            return
-        fs, ft = tokenizer_fingerprint(src), tokenizer_fingerprint(tgt)
-        if fs is None or ft is None:
-            self.issue("warning", where, "tokenizer sharing unchecked: tokenizer.json not cached for "
-                       f"{[m.name for m, f in ((src, fs), (tgt, ft)) if f is None]} (kvt weights fetches it)")
-        elif fs != ft:
-            self.issue("error", where, f"{src.name} and {tgt.name} do not share a tokenizer (fingerprints {fs} != {ft})")
+            return None
+        from kvt.models import registry
 
-    def layout(self, pair: PairConfig, where: str) -> None:
-        g = self.ctx.pipeline.gpus
-        for phase in ("fit", "eval"):
-            need = getattr(pair.layout, phase).gpus
-            if need > g:
-                self.issue("error", where, f"layout.{phase} needs {need} GPUs, the pipeline has {g}")
-
-    def backends(self, pair: PairConfig, where: str) -> None:
-        b = pair.backends
-        for art, spec in (("answers", b.answers), *[(f"native:{m}", s) for m, s in b.natives.items()]):
-            try:
-                ep = self.ctx.backend(spec).endpoint
-            except ConfigError as e:
-                self.issue("error", where, f"{art}: {e}")
-                continue
-            if ep is not None and ep.legacy:
-                self.issue("error", where, f"{art} backend {spec!r} names a legacy (read-only) endpoint")
+        try:
+            return {m.name: registry.tokenizer_fingerprint(registry.load_tokenizer(m, local_files_only=True))
+                    for m in (src, tgt)}
+        except Exception as e:  # noqa: BLE001 - not cached (or no hot root): reported, never fatal at plan time
+            self.issue("warning", pair.name, f"tokenizer sharing unchecked ({type(e).__name__}); kvt weights "
+                       "fetches the pinned tokenizers")
+            return None
 
     # -- plots and finish ---------------------------------------------------------------------------------------------
     def plots(self) -> None:
         jobs = {j.pair for j in self.ctx.pipeline.jobs}
         for cfg in self.ctx.pipeline.plots:
-            pairs = plot_pairs(self.ctx.pipeline)[cfg.name]
+            pairs = plot_pairs(cfg)
+            fed = [p for p in pairs if p in jobs]
             for p in pairs:
                 if p not in jobs:
                     self.issue("warning", f"plot:{cfg.name}", f"pair {p} is in no job: its bars come from existing "
                                "results only")
-            for phase in _PHASES:
-                deps = [g for p in pairs for g in self.terminal.get((p, phase), [])]
-                self.add("plot", h16({"format": "kvt-plan-plot-v1", "plot": plain(cfg),
-                                      "pipeline": self.ctx.pipeline.name}), phase,
-                         extent={"plot": cfg.name, "phase": phase}, args={"plot": cfg.name},
-                         res=_cpu_res(2, 4.0), deps=deps)
+            phases: list[Phase] = ["screen"] if fed and not self.full_pairs & set(fed) else ["screen", "full"]
+            out = h16({"format": "kvt-plot-v1", "plot": plain(cfg), "stats": plain(self.rules.plot)})
+            for phase in phases:
+                self.add("plot", (cfg.name, phase), phase, out=out, extent={"plot": cfg.name, "phase": phase},
+                         args={"plot": cfg.name}, res=_cpu_res(2, 4.0),
+                         deps=[d for p in pairs for d in self.terminal.get((p, phase), [])])
+
+    def n_shards(self, r: _Req) -> int:
+        if r.kind not in ("eval", "native", "traces") or r.phase != "full" or r.res.gpus == 0 or r.n is None:
+            return 1
+        return max(1, min(self.ctx.pipeline.gpus // r.res.gpus, r.n // self.screen))
 
     def finish(self) -> Dag:
-        def extent(r: _Req) -> dict[str, object]:
-            if r.kind == "answers":
-                return {"rows": r.n}
-            if r.kind in _N_KINDS:
-                return {"n": r.n, "phase": r.phase}
-            if r.kind == "score":
-                return {"scorer": r.args["scorer"], "n": r.n}
-            return dict(r.extent)
-
-        keys: dict[tuple, StepKey] = {}
-        for gid, r in self.reqs.items():
-            ext = extent(r)
-            if r.kind in _N_KINDS or r.kind == "score":
-                r.args["rows" if r.kind == "answers" else "n"] = r.n
-            keys[gid] = StepKey(r.kind, step_key(r.kind, r.out, ext))
-            r.extent = ext
-        merged: dict[StepKey, _Req] = {}
-        deps: dict[StepKey, set[StepKey]] = defaultdict(set)
-        for gid, r in self.reqs.items():
-            k = keys[gid]
-            if k not in merged:
-                merged[k] = r
-            deps[k].update(keys[d] for d in r.deps)
+        """Shard the local full n-kind nodes, fill each node's extent and build the :class:`Dag`."""
+        expand: dict[str, list[str]] = {}
+        reqs: dict[str, _Req] = {}
+        for key, r in self.reqs.items():
+            s = self.n_shards(r)
+            shards = [replace(r, name=f"{r.name}/shard{i}of{s}", args={**r.args, "shard": [i, s]}) for i in range(s)] \
+                if s > 1 else [r]
+            expand[key] = [str(StepKey(r.kind, x.name)) for x in shards]
+            for x, k in zip(shards, expand[key], strict=True):
+                reqs[k] = x
         steps: dict[StepKey, Node] = {}
         g = self.ctx.pipeline.gpus
-        for k, r in merged.items():
+        for key, r in reqs.items():
+            ext = {**r.extent, **_extent(r)}
+            if r.kind in _N_KINDS or r.kind == "score":
+                r.args["rows" if r.kind == "answers" else "n"] = r.n
             label = _label(r)
             if r.res.gpus > g:
                 self.issue("error", label, f"needs {r.res.gpus} GPUs, the pipeline has {g}")
-            spec = StepSpec(kind=r.kind, phase=r.phase, out=r.out, extent=FrozenMap(r.extent),
-                            args=FrozenMap(r.args))
-            steps[k] = Node(key=k, deps=tuple(sorted(deps[k] - {k})), phase=r.phase, spec=spec, res=r.res,
-                            label=label, ctx=self.ctx)
+            k = StepKey.parse(key)
+            deps = sorted({StepKey.parse(d) for dep in r.deps for d in expand[dep]} - {k})
+            steps[k] = Node(key=k, deps=tuple(deps), phase=r.phase, res=r.res, label=label, ctx=self.ctx,
+                            spec=StepSpec(kind=r.kind, phase=r.phase, out=r.out, extent=FrozenMap(ext),
+                                          args=FrozenMap(r.args)))
         return Dag(steps=steps, issues=list(self.issues), pipeline=self.ctx.pipeline.name)
+
+
+def _extent(r: _Req) -> dict[str, object]:
+    if r.kind == "answers":
+        return {"rows": r.n}
+    if r.kind in _N_KINDS:
+        return {"n": r.n, "phase": r.phase, "shard": r.args.get("shard")}
+    if r.kind == "score":
+        return {"n": r.n}
+    return {}
+
+
+def _restrict(pair: PairConfig, maps: tuple[str, ...], controls: tuple[str, ...]) -> PairConfig | None:
+    """``pair`` restricted to a job's maps / controls, with the arms that still match something (None: no arm)."""
+    from kvt.evals.base import ArmRef
+
+    keep_m = FrozenMap({k: v for k, v in pair.maps.items() if k in maps})
+    keep_c = FrozenMap({k: v for k, v in pair.controls.items() if k in controls})
+    arms = [t for t in pair.arms if (ref := ArmRef.parse(t)).kind not in ("map", "control")
+            or any(ref.matches(n) for n in (keep_m if ref.kind == "map" else keep_c))]
+    return replace(pair, maps=keep_m, controls=keep_c, arms=tuple(arms)) if arms else None
 
 
 def _label(r: _Req) -> str:
     a = r.args
-    who = f"{a['arm']}:{a['model']}" if "model" in a and "arm" in a else a.get("arm")
+    shard = f" shard {a['shard'][0]}/{a['shard'][1]}" if a.get("shard") else ""   # type: ignore[index]
     if r.kind in ("eval", "native"):
+        who = f"{a['arm']}:{a['model']}@{a['backend']}" if r.kind == "native" else a["arm"]
         extra = "" if a.get("items") == "eval" else f" {a['items']}"
-        return f"{r.kind} {who} {a['eval']}{extra} {r.phase} n={r.n}"
+        return f"{r.kind} {who} {a['eval']}{extra} {r.phase} n={r.n}{shard}"
     if r.kind == "traces":
-        return f"traces {a['model']} {a['eval']} {a['items']} n={r.n}"
+        return f"traces {a['model']} {a['eval']} {a['items']} n={r.n}{shard}"
     if r.kind == "score":
-        return f"score {a['scorer']} {who} {a['eval']} {r.phase} n={r.n}"
-    if r.kind in ("fit", "stats"):
-        return f"{r.kind} {a['pair']} {a['map']}"
-    if r.kind == "control":
-        return f"control {a['pair']} {a['control']}"
+        return f"score {a['scorer']} {a['arm']} {a['eval']} {r.phase} n={r.n}"
     if r.kind == "answers":
         return f"answers {a['receiver']} {a['prompts']} cap={a['cap']} rows={r.n} {a['backend']}"
-    if r.kind == "plot":
-        return f"plot {a['plot']} {r.phase}"
-    if r.kind == "scorer_env":
-        return f"scorer_env {a['scorer']}"
-    return f"parity {a['model']} {a['endpoint']} n={a['n']}"
+    if r.kind == "parity":
+        return f"parity {a['model']} {a['endpoint']} n={a['n']}"
+    return f"{r.kind} {r.name.replace('/', ' ')}"
 
 
-# ------------------------------------------------------------------------------------------------- tokenizers
-_FINGERPRINTS: dict[tuple[str, str], str | None] = {}
-
-
-def tokenizer_fingerprint(spec: ModelSpec) -> str | None:
-    """h16 of the pinned ``tokenizer.json``'s model (type, vocab, merges) and added tokens (id, content), from the
-    model's own HF cache or the default one; None when the file is not cached (no download here)."""
-    key = (spec.tokenizer_id, spec.tokenizer_revision)
-    if key in _FINGERPRINTS:
-        return _FINGERPRINTS[key]
-    from huggingface_hub import try_to_load_from_cache
-
-    dirs: list[str | None] = []
-    try:
-        dirs.append(str(paths.weights_cache(spec.hf_cache)))
-    except paths.RootNotSet:
-        pass
-    dirs.append(None)
-    fp = None
-    for d in dirs:
-        hit = try_to_load_from_cache(spec.tokenizer_id, "tokenizer.json", revision=spec.tokenizer_revision,
-                                     cache_dir=d)
-        if isinstance(hit, str):
-            tj = json.loads(Path(hit).read_text(encoding="utf-8"))
-            fp = h16({"model": tj.get("model"),
-                      "added": [[t.get("id"), t.get("content")] for t in tj.get("added_tokens", [])]})
-            break
-    _FINGERPRINTS[key] = fp
-    return fp
+def _problems(e: ConfigError) -> list[str]:
+    """The listed problems of a ``kvt.config.validate`` error (one per line ``  - ...``)."""
+    lines = [x[4:] for x in str(e).splitlines() if x.startswith("  - ")]
+    return lines or [str(e)]
 
 
 # ------------------------------------------------------------------------------------------------- entry points
 def plan(ctx: PlanContext) -> Dag:
     """Build the DAG and run every plan check (``dag.issues``; :meth:`Dag.errors` stop ``kvt run``)."""
+    from kvt.config.validate import check_pair, check_pipeline
+
     b = _Builder(ctx)
+    problems = []
+    try:
+        check_pipeline(ctx.pipeline, pairs=ctx.pairs, models=ctx.models, evals=ctx.evals, endpoints=ctx.endpoints)
+    except ConfigError as e:
+        problems += [("pipeline", m) for m in _problems(e)]
+    for name in dict.fromkeys(j.pair for j in ctx.pipeline.jobs):
+        if name not in ctx.pairs:
+            continue
+        p = ctx.pairs[name]
+        try:
+            check_pair(p, models=ctx.models, evals=ctx.evals, endpoints=ctx.endpoints, prompts=ctx.prompts,
+                       rules=ctx.rules, fingerprints=b.fingerprints(p))
+        except ConfigError as e:
+            problems += [(name, m) for m in _problems(e)]
+    for where, msg in problems:
+        b.issue("error", where, msg)
     for i in range(len(ctx.pipeline.jobs)):
         b.job(i)
     b.plots()
     return b.finish()
-
-
-def build_dag(p: PipelineConfig, *, ctx: PlanContext | None = None) -> Dag:
-    """The DAG of ``p``; configs are loaded from ``configs/`` unless ``ctx`` is given. Raises :class:`PlanError` on
-    plan errors."""
-    if ctx is None:
-        pairs = {j.pair: load.load_pair(j.pair) for j in p.jobs}
-        for names in plot_pairs(p).values():
-            for n in names:
-                if n not in pairs and (load.config_root() / "pairs" / f"{n}.toml").is_file():
-                    pairs[n] = load.load_pair(n)
-        ctx = PlanContext(pipeline=p, path=None, pairs=pairs, models=load.load_models(), evals=load.load_evals(),
-                          endpoints=load.load_endpoints())
-    dag = plan(ctx)
-    if dag.errors():
-        raise PlanError("\n".join(str(i) for i in dag.errors()))
-    return dag
 
 
 def plan_lines(dag: Dag, *, done: Mapping[StepKey, str] | None = None) -> list[str]:

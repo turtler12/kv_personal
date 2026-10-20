@@ -15,13 +15,13 @@ memory, capped at what the run can use).
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import torch
 from torch import Tensor
 
 from kvt.config.schema import SpeedConfig
+from kvt.models.placement import free_bytes
 from kvt.store import atomic
 from kvt.train.base import TeacherOut
 
@@ -113,42 +113,18 @@ class TeacherCache:
 
 
 # ------------------------------------------------------------------------------------------------- sizing
-def device_free_bytes(device: str | torch.device) -> int:
-    """Free memory of a CUDA device (``torch.cuda.mem_get_info``); 0 for a non-CUDA device."""
-    dev = torch.device(device)
-    if dev.type != "cuda" or not torch.cuda.is_available():
-        return 0
-    free, _total = torch.cuda.mem_get_info(dev)
-    return int(free)
-
-
-def host_free_bytes() -> int:
-    """``MemAvailable`` of /proc/meminfo (Linux); 0 when unknown."""
-    try:
-        with open("/proc/meminfo") as f:
-            for line in f:
-                if line.startswith("MemAvailable:"):
-                    return int(line.split()[1]) * 1024
-    except OSError:
-        pass
-    try:
-        return int(os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE"))
-    except (ValueError, OSError, AttributeError):
-        return 0
-
-
 def memo_budgets(speed: SpeedConfig, *, device: str | torch.device, need_bytes: int,
                  free_gpu: int | None = None, free_host: int | None = None) -> tuple[float, float]:
     """(gpu_gb, host_gb) of the memo: explicit ``SpeedConfig`` values, or for ``"auto"`` a share of the free memory
     capped at ``need_bytes`` (what every memoised teacher of the run takes). The GPU tier is 0 off CUDA."""
     on_cuda = torch.device(device).type == "cuda"
     if speed.teacher_memo_gpu_gb == "auto":
-        free = device_free_bytes(device) if free_gpu is None else free_gpu
+        free = (free_bytes(device) if on_cuda else 0) if free_gpu is None else free_gpu
         gpu = min(need_bytes, int(AUTO_GPU_SHARE * free)) if on_cuda else 0
     else:
         gpu = int(float(speed.teacher_memo_gpu_gb) * GiB)
     if speed.teacher_memo_gb == "auto":
-        free = host_free_bytes() if free_host is None else free_host
+        free = free_bytes("cpu") if free_host is None else free_host
         host = min(max(need_bytes - gpu, 0), int(AUTO_HOST_SHARE * free))
     else:
         host = int(float(speed.teacher_memo_gb) * GiB)

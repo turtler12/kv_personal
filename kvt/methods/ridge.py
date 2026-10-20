@@ -3,8 +3,9 @@ uncentered, uncentered + intercept column), the single-source same-head R^2 laye
 the top-k layer order, and the small helpers that turn per-(target layer, slot) solves into a :class:`SlotMap`.
 
 Numerics follow the old code: ``solve_spd`` = ``~/kvt_ref/kvt/ridge.py`` ``_solve_spd`` (Cholesky, direct-solve
-fallback) on ``gram + lam * I`` formed in the solve dtype, re-solved in float64 only when a float32 solve comes out
-non-finite (``ridge_from_moments``); centered systems are ``G - xs xs^T / n`` (symmetrised), uncentered ones the raw
+fallback) on ``gram + lam * I`` formed in the solve dtype (``GlobalsConfig.fit.solve_dtype``), re-solved in float64
+only when a float32 solve comes out non-finite (``ridge_from_moments``); both fallbacks are counted for the stage-1
+record. Centered systems are ``G - xs xs^T / n`` (symmetrised), uncentered ones the raw
 ``G`` (``glm5_map.solve_base``), and the intercept variant augments the design with a column of ones (lambda on it
 too). Bands and top-k orders keep the old ``select_top_k_source_layers`` order (by score, ties -> lower layer), which
 is also the design column order of the old fits.
@@ -13,11 +14,14 @@ is also the design column order of the old fits.
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 
 import torch
 from torch import Tensor
 
+from kvt.config.load import load_globals
+from kvt.config.schema import GlobalsConfig
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.models.base import CacheSpec, Routing, input_order
 from kvt.stats.base import FeatureGroup, GroupMoments, Moments
@@ -25,6 +29,25 @@ from kvt.stats.base import FeatureGroup, GroupMoments, Moments
 log = logging.getLogger(__name__)
 
 _DTYPES = {"float32": torch.float32, "float64": torch.float64}
+LAYER_SCORER = "same-head single-source centered ridge R^2, mean over dims and heads (r2-float-sst-v2)"
+Fallbacks = Counter
+"""Solve fallbacks of one fit: ``"lu"`` (Cholesky failed) and ``"float64"`` (float32 solve was non-finite)."""
+
+
+def stage1_rules() -> GlobalsConfig:
+    """The globals every stage-1 fit reads (``load_globals()``, the root the run keys hash), after refusing a rule
+    value this code does not implement (the single-value rules are Literals so that a new value fails here, not
+    silently): lambda on the summed Gram, lower-layer ties, half-even alignment rounding, the lowest-NLL k rule with
+    smaller-k ties, capture samples at 0, stride, ..."""
+    rules = load_globals()
+    f, d = rules.fit, rules.docs
+    want = {"lam_scale": "sum", "layer_tie": "lower", "align_round": "half_even", "k_rule": "lowest_nll",
+            "k_tie": "smaller"}
+    bad = {k: getattr(f, k) for k, v in want.items() if getattr(f, k) != v}
+    if bad or d.sample_offset != 0:
+        raise NotImplementedError(f"stage 1 implements globals fit {want} and docs.sample_offset 0; got {bad}, "
+                                  f"sample_offset {d.sample_offset}")
+    return rules
 
 
 def _dtype(name: str) -> torch.dtype:
@@ -33,27 +56,31 @@ def _dtype(name: str) -> torch.dtype:
     return _DTYPES[name]
 
 
-def _spd(matrix: Tensor, rhs: Tensor) -> Tensor:
+def _spd(matrix: Tensor, rhs: Tensor, fallbacks: Fallbacks | None = None) -> Tensor:
     """``_solve_spd`` of the old code: Cholesky when it factors, else a direct solve (never an inverse)."""
     factor, info = torch.linalg.cholesky_ex(matrix)
     if bool((info == 0).all().item()):
         return torch.cholesky_solve(rhs, factor)
+    if fallbacks is not None:
+        fallbacks["lu"] += 1
     return torch.linalg.solve(matrix, rhs)
 
 
-def solve_spd(gram: Tensor, rhs: Tensor, lam: float, *, dtype: str = "float32") -> Tensor:
+def solve_spd(gram: Tensor, rhs: Tensor, lam: float, *, dtype: str, fallbacks: Fallbacks | None = None) -> Tensor:
     """``(gram + lam I)^-1 rhs`` with both cast to ``dtype`` first (the old fits form the system in the solve dtype).
     A non-finite float32 solution (near-singular in float32) is re-solved in float64 and cast back, as
-    ``ridge_from_moments`` did; a non-finite float64 solution raises."""
+    ``ridge_from_moments`` did; a non-finite float64 solution raises. ``fallbacks`` counts both fallbacks."""
     work = _dtype(dtype)
     eye = torch.eye(gram.shape[-1], dtype=work, device=gram.device)
-    coef = _spd(gram.to(work) + lam * eye, rhs.to(work))
+    coef = _spd(gram.to(work) + lam * eye, rhs.to(work), fallbacks)
     if bool(torch.isfinite(coef).all().item()):
         return coef
     if work != torch.float64:
         log.warning("ridge solve non-finite in %s (p=%d); re-solving in float64", dtype, gram.shape[-1])
+        if fallbacks is not None:
+            fallbacks["float64"] += 1
         eye64 = torch.eye(gram.shape[-1], dtype=torch.float64, device=gram.device)
-        coef = _spd(gram.to(torch.float64) + lam * eye64, rhs.to(torch.float64)).to(work)
+        coef = _spd(gram.to(torch.float64) + lam * eye64, rhs.to(torch.float64), fallbacks).to(work)
         if bool(torch.isfinite(coef).all().item()):
             return coef
     raise FloatingPointError(f"ridge solve is non-finite even in float64 (p={gram.shape[-1]})")
@@ -89,8 +116,8 @@ def _square(G: Tensor, idx: Tensor) -> Tensor:
 
 
 def ridge_from_moments(m: GroupMoments, x_index: Tensor, target_slot: str, target_layer_pos: int, *, width: int,
-                       lam: float, center: bool, intercept: bool,
-                       solve_dtype: str) -> tuple[Tensor, Tensor | None, Tensor | None]:
+                       lam: float, center: bool, intercept: bool, solve_dtype: str,
+                       fallbacks: Fallbacks | None = None) -> tuple[Tensor, Tensor | None, Tensor | None]:
     """(W [d_in, width], x_mean [1, d_in] | None, y_mean [width] | None), fp32, of one (target layer, slot) read off the
     group moments over the feature indices ``x_index`` (the map's ``inputs``, :meth:`FeatureGroup.index`) against
     the ``target_layer_pos``-th layer of ``target_slot`` (``width`` = its width).
@@ -120,15 +147,15 @@ def ridge_from_moments(m: GroupMoments, x_index: Tensor, target_slot: str, targe
         g = g - torch.outer(sx, sx) / n
         g = 0.5 * (g + g.transpose(0, 1))
         c = c - torch.outer(sx, sy) / n
-        coef = solve_spd(g, c, lam, dtype=solve_dtype)
+        coef = solve_spd(g, c, lam, dtype=solve_dtype, fallbacks=fallbacks)
         return coef.float(), (sx / n).float()[None], (sy / n).float()
     if intercept:
         xs = m.xs[idx]
         g = torch.cat([torch.cat([g, xs[:, None]], 1), torch.cat([xs, xs.new_tensor([n])])[None]], 0)
         c = torch.cat([c, m.ys[target_slot][cols][None]], 0)
-        coef = solve_spd(g, c, lam, dtype=solve_dtype).float()
+        coef = solve_spd(g, c, lam, dtype=solve_dtype, fallbacks=fallbacks).float()
         return coef[:-1].contiguous(), None, coef[-1].contiguous()
-    return solve_spd(g, c, lam, dtype=solve_dtype).float(), None, None
+    return solve_spd(g, c, lam, dtype=solve_dtype, fallbacks=fallbacks).float(), None, None
 
 
 def single_source_r2(m: GroupMoments, target_slot: str, *, source_slot: str, heads: int, lam: float) -> Tensor:
@@ -216,25 +243,20 @@ def fit_layers(m: Moments, route: Routing, groups: Sequence[FeatureGroup], tgt: 
 
 
 def layer_scores(m: Moments, route: Routing, groups: Sequence[FeatureGroup], src: CacheSpec, tgt: CacheSpec, *,
-                 lam: float) -> tuple[dict[int, Tensor], tuple[str, ...]]:
-    """Per target layer the [S] mean single-source R^2 over the target slots that admit same-head probes (a route
-    from ONE source slot of equal width and head count: GQA k, v; MLA rope_k, latent), summed in route order and
-    divided by their count (the old ``(key_r2 + value_r2) / 2``). Returns (target layer -> scores over the group's
-    source layer positions, the scored slots)."""
+                 lam: float, slots: Sequence[str]) -> dict[int, Tensor]:
+    """Per target layer the [S] mean single-source R^2 (:data:`LAYER_SCORER`) over the listed target ``slots``
+    (``score_slots``), summed in the listed order and divided by their count (the old ``(key_r2 + value_r2) / 2``).
+    A listed slot must route from ONE source slot of equal width and head count (GQA k, v; MLA rope_k, latent),
+    else it is refused. Returns target layer -> scores over the group's source layer positions."""
     rows: dict[int, list[Tensor]] = {}
-    scored: list[str] = []
-    for slot in tgt.slots:
-        sources = route[slot.name]
-        if len(sources) != 1:
-            continue
+    for name in slots:
+        slot, sources = tgt.slot(name), route[name]
         s_slot = src.slot(sources[0])
-        if (s_slot.width, s_slot.heads) != (slot.width, slot.heads):
-            continue
+        if len(sources) != 1 or (s_slot.width, s_slot.heads) != (slot.width, slot.heads):
+            raise ValueError(f"score slot {name!r} cannot be scored: same-head R^2 needs one source slot of equal "
+                             f"width and heads (routes from {sources})")
         grp = group_for(sources, groups)
-        r2 = single_source_r2(m.groups[grp.name], slot.name, source_slot=sources[0], heads=slot.heads, lam=lam)
-        scored.append(slot.name)
+        r2 = single_source_r2(m.groups[grp.name], name, source_slot=sources[0], heads=slot.heads, lam=lam)
         for pos, t in enumerate(slot.layers):
             rows.setdefault(t, []).append(r2[pos])
-    if not scored:
-        raise ValueError("no target slot admits same-head R^2 layer scoring (equal source / target widths and heads)")
-    return {t: sum(rs[1:], rs[0]) / float(len(rs)) for t, rs in rows.items()}, tuple(scored)
+    return {t: sum(rs[1:], rs[0]) / float(len(rs)) for t, rs in rows.items()}

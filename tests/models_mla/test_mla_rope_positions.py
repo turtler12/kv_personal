@@ -18,17 +18,9 @@ import pytest
 import torch
 from mla_helpers import CPU, load, model_config, rel, tiny
 
-from kvt.models.base import routing
+from kvt.models.base import is_shifted, routing
 from kvt.models.mla_absorb import rotate
-from kvt.models.mla_dsa import (
-    SHIFTED_ATTR,
-    VARIANTS,
-    MlaDsaAdapter,
-    index_layers,
-    is_shifted,
-    rope_interleave,
-    variant,
-)
+from kvt.models.mla_dsa import VARIANTS, MlaDsaAdapter, index_layers, rope_interleave, variant
 from kvt.models.rope import RopeSelfCheckError, inv_freq_sha, model_rotary
 from tests.fixtures.tiny_models import TinyModel
 
@@ -191,7 +183,7 @@ def test_padding_marks(fixtures: dict[str, TinyModel]) -> None:
         mask = torch.ones(2, 9, dtype=torch.long)
         mask[1, :3] = 0
         lc = a.prefill(left, attention_mask=mask).cache
-        assert getattr(lc, SHIFTED_ATTR) is True
+        assert is_shifted(lc)
         with pytest.raises(ValueError, match="positions"):
             a.to_slots(lc)
 

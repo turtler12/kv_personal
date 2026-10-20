@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 import torch
-from h_evals_util import ChatTok, FakeBench, identity_map, item, make_spec
+from h_evals_util import ChatTok, FakeBench, identity_map, item, make_spec, rules_with
 
 from kvt.config.schema import BackendId, SpeedConfig
 from kvt.evals import benches
@@ -29,8 +29,9 @@ def test_native_and_identity_mapped_generate_alike(roots, adapter, monkeypatch):
 
     items = [item(i, doc=f"d{i // 2}") for i in range(4)]
     monkeypatch.setitem(benches.BENCHES, "fakebench",
-                        FakeBench(name="fakebench", kind="letter", task=None, eval_items=items))
-    spec = make_spec(budget_first=6, budget_retry=12, context_cap=400, task_splits=False)
+                        FakeBench(name="fakebench", eval_items=items))
+    spec = make_spec(budget_first=6, budget_retry=12, task_splits=False)
+    rules = rules_with(context_cap=400)
     m = adapter.spec
     native = ArmId(kind="native", label="native:receiver", model=m.name, backend=BackendId(kind="hf"))
     smap = identity_map(adapter)
@@ -39,11 +40,11 @@ def test_native_and_identity_mapped_generate_alike(roots, adapter, monkeypatch):
     speed = SpeedConfig(ring_slots=2, cuda_graphs=False)
     out = {}
     for arm in (native, mapped):
-        gen = LocalGenerator.from_adapter(adapter, speed=speed)
+        gen = LocalGenerator.from_adapter(adapter, speed=speed, loop=rules.loop)
         loaded = Loaded(model=m, tok=adapter.tok, decoder=adapter, source=adapter, slot_map=smap, generator=gen)
         with torch.no_grad():
             path = run_loaded(spec, arm, loaded, models={m.name: m}, n=4, items="eval", shard=None, n_shards=1,
-                              speed=speed, filter_tok=None)
+                              speed=speed, rules=rules, filter_tok=None)
         gen.close()
         _, rows = read_with_shards(path)
         out[arm.kind] = {rid: ResultRow.from_json(r) for rid, r in rows.items()}

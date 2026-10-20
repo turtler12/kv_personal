@@ -1,0 +1,13 @@
+# The canonical stage-1 doc set of every generic recipe (1017 rc base: generic-mix-v1, 200 + 32 docs of 32768 tokens at
+# stride 16; GLM / Mistral pairs remap context_len, see configs/pairs). An extends base.
+seed = 0
+[stage1.docs]
+source = "pool"
+name = "generic-mix-v1"
+families = {}                   # no quotas: key order over the whole pool
+n_train = 200
+n_select = 32
+context_len = 32768
+stride = 16
+scan_limit = 160000
+token_cap = 0                   # pool docs are truncated, not capped

@@ -4,6 +4,7 @@
 # Default 7 GPUs (old MODEL_GPUS: the source on GPU 0). Chat = GLM-5.3 template, reasoning effort High (1018 user
 # decision, every arm); thinking always on; raw sequences open with [gMASK]<sop>. rope_k / index: GLM writes its
 # interleaved RoPE de-interleaved, which the half-split rotation strips exactly (glm5_map.py:5-9).
+label = "GLM-5.3"
 hf_id = "zai-org/GLM-5.3"
 revision = "ba32f8c19c8738e2c57c71798c601d477a7bf844"
 adapter = "mla_dsa"

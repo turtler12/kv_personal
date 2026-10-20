@@ -4,7 +4,7 @@ salt), loops never retried, row fields, retry merge, resume, shards, task-split 
 from __future__ import annotations
 
 import pytest
-from h_evals_util import ChatTok, FakeBench, Scripted, item, make_spec
+from h_evals_util import ChatTok, FakeBench, Scripted, item, make_spec, rules_with
 
 from kvt.config.schema import BackendId, OpenRouterEndpoint, SpeedConfig
 from kvt.engine.base import item_seed
@@ -12,7 +12,6 @@ from kvt.evals import benches
 from kvt.evals.base import ArmId, ResultRow
 from kvt.evals.generate import merge_retry, retry_budget, shard_items
 from kvt.evals.run import Loaded, run_loaded
-from kvt.models.chat import encode
 from kvt.store.rowlog import read_rowlog, read_with_shards, shard_paths
 from tests.fakes.fake_adapter import FakeConfig, fake_spec
 
@@ -20,6 +19,13 @@ MODEL = fake_spec(FakeConfig())
 TOK = ChatTok(61)
 ARM = ArmId(kind="native", label="native:receiver", model=MODEL.name, backend=BackendId(kind="hf"))
 LOOP = [7, 8, 9, 10] * 6          # one 4-token block repeated: is_looping
+RULES = rules_with(context_cap=200)
+THINK, CLOSE = 59, 60             # ChatTok's reasoning marker ids
+
+
+def endpoint() -> OpenRouterEndpoint:
+    return OpenRouterEndpoint(name="ep", model=MODEL.name, slug="x/y", provider="p", quantization="fp8", reasoning={},
+                              effort="high", thinking_modes=("on", "off"), reasoning_returned="full", rpm=10, workers=1)
 
 
 def script(req):  # noqa: ANN001, ANN201
@@ -29,12 +35,12 @@ def script(req):  # noqa: ANN001, ANN201
         return list(range(100, 100 + req.max_new)), "thinking forever", "length"
     if i == "it2":
         return LOOP, "loop", "length"
-    return [11, 12, 2], "<think>\nhm\n</think>\n\nAnswer: B<|im_end|>", "stop"
+    return [THINK, 11, 12, CLOSE, 13, 2], "<think>\nhm\n</think>\n\nAnswer: B<|im_end|>", "stop"
 
 
 @pytest.fixture
 def bench(monkeypatch):
-    b = FakeBench(name="fakebench", kind="letter", task="fake",
+    b = FakeBench(name="fakebench", task="fake",
                   eval_items=[item(i, doc=f"d{i % 2}") for i in range(6)],
                   tasks={"task_train": [item(10 + i) for i in range(3)], "task_val": [item(20)]})
     monkeypatch.setitem(benches.BENCHES, "fakebench", b)
@@ -44,7 +50,7 @@ def bench(monkeypatch):
 def run(spec, gen, *, n=6, items="eval", shard=None, n_shards=1, arm=ARM):  # noqa: ANN001, ANN201
     loaded = Loaded(model=MODEL, tok=TOK, generator=gen)
     return run_loaded(spec, arm, loaded, models={MODEL.name: MODEL}, n=n, items=items, shard=shard, n_shards=n_shards,
-                      speed=SpeedConfig(), filter_tok=None, code_commit="abc")
+                      speed=SpeedConfig(), rules=RULES, filter_tok=None, code_commit="abc")
 
 
 def rows_of(path):  # noqa: ANN001, ANN201
@@ -61,14 +67,15 @@ def test_first_pass_retry_and_rows(roots, bench):
     retry = [r for r in gen.calls if r.row_id.endswith("|retry")]
     assert len(retry) == 1                                             # the loop (it2) is not retried
     r = retry[0]
-    assert r.max_new == retry_budget(spec, len(r.prompt_ids)) == min(48, 200 - len(r.prompt_ids))
+    assert r.max_new == retry_budget(spec, len(r.prompt_ids), RULES) == min(48, 200 - len(r.prompt_ids))
     assert r.seed == item_seed(0, "it1", "retry_of_max_new=16")
     first = next(c for c in gen.calls if c.row_id == "it0|first")
     assert first.seed == item_seed(0, "it0", "") and first.max_new == 16 and first.thinking
     assert first.stop_loops and first.prefix is not None and first.prefix.length > 0
+    assert first.sampling == RULES.sampling.think
     ok = rows["it0|first"]
     assert (ok.pred, ok.correct, ok.finish, ok.looped, ok.think_closed) == ("B", True, "stop", False, True)
-    assert ok.think_tokens == len(encode(TOK, "<think>\nhm\n")) and ok.gen_ids is None and ok.sampler
+    assert ok.think_tokens == 3 and ok.gen_ids is None and ok.sampler
     assert rows["it2|first"].looped and rows["it2|first"].correct is False
     oob = rows["it1|first"]
     assert (oob.finish, oob.looped, oob.pred, oob.think_closed, oob.think_tokens) == ("length", False, None, False, 16)
@@ -76,6 +83,7 @@ def test_first_pass_retry_and_rows(roots, bench):
     assert merged["it1"].pass_ == "retry" and merged["it0"].pass_ == "first" and len(merged) == 6
     header, _ = read_rowlog(path)
     assert header["result_key"] == path.stem and header["code_commit"] == "abc" and header["served_pin"] is None
+    assert header["globals"]["evals"]["context_cap"] == 200 and "loop" in header["globals"]
 
 
 def test_resume_and_growing_n(roots, bench):
@@ -112,20 +120,24 @@ def test_traces_keep_ids_no_retry(roots, bench):
     path = run(spec, gen, n=3, items="task_train")
     rows = rows_of(path)
     assert sorted(rows) == ["it10|first", "it11|first", "it12|first"]
-    assert all(r.gen_ids == (11, 12, 2) for r in rows.values())
+    assert all(r.gen_ids == (THINK, 11, 12, CLOSE, 13, 2) for r in rows.values())
     assert all(not c.row_id.endswith("retry") for c in gen.calls)
     with pytest.raises(ValueError, match="task_train"):
         run(spec, Scripted(script), n=1, items="eval")
+    ep = endpoint()
+    remote = ArmId(kind="native", label="native:receiver", model=MODEL.name,
+                   backend=BackendId(kind="openrouter", endpoint=ep))
+    with pytest.raises(ValueError, match="locally"):
+        run(spec, Scripted(script), n=1, items="task_train", arm=remote)
 
 
 def test_generate_on_task_items_keeps_ids(roots, bench):
     rows = rows_of(run(make_spec(), Scripted(script), n=1, items="task_val"))
-    assert rows["it20|first"].gen_ids == (11, 12, 2)
+    assert rows["it20|first"].gen_ids == (THINK, 11, 12, CLOSE, 13, 2)
 
 
 def test_openrouter_header_pin_and_no_prefix(roots, bench):
-    ep = OpenRouterEndpoint(name="ep", model=MODEL.name, slug="x/y", provider="p", quantization="fp8",
-                            reasoning={"effort": "high"}, rpm=10, workers=1)
+    ep = endpoint()
     arm = ArmId(kind="native", label="native:receiver", model=MODEL.name, backend=BackendId(kind="openrouter",
                                                                                             endpoint=ep))
     served = {"slug": "x/y-2026", "provider": "p", "quantization": "fp8"}

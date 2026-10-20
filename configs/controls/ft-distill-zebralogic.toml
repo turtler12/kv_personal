@@ -1,9 +1,0 @@
-# th_fkdf_zebralogic_lr5e-06_s0b-ep3: 8b_think: 300 / 465 finished (165 out of budget at 8,192): eff batch 8
-extends = "_ft-distill"
-task = "zebralogic"
-prompts_eval = "zebralogic"
-target = "eval_rows"
-target_eval = "zebralogic"
-n_train = 465
-checkpoint_epoch = 3
-eff_batch = 8

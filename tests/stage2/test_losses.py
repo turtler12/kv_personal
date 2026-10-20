@@ -1,19 +1,23 @@
-"""compute_loss: every term finite and zero at identity, per-example means, old formulas."""
+"""Loss terms: every term finite and zero at identity, per-example values, old formulas, the reduce weights."""
 
 from __future__ import annotations
 
 import pytest
 import torch
 
+from kvt.data.base import Example
 from kvt.models.base import PerLayerTrace
 from kvt.train.base import StudentOut, TeacherOut
-from kvt.train.losses import (
+from kvt.train.loss_terms import (
+    LOSS_TERMS,
     compute_loss,
-    forward_kl_per_example,
+    forward_kl_rows,
+    reduce_weights,
+    segment_mean,
     selection_kl_per_example,
     topk_kl_rows,
 )
-from tests.stage2.conftest import loss_cfg
+from tests.stage2.conftest import loss_cfg, with_rows
 
 N, V, H, K, D = 7, 13, 2, 5, 4
 EXAMPLE = torch.tensor([0, 0, 0, 1, 1, 2, 2])
@@ -53,9 +57,10 @@ TERMS = [dict(), dict(divergence="reverse"), dict(attn_out=0.5), dict(hidden=0.2
 def test_terms_finite_and_zero_at_identity(kw: dict) -> None:
     cfg = loss_cfg(**kw)
     loss, terms = compute_loss(cfg, *_pair(same=True))
-    assert torch.isfinite(loss) and abs(float(loss)) < 1e-6, terms
-    loss2, terms2 = compute_loss(cfg, *_pair(same=False))
-    assert torch.isfinite(loss2) and float(loss2) > 1e-3
+    assert loss.shape == (3,) and set(terms) == set(cfg.terms)
+    assert torch.isfinite(loss).all() and float(loss.abs().max()) < 1e-6, terms
+    loss2, _ = compute_loss(cfg, *_pair(same=False))
+    assert torch.isfinite(loss2).all() and float(loss2.mean()) > 1e-3
     assert all(abs(v) < 1e-6 for v in terms.values())
 
 
@@ -69,7 +74,7 @@ def test_topk_zero_at_identity_on_support() -> None:
     v, i = torch.topk(p, 3, -1)
     t = TeacherOut(logits=None, topk_values=v / v.sum(-1, keepdim=True), topk_indices=i, trace=None)
     loss, _ = compute_loss(loss_cfg(teacher_topk=3), s, t)
-    assert abs(float(loss)) < 1e-6
+    assert float(loss.abs().max()) < 1e-6
     assert torch.allclose(selection_kl_per_example(s, t), torch.zeros(3), atol=1e-6)
     with pytest.raises(NotImplementedError):
         compute_loss(loss_cfg(teacher_topk=3, divergence="reverse"), s, t)
@@ -80,10 +85,10 @@ def test_per_example_mean_matches_old_formulas() -> None:
     tp, sp = torch.log_softmax(t.logits, -1), torch.log_softmax(s.logits, -1)
     rows = (tp.exp() * (tp - sp)).sum(-1)
     want = torch.stack([rows[EXAMPLE == e].mean() for e in range(3)])
-    got = forward_kl_per_example(s.logits, t.logits, EXAMPLE, 3)
+    got = segment_mean(forward_kl_rows(t.logits, s.logits), EXAMPLE, 3)
     assert torch.allclose(got, want, atol=1e-6)
     loss, terms = compute_loss(loss_cfg(), s, t)
-    assert abs(float(loss) - float(want.mean())) < 1e-6
+    assert torch.allclose(loss, want, atol=1e-6)
     # per-layer: old PerLayerCapture.loss per example, then mean over examples
     cfg = loss_cfg(attn_out=0.5, hidden=0.25, attn_map=0.3)
     loss_pl, _ = compute_loss(cfg, s, t)
@@ -102,7 +107,7 @@ def test_per_example_mean_matches_old_formulas() -> None:
             ss = s.trace.attn_probs[i][m].permute(1, 0, 2).clamp_min(1e-12)
             am = am + (tt * (tt.log() - ss.log())).sum(-1).mean()
         per_ex.append(want[e] + 0.5 * ao + 0.25 * hs + 0.3 * am / 2)
-    assert abs(float(loss_pl) - float(torch.stack(per_ex).mean())) < 1e-5
+    assert torch.allclose(loss_pl, torch.stack(per_ex), atol=1e-5)
 
 
 def test_topk_row_formula() -> None:
@@ -114,3 +119,12 @@ def test_topk_row_formula() -> None:
     logp = torch.log_softmax(sl, -1)
     want = (q * (torch.log(q + 1e-9) - torch.gather(logp, -1, i))).sum(-1)
     assert torch.allclose(topk_kl_rows(i, q, sl), want)
+
+
+def test_registry_and_reduce_weights() -> None:
+    assert set(LOSS_TERMS) == {"kl", "attn_out", "attn_map", "hidden"}
+    assert LOSS_TERMS["kl"].trace is None and LOSS_TERMS["attn_map"].trace == "attn_probs"
+    a = Example(id="a", prefix=(1,), cont=(1, 2, 3, 4), thinking=None, group="a")
+    b = with_rows(Example(id="b", prefix=(1,), cont=(1, 2, 3, 4), thinking=None, group="b"), 3)
+    assert reduce_weights("example_mean", [a, b]) == [0.5, 0.5]
+    assert reduce_weights("token_mean", [a, b]) == [0.8, 0.2]

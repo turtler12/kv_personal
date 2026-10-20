@@ -5,9 +5,9 @@ pid / pgid, GPU set, heartbeat, exit code, the resolved or OOM-halved ``"auto"``
 every node and a ``done`` row whose outputs are gone is re-run. The ledger only carries what a predicate cannot know:
 which process runs a step, how often it was tried, and which knobs it was given.
 
-**Liveness.** A running step's heartbeat is refreshed every :data:`HEARTBEAT_S` (30 s) by the runner while the
+**Liveness.** A running step's heartbeat is refreshed every ``globals [runner] heartbeat_s`` by the runner while the
 child is alive, and by the child itself through :class:`StepHeartbeat`. A row whose pid is dead, or whose heartbeat
-is older than :data:`STALE_S` (5 min) without a verifiable live process, is requeued (``kvt.pipeline.runner``).
+is older than ``stale_after_s`` without a verifiable live process, is requeued (``kvt.pipeline.runner``).
 
 **Stop requests** (``kvt stop <glob> --finalize|--pause``) are ``meta`` rows ``stop:<step_key>`` = mode, read by the
 step through :class:`LedgerStopSignal` (the ``kvt.train.base.StopSignal`` of training loops).
@@ -39,10 +39,6 @@ from kvt.config.schema import SpeedConfig
 from kvt.pipeline.base import StepKey
 
 SCHEMA = "kvt-ledger-v1"
-HEARTBEAT_S = 30.0
-"""Heartbeat period of a running step."""
-STALE_S = 300.0
-"""A heartbeat older than this (5 min) marks the step's process as lost."""
 STATUSES = ("pending", "ready", "running", "done", "failed", "blocked", "paused")
 StopMode = Literal["finalize", "pause"]
 COLUMNS = ("kind", "phase", "status", "attempt", "pid", "pgid", "gpus", "started", "heartbeat", "finished", "rc",
@@ -153,7 +149,7 @@ class Ledger:
         with self._conn() as c:
             c.execute("INSERT INTO events(ts, step_key, event, detail) VALUES (?, ?, ?, ?)",
                       (ts, None if key is None else str(key), event, json.dumps(d, sort_keys=True)))
-        return {"ts": ts, "step_key": None if key is None else str(key), "event": event,
+        return {"ts": ts, "step_id": None if key is None else str(key), "event": event,
                 "attempt": d.get("attempt"), "detail": d}
 
     def events(self, key: StepKey | str | None = None) -> list[dict[str, object]]:
@@ -205,11 +201,11 @@ def _row(r: sqlite3.Row) -> dict[str, object]:
 # ------------------------------------------------------------------------------------------------- child helpers
 class StepHeartbeat:
     """Context manager for the step process (``kvt step <key>``): refreshes the ledger heartbeat of ``key`` every
-    :data:`HEARTBEAT_S` from a daemon thread."""
+    ``every_s`` (``globals [runner] heartbeat_s``) from a daemon thread."""
 
-    def __init__(self, key: StepKey | str, ledger: Ledger | None = None, every_s: float = HEARTBEAT_S) -> None:
+    def __init__(self, key: StepKey | str, ledger: Ledger, every_s: float) -> None:
         self.key, self.every_s = str(key), every_s
-        self.ledger = Ledger() if ledger is None else ledger
+        self.ledger = ledger
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._loop, name=f"heartbeat-{self.key}", daemon=True)
 

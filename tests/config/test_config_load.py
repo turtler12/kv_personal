@@ -59,7 +59,7 @@ def test_method_preset(cfg_root: Path) -> None:
     assert isinstance(kl, s.KLTerm) and kl.teacher_topk is None and m.stage2.adapter.alpha is None
     assert kl.weight == 1.0 and isinstance(kl.weight, float)                          # int -> float
     assert isinstance(m.stage2.adapter, s.LowRankAdapter) and isinstance(m.stage2.stop, s.EarlyStop)
-    assert m.stage2.optim.betas == (0.9, 0.999) and m.stage2.heldout.path == "train_fp32" and not m.stage2.loss.per_layer
+    assert m.stage2.heldout.path == "train_fp32" and not m.stage2.loss.per_layer
     assert m.stage1.docs.families == {} and m.stage1.intercept_for("index") == "none"
     ridge = L.load_method("ridge", root=cfg_root)
     assert ridge.stage2 is None and ridge.stage1.k_candidates == (1, 2, 4)
@@ -111,11 +111,11 @@ def test_strict_building(cfg_root: Path) -> None:
 # ------------------------------------------------------------------------------------------------- evals
 def test_evals(cfg_root: Path) -> None:
     reg = L.load_evals(root=cfg_root)
-    assert set(reg.evals) == {"quality_off", "quality_think", "hellaswag"} and reg.suites["core"] == (
-        "quality_off", "quality_think")
+    assert set(reg.evals) == {"quality_off", "quality_think", "hellaswag", "deveval_traces", "deveval_task"}
+    assert reg.suites["core"] == ("quality_off", "quality_think")
     off, think = reg.evals["quality_off"], reg.evals["quality_think"]
-    assert off.sampling is None and off.chance == 0.25 and off.screen_n == 100 and think.chance is None
-    assert think.sampling == s.Sampling(temperature=0.6, top_p=0.95, top_k=20) and think.budget_retry == 8192
+    assert off.sampling is None and off.chance == 0.25 and think.chance is None and not off.generates
+    assert think.sampling == "think" and think.budget_retry == 8192 and think.generates
     _round_trip(reg)
 
 
@@ -137,8 +137,9 @@ def test_pair(cfg_root: Path) -> None:
     assert nu16.method.stage1.nu == 16 and nu16.override["stage1.intercept"] == {"index": "auto"}
     assert isinstance(nu16.override["stage1.intercept"], s.FrozenMap) and dict(pair.maps["sup1k"].override) == {}
     ft = pair.controls["ft_gold"]
-    assert isinstance(ft, s.ControlEntry) and ft.preset == "ft-gold-deveval" and ft.evals == ("quality_think",)
-    assert isinstance(ft.control, s.SftControl) and ft.control.target_eval is None
+    assert isinstance(ft, s.ControlEntry) and (ft.preset, ft.task, ft.evals) == ("ft-gold", "deveval", ("quality_think",))
+    assert isinstance(ft.control, s.SftControl) and ft.control.target_eval is None and ft.control.n_train == 454
+    assert pair.layout == s.LayoutConfig.one_gpu() and pair.stage1_context_len == {} and pair.backends.parity_n == 20
     assert pair.maps["sup1k"].evals == "selection" and pair.arms[1] == "map:sup1k"
     assert pair.maps["sup1k"].legacy_run_key is None and pair.backends.legacy == {}
     assert pair.speed.teacher_memo_gb == 420.0 and pair.speed.train_batch == "auto"
@@ -172,7 +173,7 @@ def test_pair_checks(cfg_root: Path) -> None:
 
 def test_pipeline(cfg_root: Path) -> None:
     pipe = L.load_pipeline(cfg_root / "pipelines/pod.toml")
-    assert pipe.name == "pod" and pipe.jobs[0].maps == ("sup1k",) and pipe.plots[0].pair is None
+    assert pipe.name == "pod" and pipe.jobs[0].maps == ("sup1k",) and isinstance(pipe.plots[0], s.LadderPlot)
     assert pipe.speed == s.SpeedConfig() and pipe.allow_paid and pipe.screen_n is None and pipe.jobs[0].evals == ()
     _round_trip(pipe)
     text = (cfg_root / "pipelines/pod.toml").read_text()
@@ -292,28 +293,31 @@ def test_prompt_set(cfg_root: Path) -> None:
 
 
 def test_control_presets_and_overrides(cfg_root: Path) -> None:
-    c = L.load_control("ft-gold-deveval", root=cfg_root)
-    assert isinstance(c, s.SftControl) and c.supervise == "both"
-    assert L.load_control("ft-gold-deveval", {"epochs": 3, "checkpoint_epoch": 3}, root=cfg_root).epochs == 3
+    c = L.load_control("ft-gold", task="deveval", root=cfg_root)
+    assert isinstance(c, s.SftControl) and c.supervise == "both" and (c.task, c.prompts_eval) == ("deveval", "deveval_task")
+    assert L.load_control("ft-gold", {"epochs": 3, "checkpoint_epoch": 3}, task="deveval", root=cfg_root).epochs == 3
     with pytest.raises(s.ConfigError, match="gold targets supervise 'both'"):
-        L.load_control("ft-gold-deveval", {"supervise": "answer"}, root=cfg_root)
+        L.load_control("ft-gold", {"supervise": "answer"}, task="deveval", root=cfg_root)
     with pytest.raises(s.ConfigError, match="bad control preset name"):
         L.load_control("_base", root=cfg_root)
+    with pytest.raises(s.ConfigError, match="is a task template"):
+        L.load_control("ft-gold", root=cfg_root)
+    with pytest.raises(s.ConfigError, match=r"no \[tasks.qmsum\] row"):            # the template's own task list
+        L.load_control("ft-gold", task="qmsum", root=cfg_root)
 
 
 def test_pair_level_map_resolution(cfg_root: Path) -> None:
     """ext A2 #13: map_override and stage1_context_len apply to every map before its own override (key-neutral)."""
     text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
     write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace(
-        "stage1_context_len = {}\nmap_override = {}",
-        'stage1_context_len = { "32768" = 31488 }\nmap_override = { "stage1.intercept" = { index = "auto" } }'))
+        "arms =", 'stage1_context_len = { "32768" = 31488 }\nmap_override = { "stage1.intercept" = { index = "auto" } }\n'
+        "arms ="))
     pair = L.load_pair("tiny-a__tiny-b", root=cfg_root)
     want = L.load_method("kvlingo", {"stage1.docs.context_len": 31488, "stage1.intercept": {"index": "auto"}},
                          root=cfg_root)
     assert pair.maps["sup1k"].method == want and dict(pair.maps["sup1k"].override) == {}
     assert pair.maps["nu16"].method.stage1.nu == 16 and pair.maps["nu16"].method.stage1.docs.context_len == 31488
-    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace(
-        "map_override = {}", 'map_override = { "stage3.x" = 1 }'))
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace("arms =", 'map_override = { "stage3.x" = 1 }\narms ='))
     with pytest.raises(s.ConfigError, match="is not a table"):
         L.load_pair("tiny-a__tiny-b", root=cfg_root)
 
@@ -357,13 +361,13 @@ def test_eval_prompt_and_protocol(cfg_root: Path) -> None:
     reg = L.load_evals(root=cfg_root)
     think, off = reg.evals["quality_think"], reg.evals["quality_off"]
     assert think.prompt.answer_pattern is not None and think.prompt.boxed_fallback and off.prompt.answer_pattern is None
-    assert think.loop is not None and think.loop.stop and off.loop is None and off.sampler is None
-    assert think.protocol()["prompt"]["question"] == "Question: {question}" and think.protocol()["order"] == "round_robin"
+    proto = think.protocol()
+    assert proto["prompt"]["question"] == "Question: {question}" and proto["sampling"] == "think"
+    assert "order" not in proto and think.order == "round_robin"                    # DECISIONS #43: fill order only
     text = (cfg_root / "evals/long.toml").read_text()
-    write(cfg_root, "evals/long.toml", text.replace('sampler = "none"\nloop = "none"\nn = 500\nscorer = "none"\n'
-                                                    'group = "long-off"', 'sampler = "continuous-v1"\nloop = "none"\n'
-                                                    'n = 500\nscorer = "none"\ngroup = "long-off"'))
-    with pytest.raises(s.ConfigError, match="no budgets, sampling, sampler or loop"):
+    write(cfg_root, "evals/long.toml", text.replace('sampling = "none"\nn = 500\nscorer = "none"\ngroup = "long-off"',
+                                                    'sampling = "think"\nn = 500\nscorer = "none"\ngroup = "long-off"'))
+    with pytest.raises(s.ConfigError, match="no budgets or sampling"):
         L.load_evals(root=cfg_root)
 
 
@@ -378,12 +382,53 @@ def test_eval_selection_resolve_and_clip(cfg_root: Path) -> None:
         s.EvalSelection(suite="nope", add=(), drop=(), substitute={}, n={}, n_all=None).resolve(reg.suites)
 
 
-def test_pipeline_fields(cfg_root: Path) -> None:
-    pipe = L.load_pipeline(cfg_root / "pipelines/pod.toml")
-    assert pipe.heartbeat_s == 30 and pipe.stale_after_s == 300 and not pipe.jobs[0].stop_after_screen
-    assert pipe.plots[0].stats.n_boot == 10000
-    text = (cfg_root / "pipelines/pod.toml").read_text()
-    write(cfg_root, "pipelines/bad.toml", text.replace("stale_after_s = 300", "stale_after_s = 10")
-          .replace("heartbeat_s = 30", "heartbeat_s = 60"))
+def test_globals(cfg_root: Path) -> None:
+    """SPEC section 2: one GlobalsConfig per root; keys read named sections; a bench without limits adds nothing."""
+    g = L.load_globals(root=cfg_root)
+    assert g is L.load_globals(root=cfg_root) and g.runner.heartbeat_s < g.runner.stale_after_s
+    assert g.sampling.for_thinking(True) == s.Sampling(temperature=0.6, top_p=0.95, top_k=20)
+    assert set(g.part("fit", "benches.qmsum", "benches.hellaswag")) == {"fit", "benches.qmsum"}
+    assert g.bench("hellaswag") == {} and g.scorer("bcb")["chunk"] == 240 and g.bench("qmsum")["eval"] == (274, 34)
+    with pytest.raises(s.ConfigError, match="unknown section"):
+        g.part("fitt")
+    write(cfg_root, "globals.toml", (cfg_root / "globals.toml").read_text().replace("stale_after_s = 300",
+                                                                                    "stale_after_s = 10"))
+    assert L.load_globals(root=cfg_root) is g                                    # loaded once per root
+    L._globals_at.cache_clear()
     with pytest.raises(s.ConfigError, match="heartbeat_s < stale_after_s"):
-        L.load_pipeline(cfg_root / "pipelines/bad.toml")
+        L.load_globals(root=cfg_root)
+
+
+def test_task_templates(cfg_root: Path) -> None:
+    """SPEC section 2: one template per method + the per-bench table; pairs expand {preset, tasks}."""
+    m = L.load_method("kvlingo-task", task="qmsum", root=cfg_root)
+    d, docs = m.stage2.data, m.stage1.docs
+    assert isinstance(d, s.TraceData) and (d.task, d.traces_eval, d.n_train, d.trace_tokens) == ("qmsum", "qmsum_traces",
+                                                                                                 1280, 512)
+    assert (docs.source, docs.name, docs.n_train, docs.families) == ("task", "qmsum", 178, {}) and m.stage2.cont.length == 512
+    assert m.stage2.adapter == L.load_method("kvlingo", root=cfg_root).stage2.adapter       # the rest is inherited
+    with pytest.raises(s.ConfigError, match="is a task template"):
+        L.load_method("kvlingo-task", root=cfg_root)
+    with pytest.raises(s.ConfigError, match="is not a task template"):
+        L.load_method("kvlingo", task="qmsum", root=cfg_root)
+    with pytest.raises(s.ConfigError, match="unknown task 'nope'"):
+        L.load_method("kvlingo-task", task="nope", root=cfg_root)
+    text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
+    entry = '[maps."task_{task}"]\npreset = "kvlingo-task"\ntasks = ["deveval", "qmsum"]\nevals = "selection"\n'
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace("[maps.nu16]", entry + "[maps.nu16]"))
+    pair = L.load_pair("tiny-a__tiny-b", root=cfg_root)
+    assert pair.maps["task_qmsum"].task == "qmsum" and pair.maps["task_qmsum"].method == m
+    assert pair.maps["task_deveval"].method.stage2.data.n_train == 454 and pair.maps["sup1k"].task is None
+    _round_trip(pair)
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace("[maps.nu16]", entry.replace('"task_{task}"', "tasks")
+                                                             + "[maps.nu16]"))
+    with pytest.raises(s.ConfigError, match="several tasks"):
+        L.load_pair("tiny-a__tiny-b", root=cfg_root)
+
+
+def test_extends_list_and_kindless_base(cfg_root: Path) -> None:
+    """``extends`` takes a list; a base table without ``kind`` merges under a child that sets one."""
+    write(cfg_root, "methods/_docs.toml", '[stage1.docs]\nn_train = 7\nfamilies = { web = 7 }\n')
+    write(cfg_root, "methods/combo.toml", 'extends = ["ridge", "_docs"]\n')
+    assert L.load_method("combo", root=cfg_root).stage1.docs.n_train == 7
+    assert L.merge_tables({"t": {"a": 1}}, {"t": {"kind": "x", "b": 2}})["t"] == {"a": 1, "kind": "x", "b": 2}

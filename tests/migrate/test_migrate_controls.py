@@ -1,4 +1,4 @@
-"""Legacy control checkpoints -> ``kvt-control-v1``: an old A+LoRA fit (tensors renamed, kept unmerged; a step-0 fit
+"""Legacy control checkpoints -> ``kvt-control-v2``: an old A+LoRA fit (tensors renamed, kept unmerged; a step-0 fit
 stores nothing) and an old ``sft_small.save_checkpoint`` of a tiny Qwen3 model (full bf16 weights)."""
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ PAIR = "qwen3-1.7b__qwen3-8b"
 
 def test_lora(tmp_path: Path) -> None:
     pair = load_pair(PAIR)
-    cfg = pair.controls["lora_r3_task_quality"]
+    cfg = pair.controls["lora_r3_task_quality"].control
     st, js = C.lora_paths(LEGACY / "reason_mappers", "lora_r3_task_quality")
     tensors, rec = C.convert_lora(cfg, weights=st, record=js)  # type: ignore[arg-type]
     old, _ = load_safetensors(st)
@@ -41,16 +41,16 @@ def test_lora(tmp_path: Path) -> None:
 def test_lora_step0_and_mismatch(tmp_path: Path) -> None:
     pair = load_pair(PAIR)
     _st, js = C.lora_paths(LEGACY / "reason_mappers", "lora_r3_task_qmsum")
-    tensors, rec = C.convert_lora(pair.controls["lora_r3_task_qmsum"], weights=None, record=js)  # type: ignore[arg-type]
+    tensors, rec = C.convert_lora(pair.controls["lora_r3_task_qmsum"].control, weights=None, record=js)  # type: ignore[arg-type]
     assert tensors == {} and rec["selected_step_0"] == "A"
     st, js = C.lora_paths(LEGACY / "reason_mappers", "lora_r3_task_quality")
     with pytest.raises(C.ControlMigrationError, match="rank"):
-        C.convert_lora(pair.controls["lora_r32_task_quality"], weights=st, record=js)  # type: ignore[arg-type]
+        C.convert_lora(pair.controls["lora_r32_task_quality"].control, weights=st, record=js)  # type: ignore[arg-type]
 
 
 def test_sft(tmp_path: Path) -> None:
     pair = load_pair(PAIR)
-    cfg = pair.controls["ft_distill_qmsum"]
+    cfg = pair.controls["ft_distill_qmsum"].control
     tensors, rec, notes = C.convert_sft(cfg, ckpt_dir=LEGACY / "sft1015" / "q_fkdf_lr5e-06_s0-ep3")  # type: ignore[arg-type]
     assert rec["digest"] == expect()["sft_digest"] and not notes
     assert "lm_head.weight" not in tensors and all(t.dtype == torch.bfloat16 for t in tensors.values())

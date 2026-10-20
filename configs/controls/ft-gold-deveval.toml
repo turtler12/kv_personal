@@ -1,7 +1,0 @@
-# dv_f1_lr1e-05_s0-ep2: 454 gold functions: eff batch 8
-extends = "_ft-gold"
-task = "deveval"
-prompts_eval = "deveval"
-n_train = 454
-checkpoint_epoch = 2
-eff_batch = 8

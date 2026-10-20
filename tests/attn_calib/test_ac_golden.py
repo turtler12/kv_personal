@@ -57,7 +57,7 @@ def test_matches_old(models, run: str, tmp_path: Path) -> None:  # noqa: ANN001
     assert max_rel(out, golden_map(base, run)) < TOL
     assert out.digest() != base.digest()
     if run == "fixed":
-        assert rec["rule"] == "fixed_best" and set(rec["layer_best_epoch"]) == {"0", "1", "2", "3"}
+        assert rec["rule"] == "fixed_best" and set(rec["layer_best_step"]) == {"0", "1", "2", "3"}
         return
     want = _curve(meta, run)
     got = dict(rec["curve"])

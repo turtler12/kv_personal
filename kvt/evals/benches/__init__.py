@@ -1,25 +1,23 @@
-"""The kept benchmark loaders, each a ``kvt.evals.base.Bench`` (DECISIONS #8 + PLAN: what the plots of record, their
-arms and the task maps / controls use):
+"""The bench registry: every kept benchmark loader, a ``kvt.evals.base.Bench`` (DECISIONS #8 + PLAN: what the plots
+of record, their arms and the task maps / controls use). A new bench = a loader + one entry here; its evals' prompt
+templates live in ``configs/evals/*.toml``, its limits in ``globals.toml [benches.<name>]``.
 
-=====================  ======  ==========================================================================
-bench                  kind    task split file (``taskdata/<task>-v1.json``)
-=====================  ======  ==========================================================================
-hellaswag, piqa,       letter  -
+=====================  ===========================================  ==========================================
+bench                  loader                                       task split file (``taskdata/<task>-v1``)
+=====================  ===========================================  ==========================================
+hellaswag, piqa,       options.OptionBench (option-text NLL)        -
 arc_challenge
-quality_d50q10         letter  quality
-contractnli_d50q10     letter  contractnli
-bamboo_paperqa_16k     letter  bamboo
-longhealth_test        letter  longhealth (the 8 train / 2 val patients)
-longbench2_28k         letter  longbench2
-zebralogic             letter  zebralogic
-zebralogic_cot         letter  -  (the zebralogic items, think-then-answer instruction)
-deveval                free    deveval
-qmsum                  free    qmsum
-math500                free    math500
-bcb                    free    bcb
-=====================  ======  ==========================================================================
-
-Prompt texts live in ``configs/evals/prompts/templates.toml``; data pins in :mod:`kvt.evals.benches.sources`.
+quality_d50q10         options.OptionBench                          quality
+contractnli_d50q10     options.OptionBench                          contractnli
+bamboo_paperqa_16k     options.OptionBench                          bamboo
+longhealth_test        options.OptionBench                          longhealth (the train / val patients)
+longbench2_28k         options.OptionBench (filter tokenizer)       longbench2
+zebralogic             reasoning.ZebraBench                         zebralogic
+zebralogic_cot         reasoning.ZebraBench                         -
+deveval, bcb           generation (frozen eval files)               deveval, bcb
+qmsum                  generation.QmsumBench (filter tokenizer)     qmsum
+math500                reasoning.Math500Bench                       math500
+=====================  ===========================================  ==========================================
 """
 
 from __future__ import annotations
@@ -31,30 +29,23 @@ from kvt.evals.benches.reasoning import Math500Bench, ZebraBench
 
 __all__ = ["BENCHES", "bench", "names"]
 
-BENCHES: dict[str, BenchBase] = {}
-
-
-def _register() -> None:
-    for b in (*option_benches(),
-              ZebraBench(name="zebralogic", kind="letter", task="zebralogic"),
-              ZebraBench(name="zebralogic_cot", kind="letter"),
-              DevEvalBench(name="deveval", kind="free", task="deveval"),
-              QmsumBench(name="qmsum", kind="free", task="qmsum", uses_filter=True),
-              Math500Bench(name="math500", kind="free", task="math500"),
-              BcbBench(name="bcb", kind="free", task="bcb")):
-        BENCHES[b.name] = b
+BENCHES: dict[str, BenchBase] = {b.name: b for b in (
+    *option_benches(),
+    ZebraBench(name="zebralogic", task="zebralogic"),
+    ZebraBench(name="zebralogic_cot"),
+    DevEvalBench(name="deveval", task="deveval"),
+    QmsumBench(name="qmsum", task="qmsum", uses_filter=True),
+    Math500Bench(name="math500", task="math500"),
+    BcbBench(name="bcb", task="bcb"),
+)}
 
 
 def names() -> tuple[str, ...]:
-    if not BENCHES:
-        _register()
     return tuple(BENCHES)
 
 
 def bench(name: str) -> BenchBase:
-    """The bench ``name`` (built once per process; its templates are read at first use)."""
-    if not BENCHES:
-        _register()
+    """The bench ``name`` (one instance per process: its loaded records are cached)."""
     if name not in BENCHES:
         raise KeyError(f"unknown bench {name!r} (kept: {sorted(BENCHES)})")
     return BENCHES[name]

@@ -1,0 +1,4 @@
+# A+LoRA rank 32 (1013 plot cfg "lora_r32").
+extends = "_lora-kl"
+rank = 32
+alpha = 32.0

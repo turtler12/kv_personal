@@ -1,5 +1,5 @@
 """The config-driven plot renders from a fixture result tree: bars / order / names from the real pair configs; each
-bar = a direct ClusterBoot (the plot's PlotStats) over EVERY target item its arm has, with ``n=k`` / ``n=k/N``
+bar = a direct ClusterBoot (GlobalsConfig.plot) over EVERY target item its arm has, with ``n=k`` / ``n=k/N``
 (DECISIONS #38); paired differences on the common items only; the screen target; chance and qonly lines; footer mix
 warnings; a mixed harness lock refuses that group only; not-fitted maps; the "trained <= L" caption; the ladder kind."""
 
@@ -19,7 +19,7 @@ from kvt.config.schema import PipelineConfig
 from kvt.evals.arms import ArtifactRef
 from kvt.evals.base import BenchItem, ScoreRow
 from kvt.scoring.common import text_sha
-from tests.analysis.i_score_tree import BENCH_VERSION, mapped, native, row, write_result, write_scores
+from tests.analysis.i_score_tree import BENCH_VERSION, RULES, mapped, native, row, write_result, write_scores
 
 EVALS = load_evals()
 MODELS = load_models()
@@ -27,9 +27,7 @@ PAIR = "qwen3-1.7b__qwen3-4b"
 REF = {"qwen3-4b": ArtifactRef(key="1111222233334444", digest="aaaabbbbccccdddd"),
        "qwen3-8b": ArtifactRef(key="5555666677778888", digest="eeeeffff00001111")}
 N_ITEMS = 24
-N_BOOT = 2000
-STATS = {"n_boot": N_BOOT, "boot_seed": 0, "ci": "percentile95", "gap_require_sig": False,
-         "gap_require_positive": False}
+N_BOOT = RULES.plot.n_boot
 EVAL_IDS = ("hellaswag", "zebralogic", "quality_off", "deveval")    # suite (plot) order
 
 
@@ -49,12 +47,9 @@ ITEMS = {e: item_list_of(_items(e)) for e in EVAL_IDS}
 def _pipeline(screen_n: int | None = None, plots: list[dict] | None = None, jobs: list[dict] | None = None
               ) -> PipelineConfig:
     return build(PipelineConfig, {
-        "name": "fixture", "gpus": 1, "retries": 0, "retry_backoff_s": [], "push_every_s": 600,
-        "push_moments_every_s": 3600, "push_resume_every_s": 1800, "heartbeat_s": 30, "stale_after_s": 300,
-        "allow_paid": False, "screen_n": screen_n,
+        "name": "fixture", "gpus": 1, "retries": 0, "retry_backoff_s": [], "allow_paid": False, "screen_n": screen_n,
         "jobs": jobs or [{"pair": PAIR, "maps": ["sup1k"], "controls": [], "evals": list(EVAL_IDS)}],
-        "plots": plots or [{"name": "fixture-pair", "kind": "pair", "pair": PAIR, "source": None, "receivers": [],
-                            "map": None, "stats": STATS}],
+        "plots": plots or [{"name": "fixture-pair", "kind": "pair", "pair": PAIR}],
         "speed": {}})
 
 
@@ -112,7 +107,7 @@ def _tree(root: Path, **over: dict) -> dict[str, dict[str, dict[str, float]]]:
 
 def _boot(eid: str, keep) -> ClusterBoot:  # noqa: ANN001
     ids, cl = pairing(EVALS.evals[eid], ITEMS[eid], set(keep))
-    return ClusterBoot(ids, cl, n_boot=N_BOOT, seed=0)
+    return ClusterBoot(ids, cl, n_boot=N_BOOT, seed=RULES.plot.boot_seed)
 
 
 def _same(got, want) -> None:  # noqa: ANN001
@@ -210,8 +205,8 @@ def test_ladder(tmp_path: Path) -> None:
         _fill(tmp_path, "quality_off", arms["recv"], 0.8, seed=seed + 10)
     jobs = [{"pair": f"qwen3-1.7b__{r}", "maps": ["sup1k"], "controls": [], "evals": ["quality_off"]}
             for r in ("qwen3-4b", "qwen3-8b")]
-    plots = [{"name": "ladder", "kind": "ladder", "pair": None, "source": "qwen3-1.7b",
-              "receivers": ["qwen3-4b", "qwen3-8b"], "map": "sup1k", "stats": STATS}]
+    plots = [{"name": "ladder", "kind": "ladder", "source": "qwen3-1.7b", "receivers": ["qwen3-4b", "qwen3-8b"],
+              "map": "sup1k"}]
     pipe = _pipeline(plots=plots, jobs=jobs)
     arts = {f"qwen3-1.7b__{r}": PairArtifacts(maps={"sup1k": REF[r]}) for r in ("qwen3-4b", "qwen3-8b")}
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path, artifacts=arts))

@@ -1,31 +1,35 @@
 """``kvt run | status | stop``: the one pipeline runner.
 
-``kvt run P``: build and check the DAG (``kvt.pipeline.dag.plan``; ``--plan`` stops here), claim ``<durable>/WRITER``
-(``--takeover`` for another pod's claim), take the pod's ledger, restore what the DAG needs, then tick every
-:data:`TICK_S` (5 s) in ONE process:
+``kvt run P``: build and check the DAG (``kvt.pipeline.dag.plan``; ``--plan`` stops here and prints the diff against
+the frozen plan), claim ``<durable>/WRITER`` (``--takeover`` for another pod's claim), take the pod's ledger, restore
+what the DAG needs (:func:`restore_pipeline`), check the plan against the frozen ``runs/<p>/plan.json`` (a changed plan
+is refused unless ``--replan``, which accepts and rewrites it), then tick every :data:`TICK_S` (5 s) in ONE process.
+Cadences, heartbeat and staleness come from ``globals [runner]``.
 
 * **Reconcile on start.** Every node's ``done()`` (a pure predicate on durable outputs) is authoritative: done nodes
   are marked done, ``done`` rows whose outputs vanished are re-run, failed / blocked / paused rows get a fresh set of
   retries. ``running`` rows of a previous runner are adopted when their pid is alive and is ``kvt step <key>``;
   otherwise (dead pid, or a stale heartbeat without a verifiable process) they are requeued.
 * **Launch.** Ready steps (all deps done) in critical-path order get a contiguous GPU set from the
-  :class:`~kvt.pipeline.scheduler.Scheduler`; each runs as its own session (``python -m kvt step <key>``) with
-  ``CUDA_VISIBLE_DEVICES`` = its GPUs and ``OMP_NUM_THREADS`` / ``MKL_NUM_THREADS`` = its CPU threads, output to
-  ``runs/<p>/logs/<step_key>/<attempt>.log``. A CUDA crash kills only the child.
+  :class:`~kvt.pipeline.scheduler.Scheduler`; each runs as its own session (``python -m kvt step <key> --pipeline P``)
+  with ``CUDA_VISIBLE_DEVICES`` = its GPUs and ``OMP_NUM_THREADS`` / ``MKL_NUM_THREADS`` = its CPU threads, output to
+  ``runs/<p>/logs/<step_id>/<pod>-<attempt>.log``. A CUDA crash kills only the child.
 * **Exit handling.** rc 0 and ``done()`` -> done (and a push). Anything else is a failure: up to
   ``PipelineConfig.retries`` retries after ``retry_backoff_s[attempt - 1]``; an OOM (rc :data:`OOM_EXIT` or an OOM
   line in the log tail) first halves the step's ``"auto"`` speed knobs (``kvt.pipeline.ledger.halve_auto``; recipe
   fields never change). A final failure marks every descendant ``blocked`` and stays visible; scores therefore only
   ever run after their eval succeeded.
-* **I/O.** One thread does all durable I/O, serially: the WRITER heartbeat every 60 s (losing the claim stops
-  launches and pushes), a push after each finished step and every ``push_every_s``, stage-2 / select_k resume slots
-  every ``push_resume_every_s``, mid-pass moments every ``push_moments_every_s``, and a final full push at exit.
+* **I/O.** One thread does all durable I/O, serially: the WRITER heartbeat every ``heartbeat_s`` and before each push
+  (losing the claim stops launches and pushes), a push after each finished step and every ``push_every_s``, stage-2 /
+  stage-1 resume slots every ``push_resume_every_s``, mid-pass moments every ``push_moments_every_s``, and a final full
+  push at exit.
 * **Stop.** ``kvt stop <glob> --pause`` asks matching steps to checkpoint and exit (training steps poll
   ``LedgerStopSignal``; other steps get SIGTERM, which flushes their RowLogs); a paused step is not retried until the
   next ``kvt run``. ``--finalize`` asks training steps (fit, control) to keep their best checkpoint and finish. The
   glob ``*`` also stops the runner from launching anything new.
 
-Events go to the ledger and ``runs/<p>/events.jsonl``; ``runs/<p>/status.json`` is the last ``kvt status --json``.
+Events go to the ledger and ``runs/<p>/events.<pod>.jsonl``; ``runs/<p>/status.json`` is the last ``kvt status
+--json``.
 """
 
 from __future__ import annotations
@@ -46,11 +50,13 @@ from pathlib import Path
 from typing import IO, Literal
 
 from kvt import paths
-from kvt.config.schema import PipelineConfig, SpeedConfig
+from kvt.config.schema import PipelineConfig, RunnerRules, SpeedConfig
 from kvt.pipeline.base import StepContext, StepKey
-from kvt.pipeline.dag import BODIES, Dag, Node, PlanContext, load_bodies, load_context, plan, plan_lines
-from kvt.pipeline.ledger import HEARTBEAT_S, STALE_S, Ledger, effective_speed, halve_auto
+from kvt.pipeline.dag import Dag, Node, PlanContext, load_context, plan, plan_diff, plan_lines
+from kvt.pipeline.ledger import Ledger, effective_speed, halve_auto
 from kvt.pipeline.scheduler import Scheduler
+from kvt.pipeline.steps import missing_bodies
+from kvt.store import sync
 
 log = logging.getLogger(__name__)
 
@@ -68,9 +74,9 @@ EXIT_OK, EXIT_FAILED, EXIT_PLAN, EXIT_STOPPED, EXIT_WRITER = 0, 1, 2, 3, 4
 Command = Callable[[StepKey], Sequence[str]]
 
 
-def step_command(key: StepKey) -> list[str]:
-    """``python -m kvt step <key>`` with this interpreter."""
-    return [sys.executable, "-m", "kvt", "step", str(key)]
+def step_command(pipeline: Path) -> Command:
+    """``python -m kvt step <key> --pipeline <pipeline> --from-runner`` with this interpreter."""
+    return lambda key: [sys.executable, "-m", "kvt", "step", str(key), "--pipeline", str(pipeline), "--from-runner"]
 
 
 def pid_alive(pid: int | None) -> bool:
@@ -104,23 +110,16 @@ def node_speed(ctx: PlanContext | None, node: Node, pipeline: PipelineConfig) ->
     return pipeline.speed
 
 
-def log_attempt(pipeline: str, key: StepKey, attempt: int) -> int:
-    """The log index for a launch: ``attempt``, moved past any log already present (restored from another pod)."""
-    d = paths.hot(paths.run_log_rel(pipeline, str(key), 0)).parent
-    have = [int(p.stem) for p in d.glob("*.log") if p.stem.isdigit()] if d.is_dir() else []
-    return max([attempt, *[h + 1 for h in have]])
-
-
 # ------------------------------------------------------------------------------------------------- I/O thread
 class IoWorker:
     """The runner's single durable-I/O thread: WRITER heartbeat, periodic and on-demand pushes, final push."""
 
-    def __init__(self, pipeline: PipelineConfig, pod: str, *, events: Callable[[str, Mapping[str, object]], None],
+    def __init__(self, rules: RunnerRules, pod: str, *, events: Callable[[str, Mapping[str, object]], None],
                  push_fn: Callable[..., object] | None = None, heartbeat_fn: Callable[[str], None] | None = None,
                  clock: Callable[[], float] = time.time, poll_s: float = 1.0) -> None:
-        from kvt.store import sync, writer
+        from kvt.store import writer
 
-        self.pipeline, self.pod, self.events, self.clock, self.poll_s = pipeline, pod, events, clock, poll_s
+        self.rules, self.pod, self.events, self.clock, self.poll_s = rules, pod, events, clock, poll_s
         self.push_fn = sync.push_report if push_fn is None else push_fn
         self.heartbeat_fn = writer.heartbeat if heartbeat_fn is None else heartbeat_fn
         self.lost: Exception | None = None
@@ -167,7 +166,7 @@ class IoWorker:
 
     def due(self) -> Literal["all", "none", "moments", "other"] | None:
         """Which push is due now (None: nothing)."""
-        p, now = self.pipeline, self.clock()
+        p, now = self.rules, self.clock()
         files = self._requested or now - self._last["files"] >= p.push_every_s
         other = now - self._last["other"] >= p.push_resume_every_s
         moments = now - self._last["moments"] >= p.push_moments_every_s
@@ -191,7 +190,7 @@ class IoWorker:
                 self._last["other"] = now
             if mode in ("all", "moments"):
                 self._last["moments"] = now
-        elif now - self._last["heartbeat"] >= 60.0:
+        elif now - self._last["heartbeat"] >= self.rules.heartbeat_s:
             self._heartbeat()
 
     def _loop(self) -> None:
@@ -224,12 +223,13 @@ class Runner:
     """Ticks the DAG to completion (module doc). ``command`` builds a step's argv (tests pass fake steps); ``io`` =
     the I/O thread (None: no WRITER heartbeat / pushes)."""
 
-    def __init__(self, dag: Dag, *, pipeline: PipelineConfig, ledger: Ledger, scheduler: Scheduler,
-                 ctx: PlanContext | None = None, command: Command = step_command, io: IoWorker | None = None,
+    def __init__(self, dag: Dag, *, pipeline: PipelineConfig, rules: RunnerRules, ledger: Ledger,
+                 scheduler: Scheduler, command: Command, ctx: PlanContext | None = None, io: IoWorker | None = None,
                  clock: Callable[[], float] = time.time, tick_s: float = TICK_S, cwd: Path | None = None) -> None:
-        self.dag, self.pipeline, self.ledger, self.sched, self.ctx = dag, pipeline, ledger, scheduler, ctx
-        self.command, self.io, self.clock, self.tick_s = command, io, clock, tick_s
+        self.dag, self.pipeline, self.rules, self.ledger, self.sched = dag, pipeline, rules, ledger, scheduler
+        self.ctx, self.command, self.io, self.clock, self.tick_s = ctx, command, io, clock, tick_s
         self.cwd = paths.repo_root() if cwd is None else cwd
+        self.pod = paths.pod_id()
         self.children: dict[StepKey, _Child] = {}
         self.not_before: dict[StepKey, float] = {}
         self._status_at = -float("inf")
@@ -239,7 +239,7 @@ class Runner:
     def event(self, key: StepKey | str | None, name: str, detail: Mapping[str, object] | None = None) -> None:
         line = self.ledger.event(key, name, detail)
         with self._events_lock, contextlib.suppress(OSError):
-            path = paths.hot(paths.run_events_rel(self.pipeline.name))
+            path = paths.hot(paths.run_events_rel(self.pipeline.name, self.pod))
             path.parent.mkdir(parents=True, exist_ok=True)
             with open(path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(line, sort_keys=True) + "\n")
@@ -253,7 +253,7 @@ class Runner:
 
         with contextlib.suppress(OSError):
             atomic.write_json_atomic(paths.hot(paths.run_status_rel(self.pipeline.name)),
-                                     status_snapshot(self.dag, self.ledger, self.pipeline))
+                                     status_snapshot(self.dag, self.ledger, self.pipeline, self.rules))
 
     # -- start --------------------------------------------------------------------------------------------------------
     def _done(self, node: Node) -> bool:
@@ -293,7 +293,7 @@ class Runner:
         if not isinstance(pid, int) or not pid_alive(pid):
             return False
         if f"step {node.key}" not in cmdline_of(pid):
-            stale = not isinstance(hb, int | float) or self.clock() - hb > STALE_S
+            stale = not isinstance(hb, int | float) or self.clock() - hb > self.rules.stale_after_s
             if stale:
                 return False
         gpus = tuple(row.get("gpus") or ())  # type: ignore[arg-type]
@@ -335,8 +335,7 @@ class Runner:
         k = node.key
         row = self.ledger.row(k) or {}
         attempt = int(row.get("attempt") or 0) + 1   # type: ignore[call-overload]
-        idx = log_attempt(self.pipeline.name, k, attempt)
-        rel = paths.run_log_rel(self.pipeline.name, str(k), idx)
+        rel = paths.run_log_rel(self.pipeline.name, node.step_id, self.pod, attempt)
         log_path = paths.hot(rel)
         log_path.parent.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ)
@@ -366,7 +365,7 @@ class Runner:
         else:
             rc, alive = None, pid_alive(child.pid)
         if alive:
-            if now - child.beat >= HEARTBEAT_S:
+            if now - child.beat >= self.rules.heartbeat_s:
                 self.ledger.heartbeat(child.key, now)
                 child.beat = now
             return
@@ -454,7 +453,7 @@ def _log_has_oom(path: Path | None) -> bool:
 
 
 # ------------------------------------------------------------------------------------------------- status
-def status_snapshot(dag: Dag, ledger: Ledger, pipeline: PipelineConfig) -> dict[str, object]:
+def status_snapshot(dag: Dag, ledger: Ledger, pipeline: PipelineConfig, rules: RunnerRules) -> dict[str, object]:
     """The ``kvt status --json`` object: counts per status, every non-pending step, GPU use, runner liveness."""
     now = time.time()
     rows = {r["step_key"]: r for r in ledger.rows()}
@@ -476,7 +475,7 @@ def status_snapshot(dag: Dag, ledger: Ledger, pipeline: PipelineConfig) -> dict[
     return {"pipeline": pipeline.name, "time": now, "runner_pid": runner_pid,
             "runner_alive": pid_alive(int(runner_pid)) if runner_pid and runner_pid.isdigit() else False,
             "pod": ledger.meta("pod"), "gpus": {"total": pipeline.gpus, "busy": sorted(busy)},
-            "counts": counts, "stale_after_s": STALE_S, "steps": steps}
+            "counts": counts, "stale_after_s": rules.stale_after_s, "steps": steps}
 
 
 def status_lines(snap: Mapping[str, object]) -> list[str]:
@@ -513,86 +512,110 @@ def _take_ledger(ledger: Ledger, ctx: PlanContext, pod: str, dag: Dag) -> None:
             and "kvt" in cmdline_of(int(other)):
         raise RuntimeError(f"another runner (pid {other}, pipeline {ledger.meta('pipeline')!r}) owns "
                            f"{ledger.path}; one runner per pod")
-    for k, v in (("pipeline", ctx.pipeline.name), ("pipeline_path", str(ctx.path)), ("runner_pid", str(os.getpid())),
-                 ("pod", pod), ("plan_sha", dag.sha())):
+    for k, v in (("pipeline", ctx.pipeline.name), ("runner_pid", str(os.getpid())), ("pod", pod),
+                 ("plan_sha", dag.sha())):
         ledger.set_meta(k, v)
 
 
-def restore_scope(dag: Dag) -> list[str]:
-    """What a fresh pod restores before running: the runner's own ``runs/<p>/`` and every node's inputs + outputs."""
-    rels = [paths.run_rel(dag.pipeline)]
-    for n in dag.steps.values():
-        rels += [*n.inputs(), *n.outputs()]
-    return list(dict.fromkeys(rels))
+def restore_pipeline(dag: Dag) -> sync.SyncReport:
+    """What a fresh pod restores (serially, durable -> hot): ``runs/<p>/`` and every node's inputs and outputs, then
+    the resume state of the nodes that are not done on the restored tree."""
+    rels = [paths.run_rel(dag.pipeline), *(r for n in dag.steps.values() for r in (*n.inputs(), *n.outputs()))]
+    rep = sync.restore_report(list(dict.fromkeys(rels)))
+    resume = [r for n in dag.steps.values() if not n.done() for r in n.resume_rels()]
+    more = sync.restore_report(list(dict.fromkeys(resume)), probe_first=False) if resume else sync.SyncReport()
+    return sync.SyncReport(copied=rep.copied + more.copied, skipped=rep.skipped + more.skipped,
+                           refused=rep.refused + more.refused)
 
 
-def planned_node(key: str, ledger: Ledger | None = None) -> tuple[Node, PlanContext]:
-    """For ``kvt step <key>`` (``kvt/pipeline/steps.py run_step``): rebuild the DAG of the pipeline this pod's runner
-    runs (ledger meta ``pipeline_path``) and return the node and its context. Refuses a key that is not in the plan
-    (the pipeline TOML was edited since ``kvt run`` started: restart the runner)."""
-    led = Ledger() if ledger is None else ledger
-    path = led.meta("pipeline_path")
-    if not path:
-        raise LookupError(f"{led.path}: no pipeline recorded (steps are launched by kvt run)")
-    ctx = load_context(Path(path))
+def frozen_plan(pipeline: str) -> dict[str, object] | None:
+    """The frozen ``runs/<p>/plan.json`` on hot (restored with ``runs/<p>/``), None before the first run (or with no
+    hot root: ``--plan`` on a laptop)."""
+    try:
+        path = paths.hot(paths.run_plan_rel(pipeline))
+    except paths.RootNotSet:
+        return None
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def planned_node(pipeline: Path, key: str) -> tuple[Node, PlanContext]:
+    """For ``kvt step <key> --pipeline P``: rebuild the plan and return the node and its context. Refuses a key that
+    is not in the plan, or whose digest differs from the frozen plan (configs edited since ``kvt run``)."""
+    ctx = load_context(Path(pipeline))
     dag = plan(ctx)
     k = StepKey.parse(key)
     if k not in dag.steps:
-        raise LookupError(f"{key} is not a step of {path} (plan sha {dag.sha()} vs the runner's "
-                          f"{led.meta('plan_sha')}); restart kvt run after editing configs")
+        raise LookupError(f"{key} is not a step of {pipeline}")
+    frozen = frozen_plan(ctx.pipeline.name)
+    want = {s["key"]: s["digest"] for s in frozen["steps"]} if frozen else {}   # type: ignore[index]
+    if frozen and want.get(key) != dag.steps[k].digest:
+        raise LookupError(f"{key} differs from the frozen plan of {ctx.pipeline.name}; run kvt run --replan")
     return dag.steps[k], ctx
 
 
-def step_context(node: Node, ctx: PlanContext, ledger: Ledger | None = None,
-                 log_fn: Callable[[str], None] = print) -> StepContext:
+def step_context(node: Node, ctx: PlanContext, ledger: Ledger, log_fn: Callable[[str], None] = print) -> StepContext:
     """The ``StepContext`` a step body runs with: devices 0..gpus-1 (after CUDA_VISIBLE_DEVICES), the pipeline + pair
     speed knobs with the ledger's resolved / OOM-halved values applied, the roots and the attempt number."""
-    led = Ledger() if ledger is None else ledger
-    row = led.row(node.key) or {}
-    speed = effective_speed(node_speed(ctx, node, ctx.pipeline), led.knobs(node.key))
+    row = ledger.row(node.key) or {}
+    speed = effective_speed(node_speed(ctx, node, ctx.pipeline), ledger.knobs(node.key))
     return StepContext(gpus=tuple(range(node.res.gpus)), speed=speed, hot=paths.hot_root(),
                        durable=paths.durable_root(), attempt=int(row.get("attempt") or 1),  # type: ignore[call-overload]
                        log=log_fn)
 
 
-def run(pipeline: Path, *, plan_only: bool, takeover: bool, kinds: Iterable[str] | None = None,
+def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False, kinds: Iterable[str] = (),
         restore: bool = True) -> int:
-    """``kvt run``: plan, then (unless ``plan_only``) claim, restore and run (module doc); ``kinds`` restricts the run
-    to those step kinds and their dependencies (e.g. ``("scorer_env",)`` from ``scripts/pod_setup.sh``)."""
-    from kvt.store import sync, writer
+    """``kvt run``: plan, then (unless ``plan_only``) claim, restore, check the frozen plan and run (module doc).
+    ``kinds`` restricts the run to those step kinds and their dependencies (``scripts/pod_setup.sh``: scorer envs);
+    a restricted run neither checks nor writes the frozen plan."""
+    from kvt.store import writer
 
     ctx = load_context(Path(pipeline))
     dag = plan(ctx)
+    kinds = tuple(kinds)
     if kinds:
         dag = restrict(dag, kinds)
     print("\n".join(plan_lines(dag)))
     if dag.errors():
         print(f"kvt run: {len(dag.errors())} plan error(s); nothing ran", file=sys.stderr)
         return EXIT_PLAN
+    frozen = None if kinds else frozen_plan(ctx.pipeline.name)
+    if frozen is not None:
+        print("\n".join(plan_diff(frozen, dag) or ["plan unchanged since the frozen plan.json"]))
     if plan_only:
         return EXIT_OK
-    load_bodies()
-    missing = sorted({k.kind for k in dag.steps} - set(BODIES))
+    missing = missing_bodies({k.kind for k in dag.steps})
     if missing:
         print(f"kvt run: no step bodies for kinds {missing} (kvt/pipeline/steps.py)", file=sys.stderr)
         return EXIT_PLAN
-    pod = writer.pod_id()
+    pod = paths.pod_id()
     sync.probe()
     writer.claim(ctx.pipeline.name, pod, takeover=takeover)
     ledger = Ledger()
     _take_ledger(ledger, ctx, pod, dag)
     if restore:
-        rep = sync.restore_report(restore_scope(dag))
+        rep = restore_pipeline(dag)
         print(f"restore: {len(rep.copied)} copied, {rep.skipped} up to date, {len(rep.refused)} skipped")
+    if not kinds:
+        frozen = frozen_plan(ctx.pipeline.name)
+        diff = plan_diff(frozen, dag) if frozen is not None else []
+        if diff and not replan:
+            print("kvt run: the plan differs from the frozen plan.json (above); rerun with --replan to accept it:\n"
+                  + "\n".join(diff), file=sys.stderr)
+            return EXIT_PLAN
+        from kvt.store import atomic
+
+        atomic.write_json_atomic(paths.hot(paths.run_plan_rel(ctx.pipeline.name)), dag.to_json())
     runner: Runner | None = None
 
     def on_term(signum: int, frame: object) -> None:
         ledger.set_meta(RUNNER_STOP, "pause")
 
     signal.signal(signal.SIGTERM, on_term)
-    io = IoWorker(ctx.pipeline, pod, events=lambda e, d: runner.event(None, e, d) if runner else None)
-    runner = Runner(dag, pipeline=ctx.pipeline, ledger=ledger, scheduler=Scheduler(ctx.pipeline.gpus), ctx=ctx,
-                    io=io)
+    rules = ctx.rules.runner
+    io = IoWorker(rules, pod, events=lambda e, d: runner.event(None, e, d) if runner else None)
+    runner = Runner(dag, pipeline=ctx.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(ctx.pipeline.gpus),
+                    command=step_command(Path(pipeline).resolve()), ctx=ctx, io=io)
     runner.start()
     io.start()
     return runner.loop()
@@ -601,7 +624,7 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, kinds: Iterable[str]
 def status(pipeline: Path, *, as_json: bool) -> int:
     """``kvt status [--json]``: the DAG's state from this pod's ledger."""
     ctx = load_context(Path(pipeline))
-    snap = status_snapshot(plan(ctx), Ledger(), ctx.pipeline)
+    snap = status_snapshot(plan(ctx), Ledger(), ctx.pipeline, ctx.rules.runner)
     print(json.dumps(snap, sort_keys=True) if as_json else "\n".join(status_lines(snap)))
     return 0
 
@@ -630,7 +653,3 @@ def stop(pattern: str, *, mode: Literal["finalize", "pause"]) -> int:
         print("runner: no new steps will start")
         return 0
     return 0 if hits else 1
-
-
-__all__ = ["EXIT_FAILED", "EXIT_OK", "EXIT_PLAN", "EXIT_STOPPED", "EXIT_WRITER", "OOM_EXIT", "IoWorker", "Runner",
-           "planned_node", "restore_scope", "restrict", "run", "status", "status_snapshot", "step_context", "stop"]

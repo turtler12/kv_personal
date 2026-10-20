@@ -16,7 +16,7 @@ from kvt.config.validate import check_pair, check_pipeline, scope_evals, validat
 @pytest.fixture(scope="module")
 def tree() -> dict[str, object]:
     return {"models": L.load_models(), "evals": L.load_evals(), "endpoints": L.load_endpoints(),
-            "prompts": L.load_prompt_sets()}
+            "prompts": L.load_prompt_sets(), "rules": L.load_globals()}
 
 
 def _check(pair: s.PairConfig, tree: dict[str, object], **kw: object) -> None:
@@ -47,7 +47,7 @@ def test_arm_rules(tree: dict[str, object]) -> None:
     pair = L.load_pair("qwen3-1.7b__qwen3-4b")
     _fails(dataclasses.replace(pair, arms=(*pair.arms, "map:task_*")), tree, "no map matches")
     _fails(dataclasses.replace(pair, arms=(*pair.arms, "control:*")), tree, "no control matches")
-    _fails(dataclasses.replace(pair, arms=(*pair.arms, "native:qwen3-8b")), tree, "native backend and a plot name")
+    _fails(dataclasses.replace(pair, arms=(*pair.arms, "native:qwen3-8b")), tree, "needs a native backend")
 
 
 def test_scopes_and_own_task(tree: dict[str, object]) -> None:
@@ -88,6 +88,16 @@ def test_thinking_rules(tree: dict[str, object]) -> None:
     glm = L.load_pair("glm4.7-flash__glm5.3")
     off = dataclasses.replace(glm.evals, add=("quality_off", "deveval"))
     _fails(dataclasses.replace(glm, evals=off), tree, "thinking off requested")       # GLM-5.3 always thinks
+    # a migrated legacy multi-provider set is checked against every endpoint it mixes
+    from kvt.models.thinking import ThinkingUnsupported, check_supervise, resolve_thinking
+    eps0 = tree["endpoints"]
+    legacy = s.BackendId.legacy_set(glm.backends.legacy["native:glm5.3"], eps0)   # type: ignore[arg-type]
+    rcv = tree["models"]["glm5.3"]   # type: ignore[index]
+    assert resolve_thinking(True, rcv, legacy, None) is True
+    with pytest.raises(ThinkingUnsupported, match="sail-research"):
+        hidden = dataclasses.replace(legacy, endpoints=(legacy.endpoints[0], dataclasses.replace(
+            legacy.endpoints[1], reasoning_returned="summary")))
+        check_supervise("both", rcv, hidden, None)
     mistral = L.load_pair("ministral-3b__mistral-128b")
     on = dataclasses.replace(mistral.evals, add=("quality_think",))
     _fails(dataclasses.replace(mistral, evals=on), tree, "thinking on requested")     # Mistral never thinks
@@ -113,6 +123,9 @@ def test_length_and_effort_rules(tree: dict[str, object]) -> None:
     eps = dict(tree["endpoints"])   # type: ignore[call-overload]
     eps["glm5.3-zai-fp8"] = dataclasses.replace(eps["glm5.3-zai-fp8"], effort="low")
     _fails(glm, {**tree, "endpoints": eps}, "chat_options.effort")
+    rules = tree["rules"]
+    small = dataclasses.replace(rules, evals=dataclasses.replace(rules.evals, context_cap=40000))   # type: ignore[attr-defined]
+    _fails(pair, {**tree, "rules": small}, "evals.context_cap 40000")
 
 
 def test_tokenizer_fingerprints(tree: dict[str, object]) -> None:

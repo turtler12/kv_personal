@@ -3,10 +3,12 @@ OpenRouter (``httpx.MockTransport``; no network, no key):
 
 * requests pin provider + quantization with ``allow_fallbacks = false``; the endpoint probe refuses a missing pin;
   legacy endpoints never generate;
-* served-slug / provider / thinking-mode drift raises ``ServedDrift`` (within a run and across a resume);
+* the thinking body (effort, off = ``{"enabled": false}``), modes the endpoint does not honour refused before paying;
+* served-slug / provider / reasoning-mode drift raises ``ServedDrift`` (within a run and across a resume);
 * retries, 429 backoff through the shared limiter, fatal errors;
 * answer sets: per-row resume (incl. raw replies of rows that never reached rows.jsonl), extension keeps the key and
-  numbers new rows max + 1, budget-cut re-asks; local answer sets follow the per-row thinking rule;
+  numbers new rows max + 1, budget-cut re-asks (globals ``[reask]``); local answer sets follow the per-row thinking
+  rule;
 * the fcntl rate limiter spaces request starts across two processes.
 """
 
@@ -17,13 +19,15 @@ import subprocess
 import sys
 import textwrap
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import httpx
 import pytest
 
 from kvt.config import keys
-from kvt.config.schema import BackendId, OpenRouterEndpoint, Sampling, SpeedConfig
+from kvt.config.load import load_globals
+from kvt.config.schema import BackendId, OpenRouterEndpoint, SpeedConfig
 from kvt.data.base import PromptRow
 from kvt.engine.base import item_seed
 from kvt.gen.answers import (
@@ -37,14 +41,14 @@ from kvt.gen.answers import (
     read_index_map,
 )
 from kvt.gen.base import GenRequest, GenResult
-from kvt.gen.openrouter import EndpointPinError, OpenRouterGenerator, ServedDrift, join_turn, request_seed
+from kvt.gen.openrouter import EndpointPinError, OpenRouterGenerator, ServedDrift, request_seed
 from kvt.gen.ratelimit import RateLimiter
 from kvt.models import chat
+from kvt.models.thinking import ThinkingUnsupported
 from tests.fixtures.tiny_models import TinyModel, build
 
-THINK = Sampling(temperature=0.6, top_p=0.95, top_k=20)
-NOTHINK = Sampling(temperature=0.7, top_p=0.8, top_k=20)
-SAMPLING = {"think": THINK, "nothink": NOTHINK}
+RULES = load_globals()
+THINK, NOTHINK = RULES.sampling.think, RULES.sampling.nothink
 SLUG = "z-ai/glm-5.3"
 DATED = "z-ai/glm-5.3-20260816"
 
@@ -60,6 +64,11 @@ def glm(tiny_root: Path) -> TinyModel:
     return build("glm_moe_dsa", tiny_root)
 
 
+@pytest.fixture(scope="module")
+def qwen(tiny_root: Path) -> TinyModel:
+    return build("qwen3", tiny_root)
+
+
 @pytest.fixture(autouse=True)
 def roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot"))
@@ -68,8 +77,8 @@ def roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def endpoint(model: str, **kw: object) -> OpenRouterEndpoint:
-    base = dict(name="glm-zai-fp8", model=model, slug=SLUG, provider="z-ai", quantization="fp8",
-                reasoning={"effort": "high"}, rpm=60000, workers=3)
+    base = dict(name="glm-zai-fp8", model=model, slug=SLUG, provider="z-ai", quantization="fp8", reasoning={},
+                effort="high", thinking_modes=("on",), reasoning_returned="full", rpm=60000, workers=3)
     return OpenRouterEndpoint(**{**base, **kw})   # type: ignore[arg-type]
 
 
@@ -115,7 +124,7 @@ class FakeOpenRouter:
 def generator(spec, fake: FakeOpenRouter, tmp: Path, ep: OpenRouterEndpoint | None = None,  # noqa: ANN001
               **kw: object) -> OpenRouterGenerator:
     tok = chat_tok(spec)
-    return OpenRouterGenerator(spec, ep or endpoint(spec.name), speed=SpeedConfig(),
+    return OpenRouterGenerator(spec, ep or endpoint(spec.name), speed=SpeedConfig(), reask=RULES.reask,
                                client=httpx.Client(transport=httpx.MockTransport(fake)), api_key="test-key",
                                tok=tok, lock_dir=tmp / "rl", sleep=lambda s: None, **kw)   # type: ignore[arg-type]
 
@@ -168,13 +177,21 @@ def test_request_pins_provider_and_turn_ids(glm: TinyModel, tmp_path: Path) -> N
     assert fmt.stop[0] == "<|user|>"
 
 
-def test_join_turn_rules(glm: TinyModel) -> None:
-    fmt_glm, fmt_qwen = chat.for_spec(glm.spec), chat.FORMATS["qwen3"]
-    assert join_turn(fmt_glm, "r", "a", thinking=True, finish="stop") == "r</think>a"
-    assert join_turn(fmt_glm, "r", "", thinking=True, finish="length") == "r"          # cut inside the reasoning
-    assert join_turn(fmt_glm, "", "a", thinking=False, finish="stop") == "a"
-    assert join_turn(fmt_qwen, "r", "a", thinking=True, finish="stop") == "<think>r</think>a"   # model opens it
-    assert join_turn(chat.FORMATS["ernie4_5"], "", "a", thinking=False, finish="stop") == "a"
+def test_thinking_body_and_unsupported_modes(qwen: TinyModel, glm: TinyModel, tmp_path: Path) -> None:
+    both = endpoint(qwen.spec.name, thinking_modes=("on", "off"), effort=None, reasoning={"max_tokens": 9})
+    fake = FakeOpenRouter(reply=lambda b: {"content": "t41", "finish": "stop"})
+    res = run(generator(qwen.spec, fake, tmp_path, ep=both), [req(qwen.spec, "off", "t17", thinking=False)])["off"]
+    assert fake.calls[0]["reasoning"] == {"enabled": False} and res.text == "t41" and res.served["reasoning"] == "none"
+    fake = FakeOpenRouter()
+    run(generator(qwen.spec, fake, tmp_path, ep=both), [req(qwen.spec, "on", "t17")])
+    assert fake.calls[0]["reasoning"] == {"max_tokens": 9}                    # effort None: not sent
+    fake = FakeOpenRouter()
+    with pytest.raises(ThinkingUnsupported, match="honours only"):        # endpoint without an off mode
+        run(generator(qwen.spec, fake, tmp_path, ep=endpoint(qwen.spec.name)), [req(qwen.spec, "a", "t17",
+                                                                                     thinking=False)])
+    with pytest.raises(ThinkingUnsupported, match="always"):              # GLM has no off mode
+        run(generator(glm.spec, fake, tmp_path), [req(glm.spec, "a", "t17", thinking=False)])
+    assert fake.calls == [] and fake.gets == 0
 
 
 def test_cut_at_budget_and_stop(glm: TinyModel, tmp_path: Path) -> None:
@@ -204,7 +221,7 @@ def test_legacy_and_foreign_endpoints_refused(glm: TinyModel, tmp_path: Path) ->
         generator(glm.spec, FakeOpenRouter(), tmp_path, ep=endpoint("other-model"))
     with pytest.raises(ValueError, match="legacy"):
         plan_header(glm.spec, BackendId(kind="openrouter", endpoint=endpoint(glm.spec.name, legacy=True)),
-                    prompt_set="p", prompt_sha="s", cap=64, sampling=SAMPLING, index_rule="prompt_order",
+                    prompt_set="p", prompt_sha="s", cap=64, index_rule="prompt_order", rules=RULES,
                     tok=chat_tok(glm.spec))
 
 
@@ -233,13 +250,22 @@ def test_served_drift_within_run(glm: TinyModel, tmp_path: Path) -> None:
     assert "b" not in got
 
 
-def test_provider_and_thinking_drift(glm: TinyModel, tmp_path: Path) -> None:
+def test_provider_and_reasoning_mode_drift(glm: TinyModel, qwen: TinyModel, tmp_path: Path) -> None:
     gen = generator(glm.spec, FakeOpenRouter(provider="SAIL-RESEARCH"), tmp_path)
     with pytest.raises(ServedDrift, match="SAIL"):
         run(gen, [req(glm.spec, "a", "t17")])
-    gen = generator(glm.spec, FakeOpenRouter(), tmp_path)
-    with pytest.raises(ServedDrift, match="thinking-off"):
-        run(gen, [req(glm.spec, "a", "t17", thinking=False)])
+    both = endpoint(qwen.spec.name, thinking_modes=("on", "off"))
+    with pytest.raises(ServedDrift, match="thinking-off request served with reasoning 'field'"):
+        run(generator(qwen.spec, FakeOpenRouter(), tmp_path, ep=both), [req(qwen.spec, "a", "t17", thinking=False)])
+    inline = FakeOpenRouter(reply=lambda b: {"content": "t20</think>t41", "finish": "stop"})
+    with pytest.raises(ServedDrift, match="'inline', expected 'none'"):
+        run(generator(qwen.spec, inline, tmp_path, ep=both), [req(qwen.spec, "a", "t17", thinking=False)])
+    bare = FakeOpenRouter(reply=lambda b: {"content": "t41", "finish": "stop"})
+    with pytest.raises(ServedDrift, match="thinking-on request served with reasoning 'none'"):
+        run(generator(glm.spec, bare, tmp_path), [req(glm.spec, "a", "t17")])
+    hidden = endpoint(glm.spec.name, reasoning={"exclude": True}, reasoning_returned="none")
+    res = run(generator(glm.spec, bare, tmp_path, ep=hidden), [req(glm.spec, "a", "t17")])["a"]
+    assert res.served["reasoning"] == "none" and res.text == "</think>t41"
 
 
 # ------------------------------------------------------------------------------------------------- retries
@@ -278,14 +304,18 @@ def test_empty_answer_reasked(glm: TinyModel, tmp_path: Path) -> None:
 
 # ------------------------------------------------------------------------------------------------- answer sets
 def rows(n: int, start: int = 0) -> list[PromptRow]:
-    return [PromptRow(id=f"code-{i}", context=f"t{20 + i} t{21 + i}", instruction="t60", thinking=bool(i % 2),
+    return [PromptRow(id=f"code-{i}", context=f"t{20 + i} t{21 + i}", instruction="\n\nt60", thinking=bool(i % 2),
                       family="code") for i in range(start, start + n)]
 
 
 def or_header(glm: TinyModel, cap: int = 40):  # noqa: ANN201
     return plan_header(glm.spec, BackendId(kind="openrouter", endpoint=endpoint(glm.spec.name)),
-                       prompt_set="generic-selfstudy-v1", prompt_sha="abc", cap=cap, sampling=SAMPLING,
-                       index_rule="prompt_order", tok=chat_tok(glm.spec))
+                       prompt_set="generic-selfstudy-v1", prompt_sha="abc", cap=cap, index_rule="prompt_order",
+                       rules=RULES, tok=chat_tok(glm.spec))
+
+
+def ensure(h, prompts, index, gen, tok, spec) -> None:  # noqa: ANN001
+    ensure_answers(h, prompts, index, receiver=spec, generator=gen, tok=tok, reask=RULES.reask)
 
 
 def test_header_key_and_roundtrip(glm: TinyModel) -> None:
@@ -293,9 +323,10 @@ def test_header_key_and_roundtrip(glm: TinyModel) -> None:
     tok = chat_tok(glm.spec)
     assert h.thinking_rule == "always" and h.tail_ids["think"] == tuple(tok.encode("<|assistant|><think>"))
     assert h.seed_rule == {"fn": "provider", "request_seed": "item_seed(0, str(seed_index)) % (2**31 - 1)"}
+    assert h.sampling == {"think": THINK, "nothink": NOTHINK}
     assert h.answers_key == keys.answers_key(
-        receiver=glm.spec, prompt_set="generic-selfstudy-v1", prompt_sha="abc", cap=40, sampling=SAMPLING,
-        thinking_rule="always", stop_ids=h.stop_ids, seed_rule=h.seed_rule, backend=h.backend)
+        receiver=glm.spec, prompt_sha="abc", cap=40, thinking_rule="always", stop_ids=h.stop_ids,
+        seed_rule=h.seed_rule, index_rule="prompt_order", backend=h.backend, rules=RULES)
     assert header_from_json(json.loads(json.dumps(keys.plain(h)))) == h
     assert or_header(glm, cap=41).answers_key != h.answers_key
     assert or_header(glm).answers_key == h.answers_key
@@ -308,7 +339,7 @@ def test_openrouter_answer_set_resume_extend(glm: TinyModel, tmp_path: Path) -> 
     index = extend_seed_index({}, [p.id for p in prompts])
     broken = FakeOpenRouter(fail=lambda b: 503 if b["messages"][0]["content"].startswith("t22") else None)
     with pytest.raises(RuntimeError, match="1 answer rows failed"):
-        ensure_answers(h, prompts, index, generator=generator(glm.spec, broken, tmp_path), tok=tok)
+        ensure(h, prompts, index, generator(glm.spec, broken, tmp_path), tok, glm.spec)
     have = read_answers(h)
     assert sorted(have) == ["code-0", "code-1", "code-3"]
     # every row thinking-on under GLM's "always" rule, seeded from its index, the raw reply kept
@@ -317,11 +348,13 @@ def test_openrouter_answer_set_resume_extend(glm: TinyModel, tmp_path: Path) -> 
     raw = answers_dir(h) / "_raw"
     assert sorted(p.name for p in raw.glob("*.json")) == ["code-0.json", "code-1.json", "code-3.json"]
     r0 = have["code-0"]
-    assert r0.prompt_sha == keys.h16(list(prompt_ids(h, prompts[0], tok))) and r0.seed_index == 0
+    assert r0.prompt_sha == keys.h16(list(prompt_ids(h, prompts[0], tok, thinking=True))) and r0.seed_index == 0
     assert r0.text == tok.decode(list(r0.ids), skip_special_tokens=False) and r0.finish == "stop"
+    sent = FakeOpenRouter.default_reply({"seed": request_seed(item_seed(0, "0"))})
+    assert (r0.reasoning, r0.content) == (sent["reasoning"], sent["content"])   # the two reply texts kept
     # resume: only the failed row is asked again
     fake = FakeOpenRouter()
-    ensure_answers(h, prompts, index, generator=generator(glm.spec, fake, tmp_path), tok=tok)
+    ensure(h, prompts, index, generator(glm.spec, fake, tmp_path), tok, glm.spec)
     assert [b["messages"][0]["content"] for b in fake.calls] == ["t22 t23\n\nt60"]
     assert sorted(read_answers(h)) == [p.id for p in prompts]
     # extend: two more rows, numbered max + 1, same key and directory
@@ -329,11 +362,13 @@ def test_openrouter_answer_set_resume_extend(glm: TinyModel, tmp_path: Path) -> 
     index2 = extend_seed_index(read_index_map(h), [p.id for p in more])
     assert index2 == {**index, "code-4": 4, "code-5": 5}
     fake2 = FakeOpenRouter()
-    ensure_answers(or_header(glm), more, index2, generator=generator(glm.spec, fake2, tmp_path), tok=tok)
+    ensure(or_header(glm), more, index2, generator(glm.spec, fake2, tmp_path), tok, glm.spec)
     assert len(fake2.calls) == 2 and len(read_answers(h)) == 6
     assert read_index_map(h) == index2
     with pytest.raises(ValueError, match="never change"):
-        ensure_answers(h, more, {**index2, "code-0": 9}, generator=generator(glm.spec, fake2, tmp_path), tok=tok)
+        ensure(h, more, {**index2, "code-0": 9}, generator(glm.spec, fake2, tmp_path), tok, glm.spec)
+    with pytest.raises(ValueError, match="not the set's receiver"):
+        ensure(h, more, index2, generator(glm.spec, fake2, tmp_path), tok, replace(glm.spec, name="other"))
 
 
 def test_raw_reply_reused_after_crash(glm: TinyModel, tmp_path: Path) -> None:
@@ -341,12 +376,12 @@ def test_raw_reply_reused_after_crash(glm: TinyModel, tmp_path: Path) -> None:
     tok = chat_tok(glm.spec)
     prompts = rows(2)
     index = extend_seed_index({}, [p.id for p in prompts])
-    ensure_answers(h, prompts, index, generator=generator(glm.spec, FakeOpenRouter(), tmp_path), tok=tok)
+    ensure(h, prompts, index, generator(glm.spec, FakeOpenRouter(), tmp_path), tok, glm.spec)
     rows_path = answers_dir(h) / "rows.jsonl"
     lines = rows_path.read_text().splitlines()
     rows_path.write_text("\n".join(lines[:2]) + "\n")          # the last row never reached rows.jsonl
     fake = FakeOpenRouter()
-    ensure_answers(h, prompts, index, generator=generator(glm.spec, fake, tmp_path), tok=tok)
+    ensure(h, prompts, index, generator(glm.spec, fake, tmp_path), tok, glm.spec)
     assert fake.calls == [] and len(read_answers(h)) == 2       # rebuilt from _raw/, nothing paid twice
 
 
@@ -355,10 +390,10 @@ def test_drift_across_resume(glm: TinyModel, tmp_path: Path) -> None:
     tok = chat_tok(glm.spec)
     prompts = rows(3)
     index = extend_seed_index({}, [p.id for p in prompts])
-    ensure_answers(h, prompts[:2], index, generator=generator(glm.spec, FakeOpenRouter(), tmp_path), tok=tok)
+    ensure(h, prompts[:2], index, generator(glm.spec, FakeOpenRouter(), tmp_path), tok, glm.spec)
     with pytest.raises(ServedDrift):
-        ensure_answers(h, prompts, index, tok=tok, generator=generator(
-            glm.spec, FakeOpenRouter(served="z-ai/glm-5.3-20261101"), tmp_path))
+        ensure(h, prompts, index, generator(glm.spec, FakeOpenRouter(served="z-ai/glm-5.3-20261101"), tmp_path), tok,
+               glm.spec)
     assert len(read_answers(h)) == 2
 
 
@@ -372,24 +407,23 @@ def test_budget_cut_turn_reasked(glm: TinyModel, tmp_path: Path) -> None:
         return {"reasoning": " ".join(f"t{20 + i}" for i in range(15)), "content": "", "finish": "length"}
 
     fake = FakeOpenRouter(reply=reply)
-    ensure_answers(h, rows(1), {"code-0": 0}, generator=generator(glm.spec, fake, tmp_path), tok=tok)
-    assert [b["max_tokens"] for b in fake.calls] == [10, 74]
+    ensure(h, rows(1), {"code-0": 0}, generator(glm.spec, fake, tmp_path), tok, glm.spec)
+    assert [b["max_tokens"] for b in fake.calls] == [10, 10 + RULES.reask.cut_extra]
     r = read_answers(h)["code-0"]
     assert r.finish == "length" and len(r.ids) == 10
 
 
-def test_local_answer_set_thinking_rule(tiny_root: Path, tmp_path: Path) -> None:
+def test_local_answer_set_thinking_rule(qwen: TinyModel, tmp_path: Path) -> None:
     """A Qwen3 toggle set keeps per-row flags: each row = the engine's sample of prompt + its flag's tail, with its
     flag's sampling and the stream item_seed(0, str(index))."""
     from kvt.gen.local import LocalGenerator
     from kvt.models import registry
     from kvt.models.base import Placement
 
-    qwen = build("qwen3", tiny_root)
     adapter = registry.adapter_class("gqa").load(qwen.spec, Placement(("cpu",)))
     tok = adapter.tok
-    h = plan_header(qwen.spec, BackendId(kind="hf"), prompt_set="p", prompt_sha="s", cap=12, sampling=SAMPLING,
-                    index_rule="prompt_order", tok=tok)
+    h = plan_header(qwen.spec, BackendId(kind="hf"), prompt_set="p", prompt_sha="s", cap=12,
+                    index_rule="prompt_order", rules=RULES, tok=tok)
     assert h.thinking_rule == "toggle" and h.seed_rule["fn"] == "item_seed"
     assert h.tail_ids["nothink"] == h.tail_ids["think"] + tuple(tok.encode("<think>\n\n</think>\n\n"))
     prompts = rows(4)
@@ -402,15 +436,15 @@ def test_local_answer_set_thinking_rule(tiny_root: Path, tmp_path: Path) -> None
             calls.append([r.row_id for r in reqs])
             super().run(reqs, sink, done=done)
 
-    gen = Spy.from_adapter(adapter, speed=SpeedConfig(ring_slots=2, cuda_graphs=False))
-    ensure_answers(h, prompts, index, generator=gen, tok=tok)
+    gen = Spy.from_adapter(adapter, speed=SpeedConfig(ring_slots=2, cuda_graphs=False), loop=RULES.loop)
+    ensure(h, prompts, index, gen, tok, qwen.spec)
     got = read_answers(h)
     for i, p in enumerate(prompts):
         flag = bool(i % 2)
         tail = h.tail_ids["think" if flag else "nothink"]
         one: dict[str, GenResult] = {}
         keep = one.__setitem__
-        LocalGenerator.from_adapter(adapter, speed=SpeedConfig(ring_slots=1, cuda_graphs=False)).run(
+        LocalGenerator.from_adapter(adapter, speed=SpeedConfig(ring_slots=1, cuda_graphs=False), loop=RULES.loop).run(
             [GenRequest(row_id="x", prompt_ids=tuple(chat.user_ids(chat.for_spec(qwen.spec), tok, p.context + "\n\nt60"))
                         + tail, messages=None, thinking=flag, max_new=12 - len(tail),
                         sampling=THINK if flag else NOTHINK, seed=item_seed(0, str(10 + i)),
@@ -418,7 +452,7 @@ def test_local_answer_set_thinking_rule(tiny_root: Path, tmp_path: Path) -> None
             lambda r, keep=keep: keep("x", r), done=frozenset())
         assert got[p.id].thinking == flag and got[p.id].ids == one["x"].ids and got[p.id].seed_index == 10 + i
         assert got[p.id].served["revision"] == qwen.spec.revision
-    ensure_answers(h, prompts, index, generator=gen, tok=tok)
+    ensure(h, prompts, index, gen, tok, qwen.spec)
     assert calls == [[p.id for p in prompts]]                     # a complete set generates nothing
 
 

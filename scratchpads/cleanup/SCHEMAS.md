@@ -71,22 +71,26 @@ a restore replaced; never deleted), `setup/*.log`, `runner.log` (`kvt.paths` hel
 |---|---|---|
 | `identity(m)` | not hashed by itself: `ModelSpec.identity()` = `{hf_id, revision, adapter, adapter_options, tokenizer_id, tokenizer_revision, chat, chat_options, seq_prefix, weights, rope}` | embedded in the keys below; `adapter` / `adapter_options` decide what the slots hold (ext A1 #10) |
 | `prompt_sha` | `[[id, assembled_text, thinking], ...]` of a prompt set (`configs/prompts/<name>.toml` + its contexts pin), in row order; `thinking` = the set's per-row flag before the receiver's rule | CONTENT only: the set's name is never hashed, so an equivalent TOML keeps every key and any template / rule / context change moves them (DECISIONS #16) |
-| `answers_key` | `{"format": "kvt-answers-v1", "receiver": identity, "prompt_sha", "cap", "sampling": {"think": S, "nothink": S}, "thinking_rule", "stop_ids": [...], "seed_rule": {...}, "index_rule", "backend": BackendId.identity()}` | EXCLUDES the prompt-set name, row count, index-map entries, notes, provenance, the tail ids (implied by identity.chat). `index_rule` decides every row's sample stream (hidden_constants I3). Extending a set keeps its key |
-| `stats_key` | `{"format": "kvt-stats-v2", "source": identity, "receiver": identity, "docs_sha", "stride", "context_len", "groups": [FeatureGroup...], "target_cov", "scheme": MOMENTS_SCHEME, "slot_schemes": {"source", "receiver"}}` | what the moments are a function of: selection spellings with identical docs (`scan_limit`, `{}` vs an all-family quota) share moments (ext A1 #11); nu-free: nu variants of a recipe share stats; `slot_schemes` = `ModelAdapter.SLOT_SCHEME` of both adapters |
-| `run_key` | `{"format": "kvt-run-v2", "method": MethodConfig (stage1 + stage2 + seed, every field), "source": identity, "receiver": identity, "train": {"source": train_identity, "receiver": train_identity}, "slot_schemes": {...}, "docs_sha": stage-1 DocSet sha, "stage2_inputs": mapping or null}` | `stage2_inputs` = the stage-2 data kind's `inputs_key` (`kvt/data/kinds.py`): selfstudy `{"answers": answers_key \| null (student continuations), "prompts": prompt_sha}`; traces `{"train": result_key, "val": result_key}`; corpus `{"docs": doc-set sha}`; null without stage 2. SelfStudyData carries `answers_cap` / `answers_sampling` (DECISIONS #5) and the supervision fields live in `cont`, so the method names its answers and its loss mask |
-| `result_key` | `{"format": "kvt-result-v1", "eval": eval_id, "bench": bench, "bench_version", "items": "eval"\|"task_train"\|"task_val", "protocol": EvalSpec.protocol(), "arm": arm_fields}` | `protocol` = mode, format, split, thinking, budgets, sampling, `sampler`, `loop`, `order`, `prompt` (the whole `PromptTemplate`: every text the model sees + the answer rule), seed, context_cap, score_after_think, filter_tokenizer. `bench_version` covers loader logic only (templates are in `prompt`). `arm_fields`: native/qonly `{"kind", "model": identity, "backend": BackendId.identity()}` (a migrated legacy multi-provider native: the legacy identity); mapped `{"kind": "mapped", "map": digest, "source": identity, "receiver": identity, "map_dtype"}`; control `{"kind": "control", "model": identity, "ckpt": digest}` |
-| `control_key` | `{"format": "kvt-control-v1", "control": ControlConfig (resolved from its preset + override), "model": identity (trained source), "receiver": identity (teacher / traces), "train": {"model": train_identity}, "data_key": canonical {"train": rkey, "val": rkey} or gold-target sha}` | `data_key` = the control's `Stage2Data.inputs_key`: the result keys of the target rows it reads (lora_kl: its traces eval; sft `traces`: a traces eval; sft `eval_rows`: a generate eval on `task_train` / `task_val`, first pass + retry merged), or the gold-target sha |
+| `answers_key` | `{"format": "kvt-answers-v2", "receiver": identity, "prompt_sha", "cap", "thinking_rule", "stop_ids": [...], "seed_rule": {...}, "index_rule", "backend": BackendId.identity(), "globals": {"sampling", "reask"}}` | EXCLUDES the prompt-set name, row count, index-map entries, notes, provenance, the tail ids (implied by identity.chat). `index_rule` decides every row's sample stream (hidden_constants I3). Extending a set keeps its key |
+| `stats_key` | `{"format": "kvt-stats-v3", "source": identity, "receiver": identity, "docs_sha", "stride", "context_len", "groups": [FeatureGroup...], "target_cov", "scheme": MOMENTS_SCHEME, "slot_schemes": {"source", "receiver"}, "globals": {"docs"}}` | what the moments are a function of: selection spellings with identical docs (`scan_limit`, `{}` vs an all-family quota) share moments (ext A1 #11); nu-free: nu variants of a recipe share stats; `slot_schemes` = `ModelAdapter.SLOT_SCHEME` of both adapters |
+| `run_key` | `{"format": "kvt-run-v3", "method": MethodConfig (stage1 + stage2 + seed, every field), "source": identity, "receiver": identity, "train": {"source": train_identity, "receiver": train_identity}, "slot_schemes": {...}, "docs_sha": stage-1 DocSet sha, "stage2_inputs": mapping or null, "globals": keys.run_globals(method)}` | `stage2_inputs` = the stage-2 data kind's `inputs_key` (`kvt/data/kinds.py`): selfstudy `{"answers": answers_key \| null (student continuations), "prompts": prompt_sha}`; traces `{"train": result_key, "val": result_key}`; corpus `{"docs": doc-set sha}`; null without stage 2. SelfStudyData carries `answers_cap` (DECISIONS #5) and the supervision fields live in `cont`, so the method names its answers and its loss mask. globals = `docs` + `fit` (+ `stage2`; + `traces` on trace data) |
+| `result_key` | `{"format": "kvt-result-v2", "eval": eval_id, "bench": bench, "bench_version", "items": "eval"\|"task_train"\|"task_val", "protocol": EvalSpec.protocol(), "arm": arm_fields, "globals": keys.result_globals(spec)}` | `protocol` = mode, format, split, thinking, budgets, sampling profile, `prompt` (the whole `PromptTemplate`: every text the model sees + the answer rule), seed, score_after_think; NOT the fill `order` (DECISIONS #43). globals = `items` (filter tokenizer, namespace, train cap) + `evals` (context cap, retry rule, ...) (+ `sampling` + `loop` when the eval generates; + `benches.<bench>` when the bench has limits). `bench_version` covers loader logic only (templates are in `prompt`, limits in globals). `arm_fields`: native/qonly `{"kind", "model": identity, "backend": BackendId.identity()}` (a migrated legacy multi-provider native: the legacy identity); mapped `{"kind": "mapped", "map": digest, "source": identity, "receiver": identity, "map_dtype"}`; control `{"kind": "control", "model": identity, "ckpt": digest}` |
+| `control_key` | `{"format": "kvt-control-v2", "control": ControlConfig (resolved from its preset + task + override), "model": identity (trained source), "receiver": identity (teacher / traces), "train": {"model": train_identity}, "data_key": canonical {"train": rkey, "val": rkey} or gold-target sha, "globals": {"stage2", "traces"(, "sft")}}` | `data_key` = the control's `Stage2Data.inputs_key`: the result keys of the target rows it reads (lora_kl: its traces eval; sft `traces`: a traces eval; sft `eval_rows`: a generate eval on `task_train` / `task_val`, first pass + retry merged), or the gold-target sha |
 | `score_name` | not hashed: `"<scorer>@<version>"`, version from `kvt.scoring.base.SCORERS` | file name |
-| `teacher_key` | `{"receiver": identity, "example": id, "tokens": tokens_sha(prefix + cont), "teacher_topk", "rows": h16(Example.loss_rows)}` | the supervised rows are keyed (ext A1 #5): an `answer` run never reads the stored teacher of a `both` run over the same tokens |
+| `teacher_key` | `{"receiver": identity, "example": id, "tokens": tokens_sha(prefix + cont), "teacher_topk", "rows": h16(Example.mask)}` (`mask` = one bool per continuation row) | the supervised rows are keyed (ext A1 #5): an `answer` run never reads the stored teacher of a `both` run over the same tokens |
 | `step_key` | `{"kind", "out": the node's LOGICAL output key, "extent": {...}}` (no forbidden-field walk: extents are fixed per kind) | `out` = h16 of the config fields the output is a function of (`kvt/pipeline/dag.py`), so the plan is stable before any fit finishes; the step body resolves the content keys (answers / run / result keys) when it runs. A plot's `out` = h16 of the sorted `(result_key, scorer, n)` it reads (plots are leaves; `eval(full)` depends on `score(screen)`). Extent: eval / native / traces `{"n", "phase", "shard"}` (`shard` = `[i, n_shards]` or null); score `{"scorer", "n"}`; answers `{"rows"}`; plot `{"plot", "phase"}`; scorer_env `{"scorer"}`; parity `{"endpoint", "n"}`; weights / stats / fit / control `{}` |
 | `step_id` | not hashed: `<kind>/<seg>/...`, e.g. `eval/<pair>/map:sup1k/quality_off/screen`, `fit/<pair>/<map>`, `native/<model>/<eval>/<phase>`, `plot/<plot>/<phase>`, `weights/<model>` (`kvt.config.keys.step_id`) | the human-readable node id: `kvt step --pipeline P <id>`, `plan.json`, log paths |
 | `job_key` | `{"kind", "owner": owner key, "inputs": {...}}` | resume unit, under `resume/<owner_key>/<job_key>/`: kind in moments, captures, stage1 (select_k per (k, doc) + NRMSE per doc, under names), stage2 (training state, held-out checks, chunked student rollouts), attn_calib, control; owner = stats_key / run_key / control_key; inputs = e.g. `{"base": digest, "data": Stage2Data.sha}` |
 | DocSet `sha` | `kvt.data.base.tokens_sha(train + select)` over `[[id, [ids...]], ...]` | |
 | SlotMap digest | §6 | |
 
-**Map resolution is key-neutral.** A pair map's method = preset -> the pair's `map_override` (dotted, every map) ->
-`stage1_context_len` remap (preset length -> pair length) -> the entry's `override`; only the resolved `MethodConfig`
-is hashed, so moving a value between these spellings never moves a key.
+**Globals.** `configs/globals.toml` (`GlobalsConfig`) holds the shared rules; each key embeds exactly the sections
+its artifact reads (`GlobalsConfig.part`), so editing a section re-keys only those artifacts and nothing else.
+
+**Map resolution is key-neutral.** A pair map's method = preset (a task template filled with the entry's task row of
+`methods/_tasks.toml`) -> the pair's `map_override` (dotted, every map) -> `stage1_context_len` remap (preset length ->
+pair length) -> the entry's `override`; only the resolved `MethodConfig` is hashed, so moving a value between these
+spellings (or between a template and its table) never moves a key.
 
 ## 3. RowLog (generic) and result files
 
@@ -101,20 +105,19 @@ Result header (`kvt.evals.base.ResultHeader`):
 {"header": {"format": "kvt-results-v1", "result_key": "3f2a9c0d1e2b4a5f", "eval_id": "quality_think",
   "bench": "quality_d50q10", "bench_version": "v1", "items": "eval",
   "protocol": {"mode": "generate", "format": "chat", "split": "ctx", "thinking": true, "budget_first": 4096,
-               "budget_retry": 8192, "sampling": {"temperature": 0.6, "top_p": 0.95, "top_k": 20},
-               "sampler": "continuous-v1", "loop": {"min_period": 4, "max_period": 256, "repeats": 3,
-               "check_every": 256, "stop": true}, "order": "round_robin", "prompt": {PromptTemplate}, "seed": 0,
-               "context_cap": 32768, "score_after_think": false, "filter_tokenizer": "qwen3-1.7b"},
+               "budget_retry": 8192, "sampling": "think", "prompt": {PromptTemplate}, "seed": 0,
+               "score_after_think": false},
+  "globals": {"items": {...}, "evals": {...}, "sampling": {...}, "loop": {...}, "benches.quality_d50q10": {...}},
   "arm": {"kind": "mapped", "map": "50ee6faa75361234", "source": {...}, "receiver": {...}, "map_dtype": "bf16"},
   "arm_label": "map:sup1k", "shard": null, "n_shards": 1, "code_commit": "dd434e7e",
   "env": {"gpu": "NVIDIA H200", "tf": "5.20.1", "torch": "2.9.1", "host": "pod-1"},
   "served_pin": null, "created": "2026-10-20T01:02:03Z"}}
 ```
-`served_pin` (OpenRouter arms) = `{"slug": "<dated slug>", "provider", "quantization"}` pinned from the first row; a
+`globals` = the hashed globals sections (`keys.result_globals`), recorded as hashed. `served_pin` (OpenRouter arms) = `{"slug": "<dated slug>", "provider", "quantization"}` pinned from the first row; a
 later row that differs raises `ServedDrift`.
 
 Traces evals (`mode = "traces"`, never scored: `scorer` None): the step extent comes from the consumer (`TraceData` /
-control: `n_train` task-train items + `n_heldout` task-val items), not from `EvalSpec.n` / `screen_n`; `n` bounds the
+control: `n_train` task-train items + `n_heldout` task-val items), not from `EvalSpec.n` / the screen size; `n` bounds the
 train items a consumer may ask for. `kvt run --plan` (`kvt.config.validate`) checks every consumer's `trace_tokens`
 (+ 64 when thinking) <= `budget_first` (not equality: the plotted MATH-500 / BCB t1024 task maps read the first 1,024
 tokens of the 4,096-budget traces). Choice evals have `scorer` None too (the row's `correct` is final).
@@ -151,8 +154,9 @@ re-encoded text (the old trace builder's re-tokenisation). Eval-set rows never c
  "index_rule": "legacy_fit_order(n_train=1280,n_heldout=100)", "backend": {"kind": "hf"},
  "answers_key": "...", "notes": [], "created": "..."}
 ```
-- **cap / sampling come from the recipe.** A stage-2 recipe names its set: `SelfStudyData.answers_cap` = `cap`,
-  `answers_sampling` = `sampling` (keys `think` / `nothink`; a row uses its flag's entry under `thinking_rule`).
+- **cap comes from the recipe, sampling from the globals.** A stage-2 recipe names its set: `SelfStudyData.answers_cap`
+  = `cap`; `sampling` = `globals.toml [sampling]` (keys `think` / `nothink`; a row uses its flag's entry under
+  `thinking_rule`), recorded in the header and hashed through the key's globals.
   Canonical sup1k cap 1024; the 8B set (cap-4096 turns, truncated) is named by `answers_cap = 4096` in the 1.7B->8B and
   4B->8B pairs.
 - **cap vs training length.** `cap` caps tail + turn tokens (legacy `cont_len`); row r's generation budget is
@@ -187,9 +191,9 @@ re-encoded text (the old trace builder's re-tokenisation). Eval-set rows never c
   (effort omitted when None; `reasoning` holds the other provider parameters as typed, e.g. `{"max_tokens": 1024,
   "exclude": true}`); a thinking-off request sends `{"enabled": false}`. `thinking_modes` (what the provider honours)
   and `reasoning_returned` (`full` | `summary` | `none`) are capabilities checked by `kvt.models.thinking`
-  (DECISIONS #23); a row served in the wrong mode is `ServedDrift`. `reask` (identity): an empty answer after
-  `finish=stop` is asked again and accepted from attempt `empty_accept_from`; an answer-set turn cut at its budget that
-  re-tokenises short of the cap is asked again with `cut_extra` more tokens, at most `cut_rounds` times. `model` is
+  (DECISIONS #23); a row served in the wrong mode is `ServedDrift`. Re-asks (`globals.toml [reask]`, hashed): an empty
+  answer after `finish=stop` is asked again and accepted from attempt `empty_accept_from`; an answer-set turn cut at its
+  budget that re-tokenises short of the cap is asked again with `cut_extra` more tokens, at most `cut_rounds` times. `model` is
   None for scorer-only endpoints (the QMSum judge). Paid calls (answer sets / natives on an `openrouter:` backend,
   parity, the judge) need `PipelineConfig.allow_paid`.
 - **Thinking per row.** The header's `thinking` per row = the prompt set's flag mapped through the receiver's rule
@@ -293,13 +297,15 @@ reproduce lives under `maps/legacy/<pair>/<rc-hash>/` with `LEGACY.md` (§1).
 ## 9. Score files (`<result_key>.scores/<scorer>@<version>.jsonl`)
 
 RowLog. Header `{"header": {"format": "kvt-scores-v1", "result_key", "scorer": "<name>@<version>",
-"harness_lock": "<12 hex env hash>" | null, "created"}}`. `harness_lock` = the old `env_hash` formula (sorted dist-info
+"harness_lock": "<12 hex env hash>" | null, "settings": globals [scorers.<name>], "created"}}`. `harness_lock` = the old `env_hash` formula (sorted dist-info
 names + sha256 of the worker file, first 12 hex; workers kept byte-equal), so a rebuilt BCB / MATH environment
-reproduces the plotted legacy locks (`bcb-score-v1+env-31ee2bc7f098` -> `31ee2bc7f098`); migrated DevEval score files
-get a lock computed from the legacy DevEval env. Rows = `kvt.evals.base.ScoreRow.to_json()`:
+reproduces the plotted legacy locks (`bcb-score-v1+env-31ee2bc7f098` -> `31ee2bc7f098`). DevEval (no legacy lock)
+also hashes the time-pin file sha, the unpinned egg repos and the venv interpreter version
+(`kvt.scoring.harness.deveval_extra`); migrated DevEval score files compute theirs with
+`kvt.scoring.harness.lock("deveval", env)`. The lock is always 12 hex. Rows = `kvt.evals.base.ScoreRow.to_json()`:
 ```json
 {"rid": "q17|first|9a8b7c6d5e4f3a2b", "id": "q17", "pass": "first", "text_sha": "9a8b7c6d5e4f3a2b",
- "scorer": "deveval@v2-clean", "harness_lock": "31ee2bc7f098aaaa", "correct": true, "score": 1.0, "detail": {}}
+ "scorer": "deveval@v2-clean", "harness_lock": "31ee2bc7f098", "correct": true, "score": 1.0, "detail": {}}
 ```
 A result row is scored iff a score row with the same (id, pass, text_sha) exists; the reader joins on that and counts
 unscored rows as pending. Scorer versions are code constants in `kvt/scoring/base.py` `SCORERS` (name -> module,
@@ -339,7 +345,7 @@ CREATE TABLE knobs(step_key TEXT NOT NULL, knob TEXT NOT NULL, value TEXT NOT NU
 CREATE TABLE events(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL NOT NULL, step_key TEXT, event TEXT NOT NULL,
   detail TEXT);                                                       -- detail: JSON
 ```
-Heartbeat every `PipelineConfig.heartbeat_s` (30 s); a dead pid or a heartbeat older than `stale_after_s` (300 s)
+Heartbeat every `globals.toml [runner] heartbeat_s` (30 s); a dead pid or a heartbeat older than `stale_after_s` (300 s)
 requeues the step. Retries: `PipelineConfig.retries`, backoff from `retry_backoff_s`. One runner per pod: `kvt run`
 refuses while another live runner owns the ledger.
 
@@ -395,10 +401,129 @@ section 3.3), verified on load and shown by `kvt show`, never re-derived silentl
 
 ## 14. Config files (`configs/`)
 
-`models/<name>.toml` (ModelSpec), `openrouter.toml` (OpenRouterEndpoint per table), `prompts/<name>.toml`
-(PromptSetConfig), `methods/<preset>.toml` (MethodConfig), `controls/<preset>.toml` (one ControlConfig; `_*.toml` =
-shared recipe bases), `evals/*.toml` (EvalSpec per table, `[defaults]` incl. `[defaults.prompt]`, `[<id>.prompt]`
-per eval; `suites.toml`), `pairs/<source>__<receiver>.toml` (PairConfig: `stage1_context_len`, `map_override`,
-`arms`, `[maps.<name>]` = preset + evals (+ override, legacy_run_key), `[controls.<name>]` = preset + evals
-(+ override), `[evals]` = the selection), `pipelines/<name>.toml` (PipelineConfig). Cross-file rules:
-`kvt/config/validate.py`.
+Two layers (SPEC section 2):
+- `globals.toml` (GlobalsConfig): `docs`, `items`, `fit`, `stage2`, `traces`, `sft`, `sampling`, `loop`, `evals`,
+  `reask`, `plot`, `runner`, `benches.<bench id>`, `scorers.<name>`. Loaded once per config root.
+- Run configs (real choices only): `models/<name>.toml` (ModelSpec, `label` = plot name), `openrouter.toml`
+  (OpenRouterEndpoint per table), `prompts/<name>.toml` (PromptSetConfig), `methods/<preset>.toml` (MethodConfig;
+  `_*.toml` = shared bases, `extends` takes a list; `<method>-task.toml` = ONE task template per method, filled from the
+  per-bench table `methods/_tasks.toml`), `controls/<preset>.toml` (control task templates: `lora-r3`, `lora-r32`,
+  `ft-distill`, `ft-gold`; per-template task columns in `[tasks.<key>]`), `evals/*.toml` (EvalSpec per table, a
+  file's shared fields in its `[defaults]`, `[defaults.prompt]`, `[<id>.prompt]` per eval; `suites.toml`),
+  `pairs/<source>__<receiver>.toml` (PairConfig: `arms`, `[backends]`, `[maps.<name>]` = preset + evals (+ override,
+  legacy_run_key, tasks), `[controls.<name>]` = preset + tasks + evals (+ override), `[evals]` = the selection;
+  optional `layout` (one GPU), `stage1_context_len`, `map_override`, `speed`), `pipelines/<name>.toml`
+  (PipelineConfig; plots are `kind = "pair" | "ladder"`). An entry with `tasks = [...]` expands to one entry per task,
+  named by its key with `{task}` replaced. Cross-file rules: `kvt/config/validate.py`.
+
+## 15. Legacy field map (old run configs -> these schemas)
+
+```text
+Map from the old ``kvt/runconfig.py`` (``BaseFit``, ``CalibStage``, ``DistillStage``, ``RunConfig``),
+``kvt/distill.py`` ``DistillConfig``, ``kvt/attn_calib.py`` ``AttnCalibConfig``, ``kvt/rwridge.py`` ``RWRidgeConfig``,
+``kvt/sft_small.py`` / ``kvt/reason_sft.py`` CLI flags and the ``KVT_*`` env knobs to the new fields.
+"DROPPED" = removed per the user decisions in PLAN.md / DECISIONS.md (no compat code anywhere); a legacy map whose
+recipe used a dropped behaviour is migrated read-only with the difference written in its ``LEGACY.md`` (#35).
+
+``RunConfig``
+  method ``ridge``             -> stage1 ``TopkRidgeConfig``, stage2 None
+  method ``rwridge``           -> stage1 ``RwridgeConfig``, stage2 None
+  method ``heterofold``        -> stage1 ``RecolorConfig`` + stage2 ``AttnCalibConfig``
+  method ``ridge_distill``     -> stage1 ``ReldepthRidgeConfig`` + stage2 ``KLDistillConfig``
+  base                         -> ``<stage1>.docs`` (``DocSetConfig``)
+  learned                      -> ``MethodConfig.stage2``
+  ridge_lambda                 -> ``<stage1>.lam`` (explicit per stage-1 config; 0.01 in every kept recipe)
+  k_candidates                 -> ``TopkRidgeConfig.k_candidates`` / ``RwridgeConfig.k_candidates``
+  kv_nu                        -> ``ReldepthRidgeConfig.nu``
+  kv_center_ridge              -> ``ReldepthRidgeConfig.center``
+  seed                         -> ``MethodConfig.seed`` (required int; legacy ``None`` = unseeded exists only in
+                                  migrated map records)
+  store_tag, legacy_id, legacy_v1_doc_order, _preset, _flags        DROPPED (keys are hashes of resolved configs)
+  standardize (threaded, always False)                              DROPPED
+``BaseFit``
+  corpus ``domain:generic-mix`` -> ``DocSetConfig(source="pool", name="generic-mix-v1")``
+  corpus ``task:<bench>``       -> ``DocSetConfig(source="task", name="<bench>")``
+  corpus ``fineweb`` / ``domain:<other>`` / ``evalmatched:<c>``    DROPPED (corpus code deleted; FineWeb-like
+                                  sources come back as ``source="hf"`` or a ``families`` filter on the pool)
+  n_train, n_select, context_len, stride, scan_limit, token_cap  -> same names on ``DocSetConfig``
+  draw_len, extra_pool, reseed, chat_wrap, dedupe                 DROPPED (default in every kept recipe)
+  bos                          -> DROPPED; replaced by ``ModelSpec.seq_prefix`` (raw sequences only)
+  the pool eligibility "stored Qwen3-1.7B count AND own count >= L" DROPPED: own tokenizer only (DECISIONS #34)
+``CalibStage`` / ``AttnCalibConfig`` (HeteroFold stage 2)
+  n_train, n_heldout, context_len (cal_train, cal_heldout, cal_seq_len) -> ``AttnCalibConfig.data``
+                                  (Trace | SelfStudy | Corpus; the generic recipe trains on the KVLingo self-study
+                                  examples, DECISIONS #37)
+  epochs, rank, tail_window, lr, weight_decay, grad_clip, init_std, key_kl_weight, key_out_weight, value_eps,
+  item_views                   -> same names on ``AttnCalibConfig``
+  warmup_frac                  -> ``AttnCalibConfig.warmup_steps`` (old ``max(1, int(frac * n * epochs))``, written out)
+  es_continuation              -> ``AttnCalibConfig.cont.length`` (the end-to-end held-out KL span)
+  stopping / es_patience / es_min_delta -> ``AttnCalibConfig.stop`` (``EarlyStop`` | ``FixedBest``)
+  es_eval_every                -> ``AttnCalibConfig.snapshot_every`` (per-layer steps between whole-map snapshots)
+  the selection metric implied by stopping (fixed_best = per-layer attention loss, early_stop = e2e KL)
+                               -> ``AttnCalibConfig.select_metric``
+  doc_overlap                  -> ``CorpusData.doc_overlap``
+  data ``corpus`` | ``traces`` -> ``CorpusData`` | ``TraceData``;  trace_tokens -> ``TraceData.trace_tokens``
+  max_train_docs (smoke cap), draw_len / cal_draw_len             DROPPED
+``DistillStage`` / ``DistillConfig`` (KVLingo stage 2)
+  n_train / distill_docs, n_heldout / heldout_docs, context_len / distill_seq_len -> ``KLDistillConfig.data.*``
+  data ``reasoning:generic-selfstudy`` -> ``SelfStudyData(prompts="generic-selfstudy-v1")``; ``traces`` ->
+                                  ``TraceData``; ``corpus`` -> ``CorpusData``
+  steps, eff_batch, lr, weight_decay, grad_clip -> ``OptimConfig``; lr_schedule -> ``.schedule``
+  warmup_frac                  -> ``OptimConfig.warmup_steps`` (old ``max(1, int(frac * steps))``, written out)
+  AdamW betas / eps (hard-coded 0.9 / 0.999 / 1e-8) -> ``globals.toml [stage2]``
+  rank / distill_rank          -> ``LowRankAdapter.rank`` (or ``MlpAdapter.hidden``; legacy hidden = rank)
+  init_std / distill_init_std, train_means, distill_alpha -> ``LowRankAdapter.init_std / .train_means / .alpha``
+  adapter ``linear`` | ``mlp`` | ``full`` -> ``LowRankAdapter`` | ``MlpAdapter`` | ``FullAdapter``
+  continuation / continuation_len -> ``ContinuationConfig.length`` (traces: == ``TraceData.trace_tokens``)
+  continuation_source ``policy`` -> ``cont.source="stored"`` (the answer set); ``student`` -> ``"student"``;
+                                  ``next`` -> ``"document"`` (corpus only); ``repeat`` DROPPED
+  continuation_mode            -> ``ContinuationConfig.mode``
+  heldout_source               -> ``HeldoutConfig.source``
+  the whole-turn loss mask     -> ``ContinuationConfig.supervise = "both"``, ``window = "turn_prefix"`` (DECISIONS #15)
+  chat_layout ``prompt``       -> implied by ``SelfStudyData``; ``transcript`` DROPPED
+  min_response                 DROPPED
+  eval_every                   -> ``HeldoutConfig.every``; stopping / es_patience / es_min_delta -> ``StopConfig``
+  the held-out selection path chosen by data kind (fp32 training path vs bf16 eval bridge) -> ``HeldoutConfig.path``
+  teacher_topk, divergence, loss_kl -> ``LossConfig.terms["kl"]`` (``KLTerm``)
+  loss_attn_out, loss_attn_map, loss_hidden, loss_every -> ``LossConfig.terms["attn_out" | "attn_map" | "hidden"]``
+                                  (absent = off; ``layer_every`` per term; they need ``Capability.ATTENTION_PROBS``)
+  the per-example-mean reduction -> ``LossConfig.reduce``
+  doc_overlap                  -> ``CorpusData.doc_overlap`` (selfstudy / traces: DROPPED, it was a no-op there)
+  prefix_mix, pair_shuffle     -> ``CorpusData.prefix_mix / .pair_shuffle``
+  trace_target ``model``       -> implied by ``TraceData`` (receiver traces); ``gold`` -> ``SftControl.target`` only;
+                                  ``8b_filt`` DROPPED
+  trace_loss ``kl`` implied; ``ce`` DROPPED
+  the trace-row filters (looped / empty dropped, out of budget kept, trailing stop ids stripped on thinking-off
+  benches)                     -> ``globals.toml [traces]``
+  over-cap self-study prompts (Qwen raised, other families kept) DROPPED: one rule, skip + count (DECISIONS #35)
+  key_renorm                   DROPPED
+  teacher, adapter_skip, cw_eps, anchor_alpha, decoder_lora_rank, split_at_context, freeze_map   DROPPED (big->small)
+  max_train_docs, draw_len / distill_draw_len                     DROPPED
+  nu, center_ridge (stage-1 knobs inside DistillConfig) -> ``ReldepthRidgeConfig.nu / .center``
+GLM ``glm5_map`` index intercept "fit both, keep lower held-out NRMSE" -> ``ReldepthRidgeConfig.intercept = {index =
+  "auto"}``; the per-slot ``"none" | "fit" | "auto"`` is a general knob. Solve dtypes (hard-coded float32), lambda
+  scaling, layer ties and rounding -> ``globals.toml [fit]``.
+Recolor (``mapper.fit_heterofold*``): hard-coded radius 4, jitter 1e-6, solve float32 -> ``RecolorConfig``.
+``RWRidgeConfig`` gamma, clip_min, clip_max, min_gap, query_every, sinks -> ``RwridgeConfig``; query_block (memory
+  bound, exact) -> ``SpeedConfig.rw_query_block``. Layer-scoring probe lambda 1e-6 -> ``TopkRidgeConfig.score_lam``;
+  the scored slots (key + value R^2 averaged) -> ``score_slots``. k selection: lowest held-out NLL, then smaller k
+  (DECISIONS #36; the old cosine / mapping-time tie-breaks DROPPED).
+Controls: ``reason_sft --task`` (A+LoRA KL) -> ``LoraKLControl``; ``sft_small train`` -> ``SftControl`` (--mode,
+  --target, --kd, --kd-weight, --lr, --epochs, --eff-batch, --rank, --alpha, --dropout, --seed, --finished-only ->
+  ``finished_only``; the per-epoch checkpoint picked by val -> ``checkpoint_epoch``; the task-train items ->
+  ``n_train``). ``--fold`` (DevEval CV) DROPPED; target ``gold`` -> ``"gold"``; ``8b_s0`` (the task map's own
+  first-pass trace file) -> ``"traces"`` (DevEval / QMSum) or ``"eval_rows"`` (MATH-500 / BCB, whose 8b_s0 rows
+  were merged with the seed-0 out-of-budget retry); ``8b_think`` -> ``"eval_rows"`` (the receiver's eval-protocol rows
+  on the task splits, first pass + retry merged); ``8b_filt`` DROPPED; ``--teacher`` = the pair's receiver (not a
+  field). Eff batch "8 below 500 items, else 16" is written out per control. Control recipes are presets
+  (``configs/controls/*.toml``) referenced from a pair's ``[controls]`` (DECISIONS #26).
+Env knobs (never hashed): KVT_DISTILL_BATCH / KVT_GLM5_TRAIN_BATCH -> ``SpeedConfig.train_batch``;
+  KVT_DISTILL_EVAL_BATCH / KVT_GLM5_HELDOUT_BATCH -> ``heldout_batch``; KVT_TEACHER_MEMO_GB -> ``teacher_memo_gb``;
+  KVT_HELDOUT_SRC_CACHE_GB -> ``heldout_src_cache_gb``; KVT_PREFILL_CHUNK -> ``prefill_chunk`` (``"auto"`` =
+  ``ModelSpec.prefill_chunk``); KVT_GLM5_MOMENTS_EVERY -> ``moments_checkpoint_docs``; KVT_CALIB_HOST_GB /
+  KVT_JOB_MEM_GB -> ``calib_host_gb``; KVT_FP8_BWD_DTYPE -> ``ModelSpec.fp8_bwd_dtype`` (hashed into run_key via
+  ``ModelSpec.train_identity``); KVT_RECEIVER_GPUS / KVT_RECEIVER_GPU0_SHARE -> ``PairConfig.layout``;
+  KVT_GLM5_EFFORT -> ``ModelSpec.chat_options``;
+  KVT_STAGE1_MOMENTS, KVT_MAP_FP32, KVT_MAP_FUSED, KVT_RESUME, KVT_BASE_CACHE DROPPED (one path each);
+  ``EvalSpec.map_dtype`` replaces KVT_MAP_FP32.
+```

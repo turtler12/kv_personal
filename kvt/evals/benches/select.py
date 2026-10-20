@@ -59,31 +59,27 @@ def select(records: Iterable[Mapping[str, object]], *, dataset: str, split: str,
     return sorted(out, key=lambda s: s.selection_key)
 
 
-def _by_doc(samples: Sequence[Sample], group_key: str) -> dict[str, list[Sample]]:
+def _docs_in_order(samples: Sequence[Sample], group_key: str, namespace: str) -> dict[str, list[Sample]]:
+    """document -> its samples in selection-key order; documents in sha256(namespace NUL document) order."""
+    from kvt.evals.benches.core import salted_sha
+
     by_doc: dict[str, list[Sample]] = {}
     for s in samples:
         by_doc.setdefault(str(s.metadata[group_key]), []).append(s)
-    return by_doc
-
-
-def _doc_order(namespace: str, doc: str) -> str:
-    return hashlib.sha256(f"{namespace}\0{doc}".encode()).hexdigest()
+    return {d: sorted(by_doc[d], key=lambda s: s.selection_key)
+            for d in sorted(by_doc, key=lambda d: salted_sha(namespace, d))}
 
 
 def whole_documents(samples: Sequence[Sample], *, group_key: str, namespace: str) -> list[Sample]:
     """Documents in hash order, each document's questions in selection-key order (old ``_whole_documents``)."""
-    by_doc = _by_doc(samples, group_key)
-    return [s for d in sorted(by_doc, key=lambda d: _doc_order(namespace, d))
-            for s in sorted(by_doc[d], key=lambda s: s.selection_key)]
+    return [s for qs in _docs_in_order(samples, group_key, namespace).values() for s in qs]
 
 
 def sampled_documents(samples: Sequence[Sample], *, group_key: str, namespace: str, n_docs: int,
                       questions_per_doc: int) -> list[Sample]:
     """The first ``n_docs`` documents (hash order) with >= ``questions_per_doc`` questions, the first
     ``questions_per_doc`` questions of each (old ``_sampled_documents``)."""
-    by_doc = _by_doc(samples, group_key)
-    docs = [d for d in sorted(by_doc, key=lambda d: _doc_order(namespace, d))
-            if len(by_doc[d]) >= questions_per_doc][:n_docs]
+    docs = [qs for qs in _docs_in_order(samples, group_key, namespace).values() if len(qs) >= questions_per_doc]
     if len(docs) < n_docs:
         raise ValueError(f"only {len(docs)} documents have >= {questions_per_doc} questions; need {n_docs}")
-    return [s for d in docs for s in sorted(by_doc[d], key=lambda s: s.selection_key)[:questions_per_doc]]
+    return [s for qs in docs[:n_docs] for s in qs[:questions_per_doc]]

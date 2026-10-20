@@ -1,85 +1,36 @@
-# KVLingo generic recipe "G2n8-sup1k" (legacy rc-8660e1807241 =
-# scratchpads/cleanup/legacy_rc/1017_receiver_sup1k.json): relative-depth ridge base + rank-16 KL adapter trained on the
-# receiver's own answers to the generic-selfstudy-v1 prompts (stored answer set, cap >= 1024).
-# Value sources: "rc" = the legacy run config named above (field path in its JSON); "rc-default" = a field absent
-# from that JSON, i.e. at its old kvt/runconfig.py dataclass default (hashed only when set, _HASH_IF_SET); "old-code" =
-# a knob that was hard-coded or a DistillConfig default in the old code (file:line in ~/kvt_ref/kvt); "new" = a field
-# with no legacy counterpart (its value reproduces the old behaviour). Every value is written out; nothing is derived.
-# Dropped legacy fields (inert in this recipe): base.draw_len 0, extra_pool "", reseed 0, chat_wrap / dedupe false;
-# learned.draw_len 0, max_train_docs null, doc_overlap "allow" (never read by the selfstudy path, design.md §2.6);
-# k_candidates [1, 2, 4] (unused by ridge_distill).
-seed = 0                        # rc seed
+# KVLingo generic recipe "G2n8-sup1k" (legacy rc-8660e1807241, legacy_rc/1017_receiver_sup1k.json): relative-depth
+# ridge base + rank-16 KL adapter on the receiver's own answers to the generic-selfstudy-v1 prompts.
+extends = ["_generic-docs", "_selfstudy"]
 [stage1]
-kind = "reldepth_ridge"         # rc method = "ridge_distill"
-nu = 8                          # rc kv_nu
-lam = 0.01                      # rc ridge_lambda
-center = false                  # rc kv_center_ridge
-intercept = { "*" = "none" }    # new: no intercept (old fit_relative_depth_base: uncentered, no bias)
-solve_dtype = "float32"         # old-code hard-coded reldepth solve dtype (distill.py:494)
-[stage1.docs]
-source = "pool"                 # rc base.corpus = "domain:generic-mix"
-name = "generic-mix-v1"
-families = {}                   # new: no family quotas = key order over the whole pool (generic-mix-v1 recipe)
-n_train = 200                   # rc base.n_train
-n_select = 32                   # rc base.n_select
-context_len = 32768             # rc base.context_len (Qwen; GLM / Mistral pairs override, see configs/pairs)
-stride = 16                     # rc base.stride
-select_stride = 1               # old-code held-out NRMSE pass at stride 1 (learn.py:278)
-scan_limit = 160000             # rc base.scan_limit
-token_cap = 0                   # rc-default base.token_cap 0 (pool docs are truncated, not capped)
+kind = "reldepth_ridge"
+nu = 8
+lam = 0.01
+center = false                  # the paper's uncentered no-bias map
+intercept = { "*" = "none" }
 [stage2]
-kind = "kl_distill"             # rc learned_kind = "DistillStage"
-[stage2.data]
-kind = "selfstudy"              # rc learned.data = "reasoning:generic-selfstudy"
-prompts = "generic-selfstudy-v1"
-mapped = "context+instruction"  # new (DECISIONS #19): the source maps context + instruction (legacy)
-n_train = 1280                  # rc learned.n_train
-n_heldout = 100                 # rc learned.n_heldout
-prompt_cap = 8192               # old-code cap = context_len - continuation (reasoning_corpus.py:650); over-cap: skip (#35)
-context_len = 9216              # rc learned.context_len
-answers_cap = 1024              # the answer set's generation cap (tail + turn): old policy answers cap1024 (1017 rc
-                                # learned.continuation = cont_len 1024; DECISIONS #5: canonical sup1k cap)
-# old policy answer sampling per thinking group (gen_policy_answers / kvt.distill.mixed_thinking_requests):
-# Qwen3 SAMPLING (thinking) / SAMPLING_NOTHINK; a receiver without a toggle samples every row with its one flag's entry
-answers_sampling = { think = { temperature = 0.6, top_p = 0.95, top_k = 20 }, nothink = { temperature = 0.7, top_p = 0.8, top_k = 20 } }
-[stage2.cont]
-source = "stored"               # rc learned.continuation_source = "policy" (the receiver's stored answer set)
-mode = "natural"                # rc learned.continuation_mode
-length = 1024                   # rc learned.continuation (assistant-open tail included)
-supervise = "both"              # new (DECISIONS #15): the whole turn = the legacy mask of every old recipe
-window = "turn_prefix"          # new: the first `length` tokens of the turn (legacy)
-supervise_question = false      # new: legacy everywhere (#39: traces supervise the trace rows only)
-on_unclosed = "drop"            # new: read only under supervise = "answer" (DECISIONS #27 rule)
+kind = "kl_distill"
 [stage2.adapter]
-kind = "lowrank"                # rc-default adapter "linear"
-rank = 16                       # rc learned.rank
-init_std = 0.02                 # rc learned.init_std
-alpha = "none"                  # old-code DistillConfig.distill_alpha default None (distill.py:60)
-train_means = false             # rc learned.train_means
+kind = "lowrank"
+rank = 16
+init_std = 0.02
+alpha = "none"                  # old DistillConfig.distill_alpha
+train_means = false
 [stage2.loss]
-reduce = "example_mean"         # old-code per-example mean over rows, then mean over examples (distill.py:1796,1804)
-[stage2.loss.terms.kl]          # loss_attn_out / loss_attn_map / loss_hidden were 0.0: those terms are absent (off)
+reduce = "example_mean"         # old distill.py:1796,1804
+[stage2.loss.terms.kl]          # the per-layer terms were weight 0: absent (off)
 kind = "kl"
-weight = 1.0                    # rc learned.loss_kl
-divergence = "forward"          # old-code DistillConfig.divergence default (distill.py:180)
-teacher_topk = "none"           # rc learned.teacher_topk null
+weight = 1.0
+divergence = "forward"
+teacher_topk = "none"
 [stage2.optim]
-steps = 640                     # rc learned.steps (a cap: early stop lands at 80-400)
-eff_batch = 8                   # rc learned.eff_batch
-lr = 0.0003                     # rc learned.lr
-schedule = "constant"           # rc learned.lr_schedule
-warmup_steps = 32               # old-code max(1, int(warmup_frac 0.05 * steps 640)) (distill.py:539)
-weight_decay = 0.0              # rc learned.weight_decay
-grad_clip = 1.0                 # rc learned.grad_clip
-betas = [0.9, 0.999]            # old-code AdamW betas (distill.py:1661)
-eps = 1e-08                     # old-code AdamW eps (distill.py:1661)
+steps = 640                     # a cap: early stop lands at 80-400
+eff_batch = 8
+lr = 0.0003
+schedule = "constant"
+warmup_steps = 32               # old max(1, int(0.05 * 640))
+weight_decay = 0.0
+grad_clip = 1.0
 [stage2.heldout]
-every = 5                       # rc learned.eval_every
-at_step0 = true                 # old-code: the stage-1 map (step 0) is a candidate (distill.py:1757)
-metric = "forward_kl"           # old-code: held-out forward KL whatever the divergence
-source = "same"                 # old-code DistillConfig.heldout_source default (distill.py:179)
-path = "train_fp32"             # old-code: generic KVLingo selects on its fp32 training objective (distill.py:1697)
-[stage2.stop]
-kind = "early_stop"             # rc learned.stopping
-patience = 4                    # rc learned.es_patience
-min_delta = 0.0                 # rc-default es_min_delta 0.0
+every = 5
+source = "same"
+path = "train_fp32"             # generic KVLingo selects on its fp32 training objective (old distill.py:1697)

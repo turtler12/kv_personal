@@ -50,10 +50,10 @@ def local_spec(path: Path, *, name: str, geometry: dict[str, int], chat: str = "
                remap: dict[str, str] | None = None, skip: tuple[str, ...] = ()) -> ModelSpec:
     """A ModelSpec for a LOCAL checkpoint directory (revision unchecked)."""
     rev = "0" * 40
-    return ModelSpec(name=name, hf_id=str(path), revision=rev, adapter="gqa", tokenizer_id=str(path),
-                     tokenizer_revision=rev, chat=chat, chat_options={}, thinking=thinking, seq_prefix=seq_prefix,
-                     weights=weights, fp8_bwd_dtype=None, rope={"k": rope, "v": "none"}, geometry=geometry,
-                     context_max=256, hf_cache="disk", gpus=1, prefill_chunk=None, skip_modules=skip,
+    return ModelSpec(name=name, hf_id=str(path), revision=rev, adapter="gqa", adapter_options={},
+                     tokenizer_id=str(path), tokenizer_revision=rev, chat=chat, chat_options={}, thinking=thinking,
+                     seq_prefix=seq_prefix, weights=weights, fp8_bwd_dtype=None, rope={"k": rope, "v": "none"},
+                     geometry=geometry, context_max=256, hf_cache="disk", gpus=1, prefill_chunk=None, skip_modules=skip,
                      weight_key_remap=remap or {})
 
 

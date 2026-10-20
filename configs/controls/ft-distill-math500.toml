@@ -1,9 +1,0 @@
-# math_fkd_lr5e-06_s0-ep3: 8b_s0 + seed-0 retry = the math500 protocol (4,096 + 16,384) on the task splits; 1,266 finished (14 looped, 0 out of budget after the retry, so finished_only changes nothing): eff batch 16
-extends = "_ft-distill"
-task = "math500"
-prompts_eval = "math500"
-target = "eval_rows"
-target_eval = "math500"
-n_train = 1280
-checkpoint_epoch = 3
-eff_batch = 16

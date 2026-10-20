@@ -4,7 +4,7 @@ and a Stage2Context."""
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -12,15 +12,22 @@ import pytest
 import torch
 
 from kvt.config.schema import (
-    AdapterConfig,
+    AttnMapTerm,
+    AttnOutTerm,
     ContinuationConfig,
+    EarlyStop,
+    FixedBest,
+    FullAdapter,
+    HeldoutConfig,
+    HiddenTerm,
     KLDistillConfig,
+    KLTerm,
     LossConfig,
+    LowRankAdapter,
+    MlpAdapter,
     OptimConfig,
-    Sampling,
     SelfStudyData,
     SpeedConfig,
-    StopConfig,
     TraceData,
 )
 from kvt.data.base import Example
@@ -31,6 +38,8 @@ from kvt.store.checkpoint import Checkpoint
 from kvt.train.base import Stage2Data
 from kvt.train.teacher import TeacherCache
 from tests.fakes.fake_adapter import FakeAdapter, FakeMlaAdapter, fake_pair
+
+LAYER_TERMS = {"attn_out": AttnOutTerm, "attn_map": AttnMapTerm, "hidden": HiddenTerm}
 
 
 @pytest.fixture(autouse=True)
@@ -81,39 +90,60 @@ def toy_examples(n: int, *, seed: int, vocab: int = 61, prefix: tuple[int, int] 
     return tuple(out)
 
 
-@dataclass(frozen=True)
-class RowsExample(Example):
-    """An Example with explicit supervised rows (the requested ``loss_rows`` field, ifc_D-stage2 #1)."""
+def with_rows(ex: Example, r0: int, r1: int | None = None) -> Example:
+    """``ex`` supervising continuation rows [r0, r1) only (r1 None = to the end)."""
+    r1 = len(ex.cont) if r1 is None else r1
+    return replace(ex, loss_rows=tuple(r0 <= j < r1 for j in range(len(ex.cont))))
 
-    loss_rows: tuple[int, int] | None = None
+
+def loss_cfg(*, kl: float = 1.0, divergence: str = "forward", teacher_topk: int | None = None, attn_out: float = 0.0,
+             attn_map: float = 0.0, hidden: float = 0.0, layer_every: int = 1, reduce: str = "example_mean") -> LossConfig:
+    """A LossConfig from the old flat weights (a weight of 0 = the term is absent)."""
+    terms: dict[str, object] = {}
+    if kl > 0:
+        terms["kl"] = KLTerm(weight=kl, divergence=divergence, teacher_topk=teacher_topk)
+    for kind, w in (("attn_out", attn_out), ("attn_map", attn_map), ("hidden", hidden)):
+        if w > 0:
+            terms[kind] = LAYER_TERMS[kind](weight=w, layer_every=layer_every)
+    return LossConfig(terms=terms, reduce=reduce)
 
 
-def loss_cfg(**kw: object) -> LossConfig:
-    base = dict(kl=1.0, divergence="forward", teacher_topk=None, attn_out=0.0, attn_map=0.0, hidden=0.0, layer_every=1)
-    return LossConfig(**{**base, **kw})
+def adapter_cfg(kind: str = "lowrank"):  # noqa: ANN201
+    return {"lowrank": LowRankAdapter(rank=2, init_std=0.05, alpha=None, train_means=False),
+            "mlp": MlpAdapter(hidden=3, activation="gelu_erf", init_std=0.05, train_means=False),
+            "full": FullAdapter(train_means=False)}[kind]
+
+
+def optim_cfg(*, steps: int, eff_batch: int, lr: float, schedule: str, warmup_frac: float = 0.25,
+              weight_decay: float = 0.0, grad_clip: float = 1.0) -> OptimConfig:
+    """OptimConfig with the old warmup rule written out (max(1, int(warmup_frac * steps)))."""
+    return OptimConfig(steps=steps, eff_batch=eff_batch, lr=lr, schedule=schedule,
+                       warmup_steps=max(1, int(warmup_frac * steps)), weight_decay=weight_decay, grad_clip=grad_clip)
+
+
+def stop_cfg(rule: str, patience: int = 2):  # noqa: ANN201
+    return EarlyStop(patience=patience, min_delta=0.0) if rule == "early_stop" else FixedBest()
 
 
 def distill_cfg(*, steps: int = 6, eff_batch: int = 3, rule: str = "fixed_best", eval_every: int = 2,
                 patience: int = 2, lr: float = 2e-2, adapter: str = "lowrank", traces: bool = False,
                 cont_source: str = "stored", heldout_source: str = "same", length: int = 12,
                 **loss: object) -> KLDistillConfig:
-    s = Sampling(temperature=0.6, top_p=0.95, top_k=20)
     if traces:
         data = TraceData(task="toy", traces_eval="toy_traces", n_train=6, n_heldout=3, context_len=64,
                          trace_tokens=length)
     else:
-        data = SelfStudyData(prompts="toy", n_train=6, n_heldout=3, context_len=64, answers_cap=length,
-                             answers_sampling={"think": s, "nothink": s})
-    ad = {"lowrank": dict(kind="lowrank", rank=2, hidden=0, activation="none", alpha=None),
-          "mlp": dict(kind="mlp", rank=0, hidden=3, activation="gelu_erf", alpha=None),
-          "full": dict(kind="full", rank=0, hidden=0, activation="none", alpha=None)}[adapter]
+        data = SelfStudyData(prompts="toy", mapped="context+instruction", n_train=6, n_heldout=3,
+                             prompt_cap=64 - length, context_len=64, answers_cap=length)
     return KLDistillConfig(
-        data=data, cont=ContinuationConfig(source=cont_source, heldout_source=heldout_source, mode="natural",
-                                           length=length),
-        adapter=AdapterConfig(**ad, init_std=0.05, train_means=False), loss=loss_cfg(**loss),
-        optim=OptimConfig(steps=steps, eff_batch=eff_batch, lr=lr, schedule="cosine" if rule == "fixed_best"
-                          else "constant", warmup_frac=0.25, weight_decay=0.0, grad_clip=1.0),
-        stop=StopConfig(rule=rule, eval_every=eval_every, patience=patience, min_delta=0.0))
+        data=data, cont=ContinuationConfig(source=cont_source, mode="natural", length=length, supervise="both",
+                                           window="turn_prefix", supervise_question=False, on_unclosed="drop"),
+        adapter=adapter_cfg(adapter), loss=loss_cfg(**loss),  # type: ignore[arg-type]
+        optim=optim_cfg(steps=steps, eff_batch=eff_batch, lr=lr,
+                        schedule="cosine" if rule == "fixed_best" else "constant"),
+        heldout=HeldoutConfig(every=eval_every, source=heldout_source,
+                              path="eval_dtype" if traces else "train_fp32"),
+        stop=stop_cfg(rule, patience))
 
 
 @dataclass

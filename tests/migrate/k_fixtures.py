@@ -47,3 +47,14 @@ def old_gqa_out(name: str, dt: str, layer: int, slot: str) -> torch.Tensor:
 def glm_source_slots(dtype: torch.dtype = torch.float32) -> dict[str, list[torch.Tensor]]:
     t = tensors()
     return {s: [t[f"glm.in.{s}.{i}"][None].to(dtype) for i in range(3)] for s in ("rope_k", "latent")}
+
+
+def prompt_set(rows: list[dict] | None = None):  # noqa: ANN201 - kvt.data.base.PromptSet
+    """The fixture's prompt rows as ``kvt.data.prompts.assemble`` builds them (template ``{context}\\n\\n{instruction}``:
+    the joiner ends the mapped piece; the old builder joined ``context + "\\n\\n" + instruction`` the same way)."""
+    from kvt.data.base import PromptRow, PromptSet
+    from kvt.data.prompts import prompt_sha
+
+    prs = tuple(PromptRow(**{**r, "context": r["context"] + ("\n\n" if r["instruction"] else "")})
+                for r in (rows or expect()["policy"]["rows"]))
+    return PromptSet(name="generic-selfstudy-v1", sha=prompt_sha(prs), rows=prs)

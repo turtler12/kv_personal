@@ -19,6 +19,7 @@ rows under another (its header pins ``harness_lock``), and a plotted group with 
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import subprocess
@@ -30,8 +31,8 @@ from kvt import paths
 from kvt.scoring.base import score_file_name, scorer_info
 from kvt.scoring.harness import scripts
 
-__all__ = ["HARNESSES", "Harness", "HarnessMismatch", "WORKERS_DIR", "default_env", "deveval_extra", "env_hash",
-           "ensure", "lock", "python_of", "venv_python_version"]
+__all__ = ["HARNESSES", "Harness", "HarnessMismatch", "WORKERS_DIR", "check_pinned", "default_env", "deveval_extra",
+           "env_hash", "ensure", "lock", "python_of", "venv_python_version"]
 
 WORKERS_DIR = Path(__file__).resolve().parent.parent / "workers"
 BCB_ENV_PIN = "bcb-env"          # data pin: the frozen BCB helper freeze + the plotted keys (old /root/rs/bcb_env)
@@ -116,6 +117,16 @@ def env_hash(python: Path, runner: Path, extra: Sequence[str] = ()) -> str:
     runner_sha = hashlib.sha256(Path(runner).read_bytes()).hexdigest()
     text = "\n".join(dists) + "\n" + runner_sha + ("\n" + "\n".join(extra) if extra else "")
     return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
+def check_pinned(worker: Path, name: str, value: object) -> None:
+    """Refuse a ``[scorers.<name>]`` setting that differs from the constant ``name`` of the byte-pinned ``worker``
+    (the worker is inside the harness lock, so its value is fixed; globals states it so it is visible)."""
+    tree = ast.parse(Path(worker).read_text())
+    pinned = [ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+              and any(isinstance(t, ast.Name) and t.id == name for t in n.targets)]
+    if pinned != [value]:
+        raise HarnessMismatch(f"{Path(worker).name}: {name} is pinned to {pinned}, globals says {value!r}")
 
 
 def lock(scorer: str, env: Path) -> str:

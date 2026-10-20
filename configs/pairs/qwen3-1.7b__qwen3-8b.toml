@@ -1,226 +1,57 @@
-# Qwen3-1.7B -> Qwen3-8B (Qwen3 ladder, 1017). Generic map = the canonical sup1k recipe (rc-8660e1807241) unchanged;
-# the pair only fixes the models (same tokenizer; stage-1 docs at 32768 Qwen3 tokens).
-# The migrated 8B sup1k map (G2n8sup1k) was trained on 8B answers sampled at cap 4096 and truncated to 1024 (its
-# answer set is migrated with cap 4096 and that note), so its recipe names that set: answers_cap = 4096 (DECISIONS #5;
-# the other receivers sampled at cap 1024 = the preset). Otherwise the canonical recipe.
-# Evals (DECISIONS #8): what the 1013_p1 plot of record ran = full18 + DevEval / BCB with thinking, every item (old
-# --examples 500; ZebraLogic 200). Controls (DECISIONS #2 / #26): the A+LoRA and A+FT arms of the 1013 / 1015 plots;
-# this is the only pair that runs controls by default.
+# Qwen3-1.7B -> Qwen3-8B (Qwen3 ladder, 1017). Generic map = the canonical sup1k recipe except that the migrated 8B
+# answer set was sampled at cap 4096 and truncated to 1024, so the recipe names that set (answers_cap = 4096,
+# DECISIONS #5). Evals (DECISIONS #8): the 1013_p1 plot of record = full18 + DevEval / BCB with thinking, every item.
+# Task maps and controls (DECISIONS #2 / #26): the 1013 / 1015 plots, each on its own bench (own_task). The only pair
+# that runs controls by default; the plot also shows the Qwen3-4B native (old --extra-native 4B).
 source = "qwen3-1.7b"
 receiver = "qwen3-8b"
-stage1_context_len = {}
-map_override = {}
-# What runs on the selected evals (DECISIONS #25; map / control arms on the evals their entry's scope allows).
 arms = ["native:source", "map:sup1k", "map:task_*", "control:*", "native:qwen3-4b", "native:receiver", "qonly:receiver"]
-[layout]
-# One H200 holds source + receiver + map for this pair (old 1017 / 1018 runs: one job per GPU, no device_map).
-fit = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
-eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
 
 [backends]
 answers = "hf"
 natives = { "qwen3-1.7b" = "hf", "qwen3-8b" = "hf", "qwen3-4b" = "hf" }
-parity_n = 0
 
 [maps.sup1k]
 preset = "kvlingo"
 evals = "selection"
 override = { "stage2.data.answers_cap" = 4096 }
-[maps.task_zebralogic]
-preset = "kvlingo-task-zebralogic"
+[maps."task_{task}"]
+preset = "kvlingo-task"
+tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum", "math500", "bcb"]
 evals = "own_task"
-[maps.task_quality]
-preset = "kvlingo-task-quality"
-evals = "own_task"
-[maps.task_contractnli]
-preset = "kvlingo-task-contractnli"
-evals = "own_task"
-[maps.task_bamboo]
-preset = "kvlingo-task-bamboo"
-evals = "own_task"
-[maps.task_longhealth]
-preset = "kvlingo-task-longhealth"
-evals = "own_task"
-[maps.task_longbench2]
-preset = "kvlingo-task-longbench2"
-evals = "own_task"
-[maps.task_deveval]
-preset = "kvlingo-task-deveval"
-evals = "own_task"
-[maps.task_qmsum]
-preset = "kvlingo-task-qmsum"
-evals = "own_task"
-[maps.task_math500]
-preset = "kvlingo-task-math500"
-evals = "own_task"
-[maps.task_bcb]
-preset = "kvlingo-task-bcb"
-evals = "own_task"
-# The plotted MATH-500 / BCB task maps are the 1015 trace-tokens-1024 refits (rc-cdb7968ee8e1 / rc-3301dd41ada8;
-# sweeps/1015_task_{math500,bcb}_t1024.json): one knob vs the 4096 presets, trace_tokens 4096 -> 1024 plus the coupled
-# continuation, on the same 4096-budget first-pass traces (reports/1015_finetune_vs_transfer.md, amendment).
-[maps.task_math500_t1024]
-preset = "kvlingo-task-math500"
+# The plotted MATH-500 / BCB task maps are the 1015 trace-tokens-1024 refits (rc-cdb7968ee8e1 / rc-3301dd41ada8): one
+# knob vs the 4096 recipes (+ the coupled continuation), on the same 4096-budget traces (DECISIONS #41).
+[maps."task_{task}_t1024"]
+preset = "kvlingo-task"
+tasks = ["math500", "bcb"]
 evals = "own_task"
 override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
-[maps.task_bcb_t1024]
-preset = "kvlingo-task-bcb"
+[maps."ridge_task_{task}"]
+preset = "ridge-task"
+tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum"]
 evals = "own_task"
-override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
-[maps.ridge_task_zebralogic]
-preset = "ridge-task-zebralogic"
-evals = "own_task"
-[maps.ridge_task_quality]
-preset = "ridge-task-quality"
-evals = "own_task"
-[maps.ridge_task_contractnli]
-preset = "ridge-task-contractnli"
-evals = "own_task"
-[maps.ridge_task_bamboo]
-preset = "ridge-task-bamboo"
-evals = "own_task"
-[maps.ridge_task_longhealth]
-preset = "ridge-task-longhealth"
-evals = "own_task"
-[maps.ridge_task_longbench2]
-preset = "ridge-task-longbench2"
-evals = "own_task"
-[maps.ridge_task_deveval]
-preset = "ridge-task-deveval"
-evals = "own_task"
-[maps.ridge_task_qmsum]
-preset = "ridge-task-qmsum"
-evals = "own_task"
-[maps.heterofold_task_zebralogic]
-preset = "heterofold-task-zebralogic"
-evals = "own_task"
-[maps.heterofold_task_quality]
-preset = "heterofold-task-quality"
-evals = "own_task"
-[maps.heterofold_task_contractnli]
-preset = "heterofold-task-contractnli"
-evals = "own_task"
-[maps.heterofold_task_bamboo]
-preset = "heterofold-task-bamboo"
-evals = "own_task"
-[maps.heterofold_task_longhealth]
-preset = "heterofold-task-longhealth"
-evals = "own_task"
-[maps.heterofold_task_longbench2]
-preset = "heterofold-task-longbench2"
-evals = "own_task"
-[maps.heterofold_task_deveval]
-preset = "heterofold-task-deveval"
-evals = "own_task"
-[maps.heterofold_task_qmsum]
-preset = "heterofold-task-qmsum"
+[maps."heterofold_task_{task}"]
+preset = "heterofold-task"
+tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum"]
 evals = "own_task"
 
-# Controls (DECISIONS #2 / #26): presets in configs/controls (the A+LoRA rank 3 / 32 recipe with each bench's KVLingo
-# task-map data / optim / stop; A+FT distill-8B and gold, 1015), each evaluated on its own bench only (own_task:
-# the bench's evals with the control's thinking flag, as the 1013 / 1015 plots drew them). The only pair that runs
-# controls by default.
-[controls.lora_r3_task_zebralogic]
-preset = "lora-r3-task-zebralogic"
+[controls."lora_r3_task_{task}"]
+preset = "lora-r3"
+tasks = ["zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval"]
 evals = "own_task"
-[controls.lora_r3_task_quality]
-preset = "lora-r3-task-quality"
+[controls."lora_r32_task_{task}"]
+preset = "lora-r32"
+tasks = ["zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval"]
 evals = "own_task"
-[controls.lora_r3_task_contractnli]
-preset = "lora-r3-task-contractnli"
+[controls."ft_distill_{task}"]
+preset = "ft-distill"
+tasks = ["deveval", "qmsum", "math500", "bcb", "zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2"]
 evals = "own_task"
-[controls.lora_r3_task_longhealth]
-preset = "lora-r3-task-longhealth"
-evals = "own_task"
-[controls.lora_r3_task_bamboo]
-preset = "lora-r3-task-bamboo"
-evals = "own_task"
-[controls.lora_r3_task_longbench2]
-preset = "lora-r3-task-longbench2"
-evals = "own_task"
-[controls.lora_r3_task_qmsum]
-preset = "lora-r3-task-qmsum"
-evals = "own_task"
-[controls.lora_r3_task_deveval]
-preset = "lora-r3-task-deveval"
-evals = "own_task"
-[controls.lora_r32_task_zebralogic]
-preset = "lora-r32-task-zebralogic"
-evals = "own_task"
-[controls.lora_r32_task_quality]
-preset = "lora-r32-task-quality"
-evals = "own_task"
-[controls.lora_r32_task_contractnli]
-preset = "lora-r32-task-contractnli"
-evals = "own_task"
-[controls.lora_r32_task_longhealth]
-preset = "lora-r32-task-longhealth"
-evals = "own_task"
-[controls.lora_r32_task_bamboo]
-preset = "lora-r32-task-bamboo"
-evals = "own_task"
-[controls.lora_r32_task_longbench2]
-preset = "lora-r32-task-longbench2"
-evals = "own_task"
-[controls.lora_r32_task_qmsum]
-preset = "lora-r32-task-qmsum"
-evals = "own_task"
-[controls.lora_r32_task_deveval]
-preset = "lora-r32-task-deveval"
-evals = "own_task"
-[controls.ft_distill_deveval]
-preset = "ft-distill-deveval"
-evals = "own_task"
-[controls.ft_distill_qmsum]
-preset = "ft-distill-qmsum"
-evals = "own_task"
-[controls.ft_distill_math500]
-preset = "ft-distill-math500"
-evals = "own_task"
-[controls.ft_distill_bcb]
-preset = "ft-distill-bcb"
-evals = "own_task"
-[controls.ft_distill_zebralogic]
-preset = "ft-distill-zebralogic"
-evals = "own_task"
-[controls.ft_distill_quality]
-preset = "ft-distill-quality"
-evals = "own_task"
-[controls.ft_distill_contractnli]
-preset = "ft-distill-contractnli"
-evals = "own_task"
-[controls.ft_distill_longhealth]
-preset = "ft-distill-longhealth"
-evals = "own_task"
-[controls.ft_distill_bamboo]
-preset = "ft-distill-bamboo"
-evals = "own_task"
-[controls.ft_distill_longbench2]
-preset = "ft-distill-longbench2"
-evals = "own_task"
-[controls.ft_gold_deveval]
-preset = "ft-gold-deveval"
-evals = "own_task"
-[controls.ft_gold_qmsum]
-preset = "ft-gold-qmsum"
-evals = "own_task"
-[controls.ft_gold_math500]
-preset = "ft-gold-math500"
-evals = "own_task"
-[controls.ft_gold_bcb]
-preset = "ft-gold-bcb"
+[controls."ft_gold_{task}"]
+preset = "ft-gold"
+tasks = ["deveval", "qmsum", "math500", "bcb"]
 evals = "own_task"
 
-# The 1013_p1 8B plot also shows the Qwen3-4B native (old --extra-native 4B).
 [evals]
 suite = "full18"
 add = ["deveval_think", "bcb_think"]
-drop = []
-substitute = {}
-n = {}
-n_all = "none"
-
-[plot]
-source = "Qwen3-1.7B"
-receiver = "Qwen3-8B"
-models = { "qwen3-4b" = "Qwen3-4B" }

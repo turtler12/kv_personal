@@ -6,29 +6,25 @@
 extends = "_defaults"
 
 [defaults]
-# sampler = old reason.py top-k / top-p inverse-CDF sampler (one fp64 uniform per token); loop = old
-# reason.is_looping (period 4..256, >= 3 repeats, checked every 256 tokens), stop_loops = True.
-sampler = "continuous-v1"
-loop = { min_period = 4, max_period = 256, repeats = 3, check_every = 256, stop = true }
-
-[deveval_think]
-bench = "deveval"
+sampling = "think"
 mode = "generate"
 format = "chat"
 split = "ctx"
 thinking = true
 budget_first = 4096
-budget_retry = 8192
-sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
-n = 500
-scorer = "deveval"
+order = "bench"
 score_after_think = true
 group = "gen-on"
-label = "DevEval (code)"
 chance = "none"
 task_splits = true
-order = "bench"
 data = ["eval-raw"]
+
+[deveval_think]
+bench = "deveval"
+budget_retry = 8192
+n = 500
+scorer = "deveval"
+label = "DevEval (code)"
 [deveval_think.prompt]
 context = "{code_above}"
 question = "Please complete the {name} function based on the code above.\n\n{completion}"
@@ -36,22 +32,10 @@ chat_instruction = ""
 
 [qmsum_think]
 bench = "qmsum"
-mode = "generate"
-format = "chat"
-split = "ctx"
-thinking = true
-budget_first = 4096
 budget_retry = 8192
-sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
 n = 274
 scorer = "qmsum_judge"
-score_after_think = true
-group = "gen-on"
 label = "QMSum (summarization)"
-chance = "none"
-task_splits = true
-order = "bench"
-data = ["eval-raw"]
 [qmsum_think.prompt]
 context = "{transcript}"
 question = "Answer the following query about the meeting above in about 80 words.\nQuery: {query}"
@@ -59,22 +43,10 @@ chat_instruction = ""
 
 [math500_think]
 bench = "math500"
-mode = "generate"
-format = "chat"
-split = "ctx"
-thinking = true
-budget_first = 4096
 budget_retry = 16384
-sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
 n = 500
 scorer = "math500"
-score_after_think = true
-group = "gen-on"
 label = "MATH-500 (math)"
-chance = "none"
-task_splits = true
-order = "bench"
-data = ["eval-raw"]
 [math500_think.prompt]
 context = "{problem}"
 question = 'Solve the problem above. Put your final answer within \boxed{{}}.'
@@ -82,22 +54,10 @@ chat_instruction = ""
 
 [bcb_think]
 bench = "bcb"
-mode = "generate"
-format = "chat"
-split = "ctx"
-thinking = true
-budget_first = 4096
 budget_retry = 8192
-sampling = { temperature = 0.6, top_p = 0.95, top_k = 20 }
 n = 500
 scorer = "bcb"
-score_after_think = true
-group = "gen-on"
 label = "BigCodeBench (code)"
-chance = "none"
-task_splits = true
-order = "bench"
-data = ["eval-raw"]
 [bcb_think.prompt]
 context = "```python\n{complete_prompt}\n```"
 question = "Please provide a self-contained Python script that solves the problem above in a markdown code block."

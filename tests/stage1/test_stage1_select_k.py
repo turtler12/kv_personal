@@ -1,5 +1,6 @@
-"""The canonical k rule: ordering (NLL, then cosine, then time, then k), the boundary protocol on an identity map
-(== the native next-token NLL, cosine 1), per-(k, doc) resume, invalid candidates."""
+"""The k rule: lowest mean held-out boundary NLL, then smaller k; the boundary protocol on an identity map (== the
+native next-token NLL); one prefill per model per held-out doc for every candidate (NRMSE and NLL together);
+per-doc resume; invalid candidates."""
 
 from __future__ import annotations
 
@@ -17,19 +18,17 @@ from kvt.methods.select_k import CandidateScore, decide, select
 from tests.fakes.fake_adapter import FakeAdapter, FakeConfig
 
 
-def cs(k: int, nll: float, cos: float, ms: float, valid: bool = True) -> CandidateScore:
-    return CandidateScore(k=k, digest=str(k), valid=valid, invalid_reason=None if valid else "x",
-                          mean_nll=nll if valid else None, mean_cosine=cos if valid else None, mean_ms=ms)
+def cs(k: int, nll: float, valid: bool = True) -> CandidateScore:
+    return CandidateScore(k=k, digest=str(k), invalid_reason=None if valid else "x", mean_nll=nll if valid else None,
+                          nrmse={})
 
 
 def test_decision_order() -> None:
-    assert decide([cs(1, 2.0, 0.5, 1.0), cs(2, 1.0, 0.1, 9.0), cs(4, 1.5, 0.9, 0.1)]) == 2          # NLL first
-    assert decide([cs(1, 1.0, 0.5, 1.0), cs(2, 1.0, 0.7, 9.0), cs(4, 1.0, 0.6, 0.1)]) == 2          # then cosine
-    assert decide([cs(1, 1.0, 0.5, 3.0), cs(2, 1.0, 0.5, 2.0), cs(4, 1.0, 0.5, 2.5)]) == 2          # then time
-    assert decide([cs(4, 1.0, 0.5, 2.0), cs(2, 1.0, 0.5, 2.0), cs(1, 1.0, 0.5, 2.0)]) == 1          # then smaller k
-    assert decide([cs(1, 0.1, 0.5, 2.0, valid=False), cs(2, 9.0, 0.5, 2.0)]) == 2                   # invalid skipped
+    assert decide([cs(1, 2.0), cs(2, 1.0), cs(4, 1.5)]) == 2          # lowest NLL
+    assert decide([cs(4, 1.0), cs(2, 1.0), cs(1, 1.0)]) == 1          # ties -> smaller k
+    assert decide([cs(1, 0.1, valid=False), cs(2, 9.0)]) == 2         # invalid skipped
     with pytest.raises(RuntimeError):
-        decide([cs(1, 0.1, 0.5, 2.0, valid=False)])
+        decide([cs(1, 0.1, valid=False)])
 
 
 def identity_map(adapter: FakeAdapter) -> SlotMap:
@@ -56,8 +55,7 @@ def test_identity_map_reproduces_native_boundary(tmp_path: Path) -> None:
         nlls.append(float(F.cross_entropy(logits.float(), ids[:, -1])))
     cand = rec["candidates"][0]
     assert cand["mean_selection_nll"] == pytest.approx(sum(nlls) / len(nlls), rel=1e-5)
-    assert cand["mean_attention_output_cosine"] == pytest.approx(1.0, abs=1e-5)
-    assert cand["valid"] and cand["mean_mapping_ms"] >= 0
+    assert cand["valid"] and cand["nrmse"]["pooled"] == pytest.approx(0.0, abs=1e-2)
 
 
 def candidates(ctx) -> dict[int, SlotMap]:  # noqa: ANN001
@@ -72,7 +70,25 @@ def candidates(ctx) -> dict[int, SlotMap]:  # noqa: ANN001
     return out
 
 
-def test_resume_per_k_and_doc(tmp_path: Path) -> None:
+def test_one_prefill_per_model_per_doc(tmp_path: Path) -> None:
+    src, tgt = gqa_pair()
+    docs = docset(4, 3)
+    ctx = context(src, tgt, docs, tmp_path)
+    cands = candidates(ctx)
+    calls = {"src": 0, "tgt": 0}
+    for name, a in (("src", src), ("tgt", tgt)):
+        real = a.capture_slots
+
+        def counted(*args, _real=real, _name=name, **kw):  # noqa: ANN002, ANN003, ANN202
+            calls[_name] += 1
+            return _real(*args, **kw)
+
+        a.capture_slots = counted  # type: ignore[method-assign]
+    select(cands, ctx)
+    assert calls == {"src": 3, "tgt": 3}
+
+
+def test_resume_per_doc(tmp_path: Path) -> None:
     src, tgt = gqa_pair()
     docs = docset(4, 3)
     ref_ctx = context(src, tgt, docs, tmp_path / "ref")
@@ -85,7 +101,7 @@ def test_resume_per_k_and_doc(tmp_path: Path) -> None:
 
     def crashing(*a, **kw):  # noqa: ANN002, ANN003, ANN202
         calls["n"] += 1
-        if calls["n"] == 4:          # (k=1, doc 0), (k=2, doc 0), (k=1, doc 1) done; crash on (k=2, doc 1)
+        if calls["n"] == 6:          # 3 receiver forwards per doc (capture prefill, k=1, k=2); crash on doc 1, k=2
             raise RuntimeError("simulated crash")
         return real(*a, **kw)
 
@@ -95,13 +111,9 @@ def test_resume_per_k_and_doc(tmp_path: Path) -> None:
     calls["n"] = -1000
     k, rec = select(cands, ctx)
     tgt.forward = real  # type: ignore[method-assign]
-    resumed_forwards = calls["n"] + 1000
-    assert resumed_forwards == 3      # only (k=2, doc 1), (k=1, doc 2), (k=2, doc 2) recomputed
+    assert calls["n"] + 1000 == 6     # docs 1 and 2 recomputed (doc 0 restored)
     assert k == k_ref
-    for a, b in zip(rec["candidates"], rec_ref["candidates"], strict=True):
-        assert a["digest"] == b["digest"]
-        assert a["mean_selection_nll"] == b["mean_selection_nll"]
-        assert a["mean_attention_output_cosine"] == b["mean_attention_output_cosine"]
+    assert rec["candidates"] == rec_ref["candidates"]
 
 
 def test_non_finite_candidate_is_invalid(tmp_path: Path) -> None:

@@ -1,5 +1,5 @@
 """Streaming capture: equals a manual per-doc accumulation; a mid-pass crash + resume equals the uninterrupted pass
-bitwise; batched equal-length docs equal one doc per forward; rwridge's hot capture set resumes per doc."""
+bitwise; batched equal-length docs equal one doc per forward; "auto" docs per forward = 2 when memory allows; rwridge's hot capture set resumes per doc."""
 
 from __future__ import annotations
 
@@ -10,8 +10,10 @@ import pytest
 import torch
 from stage1_helpers import SPEED, docset, gqa_pair, groups_of, mla_pair, strided
 
-from kvt.stats.capture import capture_moments, capture_set
-from kvt.stats.moments import MomentAccumulator
+from kvt.config.schema import SpeedConfig
+from kvt.stats import capture
+from kvt.stats.capture import capture_moments, capture_set, docs_per_forward
+from kvt.stats.moments import MomentAccumulator, moment_tensors
 from kvt.store.checkpoint import Checkpoint
 
 
@@ -22,14 +24,7 @@ def run(src, tgt, docs, root: Path, speed=SPEED, stride: int = 2, target_cov: bo
 
 
 def tensors(m) -> dict[str, torch.Tensor]:  # noqa: ANN001
-    out = {}
-    for g, gm in m.groups.items():
-        out[f"{g}.G"], out[f"{g}.xs"] = gm.G, gm.xs
-        for s in gm.C:
-            out[f"{g}.C.{s}"], out[f"{g}.ys.{s}"], out[f"{g}.yy.{s}"] = gm.C[s], gm.ys[s], gm.yy_diag[s]
-            if gm.yy_block is not None:
-                out[f"{g}.yyb.{s}"] = gm.yy_block[s]
-    return out
+    return moment_tensors(m.groups)
 
 
 @pytest.mark.parametrize("family", ["gqa", "mla"])
@@ -83,6 +78,14 @@ def test_batched_equal_length_docs_match_single(tmp_path: Path) -> None:
     many = run(src, tgt, docs, tmp_path / "b", speed=dataclasses.replace(SPEED, capture_docs_per_forward=3))
     for name, t in tensors(one).items():
         torch.testing.assert_close(tensors(many)[name], t, rtol=1e-10, atol=1e-8)
+
+
+def test_auto_docs_per_forward(monkeypatch: pytest.MonkeyPatch) -> None:
+    src, tgt = gqa_pair()
+    assert docs_per_forward(SpeedConfig(capture_docs_per_forward=3), (src, tgt), 32) == 3
+    assert docs_per_forward(SpeedConfig(), (src, tgt), 32) == 2          # host memory holds a second toy doc
+    monkeypatch.setattr(capture, "free_bytes", lambda device: 0)
+    assert docs_per_forward(SpeedConfig(), (src, tgt), 32) == 1
 
 
 def test_bf16_receiver_capture_runs(tmp_path: Path) -> None:

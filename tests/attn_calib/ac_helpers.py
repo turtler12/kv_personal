@@ -12,7 +12,15 @@ from types import SimpleNamespace
 
 import torch
 
-from kvt.config.schema import AttnCalibConfig, CorpusData, SpeedConfig, StopConfig, TraceData
+from kvt.config.schema import (
+    AttnCalibConfig,
+    ContinuationConfig,
+    CorpusData,
+    EarlyStop,
+    FixedBest,
+    SpeedConfig,
+    TraceData,
+)
 from kvt.data.base import Example
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.methods.base import Stage2Context
@@ -33,13 +41,6 @@ def golden() -> tuple[dict, dict[str, torch.Tensor]]:
         meta = json.loads(f.metadata()["golden"])
         tensors = {k: f.get_tensor(k) for k in f.keys()}  # noqa: SIM118
     return meta, tensors
-
-
-@dataclass(frozen=True)
-class RowsExample(Example):
-    """An Example with explicit supervised rows (the ``loss_rows`` field requested in ifc_D-stage2 #1)."""
-
-    loss_rows: tuple[int, int] | None = None
 
 
 def _model(tensors: dict[str, torch.Tensor], prefix: str, layers: int, hidden: int, spec, name: str):  # noqa: ANN001, ANN202
@@ -103,40 +104,58 @@ def corpus_data(cont: int = 8) -> Stage2Data:
 def trace_data() -> Stage2Data:
     meta, _ = golden()
 
-    def ex(it: dict) -> RowsExample:
+    def ex(it: dict) -> Example:
         ids, s = it["ids"], it["split"]
-        return RowsExample(id=it["id"], prefix=tuple(ids[:s]), cont=tuple(ids[s:]), thinking=True, group=it["doc"],
-                           loss_rows=(it["q_len"] - 1, it["q_len"] - 1 + it["t_len"]))
+        r0, r1 = it["q_len"] - 1, it["q_len"] - 1 + it["t_len"]
+        return Example(id=it["id"], prefix=tuple(ids[:s]), cont=tuple(ids[s:]), thinking=True, group=it["doc"],
+                       loss_rows=tuple(r0 <= j < r1 for j in range(len(ids) - s)))
 
     items = meta["trace_items"]
     return Stage2Data(kind="traces", train=tuple(ex(it) for it in items["train"]),
                       heldout=tuple(ex(it) for it in items["val"]), inputs_key="k", sha="s")
 
 
+def _warmup(frac: float, steps: int) -> int:
+    """The old warmup rule written out: max(1, int(frac * steps)), none at 0."""
+    return max(1, int(frac * steps)) if frac > 0 else 0
+
+
+def _cont(source: str, mode: str, length: int) -> ContinuationConfig:
+    return ContinuationConfig(source=source, mode=mode, length=length, supervise="both", window="turn_prefix",
+                              supervise_question=False, on_unclosed="drop")
+
+
 def corpus_cfg(rule: str = "early_stop", *, patience: int = 100, eval_every: int = 2, **kw: object) -> AttnCalibConfig:
+    """``early_stop`` = e2e snapshots every ``eval_every``; ``fixed_best`` = the old per-layer best epoch
+    (layer_attn, snapshots every epoch)."""
     meta, _ = golden()
     c = meta["corpus"]
-    base = dict(data=CorpusData(source="pool", name="toy", families={}, n_train=3, n_heldout=2, context_len=48,
-                                doc_overlap="allow", prefix_mix=(), pair_shuffle="none"),
-                rank=c["rank"], epochs=c["epochs"], item_views=0, tail_window=c["tail_window"], lr=c["lr"],
-                weight_decay=c["weight_decay"], grad_clip=c["grad_clip"], init_std=c["init_std"],
-                warmup_frac=c["warmup_frac"], key_kl_weight=1.0, key_out_weight=1.0, value_eps=1e-6,
-                es_continuation=8, stop=StopConfig(rule=rule, eval_every=eval_every, patience=patience,
-                                                   min_delta=0.0))
+    n_train = len(meta["docs"]) - 2
+    early = rule == "early_stop"
+    base = dict(data=CorpusData(source="pool", name="toy", families={}, n_train=n_train, n_heldout=2, context_len=48,
+                                scan_limit=0, doc_overlap="allow", prefix_mix=(), pair_shuffle="none"),
+                cont=_cont("document", "fixed", 8), queries="native", rank=c["rank"], epochs=c["epochs"],
+                item_views=0, tail_window=c["tail_window"], lr=c["lr"], weight_decay=c["weight_decay"],
+                grad_clip=c["grad_clip"], init_std=c["init_std"],
+                warmup_steps=_warmup(c["warmup_frac"], c["epochs"] * n_train), key_kl_weight=1.0, key_out_weight=1.0,
+                value_eps=1e-6, snapshot_every=eval_every if early else n_train,
+                select_metric="e2e_kl" if early else "layer_attn",
+                stop=EarlyStop(patience=patience, min_delta=0.0) if early else FixedBest())
     return AttnCalibConfig(**{**base, **kw})
 
 
-def trace_cfg(*, patience: int = 100) -> AttnCalibConfig:
+def trace_cfg(*, patience: int = 100, **kw: object) -> AttnCalibConfig:
     meta, _ = golden()
     c = meta["traces_cfg"]
-    return AttnCalibConfig(
-        data=TraceData(task="toy", traces_eval="toy_traces", n_train=3, n_heldout=2, context_len=64,
-                       trace_tokens=c["trace_tokens"]),
-        rank=c["rank"], epochs=1, item_views=c["item_views"], tail_window=64, lr=c["lr"],
-        weight_decay=c["weight_decay"], grad_clip=c["grad_clip"], init_std=c["init_std"],
-        warmup_frac=c["warmup_frac"], key_kl_weight=1.0, key_out_weight=1.0, value_eps=1e-6,
-        es_continuation=c["trace_tokens"], stop=StopConfig(rule="early_stop", eval_every=c["es_eval_every"],
-                                                           patience=patience, min_delta=0.0))
+    base = dict(data=TraceData(task="toy", traces_eval="toy_traces", n_train=3, n_heldout=2, context_len=64,
+                               trace_tokens=c["trace_tokens"]),
+                cont=_cont("stored", "natural", c["trace_tokens"]), queries="supervised", rank=c["rank"], epochs=1,
+                item_views=c["item_views"], tail_window=None, lr=c["lr"], weight_decay=c["weight_decay"],
+                grad_clip=c["grad_clip"], init_std=c["init_std"], warmup_steps=_warmup(c["warmup_frac"],
+                                                                                       c["item_views"]),
+                key_kl_weight=1.0, key_out_weight=1.0, value_eps=1e-6, snapshot_every=c["es_eval_every"],
+                select_metric="e2e_kl", stop=EarlyStop(patience=patience, min_delta=0.0))
+    return AttnCalibConfig(**{**base, **kw})
 
 
 @dataclass
@@ -161,12 +180,13 @@ class Logs:
 
 
 def make_ctx(src, tgt, data: Stage2Data, root: Path, *, seed: int = 123, stop: ScriptedStop | None = None,  # noqa: ANN001
-             job: str = "ac0") -> Stage2Context:
+             job: str = "ac0", host_gb: float | str = "auto") -> Stage2Context:
     return Stage2Context(pair=None, map_name="toy", method=SimpleNamespace(seed=seed), src=src, tgt=tgt, data=data,
                          teacher=TeacherCache(gpu_gb=0.0, host_gb=1.0, disk_dir=root / "teacher"),
                          rollout=lambda base, ex: tuple(ex),
                          ckpt=Checkpoint(job, {"run": 1}, root=root / "resume" / job),
-                         speed=SpeedConfig(heldout_batch=1, heldout_src_cache_gb=0.0, recompute=False),
+                         speed=SpeedConfig(heldout_batch=1, heldout_src_cache_gb=0.0, recompute=False,
+                                           calib_host_gb=host_gb),
                          stop=stop or ScriptedStop(), log=Logs())
 
 

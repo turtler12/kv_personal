@@ -24,7 +24,7 @@ class Batch:
     ``attention_mask`` [B, P + C] bool (True = real token); ``position_ids`` [B, P + C] int64 (prefix 0..p_i-1 on its
     real columns, continuation p_i + j; pads 0 / continuing); ``mapped_len`` [B] = p_i (the prefix columns come from
     the map: a frozen receiver cache at those positions); ``loss_mask`` [B, P + C] bool = column ``P + j`` for every
-    supervised continuation row j, COPIED from ``Example.rows`` (batching never derives a mask). Row j's logits are
+    supervised continuation row j, COPIED from ``Example.mask`` (batching never derives a mask). Row j's logits are
     the next-token distribution after ``cont[j]``. Per example the KL is the mean over its supervised rows and the
     batch loss the mean over examples (old recipe: a short turn weighs as much as a capped one).
 
@@ -66,7 +66,7 @@ class TeacherOut:
 
 class TeacherMemo(Protocol):
     """Teacher outputs keyed by ``teacher_key`` (receiver identity + example id + token sha + teacher_topk). An entry
-    holds the teacher at EVERY continuation row and losses slice it by ``Example.rows``, so runs that supervise
+    holds the teacher at EVERY continuation row and losses select by ``Example.mask``, so runs that supervise
     different rows of the same tokens share entries safely. GPU tier
     (``SpeedConfig.teacher_memo_gpu_gb``) -> host tier (``teacher_memo_gb``) -> hot disk for held-out examples
     (``heldout_teacher_disk``; ``_hot/teacher/<receiver>/<key>``). Exact: the inference forward is deterministic."""

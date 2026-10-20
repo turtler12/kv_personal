@@ -15,8 +15,8 @@ reimplementation of HF's rotation):
 6. Ministral3 / Mistral-Medium yarn: inv_freq / attention_scaling of the codec == the model's rotary module; cache =
    s * R(k); Llama-4 query scaling touches queries only;
 7. ERNIE interleaved; 8. GLM MLA rope key (de-interleaved write), DSA indexer partial rope, latent without rope;
-9. FUTURE rope types (default, linear, dynamic, yarn, longrope, llama3, proportional) on tiny Qwen3 configs, at
-   lengths below and beyond the original max;
+9. FUTURE static rope types (default, linear, yarn, llama3, proportional) on tiny Qwen3 configs, at lengths below and
+   beyond the original max (dynamic / longrope are refused: tests/contract/test_rope_selfcheck.py);
 10. the new codec vs the OLD ``QwenRotaryAdapter`` (goldens from ~/kvt_ref, tests/golden/rope_audit/capture_old.py).
 
 Run: ``cd /home/xqsun/kv_cache && OMP_NUM_THREADS=4 .venv/bin/python -m pytest tests/rope_audit -q -rA -s``.
@@ -474,12 +474,11 @@ def test_left_padding_per_row_positions(fam: str) -> None:
             assert rel(got, content(model, cap, slot, i)) <= FP32
             e = rel(got[:1, :, pad:], codec.strip(alone[slot][i], torch.arange(t - pad)))
             assert e <= 1e-5, f"{fam} {slot} layer {i}: padded row vs unpadded {e:.3e}"
-    # the adapters' to_slots is UNPADDED-only (column t = position t): on this cache it would strip row 0 at wrong
-    # positions. Measured, not asserted (documented contract in ModelAdapter.to_slots).
-    slot, codec = next(iter(codecs_of(model).items()))
-    i = next(j for j, c in enumerate(cap[slot]) if c is not None)
-    wrong = rel(codec.strip(cap[slot][i][:1], torch.arange(t))[..., pad:, :], content(model, cap, slot, i)[:1, :, pad:])
-    note(f"{fam:20s} left-padded row stripped with column positions (to_slots contract violated): {wrong:.2e}")
+    # B2: the adapter marks its own left-padded prefill and refuses to strip it at column positions
+    a = mla_adapter(model) if fam.startswith("glm") else gqa_adapter(model)
+    cache = a.prefill(ids, attention_mask=mask, position_ids=pos).cache
+    with pytest.raises(ValueError, match="positions"):
+        a.to_slots(cache)
 
 
 @pytest.mark.parametrize("fam", ALL_FAMILIES)
@@ -615,46 +614,23 @@ FUT_MAXPOS = 32
 FUTURE = {
     "default": {"rope_type": "default", "rope_theta": 10_000.0},
     "linear": {"rope_type": "linear", "rope_theta": 10_000.0, "factor": 4.0},
-    "dynamic": {"rope_type": "dynamic", "rope_theta": 10_000.0, "factor": 4.0},
     "yarn": {"rope_type": "yarn", "rope_theta": 10_000.0, "factor": 4.0, "original_max_position_embeddings": 8},
     "yarn-notrunc-attnfactor": {"rope_type": "yarn", "rope_theta": 10_000.0, "factor": 4.0,
                                 "original_max_position_embeddings": 8, "truncate": False, "attention_factor": 1.3},
     "yarn-deepseek-mscale": {"rope_type": "yarn", "rope_theta": 10_000.0, "factor": 40.0, "mscale": 1.0,
                              "mscale_all_dim": 0.707, "original_max_position_embeddings": 8},
-    "longrope": {"rope_type": "longrope", "rope_theta": 10_000.0, "original_max_position_embeddings": 16,
-                 "short_factor": [1.0 + 0.05 * i for i in range(8)], "long_factor": [1.5 + 0.25 * i for i in range(8)]},
     "llama3": {"rope_type": "llama3", "rope_theta": 10_000.0, "factor": 8.0, "low_freq_factor": 1.0,
                "high_freq_factor": 4.0, "original_max_position_embeddings": 8},
     "proportional": {"rope_type": "proportional", "rope_theta": 10_000.0, "factor": 2.0},
     "proportional-partial": {"rope_type": "proportional", "rope_theta": 10_000.0, "factor": 1.0,
                              "partial_rotary_factor": 0.5},
 }
-# Known codec limits (strict xfail: the check runs, and a fix flips these to XPASS -> failure to update the list).
-KNOWN = {
-    ("dynamic", 48): "dynamic NTK: HF regrows inv_freq from max(position)+1 > max_position_embeddings; codec is static",
-    ("longrope", 24): "longrope: HF switches to long_factor once max(position)+1 > original_max; codec keeps short",
-    ("longrope", 48): "longrope: HF switches to long_factor once max(position)+1 > original_max; codec keeps short",
-    ("proportional-partial", 12): "proportional + partial_rotary_factor: rope_spec drops the factor and the adapter "
-                                  "narrows rotary_dim; HF rotates the FULL head with zero-frequency tail pairs",
-    ("proportional-partial", 24): "same as proportional-partial-12",
-    ("proportional-partial", 48): "same as proportional-partial-12",
-}
-
-
-def _future_params() -> list:
-    out = []
-    for rtype in FUTURE:
-        for length in (12, 24, 48):
-            marks = [pytest.mark.xfail(strict=True, reason=KNOWN[(rtype, length)])] if (rtype, length) in KNOWN else []
-            out.append(pytest.param(rtype, length, marks=marks, id=f"{rtype}-{length}"))
-    return out
-
-
-@pytest.mark.parametrize(("rtype", "length"), _future_params())
+@pytest.mark.parametrize("length", [12, 24, 48])
+@pytest.mark.parametrize("rtype", list(FUTURE))
 def test_future_rope_types(rtype: str, length: int) -> None:
-    """Tiny Qwen3 (max_position_embeddings 32) with each HF rope_type: the codec built through
-    GqaAdapter.cache_spec_for (rope_spec -> ROPE_INIT_FUNCTIONS recomputation from the config) vs the cache the
-    model writes at T = 12 (< every threshold), 24 (> longrope original 16) and 48 (> max_position_embeddings)."""
+    """Tiny Qwen3 (max_position_embeddings 32) with each static HF rope_type: the codec built through
+    GqaAdapter.cache_spec_for (frequencies from the model's rotary class) vs the cache the model writes at T = 12
+    (< every threshold), 24 and 48 (> max_position_embeddings). proportional-partial: zero-frequency tail pairs."""
     try:
         model = make_model("qwen3", rope=FUTURE[rtype], max_pos=FUT_MAXPOS, layers=1)
     except Exception as exc:    # noqa: BLE001
@@ -675,25 +651,10 @@ def test_future_rope_types(rtype: str, length: int) -> None:
     assert e <= 1e-5, f"{rtype} T={length}: strip error {e:.3e}"
 
 
-def test_dynamic_ntk_chunked_cache_has_mixed_frequencies() -> None:
-    """HF dynamic NTK is STATEFUL: the rotary module regrows inv_freq when max(position)+1 exceeds what it has seen.
-    A chunked prefill to 48 tokens (max_position_embeddings 32) rotates chunks 1-2 with the base frequencies and
-    chunk 3 with grown ones, so no single inv_freq strips the cache. Measured."""
-    model = make_model("qwen3", rope=FUTURE["dynamic"], max_pos=FUT_MAXPOS, layers=1)
-    ids, _ = ids_pos(b=1, t=48, offsets=(0,))
-    pos = torch.arange(48)[None]
-    cap = capture(model, ids, pos, chunks=16)
-    codec = codecs_of(model)["k"]
-    s = codec.strip(cap["k"][0], pos)
-    per_chunk = [rel(s[..., a:a + 16, :], cap["pre_k"][0][..., a:a + 16, :]) for a in (0, 16, 32)]
-    note("dynamic chunked (16/16/16) strip err per chunk: " + ", ".join(f"{x:.2e}" for x in per_chunk))
-    assert per_chunk[0] <= 1e-5 and per_chunk[1] <= 1e-5 and per_chunk[2] > 1e-3
-
-
 def test_codec_reads_frequencies_from_config_not_module() -> None:
-    """Documents HOW the new codec gets its angles: it recomputes inv_freq from RopeSpec (theta + scaling dict) and
-    never looks at the model's rotary module. A model whose rotary module is patched (e.g. a remote-code rope, or a
-    module-level override) is therefore not followed; the old QwenRotaryAdapter called model.model.rotary_emb."""
+    """Documents HOW the codec gets its angles: from a fresh instance of the model's rotary class built from the
+    config, never from the LIVE module. A patched live module is therefore not followed by the codec; the load-time
+    rope_selfcheck refuses such a model (tests/contract/test_rope_selfcheck.py)."""
     model = make_model("qwen3", layers=1)
     rot = _rotary_of(model)
     rot.inv_freq.mul_(1.01)        # simulate a model whose module frequencies differ from the config formula

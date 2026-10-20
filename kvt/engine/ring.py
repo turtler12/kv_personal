@@ -9,8 +9,9 @@ reuse, per-item uniform streams, stop ids, out-of-budget and loop ends) is the s
 
 CUDA graphs (``SpeedConfig.cuda_graphs``): ``"auto"`` = on when the decode state says it is capturable
 (``DecodeState.graphable``: one CUDA device, a model that compiles fullgraph; MoE expert loops do not), ``True`` = on
-where capturable (a note otherwise), ``False`` = eager. Only ``step`` runs the compiled forward; prompt tails
-(``extend``) and prefills stay eager, so they never trigger a recompile per tail length.
+where capturable (a note otherwise), ``False`` = eager. Only ``step`` runs the compiled forward
+(``DecodeState.compile_step``); prompt tails (``extend``) and prefills stay eager, so they never trigger a recompile per
+tail length.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from typing import Any, Literal
 
 from torch import Tensor, nn
 
+from kvt.config.schema import LoopConfig
 from kvt.engine.padded import Bucket, PaddedEngine
 from kvt.models.base import DecodeState, ModelAdapter
 
@@ -44,61 +46,28 @@ def _compiled_forward(model: nn.Module) -> Callable[..., Any]:
     return _COMPILED[model]
 
 
-class _GraphedModel:
-    """Stands in for a decode state's ``model``: calls the compiled forward while ``graphed`` (inside ``step``) and the
-    eager module otherwise (``extend``); every other attribute (``config``, modules) is the module's own."""
-
-    def __init__(self, model: nn.Module) -> None:
-        self._model = model
-        self._compiled = _compiled_forward(model)
-        self.graphed = False
-
-    def __call__(self, *args: Any, **kwargs: Any) -> Any:
-        return (self._compiled if self.graphed else self._model)(*args, **kwargs)
-
-    def __getattr__(self, name: str) -> Any:   # only called for names this object lacks
-        if name in ("_model", "_compiled"):
-            raise AttributeError(name)
-        return getattr(self._model, name)
-
-
 class RingEngine(PaddedEngine):
     """Continuous batching with CUDA-graph decode steps (module doc). ``slots`` / ``cuda_graphs`` =
     ``SpeedConfig.ring_slots`` / ``.cuda_graphs``."""
 
-    def __init__(self, adapter: ModelAdapter, *, slots: int | Literal["auto"] = "auto",
+    def __init__(self, adapter: ModelAdapter, *, loop: LoopConfig, slots: int | Literal["auto"] = "auto",
                  cuda_graphs: bool | Literal["auto"] = "auto", served: Mapping[str, str] | None = None) -> None:
         if adapter.engine != "ring":
             raise ValueError(f"{type(adapter).__name__} declares engine {adapter.engine!r}, not 'ring'")
-        super().__init__(adapter, slots=slots, served=served)
+        super().__init__(adapter, loop=loop, slots=slots, served=served)
         self.cuda_graphs = cuda_graphs
-        self._graphed: _GraphedModel | None = None
-
-    def _graphs_for(self, state: DecodeState) -> bool:
-        if self.cuda_graphs is False:
-            return False
-        if not state.graphable or not isinstance(getattr(state, "model", None), nn.Module):
-            if self.cuda_graphs is True:
-                log.warning("%s: decode state is not CUDA-graph capturable (multi-device or MoE): eager decode",
-                            self.adapter.spec.name)
-            return False
-        return True
+        self._graphed = False
 
     def _new_state(self, bucket: Bucket) -> DecodeState:
         state = super()._new_state(bucket)
-        self._graphed = None
-        if self._graphs_for(state):
-            # GqaDecodeState runs its forwards through ``state.model``; scratchpads/cleanup/ifc_F-gen.md #2 asks for a
-            # public hook (and static buffer addresses) so this stand-in can go.
-            self._graphed = _GraphedModel(state.model)    # type: ignore[attr-defined]
-            state.model = self._graphed                   # type: ignore[attr-defined]
+        self._graphed = self.cuda_graphs is not False and state.graphable
+        if self.cuda_graphs is True and not state.graphable:
+            log.warning("%s: decode state is not CUDA-graph capturable (multi-device or MoE): eager decode",
+                        self.adapter.spec.name)
+        if self._graphed:
+            state.compile_step(_compiled_forward(self.adapter.model))
         return state
 
     def _step(self, state: DecodeState, ids: Tensor, active: Tensor) -> Tensor:
-        if self._graphed is None:
-            return state.step(ids, active)
-        self._graphed.graphed = True
-        try:
-            return state.step(ids, active).clone()   # a graph's output buffer is overwritten by its next replay
-        finally:
-            self._graphed.graphed = False
+        out = state.step(ids, active)
+        return out.clone() if self._graphed else out   # a graph's output buffer is overwritten by its next replay

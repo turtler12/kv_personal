@@ -1,0 +1,72 @@
+# The per-bench table of every task template (methods/*-task.toml, controls/*.toml): row key = the task name used in
+# pair entries (tasks = [...]); docs_* = stage-1 task docs, items_* = trace / control items (1013 task rcs).
+[zebralogic]
+bench = "zebralogic"
+docs_train = 465
+docs_select = 52
+items_train = 465
+items_heldout = 52
+trace_tokens = 1024
+[quality]
+bench = "quality_d50q10"
+docs_train = 209
+docs_select = 6
+items_train = 1280
+items_heldout = 99
+trace_tokens = 1024
+[contractnli]
+bench = "contractnli_d50q10"
+docs_train = 478
+docs_select = 5
+items_train = 1280
+items_heldout = 85
+trace_tokens = 1024
+[bamboo]
+bench = "bamboo_paperqa_16k"
+docs_train = 22
+docs_select = 3
+items_train = 67
+items_heldout = 7
+trace_tokens = 1024
+[longhealth]
+bench = "longhealth_test"
+docs_train = 8
+docs_select = 2
+items_train = 160
+items_heldout = 40
+trace_tokens = 1024
+[longbench2]
+bench = "longbench2_28k"
+docs_train = 15
+docs_select = 4
+items_train = 15
+items_heldout = 4
+trace_tokens = 1024
+[deveval]
+bench = "deveval"
+docs_train = 209
+docs_select = 12
+items_train = 454
+items_heldout = 66
+trace_tokens = 1024
+[qmsum]
+bench = "qmsum"
+docs_train = 178
+docs_select = 13
+items_train = 1280
+items_heldout = 100
+trace_tokens = 512
+[math500]
+bench = "math500"
+docs_train = 7398
+docs_select = 100
+items_train = 1280
+items_heldout = 100
+trace_tokens = 4096
+[bcb]
+bench = "bcb"
+docs_train = 564
+docs_select = 62
+items_train = 564
+items_heldout = 62
+trace_tokens = 4096

@@ -3,6 +3,7 @@
 # attention_scaling 1.416: the key strip divides by s^2). FP8 e4m3 weights with a per-tensor weight_scale_inv,
 # dequantized to bf16 at load (activation_scale dropped). Pin: old kvt/registry.py. Default 3 GPUs (old MODEL_GPUS).
 # Raw sequences open with <s>; reasoning_effort "none", no thinking toggle.
+label = "Mistral-Medium-3.5-128B"
 hf_id = "mistralai/Mistral-Medium-3.5-128B"
 revision = "22b2b868a15677cfa6061277ed2f653d1349a9ab"
 adapter = "gqa"

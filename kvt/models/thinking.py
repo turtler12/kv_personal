@@ -7,7 +7,8 @@ A mode must be supported by BOTH the model and the backend, and is checked at ``
   Mistral-Medium in its ``reasoning_effort = "none"`` markup);
 * backend: local HF runs whatever the model supports; an OpenRouter endpoint honours only its
   ``OpenRouterEndpoint.thinking_modes`` (subset of ``on`` / ``off``) and returns the reasoning text per
-  ``reasoning_returned`` (``full`` / ``summary`` / ``none``).
+  ``reasoning_returned`` (``full`` / ``summary`` / ``none``); a migrated legacy multi-provider set
+  (``BackendId(kind="legacy")``) is checked against EVERY endpoint its rows mix.
 
 Every consumer resolves through this module: eval protocols (:func:`resolve_thinking`: a required mode, refused when
 unsupported, so the pair config must substitute or drop the eval), answer sets / prompt sets
@@ -32,17 +33,22 @@ class ThinkingUnsupported(ValueError):
     """A requested thinking mode (or a supervision mode that needs reasoning) the model or backend cannot serve."""
 
 
-def _endpoint(backend: BackendId | None, endpoint: OpenRouterEndpoint | None) -> OpenRouterEndpoint | None:
-    """The OpenRouter endpoint in play (None = local HF): ``endpoint``, or ``backend.endpoint``; both given must
-    agree."""
+def _endpoints(backend: BackendId | None, endpoint: OpenRouterEndpoint | None) -> tuple[OpenRouterEndpoint, ...]:
+    """The OpenRouter endpoints in play (() = local HF): ``endpoint`` or ``backend.endpoint``, both given must agree;
+    a legacy multi-provider backend contributes every endpoint it mixes."""
     if backend is not None and backend.kind == "hf":
         if endpoint is not None:
             raise ValueError(f"local backend with an OpenRouter endpoint {endpoint.name!r}")
-        return None
+        return ()
+    if backend is not None and backend.kind == "legacy":
+        if endpoint is not None and endpoint not in backend.endpoints:
+            raise ValueError(f"endpoint {endpoint.name!r} is not in legacy backend {backend.spec_str()!r}")
+        return tuple(backend.endpoints)
     via_backend = None if backend is None else backend.endpoint
     if endpoint is not None and via_backend is not None and endpoint != via_backend:
         raise ValueError(f"backend endpoint {via_backend.name!r} != endpoint {endpoint.name!r}")
-    return endpoint if endpoint is not None else via_backend
+    ep = endpoint if endpoint is not None else via_backend
+    return () if ep is None else (ep,)
 
 
 def _mode(on: bool) -> Literal["on", "off"]:
@@ -69,8 +75,7 @@ def resolve_thinking(requested: bool | None, model: ModelSpec, backend: BackendI
         want = bool(requested)
     if want not in _MODEL_MODES[rule]:
         raise ThinkingUnsupported(f"thinking {_mode(want)} requested, but {model.name} is thinking={rule!r}")
-    ep = _endpoint(backend, endpoint)
-    if ep is not None:
+    for ep in _endpoints(backend, endpoint):
         if ep.model is not None and ep.model != model.name:
             raise ValueError(f"endpoint {ep.name!r} stands for {ep.model!r}, not {model.name!r}")
         if _mode(want) not in ep.thinking_modes:
@@ -104,9 +109,9 @@ def check_supervise(supervise: Literal["think", "answer", "both"], model: ModelS
         return
     if supervise == "think" and model.thinking == "never":
         raise ThinkingUnsupported(f"supervise='think' on {model.name}, which never thinks")
-    ep = _endpoint(backend, endpoint)
-    if ep is None or model.thinking == "never":
+    if model.thinking == "never":
         return
-    if ep.reasoning_returned != "full":
-        raise ThinkingUnsupported(f"supervise={supervise!r} needs the full reasoning text, but endpoint {ep.name!r} "
-                                  f"returns {ep.reasoning_returned!r}")
+    for ep in _endpoints(backend, endpoint):
+        if ep.reasoning_returned != "full":
+            raise ThinkingUnsupported(f"supervise={supervise!r} needs the full reasoning text, but endpoint "
+                                      f"{ep.name!r} returns {ep.reasoning_returned!r}")

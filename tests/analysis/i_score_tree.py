@@ -6,13 +6,15 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
-from kvt.analysis.results import result_base, score_path
+from kvt.analysis.results import SCORE_KEY_FIELDS, result_base, score_path
 from kvt.config.keys import arm_fields, result_key
+from kvt.config.load import load_globals
 from kvt.config.schema import BackendId, EvalSpec, ModelSpec
 from kvt.evals.base import RESULTS_FORMAT, SCORES_FORMAT, ArmId, ResultRow, ScoreRow
 from kvt.store.rowlog import RowLog, shard_path
 
 BENCH_VERSION = "vtest"
+RULES = load_globals()
 
 
 def row(id: str, *, doc: str = "d0", pass_: str = "first", text: str | None = "x<|im_end|>", finish: str | None = "stop",
@@ -40,7 +42,7 @@ def header(spec: EvalSpec, arm: ArmId, models: Mapping[str, ModelSpec], *, gpu: 
            commit: str = "dd434e7e", shard: int | None = None, n_shards: int = 1) -> dict[str, object]:
     af = arm_fields(arm, models)
     return {"format": RESULTS_FORMAT,
-            "result_key": result_key(spec=spec, bench_version=BENCH_VERSION, items="eval", arm=af),
+            "result_key": result_key(spec=spec, bench_version=BENCH_VERSION, items="eval", arm=af, rules=RULES),
             "eval_id": spec.id, "bench": spec.bench, "bench_version": BENCH_VERSION, "items": "eval",
             "protocol": spec.protocol(), "arm": af, "arm_label": arm.label, "shard": shard, "n_shards": n_shards,
             "code_commit": commit, "env": {"gpu": gpu, "tf": "5.20.1", "torch": "2.9.1", "host": "pod-1"},
@@ -50,7 +52,7 @@ def header(spec: EvalSpec, arm: ArmId, models: Mapping[str, ModelSpec], *, gpu: 
 def write_result(root: Path, spec: EvalSpec, arm: ArmId, models: Mapping[str, ModelSpec], rows: Iterable[ResultRow],
                  *, shard: int | None = None, n_shards: int = 1, **kw: str) -> Path:
     """Write rows to the arm's result file (or one shard of it); returns the BASE path."""
-    base = result_base(spec, arm, models=models, bench_version=BENCH_VERSION, root=root)
+    base = result_base(spec, arm, models=models, rules=RULES, bench_version=BENCH_VERSION, root=root)
     path = base if shard is None else shard_path(base, shard)
     with RowLog(path, header(spec, arm, models, shard=shard, n_shards=n_shards, **kw)) as log:
         for r in rows:
@@ -61,8 +63,9 @@ def write_result(root: Path, spec: EvalSpec, arm: ArmId, models: Mapping[str, Mo
 def write_scores(base: Path, scorer: str, rows: Sequence[ScoreRow], *, lock: str | None = None) -> Path:
     path = score_path(base, scorer)
     head = {"format": SCORES_FORMAT, "result_key": base.name.removesuffix(".jsonl"), "scorer": scorer,
-            "harness_lock": lock, "created": "2026-10-20T01:02:03Z"}
-    with RowLog(path, head, key_fields=("format", "result_key", "scorer", "harness_lock")) as log:
+            "harness_lock": lock, "settings": dict(RULES.scorers.get(scorer.split("@")[0], {})),
+            "created": "2026-10-20T01:02:03Z"}
+    with RowLog(path, head, key_fields=SCORE_KEY_FIELDS) as log:
         for r in rows:
             log.append(r.to_json())
     return path

@@ -6,7 +6,8 @@ out-of-budget retry merged, score rows joined, unscored items counted as pending
   unioned and deduplicated by rid (``kvt.store.rowlog.read_union``).
 * **Retry merge** (old ``kvt.reason.merge_retry``): per item, the ``retry`` row replaces the ``first`` row when the
   first pass ran out of budget (not looped, finish != stop) and a retry row exists; otherwise the first row stands (an
-  out-of-budget first pass without its retry row scores as stored and is counted in ``retry_pending``).
+  out-of-budget first pass without its retry row is pending under ``GlobalsConfig.plot.require_retry_complete``, else
+  scored as stored and counted in ``retry_pending``).
 * **Values.** ``EvalSpec.scorer`` None: the row's in-run ``correct``. Otherwise the score row of the merged row from
   ``<key>.scores/<scorer>@<version>.jsonl``, matched on (id, pass, text_sha); its ``score`` when set, else
   ``correct``. An item without a merged row or without its score row is pending.
@@ -24,13 +25,13 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kvt import paths
 from kvt.config.keys import arm_fields, result_key
-from kvt.config.schema import EvalSpec, ModelSpec
+from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec
 from kvt.evals.base import ArmId, BenchItem, ItemSet, ResultRow
 from kvt.scoring.common import text_sha
 from kvt.store.rowlog import read_rowlog, read_union, shard_path
@@ -38,12 +39,12 @@ from kvt.store.rowlog import read_rowlog, read_union, shard_path
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-__all__ = ["SCORE_KEY_FIELDS", "ArmValues", "ItemList", "doc_clusters", "item_cluster", "item_list", "item_list_of",
-           "merge_retry", "pairing", "read_result", "read_scores", "result_base", "score_path", "values"]
+__all__ = ["SCORE_KEY_FIELDS", "ArmValues", "ItemList", "item_list", "item_list_of", "merge_retry", "pairing",
+           "read_result", "read_scores", "result_base", "score_path", "values"]
 
 log = logging.getLogger(__name__)
 
-SCORE_KEY_FIELDS = ("format", "result_key", "scorer", "harness_lock")
+SCORE_KEY_FIELDS = ("format", "result_key", "scorer", "harness_lock", "settings")
 ENV_FIELDS = ("gpu", "tf", "torch", "host")
 
 
@@ -61,18 +62,9 @@ class ItemList:
         return self.ids[:n]
 
 
-def item_cluster(item: BenchItem) -> str:
-    """The bootstrap cluster of an item: its document (``BenchItem.doc``)."""
-    return item.doc
-
-
-def doc_clusters(items: Sequence[BenchItem]) -> dict[str, str]:
-    """item id -> cluster (:func:`item_cluster`)."""
-    return {it.id: item_cluster(it) for it in items}
-
-
 def item_list_of(items: Sequence[BenchItem]) -> ItemList:
-    return ItemList(ids=tuple(it.id for it in items), docs=doc_clusters(items),
+    """The item list of ``items`` (cluster = ``BenchItem.doc``, ``GlobalsConfig.plot.cluster_by = "doc"``)."""
+    return ItemList(ids=tuple(it.id for it in items), docs={it.id: it.doc for it in items},
                     n_options={it.id: len(it.options) for it in items})
 
 
@@ -97,10 +89,10 @@ def pairing(spec: EvalSpec, items: ItemList, keep: Collection[str]) -> tuple[tup
 
 
 # ------------------------------------------------------------------------------------------------- files
-def result_base(spec: EvalSpec, arm: ArmId, *, models: Mapping[str, ModelSpec], bench_version: str,
-                items: ItemSet = "eval", root: Path | None = None) -> Path:
+def result_base(spec: EvalSpec, arm: ArmId, *, models: Mapping[str, ModelSpec], rules: GlobalsConfig,
+                bench_version: str, items: ItemSet = "eval", root: Path | None = None) -> Path:
     """The base result file of (eval, arm) under ``root`` (default: hot)."""
-    key = result_key(spec=spec, bench_version=bench_version, items=items, arm=arm_fields(arm, models))
+    key = result_key(spec=spec, bench_version=bench_version, items=items, arm=arm_fields(arm, models), rules=rules)
     rel = paths.result_rel(spec.id, arm.path_segment(), key)
     return (Path(root) / rel) if root is not None else paths.hot(rel)
 
@@ -156,33 +148,20 @@ def merge_retry(rows: Mapping[str, ResultRow]) -> tuple[dict[str, ResultRow], di
 # ------------------------------------------------------------------------------------------------- values
 @dataclass(frozen=True)
 class ArmValues:
-    """One arm's per-item values on the wanted items. ``values`` = merged (first + retry), ``first`` = first pass
-    alone; ``clusters`` = item -> document from the rows; ``pending`` = wanted items without a (scored) value;
+    """One arm's per-item values on the wanted items. ``values`` = merged (first + retry); ``pending`` = wanted items
+    without a (scored) value;
     ``retry_pending`` = wanted items scored from an out-of-budget first pass whose retry row is missing; ``env`` =
     provenance values seen (``gpu``, ``tf``, ``torch``, ``host``, ``code_commit``, ``backend``, ``served``);
-    ``harness_locks`` = distinct locks of the score rows used; ``exists`` = the result file exists; ``notes`` = the
+    ``harness_locks`` = distinct locks of the score rows used; ``notes`` = the
     result header's provenance notes (a migrated file: how it differs from the clean code, DECISIONS #35)."""
 
     values: dict[str, float]
-    clusters: dict[str, str]
     pending: int
     env: dict[str, list[str]]
-    first: dict[str, float] = field(default_factory=dict)
-    retry_pending: int = 0
-    harness_locks: tuple[str | None, ...] = ()
-    path: Path | None = None
-    result_key: str = ""
-    exists: bool = False
-    notes: tuple[str, ...] = ()
-
-    def cover(self, order: Sequence[str]) -> int:
-        """Length of the prefix of ``order`` that has values."""
-        k = 0
-        for i in order:
-            if i not in self.values:
-                break
-            k += 1
-        return k
+    retry_pending: int
+    harness_locks: tuple[str | None, ...]
+    result_key: str
+    notes: tuple[str, ...]
 
 
 def _value(row: ResultRow, scores: Mapping[str, Mapping[str, object]] | None,
@@ -221,34 +200,31 @@ def _env(header: Mapping[str, object], rows: Sequence[ResultRow], arm: ArmId) ->
 
 
 def values(spec: EvalSpec, arm: ArmId, *, wanted: Sequence[str], models: Mapping[str, ModelSpec],
-           bench_version: str, root: Path | None = None) -> ArmValues:
-    """The arm's values on ``wanted`` (item ids), read from its exact result file (module doc)."""
-    base = result_base(spec, arm, models=models, bench_version=bench_version, root=root)
+           rules: GlobalsConfig, bench_version: str, root: Path | None = None) -> ArmValues:
+    """The arm's values on ``wanted`` (item ids), read from its exact result file (module doc). With
+    ``rules.plot.require_retry_complete`` an out-of-budget first pass without its retry row is pending, else it is
+    scored as stored and counted in ``retry_pending``."""
+    base = result_base(spec, arm, models=models, rules=rules, bench_version=bench_version, root=root)
     header, rows = read_result(base)
     scores: dict[str, dict[str, object]] | None = None
     if spec.scorer is not None:
         from kvt.scoring.base import score_file_name
 
         _, scores = read_scores(score_path(base, score_file_name(spec.scorer)))
-    merged, first_rows, waiting = merge_retry(rows)
-    want = set(wanted)
+    merged, _first, waiting = merge_retry(rows)
     locks: set[str | None] = set()
-    vals, first_vals, clusters = {}, {}, {}
+    vals = {}
     for i in wanted:
         r = merged.get(i)
-        if r is None:
+        if r is None or (i in waiting and rules.plot.require_retry_complete):
             continue
-        clusters[i] = r.doc
         v = _value(r, scores, locks)
         if v is not None:
             vals[i] = v
-        f = _value(first_rows[i], scores, set())
-        if f is not None:
-            first_vals[i] = f
     used = [merged[i] for i in wanted if i in merged]
-    return ArmValues(values=vals, clusters=clusters, pending=sum(1 for i in wanted if i not in vals),
-                     env=_env(header, used, arm) if header else {}, first=first_vals,
-                     retry_pending=sum(1 for i in waiting if i in want and i in vals),
-                     harness_locks=tuple(sorted(locks, key=lambda x: (x is None, x or ""))), path=base,
+    notes = header.get("notes") or ()
+    return ArmValues(values=vals, pending=sum(1 for i in wanted if i not in vals),
+                     env=_env(header, used, arm) if header else {}, retry_pending=len(waiting & vals.keys()),
+                     harness_locks=tuple(sorted(locks, key=lambda x: (x is None, x or ""))),
                      result_key=str(header.get("result_key") or base.name.removesuffix(".jsonl")),
-                     exists=bool(header), notes=tuple(str(x) for x in header.get("notes") or ()))  # type: ignore[union-attr]
+                     notes=tuple(str(x) for x in notes))  # type: ignore[union-attr]

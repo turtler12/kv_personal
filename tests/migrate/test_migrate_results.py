@@ -11,17 +11,17 @@ from pathlib import Path
 import pytest
 
 from kvt.analysis.results import merge_retry, read_result, read_scores, score_path
-from kvt.config.load import load_evals, load_models
+from kvt.config.load import load_evals, load_globals, load_models
 from kvt.config.schema import BackendId
 from kvt.evals.base import ArmId, BenchItem
 from kvt.migrate import legacy as L
 from kvt.migrate import results as R
-from kvt.models.chat import chat_format
 from kvt.scoring.common import text_sha
 from tests.migrate.k_fixtures import LEGACY, expect
 
 ROOTS = [LEGACY / "reason"]
 BENCH = "quality_d50q10_think"
+RULES = load_globals()
 
 
 def _items(n: int = 4, gold: str = "B") -> tuple[BenchItem, ...]:
@@ -33,7 +33,7 @@ def _target(eval_id: str = "quality_think", items_set: str = "eval") -> R.EvalTa
     spec = load_evals().evals[eval_id]
     arm = ArmId(kind="native", label="native:receiver", model="qwen3-8b", backend=BackendId(kind="hf"))
     return R.EvalTarget(spec=spec, items_set=items_set, items=_items(), bench_version="vtest",  # type: ignore[arg-type]
-                        letter=spec.mode == "generate", arm=arm, fmt=chat_format("qwen3", {}))
+                        arm=arm, rules=RULES)
 
 
 def test_discover_matches_old_pick() -> None:
@@ -55,8 +55,8 @@ def test_generated_rows_round_trip(tmp_path: Path) -> None:
     assert conv.report["outside_items"] == 1 and conv.report["first"] == 4 and conv.report["retry"] == 1
     by = {r.rid: r for r in conv.rows}
     assert by["q1|first"].finish == "length" and by["q1|retry"].finish == "stop" and by["q1|retry"].max_new == 8000
-    assert by["q0|first"].pred == "B" and by["q0|first"].correct
-    assert by["q2|first"].pred == "C" and not by["q2|first"].correct      # re-parsed from the text (old readers did)
+    assert by["q0|first"].pred is None and by["q0|first"].correct is None    # the letter scorer re-parses the text
+    assert by["q0|first"].gen_ids is None                                    # never on eval-set rows
     assert by["q3|first"].looped and by["q0|first"].doc == "doc0"
     models = load_models()
     base, conflicts = R.write_rows(t, conv, models, root=tmp_path)
@@ -131,7 +131,7 @@ def test_bcb_style_scores(tmp_path: Path) -> None:
     assert s["q0"].text_sha == text_sha(next(r.text for r in conv.rows if r.rid == "q0|first"))
     models = load_models()
     base, _ = R.write_rows(t, conv, models, root=tmp_path / "out")
-    out = R.write_scores(base, t.key(models), ls, scores)
+    out = R.write_scores(base, t.key(models), ls, scores, RULES)
     head, rows = read_scores(out)
     assert out == score_path(base, "bcb@v1") and head["harness_lock"] == "31ee2bc7f098" and len(rows) == 4
 
@@ -162,18 +162,15 @@ def test_letter_rescore(tmp_path: Path) -> None:
     conv = R.convert_generated(t, f.first, f.retry, rule=R.ServedRule(revision="b"), retok=None)
     models = load_models()
     base, _ = R.write_rows(t, conv, models, root=tmp_path)
-    summ = score_result(t.spec, base, items={it.id: it for it in t.items})
+    summ = score_result(t.spec, base, items={it.id: it for it in t.items}, rules=RULES)
     assert summ.new == 5 and summ.pending == 0
     _h, srows = read_scores(score_path(base, "letter@v1"))
     by = {(r["id"], r["pass"]): r for r in srows.values()}
-    for r in conv.rows:
-        assert by[(r.id, r.pass_)]["correct"] == bool(r.correct)
+    assert by[("q0", "first")]["correct"] and not by[("q2", "first")]["correct"]   # as the old readers re-parsed
 
 
 def test_openrouter_natives(tmp_path: Path) -> None:
     from kvt.config.load import load_endpoints
-    from kvt.migrate.answers import legacy_backend
-
     eps = load_endpoints()
     settings = {"bench": "zebralogic", "version": "v1", "sampling": {}, "seed": 0, "max_new": 4096, "chat": "glm5_high",
                 "native": "full", "model": "glm5.3",
@@ -188,8 +185,8 @@ def test_openrouter_natives(tmp_path: Path) -> None:
     spec = load_evals().evals["zebralogic"]
     arm = ArmId(kind="native", label="native:receiver", model="glm5.3",
                 backend=BackendId(kind="openrouter", endpoint=eps["glm5.3-zai-fp8"]))
-    t = R.EvalTarget(spec=spec, items_set="eval", items=_items(2), bench_version="vtest", letter=True, arm=arm,
-                     fmt=chat_format("glm5", {"effort": "high"}))
+    t = R.EvalTarget(spec=spec, items_set="eval", items=_items(2), bench_version="vtest", arm=arm,
+                     rules=RULES)
     rule = R.ServedRule(revision="x", endpoints=eps, model="glm5.3")
     conv = R.convert_generated(t, path, None, rule=rule, retok=None)
     assert conv.report["backend"] == BackendId(kind="openrouter", endpoint=eps["legacy-glm5.3-sail-research-fp8"]).identity()
@@ -197,7 +194,7 @@ def test_openrouter_natives(tmp_path: Path) -> None:
     assert conv.rows[0].sampler == "openrouter-v1" and conv.rows[0].served["provider"] == "sail-research"
     declared = ("glm5.3-zai-fp8", "legacy-glm5.3-sail-research-fp8")
     conv2 = R.convert_generated(t, path, None, rule=rule, retok=None, declared_legacy=declared)
-    assert conv2.report["backend"] == legacy_backend(declared, eps)
+    assert conv2.report["backend"] == BackendId.legacy_set(declared, eps).identity()
     t2 = R.EvalTarget(**{**t.__dict__, "backend_identity": conv2.report["backend"]})
     assert t2.keyed_arm(load_models())["backend"]["kind"] == "legacy-multi-provider"
     assert t2.key(load_models()) != t.key(load_models())

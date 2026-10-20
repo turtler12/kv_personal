@@ -14,9 +14,7 @@
 # ignores it). reasoning = the OTHER provider reasoning parameters, sent as typed when thinking (effort is its own field).
 # Thinking (DECISIONS #23): thinking_modes = what the provider honours (both GLMs think always: "on" only);
 # reasoning_returned = whether the reasoning text comes back ("full": the reasoning field; "none": excluded).
-# reask (old tools/or_native.py): an empty answer after finish=stop is asked again and accepted from the 3rd attempt
-# (or_native.py:158); an answer-set turn cut at its budget that re-tokenises short of the cap is asked again with 64 more
-# tokens, at most 3 times (the old hand re-ask at cap + 64, now automatic; kvt/gen/answers.py).
+# Re-ask rules are shared by every generating endpoint: globals.toml [reask].
 
 # GLM-5.3 on Z.AI's own FP8 endpoint: the GLM pin going forward (PLAN user decision). New-account limited -> 18 rpm.
 ["glm5.3-zai-fp8"]
@@ -28,7 +26,6 @@ reasoning = {}
 effort = "high"
 thinking_modes = ["on"]
 reasoning_returned = "full"
-reask = { empty_accept_from = 3, cut_extra = 64, cut_rounds = 3 }
 rpm = 18
 workers = 24
 
@@ -43,7 +40,6 @@ reasoning = {}
 effort = "high"
 thinking_modes = ["on"]
 reasoning_returned = "full"
-reask = { empty_accept_from = 3, cut_extra = 64, cut_rounds = 3 }
 rpm = 600
 workers = 24
 
@@ -60,7 +56,6 @@ reasoning = {}
 effort = "high"
 thinking_modes = ["on"]
 reasoning_returned = "full"
-reask = { empty_accept_from = 3, cut_extra = 64, cut_rounds = 3 }
 rpm = 600
 workers = 24
 legacy = true
@@ -80,6 +75,5 @@ reasoning = { max_tokens = 1024, exclude = true }
 effort = "none"
 thinking_modes = ["on"]
 reasoning_returned = "none"
-reask = { empty_accept_from = 1, cut_extra = 0, cut_rounds = 0 }
 rpm = 600
 workers = 8

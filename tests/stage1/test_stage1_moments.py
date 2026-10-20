@@ -136,13 +136,17 @@ def test_state_round_trip_continues_bitwise() -> None:
 
 
 def test_stats_file_round_trip(tmp_path: Path) -> None:
-    from kvt.config.schema import DocSetConfig
+    from kvt.config.load import load_globals
+    from tests.fakes.fake_adapter import FakeConfig, fake_spec
 
     m = accumulate(docs()).result(docs_sha="abc", stride=4, n_docs=3)
-    cfg = DocSetConfig(source="pool", name="generic-mix-v1", families={}, n_train=3, n_select=0, context_len=50,
-                       stride=4, scan_limit=10, token_cap=0)
+    a, b = fake_spec(FakeConfig(family="gqa", seed=1)), fake_spec(FakeConfig(family="gqa", seed=2))
+    schemes = {"source": "s1", "receiver": "s1"}
     path = tmp_path / "moments.safetensors"
-    save_moments(path, m, stats_key="k" * 16, source={"hf_id": "a"}, receiver={"hf_id": "b"}, docs=cfg, tgt=TGT)
+    key = save_moments(path, m, source=a, receiver=b, context_len=50, slot_schemes=schemes, rules=load_globals(),
+                       tgt=TGT)
+    assert key == mom.moments_key(m, source=a, receiver=b, context_len=50, slot_schemes=schemes, rules=load_globals())
+    assert key != mom.moments_key(m, source=a, receiver=b, context_len=51, slot_schemes=schemes, rules=load_globals())
     back = load_moments(path)
     assert (back.docs_sha, back.stride, back.n_docs, back.target_cov, back.scheme) == ("abc", 4, 3, True,
                                                                                         m.scheme)

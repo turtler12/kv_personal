@@ -8,10 +8,11 @@ import pytest
 import torch
 
 from kvt.config.schema import SpeedConfig
-from kvt.maps.trainable import TrainableMap, slotmap_mapper
+from kvt.maps.trainable import TrainableMap
 from kvt.train.batching import PairObjective, Stage2Speed, make_batch, plan_batches, resolve_speed
+from kvt.train.loss_terms import teacher_topk
 from kvt.train.teacher import TeacherCache
-from tests.stage2.conftest import RowsExample, distill_cfg, loss_cfg, toy_examples, toy_map, toy_pair
+from tests.stage2.conftest import distill_cfg, loss_cfg, toy_examples, toy_map, toy_pair, with_rows
 
 SPEED = Stage2Speed(train_batch=8, heldout_batch=8, train_tokens=10 ** 9, heldout_tokens=10 ** 9, recompute=False,
                     src_cache_bytes=0)
@@ -26,9 +27,10 @@ def _setup(family: str, **loss: object):  # noqa: ANN202
     with torch.no_grad():
         for p in tm.parameters():
             p.add_(torch.randn(p.shape, generator=g) * 0.05)
-    obj = PairObjective(src, tgt, TeacherCache(gpu_gb=0, host_gb=1, disk_dir=None), loss_cfg(**loss), speed=SPEED,
-                        device="cpu", memo_train=True)
-    return src, tgt, base, tm, obj
+    cfg = loss_cfg(**loss)
+    obj = PairObjective(src, tgt, TeacherCache(gpu_gb=0, host_gb=1, disk_dir=None), teacher_topk=teacher_topk(cfg),
+                        speed=SPEED, device="cpu", memo_train=True)
+    return src, tgt, cfg, tm, obj
 
 
 def _grads(tm: TrainableMap) -> list[torch.Tensor]:
@@ -47,6 +49,8 @@ def test_make_batch_layout() -> None:
         assert b.attention_mask[i].sum() == p + c and not b.attention_mask[i, :P - p].any()
         assert b.position_ids[i, P - p:P + c].tolist() == list(range(p + c))
         assert b.loss_mask[i].sum() == c and int(b.mapped_len[i]) == p
+    r = make_batch([with_rows(ex[0], 1, 3)], pad_id=0)
+    assert r.loss_mask[0, len(ex[0].prefix):].tolist() == [False, True, True] + [False] * (len(ex[0].cont) - 3)
 
 
 def test_plan_batches_deterministic_and_bounded() -> None:
@@ -66,45 +70,48 @@ CASES = [("gqa", {}), ("mla_dsa", {}), ("gqa", {"divergence": "reverse"}), ("gqa
 
 @pytest.mark.parametrize(("family", "loss"), CASES)
 def test_batched_equals_unbatched(family: str, loss: dict) -> None:
-    _src, _tgt, _base, tm, obj = _setup(family, **loss)
+    _src, _tgt, cfg, tm, obj = _setup(family, **loss)
     ex = toy_examples(4, seed=3)
-    ex = (*ex[:2], RowsExample(**{**ex[2].__dict__, "loss_rows": (1, len(ex[2].cont))}), ex[3])
-    one = [obj.loss([e], tm) for e in ex]
-    sum(one).div(len(ex)).backward()
+    ex = (*ex[:2], with_rows(ex[2], 1), ex[3])
+    one = torch.cat([obj.loss([e], tm, cfg) for e in ex])
+    one.mean().backward()
     g_one = _grads(tm)
-    batched = obj.loss(list(ex), tm)
-    batched.backward()
+    batched = obj.loss(list(ex), tm, cfg)
+    batched.mean().backward()
     g_b = _grads(tm)
-    assert abs(float(batched.detach()) - float(sum(one).detach() / len(ex))) < 1e-5
+    assert torch.allclose(batched.detach(), one.detach(), atol=1e-5)
     for a, b in zip(g_one, g_b, strict=True):
         assert torch.allclose(a, b, atol=1e-5, rtol=1e-4)
 
 
 @pytest.mark.parametrize("family", ["gqa", "mla_dsa"])
 def test_heldout_batched_equals_unbatched_and_eval_path(family: str) -> None:
-    _src, tgt, _base, tm, obj = _setup(family)
+    _src, tgt, _cfg, tm, obj = _setup(family)
     ex = toy_examples(5, seed=4)
     one = [obj.heldout_kls([e], tm)[0] for e in ex]
     assert obj.heldout_kls(list(ex), tm) == pytest.approx(one, abs=1e-5)
-    mapper = slotmap_mapper(tm.fold(), torch.float32)
-    ev = obj.heldout_kls(list(ex), mapper, frozen=False)
+    ev = obj.heldout_kls(list(ex), tm.fold(), map_dtype=torch.float32)
     assert ev == pytest.approx(one, abs=1e-5)       # fp32 fake models: the eval path equals the training path
 
 
 def test_teacher_memo_and_source_cache_exact(tmp_path: Path) -> None:
-    src, tgt, base, tm, _ = _setup("gqa")
+    src, tgt, _cfg, tm, _ = _setup("gqa")
     memo = TeacherCache(gpu_gb=0, host_gb=1, disk_dir=tmp_path / "t")
     speed = Stage2Speed(**{**SPEED.__dict__, "src_cache_bytes": 10 ** 9})
-    obj = PairObjective(src, tgt, memo, loss_cfg(), speed=speed, device="cpu", memo_train=True)
+    obj = PairObjective(src, tgt, memo, teacher_topk=None, speed=speed, device="cpu", memo_train=True)
     ex = list(toy_examples(4, seed=5))
     first = obj.heldout_kls(ex, tm)
     assert memo.misses == 4 and len(list((tmp_path / "t").iterdir())) == 4 and obj.src_cache_bytes > 0
     again = obj.heldout_kls(ex, tm)
     assert again == first and memo.hits >= 4
-    fresh = PairObjective(src, tgt, TeacherCache(gpu_gb=0, host_gb=0, disk_dir=tmp_path / "t"), loss_cfg(),
+    fresh = PairObjective(src, tgt, TeacherCache(gpu_gb=0, host_gb=0, disk_dir=tmp_path / "t"), teacher_topk=None,
                           speed=SPEED, device="cpu", memo_train=True)
     assert fresh.heldout_kls(ex, tm) == pytest.approx(first, abs=1e-7)   # held-out teachers read back from disk
     assert fresh.teacher.disk_hits == 4
+    narrow = [with_rows(e, 1) for e in ex]                                # other supervised rows: other entries
+    assert len({fresh.teacher_key(e) for e in (*ex, *narrow)}) == 8
+    fresh.heldout_kls(narrow, tm)
+    assert fresh.teacher.misses == 4
 
 
 def test_tiny_qwen3_batched_equals_unbatched(tmp_path: Path) -> None:
@@ -124,17 +131,18 @@ def test_tiny_qwen3_batched_equals_unbatched(tmp_path: Path) -> None:
     with torch.no_grad():
         for p in tm.parameters():
             p.add_(torch.randn(p.shape) * 0.05)
-    obj = PairObjective(src, tgt, TeacherCache(gpu_gb=0, host_gb=1, disk_dir=None), loss_cfg(), speed=SPEED,
+    obj = PairObjective(src, tgt, TeacherCache(gpu_gb=0, host_gb=1, disk_dir=None), teacher_topk=None, speed=SPEED,
                         device="cpu", memo_train=True)
+    cfg = loss_cfg()
     ex = toy_examples(3, seed=6, vocab=97, prefix=(5, 12), cont=(3, 8))
     ex = tuple(type(e)(**{**e.__dict__, "prefix": tuple(max(t, 16) for t in e.prefix),
                           "cont": tuple(max(t, 16) for t in e.cont)}) for e in ex)
-    one = [obj.loss([e], tm) for e in ex]
-    sum(one).div(len(ex)).backward()
+    one = torch.cat([obj.loss([e], tm, cfg) for e in ex])
+    one.mean().backward()
     g_one = _grads(tm)
-    b = obj.loss(list(ex), tm)
-    b.backward()
-    assert abs(float(b.detach()) - float(sum(one).detach() / len(ex))) < 1e-5
+    b = obj.loss(list(ex), tm, cfg)
+    b.mean().backward()
+    assert torch.allclose(b.detach(), one.detach(), atol=1e-5)
     for x, y in zip(g_one, _grads(tm), strict=True):
         assert torch.allclose(x, y, atol=1e-5, rtol=1e-4)
     assert obj.heldout_kls(list(ex), tm) == pytest.approx([obj.heldout_kls([e], tm)[0] for e in ex], abs=1e-5)

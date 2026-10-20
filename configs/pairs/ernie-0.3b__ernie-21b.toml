@@ -1,23 +1,12 @@
-# ERNIE-4.5-0.3B -> ERNIE-4.5-21B-A3B (1018 non-Qwen proof of concept, reports/1018_nonqwen_generic.md): the
-# canonical sup1k recipe (rc-8660e1807241) unchanged; all 240 generic-mix docs reach 32768 ERNIE tokens, so the
-# stage-1 doc set is the Qwen one. No thinking toggle (answers and evals are reasoning off); stage-1 docs carry no
-# start token (seq_prefix = [], as the fitted map).
+# ERNIE-4.5-0.3B -> ERNIE-4.5-21B-A3B (1018): the canonical sup1k recipe (never-thinking receiver: supervise "both" =
+# the whole turn, DECISIONS #40). Evals: what the 1018 report ran (QuALITY-off, DevEval, QMSum; DECISIONS #8).
 source = "ernie-0.3b"
 receiver = "ernie-21b"
-stage1_context_len = {}
-# #23: a never-thinking receiver supervises 'answer' (= the whole turn, as before)
-map_override = { "stage2.cont.supervise" = "answer" }
-# What runs on the selected evals (DECISIONS #25; map / control arms on the evals their entry's scope allows).
 arms = ["native:source", "map:sup1k", "native:receiver"]
-[layout]
-# One H200 holds source + receiver + map for this pair (old 1017 / 1018 runs: one job per GPU, no device_map).
-fit = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
-eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
 
 [backends]
 answers = "hf"
 natives = { "ernie-0.3b" = "hf", "ernie-21b" = "hf" }
-parity_n = 0
 
 [maps.sup1k]
 preset = "kvlingo"
@@ -26,19 +15,5 @@ evals = "selection"
 preset = "kvlingo-smoke"
 evals = "selection"
 
-[controls]                      # no controls for this pair (DECISIONS #26: presets in configs/controls, none run by default)
-
-# DECISIONS #8: the three evals of the 1018 report (QuALITY-off, DevEval, QMSum; every item, reasoning off: no
-# thinking toggle). Growing it is a one-line change (suite = "off12" holds every reasoning-off eval).
 [evals]
 suite = "ernie3"
-add = []
-drop = []
-substitute = {}
-n = {}
-n_all = "none"
-
-[plot]
-source = "ERNIE-4.5-0.3B"
-receiver = "ERNIE-4.5-21B-A3B"
-models = {}

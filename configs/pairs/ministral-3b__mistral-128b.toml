@@ -1,34 +1,23 @@
 # Ministral-3-3B -> Mistral-Medium-3.5-128B (1018). Both use the 128B's tokenizer and chat template (critic #25).
-# Maps (legacy run configs in scratchpads/cleanup/legacy_rc/):
-#   sup1k      = 1018_mistral_sup1k_L31500.json (rc-f6d4a0544319): kvlingo, nu 8, stage-1 docs at 31500 tokens
-#   sup1k_nu16 = 1018_mistral_sup1k_nu16_bos_L31500.json (rc-fdbb2bdf6ef3, the 1018 winner): nu 16 + <s>-prefixed docs
-# context_len 31500: with the Mistral tokenizer only 215 of the 240 generic-mix docs reach 32768 tokens; 31500 keeps
-# the same 232-doc set and order (declared shape change, 1018 report). BOS is now a model property
-# (configs/models/*: seq_prefix = ["<s>"]), so sup1k / sup1k_nu16 fit on <s>-prefixed stage-1 docs: a new sup1k (nu 8)
-# fit is NOT rc-f6d4a0544319 (no BOS). The two maps fitted WITHOUT <s> are read-only legacy entries (DECISIONS #7):
-#   legacy_sup1k      = rc-f6d4a0544319 (nu 8, no BOS)
-#   legacy_sup1k_nu16 = rc-534afba18e33 (nu 16, no BOS)
-# addressed by legacy_run_key (maps/legacy/<pair>/rc-<hash>/ + LEGACY.md; the record holds the no-BOS identities
-# they were trained with);
-# never fitted, never re-keyed under today's identity, so they cannot collide with sup1k / sup1k_nu16.
+#   sup1k      = legacy_rc/1018_mistral_sup1k_L31500.json (rc-f6d4a0544319): kvlingo, nu 8, docs at 31500 tokens
+#   sup1k_nu16 = legacy_rc/1018_mistral_sup1k_nu16_bos_L31500.json (rc-fdbb2bdf6ef3, the 1018 winner, plotted)
+# 31500: with the Mistral tokenizer only 215 of the 240 generic-mix docs reach 32768 tokens; 31500 keeps the same
+# 232-doc set (1018 report). BOS is a model property (seq_prefix = ["<s>"]), so the two maps fitted WITHOUT <s> are
+# read-only legacy entries (DECISIONS #7 / #35: maps/legacy/<pair>/rc-<hash>/ + LEGACY.md), never fitted or re-keyed.
+# Never-thinking receiver: supervise "both" = the whole turn (DECISIONS #40).
 source = "ministral-3b"
 receiver = "mistral-128b"
-# preset 32768 -> 31500 Mistral tokens: the same 232 docs survive (1018 run; #20)
 stage1_context_len = { "32768" = 31500 }
-# #23: a never-thinking receiver supervises 'answer' (= the whole turn, as before)
-map_override = { "stage2.cont.supervise" = "answer" }
-# What runs on the selected evals (DECISIONS #25; map / control arms on the evals their entry's scope allows).
 arms = ["native:source", "map:sup1k_nu16", "native:receiver"]
 [layout]
-# 3 x H200 (old 1018 fit: receiver on GPUs 0-2, the 3B source + map on GPU 0, which takes a 0.6 share of the 128B's
-# layers, old KVT_RECEIVER_GPU0_SHARE = 0.6 -> 20/34/34 layers). Evals: equal shares (old evals used share 1.0).
+# 3 x H200: receiver on 0-2, the source + map on GPU 0 with a 0.6 share of the 128B's layers (old
+# KVT_RECEIVER_GPU0_SHARE); evals at equal shares.
 fit = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 0.6 }
 eval = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 1.0 }
 
 [backends]
 answers = "hf"
 natives = { "ministral-3b" = "hf", "mistral-128b" = "hf" }
-parity_n = 0
 
 [maps.sup1k]
 preset = "kvlingo"
@@ -50,22 +39,9 @@ legacy_run_key = "rc-534afba18e33"
 preset = "kvlingo-smoke"
 evals = "selection"
 
-[controls]                      # no controls for this pair (DECISIONS #26: presets in configs/controls, none run by default)
-
-# 1018 Mistral protocol (old full_evals.sh, plot_1018_mistral.py; DECISIONS #8): the mistral13 suite = the 18 evals
-# without the five long-QA _think evals (user decision: under reasoning_effort none the 3B answers at once) and
-# ZebraLogic as zebralogic_cot (visible CoT; no thinking toggle). n: DevEval 500 and QMSum 274 (every item), every
-# other eval the first 200 (old --examples 200; n_all clips: BAMBOO 84 and LongBench v2 97 = all). Plotted map = sup1k_nu16 (the
-# 1018 winner, fdbb2bdf6ef3, fitted with <s>: today's identity).
+# The mistral13 protocol (old full_evals.sh; DECISIONS #8): full18 without the long-QA _think evals and ZebraLogic as
+# zebralogic_cot; DevEval 500 and QMSum 274 (every item), every other eval the first 200 (n_all clips).
 [evals]
 suite = "mistral13"
-add = []
-drop = []
-substitute = {}
 n = { "deveval" = 500, "qmsum" = 274 }
 n_all = 200
-
-[plot]
-source = "Ministral-3-3B"
-receiver = "Mistral-Medium-3.5-128B"
-models = {}

@@ -78,9 +78,7 @@ say "restore rc=$RESTORE_RC: $(tail -n 1 "$LOGS/restore.log")"
 
 # -- 5. scorer envs (need the restored data pins) --------------------------------------------------------------------
 mkdir -p /nonexistent_path
-"$PY" -c "import sys; from pathlib import Path; from kvt.pipeline.runner import run; \
-sys.exit(run(Path(sys.argv[1]), plan_only=False, takeover=sys.argv[2] == '--takeover', kinds=('scorer_env',), \
-restore=False))" "$PIPELINE" "${TAKEOVER:-none}" > "$LOGS/scorer_envs.log" 2>&1
+"$PY" -m kvt run "$PIPELINE" --only scorer_env --no-restore $TAKEOVER > "$LOGS/scorer_envs.log" 2>&1
 SCORER_RC=$?
 say "scorer envs rc=$SCORER_RC: $(tail -n 1 "$LOGS/scorer_envs.log")"
 

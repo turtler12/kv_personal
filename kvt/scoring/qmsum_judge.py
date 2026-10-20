@@ -9,15 +9,16 @@ clearly implied by the answer; plus ROUGE-L (stemmed) and the answer length in w
 * Key facts: the frozen extraction ``keyfacts_gemini-2.5-flash.json`` of the ``qmsum-keyfacts`` data pin (2-8 facts per
   eval reference; built once by the old ``facts`` command and never rebuilt here).
 * A judge reply counts only with finish ``stop`` and exactly one JSON list of fact numbers in 1..n (a ```json fence
-  is allowed); otherwise it is re-asked (up to :data:`ATTEMPTS`, exponential backoff + jitter). A row whose judgment
+  is allowed); otherwise it is re-asked (up to ``attempts``, exponential backoff + jitter). A row whose judgment
   is still missing is NOT written: it stays pending (the plot shows the arm as pending) and the next run re-asks.
 * Paid calls: the runner's ``--plan`` refuses this scorer unless ``PipelineConfig.allow_paid``. The served dated slug /
   provider is recorded per row (``detail.served``) and must stay equal to the first one recorded in the file
   (``ServedDrift`` otherwise).
-* Documented constants (DECISIONS #33 (d); a change is a new scorer version): :data:`MAX_TOKENS` = 4096 judge tokens
-  (reasoning included), :data:`ATTEMPTS` = 6, :data:`SUPPORT_PROMPT` (verbatim; its sha is recorded on every judged
-  row as ``detail.prompt_sha``); temperature 0 = no sampling parameters sent. Parallel requests =
-  the endpoint's ``workers`` (rate mechanics).
+* Settings (``[scorers.qmsum_judge]``, recorded in the score header): ``max_tokens`` judge tokens (reasoning
+  included; old 4096), ``attempts`` (old 6), ``sampling = "provider_default"`` (the only rule: no sampling parameters
+  and no seed are sent, as the old judge did). Constant (a change is a new scorer version): :data:`SUPPORT_PROMPT`
+  (verbatim; its sha is recorded on every judged row as ``detail.prompt_sha``). Parallel requests = the endpoint's
+  ``workers`` (rate mechanics).
 """
 
 from __future__ import annotations
@@ -42,8 +43,6 @@ from kvt.scoring.common import Reply, gen_outcome, score_row
 NAME = "qmsum_judge"
 VERSION = SCORERS[NAME].version
 ENDPOINT = SCORERS[NAME].endpoint
-MAX_TOKENS = 4096                 # completion budget incl. reasoning (old JUDGE_MAX_TOKENS)
-ATTEMPTS = 6
 KEYFACTS_PIN = "qmsum-keyfacts"
 KEYFACTS_FILE = "keyfacts_gemini-2.5-flash.json"
 # the pilot's judge prompt (old tools/gen_pilot.py JUDGE_API_SUPPORT), verbatim
@@ -121,7 +120,8 @@ class Judge:
     """The pinned judge endpoint: ``ask(prompt) -> (supported numbers | None, info)``. ``client`` = an
     ``OpenRouterClient`` of the endpoint (built from ``configs/openrouter.toml`` when None)."""
 
-    def __init__(self, client: Any = None, *, sleep: Callable[[float], None] = time.sleep) -> None:
+    def __init__(self, client: Any = None, *, max_tokens: int, attempts: int,
+                 sleep: Callable[[float], None] = time.sleep) -> None:
         if client is None:
             from kvt.config.load import load_endpoints
             from kvt.gen.openrouter import OpenRouterClient
@@ -129,19 +129,19 @@ class Judge:
             client = OpenRouterClient(load_endpoints()[str(ENDPOINT)])
             client.probe()
         self.client = client
-        self.sleep = sleep
+        self.max_tokens, self.attempts, self.sleep = max_tokens, attempts, sleep
         self.served: dict[str, str] | None = None
 
     def body(self, prompt: str) -> dict[str, Any]:
-        b = self.client.body([{"role": "user", "content": prompt}], max_tokens=MAX_TOKENS, sampling=None, seed=0,
+        b = self.client.body([{"role": "user", "content": prompt}], max_tokens=self.max_tokens, sampling=None, seed=0,
                              thinking=True)
-        b.pop("seed", None)           # the judge never sent a seed (temperature 0)
+        b.pop("seed", None)           # provider_default: the judge never sent a seed
         return b
 
     def ask(self, prompt: str, n_facts: int) -> tuple[list[int] | None, dict[str, Any]]:
         info: dict[str, Any] = {"attempts": 0, "finish_reason": None, "error": None}
         body = self.body(prompt)
-        for a in range(ATTEMPTS):
+        for a in range(self.attempts):
             info["attempts"] = a + 1
             reply = self.client.ask(body, attempts=1)
             info.update(finish_reason=reply.finish, error=reply.error,
@@ -155,7 +155,7 @@ class Judge:
                 info["error"] = "unparsable reply"
             elif info["error"] is None:
                 info["error"] = f"finish_reason {reply.finish!r}, content {'empty' if not reply.content else 'set'}"
-            if a + 1 < ATTEMPTS:
+            if a + 1 < self.attempts:
                 self.sleep(min(60.0, 2.0 ** a) * (1 + 0.25 * random.random()))
         return None, info
 
@@ -172,15 +172,18 @@ def _check_served(pin: dict[str, str] | None, served: Mapping[str, str]) -> dict
 # ------------------------------------------------------------------------------------------------- scorer
 @register_scorer(NAME)
 def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
-          client: Any = None, keyfacts_path: Path | None = None, workers: int | None = None,
+          max_tokens: int, attempts: int, sampling: str, client: Any = None, keyfacts_path: Path | None = None,
           served_pin: Mapping[str, str] | None = None, sleep: Callable[[float], None] = time.sleep
           ) -> Iterator[ScoreRow]:
-    """``client`` = the judge's ``OpenRouterClient`` (tests: a fake with ``body`` / ``ask`` / ``endpoint``);
-    ``served_pin`` = the served endpoint recorded by the file's first judged row (None: pinned by this run's first);
-    ``sleep`` = the retry backoff's sleep."""
+    """``max_tokens`` / ``attempts`` / ``sampling`` = the settings (module doc); ``client`` = the judge's
+    ``OpenRouterClient`` (tests: a fake with ``body`` / ``ask`` / ``endpoint``); ``served_pin`` = the served endpoint
+    recorded by the file's first judged row (None: pinned by this run's first); ``sleep`` = the retry backoff's
+    sleep."""
+    if sampling != "provider_default":
+        raise ValueError(f"qmsum judge: sampling {sampling!r} is not implemented (provider_default only)")
     facts, kf_sha = keyfacts(keyfacts_path)
     name = score_file_name(NAME)
-    base = {"judge": ENDPOINT, "keyfacts_sha256": kf_sha, "prompt_sha": PROMPT_SHA, "max_tokens": MAX_TOKENS}
+    base = {"judge": ENDPOINT, "keyfacts_sha256": kf_sha, "prompt_sha": PROMPT_SHA}
     judged: list[tuple[ResultRow, str, dict[str, Any]]] = []
     for r in rows:
         item = items[r.id]
@@ -200,10 +203,9 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
         judged.append((r, text, detail))
     if not judged:
         return
-    judge = Judge(client, sleep=sleep)
+    judge = Judge(client, max_tokens=max_tokens, attempts=attempts, sleep=sleep)
     pin = dict(served_pin) if served_pin else None
-    n_workers = workers or judge.client.endpoint.workers
-    with ThreadPoolExecutor(max_workers=n_workers) as pool:
+    with ThreadPoolExecutor(max_workers=judge.client.endpoint.workers) as pool:
         futs = {pool.submit(judge.ask, support_prompt(facts[r.id], text), len(facts[r.id])): (r, detail)
                 for r, text, detail in judged}
         try:

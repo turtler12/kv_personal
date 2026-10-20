@@ -22,9 +22,10 @@ One pass (:meth:`PaddedEngine.generate`):
    logits, never on the slot, the slot count or the other rows. Rows with different ``Sampling`` share a step and are
    picked per sampling group (``pick`` is row-wise, so grouping does not change any draw).
 4. **Ends.** A row ends on a stop id (kept; ``finish = "stop"``), at ``max_new`` tokens (``"length"`` = out of
-   budget) or, when the request asks for it (``stop_loops``), early on a loop (:func:`is_looping`, checked every
-   :data:`LOOP_CHECK_EVERY` of the row's own tokens; ``"length"`` with fewer than ``max_new`` tokens; the old eval
-   behaviour). Finished rows stream to ``sink`` as they end; rows in ``done`` are skipped.
+   budget) or, when the request asks for it (``stop_loops``), early on a loop (:func:`is_looping` with the globals
+   ``[loop]`` rule, checked every ``loop.check_every`` of the row's own tokens; ``"length"`` with fewer than
+   ``max_new`` tokens; the old eval behaviour). Finished rows stream to ``sink`` as they end; rows in ``done`` are
+   skipped.
 
 Async prefill of the next request is NOT done: the adapters' decode states switch the shared model's attention
 implementation for their own forwards (``kvt.models.gqa._attn_impl``), so a concurrent native prefill on another
@@ -43,13 +44,13 @@ from typing import Literal
 import torch
 from torch import Tensor
 
-from kvt.config.schema import Sampling
+from kvt.config.schema import LoopConfig, Sampling
 from kvt.engine.base import UniformStream, pick
 from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.models.base import DecodeState, ModelAdapter, NativeCache
+from kvt.models.placement import free_bytes
 
-__all__ = ["AUTO_MAX_SLOTS", "BUCKET_MIN", "LOOP_CHECK_EVERY", "Bucket", "PaddedEngine", "is_looping",
-           "kv_budget_bytes", "plan_buckets"]
+__all__ = ["AUTO_MAX_SLOTS", "BUCKET_MIN", "Bucket", "PaddedEngine", "is_looping", "kv_budget_bytes", "plan_buckets"]
 
 log = logging.getLogger(__name__)
 
@@ -58,17 +59,16 @@ BUCKET_MIN = 1024            # needs up to this share one bucket (no point in ti
 FREE_FRACTION = 0.9          # of a device's free memory usable for decode-state KV
 DEVICE_RESERVE = 4 << 30     # bytes per device kept free for activations, logits and allocator slack
 PREFILL_COPIES = 3           # transient prefix caches of one prefill (old reason.auto_batch reserve: 3 x prefix KV)
-LOOP_MIN_PERIOD, LOOP_MAX_PERIOD, LOOP_REPEATS, LOOP_CHECK_EVERY = 4, 256, 3, 256
 
 
-def is_looping(tokens: Sequence[int]) -> bool:
-    """DIAGNOSTIC: the tail is one block of p tokens repeated >= LOOP_REPEATS times back to back (4 <= p <= 256), a
-    degenerate generation (old ``kvt.reason.is_looping``)."""
+def is_looping(tokens: Sequence[int], loop: LoopConfig) -> bool:
+    """The tail is one block of p tokens repeated >= ``loop.repeats`` times back to back (``min_period <= p <=
+    max_period``), a degenerate generation (old ``kvt.reason.is_looping``)."""
     n = len(tokens)
     seq = list(tokens)
-    for p in range(LOOP_MIN_PERIOD, min(LOOP_MAX_PERIOD, n // LOOP_REPEATS) + 1):
+    for p in range(loop.min_period, min(loop.max_period, n // loop.repeats) + 1):
         block = seq[n - p:]
-        if all(seq[n - (r + 1) * p:n - r * p] == block for r in range(1, LOOP_REPEATS)):
+        if all(seq[n - (r + 1) * p:n - r * p] == block for r in range(1, loop.repeats)):
             return True
     return False
 
@@ -118,32 +118,29 @@ def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int, budget_byt
 
 
 def kv_budget_bytes(adapter: ModelAdapter, longest_prompt: int) -> int:
-    """Bytes of decode-state KV the adapter's devices can hold now ("auto" slots): per device, ``FREE_FRACTION`` of its
-    free memory minus ``DEVICE_RESERVE`` and ``PREFILL_COPIES`` prefix caches of the longest prompt (its layer share),
-    divided by its layer share; the smallest over devices. KV bytes per token: ``CacheSpec.bytes_per_token`` (bf16
-    caches). CPU: half of the available host memory minus the prefill copies."""
+    """Bytes of decode-state KV the adapter's devices can hold now ("auto" slots): per device,
+    ``FREE_FRACTION * placement.free_bytes(device) - DEVICE_RESERVE - PREFILL_COPIES`` prefix caches of the longest
+    prompt (its layer share), divided by its layer share; the smallest over devices. KV bytes per token:
+    ``CacheSpec.bytes_per_token`` (bf16 caches)."""
     bpt = adapter.cache.bytes_per_token()
     devs = list(adapter.layer_devices)
-    if all(d.type == "cuda" for d in devs):
-        best: float | None = None
-        for d in set(devs):
-            share = devs.count(d) / len(devs)
-            free = torch.cuda.mem_get_info(d)[0]
-            room = FREE_FRACTION * free - DEVICE_RESERVE - PREFILL_COPIES * bpt * share * longest_prompt
-            per = room / share
-            best = per if best is None else min(best, per)
-        return max(0, int(best or 0))
-    import psutil
-
-    avail = psutil.virtual_memory().available
-    return max(0, int(0.5 * avail - PREFILL_COPIES * bpt * longest_prompt))
+    per = []
+    for d in set(devs):
+        share = devs.count(d) / len(devs)
+        room = FREE_FRACTION * free_bytes(d) - DEVICE_RESERVE - PREFILL_COPIES * bpt * share * longest_prompt
+        per.append(room / share)
+    return max(0, int(min(per)))
 
 
 # ------------------------------------------------------------------------------------------------- rows
 @dataclass
 class _Row:
+    """One running request; ``loop`` = the loop rule when the request stops loops (eval rows), else None (answer
+    sets and student rollouts keep their loops, old ``stop_loops=False``)."""
+
     req: GenRequest
     stream: UniformStream | None
+    loop: LoopConfig | None
     out: list[int] = field(default_factory=list)
     finish: Finish | None = None
 
@@ -157,18 +154,10 @@ class _Row:
         if n >= self.req.max_new:
             self.finish = "length"
             return True
-        if _stops_loops(self.req) and n % LOOP_CHECK_EVERY == 0 and is_looping(self.out):
+        if self.loop is not None and n % self.loop.check_every == 0 and is_looping(self.out, self.loop):
             self.finish = "length"
             return True
         return False
-
-
-def _stops_loops(req: GenRequest) -> bool:
-    """Whether a looping row ends early. Eval generations stop loops (old ``reason.generate``), answer sets and
-    student rollouts keep them (old ``stop_loops=False``). ``GenRequest.stop_loops`` is requested in
-    ``scratchpads/cleanup/ifc_F-gen.md`` #1; until it lands every request keeps its loops (same tokens up to the loop,
-    only a longer run)."""
-    return bool(getattr(req, "stop_loops", False))
 
 
 def _check(req: GenRequest) -> None:
@@ -183,15 +172,16 @@ def _check(req: GenRequest) -> None:
 
 # ------------------------------------------------------------------------------------------------- engine
 class PaddedEngine:
-    """Eager continuous batching over ``adapter.new_decode_state`` (module doc). ``slots`` / ``cuda_graphs`` =
-    ``SpeedConfig.ring_slots`` / ``.cuda_graphs`` (the padded engine never captures graphs); ``served`` = the
-    provenance written into every result (``GenResult.served``)."""
+    """Eager continuous batching over ``adapter.new_decode_state`` (module doc). ``slots`` =
+    ``SpeedConfig.ring_slots``; ``loop`` = the globals ``[loop]`` rule (rows of ``stop_loops`` requests); ``served`` =
+    the provenance written into every result (``GenResult.served``)."""
 
-    def __init__(self, adapter: ModelAdapter, *, slots: int | Literal["auto"] = "auto",
+    def __init__(self, adapter: ModelAdapter, *, loop: LoopConfig, slots: int | Literal["auto"] = "auto",
                  served: Mapping[str, str] | None = None) -> None:
         if slots != "auto" and int(slots) < 1:
             raise ValueError(f"slots must be >= 1 or 'auto', got {slots}")
         self.adapter = adapter
+        self.loop = loop
         self.slots = slots
         self.served = dict(served or {})
         self._prefix: tuple[str, NativeCache] | None = None
@@ -281,7 +271,8 @@ class PaddedEngine:
             while queue:
                 req = queue.popleft()
                 logits = self._start(state, slot, req)
-                row = _Row(req, None if req.sampling is None else UniformStream(req.seed))
+                row = _Row(req, None if req.sampling is None else UniformStream(req.seed),
+                           self.loop if req.stop_loops else None)
                 if row.push(_pick(logits[None], [row])[0]):
                     finish(row)
                     continue

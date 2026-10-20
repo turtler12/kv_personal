@@ -4,19 +4,19 @@ bootstrap CIs, ``kind = "pair"`` (one pair's arms) or ``kind = "ladder"`` (one s
 **What is drawn** comes only from config: the evals = the pair's selection (``EvalSelection.resolve`` + ``n_for``),
 restricted to the pipeline jobs' evals of that pair; the bars = the pair's ``arms``, with maps and controls restricted
 to the jobs' ``maps`` / ``controls`` and resolved per eval by ``kvt.evals.arms.resolve_arms`` (each map / control on
-the evals its entry's ``evals`` scope allows); display names from ``PairConfig.plot``. Bar order per group: source
+the evals its entry's ``evals`` scope allows); models are named by ``ModelSpec.label``. Bar order per group: source
 native | maps (config order) | controls | other natives | receiver native; a ``qonly`` arm is a dashed line across
 its group. Supergroups follow ``EvalSpec.group`` (short / long context x reasoning off / on, generation), with the old
 green (short output) / red (long output) backgrounds, separators and the rule box. Chance = ``EvalSpec.chance``, else
 the mean of 1 / options over the group's target items. Every number comes from :mod:`kvt.analysis.results` (exact
-result files, retry merged, scores joined) and :class:`~kvt.analysis.stats.ClusterBoot` with the plot's
-``PlotStats`` (``n_boot``, ``boot_seed``, the gap rule).
+result files, retry merged, scores joined) and :class:`~kvt.analysis.stats.ClusterBoot` with ``GlobalsConfig.plot``
+(``n_boot``, ``boot_seed``, the gap rule, ``require_retry_complete``).
 
 **Items (DECISIONS #38).** A group's target = the eval's first N items (``full``: N = the selection's n for the
-eval; ``screen``: N = ``PipelineConfig.screen_n`` else ``EvalSpec.screen_n``, clipped to n). Each bar = that arm's
-mean over EVERY target item it has, with its own document-clustered CI and a tiny ``n=k`` (complete) or ``n=k/N``
-(items still pending) under it; there is no forced intersection. Paired statistics (differences vs the source /
-receiver natives and gap recovered) are computed on the items COMMON to the arms compared, each with its own
+eval; ``screen``: N = ``PipelineConfig.screen_n`` else ``GlobalsConfig.runner.screen_n``, clipped to n). Each bar =
+that arm's mean over EVERY target item it has, with its own document-clustered CI and a tiny ``n=k`` (complete) or
+``n=k/N`` (items still pending) under it; there is no forced intersection. Paired statistics (differences vs the
+source / receiver natives and gap recovered) are computed on the items COMMON to the arms compared, each with its own
 resamples, and every such number carries its own n. A map / control without an artifact is "not fitted" /
 "not trained".
 
@@ -35,6 +35,7 @@ import json
 import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from functools import cache
 from pathlib import Path
 from typing import Literal
 
@@ -45,11 +46,13 @@ from kvt.config.schema import (
     AttnCalibConfig,
     EvalRegistry,
     EvalSpec,
+    GlobalsConfig,
     KLDistillConfig,
     LoraKLControl,
     MethodConfig,
     ModelSpec,
     PairConfig,
+    PairPlot,
     PipelineConfig,
     PlotConfig,
     PlotStats,
@@ -111,20 +114,16 @@ class PlotInputs:
 
     @classmethod
     def default(cls, artifacts: Mapping[str, PairArtifacts], *, root: Path | None = None) -> PlotInputs:
-        """Item lists from the bench loaders (data pins + the eval's filter tokenizer), versions from the benches."""
+        """Item lists from the bench loaders (data pins + ``GlobalsConfig.items.filter_tokenizer``), versions from the
+        benches."""
         from kvt.analysis.results import item_list
-        from kvt.config.load import load_model
+        from kvt.config.load import load_globals, load_model
         from kvt.evals.benches import bench
         from kvt.models.registry import load_tokenizer
 
-        toks: dict[str, object] = {}
-
-        def items_of(spec: EvalSpec) -> ItemList:
-            if spec.filter_tokenizer not in toks:
-                toks[spec.filter_tokenizer] = load_tokenizer(load_model(spec.filter_tokenizer))
-            return item_list(spec, toks[spec.filter_tokenizer])  # type: ignore[arg-type]
-
-        return cls(artifacts=artifacts, items_of=items_of, bench_version=lambda b: bench(b).version, root=root)
+        tok = cache(lambda: load_tokenizer(load_model(load_globals().items.filter_tokenizer)))
+        return cls(artifacts=artifacts, items_of=lambda spec: item_list(spec, tok()),
+                   bench_version=lambda b: bench(b).version, root=root)
 
 
 # ------------------------------------------------------------------------------------------------- table
@@ -304,20 +303,23 @@ def _refs(names: Sequence[str], have: Mapping[str, object]) -> dict[str, object]
     return {n: have.get(n) or ArtifactRef(key=PENDING, digest=PENDING) for n in names}
 
 
+def _name(models: Mapping[str, ModelSpec], model: str) -> str:
+    """The display name of a model (``ModelSpec.label``, else its config name)."""
+    return models[model].label or model
+
+
 def _pair_arm_specs(pair: PairConfig, spec: EvalSpec, arts: PairArtifacts, registry: EvalRegistry,
-                    endpoints: Mapping[str, object]) -> list[_ArmSpec]:
+                    endpoints: Mapping[str, object], models: Mapping[str, ModelSpec]) -> list[_ArmSpec]:
     from kvt.evals.arms import resolve_arms
 
     arms = resolve_arms(pair, spec, maps=_refs(list(pair.maps), arts.maps),
                         controls=_refs(list(pair.controls), arts.controls), endpoints=endpoints,  # type: ignore[arg-type]
                         evals=registry)
-    names = pair.plot
     out: list[_ArmSpec] = []
     method_seen: dict[str, int] = {}
     for a in arms:
         if a.kind in ("native", "qonly"):
-            disp = names.source if a.model == pair.source else names.receiver if a.model == pair.receiver \
-                else names.models.get(a.model, a.model)
+            disp = _name(models, a.model)
             if a.kind == "qonly":
                 out.append(_ArmSpec(a, "qonly", f"{disp} w/o context", f"{disp} without context", QONLY_COLOR,
                                     QONLY_COLOR, 1.0, None))
@@ -377,12 +379,6 @@ class _Boots:
         return self.cache[ids]
 
 
-def _target(spec: EvalSpec, n: int, items: ItemList, phase: Phase, screen_n: int | None) -> int:
-    """The phase's target item count (module doc)."""
-    n = min(n, len(items.ids))
-    return n if phase == "full" else min(screen_n if screen_n is not None else spec.screen_n, n)
-
-
 def _diffs(arm: str, low: str, high: str, have: Mapping[str, set[str]], vals: Mapping[str, ArmValues],
            boots: _Boots, stats: PlotStats) -> dict[str, Stat | None]:
     """Paired differences of ``arm`` vs the ``low`` / ``high`` natives and its gap recovered, each on the items common
@@ -401,20 +397,21 @@ def _diffs(arm: str, low: str, high: str, have: Mapping[str, set[str]], vals: Ma
 
 
 def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, models: Mapping[str, ModelSpec],
-           phase: Phase, screen_n: int | None, stats: PlotStats, *,
-           diff_pairs: Sequence[tuple[str, str, str]]) -> Group:
-    """``diff_pairs`` = (bar arm, low native arm, high native arm): paired differences + gap recovered."""
+           rules: GlobalsConfig, screen_n: int | None, *, diff_pairs: Sequence[tuple[str, str, str]]) -> Group:
+    """``screen_n`` None = the full phase; ``diff_pairs`` = (bar arm, low native arm, high native arm): paired
+    differences + gap recovered."""
     from kvt.scoring.base import score_file_name, scorer_info
 
     items = inp.items_of(spec)
     n = min(n, len(items.ids))
-    N = _target(spec, n, items, phase, screen_n)
+    N = n if screen_n is None else min(screen_n, n)
     wanted = items.prefix(N)
     version = inp.bench_version(spec.bench)
+    stats = rules.plot
     vals: dict[str, ArmValues] = {}
     for s in specs:
         if s.missing is None:
-            vals[s.arm.label] = values(spec, s.arm, wanted=wanted, models=models, bench_version=version,
+            vals[s.arm.label] = values(spec, s.arm, wanted=wanted, models=models, rules=rules, bench_version=version,
                                        root=inp.root)
     have = {k: set(v.values) for k, v in vals.items()}
     lock, refused = None, None
@@ -511,10 +508,12 @@ def _inputs_sha(groups: Sequence[Group]) -> str:
 
 
 # ------------------------------------------------------------------------------------------------- build
-def _load(inp: PlotInputs) -> tuple[EvalRegistry, dict[str, ModelSpec], dict[str, object]]:
-    from kvt.config.load import load_endpoints, load_evals, load_models
+def _load(inp: PlotInputs) -> tuple[EvalRegistry, dict[str, ModelSpec], dict[str, object], GlobalsConfig]:
+    from kvt.config.load import load_endpoints, load_evals, load_globals, load_models
 
-    return load_evals(root=inp.configs), load_models(root=inp.configs), load_endpoints(root=inp.configs)  # type: ignore[return-value]
+    root = inp.configs
+    return (load_evals(root=root), load_models(root=root), load_endpoints(root=root),  # type: ignore[return-value]
+            load_globals(root=root))
 
 
 def _map_caption(pair: PairConfig, names: set[str]) -> list[str]:
@@ -532,11 +531,13 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
     """Every plotted number of ``cfg`` (module doc)."""
     from kvt.config.load import load_pair
 
-    registry, models, endpoints = _load(inputs)
+    registry, models, endpoints, rules = _load(inputs)
+    if rules.plot.ci != "percentile95" or rules.plot.cluster_by != "doc":
+        raise ValueError(f"plot statistics {rules.plot.ci} / cluster_by {rules.plot.cluster_by} are not implemented")
+    screen_n = None if phase == "full" else (pipeline.screen_n or rules.runner.screen_n)
     groups: list[Group] = []
     sub: list[str] = []
-    if cfg.kind == "pair":
-        assert cfg.pair is not None
+    if isinstance(cfg, PairPlot):
         pair = load_pair(cfg.pair, root=inputs.configs)
         evals, maps, controls = _jobs(pipeline, pair.name)
         pair = _restrict(pair, maps, controls)
@@ -545,12 +546,12 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
             if evals is not None and eid not in evals:
                 continue
             spec = registry.evals[eid]
-            specs = _pair_arm_specs(pair, spec, arts, registry, endpoints)
+            specs = _pair_arm_specs(pair, spec, arts, registry, endpoints, models)
             src = next((s.arm.label for s in specs if s.role == "source"), "")
             recv = next((s.arm.label for s in specs if s.role == "receiver"), "")
             dp = [(s.arm.label, src, recv) for s in specs if s.role in ("map", "control", "extra")]
-            groups.append(_group(spec, n, specs, inputs, models, phase, pipeline.screen_n, cfg.stats, diff_pairs=dp))
-        S, R = pair.plot.source, pair.plot.receiver
+            groups.append(_group(spec, n, specs, inputs, models, rules, screen_n, diff_pairs=dp))
+        S, R = _name(models, pair.source), _name(models, pair.receiver)
         title = f"{S}→{R} KV-cache transfer: accuracy per benchmark (A = {S} alone, B = {R} alone)"
         used = {b.arm.split(":", 1)[1] for g in groups for b in g.bars if b.role == "map"}
         sub = _map_caption(pair, used)
@@ -559,7 +560,6 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
                                                                   for k, v in pair.backends.legacy.items()))
         rule = "translucent = task specific, solid = generic\ngreen background = short output, red background = long output"
     else:
-        assert cfg.source is not None and cfg.map is not None
         pairs = [load_pair(f"{cfg.source}__{r}", root=inputs.configs) for r in cfg.receivers]
         order: dict[str, int] = {}
         for p in pairs:
@@ -575,19 +575,20 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
                 if eid not in dict(pair_evals(p, registry)):
                     continue
                 q = _restrict(p, {cfg.map}, set(), arms=("native:source", f"map:{cfg.map}", "native:receiver"))
-                got = _pair_arm_specs(q, spec, inputs.artifacts.get(p.name, PairArtifacts()), registry, endpoints)
-                specs_k = _ladder_specs(got, p, cfg.map, LADDER_COLORS[k % len(LADDER_COLORS)])
+                got = _pair_arm_specs(q, spec, inputs.artifacts.get(p.name, PairArtifacts()), registry, endpoints,
+                                      models)
+                specs_k = _ladder_specs(got, p, cfg.map, LADDER_COLORS[k % len(LADDER_COLORS)], models)
                 if not any(s.role == "source" for s in specs):
                     specs += [s for s in specs_k if s.role == "source"]
                 specs += [s for s in specs_k if s.role != "source"]
                 by_role = {s.role: s.arm.label for s in specs_k}
                 if "map" in by_role:
                     dp.append((by_role["map"], by_role.get("source", ""), by_role.get("receiver", "")))
-            groups.append(_group(spec, n, specs, inputs, models, phase, pipeline.screen_n, cfg.stats, diff_pairs=dp))
-        S = pairs[0].plot.source
+            groups.append(_group(spec, n, specs, inputs, models, rules, screen_n, diff_pairs=dp))
+        S = _name(models, cfg.source)
         title = (f"Receiver-size ladder: one {S}-source map per receiver "
-                 f"({S} → {' / '.join(p.plot.receiver for p in pairs)})")
-        sub = [f"{p.plot.source}→{p.plot.receiver}: " + "; ".join(_map_caption(p, {cfg.map})) for p in pairs
+                 f"({S} → {' / '.join(_name(models, p.receiver) for p in pairs)})")
+        sub = [f"{S}→{_name(models, p.receiver)}: " + "; ".join(_map_caption(p, {cfg.map})) for p in pairs
                if cfg.map in p.maps]
         rule = "light = source→receiver map, solid = receiver native\n" \
                "green background = short output, red background = long output"
@@ -596,14 +597,15 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
     footer, warns = _footer(groups)
     return Table(plot=cfg.name, kind=cfg.kind, phase=phase, title=title, subtitle=tuple(sub), groups=tuple(groups),
                  footer=tuple(footer), warnings=tuple(warns), rule_box=rule, inputs_sha=_inputs_sha(groups),
-                 stats=cfg.stats)
+                 stats=rules.plot)
 
 
-def _ladder_specs(got: Sequence[_ArmSpec], pair: PairConfig, map_name: str, color: str) -> list[_ArmSpec]:
+def _ladder_specs(got: Sequence[_ArmSpec], pair: PairConfig, map_name: str, color: str,
+                  models: Mapping[str, ModelSpec]) -> list[_ArmSpec]:
     """One receiver's ladder bars: its map (a light tint of the receiver's colour) and its native (solid), labelled
     per receiver so the arms of different pairs stay distinct; the shared source native keeps ``native:source``."""
     out = []
-    S, R = pair.plot.source, pair.plot.receiver
+    S, R = _name(models, pair.source), _name(models, pair.receiver)
     for s in got:
         if s.role == "map":
             s = replace(s, arm=dataclasses.replace(s.arm, label=f"map:{map_name}@{pair.receiver}"),
@@ -745,11 +747,9 @@ def _legacy_artifacts(cfg: PlotConfig) -> dict[str, PairArtifacts]:
     from kvt.config.load import load_pair
     from kvt.evals.arms import ArtifactRef
 
-    names = [cfg.pair] if cfg.kind == "pair" else [f"{cfg.source}__{r}" for r in cfg.receivers]
+    names = [cfg.pair] if isinstance(cfg, PairPlot) else [f"{cfg.source}__{r}" for r in cfg.receivers]
     out = {}
     for name in names:
-        if name is None:
-            continue
         pair = load_pair(name)
         maps = {}
         for m, e in pair.maps.items():

@@ -3,25 +3,28 @@
 * **A+LoRA** (``LoraKLControl``, port of the old ``reason_sft --task``): a LoRA on the source's ``targets`` linears,
   ``y = W x + (alpha / rank) * ((x.float() @ A) @ B).to(x.dtype)`` with ``A ~ N(0, init_std)`` (global RNG seeded by
   ``seed``, drawn on each linear's device in module order) and ``B = 0``, trained by the exact forward KL(receiver
-  native || source + LoRA) over the supervised rows of the trace examples (``kvt.train.batching.supervised_rows``;
-  the student reads the whole example natively), per-example mean then mean over the step's examples, on
-  ``kvt.train.loop`` (schedule, held-out checks from step 0 = the source itself, patience, best snapshot, resume, stop
-  signal). Held-out metric = the same KL over the held-out examples with the unmerged LoRA. Selecting step 0 stores
-  no tensors (the arm equals the source native).
+  native || source + LoRA) over the supervised rows of the trace examples (``Example.mask``; the student reads the
+  whole example natively), per-example mean then mean over the step's examples, on ``kvt.train.loop`` (schedule,
+  held-out checks from step 0 = the source itself, the stop rule, best snapshot, resume, stop signal). Held-out metric =
+  the same KL over the held-out examples with the unmerged LoRA. Selecting step 0 stores no tensors (the arm equals the
+  source native).
 * **A+FT** (``SftControl``, port of the old ``sft_small train``): completion-only SFT of the source. ``full``: fp32
   master weights with autocast to the model's dtype (when it is not fp32), fused AdamW on CUDA; ``lora``: LoRA as above
   but ``A`` kaiming-uniform (``U(-1/sqrt(in), 1/sqrt(in))`` from a CPU generator seeded by ``seed``; PEFT's default),
   dropout on the LoRA input. Loss per optimizer step = (sum of token CE over the targets [+ ``kd_weight`` x the
   forward KL(receiver || student) summed over the same rows, teacher logits rounded to bf16 as before]) / the step's
-  target tokens. Order: a seeded permutation
-  per epoch (``random.Random(f"sft1015|{seed}|{epoch}")``, the old salt); ``ceil(n / eff_batch)`` steps per epoch;
-  linear warmup over ``max(1, round(warmup_frac x total))`` steps of the ``epochs``-epoch schedule, then cosine to 0 or
-  constant; training stops after ``checkpoint_epoch`` epochs and that state is the control. Supervised tokens:
-  ``targets`` data = the whole ``cont`` (the answer after the prompt ``prefix``); ``traces`` data = the tokens the
-  supervised rows predict. One example per forward (the old micro-batch 1).
+  target tokens. Order: a seeded permutation per epoch (``random.Random(f"{salt}|{seed}|{epoch}")``);
+  ``ceil(n / eff_batch)`` steps per epoch; linear warmup over ``max(1, round(warmup_frac x total))`` steps of the
+  ``epochs``-epoch schedule, then cosine to 0 or constant; training stops after ``checkpoint_epoch`` epochs and that
+  state is the control. The salt, reduction, precision, LoRA init and warmup rounding are ``GlobalsConfig.sft``; AdamW
+  betas / eps ``GlobalsConfig.stage2``. One example per forward (the old micro-batch 1).
 
-The data builder (phase 3 / ``kvt/data/examples.py``) resolves ``ControlContext.data``: it drops looped targets (and,
-with ``finished_only``, out-of-budget ones) and keeps the first ``n_train`` task-train items.
+Supervision (both controls; ``supervise`` honoured through the mask): the targets are the tokens the supervised rows
+of ``Example.mask`` predict (row r of the continuation = the logits at position ``len(prefix) + r``, target
+``seq[len(prefix) + r + 1]``). The data builder (``kvt/data/examples.py``) resolves ``ControlContext.data`` and builds
+the masks from ``supervise`` / ``on_unclosed`` (so a gold / eval-row target example carries the prompt's last token as
+``cont[0]``, the row that predicts the first answer token); it also drops looped targets (and, with
+``finished_only``, out-of-budget ones) and keeps the first ``n_train`` task-train items.
 
 Checkpoint (SCHEMAS.md section 8): ``<out_dir>/weights.safetensors`` + ``record.json``. LoRA tensors
 ``lora.<module path>.A`` [in, r] / ``.B`` [r, out] fp32 unmerged; full tensors = the trained parameters under their HF
@@ -32,8 +35,8 @@ rounded once to W's dtype).
 
 Speed (exact): ``SpeedConfig.recompute`` (``auto`` = on when the longest sequence's estimated activations exceed a
 quarter of the free memory) re-runs each decoder layer in backward on an empty frozen prefix cache (a forward that
-never mutates its cache); teachers come from ``ControlContext.teacher`` through ``PairObjective`` (lora_kl: keyed by
-the example, so it shares the held-out teachers of the task map on the same traces; sft KD: keyed by the window).
+never mutates its cache); teachers come from ``ControlContext.teacher`` through ``PairObjective`` (keyed by the example
+and its mask, so lora_kl shares the held-out teachers of the task map on the same traces).
 """
 
 from __future__ import annotations
@@ -47,7 +50,7 @@ import sys
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager, nullcontext
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 import torch
@@ -55,31 +58,39 @@ from torch import Tensor, nn
 from torch.nn import functional as F
 
 from kvt.config.keys import canonical_json, plain
+from kvt.config.load import load_globals
 from kvt.config.schema import (
     LoraKLControl,
-    LossConfig,
     ModelSpec,
     PairConfig,
     PhaseLayout,
     SftControl,
+    SftRules,
     SpeedConfig,
+    Stage2Rules,
 )
 from kvt.data.base import Example
 from kvt.models.base import ModelAdapter, Placement
+from kvt.models.placement import free_bytes
 from kvt.store import atomic
 from kvt.store.checkpoint import Checkpoint, hexf, unhexf
 from kvt.train.base import Stage2Data, StopSignal, TeacherMemo
-from kvt.train.batching import PairObjective, Stage2Speed, recompute_layers, supervised_rows
-from kvt.train.loop import TrainingPaused, train_loop
-from kvt.train.losses import forward_kl_rows
-from kvt.train.teacher import device_free_bytes, host_free_bytes
+from kvt.train.batching import PairObjective, Stage2Speed, mask_rows, recompute_layers
+from kvt.train.loop import (
+    TrainingPaused,
+    ckpt_every_s,
+    load_optim_tensors,
+    optim_tensors,
+    stage2_rules,
+    train_loop,
+)
+from kvt.train.loss_terms import forward_kl_rows
 
 FORMAT = "kvt-control-v1"
 RECORD_FORMAT = "kvt-control-record-v1"
 WEIGHTS = "weights.safetensors"
 RECORD = "record.json"
 LORA_PREFIX = "lora."
-SHUFFLE_SALT = "sft1015"            # the old per-epoch permutation salt (changing it changes the order)
 ACT_BYTES_PER_TOKEN_LAYER_DMODEL = 74   # estimate: the old measured 152 kB per token and layer at d_model 2048 (1.7B)
 ACT_SHARE = 0.25                    # recompute "auto": on when the activations exceed this share of the free memory
 KD_TEACHER_DTYPE = torch.bfloat16  # the old sft KD rounds the teacher logits to bf16 (a no-op on bf16 receivers)
@@ -87,22 +98,22 @@ CKPT_LORA_KL = "control"
 CKPT_SFT = "sft"
 _NO_SPEED = Stage2Speed(train_batch=1, heldout_batch=1, train_tokens=2 ** 62, heldout_tokens=2 ** 62,
                         recompute=False, src_cache_bytes=0)
-_KL = LossConfig(kl=1.0, divergence="forward", teacher_topk=None, attn_out=0.0, attn_map=0.0, hidden=0.0,
-                 layer_every=1)
 
 Loader = Callable[[ModelSpec, Placement, bool], ModelAdapter]
 
 
 @dataclass
 class ControlContext:
-    """Everything a control fit uses. ``layout`` = the pair's fit layout (source = the trained model, receiver = the
+    """Everything a control fit uses. ``name`` = the pair's control entry; ``layout`` = the pair's fit layout (source = the trained model, receiver = the
     teacher); ``data`` = the resolved examples (``prefix`` = the prompt the source reads natively, ``cont`` = the
-    supervised answer / trace; ``kind`` "traces" for lora_kl and traces targets, "targets" for gold / eval-row targets)
+    supervised turn, rows = ``Example.mask``; ``kind`` "traces" for lora_kl and traces targets, "targets" for gold /
+    eval-row targets)
     whose ``inputs_key`` is the control_key's ``data_key``; ``teacher`` = the receiver-logit memo (lora_kl, sft with
     ``kd``). ``loader(spec, placement, train)`` loads a model (default: ``kvt.models.registry.load`` with ``speed``);
     the source is loaded with ``train=True`` and is modified in place by the fit (do not reuse it)."""
 
     pair: PairConfig
+    name: str
     source: ModelSpec
     receiver: ModelSpec
     layout: PhaseLayout
@@ -208,44 +219,44 @@ def logits_window(adapter: ModelAdapter, seq: Sequence[int], lo: int, hi: int, *
 
 @dataclass(frozen=True)
 class Window:
-    """One example's supervised window: ``seq`` = prefix + cont, logits at ``[lo, hi)`` predict ``seq[lo+1:hi+1]``;
-    ``rows`` = the same rows as continuation rows of the example (``PairObjective`` teacher layout)."""
+    """One example's supervised rows in one native forward of ``seq`` = prefix + cont: logits at ``[lo, hi)``, of
+    which ``sel`` (relative to ``lo``) are the supervised rows of ``Example.mask``."""
 
     ex: Example
     seq: tuple[int, ...]
     lo: int
     hi: int
+    sel: tuple[int, ...]
 
     @property
     def targets(self) -> list[int]:
-        return list(self.seq[self.lo + 1:self.hi + 1])
+        """The tokens the supervised rows predict (refused past the sequence: the after-end row has no target)."""
+        if self.lo + self.sel[-1] + 1 >= len(self.seq):
+            raise ValueError(f"{self.ex.id}: the last supervised row predicts past the sequence (no target token)")
+        return [self.seq[self.lo + i + 1] for i in self.sel]
 
-    def teacher_example(self) -> Example:
-        """The example whose continuation rows are exactly this window (teacher memo key + rows)."""
-        return replace(self.ex, prefix=self.seq[:self.lo], cont=self.seq[self.lo:self.hi])
 
-
-def kl_window(ex: Example) -> Window:
-    """lora_kl: the supervised continuation rows (row r = the distribution after cont[r])."""
-    r0, r1 = supervised_rows(ex)
+def window(ex: Example) -> Window:
+    """The window of ``ex``'s supervised rows (row r = position ``len(prefix) + r``)."""
     p = len(ex.prefix)
-    if p < 1:
-        raise ValueError(f"{ex.id}: empty prefix")
-    return Window(ex, tuple(ex.prefix) + tuple(ex.cont), p + r0, p + r1)
-
-
-def target_window(ex: Example, kind: str) -> Window:
-    """sft: ``targets`` data = every cont token is a target; ``traces`` data = the tokens the supervised rows
-    predict (``cont[r0 + 1 : r1 + 1]``)."""
-    p, seq = len(ex.prefix), tuple(ex.prefix) + tuple(ex.cont)
     if p < 1 or not ex.cont:
-        raise ValueError(f"{ex.id}: empty prompt or target")
-    if kind == "targets":
-        return Window(ex, seq, p - 1, len(seq) - 1)
-    r0, r1 = supervised_rows(ex)
-    if p + r1 >= len(seq):
-        raise ValueError(f"{ex.id}: the last supervised row predicts past the sequence (no target token)")
-    return Window(ex, seq, p + r0, p + r1)
+        raise ValueError(f"{ex.id}: empty prompt or continuation")
+    rows = [j for j, b in enumerate(ex.mask) if b]
+    return Window(ex, tuple(ex.prefix) + tuple(ex.cont), p + rows[0], p + rows[-1] + 1,
+                  tuple(r - rows[0] for r in rows))
+
+
+def student_rows(adapter: ModelAdapter, w: Window, *, recompute: bool, autocast: torch.dtype | None) -> Tensor:
+    """Student logits [len(sel), V] at the window's supervised rows."""
+    return logits_window(adapter, w.seq, w.lo, w.hi, recompute=recompute, autocast=autocast)[list(w.sel)]
+
+
+def teacher_rows(obj: PairObjective, w: Window, *, heldout: bool) -> Tensor:
+    """Receiver logits [len(sel), V] at the window's supervised rows (the memo entry of the example and its mask)."""
+    out = obj.teachers([w.ex], heldout=heldout)[0]
+    if out.logits is None:
+        raise RuntimeError(f"{w.ex.id}: controls need exact teacher logits")
+    return out.logits[mask_rows(w.ex).to(out.logits.device)]
 
 
 def resolve_recompute(speed: SpeedConfig, adapter: ModelAdapter, longest: int) -> bool:
@@ -255,9 +266,7 @@ def resolve_recompute(speed: SpeedConfig, adapter: ModelAdapter, longest: int) -
         return bool(speed.recompute)
     d_model = int(adapter.model.get_input_embeddings().weight.shape[1])
     need = longest * adapter.cache.n_layers * ACT_BYTES_PER_TOKEN_LAYER_DMODEL * d_model
-    dev = adapter.input_device
-    free = device_free_bytes(dev) if dev.type == "cuda" else host_free_bytes()
-    return need > ACT_SHARE * max(free, 1)
+    return need > ACT_SHARE * max(free_bytes(adapter.input_device), 1)
 
 
 def _placement(ids: Sequence[int], first_share: float = 1.0) -> Placement:
@@ -371,59 +380,41 @@ def _now() -> str:
 
 def _write_record(ctx: ControlContext, cfg: LoraKLControl | SftControl, digest: str, started: str,
                   **fields: object) -> None:
-    names = [n for n, c in getattr(ctx.pair, "controls", {}).items() if c == cfg]
-    rec = {"format": RECORD_FORMAT, "control_key": ctx.control_key, "digest": digest,
-           "pair": getattr(ctx.pair, "name", None), "name": names[0] if names else None, "control": plain(cfg),
+    rec = {"format": RECORD_FORMAT, "control_key": ctx.control_key, "digest": digest, "pair": ctx.pair.name,
+           "name": ctx.name, "control": plain(cfg),
            "model": plain(ctx.source.identity()), "receiver": plain(ctx.receiver.identity()),
            "data_key": ctx.data.inputs_key, **fields, "provenance": _provenance(started), "migrated_from": None}
     atomic.write_json_atomic(Path(ctx.out_dir) / RECORD, rec)
 
 
 # ------------------------------------------------------------------------------------------------- A+LoRA
-def _teacher_rows(obj: PairObjective, w: Window, *, heldout: bool, shared: bool) -> Tensor:
-    """Receiver logits [hi - lo, V] of the window. ``shared``: memoised under the example itself (every continuation
-    row, the stage-2 layout: the task map on the same traces shares these teachers); else under
-    :meth:`Window.teacher_example` (only the window's rows)."""
-    if shared:
-        p = len(w.ex.prefix)
-        out = obj.teachers([w.ex], heldout=heldout)[0]
-        rows = None if out.logits is None else out.logits[w.lo - p:w.hi - p]
-    else:
-        out = obj.teachers([w.teacher_example()], heldout=heldout)[0]
-        rows = out.logits
-    if rows is None or rows.shape[0] != w.hi - w.lo:
-        raise RuntimeError(f"{w.ex.id}: teacher rows {None if rows is None else tuple(rows.shape)} != window "
-                           f"{w.hi - w.lo}")
-    return rows
-
-
 def train_lora_kl(cfg: LoraKLControl, ctx: ControlContext) -> str:
     """Train and save; return the checkpoint digest."""
     started = _now()
     _refuse_existing(ctx)
     if ctx.data.kind != "traces":
         raise ValueError(f"lora_kl needs trace examples, got {ctx.data.kind}")
-    train_w = [kl_window(e) for e in ctx.data.train]
-    held_w = [kl_window(e) for e in ctx.data.heldout]
+    train_w = [window(e) for e in ctx.data.train]
+    held_w = [window(e) for e in ctx.data.heldout]
     if not train_w or not held_w:
         raise ValueError("lora_kl needs train and held-out examples")
+    rules = stage2_rules()
     src, tgt = _load(ctx, receiver=True)
     assert tgt is not None
     src.model.requires_grad_(False)
     recompute = resolve_recompute(ctx.speed, src, max(len(w.seq) for w in (*train_w, *held_w)))
     torch.manual_seed(cfg.seed)
     lora = LoraSet(src.model, cfg.targets, cfg.rank, cfg.alpha, normal_init(cfg.init_std))
-    memo_train = cfg.optim.steps * cfg.optim.eff_batch > len(train_w)
-    obj = PairObjective(src, tgt, ctx.teacher, _KL, speed=_NO_SPEED, device=src.input_device, memo_train=memo_train)
+    obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=None, speed=_NO_SPEED, device=src.input_device,
+                        memo_train=cfg.optim.steps * cfg.optim.eff_batch > len(train_w))
     by_id = {id(w.ex): w for w in train_w}
     n_params = sum(p.numel() for p in lora.parameters())
     ctx.log(f"lora_kl: rank {cfg.rank} on {len(lora.paths)} linears ({n_params:,} params); {len(train_w)} train / "
             f"{len(held_w)} held-out examples; recompute {recompute}")
 
     def item_kl(w: Window, *, heldout: bool) -> Tensor:
-        teacher = _teacher_rows(obj, w, heldout=heldout, shared=True)
-        student = logits_window(src, w.seq, w.lo, w.hi, recompute=recompute and not heldout, autocast=None)
-        return forward_kl_rows(teacher.to(student.device), student).mean()
+        student = student_rows(src, w, recompute=recompute and not heldout, autocast=None)
+        return forward_kl_rows(teacher_rows(obj, w, heldout=heldout).to(student.device), student).mean()
 
     def step_loss(examples: Sequence[Example]) -> Tensor:
         total = torch.zeros((), device=src.input_device)
@@ -441,9 +432,10 @@ def train_lora_kl(cfg: LoraKLControl, ctx: ControlContext) -> str:
         return sum(vals) / len(vals)
 
     with lora.attached(), src.grad_context():
-        result = train_loop(lora, [w.ex for w in train_w], optim=cfg.optim, stop=cfg.stop, step_loss=step_loss,
-                            heldout_kl=heldout_kl, ckpt=ctx.ckpt, ckpt_name=CKPT_LORA_KL, stop_signal=ctx.stop,
-                            log=ctx.log)
+        result = train_loop(lora, [w.ex for w in train_w], optim=cfg.optim, every=cfg.heldout.every, stop=cfg.stop,
+                            rules=rules, step_loss=step_loss, heldout_kl=heldout_kl, ckpt=ctx.ckpt,
+                            ckpt_name=CKPT_LORA_KL, stop_signal=ctx.stop, log=ctx.log,
+                            save_every_s=ckpt_every_s(ctx.speed))
     lora.load_state_dict(result.best_state)
     tensors = lora.tensors() if result.best_step > 0 else {}
     digest = save_control(ctx.out_dir, "lora", rank=cfg.rank, alpha=cfg.alpha, targets=cfg.targets, tensors=tensors)
@@ -458,10 +450,21 @@ def train_lora_kl(cfg: LoraKLControl, ctx: ControlContext) -> str:
 
 
 # ------------------------------------------------------------------------------------------------- A+FT
-def epoch_order(n: int, seed: int, epoch: int) -> list[int]:
+def sft_rules() -> tuple[SftRules, Stage2Rules]:
+    """``GlobalsConfig.sft`` (refusing a rule value this code does not implement) and ``stage2``."""
+    r = load_globals().sft
+    want = {"reduce": "token_mean", "precision": "fp32_master_bf16_autocast", "lora_init": "kaiming_uniform_cpu",
+            "warmup_round": "round_min1"}
+    bad = {k: getattr(r, k) for k, v in want.items() if getattr(r, k) != v}
+    if bad:
+        raise NotImplementedError(f"sft implements globals sft {want}; got {bad}")
+    return r, stage2_rules()
+
+
+def epoch_order(n: int, seed: int, epoch: int, salt: str) -> list[int]:
     """The seeded permutation of epoch ``epoch`` (1-based; old ``sft_small.epoch_order``)."""
     order = list(range(n))
-    random.Random(f"{SHUFFLE_SALT}|{seed}|{epoch}").shuffle(order)
+    random.Random(f"{salt}|{seed}|{epoch}").shuffle(order)
     return order
 
 
@@ -499,14 +502,9 @@ def _set_rng(tensors: Mapping[str, Tensor]) -> None:
 
 def _save_sft(ctx: ControlContext, step: int, named: list[tuple[str, nn.Parameter]], opt: torch.optim.Optimizer,
               log: list[list[object]]) -> None:
-    tensors: dict[str, Tensor] = {f"p.{n}": p.detach().to("cpu") for n, p in named}
-    for i, (_n, p) in enumerate(named):
-        for k, v in opt.state.get(p, {}).items():
-            t = v if torch.is_tensor(v) else torch.tensor(float(v))
-            tensors[f"o.{i}.{k}"] = (t.reshape(-1) if t.ndim == 0 else t).detach().to("cpu")
-    tensors.update(_rng_state())
-    ctx.ckpt.save(CKPT_SFT, tensors, {"step": step, "names": [n for n, _ in named],
-                                      "log": [[s, hexf(ce), None if kl is None else hexf(kl)] for s, ce, kl in log]})
+    ctx.ckpt.save(CKPT_SFT, optim_tensors(named, opt) | _rng_state(), {
+        "step": step, "names": [n for n, _ in named],
+        "log": [[s, hexf(ce), None if kl is None else hexf(kl)] for s, ce, kl in log]})
 
 
 def _load_sft(ctx: ControlContext, named: list[tuple[str, nn.Parameter]],
@@ -517,15 +515,7 @@ def _load_sft(ctx: ControlContext, named: list[tuple[str, nn.Parameter]],
     tensors, state = got
     if list(state["names"]) != [n for n, _ in named]:  # type: ignore[call-overload]
         raise ValueError("sft checkpoint: parameter names differ from this run's")
-    with torch.no_grad():
-        for n, p in named:
-            p.copy_(tensors[f"p.{n}"].to(p.device, p.dtype))
-    opt_state = {}
-    for i, (_n, p) in enumerate(named):
-        st = {k.split(".", 2)[2]: v for k, v in tensors.items() if k.startswith(f"o.{i}.")}
-        if st:
-            opt_state[i] = {k: (v.reshape(()) if k == "step" else v.to(p.device)) for k, v in st.items()}
-    opt.load_state_dict({"state": opt_state, "param_groups": opt.state_dict()["param_groups"]})
+    load_optim_tensors(tensors, named, opt)
     _set_rng(tensors)
     log = [[s, unhexf(ce), None if kl is None else unhexf(kl)] for s, ce, kl in state["log"]]  # type: ignore[union-attr]
     return int(state["step"]), log  # type: ignore[arg-type]
@@ -537,11 +527,13 @@ def train_sft(cfg: SftControl, ctx: ControlContext) -> str:
     _refuse_existing(ctx)
     if ctx.data.kind not in ("targets", "traces"):
         raise ValueError(f"sft needs target or trace examples, got {ctx.data.kind}")
-    windows = [target_window(e, ctx.data.kind) for e in ctx.data.train]
+    windows = [window(e) for e in ctx.data.train]
+    targets = [w.targets for w in windows]
     if not windows:
         raise ValueError("sft: no training examples")
     if len(windows) > cfg.n_train:
         raise ValueError(f"sft: {len(windows)} examples > n_train {cfg.n_train}")
+    rules, s2 = sft_rules()
     src, tgt = _load(ctx, receiver=cfg.kd)
     model = src.model
     dtype = compute_dtype(src)
@@ -554,15 +546,17 @@ def train_sft(cfg: SftControl, ctx: ControlContext) -> str:
         model.requires_grad_(True)
         named = list(model.named_parameters())
         fused = src.input_device.type == "cuda"
-        opt = torch.optim.AdamW([p for _, p in named], lr=cfg.lr, weight_decay=cfg.weight_decay, fused=fused or None)
+        opt = torch.optim.AdamW([p for _, p in named], lr=cfg.lr, betas=tuple(s2.betas), eps=s2.eps,  # type: ignore[arg-type]
+                                weight_decay=cfg.weight_decay, fused=fused or None)
     else:
         model.requires_grad_(False)
         lora = LoraSet(model, cfg.targets, cfg.rank, cfg.alpha, kaiming_init(torch.Generator().manual_seed(cfg.seed)),
                        dropout=cfg.dropout)
         named = list(lora.named_parameters())
-        opt = torch.optim.AdamW([p for _, p in named], lr=cfg.lr, weight_decay=cfg.weight_decay)
+        opt = torch.optim.AdamW([p for _, p in named], lr=cfg.lr, betas=tuple(s2.betas), eps=s2.eps,  # type: ignore[arg-type]
+                                weight_decay=cfg.weight_decay)
     params = [p for _, p in named]
-    obj = PairObjective(src, tgt, ctx.teacher, _KL, speed=_NO_SPEED, device=src.input_device,
+    obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=None, speed=_NO_SPEED, device=src.input_device,
                         memo_train=cfg.checkpoint_epoch > 1) if tgt is not None else None
     n = len(windows)
     per, total, warmup = sft_schedule(cfg, n)
@@ -579,20 +573,20 @@ def train_sft(cfg: SftControl, ctx: ControlContext) -> str:
     with (lora.attached() if lora is not None else nullcontext()), src.grad_context():
         while step < stop_at:
             epoch, s = step // per + 1, step % per
-            batch = epoch_order(n, cfg.seed, epoch)[s * cfg.eff_batch:(s + 1) * cfg.eff_batch]
+            batch = epoch_order(n, cfg.seed, epoch, rules.shuffle_salt)[s * cfg.eff_batch:(s + 1) * cfg.eff_batch]
             lr = sft_lr(step, cfg, total, warmup)
             for g in opt.param_groups:
                 g["lr"] = lr
             opt.zero_grad(set_to_none=True)
-            n_tok = sum(windows[i].hi - windows[i].lo for i in batch)
+            n_tok = sum(len(targets[i]) for i in batch)
             ce_sum, kl_sum = 0.0, 0.0
             for i in batch:
                 w = windows[i]
-                lf = logits_window(src, w.seq, w.lo, w.hi, recompute=recompute, autocast=autocast).float()
-                ce = F.cross_entropy(lf, torch.tensor(w.targets, device=lf.device), reduction="sum")
+                lf = student_rows(src, w, recompute=recompute, autocast=autocast).float()
+                ce = F.cross_entropy(lf, torch.tensor(targets[i], device=lf.device), reduction="sum")
                 loss = ce
                 if obj is not None:
-                    tl = _teacher_rows(obj, w, heldout=False, shared=False).to(lf.device, KD_TEACHER_DTYPE)
+                    tl = teacher_rows(obj, w, heldout=False).to(lf.device, KD_TEACHER_DTYPE)
                     kl = forward_kl_rows(tl, lf).sum()
                     loss = ce + cfg.kd_weight * kl
                     kl_sum += float(kl.detach())
@@ -622,7 +616,7 @@ def train_sft(cfg: SftControl, ctx: ControlContext) -> str:
         digest = save_control(ctx.out_dir, "full", rank=0, alpha=0.0, targets=(), tensors=tensors)
     _write_record(ctx, cfg, digest, started, epochs=step / per, steps=step, stop_reason=reason,
                   curve=[[s, ce, kl] for s, ce, kl in log], n_train=n, train_ids=[w.ex.id for w in windows],
-                  n_target_tokens=sum(w.hi - w.lo for w in windows), warmup_steps=warmup, steps_per_epoch=per,
+                  n_target_tokens=sum(len(t) for t in targets), warmup_steps=warmup, steps_per_epoch=per,
                   total_steps=total, recompute=recompute)
     ctx.log(f"sft: saved after {step} steps ({reason}); digest {digest}")
     return digest

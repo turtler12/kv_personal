@@ -152,8 +152,9 @@ class ResultRow:
 
 @dataclass(frozen=True, kw_only=True)
 class ResultHeader:
-    """First line of a result RowLog (``{"header": {...}}``). ``protocol`` = ``EvalSpec.protocol()``; ``arm`` = the
-    keyed arm fields (result_key input); ``env`` = {"gpu", "tf", "torch", "host"} of the writer (recorded, never
+    """First line of a result RowLog (``{"header": {...}}``). ``protocol`` = ``EvalSpec.protocol()``; ``globals`` = the
+    hashed globals sections (``kvt.config.keys.result_globals``); ``arm`` = the keyed arm fields (result_key input);
+    ``env`` = {"gpu", "tf", "torch", "host"} of the writer (recorded, never
     keyed); ``served_pin`` = OpenRouter dated slug / provider / quantization pinned from the first row (drift refused);
     ``notes`` = free-text provenance, never keyed (a migrated file: which legacy files it came from and what was
     re-derived)."""
@@ -173,6 +174,7 @@ class ResultHeader:
     env: Mapping[str, str]
     served_pin: Mapping[str, str] | None
     created: str
+    globals: Mapping[str, object] = field(default_factory=dict)
     notes: tuple[str, ...] = ()
 
 
@@ -242,11 +244,14 @@ class ScoreRow:
 
 
 class Scorer(Protocol):
-    """A CPU scorer step (``kvt/scoring/*``, registered in the scorer registry); ``version`` is a code constant (no env
-    overrides). ``reply`` = how the scored text is cut out of a stored generation (``kvt.scoring.common.Reply``: the
-    decoding model's chat format from the result header and the eval's ``score_after_think``; the cut is
-    ``ChatFormat.strip_think``); ``harness`` = the scorer environment (BCB / DevEval), whose lock goes into
-    ``ScoreRow.harness_lock``; ``options`` = scorer-specific keyword options."""
+    """A CPU scorer step (``kvt/scoring/*``, a score function registered with ``kvt.scoring.base.register_scorer``);
+    ``version`` is a code constant. ``reply`` = how the scored text is cut out of a stored generation
+    (``kvt.scoring.common.Reply(fmt, thinking, after_think, answer_pattern, boxed_fallback)``, built by
+    ``Reply.of(header, spec)``): the cut uses ``ResultRow.think_closed``, the one id-level split recorded at generation
+    time (every producer of generate rows, OpenRouter and migrated rows included, fills it from
+    ``ChatFormat.think_stats``), and ``ChatFormat.strip_think``. ``harness`` = the scorer environment (BCB / DevEval),
+    whose 12-hex lock goes into ``ScoreRow.harness_lock``; ``options`` = scorer-specific keyword options, from
+    ``globals.toml [scorers.<name>]`` (workers, chunks, timeouts, judge budget), recorded in the score header."""
 
     name: str
     version: str

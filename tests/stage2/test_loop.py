@@ -1,23 +1,24 @@
-"""train_loop: schedule, patience rule, early-stop selection (step 0 can win), stop signal, resume."""
+"""train_loop: schedule, stop rules (step 0 can win), stop signal, resume."""
 
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 import torch
 from torch import nn
 
-from kvt.config.schema import OptimConfig, StopConfig
+from kvt.config.schema import FixedBest, OptimConfig
 from kvt.store.checkpoint import Checkpoint
-from kvt.train.loop import PatienceTracker, TrainingPaused, lr_at, step_examples, train_loop
-from tests.stage2.conftest import Logs, ScriptedStop, toy_examples
+from kvt.train.loop import TrainingPaused, lr_at, stage2_rules, step_examples, train_loop
+from kvt.train.stopping import STOPPERS, PatienceTracker, stopper
+from tests.stage2.conftest import Logs, ScriptedStop, optim_cfg, stop_cfg, toy_examples
 
 
 def _optim(**kw: object) -> OptimConfig:
-    base = dict(steps=10, eff_batch=2, lr=1.0, schedule="cosine", warmup_frac=0.2, weight_decay=0.0, grad_clip=1.0)
-    return OptimConfig(**{**base, **kw})
+    return optim_cfg(**{**dict(steps=10, eff_batch=2, lr=1.0, schedule="cosine", warmup_frac=0.2), **kw})
 
 
 def test_lr_schedule_old_formula() -> None:
@@ -36,6 +37,9 @@ def test_patience_tracker() -> None:
     u = PatienceTracker(2, 0.1)
     u.load(t.state())
     assert (u.best, u.best_step, u.bad, u.curve.keys()) == (t.best, t.best_step, t.bad, t.curve.keys())
+    assert set(STOPPERS) == {"early_stop", "fixed_best"}
+    f = stopper(FixedBest())
+    assert f.update(0, 1.0) and not f.update(1, 1.0) and f.update(2, 0.99) and not f.should_stop
 
 
 class _Toy(nn.Module):
@@ -45,7 +49,7 @@ class _Toy(nn.Module):
 
 
 def _run(kls: list[float], *, rule: str, patience: int = 2, steps: int = 8, stop: ScriptedStop | None = None,
-         root: Path, module: _Toy | None = None):  # noqa: ANN202
+         root: Path, module: _Toy | None = None, at_step0: bool = True):  # noqa: ANN202
     m = module or _Toy()
     it = iter(kls)
     ex = toy_examples(4, seed=0)
@@ -54,8 +58,8 @@ def _run(kls: list[float], *, rule: str, patience: int = 2, steps: int = 8, stop
         return (m.w - torch.ones(3)).square().sum()
 
     res = train_loop(m, ex, optim=_optim(steps=steps, schedule="constant" if rule == "early_stop" else "cosine"),
-                     stop=StopConfig(rule=rule, eval_every=1, patience=patience, min_delta=0.0),
-                     step_loss=step_loss, heldout_kl=lambda: next(it), ckpt=Checkpoint("j", {"a": 1}, root=root),
+                     every=1, stop=stop_cfg(rule, patience),
+                     rules=replace(stage2_rules(), heldout_at_step0=at_step0), step_loss=step_loss, heldout_kl=lambda: next(it), ckpt=Checkpoint("j", {"a": 1}, root=root),
                      ckpt_name="s2", stop_signal=stop or ScriptedStop(), log=Logs())
     return res, m
 
@@ -70,6 +74,11 @@ def test_step_zero_can_win(tmp_path: Path) -> None:
     res, m = _run([0.5, 0.6, 0.7, 0.4], rule="early_stop", root=tmp_path)
     assert res.best_step == 0 and res.stopped_at == 2
     assert torch.equal(res.best_state["w"], torch.zeros(3)) and not torch.equal(m.w.detach(), torch.zeros(3))
+
+
+def test_step0_not_a_candidate(tmp_path: Path) -> None:
+    res, _ = _run([0.9, 0.95, 0.97], rule="fixed_best", steps=3, root=tmp_path, at_step0=False)
+    assert [s for s, _ in res.curve] == [1, 2, 3] and res.best_step == 1
 
 
 def test_fixed_best_runs_all_steps(tmp_path: Path) -> None:

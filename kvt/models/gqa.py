@@ -13,7 +13,12 @@ Families (``FAMILIES``, keyed by the text config's ``model_type``; any other mod
 * ``ernie4_5`` / ``ernie4_5_moe`` -- ERNIE-4.5 dense / MoE (interleaved RoPE in float32).
 
 Slots ``k`` / ``v`` (width n_kv * head_dim, head-major): ``k`` is the RoPE-free key (Qwen3: the ``k_norm`` output),
-``v`` the value. ``from_slots`` re-applies RoPE in the target dtype (cast first, then rotate, as the old stage-2
+stripped in float32 at each column's token position and rounded once to the cache dtype (as the old capture and
+stage-2 paths did); ``v`` the value. RoPE frequencies come from the model's own rotary class (``rope_spec``) and
+``load`` ends with the RoPE self-check (``rope_provenance``). A cache whose columns may not hold positions 0..T-1 (a
+left-padded or position-shifted ``forward``, or ``from_slots`` at other positions) is marked with the shared rule of
+``kvt.models.base``; ``to_slots`` then needs ``positions`` and the decode state refuses it as a prefix.
+``from_slots`` re-applies RoPE in the target dtype (cast first, then rotate, as the old stage-2
 ``DocObjective.map_layer`` and the bf16 eval bridge did), on each layer's device. ``frozen=True`` gives the old
 ``distill.prefix_cache``: a cache whose layers return ``cat(prefix, new)`` and never store, so the grad-carrying prefix
 is immutable and activation recompute sees identical keys.
@@ -24,7 +29,7 @@ columns ``[0, length)``; a step writes every active slot's token at its own colu
 column, so they stay unchanged) and attends through the old grouped-query masked attention
 (``reason._gqa_attention``: query heads grouped onto their KV head, no repeated K/V, explicit boolean mask). Shapes
 and buffers are fixed per state, with no host sync inside ``step``, so a single-device dense state can be captured in
-a CUDA graph (``graphable``).
+a CUDA graph (``graphable``, :meth:`GqaDecodeState.compile_step`); MoE families decode eagerly (``GqaFamily.graphs``).
 
 Capabilities: ATTENTION_OUTPUT (``attention_probe``, the HeteroFold teacher of the old ``attn_calib``),
 ATTENTION_SCORES (``attention_mass``, the old ``rwridge.retrieval_attention_mass``) and ATTENTION_PROBS
@@ -35,7 +40,7 @@ scale), in the model dtype for the probe (old attn_calib) and in float32 for the
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
@@ -55,6 +60,9 @@ from kvt.models.base import (
     Placement,
     Slot,
     Slots,
+    is_shifted,
+    mark_shifted,
+    shifted_feed,
 )
 from kvt.models.rope import RotaryCodec, rope_spec
 
@@ -69,18 +77,20 @@ if TYPE_CHECKING:
 class GqaFamily:
     """What differs between the GQA model types. ``query_scale``: Llama-4 query scaling after RoPE
     (``rope_parameters["llama_4_scaling_beta"]`` / ``original_max_position_embeddings``). ``bos_post_processor``: the
-    tokenizer prepends its BOS when asked for special tokens (old Mistral3 tokenizer)."""
+    tokenizer prepends its BOS when asked for special tokens (old Mistral3 tokenizer). ``graphs``: decode steps may be
+    CUDA-graphed (False for MoE: the old code decoded expert loops eagerly)."""
 
     model_type: str
     query_scale: bool = False
     bos_post_processor: bool = False
+    graphs: bool = True
 
 
 FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
     GqaFamily("qwen3"),
     GqaFamily("ministral3", query_scale=True, bos_post_processor=True),
     GqaFamily("ernie4_5"),
-    GqaFamily("ernie4_5_moe"),
+    GqaFamily("ernie4_5_moe", graphs=False),
 )}
 
 ATTN_IMPL = "sdpa"            # the models' attention for prefill / forward (as the old loaders)
@@ -368,6 +378,10 @@ class GqaAdapter(ModelAdapter):
                                           | Capability.ATTENTION_PROBS)
     engine: ClassVar[Literal["ring", "padded"]] = "ring"
     kind: ClassVar[AdapterKind] = "gqa"
+    ROUTES: ClassVar[Mapping[str, tuple[str, ...]]] = {"k": ("k",), "v": ("v",)}
+    SLOT_SCHEME: ClassVar[str] = "gqa-fp32strip-v1"
+    """``k`` = the cached key with RoPE stripped in float32 at its token position, rounded once to the cache dtype;
+    ``v`` = the cached value."""
 
     def __init__(self, spec: ModelSpec, model: nn.Module, tok: PreTrainedTokenizerBase, cache: CacheSpec,
                  placement: Placement, layer_devices: Sequence[str | torch.device], *, prefill_chunk: int | None,
@@ -392,9 +406,7 @@ class GqaAdapter(ModelAdapter):
         if set(spec.rope) != {"k", "v"} or spec.rope["v"] != "none" or spec.rope["k"] not in ("half", "interleaved"):
             raise ValueError(f"{spec.name}: GQA rope must be {{k = half|interleaved, v = none}}, got {dict(spec.rope)}")
         n, _n_q, n_kv, hd = _geometry(text)
-        params = dict(getattr(text, "rope_parameters", None) or {})
-        factor = float(params.get("partial_rotary_factor", getattr(text, "partial_rotary_factor", 1.0)) or 1.0)
-        rope = rope_spec(spec.rope["k"], text, rotary_dim=int(hd * factor))
+        rope = rope_spec(spec.rope["k"], text)
         got = {"layers": n, "kv_heads": n_kv, "head_dim": hd}
         if dict(spec.geometry) != got:
             raise ValueError(f"{spec.name}: geometry {dict(spec.geometry)} != checkpoint {got}")
@@ -411,12 +423,15 @@ class GqaAdapter(ModelAdapter):
     @classmethod
     def from_model(cls, spec: ModelSpec, model: nn.Module, dmap: dict[str, str], placement: Placement, *,
                    train: bool = False, prefill_chunk: int | None = None) -> GqaAdapter:
-        """Bind an already loaded text model (:func:`load_text_model`, any dtype) to its spec, tokenizer and devices."""
+        """Bind an already loaded text model (:func:`load_text_model`, any dtype) to its spec, tokenizer and devices,
+        then run the RoPE self-check (raises on failure; ``rope_provenance`` = its report)."""
         from kvt.models.placement import layer_devices
 
         cache = cls.cache_spec_for(spec, model.config)
-        return cls(spec, model, load_gqa_tokenizer(spec, model.config), cache, placement,
-                   layer_devices(dmap, cache.n_layers), prefill_chunk=prefill_chunk, train=train)
+        a = cls(spec, model, load_gqa_tokenizer(spec, model.config), cache, placement,
+                layer_devices(dmap, cache.n_layers), prefill_chunk=prefill_chunk, train=train)
+        a.rope_provenance = a.rope_selfcheck()
+        return a
 
     # ---------------------------------------------------------------------------------------------- forward
     def _grad(self) -> AbstractContextManager[Any]:
@@ -434,9 +449,11 @@ class GqaAdapter(ModelAdapter):
                 logits_to_keep: int | slice = 1, hidden_layers: Sequence[int] = ()) -> ForwardOut:
         """One forward on ``cache`` (extended in place; a frozen prefix is never extended). Logits come back in the
         model dtype; ``position_ids`` may be [T] or [B, T]. A train-mode adapter keeps autograd, an eval-mode one runs
-        under ``no_grad``."""
+        under ``no_grad``. A left-padded or position-shifted feed marks the cache (module docstring)."""
         dev = self.input_device
         pos = position_ids if position_ids.ndim == 2 else position_ids[None]
+        if not is_shifted(cache) and shifted_feed(int(cache.get_seq_length()), pos, attention_mask):
+            mark_shifted(cache)
         hidden: dict[int, Tensor] = {}
         handles = [self._layers()[i].register_forward_hook(self._keep_output(hidden, i)) for i in set(hidden_layers)]
         with _hooks(handles), self._grad():
@@ -458,14 +475,28 @@ class GqaAdapter(ModelAdapter):
             raise ValueError(f"cache holds {len(cache.layers)} layers, {n} needed (all initialized)")
         return [(layer.keys, layer.values) for layer in cache.layers[:n]]
 
-    def to_slots(self, cache: NativeCache, *, stride: int = 1) -> Slots:
+    def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
+        """Base-class contract: ``positions`` [B, T] (or [1, T]) = each column's token position, required for a
+        marked (left-padded / shifted) cache; the strip runs in float32 and rounds once."""
         if stride < 1:
             raise ValueError(f"stride must be >= 1, got {stride}")
+        kv = self._kv(cache)
+        b0, t0 = int(kv[0][0].shape[0]), int(kv[0][0].shape[2])
+        if positions is None:
+            if is_shifted(cache):
+                raise ValueError("this cache is left-padded or was fed at positions other than its columns: pass "
+                                 "positions [B, T] to to_slots (DECISIONS #24 B2)")
+            pos = torch.arange(0, t0, stride)
+        else:
+            pos = torch.as_tensor(positions).long()
+            if pos.ndim != 2 or pos.shape[1] != t0 or pos.shape[0] not in (1, b0):
+                raise ValueError(f"positions must be [B, T] = [{b0}, {t0}] (or [1, {t0}]), got {tuple(pos.shape)}")
+            pos = pos[:, ::stride]
         out: Slots = {"k": [], "v": []}
-        for k, v in self._kv(cache):
-            b, h, t, d = k.shape
+        for k, v in kv:
+            b, h, _t, d = k.shape
             ks, vs = k[:, :, ::stride], v[:, :, ::stride]
-            ks = self.codec.strip(ks, torch.arange(0, t, stride, device=k.device))
+            ks = self.codec.strip(ks.float(), pos.to(k.device)).to(k.dtype)
             n = ks.shape[2]
             out["k"].append(ks.transpose(1, 2).reshape(b, n, h * d))
             out["v"].append(vs.transpose(1, 2).reshape(b, n, h * d))
@@ -479,6 +510,7 @@ class GqaAdapter(ModelAdapter):
         return x.to(dtype).reshape(b, t, self.n_kv, self.head_dim).transpose(1, 2)
 
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
+        """Base-class contract; a cache built at positions other than 0..T-1 per row is marked shifted (B2)."""
         n = self.cache.n_layers
         if len(slots["k"]) != n or len(slots["v"]) != n:
             raise ValueError(f"slots must hold {n} layers")
@@ -489,18 +521,13 @@ class GqaAdapter(ModelAdapter):
             dev = self.layer_devices[i]
             pairs.append((k.to(dev), v.to(dev)))
         frozen_cls, _ = _cache_layer_classes()
-        if frozen:
-            layers = []
-            for k, v in pairs:
-                layer = frozen_cls()
-                layer.lazy_initialization(k, v)
-                layer.keys, layer.values = k, v
-                layers.append(layer)
-            return _cache_of(layers)
-        cache = self.new_cache(int(pairs[0][0].shape[0]))
+        cache = _cache_of([frozen_cls() for _ in pairs]) if frozen else self.new_cache(int(pairs[0][0].shape[0]))
         for layer, (k, v) in zip(cache.layers, pairs, strict=True):
             layer.lazy_initialization(k, v)
             layer.keys, layer.values = k, v
+        p = torch.as_tensor(positions).long().cpu()
+        if not bool((p == torch.arange(p.shape[-1])).all()):
+            mark_shifted(cache)
         return cache
 
     # ---------------------------------------------------------------------------------------------- decode / misc
@@ -713,8 +740,20 @@ class GqaDecodeState:
                                                                                    device=d))
                           for d in set(adapter.layer_devices)}
         devices = set(adapter.layer_devices)
-        self.graphable = (len(devices) == 1 and next(iter(devices)).type == "cuda"
+        self.graphable = (len(devices) == 1 and next(iter(devices)).type == "cuda" and adapter.family.graphs
                           and bool(getattr(self.model, "_can_compile_fullgraph", False)))
+        self._step_forward: Callable[..., Any] | None = None
+
+    def compile_step(self, forward: Callable[..., Any]) -> None:
+        """Protocol contract: ``step`` calls ``forward`` (a compiled ``model.forward``) instead of the module, with the
+        K/V buffers and every step input buffer marked as static addresses so CUDA graphs capture them."""
+        if not self.graphable:
+            raise NotImplementedError("this decode state is not CUDA-graph capturable (multi-device, CPU or MoE)")
+        static = [t for layer in self._layers for t in (layer.keys, layer.values)]
+        static += [self._ids, self._pos, self._mask, *(t for pair in self._step_idx.values() for t in pair)]
+        for t in static:
+            torch._dynamo.mark_static_address(t)
+        self._step_forward = forward
 
     def lengths(self) -> Tensor:
         return self._len.clone()
@@ -727,6 +766,9 @@ class GqaDecodeState:
         self._check_slot(slot)
         if not 0 <= length <= self.capacity:
             raise ValueError(f"prefix of {length} tokens does not fit capacity {self.capacity}")
+        if is_shifted(prefix):
+            raise ValueError("decode-state prefixes must hold positions 0..length-1 in columns 0..length-1; this cache "
+                             "is left-padded or was built at other positions (DECISIONS #24 B2)")
         src = self.adapter._kv(prefix)
         with torch.no_grad():
             for layer, (k, v) in zip(self._layers, src, strict=True):
@@ -737,10 +779,10 @@ class GqaDecodeState:
                 layer.values[slot, :, :length].copy_(v[row, :, :length])
             self._len[slot] = length
 
-    def _run(self, ids: Tensor, pos: Tensor, mask: Tensor) -> Tensor:
+    def _run(self, ids: Tensor, pos: Tensor, mask: Tensor, forward: Callable[..., Any] | None = None) -> Tensor:
         with torch.no_grad(), _attn_impl(self.model, GQA_IMPL):
-            out = self.model(input_ids=ids, past_key_values=self._cache, position_ids=pos, attention_mask=mask,
-                             use_cache=True, logits_to_keep=1)
+            out = (forward or self.model)(input_ids=ids, past_key_values=self._cache, position_ids=pos,
+                                          attention_mask=mask, use_cache=True, logits_to_keep=1)
         return out.logits[:, -1].float()
 
     def extend(self, slot: int, ids: Tensor) -> Tensor:
@@ -773,7 +815,7 @@ class GqaDecodeState:
         for layer in self._layers:
             b, cols = self._step_idx[layer.device]
             layer.rows, layer.b_idx, layer.cols = slice(None), b, cols
-        logits = self._run(self._ids, self._pos, self._mask)
+        logits = self._run(self._ids, self._pos, self._mask, self._step_forward)
         self._len.add_(active.long())
         return logits
 
