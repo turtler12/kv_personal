@@ -7,7 +7,7 @@
 # The pod: 1x H200 (141 GB), 192 CPUs, 2 TB RAM. Weights in /root/hf-hub (HF_HUB_CACHE).
 set -euo pipefail
 ID=$1; shift
-POD="root@103.196.86.60"; PORT=47790; KEY=~/.ssh/id_ed25519
+POD="root@213.181.111.152"; PORT=18218; KEY=~/.ssh/id_ed25519
 SRC=/home/xqsun/kv_cache
 DST=/root/kvc-test/$ID
 ssh -o BatchMode=yes -p $PORT -i $KEY $POD "mkdir -p $DST"
