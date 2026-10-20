@@ -50,3 +50,15 @@ A candidate is promoted only after:
 ## Existing component evidence
 
 The prior whole-document-disjoint probe found ridge NRMSE values of `k=0.5191`, `v=0.4981`, `beta=0.1347`, and `g=0.1972`, compared with `0.8412` for direct terminal recurrent-state mapping. These results justify replay testing but are not themselves end-to-end acceptance evidence.
+
+## First real-weight recurrence replay diagnostic
+
+A document-disjoint `16 train / 4 selection / 8 test`, 512-token diagnostic fit `q`, `k`, `v`, `beta`, and `g` independently with affine ridge maps and then replayed the exact target recurrence in FP32. It completed on the GH200 using representative target DeltaNet layers 0, 32, and 62.
+
+| target layer | replayed state NRMSE | replayed DeltaNet output NRMSE |
+|---:|---:|---:|
+| 0 | 0.7680 | 0.4480 |
+| 32 | 0.8411 | 0.5926 |
+| 62 | 0.8232 | 0.5080 |
+
+The gate maps remained strongest, but errors in `k` and `v` accumulated through recurrence. This first pure-ridge replay did **not** materially beat the prior direct-state NRMSE at the middle and late layers. It therefore confirms that component-level linear comparability alone is insufficient. The next arms must optimize transition/state error through the recurrence, rather than fitting each variable independently. Raw result SHA-256: `6d86332cf6780a9cfbca1ec4683808784096b7bf405d0e3b1300c41b3ccab2ec`.
