@@ -137,9 +137,10 @@ Additional full canonical results now available:
 |---|---:|---:|---:|---:|---:|---:|---:|
 | QuALITY | 500 | 0.824 | 0.496 | 0.658 | **0.720** | pending | 0.864 |
 | ContractNLI | 500 | 0.690 | 0.452 | pending | 0.706 | **0.756** | 0.750 |
-| LongHealth test | 200 | 0.855 | 0.450 | pending | **0.560** | pending | 0.855 |
+| LongHealth test | 200 | 0.855 | 0.450 | 0.550 | **0.560** | pending | 0.855 |
+| LongBench v2 28k | 97 | 0.505 | 0.268 | pending | pending | pending | 0.557 |
 
-The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay raises accuracy by 22.4 points over M0 and retains 76.5% of the receiver's native-over-chance margin. ContractNLI is the strongest result: 2,048 replay reaches 0.706 and exceeds native 9B, while 4,096 replay reaches 0.756, slightly above the native 27B point estimate of 0.750. The confidence intervals overlap, so this is target-matching preliminary evidence rather than a statistically established win. LongHealth also improves by 11 points with 2,048 replay, but reaches only 55.0% retention.
+The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay raises accuracy by 22.4 points over M0 and retains 76.5% of the receiver's native-over-chance margin. ContractNLI is the strongest result: 2,048 replay reaches 0.706 and exceeds native 9B, while 4,096 replay reaches 0.756, slightly above the native 27B point estimate of 0.750. The confidence intervals overlap, so this is target-matching preliminary evidence rather than a statistically established win. LongHealth improves from 0.450 M0 to 0.550 at replay 1,024 and 0.560 at replay 2,048, but reaches only 55.0% retention. LongBench v2 M0 is near chance at 0.268, making its replay result a critical pending failure-mode check.
 
 The artifact-selection control supports the attention-only promotion: on full BAMBOO with 2,048 replay, attention-only rank 8 scores 0.8095 versus 0.7976 for all-state rank 16, despite all-state having the better heldout KL.
 
