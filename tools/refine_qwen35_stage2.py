@@ -69,6 +69,32 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--kl-position-chunk", type=int, default=8)
     parser.add_argument("--teacher-memo-gb", type=float, default=24.0)
     parser.add_argument("--no-recompute", action="store_true", help="disable decoder-layer activation recomputation")
+    parser.add_argument(
+        "--objective",
+        default="kl_only",
+        choices=["kl_only", "kl_state", "kl_transition", "kl_transition_state"],
+        help=(
+            "stage-2 loss: 'kl_only' is the frozen production default (exact pure receiver-policy "
+            "forward KL). 'kl_state'/'kl_transition'/'kl_transition_state' are explicit ablations "
+            "that add a normalized, frozen-calibration-scale typed-cache state and/or one-step "
+            "transition term; see kvt.qwen35_stage2_objective. 'kl_transition*' additionally "
+            "require a typed-cache component replay bridge (kvt.qwen35_component_replay has the "
+            "underlying recurrence math, but nothing wires it to typed caches yet), so "
+            "refine_stage2 will refuse to run them."
+        ),
+    )
+    parser.add_argument(
+        "--state-loss-weight",
+        type=float,
+        default=0.0,
+        help="weight of the normalized typed-cache state MSE ablation term (only for --objective kl_state/kl_transition_state)",
+    )
+    parser.add_argument(
+        "--transition-loss-weight",
+        type=float,
+        default=0.0,
+        help="weight of the normalized one-step transition MSE ablation term (only for --objective kl_transition/kl_transition_state; not yet runnable, see --objective help)",
+    )
     parser.add_argument("--no-resume", action="store_true")
     parser.add_argument("--stop-file", type=Path, help="stop at the next heldout check while preserving best/resume")
     parser.add_argument("--overwrite", action="store_true", help="allow replacing an existing final artifact")
@@ -106,6 +132,9 @@ def _config(args: argparse.Namespace) -> Any:
         teacher_memo_gb=args.teacher_memo_gb,
         correction_families=families,
         recompute_layers=not args.no_recompute,
+        objective=args.objective,
+        state_loss_weight=args.state_loss_weight,
+        transition_loss_weight=args.transition_loss_weight,
     )
 
 

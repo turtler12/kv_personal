@@ -28,6 +28,15 @@ from .qwen35_map import (
     correction_name,
     map_state,
 )
+from .qwen35_stage2_objective import (
+    OBJECTIVE_KL_ONLY,
+    OBJECTIVES,
+    ObjectiveError,
+    ObjectiveSpec,
+    combine,
+    normalized_state_loss,
+    specification,
+)
 
 STAGE2_FORMAT = "qwen35-stage2-lily-v1"
 SLOT_FAMILIES: dict[str, tuple[str, ...]] = {
@@ -64,6 +73,10 @@ class Stage2Config:
     teacher_memo_gb: float = 24.0
     correction_families: tuple[str, ...] = ALL_FAMILIES
     recompute_layers: bool = True
+    objective: str = OBJECTIVE_KL_ONLY
+    state_loss_weight: float = 0.0
+    transition_loss_weight: float = 0.0
+    objective_spec: ObjectiveSpec = None  # type: ignore[assignment]
 
     def __post_init__(self) -> None:
         positive = {
@@ -100,6 +113,15 @@ class Stage2Config:
         object.__setattr__(self, "correction_families", families)
         if self.context_length <= self.continuation_cap:
             raise ValueError("context_length must exceed continuation_cap")
+        try:
+            spec = specification(
+                self.objective,
+                state_weight=self.state_loss_weight,
+                transition_weight=self.transition_loss_weight,
+            )
+        except ObjectiveError as exc:
+            raise ValueError(str(exc)) from exc
+        object.__setattr__(self, "objective_spec", spec)
 
 
 @dataclass(frozen=True, slots=True)
@@ -471,8 +493,15 @@ def native_teacher_logits(
     document: PolicyDocument,
     *,
     target_chunk: int,
+    return_state: bool = False,
 ) -> Any:
-    """Receiver-native logits over exactly the stored receiver policy turn."""
+    """Receiver-native logits over exactly the stored receiver policy turn.
+
+    When ``return_state`` is set, also returns the typed receiver-native
+    cache at the prefix/continuation boundary (the same boundary used for
+    the KL objective), detached, for use by the ``kl_state``/
+    ``kl_transition_state`` ablations.
+    """
 
     import torch
 
@@ -487,7 +516,9 @@ def native_teacher_logits(
             to_dynamic(target_model, cache),
             start=split,
         )
-    return logits.detach()
+    if not return_state:
+        return logits.detach()
+    return logits.detach(), cache.detach()
 
 
 def mapped_student_logits(
@@ -498,13 +529,21 @@ def mapped_student_logits(
     *,
     source_chunk: int,
     recompute: bool,
+    return_state: bool = False,
 ) -> Any:
-    """Receiver logits on the target IDs after a differentiably mapped source prefix."""
+    """Receiver logits on the target IDs after a differentiably mapped source prefix.
+
+    When ``return_state`` is set, also returns the typed mapped-receiver
+    cache at the prefix/continuation boundary (the same boundary the KL
+    objective and ``return_state`` of :func:`native_teacher_logits` use),
+    still attached to the autograd graph, for use by the ``kl_state``/
+    ``kl_transition_state`` ablations.
+    """
 
     import torch
 
     from .distill import recompute_layers_in_backward
-    from .qwen35 import prefill, to_dynamic
+    from .qwen35 import from_dynamic, prefill, to_dynamic
 
     split = document.prefix_tokens
     _, source_cache = prefill(source_model, document.token_ids[:split], chunk=source_chunk)
@@ -519,16 +558,20 @@ def mapped_student_logits(
         compute_dtype=torch.float32,
     )
     del source_cache
+    mapped_boundary_state = from_dynamic(dynamic) if return_state else None
     dynamic = frozen_hybrid_cache(dynamic)
     with recompute_layers_in_backward(
         target_model, enabled=bool(recompute and torch.is_grad_enabled())
     ):
-        return _continuation_logits(
+        logits = _continuation_logits(
             target_model,
             document.token_ids[split:],
             dynamic,
             start=split,
         )
+    if not return_state:
+        return logits
+    return logits, mapped_boundary_state
 
 
 def _cpu_tree(value: Any) -> Any:
@@ -846,6 +889,15 @@ def refine_stage2(
         raise RuntimeError("source and receiver parameters must remain frozen in stage 2")
 
     memo = TeacherMemo(config.teacher_memo_gb)
+    spec = config.objective_spec
+    if spec.wants_transition:
+        raise ObjectiveError(
+            f"objective {spec.label!r} needs a typed-cache component replay (predicted "
+            "k/v/beta/g replayed through the native recurrence, see "
+            "kvt.qwen35_component_replay and results/qwen35-deltanet-components-20261020/"
+            "README.md); no such typed-cache bridge is wired into refine_stage2 yet, so use "
+            "kl_only or kl_state until a transition_replay is wired in"
+        )
 
     def teacher(kind: str, index: int, document: PolicyDocument) -> Any:
         return memo.get(
@@ -854,23 +906,43 @@ def refine_stage2(
                 target_model,
                 document,
                 target_chunk=config.target_chunk,
+                return_state=spec.wants_state,
             ),
         )
 
     def document_loss(kind: str, index: int, document: PolicyDocument) -> Any:
-        student = mapped_student_logits(
+        teacher_value = teacher(kind, index, document)
+        if spec.wants_state:
+            teacher_logits, teacher_state = teacher_value
+        else:
+            teacher_logits = teacher_value
+        student_value = mapped_student_logits(
             source_model,
             target_model,
             artifact,
             document,
             source_chunk=config.source_chunk,
             recompute=config.recompute_layers,
+            return_state=spec.wants_state,
         )
-        return receiver_policy_forward_kl(
-            teacher(kind, index, document),
-            student,
+        if spec.wants_state:
+            student_logits, student_state = student_value
+        else:
+            student_logits = student_value
+        kl = receiver_policy_forward_kl(
+            teacher_logits,
+            student_logits,
             position_chunk=config.kl_position_chunk,
         )
+        if not spec.wants_state:
+            return combine(spec, kl=kl)
+        state = normalized_state_loss(
+            student_state,
+            teacher_state,
+            target_qk_heads=artifact.target_linear_qk_heads,
+            target_head_dim=artifact.linear_head_dim,
+        )
+        return combine(spec, kl=kl, state=state)
 
     def train_loss(index: int) -> Any:
         return document_loss("train", index, split.train[index])
@@ -921,7 +993,16 @@ def refine_stage2(
             "rank": config.rank,
             "zero_initialized": True,
             "correction_families": list(config.correction_families),
-            "objective": "receiver-policy full-vocabulary forward KL",
+            "objective": spec.label,
+            "objective_terms": {
+                "kl_weight": spec.kl_weight,
+                "state_loss_weight": spec.state_weight,
+                "transition_loss_weight": spec.transition_weight,
+                "calibration_scale_version": spec.calibration_scale_version,
+            },
+            "objective_description": "receiver-policy full-vocabulary forward KL"
+            + (" + normalized typed-cache state MSE" if spec.wants_state else "")
+            + (" + normalized one-step transition MSE" if spec.wants_transition else ""),
             "source_frozen": True,
             "receiver_frozen": True,
             "seed": config.seed,
@@ -955,6 +1036,8 @@ def refine_stage2(
 
 __all__ = [
     "ALL_FAMILIES",
+    "OBJECTIVE_KL_ONLY",
+    "OBJECTIVES",
     "PolicyDocument",
     "PolicySplit",
     "SLOT_FAMILIES",

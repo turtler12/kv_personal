@@ -26,6 +26,14 @@ from kvt.qwen35_refine import (
     optimize_corrections,
     prepare_policy_split,
     receiver_policy_forward_kl,
+    refine_stage2,
+)
+from kvt.qwen35_stage2_objective import (
+    OBJECTIVE_KL_ONLY,
+    OBJECTIVE_KL_STATE,
+    OBJECTIVE_KL_TRANSITION,
+    OBJECTIVE_KL_TRANSITION_STATE,
+    ObjectiveError,
 )
 
 
@@ -435,6 +443,84 @@ def test_cli_exposes_overnight_controls() -> None:
         "no_resume",
         "slots",
     } <= options
+
+
+def test_cli_exposes_stage2_objective_ablation_controls() -> None:
+    from tools.refine_qwen35_stage2 import build_parser
+
+    parser = build_parser()
+    options = {action.dest for action in parser._actions}
+    assert {"objective", "state_loss_weight", "transition_loss_weight"} <= options
+
+    defaults = parser.parse_args(
+        ["--base", "b", "--output", "o", "--policy-store", "p"]
+    )
+    assert defaults.objective == "kl_only"
+    assert defaults.state_loss_weight == 0.0
+    assert defaults.transition_loss_weight == 0.0
+
+
+def test_cli_config_rejects_an_invalid_objective_before_any_model_loading() -> None:
+    from tools.refine_qwen35_stage2 import _config, build_parser
+
+    args = build_parser().parse_args(
+        [
+            "--base",
+            "b",
+            "--output",
+            "o",
+            "--policy-store",
+            "p",
+            "--objective",
+            "kl_state",
+        ]
+    )
+    with pytest.raises(ValueError, match="must be a finite positive number"):
+        _config(args)
+
+
+def test_stage2_config_default_objective_is_pure_kl_only_bit_for_bit() -> None:
+    config = _cfg()
+    assert config.objective == OBJECTIVE_KL_ONLY
+    assert config.objective_spec.kl_weight == 1.0
+    assert config.objective_spec.state_weight == 0.0
+    assert config.objective_spec.transition_weight == 0.0
+
+
+def test_stage2_config_rejects_mismatched_objective_and_weight_combinations() -> None:
+    with pytest.raises(ValueError, match="must be exactly 0.0"):
+        _cfg(objective=OBJECTIVE_KL_ONLY, state_loss_weight=0.1)
+    with pytest.raises(ValueError, match="must be a finite positive number"):
+        _cfg(objective=OBJECTIVE_KL_STATE, state_loss_weight=0.0)
+    with pytest.raises(ValueError, match="must be a finite positive number"):
+        _cfg(objective=OBJECTIVE_KL_TRANSITION, transition_loss_weight=0.0)
+    config = _cfg(objective=OBJECTIVE_KL_TRANSITION_STATE, state_loss_weight=0.3, transition_loss_weight=0.4)
+    assert config.objective_spec.wants_state and config.objective_spec.wants_transition
+
+
+def test_refine_stage2_fails_closed_before_training_when_transition_replay_is_missing() -> None:
+    base = _artifact()
+    config = _cfg(objective=OBJECTIVE_KL_TRANSITION, transition_loss_weight=1.0)
+    source = torch.nn.Linear(1, 1)
+    target = torch.nn.Linear(1, 1)
+    target.get_input_embeddings = lambda: SimpleNamespace(weight=torch.empty(1))
+
+    class FakeSplit:
+        heldout: tuple = ()
+        train: tuple = ()
+        provenance: dict = {}
+
+    with pytest.raises(ObjectiveError, match="component replay"):
+        refine_stage2(
+            source,
+            target,
+            base,
+            FakeSplit(),
+            config,
+            output=Path("unused.safetensors"),
+            work_dir=Path("unused-work"),
+            provenance={},
+        )
 
 
 def test_artifact_rejects_unpaired_or_misshaped_corrections() -> None:
