@@ -272,6 +272,7 @@ All three generation hosts were inspected through live GPU utilization, process 
 | benchmark | arm | items | canonical passes | pass@1 |
 |---|---|---:|---:|---:|
 | BigCodeBench | native Qwen3.5-9B | 500 | 247 | **0.494** |
+| BigCodeBench | stage-1 mapper | 500 | 2 | **0.004** |
 | BigCodeBench | stage-2 attention mapper | 500 | 106 | **0.212** |
 | BigCodeBench | native Qwen3.8-27B | 500 | 307 | **0.614** |
 | DevEval | native Qwen3.5-9B | 500 | 205 | **0.410** |
@@ -283,7 +284,7 @@ The BigCodeBench score uses the frozen 500-item, 94-library-group split and the 
 
 The DevEval score uses the frozen 500-item, 77-repository split and the repository harness isolated in the verified DevEval environment. Native 9B's first pass produced 201 passes; retrying its 49 budget-limited rows added four passes, for 205 merged passes. Native 27B produced 258 first-pass passes and one additional retry pass, for 259. Stage 1 produced 119 first-pass passes and one additional retry pass, for 120. Results and SHA-256 manifests are archived under `raw/generation/deveval-native9/`, `raw/generation/deveval-stage1/`, and `raw/generation/deveval-native27/`.
 
-The attention-stage-2 BigCodeBench arm completed by fail-closed merging of its primary and disjoint tail outputs. Its first pass scored 104/500; five budget retries added two passes, for 106/500. Native 27B scored 306 first-pass passes and one retry pass, for 307/500. The mapped arm therefore retains only 34.5% of native-27B BigCodeBench pass@1 and remains well below native 9B's 247/500, so the current M0 mapper does not preserve code-generation capability. Evidence is archived under `raw/generation/bcb-stage2/` and `raw/generation/bcb-native27/`.
+The BigCodeBench mapped arms completed by fail-closed merging of their primary and disjoint tail outputs. Stage 1 scored only 2/500 and none of its fourteen budget retries passed the canonical execution harness. Attention stage 2 scored 104/500 on the first pass; five budget retries added two passes, for 106/500. Native 27B scored 306 first-pass passes and one retry pass, for 307/500. Stage 2 is a large improvement over stage 1 but retains only 34.5% of native-27B BigCodeBench pass@1 and remains well below native 9B's 247/500, so the current M0 mapper does not preserve code-generation capability. Evidence is archived under `raw/generation/bcb-stage1/`, `raw/generation/bcb-stage2/`, and `raw/generation/bcb-native27/`.
 
 The attention-stage-2 DevEval arm scores 130/500 after retries, versus 120/500 for stage 1, 205/500 for native 9B, and 259/500 for native 27B. Stage 2 gains ten passes, or 2.0 points absolute, over stage 1, but still loses 15 points absolute to native 9B and 25.8 points to native 27B. Complete evidence is archived under `raw/generation/deveval-stage1/` and `raw/generation/deveval-stage2/`.
 
