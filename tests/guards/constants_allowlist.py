@@ -1,4 +1,4 @@
-"""Numeric constants that may live in ``kvt/`` code (DECISIONS #33 (c)/(d)); everything else is a hidden constant.
+"""Constants (numbers and string rules) that may live in ``kvt/`` code (SPEC 2); everything else is a hidden constant.
 
 DECISIONS #33: anything that changes WHICH data is used, how it is tokenized, truncated, filtered, ordered or
 supervised, or what the result is, is (a) a config field (hashed, no default, set in the presets), (b) a provenance
@@ -14,7 +14,8 @@ Categories:
 * ``style``: plot appearance.
 * ``speed``: the default of a ``SpeedConfig`` knob (DECISIONS #33 (c)).
 
-Keys: ``<repo path>::<NAME>`` for module constants, ``<repo path>::<Class>.<name>`` for class attributes. The
+Keys: ``<repo path>::<NAME>`` for module constants, ``<repo path>::<Class>.<name>`` for class attributes,
+``<repo path>::salt '<literal>'`` / ``<repo path>::joiner '<literal>'`` for inline string rules. The
 master list of what is NOT allowed is ``scratchpads/cleanup/hidden_constants.md`` (section 2a); its HID rows must
 become fields, not entries here.
 """
@@ -29,8 +30,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     # ---- analysis
     "kvt/analysis/plot.py::TASK_ALPHA": ("style", "bar alpha of task-map bars"),
     # ---- config
-    "kvt/config/validate.py::TRACE_MARGIN": (
-        "check", "plan-time refusal: thinking traces need trace_tokens + 64 new tokens (budget check only)"),
     "kvt/config/schema.py::SpeedConfig.moments_checkpoint_docs": ("speed", "resume cadence of moment capture"),
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "rwridge query block (hidden_constants R10)"),
     # ---- controls
@@ -38,8 +37,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
         "numerics", "activation-size estimate for recompute 'auto' (memory only)"),
     "kvt/controls/finetune.py::ACT_SHARE": ("numerics", "recompute 'auto' threshold (memory only)"),
     "kvt/controls/finetune.py::_NO_SPEED": ("numerics", "controls' batching (batch 1, no token cap): speed only"),
-    "kvt/controls/finetune.py::_KL": (
-        "definition", "the LoRA-KL control objective: full-vocab forward KL, weight 1 (hidden_constants L-13)"),
     # ---- engine
     "kvt/engine/base.py::UniformStream._MIN": (
         "numerics", "initial length of the prefix-stable uniform stream (regrown on demand; draws never change)"),
@@ -50,13 +47,27 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/engine/padded.py::PREFILL_COPIES": ("numerics", "transient prefix caches reserved per prefill"),
     "kvt/engine/ring.py::RECOMPILE_LIMIT": ("numerics", "torch.compile recompile limit"),
     # ---- evals
+    "kvt/evals/benches/generation.py::joiner '\\n\\n'": (
+        "check", "QMSum length rule counts head + transcript + '\\n\\n' (old rule; pinned by [benches.qmsum].eval)"),
+    "kvt/evals/benches/generation.py::salt 'qmsum-v1'": (
+        "definition", "QMSum canonical item order (old loader salt; part of the bench definition)"),
+    "kvt/evals/benches/options.py::joiner '\\n\\n'": (
+        "definition", "LongBench2 prefill span / LongHealth record split reproduce the old prompt layout"),
+    "kvt/evals/benches/reasoning.py::salt 'zebra'": ("definition", "ZebraLogic puzzle pick (old loader salt)"),
+    "kvt/evals/benches/reasoning.py::salt 'zebra-items'": ("definition", "ZebraLogic item order (old loader salt)"),
+    "kvt/evals/benches/reasoning.py::salt 'math500-v1'": ("definition", "MATH-500 item order (old loader salt)"),
     "kvt/evals/benches/generation.py::QMSUM_QUERIES_TEST": (
         "check", "row count of the pinned QMSum test split (load refuses a different file)"),
+    # ---- data
+    "kvt/data/sources.py::joiner '\\n\\n'": (
+        "definition", "task:<bench> stage-1 doc = chat head + context + '\\n\\n' (old task corpus layout)"),
     # ---- gen
+    "kvt/gen/answers.py::PROMPT_ORDER": ("definition", "name of the one answer-index rule (hashed as index_rule)"),
     "kvt/gen/openrouter.py::ATTEMPTS": ("ops", "transport retries (hidden_constants Q5: errors only)"),
     "kvt/gen/openrouter.py::FATAL_HTTP": ("ops", "HTTP codes never retried (hidden_constants Q5)"),
     "kvt/gen/openrouter.py::SEED_MOD": ("definition", "range of the provider seed field (int32)"),
     # ---- methods
+    "kvt/methods/kl_distill.py::ROLLOUT_CHUNK": ("ops", "rollouts per resume save (crash granularity only)"),
     "kvt/methods/attn_calib.py::KL_EPS": ("definition", "log(p + eps) in the key KL (old calibration_loss)"),
     "kvt/methods/attn_calib.py::HOST_SHARE": ("numerics", "layer-group host budget (calib_host_gb 'auto')"),
     "kvt/methods/attn_calib.py::HOST_CAP_BYTES": ("numerics", "layer-group host budget cap (calib_host_gb 'auto')"),
@@ -83,7 +94,15 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/pipeline/scheduler.py::STARVE_S": ("ops", "starvation guard of big GPU steps"),
     "kvt/pipeline/scheduler.py::TOKEN_CAPS": ("ops", "concurrent io_heavy steps"),
     "kvt/pipeline/scheduler.py::DEFAULT_TOKEN_CAP": ("ops", "concurrent steps per other token"),
+    # ---- perf / smoke
+    "kvt/perf.py::joiner '\\n\\n'": ("definition", "synthetic perf-bench prompt (timing only, never a result)"),
+    "kvt/smoke.py::KL_PASS": ("check", "smoke pass threshold (reports only)"),
+    "kvt/smoke.py::AGREE_PASS": ("check", "smoke pass threshold: 30/32 greedy agreement (reports only)"),
     # ---- scoring
+    "kvt/scoring/qmsum_judge.py::SUPPORT_PROMPT": (
+        "definition", "judge prompt of the scorer version; its sha is recorded as prompt_sha in each score header"),
+    "kvt/scoring/workers/math_verify_worker.py::OUTER_TIMEOUT_S": (
+        "check", "standalone worker's copy of [scorers.math500].timeout_s; math500.py refuses a mismatch"),
     "kvt/scoring/bcb.py::N_TASKS": ("check", "row count of the pinned BigCodeBench parquet"),
     "kvt/scoring/workers/bcb_worker.py::MAX_AS": ("definition", "BCB sandbox limit, pinned by the harness lock (S11)"),
     "kvt/scoring/workers/bcb_worker.py::MAX_DATA": ("definition", "BCB sandbox limit, pinned by the harness lock"),
@@ -97,15 +116,14 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     # ---- store
     "kvt/store/atomic.py::CHUNK": ("ops", "bytes per read() of the robust reader"),
     "kvt/store/sync.py::PROBE_TIMEOUT_S": ("ops", "durable-volume probe timeout"),
-    "kvt/store/writer.py::HEARTBEAT_S": ("ops", "WRITER claim refresh, display only (never takes over)"),
     # ---- train
     "kvt/train/batching.py::GPU_SHARE": ("numerics", "'auto' train batch: device share (hidden_constants R4)"),
     "kvt/train/batching.py::HOST_SHARE": ("numerics", "'auto' train batch: host share (R4)"),
     "kvt/train/batching.py::SRC_CACHE_SHARE": ("numerics", "'auto' held-out source cache share (R4)"),
     "kvt/train/batching.py::MAX_HELDOUT_BATCH": ("numerics", "'auto' held-out batch cap (R4)"),
-    "kvt/train/losses.py::TOPK_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
-    "kvt/train/losses.py::REL_MSE_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
-    "kvt/train/losses.py::PROB_FLOOR": ("definition", "loss epsilon (hidden_constants H12)"),
+    "kvt/train/loss_terms.py::TOPK_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
+    "kvt/train/loss_terms.py::REL_MSE_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
+    "kvt/train/loss_terms.py::PROB_FLOOR": ("definition", "loss epsilon (hidden_constants H12)"),
     "kvt/train/teacher.py::GiB": ("definition", "unit"),
     "kvt/train/teacher.py::AUTO_GPU_SHARE": ("numerics", "'auto' teacher memo device tier (memory only)"),
     "kvt/train/teacher.py::AUTO_HOST_SHARE": ("numerics", "'auto' teacher memo host tier (memory only)"),

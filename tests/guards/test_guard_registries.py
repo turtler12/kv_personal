@@ -39,6 +39,7 @@ EXPECTED: dict[str, tuple[str, str]] = {
 }
 NO_REGISTRY: dict[str, str] = {
     "ControlConfig": "two fixed control kinds run by kvt/controls/finetune.py (REFACTOR names no control registry)",
+    "PlotConfig": "two fixed plot kinds (pair | ladder) built by kvt/pipeline/dag.py (SPEC 8: one config-driven plot)",
 }
 STEP_KINDS = ("kvt.pipeline.steps:STEP_KINDS", "R2-pipeline (ext A1 #20)")
 DOC_SOURCES = ("kvt.data.sources:DOC_SOURCES", "R2-data (ext A2 #16)")

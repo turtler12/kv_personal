@@ -236,7 +236,7 @@ def build_parser() -> argparse.ArgumentParser:
                         ("score", "Run the score steps of a pipeline by hand.")):
         sp = cmd(name, _kind, help_)
         sp.add_argument("pipeline", type=Path, help="pipeline TOML")
-        sp.add_argument("--match", default="*", help="glob on the step's logical id (e.g. 'qwen3-1.7b__qwen3-8b/*')")
+        sp.add_argument("--match", default="*", help="glob on the step's logical id (e.g. '<source>__<receiver>/*')")
 
     sp = cmd("plot", _plot, "Draw one plot (pair | ladder) of a pipeline: its plot step, by hand.")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")

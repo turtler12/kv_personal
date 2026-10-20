@@ -1,6 +1,6 @@
 """Grep-style gates over the CODE of ``kvt/`` (string literals that are not docstrings, identifiers, imports).
 
-* think markers only in ``kvt/models/chat.py`` (DECISIONS #17, ext A1 #7);
+* think markers only in ``kvt/models/chat.py``, and their ChatFormat fields read only in ``kvt/models/`` (SPEC 4);
 * chat special tokens only in ``kvt/models/`` (critic2 #10/#11: e.g. ``"<|im_start|>user\\n"`` in an eval);
 * ``KVT_*`` only in ``kvt/paths.py``, and no other environment reads except the allowed keys (AGENT_BRIEF, PLAN);
 * no model names outside ``kvt/models/`` (AGENT_BRIEF: no model-name branches);
@@ -26,7 +26,7 @@ CHAT = "kvt/models/chat.py"
 MODELS = "kvt/models/"
 PATHS = "kvt/paths.py"
 MIGRATE = "kvt/migrate/"   # reads legacy on-disk formats that were named after models (glm5_map, GLM contract)
-CONFIG = "kvt/config/"     # copies plain TOML tables (load.merge_tables) and defines FrozenMap.__deepcopy__
+CONFIG = "kvt/config/"     # copies plain TOML tables; load.py checks a format has reasoning markers
 
 ENV_KEYS_ALLOWED = {
     "OPENROUTER_API_KEY": "credential (gen/openrouter.py; critic2 #11)",
@@ -34,6 +34,7 @@ ENV_KEYS_ALLOWED = {
 }
 THINK_PATTERN = re.compile(r"think>|\[/?THINK\]", re.IGNORECASE)   # the ext A1 #7 grep, plus the formats' markers
 SPECIAL_TOKEN = re.compile(r"<\|[^|<>\s]+\|>|\[/?[A-Za-z_]+\]|</?[A-Za-z_]+>")
+MARKER_FIELDS = frozenset({"think_open", "think_close", "reasoning_open", "reasoning_close", "think_ids"})
 CACHE_CALLS = frozenset({"crop", "batch_repeat_interleave", "batch_select_indices", "reorder_cache"})
 HF_CACHE_CLASS = re.compile(r"^(Dynamic|Static|Hybrid|Sliding\w*|Quantized\w*|Offloaded\w*|EncoderDecoder)Cache$")
 
@@ -112,6 +113,14 @@ def test_think_markers_only_in_chat_format() -> None:
     _fail("reasoning markers outside kvt/models/chat.py", _string_hits(
         (s for s in sources() if not s.under(CHAT)), pattern),
         "Think/answer splitting lives only in ChatFormat (split_turn / strip_think / join_turn; DECISIONS #17).")
+
+
+def test_think_marker_fields_only_in_models() -> None:
+    """Reading a marker field (``fmt.think_close``) to search text by hand bypasses the literal gate above."""
+    hits = [f"{s.rel}:{line}: {name}" for s in sources() if not s.under(MODELS, CONFIG)
+            for line, name in identifiers(s) if name in MARKER_FIELDS]
+    _fail("reasoning-marker fields read outside kvt/models/", hits,
+          "Use ChatFormat.split_turn / strip_think / join_turn / think_stats instead of the raw markers.")
 
 
 def test_chat_tokens_only_in_models() -> None:

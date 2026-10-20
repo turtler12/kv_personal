@@ -1,0 +1,69 @@
+{
+ "pair": "qwen3-0.6b__qwen3-1.7b",
+ "map": "kvlingo",
+ "n": 8,
+ "load_s": 7.03,
+ "gpu": "NVIDIA H200",
+ "torch": "2.9.1+cu128",
+ "tf": "5.20.1",
+ "time": "2026-10-20T18:26:42Z",
+ "stage1": {
+  "docs": 8,
+  "select_docs": 2,
+  "context_len": 32768,
+  "stride": 16,
+  "capture_moments_s_per_doc": 6.537,
+  "solve_and_select_s": 14.55,
+  "peak_gib": 47.76
+ },
+ "stage2": {
+  "train_examples": 16,
+  "heldout_examples": 8,
+  "steps": 6,
+  "eff_batch": 8,
+  "s_per_step": 4.821,
+  "heldout_check_s": [
+   2.87,
+   1.31,
+   1.31
+  ],
+  "heldout_s_per_example": 0.164,
+  "heldout_check_s_at_recipe_n": 16.4,
+  "speed": {
+   "train_batch": 4,
+   "heldout_batch": 8,
+   "train_tokens": 17175,
+   "heldout_tokens": 25202,
+   "recompute": true,
+   "src_cache_bytes": 4600250368
+  },
+  "peak_gib": 40.78
+ },
+ "answers": {
+  "rows": 8,
+  "cap": 1024,
+  "tokens": 8136,
+  "s": 134.23,
+  "tok_per_s": 60.6,
+  "peak_gib": 10.45
+ },
+ "eval": {
+  "choice": {
+   "eval": "quality_off",
+   "items": 8,
+   "s": 0.59,
+   "items_per_s": 13.61,
+   "peak_gib": 8.05
+  },
+  "generate": {
+   "eval": "zebralogic",
+   "items": 8,
+   "s": 19.48,
+   "items_per_s": 0.411,
+   "peak_gib": 10.16,
+   "budget": 4096,
+   "decode_tokens": 8869,
+   "decode_tok_per_s": 455.3
+  }
+ }
+}
