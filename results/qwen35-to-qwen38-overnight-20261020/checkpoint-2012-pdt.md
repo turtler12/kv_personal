@@ -136,15 +136,15 @@ Additional full canonical results now available:
 | benchmark | n | native 9B | mapped M0 | replay 1024 | replay 2048 | replay 4096 | native 27B |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | QuALITY | 500 | 0.824 | 0.496 | 0.658 | 0.720 | **0.816** | 0.864 |
-| ContractNLI | 500 | 0.690 | 0.452 | pending | 0.706 | **0.756** | 0.750 |
-| LongHealth test | 200 | 0.855 | 0.450 | 0.550 | **0.560** | pending | 0.855 |
-| LongBench v2 28k | 97 | 0.505 | 0.268 | pending | pending | pending | 0.557 |
+| ContractNLI | 500 | 0.690 | 0.452 | 0.624 | 0.706 | **0.756** | 0.750 |
+| LongHealth test | 200 | 0.855 | 0.450 | 0.550 | 0.560 | **0.635** | 0.855 |
+| LongBench v2 28k | 97 | 0.505 | 0.268 | pending | **0.454** | pending | 0.557 |
 
-The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay reaches 0.720, while 4,096 replay reaches 0.816 and retains 92.2% of the receiver's native-over-chance margin, nearly matching native 9B at 0.824. ContractNLI is the strongest result: 2,048 replay reaches 0.706 and exceeds native 9B, while 4,096 replay reaches 0.756, slightly above the native 27B point estimate of 0.750. The confidence intervals overlap, so this is target-matching preliminary evidence rather than a statistically established win. LongHealth improves from 0.450 M0 to 0.550 at replay 1,024 and 0.560 at replay 2,048, but reaches only 55.0% retention. LongBench v2 M0 is near chance at 0.268, making its replay result a critical pending failure-mode check.
+The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay reaches 0.720, while 4,096 replay reaches 0.816 and retains 92.2% of the receiver's native-over-chance margin, nearly matching native 9B at 0.824. ContractNLI rises monotonically from 0.452 M0 to 0.624, 0.706, and 0.756 as replay grows; the 4,096 point estimate slightly exceeds native 27B at 0.750, although their confidence intervals overlap. LongHealth similarly reaches 0.635 at 4,096 replay, or 66.4% retention. LongBench v2 improves sharply from near-chance 0.268 M0 to 0.454 at replay 2,048, recovering 66.4% of the receiver margin.
 
 Because 4,096 replay is now the accuracy leader on QuALITY, ContractNLI, and BAMBOO, a canonical split-GPU timing run for this deployment point is underway on two freed H100s.
 
-The artifact-selection control supports the attention-only promotion: on full BAMBOO with 2,048 replay, attention-only rank 8 scores 0.8095 versus 0.7976 for all-state rank 16, despite all-state having the better heldout KL.
+The artifact-selection controls support the attention-only promotion despite the all-state artifact's lower heldout KL. At 2,048 replay on full BAMBOO, attention-only rank 8 scores 0.8095 versus 0.7976 for all-state rank 16. At M0, all-state is slightly better on QuALITY, 0.514 versus 0.496, but worse on ContractNLI, 0.436 versus 0.452. Full all-state replay comparisons are still running.
 
 ## Evidence
 
