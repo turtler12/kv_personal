@@ -147,15 +147,26 @@ The canonical split-GPU timing run confirms that 4,096 replay is not a latency-e
 
 The artifact-selection controls support the attention-only promotion despite the all-state artifact's lower heldout KL, but not on every individual benchmark. At 2,048 replay, attention-only rank 8 beats all-state rank 16 on BAMBOO, 0.8095 versus 0.7976, and LongBench, 0.454 versus 0.423. On the full 500-example QuALITY and ContractNLI screens, all-state scores 0.714 and 0.704, compared with 0.720 and 0.706 for attention-only. On LongHealth, however, all-state scores 0.580 versus 0.560 for attention-only. At M0, all-state is slightly better on QuALITY, 0.514 versus 0.496, but worse on ContractNLI, 0.436 versus 0.452. The aggregate evidence favors the smaller attention-only correction, while the LongHealth result shows that all-state corrections may help selected recurrent-state-sensitive tasks.
 
-The full 500-example short-context M0 evaluation is also complete:
+The full 2,048-replay correction-family comparison shows small, task-dependent differences:
 
-| benchmark | native 9B | attention-only mapped M0 | native 27B | native-over-chance retention |
+| stage-2 correction family | QuALITY | ContractNLI |
+|---|---:|---:|
+| attention only | **0.720** | 0.706 |
+| convolution only | 0.716 | 0.706 |
+| recurrent only | 0.714 | **0.710** |
+| all state | 0.714 | 0.704 |
+
+Attention-only has the best QuALITY result and recurrent-only has the best ContractNLI result, but the spread is at most 0.6 points. This agrees with the heldout KL result that attention corrections carry most of the gain, while also showing that benchmark differences among correction families are small after native replay.
+
+The full 500-example short-context M0 comparison is also complete:
+
+| benchmark | native 9B | stage-1 mapped M0 | attention stage-2 mapped M0 | native 27B |
 |---|---:|---:|---:|---:|
-| HellaSwag | 0.850 | 0.622 | 0.892 | 0.579 |
-| PIQA | 0.882 | 0.786 | 0.888 | 0.737 |
-| ARC-Challenge | 0.952 | 0.890 | 0.984 | 0.872 |
+| HellaSwag | 0.850 | 0.618 | **0.622** | 0.892 |
+| PIQA | 0.882 | **0.808** | 0.786 | 0.888 |
+| ARC-Challenge | 0.952 | **0.918** | 0.890 | 0.984 |
 
-Pure M0 transfer remains task dependent. It is strongest on ARC-Challenge, useful but incomplete on PIQA, and substantially degraded on HellaSwag. These full results preserve the ordering seen in the earlier 100-example screens and confirm that receiver-native replay is primarily needed for long-context transfer quality.
+Pure M0 transfer remains task dependent. Stage 2 gains 0.4 points on HellaSwag but loses 2.2 points on PIQA and 2.8 points on ARC-Challenge relative to stage 1. Together with the long-context controls, this means stage-2 policy KL improvement does not yet translate into a uniformly better generic mapper. Stage 1 and attention-only stage 2 remain co-candidates pending the reasoning and generation suites.
 
 ## Evidence
 
