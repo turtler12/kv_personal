@@ -1,0 +1,56 @@
+[longhealth_test_abcd] requested 500 examples but only 200 exist; using 200
+[reason] longhealth_test_think B: slots 2 (batch 2), 100 to run -> /home/ubuntu/qwen35_campaign/reason-wave3-20261020/longhealth-native27-100/longhealth_test_think/native/qwen38-27B/full-476fd6ad15.jsonl
+Loading weights:   0%|          | 0/851 [00:00<?, ?it/s]Loading weights:   0%|          | 2/851 [00:00<03:12,  4.42it/s]Loading weights:   2%|▏         | 15/851 [00:00<00:24, 33.51it/s]Loading weights:   3%|▎         | 29/851 [00:00<00:14, 58.41it/s]Loading weights:   5%|▌         | 43/851 [00:00<00:10, 77.22it/s]Loading weights:   6%|▋         | 54/851 [00:00<00:09, 84.72it/s]Loading weights:   8%|▊         | 68/851 [00:01<00:08, 96.55it/s]Loading weights:  10%|▉         | 81/851 [00:01<00:07, 103.55it/s]Loading weights:  11%|█▏        | 96/851 [00:01<00:06, 113.12it/s]Loading weights:  13%|█▎        | 109/851 [00:01<00:06, 115.15it/s]Loading weights:  14%|█▍        | 122/851 [00:01<00:06, 115.64it/s]Loading weights:  16%|█▌        | 135/851 [00:01<00:06, 116.60it/s]Loading weights:  18%|█▊        | 149/851 [00:01<00:05, 119.78it/s]Loading weights:  19%|█▉        | 162/851 [00:01<00:05, 120.59it/s]Loading weights:  21%|██        | 175/851 [00:01<00:05, 119.90it/s]Loading weights:  22%|██▏       | 188/851 [00:01<00:05, 119.64it/s]Loading weights:  24%|██▎       | 202/851 [00:02<00:05, 121.86it/s]Loading weights:  25%|██▌       | 215/851 [00:02<00:05, 120.08it/s]Loading weights:  27%|██▋       | 228/851 [00:02<00:05, 119.53it/s]Loading weights:  28%|██▊       | 241/851 [00:02<00:05, 119.20it/s]Loading weights:  30%|██▉       | 255/851 [00:02<00:04, 122.01it/s]Loading weights:  31%|███▏      | 268/851 [00:02<00:04, 122.45it/s]Loading weights:  33%|███▎      | 281/851 [00:02<00:04, 121.22it/s]Loading weights:  35%|███▍      | 294/851 [00:02<00:04, 120.44it/s]Loading weights:  36%|███▌      | 308/851 [00:02<00:04, 122.46it/s]Loading weights:  38%|███▊      | 321/851 [00:03<00:04, 121.72it/s]Loading weights:  39%|███▉      | 334/851 [00:03<00:04, 121.00it/s]Loading weights:  41%|████      | 347/851 [00:03<00:04, 119.52it/s]Loading weights:  42%|████▏     | 359/851 [00:03<00:04, 116.61it/s]Loading weights:  44%|████▎     | 371/851 [00:03<00:04, 116.14it/s]Loading weights:  45%|████▌     | 386/851 [00:03<00:03, 121.42it/s]Loading weights:  47%|████▋     | 400/851 [00:03<00:03, 123.33it/s]Loading weights:  49%|████▊     | 414/851 [00:03<00:03, 124.29it/s]Loading weights:  50%|█████     | 427/851 [00:03<00:03, 123.96it/s]Loading weights:  52%|█████▏    | 440/851 [00:04<00:03, 121.92it/s]Loading weights:  53%|█████▎    | 453/851 [00:04<00:03, 121.05it/s]Loading weights:  55%|█████▍    | 467/851 [00:04<00:03, 121.93it/s]Loading weights:  56%|█████▋    | 480/851 [00:04<00:03, 122.12it/s]Loading weights:  58%|█████▊    | 493/851 [00:04<00:02, 120.49it/s]Loading weights:  59%|█████▉    | 506/851 [00:04<00:02, 119.78it/s]Loading weights:  61%|██████    | 520/851 [00:04<00:02, 122.66it/s]Loading weights:  63%|██████▎   | 533/851 [00:04<00:02, 122.01it/s]Loading weights:  64%|██████▍   | 546/851 [00:04<00:02, 117.93it/s]Loading weights:  66%|██████▌   | 558/851 [00:05<00:02, 112.47it/s]Loading weights:  67%|██████▋   | 570/851 [00:05<00:02, 110.39it/s]Loading weights:  69%|██████▊   | 584/851 [00:05<00:02, 113.70it/s]Loading weights:  70%|███████   | 598/851 [00:05<00:02, 115.89it/s]Loading weights:  72%|███████▏  | 612/851 [00:05<00:02, 117.01it/s]Loading weights:  74%|███████▎  | 626/851 [00:05<00:01, 117.63it/s]Loading weights:  75%|███████▍  | 638/851 [00:05<00:01, 113.97it/s]Loading weights:  76%|███████▋  | 651/851 [00:05<00:01, 114.77it/s]Loading weights:  78%|███████▊  | 665/851 [00:05<00:01, 117.43it/s]Loading weights:  80%|███████▉  | 679/851 [00:06<00:01, 116.91it/s]Loading weights:  81%|████████  | 691/851 [00:06<00:01, 112.76it/s]Loading weights:  83%|████████▎ | 704/851 [00:06<00:01, 112.14it/s]Loading weights:  84%|████████▍ | 718/851 [00:06<00:01, 113.76it/s]Loading weights:  86%|████████▌ | 732/851 [00:06<00:01, 114.25it/s]Loading weights:  87%|████████▋ | 744/851 [00:06<00:00, 109.82it/s]Loading weights:  89%|████████▉ | 757/851 [00:06<00:00, 111.17it/s]Loading weights:  90%|█████████ | 769/851 [00:06<00:00, 109.00it/s]Loading weights:  92%|█████████▏| 785/851 [00:07<00:00, 115.09it/s]Loading weights:  94%|█████████▎| 797/851 [00:07<00:00, 114.50it/s]Loading weights:  95%|█████████▌| 810/851 [00:07<00:00, 114.96it/s]Loading weights:  97%|█████████▋| 824/851 [00:07<00:00, 117.43it/s]Loading weights:  98%|█████████▊| 838/851 [00:07<00:00, 119.04it/s]Loading weights: 100%|█████████▉| 850/851 [00:07<00:00, 116.81it/s]Loading weights: 100%|██████████| 851/851 [00:07<00:00, 111.82it/s]
+[qwen35] longhealth_test_think B step 1024: 2/2 rows live, 3 started, 57.5 ms/step, width 13778
+[qwen35] longhealth_test_think B step 2048: 2/2 rows live, 4 started, 58.4 ms/step, width 14802
+[qwen35] longhealth_test_think B step 3072: 2/2 rows live, 6 started, 59.0 ms/step, width 13035
+[qwen35] longhealth_test_think B step 4096: 2/2 rows live, 11 started, 58.5 ms/step, width 12787
+[qwen35] longhealth_test_think B step 5120: 2/2 rows live, 12 started, 58.3 ms/step, width 13811
+[qwen35] longhealth_test_think B step 6144: 2/2 rows live, 16 started, 58.1 ms/step, width 12048
+[qwen35] longhealth_test_think B step 7168: 2/2 rows live, 19 started, 57.7 ms/step, width 12229
+[qwen35] longhealth_test_think B step 8192: 2/2 rows live, 24 started, 57.4 ms/step, width 12225
+[qwen35] longhealth_test_think B step 9216: 2/2 rows live, 27 started, 57.3 ms/step, width 12250
+[qwen35] longhealth_test_think B step 10240: 2/2 rows live, 28 started, 57.2 ms/step, width 13274
+[qwen35] longhealth_test_think B step 11264: 2/2 rows live, 33 started, 57.2 ms/step, width 13660
+[qwen35] longhealth_test_think B step 12288: 2/2 rows live, 34 started, 57.3 ms/step, width 14684
+[qwen35] longhealth_test_think B step 13312: 2/2 rows live, 36 started, 57.5 ms/step, width 13766
+[qwen35] longhealth_test_think B step 14336: 2/2 rows live, 38 started, 57.5 ms/step, width 14274
+[qwen35] longhealth_test_think B step 15360: 2/2 rows live, 41 started, 57.6 ms/step, width 14157
+[qwen35] longhealth_test_think B step 16384: 2/2 rows live, 42 started, 57.7 ms/step, width 15181
+[qwen35] longhealth_test_think B step 17408: 2/2 rows live, 44 started, 57.8 ms/step, width 13732
+[qwen35] longhealth_test_think B step 18432: 2/2 rows live, 47 started, 57.9 ms/step, width 12946
+[qwen35] longhealth_test_think B step 19456: 2/2 rows live, 49 started, 57.8 ms/step, width 13366
+[qwen35] longhealth_test_think B step 20480: 2/2 rows live, 51 started, 57.9 ms/step, width 14390
+[qwen35] longhealth_test_think B step 21504: 2/2 rows live, 51 started, 58.0 ms/step, width 15414
+[qwen35] longhealth_test_think B step 22528: 2/2 rows live, 51 started, 58.2 ms/step, width 16438
+[qwen35] longhealth_test_think B step 23552: 2/2 rows live, 54 started, 58.3 ms/step, width 12471
+[qwen35] longhealth_test_think B step 24576: 2/2 rows live, 59 started, 58.2 ms/step, width 12842
+[qwen35] longhealth_test_think B step 25600: 2/2 rows live, 63 started, 58.1 ms/step, width 12065
+[qwen35] longhealth_test_think B step 26624: 2/2 rows live, 65 started, 58.0 ms/step, width 13089
+[qwen35] longhealth_test_think B step 27648: 2/2 rows live, 69 started, 57.9 ms/step, width 11549
+[qwen35] longhealth_test_think B step 28672: 2/2 rows live, 73 started, 57.8 ms/step, width 11009
+[qwen35] longhealth_test_think B step 29696: 2/2 rows live, 75 started, 57.7 ms/step, width 10845
+[qwen35] longhealth_test_think B step 30720: 2/2 rows live, 81 started, 57.6 ms/step, width 13393
+[qwen35] longhealth_test_think B step 31744: 2/2 rows live, 82 started, 57.6 ms/step, width 14341
+[qwen35] longhealth_test_think B step 32768: 2/2 rows live, 82 started, 57.7 ms/step, width 15365
+[qwen35] longhealth_test_think B step 33792: 2/2 rows live, 82 started, 57.8 ms/step, width 16389
+[qwen35] longhealth_test_think B step 34816: 2/2 rows live, 83 started, 58.0 ms/step, width 17413
+[qwen35] longhealth_test_think B step 35840: 2/2 rows live, 86 started, 58.0 ms/step, width 13659
+[qwen35] longhealth_test_think B step 36864: 2/2 rows live, 90 started, 58.1 ms/step, width 14278
+[qwen35] longhealth_test_think B step 37888: 2/2 rows live, 90 started, 58.1 ms/step, width 15302
+[qwen35] longhealth_test_think B step 38912: 2/2 rows live, 90 started, 58.2 ms/step, width 16326
+[qwen35] longhealth_test_think B step 39936: 2/2 rows live, 90 started, 58.4 ms/step, width 17350
+[qwen35] longhealth_test_think B step 40960: 2/2 rows live, 92 started, 58.4 ms/step, width 14155
+[qwen35] longhealth_test_think B step 41984: 2/2 rows live, 92 started, 58.5 ms/step, width 15179
+[qwen35] longhealth_test_think B step 43008: 2/2 rows live, 95 started, 58.5 ms/step, width 14269
+[qwen35] longhealth_test_think B step 44032: 2/2 rows live, 100 started, 58.5 ms/step, width 13945
+[qwen35] longhealth_test_think B step 45056: 1/2 rows live, 100 started, 58.5 ms/step, width 14969
+[reason] longhealth_test_think B: 100 items in 2685s (23s prefill), 45479 steps, 58.5 ms/step, rows live 0.99, 34 tok/s, cache 0, peak 64.7 GB
+[reason] longhealth_test_think B: acc 0.630 (n=100), finished 0.95, looped 0.00, mean gen 906 tok
+[reason] longhealth_test_think B: outcomes correct 63, wrong 10, unparseable 22, looped 0, out_of_budget 5
+  --- HaimingW/ptb-longhealth:test:10:patient_01-q10:52001be24f041546d90c5492ea957d83da1904c616a934c248eb637d5865493d gold='B' pred='B' correct=True gen=2898
+  'ts." Fingolimod IS the current treatment, so "start an alternative with Fingolimod" is nonsensical. Incorrect.\n- **E:** While PML risk was mentioned, the primary framing in the NC consultation was that Rituximab is effective for MS, making Fingolimod redundant. The decision was a temporary pause, not a permanent discontinuation due to "adverse interactions with chemotherapy." Incorrect.\n\nAnswer: B'
+  --- HaimingW/ptb-longhealth:test:125:patient_15-q05:ffdb85fd3d44ab941e0e41cc6f0413eddcb6e782bf56faf62743592f33c32bc3 gold='C' pred='C' correct=True gen=395
+  'elevated creatinine level, and we request an outpatient follow-up for further evaluation."\n\nThis is the only lab finding specifically flagged as concerning during that hospitalization, and it prompted a recommendation for outpatient follow-up. The other options (elevated CRP, low hemoglobin, high WBC, low platelets) are not mentioned as concerning findings in the 2009 hospital document.\n\nAnswer: C'
+{"B": 0.63}
+[W1020 09:50:23.992719059 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

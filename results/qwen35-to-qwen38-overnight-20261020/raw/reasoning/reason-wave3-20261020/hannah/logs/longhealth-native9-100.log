@@ -1,0 +1,88 @@
+[longhealth_test_abcd] requested 500 examples but only 200 exist; using 200
+[reason] longhealth_test_think A: slots 2 (batch 2), 100 to run -> /home/ubuntu/qwen35_campaign/reason-wave3-20261020/longhealth-native9-100/longhealth_test_think/native/qwen35-9B/full-b4bd4614b8.jsonl
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<01:40,  4.24it/s]Loading weights:   0%|          | 2/427 [00:00<01:50,  3.86it/s]Loading weights:   7%|▋         | 28/427 [00:00<00:06, 63.12it/s]Loading weights:  11%|█         | 48/427 [00:00<00:03, 96.84it/s]Loading weights:  19%|█▊        | 79/427 [00:00<00:02, 149.02it/s]Loading weights:  23%|██▎       | 99/427 [00:00<00:02, 162.25it/s]Loading weights:  28%|██▊       | 120/427 [00:01<00:01, 173.62it/s]Loading weights:  35%|███▍      | 148/427 [00:01<00:01, 199.61it/s]Loading weights:  40%|████      | 172/427 [00:01<00:01, 209.65it/s]Loading weights:  46%|████▌     | 197/427 [00:01<00:01, 220.57it/s]Loading weights:  52%|█████▏    | 221/427 [00:01<00:00, 218.77it/s]Loading weights:  57%|█████▋    | 244/427 [00:01<00:00, 215.24it/s]Loading weights:  62%|██████▏   | 266/427 [00:01<00:00, 207.95it/s]Loading weights:  69%|██████▊   | 293/427 [00:01<00:00, 220.39it/s]Loading weights:  74%|███████▍  | 316/427 [00:01<00:00, 213.61it/s]Loading weights:  81%|████████  | 345/427 [00:02<00:00, 229.98it/s]Loading weights:  86%|████████▋ | 369/427 [00:02<00:00, 215.16it/s]Loading weights:  93%|█████████▎| 398/427 [00:02<00:00, 230.89it/s]Loading weights:  99%|█████████▉| 422/427 [00:02<00:00, 215.44it/s]Loading weights: 100%|██████████| 427/427 [00:02<00:00, 177.19it/s]
+[qwen35] longhealth_test_think A step 1024: 2/2 rows live, 3 started, 33.6 ms/step, width 13778
+[qwen35] longhealth_test_think A step 2048: 2/2 rows live, 4 started, 33.7 ms/step, width 14802
+[qwen35] longhealth_test_think A step 3072: 2/2 rows live, 5 started, 33.7 ms/step, width 15826
+[qwen35] longhealth_test_think A step 4096: 2/2 rows live, 7 started, 33.7 ms/step, width 13292
+[qwen35] longhealth_test_think A step 5120: 2/2 rows live, 7 started, 33.7 ms/step, width 14316
+[qwen35] longhealth_test_think A step 6144: 2/2 rows live, 10 started, 33.7 ms/step, width 12992
+[qwen35] longhealth_test_think A step 7168: 2/2 rows live, 11 started, 33.7 ms/step, width 13942
+[qwen35] longhealth_test_think A step 8192: 2/2 rows live, 11 started, 33.7 ms/step, width 14966
+[qwen35] longhealth_test_think A step 9216: 2/2 rows live, 13 started, 33.8 ms/step, width 15990
+[qwen35] longhealth_test_think A step 10240: 2/2 rows live, 15 started, 33.8 ms/step, width 12248
+[qwen35] longhealth_test_think A step 11264: 2/2 rows live, 17 started, 33.8 ms/step, width 11738
+[qwen35] longhealth_test_think A step 12288: 2/2 rows live, 19 started, 33.8 ms/step, width 12257
+[qwen35] longhealth_test_think A step 13312: 2/2 rows live, 19 started, 33.8 ms/step, width 13281
+[qwen35] longhealth_test_think A step 14336: 2/2 rows live, 21 started, 33.8 ms/step, width 12337
+[qwen35] longhealth_test_think A step 15360: 2/2 rows live, 21 started, 33.8 ms/step, width 13361
+[qwen35] longhealth_test_think A step 16384: 2/2 rows live, 24 started, 33.8 ms/step, width 12773
+[qwen35] longhealth_test_think A step 17408: 2/2 rows live, 25 started, 33.8 ms/step, width 13797
+[qwen35] longhealth_test_think A step 18432: 2/2 rows live, 27 started, 33.8 ms/step, width 13041
+[qwen35] longhealth_test_think A step 19456: 2/2 rows live, 31 started, 33.8 ms/step, width 13216
+[qwen35] longhealth_test_think A step 20480: 2/2 rows live, 33 started, 33.8 ms/step, width 13825
+[qwen35] longhealth_test_think A step 21504: 2/2 rows live, 33 started, 33.8 ms/step, width 14849
+[qwen35] longhealth_test_think A step 22528: 2/2 rows live, 33 started, 33.8 ms/step, width 15873
+[qwen35] longhealth_test_think A step 23552: 2/2 rows live, 33 started, 33.8 ms/step, width 16897
+[qwen35] longhealth_test_think A step 24576: 2/2 rows live, 36 started, 33.8 ms/step, width 13903
+[qwen35] longhealth_test_think A step 25600: 2/2 rows live, 36 started, 33.8 ms/step, width 14927
+[qwen35] longhealth_test_think A step 26624: 2/2 rows live, 36 started, 33.8 ms/step, width 15951
+[qwen35] longhealth_test_think A step 27648: 2/2 rows live, 38 started, 33.9 ms/step, width 13574
+[qwen35] longhealth_test_think A step 28672: 2/2 rows live, 40 started, 33.9 ms/step, width 13554
+[qwen35] longhealth_test_think A step 29696: 2/2 rows live, 41 started, 33.9 ms/step, width 14578
+[qwen35] longhealth_test_think A step 30720: 2/2 rows live, 42 started, 33.9 ms/step, width 15602
+[qwen35] longhealth_test_think A step 31744: 2/2 rows live, 43 started, 34.0 ms/step, width 16626
+[qwen35] longhealth_test_think A step 32768: 2/2 rows live, 44 started, 34.0 ms/step, width 14849
+[qwen35] longhealth_test_think A step 33792: 2/2 rows live, 44 started, 34.0 ms/step, width 15873
+[qwen35] longhealth_test_think A step 34816: 2/2 rows live, 45 started, 34.0 ms/step, width 15265
+[qwen35] longhealth_test_think A step 35840: 2/2 rows live, 47 started, 34.0 ms/step, width 13677
+[qwen35] longhealth_test_think A step 36864: 2/2 rows live, 48 started, 34.1 ms/step, width 14701
+[qwen35] longhealth_test_think A step 37888: 2/2 rows live, 52 started, 34.1 ms/step, width 13020
+[qwen35] longhealth_test_think A step 38912: 2/2 rows live, 53 started, 34.1 ms/step, width 14044
+[qwen35] longhealth_test_think A step 39936: 2/2 rows live, 53 started, 34.1 ms/step, width 15068
+[qwen35] longhealth_test_think A step 40960: 2/2 rows live, 53 started, 34.1 ms/step, width 16092
+[qwen35] longhealth_test_think A step 41984: 2/2 rows live, 55 started, 34.1 ms/step, width 13003
+[qwen35] longhealth_test_think A step 43008: 2/2 rows live, 55 started, 34.1 ms/step, width 14027
+[qwen35] longhealth_test_think A step 44032: 2/2 rows live, 55 started, 34.1 ms/step, width 15051
+[qwen35] longhealth_test_think A step 45056: 2/2 rows live, 55 started, 34.1 ms/step, width 16075
+[qwen35] longhealth_test_think A step 46080: 2/2 rows live, 59 started, 34.1 ms/step, width 12424
+[qwen35] longhealth_test_think A step 47104: 2/2 rows live, 63 started, 34.1 ms/step, width 11832
+[qwen35] longhealth_test_think A step 48128: 2/2 rows live, 63 started, 34.1 ms/step, width 12856
+[qwen35] longhealth_test_think A step 49152: 2/2 rows live, 65 started, 34.1 ms/step, width 12040
+[qwen35] longhealth_test_think A step 50176: 2/2 rows live, 65 started, 34.0 ms/step, width 13064
+[qwen35] longhealth_test_think A step 51200: 2/2 rows live, 67 started, 34.0 ms/step, width 11630
+[qwen35] longhealth_test_think A step 52224: 2/2 rows live, 71 started, 34.0 ms/step, width 11530
+[qwen35] longhealth_test_think A step 53248: 2/2 rows live, 73 started, 34.0 ms/step, width 11079
+[qwen35] longhealth_test_think A step 54272: 2/2 rows live, 73 started, 34.0 ms/step, width 12103
+[qwen35] longhealth_test_think A step 55296: 2/2 rows live, 75 started, 34.0 ms/step, width 10949
+[qwen35] longhealth_test_think A step 56320: 2/2 rows live, 77 started, 34.0 ms/step, width 11046
+[qwen35] longhealth_test_think A step 57344: 2/2 rows live, 77 started, 34.0 ms/step, width 12070
+[qwen35] longhealth_test_think A step 58368: 2/2 rows live, 80 started, 34.0 ms/step, width 11306
+[qwen35] longhealth_test_think A step 59392: 2/2 rows live, 83 started, 34.0 ms/step, width 14347
+[qwen35] longhealth_test_think A step 60416: 2/2 rows live, 83 started, 34.0 ms/step, width 15371
+[qwen35] longhealth_test_think A step 61440: 2/2 rows live, 84 started, 34.0 ms/step, width 16395
+[qwen35] longhealth_test_think A step 62464: 2/2 rows live, 84 started, 34.0 ms/step, width 17419
+[qwen35] longhealth_test_think A step 63488: 2/2 rows live, 88 started, 34.0 ms/step, width 14049
+[qwen35] longhealth_test_think A step 64512: 2/2 rows live, 91 started, 34.0 ms/step, width 13861
+[qwen35] longhealth_test_think A step 65536: 2/2 rows live, 91 started, 34.0 ms/step, width 14885
+[qwen35] longhealth_test_think A step 66560: 2/2 rows live, 91 started, 34.0 ms/step, width 15909
+[qwen35] longhealth_test_think A step 67584: 2/2 rows live, 91 started, 34.0 ms/step, width 16933
+[qwen35] longhealth_test_think A step 68608: 2/2 rows live, 93 started, 34.0 ms/step, width 13416
+[qwen35] longhealth_test_think A step 69632: 2/2 rows live, 93 started, 34.1 ms/step, width 14440
+[qwen35] longhealth_test_think A step 70656: 2/2 rows live, 93 started, 34.1 ms/step, width 15464
+[qwen35] longhealth_test_think A step 71680: 2/2 rows live, 93 started, 34.1 ms/step, width 16488
+[qwen35] longhealth_test_think A step 72704: 2/2 rows live, 95 started, 34.1 ms/step, width 13423
+[qwen35] longhealth_test_think A step 73728: 2/2 rows live, 96 started, 34.1 ms/step, width 14444
+[qwen35] longhealth_test_think A step 74752: 2/2 rows live, 100 started, 34.1 ms/step, width 13809
+[qwen35] longhealth_test_think A step 75776: 2/2 rows live, 100 started, 34.1 ms/step, width 14833
+[qwen35] longhealth_test_think A step 76800: 2/2 rows live, 100 started, 34.1 ms/step, width 15857
+[qwen35] longhealth_test_think A step 77824: 2/2 rows live, 100 started, 34.1 ms/step, width 16881
+[reason] longhealth_test_think A: 100 items in 2683s (11s prefill), 78386 steps, 34.1 ms/step, rows live 1.00, 59 tok/s, cache 0, peak 23.3 GB
+[reason] longhealth_test_think A: acc 0.600 (n=100), finished 0.86, looped 0.00, mean gen 1569 tok
+[reason] longhealth_test_think A: outcomes correct 60, wrong 20, unparseable 6, looped 0, out_of_budget 14
+  --- HaimingW/ptb-longhealth:test:10:patient_01-q10:52001be24f041546d90c5492ea957d83da1904c616a934c248eb637d5865493d gold='B' pred=None correct=False gen=4096
+  'apy regime because of possible adverse interactions with chemotherapy."\n    Text: "discontinued due to the concomitant use of rituximab and the associated risk of PML."\n    Is PML an "adverse interaction with chemotherapy"? Yes, concomitant use of B-cell depleting agents (chemo) and S1P modulators increases PML risk.\n    So both B and E have factual support.\n    However, B includes the nuance of "'
+  --- HaimingW/ptb-longhealth:test:125:patient_15-q05:ffdb85fd3d44ab941e0e41cc6f0413eddcb6e782bf56faf62743592f33c32bc3 gold='C' pred='C' correct=True gen=1543
+  '*Current Recommendations**," it recommends an "**Outpatient creatinine level check.**"\n\nNone of the other options (Elevated CRP, Low hemoglobin, High white blood cell count, Low platelet count) are explicitly identified as specific lab findings requiring follow-up in the 2009 admission document (Text 0), whereas elevated creatinine is the specific abnormality highlighted for monitoring.\n\nAnswer: C'
+{"A": 0.6}
+[W1020 09:50:17.271332818 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

@@ -211,7 +211,7 @@ On the same first 50 QuALITY items, the replay-2,048 correction-family scores ar
 
 On the fixed 50-item ContractNLI family screen, all-state scores 0.600, recurrent-only 0.560, attention-only 0.540, stage 1 scores 0.500, and convolution-only scores 0.500. Here all-state corrections lead by six points over attention-only and ten over stage 1, showing that correction-family effects are task dependent rather than universally dominated by attention-only refinement.
 
-Freed H100s were immediately recycled into paired 50-item MATH-500 M0 generation screens, paired 100-item QMSum screens with 2,048 replay, and additional BAMBOO/LongBench reasoning screens. The first QMSum batch-2 attempt OOMed on the longest contexts at 78.9 GB usage, so both QMSum artifacts were relaunched at batch 1 with expandable CUDA segments. The first LongBench batch-2 attempt similarly OOMed and was relaunched at batch 1. Matched native 9B and native 27B MATH-500 and QMSum jobs are running on four additional H100s.
+Freed H100s were immediately recycled into paired 50-item MATH-500 M0 generation screens, paired 100-item QMSum screens with 2,048 replay, and additional BAMBOO/LongBench reasoning screens. The first QMSum batch-2 attempt OOMed on the longest contexts at 78.9 GB usage, so both QMSum artifacts were relaunched at batch 1 with expandable CUDA segments. The first LongBench batch-2 attempt similarly OOMed and was relaunched at batch 1. Matched native 9B and native 27B MATH-500 and QMSum jobs completed on four additional H100s.
 
 The first generation and expanded reasoning results are now available:
 
@@ -221,7 +221,30 @@ The first generation and expanded reasoning results are now available:
 
 The batch-1 LongBench comparison is complete on 30 fixed items: native 9B scores 0.267, stage 1 and attention stage 2 each score 0.400 with 2,048-token replay, and native 27B scores 0.667. Transfer recovers 30% of the native-9B-to-native-27B accuracy gap on this subset. All four MATH arms are complete and canonically scored.
 
-The second wave completed all mapped and native ablations without failures. A third wave now runs on twelve H100s: larger LongHealth and full BAMBOO reasoning screens, ZebraLogic replay-repair tests, and LongBench all-state/recurrent correction-family controls. All twelve processes reached model loading or active generation with expected HBM residency.
+The third wave completed all twelve jobs without failures. Its larger and full-dataset reasoning screens are:
+
+| benchmark | n | native 9B | stage 1 | attention stage 2 | native 27B | transfer arm |
+|---|---:|---:|---:|---:|---:|---|
+| LongHealth thinking | 100 | 0.600 | 0.390 | 0.450 | **0.630** | replay 2,048 |
+| BAMBOO PaperQA thinking | 84 | **0.655** | 0.524 | 0.583 | 0.631 | replay 2,048 |
+| ZebraLogic | 40 | 0.600 | **0.625** | 0.575 | 0.525 | replay 2,048 |
+
+Stage 2 improves over stage 1 by six points on both LongHealth and BAMBOO. It remains 15 to 18 points below the native models on LongHealth, but closes to within 4.8 points of native 27B and 7.2 points of native 9B on the full BAMBOO screen. ZebraLogic provides the strongest evidence that receiver replay repairs the symbolic-logic collapse: stage 1 rises from 0.150 at M0 to 0.625 with replay 2,048, and stage 2 rises from 0.150 to 0.575. The stage-1 replay arm slightly exceeds both native point estimates on the fixed 40-item Zebra screen, although the sample is too small to claim superiority.
+
+The third-wave LongBench correction-family controls also completed on the same fixed 30 items:
+
+| artifact | LongBench thinking accuracy | replay |
+|---|---:|---:|
+| stage 1 | 0.400 | 2,048 |
+| attention stage 2 | 0.400 | 2,048 |
+| recurrent stage 2 | 0.433 | 2,048 |
+| all-state stage 2 | **0.467** | 2,048 |
+| native 9B | 0.267 | n/a |
+| native 27B | **0.667** | n/a |
+
+All-state gains 6.7 points over attention-only and stage 1 on this subset, while recurrent-only gains 3.3 points. This is consistent with long-context reasoning benefiting from corrections beyond attention, despite attention-only remaining the smaller and more reliable general candidate.
+
+All raw JSONL files and logs for the third wave are archived under `raw/reasoning/reason-wave3-20261020/`.
 
 QMSum generation is complete for all four arms, but frozen key-fact judging remains externally blocked because the campaign hosts do not have an OpenRouter judge credential. The raw 100-row outputs are archived so judging can run without regenerating model responses once a credential is supplied.
 

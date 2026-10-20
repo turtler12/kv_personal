@@ -1,0 +1,42 @@
+[bamboo_paperqa_16k_abcd] requested 500 examples but only 84 exist; using 84
+[reason] bamboo_paperqa_16k_think A: slots 2 (batch 2), 84 to run -> /home/ubuntu/qwen35_campaign/reason-wave3-20261020/bamboo-native9-84/bamboo_paperqa_16k_think/native/qwen35-9B/full-f6cbb4a751.jsonl
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<03:40,  1.93it/s]Loading weights:   7%|▋         | 28/427 [00:00<00:07, 56.88it/s]Loading weights:  11%|█         | 47/427 [00:00<00:04, 86.63it/s]Loading weights:  19%|█▊        | 80/427 [00:00<00:02, 142.23it/s]Loading weights:  24%|██▍       | 102/427 [00:00<00:02, 150.27it/s]Loading weights:  31%|███       | 133/427 [00:01<00:01, 185.50it/s]Loading weights:  37%|███▋      | 156/427 [00:01<00:01, 182.77it/s]Loading weights:  44%|████▎     | 186/427 [00:01<00:01, 207.91it/s]Loading weights:  49%|████▉     | 209/427 [00:01<00:01, 198.42it/s]Loading weights:  56%|█████▌    | 239/427 [00:01<00:00, 218.89it/s]Loading weights:  62%|██████▏   | 263/427 [00:01<00:00, 204.22it/s]Loading weights:  68%|██████▊   | 292/427 [00:01<00:00, 224.04it/s]Loading weights:  74%|███████▍  | 316/427 [00:01<00:00, 210.71it/s]Loading weights:  81%|████████  | 345/427 [00:02<00:00, 226.23it/s]Loading weights:  86%|████████▋ | 369/427 [00:02<00:00, 212.39it/s]Loading weights:  93%|█████████▎| 398/427 [00:02<00:00, 227.59it/s]Loading weights:  99%|█████████▉| 422/427 [00:02<00:00, 212.85it/s]Loading weights: 100%|██████████| 427/427 [00:02<00:00, 174.77it/s]
+[qwen35] bamboo_paperqa_16k_think A step 1024: 2/2 rows live, 8 started, 33.5 ms/step, width 7915
+[qwen35] bamboo_paperqa_16k_think A step 2048: 2/2 rows live, 13 started, 33.2 ms/step, width 6024
+[qwen35] bamboo_paperqa_16k_think A step 3072: 2/2 rows live, 21 started, 33.3 ms/step, width 7748
+[qwen35] bamboo_paperqa_16k_think A step 4096: 2/2 rows live, 23 started, 33.3 ms/step, width 8772
+[qwen35] bamboo_paperqa_16k_think A step 5120: 2/2 rows live, 23 started, 33.4 ms/step, width 9796
+[qwen35] bamboo_paperqa_16k_think A step 6144: 2/2 rows live, 23 started, 33.5 ms/step, width 10820
+[qwen35] bamboo_paperqa_16k_think A step 7168: 2/2 rows live, 26 started, 33.5 ms/step, width 6350
+[qwen35] bamboo_paperqa_16k_think A step 8192: 2/2 rows live, 28 started, 33.5 ms/step, width 6431
+[qwen35] bamboo_paperqa_16k_think A step 9216: 2/2 rows live, 30 started, 33.4 ms/step, width 7447
+[qwen35] bamboo_paperqa_16k_think A step 10240: 2/2 rows live, 31 started, 33.4 ms/step, width 8465
+[qwen35] bamboo_paperqa_16k_think A step 11264: 2/2 rows live, 33 started, 33.4 ms/step, width 9489
+[qwen35] bamboo_paperqa_16k_think A step 12288: 2/2 rows live, 38 started, 33.5 ms/step, width 7853
+[qwen35] bamboo_paperqa_16k_think A step 13312: 2/2 rows live, 41 started, 33.5 ms/step, width 6261
+[qwen35] bamboo_paperqa_16k_think A step 14336: 2/2 rows live, 46 started, 33.5 ms/step, width 6932
+[qwen35] bamboo_paperqa_16k_think A step 15360: 2/2 rows live, 49 started, 33.4 ms/step, width 7497
+[qwen35] bamboo_paperqa_16k_think A step 16384: 2/2 rows live, 50 started, 33.4 ms/step, width 8111
+[qwen35] bamboo_paperqa_16k_think A step 17408: 2/2 rows live, 54 started, 33.5 ms/step, width 7050
+[qwen35] bamboo_paperqa_16k_think A step 18432: 2/2 rows live, 56 started, 33.5 ms/step, width 7490
+[qwen35] bamboo_paperqa_16k_think A step 19456: 2/2 rows live, 58 started, 33.5 ms/step, width 7392
+[qwen35] bamboo_paperqa_16k_think A step 20480: 2/2 rows live, 62 started, 33.5 ms/step, width 5664
+[qwen35] bamboo_paperqa_16k_think A step 21504: 2/2 rows live, 64 started, 33.4 ms/step, width 5835
+[qwen35] bamboo_paperqa_16k_think A step 22528: 2/2 rows live, 65 started, 33.4 ms/step, width 6859
+[qwen35] bamboo_paperqa_16k_think A step 23552: 2/2 rows live, 66 started, 33.4 ms/step, width 12496
+[qwen35] bamboo_paperqa_16k_think A step 24576: 2/2 rows live, 67 started, 33.5 ms/step, width 13312
+[qwen35] bamboo_paperqa_16k_think A step 25600: 2/2 rows live, 70 started, 33.5 ms/step, width 12452
+[qwen35] bamboo_paperqa_16k_think A step 26624: 2/2 rows live, 70 started, 33.5 ms/step, width 13476
+[qwen35] bamboo_paperqa_16k_think A step 27648: 2/2 rows live, 71 started, 33.5 ms/step, width 14447
+[qwen35] bamboo_paperqa_16k_think A step 28672: 2/2 rows live, 73 started, 33.5 ms/step, width 15471
+[qwen35] bamboo_paperqa_16k_think A step 29696: 2/2 rows live, 79 started, 33.5 ms/step, width 6565
+[qwen35] bamboo_paperqa_16k_think A step 30720: 2/2 rows live, 84 started, 33.5 ms/step, width 7701
+[reason] bamboo_paperqa_16k_think A: 84 items in 1067s (11s prefill), 31498 steps, 33.5 ms/step, rows live 0.99, 59 tok/s, cache 0, peak 22.5 GB
+[reason] bamboo_paperqa_16k_think A: acc 0.655 (n=84), finished 0.98, looped 0.00, mean gen 747 tok
+[reason] bamboo_paperqa_16k_think A: outcomes correct 55, wrong 18, unparseable 9, looped 0, out_of_budget 2
+  --- RUCAIBox/BAMBOO:paperqa_16k:36:36:51ad55b35ff393bf04cd1af05a7d05f073b6fc43f5b4dce1133c350fe0aab4ab gold='B' pred='A' correct=False gen=232
+  'data..." and note that "ByT5 models are the overall high-scorers on the real-world test sets, and on most of the synthetic ones."\n\nThe paper explicitly identifies the combination of synthetic and curated data (specifically with the ByT5 architecture) as the approach that yields the best results compared to models trained on only synthetic data, only curated data, or other architectures.\n\nAnswer: A'
+  --- RUCAIBox/BAMBOO:paperqa_16k:63:63:73fcb0fe32e481781e169f5c2ab75c3b4e1caee5ed410081256f30504834cbb9 gold='A' pred='A' correct=True gen=483
+  '\n\nAnswer: A'
+{"A": 0.6547619047619048}
+[W1020 09:23:17.195310176 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
