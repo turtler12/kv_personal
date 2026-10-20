@@ -1,0 +1,21 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.57it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.96it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.61it/s]
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:03,  1.14it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:02,  1.29it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:02<00:01,  1.34it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.37it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:03<00:00,  1.77it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:03<00:00,  1.53it/s]
+[why_scale 00:36:49] models loaded in 20s; stats on cuda:0
+[why_scale 00:37:09] run config 8660e1807241: 200 train docs x 32768 tokens; selection 32; tokens_sha c76f18b4f261ac6e (kvt base-cache key field)
+[why_scale 00:37:12] moments: 30.7 GB float64 K+V on cuda:0
+[why_scale 00:37:50] 458,752 tokens (28,672 rows, 14 windows) | 7,475 tok/s now, 7,475 avg | fwd 34s acc 6s | gpu 60 GB peak
+[why_scale 00:38:53] 1,179,648 tokens (73,728 rows, 36 windows) | 11,392 tok/s now, 9,464 avg | fwd 88s acc 16s | gpu 60 GB peak
+[why_scale 00:39:56] 1,900,544 tokens (118,784 rows, 58 windows) | 11,400 tok/s now, 10,115 avg | fwd 142s acc 25s | gpu 60 GB peak
+[why_scale 00:40:59] 2,621,440 tokens (163,840 rows, 80 windows) | 11,443 tok/s now, 10,449 avg | fwd 195s acc 35s | gpu 60 GB peak
+[why_scale 00:42:02] 3,342,336 tokens (208,896 rows, 102 windows) | 11,443 tok/s now, 10,648 avg | fwd 249s acc 44s | gpu 60 GB peak
+[why_scale 00:43:05] 4,063,232 tokens (253,952 rows, 124 windows) | 11,440 tok/s now, 10,781 avg | fwd 302s acc 54s | gpu 60 GB peak
+[why_scale 00:44:08] 4,784,128 tokens (299,008 rows, 146 windows) | 11,441 tok/s now, 10,875 avg | fwd 356s acc 63s | gpu 60 GB peak
+[why_scale 00:45:12] 5,505,024 tokens (344,064 rows, 168 windows) | 11,429 tok/s now, 10,945 avg | fwd 409s acc 73s | gpu 60 GB peak
+[why_scale 00:46:15] 6,225,920 tokens (389,120 rows, 190 windows) | 11,431 tok/s now, 10,999 avg | fwd 463s acc 83s | gpu 60 GB peak
+[why_scale 00:46:43] SNAPSHOT 6,553,600 (actual 6,553,600 tokens, 409,600 rows)
+[why_scale 00:47:19] moments -> /dev/shm/nu_s1/moments_6553600.pt (30.7 GB, 35s)
+[why_scale 00:47:29] rung k8: 7.5s -> /dev/shm/nu_s1/base_6553600_k8.safetensors (2.44 GB)
+[why_scale 00:47:33] rung k4: 2.5s -> /dev/shm/nu_s1/base_6553600_k4.safetensors (1.22 GB)
+[why_scale 00:47:46] rung k12: 9.6s -> /dev/shm/nu_s1/base_6553600_k12.safetensors (3.65 GB)
+[why_scale 00:48:07] rung k16: 15.6s -> /dev/shm/nu_s1/base_6553600_k16.safetensors (4.87 GB)
+[why_scale 00:48:07] done: 6,553,600 tokens, 409,600 rows in 595s (11,020 tok/s incl. snapshots)

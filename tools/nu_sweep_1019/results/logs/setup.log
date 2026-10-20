@@ -1,0 +1,21 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  78%|███████▊  | 7/9 [00:10<00:02,  1.43s/it]Fetching 9 files:  89%|████████▉ | 8/9 [00:12<00:01,  1.62s/it]Fetching 9 files: 100%|██████████| 9/9 [00:13<00:00,  1.47s/it]Fetching 9 files: 100%|██████████| 9/9 [00:13<00:00,  1.47s/it]
+1.7B /dev/shm/hf-hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files:  67%|██████▋   | 8/12 [00:14<00:07,  1.83s/it]Fetching 12 files:  75%|███████▌  | 9/12 [00:15<00:05,  1.71s/it]Fetching 12 files:  83%|████████▎ | 10/12 [00:18<00:03,  1.87s/it]Fetching 12 files:  92%|█████████▏| 11/12 [00:22<00:02,  2.00s/it]Fetching 12 files: 100%|██████████| 12/12 [00:25<00:00,  2.10s/it]Fetching 12 files: 100%|██████████| 12/12 [00:25<00:00,  2.10s/it]
+8B /dev/shm/hf-hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+ok /root/nu/domain/generic-mix-v1.jsonl
+ok /root/nu/domain/generic-mix-v1.json
+ok /root/nu/selfstudy/generic-selfstudy-v1.jsonl
+ok /root/nu/selfstudy/generic-selfstudy-v1.meta.json
+ok /root/nu/runconfigs/rc-8660e1807241.json
+ok /root/nu/policy_cont/8B-c1015-stop-n828-3be78d75c85845ce.json
+ok /root/nu/policy_cont/8B-c1019-stop-n552-abecfac019fd5ec6.json
+ok /root/nu/policy_cont16k/8B-c16375-stop-n828-2c7e344b107b2a68.json
+ok /root/nu/policy_cont16k/8B-c16379-stop-n552-c6f10ecb73e70fe2.json
+ok /root/nu/maps/G2n8sup1k.safetensors
+ok /root/nu/maps/canon_base_k8.safetensors
+torch 2.9.1+cu128 gpus 1
+41ee9cde6b78c5468a61a9105e921114232ca6cd743aa39f24a82299dca69cb4  /root/nu/selfstudy/generic-selfstudy-v1.jsonl
+b446e0d3efd5438a6d415cd5bc0d876ead7927091d2b816269bcab1c620bb4ec  /root/nu/domain/generic-mix-v1.jsonl
+overlay          50G   16G   35G  32% /
+shm             117G   20G   98G  17% /dev/shm
+SETUP_DONE

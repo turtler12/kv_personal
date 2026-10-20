@@ -1,0 +1,147 @@
+[stage2-on-base] sup1k_n4: run config 8660e1807241 (kvlingo · domain:generic-mix n200+32 L32768 s16 scan160000 · base nu8 uncentered · distill n1280+100 L9216 steps640 (4.0 passes/doc) rank16 cont1024:policy:natural data:generic-selfstudy loss:kl1 lr:constant docs:overlap-base · stop:early(p4,every5) · seed0); base /root/nu/s1/base_6553600_k4.safetensors (0818e355a59c), k 4; stage 2 steps 640x8
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.17it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.11it/s]
+distill 1.7B->8B: data reasoning:generic-selfstudy layout prompt continuation natural 1024: 1280+100 docs, tokens 21-7541, supervised 6900 tokens
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.64it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:02,  1.46it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:02<00:01,  1.40it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.58it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.13it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  1.79it/s]
+[kvt] distill policy continuations from /root/nu/policy_cont/8B-c1019-stop-n552-abecfac019fd5ec6.json
+[kvt] distill policy continuations from /root/nu/policy_cont/8B-c1015-stop-n828-3be78d75c85845ce.json
+[kvt] distill policy natural, per-row thinking: {'thinking_on': {'n': 552, 'cap': 1019, 'stopped': 12, 'capped': 540, 'loops': 0, 'loops_capped': 0, 'len_min': 328, 'len_p25': 1019, 'len_p50': 1019, 'len_p75': 1019, 'len_p90': 1019, 'len_max': 1019, 'len_mean': 1012.2}, 'thinking_off': {'n': 828, 'cap': 1015, 'stopped': 571, 'capped': 257, 'loops': 5, 'loops_capped': 5, 'len_min': 70, 'len_p25': 518, 'len_p50': 769, 'len_p75': 1015, 'len_p90': 1015, 'len_max': 1015, 'len_mean': 732.8}}
+distill 1.7B->8B: adapter=linear trainable params 5,898,240 (0.02 GiB fp32; + grads 0.02 GiB + AdamW state 0.04 GiB)
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/7907ff201d222c79bf9e.pt
+teachercache: hit 8B 1 docs cont 227 -> /dev/shm/kvt-teacher/f4850fbe1ceec2c439d8.pt
+teachercache: hit 8B 1 docs cont 963 -> /dev/shm/kvt-teacher/08723a4507ffe06f8640.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/f99fd42e347c23a98bf5.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/9c51f1cc47d408dbe869.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/96f99c9ff34fe2b1572e.pt
+teachercache: hit 8B 1 docs cont 881 -> /dev/shm/kvt-teacher/7378c244374d3e9e083b.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/8ab2855aa04da1c0c582.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/e12408c20ed0e482b7e2.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/c100813470dee9eb8a9f.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/432f7169ac248ba1cd90.pt
+teachercache: hit 8B 1 docs cont 722 -> /dev/shm/kvt-teacher/0a445b67b21102a26063.pt
+teachercache: hit 8B 1 docs cont 907 -> /dev/shm/kvt-teacher/89be2c420e52ede82dbc.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/d9fc5dde65127b15cebf.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/5643ee427d5dc8a3b850.pt
+teachercache: hit 8B 1 docs cont 711 -> /dev/shm/kvt-teacher/21cfccce7c26443ee6d1.pt
+teachercache: hit 8B 1 docs cont 766 -> /dev/shm/kvt-teacher/2b3d8a749f6ac63831d6.pt
+teachercache: hit 8B 1 docs cont 865 -> /dev/shm/kvt-teacher/aefa116ff3d54dc23b76.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/a7a81c15213403a8f1e8.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/97d344ae0e1c97f1bbb7.pt
+teachercache: hit 8B 1 docs cont 1001 -> /dev/shm/kvt-teacher/b882f12dd91b3a51f8ca.pt
+teachercache: hit 8B 1 docs cont 772 -> /dev/shm/kvt-teacher/b0b3b97ee00d68441126.pt
+teachercache: hit 8B 1 docs cont 1002 -> /dev/shm/kvt-teacher/8d59b714dc3995bacbbf.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/61426c0dcdb39a884b9b.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/a247dc292d6241db37a3.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/c2d8e43690bd7e165bfa.pt
+teachercache: hit 8B 1 docs cont 377 -> /dev/shm/kvt-teacher/d52a462bcc692fee2d6c.pt
+teachercache: hit 8B 1 docs cont 1021 -> /dev/shm/kvt-teacher/4469ca44fb037c2e19c7.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/1c4084d03e8a6651e1b3.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/e98de6fb0aae8a76061d.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/0f4f6460f1b170403b47.pt
+teachercache: hit 8B 1 docs cont 1009 -> /dev/shm/kvt-teacher/8416469ef36e70d3ecdf.pt
+teachercache: hit 8B 1 docs cont 607 -> /dev/shm/kvt-teacher/73d8dd76222bec48898f.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/f6b5a911b0c074d045c5.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/28fba7ac85ceccaf9779.pt
+teachercache: hit 8B 1 docs cont 399 -> /dev/shm/kvt-teacher/79403cb21463333fc684.pt
+teachercache: hit 8B 1 docs cont 348 -> /dev/shm/kvt-teacher/531ca27a022b33e5e405.pt
+teachercache: hit 8B 1 docs cont 700 -> /dev/shm/kvt-teacher/0acbfafb8625c22e2aaf.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/71d8d53582c6d9b015bd.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/339e7462685bec74ce9e.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/753cf271366ccfb511db.pt
+teachercache: hit 8B 1 docs cont 192 -> /dev/shm/kvt-teacher/ebb4749c389f545f6c64.pt
+teachercache: hit 8B 1 docs cont 503 -> /dev/shm/kvt-teacher/e8a99a933515182da968.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/911e749869011cd10074.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/0be0efadeb23223b57a4.pt
+teachercache: hit 8B 1 docs cont 852 -> /dev/shm/kvt-teacher/f062a10c203ef7dd2622.pt
+teachercache: hit 8B 1 docs cont 795 -> /dev/shm/kvt-teacher/accd0355b2d86861689d.pt
+teachercache: hit 8B 1 docs cont 527 -> /dev/shm/kvt-teacher/c4673c59f2a7809ad19e.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/2e846db1bdde385ed7a8.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/a17977a14da837870afb.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/158a493961c89079235c.pt
+teachercache: hit 8B 1 docs cont 667 -> /dev/shm/kvt-teacher/c663937bf644a0ab8355.pt
+teachercache: hit 8B 1 docs cont 532 -> /dev/shm/kvt-teacher/9c44fa418be09ae069da.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/c2005ac4bc9ee7f45758.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/313af4b927ea20f2ff5c.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/9fce357ada63697174ef.pt
+teachercache: hit 8B 1 docs cont 671 -> /dev/shm/kvt-teacher/4ce6243453cd4a46bbd1.pt
+teachercache: hit 8B 1 docs cont 778 -> /dev/shm/kvt-teacher/001613d9b1edf323c81c.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/987c4498d573bcdd167d.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/f2692d70747345d93543.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/aae5dd4fcce95efada12.pt
+teachercache: hit 8B 1 docs cont 386 -> /dev/shm/kvt-teacher/fd9d994e75d945a4e975.pt
+teachercache: hit 8B 1 docs cont 823 -> /dev/shm/kvt-teacher/5a530a2da4fe51ffd08a.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/e1470d2ee99693c5098c.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/1c97c615a574e055136f.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/5b7b3ae39d69b15ceb6e.pt
+teachercache: hit 8B 1 docs cont 715 -> /dev/shm/kvt-teacher/6d8ac0ff0d483ca1d3b8.pt
+teachercache: hit 8B 1 docs cont 484 -> /dev/shm/kvt-teacher/47ba7f739c24344748a1.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/6f71f550b4c8350727a6.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/a0335eb59769d1f86d1d.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/5050f1ca7643392d7989.pt
+teachercache: hit 8B 1 docs cont 656 -> /dev/shm/kvt-teacher/05c013fd2b8e6170bfac.pt
+teachercache: hit 8B 1 docs cont 861 -> /dev/shm/kvt-teacher/9f98ebbf8d118db48db0.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/a7c953c3fa87e19b429c.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/2515374de446e5a403b7.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/4ba565e8eab518885a96.pt
+teachercache: hit 8B 1 docs cont 500 -> /dev/shm/kvt-teacher/ffeeaa9a345e5688d614.pt
+teachercache: hit 8B 1 docs cont 852 -> /dev/shm/kvt-teacher/ff5a3dfc07a49a9139c3.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/d2a0987f743f7c4b2289.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/06fe6797602c8584e8ff.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/707cb454288b9855b88c.pt
+teachercache: hit 8B 1 docs cont 599 -> /dev/shm/kvt-teacher/889ba4cab2424f49f938.pt
+teachercache: hit 8B 1 docs cont 619 -> /dev/shm/kvt-teacher/08bcfbe524b360804f69.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/1b4741ed686e47dc8311.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/61c4d2806e95b07e6bde.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/49008c040a541c25c3fc.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/96214bf4aafde7c8c1cd.pt
+teachercache: hit 8B 1 docs cont 453 -> /dev/shm/kvt-teacher/50d6dff44960b8331939.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/c7c9a8b42122f816a220.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/b24a7441d1cc686e0fbc.pt
+teachercache: hit 8B 1 docs cont 688 -> /dev/shm/kvt-teacher/c94dc88043612894c6dd.pt
+teachercache: hit 8B 1 docs cont 900 -> /dev/shm/kvt-teacher/53fede119e889777b786.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/1f069451957ce4446f83.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/2cb07522f92fe84e3a14.pt
+teachercache: hit 8B 1 docs cont 1024 -> /dev/shm/kvt-teacher/37156b66321ea6f75d82.pt
+teachercache: hit 8B 1 docs cont 944 -> /dev/shm/kvt-teacher/57f21f398c734513bdec.pt
+teachercache: hit 8B 1 docs cont 536 -> /dev/shm/kvt-teacher/8d29bba7629f3a626e11.pt
+distill 1.7B->8B: base (step -1) heldout KL=0.4376 (rank=16, docs=1280, cont=1024, steps=640)
+distill 1.7B->8B: step 5/640 lr=4.69e-05 best heldout KL=0.4130 @ step 4 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.3s/step
+distill 1.7B->8B: step 10/640 lr=9.37e-05 best heldout KL=0.3385 @ step 9 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.4s/step
+distill 1.7B->8B: step 15/640 lr=1.41e-04 best heldout KL=0.2337 @ step 14 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.2s/step
+distill 1.7B->8B: step 20/640 lr=1.87e-04 best heldout KL=0.1900 @ step 19 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.3s/step
+distill 1.7B->8B: step 25/640 lr=2.34e-04 best heldout KL=0.1707 @ step 24 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.2s/step
+distill 1.7B->8B: step 30/640 lr=2.81e-04 best heldout KL=0.1615 @ step 29 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.2s/step
+distill 1.7B->8B: step 35/640 lr=3.00e-04 best heldout KL=0.1485 @ step 34 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.2s/step
+distill 1.7B->8B: step 40/640 lr=3.00e-04 best heldout KL=0.1432 @ step 39 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.1s/step
+distill 1.7B->8B: step 45/640 lr=3.00e-04 best heldout KL=0.1388 @ step 44 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.1s/step
+distill 1.7B->8B: step 50/640 lr=3.00e-04 best heldout KL=0.1342 @ step 49 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.0s/step
+distill 1.7B->8B: step 55/640 lr=3.00e-04 best heldout KL=0.1342 @ step 49 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.1s/step
+distill 1.7B->8B: step 60/640 lr=3.00e-04 best heldout KL=0.1291 @ step 59 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.1s/step
+distill 1.7B->8B: step 65/640 lr=3.00e-04 best heldout KL=0.1285 @ step 64 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.2s/step
+distill 1.7B->8B: step 70/640 lr=3.00e-04 best heldout KL=0.1258 @ step 69 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.3s/step
+distill 1.7B->8B: step 75/640 lr=3.00e-04 best heldout KL=0.1258 @ step 69 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.3s/step
+distill 1.7B->8B: step 80/640 lr=3.00e-04 best heldout KL=0.1258 @ step 69 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.3s/step
+distill 1.7B->8B: step 85/640 lr=3.00e-04 best heldout KL=0.1243 @ step 84 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.3s/step
+distill 1.7B->8B: step 90/640 lr=3.00e-04 best heldout KL=0.1227 @ step 89 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.4s/step
+distill 1.7B->8B: step 95/640 lr=3.00e-04 best heldout KL=0.1199 @ step 94 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.3s/step
+distill 1.7B->8B: step 100/640 lr=3.00e-04 best heldout KL=0.1199 @ step 99 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.4s/step
+distill 1.7B->8B: step 105/640 lr=3.00e-04 best heldout KL=0.1191 @ step 104 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.4s/step
+distill 1.7B->8B: step 110/640 lr=3.00e-04 best heldout KL=0.1191 @ step 104 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.4s/step
+distill 1.7B->8B: step 115/640 lr=3.00e-04 best heldout KL=0.1191 @ step 104 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.4s/step
+distill 1.7B->8B: step 120/640 lr=3.00e-04 best heldout KL=0.1183 @ step 119 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.4s/step
+distill 1.7B->8B: step 125/640 lr=3.00e-04 best heldout KL=0.1173 @ step 124 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.4s/step
+distill 1.7B->8B: step 130/640 lr=3.00e-04 best heldout KL=0.1173 @ step 124 gpu_peak alloc=26.5GiB reserved=27.3GiB 18.3s/step
+distill 1.7B->8B: step 135/640 lr=3.00e-04 best heldout KL=0.1173 @ step 124 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 140/640 lr=3.00e-04 best heldout KL=0.1163 @ step 139 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 145/640 lr=3.00e-04 best heldout KL=0.1162 @ step 144 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 150/640 lr=3.00e-04 best heldout KL=0.1162 @ step 144 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 155/640 lr=3.00e-04 best heldout KL=0.1162 @ step 144 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 160/640 lr=3.00e-04 best heldout KL=0.1149 @ step 159 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 165/640 lr=3.00e-04 best heldout KL=0.1148 @ step 164 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 170/640 lr=3.00e-04 best heldout KL=0.1139 @ step 169 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 175/640 lr=3.00e-04 best heldout KL=0.1132 @ step 174 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 180/640 lr=3.00e-04 best heldout KL=0.1132 @ step 174 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 185/640 lr=3.00e-04 best heldout KL=0.1132 @ step 174 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 190/640 lr=3.00e-04 best heldout KL=0.1132 @ step 174 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: step 195/640 lr=3.00e-04 best heldout KL=0.1132 @ step 174 gpu_peak alloc=26.5GiB reserved=27.3GiB 17.9s/step
+distill 1.7B->8B: EARLY STOP at step 195/640: 4 checks without a new best (patience 4); best heldout KL=0.1132 @ step 175
+[stage2-on-base] sup1k_n4: saved /root/nu/maps/sup1k_n4.safetensors digest 68617b664bcc (3587s)

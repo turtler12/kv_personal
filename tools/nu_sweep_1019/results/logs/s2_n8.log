@@ -1,0 +1,34 @@
+[stage2-on-base] sup1k_n8: run config 8660e1807241 (kvlingo · domain:generic-mix n200+32 L32768 s16 scan160000 · base nu8 uncentered · distill n1280+100 L9216 steps640 (4.0 passes/doc) rank16 cont1024:policy:natural data:generic-selfstudy loss:kl1 lr:constant docs:overlap-base · stop:early(p4,every5) · seed0); base /root/nu/s1/base_6553600_k8.safetensors (8fff142b8f6c), k 8; stage 2 steps 640x8
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.63it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.84it/s]
+distill 1.7B->8B: data reasoning:generic-selfstudy layout prompt continuation natural 1024: 1280+100 docs, tokens 21-7541, supervised 6900 tokens
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.78it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.60it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.56it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.77it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.36it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  1.99it/s]
+[kvt] distill policy continuations from /root/nu/policy_cont/8B-c1019-stop-n552-abecfac019fd5ec6.json
+[kvt] distill policy continuations from /root/nu/policy_cont/8B-c1015-stop-n828-3be78d75c85845ce.json
+[kvt] distill policy natural, per-row thinking: {'thinking_on': {'n': 552, 'cap': 1019, 'stopped': 12, 'capped': 540, 'loops': 0, 'loops_capped': 0, 'len_min': 328, 'len_p25': 1019, 'len_p50': 1019, 'len_p75': 1019, 'len_p90': 1019, 'len_max': 1019, 'len_mean': 1012.2}, 'thinking_off': {'n': 828, 'cap': 1015, 'stopped': 571, 'capped': 257, 'loops': 5, 'loops_capped': 5, 'len_min': 70, 'len_p25': 518, 'len_p50': 769, 'len_p75': 1015, 'len_p90': 1015, 'len_max': 1015, 'len_mean': 732.8}}
+distill 1.7B->8B: adapter=linear trainable params 10,616,832 (0.04 GiB fp32; + grads 0.04 GiB + AdamW state 0.08 GiB)
+distill 1.7B->8B: base (step -1) heldout KL=0.3202 (rank=16, docs=1280, cont=1024, steps=640)
+distill 1.7B->8B: step 5/640 lr=4.69e-05 best heldout KL=0.2901 @ step 4 gpu_peak alloc=28.9GiB reserved=29.5GiB 12.5s/step
+distill 1.7B->8B: step 10/640 lr=9.37e-05 best heldout KL=0.2157 @ step 9 gpu_peak alloc=28.9GiB reserved=29.5GiB 16.3s/step
+distill 1.7B->8B: step 15/640 lr=1.41e-04 best heldout KL=0.1587 @ step 14 gpu_peak alloc=28.9GiB reserved=29.5GiB 17.7s/step
+distill 1.7B->8B: step 20/640 lr=1.87e-04 best heldout KL=0.1478 @ step 19 gpu_peak alloc=28.9GiB reserved=29.5GiB 18.8s/step
+distill 1.7B->8B: step 25/640 lr=2.34e-04 best heldout KL=0.1411 @ step 24 gpu_peak alloc=28.9GiB reserved=29.5GiB 19.2s/step
+distill 1.7B->8B: step 30/640 lr=2.81e-04 best heldout KL=0.1288 @ step 29 gpu_peak alloc=28.9GiB reserved=29.5GiB 19.6s/step
+distill 1.7B->8B: step 35/640 lr=3.00e-04 best heldout KL=0.1279 @ step 34 gpu_peak alloc=28.9GiB reserved=29.5GiB 19.9s/step
+distill 1.7B->8B: step 40/640 lr=3.00e-04 best heldout KL=0.1238 @ step 39 gpu_peak alloc=28.9GiB reserved=29.5GiB 20.0s/step
+distill 1.7B->8B: step 45/640 lr=3.00e-04 best heldout KL=0.1218 @ step 44 gpu_peak alloc=28.9GiB reserved=29.5GiB 20.1s/step
+distill 1.7B->8B: step 50/640 lr=3.00e-04 best heldout KL=0.1180 @ step 49 gpu_peak alloc=28.9GiB reserved=29.5GiB 20.3s/step
+distill 1.7B->8B: step 55/640 lr=3.00e-04 best heldout KL=0.1179 @ step 54 gpu_peak alloc=28.9GiB reserved=29.5GiB 20.5s/step
+distill 1.7B->8B: step 60/640 lr=3.00e-04 best heldout KL=0.1144 @ step 59 gpu_peak alloc=28.9GiB reserved=29.5GiB 20.6s/step
+distill 1.7B->8B: step 65/640 lr=3.00e-04 best heldout KL=0.1142 @ step 64 gpu_peak alloc=28.9GiB reserved=29.5GiB 20.8s/step
+distill 1.7B->8B: step 70/640 lr=3.00e-04 best heldout KL=0.1133 @ step 69 gpu_peak alloc=28.9GiB reserved=29.5GiB 20.9s/step
+distill 1.7B->8B: step 75/640 lr=3.00e-04 best heldout KL=0.1133 @ step 69 gpu_peak alloc=28.9GiB reserved=29.5GiB 21.0s/step
+distill 1.7B->8B: step 80/640 lr=3.00e-04 best heldout KL=0.1133 @ step 69 gpu_peak alloc=28.9GiB reserved=29.5GiB 21.1s/step
+distill 1.7B->8B: step 85/640 lr=3.00e-04 best heldout KL=0.1131 @ step 84 gpu_peak alloc=28.9GiB reserved=29.5GiB 21.2s/step
+distill 1.7B->8B: step 90/640 lr=3.00e-04 best heldout KL=0.1108 @ step 89 gpu_peak alloc=28.9GiB reserved=29.5GiB 21.2s/step
+distill 1.7B->8B: step 95/640 lr=3.00e-04 best heldout KL=0.1081 @ step 94 gpu_peak alloc=28.9GiB reserved=29.5GiB 21.2s/step
+distill 1.7B->8B: step 100/640 lr=3.00e-04 best heldout KL=0.1081 @ step 94 gpu_peak alloc=28.9GiB reserved=29.5GiB 21.2s/step
+distill 1.7B->8B: step 105/640 lr=3.00e-04 best heldout KL=0.1081 @ step 94 gpu_peak alloc=28.9GiB reserved=29.5GiB 21.3s/step
+distill 1.7B->8B: step 110/640 lr=3.00e-04 best heldout KL=0.1081 @ step 94 gpu_peak alloc=28.9GiB reserved=29.5GiB 21.4s/step
+distill 1.7B->8B: step 115/640 lr=3.00e-04 best heldout KL=0.1081 @ step 94 gpu_peak alloc=28.9GiB reserved=29.5GiB 21.3s/step
+distill 1.7B->8B: EARLY STOP at step 115/640: 4 checks without a new best (patience 4); best heldout KL=0.1081 @ step 95
+[stage2-on-base] sup1k_n8: saved /root/nu/maps/sup1k_n8.safetensors digest e8403f899fac (2577s)

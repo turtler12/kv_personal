@@ -1,0 +1,8 @@
+nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl SHA_OK via https://pypi.nvidia.com/nvidia-nvjitlink-cu12/nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whlhttps://pypi.nvidia.com/nvidia
+nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl SHA_OK via https://pypi.nvidia.com/nvidia-cuda-nvrtc-cu12/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whlhttps://pypi.nvidia.com/nvidia
+nvidia_curand_cu12-10.3.9.90-py3-none-manylinux_2_27_x86_64.whl SHA_OK via https://pypi.nvidia.com/nvidia-curand-cu12/nvidia_curand_cu12-10.3.9.90-py3-none-manylinux_2_27_x86_64.whlhttps://pypi.nvidia.com/nvidia
+triton-3.5.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl SHA_BAD via https://download-r2.pytorch.orghttps://download-r2.pytorch.or
+nvidia_nvshmem_cu12-3.3.20-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl SHA_OK via https://pypi.nvidia.com/nvidia-nvshmem-cu12/nvidia_nvshmem_cu12-3.3.20-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whlhttps://pypi.nvidia.com/nvidia
+torch-2.9.1+cu128-cp312-cp312-manylinux_2_28_x86_64.whl SHA_OK via https://download-r2.pytorch.orghttps://download-r2.pytorch.or
+pyarrow-25.0.0-cp312-cp312-manylinux_2_28_x86_64.whl SHA_OK via https://files.pythonhosted.org/packages/55/0e/cd705c042bc4fe7022478db577fcab4abdcfabb9bc37ab7a75556b3fcb2b/pyarrow-25.0.0-cp312-cp312-manylinux_2_28_x86_64.whlhttps://files.pythonhosted.org
+FETCH2_FAILED

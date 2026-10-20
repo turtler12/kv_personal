@@ -1,0 +1,113 @@
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.76it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.58it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.54it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.74it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.33it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  1.96it/s]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.60it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.81it/s]
+[longval] nu1019 row 0 code think=False T=751 canon: KL 0.0491 NLL 0.289
+[longval] nu1019 row 0 code think=False T=751 b8: KL 0.2657 NLL 0.521
+[longval] nu1019 row 0 code think=False T=751 m8: KL 0.0401 NLL 0.278
+[longval] nu1019 row 0 code think=False T=751 b4: KL 0.4005 NLL 0.660
+[longval] nu1019 row 0 code think=False T=751 m4: KL 0.0431 NLL 0.278
+[longval] nu1019 row 0 code think=False T=751 b12: KL 0.2308 NLL 0.484
+[longval] nu1019 row 0 code think=False T=751 m12: KL 0.0465 NLL 0.293
+[longval] nu1019 row 0 code think=False T=751 b16: KL 0.2186 NLL 0.469
+[longval] nu1019 row 0 code think=False T=751 m16: KL 0.0470 NLL 0.275
+[longval] nu1019 row 1 dialogue think=False T=224 canon: KL 0.2415 NLL 0.574
+[longval] nu1019 row 1 dialogue think=False T=224 b8: KL 0.8123 NLL 1.168
+[longval] nu1019 row 1 dialogue think=False T=224 m8: KL 0.2713 NLL 0.587
+[longval] nu1019 row 1 dialogue think=False T=224 b4: KL 1.0703 NLL 1.434
+[longval] nu1019 row 1 dialogue think=False T=224 m4: KL 0.2747 NLL 0.613
+[longval] nu1019 row 1 dialogue think=False T=224 b12: KL 0.7120 NLL 1.072
+[longval] nu1019 row 1 dialogue think=False T=224 m12: KL 0.2662 NLL 0.613
+[longval] nu1019 row 1 dialogue think=False T=224 b16: KL 0.6441 NLL 1.002
+[longval] nu1019 row 1 dialogue think=False T=224 m16: KL 0.2760 NLL 0.586
+[longval] nu1019 row 2 web think=False T=908 canon: KL 0.1046 NLL 0.433
+[longval] nu1019 row 2 web think=False T=908 b8: KL 0.3241 NLL 0.629
+[longval] nu1019 row 2 web think=False T=908 m8: KL 0.1036 NLL 0.429
+[longval] nu1019 row 2 web think=False T=908 b4: KL 0.4223 NLL 0.693
+[longval] nu1019 row 2 web think=False T=908 m4: KL 0.1122 NLL 0.432
+[longval] nu1019 row 2 web think=False T=908 b12: KL 0.2996 NLL 0.605
+[longval] nu1019 row 2 web think=False T=908 m12: KL 0.1070 NLL 0.428
+[longval] nu1019 row 2 web think=False T=908 b16: KL 0.2858 NLL 0.597
+[longval] nu1019 row 2 web think=False T=908 m16: KL 0.1120 NLL 0.444
+[longval] nu1019 row 3 puzzle think=True T=1480 canon: KL 0.0158 NLL 0.200
+[longval] nu1019 row 3 puzzle think=True T=1480 b8: KL 0.0365 NLL 0.213
+[longval] nu1019 row 3 puzzle think=True T=1480 m8: KL 0.0168 NLL 0.202
+[longval] nu1019 row 3 puzzle think=True T=1480 b4: KL 0.0625 NLL 0.232
+[longval] nu1019 row 3 puzzle think=True T=1480 m4: KL 0.0171 NLL 0.205
+[longval] nu1019 row 3 puzzle think=True T=1480 b12: KL 0.0329 NLL 0.209
+[longval] nu1019 row 3 puzzle think=True T=1480 m12: KL 0.0168 NLL 0.207
+[longval] nu1019 row 3 puzzle think=True T=1480 b16: KL 0.0286 NLL 0.207
+[longval] nu1019 row 3 puzzle think=True T=1480 m16: KL 0.0164 NLL 0.206
+[longval] nu1019 row 4 chat think=True T=2569 canon: KL 0.0090 NLL 0.177
+[longval] nu1019 row 4 chat think=True T=2569 b8: KL 0.0284 NLL 0.192
+[longval] nu1019 row 4 chat think=True T=2569 m8: KL 0.0085 NLL 0.181
+[longval] nu1019 row 4 chat think=True T=2569 b4: KL 0.0521 NLL 0.211
+[longval] nu1019 row 4 chat think=True T=2569 m4: KL 0.0102 NLL 0.180
+[longval] nu1019 row 4 chat think=True T=2569 b12: KL 0.0191 NLL 0.185
+[longval] nu1019 row 4 chat think=True T=2569 m12: KL 0.0082 NLL 0.181
+[longval] nu1019 row 4 chat think=True T=2569 b16: KL 0.0152 NLL 0.184
+[longval] nu1019 row 4 chat think=True T=2569 m16: KL 0.0077 NLL 0.179
+[longval] nu1019 row 5 code think=False T=2320 canon: KL 0.0561 NLL 0.170
+[longval] nu1019 row 5 code think=False T=2320 b8: KL 0.3649 NLL 0.482
+[longval] nu1019 row 5 code think=False T=2320 m8: KL 0.0607 NLL 0.175
+[longval] nu1019 row 5 code think=False T=2320 b4: KL 0.4520 NLL 0.573
+[longval] nu1019 row 5 code think=False T=2320 m4: KL 0.0662 NLL 0.180
+[longval] nu1019 row 5 code think=False T=2320 b12: KL 0.3254 NLL 0.441
+[longval] nu1019 row 5 code think=False T=2320 m12: KL 0.0604 NLL 0.176
+[longval] nu1019 row 5 code think=False T=2320 b16: KL 0.2991 NLL 0.415
+[longval] nu1019 row 5 code think=False T=2320 m16: KL 0.0603 NLL 0.175
+[longval] nu1019 row 6 dialogue think=False T=933 canon: KL 0.1803 NLL 0.509
+[longval] nu1019 row 6 dialogue think=False T=933 b8: KL 0.5731 NLL 0.923
+[longval] nu1019 row 6 dialogue think=False T=933 m8: KL 0.1903 NLL 0.524
+[longval] nu1019 row 6 dialogue think=False T=933 b4: KL 0.8227 NLL 1.134
+[longval] nu1019 row 6 dialogue think=False T=933 m4: KL 0.1904 NLL 0.515
+[longval] nu1019 row 6 dialogue think=False T=933 b12: KL 0.4735 NLL 0.831
+[longval] nu1019 row 6 dialogue think=False T=933 m12: KL 0.1871 NLL 0.521
+[longval] nu1019 row 6 dialogue think=False T=933 b16: KL 0.4567 NLL 0.811
+[longval] nu1019 row 6 dialogue think=False T=933 m16: KL 0.1937 NLL 0.534
+[longval] nu1019 row 7 web think=False T=1466 canon: KL 0.1729 NLL 0.419
+[longval] nu1019 row 7 web think=False T=1466 b8: KL 0.6500 NLL 0.931
+[longval] nu1019 row 7 web think=False T=1466 m8: KL 0.1748 NLL 0.426
+[longval] nu1019 row 7 web think=False T=1466 b4: KL 0.7028 NLL 0.983
+[longval] nu1019 row 7 web think=False T=1466 m4: KL 0.1850 NLL 0.435
+[longval] nu1019 row 7 web think=False T=1466 b12: KL 0.6394 NLL 0.918
+[longval] nu1019 row 7 web think=False T=1466 m12: KL 0.1832 NLL 0.437
+[longval] nu1019 row 7 web think=False T=1466 b16: KL 0.6240 NLL 0.902
+[longval] nu1019 row 7 web think=False T=1466 m16: KL 0.2011 NLL 0.447
+[longval] nu1019 row 8 puzzle think=True T=3384 canon: KL 0.0095 NLL 0.198
+[longval] nu1019 row 8 puzzle think=True T=3384 b8: KL 0.0238 NLL 0.213
+[longval] nu1019 row 8 puzzle think=True T=3384 m8: KL 0.0105 NLL 0.202
+[longval] nu1019 row 8 puzzle think=True T=3384 b4: KL 0.0450 NLL 0.236
+[longval] nu1019 row 8 puzzle think=True T=3384 m4: KL 0.0107 NLL 0.200
+[longval] nu1019 row 8 puzzle think=True T=3384 b12: KL 0.0202 NLL 0.209
+[longval] nu1019 row 8 puzzle think=True T=3384 m12: KL 0.0110 NLL 0.202
+[longval] nu1019 row 8 puzzle think=True T=3384 b16: KL 0.0185 NLL 0.207
+[longval] nu1019 row 8 puzzle think=True T=3384 m16: KL 0.0113 NLL 0.202
+[longval] nu1019 row 9 chat think=True T=6723 canon: KL 0.0230 NLL 0.301
+[longval] nu1019 row 9 chat think=True T=6723 b8: KL 0.0663 NLL 0.338
+[longval] nu1019 row 9 chat think=True T=6723 m8: KL 0.0246 NLL 0.304
+[longval] nu1019 row 9 chat think=True T=6723 b4: KL 0.0978 NLL 0.363
+[longval] nu1019 row 9 chat think=True T=6723 m4: KL 0.0274 NLL 0.303
+[longval] nu1019 row 9 chat think=True T=6723 b12: KL 0.0565 NLL 0.329
+[longval] nu1019 row 9 chat think=True T=6723 m12: KL 0.0239 NLL 0.302
+[longval] nu1019 row 9 chat think=True T=6723 b16: KL 0.0514 NLL 0.324
+[longval] nu1019 row 9 chat think=True T=6723 m16: KL 0.0230 NLL 0.304
+[longval] nu1019 row 10 code think=False T=1229 canon: KL 0.1148 NLL 0.419
+[longval] nu1019 row 10 code think=False T=1229 b8: KL 0.3187 NLL 0.632
+[longval] nu1019 row 10 code think=False T=1229 m8: KL 0.1137 NLL 0.411
+[longval] nu1019 row 10 code think=False T=1229 b4: KL 0.4630 NLL 0.774
+[longval] nu1019 row 10 code think=False T=1229 m4: KL 0.1055 NLL 0.413
+[longval] nu1019 row 10 code think=False T=1229 b12: KL 0.2489 NLL 0.566
+[longval] nu1019 row 10 code think=False T=1229 m12: KL 0.1220 NLL 0.419
+[longval] nu1019 row 10 code think=False T=1229 b16: KL 0.2369 NLL 0.554
+[longval] nu1019 row 10 code think=False T=1229 m16: KL 0.1309 NLL 0.439
+[longval] nu1019 row 11 dialogue think=False T=835 canon: KL 0.1492 NLL 0.455
+[longval] nu1019 row 11 dialogue think=False T=835 b8: KL 0.3724 NLL 0.697
+[longval] nu1019 row 11 dialogue think=False T=835 m8: KL 0.1660 NLL 0.480
+[longval] nu1019 row 11 dialogue think=False T=835 b4: KL 0.5802 NLL 0.917
+[longval] nu1019 row 11 dialogue think=False T=835 m4: KL 0.1558 NLL 0.463
+[longval] nu1019 row 11 dialogue think=False T=835 b12: KL 0.3215 NLL 0.649
+[longval] nu1019 row 11 dialogue think=False T=835 m12: KL 0.1664 NLL 0.488
+[longval] nu1019 row 11 dialogue think=False T=835 b16: KL 0.3071 NLL 0.628
+[longval] nu1019 row 11 dialogue think=False T=835 m16: KL 0.1713 NLL 0.497
+[longval] nu1019 row 12 web think=False T=972 canon: KL 0.1554 NLL 0.525
+[longval] nu1019 row 12 web think=False T=972 b8: KL 0.3938 NLL 0.788
+[longval] nu1019 row 12 web think=False T=972 m8: KL 0.1575 NLL 0.529

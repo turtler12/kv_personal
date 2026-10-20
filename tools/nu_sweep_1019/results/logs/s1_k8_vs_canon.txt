@@ -1,0 +1,6 @@
+{
+ "max_rel_weight_diff": 0.09599543789977827,
+ "worst_tensor": "layer.13.value.7.weights",
+ "rel_frobenius": 0.0009318299410720303,
+ "same_source_layers": true
+}

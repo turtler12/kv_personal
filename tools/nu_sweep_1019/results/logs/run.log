@@ -1,0 +1,12 @@
+[nu_sweep 00:36:24] stage 1: rungs k8,k4,k12,k16 -> /dev/shm/nu_s1
+{
+ "max_rel_weight_diff": 0.09599543789977827,
+ "worst_tensor": "layer.13.value.7.weights",
+ "rel_frobenius": 0.0009318299410720303,
+ "same_source_layers": true
+}
+[nu_sweep 00:48:30] stage 2: nu 8
+[nu_sweep 00:50:30] stage 2: nu 4
+[nu_sweep 01:31:39] stage 2: nu 12
+[nu_sweep 01:50:28] stage 2: nu 16
+[nu_sweep 02:36:24] longval: canon=file:/root/nu/maps/G2n8sup1k.safetensors b8=file:/root/nu/s1/base_6553600_k8.safetensors m8=file:/root/nu/maps/sup1k_n8.safetensors b4=file:/root/nu/s1/base_6553600_k4.safetensors m4=file:/root/nu/maps/sup1k_n4.safetensors b12=file:/root/nu/s1/base_6553600_k12.safetensors m12=file:/root/nu/maps/sup1k_n12.safetensors b16=file:/root/nu/s1/base_6553600_k16.safetensors m16=file:/root/nu/maps/sup1k_n16.safetensors

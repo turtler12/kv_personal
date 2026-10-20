@@ -1,0 +1,33 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.87it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.53it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.12it/s]
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.37it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:02,  1.49it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.55it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.61it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.09it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  1.80it/s]
+[why_scale 00:24:57] models loaded in 31s; stats on cuda:0
+[why_scale 00:25:19] run config 8660e1807241: 200 train docs x 32768 tokens; selection 32; tokens_sha c76f18b4f261ac6e (kvt base-cache key field)
+[why_scale 00:25:22] moments: 30.7 GB float64 K+V on cuda:0
+[why_scale 00:26:00] 458,752 tokens (28,672 rows, 14 windows) | 7,382 tok/s now, 7,382 avg | fwd 34s acc 6s | gpu 60 GB peak
+[why_scale 00:27:03] 1,179,648 tokens (73,728 rows, 36 windows) | 11,435 tok/s now, 9,423 avg | fwd 88s acc 16s | gpu 60 GB peak
+[why_scale 00:28:06] 1,900,544 tokens (118,784 rows, 58 windows) | 11,442 tok/s now, 10,099 avg | fwd 141s acc 25s | gpu 60 GB peak
+[why_scale 00:29:09] 2,621,440 tokens (163,840 rows, 80 windows) | 11,368 tok/s now, 10,419 avg | fwd 195s acc 35s | gpu 60 GB peak
+[why_scale 00:30:12] 3,342,336 tokens (208,896 rows, 102 windows) | 11,384 tok/s now, 10,613 avg | fwd 249s acc 44s | gpu 60 GB peak
+[why_scale 00:31:16] 4,063,232 tokens (253,952 rows, 124 windows) | 11,411 tok/s now, 10,746 avg | fwd 302s acc 54s | gpu 60 GB peak
+[why_scale 00:32:19] 4,784,128 tokens (299,008 rows, 146 windows) | 11,418 tok/s now, 10,842 avg | fwd 356s acc 64s | gpu 60 GB peak
+[why_scale 00:33:22] 5,505,024 tokens (344,064 rows, 168 windows) | 11,435 tok/s now, 10,916 avg | fwd 410s acc 73s | gpu 60 GB peak
+[why_scale 00:34:25] 6,225,920 tokens (389,120 rows, 190 windows) | 11,433 tok/s now, 10,974 avg | fwd 463s acc 83s | gpu 60 GB peak
+[why_scale 00:34:53] SNAPSHOT 6,553,600 (actual 6,553,600 tokens, 409,600 rows)
+Traceback (most recent call last):
+  File "/opt/kv_cache/tools/why_scale.py", line 901, in <module>
+    main()
+  File "/opt/kv_cache/tools/why_scale.py", line 897, in main
+    args.fn(args)
+  File "/opt/kv_cache/tools/why_scale.py", line 747, in cmd_fit
+    Fitter(args).run()
+  File "/opt/kv_cache/tools/why_scale.py", line 717, in run
+    self.snapshot(self.tokens)  # final snapshot (stream end / max tokens)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/kv_cache/tools/why_scale.py", line 727, in snapshot
+    self.checkpoint(snap)
+  File "/opt/kv_cache/tools/why_scale.py", line 595, in checkpoint
+    secs = save_moments(path, self.acc_k, self.acc_v, self._meta())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/kv_cache/tools/why_scale.py", line 215, in save_moments
+    raise OSError(f"{path.parent}: {free / 1e9:.0f} GB free < {need / 1e9:.0f} GB moments + 20 GB margin")
+OSError: /root/nu/s1: 37 GB free < 31 GB moments + 20 GB margin

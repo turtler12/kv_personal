@@ -1,0 +1,14 @@
+ + transformers==4.57.3
+ + typing-extensions==4.16.0
+ + urllib3==2.7.0
+ + xxhash==3.8.1
+ + yarl==1.24.5
+SYNC_RC=0
+ + nvidia-nvjitlink-cu12==12.8.93 (from file:///root/wheels/nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl)
+ + nvidia-nvshmem-cu12==3.3.20 (from file:///root/wheels/nvidia_nvshmem_cu12-3.3.20-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl)
+ + pyarrow==25.0.0 (from file:///root/wheels/pyarrow-25.0.0-cp312-cp312-manylinux_2_28_x86_64.whl)
+ + torch==2.9.1+cu128 (from file:///root/wheels/torch-2.9.1+cu128-cp312-cp312-manylinux_2_28_x86_64.whl)
+ + triton==3.5.1 (from file:///root/wheels/triton-3.5.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl)
+PIP_RC=0
+torch 2.9.1+cu128 NVIDIA H200
+matmul ok True
