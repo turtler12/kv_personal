@@ -1,6 +1,6 @@
 """``kvt migrate`` (wired in ``kvt/cli.py``; also ``python -m kvt.migrate.cli``):
 
-    kvt migrate plan|apply|verify [--only data,answers,maps,stats,traces,controls,results,scores] [--manifest PATH]
+    kvt migrate plan|apply [--only data,answers,maps,stats,traces,controls,results,scores] [--manifest PATH]
                                   [--no-mirror]
     kvt migrate spot [--manifest PATH]
 
@@ -20,7 +20,7 @@ from typing import Any
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="kvt migrate", description="One-time migration of legacy artifacts.")
-    p.add_argument("action", choices=("plan", "apply", "verify", "spot"))
+    p.add_argument("action", choices=("plan", "apply", "spot"))
     p.add_argument("--only", help="comma list of kinds (default: all, in dependency order)")
     p.add_argument("--manifest", type=Path, help="migration manifest (default: kvt/migrate/legacy.toml)")
     p.add_argument("--no-mirror", action="store_true", help="read the legacy root in place (no hot mirror copies)")

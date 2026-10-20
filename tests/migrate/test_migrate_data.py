@@ -34,5 +34,3 @@ def test_prompt_set_pin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     legacy = [json.loads(x) for x in (REF / ps.path).read_bytes().split(b"\n") if x.strip()]
     head = for_spec(load_model(ps.head_model)).head
     assert [head + r.context + r.instruction for r in pset.rows] == [r["prefix"] for r in legacy]
-    rep = driver.run("verify", ["data"], manifest=man, out_root=paths.hot_root(), mirror=False)
-    assert [e["status"] for e in rep["data"]] == ["ok"]

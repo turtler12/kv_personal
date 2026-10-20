@@ -1,4 +1,4 @@
-"""``kvt migrate plan | apply | verify [--only kinds]`` and ``kvt migrate spot``: walk the manifest
+"""``kvt migrate plan | apply [--only kinds]`` and ``kvt migrate spot``: walk the manifest
 (``kvt/migrate/legacy.toml``) and the configs, convert every legacy artifact behind the plots of record into the new
 tree on HOT disk (the push writer mirrors it to durable), and write reports under ``<hot>/migration/``.
 
@@ -18,9 +18,9 @@ map / control digests) -> ``scores``.
   kept, old result discovery breaks ties on it) into the hot mirror ``<hot>/_hot/legacy/<relpath>``, one file at a time
   (one serial reader on the network volume).
 * **plan** locates every input and the target keys it can compute without reading big files; **apply** converts and
-  writes (an artifact already present with the same key is left as it is; rows already present are kept); **verify**
-  re-reads what apply wrote and checks it against the legacy files; **spot** recomputes the manifest's ``[[spot]]``
-  plot numbers from the migrated tree with the new reader (SPEC section 10: a spot-check, no bitwise gate).
+  writes (an artifact already present with the same key is left as it is; rows already present are kept); **spot**
+  recomputes the manifest's ``[[spot]]`` plot numbers from the migrated tree with the new reader (SPEC section 10: the
+  verification is this spot-check; there is no bitwise gate).
 * **Reports.** ``migration/<action>-<kind>.json`` (one entry per artifact: status ``ok`` | ``missing`` | ``error`` +
   details) and ``migration/map_digests.json`` (maps: key, digest, legacy digest; controls: control key, digest;
   answer sets: answers_key + notes), which later kinds read.
@@ -36,6 +36,7 @@ import json
 import logging
 import shutil
 import traceback
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cached_property
@@ -71,7 +72,7 @@ from kvt.store.atomic import read_json, sha256_bytes, sha256_file, write_bytes_a
 log = logging.getLogger(__name__)
 
 KINDS = ("data", "answers", "maps", "stats", "traces", "controls", "results", "scores")
-ACTIONS = ("plan", "apply", "verify", "spot")
+ACTIONS = ("plan", "apply", "spot")
 DIGESTS = "map_digests.json"
 TRACE_SPLITS: tuple[ItemSet, ItemSet] = ("task_train", "task_val")
 MAP_NOTES = (
@@ -153,7 +154,7 @@ class Resolver(Protocol):
 
     def cache_spec(self, model: ModelSpec) -> CacheSpec: ...
 
-    def docs_sha(self, pair: PairConfig, map_name: str, models: Mapping[str, ModelSpec]) -> str: ...
+    def docs_sha(self, pair: PairConfig, map_name: str, models: Mapping[str, ModelSpec], rules: GlobalsConfig) -> str: ...
 
 
 class PodResolver:
@@ -193,16 +194,12 @@ class PodResolver:
 
         return cache_spec(model)
 
-    def docs_sha(self, pair: PairConfig, map_name: str, models: Mapping[str, ModelSpec]) -> str:
-        """The stage-1 doc set of the map's recipe under the SOURCE model's tokenizer and raw-sequence prefix."""
-        from kvt.data.sources import doc_source
-        from kvt.models.chat import for_spec, seq_prefix_ids
+    def docs_sha(self, pair: PairConfig, map_name: str, models: Mapping[str, ModelSpec], rules: GlobalsConfig) -> str:
+        """The stage-1 doc set of the map's recipe, selected as the fit selects it (``kvt.data.corpora.stage1_docs``)."""
+        from kvt.data.corpora import stage1_docs
 
-        src = models[pair.source]
-        tok = self.tokenizer(src)
-        cfg = pair.maps[map_name].method.stage1.docs
-        source = doc_source(cfg.source, chat=for_spec(models[pair.receiver]) if cfg.source == "task" else None)
-        return source.select(cfg, tok, seq_prefix_ids(src, tok)).sha
+        src, rcv = models[pair.source], models[pair.receiver]
+        return stage1_docs(pair.maps[map_name].method.stage1.docs, src, rcv, self.tokenizer(src), rules.docs).sha
 
 
 # ------------------------------------------------------------------------------------------------- context
@@ -320,8 +317,6 @@ def _one_prompt_set(ctx: Context, p: Any) -> dict[str, Any]:
             "pin": cfg.contexts.pin, "provenance": to_dict(cfg.provenance), "created": R.now(),
             "files": [{"path": cfg.contexts.file, "size": len(payload), "sha256": out["sha256"]}],
             "source": f"kvt migrate: contexts_from_legacy({p.path}, sha256 {sha})"})
-    elif ctx.action == "verify" and sha256_file(base / cfg.contexts.file) != out["sha256"]:
-        raise MigrationError(f"{base}: the stored pin differs from the converted legacy rows")
     return out
 
 
@@ -349,13 +344,6 @@ def _one_answers(ctx: Context, a: Any) -> dict[str, Any]:
     out = {"answers_key": h.answers_key, "rows": len(ms.rows), **dict(ms.report)}
     if ctx.writes:
         out["dir"] = str(A.write_set(ms, root=ctx.out_root))
-    elif ctx.action == "verify":
-        from kvt.store.rowlog import read_rowlog
-
-        base = Path(ctx.out_root) / paths.policy_rel(a.receiver, h.answers_key)
-        _head, rows = read_rowlog(base / "rows.jsonl")
-        if rows != {r.rid: keys.plain(r) for r in ms.rows}:
-            raise MigrationError(f"{base}: stored rows differ from the legacy turns")
     return out
 
 
@@ -492,12 +480,6 @@ def _one_map(ctx: Context, study: Study, pair: PairConfig, name: str, src: MapSo
                               answers_key=ans, legacy=legacy, legacy_path=file_rel,
                               selection=sel_json if isinstance(sel_json, dict) else None, notes=notes)
         M.write_map(out_dir, slotmap, record)
-    elif ctx.action == "verify":
-        from kvt.maps.artifact import SlotMap
-
-        stored = SlotMap.load(out_dir / "map.safetensors")
-        if stored.digest() != digest or not M.verify_apply(legacy, stored).ok:
-            raise MigrationError(f"{out_dir}: the stored map differs from the converted legacy map")
     return out
 
 
@@ -510,7 +492,7 @@ def _one_stats(ctx: Context, s: Any) -> dict[str, Any]:
     if ctx.action == "plan":
         return {"legacy": hits[0]}
     from kvt.models.registry import adapter_class
-    from kvt.stats.moments import load_moments, moments_key
+    from kvt.stats.moments import moments_key
 
     tensors, entry = L.read_glm_moments(ctx.legacy.dir(hits[0]))
     srcm, rcvm = ctx.models[pair.source], ctx.models[pair.receiver]
@@ -518,7 +500,7 @@ def _one_stats(ctx: Context, s: Any) -> dict[str, Any]:
     docs = pair.maps[s.map].method.stage1.docs
     m, _groups = S.convert(tensors, entry, route=routing(srcm.adapter, rcvm.adapter, src_cache, tgt_cache),
                            src_cache=src_cache, tgt_cache=tgt_cache,
-                           docs_sha=s.docs_sha or ctx.resolver.docs_sha(pair, s.map, ctx.models), stride=docs.stride)
+                           docs_sha=s.docs_sha or ctx.resolver.docs_sha(pair, s.map, ctx.models, ctx.rules), stride=docs.stride)
     kw = {"source": srcm, "receiver": rcvm, "context_len": docs.context_len, "rules": ctx.rules,
           "slot_schemes": {"source": adapter_class(srcm.adapter).SLOT_SCHEME,
                            "receiver": adapter_class(rcvm.adapter).SLOT_SCHEME}}
@@ -526,10 +508,6 @@ def _one_stats(ctx: Context, s: Any) -> dict[str, Any]:
     out_dir = Path(ctx.out_root) / paths.stats_rel(pair.name, key)
     if ctx.writes and not (out_dir / "record.json").exists():
         S.write(out_dir, m, tgt_cache=tgt_cache, legacy_path=hits[0], legacy_entry=entry, **kw)  # type: ignore[arg-type]
-    elif ctx.action == "verify":
-        got = load_moments(out_dir / "moments.safetensors")
-        if any(not bool((got.groups[g].G == gm.G).all()) or got.groups[g].n != gm.n for g, gm in m.groups.items()):
-            raise MigrationError(f"{out_dir}: stored moments differ from the converted legacy moments")
     return {"stats_key": key, "legacy": hits[0], "n_docs": m.n_docs}
 
 
@@ -587,17 +565,11 @@ def _one_trace(ctx: Context, study: Study, pair: PairConfig, eid: str, which: It
 
 
 def _store_rows(ctx: Context, t: R.EvalTarget, conv: R.Converted) -> dict[str, Any]:
-    """apply: write the rows; verify: the stored file holds exactly them."""
-    if ctx.writes:
-        path, conflicts = R.write_rows(t, conv, ctx.models, root=ctx.out_root)
-        return {"path": str(path), "conflicts": conflicts}
-    if ctx.action == "verify":
-        from kvt.analysis.results import read_result
-
-        head, rows = read_result(t.base(ctx.models, ctx.out_root))
-        if head.get("result_key") != t.key(ctx.models) or set(rows) != {r.rid for r in conv.rows}:
-            raise MigrationError(f"{t.spec.id}/{t.arm.label}: {len(rows)} stored rows, {len(conv.rows)} legacy rows")
-    return {}
+    """apply: write the rows (and report rows a shared native file already holds differently)."""
+    if not ctx.writes:
+        return {}
+    path, conflicts = R.write_rows(t, conv, ctx.models, root=ctx.out_root)
+    return {"path": str(path), "conflicts": conflicts}
 
 
 # ------------------------------------------------------------------------------------------------- controls
@@ -646,12 +618,6 @@ def _one_control(ctx: Context, pair: PairConfig, name: str, src: Any) -> dict[st
                                      legacy_record=rec, notes=notes)
         ctx.digests["controls"].setdefault(pair.name, {})[name] = {"control_key": ckey, "digest": digest}
         out["digest"] = digest
-    elif ctx.action == "verify":
-        from kvt.controls.finetune import load_control
-
-        _structure, stored, out["digest"] = load_control(out_dir)
-        if set(stored) != set(tensors) or any(not bool((stored[k] == tensors[k]).all()) for k in tensors):
-            raise MigrationError(f"{out_dir}: stored tensors differ from the legacy checkpoint")
     return out
 
 
@@ -923,10 +889,5 @@ def run(action: str, only: Sequence[str] | None, *, manifest: Manifest | None = 
 
 def summary(reports: Mapping[str, Sequence[Mapping[str, Any]]]) -> str:
     """One line per kind: counts by status."""
-    lines = []
-    for k, entries in reports.items():
-        by: dict[str, int] = {}
-        for e in entries:
-            by[str(e.get("status"))] = by.get(str(e.get("status")), 0) + 1
-        lines.append(f"{k}: " + ", ".join(f"{s} {n}" for s, n in sorted(by.items())))
-    return "\n".join(lines)
+    return "\n".join(f"{k}: " + ", ".join(f"{s} {n}" for s, n in sorted(Counter(str(e.get("status")) for e in es).items()))
+                     for k, es in reports.items())

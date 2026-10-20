@@ -1,4 +1,4 @@
-"""``kvt migrate plan | apply | verify`` end to end on the legacy tree written by the old code: a configs copy whose
+"""``kvt migrate plan | apply | spot`` end to end on the legacy tree written by the old code: a configs copy whose
 1.7B->8B pair is cut to the fixture's size, a manifest pointing at the fixture tree, a resolver standing in for the
 pod's data pins. The migrated results are then read back through the NEW plot reader (``analysis.results.values``) under
 the arms ``resolve_arms`` derives from the migrated digests, as the plots and ``kvt migrate spot`` do."""
@@ -77,7 +77,7 @@ class FakeResolver:
     def cache_spec(self, model: ModelSpec) -> CacheSpec:
         return CacheSpec(n_layers=4, slots=(Slot("k", 8, 2, None, (0, 1, 2, 3)), Slot("v", 8, 2, None, (0, 1, 2, 3))))
 
-    def docs_sha(self, pair: PairConfig, map_name: str, models: Mapping[str, ModelSpec]) -> str:
+    def docs_sha(self, pair: PairConfig, map_name: str, models: Mapping[str, ModelSpec], rules: object) -> str:
         return "d" * 16
 
 
@@ -111,7 +111,7 @@ def _status(reports: Mapping[str, list[dict]], kind: str) -> dict[str, str]:
     return {e["name"]: e["status"] for e in reports.get(kind, [])}
 
 
-def test_apply_verify_and_read_back(configs: Path, tmp_path: Path) -> None:
+def test_apply_spot_and_read_back(configs: Path, tmp_path: Path) -> None:
     res, man, out = FakeResolver(), manifest(), tmp_path / "hot"
     plan = driver.run("plan", None, manifest=man, resolver=res, out_root=out, mirror=False, configs=configs)
     assert _status(plan, "answers") == {"qwen3-8b-sup1k": "ok"}
@@ -139,9 +139,6 @@ def test_apply_verify_and_read_back(configs: Path, tmp_path: Path) -> None:
     rec = json.loads((legacy_dir / "record.json").read_text())
     assert rec["answers_key"] == digests["answers"]["qwen3-8b-sup1k"]["answers_key"] and rec["digest"] == m["digest"]
     assert "over the cap" in (legacy_dir / "LEGACY.md").read_text()
-
-    verified = driver.run("verify", None, manifest=man, resolver=res, out_root=out, mirror=False, configs=configs)
-    assert not [e for es in verified.values() for e in es if e["status"] == "error"]
 
     # the spot-check (SPEC 10): the old plot's numbers (old analysis._rowvals means) from the migrated tree
     def spot(arm: str, mean: float) -> Spot:
@@ -198,5 +195,3 @@ def test_stats_through_the_driver(tmp_path: Path) -> None:
     (entry,) = applied["stats"]
     assert entry["status"] == "ok", entry
     assert (out / "stats" / "glm4.7-flash__glm5.3" / entry["stats_key"] / "moments.safetensors").exists()
-    verified = driver.run("verify", ["stats"], manifest=man, resolver=GlmResolver(), out_root=out, mirror=False)
-    assert verified["stats"][0]["status"] == "ok"

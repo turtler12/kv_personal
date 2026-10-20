@@ -48,3 +48,12 @@ Migrate no longer reads a recipe's `answers_cap`: a set's cap is the legacy one 
 `cont_len`), and the `[[answers]] map` field is gone. Checked on the reference copy: the 6 local sets (4B, 8B, 14B, 32B,
 Mistral-128B, ERNIE-21B) reproduce their old store keys bit for bit under the new prompt assembly, and the GLM-5.3
 contract converts (tail / stop ids checked; 1048 sail-research + 332 z-ai rows).
+
+## Status after the CORE pass (R2-migrate re-check, 2026-10-20)
+Items 1-3 are still open: no pair sets `legacy_run_key` except Mistral's two `legacy_*` entries (so the GLM `sup1k` map
+is migrated to `maps/legacy/glm4.7-flash__glm5.3/rc-0d2800dd76de/` and loads / evaluates (tests/migrate/
+test_migrate_glm_eval.py), but the plot and the DAG reach it only once the GLM pair names it), and
+`qwen3-4b__qwen3-8b` still overrides `stage2.data.answers_cap = 4096`. Minimum to unblock SPEC 10 for GLM: add
+`legacy_run_key = "rc-0d2800dd76de"` to `[maps.sup1k]` of `configs/pairs/glm4.7-flash__glm5.3.toml`.
+`kvt migrate plan` over ~/kvt_data_ref runs clean against the new core (0 errors; maps / A+FT / GLM moments are
+"missing" only because the copy has no weights).
