@@ -7,7 +7,7 @@ Checkpoint: 2026-10-19 20:12 PDT
 - Six real-weight stage-1 structured hybrid-state maps trained on H100s.
 - Real-weight mapped continuation smoke passed for all six artifacts.
 - Deterministic held-out diagnostics completed on 8 generic-mix prompts and 4 generic-selfstudy prompts at native tails 1, 256, and 1024.
-- Eight 100-example canonical screens completed across M0 and receiver-native-window arms.
+- Twenty-five 100-example canonical screens completed across M0, receiver-native-window, and short-context arms.
 
 ## Stage-1 diagnostics
 
@@ -37,6 +37,30 @@ No mapped prompt met the collapse criterion. The 1,024-token receiver-native tai
 
 These are preliminary screens, not final claims. Pure M0 mapping remains substantially below both native models. Replaying the final 1,024 receiver tokens is the first arm to recover a majority of the native-over-chance gap on both benchmarks.
 
+### Receiver-native replay ablation
+
+| mapper | native replay | QuALITY | ContractNLI |
+|---|---:|---:|---:|
+| `nu2` | 256 | 0.51 | 0.57 |
+| `nu2` | 512 | 0.56 | 0.50 |
+| `nu2` | 1024 | 0.62 | 0.59 |
+| `nu2` | 2048 | **0.71** | **0.68** |
+| `a001` | 1024 | 0.61 | **0.63** |
+
+The trend is strongest and monotonic for QuALITY. ContractNLI is noisier at 100 examples, but both 1,024 and 2,048 replay recover substantially more quality than M0. At 2,048 replay, `nu2` retains about 79% of the native-over-chance gap on both long-context screens.
+
+### Short-context M0 screens
+
+| mapper | HellaSwag | PIQA | ARC-Challenge |
+|---|---:|---:|---:|
+| `a001` | 0.66 | **0.85** | **0.95** |
+| `nu2` | 0.40 | 0.59 | 0.93 |
+| `nu8` | **0.67** | 0.83 | **0.95** |
+| 9B native | 0.87 | 0.92 | 0.96 |
+| 27B native | 0.90 | 0.93 | 0.98 |
+
+`a001` and `nu8` are the leading pure-M0 maps on short tasks. `nu2` remains useful mainly when paired with receiver-native replay, so mapper selection should be arm-specific rather than based only on state NRMSE or boundary KL.
+
 ## Split-GPU TTFT
 
 The protocol used two H100 80GB GPUs, three warmups, 30 repetitions, and two QuALITY contexts with a median length of 7,157.5 tokens.
@@ -50,7 +74,8 @@ The native window improves accuracy but spends about 151 ms replaying the final 
 
 ## Running
 
-- Stage-2 rank and learning-rate ablations are blocked on the legacy batched policy generator assuming tuple K/V caches. A typed-cache policy-generation fix is in progress.
+- Typed-cache receiver-policy generation is fixed and validated locally and on the H100 host. A real run generated and provenance-locked all ten receiver-policy continuations, then reached the optimizer.
+- The first optimizer attempt exposed an environment-specific Hopper guard: Triton 3.5.1 cannot run the Gated DeltaNet backward kernel safely. TileLang 0.1.15, the supported backend recommended by the kernel, is installed and the `nu2` rank-8 refinement is retrying on GPUs 6 and 7.
 
 ## Evidence
 
