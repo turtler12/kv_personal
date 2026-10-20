@@ -62,9 +62,14 @@ def decode_boundary(model: Any, boundary: Any, legacy_cache: Any) -> Any:
 
     torch = _torch()
     from .glm5 import RowCache
+    from .qwen35 import Qwen35Cache
 
     if isinstance(legacy_cache, RowCache):  # GLM-5 pair: compressed MLA + indexer cache (kvt/glm5.py), chunked
         from .glm5 import forward_on_cache
+
+        return forward_on_cache(model, boundary, legacy_cache)
+    if isinstance(legacy_cache, Qwen35Cache):
+        from .qwen35 import forward_on_cache
 
         return forward_on_cache(model, boundary, legacy_cache)
     owned = isinstance(legacy_cache, list)
@@ -116,10 +121,20 @@ def score_continuation(
     if continuation.shape[1] == 1:
         return float(total_nll.item())
     from .glm5 import RowCache
+    from .qwen35 import Qwen35Cache
 
     if isinstance(boundary_cache, RowCache):
         raise NotImplementedError("multi-token continuations on a GLM-5 RowCache: score single-token letters "
                                   "(--option-format letters --bos)")
+    if isinstance(boundary_cache, Qwen35Cache):
+        # Letter-scored Qwen campaign rows are single-token continuations. Keep
+        # this fail-closed until the typed-cache multi-token scorer is exercised.
+        if continuation.shape[1] != 1:
+            raise NotImplementedError(
+                "multi-token continuations on a Qwen3.5 hybrid cache are not yet supported; "
+                "use --option-format letters"
+            )
+        return float(total_nll.item())
     # create_dynamic_cache already copies (DynamicCache concatenates into new tensors and
     # never writes into the source), so the boundary cache stays intact for the next choice
     # without an extra clone -- which on a 15k-token prefix cost another ~2 GB.

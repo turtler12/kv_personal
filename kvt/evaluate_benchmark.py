@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -547,7 +548,9 @@ def evaluate_benchmark(
             bundle = load_model(prefill_name, device=device, dtype=dtype)
             _src["model"] = bundle.model.eval()
             _src["tok"] = bundle.tokenizer
-            _src["rope"] = QwenRotaryAdapter(_src["model"])
+            from .qwen35 import is_qwen35_model
+
+            _src["rope"] = None if is_qwen35_model(_src["model"]) else QwenRotaryAdapter(_src["model"])
         return _src["model"], _src["tok"], _src["rope"]
 
     gpu = torch.cuda.get_device_name(device).replace(" ", "_") if latency and torch.cuda.is_available() else None
@@ -569,9 +572,18 @@ def evaluate_benchmark(
         n_gpus = max(model_gpus(prefill_name), model_gpus(decode_name))
         clock = _Clock(device, all_devices=n_gpus > 1) if gpu and not offloaded else None
         if mapper_file:
-            from .reason import reason_mapper_path
+            direct = Path(mapper_file).expanduser()
+            if direct.is_file():
+                try:
+                    from .qwen35_map import load as load_qwen35_map
 
-            _file_art = load_mapper_artifact(str(reason_mapper_path(mapper_file)), device=device)
+                    _file_art = load_qwen35_map(direct, device="cpu")
+                except ValueError:
+                    _file_art = load_mapper_artifact(str(direct), device=device)
+            else:
+                from .reason import reason_mapper_path
+
+                _file_art = load_mapper_artifact(str(reason_mapper_path(mapper_file)), device=device)
             if _file_art.metadata.get("key_renorm") == "1" and not key_renorm:
                 raise SystemExit(f"{mapper_file} was trained with key renorm: pass --key-renorm")
             rec = None
@@ -583,10 +595,13 @@ def evaluate_benchmark(
 
         def get_decode() -> tuple[Any, Any, Any]:
             if "model" not in _dst:
-                bundle = load_model(decode_name, device=device, dtype=dtype)
+                target_device = __import__("os").environ.get("KVT_QWEN_TARGET_DEVICE", device)
+                bundle = load_model(decode_name, device=target_device, dtype=dtype)
                 _dst["model"] = bundle.model.eval()
                 _dst["tok"] = bundle.tokenizer
-                _dst["rope"] = QwenRotaryAdapter(_dst["model"])
+                from .qwen35 import is_qwen35_model
+
+                _dst["rope"] = None if is_qwen35_model(_dst["model"]) else QwenRotaryAdapter(_dst["model"])
             return _dst["model"], _dst["tok"], _dst["rope"]
 
         def get_mapper() -> Any:

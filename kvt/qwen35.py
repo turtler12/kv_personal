@@ -70,6 +70,15 @@ class LinearAttentionState:
 LayerState: TypeAlias = FullAttentionState | LinearAttentionState
 
 
+def is_qwen35_model(model: Any) -> bool:
+    """Whether ``model`` uses the Qwen3.5 hybrid text cache implemented here."""
+
+    return getattr(getattr(model, "config", None), "model_type", "") in {
+        "qwen3_5",
+        "qwen3_5_text",
+    }
+
+
 @dataclass(frozen=True, slots=True)
 class Qwen35Cache:
     """Immutable, typed snapshot of every layer in a Qwen3.5 DynamicCache."""
@@ -301,6 +310,7 @@ __all__ = [
     "Qwen35Cache",
     "forward_on_cache",
     "from_dynamic",
+    "is_qwen35_model",
     "length",
     "prefill",
     "to_dynamic",

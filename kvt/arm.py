@@ -57,8 +57,11 @@ class AttentionCapture:
 
 def _detached_legacy(cache: Any) -> tuple:
     from .glm5 import RowCache
+    from .qwen35 import Qwen35Cache
 
     if isinstance(cache, RowCache):  # GLM-5 pair: keep the indexer keys (kvt/glm5.py)
+        return cache.detach()
+    if isinstance(cache, Qwen35Cache):
         return cache.detach()
     return tuple((key.detach(), value.detach()) for key, value in to_legacy_cache(cache))
 
@@ -68,9 +71,15 @@ def run_native(model: Any, prompt_tokens: Any, *, capture_attention: bool = Fals
 
     torch = _torch()
     from .glm5 import is_glm5_model
+    from .qwen35 import is_qwen35_model
 
     if is_glm5_model(model) and not capture_attention:  # chunked prefill, RowCache (kvt/glm5.py)
         from .glm5 import prefill
+
+        logits, cache = prefill(model, prompt_tokens)
+        return BoundaryResult(logits=logits, cache=cache, attentions=None)
+    if is_qwen35_model(model) and not capture_attention:
+        from .qwen35 import prefill
 
         logits, cache = prefill(model, prompt_tokens)
         return BoundaryResult(logits=logits, cache=cache, attentions=None)
@@ -104,6 +113,29 @@ def bridge_cache(
     """Bridge a prefill-model (A) cache covering positions [0, L) into a decode-model (B)
     legacy cache on B's device. Split out of `run_bridged` so a context prefix can be
     prefilled + bridged ONCE and reused across every question that shares it."""
+
+    from .qwen35_map import Qwen35Map
+
+    if isinstance(artifact, Qwen35Map):
+        if bridge != "mapped":
+            raise ValueError("Qwen3.5 hybrid caches support only the structured mapped bridge")
+        from .qwen35 import Qwen35Cache, from_dynamic, to_dynamic
+        from .qwen35_map import map_state
+
+        if not isinstance(source_cache, Qwen35Cache):
+            raise TypeError("Qwen3.5 structured mapping requires a Qwen35Cache source")
+        target = to_dynamic(decode_model, None)
+        embedding = decode_model.get_input_embeddings().weight
+        placed = artifact.to(device=embedding.device)
+        map_state(
+            placed,
+            source_cache,
+            target,
+            device=embedding.device,
+            dtype=embedding.dtype,
+            compute_dtype=_torch().float32,
+        )
+        return from_dynamic(target)
 
     torch = _torch()
     source_device = model_device(prefill_model)
@@ -188,9 +220,14 @@ def native_prefix_cache(model: Any, prefix_tokens: Any) -> tuple:
 
     torch = _torch()
     from .glm5 import is_glm5_model
+    from .qwen35 import is_qwen35_model
 
     if is_glm5_model(model):  # chunked prefill, RowCache (kvt/glm5.py)
         from .glm5 import prefill
+
+        return prefill(model, prefix_tokens)[1]
+    if is_qwen35_model(model):
+        from .qwen35 import prefill
 
         return prefill(model, prefix_tokens)[1]
     with torch.inference_mode():
@@ -214,11 +251,26 @@ def bridged_prefix_cache(
 
     torch = _torch()
     from .glm5_map import Glm5Map
+    from .qwen35_map import Qwen35Map
 
     if isinstance(artifact, Glm5Map):  # GLM-5 pair: the whole compressed MLA + indexer cache (kvt/glm5_map.py)
         from .glm5_map import bridged_prefix_cache as glm5_bridged
 
         return glm5_bridged(prefill_model, decode_model, artifact, prefix_tokens)
+    if isinstance(artifact, Qwen35Map):
+        from .qwen35 import prefill
+
+        source_cache = prefill(prefill_model, prefix_tokens)[1]
+        return bridge_cache(
+            prefill_model,
+            decode_model,
+            artifact,
+            source_cache,
+            bridge=bridge,
+            source_rope=source_rope,
+            target_rope=target_rope,
+            key_renorm=key_renorm,
+        )
     with torch.inference_mode():
         # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
         # would otherwise materialize ~4.6 GB of full-vocab logits).
