@@ -204,9 +204,9 @@ The first generation and expanded reasoning results are now available:
 
 - **MATH-500, 50 items, M0:** stage 1 scores 0.360 and attention stage 2 scores 0.560 under the canonical `math_verify` scorer, versus 0.600 for both native 9B and native 27B. The receiver-policy refinement therefore recovers 20 points over the stage-1 mapper and closes 83% of the mapped-to-native accuracy deficit on this generation screen.
 - **QMSum, 100 items:** all four arms have finished generation without missing rows after switching mapped arms to batch 1. Native 9B, native 27B, stage 1 replay-2,048, and stage 2 replay-2,048 are awaiting frozen-key-fact judging.
-- **BAMBOO reasoning, 30 items, replay 2,048:** stage 1 scores 0.533 and attention stage 2 scores 0.600, a 6.7-point stage-2 gain. Native controls are not yet run for this overnight subset.
+- **BAMBOO reasoning, 30 items, replay 2,048:** stage 1 scores 0.533 and attention stage 2 scores 0.600, a 6.7-point stage-2 gain. Native 9B scores 0.633, leaving stage 2 within 3.3 points; native 27B is still running.
 
-The batch-1 LongBench stage-1 and stage-2 retries remain active on the longest 28k contexts. Matched native 9B and native 27B LongBench controls are also active at batch 1. The MATH stage-1 and native-27B arms are nearing completion, while the stage-2 and native-9B outputs have already been scored canonically.
+The batch-1 LongBench stage-1 and stage-2 retries remain active on the longest 28k contexts. Matched native 9B and native 27B LongBench controls are also active at batch 1. All four MATH arms are complete and canonically scored.
 
 All six otherwise-idle H100s were recycled into stronger reasoning evidence. Four mapped jobs are running on Deepseek: 100-item QuALITY-thinking screens for stage 1 and attention-only stage 2, plus 50-item all-state and recurrent-only correction-family ablations. Hannah and Nipun each run one matched 100-item native QuALITY control. Model loading and active GPU utilization were observed for all six jobs.
 
