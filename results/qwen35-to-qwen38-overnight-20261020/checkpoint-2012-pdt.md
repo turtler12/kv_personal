@@ -261,6 +261,8 @@ The two missing code-generation suites now use newly rebuilt canonical frozen sp
 
 All eight GPU generation arms are live and error-free. DevEval currently has 231 native-9B, 140 stage-1, 146 stage-2, and 167 native-27B rows. BigCodeBench currently has 169 native-9B, 63 stage-1, 143 stage-2, and 86 native-27B rows. The unequal counts reflect throughput differences, not differing item sets; every arm targets the same frozen 500-item order and uses the canonical retry budget.
 
+After the fourth reasoning wave freed Deepseek, four H100s were assigned to the complete 500-item MATH screen for native 9B, stage 1, attention stage 2, and native 27B. The other four H100s run items 250 through 499 of the same verified BigCodeBench split, one per arm, to accelerate the slower code screen. These tail shards use the exact result keys and frozen order of the primary Nipun jobs so the disjoint rows can be merged without changing the benchmark definition. All eight processes passed dataset loading and entered real model loading or generation.
+
 QMSum generation is complete for all four arms, but frozen key-fact judging remains externally blocked because the campaign hosts do not have an OpenRouter judge credential. The raw 100-row outputs are archived so judging can run without regenerating model responses once a credential is supplied.
 
 ## Evidence
