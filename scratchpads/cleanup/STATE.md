@@ -32,3 +32,6 @@ The goal (user, asleep): keep refactoring/cleaning all night, then do ≥10 meas
   - GUARDS and C4 come after.
 - Speedup round 1: run wf_21d47b1a-09d, script `scratchpads/cleanup/speedup_round.js`, started 14:10 alongside INTEGRATE. Its files are disjoint (stats/methods/train/maps/engine/gen/evals).
 - Round log: docs/SPEEDUPS.md. Round 2 starts when round 1 is done and kvt perf exists; measure with `kvt perf` on the H200.
+
+## Reporting (user)
+After EACH speedup round, report to the user: per change BEFORE (what the code did) / AFTER (what it does now) / measured speedup, plus the round's results table from docs/SPEEDUPS.md.
