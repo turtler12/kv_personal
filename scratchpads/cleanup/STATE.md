@@ -14,7 +14,7 @@ The goal (user, asleep): keep refactoring/cleaning all night, then do ≥10 meas
 - Step 4 (since 17:10): SPEEDUP ROUND 2
   - script: `/home/xqsun/kv_cache/scratchpads/cleanup/speedup_round.js`
   - args: `{"round": 2}`
-  - journal: newest dir under `/home/xqsun/.claude/projects/-home-xqsun/0b24e5e9-a55a-42ef-928b-16707113b208/subagents/workflows/`
+  - run: `wf_f7be6002-d58`
 - User (16:15 / 16:50): 3 HIGH-QUALITY speedup rounds minimum (round 1 running, then 2 and 3, each with 4 profiling scouts incl. the end-to-end ITERATION loop); keep adding rounds while scouts still find >=1.3x wins on any stage; the user must be able to iterate train-map + eval FAST. Then ONE final clean round, docs, push lily.
 - Next steps:
   - phase 3: `/home/xqsun/kv_cache/scratchpads/cleanup/phase3.js` (args: {c4: <critic4 text>})
