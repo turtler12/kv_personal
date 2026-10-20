@@ -272,10 +272,15 @@ All three generation hosts were inspected through live GPU utilization, process 
 | benchmark | arm | items | canonical passes | pass@1 |
 |---|---|---:|---:|---:|
 | BigCodeBench | native Qwen3.5-9B | 500 | 247 | **0.494** |
+| DevEval | native Qwen3.5-9B | 500 | 205 | **0.410** |
 
-The score uses the frozen 500-item, 94-library-group split and the verified `bcb-score-v1+env-966da43a1f1b` execution environment. The first pass contained 497 normal completions, two loops, and one out-of-budget row. The budget retry passed that row, producing 247 merged passes. Results, retry, generation log, scorer log, and SHA-256 manifest are archived under `raw/generation/bcb-native9/`.
+The BigCodeBench score uses the frozen 500-item, 94-library-group split and the verified `bcb-score-v1+env-966da43a1f1b` execution environment. The first pass contained 497 normal completions, two loops, and one out-of-budget row. The budget retry passed that row, producing 247 merged passes. Results, retry, generation log, scorer log, and SHA-256 manifest are archived under `raw/generation/bcb-native9/`.
 
-Generation was also accelerated rather than left on the original critical path. The stage-2 BigCodeBench primary and items-250-to-499 tail already covered all 500 unique IDs. Their 500-row merge passed the fail-closed settings and duplicate-consistency checks and contained 485 normal rows, ten loops, and five out-of-budget rows. The redundant primary and tail processes were replaced by one job that retries only those five rows. Two freed H100s were reassigned to items 250 through 499 of the stage-1 and attention-stage-2 MATH arms. The remaining DevEval, BigCodeBench, and MATH arms continue on the same frozen splits.
+The DevEval score uses the frozen 500-item, 77-repository split and the repository harness isolated in the verified DevEval environment. The first pass produced 201 passes. Retrying the 49 budget-limited rows added four passes, for 205 merged passes. Results, score records, generation logs, scorer logs, and a SHA-256 manifest are archived under `raw/generation/deveval-native9/`.
+
+Generation was also accelerated rather than left on the original critical path. The stage-2 BigCodeBench primary and items-250-to-499 tail already covered all 500 unique IDs. Their 500-row merge passed the fail-closed settings and duplicate-consistency checks and contained 485 normal rows, ten loops, and five out-of-budget rows. The redundant primary and tail processes were replaced by one job that retries only those five rows. Its first-pass canonical score is 104/500, or 0.208, before budget retries.
+
+Six additional H100s were provisioned on the Lily, Megha, and David hosts. The exact campaign environment, code, pinned checkpoints, mapper artifacts, and frozen MATH split were deployed and hash-checked. Megha and David now run four disjoint native MATH shards. Lily exposed a host-level CUDA initialization failure despite healthy `nvidia-smi`; GPU reset and fabric-manager repair did not clear CUDA error 802, so the otherwise idle host was rebooted for recovery. Two freed original H100s were reassigned to stage-1 upper-half MATH shards. The remaining DevEval, BigCodeBench, and MATH arms continue on the same frozen splits.
 
 ## Evidence
 

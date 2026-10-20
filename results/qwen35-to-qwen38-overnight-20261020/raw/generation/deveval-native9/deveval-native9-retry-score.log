@@ -1,0 +1,35 @@
+[deveval] check_source_code.py: 0 swapped files restored
+[deveval] score (41 completions): repos 1/30, items 3/41, pass 0, 3s
+[deveval] score (41 completions): repos 2/30, items 6/41, pass 1, 3s
+[deveval] score (41 completions): repos 3/30, items 9/41, pass 1, 3s
+[deveval] score (41 completions): repos 4/30, items 12/41, pass 2, 6s
+[deveval] score (41 completions): repos 5/30, items 14/41, pass 2, 6s
+[deveval] score (41 completions): repos 6/30, items 16/41, pass 2, 6s
+[deveval] score (41 completions): repos 7/30, items 18/41, pass 2, 6s
+[deveval] score (41 completions): repos 8/30, items 19/41, pass 2, 6s
+[deveval] score (41 completions): repos 9/30, items 20/41, pass 2, 6s
+[deveval] score (41 completions): repos 10/30, items 21/41, pass 2, 6s
+[deveval] score (41 completions): repos 11/30, items 22/41, pass 2, 6s
+[deveval] score (41 completions): repos 12/30, items 23/41, pass 2, 6s
+[deveval] score (41 completions): repos 13/30, items 24/41, pass 2, 6s
+[deveval] score (41 completions): repos 14/30, items 25/41, pass 2, 6s
+[deveval] score (41 completions): repos 15/30, items 26/41, pass 2, 6s
+[deveval] score (41 completions): repos 16/30, items 27/41, pass 2, 6s
+[deveval] score (41 completions): repos 17/30, items 28/41, pass 2, 6s
+[deveval] score (41 completions): repos 18/30, items 29/41, pass 2, 6s
+[deveval] score (41 completions): repos 19/30, items 30/41, pass 2, 6s
+[deveval] score (41 completions): repos 20/30, items 31/41, pass 2, 6s
+[deveval] score (41 completions): repos 21/30, items 32/41, pass 2, 6s
+[deveval] score (41 completions): repos 22/30, items 33/41, pass 2, 6s
+[deveval] score (41 completions): repos 23/30, items 34/41, pass 2, 61s
+[deveval] score (41 completions): repos 24/30, items 35/41, pass 2, 61s
+[deveval] score (41 completions): repos 25/30, items 36/41, pass 3, 61s
+[deveval] score (41 completions): repos 26/30, items 37/41, pass 3, 61s
+[deveval] score (41 completions): repos 27/30, items 38/41, pass 3, 61s
+[deveval] score (41 completions): repos 28/30, items 39/41, pass 3, 61s
+[deveval] score (41 completions): repos 29/30, items 40/41, pass 3, 61s
+[deveval] score (41 completions): repos 30/30, items 41/41, pass 4, 61s
+[deveval] score: re-running 1 TimeOut completions (1 repos, 8 at a time)
+[deveval] score retry: repos 1/1, items 1/1, pass 0, 60s
+[deveval] check_source_code.py: 0 swapped files restored
+[deveval] scored /home/ubuntu/qwen35_campaign/reason-code-20261020/deveval-native9/deveval/native/qwen35-9B/full-db710b4b87.jsonl: {'arm_key': 'native:qwen35-9B:full', 'rows': 49, 'pass': 4, 'kinds': {'looped': 2, 'out_of_budget': 6, 'ok': 41}, 'results': {None: 8, 'Error': 36, 'Pass': 4, 'TimeOut': 1}}
