@@ -28,6 +28,8 @@ def parser() -> argparse.ArgumentParser:
     value.add_argument("--output", type=Path)
     value.add_argument("--shard-index", type=int)
     value.add_argument("--num-shards", type=int)
+    value.add_argument("--subshard-index", type=int, default=0)
+    value.add_argument("--num-subshards", type=int, default=1)
     value.add_argument("--merge-dir", type=Path)
     value.add_argument("--policy-store", type=Path)
     value.add_argument("--train-documents", type=int, default=1280)
@@ -46,6 +48,17 @@ def shard_rows(total: int, shard_index: int, num_shards: int) -> tuple[int, ...]
     if num_shards < 1 or not 0 <= shard_index < num_shards:
         raise ValueError("shard index must be in [0, num_shards)")
     return tuple(index for index in range(total) if index % num_shards == shard_index)
+
+
+def subshard_rows(
+    rows: tuple[int, ...], subshard_index: int, num_subshards: int
+) -> tuple[int, ...]:
+    """Partition one canonical shard without changing its global configuration."""
+    if num_subshards < 1 or not 0 <= subshard_index < num_subshards:
+        raise ValueError("subshard index must be in [0, num_subshards)")
+    return tuple(
+        row for offset, row in enumerate(rows) if offset % num_subshards == subshard_index
+    )
 
 
 def _requests(args: argparse.Namespace) -> tuple[Any, list[dict[str, Any]], list[list[int]]]:
@@ -99,7 +112,8 @@ def generate(args: argparse.Namespace) -> int:
     from kvt.registry import load_model
 
     _tokenizer, requests, prompts = _requests(args)
-    owned = set(shard_rows(len(prompts), args.shard_index, args.num_shards))
+    canonical_rows = shard_rows(len(prompts), args.shard_index, args.num_shards)
+    owned = set(subshard_rows(canonical_rows, args.subshard_index, args.num_subshards))
     loaded = load_model(
         TARGET,
         device=args.device,
@@ -133,6 +147,8 @@ def generate(args: argparse.Namespace) -> int:
         "configuration_sha256": _configuration_digest(args, requests),
         "shard_index": args.shard_index,
         "num_shards": args.num_shards,
+        "subshard_index": args.subshard_index,
+        "num_subshards": args.num_subshards,
         "rows": rows,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
