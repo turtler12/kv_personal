@@ -14,10 +14,14 @@ NUS=${NUS:-"8 4 12 16"}
 RUNGS=$(for n in $NUS; do printf 'k%s,' $n; done); RUNGS=${RUNGS%,}
 log() { echo "[nu_sweep $(date -u +%H:%M:%S)] $*"; }
 
+# stage-1 out on /dev/shm: the moments file (31 GB) + its 20 GB save margin do not fit the 50 GB container disk;
+# keeping the moments lets more nu rungs be solved later (why_scale.py solve) without a new capture
+S1=${S1:-/dev/shm/nu_s1}
 if ! ls $NU/s1/base_*_k16.safetensors >/dev/null 2>&1; then
-  log "stage 1: rungs $RUNGS"
-  $PY tools/why_scale.py fit --from-run-config $RC --stride 16 --rungs $RUNGS --out $NU/s1 --keep-moments latest \
+  log "stage 1: rungs $RUNGS -> $S1"
+  $PY tools/why_scale.py fit --from-run-config $RC --stride 16 --rungs $RUNGS --out $S1 --keep-moments latest \
       > $NU/logs/s1.log 2>&1
+  cp $S1/base_*.safetensors $S1/base_*.json $S1/snapshot_*.json $NU/s1/ 2>/dev/null || cp $S1/base_*.safetensors $NU/s1/
 fi
 base() { ls $NU/s1/base_*_k$1.safetensors | head -1; }
 $PY tools/why_scale.py compare $(base 8) $NU/maps/canon_base_k8.safetensors 2>&1 | tee $NU/logs/s1_k8_vs_canon.txt
