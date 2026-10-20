@@ -1,0 +1,307 @@
+"""Typed cache bridge for Transformers 5 Qwen3.5 hybrid text models.
+
+Qwen3.5 alternates token-indexed full-attention caches with fixed-size Gated
+DeltaNet convolution and recurrent states.  Passing those states through the
+legacy ``tuple[(key, value), ...]`` representation silently drops every linear
+attention layer, so this module keeps the two layer shapes explicit.
+
+The conversion functions target ``transformers.DynamicCache(config=...)``.
+Linear states are cloned when rebuilding a DynamicCache because Transformers
+updates them in place; full-attention keys and values are shared because the
+dynamic attention layer grows them by assigning concatenated tensors.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Iterator, Literal, TypeAlias
+
+
+@dataclass(frozen=True, slots=True)
+class FullAttentionState:
+    """One Qwen3.5 ``full_attention`` layer."""
+
+    keys: Any | None
+    values: Any | None
+    is_initialized: bool
+    layer_type: Literal["full_attention"] = "full_attention"
+
+    def __post_init__(self) -> None:
+        if (self.keys is None) != (self.values is None):
+            raise ValueError("full-attention keys and values must both be present or both be None")
+        if self.is_initialized and self.keys is None:
+            raise ValueError("an initialized full-attention layer needs keys and values")
+
+    def detach(self) -> "FullAttentionState":
+        return FullAttentionState(
+            None if self.keys is None else self.keys.detach(),
+            None if self.values is None else self.values.detach(),
+            self.is_initialized,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class LinearAttentionState:
+    """State index 0 of one Qwen3.5 ``linear_attention`` layer."""
+
+    conv_state: Any | None
+    recurrent_state: Any | None
+    is_conv_state_initialized: bool
+    is_recurrent_state_initialized: bool
+    has_previous_state: bool
+    layer_type: Literal["linear_attention"] = "linear_attention"
+
+    def __post_init__(self) -> None:
+        if self.is_conv_state_initialized and self.conv_state is None:
+            raise ValueError("an initialized convolution state needs a tensor")
+        if self.is_recurrent_state_initialized and self.recurrent_state is None:
+            raise ValueError("an initialized recurrent state needs a tensor")
+
+    def detach(self) -> "LinearAttentionState":
+        return LinearAttentionState(
+            None if self.conv_state is None else self.conv_state.detach(),
+            None if self.recurrent_state is None else self.recurrent_state.detach(),
+            self.is_conv_state_initialized,
+            self.is_recurrent_state_initialized,
+            self.has_previous_state,
+        )
+
+
+LayerState: TypeAlias = FullAttentionState | LinearAttentionState
+
+
+@dataclass(frozen=True, slots=True)
+class Qwen35Cache:
+    """Immutable, typed snapshot of every layer in a Qwen3.5 DynamicCache."""
+
+    layers: tuple[LayerState, ...]
+    sequence_length: int
+
+    def __init__(self, layers: Any, sequence_length: int | None = None) -> None:
+        layer_tuple = tuple(layers)
+        inferred = _attention_length(layer_tuple)
+        if sequence_length is None:
+            sequence_length = inferred if inferred is not None else 0
+        sequence_length = int(sequence_length)
+        if sequence_length < 0:
+            raise ValueError(f"cache sequence length must be non-negative, got {sequence_length}")
+        if inferred is not None and inferred != sequence_length:
+            raise ValueError(
+                f"cache sequence length is {sequence_length}, but full-attention tensors have length {inferred}"
+            )
+        object.__setattr__(self, "layers", layer_tuple)
+        object.__setattr__(self, "sequence_length", sequence_length)
+
+    def __len__(self) -> int:
+        return len(self.layers)
+
+    def __iter__(self) -> Iterator[LayerState]:
+        return iter(self.layers)
+
+    def __getitem__(self, index: int) -> LayerState:
+        return self.layers[index]
+
+    @property
+    def length(self) -> int:
+        return self.sequence_length
+
+    def detach(self) -> "Qwen35Cache":
+        return Qwen35Cache((layer.detach() for layer in self.layers), self.sequence_length)
+
+
+def _attention_length(layers: tuple[LayerState, ...]) -> int | None:
+    lengths = {
+        int(layer.keys.shape[-2])
+        for layer in layers
+        if isinstance(layer, FullAttentionState) and layer.keys is not None
+    }
+    if len(lengths) > 1:
+        raise ValueError(f"full-attention layers disagree on cache length: {sorted(lengths)}")
+    return next(iter(lengths)) if lengths else None
+
+
+def _slot(values: Any, index: int, default: Any = None) -> Any:
+    if values is None:
+        return default
+    try:
+        return values[index]
+    except (KeyError, IndexError, TypeError):
+        return default
+
+
+def _set_slot(values: Any, index: int, value: Any) -> None:
+    try:
+        values[index] = value
+    except (KeyError, IndexError, TypeError) as exc:  # pragma: no cover - defensive API guard
+        raise TypeError(f"unsupported Transformers cache state container: {type(values).__name__}") from exc
+
+
+def _is_linear_layer(layer: Any) -> bool:
+    return hasattr(layer, "conv_states") and hasattr(layer, "recurrent_states")
+
+
+def from_dynamic(dyn: Any) -> Qwen35Cache:
+    """Snapshot a Transformers 5 Qwen3.5 ``DynamicCache`` without dropping linear state."""
+
+    native_layers = tuple(getattr(dyn, "layers", ()))
+    states: list[LayerState] = []
+    for layer in native_layers:
+        if _is_linear_layer(layer):
+            states.append(
+                LinearAttentionState(
+                    conv_state=_slot(layer.conv_states, 0),
+                    recurrent_state=_slot(layer.recurrent_states, 0),
+                    is_conv_state_initialized=bool(_slot(layer.is_conv_states_initialized, 0, False)),
+                    is_recurrent_state_initialized=bool(
+                        _slot(layer.is_recurrent_states_initialized, 0, False)
+                    ),
+                    has_previous_state=bool(_slot(layer.has_previous_state, 0, False)),
+                )
+            )
+        else:
+            states.append(
+                FullAttentionState(
+                    keys=getattr(layer, "keys", None),
+                    values=getattr(layer, "values", None),
+                    is_initialized=bool(getattr(layer, "is_initialized", False)),
+                )
+            )
+
+    native_length = int(dyn.get_seq_length()) if hasattr(dyn, "get_seq_length") else None
+    return Qwen35Cache(states, native_length)
+
+
+def _config_for(model_or_config: Any) -> Any:
+    return getattr(model_or_config, "config", model_or_config)
+
+
+def to_dynamic(model_or_config: Any, cache: Qwen35Cache | None) -> Any:
+    """Build a native ``DynamicCache(config=...)`` from ``cache``.
+
+    The cache's linear tensors are cloned because Qwen3.5 updates both the
+    convolution history and recurrent matrix in place during continuation.
+    This keeps the typed parent cache reusable and immutable.
+    """
+
+    from transformers import DynamicCache
+
+    dyn = DynamicCache(config=_config_for(model_or_config))
+    if cache is None:
+        return dyn
+    if len(dyn.layers) != len(cache):
+        raise ValueError(f"cache has {len(cache)} layers, model DynamicCache has {len(dyn.layers)}")
+
+    for index, (native, state) in enumerate(zip(dyn.layers, cache.layers, strict=True)):
+        native_is_linear = _is_linear_layer(native)
+        if isinstance(state, LinearAttentionState):
+            if not native_is_linear:
+                raise ValueError(f"cache layer {index} is linear_attention, but the model layer is full_attention")
+            conv = None if state.conv_state is None else state.conv_state.clone()
+            recurrent = None if state.recurrent_state is None else state.recurrent_state.clone()
+            _set_slot(native.conv_states, 0, conv)
+            _set_slot(native.recurrent_states, 0, recurrent)
+            _set_slot(native.is_conv_states_initialized, 0, state.is_conv_state_initialized)
+            _set_slot(native.is_recurrent_states_initialized, 0, state.is_recurrent_state_initialized)
+            _set_slot(native.has_previous_state, 0, state.has_previous_state)
+            if hasattr(native, "conv_kernel_size"):
+                _set_slot(native.conv_kernel_size, 0, None if conv is None else int(conv.shape[-1]))
+            tensor = conv if conv is not None else recurrent
+            if tensor is not None:
+                native.device, native.dtype = tensor.device, tensor.dtype
+        else:
+            if native_is_linear:
+                raise ValueError(f"cache layer {index} is full_attention, but the model layer is linear_attention")
+            if state.keys is not None:
+                native.lazy_initialization(state.keys, state.values)
+                native.keys, native.values = state.keys, state.values
+            native.is_initialized = state.is_initialized
+    return dyn
+
+
+def length(cache: Qwen35Cache | None) -> int:
+    """Return the token length of ``cache`` (zero for ``None``)."""
+
+    return 0 if cache is None else cache.length
+
+
+def input_device(model: Any) -> Any:
+    return model.get_input_embeddings().weight.device
+
+
+def prefill(
+    model: Any,
+    ids: Any,
+    cache: Qwen35Cache | None = None,
+    *,
+    chunk: int | None = None,
+) -> tuple[Any, Qwen35Cache]:
+    """Run one non-empty token sequence on an optional typed prefix cache.
+
+    Returns detached last-position logits ``[1, vocab]`` and the extended typed
+    cache.  ``chunk`` can bound the number of query tokens per model call.
+    """
+
+    import torch
+
+    device = input_device(model)
+    ids_t = torch.as_tensor(ids, dtype=torch.long).reshape(1, -1).to(device)
+    if ids_t.shape[1] == 0:
+        raise ValueError("prefill needs at least one token")
+    if chunk is None:
+        chunk = int(ids_t.shape[1])
+    chunk = int(chunk)
+    if chunk < 1:
+        raise ValueError(f"chunk must be positive, got {chunk}")
+
+    start = length(cache)
+    dyn = to_dynamic(model, cache)
+    out = None
+    with torch.inference_mode():
+        for offset in range(0, ids_t.shape[1], chunk):
+            piece = ids_t[:, offset : offset + chunk]
+            positions = torch.arange(
+                start + offset,
+                start + offset + piece.shape[1],
+                device=device,
+            ).unsqueeze(0)
+            out = model(
+                input_ids=piece,
+                past_key_values=dyn,
+                position_ids=positions,
+                use_cache=True,
+                logits_to_keep=1,
+            )
+            dyn = out.past_key_values
+
+    if out is None or dyn is None:  # pragma: no cover - loop/model contract guard
+        raise RuntimeError("Qwen3.5 model did not return a cache")
+    return out.logits[:, -1, :].detach(), from_dynamic(dyn)
+
+
+@dataclass(frozen=True, slots=True)
+class ForwardOutput:
+    """The output fields used by kvt decode helpers."""
+
+    logits: Any
+    past_key_values: Qwen35Cache
+
+
+def forward_on_cache(model: Any, tail: Any, cache: Qwen35Cache) -> ForwardOutput:
+    """Run ``tail`` on ``cache`` and return one-position logits plus the extended cache."""
+
+    logits, extended = prefill(model, tail, cache)
+    return ForwardOutput(logits=logits.unsqueeze(1), past_key_values=extended)
+
+
+__all__ = [
+    "ForwardOutput",
+    "FullAttentionState",
+    "LayerState",
+    "LinearAttentionState",
+    "Qwen35Cache",
+    "forward_on_cache",
+    "from_dynamic",
+    "length",
+    "prefill",
+    "to_dynamic",
+]
