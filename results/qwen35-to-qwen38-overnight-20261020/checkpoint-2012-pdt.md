@@ -125,19 +125,21 @@ The first full long-context ablation has completed on all 84 BAMBOO PaperQA 16k 
 | native 9B | 0.8571 | n/a |
 | attention-only mapper, M0 | 0.7262 | 0.7547 |
 | attention-only mapper, native replay 1024 | 0.7381 | 0.7736 |
-| attention-only mapper, native replay 2048 | **0.8095** | **0.8868** |
+| attention-only mapper, native replay 2048 | 0.8095 | 0.8868 |
+| attention-only mapper, native replay 4096 | **0.8333** | **0.9245** |
 | native 27B | 0.8810 | 1.0000 |
 
-A 2,048-token receiver replay recovers 8.3 accuracy points over pure mapping and retains 88.7% of the receiver's native-over-chance margin. The 4,096-token replay control is running on a freed H100.
+A 2,048-token receiver replay recovers 8.3 accuracy points over pure mapping, while 4,096 replay recovers 10.7 points and retains 92.5% of the receiver's native-over-chance margin. Timing has only been measured for 2,048 replay, so that remains the promoted latency-aware arm until the larger replay is timed.
 
 Additional full canonical results now available:
 
-| benchmark | n | native 9B | mapped M0 | mapped replay 1024 | native 27B |
-|---|---:|---:|---:|---:|---:|
-| QuALITY | 500 | 0.824 | 0.496 | **0.658** | 0.864 |
-| LongHealth test | 200 | 0.855 | 0.450 | pending | 0.855 |
+| benchmark | n | native 9B | mapped M0 | replay 1024 | replay 2048 | replay 4096 | native 27B |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| QuALITY | 500 | 0.824 | 0.496 | 0.658 | **0.720** | pending | 0.864 |
+| ContractNLI | 500 | 0.690 | 0.452 | pending | pending | pending | 0.750 |
+| LongHealth test | 200 | 0.855 | 0.450 | pending | **0.560** | pending | 0.855 |
 
-The full QuALITY screen confirms the replay effect with much narrower uncertainty: 1,024-token replay raises accuracy by 16.2 points over M0 and retains 66.4% of the receiver's native-over-chance margin. LongHealth M0 remains weak, so its 2,048-token replay result is a key pending acceptance check.
+The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay raises accuracy by 22.4 points over M0 and retains 76.5% of the receiver's native-over-chance margin. LongHealth also improves by 11 points with 2,048 replay, but reaches only 55.0% retention. ContractNLI M0 remains weak at 0.452, making its replay results the key pending acceptance checks.
 
 ## Evidence
 
