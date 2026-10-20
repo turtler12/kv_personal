@@ -7,7 +7,7 @@ Checkpoint: 2026-10-19 20:12 PDT
 - Six real-weight stage-1 structured hybrid-state maps trained on H100s.
 - Real-weight mapped continuation smoke passed for all six artifacts.
 - Deterministic held-out diagnostics completed on 8 generic-mix prompts and 4 generic-selfstudy prompts at native tails 1, 256, and 1024.
-- Four 100-example canonical M0 screens completed for `a001` and `nu2`.
+- Eight 100-example canonical screens completed across M0 and receiver-native-window arms.
 
 ## Stage-1 diagnostics
 
@@ -28,16 +28,28 @@ No mapped prompt met the collapse criterion. The 1,024-token receiver-native tai
 |---|---|---:|---:|---:|---:|---:|
 | `a001` | QuALITY letters | 0.83 | 0.42 | 0.83 | 0.25 | 0.2931 |
 | `nu2` | QuALITY letters | 0.83 | 0.41 | 0.83 | 0.25 | 0.2759 |
+| `nu8` | QuALITY letters | 0.83 | 0.40 | 0.83 | 0.25 | 0.2586 |
+| `nu2`, native window 1024 | QuALITY letters | 0.83 | **0.62** | 0.83 | 0.25 | **0.6379** |
 | `a001` | ContractNLI letters | 0.76 | 0.33 | 0.77 | 0.3333 | -0.0076 |
 | `nu2` | ContractNLI letters | 0.76 | 0.42 | 0.77 | 0.3333 | 0.1985 |
+| `nu8` | ContractNLI letters | 0.76 | 0.30 | 0.77 | 0.3333 | -0.0763 |
+| `nu2`, native window 1024 | ContractNLI letters | 0.76 | **0.59** | 0.77 | 0.3333 | **0.5878** |
 
-These are preliminary screens, not final claims. The mapped arm remains substantially below both native models.
+These are preliminary screens, not final claims. Pure M0 mapping remains substantially below both native models. Replaying the final 1,024 receiver tokens is the first arm to recover a majority of the native-over-chance gap on both benchmarks.
+
+## Split-GPU TTFT
+
+The protocol used two H100 80GB GPUs, three warmups, 30 repetitions, and two QuALITY contexts with a median length of 7,157.5 tokens.
+
+| arm | median TTFT | native 27B TTFT | speedup | saved |
+|---|---:|---:|---:|---:|
+| `a001` M0 context handoff | 350.5 ms | 756.0 ms | **2.16x** | 405.5 ms |
+| `nu2` with native window 1024 | 446.8 ms | 760.1 ms | **1.70x** | 313.3 ms |
+
+The native window improves accuracy but spends about 151 ms replaying the final 1,024 tokens. Mapper plus device transfer was about 26.2 ms for `a001` and 17.8 ms for `nu2`.
 
 ## Running
 
-- `nu8` M0 QuALITY and ContractNLI, 100 examples each.
-- `nu2` with a 1,024-token receiver-native window on QuALITY and ContractNLI, 100 examples each.
-- Split-GPU TTFT timing for `a001` M0 and `nu2` with a 1,024-token native window.
 - Stage-2 rank and learning-rate ablations are blocked on the legacy batched policy generator assuming tuple K/V caches. A typed-cache policy-generation fix is in progress.
 
 ## Evidence
