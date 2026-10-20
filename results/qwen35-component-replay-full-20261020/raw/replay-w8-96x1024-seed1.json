@@ -1,0 +1,221 @@
+{
+  "layers": [
+    {
+      "chosen_alpha": {
+        "beta": 0.0001,
+        "g": 1e-06,
+        "k": 1e-06,
+        "q": 1e-06,
+        "v": 1e-06
+      },
+      "components": {
+        "beta": {
+          "cosine": 0.9922172110215388,
+          "nrmse": 0.12452113626303656,
+          "reference_energy": 406907.47750712186,
+          "squared_error": 6309.309335377827
+        },
+        "g": {
+          "cosine": 0.9933179839996874,
+          "nrmse": 0.11540980291342195,
+          "reference_energy": 1021443.4421954796,
+          "squared_error": 13605.03687729775
+        },
+        "k": {
+          "cosine": 0.9163061521663781,
+          "nrmse": 0.4004835603087176,
+          "reference_energy": 16382117.031347146,
+          "squared_error": 2627479.9489106433
+        },
+        "q": {
+          "cosine": 0.9417156361951645,
+          "nrmse": 0.33641046913262634,
+          "reference_energy": 6421025.699260574,
+          "squared_error": 726680.3444644124
+        },
+        "v": {
+          "cosine": 0.9833352242144506,
+          "nrmse": 0.18180369349766623,
+          "reference_energy": 334592195.62938875,
+          "squared_error": 11059136.30695187
+        }
+      },
+      "replayed_output": {
+        "cosine": 0.9590640224625641,
+        "nrmse": 0.47806980174432206,
+        "reference_energy": 3759552.0430974145,
+        "squared_error": 859248.3839983698
+      },
+      "replayed_state": {
+        "cosine": 0.6551177378577735,
+        "nrmse": 0.7737046435752885,
+        "reference_energy": 2156697.1703892057,
+        "squared_error": 1291039.634910774
+      },
+      "source_layers": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28
+      ],
+      "target_layer": 0
+    },
+    {
+      "chosen_alpha": {
+        "beta": 0.0001,
+        "g": 0.0001,
+        "k": 1e-06,
+        "q": 1e-06,
+        "v": 1e-06
+      },
+      "components": {
+        "beta": {
+          "cosine": 0.9900048058980213,
+          "nrmse": 0.14115874523979116,
+          "reference_energy": 162141.63796419807,
+          "squared_error": 3230.8004484658427
+        },
+        "g": {
+          "cosine": 0.9577075629766739,
+          "nrmse": 0.28851336994692717,
+          "reference_energy": 21277.118322760536,
+          "squared_error": 1771.1065767879475
+        },
+        "k": {
+          "cosine": 0.7568701182012755,
+          "nrmse": 0.6535655815593179,
+          "reference_energy": 1244119.0378824517,
+          "squared_error": 531422.9207220887
+        },
+        "q": {
+          "cosine": 0.7788094524656071,
+          "nrmse": 0.6272670417346927,
+          "reference_energy": 735302.8580739883,
+          "squared_error": 289315.1608417966
+        },
+        "v": {
+          "cosine": 0.6459329227911546,
+          "nrmse": 0.7633942091110008,
+          "reference_energy": 106015.8915348722,
+          "squared_error": 61782.9572826419
+        }
+      },
+      "replayed_output": {
+        "cosine": 0.8048834502501864,
+        "nrmse": 0.6195831888607206,
+        "reference_energy": 54.92295043267689,
+        "squared_error": 21.084004991216368
+      },
+      "replayed_state": {
+        "cosine": 0.5202951649432352,
+        "nrmse": 0.8550594049955101,
+        "reference_energy": 574.4441040807138,
+        "squared_error": 419.99135670530495
+      },
+      "source_layers": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28
+      ],
+      "target_layer": 32
+    },
+    {
+      "chosen_alpha": {
+        "beta": 0.01,
+        "g": 0.0001,
+        "k": 0.0001,
+        "q": 1e-06,
+        "v": 0.0001
+      },
+      "components": {
+        "beta": {
+          "cosine": 0.991828952075265,
+          "nrmse": 0.12759080066782888,
+          "reference_energy": 269631.41553808074,
+          "squared_error": 4389.441013600198
+        },
+        "g": {
+          "cosine": 0.9847422705002314,
+          "nrmse": 0.1741206995594187,
+          "reference_energy": 555635.4485248809,
+          "squared_error": 16845.76553818403
+        },
+        "k": {
+          "cosine": 0.8672670993416306,
+          "nrmse": 0.49784954435231027,
+          "reference_energy": 3852440.0761914314,
+          "squared_error": 954843.3329817061
+        },
+        "q": {
+          "cosine": 0.9452974527727528,
+          "nrmse": 0.32627439782253825,
+          "reference_energy": 17393701.171295762,
+          "squared_error": 1851646.156835024
+        },
+        "v": {
+          "cosine": 0.8355744323450145,
+          "nrmse": 0.5493772720559372,
+          "reference_energy": 1838932.6740137495,
+          "squared_error": 555018.1767693365
+        }
+      },
+      "replayed_output": {
+        "cosine": 0.8539675574609583,
+        "nrmse": 0.5205637239281029,
+        "reference_energy": 3511.281330683427,
+        "squared_error": 951.5101566847509
+      },
+      "replayed_state": {
+        "cosine": 0.540789117864989,
+        "nrmse": 0.851662155377316,
+        "reference_energy": 11981.266167744909,
+        "squared_error": 8690.352941743797
+      },
+      "source_layers": [
+        2,
+        6,
+        10,
+        14,
+        18,
+        22,
+        26,
+        30
+      ],
+      "target_layer": 62
+    }
+  ],
+  "models": {
+    "source": "qwen35-9B",
+    "target": "qwen38-27B"
+  },
+  "schema": "qwen35-deltanet-component-replay-v1",
+  "settings": {
+    "band_width": 8,
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "include_output_gate": false,
+    "metric_chunk": 32768,
+    "mlp": false,
+    "mlp_batch": 8192,
+    "mlp_hidden": 128,
+    "mlp_steps": 300,
+    "offline": false,
+    "output": "/workspace/qwen_component/results/replay-w8-96x1024-seed1.json",
+    "scan_limit": 10000,
+    "seed": 1,
+    "selection_documents": 16,
+    "sequence_length": 1024,
+    "test_documents": 16,
+    "train_documents": 64
+  },
+  "token_ids_sha256": "7eee718c7363817dd8c7fe98aaa98ffadda1e3861f7927e0ae256e72b85618a1"
+}

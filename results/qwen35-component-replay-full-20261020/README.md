@@ -76,3 +76,15 @@ Three document-identical `32 train / 8 selection / 8 test` diagnostics compared 
 | 12 | **0.8294** | **0.5433** | `70cb99aab05bf3a3790b196949366a1c27966d03bb08cb1e4e5f6c930840a840` |
 
 Width 8 improves both aggregate replay metrics over width 4. Width 12 is numerically identical to width 8 because Qwen3.5 contributes only eight eligible linear-attention source layers, so the requested band clips at eight. The promoted structural width is therefore 8. This is a real-weight mapper diagnostic, not a downstream benchmark, and it still does not establish that mapped generation beats native Qwen3.5.
+
+## Scale and horizon checks
+
+Three follow-up width-8 runs tested more calibration documents and longer recurrence horizons.
+
+| run | mean state NRMSE | mean output NRMSE | result SHA-256 |
+|---|---:|---:|---|
+| 64/16/16 docs, 1,024 tokens, seed 1 | **0.8268** | **0.5394** | `7f300a1a4b0ca634a0af52610c0068f8452e7b13233c8a659cea299e0a496e20` |
+| 32/8/8 docs, 2,048 tokens | 0.8340 | 0.5568 | `dc7e3b276090254569ae8cf96c86cf4140fb72986d3eb14bc4bc1cad2628e16e` |
+| 32/8/8 docs, 4,096 tokens | 0.8479 | 0.5835 | `a80ff83878c3fa862b460ec6909e62a6eb902a5f7c815f75ce885a0751054375` |
+
+Doubling the calibration documents produces only a small improvement over the 32-document width-8 result. Increasing the replay horizon progressively worsens both state and output error, which directly confirms recurrence-error accumulation. The component variables are individually mappable, but independent affine fitting is not sufficient for long-horizon cache transfer. The full training comparison must therefore retain the Lily KL control and test a recurrence-aware state-loss arm rather than promoting the pure component replay as a serving artifact.
