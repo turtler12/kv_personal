@@ -9,6 +9,18 @@ Checkpoint: 2026-10-19 20:12 PDT
 - Deterministic held-out diagnostics completed on 8 generic-mix prompts and 4 generic-selfstudy prompts at native tails 1, 256, and 1024.
 - Twenty-five 100-example canonical screens completed across M0, receiver-native-window, and short-context arms.
 
+## Preliminary conclusion
+
+The typed hybrid-state transfer works end to end and defines a measurable quality/latency frontier, but the current mapper does **not** pass the campaign's strict final-success gate. Pure M0 preserves the largest TTFT advantage but loses too much quality. Replaying 1,024 receiver tokens materially repairs quality while retaining the pre-registered 1.5x timing target, but it remains below native 9B on the long-context aggregate. Replaying 2,048 or 4,096 tokens repairs more quality, at the cost of falling below the 1.5x speed target.
+
+| five completed long-context benchmarks, unweighted mean | A: native 9B | M0 | M1024 | B: native 27B |
+|---|---:|---:|---:|---:|
+| accuracy | 0.746 | 0.478 | 0.599 | 0.781 |
+
+The five-benchmark mean covers QuALITY, ContractNLI, LongHealth, LongBench v2, and BAMBOO PaperQA. It is a transparent descriptive mean, not the pre-registered paired aggregate. M1024 recovers 12.0 points over M0 and retains a measured 1.53x TTFT speedup, but remains 14.8 points below native 9B and 18.3 points below native 27B. The strongest practical accuracy arm observed so far is replay 2,048; it reaches 0.720 QuALITY, 0.706 ContractNLI, 0.560 LongHealth, 0.454 LongBench, and 0.810 BAMBOO, but its measured TTFT speedup is only 1.27x.
+
+The preliminary recommendation is therefore to continue with the attention-only stage-2 artifact and receiver replay, not to deploy pure M0. The next technical priority is better recurrent-state transfer so that less native replay is required. Code generation remains a major failure mode: BigCodeBench is 0.004 for stage 1 and 0.212 for attention stage 2, versus 0.494 for native 9B and 0.614 for native 27B.
+
 ## Stage-1 diagnostics
 
 | map | generic-mix M0 KL | selfstudy M0 KL | attention NRMSE, mix | conv NRMSE, mix | recurrent NRMSE, mix |
@@ -297,6 +309,8 @@ Six additional H100s were provisioned on the Lily, Megha, and David hosts. The e
 All five usable GPU hosts were inspected through their detached processes, JSONL outputs, logs, and live GPU utilization. No traceback, CUDA OOM, runtime error, or assertion failure was found. Exact unique-ID coverage from first-pass files was 450/500 for native 9B, 374/500 for native 27B, 318/500 for stage 1, 410/500 for attention stage 2, and 75/500 for the optional all-state stage-2 ablation. No arm was merged prematurely. Overlapping shards remain live until one fail-closed 500-ID union is available.
 
 The slowest core gap is stage 1's middle quarter. Nipun's remaining idle H100 was assigned to a new stage-1 items-150-to-249 shard. The optional all-state MATH ablation runs as disjoint lower and upper halves on David and Nipun. Together with the existing Deepseek, Hannah, Megha, and David shards, all 20 usable H100s are now doing campaign work. Lily's two GPUs remain excluded by the host-level CUDA error 802.
+
+At the 18-hour checkpoint, the optional all-state MATH ablation was deferred to protect the 24-hour preliminary deadline. Its partial outputs were preserved. Those two H100s were reassigned to the final native-9B and native-27B 50-item blocks, while the stage-1, attention-stage-2, and existing native shards continue. The primary A/M0/M1024/B quality and TTFT evidence is already complete; the full MATH screen is the remaining report enhancement rather than a blocker for the preliminary conclusion.
 
 ## Evidence
 
