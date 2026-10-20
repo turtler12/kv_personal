@@ -1,0 +1,23 @@
+06:24:13 1792477453.52 [gen] 8B: 64 prompts (limit 32), continuation 1024, chat family qwen3, store /root/kvt_old_data/policy_gen_scratch
+06:24:13 1792477453.52   thinking=True: 32 rows cap 1019 {'temperature': 0.6, 'top_p': 0.95, 'top_k': 20} -> 8B-c1019-stop-n32-bec3567f2036268c.json (missing)
+06:24:13 1792477453.52   thinking=False: 32 rows cap 1015 {'temperature': 0.7, 'top_p': 0.8, 'top_k': 20} -> 8B-c1015-stop-n32-8156aed4700ab72a.json (missing)
+06:24:16 1792477456.96 Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.52it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.54it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.68it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.90it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.44it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.04it/s]
+06:24:16 1792477456.99 [perf] load_model 2.93s 8B peak_alloc=15.3GiB
+06:24:17 1792477457.03 [kvt] distill policy continuations: sampling 32 x up to 1019 tokens (stop [151643, 151645]) from 8B (64 slots)
+06:24:41 1792477481.53 [kvt] distill policy continuations: 0/32 loop (kept: on-policy)
+06:24:41 1792477481.55 [perf] policy_continuations 24.52s n=32 peak_alloc=27.8GiB
+06:24:41 1792477481.56 [kvt] distill policy continuations: sampling 32 x up to 1015 tokens (stop [151643, 151645]) from 8B (8 slots)
+06:25:06 1792477506.25 [reason] distill-policy step 1024: 8/8 rows live, 17 started, 22.2 ms/step, cache 8576
+06:25:31 1792477531.77 [reason] distill-policy step 2048: 8/8 rows live, 27 started, 22.2 ms/step, cache 8576
+06:25:55 1792477555.96 [reason] distill-policy step 3072: 2/8 rows live, 32 started, 22.2 ms/step, cache 8576
+06:26:03 1792477563.82 [kvt] distill policy continuations: 0/32 loop (kept: on-policy)
+06:26:03 1792477563.83 [perf] policy_continuations 82.28s n=32 peak_alloc=27.8GiB
+06:26:03 1792477563.85 [kvt] distill policy continuations from /root/kvt_old_data/policy_gen_scratch/8B-c1019-stop-n32-bec3567f2036268c.json
+06:26:03 1792477563.85 [perf] policy_continuations 0.00s n=32 peak_alloc=27.8GiB
+06:26:03 1792477563.86 [kvt] distill policy continuations from /root/kvt_old_data/policy_gen_scratch/8B-c1015-stop-n32-8156aed4700ab72a.json
+06:26:03 1792477563.86 [perf] policy_continuations 0.02s n=32 peak_alloc=27.8GiB
+06:26:03 1792477563.87 [gen] fit lookup (model=None): 64 turns from the store, no generation; wall 110s, peak 27.8 GiB
+06:26:03 1792477563.90   8B-c1019-stop-n32-bec3567f2036268c.json: thinking=True rows 32 cap 1019 cap-hit 93.8% p50 1019 p90 1019 loops 0
+06:26:03 1792477563.90   8B-c1015-stop-n32-8156aed4700ab72a.json: thinking=False rows 32 cap 1015 cap-hit 31.2% p50 796 p90 1015 loops 0
+06:26:03 1792477563.90 [gen] wrote /root/kvt_old_data/policy_gen_scratch/gen-8B-limit32.json
+EXIT 0

@@ -1,0 +1,27 @@
+06:27:43 1792477663.51 Using the latest cached version of the dataset since tasksource/QuALITY couldn't be found on the Hugging Face Hub (offline mode is enabled).
+06:27:43 1792477663.51 Found the latest cached dataset configuration 'default' at /root/kvt_old_data/hf/datasets/tasksource___qu_ality/default/0.0.0/4892b065e6a40f44fa61bc406df4c35fe91e9290 (last modified on Tue Oct 20 06:13:17 2026).
+06:27:49 1792477669.06 Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.52it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.54it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.69it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.90it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.45it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.04it/s]
+06:27:49 1792477669.09 [perf] load_model 4.33s 8B peak_alloc=15.3GiB
+06:27:49 1792477669.70 [perf] native_item 0.61s id=tasksource/QuALITY:validation:533:63855_OUVVRF81_3:0f1fa01a21150ab467970995a229c412ef0717d82d799dff952ebf3a6008d397 correct=True peak_alloc=17.4GiB
+06:27:49 1792477669.76 [perf] native_item 0.06s id=tasksource/QuALITY:validation:329:63855_F9FDT8EG_1:867731502e717672b0f792853e739760922a0c597b09f8032221ebbf5289871b correct=True peak_alloc=17.4GiB
+06:27:49 1792477669.81 [perf] native_item 0.06s id=tasksource/QuALITY:validation:337:63855_F9FDT8EG_9:a00149a37d4d0d44474718a9eb5571fe12d57046bcccaefaaa286bc7458275a0 correct=True peak_alloc=17.4GiB
+06:27:49 1792477669.86 [perf] native_item 0.05s id=tasksource/QuALITY:validation:330:63855_F9FDT8EG_2:cdfe29f28ddb329d65cb2254f15f4e52cc7169d3898b2cc4a3c8933243db365f correct=True peak_alloc=17.4GiB
+06:27:49 1792477669.91 [perf] native_item 0.05s id=tasksource/QuALITY:validation:333:63855_F9FDT8EG_5:a79e309c08bc8e69250991d84ba8f365a08ff3a5bd0c9d35d24b39c123490bff correct=True peak_alloc=17.4GiB
+06:27:49 1792477669.96 [perf] native_item 0.05s id=tasksource/QuALITY:validation:336:63855_F9FDT8EG_8:dbbc5b1ae334aa2cb43346081481309cec855477116bc1e9f07ccd2d6babbb1a correct=False peak_alloc=17.4GiB
+06:27:50 1792477670.02 [perf] native_item 0.06s id=tasksource/QuALITY:validation:538:63855_OUVVRF81_8:2c154d130787d96dba5f088353cc7330ee3f3880bed81ab997169cdd4dddb656 correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.07 [perf] native_item 0.05s id=tasksource/QuALITY:validation:536:63855_OUVVRF81_6:e2f69bff7971c498f9df70ac3cac26ac3d8be044d79d56a041fdb3d6a494e557 correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.12 [perf] native_item 0.05s id=tasksource/QuALITY:validation:532:63855_OUVVRF81_2:24b38dbe2990a941f90954b0d7b5e0ab90bb1aefa00c3cf9726eef6ce30413eb correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.17 [perf] native_item 0.05s id=tasksource/QuALITY:validation:335:63855_F9FDT8EG_7:69928282853c2d1b1ce72e5cf929acee6283202111c1be45d6c29527a6c77c87 correct=False peak_alloc=17.4GiB
+06:27:50 1792477670.47 [perf] native_item 0.30s id=tasksource/QuALITY:validation:859:51395_2PILALCT_2:e25ebf30452614ef077f06798da436feb9708a011e6052378a705d682d34800c correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.52 [perf] native_item 0.05s id=tasksource/QuALITY:validation:1129:51395_9PYVRG7M_4:c6b5f8684cf5cfba487c892da917bdc5e539082f92c9e906746433537cbd2262 correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.57 [perf] native_item 0.05s id=tasksource/QuALITY:validation:862:51395_2PILALCT_5:e3056eccf4df78c6f5147256324ac78b537897d8258c133f9938d7e7b2886c97 correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.62 [perf] native_item 0.06s id=tasksource/QuALITY:validation:1126:51395_9PYVRG7M_1:596456d42ee53f0e73f7a5791fb208ed8def971d033e316bcd552f702bb1ac3b correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.67 [perf] native_item 0.05s id=tasksource/QuALITY:validation:858:51395_2PILALCT_1:235851da7757ea6e0d0a5dfcc3ba2240a78bfabda6d51bd83d9f34e776049ef7 correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.71 [perf] native_item 0.05s id=tasksource/QuALITY:validation:861:51395_2PILALCT_4:3452c3f312f2deb52ab63f13c7b9cddfac80622f48e4d6546be22834ae1d769c correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.76 [perf] native_item 0.05s id=tasksource/QuALITY:validation:1130:51395_9PYVRG7M_5:370889e2474dba6b414963207cb90f2643be78d98ad1848c6d509534ef8ebb69 correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.81 [perf] native_item 0.05s id=tasksource/QuALITY:validation:1131:51395_9PYVRG7M_6:fb635d4ab89d020a3b265398b0e1ca2e24403559805359c2d639d4feaa5984e0 correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.86 [perf] native_item 0.05s id=tasksource/QuALITY:validation:1127:51395_9PYVRG7M_2:4aa00bb761dc8ba45506d7f6f660b42230ac56c6352ef0bad644a8857ecb6dee correct=True peak_alloc=17.4GiB
+06:27:50 1792477670.91 [perf] native_item 0.05s id=tasksource/QuALITY:validation:1128:51395_9PYVRG7M_3:6243be3fbc429bbf2fbf232ad299f6c0f4673486eb466a60c5dc04b165b206d4 correct=False peak_alloc=17.4GiB
+06:27:50 1792477670.91 [native_eval] 8B quality_d50q10_abcd: acc 0.850 (n=20)
+EXIT 0
+ALLDONE
