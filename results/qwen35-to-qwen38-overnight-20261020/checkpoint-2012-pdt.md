@@ -136,10 +136,10 @@ Additional full canonical results now available:
 | benchmark | n | native 9B | mapped M0 | replay 1024 | replay 2048 | replay 4096 | native 27B |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | QuALITY | 500 | 0.824 | 0.496 | 0.658 | **0.720** | pending | 0.864 |
-| ContractNLI | 500 | 0.690 | 0.452 | pending | pending | pending | 0.750 |
+| ContractNLI | 500 | 0.690 | 0.452 | pending | **0.706** | pending | 0.750 |
 | LongHealth test | 200 | 0.855 | 0.450 | pending | **0.560** | pending | 0.855 |
 
-The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay raises accuracy by 22.4 points over M0 and retains 76.5% of the receiver's native-over-chance margin. LongHealth also improves by 11 points with 2,048 replay, but reaches only 55.0% retention. ContractNLI M0 remains weak at 0.452, making its replay results the key pending acceptance checks.
+The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay raises accuracy by 22.4 points over M0 and retains 76.5% of the receiver's native-over-chance margin. ContractNLI is stronger: 2,048 replay reaches 0.706, exceeds native 9B by 1.6 points, and retains 89.4% of the receiver margin. LongHealth also improves by 11 points with 2,048 replay, but reaches only 55.0% retention.
 
 ## Evidence
 
