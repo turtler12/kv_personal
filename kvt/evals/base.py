@@ -53,7 +53,9 @@ class ArmRef:
 class ArmId:
     """A resolved arm. Keyed fields (``kvt.config.keys.result_key``): native / qonly = (model identity, backend
     identity); mapped = (map digest, source and receiver identity, map_dtype); control = (model identity, checkpoint
-    digest). ``label`` (the config arm string) and ``pair`` are for display / paths only."""
+    digest). ``label`` (the config arm string) and ``pair`` are for display / paths only. ``map_run_key`` (mapped) /
+    ``control_key`` (control) LOCATE the artifact (``maps/<pair>/<map_run_key>/``, ``controls/<pair>/<control_key>/``;
+    a legacy map's ``MapEntry.legacy_run_key``) and are never keyed: the digest is."""
 
     kind: ArmKind
     label: str
@@ -63,16 +65,19 @@ class ArmId:
     pair: str | None = None            # mapped / control: the pair name
     map_digest: str | None = None
     map_dtype: MapDtype | None = None
+    map_run_key: str | None = None     # mapped: directory key of the map (path only, not keyed)
     ckpt_digest: str | None = None
+    control_key: str | None = None     # control: directory key of the checkpoint (path only, not keyed)
 
     def __post_init__(self) -> None:
-        mapped = (self.source, self.map_digest, self.map_dtype)
+        mapped = (self.source, self.map_digest, self.map_dtype, self.map_run_key)
+        control = (self.ckpt_digest, self.control_key)
         if self.kind == "mapped":
-            ok = None not in mapped and self.pair is not None and self.ckpt_digest is None
+            ok = None not in mapped and self.pair is not None and control == (None, None)
         elif self.kind == "control":
-            ok = mapped == (None, None, None) and self.pair is not None and self.ckpt_digest is not None
+            ok = mapped == (None,) * 4 and self.pair is not None and None not in control
         else:
-            ok = mapped == (None, None, None) and self.ckpt_digest is None
+            ok = mapped == (None,) * 4 and control == (None, None)
         if not ok or (self.kind in ("mapped", "control") and self.backend.kind != "hf"):
             raise ValueError(f"inconsistent ArmId {self}")
 

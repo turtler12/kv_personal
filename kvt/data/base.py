@@ -7,11 +7,11 @@ Token ids here are what the models see: raw sequences (stage-1 docs, corpus exam
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol
+
+from kvt.config.keys import h16
 
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
@@ -30,9 +30,9 @@ class Doc:
 
 
 def tokens_sha(docs: Sequence[Doc]) -> str:
-    """sha256 (16 hex) of canonical JSON ``[[id, [ids...]], ...]`` in order: the doc-set identity."""
-    body = json.dumps([[d.id, list(d.ids)] for d in docs], separators=(",", ":"))
-    return hashlib.sha256(body.encode()).hexdigest()[:16]
+    """sha256 (16 hex) of canonical JSON ``[[id, [ids...]], ...]`` in order (``kvt.config.keys.canonical_json``, so
+    non-ASCII doc ids hash as UTF-8 like every other key): the doc-set identity."""
+    return h16([[d.id, list(d.ids)] for d in docs])
 
 
 @dataclass(frozen=True)

@@ -113,7 +113,7 @@ class Capability(enum.Flag):
     """Optional adapter features that methods may require (checked on CPU at ``kvt run --plan``)."""
 
     NONE = 0
-    ATTENTION_OUTPUT = enum.auto()   # differentiable native Q*, P*, V*, W_O, O* at chosen positions (HeteroFold, Recolor)
+    ATTENTION_OUTPUT = enum.auto()   # native Q*, K*, V*, W_O, O* at chosen positions (HeteroFold attn_calib)
     ATTENTION_SCORES = enum.auto()   # attention mass per (layer, head block, key) at sampled queries (rwridge)
     ATTENTION_PROBS = enum.auto()    # per-layer attention output / probabilities / hidden hooks (LossConfig per-layer)
 
@@ -158,7 +158,11 @@ class AttnProbe:
     """Native attention of the receiver at query positions (ATTENTION_OUTPUT; HeteroFold teacher), per layer in
     ``layers`` order, batch 1, detached, on CPU unless stated: ``q`` [H, Q, hd] post-q_norm with RoPE, ``k`` / ``v``
     [n_kv, T, hd] native cache (k RoPE'd), ``o`` [Q, d_model] attention output after o_proj, ``w_o`` [d_model, H*hd].
-    ``scaling`` = softmax scale; GQA group size = H // n_kv."""
+    ``scaling`` = softmax scale; GQA group size = H // n_kv.
+
+    ``q`` is the EFFECTIVE query: it includes every query scale the model applies after RoPE (Ministral3's Llama-4
+    ``1 + beta * log(1 + floor(pos / original_max))`` factor), so ``o = softmax(q k^T * scaling, causal) v W_o^T``
+    holds exactly per query (the contract test asserts it)."""
 
     layers: tuple[int, ...]
     q_positions: Tensor
@@ -247,7 +251,10 @@ class ModelAdapter(ABC):
     def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
              prefill_chunk: int | None = None) -> ModelAdapter:
         """Load weights at ``spec.revision`` over ``placement`` (``kvt/models/placement.py`` device map; FP8 per
-        ``spec.weights``). ``train=True``: frozen weights but autograd-capable forward (inputs may carry grad)."""
+        ``spec.weights``). ``train=True``: frozen weights but autograd-capable forward (inputs may carry grad).
+        ``spec.hf_id`` / ``spec.tokenizer_id`` may be a LOCAL checkpoint directory (the revision is then not checked):
+        load through ``from_pretrained`` / ``AutoConfig.from_pretrained``, and resolve FP8 shard files with a helper
+        that accepts a local directory, never through hub-only download APIs."""
 
     @property
     def input_device(self) -> torch.device:
@@ -274,7 +281,8 @@ class ModelAdapter(ABC):
     @abstractmethod
     def to_slots(self, cache: NativeCache, *, stride: int = 1) -> Slots:
         """RoPE-free slot features of positions 0, stride, 2*stride, ... : slot -> per layer [B, T', width] in the
-        cache dtype (no copy beyond the strip)."""
+        cache dtype (no copy beyond the strip). The cache must be UNPADDED (column t holds position t): left-padded
+        batch caches are decode-only."""
 
     @abstractmethod
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
@@ -307,7 +315,9 @@ class ModelAdapter(ABC):
                        query_block: int) -> Tensor:
         """Retrieval attention mass [L, heads, ceil(T / stride)] fp32 of one native forward of ``ids`` [1, T]: per
         key t, softmax mass from sampled queries q >= t + min_gap (every ``query_every`` from ``min_gap``), summed
-        over each head block's query heads and each stride window; keys t < ``sinks`` get 0 (ATTENTION_SCORES)."""
+        over each head block's query heads and each stride window; keys t < ``sinks`` get 0 (ATTENTION_SCORES).
+        ``heads`` = ``cache.slots[0].heads`` (GQA: n_kv, query heads summed per KV group; MLA: 1, all heads summed);
+        keys t > T - 1 - min_gap get exactly 0; the result does not depend on ``query_block`` (a memory bound only)."""
         raise CapabilityError(type(self), Capability.ATTENTION_SCORES)
 
     def per_layer_capture(self, layers: Sequence[int], *, attn_out: bool, attn_probs: bool,

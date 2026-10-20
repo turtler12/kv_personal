@@ -36,3 +36,16 @@ HEAD and lives read-only in `~/kvt_ref/` (kvt/, tools/, tests/, sweeps/, METHODS
   revision via `huggingface_hub.hf_hub_download` into the default HF cache. Never download weights on this node.
 - When done, return: files written, tests run + results, interface change requests filed, and every judgment call you made
   that the user might disagree with (be explicit; the user wants ambiguities flagged, not assumed).
+
+## Real reference data (read-only copy of /workspace, 2026-10-19)
+`~/kvt_data_ref/` mirrors `/workspace/lambda_OT/` layout (weights excluded):
+- `hf/datasets/`: the HF datasets cache; use it with `HF_DATASETS_CACHE=~/kvt_data_ref/hf/datasets HF_DATASETS_OFFLINE=1`.
+- `hf/kvt-raw/{bamboo,bcb,deveval,domain,longbench2,qmsum,reason,taskdata}`: raw benchmark data and the generic-mix-v1 pool.
+- `kvt/reasoning_corpus/generic-selfstudy-v1.jsonl` (+ `.meta.json`).
+- `kvt/policy_answers/<M>/`: answer sets. GLM's OpenRouter policy is under `kvt/glm1018/policy/`.
+- `kvt/{reason,cache}`: the main result store. `kvt/{receiver1017,mistral1018,glm1018,nonqwen1018,v2_sup1k}`: per-study results, map records and runconfigs (no .safetensors).
+
+Use it for golden tests and migration checks. Never write into it.
+
+## Where to run heavy things
+The orcd slice has 4 CPUs and a 10 GB RAM cap shared by everyone, so keep local test runs small: `OMP_NUM_THREADS=2`, one test file at a time. The lead runs the full suite and the small-model GPU checks on the 4090 pod. Do not ssh to pods yourself.

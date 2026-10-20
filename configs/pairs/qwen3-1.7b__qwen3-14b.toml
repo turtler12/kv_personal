@@ -1,7 +1,7 @@
 # Qwen3-1.7B -> Qwen3-14B (Qwen3 ladder, 1017). Generic map = the canonical sup1k recipe (rc-8660e1807241) unchanged;
 # the pair only fixes the models (same tokenizer; stage-1 docs at 32768 Qwen3 tokens).
 # Evals: the ladder suite (full18 + DevEval / BCB with thinking, old plot_receiver_ladder.py --with-think-code), every
-# item (old --examples 500; ZebraLogic 200). Controls (A+LoRA / A+FT bars of the 1013 plot) are not written yet.
+# item (old --examples 500; ZebraLogic 200). Evals per DECISIONS #8.
 source = "qwen3-1.7b"
 receiver = "qwen3-14b"
 [layout]
@@ -19,7 +19,7 @@ preset = "kvlingo"
 [maps.task_zebralogic]
 preset = "kvlingo-task-zebralogic"
 
-[controls]                      # A+LoRA / A+FT controls: none written yet
+[controls]                      # no controls for this pair (DECISIONS #2: only qwen3-1.7b__qwen3-8b)
 
 [evals]
 suite = "ladder"

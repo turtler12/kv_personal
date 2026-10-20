@@ -1,9 +1,11 @@
 # Qwen3-1.7B -> Qwen3-8B (Qwen3 ladder, 1017). Generic map = the canonical sup1k recipe (rc-8660e1807241) unchanged;
 # the pair only fixes the models (same tokenizer; stage-1 docs at 32768 Qwen3 tokens).
 # The migrated 8B sup1k map (G2n8sup1k) was trained on 8B answers sampled at cap 4096 and truncated to 1024 (its
-# answer set is migrated with cap 4096 and that note); the other receivers sampled at cap 1024. Same recipe.
-# Evals: the ladder suite (full18 + DevEval / BCB with thinking, old plot_receiver_ladder.py --with-think-code), every
-# item (old --examples 500; ZebraLogic 200). Controls (A+LoRA / A+FT bars of the 1013 plot) are not written yet.
+# answer set is migrated with cap 4096 and that note), so its recipe names that set: answers_cap = 4096 (DECISIONS #5;
+# the other receivers sampled at cap 1024 = the preset). Otherwise the canonical recipe.
+# Evals (DECISIONS #8): what the 1013_p1 plot of record ran = full18 + DevEval / BCB with thinking, every item (old
+# --examples 500; ZebraLogic 200). Controls (DECISIONS #2): the A+LoRA and A+FT arms of the 1013 / 1015 plots; this is
+# the only pair with controls.
 source = "qwen3-1.7b"
 receiver = "qwen3-8b"
 [layout]
@@ -18,6 +20,7 @@ parity_n = 0
 
 [maps.sup1k]
 preset = "kvlingo"
+override = { "stage2.data.answers_cap" = 4096 }
 [maps.task_zebralogic]
 preset = "kvlingo-task-zebralogic"
 [maps.task_quality]
@@ -38,6 +41,15 @@ preset = "kvlingo-task-qmsum"
 preset = "kvlingo-task-math500"
 [maps.task_bcb]
 preset = "kvlingo-task-bcb"
+# The plotted MATH-500 / BCB task maps are the 1015 trace-tokens-1024 refits (rc-cdb7968ee8e1 / rc-3301dd41ada8;
+# sweeps/1015_task_{math500,bcb}_t1024.json): one knob vs the 4096 presets, trace_tokens 4096 -> 1024 plus the coupled
+# continuation, on the same 4096-budget first-pass traces (reports/1015_finetune_vs_transfer.md, amendment).
+[maps.task_math500_t1024]
+preset = "kvlingo-task-math500"
+override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
+[maps.task_bcb_t1024]
+preset = "kvlingo-task-bcb"
+override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
 [maps.ridge_task_zebralogic]
 preset = "ridge-task-zebralogic"
 [maps.ridge_task_quality]
@@ -71,17 +83,546 @@ preset = "heterofold-task-deveval"
 [maps.heterofold_task_qmsum]
 preset = "heterofold-task-qmsum"
 
-[controls]                      # A+LoRA / A+FT controls: none written yet
+# A+LoRA (old reason_sft --task, instructions/1013_sweep_lora.md; 1013 plot cfgs "lora_r3" / "lora_r32"): a LoRA of rank
+# r (alpha = r: scale 1; A ~ N(0, init_std), B = 0) on the 1.7B's q/k/v/o/gate/up/down, trained by the forward KL to
+# the 8B native over the SAME trace items, steps, batch, lr, warmup and early stopping as the bench's KVLingo task map
+# (data / optim / stop / init_std / seed copied field by field from configs/methods/kvlingo-task-<bench>.toml;
+# tests/config/test_presets.py checks the copy). The source then generates alone.
+[controls.lora_r3_task_zebralogic]
+kind = "lora_kl"
+task = "zebralogic"
+rank = 3
+alpha = 3.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "zebralogic", traces_eval = "zebralogic_traces", n_train = 465, n_heldout = 52, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r3_task_quality]
+kind = "lora_kl"
+task = "quality_d50q10"
+rank = 3
+alpha = 3.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "quality_d50q10", traces_eval = "quality_traces", n_train = 1280, n_heldout = 99, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r3_task_contractnli]
+kind = "lora_kl"
+task = "contractnli_d50q10"
+rank = 3
+alpha = 3.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "contractnli_d50q10", traces_eval = "contractnli_traces", n_train = 1280, n_heldout = 85, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r3_task_longhealth]
+kind = "lora_kl"
+task = "longhealth_test"
+rank = 3
+alpha = 3.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "longhealth_test", traces_eval = "longhealth_traces", n_train = 160, n_heldout = 40, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r3_task_bamboo]
+kind = "lora_kl"
+task = "bamboo_paperqa_16k"
+rank = 3
+alpha = 3.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "bamboo_paperqa_16k", traces_eval = "bamboo_traces", n_train = 67, n_heldout = 7, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r3_task_longbench2]
+kind = "lora_kl"
+task = "longbench2_28k"
+rank = 3
+alpha = 3.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "longbench2_28k", traces_eval = "longbench2_traces", n_train = 15, n_heldout = 4, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r3_task_qmsum]
+kind = "lora_kl"
+task = "qmsum"
+rank = 3
+alpha = 3.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "qmsum", traces_eval = "qmsum_traces", n_train = 1280, n_heldout = 100, context_len = 32768, trace_tokens = 512 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r3_task_deveval]
+kind = "lora_kl"
+task = "deveval"
+rank = 3
+alpha = 3.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "deveval", traces_eval = "deveval_traces", n_train = 454, n_heldout = 66, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r32_task_zebralogic]
+kind = "lora_kl"
+task = "zebralogic"
+rank = 32
+alpha = 32.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "zebralogic", traces_eval = "zebralogic_traces", n_train = 465, n_heldout = 52, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r32_task_quality]
+kind = "lora_kl"
+task = "quality_d50q10"
+rank = 32
+alpha = 32.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "quality_d50q10", traces_eval = "quality_traces", n_train = 1280, n_heldout = 99, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r32_task_contractnli]
+kind = "lora_kl"
+task = "contractnli_d50q10"
+rank = 32
+alpha = 32.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "contractnli_d50q10", traces_eval = "contractnli_traces", n_train = 1280, n_heldout = 85, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r32_task_longhealth]
+kind = "lora_kl"
+task = "longhealth_test"
+rank = 32
+alpha = 32.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "longhealth_test", traces_eval = "longhealth_traces", n_train = 160, n_heldout = 40, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r32_task_bamboo]
+kind = "lora_kl"
+task = "bamboo_paperqa_16k"
+rank = 32
+alpha = 32.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "bamboo_paperqa_16k", traces_eval = "bamboo_traces", n_train = 67, n_heldout = 7, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r32_task_longbench2]
+kind = "lora_kl"
+task = "longbench2_28k"
+rank = 32
+alpha = 32.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "longbench2_28k", traces_eval = "longbench2_traces", n_train = 15, n_heldout = 4, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r32_task_qmsum]
+kind = "lora_kl"
+task = "qmsum"
+rank = 32
+alpha = 32.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "qmsum", traces_eval = "qmsum_traces", n_train = 1280, n_heldout = 100, context_len = 32768, trace_tokens = 512 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+[controls.lora_r32_task_deveval]
+kind = "lora_kl"
+task = "deveval"
+rank = 32
+alpha = 32.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "deveval", traces_eval = "deveval_traces", n_train = 454, n_heldout = 66, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 160, eff_batch = 8, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 5, patience = 4, min_delta = 0.0 }
+
+# A+FT (old kvt/sft_small.py train, 1015; the plot's "FT distill-8B" (pink) and "FT gold" (purple) bars): full fine-tune of
+# the 1.7B on the task's train split, generating alone. Standardised recipe (reports/1015_finetune_vs_transfer.md):
+# fp32 master weights + bf16 autocast, AdamW wd 0.01, clip 1.0, cosine over 3 epochs with 5% linear warmup (old
+# max(1, round(0.05 * total)) steps), a seeded permutation per epoch, completion-only token-mean loss; lr from the DevEval
+# repo-CV (distill 5e-6, gold 1e-5); eff batch = old rule "8 below 500 training targets, else 16"; the kept checkpoint =
+# the epoch picked on the bench's val split (fixed E* = 3 on BAMBOO / LongHealth / LongBench v2) = checkpoint_epoch of
+# the 3-epoch schedule. Old checkpoint names from tools/ft1015/plot_cfgs_1015.json. Distill = CE + forward KL (weight 1)
+# to the 8B on the 8B's FINISHED responses (finished_only; looped always dropped): the task map's traces on DevEval /
+# QMSum (old 8b_s0), the 8B's eval-protocol rows on the task splits elsewhere (target eval_rows: old 8b_think, first pass
+# + retry merged; MATH-500 / BCB old 8b_s0 + the seed-0 retry). n_train = every task-train item.
+[controls.ft_distill_deveval]           # dv_fkdf_lr5e-06_s0-ep3: 442 finished targets (12 out of budget at the 1,024 first pass): eff batch 8 (< 500)
+kind = "sft"
+task = "deveval"
+prompts_eval = "deveval"
+n_train = 454
+mode = "full"
+target = "traces"
+target_eval = "deveval_traces"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 8
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_distill_qmsum]           # q_fkdf_lr5e-06_s0-ep3: all 1,280 targets finished: eff batch 16
+kind = "sft"
+task = "qmsum"
+prompts_eval = "qmsum"
+n_train = 1280
+mode = "full"
+target = "traces"
+target_eval = "qmsum_traces"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 16
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_distill_math500]           # math_fkd_lr5e-06_s0-ep3: 8b_s0 + seed-0 retry = the math500 protocol (4,096 + 16,384) on the task splits; 1,266 finished (14 looped, 0 out of budget after the retry, so finished_only changes nothing): eff batch 16
+kind = "sft"
+task = "math500"
+prompts_eval = "math500"
+n_train = 1280
+mode = "full"
+target = "eval_rows"
+target_eval = "math500"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 16
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_distill_bcb]           # bcb_fkd_lr5e-06_s0-ep2: 8b_s0 + seed-0 retry = the bcb protocol (4,096 + 16,384); 563 finished (1 looped): eff batch 16
+kind = "sft"
+task = "bcb"
+prompts_eval = "bcb"
+n_train = 564
+mode = "full"
+target = "eval_rows"
+target_eval = "bcb"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 2
+eff_batch = 16
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_distill_zebralogic]           # th_fkdf_zebralogic_lr5e-06_s0b-ep3: 8b_think: 300 / 465 finished (165 out of budget at 8,192): eff batch 8
+kind = "sft"
+task = "zebralogic"
+prompts_eval = "zebralogic"
+n_train = 465
+mode = "full"
+target = "eval_rows"
+target_eval = "zebralogic"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 8
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_distill_quality]           # th_fkdf_quality_lr5e-06_s0b-ep3: 8b_think: 1,280 / 1,280 finished: eff batch 16
+kind = "sft"
+task = "quality_d50q10"
+prompts_eval = "quality_think"
+n_train = 1280
+mode = "full"
+target = "eval_rows"
+target_eval = "quality_think"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 16
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_distill_contractnli]           # th_fkdf_contractnli_lr5e-06_s0b-ep2: 8b_think: 1,280 / 1,280 finished: eff batch 16
+kind = "sft"
+task = "contractnli_d50q10"
+prompts_eval = "contractnli_think"
+n_train = 1280
+mode = "full"
+target = "eval_rows"
+target_eval = "contractnli_think"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 2
+eff_batch = 16
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_distill_longhealth]           # th_fkdf_longhealth_lr5e-06_s0-ep3: 8b_think: 159 / 160 finished; fixed E* = 3: eff batch 8
+kind = "sft"
+task = "longhealth_test"
+prompts_eval = "longhealth_think"
+n_train = 160
+mode = "full"
+target = "eval_rows"
+target_eval = "longhealth_think"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 8
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_distill_bamboo]           # th_fkdf_bamboo_lr5e-06_s0-ep3: 8b_think: 66 / 67 (1 looped); fixed E* = 3: eff batch 8
+kind = "sft"
+task = "bamboo_paperqa_16k"
+prompts_eval = "bamboo_think"
+n_train = 67
+mode = "full"
+target = "eval_rows"
+target_eval = "bamboo_think"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 8
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_distill_longbench2]           # th_fkdf_longbench2_lr5e-06_s0b-ep3: 8b_think: 12 of 15 used (2 looped + 1 out of budget); fixed E* = 3: eff batch 8
+kind = "sft"
+task = "longbench2_28k"
+prompts_eval = "longbench2_think"
+n_train = 15
+mode = "full"
+target = "eval_rows"
+target_eval = "longbench2_think"
+finished_only = true
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 5e-06
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 8
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_gold_deveval]              # dv_f1_lr1e-05_s0-ep2: 454 gold functions: eff batch 8
+kind = "sft"
+task = "deveval"
+prompts_eval = "deveval"
+n_train = 454
+mode = "full"
+target = "gold"
+target_eval = "none"
+finished_only = false
+kd = false
+kd_weight = 0.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 1e-05
+epochs = 3
+checkpoint_epoch = 2
+eff_batch = 8
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_gold_qmsum]              # q_f1_lr1e-05_s0-ep3: 1,280 reference answers: eff batch 16
+kind = "sft"
+task = "qmsum"
+prompts_eval = "qmsum"
+n_train = 1280
+mode = "full"
+target = "gold"
+target_eval = "none"
+finished_only = false
+kd = false
+kd_weight = 0.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 1e-05
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 16
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_gold_math500]              # math_f1_lr1e-05_s0-ep1: 1,280 gold solutions: eff batch 16
+kind = "sft"
+task = "math500"
+prompts_eval = "math500"
+n_train = 1280
+mode = "full"
+target = "gold"
+target_eval = "none"
+finished_only = false
+kd = false
+kd_weight = 0.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 1e-05
+epochs = 3
+checkpoint_epoch = 1
+eff_batch = 16
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+[controls.ft_gold_bcb]              # bcb_f1_lr1e-05_s0-ep3: 564 gold functions: eff batch 16
+kind = "sft"
+task = "bcb"
+prompts_eval = "bcb"
+n_train = 564
+mode = "full"
+target = "gold"
+target_eval = "none"
+finished_only = false
+kd = false
+kd_weight = 0.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 1e-05
+epochs = 3
+checkpoint_epoch = 3
+eff_batch = 16
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+
 
 # The 1013_p1 8B plot also shows the Qwen3-4B native (old --extra-native 4B).
 [evals]
-suite = "ladder"
-add = []
+suite = "full18"
+add = ["deveval_think", "bcb_think"]
 drop = []
 substitute = {}
 n = {}
 n_all = "none"
-arms = ["native:source", "map:sup1k", "map:task_*", "native:qwen3-4b", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k", "map:task_*", "control:*", "native:qwen3-4b", "native:receiver",
+        "qonly:receiver"]
 
 [plot]
 source = "Qwen3-1.7B"

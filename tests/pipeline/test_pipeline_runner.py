@@ -1,0 +1,350 @@
+"""The runner on fake steps (``tests/pipeline/fake_step.py``): multi-GPU packing, crash / OOM / retry, exhausted
+retries blocking descendants, "exit 0 but not done", idempotent restart, lease expiry / adoption, pause, WRITER loss."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+
+from kvt import paths
+from kvt.config.schema import PipelineConfig, SpeedConfig
+from kvt.pipeline import runner as runner_mod
+from kvt.pipeline.base import Resources, StepKey
+from kvt.pipeline.dag import Dag, Node, StepSpec
+from kvt.pipeline.ledger import Ledger
+from kvt.pipeline.runner import EXIT_FAILED, EXIT_OK, EXIT_STOPPED, EXIT_WRITER, IoWorker, Runner
+from kvt.pipeline.scheduler import Scheduler
+
+FAKE = Path(__file__).with_name("fake_step.py")
+REPO = Path(__file__).resolve().parents[2]
+
+
+@dataclass
+class FakeBody:
+    key: str
+    spec_dir: Path
+
+    def outputs(self) -> tuple[str, ...]:
+        return ()
+
+    def inputs(self) -> tuple[str, ...]:
+        return ()
+
+    def done(self) -> bool:
+        return (self.spec_dir / "done" / self.key).exists()
+
+    def run(self, ctx: object) -> None:  # the runner never calls it (subprocess)
+        raise AssertionError
+
+
+@pytest.fixture
+def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv(paths.ENV_HOT, str(tmp_path / "hot"))
+    monkeypatch.setenv(paths.ENV_DURABLE, str(tmp_path / "durable"))
+    monkeypatch.setenv("PYTHONPATH", str(REPO))
+    (tmp_path / "spec").mkdir()
+    return tmp_path / "spec"
+
+
+def pipe(gpus: int, retries: int = 3, backoff: tuple[int, ...] = (0, 0, 0)) -> PipelineConfig:
+    return PipelineConfig(name="fake", gpus=gpus, retries=retries, retry_backoff_s=backoff, push_every_s=600,
+                          push_moments_every_s=3600, push_resume_every_s=1800, allow_paid=False, screen_n=None,
+                          jobs=(), plots=(), speed=SpeedConfig(heldout_batch=4, cuda_graphs=True))
+
+
+def make_dag(spec_dir: Path, steps: dict[str, dict], ledger: Ledger) -> tuple[Dag, dict[str, StepKey]]:
+    """``steps``: name -> {"kind", "gpus", "deps": [names], "plan": [...], "sleep", "record_knobs"}."""
+    keys = {name: StepKey(s.get("kind", "eval"), f"{i:016x}") for i, (name, s) in enumerate(steps.items())}
+    nodes: dict[StepKey, Node] = {}
+    for name, s in steps.items():
+        k = keys[name]
+        body = {"plan": s.get("plan", ["ok"]), "sleep": s.get("sleep", 0.0), "ledger": str(ledger.path)}
+        if "record_knobs" in s:
+            body["record_knobs"] = s["record_knobs"]
+        (spec_dir / f"{k}.json").write_text(json.dumps(body))
+        res = Resources(gpus=s.get("gpus", 0), cpu_threads=s.get("threads", 2), host_ram_gb=1.0)
+        spec = StepSpec(kind=k.kind, phase=s.get("phase"), out=name, extent={}, args={"name": name})
+        nodes[k] = Node(key=k, deps=tuple(keys[d] for d in s.get("deps", [])), phase=s.get("phase"), spec=spec,
+                        res=res, label=name, _body=FakeBody(str(k), spec_dir))
+    return Dag(steps=nodes, pipeline="fake"), keys
+
+
+def make_runner(spec_dir: Path, dag: Dag, ledger: Ledger, p: PipelineConfig, io: IoWorker | None = None) -> Runner:
+    def command(key: StepKey) -> list[str]:
+        return [sys.executable, str(FAKE), "step", str(key), str(spec_dir)]
+
+    return Runner(dag, pipeline=p, ledger=ledger, scheduler=Scheduler(p.gpus), command=command, io=io,
+                  tick_s=0.02, cwd=REPO)
+
+
+def runs(spec_dir: Path) -> list[dict]:
+    f = spec_dir / "runs.jsonl"
+    return [json.loads(x) for x in f.read_text().splitlines()] if f.exists() else []
+
+
+def drive(r: Runner, timeout: float = 60.0) -> int:
+    r.start()
+    t0 = time.time()
+    while r.tick():
+        assert time.time() - t0 < timeout, "runner did not finish"
+        time.sleep(0.02)
+    return r.exit_code()
+
+
+def test_multi_gpu_packing_never_colocates(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    steps = {"a": {"gpus": 2, "sleep": 0.4}, "b": {"gpus": 1, "sleep": 0.4}, "c": {"gpus": 1, "sleep": 0.4},
+             "d": {"gpus": 3, "sleep": 0.2}, "e": {"gpus": 0, "sleep": 0.1}, "f": {"gpus": 2, "deps": ["a"]}}
+    dag, keys = make_dag(env, steps, led)
+    assert drive(make_runner(env, dag, led, pipe(4))) == EXIT_OK
+    rs = runs(env)
+    assert len(rs) == 6
+    sets = {}
+    for r in rs:
+        ids = tuple(int(x) for x in r["gpus"].split(",")) if r["gpus"] else ()
+        assert ids == tuple(range(ids[0], ids[0] + len(ids))) if ids else True      # contiguous
+        sets[r["key"]] = (ids, r["t0"], r["t1"])
+        assert len(ids) == steps[next(n for n, k in keys.items() if str(k) == r["key"])]["gpus"]
+    items = list(sets.values())
+    for i, (g1, s1, e1) in enumerate(items):
+        for g2, s2, e2 in items[i + 1:]:
+            if set(g1) & set(g2):
+                assert e1 <= s2 or e2 <= s1, "two steps shared a GPU at the same time"
+    first = {r["key"]: r for r in rs}
+    assert first[str(keys["f"])]["t0"] >= first[str(keys["a"])]["t1"]           # deps respected
+    assert first[str(keys["a"])]["omp"] == "2"                                  # threads exported per step
+
+
+def test_crash_then_retry_succeeds(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"plan": ["crash", "crash", "ok"]}}, led)
+    assert drive(make_runner(env, dag, led, pipe(1))) == EXIT_OK
+    row = led.row(keys["x"])
+    assert row["status"] == "done" and row["attempt"] == 3
+    names = [e["event"] for e in led.events(keys["x"])]
+    assert names.count("retry") == 2 and names[-1] == "done"
+    logs = sorted(paths.hot(paths.run_log_rel("fake", str(keys["x"]), 1)).parent.glob("*.log"))
+    assert [p.name for p in logs] == ["1.log", "2.log", "3.log"]
+    events = paths.hot(paths.run_events_rel("fake")).read_text().splitlines()
+    assert any(json.loads(e)["event"] == "retry" for e in events)
+
+
+def test_oom_halves_only_auto_knobs(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"gpus": 1, "plan": ["oom", "ok"],
+                                     "record_knobs": {"train_batch": 8}}}, led)
+    p = pipe(1)
+    assert drive(make_runner(env, dag, led, p)) == EXIT_OK
+    halved = [e for e in led.events(keys["x"]) if e["event"] == "oom_halve"][0]["detail"]["knobs"]
+    assert halved == {"train_batch": 4, "recompute": True, "moments_device": "cpu"}
+    # explicitly set knobs (heldout_batch = 4, cuda_graphs = true) never change; unresolved numeric autos neither
+
+
+def test_oom_knobs_reach_the_next_attempt(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"plan": ["oom", "ok"]}}, led)
+    led.ensure(keys["x"], None)
+    led.record_knobs(keys["x"], {"train_batch": 6})
+    assert drive(make_runner(env, dag, led, pipe(1))) == EXIT_OK
+    assert runs(env)[0]["knobs"] == {"train_batch": 3, "recompute": True, "moments_device": "cpu"}
+
+
+def test_exhausted_retries_fail_and_block_descendants(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    steps = {"a": {"plan": ["crash"]}, "b": {"deps": ["a"]}, "c": {"deps": ["b"]}, "z": {}}
+    dag, keys = make_dag(env, steps, led)
+    assert drive(make_runner(env, dag, led, pipe(1, retries=2, backoff=(0, 0)))) == EXIT_FAILED
+    assert led.row(keys["a"])["status"] == "failed" and led.row(keys["a"])["attempt"] == 3
+    assert led.row(keys["b"])["status"] == "blocked" and led.row(keys["c"])["status"] == "blocked"
+    assert led.row(keys["z"])["status"] == "done"
+    assert [r["key"] for r in runs(env)] == [str(keys["z"])]
+
+
+def test_exit_zero_without_outputs_is_a_failure(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"plan": ["incomplete", "ok"]}}, led)
+    assert drive(make_runner(env, dag, led, pipe(1))) == EXIT_OK
+    retry = [e for e in led.events(keys["x"]) if e["event"] == "retry"]
+    assert "done() is false" in retry[0]["detail"]["error"]
+
+
+def test_backoff_delays_the_retry(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"plan": ["crash", "ok"]}}, led)
+    t0 = time.time()
+    assert drive(make_runner(env, dag, led, pipe(1, retries=1, backoff=(1,)))) == EXIT_OK
+    assert time.time() - t0 >= 1.0
+
+
+def test_idempotent_restart_runs_nothing(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    steps = {"a": {"gpus": 1}, "b": {"deps": ["a"]}}
+    dag, keys = make_dag(env, steps, led)
+    assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
+    assert len(runs(env)) == 2
+    led2 = Ledger(env / "ledger.sqlite")
+    assert drive(make_runner(env, dag, led2, pipe(2))) == EXIT_OK
+    assert len(runs(env)) == 2
+    # done() is authoritative: a fresh ledger (new pod) with the outputs present runs nothing either
+    led3 = Ledger(env / "fresh.sqlite")
+    assert drive(make_runner(env, dag, led3, pipe(2))) == EXIT_OK
+    assert len(runs(env)) == 2
+    # and a "done" row whose output vanished is re-run
+    (env / "done" / str(keys["b"])).unlink()
+    assert drive(make_runner(env, dag, led3, pipe(2))) == EXIT_OK
+    assert [r["key"] for r in runs(env)][-1] == str(keys["b"])
+
+
+def test_dead_pid_lease_is_requeued(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"gpus": 1}}, led)
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    led.mark(keys["x"], "running", attempt=1, pid=dead.pid, pgid=dead.pid, gpus=[0], heartbeat=time.time())
+    assert drive(make_runner(env, dag, led, pipe(1))) == EXIT_OK
+    assert [e["event"] for e in led.events(keys["x"])][:2] == ["requeue", "start"]
+    assert len(runs(env)) == 1
+
+
+def test_stale_heartbeat_of_a_foreign_pid_is_requeued(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {}}, led)
+    led.mark(keys["x"], "running", attempt=1, pid=os.getpid(), pgid=os.getpid(), gpus=[], heartbeat=time.time() - 600)
+    assert drive(make_runner(env, dag, led, pipe(1))) == EXIT_OK
+    assert "requeue" in [e["event"] for e in led.events(keys["x"])]
+
+
+def test_live_step_of_a_previous_runner_is_adopted(env: Path) -> None:
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"x": {"gpus": 1, "sleep": 0.5}, "y": {"gpus": 1, "deps": ["x"]}}, led)
+    k = keys["x"]
+    child = subprocess.Popen([sys.executable, str(FAKE), "step", str(k), str(env)], cwd=REPO,
+                             start_new_session=True)
+    led.mark(k, "running", attempt=1, pid=child.pid, pgid=child.pid, gpus=[0], heartbeat=time.time())
+    r = make_runner(env, dag, led, pipe(1))
+    r.start()
+    assert k in r.children and r.sched.busy() == {0}
+    t0 = time.time()
+    while r.tick():
+        assert time.time() - t0 < 30
+        time.sleep(0.02)
+    child.wait()
+    assert r.exit_code() == EXIT_OK
+    assert [x["key"] for x in runs(env)] == [str(k), str(keys["y"])]          # x ran once (adopted, not relaunched)
+    assert "adopt" in [e["event"] for e in led.events(k)]
+
+
+def test_pause_stops_and_is_not_retried(env: Path) -> None:
+    led = Ledger(paths.ledger_path())
+    dag, keys = make_dag(env, {"x": {"plan": ["wait"]}, "y": {"deps": ["x"]}}, led)
+    r = make_runner(env, dag, led, pipe(1))
+    r.start()
+    t0 = time.time()
+    while keys["x"] not in r.children:
+        r.tick()
+        assert time.time() - t0 < 10
+    time.sleep(0.3)
+    assert runner_mod.stop("*", mode="pause") == 0
+    while r.tick():
+        assert time.time() - t0 < 30
+        time.sleep(0.02)
+    assert led.row(keys["x"])["status"] == "paused"
+    assert r.exit_code() == EXIT_STOPPED
+    # the next run resumes it (fresh retries) and finishes
+    (env / f"{keys['x']}.json").write_text(json.dumps({"plan": ["ok"]}))
+    assert drive(make_runner(env, dag, Ledger(paths.ledger_path()), pipe(1))) == EXIT_OK
+
+
+def test_writer_loss_stops_launches(env: Path) -> None:
+    from kvt.store.writer import WriterHeld
+
+    led = Ledger(env / "ledger.sqlite")
+    dag, keys = make_dag(env, {"a": {}, "b": {"deps": ["a"]}}, led)
+    p = pipe(1)
+    events: list[str] = []
+
+    def hb(pod: str) -> None:
+        raise WriterHeld("taken over")
+
+    io = IoWorker(p, "pod-a", events=lambda e, d: events.append(e), push_fn=lambda *a, **k: None, heartbeat_fn=hb)
+    r = make_runner(env, dag, led, p, io=io)
+    r.start()
+    io.request_push()
+    io.step()                       # heartbeat before the push fails -> lost
+    assert io.lost is not None and events == ["writer_lost"]
+    assert not r.tick()
+    assert r.exit_code() == EXIT_WRITER
+    assert runs(env) == []
+
+
+def test_io_worker_cadence() -> None:
+    now = [1000.0]
+    calls: list[str] = []
+    p = pipe(1)
+    io = IoWorker(p, "pod", events=lambda e, d: None, push_fn=lambda rel, resume: calls.append(resume),
+                  heartbeat_fn=lambda pod: None, clock=lambda: now[0])
+    io.step()
+    assert calls == []
+    io.request_push()
+    io.step()
+    assert calls == ["none"]
+    now[0] += 1800
+    io.step()
+    assert calls[-1] == "other"
+    now[0] += 1800
+    io.step()
+    assert calls[-1] == "all"
+
+
+def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    smoke = REPO / "configs" / "pipelines" / "smoke.toml"
+    assert runner_mod.run(smoke, plan_only=True, takeover=False) == EXIT_OK
+    assert capsys.readouterr().out.startswith("pipeline smoke: ")
+    assert runner_mod.status(smoke, as_json=True) == 0
+    snap = json.loads(capsys.readouterr().out)
+    assert snap["pipeline"] == "smoke" and snap["counts"] == {"pending": sum(snap["counts"].values())}
+    from kvt.pipeline import dag as dag_mod
+
+    if not dag_mod.BODIES:          # phase 3 has not registered step bodies yet: run refuses before claiming
+        assert runner_mod.run(smoke, plan_only=False, takeover=False) == runner_mod.EXIT_PLAN
+        assert not (Path(os.environ[paths.ENV_DURABLE]) / "WRITER").exists()
+
+
+def test_stop_finalize_only_for_training_steps(env: Path) -> None:
+    led = Ledger(paths.ledger_path())
+    fit, ev = StepKey("fit", "a" * 16), StepKey("eval", "b" * 16)
+    led.mark(fit, "running", pid=None)
+    led.mark(ev, "running", pid=None)
+    assert runner_mod.stop("*-" + "a" * 16, mode="finalize") == 0
+    assert led.stop_request(fit) == "finalize"
+    assert runner_mod.stop("eval", mode="finalize") == 1                    # matched by kind, but not a training step
+    assert led.stop_request(ev) is None
+    assert runner_mod.stop("nothing-*", mode="pause") == 1
+
+
+def test_planned_node_and_step_context(env: Path) -> None:
+    from kvt.pipeline.dag import load_context, plan
+
+    smoke = REPO / "configs" / "pipelines" / "smoke.toml"
+    led = Ledger(paths.ledger_path())
+    with pytest.raises(LookupError):
+        runner_mod.planned_node("fit-0000000000000000", led)
+    dag = plan(load_context(smoke))
+    led.set_meta("pipeline_path", str(smoke))
+    key = next(k for k in dag.steps if k.kind == "fit")
+    node, ctx = runner_mod.planned_node(str(key), led)
+    assert node.key == key and ctx.pipeline.name == "smoke"
+    with pytest.raises(LookupError, match="restart kvt run"):
+        runner_mod.planned_node("fit-0000000000000000", led)
+    led.mark(key, "running", attempt=2)
+    led.record_knobs(key, {"train_batch": 2})
+    sc = runner_mod.step_context(node, ctx, led)
+    assert sc.attempt == 2 and sc.speed.train_batch == 2 and sc.gpus == tuple(range(node.res.gpus))
+    assert sc.hot == Path(os.environ[paths.ENV_HOT])

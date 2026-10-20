@@ -1,7 +1,8 @@
 # kvt on-disk schemas and keys (FROZEN, phase 1)
 
-Owner: P1-ifc. Types referenced here live in `kvt/config/schema.py` and the `kvt/*/base.py` files. Change requests go
-to `scratchpads/cleanup/ifc_<agent>.md`; never edit this file from a phase-2 agent.
+Owner: P1-ifc; revised by P2-patch (DECISIONS.md 1-9 + ifc_P1-*.md, 2026-10-19). Types referenced here live in
+`kvt/config/schema.py` and the `kvt/*/base.py` files. Change requests go to `scratchpads/cleanup/ifc_<agent>.md`;
+never edit this file from a phase-2 agent.
 
 ## 0. Conventions
 
@@ -15,7 +16,10 @@ to `scratchpads/cleanup/ifc_<agent>.md`; never edit this file from a phase-2 age
   map / control *names* (identities are hashed instead). These are RECORDED per row / header / record.
 - Timestamps: ISO-8601 UTC strings `"2026-10-19T14:30:00Z"`.
 - `text_sha` / `prompt_sha` / `tokens_sha`: sha256 hex, first 16 chars (text: of the UTF-8 bytes; ids: of the canonical
-  JSON list of ints).
+  JSON list of ints). `kvt.data.base.tokens_sha` is `h16` of `[[id, [ids...]], ...]` (canonical JSON, so non-ASCII doc
+  ids hash as UTF-8, like every key).
+- **Names.** `"none"` is the TOML spelling of None and is never a valid name (model, pair, preset, pipeline, endpoint,
+  eval, suite, map, control, plot; `kvt.config.load.check_name`).
 - Every durable file is written to hot first (`kvt/store/atomic.py`: tmp + `os.replace`), then pushed by the single
   writer, which writes `<file>.sha256` (64-hex sha of the whole file) LAST.
 
@@ -37,11 +41,15 @@ to `scratchpads/cleanup/ifc_<agent>.md`; never edit this file from a phase-2 age
 | `results/<eval_id>/<arm_seg>/<result_key>.shard<i>.jsonl` | result shard i (unioned with the base file) | |
 | `results/<eval_id>/<arm_seg>/<result_key>.scores/<scorer>@<version>.jsonl` | score RowLog (§9) | (id, pass, text_sha) |
 | `resume/<job_key>/<name>/{A,B}/` | Checkpoint slots (§10), pushed latest-only | job_key |
-| `runs/<pipeline>/{events.jsonl, status.json, WRITER, logs/<step_key>/<attempt>.log, plots/<plot>-<phase>.png}` | runner output (§12) | pipeline name |
+| `WRITER` | the one-active-pod claim of the whole durable tree (§12); written straight to durable, never pushed | — |
+| `runs/<pipeline>/{events.jsonl, status.json, logs/<step_key>/<attempt>.log, plots/<plot>-<phase>.png}` | runner output (§12) | pipeline name |
 | `migration/` | `map_digests.json`, verify reports, the bitwise gate report | — |
 
 `<arm_seg>` = `ArmId.path_segment()`: `native/<model>` (native and qonly arms; the prompt kind is in the key),
-`mapped/<pair>`, `control/<pair>`. Traces are result RowLogs too: `results/<traces_eval>/native/<receiver>/...`
+`mapped/<pair>`, `control/<pair>`. A mapped / control arm locates its artifact by `ArmId.map_run_key` /
+`ArmId.control_key` (path only, never keyed; the digest is keyed). A legacy map (`MapEntry.legacy_run_key`, DECISIONS
+#7) lives at `maps/<pair>/rc-<12 hex>/`: the legacy run hash, a namespace disjoint from 16-hex run keys; it is never
+fitted or re-keyed, and its record holds the identities it was trained with. Traces are result RowLogs too: `results/<traces_eval>/native/<receiver>/...`
 with `items` = `task_train` / `task_val`.
 
 **Hot only** (`$KVT_HOT/_hot/`, never pushed): `weights/` (HF hub caches; `ModelSpec.hf_cache` `shm` -> /dev/shm, `disk`
@@ -56,10 +64,10 @@ teachers), `tokcache/`, `scorer_envs/<scorer>@<version>/`, `ratelimit/<endpoint>
 | `identity(m)` | not hashed by itself: `ModelSpec.identity()` = `{hf_id, revision, tokenizer_id, tokenizer_revision, chat, chat_options, seq_prefix, weights, rope}` | embedded in the keys below |
 | `answers_key` | `{"format": "kvt-answers-v1", "receiver": identity, "prompt_set": name, "prompt_sha", "cap", "sampling": {"think": S, "nothink": S}, "thinking_rule", "stop_ids": [...], "seed_rule": {...}, "backend": BackendId.identity()}` | EXCLUDES row count, index map, notes, provenance, the tail ids (implied by identity.chat). Extending a set keeps its key |
 | `stats_key` | `{"format": "kvt-stats-v1", "source": identity, "receiver": identity, "docs": DocSetConfig, "docs_sha", "groups": [FeatureGroup...], "target_cov", "scheme": MOMENTS_SCHEME}` | nu-free: nu variants of a recipe share stats |
-| `run_key` | `{"format": "kvt-run-v1", "method": MethodConfig (stage1 + stage2 + seed, every field), "source": identity, "receiver": identity, "train": {"source": train_identity, "receiver": train_identity}, "docs_sha": stage-1 DocSet sha, "stage2_inputs": Stage2Data.inputs_key or null}` | `stage2_inputs`: answers_key (selfstudy, stored), `canonical_json({"train": rkey, "val": rkey})` (traces), corpus DocSet sha (corpus), null (no stage 2) |
+| `run_key` | `{"format": "kvt-run-v1", "method": MethodConfig (stage1 + stage2 + seed, every field), "source": identity, "receiver": identity, "train": {"source": train_identity, "receiver": train_identity}, "docs_sha": stage-1 DocSet sha, "stage2_inputs": Stage2Data.inputs_key or null}` | `stage2_inputs`: answers_key (selfstudy, stored), `canonical_json({"train": rkey, "val": rkey})` (traces), corpus DocSet sha (corpus), null (no stage 2). SelfStudyData carries `answers_cap` / `answers_sampling` (= the answer set's header `cap` / `sampling`, DECISIONS #5), so the method itself names its answers |
 | `result_key` | `{"format": "kvt-result-v1", "eval": eval_id, "bench": bench, "bench_version", "items": "eval"\|"task_train"\|"task_val", "protocol": EvalSpec.protocol(), "arm": arm_fields}` | `arm_fields`: native/qonly `{"kind", "model": identity, "backend": BackendId.identity()}`; mapped `{"kind": "mapped", "map": digest, "source": identity, "receiver": identity, "map_dtype"}`; control `{"kind": "control", "model": identity, "ckpt": digest}` |
-| `control_key` | `{"format": "kvt-control-v1", "control": ControlConfig, "model": identity (trained source), "receiver": identity (teacher / traces), "train": {"model": train_identity}, "data_key": canonical {"train": rkey, "val": rkey} or gold-target sha}` | |
-| `score_name` | not hashed: `"<scorer>@<version>"` | file name |
+| `control_key` | `{"format": "kvt-control-v1", "control": ControlConfig, "model": identity (trained source), "receiver": identity (teacher / traces), "train": {"model": train_identity}, "data_key": canonical {"train": rkey, "val": rkey} or gold-target sha}` | `data_key` = the control's `Stage2Data.inputs_key`: the result keys of the target rows it reads (lora_kl: its traces eval; sft `traces`: a traces eval; sft `eval_rows`: a generate eval on `task_train` / `task_val`, first pass + retry merged), or the gold-target sha |
+| `score_name` | not hashed: `"<scorer>@<version>"`, version from `kvt.scoring.base.SCORERS` | file name |
 | `step_key` | `{"kind", "out": primary output key, "extent": {...}}` | extent: eval / native / traces `{"n", "phase"}`; score `{"scorer", "n"}`; answers `{"rows"}`; plot `{"plot", "phase"}`; scorer_env `{"scorer"}`; parity `{"endpoint", "n"}`; stats / fit / control `{}` |
 | `job_key` | `{"kind", "owner": owner key, "inputs": {...}}` | resume unit: kind in moments, captures, select_k, nrmse, stage2, attn_calib, control; owner = stats_key / run_key / control_key; inputs = e.g. `{"base": digest, "data": Stage2Data.sha}` |
 | `teacher_key` | `{"receiver": identity, "example": id, "tokens": tokens_sha(prefix + cont), "teacher_topk"}` | |
@@ -89,6 +97,11 @@ Result header (`kvt.evals.base.ResultHeader`):
 `served_pin` (OpenRouter arms) = `{"slug": "<dated slug>", "provider", "quantization"}` pinned from the first row; a
 later row that differs raises `ServedDrift`.
 
+Traces evals (`mode = "traces"`, never scored: `scorer` None): the step extent comes from the consumer (`TraceData` /
+control: `n_train` task-train items + `n_heldout` task-val items), not from `EvalSpec.n` / `screen_n`; `n` bounds the
+train items a consumer may ask for. `kvt run --plan` checks every consumer's `trace_tokens` (+ 64 when thinking) <=
+`budget_first`. Choice evals have `scorer` None too (the row's `correct` is final).
+
 Result row (`ResultRow.to_json()`; `rid` = `"<id>|<pass>"`):
 ```json
 {"rid": "q17|first", "id": "q17", "doc": "d4", "arm": "map:sup1k", "pass": "first", "pred": "B", "gold": "B",
@@ -117,6 +130,10 @@ the item stream is `item_seed(EvalSpec.seed, id, salt)` with salt `""` (first pa
  "index_rule": "legacy_fit_order(n_train=1280,n_heldout=100)", "backend": {"kind": "hf"},
  "answers_key": "...", "notes": [], "created": "..."}
 ```
+- **cap / sampling come from the recipe.** A stage-2 recipe names its set: `SelfStudyData.answers_cap` = `cap`,
+  `answers_sampling` = `sampling` (keys `think` / `nothink`; a row uses its flag's entry under `thinking_rule`).
+  Canonical sup1k cap 1024; the 8B set (cap-4096 turns, truncated) is named by `answers_cap = 4096` in the 1.7B->8B and
+  4B->8B pairs.
 - **cap vs training length.** `cap` caps tail + turn tokens (legacy `cont_len`); row r's generation budget is
   `cap - len(tail_ids[flag_r])`. Stage 2 requires `ContinuationConfig.length <= cap` and truncates the stored turn to
   `length` (tail included), so the sampled length is a separate setting from the trained length. The 1.7B->8B
@@ -141,6 +158,12 @@ the item stream is `item_seed(EvalSpec.seed, id, salt)` with salt `""` (first pa
   The legacy GLM mixed-provider set is migrated with `backend = {"kind": "legacy-multi-provider", "endpoints":
   [identity, identity]}` (not a `BackendId`; `answers_key` takes the backend identity Mapping, so it hashes too) and
   `notes = ["legacy-multi-provider: z-ai/fp8 + sail-research/fp8"]`; rows keep their per-row `served.provider`.
+  The endpoint list is declared per pair in `BackendsConfig.legacy` (`answers` / `native:<model>` -> endpoint names, in
+  identity order; the GLM pair: `glm5.3-zai-fp8`, `legacy-glm5.3-sail-research-fp8`). Endpoints with `legacy = true`
+  exist only for such rows: no pair backend may name them.
+- **OpenRouter request fields.** `OpenRouterEndpoint.reasoning` is sent as typed (`{"effort": "high"}`,
+  `{"max_tokens": 1024, "exclude": true}`); `model` is None for scorer-only endpoints (the QMSum judge). Paid calls
+  (answer sets / natives on an `openrouter:` backend, parity, the judge) need `PipelineConfig.allow_paid`.
 
 ## 5. Stats (`stats/<pair>/<stats_key>/moments.safetensors`)
 
@@ -212,7 +235,8 @@ record's `method` holds the field values the preset reproduces.
 - **Digest** = sha256 first 16 hex over `"kvt-control-v1"` + canonical structure JSON + tensor bytes in sorted name order.
 - `record.json` = `{"format": "kvt-control-record-v1", "control_key", "digest", "pair", "name", "control":
   ControlConfig, "model": identity, "receiver": identity, "data_key", "selected_step" (lora_kl) or "epochs" (sft),
-  "curve", "provenance", "migrated_from"}`. Eval arm `control:<name>` = the source + these weights
+  "curve", "provenance", "migrated_from"}`. SFT: the stored weights are the checkpoint after `checkpoint_epoch` epochs
+  of the `epochs`-epoch schedule; the record lists dropped target ids (looped; out of budget with `finished_only`). Eval arm `control:<name>` = the source + these weights
   (`kvt.controls.finetune.apply_control`).
 
 ## 9. Score files (`<result_key>.scores/<scorer>@<version>.jsonl`)
@@ -224,7 +248,10 @@ RowLog. Header `{"header": {"format": "kvt-scores-v1", "result_key", "scorer": "
  "scorer": "deveval@v2-clean", "harness_lock": "31ee2bc7f098aaaa", "correct": true, "score": 1.0, "detail": {}}
 ```
 A result row is scored iff a score row with the same (id, pass, text_sha) exists; the reader joins on that and counts
-unscored rows as pending. Scorer versions are code constants. Plots refuse mixed `harness_lock` within one plotted set
+unscored rows as pending. Scorer versions are code constants in `kvt/scoring/base.py` `SCORERS` (name -> module,
+version, legacy version, harness, endpoint): `letter@v1`, `deveval@v2-clean` (legacy `deveval-score-v2-clean`),
+`bcb@v1` (legacy `bcb-score-v1`; its old `+env-<hash>` suffix becomes `harness_lock`), `math500@v1` (legacy
+`math500-score-v1`), `qmsum_judge@v1` (legacy `qmsum-score-v1`, endpoint `qmsum-judge-gemini-2.5-flash`). Plots refuse mixed `harness_lock` within one plotted set
 (critic #21). `score_after_think` scorers score the text after the think block.
 
 ## 10. Checkpoint A/B slots (`resume/<job_key>/<name>/{A,B}/`)
@@ -267,8 +294,10 @@ snapshot. Never deletes.
 
 ## 12. Runner output (`runs/<pipeline>/`)
 
-- `WRITER`: `{"pod": "<id>", "host", "pid", "heartbeat": "...", "takeover_of": null | "<pod>"}`. One active pod per
-  durable tree; a second pod refuses unless `--takeover` (critic #15).
+- `<durable>/WRITER` (one per durable tree, not per pipeline; DECISIONS #3; `kvt.paths.writer_path`): `{"pipeline":
+  "<name>", "pod": "<id>", "host", "pid", "heartbeat": "...", "takeover_of": null | "<pod>"}`. One active pod per
+  durable tree; a second pod refuses unless `--takeover` (critic #15). Written straight to durable by
+  `kvt/store/writer.py` (the one exception to hot-first writes; `paths.pushable("WRITER")` is False).
 - `events.jsonl`: one JSON per event `{"ts", "step_key", "event", "attempt", "detail"}` (start, done, fail, retry,
   oom_halve, push).
 - `status.json`: the last `kvt status --json` snapshot.

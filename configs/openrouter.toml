@@ -1,7 +1,8 @@
 # Named, pinned OpenRouter endpoints (kvt.config.schema.OpenRouterEndpoint). Every request sends
 # provider.order = [provider], allow_fallbacks = false and the quantization; the served dated slug is pinned from the
 # first row of a set and drift is refused. identity() = slug + provider + quantization + reasoning (in the answers and
-# native result keys); rpm / workers are rate mechanics only.
+# native result keys); rpm / workers are rate mechanics and legacy (default false) a usage rule: a legacy endpoint is
+# read-only (migrated rows resolve to it; no pair backend may name it, so it never generates).
 #
 # rpm rule (old tools/or_native.py LIMITED_ENDPOINTS / LIMITED_RPM, measured 2026-10-18): OpenRouter limits a new
 # account to ~20 req/min per model on SOME endpoints (z-ai/glm-5.3 on z-ai, akashml, atlas-cloud, parasail fp8);
@@ -34,8 +35,8 @@ workers = 24
 
 # LEGACY, read-only: the sail-research FP8 endpoint that served part of the migrated GLM-5.3 policy answers
 # (tools/or_glm53_par.sh split rows over z-ai/fp8 + sail-research/fp8) and the GLM-5.3 natives other than ZebraLogic.
-# Declared only so migrated rows' served provider resolves to a named endpoint; no pair uses it for new generations
-# (the "legacy-" name prefix marks it; see scratchpads/cleanup/ifc_P1-configs.md #2). Not limited -> unthrottled.
+# Declared only so migrated rows' served provider resolves to a named endpoint (the GLM pair's [backends].legacy);
+# legacy = true: no pair backend may name it. Not limited -> unthrottled.
 ["legacy-glm5.3-sail-research-fp8"]
 model = "glm5.3"
 slug = "z-ai/glm-5.3"
@@ -44,18 +45,18 @@ quantization = "fp8"
 reasoning = { effort = "high" }
 rpm = 600
 workers = 24
+legacy = true
 
 # QMSum key-fact judge (old tools/qmsum_score.py JUDGE_MODEL = "google/gemini-2.5-flash", REASONING =
 # {"max_tokens": 1024, "exclude": true}; temperature 0 and max_tokens 4096 are scorer constants). The old judge never
 # pinned a provider (critic #21): provider / quantization below are the NEW pin and must be confirmed with an
-# /endpoints probe before the first judged row. model = the judge's name (it has no ModelSpec).
-# reasoning values are strings because OpenRouterEndpoint.reasoning is Mapping[str, str]; the provider expects
-# {"max_tokens": 1024, "exclude": true} (ifc_P1-configs.md #1). Not limited -> unthrottled.
+# /endpoints probe before the first judged row. model = "none": a scorer-only endpoint (no ModelSpec; kvt.scoring.base
+# SCORERS["qmsum_judge"].endpoint names it). Not limited -> unthrottled.
 ["qmsum-judge-gemini-2.5-flash"]
-model = "gemini-2.5-flash"
+model = "none"
 slug = "google/gemini-2.5-flash"
 provider = "google-vertex"
 quantization = "unknown"
-reasoning = { max_tokens = "1024", exclude = "true" }
+reasoning = { max_tokens = 1024, exclude = true }
 rpm = 600
 workers = 8

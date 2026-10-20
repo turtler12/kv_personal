@@ -13,14 +13,15 @@ fit = { gpus = 8, source = [0], receiver = [1, 2, 3, 4, 5, 6, 7], first_share = 
 eval = { gpus = 8, source = [0], receiver = [1, 2, 3, 4, 5, 6, 7], first_share = 1.0 }
 
 [backends]
-# New generations are pinned to Z.AI fp8 (PLAN user decision; configs/openrouter.toml). LEGACY: the migrated GLM-5.3
-# answer set (policy rows split over z-ai/fp8 + sail-research/fp8, old or_glm53_par.sh) and the migrated natives
-# (ZebraLogic on z-ai, every other eval on sail-research) are declared legacy-multi-provider sets by kvt.migrate
-# (SCHEMAS.md section 4: backend kind "legacy-multi-provider", read-only, plots annotated). PairConfig has no field
-# for that flag yet (scratchpads/cleanup/ifc_P1-configs.md #3).
+# New generations are pinned to Z.AI fp8 (PLAN user decision; configs/openrouter.toml). LEGACY (read-only, plots
+# annotated): the migrated GLM-5.3 answer set (policy rows split over z-ai/fp8 + sail-research/fp8, old
+# or_glm53_par.sh row_provider) and the migrated GLM-5.3 natives (ZebraLogic on z-ai, every other eval on
+# sail-research) are legacy-multi-provider sets (SCHEMAS.md section 4); kvt migrate builds their backend identity from
+# `legacy`, in this endpoint order. The GLM-4.7-Flash natives came from one endpoint (venice/fp8): not legacy.
 answers = "openrouter:glm5.3-zai-fp8"
 natives = { "glm4.7-flash" = "openrouter:glm4.7-flash-venice-fp8", "glm5.3" = "openrouter:glm5.3-zai-fp8" }
 parity_n = 20
+legacy = { answers = ["glm5.3-zai-fp8", "legacy-glm5.3-sail-research-fp8"], "native:glm5.3" = ["glm5.3-zai-fp8", "legacy-glm5.3-sail-research-fp8"] }
 
 [maps.sup1k]
 preset = "kvlingo"
@@ -32,10 +33,11 @@ override = { "stage1.nu" = 16, "stage1.docs.context_len" = 31488, "stage1.interc
 preset = "kvlingo-smoke"
 override = { "stage1.intercept" = { index = "auto" } }
 
-[controls]                      # A+LoRA / A+FT controls: none written yet
+[controls]                      # no controls for this pair (DECISIONS #2: only qwen3-1.7b__qwen3-8b)
 
 # GLM-5.3 has no thinking-off mode: reasoning-on evals only, generation evals as their _think variants (old
 # --bench-sub), the first 200 items everywhere (old --examples 200; BAMBOO 84 and LongBench v2 97 = all).
+# DECISIONS #8: think_only (10 evals): the natives exist and are migrated, the mapped arms cost GPU only.
 [evals]
 suite = "think_only"
 add = []

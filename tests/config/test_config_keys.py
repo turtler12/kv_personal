@@ -46,7 +46,7 @@ def test_run_key_stability(cfg_root: Path) -> None:
     src, rcv = _models(cfg_root)
     m = L.load_method("kvlingo", root=cfg_root)
     key = K.run_key(method=m, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs="a" * 16)
-    assert key == "48031e0b2ab55a69"   # pinned: identity(), the payload layout or the schema changed
+    assert key == "707f838f60e72840"   # pinned: identity(), the payload layout or the schema changed
     # non-identity ModelSpec fields (GPU count, cache dir, chunking, name, ...) never move the key
     for change in ({"gpus": 4}, {"prefill_chunk": 2048}, {"hf_cache": "disk"}, {"context_max": 8192},
                    {"geometry": {"layers": 1}}, {"name": "renamed"}, {"skip_modules": ("vision",)},
@@ -91,7 +91,7 @@ def test_result_key_stability(cfg_root: Path) -> None:
     src, rcv = _models(cfg_root)
     think = L.load_evals(root=cfg_root).evals["quality_think"]
     arm = ArmId(kind="mapped", label="map:sup1k", model="tiny-b", backend=HF, source="tiny-a",
-                pair="tiny-a__tiny-b", map_digest="50ee6faa75361234", map_dtype="bf16")
+                pair="tiny-a__tiny-b", map_digest="50ee6faa75361234", map_dtype="bf16", map_run_key="r" * 16)
     models = {"tiny-a": src, "tiny-b": rcv}
     fields = K.arm_fields(arm, models)
     key = K.result_key(spec=think, bench_version="v1", items="eval", arm=fields)
@@ -105,9 +105,16 @@ def test_result_key_stability(cfg_root: Path) -> None:
         else:
             assert K.result_key(spec=dataclasses.replace(think, **change), bench_version="v1", items="eval",
                                 arm=fields) != key
-    # labels / pair names are display only; the prompt kind (native vs qonly) is keyed
-    relabelled = dataclasses.replace(arm, label="map:renamed", pair="other__pair")
+    # labels / pair names / artifact dir keys are display / path only; the prompt kind (native vs qonly) is keyed
+    relabelled = dataclasses.replace(arm, label="map:renamed", pair="other__pair", map_run_key="rc-f6d4a0544319")
     assert K.arm_fields(relabelled, models) == fields
+    with pytest.raises(ValueError):                    # a mapped arm must locate its map
+        dataclasses.replace(arm, map_run_key=None)
+    ctrl = ArmId(kind="control", label="control:ft", model="tiny-a", backend=HF, pair="tiny-a__tiny-b",
+                 ckpt_digest="c" * 16, control_key="k" * 16)
+    assert K.arm_fields(ctrl, models) == K.arm_fields(dataclasses.replace(ctrl, control_key="j" * 16), models)
+    with pytest.raises(ValueError):
+        dataclasses.replace(ctrl, control_key=None)
     native = ArmId(kind="native", label="native:receiver", model="tiny-b", backend=HF)
     qonly = dataclasses.replace(native, kind="qonly", label="qonly:receiver")
     assert K.arm_fields(native, models) != K.arm_fields(qonly, models)

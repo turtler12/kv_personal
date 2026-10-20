@@ -63,7 +63,7 @@ scan_limit = 160000
 token_cap = 0
 [stage2]
 kind = "kl_distill"
-data = { kind = "selfstudy", prompts = "generic-selfstudy-v1", n_train = 1280, n_heldout = 100, context_len = 9216 }
+data = { kind = "selfstudy", prompts = "generic-selfstudy-v1", n_train = 1280, n_heldout = 100, context_len = 9216, answers_cap = 1024, answers_sampling = { think = { temperature = 0.6, top_p = 0.95, top_k = 20 }, nothink = { temperature = 0.7, top_p = 0.8, top_k = 20 } } }
 cont = { source = "stored", heldout_source = "same", mode = "natural", length = 1024 }
 adapter = { kind = "lowrank", rank = 16, hidden = 0, activation = "none", init_std = 0.02, alpha = "none", train_means = false }
 loss = { kl = 1, divergence = "forward", teacher_topk = "none", attn_out = 0, attn_map = 0, hidden = 0, layer_every = 1 }
@@ -119,7 +119,7 @@ budget_first = "none"
 budget_retry = "none"
 sampling = "none"
 n = 500
-scorer = "choice"
+scorer = "none"
 group = "long-off"
 label = "QuALITY"
 chance = 0.25
@@ -151,7 +151,7 @@ budget_first = "none"
 budget_retry = "none"
 sampling = "none"
 n = 500
-scorer = "choice"
+scorer = "none"
 group = "short-off"
 label = "HellaSwag"
 """,
@@ -174,9 +174,11 @@ override = { "stage1.nu" = 16, "stage1.intercept" = { index = "auto" } }
 kind = "sft"
 task = "deveval"
 prompts_eval = "deveval_task"
+n_train = 454
 mode = "full"
 target = "gold"
-traces_eval = "none"
+target_eval = "none"
+finished_only = false
 kd = false
 kd_weight = 0
 rank = 0
@@ -185,6 +187,7 @@ dropout = 0
 targets = []
 lr = 1e-5
 epochs = 2
+checkpoint_epoch = 2
 eff_batch = 8
 weight_decay = 0
 grad_clip = 1
@@ -213,10 +216,13 @@ retry_backoff_s = [60, 300, 900]
 push_every_s = 600
 push_moments_every_s = 3600
 push_resume_every_s = 1800
+allow_paid = true
+screen_n = "none"
 [[jobs]]
 pair = "tiny-a__tiny-b"
 maps = ["sup1k"]
 controls = []
+evals = []
 [[plots]]
 name = "ladder"
 kind = "ladder"

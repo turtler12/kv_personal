@@ -132,7 +132,8 @@ def test_pair(cfg_root: Path) -> None:
     nu16 = pair.maps["nu16"]
     assert nu16.method.stage1.nu == 16 and nu16.override["stage1.intercept"] == {"index": "auto"}
     assert isinstance(nu16.override["stage1.intercept"], s.FrozenMap) and dict(pair.maps["sup1k"].override) == {}
-    assert isinstance(pair.controls["ft_gold"], s.SftControl) and pair.controls["ft_gold"].traces_eval is None
+    assert isinstance(pair.controls["ft_gold"], s.SftControl) and pair.controls["ft_gold"].target_eval is None
+    assert pair.maps["sup1k"].legacy_run_key is None and pair.backends.legacy == {}
     assert pair.speed.teacher_memo_gb == 420.0 and pair.speed.train_batch == "auto"
     assert pair.evals.n_all is None
     _round_trip(pair)
@@ -157,5 +158,75 @@ def test_pair_checks(cfg_root: Path) -> None:
 def test_pipeline(cfg_root: Path) -> None:
     pipe = L.load_pipeline(cfg_root / "pipelines/pod.toml")
     assert pipe.name == "pod" and pipe.jobs[0].maps == ("sup1k",) and pipe.plots[0].pair is None
-    assert pipe.speed == s.SpeedConfig()
+    assert pipe.speed == s.SpeedConfig() and pipe.allow_paid and pipe.screen_n is None and pipe.jobs[0].evals == ()
     _round_trip(pipe)
+    text = (cfg_root / "pipelines/pod.toml").read_text()
+    write(cfg_root, "pipelines/smoke.toml", text.replace("allow_paid = true", "allow_paid = false")
+          .replace('screen_n = "none"', "screen_n = 10").replace("evals = []", 'evals = ["quality_off"]'))
+    smoke = L.load_pipeline(cfg_root / "pipelines/smoke.toml")
+    assert not smoke.allow_paid and smoke.screen_n == 10 and smoke.jobs[0].evals == ("quality_off",)
+    write(cfg_root, "pipelines/nopaid.toml", text.replace("allow_paid = true\n", ""))
+    with pytest.raises(s.ConfigError, match="allow_paid"):          # explicit: never assumed
+        L.load_pipeline(cfg_root / "pipelines/nopaid.toml")
+
+
+# ------------------------------------------------------------------------------------------------- DECISIONS
+def test_none_is_never_a_name(cfg_root: Path) -> None:
+    """TOML has no null: "none" means None, so it is refused as a name (DECISIONS #11)."""
+    with pytest.raises(s.ConfigError, match="bad model name 'none'"):
+        L.load_model("none", root=cfg_root)
+    text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace("[maps.nu16]", "[maps.none]"))
+    with pytest.raises(s.ConfigError, match="bad map name 'none'"):
+        L.load_pair("tiny-a__tiny-b", root=cfg_root)
+    write(cfg_root, "evals/x.toml", (cfg_root / "evals/short.toml").read_text().replace("[hellaswag]", "[none]"))
+    with pytest.raises(s.ConfigError, match="bad eval name 'none'"):
+        L.load_evals(root=cfg_root)
+
+
+def test_eval_scorer_registry(cfg_root: Path) -> None:
+    reg = L.load_evals(root=cfg_root)
+    assert reg.evals["quality_off"].scorer is None and reg.evals["quality_think"].scorer == "letter"
+    write(cfg_root, "evals/long.toml", (cfg_root / "evals/long.toml").read_text().replace('scorer = "letter"',
+                                                                                         'scorer = "nope"'))
+    with pytest.raises(s.ConfigError, match="unknown scorer 'nope'"):
+        L.load_evals(root=cfg_root)
+
+
+def test_legacy_map_entry(cfg_root: Path) -> None:
+    """DECISIONS #7: a migrated map trained under another identity is addressed by its explicit legacy run key."""
+    text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
+    entry = '[maps.old]\npreset = "kvlingo"\nlegacy_run_key = "rc-f6d4a0544319"\n'
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace("[maps.nu16]", entry + "[maps.nu16]"))
+    pair = L.load_pair("tiny-a__tiny-b", root=cfg_root)
+    assert pair.maps["old"].legacy_run_key == "rc-f6d4a0544319" and pair.maps["old"].method == pair.maps["sup1k"].method
+    _round_trip(pair)
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace("[maps.nu16]", entry.replace("rc-f6d4", "0123")
+                                                             + "[maps.nu16]"))
+    with pytest.raises(s.ConfigError, match="legacy_run_key must be"):
+        L.load_pair("tiny-a__tiny-b", root=cfg_root)
+
+
+def test_backend_rules(cfg_root: Path) -> None:
+    """A pair backend names a non-legacy endpoint of its own model; legacy multi-provider sets name known endpoints."""
+    ep = (cfg_root / "openrouter.toml").read_text()
+    write(cfg_root, "openrouter.toml", ep + ep.replace("tiny-b-pinned", "tiny-b-old").replace("novita", "sail")
+          + "legacy = true\n" + ep.replace("tiny-b-pinned", "tiny-a-pinned").replace('model = "tiny-b"',
+                                                                                     'model = "tiny-a"'))
+    eps = L.load_endpoints(root=cfg_root)
+    assert eps["tiny-b-old"].legacy and not eps["tiny-b-pinned"].legacy
+    assert eps["tiny-b-old"].identity() == {**eps["tiny-b-pinned"].identity(), "provider": "sail"}   # legacy unhashed
+    text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
+    ok = text.replace("parity_n = 20", 'parity_n = 20\nlegacy = { "native:tiny-b" = ["tiny-b-pinned", "tiny-b-old"] }')
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", ok)
+    assert L.load_pair("tiny-a__tiny-b", root=cfg_root).backends.legacy["native:tiny-b"] == ("tiny-b-pinned",
+                                                                                            "tiny-b-old")
+    bad = {"names a legacy": text.replace("openrouter:tiny-b-pinned", "openrouter:tiny-b-old"),
+           "stands for 'tiny-a', not 'tiny-b'": text.replace("openrouter:tiny-b-pinned", "openrouter:tiny-a-pinned"),
+           "unknown endpoint 'ghost'": ok.replace('"tiny-b-old"]', '"ghost"]'),
+           "not an artifact of this pair": ok.replace('"native:tiny-b" =', '"native:tiny-c" ='),
+           ">= 2 distinct endpoints": ok.replace('["tiny-b-pinned", "tiny-b-old"]', '["tiny-b-old"]')}
+    for msg, body in bad.items():
+        write(cfg_root, "pairs/tiny-a__tiny-b.toml", body)
+        with pytest.raises(s.ConfigError, match=msg):
+            L.load_pair("tiny-a__tiny-b", root=cfg_root)

@@ -85,9 +85,13 @@ Recolor (``mapper.fit_heterofold*``): hard-coded radius 4, jitter 1e-6, solve fl
 ``RWRidgeConfig`` gamma, clip_min, clip_max, min_gap, query_every, sinks -> ``RwridgeConfig``; query_block (memory
   bound, exact) -> ``SpeedConfig.rw_query_block``. Layer-scoring probe lambda 1e-6 -> ``TopkRidgeConfig.score_lam``.
 Controls: ``reason_sft --task`` (A+LoRA KL) -> ``LoraKLControl``; ``sft_small train`` -> ``SftControl`` (--mode,
-  --target gold, --kd, --kd-weight, --lr, --epochs, --eff-batch, --rank, --alpha, --dropout, --seed). ``--fold`` (DevEval
-  CV) DROPPED; targets ``8b_filt`` / ``8b_s0`` / ``8b_think`` collapse into ``target="traces"`` (the receiver's
-  traces-protocol rows); ``--teacher`` = the pair's receiver (not a field).
+  --target, --kd, --kd-weight, --lr, --epochs, --eff-batch, --rank, --alpha, --dropout, --seed, --finished-only ->
+  ``finished_only``; the per-epoch checkpoint picked by val -> ``checkpoint_epoch``; the task-train items ->
+  ``n_train``). ``--fold`` (DevEval CV) DROPPED; target ``gold`` -> ``"gold"``; ``8b_s0`` (the task map's own
+  first-pass trace file) -> ``"traces"`` (DevEval / QMSum) or ``"eval_rows"`` (MATH-500 / BCB, whose 8b_s0 rows
+  were merged with the seed-0 out-of-budget retry); ``8b_think`` -> ``"eval_rows"`` (the receiver's eval-protocol rows
+  on the task splits, first pass + retry merged); ``8b_filt`` DROPPED; ``--teacher`` = the pair's receiver (not a
+  field). Eff batch "8 below 500 items, else 16" is written out per control.
 Env knobs (never hashed): KVT_DISTILL_BATCH / KVT_GLM5_TRAIN_BATCH -> ``SpeedConfig.train_batch``;
   KVT_DISTILL_EVAL_BATCH / KVT_GLM5_HELDOUT_BATCH -> ``heldout_batch``; KVT_TEACHER_MEMO_GB -> ``teacher_memo_gb``;
   KVT_HELDOUT_SRC_CACHE_GB -> ``heldout_src_cache_gb``; KVT_PREFILL_CHUNK -> ``prefill_chunk`` (``"auto"`` =
@@ -319,16 +323,19 @@ class ModelSpec(_Config):
 class OpenRouterEndpoint(_Config):
     """A named, pinned OpenRouter endpoint (``configs/openrouter.toml``): requests send ``provider.order=[provider]``,
     ``allow_fallbacks=false`` and the quantization; the served dated slug is pinned from the first row and drift is
-    refused. ``rpm`` / ``workers`` are rate mechanics (not identity)."""
+    refused. ``rpm`` / ``workers`` are rate mechanics and ``legacy`` is a usage rule (none of them identity). A
+    ``legacy`` endpoint exists only so migrated rows resolve to a named endpoint: no pair backend may name it
+    (``kvt/config/load.py``), so no new generation ever uses it."""
 
     name: str
-    model: str                       # ModelSpec name it stands for
+    model: str | None                # ModelSpec name it stands for; None = a scorer-only endpoint (the QMSum judge)
     slug: str                        # e.g. "z-ai/glm-5.3"
     provider: str                    # e.g. "z-ai"
     quantization: str                # e.g. "fp8"
-    reasoning: Mapping[str, str]     # e.g. {"effort": "high"}; {} = provider default
+    reasoning: Mapping[str, str | int | bool]   # sent as is: {"effort": "high"}, {"max_tokens": 1024, "exclude": true}
     rpm: int
     workers: int
+    legacy: bool = False             # read-only: names the served endpoint of migrated rows; never generates
 
     def _check(self) -> None:
         self._require(self.rpm >= 1 and self.workers >= 1, f"{self.name}: rpm and workers >= 1")
@@ -452,7 +459,8 @@ class TopkRidgeConfig(_Config):
 @config_dataclass
 class RecolorConfig(_Config):
     """HeteroFold stage 1: closed-form moment-matching (Recolor) per target layer over the fixed source neighbourhood
-    {pi - radius, pi, pi + radius}; needs target covariances (``Stage1.target_cov``)."""
+    {pi - radius, pi, pi + radius}; needs target covariances (``Stage1.target_cov``) and no receiver capability (runs
+    on MLA pairs too, DECISIONS #1)."""
 
     kind: Literal["recolor"] = "recolor"
     docs: DocSetConfig
@@ -498,16 +506,28 @@ Stage1Config: TypeAlias = ReldepthRidgeConfig | TopkRidgeConfig | RecolorConfig 
 class SelfStudyData(_Config):
     """Generic stage 2 on a pinned prompt set (``generic-selfstudy-v1``): held-out = the first ``n_heldout`` rows,
     train = the next ``n_train``; prompts longer than ``context_len - cont.length`` are skipped; supervised span = the
-    receiver's turn (answer set, ``cont.source="stored"``) or the student's rollout."""
+    receiver's turn (answer set, ``cont.source="stored"``) or the student's rollout.
+
+    ``answers_cap`` / ``answers_sampling`` (DECISIONS #5) = the answer set this recipe trains on: its generation
+    ``cap`` (tail + turn tokens, the header's ``cap``) and its per-thinking-flag sampling (keys ``think`` and
+    ``nothink``, the header's ``sampling``; a row samples with the entry of its flag under the receiver's thinking
+    rule). Both are hashed with the method, so a recipe names its answers explicitly; ``cont.length <= answers_cap``
+    (the stored turn is truncated to ``cont.length``). The canonical sup1k value is cap 1024. Student rollouts
+    (``cont.source`` / ``heldout_source`` = ``student``) sample with ``answers_sampling`` too."""
 
     kind: Literal["selfstudy"] = "selfstudy"
     prompts: str
     n_train: int
     n_heldout: int
     context_len: int
+    answers_cap: int
+    answers_sampling: Mapping[str, Sampling]
 
     def _check(self) -> None:
         self._require(self.n_train >= 1 and self.n_heldout >= 1 and self.context_len >= 1, "bad sizes")
+        self._require(self.answers_cap >= 1, "answers_cap >= 1")
+        self._require(set(self.answers_sampling) == {"think", "nothink"},
+                      f"answers_sampling keys must be think and nothink, got {sorted(self.answers_sampling)}")
 
 
 @config_dataclass
@@ -683,6 +703,8 @@ class KLDistillConfig(_Config):
                           "traces: cont = stored, natural, length == trace_tokens")
         self._require(c.heldout_source == "same" or isinstance(d, SelfStudyData),
                       "heldout_source 'student' needs selfstudy data")
+        if isinstance(d, SelfStudyData):
+            self._require(c.length <= d.answers_cap, f"cont.length {c.length} > answers_cap {d.answers_cap}")
 
 
 @config_dataclass
@@ -762,17 +784,31 @@ class LoraKLControl(_Config):
 @config_dataclass
 class SftControl(_Config):
     """A+FT control (old ``sft_small train``): completion-only SFT of the SOURCE on the eval prompts of
-    ``prompts_eval`` (task train split) with targets ``gold`` (the bench reference) or ``traces`` (the receiver's rows
-    of ``traces_eval``); CE over answer tokens (+ ``kd_weight`` x forward KL to the receiver native when ``kd``).
-    ``mode`` ``full``: fp32 master weights, rank / alpha / dropout 0; ``lora``: LoRA on ``targets``. One checkpoint at
-    the end of ``epochs`` (CV folds dropped: lr and epochs are the recorded choices)."""
+    ``prompts_eval`` (its chat format and thinking flag) over the first ``n_train`` items of ``task``'s task-train
+    split. Targets:
+
+    * ``gold``: the bench reference answer (``target_eval`` None);
+    * ``traces``: the receiver's rows of the traces-mode eval ``target_eval`` (old ``8b_s0`` on DevEval / QMSum: the
+      task map's own first-pass traces);
+    * ``eval_rows``: the receiver's rows of the generate-mode eval ``target_eval`` on the task splits, first pass +
+      out-of-budget retry merged (old ``8b_think`` on thinking-on benches; old ``8b_s0`` + seed-0 retry on MATH-500 /
+      BCB). Trained on as generated (``gen_ids``).
+
+    Looped targets are always dropped; ``finished_only`` also drops out-of-budget ones. Loss: token-mean CE over the
+    answer tokens of the effective batch (+ ``kd_weight`` x forward KL to the receiver native when ``kd``). ``mode``
+    ``full``: fp32 master weights, rank / alpha / dropout 0; ``lora``: LoRA on ``targets``. AdamW; linear warmup over
+    ``warmup_frac`` of the ``epochs``-epoch schedule (old ``max(1, round(warmup_frac * total))`` steps), then
+    ``schedule``; a seeded permutation per epoch. The kept checkpoint is the one after ``checkpoint_epoch`` epochs of
+    that ``epochs``-epoch schedule (the old per-epoch checkpoint picked on val or by the fixed E*; CV folds dropped)."""
 
     kind: Literal["sft"] = "sft"
     task: str
     prompts_eval: str
+    n_train: int
     mode: Literal["full", "lora"]
-    target: Literal["gold", "traces"]
-    traces_eval: str | None
+    target: Literal["gold", "traces", "eval_rows"]
+    target_eval: str | None
+    finished_only: bool
     kd: bool
     kd_weight: float
     rank: int
@@ -781,6 +817,7 @@ class SftControl(_Config):
     targets: tuple[str, ...]
     lr: float
     epochs: int
+    checkpoint_epoch: int
     eff_batch: int
     weight_decay: float
     grad_clip: float
@@ -789,14 +826,18 @@ class SftControl(_Config):
     seed: int
 
     def _check(self) -> None:
-        self._require((self.traces_eval is not None) == (self.target == "traces"), "traces_eval iff target traces")
+        self._require((self.target_eval is not None) == (self.target != "gold"), "target_eval iff target != gold")
+        self._require(not (self.finished_only and self.target == "gold"), "finished_only applies to model targets")
         if self.mode == "full":
             self._require(self.rank == 0 and self.alpha == 0 and self.dropout == 0 and not self.targets,
                           "full: rank 0, alpha 0, dropout 0, no targets")
         else:
             self._require(self.rank >= 1 and bool(self.targets), "lora: rank >= 1 and targets")
         self._require(self.kd or self.kd_weight == 0, "kd_weight needs kd")
-        self._require(self.epochs >= 1 and self.eff_batch >= 1 and self.lr > 0, "epochs, eff_batch >= 1; lr > 0")
+        self._require(self.epochs >= 1 and self.eff_batch >= 1 and self.lr > 0 and self.n_train >= 1,
+                      "epochs, eff_batch, n_train >= 1; lr > 0")
+        self._require(1 <= self.checkpoint_epoch <= self.epochs, "1 <= checkpoint_epoch <= epochs")
+        self._require(0 <= self.warmup_frac < 1 and self.weight_decay >= 0 and self.grad_clip > 0, "bad optim")
 
 
 ControlConfig: TypeAlias = LoraKLControl | SftControl
@@ -813,7 +854,13 @@ class EvalSpec(_Config):
     no retry, looped rows dropped by consumers). ``split``: ``ctx`` = the source prefills the context piece and the
     receiver processes the question; ``full`` = the whole prompt is mapped (short QA). Hashed into result_key: mode,
     format, split, thinking, budgets, sampling, seed, context_cap, score_after_think, filter_tokenizer (+ bench version
-    and the arm). Not hashed: n, screen_n, scorer, group, label, chance, task_splits."""
+    and the arm). Not hashed: n, screen_n, scorer, group, label, chance, task_splits.
+
+    ``scorer``: a name of ``kvt.scoring.base.SCORERS`` (a separate CPU score step), or None = the result row's
+    ``correct`` is final (choice evals, scored in run) / never scored (traces). Traces evals: the step extent comes
+    from the consumer (``TraceData`` / control: ``n_train`` task-train items + ``n_heldout`` task-val items), never
+    from ``n`` / ``screen_n``; ``n`` is the largest train-item count a consumer may ask for, and ``kvt run --plan``
+    checks that every consumer's ``trace_tokens`` fits ``budget_first``."""
 
     id: str
     bench: str
@@ -826,7 +873,7 @@ class EvalSpec(_Config):
     sampling: Sampling | None
     n: int
     screen_n: int
-    scorer: str
+    scorer: str | None
     score_after_think: bool
     group: str
     label: str
@@ -847,7 +894,10 @@ class EvalSpec(_Config):
             self._require(self.format == "chat" and self.budget_first is not None and self.sampling is not None,
                           f"{self.id}: generate/traces = chat format, budget_first and sampling")
         if self.mode == "traces":
-            self._require(self.budget_retry is None and self.task_splits, f"{self.id}: traces = no retry, task splits")
+            self._require(self.budget_retry is None and self.task_splits and self.scorer is None,
+                          f"{self.id}: traces = no retry, task splits, no scorer")
+        if self.mode == "choice":
+            self._require(self.scorer is None, f"{self.id}: choice evals are scored in run (scorer none)")
         if self.budget_retry is not None:
             self._require(self.budget_first is not None and self.budget_retry > self.budget_first,
                           f"{self.id}: budget_retry > budget_first")
@@ -944,20 +994,51 @@ class LayoutConfig(_Config):
 @config_dataclass
 class BackendsConfig(_Config):
     """``answers`` = backend of the receiver's answer sets; ``natives`` = backend per model name for native / qonly
-    arms (``"hf"`` | ``"openrouter:<endpoint>"``); ``parity_n`` = rows of the optional, non-blocking parity report."""
+    arms (``"hf"`` | ``"openrouter:<endpoint>"``, never a legacy endpoint); ``parity_n`` = rows of the optional,
+    non-blocking parity report.
+
+    ``legacy`` declares the migrated ``legacy-multi-provider`` sets of this pair (SCHEMAS.md section 4): artifact
+    (``"answers"`` | ``"native:<model>"``) -> the endpoint names (``configs/openrouter.toml``) its migrated rows mix, in
+    the order the migration's backend identity lists them. Recorded, never hashed itself: ``kvt migrate`` builds the
+    ``{"kind": "legacy-multi-provider", "endpoints": [identity, ...]}`` backend from it and the plot footer names it.
+    New generations always use ``answers`` / ``natives``."""
 
     answers: str
     natives: Mapping[str, str]
     parity_n: int
+    legacy: Mapping[str, tuple[str, ...]] = field(default_factory=FrozenMap)
+
+    def _check(self) -> None:
+        self._require(self.parity_n >= 0, "parity_n >= 0")
+        for art, eps in self.legacy.items():
+            kind, _, model = art.partition(":")
+            self._require(art == "answers" or (kind == "native" and bool(model)),
+                          f"legacy artifact {art!r} must be 'answers' or 'native:<model>'")
+            self._require(len(eps) >= 2 and len(set(eps)) == len(eps),
+                          f"legacy {art}: a multi-provider set names >= 2 distinct endpoints")
 
 
 @config_dataclass
 class MapEntry(_Config):
-    """A named map of a pair: method preset + dotted overrides (recorded) -> the resolved ``method``."""
+    """A named map of a pair: method preset + dotted overrides (recorded) -> the resolved ``method``.
+
+    ``legacy_run_key`` (DECISIONS #7): set only for a MIGRATED map whose training identity differs from today's
+    ``ModelSpec`` (Mistral nu8 / nu16 fitted on stage-1 docs without ``<s>``). Such a map is read-only: it is never
+    fitted and never re-keyed under the current identity (so it cannot collide with a new fit of the same method); it
+    lives at ``maps/<pair>/<legacy_run_key>/`` with the identities it was trained with in its record. The key is the
+    legacy run hash (``"rc-<12 hex>"``), a namespace disjoint from the 16-hex run keys. ``method`` still holds the
+    method fields the preset reproduces."""
 
     preset: str
     override: Mapping[str, object]
     method: MethodConfig
+    legacy_run_key: str | None
+
+    def _check(self) -> None:
+        k = self.legacy_run_key
+        self._require(k is None or (k.startswith("rc-") and len(k) == 15
+                                    and all(c in "0123456789abcdef" for c in k[3:])),
+                      f"legacy_run_key must be 'rc-<12 hex>', got {k!r}")
 
 
 @config_dataclass
@@ -1009,11 +1090,17 @@ class PairConfig(_Config):
 # ------------------------------------------------------------------------------------------------- pipelines
 @config_dataclass
 class JobConfig(_Config):
-    """One DAG job: a pair, which of its maps and controls; natives, evals, scores and plots follow from the pair."""
+    """One DAG job: a pair, which of its maps and controls; natives, scores and plots follow from the pair. ``evals``
+    = the eval ids this job runs: empty = the pair's whole selection (``EvalSelection``), otherwise a subset of it
+    (checked at ``kvt run --plan``)."""
 
     pair: str
     maps: tuple[str, ...]
     controls: tuple[str, ...]
+    evals: tuple[str, ...]
+
+    def _check(self) -> None:
+        self._require(len(set(self.evals)) == len(self.evals), "evals: no duplicates")
 
 
 @config_dataclass
@@ -1040,7 +1127,12 @@ class PlotConfig(_Config):
 @config_dataclass
 class PipelineConfig(_Config):
     """``configs/pipelines/<name>.toml``: what ``kvt run`` builds. Phases are fixed: answers/traces || stats -> fit ->
-    screen -> score -> plot -> full -> score -> plot; natives and controls are independent nodes."""
+    screen -> score -> plot -> full -> score -> plot; natives and controls are independent nodes.
+
+    ``allow_paid`` (DECISIONS #4): paid OpenRouter calls need it set. Without it ``kvt run --plan`` refuses every step
+    that would call OpenRouter: answer sets and native / qonly arms on an ``openrouter:`` backend, parity rows and
+    the QMSum judge (``kvt.scoring.base.SCORERS[...].endpoint``). ``screen_n`` replaces every eval's ``screen_n`` in the
+    screen phase (clipped to the eval's n); like n it never enters a key."""
 
     name: str
     gpus: int
@@ -1049,6 +1141,8 @@ class PipelineConfig(_Config):
     push_every_s: int
     push_moments_every_s: int
     push_resume_every_s: int
+    allow_paid: bool                 # False: --plan refuses every step that calls OpenRouter (DECISIONS #4)
+    screen_n: int | None             # overrides EvalSpec.screen_n for every screen of this pipeline (not hashed)
     jobs: tuple[JobConfig, ...]
     plots: tuple[PlotConfig, ...]
     speed: SpeedConfig
@@ -1056,6 +1150,7 @@ class PipelineConfig(_Config):
     def _check(self) -> None:
         self._require(self.gpus >= 0 and self.retries >= 0, "gpus, retries >= 0")
         self._require(len(self.retry_backoff_s) >= self.retries, "one backoff per retry")
+        self._require(self.screen_n is None or self.screen_n >= 1, "screen_n >= 1")
 
 
 def iter_config_classes() -> Iterable[type]:

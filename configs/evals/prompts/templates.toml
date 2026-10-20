@@ -1,0 +1,115 @@
+# Prompt templates of every kept bench (DECISIONS #16: every instruction an eval shows the model is visible here, not
+# buried in loader code). kvt/evals/benches renders an item's context / question bodies from its record fields with
+# these templates; kvt/evals/protocol.py assembles the eval format (choice letters, choice option text, chat) from the
+# same table. The resolved table of a bench is hashed into its version (kvt.evals.benches.templates), so editing a
+# template re-keys that bench's results. tests/evals pins the rendered prompts to the old loaders byte for byte.
+#
+# Fields (str.format templates over the record fields each loader documents):
+#   context                  the span the source prefills under split = "ctx" ("" = no context: short QA)
+#   question                 the question body (no answer cue, no options, no answer-format instruction)
+#   answer_cue               raw (choice) formats: appended after the question (and the lettered options)
+#   option_line              one listed option ({letter}, {option}); letters and chat formats of option benches
+#   letters                  option letters, in order
+#   continuation             option_nll: the scored continuation of one option ({option})
+#   chat_instruction         chat format: appended after the question (+ options); "" = none
+#   strip_before_instruction chat format: strip the question + options before the instruction (old
+#                            reason_benches.letters_think_item) or keep them verbatim (old ZebraLogic items)
+#   qonly_context            choice formats of the qonly arm: the placeholder that replaces the context (old
+#                            benchmarks/qonly.py); chat formats of the qonly arm drop the context instead (old Bq / Aq)
+# A bench table overrides [defaults] field by field.
+
+[defaults]
+context = ""
+answer_cue = "\nAnswer:"
+option_line = "\n{letter}. {option}"
+letters = "ABCDEFGHIJ"
+continuation = " {option}"
+chat_instruction = "\n\nThink it through, then answer with the letter of the correct option, in the form \"Answer: X\"."
+strip_before_instruction = true
+qonly_context = "(document omitted)\n\n"
+
+# ---------------------------------------------------------------------------------------------------- short QA
+# Option text continuation (old kvt/benchmarks/{hellaswag,piqa,arc}.py). {text} = the dataset's selection field,
+# stripped (old data.select_deterministic_samples); options = the raw option texts.
+[hellaswag]
+question = "{text}"
+answer_cue = ""
+
+[piqa]
+question = "{text}"
+answer_cue = ""
+
+[arc_challenge]
+question = "Question: {text}"
+
+# ---------------------------------------------------------------------------------------------------- long QA
+# Old kvt/benchmarks/{quality,contractnli,bamboo,longhealth,longbench2}.py contexts / tails (the tail minus its answer
+# cue is the question body). Options = the option texts stripped (old spec._letter_options).
+# {article} = the QuALITY article cut at 100,000 characters (old _MAX_ARTICLE_CHARS guard; no eval article is cut).
+[quality_d50q10]
+context = "{article}\n\n"
+question = "Question: {question}"
+
+# The canonical ContractNLI question (old contractnli.tail_options_only): no "Answer Yes, No, or Not mentioned.".
+[contractnli_d50q10]
+context = "Contract:\n{premise}\n\n"
+question = "Hypothesis: {hypothesis}\nQuestion: According to the contract, is the hypothesis true?"
+
+# {paper} = the paper text stripped.
+[bamboo_paperqa_16k]
+context = "Paper:\n{paper}\n\n"
+question = "Question: {question}"
+
+# {record} = the instruction + patient record of the dataset prompt (everything before its last "\n\nQuestion: ", plus
+# "\n\n"); {question} = the text after it, stripped (old longhealth.split_prompt).
+[longhealth_test]
+context = "{record}"
+question = "Question: {question}"
+
+# {document} / {question} = the item's context / question, stripped.
+[longbench2_28k]
+context = "Document:\n{document}\n\n"
+question = "Question: {question}"
+
+# ---------------------------------------------------------------------------------------------------- ZebraLogic
+# Old reason_benches._zebra_items: {puzzle} = the puzzle rstripped; options listed verbatim, then the answer format.
+[zebralogic]
+context = "Solve the following logic puzzle.\n\n{puzzle}"
+question = "Question: {question}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+strip_before_instruction = false
+
+# 1018 Mistral protocol (old reason_benches._zebra_cot_items): the same items, the think-then-answer instruction.
+[zebralogic_cot]
+context = "Solve the following logic puzzle.\n\n{puzzle}"
+question = "Question: {question}"
+chat_instruction = "\n\nThink it through, then answer with the letter of the correct option, in the form \"Answer: X\"."
+strip_before_instruction = false
+
+# ---------------------------------------------------------------------------------------------------- generation
+# Free-text benches (scored after generation): no options, no instruction after the question.
+# QMSum (old gen_qmsum.QUESTION): {transcript} = "speaker: content" lines verbatim; {query} = the query stripped.
+[qmsum]
+context = "{transcript}"
+question = "Answer the following query about the meeting above in about 80 words.\nQuery: {query}"
+chat_instruction = ""
+
+# MATH-500 (old gen_math500.QUESTION): {problem} = the problem stripped.
+[math500]
+context = "{problem}"
+question = "Solve the problem above. Put your final answer within \\boxed{{}}."
+chat_instruction = ""
+
+# BigCodeBench (old gen_bcb.context_of / QUESTION): {complete_prompt} = the complete prompt without its outer newlines.
+[bcb]
+context = "```python\n{complete_prompt}\n```"
+question = "Please provide a self-contained Python script that solves the problem above in a markdown code block."
+chat_instruction = ""
+
+# DevEval (old gen_deveval.split_prompt): the official local-completion prompt cut at "The code to be completed is:";
+# {code_above} = the fenced file part ("```Python\n<file above the function>\n```"), {name} = the function name,
+# {completion} = the prompt from "The code to be completed is:" on.
+[deveval]
+context = "{code_above}"
+question = "Please complete the {name} function based on the code above.\n\n{completion}"
+chat_instruction = ""

@@ -22,3 +22,6 @@ mistral13 = ["hellaswag", "piqa", "arc", "zebralogic_cot", "quality_off", "contr
 # old 1018 report evaluated QuALITY-off, DevEval and QMSum, all reasoning off).
 off12 = ["hellaswag", "piqa", "arc", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
          "longbench2_off", "deveval", "qmsum", "math500", "bcb"]
+# The three evals of the ERNIE-4.5 report (reports/1018_nonqwen_generic.md: QuALITY-off, DevEval, QMSum; all
+# reasoning off). DECISIONS #8: the ERNIE pair runs what was actually run; growing it is a one-line change (off12).
+ernie3 = ["quality_off", "deveval", "qmsum"]

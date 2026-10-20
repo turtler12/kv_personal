@@ -20,7 +20,7 @@ from kvt.config.load import (
     load_pipeline,
     read_toml,
 )
-from kvt.config.schema import EvalSelection, MethodConfig, TraceData
+from kvt.config.schema import EvalSelection, KLDistillConfig, LoraKLControl, MethodConfig, SftControl, TraceData
 
 CONFIGS = paths.configs_dir()
 LEGACY_RC = paths.repo_root() / "scratchpads" / "cleanup" / "legacy_rc"
@@ -58,13 +58,19 @@ def test_endpoints() -> None:
     # old or_native LIMITED_ENDPOINTS: z-ai/fp8 is new-account limited (LIMITED_RPM 18); the others are not
     assert [eps[n].rpm for n in sorted(eps)] == [600, 18, 600, 600]
     models = set(_stems("models"))
-    assert {e.model for n, e in eps.items() if not n.startswith("qmsum-judge")} <= models
+    assert {e.model for e in eps.values() if e.model is not None} <= models
+    judge = eps["qmsum-judge-gemini-2.5-flash"]
+    assert judge.model is None and dict(judge.reasoning) == {"max_tokens": 1024, "exclude": True}   # typed, as sent
+    assert [n for n, e in eps.items() if e.legacy] == ["legacy-glm5.3-sail-research-fp8"]
+    from kvt.scoring.base import SCORERS
+    assert all(sc.endpoint is None or (sc.endpoint in eps and eps[sc.endpoint].model is None)
+               for sc in SCORERS.values())
 
 
 def test_eval_registry() -> None:
     reg = load_evals()
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "think_only": 10,
-                                                           "mistral13": 13, "off12": 12}
+                                                           "mistral13": 13, "off12": 12, "ernie3": 3}
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval_think", "bcb_think"}
     for e in reg.evals.values():
         assert e.filter_tokenizer == "qwen3-1.7b" and e.context_cap == 32768 and e.seed == 0
@@ -142,11 +148,12 @@ REPLACEMENT: dict[str, tuple[Callable[[], MethodConfig], dict[str, object]]] = {
     "1017_receiver_sup1k": (lambda: load_method("kvlingo"), NO_INTERCEPT),
     "1018_glm5_sup1k": (lambda: _pair_map("glm4.7-flash__glm5.3", "sup1k"), GLM_INTERCEPT),
     "1018_glm5_sup1k_nu16": (lambda: _pair_map("glm4.7-flash__glm5.3", "sup1k_nu16"), GLM_INTERCEPT),
-    "1018_mistral_sup1k_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "sup1k"), NO_INTERCEPT),
+    # fitted WITHOUT <s>: read-only legacy entries (DECISIONS #7; their legacy_run_key is checked below)
+    "1018_mistral_sup1k_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "legacy_sup1k"), NO_INTERCEPT),
     "1018_mistral_sup1k_nu16_bos_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "sup1k_nu16"),
                                            NO_INTERCEPT),
-    # nu 16 WITHOUT base.bos: once BOS is a model property its method fields equal the nu16_bos entry's
-    "1018_mistral_sup1k_nu16_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "sup1k_nu16"), NO_INTERCEPT),
+    "1018_mistral_sup1k_nu16_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "legacy_sup1k_nu16"),
+                                       NO_INTERCEPT),
     # stage-1-only base fit of the Mistral run (no pair entry: kvlingo with stage 2 switched off)
     "1018_mistral_base_nu8_L31500": (lambda: load_method("kvlingo", {"stage1.docs.context_len": 31500,
                                                                      "stage2": "none"}), NO_INTERCEPT),
@@ -359,3 +366,116 @@ def test_task_presets_one_per_legacy_task_rc() -> None:
         p.stem.removeprefix("1013_task_").rsplit("_", 1) for p in LEGACY_RC.glob("1013_task_*.json")))
     for preset in task:
         assert "extends" not in (CONFIGS / "methods" / f"{preset}.toml").read_text().split("\n[")[0]
+
+
+# ------------------------------------------------------------------------------------------------- DECISIONS 1-9
+def test_eval_selections_are_what_ran() -> None:
+    """DECISIONS #8: each pair's default selection = what was actually run."""
+    reg = load_evals()
+    sel = {n: resolve_evals(load_pair(n).evals, reg.suites) for n in _stems("pairs")}
+    ladder = list(reg.suites["ladder"])
+    assert sorted(sel["qwen3-1.7b__qwen3-8b"]) == sorted(list(reg.suites["full18"]) + ["deveval_think", "bcb_think"])
+    for n in ("qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b", "qwen3-4b__qwen3-8b",
+              "qwen3-4b__qwen3-14b", "qwen3-4b__qwen3-32b"):
+        assert sel[n] == ladder, n
+    assert sel["ministral-3b__mistral-128b"] == list(reg.suites["mistral13"])
+    assert sel["glm4.7-flash__glm5.3"] == list(reg.suites["think_only"]) and len(sel["glm4.7-flash__glm5.3"]) == 10
+    assert sel["ernie-0.3b__ernie-21b"] == ["quality_off", "deveval", "qmsum"]
+
+
+def test_answer_caps() -> None:
+    """DECISIONS #5: the canonical cap is 1024; the 8B answer set (cap-4096 turns truncated) is named as such."""
+    def cap(pair: str, m: str = "sup1k") -> int:
+        return load_pair(pair).maps[m].method.stage2.data.answers_cap   # type: ignore[union-attr]
+
+    assert load_method("kvlingo").stage2.data.answers_cap == 1024     # type: ignore[union-attr]
+    assert cap("qwen3-1.7b__qwen3-8b") == cap("qwen3-4b__qwen3-8b") == 4096
+    assert cap("qwen3-1.7b__qwen3-4b") == cap("glm4.7-flash__glm5.3") == cap("ernie-0.3b__ernie-21b") == 1024
+
+
+def test_legacy_entries() -> None:
+    """DECISIONS #7 (Mistral maps fitted without <s>) and the GLM legacy multi-provider sets (ifc_P1-configs #3)."""
+    maps = load_pair("ministral-3b__mistral-128b").maps
+    for name, stem in (("legacy_sup1k", "1018_mistral_sup1k_L31500"),
+                       ("legacy_sup1k_nu16", "1018_mistral_sup1k_nu16_L31500")):
+        rc = json.loads((LEGACY_RC / f"{stem}.json").read_text())
+        assert maps[name].legacy_run_key == f"rc-{rc['run_hash']}" and not _legacy(rc, "base").get("bos")
+    assert {n for n, m in maps.items() if m.legacy_run_key} == {"legacy_sup1k", "legacy_sup1k_nu16"}
+    assert all(m.legacy_run_key is None for p in _stems("pairs") if p != "ministral-3b__mistral-128b"
+               for m in load_pair(p).maps.values())
+    glm = load_pair("glm4.7-flash__glm5.3").backends
+    assert set(glm.legacy) == {"answers", "native:glm5.3"}
+    assert all(set(v) == {"glm5.3-zai-fp8", "legacy-glm5.3-sail-research-fp8"} for v in glm.legacy.values())
+    assert all(not load_pair(p).backends.legacy for p in _stems("pairs") if p != "glm4.7-flash__glm5.3")
+
+
+# old 1015 FT checkpoints of the plot of record (tools/ft1015/plot_cfgs_1015.json): control -> checkpoint epoch
+FT_EPOCHS = {"ft_distill_deveval": 3, "ft_distill_qmsum": 3, "ft_distill_math500": 3, "ft_distill_bcb": 2,
+             "ft_distill_zebralogic": 3, "ft_distill_quality": 3, "ft_distill_contractnli": 2,
+             "ft_distill_longhealth": 3, "ft_distill_bamboo": 3, "ft_distill_longbench2": 3,
+             "ft_gold_deveval": 2, "ft_gold_qmsum": 3, "ft_gold_math500": 1, "ft_gold_bcb": 3}
+LORA_BENCHES = ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval")
+
+
+def test_controls_of_the_plot_of_record() -> None:
+    """DECISIONS #2: A+LoRA (r3 / r32, the KVLingo task map's data / optim / stop) and A+FT (distill-8B, gold) on
+    the 1.7B -> 8B pair only; every eval a control names exists with the right protocol."""
+    reg = load_evals().evals
+    ctrls = load_pair("qwen3-1.7b__qwen3-8b").controls
+    lora = {f"lora_r{r}_task_{b}" for r in (3, 32) for b in LORA_BENCHES}
+    assert set(ctrls) == lora | set(FT_EPOCHS)
+    for r in (3, 32):
+        for b in LORA_BENCHES:
+            c, task = ctrls[f"lora_r{r}_task_{b}"], load_method(f"kvlingo-task-{b}")
+            assert isinstance(c, LoraKLControl) and isinstance(task.stage2, KLDistillConfig)
+            assert (c.data, c.optim, c.stop, c.seed) == (task.stage2.data, task.stage2.optim, task.stage2.stop,
+                                                         task.seed)
+            assert c.rank == r and c.alpha == r and c.init_std == task.stage2.adapter.init_std
+    for name, ep in FT_EPOCHS.items():
+        c = ctrls[name]
+        assert isinstance(c, SftControl) and c.checkpoint_epoch == ep and c.epochs == 3 and c.mode == "full"
+        assert c.lr == (5e-6 if c.kd else 1e-5) and c.kd == name.startswith("ft_distill") == c.finished_only
+        assert c.eff_batch in (8, 16) and c.weight_decay == 0.01 and c.warmup_frac == 0.05
+        pe = reg[c.prompts_eval]
+        assert pe.bench == c.task and pe.task_splits and pe.mode == "generate", name
+        if c.target_eval is not None:
+            te = reg[c.target_eval]
+            assert te.bench == c.task and te.thinking == pe.thinking, name
+            assert te.mode == ("traces" if c.target == "traces" else "generate") and te.task_splits, name
+    assert all(not load_pair(p).controls for p in _stems("pairs")
+               if p not in ("qwen3-1.7b__qwen3-8b", "qwen3-0.6b__qwen3-1.7b"))
+
+
+def test_trace_consumers_fit_their_traces() -> None:
+    """Every TraceData consumer (pair maps, controls) reads a traces eval of its bench whose first-pass budget holds
+    its trace_tokens (thinking on: + the 64-token margin) and whose n covers its train items (the --plan check)."""
+    reg = load_evals().evals
+    for name in _stems("pairs"):
+        pair = load_pair(name)
+        datas = [getattr(m.method.stage2, "data", None) for m in pair.maps.values()]
+        datas += [c.data for c in pair.controls.values() if isinstance(c, LoraKLControl)]
+        for d in datas:
+            if isinstance(d, TraceData):
+                ev = reg[d.traces_eval]
+                assert ev.mode == "traces" and ev.bench == d.task, (name, d)
+                assert d.trace_tokens + (64 if ev.thinking else 0) <= ev.budget_first and d.n_train <= ev.n, (name, d)
+
+
+def test_method_smoke_pair_and_smoke_pipeline() -> None:
+    """DECISIONS #9 (0.6B -> 1.7B method smokes) and #4 (the smoke pipeline has no paid steps, 2 evals per job)."""
+    smoke = load_pair("qwen3-0.6b__qwen3-1.7b")
+    kinds = {(m.method.stage1.kind, getattr(m.method.stage2, "kind", None)) for m in smoke.maps.values()}
+    assert kinds == {("reldepth_ridge", "kl_distill"), ("topk_ridge", None), ("recolor", "attn_calib"),
+                     ("rwridge", None)}
+    assert {c.kind for c in smoke.controls.values()} == {"lora_kl", "sft"}
+    pipe = load_pipeline(CONFIGS / "pipelines" / "smoke.toml")
+    assert not pipe.allow_paid and pipe.screen_n == 10
+    reg = load_evals()
+    from kvt.scoring.base import SCORERS
+    for job in pipe.jobs:
+        pair = load_pair(job.pair)
+        assert len(job.evals) == 2 and set(job.evals) <= set(resolve_evals(pair.evals, reg.suites)), job
+        assert all(reg.evals[e].scorer is None or SCORERS[reg.evals[e].scorer].endpoint is None for e in job.evals)
+        b = pair.backends
+        assert b.answers == "hf" and set(b.natives.values()) == {"hf"}, job.pair   # nothing paid
+        assert set(job.controls) <= set(pair.controls)

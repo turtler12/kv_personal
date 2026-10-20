@@ -1,0 +1,486 @@
+# Migration manifest (kvt/migrate/spec.py): WHICH legacy artifacts back the plots of record and WHERE they live,
+# relative to the read-only legacy root. Every path here is resolved and checked by `kvt migrate plan` on the pod;
+# entries marked VERIFY below were reconstructed from the old pod kits / reader reports (scratchpads/cleanup/readers)
+# and must be confirmed against the volume's actual layout before `apply` (plan reports them as missing otherwise).
+# Keys, recipes and layouts come from configs/; nothing here is hashed.
+
+legacy_root = "/workspace/lambda_OT/kvt"
+
+[models]  # new ModelSpec name -> old kvt/registry.py name (old result dirs, pair strings, policy store keys)
+"qwen3-0.6b" = "0.6B"
+"qwen3-1.7b" = "1.7B"
+"qwen3-4b" = "4B"
+"qwen3-8b" = "8B"
+"qwen3-14b" = "14B"
+"qwen3-32b" = "32B"
+"ministral-3b" = "ministral-3B"
+"mistral-128b" = "mistral-128B"
+"ernie-0.3b" = "ernie-0.3B"
+"ernie-21b" = "ernie-21B"
+"glm4.7-flash" = "glm4.7-flash"
+"glm5.3" = "glm5.3"
+
+[benches]  # eval id -> old bench name (reason result dirs; choice evals: the evaluate-benchmark cache base)
+hellaswag = "hellaswag"
+piqa = "piqa"
+arc = "arc_challenge"
+quality_off = "quality_d50q10"
+contractnli_off = "contractnli_d50q10"
+bamboo_off = "bamboo_paperqa_16k"
+longhealth_off = "longhealth_test"
+longbench2_off = "longbench2_28k"
+zebralogic = "zebralogic"
+zebralogic_cot = "zebralogic_cot"
+quality_think = "quality_d50q10_think"
+contractnli_think = "contractnli_d50q10_think"
+bamboo_think = "bamboo_paperqa_16k_think"
+longhealth_think = "longhealth_test_think"
+longbench2_think = "longbench2_28k_think"
+deveval = "deveval"
+qmsum = "qmsum"
+math500 = "math500"
+bcb = "bcb"
+deveval_think = "deveval_think"
+qmsum_think = "qmsum_think"
+math500_think = "math500_think"
+bcb_think = "bcb_think"
+
+[scorer_locks]  # the +env-<hash> of the plotted legacy keys (old plot_1013_p1.BCB_KEY, gen_math500.scorer_key)
+bcb = "31ee2bc7f098"
+math500 = "9899c2d7a885"
+# deveval: the legacy key "deveval-score-v2-clean" has no lock; its rows are filed with harness_lock none (a user
+# decision may pin the rebuilt env's lock instead, see the agent report).
+
+# ------------------------------------------------------------------------------------------------- answer sets
+[[answers]]
+name = "qwen3-4b-sup1k"
+format = "policy_store"
+path = "policy_answers/4B/cap1024"
+receiver = "qwen3-4b"
+prompt_set = "generic-selfstudy-v1"
+pair = "qwen3-1.7b__qwen3-4b"
+map = "sup1k"
+
+[[answers]]
+# The 8B reference turns: sampled at cap 4096, cut to 1024 (tools/truncate_policy_store.py, truncated_from); filed
+# under cap 4096 with the note "answers truncated from cap 4096" (SCHEMAS.md 4); the 1.7B->8B / 4B->8B recipes name
+# it with answers_cap = 4096.
+name = "qwen3-8b-sup1k"
+format = "policy_store"
+path = "policy_answers/8B/cap1024"
+receiver = "qwen3-8b"
+prompt_set = "generic-selfstudy-v1"
+pair = "qwen3-1.7b__qwen3-8b"
+map = "sup1k"
+
+[[answers]]
+name = "qwen3-14b-sup1k"
+format = "policy_store"
+path = "policy_answers/14B/cap1024"
+receiver = "qwen3-14b"
+prompt_set = "generic-selfstudy-v1"
+pair = "qwen3-1.7b__qwen3-14b"
+map = "sup1k"
+
+[[answers]]
+name = "qwen3-32b-sup1k"
+format = "policy_store"
+path = "policy_answers/32B/cap1024"
+receiver = "qwen3-32b"
+prompt_set = "generic-selfstudy-v1"
+pair = "qwen3-1.7b__qwen3-32b"
+map = "sup1k"
+
+[[answers]]
+name = "mistral-128b-sup1k"
+format = "policy_store"
+path = "policy_answers/mistral-128B/cap1024"
+receiver = "mistral-128b"
+prompt_set = "generic-selfstudy-v1"
+pair = "ministral-3b__mistral-128b"
+map = "sup1k_nu16"
+
+[[answers]]
+name = "ernie-21b-sup1k"
+format = "policy_store"
+path = "policy_answers/ernie-21B/cap1024"   # VERIFY
+receiver = "ernie-21b"
+prompt_set = "generic-selfstudy-v1"
+pair = "ernie-0.3b__ernie-21b"
+map = "sup1k"
+
+[[answers]]
+# KVT_GLM5_POLICY contract (+ .manifest.json), split over z-ai/fp8 + sail-research/fp8 (row_provider).
+name = "glm5.3-sup1k"
+format = "glm_contract"
+path = "glm1018/policy/glm5.3_cap1024.json"
+receiver = "glm5.3"
+prompt_set = "generic-selfstudy-v1"
+pair = "glm4.7-flash__glm5.3"
+map = "sup1k"
+
+# ------------------------------------------------------------------------------------------------- stats
+[[stats]]
+# nu-free GLM moments, kept in the resume dir after the 1018 fit (glm5_map.stage1_states)
+pair = "glm4.7-flash__glm5.3"
+map = "sup1k"
+state_dir = "glm1018/resume/glm4.7-flash-to-glm5.3/glm5_moments-*"
+
+# ------------------------------------------------------------------------------------------------- studies
+[[studies]]
+# 1013 / 1015 / 1016-17 data of the 1013_p1 8B plot: natives and task maps in the main store, the G2n8-sup1k
+# 8B map and its rows in v2_sup1k (copy_8bmap.sh). VERIFY the v2 reason root.
+pair = "qwen3-1.7b__qwen3-8b"
+reason = ["reason", "v2_sup1k/reason", "receiver1017/reason"]
+cache = ["cache", "v2_sup1k/cache", "receiver1017/cache"]
+
+[studies.maps.sup1k]
+file = "v2_sup1k/mappers/G2n8sup1k.safetensors"
+record = "v2_sup1k/mappers/G2n8sup1k.json"
+cfg_on = "file:G2n8sup1k"
+cfg_off = "rc-8660e1807241"
+answers = "qwen3-8b-sup1k"
+legacy_run_hash = "rc-8660e1807241"
+notes = ["the 1016 G2n8-sup1k map (reason store file:G2n8sup1k), trained on the 8B cap-4096 turns cut to 1024"]
+
+[studies.maps.task_zebralogic]
+store = ["mappers"]
+cfg_on = "rc-d20f4e599ee7"
+legacy_run_hash = "rc-d20f4e599ee7"
+[studies.maps.task_quality]
+store = ["mappers"]
+cfg_on = "rc-15cdc8b30cb2"
+legacy_run_hash = "rc-15cdc8b30cb2"
+[studies.maps.task_contractnli]
+store = ["mappers"]
+cfg_on = "rc-6c99947b58e6"
+legacy_run_hash = "rc-6c99947b58e6"
+[studies.maps.task_bamboo]
+store = ["mappers"]
+cfg_on = "rc-743302a6dd78"
+legacy_run_hash = "rc-743302a6dd78"
+[studies.maps.task_longhealth]
+store = ["mappers"]
+cfg_on = "rc-6a531035888f"
+legacy_run_hash = "rc-6a531035888f"
+[studies.maps.task_longbench2]
+store = ["mappers"]
+cfg_on = "rc-2b7995768d0c"
+legacy_run_hash = "rc-2b7995768d0c"
+[studies.maps.task_deveval]
+store = ["mappers"]
+cfg_on = "rc-90962817986b"
+legacy_run_hash = "rc-90962817986b"
+[studies.maps.task_qmsum]
+store = ["mappers"]
+cfg_on = "rc-4b3e9ddea946"
+legacy_run_hash = "rc-4b3e9ddea946"
+[studies.maps.task_math500_t1024]
+store = ["mappers"]
+cfg_on = "rc-cdb7968ee8e1"
+legacy_run_hash = "rc-cdb7968ee8e1"
+[studies.maps.task_bcb_t1024]
+store = ["mappers"]
+cfg_on = "rc-3301dd41ada8"
+legacy_run_hash = "rc-3301dd41ada8"
+[studies.maps.ridge_task_zebralogic]
+store = ["mappers"]
+cfg_on = "rc-63e2e2eb156b"
+legacy_run_hash = "rc-63e2e2eb156b"
+[studies.maps.ridge_task_quality]
+store = ["mappers"]
+cfg_on = "rc-7ecd2efbd4df"
+legacy_run_hash = "rc-7ecd2efbd4df"
+[studies.maps.ridge_task_contractnli]
+store = ["mappers"]
+cfg_on = "rc-30dcce8f7afa"
+legacy_run_hash = "rc-30dcce8f7afa"
+[studies.maps.ridge_task_bamboo]
+store = ["mappers"]
+cfg_on = "rc-c5389a57593d"
+legacy_run_hash = "rc-c5389a57593d"
+[studies.maps.ridge_task_longhealth]
+store = ["mappers"]
+cfg_on = "rc-395c0314105e"
+legacy_run_hash = "rc-395c0314105e"
+[studies.maps.ridge_task_longbench2]
+store = ["mappers"]
+cfg_on = "rc-9da9e523fd0e"
+legacy_run_hash = "rc-9da9e523fd0e"
+[studies.maps.ridge_task_deveval]
+store = ["mappers"]
+cfg_on = "rc-7dbec83c5ee1"
+legacy_run_hash = "rc-7dbec83c5ee1"
+[studies.maps.ridge_task_qmsum]
+store = ["mappers"]
+cfg_on = "rc-24238eab6b7b"
+legacy_run_hash = "rc-24238eab6b7b"
+[studies.maps.heterofold_task_zebralogic]
+store = ["mappers"]
+cfg_on = "rc-b16fd2a259ca"
+legacy_run_hash = "rc-b16fd2a259ca"
+[studies.maps.heterofold_task_quality]
+store = ["mappers"]
+cfg_on = "rc-1a5c31389d37"
+legacy_run_hash = "rc-1a5c31389d37"
+[studies.maps.heterofold_task_contractnli]
+store = ["mappers"]
+cfg_on = "rc-dcda5b9066ec"
+legacy_run_hash = "rc-dcda5b9066ec"
+[studies.maps.heterofold_task_bamboo]
+store = ["mappers"]
+cfg_on = "rc-559663c46e98"
+legacy_run_hash = "rc-559663c46e98"
+[studies.maps.heterofold_task_longhealth]
+store = ["mappers"]
+cfg_on = "rc-e2d3dba04801"
+legacy_run_hash = "rc-e2d3dba04801"
+[studies.maps.heterofold_task_longbench2]
+store = ["mappers"]
+cfg_on = "rc-9223571d468d"
+legacy_run_hash = "rc-9223571d468d"
+[studies.maps.heterofold_task_deveval]
+store = ["mappers"]
+cfg_on = "rc-c28448617e0f"
+legacy_run_hash = "rc-c28448617e0f"
+[studies.maps.heterofold_task_qmsum]
+store = ["mappers"]
+cfg_on = "rc-3eef90d50303"
+legacy_run_hash = "rc-3eef90d50303"
+
+# A+LoRA (old reason_sft --task: <reason mapper root>/<name>.lora.{safetensors,json}); VERIFY the reason_mappers root.
+[studies.controls]
+lora_r3_task_zebralogic = { lora = "reason_mappers/lora_r3_task_zebralogic", cfg = "A@lora:lora_r3_task_zebralogic" }
+lora_r3_task_quality = { lora = "reason_mappers/lora_r3_task_quality", cfg = "A@lora:lora_r3_task_quality" }
+lora_r3_task_contractnli = { lora = "reason_mappers/lora_r3_task_contractnli", cfg = "A@lora:lora_r3_task_contractnli" }
+lora_r3_task_longhealth = { lora = "reason_mappers/lora_r3_task_longhealth", cfg = "A@lora:lora_r3_task_longhealth" }
+lora_r3_task_bamboo = { lora = "reason_mappers/lora_r3_task_bamboo", cfg = "A@lora:lora_r3_task_bamboo" }
+lora_r3_task_longbench2 = { lora = "reason_mappers/lora_r3_task_longbench2", cfg = "A@lora:lora_r3_task_longbench2" }
+lora_r3_task_qmsum = { lora = "reason_mappers/lora_r3_task_qmsum", cfg = "A@lora:lora_r3_task_qmsum" }
+lora_r3_task_deveval = { lora = "reason_mappers/lora_r3_task_deveval", cfg = "A@lora:lora_r3_task_deveval" }
+lora_r32_task_zebralogic = { lora = "reason_mappers/lora_r32_task_zebralogic", cfg = "A@lora:lora_r32_task_zebralogic" }
+lora_r32_task_quality = { lora = "reason_mappers/lora_r32_task_quality", cfg = "A@lora:lora_r32_task_quality" }
+lora_r32_task_contractnli = { lora = "reason_mappers/lora_r32_task_contractnli", cfg = "A@lora:lora_r32_task_contractnli" }
+lora_r32_task_longhealth = { lora = "reason_mappers/lora_r32_task_longhealth", cfg = "A@lora:lora_r32_task_longhealth" }
+lora_r32_task_bamboo = { lora = "reason_mappers/lora_r32_task_bamboo", cfg = "A@lora:lora_r32_task_bamboo" }
+lora_r32_task_longbench2 = { lora = "reason_mappers/lora_r32_task_longbench2", cfg = "A@lora:lora_r32_task_longbench2" }
+lora_r32_task_qmsum = { lora = "reason_mappers/lora_r32_task_qmsum", cfg = "A@lora:lora_r32_task_qmsum" }
+lora_r32_task_deveval = { lora = "reason_mappers/lora_r32_task_deveval", cfg = "A@lora:lora_r32_task_deveval" }
+# A+FT (old sft_small checkpoints <KVT_SFT_ROOT>/<name>/{model.safetensors, sft.json}; names from the pair config's
+# comments). VERIFY the durable copy (sft1015/ vs ft1015_backup/). Gold controls need their data key pinned
+# (data_key = ...) until the phase-3 gold-target builder exists.
+ft_distill_deveval = { sft = "sft1015/dv_fkdf_lr5e-06_s0-ep3", cfg = "A@sft:dv_fkdf_lr5e-06_s0-ep3" }
+ft_distill_qmsum = { sft = "sft1015/q_fkdf_lr5e-06_s0-ep3", cfg = "A@sft:q_fkdf_lr5e-06_s0-ep3" }
+ft_distill_math500 = { sft = "sft1015/math_fkd_lr5e-06_s0-ep3", cfg = "A@sft:math_fkd_lr5e-06_s0-ep3" }
+ft_distill_bcb = { sft = "sft1015/bcb_fkd_lr5e-06_s0-ep2", cfg = "A@sft:bcb_fkd_lr5e-06_s0-ep2" }
+ft_distill_zebralogic = { sft = "sft1015/th_fkdf_zebralogic_lr5e-06_s0b-ep3", cfg = "A@sft:th_fkdf_zebralogic_lr5e-06_s0b-ep3" }
+ft_distill_quality = { sft = "sft1015/th_fkdf_quality_lr5e-06_s0b-ep3", cfg = "A@sft:th_fkdf_quality_lr5e-06_s0b-ep3" }
+ft_distill_contractnli = { sft = "sft1015/th_fkdf_contractnli_lr5e-06_s0b-ep2", cfg = "A@sft:th_fkdf_contractnli_lr5e-06_s0b-ep2" }
+ft_distill_longhealth = { sft = "sft1015/th_fkdf_longhealth_lr5e-06_s0-ep3", cfg = "A@sft:th_fkdf_longhealth_lr5e-06_s0-ep3" }
+ft_distill_bamboo = { sft = "sft1015/th_fkdf_bamboo_lr5e-06_s0-ep3", cfg = "A@sft:th_fkdf_bamboo_lr5e-06_s0-ep3" }
+ft_distill_longbench2 = { sft = "sft1015/th_fkdf_longbench2_lr5e-06_s0b-ep3", cfg = "A@sft:th_fkdf_longbench2_lr5e-06_s0b-ep3" }
+ft_gold_deveval = { sft = "sft1015/dv_f1_lr1e-05_s0-ep2", cfg = "A@sft:dv_f1_lr1e-05_s0-ep2" }
+ft_gold_qmsum = { sft = "sft1015/q_f1_lr1e-05_s0-ep3", cfg = "A@sft:q_f1_lr1e-05_s0-ep3" }
+ft_gold_math500 = { sft = "sft1015/math_f1_lr1e-05_s0-ep1", cfg = "A@sft:math_f1_lr1e-05_s0-ep1" }
+ft_gold_bcb = { sft = "sft1015/bcb_f1_lr1e-05_s0-ep3", cfg = "A@sft:bcb_f1_lr1e-05_s0-ep3" }
+
+[[studies]]
+pair = "qwen3-1.7b__qwen3-4b"
+reason = ["receiver1017/reason", "reason"]
+cache = ["receiver1017/cache", "cache"]
+[studies.maps.sup1k]
+store = ["receiver1017/mappers"]
+cfg_on = "rc-8660e1807241"
+cfg_off = "rc-8660e1807241"
+answers = "qwen3-4b-sup1k"
+legacy_run_hash = "rc-8660e1807241"
+
+[[studies]]
+pair = "qwen3-1.7b__qwen3-14b"
+reason = ["receiver1017/reason", "reason"]
+cache = ["receiver1017/cache", "cache"]
+[studies.maps.sup1k]
+store = ["receiver1017/mappers"]
+cfg_on = "rc-8660e1807241"
+cfg_off = "rc-8660e1807241"
+answers = "qwen3-14b-sup1k"
+legacy_run_hash = "rc-8660e1807241"
+
+[[studies]]
+pair = "qwen3-1.7b__qwen3-32b"
+reason = ["receiver1017/reason", "reason"]
+cache = ["receiver1017/cache", "cache"]
+[studies.maps.sup1k]
+store = ["receiver1017/mappers"]
+cfg_on = "rc-8660e1807241"
+cfg_off = "rc-8660e1807241"
+answers = "qwen3-32b-sup1k"
+legacy_run_hash = "rc-8660e1807241"
+
+[[studies]]
+pair = "qwen3-4b__qwen3-8b"
+reason = ["receiver1017/reason", "reason"]
+cache = ["receiver1017/cache", "cache"]
+[studies.maps.sup1k]
+store = ["receiver1017/mappers"]
+cfg_on = "rc-8660e1807241"
+cfg_off = "rc-8660e1807241"
+answers = "qwen3-8b-sup1k"
+legacy_run_hash = "rc-8660e1807241"
+
+[[studies]]
+pair = "qwen3-4b__qwen3-14b"
+reason = ["receiver1017/reason", "reason"]
+cache = ["receiver1017/cache", "cache"]
+[studies.maps.sup1k]
+store = ["receiver1017/mappers"]
+cfg_on = "rc-8660e1807241"
+cfg_off = "rc-8660e1807241"
+answers = "qwen3-14b-sup1k"
+legacy_run_hash = "rc-8660e1807241"
+
+[[studies]]
+pair = "qwen3-4b__qwen3-32b"
+reason = ["receiver1017/reason", "reason"]
+cache = ["receiver1017/cache", "cache"]
+[studies.maps.sup1k]
+store = ["receiver1017/mappers"]
+cfg_on = "rc-8660e1807241"
+cfg_off = "rc-8660e1807241"
+answers = "qwen3-32b-sup1k"
+legacy_run_hash = "rc-8660e1807241"
+
+[[studies]]
+# 1018 Mistral: the 10-18 pod (mistral1018 mirror) over the earlier nonqwen1018 store; BOS-variant choice rows.
+pair = "ministral-3b__mistral-128b"
+reason = ["mistral1018/reason", "nonqwen1018/reason"]
+cache = ["mistral1018/cache", "nonqwen1018/cache"]
+choice_suffix = "_bos"
+[studies.maps.sup1k_nu16]
+store = ["mistral1018/mappers", "nonqwen1018/mappers"]
+cfg_on = "rc-fdbb2bdf6ef3"
+cfg_off = "rc-fdbb2bdf6ef3"
+answers = "mistral-128b-sup1k"
+legacy_run_hash = "rc-fdbb2bdf6ef3"
+[studies.maps.legacy_sup1k]
+store = ["nonqwen1018/mappers", "mistral1018/mappers"]
+cfg_on = "rc-f6d4a0544319"
+cfg_off = "rc-f6d4a0544319"
+answers = "mistral-128b-sup1k"
+legacy_run_hash = "rc-f6d4a0544319"
+trained = { source = { seq_prefix = [] }, receiver = { seq_prefix = [] } }
+notes = ["fitted on stage-1 docs without <s> (old base.bos false); today's Mistral identity prefixes <s>"]
+[studies.maps.legacy_sup1k_nu16]
+store = ["mistral1018/mappers", "nonqwen1018/mappers"]
+cfg_on = "rc-534afba18e33"
+cfg_off = "rc-534afba18e33"
+answers = "mistral-128b-sup1k"
+legacy_run_hash = "rc-534afba18e33"
+trained = { source = { seq_prefix = [] }, receiver = { seq_prefix = [] } }
+notes = ["fitted on stage-1 docs without <s> (old base.bos false); today's Mistral identity prefixes <s>"]
+
+[[studies]]
+pair = "ernie-0.3b__ernie-21b"
+reason = ["nonqwen1018/reason"]
+cache = ["nonqwen1018/cache"]
+[studies.maps.sup1k]
+store = ["nonqwen1018/mappers"]
+cfg_on = "rc-8660e1807241"
+cfg_off = "rc-8660e1807241"
+answers = "ernie-21b-sup1k"
+legacy_run_hash = "rc-8660e1807241"
+
+[[studies]]
+pair = "glm4.7-flash__glm5.3"
+reason = ["glm1018/reason"]
+cache = []
+[studies.maps.sup1k]
+store = ["glm1018/mappers"]
+cfg_on = "rc-0d2800dd76de"
+answers = "glm5.3-sup1k"
+legacy_run_hash = "rc-0d2800dd76de"
+[studies.maps.sup1k_nu16]
+store = ["glm1018/mappers"]
+cfg_on = "rc-76cf888b3325"
+answers = "glm5.3-sup1k"
+legacy_run_hash = "rc-76cf888b3325"
+notes = ["the nu16 refit was conditional on the 1018 overnight rule; plan reports it missing if it never ran"]
+
+# ------------------------------------------------------------------------------------------------- plots of record
+# The old commands (VERIFY each argv against the 10-17 / 10-18 pod scripts) and the new plots they become. The old
+# roots are overlays of the mirrored legacy roots (as the pods assembled one local root: study files over the reused
+# main-store natives). {mirror} = the hot mirror of the legacy root; {tmp} = the gate's scratch dir. Not listed yet
+# (old commands not in the repo; add them from the pod before the gate): the 1013_p1 8B plot (its --cfgs JSON and the
+# --v2-* roots) and the GLM 3-eval plot (snapshot plot_full.sh flags).
+[[plots]]
+name = "1013_p1_accuracy_4B"
+tool = "plot_1013_p1"
+argv = ["--receiver", "4B", "--out", "{tmp}/p.png", "--no-validate"]
+overlay = { reason = ["receiver1017/reason", "reason"], cache = ["receiver1017/cache", "cache"] }
+fetch = ["receiver1017/runconfigs/rc-8660e1807241.json", "receiver1017/mappers/1.7B-to-4B/selection-*.json"]
+env = { KVT_REASON_ROOT = "{overlay:reason}", KVT_CACHE_ROOT = "{overlay:cache}", KVT_MAPPER_ROOT = "{mirror}/receiver1017/mappers", KVT_RUNCONFIG_ROOT = "{mirror}/receiver1017/runconfigs", KVT_DEVEVAL_SCORER_VERSION = "deveval-score-v2-clean" }
+kind = "pair"
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["sup1k"]
+arms = { "A->B@rc-8660e1807241" = "map:sup1k" }
+
+[[plots]]
+name = "1013_p1_accuracy_14B"
+tool = "plot_1013_p1"
+argv = ["--receiver", "14B", "--out", "{tmp}/p.png", "--no-validate"]
+overlay = { reason = ["receiver1017/reason", "reason"], cache = ["receiver1017/cache", "cache"] }
+fetch = ["receiver1017/runconfigs/rc-8660e1807241.json", "receiver1017/mappers/1.7B-to-14B/selection-*.json"]
+env = { KVT_REASON_ROOT = "{overlay:reason}", KVT_CACHE_ROOT = "{overlay:cache}", KVT_MAPPER_ROOT = "{mirror}/receiver1017/mappers", KVT_RUNCONFIG_ROOT = "{mirror}/receiver1017/runconfigs", KVT_DEVEVAL_SCORER_VERSION = "deveval-score-v2-clean" }
+kind = "pair"
+pair = "qwen3-1.7b__qwen3-14b"
+maps = ["sup1k"]
+arms = { "A->B@rc-8660e1807241" = "map:sup1k" }
+
+[[plots]]
+name = "1013_p1_accuracy_32B"
+tool = "plot_1013_p1"
+argv = ["--receiver", "32B", "--out", "{tmp}/p.png", "--no-validate"]
+overlay = { reason = ["receiver1017/reason", "reason"], cache = ["receiver1017/cache", "cache"] }
+fetch = ["receiver1017/runconfigs/rc-8660e1807241.json", "receiver1017/mappers/1.7B-to-32B/selection-*.json"]
+env = { KVT_REASON_ROOT = "{overlay:reason}", KVT_CACHE_ROOT = "{overlay:cache}", KVT_MAPPER_ROOT = "{mirror}/receiver1017/mappers", KVT_RUNCONFIG_ROOT = "{mirror}/receiver1017/runconfigs", KVT_DEVEVAL_SCORER_VERSION = "deveval-score-v2-clean" }
+kind = "pair"
+pair = "qwen3-1.7b__qwen3-32b"
+maps = ["sup1k"]
+arms = { "A->B@rc-8660e1807241" = "map:sup1k" }
+
+[[plots]]
+name = "1017_receiver_ladder"
+tool = "plot_receiver_ladder"
+argv = ["--out", "{tmp}/ladder.png", "--with-think-code"]
+overlay = { reason = ["receiver1017/reason", "v2_sup1k/reason", "reason"], cache = ["receiver1017/cache", "v2_sup1k/cache", "cache"] }
+fetch = ["receiver1017/runconfigs/rc-8660e1807241.json", "receiver1017/mappers/1.7B-to-*/selection-*.json", "v2_sup1k/mappers/G2n8sup1k.json"]
+env = { KVT_REASON_ROOT = "{overlay:reason}", KVT_CACHE_ROOT = "{overlay:cache}", KVT_MAPPER_ROOT = "{mirror}/receiver1017/mappers", KVT_RUNCONFIG_ROOT = "{mirror}/receiver1017/runconfigs", KVT_REASON_MAPPER_ROOT = "{mirror}/v2_sup1k/mappers", KVT_DEVEVAL_SCORER_VERSION = "deveval-score-v2-clean" }
+kind = "ladder"
+source = "qwen3-1.7b"
+receivers = ["qwen3-4b", "qwen3-8b", "qwen3-14b", "qwen3-32b"]
+map = "sup1k"
+arms = { "1.7B" = "native:source", "4B" = "native:qwen3-4b", "8B" = "native:qwen3-8b", "14B" = "native:qwen3-14b", "32B" = "native:qwen3-32b", "map:4B" = "map:sup1k@qwen3-4b", "map:8B" = "map:sup1k@qwen3-8b", "map:14B" = "map:sup1k@qwen3-14b", "map:32B" = "map:sup1k@qwen3-32b" }
+
+[[plots]]
+name = "1018_mistral_accuracy"
+tool = "plot_1018_mistral"
+argv = ["--out", "{tmp}/mistral.png", "--no-validate"]
+overlay = { reason = ["mistral1018/reason", "nonqwen1018/reason"], cache = ["mistral1018/cache", "nonqwen1018/cache"] }
+fetch = ["mistral1018/runconfigs/rc-fdbb2bdf6ef3.json", "mistral1018/mappers/ministral-3B-to-mistral-128B/selection-*.json"]
+env = { KVT_REASON_ROOT = "{overlay:reason}", KVT_CACHE_ROOT = "{overlay:cache}", KVT_MAPPER_ROOT = "{mirror}/mistral1018/mappers", KVT_RUNCONFIG_ROOT = "{mirror}/mistral1018/runconfigs", KVT_DEVEVAL_SCORER_VERSION = "deveval-score-v2-clean" }
+kind = "pair"
+pair = "ministral-3b__mistral-128b"
+maps = ["sup1k_nu16"]
+arms = { "A->B@rc-fdbb2bdf6ef3" = "map:sup1k_nu16" }
+
+[[plots]]
+name = "1018_ernie_table"
+tool = "receiver_sweep_table"
+argv = ["--models", "ernie-0.3B", "ernie-21B", "--map", "ernie-0.3B>ernie-21B=rc-8660e1807241", "--benches", "off/quality_d50q10", "gen/deveval", "gen/qmsum"]
+overlay = { reason = ["nonqwen1018/reason"], cache = ["nonqwen1018/cache"] }
+fetch = ["nonqwen1018/runconfigs/rc-8660e1807241.json", "nonqwen1018/mappers/ernie-0.3B-to-ernie-21B/selection-*.json"]
+env = { KVT_REASON_ROOT = "{overlay:reason}", KVT_CACHE_ROOT = "{overlay:cache}", KVT_MAPPER_ROOT = "{mirror}/nonqwen1018/mappers", KVT_RUNCONFIG_ROOT = "{mirror}/nonqwen1018/runconfigs", KVT_DEVEVAL_SCORER_VERSION = "deveval-score-v2-clean" }
+kind = "pair"
+pair = "ernie-0.3b__ernie-21b"
+maps = ["sup1k"]
+arms = { "ernie-0.3B" = "native:source", "ernie-21B" = "native:receiver", "map:ernie-0.3B>ernie-21B" = "map:sup1k" }

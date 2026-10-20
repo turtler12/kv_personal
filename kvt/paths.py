@@ -80,8 +80,8 @@ def durable(rel: str) -> Path:
 
 
 def pushable(rel: str) -> bool:
-    """Whether the push writer may mirror ``rel`` to durable (everything except ``_hot/``)."""
-    return _check_rel(rel).parts[0] != HOT_ONLY
+    """Whether the push writer may mirror ``rel`` to durable (everything except ``_hot/`` and the ``WRITER`` claim)."""
+    return _check_rel(rel).parts[0] not in (HOT_ONLY, "WRITER")
 
 
 # ------------------------------------------------------------------------------------------------- relpaths
@@ -208,11 +208,6 @@ def run_rel(pipeline: str) -> str:
     return _rel("runs", pipeline)
 
 
-def run_writer_rel(pipeline: str) -> str:
-    """The one-active-pod ``WRITER`` file."""
-    return f"{run_rel(pipeline)}/WRITER"
-
-
 def run_events_rel(pipeline: str) -> str:
     return f"{run_rel(pipeline)}/events.jsonl"
 
@@ -233,6 +228,17 @@ def run_plot_rel(pipeline: str, plot: str, phase: Literal["screen", "full"], ext
     if phase not in ("screen", "full") or ext not in ("png", "json"):
         raise ValueError(f"bad plot phase / ext {phase!r} {ext!r}")
     return f"{run_rel(pipeline)}/plots/{_seg(plot)}-{phase}.{ext}"
+
+
+def writer_rel() -> str:
+    """``WRITER``: the one-active-pod claim of the WHOLE durable tree (DECISIONS #3; pipeline name + pod id). The one
+    file written straight to durable (by ``kvt/store/writer.py``), never through hot + push."""
+    return "WRITER"
+
+
+def writer_path() -> Path:
+    """``<durable>/WRITER``."""
+    return durable(writer_rel())
 
 
 def migration_rel() -> str:

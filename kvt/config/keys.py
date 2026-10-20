@@ -161,8 +161,9 @@ def result_key(*, spec: EvalSpec, bench_version: str, items: ItemSet, arm: Mappi
 
 def control_key(*, control: ControlConfig, model: ModelSpec, receiver: ModelSpec, data_key: str) -> str:
     """Key of a control checkpoint (``controls/<pair>/<control_key>``): the control config, the trained source's
-    identity + training identity, the receiver (teacher / traces) identity and the data key (canonical {"train",
-    "val"} trace result keys, or the gold-target sha)."""
+    identity + training identity, the receiver (teacher / traces) identity and the data key (= the control's
+    ``Stage2Data.inputs_key``: canonical {"train", "val"} result keys of the target rows it reads (lora_kl traces; sft
+    ``traces`` / ``eval_rows`` targets), or the gold-target sha)."""
     return _key({"format": "kvt-control-v1", "control": control, "model": model.identity(),
                  "receiver": receiver.identity(), "train": {"model": model.train_identity()}, "data_key": data_key})
 

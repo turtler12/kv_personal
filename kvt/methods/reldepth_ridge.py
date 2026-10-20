@@ -1,15 +1,24 @@
-"""Stage1 relative-depth ridge (KVLingo stage 1): band of nu source layers per target layer, routed slots, uncentered or centered, per-slot intercept none | fit | auto (held-out NRMSE). Owner: agent C (phase 2). STUB."""
+"""Stage1 relative-depth ridge (KVLingo stage 1): target layer t reads the ``nu`` source layers nearest
+c(t) = t*(S-1)/(T-1) (ties -> lower; :func:`kvt.methods.ridge.relative_depth_band`), through the slots ``routing()``
+names (slot-major inputs), solved per (target layer, slot) from the fp64 moments in float32: uncentered (the paper's
+no-bias map, ``center = false``) or centered. Per-slot ``intercept``: ``none``; ``fit`` (uncentered + a column of
+ones, its weight stored as ``y_mean``); ``auto`` = fit both and keep the intercept only where it lowers that slot's
+held-out NRMSE (strictly; ``glm5_map.py:978-989``, the GLM index slot). The held-out NRMSE of the final map is
+recorded (diagnostic) whenever the doc set has select docs.
+"""
 
 from __future__ import annotations
 
 from typing import ClassVar, Literal
 
 from kvt.config.schema import ReldepthRidgeConfig
-from kvt.maps.artifact import SlotMap
+from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.methods.base import Record, Stage1Context, register_stage1
+from kvt.methods.nrmse import nrmse_from_sums, nrmse_sums
+from kvt.methods.ridge import build_map, fit_layers, relative_depth_band, ridge_from_moments
 from kvt.models.base import Capability
 
-_OWNER = "agent C: kvt/methods/reldepth_ridge.py"
+SOLVE_DTYPE = "float32"   # the old KVLingo base solves (distill.fit_relative_depth_base, glm5_map.solve_base)
 
 
 @register_stage1
@@ -21,4 +30,53 @@ class ReldepthRidge:
     target_cov: ClassVar[bool] = False
 
     def fit(self, cfg: ReldepthRidgeConfig, ctx: Stage1Context) -> tuple[SlotMap, Record]:
-        raise NotImplementedError(_OWNER)
+        slots = ctx.tgt_cache.slot_names
+        modes = {s: cfg.intercept_for(s) for s in slots}
+        if cfg.center and any(v != "none" for v in modes.values()):
+            raise ValueError("reldepth_ridge: intercept fit / auto applies to the uncentered map (center = false); "
+                             "the centered map already carries y_mean")
+        m = ctx.moments()
+        n_src = len(ctx.groups[0].layers)
+        if any(len(g.layers) != n_src for g in ctx.groups):
+            raise ValueError("reldepth_ridge: feature groups live on different source layer counts")
+        n_tgt = ctx.tgt_cache.n_layers
+
+        def band(t: int) -> tuple[int, ...]:
+            return relative_depth_band(t, n_src, n_tgt, cfg.nu)
+
+        def solve_with(intercept: dict[str, bool]) -> list[SlotLayerMap]:
+            return fit_layers(m, ctx.routing, ctx.groups, ctx.tgt_cache, band, ridge_from_moments,
+                              lambda s: {"lam": cfg.lam, "center": cfg.center, "intercept": intercept[s],
+                                         "solve_dtype": SOLVE_DTYPE})
+
+        base = solve_with({s: modes[s] == "fit" for s in slots})
+        auto = [s for s in slots if modes[s] == "auto"]
+        has_select = len(ctx.docs().select) > 0
+        if auto and not has_select:
+            raise ValueError("reldepth_ridge: intercept 'auto' needs held-out select docs (n_select >= 1)")
+        chosen = {s: modes[s] for s in slots}
+        rec: dict[str, object] = {"kind": self.kind, "nu": cfg.nu, "center": cfg.center,
+                                  "bands": {str(t): list(band(t)) for t in range(n_tgt)}}
+        if auto:
+            with_icpt = solve_with({s: modes[s] in ("fit", "auto") for s in slots})
+            maps = {"no_intercept": build_map(ctx.src_spec.identity(), ctx.tgt_spec.identity(), ctx.tgt_cache, base),
+                    "intercept": build_map(ctx.src_spec.identity(), ctx.tgt_spec.identity(), ctx.tgt_cache,
+                                           with_icpt)}
+            sums = nrmse_sums(maps, ctx, tag="intercept-auto")
+            per = {k: nrmse_from_sums(v) for k, v in sums.items()}
+            keep = {s for s in auto if per["intercept"][s] < per["no_intercept"][s]}
+            final_sums = {s: sums["intercept" if s in keep else "no_intercept"][s] for s in sums["no_intercept"]}
+            for s in auto:
+                chosen[s] = "fit" if s in keep else "none"
+            layers = [b if b.target_slot not in keep else w for b, w in zip(base, with_icpt, strict=True)]
+            rec["nrmse"] = nrmse_from_sums(final_sums)
+            rec["nrmse_auto"] = {s: {"none": per["no_intercept"][s], "fit": per["intercept"][s]} for s in auto}
+            out = build_map(ctx.src_spec.identity(), ctx.tgt_spec.identity(), ctx.tgt_cache, layers)
+        else:
+            out = build_map(ctx.src_spec.identity(), ctx.tgt_spec.identity(), ctx.tgt_cache, base)
+            if has_select:
+                rec["nrmse"] = nrmse_from_sums(nrmse_sums({"base": out}, ctx, tag="base")["base"])
+        rec["intercept"] = chosen
+        rec["intercept_rule"] = "auto: keep the intercept iff it lowers the slot's held-out NRMSE"
+        ctx.log(f"reldepth_ridge nu={cfg.nu}: intercept {chosen}; held-out NRMSE {rec.get('nrmse')}")
+        return out, rec

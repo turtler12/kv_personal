@@ -9,7 +9,9 @@ Mechanics shared by every config kind:
   merges into the table already there, under the same ``kind`` rule. Every intermediate segment must already exist as
   a table; an unknown leaf is caught by :func:`build`.
 * **None.** TOML has no null. A field annotated ``X | None`` is set to None by writing the string ``"none"`` (JSON
-  ``null`` is accepted too). Optional fields are never filled in when omitted.
+  ``null`` is accepted too). Optional fields are never filled in when omitted. So ``"none"`` is never a valid name:
+  :func:`check_name` refuses it for models, pairs, presets, pipelines, endpoints, evals, suites, maps, controls and
+  plots (DECISIONS #11).
 * **Strict building** (:func:`build`): unknown keys and missing required fields raise :class:`ConfigError` with the
   dotted path. Unions of config classes (stage 1, stage 2, data, controls) dispatch on their ``kind`` key. The
   dataclasses then coerce (lists -> tuples, tables -> FrozenMap, int -> float) and validate themselves.
@@ -22,18 +24,22 @@ loaded on its own.
 * ``models/<name>.toml``: the :class:`ModelSpec` fields. ``name`` defaults to the stem (if given it must equal it).
   ``chat`` must name a format in ``kvt.models.chat.FORMATS``.
 * ``openrouter.toml``: one table per endpoint, ``["<name>"]``, holding the :class:`OpenRouterEndpoint` fields except
-  ``name``.
+  ``name`` (``legacy`` is optional, default false).
 * ``methods/<preset>.toml``: the :class:`MethodConfig` fields (``seed``, ``[stage1]`` and ``[stage2]``, each with
   its ``kind``). Write ``stage2 = "none"`` for a stage-1-only method.
 * ``evals/*.toml``: one table per eval, ``[<eval id>]``, holding the :class:`EvalSpec` fields except ``id``. An
   optional ``[defaults]`` table fills fields the entries leave out, and may come from an ``extends`` base
   (``_*.toml``, holding only ``defaults``). An optional ``[suites]`` table maps names to eval-id arrays. Eval ids and
-  suite names must be unique across files.
+  suite names must be unique across files. Every ``scorer`` must name a ``kvt.scoring.base.SCORERS`` entry (or
+  ``"none"``).
 * ``pairs/<source>__<receiver>.toml``: the :class:`PairConfig` fields. ``name`` defaults to the stem. Each
-  ``[maps.<name>]`` gives ``preset`` and an optional ``override`` table (default empty). ``method`` is derived from
-  them and may not be written. ``[controls.<name>]`` tables are full control configs dispatched on ``kind``.
-  ``[speed]`` is optional (all ``"auto"``). The source and receiver must have model files, and every backend string
-  must parse (``"hf"`` | ``"openrouter:<endpoint>"``).
+  ``[maps.<name>]`` gives ``preset``, an optional ``override`` table (default empty) and an optional
+  ``legacy_run_key`` (default none; read-only migrated maps, :class:`MapEntry`). ``method`` is derived and may not be
+  written. ``[controls.<name>]`` tables are full control configs dispatched on ``kind``. ``[speed]`` is optional (all
+  ``"auto"``); ``[backends].legacy`` is optional (empty). Checks: the source, receiver and every native model have
+  model files; every backend string parses (``"hf"`` | ``"openrouter:<endpoint>"``); an OpenRouter backend names a
+  non-legacy endpoint standing for that model (answers: the receiver); each ``legacy`` set names known endpoints of its
+  model and a model with a native backend.
 * ``pipelines/<name>.toml`` (or any path given to :func:`load_pipeline`): the :class:`PipelineConfig` fields, with
   ``[[jobs]]`` and ``[[plots]]`` arrays of tables. ``name`` defaults to the stem; ``[speed]`` is optional.
 
@@ -78,8 +84,11 @@ def config_root() -> Path:
     return paths.configs_dir()
 
 
-def _stem(name: str, what: str) -> str:
-    if not name or any(c in name for c in "/\\\0") or name.startswith((".", "_")):
+def check_name(name: object, what: str) -> str:
+    """A config name: a non-empty string without path separators, not starting with ``.`` / ``_``, never ``"none"``
+    (the TOML spelling of None, DECISIONS #11)."""
+    if not isinstance(name, str) or not name or any(c in name for c in "/\\\0") or name.startswith((".", "_")) \
+            or name == NONE:
         raise ConfigError(f"bad {what} name {name!r}")
     return name
 
@@ -269,7 +278,7 @@ def check_chat(spec: ModelSpec) -> None:
 
 def load_model(name: str, *, root: Path | None = None) -> ModelSpec:
     """``configs/models/<name>.toml``."""
-    path = _dir(root, "models") / f"{_stem(name, 'model')}.toml"
+    path = _dir(root, "models") / f"{check_name(name, 'model')}.toml"
     spec = _build(ModelSpec, _inject(read_toml(path), "name", name, str(path)), "")
     check_chat(spec)
     return spec
@@ -286,6 +295,7 @@ def load_endpoints(*, root: Path | None = None) -> dict[str, OpenRouterEndpoint]
     path = (config_root() if root is None else Path(root)) / "openrouter.toml"
     out: dict[str, OpenRouterEndpoint] = {}
     for name, body in read_toml(path).items():
+        check_name(name, "endpoint")
         if not isinstance(body, Mapping):
             raise ConfigError(f"{path}: top-level {name!r} must be an endpoint table")
         out[name] = _build(OpenRouterEndpoint, _inject(dict(body), "name", name, f"{path}:{name}"), name)
@@ -295,7 +305,7 @@ def load_endpoints(*, root: Path | None = None) -> dict[str, OpenRouterEndpoint]
 # ------------------------------------------------------------------------------------------------- methods
 def load_method(preset: str, override: Mapping[str, object] | None = None, *, root: Path | None = None) -> MethodConfig:
     """``configs/methods/<preset>.toml`` with dotted ``override`` applied."""
-    path = _dir(root, "methods") / f"{_stem(preset, 'method preset')}.toml"
+    path = _dir(root, "methods") / f"{check_name(preset, 'method preset')}.toml"
     data = apply_overrides(read_toml(path), override or {})
     try:
         return build(MethodConfig, data)
@@ -321,6 +331,7 @@ def load_evals(*, root: Path | None = None) -> EvalRegistry:
         if not isinstance(defaults, Mapping) or not isinstance(file_suites, Mapping):
             raise ConfigError(f"{p}: [defaults] and [suites] must be tables")
         for name, ids in file_suites.items():
+            check_name(name, "suite")
             if name in suites:
                 raise ConfigError(f"{p}: suite {name!r} is defined twice")
             suites[name] = ids
@@ -329,37 +340,57 @@ def load_evals(*, root: Path | None = None) -> EvalRegistry:
                 raise ConfigError(f"{p}: top-level {eval_id!r} must be an eval table")
             if eval_id in evals:
                 raise ConfigError(f"{p}: eval {eval_id!r} is defined twice")
+            check_name(eval_id, "eval")
             entry = _inject(merge_tables(defaults, body), "id", eval_id, f"{p}:{eval_id}")
             evals[eval_id] = _build(EvalSpec, entry, eval_id)
+            check_scorer(evals[eval_id])
     return build(EvalRegistry, {"evals": evals, "suites": suites})
+
+
+def check_scorer(spec: EvalSpec) -> None:
+    """``spec.scorer`` is None or a scorer of ``kvt.scoring.base.SCORERS``."""
+    from kvt.scoring.base import SCORERS
+
+    if spec.scorer is not None and spec.scorer not in SCORERS:
+        raise ConfigError(f"eval {spec.id}: unknown scorer {spec.scorer!r} (known: {sorted(SCORERS)})")
 
 
 # ------------------------------------------------------------------------------------------------- pairs
 def _map_entry(name: str, body: object, root: Path | None) -> MapEntry:
     where = f"maps.{name}"
+    check_name(name, "map")
     if not isinstance(body, Mapping):
         raise ConfigError(f"{where}: must be a table")
     if "method" in body:
         raise ConfigError(f"{where}: method is derived from preset + override; do not write it")
-    unknown = sorted(set(body) - {"preset", "override"})
+    unknown = sorted(set(body) - {"preset", "override", "legacy_run_key"})
     if unknown or "preset" not in body:
-        raise ConfigError(f"{where}: needs preset (+ optional override); unknown key(s) {unknown}")
+        raise ConfigError(f"{where}: needs preset (+ optional override, legacy_run_key); unknown key(s) {unknown}")
     override = body.get("override", {})
     if not isinstance(override, Mapping) or not isinstance(body["preset"], str):
         raise ConfigError(f"{where}: preset must be a string and override a table")
+    legacy = body.get("legacy_run_key", NONE)
     method = load_method(body["preset"], override, root=root)
-    return MapEntry(preset=body["preset"], override=_freeze(override), method=method)  # type: ignore[arg-type]
+    try:
+        return MapEntry(preset=body["preset"], override=_freeze(override), method=method,  # type: ignore[arg-type]
+                        legacy_run_key=None if legacy in (NONE, None) else legacy)
+    except ConfigError as e:
+        raise ConfigError(f"{where}: {e}") from None
 
 
 def load_pair(name: str, *, root: Path | None = None) -> PairConfig:
     """``configs/pairs/<name>.toml`` with every map's method resolved; models and backends checked."""
-    path = _dir(root, "pairs") / f"{_stem(name, 'pair')}.toml"
+    path = _dir(root, "pairs") / f"{check_name(name, 'pair')}.toml"
     data = _inject(read_toml(path), "name", name, str(path))
     data.setdefault("speed", {})
     maps = data.get("maps", {})
     if not isinstance(maps, Mapping):
         raise ConfigError(f"{path}: [maps] must be a table")
     data["maps"] = {k: _map_entry(k, v, root) for k, v in maps.items()}
+    controls = data.get("controls", {})
+    if isinstance(controls, Mapping):
+        for k in controls:
+            check_name(k, "control")
     try:
         pair = build(PairConfig, data)
     except ConfigError as e:
@@ -367,20 +398,46 @@ def load_pair(name: str, *, root: Path | None = None) -> PairConfig:
     for model in (pair.source, pair.receiver, *pair.backends.natives):
         if not (_dir(root, "models") / f"{model}.toml").is_file():
             raise ConfigError(f"pair {name!r}: no model file for {model!r}")
-    specs = (pair.backends.answers, *pair.backends.natives.values())
-    endpoints = load_endpoints(root=root) if any(s != "hf" for s in specs) else {}
-    for s in specs:
-        BackendId.parse(s, endpoints)
+    _check_backends(pair, root)
     return pair
+
+
+def _check_backends(pair: PairConfig, root: Path | None) -> None:
+    """Every backend parses and names a non-legacy endpoint of its own model; legacy sets name known endpoints."""
+    b = pair.backends
+    wants = {"answers": (b.answers, pair.receiver), **{f"native:{m}": (s, m) for m, s in b.natives.items()}}
+    need_eps = any(s != "hf" for s, _ in wants.values()) or bool(b.legacy)
+    endpoints = load_endpoints(root=root) if need_eps else {}
+    for art, (spec, model) in wants.items():
+        ep = BackendId.parse(spec, endpoints).endpoint
+        if ep is None:
+            continue
+        if ep.legacy:
+            raise ConfigError(f"pair {pair.name!r}: {art} backend {spec!r} names a legacy (read-only) endpoint")
+        if ep.model != model:
+            raise ConfigError(f"pair {pair.name!r}: {art} backend {spec!r} stands for {ep.model!r}, not {model!r}")
+    for art, names in b.legacy.items():
+        if art not in wants:
+            raise ConfigError(f"pair {pair.name!r}: legacy {art!r} is not an artifact of this pair "
+                              f"(answers or native:<model with a native backend>)")
+        for n in names:
+            if n not in endpoints:
+                raise ConfigError(f"pair {pair.name!r}: legacy {art}: unknown endpoint {n!r}")
+            if endpoints[n].model != wants[art][1]:
+                raise ConfigError(f"pair {pair.name!r}: legacy {art}: endpoint {n!r} stands for "
+                                  f"{endpoints[n].model!r}, not {wants[art][1]!r}")
 
 
 # ------------------------------------------------------------------------------------------------- pipelines
 def load_pipeline(path: Path) -> PipelineConfig:
     """A pipeline TOML (``configs/pipelines/<name>.toml`` or e.g. ``tests/e2e/tiny.toml``)."""
     path = Path(path)
-    data = _inject(read_toml(path), "name", path.stem, str(path))
+    data = _inject(read_toml(path), "name", check_name(path.stem, "pipeline"), str(path))
     data.setdefault("speed", {})
     try:
-        return build(PipelineConfig, data)
+        pipe = build(PipelineConfig, data)
     except ConfigError as e:
         raise ConfigError(f"pipeline {path}: {e}") from None
+    for plot in pipe.plots:
+        check_name(plot.name, "plot")
+    return pipe

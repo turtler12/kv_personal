@@ -70,11 +70,13 @@ class TeacherMemo(Protocol):
 
 @dataclass(frozen=True)
 class Stage2Data:
-    """Resolved stage-2 examples. ``kind`` mirrors DataConfig.kind; ``inputs_key`` = what the examples were built
-    from (answers_key for selfstudy, ``{"train": rkey, "val": rkey}`` JSON for traces, corpus DocSet sha) and enters
-    run_key; ``sha`` = sha256 (16 hex) over the canonical example list (ids + tokens) for resume checks."""
+    """Resolved stage-2 / control examples. ``kind`` mirrors DataConfig.kind, plus ``targets`` (SftControl gold /
+    eval-row targets); ``inputs_key`` = what the examples were built from (answers_key for selfstudy, canonical
+    ``{"train": rkey, "val": rkey}`` JSON of the result keys for traces and eval-row targets, corpus DocSet sha, gold
+    target sha) and enters run_key / control_key (``data_key``); ``sha`` = sha256 (16 hex) over the canonical example
+    list (ids + tokens) for resume checks."""
 
-    kind: Literal["selfstudy", "traces", "corpus"]
+    kind: Literal["selfstudy", "traces", "corpus", "targets"]
     train: tuple[Example, ...]
     heldout: tuple[Example, ...]
     inputs_key: str

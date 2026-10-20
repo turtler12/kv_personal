@@ -1,0 +1,185 @@
+"""Push: ledger quick check, snapshot -> hash -> upload, sidecar written last, never deletes / truncates, hot-only and
+temporaries skipped, resume slots latest-only with SLOT.json last, probe failure."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from kvt import paths
+from kvt.store import atomic, sync
+
+
+@pytest.fixture
+def roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
+    hot, dur = tmp_path / "hot", tmp_path / "durable"
+    hot.mkdir()
+    dur.mkdir()
+    monkeypatch.setenv(paths.ENV_HOT, str(hot))
+    monkeypatch.setenv(paths.ENV_DURABLE, str(dur))
+    return hot, dur
+
+
+def put(root: Path, rel: str, data: bytes) -> Path:
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(data)
+    return p
+
+
+def sha(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def test_push_copies_with_sidecar_last(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    hot, dur = roots
+    put(hot, "maps/p/k/record.json", b'{"a": 1}')
+    put(hot, "results/e/native/m/r.jsonl", b'{"header": {}}\n{"rid": "1"}\n')
+    order: list[tuple[str, bool]] = []
+    real = atomic.write_sidecar
+
+    def spy(path: Path, sha_: str | None = None) -> str:
+        p = Path(path)
+        order.append((p.name, p.exists() and sha(p.read_bytes()) == sha_))
+        return real(path, sha_)
+
+    monkeypatch.setattr(sync.atomic, "write_sidecar", spy)
+    rep = sync.push_report()
+    assert sorted(rep.copied) == ["maps/p/k/record.json", "results/e/native/m/r.jsonl"]
+    assert order and all(ok for _, ok in order)            # the data file was complete when its sidecar was written
+    assert atomic.read_sidecar(dur / "maps/p/k/record.json") == sha(b'{"a": 1}')
+    assert sync.push() == 0                                 # ledger quick check: nothing changed
+
+
+def test_growing_jsonl_is_recopied_whole(roots: tuple[Path, Path]) -> None:
+    hot, dur = roots
+    f = put(hot, "results/e/native/m/r.jsonl", b'{"header": {}}\n')
+    sync.push()
+    with open(f, "ab") as fh:
+        fh.write(b'{"rid": "1"}\n')
+    assert sync.push_report().copied == ["results/e/native/m/r.jsonl"]   # durable was a prefix: allowed
+    assert (dur / "results/e/native/m/r.jsonl").read_bytes() == f.read_bytes()
+    assert atomic.check_sidecar(dur / "results/e/native/m/r.jsonl")
+
+
+def test_never_deletes(roots: tuple[Path, Path]) -> None:
+    hot, dur = roots
+    f = put(hot, "maps/p/k/map.safetensors", b"x" * 100)
+    sync.push()
+    f.unlink()
+    sync.push()
+    assert (dur / "maps/p/k/map.safetensors").read_bytes() == b"x" * 100
+
+
+def test_never_truncates_another_writers_file(roots: tuple[Path, Path]) -> None:
+    hot, dur = roots
+    put(dur, "runs/p/events.jsonl", b"line1\nline2\nline3\n")
+    atomic.write_sidecar(dur / "runs/p/events.jsonl")
+    put(hot, "runs/p/events.jsonl", b"other\n")            # a fresh pod that did not restore it
+    rep = sync.push_report()
+    assert rep.copied == [] and rep.refused and rep.refused[0][0] == "runs/p/events.jsonl"
+    assert (dur / "runs/p/events.jsonl").read_bytes() == b"line1\nline2\nline3\n"
+    put(hot, "runs/p/events.jsonl", b"line1\nline2\nline3\nline4\n")   # extends it: allowed
+    assert sync.push_report().copied == ["runs/p/events.jsonl"]
+    # no sidecar (a torn push) and larger than hot: refused; smaller: overwritten
+    put(dur, "maps/q/k/record.json", b"torn-but-long" * 10)
+    put(hot, "maps/q/k/record.json", b"short")
+    assert sync.push_report().refused[0][0] == "maps/q/k/record.json"
+    put(dur, "maps/q/k/record.json", b"t")
+    assert sync.push_report().copied == ["maps/q/k/record.json"]
+
+
+def test_own_file_may_shrink_and_identical_is_skipped(roots: tuple[Path, Path]) -> None:
+    hot, dur = roots
+    f = put(hot, "runs/p/status.json", b'{"long": "status text"}')
+    sync.push()
+    f.write_bytes(b"{}")
+    assert sync.push_report().copied == ["runs/p/status.json"]       # durable holds our last push
+    put(dur, "maps/x/k/record.json", b"same")
+    atomic.write_sidecar(dur / "maps/x/k/record.json")
+    put(hot, "maps/x/k/record.json", b"same")
+    rep = sync.push_report()
+    assert rep.copied == [] and not rep.refused
+
+
+def test_hot_only_writer_and_temporaries_never_pushed(roots: tuple[Path, Path]) -> None:
+    hot, dur = roots
+    put(hot, "_hot/ledger.sqlite", b"db")
+    put(hot, "WRITER", b"{}")
+    put(hot, "maps/p/k/.map.safetensors.host.1.abcd.tmp", b"partial")
+    put(hot, "maps/p/k/map.safetensors.sha256", b"x")
+    put(hot, "maps/p/k/record.json", b"{}")
+    assert sync.push_report().copied == ["maps/p/k/record.json"]
+    assert not (dur / "_hot").exists() and not (dur / "WRITER").exists()
+    # explicit relpaths limit the scope
+    put(hot, "results/a.jsonl", b"1")
+    put(hot, "results/b.jsonl", b"2")
+    assert sync.push_report(["results/a.jsonl"]).copied == ["results/a.jsonl"]
+
+
+def _slot(hot: Path, job: str, name: str, slot: str, seq: int, payload: bytes, *, consistent: bool = True) -> None:
+    d = hot / "resume" / job / name / slot
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "tensors.safetensors").write_bytes(payload)
+    (d / "state.json").write_bytes(b"{}")
+    files = {"tensors.safetensors": sha(payload if consistent else b"other"), "state.json": sha(b"{}")}
+    (d / "SLOT.json").write_text(json.dumps({"seq": seq, "job_key": job, "name": name, "fields": {}, "files": files}))
+
+
+def test_resume_latest_slot_only_slot_json_last(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    hot, dur = roots
+    _slot(hot, "j1", "stage2", "A", 3, b"old")
+    _slot(hot, "j1", "stage2", "B", 4, b"new")
+    _slot(hot, "j1", "moments", "A", 1, b"mom")
+    (hot / "resume/j1/stage2/stale-abc-seq1").mkdir()
+    (hot / "resume/j1/stage2/stale-abc-seq1/x").write_bytes(b"stale")
+    uploads: list[str] = []
+    real = sync.shutil.copyfile
+
+    def spy(src: str, dst: str) -> str:
+        if str(dst).startswith(str(dur)):
+            uploads.append(Path(dst).relative_to(dur).as_posix())
+        return real(src, dst)
+
+    monkeypatch.setattr(sync.shutil, "copyfile", spy)
+    rep = sync.push_report(resume="other")
+    assert sorted(rep.copied) == ["resume/j1/stage2/B/SLOT.json", "resume/j1/stage2/B/state.json",
+                                  "resume/j1/stage2/B/tensors.safetensors"]
+    assert uploads[-1] == "resume/j1/stage2/B/SLOT.json"
+    assert not (dur / "resume/j1/stage2/A").exists() and not (dur / "resume/j1/stage2/stale-abc-seq1").exists()
+    assert sync.push_report(resume="moments").copied[-1] == "resume/j1/moments/A/SLOT.json"
+    # a slot whose files do not match its SLOT.json (being rewritten) is skipped this round
+    _slot(hot, "j1", "stage2", "A", 5, b"newer", consistent=False)
+    assert sync.push_report(resume="all").copied == []
+    _slot(hot, "j1", "stage2", "A", 5, b"newer")
+    assert sync.push_report(resume="all").copied[-1] == "resume/j1/stage2/A/SLOT.json"
+    # durable now holds both A (seq 5) and B (seq 4): the older good state survives
+    assert (dur / "resume/j1/stage2/B/SLOT.json").exists()
+    assert sync.push_report(resume="none").copied == []
+
+
+def test_real_checkpoint_round_trip(roots: tuple[Path, Path]) -> None:
+    import torch
+
+    from kvt.store.checkpoint import Checkpoint
+
+    hot, dur = roots
+    ck = Checkpoint("job", {"f": 1})
+    ck.save("stage2", {"w": torch.ones(3)}, {"step": 1})
+    ck.save("stage2", {"w": torch.zeros(3)}, {"step": 2})
+    sync.push()
+    got = Checkpoint("job", {"f": 1}, root=dur / "resume" / "job").load("stage2")
+    assert got is not None and got[1] == {"step": 2}
+
+
+def test_probe_failure_raises(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
+    hot, dur = roots
+    monkeypatch.setenv(paths.ENV_DURABLE, str(dur / "missing"))
+    put(hot, "maps/p/k/record.json", b"{}")
+    with pytest.raises(sync.DurableUnavailable):
+        sync.push()
+    assert not os.path.exists(dur / "missing")

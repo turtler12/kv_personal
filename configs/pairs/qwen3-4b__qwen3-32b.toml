@@ -1,7 +1,8 @@
 # Qwen3-4B -> Qwen3-32B (Qwen3 ladder, 1017). Generic map = the canonical sup1k recipe (rc-8660e1807241) unchanged;
 # the pair only fixes the models (same tokenizer; stage-1 docs at 32768 Qwen3 tokens).
 # Source axis of the 1017 study (report section 4): `kvt learn --prefill 4B --decode M`, the same rc, the same cached
-# receiver answers. Evals: the 18-eval suite (core 5 first, then the other 13), every item.
+# receiver answers. Evals: the ladder suite (DECISIONS #8: full18 + DevEval / BCB with thinking, as the 1.7B-source
+# ladder), every item.
 source = "qwen3-4b"
 receiver = "qwen3-32b"
 [layout]
@@ -17,10 +18,10 @@ parity_n = 0
 [maps.sup1k]
 preset = "kvlingo"
 
-[controls]                      # A+LoRA / A+FT controls: none written yet
+[controls]                      # no controls for this pair (DECISIONS #2: only qwen3-1.7b__qwen3-8b)
 
 [evals]
-suite = "full18"
+suite = "ladder"
 add = []
 drop = []
 substitute = {}

@@ -1,0 +1,83 @@
+# Qwen3-0.6B -> Qwen3-1.7B: the METHOD-SMOKE pair (DECISIONS #9; PLAN phase 4 S5: one small run per method on the
+# smallest same-family pair). Never a result pair: every map and control here is a shrunk smoke recipe (the
+# generic presets with only the sizes overridden), so each stage-1 x stage-2 code path and both controls run in
+# minutes on one GPU. Same tokenizer; same layout as the other one-GPU Qwen pairs.
+source = "qwen3-0.6b"
+receiver = "qwen3-1.7b"
+[layout]
+fit = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
+eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
+
+[backends]
+answers = "hf"
+natives = { "qwen3-0.6b" = "hf", "qwen3-1.7b" = "hf" }
+parity_n = 0
+
+# KVLingo (reldepth ridge + kl_distill on generic answers): the shared 4-doc / 8-example smoke recipe.
+[maps.smoke]
+preset = "kvlingo-smoke"
+# topk_ridge + the canonical k rule on 2 + 2 docs of 2k tokens.
+[maps.ridge_smoke]
+preset = "ridge"
+override = { "stage1.docs.n_train" = 2, "stage1.docs.n_select" = 2, "stage1.docs.context_len" = 2048 }
+# Recolor + attn_calib on 2 + 2 stage-1 docs and 4 + 2 corpus docs, whole-map checks every 2 per-layer steps.
+[maps.heterofold_smoke]
+preset = "heterofold"
+override = { "stage1.docs.n_train" = 2, "stage1.docs.n_select" = 2, "stage1.docs.context_len" = 2048, "stage2.data.n_train" = 4, "stage2.data.n_heldout" = 2, "stage2.stop.eval_every" = 2 }
+# rwridge on 2 + 2 docs of 2k tokens (> min_gap 1024).
+[maps.rwridge_smoke]
+preset = "rwridge"
+override = { "stage1.docs.n_train" = 2, "stage1.docs.n_select" = 2, "stage1.docs.context_len" = 2048 }
+
+# A+LoRA smoke: the lora_kl recipe of the 1.7B -> 8B controls on 2 + 2 ZebraLogic trace items, 2 steps.
+[controls.lora_smoke]
+kind = "lora_kl"
+task = "zebralogic"
+rank = 3
+alpha = 3.0
+init_std = 0.02
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0
+data = { kind = "traces", task = "zebralogic", traces_eval = "zebralogic_traces", n_train = 2, n_heldout = 2, context_len = 32768, trace_tokens = 1024 }
+optim = { steps = 2, eff_batch = 1, lr = 0.0003, schedule = "constant", warmup_frac = 0.05, weight_decay = 0.0, grad_clip = 1.0 }
+stop = { rule = "early_stop", eval_every = 1, patience = 2, min_delta = 0.0 }
+# A+FT smoke: the full-FT recipe on 2 QMSum gold answers, CE + KD to the receiver (exercises the teacher memo), 1 epoch.
+[controls.sft_smoke]
+kind = "sft"
+task = "qmsum"
+prompts_eval = "qmsum"
+n_train = 2
+mode = "full"
+target = "gold"
+target_eval = "none"
+finished_only = false
+kd = true
+kd_weight = 1.0
+rank = 0
+alpha = 0.0
+dropout = 0.0
+targets = []
+lr = 1e-05
+epochs = 1
+checkpoint_epoch = 1
+eff_batch = 2
+weight_decay = 0.01
+grad_clip = 1.0
+warmup_frac = 0.05
+schedule = "cosine"
+seed = 0
+
+# The Qwen ladder suite (pipelines pick a few evals per job with [[jobs]].evals).
+[evals]
+suite = "ladder"
+add = []
+drop = []
+substitute = {}
+n = {}
+n_all = "none"
+arms = ["native:source", "map:*", "control:*", "native:receiver"]
+
+[plot]
+source = "Qwen3-0.6B"
+receiver = "Qwen3-1.7B"
+models = {}

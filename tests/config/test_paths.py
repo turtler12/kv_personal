@@ -56,7 +56,7 @@ def test_relpaths() -> None:
     assert P.resume_rel("jk") == "resume/jk"
     assert P.resume_slot_rel("jk", "stage2", "B") == "resume/jk/stage2/B"
     assert P.run_rel("pod-1020") == "runs/pod-1020"
-    assert P.run_writer_rel("pod-1020") == "runs/pod-1020/WRITER"
+    assert P.writer_rel() == "WRITER"   # one claim per durable tree (DECISIONS #3), not per pipeline
     assert P.run_events_rel("pod-1020") == "runs/pod-1020/events.jsonl"
     assert P.run_status_rel("pod-1020") == "runs/pod-1020/status.json"
     assert P.run_log_rel("pod-1020", "fit-0123456789abcdef", 1) == "runs/pod-1020/logs/fit-0123456789abcdef/1.log"
@@ -85,6 +85,7 @@ def test_hot_only(roots: tuple[Path, Path]) -> None:
     assert {P.ledger_path(), P.push_ledger_path()} == {hh / "ledger.sqlite", hh / "push.sqlite"}
     assert all(p.is_relative_to(hh) for p in (P.venv_dir(), P.tokcache_dir(), P.captures_dir(), P.teacher_dir()))
     assert not P.pushable("_hot/ledger.sqlite") and P.pushable("maps/p/k/map.safetensors")
+    assert not P.pushable("WRITER") and P.writer_path() == roots[0] / "WRITER"
     with pytest.raises(ValueError):
         P.weights_cache("nvme")  # type: ignore[arg-type]
     assert P.configs_dir() == P.repo_root() / "configs" and (P.repo_root() / "kvt" / "paths.py").is_file()

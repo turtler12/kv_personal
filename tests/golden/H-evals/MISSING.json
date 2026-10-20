@@ -1,0 +1,13 @@
+{
+ "not_cached_on_hpc": [
+  "hellaswag",
+  "piqa",
+  "arc_challenge",
+  "qmsum",
+  "deveval",
+  "bcb",
+  "qmsum task split",
+  "deveval task split",
+  "bcb task split"
+ ]
+}

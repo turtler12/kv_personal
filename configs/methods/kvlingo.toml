@@ -33,6 +33,11 @@ prompts = "generic-selfstudy-v1"
 n_train = 1280                  # rc learned.n_train
 n_heldout = 100                 # rc learned.n_heldout
 context_len = 9216              # rc learned.context_len
+answers_cap = 1024              # the answer set's generation cap (tail + turn): old policy answers cap1024 (1017 rc
+                                # learned.continuation = cont_len 1024; DECISIONS #5: canonical sup1k cap)
+# old policy answer sampling per thinking group (gen_policy_answers / kvt.distill.mixed_thinking_requests):
+# Qwen3 SAMPLING (thinking) / SAMPLING_NOTHINK; a receiver without a toggle samples every row with its one flag's entry
+answers_sampling = { think = { temperature = 0.6, top_p = 0.95, top_k = 20 }, nothink = { temperature = 0.7, top_p = 0.8, top_k = 20 } }
 [stage2.cont]
 source = "stored"               # rc learned.continuation_source = "policy" (the receiver's stored answer set)
 heldout_source = "same"         # old-code DistillConfig.heldout_source default (distill.py:179)

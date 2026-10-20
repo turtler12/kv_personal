@@ -1,0 +1,142 @@
+{
+ "digest.glm5": "a90f828fd4685c98b9696fb7cb257177d18a5e4dcbdc99376976e0a9191fbac8",
+ "digest.kvlingo": "45ed132e24ea93385261724559a2bd3b6d2f4afa51bf5f906a36489c5400c8c8",
+ "digest.ridge": "d17eeba9c0a6286c4396a7f00aa38fe5cd981a675da6d37e7c98e8f5cfb0c491",
+ "digest.rwlike": "5d9d6929e2162d57c93adf6634f495138b26ffa242c830c9b64d2917456d9c4a",
+ "discover": {
+  "A->B@rc-8660e1807241": {
+   "first": "reason/quality_d50q10_think/1.7B-to-8B/A-_B@rc-8660e1807241-b625c634a0.jsonl",
+   "retry": null
+  },
+  "B": {
+   "first": "reason/quality_d50q10_think/native/8B/full-d7f22d344f.jsonl",
+   "retry": "reason/quality_d50q10_think/native/8B/full-bde60bbae2.jsonl"
+  }
+ },
+ "merged_outcomes": {
+  "q0": "correct",
+  "q1": "correct",
+  "q2": "correct",
+  "q3": "looped",
+  "q9": "correct"
+ },
+ "moments.bands.False": [
+  [
+   0,
+   1
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   1
+  ]
+ ],
+ "moments.bands.True": [
+  [
+   0,
+   1
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   1
+  ]
+ ],
+ "policy": {
+  "files": [
+   "8B-c35-stop-n3-230c0e96b04e97b9.json",
+   "8B-c31-stop-n3-e0bc4e40651d7b57.json"
+  ],
+  "rows": [
+   {
+    "context": "Context number 0: the meeting decided to ship the 0th release.",
+    "family": "web",
+    "id": "row-0",
+    "instruction": "Summarize item 0.",
+    "thinking": true
+   },
+   {
+    "context": "Context number 1: the meeting decided to ship the 1th release.",
+    "family": "dialogue",
+    "id": "row-1",
+    "instruction": "Summarize item 1.",
+    "thinking": false
+   },
+   {
+    "context": "Context number 2: the meeting decided to ship the 2th release.",
+    "family": "chat",
+    "id": "row-2",
+    "instruction": "",
+    "thinking": true
+   },
+   {
+    "context": "Context number 3: the meeting decided to ship the 3th release.",
+    "family": "web",
+    "id": "row-3",
+    "instruction": "Summarize item 3.",
+    "thinking": false
+   },
+   {
+    "context": "Context number 4: the meeting decided to ship the 4th release.",
+    "family": "dialogue",
+    "id": "row-4",
+    "instruction": "Summarize item 4.",
+    "thinking": true
+   },
+   {
+    "context": "Context number 5: the meeting decided to ship the 5th release.",
+    "family": "chat",
+    "id": "row-5",
+    "instruction": "",
+    "thinking": false
+   }
+  ],
+  "tails": {
+   "nothink": [
+    151645,
+    198,
+    151644,
+    77091,
+    198,
+    151667,
+    271,
+    151668,
+    271
+   ],
+   "think": [
+    151645,
+    198,
+    151644,
+    77091,
+    198
+   ]
+  }
+ },
+ "rowvals.map": {
+  "q0": 0.0,
+  "q1": 0.0,
+  "q2": 1.0,
+  "q3": 0.0
+ },
+ "rowvals.native": {
+  "q0": 1.0,
+  "q1": 1.0,
+  "q2": 0.0,
+  "q3": 1.0
+ },
+ "sft_digest": "f41fd5aa8077d464"
+}

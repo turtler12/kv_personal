@@ -1,0 +1,100 @@
+"""Choice mode on the toy adapter: decode-state option scoring equals a full forward, option batching is exact, the
+letter option mass, a mapped prefix through an identity map equals the native prefix, and run_choice rows."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+import torch
+from h_evals_util import TEMPLATES, ChatTok, FakeBench, identity_map, item, make_spec
+from torch.nn import functional as F
+
+from kvt.config.schema import BackendId, SpeedConfig
+from kvt.evals import benches
+from kvt.evals.arms import MappedPrefix, NativePrefix
+from kvt.evals.base import ArmId, ResultRow
+from kvt.evals.choice import option_scores
+from kvt.evals.protocol import build_prompt
+from kvt.evals.run import Loaded, run_loaded
+from kvt.store.rowlog import read_with_shards
+from tests.fakes.fake_adapter import FakeAdapter, FakeConfig
+
+CFG = FakeConfig(layers=2, hidden=24, heads=2, kv_heads=1, head_dim=8, vocab=61, seed=3)
+TOK = ChatTok(61)
+LETTERS = replace(TEMPLATES, continuation="{option}")   # the char-level toy tokenizer: " A" would be 2 tokens
+
+
+@pytest.fixture(scope="module")
+def adapter():
+    return FakeAdapter.build(CFG)
+
+
+def spec(**kw):  # noqa: ANN003
+    base = dict(mode="choice", format="option_nll", thinking=False, budget_first=None, budget_retry=None,
+                sampling=None, scorer=None)
+    return make_spec(**{**base, **kw})
+
+
+def reference_nll(adapter, ids, option):  # noqa: ANN001, ANN201
+    """Mean NLL of ``option`` after ``ids`` from one full forward."""
+    seq = torch.tensor([list(ids) + list(option)])
+    out = adapter.forward(seq, adapter.new_cache(), position_ids=torch.arange(seq.shape[1])[None],
+                          logits_to_keep=len(option) + 1)
+    logits = out.logits[0, :-1].float()
+    return float(F.cross_entropy(logits, torch.tensor(option), reduction="mean"))
+
+
+def test_option_scores_equal_full_forward(adapter):
+    it = item(1, n_opts=4)
+    p = build_prompt(spec(), it, adapter.spec, TOK, qonly=False, templates=TEMPLATES)
+    cache = NativePrefix("k", p.ids[:p.context_len]).build(adapter)
+    nll, mass = option_scores(adapter, cache, p, option_batch=None)
+    ref = [reference_nll(adapter, p.ids, o) for o in p.options]
+    assert nll == pytest.approx(ref, abs=1e-4) and mass is None
+    one_by_one, _ = option_scores(adapter, cache, p, option_batch=1)
+    assert one_by_one == pytest.approx(nll, abs=1e-6)
+
+
+def test_letters_mass(adapter):
+    p = build_prompt(spec(format="letters"), item(2), adapter.spec, TOK, qonly=False, templates=LETTERS)
+    assert all(len(o) == 1 for o in p.options)
+    cache = NativePrefix("k", p.ids[:p.context_len]).build(adapter)
+    nll, mass = option_scores(adapter, cache, p, option_batch=None)
+    seq = torch.tensor([list(p.ids)])
+    logits = adapter.forward(seq, adapter.new_cache(), position_ids=torch.arange(seq.shape[1])[None]).logits[0, -1]
+    probs = logits.float().softmax(-1)
+    assert mass == pytest.approx(float(sum(probs[o[0]] for o in p.options)), abs=1e-5)
+    assert nll == pytest.approx([-float(torch.log(probs[o[0]])) for o in p.options], abs=1e-4)
+
+
+def test_mapped_identity_prefix_equals_native(adapter):
+    p = build_prompt(spec(format="letters"), item(3), adapter.spec, TOK, qonly=False, templates=LETTERS)
+    ids = p.ids[:p.context_len]
+    native, _ = option_scores(adapter, NativePrefix("n", ids).build(adapter), p, option_batch=None)
+    mapped_cache = MappedPrefix("m", ids, source=adapter, slot_map=identity_map(adapter), map_dtype="fp32").build(adapter)
+    mapped, _ = option_scores(adapter, mapped_cache, p, option_batch=None)
+    assert mapped == pytest.approx(native, abs=1e-4)
+
+
+def test_run_choice_rows_and_resume(roots, adapter, monkeypatch):
+    items = [item(i, doc=f"d{i // 2}", gold="ABC"[i % 3]) for i in range(4)]
+    monkeypatch.setitem(benches.BENCHES, "fakebench",
+                        FakeBench(name="fakebench", kind="letter", task=None, eval_items=items, fixed=LETTERS))
+    arm = ArmId(kind="native", label="native:receiver", model=adapter.spec.name, backend=BackendId(kind="hf"))
+    loaded = Loaded(model=adapter.spec, tok=TOK, decoder=adapter, served={"revision": "r"})
+    s = spec(format="letters", task_splits=False)
+
+    def go(n):  # noqa: ANN001, ANN202
+        return run_loaded(s, arm, loaded, models={adapter.spec.name: adapter.spec}, n=n, items="eval", shard=None,
+                          n_shards=1, speed=SpeedConfig(), filter_tok=None)
+
+    path = go(3)
+    _, rows = read_with_shards(path)
+    assert sorted(rows) == ["it0|first", "it1|first", "it2|first"]
+    r = ResultRow.from_json(rows["it0|first"])
+    assert r.pred in "ABC" and r.correct == (r.pred == "A") and r.option_mass is not None and r.option_nll is None
+    assert r.finish is None and r.sampler is None and r.context_tokens > 0 and r.served == {"revision": "r"}
+    path = go(4)
+    _, rows = read_with_shards(path)
+    assert len(rows) == 4 and rows["it0|first"] == r.to_json()

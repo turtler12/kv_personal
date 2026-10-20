@@ -1,30 +1,240 @@
-"""Ridge building blocks: SPD solve, solves from moments (centered / uncentered / intercept), single-source R^2 layer
-scores, relative-depth bands. Owner: agent C (phase 2). STUB."""
+"""Ridge building blocks of every stage-1 fitter: the SPD solve, ridge solves read off fp64 group moments (centered,
+uncentered, uncentered + intercept column), the single-source same-head R^2 layer scores, the relative-depth band and
+the top-k layer order, and the small helpers that turn per-(target layer, slot) solves into a :class:`SlotMap`.
+
+Numerics follow the old code: ``solve_spd`` = ``~/kvt_ref/kvt/ridge.py`` ``_solve_spd`` (Cholesky, direct-solve
+fallback) on ``gram + lam * I`` formed in the solve dtype, re-solved in float64 only when a float32 solve comes out
+non-finite (``ridge_from_moments``); centered systems are ``G - xs xs^T / n`` (symmetrised), uncentered ones the raw
+``G`` (``glm5_map.solve_base``), and the intercept variant augments the design with a column of ones (lambda on it
+too). Bands and top-k orders keep the old ``select_top_k_source_layers`` order (by score, ties -> lower layer), which
+is also the design column order of the old fits.
+"""
 
 from __future__ import annotations
 
+import logging
+from collections.abc import Callable, Mapping, Sequence
+
+import torch
 from torch import Tensor
 
-from kvt.stats.base import GroupMoments
+from kvt.maps.artifact import SlotLayerMap, SlotMap
+from kvt.models.base import CacheSpec, Routing, input_order
+from kvt.stats.base import FeatureGroup, GroupMoments, Moments
 
-_OWNER = "agent C: kvt/methods/ridge.py"
+log = logging.getLogger(__name__)
+
+_DTYPES = {"float32": torch.float32, "float64": torch.float64}
+
+
+def _dtype(name: str) -> torch.dtype:
+    if name not in _DTYPES:
+        raise ValueError(f"solve dtype must be one of {sorted(_DTYPES)}, got {name!r}")
+    return _DTYPES[name]
+
+
+def _spd(matrix: Tensor, rhs: Tensor) -> Tensor:
+    """``_solve_spd`` of the old code: Cholesky when it factors, else a direct solve (never an inverse)."""
+    factor, info = torch.linalg.cholesky_ex(matrix)
+    if bool((info == 0).all().item()):
+        return torch.cholesky_solve(rhs, factor)
+    return torch.linalg.solve(matrix, rhs)
 
 
 def solve_spd(gram: Tensor, rhs: Tensor, lam: float, *, dtype: str = "float32") -> Tensor:
-    raise NotImplementedError(_OWNER)
+    """``(gram + lam I)^-1 rhs`` with both cast to ``dtype`` first (the old fits form the system in the solve dtype).
+    A non-finite float32 solution (near-singular in float32) is re-solved in float64 and cast back, as
+    ``ridge_from_moments`` did; a non-finite float64 solution raises."""
+    work = _dtype(dtype)
+    eye = torch.eye(gram.shape[-1], dtype=work, device=gram.device)
+    coef = _spd(gram.to(work) + lam * eye, rhs.to(work))
+    if bool(torch.isfinite(coef).all().item()):
+        return coef
+    if work != torch.float64:
+        log.warning("ridge solve non-finite in %s (p=%d); re-solving in float64", dtype, gram.shape[-1])
+        eye64 = torch.eye(gram.shape[-1], dtype=torch.float64, device=gram.device)
+        coef = _spd(gram.to(torch.float64) + lam * eye64, rhs.to(torch.float64)).to(work)
+        if bool(torch.isfinite(coef).all().item()):
+            return coef
+    raise FloatingPointError(f"ridge solve is non-finite even in float64 (p={gram.shape[-1]})")
 
 
+# ------------------------------------------------------------------------------------------------- layer choice
 def relative_depth_band(target_layer: int, n_source: int, n_target: int, nu: int) -> tuple[int, ...]:
-    """The ``nu`` source layers nearest t*(S-1)/(T-1) (ties -> lower index), ascending."""
-    raise NotImplementedError(_OWNER)
+    """The ``nu`` source layer positions nearest c(t) = t*(S-1)/(T-1) (c = 0 when T == 1), nearest first, ties ->
+    lower index: the old ``relative_depth_scores`` + ``select_top_k_source_layers`` order, which is also the order
+    the old fits concatenated the band's features in."""
+    if not 1 <= nu <= n_source:
+        raise ValueError(f"nu must be in [1, {n_source}], got {nu}")
+    if not 0 <= target_layer < n_target:
+        raise ValueError(f"target layer {target_layer} outside [0, {n_target})")
+    center = 0.0 if n_target == 1 else target_layer * (n_source - 1) / (n_target - 1)
+    return tuple(sorted(range(n_source), key=lambda s: (abs(s - center), s))[:nu])
 
 
-def ridge_from_moments(m: GroupMoments, x_index: Tensor, target_slot: str, target_layer_pos: int, *, lam: float,
-                       center: bool, intercept: bool, solve_dtype: str) -> tuple[Tensor, Tensor | None, Tensor | None]:
-    """(W, x_mean, y_mean) of one (target layer, slot) from the group moments over the feature indices ``x_index``."""
-    raise NotImplementedError(_OWNER)
+def top_k_layers(scores: Tensor, k: int) -> tuple[int, ...]:
+    """Positions of the ``k`` highest scores (``scores`` [S]), ties -> lower position: the old
+    ``select_top_k_source_layers`` order (the design column order of the old top-k fits)."""
+    vals = [float(v) for v in scores.tolist()]
+    if not 1 <= k <= len(vals):
+        raise ValueError(f"k must be in [1, {len(vals)}], got {k}")
+    if not all(v == v and abs(v) != float("inf") for v in vals):
+        raise ValueError("layer scores must be finite")
+    return tuple(sorted(range(len(vals)), key=lambda s: (-vals[s], s))[:k])
 
 
-def single_source_r2(m: GroupMoments, target_slot: str, *, lam: float) -> Tensor:
-    """[T_layers, S_layers] mean R^2 of each single source layer for each target layer (layer scoring probes)."""
-    raise NotImplementedError(_OWNER)
+# ------------------------------------------------------------------------------------------------- solves
+def _square(G: Tensor, idx: Tensor) -> Tensor:
+    return G[idx[:, None], idx[None, :]]
+
+
+def ridge_from_moments(m: GroupMoments, x_index: Tensor, target_slot: str, target_layer_pos: int, *, width: int,
+                       lam: float, center: bool, intercept: bool,
+                       solve_dtype: str) -> tuple[Tensor, Tensor | None, Tensor | None]:
+    """(W [d_in, width], x_mean [1, d_in] | None, y_mean [width] | None), fp32, of one (target layer, slot) read off the
+    group moments over the feature indices ``x_index`` (the map's ``inputs``, :meth:`FeatureGroup.index`) against
+    the ``target_layer_pos``-th layer of ``target_slot`` (``width`` = its width).
+
+    * ``center``: the centered ridge ``(Sxx + lam I) W = Sxy`` (``fit_centered_ridge`` / ``ridge_from_moments``),
+      x_mean / y_mean = the sample means;
+    * uncentered: ``(G + lam I) W = C`` on the raw sums, no means (the KVLingo paper map, ``glm5_map.solve_base``);
+    * uncentered + ``intercept``: the design gains a column of ones (``[[G, xs], [xs^T, n]]``, lambda on every
+      diagonal entry including the constant's, as the GLM index fit); its row of W is returned as ``y_mean`` (the
+      SlotMap's intercept with ``x_mean`` None)."""
+    if center and intercept:
+        raise ValueError("the centered map already has an intercept (y_mean); intercept applies to center=False")
+    if m.n < 1:
+        raise ValueError("no samples were accumulated")
+    dev = m.G.device
+    idx = x_index.to(dev)
+    cols = slice(target_layer_pos * width, (target_layer_pos + 1) * width)
+    C = m.C[target_slot]
+    if C.shape[1] < cols.stop:
+        raise ValueError(f"target layer position {target_layer_pos} x width {width} outside C[{target_slot}] "
+                         f"{tuple(C.shape)}")
+    n = float(m.n)
+    g = _square(m.G, idx)
+    c = C[:, cols][idx]
+    if center:
+        sx, sy = m.xs[idx], m.ys[target_slot][cols]
+        g = g - torch.outer(sx, sx) / n
+        g = 0.5 * (g + g.transpose(0, 1))
+        c = c - torch.outer(sx, sy) / n
+        coef = solve_spd(g, c, lam, dtype=solve_dtype)
+        return coef.float(), (sx / n).float()[None], (sy / n).float()
+    if intercept:
+        xs = m.xs[idx]
+        g = torch.cat([torch.cat([g, xs[:, None]], 1), torch.cat([xs, xs.new_tensor([n])])[None]], 0)
+        c = torch.cat([c, m.ys[target_slot][cols][None]], 0)
+        coef = solve_spd(g, c, lam, dtype=solve_dtype).float()
+        return coef[:-1].contiguous(), None, coef[-1].contiguous()
+    return solve_spd(g, c, lam, dtype=solve_dtype).float(), None, None
+
+
+def single_source_r2(m: GroupMoments, target_slot: str, *, source_slot: str, heads: int, lam: float) -> Tensor:
+    """[T_layers, S_layers] float64 mean R^2 of each single source layer (group layer order) for each layer of
+    ``target_slot`` (its ``Slot.layers`` order): the old same-head probes (``layer_selection.
+    _same_head_r2_from_moments``): per head h, the centered ridge from source head h to target head h, ``(Sxx + lam I)
+    B = Sxy`` solved in float32 (one Cholesky of every source block, shared by all target layers), then per output dim
+    ``R^2 = 1 - SSE / SST`` in float64 with ``SSE = Syy - 2 diag(B^T Sxy) + diag(B^T Sxx B)``, averaged over dims and
+    heads. Needs equal source / target widths and head counts."""
+    grp = m.group
+    w = grp.widths[grp.slots.index(source_slot)]
+    C = m.C[target_slot]
+    if C.shape[1] % w:
+        raise ValueError(f"same-head probes need equal widths: target {target_slot} columns {C.shape[1]} vs source "
+                         f"{source_slot} width {w}")
+    lt, ls, d = C.shape[1] // w, len(grp.layers), w // heads
+    dev = m.G.device
+    n = float(m.n)
+    offs = torch.tensor([grp.offset(source_slot, layer) for layer in grp.layers], device=dev)
+    idx = offs[:, None, None] + torch.arange(heads, device=dev)[None, :, None] * d + torch.arange(d, device=dev)
+    sx = m.xs[idx]                                                                      # [Ls, H, d]
+    sxx = m.G[idx[..., :, None], idx[..., None, :]] - sx[..., :, None] * sx[..., None, :] / n
+    sxx = 0.5 * (sxx + sxx.transpose(-2, -1))                                           # [Ls, H, d, d]
+    eye = torch.eye(d, dtype=torch.float32, device=dev)
+    system = sxx.to(torch.float32) + lam * eye
+    factor, info = torch.linalg.cholesky_ex(system)
+    use_cholesky = bool((info == 0).all().item())
+    sy_all = m.ys[target_slot].view(lt, heads, d)
+    syy_all = m.yy_diag[target_slot].view(lt, heads, d) - sy_all * sy_all / n
+    out = torch.empty((lt, ls), dtype=torch.float64, device=dev)
+    hcols = torch.arange(heads, device=dev)[:, None] * d + torch.arange(d, device=dev)  # [H, d]
+    for t in range(lt):
+        tc = t * w + hcols                                                              # [H, d]
+        sxy = C[idx[..., :, None], tc[None, :, None, :]]                                # [Ls, H, d, d]
+        sxy = sxy - sx[..., :, None] * sy_all[t][None, :, None, :] / n
+        rhs = sxy.to(torch.float32)
+        coef = torch.cholesky_solve(rhs, factor) if use_cholesky else _spd(system, rhs)
+        b = coef.to(torch.float64)
+        syy = syy_all[t]
+        sse = syy.unsqueeze(0) - 2.0 * (b * sxy).sum(dim=-2) + ((sxx @ b) * b).sum(dim=-2)   # [Ls, H, d]
+        sst = syy.unsqueeze(0).expand_as(sse)
+        score = torch.where(sst > 0, 1.0 - sse / sst, torch.where(sse == 0, torch.ones_like(sse),
+                                                                  torch.zeros_like(sse)))
+        if not bool(torch.isfinite(score).all().item()):
+            raise ValueError("computed non-finite R-squared score")
+        out[t] = score.mean(dim=(-2, -1))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------- map assembly
+def group_for(sources: tuple[str, ...], groups: Sequence[FeatureGroup]) -> FeatureGroup:
+    """The feature group holding every slot of a route."""
+    for g in groups:
+        if all(s in g.slots for s in sources):
+            return g
+    raise KeyError(f"no feature group holds {sources}")
+
+
+def build_map(source: Mapping[str, object], receiver: Mapping[str, object], tgt: CacheSpec,
+              layers: Sequence[SlotLayerMap]) -> SlotMap:
+    """The SlotMap of a stage-1 fit from the two ``ModelSpec.identity()`` mappings (``meta`` empty: ``kvt/fit.py``
+    records method, run key and provenance)."""
+    return SlotMap(source=source, receiver=receiver, n_target_layers=tgt.n_layers, layers=tuple(layers), meta={})
+
+
+def fit_layers(m: Moments, route: Routing, groups: Sequence[FeatureGroup], tgt: CacheSpec,
+               bands: Callable[[int], tuple[int, ...]], solve: Callable[..., tuple[Tensor, Tensor | None,
+                                                                                    Tensor | None]],
+               slot_kwargs: Callable[[str], Mapping[str, object]] | None = None) -> list[SlotLayerMap]:
+    """Per target slot and layer: the band of source layer POSITIONS (``bands(t)``, mapped to the group's layer ids),
+    the slot-major inputs, and ``solve(gm, x_index, slot, pos, width=..., **slot_kwargs(slot))`` -> SlotLayerMap."""
+    out: list[SlotLayerMap] = []
+    for slot in tgt.slots:
+        sources = route[slot.name]
+        grp = group_for(sources, groups)
+        gm = m.groups[grp.name]
+        for pos, t in enumerate(slot.layers):
+            band = tuple(grp.layers[i] for i in bands(t))
+            inputs = input_order(sources, band)
+            W, xm, ym = solve(gm, grp.index(inputs), slot.name, pos, width=slot.width,
+                              **(slot_kwargs(slot.name) if slot_kwargs else {}))
+            out.append(SlotLayerMap(target_layer=t, target_slot=slot.name, inputs=inputs, heads=slot.heads, W=W,
+                                    x_mean=xm, y_mean=ym))
+    return out
+
+
+def layer_scores(m: Moments, route: Routing, groups: Sequence[FeatureGroup], src: CacheSpec, tgt: CacheSpec, *,
+                 lam: float) -> tuple[dict[int, Tensor], tuple[str, ...]]:
+    """Per target layer the [S] mean single-source R^2 over the target slots that admit same-head probes (a route
+    from ONE source slot of equal width and head count: GQA k, v; MLA rope_k, latent), summed in route order and
+    divided by their count (the old ``(key_r2 + value_r2) / 2``). Returns (target layer -> scores over the group's
+    source layer positions, the scored slots)."""
+    rows: dict[int, list[Tensor]] = {}
+    scored: list[str] = []
+    for slot in tgt.slots:
+        sources = route[slot.name]
+        if len(sources) != 1:
+            continue
+        s_slot = src.slot(sources[0])
+        if (s_slot.width, s_slot.heads) != (slot.width, slot.heads):
+            continue
+        grp = group_for(sources, groups)
+        r2 = single_source_r2(m.groups[grp.name], slot.name, source_slot=sources[0], heads=slot.heads, lam=lam)
+        scored.append(slot.name)
+        for pos, t in enumerate(slot.layers):
+            rows.setdefault(t, []).append(r2[pos])
+    if not scored:
+        raise ValueError("no target slot admits same-head R^2 layer scoring (equal source / target widths and heads)")
+    return {t: sum(rs[1:], rs[0]) / float(len(rs)) for t, rs in rows.items()}, tuple(scored)

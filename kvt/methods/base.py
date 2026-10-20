@@ -10,7 +10,7 @@ A plug-in class declares ``kind`` (= its config's ``kind``), ``Config`` (its con
 from __future__ import annotations
 
 import importlib
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol, TypeVar
 
@@ -19,7 +19,7 @@ from kvt.models.base import Capability, CapabilityError, ModelAdapter, routing
 
 if TYPE_CHECKING:
     from kvt.config.schema import ModelSpec, PairConfig, SpeedConfig
-    from kvt.data.base import DocSet
+    from kvt.data.base import DocSet, Example
     from kvt.maps.artifact import SlotMap
     from kvt.models.base import CacheSpec, Routing
     from kvt.stats.base import CaptureSet, FeatureGroup, Moments
@@ -58,7 +58,14 @@ class Stage1Context:
 
 @dataclass
 class Stage2Context:
-    """Loaded models (fit layout), resolved data, the teacher memo, resume state, speed knobs and the stop signal."""
+    """Loaded models (fit layout), resolved data, the teacher memo, resume state, speed knobs and the stop signal.
+
+    ``rollout(base, prompts)`` = student continuations (``cont.source`` / ``heldout_source`` = ``student``): the
+    receiver decoding over ``base``'s mapped prefix of each prompt-only example (``cont`` empty), through a local
+    generator on the already loaded models (``LocalGenerator.from_adapter``), sampling = ``SelfStudyData.
+    answers_sampling`` by the example's thinking flag, budget = ``cont.length`` minus the assistant-open tail, seed rule =
+    the answer set's (item_seed of the example's seed index). Returns the examples with ``cont`` = tail + rollout ids,
+    in input order. Plug-ins that never use student continuations ignore it."""
 
     pair: PairConfig
     map_name: str
@@ -67,6 +74,7 @@ class Stage2Context:
     tgt: ModelAdapter
     data: Stage2Data
     teacher: TeacherMemo
+    rollout: Callable[[SlotMap, Sequence[Example]], tuple[Example, ...]]
     ckpt: Checkpoint
     speed: SpeedConfig
     stop: StopSignal

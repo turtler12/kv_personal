@@ -1,0 +1,44 @@
+{
+ "model": "8B",
+ "n_rows": 6,
+ "n_train_rows": 4,
+ "n_heldout_rows": 2,
+ "cap": 40,
+ "store_files": [
+  {
+   "name": "8B-c35-stop-n3-230c0e96b04e97b9.json",
+   "rows": 3,
+   "thinking": true,
+   "cont_len": 35,
+   "row_ids": [
+    "row-2",
+    "row-4",
+    "row-0"
+   ],
+   "row_corpus_index": [
+    2,
+    4,
+    0
+   ],
+   "truncated_from": null
+  },
+  {
+   "name": "8B-c31-stop-n3-e0bc4e40651d7b57.json",
+   "rows": 3,
+   "thinking": false,
+   "cont_len": 31,
+   "row_ids": [
+    "row-3",
+    "row-5",
+    "row-1"
+   ],
+   "row_corpus_index": [
+    3,
+    5,
+    1
+   ],
+   "truncated_from": null
+  }
+ ],
+ "seed_rule": "item_seed(seed=0, str(fit index))"
+}

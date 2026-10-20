@@ -94,8 +94,10 @@ class AnswerSetHeader:
     """``policy/<receiver>/<answers_key>/header.json`` (immutable once written; SCHEMAS.md "Answer sets").
 
     ``cap`` = the cap on tail + turn tokens (the generation budget of a row is ``cap - len(tail_ids[flag])``; legacy
-    ``cont_len``); stage 2 needs ``cont.length <= cap`` and truncates, so any set with a large enough cap is reusable
-    and the sampled length stays separate from the trained length. ``sampling`` per
+    ``cont_len``); stage 2 needs ``cont.length <= cap`` and truncates, so the sampled length stays separate from the
+    trained length. A recipe names its set by ``SelfStudyData.answers_cap`` / ``answers_sampling`` (= ``cap`` /
+    ``sampling`` here; DECISIONS #5). ``backend`` = ``BackendId.identity()``, or for a migrated mixed-provider set
+    ``{"kind": "legacy-multi-provider", "endpoints": [...]}`` built from ``BackendsConfig.legacy``. ``sampling`` per
     thinking flag ("think" / "nothink"); ``thinking_rule`` = ``ModelSpec.thinking`` (toggle: per-row flags of the prompt
     set; always / never: every row). ``seed_rule``: row r is sampled from ``item_seed(seed, str(seed_index[r]), salt)``
     with ``seed_index`` from ``index_map.json`` (legacy migrated sets: the legacy fit index, critic #8: train rows

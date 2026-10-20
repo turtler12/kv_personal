@@ -4,10 +4,12 @@
 #   sup1k_nu16 = 1018_mistral_sup1k_nu16_bos_L31500.json (rc-fdbb2bdf6ef3, the 1018 winner): nu 16 + <s>-prefixed docs
 # context_len 31500: with the Mistral tokenizer only 215 of the 240 generic-mix docs reach 32768 tokens; 31500 keeps
 # the same 232-doc set and order (declared shape change, 1018 report). BOS is now a model property
-# (configs/models/*: seq_prefix = ["<s>"]), so BOTH maps fit on <s>-prefixed stage-1 docs: a new sup1k (nu 8) fit is
-# NOT rc-f6d4a0544319 (no BOS); the migrated nu8 map stays a read-only legacy artifact (PLAN: "Mistral nu8-no-BOS
-# becomes legacy"). The sup1k_nu16 entry also covers rc-534afba18e33 (nu 16 without BOS), whose method fields are
-# identical once BOS leaves the method.
+# (configs/models/*: seq_prefix = ["<s>"]), so sup1k / sup1k_nu16 fit on <s>-prefixed stage-1 docs: a new sup1k (nu 8)
+# fit is NOT rc-f6d4a0544319 (no BOS). The two maps fitted WITHOUT <s> are read-only legacy entries (DECISIONS #7):
+#   legacy_sup1k      = rc-f6d4a0544319 (nu 8, no BOS)
+#   legacy_sup1k_nu16 = rc-534afba18e33 (nu 16, no BOS)
+# addressed by legacy_run_key (maps/<pair>/rc-<hash>/, the record holds the no-BOS identities they were trained with);
+# never fitted, never re-keyed under today's identity, so they cannot collide with sup1k / sup1k_nu16.
 source = "ministral-3b"
 receiver = "mistral-128b"
 [layout]
@@ -27,20 +29,29 @@ override = { "stage1.docs.context_len" = 31500 }
 [maps.sup1k_nu16]
 preset = "kvlingo"
 override = { "stage1.nu" = 16, "stage1.docs.context_len" = 31500 }
+[maps.legacy_sup1k]
+preset = "kvlingo"
+override = { "stage1.docs.context_len" = 31500 }
+legacy_run_key = "rc-f6d4a0544319"
+[maps.legacy_sup1k_nu16]
+preset = "kvlingo"
+override = { "stage1.nu" = 16, "stage1.docs.context_len" = 31500 }
+legacy_run_key = "rc-534afba18e33"
 [maps.smoke]
 preset = "kvlingo-smoke"
 
-[controls]                      # A+LoRA / A+FT controls: none written yet
+[controls]                      # no controls for this pair (DECISIONS #2)
 
-# 1018 Mistral protocol (old full_evals.sh, plot_1018_mistral.py): the 18 evals without the five long-QA _think
-# evals (user decision: under reasoning_effort none the 3B answers at once) and ZebraLogic as zebralogic_cot (visible
-# CoT; no thinking toggle) = the mistral13 suite. n: DevEval 500 and QMSum 274 (every item), every other eval the first
-# 200 (old --examples 200; BAMBOO 84 and LongBench v2 97 = all). Plotted map = sup1k_nu16 (the 1018 winner).
+# 1018 Mistral protocol (old full_evals.sh, plot_1018_mistral.py; DECISIONS #8): the mistral13 suite = the 18 evals
+# without the five long-QA _think evals (user decision: under reasoning_effort none the 3B answers at once) and
+# ZebraLogic as zebralogic_cot (visible CoT; no thinking toggle). n: DevEval 500 and QMSum 274 (every item), every
+# other eval the first 200 (old --examples 200; BAMBOO 84 and LongBench v2 97 = all). Plotted map = sup1k_nu16 (the
+# 1018 winner, fdbb2bdf6ef3, fitted with <s>: today's identity).
 [evals]
-suite = "full18"
+suite = "mistral13"
 add = []
-drop = ["quality_think", "contractnli_think", "bamboo_think", "longhealth_think", "longbench2_think"]
-substitute = { "zebralogic" = "zebralogic_cot" }
+drop = []
+substitute = {}
 n = { "deveval" = 500, "qmsum" = 274, "bamboo_off" = 84, "longbench2_off" = 97 }
 n_all = 200
 arms = ["native:source", "map:sup1k_nu16", "native:receiver"]

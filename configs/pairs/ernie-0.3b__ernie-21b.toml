@@ -19,12 +19,12 @@ preset = "kvlingo"
 [maps.smoke]
 preset = "kvlingo-smoke"
 
-[controls]                      # A+LoRA / A+FT controls: none written yet
+[controls]                      # no controls for this pair (DECISIONS #2)
 
-# Reasoning-off evals only (no thinking toggle, no visible-CoT protocol run for ERNIE). The 1018 report scored
-# QuALITY-off, DevEval and QMSum (every item); the rest of off12 is new for this pair.
+# DECISIONS #8: the three evals of the 1018 report (QuALITY-off, DevEval, QMSum; every item, reasoning off: no
+# thinking toggle). Growing it is a one-line change (suite = "off12" holds every reasoning-off eval).
 [evals]
-suite = "off12"
+suite = "ernie3"
 add = []
 drop = []
 substitute = {}

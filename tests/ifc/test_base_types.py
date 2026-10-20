@@ -1,5 +1,5 @@
-"""Phase-1 interface behaviour: routing / feature groups (critic #1), capability gating (critic #5, #16), the start
-guard, chunked prefill, config validation and the evals row round trip."""
+"""Phase-1 interface behaviour: routing / feature groups (critic #1), capability gating (critic #16; Recolor runs on MLA,
+DECISIONS #1), the start guard, chunked prefill, config validation and the evals row round trip."""
 
 from __future__ import annotations
 
@@ -56,10 +56,15 @@ def _docs(**kw: object) -> s.DocSetConfig:
     return s.DocSetConfig(**{**base, **kw})
 
 
+THINK = s.Sampling(temperature=0.6, top_p=0.95, top_k=20)
+NOTHINK = s.Sampling(temperature=0.7, top_p=0.8, top_k=20)
+
+
 def _kl(**loss: float) -> s.KLDistillConfig:
     lw = dict(kl=1.0, divergence="forward", teacher_topk=None, attn_out=0.0, attn_map=0.0, hidden=0.0, layer_every=1)
     return s.KLDistillConfig(
-        data=s.SelfStudyData(prompts="p", n_train=8, n_heldout=2, context_len=1024),
+        data=s.SelfStudyData(prompts="p", n_train=8, n_heldout=2, context_len=1024, answers_cap=64,
+                             answers_sampling={"think": THINK, "nothink": NOTHINK}),
         cont=s.ContinuationConfig(source="stored", heldout_source="same", mode="natural", length=64),
         adapter=s.AdapterConfig(kind="lowrank", rank=4, hidden=0, activation="none", init_std=0.02, alpha=None,
                                 train_means=False),
@@ -74,8 +79,16 @@ def test_capabilities() -> None:
     recolor = s.RecolorConfig(docs=_docs(), radius=4, jitter=1e-6, solve_dtype="float32")
     check_capabilities(s.MethodConfig(seed=0, stage1=reldepth, stage2=_kl()), MlaDsaAdapter, MlaDsaAdapter)
     check_capabilities(s.MethodConfig(seed=0, stage1=recolor, stage2=_kl(attn_map=1.0)), GqaAdapter, GqaAdapter)
-    with pytest.raises(CapabilityError):  # critic #5
-        check_capabilities(s.MethodConfig(seed=0, stage1=recolor, stage2=None), MlaDsaAdapter, MlaDsaAdapter)
+    # DECISIONS #1: Recolor needs no capability (runs on MLA); attn_calib (ATTENTION_OUTPUT) stays gated
+    check_capabilities(s.MethodConfig(seed=0, stage1=recolor, stage2=None), MlaDsaAdapter, MlaDsaAdapter)
+    calib = s.AttnCalibConfig(
+        data=s.CorpusData(source="pool", name="generic-mix-v1", families={}, n_train=4, n_heldout=2, context_len=1024,
+                          doc_overlap="allow", prefix_mix=(), pair_shuffle="none"),
+        rank=16, epochs=1, item_views=0, tail_window=64, lr=3e-4, weight_decay=1e-4, grad_clip=1.0, init_std=0.02,
+        warmup_frac=0.05, key_kl_weight=1.0, key_out_weight=1.0, value_eps=1e-6, es_continuation=128,
+        stop=s.StopConfig(rule="early_stop", eval_every=2, patience=4, min_delta=0.0))
+    with pytest.raises(CapabilityError, match="attn_calib"):
+        check_capabilities(s.MethodConfig(seed=0, stage1=recolor, stage2=calib), MlaDsaAdapter, MlaDsaAdapter)
     with pytest.raises(CapabilityError):  # critic #16
         check_capabilities(s.MethodConfig(seed=0, stage1=reldepth, stage2=_kl(hidden=0.5)), MlaDsaAdapter,
                            MlaDsaAdapter)

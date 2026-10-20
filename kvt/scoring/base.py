@@ -1,0 +1,61 @@
+"""The scorer registry: every CPU scorer an eval may name (``EvalSpec.scorer``), its module, its version and what it
+needs. The version is a code constant here (never an env override; SCHEMAS.md section 9): it names the score file
+``<result_key>.scores/<name>@<version>.jsonl`` (``kvt.config.keys.score_name``), so changing scoring means a new
+version and new score files, never silently re-used rows. Each scorer module exposes ``NAME`` (= its registry key),
+``VERSION`` (= ``SCORERS[NAME].version``) and ``score(rows, items, *, harness)`` (``kvt.evals.base.Scorer``).
+
+``legacy_version`` = the old score-row key the plotted legacy scores carry (old ``SCORER_VERSION``, without the old
+``+env-<hash>`` suffix, which becomes the per-row ``harness_lock``); ``kvt migrate`` maps those rows to this version.
+``harness`` = the scorer runs in its own pinned environment (``_hot/scorer_envs/<name>@<version>``) whose lock hash is
+recorded per score row; ``endpoint`` = the pinned OpenRouter endpoint it calls (paid: needs
+``PipelineConfig.allow_paid``). No heavy imports: ``kvt run --plan`` and the config loader read this table on CPU.
+"""
+
+from __future__ import annotations
+
+import importlib
+from dataclasses import dataclass
+from types import ModuleType
+
+
+@dataclass(frozen=True)
+class ScorerInfo:
+    name: str
+    module: str
+    version: str
+    legacy_version: str | None
+    harness: bool
+    endpoint: str | None
+
+
+SCORERS: dict[str, ScorerInfo] = {s.name: s for s in (
+    # In-run letter parse (old reason._letter); re-scoring only, no legacy score files.
+    ScorerInfo("letter", "kvt.scoring.letter", "v1", None, harness=False, endpoint=None),
+    # DevEval repo harness; the plotted DevEval scores are "deveval-score-v2-clean" (old plot_1013_p1 --deveval-scorer).
+    ScorerInfo("deveval", "kvt.scoring.deveval", "v2-clean", "deveval-score-v2-clean", harness=True, endpoint=None),
+    # BigCodeBench harness; old key "bcb-score-v1+env-31ee2bc7f098" (old plot_1013_p1.BCB_KEY).
+    ScorerInfo("bcb", "kvt.scoring.bcb", "v1", "bcb-score-v1", harness=True, endpoint=None),
+    # math_verify in its own env; old key "math500-score-v1+env-9899c2d7a885" (old gen_math500.scorer_key).
+    ScorerInfo("math500", "kvt.scoring.math500", "v1", "math500-score-v1", harness=True, endpoint=None),
+    # QMSum key-fact recall judged by the pinned Gemini endpoint (old tools/qmsum_score.py SCORER_VERSION).
+    ScorerInfo("qmsum_judge", "kvt.scoring.qmsum_judge", "v1", "qmsum-score-v1", harness=False,
+               endpoint="qmsum-judge-gemini-2.5-flash"),
+)}
+
+
+def scorer_info(name: str) -> ScorerInfo:
+    if name not in SCORERS:
+        raise KeyError(f"unknown scorer {name!r} (known: {sorted(SCORERS)})")
+    return SCORERS[name]
+
+
+def scorer_module(name: str) -> ModuleType:
+    """The scorer's module (imported on demand; it may pull in scorer-only dependencies)."""
+    return importlib.import_module(scorer_info(name).module)
+
+
+def score_file_name(name: str) -> str:
+    """``"<name>@<version>"`` of a registered scorer."""
+    from kvt.config.keys import score_name
+
+    return score_name(name, scorer_info(name).version)

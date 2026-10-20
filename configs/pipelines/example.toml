@@ -7,31 +7,38 @@ retry_backoff_s = [60, 300, 900]     # PLAN runner: 3 retries, backoff 1, 5, 15 
 push_every_s = 600                   # design.md: push after each step and every 600 s
 push_moments_every_s = 3600          # PLAN flagged default: mid-pass moments at most hourly
 push_resume_every_s = 1800           # PLAN flagged default: stage-2 state every 30 min (A/B latest-only)
+allow_paid = true                    # the GLM job's answer set and natives are paid OpenRouter generations (DECISIONS #4)
+screen_n = "none"                    # every eval screens its own screen_n (100)
 
 [[jobs]]
 pair = "glm4.7-flash__glm5.3"
 maps = ["sup1k"]
 controls = []
+evals = []                           # the pair's whole selection
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"
 maps = ["sup1k"]
 controls = []
+evals = []                           # the pair's whole selection
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
 maps = ["sup1k"]
 controls = []
+evals = []                           # the pair's whole selection
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-14b"
 maps = ["sup1k"]
 controls = []
+evals = []                           # the pair's whole selection
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-32b"
 maps = ["sup1k"]
 controls = []
+evals = []                           # the pair's whole selection
 
 [[plots]]
 name = "glm-pair"
