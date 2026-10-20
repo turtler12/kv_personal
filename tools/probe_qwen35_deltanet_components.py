@@ -265,9 +265,10 @@ def capture_document(
             required = {"qkv", "a", "b"}
             if not required.issubset(raw):
                 raise RuntimeError(f"layer {index} projection hooks did not all fire")
-            values = reconstruct_components(
-                delta, raw["qkv"], raw["a"], raw["b"], raw.get("z")
-            )
+            with torch.inference_mode():
+                values = reconstruct_components(
+                    delta, raw["qkv"], raw["a"], raw["b"], raw.get("z")
+                )
             result[index] = {
                 name: tensor.detach().to("cpu") for name, tensor in values.items()
             }
