@@ -52,6 +52,19 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
         "Qwen/Qwen3-32B", "9216db5781bf21249d130ec9da846c4624c16137",
         expected_layers=64, expected_kv_heads=8, expected_head_dim=128,
     ),
+    # Qwen3.5/Qwen3.8 hybrid text backbones (3 Gated DeltaNet layers then 1 full-attention layer). The public
+    # checkpoints are multimodal, but kvt/qwen35_loader.py loads Qwen3_5ForCausalLM only and validates the complete
+    # text geometry. Both arms intentionally use the receiver's tokenizer and chat template.
+    "qwen35-9B": PinnedCheckpoint(
+        "Qwen/Qwen3.5-9B", "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        expected_layers=32, expected_kv_heads=4, expected_head_dim=256,
+        expected_rope_theta=10_000_000.0, expected_max_position_embeddings=262_144,
+    ),
+    "qwen38-27B": PinnedCheckpoint(
+        "Qwen/Qwen3.8-27B", "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+        expected_layers=64, expected_kv_heads=4, expected_head_dim=256,
+        expected_rope_theta=10_000_000.0, expected_max_position_embeddings=262_144,
+    ),
     # 1018 non-Qwen pair (ERNIE 4.5, both native in transformers >= 4.54): interleaved RoPE (kvt/arch.py),
     # rope_theta 5e5, full attention, vocab 103,424. Source 2 KV heads -> receiver 4 KV heads (head_dim 128 both;
     # the 21B config has no head_dim: 2560 / 20 heads). The receiver is MoE (64 experts top-6, 3B active).
@@ -91,8 +104,11 @@ REGISTRY: dict[str, PinnedCheckpoint] = {
 }
 # short names loaded by a kvt loader instead of AutoModelForCausalLM (configs transformers 4.57 cannot build / GLM-5:
 # transformers 5.x, FP8 receiver over several GPUs, shared tokenizer)
-CUSTOM_LOADERS: dict[str, str] = {"ministral-3B": "mistral3", "mistral-128B": "mistral3", "glm4.7-flash": "glm5",
-                                  "glm5.3": "glm5"}
+CUSTOM_LOADERS: dict[str, str] = {
+    "qwen35-9B": "qwen35_text", "qwen38-27B": "qwen35_text",
+    "ministral-3B": "mistral3", "mistral-128B": "mistral3",
+    "glm4.7-flash": "glm5", "glm5.3": "glm5",
+}
 
 # Calibration corpus the ridge mapper is always trained on.
 # id_key matches the original config (configs/kv-transfer/*.yaml data.calibration.id_key).
@@ -192,12 +208,17 @@ def gpu_budget_gb(name: str) -> float | None:
 
 def load_tokenizer(name: str) -> Any:
     """The pinned tokenizer alone (same files/revision as load_model's), without loading any weights."""
-    from transformers import AutoTokenizer  # lazy
-
-    if CUSTOM_LOADERS.get(name.split("+lora:", 1)[0]) == "mistral3":
+    loader = CUSTOM_LOADERS.get(name.split("+lora:", 1)[0])
+    if loader == "mistral3":
         from .mistral3 import load_tokenizer as mistral3_tokenizer
 
         return mistral3_tokenizer(local_files_only=os.environ.get("HF_HUB_OFFLINE", "0") == "1")
+    if loader == "qwen35_text":
+        from .qwen35_loader import load_tokenizer as qwen35_tokenizer
+
+        return qwen35_tokenizer(local_files_only=os.environ.get("HF_HUB_OFFLINE", "0") == "1")
+    from transformers import AutoTokenizer  # lazy
+
     spec = resolve(name)
     return AutoTokenizer.from_pretrained(spec.model_id, revision=spec.revision, trust_remote_code=False)
 
@@ -235,6 +256,10 @@ def load_model(
         from .glm5 import load_glm5
 
         return load_glm5(resolve(name), device=device, dtype=dtype, local_files_only=local_files_only)
+    if CUSTOM_LOADERS.get(name) == "qwen35_text":  # text-only Qwen3.5/Qwen3.8, receiver tokenizer for both arms
+        from .qwen35_loader import load_qwen35_text
+
+        return load_qwen35_text(resolve(name), device=device, dtype=dtype, local_files_only=local_files_only)
     budget = gpu_budget_gb(name)
     if budget is None:
         return load_pinned_checkpoint(

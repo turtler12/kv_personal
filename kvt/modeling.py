@@ -334,11 +334,17 @@ def infer_model_shape(config: Any) -> ModelShape:
     if layers is None or kv_heads is None:
         raise ValueError("config must expose num_hidden_layers and num_key_value_heads")
 
+    rope_theta = _get_optional_float(config, "rope_theta")
+    if rope_theta is None:
+        rope_parameters = getattr(config, "rope_parameters", None)
+        if isinstance(rope_parameters, dict) and rope_parameters.get("rope_theta") is not None:
+            rope_theta = float(rope_parameters["rope_theta"])
+
     return ModelShape(
         layers=layers,
         kv_heads=kv_heads,
         head_dim=head_dim,
-        rope_theta=_get_optional_float(config, "rope_theta"),
+        rope_theta=rope_theta,
         max_position_embeddings=_get_optional_int(config, "max_position_embeddings"),
         sliding_window=_get_optional_int(config, "sliding_window"),
     )
