@@ -1,0 +1,2001 @@
+{
+ "header": {
+  "model": "google/gemini-2.5-flash",
+  "reasoning": {
+   "max_tokens": 1024,
+   "exclude": true
+  },
+  "temperature": 0,
+  "max_tokens": 4096,
+  "date": "2026-10-20T17:26:17.838261+00:00",
+  "prompt": "Below is a reference answer to a query about a meeting. List its key facts as short, self-contained statements (one fact each, no pronouns without referents), one per line, each line starting with '- '. List between 2 and 8 facts; only facts actually stated in the reference.\n\nQuery: {query}\n\nReference answer:\n{ref}",
+  "prompt_sha256": "a22eaf3f550012868d1c93170468aa4160ba8d259b7d4baf50a8b7f69a3420a2",
+  "fact_range": [
+   2,
+   8
+  ],
+  "bench": "qmsum",
+  "n_items": 274,
+  "eval_sha256": "1c564df86d4efaccd6ec202088756ff73b55967621c34936f48a2afab17fa72e",
+  "scorer_version": "qmsum-score-v1"
+ },
+ "facts": {
+  "education_9#s10": [
+   "The Learned Society of Wales recommended a directory of resources.",
+   "The directory of resources is to implement the Welsh dimension.",
+   "There is a separate programme of work looking at resources needed to support the curriculum.",
+   "This separate programme of work is considered a must."
+  ],
+  "ES2004d#g0": [
+   "The team planned the remote control project in detail.",
+   "The Industrial Designer presented a prototype with a clam-shell design, flip-top LCD touch screen, and flat buttons.",
+   "The remote control would offer customization, a standard chip, and a kinetic battery.",
+   "The team was currently under budget.",
+   "Voice recognition would be incorporated into the remote control if the budget increased.",
+   "Team members highly rated the remote control's fashion style and location function.",
+   "The minimization of repetitive strain injury in the remote control was not satisfying.",
+   "All members gave feedback on teamwork and leadership."
+  ],
+  "TS3011c#s5": [
+   "Using LCD displays required advanced chips.",
+   "The Project Manager believed advanced chips were within budget.",
+   "The Project Manager thought LCD displays would add a high-tech feeling.",
+   "The product already included scroll-wheels, voice recognition, and a fancy look.",
+   "The User Interface team concluded the product already had too many high-tech features.",
+   "The User Interface team determined that LCD displays were not needed."
+  ],
+  "TS3011c#g1": [
+   "The team decided to make a single-curved remote control.",
+   "The remote control will feature colourful rubber.",
+   "The remote control will be powered by traditional batteries and solar.",
+   "The remote control will include a scroll-wheel and additional buttons.",
+   "The remote control's colours could be black and yellow.",
+   "The remote control will not use an LCD display.",
+   "A regular chip will be selected for the remote control."
+  ],
+  "Bed003#s1": [
+   "The next stage is to refine the set of feature nodes.",
+   "The next stage is to identify possible clusters."
+  ],
+  "ES2011d#s0": [
+   "The detailed design discussion had two main parts.",
+   "An Industrial Designer presented the prototype design.",
+   "The prototype design covered the remote control's wheel, button, and base.",
+   "Marketing presented eleven points for evaluation.",
+   "The evaluation points were based on marketing trend reports and company strategy.",
+   "The group performed a point calculation for each evaluation criterion."
+  ],
+  "ES2004c#s6": [
+   "The Industrial Designer thought the stylus would be lost easily.",
+   "Marketing responded that the stylus would be easy and cheap to replace.",
+   "Marketing suggested a pencil or pen could be used instead of the stylus.",
+   "User Interface stated that frequent users would find the stylus irritating.",
+   "User Interface stated that the stylus might spoil the touchpad more easily than a button.",
+   "The Industrial Designer agreed with User Interface's points about the stylus."
+  ],
+  "covid_9#s4": [
+   "Members quizzed the Prime Minister about the future of the CERB.",
+   "Many people depended on the CERB for their living.",
+   "Members stressed for urgency regarding the CERB.",
+   "Members stressed for clarifications on when the CERB would be provided.",
+   "Clarifications were needed for the affected population to plan for the future."
+  ],
+  "TS3004d#s2": [
+   "Marketing recommended a button to beep for calling.",
+   "Marketing recommended including the speaker.",
+   "Marketing stated the speaker was usable.",
+   "Marketing stated the speaker was small enough.",
+   "Marketing stated the production cost has been considered.",
+   "Marketing stated the production cost is within 12.3 Euros."
+  ],
+  "IS1003c#s6": [
+   "A marketing expert presented three points from a market analysis.",
+   "Users prefer a fancy look and feel over a functional one.",
+   "Users want the product to be technologically innovative.",
+   "User-friendliness is important to users.",
+   "The group discussed how to implement these requirements."
+  ],
+  "IS1003c#g0": [
+   "The meeting focused on conceptual design.",
+   "The user interface designer introduced Google, fancy, and intelligent controller concepts.",
+   "The Google and fancy controller concepts were approved, while the intelligent controller concept was questioned.",
+   "The group decided to mix the Google and fancy controller concepts with simple vocal commands for the user interface.",
+   "The industrial designer's suggestions for material, alimentation, and chip were agreed upon by the group.",
+   "Market analysis indicated users desire a fancy look and feel, technological innovation, and user-friendliness."
+  ],
+  "TS3011c#s1": [
+   "The Industrial Designer supposed natural feeling could be a factor.",
+   "Marketing revealed the younger target group preferred soft material.",
+   "Marketing revealed the younger target group did not necessarily prefer a real sponge.",
+   "User Interface proposed to use rubber.",
+   "The whole team agreed to use rubber."
+  ],
+  "covid_4#s7": [
+   "The current economic situation could lead to the disappearance of Canada's tourism industry.",
+   "Thousands of Canadians would be affected by the tourism industry's potential disappearance.",
+   "Thousands of Canadians would have to find new jobs to survive.",
+   "Many people had lost their jobs.",
+   "Many people needed assistance from the government.",
+   "The government was providing a helping hand at this difficult time."
+  ],
+  "education_13#s9": [
+   "Barry Hughes explained unintended consequences.",
+   "One unintended consequence involved isolated incidences in Wales.",
+   "Another unintended consequence involved performance measure targets.",
+   "Malicious reporting was an unintended consequence.",
+   "The European Convention on Human Rights was an unintended consequence.",
+   "Low numbers of prosecutions were an unintended consequence.",
+   "A shortage of registered intermediaries was an unintended consequence."
+  ],
+  "Bmr014#s0": [
+   "The group discussed recording equipment issues.",
+   "The discussion included the purchase of two additional headsets.",
+   "The discussion included the prospect of getting a new base station.",
+   "The discussion included the prospect of getting a set of wireless microphones.",
+   "The new wireless microphones would replace currently used wired microphones."
+  ],
+  "ES2004a#s1": [
+   "Marketing believed the market wanted convenient channel browsing and volume adjustment features.",
+   "Marketing believed the market did not want tampering or programming with too many buttons.",
+   "User Interface agreed with the simplification of symbols.",
+   "The team incorporated a menu display to make the remote more user-friendly."
+  ],
+  "education_13#s8": [
+   "Barry Hughes thought the infrastructure can be built for a range of out-of-court disposals.",
+   "The infrastructure might be built by the Welsh Government.",
+   "The infrastructure might be built by the police.",
+   "The infrastructure might be built by crime commissioners."
+  ],
+  "TS3011d#s2": [
+   "Marketing thought the basic layout was mundane.",
+   "Marketing thought the voice recognition was brilliant.",
+   "User Interface stated the remote control did not have digits.",
+   "User Interface stated the remote control had all features a normal remote control had.",
+   "Industrial Designer stated their role is to design the best product within their capacity.",
+   "Project concluded the remote control was of high quality.",
+   "Project concluded the remote control had low acceptance."
+  ],
+  "covid_4#s8": [
+   "The Canadian government encouraged landlords to support rent support measures.",
+   "Hon. Bill Morneau spoke with provincial finance ministers to encourage their engagement on rent support.",
+   "A program allowed small businesses to significantly reduce their rent.",
+   "The program protected landlords with up to 75% of the rent."
+  ],
+  "IS1003d#g0": [
+   "The meeting focused on the detailed design.",
+   "A user interface designer presented a prototype showing the product's basic color and shape.",
+   "The group evaluated the remote control's design for fanciness, innovation, and ease of use, finding it acceptable.",
+   "The group discussed the quotation and made industrial design decisions to keep costs within budget.",
+   "New ideas for future products were generated, including a fruit collection of electronic devices and a customizable TV.",
+   "The product was named \"pineapple remote control.\""
+  ],
+  "TS3011d#s3": [
+   "The product's production cost is 22 Euros at current standards.",
+   "Some product characteristics should be left out because they do not add much value."
+  ],
+  "TS3011a#s4": [
+   "Industrial Designer proposed changing the communication method between the remote control and the TV.",
+   "The infrared connection was considered \"not hot technical\".",
+   "Industrial Designer suggested using Bluetooth."
+  ],
+  "IS1003c#s3": [
+   "The discussion on industrial design covered material, alimentation, and chip aspects.",
+   "The industrial designer suggested using wood instead of plastic for the controller to make it more fashionable.",
+   "The industrial designer suggested LCD buttons for the controller to allow visibility in the dark.",
+   "Both classical battery and solar energy alimentation were suggested.",
+   "The industrial designer suggested a low-level chip would be sufficient for the product's ease of use.",
+   "The group agreed on the use of a low-level chip."
+  ],
+  "ES2011a#s3": [
+   "The Project Manager suggested a telly screen similar to phone screens.",
+   "Marketing stated that similar phone screens are within an acceptable cost range.",
+   "The Project Manager agreed with the acceptable cost range for the telly screen.",
+   "The Project Manager suggested further discussion in the coming meeting."
+  ],
+  "education_9#s4": [
+   "WISERD research suggested senior management teams and classroom teachers would share different views towards the change.",
+   "WISERD research suggested classroom teachers would be more sceptical about the change.",
+   "Classroom teachers are crucial to the change.",
+   "The implementation of the curriculum was delayed.",
+   "The delay was to ensure classroom practitioners had the necessary skills for the curriculum.",
+   "Different accountability frameworks would be incorporated for the new curriculum."
+  ],
+  "education_4#s4": [
+   "Students coming to the end of their statutory education faced the biggest challenge.",
+   "It would be difficult for these students to go back into mainstream education when they turned 15 or 16.",
+   "The transition into further education, such as colleges, was also difficult for these students."
+  ],
+  "covid_4#s10": [
+   "The government allocated $62.5 million for fish and seafood processors.",
+   "The government made the CERB available for seasonal workers in the fishing industry.",
+   "The government made the CERB available for people who had run out of their fishery EI."
+  ],
+  "ES2004c#s1": [
+   "Market research involved 100 subjects.",
+   "Marketing concluded a fancy look and feel is the most important aspect for the device.",
+   "Being technologically innovative is the second most important aspect for the device.",
+   "Being easy to use is the third most important aspect for the device.",
+   "Fruits and vegetables are potential design themes.",
+   "Fruits and vegetables were themes at fashion fairs in Paris and Milan.",
+   "There is a trend towards materials with a spongy feel."
+  ],
+  "covid_4#g0": [
+   "The meeting was a special Committee on the COVID-19 Pandemic.",
+   "The Chair proposed regulations.",
+   "Members presented petitions on behalf of different areas.",
+   "Attendees questioned ministers about easy policies for fraudulence and tax evasion by businessmen.",
+   "Participants required government support for the elderly, vulnerable people, energy resources, and tourism sectors during the COVID-19 Pandemic.",
+   "Attendees requested exact government funding for green economies, including agriculture and forestry.",
+   "The meeting discussed the situations of various sectors affected by COVID-19 and called for government support.",
+   "Attendees required strict implementation of laws and appealed for process following, transparency in voting and debating, and affordable medication including vaccines."
+  ],
+  "ES2011d#g0": [
+   "The Project Manager initiated the meeting topic on detailed design.",
+   "The Industrial Designer gave the prototype presentation.",
+   "Marketing led calculations on each evaluation criteria.",
+   "Group members discussed changing aspects of the remote.",
+   "The group decided to change the shape of the remote.",
+   "The Project Manager discussed the project process with teammates.",
+   "The group decided to write a final report."
+  ],
+  "TS3004d#s4": [
+   "User Interface stated that getting the wrong information at the wrong time was the biggest problem.",
+   "User Interface indicated that this issue prevented the group from finishing the finance discussion earlier."
+  ],
+  "Bmr014#g0": [
+   "The group discussed recording equipment issues, including the purchase of two additional headsets and new microphones.",
+   "Speaker fe008 presented the current status on transcriptions and explained cleanup procedures.",
+   "Speaker mn014 described efforts to normalize loudness levels across speech channels to distinguish foreground and background speech.",
+   "The group discussed legal and procedural issues for providing transcripts to meeting participants for redaction."
+  ],
+  "TS3004b#s0": [
+   "Marketing suggested remote functional requirements.",
+   "Marketing's suggestions were based on marketing reports.",
+   "Marketing suggested a fancy look for the remote control.",
+   "Marketing suggested ease of use for elderly people for the remote control.",
+   "Marketing suggested a button on the home station to trace the remote control's position.",
+   "Marketing suggested speech recognition for the remote control.",
+   "Group mates suggested the usability of the remote control.",
+   "Group mates suggested the color of the remote control."
+  ],
+  "TS3011d#s5": [
+   "The prototype was over budget.",
+   "The Industrial Designer proposed to raise the selling price.",
+   "The proposed selling price was 50 Euros.",
+   "The Industrial Designer believed 50 Euros was not very expensive for a remote control with its functionality."
+  ],
+  "ES2004b#s4": [
+   "Industrial Designer was inspired by the design of Xbox.",
+   "Industrial Designer gave an example of Japanese people's small hands compared to the big controller.",
+   "Industrial Designer's motivation was ergonomic considerations.",
+   "Industrial Designer encouraged the team to notice physical differences among users worldwide.",
+   "This encouragement was for when deciding the remote control size."
+  ],
+  "IS1003a#s4": [
+   "The industrial designer thought the user interface designer's job was to focus on the relation between users and the remote control.",
+   "The industrial designer thought the user interface designer's job was to decide how the object looks.",
+   "The industrial designer thought deciding where a button would be was an example of how the object looks."
+  ],
+  "Bed008#s5": [
+   "Grad D stated that different experts are reliable in different situations.",
+   "Grad D said experts must be organically combined for the network to adapt to diverse situations.",
+   "Grad D mentioned the network could be divided into several parts.",
+   "Grad D stated the network decides which experts to trust in a particular situation.",
+   "Grad D answered questions about the layout of mixture of expert models.",
+   "Grad D answered questions about the detailed computation process of mixture of expert models."
+  ],
+  "IS1003d#s1": [
+   "Yellow was the company's color.",
+   "Red was considered more attractive.",
+   "The remote control needed a fancy look.",
+   "A fancy look was required to attract customers.",
+   "The choice of red met the product requirement for a fancy look."
+  ],
+  "ES2004c#s8": [
+   "Chip TA11835 will be used in the device.",
+   "A PCB board will be used in the device.",
+   "The device case will be plastic.",
+   "The device will have a changeable rubber cover.",
+   "LCD screens will be adopted."
+  ],
+  "Bro004#s5": [
+   "The team discussed delays.",
+   "The discussion about delays occurred when discussing the removal of silent frames.",
+   "Removing silent frames could possibly improve model performance.",
+   "Removing silent frames would incur a small delay."
+  ],
+  "TS3004a#s3": [
+   "Industrial Design initially proposed making the remote control rechargeable.",
+   "Industrial Design changed its initial idea due to a limited budget.",
+   "Industrial Design then proposed setting a station at home for the remote control.",
+   "Industrial Design also proposed using normal batteries to run the remote control.",
+   "Both later proposals (setting a station or using normal batteries) were considered feasible."
+  ],
+  "Bmr023#s2": [
+   "A final English SmartKom demo will be presented.",
+   "The demo will be presented to the whole institute.",
+   "The presentation will occur once the system is de-bugged.",
+   "The presentation will occur once the system is stabilised."
+  ],
+  "TS3011d#s0": [
+   "The group thought the remote control should be fancy.",
+   "The group thought the remote control should be innovative.",
+   "The group thought the remote control should be easy to use.",
+   "The group thought the remote control should be easy to find.",
+   "The group thought the remote control should be spongy.",
+   "The group evaluated the prototype with these criteria.",
+   "The designed product was of high quality.",
+   "The designed product had low acceptance."
+  ],
+  "TS3004a#g0": [
+   "The Project Manager announced the task and agenda.",
+   "The group's task is to design an original, trendy, and user-friendly remote control.",
+   "The group performed brief equipment testing on laptops, pens, and the whiteboard.",
+   "The group discussed the budget for the remote control.",
+   "The group agreed the remote control had to be universal and high-priced.",
+   "The group discussed the functions, shape, and external design of the remote control.",
+   "The group drew a conceptual draft of the remote control design."
+  ],
+  "Bed003#g0": [
+   "A group discussed the first version of a Bayes-net.",
+   "The Bayes-net is used to determine user intentions when asking for directions from a navigation device.",
+   "Three intentions were identified: Vista (to view), Enter (to visit), and Tango (to approach).",
+   "The belief-net structure includes a feature layer with linguistic, discourse, and world knowledge information.",
+   "Variables in the belief-net can form thematic clusters, each with a separate middle layer.",
+   "All actual probabilities in the Bayes-net are currently ad-hoc and hand-coded.",
+   "Progress has been made in designing and organizing experiments to provide more useful data for the task."
+  ],
+  "covid_9#s0": [
+   "Members expressed gratitude towards first responders for helping with the COVID crisis.",
+   "Members expressed gratitude towards working populations for helping with the COVID crisis.",
+   "Members expressed gratitude towards companies for helping with the COVID crisis.",
+   "Students whose education changed radically were highlighted.",
+   "The fortitude of students whose education changed radically was appreciated.",
+   "There was a call to rally for disenfranchised groups.",
+   "Disenfranchised groups mentioned included rural residents, the Black Lives Movement, and non-binary persons."
+  ],
+  "covid_4#s6": [
+   "Quebec is Canada's biggest producer of hydroelectricity.",
+   "Renewable energy sharing through an energy corridor is essential for different areas in Canada.",
+   "Tourism is a hard-hit sector needing much support from the Canadian government.",
+   "The Canadian government will protect the tourism-based economy by investing in infrastructure and upgrades.",
+   "The Canadian government prioritizes addressing the virus and disaster for the green economy.",
+   "The Canadian government pays much attention to small businesses and carried out measures to help them."
+  ],
+  "TS3004a#s1": [
+   "The Project Manager decided to aim for a universal remote control.",
+   "The Project Manager believed making the remote control universal was necessary to attract more consumers.",
+   "The Project Manager believed adding unique characters to the remote control was necessary to attract more consumers.",
+   "The Project Manager feared a high price for the remote control would lose potential consumers."
+  ],
+  "TS3011b#s4": [
+   "User Interface proposed a base station next to the TV as a solution.",
+   "Industrial Designer noted a base station could be technically complicated.",
+   "Industrial Designer noted a base station would cost a lot.",
+   "The team adopted Marketing's advice.",
+   "Marketing's advice was to implement an audio signal."
+  ],
+  "Bed008#s2": [
+   "Grad E proposed thinking about the Go-there decision.",
+   "Professor B suggested the Go-there decision could use discourse properties as a placeholder.",
+   "Professor B suggested using properties like exhibiting and selling for the Go-there decision due to a lack of ontologies.",
+   "Grad E doubted the choice of binary EVA values.",
+   "Professor B insisted on the necessity of choosing binary EVA values.",
+   "Group members discussed the layout of belief-nets.",
+   "The discussion included the connection between Go-there nodes and other nodes like endpoints.",
+   "Professor B stated that belief-nets should not have loops."
+  ],
+  "education_4#s2": [
+   "David Hopkins did not believe delegation levels were insufficient in most authority areas.",
+   "David Hopkins believed agreements were made with the government to ensure enough money was devolved to schools.",
+   "David Hopkins considered the narrow measure at the end of Stage 4 to be the true decisive factor affecting exclusions.",
+   "The narrow measure at the end of Stage 4 drove headmasters to exclude students.",
+   "The narrow measure at the end of Stage 4 drove headmasters to put students into another school."
+  ],
+  "education_9#g0": [
+   "The meeting was an evidence session between the Children, Young People and Education Committee and the Welsh Government.",
+   "The session's purpose was to scrutinise the Welsh Government's progress in developing the new curriculum for Wales.",
+   "Kirsty Williams AM introduced current feedback and emphasized efforts for engagement, knowledge, and opportunity in the new curriculum.",
+   "The spirit of co-construction was included in the new curriculum.",
+   "The four purposes would ensure the legitimacy of changes in the new curriculum.",
+   "'What matters' are the articulation of the big ideas, with sectors following the same guidance despite differences.",
+   "Kirsty Williams AM assured the meeting that human rights and financial resources were considered in the new curriculum."
+  ],
+  "TS3011c#g0": [
+   "The meeting was the third meeting of the design group.",
+   "Marketing revealed that ease of use, innovation, and a fancy look and feel could be important to customers.",
+   "The team discussed what color and material to use.",
+   "The Industrial Designer introduced three casing possibilities: uncurved, single-curved, and double-curved.",
+   "The team discussed using kinetic energy supply as an energy source.",
+   "The Industrial Designer proposed adding a scroll-wheel integrated with buttons for user interface controls.",
+   "The team summed up their decisions.",
+   "The Project Manager asked the User Interface Designer to create a prototype next."
+  ],
+  "ES2011a#g0": [
+   "The Project Manager invited teammates to brainstorm animal characteristics for a remote control function.",
+   "The Project Manager suggested reflecting on user experience to improve technical function design.",
+   "The price goal is 25 Euro.",
+   "The profit aim is 50 million Euro.",
+   "The sales goal is 4 million.",
+   "The function design will be user-friendly and practical.",
+   "The technical function will be portable phone based, hand-sized, and light.",
+   "The technical function will have limited but all-functioned buttons."
+  ],
+  "ES2004a#s3": [
+   "Industrial Designer was initially uncertain if the remote could look fashionable with plastic.",
+   "Marketing and Project Manager exemplified other remote controls to make Industrial Designer believe that silver plastic could look smart."
+  ],
+  "TS3004c#s2": [
+   "User Interface recommended speech recognition.",
+   "Marketing asked about technological innovation.",
+   "User Interface knew the technology department had researched speech recognition.",
+   "The technology department had recommended using speech.",
+   "User Interface would check with the technology department on how to implement speech recognition."
+  ],
+  "IS1003b#s2": [
+   "The industrial designer expressed concern about connecting TV to the Internet.",
+   "The user interface designer suggested a set-top box would enable TV to surf the Internet.",
+   "The set-top box technology was not very popular.",
+   "The unpopularity of the technology might be an obstacle for global usage of the product."
+  ],
+  "Bro027#s1": [
+   "The professor was interested in the neural net's impact on older models that lacked pure features.",
+   "The professor believed improving the neural net was worthwhile.",
+   "The professor expressed that neural nets were occasionally overused."
+  ],
+  "Bro027#s2": [
+   "The team identified distant microphone testing as the most noisy cases.",
+   "The most noisy cases involved non-stationary noises in the background.",
+   "Examples of non-stationary noises include car sounds, babble, or subway sounds.",
+   "These noisy cases presented a unique challenge for the model.",
+   "A neural net could potentially be the best solution for these noisy cases."
+  ],
+  "education_13#s6": [
+   "Barry Hughes introduced the National Police Chiefs' Council's work on out-of-court disposals.",
+   "Barry Hughes and Vikki Howells discussed creating a body of out-of-court disposals specific to the Bill.",
+   "A discussion occurred about the duty around awareness raising."
+  ],
+  "ES2011c#s0": [
+   "The current trend was the fruit and vegetable theme.",
+   "How spongy the material could be should be taken into consideration when choosing materials.",
+   "A potential material to accomplish the fruit and vegetable theme was a sort of rubber, like that used in stress balls.",
+   "An alternative option was to use a cover for the product and choose a color that fits a sitting room."
+  ],
+  "TS3011c#s2": [
+   "The Industrial Designer introduced uncurved, single-curved, and double-curved designs.",
+   "The User Interface team and Project Manager found the uncurved design too dull.",
+   "The Industrial Designer stated that the double-curved design would prevent scroll-wheel use.",
+   "The team ultimately selected the single-curved design."
+  ],
+  "TS3004d#s1": [
+   "The Project Manager thought the remote's second layer was not easy to learn.",
+   "The Industrial Designer responded that users would not need to pay attention to the remote's second layer.",
+   "The group reached a consensus that the scroll wheel was much better than average.",
+   "The group gave the scroll wheel a score of two on the ease of use/learnability criterion."
+  ],
+  "TS3011d#g0": [
+   "The meeting was the fourth for the design group.",
+   "The design group introduced a prototype.",
+   "The Project Manager stated production costs were over budget.",
+   "The Project Manager suggested reducing costs by omitting solar cells, not using voice recognition, and changing button material to plastics.",
+   "The design group established evaluation criteria for the product: fancy, innovative, easy to use, easy to find, and spongy.",
+   "The design group evaluated the prototype using these criteria.",
+   "The design group considered the project was tempered by component choice and price.",
+   "The design group decided to redesign the product."
+  ],
+  "IS1003b#s8": [
+   "The project manager believes the product should be good-looking.",
+   "The project manager believes having many colors for the product is not a good idea.",
+   "The project manager believes many colors would increase the product cost.",
+   "The project manager believes the remote control should be marked with the image of the society.",
+   "The project manager believes marking the remote control with the society's image would allow it to be recognized at a glance."
+  ],
+  "Bro004#s1": [
+   "The multilingual model was trained on French, Spanish, and English.",
+   "The multilingual model was trained with higher frame rates.",
+   "The multilingual model has slightly poorer results when delta was not used.",
+   "The addition of English did not seem to help the multilingual model."
+  ],
+  "TS3011c#s3": [
+   "The Industrial Designer proposed using scroll-wheels.",
+   "Scroll-wheels could be integrated with buttons.",
+   "User Interface doubted the practicability of scroll-wheels.",
+   "The Project Manager proposed integrating a scroll-bar on the side.",
+   "The scroll-bar would mute the device."
+  ],
+  "TS3004c#s0": [
+   "Marketing presented on the remote control market.",
+   "Marketing suggested remote controls should have a fancy look and feel.",
+   "Marketing suggested remote controls should be technologically innovative.",
+   "Marketing suggested spongy material for remote controls.",
+   "Marketing suggested colour fronts for remote controls."
+  ],
+  "ES2004c#s0": [
+   "Teletext will not be used.",
+   "There will not be a control for everything.",
+   "The buttons should be easy to find.",
+   "The company's image is to be incorporated in the design.",
+   "A flip design is decided.",
+   "Voice recognition is left out.",
+   "The remote's shape will be different than normal, like a shell.",
+   "An alarm will be added in case the remote is lost."
+  ],
+  "ES2011a#s0": [
+   "The User Interface and Industrial designer drew a dolphin.",
+   "The User Interface and Industrial designer drew a pig.",
+   "Dolphins were noted for smart features.",
+   "Dolphins were noted for easy-to-draw features.",
+   "Pigs were noted for smart features.",
+   "Pigs were noted for easy-to-draw features.",
+   "Marketing suggested a horse."
+  ],
+  "ES2011b#g0": [
+   "The meeting discussed the functional design of the remote control.",
+   "Marketing presented a study on user needs and target groups.",
+   "User Interface presented on technical effect design.",
+   "Industrial Designer presented on working design.",
+   "The Project Manager initiated new project requirements brainstorming.",
+   "The group agreed on the on-call, DVD capability, and power button designs.",
+   "The group denied the speech recognition and mouse pad designs.",
+   "The function switch button and its compatibility will be discussed in the next meeting."
+  ],
+  "Bed008#s4": [
+   "Professor B emphasized the necessity of mathematically combining influences.",
+   "Professor B asked Grad D to explain potential solutions.",
+   "Students discussed computation methods.",
+   "The discussed methods included weighted combination.",
+   "The discussed methods included mixture of experts.",
+   "The discussion was based on belief-nets mechanisms.",
+   "No consensus was reached on which method to apply in belief-nets."
+  ],
+  "ES2004c#s10": [
+   "Re-manufacturing is cheaper if parts are already in stock.",
+   "Other materials used are relatively cheap and simple.",
+   "A black and white LCD is cheaper than a full-color LCD.",
+   "The team could start with a black and white LCD and upgrade later."
+  ],
+  "ES2011b#s0": [
+   "The Project Manager stated the meeting topic was function design.",
+   "Marketing concluded a study on user needs.",
+   "Marketing suggested targeting the 19-35 age group for function design.",
+   "User Interface presented on the technical effect of user-needed functions.",
+   "The Industrial Designer presented the working design.",
+   "The working design included inputting channel or volume settings.",
+   "The working design included outputting the location function to the television."
+  ],
+  "IS1003d#s3": [
+   "Marketing suggested measuring design quality.",
+   "The group judged the design in three aspects.",
+   "A scale of one to seven was used for evaluation, where one meant true and seven meant false.",
+   "The evaluation criteria were the remote control's fanciness, technological innovation, and ease-of-use.",
+   "The remote control scored three for fanciness.",
+   "The remote control scored two for technological innovation.",
+   "The remote control scored four for ease-of-use.",
+   "The remote control was deemed acceptable based on its scores."
+  ],
+  "covid_4#s4": [
+   "Ms. Jenny Kwan gave an example of a single parent losing spousal and child support due to COVID-19.",
+   "The single parent in the example paid taxes on spousal income but was not eligible for CERB.",
+   "Ms. Jenny Kwan stated this illustrated a complicated government program that left many people behind.",
+   "Ms. Jenny Kwan noted there was no action reacting to the program's issues.",
+   "Ms. Jenny Kwan called for a fixation for this gap.",
+   "Ms. Jenny Kwan proposed matching funding and adequate housing for affected individuals."
+  ],
+  "Bro004#s3": [
+   "The team discussed the size of the neural net.",
+   "The neural net was a simple net.",
+   "The neural net had 27 outputs.",
+   "The professor recommended using a larger net with more features.",
+   "The team discussed the effect of removing silent frames on the model.",
+   "The professor recommended having a bigger hidden layer.",
+   "The professor did not think a bigger hidden layer would substantially improve performance.",
+   "The team was facing computational limitations."
+  ],
+  "education_9#s11": [
+   "Kirsty Williams AM suggested resources for the Welsh dimension should be broad and not confined to specific areas.",
+   "Attention to the Welsh language should always be included, regardless of school type.",
+   "There might be a change to the implementation of Welsh language attention this year.",
+   "It was unclear if the potential change would be discussed by different sectors."
+  ],
+  "ES2011a#s5": [
+   "The selling price goal is 25 Euros.",
+   "The profit aim is fifty million Euros.",
+   "The selling target is four million.",
+   "The profit goal is fifty percent.",
+   "The group hopes to sell the remote control device internationally.",
+   "The group hopes to sell the remote control device not in Scotland or some European country."
+  ],
+  "IS1003c#s4": [
+   "Solar energy alimentation enables convenient controller recharging for people in remote areas.",
+   "Solar energy alimentation might attract ecologists to purchase the product.",
+   "The design incorporating solar energy alimentation would increase production cost.",
+   "The design incorporating solar energy alimentation would be added value.",
+   "The added value of the design can be compensated."
+  ],
+  "TS3004a#s0": [
+   "The group decided to make the remote control universal.",
+   "The universal remote control would function on different TVs.",
+   "The group planned to add a touchscreen to the remote control.",
+   "The group planned to include games for children on the remote control.",
+   "The group considered the energy source for the remote control.",
+   "The group discussed whether the energy source should be rechargeable or normal batteries."
+  ],
+  "Bmr023#g0": [
+   "The DARPA meeting in July is a pressing concern for the group, which desires progress for it.",
+   "PLP results for the front-end look good.",
+   "The group reported progress in segmentation.",
+   "Thilo's segmenter will now be used, and ways to improve its performance will be investigated.",
+   "Classifier segmentation is progressing well, particularly in using prosody for interruption identification.",
+   "Work on the front end continues, with improvements of 3-5% being made."
+  ],
+  "IS1003c#s5": [
+   "The group decided to use wood partly instead of plastic.",
+   "The group wanted to put fashion in electronics.",
+   "Wood was a good option for fashion in electronics.",
+   "Plastic material was more common.",
+   "Plastic material was impersonal.",
+   "Plastic material was not as high class as wood."
+  ],
+  "TS3004c#s1": [
+   "Marketing thought about changeable fronts for the remote.",
+   "Marketing thought about some basic colour fronts for the remote.",
+   "Marketing believed a fancy look was the most important thing for remote control.",
+   "Marketing suggested making five different fronts to start with.",
+   "Marketing mentioned the remote could be round.",
+   "Marketing suggested the remote could be different from a normal remote control."
+  ],
+  "ES2004b#s3": [
+   "Market research indicated users' biggest frustration was losing the remote control.",
+   "The Industrial Designer suggested adding a button to the TV.",
+   "Pressing the TV button would make the remote control beep.",
+   "The remote control's beep would help users locate it.",
+   "The suggested solution would be within budget."
+  ],
+  "Bmr023#s0": [
+   "The DARPA meeting is a pressing concern for the group.",
+   "The DARPA meeting is scheduled for July.",
+   "The DARPA meeting is only a short time away.",
+   "The group would like to have some progress for the DARPA meeting."
+  ],
+  "ES2011b#s2": [
+   "Marketing suggested the speech recognition design is for user groups aged 19 to 35.",
+   "The Industrial Designer's feature design allows the TV to switch to channel one if \"one\" is spoken while the TV is on.",
+   "The Project Manager stated that programming speech recognition into every remote might be expensive due to budget.",
+   "Other group members commonly agreed with the Project Manager's point."
+  ],
+  "IS1003d#s6": [
+   "The product would have a low-level chip.",
+   "The product would have one button with an LCD.",
+   "The product would have a scroll wheel with a push button.",
+   "The product would have a battery in the base.",
+   "The product would have a single curve.",
+   "The product would have solar cells.",
+   "The product would be plastic instead of wooden.",
+   "The product's costs were 12.5 Euros."
+  ],
+  "IS1003d#s5": [
+   "The user interface designer believed the controller was easier to use than a traditional controller.",
+   "The user interface designer's reason for ease of use was that it did not require pressing a button.",
+   "The user interface designer's reason for ease of use was that channel selection involved turning a ball to a certain angle.",
+   "The marketing designer believed the controller was difficult to use.",
+   "The industrial designer believed the controller was difficult to use.",
+   "A reason for difficulty was that users did not know the correct angle for channel selection.",
+   "A reason for difficulty was that users had to cycle through all channels to jump between distant channels."
+  ],
+  "Bmr023#s1": [
+   "The group proposed having a question answering mock-up ready for the DARPA meeting.",
+   "The group proposed having a transcriber interface ready for the DARPA meeting.",
+   "The group proposed having data available for the DARPA meeting.",
+   "The DARPA meeting was scheduled for July."
+  ],
+  "education_17#g0": [
+   "The meeting was a Children, Young People and Education Committee meeting.",
+   "The meeting was conducted in a question and answer format.",
+   "The meeting concerned an inquiry into the status of the Welsh baccalaureate qualification.",
+   "Discussions were held on employer understanding of the Welsh baccalaureate and how to improve it.",
+   "Answers were given on how well the Welsh baccalaureate prepares learners for employment.",
+   "Discussions were held on how the Welsh baccalaureate is valued by learners at different levels and understood by universities.",
+   "The comparability of the Welsh baccalaureate to other qualifications was discussed.",
+   "Opinions were shared on the necessity of introducing a specialist teacher-training qualification."
+  ],
+  "TS3011b#s0": [
+   "User Interface introduced an easy-to-use remote control.",
+   "User Interface introduced a multi-functional remote control.",
+   "User Interface preferred the easy-to-use remote control.",
+   "The easy-to-use remote control was considered more user-friendly.",
+   "Industrial Designer agreed with User Interface's preference.",
+   "Industrial Designer proposed a stick or round button for volume and channel control.",
+   "Industrial Designer suggested voice recognition could replace ten digits."
+  ],
+  "education_17#s8": [
+   "Welsh universities were much more willing to recognize the Welsh bac.",
+   "Recognition of the Welsh bac was not a huge problem at Welsh universities.",
+   "Students applying to universities in England encountered problems with Welsh bac recognition.",
+   "There was no problem with Welsh bac recognition at Bangor University and Glyndŵr University."
+  ],
+  "TS3011d#s1": [
+   "User Interface believed voice recognition was hard to learn.",
+   "Industrial Designer argued the remote control had two parts.",
+   "Industrial Designer argued everyone could use the basic part of the remote control.",
+   "Industrial Designer pointed out an advanced user would like to explore additional functions."
+  ],
+  "TS3004a#s2": [
+   "The discussion was about adding advanced techniques to the remote control.",
+   "The goal was to make the remote control more unique.",
+   "Industrial Design proposed using a touchscreen for the remote control.",
+   "A touchscreen would make the remote control easier.",
+   "A touchscreen would make the remote control smaller.",
+   "Marketing disagreed with using a touchscreen.",
+   "Marketing disagreed because using a touchscreen would exceed the budget."
+  ],
+  "IS1003d#s4": [
+   "The controller had an embedded microphone array.",
+   "The microphone array could recognise simple vocal commands.",
+   "The four microphones could capture voice from different directions."
+  ],
+  "ES2011c#s1": [
+   "The Industrial Designer stated some parts needed custom design and other parts should use standard designs.",
+   "The case needed custom design to protect the remote and the locator.",
+   "The circuit board needed custom design.",
+   "Buttons, wheels, radio sender, and receiver were standard parts.",
+   "A beeper or other noise-making components were needed for locating the remote.",
+   "Material options included rubber, plastic, wood, and titanium, but titanium was not preferred.",
+   "Regular chips were required if an iPod-style wheel button was used."
+  ],
+  "IS1003b#s7": [
+   "The user interface designer and the industrial designer believed the product should have many colours.",
+   "The user interface designer and the industrial designer believed the product should not have one grey standard.",
+   "The user interface designer and the industrial designer believed many colours would make the product look fancy.",
+   "The user interface designer and the industrial designer believed many colours would meet different customers' needs."
+  ],
+  "Bro027#s5": [
+   "The silence probabilities had a 100ms delay.",
+   "The delta at the input had a 40ms delay.",
+   "LDA filters created a 10ms delay."
+  ],
+  "Bro019#g0": [
+   "The meeting covered issues with different kinds of microphones.",
+   "Good progress was made on the Aurora project, with LDA performing well but linear normalization not as good.",
+   "The team discussed recreating data for spectral subtraction using FFT of Weiner filtering combined with signal subspace.",
+   "Little progress was made on using spectral coefficients for voice-unvoice, with the current approach studying variance and other ideas suggested.",
+   "The meeting included a short discussion on student housing.",
+   "A graduate student expressed interest in studying energy in the data."
+  ],
+  "Bmr014#s3": [
+   "Transcripts need to be clean (spell-checked).",
+   "Transcripts need to be channelized.",
+   "Transcripts need to conform to set conventions for coding numbers, acronyms, and explicit comments.",
+   "Boundaries on time bins will be tightened up.",
+   "Speaker mn014's multi-channel speech/non-speech segmenter is in use."
+  ],
+  "education_4#s6": [
+   "An advantage of the framework was that youngsters' voices could be heard if they showed willingness to return to school.",
+   "The framework offered excluded learners a cooling-off period.",
+   "A disadvantage was some individual schools' lack of capacity to organize and offer additional training."
+  ],
+  "ES2011c#s3": [
+   "Potential energy options discussed were battery, solar power, dynamo, and Kryptonite.",
+   "Kryptonite was the preferred energy option.",
+   "An exact price for Kryptonite was not found.",
+   "Kryptonite would not be more expensive than a chip."
+  ],
+  "TS3011c#s4": [
+   "The Industrial Designer proposed using scroll-wheels integrated with buttons.",
+   "User Interface doubted the practicability of scroll-wheels.",
+   "User Interface suggested a round button with four directions could be better.",
+   "The Project Manager liked the idea of scroll-wheels.",
+   "The Project Manager believed scroll-wheels might attract young customers.",
+   "The Project Manager suggested scroll-wheels could be used to mute the device."
+  ],
+  "Bmr023#s5": [
+   "Thilo's automatic segmenter will be retrained.",
+   "Thilo's automatic segmenter will be adapted.",
+   "The retraining and adaptation are intended to improve the segmenter's performance.",
+   "The segmenter will be adapted to run with Thilo's posteriors.",
+   "The segmenter will be adapted to run with Thilo's speaker background models."
+  ],
+  "Bed003#s0": [
+   "The belief-net must have at least one layer of nodes between the features and the final output.",
+   "This structure makes the belief-net more flexible in terms of coding feature-layer probabilities."
+  ],
+  "education_17#s1": [
+   "Ed Evans believed employers did not understand the Welsh Baccalaureate.",
+   "Ed Evans believed employers would appreciate the Welsh Baccalaureate if they understood it.",
+   "These views applied particularly to the civil engineering and contracting sectors.",
+   "Pupils in the civil engineering/contracting sector often lack strong academic backgrounds.",
+   "The Welsh Baccalaureate tests pupils on challenges, offering an alternative to purely academic pursuits.",
+   "Ed Evans believed the growth of the Welsh Baccalaureate would be valued in the civil engineering/contracting sector."
+  ],
+  "education_9#s5": [
+   "Hefin David AM asked about lessons learned from the introduction of the Scottish curriculum.",
+   "Kirsty Williams AM explained challenges faced in introducing the Scottish curriculum.",
+   "Challenges in the Scottish curriculum included assessment and content.",
+   "Professional learning for the Scottish curriculum was an alert to the Welsh government.",
+   "Steve Davies emphasized considering assessment alongside curriculum content from the outset."
+  ],
+  "education_9#s8": [
+   "All pioneer schools were invited to apply to become innovation schools.",
+   "The innovation schools represent the next phase for pioneer schools.",
+   "The innovation schools programme would have both a downside and an upside.",
+   "Pioneer schools were looking at specific aspects of the curriculum.",
+   "Schools with a specific aspect of strength should be encouraged to apply."
+  ],
+  "TS3004b#s1": [
+   "Marketing's target group includes young people.",
+   "Marketing's target group includes people above forty.",
+   "People above forty in the target group are not keen on new features.",
+   "Marketing believed speech recognition would be too expensive.",
+   "Marketing believed speech recognition would not be reachable for twenty-five Euros.",
+   "Marketing suggested a DVD player for television.",
+   "Marketing suggested a stereo for television.",
+   "Marketing suggested a VCR for television."
+  ],
+  "Bmr014#s2": [
+   "Approximately 32-35 hours of meeting data have been recorded.",
+   "Roughly 30 hours of the recorded data comprise non-digits recordings.",
+   "Transcribers have begun performing digit extraction.",
+   "Digit extraction should be finished within a few days.",
+   "Approximately 11 hours of speech have been transcribed."
+  ],
+  "Bed016#s1": [
+   "The EML talk will present work currently being done at ICSI.",
+   "The EML talk will include examples of inference of user intentions.",
+   "The EML talk will include examples of recordings of on-going data collection.",
+   "The EML talk will outline the theoretical background.",
+   "The theoretical background for the EML talk involves X-schemas, image schemas, and Bayes-nets.",
+   "The EML talk will outline the neural background."
+  ],
+  "TS3004b#s3": [
+   "User Interface suggested a unique design with different shapes.",
+   "User Interface suggested a new option for favorite channels.",
+   "User Interface suggested a menu button integrated with volume, previous, and next buttons.",
+   "The group agreed to make the remote smaller.",
+   "The group would look at mobile phones for design inspiration for the remote."
+  ],
+  "TS3011a#s2": [
+   "Industrial Designer believed a modern remote control should control a diverse subset of equipment.",
+   "Industrial Designer believed one remote control should control one or more pieces of equipment."
+  ],
+  "TS3004a#s4": [
+   "The User Interface team drew a draft for the group regarding the button layout.",
+   "The group agreed that button clarity for recognition was more important than exact button placement.",
+   "The group considered a foldable remote control.",
+   "The foldable remote control was considered to test its strength against impacts."
+  ],
+  "IS1003a#s1": [
+   "The product would be sold in the entire world.",
+   "Everyone would use the product."
+  ],
+  "TS3011b#s3": [
+   "The Industrial Designer suggested using infrared for the remote control to communicate with most TV sets.",
+   "The Industrial Designer proposed using energy-friendly components.",
+   "The Industrial Designer proposed saving circuit board costs to develop elaborate lighting techniques.",
+   "The team decided to implement an audio signal to prevent losing the remote control.",
+   "The team preferred a cradle for recharging the remote control."
+  ],
+  "TS3004c#s5": [
+   "The Project Manager suggested an advanced chip for speech recognition in the remote.",
+   "The group agreed to use an advanced chip for speech recognition in the remote.",
+   "The Industrial Designer stated that the division developed a new and inexpensive speech recognition feature.",
+   "The new speech recognition feature is the integrated programmable sample sensor.",
+   "The Industrial Designer indicated that the cost of the advanced chip would not be too much."
+  ],
+  "Bed016#s2": [
+   "The talk at EML will present NTL.",
+   "The talk at EML will present the piece on mirror neurons.",
+   "The talk at EML will allude to relevant fMRI work.",
+   "The neural side of the research could interest various groups.",
+   "The talk at EML will refer to a theoretical framework.",
+   "The language analysis will be introduced using image schemas.",
+   "The latest version of the construction formalism is needed to complete the presentation."
+  ],
+  "education_4#g0": [
+   "The meeting discussed reasons for and measurements against increasing school exclusions.",
+   "Increasing school exclusions put pressure on EOTAS regarding finance, transition, curriculum arrangement, and staff recruitment.",
+   "Despite significant time and finance devoted to the PRU, education quality could not be assured.",
+   "Collaboration between the PRU and schools needs to be strengthened.",
+   "Training for special education should be included in teachers' colleges to meet EOTAS learners' needs.",
+   "The psychological health of EOTAS learners is a concerning problem."
+  ],
+  "Bmr023#s4": [
+   "The classifier segmentation work is going well.",
+   "The classifier segmentation work needs more data.",
+   "More data is needed to improve results.",
+   "Non-native speaker data cannot be used."
+  ],
+  "education_17#s11": [
+   "Nick Brazil thought the skills and challenges in the Welsh Baccalaureate were very similar to those in vocational qualifications.",
+   "Nick Brazil thought a number of staff already possessed the skills found in the Welsh Baccalaureate and vocational qualifications.",
+   "Nick Brazil thought a number of staff had already undertaken the challenges found in the Welsh Baccalaureate and vocational qualifications."
+  ],
+  "ES2011d#s5": [
+   "User Interface designer thought PowerPoint was not helpful for presentations.",
+   "Industrial Designer thought PowerPoint was not helpful for presentations.",
+   "User Interface designer preferred writing notes for massive information.",
+   "Industrial Designer preferred writing notes for massive information.",
+   "Marketing thought PowerPoint materials were useful.",
+   "Project Manager thought PowerPoint materials were useful.",
+   "Project Manager felt ignorant when the group was explaining things."
+  ],
+  "education_9#s2": [
+   "The 'what matters' was the articulation of big ideas.",
+   "The 'what matters' aimed to ensure the essence of the core content was consistent.",
+   "The actual wording of the 'what matters' statements would be in secondary legislation.",
+   "The need to deliver the 'what matters' statement would be on the face of the Bill.",
+   "The legal requirement to deliver the 'what matters' statement would be on the face of the Bill.",
+   "Mental health would be put in an important place as a result of the 'what matters' discussion."
+  ],
+  "covid_9#s2": [
+   "Members discussed aboriginals were impacted by police brutality.",
+   "Members discussed students were impacted by disrupted education.",
+   "Members discussed indigenous residents were impacted by lack of internet access.",
+   "Members discussed rural residents were impacted by lack of internet access.",
+   "Members discussed the black lives movement."
+  ],
+  "Bro027#g0": [
+   "The team was close to finalizing the model for Aurora.",
+   "The meeting began with a discussion on accounting for reverberation.",
+   "The professor suggested experimenting with different filters for a better signal-to-noise ratio.",
+   "A new silence probability system was effective but created 220ms latency in the VAD.",
+   "The team was unsure about future latency constraints.",
+   "The models were performing well, though the team intended to keep improving them.",
+   "The team was also addressing different kinds of background noise.",
+   "The meeting ended with a discussion of logistical issues."
+  ],
+  "ES2011b#s3": [
+   "The Project Manager stated the group needed to decide on VCR capabilities.",
+   "The Project Manager answered the Industrial Designer's question about VCR global consistency.",
+   "The Industrial Designer suggested a different set of buttons for individual VCRs.",
+   "The Project Manager suggested a DVD type (capability) if the target group was young professionals and teenagers."
+  ],
+  "ES2004b#s0": [
+   "The Industrial Designer wanted to minimize the battery size.",
+   "Cost, power consumption, wireless range, and data transmission were to be considered for the battery.",
+   "User Interface decided on a flip-top model.",
+   "The flip-top model was chosen to make the style more trendy."
+  ],
+  "Bro027#s3": [
+   "The VAD neural net had twelve times nine inputs.",
+   "The VAD neural net had two outputs.",
+   "The system had improved significantly.",
+   "The system added some latency.",
+   "The team could potentially run the system in parallel."
+  ],
+  "education_13#s4": [
+   "The Bill would raise awareness for people from England who travel to Wales.",
+   "People in other areas might reflect on this defense, similar to how they reflected on the drink driving limit in Scotland."
+  ],
+  "IS1003b#s5": [
+   "The industrial designer recommended mixing several functions in one button.",
+   "The recommendation involved using a switch menu.",
+   "Functions should be categorized into several classes.",
+   "The switch menu should be linked to these function categories."
+  ],
+  "ES2011d#s1": [
+   "The Project Manager suggested discussing changes to an aspect of the remote.",
+   "A previous evaluation identified the remote's material as its worst aspect.",
+   "The group suggested a smallish size for the remote.",
+   "The group suggested a smashed or resembled fruit shape for the remote.",
+   "The group suggested printed patterns on rubber design for the remote.",
+   "The group suggested changing the remote's batteries.",
+   "The group agreed there were no problems with the remote's battery design."
+  ],
+  "ES2004c#g0": [
+   "The meeting began with a summary of the last meeting.",
+   "The team discussed the conceptual design for a new remote control.",
+   "The conceptual design discussion covered properties, materials, user interface, and trend watching.",
+   "Marketing shared feedback about the device's design.",
+   "The Industrial Designer presented on the design and availability of actual components.",
+   "User Interface led a discussion on customer needs, design feasibility, and competitors' study.",
+   "A final design decision was reached for the remote control, including kinetic charging and a rubber cover."
+  ],
+  "education_4#s11": [
+   "There are issues related to transport for EOTAS learners in rural areas of Wales.",
+   "EOTAS learners in rural areas of Wales must cover huge distances for transport.",
+   "EOTAS learners in rural areas of Wales receive provision in Powys.",
+   "The Welsh Local Government Association (WLGA) admitted the transport issue for EOTAS learners had not been investigated.",
+   "The Welsh Local Government Association (WLGA) stated the transport issue for EOTAS learners would be investigated very soon."
+  ],
+  "covid_4#s3": [
+   "The government should fix a gap in support for single parents and their children during the Covid-19 pandemic.",
+   "Matching funds and adequate housing should be provided to support affected people in Canada.",
+   "The elderly, a high-risk population, obtained extra funding from the government.",
+   "Vulnerable people, such as the disabled, could gain more funding support.",
+   "Workers affected by the pandemic could also gain support."
+  ],
+  "TS3011b#s2": [
+   "User Interface identified two kinds of remote controls.",
+   "One kind of remote control was multi-functional.",
+   "The other kind of remote control was easy to use.",
+   "User Interface emphasized user-friendliness.",
+   "The target users for the remote control were less than forty years old.",
+   "Multi-functionality should be taken into account for the remote control design."
+  ],
+  "ES2004a#s0": [
+   "The Industrial Designer wanted to integrate multiple appliance remote controls into one device.",
+   "Marketing believed integrating remote controls would lead to too many buttons.",
+   "Marketing suggested incorporating a menu display.",
+   "The Project Manager and User Interface team agreed with the menu display.",
+   "The Project Manager and User Interface team suggested basic buttons could remain.",
+   "The User Interface team and Industrial Designer rejected a flip top design.",
+   "The flip top design was rejected due to high cost.",
+   "The team temporarily chose lightweight plastic as the material."
+  ],
+  "TS3011b#s1": [
+   "The Industrial Designer thought the ten buttons looked dull.",
+   "Speech recognition could be added to solve the dullness problem.",
+   "The Industrial Designer was concerned about power saving.",
+   "Implementing speech recognition could make power saving difficult."
+  ],
+  "education_17#s4": [
+   "Kay Martin's opinion aligned with other people's opinions.",
+   "The Welsh Baccalaureate prepared some learners well for employment.",
+   "The Welsh Baccalaureate did not prepare all learners well for employment.",
+   "Some learners lacked foundational skills, such as GCSAs, literacy, or numeracy.",
+   "Kay Martin believed the Welsh Baccalaureate needed to be reviewed.",
+   "The review should focus on how to make learners skilled and employable."
+  ],
+  "education_4#s7": [
+   "Sharon Davies stated that local authorities had limited access to families regarding home tuition.",
+   "Sharon Davies noted that the quality of home tuition was difficult to assure.",
+   "Sharon Davies observed that families rarely invited local authorities to assess home tuition quality.",
+   "Sharon Davies concluded that the role of local authorities in assuring home tuition quality was restricted."
+  ],
+  "Bro019#s0": [
+   "The professor stated lapel microphones were too close.",
+   "The professor stated lapel microphones were not good representative microphones.",
+   "Microphones capture breath sounds.",
+   "Microphones capture other non-voice sounds.",
+   "The capture of breath and other non-voice sounds by microphones was common.",
+   "There was strong agreement that microphones capture breath and other non-voice sounds."
+  ],
+  "Bro019#s3": [
+   "The team was performing spectral subtraction using scaling.",
+   "The team was performing spectral subtraction using GGT bins.",
+   "Both the scaling and GGT bin approaches to spectral subtraction had pros and cons.",
+   "The professor suggested a simple spectral subtraction followed by a KL transformation.",
+   "The professor suggested using JRASTRA's technique.",
+   "JRASTRA's technique involved adding noise to remove noise.",
+   "The team suggested VTS techniques."
+  ],
+  "education_13#g0": [
+   "The meeting was the eleventh evidence session on the Children Abolition of Defense of Reasonable Publishment Wales Bill.",
+   "Barry Hughes attended the meeting to answer questions related to the Bill.",
+   "Six main topics were discussed or explained during the meeting.",
+   "Topics included how the Bill protected children in terms of prosecutions.",
+   "Topics included the divergence between regions and the Bill's implication on England.",
+   "Topics included how the law was implemented, prosecutions, and potential alternatives.",
+   "Barry Hughes explained out-of-court disposals and responded to a specific infrastructure for these cases.",
+   "Unintended consequences related to the Bill were discussed."
+  ],
+  "TS3011a#g0": [
+   "The meeting is the kick-off for a new television remote control project.",
+   "The Project Manager described the project's scope.",
+   "The Industrial Designer proposed making an interoperable remote control.",
+   "The User Interface person proposed that buttons should be tactile (feelable without looking).",
+   "The User Interface person proposed that buttons should be visible in the dark.",
+   "The Industrial Designer suggested using Bluetooth instead of infrared for connecting the remote control to the TV."
+  ],
+  "IS1003d#s8": [
+   "Marketing believed trends should not be trusted too much.",
+   "Marketing believed trends would not last long.",
+   "The industrial designer believed it was good to follow trends occasionally.",
+   "The industrial designer believed electronic devices were not long-life products.",
+   "The industrial designer believed product appearance should change if people changed."
+  ],
+  "Bmr014#s1": [
+   "Efforts will be made to ensure recording conventions are consistent.",
+   "Recording conventions will be consistent across ICSI.",
+   "Recording conventions will be consistent across the University of Washington.",
+   "Recording conventions will be consistent across SRI."
+  ],
+  "ES2011b#s1": [
+   "The Industrial Designer mentioned it would be easy to implement a buzzer.",
+   "A buzzer could trace the remote location.",
+   "The Project Manager suggested a two-part package.",
+   "One part of the package involves users clicking a button on the TV.",
+   "Clicking the TV button would send a signal.",
+   "The other part of the package involves the remote base beeping.",
+   "The beeping remote base would help users find the remote control."
+  ],
+  "education_9#s9": [
+   "Kirsty Williams AM stated that children's rights and human rights were key considerations throughout the curriculum design.",
+   "Children's rights and human rights are currently set out in overarching guidance for the curriculum.",
+   "The government continues to work with the children's commissioner's office.",
+   "The government and the children's commissioner's office are mapping the rights of the child across each area of learning and experience.",
+   "An initial assessment from the children's commissioner's office demonstrated the new curriculum was a big step forward.",
+   "Engagement and feedback have been compiled into a report exploring learners' views about schools and learning."
+  ],
+  "ES2004d#s3": [
+   "The cost of the remote control was calculated in Euros.",
+   "The cost calculation included a regular chip, a kinetic cell, a double-curved bottom, a push button, an LCD screen, rubber, and plastic materials.",
+   "Voice recognition would be incorporated once the budget increased.",
+   "The present cost was 12.5 Euros.",
+   "The present cost was under the budget."
+  ],
+  "TS3011a#s1": [
+   "User Interface supposed the remote control could be interoperable.",
+   "User Interface supposed the remote control could be a universal remote control that fits every device.",
+   "User Interface revealed the function of the remote control was to change the state of the TV.",
+   "User Interface revealed changing the state of the TV could be realized by pressing the button."
+  ],
+  "TS3004b#g0": [
+   "The meeting focused on the functional design of the remote control.",
+   "Marketing presented on functional requirements.",
+   "The group decided to prioritize a fancy and fashionable look, usability, and different colors for the remote control.",
+   "User Interface presented on the technical function design.",
+   "The group decided to design the remote control's menu buttons similar to a mobile phone.",
+   "The Industrial Designer presented on the working design.",
+   "The group decided to use a more intelligent chip than the standard one for the remote control.",
+   "The target age group for the remote control is below forty."
+  ],
+  "education_13#s7": [
+   "The National Police Chiefs' Council was responsible for developing the police approach to out-of-court disposals.",
+   "The National Police Chiefs' Council was responsible for simplifying the range of out-of-court disposals."
+  ],
+  "covid_9#s3": [
+   "The Prime Minister was questioned about not providing money to the Auditor General.",
+   "The money was needed for the Auditor General to audit government spending.",
+   "The Prime Minister stated that the Auditor General's budget was increased the previous year.",
+   "The Prime Minister's response was deemed unsatisfactory by the questioning party."
+  ],
+  "Bed003#s5": [
+   "A person has been hired.",
+   "The hired person will recruit subjects.",
+   "The hired person will help run experiments.",
+   "The hiring of the person is a reason for experiments for new data collection to start soon."
+  ],
+  "TS3011d#s4": [
+   "The Project Manager proposed omitting solar cells to reduce costs.",
+   "The Project Manager proposed not using voice recognition to reduce costs.",
+   "User Interface suggested making buttons from plastic.",
+   "The Industrial Designer proposed making the remote control straight and simple."
+  ],
+  "Bed008#s0": [
+   "Grad E proposed a question about better discriminating the definition of user and situation models.",
+   "It was necessary to set values for user and situation models.",
+   "The discussion included issues related to the user's running budget.",
+   "The user's running budget was considered vital for the outcome of decisions.",
+   "Participants tried to design a set of terms to describe the user's financial policy.",
+   "Example terms for user financial policy included thrift, average, and spendy."
+  ],
+  "IS1003a#s0": [
+   "The remote control had to be original.",
+   "The remote control had to be trendy.",
+   "The remote control had to be easy to use.",
+   "The remote control had to be international.",
+   "The remote control had to be not too expensive."
+  ],
+  "ES2004c#g1": [
+   "Kinetic charging will be adopted.",
+   "An LCD display will be on the top side of the flip top.",
+   "Rubberized buttons, including volume and channel control, will be on the bottom.",
+   "Two separate circuit boards will be joined by wires for standard and complex buttons.",
+   "Fruit and vegetable colors, such as chilli red or tomato red, will be used for the rubber cover.",
+   "The case will be plastic.",
+   "The company logo will be incorporated into the design."
+  ],
+  "Bro004#g0": [
+   "Participants discussed results from conducted experiments.",
+   "Switching between tasks in the same language had smaller errors than multilingual models.",
+   "The professor suggested increasing net parameters for larger multilingual models.",
+   "The team decided to experiment further with different linguistic features.",
+   "The team discussed speeding up work by using greater computational resources."
+  ],
+  "ES2004c#s5": [
+   "The team planned to use a touch screen.",
+   "One design option is a bare PCB circuit board.",
+   "The bare PCB circuit board allows connection by finger touch.",
+   "Another design option is anti-RSI rubber buttons with an LCD screen.",
+   "The Industrial Designer doubted the desirability of an LCD screen.",
+   "The Industrial Designer's doubt about the LCD screen was due to its black and white display.",
+   "The Industrial Designer had not determined how to distinguish press locations on a bare PCB circuit board."
+  ],
+  "covid_4#s0": [
+   "Mr. Dan Albas asked about the Canadian government's handling of fraudulence.",
+   "Mr. Gabriel Ste-Marie questioned the government's support for profiteers engaged in tax evasion during the large employer emergency financing facility's implementation.",
+   "Hon. Candice Bergen questioned why the Liberals were making a specific gun illegal and the purpose of banning a particular farm rifle.",
+   "Hon. Bill Blair explained that guns were banned because many Canadians were murdered by them."
+  ],
+  "Bed016#g0": [
+   "The meeting discussed a thesis proposal.",
+   "The meeting discussed an upcoming talk at EML.",
+   "It was advised to emphasize construal's role in understanding metaphor and metonymy.",
+   "Base constructions deal with the norm.",
+   "General domain mechanisms determine how constructions are invoked based on context.",
+   "Several potential examples of polysemy were discussed.",
+   "No discussed polysemy examples were straightforward enough for the thesis proposal.",
+   "The tourist domain is not metaphor rich."
+  ],
+  "ES2004d#s4": [
+   "User Interface recommended replacing kinetic batteries with standard batteries.",
+   "User Interface recommended standard batteries to lower costs.",
+   "User Interface promised Marketing the battery type change would not significantly alter shape and colors.",
+   "User Interface explained that users typically pay little attention to internally installed batteries."
+  ],
+  "covid_9#s5": [
+   "A committee member repeatedly asked why a GBA+ analysis was not conducted on COVID-19 relief programs.",
+   "The committee member believed a GBA+ analysis would have prevented inadequate programs for women.",
+   "The quizzed party responded by pointing out successful efforts with some women.",
+   "The quizzed party stressed that women were at the core of their decision-making."
+  ],
+  "covid_4#s5": [
+   "The Canadian government announced a one-time, tax-free payment of $300 for seniors eligible for OAS.",
+   "The Canadian government announced an additional $200 for seniors eligible for GIS.",
+   "The Canadian government announced $20 million to expand the New Horizons for Seniors Program.",
+   "The New Horizons for Seniors Program expansion aims to help seniors get grocery deliveries.",
+   "The New Horizons for Seniors Program expansion aims to help seniors stay connected."
+  ],
+  "ES2011c#g0": [
+   "The meeting was mainly about conceptual design.",
+   "The Industrial Designer presented on component design.",
+   "Marketing presented on current trends.",
+   "User Interface presented on interface design.",
+   "Discussions centered around the fruit and vegetable theme.",
+   "Discussions also covered physical attributes and the use of energy.",
+   "Attendees agreed a dedicated screen was not necessary.",
+   "Kryptonite became the preferred energy source."
+  ],
+  "IS1003d#s2": [
+   "The user interface designer's design featured a mushroom shape for the product.",
+   "The user interface designer's design featured mushroom-shaped buttons.",
+   "Marketing believed the mushroom shape was not in current trends.",
+   "Marketing believed the mushroom shape was not in current trends because mushrooms are neither vegetables nor fruits."
+  ],
+  "TS3011a#s3": [
+   "The Industrial Designer stated that infrared connection is old-fashioned.",
+   "The Industrial Designer suggested choosing a novel connection type.",
+   "The Industrial Designer suggested Bluetooth as a novel connection type."
+  ],
+  "ES2011d#s2": [
+   "Prototype making was creatively stimulating for User Interface.",
+   "The Project Manager reflected on his leadership and management role.",
+   "Other members recognized the Project Manager's performance and the group's cooperation.",
+   "The Project Manager asked about the convenience of the materials.",
+   "The Project Manager asked about the convenience of the pen used in the presentation.",
+   "The group evaluated materials and the pen based on user-friendliness and working efficiency."
+  ],
+  "TS3004a#s5": [
+   "The User Interface drew a draft to make the remote control more unique and attractive.",
+   "The User Interface suggested putting several essential and useful buttons together.",
+   "The User Interface suggested scattering other buttons on the remote control.",
+   "The User Interface suggested all buttons should have clear logos.",
+   "The User Interface believed button placement did not matter much if the layout was user-friendly."
+  ],
+  "education_4#s8": [
+   "The intuition in a private setting was supposed to follow a restricted timetable.",
+   "PRU staff must provide students with education if students' needs cannot be met at school.",
+   "The education provided by PRU staff should be different from education provided by agency staff.",
+   "Agency staff merely offered a few hours' provision.",
+   "The education provided by PRU staff should be different from the service offered by local libraries."
+  ],
+  "ES2004c#s7": [
+   "The Project Manager believed the mirror idea would not appeal to men.",
+   "The Project Manager believed men were unlikely to use the device with mirrors when watching television.",
+   "Marketing set aside the mirror idea.",
+   "The Industrial Designer agreed with setting aside the mirror idea.",
+   "The Project Manager agreed with setting aside the mirror idea.",
+   "Marketing ultimately abandoned the mirror idea."
+  ],
+  "ES2004b#s5": [
+   "The model style was expected to be trendy and appealing.",
+   "Marketing and the Project Manager agreed on a flip-screen design.",
+   "Marketing hoped the remote control would be slightly curved.",
+   "The remote control would curl up to users' hands.",
+   "The corporate logo would be put in the corner.",
+   "The model would be made of lightweight plastic.",
+   "The model would have a smooth bottom and a scallop shell exterior."
+  ],
+  "education_17#s9": [
+   "Skills and challenges within the Welsh Baccalaureate are very similar to those in vocational qualifications.",
+   "Some staff already possess skills for the Welsh Baccalaureate due to their vocational qualification background.",
+   "Heavy investment was made in training vocational lecturers to deliver the Welsh Baccalaureate.",
+   "The training of vocational lecturers to deliver the Welsh Baccalaureate yielded positive outcomes.",
+   "The training process for vocational lecturers was an intensive staff development process."
+  ],
+  "ES2011c#s4": [
+   "Industrial Designer preferred battery.",
+   "Industrial Designer was not very familiar with dynamo."
+  ],
+  "Bed003#s4": [
+   "SmartKom does not code for intentions.",
+   "SmartKom provides a model of the discourse.",
+   "SmartKom's discourse model is useful for the detection of features through querying and anaphora resolution."
+  ],
+  "IS1003a#s2": [
+   "The remote control would be priced at 25 Euros.",
+   "The product cost would be no more than 12.5 Euros."
+  ],
+  "Bed016#s0": [
+   "The thesis proposal presents the idea of \"construal.\"",
+   "The thesis proposal claims how inferences are drawn in a probabilistic relational model.",
+   "The thesis proposal uses information from ontology, situation, user, and discourse models.",
+   "It was advised that more emphasis should be put on construal's role in understanding metaphor and metonymy."
+  ],
+  "covid_4#s1": [
+   "Mr. Gabriel Ste-Marie asked the prime minister if the government would outlaw immoral acts.",
+   "Mr. Gabriel Ste-Marie gave an example of a bank relocating its most profitable Canadian activities to a subsidiary in a tax haven.",
+   "The tax haven locations mentioned were the Bahamas, Barbados, or other similar places.",
+   "In such a situation, the government might not consider the bank to be paying its fair share of taxes in Canada.",
+   "Mr. Gabriel Ste-Marie's statement about the Prime Minister supporting profiteers referred to situations like the bank example."
+  ],
+  "Bro004#s0": [
+   "Using multiple languages led to more diversity.",
+   "More diversity potentially hindered model performance.",
+   "The professor was skeptical about discussing the results.",
+   "The professor had not received any good results so far."
+  ],
+  "ES2004c#s3": [
+   "Standard AA and AAA batteries are bulky.",
+   "Standard AA and AAA batteries are the cheapest option.",
+   "Dynamo charging takes up too much space.",
+   "Dual charging with normal batteries takes up too much space.",
+   "Solar charging is the second cheapest option.",
+   "Solar charging is not resistant to dropping.",
+   "The Project Manager believed solar charging would limit the market.",
+   "Kinetic charging is small and portable."
+  ],
+  "education_4#s1": [
+   "David Hopkins agreed with Sharon Davies that the new Act would exert more pressure on schools.",
+   "David Hopkins denied that the levels of delegation would have any impact.",
+   "David Hopkins suggested headmasters and local authorities look at the new Act more constructively.",
+   "David Hopkins thought the new Act would be beneficial for the post-16 sector."
+  ],
+  "ES2011d#s4": [
+   "The Project Manager personally thought his own leadership was crap.",
+   "The Project Manager had never held a management position.",
+   "The Industrial Designer thought the Project Manager provided good leadership by setting clear start and end times.",
+   "The User Interface team member thought the Project Manager did a good job in leadership.",
+   "The User Interface team member viewed the lack of set roles as a democratic process and a sign of good leadership.",
+   "Marketing believed the group members blended quite well."
+  ],
+  "IS1003b#g0": [
+   "The meeting was a functional design meeting.",
+   "The project manager concluded the new remote control should be powerful, easy to use, fashionable, recognizable, only for television, and Internet-connected.",
+   "The group agreed to design an infrared-based controller.",
+   "The group agreed the controller should have fewer buttons.",
+   "The wireless capability of the product remained unsolved.",
+   "The group decided the product's appearance should be fancy.",
+   "The group decided the product's appearance should be recognizable.",
+   "The group had different opinions on the product's color."
+  ],
+  "IS1003b#s4": [
+   "The industrial designer stated the wireless technology would cost 8 Euros.",
+   "The 8 Euro cost for wireless technology was higher than the project manager's expectation.",
+   "User preference for wireless control was unknown.",
+   "Marketing would determine user preference for wireless control.",
+   "A link between the remote control and the television would prevent the control from being lost."
+  ],
+  "TS3011a#s5": [
+   "The Project Manager believed the remote control should not consume too much power.",
+   "Cellphones consume power very quickly when Bluetooth is on.",
+   "User Interface was concerned that using Bluetooth might be a problem."
+  ],
+  "education_13#s5": [
+   "Barry Hughes thought draft changes to CPS guidance would not necessarily be helpful to the scrutinisers.",
+   "Barry Hughes simply wanted to take the present interest factors.",
+   "Barry Hughes thought draft changes to CPS guidance needed to work for the principles of generality.",
+   "Barry Hughes thought draft changes to CPS guidance needed to work for a degree of specificity."
+  ],
+  "education_13#s11": [
+   "Karen Cornish thought the shortage of registered intermediaries was a potential barrier.",
+   "Karen Cornish thought the shortage of registered intermediaries was not a substantial barrier.",
+   "The Ministry of Justice had taken action to deal with the shortage of registered intermediaries.",
+   "A number of people were in registered intermediary positions.",
+   "The work of registered intermediaries required larger recruitment."
+  ],
+  "Bed008#s3": [
+   "Grad E started the topic about the Go-there decision.",
+   "Grad E proposed the question about how to represent discourse.",
+   "Grad E challenged Professor B's opinion.",
+   "Grad E challenged Professor B's opinion by taking examples.",
+   "Grad E's examples questioned if people truly wanted to go somewhere when asking for directions."
+  ],
+  "education_13#s1": [
+   "Barry Hughes thought the legal framework would make things clearer for parents.",
+   "Barry Hughes thought the legal framework would make things clearer for professionals.",
+   "Barry Hughes noted a degree of confusion when it came to prosecuting.",
+   "Barry Hughes noted some cases were in grey areas when it came to prosecuting."
+  ],
+  "IS1003c#s1": [
+   "The user interface designer believed an intelligent controller would be convenient when it was lost.",
+   "The intelligent controller was proposed to distinguish the new product from traditional ones.",
+   "The intelligent controller was proposed as a key feature to motivate users to replace their old controllers."
+  ],
+  "ES2011c#s5": [
+   "The website did not provide an actual cost for the Kryptonite.",
+   "Most of the Kryptonite was cheap.",
+   "The chip would be the most expensive part."
+  ],
+  "TS3004c#s4": [
+   "The Project Manager thought the remote should have a round shape with rounded corners.",
+   "The Project Manager thought the remote should not look like an iPod.",
+   "The Project Manager thought a round shape with rounded corners would be more innovative."
+  ],
+  "ES2004a#s2": [
+   "Industrial Designer initially worried about the replacement of buttons.",
+   "Industrial Designer was convinced by Marketing.",
+   "Marketing convinced Industrial Designer that the age gap was a problem regardless of design modifications.",
+   "Industrial Designer insisted on the incorporation of a menu display."
+  ],
+  "IS1003a#s5": [
+   "An Industrial Designer designs functions and determines their industrial implementation.",
+   "A User Interface Designer decides the appearance of an object.",
+   "The Industrial Designer and User Interface Designer roles are comparable to the inside and outside of an object."
+  ],
+  "ES2004b#s1": [
+   "Industrial Designer stated that current remote controls are mostly powered by triple A batteries.",
+   "Industrial Designer pointed out that triple A batteries are bulky.",
+   "Industrial Designer noted that triple A batteries had been the smallest fit-in batteries at present.",
+   "Industrial Designer desires to find a smaller alternative for triple A batteries."
+  ],
+  "ES2011d#s3": [
+   "All group members rated the shape of the remote only two points.",
+   "The group needed to change the most critical aspect.",
+   "The shape and squishiness of the remote were a technological innovation.",
+   "The group initially discussed changing the batteries.",
+   "Marketing believed batteries were easy to insert, so battery insertion would not be a problem."
+  ],
+  "covid_4#s9": [
+   "The lobster fishery was negatively affected during the pandemic.",
+   "The lobster fishery faced losses of up to 95% of its Asian markets.",
+   "The tourism season is deeply affected by COVID-19.",
+   "A number of industries, businesses, and festivals were dealing with considerable losses of income.",
+   "Western Canada oil storage is under extreme pressure.",
+   "Thermal projects like SAGD could be lost forever if shut down.",
+   "The oil and gas sector was suffering from two crises: COVID and a global price war."
+  ],
+  "education_4#s10": [
+   "A very small number of staff members worked in the provision area.",
+   "The capacity for staff members to access professional training was limited.",
+   "Internet technology had bettered the situation.",
+   "There was still limited opportunity for staff members desiring to specialize in the area."
+  ],
+  "TS3004c#g0": [
+   "The meeting was about the functional design of the remote control.",
+   "Marketing suggested a fancy look and technology innovation features.",
+   "User Interface recommended changeable fonts on remote buttons and a modern, handheld shape.",
+   "Industrial Designer suggested a soft material case, flashy colors, transparent buttons, and a normal infrared LED.",
+   "The group decided on features including a normal battery, scroll wheel, round shape, and speech recognition."
+  ],
+  "TS3011c#s0": [
+   "The younger target group preferred colourful objects and soft material.",
+   "The remote control should be light and not too slippery.",
+   "The Industrial Designer introduced uncurved, single-curved, and double-curved casing possibilities.",
+   "Uncurved design was considered too dull.",
+   "Double-curved design would make scroll-wheel use difficult.",
+   "The team chose the single-curved design."
+  ],
+  "IS1003b#s1": [
+   "The user interface designer recommended designing a Google TV controller.",
+   "The recommendation for a Google TV controller was due to Google's success.",
+   "Google's success was attributed to its powerful functions and friendly user interface.",
+   "The industrial designer suggested applying international standards.",
+   "The international standards suggested included pictograms.",
+   "The purpose of applying international standards was to enable customers to use the product without learning a manual."
+  ],
+  "IS1003c#s8": [
+   "The group decided to use wood and rubber for the controller.",
+   "The controller needed to be fashionable.",
+   "The controller needed to be spongy."
+  ],
+  "Bmr023#s3": [
+   "Segmentation for the recogniser was previously done by hand.",
+   "The group considers manual segmentation \"cheating\".",
+   "The group now wants to use Thilo's automatic segmenter."
+  ],
+  "ES2011a#s2": [
+   "The Project Manager asked if the remote control needed to be made larger.",
+   "The reason for considering a larger remote control was to avoid losing the remote control.",
+   "User Interface initially suggested a bigger remote control.",
+   "The Project Manager suggested a hand-sized remote control.",
+   "User Interface considered a light feature for the remote control.",
+   "User Interface considered adding noise to the remote control.",
+   "User Interface thought making the remote control mobile was feasible.",
+   "The target price for the remote control was 25 Euros."
+  ],
+  "IS1003c#s7": [
+   "Marketing recommended considering the trend of fruit and vegetable inspiration that year.",
+   "Marketing noted that people wanted a spongy touch.",
+   "Marketing suggested the product could be partly wooden and partly rubber-made."
+  ],
+  "TS3004b#s2": [
+   "Marketing suggested making a new product that was easy to use for elderly users.",
+   "User Interface suggested the remote control should have better usability.",
+   "User Interface suggested the remote control could stand out by just being watched."
+  ],
+  "IS1003a#g0": [
+   "The meeting occurred at the early stage of the project.",
+   "The meeting focused on product features and work division.",
+   "The project manager proposed the remote control be imaginative, trendy, user-friendly, and international.",
+   "The production cost should not exceed 12.5 Euros.",
+   "All members agreed on a reasonable price of 25 Euros.",
+   "Each person's duty was clarified.",
+   "Members conducted tool training by drawing animals on a whiteboard."
+  ],
+  "Bed008#g0": [
+   "The group discussed details of the belief-net framework.",
+   "The group discussed clarifying user and situation definitions.",
+   "The group discussed setting user standards, such as user thrift based on budget.",
+   "The group discussed endpoint decision approaches, including setting features/modes.",
+   "The group discussed designing user compatibility nodes.",
+   "The group discussed Go-there decision.",
+   "The group discussed different probability computation methods for belief-nets.",
+   "The group discussed solutions for issues with limited data annotation."
+  ],
+  "education_9#s1": [
+   "The \"things that matter in the area of learning\" would be included in the legislation.",
+   "The legislation would ensure every school teaches mental health by law.",
+   "The 'what matters' statements, which refer to both physical and mental health, would be a set given in the system."
+  ],
+  "covid_4#s2": [
+   "The Canadian Association of Chiefs of Police (CACP) declared that military assault rifles are produced for the sole purpose of killing people in large numbers.",
+   "The CACP urged the government to enact legislation to ban all military assault rifles.",
+   "The CACP's urged ban included exceptions for law enforcement and military purposes.",
+   "Hon. Bill Blair believed the CACP's regulations clearly stated that certain weapons were designed for soldiers to use in combat.",
+   "Hon. Bill Blair believed these weapons were designed to kill other soldiers.",
+   "Hon. Bill Blair believed these weapons were not designed for hunting or sport purposes."
+  ],
+  "ES2004c#s9": [
+   "Normal remotes are mostly black and white, monotonous, and have disorganized buttons.",
+   "The new remote will feature a graphic user interface in the middle of its flip top.",
+   "The new remote will have standard buttons with vibrant fruit colours.",
+   "A speech recognition feature can be incorporated into the new remote.",
+   "Customers endorsed the speech recognition feature idea.",
+   "The team well-received the new remote's design idea."
+  ],
+  "education_17#s3": [
+   "Developing employability skills is a key part of the Welsh bac.",
+   "The Welsh bac worked well to help prepare for employment.",
+   "The Welsh bac was not suitable for everyone.",
+   "The Welsh bac did not help health and social care people become more skilled and employable."
+  ],
+  "Bro004#s2": [
+   "The professor thought the model was not significantly hurt by the removal of English.",
+   "The professor thought it would be worthwhile to train on one language and test on another."
+  ],
+  "education_13#s3": [
+   "Barry Hughes indicated the Bill would impact England and its people.",
+   "Barry Hughes indicated the Bill needed a period.",
+   "Barry Hughes thought there was no cross-border issue from the potential legislation.",
+   "Barry Hughes thought the draft changing to CPS guidance would not be helpful for scrutinisers to decide on the law in Wales."
+  ],
+  "ES2004d#s2": [
+   "Marketing considered the design of pointers unfeasible.",
+   "Many users were prone to zap.",
+   "The Project Manager recommended slight and small-sized buttons with more space in between.",
+   "The team failed to come up with a perfectly feasible solution to the problem.",
+   "The team gave low rate points to the prototype's minimization of repetitive strain injury."
+  ],
+  "Bro019#s5": [
+   "The professor initially did not see the advantage of combining the Wiener filter and the subspace.",
+   "The professor later understood that combining the Wiener filter and the subspace would involve a simple spectral subtraction.",
+   "The professor later understood that combining the Wiener filter and the subspace would be followed by a KL transform.",
+   "The professor later understood that combining the Wiener filter and the subspace would be followed by a Wiener filter."
+  ],
+  "TS3011a#s0": [
+   "Industrial Designer proposed a modern remote control should control a diverse subset of equipment.",
+   "User Interface agreed with the Industrial Designer's proposal.",
+   "User Interface stated the remote control's function is to change the state of the TV.",
+   "User Interface stated changing the TV's state could be realized by pressing a button."
+  ],
+  "Bed008#s1": [
+   "User budget was mentioned as an example to discuss the value for user model.",
+   "User budget is an important factor for the outcomes of decisions.",
+   "The group members tried to decide which set of words could represent user budget better.",
+   "The group members found that words describing users' financial policy, such as \"user thrift,\" were appropriate to represent user budget."
+  ],
+  "Bro019#s1": [
+   "PhD F mistakenly ran his tasks on all available compute instances.",
+   "PhD F believed there were not enough computational resources available.",
+   "PhD F stated new computers were coming soon.",
+   "PhD F stated people needed to learn to share computational resources until new computers arrived.",
+   "PhD F believed it was important not to saturate computational resources.",
+   "PhD F told the team how to properly queue tasks."
+  ],
+  "Bro004#s4": [
+   "The team was concerned about the availability of computational resources.",
+   "Two 550 megahertz processors were received.",
+   "The received processors were made by IBM.",
+   "The team had originally expected eight 800 megahertz processors."
+  ],
+  "education_4#s5": [
+   "Sharon Davies recommended the team-around-the-family approach.",
+   "The team-around-the-family approach ensures what learners need to return to school.",
+   "The team-around-the-family approach ensures what the school can provide.",
+   "Sharon Davies emphasized the importance of a whole package of support.",
+   "The whole package of support surrounds learners and their families."
+  ],
+  "education_9#s0": [
+   "The four purposes would be set out in the legislation.",
+   "Learning and experience would be set out in the legislation.",
+   "Literacy would be legislated for as a cross-curricular aspect.",
+   "Numeracy would be legislated for as a cross-curricular aspect.",
+   "Digital competency would be legislated for as a cross-curricular aspect.",
+   "A statutory provision for the 'what matters' statements would be included in the legislation."
+  ],
+  "education_4#s0": [
+   "The committee admitted funding issues increased pressure on schools.",
+   "The new Act required schools to spend more.",
+   "The government had not noticed staff in the PRU who required training.",
+   "The committee was communicating with Estyn and the Welsh Government.",
+   "The communication aimed for broader measures to provide opportunities for schools and local authorities."
+  ],
+  "education_9#s3": [
+   "The Welsh Government has always been a big supporter of WISERD (Wales Institute of Social and Economic Research, Data and Methods).",
+   "More research into Welsh education is always needed.",
+   "All aspects of Welsh education concerns should be taken into consideration when planning the new curriculum."
+  ],
+  "IS1003a#s3": [
+   "The project manager will manage the whole group.",
+   "The industrial designer will consider the product's functions.",
+   "The user interface designer will concentrate on user requirements and the user-remote control relationship.",
+   "Marketing will provide trends to the interface designer and the industrial designer."
+  ],
+  "ES2004c#s2": [
+   "The TA11835 chip is used in most remote controls to send out standard signals based on input.",
+   "Most current remotes use a silicone printed circuit board (PCB).",
+   "The silicone printed circuit board connects circuits.",
+   "The silicone printed circuit board sends messages to the chip.",
+   "The size of the silicone printed circuit board can be custom made."
+  ],
+  "education_9#s6": [
+   "Kirsty Williams AM stated the money was the largest investment in professional learning since devolution.",
+   "The money was made available to every school.",
+   "The money empowered head teachers to consider the professional needs of their school and its practitioners.",
+   "The money was aimed at a national level.",
+   "Schools would be assessed individually to start with."
+  ],
+  "Bed003#s2": [
+   "A demonstration of a toy version of the belief-net for the intentionality task occurred.",
+   "The demonstration covered the structure of the belief-net.",
+   "The demonstration covered the function of the belief-net.",
+   "The belief-net has feature nodes.",
+   "Feature nodes include prosody.",
+   "Feature nodes include discourse.",
+   "Feature nodes include verb choice.",
+   "Feature nodes include \"landmark-iness\" of a building, time of day, and whether the admission fee was discussed."
+  ],
+  "education_13#s10": [
+   "Barry Hughes stated his organization did not have targets.",
+   "Barry Hughes stated there were no targets for the police anymore.",
+   "Barry Hughes stated there were exceptions for some individuals regarding police targets."
+  ],
+  "IS1003b#s3": [
+   "The group agreed to design an infrared-based controller.",
+   "An infrared-based controller was cheaper than a laser-based controller.",
+   "The industrial designer preferred a wireless remote control.",
+   "Marketing and the project manager doubted the wireless remote control suggestion due to cost and user requirements.",
+   "Marketing advised having fewer buttons.",
+   "Only ten percent of existing buttons were actually in use."
+  ],
+  "IS1003b#s6": [
+   "Marketing found that 75% of users considered most remote controls ugly.",
+   "The group decided to make the product look fancy.",
+   "The goal of making the product look fancy was to encourage higher payments.",
+   "Determining how to make the remote control look fancy was a significant problem.",
+   "The problem of making the remote control look fancy was due to differing opinions on \"fancy.\"",
+   "The project manager believed the product should be recognizable.",
+   "The project manager believed the product should be attractive."
+  ],
+  "ES2004d#s0": [
+   "Marketing summarized user requirements based on market reports.",
+   "Users expected a fancy look, technological innovation, and minimization of repetitive strain injury for the new remote control.",
+   "The team conducted a preliminary rating using a seven-point scale.",
+   "The remote control's fashion style and location function received the highest ratings.",
+   "The team was not satisfied with the remote control's minimization of repetitive strain injury.",
+   "The team agreed to make further modifications to the current prototype of the remote control."
+  ],
+  "Bro027#s4": [
+   "The professor wanted to know how much latency the VAD was adding to the model.",
+   "The professor thought the process could work in parallel.",
+   "The professor informed the team that the maximum latency was unknown."
+  ],
+  "IS1003d#s7": [
+   "The solar cell played a crucial role in making the controller technologically innovative.",
+   "The solar cell would be interesting for the marketing team.",
+   "The marketing team could make many advertisements to sell the product with the solar cell."
+  ],
+  "education_13#s0": [
+   "Barry Hughes stated children had fewer rights than adults.",
+   "Barry Hughes stated the law should be enforced to defend physical assault.",
+   "Social behavior to defend physical assault was not available.",
+   "The law should change to reflect current social behavior.",
+   "The discussion turned to the legal framework.",
+   "The discussion turned to the prosecution of the legal framework."
+  ],
+  "education_4#s9": [
+   "PRU was supposed to collaborate with schools.",
+   "The collaboration aimed to arrange special curriculums.",
+   "Special curriculums were to meet students' special needs.",
+   "Arranging special curriculums was related to finance.",
+   "Arranging special curriculums was related to the recruitment of professional staff.",
+   "Training for special education ought to be included in the professional training system."
+  ],
+  "education_13#s2": [
+   "The first stage of the test was to check for sufficient evidence submitted by the police.",
+   "The evidence needed to provide a realistic prospect of conviction.",
+   "The second stage was considered only if the first stage was satisfied.",
+   "The second stage concerned the public interest."
+  ],
+  "Bro019#s2": [
+   "The professor recalled a workshop at Hopkins or Rutgers.",
+   "At the workshop, twenty-five participants ran tasks on twenty-five machines.",
+   "The professor stated it would have been better if participants ran tasks on their own machines.",
+   "The professor was adding to PhD F's remarks.",
+   "PhD F's remarks concerned students in the team doing a similar thing."
+  ],
+  "covid_9#g0": [
+   "The meeting began with the tabling of documents.",
+   "Various members of the house presented petitions.",
+   "Petitions included requests for government assistance for groups like environment-protecting groups.",
+   "Members made statements about the successes and failures of their constituents.",
+   "Members questioned ministers on issues such as spending scrutiny.",
+   "Members questioned ministers on providing assistance to groups affected by COVID-19."
+  ],
+  "ES2004a#s4": [
+   "The Project Manager proposed pricing each remote control at 25 Euros.",
+   "The production cost per remote control is 12.5 Euros.",
+   "The team's profit aim for the first year is 50 million Euros.",
+   "The remote control's market range would be international.",
+   "The remote control's market range would be over all age groups."
+  ],
+  "Bro027#s0": [
+   "Adding the neural net doubled the number of deletions.",
+   "The model did not improve significantly.",
+   "The model became better at some tasks.",
+   "The results were a mixed basket.",
+   "Further experimentation was decided to be necessary."
+  ],
+  "TS3004d#g0": [
+   "The meeting was about the prototype presentation of a remote control.",
+   "The group discussed specific design elements of the remote control prototype.",
+   "The group evaluated the remote control's look, ease of use, and technological innovation.",
+   "The group discussed the remote control's production price (12.3 Euros) and target price (20 Euros).",
+   "The group posed a challenge to draw design features using a magic pen and board."
+  ],
+  "TS3004c#s3": [
+   "The remote control will include normal batteries.",
+   "The remote control will include a scroll wheel with rubber buttons and back-lights.",
+   "The home station will beep.",
+   "The remote control will have a round shape.",
+   "The remote control will include speech recognition with an advanced chip.",
+   "The remote control will not include an LCD.",
+   "An LCD would require the most expensive chip."
+  ],
+  "ES2004a#g0": [
+   "The Project Manager introduced a new remote control project.",
+   "The Project Manager proposed a price of 25 Euros per remote control, with a production cost of 12.5 Euros.",
+   "The target market for the remote control is international and all age groups.",
+   "The team discussed the remote control design, aiming for a user-friendly, \"one-for-all\" style.",
+   "The team agreed on a remote control design featuring basic buttons and a self-intuitive screen menu.",
+   "Silver lightweight plastic was temporarily chosen as the remote control's material."
+  ],
+  "TS3011b#s5": [
+   "The Industrial Designer proposed incorporating a solar panel.",
+   "The Industrial Designer proposed incorporating rechargeable batteries.",
+   "The Project Manager agreed more with Marketing's proposal.",
+   "Marketing's proposal was to include a cradle."
+  ],
+  "IS1003c#s2": [
+   "The project manager believed speech recognition would not work if multiple people tried to change the channel simultaneously.",
+   "The project manager believed adding the two technologies would increase costs.",
+   "The project manager raised concerns about language adaptation for the product.",
+   "There were unresolved problems with the microphone and camera required for the two technologies."
+  ],
+  "IS1003b#s0": [
+   "The new remote control should be powerful.",
+   "The new remote control should be easy to use.",
+   "The new remote control should be fashionable.",
+   "The new remote control should be recognizable.",
+   "The new remote control should be only for television.",
+   "The remote control should use the Internet.",
+   "The remote control should not use teletext."
+  ],
+  "ES2004d#s1": [
+   "Marketing initially doubted the Industrial Designer was limited in material use for the prototype.",
+   "Marketing initially believed material limitations would harm the prototype's fashion style.",
+   "Marketing was convinced by the Industrial Designer.",
+   "Changeable faces would allow users to customize their remote controls.",
+   "The rubber case would provide a spongy feel.",
+   "Marketing rated one point for the Industrial Designer's style design."
+  ],
+  "ES2004b#g0": [
+   "The team adjusted the remote control design to meet new project requirements.",
+   "The Project Manager reviewed the last meeting.",
+   "The Industrial Designer wanted to minimize battery size.",
+   "The team decided on a rechargeable battery.",
+   "User Interface wanted to simplify the remote control style by cutting down unnecessary functions.",
+   "The team agreed on a trendy and user-friendly flip-top design based on market research presented by Marketing.",
+   "An alarm would be incorporated into the remote control for detection if it is lost."
+  ],
+  "ES2011a#s4": [
+   "The Project Manager suggested a clip feature on the remote control.",
+   "The purpose of the clip feature is for people to clip the remote control to their device.",
+   "User Interface reiterated that the remote control should be robust.",
+   "User Interface reiterated that the remote control should be water resistant.",
+   "Marketing mentioned the remote control should have a good tactile feel.",
+   "Marketing mentioned the remote control should not make hands sweat a lot."
+  ],
+  "covid_9#s1": [
+   "The liberal Government was accused of not allowing adequate scrutiny of its spending.",
+   "The Prime Minister was accused of locking down Parliament to avoid accountability.",
+   "The Prime Minister was accused of refusing to hold a first ministers meeting.",
+   "The Prime Minister was accused of refusing to negotiate to pass a bill."
+  ],
+  "ES2011c#s2": [
+   "User Interface initially assumed a screen would be used.",
+   "User Interface believed a screen was necessary for visualizing items like songs.",
+   "Adding a screen increased costs.",
+   "A television could be used as the screen.",
+   "The final decision was that a dedicated screen was not necessary."
+  ],
+  "education_17#s7": [
+   "Nick Brazil used his own institution as an example.",
+   "Nick Brazil's institution had a long track record of getting learners into top universities.",
+   "50% of Russell Group universities did not value the Welsh Baccalaureate.",
+   "Some universities offered an option that included the Welsh Baccalaureate.",
+   "Universities offering the Welsh Baccalaureate option required it in addition to three A2 level grades."
+  ],
+  "education_17#s6": [
+   "Most universities did not understand the value of the Welsh Baccalaureate.",
+   "This view was based on experiences with learners attending Russell Group universities.",
+   "Understanding of the Welsh Baccalaureate depended on admission tutors.",
+   "Understanding of the Welsh Baccalaureate depended on academic areas.",
+   "Some academic areas valued the Welsh Baccalaureate more than others."
+  ],
+  "education_4#s3": [
+   "Networking within the PRU had improved.",
+   "The PRU held national meetings on a regular basis.",
+   "Regular national meetings could lead to better sharing of practice.",
+   "The PRU was building a brand new provision in Swansea for transition arrangements.",
+   "The PRU would support students back into school via a part-time timetable.",
+   "Student support would not stop immediately upon their return to school.",
+   "The reduction of student support would be managed."
+  ],
+  "education_9#s7": [
+   "The agreed money was for a two-year period.",
+   "Cooperation with the Minister for Finance and the First Minister was planned.",
+   "This cooperation aimed to secure future allocations for professional learning.",
+   "The goal was to campaign for more money.",
+   "This additional money would be allocated beyond the initial two years."
+  ],
+  "education_17#s2": [
+   "The voice of employers should be a key part of reviewing the qualification.",
+   "Employers themselves should undertake the qualification.",
+   "Employers, schools, and education facilities should be joined together more in the future."
+  ],
+  "ES2004c#s4": [
+   "Titanium was deemed too expensive for the case material.",
+   "Titanium would be easily dented as a case material.",
+   "Titanium could only form a standard box shape for the case.",
+   "Plastic could be made into different curved shapes for the case.",
+   "Marketing suggested a basic plastic mould with a rubber cover for the device.",
+   "The plastic mould with a rubber cover would give a spongy feel.",
+   "The plastic mould with a rubber cover would be a cheap way to change the device's look.",
+   "The Industrial Designer, User Interface team, and Project Manager supported the plastic mould with a rubber cover idea."
+  ],
+  "ES2004a#s5": [
+   "Project Manager hoped to make the market range international.",
+   "Project Manager hoped the market range would cover all age groups.",
+   "Project Manager hoped the market range would not focus solely on the business market.",
+   "Project Manager highlighted that the team should not worry about language differences.",
+   "Project Manager highlighted that a big target group would be achievable."
+  ],
+  "covid_4#s11": [
+   "The oil and gas industry was under severe strain.",
+   "Anti-oil and gas lobby groups pressured the federal government to shut down oil sands.",
+   "The federal Liberal government introduced Bill C-69, preventing major oil and gas projects in Canada.",
+   "The federal Liberal government introduced Bill C-48, an oil shipping ban for the northern coast of British Columbia.",
+   "Bills C-69 and C-48 pushed over $200 billion of investment out of Canada.",
+   "The bills caused the Alberta economy to retract to recession levels.",
+   "An international oil price war compounded Alberta's economic problems.",
+   "The COVID-19 pandemic caused a huge drop in demand for oil."
+  ],
+  "ES2004d#s5": [
+   "Replacing kinetic batteries with standard batteries would necessitate removing voice recognition.",
+   "The Industrial Designer stated this implication.",
+   "The Project Manager made a compromise regarding voice recognition.",
+   "The compromise was to provide voice recognition in an upgraded version.",
+   "The upgraded version with voice recognition would be for the business class.",
+   "The business class expects high office specifications."
+  ],
+  "ES2004b#s2": [
+   "Market research indicated the remote control design should be more stylish.",
+   "Market research indicated the remote control design should be less complicated.",
+   "The Project Manager suggested the ideal remote control model would be for TV only.",
+   "The Project Manager suggested the ideal remote control model would incorporate a corporate logo.",
+   "The Industrial Designer recommended a touch screen panel for the remote control.",
+   "Marketing suggested adjusting the remote control size for international users.",
+   "The team decided against speech recognition for the remote control due to cost.",
+   "An alarm feature would be incorporated into the remote control for loss detection."
+  ],
+  "IS1003c#s0": [
+   "The user interface designer introduced three UI concepts.",
+   "The three UI concepts were Google controller, fancy controller, and intelligent controller.",
+   "The Google controller and fancy controller concepts were approved by the project manager.",
+   "The intelligent controller concept was seriously questioned.",
+   "The Google controller concept aimed for a simple but powerful product.",
+   "The fancy controller concept aimed for an attractive and recognizable product.",
+   "The intelligent controller concept aimed for a product with speech and gesture recognition technology.",
+   "The group decided to combine the Google controller and fancy controller with simple vocal commands."
+  ],
+  "TS3004d#s3": [
+   "The remote price would be twenty Euros.",
+   "The production cost would be twelve point three Euros.",
+   "The group considered the use of the board and pen to draw on the remote prototype stupid.",
+   "The group considered the use of the board and pen to draw on the remote prototype not handy enough."
+  ],
+  "IS1003d#s0": [
+   "The initial proposed basic colors were red and yellow.",
+   "The initial proposed basic shapes were circle and triangle.",
+   "The initial design was called a mushroom design.",
+   "The prototype featured a fuzzy look.",
+   "The prototype featured spherical channel selection.",
+   "The prototype featured a stable triangle base.",
+   "Marketing considered the mushroom design not trendy.",
+   "The group decided to change the design to a pineapple."
+  ],
+  "education_17#s0": [
+   "Most employers did not clearly understand the meaning or content of Welsh bac.",
+   "The lack of employer understanding of Welsh bac was a significant problem for employers, parents, and young people.",
+   "Some small, engaged employers did understand Welsh bac.",
+   "The vast majority of employers focused on running their business and lacked a clear understanding of Welsh bac."
+  ],
+  "Bro019#s4": [
+   "Jose Carlos Segura developed a VTS technique.",
+   "Jose Carlos Segura is from Grenada.",
+   "The VTS technique performs voice-unvoice.",
+   "The professor did not know Jose Carlos Segura.",
+   "The inspiration for the VTS technique came from CMU."
+  ],
+  "TS3011b#g0": [
+   "The meeting is the second meeting of the design group.",
+   "The Project Manager introduced new project requirements.",
+   "Management required the remote control to be only for television.",
+   "Management aimed the remote control at customers under 40.",
+   "User Interface focused on user-friendliness for the design.",
+   "The Industrial Designer proposed substituting voice recognition for the ten digits.",
+   "The Industrial Designer suggested using infrared for the remote control.",
+   "The team decided to include a cradle for the remote control for recharging."
+  ],
+  "Bed003#s3": [
+   "Middle layer nodes are identified as hidden variables of user/device interaction.",
+   "Examples of hidden variables include whether the user is on tour.",
+   "Examples of hidden variables include whether the user is running an errand.",
+   "Examples of hidden variables include whether the user is in a hurry.",
+   "The hidden variables help infer user intent regarding a building.",
+   "User intent can include wanting to see a building.",
+   "User intent can include wanting to enter a building.",
+   "User intent can include wanting to simply approach a building."
+  ],
+  "TS3004d#s0": [
+   "Marketing set the evaluation criteria.",
+   "The group assigned two points for fancy look and feel.",
+   "The group assigned three points for ease of use and learnability.",
+   "The group assigned two points for technological innovation.",
+   "The group assigned two points for target market trend.",
+   "The target market trend indicated products with fruit and vegetables in different colors might be popular.",
+   "The group gave high marks for room for creativity and leadership."
+  ],
+  "education_17#s5": [
+   "Dafydd Evans noted that multiple priorities were a problem.",
+   "Dafydd Evans observed that students needing to resit GCSEs was a priority.",
+   "Dafydd Evans stated that fewer students were undertaking Level 1 and 2 of the baccalaureate due to GCSE resits.",
+   "Nick Brazil stated that developing employment was a key part of the Welsh baccalaureate.",
+   "Nick Brazil stated that developing employment was not the only purpose of the Welsh baccalaureate."
+  ],
+  "education_17#s10": [
+   "Dafydd Evans believed that for the specialist teacher training qualification to be successful, it needed to be contextualised.",
+   "Contextualising the qualification for vocational lecturers required heavy investment in their training.",
+   "The training for vocational lecturers needed to teach them how to deliver the Welsh Baccalaureate.",
+   "The training for vocational lecturers needed to teach them how to achieve positive outcomes from the Welsh Baccalaureate.",
+   "This training process for vocational lecturers had been an intensive staff development process."
+  ],
+  "ES2011a#s1": [
+   "User Interface suggested a call button on the television.",
+   "Project Manager suggested designing a magnet or portable phone-based couch for the remote control.",
+   "Project Manager's suggestion aimed to prevent people from needing to walk over the TV to find the remote."
+  ]
+ }
+}

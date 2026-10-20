@@ -19,7 +19,7 @@ The typed hybrid-state transfer works end to end and defines a measurable qualit
 
 The five-benchmark mean covers QuALITY, ContractNLI, LongHealth, LongBench v2, and BAMBOO PaperQA. It is a transparent descriptive mean, not the pre-registered paired aggregate. M1024 recovers 12.0 points over M0 and retains a measured 1.53x TTFT speedup, but remains 14.8 points below native 9B and 18.3 points below native 27B. The strongest practical accuracy arm observed so far is replay 2,048; it reaches 0.720 QuALITY, 0.706 ContractNLI, 0.560 LongHealth, 0.454 LongBench, and 0.810 BAMBOO, but its measured TTFT speedup is only 1.27x.
 
-The preliminary recommendation is therefore to continue with the attention-only stage-2 artifact and receiver replay, not to deploy pure M0. The next technical priority is better recurrent-state transfer so that less native replay is required. Code generation remains a major failure mode: BigCodeBench is 0.004 for stage 1 and 0.212 for attention stage 2, versus 0.494 for native 9B and 0.614 for native 27B. Full MATH-500 demonstrates that receiver-policy training can matter substantially: stage 2 rises from stage 1's 0.484 to 0.820, but remains below native 9B at 0.890 and native 27B at 0.936.
+The preliminary recommendation is therefore to continue with the attention-only stage-2 artifact and receiver replay, not to deploy pure M0. The next technical priority is better recurrent-state transfer so that less native replay is required. Code generation and summarization remain major failure modes: BigCodeBench is 0.004 for stage 1 and 0.212 for attention stage 2, versus 0.494 for native 9B and 0.614 for native 27B; QMSum key-fact recall is 0.181 and 0.184, versus 0.456 and 0.475 for the native models. Full MATH-500 demonstrates that receiver-policy training can nevertheless matter substantially on selected tasks: stage 2 rises from stage 1's 0.484 to 0.820, but remains below native 9B at 0.890 and native 27B at 0.936.
 
 ## Stage-1 diagnostics
 
@@ -228,7 +228,7 @@ Freed H100s were immediately recycled into paired 50-item MATH-500 M0 generation
 The first generation and expanded reasoning results are now available:
 
 - **MATH-500, 50 items, M0:** stage 1 scores 0.360 and attention stage 2 scores 0.560 under the canonical `math_verify` scorer, versus 0.600 for both native 9B and native 27B. The receiver-policy refinement therefore recovers 20 points over the stage-1 mapper and closes 83% of the mapped-to-native accuracy deficit on this generation screen.
-- **QMSum, 100 items:** all four arms have finished generation without missing rows after switching mapped arms to batch 1. Native 9B, native 27B, stage 1 replay-2,048, and stage 2 replay-2,048 are awaiting frozen-key-fact judging.
+- **QMSum, 100 items, replay 2,048 for mapped arms:** canonical frozen-key-fact recall is 0.456 for native 9B, 0.181 for stage 1, 0.184 for attention stage 2, and 0.475 for native 27B. ROUGE-L is 0.197, 0.158, 0.163, and 0.196 respectively. Stage 2 barely improves over stage 1 and remains 27.2 points below native 9B, so the current transfer does not preserve summarization quality even with receiver replay.
 - **BAMBOO reasoning, 30 items, replay 2,048:** native 9B scores 0.633, stage 1 scores 0.533, attention stage 2 scores 0.600, and native 27B scores 0.533. Stage 2 gains 6.7 points over stage 1, comes within 3.3 points of native 9B, and exceeds the native-27B point estimate on this small fixed subset.
 
 The batch-1 LongBench comparison is complete on 30 fixed items: native 9B scores 0.267, stage 1 and attention stage 2 each score 0.400 with 2,048-token replay, and native 27B scores 0.667. Transfer recovers 30% of the native-9B-to-native-27B accuracy gap on this subset. All four MATH arms are complete and canonically scored.
@@ -275,7 +275,7 @@ All eight GPU generation arms are live and error-free. DevEval currently has 231
 
 After the fourth reasoning wave freed Deepseek, four H100s were assigned to the complete 500-item MATH screen for native 9B, stage 1, attention stage 2, and native 27B. The other four H100s run items 250 through 499 of the same verified BigCodeBench split, one per arm, to accelerate the slower code screen. These tail shards use the exact result keys and frozen order of the primary Nipun jobs so the disjoint rows can be merged without changing the benchmark definition. All eight processes passed dataset loading and entered real model loading or generation.
 
-QMSum generation is complete for all four arms, but frozen key-fact judging remains externally blocked because the campaign hosts do not have an OpenRouter judge credential. The raw 100-row outputs are archived so judging can run without regenerating model responses once a credential is supplied.
+QMSum judging is complete for all four arms. The scorer froze 2 to 8 key facts for each of the 274 evaluation items using pinned Gemini 2.5 Flash settings, then judged each arm's same 100 generated items with zero missing judgments. Complete generations, score rows, frozen facts, logs, and SHA-256 manifest are archived under `raw/generation/qmsum-100/`.
 
 ## 06:23 PDT generation checkpoint
 
@@ -333,7 +333,7 @@ Attention stage 2 gains 33.6 points over stage 1, closing 82.8% of the stage-1-t
 
 The stage-2 union contains exactly 500 unique IDs and 500 canonical score rows. It was assembled using deterministic primary-first precedence, adding range-shard rows only for IDs absent from the primary output. Forty-five independently sampled overlap IDs had different text and were excluded rather than double-counted or silently substituted. This sampling-overlap limitation is recorded in the archive README. The complete first-pass evidence and SHA-256 manifest are under `raw/generation/math500-full-first-pass/`.
 
-Stage 1 reached 500/500 unique first-pass IDs at 10:19 PDT and scored 242/500. Its 54 budget-limited rows were immediately assigned to the freed Deepseek H100 for canonical retries. The native-9B, attention-stage-2, and native-27B retry jobs also remain active on Hannah and Nipun. QMSum generation is complete for all arms but scoring remains blocked solely by the unavailable OpenRouter judge credential. Lily's two GPUs remain excluded because CUDA error 802 persisted after reset, fabric-manager repair, and reboot.
+Stage 1 reached 500/500 unique first-pass IDs at 10:19 PDT and scored 242/500. Its 54 budget-limited rows were immediately assigned to the freed Deepseek H100 for canonical retries. The native-9B, attention-stage-2, and native-27B retry jobs also remain active on Hannah and Nipun. QMSum generation and frozen-key-fact judging are complete for all four arms with zero missing judgments. Lily's two GPUs remain excluded because CUDA error 802 persisted after reset, fabric-manager repair, and reboot.
 
 ## Evidence
 
