@@ -118,6 +118,8 @@ Sixteen H100 80GB GPUs are now assigned to independent, resumable evaluations:
 
 Every job uses the pinned Qwen revisions, receiver tokenizer, a single generic artifact, isolated resumable caches, and up to the benchmark's full canonical example count. The committed launch scripts make the allocation reproducible.
 
+The first full long-context result has already completed: BAMBOO PaperQA 16k scored 0.8095 for the promoted mapped arm over all 84 available questions, versus 0.8571 for native 9B and 0.8810 for native 27B. This retains 88.7% of the receiver's native-over-chance margin.
+
 ## Evidence
 
 Raw deterministic diagnostics: `raw/stage1-six-map-diagnostics.json`.
