@@ -1,0 +1,9 @@
+fd69344a7c5ed53ba24326d772cd9c7f17e65160a068a8bb0ca9fe385e8412a3  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-stage2/bcb-stage2-retry.log
+5bd62b13cfa4013cba4343d3b26780dabc30801fce03c49b12ad47ad07dab326  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-stage2/bcb-stage2-score-first.log
+f2d474f059e1938fc1c38282ba938266734304ad7c78b0e7f12c38cf25f7b66a  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-stage2/bcb-stage2-score-retry.log
+5802c601b11802d7f4faca61543276d4c8f7f0cb415f67ac36a3e273032c5633  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-stage2/original-primary.log
+c1156be33a311e099efbeb15dec88fdf4f7edd8b05e3f38ee49139c9a871c145  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-stage2/original-tail.log
+b443e1a007d0dd8f4d22db9a416e3bdaa05c94f36163a57a03518fa6fbeca028  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-stage2/results/bcb/qwen35-9B-to-qwen38-27B/_scores/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-dbe49fde2d.scores.jsonl
+e97101676670c0729bf28819e0dd7d4be1cdcbd4b21930f5062e0da2ec043eb9  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-stage2/results/bcb/qwen35-9B-to-qwen38-27B/_scores/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-ffac8882f6.scores.jsonl
+6ba815a4530cda5012d114f5e238bfd63a20c0d74eb01e1a5314933fbf8cb3e3  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-stage2/results/bcb/qwen35-9B-to-qwen38-27B/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-dbe49fde2d.jsonl
+e5ebc3754100f450b7ca6be1c56c525a178d80700836535a28bf02d902f715a5  results/qwen35-to-qwen38-overnight-20261020/raw/generation/bcb-stage2/results/bcb/qwen35-9B-to-qwen38-27B/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-ffac8882f6.jsonl

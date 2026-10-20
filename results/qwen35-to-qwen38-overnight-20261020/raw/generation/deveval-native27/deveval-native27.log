@@ -1,0 +1,146 @@
+[reason] deveval B: slots 1 (batch 1), 500 to run -> /home/ubuntu/qwen35_campaign/reason-code-20261020/deveval-native27/deveval/native/qwen38-27B/full-540464fbcd.jsonl
+Loading weights:   0%|          | 0/851 [00:00<?, ?it/s]Loading weights:   0%|          | 1/851 [00:00<03:50,  3.68it/s]Loading weights:   0%|          | 2/851 [00:00<04:29,  3.15it/s]Loading weights:   2%|▏         | 15/851 [00:00<00:28, 29.37it/s]Loading weights:   3%|▎         | 29/851 [00:00<00:15, 53.78it/s]Loading weights:   5%|▌         | 43/851 [00:00<00:11, 73.40it/s]Loading weights:   6%|▋         | 54/851 [00:01<00:09, 82.58it/s]Loading weights:   8%|▊         | 68/851 [00:01<00:08, 95.80it/s]Loading weights:   9%|▉         | 80/851 [00:01<00:07, 100.50it/s]Loading weights:  11%|█▏        | 96/851 [00:01<00:06, 114.41it/s]Loading weights:  13%|█▎        | 109/851 [00:01<00:06, 118.01it/s]Loading weights:  14%|█▍        | 122/851 [00:01<00:06, 118.64it/s]Loading weights:  16%|█▌        | 135/851 [00:01<00:06, 118.73it/s]Loading weights:  18%|█▊        | 149/851 [00:01<00:05, 122.11it/s]Loading weights:  19%|█▉        | 162/851 [00:01<00:05, 122.23it/s]Loading weights:  21%|██        | 175/851 [00:02<00:05, 120.90it/s]Loading weights:  22%|██▏       | 188/851 [00:02<00:05, 120.05it/s]Loading weights:  24%|██▎       | 202/851 [00:02<00:05, 121.98it/s]Loading weights:  25%|██▌       | 215/851 [00:02<00:05, 121.09it/s]Loading weights:  27%|██▋       | 228/851 [00:02<00:05, 120.37it/s]Loading weights:  28%|██▊       | 241/851 [00:02<00:05, 119.48it/s]Loading weights:  30%|██▉       | 255/851 [00:02<00:04, 121.50it/s]Loading weights:  31%|███▏      | 268/851 [00:02<00:04, 121.88it/s]Loading weights:  33%|███▎      | 281/851 [00:02<00:04, 120.18it/s]Loading weights:  35%|███▍      | 294/851 [00:02<00:04, 119.44it/s]Loading weights:  36%|███▌      | 307/851 [00:03<00:04, 119.80it/s]Loading weights:  37%|███▋      | 319/851 [00:03<00:04, 119.23it/s]Loading weights:  39%|███▉      | 333/851 [00:03<00:04, 122.26it/s]Loading weights:  41%|████      | 347/851 [00:03<00:04, 124.38it/s]Loading weights:  42%|████▏     | 361/851 [00:03<00:03, 126.19it/s]Loading weights:  44%|████▍     | 374/851 [00:03<00:03, 126.10it/s]Loading weights:  45%|████▌     | 387/851 [00:03<00:03, 124.44it/s]Loading weights:  47%|████▋     | 400/851 [00:03<00:03, 123.34it/s]Loading weights:  49%|████▊     | 413/851 [00:03<00:03, 122.56it/s]Loading weights:  50%|█████     | 426/851 [00:04<00:03, 123.23it/s]Loading weights:  52%|█████▏    | 439/851 [00:04<00:03, 122.87it/s]Loading weights:  53%|█████▎    | 453/851 [00:04<00:03, 125.47it/s]Loading weights:  55%|█████▍    | 467/851 [00:04<00:03, 127.08it/s]Loading weights:  56%|█████▋    | 480/851 [00:04<00:02, 127.12it/s]Loading weights:  58%|█████▊    | 493/851 [00:04<00:02, 125.00it/s]Loading weights:  59%|█████▉    | 506/851 [00:04<00:02, 123.93it/s]Loading weights:  61%|██████    | 520/851 [00:04<00:02, 126.02it/s]Loading weights:  63%|██████▎   | 533/851 [00:04<00:02, 125.74it/s]Loading weights:  64%|██████▍   | 546/851 [00:05<00:02, 123.58it/s]Loading weights:  66%|██████▌   | 559/851 [00:05<00:02, 122.45it/s]Loading weights:  67%|██████▋   | 573/851 [00:05<00:02, 125.00it/s]Loading weights:  69%|██████▉   | 586/851 [00:05<00:02, 124.94it/s]Loading weights:  70%|███████   | 599/851 [00:05<00:02, 122.41it/s]Loading weights:  72%|███████▏  | 612/851 [00:05<00:01, 121.55it/s]Loading weights:  73%|███████▎  | 625/851 [00:05<00:01, 121.70it/s]Loading weights:  75%|███████▍  | 638/851 [00:05<00:01, 122.80it/s]Loading weights:  76%|███████▋  | 651/851 [00:05<00:01, 122.29it/s]Loading weights:  78%|███████▊  | 665/851 [00:05<00:01, 125.01it/s]Loading weights:  80%|███████▉  | 679/851 [00:06<00:01, 126.38it/s]Loading weights:  81%|████████▏ | 692/851 [00:06<00:01, 126.17it/s]Loading weights:  83%|████████▎ | 705/851 [00:06<00:01, 124.36it/s]Loading weights:  84%|████████▍ | 718/851 [00:06<00:01, 123.04it/s]Loading weights:  86%|████████▌ | 731/851 [00:06<00:00, 122.15it/s]Loading weights:  87%|████████▋ | 744/851 [00:06<00:00, 122.92it/s]Loading weights:  89%|████████▉ | 757/851 [00:06<00:00, 121.93it/s]Loading weights:  91%|█████████ | 771/851 [00:06<00:00, 124.42it/s]Loading weights:  92%|█████████▏| 785/851 [00:06<00:00, 125.81it/s]Loading weights:  94%|█████████▍| 798/851 [00:07<00:00, 125.28it/s]Loading weights:  95%|█████████▌| 811/851 [00:07<00:00, 123.68it/s]Loading weights:  97%|█████████▋| 824/851 [00:07<00:00, 122.74it/s]Loading weights:  98%|█████████▊| 838/851 [00:07<00:00, 125.27it/s]Loading weights: 100%|██████████| 851/851 [00:07<00:00, 125.07it/s]Loading weights: 100%|██████████| 851/851 [00:07<00:00, 113.77it/s]
+[qwen35] deveval B step 1024: 1/1 rows live, 7 started, 60.9 ms/step, width 342
+[qwen35] deveval B step 2048: 1/1 rows live, 10 started, 60.8 ms/step, width 1353
+[qwen35] deveval B step 3072: 1/1 rows live, 13 started, 60.9 ms/step, width 1762
+[qwen35] deveval B step 4096: 1/1 rows live, 17 started, 61.0 ms/step, width 733
+[qwen35] deveval B step 5120: 1/1 rows live, 21 started, 61.0 ms/step, width 1551
+[qwen35] deveval B step 6144: 1/1 rows live, 25 started, 61.0 ms/step, width 841
+[qwen35] deveval B step 7168: 1/1 rows live, 29 started, 61.0 ms/step, width 2900
+[qwen35] deveval B step 8192: 1/1 rows live, 33 started, 61.0 ms/step, width 2064
+[qwen35] deveval B step 9216: 1/1 rows live, 37 started, 61.0 ms/step, width 1120
+[qwen35] deveval B step 10240: 1/1 rows live, 39 started, 61.0 ms/step, width 1395
+[qwen35] deveval B step 11264: 1/1 rows live, 42 started, 61.1 ms/step, width 8902
+[qwen35] deveval B step 12288: 1/1 rows live, 44 started, 61.1 ms/step, width 987
+[qwen35] deveval B step 13312: 1/1 rows live, 46 started, 61.0 ms/step, width 983
+[qwen35] deveval B step 14336: 1/1 rows live, 50 started, 61.1 ms/step, width 1208
+[qwen35] deveval B step 15360: 1/1 rows live, 57 started, 61.1 ms/step, width 741
+[qwen35] deveval B step 16384: 1/1 rows live, 58 started, 61.1 ms/step, width 340
+[qwen35] deveval B step 17408: 1/1 rows live, 62 started, 61.1 ms/step, width 298
+[qwen35] deveval B step 18432: 1/1 rows live, 64 started, 61.1 ms/step, width 1228
+[qwen35] deveval B step 19456: 1/1 rows live, 67 started, 61.1 ms/step, width 1786
+[qwen35] deveval B step 20480: 1/1 rows live, 70 started, 61.1 ms/step, width 897
+[qwen35] deveval B step 21504: 1/1 rows live, 74 started, 61.1 ms/step, width 624
+[qwen35] deveval B step 22528: 1/1 rows live, 77 started, 61.1 ms/step, width 957
+[qwen35] deveval B step 23552: 1/1 rows live, 79 started, 61.1 ms/step, width 905
+[qwen35] deveval B step 24576: 1/1 rows live, 81 started, 61.1 ms/step, width 1645
+[qwen35] deveval B step 25600: 1/1 rows live, 85 started, 61.1 ms/step, width 1229
+[qwen35] deveval B step 26624: 1/1 rows live, 90 started, 61.1 ms/step, width 764
+[qwen35] deveval B step 27648: 1/1 rows live, 95 started, 61.1 ms/step, width 536
+[qwen35] deveval B step 28672: 1/1 rows live, 99 started, 61.1 ms/step, width 1972
+[qwen35] deveval B step 29696: 1/1 rows live, 105 started, 61.1 ms/step, width 2027
+[qwen35] deveval B step 30720: 1/1 rows live, 110 started, 61.1 ms/step, width 1042
+[qwen35] deveval B step 31744: 1/1 rows live, 111 started, 61.1 ms/step, width 874
+[qwen35] deveval B step 32768: 1/1 rows live, 114 started, 61.1 ms/step, width 455
+[qwen35] deveval B step 33792: 1/1 rows live, 119 started, 61.1 ms/step, width 790
+[qwen35] deveval B step 34816: 1/1 rows live, 124 started, 61.1 ms/step, width 250
+[qwen35] deveval B step 35840: 1/1 rows live, 126 started, 61.1 ms/step, width 1371
+[qwen35] deveval B step 36864: 1/1 rows live, 129 started, 61.1 ms/step, width 471
+[qwen35] deveval B step 37888: 1/1 rows live, 132 started, 61.1 ms/step, width 756
+[qwen35] deveval B step 38912: 1/1 rows live, 136 started, 61.1 ms/step, width 3189
+[qwen35] deveval B step 39936: 1/1 rows live, 139 started, 61.1 ms/step, width 6050
+[qwen35] deveval B step 40960: 1/1 rows live, 141 started, 61.1 ms/step, width 1331
+[qwen35] deveval B step 41984: 1/1 rows live, 143 started, 61.1 ms/step, width 4169
+[qwen35] deveval B step 43008: 1/1 rows live, 144 started, 61.1 ms/step, width 1932
+[qwen35] deveval B step 44032: 1/1 rows live, 147 started, 61.1 ms/step, width 582
+[qwen35] deveval B step 45056: 1/1 rows live, 150 started, 61.1 ms/step, width 1019
+[qwen35] deveval B step 46080: 1/1 rows live, 153 started, 61.1 ms/step, width 8066
+[qwen35] deveval B step 47104: 1/1 rows live, 158 started, 61.1 ms/step, width 9239
+[qwen35] deveval B step 48128: 1/1 rows live, 163 started, 61.1 ms/step, width 350
+[qwen35] deveval B step 49152: 1/1 rows live, 169 started, 61.1 ms/step, width 2799
+[qwen35] deveval B step 50176: 1/1 rows live, 172 started, 61.1 ms/step, width 1329
+[qwen35] deveval B step 51200: 1/1 rows live, 175 started, 61.1 ms/step, width 1100
+[qwen35] deveval B step 52224: 1/1 rows live, 177 started, 61.1 ms/step, width 4114
+[qwen35] deveval B step 53248: 1/1 rows live, 178 started, 61.1 ms/step, width 3325
+[qwen35] deveval B step 54272: 1/1 rows live, 180 started, 61.1 ms/step, width 2757
+[qwen35] deveval B step 55296: 1/1 rows live, 182 started, 61.1 ms/step, width 2662
+[qwen35] deveval B step 56320: 1/1 rows live, 185 started, 61.1 ms/step, width 2295
+[qwen35] deveval B step 57344: 1/1 rows live, 186 started, 61.1 ms/step, width 780
+[qwen35] deveval B step 58368: 1/1 rows live, 191 started, 61.1 ms/step, width 610
+[qwen35] deveval B step 59392: 1/1 rows live, 194 started, 61.1 ms/step, width 959
+[qwen35] deveval B step 60416: 1/1 rows live, 197 started, 61.1 ms/step, width 1859
+[qwen35] deveval B step 61440: 1/1 rows live, 200 started, 61.1 ms/step, width 1007
+[qwen35] deveval B step 62464: 1/1 rows live, 206 started, 61.1 ms/step, width 2562
+[qwen35] deveval B step 63488: 1/1 rows live, 212 started, 61.1 ms/step, width 1036
+[qwen35] deveval B step 64512: 1/1 rows live, 216 started, 61.1 ms/step, width 4323
+[qwen35] deveval B step 65536: 1/1 rows live, 220 started, 61.1 ms/step, width 563
+[qwen35] deveval B step 66560: 1/1 rows live, 224 started, 61.1 ms/step, width 2612
+[qwen35] deveval B step 67584: 1/1 rows live, 228 started, 61.1 ms/step, width 501
+[qwen35] deveval B step 68608: 1/1 rows live, 231 started, 61.1 ms/step, width 333
+[qwen35] deveval B step 69632: 1/1 rows live, 234 started, 61.1 ms/step, width 532
+[qwen35] deveval B step 70656: 1/1 rows live, 236 started, 61.1 ms/step, width 7335
+[qwen35] deveval B step 71680: 1/1 rows live, 241 started, 61.1 ms/step, width 2163
+[qwen35] deveval B step 72704: 1/1 rows live, 247 started, 61.1 ms/step, width 923
+[qwen35] deveval B step 73728: 1/1 rows live, 251 started, 61.1 ms/step, width 3951
+[qwen35] deveval B step 74752: 1/1 rows live, 254 started, 61.1 ms/step, width 3378
+[qwen35] deveval B step 75776: 1/1 rows live, 256 started, 61.1 ms/step, width 824
+[qwen35] deveval B step 76800: 1/1 rows live, 260 started, 61.1 ms/step, width 1844
+[qwen35] deveval B step 77824: 1/1 rows live, 264 started, 61.1 ms/step, width 1869
+[qwen35] deveval B step 78848: 1/1 rows live, 268 started, 61.1 ms/step, width 1639
+[qwen35] deveval B step 79872: 1/1 rows live, 271 started, 61.1 ms/step, width 3679
+[qwen35] deveval B step 80896: 1/1 rows live, 274 started, 61.1 ms/step, width 2334
+[qwen35] deveval B step 81920: 1/1 rows live, 277 started, 61.1 ms/step, width 1596
+[qwen35] deveval B step 82944: 1/1 rows live, 281 started, 61.1 ms/step, width 2257
+[qwen35] deveval B step 83968: 1/1 rows live, 285 started, 61.1 ms/step, width 4712
+[qwen35] deveval B step 84992: 1/1 rows live, 291 started, 61.1 ms/step, width 540
+[qwen35] deveval B step 86016: 1/1 rows live, 295 started, 61.1 ms/step, width 1360
+[qwen35] deveval B step 87040: 1/1 rows live, 297 started, 61.1 ms/step, width 437
+[qwen35] deveval B step 88064: 1/1 rows live, 303 started, 61.1 ms/step, width 789
+[qwen35] deveval B step 89088: 1/1 rows live, 308 started, 61.1 ms/step, width 593
+[qwen35] deveval B step 90112: 1/1 rows live, 312 started, 61.1 ms/step, width 17269
+[qwen35] deveval B step 91136: 1/1 rows live, 314 started, 61.1 ms/step, width 1231
+[qwen35] deveval B step 92160: 1/1 rows live, 316 started, 61.1 ms/step, width 897
+[qwen35] deveval B step 93184: 1/1 rows live, 319 started, 61.1 ms/step, width 794
+[qwen35] deveval B step 94208: 1/1 rows live, 324 started, 61.1 ms/step, width 2328
+[qwen35] deveval B step 95232: 1/1 rows live, 329 started, 61.1 ms/step, width 339
+[qwen35] deveval B step 96256: 1/1 rows live, 334 started, 61.1 ms/step, width 9953
+[qwen35] deveval B step 97280: 1/1 rows live, 338 started, 61.1 ms/step, width 2097
+[qwen35] deveval B step 98304: 1/1 rows live, 341 started, 61.1 ms/step, width 4352
+[qwen35] deveval B step 99328: 1/1 rows live, 344 started, 61.1 ms/step, width 5593
+[qwen35] deveval B step 100352: 1/1 rows live, 348 started, 61.1 ms/step, width 14465
+[qwen35] deveval B step 101376: 1/1 rows live, 353 started, 61.1 ms/step, width 158
+[qwen35] deveval B step 102400: 1/1 rows live, 357 started, 61.1 ms/step, width 879
+[qwen35] deveval B step 103424: 1/1 rows live, 360 started, 61.1 ms/step, width 1389
+[qwen35] deveval B step 104448: 1/1 rows live, 362 started, 61.1 ms/step, width 1500
+[qwen35] deveval B step 105472: 1/1 rows live, 367 started, 61.1 ms/step, width 382
+[qwen35] deveval B step 106496: 1/1 rows live, 368 started, 61.1 ms/step, width 2311
+[qwen35] deveval B step 107520: 1/1 rows live, 370 started, 61.1 ms/step, width 1106
+[qwen35] deveval B step 108544: 1/1 rows live, 375 started, 61.1 ms/step, width 646
+[qwen35] deveval B step 109568: 1/1 rows live, 379 started, 61.1 ms/step, width 3410
+[qwen35] deveval B step 110592: 1/1 rows live, 383 started, 61.1 ms/step, width 3064
+[qwen35] deveval B step 111616: 1/1 rows live, 385 started, 61.1 ms/step, width 890
+[qwen35] deveval B step 112640: 1/1 rows live, 388 started, 61.1 ms/step, width 985
+[qwen35] deveval B step 113664: 1/1 rows live, 391 started, 61.1 ms/step, width 755
+[qwen35] deveval B step 114688: 1/1 rows live, 395 started, 61.1 ms/step, width 596
+[qwen35] deveval B step 115712: 1/1 rows live, 400 started, 61.1 ms/step, width 979
+[qwen35] deveval B step 116736: 1/1 rows live, 402 started, 61.1 ms/step, width 2325
+[qwen35] deveval B step 117760: 1/1 rows live, 406 started, 61.1 ms/step, width 16891
+[qwen35] deveval B step 118784: 1/1 rows live, 412 started, 61.1 ms/step, width 2541
+[qwen35] deveval B step 119808: 1/1 rows live, 415 started, 61.1 ms/step, width 2827
+[qwen35] deveval B step 120832: 1/1 rows live, 417 started, 61.1 ms/step, width 967
+[qwen35] deveval B step 121856: 1/1 rows live, 421 started, 61.1 ms/step, width 585
+[qwen35] deveval B step 122880: 1/1 rows live, 425 started, 61.1 ms/step, width 13257
+[qwen35] deveval B step 123904: 1/1 rows live, 428 started, 61.1 ms/step, width 14482
+[qwen35] deveval B step 124928: 1/1 rows live, 431 started, 61.1 ms/step, width 549
+[qwen35] deveval B step 125952: 1/1 rows live, 433 started, 61.1 ms/step, width 1159
+[qwen35] deveval B step 126976: 1/1 rows live, 436 started, 61.1 ms/step, width 2172
+[qwen35] deveval B step 128000: 1/1 rows live, 439 started, 61.1 ms/step, width 493
+[qwen35] deveval B step 129024: 1/1 rows live, 445 started, 61.1 ms/step, width 3400
+[qwen35] deveval B step 130048: 1/1 rows live, 447 started, 61.1 ms/step, width 4139
+[qwen35] deveval B step 131072: 1/1 rows live, 452 started, 61.1 ms/step, width 2017
+[qwen35] deveval B step 132096: 1/1 rows live, 453 started, 61.1 ms/step, width 3377
+[qwen35] deveval B step 133120: 1/1 rows live, 457 started, 61.1 ms/step, width 4300
+[qwen35] deveval B step 134144: 1/1 rows live, 461 started, 61.1 ms/step, width 1274
+[qwen35] deveval B step 135168: 1/1 rows live, 464 started, 61.1 ms/step, width 1552
+[qwen35] deveval B step 136192: 1/1 rows live, 465 started, 61.1 ms/step, width 1905
+[qwen35] deveval B step 137216: 1/1 rows live, 470 started, 61.1 ms/step, width 267
+[qwen35] deveval B step 138240: 1/1 rows live, 474 started, 61.1 ms/step, width 2685
+[qwen35] deveval B step 139264: 1/1 rows live, 477 started, 61.1 ms/step, width 812
+[qwen35] deveval B step 140288: 1/1 rows live, 479 started, 61.1 ms/step, width 1610
+[qwen35] deveval B step 141312: 1/1 rows live, 482 started, 61.1 ms/step, width 6718
+[qwen35] deveval B step 142336: 1/1 rows live, 486 started, 61.1 ms/step, width 9445
+[qwen35] deveval B step 143360: 1/1 rows live, 493 started, 61.1 ms/step, width 900
+[qwen35] deveval B step 144384: 1/1 rows live, 500 started, 61.1 ms/step, width 3583
+[reason] deveval B: 500 items in 9020s (185s prefill), 144644 steps, 61.1 ms/step, rows live 1.00, 16 tok/s, cache 0, peak 61.8 GB
+[reason] deveval B: slots 1 (batch 1), 14 to run -> /home/ubuntu/qwen35_campaign/reason-code-20261020/deveval-native27/deveval/native/qwen38-27B/full-e10d042c23.jsonl
+[qwen35] deveval B step 1024: 1/1 rows live, 1 started, 61.1 ms/step, width 1742

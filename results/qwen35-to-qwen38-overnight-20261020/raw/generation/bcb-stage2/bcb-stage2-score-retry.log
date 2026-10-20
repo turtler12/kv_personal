@@ -1,0 +1,19 @@
+[bcb_worker] 3 done
+{
+ "/home/ubuntu/qwen35_campaign/reason-code-merged-20261020/bcb-stage2/bcb/qwen35-9B-to-qwen38-27B/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-ffac8882f6.jsonl": {
+  "bench": "bcb",
+  "rows": 5,
+  "scored": 5,
+  "new": 5,
+  "pass": 2,
+  "status": {
+   "null": 2,
+   "pass": 2,
+   "fail": 1
+  },
+  "kinds": {
+   "out_of_budget": 2,
+   "ok": 3
+  }
+ }
+}

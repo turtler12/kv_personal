@@ -272,15 +272,19 @@ All three generation hosts were inspected through live GPU utilization, process 
 | benchmark | arm | items | canonical passes | pass@1 |
 |---|---|---:|---:|---:|
 | BigCodeBench | native Qwen3.5-9B | 500 | 247 | **0.494** |
+| BigCodeBench | stage-2 attention mapper | 500 | 106 | **0.212** |
 | DevEval | native Qwen3.5-9B | 500 | 205 | **0.410** |
+| DevEval | native Qwen3.8-27B | 500 | 259 | **0.518** |
 
 The BigCodeBench score uses the frozen 500-item, 94-library-group split and the verified `bcb-score-v1+env-966da43a1f1b` execution environment. The first pass contained 497 normal completions, two loops, and one out-of-budget row. The budget retry passed that row, producing 247 merged passes. Results, retry, generation log, scorer log, and SHA-256 manifest are archived under `raw/generation/bcb-native9/`.
 
-The DevEval score uses the frozen 500-item, 77-repository split and the repository harness isolated in the verified DevEval environment. The first pass produced 201 passes. Retrying the 49 budget-limited rows added four passes, for 205 merged passes. Results, score records, generation logs, scorer logs, and a SHA-256 manifest are archived under `raw/generation/deveval-native9/`.
+The DevEval score uses the frozen 500-item, 77-repository split and the repository harness isolated in the verified DevEval environment. Native 9B's first pass produced 201 passes; retrying its 49 budget-limited rows added four passes, for 205 merged passes. Native 27B produced 258 first-pass passes and one additional retry pass, for 259. Results and SHA-256 manifests are archived under `raw/generation/deveval-native9/` and `raw/generation/deveval-native27/`.
 
-Generation was also accelerated rather than left on the original critical path. The stage-2 BigCodeBench primary and items-250-to-499 tail already covered all 500 unique IDs. Their 500-row merge passed the fail-closed settings and duplicate-consistency checks and contained 485 normal rows, ten loops, and five out-of-budget rows. The redundant primary and tail processes were replaced by one job that retries only those five rows. Its first-pass canonical score is 104/500, or 0.208, before budget retries.
+The attention-stage-2 BigCodeBench arm completed by fail-closed merging of its primary and disjoint tail outputs. Its first pass scored 104/500; five budget retries added two passes, for 106/500. This is materially below native 9B's 247/500, so the current mapper does not preserve code-generation capability at M0 even though it performs well on several multiple-choice and reasoning screens. The merged results and scorer evidence are archived under `raw/generation/bcb-stage2/`.
 
-Six additional H100s were provisioned on the Lily, Megha, and David hosts. The exact campaign environment, code, pinned checkpoints, mapper artifacts, and frozen MATH split were deployed and hash-checked. Megha and David now run four disjoint native MATH shards. Lily exposed a host-level CUDA initialization failure despite healthy `nvidia-smi`; GPU reset and fabric-manager repair did not clear CUDA error 802, so the otherwise idle host was rebooted for recovery. Two freed original H100s were reassigned to stage-1 upper-half MATH shards. The remaining DevEval, BigCodeBench, and MATH arms continue on the same frozen splits.
+Generation was also accelerated rather than left on the original critical path. The stage-2 BigCodeBench primary and items-250-to-499 tail covered all 500 unique IDs. Their merge passed the fail-closed settings and duplicate-consistency checks. The redundant generation processes were replaced by one five-row retry job, and the complete arm is now canonically scored and archived.
+
+Six additional H100s were provisioned on the Lily, Megha, and David hosts. The exact campaign environment, code, pinned checkpoints, mapper artifacts, and frozen MATH split were deployed and hash-checked. Megha and David now run four disjoint native MATH shards. Lily exposed a host-level CUDA initialization failure despite healthy `nvidia-smi`; GPU reset, fabric-manager repair, and a reboot did not clear CUDA error 802, so its two GPUs were excluded rather than risking invalid runs. Two freed original H100s were reassigned to stage-1 and stage-2 upper-half MATH shards. The remaining DevEval, BigCodeBench, and MATH arms continue on the same frozen splits.
 
 ## Evidence
 

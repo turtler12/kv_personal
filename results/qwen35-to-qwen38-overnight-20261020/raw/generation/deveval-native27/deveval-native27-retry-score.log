@@ -1,0 +1,12 @@
+[deveval] check_source_code.py: 0 swapped files restored
+[deveval] score (14 completions): repos 1/9, items 3/14, pass 0, 4s
+[deveval] score (14 completions): repos 2/9, items 6/14, pass 1, 4s
+[deveval] score (14 completions): repos 3/9, items 8/14, pass 1, 4s
+[deveval] score (14 completions): repos 4/9, items 9/14, pass 1, 4s
+[deveval] score (14 completions): repos 5/9, items 10/14, pass 1, 4s
+[deveval] score (14 completions): repos 6/9, items 11/14, pass 1, 4s
+[deveval] score (14 completions): repos 7/9, items 12/14, pass 1, 4s
+[deveval] score (14 completions): repos 8/9, items 13/14, pass 1, 4s
+[deveval] score (14 completions): repos 9/9, items 14/14, pass 1, 4s
+[deveval] check_source_code.py: 0 swapped files restored
+[deveval] scored /home/ubuntu/qwen35_campaign/reason-code-20261020/deveval-native27/deveval/native/qwen38-27B/full-e10d042c23.jsonl: {'arm_key': 'native:qwen38-27B:full', 'rows': 14, 'pass': 1, 'kinds': {'ok': 14}, 'results': {'Error': 13, 'Pass': 1}}

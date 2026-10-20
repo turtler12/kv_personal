@@ -1,0 +1,22 @@
+[bcb_worker] 200/485
+[bcb_worker] 400/485
+[bcb_worker] 485 done
+{
+ "/home/ubuntu/qwen35_campaign/reason-code-merged-20261020/bcb-stage2/bcb/qwen35-9B-to-qwen38-27B/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-dbe49fde2d.jsonl": {
+  "bench": "bcb",
+  "rows": 500,
+  "scored": 500,
+  "new": 500,
+  "pass": 104,
+  "status": {
+   "fail": 381,
+   "pass": 104,
+   "null": 15
+  },
+  "kinds": {
+   "ok": 485,
+   "looped": 10,
+   "out_of_budget": 5
+  }
+ }
+}

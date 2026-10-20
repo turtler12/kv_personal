@@ -1,0 +1,157 @@
+[reason] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d: slots 1 (batch 1), 500 to run -> /home/ubuntu/qwen35_campaign/reason-code-20261020/bcb-stage2/bcb/qwen35-9B-to-qwen38-27B/A-_B@artifact_s2-nu8-attn-r8-40-b3347f15fa1d-dbe49fde2d.jsonl
+Loading weights:   0%|          | 0/851 [00:00<?, ?it/s]Loading weights:   0%|          | 1/851 [00:00<09:58,  1.42it/s]Loading weights:   2%|▏         | 15/851 [00:00<00:34, 24.24it/s]Loading weights:   3%|▎         | 29/851 [00:00<00:18, 45.07it/s]Loading weights:   5%|▌         | 43/851 [00:01<00:12, 63.23it/s]Loading weights:   6%|▋         | 54/851 [00:01<00:10, 72.62it/s]Loading weights:   8%|▊         | 68/851 [00:01<00:09, 85.56it/s]Loading weights:  10%|▉         | 82/851 [00:01<00:07, 96.29it/s]Loading weights:  11%|█▏        | 96/851 [00:01<00:07, 104.02it/s]Loading weights:  13%|█▎        | 108/851 [00:01<00:07, 105.34it/s]Loading weights:  14%|█▍        | 120/851 [00:01<00:06, 105.14it/s]Loading weights:  16%|█▌        | 135/851 [00:01<00:06, 113.39it/s]Loading weights:  17%|█▋        | 147/851 [00:01<00:06, 104.59it/s]Loading weights:  20%|█▉        | 168/851 [00:02<00:05, 118.17it/s]Loading weights:  22%|██▏       | 186/851 [00:02<00:05, 129.39it/s]Loading weights:  24%|██▎       | 200/851 [00:02<00:05, 120.21it/s]Loading weights:  25%|██▌       | 213/851 [00:02<00:05, 111.51it/s]Loading weights:  27%|██▋       | 227/851 [00:02<00:05, 114.23it/s]Loading weights:  28%|██▊       | 241/851 [00:02<00:05, 116.43it/s]Loading weights:  30%|██▉       | 255/851 [00:02<00:05, 116.39it/s]Loading weights:  31%|███▏      | 267/851 [00:02<00:05, 114.83it/s]Loading weights:  33%|███▎      | 280/851 [00:03<00:04, 115.48it/s]Loading weights:  34%|███▍      | 293/851 [00:03<00:04, 115.85it/s]Loading weights:  36%|███▌      | 308/851 [00:03<00:04, 121.78it/s]Loading weights:  38%|███▊      | 321/851 [00:03<00:04, 121.39it/s]Loading weights:  39%|███▉      | 334/851 [00:03<00:04, 120.32it/s]Loading weights:  41%|████      | 347/851 [00:03<00:04, 118.55it/s]Loading weights:  42%|████▏     | 359/851 [00:03<00:04, 115.64it/s]Loading weights:  44%|████▎     | 372/851 [00:03<00:04, 117.50it/s]Loading weights:  45%|████▌     | 386/851 [00:03<00:03, 118.78it/s]Loading weights:  47%|████▋     | 400/851 [00:04<00:03, 121.21it/s]Loading weights:  49%|████▊     | 413/851 [00:04<00:03, 119.73it/s]Loading weights:  50%|████▉     | 425/851 [00:04<00:03, 117.05it/s]Loading weights:  51%|█████▏    | 437/851 [00:04<00:03, 113.79it/s]Loading weights:  53%|█████▎    | 453/851 [00:04<00:03, 122.74it/s]Loading weights:  55%|█████▍    | 467/851 [00:04<00:03, 122.42it/s]Loading weights:  56%|█████▋    | 480/851 [00:04<00:03, 122.23it/s]Loading weights:  58%|█████▊    | 493/851 [00:04<00:02, 119.94it/s]Loading weights:  59%|█████▉    | 505/851 [00:04<00:02, 116.11it/s]Loading weights:  61%|██████    | 518/851 [00:05<00:02, 116.59it/s]Loading weights:  62%|██████▏   | 530/851 [00:05<00:02, 114.77it/s]Loading weights:  64%|██████▍   | 545/851 [00:05<00:02, 119.95it/s]Loading weights:  66%|██████▌   | 559/851 [00:05<00:02, 120.72it/s]Loading weights:  67%|██████▋   | 573/851 [00:05<00:02, 122.30it/s]Loading weights:  69%|██████▉   | 586/851 [00:05<00:02, 119.94it/s]Loading weights:  70%|███████   | 598/851 [00:05<00:02, 116.54it/s]Loading weights:  72%|███████▏  | 612/851 [00:05<00:02, 119.13it/s]Loading weights:  74%|███████▎  | 626/851 [00:05<00:01, 120.68it/s]Loading weights:  75%|███████▌  | 639/851 [00:06<00:01, 120.15it/s]Loading weights:  77%|███████▋  | 652/851 [00:06<00:01, 118.93it/s]Loading weights:  78%|███████▊  | 664/851 [00:06<00:01, 115.00it/s]Loading weights:  80%|███████▉  | 679/851 [00:06<00:01, 120.47it/s]Loading weights:  81%|████████▏ | 692/851 [00:06<00:01, 121.09it/s]Loading weights:  83%|████████▎ | 705/851 [00:06<00:01, 117.66it/s]Loading weights:  84%|████████▍ | 717/851 [00:06<00:01, 114.79it/s]Loading weights:  86%|████████▌ | 732/851 [00:06<00:00, 120.63it/s]Loading weights:  88%|████████▊ | 745/851 [00:06<00:00, 120.78it/s]Loading weights:  89%|████████▉ | 758/851 [00:07<00:00, 118.71it/s]Loading weights:  90%|█████████ | 770/851 [00:07<00:00, 115.21it/s]Loading weights:  92%|█████████▏| 785/851 [00:07<00:00, 118.95it/s]Loading weights:  94%|█████████▎| 797/851 [00:07<00:00, 116.19it/s]Loading weights:  95%|█████████▌| 810/851 [00:07<00:00, 114.79it/s]Loading weights:  97%|█████████▋| 824/851 [00:07<00:00, 116.17it/s]Loading weights:  98%|█████████▊| 838/851 [00:07<00:00, 117.47it/s]Loading weights: 100%|█████████▉| 850/851 [00:07<00:00, 115.40it/s]Loading weights: 100%|██████████| 851/851 [00:07<00:00, 107.96it/s]
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<01:47,  3.95it/s]Loading weights:   0%|          | 2/427 [00:00<01:56,  3.65it/s]Loading weights:   6%|▋         | 27/427 [00:00<00:06, 61.26it/s]Loading weights:  11%|█         | 45/427 [00:00<00:04, 85.56it/s]Loading weights:  18%|█▊        | 76/427 [00:00<00:02, 138.97it/s]Loading weights:  22%|██▏       | 95/427 [00:00<00:02, 149.53it/s]Loading weights:  28%|██▊       | 118/427 [00:01<00:01, 159.44it/s]Loading weights:  34%|███▎      | 144/427 [00:01<00:01, 185.25it/s]Loading weights:  39%|███▊      | 165/427 [00:01<00:01, 188.26it/s]Loading weights:  44%|████▎     | 186/427 [00:01<00:01, 185.86it/s]Loading weights:  48%|████▊     | 206/427 [00:01<00:01, 181.43it/s]Loading weights:  55%|█████▍    | 233/427 [00:01<00:01, 184.38it/s]Loading weights:  60%|██████    | 257/427 [00:01<00:00, 193.95it/s]Loading weights:  67%|██████▋   | 287/427 [00:01<00:00, 213.53it/s]Loading weights:  72%|███████▏  | 309/427 [00:02<00:00, 192.11it/s]Loading weights:  80%|███████▉  | 340/427 [00:02<00:00, 218.04it/s]Loading weights:  85%|████████▌ | 363/427 [00:02<00:00, 209.30it/s]Loading weights:  90%|█████████ | 385/427 [00:02<00:00, 205.15it/s]Loading weights:  96%|█████████▋| 411/427 [00:02<00:00, 210.00it/s]Loading weights: 100%|██████████| 427/427 [00:02<00:00, 163.17it/s]
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 1024: 1/1 rows live, 5 started, 50.1 ms/step, width 321
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 2048: 1/1 rows live, 8 started, 50.2 ms/step, width 553
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 3072: 1/1 rows live, 12 started, 50.2 ms/step, width 359
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 4096: 1/1 rows live, 15 started, 50.2 ms/step, width 478
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 5120: 1/1 rows live, 17 started, 50.3 ms/step, width 853
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 6144: 1/1 rows live, 19 started, 50.3 ms/step, width 1042
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 7168: 1/1 rows live, 24 started, 50.4 ms/step, width 363
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 8192: 1/1 rows live, 28 started, 50.4 ms/step, width 527
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 9216: 1/1 rows live, 32 started, 50.4 ms/step, width 643
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 10240: 1/1 rows live, 35 started, 50.4 ms/step, width 363
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 11264: 1/1 rows live, 37 started, 50.4 ms/step, width 661
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 12288: 1/1 rows live, 40 started, 50.4 ms/step, width 520
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 13312: 1/1 rows live, 44 started, 50.4 ms/step, width 268
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 14336: 1/1 rows live, 45 started, 50.4 ms/step, width 1134
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 15360: 1/1 rows live, 47 started, 50.4 ms/step, width 259
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 16384: 1/1 rows live, 50 started, 50.5 ms/step, width 712
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 17408: 1/1 rows live, 52 started, 50.5 ms/step, width 651
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 18432: 1/1 rows live, 55 started, 50.5 ms/step, width 408
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 19456: 1/1 rows live, 58 started, 50.5 ms/step, width 303
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 20480: 1/1 rows live, 61 started, 50.5 ms/step, width 534
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 21504: 1/1 rows live, 65 started, 50.5 ms/step, width 348
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 22528: 1/1 rows live, 68 started, 50.5 ms/step, width 386
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 23552: 1/1 rows live, 71 started, 50.5 ms/step, width 620
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 24576: 1/1 rows live, 76 started, 50.5 ms/step, width 258
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 25600: 1/1 rows live, 78 started, 50.5 ms/step, width 723
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 26624: 1/1 rows live, 81 started, 50.5 ms/step, width 366
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 27648: 1/1 rows live, 83 started, 50.5 ms/step, width 649
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 28672: 1/1 rows live, 87 started, 50.5 ms/step, width 346
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 29696: 1/1 rows live, 91 started, 50.5 ms/step, width 419
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 30720: 1/1 rows live, 95 started, 50.5 ms/step, width 263
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 31744: 1/1 rows live, 98 started, 50.5 ms/step, width 622
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 32768: 1/1 rows live, 102 started, 50.5 ms/step, width 375
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 33792: 1/1 rows live, 106 started, 50.5 ms/step, width 439
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 34816: 1/1 rows live, 109 started, 50.5 ms/step, width 418
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 35840: 1/1 rows live, 111 started, 50.5 ms/step, width 1292
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 36864: 1/1 rows live, 115 started, 50.5 ms/step, width 448
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 37888: 1/1 rows live, 119 started, 50.5 ms/step, width 405
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 38912: 1/1 rows live, 123 started, 50.5 ms/step, width 283
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 39936: 1/1 rows live, 126 started, 50.5 ms/step, width 392
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 40960: 1/1 rows live, 129 started, 50.5 ms/step, width 575
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 41984: 1/1 rows live, 132 started, 50.5 ms/step, width 935
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 43008: 1/1 rows live, 136 started, 50.5 ms/step, width 519
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 44032: 1/1 rows live, 140 started, 50.5 ms/step, width 434
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 45056: 1/1 rows live, 143 started, 50.5 ms/step, width 342
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 46080: 1/1 rows live, 148 started, 50.5 ms/step, width 442
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 47104: 1/1 rows live, 151 started, 50.5 ms/step, width 645
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 48128: 1/1 rows live, 154 started, 50.5 ms/step, width 775
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 49152: 1/1 rows live, 158 started, 50.5 ms/step, width 446
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 50176: 1/1 rows live, 161 started, 50.5 ms/step, width 385
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 51200: 1/1 rows live, 162 started, 50.5 ms/step, width 1067
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 52224: 1/1 rows live, 162 started, 50.5 ms/step, width 2091
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 53248: 1/1 rows live, 162 started, 50.5 ms/step, width 3115
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 54272: 1/1 rows live, 162 started, 50.5 ms/step, width 4139
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 55296: 1/1 rows live, 166 started, 50.5 ms/step, width 299
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 56320: 1/1 rows live, 169 started, 50.5 ms/step, width 546
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 57344: 1/1 rows live, 170 started, 50.5 ms/step, width 1482
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 58368: 1/1 rows live, 174 started, 50.6 ms/step, width 866
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 59392: 1/1 rows live, 177 started, 50.6 ms/step, width 416
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 60416: 1/1 rows live, 180 started, 50.6 ms/step, width 534
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 61440: 1/1 rows live, 184 started, 50.6 ms/step, width 531
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 62464: 1/1 rows live, 188 started, 50.6 ms/step, width 519
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 63488: 1/1 rows live, 191 started, 50.5 ms/step, width 608
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 64512: 1/1 rows live, 192 started, 50.5 ms/step, width 1137
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 65536: 1/1 rows live, 192 started, 50.5 ms/step, width 2161
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 66560: 1/1 rows live, 192 started, 50.5 ms/step, width 3185
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 67584: 1/1 rows live, 192 started, 50.5 ms/step, width 4209
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 68608: 1/1 rows live, 195 started, 50.5 ms/step, width 573
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 69632: 1/1 rows live, 198 started, 50.5 ms/step, width 593
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 70656: 1/1 rows live, 202 started, 50.5 ms/step, width 552
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 71680: 1/1 rows live, 205 started, 50.5 ms/step, width 869
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 72704: 1/1 rows live, 208 started, 50.5 ms/step, width 661
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 73728: 1/1 rows live, 211 started, 50.5 ms/step, width 514
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 74752: 1/1 rows live, 214 started, 50.5 ms/step, width 940
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 75776: 1/1 rows live, 217 started, 50.5 ms/step, width 457
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 76800: 1/1 rows live, 220 started, 50.5 ms/step, width 412
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 77824: 1/1 rows live, 224 started, 50.5 ms/step, width 557
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 78848: 1/1 rows live, 228 started, 50.5 ms/step, width 813
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 79872: 1/1 rows live, 231 started, 50.5 ms/step, width 914
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 80896: 1/1 rows live, 235 started, 50.5 ms/step, width 389
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 81920: 1/1 rows live, 237 started, 50.5 ms/step, width 448
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 82944: 1/1 rows live, 241 started, 50.5 ms/step, width 573
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 83968: 1/1 rows live, 244 started, 50.5 ms/step, width 453
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 84992: 1/1 rows live, 247 started, 50.5 ms/step, width 740
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 86016: 1/1 rows live, 249 started, 50.5 ms/step, width 543
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 87040: 1/1 rows live, 251 started, 50.5 ms/step, width 884
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 88064: 1/1 rows live, 254 started, 50.5 ms/step, width 590
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 89088: 1/1 rows live, 258 started, 50.5 ms/step, width 662
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 90112: 1/1 rows live, 261 started, 50.5 ms/step, width 485
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 91136: 1/1 rows live, 263 started, 50.5 ms/step, width 916
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 92160: 1/1 rows live, 265 started, 50.5 ms/step, width 953
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 93184: 1/1 rows live, 268 started, 50.5 ms/step, width 380
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 94208: 1/1 rows live, 270 started, 50.5 ms/step, width 617
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 95232: 1/1 rows live, 274 started, 50.5 ms/step, width 405
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 96256: 1/1 rows live, 278 started, 50.5 ms/step, width 872
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 97280: 1/1 rows live, 282 started, 50.5 ms/step, width 403
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 98304: 1/1 rows live, 284 started, 50.5 ms/step, width 471
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 99328: 1/1 rows live, 288 started, 50.5 ms/step, width 272
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 100352: 1/1 rows live, 292 started, 50.5 ms/step, width 308
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 101376: 1/1 rows live, 295 started, 50.5 ms/step, width 235
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 102400: 1/1 rows live, 297 started, 50.5 ms/step, width 946
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 103424: 1/1 rows live, 301 started, 50.5 ms/step, width 230
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 104448: 1/1 rows live, 304 started, 50.5 ms/step, width 367
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 105472: 1/1 rows live, 307 started, 50.5 ms/step, width 626
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 106496: 1/1 rows live, 307 started, 50.5 ms/step, width 1650
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 107520: 1/1 rows live, 307 started, 50.4 ms/step, width 2674
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 108544: 1/1 rows live, 307 started, 50.4 ms/step, width 3698
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 109568: 1/1 rows live, 308 started, 50.4 ms/step, width 460
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 110592: 1/1 rows live, 312 started, 50.4 ms/step, width 395
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 111616: 1/1 rows live, 313 started, 50.4 ms/step, width 1283
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 112640: 1/1 rows live, 317 started, 50.4 ms/step, width 526
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 113664: 1/1 rows live, 320 started, 50.4 ms/step, width 260
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 114688: 1/1 rows live, 323 started, 50.4 ms/step, width 757
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 115712: 1/1 rows live, 326 started, 50.4 ms/step, width 552
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 116736: 1/1 rows live, 330 started, 50.4 ms/step, width 297
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 117760: 1/1 rows live, 333 started, 50.4 ms/step, width 308
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 118784: 1/1 rows live, 337 started, 50.4 ms/step, width 331
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 119808: 1/1 rows live, 341 started, 50.4 ms/step, width 531
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 120832: 1/1 rows live, 345 started, 50.4 ms/step, width 824
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 121856: 1/1 rows live, 348 started, 50.4 ms/step, width 563
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 122880: 1/1 rows live, 351 started, 50.4 ms/step, width 875
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 123904: 1/1 rows live, 355 started, 50.4 ms/step, width 420
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 124928: 1/1 rows live, 358 started, 50.4 ms/step, width 307
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 125952: 1/1 rows live, 362 started, 50.4 ms/step, width 427
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 126976: 1/1 rows live, 366 started, 50.4 ms/step, width 417
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 128000: 1/1 rows live, 369 started, 50.4 ms/step, width 399
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 129024: 1/1 rows live, 372 started, 50.4 ms/step, width 577
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 130048: 1/1 rows live, 376 started, 50.4 ms/step, width 285
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 131072: 1/1 rows live, 379 started, 50.3 ms/step, width 352
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 132096: 1/1 rows live, 383 started, 50.3 ms/step, width 629
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 133120: 1/1 rows live, 386 started, 50.3 ms/step, width 682
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 134144: 1/1 rows live, 390 started, 50.3 ms/step, width 349
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 135168: 1/1 rows live, 394 started, 50.3 ms/step, width 698
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 136192: 1/1 rows live, 397 started, 50.3 ms/step, width 536
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 137216: 1/1 rows live, 399 started, 50.3 ms/step, width 1293
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 138240: 1/1 rows live, 399 started, 50.3 ms/step, width 2317
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 139264: 1/1 rows live, 399 started, 50.3 ms/step, width 3341
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 140288: 1/1 rows live, 399 started, 50.3 ms/step, width 4365
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 141312: 1/1 rows live, 401 started, 50.3 ms/step, width 951
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 142336: 1/1 rows live, 404 started, 50.3 ms/step, width 417
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 143360: 1/1 rows live, 406 started, 50.3 ms/step, width 651
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 144384: 1/1 rows live, 409 started, 50.3 ms/step, width 763
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 145408: 1/1 rows live, 413 started, 50.3 ms/step, width 476
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 146432: 1/1 rows live, 416 started, 50.3 ms/step, width 567
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 147456: 1/1 rows live, 419 started, 50.3 ms/step, width 611
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 148480: 1/1 rows live, 423 started, 50.3 ms/step, width 675
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 149504: 1/1 rows live, 427 started, 50.3 ms/step, width 510
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 150528: 1/1 rows live, 432 started, 50.3 ms/step, width 537
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 151552: 1/1 rows live, 433 started, 50.3 ms/step, width 496
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 152576: 1/1 rows live, 437 started, 50.3 ms/step, width 458
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 153600: 1/1 rows live, 439 started, 50.3 ms/step, width 1188
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 154624: 1/1 rows live, 440 started, 50.3 ms/step, width 1756
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 155648: 1/1 rows live, 443 started, 50.3 ms/step, width 542
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 156672: 1/1 rows live, 445 started, 50.3 ms/step, width 927
+[qwen35] bcb A->B@artifact:s2-nu8-attn-r8-40-b3347f15fa1d step 157696: 1/1 rows live, 448 started, 50.3 ms/step, width 462
