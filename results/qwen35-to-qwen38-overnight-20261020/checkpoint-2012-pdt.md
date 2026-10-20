@@ -63,7 +63,7 @@ The trend is strongest and monotonic for QuALITY. ContractNLI is noisier at 100 
 
 ## Stage-2 receiver-policy refinement
 
-Typed-cache policy generation and Hopper backward training now run end to end. Five 20-step artifacts completed on real weights.
+Typed-cache policy generation and Hopper backward training now run end to end. Five 20-step artifacts and four 40-step correction-family ablations completed on real weights.
 
 | base | rank | learning rate | heldout KL, step 0 | best heldout KL | best step |
 |---|---:|---:|---:|---:|---:|
@@ -75,6 +75,27 @@ Typed-cache policy generation and Hopper backward training now run end to end. F
 
 `nu8` rank 8 at 3e-4 is the clear policy-KL winner. However, the first canonical screens show that the heldout KL gain does not directly improve pure M0 accuracy: stage-2 `nu8` scored 0.40 QuALITY and 0.29 ContractNLI, essentially unchanged from its stage-1 M0 scores. With a 1,024-token native replay it scored 0.61 QuALITY and **0.69 ContractNLI**, the best ContractNLI result so far. Its short-task scores were 0.66 HellaSwag, 0.84 PIQA, and 0.95 ARC-Challenge, also approximately unchanged. This means the current receiver-policy objective improves the repaired continuation regime more reliably than the raw mapped boundary.
 
+### Forty-step correction-family ablation
+
+| stage-1 base | correction | rank | heldout KL, step 0 | best heldout KL | best step |
+|---|---|---:|---:|---:|---:|
+| `nu8` | attention only | 8 | 0.8541 | 0.4758 | 40 |
+| `nu8` | convolution only | 8 | 0.8541 | 0.8541 | 0 |
+| `nu8` | recurrent only | 8 | 0.8541 | 0.7465 | 40 |
+| `nu8` | attention + convolution + recurrent | 16 | 0.8541 | **0.4080** | 40 |
+
+Attention corrections account for nearly all useful receiver-policy improvement. Convolution-only refinement did not improve the heldout objective. The all-state rank-16 artifact has the best heldout KL, but that proxy does not select the strongest benchmark arm.
+
+| artifact and deployment arm | QuALITY | ContractNLI |
+|---|---:|---:|
+| attention-only rank 8, M0 | 0.40 | 0.40 |
+| attention-only rank 8, native replay 1024 | 0.61 | 0.70 |
+| attention-only rank 8, native replay 2048 | **0.71** | **0.73** |
+| all-state rank 16, M0 | **0.46** | 0.36 |
+| all-state rank 16, native replay 1024 | 0.58 | 0.69 |
+
+These are 100-example screens. The promoted preliminary arm is attention-only rank 8 with a 2,048-token receiver-native replay. It matches the best QuALITY screen from stage 1 and raises ContractNLI from 0.68 to 0.73. Relative to the corresponding native baselines, it retains about 79% of the QuALITY and 91% of the ContractNLI native-over-chance gaps.
+
 ## Split-GPU TTFT
 
 The protocol used two H100 80GB GPUs, three warmups, 30 repetitions, and two QuALITY contexts with a median length of 7,157.5 tokens.
@@ -83,12 +104,19 @@ The protocol used two H100 80GB GPUs, three warmups, 30 repetitions, and two QuA
 |---|---:|---:|---:|---:|
 | `a001` M0 context handoff | 350.5 ms | 756.0 ms | **2.16x** | 405.5 ms |
 | `nu2` with native window 1024 | 446.8 ms | 760.1 ms | **1.70x** | 313.3 ms |
+| stage-2 attention-only with native window 2048 | 598.5 ms | 757.7 ms | **1.27x** | 159.2 ms |
 
-The native window improves accuracy but spends about 151 ms replaying the final 1,024 tokens. Mapper plus device transfer was about 26.2 ms for `a001` and 17.8 ms for `nu2`.
+The 2,048-token promoted arm preserves a measured 1.27x TTFT speedup on the same two QuALITY contexts, with mapper plus transfer accounting for about 42.8 ms and native replay about 288.9 ms at the median. The pure handoff is faster, but the native replay is currently required for competitive accuracy.
 
-## Running
+## Overnight full-screen launch
 
-- Four 40-step `nu8` stage-2 ablations are running across all eight H100s: attention-only, convolution-only, recurrent-only, and all-state rank 16.
+Sixteen H100 80GB GPUs are now assigned to independent, resumable evaluations:
+
+- Deepseek 8xH100: full QuALITY and ContractNLI at replay 2,048, BAMBOO PaperQA, LongHealth, LongBench v2, pure-M0 QuALITY and ContractNLI, and the 1,024 replay QuALITY control.
+- Hannah 4xH100: 4,096-token replay on QuALITY and ContractNLI plus pure-M0 BAMBOO and LongHealth controls.
+- Nipun 4xH100: pure-M0 LongBench v2, full short-task screens, and all-state rank-16 M0 and replay-2,048 controls.
+
+Every job uses the pinned Qwen revisions, receiver tokenizer, a single generic artifact, isolated resumable caches, and up to the benchmark's full canonical example count. The committed launch scripts make the allocation reproducible.
 
 ## Evidence
 
