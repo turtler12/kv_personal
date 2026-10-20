@@ -1,0 +1,46 @@
+[reason] contractnli_d50q10_think A: slots 2 (batch 2), 50 to run -> /home/ubuntu/qwen35_campaign/reason-native-overnight-20261020/contract-native9/contractnli_d50q10_think/native/qwen35-9B/full-a98dc33f8b.jsonl
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<01:46,  3.98it/s]Loading weights:   0%|          | 2/427 [00:00<01:55,  3.68it/s]Loading weights:   6%|▋         | 27/427 [00:00<00:06, 61.80it/s]Loading weights:   9%|▉         | 40/427 [00:00<00:05, 77.09it/s]Loading weights:  16%|█▌        | 68/427 [00:00<00:02, 125.81it/s]Loading weights:  22%|██▏       | 94/427 [00:00<00:02, 160.39it/s]Loading weights:  27%|██▋       | 115/427 [00:01<00:01, 168.97it/s]Loading weights:  32%|███▏      | 135/427 [00:01<00:01, 169.29it/s]Loading weights:  36%|███▌      | 154/427 [00:01<00:01, 169.21it/s]Loading weights:  42%|████▏     | 181/427 [00:01<00:01, 191.92it/s]Loading weights:  47%|████▋     | 202/427 [00:01<00:01, 186.06it/s]Loading weights:  53%|█████▎    | 225/427 [00:01<00:01, 197.60it/s]Loading weights:  58%|█████▊    | 246/427 [00:01<00:00, 201.03it/s]Loading weights:  63%|██████▎   | 267/427 [00:01<00:00, 186.76it/s]Loading weights:  67%|██████▋   | 287/427 [00:01<00:00, 175.79it/s]Loading weights:  73%|███████▎  | 311/427 [00:02<00:00, 190.85it/s]Loading weights:  80%|███████▉  | 340/427 [00:02<00:00, 206.03it/s]Loading weights:  85%|████████▍ | 361/427 [00:02<00:00, 198.58it/s]Loading weights:  90%|████████▉ | 384/427 [00:02<00:00, 206.57it/s]Loading weights:  95%|█████████▍| 405/427 [00:02<00:00, 207.42it/s]Loading weights: 100%|█████████▉| 426/427 [00:02<00:00, 190.32it/s]Loading weights: 100%|██████████| 427/427 [00:02<00:00, 159.85it/s]
+[qwen35] contractnli_d50q10_think A step 1024: 2/2 rows live, 2 started, 27.8 ms/step, width 4148
+[qwen35] contractnli_d50q10_think A step 2048: 2/2 rows live, 2 started, 27.7 ms/step, width 5172
+[qwen35] contractnli_d50q10_think A step 3072: 2/2 rows live, 5 started, 27.6 ms/step, width 3870
+[qwen35] contractnli_d50q10_think A step 4096: 2/2 rows live, 6 started, 27.6 ms/step, width 4567
+[qwen35] contractnli_d50q10_think A step 5120: 2/2 rows live, 8 started, 27.7 ms/step, width 5874
+[qwen35] contractnli_d50q10_think A step 6144: 2/2 rows live, 10 started, 27.7 ms/step, width 1107
+[qwen35] contractnli_d50q10_think A step 7168: 2/2 rows live, 10 started, 27.7 ms/step, width 2131
+[qwen35] contractnli_d50q10_think A step 8192: 2/2 rows live, 15 started, 27.7 ms/step, width 3866
+[qwen35] contractnli_d50q10_think A step 9216: 2/2 rows live, 15 started, 27.7 ms/step, width 4890
+[qwen35] contractnli_d50q10_think A step 10240: 2/2 rows live, 15 started, 27.7 ms/step, width 5914
+[qwen35] contractnli_d50q10_think A step 11264: 2/2 rows live, 15 started, 27.7 ms/step, width 6938
+[qwen35] contractnli_d50q10_think A step 12288: 2/2 rows live, 19 started, 27.7 ms/step, width 3060
+[qwen35] contractnli_d50q10_think A step 13312: 2/2 rows live, 22 started, 27.7 ms/step, width 2962
+[qwen35] contractnli_d50q10_think A step 14336: 2/2 rows live, 22 started, 27.7 ms/step, width 3986
+[qwen35] contractnli_d50q10_think A step 15360: 2/2 rows live, 22 started, 27.8 ms/step, width 5010
+[qwen35] contractnli_d50q10_think A step 16384: 2/2 rows live, 22 started, 27.8 ms/step, width 6034
+[qwen35] contractnli_d50q10_think A step 17408: 2/2 rows live, 24 started, 27.8 ms/step, width 3461
+[qwen35] contractnli_d50q10_think A step 18432: 2/2 rows live, 25 started, 27.8 ms/step, width 2882
+[qwen35] contractnli_d50q10_think A step 19456: 2/2 rows live, 26 started, 27.8 ms/step, width 3906
+[qwen35] contractnli_d50q10_think A step 20480: 2/2 rows live, 26 started, 27.8 ms/step, width 4930
+[qwen35] contractnli_d50q10_think A step 21504: 2/2 rows live, 27 started, 27.8 ms/step, width 4134
+[qwen35] contractnli_d50q10_think A step 22528: 2/2 rows live, 27 started, 27.8 ms/step, width 5158
+[qwen35] contractnli_d50q10_think A step 23552: 2/2 rows live, 29 started, 27.8 ms/step, width 4826
+[qwen35] contractnli_d50q10_think A step 24576: 2/2 rows live, 29 started, 27.8 ms/step, width 5850
+[qwen35] contractnli_d50q10_think A step 25600: 2/2 rows live, 34 started, 27.8 ms/step, width 2060
+[qwen35] contractnli_d50q10_think A step 26624: 2/2 rows live, 34 started, 27.8 ms/step, width 3084
+[qwen35] contractnli_d50q10_think A step 27648: 2/2 rows live, 34 started, 27.8 ms/step, width 4108
+[qwen35] contractnli_d50q10_think A step 28672: 2/2 rows live, 34 started, 27.8 ms/step, width 5132
+[qwen35] contractnli_d50q10_think A step 29696: 2/2 rows live, 36 started, 27.8 ms/step, width 2224
+[qwen35] contractnli_d50q10_think A step 30720: 2/2 rows live, 43 started, 27.8 ms/step, width 5125
+[qwen35] contractnli_d50q10_think A step 31744: 2/2 rows live, 47 started, 27.8 ms/step, width 3049
+[qwen35] contractnli_d50q10_think A step 32768: 2/2 rows live, 49 started, 27.8 ms/step, width 2416
+[qwen35] contractnli_d50q10_think A step 33792: 1/2 rows live, 50 started, 27.8 ms/step, width 3190
+[qwen35] contractnli_d50q10_think A step 34816: 1/2 rows live, 50 started, 27.8 ms/step, width 4214
+[qwen35] contractnli_d50q10_think A step 35840: 1/2 rows live, 50 started, 27.8 ms/step, width 5238
+[qwen35] contractnli_d50q10_think A step 36864: 1/2 rows live, 50 started, 27.8 ms/step, width 6262
+[reason] contractnli_d50q10_think A: 50 items in 1037s (7s prefill), 37046 steps, 27.8 ms/step, rows live 0.94, 68 tok/s, cache 0, peak 20.7 GB
+[reason] contractnli_d50q10_think A: acc 0.480 (n=50), finished 0.86, looped 0.00, mean gen 1401 tok
+[reason] contractnli_d50q10_think A: outcomes correct 24, wrong 16, unparseable 3, looped 0, out_of_budget 7
+  --- kiddothe2b/contract-nli:test:1898:1898:b6c2c2a4c4f4e07076aea4500a13771c412c98483cbc88a2e4069a5bf7828055 gold='B' pred='B' correct=True gen=2075
+  'xplicitly permits the Receiving Party (Company) to share Confidential Information with specific third parties categorized as "Representatives," which includes consultants, agents, and professional advisors, provided they have a "special need to know." This supports the hypothesis that the Receiving Party *may* share some Confidential Information with *some* third-parties of that nature.\n\nAnswer: B'
+  --- kiddothe2b/contract-nli:test:1439:1439:b6c2c2a4c4f4e07076aea4500a13771c412c98483cbc88a2e4069a5bf7828055 gold='A' pred='B' correct=False gen=2079
+  ' is "No".\n    *   Let\'s check the constraint "According to the contract".\n    *   The contract says "shall not disclose... to any third party without... approval".\n    *   This effectively means they *cannot* share freely. They *may* share if approved.\n    *   The hypothesis says "may share some Confidential Information with some third-parties".\n    *   This is a broad statement.\n    *   Answer: B'
+{"A": 0.48}

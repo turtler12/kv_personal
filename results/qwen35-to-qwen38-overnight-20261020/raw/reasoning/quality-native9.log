@@ -1,0 +1,39 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[reason] quality_d50q10_think A: slots 2 (batch 2), 50 to run -> /home/ubuntu/qwen35_campaign/reason-native-overnight-20261020/quality-native9/quality_d50q10_think/native/qwen35-9B/full-fcdab68f81.jsonl
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<02:08,  3.31it/s]Loading weights:   6%|▋         | 27/427 [00:00<00:04, 85.65it/s]Loading weights:  11%|█         | 46/427 [00:00<00:03, 116.22it/s]Loading weights:  16%|█▌        | 68/427 [00:00<00:02, 144.13it/s]Loading weights:  22%|██▏       | 95/427 [00:00<00:01, 175.88it/s]Loading weights:  28%|██▊       | 119/427 [00:00<00:01, 190.20it/s]Loading weights:  33%|███▎      | 142/427 [00:00<00:01, 197.69it/s]Loading weights:  38%|███▊      | 164/427 [00:01<00:01, 200.28it/s]Loading weights:  44%|████▍     | 187/427 [00:01<00:01, 195.37it/s]Loading weights:  49%|████▊     | 208/427 [00:01<00:01, 196.43it/s]Loading weights:  56%|█████▌    | 239/427 [00:01<00:00, 219.93it/s]Loading weights:  61%|██████▏   | 262/427 [00:01<00:00, 205.05it/s]Loading weights:  68%|██████▊   | 292/427 [00:01<00:00, 223.35it/s]Loading weights:  74%|███████▍  | 315/427 [00:01<00:00, 207.18it/s]Loading weights:  81%|████████  | 345/427 [00:01<00:00, 224.75it/s]Loading weights:  86%|████████▌ | 368/427 [00:02<00:00, 208.58it/s]Loading weights:  93%|█████████▎| 398/427 [00:02<00:00, 226.39it/s]Loading weights:  99%|█████████▉| 422/427 [00:02<00:00, 210.89it/s]Loading weights: 100%|██████████| 427/427 [00:02<00:00, 188.04it/s]
+[qwen35] quality_d50q10_think A step 1024: 2/2 rows live, 3 started, 33.6 ms/step, width 8404
+[qwen35] quality_d50q10_think A step 2048: 2/2 rows live, 3 started, 33.6 ms/step, width 9428
+[qwen35] quality_d50q10_think A step 3072: 2/2 rows live, 3 started, 33.6 ms/step, width 10452
+[qwen35] quality_d50q10_think A step 4096: 2/2 rows live, 5 started, 33.6 ms/step, width 8335
+[qwen35] quality_d50q10_think A step 5120: 2/2 rows live, 5 started, 33.6 ms/step, width 9359
+[qwen35] quality_d50q10_think A step 6144: 2/2 rows live, 9 started, 33.6 ms/step, width 8499
+[qwen35] quality_d50q10_think A step 7168: 2/2 rows live, 9 started, 33.7 ms/step, width 9523
+[qwen35] quality_d50q10_think A step 8192: 2/2 rows live, 9 started, 33.7 ms/step, width 10547
+[qwen35] quality_d50q10_think A step 9216: 2/2 rows live, 11 started, 33.7 ms/step, width 6940
+[qwen35] quality_d50q10_think A step 10240: 2/2 rows live, 11 started, 33.7 ms/step, width 7964
+[qwen35] quality_d50q10_think A step 11264: 2/2 rows live, 13 started, 33.7 ms/step, width 7636
+[qwen35] quality_d50q10_think A step 12288: 2/2 rows live, 13 started, 33.7 ms/step, width 8660
+[qwen35] quality_d50q10_think A step 13312: 2/2 rows live, 14 started, 33.7 ms/step, width 9228
+[qwen35] quality_d50q10_think A step 14336: 2/2 rows live, 14 started, 33.7 ms/step, width 10252
+[qwen35] quality_d50q10_think A step 15360: 2/2 rows live, 16 started, 33.7 ms/step, width 7983
+[qwen35] quality_d50q10_think A step 16384: 2/2 rows live, 18 started, 33.7 ms/step, width 9007
+[qwen35] quality_d50q10_think A step 17408: 2/2 rows live, 21 started, 33.7 ms/step, width 7885
+[qwen35] quality_d50q10_think A step 18432: 2/2 rows live, 24 started, 33.7 ms/step, width 8499
+[qwen35] quality_d50q10_think A step 19456: 2/2 rows live, 30 started, 33.7 ms/step, width 7143
+[qwen35] quality_d50q10_think A step 20480: 2/2 rows live, 33 started, 33.7 ms/step, width 7918
+[qwen35] quality_d50q10_think A step 21504: 2/2 rows live, 40 started, 33.7 ms/step, width 8932
+[qwen35] quality_d50q10_think A step 22528: 2/2 rows live, 41 started, 33.7 ms/step, width 9956
+[qwen35] quality_d50q10_think A step 23552: 2/2 rows live, 43 started, 33.7 ms/step, width 7947
+[qwen35] quality_d50q10_think A step 24576: 2/2 rows live, 47 started, 33.7 ms/step, width 7477
+[qwen35] quality_d50q10_think A step 25600: 2/2 rows live, 50 started, 33.6 ms/step, width 7647
+[qwen35] quality_d50q10_think A step 26624: 1/2 rows live, 50 started, 33.6 ms/step, width 8671
+[qwen35] quality_d50q10_think A step 27648: 1/2 rows live, 50 started, 33.6 ms/step, width 9695
+[qwen35] quality_d50q10_think A step 28672: 1/2 rows live, 50 started, 33.7 ms/step, width 10719
+[reason] quality_d50q10_think A: 50 items in 984s (14s prefill), 28829 steps, 33.7 ms/step, rows live 0.96, 57 tok/s, cache 0, peak 21.4 GB
+[reason] quality_d50q10_think A: acc 0.660 (n=50), finished 0.96, looped 0.00, mean gen 1108 tok
+[reason] quality_d50q10_think A: outcomes correct 33, wrong 8, unparseable 7, looped 0, out_of_budget 2
+  --- tasksource/QuALITY:validation:533:63855_OUVVRF81_3:0f1fa01a21150ab467970995a229c412ef0717d82d799dff952ebf3a6008d397 gold='A' pred=None correct=False gen=4096
+  ' *   Maybe they enter hyper-space *at* 40 Eridani C to do something? No.\n    *   Maybe the list is just a set of keywords found in the path description?\n    *   Let\'s look at Option C again. "Cleopatra Fleet Base - Tethys - 40 Eridani C II - hyper-space - 40 Eridani C II". This looks like "Base -> Tethys -> Planet -> Hyper Space -> Planet". This implies a loop.\n    *   Let\'s look at the text again'
+  --- tasksource/QuALITY:validation:859:51395_2PILALCT_2:e25ebf30452614ef077f06798da436feb9708a011e6052378a705d682d34800c gold='A' pred='A' correct=True gen=243
+  'repellent, making the deadly insects *more* of a threat, not less.\n*   Option C is incorrect because the text describes the mud as "gluey" and "clinging," making movement difficult ("plowing painfully through it").\n*   Option D is incorrect because the rain provided the necessary environment for the valuable plant.\n\nTherefore, the rain was good because it allowed the rare plant to grow.\n\nAnswer: A'
+{"A": 0.66}

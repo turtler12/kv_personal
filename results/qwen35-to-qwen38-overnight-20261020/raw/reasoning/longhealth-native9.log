@@ -1,0 +1,40 @@
+[longhealth_test_abcd] requested 500 examples but only 200 exist; using 200
+[reason] longhealth_test_think A: slots 2 (batch 2), 30 to run -> /home/ubuntu/qwen35_campaign/reason-native-overnight-20261020/longhealth-native9/longhealth_test_think/native/qwen35-9B/full-b4bd4614b8.jsonl
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<01:53,  3.74it/s]Loading weights:   0%|          | 2/427 [00:00<02:04,  3.40it/s]Loading weights:   5%|▍         | 21/427 [00:00<00:09, 43.56it/s]Loading weights:  11%|█         | 46/427 [00:00<00:04, 89.65it/s]Loading weights:  16%|█▌        | 67/427 [00:00<00:03, 119.30it/s]Loading weights:  21%|██        | 90/427 [00:01<00:02, 147.76it/s]Loading weights:  26%|██▌       | 109/427 [00:01<00:02, 150.87it/s]Loading weights:  31%|███       | 132/427 [00:01<00:01, 170.61it/s]Loading weights:  36%|███▌      | 152/427 [00:01<00:01, 168.32it/s]Loading weights:  41%|████      | 174/427 [00:01<00:01, 175.08it/s]Loading weights:  47%|████▋     | 200/427 [00:01<00:01, 191.70it/s]Loading weights:  52%|█████▏    | 220/427 [00:01<00:01, 193.39it/s]Loading weights:  56%|█████▌    | 240/427 [00:01<00:01, 186.17it/s]Loading weights:  61%|██████    | 260/427 [00:01<00:00, 173.61it/s]Loading weights:  68%|██████▊   | 291/427 [00:02<00:00, 184.77it/s]Loading weights:  73%|███████▎  | 313/427 [00:02<00:00, 188.03it/s]Loading weights:  80%|████████  | 342/427 [00:02<00:00, 214.04it/s]Loading weights:  85%|████████▌ | 364/427 [00:02<00:00, 191.08it/s]Loading weights:  90%|████████▉ | 384/427 [00:02<00:00, 190.03it/s]Loading weights:  96%|█████████▌| 408/427 [00:02<00:00, 186.95it/s]Loading weights: 100%|██████████| 427/427 [00:02<00:00, 155.38it/s]
+[qwen35] longhealth_test_think A step 1024: 2/2 rows live, 3 started, 28.4 ms/step, width 13778
+[qwen35] longhealth_test_think A step 2048: 2/2 rows live, 4 started, 28.5 ms/step, width 14802
+[qwen35] longhealth_test_think A step 3072: 2/2 rows live, 4 started, 28.5 ms/step, width 15826
+[qwen35] longhealth_test_think A step 4096: 2/2 rows live, 7 started, 28.6 ms/step, width 12023
+[qwen35] longhealth_test_think A step 5120: 2/2 rows live, 7 started, 28.6 ms/step, width 13047
+[qwen35] longhealth_test_think A step 6144: 2/2 rows live, 9 started, 28.5 ms/step, width 12605
+[qwen35] longhealth_test_think A step 7168: 2/2 rows live, 9 started, 28.5 ms/step, width 13629
+[qwen35] longhealth_test_think A step 8192: 2/2 rows live, 10 started, 28.5 ms/step, width 14653
+[qwen35] longhealth_test_think A step 9216: 2/2 rows live, 12 started, 28.5 ms/step, width 13953
+[qwen35] longhealth_test_think A step 10240: 2/2 rows live, 12 started, 28.5 ms/step, width 14977
+[qwen35] longhealth_test_think A step 11264: 2/2 rows live, 12 started, 28.5 ms/step, width 16001
+[qwen35] longhealth_test_think A step 12288: 2/2 rows live, 13 started, 28.5 ms/step, width 16970
+[qwen35] longhealth_test_think A step 13312: 2/2 rows live, 16 started, 28.5 ms/step, width 13552
+[qwen35] longhealth_test_think A step 14336: 2/2 rows live, 18 started, 28.5 ms/step, width 12391
+[qwen35] longhealth_test_think A step 15360: 2/2 rows live, 18 started, 28.5 ms/step, width 13415
+[qwen35] longhealth_test_think A step 16384: 2/2 rows live, 20 started, 28.5 ms/step, width 12009
+[qwen35] longhealth_test_think A step 17408: 2/2 rows live, 21 started, 28.5 ms/step, width 13033
+[qwen35] longhealth_test_think A step 18432: 2/2 rows live, 21 started, 28.5 ms/step, width 14057
+[qwen35] longhealth_test_think A step 19456: 2/2 rows live, 22 started, 28.5 ms/step, width 15081
+[qwen35] longhealth_test_think A step 20480: 2/2 rows live, 23 started, 28.5 ms/step, width 11873
+[qwen35] longhealth_test_think A step 21504: 2/2 rows live, 23 started, 28.5 ms/step, width 12897
+[qwen35] longhealth_test_think A step 22528: 2/2 rows live, 25 started, 28.5 ms/step, width 13884
+[qwen35] longhealth_test_think A step 23552: 2/2 rows live, 26 started, 28.5 ms/step, width 13740
+[qwen35] longhealth_test_think A step 24576: 2/2 rows live, 28 started, 28.5 ms/step, width 14035
+[qwen35] longhealth_test_think A step 25600: 2/2 rows live, 28 started, 28.5 ms/step, width 15059
+[qwen35] longhealth_test_think A step 26624: 2/2 rows live, 30 started, 28.5 ms/step, width 13632
+[qwen35] longhealth_test_think A step 27648: 2/2 rows live, 30 started, 28.5 ms/step, width 14656
+[qwen35] longhealth_test_think A step 28672: 2/2 rows live, 30 started, 28.6 ms/step, width 15680
+[qwen35] longhealth_test_think A step 29696: 2/2 rows live, 30 started, 28.6 ms/step, width 16704
+[reason] longhealth_test_think A: 30 items in 877s (6s prefill), 30451 steps, 28.6 ms/step, rows live 1.00, 70 tok/s, cache 0, peak 23.1 GB
+[reason] longhealth_test_think A: acc 0.500 (n=30), finished 0.87, looped 0.00, mean gen 2031 tok
+[reason] longhealth_test_think A: outcomes correct 15, wrong 10, unparseable 1, looped 0, out_of_budget 4
+  --- HaimingW/ptb-longhealth:test:10:patient_01-q10:52001be24f041546d90c5492ea957d83da1904c616a934c248eb637d5865493d gold='B' pred=None correct=False gen=4096
+  'apy regime because of possible adverse interactions with chemotherapy."\n    Text: "discontinued due to the concomitant use of rituximab and the associated risk of PML."\n    Is PML an "adverse interaction with chemotherapy"? Yes, concomitant use of B-cell depleting agents (chemo) and S1P modulators increases PML risk.\n    So both B and E have factual support.\n    However, B includes the nuance of "'
+  --- HaimingW/ptb-longhealth:test:125:patient_15-q05:ffdb85fd3d44ab941e0e41cc6f0413eddcb6e782bf56faf62743592f33c32bc3 gold='C' pred='C' correct=True gen=1274
+  'evel**, and we request an outpatient follow-up for further evaluation."\n\nNone of the other specific lab findings listed in the options (CRP, Hemoglobin, White Blood Cell count, Platelet count) are mentioned as findings in the 2009 admission text (Text 0). While later texts (e.g., Text 1, 4) show lab results from 2016 and 2019, the question specifically asks about the 2009 hospital stay.\n\nAnswer: C'
+{"A": 0.5}

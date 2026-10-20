@@ -187,7 +187,18 @@ After launch, all eight mapped processes were live. Observed HBM usage ranged fr
 
 Eight additional H100s on the Hannah and Nipun hosts were then assigned to matched native baselines for the same item counts and 4,096-token budgets: native 9B and native 27B for each of ZebraLogic, QuALITY thinking, ContractNLI thinking, and LongHealth thinking. All eight native jobs were live after model loading. Native-9B jobs used 18.4 to 23.3 GB HBM, native-27B jobs used 53.4 to 62.1 GB, and every GPU showed active utilization. The overnight reasoning comparison therefore has mapped stage 1, mapped stage 2, native 9B, and native 27B running concurrently rather than comparing against stale baselines.
 
-The first two mapped reasoning screens completed and were archived with valid JSONL rows. Stage-1 M0 scored 0.150 on 40 ZebraLogic items. Stage-1 with 2,048 receiver replay scored 0.400 on 30 LongHealth-thinking items. These are the first Qwen3.5-to-Qwen3.8 reasoning-on numbers, but they should not be interpreted without the still-running stage-2 and native controls. The two freed H100s were immediately recycled into paired 50-item MATH-500 M0 generation screens for stage 1 and stage 2.
+The first reasoning-on screens have completed and were archived with valid JSONL rows:
+
+| benchmark | n | native 9B | stage 1 | attention stage 2 | native 27B | transfer arm |
+|---|---:|---:|---:|---:|---:|---|
+| QuALITY thinking | 50 | 0.660 | 0.460 | 0.480 | 0.640 | replay 2,048 |
+| ContractNLI thinking | 50 | 0.480 | 0.500 | **0.540** | **0.540** | replay 2,048 |
+| LongHealth thinking | 30 | 0.500 | 0.400 | 0.400 | 0.667 | replay 2,048 |
+| ZebraLogic | 40 | pending | 0.150 | pending | pending | M0 |
+
+The strongest preliminary result is ContractNLI thinking, where stage 2 matches native 27B at 0.540 and exceeds both stage 1 and native 9B on the fixed 50-item screen. QuALITY shows a smaller stage-2 gain over stage 1, 0.480 versus 0.460, but both remain below the native arms. LongHealth is unchanged by stage 2 at 0.400 and remains well below both natives, consistent with the earlier evidence that recurrent-state transfer is the weakest part of the mapper. These are small overnight screens and not final claims. The remaining ZebraLogic controls are still running.
+
+Freed H100s were immediately recycled into paired 50-item MATH-500 M0 generation screens, paired 100-item QMSum screens with 2,048 replay, and additional BAMBOO/LongBench reasoning screens. The first QMSum batch-2 attempt OOMed on the longest contexts at 78.9 GB usage, so both QMSum artifacts were relaunched at batch 1 with expandable CUDA segments. Matched native 9B and native 27B MATH-500 and QMSum jobs are running on four additional H100s.
 
 ## Evidence
 
