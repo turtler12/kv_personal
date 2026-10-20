@@ -2,11 +2,12 @@
 
 Checkpoint: 2026-10-20 09:40 PDT
 
-This directory contains the complete 500-item first-pass outputs and canonical `math_verify` score rows available before the preliminary-report deadline.
+This directory contains the complete 500-item first-pass outputs and canonical `math_verify` score rows available before the preliminary-report deadline. Stage 1 completed at 10:19 PDT and was added before the final report commit.
 
 | arm | unique rows | first-pass passes | accuracy | nonstandard rows |
 |---|---:|---:|---:|---|
 | native Qwen3.5-9B | 500 | 445 | 0.890 | 44 out of budget, 2 looped |
+| stage-1 transfer | 500 | 242 | 0.484 | 54 out of budget, 6 without a boxed answer, 18 looped |
 | attention-stage-2 transfer | 500 | 410 | 0.820 | 27 out of budget, 12 without a boxed answer, 4 looped |
 | native Qwen3.8-27B | 500 | 468 | 0.936 | 27 out of budget |
 

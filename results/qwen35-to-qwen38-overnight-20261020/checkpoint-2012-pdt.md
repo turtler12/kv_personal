@@ -19,7 +19,7 @@ The typed hybrid-state transfer works end to end and defines a measurable qualit
 
 The five-benchmark mean covers QuALITY, ContractNLI, LongHealth, LongBench v2, and BAMBOO PaperQA. It is a transparent descriptive mean, not the pre-registered paired aggregate. M1024 recovers 12.0 points over M0 and retains a measured 1.53x TTFT speedup, but remains 14.8 points below native 9B and 18.3 points below native 27B. The strongest practical accuracy arm observed so far is replay 2,048; it reaches 0.720 QuALITY, 0.706 ContractNLI, 0.560 LongHealth, 0.454 LongBench, and 0.810 BAMBOO, but its measured TTFT speedup is only 1.27x.
 
-The preliminary recommendation is therefore to continue with the attention-only stage-2 artifact and receiver replay, not to deploy pure M0. The next technical priority is better recurrent-state transfer so that less native replay is required. Code generation remains a major failure mode: BigCodeBench is 0.004 for stage 1 and 0.212 for attention stage 2, versus 0.494 for native 9B and 0.614 for native 27B. The full MATH-500 first pass reinforces that conclusion: attention stage 2 reaches 0.820, below native 9B at 0.890 and native 27B at 0.936, although it is substantially stronger than the mapper's code-generation results.
+The preliminary recommendation is therefore to continue with the attention-only stage-2 artifact and receiver replay, not to deploy pure M0. The next technical priority is better recurrent-state transfer so that less native replay is required. Code generation remains a major failure mode: BigCodeBench is 0.004 for stage 1 and 0.212 for attention stage 2, versus 0.494 for native 9B and 0.614 for native 27B. Full MATH-500 demonstrates that receiver-policy training can matter substantially: stage 2 rises from stage 1's 0.484 to 0.820, but remains below native 9B at 0.890 and native 27B at 0.936.
 
 ## Stage-1 diagnostics
 
@@ -320,19 +320,20 @@ The redundant native-9B primary process was stopped only after the complete unio
 
 ## 09:40 PDT preliminary-report freeze
 
-Three full 500-item MATH-500 first-pass arms are now complete, canonically scored, checksum-verified, and archived:
+Four full 500-item MATH-500 first-pass arms are now complete, canonically scored, checksum-verified, and archived:
 
 | arm | first-pass pass@1 | passes | budget-limited or malformed rows |
 |---|---:|---:|---|
 | native Qwen3.5-9B | 0.890 | 445/500 | 44 out of budget, 2 looped |
+| stage 1 | 0.484 | 242/500 | 54 out of budget, 6 without a boxed answer, 18 looped |
 | attention stage 2 | 0.820 | 410/500 | 27 out of budget, 12 without a boxed answer, 4 looped |
 | native Qwen3.8-27B | **0.936** | 468/500 | 27 out of budget |
 
-Attention stage 2 trails native 9B by 7.0 points and native 27B by 11.6 points on this first pass. Unlike BigCodeBench and DevEval, MATH therefore shows substantial capability retention, but the mapper still does not match the smaller source model. Budget retries remain active and may raise all three arms; the frozen table deliberately reports the directly comparable first pass rather than mixing arms with incomplete retry coverage.
+Attention stage 2 gains 33.6 points over stage 1, closing 82.8% of the stage-1-to-native-9B deficit. It still trails native 9B by 7.0 points and native 27B by 11.6 points on this first pass. Unlike BigCodeBench and DevEval, MATH therefore shows substantial receiver-policy recovery and capability retention, but the mapper still does not match the smaller source model. Budget retries remain active and may raise all four arms; the frozen table deliberately reports the directly comparable first pass rather than mixing arms with incomplete retry coverage.
 
 The stage-2 union contains exactly 500 unique IDs and 500 canonical score rows. It was assembled using deterministic primary-first precedence, adding range-shard rows only for IDs absent from the primary output. Forty-five independently sampled overlap IDs had different text and were excluded rather than double-counted or silently substituted. This sampling-overlap limitation is recorded in the archive README. The complete first-pass evidence and SHA-256 manifest are under `raw/generation/math500-full-first-pass/`.
 
-Stage 1 reached 469/500 unique first-pass IDs at this freeze. A free Deepseek H100 was assigned to a merged resume containing exactly those 31 missing IDs; all other still-running MATH processes remain active. QMSum generation is complete for all arms but scoring remains blocked solely by the unavailable OpenRouter judge credential. Lily's two GPUs remain excluded because CUDA error 802 persisted after reset, fabric-manager repair, and reboot.
+Stage 1 reached 500/500 unique first-pass IDs at 10:19 PDT and scored 242/500. Its 54 budget-limited rows were immediately assigned to the freed Deepseek H100 for canonical retries. The native-9B, attention-stage-2, and native-27B retry jobs also remain active on Hannah and Nipun. QMSum generation is complete for all arms but scoring remains blocked solely by the unavailable OpenRouter judge credential. Lily's two GPUs remain excluded because CUDA error 802 persisted after reset, fabric-manager repair, and reboot.
 
 ## Evidence
 
