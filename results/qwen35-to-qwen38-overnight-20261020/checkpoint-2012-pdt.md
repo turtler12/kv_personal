@@ -246,6 +246,8 @@ All-state gains 6.7 points over attention-only and stage 1 on this subset, while
 
 All raw JSONL files and logs for the third wave are archived under `raw/reasoning/reason-wave3-20261020/`.
 
+The eight freed Deepseek H100s were recycled into a fourth correction-family wave: all-state, recurrent-only, and convolution-only LongHealth 100-item screens; the same three families on the full 84-item BAMBOO screen; convolution-only LongBench on the fixed 30 items; and all-state ZebraLogic with 2,048-token replay. The first LongHealth launches failed before model loading because strict Hugging Face offline mode attempted to resolve a pinned dataset revision. They were immediately relaunched with network metadata resolution enabled. All eight repaired jobs are now writing rows, use 70.1 to 77.4 GB HBM, and show 62% to 96% GPU utilization.
+
 QMSum generation is complete for all four arms, but frozen key-fact judging remains externally blocked because the campaign hosts do not have an OpenRouter judge credential. The raw 100-row outputs are archived so judging can run without regenerating model responses once a credential is supplied.
 
 ## Evidence
