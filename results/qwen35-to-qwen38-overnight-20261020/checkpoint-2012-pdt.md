@@ -136,10 +136,12 @@ Additional full canonical results now available:
 | benchmark | n | native 9B | mapped M0 | replay 1024 | replay 2048 | replay 4096 | native 27B |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | QuALITY | 500 | 0.824 | 0.496 | 0.658 | **0.720** | pending | 0.864 |
-| ContractNLI | 500 | 0.690 | 0.452 | pending | **0.706** | pending | 0.750 |
+| ContractNLI | 500 | 0.690 | 0.452 | pending | 0.706 | **0.756** | 0.750 |
 | LongHealth test | 200 | 0.855 | 0.450 | pending | **0.560** | pending | 0.855 |
 
-The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay raises accuracy by 22.4 points over M0 and retains 76.5% of the receiver's native-over-chance margin. ContractNLI is stronger: 2,048 replay reaches 0.706, exceeds native 9B by 1.6 points, and retains 89.4% of the receiver margin. LongHealth also improves by 11 points with 2,048 replay, but reaches only 55.0% retention.
+The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay raises accuracy by 22.4 points over M0 and retains 76.5% of the receiver's native-over-chance margin. ContractNLI is the strongest result: 2,048 replay reaches 0.706 and exceeds native 9B, while 4,096 replay reaches 0.756, slightly above the native 27B point estimate of 0.750. The confidence intervals overlap, so this is target-matching preliminary evidence rather than a statistically established win. LongHealth also improves by 11 points with 2,048 replay, but reaches only 55.0% retention.
+
+The artifact-selection control supports the attention-only promotion: on full BAMBOO with 2,048 replay, attention-only rank 8 scores 0.8095 versus 0.7976 for all-state rank 16, despite all-state having the better heldout KL.
 
 ## Evidence
 
