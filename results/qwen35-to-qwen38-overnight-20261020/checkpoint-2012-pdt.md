@@ -144,7 +144,17 @@ The full QuALITY screen confirms the replay effect with much narrower uncertaint
 
 Because 4,096 replay is now the accuracy leader on QuALITY, ContractNLI, and BAMBOO, a canonical split-GPU timing run for this deployment point is underway on two freed H100s.
 
-The artifact-selection controls support the attention-only promotion despite the all-state artifact's lower heldout KL. At 2,048 replay on full BAMBOO, attention-only rank 8 scores 0.8095 versus 0.7976 for all-state rank 16. At M0, all-state is slightly better on QuALITY, 0.514 versus 0.496, but worse on ContractNLI, 0.436 versus 0.452. Full all-state replay comparisons are still running.
+The artifact-selection controls support the attention-only promotion despite the all-state artifact's lower heldout KL. At 2,048 replay on full BAMBOO, attention-only rank 8 scores 0.8095 versus 0.7976 for all-state rank 16. On the full 500-example QuALITY and ContractNLI screens, all-state replay 2,048 scores 0.714 and 0.704, compared with 0.720 and 0.706 for attention-only. At M0, all-state is slightly better on QuALITY, 0.514 versus 0.496, but worse on ContractNLI, 0.436 versus 0.452. The benchmark evidence therefore selects the smaller attention-only correction even though all-state has the lower heldout KL.
+
+The full 500-example short-context M0 evaluation is also complete:
+
+| benchmark | native 9B | attention-only mapped M0 | native 27B | native-over-chance retention |
+|---|---:|---:|---:|---:|
+| HellaSwag | 0.850 | 0.622 | 0.892 | 0.579 |
+| PIQA | 0.882 | 0.786 | 0.888 | 0.737 |
+| ARC-Challenge | 0.952 | 0.890 | 0.984 | 0.872 |
+
+Pure M0 transfer remains task dependent. It is strongest on ARC-Challenge, useful but incomplete on PIQA, and substantially degraded on HellaSwag. These full results preserve the ordering seen in the earlier 100-example screens and confirm that receiver-native replay is primarily needed for long-context transfer quality.
 
 ## Evidence
 
