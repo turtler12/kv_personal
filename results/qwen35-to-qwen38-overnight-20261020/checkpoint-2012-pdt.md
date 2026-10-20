@@ -202,7 +202,7 @@ Freed H100s were immediately recycled into paired 50-item MATH-500 M0 generation
 
 The first generation and expanded reasoning results are now available:
 
-- **MATH-500, 50 items, M0:** attention stage 2 scores 0.560 under the canonical `math_verify` scorer, versus 0.600 for native 9B. Stage 1 and native 27B are still running.
+- **MATH-500, 50 items, M0:** stage 1 scores 0.360 and attention stage 2 scores 0.560 under the canonical `math_verify` scorer, versus 0.600 for native 9B. The receiver-policy refinement therefore recovers 20 points over the stage-1 mapper on this generation screen. Native 27B is still running.
 - **QMSum, 100 items:** all four arms have finished generation without missing rows after switching mapped arms to batch 1. Native 9B, native 27B, stage 1 replay-2,048, and stage 2 replay-2,048 are awaiting frozen-key-fact judging.
 - **BAMBOO reasoning, 30 items, replay 2,048:** stage 1 scores 0.533 and attention stage 2 scores 0.600, a 6.7-point stage-2 gain. Native controls are not yet run for this overnight subset.
 
