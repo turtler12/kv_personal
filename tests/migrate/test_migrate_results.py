@@ -1,6 +1,6 @@
 """Legacy eval rows / scores -> result and score RowLogs. Discovery reproduces the OLD ``reason_ci.discover`` pick on
 files written at the old paths; cache selection reproduces old ``analysis._rowvals``; converted rows read back through
-the new reader with the old retry merge."""
+the new reader."""
 
 from __future__ import annotations
 
@@ -44,15 +44,13 @@ def test_discover_matches_old_pick() -> None:
         assert str(f.first.relative_to(LEGACY)) == want[arm]["first"]
         assert (str(f.retry.relative_to(LEGACY)) if f.retry else None) == want[arm]["retry"]
     assert len(got["B"].losers) == 1
-    first, retry = L.read_reason(got["B"].first)[1], L.read_reason(got["B"].retry)[1]
-    assert {i: r["outcome"] for i, r in L.merge_retry(first, retry).items()} == expect()["merged_outcomes"]
 
 
 def test_generated_rows_round_trip(tmp_path: Path) -> None:
     f = L.discover(ROOTS, BENCH, "1.7B", "8B", first_max_new=4096)["B"]
     t = _target()
     conv = R.convert_generated(t, f.first, f.retry, rule=R.ServedRule(revision="b" * 40), retok=None)
-    assert conv.report["outside_items"] == 1 and conv.report["first"] == 4 and conv.report["retry"] == 1
+    assert conv.report["outside_items"] == 1 and conv.report["rows_first"] == 4 and conv.report["rows_retry"] == 1
     by = {r.rid: r for r in conv.rows}
     assert by["q1|first"].finish == "length" and by["q1|retry"].finish == "stop" and by["q1|retry"].max_new == 8000
     assert by["q0|first"].pred is None and by["q0|first"].correct is None    # the letter scorer re-parses the text
@@ -74,10 +72,10 @@ def test_generated_rows_round_trip(tmp_path: Path) -> None:
 
 
 def test_choice_rows_match_old_rowvals() -> None:
-    nat = L.cache_rows(L.cache_path(LEGACY / "cache", model="8B", bench_key="quality_d50q10_abcd"),
+    nat = L.cache_rows(LEGACY / "cache/native/8B/quality_d50q10_abcd.json",
                        L.cache_want("quality_d50q10_abcd", True, arm="native", model_id="Qwen/Qwen3-8B"))
     assert {k: float(v["value"]["correct"]) for k, v in nat.items()} == expect()["rowvals.native"]
-    mp = L.cache_rows(L.cache_path(LEGACY / "cache", pair="1.7B-to-8B", bench_key="quality_d50q10_abcd"),
+    mp = L.cache_rows(LEGACY / "cache/transfer/1.7B-to-8B/quality_d50q10_abcd.json",
                       L.cache_want("quality_d50q10_abcd", True, arm="A->B(ctx)@rc-8660e1807241",
                                    mapper_digest=expect()["digest.ridge"]))
     assert {k: float(v["value"]["correct"]) for k, v in mp.items()} == expect()["rowvals.map"]

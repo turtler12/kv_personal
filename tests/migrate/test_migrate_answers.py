@@ -37,7 +37,7 @@ def _convert(rows: list[dict] | None = None) -> A.MigratedSet:
     receiver = load_model("qwen3-8b")
     return A.convert_group_stores(receiver=receiver, tok=_tok("qwen3-8b"),
                                   prompt_set=prompt_set(rows),
-                                  store_dir=LEGACY / "policy_answers" / "8B" / "cap40", cap=40, rules=RULES,
+                                  store_dir=LEGACY / "policy_answers" / "8B" / "cap40", rules=RULES,
                                   served={"revision": receiver.revision})
 
 
@@ -97,7 +97,7 @@ def test_glm_contract_multi_provider(tmp_path: Path) -> None:
     Path(str(contract) + ".manifest.json").write_text(json.dumps({
         "tail_ids": tail, "stop_ids": stop, "served_models": ["z-ai/glm-5.3-20260816"],
         "row_provider": {str(i): ("z-ai/fp8 (Z.AI)" if i < 3 else "sail-research/fp8 (SAIL)") for i in range(6)}}))
-    ms = A.convert_glm_contract(receiver=receiver, tok=tok, prompt_set=prompt_set(rows), contract=contract, cap=40,
+    ms = A.convert_glm_contract(receiver=receiver, tok=tok, prompt_set=prompt_set(rows), contract=contract,
                                 rules=RULES, endpoints=endpoints, declared=declared)
     h = ms.header
     assert h.backend == BackendId.legacy_set(declared, endpoints).identity()

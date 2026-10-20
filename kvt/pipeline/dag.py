@@ -14,10 +14,11 @@ configs, and checked by ``kvt run --plan`` before anything runs.
     plot(<plot>, screen|full) after every terminal step of its pairs and phase
     parity(endpoint)                                optional local-vs-OpenRouter report, nothing depends on it
 
-A full eval depends on its own screen (both extend the same RowLog) and a full score on the screen score (same score
-file). A job with ``stop_after_screen`` gets no full eval, full score or full plot. A local full eval / native /
-traces node is split into ``min(gpus // its gpus, n // screen size)`` shard nodes (extent ``shard = [i, S]``; each
-writes ``.shard<i>`` rows of the same RowLog, unioned by readers); its dependents wait for every shard.
+A full eval depends on its own screen (both extend the same RowLog) and on the screen score (screen, score, then full);
+a full score depends on the screen score (same score file). Plots are leaves. A job with ``stop_after_screen`` gets no
+full eval, full score or full plot. A local full eval / native / traces node is split into ``min(gpus // its gpus,
+n // screen size)`` shard nodes (extent ``shard = [i, S]``; each writes ``.shard<i>`` rows of the same RowLog, unioned
+by readers); its dependents wait for every shard.
 
 **Step ids** (ext A1 #13) are LOGICAL: ``StepKey(kind, name)`` with ``name`` = ``/``-joined config names, e.g.
 ``fit-<pair>/<map>``, ``eval-<pair>/map:sup1k/quality_off/screen``, ``native-<model>/<backend>/<arm>/<eval>/<items>/
@@ -562,33 +563,32 @@ class _Builder:
                     deps = [ctrls[name]]
             screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res, deps=deps,
                               loads=loads)
-            ev_full = self.add(kind, (*segs, "full"), "full", n=n, out=out, args=args, res=res, deps=[screen],
-                               loads=loads) if full else None
-            self.score(pair, spec, kind, segs, out, args, screen, ev_full, screen_n, n, where)
+            scored = self.score(pair, spec, kind, segs, out, args, "screen", screen, screen_n, [])
+            if full:
+                prev = [scored] if scored != screen else []
+                ev_full = self.add(kind, (*segs, "full"), "full", n=n, out=out, args=args, res=res,
+                                   deps=[screen, *prev], loads=loads)
+                self.score(pair, spec, kind, segs, out, args, "full", ev_full, n, prev)
 
     def score(self, pair: PairConfig, spec: EvalSpec, kind: str, segs: list[str], out: str,
-              eval_args: Mapping[str, object], screen: str, full: str | None, screen_n: int, n: int,
-              where: str) -> None:
-        phases = [("screen", screen, screen_n), *([("full", full, n)] if full else [])]
-        if spec.scorer is None:
-            for phase, ev, _ in phases:
-                self.terminal[(pair.name, phase)].append(ev)   # type: ignore[arg-type]
-            return
-        from kvt.scoring.base import SCORERS, score_file_name
+              eval_args: Mapping[str, object], phase: Phase, ev: str, n: int, prev: list[str]) -> str:
+        """The score node of one phase's eval node ``ev`` (after ``prev``: the screen score), or ``ev`` itself for an
+        eval scored in its run; either is that phase's terminal node for the plots."""
+        last = ev
+        if spec.scorer is not None:
+            from kvt.scoring.base import SCORERS, score_file_name
 
-        info = SCORERS[spec.scorer]
-        tokens = {} if info.endpoint is None else {f"openrouter:{info.endpoint}": 1}
-        env = [self.add("scorer_env", (info.name,), None, out=score_file_name(info.name),
-                        extent={"scorer": info.name}, args={"scorer": info.name}, res=_cpu_res(4, 8.0))] \
-            if info.harness else []
-        args = {**eval_args, "scorer": info.name}
-        res = _cpu_res(8, 16.0, tokens) if info.harness else _cpu_res(2, 4.0, tokens)
-        prev: list[str] = []
-        for phase, ev, n_ in phases:
-            s = self.add("score", (info.name, kind, *segs, phase), phase, n=n_, out=out, args=args, res=res,
-                         extent={"scorer": info.name}, deps=[ev, *prev, *env])   # type: ignore[list-item]
-            self.terminal[(pair.name, phase)].append(s)   # type: ignore[index]
-            prev = [s]
+            info = SCORERS[spec.scorer]
+            tokens = {} if info.endpoint is None else {f"openrouter:{info.endpoint}": 1}
+            env = [self.add("scorer_env", (info.name,), None, out=score_file_name(info.name),
+                            extent={"scorer": info.name}, args={"scorer": info.name}, res=_cpu_res(4, 8.0))] \
+                if info.harness else []
+            res = _cpu_res(8, 16.0, tokens) if info.harness else _cpu_res(2, 4.0, tokens)
+            last = self.add("score", (info.name, kind, *segs, phase), phase, n=n, out=out,
+                            args={**eval_args, "scorer": info.name}, res=res, extent={"scorer": info.name},
+                            deps=[ev, *prev, *env])
+        self.terminal[(pair.name, phase)].append(last)
+        return last
 
     def parity(self, pair: PairConfig, where: str) -> None:
         b = pair.backends

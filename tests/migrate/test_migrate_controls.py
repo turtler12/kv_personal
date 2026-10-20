@@ -17,10 +17,15 @@ from tests.migrate.k_fixtures import LEGACY, expect
 PAIR = "qwen3-1.7b__qwen3-8b"
 
 
+def lora_paths(name: str) -> tuple[Path, Path]:
+    st = LEGACY / "reason_mappers" / f"{name}.lora.safetensors"
+    return st, st.with_suffix(".json")
+
+
 def test_lora(tmp_path: Path) -> None:
     pair = load_pair(PAIR)
     cfg = pair.controls["lora_r3_task_quality"].control
-    st, js = C.lora_paths(LEGACY / "reason_mappers", "lora_r3_task_quality")
+    st, js = lora_paths("lora_r3_task_quality")
     tensors, rec = C.convert_lora(cfg, weights=st, record=js)  # type: ignore[arg-type]
     old, _ = load_safetensors(st)
     assert set(tensors) == {LORA_PREFIX + k for k in old}
@@ -40,10 +45,10 @@ def test_lora(tmp_path: Path) -> None:
 
 def test_lora_step0_and_mismatch(tmp_path: Path) -> None:
     pair = load_pair(PAIR)
-    _st, js = C.lora_paths(LEGACY / "reason_mappers", "lora_r3_task_qmsum")
+    _st, js = lora_paths("lora_r3_task_qmsum")
     tensors, rec = C.convert_lora(pair.controls["lora_r3_task_qmsum"].control, weights=None, record=js)  # type: ignore[arg-type]
     assert tensors == {} and rec["selected_step_0"] == "A"
-    st, js = C.lora_paths(LEGACY / "reason_mappers", "lora_r3_task_quality")
+    st, js = lora_paths("lora_r3_task_quality")
     with pytest.raises(C.ControlMigrationError, match="rank"):
         C.convert_lora(pair.controls["lora_r32_task_quality"].control, weights=st, record=js)  # type: ignore[arg-type]
 

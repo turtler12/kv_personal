@@ -1,7 +1,7 @@
 # Migration manifest (kvt/migrate/spec.py): WHICH legacy artifacts back the plots of record and WHERE they live,
 # relative to the read-only legacy root. Every path here is resolved and checked by `kvt migrate plan` on the pod;
-# entries marked VERIFY below were reconstructed from the old pod kits / reader reports (scratchpads/cleanup/readers)
-# and must be confirmed against the volume's actual layout before `apply` (plan reports them as missing otherwise).
+# `plan` over the 2026-10-19 copy of the volume (~/kvt_data_ref) located every entry except the A+FT checkpoints (marked
+# VERIFY) and the GLM moments, which that copy lacks, and the two nu16 refits that never ran (reported missing).
 # Keys, recipes and layouts come from configs/; nothing here is hashed.
 
 legacy_root = "/workspace/lambda_OT/kvt"
@@ -60,19 +60,16 @@ path = "policy_answers/4B/cap1024"
 receiver = "qwen3-4b"
 prompt_set = "generic-selfstudy-v1"
 pair = "qwen3-1.7b__qwen3-4b"
-map = "sup1k"
 
 [[answers]]
-# The 8B reference turns: sampled at cap 4096, cut to 1024 (tools/truncate_policy_store.py, truncated_from); filed
-# under cap 4096 with the note "answers truncated from cap 4096" (SCHEMAS.md 4); the 1.7B->8B / 4B->8B recipes name
-# it with answers_cap = 4096.
+# Generated at cap 1024 (its manifest: "not truncated"); the 1017 ladder maps into 8B trained on it. The 1016
+# G2n8-sup1k map (1.7B -> 8B) trained on G2n8's cap-4096 turns cut to 1024 instead, which the volume does not keep.
 name = "qwen3-8b-sup1k"
 format = "policy_store"
 path = "policy_answers/8B/cap1024"
 receiver = "qwen3-8b"
 prompt_set = "generic-selfstudy-v1"
-pair = "qwen3-1.7b__qwen3-8b"
-map = "sup1k"
+pair = "qwen3-4b__qwen3-8b"
 
 [[answers]]
 name = "qwen3-14b-sup1k"
@@ -81,7 +78,6 @@ path = "policy_answers/14B/cap1024"
 receiver = "qwen3-14b"
 prompt_set = "generic-selfstudy-v1"
 pair = "qwen3-1.7b__qwen3-14b"
-map = "sup1k"
 
 [[answers]]
 name = "qwen3-32b-sup1k"
@@ -90,7 +86,6 @@ path = "policy_answers/32B/cap1024"
 receiver = "qwen3-32b"
 prompt_set = "generic-selfstudy-v1"
 pair = "qwen3-1.7b__qwen3-32b"
-map = "sup1k"
 
 [[answers]]
 name = "mistral-128b-sup1k"
@@ -99,16 +94,14 @@ path = "policy_answers/mistral-128B/cap1024"
 receiver = "mistral-128b"
 prompt_set = "generic-selfstudy-v1"
 pair = "ministral-3b__mistral-128b"
-map = "sup1k_nu16"
 
 [[answers]]
 name = "ernie-21b-sup1k"
 format = "policy_store"
-path = "policy_answers/ernie-21B/cap1024"   # VERIFY
+path = "policy_answers/ernie-21B/cap1024"
 receiver = "ernie-21b"
 prompt_set = "generic-selfstudy-v1"
 pair = "ernie-0.3b__ernie-21b"
-map = "sup1k"
 
 [[answers]]
 # KVT_GLM5_POLICY contract (+ .manifest.json), split over z-ai/fp8 + sail-research/fp8 (row_provider).
@@ -118,7 +111,14 @@ path = "glm1018/policy/glm5.3_cap1024.json"
 receiver = "glm5.3"
 prompt_set = "generic-selfstudy-v1"
 pair = "glm4.7-flash__glm5.3"
-map = "sup1k"
+
+# ------------------------------------------------------------------------------------------------- prompt sets
+[[prompt_sets]]
+# The legacy built self-study rows (prefix = the Qwen3 chat head + the user text) -> the contexts pin of
+# configs/prompts/generic-selfstudy-v1.toml (its [provenance] sha256 is checked).
+name = "generic-selfstudy-v1"
+path = "reasoning_corpus/generic-selfstudy-v1.jsonl"
+head_model = "qwen3-8b"
 
 # ------------------------------------------------------------------------------------------------- stats
 [[stats]]
@@ -130,126 +130,49 @@ state_dir = "glm1018/resume/glm4.7-flash-to-glm5.3/glm5_moments-*"
 # ------------------------------------------------------------------------------------------------- studies
 [[studies]]
 # 1013 / 1015 / 1016-17 data of the 1013_p1 8B plot: natives and task maps in the main store, the G2n8-sup1k
-# 8B map and its rows in v2_sup1k (copy_8bmap.sh). VERIFY the v2 reason root.
+# 8B map and its rows in v2_sup1k (copy_8bmap.sh).
 pair = "qwen3-1.7b__qwen3-8b"
 reason = ["reason", "v2_sup1k/reason", "receiver1017/reason"]
 cache = ["cache", "v2_sup1k/cache", "receiver1017/cache"]
+store = ["mappers"]
+
+[studies.maps]   # stored maps: found in the study's store by the digest of their plotted rows; id = cfg_on
+task_zebralogic = { cfg_on = "rc-d20f4e599ee7" }
+task_quality = { cfg_on = "rc-15cdc8b30cb2" }
+task_contractnli = { cfg_on = "rc-6c99947b58e6" }
+task_bamboo = { cfg_on = "rc-743302a6dd78" }
+task_longhealth = { cfg_on = "rc-6a531035888f" }
+task_longbench2 = { cfg_on = "rc-2b7995768d0c" }
+task_deveval = { cfg_on = "rc-90962817986b" }
+task_qmsum = { cfg_on = "rc-4b3e9ddea946" }
+task_math500_t1024 = { cfg_on = "rc-cdb7968ee8e1" }
+task_bcb_t1024 = { cfg_on = "rc-3301dd41ada8" }
+ridge_task_zebralogic = { cfg_on = "rc-63e2e2eb156b" }
+ridge_task_quality = { cfg_on = "rc-7ecd2efbd4df" }
+ridge_task_contractnli = { cfg_on = "rc-30dcce8f7afa" }
+ridge_task_bamboo = { cfg_on = "rc-c5389a57593d" }
+ridge_task_longhealth = { cfg_on = "rc-395c0314105e" }
+ridge_task_longbench2 = { cfg_on = "rc-9da9e523fd0e" }
+ridge_task_deveval = { cfg_on = "rc-7dbec83c5ee1" }
+ridge_task_qmsum = { cfg_on = "rc-24238eab6b7b" }
+heterofold_task_zebralogic = { cfg_on = "rc-b16fd2a259ca" }
+heterofold_task_quality = { cfg_on = "rc-1a5c31389d37" }
+heterofold_task_contractnli = { cfg_on = "rc-dcda5b9066ec" }
+heterofold_task_bamboo = { cfg_on = "rc-559663c46e98" }
+heterofold_task_longhealth = { cfg_on = "rc-e2d3dba04801" }
+heterofold_task_longbench2 = { cfg_on = "rc-9223571d468d" }
+heterofold_task_deveval = { cfg_on = "rc-c28448617e0f" }
+heterofold_task_qmsum = { cfg_on = "rc-3eef90d50303" }
 
 [studies.maps.sup1k]
-file = "v2_sup1k/mappers/G2n8sup1k.safetensors"
-record = "v2_sup1k/mappers/G2n8sup1k.json"
+store = ["v2_sup1k/mappers"]
 cfg_on = "file:G2n8sup1k"
 cfg_off = "rc-8660e1807241"
-answers = "qwen3-8b-sup1k"
 id = "rc-8660e1807241"
-notes = ["the 1016 G2n8-sup1k map (reason store file:G2n8sup1k), trained on the 8B cap-4096 turns cut to 1024"]
+notes = ["the 1016 G2n8-sup1k map (reason store file:G2n8sup1k), trained on G2n8's 8B cap-4096 turns cut to 1024",
+         "those turns share the prompts and seed streams of the migrated cap-1024 set (not bitwise); they are not migrated"]
 
-[studies.maps.task_zebralogic]
-store = ["mappers"]
-cfg_on = "rc-d20f4e599ee7"
-id = "rc-d20f4e599ee7"
-[studies.maps.task_quality]
-store = ["mappers"]
-cfg_on = "rc-15cdc8b30cb2"
-id = "rc-15cdc8b30cb2"
-[studies.maps.task_contractnli]
-store = ["mappers"]
-cfg_on = "rc-6c99947b58e6"
-id = "rc-6c99947b58e6"
-[studies.maps.task_bamboo]
-store = ["mappers"]
-cfg_on = "rc-743302a6dd78"
-id = "rc-743302a6dd78"
-[studies.maps.task_longhealth]
-store = ["mappers"]
-cfg_on = "rc-6a531035888f"
-id = "rc-6a531035888f"
-[studies.maps.task_longbench2]
-store = ["mappers"]
-cfg_on = "rc-2b7995768d0c"
-id = "rc-2b7995768d0c"
-[studies.maps.task_deveval]
-store = ["mappers"]
-cfg_on = "rc-90962817986b"
-id = "rc-90962817986b"
-[studies.maps.task_qmsum]
-store = ["mappers"]
-cfg_on = "rc-4b3e9ddea946"
-id = "rc-4b3e9ddea946"
-[studies.maps.task_math500_t1024]
-store = ["mappers"]
-cfg_on = "rc-cdb7968ee8e1"
-id = "rc-cdb7968ee8e1"
-[studies.maps.task_bcb_t1024]
-store = ["mappers"]
-cfg_on = "rc-3301dd41ada8"
-id = "rc-3301dd41ada8"
-[studies.maps.ridge_task_zebralogic]
-store = ["mappers"]
-cfg_on = "rc-63e2e2eb156b"
-id = "rc-63e2e2eb156b"
-[studies.maps.ridge_task_quality]
-store = ["mappers"]
-cfg_on = "rc-7ecd2efbd4df"
-id = "rc-7ecd2efbd4df"
-[studies.maps.ridge_task_contractnli]
-store = ["mappers"]
-cfg_on = "rc-30dcce8f7afa"
-id = "rc-30dcce8f7afa"
-[studies.maps.ridge_task_bamboo]
-store = ["mappers"]
-cfg_on = "rc-c5389a57593d"
-id = "rc-c5389a57593d"
-[studies.maps.ridge_task_longhealth]
-store = ["mappers"]
-cfg_on = "rc-395c0314105e"
-id = "rc-395c0314105e"
-[studies.maps.ridge_task_longbench2]
-store = ["mappers"]
-cfg_on = "rc-9da9e523fd0e"
-id = "rc-9da9e523fd0e"
-[studies.maps.ridge_task_deveval]
-store = ["mappers"]
-cfg_on = "rc-7dbec83c5ee1"
-id = "rc-7dbec83c5ee1"
-[studies.maps.ridge_task_qmsum]
-store = ["mappers"]
-cfg_on = "rc-24238eab6b7b"
-id = "rc-24238eab6b7b"
-[studies.maps.heterofold_task_zebralogic]
-store = ["mappers"]
-cfg_on = "rc-b16fd2a259ca"
-id = "rc-b16fd2a259ca"
-[studies.maps.heterofold_task_quality]
-store = ["mappers"]
-cfg_on = "rc-1a5c31389d37"
-id = "rc-1a5c31389d37"
-[studies.maps.heterofold_task_contractnli]
-store = ["mappers"]
-cfg_on = "rc-dcda5b9066ec"
-id = "rc-dcda5b9066ec"
-[studies.maps.heterofold_task_bamboo]
-store = ["mappers"]
-cfg_on = "rc-559663c46e98"
-id = "rc-559663c46e98"
-[studies.maps.heterofold_task_longhealth]
-store = ["mappers"]
-cfg_on = "rc-e2d3dba04801"
-id = "rc-e2d3dba04801"
-[studies.maps.heterofold_task_longbench2]
-store = ["mappers"]
-cfg_on = "rc-9223571d468d"
-id = "rc-9223571d468d"
-[studies.maps.heterofold_task_deveval]
-store = ["mappers"]
-cfg_on = "rc-c28448617e0f"
-id = "rc-c28448617e0f"
-[studies.maps.heterofold_task_qmsum]
-store = ["mappers"]
-cfg_on = "rc-3eef90d50303"
-id = "rc-3eef90d50303"
-
-# A+LoRA (old reason_sft --task: <reason mapper root>/<name>.lora.{safetensors,json}); VERIFY the reason_mappers root.
+# A+LoRA (old reason_sft --task: <reason mapper root>/<name>.lora.{safetensors,json}).
 [studies.controls]
 lora_r3_task_zebralogic = { lora = "reason_mappers/lora_r3_task_zebralogic", cfg = "A@lora:lora_r3_task_zebralogic" }
 lora_r3_task_quality = { lora = "reason_mappers/lora_r3_task_quality", cfg = "A@lora:lora_r3_task_quality" }
@@ -294,7 +217,6 @@ store = ["receiver1017/mappers"]
 cfg_on = "rc-8660e1807241"
 cfg_off = "rc-8660e1807241"
 answers = "qwen3-4b-sup1k"
-id = "rc-8660e1807241"
 
 [[studies]]
 pair = "qwen3-1.7b__qwen3-14b"
@@ -305,7 +227,6 @@ store = ["receiver1017/mappers"]
 cfg_on = "rc-8660e1807241"
 cfg_off = "rc-8660e1807241"
 answers = "qwen3-14b-sup1k"
-id = "rc-8660e1807241"
 
 [[studies]]
 pair = "qwen3-1.7b__qwen3-32b"
@@ -316,7 +237,6 @@ store = ["receiver1017/mappers"]
 cfg_on = "rc-8660e1807241"
 cfg_off = "rc-8660e1807241"
 answers = "qwen3-32b-sup1k"
-id = "rc-8660e1807241"
 
 [[studies]]
 pair = "qwen3-4b__qwen3-8b"
@@ -327,7 +247,6 @@ store = ["receiver1017/mappers"]
 cfg_on = "rc-8660e1807241"
 cfg_off = "rc-8660e1807241"
 answers = "qwen3-8b-sup1k"
-id = "rc-8660e1807241"
 
 [[studies]]
 pair = "qwen3-4b__qwen3-14b"
@@ -338,7 +257,6 @@ store = ["receiver1017/mappers"]
 cfg_on = "rc-8660e1807241"
 cfg_off = "rc-8660e1807241"
 answers = "qwen3-14b-sup1k"
-id = "rc-8660e1807241"
 
 [[studies]]
 pair = "qwen3-4b__qwen3-32b"
@@ -349,7 +267,6 @@ store = ["receiver1017/mappers"]
 cfg_on = "rc-8660e1807241"
 cfg_off = "rc-8660e1807241"
 answers = "qwen3-32b-sup1k"
-id = "rc-8660e1807241"
 
 [[studies]]
 # 1018 Mistral: the 10-18 pod (mistral1018 mirror) over the earlier nonqwen1018 store; BOS-variant choice rows.
@@ -362,13 +279,11 @@ store = ["mistral1018/mappers", "nonqwen1018/mappers"]
 cfg_on = "rc-fdbb2bdf6ef3"
 cfg_off = "rc-fdbb2bdf6ef3"
 answers = "mistral-128b-sup1k"
-id = "rc-fdbb2bdf6ef3"
 [studies.maps.legacy_sup1k]
 store = ["nonqwen1018/mappers", "mistral1018/mappers"]
 cfg_on = "rc-f6d4a0544319"
 cfg_off = "rc-f6d4a0544319"
 answers = "mistral-128b-sup1k"
-id = "rc-f6d4a0544319"
 trained = { source = { seq_prefix = [] }, receiver = { seq_prefix = [] } }
 notes = ["fitted on stage-1 docs without <s> (old base.bos false); today's Mistral identity prefixes <s>"]
 [studies.maps.legacy_sup1k_nu16]
@@ -376,7 +291,6 @@ store = ["mistral1018/mappers", "nonqwen1018/mappers"]
 cfg_on = "rc-534afba18e33"
 cfg_off = "rc-534afba18e33"
 answers = "mistral-128b-sup1k"
-id = "rc-534afba18e33"
 trained = { source = { seq_prefix = [] }, receiver = { seq_prefix = [] } }
 notes = ["fitted on stage-1 docs without <s> (old base.bos false); today's Mistral identity prefixes <s>"]
 
@@ -389,7 +303,6 @@ store = ["nonqwen1018/mappers"]
 cfg_on = "rc-8660e1807241"
 cfg_off = "rc-8660e1807241"
 answers = "ernie-21b-sup1k"
-id = "rc-8660e1807241"
 
 [[studies]]
 pair = "glm4.7-flash__glm5.3"
@@ -399,12 +312,10 @@ cache = []
 store = ["glm1018/mappers"]
 cfg_on = "rc-0d2800dd76de"
 answers = "glm5.3-sup1k"
-id = "rc-0d2800dd76de"
 [studies.maps.sup1k_nu16]
 store = ["glm1018/mappers"]
 cfg_on = "rc-76cf888b3325"
 answers = "glm5.3-sup1k"
-id = "rc-76cf888b3325"
 notes = ["the nu16 refit was conditional on the 1018 overnight rule; plan reports it missing if it never ran"]
 
 # ------------------------------------------------------------------------------------------------- spot-check

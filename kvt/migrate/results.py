@@ -50,7 +50,7 @@ class ResultMigrationError(ValueError):
     """Legacy rows that cannot be filed under the new keys as they are."""
 
 
-def _now() -> str:
+def now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
@@ -115,7 +115,7 @@ def convert_generated(t: EvalTarget, first: Path, retry: Path | None, *, rule: S
     """The rows of one generated (or traces) eval target from its legacy first-pass (+ retry) file (module doc).
     ``retok`` (task-split targets) re-tokenises texts of rows without ``gen_ids``."""
     by_id = {it.id: it for it in t.items}
-    counts = {"outside_items": 0, "retokenized": 0, "first": 0, "retry": 0}
+    counts = {"outside_items": 0, "retokenized": 0, "rows_first": 0, "rows_retry": 0}
     rows: list[ResultRow] = []
     served_pin = None
     used: dict[str, OpenRouterEndpoint] = {}
@@ -152,7 +152,7 @@ def convert_generated(t: EvalTarget, first: Path, retry: Path | None, *, rule: S
                 max_new=int(r.get("max_new") or settings["max_new"]), text=str(r["text"]),
                 gen_ids=None if gen_ids is None else tuple(int(x) for x in gen_ids), option_nll=None,
                 option_mass=None, sampler=str(r.get("sampler") or t.rules.sampling.sampler), served=served))
-            counts[pass_] += 1
+            counts[f"rows_{pass_}"] += 1
     out = Converted(rows=rows, served_pin=served_pin, report=dict(counts),
                     notes=tuple(f"legacy {p}: {f}" for p, f in (("first", first), ("retry", retry)) if f))
     if used:
@@ -165,7 +165,7 @@ def convert_generated(t: EvalTarget, first: Path, retry: Path | None, *, rule: S
 def convert_choice(t: EvalTarget, cache: Mapping[str, Mapping[str, Any]], *, source: str = "") -> Converted:
     """Choice rows from the selected legacy cache rows (exact_id -> {components, value})."""
     by_id = {it.id: it for it in t.items}
-    counts = {"outside_items": 0, "first": 0}
+    counts = {"outside_items": 0, "rows_first": 0}
     rows = []
     for eid, entry in cache.items():
         item = by_id.get(eid)
@@ -185,7 +185,7 @@ def convert_choice(t: EvalTarget, cache: Mapping[str, Mapping[str, Any]], *, sou
             option_nll=tuple(float(x) for x in nll) if (t.spec.format == "option_nll" and nll is not None) else None,
             option_mass=(None if v.get("option_mass") is None else float(v["option_mass"]))
             if t.spec.format == "letters" else None, sampler=None, served={}))
-        counts["first"] += 1
+        counts["rows_first"] += 1
     return Converted(rows=rows, report=dict(counts),
                      notes=(f"legacy cache: {source}", "legacy choice caches recorded no token counts (0)"))
 
@@ -197,7 +197,7 @@ def header(t: EvalTarget, models: Mapping[str, ModelSpec], conv: Converted) -> d
         bench_version=t.bench_version, items=t.items_set, protocol=t.spec.protocol(), arm=t.keyed_arm(models),
         arm_label=t.arm.label, shard=None, n_shards=1, code_commit=LEGACY,
         env={"gpu": LEGACY, "tf": LEGACY, "torch": LEGACY, "host": LEGACY}, served_pin=conv.served_pin,
-        created=_now(), globals=t.rules.part(*result_globals(t.spec)), notes=conv.notes))  # type: ignore[return-value]
+        created=now(), globals=t.rules.part(*result_globals(t.spec)), notes=conv.notes))  # type: ignore[return-value]
 
 
 def write_rows(t: EvalTarget, conv: Converted, models: Mapping[str, ModelSpec], *, root: Path) -> tuple[Path, list[str]]:
@@ -275,7 +275,7 @@ def write_scores(base: Path, result_key_: str, ls: LegacyScorer, scores: Sequenc
     name = score_file_name(ls.scorer)
     out = score_path(base, name)
     head = {"format": SCORES_FORMAT, "result_key": result_key_, "scorer": name, "harness_lock": ls.harness_lock,
-            "settings": dict(rules.scorers.get(ls.scorer, {})), "created": _now()}
+            "settings": dict(rules.scorers.get(ls.scorer, {})), "created": now()}
     with RowLog(out, head, key_fields=SCORE_KEY_FIELDS) as log:
         have = log.rows()
         for s in scores:

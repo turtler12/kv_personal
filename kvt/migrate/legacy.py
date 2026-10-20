@@ -299,17 +299,6 @@ def read_lines(path: Path) -> list[dict[str, Any]]:
     return out
 
 
-def outcome(row: Mapping[str, Any]) -> str:
-    """Old ``reason.outcome``: looped | out_of_budget | unparseable | correct | wrong."""
-    if row.get("looped"):
-        return "looped"
-    if not row["finished"]:
-        return "out_of_budget"
-    if row["pred"] is None:
-        return "unparseable"
-    return "correct" if row["correct"] else "wrong"
-
-
 def read_reason(path: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     """(header, rows by id) of a legacy reason result file, as ``reason.read_results`` reads it without re-extraction
     (a later row of the same id replaces an earlier one)."""
@@ -319,7 +308,7 @@ def read_reason(path: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
         if "settings" in obj and "id" not in obj:
             header = obj
         elif "id" in obj:
-            rows[str(obj["id"])] = {**obj, "outcome": outcome(obj)}
+            rows[str(obj["id"])] = obj
     return header, rows
 
 
@@ -338,17 +327,6 @@ def n_rows(path: Path) -> int:
         return max(0, Path(path).read_bytes().count(b"\n") - 1)
     except OSError:
         return 0
-
-
-def merge_retry(first: Mapping[str, dict[str, Any]], retry: Mapping[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Old ``reason.merge_retry`` (rows need ``outcome``)."""
-    out = {}
-    for i, r in first.items():
-        if r["outcome"] == "out_of_budget" and i in retry:
-            out[i] = {**retry[i], "retried": True, "first_outcome": r["outcome"]}
-        else:
-            out[i] = {**r, "retried": False, "first_outcome": r["outcome"]}
-    return out
 
 
 def settings_core(settings: Mapping[str, Any]) -> str:
@@ -384,18 +362,24 @@ class ArmFiles:
     ties: tuple[str, ...] = ()
 
 
+def overlay(roots: Sequence[Path], rel_dir: str, pattern: str = "*.jsonl") -> list[Path]:
+    """The files of ``rel_dir`` over the union of ``roots`` (the old pods overlaid them): a file present under several
+    roots (same name) is read from the first root listed."""
+    out: dict[str, Path] = {}
+    for root in roots:
+        for p in sorted((Path(root) / rel_dir).glob(pattern)):
+            out.setdefault(p.name, p)
+    return list(out.values())
+
+
 def discover(roots: Sequence[Path], bench: str, a_model: str, b_model: str, *, first_max_new: int,
              seed: int = 0) -> dict[str, ArmFiles]:
-    """Old ``reason_ci.discover`` over the union of legacy reason roots: per arm the first-pass file at
+    """Old ``reason_ci.discover`` over the :func:`overlay` of legacy reason roots: per arm the first-pass file at
     ``first_max_new`` and ``seed`` (model-keyed natives over pair-keyed, then most rows, then newest mtime) and the
-    retry file of the same core settings with the most rows. Copies on hot disk do not keep the old mtimes, so a pick
-    that only mtime decided is reported in ``ties``."""
-    files: list[tuple[Path, bool]] = []
-    for root in roots:
-        broot = Path(root) / bench
-        files += [(p, False) for p in sorted((broot / f"{a_model}-to-{b_model}").glob("*.jsonl"))]
-        for m in dict.fromkeys((a_model, b_model)):
-            files += [(p, True) for p in sorted((broot / "native" / m).glob("*.jsonl"))]
+    retry file of the same core settings with the most rows. A pick that only mtime decided is reported in ``ties``."""
+    files = [(p, False) for p in overlay(roots, f"{bench}/{a_model}-to-{b_model}")]
+    for m in dict.fromkeys((a_model, b_model)):
+        files += [(p, True) for p in overlay(roots, f"{bench}/native/{m}")]
     firsts: dict[str, list[tuple[bool, int, float, Path, dict[str, Any]]]] = {}
     retries: dict[str, list[tuple[Path, dict[str, Any]]]] = {}
     for p, model_keyed in files:
@@ -426,12 +410,10 @@ def trace_file(roots: Sequence[Path], bench_split: str, model: str, max_new: int
     """Old ``task_stage2.trace_file`` (target "model"): the unique native ``full-*`` file of ``model`` on
     ``<bench>_task_<split>`` at seed 0 and ``max_new`` (thinking-on: trace_tokens + 64; off: the first-pass budget)."""
     hits = []
-    for root in roots:
-        d = Path(root) / bench_split / "native" / model
-        for p in sorted(d.glob("full-*.jsonl")) if d.exists() else ():
-            st = reason_header(p).get("settings", {})
-            if st.get("seed") == 0 and st.get("max_new") == max_new and st.get("native") == "full":
-                hits.append(p)
+    for p in overlay(roots, f"{bench_split}/native/{model}", "full-*.jsonl"):
+        st = reason_header(p).get("settings", {})
+        if st.get("seed") == 0 and st.get("max_new") == max_new and st.get("native") == "full":
+            hits.append(p)
     if len(hits) != 1:
         raise FileNotFoundError(f"need exactly one {model} trace file for {bench_split} (seed 0, max_new {max_new}); "
                                 f"found {[str(h) for h in hits]}")
@@ -439,14 +421,6 @@ def trace_file(roots: Sequence[Path], bench_split: str, model: str, max_new: int
 
 
 # ------------------------------------------------------------------------------------------------- choice caches
-def cache_path(root: Path, *, model: str | None = None, pair: str | None = None, bench_key: str) -> Path:
-    """``<cache root>/native/<model>/<bench>.json`` or ``<cache root>/transfer/<A>-to-<B>/<bench>.json``."""
-    if (model is None) == (pair is None):
-        raise ValueError("one of model / pair")
-    sub = Path("native") / model.replace("/", "_") if model else Path("transfer") / pair  # type: ignore[union-attr]
-    return Path(root) / sub / f"{bench_key}.json"
-
-
 def cache_rows(path: Path, want: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
     """exact_id -> (components, value) of the cache rows whose components match every key of ``want`` and whose
     value has a ``correct`` (old ``analysis._rowvals``; a later matching row of the same exact id replaces an earlier

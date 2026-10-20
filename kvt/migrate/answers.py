@@ -14,8 +14,8 @@
   ``row_provider``. Migrated: ``index_rule = "prompt_order"`` and the backend the pair declares in
   ``backends.legacy["answers"]`` (``BackendId.legacy_set``; rows keep their provider).
 
-A store whose turns were cut from a longer cap (the 8B set: ``truncated_from``) is filed under the ORIGINAL cap with the
-note ``answers truncated from cap <N>``; the cut turns end as ``finish = "length"``.
+The set's cap is the legacy one (the store manifest's ``cap``, the contract's ``cont_len``): a recipe names the set by
+that cap. No plotted set was cut from a longer cap, so a ``truncated_from`` store is refused.
 """
 
 from __future__ import annotations
@@ -85,20 +85,20 @@ def _row(header: AnswerSetHeader, prow: PromptRow, ids: Sequence[int], tok: Any,
 
 
 # ------------------------------------------------------------------------------------------------- local stores
-def convert_group_stores(*, receiver: ModelSpec, tok: Any, prompt_set: PromptSet, store_dir: Path, cap: int,
+def convert_group_stores(*, receiver: ModelSpec, tok: Any, prompt_set: PromptSet, store_dir: Path,
                          rules: GlobalsConfig, served: Mapping[str, str]) -> MigratedSet:
-    """A ``policy_answers/<M>/cap<N>/`` directory (module doc). ``cap`` = the set's generation cap (tail + turn; the
-    original cap for a truncated store), ``served`` = the provenance recorded per row."""
+    """A ``policy_answers/<M>/cap<N>/`` directory (module doc); ``served`` = the provenance recorded per row."""
     man = read_json(Path(store_dir) / "manifest.json")
     if not isinstance(man, dict) or "store_files" not in man:
         raise LegacyFormatError(f"{store_dir}/manifest.json: not a policy-answers manifest")
-    n_tr, n_he = int(man["n_train_rows"]), int(man["n_heldout_rows"])
+    if man.get("truncated_from"):
+        raise AnswerMigrationError(f"{store_dir}: a store cut from a longer cap is not a set of record")
+    n_tr, n_he, cap = int(man["n_train_rows"]), int(man["n_heldout_rows"]), int(man["cap"])
     if n_tr + n_he > len(prompt_set.rows):
         raise AnswerMigrationError(f"{store_dir}: {n_tr + n_he} fit rows, prompt set has {len(prompt_set.rows)}")
     hf = BackendId(kind="hf")
     header = make_header(receiver, tok, backend=hf, prompt_set=prompt_set, cap=cap, rules=rules,
                          index_rule=f"legacy_fit_order(n_train={n_tr},n_heldout={n_he})", notes=())
-    cut: set[str] = set()
     rows: dict[str, AnswerRow] = {}
     index: dict[str, int] = {}
     checked: list[dict[str, object]] = []
@@ -115,10 +115,7 @@ def convert_group_stores(*, receiver: ModelSpec, tok: Any, prompt_set: PromptSet
         flag = flags.pop()
         tail = header.tail_ids[flag_key(flag)]
         turn_cap = int(rec["cont_len"])
-        if rec.get("truncated_from"):   # the source store file it was cut from: its name carries the cap
-            name = Path(str(rec["truncated_from"])).name
-            cut.add(parse_store_name(name)["cap"] if name.endswith(".json") else name)
-        elif turn_cap + len(tail) != cap:
+        if rec.get("truncated_from") or turn_cap + len(tail) != cap:
             raise AnswerMigrationError(f"{path}: turn cap {turn_cap} + tail {len(tail)} != set cap {cap}")
         if dict(rec["sampling"]) != keys.plain(header.sampling[flag_key(flag)]):
             raise AnswerMigrationError(f"{path}: sampling {rec['sampling']} != globals sampling "
@@ -136,13 +133,11 @@ def convert_group_stores(*, receiver: ModelSpec, tok: Any, prompt_set: PromptSet
             prow = prompt_set.rows[c]
             rows[prow.id] = _row(header, prow, turn, tok, thinking=flag, seed_index=i, served=served)
             index[prow.id] = i
-        checked.append({"file": f["name"], "rows": len(conts), "thinking": flag, "turn_cap": turn_cap,
-                        "truncated_from": rec.get("truncated_from")})
+        checked.append({"file": f["name"], "rows": len(conts), "thinking": flag, "turn_cap": turn_cap})
     order = [r.id for r in prompt_set.rows[: n_tr + n_he]]
     missing = [i for i in order if i not in rows]
     if missing:
         raise AnswerMigrationError(f"{store_dir}: {len(missing)} fit rows without a turn (e.g. {missing[:3]})")
-    header = replace(header, notes=tuple(f"answers truncated from cap {c}" for c in sorted(cut)))
     return MigratedSet(header=header, rows=tuple(rows[i] for i in order), seed_index=index,
                        report={"files": checked, "stopped": sum(r.finish == "stop" for r in rows.values())})
 
@@ -173,7 +168,7 @@ def backend_of_endpoints(used: Sequence[OpenRouterEndpoint], declared: Sequence[
     raise AnswerMigrationError(f"rows mix endpoints {names}; the pair must declare them in backends.legacy")
 
 
-def convert_glm_contract(*, receiver: ModelSpec, tok: Any, prompt_set: PromptSet, contract: Path, cap: int,
+def convert_glm_contract(*, receiver: ModelSpec, tok: Any, prompt_set: PromptSet, contract: Path,
                          rules: GlobalsConfig, endpoints: Mapping[str, OpenRouterEndpoint],
                          declared: Sequence[str] | None) -> MigratedSet:
     """The GLM-5.3 contract file + its ``.manifest.json`` (module doc)."""
@@ -181,8 +176,7 @@ def convert_glm_contract(*, receiver: ModelSpec, tok: Any, prompt_set: PromptSet
     man = read_json(Path(str(contract) + ".manifest.json"))
     if not isinstance(rec, dict) or not isinstance(man, dict) or "rows" not in rec:
         raise LegacyFormatError(f"{contract}: not a GLM policy contract (+ manifest)")
-    if int(rec["cont_len"]) != cap:
-        raise AnswerMigrationError(f"{contract}: cont_len {rec['cont_len']} != set cap {cap}")
+    cap = int(rec["cont_len"])
     tags = {str(i): str(v).split(" (")[0] for i, v in man["row_provider"].items()}
     used = {t: endpoint_of_tag(t, endpoints, receiver.name) for t in sorted(set(tags.values()))}
     backend = backend_of_endpoints(list(used.values()), declared, endpoints)

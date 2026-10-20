@@ -6,14 +6,18 @@ Sections:
 * ``legacy_root`` (absolute; the old ``/workspace/lambda_OT/kvt``) and ``[models]`` (new model name -> old registry
   name: old result dirs, pair strings and policy store keys use the old names).
 * ``[benches]``: eval id -> the old bench name of its result files (choice evals: the cache bench base).
-* ``[[studies]]`` (one per pair): ``reason`` / ``cache`` roots (searched as one union, like the old pods' overlaid
-  roots), ``choice_suffix`` (Mistral ``_bos``), ``[studies.maps.<name>]`` (``file`` | ``store``, ``id`` = the legacy
-  run hash ``rc-<12 hex>`` naming ``maps/legacy/<pair>/<id>/``, the legacy arm cfgs ``cfg_on`` / ``cfg_off`` whose rows
-  the plot read, ``answers`` = the answer set it trained on, ``record`` = its selection JSON, ``trained`` = identity
-  overrides, ``notes`` for its LEGACY.md), ``[studies.controls.<name>]`` (``lora`` | ``sft``, ``cfg`` = the legacy
-  arm, ``data_key`` pin) and ``[studies.traces.<eval>]`` (explicit legacy trace files per split).
+* ``[[prompt_sets]]``: legacy built prompt files converted into the prompt set's contexts pin (``name`` of
+  ``configs/prompts``, ``path``, ``head_model`` = the model whose chat head the legacy prefixes open with).
+* ``[[studies]]`` (one per pair): ``reason`` / ``cache`` roots in priority order (one union, like the old pods'
+  overlaid roots: a file under several roots is read from the first), ``choice_suffix`` (Mistral ``_bos``), ``store``
+  (the default mapper stores of its maps), ``[studies.maps.<name>]`` (``file`` | ``store``, ``id`` = the legacy run
+  hash ``rc-<12 hex>`` naming ``maps/legacy/<pair>/<id>/``, default ``cfg_on``; the legacy arm cfgs ``cfg_on`` /
+  ``cfg_off`` whose rows the plot read, ``answers`` = the answer set it trained on, ``record`` = its selection JSON,
+  ``trained`` = identity overrides, ``notes`` for its LEGACY.md), ``[studies.controls.<name>]`` (``lora`` | ``sft``,
+  ``cfg`` = the legacy arm, ``data_key`` pin) and ``[studies.traces.<eval>]`` (explicit legacy trace files per
+  split).
 * ``[[answers]]``: one answer set each (``format`` ``policy_store`` | ``glm_contract``, ``path``, the receiver, the
-  prompt set, the pair + map whose recipe names its cap, ``served``).
+  prompt set, the pair whose ``backends.legacy`` declares its endpoints, ``served``); its cap is the legacy one.
 * ``[scorer_locks]``: scorer -> the harness lock its plotted legacy score rows are filed under.
 * ``[[stats]]``: legacy GLM moments dirs (``state_dir``: a glob matching exactly one dir), the pair + map whose stage-1
   doc set keys them, ``docs_sha`` pin (else the pod resolver selects the doc set).
@@ -100,8 +104,14 @@ class AnswerSource:
     receiver: str
     prompt_set: str
     pair: str
-    map: str
     served: Mapping[str, str]
+
+
+@dataclass(frozen=True)
+class PromptSetSource:
+    name: str
+    path: str
+    head_model: str
 
 
 @dataclass(frozen=True)
@@ -132,6 +142,7 @@ class Manifest:
     studies: tuple[Study, ...]
     answers: tuple[AnswerSource, ...]
     stats: tuple[StatsSource, ...]
+    prompt_sets: tuple[PromptSetSource, ...] = ()
     scorer_locks: Mapping[str, str] = field(default_factory=dict)
     spots: tuple[Spot, ...] = ()
     spot_tol: float = 0.0
@@ -144,17 +155,13 @@ class Manifest:
     def old_pair(self, source: str, receiver: str) -> str:
         return f"{self.old_name(source)}-to-{self.old_name(receiver)}"
 
-    def answer_set(self, name: str) -> AnswerSource:
-        for a in self.answers:
-            if a.name == name:
-                return a
-        raise ManifestError(f"no [[answers]] named {name!r}")
 
-
-def _map(d: Any, where: str) -> MapSource:
-    d = _table(d, where, {"id"}, {"file", "store", "record", "cfg_on", "cfg_off", "answers", "trained", "notes"})
+def _map(d: Any, where: str, store: tuple[str, ...]) -> MapSource:
+    d = _table(d, where, set(), {"id", "file", "store", "record", "cfg_on", "cfg_off", "answers", "trained", "notes"})
+    if "file" not in d and store:
+        d = {"store": list(store), **d}
     _one_of(d, "file", "store", where)
-    rid = str(d["id"])
+    rid = str(d.get("id", d.get("cfg_on")))
     if not (rid.startswith("rc-") and len(rid) == 15):
         raise ManifestError(f"{where}: id must be 'rc-<12 hex>', got {rid!r}")
     trained = d.get("trained", {})
@@ -173,12 +180,13 @@ def _control(d: Any, where: str) -> ControlSource:
 
 
 def _study(d: Any, where: str) -> Study:
-    d = _table(d, where, {"pair"}, {"reason", "cache", "choice_suffix", "maps", "controls", "traces"})
+    d = _table(d, where, {"pair"}, {"reason", "cache", "choice_suffix", "store", "maps", "controls", "traces"})
+    store = _strs(d.get("store", []), where)
     traces = {e: _table(t, f"{where}.traces.{e}", set(), {"task_train", "task_val"})
               for e, t in (d.get("traces") or {}).items()}
     return Study(pair=d["pair"], reason=_strs(d.get("reason", []), where), cache=_strs(d.get("cache", []), where),
                  choice_suffix=str(d.get("choice_suffix", "")),
-                 maps={k: _map(v, f"{where}.maps.{k}") for k, v in (d.get("maps") or {}).items()},
+                 maps={k: _map(v, f"{where}.maps.{k}", store) for k, v in (d.get("maps") or {}).items()},
                  controls={k: _control(v, f"{where}.controls.{k}") for k, v in (d.get("controls") or {}).items()},
                  traces=traces)
 
@@ -188,19 +196,22 @@ def load_manifest(path: Path | None = None) -> Manifest:
     path = Path(path) if path is not None else DEFAULT_MANIFEST
     with path.open("rb") as f:
         d = _table(tomllib.load(f), str(path), {"legacy_root"},
-                   {"models", "benches", "scorer_locks", "studies", "answers", "stats", "spot", "spot_tol"})
+                   {"models", "benches", "scorer_locks", "prompt_sets", "studies", "answers", "stats", "spot",
+                    "spot_tol"})
     root = Path(d["legacy_root"])
     if not root.is_absolute():
         raise ManifestError(f"{path}: legacy_root must be absolute")
     answers = []
     for i, a in enumerate(d.get("answers", [])):
         where = f"answers[{i}]"
-        a = _table(a, where, {"name", "format", "path", "receiver", "prompt_set", "pair", "map"}, {"served"})
+        a = _table(a, where, {"name", "format", "path", "receiver", "prompt_set", "pair"}, {"served"})
         if a["format"] not in ("policy_store", "glm_contract"):
             raise ManifestError(f"{where}: format must be policy_store or glm_contract")
         answers.append(AnswerSource(**{**a, "served": dict(a.get("served", {}))}))
     stats = tuple(StatsSource(**_table(s, f"stats[{i}]", {"pair", "map", "state_dir"}, {"docs_sha"}))
                   for i, s in enumerate(d.get("stats", [])))
+    prompt_sets = tuple(PromptSetSource(**_table(p, f"prompt_sets[{i}]", {"name", "path", "head_model"}, set()))
+                        for i, p in enumerate(d.get("prompt_sets", [])))
     spots = tuple(Spot(**_table(s, f"spot[{i}]", {"pair", "eval", "arm", "mean", "n", "source"}, set()))
                   for i, s in enumerate(d.get("spot", [])))
     studies = tuple(_study(s, f"studies[{i}]") for i, s in enumerate(d.get("studies", [])))
@@ -212,5 +223,5 @@ def load_manifest(path: Path | None = None) -> Manifest:
             if ms.answers is not None and ms.answers not in names:
                 raise ManifestError(f"{path}: {s.pair} map {m} names unknown answer set {ms.answers!r}")
     return Manifest(legacy_root=root, models=dict(d.get("models", {})), benches=dict(d.get("benches", {})),
-                    studies=studies, answers=tuple(answers), stats=stats, scorer_locks=dict(d.get("scorer_locks", {})),
-                    spots=spots, spot_tol=float(d.get("spot_tol", 0.0)))
+                    studies=studies, answers=tuple(answers), stats=stats, prompt_sets=prompt_sets,
+                    scorer_locks=dict(d.get("scorer_locks", {})), spots=spots, spot_tol=float(d.get("spot_tol", 0.0)))

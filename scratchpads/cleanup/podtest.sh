@@ -1,0 +1,17 @@
+#!/bin/bash
+# Run tests (or any command) for the CURRENT orcd working tree on the H200 dev pod, without git.
+# Usage: bash scratchpads/cleanup/podtest.sh <agent-id> <command...>
+#   e.g. bash scratchpads/cleanup/podtest.sh R2-gqa .venv/bin/python -m pytest tests/models_gqa -q -x
+# It syncs kvt/ configs/ tests/ scripts/ pyproject.toml (no data, no .venv) to /root/kvc-test/<agent-id>/ on the pod,
+# links the pod's verified venv, and runs the command there with KVT_HOT/KVT_DURABLE pointing at private scratch dirs.
+# The pod: 1x H200 (141 GB), 192 CPUs, 2 TB RAM. Weights in /root/hf-hub (HF_HUB_CACHE).
+set -euo pipefail
+ID=$1; shift
+POD="root@103.196.86.60"; PORT=47790; KEY=~/.ssh/id_ed25519
+SRC=/home/xqsun/kv_cache
+DST=/root/kvc-test/$ID
+ssh -o BatchMode=yes -p $PORT -i $KEY $POD "mkdir -p $DST"
+rsync -rlt --no-owner --no-group --no-perms --delete -e "ssh -o BatchMode=yes -p $PORT -i $KEY" --exclude .venv --exclude __pycache__ --exclude '*.pyc' \
+  $SRC/kvt $SRC/configs $SRC/tests $SRC/scripts $SRC/pyproject.toml $SRC/uv.lock $POD:$DST/
+CMD=$(printf '%q ' "$@")
+ssh -o BatchMode=yes -p $PORT -i $KEY $POD "cd $DST && ln -sfn /root/kvc/.venv .venv && export HF_HUB_CACHE=/root/hf-hub HF_DATASETS_OFFLINE=1 KVT_HOT=/root/kvt-test/$ID KVT_DURABLE=/root/kvt-test/$ID/durable PYTHONPATH=$DST OMP_NUM_THREADS=16 && mkdir -p \$KVT_HOT && timeout 3000 $CMD"

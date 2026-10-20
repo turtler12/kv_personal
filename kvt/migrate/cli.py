@@ -1,6 +1,6 @@
-"""``kvt migrate`` entry points (``python -m kvt.migrate.cli`` until ``kvt/cli.py`` wires it):
+"""``kvt migrate`` (wired in ``kvt/cli.py``; also ``python -m kvt.migrate.cli``):
 
-    kvt migrate plan|apply|verify [--only answers,maps,stats,traces,controls,results,scores] [--manifest PATH]
+    kvt migrate plan|apply|verify [--only data,answers,maps,stats,traces,controls,results,scores] [--manifest PATH]
                                   [--no-mirror]
     kvt migrate spot [--manifest PATH]
 

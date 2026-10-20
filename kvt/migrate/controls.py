@@ -33,12 +33,6 @@ class ControlMigrationError(ValueError):
     """A legacy checkpoint does not match its control config."""
 
 
-def lora_paths(root: Path, name: str) -> tuple[Path, Path]:
-    """(``<name>.lora.safetensors``, ``<name>.lora.json``) in an old reasoning-mapper root."""
-    st = Path(root) / f"{name}.lora.safetensors"
-    return st, st.with_suffix(".json")
-
-
 def convert_lora(cfg: LoraKLControl, *, weights: Path | None, record: Path) -> tuple[dict[str, torch.Tensor], dict[str, Any]]:
     """(new tensors, legacy record) of an old A+LoRA fit; checks rank / alpha / targets against ``cfg``."""
     rec = read_json(record)

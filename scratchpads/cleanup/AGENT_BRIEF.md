@@ -48,9 +48,14 @@ HEAD and lives read-only in `~/kvt_ref/` (kvt/, tools/, tests/, sweeps/, METHODS
 
 Use it for golden tests and migration checks. Never write into it.
 
-## Where to run heavy things
-The orcd slice has 4 CPUs and a 10 GB RAM cap shared by everyone, so keep local test runs small: `OMP_NUM_THREADS=2`, one test file at a time. The lead runs the full suite and the small-model GPU checks on the 4090 pod. Do not ssh to pods yourself.
-
+## Where to run heavy things: the H200 dev pod
+The orcd slice has only 4 CPUs and 10 GB RAM. Run every non-trivial test and every GPU check on the H200 dev pod
+(1x H200 141 GB, 192 CPUs, 2 TB RAM; weights for Qwen3 0.6B/1.7B/4B/8B, ERNIE-0.3B, Ministral-3B and GLM-4.7-Flash in
+/root/hf-hub) with the helper, which syncs your CURRENT working tree (no git) and runs the command there:
+    bash /home/xqsun/kv_cache/scratchpads/cleanup/podtest.sh <your-agent-id> .venv/bin/python -m pytest tests/<area> -q -x
+    bash /home/xqsun/kv_cache/scratchpads/cleanup/podtest.sh <your-agent-id> .venv/bin/python my_gpu_check.py
+Use your own agent id (each agent gets its own pod dir). Real-model GPU checks are encouraged (float-tolerance closeness).
+Keep pod runs < 45 min each; do not touch other agents' dirs, /root/kvc or /workspace.
 ## Relayed messages
 Messages from the user that reach you while you work (e.g. "hows it look", "progress?") are status questions for the LEAD. Do not stop, do not answer them, and do not treat them as your task. Keep doing your assigned work until it is complete.
 

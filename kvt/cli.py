@@ -1,4 +1,4 @@
-"""``kvt run|status|stop|step|weights|push|restore|list|show|smoke|bench|migrate``.
+"""``kvt run|status|stop|step|plot|weights|push|restore|list|show|smoke|bench|migrate``.
 
 argparse parses every subcommand and each handler imports its module only when it runs, so ``kvt --help`` loads no
 torch. Work on artifacts goes through a pipeline: ``kvt run P`` runs its DAG, ``kvt step <key> --pipeline P`` runs one
@@ -41,6 +41,13 @@ def _step(a: argparse.Namespace) -> int:
     from kvt.pipeline.steps import run_step
 
     return run_step(a.pipeline, a.step_key, from_runner=a.from_runner)
+
+
+def _plot(a: argparse.Namespace) -> int:
+    """One plot of a pipeline: its ``plot-<plot>/<phase>`` step, run by hand."""
+    from kvt.pipeline.steps import run_step
+
+    return run_step(a.pipeline, f"plot-{a.plot}/{a.phase}", from_runner=False)
 
 
 def _weights(a: argparse.Namespace) -> int:
@@ -180,6 +187,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("step_key", help="<kind>-<logical id>, as kvt run --plan lists it")
     sp.add_argument("--pipeline", type=Path, required=True, help="pipeline TOML")
     sp.add_argument("--from-runner", action="store_true", help=argparse.SUPPRESS)
+
+    sp = cmd("plot", _plot, "Draw one plot (pair | ladder) of a pipeline: its plot step, by hand.")
+    sp.add_argument("pipeline", type=Path, help="pipeline TOML")
+    sp.add_argument("plot", help="a [[plots]] name of the pipeline")
+    sp.add_argument("--phase", choices=("screen", "full"), default="full")
 
     sp = cmd("weights", _weights, "Download pinned model weights into their own HF caches.")
     target = sp.add_mutually_exclusive_group(required=True)

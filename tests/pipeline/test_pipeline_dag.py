@@ -141,6 +141,7 @@ def test_scores_plots_and_phase_order(tmp_path: Path) -> None:
     shards = sorted(tuple(n.spec.extent["shard"]) for n in e_full)
     assert len(shards) > 1 and shards == [(i, len(shards)) for i in range(len(shards))]
     assert s_screen.key in s_full.deps and {n.key for n in e_full} <= set(s_full.deps)
+    assert all(s_screen.key in n.deps for n in e_full)                       # screen, score, then full
     assert not nodes(dag, "score", eval="hellaswag")                       # choice evals are scored in run
     plot_screen = next(n for n in nodes(dag, "plot") if n.phase == "screen")
     assert s_screen.key in plot_screen.deps

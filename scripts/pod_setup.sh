@@ -6,8 +6,8 @@
 # 1. code: clone branch lily into DIR (default /root/kvc), or fast-forward an existing checkout (never a worktree;
 #    agent forwarding with the GitHub key: `ssh-add ~/.ssh/id_ed25519_github; ssh -A ...`);
 # 2. source scripts/env.sh (KVT_DURABLE / KVT_HOT and the local caches);
-# 3. uv sync --locked (+ the "scorers" extra) into $KVT_HOT/_hot/venv with a LOCAL uv cache (a geesefs uv cache fails
-#    "Operation not permitted"), deleted afterwards;
+# 3. restore the prebuilt env artifact (scripts/venv), then uv sync --locked (+ the "scorers" extra) into
+#    $KVT_HOT/_hot/venv with a LOCAL uv cache (a geesefs uv cache fails "Operation not permitted"), deleted afterwards;
 # 4. in parallel: `kvt weights --pipeline P` (pinned revisions from configs/models into each model's own HF cache;
 #    network) and `kvt restore --pipeline P` (the ONE serial /workspace reader: data pins, artifacts, resume state);
 # 5. after the restore: the scorer environments (the DAG's scorer_env steps, through the runner), and
@@ -61,7 +61,12 @@ say "roots: durable=$KVT_DURABLE hot=$KVT_HOT"
 # -- 3. venv ---------------------------------------------------------------------------------------------------------
 command -v uv > /dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh > "$LOGS/uv_install.log" 2>&1; \
   export PATH="$HOME/.local/bin:$PATH"; }
-UV_CACHE_DIR="$KVT_HOT/_hot/uv-cache" UV_HTTP_TIMEOUT=120 uv sync --locked --extra scorers > "$LOGS/venv.log" 2>&1
+# One sequential /workspace read of the env artifact for this uv.lock (no PyPI); uv sync then installs only the editable
+# kvt (or the lock delta from an older artifact, or everything when there is none).
+bash "$CHECKOUT/scripts/venv/restore_env.sh" "$CHECKOUT" "$UV_PROJECT_ENVIRONMENT" > "$LOGS/venv_restore.log" 2>&1
+say "venv restore rc=$?: $(tail -n 1 "$LOGS/venv_restore.log")"
+UV_CACHE_DIR="$KVT_HOT/_hot/uv-cache" UV_CONCURRENT_DOWNLOADS=16 UV_HTTP_TIMEOUT=60 UV_HTTP_RETRIES=5 \
+  uv sync --locked --extra scorers > "$LOGS/venv.log" 2>&1
 VENV_RC=$?
 rm -rf "$KVT_HOT/_hot/uv-cache"
 [ $VENV_RC -eq 0 ] || { say "uv sync failed (rc $VENV_RC): tail $LOGS/venv.log"; tail -n 20 "$LOGS/venv.log"; exit 1; }

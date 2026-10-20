@@ -2,9 +2,10 @@
 (``kvt/migrate/legacy.toml``) and the configs, convert every legacy artifact behind the plots of record into the new
 tree on HOT disk (the push writer mirrors it to durable), and write reports under ``<hot>/migration/``.
 
-Kinds, in dependency order: ``answers`` -> ``maps`` (records name their answer set) -> ``stats`` -> ``traces`` (receiver
-trace rows and the eval-row targets of the controls, on the task splits) -> ``controls`` (their data keys are those
-rows' result keys) -> ``results`` (need map / control digests) -> ``scores``.
+Kinds, in dependency order: ``data`` (prompt-set contexts pins from the legacy built prompt files) -> ``answers`` ->
+``maps`` (records name their answer set) -> ``stats`` -> ``traces`` (receiver trace rows and the eval-row targets of
+the controls, on the task splits) -> ``controls`` (their data keys are those rows' result keys) -> ``results`` (need
+map / control digests) -> ``scores``.
 
 * **Maps** are converted read-only into ``maps/legacy/<pair>/<id>/`` (``id`` = the legacy run hash) with a
   ``LEGACY.md`` listing how their recipe differs from the clean code (SPEC section 10); a pair entry naming the map
@@ -31,6 +32,7 @@ tokenizers on the pod) unless the manifest pins them; a gold SFT control's data 
 from __future__ import annotations
 
 import fnmatch
+import json
 import logging
 import shutil
 import traceback
@@ -64,11 +66,11 @@ from kvt.migrate import results as R
 from kvt.migrate import stats as S
 from kvt.migrate.spec import Manifest, MapSource, Study, load_manifest
 from kvt.models.base import CacheSpec, routing
-from kvt.store.atomic import read_json, write_json_atomic
+from kvt.store.atomic import read_json, sha256_bytes, sha256_file, write_bytes_atomic, write_json_atomic
 
 log = logging.getLogger(__name__)
 
-KINDS = ("answers", "maps", "stats", "traces", "controls", "results", "scores")
+KINDS = ("data", "answers", "maps", "stats", "traces", "controls", "results", "scores")
 ACTIONS = ("plan", "apply", "verify", "spot")
 DIGESTS = "map_digests.json"
 TRACE_SPLITS: tuple[ItemSet, ItemSet] = ("task_train", "task_val")
@@ -215,6 +217,7 @@ class Context:
     reports: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     digests: dict[str, Any] = field(default_factory=dict)
     _pairs: dict[str, PairConfig] = field(default_factory=dict)
+    found: dict[tuple[Any, ...], dict[str, L.ArmFiles]] = field(default_factory=dict)
 
     @cached_property
     def models(self) -> dict[str, ModelSpec]:
@@ -290,21 +293,49 @@ def split_keys(ctx: Context, pair: PairConfig, eval_id: str) -> str:
                                 for s in TRACE_SPLITS})
 
 
+# ------------------------------------------------------------------------------------------------- data
+def _one_prompt_set(ctx: Context, p: Any) -> dict[str, Any]:
+    """The contexts pin ``data/<pin>/`` of prompt set ``p.name`` from its legacy built rows (SCHEMAS.md section 13):
+    the file must be the one the TOML's provenance names (sha256), and the TOML must reproduce every legacy prompt."""
+    from kvt.config.load import load_prompts, to_dict
+    from kvt.data.prompts import contexts_from_legacy
+    from kvt.models.chat import for_spec
+
+    cfg = load_prompts(p.name, root=ctx.configs)
+    if ctx.action == "plan":
+        if not ctx.legacy.exists(p.path):
+            raise FileNotFoundError(p.path)
+        return {"legacy": p.path, "pin": cfg.contexts.pin}
+    src = ctx.legacy.file(p.path)
+    sha, want = sha256_file(src), cfg.provenance.derived_from["sha256"]
+    if sha != want:
+        raise MigrationError(f"{p.path}: sha256 {sha[:12]} != the prompt set's provenance {want[:12]}")
+    rows = contexts_from_legacy(cfg, L.read_lines(src), for_spec(ctx.models[p.head_model]).head)
+    payload = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode()
+    base = Path(ctx.out_root) / paths.data_rel(cfg.contexts.pin)
+    out = {"pin": cfg.contexts.pin, "rows": len(rows), "sha256": sha256_bytes(payload)}
+    if ctx.writes:
+        write_bytes_atomic(base / cfg.contexts.file, payload)
+        write_json_atomic(base / "MANIFEST.json", {
+            "pin": cfg.contexts.pin, "provenance": to_dict(cfg.provenance), "created": R.now(),
+            "files": [{"path": cfg.contexts.file, "size": len(payload), "sha256": out["sha256"]}],
+            "source": f"kvt migrate: contexts_from_legacy({p.path}, sha256 {sha})"})
+    elif ctx.action == "verify" and sha256_file(base / cfg.contexts.file) != out["sha256"]:
+        raise MigrationError(f"{base}: the stored pin differs from the converted legacy rows")
+    return out
+
+
 # ------------------------------------------------------------------------------------------------- answers
 def answer_set(ctx: Context, a: Any) -> A.MigratedSet:
-    pair = ctx.pair(a.pair)
-    s2 = pair.maps[a.map].method.stage2
-    if s2 is None or not isinstance(s2.data, SelfStudyData):
-        raise MigrationError(f"{a.pair} map {a.map} has no self-study stage 2")
     receiver = ctx.models[a.receiver]
-    tok, ps, cap = ctx.resolver.tokenizer(receiver), ctx.resolver.prompt_set(a.prompt_set), s2.data.answers_cap
+    tok, ps = ctx.resolver.tokenizer(receiver), ctx.resolver.prompt_set(a.prompt_set)
     if a.format == "policy_store":
         return A.convert_group_stores(receiver=receiver, tok=tok, prompt_set=ps, store_dir=ctx.legacy.dir(a.path, "*.json"),
-                                      cap=cap, rules=ctx.rules, served={"revision": receiver.revision, **a.served})
+                                      rules=ctx.rules, served={"revision": receiver.revision, **a.served})
     contract = ctx.legacy.file(a.path)
     ctx.legacy.file(f"{a.path}.manifest.json")
-    return A.convert_glm_contract(receiver=receiver, tok=tok, prompt_set=ps, contract=contract, cap=cap,
-                                  rules=ctx.rules, endpoints=ctx.endpoints, declared=pair.backends.legacy.get("answers"))
+    return A.convert_glm_contract(receiver=receiver, tok=tok, prompt_set=ps, contract=contract, rules=ctx.rules,
+                                  endpoints=ctx.endpoints, declared=ctx.pair(a.pair).backends.legacy.get("answers"))
 
 
 def _one_answers(ctx: Context, a: Any) -> dict[str, Any]:
@@ -364,6 +395,14 @@ def _mirror_reason(ctx: Context, study: Study, bench: str, a: str, b: str) -> li
     return [ctx.legacy.local_root() / r for r in study.reason]
 
 
+def discover(ctx: Context, study: Study, bench: str, a: str, b: str, budget: int | None) -> dict[str, L.ArmFiles]:
+    """Old discovery's picks over the study's reason roots (once per bench, models and budget: every arm reads it)."""
+    k = (study.reason, bench, a, b, int(budget or 0))
+    if k not in ctx.found:
+        ctx.found[k] = L.discover(_mirror_reason(ctx, study, bench, a, b), bench, a, b, first_max_new=k[-1])
+    return ctx.found[k]
+
+
 def row_digests(ctx: Context, study: Study, pair: PairConfig, src: MapSource) -> set[str]:
     """The mapper digests the plotted legacy rows of this map carry (reason settings)."""
     found: set[str] = set()
@@ -373,8 +412,7 @@ def row_digests(ctx: Context, study: Study, pair: PairConfig, src: MapSource) ->
         if spec.mode != "generate" or eid not in ctx.manifest.benches:
             continue
         bench = ctx.manifest.benches[eid]
-        roots = _mirror_reason(ctx, study, bench, a, b)
-        picked = L.discover(roots, bench, a, b, first_max_new=int(spec.budget_first or 0)).get(f"A->B@{src.cfg_on}")
+        picked = discover(ctx, study, bench, a, b, spec.budget_first).get(f"A->B@{src.cfg_on}")
         if picked is not None and picked.first_settings.get("mapper_digest"):
             found.add(str(picked.first_settings["mapper_digest"]))
     return found
@@ -410,6 +448,8 @@ def _one_map(ctx: Context, study: Study, pair: PairConfig, name: str, src: MapSo
     digests = row_digests(ctx, study, pair, src)
     file_rel, selection = src.file, src.record
     if file_rel is None:
+        if not digests:
+            raise FileNotFoundError(f"no plotted rows of {src.cfg_on} (the map was never evaluated)")
         if len(digests) != 1:
             raise MigrationError(f"rows of {src.cfg_on} carry {len(digests)} mapper digests: {sorted(digests)}")
         file_rel, sel = find_in_store(ctx, src.store, ctx.manifest.old_pair(pair.source, pair.receiver),
@@ -522,10 +562,9 @@ def legacy_task_files(ctx: Context, study: Study, pair: PairConfig, eid: str, wh
         raise MigrationError(f"{eid}: bench {spec.bench} has no task splits")
     a, b = ctx.manifest.old_name(pair.source), ctx.manifest.old_name(pair.receiver)
     bench_split = f"{task}_task_{which.removeprefix('task_')}"
-    roots = _mirror_reason(ctx, study, bench_split, a, b)
     if spec.mode == "traces":
-        return L.trace_file(roots, bench_split, b, int(spec.budget_first or 0)), None
-    picked = L.discover(roots, bench_split, a, b, first_max_new=int(spec.budget_first or 0)).get("B")
+        return L.trace_file(_mirror_reason(ctx, study, bench_split, a, b), bench_split, b, int(spec.budget_first or 0)), None
+    picked = discover(ctx, study, bench_split, a, b, spec.budget_first).get("B")
     if picked is None:
         raise FileNotFoundError(f"no {b} seed-0 first pass at {spec.budget_first} on {bench_split}")
     return picked.first, picked.retry
@@ -703,23 +742,6 @@ def choice_rows(ctx: Context, study: Study, pair: PairConfig, spec: EvalSpec, ar
     raise FileNotFoundError(f"no cache rows for {arm.label} on {spec.id} in {rel}")
 
 
-def result_jobs(ctx: Context, study: Study) -> Iterable[ResultJob | tuple[str, Exception]]:
-    pair = ctx.pair(study.pair)
-    maps, ctrls = artifacts(ctx, pair)
-    for eid in _pair_eval_ids(ctx, pair):
-        spec = ctx.evals.evals[eid]
-        try:
-            arms = pair_arms(ctx, pair, spec, maps, ctrls)
-        except Exception as e:  # noqa: BLE001
-            yield f"{pair.name}/{eid}", e
-            continue
-        for arm in arms:
-            try:
-                yield _result_job(ctx, study, pair, spec, arm)
-            except Exception as e:  # noqa: BLE001
-                yield f"{pair.name}/{eid}/{arm.label}", e
-
-
 def _result_job(ctx: Context, study: Study, pair: PairConfig, spec: EvalSpec, arm: ArmId) -> ResultJob:
     version, _task = ctx.resolver.bench(spec.bench)
     t = R.EvalTarget(spec=spec, items_set="eval", items=(), bench_version=version, arm=arm, rules=ctx.rules)
@@ -730,8 +752,7 @@ def _result_job(ctx: Context, study: Study, pair: PairConfig, spec: EvalSpec, ar
     if bench is None:
         raise MigrationError(f"{spec.id}: no old bench name in [benches]")
     oa, ob, old_arm = legacy_arm(ctx, study, pair, arm)
-    roots = _mirror_reason(ctx, study, bench, oa, ob)
-    picked = L.discover(roots, bench, oa, ob, first_max_new=int(spec.budget_first or 0)).get(old_arm)
+    picked = discover(ctx, study, bench, oa, ob, spec.budget_first).get(old_arm)
     if picked is None:
         raise FileNotFoundError(f"no legacy {old_arm} first pass at {spec.budget_first} for {bench} ({oa}-to-{ob})")
     if arm.kind == "mapped" and picked.first_settings.get("mapper_digest") != \
@@ -799,16 +820,21 @@ def _one_scores(ctx: Context, job: ResultJob) -> dict[str, Any]:
 
 
 def do_results(ctx: Context, *, scores: bool) -> None:
-    kind = "scores" if scores else "results"
+    """One report entry per (pair, eval, arm) the pair resolves over the migrated maps / controls."""
+    kind, one = ("scores", _one_scores) if scores else ("results", _one_result)
     for study in ctx.manifest.studies:
-        for job in result_jobs(ctx, study):
-            if isinstance(job, tuple):
-                name, e = job
-                ctx.report(kind, name=name, status="missing" if isinstance(e, FileNotFoundError) else "error",
-                           detail=f"{type(e).__name__}: {e}")
+        pair = ctx.pair(study.pair)
+        maps, ctrls = artifacts(ctx, pair)
+        for eid in _pair_eval_ids(ctx, pair):
+            spec = ctx.evals.evals[eid]
+            try:
+                arms = pair_arms(ctx, pair, spec, maps, ctrls)
+            except Exception as e:  # noqa: BLE001 - reported, the walk continues
+                ctx.report(kind, name=f"{pair.name}/{eid}", status="error", detail=f"{type(e).__name__}: {e}")
                 continue
-            _guard(ctx, kind, f"{job.pair}/{job.target.spec.id}/{job.target.arm.label}",
-                   lambda job=job: (_one_scores if scores else _one_result)(ctx, job))
+            for arm in arms:
+                _guard(ctx, kind, f"{pair.name}/{eid}/{arm.label}",
+                       lambda s=study, p=pair, e=spec, a=arm: one(ctx, _result_job(ctx, s, p, e, a)))
 
 
 # ------------------------------------------------------------------------------------------------- spot-check
@@ -860,6 +886,7 @@ def _each(kind: str, entries: Callable[[Manifest], Iterable[Any]], name: Callabl
 
 SPOT = _each("spot", lambda m: m.spots, lambda s: f"{s.pair}/{s.eval}/{s.arm}", _one_spot)
 STEPS: dict[str, Callable[[Context], None]] = {
+    "data": _each("data", lambda m: m.prompt_sets, lambda p: p.name, _one_prompt_set),
     "answers": _each("answers", lambda m: m.answers, lambda a: a.name, _one_answers),
     "maps": _per_study("maps", _one_map, lambda s: s.maps),
     "stats": _each("stats", lambda m: m.stats, lambda s: f"{s.pair}/{s.map}", _one_stats),
