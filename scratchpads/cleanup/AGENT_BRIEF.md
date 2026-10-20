@@ -4,7 +4,7 @@ You are rebuilding the `kvt` package from scratch in `/home/xqsun/kv_cache` (bra
 HEAD and lives read-only in `~/kvt_ref/` (kvt/, tools/, tests/, sweeps/, METHODS.md, BENCHMARKS.md, CLAUDE.md).
 
 ## Specs (in priority order; earlier wins on conflict)
-0. `scratchpads/cleanup/DECISIONS.md`: user/lead decisions, newest item wins. The repo's top-level CLAUDE.md describes the OLD deleted code; ignore it.
+0. `scratchpads/cleanup/SPEC.md`: THE current rules; it wins over everything below. DECISIONS.md is history (read it only for detail SPEC refers to). The repo's top-level CLAUDE.md describes the OLD deleted code; ignore it.
 1. `scratchpads/cleanup/PLAN.md`: the binding plan (user decisions, layout, core design, phases).
 2. `scratchpads/cleanup/critic.md`: corrections to the design. All its fixes apply.
 3. `scratchpads/cleanup/design.md`: the detailed design (signatures, configs, keys, steps).
@@ -53,3 +53,6 @@ The orcd slice has 4 CPUs and a 10 GB RAM cap shared by everyone, so keep local 
 
 ## Relayed messages
 Messages from the user that reach you while you work (e.g. "hows it look", "progress?") are status questions for the LEAD. Do not stop, do not answer them, and do not treat them as your task. Keep doing your assigned work until it is complete.
+
+## Keep it lean
+The user finds the code bloated. Prefer deleting code over adding it. Use one helper instead of copies, and no speculative options. A config field exists only for a real choice; shared rules go in `configs/globals.toml`. Report your net line delta.
