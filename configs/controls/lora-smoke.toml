@@ -1,0 +1,16 @@
+# A+LoRA smoke (the 0.6B -> 1.7B method-smoke pair): the rank-3 recipe on 2 + 2 ZebraLogic trace items, 2 steps.
+extends = "_lora-kl"
+task = "zebralogic"
+rank = 3
+alpha = 3.0
+data = { kind = "traces", task = "zebralogic", traces_eval = "zebralogic_traces", n_train = 2, n_heldout = 2, context_len = 32768, trace_tokens = 1024, drop_looped = true, drop_empty = true, keep_out_of_budget = true, strip_stop = false }
+[cont]
+length = 1024
+[optim]
+steps = 2
+eff_batch = 1
+warmup_steps = 1
+[heldout]
+every = 1
+[stop]
+patience = 2

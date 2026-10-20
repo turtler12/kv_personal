@@ -51,8 +51,8 @@ def test_items_sha_and_order_matter() -> None:
     ids = case["ids"]
     clusters = dict(zip(ids, case["clusters"], strict=True))
     vals = dict(zip(ids, case["arms"]["M"], strict=True))
-    a = ClusterBoot(ids, clusters, n_boot=500).mean_ci(vals)
-    b = ClusterBoot(list(reversed(ids)), clusters, n_boot=500).mean_ci(vals)
+    a = ClusterBoot(ids, clusters, n_boot=500, seed=0).mean_ci(vals)
+    b = ClusterBoot(list(reversed(ids)), clusters, n_boot=500, seed=0).mean_ci(vals)
     assert a.items_sha == items_sha(ids) != b.items_sha
     assert a.mean == pytest.approx(b.mean)
     assert (a.lo, a.hi) != (b.lo, b.hi)       # cluster order = first appearance: the resamples differ
@@ -64,20 +64,25 @@ def test_gap_recovered_rules() -> None:
     low = {i: 0.0 for i in ids}
     high = {i: 1.0 if k % 4 else 0.0 for k, i in enumerate(ids)}
     mapped = {i: 1.0 if k % 2 else 0.0 for k, i in enumerate(ids)}
-    boot = ClusterBoot(ids, clusters, n_boot=2000)
-    g = boot.gap_recovered(mapped, low, high)
+    boot = ClusterBoot(ids, clusters, n_boot=2000, seed=0)
+    strict = {"require_sig": True, "require_positive": True}
+    none = {"require_sig": False, "require_positive": False}
+    g = boot.gap_recovered(mapped, low, high, **strict)
     assert g is not None and g.mean == pytest.approx(20 / 30)
-    assert boot.gap_recovered(mapped, high, low) is None                    # negative gap: undefined by default
-    assert boot.gap_recovered(mapped, high, low, require_positive=False) is not None
+    assert boot.gap_recovered(mapped, high, low, **strict) is None          # negative gap
+    assert boot.gap_recovered(mapped, high, low, require_sig=True, require_positive=False) is not None
     flat = {i: 0.0 for i in ids}
-    assert boot.gap_recovered(mapped, flat, flat) is None                   # no significant gap
+    assert boot.gap_recovered(mapped, flat, flat, **strict) is None         # no significant gap
+    g0 = boot.gap_recovered(mapped, flat, flat, **none)                    # the 1013 plot of record: no check
+    assert g0 is not None and math.isnan(g0.mean)
+    assert boot.gap_recovered(mapped, low, high, **none) == g
 
 
 def test_empty_and_missing() -> None:
-    boot = ClusterBoot([], {}, n_boot=10)
+    boot = ClusterBoot([], {}, n_boot=10, seed=0)
     assert math.isnan(boot.mean_vec(np.zeros(0)).mean)
-    boot = ClusterBoot(["a", "b"], {"a": "x", "b": "x"}, n_boot=10)
+    boot = ClusterBoot(["a", "b"], {"a": "x", "b": "x"}, n_boot=10, seed=0)
     with pytest.raises(KeyError):
         boot.mean_ci({"a": 1.0})
     with pytest.raises(ValueError):
-        ClusterBoot(["a", "a"], {"a": "x"})
+        ClusterBoot(["a", "a"], {"a": "x"}, n_boot=10, seed=0)

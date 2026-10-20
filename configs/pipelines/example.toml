@@ -7,6 +7,8 @@ retry_backoff_s = [60, 300, 900]     # PLAN runner: 3 retries, backoff 1, 5, 15 
 push_every_s = 600                   # design.md: push after each step and every 600 s
 push_moments_every_s = 3600          # PLAN flagged default: mid-pass moments at most hourly
 push_resume_every_s = 1800           # PLAN flagged default: stage-2 state every 30 min (A/B latest-only)
+heartbeat_s = 30                     # a running step heartbeats every 30 s (SCHEMAS.md section 11)
+stale_after_s = 300                  # a dead pid or a heartbeat older than 5 min requeues the step
 allow_paid = true                    # the GLM job's answer set and natives are paid OpenRouter generations (DECISIONS #4)
 screen_n = "none"                    # every eval screens its own screen_n (100)
 
@@ -47,6 +49,8 @@ pair = "glm4.7-flash__glm5.3"
 source = "none"
 receivers = []
 map = "none"
+# the 1013_p1 plot of record: reason_ci N_BOOT 10000, BOOT_SEED 0, percentile CIs; gap recovered drawn unchecked
+stats = { n_boot = 10000, boot_seed = 0, ci = "percentile95", gap_require_sig = false, gap_require_positive = false }
 
 [[plots]]
 name = "qwen-ladder"
@@ -55,3 +59,5 @@ pair = "none"
 source = "qwen3-1.7b"
 receivers = ["qwen3-4b", "qwen3-8b", "qwen3-14b", "qwen3-32b"]
 map = "sup1k"
+# the 1013_p1 plot of record: reason_ci N_BOOT 10000, BOOT_SEED 0, percentile CIs; gap recovered drawn unchecked
+stats = { n_boot = 10000, boot_seed = 0, ci = "percentile95", gap_require_sig = false, gap_require_positive = false }

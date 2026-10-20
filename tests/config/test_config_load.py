@@ -1,4 +1,5 @@
-"""kvt.config.load: extends, dotted overrides, the "none" spelling, kind dispatch, unknown / missing keys, round trips."""
+"""kvt.config.load: extends, dotted overrides, the "none" spelling, kind dispatch, unknown / missing keys, round trips,
+prompt sets, control presets, pair-level map resolution, model adapter / chat checks."""
 
 from __future__ import annotations
 
@@ -54,8 +55,11 @@ def test_method_preset(cfg_root: Path) -> None:
     m = L.load_method("kvlingo", root=cfg_root)
     assert isinstance(m.stage1, s.ReldepthRidgeConfig) and isinstance(m.stage2, s.KLDistillConfig)
     assert isinstance(m.stage2.data, s.SelfStudyData)
-    assert m.stage2.loss.teacher_topk is None and m.stage2.adapter.alpha is None
-    assert m.stage2.loss.kl == 1.0 and isinstance(m.stage2.loss.kl, float)          # int -> float
+    kl = m.stage2.loss.terms["kl"]
+    assert isinstance(kl, s.KLTerm) and kl.teacher_topk is None and m.stage2.adapter.alpha is None
+    assert kl.weight == 1.0 and isinstance(kl.weight, float)                          # int -> float
+    assert isinstance(m.stage2.adapter, s.LowRankAdapter) and isinstance(m.stage2.stop, s.EarlyStop)
+    assert m.stage2.optim.betas == (0.9, 0.999) and m.stage2.heldout.path == "train_fp32" and not m.stage2.loss.per_layer
     assert m.stage1.docs.families == {} and m.stage1.intercept_for("index") == "none"
     ridge = L.load_method("ridge", root=cfg_root)
     assert ridge.stage2 is None and ridge.stage1.k_candidates == (1, 2, 4)
@@ -70,9 +74,9 @@ def test_extends_child_wins_and_keeps_rest(cfg_root: Path) -> None:
 
 def test_overrides(cfg_root: Path) -> None:
     m = L.load_method("kvlingo", {"stage1.nu": 16, "stage1.docs.context_len": 31488,
-                                  "stage1.intercept": {"index": "auto"}, "stage2.loss.teacher_topk": 64},
+                                  "stage1.intercept": {"index": "auto"}, "stage2.loss.terms.kl.teacher_topk": 64},
                       root=cfg_root)
-    assert m.stage1.nu == 16 and m.stage1.docs.context_len == 31488 and m.stage2.loss.teacher_topk == 64
+    assert m.stage1.nu == 16 and m.stage1.docs.context_len == 31488 and m.stage2.loss.terms["kl"].teacher_topk == 64
     assert dict(m.stage1.intercept) == {"*": "none", "index": "auto"}                 # tables merge
     assert L.load_method("kvlingo", {"stage2": "none"}, root=cfg_root).stage2 is None
     with pytest.raises(s.ConfigError, match="is not a table"):
@@ -91,8 +95,8 @@ def test_kind_switch_replaces_table() -> None:
 
 def test_strict_building(cfg_root: Path) -> None:
     data = L.read_toml(cfg_root / "methods/kvlingo.toml")
-    del data["stage2"]["loss"]["teacher_topk"]                                         # omitted optional != None
-    with pytest.raises(s.ConfigError, match=r"stage2\.loss: missing required key\(s\) \['teacher_topk'\]"):
+    del data["stage2"]["loss"]["terms"]["kl"]["teacher_topk"]                          # omitted optional != None
+    with pytest.raises(s.ConfigError, match=r"stage2\.loss\.terms\.kl: missing required key\(s\) \['teacher_topk'\]"):
         L.build(s.MethodConfig, data)
     with pytest.raises(s.ConfigError, match="needs kind = one of"):
         L.load_method("kvlingo", {"stage1.kind": "bogus"}, root=cfg_root)
@@ -132,7 +136,10 @@ def test_pair(cfg_root: Path) -> None:
     nu16 = pair.maps["nu16"]
     assert nu16.method.stage1.nu == 16 and nu16.override["stage1.intercept"] == {"index": "auto"}
     assert isinstance(nu16.override["stage1.intercept"], s.FrozenMap) and dict(pair.maps["sup1k"].override) == {}
-    assert isinstance(pair.controls["ft_gold"], s.SftControl) and pair.controls["ft_gold"].target_eval is None
+    ft = pair.controls["ft_gold"]
+    assert isinstance(ft, s.ControlEntry) and ft.preset == "ft-gold-deveval" and ft.evals == ("quality_think",)
+    assert isinstance(ft.control, s.SftControl) and ft.control.target_eval is None
+    assert pair.maps["sup1k"].evals == "selection" and pair.arms[1] == "map:sup1k"
     assert pair.maps["sup1k"].legacy_run_key is None and pair.backends.legacy == {}
     assert pair.speed.teacher_memo_gb == 420.0 and pair.speed.train_batch == "auto"
     assert pair.evals.n_all is None
@@ -152,6 +159,14 @@ def test_pair_checks(cfg_root: Path) -> None:
     write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace('[maps.sup1k]\npreset = "kvlingo"',
                                                              '[maps.sup1k]\npreset = "kvlingo"\nmethod = {}'))
     with pytest.raises(s.ConfigError, match="method is derived"):
+        L.load_pair("tiny-a__tiny-b", root=cfg_root)
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace('preset = "kvlingo"\nevals = "selection"\noverride',
+                                                             'preset = "kvlingo"\noverride'))
+    with pytest.raises(s.ConfigError, match="needs preset and evals"):           # the eval scope is explicit
+        L.load_pair("tiny-a__tiny-b", root=cfg_root)
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace('evals = "selection"\noverride', 'evals = "own_task"\n'
+                                                             'override'))
+    with pytest.raises(s.ConfigError, match="own_task' needs a task-specific recipe"):
         L.load_pair("tiny-a__tiny-b", root=cfg_root)
 
 
@@ -196,7 +211,7 @@ def test_eval_scorer_registry(cfg_root: Path) -> None:
 def test_legacy_map_entry(cfg_root: Path) -> None:
     """DECISIONS #7: a migrated map trained under another identity is addressed by its explicit legacy run key."""
     text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
-    entry = '[maps.old]\npreset = "kvlingo"\nlegacy_run_key = "rc-f6d4a0544319"\n'
+    entry = '[maps.old]\npreset = "kvlingo"\nevals = "selection"\nlegacy_run_key = "rc-f6d4a0544319"\n'
     write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace("[maps.nu16]", entry + "[maps.nu16]"))
     pair = L.load_pair("tiny-a__tiny-b", root=cfg_root)
     assert pair.maps["old"].legacy_run_key == "rc-f6d4a0544319" and pair.maps["old"].method == pair.maps["sup1k"].method
@@ -216,6 +231,8 @@ def test_backend_rules(cfg_root: Path) -> None:
     eps = L.load_endpoints(root=cfg_root)
     assert eps["tiny-b-old"].legacy and not eps["tiny-b-pinned"].legacy
     assert eps["tiny-b-old"].identity() == {**eps["tiny-b-pinned"].identity(), "provider": "sail"}   # legacy unhashed
+    assert s.BackendId.legacy_set(["tiny-b-pinned", "tiny-b-old"], eps).identity() == {
+        "kind": "legacy-multi-provider", "endpoints": [eps["tiny-b-pinned"].identity(), eps["tiny-b-old"].identity()]}
     text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
     ok = text.replace("parity_n = 20", 'parity_n = 20\nlegacy = { "native:tiny-b" = ["tiny-b-pinned", "tiny-b-old"] }')
     write(cfg_root, "pairs/tiny-a__tiny-b.toml", ok)
@@ -230,3 +247,143 @@ def test_backend_rules(cfg_root: Path) -> None:
         write(cfg_root, "pairs/tiny-a__tiny-b.toml", body)
         with pytest.raises(s.ConfigError, match=msg):
             L.load_pair("tiny-a__tiny-b", root=cfg_root)
+
+
+# ------------------------------------------------------------------------------------------------- R1 additions
+def test_model_adapter_and_thinking_checks(cfg_root: Path) -> None:
+    """ext A2 #1: the adapter names a registry entry; A1 #10: options need the adapter's check_options hook; A1 #17:
+    the chat format must serve the thinking rule."""
+    write(cfg_root, "models/bad-adapter.toml", 'extends = "tiny-a"\nadapter = "ssm"\n')
+    with pytest.raises(s.ConfigError, match="unknown adapter 'ssm'"):
+        L.load_model("bad-adapter", root=cfg_root)
+    write(cfg_root, "models/opts.toml", 'extends = "tiny-a"\nadapter_options = { dense = true }\n')
+    with pytest.raises(s.ConfigError, match="adapter_options"):
+        L.load_model("opts", root=cfg_root)
+    a = L.load_model("tiny-a", root=cfg_root)
+    assert a.identity()["adapter"] == "gqa" and a.identity()["adapter_options"] == {}
+
+
+def test_chat_must_serve_thinking(cfg_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+    monkeypatch.setattr("kvt.models.chat.FORMATS", {"qwen3": SimpleNamespace(supports_thinking=False, think_open=None)})
+    with pytest.raises(s.ConfigError, match="has no toggle"):
+        L.load_model("tiny-a", root=cfg_root)
+    write(cfg_root, "models/always.toml", 'extends = "tiny-a"\nthinking = "always"\n')
+    with pytest.raises(s.ConfigError, match="no reasoning markers"):
+        L.load_model("always", root=cfg_root)
+    write(cfg_root, "models/never.toml", 'extends = "tiny-a"\nthinking = "never"\n')
+    assert L.load_model("never", root=cfg_root).thinking == "never"
+
+
+def test_prompt_set(cfg_root: Path) -> None:
+    ps = L.load_prompts("generic-selfstudy-v1", root=cfg_root)
+    assert ps.name == "generic-selfstudy-v1" and [t.name for t in ps.families["dialogue"].templates] == [
+        "summarize", "speaker"]                                                       # order = assignment index
+    assert ps.assemble.template == "{context}\n\n{instruction}" and ps.families["chat"].thinking
+    assert set(L.load_prompt_sets(root=cfg_root)) == {"generic-selfstudy-v1"}
+    _round_trip(ps)
+    text = (cfg_root / "prompts/generic-selfstudy-v1.toml").read_text()
+    write(cfg_root, "prompts/dup.toml", text.replace('name = "speaker"', 'name = "summarize"'))
+    with pytest.raises(s.ConfigError, match="unique names"):
+        L.load_prompts("dup", root=cfg_root)
+    write(cfg_root, "prompts/noctx.toml", text.replace('template = "{context}', 'template = "{ctx}'))
+    with pytest.raises(s.ConfigError, match="must place"):
+        L.load_prompts("noctx", root=cfg_root)
+
+
+def test_control_presets_and_overrides(cfg_root: Path) -> None:
+    c = L.load_control("ft-gold-deveval", root=cfg_root)
+    assert isinstance(c, s.SftControl) and c.supervise == "both"
+    assert L.load_control("ft-gold-deveval", {"epochs": 3, "checkpoint_epoch": 3}, root=cfg_root).epochs == 3
+    with pytest.raises(s.ConfigError, match="gold targets supervise 'both'"):
+        L.load_control("ft-gold-deveval", {"supervise": "answer"}, root=cfg_root)
+    with pytest.raises(s.ConfigError, match="bad control preset name"):
+        L.load_control("_base", root=cfg_root)
+
+
+def test_pair_level_map_resolution(cfg_root: Path) -> None:
+    """ext A2 #13: map_override and stage1_context_len apply to every map before its own override (key-neutral)."""
+    text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace(
+        "stage1_context_len = {}\nmap_override = {}",
+        'stage1_context_len = { "32768" = 31488 }\nmap_override = { "stage1.intercept" = { index = "auto" } }'))
+    pair = L.load_pair("tiny-a__tiny-b", root=cfg_root)
+    want = L.load_method("kvlingo", {"stage1.docs.context_len": 31488, "stage1.intercept": {"index": "auto"}},
+                         root=cfg_root)
+    assert pair.maps["sup1k"].method == want and dict(pair.maps["sup1k"].override) == {}
+    assert pair.maps["nu16"].method.stage1.nu == 16 and pair.maps["nu16"].method.stage1.docs.context_len == 31488
+    write(cfg_root, "pairs/tiny-a__tiny-b.toml", text.replace(
+        "map_override = {}", 'map_override = { "stage3.x" = 1 }'))
+    with pytest.raises(s.ConfigError, match="is not a table"):
+        L.load_pair("tiny-a__tiny-b", root=cfg_root)
+
+
+def test_supervision_rules(cfg_root: Path) -> None:
+    """DECISIONS #15 / #19: supervise / window / question are explicit and consistent with the data."""
+    m = L.load_method("kvlingo", root=cfg_root)
+    assert (m.stage2.cont.supervise, m.stage2.cont.window, m.stage2.cont.supervise_question) == (
+        "both", "turn_prefix", False)
+    with pytest.raises(s.ConfigError, match="spelled with window 'turn_prefix'"):
+        L.load_method("kvlingo", {"stage2.cont.window": "span"}, root=cfg_root)
+    with pytest.raises(s.ConfigError, match="supervise_question needs mapped"):
+        L.load_method("kvlingo", {"stage2.cont.supervise_question": True}, root=cfg_root)
+    assert L.load_method("kvlingo", {"stage2.cont.supervise_question": True, "stage2.data.mapped": "context"},
+                         root=cfg_root).stage2.data.mapped == "context"
+    with pytest.raises(s.ConfigError, match="prompt_cap 8000 \\+ cont.length 1024 != context_len 9216"):
+        L.load_method("kvlingo", {"stage2.data.prompt_cap": 8000}, root=cfg_root)
+    ans = L.load_method("kvlingo", {"stage2.cont.supervise": "answer", "stage2.cont.window": "span"}, root=cfg_root)
+    assert ans.stage2.cont.on_unclosed == "drop"
+
+
+def test_tagged_unions_have_no_filler(cfg_root: Path) -> None:
+    """DECISIONS #18: adapters, stop rules and loss terms dispatch on kind; absent loss terms are off."""
+    m = L.load_method("kvlingo", {"stage2.adapter": {"kind": "mlp", "hidden": 16, "activation": "gelu_erf",
+                                                     "init_std": 0.02, "train_means": False}}, root=cfg_root)
+    assert isinstance(m.stage2.adapter, s.MlpAdapter)
+    with pytest.raises(s.ConfigError, match=r"unknown key\(s\) \['rank'\]"):
+        L.load_method("kvlingo", {"stage2.adapter": {"kind": "full", "train_means": False, "rank": 0}}, root=cfg_root)
+    fb = L.load_method("kvlingo", {"stage2.stop": {"kind": "fixed_best"}, "stage2.optim.schedule": "cosine"},
+                       root=cfg_root)
+    assert isinstance(fb.stage2.stop, s.FixedBest)
+    per = L.load_method("kvlingo", {"stage2.loss.terms.hidden": {"kind": "hidden", "weight": 0.1, "layer_every": 4}},
+                        root=cfg_root)
+    assert per.stage2.loss.per_layer and set(per.stage2.loss.terms) == {"kl", "hidden"}
+    with pytest.raises(s.ConfigError, match="must equal its kind"):
+        L.load_method("kvlingo", {"stage2.loss.terms.attn": {"kind": "hidden", "weight": 0.1, "layer_every": 4}},
+                      root=cfg_root)
+
+
+def test_eval_prompt_and_protocol(cfg_root: Path) -> None:
+    reg = L.load_evals(root=cfg_root)
+    think, off = reg.evals["quality_think"], reg.evals["quality_off"]
+    assert think.prompt.answer_pattern is not None and think.prompt.boxed_fallback and off.prompt.answer_pattern is None
+    assert think.loop is not None and think.loop.stop and off.loop is None and off.sampler is None
+    assert think.protocol()["prompt"]["question"] == "Question: {question}" and think.protocol()["order"] == "round_robin"
+    text = (cfg_root / "evals/long.toml").read_text()
+    write(cfg_root, "evals/long.toml", text.replace('sampler = "none"\nloop = "none"\nn = 500\nscorer = "none"\n'
+                                                    'group = "long-off"', 'sampler = "continuous-v1"\nloop = "none"\n'
+                                                    'n = 500\nscorer = "none"\ngroup = "long-off"'))
+    with pytest.raises(s.ConfigError, match="no budgets, sampling, sampler or loop"):
+        L.load_evals(root=cfg_root)
+
+
+def test_eval_selection_resolve_and_clip(cfg_root: Path) -> None:
+    """ext A1 #16: the selection rule and the n clip live in the schema."""
+    reg = L.load_evals(root=cfg_root)
+    sel = s.EvalSelection(suite="core", add=("hellaswag",), drop=("quality_off",), substitute={}, n={"hellaswag": 900},
+                          n_all=200)
+    assert sel.resolve(reg.suites) == ("quality_think", "hellaswag")
+    assert sel.n_for(reg.evals["hellaswag"]) == 500 and sel.n_for(reg.evals["quality_think"]) == 200
+    with pytest.raises(s.ConfigError, match="unknown suite"):
+        s.EvalSelection(suite="nope", add=(), drop=(), substitute={}, n={}, n_all=None).resolve(reg.suites)
+
+
+def test_pipeline_fields(cfg_root: Path) -> None:
+    pipe = L.load_pipeline(cfg_root / "pipelines/pod.toml")
+    assert pipe.heartbeat_s == 30 and pipe.stale_after_s == 300 and not pipe.jobs[0].stop_after_screen
+    assert pipe.plots[0].stats.n_boot == 10000
+    text = (cfg_root / "pipelines/pod.toml").read_text()
+    write(cfg_root, "pipelines/bad.toml", text.replace("stale_after_s = 300", "stale_after_s = 10")
+          .replace("heartbeat_s = 30", "heartbeat_s = 60"))
+    with pytest.raises(s.ConfigError, match="heartbeat_s < stale_after_s"):
+        L.load_pipeline(cfg_root / "pipelines/bad.toml")

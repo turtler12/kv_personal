@@ -8,8 +8,17 @@ its ``values`` hold the shared ROPE KEY [B, 1, T, 64] (RoPE applied). GLM-5.3 al
 layers reuse the previous full layer's top-k and keep none). Slots (``kvt/models/base.py``): ``rope_k`` = values,
 ``latent`` = keys, ``index`` = indexer keys (``trainable=False``: the indexer only feeds a top-k selection).
 ``to_slots`` strips RoPE in float32 and rounds to the cache dtype, ``from_slots`` re-applies it in float32 and casts:
-the old ``glm5_map.cache_features`` / ``map_cache`` numerics. GLM writes its interleaved RoPE de-interleaved, which is
-the half-split rotation of the de-interleaved content, so the ``half`` codec strips / re-applies it exactly.
+the old ``glm5_map.cache_features`` / ``map_cache`` numerics (DECISIONS #24 B1). GLM writes its interleaved RoPE
+de-interleaved, which is the half-split rotation of the de-interleaved content, so the ``half`` codec strips /
+re-applies it exactly; ``RopeSpec.rope_interleave`` records that the stripped basis is that permutation (R5:
+GLM-4.7-Flash per ``config.rope_interleave``, GLM-5.3 always, both slots), and :func:`kvt.models.base.routing`
+requires it to match across a pair. Frequencies come from the model's own rotary class (``rope_spec``, R2), and
+``load`` ends with the RoPE self-check (:meth:`ModelAdapter.rope_selfcheck`, R3; the result is ``rope_provenance``).
+
+**Positions (B2).** Cache column t holds token position t only for an unpadded cache prefilled from position 0. A
+cache that ``forward`` saw left-padded (a 2-D mask with a pad before a real token) or fed at other positions, or that
+``from_slots`` built at other positions, is marked (:data:`SHIFTED_ATTR`): ``to_slots`` then needs ``positions``
+[B, T] and the decode state refuses it as a prefix.
 
 **Prefill** is the base chunked prefill (``ModelAdapter.prefill``): the eager / SDPA DSA indexer materialises
 [B, S, H_idx, T] float32 scores (137 GB at 32k), so GLM prefills ``prefill_chunk`` queries at a time on the growing
@@ -28,6 +37,10 @@ per-step DynamicCache copy, no rebuild when a row ends; replaces the old ``glm5.
 One-query steps use absorbed-MLA attention (``kvt/models/mla_absorb.py``); multi-token ``extend`` runs the
 transformers attention on the buffer views.
 
+**Model types** (:data:`VARIANTS`, one :class:`MlaVariant` per HF ``model_type``): which layers keep indexer keys,
+the ``rope_interleave`` rule and the modules a FP8 checkpoint stores in bf16. A DeepSeek-V3 / V3.2-style model of the
+same cache layout is one more entry.
+
 **Loading.** GLM-5.3's FP8 checkpoint stores the indexer's ``weights_proj`` in bf16 but its config's
 ``modules_to_not_convert`` names it ``indexers_proj`` (not a module of transformers' tree), so it is added explicitly
 and checked after load (:func:`check_bf16_modules`); FP8 row chunking is installed (``kvt/models/fp8_grad.py``).
@@ -42,8 +55,9 @@ every head).
 from __future__ import annotations
 
 import functools
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import torch
@@ -57,10 +71,11 @@ from kvt.models.base import (
     ModelAdapter,
     NativeCache,
     Placement,
+    RopeSpec,
     Slot,
     Slots,
 )
-from kvt.models.rope import RotaryCodec, rope_spec
+from kvt.models.rope import RotaryCodec, model_rotary, rope_spec
 
 if TYPE_CHECKING:
     from transformers import PretrainedConfig
@@ -68,10 +83,61 @@ if TYPE_CHECKING:
     from kvt.config.schema import ModelSpec
 
 MIN_TRANSFORMERS = (5, 15)
-MODEL_TYPES = ("glm4_moe_lite", "glm_moe_dsa")
-BF16_IN_CHECKPOINT = ("indexer.weights_proj",)
-"""Module-name suffixes stored in bf16 (no ``weight_scale_inv``) in GLM-5.3's FP8 checkpoint that its config does not
-exclude under transformers' module names."""
+"""Oldest transformers with the compressed MLA cache and the GlmMoeDsa / Glm4MoeLite classes (a true constant)."""
+
+SHIFTED_ATTR = "_kvt_columns_shifted"
+"""Attribute set (True) on a native cache whose column t may not hold token position t (B2; module docstring)."""
+
+
+@dataclass(frozen=True)
+class MlaVariant:
+    """What differs between the MLA model types this adapter serves (one entry of :data:`VARIANTS`).
+
+    ``index``: which layers keep DSA indexer keys (the ``index`` slot): ``"none"`` = plain MLA, no indexer;
+    ``"indexer_types"`` = the layers whose ``config.indexer_types`` entry is ``"full"`` (``"shared"`` layers reuse the
+    previous full layer's top-k); ``"all"`` = every layer has its own indexer (DeepSeek-V3.2 style).
+    ``rope_interleave``: the model writes its rope key (and indexer key) from interleaved pairs (True / False), or
+    None = read ``config.rope_interleave``. ``bf16_in_ckpt``: module-name suffixes a FP8 checkpoint stores in bf16
+    (no ``weight_scale_inv``) that its config does not exclude under transformers' names."""
+
+    index: Literal["none", "indexer_types", "all"]
+    rope_interleave: bool | None
+    bf16_in_ckpt: tuple[str, ...] = ()
+
+
+VARIANTS: Mapping[str, MlaVariant] = {
+    "glm4_moe_lite": MlaVariant(index="none", rope_interleave=None),
+    "glm_moe_dsa": MlaVariant(index="indexer_types", rope_interleave=True, bf16_in_ckpt=("indexer.weights_proj",)),
+}
+"""HF ``model_type`` -> :class:`MlaVariant`: GLM-4.7-Flash (MLA; ``Glm4MoeLiteAttention`` follows
+``config.rope_interleave``) and GLM-5.3 (MLA + DSA; its modeling code always interleaves, in attention and indexer,
+and its config class has no such attribute)."""
+
+
+def variant(hf_config: PretrainedConfig, name: str = "") -> MlaVariant:
+    """The :class:`MlaVariant` of a (text) config; ValueError for a model type this adapter does not serve."""
+    mt = str(getattr(_text_config(hf_config), "model_type", None))
+    if mt not in VARIANTS:
+        raise ValueError(f"{name or mt}: MlaDsaAdapter serves {tuple(VARIANTS)}, not {mt!r}")
+    return VARIANTS[mt]
+
+
+def rope_interleave(hf_config: PretrainedConfig) -> bool:
+    """Whether the model rotates interleaved rope pairs (de-interleaving before the half-split rotation)."""
+    v = variant(hf_config)
+    return bool(_text_config(hf_config).rope_interleave) if v.rope_interleave is None else v.rope_interleave
+
+
+def index_layers(hf_config: PretrainedConfig) -> tuple[int, ...]:
+    """Layer ids that keep indexer keys (empty for plain MLA)."""
+    cfg = _text_config(hf_config)
+    rule = variant(cfg).index
+    n = int(cfg.num_hidden_layers)
+    if rule == "none":
+        return ()
+    if rule == "all":
+        return tuple(range(n))
+    return tuple(i for i, t in enumerate(cfg.indexer_types[:n]) if t == "full")
 
 
 def require_tf5() -> None:
@@ -84,14 +150,14 @@ def require_tf5() -> None:
                            f"(found {transformers.__version__})")
 
 
-def fix_fp8_config(hf_config: PretrainedConfig) -> bool:
-    """Add :data:`BF16_IN_CHECKPOINT` to the FP8 ``quantization_config.modules_to_not_convert`` (in place); returns
-    whether the config is FP8-quantised at all."""
+def fix_fp8_config(hf_config: PretrainedConfig, bf16_in_ckpt: Sequence[str]) -> bool:
+    """Add ``bf16_in_ckpt`` (:attr:`MlaVariant.bf16_in_ckpt`) to the FP8 ``quantization_config.modules_to_not_convert``
+    (in place); returns whether the config is FP8-quantised at all."""
     q = getattr(hf_config, "quantization_config", None)
     if q is None:
         return False
     skip = list((q.get("modules_to_not_convert") if isinstance(q, dict) else q.modules_to_not_convert) or [])
-    for name in BF16_IN_CHECKPOINT:
+    for name in bf16_in_ckpt:
         if name not in skip:
             skip.append(name)
     if isinstance(q, dict):
@@ -101,9 +167,10 @@ def fix_fp8_config(hf_config: PretrainedConfig) -> bool:
     return True
 
 
-def check_bf16_modules(model: nn.Module) -> None:
-    """Raise unless every :data:`BF16_IN_CHECKPOINT` module of a loaded FP8 model kept a > 1-byte weight."""
-    bad = [n for n, m in model.named_modules() if n.endswith(BF16_IN_CHECKPOINT)
+def check_bf16_modules(model: nn.Module, bf16_in_ckpt: Sequence[str]) -> None:
+    """Raise unless every ``bf16_in_ckpt`` module of a loaded FP8 model kept a > 1-byte weight."""
+    suffixes = tuple(bf16_in_ckpt)
+    bad = [n for n, m in model.named_modules() if suffixes and n.endswith(suffixes)
            and getattr(getattr(m, "weight", None), "element_size", lambda: 2)() < 2]
     if bad:
         raise RuntimeError(f"{len(bad)} modules stored in bf16 were loaded as FP8 (e.g. {bad[:3]}): "
@@ -118,6 +185,28 @@ def _out_tensor(output: Any) -> Tensor:
     return output[0] if isinstance(output, tuple) else output
 
 
+def _shifted_feed(past: int, position_ids: Tensor, attention_mask: Tensor | None) -> bool:
+    """Whether a forward of ``position_ids`` [B, T] on a cache of ``past`` columns leaves some column != its token
+    position: a 2-D mask with a pad before a real token (left padding; right padding keeps column = position), or
+    positions other than ``past .. past + T - 1``."""
+    if attention_mask is not None and attention_mask.ndim == 2:
+        m = attention_mask.bool()
+        if bool((~m[:, :-1] & m[:, 1:]).any()):
+            return True
+    t = int(position_ids.shape[-1])
+    ref = torch.arange(past, past + t, device=position_ids.device)
+    return not bool((position_ids == ref).all())
+
+
+def _mark_shifted(cache: NativeCache) -> None:
+    setattr(cache, SHIFTED_ATTR, True)
+
+
+def is_shifted(cache: NativeCache) -> bool:
+    """Whether ``cache`` is marked as holding columns at positions other than their index (B2)."""
+    return bool(getattr(cache, SHIFTED_ATTR, False))
+
+
 # ------------------------------------------------------------------------------------------------- adapter
 class MlaDsaAdapter(ModelAdapter):
     """GLM-4.7-Flash / GLM-5.3 (module docstring). Engine ``padded`` (eager decode on :class:`MlaDecodeState`)."""
@@ -125,29 +214,40 @@ class MlaDsaAdapter(ModelAdapter):
     capabilities: ClassVar[Capability] = Capability.ATTENTION_SCORES
     engine: ClassVar[Literal["ring", "padded"]] = "padded"
     kind: ClassVar[AdapterKind] = "mla_dsa"
+    ROUTES: ClassVar[Mapping[str, tuple[str, ...]]] = {
+        "rope_k": ("rope_k",), "latent": ("latent",), "index": ("rope_k", "latent")}
+    """Same-kind routing (critic #1; old ``glm5_map.py:203-213, 258``): rope keys from rope keys, latents from
+    latents; the indexer key (a different projection of the same hidden state) reads both, slot-major."""
+    SLOT_SCHEME: ClassVar[str] = "mla-dsa-fp32strip-v1"
+    """What the slots hold: ``latent`` = ``kv_a_layernorm(c_kv)`` as cached; ``rope_k`` = the shared rope key, RoPE
+    stripped in float32 (half-split on the de-interleaved write) and rounded once to the cache dtype; ``index`` = the
+    indexer key with its first ``rotary_dim`` dims stripped the same way, on the indexer's full layers."""
 
     # ---------------------------------------------------------------------------------------------- geometry
     @classmethod
     def cache_spec_for(cls, spec: ModelSpec, hf_config: PretrainedConfig) -> CacheSpec:
         cfg = _text_config(hf_config)
-        if cfg.model_type not in MODEL_TYPES:
-            raise ValueError(f"{spec.name}: MlaDsaAdapter serves {MODEL_TYPES}, not {cfg.model_type!r}")
+        var = variant(cfg, spec.name)
         n = int(cfg.num_hidden_layers)
         layers = tuple(range(n))
         dr = int(cfg.qk_rope_head_dim)
-        dsa = cfg.model_type == "glm_moe_dsa"
+        dsa = var.index != "none"
         names = ("rope_k", "latent", "index") if dsa else ("rope_k", "latent")
         if set(spec.rope) != set(names):
             raise ValueError(f"{spec.name}: rope must name exactly the slots {names}, got {sorted(spec.rope)}")
         if spec.rope["latent"] != "none" or "none" in (spec.rope["rope_k"], spec.rope.get("index", "half")):
             raise ValueError(f"{spec.name}: latent has no RoPE; rope_k / index do ({dict(spec.rope)})")
-        slots = [Slot("rope_k", dr, 1, rope_spec(spec.rope["rope_k"], cfg, rotary_dim=dr), layers),
+        rot, il = model_rotary(cfg), rope_interleave(cfg)
+
+        def rope(slot: str) -> RopeSpec:
+            return rope_spec(spec.rope[slot], cfg, rotary_dim=dr, rotary=rot, rope_interleave=il)
+
+        slots = [Slot("rope_k", dr, 1, rope("rope_k"), layers),
                  Slot("latent", int(cfg.kv_lora_rank), 1, None, layers)]
         geometry = {"layers": n, "latent": int(cfg.kv_lora_rank), "rope_k": dr}
         if dsa:
-            full = tuple(i for i, t in enumerate(cfg.indexer_types[:n]) if t == "full")
-            slots.append(Slot("index", int(cfg.index_head_dim), 1, rope_spec(spec.rope["index"], cfg, rotary_dim=dr),
-                              full, trainable=False))
+            full = index_layers(cfg)
+            slots.append(Slot("index", int(cfg.index_head_dim), 1, rope("index"), full, trainable=False))
             geometry.update(index=int(cfg.index_head_dim), index_layers=len(full))
         if dict(spec.geometry) != geometry:
             raise ValueError(f"{spec.name}: geometry {dict(spec.geometry)} != the checkpoint's {geometry}")
@@ -158,7 +258,8 @@ class MlaDsaAdapter(ModelAdapter):
     def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
              prefill_chunk: int | None = None) -> MlaDsaAdapter:
         """Weights frozen (``requires_grad=False``) in either mode: every forward is autograd-capable, so ``train``
-        changes nothing here (stage 2 adds ``grad_context`` for FP8 and its own recompute)."""
+        changes nothing here (stage 2 adds ``grad_context`` for FP8 and its own recompute). Ends with the RoPE
+        self-check (raises on failure; ``rope_provenance`` = its report)."""
         from transformers import AutoModelForCausalLM
 
         from kvt import paths
@@ -173,7 +274,8 @@ class MlaDsaAdapter(ModelAdapter):
             raise ValueError(f"{spec.name}: GLM checkpoints load whole (no skip_modules / weight_key_remap)")
         cfg = registry.hf_config(spec)
         cache = cls.cache_spec_for(spec, cfg)
-        fp8 = fix_fp8_config(cfg)
+        var = variant(cfg, spec.name)
+        fp8 = fix_fp8_config(cfg, var.bf16_in_ckpt)
         if fp8 != (spec.weights == "fp8_native"):
             raise ValueError(f"{spec.name}: weights = {spec.weights!r} but the checkpoint is "
                              f"{'FP8' if fp8 else 'not FP8'}")
@@ -185,7 +287,7 @@ class MlaDsaAdapter(ModelAdapter):
         for p in model.parameters():
             p.requires_grad_(False)
         if fp8:
-            check_bf16_modules(model)
+            check_bf16_modules(model, var.bf16_in_ckpt)
             install_fp8_row_chunking()
         a = cls()
         a.spec, a.model, a.cache, a.placement = spec, model, cache, placement
@@ -194,6 +296,7 @@ class MlaDsaAdapter(ModelAdapter):
         a.layer_devices = tuple(next(layer.parameters()).device for layer in a.decoder_layers())
         a._codecs = {s.name: RotaryCodec(s.rope, s.width) for s in cache.slots if s.rope is not None}
         a._index_layers = frozenset(cache.slot("index").layers) if "index" in cache.slot_names else frozenset()
+        a.rope_provenance = a.rope_selfcheck()
         return a
 
     @property
@@ -202,6 +305,7 @@ class MlaDsaAdapter(ModelAdapter):
 
     @property
     def dtype(self) -> torch.dtype:
+        """The compute / cache dtype: the embedding's (bf16 as loaded; FP8 weights keep bf16 activations)."""
         return self.model.get_input_embeddings().weight.dtype
 
     def decoder_layers(self) -> list[nn.Module]:
@@ -245,6 +349,8 @@ class MlaDsaAdapter(ModelAdapter):
     def forward(self, ids: Tensor, cache: NativeCache, *, position_ids: Tensor, attention_mask: Tensor | None = None,
                 logits_to_keep: int | slice = 1, hidden_layers: Sequence[int] = ()) -> ForwardOut:
         dev = self.input_device
+        if not is_shifted(cache) and _shifted_feed(int(cache.get_seq_length()), position_ids, attention_mask):
+            _mark_shifted(cache)
         kw: dict[str, Any] = dict(input_ids=ids.to(dev), past_key_values=cache, position_ids=position_ids.to(dev),
                                   use_cache=True, logits_to_keep=logits_to_keep)
         if attention_mask is not None:
@@ -263,16 +369,30 @@ class MlaDsaAdapter(ModelAdapter):
         return [got[i][:, -1].detach() for i in layers]
 
     # ---------------------------------------------------------------------------------------------- slots
-    def to_slots(self, cache: NativeCache, *, stride: int = 1) -> Slots:
+    def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
+        """Base-class contract. ``positions`` [B, T] (or [1, T] for every row) = each column's token position; None
+        is refused for a cache marked shifted (left-padded or fed at other positions; module docstring)."""
         if stride < 1:
             raise ValueError(f"stride must be >= 1, got {stride}")
         out: Slots = {s: [None] * self.cache.n_layers for s in self.cache.slot_names}
         layers = cache.layers
         if len(layers) != self.cache.n_layers:
             raise ValueError(f"cache has {len(layers)} layers, the model {self.cache.n_layers}")
+        B, T = int(layers[0].keys.shape[0]), int(layers[0].keys.shape[2])
+        sampled: Tensor | None = None
+        if positions is None:
+            if is_shifted(cache):
+                raise ValueError("this cache is left-padded or was fed at positions other than its columns: pass "
+                                 "positions [B, T] to to_slots (DECISIONS #24 B2)")
+        else:
+            p = torch.as_tensor(positions).long()
+            if p.ndim != 2 or p.shape[1] != T or p.shape[0] not in (1, B):
+                raise ValueError(f"positions must be [B, T] = [{B}, {T}] (or [1, {T}]), got {tuple(p.shape)}")
+            sampled = p[:, ::stride]
         for i, layer in enumerate(layers):
             lat, rk = layer.keys[:, 0], layer.values[:, 0]
-            pos = torch.arange(0, lat.shape[1], stride, device=rk.device)
+            pos = (torch.arange(0, lat.shape[1], stride, device=rk.device) if sampled is None
+                   else sampled.to(rk.device))
             out["latent"][i] = lat[:, ::stride]
             out["rope_k"][i] = self._codecs["rope_k"].strip_slot(rk[:, ::stride].float(), pos).to(rk.dtype)
             ix = getattr(layer, "indexer_keys", None)
@@ -283,7 +403,12 @@ class MlaDsaAdapter(ModelAdapter):
         return out
 
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
+        """Base-class contract; a cache built at positions other than 0..T-1 per row is marked shifted (B2)."""
         cache = self.new_cache()
+        p = torch.as_tensor(positions).long()
+        T = int(p.shape[-1])
+        if not bool((p.cpu() == torch.arange(T)).all()):
+            _mark_shifted(cache)
         for i, layer in enumerate(cache.layers):
             dev = self.layer_devices[i]
             pos = positions.to(dev)
@@ -479,6 +604,9 @@ class MlaDecodeState:
         """Copy positions [0, length) of batch row ``row`` of the (unpadded) native cache ``prefix`` into ``slot``."""
         if not 0 < length <= self.capacity:
             raise ValueError(f"prefix length {length} outside (0, capacity {self.capacity}]")
+        if is_shifted(prefix):
+            raise ValueError("decode-state prefixes must hold positions 0..length-1 in columns 0..length-1; this cache "
+                             "is left-padded or was built at other positions (DECISIONS #24 B2)")
         if int(prefix.get_seq_length()) < length:
             raise ValueError(f"prefix holds {prefix.get_seq_length()} positions, {length} requested")
         for layer, src in zip(self._layers, prefix.layers, strict=True):
@@ -569,7 +697,7 @@ def fp8_selfcheck(adapter: MlaDsaAdapter, *, x_rows: int = 4) -> dict[str, objec
 
     if adapter.spec.weights != "fp8_native":
         raise ValueError(f"{adapter.spec.name}: not an fp8_native model")
-    check_bf16_modules(adapter.model)
+    check_bf16_modules(adapter.model, variant(adapter.model.config).bf16_in_ckpt)
     assert adapter.spec.fp8_bwd_dtype is not None
     return {"kernel": fp8_kernel_check(adapter.model, x_rows),
             "grad": fp8_grad_check(adapter.model, adapter.spec.fp8_bwd_dtype, x_rows),

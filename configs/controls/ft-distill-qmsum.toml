@@ -1,0 +1,9 @@
+# q_fkdf_lr5e-06_s0-ep3: all 1,280 targets finished: eff batch 16
+extends = "_ft-distill"
+task = "qmsum"
+prompts_eval = "qmsum"
+target = "traces"
+target_eval = "qmsum_traces"
+n_train = 1280
+checkpoint_epoch = 3
+eff_batch = 16

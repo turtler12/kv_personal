@@ -6,21 +6,24 @@ only what is missing (a re-generated text never matches an old score); score row
 them (RowLog: flushed every 32 rows / 30 s, at exit and on SIGTERM; a torn last line is dropped on the next open).
 Scorers never write a row for a judgment they could not make (a missing QMSum judgment stays pending and is retried
 by the next run). The score file's header pins ``(format, result_key, scorer, harness_lock)``: rows scored under a
-different scorer environment are refused instead of mixed into one file.
+different scorer environment are refused instead of mixed into one file. The score function is the registry's
+(``kvt.scoring.base.scorer_fn``, which checks the module's ``NAME`` / ``VERSION``); the reply rule comes from the
+result header and the eval (:meth:`kvt.scoring.common.Reply.of`).
 """
 
 from __future__ import annotations
 
 import logging
-from collections.abc import Collection, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 from kvt.analysis.results import SCORE_KEY_FIELDS, read_result, score_path
 from kvt.config.schema import EvalSpec
-from kvt.evals.base import SCORES_FORMAT, BenchItem
-from kvt.scoring.base import score_file_name, scorer_info, scorer_module
+from kvt.evals.base import SCORES_FORMAT, BenchItem, ScoreRow
+from kvt.scoring.base import score_file_name, scorer_fn, scorer_info, scorer_module
 from kvt.scoring.common import Reply, text_sha
 from kvt.store.rowlog import RowLog
 
@@ -57,6 +60,7 @@ def score_result(spec: EvalSpec, base: Path, *, items: Mapping[str, BenchItem], 
         raise ValueError(f"{spec.id}: no scorer (choice rows are scored in run; traces are never scored)")
     info = scorer_info(spec.scorer)
     module = scorer_module(spec.scorer)
+    score_fn = cast(Callable[..., Iterator[ScoreRow]], scorer_fn(spec.scorer))
     name = score_file_name(spec.scorer)
     header, rows = read_result(base)
     if not header:
@@ -68,7 +72,7 @@ def score_result(spec: EvalSpec, base: Path, *, items: Mapping[str, BenchItem], 
 
         harness = default_env(spec.scorer)
     lock = module.harness_lock(harness)
-    reply = Reply.of(header, after_think=spec.score_after_think)
+    reply = Reply.of(header, spec)
     wanted = [r for r in rows.values() if r.text is not None and r.finish is not None
               and (ids is None or r.id in ids)]
     out = score_path(base, name)
@@ -83,7 +87,7 @@ def score_result(spec: EvalSpec, base: Path, *, items: Mapping[str, BenchItem], 
             options["served_pin"] = next((d["served"] for d in (row.get("detail") for row in slog.rows().values())
                                           if isinstance(d, Mapping) and d.get("served")), None)
         if todo:
-            for sr in module.score(todo, items, harness=harness, reply=reply, **options):
+            for sr in score_fn(todo, items, harness=harness, reply=reply, **options):
                 if sr.scorer != name or sr.harness_lock != lock:
                     raise RuntimeError(f"{name}: scorer yielded a row of {sr.scorer} / lock {sr.harness_lock}")
                 new += int(slog.append(sr.to_json()))

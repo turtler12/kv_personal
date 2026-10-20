@@ -1,4 +1,5 @@
-"""kvt.config.keys: canonical JSON, key stability (non-hashed fields never move a key), never-hashed field guard."""
+"""kvt.config.keys: canonical JSON, key stability (non-hashed fields never move a key; additive variants never re-key),
+never-hashed field guard, teacher keys by loss rows, step digests / ids."""
 
 from __future__ import annotations
 
@@ -14,7 +15,11 @@ from kvt.config import schema as s
 from kvt.evals.base import ArmId
 from kvt.stats.base import FeatureGroup
 
+PINNED_RUN_KEY = "fd45e445efb6fc64"
+
 HF = s.BackendId(kind="hf")
+SS = {"source": "gqa-kv-v1", "receiver": "gqa-kv-v1"}
+SI = {"answers": "a" * 16, "prompts": "p" * 16}
 
 
 def test_canonical_json() -> None:
@@ -45,24 +50,31 @@ def _models(cfg_root: Path) -> tuple[s.ModelSpec, s.ModelSpec]:
 def test_run_key_stability(cfg_root: Path) -> None:
     src, rcv = _models(cfg_root)
     m = L.load_method("kvlingo", root=cfg_root)
-    key = K.run_key(method=m, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs="a" * 16)
-    assert key == "707f838f60e72840"   # pinned: identity(), the payload layout or the schema changed
+    key = K.run_key(method=m, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs=SI, slot_schemes=SS)
+    assert key == PINNED_RUN_KEY   # pinned: identity(), the payload layout or the schema changed
     # non-identity ModelSpec fields (GPU count, cache dir, chunking, name, ...) never move the key
     for change in ({"gpus": 4}, {"prefill_chunk": 2048}, {"hf_cache": "disk"}, {"context_max": 8192},
                    {"geometry": {"layers": 1}}, {"name": "renamed"}, {"skip_modules": ("vision",)},
                    {"thinking": "never"}):
         moved = dataclasses.replace(rcv, **change)
-        assert K.run_key(method=m, source=src, receiver=moved, docs_sha="d" * 16, stage2_inputs="a" * 16) == key
+        assert K.run_key(method=m, source=src, receiver=moved, docs_sha="d" * 16, stage2_inputs=SI, slot_schemes=SS) == key
     # identity fields, the method, docs and stage-2 inputs do
     other = dataclasses.replace(rcv, revision="0" * 40)
-    assert K.run_key(method=m, source=src, receiver=other, docs_sha="d" * 16, stage2_inputs="a" * 16) != key
+    assert K.run_key(method=m, source=src, receiver=other, docs_sha="d" * 16, stage2_inputs=SI, slot_schemes=SS) != key
     m16 = L.load_method("kvlingo", {"stage1.nu": 16}, root=cfg_root)
-    assert K.run_key(method=m16, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs="a" * 16) != key
-    assert K.run_key(method=m, source=src, receiver=rcv, docs_sha="e" * 16, stage2_inputs="a" * 16) != key
-    assert K.run_key(method=m, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs="b" * 16) != key
+    assert K.run_key(method=m16, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs=SI, slot_schemes=SS) != key
+    assert K.run_key(method=m, source=src, receiver=rcv, docs_sha="e" * 16, stage2_inputs=SI, slot_schemes=SS) != key
+    assert K.run_key(method=m, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs={**SI, "answers": "b" * 16}, slot_schemes=SS) != key
     with pytest.raises(K.KeyPayloadError):
         K.run_key(method=L.load_method("ridge", root=cfg_root), source=src, receiver=rcv, docs_sha="d",
-                  stage2_inputs="a")
+                  stage2_inputs=SI, slot_schemes=SS)
+    with pytest.raises(K.KeyPayloadError, match="stage2_inputs is set iff"):
+        K.run_key(method=m, source=src, receiver=rcv, docs_sha="d", stage2_inputs=None, slot_schemes=SS)
+    with pytest.raises(K.KeyPayloadError, match="slot_schemes"):
+        K.run_key(method=m, source=src, receiver=rcv, docs_sha="d", stage2_inputs=SI, slot_schemes={"source": "x"})
+    other_scheme = {**SS, "receiver": "gqa-kv-v2"}
+    assert K.run_key(method=m, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs=SI,
+                     slot_schemes=other_scheme) != key
 
 
 def test_train_identity_only_in_training_keys(cfg_root: Path) -> None:
@@ -71,7 +83,8 @@ def test_train_identity_only_in_training_keys(cfg_root: Path) -> None:
     f32 = dataclasses.replace(bf, fp8_bwd_dtype="fp32")
     assert bf.identity() == f32.identity()
     m = L.load_method("kvlingo", root=cfg_root)
-    keys = {K.run_key(method=m, source=src, receiver=r, docs_sha="d", stage2_inputs="a") for r in (bf, f32)}
+    keys = {K.run_key(method=m, source=src, receiver=r, docs_sha="d", stage2_inputs=SI, slot_schemes=SS)
+            for r in (bf, f32)}
     assert len(keys) == 2
 
 
@@ -85,6 +98,31 @@ def test_pair_speed_and_layout_never_reach_run_key(cfg_root: Path) -> None:
     moved = L.load_pair("tiny-a__tiny-b", root=cfg_root)
     assert moved.speed != pair.speed and moved.layout != pair.layout
     assert K.h16(moved.maps["sup1k"].method) == K.h16(pair.maps["sup1k"].method)
+
+
+def test_additive_variants_never_rekey(cfg_root: Path) -> None:
+    """DECISIONS #18: the canonical JSON of a recipe names only its own variant's fields (no filler), so adding a
+    union arm or a loss term kind elsewhere cannot move it; an absent loss term is off."""
+    m = L.load_method("kvlingo", root=cfg_root)
+    plain = K.plain(m)
+    assert plain["stage2"]["adapter"] == {"kind": "lowrank", "rank": 16, "init_std": 0.02, "alpha": None,
+                                          "train_means": False}
+    assert set(plain["stage2"]["loss"]["terms"]) == {"kl"} and plain["stage2"]["stop"] == {
+        "kind": "early_stop", "patience": 4, "min_delta": 0.0}
+    on = L.load_method("kvlingo", {"stage2.loss.terms.hidden": {"kind": "hidden", "weight": 0.5, "layer_every": 2}},
+                       root=cfg_root)
+    assert K.h16(on) != K.h16(m) and K.h16(L.load_method("kvlingo", root=cfg_root)) == K.h16(m)
+
+
+def test_model_identity_includes_adapter(cfg_root: Path) -> None:
+    """ext A1 #10: the adapter and its options are identity (they decide what the slots hold)."""
+    src, rcv = _models(cfg_root)
+    m = L.load_method("kvlingo", root=cfg_root)
+    key = K.run_key(method=m, source=src, receiver=rcv, docs_sha="d", stage2_inputs=SI, slot_schemes=SS)
+    for change in ({"adapter": "mla_dsa"}, {"adapter_options": {"dense": True}}):
+        moved = dataclasses.replace(rcv, **change)
+        assert K.run_key(method=m, source=src, receiver=moved, docs_sha="d", stage2_inputs=SI,
+                         slot_schemes=SS) != key
 
 
 def test_result_key_stability(cfg_root: Path) -> None:
@@ -126,12 +164,16 @@ def test_answers_key(cfg_root: Path) -> None:
     _, rcv = _models(cfg_root)
     samp = {"think": s.Sampling(temperature=0.6, top_p=0.95, top_k=20),
             "nothink": s.Sampling(temperature=0.7, top_p=0.8, top_k=20)}
-    kw = dict(receiver=rcv, prompt_set="generic-selfstudy-v1", prompt_sha="a1b2", cap=1024, sampling=samp,
-              thinking_rule="toggle", seed_rule={"fn": "item_seed", "seed": 0, "item_id": "str(seed_index)", "salt": ""},
-              backend=HF.identity())
+    kw = dict(receiver=rcv, prompt_sha="a1b2", cap=1024, sampling=samp, thinking_rule="toggle",
+              seed_rule={"fn": "item_seed", "seed": 0, "item_id": "str(seed_index)", "salt": ""},
+              index_rule="prompt_order", backend=HF.identity())
     key = K.answers_key(stop_ids=(151643, 151645), **kw)
     assert K.answers_key(stop_ids=(151645, 151643), **kw) == key                       # a set
     assert K.answers_key(stop_ids=(151643, 151645), **{**kw, "cap": 4096}) != key
+    # the index rule decides every row's sample stream (hidden_constants I3); the prompt set's NAME is not hashed
+    assert K.answers_key(stop_ids=(151643, 151645), **{**kw, "index_rule": "legacy_fit_order(n_train=1280,"
+                                                                           "n_heldout=100)"}) != key
+    assert K.answers_key(stop_ids=(151643, 151645), **{**kw, "prompt_sha": "a1b3"}) != key
     with pytest.raises(K.KeyPayloadError, match="never be hashed"):
         K.answers_key(stop_ids=(1,), **{**kw, "backend": {"kind": "hf", "gpu": "NVIDIA H200"}})
     with pytest.raises(K.KeyPayloadError, match="thinking_rule"):
@@ -140,33 +182,44 @@ def test_answers_key(cfg_root: Path) -> None:
 
 def test_stats_control_teacher_keys(cfg_root: Path) -> None:
     src, rcv = _models(cfg_root)
-    docs = L.load_method("kvlingo", root=cfg_root).stage1.docs
     groups = (FeatureGroup("k", ("k",), (0, 1), (1024,)), FeatureGroup("v", ("v",), (0, 1), (1024,)))
-    sk = K.stats_key(source=src, receiver=rcv, docs=docs, docs_sha="d", groups=groups, target_cov=False,
-                     scheme="stream-bf16round-fp64-v1")
+    kw = dict(source=src, receiver=rcv, docs_sha="d", stride=16, context_len=32768, groups=groups, target_cov=False,
+              scheme="stream-bf16round-fp64-v1", slot_schemes=SS)
+    sk = K.stats_key(**kw)
     assert len(sk) == 16 and int(sk, 16) >= 0
-    assert sk != K.stats_key(source=src, receiver=rcv, docs=docs, docs_sha="d", groups=groups, target_cov=True,
-                             scheme="stream-bf16round-fp64-v1")
-    ctrl = L.load_pair("tiny-a__tiny-b", root=cfg_root).controls["ft_gold"]
+    # ext A1 #11: what the moments are a function of (docs sha, stride, length), not the selection spelling
+    for change in ({"target_cov": True}, {"docs_sha": "e"}, {"stride": 8}, {"context_len": 31488},
+                   {"slot_schemes": {**SS, "source": "x"}}):
+        assert K.stats_key(**{**kw, **change}) != sk
+    ctrl = L.load_pair("tiny-a__tiny-b", root=cfg_root).controls["ft_gold"].control
     ck = K.control_key(control=ctrl, model=src, receiver=rcv, data_key="g" * 16)
     assert ck != K.control_key(control=dataclasses.replace(ctrl, epochs=3), model=src, receiver=rcv, data_key="g" * 16)
-    assert K.teacher_key(receiver=rcv, example_id="x", tokens_sha="t", teacher_topk=None) != \
-        K.teacher_key(receiver=rcv, example_id="x", tokens_sha="t", teacher_topk=64)
+    tk = dict(receiver=rcv, example_id="x", tokens_sha="t", loss_rows=(0, 1024))
+    assert K.teacher_key(teacher_topk=None, **tk) != K.teacher_key(teacher_topk=64, **tk)
+    # ext A1 #5: an `answer` run never reads the stored teacher of a `both` run over the same tokens
+    assert K.teacher_key(teacher_topk=None, **tk) != K.teacher_key(teacher_topk=None, **{**tk, "loss_rows": (300, 1024)})
 
 
 def test_step_and_job_keys() -> None:
-    a = K.step_key("eval", "r" * 16, {"n": 100, "phase": "screen"})
-    assert a != K.step_key("eval", "r" * 16, {"n": 500, "phase": "full"}) and len(a) == 16
+    a = K.step_key("eval", "r" * 16, {"n": 100, "phase": "screen", "shard": None})
+    assert a != K.step_key("eval", "r" * 16, {"n": 500, "phase": "full", "shard": None}) and len(a) == 16
+    assert a != K.step_key("eval", "r" * 16, {"n": 100, "phase": "screen", "shard": [0, 2]})   # shard steps (critic2 #6)
+    assert K.step_key("weights", "m", {}) != K.step_key("stats", "m", {})
+    assert K.step_id("eval", "qwen3-1.7b__qwen3-8b", "map:sup1k", "quality_off", "screen") == \
+        "eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality_off/screen"
+    with pytest.raises(K.KeyPayloadError, match="bad step id segment"):
+        K.step_id("fit", "a/b")
     assert K.step_key("fit", "k", {}) != K.step_key("stats", "k", {})
     with pytest.raises(K.KeyPayloadError, match="extent must have exactly"):
-        K.step_key("eval", "r", {"n": 100, "phase": "screen", "batch": 8})
+        K.step_key("eval", "r", {"n": 100, "phase": "screen", "shard": None, "batch": 8})
     with pytest.raises(K.KeyPayloadError, match="unknown step kind"):
         K.step_key("train", "r", {})
     assert K.job_key("stage2", "run", {"base": "b"}) != K.job_key("stage2", "run", {"base": "c"})
     with pytest.raises(K.KeyPayloadError, match="never be hashed"):
         K.job_key("moments", "s", {"gpu": "H200"})
     with pytest.raises(K.KeyPayloadError, match="unknown job kind"):
-        K.job_key("fit", "s", {})
+        K.job_key("select_k", "s", {})                        # select_k / NRMSE states live in one stage1 unit
+    assert K.job_key("stage1", "run", {}) != K.job_key("stage2", "run", {})
     assert K.score_name("deveval", "v2-clean") == "deveval@v2-clean"
     with pytest.raises(K.KeyPayloadError):
         K.score_name("a@b", "v1")

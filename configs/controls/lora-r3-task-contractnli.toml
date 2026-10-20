@@ -1,0 +1,8 @@
+# A+LoRA rank 3 on contractnli_d50q10 (the kvlingo-task-contractnli data / optim / stop; 1013 plot cfg "lora_r3").
+extends = "_lora-kl"
+task = "contractnli_d50q10"
+rank = 3
+alpha = 3.0
+data = { kind = "traces", task = "contractnli_d50q10", traces_eval = "contractnli_traces", n_train = 1280, n_heldout = 85, context_len = 32768, trace_tokens = 1024, drop_looped = true, drop_empty = true, keep_out_of_budget = true, strip_stop = false }
+[cont]
+length = 1024                   # == trace_tokens

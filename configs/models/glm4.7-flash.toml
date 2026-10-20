@@ -6,6 +6,7 @@
 hf_id = "zai-org/GLM-4.7-Flash"
 revision = "7dd20894a642a0aa287e9827cb1a1f7f91386b67"
 adapter = "mla_dsa"
+adapter_options = {}
 tokenizer_id = "zai-org/GLM-5.3"
 tokenizer_revision = "ba32f8c19c8738e2c57c71798c601d477a7bf844"
 chat = "glm4_flash"
@@ -16,7 +17,7 @@ weights = "bf16"
 fp8_bwd_dtype = "none"
 rope = { rope_k = "half", latent = "none" }
 geometry = { layers = 47, latent = 512, rope_k = 64 }
-context_max = 32768
+context_max = 202752          # pinned config max_position_embeddings (#32)
 hf_cache = "disk"
 gpus = 1
 prefill_chunk = 2048

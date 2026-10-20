@@ -22,24 +22,34 @@ Files under :func:`config_root` (``configs/``). A stem starting with ``_`` is an
 loaded on its own.
 
 * ``models/<name>.toml``: the :class:`ModelSpec` fields. ``name`` defaults to the stem (if given it must equal it).
-  ``chat`` must name a format in ``kvt.models.chat.FORMATS``.
+  ``adapter`` must name an entry of ``kvt.models.registry.ADAPTERS`` (its class validates ``adapter_options`` with
+  ``ModelAdapter.check_options``); ``chat`` must name a format in
+  ``kvt.models.chat.FORMATS``, which supports a thinking toggle when ``thinking = "toggle"`` and has reasoning
+  markers unless ``thinking = "never"``.
 * ``openrouter.toml``: one table per endpoint, ``["<name>"]``, holding the :class:`OpenRouterEndpoint` fields except
   ``name`` (``legacy`` is optional, default false).
+* ``prompts/<name>.toml``: the :class:`PromptSetConfig` fields; ``name`` defaults to the stem.
 * ``methods/<preset>.toml``: the :class:`MethodConfig` fields (``seed``, ``[stage1]`` and ``[stage2]``, each with
   its ``kind``). Write ``stage2 = "none"`` for a stage-1-only method.
-* ``evals/*.toml``: one table per eval, ``[<eval id>]``, holding the :class:`EvalSpec` fields except ``id``. An
-  optional ``[defaults]`` table fills fields the entries leave out, and may come from an ``extends`` base
-  (``_*.toml``, holding only ``defaults``). An optional ``[suites]`` table maps names to eval-id arrays. Eval ids and
+* ``controls/<preset>.toml``: one control config (dispatched on ``kind``); an ``extends`` base (``_*.toml``) holds a
+  shared recipe (e.g. ``_lora-kl-r3``) and each preset adds its task.
+* ``evals/*.toml``: one table per eval, ``[<eval id>]``, holding the :class:`EvalSpec` fields except ``id``; its
+  prompt templates are the sub-table ``[<eval id>.prompt]``, merged field by field over ``[defaults.prompt]``. An
+  optional ``[defaults]`` table fills fields the entries leave out (tables merge recursively), and may come from an
+  ``extends`` base (``_*.toml``, holding only ``defaults``). An optional ``[suites]`` table maps names to eval-id arrays. Eval ids and
   suite names must be unique across files. Every ``scorer`` must name a ``kvt.scoring.base.SCORERS`` entry (or
   ``"none"``).
 * ``pairs/<source>__<receiver>.toml``: the :class:`PairConfig` fields. ``name`` defaults to the stem. Each
-  ``[maps.<name>]`` gives ``preset``, an optional ``override`` table (default empty) and an optional
-  ``legacy_run_key`` (default none; read-only migrated maps, :class:`MapEntry`). ``method`` is derived and may not be
-  written. ``[controls.<name>]`` tables are full control configs dispatched on ``kind``. ``[speed]`` is optional (all
-  ``"auto"``); ``[backends].legacy`` is optional (empty). Checks: the source, receiver and every native model have
+  ``[maps.<name>]`` gives ``preset``, ``evals`` (``"selection"`` | ``"own_task"`` | a list), an optional ``override``
+  table (default empty) and an optional ``legacy_run_key`` (default none; read-only migrated maps, :class:`MapEntry`).
+  ``method`` is derived and may not be written: preset, then the pair's ``map_override``, then its
+  ``stage1_context_len`` remap, then the entry's ``override``. Each ``[controls.<name>]`` gives ``preset``
+  (``configs/controls``), ``evals`` and an optional ``override``; ``control`` is derived. ``[speed]`` is optional (all
+  ``"auto"``); ``[backends].legacy`` is optional (empty). Checks here: the source, receiver and every native model have
   model files; every backend string parses (``"hf"`` | ``"openrouter:<endpoint>"``); an OpenRouter backend names a
   non-legacy endpoint standing for that model (answers: the receiver); each ``legacy`` set names known endpoints of its
-  model and a model with a native backend.
+  model and a model with a native backend. Cross-file rules (evals, arms, lengths, thinking, tokenizers) are
+  ``kvt.config.validate.check_pair``.
 * ``pipelines/<name>.toml`` (or any path given to :func:`load_pipeline`): the :class:`PipelineConfig` fields, with
   ``[[jobs]]`` and ``[[plots]]`` arrays of tables. ``name`` defaults to the stem; ``[speed]`` is optional.
 
@@ -63,15 +73,20 @@ from kvt.config.keys import plain
 from kvt.config.schema import (
     BackendId,
     ConfigError,
+    ControlConfig,
+    ControlEntry,
     EvalRegistry,
     EvalSpec,
     FrozenMap,
+    LoraKLControl,
     MapEntry,
     MethodConfig,
     ModelSpec,
     OpenRouterEndpoint,
     PairConfig,
     PipelineConfig,
+    PromptSetConfig,
+    SftControl,
 )
 
 T = TypeVar("T")
@@ -269,17 +284,40 @@ def _dir(root: Path | None, sub: str) -> Path:
 
 # ------------------------------------------------------------------------------------------------- models
 def check_chat(spec: ModelSpec) -> None:
-    """``spec.chat`` names a format of ``kvt/models/chat.py``."""
+    """``spec.chat`` names a format of ``kvt/models/chat.py`` that can serve ``spec.thinking``: a toggle model needs a
+    format with a thinking toggle, and every model that thinks needs the format's reasoning markers."""
     from kvt.models.chat import FORMATS
 
     if spec.chat not in FORMATS:
         raise ConfigError(f"model {spec.name}: unknown chat format {spec.chat!r} (known: {sorted(FORMATS)})")
+    fmt = FORMATS[spec.chat]
+    if spec.thinking == "toggle" and not fmt.supports_thinking:
+        raise ConfigError(f"model {spec.name}: thinking 'toggle' but chat format {spec.chat!r} has no toggle")
+    if spec.thinking != "never" and not fmt.think_open:
+        raise ConfigError(f"model {spec.name}: thinking {spec.thinking!r} but chat format {spec.chat!r} has no "
+                          f"reasoning markers")
+
+
+def check_adapter(spec: ModelSpec) -> None:
+    """``spec.adapter`` names an entry of ``kvt.models.registry.ADAPTERS``; non-empty ``adapter_options`` are validated
+    by the adapter class (``ModelAdapter.check_options``; imported only then, so plain configs load without model code)."""
+    from kvt.models import registry
+
+    if spec.adapter not in registry.ADAPTERS:
+        raise ConfigError(f"model {spec.name}: unknown adapter {spec.adapter!r} (known: {sorted(registry.ADAPTERS)})")
+    if not spec.adapter_options:
+        return
+    try:
+        registry.adapter_class(spec.adapter).check_options(dict(spec.adapter_options))
+    except (TypeError, ValueError) as e:
+        raise ConfigError(f"model {spec.name}: adapter_options: {e}") from None
 
 
 def load_model(name: str, *, root: Path | None = None) -> ModelSpec:
     """``configs/models/<name>.toml``."""
     path = _dir(root, "models") / f"{check_name(name, 'model')}.toml"
     spec = _build(ModelSpec, _inject(read_toml(path), "name", name, str(path)), "")
+    check_adapter(spec)
     check_chat(spec)
     return spec
 
@@ -302,6 +340,22 @@ def load_endpoints(*, root: Path | None = None) -> dict[str, OpenRouterEndpoint]
     return out
 
 
+# ------------------------------------------------------------------------------------------------- prompt sets
+def load_prompts(name: str, *, root: Path | None = None) -> PromptSetConfig:
+    """``configs/prompts/<name>.toml``."""
+    path = _dir(root, "prompts") / f"{check_name(name, 'prompt set')}.toml"
+    try:
+        return _build(PromptSetConfig, _inject(read_toml(path), "name", name, str(path)), "")
+    except ConfigError as e:
+        raise ConfigError(f"prompt set {name!r}: {e}") from None
+
+
+def load_prompt_sets(*, root: Path | None = None) -> dict[str, PromptSetConfig]:
+    """Every prompt-set file (``_*.toml`` bases skipped), by name."""
+    d = _dir(root, "prompts")
+    return {p.stem: load_prompts(p.stem, root=root) for p in sorted(d.glob("*.toml")) if not p.stem.startswith("_")}
+
+
 # ------------------------------------------------------------------------------------------------- methods
 def load_method(preset: str, override: Mapping[str, object] | None = None, *, root: Path | None = None) -> MethodConfig:
     """``configs/methods/<preset>.toml`` with dotted ``override`` applied."""
@@ -311,6 +365,30 @@ def load_method(preset: str, override: Mapping[str, object] | None = None, *, ro
         return build(MethodConfig, data)
     except ConfigError as e:
         raise ConfigError(f"method preset {preset!r}: {e}") from None
+
+
+def _method_data(preset: str, root: Path | None) -> dict[str, object]:
+    path = _dir(root, "methods") / f"{check_name(preset, 'method preset')}.toml"
+    return read_toml(path)
+
+
+def _build_method(preset: str, data: Mapping[str, object]) -> MethodConfig:
+    try:
+        return build(MethodConfig, data)
+    except ConfigError as e:
+        raise ConfigError(f"method preset {preset!r}: {e}") from None
+
+
+# ------------------------------------------------------------------------------------------------- controls
+def load_control(preset: str, override: Mapping[str, object] | None = None, *,
+                 root: Path | None = None) -> ControlConfig:
+    """``configs/controls/<preset>.toml`` (one control config, dispatched on ``kind``) with dotted ``override``."""
+    path = _dir(root, "controls") / f"{check_name(preset, 'control preset')}.toml"
+    data = apply_overrides(read_toml(path), override or {})
+    try:
+        return _value(data, LoraKLControl | SftControl, f"control preset {preset!r}")  # type: ignore[return-value]
+    except ConfigError as e:
+        raise ConfigError(f"control preset {preset!r}: {e}") from None
 
 
 # ------------------------------------------------------------------------------------------------- evals
@@ -356,26 +434,65 @@ def check_scorer(spec: EvalSpec) -> None:
 
 
 # ------------------------------------------------------------------------------------------------- pairs
-def _map_entry(name: str, body: object, root: Path | None) -> MapEntry:
-    where = f"maps.{name}"
-    check_name(name, "map")
+def _entry_fields(where: str, body: object, derived: str, extra: frozenset[str]) -> tuple[str, Mapping[str, object],
+                                                                                         object]:
+    """(preset, override, evals) of a pair's map / control entry; ``derived`` may not be written."""
     if not isinstance(body, Mapping):
         raise ConfigError(f"{where}: must be a table")
-    if "method" in body:
-        raise ConfigError(f"{where}: method is derived from preset + override; do not write it")
-    unknown = sorted(set(body) - {"preset", "override", "legacy_run_key"})
-    if unknown or "preset" not in body:
-        raise ConfigError(f"{where}: needs preset (+ optional override, legacy_run_key); unknown key(s) {unknown}")
+    if derived in body:
+        raise ConfigError(f"{where}: {derived} is derived from preset + override; do not write it")
+    unknown = sorted(set(body) - {"preset", "override", "evals"} - extra)
+    if unknown or "preset" not in body or "evals" not in body:
+        raise ConfigError(f"{where}: needs preset and evals (+ optional override{''.join(', ' + e for e in sorted(extra))}"
+                          f"); unknown key(s) {unknown}")
     override = body.get("override", {})
     if not isinstance(override, Mapping) or not isinstance(body["preset"], str):
         raise ConfigError(f"{where}: preset must be a string and override a table")
-    legacy = body.get("legacy_run_key", NONE)
-    method = load_method(body["preset"], override, root=root)
+    evals = body["evals"]
+    return body["preset"], override, tuple(evals) if isinstance(evals, list) else evals
+
+
+def resolve_map_method(preset: str, override: Mapping[str, object], *, map_override: Mapping[str, object],
+                       stage1_context_len: Mapping[str, int], root: Path | None = None) -> MethodConfig:
+    """A pair map's method: preset -> ``map_override`` -> ``stage1_context_len`` remap -> ``override``."""
+    data = apply_overrides(_method_data(preset, root), map_override)
+    docs = data.get("stage1", {}).get("docs") if isinstance(data.get("stage1"), dict) else None
+    if isinstance(docs, dict) and str(docs.get("context_len")) in stage1_context_len:
+        docs["context_len"] = stage1_context_len[str(docs["context_len"])]
+    return _build_method(preset, apply_overrides(data, override))
+
+
+def _map_entry(name: str, body: object, pair: Mapping[str, object], root: Path | None) -> MapEntry:
+    where = f"maps.{name}"
+    check_name(name, "map")
+    preset, override, evals = _entry_fields(where, body, "method", frozenset({"legacy_run_key"}))
+    legacy = body.get("legacy_run_key", NONE)   # type: ignore[union-attr]
+    method = resolve_map_method(preset, override, map_override=_mapping(pair, "map_override"),
+                                stage1_context_len=_mapping(pair, "stage1_context_len"), root=root)
     try:
-        return MapEntry(preset=body["preset"], override=_freeze(override), method=method,  # type: ignore[arg-type]
-                        legacy_run_key=None if legacy in (NONE, None) else legacy)
+        return MapEntry(preset=preset, override=_freeze(override), method=method,  # type: ignore[arg-type]
+                        legacy_run_key=None if legacy in (NONE, None) else legacy, evals=evals)  # type: ignore[arg-type]
     except ConfigError as e:
         raise ConfigError(f"{where}: {e}") from None
+
+
+def _control_entry(name: str, body: object, root: Path | None) -> ControlEntry:
+    where = f"controls.{name}"
+    check_name(name, "control")
+    preset, override, evals = _entry_fields(where, body, "control", frozenset())
+    control = load_control(preset, override, root=root)
+    try:
+        return ControlEntry(preset=preset, override=_freeze(override), control=control,  # type: ignore[arg-type]
+                            evals=evals)  # type: ignore[arg-type]
+    except ConfigError as e:
+        raise ConfigError(f"{where}: {e}") from None
+
+
+def _mapping(data: Mapping[str, object], key: str) -> Mapping[str, object]:
+    v = data.get(key, {})
+    if not isinstance(v, Mapping):
+        raise ConfigError(f"{key} must be a table")
+    return v  # type: ignore[return-value]
 
 
 def load_pair(name: str, *, root: Path | None = None) -> PairConfig:
@@ -384,13 +501,14 @@ def load_pair(name: str, *, root: Path | None = None) -> PairConfig:
     data = _inject(read_toml(path), "name", name, str(path))
     data.setdefault("speed", {})
     maps = data.get("maps", {})
-    if not isinstance(maps, Mapping):
-        raise ConfigError(f"{path}: [maps] must be a table")
-    data["maps"] = {k: _map_entry(k, v, root) for k, v in maps.items()}
     controls = data.get("controls", {})
-    if isinstance(controls, Mapping):
-        for k in controls:
-            check_name(k, "control")
+    if not isinstance(maps, Mapping) or not isinstance(controls, Mapping):
+        raise ConfigError(f"{path}: [maps] and [controls] must be tables")
+    try:
+        data["maps"] = {k: _map_entry(k, v, data, root) for k, v in maps.items()}
+        data["controls"] = {k: _control_entry(k, v, root) for k, v in controls.items()}
+    except ConfigError as e:
+        raise ConfigError(f"pair {name!r}: {e}") from None
     try:
         pair = build(PairConfig, data)
     except ConfigError as e:

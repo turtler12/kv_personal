@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Literal, Protocol
+from typing import TYPE_CHECKING, ClassVar, Protocol
 
 from kvt.config.keys import h16
 
@@ -53,16 +53,51 @@ class DocSet:
 
 @dataclass(frozen=True)
 class Example:
-    """One stage-2 / control example. ``prefix`` = tokens the SOURCE prefills and the map transfers; ``cont`` = tokens
-    the receiver runs natively, teacher-forced; the loss covers the next-token predictions of ``cont`` (positions of
-    the last prefix token through cont[-2]). ``thinking`` = the row's thinking flag (None: not a chat example).
-    ``group`` = the clustering unit (doc id) for held-out reporting."""
+    """One stage-2 / control example. ``prefix`` = tokens the receiver sees as a mapped prefix (the source prefills
+    them and the map transfers their KV); ``cont`` = tokens the receiver runs natively, teacher-forced. ``thinking`` =
+    the row's resolved thinking flag (None: not a chat example); ``group`` = the clustering unit (doc id) for held-out
+    reporting.
+
+    Supervised rows (the ONLY place a loss mask comes from; built by ``kvt/data/examples.py`` from
+    ``ChatFormat.split_turn`` and ``ContinuationConfig.supervise / window``): row j of the continuation = the
+    receiver's next-token distribution AFTER ``cont[j]`` (the student runs ``cont`` on the mapped prefix, so the last
+    row predicts the token after the continuation, and the prediction of ``cont[0]`` from the last prefix token is
+    not a row). ``loss_rows`` = ``(r0, r1)``: the contiguous rows ``[r0, r1)`` that carry the loss; None = every row
+    ``[0, len(cont))`` (generic self-study under ``supervise = "both"``, corpus examples). Task traces supervise the
+    rows predicting the first ``trace_tokens`` trace tokens: ``(q_len - 1, q_len - 1 + T)`` of ``question + header +
+    trace`` (DECISIONS #39; the last header row predicts trace[0]).
+
+    ``source_prefix`` = the tokens the SOURCE prefills when they differ from ``prefix`` (same length; the corpus
+    ``pair_shuffle = "cross_doc"`` null-map control prefills doc sigma(d)'s prefix while student and teacher use doc
+    d); None = ``prefix``."""
 
     id: str
     prefix: tuple[int, ...]
     cont: tuple[int, ...]
     thinking: bool | None
     group: str
+    loss_rows: tuple[int, int] | None = None
+    source_prefix: tuple[int, ...] | None = None
+
+    def __post_init__(self) -> None:
+        if self.loss_rows is not None:
+            r0, r1 = self.loss_rows
+            if not 0 <= r0 < r1 <= len(self.cont):
+                raise ValueError(f"example {self.id}: loss_rows [{r0}, {r1}) outside its {len(self.cont)} "
+                                 "continuation rows")
+        if self.source_prefix is not None and len(self.source_prefix) != len(self.prefix):
+            raise ValueError(f"example {self.id}: source_prefix has {len(self.source_prefix)} tokens, prefix "
+                             f"{len(self.prefix)}")
+
+    @property
+    def rows(self) -> tuple[int, int]:
+        """``[r0, r1)`` of the supervised continuation rows (``loss_rows``, or every row)."""
+        return (0, len(self.cont)) if self.loss_rows is None else (int(self.loss_rows[0]), int(self.loss_rows[1]))
+
+    @property
+    def source_ids(self) -> tuple[int, ...]:
+        """The tokens the source prefills (``source_prefix`` or ``prefix``)."""
+        return self.prefix if self.source_prefix is None else self.source_prefix
 
 
 @dataclass(frozen=True)
@@ -88,11 +123,13 @@ class PromptSet:
 
 
 class DocSource(Protocol):
-    """A stage-1 / corpus document source plug-in (``kvt/data/sources.py``): ``pool`` (pinned JSONL with family
-    column), ``hf`` (``<dataset>@<rev>:<split>:<field>``, streamed), ``task`` (a bench's task-train docs, natural
-    length, token cap). Selection is deterministic (canonical key order) and uses the token-count cache."""
+    """A stage-1 / corpus document source plug-in (``kvt/data/sources.py``, registered by ``kind`` in its
+    ``DOC_SOURCES`` registry): ``pool`` (pinned JSONL with family column), ``hf`` (``<dataset>@<rev>:<split>:<field>``,
+    streamed), ``task`` (a bench's task-train docs, natural length, token cap). Selection is deterministic
+    (canonical key order), counts tokens with the selecting model's own tokenizer (DECISIONS #34) and uses the
+    token-count cache."""
 
-    kind: ClassVar[Literal["pool", "hf", "task"]]
+    kind: ClassVar[str]
 
     def select(self, cfg: DocSetConfig, tok: PreTrainedTokenizerBase, seq_prefix_ids: tuple[int, ...]) -> DocSet:
         """The stage-1 doc set of ``cfg`` (n_train + n_select docs) for this tokenizer and raw-sequence prefix."""
@@ -100,6 +137,7 @@ class DocSource(Protocol):
 
     def corpus(self, cfg: CorpusData, tok: PreTrainedTokenizerBase, seq_prefix_ids: tuple[int, ...],
                exclude: frozenset[str]) -> tuple[tuple[Doc, ...], tuple[Doc, ...]]:
-        """(train, held-out) corpus docs of ``cfg`` (held-out first in key order); ``exclude`` = stage-1 doc ids when
-        ``cfg.doc_overlap == "exclude"``."""
+        """(train, held-out) corpus docs of ``cfg`` (held-out first in key order); ``exclude`` = the identities of the
+        stage-1 docs when ``cfg.doc_overlap == "exclude"`` (the identity rule is the source's, recorded in its
+        config; the old code compared the first 256 tokens, hidden_constants B1)."""
         ...

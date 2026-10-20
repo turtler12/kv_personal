@@ -12,16 +12,18 @@ out-of-budget retry merged, score rows joined, unscored items counted as pending
   ``correct``. An item without a merged row or without its score row is pending.
 * **Items and clusters** (old ``kvt.analysis.doc_clusters`` / ``reason_ci.item_cluster``): the eval's items in
   canonical order (``kvt.evals.protocol.eval_items``) with ``BenchItem.doc`` as the bootstrap cluster (document /
-  patient / paper / puzzle / meeting / repo). :func:`pairing` turns the first N items into the paired list the plots
-  bootstrap over: the bench order, except short-QA choice evals (``split = "full"``: items without a context
-  document), which the old thinking-off analyzer (``sweep1013_report.analyze_off``) paired in sorted-id order with
-  every item its own cluster. Only the partition and first-appearance order of clusters enter the statistics.
+  patient / paper / puzzle / meeting / repo). :func:`pairing` turns a set of items (one arm's, or the items common to
+  the arms a paired statistic compares) into the list the plots bootstrap over: the eval's canonical order, except
+  short-QA choice evals (``split = "full"``: items without a context document), which the old thinking-off analyzer
+  (``sweep1013_report.analyze_off``) paired in sorted-id order with every item its own cluster (a documented rule:
+  ``mode = "choice"`` and ``split = "full"``). Only the partition and first-appearance order of clusters enter the
+  statistics.
 """
 
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -82,9 +84,12 @@ def item_list(spec: EvalSpec, filter_tok: PreTrainedTokenizerBase | None) -> Ite
     return item_list_of(eval_items(spec, bench(spec.bench), "eval", filter_tok))
 
 
-def pairing(spec: EvalSpec, items: ItemList, n: int) -> tuple[tuple[str, ...], dict[str, str]]:
-    """(paired item ids, item -> cluster) of the first ``n`` items (module doc)."""
-    ids = items.prefix(n)
+def pairing(spec: EvalSpec, items: ItemList, keep: Collection[str]) -> tuple[tuple[str, ...], dict[str, str]]:
+    """(paired item ids, item -> cluster) of the eval's items in ``keep`` (module doc)."""
+    want = set(keep)
+    ids = tuple(i for i in items.ids if i in want)
+    if len(ids) != len(want):
+        raise KeyError(f"{spec.id}: {len(want) - len(ids)} item(s) are not items of the eval")
     if spec.mode == "choice" and spec.split == "full":
         ids = tuple(sorted(ids))
         return ids, {i: i for i in ids}
@@ -155,7 +160,8 @@ class ArmValues:
     alone; ``clusters`` = item -> document from the rows; ``pending`` = wanted items without a (scored) value;
     ``retry_pending`` = wanted items scored from an out-of-budget first pass whose retry row is missing; ``env`` =
     provenance values seen (``gpu``, ``tf``, ``torch``, ``host``, ``code_commit``, ``backend``, ``served``);
-    ``harness_locks`` = distinct locks of the score rows used; ``exists`` = the result file exists."""
+    ``harness_locks`` = distinct locks of the score rows used; ``exists`` = the result file exists; ``notes`` = the
+    result header's provenance notes (a migrated file: how it differs from the clean code, DECISIONS #35)."""
 
     values: dict[str, float]
     clusters: dict[str, str]
@@ -167,6 +173,7 @@ class ArmValues:
     path: Path | None = None
     result_key: str = ""
     exists: bool = False
+    notes: tuple[str, ...] = ()
 
     def cover(self, order: Sequence[str]) -> int:
         """Length of the prefix of ``order`` that has values."""
@@ -244,4 +251,4 @@ def values(spec: EvalSpec, arm: ArmId, *, wanted: Sequence[str], models: Mapping
                      retry_pending=sum(1 for i in waiting if i in want and i in vals),
                      harness_locks=tuple(sorted(locks, key=lambda x: (x is None, x or ""))), path=base,
                      result_key=str(header.get("result_key") or base.name.removesuffix(".jsonl")),
-                     exists=bool(header))
+                     exists=bool(header), notes=tuple(str(x) for x in header.get("notes") or ()))  # type: ignore[union-attr]

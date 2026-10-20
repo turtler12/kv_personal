@@ -118,3 +118,18 @@ def test_mistral_receiver_split() -> None:
         dmap = P.device_map(spec, Placement(tuple(f"cuda:{i}" for i in range(devs)), share), cfg)
         layers = P.layer_devices(dmap, 88)
         assert [layers.count(f"cuda:{i}") for i in range(devs)] == want
+
+
+def test_free_bytes() -> None:
+    """The one free-memory probe: the host's MemAvailable for cpu (positive here), 0 for CUDA without CUDA."""
+    import torch
+
+    from kvt.models.placement import free_bytes
+
+    host = free_bytes("cpu")
+    assert isinstance(host, int) and host > 0
+    assert free_bytes(torch.device("cpu")) > 0
+    if not torch.cuda.is_available():
+        assert free_bytes("cuda:0") == 0
+    with pytest.raises(ValueError):
+        free_bytes("meta")

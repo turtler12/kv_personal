@@ -1,5 +1,5 @@
 """DevEval scorer (old ``kvt.gen_deveval`` score path, plotted as ``deveval-score-v2-clean``): the function body is
-extracted from the reply (:meth:`Reply.answer`) and run through DevEval's own ``pass_k.py`` in the harness environment
+extracted from the reply (:meth:`Reply.text`) and run through DevEval's own ``pass_k.py`` in the harness environment
 (``<env>/harness``: Source_Code, data.jsonl, nltk_data, constraints.txt; ``<env>/venv``: Python 3.9 with DevEval's
 pins). pass@1 = the harness result ``Pass``.
 
@@ -12,6 +12,12 @@ to ``workers`` repositories in parallel, biggest first; completions that time ou
 Source_Code copy at a time (an fcntl lock in the harness dir); swapped files left by a crashed run are restored before
 and after. Score rows are yielded per repository as its run finishes (kill-safe; ``pass_k.py`` also resumes from its
 own per-tag log).
+
+Documented constants (DECISIONS #33 (d)): :data:`WORKERS` = 16 repositories in parallel, :data:`RETRY_WORKERS` = 8 for
+the one TimeOut re-run (old ``gen_deveval``; CPU load can still turn a pass into a TimeOut, so both are recorded on
+every score row as ``detail.workers`` / ``detail.retry_workers``); :data:`UNPINNED_EGG_REPOS` = the repositories
+installed without the dependency time pin. The harness lock covers the time-pin file, this list and the interpreter
+version (``kvt.scoring.harness``), so an environment built differently never mixes into a score file.
 """
 
 from __future__ import annotations
@@ -33,7 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from kvt.evals.base import BenchItem, ResultRow, ScoreRow
-from kvt.scoring.base import SCORERS, score_file_name
+from kvt.scoring.base import SCORERS, register_scorer, score_file_name
 from kvt.scoring.common import Reply, gen_outcome, score_row
 from kvt.scoring.harness import lock, python_of
 
@@ -238,24 +244,27 @@ def run_repos(env: Path, jobs: Mapping[str, tuple[str, list[dict[str, str]]]], w
 
 
 # ------------------------------------------------------------------------------------------------- scoring
+@register_scorer(NAME)
 def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
           workers: int | None = None, retry_workers: int | None = None) -> Iterator[ScoreRow]:
     lk = harness_lock(harness)
     assert harness is not None
     env = Path(harness)
     name = score_file_name(NAME)
+    n_workers, n_retry = workers or WORKERS, retry_workers or RETRY_WORKERS
+    run = {"workers": n_workers, "retry_workers": n_retry}
     meta = data_rows(env / "harness")
     by_repo: dict[str, list[tuple[ResultRow, str, str]]] = defaultdict(list)   # repo -> (row, kind, body)
     for r in rows:
         if r.id not in meta:
             raise KeyError(f"{r.id!r} is not a DevEval namespace of the harness")
         repo = str(meta[r.id]["project_path"])
-        base = {"repo": repo, "result": None}
+        base = {"repo": repo, "result": None, **run}
         kind = gen_outcome(r)
         if kind is not None:
             yield score_row(r, name, correct=False, score=0.0, harness_lock=lk, detail={**base, "kind": kind})
             continue
-        text = reply.answer(r.text or "")
+        text = reply.text(r)
         if text is None:
             yield score_row(r, name, correct=False, score=0.0, harness_lock=lk,
                             detail={**base, "kind": "unparseable", "think_closed": False})
@@ -275,7 +284,7 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
     again: dict[str, list[tuple[ResultRow, str, str]]] = defaultdict(list)
     with HarnessLock(env / "harness"):
         restore_source(env)
-        for repo, res in run_repos(env, jobs, workers or WORKERS):
+        for repo, res in run_repos(env, jobs, n_workers):
             for r, kind, body in by_repo[repo]:
                 result = res.get(r.id)
                 if result is None:
@@ -285,16 +294,17 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
                     again[repo].append((r, kind, body))
                     continue
                 yield score_row(r, name, correct=result == "Pass", score=float(result == "Pass"), harness_lock=lk,
-                                detail={"repo": repo, "kind": kind, "result": result, "timeout_retried": False})
+                                detail={"repo": repo, "kind": kind, "result": result, "timeout_retried": False,
+                                        **run})
         if again:
             rjobs = {}
             for repo, xs in again.items():
                 comps = [{"namespace": r.id, "completion": body} for r, _k, body in xs]
                 rjobs[repo] = (_tag("scoreretry", jobs[repo][0], comps), comps)
-            for repo, res in run_repos(env, rjobs, retry_workers or RETRY_WORKERS):
+            for repo, res in run_repos(env, rjobs, n_retry):
                 for r, kind, _body in again[repo]:
                     result = res.get(r.id, "TimeOut")
                     yield score_row(r, name, correct=result == "Pass", score=float(result == "Pass"),
                                     harness_lock=lk, detail={"repo": repo, "kind": kind, "result": result,
-                                                             "timeout_retried": True})
+                                                             "timeout_retried": True, **run})
         restore_source(env)

@@ -376,12 +376,14 @@ def _expected(r: TinyRecipe, text_cfg: object) -> CacheSpec:
         rope = rope_spec(r.rope["k"], text_cfg, rotary_dim=hd)
         return CacheSpec(n_layers=n, slots=(Slot("k", kv * hd, kv, rope, layers), Slot("v", kv * hd, kv, None, layers)))
     dr = int(text_cfg.qk_rope_head_dim)
-    slots = [Slot("rope_k", dr, 1, rope_spec(r.rope["rope_k"], text_cfg, rotary_dim=dr), layers),
+    il = text_cfg.model_type == "glm_moe_dsa" or bool(text_cfg.rope_interleave)   # R5: GLM-5.3 always interleaves
+    slots = [Slot("rope_k", dr, 1, rope_spec(r.rope["rope_k"], text_cfg, rotary_dim=dr, rope_interleave=il), layers),
              Slot("latent", int(text_cfg.kv_lora_rank), 1, None, layers)]
     if "index" in r.rope:
         full = tuple(i for i, t in enumerate(text_cfg.indexer_types) if t == "full")
         slots.append(Slot("index", int(text_cfg.index_head_dim), 1, rope_spec(r.rope["index"], text_cfg,
-                                                                               rotary_dim=dr), full, trainable=False))
+                                                                               rotary_dim=dr, rope_interleave=il),
+                          full, trainable=False))
     return CacheSpec(n_layers=n, slots=tuple(slots))
 
 
@@ -413,7 +415,8 @@ def build(name: str, root: Path) -> TinyModel:
     text_cfg = model.config.text_config if r.text_prefix else model.config
     expected = _expected(r, text_cfg)
     spec = ModelSpec(
-        name=f"tiny-{name}", hf_id=str(path), revision=stamp["revision"], adapter=r.adapter, tokenizer_id=str(path),
+        name=f"tiny-{name}", hf_id=str(path), revision=stamp["revision"], adapter=r.adapter, adapter_options={},
+        tokenizer_id=str(path),
         tokenizer_revision=stamp["revision"], chat=r.chat, chat_options=dict(r.chat_options), thinking=r.thinking,
         seq_prefix=r.seq_prefix, weights="bf16", fp8_bwd_dtype=None, rope=dict(r.rope),
         geometry=_geometry(r, expected), context_max=CONTEXT_MAX, hf_cache="disk", gpus=1, prefill_chunk=None,

@@ -1,0 +1,36 @@
+# Shared A+LoRA recipe (old reason_sft --task, instructions/1013_sweep_lora.md; 1013 plot cfgs "lora_r3" / "lora_r32"):
+# a LoRA on the source's q/k/v/o/gate/up/down (alpha = rank: scale 1; A ~ N(0, init_std), B = 0), trained by the
+# forward KL to the receiver native over the SAME trace items, supervision, steps, batch, lr, warmup and early stopping
+# as the bench's KVLingo task map (configs/methods/kvlingo-task-<bench>.toml; tests/config checks the copy). The
+# source then generates alone. An extends base: lora-r<r>-task-<bench>.toml add rank / alpha, the task and its data.
+kind = "lora_kl"
+init_std = 0.02                 # = kvlingo-task-* adapter init_std (old reason_sft default)
+targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+seed = 0                        # = kvlingo-task-* seed
+[cont]
+source = "stored"               # the stored traces (TraceData implies stored)
+mode = "natural"
+supervise = "both"              # the whole trace span (legacy; DECISIONS #19: controls honour supervise)
+window = "turn_prefix"
+supervise_question = false      # legacy (#39): the trace rows only
+on_unclosed = "drop"            # read only under supervise = "answer"
+[optim]
+steps = 160                     # = kvlingo-task-* optim
+eff_batch = 8
+lr = 0.0003
+schedule = "constant"
+warmup_steps = 8                # old max(1, int(0.05 * 160)) (reason_sft.py:195-198)
+weight_decay = 0.0
+grad_clip = 1.0
+betas = [0.9, 0.999]
+eps = 1e-08
+[heldout]
+every = 5                       # = kvlingo-task-* heldout
+at_step0 = true
+metric = "forward_kl"
+source = "same"
+path = "eval_dtype"             # the source + unmerged LoRA forward in the model dtype (old reason_sft val metric)
+[stop]
+kind = "early_stop"
+patience = 4
+min_delta = 0.0

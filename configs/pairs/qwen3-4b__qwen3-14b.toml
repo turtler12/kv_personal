@@ -5,6 +5,10 @@
 # ladder), every item.
 source = "qwen3-4b"
 receiver = "qwen3-14b"
+stage1_context_len = {}
+map_override = {}
+# What runs on the selected evals (DECISIONS #25; map / control arms on the evals their entry's scope allows).
+arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
 [layout]
 # One H200 holds source + receiver + map for this pair (old 1017 / 1018 runs: one job per GPU, no device_map).
 fit = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
@@ -17,8 +21,9 @@ parity_n = 0
 
 [maps.sup1k]
 preset = "kvlingo"
+evals = "selection"
 
-[controls]                      # no controls for this pair (DECISIONS #2: only qwen3-1.7b__qwen3-8b)
+[controls]                      # no controls for this pair (DECISIONS #26: presets in configs/controls, none run by default)
 
 [evals]
 suite = "ladder"
@@ -27,7 +32,6 @@ drop = []
 substitute = {}
 n = {}
 n_all = "none"
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
 
 [plot]
 source = "Qwen3-4B"

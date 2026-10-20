@@ -1,6 +1,7 @@
-"""The config-driven plot renders from a fixture result tree: bars / order / names from the real pair configs, numbers
-equal to a direct ClusterBoot on the plotted items, screen common prefix with pending k/N, chance and qonly lines,
-footer mix warnings, the harness-lock refusal, not-fitted maps, and the ladder kind."""
+"""The config-driven plot renders from a fixture result tree: bars / order / names from the real pair configs; each
+bar = a direct ClusterBoot (the plot's PlotStats) over EVERY target item its arm has, with ``n=k`` / ``n=k/N``
+(DECISIONS #38); paired differences on the common items only; the screen target; chance and qonly lines; footer mix
+warnings; a mixed harness lock refuses that group only; not-fitted maps; the "trained <= L" caption; the ladder kind."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from kvt.analysis.plot import MixedHarnessLock, PairArtifacts, PlotInputs, build_table, plot
+from kvt.analysis.plot import PairArtifacts, PlotInputs, build_table, plot
 from kvt.analysis.results import item_list_of, pairing
 from kvt.analysis.stats import ClusterBoot
 from kvt.config.load import build, load_evals, load_models
@@ -26,6 +27,9 @@ PAIR = "qwen3-1.7b__qwen3-4b"
 REF = {"qwen3-4b": ArtifactRef(key="1111222233334444", digest="aaaabbbbccccdddd"),
        "qwen3-8b": ArtifactRef(key="5555666677778888", digest="eeeeffff00001111")}
 N_ITEMS = 24
+N_BOOT = 2000
+STATS = {"n_boot": N_BOOT, "boot_seed": 0, "ci": "percentile95", "gap_require_sig": False,
+         "gap_require_positive": False}
 EVAL_IDS = ("hellaswag", "zebralogic", "quality_off", "deveval")    # suite (plot) order
 
 
@@ -46,10 +50,11 @@ def _pipeline(screen_n: int | None = None, plots: list[dict] | None = None, jobs
               ) -> PipelineConfig:
     return build(PipelineConfig, {
         "name": "fixture", "gpus": 1, "retries": 0, "retry_backoff_s": [], "push_every_s": 600,
-        "push_moments_every_s": 3600, "push_resume_every_s": 1800, "allow_paid": False, "screen_n": screen_n,
+        "push_moments_every_s": 3600, "push_resume_every_s": 1800, "heartbeat_s": 30, "stale_after_s": 300,
+        "allow_paid": False, "screen_n": screen_n,
         "jobs": jobs or [{"pair": PAIR, "maps": ["sup1k"], "controls": [], "evals": list(EVAL_IDS)}],
         "plots": plots or [{"name": "fixture-pair", "kind": "pair", "pair": PAIR, "source": None, "receivers": [],
-                            "map": None}],
+                            "map": None, "stats": STATS}],
         "speed": {}})
 
 
@@ -105,6 +110,16 @@ def _tree(root: Path, **over: dict) -> dict[str, dict[str, dict[str, float]]]:
     return out
 
 
+def _boot(eid: str, keep) -> ClusterBoot:  # noqa: ANN001
+    ids, cl = pairing(EVALS.evals[eid], ITEMS[eid], set(keep))
+    return ClusterBoot(ids, cl, n_boot=N_BOOT, seed=0)
+
+
+def _same(got, want) -> None:  # noqa: ANN001
+    assert got is not None and (got.n, got.mean, got.lo, got.hi, got.items_sha) == (want.n, want.mean, want.lo,
+                                                                                   want.hi, want.items_sha)
+
+
 def test_pair_plot_full(tmp_path: Path) -> None:
     vals = _tree(tmp_path, **{"zebralogic/src": {"gpu": "NVIDIA H100"}})
     pipe = _pipeline()
@@ -112,49 +127,72 @@ def test_pair_plot_full(tmp_path: Path) -> None:
     assert [g.eval_id for g in t.groups] == list(EVAL_IDS)
     g = t.groups[1]                                        # zebralogic
     assert [b.label for b in g.bars] == ["Qwen3-1.7B native", "KVLingo generic (sup1k)", "Qwen3-4B native"]
-    assert all(b.status == "ok" for b in g.bars) and g.N == N_ITEMS and g.qonly is not None
-    ids, cl = pairing(EVALS.evals["zebralogic"], ITEMS["zebralogic"], N_ITEMS)
-    boot = ClusterBoot(ids, cl)
-    want = boot.mean_ci(vals["zebralogic"]["map"])
-    got = g.bars[1].stat
-    assert got is not None and (got.mean, got.lo, got.hi, got.items_sha) == (want.mean, want.lo, want.hi,
-                                                                             want.items_sha)
-    d = g.bars[1].diffs["vs native:source"]
-    assert d is not None and d.mean == pytest.approx(boot.diff_ci(vals["zebralogic"]["map"],
-                                                                  vals["zebralogic"]["src"]).mean)
+    assert all(b.status == "ok" and b.n_label == f"n={N_ITEMS}" for b in g.bars) and g.N == N_ITEMS
+    assert g.qonly is not None
+    boot = _boot("zebralogic", vals["zebralogic"]["map"])
+    _same(g.bars[1].stat, boot.mean_ci(vals["zebralogic"]["map"]))
+    _same(g.bars[1].diffs["vs native:source"], boot.diff_ci(vals["zebralogic"]["map"], vals["zebralogic"]["src"]))
+    gap = g.bars[1].diffs["gap_recovered"]
+    _same(gap, boot.gap_recovered(vals["zebralogic"]["map"], vals["zebralogic"]["src"], vals["zebralogic"]["recv"],
+                                  require_sig=False, require_positive=False))
     assert t.groups[2].chance == 0.25                      # quality_off: configured
     assert g.chance == pytest.approx(np.mean([1 / (3 + i % 3) for i in range(N_ITEMS)]))   # computed from options
     assert t.groups[3].chance is None and t.groups[3].harness_lock == "a" * 12
     h = t.groups[0]                                        # hellaswag: sorted ids, every item its own cluster
-    assert h.clusters == N_ITEMS
+    assert h.bars[0].stat is not None and h.bars[0].stat.clusters == N_ITEMS
     assert any("mixes gpu" in w and "Qwen3-1.7B native" in w for w in t.warnings)
     assert any(line.startswith("scorers:") and "deveval@v2-clean" in line for line in t.footer)
+    assert any(line.startswith("sup1k = preset kvlingo") and "trained <= " in line for line in t.subtitle)
     out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "plots" / "p-full.png", inputs=_inputs(tmp_path))
     assert out.exists() and out.stat().st_size > 10_000
     js = json.loads(out.with_suffix(".json").read_text())
-    assert js["inputs_sha"] == t.inputs_sha and js["groups"][1]["bars"][1]["stat"]["mean"] == got.mean
+    assert js["inputs_sha"] == t.inputs_sha and js["groups"][1]["bars"][1]["stat"]["mean"] == g.bars[1].stat.mean
+    assert js["stats"]["n_boot"] == N_BOOT and js["groups"][1]["bars"][1]["have"] == N_ITEMS
 
 
-def test_screen_common_prefix_and_pending(tmp_path: Path) -> None:
+def test_every_arm_shows_all_its_items(tmp_path: Path) -> None:
+    """DECISIONS #38: no forced intersection; a partial arm is drawn on its own items with n=k/N, the complete arms on
+    all of theirs, and paired statistics use only the common items."""
+    vals = _tree(tmp_path, **{"zebralogic/map": {"n": 16}, "deveval/map": {"n": 5}})
+    pipe = _pipeline()
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    z = t.groups[1]
+    src, m, recv = z.bars
+    assert (m.status, m.have, m.want, m.n_label) == ("partial", 16, N_ITEMS, f"n=16/{N_ITEMS}")
+    _same(m.stat, _boot("zebralogic", vals["zebralogic"]["map"]).mean_ci(vals["zebralogic"]["map"]))
+    _same(src.stat, _boot("zebralogic", vals["zebralogic"]["src"]).mean_ci(vals["zebralogic"]["src"]))
+    assert src.stat is not None and src.stat.n == N_ITEMS and src.status == "ok"
+    d = m.diffs["vs native:source"]
+    assert d is not None and d.n == 16
+    common = _boot("zebralogic", vals["zebralogic"]["map"])
+    _same(d, common.diff_ci(vals["zebralogic"]["map"], vals["zebralogic"]["src"]))
+    assert "1 arm(s) incomplete" in z.note
+    js = t.to_json()
+    assert js["groups"][1]["bars"][1]["diffs"]["vs native:source"]["n"] == 16
+
+
+def test_screen_target(tmp_path: Path) -> None:
     _tree(tmp_path, **{"zebralogic/map": {"n": 16}, "deveval/map": {"n": 5}})
     pipe = _pipeline(screen_n=10)
     t = build_table(pipe.plots[0], pipe, phase="screen", inputs=_inputs(tmp_path))
     z = t.groups[1]
-    assert z.N == 16 and z.n == N_ITEMS and all(b.status == "ok" for b in z.bars) and "(screen of 24)" in z.label
+    assert z.N == 10 and z.n == N_ITEMS and all(b.status == "ok" for b in z.bars) and "(screen of 24)" in z.label
     d = t.groups[3]
-    assert d.N == N_ITEMS and d.bars[1].status == "pending 5/24" and d.bars[1].stat is None
-    full = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
-    assert full.groups[1].bars[1].status == "pending 16/24"
+    assert d.N == 10 and (d.bars[1].status, d.bars[1].n_label) == ("partial", "n=5/10") and d.bars[1].stat is not None
     assert "screen" in t.title
     render_out = plot(pipe.plots[0], pipe, phase="screen", out=tmp_path / "s.png", inputs=_inputs(tmp_path))
     assert render_out.exists()
 
 
-def test_mixed_harness_lock_refused(tmp_path: Path) -> None:
+def test_mixed_harness_lock_refuses_that_group_only(tmp_path: Path) -> None:
     _tree(tmp_path, **{"deveval/map": {"lock": "b" * 12}})
     pipe = _pipeline()
-    with pytest.raises(MixedHarnessLock):
-        build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    d = t.groups[3]
+    assert d.refused is not None and all(b.status == "refused" and b.stat is None for b in d.bars)
+    assert all(b.status == "ok" for g in t.groups[:3] for b in g.bars)
+    assert any(w.startswith("WARNING: refused deveval") for w in t.warnings)
+    assert plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "r.png", inputs=_inputs(tmp_path)).exists()
 
 
 def test_unfitted_map_is_pending(tmp_path: Path) -> None:
@@ -173,7 +211,7 @@ def test_ladder(tmp_path: Path) -> None:
     jobs = [{"pair": f"qwen3-1.7b__{r}", "maps": ["sup1k"], "controls": [], "evals": ["quality_off"]}
             for r in ("qwen3-4b", "qwen3-8b")]
     plots = [{"name": "ladder", "kind": "ladder", "pair": None, "source": "qwen3-1.7b",
-              "receivers": ["qwen3-4b", "qwen3-8b"], "map": "sup1k"}]
+              "receivers": ["qwen3-4b", "qwen3-8b"], "map": "sup1k", "stats": STATS}]
     pipe = _pipeline(plots=plots, jobs=jobs)
     arts = {f"qwen3-1.7b__{r}": PairArtifacts(maps={"sup1k": REF[r]}) for r in ("qwen3-4b", "qwen3-8b")}
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path, artifacts=arts))

@@ -13,6 +13,7 @@ stage2 = "none"                 # rc learned = null (closed form)
 kind = "topk_ridge"             # rc method = "ridge"
 lam = 0.01                      # rc ridge_lambda
 score_lam = 1e-06               # old-code layer-scoring probe lambda (learn.py:34 _LAYER_SCORING_REGULARIZATION)
+score_slots = ["k", "v"]        # old-code layer score = (key R^2 + value R^2) / 2 (layer_selection.py)
 k_candidates = [1, 2, 4]        # rc k_candidates
 center = true                   # old-code fit_centered_ridge(center=True) (ridge.py:113; mapper.py:865)
 solve_dtype = "float32"         # old-code hard-coded solve dtype (learn.py:329,397)
@@ -24,5 +25,6 @@ n_train = 209                   # rc base.n_train
 n_select = 12                   # rc base.n_select
 context_len = 32768             # rc base.context_len (natural-length docs, at most this)
 stride = 1                      # rc base.stride
+select_stride = 1               # old-code held-out NRMSE pass at stride 1 (learn.py:278)
 scan_limit = 0                  # rc base.scan_limit
 token_cap = 6553600             # rc base.token_cap

@@ -5,10 +5,16 @@ Canonical JSON: dataclasses as objects of every field (the ``kind`` tags include
 as objects with string keys, ``sort_keys``, compact separators, ``ensure_ascii=False``, no NaN / inf, floats by
 ``repr``. Sets are refused (no stable order; callers sort).
 
-What never enters a key: GPU model / count, transformers / torch versions, host, code commit, paths, ``n``,
+What never enters an artifact key: GPU model / count, transformers / torch versions, host, code commit, paths, ``n``,
 ``screen_n``, shards, batch sizes, any ``SpeedConfig`` knob, layouts, placements, retries and pair / map / control
-names. They are recorded in headers and records instead. Every key builder walks its payload and refuses those
-names (:data:`FORBIDDEN_FIELDS`), so a provenance mapping passed by mistake fails loudly instead of forking keys.
+names. They are recorded in headers and records instead. Every artifact key builder walks its payload and refuses
+those names (:data:`FORBIDDEN_FIELDS`), so a provenance mapping passed by mistake fails loudly instead of forking keys.
+Step digests (:func:`step_key`) are DAG-node ids, not artifact keys: their extent is a fixed per-kind field set and may
+name the shard.
+
+Key stability (DECISIONS #18): configs are tagged unions without filler fields and loss terms are a map (absent =
+off), so an additive variant (a new adapter, stopping rule, loss term or data kind) leaves every existing payload,
+and so every existing key, unchanged.
 """
 
 from __future__ import annotations
@@ -20,7 +26,7 @@ from dataclasses import fields, is_dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from kvt.config.schema import ControlConfig, DocSetConfig, EvalSpec, MethodConfig, ModelSpec, Sampling
+    from kvt.config.schema import ControlConfig, EvalSpec, MethodConfig, ModelSpec, Sampling
     from kvt.evals.base import ArmId, ItemSet
     from kvt.stats.base import FeatureGroup
 
@@ -28,12 +34,16 @@ FORBIDDEN_FIELDS = frozenset({"gpu", "gpus", "gpu_model", "tf", "transformers", 
                               "env", "served", "speed", "layout", "placement", "screen_n", "shard", "n_shards",
                               "retries"})
 STEP_EXTENTS: dict[str, frozenset[str]] = {
-    "eval": frozenset({"n", "phase"}), "native": frozenset({"n", "phase"}), "traces": frozenset({"n", "phase"}),
+    "eval": frozenset({"n", "phase", "shard"}), "native": frozenset({"n", "phase", "shard"}),
+    "traces": frozenset({"n", "phase", "shard"}),
     "score": frozenset({"scorer", "n"}), "answers": frozenset({"rows"}), "plot": frozenset({"plot", "phase"}),
-    "scorer_env": frozenset({"scorer"}), "parity": frozenset({"endpoint", "n"}),
+    "scorer_env": frozenset({"scorer"}), "parity": frozenset({"endpoint", "n"}), "weights": frozenset(),
     "stats": frozenset(), "fit": frozenset(), "control": frozenset(),
 }
-JOB_KINDS = frozenset({"moments", "captures", "select_k", "nrmse", "stage2", "attn_calib", "control"})
+# Resume units: ``stage1`` holds the select_k (per (k, doc)) and NRMSE (per doc) states of one stage-1 fit under their
+# names; ``stage2`` the training state, held-out checks and chunked student rollouts; ``attn_calib`` its layer groups
+# and snapshots.
+JOB_KINDS = frozenset({"moments", "captures", "stage1", "stage2", "attn_calib", "control"})
 THINKING_RULES = frozenset({"toggle", "always", "never"})
 ITEM_SETS = frozenset({"eval", "task_train", "task_val"})
 
@@ -92,42 +102,63 @@ def _key(payload: Mapping[str, object]) -> str:
     return h16(plain_payload)
 
 
+def _schemes(slot_schemes: Mapping[str, str]) -> dict[str, str]:
+    if set(slot_schemes) != {"source", "receiver"} or not all(isinstance(v, str) and v for v in slot_schemes.values()):
+        raise KeyPayloadError(f"slot_schemes must map source and receiver to ModelAdapter.SLOT_SCHEME, "
+                              f"got {dict(slot_schemes)!r}")
+    return dict(slot_schemes)
+
+
 # ------------------------------------------------------------------------------------------------- artifact keys
-def answers_key(*, receiver: ModelSpec, prompt_set: str, prompt_sha: str, cap: int, sampling: Mapping[str, Sampling],
-                thinking_rule: str, stop_ids: tuple[int, ...], seed_rule: Mapping[str, object],
+def answers_key(*, receiver: ModelSpec, prompt_sha: str, cap: int, sampling: Mapping[str, Sampling],
+                thinking_rule: str, stop_ids: tuple[int, ...], seed_rule: Mapping[str, object], index_rule: str,
                 backend: Mapping[str, object]) -> str:
-    """Key of an answer set (``policy/<receiver>/<answers_key>``). ``sampling`` keyed ``think`` / ``nothink``;
-    ``stop_ids`` hashed sorted (a set); ``backend`` = ``BackendId.identity()`` or the migrated legacy multi-provider
-    identity. Row count, index map, notes and provenance are NOT hashed, so extending a set keeps its key."""
+    """Key of an answer set (``policy/<receiver>/<answers_key>``). ``prompt_sha`` = the prompt set's CONTENT sha
+    (``h16([[id, assembled_text, thinking], ...])``; the set's name is not hashed, so a renamed TOML keeps the key);
+    ``sampling`` keyed ``think`` / ``nothink``; ``stop_ids`` hashed sorted (a set); ``index_rule`` = the row -> seed
+    index rule (it decides every row's sample stream); ``backend`` = ``BackendId.identity()`` (the legacy
+    multi-provider identity for migrated sets). Row count, index map entries, notes and provenance are NOT hashed, so
+    extending a set keeps its key."""
     if not sampling or not set(sampling) <= {"think", "nothink"}:
         raise KeyPayloadError(f"sampling keys must be think / nothink, got {sorted(sampling)}")
     if thinking_rule not in THINKING_RULES:
         raise KeyPayloadError(f"thinking_rule must be one of {sorted(THINKING_RULES)}, got {thinking_rule!r}")
     if cap < 1:
         raise KeyPayloadError(f"cap must be >= 1, got {cap}")
-    return _key({"format": "kvt-answers-v1", "receiver": receiver.identity(), "prompt_set": prompt_set,
-                 "prompt_sha": prompt_sha, "cap": cap, "sampling": dict(sampling), "thinking_rule": thinking_rule,
-                 "stop_ids": sorted(set(stop_ids)), "seed_rule": seed_rule, "backend": backend})
+    if not index_rule:
+        raise KeyPayloadError("index_rule must name the row -> seed index rule")
+    return _key({"format": "kvt-answers-v1", "receiver": receiver.identity(), "prompt_sha": prompt_sha, "cap": cap,
+                 "sampling": dict(sampling), "thinking_rule": thinking_rule, "stop_ids": sorted(set(stop_ids)),
+                 "seed_rule": seed_rule, "index_rule": index_rule, "backend": backend})
 
 
-def stats_key(*, source: ModelSpec, receiver: ModelSpec, docs: DocSetConfig, docs_sha: str,
-              groups: tuple[FeatureGroup, ...], target_cov: bool, scheme: str) -> str:
-    """Key of stage-1 moments (``stats/<pair>/<stats_key>``). nu-free: the nu variants of a recipe share it."""
-    return _key({"format": "kvt-stats-v1", "source": source.identity(), "receiver": receiver.identity(), "docs": docs,
-                 "docs_sha": docs_sha, "groups": list(groups), "target_cov": target_cov, "scheme": scheme})
+def stats_key(*, source: ModelSpec, receiver: ModelSpec, docs_sha: str, stride: int, context_len: int,
+              groups: tuple[FeatureGroup, ...], target_cov: bool, scheme: str, slot_schemes: Mapping[str, str]) -> str:
+    """Key of stage-1 moments (``stats/<pair>/<stats_key>``): what the moments are a function of. ``docs_sha`` = the
+    token sha of the selected docs (so selection spellings with identical docs, e.g. ``scan_limit`` or an empty vs an
+    all-family quota, share the moments), the capture ``stride`` and ``context_len``, the feature groups, target
+    covariances, the moments scheme and both adapters' slot schemes. nu-free: the nu variants of a recipe share it."""
+    if stride < 1 or context_len < 1:
+        raise KeyPayloadError(f"stride and context_len must be >= 1, got {stride}, {context_len}")
+    return _key({"format": "kvt-stats-v2", "source": source.identity(), "receiver": receiver.identity(),
+                 "docs_sha": docs_sha, "stride": stride, "context_len": context_len, "groups": list(groups),
+                 "target_cov": target_cov, "scheme": scheme, "slot_schemes": _schemes(slot_schemes)})
 
 
 def run_key(*, method: MethodConfig, source: ModelSpec, receiver: ModelSpec, docs_sha: str,
-            stage2_inputs: str | None) -> str:
+            stage2_inputs: Mapping[str, str | None] | None, slot_schemes: Mapping[str, str]) -> str:
     """Key of a fitted map (``maps/<pair>/<run_key>``): every method field + seed, both identities, both training
-    identities, the stage-1 doc-set sha and ``stage2_inputs`` (answers_key | canonical {"train", "val"} trace result
-    keys | corpus doc-set sha | None without stage 2)."""
-    if method.stage2 is None and stage2_inputs is not None:
-        raise KeyPayloadError("a method without stage 2 has no stage2_inputs")
-    return _key({"format": "kvt-run-v1", "method": method, "source": source.identity(),
+    identities, both adapters' slot schemes, the stage-1 doc-set sha and ``stage2_inputs`` = the stage-2 data kind's
+    ``inputs_key`` mapping (``kvt/data/kinds.py``): selfstudy ``{"answers": answers_key | None (student
+    continuations), "prompts": prompt_sha}``; traces ``{"train": result_key, "val": result_key}``; corpus
+    ``{"docs": doc-set sha}``; None without stage 2."""
+    if (method.stage2 is None) != (stage2_inputs is None):
+        raise KeyPayloadError("stage2_inputs is set iff the method has a stage 2")
+    return _key({"format": "kvt-run-v2", "method": method, "source": source.identity(),
                  "receiver": receiver.identity(),
                  "train": {"source": source.train_identity(), "receiver": receiver.train_identity()},
-                 "docs_sha": docs_sha, "stage2_inputs": stage2_inputs})
+                 "slot_schemes": _schemes(slot_schemes), "docs_sha": docs_sha,
+                 "stage2_inputs": None if stage2_inputs is None else dict(stage2_inputs)})
 
 
 def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]:
@@ -148,7 +179,8 @@ def arm_fields(arm: ArmId, models: Mapping[str, ModelSpec]) -> dict[str, object]
 
 def result_key(*, spec: EvalSpec, bench_version: str, items: ItemSet, arm: Mapping[str, object]) -> str:
     """Key of a result RowLog (``results/<eval>/<arm_seg>/<result_key>.jsonl``): eval id, bench + version, item set,
-    the hashed protocol (``EvalSpec.protocol()``) and :func:`arm_fields`. n / screen / shards / GPU never enter."""
+    the hashed protocol (``EvalSpec.protocol()``: templates, sampler and loop detector included) and
+    :func:`arm_fields`. n / screen / shards / GPU never enter."""
     if items not in ITEM_SETS:
         raise KeyPayloadError(f"items must be one of {sorted(ITEM_SETS)}, got {items!r}")
     if items != "eval" and not spec.task_splits:
@@ -176,27 +208,46 @@ def score_name(scorer: str, version: str) -> str:
     return f"{scorer}@{version}"
 
 
-def teacher_key(*, receiver: ModelSpec, example_id: str, tokens_sha: str, teacher_topk: int | None) -> str:
-    """Key of a persisted held-out teacher (``_hot/teacher/<receiver>/<teacher_key>.safetensors``)."""
+def teacher_key(*, receiver: ModelSpec, example_id: str, tokens_sha: str, teacher_topk: int | None,
+                loss_rows: tuple[int, ...] | tuple[bool, ...]) -> str:
+    """Key of a teacher output (the in-run memo and the persisted held-out teachers,
+    ``_hot/teacher/<receiver>/<teacher_key>.safetensors``): the receiver identity, the example, its tokens, the top-K
+    setting and the supervised rows (``Example.loss_rows`` as given), so an ``answer`` run never reads the stored
+    teacher of a ``both`` run over the same tokens."""
     return _key({"receiver": receiver.identity(), "example": example_id, "tokens": tokens_sha,
-                 "teacher_topk": teacher_topk})
+                 "teacher_topk": teacher_topk, "rows": h16(list(loss_rows))})
 
 
 # ------------------------------------------------------------------------------------------------- step / job keys
 def step_key(kind: str, output_key: str, extent: Mapping[str, object]) -> str:
-    """The DAG node digest (``StepKey.digest``): kind, its primary output key and its extent. Extent keys per kind are
-    fixed (:data:`STEP_EXTENTS`: eval / native / traces {n, phase}; score {scorer, n}; answers {rows}; plot {plot,
-    phase}; scorer_env {scorer}; parity {endpoint, n}; stats / fit / control {}), so batch or GPU knobs cannot leak in."""
+    """The DAG node digest (``StepKey.digest``): kind, its primary LOGICAL output key (configs only, so the plan is
+    stable before any fit finishes; the step body resolves the content keys) and its extent. Extent keys per kind are
+    fixed (:data:`STEP_EXTENTS`: eval / native / traces {n, phase, shard}; score {scorer, n}; answers {rows}; plot
+    {plot, phase}; scorer_env {scorer}; parity {endpoint, n}; weights / stats / fit / control {}), so batch or
+    GPU knobs cannot leak in. ``shard`` = ``[i, n_shards]`` or None. A plot's ``out`` = h16 of the sorted
+    ``(result_key, scorer, n)`` it reads."""
     if kind not in STEP_EXTENTS:
         raise KeyPayloadError(f"unknown step kind {kind!r} (known: {sorted(STEP_EXTENTS)})")
     if set(extent) != STEP_EXTENTS[kind]:
         raise KeyPayloadError(f"step {kind!r} extent must have exactly {sorted(STEP_EXTENTS[kind])}, got {sorted(extent)}")
-    return _key({"kind": kind, "out": output_key, "extent": extent})
+    return h16({"kind": kind, "out": output_key, "extent": _plain(extent)})
+
+
+def step_id(kind: str, *segments: str) -> str:
+    """A LOGICAL step id ``<kind>/<seg>/...`` (e.g. ``eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality_off/screen``,
+    ``fit/<pair>/<map>``, ``native/<model>/<eval>/<phase>``, ``plot/<plot>/<phase>``): human-readable, stable across a
+    fit finishing, and the path of the step's logs (``kvt.paths.run_log_rel``)."""
+    if kind not in STEP_EXTENTS:
+        raise KeyPayloadError(f"unknown step kind {kind!r} (known: {sorted(STEP_EXTENTS)})")
+    for s in segments:
+        if not s or s in (".", "..") or any(c in s for c in "/\\\0"):
+            raise KeyPayloadError(f"bad step id segment {s!r}")
+    return "/".join((kind, *segments))
 
 
 def job_key(kind: str, owner_key: str, inputs: Mapping[str, object]) -> str:
-    """A resume unit (``resume/<job_key>/``): kind, the owner key (stats_key / run_key / control_key) and the inputs
-    the resumed state depends on (e.g. ``{"base": digest, "data": Stage2Data.sha}``)."""
+    """A resume unit (``resume/<owner_key>/<job_key>/``): kind, the owner key (stats_key / run_key / control_key) and
+    the inputs the resumed state depends on (e.g. ``{"base": digest, "data": Stage2Data.sha}``)."""
     if kind not in JOB_KINDS:
         raise KeyPayloadError(f"unknown job kind {kind!r} (known: {sorted(JOB_KINDS)})")
     return _key({"kind": kind, "owner": owner_key, "inputs": inputs})

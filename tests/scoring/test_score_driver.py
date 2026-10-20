@@ -11,7 +11,7 @@ import pytest
 from kvt.analysis.results import read_scores, score_path
 from kvt.config.load import load_evals, load_models
 from kvt.evals.base import BenchItem
-from kvt.scoring import letter
+from kvt.scoring import base as scoring_base
 from kvt.scoring.score import score_result
 from kvt.store.rowlog import RowLogError
 from tests.analysis.i_score_tree import native, row, write_result, write_scores
@@ -58,7 +58,7 @@ def test_shards_are_scored(tmp_path: Path) -> None:
 
 def test_kill_mid_scoring_keeps_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     base = write_result(tmp_path, SPEC, ARM, MODELS, _rows(6))
-    real = letter.score
+    real = scoring_base.scorer_fn("letter")
 
     def dying(rows, items, **kw) -> Iterator:  # noqa: ANN001
         for k, sr in enumerate(real(rows, items, **kw)):
@@ -66,11 +66,11 @@ def test_kill_mid_scoring_keeps_rows(tmp_path: Path, monkeypatch: pytest.MonkeyP
                 raise KeyboardInterrupt
             yield sr
 
-    monkeypatch.setattr(letter, "score", dying)
+    monkeypatch.setitem(scoring_base._SCORE_FNS, "letter", dying)
     with pytest.raises(KeyboardInterrupt):
         score_result(SPEC, base, items=_items(6))
     assert len(read_scores(score_path(base, "letter@v1"))[1]) == 3
-    monkeypatch.setattr(letter, "score", real)
+    monkeypatch.setitem(scoring_base._SCORE_FNS, "letter", real)
     s = score_result(SPEC, base, items=_items(6))
     assert (s.had, s.new, s.pending) == (3, 3, 0)
 

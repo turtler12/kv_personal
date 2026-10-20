@@ -6,6 +6,12 @@
 
 extends = "_defaults"
 
+[defaults]
+# sampler = old reason.py top-k / top-p inverse-CDF sampler (one fp64 uniform per token); loop = old
+# reason.is_looping (period 4..256, >= 3 repeats, checked every 256 tokens), stop_loops = True.
+sampler = "continuous-v1"
+loop = { min_period = 4, max_period = 256, repeats = 3, check_every = 256, stop = true }
+
 [quality_think]
 bench = "quality_d50q10"
 mode = "generate"
@@ -22,6 +28,13 @@ group = "long-on"
 label = "QuALITY"
 chance = 0.25
 task_splits = true
+order = "round_robin"           # old chat-format <bench>_think order (question 1 of every doc, then 2, ...)
+data = ["eval-hf-datasets", "eval-raw"]
+[quality_think.prompt]
+context = "{article}\n\n"
+question = "Question: {question}"
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
 
 [contractnli_think]
 bench = "contractnli_d50q10"
@@ -39,6 +52,13 @@ group = "long-on"
 label = "ContractNLI"
 chance = 0.3333333333333333
 task_splits = true
+order = "round_robin"           # old chat-format <bench>_think order (question 1 of every doc, then 2, ...)
+data = ["eval-hf-datasets", "eval-raw"]
+[contractnli_think.prompt]
+context = "Contract:\n{premise}\n\n"
+question = "Hypothesis: {hypothesis}\nQuestion: According to the contract, is the hypothesis true?"
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
 
 [bamboo_think]
 bench = "bamboo_paperqa_16k"
@@ -57,6 +77,13 @@ label = "BAMBOO PaperQA"
 chance = 0.25
 task_splits = true
 screen_n = 84
+order = "round_robin"           # old chat-format <bench>_think order (question 1 of every doc, then 2, ...)
+data = ["eval-raw"]
+[bamboo_think.prompt]
+context = "Paper:\n{paper}\n\n"
+question = "Question: {question}"
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
 
 [longhealth_think]
 bench = "longhealth_test"
@@ -74,6 +101,13 @@ group = "long-on"
 label = "LongHealth"
 chance = 0.2
 task_splits = true
+order = "round_robin"           # old chat-format <bench>_think order (question 1 of every doc, then 2, ...)
+data = ["eval-hf-datasets", "eval-raw"]
+[longhealth_think.prompt]
+context = "{record}"
+question = "Question: {question}"
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
 
 [longbench2_think]
 bench = "longbench2_28k"
@@ -92,3 +126,10 @@ label = "LongBench v2"
 chance = 0.25
 task_splits = true
 screen_n = 97
+order = "round_robin"           # old chat-format <bench>_think order (question 1 of every doc, then 2, ...)
+data = ["eval-raw"]
+[longbench2_think.prompt]
+context = "Document:\n{document}\n\n"
+question = "Question: {question}"
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true

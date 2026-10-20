@@ -17,10 +17,10 @@ BENCH_VERSION = "vtest"
 
 def row(id: str, *, doc: str = "d0", pass_: str = "first", text: str | None = "x<|im_end|>", finish: str | None = "stop",
         correct: bool | None = None, looped: bool = False, pred: str | None = None, gold: str | None = None,
-        served: Mapping[str, str] | None = None, max_new: int | None = 4096) -> ResultRow:
+        served: Mapping[str, str] | None = None, max_new: int | None = 4096, think_closed: bool = True) -> ResultRow:
     gen = finish is not None
     return ResultRow(id=id, doc=doc, arm="arm", pass_=pass_, pred=pred, gold=gold, correct=correct, score=None,  # type: ignore[arg-type]
-                     finish=finish, looped=looped, think_closed=True, think_tokens=0, gen_tokens=10 if gen else 0,  # type: ignore[arg-type]
+                     finish=finish, looped=looped, think_closed=think_closed, think_tokens=0, gen_tokens=10 if gen else 0,  # type: ignore[arg-type]
                      prompt_tokens=100, context_tokens=80, max_new=max_new if gen else None, text=text if gen else None,
                      gen_ids=None, option_nll=None, option_mass=None, sampler="continuous-v1" if gen else None,
                      served=dict(served or {"gpu": "NVIDIA H200", "tf": "5.20.1", "torch": "2.9.1"}))

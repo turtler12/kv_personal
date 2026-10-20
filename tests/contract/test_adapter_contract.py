@@ -12,7 +12,9 @@ Each case checks:
    the adapter's native prefill reproduces the reference (HF model / a fresh fake).
 4. ``from_slots(frozen=True)`` carries gradients to every trainable slot input; the frozen prefix is not modified and
    gives the same logits as ``frozen=False``.
-5. A left-padded batched prefill (and one decode step on its cache) equals each sequence alone.
+5. A left-padded batched prefill (and one decode step on its cache) equals each sequence alone (adapters with
+   ``left_padded_batches``); its ``to_slots(positions=...)`` equals each row's slots alone, and ``to_slots`` without
+   positions refuses it (DECISIONS #24 B2).
 6. Chunked prefill equals one pass (logits, slots, the next decode step; unbatched and left-padded).
 7. Greedy decoding through ``new_decode_state`` (insert, extend, step with an idle slot and a mid-flight refill, evict)
    equals HF ``generate`` greedy (fake: an argmax loop over full forwards), with near-tie divergence allowed.
@@ -27,6 +29,7 @@ discrete top-k routing (``TinyRecipe.discrete``) skip the checks that compare lo
 
 from __future__ import annotations
 
+import inspect
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -337,8 +340,14 @@ def test_frozen_prefix_carries_grads(env: Env) -> None:
 
 
 # ------------------------------------------------------------------------------------------------- 5. left padding
+def _needs_left_padding(env: Env) -> None:
+    if not env.cls.left_padded_batches:
+        pytest.skip(f"{env.cls.__name__}.left_padded_batches is False (batched callers fall back to batch 1)")
+
+
 def test_left_padded_batch_equals_unbatched(env: Env) -> None:
     _continuous(env)
+    _needs_left_padding(env)
     a = env.adapter()
     dt = env.dtype(a)
     seqs = [env.ids(21, 5), env.ids(14, 6)]
@@ -353,6 +362,29 @@ def test_left_padded_batch_equals_unbatched(env: Env) -> None:
         ref = env.ref_logits(torch.cat([s, nxt[i]])[None], dt)[0]
         _close(out.logits[i, -1], ref[-2], dt, f"padded prefill row {i}")
         _close(step.logits[i, -1], ref[-1], dt, f"padded decode step row {i}")
+
+
+def test_left_padded_slots_need_positions(env: Env) -> None:
+    """B2: ``to_slots(cache, positions=...)`` of a left-padded batch strips each row at its own token positions (=
+    the row alone); without ``positions`` a cache the adapter knows is left-padded is refused."""
+    _needs_left_padding(env)
+    if "positions" not in inspect.signature(env.cls.to_slots).parameters:
+        pytest.xfail(f"{env.cls.__name__}.to_slots has no positions argument yet (B2, R2 adapter agents)")
+    a = env.adapter()
+    dt = env.dtype(a)
+    seqs = [env.ids(13, 21), env.ids(8, 22)]
+    ids, mask = _left_pad(seqs, _pad_id(env))
+    pos = (mask.cumsum(-1) - 1).clamp(min=0)
+    with phase2(f"{env.cls.__name__} padded slots"), torch.no_grad():
+        cache = a.prefill(ids, attention_mask=mask).cache
+        padded = a.to_slots(cache, positions=pos)
+        with pytest.raises(ValueError, match="positions"):
+            a.to_slots(cache)
+        for i, seq in enumerate(seqs):
+            alone = a.to_slots(a.prefill(seq[None]).cache)
+            T = ids.shape[1]
+            row = {sl: [None if t is None else t[i:i + 1, T - len(seq):] for t in per] for sl, per in padded.items()}
+            _slots_close(row, alone, a.cache, dt, f"left-padded row {i} vs alone")
 
 
 # ------------------------------------------------------------------------------------------------- 6. chunked

@@ -53,13 +53,19 @@ def test_relpaths() -> None:
         "results/zebralogic/native/qwen3-8b/rk.shard2.jsonl"
     assert P.scores_rel("deveval", f"control/{pair}", "rk", "deveval@v2-clean") == \
         f"results/deveval/control/{pair}/rk.scores/deveval@v2-clean.jsonl"
-    assert P.resume_rel("jk") == "resume/jk"
-    assert P.resume_slot_rel("jk", "stage2", "B") == "resume/jk/stage2/B"
+    assert P.resume_rel("rk", "jk") == "resume/rk/jk"             # grouped by owner key (ext A1 #14)
+    assert P.resume_slot_rel("rk", "jk", "stage2", "B") == "resume/rk/jk/stage2/B"
+    assert P.legacy_map_rel(pair, "rc-f6d4a0544319") == f"maps/legacy/{pair}/rc-f6d4a0544319"   # DECISIONS #35
+    assert P.legacy_map_file_rel(pair, "rc-f6d4a0544319").endswith("/map.safetensors")
+    assert P.legacy_map_record_rel(pair, "rc-f6d4a0544319").endswith("/record.json")
+    assert P.legacy_map_notes_rel(pair, "rc-f6d4a0544319").endswith("/LEGACY.md")
     assert P.run_rel("pod-1020") == "runs/pod-1020"
     assert P.writer_rel() == "WRITER"   # one claim per durable tree (DECISIONS #3), not per pipeline
-    assert P.run_events_rel("pod-1020") == "runs/pod-1020/events.jsonl"
+    assert P.run_events_rel("pod-1020", "pod-a") == "runs/pod-1020/events.pod-a.jsonl"    # per pod
+    assert P.run_plan_rel("pod-1020") == "runs/pod-1020/plan.json"
     assert P.run_status_rel("pod-1020") == "runs/pod-1020/status.json"
-    assert P.run_log_rel("pod-1020", "fit-0123456789abcdef", 1) == "runs/pod-1020/logs/fit-0123456789abcdef/1.log"
+    assert P.run_log_rel("pod-1020", "fit/qwen3-1.7b__qwen3-8b/sup1k", "pod-a", 1) == \
+        "runs/pod-1020/logs/fit/qwen3-1.7b__qwen3-8b/sup1k/pod-a-1.log"                       # logical step ids
     assert P.run_plot_rel("pod-1020", "ladder", "screen") == "runs/pod-1020/plots/ladder-screen.png"
     assert P.run_plot_rel("pod-1020", "ladder", "full", "json") == "runs/pod-1020/plots/ladder-full.json"
     assert P.migration_rel() == "migration"
@@ -69,7 +75,9 @@ def test_bad_components() -> None:
     for call in (lambda: P.map_rel("a/b", "k"), lambda: P.map_rel("..", "k"), lambda: P.policy_rel("", "k"),
                  lambda: P.result_rel("e", "weird/x", "k"), lambda: P.result_rel("e", "native/a/b", "k"),
                  lambda: P.result_rel("e", "native/m", "k", shard=-1), lambda: P.scores_rel("e", "native/m", "k", "x"),
-                 lambda: P.resume_slot_rel("j", "n", "C"), lambda: P.run_plot_rel("p", "x", "mid")):
+                 lambda: P.resume_slot_rel("o", "j", "n", "C"), lambda: P.run_plot_rel("p", "x", "mid"),
+                 lambda: P.map_rel("legacy", "k"), lambda: P.legacy_map_rel("p", "0123"),
+                 lambda: P.run_log_rel("p", "eval/../x", "pod", 0), lambda: P.run_events_rel("p", "a/b")):
         with pytest.raises(ValueError):
             call()
 
@@ -86,6 +94,18 @@ def test_hot_only(roots: tuple[Path, Path]) -> None:
     assert all(p.is_relative_to(hh) for p in (P.venv_dir(), P.tokcache_dir(), P.captures_dir(), P.teacher_dir()))
     assert not P.pushable("_hot/ledger.sqlite") and P.pushable("maps/p/k/map.safetensors")
     assert not P.pushable("WRITER") and P.writer_path() == roots[0] / "WRITER"
+    assert P.push_lock_path() == hh / "push.lock" and P.push_snapshot_dir() == hh / "push_snapshot"
+    assert P.restore_displaced_dir() == hh / "restore_displaced" and P.setup_log_dir() == hh / "setup"
+    assert P.runner_log_path() == hh / "runner.log"
     with pytest.raises(ValueError):
         P.weights_cache("nvme")  # type: ignore[arg-type]
     assert P.configs_dir() == P.repo_root() / "configs" and (P.repo_root() / "kvt" / "paths.py").is_file()
+
+
+def test_pod_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``$KVT_POD`` names the pod (per-pod runner files); without it the host name does."""
+    monkeypatch.setenv("KVT_POD", "pod-7")
+    assert P.pod_id() == "pod-7"
+    monkeypatch.delenv("KVT_POD")
+    import socket
+    assert P.pod_id() == socket.gethostname()

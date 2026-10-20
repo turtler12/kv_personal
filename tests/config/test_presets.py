@@ -1,26 +1,40 @@
-"""The shipped ``configs/`` tree: every TOML loads through ``kvt.config.load``, the cross-file references resolve, and
-every legacy run config (``scratchpads/cleanup/legacy_rc/*.json``) has its run-defining field values reproduced by the
-preset (or pair map entry) that replaces it, through the explicit old-field -> new-field table below (critic #3)."""
+"""The shipped ``configs/`` tree: every TOML loads through ``kvt.config.load``, the cross-file references resolve
+(``kvt.config.validate`` holds the rules; these tests pin what the shipped files say), and every legacy run config
+(``scratchpads/cleanup/legacy_rc/*.json``) has its run-defining field values reproduced by the preset (or pair map
+entry) that replaces it, through the explicit old-field -> new-field table below (critic #3)."""
 
 from __future__ import annotations
 
-import fnmatch
+import hashlib
 import json
 from collections.abc import Callable, Mapping
+from pathlib import Path
 
 import pytest
 
 from kvt import paths
 from kvt.config.load import (
+    load_control,
     load_endpoints,
     load_evals,
     load_method,
     load_model,
     load_pair,
     load_pipeline,
+    load_prompts,
     read_toml,
+    resolve_map_method,
 )
-from kvt.config.schema import EvalSelection, KLDistillConfig, LoraKLControl, MethodConfig, SftControl, TraceData
+from kvt.config.schema import (
+    AttnCalibConfig,
+    EvalSelection,
+    KLDistillConfig,
+    LoraKLControl,
+    MethodConfig,
+    SelfStudyData,
+    SftControl,
+    TraceData,
+)
 
 CONFIGS = paths.configs_dir()
 LEGACY_RC = paths.repo_root() / "scratchpads" / "cleanup" / "legacy_rc"
@@ -37,9 +51,7 @@ def _get(obj: object, dotted: str) -> object:
 
 
 def resolve_evals(sel: EvalSelection, suites: Mapping[str, tuple[str, ...]]) -> list[str]:
-    """``EvalSelection`` docstring rule: suite + add - drop, then substitute."""
-    ids = [i for i in (*suites[sel.suite], *sel.add) if i not in sel.drop]
-    return [sel.substitute.get(i, i) for i in ids]
+    return list(sel.resolve(suites))
 
 
 # ------------------------------------------------------------------------------------------------- loading
@@ -53,8 +65,12 @@ def test_endpoints() -> None:
     assert sorted(eps) == ["glm4.7-flash-venice-fp8", "glm5.3-zai-fp8", "legacy-glm5.3-sail-research-fp8",
                            "qmsum-judge-gemini-2.5-flash"]
     pin = eps["glm5.3-zai-fp8"]
-    assert (pin.model, pin.slug, pin.provider, pin.quantization, dict(pin.reasoning)) == (
-        "glm5.3", "z-ai/glm-5.3", "z-ai", "fp8", {"effort": "high"})
+    assert (pin.model, pin.slug, pin.provider, pin.quantization, dict(pin.reasoning), pin.effort) == (
+        "glm5.3", "z-ai/glm-5.3", "z-ai", "fp8", {}, "high")
+    # DECISIONS #23: both GLMs think always; the reasoning text comes back (the judge excludes it)
+    assert all(e.thinking_modes == ("on",) for e in eps.values())
+    assert [n for n, e in eps.items() if e.reasoning_returned != "full"] == ["qmsum-judge-gemini-2.5-flash"]
+    assert pin.reask.empty_accept_from == 3 and (pin.reask.cut_extra, pin.reask.cut_rounds) == (64, 3)
     # old or_native LIMITED_ENDPOINTS: z-ai/fp8 is new-account limited (LIMITED_RPM 18); the others are not
     assert [eps[n].rpm for n in sorted(eps)] == [600, 18, 600, 600]
     models = set(_stems("models"))
@@ -94,31 +110,31 @@ def test_trace_evals_match_task_presets() -> None:
         assert ev.n >= data.n_train, preset
 
 
+@pytest.mark.parametrize("preset", _stems("controls"))
+def test_control_preset_loads(preset: str) -> None:
+    assert isinstance(load_control(preset), LoraKLControl | SftControl)
+
+
 @pytest.mark.parametrize("name", _stems("pairs"))
 def test_pair_loads_and_resolves(name: str) -> None:
+    """The pair loads; its map / control entries name task-specific recipes with an own_task scope and generic ones
+    with the whole selection (DECISIONS #21 / #30); the cross-file rules are kvt.config.validate (test_validate)."""
     pair = load_pair(name)
     reg = load_evals()
     ids = resolve_evals(pair.evals, reg.suites)
     assert len(ids) == len(set(ids)) and all(i in reg.evals for i in ids)
-    assert set(pair.evals.n) <= set(ids)
-    for arm in pair.evals.arms:
-        kind, _, what = arm.partition(":")
-        if kind == "map":
-            assert fnmatch.filter(pair.maps, what), arm
-        elif kind in ("native", "qonly") and what not in ("source", "receiver"):
-            assert what in pair.backends.natives and what in pair.plot.models, arm
-    for model in (pair.source, pair.receiver):
-        spec = load_model(model)
-        if spec.thinking != "toggle":   # a model without a toggle only runs evals matching its one mode
-            assert all(reg.evals[i].thinking == (spec.thinking == "always") for i in ids if reg.evals[i].mode != "choice")
+    for m in pair.maps.values():
+        assert m.evals == ("own_task" if m.method.task() else "selection"), m.preset
+    assert all(c.evals == "own_task" for c in pair.controls.values())
 
 
 def test_mistral_selection_is_mistral13() -> None:
     reg = load_evals()
     sel = load_pair("ministral-3b__mistral-128b").evals
     assert resolve_evals(sel, reg.suites) == list(reg.suites["mistral13"])
-    ns = {i: sel.n.get(i, sel.n_all) for i in reg.suites["mistral13"]}
+    ns = {i: sel.n_for(reg.evals[i]) for i in reg.suites["mistral13"]}
     assert ns["math500"] == ns["bcb"] == 200 and (ns["deveval"], ns["qmsum"]) == (500, 274)
+    assert (ns["bamboo_off"], ns["longbench2_off"]) == (84, 97)          # n_all clips to what the eval holds
 
 
 @pytest.mark.parametrize("name", _stems("pipelines"))
@@ -136,9 +152,12 @@ def test_pipeline_loads(name: str) -> None:
 
 # ------------------------------------------------------------------------------------------------- legacy rcs
 def _pair_map(pair: str, map_name: str) -> MethodConfig:
-    """A pair's map entry resolved WITHOUT the model files (preset + override straight from the pair TOML)."""
-    body = read_toml(CONFIGS / "pairs" / f"{pair}.toml")["maps"][map_name]
-    return load_method(body["preset"], body.get("override", {}))
+    """A pair's map entry resolved WITHOUT the model files (preset -> pair map_override -> stage1_context_len ->
+    override, straight from the pair TOML)."""
+    data = read_toml(CONFIGS / "pairs" / f"{pair}.toml")
+    body = data["maps"][map_name]
+    return resolve_map_method(body["preset"], body.get("override", {}), map_override=data["map_override"],
+                              stage1_context_len=data["stage1_context_len"])
 
 
 # legacy rc file stem -> (replacement method, extra expected new fields that no rc field states)
@@ -157,6 +176,11 @@ REPLACEMENT: dict[str, tuple[Callable[[], MethodConfig], dict[str, object]]] = {
     # stage-1-only base fit of the Mistral run (no pair entry: kvlingo with stage 2 switched off)
     "1018_mistral_base_nu8_L31500": (lambda: load_method("kvlingo", {"stage1.docs.context_len": 31500,
                                                                      "stage2": "none"}), NO_INTERCEPT),
+}
+# The supervision mode of each replacement (DECISIONS #15: the legacy whole-turn mask; #23: a never-thinking receiver
+# spells it "answer", which is the whole turn of a thinking-off turn).
+SUPERVISE = {"1018_mistral_sup1k_L31500": "answer", "1018_mistral_sup1k_nu16_bos_L31500": "answer",
+             "1018_mistral_sup1k_nu16_L31500": "answer"
 }
 for _p in sorted(LEGACY_RC.glob("1013_task_*.json")):
     _bench, _method = _p.stem.removeprefix("1013_task_").rsplit("_", 1)
@@ -184,6 +208,8 @@ LEGACY_DEFAULTS: dict[str, object] = {
     "DistillConfig.heldout_source": "same", "DistillConfig.divergence": "forward",
     "DistillConfig.distill_alpha": None,
 }
+# Old hard-coded AdamW constants (distill.py:1661) and the old warmup rounding (distill.py:539 / task_stage2.py:401).
+BETAS, EPS = (0.9, 0.999), 1e-8
 
 
 def _corpus(v: str) -> tuple[str, str]:
@@ -233,7 +259,6 @@ DISTILL: list[Row] = [
     ("learned.eff_batch", "stage2.optim.eff_batch", _same),
     ("learned.lr", "stage2.optim.lr", _same),
     ("learned.lr_schedule", "stage2.optim.schedule", _same),
-    ("learned.warmup_frac", "stage2.optim.warmup_frac", _same),
     ("learned.weight_decay", "stage2.optim.weight_decay", _same),
     ("learned.grad_clip", "stage2.optim.grad_clip", _same),
     ("learned.adapter", "stage2.adapter.kind", lambda v: {"linear": "lowrank"}[v]),
@@ -246,19 +271,17 @@ DISTILL: list[Row] = [
     ("learned.continuation_source", "stage2.cont.source", lambda v: {"policy": "stored", "next": "stored"}[v]),
     # traces: the old "fixed" first-T-tokens KL == natural turn capped at length == trace_tokens
     ("learned.continuation_mode", "stage2.cont.mode", lambda v: "natural"),
-    ("DistillConfig.heldout_source", "stage2.cont.heldout_source", _same),
-    ("learned.loss_kl", "stage2.loss.kl", _same),
-    ("DistillConfig.divergence", "stage2.loss.divergence", _same),
-    ("learned.teacher_topk", "stage2.loss.teacher_topk", _same),
-    ("learned.loss_attn_out", "stage2.loss.attn_out", _same),
-    ("learned.loss_attn_map", "stage2.loss.attn_map", _same),
-    ("learned.loss_hidden", "stage2.loss.hidden", _same),
-    ("learned.loss_every", "stage2.loss.layer_every", _same),
-    ("learned.stopping", "stage2.stop.rule", _same),
-    ("learned.eval_every", "stage2.stop.eval_every", _same),
+    ("DistillConfig.heldout_source", "stage2.heldout.source", _same),
+    ("learned.loss_kl", "stage2.loss.terms.kl.weight", _same),
+    ("DistillConfig.divergence", "stage2.loss.terms.kl.divergence", _same),
+    ("learned.teacher_topk", "stage2.loss.terms.kl.teacher_topk", _same),
+    ("learned.stopping", "stage2.stop.kind", _same),
+    ("learned.eval_every", "stage2.heldout.every", _same),
     ("learned.es_patience", "stage2.stop.patience", _same),
     ("learned.es_min_delta", "stage2.stop.min_delta", _same),
 ]
+# Per-layer loss terms: 0.0 in every legacy rc = the term is ABSENT (off) in the new map of terms (DECISIONS #18).
+LOSS_OFF = ("learned.loss_attn_out", "learned.loss_attn_map", "learned.loss_hidden")
 CALIB: list[Row] = [
     ("learned_kind", "stage2.kind", lambda v: {"CalibStage": "attn_calib"}[v]),
     ("learned.data", "stage2.data.kind", _same),
@@ -266,10 +289,11 @@ CALIB: list[Row] = [
     ("learned.n_heldout", "stage2.data.n_heldout", _same),
     ("learned.context_len", "stage2.data.context_len", _same),
     *[(f"learned.{f}", f"stage2.{f}", _same) for f in (
-        "epochs", "rank", "tail_window", "lr", "weight_decay", "grad_clip", "init_std", "warmup_frac",
-        "key_kl_weight", "key_out_weight", "value_eps", "item_views", "es_continuation")],
-    ("learned.stopping", "stage2.stop.rule", _same),
-    ("learned.es_eval_every", "stage2.stop.eval_every", _same),
+        "epochs", "rank", "lr", "weight_decay", "grad_clip", "init_std",
+        "key_kl_weight", "key_out_weight", "value_eps", "item_views")],
+    ("learned.es_continuation", "stage2.cont.length", _same),
+    ("learned.stopping", "stage2.stop.kind", _same),
+    ("learned.es_eval_every", "stage2.snapshot_every", _same),
     ("learned.es_patience", "stage2.stop.patience", _same),
     ("learned.es_min_delta", "stage2.stop.min_delta", _same),
 ]
@@ -283,8 +307,9 @@ DROPPED_INERT: dict[str, object] = {
     "learned.chat_layout": "prompt", "learned.min_response": 0, "legacy_v1_doc_order": False,
 }
 # Dropped because the replacing stage never reads them (value recorded, any value accepted).
-DROPPED_UNREAD = {"ridge_distill": ("k_candidates", "learned.doc_overlap"),
-                  "heterofold": ("ridge_lambda", "k_candidates", "kv_nu", "kv_center_ridge", "learned.doc_overlap"),
+DROPPED_UNREAD = {"ridge_distill": ("k_candidates", "learned.doc_overlap", "learned.loss_every"),
+                  "heterofold": ("ridge_lambda", "k_candidates", "kv_nu", "kv_center_ridge", "learned.doc_overlap",
+                                 "learned.tail_window"),
                   "ridge": ("kv_nu", "kv_center_ridge")}
 # Provenance / derived keys of the old registry (never run-defining in the new keys).
 PROVENANCE = {"slug", "calib_key", "run_hash", "store_tag", "legacy_id", "base_samples", "learned_corpus"}
@@ -332,6 +357,25 @@ def test_legacy_rc_reproduced(stem: str) -> None:
     covered.update(DROPPED_UNREAD[rc["method"]])
     for new, want in extra.items():
         assert _get(method, new) == want, f"{stem}: {new}"
+    # warmup written out with the old rounding; old AdamW constants; per-layer loss terms off (absent)
+    if method.stage2 is not None:
+        frac = _legacy(rc, "learned.warmup_frac")
+        if isinstance(method.stage2, KLDistillConfig):
+            o = method.stage2.optim
+            assert o.warmup_steps == max(1, int(frac * o.steps)) and (o.betas, o.eps) == (BETAS, EPS), stem
+            for old in LOSS_OFF:
+                assert _legacy(rc, old) == 0.0, (stem, old)
+                covered.add(old)
+            assert set(method.stage2.loss.terms) == {"kl"} and method.stage2.loss.reduce == "example_mean"
+        else:
+            st2 = method.stage2
+            budget = st2.item_views if isinstance(st2.data, TraceData) else st2.data.n_train * st2.epochs
+            assert st2.warmup_steps == (max(1, int(frac * budget)) if frac > 0 else 0), stem
+            assert st2.select_metric == ("e2e_kl" if st2.stop.kind == "early_stop" else "layer_attn")
+        covered.add("learned.warmup_frac")
+        cont = method.stage2.cont
+        assert (cont.supervise, cont.window, cont.supervise_question) == (SUPERVISE.get(stem, "both"),
+                                                                         "turn_prefix", False), stem
     # stage 2 present iff the rc has a learned stage; trace data reads the stage-1 task bench
     assert (method.stage2 is None) == (rc["learned"] is None)
     covered.add("learned_kind")      # mapped by DISTILL / CALIB, or None together with learned (closed form)
@@ -340,7 +384,7 @@ def test_legacy_rc_reproduced(stem: str) -> None:
             assert method.stage2.data.task == method.stage1.docs.name
             assert method.stage2.data.traces_eval == f"{stem.split('_')[2]}_traces"
         if rc["learned_kind"] == "DistillStage":
-            assert method.stage2.adapter.hidden == 0 and method.stage2.adapter.activation == "none"
+            assert method.stage2.adapter.kind == "lowrank"
     assert method.stage1.docs.families == {}
     # BOS left the method: base.bos = true is now the models' seq_prefix (raw sequences only)
     if _legacy(rc, "base").get("bos"):
@@ -421,15 +465,17 @@ def test_controls_of_the_plot_of_record() -> None:
     """DECISIONS #2: A+LoRA (r3 / r32, the KVLingo task map's data / optim / stop) and A+FT (distill-8B, gold) on
     the 1.7B -> 8B pair only; every eval a control names exists with the right protocol."""
     reg = load_evals().evals
-    ctrls = load_pair("qwen3-1.7b__qwen3-8b").controls
+    entries = load_pair("qwen3-1.7b__qwen3-8b").controls
+    ctrls = {k: e.control for k, e in entries.items()}
+    assert all(e.preset == k.replace("_", "-") for k, e in entries.items())          # DECISIONS #26: presets
     lora = {f"lora_r{r}_task_{b}" for r in (3, 32) for b in LORA_BENCHES}
     assert set(ctrls) == lora | set(FT_EPOCHS)
     for r in (3, 32):
         for b in LORA_BENCHES:
             c, task = ctrls[f"lora_r{r}_task_{b}"], load_method(f"kvlingo-task-{b}")
             assert isinstance(c, LoraKLControl) and isinstance(task.stage2, KLDistillConfig)
-            assert (c.data, c.optim, c.stop, c.seed) == (task.stage2.data, task.stage2.optim, task.stage2.stop,
-                                                         task.seed)
+            assert (c.data, c.cont, c.optim, c.heldout, c.stop, c.seed) == (
+                task.stage2.data, task.stage2.cont, task.stage2.optim, task.stage2.heldout, task.stage2.stop, task.seed)
             assert c.rank == r and c.alpha == r and c.init_std == task.stage2.adapter.init_std
     for name, ep in FT_EPOCHS.items():
         c = ctrls[name]
@@ -453,7 +499,7 @@ def test_trace_consumers_fit_their_traces() -> None:
     for name in _stems("pairs"):
         pair = load_pair(name)
         datas = [getattr(m.method.stage2, "data", None) for m in pair.maps.values()]
-        datas += [c.data for c in pair.controls.values() if isinstance(c, LoraKLControl)]
+        datas += [c.control.data for c in pair.controls.values() if isinstance(c.control, LoraKLControl)]
         for d in datas:
             if isinstance(d, TraceData):
                 ev = reg[d.traces_eval]
@@ -467,7 +513,7 @@ def test_method_smoke_pair_and_smoke_pipeline() -> None:
     kinds = {(m.method.stage1.kind, getattr(m.method.stage2, "kind", None)) for m in smoke.maps.values()}
     assert kinds == {("reldepth_ridge", "kl_distill"), ("topk_ridge", None), ("recolor", "attn_calib"),
                      ("rwridge", None)}
-    assert {c.kind for c in smoke.controls.values()} == {"lora_kl", "sft"}
+    assert {c.control.kind for c in smoke.controls.values()} == {"lora_kl", "sft"}
     pipe = load_pipeline(CONFIGS / "pipelines" / "smoke.toml")
     assert not pipe.allow_paid and pipe.screen_n == 10
     reg = load_evals()
@@ -479,3 +525,70 @@ def test_method_smoke_pair_and_smoke_pipeline() -> None:
         b = pair.backends
         assert b.answers == "hf" and set(b.natives.values()) == {"hf"}, job.pair   # nothing paid
         assert set(job.controls) <= set(pair.controls)
+
+
+# ------------------------------------------------------------------------------------------------- R1 refactor
+REAL_WINDOW = {"qwen3-0.6b": 32768, "qwen3-1.7b": 32768, "qwen3-4b": 32768, "qwen3-8b": 32768, "qwen3-14b": 32768,
+               "qwen3-32b": 32768, "ministral-3b": 262144, "mistral-128b": 262144, "glm4.7-flash": 202752,
+               "glm5.3": 1048576, "ernie-0.3b": 131072, "ernie-21b": 131072}
+
+
+def test_context_max_is_the_real_window() -> None:
+    """DECISIONS #32: the model's real window (Qwen3 32768: its config's 40960 is 32k output + 8k headroom)."""
+    assert {m: load_model(m).context_max for m in _stems("models")} == REAL_WINDOW
+    assert all(load_model(m).adapter_options == {} for m in _stems("models"))
+
+
+OLD_SELFSTUDY = Path.home() / "kvt_data_ref" / "kvt" / "reasoning_corpus" / "generic-selfstudy-v1.jsonl"
+OLD_GENERIC_DATA = Path.home() / "kvt_ref" / "kvt" / "generic_data.py"
+
+
+def test_prompt_set_templates_are_the_old_ones() -> None:
+    """DECISIONS #16: the generic-selfstudy-v1 templates / thinking flags are the old TEMPLATES / THINKING verbatim,
+    and the assignment rule picks every legacy row's template (all 1,380 rows, when the reference data is present)."""
+    ps = load_prompts("generic-selfstudy-v1")
+    assert list(ps.families) == ["code", "dialogue", "web", "puzzle", "chat"]
+    assert {f: ps.families[f].thinking for f in ps.families} == {"code": False, "dialogue": False, "web": False,
+                                                                  "puzzle": True, "chat": True}
+    assert ps.provenance.context_cap == 7500 and ps.provenance.max_prompt == 8192
+    assert ps.provenance.count_tokenizer["cut"].startswith("Qwen/Qwen3-8B@")
+    if not OLD_GENERIC_DATA.is_file():
+        pytest.skip("~/kvt_ref not present")
+    src = OLD_GENERIC_DATA.read_text()
+    ns: dict[str, object] = {}
+    exec("from typing import *\n" + src[src.index("TEMPLATES: dict"):src.index("\n\n\ndef raw_dir")], ns)
+    assert {f: tuple((t.name, t.text) for t in fam.templates) for f, fam in ps.families.items()} == ns["TEMPLATES"]
+    if not OLD_SELFSTUDY.is_file():
+        pytest.skip("~/kvt_data_ref not present")
+    a = ps.assign
+    for line in OLD_SELFSTUDY.read_text().splitlines():
+        row = json.loads(line)
+        fam = ps.families[row["family"]]
+        idx = int(hashlib.sha256("\0".join((a.salt, a.tag, row["id"])).encode()).hexdigest(), 16) % len(fam.templates)
+        assert fam.templates[idx].name == row["template"] and fam.thinking == row["thinking"], row["id"]
+        ins = fam.templates[idx].text
+        if ins and "{" not in ins:
+            assert row["prefix"].endswith("\n\n" + ins), row["id"]                      # the assembly rule
+
+
+def test_stage2_presets_share_the_selfstudy_examples() -> None:
+    """DECISIONS #37: generic HeteroFold trains on exactly the KVLingo self-study examples and answers."""
+    kv, hf = load_method("kvlingo").stage2, load_method("heterofold").stage2
+    assert isinstance(kv, KLDistillConfig) and isinstance(hf, AttnCalibConfig)
+    assert isinstance(hf.data, SelfStudyData) and hf.data == kv.data and hf.cont == kv.cont
+    assert hf.queries == "native" and hf.tail_window is None
+
+
+def test_trace_filters_and_selection_paths() -> None:
+    """hidden_constants J2-J4 / H10 written out: the old trace filters and the per-data-kind held-out path."""
+    reg = load_evals().evals
+    for preset in _stems("methods"):
+        st2 = load_method(preset).stage2
+        if st2 is None:
+            continue
+        if isinstance(st2.data, TraceData):
+            d = st2.data
+            assert (d.drop_looped, d.drop_empty, d.keep_out_of_budget) == (True, True, True), preset
+            assert d.strip_stop == (not reg[d.traces_eval].thinking), preset
+        if isinstance(st2, KLDistillConfig):
+            assert st2.heldout.path == ("eval_dtype" if isinstance(st2.data, TraceData) else "train_fp32"), preset

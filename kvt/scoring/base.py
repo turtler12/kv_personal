@@ -2,20 +2,27 @@
 needs. The version is a code constant here (never an env override; SCHEMAS.md section 9): it names the score file
 ``<result_key>.scores/<name>@<version>.jsonl`` (``kvt.config.keys.score_name``), so changing scoring means a new
 version and new score files, never silently re-used rows. Each scorer module exposes ``NAME`` (= its registry key),
-``VERSION`` (= ``SCORERS[NAME].version``) and ``score(rows, items, *, harness)`` (``kvt.evals.base.Scorer``).
+``VERSION`` (= ``SCORERS[NAME].version``) and a ``score(rows, items, *, harness, reply, **options)`` function decorated
+with ``@register_scorer(NAME)`` (``kvt.evals.base.Scorer``); :func:`scorer_fn` imports the module and returns it.
 
 ``legacy_version`` = the old score-row key the plotted legacy scores carry (old ``SCORER_VERSION``, without the old
 ``+env-<hash>`` suffix, which becomes the per-row ``harness_lock``); ``kvt migrate`` maps those rows to this version.
 ``harness`` = the scorer runs in its own pinned environment (``_hot/scorer_envs/<name>@<version>``) whose lock hash is
-recorded per score row; ``endpoint`` = the pinned OpenRouter endpoint it calls (paid: needs
-``PipelineConfig.allow_paid``). No heavy imports: ``kvt run --plan`` and the config loader read this table on CPU.
+recorded per score row (``harness_lock`` = the old 12-hex env hash: sorted dist-info names + sha256 of the worker file,
+so a rebuilt environment reproduces the plotted legacy locks); ``endpoint`` = the pinned OpenRouter endpoint it calls
+(paid: needs ``PipelineConfig.allow_paid``). No heavy imports: ``kvt run --plan`` and the config loader read this
+table on CPU; a scorer module is imported only when it scores.
 """
 
 from __future__ import annotations
 
 import importlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from types import ModuleType
+from typing import TypeVar
+
+F = TypeVar("F", bound=Callable[..., object])
 
 
 @dataclass(frozen=True)
@@ -52,6 +59,36 @@ def scorer_info(name: str) -> ScorerInfo:
 def scorer_module(name: str) -> ModuleType:
     """The scorer's module (imported on demand; it may pull in scorer-only dependencies)."""
     return importlib.import_module(scorer_info(name).module)
+
+
+_SCORE_FNS: dict[str, Callable[..., object]] = {}
+
+
+def register_scorer(name: str) -> Callable[[F], F]:
+    """Decorator of a scorer module's score function: ``name`` must be a :data:`SCORERS` entry whose ``module`` is the
+    decorated function's module (one registry, so a scorer cannot be added without its version and needs)."""
+    info = scorer_info(name)
+
+    def deco(fn: F) -> F:
+        if fn.__module__ != info.module:
+            raise ValueError(f"scorer {name!r} is registered for {info.module}, not {fn.__module__}")
+        if name in _SCORE_FNS and _SCORE_FNS[name] is not fn:
+            raise ValueError(f"scorer {name!r} is registered twice")
+        _SCORE_FNS[name] = fn
+        return fn
+
+    return deco
+
+
+def scorer_fn(name: str) -> Callable[..., object]:
+    """The registered score function of ``name`` (imports its module; checks the module's ``NAME`` / ``VERSION``)."""
+    mod = scorer_module(name)
+    info = scorer_info(name)
+    if getattr(mod, "NAME", None) != name or getattr(mod, "VERSION", None) != info.version:
+        raise ValueError(f"{info.module}: NAME / VERSION must be {name!r} / {info.version!r}")
+    if name not in _SCORE_FNS:
+        raise ValueError(f"{info.module} registers no score function (@register_scorer({name!r}))")
+    return _SCORE_FNS[name]
 
 
 def score_file_name(name: str) -> str:

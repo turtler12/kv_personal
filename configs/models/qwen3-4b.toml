@@ -2,6 +2,7 @@
 hf_id = "Qwen/Qwen3-4B"
 revision = "1cfa9a7208912126459214e8b04321603b3df60c"
 adapter = "gqa"
+adapter_options = {}
 tokenizer_id = "Qwen/Qwen3-4B"
 tokenizer_revision = "1cfa9a7208912126459214e8b04321603b3df60c"
 chat = "qwen3"
@@ -12,7 +13,7 @@ weights = "bf16"
 fp8_bwd_dtype = "none"
 rope = { k = "half", v = "none" }
 geometry = { layers = 36, kv_heads = 8, head_dim = 128 }
-context_max = 32768
+context_max = 32768           # native window (config 40960 = 32k out + 8k prompt; #32)
 hf_cache = "shm"
 gpus = 1
 prefill_chunk = "none"

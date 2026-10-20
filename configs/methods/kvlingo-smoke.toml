@@ -11,6 +11,8 @@ n_heldout = 4                   # smoke: 4 held-out examples
 [stage2.optim]
 steps = 4                       # smoke: 4 optimizer steps
 eff_batch = 2                   # smoke: 2 examples per step
+warmup_steps = 1                # the kvlingo rule max(1, int(0.05 * 4))
+[stage2.heldout]
+every = 2                       # smoke: held-out checks at steps 0, 2, 4
 [stage2.stop]
-eval_every = 2                  # smoke: held-out checks at steps 0, 2, 4
 patience = 2

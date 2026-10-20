@@ -6,6 +6,7 @@
 hf_id = "mistralai/Ministral-3-3B-Instruct-2512-BF16"
 revision = "b6d637bef2393152b3da2b2fde72eecdee30557e"
 adapter = "gqa"
+adapter_options = {}
 tokenizer_id = "mistralai/Mistral-Medium-3.5-128B"
 tokenizer_revision = "22b2b868a15677cfa6061277ed2f653d1349a9ab"
 chat = "mistral3"
@@ -16,7 +17,7 @@ weights = "bf16"
 fp8_bwd_dtype = "none"
 rope = { k = "half", v = "none" }
 geometry = { layers = 26, kv_heads = 8, head_dim = 128 }
-context_max = 32768
+context_max = 262144          # pinned config max_position_embeddings (#32)
 hf_cache = "shm"
 gpus = 1
 prefill_chunk = "none"

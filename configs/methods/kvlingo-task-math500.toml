@@ -13,6 +13,7 @@ nu = 2                          # rc kv_nu
 lam = 0.01                      # rc ridge_lambda
 center = false                  # rc kv_center_ridge
 intercept = { "*" = "none" }    # new: no intercept (old fit_relative_depth_base: uncentered, no bias)
+solve_dtype = "float32"         # old-code hard-coded reldepth solve dtype (distill.py:494)
 [stage1.docs]
 source = "task"                 # rc base.corpus = "task:math500"
 name = "math500"
@@ -21,6 +22,7 @@ n_train = 7398                  # rc base.n_train
 n_select = 100                  # rc base.n_select
 context_len = 32768             # rc base.context_len (natural-length docs, at most this)
 stride = 1                      # rc base.stride
+select_stride = 1               # old-code held-out NRMSE pass at stride 1 (learn.py:278)
 scan_limit = 0                  # rc base.scan_limit
 token_cap = 6553600             # rc base.token_cap
 [stage2]
@@ -33,37 +35,48 @@ n_train = 1280                  # rc learned.n_train (train items)
 n_heldout = 100                 # rc learned.n_heldout (val items)
 context_len = 32768             # rc learned.context_len
 trace_tokens = 4096             # rc learned.trace_tokens
+drop_looped = true              # old-code: looped traces dropped (task_stage2.py:140-142)
+drop_empty = true               # old-code: empty traces dropped (task_stage2.py:145-149)
+keep_out_of_budget = true       # old-code: out-of-budget traces kept (task_stage2.py:145-149)
+strip_stop = true               # old-code: trailing stop ids stripped on thinking-off benches (task_stage2.py:113)
 [stage2.cont]
 source = "stored"               # rc-default continuation_source "next" = the stored traces (TraceData implies stored)
-heldout_source = "same"         # old-code DistillConfig.heldout_source default (distill.py:179)
 mode = "natural"                # traces: KL over the first trace_tokens trace tokens (old continuation_mode n/a)
 length = 4096                   # rc learned.continuation (== trace_tokens)
+supervise = "both"              # new (DECISIONS #15): the whole turn = the legacy mask of every old recipe
+window = "turn_prefix"          # new: the first `length` tokens of the turn (legacy)
+supervise_question = false      # new: legacy everywhere (#39: traces supervise the trace rows only)
+on_unclosed = "drop"            # new: read only under supervise = "answer" (DECISIONS #27 rule)
 [stage2.adapter]
 kind = "lowrank"                # rc-default adapter "linear"
 rank = 16                       # rc learned.rank
-hidden = 0                      # new (lowrank)
-activation = "none"             # new (lowrank)
 init_std = 0.02                 # rc learned.init_std
 alpha = "none"                  # old-code DistillConfig.distill_alpha default None (distill.py:60)
 train_means = false             # rc learned.train_means
 [stage2.loss]
-kl = 1.0                        # rc learned.loss_kl
+reduce = "example_mean"         # old-code per-example mean over rows, then mean over examples (distill.py:1796,1804)
+[stage2.loss.terms.kl]          # loss_attn_out / loss_attn_map / loss_hidden were 0.0: those terms are absent (off)
+kind = "kl"
+weight = 1.0                    # rc learned.loss_kl
 divergence = "forward"          # old-code DistillConfig.divergence default (distill.py:180)
 teacher_topk = "none"           # rc learned.teacher_topk null
-attn_out = 0.0                  # rc learned.loss_attn_out
-attn_map = 0.0                  # rc learned.loss_attn_map
-hidden = 0.0                    # rc learned.loss_hidden
-layer_every = 1                 # rc learned.loss_every
 [stage2.optim]
 steps = 160                     # rc learned.steps
 eff_batch = 8                   # rc learned.eff_batch
 lr = 0.0003                     # rc learned.lr
 schedule = "constant"           # rc learned.lr_schedule
-warmup_frac = 0.05              # rc learned.warmup_frac
+warmup_steps = 8                # old-code max(1, int(warmup_frac 0.05 * steps 160)) (distill.py:539)
 weight_decay = 0.0              # rc learned.weight_decay
 grad_clip = 1.0                 # rc learned.grad_clip
+betas = [0.9, 0.999]            # old-code AdamW betas (distill.py:1661)
+eps = 1e-08                     # old-code AdamW eps (distill.py:1661)
+[stage2.heldout]
+every = 5                       # rc learned.eval_every
+at_step0 = true                 # old-code: the stage-1 map (step 0) is a candidate (distill.py:1757)
+metric = "forward_kl"           # old-code: held-out forward KL whatever the divergence
+source = "same"                 # old-code DistillConfig.heldout_source default (distill.py:179)
+path = "eval_dtype"             # old-code: task stage 2 selects through the bf16 eval bridge (task_stage2.py:196-214)
 [stage2.stop]
-rule = "early_stop"             # rc learned.stopping
-eval_every = 5                  # rc learned.eval_every
+kind = "early_stop"             # rc learned.stopping
 patience = 4                    # rc learned.es_patience
 min_delta = 0.0                 # rc-default es_min_delta 0.0

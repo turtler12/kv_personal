@@ -12,32 +12,43 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol, TypeAlias
 
 if TYPE_CHECKING:
     from kvt.config.schema import SpeedConfig
 
-StepKind = Literal["scorer_env", "answers", "traces", "stats", "fit", "native", "eval", "control", "score", "plot",
-                   "parity"]
+StepKind: TypeAlias = str
+"""A step kind: a key of the step registry (``kvt/pipeline/steps.py`` ``STEP_KINDS``): ``weights``, ``scorer_env``,
+``answers``, ``traces``, ``stats``, ``fit``, ``native``, ``eval``, ``control``, ``score``, ``plot``, ``parity``.
+Kind names contain no ``-``. ``weights`` = one node per model that fetches its checkpoint (an ``io_heavy`` token);
+every step that loads the model depends on it."""
 Phase = Literal["screen", "full"]
 
 
 @dataclass(frozen=True, order=True)
 class StepKey:
-    """``<kind>-<hash16>`` where hash16 = ``kvt.config.keys.step_key`` over the step's kind, its primary output key and
-    its extent (n / phase). Steps with the same outputs collapse into one DAG node (natives shared by pairs, stats
-    shared by nu variants)."""
+    """``<kind>-<name>``: the step's kind and its id within the kind. ``name`` is a LOGICAL id computed from configs
+    only (``kvt/pipeline/dag.py``; ext critic A1 #13), so the plan is stable across a fit finishing (content keys such
+    as a map digest are resolved by the step body, :meth:`Step.result_key`). Steps with the same name collapse into
+    one DAG node (natives shared by pairs, stats shared by nu variants). A name may contain ``-`` and ``/``; code that
+    uses ``str(key)`` as a file name must escape ``/``."""
 
     kind: StepKind
-    digest: str
+    name: str
+
+    def __post_init__(self) -> None:
+        if not self.kind or "-" in self.kind or not self.name:
+            raise ValueError(f"bad step key kind={self.kind!r} name={self.name!r}")
 
     def __str__(self) -> str:
-        return f"{self.kind}-{self.digest}"
+        return f"{self.kind}-{self.name}"
 
     @classmethod
     def parse(cls, s: str) -> StepKey:
-        kind, _, digest = s.rpartition("-")
-        return cls(kind=kind, digest=digest)  # type: ignore[arg-type]
+        kind, sep, name = s.partition("-")
+        if not sep:
+            raise ValueError(f"bad step key {s!r} (<kind>-<name>)")
+        return cls(kind=kind, name=name)
 
 
 @dataclass(frozen=True)
@@ -79,6 +90,16 @@ class Step(Protocol):
 
     def inputs(self) -> tuple[str, ...]:
         """Durable relpaths it reads (restore copies only these)."""
+        ...
+
+    def resume_rels(self) -> tuple[str, ...]:
+        """Durable relpaths of its resume state (``paths.resume_rel``): restored for steps not done, so a step
+        killed on one pod resumes on another."""
+        ...
+
+    def result_key(self) -> str | None:
+        """The content key of its primary output, resolved lazily (may need finished dependencies, e.g. a mapped
+        eval's map digest); None before its inputs exist."""
         ...
 
     def done(self) -> bool:

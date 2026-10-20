@@ -2,9 +2,14 @@
 the reference with ``math_verify`` (``verify(parse("$gold$"), parse("$pred$"))``) in the scorer's own environment
 (``kvt/scoring/workers/math_verify_worker.py`` under ``<env>/venv/bin/python``; pinned ``math-verify==0.8.0``).
 
-Kinds: ``looped`` / ``out_of_budget`` (fail, not verified), ``no_boxed`` (no box in the reply), ``no_key`` (the item
-has no reference box: task items whose gold solution has none), ``ok`` (verified; ``verify_err`` recorded). The
-reference of an eval item is its answer; of a task-split item the last box of its gold solution (old ``answer_key``).
+Kinds: ``looped`` / ``out_of_budget`` (fail, not verified), ``no_answer`` (an unclosed think block under
+``score_after_think``: :meth:`Reply.text` is None), ``no_boxed`` (no box in the reply), ``no_key`` (the item has no
+reference box: task items whose gold solution has none), ``ok`` (verified; ``verify_err`` recorded). The reference of
+an eval item is its answer; of a task-split item the last box of its gold solution (old ``answer_key``).
+
+Documented constants (DECISIONS #33 (d)): :data:`WORKERS` = 48 parallel math_verify processes (old
+``gen_math500``); the per-answer 60 s verify timeout lives in the byte-pinned worker (inside the harness lock). The
+worker count is recorded on every score row (``detail.workers``): under heavy load a timeout scores as wrong.
 """
 
 from __future__ import annotations
@@ -17,7 +22,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 
 from kvt.evals.base import BenchItem, ResultRow, ScoreRow
-from kvt.scoring.base import SCORERS, score_file_name
+from kvt.scoring.base import SCORERS, register_scorer, score_file_name
 from kvt.scoring.common import Reply, gen_outcome, score_row
 from kvt.scoring.harness import lock, python_of
 
@@ -78,17 +83,22 @@ def verify_pairs(pairs: Sequence[tuple[str, str]], python: Path, *, workers: int
     return [{"ok": bool(res[i]["ok"]), "err": res[i].get("err")} for i in range(len(pairs))]
 
 
+@register_scorer(NAME)
 def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
           workers: int | None = None) -> Iterator[ScoreRow]:
     lk = harness_lock(harness)
     assert harness is not None
     name = score_file_name(NAME)
+    n_workers = workers or WORKERS
     todo: list[tuple[ResultRow, str, str]] = []
     for r in rows:
         key = answer_key(items[r.id])
         kind = gen_outcome(r)
-        pred = last_boxed(reply.final(r.text or "")) if kind is None else None
-        base = {"key": key, "pred": pred}
+        text = reply.text(r) if kind is None else None
+        if kind is None and text is None:
+            kind = "no_answer"
+        pred = last_boxed(text) if text is not None else None
+        base = {"key": key, "pred": pred, "workers": n_workers}
         if kind is not None:
             yield score_row(r, name, correct=False, score=0.0, harness_lock=lk, detail={**base, "kind": kind})
         elif pred is None or key is None:
@@ -96,8 +106,9 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
                             detail={**base, "kind": "no_boxed" if pred is None else "no_key"})
         else:
             todo.append((r, key, pred))
-    res = verify_pairs([(k, p) for _, k, p in todo], python_of(harness), workers=workers or WORKERS)
+    res = verify_pairs([(k, p) for _, k, p in todo], python_of(harness), workers=n_workers)
     for (r, key, pred), v in zip(todo, res, strict=True):
         ok = bool(v["ok"])
         yield score_row(r, name, correct=ok, score=float(ok), harness_lock=lk,
-                        detail={"key": key, "pred": pred, "kind": "ok", "verify_err": v["err"]})
+                        detail={"key": key, "pred": pred, "workers": n_workers, "kind": "ok",
+                                "verify_err": v["err"]})

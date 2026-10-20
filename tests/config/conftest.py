@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from cfg_tree import FILES, write
@@ -14,5 +15,6 @@ def cfg_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = tmp_path / "configs"
     for rel, text in FILES.items():
         write(root, rel, text)
-    monkeypatch.setattr("kvt.models.chat.FORMATS", {"qwen3": object()})
+    monkeypatch.setattr("kvt.models.chat.FORMATS", {"qwen3": SimpleNamespace(supports_thinking=True,
+                                                                             think_open="<think>")})
     return root

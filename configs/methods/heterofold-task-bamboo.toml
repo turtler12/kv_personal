@@ -21,23 +21,26 @@ n_train = 22                    # rc base.n_train
 n_select = 3                    # rc base.n_select
 context_len = 32768             # rc base.context_len (natural-length docs, at most this)
 stride = 1                      # rc base.stride
+select_stride = 1               # old-code held-out NRMSE pass at stride 1 (learn.py:278)
 scan_limit = 0                  # rc base.scan_limit
 token_cap = 6553600             # rc base.token_cap
 [stage2]
 kind = "attn_calib"             # rc learned_kind = "CalibStage"
+queries = "native"              # DECISIONS #37: task mode keeps the old question + trace positions
 rank = 16                       # rc learned.rank
 epochs = 1                      # rc learned.epochs
 item_views = 1280               # rc learned.item_views
-tail_window = 64                # rc learned.tail_window
+tail_window = "none"            # traces query the receiver-native span (question + trace); rc tail_window 64 unused
 lr = 0.0003                     # rc learned.lr
 weight_decay = 0.0001           # rc learned.weight_decay
 grad_clip = 1.0                 # rc learned.grad_clip
 init_std = 0.02                 # rc learned.init_std
-warmup_frac = 0.05              # rc learned.warmup_frac
+warmup_steps = 64               # old-code max(1, int(warmup_frac 0.05 * item_views 1280)) (task_stage2.py:401)
 key_kl_weight = 1.0             # rc learned.key_kl_weight
 key_out_weight = 1.0            # rc learned.key_out_weight
 value_eps = 1e-06               # rc learned.value_eps
-es_continuation = 1024          # rc learned.es_continuation (== trace_tokens)
+snapshot_every = 40             # rc learned.es_eval_every (per-layer steps between whole-map snapshots)
+select_metric = "e2e_kl"        # old-code: early_stop selects on the end-to-end held-out KL (attn_calib.py:883-886)
 [stage2.data]
 kind = "traces"                 # rc learned.data = "traces"
 task = "bamboo_paperqa_16k"
@@ -46,8 +49,19 @@ n_train = 67                    # rc learned.n_train (train items)
 n_heldout = 7                   # rc learned.n_heldout (val items)
 context_len = 32768             # rc learned.context_len
 trace_tokens = 1024             # rc learned.trace_tokens
+drop_looped = true              # old-code: looped traces dropped (task_stage2.py:140-142)
+drop_empty = true               # old-code: empty traces dropped (task_stage2.py:145-149)
+keep_out_of_budget = true       # old-code: out-of-budget traces kept (task_stage2.py:145-149)
+strip_stop = false              # old-code: trailing stop ids stripped on thinking-off benches (task_stage2.py:113)
+[stage2.cont]
+source = "stored"               # the stored traces (TraceData implies stored)
+mode = "natural"                # traces: the first trace_tokens trace tokens
+length = 1024                   # rc learned.es_continuation (== trace_tokens): the e2e held-out KL span
+supervise = "both"              # new (DECISIONS #15): the whole turn = the legacy mask of every old recipe
+window = "turn_prefix"          # new: the first `length` tokens of the turn (legacy)
+supervise_question = false      # new: legacy everywhere (#39: traces supervise the trace rows only)
+on_unclosed = "drop"            # new: read only under supervise = "answer" (DECISIONS #27 rule)
 [stage2.stop]
-rule = "early_stop"             # rc learned.stopping
-eval_every = 40                 # rc learned.es_eval_every (per-layer steps between whole-map snapshots)
+kind = "early_stop"             # rc learned.stopping
 patience = 4                    # rc learned.es_patience
 min_delta = 0.0                 # rc-default es_min_delta 0.0

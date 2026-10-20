@@ -117,3 +117,17 @@ def test_geometry_matches_pinned_configs(specs) -> None:
         checked += 1
     if not checked:
         pytest.skip("no pinned config.json in the local HF cache")
+
+
+def test_tokenizer_fingerprint() -> None:
+    """Equal for two repos that pin one tokenizer (Qwen3 1.7B / 8B; Mistral 3B / 128B pin the same files), different
+    across families (skips without the local tokenizer files)."""
+    from tests.models.test_chat import _tok
+
+    toks = {m: _tok(m) for m in ("qwen3-1.7b", "qwen3-8b", "glm5.3", "ernie-0.3b")}
+    if any(t is None for t in toks.values()):
+        pytest.skip("tokenizer files not in the local HF cache")
+    fp = {m: registry.tokenizer_fingerprint(t) for m, t in toks.items()}
+    assert fp["qwen3-1.7b"] == fp["qwen3-8b"]
+    assert len({fp["qwen3-8b"], fp["glm5.3"], fp["ernie-0.3b"]}) == 3
+    assert all(len(v) == 16 for v in fp.values())

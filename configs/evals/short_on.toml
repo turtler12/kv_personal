@@ -4,6 +4,12 @@
 
 extends = "_defaults"
 
+[defaults]
+# sampler = old reason.py top-k / top-p inverse-CDF sampler (one fp64 uniform per token); loop = old
+# reason.is_looping (period 4..256, >= 3 repeats, checked every 256 tokens), stop_loops = True.
+sampler = "continuous-v1"
+loop = { min_period = 4, max_period = 256, repeats = 3, check_every = 256, stop = true }
+
 [zebralogic]
 bench = "zebralogic"
 mode = "generate"
@@ -25,6 +31,16 @@ task_splits = true
 # instruction, answered as a VISIBLE chain of thought by models without a thinking toggle (thinking =
 # false: no think block). Sampling stays the bench's thinking sampling (old bench.thinking = True ->
 # reason.SAMPLING); budgets 4096 -> 8192 (old mistral1018_pod/full_evals.sh).
+order = "bench"
+data = ["eval-raw"]
+[zebralogic.prompt]
+context = "Solve the following logic puzzle.\n\n{puzzle}"
+question = "Question: {question}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+strip_before_instruction = false
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+
 [zebralogic_cot]
 bench = "zebralogic_cot"
 mode = "generate"
@@ -41,3 +57,11 @@ group = "short-on"
 label = "ZebraLogic"
 chance = "none"
 task_splits = false
+order = "bench"
+data = ["eval-raw"]
+[zebralogic_cot.prompt]
+context = "Solve the following logic puzzle.\n\n{puzzle}"
+question = "Question: {question}"
+strip_before_instruction = false
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true

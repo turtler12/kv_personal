@@ -1,4 +1,5 @@
-"""Every artifact path of kvt, and the ONLY reader of ``KVT_DURABLE`` / ``KVT_HOT`` (set by ``scripts/env.sh``).
+"""Every artifact path of kvt, and the ONLY reader of ``KVT_*`` variables: ``KVT_DURABLE`` / ``KVT_HOT`` (set by
+``scripts/env.sh``) and ``KVT_POD`` (the pod id, :func:`pod_id`).
 
 Code writes to hot (``$KVT_HOT``, local disk); the single push writer mirrors hot to durable (``$KVT_DURABLE``, the
 geesefs volume) by relpath, and restore copies back by relpath. So every artifact is named by a *relpath* (``*_rel``
@@ -12,14 +13,17 @@ The roots are read from the environment on every call (no caching), so tests can
 from __future__ import annotations
 
 import os
+import socket
 from pathlib import Path, PurePosixPath
 from typing import Literal
 
 ENV_DURABLE = "KVT_DURABLE"
 ENV_HOT = "KVT_HOT"
+ENV_POD = "KVT_POD"
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
 ARM_KINDS = ("native", "mapped", "control")
+LEGACY_MAPS = "legacy"                  # maps/legacy/<pair>/<rc-hash>/: migrated read-only maps (never a pair name)
 
 
 class RootNotSet(RuntimeError):
@@ -52,13 +56,21 @@ def hot_only() -> Path:
     return hot_root() / HOT_ONLY
 
 
+def pod_id() -> str:
+    """The pod id: ``$KVT_POD`` when set, else the host name (on RunPod the host name is the pod id). Names the
+    WRITER claim and the per-pod runner files (events, logs), so two pods never append to one file."""
+    pod = os.environ.get(ENV_POD, "") or socket.gethostname()
+    return _seg(pod)
+
+
 def repo_root() -> Path:
     """The checkout holding the ``kvt`` package (code tree, not a data root)."""
     return Path(__file__).resolve().parent.parent
 
 
 def configs_dir() -> Path:
-    """The repo's ``configs/`` directory (models, openrouter.toml, evals, methods, pairs, pipelines)."""
+    """The repo's ``configs/`` directory (models, openrouter.toml, prompts, evals, methods, controls, pairs,
+    pipelines)."""
     return repo_root() / "configs"
 
 
@@ -151,6 +163,8 @@ def stats_record_rel(pair: str, stats_key: str) -> str:
 
 def map_rel(pair: str, run_key: str) -> str:
     """``maps/<pair>/<run_key>``: one fitted SlotMap + its record."""
+    if pair == LEGACY_MAPS:
+        raise ValueError(f"{LEGACY_MAPS!r} is the legacy-map namespace, not a pair")
     return _rel("maps", pair, run_key)
 
 
@@ -160,6 +174,27 @@ def map_file_rel(pair: str, run_key: str) -> str:
 
 def map_record_rel(pair: str, run_key: str) -> str:
     return f"{map_rel(pair, run_key)}/record.json"
+
+
+def legacy_map_rel(pair: str, legacy_run_key: str) -> str:
+    """``maps/legacy/<pair>/<legacy_run_key>``: a migrated read-only map (``MapEntry.legacy_run_key``, DECISIONS #35)
+    with ``map.safetensors``, ``record.json`` and ``LEGACY.md`` (how its recipe differs from the clean code)."""
+    if not (legacy_run_key.startswith("rc-") and len(legacy_run_key) == 15):
+        raise ValueError(f"legacy run key must be 'rc-<12 hex>', got {legacy_run_key!r}")
+    return _rel("maps", LEGACY_MAPS, pair, legacy_run_key)
+
+
+def legacy_map_file_rel(pair: str, legacy_run_key: str) -> str:
+    return f"{legacy_map_rel(pair, legacy_run_key)}/map.safetensors"
+
+
+def legacy_map_record_rel(pair: str, legacy_run_key: str) -> str:
+    return f"{legacy_map_rel(pair, legacy_run_key)}/record.json"
+
+
+def legacy_map_notes_rel(pair: str, legacy_run_key: str) -> str:
+    """``LEGACY.md``: the recipe differences of a migrated map (doc filter, over-cap prompts, BOS, truncated answers)."""
+    return f"{legacy_map_rel(pair, legacy_run_key)}/LEGACY.md"
 
 
 def control_rel(pair: str, control_key: str) -> str:
@@ -191,16 +226,17 @@ def scores_rel(eval_id: str, arm_segment: str, result_key: str, scorer: str) -> 
     return f"{_rel('results', eval_id)}/{_arm(arm_segment)}/{_seg(result_key)}.scores/{_seg(scorer)}.jsonl"
 
 
-def resume_rel(job_key: str) -> str:
-    """``resume/<job_key>``: every checkpoint of one resume unit."""
-    return _rel("resume", job_key)
+def resume_rel(owner_key: str, job_key: str) -> str:
+    """``resume/<owner_key>/<job_key>``: every checkpoint of one resume unit, grouped under the artifact key that owns
+    it (stats_key / run_key / control_key), so a step lists and restores its own resume state (``Step.resume_rels``)."""
+    return _rel("resume", owner_key, job_key)
 
 
-def resume_slot_rel(job_key: str, name: str, slot: Literal["A", "B"]) -> str:
-    """``resume/<job_key>/<name>/<A|B>``: one alternating checkpoint slot."""
+def resume_slot_rel(owner_key: str, job_key: str, name: str, slot: Literal["A", "B"]) -> str:
+    """``resume/<owner_key>/<job_key>/<name>/<A|B>``: one alternating checkpoint slot."""
     if slot not in ("A", "B"):
         raise ValueError(f"slot must be 'A' or 'B', got {slot!r}")
-    return f"{resume_rel(job_key)}/{_rel(name, slot)}"
+    return f"{resume_rel(owner_key, job_key)}/{_rel(name, slot)}"
 
 
 def run_rel(pipeline: str) -> str:
@@ -208,19 +244,26 @@ def run_rel(pipeline: str) -> str:
     return _rel("runs", pipeline)
 
 
-def run_events_rel(pipeline: str) -> str:
-    return f"{run_rel(pipeline)}/events.jsonl"
+def run_events_rel(pipeline: str, pod: str) -> str:
+    """``runs/<pipeline>/events.<pod>.jsonl``: one file per pod (a takeover never appends to another pod's file)."""
+    return f"{run_rel(pipeline)}/events.{_seg(pod)}.jsonl"
+
+
+def run_plan_rel(pipeline: str) -> str:
+    """``runs/<pipeline>/plan.json``: the frozen plan (logical step ids, kinds, deps); ``--replan`` diffs against it."""
+    return f"{run_rel(pipeline)}/plan.json"
 
 
 def run_status_rel(pipeline: str) -> str:
     return f"{run_rel(pipeline)}/status.json"
 
 
-def run_log_rel(pipeline: str, step_key: str, attempt: int) -> str:
-    """``runs/<pipeline>/logs/<step_key>/<attempt>.log``."""
+def run_log_rel(pipeline: str, step_id: str, pod: str, attempt: int) -> str:
+    """``runs/<pipeline>/logs/<step_id>/<pod>-<attempt>.log``; ``step_id`` = the logical id
+    (``kvt.config.keys.step_id``, ``/``-separated segments)."""
     if isinstance(attempt, bool) or not isinstance(attempt, int) or attempt < 0:
         raise ValueError(f"bad attempt {attempt!r}")
-    return f"{run_rel(pipeline)}/logs/{_seg(step_key)}/{attempt}.log"
+    return f"{run_rel(pipeline)}/logs/{_rel(*step_id.split('/'))}/{_seg(pod)}-{attempt}.log"
 
 
 def run_plot_rel(pipeline: str, plot: str, phase: Literal["screen", "full"], ext: Literal["png", "json"] = "png") -> str:
@@ -296,6 +339,31 @@ def ledger_path() -> Path:
 def push_ledger_path() -> Path:
     """The push writer's sqlite ledger."""
     return hot_only() / "push.sqlite"
+
+
+def push_lock_path() -> Path:
+    """The one-I/O-stream flock of the push / restore writer."""
+    return hot_only() / "push.lock"
+
+
+def push_snapshot_dir() -> Path:
+    """Local snapshots of growing files the push copies whole."""
+    return hot_only() / "push_snapshot"
+
+
+def restore_displaced_dir() -> Path:
+    """Hot files a restore replaced (``<relpath>.<unix ts>``; never deleted)."""
+    return hot_only() / "restore_displaced"
+
+
+def setup_log_dir() -> Path:
+    """``scripts/pod_setup.sh`` logs."""
+    return hot_only() / "setup"
+
+
+def runner_log_path() -> Path:
+    """The detached runner's own log."""
+    return hot_only() / "runner.log"
 
 
 def ratelimit_dir() -> Path:

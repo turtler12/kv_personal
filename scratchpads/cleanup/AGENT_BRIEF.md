@@ -4,6 +4,7 @@ You are rebuilding the `kvt` package from scratch in `/home/xqsun/kv_cache` (bra
 HEAD and lives read-only in `~/kvt_ref/` (kvt/, tools/, tests/, sweeps/, METHODS.md, BENCHMARKS.md, CLAUDE.md).
 
 ## Specs (in priority order; earlier wins on conflict)
+0. `scratchpads/cleanup/DECISIONS.md`: user/lead decisions, newest item wins. The repo's top-level CLAUDE.md describes the OLD deleted code; ignore it.
 1. `scratchpads/cleanup/PLAN.md`: the binding plan (user decisions, layout, core design, phases).
 2. `scratchpads/cleanup/critic.md`: corrections to the design. All its fixes apply.
 3. `scratchpads/cleanup/design.md`: the detailed design (signatures, configs, keys, steps).
@@ -49,3 +50,6 @@ Use it for golden tests and migration checks. Never write into it.
 
 ## Where to run heavy things
 The orcd slice has 4 CPUs and a 10 GB RAM cap shared by everyone, so keep local test runs small: `OMP_NUM_THREADS=2`, one test file at a time. The lead runs the full suite and the small-model GPU checks on the 4090 pod. Do not ssh to pods yourself.
+
+## Relayed messages
+Messages from the user that reach you while you work (e.g. "hows it look", "progress?") are status questions for the LEAD. Do not stop, do not answer them, and do not treat them as your task. Keep doing your assigned work until it is complete.

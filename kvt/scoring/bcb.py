@@ -1,4 +1,4 @@
-"""BigCodeBench scorer (old ``kvt.gen_bcb`` score path): the reply (:meth:`Reply.answer`) goes to the benchmark's own
+"""BigCodeBench scorer (old ``kvt.gen_bcb`` score path): the reply (:meth:`Reply.text`) goes to the benchmark's own
 ``sanitize`` + ``untrusted_check`` in the BCB environment (``kvt/scoring/workers/bcb_worker.py`` under
 ``<env>/venv/bin/python``: calibrated program ``code_prompt + "\\n    pass\\n" + solution``, the benchmark's default
 limits, every task in its own SIGKILLed process group).
@@ -7,6 +7,12 @@ Kinds: ``looped`` / ``out_of_budget`` (fail, not run), ``no_code`` (an unclosed 
 ``score_after_think``, or nothing left after sanitize), ``ok`` (run: status ``pass`` / ``fail`` / ``timeout``). Task
 data (``code_prompt``, ``test``, ``entry_point``) = the pinned ``bigcode/bigcodebench`` parquet of the ``eval-raw``
 pin. Rows are run in chunks so a killed step keeps every finished chunk.
+
+Documented constants (DECISIONS #33 (d); recorded on every score row as ``detail.workers`` / ``detail.chunk``):
+:data:`WORKERS` = 48 test processes at most (old ``gen_bcb``; there is no timeout re-run, so CPU load can turn a
+pass into a timeout), :data:`CHUNK` = 240 rows per worker run, :data:`STATE_DIR` = ``/nonexistent_path`` must exist
+(BigCodeBench/536 test_case_7 depends on the old pods' file system), :data:`N_TASKS` = 1140 rows of the pinned
+parquet. Test processes run with single-threaded BLAS, ``MPLBACKEND=Agg`` and no GPUs (numerics only).
 """
 
 from __future__ import annotations
@@ -22,7 +28,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from kvt.evals.base import BenchItem, ResultRow, ScoreRow
-from kvt.scoring.base import SCORERS, score_file_name
+from kvt.scoring.base import SCORERS, register_scorer, score_file_name
 from kvt.scoring.common import Reply, gen_outcome, score_row
 from kvt.scoring.harness import lock, python_of
 
@@ -110,31 +116,35 @@ def run_worker(jobs: Sequence[Mapping[str, object]], env: Path, *, workers: int 
     return [res[i] for i in range(len(jobs))]
 
 
+@register_scorer(NAME)
 def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
           workers: int | None = None) -> Iterator[ScoreRow]:
     lk = harness_lock(harness)
     assert harness is not None
     name = score_file_name(NAME)
+    n_workers = min(workers or WORKERS, WORKERS)
+    run = {"workers": n_workers, "chunk": CHUNK}
     todo: list[tuple[ResultRow, str]] = []
     for r in rows:
         if r.id not in items:
             raise KeyError(f"{r.id}: not a BigCodeBench item of this eval")
         kind = gen_outcome(r)
         if kind is not None:
-            yield score_row(r, name, correct=False, score=0.0, harness_lock=lk, detail={"kind": kind, "status": None})
+            yield score_row(r, name, correct=False, score=0.0, harness_lock=lk,
+                            detail={"kind": kind, "status": None, **run})
             continue
-        text = reply.answer(r.text or "")
+        text = reply.text(r)
         if text is None:
             yield score_row(r, name, correct=False, score=0.0, harness_lock=lk,
-                            detail={"kind": "no_code", "status": "no_code", "think_closed": False})
+                            detail={"kind": "no_code", "status": "no_code", "think_closed": False, **run})
             continue
         todo.append((r, text))
     for k in range(0, len(todo), CHUNK):
         part = todo[k:k + CHUNK]
         res = run_worker([{"mode": "gen", "task_id": r.id, "text": t} for r, t in part], harness,
-                         workers=min(workers or WORKERS, WORKERS))
+                         workers=n_workers)
         for (r, _t), out in zip(part, res, strict=True):
             status = str(out["status"])
             yield score_row(r, name, correct=status == "pass", score=float(status == "pass"), harness_lock=lk,
                             detail={"kind": "no_code" if status == "no_code" else "ok", "status": status,
-                                    "details": str(out.get("details") or "")[:300]})
+                                    "details": str(out.get("details") or "")[:300], **run})

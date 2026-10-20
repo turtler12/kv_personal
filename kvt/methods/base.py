@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol, TypeVar
 
 from kvt.config.schema import ConfigError, MethodConfig
-from kvt.models.base import Capability, CapabilityError, ModelAdapter, routing
+from kvt.models.base import Capability, CapabilityError, ModelAdapter, route_table, routing
 
 if TYPE_CHECKING:
     from kvt.config.schema import ModelSpec, PairConfig, SpeedConfig
@@ -171,13 +171,14 @@ def required_capabilities(m: MethodConfig) -> dict[str, Capability]:
 
 def check_capabilities(m: MethodConfig, src: type[ModelAdapter], tgt: type[ModelAdapter],
                        src_cache: CacheSpec | None = None, tgt_cache: CacheSpec | None = None) -> None:
-    """Refuse (on CPU, at DAG build) a method the pair's adapters cannot run: cross-family pairs (no routing), and
-    every required receiver capability, e.g. "stage2 attn_calib requires ATTENTION_OUTPUT; MlaDsaAdapter lacks it".
-    With both cache specs given, routing is resolved too (slot coverage)."""
-    if src.kind != tgt.kind:
-        raise NotImplementedError(f"no slot routing for {src.kind} -> {tgt.kind}")
+    """Refuse (on CPU, at DAG build) a method the pair's adapters cannot run: pairs without a routing table
+    (:func:`kvt.models.base.route_table`), and every required receiver capability, e.g. "stage2 attn_calib requires
+    ATTENTION_OUTPUT; MlaDsaAdapter lacks it". With both cache specs given, routing is resolved too (slot coverage,
+    spans, rope_interleave)."""
     if src_cache is not None and tgt_cache is not None:
-        routing(src.kind, tgt.kind, src_cache, tgt_cache)
+        routing(src, tgt, src_cache, tgt_cache)
+    else:
+        route_table(src, tgt)
     for why, cap in required_capabilities(m).items():
         if not tgt.has(cap):
             raise CapabilityError(tgt, cap, f"{why} requires it")

@@ -13,6 +13,7 @@ stage2 = "none"                 # closed form (old RunConfig refuses a learned s
 kind = "rwridge"                # old map_method "rwridge"
 lam = 0.01                      # rc ridge_lambda
 score_lam = 1e-06               # old-code layer-scoring probe lambda (learn.py:34 _LAYER_SCORING_REGULARIZATION)
+score_slots = ["k", "v"]        # old-code layer score = (key R^2 + value R^2) / 2 (layer_selection.py)
 k_candidates = [1, 2, 4]        # rc k_candidates
 gamma = 0.5                     # old-code RWRidgeConfig.gamma (rwridge.py:41)
 clip_min = 0.1                  # old-code RWRidgeConfig.clip_min (rwridge.py:42)
@@ -29,5 +30,6 @@ n_train = 200                   # 1017 rc base.n_train
 n_select = 32                   # 1017 rc base.n_select
 context_len = 32768             # 1017 rc base.context_len (Qwen; GLM / Mistral pairs override, see configs/pairs)
 stride = 16                     # 1017 rc base.stride
+select_stride = 1               # old-code held-out NRMSE pass at stride 1 (learn.py:278)
 scan_limit = 160000             # 1017 rc base.scan_limit
 token_cap = 0                   # 1017 rc-default base.token_cap 0 (pool docs are truncated, not capped)

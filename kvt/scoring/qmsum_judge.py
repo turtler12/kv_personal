@@ -3,8 +3,9 @@ pinned judge (endpoint ``qmsum-judge-gemini-2.5-flash`` of ``configs/openrouter.
 ``kvt.gen.openrouter.OpenRouterClient``: provider pinned, no fallbacks, the shared rate limiter) finds stated in or
 clearly implied by the answer; plus ROUGE-L (stemmed) and the answer length in words, recorded in ``detail``.
 
-* The answer = :meth:`Reply.final` with surrounding whitespace stripped (old ``answer_text``).
-* ``looped`` / ``out_of_budget`` rows and empty answers score 0 without a judge call (``zero_reason``).
+* The answer = :meth:`Reply.text` with surrounding whitespace stripped (old ``answer_text``).
+* ``looped`` / ``out_of_budget`` rows, rows with no answer (an unclosed think block under ``score_after_think``) and
+  empty answers score 0 without a judge call (``zero_reason``).
 * Key facts: the frozen extraction ``keyfacts_gemini-2.5-flash.json`` of the ``qmsum-keyfacts`` data pin (2-8 facts per
   eval reference; built once by the old ``facts`` command and never rebuilt here).
 * A judge reply counts only with finish ``stop`` and exactly one JSON list of fact numbers in 1..n (a ```json fence
@@ -13,10 +14,15 @@ clearly implied by the answer; plus ROUGE-L (stemmed) and the answer length in w
 * Paid calls: the runner's ``--plan`` refuses this scorer unless ``PipelineConfig.allow_paid``. The served dated slug /
   provider is recorded per row (``detail.served``) and must stay equal to the first one recorded in the file
   (``ServedDrift`` otherwise).
+* Documented constants (DECISIONS #33 (d); a change is a new scorer version): :data:`MAX_TOKENS` = 4096 judge tokens
+  (reasoning included), :data:`ATTEMPTS` = 6, :data:`SUPPORT_PROMPT` (verbatim; its sha is recorded on every judged
+  row as ``detail.prompt_sha``); temperature 0 = no sampling parameters sent. Parallel requests =
+  the endpoint's ``workers`` (rate mechanics).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import random
@@ -30,7 +36,7 @@ from typing import Any
 
 from kvt import paths
 from kvt.evals.base import BenchItem, ResultRow, ScoreRow
-from kvt.scoring.base import SCORERS, score_file_name
+from kvt.scoring.base import SCORERS, register_scorer, score_file_name
 from kvt.scoring.common import Reply, gen_outcome, score_row
 
 NAME = "qmsum_judge"
@@ -93,10 +99,11 @@ def support_prompt(facts: Sequence[str], summary: str) -> str:
     return SUPPORT_PROMPT.format(facts="\n".join(f"{n + 1}. {x}" for n, x in enumerate(facts)), summary=summary)
 
 
+PROMPT_SHA = hashlib.sha256(SUPPORT_PROMPT.encode("utf-8")).hexdigest()[:16]
+
+
 @lru_cache(maxsize=4)
 def _load_keyfacts(path: str) -> tuple[dict[str, list[str]], str]:
-    import hashlib
-
     data = Path(path).read_bytes()
     return json.loads(data)["facts"], hashlib.sha256(data).hexdigest()
 
@@ -163,6 +170,7 @@ def _check_served(pin: dict[str, str] | None, served: Mapping[str, str]) -> dict
 
 
 # ------------------------------------------------------------------------------------------------- scorer
+@register_scorer(NAME)
 def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None, reply: Reply,
           client: Any = None, keyfacts_path: Path | None = None, workers: int | None = None,
           served_pin: Mapping[str, str] | None = None, sleep: Callable[[float], None] = time.sleep
@@ -172,16 +180,19 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
     ``sleep`` = the retry backoff's sleep."""
     facts, kf_sha = keyfacts(keyfacts_path)
     name = score_file_name(NAME)
-    base = {"judge": ENDPOINT, "keyfacts_sha256": kf_sha}
+    base = {"judge": ENDPOINT, "keyfacts_sha256": kf_sha, "prompt_sha": PROMPT_SHA, "max_tokens": MAX_TOKENS}
     judged: list[tuple[ResultRow, str, dict[str, Any]]] = []
     for r in rows:
         item = items[r.id]
         if r.id not in facts:
             raise KeyError(f"{r.id}: no frozen key facts")
-        text = reply.final(r.text or "").strip()
+        kind = gen_outcome(r)
+        cut = reply.text(r)
+        if kind is None and cut is None:
+            kind = "no_answer"
+        text = (cut or "").strip()
         detail = {**base, "words": words(text), "rougeL": rouge_l(item.gold, text) if text else 0.0,
                   "n_facts": len(facts[r.id])}
-        kind = gen_outcome(r)
         if kind is not None or not text:
             yield score_row(r, name, correct=None, score=0.0, harness_lock=None,
                             detail={**detail, "supported": [], "judged": False, "zero_reason": kind or "empty"})
@@ -191,7 +202,7 @@ def score(rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness:
         return
     judge = Judge(client, sleep=sleep)
     pin = dict(served_pin) if served_pin else None
-    n_workers = workers or getattr(getattr(judge.client, "endpoint", None), "workers", 8)
+    n_workers = workers or judge.client.endpoint.workers
     with ThreadPoolExecutor(max_workers=n_workers) as pool:
         futs = {pool.submit(judge.ask, support_prompt(facts[r.id], text), len(facts[r.id])): (r, detail)
                 for r, text, detail in judged}

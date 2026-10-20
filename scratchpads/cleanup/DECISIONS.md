@@ -243,3 +243,16 @@ why. The user can reverse any of them.
     - There is no forced intersection. Paired statistics (gap recovered, map vs native diffs) are computed on the items common to the arms being compared, and the table states that n.
     - Items still pending are shown in the n label (e.g. `n=184/200`).
 39. **Task traces supervise the trace tokens only** (user). `supervise_question = false`, which is what ran: the loss sits on the rows predicting the first `trace_tokens` trace tokens, including the last prompt row that predicts trace[0]. A test pins the off-by-one. The DECISIONS #15 claim that traces supervised the question was wrong.
+
+## User answers to critic #3 (2026-10-19, evening)
+40. **`supervise="both"` is allowed on never-thinking receivers**, where it equals the whole turn, i.e. the answer. Only `think` is refused.
+41. **Traces work like answer sets** (user). The trace GENERATION budget is its own setting. Saved traces are keyed by it, together with the eval protocol and receiver. `TraceData.trace_tokens` is a TRAINING setting: train on the first `trace_tokens` of the saved traces. The only rule is generation budget ≥ trace_tokens (+64 margin when thinking); otherwise `--plan` refuses. So the t1024 maps' traces (budget 4096) are valid.
+42. **Single-value rules that change data or results become config fields** (user). These include the truncation rule, λ scaling, tie-break, warmup rounding, the selection-order namespace/salt, the bench limits (QMSum caps, LongBench2/LongHealth limits, MAX_ARTICLE_CHARS, TASK_TRAIN_CAP) and the scorer settings (workers, timeouts, judge temperature/max_tokens). They are set ONCE in base presets / tables (`configs/evals/benches.toml`, `configs/scorers.toml`) via `extends`, so presets stay short. Only true constants and numerics-only speed knobs stay in code.
+43. **Item order never changes results or keys** (user). The order only decides which items get filled first. `EvalSpec.order` is a non-hashed fill-order field and is NOT in `protocol()` / `result_key`. Rows are keyed by item id. The first-100 screens of different variants may score different items; that is fine.
+44. **Lead calls (technical, no result change):**
+    - `Example.loss_rows` becomes a per-row bool mask (`tuple[bool, ...]` over the continuation), so every supervise / mapped combination is expressible.
+    - The harness lock stays 12 hex (legacy keys reproduce); SCHEMAS is fixed.
+    - `kvt/migrate` is exempt from the model-family rule (it reads legacy formats).
+    - The MLA shifted-position cache marker moves into base.
+    - `tests/rope_audit` is updated for the refused dynamic/longrope types (owner: R2-gqa).
+    - Docs (#31) are the phase-5 docs agent's job. CLAUDE.md is rewritten there; until then AGENT_BRIEF.md says to ignore CLAUDE.md.

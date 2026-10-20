@@ -3,6 +3,7 @@
 hf_id = "baidu/ERNIE-4.5-21B-A3B-PT"
 revision = "87db95487941cb39592ee0abca3b9155a6d19c5c"
 adapter = "gqa"
+adapter_options = {}
 tokenizer_id = "baidu/ERNIE-4.5-21B-A3B-PT"
 tokenizer_revision = "87db95487941cb39592ee0abca3b9155a6d19c5c"
 chat = "ernie4_5"
@@ -13,7 +14,7 @@ weights = "bf16"
 fp8_bwd_dtype = "none"
 rope = { k = "interleaved", v = "none" }
 geometry = { layers = 28, kv_heads = 4, head_dim = 128 }
-context_max = 32768
+context_max = 131072          # pinned config max_position_embeddings (#32)
 hf_cache = "shm"
 gpus = 1
 prefill_chunk = "none"

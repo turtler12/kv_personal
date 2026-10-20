@@ -4,6 +4,11 @@
 # start token (seq_prefix = [], as the fitted map).
 source = "ernie-0.3b"
 receiver = "ernie-21b"
+stage1_context_len = {}
+# #23: a never-thinking receiver supervises 'answer' (= the whole turn, as before)
+map_override = { "stage2.cont.supervise" = "answer" }
+# What runs on the selected evals (DECISIONS #25; map / control arms on the evals their entry's scope allows).
+arms = ["native:source", "map:sup1k", "native:receiver"]
 [layout]
 # One H200 holds source + receiver + map for this pair (old 1017 / 1018 runs: one job per GPU, no device_map).
 fit = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }
@@ -16,10 +21,12 @@ parity_n = 0
 
 [maps.sup1k]
 preset = "kvlingo"
+evals = "selection"
 [maps.smoke]
 preset = "kvlingo-smoke"
+evals = "selection"
 
-[controls]                      # no controls for this pair (DECISIONS #2)
+[controls]                      # no controls for this pair (DECISIONS #26: presets in configs/controls, none run by default)
 
 # DECISIONS #8: the three evals of the 1018 report (QuALITY-off, DevEval, QMSum; every item, reasoning off: no
 # thinking toggle). Growing it is a one-line change (suite = "off12" holds every reasoning-off eval).
@@ -30,7 +37,6 @@ drop = []
 substitute = {}
 n = {}
 n_all = "none"
-arms = ["native:source", "map:sup1k", "native:receiver"]
 
 [plot]
 source = "ERNIE-4.5-0.3B"

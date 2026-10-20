@@ -29,6 +29,31 @@ glm5           GLM-5.3's template with ``reasoning_effort`` = option ``effort`` 
 Encoding always uses ``add_special_tokens=False``; the start tokens come from the head, and every builder checks them
 with :func:`kvt.models.base.exactly_one_start`. Eval prompts are tokenised piecewise exactly as the old
 ``kvt.reason.build_ids`` (:func:`prompt_ids`).
+
+**The assistant turn** (DECISIONS #17; the ONLY place that knows reasoning markers). A turn = the ids the model
+generates after ``assistant_open(thinking)`` (what answer rows, eval rows and traces store). :meth:`ChatFormat.split_turn`
+cuts it on token ids into :class:`TurnSpans`:
+
+* thinking off, or a format without a reasoning block: ``think`` empty, ``answer`` = the whole turn, ``closed`` True;
+* thinking on: ``think`` = the reasoning block up to and including the FIRST close marker (it starts at 0: Qwen3's
+  model opens the block with its own ``<think>`` token, GLM's tail already opened it), ``answer`` = everything after
+  it (the stop token included when the turn finished); a block that never closes (cut at the budget) gives
+  ``think`` = the whole turn, ``answer`` empty and ``closed`` False.
+
+The markers must be single special tokens of the real tokenizer: :meth:`ChatFormat.bind` asserts that and stores
+their ids (:meth:`ChatFormat.think_marker_ids`); ``split_turn`` needs a bound format. :meth:`ChatFormat.strip_think`
+is the same rule on decoded text (``strip_think(decode(turn)) == decode(turn[answer])``), and
+:meth:`ChatFormat.join_turn` rebuilds a turn from a separate reasoning / content pair (OpenRouter replies) with the
+family's own markers and whitespace:
+
+=============  =========================================================================================================
+qwen3          ``<think>\n`` + reasoning.strip() + ``\n</think>\n\n`` + content.strip() (old ``gold_traces`` /
+               ``selfstudy_teacher`` layout, == the template's rendering of a stripped reasoning turn)
+glm4_flash,    reasoning + ``</think>`` + content, verbatim (the tail opened the block; old ``or_native.reply_text``)
+glm5
+mistral3,      no reasoning block: content only (thinking on is refused)
+ernie4_5
+=============  =========================================================================================================
 """
 
 from __future__ import annotations
@@ -38,6 +63,27 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from kvt.models.base import exactly_one_start
+
+__all__ = ["FORMATS", "ChatFormat", "ThinkIds", "TurnSpans", "chat_format", "encode", "for_spec", "prompt_ids",
+           "raw_ids", "seq_prefix_ids", "start_ids", "stop_ids", "tail_ids", "token_ids", "user_ids"]
+
+
+@dataclass(frozen=True)
+class TurnSpans:
+    """Spans of one assistant turn (ids after the assistant-open tail): ``think`` = the reasoning block (close marker
+    included), ``answer`` = the tokens after it, ``closed`` = the block was closed (False: ``answer`` is empty)."""
+
+    think: slice
+    answer: slice
+    closed: bool
+
+
+@dataclass(frozen=True)
+class ThinkIds:
+    """The reasoning markers of a format as single token ids of the bound tokenizer."""
+
+    open: int
+    close: int
 
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
@@ -64,8 +110,99 @@ class ChatFormat:
     think_close: str | None
     stop: tuple[str, ...]             # tokens that end an assistant turn (the tokenizer's eos among them)
     merge_trailing_space: bool
+    reasoning_open: str | None        # join_turn: text before the reasoning ("" = the tail opened the block)
+    reasoning_close: str | None       # join_turn: text between reasoning and content (the close marker + whitespace)
+    reasoning_strip: bool             # join_turn strips the reasoning and the content
     options: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     chosen: Mapping[str, str] = field(default_factory=dict)
+    think_ids: ThinkIds | None = None  # set by bind(): the markers' ids in the bound tokenizer
+
+    @property
+    def has_reasoning(self) -> bool:
+        """The family has a reasoning block (markers) and a thinking toggle in this markup."""
+        return self.think_open is not None and self.supports_thinking
+
+    def _need_reasoning(self, what: str) -> None:
+        if not self.has_reasoning:
+            raise ValueError(f"chat {self.name}: {what} with thinking on, but the format has no reasoning block")
+
+    def bind(self, tok: PreTrainedTokenizerBase) -> ChatFormat:
+        """This format with its marker ids resolved in ``tok`` (asserted single special tokens)."""
+        ids = self.think_marker_ids(tok)
+        return replace(self, think_ids=None if ids is None else ThinkIds(open=ids[0][0], close=ids[1][0]))
+
+    def think_marker_ids(self, tok: PreTrainedTokenizerBase) -> tuple[tuple[int, ...], tuple[int, ...]] | None:
+        """((open id,), (close id,)) of the reasoning markers in ``tok``, or None for a format without them. Each
+        marker must be ONE added / special token that plain text never splits: ``encode(marker) == [id]`` and the id is
+        in the tokenizer's added-token table; anything else raises."""
+        if self.think_open is None or self.think_close is None:
+            return None
+        added = set(getattr(tok, "added_tokens_decoder", {}) or {})
+        out = []
+        for marker in (self.think_open, self.think_close):
+            got = encode(tok, marker)
+            (single,) = token_ids(tok, (marker,), f"chat {self.name} reasoning marker")
+            if got != [single] or single not in added:
+                raise ValueError(f"chat {self.name}: reasoning marker {marker!r} is not a single special token of the "
+                                 f"tokenizer (encodes to {got}, added: {single in added})")
+            out.append((single,))
+        if out[0] == out[1]:
+            raise ValueError(f"chat {self.name}: open and close markers share id {out[0][0]}")
+        return out[0], out[1]
+
+    def split_turn(self, turn_ids: Sequence[int], *, thinking: bool) -> TurnSpans:
+        """The think / answer spans of ``turn_ids`` (module doc). Thinking on needs a bound format (:meth:`bind`)."""
+        n = len(turn_ids)
+        if not thinking:
+            return TurnSpans(think=slice(0, 0), answer=slice(0, n), closed=True)
+        self._need_reasoning("split_turn")
+        if self.think_ids is None:
+            raise ValueError(f"chat {self.name}: split_turn needs a bound format (ChatFormat.bind(tok))")
+        close = self.think_ids.close
+        for i, t in enumerate(turn_ids):
+            if int(t) == close:
+                return TurnSpans(think=slice(0, i + 1), answer=slice(i + 1, n), closed=True)
+        return TurnSpans(think=slice(0, n), answer=slice(n, n), closed=False)
+
+    def think_stats(self, turn_ids: Sequence[int]) -> tuple[bool, int]:
+        """(``think_closed``, ``think_tokens``) of a generated turn, the eval-row fields: closed = a close marker was
+        generated; think tokens = the ids before the first close marker (every id when none was generated). The same
+        values for thinking-on and -off turns (an off turn normally has no marker: (False, len)), and (False, 0) for a
+        format without reasoning markers: the old ``reason.generate`` values, reproduced on migrated rows."""
+        if self.think_open is None:
+            return False, 0
+        spans = self.split_turn(turn_ids, thinking=True)
+        return spans.closed, spans.think.stop - (1 if spans.closed else 0)
+
+    def strip_think(self, text: str, *, thinking: bool) -> str:
+        """The answer part of a decoded turn: the text after the FIRST close marker (thinking on; "" when the block
+        never closed), the whole text when thinking is off. Stop-token strings are kept (:meth:`strip_stops`)."""
+        if not thinking:
+            return text
+        self._need_reasoning("strip_think")
+        assert self.think_close is not None
+        i = text.find(self.think_close)
+        return "" if i < 0 else text[i + len(self.think_close):]
+
+    def join_turn(self, reasoning: str, content: str, *, thinking: bool, closed: bool = True) -> str:
+        """The turn text a local generation would have produced after ``assistant_open(thinking)``, from a separate
+        reasoning / content pair (module doc table). ``closed=False``: the reasoning was cut by the budget before the
+        block closed (``content`` must be empty), so the text has no close marker. Thinking off: ``reasoning`` must be
+        empty and the turn is the content."""
+        if not thinking:
+            if reasoning:
+                raise ValueError(f"chat {self.name}: reasoning text for a thinking-off turn")
+            if not closed:
+                raise ValueError(f"chat {self.name}: a thinking-off turn has no block to leave open")
+            return content.strip() if self.reasoning_strip else content
+        self._need_reasoning("join_turn")
+        assert self.reasoning_open is not None and self.reasoning_close is not None
+        r, c = (reasoning.strip(), content.strip()) if self.reasoning_strip else (reasoning, content)
+        if not closed:
+            if content:
+                raise ValueError(f"chat {self.name}: an unclosed reasoning block cannot have content")
+            return self.reasoning_open + r
+        return self.reasoning_open + r + self.reasoning_close + c
 
     def assistant_open(self, thinking: bool) -> str:
         """The text after the user content: ``tail`` + the thinking-on / -off opening (a format without a toggle:
@@ -92,30 +229,34 @@ FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
     ChatFormat(
         name="qwen3", start=(), head="<|im_start|>user\n", tail="<|im_end|>\n<|im_start|>assistant\n",
         think_on="", think_off="<think>\n\n</think>\n\n", supports_thinking=True, think_open="<think>",
-        think_close="</think>", stop=("<|im_end|>", "<|endoftext|>"), merge_trailing_space=False),
+        think_close="</think>", stop=("<|im_end|>", "<|endoftext|>"), merge_trailing_space=False,
+        reasoning_open="<think>\n", reasoning_close="\n</think>\n\n", reasoning_strip=True),
     ChatFormat(
         name="mistral3", start=("<s>",),
         head='<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]',
         tail="[/INST]", think_on="", think_off="", supports_thinking=False, think_open=None, think_close=None,
-        stop=("</s>",), merge_trailing_space=True),
+        stop=("</s>",), merge_trailing_space=True, reasoning_open=None, reasoning_close=None, reasoning_strip=False),
     ChatFormat(
         name="ernie4_5", start=("<|begin_of_sentence|>",), head="<|begin_of_sentence|>User: ", tail="\nAssistant: ",
         think_on="", think_off="", supports_thinking=False, think_open=None, think_close=None,
-        stop=("<|end_of_sentence|>", "</s>"), merge_trailing_space=True),
+        stop=("<|end_of_sentence|>", "</s>"), merge_trailing_space=True, reasoning_open=None, reasoning_close=None,
+        reasoning_strip=False),
     ChatFormat(
         name="glm4_flash", start=_GLM_START, head="[gMASK]<sop><|user|>", tail="<|assistant|>", think_on="<think>",
         think_off="</think>", supports_thinking=True, think_open="<think>", think_close="</think>", stop=_GLM_STOP,
-        merge_trailing_space=True),
+        merge_trailing_space=True, reasoning_open="", reasoning_close="</think>", reasoning_strip=False),
     ChatFormat(
         name="glm5", start=_GLM_START, head="[gMASK]<sop><|system|>Reasoning Effort: {effort}<|user|>",
         tail="<|assistant|>", think_on="<think>", think_off="<think></think>", supports_thinking=True,
         think_open="<think>", think_close="</think>", stop=_GLM_STOP, merge_trailing_space=True,
+        reasoning_open="", reasoning_close="</think>", reasoning_strip=False,
         options={"effort": {"max": "Max", "high": "High", "low": "Low"}}),
 )}
 
 
-def chat_format(name: str, options: Mapping[str, str]) -> ChatFormat:
-    """The resolved format ``name`` with ``options`` (every declared option required, nothing else allowed)."""
+def chat_format(name: str, options: Mapping[str, str], tok: PreTrainedTokenizerBase | None = None) -> ChatFormat:
+    """The resolved format ``name`` with ``options`` (every declared option required, nothing else allowed); bound to
+    ``tok`` when given (:meth:`ChatFormat.bind`)."""
     if name not in FORMATS:
         raise KeyError(f"unknown chat format {name!r} (known: {sorted(FORMATS)})")
     fmt = FORMATS[name]
@@ -127,12 +268,14 @@ def chat_format(name: str, options: Mapping[str, str]) -> ChatFormat:
         if value not in allowed:
             raise ValueError(f"chat format {name!r}: {key} must be one of {sorted(allowed)}, got {value!r}")
         head = head.replace("{" + key + "}", allowed[value])
-    return replace(fmt, head=head, chosen=dict(options))
+    out = replace(fmt, head=head, chosen=dict(options))
+    return out if tok is None else out.bind(tok)
 
 
-def for_spec(spec: ModelSpec) -> ChatFormat:
-    """The chat format of a model (``spec.chat`` + ``spec.chat_options``)."""
-    return chat_format(spec.chat, spec.chat_options)
+def for_spec(spec: ModelSpec, tok: PreTrainedTokenizerBase | None = None) -> ChatFormat:
+    """The chat format of a model (``spec.chat`` + ``spec.chat_options``), bound to ``tok`` when given (the model's
+    pinned tokenizer: needed by :meth:`ChatFormat.split_turn`)."""
+    return chat_format(spec.chat, spec.chat_options, tok)
 
 
 # ------------------------------------------------------------------------------------------------- ids

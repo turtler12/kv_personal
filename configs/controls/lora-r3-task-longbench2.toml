@@ -1,0 +1,8 @@
+# A+LoRA rank 3 on longbench2_28k (the kvlingo-task-longbench2 data / optim / stop; 1013 plot cfg "lora_r3").
+extends = "_lora-kl"
+task = "longbench2_28k"
+rank = 3
+alpha = 3.0
+data = { kind = "traces", task = "longbench2_28k", traces_eval = "longbench2_traces", n_train = 15, n_heldout = 4, context_len = 32768, trace_tokens = 1024, drop_looped = true, drop_empty = true, keep_out_of_budget = true, strip_stop = false }
+[cont]
+length = 1024                   # == trace_tokens

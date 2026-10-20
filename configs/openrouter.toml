@@ -10,7 +10,13 @@
 # other endpoint was "not throttled" in the old code; here that is written as rpm = 600 (one start per 0.1 s, never
 # binding at these worker counts), because rpm must be a number.
 # workers: old or_native --workers 24 (GLM natives / policy answers); old qmsum_score --workers 8 (judge).
-# reasoning: old or_native REASONING = {"effort": "high"} for both GLM models (the 1018 user decision: effort High).
+# effort: old or_native REASONING = {"effort": "high"} for both GLM models (the 1018 user decision: effort High; Flash
+# ignores it). reasoning = the OTHER provider reasoning parameters, sent as typed when thinking (effort is its own field).
+# Thinking (DECISIONS #23): thinking_modes = what the provider honours (both GLMs think always: "on" only);
+# reasoning_returned = whether the reasoning text comes back ("full": the reasoning field; "none": excluded).
+# reask (old tools/or_native.py): an empty answer after finish=stop is asked again and accepted from the 3rd attempt
+# (or_native.py:158); an answer-set turn cut at its budget that re-tokenises short of the cap is asked again with 64 more
+# tokens, at most 3 times (the old hand re-ask at cap + 64, now automatic; kvt/gen/answers.py).
 
 # GLM-5.3 on Z.AI's own FP8 endpoint: the GLM pin going forward (PLAN user decision). New-account limited -> 18 rpm.
 ["glm5.3-zai-fp8"]
@@ -18,7 +24,11 @@ model = "glm5.3"
 slug = "z-ai/glm-5.3"
 provider = "z-ai"
 quantization = "fp8"
-reasoning = { effort = "high" }
+reasoning = {}
+effort = "high"
+thinking_modes = ["on"]
+reasoning_returned = "full"
+reask = { empty_accept_from = 3, cut_extra = 64, cut_rounds = 3 }
 rpm = 18
 workers = 24
 
@@ -29,7 +39,11 @@ model = "glm4.7-flash"
 slug = "z-ai/glm-4.7-flash"
 provider = "venice"
 quantization = "fp8"
-reasoning = { effort = "high" }
+reasoning = {}
+effort = "high"
+thinking_modes = ["on"]
+reasoning_returned = "full"
+reask = { empty_accept_from = 3, cut_extra = 64, cut_rounds = 3 }
 rpm = 600
 workers = 24
 
@@ -42,13 +56,18 @@ model = "glm5.3"
 slug = "z-ai/glm-5.3"
 provider = "sail-research"
 quantization = "fp8"
-reasoning = { effort = "high" }
+reasoning = {}
+effort = "high"
+thinking_modes = ["on"]
+reasoning_returned = "full"
+reask = { empty_accept_from = 3, cut_extra = 64, cut_rounds = 3 }
 rpm = 600
 workers = 24
 legacy = true
 
 # QMSum key-fact judge (old tools/qmsum_score.py JUDGE_MODEL = "google/gemini-2.5-flash", REASONING =
-# {"max_tokens": 1024, "exclude": true}; temperature 0 and max_tokens 4096 are scorer constants). The old judge never
+# {"max_tokens": 1024, "exclude": true}: it reasons, the reasoning is not returned; temperature 0 and max_tokens 4096 are
+# scorer constants; its 6-attempt retry rule is the scorer's, so no re-ask of empty replies here). The old judge never
 # pinned a provider (critic #21): provider / quantization below are the NEW pin and must be confirmed with an
 # /endpoints probe before the first judged row. model = "none": a scorer-only endpoint (no ModelSpec; kvt.scoring.base
 # SCORERS["qmsum_judge"].endpoint names it). Not limited -> unthrottled.
@@ -58,5 +77,9 @@ slug = "google/gemini-2.5-flash"
 provider = "google-vertex"
 quantization = "unknown"
 reasoning = { max_tokens = 1024, exclude = true }
+effort = "none"
+thinking_modes = ["on"]
+reasoning_returned = "none"
+reask = { empty_accept_from = 1, cut_extra = 0, cut_rounds = 0 }
 rpm = 600
 workers = 8

@@ -1,0 +1,8 @@
+# A+FT gold: the bench reference answers as targets, CE only, lr 1e-5 (DevEval repo-CV).
+extends = "_ft"
+target = "gold"
+target_eval = "none"
+finished_only = false
+kd = false
+kd_weight = 0.0
+lr = 1e-05

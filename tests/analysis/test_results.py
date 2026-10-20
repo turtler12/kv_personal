@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from kvt.analysis.results import ItemList, item_list_of, merge_retry, pairing, read_result, values
 from kvt.config.load import load_evals, load_models
 from kvt.evals.base import BenchItem, ScoreRow
@@ -70,7 +72,11 @@ def test_pairing_rules() -> None:
     items = item_list_of([BenchItem(id=i, doc=f"doc:{d}", context="c", question="q", options=("x", "y"), gold="x")
                           for i, d in (("z9", 1), ("a1", 2), ("m5", 1))])
     assert isinstance(items, ItemList)
-    ids, cl = pairing(EVALS.evals["quality_think"], items, 3)
+    ids, cl = pairing(EVALS.evals["quality_think"], items, {"m5", "a1", "z9"})
     assert ids == ("z9", "a1", "m5") and cl == {"z9": "doc:1", "a1": "doc:2", "m5": "doc:1"}
-    ids, cl = pairing(EVALS.evals["hellaswag"], items, 2)       # short QA: sorted ids, each its own cluster
+    ids, cl = pairing(EVALS.evals["quality_think"], items, {"m5", "z9"})      # a subset keeps the canonical order
+    assert ids == ("z9", "m5")
+    ids, cl = pairing(EVALS.evals["hellaswag"], items, {"z9", "a1"})  # short QA: sorted ids, each its own cluster
     assert ids == ("a1", "z9") and cl == {"a1": "a1", "z9": "z9"}
+    with pytest.raises(KeyError):
+        pairing(EVALS.evals["hellaswag"], items, {"nope"})

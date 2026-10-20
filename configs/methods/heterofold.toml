@@ -1,11 +1,11 @@
-# HeteroFold generic recipe: Recolor base + rank-16 output-side attention calibration on 1,024-token corpus docs.
-# Stage-2 hyperparameters = the most recent generic HeteroFold run, legacy rc-aba17df13c7f =
+# HeteroFold generic recipe: Recolor base + rank-16 output-side attention calibration on the KVLingo self-study
+# examples. Stage-2 hyperparameters = the most recent generic HeteroFold run, legacy rc-aba17df13c7f =
 # ~/kvt_ref/sweeps/1013_generic_heterofold.json ("1013 rc" below). Its stage-1 / stage-2 corpus was FineWeb (n200+32
-# L32768 s16 scan160000 + the rows250k-2250k long-doc pool), which is DROPPED (PLAN: generic-mix-v1 is canonical). Both
-# stages therefore read generic-mix-v1 here: stage 1 = the canonical KVLingo stage-1 docs (1017 rc =
-# scratchpads/cleanup/legacy_rc/1017_receiver_sup1k.json; same shape as the 1013 rc: 200 + 32 x 32768 at stride 16),
-# stage 2 = 1024-token generic-mix-v1 docs (1013 rc shape: 100 held-out + 1280 train, first in key order, stage-1
-# docs allowed). Not a reproduction of rc-aba17df13c7f (corpus swapped); no legacy map uses this preset.
+# L32768 s16 scan160000 + the rows250k-2250k long-doc pool), which is DROPPED (PLAN: generic-mix-v1 is canonical;
+# DECISIONS #29: the FineWeb-based bars are removed). Stage 1 = the canonical KVLingo stage-1 docs (1017 rc =
+# scratchpads/cleanup/legacy_rc/1017_receiver_sup1k.json; same shape as the 1013 rc: 200 + 32 x 32768 at stride 16);
+# stage 2 = the KVLingo self-study examples and answers (DECISIONS #37), queried at every receiver-native position.
+# A new recipe, not a reproduction of rc-aba17df13c7f; no legacy map uses this preset.
 # Value sources: "rc" = the 1013 rc ("1017 rc" where said) (field path in its JSON); "rc-default" = a field absent
 # from that JSON, i.e. at its old kvt/runconfig.py dataclass default (hashed only when set, _HASH_IF_SET); "old-code" =
 # a knob that was hard-coded or a DistillConfig default in the old code (file:line in ~/kvt_ref/kvt); "new" = a field
@@ -24,36 +24,48 @@ n_train = 200                   # 1017 rc base.n_train
 n_select = 32                   # 1017 rc base.n_select
 context_len = 32768             # 1017 rc base.context_len (Qwen; GLM / Mistral pairs override, see configs/pairs)
 stride = 16                     # 1017 rc base.stride
+select_stride = 1               # old-code held-out NRMSE pass at stride 1 (learn.py:278)
 scan_limit = 160000             # 1017 rc base.scan_limit
 token_cap = 0                   # 1017 rc-default base.token_cap 0 (pool docs are truncated, not capped)
 [stage2]
 kind = "attn_calib"             # rc learned_kind = "CalibStage"
+queries = "native"              # DECISIONS #37 (flagged): every position the receiver processes after the mapped prefix
 rank = 16                       # rc learned.rank
 epochs = 1                      # rc learned.epochs
 item_views = 0                  # rc-default item_views 0 (corpus data)
-tail_window = 64                # rc learned.tail_window
+tail_window = "none"            # self-study queries the receiver-native positions; rc tail_window 64 (corpus) unused
 lr = 0.0003                     # rc learned.lr
 weight_decay = 0.0001           # rc learned.weight_decay
 grad_clip = 1.0                 # rc learned.grad_clip
 init_std = 0.02                 # rc learned.init_std
-warmup_frac = 0.05              # rc learned.warmup_frac
+warmup_steps = 64               # old-code max(1, int(warmup_frac 0.05 * n_train 1280 * epochs 1)) (attn_calib.py:897)
 key_kl_weight = 1.0             # rc learned.key_kl_weight
 key_out_weight = 1.0            # rc learned.key_out_weight
 value_eps = 1e-06               # rc learned.value_eps
-es_continuation = 128           # rc-default es_continuation 128 (end-to-end held-out KL tokens)
+snapshot_every = 40             # rc learned.es_eval_every (per-layer steps between whole-map snapshots)
+select_metric = "e2e_kl"        # old-code: early_stop selects on the end-to-end held-out KL (attn_calib.py:883-886)
 [stage2.data]
-kind = "corpus"                 # rc learned.data default "corpus"
-source = "pool"                 # swapped: the old run used FineWeb 1024-token docs (see header)
-name = "generic-mix-v1"
-families = {}                   # new: no family quotas
-n_train = 1280                  # rc learned.n_train
-n_heldout = 100                 # rc learned.n_heldout
-context_len = 1024              # rc learned.context_len
-doc_overlap = "allow"           # rc learned.doc_overlap
-prefix_mix = []                 # new: one mapped-prefix length (the old calibration had no prefix mix)
-pair_shuffle = "none"           # new: matched pairs (the 1015 null-map control is "cross_doc")
+# DECISIONS #37: the same self-study examples as the KVLingo generic recipe (configs/methods/kvlingo.toml [stage2.data],
+# so HeteroFold vs KVLingo differ only in the stage-2 objective; this also resolves hidden_constants B4: the old
+# 1280 + 100 x 1024-token corpus docs cannot come from the 240-row pool).
+kind = "selfstudy"
+prompts = "generic-selfstudy-v1"
+mapped = "context+instruction"  # the source maps context + instruction (legacy)
+n_train = 1280                  # as kvlingo (= the 1013 rc learned.n_train)
+n_heldout = 100                 # as kvlingo (= the 1013 rc learned.n_heldout)
+prompt_cap = 8192               # as kvlingo; over-cap rows are skipped (#35)
+context_len = 9216              # as kvlingo: prompt_cap + cont.length
+answers_cap = 1024              # as kvlingo: the canonical sup1k answer set
+answers_sampling = { think = { temperature = 0.6, top_p = 0.95, top_k = 20 }, nothink = { temperature = 0.7, top_p = 0.8, top_k = 20 } }
+[stage2.cont]
+source = "stored"               # the receiver's stored answer set (as kvlingo)
+mode = "natural"                # as kvlingo
+length = 1024                   # as kvlingo; the e2e held-out KL span (old corpus es_continuation 128 does not apply)
+supervise = "both"              # new (DECISIONS #15): the whole turn = the legacy mask of every old recipe
+window = "turn_prefix"          # new: the first `length` tokens of the turn (legacy)
+supervise_question = false      # new: legacy everywhere (#39: traces supervise the trace rows only)
+on_unclosed = "drop"            # new: read only under supervise = "answer" (DECISIONS #27 rule)
 [stage2.stop]
-rule = "early_stop"             # rc learned.stopping
-eval_every = 40                 # rc learned.es_eval_every (per-layer steps between whole-map snapshots)
+kind = "early_stop"             # rc learned.stopping
 patience = 4                    # rc learned.es_patience
 min_delta = 0.0                 # rc-default es_min_delta 0.0

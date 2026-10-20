@@ -9,3 +9,22 @@ screen_n = 100
 context_cap = 32768
 map_dtype = "bf16"
 filter_tokenizer = "qwen3-1.7b"
+# The prompt templates every eval starts from (DECISIONS #16; field meanings: kvt.config.schema.PromptTemplate). Each
+# eval entry overrides its bench's fields in [<id>.prompt]. chat_joiner = old reason.build_ids' "\n\n" between the
+# stripped context and the stripped question; short_fallback = old evaluate_benchmark._encode's "Question: " for a raw
+# prompt of < 2 tokens; answer_pattern "none" = free text (the scorer reads it). Ported from the phase-2
+# configs/evals/prompts/templates.toml [defaults] (R2-evals owns the template texts).
+[defaults.prompt]
+context = ""
+question = ""
+answer_cue = "\nAnswer:"
+option_line = "\n{letter}. {option}"
+letters = "ABCDEFGHIJ"
+continuation = " {option}"
+chat_instruction = "\n\nThink it through, then answer with the letter of the correct option, in the form \"Answer: X\"."
+strip_before_instruction = true
+qonly_context = "(document omitted)\n\n"
+chat_joiner = "\n\n"
+short_fallback = "Question: "
+answer_pattern = "none"
+boxed_fallback = false

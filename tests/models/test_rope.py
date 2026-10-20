@@ -11,7 +11,7 @@ import torch
 from safetensors.torch import load_file
 
 from kvt.models.base import RopeSpec
-from kvt.models.rope import RotaryCodec, inv_freq, rope_spec
+from kvt.models.rope import RopeConfigError, RotaryCodec, describe, inv_freq, inv_freq_sha, rope_spec
 
 GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "P1-models"
 
@@ -23,8 +23,31 @@ def _golden(group: str) -> tuple[dict[str, torch.Tensor], dict[str, dict]]:
 
 
 def _spec(m: dict) -> RopeSpec:
-    return RopeSpec(convention=m["convention"], rotary_dim=m["rotary_dim"], theta=m["theta"], scaling=m["scaling"],
-                    attention_scaling=m["attention_scaling"])
+    """The golden slot's RopeSpec: default RoPE as a synthetic spec; yarn (Mistral) through ``rope_spec`` on a tiny
+    Ministral3 config holding the golden rope parameters (frequencies from the model's own rotary class)."""
+    if m["scaling"] is None:
+        return RopeSpec(convention=m["convention"], rotary_dim=m["rotary_dim"], theta=m["theta"], scaling=None)
+    from transformers import Ministral3Config
+
+    params = dict(m["scaling"])
+    max_pos = int(params.pop("max_position_embeddings", 262144))   # the real Mistral window (yarn uses factor)
+    cfg = Ministral3Config(hidden_size=m["head_dim"], num_attention_heads=1, num_key_value_heads=1,
+                           head_dim=m["head_dim"], max_position_embeddings=max_pos,
+                           rope_parameters={**params, "rope_theta": m["theta"]})
+    spec = rope_spec(m["convention"], cfg, rotary_dim=m["rotary_dim"])
+    assert spec.attention_scaling == pytest.approx(m["attention_scaling"], abs=1e-12)
+    return spec
+
+
+def _yarn_spec(conv: str, rotary_dim: int) -> RopeSpec:
+    from transformers import Ministral3Config
+
+    cfg = Ministral3Config(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=rotary_dim,
+                           max_position_embeddings=262144, rope_parameters={
+                               "rope_type": "yarn", "rope_theta": 1e6, "factor": 64.0,
+                               "original_max_position_embeddings": 4096, "beta_fast": 4.0, "beta_slow": 1.0,
+                               "mscale": 1.0, "mscale_all_dim": 0.0, "llama_4_scaling_beta": 0.0})
+    return rope_spec(conv, cfg)
 
 
 CASES = [(g, k) for g in ("tf4", "tf5") for k in sorted(json.loads((GOLDEN / f"rope_{g}.json").read_text()))
@@ -48,14 +71,15 @@ def test_matches_old_adapter_bitwise(group: str, slot: str) -> None:
 
 
 @pytest.mark.parametrize("conv", ["half", "interleaved"])
-@pytest.mark.parametrize(("rotary_dim", "scaling", "s"), [
-    (16, None, 1.0),
-    (8, None, 1.0),   # partial: the last 8 dims pass through
-    (16, {"rope_type": "yarn", "factor": 64.0, "original_max_position_embeddings": 4096, "beta_fast": 4.0,
-          "beta_slow": 1.0, "mscale": 1.0, "mscale_all_dim": 0.0}, 1.4158883083359672),
+@pytest.mark.parametrize(("rotary_dim", "yarn", "s"), [
+    (16, False, 1.0),
+    (8, False, 1.0),   # partial: the last 8 dims pass through
+    (16, True, 1.4158883083359672),
 ])
-def test_round_trip(conv: str, rotary_dim: int, scaling: dict | None, s: float) -> None:
-    spec = RopeSpec(convention=conv, rotary_dim=rotary_dim, theta=1e6, scaling=scaling, attention_scaling=s)
+def test_round_trip(conv: str, rotary_dim: int, yarn: bool, s: float) -> None:
+    spec = _yarn_spec(conv, rotary_dim) if yarn else RopeSpec(convention=conv, rotary_dim=rotary_dim, theta=1e6,
+                                                               scaling=None)
+    assert spec.attention_scaling == pytest.approx(s, abs=1e-12)
     codec = RotaryCodec(spec, 16)
     x = torch.randn(2, 3, 5, 16, dtype=torch.float64).float()
     pos = torch.tensor([[0, 1, 2, 3, 4], [40000, 40001, 40002, 40003, 40004]])
@@ -81,11 +105,17 @@ def test_slot_layout_equals_head_layout() -> None:
     torch.testing.assert_close(codec.apply_slot(codec.strip_slot(x, pos), pos), x, rtol=1e-5, atol=1e-5)
 
 
-def test_inconsistent_attention_scaling_refused() -> None:
+def test_inconsistent_specs_refused() -> None:
+    """A non-default spec without the module's frequencies, a default spec with a scaling factor, a rotary width
+    that is not 2 * len(inv_freq), and rotary_dim > head_dim are refused (never recomputed from theta)."""
     yarn = {"rope_type": "yarn", "factor": 64.0, "original_max_position_embeddings": 4096, "beta_fast": 4.0,
             "beta_slow": 1.0, "mscale": 1.0, "mscale_all_dim": 0.0}
-    with pytest.raises(ValueError, match="attention_scaling"):
+    with pytest.raises(ValueError, match="inv_freq"):
         RotaryCodec(RopeSpec("half", 16, 1e6, yarn, attention_scaling=1.0), 16)
+    with pytest.raises(ValueError, match="attention_scaling"):
+        RotaryCodec(RopeSpec("half", 16, 1e6, None, attention_scaling=1.4), 16)
+    with pytest.raises(ValueError, match="2 \\* len"):
+        RotaryCodec(RopeSpec("half", 16, 1e6, None, inv_freq=(1.0,) * 4), 16)
     with pytest.raises(ValueError):
         RotaryCodec(RopeSpec("half", 32, 1e6, None), 16)
 
@@ -218,3 +248,87 @@ def test_rope_spec_from_real_configs() -> None:
         checked += 1
     if not checked:
         pytest.skip("pinned config.json files not in the local HF cache")
+
+
+# ------------------------------------------------------------------------------------------------- R1 / R2 / R4
+def _qwen3(rope_parameters: dict, **kw: object):
+    from transformers import Qwen3Config
+
+    return Qwen3Config(hidden_size=64, num_attention_heads=4, num_key_value_heads=2, head_dim=16,
+                       max_position_embeddings=32, rope_parameters=rope_parameters, **kw)
+
+
+STATIC = {
+    "linear": {"rope_type": "linear", "rope_theta": 1e4, "factor": 2.0},
+    "llama3": {"rope_type": "llama3", "rope_theta": 1e4, "factor": 8.0, "low_freq_factor": 1.0,
+               "high_freq_factor": 4.0, "original_max_position_embeddings": 8},
+    "yarn": {"rope_type": "yarn", "rope_theta": 1e4, "factor": 4.0, "original_max_position_embeddings": 8},
+    "proportional": {"rope_type": "proportional", "rope_theta": 1e4},
+    "proportional-partial": {"rope_type": "proportional", "rope_theta": 1e4, "partial_rotary_factor": 0.5},
+}
+
+
+@pytest.mark.parametrize("name", sorted(STATIC))
+def test_static_rope_types_take_the_module_frequencies(name: str) -> None:
+    """R1 allowlist + R2: every static type is accepted, and the spec carries the rotary module's own inv_freq and
+    attention_scaling (rotary_dim = 2 * len(inv_freq)); the codec then reproduces HF's key rotation, including
+    proportional + partial_rotary_factor, whose zero-frequency tail pairs pass through."""
+    from transformers.models.qwen3.modeling_qwen3 import Qwen3RotaryEmbedding, apply_rotary_pos_emb
+
+    cfg = _qwen3(dict(STATIC[name]))
+    rot = Qwen3RotaryEmbedding(cfg)
+    spec = rope_spec("half", cfg)
+    assert spec.rotary_dim == 2 * rot.inv_freq.numel() and spec.attention_scaling == rot.attention_scaling
+    codec = RotaryCodec(spec, 16)
+    assert torch.equal(codec.inv_freq, rot.inv_freq)
+    pos, cos, sin = _cos_sin(rot, 7, torch.float32)
+    k = torch.randn(2, 2, 7, 16)
+    _, k_rot = apply_rotary_pos_emb(k, k, cos, sin)
+    assert torch.equal(codec.apply(k, pos), k_rot)
+    torch.testing.assert_close(codec.strip(k_rot, pos), k, rtol=1e-5, atol=1e-5)
+    with pytest.raises(RopeConfigError, match="rotary_dim"):   # an adapter expecting another width is refused
+        rope_spec("half", cfg, rotary_dim=spec.rotary_dim - 2)
+
+
+def test_length_dependent_rope_types_refused() -> None:
+    """R1: dynamic NTK and longrope change their frequencies with the sequence length: refused with the reason."""
+    from transformers import LlamaConfig, Phi3Config
+
+    dyn = LlamaConfig(hidden_size=64, num_attention_heads=4, max_position_embeddings=32,
+                      rope_parameters={"rope_type": "dynamic", "rope_theta": 1e4, "factor": 2.0})
+    with pytest.raises(RopeConfigError, match="'dynamic' is not static"):
+        rope_spec("half", dyn)
+    long = Phi3Config(hidden_size=64, num_attention_heads=4, max_position_embeddings=32,
+                      original_max_position_embeddings=16,
+                      rope_parameters={"rope_type": "longrope", "rope_theta": 1e4, "short_factor": [1.0] * 8,
+                                       "long_factor": [2.0] * 8, "original_max_position_embeddings": 16})
+    with pytest.raises(RopeConfigError, match="'longrope' is not static"):
+        rope_spec("half", long)
+
+
+def test_unrepresentable_rope_configs_refused() -> None:
+    """R4: per-layer-type rope parameters, mrope, per-layer NoPE and unknown keys are refused explicitly."""
+    from transformers import Gemma3TextConfig, Qwen2VLTextConfig, SmolLM3Config
+
+    cases = {
+        "per-layer-type": Gemma3TextConfig(hidden_size=64, num_attention_heads=4, head_dim=16),
+        "mrope": Qwen2VLTextConfig(hidden_size=64, num_attention_heads=4,
+                                   rope_parameters={"rope_type": "default", "rope_theta": 1e4,
+                                                    "mrope_section": [2, 3, 3]}),
+        "no_rope_layers": SmolLM3Config(hidden_size=64, num_attention_heads=4),
+        "unknown rope_parameters": _qwen3({"rope_type": "default", "rope_theta": 1e4, "weird": 1}),
+    }
+    for what, cfg in cases.items():
+        with pytest.raises(RopeConfigError, match=what.split()[0]):
+            rope_spec("half", cfg)
+
+
+def test_rope_interleave_and_provenance() -> None:
+    """R5: ``rope_interleave`` is carried by the spec (the adapter passes it); describe() hashes the frequencies."""
+    cfg = _qwen3({"rope_type": "default", "rope_theta": 1e6})
+    a, b = rope_spec("half", cfg), rope_spec("half", cfg, rope_interleave=True)
+    assert not a.rope_interleave and b.rope_interleave and a != b
+    d = describe(a)
+    assert d["inv_freq_sha"] == inv_freq_sha(a) and len(d["inv_freq_sha"]) == 12 and "inv_freq" not in d
+    synthetic = RopeSpec("half", 16, 1e6, None)
+    assert inv_freq_sha(synthetic) == inv_freq_sha(a)   # the closed form IS the default module's frequencies

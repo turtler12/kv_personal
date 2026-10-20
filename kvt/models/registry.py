@@ -1,6 +1,7 @@
 """Model lookup and loading: ``configs/models/<name>.toml`` -> :class:`ModelSpec` (``kvt.config.load``), the adapter
 table (adapter kind -> class, imported lazily so CPU-only steps never import model code), the pinned HF config and
-tokenizer, and ``load(spec, placement)``.
+tokenizer, ``load(spec, placement)`` and the tokenizer fingerprint (:func:`tokenizer_fingerprint`; a source and a
+receiver must share a tokenizer, DECISIONS #20).
 
 Files come from the model's own HF hub cache (``ModelSpec.hf_cache`` -> ``kvt.paths.weights_cache``); ``kvt weights``
 fetches the checkpoint AND the ``tokenizer_id@tokenizer_revision`` tokenizer files into that cache. Tests and tools
@@ -10,6 +11,7 @@ pass ``cache_dir`` explicitly.
 from __future__ import annotations
 
 import importlib
+import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -22,6 +24,7 @@ if TYPE_CHECKING:
     from transformers import PretrainedConfig, PreTrainedTokenizerBase
 
 ADAPTERS: dict[AdapterKind, str] = {"gqa": "kvt.models.gqa:GqaAdapter", "mla_dsa": "kvt.models.mla_dsa:MlaDsaAdapter"}
+"""Adapter kind -> ``module:Class``. A new family is one line here (``ModelSpec.adapter`` names a key)."""
 
 
 def model_spec(name: str, *, root: Path | None = None) -> ModelSpec:
@@ -82,3 +85,20 @@ def load(spec: ModelSpec, placement: Placement, *, train: bool = False, speed: S
     """Load ``spec`` over ``placement`` with its adapter (weights at the pinned revision)."""
     return adapter_class(spec.adapter).load(spec, placement, train=train,
                                             prefill_chunk=resolve_prefill_chunk(spec, speed))
+
+
+def tokenizer_fingerprint(tok: PreTrainedTokenizerBase) -> str:
+    """sha256 (16 hex) of what decides a tokenizer's ids: the vocabulary (token -> id), the added tokens (id, content,
+    special) and the backend's normalizer / pre-tokenizer / model / post-processor JSON. Two pins with equal
+    fingerprints tokenize every text identically (the Qwen3 pairs use different repos for one tokenizer, so the pin
+    names cannot be compared)."""
+    from kvt.config.keys import h16
+
+    backend = getattr(tok, "backend_tokenizer", None)
+    pieces: dict[str, object] = {}
+    if backend is not None:
+        full = json.loads(backend.to_str())
+        pieces = {k: full.get(k) for k in ("normalizer", "pre_tokenizer", "model", "post_processor")}
+    added = sorted((int(i), str(t.content), bool(t.special)) for i, t in (tok.added_tokens_decoder or {}).items())
+    vocab = sorted((str(t), int(i)) for t, i in tok.get_vocab().items())
+    return h16({"vocab": vocab, "added": added, "backend": pieces})

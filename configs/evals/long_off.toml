@@ -6,6 +6,10 @@
 
 extends = "_defaults"
 
+[defaults]
+sampler = "none"
+loop = "none"
+
 [quality_off]
 bench = "quality_d50q10"
 mode = "choice"
@@ -22,6 +26,11 @@ group = "long-off"
 label = "QuALITY"
 chance = 0.25
 task_splits = true
+order = "bench"
+data = ["eval-hf-datasets", "eval-raw"]
+[quality_off.prompt]
+context = "{article}\n\n"
+question = "Question: {question}"
 
 [contractnli_off]
 bench = "contractnli_d50q10"
@@ -39,6 +48,11 @@ group = "long-off"
 label = "ContractNLI"
 chance = 0.3333333333333333
 task_splits = true
+order = "bench"
+data = ["eval-hf-datasets", "eval-raw"]
+[contractnli_off.prompt]
+context = "Contract:\n{premise}\n\n"
+question = "Hypothesis: {hypothesis}\nQuestion: According to the contract, is the hypothesis true?"
 
 [bamboo_off]
 bench = "bamboo_paperqa_16k"
@@ -57,6 +71,11 @@ label = "BAMBOO PaperQA"
 chance = 0.25
 task_splits = true
 screen_n = 84
+order = "bench"
+data = ["eval-raw"]
+[bamboo_off.prompt]
+context = "Paper:\n{paper}\n\n"
+question = "Question: {question}"
 
 [longhealth_off]
 bench = "longhealth_test"
@@ -74,6 +93,11 @@ group = "long-off"
 label = "LongHealth"
 chance = 0.2
 task_splits = true
+order = "bench"
+data = ["eval-hf-datasets", "eval-raw"]
+[longhealth_off.prompt]
+context = "{record}"
+question = "Question: {question}"
 
 [longbench2_off]
 bench = "longbench2_28k"
@@ -92,3 +116,8 @@ label = "LongBench v2"
 chance = 0.25
 task_splits = true
 screen_n = 97
+order = "bench"
+data = ["eval-raw"]
+[longbench2_off.prompt]
+context = "Document:\n{document}\n\n"
+question = "Question: {question}"

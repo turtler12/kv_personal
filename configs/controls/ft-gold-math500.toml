@@ -1,0 +1,7 @@
+# math_f1_lr1e-05_s0-ep1: 1,280 gold solutions: eff batch 16
+extends = "_ft-gold"
+task = "math500"
+prompts_eval = "math500"
+n_train = 1280
+checkpoint_epoch = 1
+eff_batch = 16

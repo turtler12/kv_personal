@@ -6,6 +6,12 @@
 
 extends = "_defaults"
 
+[defaults]
+# sampler = old reason.py top-k / top-p inverse-CDF sampler (one fp64 uniform per token); loop = old
+# reason.is_looping (period 4..256, >= 3 repeats, checked every 256 tokens), stop_loops = True.
+sampler = "continuous-v1"
+loop = { min_period = 4, max_period = 256, repeats = 3, check_every = 256, stop = true }
+
 [deveval]
 bench = "deveval"
 mode = "generate"
@@ -22,6 +28,12 @@ group = "gen-off"
 label = "DevEval (code)"
 chance = "none"
 task_splits = true
+order = "bench"
+data = ["eval-raw"]
+[deveval.prompt]
+context = "{code_above}"
+question = "Please complete the {name} function based on the code above.\n\n{completion}"
+chat_instruction = ""
 
 [qmsum]
 bench = "qmsum"
@@ -39,6 +51,12 @@ group = "gen-off"
 label = "QMSum (summarization)"
 chance = "none"
 task_splits = true
+order = "bench"
+data = ["eval-raw"]
+[qmsum.prompt]
+context = "{transcript}"
+question = "Answer the following query about the meeting above in about 80 words.\nQuery: {query}"
+chat_instruction = ""
 
 [math500]
 bench = "math500"
@@ -56,6 +74,12 @@ group = "gen-off"
 label = "MATH-500 (math)"
 chance = "none"
 task_splits = true
+order = "bench"
+data = ["eval-raw"]
+[math500.prompt]
+context = "{problem}"
+question = 'Solve the problem above. Put your final answer within \boxed{{}}.'
+chat_instruction = ""
 
 [bcb]
 bench = "bcb"
@@ -73,3 +97,9 @@ group = "gen-off"
 label = "BigCodeBench (code)"
 chance = "none"
 task_splits = true
+order = "bench"
+data = ["eval-raw"]
+[bcb.prompt]
+context = "```python\n{complete_prompt}\n```"
+question = "Please provide a self-contained Python script that solves the problem above in a markdown code block."
+chat_instruction = ""

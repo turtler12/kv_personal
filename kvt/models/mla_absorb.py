@@ -33,6 +33,7 @@ import torch
 from torch import Tensor, nn
 
 FP8_MAX = 448.0
+"""Largest finite float8 e4m3fn magnitude: the dynamic activation scale is amax / FP8_MAX (a true constant)."""
 
 
 def fake_quant(x: Tensor, group: int = 128) -> Tensor:
@@ -69,16 +70,13 @@ def absorb_weights(attn: nn.Module) -> tuple[Tensor, Tensor, bool]:
     return out
 
 
-def _uses_interleave(attn: nn.Module) -> bool:
-    """GLM-5.3 always applies interleaved RoPE; GLM-4.7-Flash follows ``config.rope_interleave``."""
-    return getattr(attn, "indexer", None) is not None or hasattr(attn, "skip_topk") or \
-        bool(getattr(attn.config, "rope_interleave", True))
-
-
 def rotate(attn: nn.Module, q_rot: Tensor, k_rot: Tensor, cos: Tensor, sin: Tensor) -> tuple[Tensor, Tensor]:
-    """The attention module's own RoPE of (queries [B, H, S, r], keys [B, 1, S, r])."""
+    """The attention module's own RoPE of (queries [B, H, S, r], keys [B, 1, S, r]): interleaved or not per the
+    model type's rule (:func:`kvt.models.mla_dsa.rope_interleave`, the same rule the slots' RopeSpec records)."""
+    from kvt.models.mla_dsa import rope_interleave
+
     mod = sys.modules[type(attn).__module__]
-    fn = mod.apply_rotary_pos_emb_interleave if _uses_interleave(attn) else mod.apply_rotary_pos_emb
+    fn = mod.apply_rotary_pos_emb_interleave if rope_interleave(attn.config) else mod.apply_rotary_pos_emb
     return fn(q_rot, k_rot, cos, sin)
 
 

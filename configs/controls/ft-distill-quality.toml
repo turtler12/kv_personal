@@ -1,0 +1,9 @@
+# th_fkdf_quality_lr5e-06_s0b-ep3: 8b_think: 1,280 / 1,280 finished: eff batch 16
+extends = "_ft-distill"
+task = "quality_d50q10"
+prompts_eval = "quality_think"
+target = "eval_rows"
+target_eval = "quality_think"
+n_train = 1280
+checkpoint_epoch = 3
+eff_batch = 16

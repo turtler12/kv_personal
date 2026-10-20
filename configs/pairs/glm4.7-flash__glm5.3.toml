@@ -6,6 +6,12 @@
 # held-out NRMSE; rope_k / latent keep the uncentered no-intercept map ("*" = "none" from the preset).
 source = "glm4.7-flash"
 receiver = "glm5.3"
+# preset 32768 -> 31488 GLM tokens: the same 232 generic-mix docs survive (1018 run; #20)
+stage1_context_len = { "32768" = 31488 }
+# old hard-coded GLM index intercept rule (glm5_map.py:978-989)
+map_override = { "stage1.intercept" = { index = "auto" } }
+# What runs on the selected evals (DECISIONS #25; map / control arms on the evals their entry's scope allows).
+arms = ["native:source", "map:sup1k", "native:receiver"]
 [layout]
 # 8 x H200: the source (and map, moments, optimizer) on GPU 0, GLM-5.3 pipelined over GPUs 1-7 at equal byte shares
 # (old 1018 fit and evals; old MODEL_GPUS["glm5.3"] = 7).
@@ -25,27 +31,27 @@ legacy = { answers = ["glm5.3-zai-fp8", "legacy-glm5.3-sail-research-fp8"], "nat
 
 [maps.sup1k]
 preset = "kvlingo"
-override = { "stage1.docs.context_len" = 31488, "stage1.intercept" = { index = "auto" } }
+evals = "selection"
 [maps.sup1k_nu16]
 preset = "kvlingo"
-override = { "stage1.nu" = 16, "stage1.docs.context_len" = 31488, "stage1.intercept" = { index = "auto" } }
+evals = "selection"
+override = { "stage1.nu" = 16 }
 [maps.smoke]
 preset = "kvlingo-smoke"
-override = { "stage1.intercept" = { index = "auto" } }
+evals = "selection"
 
-[controls]                      # no controls for this pair (DECISIONS #2: only qwen3-1.7b__qwen3-8b)
+[controls]                      # no controls for this pair (DECISIONS #26: presets in configs/controls, none run by default)
 
 # GLM-5.3 has no thinking-off mode: reasoning-on evals only, generation evals as their _think variants (old
-# --bench-sub), the first 200 items everywhere (old --examples 200; BAMBOO 84 and LongBench v2 97 = all).
+# --bench-sub), the first 200 items everywhere (old --examples 200; n_all clips: BAMBOO 84 and LongBench v2 97 = all).
 # DECISIONS #8: think_only (10 evals): the natives exist and are migrated, the mapped arms cost GPU only.
 [evals]
 suite = "think_only"
 add = []
 drop = []
 substitute = {}
-n = { "bamboo_think" = 84, "longbench2_think" = 97 }
+n = {}
 n_all = 200
-arms = ["native:source", "map:sup1k", "native:receiver"]
 
 [plot]
 source = "GLM-4.7-Flash"

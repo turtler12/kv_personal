@@ -9,6 +9,8 @@ the last; decoder layers go, in order, to the device whose cumulative budget con
 (monotone, so every device holds one contiguous block). Byte counts come from :func:`module_bytes` on a meta-device
 build (no weights are read): bf16 parameters at 2 bytes, decoder-layer parameters of ``fp8_native`` checkpoints at 1
 byte (the embedding / head stay bf16), ``fp8_dequant`` checkpoints at 2 (dequantized at load).
+
+:func:`free_bytes` is the one free-memory probe (GPU or host) behind every ``"auto"`` memory knob.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ from kvt.config.schema import ModelSpec, PhaseLayout
 from kvt.models.base import Placement
 
 if TYPE_CHECKING:
+    import torch
     from torch import nn
     from transformers import PretrainedConfig
 
@@ -179,3 +182,33 @@ def sync_all(devices: Iterable[str] | None = None) -> None:
         dev = torch.device(d)
         if dev.type == "cuda":
             torch.cuda.synchronize(dev)
+
+
+def free_bytes(device: str | torch.device) -> int:
+    """Free memory on ``device`` right now, the one probe every "auto" memory knob sizes from: a CUDA device's free
+    bytes (``torch.cuda.mem_get_info``), the host's ``MemAvailable`` for ``"cpu"`` (``/proc/meminfo``; the
+    ``SC_AVPHYS_PAGES`` page count where that file is missing); 0 for a CUDA device when CUDA is unavailable or
+    when nothing can be read. Sizing only: never changes a result."""
+    import os
+
+    import torch
+
+    dev = torch.device(device)
+    if dev.type == "cuda":
+        if not torch.cuda.is_available():
+            return 0
+        free, _total = torch.cuda.mem_get_info(dev)
+        return int(free)
+    if dev.type != "cpu":
+        raise ValueError(f"free_bytes: unsupported device type {dev.type!r}")
+    try:
+        with open("/proc/meminfo") as fh:
+            for line in fh:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    try:
+        return int(os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE"))
+    except (ValueError, OSError, AttributeError):
+        return 0

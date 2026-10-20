@@ -1,0 +1,8 @@
+# A+LoRA rank 32 on zebralogic (the kvlingo-task-zebralogic data / optim / stop; 1013 plot cfg "lora_r32").
+extends = "_lora-kl"
+task = "zebralogic"
+rank = 32
+alpha = 32.0
+data = { kind = "traces", task = "zebralogic", traces_eval = "zebralogic_traces", n_train = 465, n_heldout = 52, context_len = 32768, trace_tokens = 1024, drop_looped = true, drop_empty = true, keep_out_of_budget = true, strip_stop = false }
+[cont]
+length = 1024                   # == trace_tokens

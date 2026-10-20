@@ -26,7 +26,7 @@ from transformers.integrations import finegrained_fp8 as f8
 from kvt.models import fp8_grad
 from kvt.models.fp8_grad import dequant_fp8_block, fp8_input_grads, install_fp8_row_chunking, wrap_fp8_linear
 from kvt.models.mla_absorb import fake_quant
-from kvt.models.mla_dsa import check_bf16_modules, decode_selfcheck, fix_fp8_config
+from kvt.models.mla_dsa import VARIANTS, check_bf16_modules, decode_selfcheck, fix_fp8_config
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -128,20 +128,28 @@ def test_experts_recompute_backward(tiny_root: Path) -> None:
     assert out["experts"]["rel_err_hidden"] < 1e-5 and out["experts"]["rel_err_weights"] < 1e-5
 
 
-def test_fp8_input_grads_through_the_model(tiny_root: Path) -> None:
+@pytest.mark.parametrize(("bwd", "tol"), [("fp32", 1e-5), ("bf16", 2e-2)])
+def test_fp8_input_grads_through_the_model(tiny_root: Path, bwd: str, tol: float) -> None:
     """Under ``fp8_input_grads`` (experts wrapped, MoE grad_fn hooks) the input gradient through the whole tiny
-    GLM-5.3 equals plain autograd; afterwards the experts forwards are restored."""
+    GLM-5.3 (fp32 forward) equals plain fp32 autograd to the precision of the recompute backward's dtype; afterwards
+    the experts forwards are restored. The error is measured against the gradient's scale (max |diff| / max |ref|
+    and the norm ratio): the gradients reach ~3e2, so an elementwise rtol / atol on near-zero entries measures
+    summation order, not the backward (it failed at 3.7e-4 elementwise on the 4090 pod's CPU kernels). Measured on
+    the orcd CPU: fp32 7e-7, bf16 6e-3."""
     a = load(tiny("glm_moe_dsa", tiny_root), fp32=True)
     ids = torch.randint(16, 97, (1, 9), generator=torch.Generator().manual_seed(0))
     emb = a.model.get_input_embeddings()(ids).detach()
     grads = []
     for ctx in (True, False):
         x = emb.clone().requires_grad_(True)
-        cm = fp8_input_grads(a.model, "fp32") if ctx else torch.enable_grad()
+        cm = fp8_input_grads(a.model, bwd) if ctx else torch.enable_grad()
         with cm:
             a.model(inputs_embeds=x).logits.square().sum().backward()
         grads.append(x.grad)
-    torch.testing.assert_close(grads[0], grads[1], rtol=1e-4, atol=1e-5)
+    got, ref = grads
+    diff = (got - ref).abs()
+    assert float(diff.max() / ref.abs().max()) <= tol
+    assert float(diff.norm() / ref.norm()) <= tol
     assert all("forward" not in m.__dict__ for m in fp8_grad.experts_modules(a.model))
 
 
@@ -221,18 +229,20 @@ def test_absorbed_decode_with_fp8_kv_b_proj(tiny_root: Path) -> None:
 # ------------------------------------------------------------------------------------------------- config
 def test_fp8_config_fixup_and_bf16_check() -> None:
     cfg = SimpleNamespace(quantization_config={"modules_to_not_convert": ["lm_head", "self_attn.indexers_proj"]})
-    assert fix_fp8_config(cfg)
+    names = VARIANTS["glm_moe_dsa"].bf16_in_ckpt
+    assert names == ("indexer.weights_proj",)
+    assert fix_fp8_config(cfg, names)
     assert cfg.quantization_config["modules_to_not_convert"] == ["lm_head", "self_attn.indexers_proj",
                                                                  "indexer.weights_proj"]
     obj = SimpleNamespace(quantization_config=SimpleNamespace(modules_to_not_convert=None))
-    assert fix_fp8_config(obj) and obj.quantization_config.modules_to_not_convert == ["indexer.weights_proj"]
-    assert not fix_fp8_config(SimpleNamespace())
+    assert fix_fp8_config(obj, names) and obj.quantization_config.modules_to_not_convert == ["indexer.weights_proj"]
+    assert not fix_fp8_config(SimpleNamespace(), names)
 
     model = torch.nn.Module()
     model.indexer = torch.nn.Module()
     model.indexer.weights_proj = torch.nn.Linear(4, 4)
-    check_bf16_modules(model)
+    check_bf16_modules(model, names)
     model.indexer.weights_proj.weight = torch.nn.Parameter(torch.zeros(4, 4).to(torch.float8_e4m3fn),
                                                            requires_grad=False)
     with pytest.raises(RuntimeError, match="loaded as FP8"):
-        check_bf16_modules(model)
+        check_bf16_modules(model, names)

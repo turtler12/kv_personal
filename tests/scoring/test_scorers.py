@@ -1,7 +1,9 @@
-"""Scorers on small fixtures: the text helpers reproduce the old scorers' outputs (goldens dumped by the old code,
-tests/golden/I-score/make_scoring_golden.py), each scorer's kinds / outcomes, MATH-500 through the real math_verify
-worker, DevEval's harness orchestration against a fake pass_k.py (the real harness runs only as a pod smoke) and the
-QMSum judge against a fake client."""
+"""Scorers on small fixtures: the reply rule + text helpers reproduce the old scorers' outputs (goldens dumped by the
+old code, tests/golden/I-score/make_scoring_golden.py) except where the clean rule differs on purpose (first close
+marker, not the last), each scorer's kinds / outcomes, the unclosed-think rule under ``score_after_think``, the
+registry decorators, the DevEval lock inputs, MATH-500 through the real math_verify worker, DevEval's harness
+orchestration against a fake pass_k.py (the real harness runs only as a pod smoke) and the QMSum judge against a
+fake client."""
 
 from __future__ import annotations
 
@@ -11,17 +13,27 @@ from pathlib import Path
 
 import pytest
 
+from kvt.config.load import load_evals
 from kvt.evals.base import BenchItem
+from kvt.evals.benches.extract import LETTER_PATTERN
 from kvt.models.chat import FORMATS
 from kvt.scoring import bcb, deveval, letter, math500, qmsum_judge
-from kvt.scoring.base import SCORERS, score_file_name
+from kvt.scoring.base import SCORERS, register_scorer, score_file_name, scorer_fn
 from kvt.scoring.common import Reply, text_sha
-from kvt.scoring.harness import WORKERS_DIR, env_hash, lock
+from kvt.scoring.harness import WORKERS_DIR, deveval_extra, env_hash, lock
 from tests.analysis.i_score_tree import link_venv, row
 
 GOLDEN = json.loads((Path(__file__).resolve().parents[1] / "golden" / "I-score" / "scoring.json").read_text())
-QWEN = Reply(fmt=FORMATS["qwen3"], after_think=False)
-QWEN_THINK = Reply(fmt=FORMATS["qwen3"], after_think=True)
+
+
+def reply(thinking: bool, after_think: bool) -> Reply:
+    return Reply(fmt=FORMATS["qwen3"], thinking=thinking, after_think=after_think, answer_pattern=LETTER_PATTERN,
+                 boxed_fallback=True)
+
+
+QWEN = reply(False, False)               # thinking off: the whole turn
+QWEN_ON = reply(True, False)             # thinking on, an unclosed block parses the whole text (zebralogic)
+QWEN_THINK = reply(True, True)           # thinking on, score_after_think (DevEval / BCB / MATH / QMSum _think)
 
 
 def item(id: str, gold: str = "", *, doc: str = "d0", options: tuple[str, ...] = (), meta: dict | None = None
@@ -30,16 +42,39 @@ def item(id: str, gold: str = "", *, doc: str = "d0", options: tuple[str, ...] =
 
 
 # ------------------------------------------------------------------------------------------------- vs the old helpers
+def _after_first(old: str | None, t: str) -> str | None:
+    """The old (LAST close marker) value re-cut at the FIRST close marker: the clean rule (DECISIONS #17)."""
+    if old is None or t.count("</think>") < 2:
+        return old
+    return t[t.index("</think>") + len("</think>"):].replace("<|endoftext|>", "").replace("<|im_end|>", "")
+
+
 @pytest.mark.parametrize("case", GOLDEN["texts"], ids=lambda c: repr(c["text"][:24]))
 def test_text_helpers_match_old(case: dict) -> None:
     t = case["text"]
-    assert QWEN.final(t) == case["final_part"]
-    assert QWEN_THINK.answer(t) == case["think_answer"]
-    from kvt.evals.benches.extract import letter_extractor
+    thinking, closed = "<think>" in t, "</think>" in t       # what think_stats records at generation time
+    final = reply(thinking, False).cut(t, closed=closed)
+    assert final == _after_first(case["final_part"], t)
+    assert reply(True, True).cut(t, closed=closed) == _after_first(case["think_answer"], t)
+    assert final is not None
+    assert QWEN.letter(final) == case["letter"]
+    if t.count("</think>") < 2:                            # the double-close row keeps "b</think>" in its reply
+        assert math500.last_boxed(final) == case["last_boxed"]
+        assert list(deveval.extract_body(final, "add")) == case["extract_body"]
 
-    assert letter_extractor()(QWEN.final(t)) == case["letter"]
-    assert math500.last_boxed(QWEN.final(t)) == case["last_boxed"]
-    assert list(deveval.extract_body(QWEN.final(t), "add")) == case["extract_body"]
+
+def test_reply_rule() -> None:
+    t = "<think>Answer: A</think>\n\nAnswer: B<|im_end|>"
+    assert QWEN.cut(t, closed=False) == "<think>Answer: A</think>\n\nAnswer: B"      # thinking off: whole text
+    assert QWEN_ON.cut(t, closed=True) == QWEN_THINK.cut(t, closed=True) == "\n\nAnswer: B"
+    open_ = "<think>so Answer: C<|im_end|>"
+    assert QWEN_ON.cut(open_, closed=False) == "<think>so Answer: C" and QWEN_THINK.cut(open_, closed=False) is None
+    strict = Reply(fmt=FORMATS["qwen3"], thinking=False, after_think=False, answer_pattern=LETTER_PATTERN,
+                   boxed_fallback=False)
+    assert strict.letter("\\boxed{C}") is None and QWEN.letter("\\boxed{C}") == "C"
+    with pytest.raises(ValueError):
+        Reply(fmt=FORMATS["qwen3"], thinking=False, after_think=False, answer_pattern=None,
+              boxed_fallback=False).letter("Answer: A")
 
 
 @pytest.mark.parametrize("case", GOLDEN["support"], ids=lambda c: repr(c["reply"]))
@@ -59,9 +94,23 @@ def test_env_hash_matches_old_keys(tmp_path: Path) -> None:
     assert lock("bcb", tmp_path) == GOLDEN["env_hash"]["bcb"]
 
 
+def test_deveval_lock_covers_pin_list_and_python(tmp_path: Path) -> None:
+    env = link_venv(tmp_path / "dv")
+    (env / "harness").mkdir()
+    (env / "harness" / "pass_k.py").write_text("x\n")
+    a = lock("deveval", env)
+    assert a != env_hash(env / "venv" / "bin" / "python", env / "harness" / "pass_k.py")
+    assert any(x.startswith("python 3.") for x in deveval_extra(env))
+    (env / "harness" / "constraints.txt").write_text("numpy<2\n")
+    assert lock("deveval", env) != a
+
+
 def test_versions_are_registry_constants() -> None:
     for mod in (letter, deveval, bcb, math500, qmsum_judge):
         assert mod.NAME in SCORERS and mod.VERSION == SCORERS[mod.NAME].version
+        assert scorer_fn(mod.NAME) is mod.score
+    with pytest.raises(ValueError):
+        register_scorer("letter")(lambda: None)         # registered for kvt.scoring.letter, not this module
     assert score_file_name("deveval") == "deveval@v2-clean"
     assert SCORERS["bcb"].legacy_version == "bcb-score-v1"
 
@@ -69,15 +118,18 @@ def test_versions_are_registry_constants() -> None:
 # ------------------------------------------------------------------------------------------------- letter
 def test_letter_outcomes() -> None:
     rows = [row("a", text="<think>x</think>\n\nAnswer: B<|im_end|>"),
-            row("b", text="<think>x</think>\n\nAnswer: C<|im_end|>"),
+            row("b", text="<think>Answer: B</think>\n\nAnswer: C<|im_end|>"),
             row("c", text="<think>x</think>\n\nI think so<|im_end|>"),
-            row("d", text="<think>Answer: B", finish="length"),
-            row("e", text="<think>x</think>\n\nAnswer: B<|im_end|>", looped=True)]
-    items = {i: item(i, "B") for i in "abcde"}
-    got = {s.id: s for s in letter.score(rows, items, harness=None, reply=QWEN)}
+            row("d", text="<think>Answer: B", finish="length", think_closed=False),
+            row("e", text="<think>x</think>\n\nAnswer: B<|im_end|>", looped=True),
+            row("f", text="<think>so Answer: B<|im_end|>", think_closed=False)]
+    items = {i: item(i, "B") for i in "abcdef"}
+    got = {s.id: s for s in letter.score(rows, items, harness=None, reply=QWEN_ON)}
     assert {i: got[i].detail["outcome"] for i in got} == {"a": "correct", "b": "wrong", "c": "unparseable",
-                                                         "d": "out_of_budget", "e": "looped"}
-    assert [got[i].correct for i in "abcde"] == [True, False, False, False, False]
+                                                         "d": "out_of_budget", "e": "looped", "f": "correct"}
+    assert [got[i].correct for i in "abcdef"] == [True, False, False, False, False, True]
+    strict = {s.id: s for s in letter.score(rows[5:], items, harness=None, reply=QWEN_THINK)}
+    assert strict["f"].detail["outcome"] == "unparseable"
     assert got["a"].text_sha == text_sha(rows[0].text or "") and got["a"].scorer == "letter@v1"
     assert got["a"].harness_lock is None
 
@@ -143,7 +195,7 @@ def test_deveval_orchestration_with_fake_harness(tmp_path: Path) -> None:
             row("pkg.mod.sub", text=code.format(n="sub", body="a - b")),
             row("pkg.mod.mul", text=code.format(n="mul", body="a * b  # SLOW")),
             row("pkg.mod.div", text="<think>p</think>```python\ndef div(a, b):\n    pass\n```<|im_end|>"),
-            row("pkg.mod.neg", text="<think>never closed", finish="stop"),
+            row("pkg.mod.neg", text="<think>never closed", finish="stop", think_closed=False),
             row("pkg.mod.inc", text="x", finish="length")]
     got = {s.id.split(".")[-1]: s for s in deveval.score(rows, {}, harness=env, reply=QWEN_THINK, workers=2,
                                                           retry_workers=1)}
@@ -152,7 +204,7 @@ def test_deveval_orchestration_with_fake_harness(tmp_path: Path) -> None:
         "div": (False, "empty_body", None), "neg": (False, "unparseable", None),
         "inc": (False, "out_of_budget", None)}
     assert got["mul"].detail["timeout_retried"] is True and got["add"].detail["timeout_retried"] is False
-    assert got["add"].detail["repo"] == "Topic/repo1"
+    assert got["add"].detail["repo"] == "Topic/repo1" and got["add"].detail["workers"] == 2
     assert len({s.harness_lock for s in got.values()}) == 1
 
 
@@ -166,7 +218,7 @@ def test_deveval_unknown_namespace(tmp_path: Path) -> None:
 def test_bcb_kinds_without_running(tmp_path: Path) -> None:
     env = link_venv(tmp_path / "bcb-env")
     rows = [row("BigCodeBench/1", text="x", finish="length"), row("BigCodeBench/2", text="y", looped=True),
-            row("BigCodeBench/3", text="<think>no close")]
+            row("BigCodeBench/3", text="<think>no close", think_closed=False)]
     items = {r.id: item(r.id) for r in rows}
     got = {s.id: s for s in bcb.score(rows, items, harness=env, reply=QWEN_THINK)}
     assert {i: s.detail["kind"] for i, s in got.items()} == {"BigCodeBench/1": "out_of_budget",
@@ -234,13 +286,17 @@ def test_qmsum_served_drift(tmp_path: Path) -> None:
                                served_pin={"slug": "g-2.5-0619", "provider": "Google", "quantization": "unknown"}))
 
 
-def test_reply_of_header_uses_decoding_model() -> None:
+def test_reply_of_header_uses_decoding_model_and_eval() -> None:
+    evals = load_evals().evals
     qwen = {"chat": "qwen3", "chat_options": {}}
     glm = {"chat": "glm5", "chat_options": {"effort": "high"}}
-    assert Reply.of({"arm": {"kind": "mapped", "source": qwen, "receiver": glm}}, after_think=True).fmt.name == "glm5"
-    assert Reply.of({"arm": {"kind": "native", "model": qwen}}, after_think=False).fmt.name == "qwen3"
+    r = Reply.of({"arm": {"kind": "mapped", "source": qwen, "receiver": glm}}, evals["deveval_think"])
+    assert r.fmt.name == "glm5" and r.thinking and r.after_think and r.answer_pattern is None
+    z = Reply.of({"arm": {"kind": "native", "model": qwen}}, evals["zebralogic"])
+    assert z.fmt.name == "qwen3" and z.thinking and not z.after_think
+    assert z.answer_pattern == evals["zebralogic"].prompt.answer_pattern and z.boxed_fallback
     with pytest.raises(ValueError):
-        Reply.of({}, after_think=False)
+        Reply.of({}, evals["zebralogic"])
 
 
 def test_workers_are_byte_equal_to_old() -> None:

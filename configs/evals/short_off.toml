@@ -6,6 +6,10 @@
 
 extends = "_defaults"
 
+[defaults]
+sampler = "none"
+loop = "none"
+
 [hellaswag]
 bench = "hellaswag"
 mode = "choice"
@@ -22,6 +26,11 @@ group = "short-off"
 label = "HellaSwag"
 chance = 0.25
 task_splits = false
+order = "bench"
+data = ["eval-hf-datasets"]
+[hellaswag.prompt]
+question = "{text}"
+answer_cue = ""
 
 [piqa]
 bench = "piqa"
@@ -39,6 +48,11 @@ group = "short-off"
 label = "PIQA"
 chance = 0.5
 task_splits = false
+order = "bench"
+data = ["eval-hf-datasets"]
+[piqa.prompt]
+question = "{text}"
+answer_cue = ""
 
 [arc]
 bench = "arc_challenge"
@@ -56,3 +70,7 @@ group = "short-off"
 label = "ARC-Challenge"
 chance = "none"
 task_splits = false
+order = "bench"
+data = ["eval-hf-datasets"]
+[arc.prompt]
+question = "Question: {text}"

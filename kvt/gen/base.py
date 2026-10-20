@@ -29,7 +29,10 @@ ANSWERS_FORMAT = "kvt-answers-v1"
 class GenRequest:
     """One generation. ``prompt_ids`` = the full prompt the decoding model sees (after any ``prefix``, which covers the
     first ``prefix.length`` of them); ``messages`` = the chat turns OpenRouter receives (None for local-only requests);
-    ``seed`` = ``item_seed(...)`` of the row's stream; ``stop_ids`` = the chat stop tokens (kept in ``ids`` when hit)."""
+    ``thinking`` = the mode resolved by ``kvt.models.thinking`` (never re-derived by a generator); ``seed`` =
+    ``item_seed(...)`` of the row's stream; ``stop_ids`` = the chat stop tokens (kept in ``ids`` when hit);
+    ``stop_loops`` = end a row early once its tail loops (eval generations, as the old ``reason.generate``); answer
+    sets and student rollouts keep loops to the full budget (False)."""
 
     row_id: str
     prompt_ids: tuple[int, ...]
@@ -41,6 +44,7 @@ class GenRequest:
     stop_ids: frozenset[int]
     prefix: PrefixProvider | None = None
     strict_prompt_ids: bool = False
+    stop_loops: bool = False
 
 
 @dataclass(frozen=True)
@@ -48,7 +52,9 @@ class GenResult:
     """One finished (or failed) row. ``ids`` = generated token ids (stop token included when finished; OpenRouter:
     the re-tokenised text); ``finish`` ``length`` = out of budget; ``prompt_tokens`` = the backend's count (OpenRouter:
     its usage report) and ``prompt_tokens_local`` = len(prompt_ids); ``served`` = provenance (hf: {"revision", "gpu",
-    "tf", "torch"}; openrouter: {"slug" (dated), "provider", "quantization"}). ``error`` rows are never marked done."""
+    "tf", "torch"}; openrouter: {"slug" (dated), "provider", "quantization", "reasoning": field | inline | none}).
+    ``reasoning`` / ``content`` = the reply's two texts as the provider returned them (OpenRouter; ``text`` is their
+    ``ChatFormat.join_turn``); None for local rows. ``error`` rows are never marked done."""
 
     row_id: str
     ids: tuple[int, ...]
@@ -59,6 +65,8 @@ class GenResult:
     gen_tokens: int
     served: Mapping[str, str]
     error: str | None = None
+    reasoning: str | None = None
+    content: str | None = None
 
 
 class Generator(Protocol):
@@ -75,7 +83,9 @@ class Generator(Protocol):
 
 def make_generator(spec: ModelSpec, backend: BackendId, *, placement: Placement | None,
                    speed: SpeedConfig) -> Generator:
-    """The generator of ``backend`` for model ``spec`` (local needs a ``placement``)."""
+    """The generator of ``backend`` for model ``spec`` (local needs a ``placement``). ``OpenRouterGenerator`` also
+    takes keyword-only test / answer-set hooks with defaults (``client``, ``api_key``, ``tok``, ``lock_dir``,
+    ``raw_path``, ``served_pin``, ``sleep``) that this factory never passes."""
     if backend.kind == "hf":
         if placement is None:
             raise ValueError("a local generator needs a placement")
@@ -128,8 +138,10 @@ class AnswerSetHeader:
 @dataclass(frozen=True, kw_only=True)
 class AnswerRow:
     """One line of ``rows.jsonl``: the receiver's turn for prompt row ``row`` (``rid`` = row id). ``ids`` = generated
-    ids after the tail (stop id kept when ``finish == "stop"``); ``prompt_sha`` = sha256 (16 hex) of the prompt ids
-    the turn was generated from; ``served`` as in :class:`GenResult`."""
+    ids after the tail (stop id kept when ``finish == "stop"``); ``thinking`` = the row's resolved flag
+    (``kvt.models.thinking.prompt_row_thinking``); ``prompt_sha`` = sha256 (16 hex) of the prompt ids the turn was
+    generated from; ``served``, ``reasoning`` and ``content`` as in :class:`GenResult` (the two reply texts are kept
+    next to the joined turn for OpenRouter rows)."""
 
     rid: str
     seed_index: int
@@ -141,3 +153,5 @@ class AnswerRow:
     prompt_tokens: int
     gen_tokens: int
     served: Mapping[str, str]
+    reasoning: str | None = None
+    content: str | None = None

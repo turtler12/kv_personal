@@ -1,0 +1,9 @@
+# th_fkdf_longbench2_lr5e-06_s0b-ep3: 8b_think: 12 of 15 used (2 looped + 1 out of budget); fixed E* = 3: eff batch 8
+extends = "_ft-distill"
+task = "longbench2_28k"
+prompts_eval = "longbench2_think"
+target = "eval_rows"
+target_eval = "longbench2_think"
+n_train = 15
+checkpoint_epoch = 3
+eff_batch = 8

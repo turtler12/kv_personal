@@ -8,14 +8,22 @@ and ``kvt/models/mla_dsa.py`` (MlaDsaAdapter: GLM-4.7-Flash, GLM-5.3; agent B).
 Slots (frozen): GQA ``k`` and ``v`` (width n_kv * head_dim, heads = n_kv, head-major inside the width); MLA
 ``rope_k`` (64, RoPE), ``latent`` (512, ``kv_a_layernorm`` output, no RoPE) and, on DSA models, ``index`` (128,
 partial RoPE on the first 64 dims, only on the indexer's "full" layers, ``trainable=False``). Slot tensors are
-RoPE-FREE content: [B, T, width] per layer.
+RoPE-FREE content: [B, T', width] per layer, T' = the slot's entries for T tokens (:meth:`CacheSpec.entries`; every
+current slot keeps one entry per token).
+
+Positions everywhere in this interface are TOKEN positions (0 = the first token of the sequence); an adapter whose
+slots hold one entry per block of tokens derives entry positions itself. RoPE is stripped / re-applied by
+:class:`kvt.models.rope.RotaryCodec`; every adapter verifies its codecs against the loaded model with
+:meth:`ModelAdapter.rope_selfcheck` (``scratchpads/cleanup/rope_audit.md`` section 4). The one "source prefill ->
+to_slots -> SlotMap.apply -> from_slots" path is :mod:`kvt.maps.bridge`.
 """
 
 from __future__ import annotations
 
+import copy
 import enum
 from abc import ABC, abstractmethod
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol, TypeAlias
@@ -38,7 +46,8 @@ Slots: TypeAlias = dict[str, list[Tensor | None]]
 """slot name -> per layer (index = layer id, length = CacheSpec.n_layers) [B, T, width] RoPE-free; None where the
 slot does not exist on that layer (GLM-5.3 ``index`` on non-indexer layers)."""
 
-AdapterKind: TypeAlias = Literal["gqa", "mla_dsa"]
+AdapterKind: TypeAlias = str
+"""An adapter family name, a key of ``kvt.models.registry.ADAPTERS`` (``"gqa"``, ``"mla_dsa"``)."""
 Routing: TypeAlias = dict[str, tuple[str, ...]]
 """target slot -> source slots it reads, in SLOT-MAJOR input order."""
 
@@ -46,23 +55,41 @@ Routing: TypeAlias = dict[str, tuple[str, ...]]
 # ------------------------------------------------------------------------------------------------- slots
 @dataclass(frozen=True)
 class RopeSpec:
-    """RoPE of one slot, resolved by the adapter from ``ModelSpec.rope`` (convention, explicit) and the HF config
-    (dims, theta, scaling). ``convention``: ``half`` = half-split rotate (Qwen, Mistral, GLM's de-interleaved write);
-    ``interleaved`` = even/odd pairs (ERNIE-4.5). ``rotary_dim`` < head width = partial RoPE on the first dims
-    (GLM index: 64 of 128). ``attention_scaling`` = yarn's cos/sin factor (Mistral-128B 1.416), inverted by the strip."""
+    """RoPE of one slot, resolved by the adapter (:func:`kvt.models.rope.rope_spec`) from ``ModelSpec.rope`` (the
+    convention, explicit) and the model's OWN rotary class (frequencies and scaling, never recomputed from theta).
+
+    ``convention``: ``half`` = half-split rotate (Qwen, Mistral, GLM's de-interleaved write); ``interleaved`` = even/odd
+    pairs (ERNIE-4.5). ``rotary_dim`` = ``2 * len(inv_freq)`` (the cos width HF slices by); < the head width = partial
+    RoPE on the first dims (GLM index: 64 of 128), and zero-frequency pairs inside it pass through. ``theta`` /
+    ``scaling`` = the config's ``rope_theta`` and non-default ``rope_parameters`` (provenance only). ``attention_scaling``
+    = yarn's cos/sin factor (Mistral-128B 1.416), inverted by the strip. ``inv_freq`` = the rotary module's float32
+    inverse frequencies (exact as Python floats); None only for synthetic default-RoPE specs (fakes, tests), whose
+    frequencies are the closed form of ``theta``. ``rope_interleave`` = the model writes its key from an interleaved
+    projection that HF de-interleaves before rotating (GLM: True), which permutes the stripped basis; it must match
+    across a source / receiver pair (:func:`routing`)."""
 
     convention: Literal["half", "interleaved"]
     rotary_dim: int
     theta: float
     scaling: Mapping[str, float | str] | None
     attention_scaling: float = 1.0
+    inv_freq: tuple[float, ...] | None = None
+    rope_interleave: bool = False
+
+
+SlotKind: TypeAlias = Literal["token", "block", "state"]
 
 
 @dataclass(frozen=True)
 class Slot:
-    """One named cache slot. ``width`` = features per token per layer (GQA: n_kv * head_dim), ``heads`` = head
+    """One named cache slot. ``width`` = features per entry per layer (GQA: n_kv * head_dim), ``heads`` = head
     blocks inside the width (GQA n_kv, MLA 1), ``layers`` = layer ids holding the slot, ``trainable`` = stage-2
-    adapters attach here (GLM index: False)."""
+    adapters attach here (GLM index: False).
+
+    Entry layout (every current slot is the default: one entry per token, unbounded): ``kind`` ``token`` = one entry
+    per ``span`` tokens (span 1 = per token; > 1 = a compressed block cache), ``block`` = one entry per ``span``-token
+    block, ``state`` = one fixed-size recurrent state; ``window`` = keep only the last ``window`` entries (sliding
+    window) or None; ``mapped`` = maps write this slot (False: the receiver rebuilds it natively)."""
 
     name: str
     width: int
@@ -70,10 +97,26 @@ class Slot:
     rope: RopeSpec | None
     layers: tuple[int, ...]
     trainable: bool = True
+    span: int = 1
+    window: int | None = None
+    kind: SlotKind = "token"
+    mapped: bool = True
 
     @property
     def head_dim(self) -> int:
         return self.width // self.heads
+
+    @property
+    def per_token(self) -> bool:
+        """One entry per token, nothing dropped (the layout every current adapter has)."""
+        return self.kind == "token" and self.span == 1 and self.window is None
+
+    def entries(self, tokens: int) -> int:
+        """Entries this slot holds per layer for a ``tokens``-token sequence."""
+        if self.kind == "state":
+            return 1
+        n = -(-int(tokens) // self.span)
+        return n if self.window is None else min(n, self.window)
 
 
 @dataclass(frozen=True)
@@ -83,9 +126,20 @@ class CacheSpec:
     n_layers: int
     slots: tuple[Slot, ...]
 
+    def entries(self, slot: str, tokens: int) -> int:
+        """Entries of ``slot`` per layer for ``tokens`` tokens."""
+        return self.slot(slot).entries(tokens)
+
+    def bytes_for(self, tokens: int, dtype_bytes: int = 2) -> int:
+        """Cache bytes of a ``tokens``-token sequence over every layer and slot."""
+        return sum(s.width * len(s.layers) * s.entries(tokens) for s in self.slots) * dtype_bytes
+
     def bytes_per_token(self, dtype_bytes: int = 2) -> int:
-        """Cache bytes per token over every layer and slot (GLM-5.3: 78*576*2 + 21*128*2)."""
-        return sum(s.width * len(s.layers) for s in self.slots) * dtype_bytes
+        """Cache bytes per token over every layer and slot (GLM-5.3: 78*576*2 + 21*128*2); only defined when every
+        slot keeps one entry per token (otherwise use :meth:`bytes_for`)."""
+        if not all(s.per_token for s in self.slots):
+            raise ValueError("bytes_per_token needs per-token slots; use bytes_for(tokens)")
+        return self.bytes_for(1, dtype_bytes)
 
     def slot(self, name: str) -> Slot:
         for s in self.slots:
@@ -177,9 +231,11 @@ class AttnProbe:
 # ------------------------------------------------------------------------------------------------- engine protocols
 class DecodeState(Protocol):
     """Fixed-capacity per-slot decode storage of one adapter, allocated once per engine pass
-    (``ModelAdapter.new_decode_state``): GQA = a StaticCache ring (``kvt/engine/ring.py``, CUDA-graph capturable);
-    MLA = static latent + rope-key + indexer buffers (``kvt/engine/padded.py``; no per-step DynamicCache copies).
-    Positions are implicit: slot s's next token sits at ``lengths()[s]``."""
+    (``ModelAdapter.new_decode_state``): GQA = a StaticCache ring (``kvt/models/gqa.py``, driven by
+    ``kvt/engine/ring.py``; CUDA-graph capturable); MLA = static latent + rope-key + indexer buffers
+    (``kvt/models/mla_dsa.py`` ``MlaDecodeState``, driven by ``kvt/engine/padded.py``; no per-step DynamicCache
+    copies). Positions are implicit: slot s's next token sits at ``lengths()[s]``; a prefix inserted into a slot holds
+    positions [0, length) (an unpadded prefix cache)."""
 
     n_slots: int
     capacity: int
@@ -200,7 +256,13 @@ class DecodeState(Protocol):
 
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
         """One token per slot: ``ids`` [n_slots] int64, ``active`` [n_slots] bool. Returns logits [n_slots, V] fp32;
-        inactive slots are left unchanged."""
+        inactive slots are left unchanged and their logit rows are unspecified (engines ignore them)."""
+        ...
+
+    def compile_step(self, forward: Callable[..., object]) -> None:
+        """Graphable states only (``graphable`` True): run ``step``'s model call through ``forward`` (a
+        ``torch.compile``'d ``model.forward``) with the K/V and step-input buffers marked as static addresses, so CUDA
+        graphs capture; ``extend`` stays eager. Non-graphable states raise NotImplementedError."""
         ...
 
     def evict(self, slot: int) -> None:
@@ -210,8 +272,9 @@ class DecodeState(Protocol):
 
 class PrefixProvider(Protocol):
     """The document prefix of a generation / choice request, built on the receiver. Native arms prefill the receiver;
-    mapped arms prefill the source, ``to_slots``, ``SlotMap.apply(dtype=map_dtype)``, ``from_slots(frozen=False)``;
-    control arms prefill the adapted source. Requests with equal ``key`` share one build (same doc, same arm)."""
+    mapped arms go through :func:`kvt.maps.bridge.mapped_prefix` (source prefill, ``to_slots``,
+    ``SlotMap.apply(dtype=map_dtype)``, ``from_slots(frozen=False)``); control arms prefill the adapted source.
+    Requests with equal ``key`` share one build (same doc, same arm)."""
 
     key: str
     length: int
@@ -223,11 +286,25 @@ class PrefixProvider(Protocol):
 
 # ------------------------------------------------------------------------------------------------- adapter
 class ModelAdapter(ABC):
-    """One loaded model bound to its architecture family. Classmethods run on CPU before any load."""
+    """One loaded model bound to its architecture family. Classmethods run on CPU before any load.
+
+    Class attributes every adapter declares: ``kind`` (its registry name), ``capabilities``, ``engine``, ``ROUTES``
+    (same-kind slot routing: target slot -> the source slots it reads, slot-major; :func:`routing`), ``SLOT_SCHEME``
+    (a version tag of what its slots contain, hashed into stats / run keys next to ``MOMENTS_SCHEME``) and
+    ``left_padded_batches`` (False: the adapter's forward cannot take a left-padded batch, so batched callers fall
+    back to batch 1).
+
+    Instance attributes set by ``load``: ``spec``, ``model``, ``tok``, ``cache``, ``placement``, ``layer_devices``,
+    ``prefill_chunk``, ``dtype`` (the compute / cache dtype: what ``from_slots`` callers pass for the receiver's cache
+    and decode buffers use) and ``rope_provenance`` (the result of :meth:`rope_selfcheck`, which ``load`` runs last;
+    records store it)."""
 
     capabilities: ClassVar[Capability]
     engine: ClassVar[Literal["ring", "padded"]]
     kind: ClassVar[AdapterKind]
+    ROUTES: ClassVar[Mapping[str, tuple[str, ...]]]
+    SLOT_SCHEME: ClassVar[str]
+    left_padded_batches: ClassVar[bool] = True
 
     spec: ModelSpec
     model: nn.Module
@@ -236,10 +313,18 @@ class ModelAdapter(ABC):
     placement: Placement
     layer_devices: tuple[torch.device, ...]
     prefill_chunk: int | None
+    dtype: torch.dtype
+    rope_provenance: Mapping[str, object]
 
     @classmethod
     def has(cls, cap: Capability) -> bool:
         return (cls.capabilities & cap) == cap
+
+    @classmethod
+    def check_options(cls, options: Mapping[str, object]) -> None:
+        """Validate ``ModelSpec.adapter_options`` on CPU (``--plan``). Default: the adapter takes no options."""
+        if options:
+            raise ValueError(f"{cls.__name__} takes no adapter options, got {sorted(options)}")
 
     @classmethod
     @abstractmethod
@@ -279,16 +364,50 @@ class ModelAdapter(ABC):
                                position_ids=position_ids, logits_to_keep=logits_to_keep)
 
     @abstractmethod
-    def to_slots(self, cache: NativeCache, *, stride: int = 1) -> Slots:
-        """RoPE-free slot features of positions 0, stride, 2*stride, ... : slot -> per layer [B, T', width] in the
-        cache dtype (no copy beyond the strip). The cache must be UNPADDED (column t holds position t): left-padded
-        batch caches are decode-only."""
+    def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
+        """RoPE-free slot features of cache columns 0, stride, 2*stride, ... : slot -> per layer [B, T', width] in the
+        cache dtype. The strip runs in float32 and rounds once to the cache dtype (DECISIONS #24 B1).
+
+        ``positions`` [B, T] int64 = the token position of every cache column per row (a left-padded batch: pad
+        columns clamped to 0, real tokens at 0..len-1); the strip uses ``positions[:, ::stride]``. None = column t holds
+        position t, which is only true for an UNPADDED cache: an adapter that knows its cache came from a left-padded
+        forward (a 2-D ``attention_mask`` with zeros) raises ValueError when ``positions`` is None (B2)."""
 
     @abstractmethod
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
-        """Re-apply RoPE at ``positions`` ([T] or [B, T] int64), cast to ``dtype`` and place each layer on its device.
-        ``frozen=True``: a grad-carrying immutable prefix that later forwards extend without copying (stage 2);
-        ``frozen=False``: a plain cache (eval)."""
+        """Re-apply RoPE at token ``positions`` ([T] or [B, T] int64; left-padded rows: pad columns clamped to 0),
+        cast to ``dtype`` and place each layer on its device. ``frozen=True``: a grad-carrying immutable prefix that
+        later forwards extend without copying (stage 2); ``frozen=False``: a plain cache (eval)."""
+
+    def capture_slots(self, ids: Tensor, *, stride: int = 1) -> Slots:
+        """Stage-1 capture of unpadded ``ids`` [B, T]: the RoPE-free slots of one prefill at positions 0..T-1, every
+        ``stride``-th column. ``kvt/stats/capture.py`` calls only this (an adapter whose native prefill is not the
+        best capture path overrides it)."""
+        out = self.prefill(ids, logits_to_keep=1)
+        return self.to_slots(out.cache, stride=stride)
+
+    def mappable_prefix(self, length: int) -> int:
+        """The longest prefix length <= ``length`` the cache can be split at (a block cache rounds down to a block
+        boundary). Default: every length."""
+        return int(length)
+
+    def clone_cache(self, cache: NativeCache, n: int = 1) -> NativeCache:
+        """An independent copy of ``cache``; ``n`` > 1 repeats every batch row ``n`` times (row-major). The only
+        place outside an adapter's own code that copies a native cache."""
+        out = copy.deepcopy(cache)
+        if n > 1:
+            out.batch_repeat_interleave(n)
+        return out
+
+    def rope_selfcheck(self, **kwargs: object) -> Mapping[str, object]:
+        """The load-time RoPE self-check of ``scratchpads/cleanup/rope_audit.md`` section 4 for every slot with RoPE
+        (:func:`kvt.models.rope.rope_selfcheck`): the codecs equal the live rotary module, an 8-token prefill at
+        positions 0 and at a large P strips to the same layer-0 content, and a slot round trip reproduces the cache.
+        Raises on failure; returns the provenance (per slot: the RopeSpec, an inv_freq hash and the measured errors).
+        ``load`` calls it last and stores the result in ``rope_provenance``."""
+        from kvt.models.rope import rope_selfcheck
+
+        return rope_selfcheck(self, **kwargs)  # type: ignore[arg-type]
 
     @abstractmethod
     def new_decode_state(self, n_slots: int, capacity: int) -> DecodeState:
@@ -328,28 +447,73 @@ class ModelAdapter(ABC):
 
 
 # ------------------------------------------------------------------------------------------------- routing
-_ROUTES: dict[tuple[str, str], dict[str, tuple[str, ...]]] = {
-    ("gqa", "gqa"): {"k": ("k",), "v": ("v",)},
-    # critic #1 (glm5_map.py:203-213, :258): keys from keys, latents from latents; only the index reads both,
-    # slot-major (all band rope keys, then all band latents).
-    ("mla_dsa", "mla_dsa"): {"rope_k": ("rope_k",), "latent": ("latent",), "index": ("rope_k", "latent")},
+CROSS_ROUTES: dict[tuple[str, str], Mapping[str, tuple[str, ...]]] = {}
+"""(source kind, receiver kind) -> routing table for pairs of DIFFERENT adapter kinds. Empty: cross-family pairs are
+refused until a table is added here."""
+
+# TRANSITIONAL (deleted by the R2 adapter agents): the same-kind tables of adapters that do not declare ``ROUTES`` yet.
+# critic #1 (glm5_map.py:203-213, :258): keys from keys, latents from latents; only the index reads both, slot-major.
+_UNDECLARED_ROUTES: dict[str, Mapping[str, tuple[str, ...]]] = {
+    "gqa": {"k": ("k",), "v": ("v",)},
+    "mla_dsa": {"rope_k": ("rope_k",), "latent": ("latent",), "index": ("rope_k", "latent")},
 }
 
 
-def routing(src_kind: AdapterKind, tgt_kind: AdapterKind, src_spec: CacheSpec, tgt_spec: CacheSpec) -> Routing:
-    """Target slot -> source slots it reads (slot-major order), for every slot of ``tgt_spec``. Cross-family pairs
-    raise NotImplementedError (refused at DAG build)."""
-    table = _ROUTES.get((src_kind, tgt_kind))
-    if table is None:
-        raise NotImplementedError(f"no slot routing for {src_kind} -> {tgt_kind}")
+def _kind(a: type[ModelAdapter] | str) -> str:
+    return a if isinstance(a, str) else a.kind
+
+
+def _same_kind_routes(a: type[ModelAdapter] | str) -> Mapping[str, tuple[str, ...]]:
+    if isinstance(a, str):
+        from kvt.models.registry import adapter_class
+
+        a = adapter_class(a)
+    routes = getattr(a, "ROUTES", None)
+    if routes is None:
+        if a.kind not in _UNDECLARED_ROUTES:
+            raise NotImplementedError(f"{a.__name__} declares no ROUTES")
+        routes = _UNDECLARED_ROUTES[a.kind]
+    return routes
+
+
+def route_table(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str) -> Mapping[str, tuple[str, ...]]:
+    """The routing table of a (source, receiver) adapter pair, by class or kind name: the receiver's ``ROUTES`` for
+    the same kind, :data:`CROSS_ROUTES` otherwise. Cross-family pairs without a table raise NotImplementedError
+    (refused at DAG build)."""
+    sk, tk = _kind(src), _kind(tgt)
+    if sk == tk:
+        return _same_kind_routes(tgt)
+    if (sk, tk) not in CROSS_ROUTES:
+        raise NotImplementedError(f"no slot routing for {sk} -> {tk}")
+    return CROSS_ROUTES[(sk, tk)]
+
+
+def routing(src: type[ModelAdapter] | str, tgt: type[ModelAdapter] | str, src_spec: CacheSpec,
+            tgt_spec: CacheSpec) -> Routing:
+    """Target slot -> source slots it reads (slot-major order), for every MAPPED slot of ``tgt_spec``
+    (:func:`route_table`). Each route must be well-formed: the source slots exist, a ``state`` slot reads only
+    ``state`` slots (and token slots only non-state ones), spans are equal, and RoPE'd slots agree on
+    ``rope_interleave`` (their stripped bases differ by a permutation otherwise)."""
+    table = route_table(src, tgt)
     out: Routing = {}
-    for slot in tgt_spec.slot_names:
-        if slot not in table:
-            raise ValueError(f"{tgt_kind} target slot {slot!r} has no route")
-        missing = [s for s in table[slot] if s not in src_spec.slot_names]
+    for t in tgt_spec.slots:
+        if not t.mapped:
+            continue
+        if t.name not in table:
+            raise ValueError(f"{_kind(tgt)} target slot {t.name!r} has no route")
+        missing = [s for s in table[t.name] if s not in src_spec.slot_names]
         if missing:
-            raise ValueError(f"route {slot} <- {table[slot]}: source lacks {missing}")
-        out[slot] = table[slot]
+            raise ValueError(f"route {t.name} <- {table[t.name]}: source lacks {missing}")
+        for name in table[t.name]:
+            s = src_spec.slot(name)
+            if (s.kind == "state") != (t.kind == "state"):
+                raise ValueError(f"route {t.name} <- {name}: state slots map only to state slots")
+            if s.span != t.span:
+                raise ValueError(f"route {t.name} <- {name}: span {s.span} != {t.span}")
+            if s.rope is not None and t.rope is not None and s.rope.rope_interleave != t.rope.rope_interleave:
+                raise ValueError(f"route {t.name} <- {name}: rope_interleave {s.rope.rope_interleave} != "
+                                 f"{t.rope.rope_interleave} (the stripped bases differ by a permutation)")
+        out[t.name] = tuple(table[t.name])
     return out
 
 

@@ -1,27 +1,31 @@
 """The one config-driven plot (old ``tools/plot_1013_p1.py`` look): one bar group per eval with 95% document-clustered
 bootstrap CIs, ``kind = "pair"`` (one pair's arms) or ``kind = "ladder"`` (one source, several receivers, one map).
 
-**What is drawn** comes only from config: the evals = the pair's selection (``EvalSelection``: suite + add - drop,
-substitute; n per eval), restricted to the pipeline jobs' evals of that pair; the bars = the pair's ``arms``, with maps
-and controls restricted to the jobs' ``maps`` / ``controls`` and resolved per eval by ``kvt.evals.arms.resolve_arms``
-(own-task arms only on their own bench); display names from ``PairConfig.plot``. Bar order per group: source native |
-maps (config order) | controls | other natives | receiver native; a ``qonly`` arm is a dashed line across its group.
-Supergroups follow ``EvalSpec.group`` (short / long context x reasoning off / on, generation), with the old green
-(short output) / red (long output) backgrounds, separators and the rule box. Chance = ``EvalSpec.chance``, else the
-mean of 1 / options over the plotted items. Every number comes from :mod:`kvt.analysis.results` (exact result files,
-retry merged, scores joined) and one :class:`~kvt.analysis.stats.ClusterBoot` per group (seed 0, 10,000 resamples)
-over the group's common paired item list.
+**What is drawn** comes only from config: the evals = the pair's selection (``EvalSelection.resolve`` + ``n_for``),
+restricted to the pipeline jobs' evals of that pair; the bars = the pair's ``arms``, with maps and controls restricted
+to the jobs' ``maps`` / ``controls`` and resolved per eval by ``kvt.evals.arms.resolve_arms`` (each map / control on
+the evals its entry's ``evals`` scope allows); display names from ``PairConfig.plot``. Bar order per group: source
+native | maps (config order) | controls | other natives | receiver native; a ``qonly`` arm is a dashed line across
+its group. Supergroups follow ``EvalSpec.group`` (short / long context x reasoning off / on, generation), with the old
+green (short output) / red (long output) backgrounds, separators and the rule box. Chance = ``EvalSpec.chance``, else
+the mean of 1 / options over the group's target items. Every number comes from :mod:`kvt.analysis.results` (exact
+result files, retry merged, scores joined) and :class:`~kvt.analysis.stats.ClusterBoot` with the plot's
+``PlotStats`` (``n_boot``, ``boot_seed``, the gap rule).
 
-**Phases.** ``full``: every bar on the eval's first n items; an arm lacking any is "pending k/N". ``screen``: N = the
-largest common prefix that every arm with at least ``screen_n`` items covers (``PipelineConfig.screen_n`` else
-``EvalSpec.screen_n``; old ``reason_ci.analyze_think`` rule); arms below N are "pending k/N"; the label says
-"(screen)" when N < n. A map / control without an artifact is "not fitted" / "not trained".
+**Items (DECISIONS #38).** A group's target = the eval's first N items (``full``: N = the selection's n for the
+eval; ``screen``: N = ``PipelineConfig.screen_n`` else ``EvalSpec.screen_n``, clipped to n). Each bar = that arm's
+mean over EVERY target item it has, with its own document-clustered CI and a tiny ``n=k`` (complete) or ``n=k/N``
+(items still pending) under it; there is no forced intersection. Paired statistics (differences vs the source /
+receiver natives and gap recovered) are computed on the items COMMON to the arms compared, each with its own
+resamples, and every such number carries its own n. A map / control without an artifact is "not fitted" /
+"not trained".
 
 **Footer.** Per arm: backend, GPU, transformers / torch and code commit seen in its rows and headers, with a warning
-when an arm mixes GPUs, versions or commits (keys never contain them; rule 8 stays explicit). Score files of a harness
-scorer must share one harness lock within a plotted group (:class:`MixedHarnessLock` otherwise, critic #21). The
-plotted numbers are also written as JSON next to the PNG (``inputs_sha`` = h16 of every (eval, arm, result key,
-scorer, N) read).
+when an arm mixes GPUs, versions or commits (keys never contain them; rule 8 stays explicit), and a note for arms read
+from migrated files (their header notes go into the JSON). Score rows of a harness scorer must share one harness lock
+within a group: a group with mixed locks is drawn empty with a warning ("refused"), the other groups are unaffected
+(critic #21). Each map's caption says "trained <= L tokens" (DECISIONS #32). The plotted numbers are also written as
+JSON next to the PNG (``inputs_sha`` = h16 of every (eval, arm, result key, scorer, N, items present) read).
 """
 
 from __future__ import annotations
@@ -35,7 +39,7 @@ from pathlib import Path
 from typing import Literal
 
 from kvt.analysis.results import ArmValues, ItemList, pairing, values
-from kvt.analysis.stats import N_BOOT, ClusterBoot, Stat
+from kvt.analysis.stats import ClusterBoot, Stat
 from kvt.config.keys import h16
 from kvt.config.schema import (
     AttnCalibConfig,
@@ -48,6 +52,7 @@ from kvt.config.schema import (
     PairConfig,
     PipelineConfig,
     PlotConfig,
+    PlotStats,
     RecolorConfig,
     ReldepthRidgeConfig,
     RwridgeConfig,
@@ -56,8 +61,8 @@ from kvt.config.schema import (
 )
 from kvt.evals.base import ArmId, ArmRef
 
-__all__ = ["Bar", "Group", "MixedHarnessLock", "PairArtifacts", "PlotInputs", "Table", "build_table",
-           "pair_evals", "plot", "render"]
+__all__ = ["Bar", "Group", "PairArtifacts", "PlotInputs", "Table", "build_table", "pair_evals", "plot", "render",
+           "trained_len"]
 
 Phase = Literal["screen", "full"]
 Role = Literal["source", "map", "control", "extra", "receiver", "qonly"]
@@ -81,10 +86,6 @@ NOUNS = {"zebralogic": "puzzles", "zebralogic_cot": "puzzles", "longhealth_test"
          "bamboo_paperqa_16k": "papers", "qmsum": "meetings", "deveval": "repos", "bcb": "library groups",
          "math500": "problems", "hellaswag": "items", "piqa": "items", "arc_challenge": "items"}
 MIX_FIELDS = ("gpu", "tf", "torch", "code_commit")
-
-
-class MixedHarnessLock(RuntimeError):
-    """A plotted group reads score rows of one harness scorer under different environment locks."""
 
 
 # ------------------------------------------------------------------------------------------------- inputs
@@ -129,8 +130,10 @@ class PlotInputs:
 # ------------------------------------------------------------------------------------------------- table
 @dataclass(frozen=True)
 class Bar:
-    """One bar (or the qonly line): ``label`` = tick label, ``legend`` = legend entry, ``status`` = ``ok`` |
-    ``pending k/N`` | ``not fitted`` | ``not trained``; ``diffs`` = paired differences / gap recovered."""
+    """One bar (or the qonly line): ``label`` = tick label, ``legend`` = legend entry; ``stat`` = the arm's mean over
+    the ``have`` of the group's ``want`` target items it has (None when it has none, or the group is refused);
+    ``status`` = ``ok`` (every target item) | ``partial`` | ``pending`` (none yet) | ``not fitted`` | ``not trained`` |
+    ``refused``; ``diffs`` = paired differences / gap recovered on the common items (each Stat has its own n)."""
 
     arm: str
     role: Role
@@ -142,18 +145,30 @@ class Bar:
     stat: Stat | None
     status: str
     env: Mapping[str, Sequence[str]]
+    have: int = 0
+    want: int = 0
     result_key: str = ""
     diffs: Mapping[str, Stat | None] = field(default_factory=dict)
     retry_pending: int = 0
+    notes: tuple[str, ...] = ()
+
+    @property
+    def n_label(self) -> str:
+        """``n=k`` when complete, else ``n=k/N`` (DECISIONS #38)."""
+        return f"n={self.have}" if self.have == self.want else f"n={self.have}/{self.want}"
 
 
 @dataclass(frozen=True)
 class Group:
+    """One eval: ``n`` = the selection's n for this eval, ``N`` = the phase's target item count (screen: the screen
+    size), ``clusters`` = documents among the target items; ``refused`` = why the group draws no numbers (mixed
+    harness locks), else None."""
+
     eval_id: str
     label: str
     group: str
-    n: int                       # the eval's n for this plot
-    N: int                       # items actually plotted (screen: the common prefix)
+    n: int
+    N: int
     clusters: int
     chance: float | None
     bars: tuple[Bar, ...]
@@ -161,6 +176,7 @@ class Group:
     scorer: str | None
     harness_lock: str | None
     note: str
+    refused: str | None = None
 
 
 @dataclass(frozen=True)
@@ -175,6 +191,7 @@ class Table:
     warnings: tuple[str, ...]
     rule_box: str
     inputs_sha: str
+    stats: PlotStats
 
     def to_json(self) -> dict[str, object]:
         def stat(s: Stat | None) -> object:
@@ -182,31 +199,24 @@ class Table:
 
         def bar(b: Bar) -> dict[str, object]:
             return {"arm": b.arm, "role": b.role, "label": b.label, "status": b.status, "stat": stat(b.stat),
-                    "result_key": b.result_key, "retry_pending": b.retry_pending,
-                    "diffs": {k: stat(v) for k, v in b.diffs.items()}, "env": {k: list(v) for k, v in b.env.items()}}
+                    "have": b.have, "want": b.want, "result_key": b.result_key, "retry_pending": b.retry_pending,
+                    "diffs": {k: stat(v) for k, v in b.diffs.items()}, "env": {k: list(v) for k, v in b.env.items()},
+                    "notes": list(b.notes)}
 
         return {"plot": self.plot, "kind": self.kind, "phase": self.phase, "title": self.title,
-                "inputs_sha": self.inputs_sha, "n_boot": N_BOOT, "warnings": list(self.warnings),
-                "footer": list(self.footer),
+                "inputs_sha": self.inputs_sha, "stats": dataclasses.asdict(self.stats),
+                "warnings": list(self.warnings), "footer": list(self.footer),
                 "groups": [{"eval": g.eval_id, "label": g.label, "group": g.group, "n": g.n, "N": g.N,
                             "screen": g.N < g.n, "clusters": g.clusters, "chance": g.chance, "scorer": g.scorer,
-                            "harness_lock": g.harness_lock, "bars": [bar(b) for b in g.bars],
+                            "harness_lock": g.harness_lock, "refused": g.refused, "bars": [bar(b) for b in g.bars],
                             "qonly": None if g.qonly is None else bar(g.qonly)} for g in self.groups]}
 
 
 # ------------------------------------------------------------------------------------------------- config helpers
 def pair_evals(pair: PairConfig, registry: EvalRegistry) -> list[tuple[str, int]]:
-    """(eval id, n) of a pair's selection: suite + add - drop, then substitute; n = ``n[id]`` | ``n_all`` |
-    ``EvalSpec.n`` (clipped to the eval's n)."""
+    """(eval id, n) of a pair's selection (``EvalSelection.resolve`` / ``n_for``), duplicates removed."""
     sel = pair.evals
-    ids = [i for i in (*registry.suites[sel.suite], *sel.add) if i not in sel.drop]
-    ids = list(dict.fromkeys(sel.substitute.get(i, i) for i in ids))
-    out = []
-    for i in ids:
-        spec = registry.evals[i]
-        n = sel.n.get(i, sel.n_all if sel.n_all is not None else spec.n)
-        out.append((i, min(int(n), spec.n)))
-    return out
+    return [(i, sel.n_for(registry.evals[i])) for i in dict.fromkeys(sel.resolve(registry.suites))]
 
 
 def _jobs(pipeline: PipelineConfig, pair: str) -> tuple[set[str] | None, set[str] | None, set[str] | None]:
@@ -224,12 +234,18 @@ def _restrict(pair: PairConfig, maps: set[str] | None, controls: set[str] | None
     keep_m = {k: v for k, v in pair.maps.items() if maps is None or k in maps}
     keep_c = {k: v for k, v in pair.controls.items() if controls is None or k in controls}
     kept = []
-    for text in (arms if arms is not None else pair.evals.arms):
+    for text in (arms if arms is not None else pair.arms):
         ref = ArmRef.parse(text)
         names = keep_m if ref.kind == "map" else keep_c if ref.kind == "control" else None
         if names is None or any(ref.matches(n) for n in names):
             kept.append(text)
-    return replace(pair, maps=keep_m, controls=keep_c, evals=replace(pair.evals, arms=tuple(kept)))
+    return replace(pair, maps=keep_m, controls=keep_c, arms=tuple(kept))
+
+
+def trained_len(m: MethodConfig) -> int:
+    """The longest sequence a map recipe trains on (DECISIONS #32 "trained <= L tokens"): its stage-1 doc length and
+    its stage-2 data length."""
+    return max(m.stage1.docs.context_len, m.stage2.data.context_len if m.stage2 is not None else 0)
 
 
 def method_label(m: MethodConfig) -> str:
@@ -290,7 +306,7 @@ def _refs(names: Sequence[str], have: Mapping[str, object]) -> dict[str, object]
 
 def _pair_arm_specs(pair: PairConfig, spec: EvalSpec, arts: PairArtifacts, registry: EvalRegistry,
                     endpoints: Mapping[str, object]) -> list[_ArmSpec]:
-    from kvt.evals.arms import map_scope, resolve_arms
+    from kvt.evals.arms import resolve_arms
 
     arms = resolve_arms(pair, spec, maps=_refs(list(pair.maps), arts.maps),
                         controls=_refs(list(pair.controls), arts.controls), endpoints=endpoints,  # type: ignore[arg-type]
@@ -316,7 +332,7 @@ def _pair_arm_specs(pair: PairConfig, spec: EvalSpec, arts: PairArtifacts, regis
             name = a.label.split(":", 1)[1]
             method = pair.maps[name].method
             m = method_label(method)
-            task = map_scope(method, registry) is not None
+            task = method.task() is not None
             color = METHOD_COLORS.get(m, "#7f7f7f")
             if not task:
                 k = method_seen.get(m, 0)
@@ -328,7 +344,7 @@ def _pair_arm_specs(pair: PairConfig, spec: EvalSpec, arts: PairArtifacts, regis
                                 TASK_ALPHA if task else 1.0, "not fitted" if a.map_digest == PENDING else None))
         else:
             name = a.label.split(":", 1)[1]
-            c = control_label(pair.controls[name])
+            c = control_label(pair.controls[name].control)
             color = CONTROL_COLORS.get(c.split(" r")[0], "#ddd0ea")
             out.append(_ArmSpec(a, "control", f"A + {c} (task)", f"A + {c} (task)", color, "black", TASK_ALPHA,
                                 "not trained" if a.ckpt_digest == PENDING else None))
@@ -346,77 +362,108 @@ def _chance(spec: EvalSpec, items: ItemList, ids: Sequence[str]) -> float | None
     return sum(1.0 / x for x in k) / len(k)
 
 
+class _Boots:
+    """One :class:`ClusterBoot` per distinct paired item list of a group (an arm's own items, or the items common to
+    the arms a paired statistic compares), all with the plot's ``n_boot`` / ``boot_seed``."""
+
+    def __init__(self, spec: EvalSpec, items: ItemList, stats: PlotStats) -> None:
+        self.spec, self.items, self.stats = spec, items, stats
+        self.cache: dict[tuple[str, ...], ClusterBoot] = {}
+
+    def of(self, keep: set[str]) -> ClusterBoot:
+        ids, clusters = pairing(self.spec, self.items, keep)
+        if ids not in self.cache:
+            self.cache[ids] = ClusterBoot(ids, clusters, n_boot=self.stats.n_boot, seed=self.stats.boot_seed)
+        return self.cache[ids]
+
+
+def _target(spec: EvalSpec, n: int, items: ItemList, phase: Phase, screen_n: int | None) -> int:
+    """The phase's target item count (module doc)."""
+    n = min(n, len(items.ids))
+    return n if phase == "full" else min(screen_n if screen_n is not None else spec.screen_n, n)
+
+
+def _diffs(arm: str, low: str, high: str, have: Mapping[str, set[str]], vals: Mapping[str, ArmValues],
+           boots: _Boots, stats: PlotStats) -> dict[str, Stat | None]:
+    """Paired differences of ``arm`` vs the ``low`` / ``high`` natives and its gap recovered, each on the items common
+    to the arms it compares (DECISIONS #38)."""
+    out: dict[str, Stat | None] = {}
+    for other in (low, high):
+        common = have[arm] & have.get(other, set())
+        if other and common:
+            out[f"vs {other}"] = boots.of(common).diff_ci(vals[arm].values, vals[other].values)
+    common3 = have[arm] & have.get(low, set()) & have.get(high, set())
+    if low and high and common3:
+        out["gap_recovered"] = boots.of(common3).gap_recovered(
+            vals[arm].values, vals[low].values, vals[high].values, require_sig=stats.gap_require_sig,
+            require_positive=stats.gap_require_positive)
+    return out
+
+
 def _group(spec: EvalSpec, n: int, specs: Sequence[_ArmSpec], inp: PlotInputs, models: Mapping[str, ModelSpec],
-           phase: Phase, screen_n: int | None, *, diff_pairs: Sequence[tuple[str, str, str]]) -> Group:
+           phase: Phase, screen_n: int | None, stats: PlotStats, *,
+           diff_pairs: Sequence[tuple[str, str, str]]) -> Group:
     """``diff_pairs`` = (bar arm, low native arm, high native arm): paired differences + gap recovered."""
     from kvt.scoring.base import score_file_name, scorer_info
 
     items = inp.items_of(spec)
     n = min(n, len(items.ids))
-    wanted = items.prefix(n)
+    N = _target(spec, n, items, phase, screen_n)
+    wanted = items.prefix(N)
     version = inp.bench_version(spec.bench)
     vals: dict[str, ArmValues] = {}
     for s in specs:
         if s.missing is None:
             vals[s.arm.label] = values(spec, s.arm, wanted=wanted, models=models, bench_version=version,
                                        root=inp.root)
-    covers = {k: v.cover(wanted) for k, v in vals.items()}
-    if phase == "full":
-        N = n
-    else:
-        floor = min(screen_n if screen_n is not None else spec.screen_n, n)
-        ok = [c for c in covers.values() if c >= floor]
-        N = min(ok) if ok else floor
-    ids, clusters = pairing(spec, items, N)
-    boot = ClusterBoot(ids, clusters)
-    included = {k for k, v in vals.items() if N and all(i in v.values for i in ids)}
-    lock = None
+    have = {k: set(v.values) for k, v in vals.items()}
+    lock, refused = None, None
     if spec.scorer is not None and scorer_info(spec.scorer).harness:
-        locks = {x for k in included for x in vals[k].harness_locks}
+        locks = {x for k, v in vals.items() if have[k] for x in v.harness_locks}
         if len(locks) > 1:
-            raise MixedHarnessLock(f"{spec.id}: score rows under harness locks {sorted(map(str, locks))}; re-score "
-                                   f"every arm in one environment")
-        lock = next(iter(locks), None)
-    stats = {k: boot.mean_ci({i: vals[k].values[i] for i in ids}) for k in included}
+            refused = f"{spec.id}: score rows under harness locks {sorted(map(str, locks))}; re-score every arm in " \
+                      f"one environment"
+        else:
+            lock = next(iter(locks), None)
+    boots = _Boots(spec, items, stats)
     bars, qonly = [], None
     for s in specs:
         v = vals.get(s.arm.label)
+        k = len(have.get(s.arm.label, ()))
+        stat: Stat | None = None
+        diffs: dict[str, Stat | None] = {}
         if s.missing is not None:
             status = s.missing
-        elif s.arm.label in included:
-            status = "ok"
+        elif refused is not None:
+            status = "refused"
         else:
-            status = f"pending {sum(1 for i in ids if v is not None and i in v.values)}/{N}"
-        diffs: dict[str, Stat | None] = {}
-        for arm, low, high in diff_pairs:
-            if arm != s.arm.label or arm not in included:
-                continue
-            sub = {k: {i: vals[k].values[i] for i in ids} for k in (arm, low, high) if k in included}
-            if low in sub:
-                diffs[f"vs {low}"] = boot.diff_ci(sub[arm], sub[low])
-            if high in sub:
-                diffs[f"vs {high}"] = boot.diff_ci(sub[arm], sub[high])
-            if low in sub and high in sub:
-                diffs["gap_recovered"] = boot.gap_recovered(sub[arm], sub[low], sub[high])
+            status = "ok" if k and k == N else "partial" if k else "pending"
+            if k:
+                stat = boots.of(have[s.arm.label]).mean_ci(v.values)  # type: ignore[union-attr]
+                for arm, low, high in diff_pairs:
+                    if arm == s.arm.label:
+                        diffs = _diffs(arm, low, high, have, vals, boots, stats)
         b = Bar(arm=s.arm.label, role=s.role, label=s.label, legend=s.legend, face=s.face, edge=s.edge, alpha=s.alpha,
-                stat=stats.get(s.arm.label), status=status, env=v.env if v is not None else {},
+                stat=stat, status=status, env=v.env if v is not None else {}, have=k, want=N,
                 result_key=v.result_key if v is not None else "", diffs=diffs,
-                retry_pending=v.retry_pending if v is not None else 0)
+                retry_pending=v.retry_pending if v is not None else 0, notes=v.notes if v is not None else ())
         if s.role == "qonly":
             qonly = b
         else:
             bars.append(b)
+    G = len({items.docs[i] for i in wanted})
     metric = METRICS.get(spec.scorer or "")
     if metric:      # free-text generation (old gen groups): items, clusters and the metric
-        label = f"{spec.label}\nn={N} items, {boot.G} {NOUNS.get(spec.bench, 'documents')}"
+        label = f"{spec.label}\n{N} items, {G} {NOUNS.get(spec.bench, 'documents')}"
     else:
-        label = f"{spec.label}\nn={N} questions"
+        label = f"{spec.label}\n{N} questions"
     label += (f" (screen of {n})" if N < n else "") + (f"\n{metric}" if metric else "")
-    pending = [b for b in bars if b.status != "ok"]
-    note = f"{len(pending)} arm(s) pending" if pending else ""
-    return Group(eval_id=spec.id, label=label, group=spec.group, n=n, N=N, clusters=boot.G,
-                 chance=_chance(spec, items, ids), bars=tuple(bars), qonly=qonly,
-                 scorer=score_file_name(spec.scorer) if spec.scorer else None, harness_lock=lock, note=note)
+    open_ = [b for b in bars if b.status not in ("ok", "refused")]
+    note = refused or (f"{len(open_)} arm(s) incomplete" if open_ else "")
+    return Group(eval_id=spec.id, label=label, group=spec.group, n=n, N=N, clusters=G,
+                 chance=_chance(spec, items, wanted), bars=tuple(bars), qonly=qonly,
+                 scorer=score_file_name(spec.scorer) if spec.scorer else None, harness_lock=lock, note=note,
+                 refused=refused)
 
 
 # ------------------------------------------------------------------------------------------------- footer
@@ -427,6 +474,8 @@ def _footer(groups: Sequence[Group]) -> tuple[list[str], list[str]]:
             d = per.setdefault(b.label, {})
             for k, vs in b.env.items():
                 d.setdefault(k, set()).update(vs)
+            if b.notes:
+                d.setdefault("notes", set()).update(b.notes)
     lines, warns = [], []
     for label, d in per.items():
         if not d:
@@ -439,6 +488,8 @@ def _footer(groups: Sequence[Group]) -> tuple[list[str], list[str]]:
         if d.get("served"):
             parts.append(f"served {', '.join(sorted(d['served']))}")
         lines.append(f"{label}: " + "; ".join(parts))
+        if d.get("notes"):
+            lines.append(f"{label}: read from migrated files ({len(d['notes'])} provenance note(s) in the JSON)")
         for k in MIX_FIELDS:
             if len(d.get(k, ())) > 1:
                 warns.append(f"WARNING: {label} mixes {k} {', '.join(sorted(d[k]))}")
@@ -449,11 +500,12 @@ def _footer(groups: Sequence[Group]) -> tuple[list[str], list[str]]:
     if scorers:
         lines.append("scorers: " + "; ".join(f"{s} (harness lock {', '.join(sorted(locks))})"
                                              for s, locks in sorted(scorers.items())))
+    warns += [f"WARNING: refused {g.refused}" for g in groups if g.refused]
     return lines, warns
 
 
 def _inputs_sha(groups: Sequence[Group]) -> str:
-    rows = sorted([g.eval_id, b.arm, b.result_key, g.scorer or "", g.N]
+    rows = sorted([g.eval_id, b.arm, b.result_key, g.scorer or "", g.N, b.have]
                   for g in groups for b in (*g.bars, *((g.qonly,) if g.qonly else ())))
     return h16(rows)
 
@@ -471,6 +523,7 @@ def _map_caption(pair: PairConfig, names: set[str]) -> list[str]:
         e = pair.maps[name]
         ov = ", ".join(f"{k}={json.dumps(v, default=str)}" for k, v in e.override.items())
         out.append(f"{name} = preset {e.preset}" + (f" + {ov}" if ov else "")
+                   + f"; trained <= {trained_len(e.method)} tokens"
                    + (f" (legacy {e.legacy_run_key})" if e.legacy_run_key else ""))
     return out
 
@@ -496,7 +549,7 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
             src = next((s.arm.label for s in specs if s.role == "source"), "")
             recv = next((s.arm.label for s in specs if s.role == "receiver"), "")
             dp = [(s.arm.label, src, recv) for s in specs if s.role in ("map", "control", "extra")]
-            groups.append(_group(spec, n, specs, inputs, models, phase, pipeline.screen_n, diff_pairs=dp))
+            groups.append(_group(spec, n, specs, inputs, models, phase, pipeline.screen_n, cfg.stats, diff_pairs=dp))
         S, R = pair.plot.source, pair.plot.receiver
         title = f"{S}→{R} KV-cache transfer: accuracy per benchmark (A = {S} alone, B = {R} alone)"
         used = {b.arm.split(":", 1)[1] for g in groups for b in g.bars if b.role == "map"}
@@ -530,7 +583,7 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
                 by_role = {s.role: s.arm.label for s in specs_k}
                 if "map" in by_role:
                     dp.append((by_role["map"], by_role.get("source", ""), by_role.get("receiver", "")))
-            groups.append(_group(spec, n, specs, inputs, models, phase, pipeline.screen_n, diff_pairs=dp))
+            groups.append(_group(spec, n, specs, inputs, models, phase, pipeline.screen_n, cfg.stats, diff_pairs=dp))
         S = pairs[0].plot.source
         title = (f"Receiver-size ladder: one {S}-source map per receiver "
                  f"({S} → {' / '.join(p.plot.receiver for p in pairs)})")
@@ -539,10 +592,11 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
         rule = "light = source→receiver map, solid = receiver native\n" \
                "green background = short output, red background = long output"
     if phase == "screen":
-        title += " — screen (common prefix of all arms)"
+        title += " — screen (each eval's first screen_n items)"
     footer, warns = _footer(groups)
     return Table(plot=cfg.name, kind=cfg.kind, phase=phase, title=title, subtitle=tuple(sub), groups=tuple(groups),
-                 footer=tuple(footer), warnings=tuple(warns), rule_box=rule, inputs_sha=_inputs_sha(groups))
+                 footer=tuple(footer), warnings=tuple(warns), rule_box=rule, inputs_sha=_inputs_sha(groups),
+                 stats=cfg.stats)
 
 
 def _ladder_specs(got: Sequence[_ArmSpec], pair: PairConfig, map_name: str, color: str) -> list[_ArmSpec]:
@@ -576,8 +630,11 @@ def render(table: Table, out: Path) -> Path:
 
     n_bars = sum(len(g.bars) for g in table.groups)
     width = min(60.0, max(22.0, 0.2 * n_bars + 0.35 * len(table.groups) + 4))
-    foot = list(table.warnings) + list(table.footer) + [f"inputs {table.inputs_sha}; CIs: 95% cluster bootstrap, "
-                                                        f"{N_BOOT} resamples, seed 0"]
+    st = table.stats
+    foot = list(table.warnings) + list(table.footer) + [
+        f"inputs {table.inputs_sha}; CIs: 95% document-cluster bootstrap ({st.ci}), {st.n_boot} resamples, seed "
+        f"{st.boot_seed}; each bar = every item that arm has (n under the bar; n=k/N: items pending); paired "
+        f"statistics on the items common to the arms compared (n in the JSON)"]
     foot_in = 0.14 * len(foot) + 0.1            # inches of footer text below the group labels
     height = 8.5 + foot_in
     fig, ax = plt.subplots(figsize=(width, height))
@@ -606,6 +663,9 @@ def render(table: Table, out: Path) -> Path:
                 legend.setdefault((b.face, b.alpha, b.edge), b.legend)
             else:
                 ax.text(x, 0.01, b.status, rotation=90, fontsize=6, ha="center", va="bottom", color="#777777")
+            if b.status not in ("not fitted", "not trained", "refused"):       # tiny n under the bar (DECISIONS #38)
+                ax.text(x, -0.008, b.n_label, rotation=90, fontsize=5.5, ha="center", va="top", color="#333333",
+                        transform=blended_transform_factory(ax.transData, ax.transAxes))
             ticks.append(x)
             ticklabels.append(b.label)
             x += 1.0
@@ -629,6 +689,7 @@ def render(table: Table, out: Path) -> Path:
                 transform=ax.get_xaxis_transform())
     ax.set_xticks(ticks)
     ax.set_xticklabels(ticklabels, rotation=90, fontsize=7)
+    ax.tick_params(axis="x", pad=30)                     # room for the n labels between the axis and the ticks
     for gx, lab in group_mid:
         ax.text(gx, (0.135 * 8.5 + foot_in) / height, lab, ha="center", va="top", fontsize=8.5,
                 transform=blended_transform_factory(ax.transData, fig.transFigure))
@@ -657,7 +718,7 @@ def render(table: Table, out: Path) -> Path:
     fig.legend(handles=handles, ncol=min(len(handles), 8), loc="upper center", bbox_to_anchor=(0.5, y),
                frameon=False, fontsize=9.5)
     fig.text(0.01, 0.005, "\n".join(foot), ha="left", va="bottom", fontsize=7, color="#333333", family="monospace")
-    fig.subplots_adjust(left=0.035, right=0.995, top=min(0.84, y - 0.095), bottom=(0.37 * 8.5 + foot_in) / height)
+    fig.subplots_adjust(left=0.035, right=0.995, top=min(0.84, y - 0.095), bottom=(0.40 * 8.5 + foot_in) / height)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130)
@@ -678,8 +739,8 @@ def plot(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, out: Path,
 
 
 def _legacy_artifacts(cfg: PlotConfig) -> dict[str, PairArtifacts]:
-    """Artifacts known from config alone: legacy maps live at ``maps/<pair>/<legacy_run_key>/`` (digest read from the
-    record)."""
+    """Artifacts known from config alone: legacy maps live at ``maps/legacy/<pair>/<legacy_run_key>/`` (DECISIONS #35;
+    digest read from the record)."""
     from kvt import paths
     from kvt.config.load import load_pair
     from kvt.evals.arms import ArtifactRef
@@ -694,7 +755,7 @@ def _legacy_artifacts(cfg: PlotConfig) -> dict[str, PairArtifacts]:
         for m, e in pair.maps.items():
             if e.legacy_run_key is None:
                 continue
-            rec = paths.hot(paths.map_record_rel(pair.name, e.legacy_run_key))
+            rec = paths.hot(paths.legacy_map_record_rel(pair.name, e.legacy_run_key))
             if rec.exists():
                 maps[m] = ArtifactRef(key=e.legacy_run_key, digest=str(json.loads(rec.read_text())["digest"]))
         out[name] = PairArtifacts(maps=maps)

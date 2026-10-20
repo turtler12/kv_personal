@@ -8,6 +8,12 @@
 
 extends = "_defaults"
 
+[defaults]
+# sampler = old reason.py top-k / top-p inverse-CDF sampler (one fp64 uniform per token); loop = old
+# reason.is_looping (period 4..256, >= 3 repeats, checked every 256 tokens), stop_loops = True.
+sampler = "continuous-v1"
+loop = { min_period = 4, max_period = 256, repeats = 3, check_every = 256, stop = true }
+
 [zebralogic_traces]
 bench = "zebralogic"
 mode = "traces"
@@ -25,6 +31,13 @@ label = "ZebraLogic"
 chance = "none"
 task_splits = true
 screen_n = 465
+order = "bench"
+data = ["eval-raw"]
+[zebralogic_traces.prompt]
+context = "Solve the following logic puzzle.\n\n{puzzle}"
+question = "Question: {question}"
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+strip_before_instruction = false
 
 [quality_traces]
 bench = "quality_d50q10"
@@ -43,6 +56,11 @@ label = "QuALITY"
 chance = "none"
 task_splits = true
 screen_n = 1280
+order = "bench"
+data = ["eval-hf-datasets", "eval-raw"]
+[quality_traces.prompt]
+context = "{article}\n\n"
+question = "Question: {question}"
 
 [contractnli_traces]
 bench = "contractnli_d50q10"
@@ -61,6 +79,11 @@ label = "ContractNLI"
 chance = "none"
 task_splits = true
 screen_n = 1280
+order = "bench"
+data = ["eval-hf-datasets", "eval-raw"]
+[contractnli_traces.prompt]
+context = "Contract:\n{premise}\n\n"
+question = "Hypothesis: {hypothesis}\nQuestion: According to the contract, is the hypothesis true?"
 
 [bamboo_traces]
 bench = "bamboo_paperqa_16k"
@@ -79,6 +102,11 @@ label = "BAMBOO PaperQA"
 chance = "none"
 task_splits = true
 screen_n = 67
+order = "bench"
+data = ["eval-raw"]
+[bamboo_traces.prompt]
+context = "Paper:\n{paper}\n\n"
+question = "Question: {question}"
 
 [longhealth_traces]
 bench = "longhealth_test"
@@ -97,6 +125,11 @@ label = "LongHealth"
 chance = "none"
 task_splits = true
 screen_n = 160
+order = "bench"
+data = ["eval-hf-datasets", "eval-raw"]
+[longhealth_traces.prompt]
+context = "{record}"
+question = "Question: {question}"
 
 [longbench2_traces]
 bench = "longbench2_28k"
@@ -115,6 +148,11 @@ label = "LongBench v2"
 chance = "none"
 task_splits = true
 screen_n = 15
+order = "bench"
+data = ["eval-raw"]
+[longbench2_traces.prompt]
+context = "Document:\n{document}\n\n"
+question = "Question: {question}"
 
 [deveval_traces]
 bench = "deveval"
@@ -133,6 +171,12 @@ label = "DevEval (code)"
 chance = "none"
 task_splits = true
 screen_n = 454
+order = "bench"
+data = ["eval-raw"]
+[deveval_traces.prompt]
+context = "{code_above}"
+question = "Please complete the {name} function based on the code above.\n\n{completion}"
+chat_instruction = ""
 
 [qmsum_traces]
 bench = "qmsum"
@@ -151,6 +195,12 @@ label = "QMSum (summarization)"
 chance = "none"
 task_splits = true
 screen_n = 1280
+order = "bench"
+data = ["eval-raw"]
+[qmsum_traces.prompt]
+context = "{transcript}"
+question = "Answer the following query about the meeting above in about 80 words.\nQuery: {query}"
+chat_instruction = ""
 
 [math500_traces]
 bench = "math500"
@@ -169,6 +219,12 @@ label = "MATH-500 (math)"
 chance = "none"
 task_splits = true
 screen_n = 1280
+order = "bench"
+data = ["eval-raw"]
+[math500_traces.prompt]
+context = "{problem}"
+question = 'Solve the problem above. Put your final answer within \boxed{{}}.'
+chat_instruction = ""
 
 [bcb_traces]
 bench = "bcb"
@@ -187,3 +243,9 @@ label = "BigCodeBench (code)"
 chance = "none"
 task_splits = true
 screen_n = 564
+order = "bench"
+data = ["eval-raw"]
+[bcb_traces.prompt]
+context = "```python\n{complete_prompt}\n```"
+question = "Please provide a self-contained Python script that solves the problem above in a markdown code block."
+chat_instruction = ""

@@ -8,10 +8,17 @@
 # fit is NOT rc-f6d4a0544319 (no BOS). The two maps fitted WITHOUT <s> are read-only legacy entries (DECISIONS #7):
 #   legacy_sup1k      = rc-f6d4a0544319 (nu 8, no BOS)
 #   legacy_sup1k_nu16 = rc-534afba18e33 (nu 16, no BOS)
-# addressed by legacy_run_key (maps/<pair>/rc-<hash>/, the record holds the no-BOS identities they were trained with);
+# addressed by legacy_run_key (maps/legacy/<pair>/rc-<hash>/ + LEGACY.md; the record holds the no-BOS identities
+# they were trained with);
 # never fitted, never re-keyed under today's identity, so they cannot collide with sup1k / sup1k_nu16.
 source = "ministral-3b"
 receiver = "mistral-128b"
+# preset 32768 -> 31500 Mistral tokens: the same 232 docs survive (1018 run; #20)
+stage1_context_len = { "32768" = 31500 }
+# #23: a never-thinking receiver supervises 'answer' (= the whole turn, as before)
+map_override = { "stage2.cont.supervise" = "answer" }
+# What runs on the selected evals (DECISIONS #25; map / control arms on the evals their entry's scope allows).
+arms = ["native:source", "map:sup1k_nu16", "native:receiver"]
 [layout]
 # 3 x H200 (old 1018 fit: receiver on GPUs 0-2, the 3B source + map on GPU 0, which takes a 0.6 share of the 128B's
 # layers, old KVT_RECEIVER_GPU0_SHARE = 0.6 -> 20/34/34 layers). Evals: equal shares (old evals used share 1.0).
@@ -25,36 +32,38 @@ parity_n = 0
 
 [maps.sup1k]
 preset = "kvlingo"
-override = { "stage1.docs.context_len" = 31500 }
+evals = "selection"
 [maps.sup1k_nu16]
 preset = "kvlingo"
-override = { "stage1.nu" = 16, "stage1.docs.context_len" = 31500 }
+evals = "selection"
+override = { "stage1.nu" = 16 }
 [maps.legacy_sup1k]
 preset = "kvlingo"
-override = { "stage1.docs.context_len" = 31500 }
+evals = "selection"
 legacy_run_key = "rc-f6d4a0544319"
 [maps.legacy_sup1k_nu16]
 preset = "kvlingo"
-override = { "stage1.nu" = 16, "stage1.docs.context_len" = 31500 }
+evals = "selection"
+override = { "stage1.nu" = 16 }
 legacy_run_key = "rc-534afba18e33"
 [maps.smoke]
 preset = "kvlingo-smoke"
+evals = "selection"
 
-[controls]                      # no controls for this pair (DECISIONS #2)
+[controls]                      # no controls for this pair (DECISIONS #26: presets in configs/controls, none run by default)
 
 # 1018 Mistral protocol (old full_evals.sh, plot_1018_mistral.py; DECISIONS #8): the mistral13 suite = the 18 evals
 # without the five long-QA _think evals (user decision: under reasoning_effort none the 3B answers at once) and
 # ZebraLogic as zebralogic_cot (visible CoT; no thinking toggle). n: DevEval 500 and QMSum 274 (every item), every
-# other eval the first 200 (old --examples 200; BAMBOO 84 and LongBench v2 97 = all). Plotted map = sup1k_nu16 (the
+# other eval the first 200 (old --examples 200; n_all clips: BAMBOO 84 and LongBench v2 97 = all). Plotted map = sup1k_nu16 (the
 # 1018 winner, fdbb2bdf6ef3, fitted with <s>: today's identity).
 [evals]
 suite = "mistral13"
 add = []
 drop = []
 substitute = {}
-n = { "deveval" = 500, "qmsum" = 274, "bamboo_off" = 84, "longbench2_off" = 97 }
+n = { "deveval" = 500, "qmsum" = 274 }
 n_all = 200
-arms = ["native:source", "map:sup1k_nu16", "native:receiver"]
 
 [plot]
 source = "Ministral-3-3B"

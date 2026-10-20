@@ -1,0 +1,9 @@
+# th_fkdf_longhealth_lr5e-06_s0-ep3: 8b_think: 159 / 160 finished; fixed E* = 3: eff batch 8
+extends = "_ft-distill"
+task = "longhealth_test"
+prompts_eval = "longhealth_think"
+target = "eval_rows"
+target_eval = "longhealth_think"
+n_train = 160
+checkpoint_epoch = 3
+eff_batch = 8

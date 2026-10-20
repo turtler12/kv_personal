@@ -1,0 +1,112 @@
+"""Numeric constants that may live in ``kvt/`` code (DECISIONS #33 (c)/(d)); everything else is a hidden constant.
+
+DECISIONS #33: anything that changes WHICH data is used, how it is tokenized, truncated, filtered, ordered or
+supervised, or what the result is, is (a) a config field (hashed, no default, set in the presets), (b) a provenance
+field of a pinned data file, (c) a numerics-only ``[speed]`` knob, or (d) a documented true constant. Only (c)/(d)
+may be a code constant, and only when listed here with a category and the reason it cannot change a result.
+
+Categories:
+
+* ``definition``: a true constant of a method, format or device (a loss epsilon, the fp8 range, a unit).
+* ``numerics``: memory / batching / chunking heuristics that change floats or speed, never which data or rule.
+* ``ops``: process plumbing (timeouts, polling, heartbeats, retries of transport errors, exit codes, scheduling).
+* ``check``: a value that only verifies or refuses (a pinned row count, a self-check tolerance, a plan margin).
+* ``style``: plot appearance.
+* ``speed``: the default of a ``SpeedConfig`` knob (DECISIONS #33 (c)).
+
+Keys: ``<repo path>::<NAME>`` for module constants, ``<repo path>::<Class>.<name>`` for class attributes. The
+master list of what is NOT allowed is ``scratchpads/cleanup/hidden_constants.md`` (section 2a); its HID rows must
+become fields, not entries here.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+Category = Literal["definition", "numerics", "ops", "check", "style", "speed"]
+
+ALLOWED: dict[str, tuple[Category, str]] = {
+    # ---- analysis
+    "kvt/analysis/plot.py::TASK_ALPHA": ("style", "bar alpha of task-map bars"),
+    # ---- config
+    "kvt/config/validate.py::TRACE_MARGIN": (
+        "check", "plan-time refusal: thinking traces need trace_tokens + 64 new tokens (budget check only)"),
+    "kvt/config/schema.py::SpeedConfig.moments_checkpoint_docs": ("speed", "resume cadence of moment capture"),
+    "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "rwridge query block (hidden_constants R10)"),
+    # ---- controls
+    "kvt/controls/finetune.py::ACT_BYTES_PER_TOKEN_LAYER_DMODEL": (
+        "numerics", "activation-size estimate for recompute 'auto' (memory only)"),
+    "kvt/controls/finetune.py::ACT_SHARE": ("numerics", "recompute 'auto' threshold (memory only)"),
+    "kvt/controls/finetune.py::_NO_SPEED": ("numerics", "controls' batching (batch 1, no token cap): speed only"),
+    "kvt/controls/finetune.py::_KL": (
+        "definition", "the LoRA-KL control objective: full-vocab forward KL, weight 1 (hidden_constants L-13)"),
+    # ---- engine
+    "kvt/engine/base.py::UniformStream._MIN": (
+        "numerics", "initial length of the prefix-stable uniform stream (regrown on demand; draws never change)"),
+    "kvt/engine/padded.py::AUTO_MAX_SLOTS": ("numerics", "'auto' decode slots per bucket (hidden_constants R7)"),
+    "kvt/engine/padded.py::BUCKET_MIN": ("numerics", "smallest decode bucket (hidden_constants R8)"),
+    "kvt/engine/padded.py::FREE_FRACTION": ("numerics", "share of free device memory for decode-state KV"),
+    "kvt/engine/padded.py::DEVICE_RESERVE": ("numerics", "bytes kept free per device"),
+    "kvt/engine/padded.py::PREFILL_COPIES": ("numerics", "transient prefix caches reserved per prefill"),
+    "kvt/engine/ring.py::RECOMPILE_LIMIT": ("numerics", "torch.compile recompile limit"),
+    # ---- evals
+    "kvt/evals/benches/generation.py::QMSUM_QUERIES_TEST": (
+        "check", "row count of the pinned QMSum test split (load refuses a different file)"),
+    # ---- gen
+    "kvt/gen/openrouter.py::ATTEMPTS": ("ops", "transport retries (hidden_constants Q5: errors only)"),
+    "kvt/gen/openrouter.py::FATAL_HTTP": ("ops", "HTTP codes never retried (hidden_constants Q5)"),
+    "kvt/gen/openrouter.py::SEED_MOD": ("definition", "range of the provider seed field (int32)"),
+    # ---- methods
+    "kvt/methods/attn_calib.py::KL_EPS": ("definition", "log(p + eps) in the key KL (old calibration_loss)"),
+    "kvt/methods/attn_calib.py::HOST_SHARE": ("numerics", "layer-group host budget (calib_host_gb 'auto')"),
+    "kvt/methods/attn_calib.py::HOST_CAP_BYTES": ("numerics", "layer-group host budget cap (calib_host_gb 'auto')"),
+    "kvt/methods/attn_calib.py::DEVICE_SHARE": ("numerics", "when captures move to the device once (memory only)"),
+    # ---- models
+    "kvt/models/fp8_grad.py::FP8_MAX_OUT_ELEMS": ("definition", "int32 offset limit of one fp8 kernel call"),
+    "kvt/models/gqa.py::CACHE_ALIGN": ("numerics", "decode-state column alignment (matmul speed)"),
+    "kvt/models/mla_absorb.py::FP8_MAX": ("definition", "largest finite float8 e4m3fn magnitude"),
+    "kvt/models/mla_dsa.py::MIN_TRANSFORMERS": ("check", "oldest transformers with the needed MLA classes"),
+    "kvt/models/rope.py::SELFCHECK_TOKENS": ("check", "prefill length of the RoPE self-check (rope_audit s4)"),
+    "kvt/models/rope.py::SELFCHECK_TOL": ("check", "RoPE self-check tolerances (rope_audit s4)"),
+    # ---- pipeline
+    "kvt/pipeline/dag.py::COST": ("ops", "relative step cost, critical-path ordering only"),
+    "kvt/pipeline/dag.py::TIER": ("ops", "step priority tiers, ordering only"),
+    "kvt/pipeline/runner.py::TICK_S": ("ops", "runner poll period"),
+    "kvt/pipeline/runner.py::OOM_EXIT": ("ops", "exit code of an out-of-memory step"),
+    "kvt/pipeline/runner.py::LOG_TAIL_BYTES": ("ops", "log tail scanned for OOM patterns"),
+    "kvt/pipeline/runner.py::STATUS_EVERY_S": ("ops", "status print period"),
+    "kvt/pipeline/runner.py::EXIT_OK": ("ops", "runner exit code"),
+    "kvt/pipeline/runner.py::EXIT_FAILED": ("ops", "runner exit code"),
+    "kvt/pipeline/runner.py::EXIT_PLAN": ("ops", "runner exit code"),
+    "kvt/pipeline/runner.py::EXIT_STOPPED": ("ops", "runner exit code"),
+    "kvt/pipeline/runner.py::EXIT_WRITER": ("ops", "runner exit code"),
+    "kvt/pipeline/scheduler.py::STARVE_S": ("ops", "starvation guard of big GPU steps"),
+    "kvt/pipeline/scheduler.py::TOKEN_CAPS": ("ops", "concurrent io_heavy steps"),
+    "kvt/pipeline/scheduler.py::DEFAULT_TOKEN_CAP": ("ops", "concurrent steps per other token"),
+    # ---- scoring
+    "kvt/scoring/bcb.py::N_TASKS": ("check", "row count of the pinned BigCodeBench parquet"),
+    "kvt/scoring/workers/bcb_worker.py::MAX_AS": ("definition", "BCB sandbox limit, pinned by the harness lock (S11)"),
+    "kvt/scoring/workers/bcb_worker.py::MAX_DATA": ("definition", "BCB sandbox limit, pinned by the harness lock"),
+    "kvt/scoring/workers/bcb_worker.py::MAX_STACK": ("definition", "BCB sandbox limit, pinned by the harness lock"),
+    "kvt/scoring/workers/bcb_worker.py::MIN_TIME": ("definition", "BCB sandbox limit, pinned by the harness lock"),
+    "kvt/scoring/workers/bcb_worker.py::GT_TIME": ("definition", "BCB sandbox limit, pinned by the harness lock"),
+    "kvt/scoring/workers/bcb_worker.py::OUTER_TIMEOUT_S": (
+        "definition", "BCB outer timeout, pinned by the harness lock (S11)"),
+    # ---- stats
+    "kvt/stats/moments.py::CHUNK_ROWS": ("numerics", "rows per accumulation GEMM (hidden_constants R3)"),
+    # ---- store
+    "kvt/store/atomic.py::CHUNK": ("ops", "bytes per read() of the robust reader"),
+    "kvt/store/sync.py::PROBE_TIMEOUT_S": ("ops", "durable-volume probe timeout"),
+    "kvt/store/writer.py::HEARTBEAT_S": ("ops", "WRITER claim refresh, display only (never takes over)"),
+    # ---- train
+    "kvt/train/batching.py::GPU_SHARE": ("numerics", "'auto' train batch: device share (hidden_constants R4)"),
+    "kvt/train/batching.py::HOST_SHARE": ("numerics", "'auto' train batch: host share (R4)"),
+    "kvt/train/batching.py::SRC_CACHE_SHARE": ("numerics", "'auto' held-out source cache share (R4)"),
+    "kvt/train/batching.py::MAX_HELDOUT_BATCH": ("numerics", "'auto' held-out batch cap (R4)"),
+    "kvt/train/losses.py::TOPK_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
+    "kvt/train/losses.py::REL_MSE_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
+    "kvt/train/losses.py::PROB_FLOOR": ("definition", "loss epsilon (hidden_constants H12)"),
+    "kvt/train/teacher.py::GiB": ("definition", "unit"),
+    "kvt/train/teacher.py::AUTO_GPU_SHARE": ("numerics", "'auto' teacher memo device tier (memory only)"),
+    "kvt/train/teacher.py::AUTO_HOST_SHARE": ("numerics", "'auto' teacher memo host tier (memory only)"),
+}

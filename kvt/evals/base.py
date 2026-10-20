@@ -19,6 +19,8 @@ from kvt.config.schema import BackendId, MapDtype
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
+    from kvt.scoring.common import Reply
+
 ArmKind = Literal["native", "qonly", "mapped", "control"]
 ItemSet = Literal["eval", "task_train", "task_val"]
 Pass = Literal["first", "retry"]
@@ -93,10 +95,12 @@ class ResultRow:
     """One scored-or-scorable item of one pass. ``pass_`` serialises as ``"pass"``. Choice rows: ``pred`` / ``gold``
     letters or option index, ``correct``, ``option_nll`` (option_nll format) or ``option_mass`` (letters), no
     generation fields. Generate / traces rows: ``finish``, token counts, ``text``; ``correct`` from an in-run scorer
-    (letter benches) or None (scored later); ``looped`` = out of budget and repeating; ``think_closed`` = the think
-    block was closed; ``context_tokens`` = tokens of the mapped / context piece (0 without context); ``sampler`` =
-    ``kvt.engine.base.SAMPLER``; ``gen_ids`` only on traces rows (trained on as generated); ``served`` = provenance
-    (hf: revision, gpu, tf, torch; openrouter: dated slug, provider, quantization)."""
+    (letter benches) or None (scored later); ``looped`` = out of budget and repeating; ``think_closed`` /
+    ``think_tokens`` = ``ChatFormat.think_stats`` of the generated ids (closed = a close marker was generated; think
+    tokens = the ids before it, or every id when none was; (False, 0) for a format without reasoning markers); ``context_tokens`` = tokens of the mapped / context piece (0 without context);
+    ``sampler`` = ``kvt.engine.base.SAMPLER``; ``gen_ids`` on traces rows and on generate rows over task splits
+    (both trained on as generated: traces, SFT ``eval_rows`` targets), never on eval-set rows; ``served`` =
+    provenance (hf: revision, gpu, tf, torch; openrouter: dated slug, provider, quantization)."""
 
     id: str
     doc: str
@@ -150,7 +154,9 @@ class ResultRow:
 class ResultHeader:
     """First line of a result RowLog (``{"header": {...}}``). ``protocol`` = ``EvalSpec.protocol()``; ``arm`` = the
     keyed arm fields (result_key input); ``env`` = {"gpu", "tf", "torch", "host"} of the writer (recorded, never
-    keyed); ``served_pin`` = OpenRouter dated slug / provider / quantization pinned from the first row (drift refused)."""
+    keyed); ``served_pin`` = OpenRouter dated slug / provider / quantization pinned from the first row (drift refused);
+    ``notes`` = free-text provenance, never keyed (a migrated file: which legacy files it came from and what was
+    re-derived)."""
 
     format: str
     result_key: str
@@ -167,6 +173,7 @@ class ResultHeader:
     env: Mapping[str, str]
     served_pin: Mapping[str, str] | None
     created: str
+    notes: tuple[str, ...] = ()
 
 
 # ------------------------------------------------------------------------------------------------- benches
@@ -196,7 +203,9 @@ class Bench(Protocol):
     def items(self, which: ItemSet, filter_tok: PreTrainedTokenizerBase) -> Sequence[BenchItem]: ...
 
     def extract(self, text: str) -> str | None:
-        """The answer of a generated text (after the think block), or None."""
+        """The answer named by ``text``, or None. ``text`` is ALREADY the answer part of the turn: the caller cut it
+        with ``ChatFormat.strip_think`` and removed stop strings (``ChatFormat.strip_stops``); a bench never looks
+        for reasoning markers."""
         ...
 
     def check(self, pred: str | None, item: BenchItem) -> bool | None:
@@ -233,10 +242,18 @@ class ScoreRow:
 
 
 class Scorer(Protocol):
-    """A CPU scorer step (``kvt/scoring/*``); ``version`` is a code constant (no env overrides)."""
+    """A CPU scorer step (``kvt/scoring/*``, registered in the scorer registry); ``version`` is a code constant (no env
+    overrides). ``reply`` = how the scored text is cut out of a stored generation (``kvt.scoring.common.Reply``: the
+    decoding model's chat format from the result header and the eval's ``score_after_think``; the cut is
+    ``ChatFormat.strip_think``); ``harness`` = the scorer environment (BCB / DevEval), whose lock goes into
+    ``ScoreRow.harness_lock``; ``options`` = scorer-specific keyword options."""
 
     name: str
     version: str
 
-    def score(self, rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *,
-              harness: Path | None) -> Iterator[ScoreRow]: ...
+    def score(self, rows: Sequence[ResultRow], items: Mapping[str, BenchItem], *, harness: Path | None,
+              reply: Reply, **options: object) -> Iterator[ScoreRow]: ...
+
+    def harness_lock(self, harness: Path | None) -> str | None:
+        """The lock hash of the scorer environment at ``harness`` (None for pure-python scorers)."""
+        ...

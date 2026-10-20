@@ -1,0 +1,7 @@
+# A+FT distill-8B: the receiver's rows as targets (traces on DevEval / QMSum, eval rows elsewhere), CE + forward KL to
+# the receiver native (weight 1), lr 5e-6 (DevEval repo-CV), finished targets only.
+extends = "_ft"
+finished_only = true
+kd = true
+kd_weight = 1.0
+lr = 5e-06

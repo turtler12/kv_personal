@@ -1,0 +1,7 @@
+# q_f1_lr1e-05_s0-ep3: 1,280 reference answers: eff batch 16
+extends = "_ft-gold"
+task = "qmsum"
+prompts_eval = "qmsum"
+n_train = 1280
+checkpoint_epoch = 3
+eff_batch = 16
