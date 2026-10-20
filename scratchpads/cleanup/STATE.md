@@ -11,7 +11,7 @@ The goal (user, asleep): keep refactoring/cleaning all night, then do ≥10 meas
 ## Current step
 - Step 1: refactor-to-SPEC
   - script: `/home/xqsun/.claude/projects/-home-xqsun/0b24e5e9-a55a-42ef-928b-16707113b208/workflows/scripts/kvt-refactor-to-spec-wf_d401e75c-e68.js`
-  - run: `wf_d401e75c-e68` (resumed 02:12 as task wuraggpw3)
+  - run: `wf_d401e75c-e68` (orcd died ~03:07; resumed 13:30 as task w7zs1kkhz; H200 pod was down at 13:26)
   - journal: `/home/xqsun/.claude/projects/-home-xqsun/0b24e5e9-a55a-42ef-928b-16707113b208/subagents/workflows/wf_d401e75c-e68/journal.jsonl`
 - Next steps:
   - phase 3: `/home/xqsun/kv_cache/scratchpads/cleanup/phase3.js` (args: {c4: <critic4 text>})

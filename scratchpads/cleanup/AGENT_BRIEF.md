@@ -49,6 +49,7 @@ HEAD and lives read-only in `~/kvt_ref/` (kvt/, tools/, tests/, sweeps/, METHODS
 Use it for golden tests and migration checks. Never write into it.
 
 ## Where to run heavy things: the H200 dev pod
+**STATUS 2026-10-20 13:30: the H200 dev pod is DOWN (connection refused). Until the lead says otherwise, run tests on orcd only (OMP_NUM_THREADS=2, one test dir at a time) and skip GPU checks; list GPU checks you would run.**
 The orcd slice has only 4 CPUs and 10 GB RAM. Run every non-trivial test and every GPU check on the H200 dev pod
 (1x H200 141 GB, 192 CPUs, 2 TB RAM; weights for Qwen3 0.6B/1.7B/4B/8B, ERNIE-0.3B, Ministral-3B and GLM-4.7-Flash in
 /root/hf-hub) with the helper, which syncs your CURRENT working tree (no git) and runs the command there:
