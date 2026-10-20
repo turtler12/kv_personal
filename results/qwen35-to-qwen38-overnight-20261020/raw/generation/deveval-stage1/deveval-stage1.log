@@ -1,0 +1,213 @@
+[reason] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3: slots 1 (batch 1), 500 to run -> /home/ubuntu/qwen35_campaign/reason-code-20261020/deveval-stage1/deveval/qwen35-9B-to-qwen38-27B/A-_B@artifact_s1-nu8-a01-32x4096-f2cede7f5ad3-e0f9def796.jsonl
+Loading weights:   0%|          | 0/851 [00:00<?, ?it/s]Loading weights:   0%|          | 1/851 [00:00<03:56,  3.59it/s]Loading weights:   0%|          | 2/851 [00:00<04:34,  3.10it/s]Loading weights:   2%|▏         | 15/851 [00:00<00:28, 28.88it/s]Loading weights:   3%|▎         | 29/851 [00:00<00:15, 53.11it/s]Loading weights:   5%|▌         | 43/851 [00:00<00:11, 72.67it/s]Loading weights:   6%|▋         | 54/851 [00:01<00:09, 81.69it/s]Loading weights:   8%|▊         | 68/851 [00:01<00:08, 95.35it/s]Loading weights:  10%|▉         | 82/851 [00:01<00:07, 105.78it/s]Loading weights:  11%|█▏        | 96/851 [00:01<00:06, 113.78it/s]Loading weights:  13%|█▎        | 109/851 [00:01<00:06, 118.14it/s]Loading weights:  14%|█▍        | 122/851 [00:01<00:06, 120.26it/s]Loading weights:  16%|█▌        | 135/851 [00:01<00:05, 121.85it/s]Loading weights:  18%|█▊        | 149/851 [00:01<00:05, 125.52it/s]Loading weights:  19%|█▉        | 162/851 [00:01<00:05, 126.51it/s]Loading weights:  21%|██        | 175/851 [00:01<00:05, 126.44it/s]Loading weights:  22%|██▏       | 188/851 [00:02<00:05, 126.50it/s]Loading weights:  24%|██▎       | 202/851 [00:02<00:05, 128.85it/s]Loading weights:  25%|██▌       | 215/851 [00:02<00:04, 128.42it/s]Loading weights:  27%|██▋       | 228/851 [00:02<00:04, 127.94it/s]Loading weights:  28%|██▊       | 241/851 [00:02<00:04, 127.11it/s]Loading weights:  30%|██▉       | 255/851 [00:02<00:04, 129.59it/s]Loading weights:  32%|███▏      | 272/851 [00:02<00:04, 132.62it/s]Loading weights:  34%|███▍      | 289/851 [00:02<00:03, 141.46it/s]Loading weights:  36%|███▌      | 304/851 [00:02<00:03, 139.07it/s]Loading weights:  37%|███▋      | 318/851 [00:03<00:04, 121.68it/s]Loading weights:  39%|███▉      | 333/851 [00:03<00:04, 122.47it/s]Loading weights:  41%|████      | 347/851 [00:03<00:04, 125.63it/s]Loading weights:  42%|████▏     | 361/851 [00:03<00:03, 128.09it/s]Loading weights:  44%|████▍     | 376/851 [00:03<00:03, 134.06it/s]Loading weights:  46%|████▌     | 390/851 [00:03<00:03, 134.02it/s]Loading weights:  47%|████▋     | 404/851 [00:03<00:03, 134.20it/s]Loading weights:  49%|████▉     | 418/851 [00:03<00:03, 118.45it/s]Loading weights:  51%|█████▏    | 437/851 [00:03<00:03, 134.60it/s]Loading weights:  53%|█████▎    | 451/851 [00:04<00:02, 134.94it/s]Loading weights:  55%|█████▍    | 465/851 [00:04<00:02, 134.90it/s]Loading weights:  56%|█████▋    | 479/851 [00:04<00:03, 120.68it/s]Loading weights:  58%|█████▊    | 492/851 [00:04<00:02, 121.68it/s]Loading weights:  59%|█████▉    | 506/851 [00:04<00:02, 125.38it/s]Loading weights:  61%|██████    | 520/851 [00:04<00:02, 128.57it/s]Loading weights:  63%|██████▎   | 534/851 [00:04<00:02, 131.73it/s]Loading weights:  64%|██████▍   | 548/851 [00:04<00:02, 131.89it/s]Loading weights:  66%|██████▌   | 562/851 [00:04<00:02, 132.29it/s]Loading weights:  68%|██████▊   | 576/851 [00:05<00:02, 117.53it/s]Loading weights:  70%|███████   | 596/851 [00:05<00:01, 127.77it/s]Loading weights:  72%|███████▏  | 611/851 [00:05<00:01, 124.24it/s]Loading weights:  74%|███████▎  | 626/851 [00:05<00:01, 130.05it/s]Loading weights:  76%|███████▌  | 644/851 [00:05<00:01, 138.48it/s]Loading weights:  77%|███████▋  | 659/851 [00:05<00:01, 141.07it/s]Loading weights:  79%|███████▉  | 674/851 [00:05<00:01, 139.89it/s]Loading weights:  81%|████████  | 689/851 [00:05<00:01, 122.68it/s]Loading weights:  83%|████████▎ | 704/851 [00:06<00:01, 123.56it/s]Loading weights:  84%|████████▍ | 718/851 [00:06<00:01, 127.30it/s]Loading weights:  86%|████████▌ | 732/851 [00:06<00:00, 129.82it/s]Loading weights:  88%|████████▊ | 748/851 [00:06<00:00, 130.28it/s]Loading weights:  90%|█████████ | 766/851 [00:06<00:00, 143.23it/s]Loading weights:  92%|█████████▏| 781/851 [00:06<00:00, 144.40it/s]Loading weights:  94%|█████████▎| 796/851 [00:06<00:00, 119.87it/s]Loading weights:  95%|█████████▌| 809/851 [00:06<00:00, 121.33it/s]Loading weights:  97%|█████████▋| 825/851 [00:06<00:00, 131.41it/s]Loading weights:  99%|█████████▊| 839/851 [00:07<00:00, 133.69it/s]Loading weights: 100%|██████████| 851/851 [00:07<00:00, 118.30it/s]
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<01:37,  4.37it/s]Loading weights:   0%|          | 2/427 [00:00<01:46,  3.98it/s]Loading weights:   7%|▋         | 28/427 [00:00<00:05, 67.12it/s]Loading weights:  11%|█         | 48/427 [00:00<00:03, 98.65it/s]Loading weights:  19%|█▊        | 80/427 [00:00<00:02, 154.75it/s]Loading weights:  23%|██▎       | 100/427 [00:00<00:02, 161.64it/s]Loading weights:  30%|███       | 129/427 [00:01<00:01, 195.41it/s]Loading weights:  36%|███▌      | 152/427 [00:01<00:01, 195.92it/s]Loading weights:  41%|████      | 174/427 [00:01<00:01, 202.50it/s]Loading weights:  47%|████▋     | 201/427 [00:01<00:01, 219.34it/s]Loading weights:  53%|█████▎    | 225/427 [00:01<00:00, 216.66it/s]Loading weights:  59%|█████▉    | 253/427 [00:01<00:00, 231.52it/s]Loading weights:  65%|██████▍   | 277/427 [00:01<00:00, 225.25it/s]Loading weights:  71%|███████▏  | 305/427 [00:01<00:00, 237.83it/s]Loading weights:  77%|███████▋  | 330/427 [00:01<00:00, 231.90it/s]Loading weights:  83%|████████▎ | 354/427 [00:02<00:00, 231.52it/s]Loading weights:  89%|████████▊ | 378/427 [00:02<00:00, 222.91it/s]Loading weights:  94%|█████████▍| 401/427 [00:02<00:00, 220.14it/s]Loading weights:  99%|█████████▉| 424/427 [00:02<00:00, 219.07it/s]Loading weights: 100%|██████████| 427/427 [00:02<00:00, 181.56it/s]
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 1024: 1/1 rows live, 6 started, 60.5 ms/step, width 1178
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 2048: 1/1 rows live, 9 started, 60.4 ms/step, width 1193
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 3072: 1/1 rows live, 10 started, 60.4 ms/step, width 1636
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 4096: 1/1 rows live, 12 started, 60.4 ms/step, width 1635
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 5120: 1/1 rows live, 14 started, 60.4 ms/step, width 934
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 6144: 1/1 rows live, 16 started, 60.4 ms/step, width 1894
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 7168: 1/1 rows live, 19 started, 60.4 ms/step, width 1372
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 8192: 1/1 rows live, 22 started, 60.4 ms/step, width 2077
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 9216: 1/1 rows live, 25 started, 60.4 ms/step, width 1275
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 10240: 1/1 rows live, 28 started, 60.4 ms/step, width 2121
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 11264: 1/1 rows live, 30 started, 60.4 ms/step, width 389
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 12288: 1/1 rows live, 35 started, 60.4 ms/step, width 943
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 13312: 1/1 rows live, 38 started, 60.4 ms/step, width 268
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 14336: 1/1 rows live, 40 started, 60.5 ms/step, width 332
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 15360: 1/1 rows live, 42 started, 60.5 ms/step, width 9298
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 16384: 1/1 rows live, 44 started, 60.5 ms/step, width 1231
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 17408: 1/1 rows live, 47 started, 60.5 ms/step, width 429
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 18432: 1/1 rows live, 51 started, 60.5 ms/step, width 5164
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 19456: 1/1 rows live, 56 started, 60.5 ms/step, width 3175
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 20480: 1/1 rows live, 58 started, 60.5 ms/step, width 874
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 21504: 1/1 rows live, 62 started, 60.5 ms/step, width 423
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 22528: 1/1 rows live, 64 started, 60.5 ms/step, width 1076
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 23552: 1/1 rows live, 65 started, 60.5 ms/step, width 1059
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 24576: 1/1 rows live, 68 started, 60.5 ms/step, width 12760
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 25600: 1/1 rows live, 71 started, 60.5 ms/step, width 3359
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 26624: 1/1 rows live, 75 started, 60.5 ms/step, width 613
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 27648: 1/1 rows live, 76 started, 60.5 ms/step, width 2873
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 28672: 1/1 rows live, 80 started, 60.5 ms/step, width 4928
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 29696: 1/1 rows live, 83 started, 60.5 ms/step, width 1994
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 30720: 1/1 rows live, 88 started, 60.5 ms/step, width 1974
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 31744: 1/1 rows live, 92 started, 60.5 ms/step, width 642
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 32768: 1/1 rows live, 97 started, 60.5 ms/step, width 2575
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 33792: 1/1 rows live, 100 started, 60.5 ms/step, width 1732
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 34816: 1/1 rows live, 101 started, 60.5 ms/step, width 4545
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 35840: 1/1 rows live, 105 started, 60.5 ms/step, width 2120
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 36864: 1/1 rows live, 107 started, 60.5 ms/step, width 3687
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 37888: 1/1 rows live, 108 started, 60.5 ms/step, width 1660
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 38912: 1/1 rows live, 111 started, 60.5 ms/step, width 405
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 39936: 1/1 rows live, 113 started, 60.5 ms/step, width 818
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 40960: 1/1 rows live, 117 started, 60.5 ms/step, width 619
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 41984: 1/1 rows live, 120 started, 60.5 ms/step, width 726
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 43008: 1/1 rows live, 123 started, 60.6 ms/step, width 229
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 44032: 1/1 rows live, 126 started, 60.6 ms/step, width 927
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 45056: 1/1 rows live, 128 started, 60.6 ms/step, width 1966
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 46080: 1/1 rows live, 130 started, 60.6 ms/step, width 548
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 47104: 1/1 rows live, 132 started, 60.6 ms/step, width 769
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 48128: 1/1 rows live, 135 started, 60.6 ms/step, width 3183
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 49152: 1/1 rows live, 138 started, 60.6 ms/step, width 3671
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 50176: 1/1 rows live, 141 started, 60.6 ms/step, width 1334
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 51200: 1/1 rows live, 144 started, 60.6 ms/step, width 981
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 52224: 1/1 rows live, 145 started, 60.6 ms/step, width 2396
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 53248: 1/1 rows live, 147 started, 60.6 ms/step, width 652
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 54272: 1/1 rows live, 148 started, 60.6 ms/step, width 7900
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 55296: 1/1 rows live, 151 started, 60.6 ms/step, width 1370
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 56320: 1/1 rows live, 155 started, 60.6 ms/step, width 4487
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 57344: 1/1 rows live, 161 started, 60.6 ms/step, width 908
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 58368: 1/1 rows live, 166 started, 60.6 ms/step, width 1611
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 59392: 1/1 rows live, 170 started, 60.6 ms/step, width 3628
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 60416: 1/1 rows live, 172 started, 60.6 ms/step, width 1813
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 61440: 1/1 rows live, 176 started, 60.6 ms/step, width 2994
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 62464: 1/1 rows live, 178 started, 60.6 ms/step, width 2924
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 63488: 1/1 rows live, 180 started, 60.6 ms/step, width 3104
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 64512: 1/1 rows live, 184 started, 60.6 ms/step, width 2288
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 65536: 1/1 rows live, 185 started, 60.6 ms/step, width 2826
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 66560: 1/1 rows live, 188 started, 60.6 ms/step, width 406
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 67584: 1/1 rows live, 189 started, 60.6 ms/step, width 2444
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 68608: 1/1 rows live, 193 started, 60.6 ms/step, width 2590
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 69632: 1/1 rows live, 194 started, 60.6 ms/step, width 1554
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 70656: 1/1 rows live, 197 started, 60.6 ms/step, width 2105
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 71680: 1/1 rows live, 202 started, 60.6 ms/step, width 5754
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 72704: 1/1 rows live, 207 started, 60.6 ms/step, width 4333
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 73728: 1/1 rows live, 212 started, 60.6 ms/step, width 1068
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 74752: 1/1 rows live, 215 started, 60.6 ms/step, width 817
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 75776: 1/1 rows live, 216 started, 60.6 ms/step, width 5104
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 76800: 1/1 rows live, 221 started, 60.6 ms/step, width 1636
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 77824: 1/1 rows live, 222 started, 60.6 ms/step, width 2679
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 78848: 1/1 rows live, 225 started, 60.6 ms/step, width 731
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 79872: 1/1 rows live, 228 started, 60.6 ms/step, width 792
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 80896: 1/1 rows live, 232 started, 60.6 ms/step, width 166
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 81920: 1/1 rows live, 236 started, 60.6 ms/step, width 7306
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 82944: 1/1 rows live, 240 started, 60.6 ms/step, width 8176
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 83968: 1/1 rows live, 246 started, 60.6 ms/step, width 1250
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 84992: 1/1 rows live, 249 started, 60.6 ms/step, width 6548
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 86016: 1/1 rows live, 251 started, 60.6 ms/step, width 3964
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 87040: 1/1 rows live, 254 started, 60.6 ms/step, width 3248
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 88064: 1/1 rows live, 256 started, 60.6 ms/step, width 908
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 89088: 1/1 rows live, 259 started, 60.6 ms/step, width 1499
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 90112: 1/1 rows live, 262 started, 60.6 ms/step, width 1276
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 91136: 1/1 rows live, 265 started, 60.6 ms/step, width 5597
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 92160: 1/1 rows live, 266 started, 60.6 ms/step, width 1077
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 93184: 1/1 rows live, 270 started, 60.6 ms/step, width 621
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 94208: 1/1 rows live, 274 started, 60.6 ms/step, width 2422
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 95232: 1/1 rows live, 278 started, 60.6 ms/step, width 476
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 96256: 1/1 rows live, 281 started, 60.6 ms/step, width 2129
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 97280: 1/1 rows live, 282 started, 60.6 ms/step, width 3584
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 98304: 1/1 rows live, 285 started, 60.6 ms/step, width 4895
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 99328: 1/1 rows live, 286 started, 60.6 ms/step, width 4085
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 100352: 1/1 rows live, 289 started, 60.6 ms/step, width 4253
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 101376: 1/1 rows live, 292 started, 60.6 ms/step, width 3089
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 102400: 1/1 rows live, 295 started, 60.6 ms/step, width 1581
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 103424: 1/1 rows live, 298 started, 60.6 ms/step, width 475
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 104448: 1/1 rows live, 303 started, 60.6 ms/step, width 701
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 105472: 1/1 rows live, 305 started, 60.6 ms/step, width 1528
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 106496: 1/1 rows live, 309 started, 60.6 ms/step, width 1332
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 107520: 1/1 rows live, 312 started, 60.6 ms/step, width 17394
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 108544: 1/1 rows live, 314 started, 60.6 ms/step, width 963
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 109568: 1/1 rows live, 315 started, 60.6 ms/step, width 608
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 110592: 1/1 rows live, 318 started, 60.6 ms/step, width 1051
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 111616: 1/1 rows live, 319 started, 60.6 ms/step, width 711
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 112640: 1/1 rows live, 323 started, 60.6 ms/step, width 1532
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 113664: 1/1 rows live, 328 started, 60.6 ms/step, width 831
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 114688: 1/1 rows live, 331 started, 60.6 ms/step, width 11843
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 115712: 1/1 rows live, 333 started, 60.6 ms/step, width 1850
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 116736: 1/1 rows live, 338 started, 60.6 ms/step, width 1889
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 117760: 1/1 rows live, 342 started, 60.6 ms/step, width 7506
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 118784: 1/1 rows live, 344 started, 60.6 ms/step, width 5757
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 119808: 1/1 rows live, 346 started, 60.6 ms/step, width 12756
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 120832: 1/1 rows live, 352 started, 60.6 ms/step, width 276
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 121856: 1/1 rows live, 356 started, 60.6 ms/step, width 2001
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 122880: 1/1 rows live, 357 started, 60.6 ms/step, width 1704
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 123904: 1/1 rows live, 359 started, 60.6 ms/step, width 4023
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 124928: 1/1 rows live, 360 started, 60.6 ms/step, width 1625
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 125952: 1/1 rows live, 365 started, 60.6 ms/step, width 1286
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 126976: 1/1 rows live, 366 started, 60.6 ms/step, width 1073
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 128000: 1/1 rows live, 368 started, 60.6 ms/step, width 1536
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 129024: 1/1 rows live, 369 started, 60.6 ms/step, width 2988
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 130048: 1/1 rows live, 372 started, 60.6 ms/step, width 1346
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 131072: 1/1 rows live, 375 started, 60.6 ms/step, width 419
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 132096: 1/1 rows live, 379 started, 60.6 ms/step, width 3236
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 133120: 1/1 rows live, 383 started, 60.6 ms/step, width 3032
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 134144: 1/1 rows live, 386 started, 60.6 ms/step, width 901
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 135168: 1/1 rows live, 389 started, 60.6 ms/step, width 177
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 136192: 1/1 rows live, 391 started, 60.6 ms/step, width 687
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 137216: 1/1 rows live, 394 started, 60.6 ms/step, width 527
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 138240: 1/1 rows live, 398 started, 60.6 ms/step, width 601
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 139264: 1/1 rows live, 402 started, 60.6 ms/step, width 1951
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 140288: 1/1 rows live, 405 started, 60.6 ms/step, width 2596
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 141312: 1/1 rows live, 410 started, 60.6 ms/step, width 4220
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 142336: 1/1 rows live, 413 started, 60.6 ms/step, width 2224
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 143360: 1/1 rows live, 417 started, 60.6 ms/step, width 594
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 144384: 1/1 rows live, 418 started, 60.6 ms/step, width 2245
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 145408: 1/1 rows live, 421 started, 60.6 ms/step, width 433
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 146432: 1/1 rows live, 424 started, 60.6 ms/step, width 13110
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 147456: 1/1 rows live, 426 started, 60.6 ms/step, width 10811
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 148480: 1/1 rows live, 429 started, 60.6 ms/step, width 7322
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 149504: 1/1 rows live, 430 started, 60.7 ms/step, width 1553
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 150528: 1/1 rows live, 433 started, 60.7 ms/step, width 891
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 151552: 1/1 rows live, 435 started, 60.7 ms/step, width 419
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 152576: 1/1 rows live, 439 started, 60.7 ms/step, width 558
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 153600: 1/1 rows live, 444 started, 60.7 ms/step, width 3503
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 154624: 1/1 rows live, 445 started, 60.7 ms/step, width 4080
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 155648: 1/1 rows live, 450 started, 60.8 ms/step, width 1503
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 156672: 1/1 rows live, 451 started, 60.8 ms/step, width 2889
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 157696: 1/1 rows live, 453 started, 60.8 ms/step, width 3345
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 158720: 1/1 rows live, 456 started, 60.8 ms/step, width 660
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 159744: 1/1 rows live, 460 started, 60.8 ms/step, width 1514
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 160768: 1/1 rows live, 462 started, 60.8 ms/step, width 669
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 161792: 1/1 rows live, 465 started, 60.8 ms/step, width 1305
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 162816: 1/1 rows live, 466 started, 60.8 ms/step, width 1324
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 163840: 1/1 rows live, 470 started, 60.8 ms/step, width 382
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 164864: 1/1 rows live, 474 started, 60.8 ms/step, width 2814
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 165888: 1/1 rows live, 480 started, 60.8 ms/step, width 466
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 166912: 1/1 rows live, 482 started, 60.8 ms/step, width 6691
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 167936: 1/1 rows live, 485 started, 60.8 ms/step, width 5740
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 168960: 1/1 rows live, 487 started, 60.8 ms/step, width 2913
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 169984: 1/1 rows live, 492 started, 60.8 ms/step, width 509
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 171008: 1/1 rows live, 497 started, 60.8 ms/step, width 1125
+[reason] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3: 500 items in 10567s (129s prefill), 171640 steps, 60.8 ms/step, rows live 1.00, 16 tok/s, cache 0, peak 78.0 GB
+[reason] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3: slots 1 (batch 1), 25 to run -> /home/ubuntu/qwen35_campaign/reason-code-20261020/deveval-stage1/deveval/qwen35-9B-to-qwen38-27B/A-_B@artifact_s1-nu8-a01-32x4096-f2cede7f5ad3-a1042b7253.jsonl
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 1024: 1/1 rows live, 2 started, 61.2 ms/step, width 1332
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 2048: 1/1 rows live, 3 started, 61.3 ms/step, width 2406
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 3072: 1/1 rows live, 3 started, 61.3 ms/step, width 3430
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 4096: 1/1 rows live, 3 started, 61.3 ms/step, width 4454
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 5120: 1/1 rows live, 3 started, 61.2 ms/step, width 5478
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 6144: 1/1 rows live, 5 started, 61.2 ms/step, width 4161
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 7168: 1/1 rows live, 5 started, 61.2 ms/step, width 5185
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 8192: 1/1 rows live, 7 started, 61.1 ms/step, width 3780
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 9216: 1/1 rows live, 8 started, 61.1 ms/step, width 1778
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 10240: 1/1 rows live, 9 started, 61.1 ms/step, width 740
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 11264: 1/1 rows live, 9 started, 61.1 ms/step, width 1764
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 12288: 1/1 rows live, 10 started, 61.2 ms/step, width 7859
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 13312: 1/1 rows live, 12 started, 61.2 ms/step, width 1564
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 14336: 1/1 rows live, 12 started, 61.6 ms/step, width 2588
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 15360: 1/1 rows live, 12 started, 61.6 ms/step, width 3612
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 16384: 1/1 rows live, 13 started, 61.7 ms/step, width 1222
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 17408: 1/1 rows live, 14 started, 61.9 ms/step, width 4767
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 18432: 1/1 rows live, 15 started, 61.9 ms/step, width 7170
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 19456: 1/1 rows live, 15 started, 61.8 ms/step, width 8194
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 20480: 1/1 rows live, 16 started, 61.7 ms/step, width 5555
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 21504: 1/1 rows live, 17 started, 61.7 ms/step, width 4764
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 22528: 1/1 rows live, 17 started, 61.7 ms/step, width 5788
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 23552: 1/1 rows live, 18 started, 61.7 ms/step, width 1956
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 24576: 1/1 rows live, 20 started, 61.7 ms/step, width 5957
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 25600: 1/1 rows live, 22 started, 61.6 ms/step, width 1333
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 26624: 1/1 rows live, 23 started, 61.6 ms/step, width 885
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 27648: 1/1 rows live, 24 started, 61.6 ms/step, width 2607
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 28672: 1/1 rows live, 24 started, 61.6 ms/step, width 3631
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 29696: 1/1 rows live, 24 started, 61.6 ms/step, width 4655
+[qwen35] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 step 30720: 1/1 rows live, 25 started, 61.6 ms/step, width 1522
+[reason] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3: 25 items in 1952s (6s prefill), 31596 steps, 61.6 ms/step, rows live 1.00, 16 tok/s, cache 0, peak 78.0 GB
+[reason] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 [first pass, max_new 1024]: acc 0.936 (n=500), finished 0.94, looped 0.01, mean gen 344 tok
+[reason] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 [first pass, max_new 1024]: outcomes correct 468, wrong 0, unparseable 0, looped 7, out_of_budget 25
+[reason] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 [after retry, max_new 4096]: acc 0.982 (n=500), finished 0.98, looped 0.02, mean gen 356 tok
+[reason] deveval A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3 [after retry, max_new 4096]: outcomes correct 491, wrong 0, unparseable 0, looped 8, out_of_budget 1
+  --- databases.importer.import_from_string gold=None pred='```python\ndef import_from_string(import_str: str) -> typing.Any:\n\n    """\n    This function imports a module and retrieves an attribute from it based on the given import string. The import string should be in the format "<module>:<attribute>". It raises an exception if the module or attribute is not found.\n    Input-Output Arguments\n    :param import_str: String. The import string in the format "<module>:<attribute>".\n    :return: Any. The retrieved attribute from the imported module.\n    """\n    module_name, _, attr_name = import_str.partition(":")\n    if not module_name or not attr_name:\n        raise ImportError(f"Invalid import string: {import_str}")\n    \n    module = importlib.import_module(module_name)\n    try:\n        return getattr(module, attr_name)\n    except AttributeError:\n        raise ImportError(f"Attribute {attr_name} not found in module {module_name}")\n```' correct=True gen=202
+  'ule.\n    """\n    module_name, _, attr_name = import_str.partition(":")\n    if not module_name or not attr_name:\n        raise ImportError(f"Invalid import string: {import_str}")\n    \n    module = importlib.import_module(module_name)\n    try:\n        return getattr(module, attr_name)\n    except AttributeError:\n        raise ImportError(f"Attribute {attr_name} not found in module {module_name}")\n```'
+  --- hbmqtt.codecs.encode_string gold=None pred='```python\ndef encode_string(string: str) -> bytes:\n    """\n    Encode the given string into bytes using utf-8 encoding. Add the length of the encoded data as a prefix of 2 bytes before the actual data.\n\n    Input-Output Arguments\n    :param string: String, a string to be encoded.\n    :return: Bytes, the encoded string as bytes.\n\n    """\n    encoded = string.encode(\'utf-8\')\n    length_prefix = len(encoded).to_bytes(2, byteorder=\'big\')\n    return length_prefix + encoded\n```' correct=True gen=124
+  'ven string into bytes using utf-8 encoding. Add the length of the encoded data as a prefix of 2 bytes before the actual data.\n\n    Input-Output Arguments\n    :param string: String, a string to be encoded.\n    :return: Bytes, the encoded string as bytes.\n\n    """\n    encoded = string.encode(\'utf-8\')\n    length_prefix = len(encoded).to_bytes(2, byteorder=\'big\')\n    return length_prefix + encoded\n```'
+{"A->B@artifact:s1-nu8-a01-32x4096-f2cede7f5ad3": 0.982}
+[W1020 14:26:35.832247960 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
