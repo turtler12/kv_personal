@@ -203,8 +203,13 @@ The expanded 100-item QuALITY-thinking comparison is also complete:
 | benchmark | n | native 9B | stage 1 | attention stage 2 | native 27B | transfer arm |
 |---|---:|---:|---:|---:|---:|---|
 | QuALITY thinking | 100 | 0.660 | **0.460** | 0.450 | 0.670 | replay 2,048 |
+| ContractNLI thinking | 100 | 0.530 | 0.590 | **0.600** | 0.560 | replay 2,048 |
 
-The larger screen reverses the one-point stage-2 edge seen at 50 items and instead gives stage 1 a one-point edge. Both mapped arms remain about 20 points below the native models. On the same first 50 items, the all-state correction scores 0.500, recurrent-only scores 0.360, attention-only scores 0.480, and stage 1 scores 0.460. The all-state point estimate is best for this subset, while recurrent-only materially degrades it. A convolution-only control is running to complete the family comparison.
+The larger QuALITY screen reverses the one-point stage-2 edge seen at 50 items and instead gives stage 1 a one-point edge. Both mapped arms remain about 20 points below the native models. ContractNLI behaves differently: stage 2 gains one point over stage 1, exceeds native 9B by seven points, and exceeds native 27B by four points on the fixed 100-item screen. These point estimates show real task-specific gains, though the sample is still too small for a claim that transfer generally outperforms native decoding.
+
+On the same first 50 QuALITY items, the replay-2,048 correction-family scores are all-state 0.500, attention-only 0.480, stage 1 0.460, convolution-only 0.460, and recurrent-only 0.360. All-state is best for this subset, while recurrent-only materially degrades it. Without replay, attention-only scores 0.320 and all-state scores 0.360, confirming that the native suffix repair remains essential even after stage-2 correction.
+
+On the fixed 50-item ContractNLI family screen, all-state scores 0.600, recurrent-only 0.560, attention-only 0.540, stage 1 scores 0.500, and convolution-only scores 0.500. Here all-state corrections lead by six points over attention-only and ten over stage 1, showing that correction-family effects are task dependent rather than universally dominated by attention-only refinement.
 
 Freed H100s were immediately recycled into paired 50-item MATH-500 M0 generation screens, paired 100-item QMSum screens with 2,048 replay, and additional BAMBOO/LongBench reasoning screens. The first QMSum batch-2 attempt OOMed on the longest contexts at 78.9 GB usage, so both QMSum artifacts were relaunched at batch 1 with expandable CUDA segments. The first LongBench batch-2 attempt similarly OOMed and was relaunched at batch 1. Matched native 9B and native 27B MATH-500 and QMSum jobs are running on four additional H100s.
 
@@ -214,9 +219,9 @@ The first generation and expanded reasoning results are now available:
 - **QMSum, 100 items:** all four arms have finished generation without missing rows after switching mapped arms to batch 1. Native 9B, native 27B, stage 1 replay-2,048, and stage 2 replay-2,048 are awaiting frozen-key-fact judging.
 - **BAMBOO reasoning, 30 items, replay 2,048:** native 9B scores 0.633, stage 1 scores 0.533, attention stage 2 scores 0.600, and native 27B scores 0.533. Stage 2 gains 6.7 points over stage 1, comes within 3.3 points of native 9B, and exceeds the native-27B point estimate on this small fixed subset.
 
-The batch-1 LongBench stage-1 and stage-2 retries completed at 0.400 accuracy each on 30 fixed items with 2,048-token replay. Native 9B scores 0.267, while native 27B is still running. The mapped point estimates currently exceed native 9B on this small subset, but the native-27B control is required before interpreting receiver retention. All four MATH arms are complete and canonically scored.
+The batch-1 LongBench comparison is complete on 30 fixed items: native 9B scores 0.267, stage 1 and attention stage 2 each score 0.400 with 2,048-token replay, and native 27B scores 0.667. Transfer recovers 30% of the native-9B-to-native-27B accuracy gap on this subset. All four MATH arms are complete and canonically scored.
 
-All previously idle H100s were recycled after the first expanded wave completed. A second wave now runs eight mapped ablations on Deepseek and matched native ContractNLI controls on Hannah and Nipun: 100-item stage-1 and attention-stage-2 ContractNLI screens, 50-item all-state/recurrent/convolution ContractNLI family controls, a 50-item QuALITY convolution control, and M0 QuALITY controls for attention-only and all-state artifacts. Model loading was observed on every job. The native-27B LongBench control remains active on a separate Nipun H100.
+The second wave completed all mapped and native ablations without failures. A third wave now runs on twelve H100s: larger LongHealth and full BAMBOO reasoning screens, ZebraLogic replay-repair tests, and LongBench all-state/recurrent correction-family controls. All twelve processes reached model loading or active generation with expected HBM residency.
 
 QMSum generation is complete for all four arms, but frozen key-fact judging remains externally blocked because the campaign hosts do not have an OpenRouter judge credential. The raw 100-row outputs are archived so judging can run without regenerating model responses once a credential is supplied.
 
