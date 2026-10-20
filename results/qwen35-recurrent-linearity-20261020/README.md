@@ -54,6 +54,13 @@ The two runs agree closely on the ridge result, 0.8436 versus 0.8412, which make
 
 This points to missing structure rather than simply needing a generic nonlinear function. The most informative next arm is a coordinate-aware low-rank residual that can rotate or transform the two 128-dimensional recurrent coordinates, for example a structured approximation to `L S Rᵀ`, while retaining the existing head/layer mixer. That arm should then be judged on held-out state error, one-step transition consistency, boundary KL, and short native continuation quality.
 
+## Validation and acceptance status
+
+- The full capture-and-fit CLI completed on pinned real weights.
+- The cached-capture public CLI path was replayed offline with the same seed. It reproduced the mean baseline, ridge, and MLP NRMSE values exactly and preserved the token digest.
+- Invalid empty document splits fail closed before model or data loading.
+- End-to-end mapper acceptance is currently blocked by design: the diagnostic MLP and fitted ridge weights are not emitted as a `qwen35-hybrid-v1` production artifact, so they cannot yet be passed to `kvt evaluate-benchmark` or the continuation evaluator. Integrating the next coordinate-aware arm into `Qwen35Map` is required before transition, boundary-KL, rollout, and benchmark acceptance tests are meaningful.
+
 ## Scope and limitations
 
 - This is a real-weight, document-disjoint endpoint-state test.
