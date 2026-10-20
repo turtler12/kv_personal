@@ -64,3 +64,15 @@ A document-disjoint `16 train / 4 selection / 8 test`, 512-token diagnostic fit 
 | 62 | 0.8232 | 0.5080 |
 
 The gate maps remained strongest, but errors in `k` and `v` accumulated through recurrence. This first pure-ridge replay did **not** materially beat the prior direct-state NRMSE at the middle and late layers. It therefore confirms that component-level linear comparability alone is insufficient. The next arms must optimize transition/state error through the recurrence, rather than fitting each variable independently. Raw result SHA-256: `6d86332cf6780a9cfbca1ec4683808784096b7bf405d0e3b1300c41b3ccab2ec`.
+
+## Larger 1,024-token component-replay ablation
+
+Three document-identical `32 train / 8 selection / 8 test` diagnostics compared source-layer band widths 4, 8, and 12 on 1,024-token sequences. Selection remained document-disjoint, and all arms used token manifest SHA-256 `028ac7692fe1066cf249ee7dd066b215d4e590a39c0c0a1a83ba1927744d5caf`.
+
+| requested width | mean replayed-state NRMSE | mean replayed-output NRMSE | result SHA-256 |
+|---:|---:|---:|---|
+| 4 | 0.8624 | 0.5658 | `5bcaa54aeca572a12503b3af1fdf0da9efe2453533381cf83845f2f61b257f40` |
+| 8 | **0.8294** | **0.5433** | `979713fdebd647b39055fc7b9bd2d9411f69f4392a8d03dfd67c6dd4afeb2af1` |
+| 12 | **0.8294** | **0.5433** | `70cb99aab05bf3a3790b196949366a1c27966d03bb08cb1e4e5f6c930840a840` |
+
+Width 8 improves both aggregate replay metrics over width 4. Width 12 is numerically identical to width 8 because Qwen3.5 contributes only eight eligible linear-attention source layers, so the requested band clips at eight. The promoted structural width is therefore 8. This is a real-weight mapper diagnostic, not a downstream benchmark, and it still does not establish that mapped generation beats native Qwen3.5.

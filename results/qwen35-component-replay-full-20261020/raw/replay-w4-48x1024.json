@@ -1,0 +1,209 @@
+{
+  "layers": [
+    {
+      "chosen_alpha": {
+        "beta": 0.0001,
+        "g": 0.0001,
+        "k": 0.0001,
+        "q": 1e-06,
+        "v": 1e-06
+      },
+      "components": {
+        "beta": {
+          "cosine": 0.9920823215264931,
+          "nrmse": 0.12558929476565403,
+          "reference_energy": 205229.5697108917,
+          "squared_error": 3237.018474257755
+        },
+        "g": {
+          "cosine": 0.9928252571148517,
+          "nrmse": 0.11959011303826256,
+          "reference_energy": 515905.9496230724,
+          "squared_error": 7378.381201212949
+        },
+        "k": {
+          "cosine": 0.9112531868146858,
+          "nrmse": 0.4118789888403565,
+          "reference_energy": 8008080.676522478,
+          "squared_error": 1358525.2523091205
+        },
+        "q": {
+          "cosine": 0.9355475763860726,
+          "nrmse": 0.35320169236523763,
+          "reference_energy": 3200818.955800219,
+          "squared_error": 399306.75947861734
+        },
+        "v": {
+          "cosine": 0.975251277278582,
+          "nrmse": 0.2211094476378704,
+          "reference_energy": 166473658.79798716,
+          "squared_error": 8138795.269240334
+        }
+      },
+      "replayed_output": {
+        "cosine": 0.9520127000447215,
+        "nrmse": 0.4591432250783299,
+        "reference_energy": 1865505.973310448,
+        "squared_error": 393271.9801164735
+      },
+      "replayed_state": {
+        "cosine": 0.6014182981827246,
+        "nrmse": 0.8457707845191808,
+        "reference_energy": 1103150.5182993663,
+        "squared_error": 789114.6965878031
+      },
+      "source_layers": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "target_layer": 0
+    },
+    {
+      "chosen_alpha": {
+        "beta": 0.0001,
+        "g": 1e-06,
+        "k": 1e-06,
+        "q": 1e-06,
+        "v": 0.0001
+      },
+      "components": {
+        "beta": {
+          "cosine": 0.9890494232336755,
+          "nrmse": 0.14761371524762307,
+          "reference_energy": 81458.93106789741,
+          "squared_error": 1774.9745435468753
+        },
+        "g": {
+          "cosine": 0.9551431227432912,
+          "nrmse": 0.29616863404955907,
+          "reference_energy": 10166.748420046044,
+          "squared_error": 891.7850789815766
+        },
+        "k": {
+          "cosine": 0.7372276043051953,
+          "nrmse": 0.6757311736514441,
+          "reference_energy": 610583.3701557078,
+          "squared_error": 278800.07179172843
+        },
+        "q": {
+          "cosine": 0.7574792550104282,
+          "nrmse": 0.6529084225968834,
+          "reference_energy": 365597.00309136446,
+          "squared_error": 155850.13012332172
+        },
+        "v": {
+          "cosine": 0.606280618104213,
+          "nrmse": 0.7952524289533198,
+          "reference_energy": 52503.11970071018,
+          "squared_error": 33204.36033336771
+        }
+      },
+      "replayed_output": {
+        "cosine": 0.7627438271792895,
+        "nrmse": 0.6611804342862392,
+        "reference_energy": 25.866257537102864,
+        "squared_error": 11.307681936629214
+      },
+      "replayed_state": {
+        "cosine": 0.47815549680099906,
+        "nrmse": 0.8836024861679791,
+        "reference_energy": 293.37046601404177,
+        "squared_error": 229.0499751765784
+      },
+      "source_layers": [
+        8,
+        12,
+        16,
+        20
+      ],
+      "target_layer": 32
+    },
+    {
+      "chosen_alpha": {
+        "beta": 0.01,
+        "g": 0.0001,
+        "k": 0.0001,
+        "q": 0.0001,
+        "v": 1e-06
+      },
+      "components": {
+        "beta": {
+          "cosine": 0.9913886963878638,
+          "nrmse": 0.13096012510268526,
+          "reference_energy": 134062.69160487602,
+          "squared_error": 2299.2494809438454
+        },
+        "g": {
+          "cosine": 0.9836395962082817,
+          "nrmse": 0.1805295537643715,
+          "reference_energy": 275936.6230443571,
+          "squared_error": 8993.028346654806
+        },
+        "k": {
+          "cosine": 0.8627883064298986,
+          "nrmse": 0.5055656754150507,
+          "reference_energy": 1921524.8606132427,
+          "squared_error": 491135.3214108749
+        },
+        "q": {
+          "cosine": 0.9420555474868404,
+          "nrmse": 0.3354775472331841,
+          "reference_energy": 8638917.51354236,
+          "squared_error": 972268.5671488981
+        },
+        "v": {
+          "cosine": 0.8210199093603557,
+          "nrmse": 0.5709398496312185,
+          "reference_energy": 917595.199820204,
+          "squared_error": 299110.62867090665
+        }
+      },
+      "replayed_output": {
+        "cosine": 0.8259402069955121,
+        "nrmse": 0.5769809771933961,
+        "reference_energy": 1757.9467757842244,
+        "squared_error": 585.2328717431171
+      },
+      "replayed_state": {
+        "cosine": 0.5352039690068576,
+        "nrmse": 0.8578056463418112,
+        "reference_energy": 6090.568641323778,
+        "squared_error": 4481.626332440876
+      },
+      "source_layers": [
+        18,
+        22,
+        26,
+        30
+      ],
+      "target_layer": 62
+    }
+  ],
+  "models": {
+    "source": "qwen35-9B",
+    "target": "qwen38-27B"
+  },
+  "schema": "qwen35-deltanet-component-replay-v1",
+  "settings": {
+    "band_width": 4,
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "include_output_gate": false,
+    "metric_chunk": 32768,
+    "mlp": false,
+    "mlp_batch": 8192,
+    "mlp_hidden": 128,
+    "mlp_steps": 300,
+    "offline": false,
+    "output": "/workspace/qwen_component/results/replay-w4-48x1024.json",
+    "scan_limit": 10000,
+    "seed": 0,
+    "selection_documents": 8,
+    "sequence_length": 1024,
+    "test_documents": 8,
+    "train_documents": 32
+  },
+  "token_ids_sha256": "028ac7692fe1066cf249ee7dd066b215d4e590a39c0c0a1a83ba1927744d5caf"
+}
