@@ -139,9 +139,11 @@ Additional full canonical results now available:
 | QuALITY | 500 | 0.824 | 0.496 | 0.658 | 0.720 | **0.816** | 0.864 |
 | ContractNLI | 500 | 0.690 | 0.452 | 0.624 | 0.706 | **0.756** | 0.750 |
 | LongHealth test | 200 | 0.855 | 0.450 | 0.550 | 0.560 | **0.635** | 0.855 |
-| LongBench v2 28k | 97 | 0.505 | 0.268 | pending | **0.454** | pending | 0.557 |
+| LongBench v2 28k | 97 | 0.505 | 0.268 | 0.423 | 0.454 | **0.474** | 0.557 |
 
-The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay reaches 0.720, while 4,096 replay reaches 0.816 and retains 92.2% of the receiver's native-over-chance margin, nearly matching native 9B at 0.824. ContractNLI rises monotonically from 0.452 M0 to 0.624, 0.706, and 0.756 as replay grows; the 4,096 point estimate slightly exceeds native 27B at 0.750, although their confidence intervals overlap. LongHealth similarly reaches 0.635 at 4,096 replay, or 66.4% retention. LongBench v2 improves sharply from near-chance 0.268 M0 to 0.454 at replay 2,048, recovering 66.4% of the receiver margin.
+The full QuALITY screen confirms the replay effect with much narrower uncertainty: 2,048-token replay reaches 0.720, while 4,096 replay reaches 0.816 and retains 92.2% of the receiver's native-over-chance margin, nearly matching native 9B at 0.824. ContractNLI rises monotonically from 0.452 M0 to 0.624, 0.706, and 0.756 as replay grows; the 4,096 point estimate slightly exceeds native 27B at 0.750, although their confidence intervals overlap. LongHealth similarly reaches 0.635 at 4,096 replay, or 66.4% retention. LongBench v2 rises from near-chance 0.268 M0 to 0.423, 0.454, and 0.474 across 1,024, 2,048, and 4,096 replay, with the largest replay recovering 73.1% of the receiver margin.
+
+The stage-1 versus stage-2 4,096 replay control is mixed rather than uniformly favorable to distillation. Stage 1 scores 0.804 QuALITY and 0.762 ContractNLI, while the attention-only stage-2 artifact scores 0.816 and 0.756. Stage 2 adds 1.2 QuALITY points but loses 0.6 ContractNLI points, so its promotion is based on the broader benchmark and policy-KL evidence rather than domination on every dataset.
 
 The canonical split-GPU timing run confirms that 4,096 replay is not a latency-efficient deployment point at the measured 7k context length: it is 0.96x native 27B TTFT. Accuracy and speed therefore define a real frontier rather than a single dominant replay length.
 
