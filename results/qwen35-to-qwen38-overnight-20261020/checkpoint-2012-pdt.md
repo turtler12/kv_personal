@@ -292,6 +292,12 @@ Generation was also accelerated rather than left on the original critical path. 
 
 Six additional H100s were provisioned on the Lily, Megha, and David hosts. The exact campaign environment, code, pinned checkpoints, mapper artifacts, and frozen MATH split were deployed and hash-checked. Megha and David now run four disjoint native MATH shards. Lily exposed a host-level CUDA initialization failure despite healthy `nvidia-smi`; GPU reset, fabric-manager repair, and a reboot did not clear CUDA error 802, so its two GPUs were excluded rather than risking invalid runs. Freed original H100s were reassigned to stage-1 and stage-2 MATH shards. After DevEval completed, Hannah's four H100s were assigned to native-9B items 250-499 and stage-1/stage-2 items 125-249, closing the remaining native-9B coverage gap and accelerating the mapped lower halves. All shards use the same frozen split and canonical retry budget.
 
+## 08:15 PDT MATH-500 checkpoint
+
+All five usable GPU hosts were inspected through their detached processes, JSONL outputs, logs, and live GPU utilization. No traceback, CUDA OOM, runtime error, or assertion failure was found. Exact unique-ID coverage from first-pass files was 450/500 for native 9B, 374/500 for native 27B, 318/500 for stage 1, 410/500 for attention stage 2, and 75/500 for the optional all-state stage-2 ablation. No arm was merged prematurely. Overlapping shards remain live until one fail-closed 500-ID union is available.
+
+The slowest core gap is stage 1's middle quarter. Nipun's remaining idle H100 was assigned to a new stage-1 items-150-to-249 shard. The optional all-state MATH ablation runs as disjoint lower and upper halves on David and Nipun. Together with the existing Deepseek, Hannah, Megha, and David shards, all 20 usable H100s are now doing campaign work. Lily's two GPUs remain excluded by the host-level CUDA error 802.
+
 ## Evidence
 
 Raw deterministic diagnostics: `raw/stage1-six-map-diagnostics.json`.
