@@ -187,6 +187,8 @@ After launch, all eight mapped processes were live. Observed HBM usage ranged fr
 
 Eight additional H100s on the Hannah and Nipun hosts were then assigned to matched native baselines for the same item counts and 4,096-token budgets: native 9B and native 27B for each of ZebraLogic, QuALITY thinking, ContractNLI thinking, and LongHealth thinking. All eight native jobs were live after model loading. Native-9B jobs used 18.4 to 23.3 GB HBM, native-27B jobs used 53.4 to 62.1 GB, and every GPU showed active utilization. The overnight reasoning comparison therefore has mapped stage 1, mapped stage 2, native 9B, and native 27B running concurrently rather than comparing against stale baselines.
 
+The first two mapped reasoning screens completed and were archived with valid JSONL rows. Stage-1 M0 scored 0.150 on 40 ZebraLogic items. Stage-1 with 2,048 receiver replay scored 0.400 on 30 LongHealth-thinking items. These are the first Qwen3.5-to-Qwen3.8 reasoning-on numbers, but they should not be interpreted without the still-running stage-2 and native controls. The two freed H100s were immediately recycled into paired 50-item MATH-500 M0 generation screens for stage 1 and stage 2.
+
 ## Evidence
 
 Raw deterministic diagnostics: `raw/stage1-six-map-diagnostics.json`.
