@@ -168,6 +168,23 @@ The full 500-example short-context M0 comparison is also complete:
 
 Pure M0 transfer remains task dependent. Stage 2 gains 0.4 points on HellaSwag but loses 2.2 points on PIQA and 2.8 points on ARC-Challenge relative to stage 1. Together with the long-context controls, this means stage-2 policy KL improvement does not yet translate into a uniformly better generic mapper. Stage 1 and attention-only stage 2 remain co-candidates pending the reasoning and generation suites.
 
+## Midnight reasoning checkpoint
+
+The repository's real `kvt.reason` acceptance path initially failed because the continuous generator assumed every prefix was a legacy tuple cache and indexed `c[0][0]`. Qwen3.5 correctly returns a typed `Qwen35Cache` whose linear layers carry convolution and recurrent states. Commit `9fb8fc0b` adds a Qwen-specific continuous generator that left-pads full-attention histories, batches fixed linear states, reuses the native dynamic cache between decode steps, and rebuilds it only when rows are refilled.
+
+A real-weight two-row ZebraLogic smoke then completed on one H100 with the stage-2 attention artifact: 2 prompts, 32 generated tokens each, 59.3 ms per decode step, 34 aggregate tokens/s, and 72.5 GB peak HBM. Both rows produced coherent reasoning and ended only because the deliberately short 32-token smoke budget was exhausted. This validates the typed cache, mapper, batched decode, result writer, and public reasoning CLI together.
+
+Eight independent H100 jobs are now active for the overnight reasoning comparison. Each uses batch 2, a 4,096-token generation budget, isolated result/cache roots, and either stage 1 or attention-only stage 2:
+
+| GPU pair | benchmark | examples | deployment arm |
+|---|---|---:|---|
+| 0-1 | ZebraLogic | 40 per artifact | M0 |
+| 2-3 | QuALITY thinking | 50 per artifact | receiver replay 2,048 |
+| 4-5 | ContractNLI thinking | 50 per artifact | receiver replay 2,048 |
+| 6-7 | LongHealth thinking | 30 per artifact | receiver replay 2,048 |
+
+After launch, all eight processes were live. Observed HBM usage ranged from 69.9 to 76.8 GB and GPU utilization from 56% to 96%, confirming that the full eight-GPU wave is executing rather than queued.
+
 ## Evidence
 
 Raw deterministic diagnostics: `raw/stage1-six-map-diagnostics.json`.
