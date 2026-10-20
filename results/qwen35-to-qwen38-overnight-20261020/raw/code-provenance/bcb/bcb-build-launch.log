@@ -1,0 +1,32 @@
+Downloading cpython-3.10.22-linux-x86_64-gnu (download) (28.0MiB)
+ Downloaded cpython-3.10.22-linux-x86_64-gnu (download)
+Installed Python 3.10.22 in 458ms
+ + cpython-3.10.22-linux-x86_64-gnu (python3.10)
+bcb venv ok 1.21.2
+error: Failed to create virtual environment
+  cause: Permission denied (os error 13)
+/home/ubuntu/.cache/huggingface/kvt-raw/reason/bigcode__bigcodebench/b74c0d0bf70d/data/v0.1.4-00000-of-00001.parquet d9a4965821c9507ebdfb551c288656b2d5fe553234f5183044333ca8a4018267
+[bcb_worker] 200/1140
+[bcb_worker] 400/1140
+[bcb_worker] 600/1140
+[bcb_worker] 800/1140
+[bcb_worker] 1000/1140
+[bcb_worker] 1140 done
+[bcb] gold run 1/3 (48 workers): {'pass': 1132, 'timeout': 4, 'fail': 4}
+[bcb_worker] 200/1140
+[bcb_worker] 400/1140
+[bcb_worker] 600/1140
+[bcb_worker] 800/1140
+[bcb_worker] 1000/1140
+[bcb_worker] 1140 done
+[bcb] gold run 2/3 (16 workers): {'pass': 1132, 'timeout': 4, 'fail': 4}
+[bcb_worker] 200/1140
+[bcb_worker] 400/1140
+[bcb_worker] 600/1140
+[bcb_worker] 800/1140
+[bcb_worker] 1000/1140
+[bcb_worker] 1140 done
+[bcb] gold run 3/3 (16 workers): {'pass': 1132, 'timeout': 4, 'fail': 4}
+[bcb] scorable 1132/1140; failing: [(('timeout', 'timeout', 'timeout'), 4), (('fail', 'fail', 'fail'), 4)]
+[bcb] splits: eval 500 / 94 groups; train 564 / val 68 (16 val groups); unscorable 8; too long 0
+BigCodeBench screens launched at 2026-10-20T11:09:35+00:00

@@ -246,9 +246,20 @@ All-state gains 6.7 points over attention-only and stage 1 on this subset, while
 
 All raw JSONL files and logs for the third wave are archived under `raw/reasoning/reason-wave3-20261020/`.
 
-The eight freed Deepseek H100s were recycled into a fourth correction-family wave: all-state, recurrent-only, and convolution-only LongHealth 100-item screens; the same three families on the full 84-item BAMBOO screen; convolution-only LongBench on the fixed 30 items; and all-state ZebraLogic with 2,048-token replay. The first LongHealth launches failed before model loading because strict Hugging Face offline mode attempted to resolve a pinned dataset revision. They were immediately relaunched with network metadata resolution enabled. All eight repaired jobs are now writing rows, use 70.1 to 77.4 GB HBM, and show 62% to 96% GPU utilization.
+The fourth correction-family wave completed all eight repaired jobs. Combined with the earlier stage-1, attention, and native controls, its 2,048-replay results are:
 
-The eight remaining free H100s were assigned to the two missing code-generation suites from the target figure: four-arm 500-item DevEval and BigCodeBench screens, each comparing native 9B, stage 1, attention stage 2, and native 27B. Neither host initially contained the repository's frozen scorable split files, so the first GPU launches failed before model loading. The canonical pinned builders are now running instead: DevEval fetched 1,825 candidates across 115 repositories, built its Python 3.9 harness and 2.5 GB source tree, generated the dependency-time constraints, and entered its repeated gold check; BigCodeBench fetched the pinned v0.1.4 data and is installing the repository's pinned Python 3.10 scorer before its repeated gold check. Each builder automatically launches its four GPU arms after the frozen split is produced, avoiding noncanonical substitute data.
+| benchmark | stage 1 | attention | convolution | recurrent | all state | native 9B | native 27B |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| LongHealth thinking, n=100 | 0.390 | **0.450** | 0.390 | 0.440 | 0.440 | 0.600 | 0.630 |
+| BAMBOO thinking, n=84 | 0.524 | **0.583** | 0.524 | 0.560 | 0.560 | 0.655 | 0.631 |
+| LongBench thinking, n=30 | 0.400 | 0.400 | 0.400 | 0.433 | **0.467** | 0.267 | 0.667 |
+| ZebraLogic, n=40 | 0.625 | 0.575 | n/r | n/r | 0.575 | 0.600 | 0.525 |
+
+Attention-only remains the strongest stage-2 family on the larger LongHealth and full BAMBOO screens. All-state is strongest on the small LongBench subset, while convolution-only never improves over stage 1 on these three benchmarks. All-state does not improve ZebraLogic over attention-only, and both trail the stage-1 replay arm. This makes stage 1 plus replay and attention stage 2 plus replay the two defensible general deployment candidates; the larger all-state artifact is a task-specific LongBench candidate rather than the default.
+
+The two missing code-generation suites now use newly rebuilt canonical frozen splits rather than substitute data. DevEval's repeated gold check retained 1,291 of 1,825 candidates and selected 500 evaluation items across 77 repositories. BigCodeBench's three repeated gold runs retained 1,132 of 1,140 tasks and selected 500 evaluation items across 94 library groups. The split, scorable set, builder log, and DevEval manifest are archived under `raw/code-provenance/` with SHA-256 digests recorded by the archive.
+
+All eight GPU generation arms are live and error-free. DevEval currently has 231 native-9B, 140 stage-1, 146 stage-2, and 167 native-27B rows. BigCodeBench currently has 169 native-9B, 63 stage-1, 143 stage-2, and 86 native-27B rows. The unequal counts reflect throughput differences, not differing item sets; every arm targets the same frozen 500-item order and uses the canonical retry budget.
 
 QMSum generation is complete for all four arms, but frozen key-fact judging remains externally blocked because the campaign hosts do not have an OpenRouter judge credential. The raw 100-row outputs are archived so judging can run without regenerating model responses once a credential is supplied.
 

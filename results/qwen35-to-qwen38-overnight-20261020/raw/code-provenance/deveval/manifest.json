@@ -1,0 +1,87 @@
+{
+ "constraints": {
+  "cutoff": "2024-06-20T00:00:00",
+  "file": "constraints-2024-06-20.txt",
+  "n": 73,
+  "sha256": "8f642ba0b59eb1f9d53567710a94194822aa0fc30a79ea897768bd24eece93a8"
+ },
+ "files": {
+  "gh-c1653455e0a1/README.md": {
+   "bytes": 9110,
+   "sha256": "33771d43b8f076d6293b37c0cec5de1f59d3d77aa285175f7c5dc5e0804df557"
+  },
+  "gh-c1653455e0a1/check_source_code.py": {
+   "bytes": 831,
+   "sha256": "72a6809f4bd258958831966a2665a683124b73af17d4365d54140188a22891fd"
+  },
+  "gh-c1653455e0a1/data.tar.gz": {
+   "bytes": 429054,
+   "sha256": "eb516d7c3f3baeb4cc21514b793d7c847a9029f038132978a582998efc29af4e"
+  },
+  "gh-c1653455e0a1/environment.txt": {
+   "bytes": 896,
+   "sha256": "9eba42c5b08ba6d9795f5d6561bae384b6f00b4fa4b7677287e592b034c28ceb"
+  },
+  "gh-c1653455e0a1/gpt-4-1106_prompt.jsonl": {
+   "bytes": 22277451,
+   "sha256": "d6d65e60ab91e25d976850042acfa3ab2650760fd1b306d107b178007631f0ae"
+  },
+  "gh-c1653455e0a1/pass_k.py": {
+   "bytes": 8151,
+   "sha256": "8105684db06d24fa395b4e81a61e8e757e1c6e1502a18bacf27a45dfb15d0333"
+  },
+  "gh-c1653455e0a1/requirement.txt": {
+   "bytes": 366,
+   "sha256": "946c2a7f257ac2e0ace4c100b5b2843d5544604f3165130b41d47fbc8625f122"
+  },
+  "gh-c1653455e0a1/run_pass_k.sh": {
+   "bytes": 761,
+   "sha256": "dd0a4968047b42326f1cda639d95362e2c3d4b6f648215f9dd6d30eb7b461a52"
+  },
+  "gh-c1653455e0a1/utils.py": {
+   "bytes": 3804,
+   "sha256": "398c7f05e26efd590b68af60dd35824be1a9470b58544a8b169d63ee9605c0f8"
+  },
+  "hf-16ff740d87f5/Source_Code.tar.gz": {
+   "bytes": 916746365,
+   "sha256": "c7e501a0a812197d227fee189740bc22a323011d2251e46d53e4bb854af4555f"
+  }
+ },
+ "github": {
+  "commit": "c1653455e0a18480a29aa07ba51636070f113316",
+  "repo": "seketeam/DevEval"
+ },
+ "hf": {
+  "repo": "LJ0815/DevEval",
+  "revision": "16ff740d87f5fa97567d6dffd4bcbf299231211c"
+ },
+ "n_items": 1825,
+ "n_repos": 115,
+ "scorable": {
+  "failure_kinds": {
+   "Error": 530,
+   "Pass": 1291,
+   "TimeOut": 4
+  },
+  "file": "deveval_scorable.json",
+  "n_items": 1825,
+  "n_scorable": 1291,
+  "sha256": "d7b1a8cc526e8bde64f1b4d539efd6195fbdd25f181df7369c44e93315cbc320"
+ },
+ "splits": {
+  "eval": {
+   "file": "deveval-eval-v1.json",
+   "n": 500,
+   "repos": 77,
+   "sha256": "5cad78ab8599689e121f4c02ecb9009cfe0f7f5c907f84335375fe10bcff9e1d"
+  },
+  "task": {
+   "file": "/home/ubuntu/.cache/huggingface/kvt-raw/taskdata/deveval-v1.json",
+   "sha256": "226d033916065a2735ab0cac618a78f4df6e478b1ffd6233fee16987389594f4",
+   "train": 2,
+   "train_repos": 1,
+   "val": 36,
+   "val_repos": 1
+  }
+ }
+}
