@@ -111,13 +111,9 @@ The protocol used two H100 80GB GPUs, three warmups, 30 repetitions, and two QuA
 
 The promoted attention-only mapper's pure handoff preserves a 1.91x TTFT speedup on the measured QuALITY contexts, but its full accuracy is only 0.496. Replaying 1,024 receiver tokens gives 1.53x speedup, while the 2,048-token promoted arm trades more speed for quality and still preserves a measured 1.27x speedup. At 2,048 replay, mapper plus transfer accounts for about 42.8 ms and native replay about 288.9 ms at the median. The 4,096-token arm raises accuracy further but takes 789.4 ms versus 760.9 ms for native 27B on the 7,157.5-token median QuALITY context, so it no longer provides a TTFT advantage. The measured frontier is therefore M0 at 1.91x, replay 1,024 at 1.53x, replay 2,048 at 1.27x, and replay 4,096 at 0.96x.
 
-## Overnight full-screen launch
+## Overnight full-screen results
 
-Sixteen H100 80GB GPUs are now assigned to independent, resumable evaluations:
-
-- Deepseek 8xH100: full QuALITY and ContractNLI at replay 2,048, BAMBOO PaperQA, LongHealth, LongBench v2, pure-M0 QuALITY and ContractNLI, and the 1,024 replay QuALITY control.
-- Hannah 4xH100: 4,096-token replay on QuALITY and ContractNLI plus pure-M0 BAMBOO and LongHealth controls.
-- Nipun 4xH100: pure-M0 LongBench v2, full short-task screens, and all-state rank-16 M0 and replay-2,048 controls.
+The initial sixteen-H100 full-screen wave completed across Deepseek, Hannah, and Nipun. Deepseek ran the 2,048-replay long-context suite and replay controls, Hannah ran 4,096 replay and timing, and Nipun ran short-context and artifact-family controls. A second wave is using freed GPUs for correction-family, stage-one, and additional artifact-family ablations.
 
 Every job uses the pinned Qwen revisions, receiver tokenizer, a single generic artifact, isolated resumable caches, and up to the benchmark's full canonical example count. The committed launch scripts make the allocation reproducible.
 
@@ -132,7 +128,7 @@ The first full long-context ablation has completed on all 84 BAMBOO PaperQA 16k 
 | attention-only mapper, native replay 4096 | **0.8333** | **0.9245** |
 | native 27B | 0.8810 | 1.0000 |
 
-A 2,048-token receiver replay recovers 8.3 accuracy points over pure mapping, while 4,096 replay recovers 10.7 points and retains 92.5% of the receiver's native-over-chance margin. Timing has only been measured for 2,048 replay, so that remains the promoted latency-aware arm until the larger replay is timed.
+A 2,048-token receiver replay recovers 8.3 accuracy points over pure mapping, while 4,096 replay recovers 10.7 points and retains 92.5% of the receiver's native-over-chance margin. The timing frontier shows that 2,048 replay remains faster than native 27B at 1.27x, whereas 4,096 replay is slightly slower at 0.96x.
 
 Additional full canonical results now available:
 
