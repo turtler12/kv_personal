@@ -3,7 +3,8 @@ host-RAM tier, and, for held-out examples, on hot disk (``_hot/teacher/<receiver
 restart or a refit of the same data skips every held-out teacher pass.
 
 Exact: the teacher forward is an inference pass (deterministic), so a replayed output equals a recomputed one. A put
-fills the GPU tier while ``gpu_gb`` allows, else the host tier while ``host_gb`` allows, else keeps nothing in memory;
+fills the GPU tier while ``gpu_gb`` allows, else the host tier (pinned when training on CUDA) while ``host_gb``
+allows, else keeps nothing in memory;
 a held-out put is ALSO written to disk (once; atomic) when ``disk_dir`` is set. A get looks in memory, then on disk
 (a disk hit is promoted into a memory tier when it fits). Logits keep the dtype the teacher produced (bf16 on a bf16
 receiver: the old memo did the same; losses cast to fp32). Per-layer traces are never memoised (stored outputs carry
@@ -21,7 +22,7 @@ import torch
 from torch import Tensor
 
 from kvt.config.schema import SpeedConfig
-from kvt.models.placement import free_bytes
+from kvt.models.placement import free_bytes, host_copy
 from kvt.store import atomic
 from kvt.train.base import TeacherOut
 
@@ -42,9 +43,14 @@ def _nbytes(out: TeacherOut) -> int:
     return sum(t.numel() * t.element_size() for t in _tensors(out).values())
 
 
-def _moved(out: TeacherOut, device: torch.device | str) -> TeacherOut:
+def _moved(out: TeacherOut, device: torch.device | str, *, pin: bool = False) -> TeacherOut:
+    """A copy of ``out`` on ``device``; ``pin`` = in page-locked host memory (async, full-speed copies to the GPU)."""
     def mv(t: Tensor | None) -> Tensor | None:
-        return None if t is None else t.detach().to(device, copy=True)
+        if t is None:
+            return None
+        if pin:
+            return host_copy(t, pin=True)
+        return t.detach().to(device, copy=True)
 
     return TeacherOut(logits=mv(out.logits), topk_values=mv(out.topk_values), topk_indices=mv(out.topk_indices),
                       trace=None)
@@ -75,7 +81,7 @@ class TeacherCache:
             self.gpu_bytes += nb
             return True
         if self.host_bytes + nb <= self.host_budget:
-            self._host[key] = _moved(out, "cpu")
+            self._host[key] = _moved(out, "cpu", pin=self.device.type == "cuda")
             self.host_bytes += nb
             return True
         return False

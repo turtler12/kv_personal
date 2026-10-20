@@ -25,7 +25,7 @@ def _perturb(tm: TrainableMap, seed: int = 1) -> None:
             p.add_(torch.randn(p.shape, generator=g) * 0.1)
 
 
-def _close(a, b, tol: float = 1e-5) -> None:  # noqa: ANN001
+def _close(a, b, tol: float = 1e-4) -> None:  # noqa: ANN001 - the frozen base product is a split bf16 GEMM (~1e-5)
     for slot in a:
         for x, y in zip(a[slot], b[slot], strict=True):
             assert (x is None) == (y is None)
@@ -41,13 +41,13 @@ def test_init_is_base_and_fold_round_trip(family: str, adapter: str, tmp_path: P
     slots = [s.name for s in tgt.cache.slots if s.trainable]
     tm = TrainableMap(base, distill_cfg(adapter=adapter).adapter, slots)
     x = _src_slots(src)
-    _close(tm(x), base.apply(x, dtype=torch.float32))                      # exactly at the base before training
+    _close(tm(x), base.apply(x, dtype=torch.float32))                      # at the base before training
     _perturb(tm)
     want = tm(x)
     folded = tm.fold()
-    _close(folded.apply(x, dtype=torch.float32), want, 1e-5)
+    _close(folded.apply(x, dtype=torch.float32), want)
     folded.save(tmp_path / "m.safetensors")
-    _close(SlotMap.load(tmp_path / "m.safetensors").apply(x, dtype=torch.float32), want, 1e-5)
+    _close(SlotMap.load(tmp_path / "m.safetensors").apply(x, dtype=torch.float32), want)
     if adapter == "mlp":
         assert all(m.mlp is not None for m in folded.layers if m.target_slot in slots)
         assert all(m.mlp.activation == "gelu_erf" for m in folded.layers if m.mlp is not None)
@@ -87,7 +87,7 @@ def test_per_head_means_and_train_means() -> None:
     x = _src_slots(src)
     _close(tm(x), base.apply(x, dtype=torch.float32))
     _perturb(tm)
-    _close(tm.fold().apply(x, dtype=torch.float32), tm(x), 1e-5)
+    _close(tm.fold().apply(x, dtype=torch.float32), tm(x))
 
 
 def test_seeded_init_order() -> None:
@@ -103,19 +103,3 @@ def test_seeded_init_order() -> None:
     assert len(got) == len(draws)
     for x, y in zip(got, draws, strict=True):
         assert torch.equal(x.detach(), y)
-
-
-def test_recompute_same_grads() -> None:
-    src, tgt = toy_pair("gqa")
-    base = toy_map(src, tgt)
-    x = _src_slots(src)
-    grads = []
-    for rec in (False, True):
-        torch.manual_seed(0)
-        tm = TrainableMap(base, distill_cfg().adapter, ["k", "v"])
-        _perturb(tm)
-        tm.recompute = rec
-        sum(t.square().sum() for per in tm(x).values() for t in per if t is not None).backward()
-        grads.append([p.grad.clone() for p in tm.parameters()])
-    for a, b in zip(*grads, strict=True):
-        assert torch.allclose(a, b, atol=1e-6)

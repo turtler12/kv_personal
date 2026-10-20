@@ -1,7 +1,10 @@
 """The ring engine: continuous batching for single-device GQA models (``ModelAdapter.engine == "ring"``) on the
 adapter's static decode state (``GqaDecodeState``: fixed shapes, no host sync inside ``step``), with the per-token
-forward captured as a CUDA graph by default (old ``kvt/reason.py`` ``generate`` + ``_step_fn``: ``torch.compile(
-model.forward, mode="reduce-overhead", fullgraph=True)``, one graph per (model, slots, capacity)).
+forward captured as a CUDA graph by default (``torch.compile(model.forward, mode="reduce-overhead", fullgraph=True,
+dynamic=False)``): one static graph per (model, slots, capacity). Never dynamic: a dynamic-shape recompile is slow
+(about 40-60 s on an idle node) and its decode kernels are slower (8B flex decoding: 16 x 36k slots 86 ms vs 19 ms
+static). The planner rounds shapes so they repeat (``kvt/engine/padded.py``); a new static shape costs about 30 s
+cold and about 8 s with the on-disk Inductor cache warm.
 
 Everything else (length buckets sized from this pass's requests, auto slot counts from the memory budget, prefix
 reuse, per-item uniform streams, stop ids, out-of-budget and loop ends) is the shared loop of
@@ -36,13 +39,13 @@ _COMPILED: weakref.WeakKeyDictionary[nn.Module, Callable[..., Any]] = weakref.We
 
 
 def _compiled_forward(model: nn.Module) -> Callable[..., Any]:
-    """The CUDA-graph forward of ``model``, built once per model (dynamo then specialises per input shape)."""
+    """The CUDA-graph forward of ``model``, built once per model (dynamo then specialises statically per shape)."""
     if model not in _COMPILED:
         import torch
         import torch._dynamo
 
         torch._dynamo.config.recompile_limit = max(torch._dynamo.config.recompile_limit, RECOMPILE_LIMIT)
-        _COMPILED[model] = torch.compile(model.forward, mode="reduce-overhead", fullgraph=True)
+        _COMPILED[model] = torch.compile(model.forward, mode="reduce-overhead", fullgraph=True, dynamic=False)
     return _COMPILED[model]
 
 

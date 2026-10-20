@@ -176,10 +176,10 @@ def test_decode_state_capacity_and_refusals(tiny) -> None:  # noqa: ANN001
     fx = tiny("qwen3")
     a = GqaAdapter.load(fx.spec, CPU)
     ds = a.new_decode_state(2, 10)
-    assert ds.capacity == 63 and not ds.graphable          # 10 + scratch rounded up to 64 columns
+    assert ds.capacity == 127 and not ds.graphable         # 10 + scratch rounded up to 128 columns (one flex block)
     with pytest.raises(ValueError):
-        ds.insert(0, a.prefill(fx.ids(5, 0)[None]).cache, 64)
-    ds.insert(0, a.prefill(fx.ids(60, 0)[None]).cache, 60)
+        ds.insert(0, a.prefill(fx.ids(5, 0)[None]).cache, 128)
+    ds.insert(0, a.prefill(fx.ids(124, 0)[None]).cache, 124)
     with pytest.raises(ValueError):
         ds.extend(0, fx.ids(4, 1))
     with pytest.raises(IndexError):

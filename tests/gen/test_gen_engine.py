@@ -218,15 +218,22 @@ def test_prefix_reuse_equals_plain_prompt(cls: type[FakeAdapter]) -> None:
 
 # ------------------------------------------------------------------------------------------------- planning
 def test_plan_buckets() -> None:
+    """Capacities = the bucket's longest need rounded up to 1024; slots = the room at that capacity, or the request
+    count rounded up to a power of two when fewer; a class joins the longer bucket when that costs it no slots."""
     reqs = [_req(f"r{i}", [1] * n, m) for i, (n, m) in enumerate([(100, 50), (3000, 1000), (900, 100), (5000, 4096)])]
-    fixed = plan_buckets(reqs, bytes_per_token=1, budget_bytes=None, slots=8)
-    assert [(b.capacity, b.slots, [r.row_id for r in b.reqs]) for b in fixed] == [
-        (9096, 1, ["r3"]), (4000, 1, ["r1"]), (1000, 2, ["r0", "r2"])]
+    fixed = plan_buckets(reqs, bytes_per_token=1, budget_bytes=None, slots=8)   # a fixed slot count: one bucket
+    assert [(b.capacity, b.slots, [r.row_id for r in b.reqs]) for b in fixed] == [(9216, 4, ["r0", "r1", "r2", "r3"])]
+    # 1 slot at 9216 or 4096 tokens: r1 joins r3's bucket; the short class runs 2 rows at once alone, so it stays apart
     auto = plan_buckets(reqs, bytes_per_token=10, budget_bytes=10 * 2500, slots=None)
-    assert [(b.capacity, b.slots) for b in auto] == [(9096, 1), (4000, 1), (1000, 2)]
+    assert [(b.capacity, b.slots, [r.row_id for r in b.reqs]) for b in auto] == [
+        (9216, 1, ["r1", "r3"]), (1024, 2, ["r0", "r2"])]
+    roomy = plan_buckets(reqs, bytes_per_token=10, budget_bytes=10 * 9216 * 4, slots=None)
+    assert [(b.capacity, b.slots) for b in roomy] == [(9216, 4)]
     many = [_req(f"s{i}", [1] * 10, 20) for i in range(100)]
-    assert plan_buckets(many, bytes_per_token=1, budget_bytes=10**9, slots=None)[0].slots == 64
-    assert plan_buckets(many, bytes_per_token=1, budget_bytes=300, slots=None)[0].slots == 10
+    assert plan_buckets(many, bytes_per_token=1, budget_bytes=10**9, slots=None)[0].slots == 128
+    assert plan_buckets(many, bytes_per_token=1, budget_bytes=10 * 1024, slots=None)[0].slots == 10
+    assert plan_buckets(many[:5], bytes_per_token=1, budget_bytes=10**9, slots=None)[0].slots == 8
+    assert plan_buckets(many[:5], bytes_per_token=1, budget_bytes=6 * 1024, slots=None)[0].slots == 6
 
 
 def test_decode_states_sized_from_this_pass() -> None:
@@ -239,11 +246,11 @@ def test_decode_states_sized_from_this_pass() -> None:
         return orig(n_slots, capacity)
 
     a.new_decode_state = spy   # type: ignore[method-assign]
-    long_done = _req("long", [5] * 200, 30)
+    long_done = _req("long", [5] * 2000, 30)
     short = [_req(f"s{i}", [5 + i] * (4 + i), 6) for i in range(3)]
     eng = PaddedEngine(a, loop=LOOP, slots=4)
     eng.generate([long_done, *short], lambda r: None, done=frozenset({"long"}))
-    assert made == [(3, 6 + 6)]                 # capacity from the 3 pending requests, slots <= requests
+    assert made == [(4, 1024)]                  # capacity from the 3 pending requests (not 2030), 3 -> 4 slots
 
 
 # ------------------------------------------------------------------------------------------------- old engine golden

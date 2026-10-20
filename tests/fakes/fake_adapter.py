@@ -271,6 +271,12 @@ class ToyCache:
             return None
         return parts[0] if len(parts) == 1 else torch.cat(parts, dim=1)
 
+    def batch_repeat_interleave(self, n: int) -> None:
+        """Repeat every batch row ``n`` times (row-major), as a transformers ``Cache`` does (``clone_cache``)."""
+        self.chunks = [{s: [t.repeat_interleave(n, 0) for t in parts] for s, parts in layer.items()}
+                       for layer in self.chunks]
+        self.pos_chunks = [p.repeat_interleave(n, 0) for p in self.pos_chunks]
+
     def append(self, layer: int, new: dict[str, Tensor]) -> dict[str, Tensor]:
         out = {}
         for slot, t in new.items():

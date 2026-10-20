@@ -69,14 +69,19 @@ def assemble(cfg: PromptSetConfig, row: Mapping[str, object]) -> PromptRow:
 def load_prompt_set(name: str, *, root: Path | None = None) -> PromptSet:
     """The prompt set ``<root or configs>/prompts/<name>.toml`` assembled over its pinned contexts (pin sha / size and
     the provenance block checked, row ids unique)."""
-    cfg = load_prompts(name, root=root)
+    return prompt_set_of(load_prompts(name, root=root))
+
+
+def prompt_set_of(cfg: PromptSetConfig) -> PromptSet:
+    """The prompt set of a loaded config (e.g. ``PlanContext.prompts[name]``), as :func:`load_prompt_set`."""
     man, _sha, rows = read_pin(cfg.contexts.pin, cfg.contexts.file)
     if man["provenance"] != to_dict(cfg.provenance):
-        raise ValueError(f"data/{cfg.contexts.pin}: the pin's provenance differs from prompts/{name}.toml [provenance]")
+        raise ValueError(f"data/{cfg.contexts.pin}: the pin's provenance differs from prompts/{cfg.name}.toml "
+                         "[provenance]")
     out = tuple(assemble(cfg, r) for r in rows)
     if len({r.id for r in out}) != len(out):
-        raise ValueError(f"prompt set {name!r}: duplicate row ids")
-    return PromptSet(name=name, sha=prompt_sha(out), rows=out)
+        raise ValueError(f"prompt set {cfg.name!r}: duplicate row ids")
+    return PromptSet(name=cfg.name, sha=prompt_sha(out), rows=out)
 
 
 def split_rows(prompts: PromptSet, *, n_train: int, n_heldout: int) -> tuple[tuple[PromptRow, ...],

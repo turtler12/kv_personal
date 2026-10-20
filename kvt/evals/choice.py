@@ -4,11 +4,12 @@ the lowest mean token NLL (``globals [evals].option_score = "mean_nll"``; argmin
 ``pass = "first"``.
 
 Per item the arm's document prefix (``PrefixProvider``) is built once per consecutive run of items with the same
-prefix key (one document's questions share it). The rest of the prompt runs ONCE on a copy of it (the boundary
-forward), whose last logits score every option's first token; options with more tokens branch from that boundary
-cache: it is placed in one decode-state slot per option (``SpeedConfig.option_batch`` options at a time, ``"auto"`` =
-all) and the remaining tokens are teacher-forced token by token (``DecodeState.step``). NLLs are fp32 cross entropies
-of the fp32 logits, summed over the option's tokens and divided by its length (old ``decode.score_continuation``).
+prefix key (one document's questions share it). The option tokens are known, so nothing is decoded token by token:
+every option is one row ``rest of the prompt + option[:-1]`` (right-padded; padding sits after every real token, so
+causal attention never lets it reach a scored position) on its own copy of the prefix, ``SpeedConfig.option_batch``
+rows per forward (``"auto"`` = all options at once), and the logits at the last prompt token and the option tokens
+score the option. Single-token options (letters) need only one row. NLLs are fp32 cross entropies of the fp32
+logits, summed over the option's tokens and divided by its length (old ``decode.score_continuation``).
 """
 
 from __future__ import annotations
@@ -43,34 +44,28 @@ def option_scores(decoder: ModelAdapter, cache: NativeCache, prompt: Prompt, *,
     opts = [list(o) for o in prompt.options]
     if not opts or any(not o for o in opts):
         raise ValueError("choice scoring needs non-empty option continuations")
-    n = len(prompt.ids)
-    if n == prompt.context_len:
+    tail = list(prompt.ids[prompt.context_len:])
+    if not tail:
         raise ValueError("choice scoring needs at least one prompt token after the prefix")
-    tail = torch.tensor([prompt.ids[prompt.context_len:]], dtype=torch.long, device=decoder.input_device)
+    if all(len(o) == 1 for o in opts):   # one row: the next-token distribution after the prompt
+        with torch.inference_mode():
+            ids = torch.tensor([tail], dtype=torch.long, device=decoder.input_device)
+            logp = decoder.prefill(ids, cache=decoder.clone_cache(cache)).logits[0, -1].float().log_softmax(-1)
+            first = logp[[o[0] for o in opts]]
+        return (-first).tolist(), float(first.exp().sum())
+    width = len(opts) if option_batch is None else max(1, option_batch)
+    nll = []
     with torch.inference_mode():
-        boundary = decoder.clone_cache(cache)
-        logp = decoder.prefill(tail, cache=boundary).logits[0, -1].float().log_softmax(-1)
-        sums = [-float(logp[o[0]]) for o in opts]
-        multi = [i for i, o in enumerate(opts) if len(o) > 1]
-        width = max(1, len(multi) if option_batch is None else min(option_batch, len(multi)))
-        if multi:
-            state = decoder.new_decode_state(width, n + max(len(opts[i]) for i in multi))
-        for a in range(0, len(multi), width):
-            group = [opts[i] for i in multi[a:a + width]]
-            for s in range(len(group)):
-                state.insert(s, boundary, n)
-            for t in range(1, max(len(o) for o in group)):
-                live = [t < len(o) for o in group] + [False] * (width - len(group))
-                feed = torch.tensor([o[t - 1] if t < len(o) else 0 for o in group] + [0] * (width - len(group)))
-                step = state.step(feed, torch.tensor(live)).float().log_softmax(-1)
-                for s, o in enumerate(group):
-                    if t < len(o):
-                        sums[multi[a + s]] -= float(step[s, o[t]])
-            for s in range(len(group)):
-                state.evict(s)
-    nll = [total / len(o) for total, o in zip(sums, opts, strict=True)]
-    mass = float(sum(logp[o[0]].exp() for o in opts)) if not multi else None
-    return nll, mass
+        for a in range(0, len(opts), width):
+            group = opts[a:a + width]
+            keep = max(map(len, group))                   # logits from the last prompt token on
+            rows = [tail + o[:-1] + [0] * (keep - len(o)) for o in group]
+            ids = torch.tensor(rows, dtype=torch.long, device=decoder.input_device)
+            logits = decoder.prefill(ids, cache=decoder.clone_cache(cache, len(group)), logits_to_keep=keep).logits
+            logp = logits.float().log_softmax(-1)
+            for r, o in enumerate(group):
+                nll.append(-float(logp[r, torch.arange(len(o)), torch.tensor(o)].double().sum()) / len(o))
+    return nll, None
 
 
 def run_choice(spec: EvalSpec, arm: ArmId, jobs: Sequence[ChoiceJob], decoder: ModelAdapter, *, speed: SpeedConfig,

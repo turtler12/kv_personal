@@ -184,6 +184,16 @@ def sync_all(devices: Iterable[str] | None = None) -> None:
             torch.cuda.synchronize(dev)
 
 
+def host_copy(t: torch.Tensor, *, pin: bool, into: torch.Tensor | None = None) -> torch.Tensor:
+    """A detached host copy of ``t``, written into ``into`` when given (else a new buffer, page-locked when ``pin``, so
+    copies to and from the GPU run at DMA speed)."""
+    import torch
+
+    if into is None:
+        into = torch.empty(t.shape, dtype=t.dtype, pin_memory=pin)
+    return into.copy_(t.detach())
+
+
 def free_bytes(device: str | torch.device) -> int:
     """Free memory on ``device`` right now, the one probe every "auto" memory knob sizes from: a CUDA device's free
     bytes (``torch.cuda.mem_get_info``), the host's ``MemAvailable`` for ``"cpu"`` (``/proc/meminfo``; the

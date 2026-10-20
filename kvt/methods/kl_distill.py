@@ -110,7 +110,6 @@ class KLDistill:
         tmap = TrainableMap(base, cfg.adapter, slots, device=device)
         speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=train_ex, heldout=held_ex,
                               eff_batch=cfg.optim.eff_batch, device=device)
-        tmap.recompute = speed.recompute
         obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=teacher_topk(cfg.loss), speed=speed, device=device,
                             memo_train=cfg.optim.steps * cfg.optim.eff_batch > len(train_ex))
         n_params = sum(p.numel() for p in tmap.parameters())

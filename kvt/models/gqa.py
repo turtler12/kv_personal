@@ -26,8 +26,9 @@ is immutable and activation recompute sees identical keys.
 Decoding (``new_decode_state``): :class:`GqaDecodeState`, a static per-slot store (one fixed-shape buffer per layer on
 that layer's device, plus one scratch column) driven by ``kvt/engine/ring.py``. Each slot keeps its own contiguous
 columns ``[0, length)``; a step writes every active slot's token at its own column (inactive slots write the scratch
-column, so they stay unchanged) and attends through the old grouped-query masked attention
-(``reason._gqa_attention``: query heads grouped onto their KV head, no repeated K/V, explicit boolean mask). Shapes
+column, so they stay unchanged) and attends with flex decoding over each slot's LIVE key blocks only (a
+``BlockMask`` with ``length // CACHE_ALIGN + 1`` blocks per slot, masked to columns ``<= length``), so a step reads
+each slot's filled length, not its capacity; a prompt tail (``extend``) runs SDPA over the slot's live columns. Shapes
 and buffers are fixed per state, with no host sync inside ``step``, so a single-device dense state can be captured in
 a CUDA graph (``graphable``, :meth:`GqaDecodeState.compile_step`); MoE families decode eagerly (``GqaFamily.graphs``).
 
@@ -40,6 +41,7 @@ scale), in the model dtype for the probe (old attn_calib) and in float32 for the
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
@@ -95,7 +97,7 @@ FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
 
 ATTN_IMPL = "sdpa"            # the models' attention for prefill / forward (as the old loaders)
 GQA_IMPL = "kvt_gqa_decode"   # decode-state attention (old reason.GQA_IMPL)
-CACHE_ALIGN = 64              # decode-state columns rounded up to this (old reason.CACHE_ALIGN: bf16 matmul speed)
+CACHE_ALIGN = 128             # decode-state columns rounded up to this = the flex KV block a step reads per slot
 
 
 def text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
@@ -269,7 +271,8 @@ def _cache_layer_classes() -> tuple[type, type]:
     class SlotLayer(CacheLayerMixin):
         """One layer of :class:`GqaDecodeState`: static ``[slots, n_kv, columns, head_dim]`` keys / values. ``update``
         writes token q of row b at column ``cols[b, q]`` of slot ``rows[b]`` (index_put on fixed buffers) and returns
-        the rows' whole columns; the caller's boolean mask selects what each query sees."""
+        the rows' whole columns; the caller's mask (a flex ``BlockMask`` or a boolean live-column mask) selects what
+        each query sees."""
 
         is_compileable = True
         is_sliding = False
@@ -315,23 +318,33 @@ def _cache_of(layers: list[Any]) -> NativeCache:
 
 
 # ------------------------------------------------------------------------------------------------- attention
-def _gqa_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Tensor | None,
-                   scaling: float | None = None, dropout: float = 0.0, **_: Any) -> tuple[Tensor, None]:
-    """Masked grouped-query attention WITHOUT repeating the KV heads (old ``reason._gqa_attention``): query
-    [B, Hq, Q, D], key / value [B, Hk, T, D], ``attention_mask`` bool [B, 1, Q, T] (True = attend) or additive. Returns
+def _slot_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Any,
+                    scaling: float | None = None, dropout: float = 0.0, **_: Any) -> tuple[Tensor, None]:
+    """Decode-state attention: query [B, Hq, Q, D], key / value [B, Hk, C, D] (the slots' whole columns). A
+    ``BlockMask`` (``step``) runs flex attention with grouped queries over the live key blocks only; a boolean mask
+    [B, 1, Q, T] (``extend``, True = attend) runs SDPA over the first T columns. fp32 accumulation in both. Returns
     [B, Q, Hq, D] like ``sdpa_attention_forward``."""
-    b, hq, q, d = query.shape
-    hk, t = key.shape[1], key.shape[2]
-    g = hq // hk
-    qg = query.reshape(b, hk, g * q, d)
-    scores = torch.matmul(qg, key.transpose(-1, -2)).float() * (scaling if scaling is not None else d ** -0.5)
-    scores = scores.reshape(b, hk, g, q, t)
-    if attention_mask is not None:
-        m = attention_mask[:, :, :, :t].unsqueeze(1)   # [B, 1, 1, Q, T]
-        scores = scores.masked_fill(~m, float("-inf")) if m.dtype == torch.bool else scores + m.float()
-    probs = torch.softmax(scores, dim=-1).to(value.dtype).reshape(b, hk, g * q, t)
-    out = torch.matmul(probs, value).reshape(b, hq, q, d)
+    from torch.nn.attention.flex_attention import BlockMask, flex_attention
+
+    if isinstance(attention_mask, BlockMask):
+        inline = torch.compiler.is_compiling() or query.device.type == "cpu"   # traced into the graph, or CPU
+        out = (flex_attention if inline else _compiled_flex())(query, key, value, block_mask=attention_mask,
+                                                               scale=scaling, enable_gqa=True)
+    else:
+        t, g = attention_mask.shape[-1], query.shape[1] // key.shape[1]
+        out = torch.nn.functional.scaled_dot_product_attention(
+            query, key[:, :, :t].repeat_interleave(g, 1), value[:, :, :t].repeat_interleave(g, 1),
+            attn_mask=attention_mask, scale=scaling)
     return out.transpose(1, 2).contiguous(), None
+
+
+@functools.cache
+def _compiled_flex() -> Callable[..., Any]:
+    """flex_attention compiled on its own, for eager (not graphed) GPU decode steps: uncompiled flex materialises every
+    score."""
+    from torch.nn.attention.flex_attention import flex_attention
+
+    return torch.compile(flex_attention)
 
 
 def _register_gqa() -> None:
@@ -339,7 +352,7 @@ def _register_gqa() -> None:
     from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
 
     if GQA_IMPL not in ALL_ATTENTION_FUNCTIONS:
-        ALL_ATTENTION_FUNCTIONS.register(GQA_IMPL, _gqa_attention)
+        ALL_ATTENTION_FUNCTIONS.register(GQA_IMPL, _slot_attention)
         # the decode state always passes its own 4-D mask; a 2-D one would still be materialised (never skipped)
         ALL_MASK_ATTENTION_FUNCTIONS.register(
             GQA_IMPL, lambda *a, **k: sdpa_mask(*a, **{**k, "allow_is_causal_skip": False}))
@@ -708,12 +721,29 @@ class GqaAdapter(ModelAdapter):
 
 
 # ------------------------------------------------------------------------------------------------- decode state
+def _live_block_mask(lengths: Tensor, blocks: Tensor, cols: int) -> Any:
+    """The decode step's flex mask over ``cols`` columns: slot b lists its first ``blocks[b]`` key blocks (the caller
+    keeps ``blocks = lengths // CACHE_ALIGN + 1``) and attends to columns ``<= lengths[b]``. Built once per state on
+    the fixed ``lengths`` / ``blocks`` buffers, which ``step`` updates in place (``.to`` covers multi-device models,
+    whose hooks move the mask to each layer's device)."""
+    from torch.nn.attention.flex_attention import BlockMask
+
+    n = cols // CACHE_ALIGN
+    order = torch.arange(n, dtype=torch.int32, device=lengths.device).expand(lengths.shape[0], 1, 1, n).contiguous()
+
+    def live(b: Tensor, h: Tensor, q: Tensor, kv: Tensor) -> Tensor:
+        return kv <= lengths.to(kv.device)[b]
+
+    return BlockMask.from_kv_blocks(blocks, order, BLOCK_SIZE=CACHE_ALIGN, mask_mod=live, seq_lengths=(1, cols))
+
+
 class GqaDecodeState:
     """Static decode storage of a GqaAdapter (the ``DecodeState`` protocol): per layer a ``[n_slots, n_kv, C,
     head_dim]`` key and value buffer on that layer's device, ``C`` = ``capacity + 1`` rounded up to CACHE_ALIGN (the
     last column is a scratch sink that inactive slots write into). Slot s holds positions ``[0, lengths[s])`` in
-    columns ``[0, lengths[s])``. ``step`` runs the model on one token per slot with the grouped-query masked
-    attention; every input lives in a fixed buffer and nothing syncs with the host, so the call is CUDA-graph
+    columns ``[0, lengths[s])``. ``step`` runs the model on one token per slot; each slot attends to columns
+    ``<= lengths[s]`` (its prefix and the token just written) through a fixed-shape flex ``BlockMask`` that lists only
+    its live blocks. Every input lives in a fixed buffer and nothing syncs with the host, so the call is CUDA-graph
     capturable on one device (``graphable``). The caller keeps ``length + new tokens <= capacity`` per slot (writes
     past it land in the scratch column and are garbage)."""
 
@@ -735,7 +765,8 @@ class GqaDecodeState:
         self._cols = torch.arange(cols, device=dev)
         self._ids = torch.zeros(n_slots, 1, dtype=torch.long, device=dev)
         self._pos = torch.zeros(n_slots, 1, dtype=torch.long, device=dev)
-        self._mask = torch.zeros(n_slots, 1, 1, cols, dtype=torch.bool, device=dev)
+        self._blocks = torch.ones(n_slots, 1, 1, dtype=torch.int32, device=dev)
+        self._block_mask = _live_block_mask(self._len, self._blocks, cols)
         self._step_idx = {d: (torch.arange(n_slots, device=d)[:, None], torch.zeros(n_slots, 1, dtype=torch.long,
                                                                                    device=d))
                           for d in set(adapter.layer_devices)}
@@ -750,7 +781,8 @@ class GqaDecodeState:
         if not self.graphable:
             raise NotImplementedError("this decode state is not CUDA-graph capturable (multi-device, CPU or MoE)")
         static = [t for layer in self._layers for t in (layer.keys, layer.values)]
-        static += [self._ids, self._pos, self._mask, *(t for pair in self._step_idx.values() for t in pair)]
+        static += [self._ids, self._pos, self._len, *(t for t in self._block_mask.as_tuple() if isinstance(t, Tensor)),
+                   *(t for pair in self._step_idx.values() for t in pair)]
         for t in static:
             torch._dynamo.mark_static_address(t)
         self._step_forward = forward
@@ -779,7 +811,7 @@ class GqaDecodeState:
                 layer.values[slot, :, :length].copy_(v[row, :, :length])
             self._len[slot] = length
 
-    def _run(self, ids: Tensor, pos: Tensor, mask: Tensor, forward: Callable[..., Any] | None = None) -> Tensor:
+    def _run(self, ids: Tensor, pos: Tensor, mask: Any, forward: Callable[..., Any] | None = None) -> Tensor:
         with torch.no_grad(), _attn_impl(self.model, GQA_IMPL):
             out = (forward or self.model)(input_ids=ids, past_key_values=self._cache, position_ids=pos,
                                           attention_mask=mask, use_cache=True, logits_to_keep=1)
@@ -793,7 +825,7 @@ class GqaDecodeState:
         if start + n > self.capacity:
             raise ValueError(f"slot {slot}: {start} + {n} tokens exceed capacity {self.capacity}")
         pos = torch.arange(start, start + n, device=self._dev)[None]
-        mask = (self._cols[None, :] <= pos[0][:, None])[None, None]          # [1, 1, n, C]: own prefix, causal
+        mask = (self._cols[None, :start + n] <= pos[0][:, None])[None, None]  # [1, 1, n, live]: prefix, causal
         for layer in self._layers:
             d = layer.device
             layer.rows = slice(slot, slot + 1)
@@ -810,12 +842,11 @@ class GqaDecodeState:
             cols.copy_(write[:, None])
         self._ids.copy_(ids.reshape(self.n_slots, 1))
         self._pos.copy_(self._len[:, None])
-        self._mask.copy_(((self._cols[None, :] < self._len[:, None]) | (self._cols[None, :] == write[:, None]))
-                         [:, None, None, :])
+        self._blocks.copy_((self._len // CACHE_ALIGN + 1)[:, None, None])
         for layer in self._layers:
             b, cols = self._step_idx[layer.device]
             layer.rows, layer.b_idx, layer.cols = slice(None), b, cols
-        logits = self._run(self._ids, self._pos, self._mask, self._step_forward)
+        logits = self._run(self._ids, self._pos, self._block_mask, self._step_forward)
         self._len.add_(active.long())
         return logits
 

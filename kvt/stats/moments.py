@@ -222,7 +222,7 @@ def save_moments(path: Path, m: Moments, *, source: ModelSpec, receiver: ModelSp
     return key
 
 
-def load_moments(path: Path, device: str = "cpu") -> Moments:
+def load_moments(path: Path, device: str | torch.device = "cpu") -> Moments:
     """Read a stats file (no mmap) back into :class:`Moments` on ``device``; the metadata must match the tensors."""
     tensors, metadata = load_safetensors(Path(path), device=device)
     meta = json.loads(metadata["kvt"])

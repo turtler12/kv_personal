@@ -24,7 +24,7 @@ out-of-budget retry merged, score rows joined, unscored items counted as pending
 from __future__ import annotations
 
 import logging
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -68,12 +68,14 @@ def item_list_of(items: Sequence[BenchItem]) -> ItemList:
                     n_options={it.id: len(it.options) for it in items})
 
 
-def item_list(spec: EvalSpec, filter_tok: PreTrainedTokenizerBase | None) -> ItemList:
-    """The eval's items in eval order (``kvt.evals.protocol.eval_items`` on the ``eval`` item set)."""
+def item_list(spec: EvalSpec, filter_tok: Callable[[], PreTrainedTokenizerBase], *, rules: GlobalsConfig) -> ItemList:
+    """The eval's items in eval order (``kvt.evals.protocol.eval_items`` on the ``eval`` item set); ``filter_tok`` is
+    called only for a bench that filters by length."""
     from kvt.evals.benches import bench
     from kvt.evals.protocol import eval_items
 
-    return item_list_of(eval_items(spec, bench(spec.bench), "eval", filter_tok))
+    b = bench(spec.bench)
+    return item_list_of(eval_items(spec, b, "eval", filter_tok() if b.uses_filter else None, rules=rules))
 
 
 def pairing(spec: EvalSpec, items: ItemList, keep: Collection[str]) -> tuple[tuple[str, ...], dict[str, str]]:

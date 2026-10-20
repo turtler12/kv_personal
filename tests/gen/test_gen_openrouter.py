@@ -477,8 +477,9 @@ def test_rate_limiter_spaces_two_processes(tmp_path: Path) -> None:
                               stdout=subprocess.PIPE, text=True, cwd=repo) for _ in range(2)]
     starts = sorted(t for p in procs for t in json.loads(p.communicate(timeout=60)[0]))
     assert all(p.returncode == 0 for p in procs) and len(starts) == 2 * n
-    gaps = [b - a for a, b in zip(starts, starts[1:], strict=False)]
-    assert min(gaps) >= 0.05 - 0.01, gaps
+    # The span, not each gap: a loaded host wakes a sleeper late (two starts land close), but reserved slots are
+    # 0.05 s apart, so 2n starts span >= (2n - 1) * 0.05 s; per-process spacing would span only (n - 1) * 0.05 s.
+    assert starts[-1] - starts[0] >= 0.8 * (2 * n - 1) * 0.05, starts
 
 
 def test_rate_limiter_backoff(tmp_path: Path) -> None:

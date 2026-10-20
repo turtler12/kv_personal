@@ -77,21 +77,6 @@ def now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
-def prompt_set(ctx: PlanContext, name: str) -> PromptSet:
-    """The prompt set ``name`` of the plan's configs, assembled over its pinned contexts."""
-    from kvt.config.load import to_dict
-    from kvt.data.base import PromptSet
-    from kvt.data.prompts import assemble, prompt_sha
-    from kvt.data.sources import read_pin
-
-    cfg = ctx.prompts[name]
-    man, _sha, rows = read_pin(cfg.contexts.pin, cfg.contexts.file)
-    if man["provenance"] != to_dict(cfg.provenance):
-        raise ValueError(f"data/{cfg.contexts.pin}: the pin's provenance differs from prompts/{name} [provenance]")
-    out = tuple(assemble(cfg, r) for r in rows)
-    return PromptSet(name=name, sha=prompt_sha(out), rows=out)
-
-
 def answer_set(ctx: PlanContext, pair: PairConfig, cap: int, tok: PreTrainedTokenizerBase,
                pset: PromptSet) -> AnswerSetHeader:
     """The answer set of a selfstudy recipe (module doc): an existing set of the receiver with the same prompt
@@ -176,6 +161,7 @@ def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     """Resolve the doc set, routing, feature groups and every upstream key of map ``map_name`` (module doc)."""
     from kvt.data.base import tokens_sha
     from kvt.data.corpora import corpus_docs, stage1_docs
+    from kvt.data.prompts import prompt_set_of
     from kvt.methods.base import stage1_plugin
     from kvt.models.base import feature_groups, routing
     from kvt.models.registry import adapter_class, cache_spec, load_tokenizer
@@ -207,7 +193,7 @@ def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     if s2 is not None:
         data = s2.data
         if isinstance(data, SelfStudyData):
-            pset = prompt_set(ctx, data.prompts)
+            pset = prompt_set_of(ctx.prompts[data.prompts])
             stored = getattr(s2, "cont", None) is not None and s2.cont.source == "stored"
             answers = answer_set(ctx, pair, data.answers_cap, tok, pset) if stored else None
             inputs = {"answers": None if answers is None else answers.answers_key, "prompts": pset.sha}
@@ -258,15 +244,15 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
     """The durable moments of ``fi`` (loaded when present, else captured resumably and saved with their record)."""
     from kvt.methods.base import stage1_plugin
     from kvt.stats.capture import capture_moments
-    from kvt.stats.moments import load_moments, save_moments
+    from kvt.stats.moments import load_moments, moments_device, save_moments
     from kvt.store.checkpoint import Checkpoint
 
     assert fi.stats_key is not None
     path = paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key))
-    if path.exists():
-        return load_moments(path)
+    src, tgt = models()   # resident first: moments_device sizes against the memory the models leave
+    if path.exists():   # onto the device a fresh pass would accumulate on, so the solves run there too
+        return load_moments(path, device=moments_device(speed, path.stat().st_size))
     started = now()
-    src, tgt = models()
     owner, job = fi.resume_jobs["moments"]
     d = fi.method.stage1.docs
     ckpt = Checkpoint(job, {"docs": fi.docs.sha, "stride": d.stride}, owner=owner)
@@ -334,7 +320,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     from kvt.maps.artifact import SlotMap
     from kvt.methods.base import Stage1Context, Stage2Context, stage1_plugin, stage2_plugin
     from kvt.models.registry import tokenizer_fingerprint
-    from kvt.stats.capture import capture_set
+    from kvt.stats.capture import capture_set, free_device_memory
     from kvt.store.checkpoint import Checkpoint
 
     rkey, pair, m = fi.run_key, fi.pair, fi.method
@@ -373,6 +359,9 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
         base.save(base_path)
         atomic.write_json_atomic(base_rec, plain(rec1))
         log(f"stage 1 done in {rec1['seconds']}s: {base.digest()}")
+        cache.clear()   # drop the moments (tens of GiB, maybe on the GPU) before stage 2 sizes its batches
+        del s1ctx
+        free_device_memory()
     final, rec2, data_notes = base, None, None
     if m.stage2 is not None:
         data = stage2_data(fi)

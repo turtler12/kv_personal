@@ -7,9 +7,6 @@ WRITER). Every ``done()`` is a predicate on the (hot mirror of the) durable outp
 run / result / control keys) are resolved by the body from configs + data pins (``kvt.fit.fit_inputs``), so the
 eval, score and plot bodies find the map a fit wrote without any pointer file. ``parity`` has no body (optional,
 paid: run ``kvt.gen.parity`` by hand).
-
-Configs root of a plan: the directory holding the pipeline's ``pipelines/`` dir (the repo's ``configs/`` for the
-repo pipelines; a test's own tree otherwise), used for prompt sets and the plot.
 """
 
 from __future__ import annotations
@@ -149,12 +146,6 @@ def _weights(node: Node, ctx: PlanContext) -> StepBody:
 
 
 # ------------------------------------------------------------------------------------------------- shared helpers
-def configs_root(ctx: PlanContext) -> Path | None:
-    """The configs root of the plan (module doc); None = the repo's ``configs/``."""
-    p = ctx.path
-    return p.parent.parent if p is not None and p.parent.name == "pipelines" else None
-
-
 def local_devices(n: int) -> tuple[str, ...] | None:
     """None on a GPU host (the layout / ``ModelSpec.gpus`` decide placement), ``("cpu",)`` without CUDA."""
     import torch
@@ -199,14 +190,15 @@ class AnswersBody(_Body):
     content is reused)."""
 
     def __post_init__(self) -> None:
-        from kvt.fit import answer_set, prompt_set
+        from kvt.data.prompts import prompt_set_of
+        from kvt.fit import answer_set
         from kvt.models.registry import load_tokenizer
 
         a = self.args
         self.pair = self.ctx.pairs[str(a["pair"])]
         self.recv = self.ctx.models[str(a["receiver"])]
         self.tok = load_tokenizer(self.recv)
-        self.pset = prompt_set(self.ctx, str(a["prompts"]))
+        self.pset = prompt_set_of(self.ctx.prompts[str(a["prompts"])])
         self.header = answer_set(self.ctx, self.pair, int(a["cap"]), self.tok, self.pset)   # type: ignore[call-overload]
         self.rows = self.pset.rows[:int(a["rows"])]                                          # type: ignore[call-overload]
 
@@ -675,20 +667,15 @@ class PlotBody(_Body):
 
         from kvt import paths
         from kvt.analysis.plot import PlotInputs, plot
-        from kvt.analysis.results import item_list_of
+        from kvt.analysis.results import item_list
         from kvt.evals.benches import bench
-        from kvt.evals.protocol import eval_items
         from kvt.models.registry import load_tokenizer
+        from kvt.pipeline.dag import configs_root
 
         rules = self.ctx.rules
         ftok = cache(lambda: load_tokenizer(self.ctx.models[rules.items.filter_tokenizer]))
-
-        def items_of(spec):  # noqa: ANN001, ANN202 - an ItemList
-            b = bench(spec.bench)
-            return item_list_of(eval_items(spec, b, "eval", ftok() if b.uses_filter else None, rules=rules))
-
-        inputs = PlotInputs(artifacts=self.artifacts(), items_of=items_of,
-                            bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx))
+        inputs = PlotInputs(artifacts=self.artifacts(), items_of=lambda spec: item_list(spec, ftok, rules=rules),
+                            bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path))
         out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")), inputs=inputs)  # type: ignore[arg-type]
         sctx.log(f"plot -> {out}")
 

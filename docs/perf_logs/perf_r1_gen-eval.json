@@ -1,0 +1,24 @@
+{
+ "pair": "qwen3-1.7b__qwen3-8b", "map": "sup1k", "n": 8, "gpu": "NVIDIA H200", "torch": "2.9.1+cu128", "tf": "5.20.1",
+ "time": "2026-10-20T20:35Z..20:41Z", "pod_load_average": "8-17 (other agents)",
+ "note": "cold = first run of the new shapes (empty Inductor cache for them); warm = rerun, Inductor FX cache on /tmp hit",
+ "answers": {"cold": {"rows": 8, "cap": 4096, "tokens": 32712, "s": 73.41, "tok_per_s": 445.6},
+             "warm": {"rows": 8, "cap": 4096, "tokens": 32712, "s": 48.4, "tok_per_s": 675.8, "peak_gib": 33.96}},
+ "eval": {"cold": {"choice": {"eval": "quality_off", "items": 8, "s": 0.84},
+                   "generate": {"eval": "zebralogic", "items": 8, "s": 61.95, "decode_tokens": 10947, "decode_tok_per_s": 176.7}},
+          "warm": {"choice": {"eval": "quality_off", "items": 8, "s": 0.83, "items_per_s": 9.648, "peak_gib": 21.02},
+                   "generate": {"eval": "zebralogic", "items": 8, "s": 39.09, "items_per_s": 0.205, "peak_gib": 24.29,
+                                "budget": 4096, "decode_tokens": 10947, "decode_tok_per_s": 280.0}}},
+ "gpu_check": {
+  "closeness_vs_native_full_forward": {"eager": {"max_rel_err": [0.0088, 0.0117, 0.05], "argmax_agree": [1, 1, 1]},
+                                       "graphed": {"max_rel_err": [0.0084, 0.0128, 0.0477], "argmax_agree": [1, 1, 1]}},
+  "step_ms_static": [[32, 4096, 2000, 8.48], [32, 8192, 1000, 7.35], [32, 8192, 4000, 10.61], [8, 8192, 4000, 7.58],
+                     [16, 36000, 20000, 19.48], [64, 4600, 2000, 11.48], [128, 4600, 2000, 15.7]],
+  "step_ms_columns": ["slots", "capacity", "filled", "ms"],
+  "step_ms_dynamic_shapes": [[8, 8192, 4000, 14.63], [16, 36000, 20000, 85.7], [64, 4600, 2000, 39.82]],
+  "first_call_s": {"static_cold": 30, "static_warm_inductor_cache": 8.3, "dynamic_recompile": 48.5},
+  "extend_s": [[30000, 300, 0.111], [8000, 300, 0.044], [500, 7000, 0.452]],
+  "choice_option_nll_hellaswag_shape": {"old_s_per_item": 1.0614, "new_s_per_item": 0.0287, "max_abs_nll_diff": 0.018,
+                                        "argmin_agree": "20/20"}
+ }
+}

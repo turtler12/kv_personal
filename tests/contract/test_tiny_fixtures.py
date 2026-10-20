@@ -110,6 +110,5 @@ def test_tolerance_separates_noise_from_position_errors(name: str, built: dict[s
     assert rel_err(late, full) > 2 * REL_TOL[BF16], f"{name}: off-by-one moves logits only {rel_err(late, full):.3g}"
 
 
-def test_every_recipe_is_listed() -> None:
-    assert tuple(RECIPES) == TINY
-    assert {r.adapter for r in RECIPES.values()} == {"gqa", "mla_dsa"}
+def test_recipes_cover_both_adapters() -> None:
+    assert {RECIPES[n].adapter for n in TINY} == {"gqa", "mla_dsa"}   # (tests/e2e adds a test-only recipe later)

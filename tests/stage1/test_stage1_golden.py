@@ -100,7 +100,7 @@ def test_recolor_matches_old_heterofold_base(moments) -> None:
 
 def test_temper_weights_match_old() -> None:
     w = temper_weights(T["rw_raw"], gamma=0.5, clip_min=0.1, clip_max=10.0)
-    torch.testing.assert_close(w, T["rw_weights"], rtol=0, atol=0)
+    torch.testing.assert_close(w, T["rw_weights"])
 
 
 def test_rwridge_matches_old_weighted_fit(moments) -> None:

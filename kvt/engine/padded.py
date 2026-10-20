@@ -5,12 +5,18 @@ behind the ``DecodeState`` protocol: no per-step cache copies, no rebuild when a
 
 One pass (:meth:`PaddedEngine.generate`):
 
-1. **Plan** (:func:`plan_buckets`). The requests still to run are split into length buckets by their need
-   ``len(prompt_ids) + max_new`` (power-of-two classes, all needs up to :data:`BUCKET_MIN` in one class); each bucket
-   gets its own decode state with ``capacity`` = the longest need IN THAT BUCKET (so the cache is sized from this
-   pass's items, never from the longest prompt of the bench) and ``slots`` = the fixed ``SpeedConfig.ring_slots``, or
-   ``"auto"``: as many as the KV memory budget (:func:`kv_budget_bytes`) holds at that capacity, at most
-   :data:`AUTO_MAX_SLOTS`, never more than the bucket's requests. Longest bucket first (an OOM shows up at once).
+1. **Plan** (:func:`plan_buckets`). The requests still to run are grouped by their need ``len(prompt_ids) +
+   max_new`` (power-of-two classes, all needs up to :data:`BUCKET_MIN` in one class), longest first. A class joins
+   the bucket before it when that bucket, at its larger capacity, still runs at least as many rows at once as the
+   class would alone (a step costs each slot's filled length, not its capacity, so the merge only saves a drain
+   tail); otherwise it opens its own bucket. Each bucket gets one decode state with ``capacity`` = the longest need
+   IN THAT BUCKET (sized from this pass's items, never from the longest prompt of the bench) rounded up to a
+   multiple of :data:`BUCKET_MIN`, and ``slots`` = the fixed ``SpeedConfig.ring_slots`` (one bucket), or ``"auto"``:
+   as many as the KV memory budget (:func:`kv_budget_bytes`) holds at that capacity, at most
+   :data:`AUTO_MAX_SLOTS`; then the bucket's request count rounded up to a power of two, if fewer. The rounding makes
+   decode-state shapes repeat across buckets, passes and processes, so the ring engine's per-shape CUDA-graph compile
+   is reused (in process, and from the on-disk Inductor cache across processes). Requests keep their input order
+   inside a bucket.
 2. **Decode.** ``slots`` rows decode together; a row that ends is refilled at once with the next request of the
    bucket. A request starts with its prompt: without a ``prefix`` the whole prompt is prefilled natively
    (``adapter.prefill``) and copied into the slot (``insert``); with a ``PrefixProvider`` the document prefix is built
@@ -54,8 +60,8 @@ __all__ = ["AUTO_MAX_SLOTS", "BUCKET_MIN", "Bucket", "PaddedEngine", "is_looping
 
 log = logging.getLogger(__name__)
 
-AUTO_MAX_SLOTS = 64          # "auto" slot cap per bucket (every step reads each slot's whole cache)
-BUCKET_MIN = 1024            # needs up to this share one bucket (no point in tiny decode states)
+AUTO_MAX_SLOTS = 128         # "auto" slot cap per bucket (8B, 4.6k: 128 slots step 15.7 ms vs 64 slots 11.5 ms)
+BUCKET_MIN = 1024            # needs up to this share one bucket; capacities are multiples of it (shapes repeat)
 FREE_FRACTION = 0.9          # of a device's free memory usable for decode-state KV
 DEVICE_RESERVE = 4 << 30     # bytes per device kept free for activations, logits and allocator slack
 PREFILL_COPIES = 3           # transient prefix caches of one prefill (old reason.auto_batch reserve: 3 x prefix KV)
@@ -101,20 +107,33 @@ def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int, budget_byt
     else ``budget_bytes`` sizes them: ``budget // (bytes_per_token * capacity)`` clamped to [1, ``max_slots``]."""
     if slots is None and budget_bytes is None:
         raise ValueError("plan_buckets needs a fixed slot count or a memory budget")
+
+    def n_slots(capacity: int, n_reqs: int) -> int:
+        if slots is not None:
+            room = slots
+        else:
+            assert budget_bytes is not None
+            room = max(1, min(max_slots, int(budget_bytes // (bytes_per_token * capacity))))
+        return min(room, 1 << (min(room, n_reqs) - 1).bit_length())
+
+    def capacity(group: list[GenRequest]) -> int:
+        return -(-max(map(need_of, group)) // BUCKET_MIN) * BUCKET_MIN
+
     classes: dict[int, list[GenRequest]] = {}
     for r in reqs:
         classes.setdefault(_size_class(need_of(r)), []).append(r)
-    out = []
+    groups: list[tuple[int, list[GenRequest]]] = []   # (capacity, requests), longest first
     for c in sorted(classes, reverse=True):
         group = classes[c]
-        capacity = max(need_of(r) for r in group)
-        if slots is not None:
-            n = slots
-        else:
-            assert budget_bytes is not None
-            n = max(1, min(max_slots, int(budget_bytes // (bytes_per_token * capacity))))
-        out.append(Bucket(capacity=capacity, slots=max(1, min(n, len(group))), reqs=tuple(group)))
-    return out
+        if groups:
+            cap, prev = groups[-1]
+            if n_slots(cap, len(prev) + len(group)) >= n_slots(capacity(group), len(group)):
+                prev.extend(group)
+                continue
+        groups.append((capacity(group), list(group)))
+    order = {id(r): i for i, r in enumerate(reqs)}
+    return [Bucket(capacity=cap, slots=n_slots(cap, len(g)), reqs=tuple(sorted(g, key=lambda r: order[id(r)])))
+            for cap, g in groups]
 
 
 def kv_budget_bytes(adapter: ModelAdapter, longest_prompt: int) -> int:

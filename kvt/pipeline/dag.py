@@ -123,8 +123,16 @@ def plot_pairs(cfg: object) -> tuple[str, ...]:
     return tuple(f"{cfg.source}__{r}" for r in cfg.receivers)   # type: ignore[attr-defined]
 
 
+def configs_root(path: Path | None) -> Path | None:
+    """The configs root of a pipeline file: the directory holding its ``pipelines/`` dir (the repo's ``configs/`` for
+    the repo pipelines, a test's own tree otherwise); None = the repo's ``configs/``."""
+    p = None if path is None else Path(path).resolve()
+    return p.parent.parent if p is not None and p.parent.name == "pipelines" else None
+
+
 def load_context(path: Path, *, root: Path | None = None) -> PlanContext:
-    """Load a pipeline TOML and every config its DAG needs (``root`` = another ``configs/`` dir)."""
+    """Load a pipeline TOML and every config its DAG needs (``root`` default: :func:`configs_root` of ``path``)."""
+    root = configs_root(path) if root is None else root
     pipe = load.load_pipeline(Path(path))
     pairs_dir = (load.config_root() if root is None else Path(root)) / "pairs"
     names = [j.pair for j in pipe.jobs] + [p for cfg in pipe.plots for p in plot_pairs(cfg)]

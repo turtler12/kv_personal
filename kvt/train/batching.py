@@ -10,8 +10,10 @@ Three padded forwards per batch of B examples (``p_i`` = prefix length, ``c_i`` 
   as a frozen receiver cache (row positions ``0..p_i-1`` on its real columns), then the continuations RIGHT-padded to
   ``C = max c_i`` with positions ``p_i + j`` and a 2-D mask ``[B, P + C]`` that hides every pad. Logits of
   continuation row j (column ``P + j``) are the next-token distribution after ``cont[j]``.
-* TEACHER pass: the receiver on each whole example (prefix + cont) LEFT-padded to ``max(p_i + c_i)`` with a 2-D mask
-  (the adapters' padding contract), keeping the last ``C`` logits; row i's continuation rows are its last ``c_i``.
+* TEACHER pass: the receiver on each whole example (prefix + cont) alone and unpadded (no mask: causal flash
+  attention, no pad FLOPs; at these lengths the receiver is compute-bound, so batching would only add padding), keeping
+  its last ``c_i`` logits. With per-layer loss terms the examples run as one forward LEFT-padded to ``max(p_i + c_i)``
+  with a 2-D mask (the adapters' padding contract), so both traces share the batch layout.
 
 Supervised rows = ``Example.mask`` (the only loss mask; built by ``kvt/data/examples.py``): every forward packs exactly
 those rows, and the teacher memo is keyed by them (``teacher_key``).
@@ -264,25 +266,25 @@ class PairObjective:
         return outs, tr
 
     def teachers(self, examples: Sequence[Example], *, heldout: bool) -> list[TeacherOut]:
-        """Per example its TeacherOut over every continuation row (memo first; the misses in one forward)."""
+        """Per example its TeacherOut over every continuation row (memo first; each miss in its own unpadded
+        forward, module doc)."""
         got: list[TeacherOut | None] = [self.teacher.get(self.teacher_key(e)) for e in examples]
-        miss = [i for i, t in enumerate(got) if t is None]
-        if miss:
-            outs, _ = self._teacher_forward([examples[i] for i in miss])
-            for i, out in zip(miss, outs, strict=True):
-                got[i] = out
+        for i, e in enumerate(examples):
+            if got[i] is None:
+                got[i] = out = self._teacher_forward([e])[0][0]
                 if heldout or self.memo_train:
-                    self.teacher.put(self.teacher_key(examples[i]), out, heldout=heldout)
+                    self.teacher.put(self.teacher_key(e), out, heldout=heldout)
         return [t for t in got if t is not None]
 
     def _pack_teacher(self, examples: Sequence[Example], outs: Sequence[TeacherOut]) -> TeacherOut:
         pieces: dict[str, list[Tensor]] = {"logits": [], "topk_values": [], "topk_indices": []}
         for e, t in zip(examples, outs, strict=True):
-            rows = mask_rows(e)
+            rows = None if all(e.mask) else mask_rows(e).to(self.device)
             for name, acc in pieces.items():
                 v = getattr(t, name)
-                if v is not None:
-                    acc.append(v[rows.to(v.device)].to(self.device))
+                if v is not None:       # a (pinned) host memo entry: one async copy, then the row gather on device
+                    v = v.to(self.device, non_blocking=True)
+                    acc.append(v if rows is None else v[rows])
         cat = {k: (torch.cat(v) if v else None) for k, v in pieces.items()}
         return TeacherOut(**cat, trace=None)
 
@@ -415,6 +417,8 @@ GPU_SHARE = 0.5            # share of the free device memory a training forward 
 HOST_SHARE = 0.25          # CPU training: share of MemAvailable
 SRC_CACHE_SHARE = 0.10     # "auto" held-out source cache: share of the free memory
 MAX_HELDOUT_BATCH = 64
+ACT_SLOTS = 32             # saved activations of a frozen receiver layer per continuation token, in cache-slot bytes
+RECOMPUTE_MARGIN = 2       # "auto" recompute: off when the longest example fits this many times over without it
 
 
 def vocab_size(adapter: ModelAdapter) -> int:
@@ -437,10 +441,11 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     * prefix token (train): source slots x3 + receiver slots x9 (fp32 mapped prefix, its grad, the cast cache);
       (held-out): x2 / x3;
     * continuation token (train): logits ``V * 16`` (student + grad + fp32 teacher) + receiver slots x8 with
-      recompute, x64 without; (held-out): ``V * 12`` + slots x4.
+      recompute, x``ACT_SLOTS`` without (the activations a frozen layer saves for its input gradient); (held-out):
+      ``V * 12`` + slots x4.
 
-    ``recompute`` auto = off when the longest example fits the budget 4x over without it. On OOM the runner halves
-    the auto knobs; every knob is exact, so this never changes results beyond float noise."""
+    ``recompute`` auto = off when the longest example fits the budget ``RECOMPUTE_MARGIN`` x over without it. On OOM
+    the runner halves the auto knobs; every knob is exact, so this never changes results beyond float noise."""
     dev = torch.device(device)
     free = free_bytes(dev) if free is None else free
     budget = max(1, int((GPU_SHARE if dev.type == "cuda" else HOST_SHARE) * free))
@@ -448,18 +453,19 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     s_tok, t_tok = src.cache.bytes_per_token(2), tgt.cache.bytes_per_token(2)
 
     def train_bytes(e: Example, recompute: bool) -> int:
-        return len(e.prefix) * (3 * s_tok + 9 * t_tok) + len(e.cont) * (16 * V + (8 if recompute else 64) * t_tok)
+        act = 8 if recompute else ACT_SLOTS
+        return len(e.prefix) * (3 * s_tok + 9 * t_tok) + len(e.cont) * (16 * V + act * t_tok)
 
     def held_bytes(e: Example) -> int:
         return len(e.prefix) * (2 * s_tok + 3 * t_tok) + len(e.cont) * (12 * V + 4 * t_tok)
 
     if speed.recompute == "auto":
-        recompute = bool(train) and 4 * max(train_bytes(e, False) for e in train) > budget
+        recompute = bool(train) and RECOMPUTE_MARGIN * max(train_bytes(e, False) for e in train) > budget
     else:
         recompute = bool(speed.recompute)
     per_train = max((train_bytes(e, recompute) for e in train), default=1)
     per_held = max((held_bytes(e) for e in heldout), default=1)
-    tok_train = max(1, 3 * s_tok + 9 * t_tok, 16 * V + (8 if recompute else 64) * t_tok)
+    tok_train = max(1, 3 * s_tok + 9 * t_tok, 16 * V + (8 if recompute else ACT_SLOTS) * t_tok)
     tok_held = max(1, 2 * s_tok + 3 * t_tok, 12 * V + 4 * t_tok)
     auto_train, auto_held = speed.train_batch == "auto", speed.heldout_batch == "auto"
     train_batch = max(1, min(eff_batch, budget // per_train)) if auto_train else int(speed.train_batch)

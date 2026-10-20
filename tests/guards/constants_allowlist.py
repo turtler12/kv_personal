@@ -74,7 +74,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/methods/attn_calib.py::DEVICE_SHARE": ("numerics", "when captures move to the device once (memory only)"),
     # ---- models
     "kvt/models/fp8_grad.py::FP8_MAX_OUT_ELEMS": ("definition", "int32 offset limit of one fp8 kernel call"),
-    "kvt/models/gqa.py::CACHE_ALIGN": ("numerics", "decode-state column alignment (matmul speed)"),
+    "kvt/models/gqa.py::CACHE_ALIGN": ("numerics", "decode-state column alignment = the flex KV block size"),
     "kvt/models/mla_absorb.py::FP8_MAX": ("definition", "largest finite float8 e4m3fn magnitude"),
     "kvt/models/mla_dsa.py::MIN_TRANSFORMERS": ("check", "oldest transformers with the needed MLA classes"),
     "kvt/models/rope.py::SELFCHECK_TOKENS": ("check", "prefill length of the RoPE self-check (rope_audit s4)"),
@@ -121,6 +121,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/train/batching.py::HOST_SHARE": ("numerics", "'auto' train batch: host share (R4)"),
     "kvt/train/batching.py::SRC_CACHE_SHARE": ("numerics", "'auto' held-out source cache share (R4)"),
     "kvt/train/batching.py::MAX_HELDOUT_BATCH": ("numerics", "'auto' held-out batch cap (R4)"),
+    "kvt/train/batching.py::ACT_SLOTS": ("numerics", "'auto' recompute / train-batch activation estimate (speed only)"),
+    "kvt/train/batching.py::RECOMPUTE_MARGIN": ("numerics", "'auto' recompute safety margin (speed only)"),
     "kvt/train/loss_terms.py::TOPK_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
     "kvt/train/loss_terms.py::REL_MSE_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
     "kvt/train/loss_terms.py::PROB_FLOOR": ("definition", "loss epsilon (hidden_constants H12)"),

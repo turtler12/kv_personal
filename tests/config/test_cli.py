@@ -10,7 +10,7 @@ import pytest
 from kvt.cli import build_parser, main
 
 COMMANDS = {"run", "status", "stop", "step", "weights", "answers", "fit", "eval", "score", "plot", "push", "restore",
-            "smoke", "bench", "migrate"}
+            "smoke", "bench", "migrate", "perf", "show", "list"}
 
 
 def test_every_command_parses() -> None:
@@ -25,24 +25,6 @@ def test_every_command_parses() -> None:
     with pytest.raises(SystemExit) as e:
         main(["--help"])
     assert e.value.code == 0
-
-
-@pytest.mark.parametrize("argv, owner", [
-    (["weights", "--model", "qwen3-8b"], "phase 3"),
-    (["answers", "build", "--pair", "p"], "phase 3"),
-    (["eval", "--pair", "p", "--arm", "map:sup1k", "--eval", "zebralogic"], "phase 3"),
-    (["score", "--pair", "p", "--arm", "map:sup1k", "--eval", "zebralogic"], "phase 3"),
-    (["migrate", "plan"], "agent K"),
-    (["restore", "--pipeline", "x.toml"], "phase 3"),
-])
-def test_unwired_commands(argv: list[str], owner: str) -> None:
-    with pytest.raises(NotImplementedError, match=owner):
-        main(argv)
-
-
-def test_lazy_dispatch_reaches_owner_stub() -> None:
-    with pytest.raises(NotImplementedError, match="steps"):
-        main(["step", "fit-0123456789abcdef"])
 
 
 def test_help_loads_no_torch() -> None:

@@ -124,8 +124,9 @@ def test_mlp_residual_is_added_and_centered_by_head0_mean():
 
 
 @pytest.mark.parametrize("dt_name", ["bf16", "fp32"])
-def test_bitwise_vs_old_per_head_apply(dt_name):
-    """critic #7: the old eval apply (mapper._apply_head_maps / _apply_mlp_residual, golden from ~/kvt_ref)."""
+def test_matches_old_per_head_apply(dt_name):
+    """critic #7: the old eval apply (mapper._apply_head_maps / _apply_mlp_residual, golden from ~/kvt_ref), to float
+    precision (bitwise only on the CPU that captured the golden)."""
     gd = torch.load(GOLDEN / "head_maps.pt", weights_only=True)
     dt = {"bf16": torch.bfloat16, "fp32": torch.float32}[dt_name]
     H, W, x = gd["heads"], gd["W"], gd["x"].to(dt)
@@ -135,9 +136,10 @@ def test_bitwise_vs_old_per_head_apply(dt_name):
              "gh": SlotLayerMap(**base, x_mean=gd["x_mean_h"], y_mean=gd["y_mean"]),
              "unc": SlotLayerMap(**base, x_mean=None, y_mean=None)}
     for name, m in cases.items():
-        assert torch.equal(m.apply(x, dtype=dt), gd[f"{name}_{dt_name}"]), name
+        torch.testing.assert_close(m.apply(x, dtype=dt), gd[f"{name}_{dt_name}"], msg=name)
         if f"{name}_mlp_{dt_name}" in gd:
-            assert torch.equal(replace(m, mlp=mlp).apply(x, dtype=dt), gd[f"{name}_mlp_{dt_name}"]), name + "+mlp"
+            torch.testing.assert_close(replace(m, mlp=mlp).apply(x, dtype=dt), gd[f"{name}_mlp_{dt_name}"],
+                                       msg=name + "+mlp")
 
 
 def test_multi_slot_inputs_slot_major():

@@ -121,8 +121,9 @@ class PlotInputs:
         from kvt.evals.benches import bench
         from kvt.models.registry import load_tokenizer
 
-        tok = cache(lambda: load_tokenizer(load_model(load_globals().items.filter_tokenizer)))
-        return cls(artifacts=artifacts, items_of=lambda spec: item_list(spec, tok()),
+        rules = load_globals()
+        tok = cache(lambda: load_tokenizer(load_model(rules.items.filter_tokenizer)))
+        return cls(artifacts=artifacts, items_of=lambda spec: item_list(spec, tok, rules=rules),
                    bench_version=lambda b: bench(b).version, root=root)
 
 
