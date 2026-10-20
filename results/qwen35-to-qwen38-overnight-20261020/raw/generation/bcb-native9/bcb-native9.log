@@ -1,0 +1,281 @@
+[reason] bcb A: slots 1 (batch 1), 500 to run -> /home/ubuntu/qwen35_campaign/reason-code-20261020/bcb-native9/bcb/native/qwen35-9B/full-038bf7845c.jsonl
+Loading weights:   0%|          | 0/427 [00:00<?, ?it/s]Loading weights:   0%|          | 1/427 [00:00<01:48,  3.91it/s]Loading weights:   0%|          | 2/427 [00:00<01:57,  3.61it/s]Loading weights:   6%|▋         | 27/427 [00:00<00:06, 59.00it/s]Loading weights:  11%|█         | 47/427 [00:00<00:04, 91.10it/s]Loading weights:  18%|█▊        | 76/427 [00:00<00:02, 136.63it/s]Loading weights:  22%|██▏       | 94/427 [00:00<00:02, 147.15it/s]Loading weights:  28%|██▊       | 118/427 [00:01<00:01, 165.70it/s]Loading weights:  33%|███▎      | 143/427 [00:01<00:01, 183.14it/s]Loading weights:  38%|███▊      | 163/427 [00:01<00:01, 181.71it/s]Loading weights:  44%|████▎     | 186/427 [00:01<00:01, 194.78it/s]Loading weights:  48%|████▊     | 207/427 [00:01<00:01, 179.29it/s]Loading weights:  56%|█████▌    | 238/427 [00:01<00:00, 196.86it/s]Loading weights:  61%|██████    | 259/427 [00:01<00:00, 181.12it/s]Loading weights:  68%|██████▊   | 292/427 [00:01<00:00, 217.36it/s]Loading weights:  74%|███████▍  | 315/427 [00:02<00:00, 190.24it/s]Loading weights:  81%|████████  | 345/427 [00:02<00:00, 214.03it/s]Loading weights:  86%|████████▌ | 368/427 [00:02<00:00, 195.10it/s]Loading weights:  93%|█████████▎| 395/427 [00:02<00:00, 212.36it/s]Loading weights:  98%|█████████▊| 418/427 [00:02<00:00, 184.90it/s]Loading weights: 100%|██████████| 427/427 [00:02<00:00, 161.72it/s]
+[qwen35] bcb A step 1024: 1/1 rows live, 2 started, 26.0 ms/step, width 926
+[qwen35] bcb A step 2048: 1/1 rows live, 5 started, 25.8 ms/step, width 397
+[qwen35] bcb A step 3072: 1/1 rows live, 6 started, 25.7 ms/step, width 1021
+[qwen35] bcb A step 4096: 1/1 rows live, 8 started, 25.7 ms/step, width 714
+[qwen35] bcb A step 5120: 1/1 rows live, 9 started, 25.7 ms/step, width 1721
+[qwen35] bcb A step 6144: 1/1 rows live, 11 started, 25.7 ms/step, width 761
+[qwen35] bcb A step 7168: 1/1 rows live, 13 started, 25.7 ms/step, width 1263
+[qwen35] bcb A step 8192: 1/1 rows live, 15 started, 25.7 ms/step, width 673
+[qwen35] bcb A step 9216: 1/1 rows live, 16 started, 25.7 ms/step, width 1196
+[qwen35] bcb A step 10240: 1/1 rows live, 18 started, 25.8 ms/step, width 613
+[qwen35] bcb A step 11264: 1/1 rows live, 21 started, 25.8 ms/step, width 391
+[qwen35] bcb A step 12288: 1/1 rows live, 23 started, 25.8 ms/step, width 412
+[qwen35] bcb A step 13312: 1/1 rows live, 26 started, 25.9 ms/step, width 507
+[qwen35] bcb A step 14336: 1/1 rows live, 29 started, 25.9 ms/step, width 437
+[qwen35] bcb A step 15360: 1/1 rows live, 30 started, 25.9 ms/step, width 517
+[qwen35] bcb A step 16384: 1/1 rows live, 32 started, 25.9 ms/step, width 1118
+[qwen35] bcb A step 17408: 1/1 rows live, 33 started, 25.9 ms/step, width 1446
+[qwen35] bcb A step 18432: 1/1 rows live, 36 started, 25.9 ms/step, width 617
+[qwen35] bcb A step 19456: 1/1 rows live, 38 started, 25.9 ms/step, width 367
+[qwen35] bcb A step 20480: 1/1 rows live, 39 started, 25.9 ms/step, width 831
+[qwen35] bcb A step 21504: 1/1 rows live, 42 started, 26.0 ms/step, width 255
+[qwen35] bcb A step 22528: 1/1 rows live, 44 started, 26.0 ms/step, width 241
+[qwen35] bcb A step 23552: 1/1 rows live, 46 started, 26.0 ms/step, width 320
+[qwen35] bcb A step 24576: 1/1 rows live, 48 started, 26.0 ms/step, width 318
+[qwen35] bcb A step 25600: 1/1 rows live, 50 started, 26.0 ms/step, width 475
+[qwen35] bcb A step 26624: 1/1 rows live, 51 started, 26.0 ms/step, width 813
+[qwen35] bcb A step 27648: 1/1 rows live, 54 started, 26.0 ms/step, width 508
+[qwen35] bcb A step 28672: 1/1 rows live, 55 started, 26.0 ms/step, width 893
+[qwen35] bcb A step 29696: 1/1 rows live, 56 started, 26.0 ms/step, width 1291
+[qwen35] bcb A step 30720: 1/1 rows live, 58 started, 26.0 ms/step, width 618
+[qwen35] bcb A step 31744: 1/1 rows live, 61 started, 26.0 ms/step, width 499
+[qwen35] bcb A step 32768: 1/1 rows live, 62 started, 26.0 ms/step, width 1369
+[qwen35] bcb A step 33792: 1/1 rows live, 64 started, 26.0 ms/step, width 699
+[qwen35] bcb A step 34816: 1/1 rows live, 65 started, 26.0 ms/step, width 331
+[qwen35] bcb A step 35840: 1/1 rows live, 67 started, 26.0 ms/step, width 722
+[qwen35] bcb A step 36864: 1/1 rows live, 68 started, 26.0 ms/step, width 442
+[qwen35] bcb A step 37888: 1/1 rows live, 70 started, 26.0 ms/step, width 592
+[qwen35] bcb A step 38912: 1/1 rows live, 72 started, 26.0 ms/step, width 668
+[qwen35] bcb A step 39936: 1/1 rows live, 75 started, 26.0 ms/step, width 887
+[qwen35] bcb A step 40960: 1/1 rows live, 77 started, 26.0 ms/step, width 298
+[qwen35] bcb A step 41984: 1/1 rows live, 79 started, 26.0 ms/step, width 587
+[qwen35] bcb A step 43008: 1/1 rows live, 81 started, 26.0 ms/step, width 391
+[qwen35] bcb A step 44032: 1/1 rows live, 83 started, 26.0 ms/step, width 381
+[qwen35] bcb A step 45056: 1/1 rows live, 85 started, 26.0 ms/step, width 543
+[qwen35] bcb A step 46080: 1/1 rows live, 87 started, 26.0 ms/step, width 326
+[qwen35] bcb A step 47104: 1/1 rows live, 89 started, 26.0 ms/step, width 594
+[qwen35] bcb A step 48128: 1/1 rows live, 91 started, 26.0 ms/step, width 752
+[qwen35] bcb A step 49152: 1/1 rows live, 93 started, 26.0 ms/step, width 643
+[qwen35] bcb A step 50176: 1/1 rows live, 95 started, 26.0 ms/step, width 408
+[qwen35] bcb A step 51200: 1/1 rows live, 97 started, 26.0 ms/step, width 557
+[qwen35] bcb A step 52224: 1/1 rows live, 99 started, 26.0 ms/step, width 371
+[qwen35] bcb A step 53248: 1/1 rows live, 100 started, 26.0 ms/step, width 498
+[qwen35] bcb A step 54272: 1/1 rows live, 101 started, 26.0 ms/step, width 1471
+[qwen35] bcb A step 55296: 1/1 rows live, 102 started, 26.0 ms/step, width 748
+[qwen35] bcb A step 56320: 1/1 rows live, 105 started, 26.0 ms/step, width 367
+[qwen35] bcb A step 57344: 1/1 rows live, 107 started, 26.0 ms/step, width 411
+[qwen35] bcb A step 58368: 1/1 rows live, 109 started, 26.0 ms/step, width 726
+[qwen35] bcb A step 59392: 1/1 rows live, 111 started, 26.0 ms/step, width 1239
+[qwen35] bcb A step 60416: 1/1 rows live, 114 started, 26.0 ms/step, width 500
+[qwen35] bcb A step 61440: 1/1 rows live, 116 started, 26.0 ms/step, width 670
+[qwen35] bcb A step 62464: 1/1 rows live, 118 started, 26.0 ms/step, width 891
+[qwen35] bcb A step 63488: 1/1 rows live, 120 started, 26.0 ms/step, width 437
+[qwen35] bcb A step 64512: 1/1 rows live, 123 started, 26.0 ms/step, width 215
+[qwen35] bcb A step 65536: 1/1 rows live, 125 started, 26.0 ms/step, width 424
+[qwen35] bcb A step 66560: 1/1 rows live, 127 started, 26.0 ms/step, width 1096
+[qwen35] bcb A step 67584: 1/1 rows live, 129 started, 26.0 ms/step, width 702
+[qwen35] bcb A step 68608: 1/1 rows live, 131 started, 26.0 ms/step, width 624
+[qwen35] bcb A step 69632: 1/1 rows live, 132 started, 26.0 ms/step, width 1232
+[qwen35] bcb A step 70656: 1/1 rows live, 134 started, 26.0 ms/step, width 492
+[qwen35] bcb A step 71680: 1/1 rows live, 136 started, 26.0 ms/step, width 673
+[qwen35] bcb A step 72704: 1/1 rows live, 137 started, 26.0 ms/step, width 1322
+[qwen35] bcb A step 73728: 1/1 rows live, 140 started, 26.0 ms/step, width 421
+[qwen35] bcb A step 74752: 1/1 rows live, 142 started, 26.0 ms/step, width 362
+[qwen35] bcb A step 75776: 1/1 rows live, 144 started, 26.0 ms/step, width 347
+[qwen35] bcb A step 76800: 1/1 rows live, 146 started, 26.0 ms/step, width 443
+[qwen35] bcb A step 77824: 1/1 rows live, 148 started, 26.0 ms/step, width 816
+[qwen35] bcb A step 78848: 1/1 rows live, 150 started, 26.0 ms/step, width 580
+[qwen35] bcb A step 79872: 1/1 rows live, 152 started, 26.0 ms/step, width 366
+[qwen35] bcb A step 80896: 1/1 rows live, 154 started, 26.0 ms/step, width 670
+[qwen35] bcb A step 81920: 1/1 rows live, 156 started, 26.0 ms/step, width 447
+[qwen35] bcb A step 82944: 1/1 rows live, 158 started, 26.0 ms/step, width 630
+[qwen35] bcb A step 83968: 1/1 rows live, 160 started, 26.0 ms/step, width 843
+[qwen35] bcb A step 84992: 1/1 rows live, 163 started, 26.0 ms/step, width 265
+[qwen35] bcb A step 86016: 1/1 rows live, 165 started, 26.0 ms/step, width 435
+[qwen35] bcb A step 87040: 1/1 rows live, 167 started, 26.0 ms/step, width 677
+[qwen35] bcb A step 88064: 1/1 rows live, 168 started, 26.0 ms/step, width 771
+[qwen35] bcb A step 89088: 1/1 rows live, 169 started, 26.0 ms/step, width 763
+[qwen35] bcb A step 90112: 1/1 rows live, 170 started, 26.0 ms/step, width 1314
+[qwen35] bcb A step 91136: 1/1 rows live, 172 started, 26.0 ms/step, width 402
+[qwen35] bcb A step 92160: 1/1 rows live, 174 started, 26.0 ms/step, width 950
+[qwen35] bcb A step 93184: 1/1 rows live, 176 started, 26.0 ms/step, width 337
+[qwen35] bcb A step 94208: 1/1 rows live, 177 started, 26.0 ms/step, width 926
+[qwen35] bcb A step 95232: 1/1 rows live, 179 started, 26.0 ms/step, width 597
+[qwen35] bcb A step 96256: 1/1 rows live, 182 started, 26.0 ms/step, width 298
+[qwen35] bcb A step 97280: 1/1 rows live, 182 started, 26.0 ms/step, width 1322
+[qwen35] bcb A step 98304: 1/1 rows live, 184 started, 26.0 ms/step, width 736
+[qwen35] bcb A step 99328: 1/1 rows live, 187 started, 26.0 ms/step, width 324
+[qwen35] bcb A step 100352: 1/1 rows live, 189 started, 26.0 ms/step, width 943
+[qwen35] bcb A step 101376: 1/1 rows live, 191 started, 26.1 ms/step, width 482
+[qwen35] bcb A step 102400: 1/1 rows live, 193 started, 26.1 ms/step, width 577
+[qwen35] bcb A step 103424: 1/1 rows live, 195 started, 26.1 ms/step, width 646
+[qwen35] bcb A step 104448: 1/1 rows live, 198 started, 26.1 ms/step, width 218
+[qwen35] bcb A step 105472: 1/1 rows live, 200 started, 26.1 ms/step, width 594
+[qwen35] bcb A step 106496: 1/1 rows live, 202 started, 26.1 ms/step, width 763
+[qwen35] bcb A step 107520: 1/1 rows live, 205 started, 26.1 ms/step, width 712
+[qwen35] bcb A step 108544: 1/1 rows live, 207 started, 26.1 ms/step, width 601
+[qwen35] bcb A step 109568: 1/1 rows live, 208 started, 26.1 ms/step, width 697
+[qwen35] bcb A step 110592: 1/1 rows live, 210 started, 26.1 ms/step, width 840
+[qwen35] bcb A step 111616: 1/1 rows live, 211 started, 26.1 ms/step, width 535
+[qwen35] bcb A step 112640: 1/1 rows live, 213 started, 26.1 ms/step, width 655
+[qwen35] bcb A step 113664: 1/1 rows live, 214 started, 26.1 ms/step, width 1286
+[qwen35] bcb A step 114688: 1/1 rows live, 216 started, 26.1 ms/step, width 1182
+[qwen35] bcb A step 115712: 1/1 rows live, 219 started, 26.1 ms/step, width 397
+[qwen35] bcb A step 116736: 1/1 rows live, 220 started, 26.1 ms/step, width 647
+[qwen35] bcb A step 117760: 1/1 rows live, 222 started, 26.1 ms/step, width 569
+[qwen35] bcb A step 118784: 1/1 rows live, 223 started, 26.1 ms/step, width 998
+[qwen35] bcb A step 119808: 1/1 rows live, 226 started, 26.1 ms/step, width 469
+[qwen35] bcb A step 120832: 1/1 rows live, 228 started, 26.1 ms/step, width 864
+[qwen35] bcb A step 121856: 1/1 rows live, 229 started, 26.1 ms/step, width 594
+[qwen35] bcb A step 122880: 1/1 rows live, 230 started, 26.1 ms/step, width 767
+[qwen35] bcb A step 123904: 1/1 rows live, 231 started, 26.1 ms/step, width 1215
+[qwen35] bcb A step 124928: 1/1 rows live, 233 started, 26.1 ms/step, width 851
+[qwen35] bcb A step 125952: 1/1 rows live, 235 started, 26.1 ms/step, width 840
+[qwen35] bcb A step 126976: 1/1 rows live, 237 started, 26.1 ms/step, width 801
+[qwen35] bcb A step 128000: 1/1 rows live, 239 started, 26.1 ms/step, width 811
+[qwen35] bcb A step 129024: 1/1 rows live, 241 started, 26.1 ms/step, width 743
+[qwen35] bcb A step 130048: 1/1 rows live, 243 started, 26.1 ms/step, width 355
+[qwen35] bcb A step 131072: 1/1 rows live, 245 started, 26.1 ms/step, width 521
+[qwen35] bcb A step 132096: 1/1 rows live, 247 started, 26.1 ms/step, width 831
+[qwen35] bcb A step 133120: 1/1 rows live, 249 started, 26.1 ms/step, width 818
+[qwen35] bcb A step 134144: 1/1 rows live, 250 started, 26.1 ms/step, width 1417
+[qwen35] bcb A step 135168: 1/1 rows live, 252 started, 26.1 ms/step, width 862
+[qwen35] bcb A step 136192: 1/1 rows live, 254 started, 26.1 ms/step, width 636
+[qwen35] bcb A step 137216: 1/1 rows live, 256 started, 26.1 ms/step, width 485
+[qwen35] bcb A step 138240: 1/1 rows live, 258 started, 26.1 ms/step, width 935
+[qwen35] bcb A step 139264: 1/1 rows live, 260 started, 26.1 ms/step, width 894
+[qwen35] bcb A step 140288: 1/1 rows live, 262 started, 26.1 ms/step, width 814
+[qwen35] bcb A step 141312: 1/1 rows live, 263 started, 26.1 ms/step, width 1469
+[qwen35] bcb A step 142336: 1/1 rows live, 265 started, 26.1 ms/step, width 917
+[qwen35] bcb A step 143360: 1/1 rows live, 266 started, 26.1 ms/step, width 1017
+[qwen35] bcb A step 144384: 1/1 rows live, 268 started, 26.1 ms/step, width 313
+[qwen35] bcb A step 145408: 1/1 rows live, 269 started, 26.1 ms/step, width 992
+[qwen35] bcb A step 146432: 1/1 rows live, 271 started, 26.1 ms/step, width 745
+[qwen35] bcb A step 147456: 1/1 rows live, 273 started, 26.1 ms/step, width 547
+[qwen35] bcb A step 148480: 1/1 rows live, 275 started, 26.1 ms/step, width 949
+[qwen35] bcb A step 149504: 1/1 rows live, 278 started, 26.1 ms/step, width 804
+[qwen35] bcb A step 150528: 1/1 rows live, 280 started, 26.1 ms/step, width 498
+[qwen35] bcb A step 151552: 1/1 rows live, 281 started, 26.1 ms/step, width 750
+[qwen35] bcb A step 152576: 1/1 rows live, 283 started, 26.1 ms/step, width 461
+[qwen35] bcb A step 153600: 1/1 rows live, 284 started, 26.1 ms/step, width 487
+[qwen35] bcb A step 154624: 1/1 rows live, 286 started, 26.1 ms/step, width 558
+[qwen35] bcb A step 155648: 1/1 rows live, 289 started, 26.1 ms/step, width 445
+[qwen35] bcb A step 156672: 1/1 rows live, 290 started, 26.1 ms/step, width 677
+[qwen35] bcb A step 157696: 1/1 rows live, 293 started, 26.1 ms/step, width 329
+[qwen35] bcb A step 158720: 1/1 rows live, 294 started, 26.1 ms/step, width 1993
+[qwen35] bcb A step 159744: 1/1 rows live, 297 started, 26.1 ms/step, width 359
+[qwen35] bcb A step 160768: 1/1 rows live, 299 started, 26.1 ms/step, width 433
+[qwen35] bcb A step 161792: 1/1 rows live, 300 started, 26.1 ms/step, width 558
+[qwen35] bcb A step 162816: 1/1 rows live, 302 started, 26.1 ms/step, width 1108
+[qwen35] bcb A step 163840: 1/1 rows live, 305 started, 26.1 ms/step, width 476
+[qwen35] bcb A step 164864: 1/1 rows live, 307 started, 26.1 ms/step, width 767
+[qwen35] bcb A step 165888: 1/1 rows live, 308 started, 26.1 ms/step, width 859
+[qwen35] bcb A step 166912: 1/1 rows live, 311 started, 26.1 ms/step, width 319
+[qwen35] bcb A step 167936: 1/1 rows live, 313 started, 26.1 ms/step, width 984
+[qwen35] bcb A step 168960: 1/1 rows live, 315 started, 26.1 ms/step, width 689
+[qwen35] bcb A step 169984: 1/1 rows live, 317 started, 26.1 ms/step, width 1006
+[qwen35] bcb A step 171008: 1/1 rows live, 319 started, 26.1 ms/step, width 958
+[qwen35] bcb A step 172032: 1/1 rows live, 321 started, 26.1 ms/step, width 920
+[qwen35] bcb A step 173056: 1/1 rows live, 323 started, 26.1 ms/step, width 1281
+[qwen35] bcb A step 174080: 1/1 rows live, 326 started, 26.1 ms/step, width 478
+[qwen35] bcb A step 175104: 1/1 rows live, 328 started, 26.1 ms/step, width 523
+[qwen35] bcb A step 176128: 1/1 rows live, 330 started, 26.1 ms/step, width 609
+[qwen35] bcb A step 177152: 1/1 rows live, 332 started, 26.1 ms/step, width 393
+[qwen35] bcb A step 178176: 1/1 rows live, 334 started, 26.1 ms/step, width 675
+[qwen35] bcb A step 179200: 1/1 rows live, 337 started, 26.1 ms/step, width 351
+[qwen35] bcb A step 180224: 1/1 rows live, 339 started, 26.1 ms/step, width 1127
+[qwen35] bcb A step 181248: 1/1 rows live, 342 started, 26.1 ms/step, width 311
+[qwen35] bcb A step 182272: 1/1 rows live, 344 started, 26.1 ms/step, width 692
+[qwen35] bcb A step 183296: 1/1 rows live, 345 started, 26.1 ms/step, width 1538
+[qwen35] bcb A step 184320: 1/1 rows live, 348 started, 26.1 ms/step, width 631
+[qwen35] bcb A step 185344: 1/1 rows live, 350 started, 26.1 ms/step, width 388
+[qwen35] bcb A step 186368: 1/1 rows live, 352 started, 26.1 ms/step, width 709
+[qwen35] bcb A step 187392: 1/1 rows live, 354 started, 26.1 ms/step, width 548
+[qwen35] bcb A step 188416: 1/1 rows live, 355 started, 26.1 ms/step, width 1230
+[qwen35] bcb A step 189440: 1/1 rows live, 356 started, 26.1 ms/step, width 1070
+[qwen35] bcb A step 190464: 1/1 rows live, 358 started, 26.1 ms/step, width 678
+[qwen35] bcb A step 191488: 1/1 rows live, 361 started, 26.1 ms/step, width 321
+[qwen35] bcb A step 192512: 1/1 rows live, 363 started, 26.1 ms/step, width 578
+[qwen35] bcb A step 193536: 1/1 rows live, 365 started, 26.1 ms/step, width 474
+[qwen35] bcb A step 194560: 1/1 rows live, 366 started, 26.1 ms/step, width 859
+[qwen35] bcb A step 195584: 1/1 rows live, 367 started, 26.1 ms/step, width 1305
+[qwen35] bcb A step 196608: 1/1 rows live, 369 started, 26.1 ms/step, width 656
+[qwen35] bcb A step 197632: 1/1 rows live, 371 started, 26.1 ms/step, width 666
+[qwen35] bcb A step 198656: 1/1 rows live, 373 started, 26.1 ms/step, width 740
+[qwen35] bcb A step 199680: 1/1 rows live, 375 started, 26.1 ms/step, width 943
+[qwen35] bcb A step 200704: 1/1 rows live, 377 started, 26.1 ms/step, width 919
+[qwen35] bcb A step 201728: 1/1 rows live, 379 started, 26.1 ms/step, width 695
+[qwen35] bcb A step 202752: 1/1 rows live, 379 started, 26.1 ms/step, width 1719
+[qwen35] bcb A step 203776: 1/1 rows live, 379 started, 26.1 ms/step, width 2743
+[qwen35] bcb A step 204800: 1/1 rows live, 381 started, 26.1 ms/step, width 910
+[qwen35] bcb A step 205824: 1/1 rows live, 383 started, 26.1 ms/step, width 856
+[qwen35] bcb A step 206848: 1/1 rows live, 385 started, 26.1 ms/step, width 670
+[qwen35] bcb A step 207872: 1/1 rows live, 387 started, 26.1 ms/step, width 304
+[qwen35] bcb A step 208896: 1/1 rows live, 389 started, 26.1 ms/step, width 703
+[qwen35] bcb A step 209920: 1/1 rows live, 391 started, 26.1 ms/step, width 369
+[qwen35] bcb A step 210944: 1/1 rows live, 393 started, 26.1 ms/step, width 444
+[qwen35] bcb A step 211968: 1/1 rows live, 395 started, 26.1 ms/step, width 218
+[qwen35] bcb A step 212992: 1/1 rows live, 397 started, 26.1 ms/step, width 407
+[qwen35] bcb A step 214016: 1/1 rows live, 397 started, 26.1 ms/step, width 1431
+[qwen35] bcb A step 215040: 1/1 rows live, 397 started, 26.1 ms/step, width 2455
+[qwen35] bcb A step 216064: 1/1 rows live, 397 started, 26.1 ms/step, width 3479
+[qwen35] bcb A step 217088: 1/1 rows live, 398 started, 26.1 ms/step, width 530
+[qwen35] bcb A step 218112: 1/1 rows live, 399 started, 26.1 ms/step, width 957
+[qwen35] bcb A step 219136: 1/1 rows live, 400 started, 26.1 ms/step, width 729
+[qwen35] bcb A step 220160: 1/1 rows live, 401 started, 26.1 ms/step, width 819
+[qwen35] bcb A step 221184: 1/1 rows live, 403 started, 26.1 ms/step, width 480
+[qwen35] bcb A step 222208: 1/1 rows live, 404 started, 26.1 ms/step, width 895
+[qwen35] bcb A step 223232: 1/1 rows live, 406 started, 26.1 ms/step, width 966
+[qwen35] bcb A step 224256: 1/1 rows live, 408 started, 26.1 ms/step, width 799
+[qwen35] bcb A step 225280: 1/1 rows live, 409 started, 26.1 ms/step, width 909
+[qwen35] bcb A step 226304: 1/1 rows live, 411 started, 26.1 ms/step, width 695
+[qwen35] bcb A step 227328: 1/1 rows live, 414 started, 26.1 ms/step, width 257
+[qwen35] bcb A step 228352: 1/1 rows live, 416 started, 26.1 ms/step, width 603
+[qwen35] bcb A step 229376: 1/1 rows live, 418 started, 26.1 ms/step, width 578
+[qwen35] bcb A step 230400: 1/1 rows live, 420 started, 26.1 ms/step, width 338
+[qwen35] bcb A step 231424: 1/1 rows live, 423 started, 26.1 ms/step, width 431
+[qwen35] bcb A step 232448: 1/1 rows live, 425 started, 26.1 ms/step, width 686
+[qwen35] bcb A step 233472: 1/1 rows live, 426 started, 26.1 ms/step, width 762
+[qwen35] bcb A step 234496: 1/1 rows live, 428 started, 26.1 ms/step, width 612
+[qwen35] bcb A step 235520: 1/1 rows live, 431 started, 26.1 ms/step, width 650
+[qwen35] bcb A step 236544: 1/1 rows live, 433 started, 26.1 ms/step, width 333
+[qwen35] bcb A step 237568: 1/1 rows live, 435 started, 26.1 ms/step, width 277
+[qwen35] bcb A step 238592: 1/1 rows live, 437 started, 26.1 ms/step, width 234
+[qwen35] bcb A step 239616: 1/1 rows live, 439 started, 26.1 ms/step, width 461
+[qwen35] bcb A step 240640: 1/1 rows live, 440 started, 26.1 ms/step, width 1758
+[qwen35] bcb A step 241664: 1/1 rows live, 441 started, 26.1 ms/step, width 1029
+[qwen35] bcb A step 242688: 1/1 rows live, 443 started, 26.1 ms/step, width 925
+[qwen35] bcb A step 243712: 1/1 rows live, 445 started, 26.1 ms/step, width 1136
+[qwen35] bcb A step 244736: 1/1 rows live, 447 started, 26.1 ms/step, width 687
+[qwen35] bcb A step 245760: 1/1 rows live, 448 started, 26.1 ms/step, width 730
+[qwen35] bcb A step 246784: 1/1 rows live, 449 started, 26.1 ms/step, width 1319
+[qwen35] bcb A step 247808: 1/1 rows live, 451 started, 26.1 ms/step, width 823
+[qwen35] bcb A step 248832: 1/1 rows live, 453 started, 26.1 ms/step, width 875
+[qwen35] bcb A step 249856: 1/1 rows live, 455 started, 26.1 ms/step, width 657
+[qwen35] bcb A step 250880: 1/1 rows live, 456 started, 26.1 ms/step, width 870
+[qwen35] bcb A step 251904: 1/1 rows live, 458 started, 26.1 ms/step, width 1109
+[qwen35] bcb A step 252928: 1/1 rows live, 460 started, 26.1 ms/step, width 1083
+[qwen35] bcb A step 253952: 1/1 rows live, 462 started, 26.1 ms/step, width 739
+[qwen35] bcb A step 254976: 1/1 rows live, 464 started, 26.1 ms/step, width 489
+[qwen35] bcb A step 256000: 1/1 rows live, 465 started, 26.1 ms/step, width 1035
+[qwen35] bcb A step 257024: 1/1 rows live, 467 started, 26.1 ms/step, width 396
+[qwen35] bcb A step 258048: 1/1 rows live, 469 started, 26.1 ms/step, width 661
+[qwen35] bcb A step 259072: 1/1 rows live, 472 started, 26.1 ms/step, width 277
+[qwen35] bcb A step 260096: 1/1 rows live, 475 started, 26.1 ms/step, width 321
+[qwen35] bcb A step 261120: 1/1 rows live, 476 started, 26.1 ms/step, width 641
+[qwen35] bcb A step 262144: 1/1 rows live, 477 started, 26.1 ms/step, width 1021
+[qwen35] bcb A step 263168: 1/1 rows live, 479 started, 26.1 ms/step, width 689
+[qwen35] bcb A step 264192: 1/1 rows live, 482 started, 26.1 ms/step, width 188
+[qwen35] bcb A step 265216: 1/1 rows live, 484 started, 26.1 ms/step, width 712
+[qwen35] bcb A step 266240: 1/1 rows live, 487 started, 26.1 ms/step, width 394
+[qwen35] bcb A step 267264: 1/1 rows live, 489 started, 26.1 ms/step, width 520
+[qwen35] bcb A step 268288: 1/1 rows live, 492 started, 26.1 ms/step, width 205
+[qwen35] bcb A step 269312: 1/1 rows live, 494 started, 26.1 ms/step, width 433
+[qwen35] bcb A step 270336: 1/1 rows live, 496 started, 26.1 ms/step, width 638
+[qwen35] bcb A step 271360: 1/1 rows live, 498 started, 26.1 ms/step, width 630
+[qwen35] bcb A step 272384: 1/1 rows live, 500 started, 26.1 ms/step, width 680
+[reason] bcb A: 500 items in 7155s (45s prefill), 272690 steps, 26.1 ms/step, rows live 1.00, 38 tok/s, cache 0, peak 18.4 GB
+[reason] bcb A: slots 1 (batch 1), 1 to run -> /home/ubuntu/qwen35_campaign/reason-code-20261020/bcb-native9/bcb/native/qwen35-9B/full-bc467f2afb.jsonl
+[reason] bcb A: 1 items in 15s (0s prefill), 569 steps, 26.1 ms/step, rows live 1.00, 38 tok/s, cache 0, peak 18.4 GB
+[reason] bcb A [first pass, max_new 4096]: acc 0.994 (n=500), finished 0.99, looped 0.00, mean gen 546 tok
+[reason] bcb A [first pass, max_new 4096]: outcomes correct 497, wrong 0, unparseable 0, looped 2, out_of_budget 1
+[reason] bcb A [after retry, max_new 16384]: acc 0.996 (n=500), finished 1.00, looped 0.00, mean gen 539 tok
+[reason] bcb A [after retry, max_new 16384]: outcomes correct 498, wrong 0, unparseable 0, looped 2, out_of_budget 0
+  --- BigCodeBench/1124 gold=None pred='```python\nimport re\nfrom urllib.parse import urlparse\nfrom bs4 import BeautifulSoup\nimport requests\n\n\ndef task_func(myString):\n    """\n    Extracts a URL from a given string and retrieves the title of the web page from that URL. If no valid URL is found,\n    or the URL does not result in a successful web page fetch, returns an appropriate error message.\n\n    Parameters:\n    myString (str): The string from which to extract the URL.\n\n    Returns:\n    str: The title of the webpage at the extracted URL if successful, otherwise one of the following error messages:\n        - "No valid URL found in the provided string."\n        - "Unable to fetch the content of the URL: {url}"\n        - "No title tag found in the webpage."\n    """\n    # Regex pattern to match http or https URLs\n    url_pattern = r\'https?://[^\\s<>"{}|\\\\^`\\[\\]]+\'\n    urls = re.findall(url_pattern, myString)\n    \n    if not urls:\n        return "No valid URL found in the provided string."\n    \n    # Take the first found URL\n    url = urls[0]\n    \n    try:\n        response = requests.get(url, timeout=10)\n        response.raise_for_status()  # Raise an exception for bad status codes\n        \n        soup = BeautifulSoup(response.text, \'html.parser\')\n        title_tag = soup.find(\'title\')\n        \n        if not title_tag:\n            return "No title tag found in the webpage."\n        \n        return title_tag.get_text(strip=True)\n    \n    except requests.RequestException as e:\n        return f"Unable to fetch the content of the URL: {url}"\n\n\n# Example usage:\nif __name__ == "__main__":\n    print(task_func(\'Check this out: https://www.google.com\'))\n    print(task_func(\'No URL here\'))\n    print(task_func(\'Check this broken link: https://www.thisdoesnotexist12345.com\'))\n```' correct=True gen=437
+  '       \n        return title_tag.get_text(strip=True)\n    \n    except requests.RequestException as e:\n        return f"Unable to fetch the content of the URL: {url}"\n\n\n# Example usage:\nif __name__ == "__main__":\n    print(task_func(\'Check this out: https://www.google.com\'))\n    print(task_func(\'No URL here\'))\n    print(task_func(\'Check this broken link: https://www.thisdoesnotexist12345.com\'))\n```'
+  --- BigCodeBench/356 gold=None pred='```python\nimport numpy as np\nimport matplotlib.pyplot as plt\nimport cmath\n\ndef task_func(x, y):\n    """\n    Draw the phase of a complex function over a range of x and y and return the matplotlib axes object\n    along with the 2D array of calculated phase values.\n\n    Parameters:\n    x (numpy.ndarray): The range of x values.\n    y (numpy.ndarray): The range of y values.\n\n    Returns:\n    tuple: containing\n        - matplotlib.axes.Axes: The axes object with the phase plot.\n        - numpy.ndarray: The 2D array of calculated phase values.\n    \n    Raises:\n    TypeError: If either `x` or `y` is not a numpy.ndarray.\n    ValueError: If `x` and `y` do not have the same length.\n    \n    Requirements:\n    - numpy\n    - matplotlib.pyplot\n    - cmath\n\n    Examples:\n    >>> ax, Z = task_func(np.array([1, 2, 3]), np.array([1, 2, 3]))\n    >>> isinstance(ax, plt.Axes), isinstance(Z, np.ndarray)\n    (True, True)\n    >>> ax, Z = task_func(np.array([0]), np.array([0]))  # Test with single point\n    >>> isinstance(ax, plt.Axes), isinstance(Z, np.ndarray)\n    (True, True)\n    """\n    # Input validation\n    if not isinstance(x, np.ndarray) or not isinstance(y, np.ndarray):\n        raise TypeError("Both x and y must be numpy.ndarray")\n    \n    if len(x) != len(y):\n        raise ValueError("x and y must have the same length")\n    \n    # Create meshgrid for 2D plotting\n    xx, yy = np.meshgrid(x, y)\n    \n    # Define a complex function: f(z) = z^2 + 1 where z = x + iy\n    # We use cmath for the complex arithmetic as required\n    z = xx + 1j * yy\n    w = z**2 + 1\n    \n    # Calculate phase using cmath.phase\n    phase = np.array([cmath.phase(w_val) for w_val in w.flatten()]).reshape(w.shape)\n    \n    # Create the plot\n    fig, ax = plt.subplots()\n    im = ax.imshow(phase, extent=[x.min(), x.max(), y.min(), y.max()], origin=\'lower\')\n    \n    ax.set_xlabel(\'x\')\n    ax.set_ylabel(\'y\')\n    ax.set_title(\'Phase of Complex Function\')\n    plt.colorbar(im, ax=ax, label=\'Phase (radians)\')\n    \n    return ax, phase\n\n# Example usage and testing\nif __name__ == "__main__":\n    # Test with sample data\n    x = np.linspace(-2, 2, 100)\n    y = np.linspace(-2, 2, 100)\n    \n    ax, Z = task_func(x, y)\n    plt.show()\n    \n    # Test with single point\n    ax_single, Z_single = task_func(np.array([0]), np.array([0]))\n    print(f"Single point test - Axes type: {type(ax_single)}, Z type: {type(Z_single)}")\n    \n    # Test error handling\n    try:\n        task_func(np.array([1, 2]), np.array([1]))\n    except ValueError as e:\n        print(f"Caught expected ValueError: {e}")\n    \n    try:\n        task_func([1, 2], np.array([1, 2]))\n    except TypeError as e:\n        print(f"Caught expected TypeError: {e}")\n```' correct=True gen=800
+  '0]))\n    print(f"Single point test - Axes type: {type(ax_single)}, Z type: {type(Z_single)}")\n    \n    # Test error handling\n    try:\n        task_func(np.array([1, 2]), np.array([1]))\n    except ValueError as e:\n        print(f"Caught expected ValueError: {e}")\n    \n    try:\n        task_func([1, 2], np.array([1, 2]))\n    except TypeError as e:\n        print(f"Caught expected TypeError: {e}")\n```'
+{"A": 0.996}
+[W1020 13:09:16.096040679 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

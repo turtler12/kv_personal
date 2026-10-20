@@ -265,6 +265,18 @@ After the fourth reasoning wave freed Deepseek, four H100s were assigned to the 
 
 QMSum generation is complete for all four arms, but frozen key-fact judging remains externally blocked because the campaign hosts do not have an OpenRouter judge credential. The raw 100-row outputs are archived so judging can run without regenerating model responses once a credential is supplied.
 
+## 06:23 PDT generation checkpoint
+
+All three generation hosts were inspected through live GPU utilization, process commands, result JSONL files, and logs. No model-generation traceback, OOM, or scorer failure was present. The first canonical full result is complete:
+
+| benchmark | arm | items | canonical passes | pass@1 |
+|---|---|---:|---:|---:|
+| BigCodeBench | native Qwen3.5-9B | 500 | 247 | **0.494** |
+
+The score uses the frozen 500-item, 94-library-group split and the verified `bcb-score-v1+env-966da43a1f1b` execution environment. The first pass contained 497 normal completions, two loops, and one out-of-budget row. The budget retry passed that row, producing 247 merged passes. Results, retry, generation log, scorer log, and SHA-256 manifest are archived under `raw/generation/bcb-native9/`.
+
+Generation was also accelerated rather than left on the original critical path. The stage-2 BigCodeBench primary and items-250-to-499 tail already covered all 500 unique IDs. Their 500-row merge passed the fail-closed settings and duplicate-consistency checks and contained 485 normal rows, ten loops, and five out-of-budget rows. The redundant primary and tail processes were replaced by one job that retries only those five rows. Two freed H100s were reassigned to items 250 through 499 of the stage-1 and attention-stage-2 MATH arms. The remaining DevEval, BigCodeBench, and MATH arms continue on the same frozen splits.
+
 ## Evidence
 
 Raw deterministic diagnostics: `raw/stage1-six-map-diagnostics.json`.

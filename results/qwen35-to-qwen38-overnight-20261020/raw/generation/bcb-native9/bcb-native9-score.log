@@ -1,0 +1,35 @@
+[bcb_worker] 200/498
+[bcb_worker] 400/498
+[bcb_worker] 498 done
+{
+ "/home/ubuntu/qwen35_campaign/reason-code-20261020/bcb-native9/bcb/native/qwen35-9B/full-038bf7845c.jsonl": {
+  "bench": "bcb",
+  "rows": 500,
+  "scored": 500,
+  "new": 500,
+  "pass": 246,
+  "status": {
+   "pass": 246,
+   "fail": 251,
+   "null": 3
+  },
+  "kinds": {
+   "ok": 497,
+   "looped": 2,
+   "out_of_budget": 1
+  }
+ },
+ "/home/ubuntu/qwen35_campaign/reason-code-20261020/bcb-native9/bcb/native/qwen35-9B/full-bc467f2afb.jsonl": {
+  "bench": "bcb",
+  "rows": 1,
+  "scored": 1,
+  "new": 1,
+  "pass": 1,
+  "status": {
+   "pass": 1
+  },
+  "kinds": {
+   "ok": 1
+  }
+ }
+}
