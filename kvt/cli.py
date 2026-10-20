@@ -1,8 +1,10 @@
-"""``kvt run|status|stop|step|plot|weights|push|restore|list|show|smoke|bench|migrate``.
+"""``kvt run|status|stop|step|answers|fit|eval|score|plot|weights|push|restore|list|show|smoke|perf|bench|migrate``.
 
 argparse parses every subcommand and each handler imports its module only when it runs, so ``kvt --help`` loads no
 torch. Work on artifacts goes through a pipeline: ``kvt run P`` runs its DAG, ``kvt step <key> --pipeline P`` runs one
-node by hand (WRITER claim + push included). ``kvt list`` / ``kvt show`` describe the configs.
+node by hand (WRITER claim + push included) and ``kvt answers|fit|eval|score P [--match GLOB]`` run every node of
+that kind by hand, in dependency order (their dependencies must be done). ``kvt list`` / ``kvt show`` describe the
+configs.
 """
 
 from __future__ import annotations
@@ -41,6 +43,29 @@ def _step(a: argparse.Namespace) -> int:
     from kvt.pipeline.steps import run_step
 
     return run_step(a.pipeline, a.step_key, from_runner=a.from_runner)
+
+
+KIND_COMMANDS = {"answers": ("answers",), "fit": ("stats", "fit"), "eval": ("native", "eval"), "score": ("score",)}
+
+
+def _kind(a: argparse.Namespace) -> int:
+    """Every not-done node of the command's kinds (``KIND_COMMANDS``) matching ``--match``, by hand."""
+    import fnmatch
+
+    from kvt.pipeline.dag import load_context, plan
+    from kvt.pipeline.steps import run_step
+
+    dag = plan(load_context(a.pipeline))
+    kinds = KIND_COMMANDS[a.command]
+    keys = [k for k in dag.topo() if k.kind in kinds and fnmatch.fnmatchcase(k.name, a.match)]
+    rc = 0
+    for k in keys:
+        if dag.steps[k].done():
+            print(f"{k}: done")
+            continue
+        print(f"{k}: running", flush=True)
+        rc = run_step(a.pipeline, str(k), from_runner=False) or rc
+    return rc
 
 
 def _plot(a: argparse.Namespace) -> int:
@@ -133,9 +158,26 @@ def _show(a: argparse.Namespace) -> int:
 
 
 def _smoke(a: argparse.Namespace) -> int:
-    from kvt.smoke import smoke_model
+    from kvt import smoke
 
-    print(json.dumps(smoke_model(a.model), indent=1, sort_keys=True, default=str))
+    if a.model is not None:
+        from kvt.config.load import load_model
+
+        got = smoke.smoke_model(load_model(a.model), length=a.length)
+    else:
+        got = smoke.smoke_pair_map(a.pair, a.map, length=a.length)
+    print(json.dumps(got, indent=1, sort_keys=True, default=str))
+    return 0 if got["pass"] else 1
+
+
+def _perf(a: argparse.Namespace) -> int:
+    from kvt.perf import perf
+
+    got = json.dumps(perf(a.pair, a.stage, n=a.n, map_name=a.map, preset=a.preset, steps=a.steps), indent=1,
+                     default=str)
+    if a.out is not None:
+        a.out.write_text(got + "\n")
+    print(got)
     return 0
 
 
@@ -188,6 +230,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--pipeline", type=Path, required=True, help="pipeline TOML")
     sp.add_argument("--from-runner", action="store_true", help=argparse.SUPPRESS)
 
+    for name, help_ in (("answers", "Generate the answer sets of a pipeline by hand."),
+                        ("fit", "Run the stats and fit steps of a pipeline by hand."),
+                        ("eval", "Run the native and mapped / control eval steps of a pipeline by hand."),
+                        ("score", "Run the score steps of a pipeline by hand.")):
+        sp = cmd(name, _kind, help_)
+        sp.add_argument("pipeline", type=Path, help="pipeline TOML")
+        sp.add_argument("--match", default="*", help="glob on the step's logical id (e.g. 'qwen3-1.7b__qwen3-8b/*')")
+
     sp = cmd("plot", _plot, "Draw one plot (pair | ladder) of a pipeline: its plot step, by hand.")
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")
     sp.add_argument("plot", help="a [[plots]] name of the pipeline")
@@ -213,8 +263,21 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("name")
     sp.add_argument("--task", help="the per-bench row of a task template (methods / controls)")
 
-    sp = cmd("smoke", _smoke, "GPU smoke of one model.")
-    sp.add_argument("--model", required=True)
+    sp = cmd("smoke", _smoke, "Fidelity smoke of one model (slot round trip) or of a pair's map.")
+    target = sp.add_mutually_exclusive_group(required=True)
+    target.add_argument("--model")
+    target.add_argument("--pair")
+    sp.add_argument("--map", help="the pair's map (with --pair)")
+    sp.add_argument("--length", type=int, default=4096, help="doc tokens")
+
+    sp = cmd("perf", _perf, "Time pipeline stages at small n on a pair's real models (JSON).")
+    sp.add_argument("--pair", required=True)
+    sp.add_argument("--stage", required=True, choices=("stage1", "stage2", "answers", "eval", "all"))
+    sp.add_argument("--n", type=int, default=8, help="docs / examples / rows / items per stage")
+    sp.add_argument("--map", help="the pair's map whose recipe is timed (default: its first fitted map)")
+    sp.add_argument("--preset", help="time this method preset on the pair's models instead of a pair map")
+    sp.add_argument("--steps", type=int, default=6, help="stage-2 optimizer steps")
+    sp.add_argument("--out", type=Path, help="also write the JSON here")
 
     sp = cmd("bench", _bench, "Prefill-speedup benchmark of a mapped arm (rule 6).")
     sp.add_argument("--pair", required=True)

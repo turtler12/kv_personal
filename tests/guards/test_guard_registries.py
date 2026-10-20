@@ -6,8 +6,8 @@ closed switches").
 * String fields validated against a registry (``ModelSpec.adapter``/``chat``, ``DocSetConfig.source``,
   ``EvalSpec.bench``/``scorer``, step kinds) match it both ways.
 * Every method, control, adapter, chat format, bench and scorer is used by at least one config (no dead plug-ins);
-  every method preset passes ``check_capabilities`` on the fake GQA pair and is refused only with ``CapabilityError``
-  on the fake MLA pair; no method or control field is a ``FORBIDDEN_FIELDS`` name.
+  every method preset passes ``check_capabilities`` on GQA and is refused only with ``CapabilityError``
+  on MLA; no method or control field is a ``FORBIDDEN_FIELDS`` name.
 
 A registry an R2 agent has not landed yet is an xfail naming its owner. When a registry with the right keys exists
 somewhere else, the test fails and says where, so ``EXPECTED`` is corrected instead of xfailing forever.
@@ -117,14 +117,13 @@ def _eq(what: str, registry: Iterable[str], other: Iterable[str], other_name: st
 
 @cache
 def method_presets() -> dict[str, schema.MethodConfig]:
-    root = load.config_root() / "methods"
-    return {p.stem: load.load_method(p.stem) for p in sorted(root.glob("*.toml")) if not p.stem.startswith("_")}
+    """Every method preset instance (task templates once per task), keyed ``preset`` or ``preset@task``."""
+    return {f"{p}@{t}" if t else p: load.load_method(p, task=t) for p, t in load.preset_instances("methods")}
 
 
 @cache
 def control_presets() -> dict[str, object]:
-    root = load.config_root() / "controls"
-    return {p.stem: load.load_control(p.stem) for p in sorted(root.glob("*.toml")) if not p.stem.startswith("_")}
+    return {f"{p}@{t}" if t else p: load.load_control(p, task=t) for p, t in load.preset_instances("controls")}
 
 
 @cache
@@ -169,18 +168,19 @@ def test_method_plugins_declare_requirements() -> None:
     assert not bad, f"plug-ins without a Capability `requires`: {bad}"
 
 
-@pytest.mark.parametrize("preset", sorted(method_presets()))
-def test_method_preset_capabilities_on_fakes(preset: str) -> None:
+def test_method_presets_capabilities() -> None:
+    """Every preset runs on GQA -> GQA; on MLA -> MLA it either runs or is refused with CapabilityError."""
     from kvt.methods.base import check_capabilities
     from kvt.models.base import CapabilityError
-    from tests.fakes.fake_adapter import FakeAdapter, FakeMlaAdapter
+    from kvt.models.registry import adapter_class
 
-    m = method_presets()[preset]
-    check_capabilities(m, FakeAdapter, FakeAdapter)
-    try:
-        check_capabilities(m, FakeMlaAdapter, FakeMlaAdapter)
-    except CapabilityError:
-        pass
+    gqa, mla = adapter_class("gqa"), adapter_class("mla_dsa")
+    for m in method_presets().values():
+        check_capabilities(m, gqa, gqa)
+        try:
+            check_capabilities(m, mla, mla)
+        except CapabilityError:
+            pass
 
 
 def _fields(tp: object, seen: set[type]) -> Iterable[tuple[str, str]]:

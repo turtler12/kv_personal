@@ -147,8 +147,8 @@ def test_apply_spot_and_read_back(configs: Path, tmp_path: Path) -> None:
     old = {a: sum(expect()[f"rowvals.{k}"].values()) / 4 for a, k in (("native:receiver", "native"), ("map:sup1k", "map"))}
     spots = (spot("native:receiver", old["native:receiver"]), spot("map:sup1k", old["map:sup1k"]),
              spot("map:sup1k", old["map:sup1k"] + 0.25))
-    spotted = driver.run("spot", None, manifest=replace(man, spots=spots, spot_tol=1e-9), resolver=res, out_root=out,
-                         mirror=False, configs=configs)
+    spotted = driver.verify(manifest=replace(man, spots=spots, spot_tol=1e-9), resolver=res, out_root=out,
+                            mirror=False, configs=configs)
     assert [e["status"] for e in spotted["spot"]] == ["ok", "ok", "error"]
 
     # the new plot reader finds the migrated rows under the arms resolve_arms derives from the digests

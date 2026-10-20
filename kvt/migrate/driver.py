@@ -72,7 +72,7 @@ from kvt.store.atomic import read_json, sha256_bytes, sha256_file, write_bytes_a
 log = logging.getLogger(__name__)
 
 KINDS = ("data", "answers", "maps", "stats", "traces", "controls", "results", "scores")
-ACTIONS = ("plan", "apply", "spot")
+ACTIONS = ("plan", "apply", "verify")
 DIGESTS = "map_digests.json"
 TRACE_SPLITS: tuple[ItemSet, ItemSet] = ("task_train", "task_val")
 MAP_NOTES = (
@@ -865,7 +865,7 @@ STEPS: dict[str, Callable[[Context], None]] = {
 
 def run(action: str, only: Sequence[str] | None, *, manifest: Manifest | None = None, resolver: Resolver | None = None,
         out_root: Path | None = None, mirror: Path | None | bool = True, configs: Path | None = None) -> dict[str, Any]:
-    """Run ``action`` over ``only`` kinds (default all, in dependency order; ``spot`` ignores them); returns {kind:
+    """Run ``action`` over ``only`` kinds (default all, in dependency order; ``verify`` ignores them); returns {kind:
     [report entries]} and writes ``migration/<action>-<kind>.json``. ``mirror`` True = ``<hot>/_hot/legacy``; a path;
     or False/None = read the legacy root in place."""
     if action not in ACTIONS:
@@ -879,12 +879,27 @@ def run(action: str, only: Sequence[str] | None, *, manifest: Manifest | None = 
                   out_root=Path(out_root) if out_root is not None else paths.hot_root(),
                   resolver=resolver or PodResolver(), action=action, configs=configs)
     ctx.load_digests()
-    steps = {"spot": SPOT} if action == "spot" else {k: STEPS[k] for k in KINDS if only is None or k in only}
+    steps = {"spot": SPOT} if action == "verify" else {k: STEPS[k] for k in KINDS if only is None or k in only}
     for k, step in steps.items():
         step(ctx)
         write_json_atomic(ctx.migration_dir() / f"{action}-{k}.json", ctx.reports.get(k, []))
         ctx.save_digests()
     return ctx.reports
+
+
+def plan(only: Sequence[str] | None = None, **kw: Any) -> dict[str, Any]:
+    """Locate and check every manifest entry; writes nothing but ``migration/plan-<kind>.json``."""
+    return run("plan", only, **kw)
+
+
+def apply(only: Sequence[str] | None = None, **kw: Any) -> dict[str, Any]:
+    """Convert the entries into the new tree (idempotent: converted artifacts are skipped)."""
+    return run("apply", only, **kw)
+
+
+def verify(**kw: Any) -> dict[str, Any]:
+    """Spot-check the manifest's plot numbers of record against the migrated rows (SPEC 10; no bitwise gate)."""
+    return run("verify", None, **kw)
 
 
 def summary(reports: Mapping[str, Sequence[Mapping[str, Any]]]) -> str:

@@ -21,3 +21,12 @@ The goal (user, asleep): keep refactoring/cleaning all night, then do ≥10 meas
 - Pods:
   - H200 dev pod: `ssh -p 18218 -i ~/.ssh/id_ed25519 root@213.181.111.152` (code `/root/kvc`, agent test helper `scratchpads/cleanup/podtest.sh`)
   - the 4090 pod: stopped
+
+## Update 14:10
+- Refactor workflow wf_d401e75c-e68 was stopped on purpose; it is superseded.
+- `kvt-finish-and-integrate` (run wf_8ee29da3-d67, script `.../workflows/scripts/kvt-finish-and-integrate-wf_8ee29da3-d67.js`) is running:
+  - MIGRATE-2: done.
+  - INTEGRATE: running.
+  - GUARDS and C4 come after.
+- Speedup round 1: run wf_21d47b1a-09d, script `scratchpads/cleanup/speedup_round.js`, started 14:10 alongside INTEGRATE. Its files are disjoint (stats/methods/train/maps/engine/gen/evals).
+- Round log: docs/SPEEDUPS.md. Round 2 starts when round 1 is done and kvt perf exists; measure with `kvt perf` on the H200.

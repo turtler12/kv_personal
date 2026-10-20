@@ -3,20 +3,30 @@
 
 A body factory ``(node, ctx) -> StepBody`` reads the node's ``spec.args`` (plain JSON) and the plan context. Bodies are
 registered with :func:`register_body`; a kind without one cannot run (``kvt run`` refuses it before claiming the
-WRITER). The ``weights`` body lives here; the other bodies are wired in phase 3 (integration).
+WRITER). Every ``done()`` is a predicate on the (hot mirror of the) durable outputs; content keys (answers / stats /
+run / result / control keys) are resolved by the body from configs + data pins (``kvt.fit.fit_inputs``), so the
+eval, score and plot bodies find the map a fit wrote without any pointer file. ``parity`` has no body (optional,
+paid: run ``kvt.gen.parity`` by hand).
+
+Configs root of a plan: the directory holding the pipeline's ``pipelines/`` dir (the repo's ``configs/`` for the
+repo pipelines; a test's own tree otherwise), used for prompt sets and the plot.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import logging
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from kvt.config.schema import ModelSpec
+    from kvt.config.schema import ModelSpec, PairConfig, SpeedConfig
     from kvt.pipeline.base import StepContext
     from kvt.pipeline.dag import Node, PlanContext
+    from kvt.train.base import Stage2Data
+
+log = logging.getLogger(__name__)
 
 
 class NoStepBody(NotImplementedError):
@@ -88,7 +98,10 @@ def missing_bodies(kinds: set[str]) -> list[str]:
 # ------------------------------------------------------------------------------------------------- weights
 def fetch_weights(spec: ModelSpec, *, local_only: bool = False) -> Path | None:
     """The pinned weight snapshot of ``spec`` in its own HF cache (downloaded unless ``local_only``; then None when
-    it is not cached). A download also fetches the pinned tokenizer."""
+    it is not cached). A download also fetches the pinned tokenizer. A local checkpoint directory (``hf_id`` is a
+    path) is its own snapshot."""
+    if Path(spec.hf_id).is_dir():
+        return Path(spec.hf_id)
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import LocalEntryNotFoundError
 
@@ -133,6 +146,581 @@ class WeightsBody:
 @register_body("weights")
 def _weights(node: Node, ctx: PlanContext) -> StepBody:
     return WeightsBody(ctx.models[str(node.spec.args["model"])])
+
+
+# ------------------------------------------------------------------------------------------------- shared helpers
+def configs_root(ctx: PlanContext) -> Path | None:
+    """The configs root of the plan (module doc); None = the repo's ``configs/``."""
+    p = ctx.path
+    return p.parent.parent if p is not None and p.parent.name == "pipelines" else None
+
+
+def local_devices(n: int) -> tuple[str, ...] | None:
+    """None on a GPU host (the layout / ``ModelSpec.gpus`` decide placement), ``("cpu",)`` without CUDA."""
+    import torch
+
+    return None if torch.cuda.is_available() else ("cpu",)
+
+
+def _record_knobs(key: str, speed: SpeedConfig, resolved: Mapping[str, object] | None) -> None:
+    """Store what a step resolved its ``"auto"`` knobs to (the runner halves them after an OOM)."""
+    from kvt.pipeline.ledger import Ledger
+
+    vals = {k: v for k, v in (resolved or {}).items() if getattr(speed, k, None) == "auto"}
+    if vals:
+        Ledger().record_knobs(key, vals)
+
+
+@dataclass
+class _Body:
+    """Defaults of a body: no inputs, no resume state."""
+
+    node: Node
+    ctx: PlanContext
+
+    @property
+    def args(self) -> Mapping[str, object]:
+        return self.node.spec.args
+
+    def inputs(self) -> tuple[str, ...]:
+        return ()
+
+    def resume_rels(self) -> tuple[str, ...]:
+        return ()
+
+    def result_key(self) -> str | None:
+        return None
+
+
+# ------------------------------------------------------------------------------------------------- answers
+@dataclass
+class AnswersBody(_Body):
+    """The receiver's answer set to the first ``rows`` prompt rows (``kvt.fit.answer_set``: a stored set of the same
+    content is reused)."""
+
+    def __post_init__(self) -> None:
+        from kvt.fit import answer_set, prompt_set
+        from kvt.models.registry import load_tokenizer
+
+        a = self.args
+        self.pair = self.ctx.pairs[str(a["pair"])]
+        self.recv = self.ctx.models[str(a["receiver"])]
+        self.tok = load_tokenizer(self.recv)
+        self.pset = prompt_set(self.ctx, str(a["prompts"]))
+        self.header = answer_set(self.ctx, self.pair, int(a["cap"]), self.tok, self.pset)   # type: ignore[call-overload]
+        self.rows = self.pset.rows[:int(a["rows"])]                                          # type: ignore[call-overload]
+
+    def outputs(self) -> tuple[str, ...]:
+        from kvt import paths
+
+        return (paths.policy_rel(self.recv.name, self.header.answers_key),)
+
+    def result_key(self) -> str | None:
+        return self.header.answers_key
+
+    def done(self) -> bool:
+        from kvt.gen.answers import read_answers
+
+        have = read_answers(self.header)
+        return all(r.id in have for r in self.rows)
+
+    def run(self, sctx: StepContext) -> None:
+        from kvt.gen.answers import ensure_answers, extend_seed_index, read_index_map
+
+        backend = self.ctx.backend(str(self.args["backend"]))
+        if dict(backend.identity()) != dict(self.header.backend):
+            raise RuntimeError(f"answer set {self.header.answers_key} is a stored {self.header.backend} set with "
+                               f"{len(self.rows)} rows wanted; it is read-only here")
+        rules = self.ctx.rules
+        if backend.kind == "openrouter":
+            from kvt.gen.openrouter import OpenRouterGenerator
+
+            assert backend.endpoint is not None
+            gen = OpenRouterGenerator(self.recv, backend.endpoint, speed=sctx.speed, reask=rules.reask, tok=self.tok)
+        else:
+            from kvt.gen.local import LocalGenerator
+            from kvt.models import registry
+            from kvt.models.base import Placement
+
+            devs = local_devices(self.recv.gpus) or tuple(f"cuda:{i}" for i in range(self.recv.gpus))
+            adapter = registry.load(self.recv, Placement(devs), speed=sctx.speed)
+            gen = LocalGenerator.from_adapter(adapter, speed=sctx.speed, loop=rules.loop)
+        index = extend_seed_index(read_index_map(self.header), [r.id for r in self.rows])
+        try:
+            ensure_answers(self.header, self.rows, index, receiver=self.recv, generator=gen, tok=self.tok,
+                           reask=rules.reask)
+        finally:
+            gen.close()
+
+
+# ------------------------------------------------------------------------------------------------- stats / fit
+@dataclass
+class FitBody(_Body):
+    """``stats`` (the moments only) or ``fit`` (one map) of ``(pair, map)``: :mod:`kvt.fit`."""
+
+    stats_only: bool = False
+
+    def __post_init__(self) -> None:
+        from kvt.fit import fit_inputs
+
+        self.fi = fit_inputs(self.ctx, str(self.args["pair"]), str(self.args["map"]))
+
+    def outputs(self) -> tuple[str, ...]:
+        from kvt import paths
+
+        fi = self.fi
+        if self.stats_only:
+            return (paths.stats_rel(fi.pair.name, fi.stats_key),)   # type: ignore[arg-type]
+        return (paths.map_rel(fi.pair.name, fi.run_key),)
+
+    def inputs(self) -> tuple[str, ...]:
+        from kvt import paths
+
+        fi, out = self.fi, []
+        if fi.stats_key is not None and not self.stats_only:
+            out.append(paths.stats_rel(fi.pair.name, fi.stats_key))
+        if fi.answers is not None:
+            out.append(paths.policy_rel(fi.tgt.name, fi.answers.answers_key))
+        s2 = fi.method.stage2
+        if s2 is not None and s2.data.kind == "traces":
+            spec = self.ctx.evals.evals[s2.data.traces_eval]   # type: ignore[union-attr]
+            out += [paths.result_rel(spec.id, f"native/{fi.tgt.name}", str(k)) for k in fi.stage2_inputs.values()]  # type: ignore[union-attr]
+        return tuple(out)
+
+    def resume_rels(self) -> tuple[str, ...]:
+        return self.fi.resume_rels()
+
+    def result_key(self) -> str | None:
+        return self.fi.stats_key if self.stats_only else self.fi.run_key
+
+    def done(self) -> bool:
+        from kvt import paths
+
+        fi = self.fi
+        if self.stats_only:
+            return paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key)).exists()   # type: ignore[arg-type]
+        return paths.hot(paths.map_record_rel(fi.pair.name, fi.run_key)).exists()
+
+    def run(self, sctx: StepContext) -> None:
+        from kvt import paths
+        from kvt.fit import Models, fit, load_record, moments
+        from kvt.pipeline.ledger import LedgerStopSignal
+
+        devs = local_devices(self.fi.pair.layout.fit.gpus)
+        if self.stats_only:
+            moments(self.fi, Models(self.fi, sctx.speed, train=False, devices=devs), speed=sctx.speed, log=sctx.log)
+            return
+        fit(self.fi, speed=sctx.speed, stop=LedgerStopSignal(self.node.key), log=sctx.log, devices=devs)
+        rec = load_record(paths.hot(paths.map_record_rel(self.fi.pair.name, self.fi.run_key)))
+        stage2 = rec.get("stage2") or {}
+        _record_knobs(str(self.node.key), sctx.speed, stage2.get("speed"))   # type: ignore[union-attr]
+
+
+# ------------------------------------------------------------------------------------------------- controls
+def control_ref(ctx: PlanContext, pair: PairConfig, name: str) -> tuple[str, Stage2Data | None]:
+    """(control_key, None) of a pair's control (the data are built only by :class:`ControlBody`)."""
+    from kvt.config.keys import canonical_json, control_key
+    from kvt.config.schema import LoraKLControl
+    from kvt.fit import _traces_keys
+
+    c = pair.controls[name].control
+    if not isinstance(c, LoraKLControl):
+        raise NotImplementedError(f"{pair.name}:control:{name}: SFT controls need a target-example builder in "
+                                  "kvt/data (gold / traces / eval_rows targets), which does not exist yet")
+    src, tgt = ctx.models[pair.source], ctx.models[pair.receiver]
+    data_key = canonical_json(_traces_keys(ctx, c.data, tgt))
+    return control_key(control=c, model=src, receiver=tgt, data_key=data_key, rules=ctx.rules), None
+
+
+@dataclass
+class ControlBody(_Body):
+    """One A+LoRA control (``kvt.controls.finetune.train_lora_kl``) on the receiver's trace rows."""
+
+    def __post_init__(self) -> None:
+        self.pair = self.ctx.pairs[str(self.args["pair"])]
+        self.name = str(self.args["control"])
+        self.key, _ = control_ref(self.ctx, self.pair, self.name)
+
+    def outputs(self) -> tuple[str, ...]:
+        from kvt import paths
+
+        return (paths.control_rel(self.pair.name, self.key),)
+
+    def resume_rels(self) -> tuple[str, ...]:
+        from kvt import paths
+        from kvt.config.keys import job_key
+
+        return (paths.resume_rel(self.key, job_key("control", self.key, {})),)
+
+    def result_key(self) -> str | None:
+        return self.key
+
+    def done(self) -> bool:
+        from kvt import paths
+
+        return paths.hot(paths.control_record_rel(self.pair.name, self.key)).exists()
+
+    def run(self, sctx: StepContext) -> None:
+        from kvt import paths
+        from kvt.config.keys import job_key
+        from kvt.controls.finetune import ControlContext, train_lora_kl
+        from kvt.data.examples import trace_examples
+        from kvt.evals.protocol import build_prompt
+        from kvt.evals.traces import load_traces, task_items
+        from kvt.fit import _traces_keys
+        from kvt.models import registry
+        from kvt.models.base import Placement
+        from kvt.pipeline.ledger import LedgerStopSignal
+        from kvt.store.checkpoint import Checkpoint
+        from kvt.train.teacher import memo_for
+
+        c, rules = self.pair.controls[self.name].control, self.ctx.rules
+        src, tgt = self.ctx.models[self.pair.source], self.ctx.models[self.pair.receiver]
+        d, spec = c.data, self.ctx.evals.evals[c.data.traces_eval]   # type: ignore[union-attr]
+        tok = registry.load_tokenizer(tgt)
+        keys = _traces_keys(self.ctx, d, tgt)   # type: ignore[arg-type]
+        data = trace_examples(d, c.cont, rules.traces, lambda it: build_prompt(spec, it, tgt, tok, qonly=False),  # type: ignore[arg-type,union-attr]
+                              task_items(spec, "task_train", d.n_train, rules=rules),
+                              task_items(spec, "task_val", d.n_heldout, rules=rules),
+                              load_traces(spec, tgt, "task_train", n=d.n_train, rules=rules),
+                              load_traces(spec, tgt, "task_val", n=d.n_heldout, rules=rules), tgt, tok,
+                              train_key=str(keys["train"]), val_key=str(keys["val"]))
+        devs = local_devices(self.pair.layout.fit.gpus)
+        loader = None if devs is None else (
+            lambda spec_, place, train: registry.load(spec_, Placement(devs), train=train, speed=sctx.speed))
+        rows = sum(len(e.cont) for e in (*data.train, *data.heldout))
+        teacher = memo_for(sctx.speed, device=devs[0] if devs else "cuda:0", receiver=tgt.name,
+                           need_bytes=rows * len(tok) * 2)
+        cctx = ControlContext(pair=self.pair, name=self.name, source=src, receiver=tgt, layout=self.pair.layout.fit,
+                              data=data, teacher=teacher, control_key=self.key,
+                              out_dir=paths.hot(paths.control_rel(self.pair.name, self.key)),
+                              ckpt=Checkpoint(job_key("control", self.key, {}), {"data": data.sha}, owner=self.key),
+                              speed=sctx.speed, stop=LedgerStopSignal(self.node.key), log=sctx.log, loader=loader)
+        train_lora_kl(c, cctx)   # type: ignore[arg-type]
+
+
+# ------------------------------------------------------------------------------------------------- eval rows
+@dataclass
+class EvalBody(_Body):
+    """``native`` / ``traces`` / ``eval`` rows of one (eval, arm, items, n[, shard]) and, with ``scorer``, the
+    ``score`` step of those rows (``kvt.evals.run`` / ``kvt.scoring.score``)."""
+
+    def __post_init__(self) -> None:
+        a = self.args
+        self.spec = self.ctx.evals.evals[str(a["eval"])]
+        self.items = str(a.get("items", "eval"))
+        self.n = int(a["n"])   # type: ignore[call-overload]
+        shard = a.get("shard")
+        self.shard, self.n_shards = (None, 1) if not shard else (int(shard[0]), int(shard[1]))   # type: ignore[index]
+        self.pair = self.ctx.pairs.get(str(a["pair"]))
+        self._arm: object = None
+        self._wanted: list | None = None
+
+    # -- the arm --------------------------------------------------------------------------------------------------
+    def arm(self):  # noqa: ANN201 - an ArmId, or None while its map / control does not exist
+        if self._arm is None:
+            self._arm = self._resolve() or False
+        return self._arm or None
+
+    def _resolve(self):  # noqa: ANN202
+        from kvt.config.schema import BackendId
+        from kvt.evals.base import ArmId
+        from kvt.evals.traces import receiver_arm
+
+        a, ctx = self.args, self.ctx
+        if self.node.key.kind == "traces":
+            return receiver_arm(ctx.models[str(a["model"])])
+        label = str(a["arm"])
+        if label in ("native", "qonly"):
+            return ArmId(kind=label, label=f"{label}:{a['model']}", model=str(a["model"]),
+                         backend=ctx.backend(str(a["backend"])))
+        kind, name = label.split(":", 1)
+        pair = self.pair
+        assert pair is not None
+        hf = BackendId(kind="hf")
+        if kind == "map":
+            from kvt.fit import fit_inputs, map_ref
+
+            rkey = pair.maps[name].legacy_run_key or fit_inputs(ctx, pair.name, name).run_key
+            ref = map_ref(pair, name, rkey)
+            if ref is None:
+                return None
+            return ArmId(kind="mapped", label=label, model=pair.receiver, backend=hf, source=pair.source,
+                         pair=pair.name, map_digest=ref[1], map_dtype=self.spec.map_dtype, map_run_key=ref[0])
+        import json
+
+        from kvt import paths
+
+        ckey, _ = control_ref(ctx, pair, name)
+        rec = paths.hot(paths.control_record_rel(pair.name, ckey))
+        if not rec.exists():
+            return None
+        return ArmId(kind="control", label=label, model=pair.source, backend=hf, pair=pair.name,
+                     ckpt_digest=str(json.loads(rec.read_text())["digest"]), control_key=ckey)
+
+    def models(self) -> dict[str, ModelSpec]:
+        arm = self.arm()
+        return {m: self.ctx.models[m] for m in {arm.model, arm.source} if m}
+
+    def base(self) -> Path | None:
+        from kvt.evals.traces import result_path
+
+        arm = self.arm()
+        if arm is None:
+            return None
+        return result_path(self.spec, arm, self.models(), self.items, rules=self.ctx.rules)   # type: ignore[arg-type]
+
+    def wanted(self, *, shard: bool = True) -> list:
+        from kvt.evals.benches import bench
+        from kvt.evals.run import wanted_items
+
+        if self._wanted is None or not shard:
+            ftok = None
+            if bench(self.spec.bench).uses_filter and self.items == "eval":
+                from kvt.models.registry import load_tokenizer
+
+                ftok = load_tokenizer(self.ctx.models[self.ctx.rules.items.filter_tokenizer])
+            got = wanted_items(self.spec, self.items, self.n, shard=self.shard if shard else None,  # type: ignore[arg-type]
+                               n_shards=self.n_shards if shard else 1, rules=self.ctx.rules, filter_tok=ftok)
+            if not shard:
+                return got
+            self._wanted = got
+        return self._wanted
+
+    # -- Step body ------------------------------------------------------------------------------------------------
+    def outputs(self) -> tuple[str, ...]:
+        from kvt import paths
+
+        base = self.base()
+        if base is None:
+            return ()
+        rel = paths.result_rel(self.spec.id, self.arm().path_segment(), base.stem, self.shard)
+        return (rel,)
+
+    def inputs(self) -> tuple[str, ...]:
+        from kvt import paths
+
+        arm = self.arm()
+        if arm is None or arm.kind not in ("mapped", "control"):
+            return ()
+        pair = self.pair
+        if arm.kind == "control":
+            return (paths.control_rel(pair.name, arm.control_key),)   # type: ignore[union-attr]
+        legacy = pair.maps[str(self.args["arm"]).split(":", 1)[1]].legacy_run_key   # type: ignore[union-attr]
+        return ((paths.legacy_map_rel if legacy else paths.map_rel)(pair.name, arm.map_run_key),)   # type: ignore[union-attr]
+
+    def result_key(self) -> str | None:
+        base = self.base()
+        return None if base is None else base.stem
+
+    def done(self) -> bool:
+        from kvt.evals.base import ResultRow
+        from kvt.evals.generate import out_of_budget
+        from kvt.store.rowlog import read_with_shards
+
+        base = self.base()
+        if base is None:
+            return False
+        _, raw = read_with_shards(base)
+        have = {rid: ResultRow.from_json(r) for rid, r in raw.items()}
+
+        def finished(it) -> bool:  # noqa: ANN001
+            first = have.get(f"{it.id}|first")
+            return first is not None and (self.spec.budget_retry is None or not out_of_budget(first)
+                                          or f"{it.id}|retry" in have)
+
+        return all(finished(it) for it in self.wanted())
+
+    def run(self, sctx: StepContext) -> None:
+        from kvt.evals.benches import bench
+        from kvt.evals.run import load_arm, run_loaded
+
+        arm = self.arm()
+        if arm is None:
+            raise RuntimeError(f"{self.node.key}: the arm's map / control does not exist yet")
+        ftok = None
+        if bench(self.spec.bench).uses_filter and self.items == "eval":
+            from kvt.models.registry import load_tokenizer
+
+            ftok = load_tokenizer(self.ctx.models[self.ctx.rules.items.filter_tokenizer])
+        loaded = load_arm(self.spec, arm, self.pair, models=self.models(), speed=sctx.speed, rules=self.ctx.rules,
+                          devices=local_devices(1))
+        try:
+            run_loaded(self.spec, arm, loaded, models=self.models(), n=self.n, items=self.items, shard=self.shard,  # type: ignore[arg-type]
+                       n_shards=self.n_shards, speed=sctx.speed, rules=self.ctx.rules, filter_tok=ftok)
+        finally:
+            if loaded.generator is not None:
+                loaded.generator.close()
+
+
+@dataclass
+class ScoreBody(EvalBody):
+    """The score file of one eval node's rows (its first ``n`` items)."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        from kvt.scoring.base import score_file_name
+
+        self.scorer = score_file_name(str(self.args["scorer"]))
+
+    def _paths(self) -> tuple[Path, Path] | None:
+        from kvt.analysis.results import score_path
+
+        base = self.base()
+        return None if base is None else (base, score_path(base, self.scorer))
+
+    def outputs(self) -> tuple[str, ...]:
+        from kvt import paths
+
+        got = self._paths()
+        if got is None:
+            return ()
+        hot = paths.hot_root().resolve()
+        return (str(got[1].resolve().relative_to(hot)),)
+
+    def inputs(self) -> tuple[str, ...]:
+        from kvt import paths
+
+        got = self._paths()
+        if got is None:
+            return ()
+        return (str(got[0].parent.resolve().relative_to(paths.hot_root().resolve())),)
+
+    def done(self) -> bool:
+        from kvt.analysis.results import read_result, read_scores
+        from kvt.scoring.common import text_sha
+
+        got = self._paths()
+        if got is None:
+            return False
+        ids = {it.id for it in self.wanted()}
+        _, rows = read_result(got[0])
+        _, scores = read_scores(got[1])
+        want = [r for r in rows.values() if r.text is not None and r.finish is not None and r.id in ids]
+        return bool(want) and all(f"{r.id}|{r.pass_}|{text_sha(r.text or '')}" in scores for r in want)
+
+    def run(self, sctx: StepContext) -> None:
+        from kvt.scoring.score import score_result
+
+        got = self._paths()
+        if got is None:
+            raise RuntimeError(f"{self.node.key}: nothing to score yet")
+        items = self.wanted()
+        s = score_result(self.spec, got[0], items={it.id: it for it in items}, rules=self.ctx.rules,
+                         ids={it.id for it in items})
+        sctx.log(f"score {s.scorer}: {s.rows} rows, {s.new} new, {s.pending} pending")
+        if s.pending:
+            raise RuntimeError(f"{s.pending} rows still unscored (a rerun retries them)")
+
+
+# ------------------------------------------------------------------------------------------------- plot
+@dataclass
+class PlotBody(_Body):
+    """One plot of the pipeline over every artifact its pairs have (``kvt.analysis.plot``)."""
+
+    def __post_init__(self) -> None:
+        self.cfg = next(p for p in self.ctx.pipeline.plots if p.name == str(self.args["plot"]))
+        self.phase = self.node.phase or "full"
+
+    def _rel(self, ext: str) -> str:
+        from kvt import paths
+
+        return paths.run_plot_rel(self.ctx.pipeline.name, self.cfg.name, self.phase, ext)   # type: ignore[arg-type]
+
+    def outputs(self) -> tuple[str, ...]:
+        return (self._rel("png"), self._rel("json"))
+
+    def done(self) -> bool:
+        from kvt import paths
+
+        return all(paths.hot(r).exists() for r in self.outputs())
+
+    def artifacts(self) -> dict[str, object]:
+        from kvt.analysis.plot import PairArtifacts
+        from kvt.evals.arms import ArtifactRef
+        from kvt.fit import fit_inputs, map_ref
+        from kvt.pipeline.dag import plot_pairs
+
+        out = {}
+        for name in plot_pairs(self.cfg):
+            pair = self.ctx.pairs.get(name)
+            if pair is None:
+                continue
+            maps, ctrls = {}, {}
+            for m, e in pair.maps.items():
+                try:
+                    ref = map_ref(pair, m, e.legacy_run_key or fit_inputs(self.ctx, name, m).run_key)
+                except Exception as err:  # noqa: BLE001 - a map whose inputs do not exist yet is "not fitted"
+                    log.info("plot %s: map %s unresolved (%s)", self.cfg.name, m, err)
+                    ref = None
+                if ref is not None:
+                    maps[m] = ArtifactRef(*ref)
+            for c in pair.controls:
+                import json
+
+                from kvt import paths
+
+                try:
+                    ckey, _ = control_ref(self.ctx, pair, c)
+                except NotImplementedError:
+                    continue
+                rec = paths.hot(paths.control_record_rel(name, ckey))
+                if rec.exists():
+                    ctrls[c] = ArtifactRef(key=ckey, digest=str(json.loads(rec.read_text())["digest"]))
+            out[name] = PairArtifacts(maps=maps, controls=ctrls)
+        return out
+
+    def run(self, sctx: StepContext) -> None:
+        from functools import cache
+
+        from kvt import paths
+        from kvt.analysis.plot import PlotInputs, plot
+        from kvt.analysis.results import item_list_of
+        from kvt.evals.benches import bench
+        from kvt.evals.protocol import eval_items
+        from kvt.models.registry import load_tokenizer
+
+        rules = self.ctx.rules
+        ftok = cache(lambda: load_tokenizer(self.ctx.models[rules.items.filter_tokenizer]))
+
+        def items_of(spec):  # noqa: ANN001, ANN202 - an ItemList
+            b = bench(spec.bench)
+            return item_list_of(eval_items(spec, b, "eval", ftok() if b.uses_filter else None, rules=rules))
+
+        inputs = PlotInputs(artifacts=self.artifacts(), items_of=items_of,
+                            bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx))
+        out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")), inputs=inputs)  # type: ignore[arg-type]
+        sctx.log(f"plot -> {out}")
+
+
+# ------------------------------------------------------------------------------------------------- scorer envs
+@dataclass
+class ScorerEnvBody(_Body):
+    """A harness scorer's environment (hot only; built by ``kvt.scoring.harness.ensure``)."""
+
+    def outputs(self) -> tuple[str, ...]:
+        return ()
+
+    def done(self) -> bool:
+        from kvt.scoring.harness import default_env
+
+        return (default_env(str(self.args["scorer"])) / "LOCK").exists()
+
+    def run(self, sctx: StepContext) -> None:
+        from kvt.scoring.harness import ensure
+
+        sctx.log(f"scorer env {self.args['scorer']}: lock {ensure(str(self.args['scorer']))}")
+
+
+register_body("answers")(AnswersBody)
+register_body("stats")(lambda node, ctx: FitBody(node, ctx, stats_only=True))
+register_body("fit")(FitBody)
+register_body("control")(ControlBody)
+for _kind in ("native", "traces", "eval"):
+    register_body(_kind)(EvalBody)
+register_body("score")(ScoreBody)
+register_body("plot")(PlotBody)
+register_body("scorer_env")(ScorerEnvBody)
 
 
 # ------------------------------------------------------------------------------------------------- kvt step
