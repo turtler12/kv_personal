@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -197,18 +198,25 @@ def test_policy_split_uses_target_tokenizer_ids_and_first_rows_for_heldout(
         ]
 
     monkeypatch.setattr(distill, "mixed_thinking_requests", requests)
-    monkeypatch.setattr(
-        distill,
-        "mixed_thinking_turns",
-        lambda model, decode, tokenizer, prompts, thinking, cont_len: (
+    generation = {}
+
+    def turns(model, decode, tokenizer, prompts, thinking, cont_len, **kwargs):
+        generation.update(
+            tokenizer=tokenizer,
+            thinking=list(thinking),
+            options=kwargs,
+        )
+        return (
             [[7] for _ in prompts],
             [[8 + index] for index in range(len(prompts))],
-        ),
-    )
+        )
+
+    monkeypatch.setattr(distill, "mixed_thinking_turns", turns)
     monkeypatch.setattr(distill, "policy_store_path", lambda *args, **kwargs: policy_path)
 
+    tokenizer = Tokenizer()
     split = prepare_policy_split(
-        Tokenizer(),
+        tokenizer,
         object(),
         target_name="qwen38-27B",
         config=_cfg(),
@@ -220,6 +228,118 @@ def test_policy_split_uses_target_tokenizer_ids_and_first_rows_for_heldout(
     assert split.train[1].token_ids == (100, 3, 7, 11)
     assert split.provenance["heldout_rows"] == [0, 2]
     assert split.provenance["train_rows"] == [2, 4]
+    assert generation["tokenizer"] is tokenizer
+    assert generation["thinking"] == [True, False, True, False]
+    assert generation["options"] == {
+        "qwen35_sequential": True,
+        "qwen35_prefill_chunk": 4,
+    }
+    assert split.provenance["policy_files"] == [
+        {
+            "path": str(policy_path.resolve()),
+            "sha256": hashlib.sha256(policy_path.read_bytes()).hexdigest(),
+            "rows": 4,
+            "thinking": True,
+            "cap": 3,
+        }
+    ]
+
+
+def test_qwen_stage2_policy_fallback_uses_native_typed_cache_and_reuses_store(
+    monkeypatch, tmp_path: Path
+) -> None:
+    import kvt.distill as distill
+    import kvt.qwen35 as qwen35
+    import kvt.reason as reason
+
+    class TypedHybridCache:
+        def __init__(self) -> None:
+            self.layers = (
+                qwen35.LinearAttentionState(None, None, False, False, False),
+                qwen35.FullAttentionState(None, None, False),
+            )
+
+    class Model:
+        config = SimpleNamespace(model_type="qwen3_5_text")
+
+        def __init__(self) -> None:
+            self.embedding = SimpleNamespace(weight=torch.empty(1))
+            self.calls = []
+
+        def get_input_embeddings(self):
+            return self.embedding
+
+        def __call__(self, *, input_ids, past_key_values, position_ids, **kwargs):
+            assert isinstance(past_key_values, TypedHybridCache)
+            assert kwargs["use_cache"] is True
+            assert kwargs["logits_to_keep"] == 1
+            self.calls.append((input_ids.tolist()[0], position_ids.tolist()[0]))
+            next_token = int(input_ids[0, -1]) + 1
+            logits = torch.full((1, input_ids.shape[1], 32), -100.0)
+            logits[:, -1, next_token] = 100.0
+            return SimpleNamespace(logits=logits, past_key_values=past_key_values)
+
+    model = Model()
+    uniform_seeds = []
+    original_uniforms = reason._uniforms
+
+    def uniforms(seed, count):
+        uniform_seeds.append((seed, count))
+        return original_uniforms(seed, count)
+
+    monkeypatch.setenv("KVT_POLICY_STORE", str(tmp_path))
+    monkeypatch.setattr(reason, "_uniforms", uniforms)
+    monkeypatch.setattr(qwen35, "to_dynamic", lambda model, cache: TypedHybridCache())
+    monkeypatch.setattr(
+        reason,
+        "generate",
+        lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("legacy generator used")),
+    )
+
+    prefixes = [[1, 2, 3], [10, 11]]
+    item_keys = ["heldout-0", "train-0"]
+    sampling = {"temperature": 0.7, "top_p": 0.8, "top_k": 20}
+    kwargs = {
+        "seed": 0,
+        "sampling": sampling,
+        "stop_ids": {5},
+        "item_keys": item_keys,
+        "qwen35_sequential": True,
+        "qwen35_prefill_chunk": 2,
+    }
+    expected_path = distill.policy_store_path(
+        "qwen38-27B",
+        prefixes,
+        3,
+        seed=0,
+        sampling=sampling,
+        stop_ids={5},
+        item_keys=item_keys,
+    )
+
+    first = distill.policy_continuations(model, "qwen38-27B", prefixes, 3, **kwargs)
+    calls_after_generation = list(model.calls)
+    second = distill.policy_continuations(model, "qwen38-27B", prefixes, 3, **kwargs)
+
+    assert first == second == [[4, 5], [12, 13, 14]]
+    assert model.calls == calls_after_generation
+    assert model.calls == [
+        ([1, 2], [0, 1]),
+        ([3], [2]),
+        ([4], [3]),
+        ([10, 11], [0, 1]),
+        ([12], [2]),
+        ([13], [3]),
+    ]
+    assert uniform_seeds == [
+        (reason.item_seed(0, "heldout-0"), 3),
+        (reason.item_seed(0, "train-0"), 3),
+    ]
+    assert expected_path.exists()
+    record = json.loads(expected_path.read_text())
+    assert record["continuations"] == first
+    assert record["stop"] == [5]
+    assert record["sampling"] == sampling
 
 
 def test_frozen_hybrid_cache_returns_extended_states_without_mutating_prefix() -> None:

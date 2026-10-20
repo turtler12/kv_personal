@@ -327,6 +327,8 @@ def prepare_policy_split(
         prompts,
         thinking,
         config.continuation_cap,
+        qwen35_sequential=True,
+        qwen35_prefill_chunk=config.target_chunk,
     )
     documents = tuple(
         PolicyDocument(

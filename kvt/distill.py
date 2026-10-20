@@ -1970,7 +1970,8 @@ def natural_policy_stats(conts: list[list[int]], cap: int, stop_ids: set[int]) -
 
 
 def mixed_thinking_turns(model: Any, decode: str, tokenizer: Any, prompts: list[list[int]], thinking: list[bool],
-                         cont_len: int, mapped_src: tuple[Any, Any] | None = None
+                         cont_len: int, mapped_src: tuple[Any, Any] | None = None, *,
+                         qwen35_sequential: bool = False, qwen35_prefill_chunk: int | None = None
                          ) -> tuple[list[list[int]], list[list[int]]]:
     """(tails, turns): B's own natural turn after each chat prompt with a PER-ROW thinking flag (prompts-only corpora,
     kvt.reasoning_corpus.row_thinking). Thinking ON: tail = TAIL ('<|im_end|>\\n<|im_start|>assistant\\n'), Qwen3
@@ -1984,6 +1985,10 @@ def mixed_thinking_turns(model: Any, decode: str, tokenizer: Any, prompts: list[
     MAPPED cache of the prompt (the source prefills the prompt, the map bridges it, B runs the tail natively: the eval
     path, kvt.arm.bridged_prefix_cache), same streams / sampling / stop rule / cap; store key includes the map digest.
 
+    ``qwen35_sequential`` is the stage-2 Qwen3.8 receiver fallback: it keeps the same tails, sampling, item streams,
+    stop rules, and policy-store keys, but decodes each row through the model's native hybrid ``DynamicCache`` instead
+    of the legacy tuple-K/V continuous batcher. ``qwen35_prefill_chunk`` bounds each native prompt chunk.
+
     Chat family (kvt.chat, read off ``tokenizer``; 1018): the tails / stop ids are the family's. A family WITHOUT a
     thinking toggle (ERNIE-4.5) serves every row as its plain turn (the "no-think equivalent": tail = the family's
     assistant header for both flags) with the NON-thinking sampling (kvt.reason.SAMPLING_NOTHINK, t 0.7 / top-p 0.8 /
@@ -1993,8 +1998,10 @@ def mixed_thinking_turns(model: Any, decode: str, tokenizer: Any, prompts: list[
     for r in reqs:
         extra = ({"mapped": (mapped_src[0], mapped_src[1], [len(prompts[i]) for i in r["idx"]])}
                  if mapped_src is not None else {})
+        qwen35 = ({"qwen35_sequential": True, "qwen35_prefill_chunk": qwen35_prefill_chunk}
+                  if qwen35_sequential else {})
         got = policy_continuations(model, decode, r["prefixes"], r["cap"], seed=0, sampling=r["sampling"],
-                                   stop_ids=r["stop_ids"], item_keys=r["item_keys"], **extra)
+                                   stop_ids=r["stop_ids"], item_keys=r["item_keys"], **qwen35, **extra)
         for i, c in zip(r["idx"], got):
             out[i] = c
     return tails, out  # type: ignore[return-value]
@@ -2062,10 +2069,83 @@ def policy_store_path(decode: str, prefixes: list[list[int]], cont_len: int, *, 
                    f"{'-stop' if stop_ids is not None else ''}-n{len(prefixes)}-{key}.json")
 
 
+def _qwen35_sequential_policy_continuations(
+    model: Any,
+    prefixes: list[list[int]],
+    cont_len: int,
+    *,
+    seed: int,
+    sampling: dict,
+    stop_ids: set[int] | None,
+    item_keys: list[str] | None,
+    prefill_chunk: int | None,
+) -> list[list[int]]:
+    """Sample one Qwen3.5 hybrid-cache row at a time without legacy K/V conversion."""
+
+    import torch
+
+    from .qwen35 import input_device, is_qwen35_model, to_dynamic
+    from .reason import _pick, _uniforms, item_seed
+
+    if not is_qwen35_model(model):
+        raise TypeError("qwen35_sequential policy generation requires a Qwen3.5-family model")
+    chunk = 256 if prefill_chunk is None else int(prefill_chunk)
+    if chunk < 1:
+        raise ValueError(f"qwen35_prefill_chunk must be positive, got {chunk}")
+
+    device = input_device(model)
+    continuations: list[list[int]] = []
+    with torch.inference_mode():
+        for index, prefix in enumerate(prefixes):
+            if not prefix:
+                raise ValueError(f"policy_continuations: prefix {index} is empty")
+            cache = to_dynamic(model, None)
+            ids = torch.as_tensor(prefix, dtype=torch.long, device=device).reshape(1, -1)
+            result = None
+            for offset in range(0, ids.shape[1], chunk):
+                piece = ids[:, offset : offset + chunk]
+                positions = torch.arange(offset, offset + piece.shape[1], device=device).unsqueeze(0)
+                result = model(
+                    input_ids=piece,
+                    past_key_values=cache,
+                    position_ids=positions,
+                    use_cache=True,
+                    logits_to_keep=1,
+                )
+                cache = result.past_key_values
+            if result is None or cache is None:  # pragma: no cover - guarded by non-empty prefix
+                raise RuntimeError("Qwen3.5 policy prefill did not return a cache")
+
+            key = item_keys[index] if item_keys is not None else str(index)
+            uniforms = _uniforms(item_seed(seed, key), cont_len)
+            logits = result.logits[:, -1, :]
+            generated: list[int] = []
+            for step, uniform in enumerate(uniforms):
+                u = torch.tensor([uniform], dtype=torch.float64, device=logits.device)
+                token = int(_pick(logits, u, sampling)[0, 0])
+                generated.append(token)
+                if (stop_ids is not None and token in stop_ids) or step + 1 >= cont_len:
+                    break
+                position = len(prefix) + step
+                result = model(
+                    input_ids=torch.tensor([[token]], dtype=torch.long, device=device),
+                    past_key_values=cache,
+                    position_ids=torch.tensor([[position]], dtype=torch.long, device=device),
+                    use_cache=True,
+                    logits_to_keep=1,
+                )
+                cache = result.past_key_values
+                logits = result.logits[:, -1, :]
+            continuations.append(generated)
+            del result, cache, logits, ids
+    return continuations
+
+
 def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], cont_len: int, *, seed: int,
                          sampling: dict | None = None, stop_ids: set[int] | None = None,
                          mapped: tuple[Any, Any, list[int]] | None = None,
-                         item_keys: list[str] | None = None) -> list[list[int]]:
+                         item_keys: list[str] | None = None, qwen35_sequential: bool = False,
+                         qwen35_prefill_chunk: int | None = None) -> list[list[int]]:
     """``cont_len`` tokens SAMPLED from ``model`` (B native) after each prefix (no stop token: fixed length); prefix i
     draws from its own stream (kvt.reason.item_seed(seed, str(i))), so the result does not depend on the batch; a
     looping continuation is kept (B's own text) rather than cut at the loop.
@@ -2076,7 +2156,10 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
     ``cont_len`` tokens, whichever comes first -- 1..cont_len tokens per prefix; loops are still not cut. Same per-prefix
     stream: token t is drawn with the stream's uniform t whatever the budget, so a stop sample agrees with the fixed
     sample of the same prefix / seed up to the stop token (up to float differences of the forward: other cache lengths
-    / batch layouts are not bitwise identical on GPU). Stored under a separate key and file name (``-stop-``)."""
+    / batch layouts are not bitwise identical on GPU). Stored under a separate key and file name (``-stop-``).
+
+    ``qwen35_sequential`` changes only the cache-compatible receiver implementation on a store miss. It uses the same
+    per-item uniforms and does not enter the legacy tuple-K/V batcher; the policy store path and record stay unchanged."""
     import json
     import os
 
@@ -2100,41 +2183,78 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
             return conts
     import torch
 
-    from . import arm as arm_mod
-    from .reason import GenJob, cache_len, generate, item_seed
-
-    slots = max(1, int(os.environ.get("KVT_POLICY_SLOTS", "0")) or max(4, min(64, 65536 // max(map(len, prefixes)))))
-    out: list[list[int]] = [[] for _ in prefixes]
-
-    def start(p: list[int], split: int | None = None) -> tuple[Any, Any]:
-        with torch.no_grad():
-            if split is None:
-                res = arm_mod.run_native(model, torch.tensor([p]))
-            else:  # the eval path: A prefills p[:split], kvt.arm.bridge_cache maps it, B runs p[split:] on top
-                from .modeling import QwenRotaryAdapter
-
-                src, art, _ = mapped
-                c = arm_mod.bridged_prefix_cache(src, model, art, torch.tensor([p[:split]]), bridge="mapped",
-                                                 source_rope=QwenRotaryAdapter(src), target_rope=QwenRotaryAdapter(model))
-                res = arm_mod.run_on_prefix(model, torch.tensor([p[split:]]), c)
-        return res.logits[0], res.cache
-
-    def done(job: Any, g: list[int], _fin: bool) -> None:
-        out[job.key] = list(g[:cont_len])
-
-    order = sorted(range(len(prefixes)), key=lambda i: len(prefixes[i]))  # similar lengths decode together
-    jobs = [GenJob(key=i, seed=item_seed(seed, item_keys[i] if item_keys is not None else str(i)),
-                   length=len(prefixes[i]), budget=cont_len,
-                   start=lambda p=prefixes[i], sp=(mapped[2][i] if mapped is not None else None): start(p, sp))
-            for i in order]
     what = f"up to {cont_len} tokens (stop {sorted(stop_ids)})" if stop_ids is not None else f"{cont_len} tokens"
-    print(f"[kvt] distill policy continuations: sampling {len(prefixes)} x {what} from {decode} ({slots} slots)",
-          flush=True)
-    with torch.no_grad():
-        generate(model, jobs, slots=slots, cache_len=cache_len(max(map(len, prefixes)), cont_len),
-                 stop_ids=set() if stop_ids is None else stop_ids, on_done=done, sampling=sampling,
-                 label="distill-policy", stop_loops=False,
-                 compiled=os.environ.get("KVT_POLICY_COMPILE") == "1")  # CUDA-graph decode (as kvt.reason evals)
+    if qwen35_sequential and mapped is not None:
+        raise ValueError("qwen35_sequential policy generation does not support mapped source caches")
+
+    if qwen35_sequential:
+        print(
+            f"[kvt] distill policy continuations: sampling {len(prefixes)} x {what} from {decode} "
+            f"(sequential native Qwen3.5 cache)",
+            flush=True,
+        )
+        out = _qwen35_sequential_policy_continuations(
+            model,
+            prefixes,
+            cont_len,
+            seed=seed,
+            sampling=sampling,
+            stop_ids=stop_ids,
+            item_keys=item_keys,
+            prefill_chunk=qwen35_prefill_chunk,
+        )
+    else:
+        from . import arm as arm_mod
+        from .reason import GenJob, cache_len, generate, item_seed
+
+        slots = max(
+            1,
+            int(os.environ.get("KVT_POLICY_SLOTS", "0"))
+            or max(4, min(64, 65536 // max(map(len, prefixes)))),
+        )
+        out = [[] for _ in prefixes]
+
+        def start(p: list[int], split: int | None = None) -> tuple[Any, Any]:
+            with torch.no_grad():
+                if split is None:
+                    res = arm_mod.run_native(model, torch.tensor([p]))
+                else:  # the eval path: A prefills p[:split], maps it, then B runs p[split:]
+                    from .modeling import QwenRotaryAdapter
+
+                    src, art, _ = mapped
+                    c = arm_mod.bridged_prefix_cache(
+                        src,
+                        model,
+                        art,
+                        torch.tensor([p[:split]]),
+                        bridge="mapped",
+                        source_rope=QwenRotaryAdapter(src),
+                        target_rope=QwenRotaryAdapter(model),
+                    )
+                    res = arm_mod.run_on_prefix(model, torch.tensor([p[split:]]), c)
+            return res.logits[0], res.cache
+
+        def done(job: Any, generated: list[int], _finished: bool) -> None:
+            out[job.key] = list(generated[:cont_len])
+
+        order = sorted(range(len(prefixes)), key=lambda i: len(prefixes[i]))
+        jobs = [
+            GenJob(
+                key=i,
+                seed=item_seed(seed, item_keys[i] if item_keys is not None else str(i)),
+                length=len(prefixes[i]),
+                budget=cont_len,
+                start=lambda p=prefixes[i], sp=(mapped[2][i] if mapped is not None else None): start(p, sp),
+            )
+            for i in order
+        ]
+        print(f"[kvt] distill policy continuations: sampling {len(prefixes)} x {what} from {decode} ({slots} slots)",
+              flush=True)
+        with torch.no_grad():
+            generate(model, jobs, slots=slots, cache_len=cache_len(max(map(len, prefixes)), cont_len),
+                     stop_ids=set() if stop_ids is None else stop_ids, on_done=done, sampling=sampling,
+                     label="distill-policy", stop_loops=False,
+                     compiled=os.environ.get("KVT_POLICY_COMPILE") == "1")  # CUDA-graph decode (as kvt.reason evals)
     torch.cuda.empty_cache()
     bad = [i for i, c in enumerate(out) if not valid(c)]
     if bad:
