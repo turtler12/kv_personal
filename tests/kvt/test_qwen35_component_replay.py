@@ -38,7 +38,7 @@ def test_component_affine_rejects_bad_geometry() -> None:
     source = torch.zeros(1, 2, 3)
     with pytest.raises(ValueError, match="weight"):
         apply_component_affine([source], torch.zeros(2, 4))
-    with pytest.raises(ValueError, match="source shapes differ"):
+    with pytest.raises(ValueError, match="source (shapes differ|tensors must share)"):
         apply_component_affine([source, torch.zeros(1, 3, 3)], torch.zeros(6, 4))
 
 
