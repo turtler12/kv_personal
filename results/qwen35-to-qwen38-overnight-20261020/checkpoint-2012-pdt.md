@@ -194,15 +194,15 @@ The first reasoning-on screens have completed and were archived with valid JSONL
 | QuALITY thinking | 50 | 0.660 | 0.460 | 0.480 | 0.640 | replay 2,048 |
 | ContractNLI thinking | 50 | 0.480 | 0.500 | **0.540** | **0.540** | replay 2,048 |
 | LongHealth thinking | 30 | 0.500 | 0.400 | 0.400 | 0.667 | replay 2,048 |
-| ZebraLogic | 40 | 0.600 | 0.150 | pending | pending | M0 |
+| ZebraLogic | 40 | 0.600 | 0.150 | pending | 0.525 | M0 |
 
-The strongest preliminary result is ContractNLI thinking, where stage 2 matches native 27B at 0.540 and exceeds both stage 1 and native 9B on the fixed 50-item screen. QuALITY shows a smaller stage-2 gain over stage 1, 0.480 versus 0.460, but both remain below the native arms. LongHealth is unchanged by stage 2 at 0.400 and remains well below both natives, consistent with the earlier evidence that recurrent-state transfer is the weakest part of the mapper. These are small overnight screens and not final claims. The remaining ZebraLogic controls are still running.
+The strongest preliminary result is ContractNLI thinking, where stage 2 matches native 27B at 0.540 and exceeds both stage 1 and native 9B on the fixed 50-item screen. QuALITY shows a smaller stage-2 gain over stage 1, 0.480 versus 0.460, but both remain below the native arms. LongHealth is unchanged by stage 2 at 0.400 and remains well below both natives, consistent with the earlier evidence that recurrent-state transfer is the weakest part of the mapper. ZebraLogic is the clearest current failure mode: stage 1 reaches only 0.150 versus 0.600 for native 9B and 0.525 for native 27B. These are small overnight screens and not final claims. The stage-2 ZebraLogic arm is still running.
 
 Freed H100s were immediately recycled into paired 50-item MATH-500 M0 generation screens, paired 100-item QMSum screens with 2,048 replay, and additional BAMBOO/LongBench reasoning screens. The first QMSum batch-2 attempt OOMed on the longest contexts at 78.9 GB usage, so both QMSum artifacts were relaunched at batch 1 with expandable CUDA segments. The first LongBench batch-2 attempt similarly OOMed and was relaunched at batch 1. Matched native 9B and native 27B MATH-500 and QMSum jobs are running on four additional H100s.
 
 The first generation and expanded reasoning results are now available:
 
-- **MATH-500, 50 items, M0:** stage 1 scores 0.360 and attention stage 2 scores 0.560 under the canonical `math_verify` scorer, versus 0.600 for native 9B. The receiver-policy refinement therefore recovers 20 points over the stage-1 mapper on this generation screen. Native 27B is still running.
+- **MATH-500, 50 items, M0:** stage 1 scores 0.360 and attention stage 2 scores 0.560 under the canonical `math_verify` scorer, versus 0.600 for both native 9B and native 27B. The receiver-policy refinement therefore recovers 20 points over the stage-1 mapper and closes 83% of the mapped-to-native accuracy deficit on this generation screen.
 - **QMSum, 100 items:** all four arms have finished generation without missing rows after switching mapped arms to batch 1. Native 9B, native 27B, stage 1 replay-2,048, and stage 2 replay-2,048 are awaiting frozen-key-fact judging.
 - **BAMBOO reasoning, 30 items, replay 2,048:** stage 1 scores 0.533 and attention stage 2 scores 0.600, a 6.7-point stage-2 gain. Native controls are not yet run for this overnight subset.
 
