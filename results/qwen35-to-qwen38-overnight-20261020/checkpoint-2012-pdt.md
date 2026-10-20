@@ -61,6 +61,20 @@ The trend is strongest and monotonic for QuALITY. ContractNLI is noisier at 100 
 
 `a001` and `nu8` are the leading pure-M0 maps on short tasks. `nu2` remains useful mainly when paired with receiver-native replay, so mapper selection should be arm-specific rather than based only on state NRMSE or boundary KL.
 
+## Stage-2 receiver-policy refinement
+
+Typed-cache policy generation and Hopper backward training now run end to end. Five 20-step artifacts completed on real weights.
+
+| base | rank | learning rate | heldout KL, step 0 | best heldout KL | best step |
+|---|---:|---:|---:|---:|---:|
+| `a001` | 8 | 3e-4 | 1.1406 | 1.0622 | 20 |
+| `nu8` | 8 | 3e-4 | 0.8541 | **0.6131** | 20 |
+| `nu2` | 8 | 3e-4 | 1.3190 | 1.2783 | 20 |
+| `nu2` | 8 | 1e-4 | 1.3190 | 1.3050 | 16 |
+| `nu2` | 16 | 1e-4 | 1.3190 | 1.2932 | 20 |
+
+`nu8` rank 8 at 3e-4 is the clear policy-KL winner. However, the first canonical screens show that the heldout KL gain does not directly improve pure M0 accuracy: stage-2 `nu8` scored 0.40 QuALITY and 0.29 ContractNLI, essentially unchanged from its stage-1 M0 scores. With a 1,024-token native replay it scored 0.61 QuALITY and **0.69 ContractNLI**, the best ContractNLI result so far. Its short-task scores were 0.66 HellaSwag, 0.84 PIQA, and 0.95 ARC-Challenge, also approximately unchanged. This means the current receiver-policy objective improves the repaired continuation regime more reliably than the raw mapped boundary.
+
 ## Split-GPU TTFT
 
 The protocol used two H100 80GB GPUs, three warmups, 30 repetitions, and two QuALITY contexts with a median length of 7,157.5 tokens.
@@ -74,8 +88,7 @@ The native window improves accuracy but spends about 151 ms replaying the final 
 
 ## Running
 
-- Typed-cache receiver-policy generation is fixed and validated locally and on the H100 host. A real run generated and provenance-locked all ten receiver-policy continuations, then reached the optimizer.
-- The first optimizer attempt exposed an environment-specific Hopper guard: Triton 3.5.1 cannot run the Gated DeltaNet backward kernel safely. TileLang 0.1.15, the supported backend recommended by the kernel, is installed and the `nu2` rank-8 refinement is retrying on GPUs 6 and 7.
+- Four 40-step `nu8` stage-2 ablations are running across all eight H100s: attention-only, convolution-only, recurrent-only, and all-state rank 16.
 
 ## Evidence
 
