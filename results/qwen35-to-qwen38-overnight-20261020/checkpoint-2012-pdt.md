@@ -206,7 +206,11 @@ The first generation and expanded reasoning results are now available:
 - **QMSum, 100 items:** all four arms have finished generation without missing rows after switching mapped arms to batch 1. Native 9B, native 27B, stage 1 replay-2,048, and stage 2 replay-2,048 are awaiting frozen-key-fact judging.
 - **BAMBOO reasoning, 30 items, replay 2,048:** stage 1 scores 0.533 and attention stage 2 scores 0.600, a 6.7-point stage-2 gain. Native controls are not yet run for this overnight subset.
 
-The batch-1 LongBench stage-2 retry remains active on the longest 28k contexts.
+The batch-1 LongBench stage-1 and stage-2 retries remain active on the longest 28k contexts. Matched native 9B and native 27B LongBench controls are also active at batch 1. The MATH stage-1 and native-27B arms are nearing completion, while the stage-2 and native-9B outputs have already been scored canonically.
+
+All six otherwise-idle H100s were recycled into stronger reasoning evidence. Four mapped jobs are running on Deepseek: 100-item QuALITY-thinking screens for stage 1 and attention-only stage 2, plus 50-item all-state and recurrent-only correction-family ablations. Hannah and Nipun each run one matched 100-item native QuALITY control. Model loading and active GPU utilization were observed for all six jobs.
+
+QMSum generation is complete for all four arms, but frozen key-fact judging remains externally blocked because the campaign hosts do not have an OpenRouter judge credential. The raw 100-row outputs are archived so judging can run without regenerating model responses once a credential is supplied.
 
 ## Evidence
 
