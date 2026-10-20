@@ -118,7 +118,16 @@ Sixteen H100 80GB GPUs are now assigned to independent, resumable evaluations:
 
 Every job uses the pinned Qwen revisions, receiver tokenizer, a single generic artifact, isolated resumable caches, and up to the benchmark's full canonical example count. The committed launch scripts make the allocation reproducible.
 
-The first full long-context result has already completed: BAMBOO PaperQA 16k scored 0.8095 for the promoted mapped arm over all 84 available questions, versus 0.8571 for native 9B and 0.8810 for native 27B. This retains 88.7% of the receiver's native-over-chance margin.
+The first full long-context ablation has completed on all 84 BAMBOO PaperQA 16k questions:
+
+| arm | accuracy | native-over-chance retention |
+|---|---:|---:|
+| native 9B | 0.8571 | n/a |
+| attention-only mapper, M0 | 0.7262 | 0.7547 |
+| attention-only mapper, native replay 2048 | **0.8095** | **0.8868** |
+| native 27B | 0.8810 | 1.0000 |
+
+A 2,048-token receiver replay recovers 8.3 accuracy points over pure mapping and retains 88.7% of the receiver's native-over-chance margin. The 1,024- and 4,096-token replay controls are now running on freed H100s.
 
 ## Evidence
 
