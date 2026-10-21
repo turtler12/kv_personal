@@ -65,6 +65,9 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 18:00 UTC round 3 + ladder prep + pools COMMITTED + PUSHED (7107eafa; suite 1350 passed 0 failed). generic-mix-v1 pool pin
+  + data pins on /workspace/kvt/data (ladder unblocked). Round 4 (scoped items 1-3) RESUMED: run wf_226c6ad8-f0e, args
+  round4_args.json (only=true). POOL agent still building the Mistral / GLM tokenizer pools.
 - 17:35 UTC ROUND 3 DONE (13 agents; measurer report in docs/SPEEDUPS.md, perf_r3*.json). NOT committed yet: its files are
   interleaved with the LADDER agent's (schema.py, dag.py, globals, suites, Qwen pairs, RUN.md) and POOL agent's (kvt/data/pool.py,
   _generic-docs, pairs) in-progress edits. Both asked to reach a consistent state (~30 min); then ONE full suite on the pod,
