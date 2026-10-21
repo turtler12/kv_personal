@@ -112,15 +112,17 @@ OPT-00 completed on one H200 on 2026-10-21. The request-correlated harness passe
 
 OPT-01 also completed on 2026-10-21 and was **REJECTED_BELOW_THRESHOLD**. Request-local decode input and position buffers preserved exact behavior and improved paired client decode-wall p50 by 1.07%, with a bootstrap 95% interval of 0.78% to 1.34%. That is repeatable but below the preregistered 5% promotion threshold, so the standalone production change was reverted. Two consecutive 1,000-request soaks passed, and steady-state HBM was flat in the second block.
 
+OPT-02 completed on 2026-10-21 and was **REJECTED_SEMANTIC_MISMATCH**. The bounded StaticCache CUDA Graph path was substantially faster in eligible short-context buckets and passed 61 focused tests, but real H200 service requests at 1,713 and 3,814 prompt tokens produced different greedy continuations from the production DynamicCache baseline. The 1,713-token mismatch reproduced on a fresh first capture, and a mutable explicit attention-mask prototype also diverged. The candidate was reverted and the disposable graph service was stopped.
+
 The measured bottleneck order and next actions are now evidence-based:
 
-1. Target decode forward still dominates 128-token completions. OPT-02 feasibility is now proven on the exact H200 path: bounded StaticCache preserved the token trace, held all 36 layer addresses stable, and raw CUDA Graph replay succeeded at about 8.01 ms in the small feasibility shape. Production implementation remains gated by bucketed service-path correctness and matched benchmarks.
-2. OPT-01 buffer reuse may be subsumed into OPT-02 because stable token and position addresses are a graph prerequisite, but it must not ship alone.
+1. Target decode forward still dominates 128-token completions. OPT-02 proved that fixed-capacity graph replay can be fast, but its StaticCache computation is not exact for all valid prompts. Route target decode work to OPT-04 rather than retrying this graph design without a new numerical-equivalence hypothesis.
+2. OPT-03 remains available for exact CPU and SSE streaming overhead, but it is not expected to solve the dominant target-forward cost.
 3. For long-context TTFT, source prefill is largest and mapping is second, so OPT-09 and then OPT-05/OPT-06 are the leading TTFT cards.
 4. For short prompts, target boundary and source prefill dominate while mapping is only about 6.6 ms. The mapped path is slower than native 8B at 10 to 35 tokens and becomes beneficial by the measured 3,114-token point.
 5. The service remains globally GPU-serialized, so OPT-11 is the throughput path rather than a single-request latency card.
 
-Read the `OPT-00/RESULT.md` and `OPT-01/RESULT.md` evidence before starting the next card.
+Read the `OPT-00/RESULT.md`, `OPT-01/RESULT.md`, and `OPT-02/RESULT.md` evidence before starting the next card.
 
 ---
 
@@ -319,7 +321,7 @@ Instrumentation overhead must be disabled by default or shown to be negligible.
 |---:|---|---|---|---|
 | 0 | OPT-00 phase benchmark and profiler harness | EXACT | COMPLETE | trustworthy evidence |
 | 1 | OPT-01 allocation-free decode step | EXACT | REJECTED_BELOW_THRESHOLD, 1.07% | decode latency |
-| 2 | OPT-02 CUDA Graph decode buckets | EXACT | FEASIBLE, implementation preregistered | launch overhead and TPOT |
+| 2 | OPT-02 CUDA Graph decode buckets | EXACT | REJECTED_SEMANTIC_MISMATCH | launch overhead and TPOT |
 | 3 | OPT-03 incremental text streaming | EXACT | READY | CPU and SSE overhead |
 | 4 | OPT-04 FlashInfer or XQA decode backend | EXACT | READY, install and profile first | decode attention |
 | 5 | OPT-05 fused source-feature and inverse-RoPE kernel | EXACT | READY | mapper TTFT |
@@ -405,6 +407,8 @@ The current loop constructs new `torch.tensor` objects for the token and positio
 ---
 
 ## OPT-02: CUDA Graph decode buckets
+
+**Final status:** `REJECTED_SEMANTIC_MISMATCH`. See `results/serving-qwen3-1p7b-to-8b-h200-20261019/optimizations/OPT-02/RESULT.md`. The bounded StaticCache graph path was fast but changed generated tokens on valid 1,713-token and 3,814-token real-service requests. Do not reimplement this design without a new exactness hypothesis and DynamicCache reference checks across prompt lengths.
 
 **Hypothesis:** the one-token target decode is launch-bound enough that graph replay reduces TPOT.
 

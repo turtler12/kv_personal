@@ -1,9 +1,18 @@
 # OPT-02: CUDA Graph decode buckets
 
-Status: `PREREGISTERED_AFTER_FEASIBILITY`
+Status: `REJECTED_SEMANTIC_MISMATCH`
 Date: 2026-10-21
 Branch: `optimization/qwen3-1p7b-to-8b`
 Production baseline: OPT-00 at `c274ca3c` runtime behavior, exact Lily mapper
+Candidate commit: `38abbcfb`
+Rollback commit: `961f8e2e`
+Result: `RESULT.md`
+
+## Final decision
+
+The production-shaped candidate failed the exact-output gate on the real H200 service path. Valid 1,713-token and 3,814-token prompts produced different greedy continuations from the production `DynamicCache` baseline even though status, usage, finish reason, and candidate health remained normal. The 1,713-token mismatch reproduced on the first request after a fresh candidate restart. A mutable explicit attention-mask prototype also diverged.
+
+The candidate was reverted and the disposable graph service was stopped. Production remains on the verified OPT-00 baseline. See `RESULT.md` and the `raw/opt02-*.json` evidence.
 
 ## Decision question
 
@@ -24,9 +33,9 @@ The exact Qwen3-1.7B to Qwen3-8B mapped boundary was exercised on the production
 - StaticCache therefore wins strongly through capacity 4,096 but loses badly at 16,384 and above because full-capacity attention work dominates.
 - The feasibility process peaked at about 22,465 MiB allocated and 22,482 MiB reserved.
 
-Primary evidence: `raw/feasibility-v2.json` and `raw/opt02_feasibility_probe.py`.
+Primary evidence: `raw/feasibility-v2.json`, `raw/opt02_feasibility_probe.py`, `raw/bucket-scaling.json`, `raw/opt02_bucket_scaling.py`, `raw/opt02-service-parity.json`, `raw/opt02-fresh-semantic-failure.json`, and `raw/opt02-mask-reuse.json`. Final decision: `RESULT.md`.
 
-This proves feasibility only. It does not establish a production speedup because the probe used a small cache capacity and did not exercise the HTTP/SSE service path.
+This proved feasibility only. The later authenticated HTTP/SSE acceptance run established that the fixed-capacity StaticCache graph path is not semantically equivalent to the production DynamicCache path for all valid prompts, so it was rejected and reverted.
 
 ## Frozen behavior
 
@@ -165,6 +174,6 @@ Every implementation or review subagent must report:
 - correctness tests run and observed outputs
 - H200 measurements, if any
 - unresolved semantic or memory risks
-- a clear recommendation: `PROMOTE`, `REJECT_BELOW_THRESHOLD`, or `BLOCKED`
+- a clear recommendation: `PROMOTE`, `REJECT_BELOW_THRESHOLD`, `REJECT_SEMANTIC_MISMATCH`, or `BLOCKED`
 
 No subagent may modify the two unrelated dirty Qwen72B result files.

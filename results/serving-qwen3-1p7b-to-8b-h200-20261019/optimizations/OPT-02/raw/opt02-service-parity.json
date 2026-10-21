@@ -1,0 +1,604 @@
+{
+  "after_graph_health": {
+    "capture_failures": 0,
+    "eligible_capacities": [
+      256,
+      512,
+      1024,
+      2048,
+      4096
+    ],
+    "enabled": true,
+    "failed_buckets": {},
+    "fallback_counts": {
+      "bucket_overflow": 1
+    },
+    "initialized_buckets": {
+      "1024": {
+        "allocation_ms": 1.59,
+        "capacity": 1024,
+        "capture_count": 1,
+        "capture_ms": 127.751,
+        "captured": true,
+        "replay_count": 15,
+        "validation_ms": 11.805,
+        "validation_replay_count": 1,
+        "warmup_ms": 100.453
+      },
+      "2048": {
+        "allocation_ms": 1.565,
+        "capacity": 2048,
+        "capture_count": 1,
+        "capture_ms": 112.842,
+        "captured": true,
+        "replay_count": 45,
+        "validation_ms": 14.117,
+        "validation_replay_count": 1,
+        "warmup_ms": 100.234
+      },
+      "256": {
+        "allocation_ms": 3.935,
+        "capacity": 256,
+        "capture_count": 1,
+        "capture_ms": 158.445,
+        "captured": true,
+        "replay_count": 103,
+        "validation_ms": 9.97,
+        "validation_replay_count": 1,
+        "warmup_ms": 147.787
+      },
+      "4096": {
+        "allocation_ms": 1.797,
+        "capacity": 4096,
+        "capture_count": 1,
+        "capture_ms": 120.965,
+        "captured": true,
+        "replay_count": 30,
+        "validation_ms": 18.285,
+        "validation_replay_count": 1,
+        "warmup_ms": 99.274
+      },
+      "512": {
+        "allocation_ms": 6.244,
+        "capacity": 512,
+        "capture_count": 1,
+        "capture_ms": 122.2,
+        "captured": true,
+        "replay_count": 30,
+        "validation_ms": 10.87,
+        "validation_replay_count": 1,
+        "warmup_ms": 100.033
+      }
+    },
+    "runtime_failures": 0
+  },
+  "all_equal": false,
+  "before_graph_health": {
+    "capture_failures": 0,
+    "eligible_capacities": [
+      256,
+      512,
+      1024,
+      2048,
+      4096
+    ],
+    "enabled": true,
+    "failed_buckets": {},
+    "fallback_counts": {},
+    "initialized_buckets": {},
+    "runtime_failures": 0
+  },
+  "rows": [
+    {
+      "baseline": {
+        "content": "One",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 22,
+          "total_tokens": 23
+        }
+      },
+      "baseline_ms": 137.95833100448363,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "One",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 22,
+          "total_tokens": 23
+        }
+      },
+      "candidate_ms": 720.3629790164996,
+      "candidate_status": 200,
+      "cap": 1,
+      "equal": true,
+      "name": "short-1",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "One benefit of prefix caching is that it",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 22,
+          "total_tokens": 30
+        }
+      },
+      "baseline_ms": 310.91285397997126,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "One benefit of prefix caching is that it",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 22,
+          "total_tokens": 30
+        }
+      },
+      "candidate_ms": 490.70520797977224,
+      "candidate_status": 200,
+      "cap": 8,
+      "equal": true,
+      "name": "short-8",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "One benefit of prefix caching is that it reduces the number of cache misses by storing and reusing previously computed results for common or frequently accessed prefixes, thereby improving performance and efficiency.",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "stop",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 35,
+          "prompt_tokens": 22,
+          "total_tokens": 57
+        }
+      },
+      "baseline_ms": 1029.6977139951196,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "One benefit of prefix caching is that it reduces the number of cache misses by storing and reusing previously computed results for common or frequently accessed prefixes, thereby improving performance and efficiency.",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "stop",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 35,
+          "prompt_tokens": 22,
+          "total_tokens": 57
+        }
+      },
+      "candidate_ms": 400.4838069959078,
+      "candidate_status": 200,
+      "cap": 128,
+      "equal": true,
+      "name": "short-128",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "One benefit of prefix caching is that it reduces the number of cache misses by storing and reusing previously computed results for common or frequently accessed prefixes, thereby improving performance",
+        "event_count": 35,
+        "event_digest": "4a506d86c6dc7862470d21c3fc10c7268e70e1539aa3abba31888a831f29c9e0",
+        "finish_reason": "length",
+        "reasoning_content": "",
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 22,
+          "total_tokens": 54
+        }
+      },
+      "baseline_ms": 1076.452587993117,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "One benefit of prefix caching is that it reduces the number of cache misses by storing and reusing previously computed results for common or frequently accessed prefixes, thereby improving performance",
+        "event_count": 35,
+        "event_digest": "4a506d86c6dc7862470d21c3fc10c7268e70e1539aa3abba31888a831f29c9e0",
+        "finish_reason": "length",
+        "reasoning_content": "",
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 22,
+          "total_tokens": 54
+        }
+      },
+      "candidate_ms": 374.95388599927537,
+      "candidate_status": 200,
+      "cap": 32,
+      "equal": true,
+      "name": "short-stream-32",
+      "stream": true
+    },
+    {
+      "baseline": {
+        "content": "It seems like you've written a sequence of the Greek letter \"alpha\" (",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 93,
+          "total_tokens": 109
+        }
+      },
+      "baseline_ms": 566.1673109862022,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It seems like you've written a sequence of the Greek letter \"alpha\" (",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 93,
+          "total_tokens": 109
+        }
+      },
+      "candidate_ms": 273.6202439991757,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": true,
+      "name": "bucket256-a",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "It seems like you've repeated the word \"beta\" many times. If you",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 173,
+          "total_tokens": 189
+        }
+      },
+      "baseline_ms": 689.122531999601,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It seems like you've repeated the word \"beta\" many times. If you",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 173,
+          "total_tokens": 189
+        }
+      },
+      "candidate_ms": 270.36542299902067,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": true,
+      "name": "bucket256-b",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "It seems like you've entered a long string of the letter \"gamma\" repeated",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 273,
+          "total_tokens": 289
+        }
+      },
+      "baseline_ms": 623.6951359896921,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It seems like you've entered a long string of the letter \"gamma\" repeated",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 273,
+          "total_tokens": 289
+        }
+      },
+      "candidate_ms": 527.0518269971944,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": true,
+      "name": "bucket512-a",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "It looks like you've written a long string of the word \"delta\" repeated",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 353,
+          "total_tokens": 369
+        }
+      },
+      "baseline_ms": 566.8130689882673,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It looks like you've written a long string of the word \"delta\" repeated",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 353,
+          "total_tokens": 369
+        }
+      },
+      "candidate_ms": 279.2384190252051,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": true,
+      "name": "bucket512-b",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "It seems like you've entered a long string of the letter \"e\" repeated",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 713,
+          "total_tokens": 729
+        }
+      },
+      "baseline_ms": 605.1957859890535,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It seems like you've entered a long string of the letter \"e\" repeated",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 713,
+          "total_tokens": 729
+        }
+      },
+      "candidate_ms": 542.1378729806747,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": true,
+      "name": "bucket1024-a",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "It seems like you've repeated the word \"zeta\" many times. If",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 1713,
+          "total_tokens": 1729
+        }
+      },
+      "baseline_ms": 551.6853280132636,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It seems like you've written a long string of the word \"zeta\"",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 1713,
+          "total_tokens": 1729
+        }
+      },
+      "candidate_ms": 565.8203790080734,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": false,
+      "name": "bucket1024-b",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "It seems like you've entered a long string of repeated characters, possibly a test",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 1413,
+          "total_tokens": 1429
+        }
+      },
+      "baseline_ms": 568.4498040063772,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It seems like you've entered a long string of repeated characters, possibly a test",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 1413,
+          "total_tokens": 1429
+        }
+      },
+      "candidate_ms": 323.10557999880984,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": true,
+      "name": "bucket2048-a",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "It seems like you've entered a sequence of the Greek letter \"theta\" (",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 1813,
+          "total_tokens": 1829
+        }
+      },
+      "baseline_ms": 583.4687189781107,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It seems like you've entered a sequence of the Greek letter \"theta\" (",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 1813,
+          "total_tokens": 1829
+        }
+      },
+      "candidate_ms": 309.4630250125192,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": true,
+      "name": "bucket2048-b",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "It seems like you've entered a sequence of repeated \"iota\" words.",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 3014,
+          "total_tokens": 3030
+        }
+      },
+      "baseline_ms": 720.6264070118777,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It seems like you've entered a sequence of repeated \"iota\" words.",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 3014,
+          "total_tokens": 3030
+        }
+      },
+      "candidate_ms": 639.5560019882396,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": true,
+      "name": "bucket4096-a",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "It seems like you've entered a string of repeated characters: \"kappa\"",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 3814,
+          "total_tokens": 3830
+        }
+      },
+      "baseline_ms": 711.639687011484,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "It seems like you've entered a string of repeated characters, possibly a test or",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 16,
+          "prompt_tokens": 3814,
+          "total_tokens": 3830
+        }
+      },
+      "candidate_ms": 364.37607000698335,
+      "candidate_status": 200,
+      "cap": 16,
+      "equal": false,
+      "name": "bucket4096-b",
+      "stream": false
+    },
+    {
+      "baseline": {
+        "content": "Okay, I need to figure out how",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 5013,
+          "total_tokens": 5021
+        }
+      },
+      "baseline_ms": 595.0055609864648,
+      "baseline_status": 200,
+      "candidate": {
+        "content": "Okay, I need to figure out how",
+        "fingerprint": "kvt-b77057a5a59c",
+        "finish_reason": "length",
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "reasoning_content": null,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 5013,
+          "total_tokens": 5021
+        }
+      },
+      "candidate_ms": 345.49680701456964,
+      "candidate_status": 200,
+      "cap": 8,
+      "equal": true,
+      "name": "fallback-long",
+      "stream": false
+    }
+  ],
+  "schema_version": 1
+}

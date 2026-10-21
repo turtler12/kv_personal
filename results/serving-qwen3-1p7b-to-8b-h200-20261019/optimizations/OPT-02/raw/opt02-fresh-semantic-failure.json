@@ -1,0 +1,63 @@
+{
+  "baseline": {
+    "content": "It seems like you've repeated the word \"zeta\" many times. If",
+    "finish_reason": "length",
+    "status": 200,
+    "usage": {
+      "completion_tokens": 16,
+      "prompt_tokens": 1713,
+      "total_tokens": 1729
+    },
+    "wall_ms": 833.4180290112272
+  },
+  "candidate": {
+    "content": "It seems like you've written a long string of the word \"zeta\"",
+    "finish_reason": "length",
+    "status": 200,
+    "usage": {
+      "completion_tokens": 16,
+      "prompt_tokens": 1713,
+      "total_tokens": 1729
+    },
+    "wall_ms": 1294.7415060189087
+  },
+  "candidate_graph_health": {
+    "capture_failures": 0,
+    "eligible_capacities": [
+      256,
+      512,
+      1024,
+      2048,
+      4096
+    ],
+    "enabled": true,
+    "failed_buckets": {},
+    "fallback_counts": {},
+    "initialized_buckets": {
+      "2048": {
+        "allocation_ms": 1.681,
+        "capacity": 2048,
+        "capture_count": 1,
+        "capture_ms": 178.972,
+        "captured": true,
+        "replay_count": 15,
+        "validation_ms": 14.22,
+        "validation_replay_count": 1,
+        "warmup_ms": 132.739
+      }
+    },
+    "runtime_failures": 0
+  },
+  "case": "fresh_bucket_first_capture_1713_prompt_tokens",
+  "equal": {
+    "content": false,
+    "finish_reason": true,
+    "status": true,
+    "usage": true
+  },
+  "payload": {
+    "content_pattern": "zeta x850",
+    "max_tokens": 16
+  },
+  "schema_version": 1
+}
