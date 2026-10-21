@@ -65,6 +65,13 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 21:55 UTC round-4 SKEPTIC done (workflow journal has breaker + skeptic results; measure:r4 started 21:52). Follow-ups for the
+  final clean round if the measurer does not cover them: (a) slot cache: cache an entry only when bytes / measured read bandwidth <
+  measured prefill time (per model+stride), evict stride-1 select entries before train entries, write select entries only when a
+  reuse is planned (canonical fit = ~380 GB > disk budget; hits slower than prefill on single-NVMe nodes); (b) ONE room_bytes in
+  kvt/models/placement.py (delete capture.available_bytes, CAPTURE_SHARE; gen must not import kvt.train.batching); (c) paged
+  _pool caps pages at the rows' need + lookahead, not n x context_max; (d) profile the +17 s first call per process.
+  Measured real: stage-2 10.67->8.59 s/step, held-out 9.1->7.3 s; long fills 128k 1.50x; gen wide 1.30x; nu sweep 46->36 s.
 - 21:50 UTC two round-4 breakers ran (my SendMessage duplicated one): tests attack_r4_* (workflow breaker) + attack_r4b_* (resumed
   one), both kept. STILL OPEN for the measurer / commit gate: slot cache chunked read FileNotFoundError on eviction
   (attack_r4b_stage1_test.py::test_entry_evicted_between_pieces_is_a_miss strict xfail -> fix + remove marker). Re-check
