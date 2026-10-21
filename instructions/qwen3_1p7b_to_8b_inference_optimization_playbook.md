@@ -114,7 +114,7 @@ OPT-01 also completed on 2026-10-21 and was **REJECTED_BELOW_THRESHOLD**. Reques
 
 The measured bottleneck order and next actions are now evidence-based:
 
-1. Target decode forward still dominates 128-token completions. OPT-02 is next as decision work, but CUDA Graph implementation is blocked until cache-address stability is proven or a bounded static-cache design is preregistered.
+1. Target decode forward still dominates 128-token completions. OPT-02 feasibility is now proven on the exact H200 path: bounded StaticCache preserved the token trace, held all 36 layer addresses stable, and raw CUDA Graph replay succeeded at about 8.01 ms in the small feasibility shape. Production implementation remains gated by bucketed service-path correctness and matched benchmarks.
 2. OPT-01 buffer reuse may be subsumed into OPT-02 because stable token and position addresses are a graph prerequisite, but it must not ship alone.
 3. For long-context TTFT, source prefill is largest and mapping is second, so OPT-09 and then OPT-05/OPT-06 are the leading TTFT cards.
 4. For short prompts, target boundary and source prefill dominate while mapping is only about 6.6 ms. The mapped path is slower than native 8B at 10 to 35 tokens and becomes beneficial by the measured 3,114-token point.
@@ -319,7 +319,7 @@ Instrumentation overhead must be disabled by default or shown to be negligible.
 |---:|---|---|---|---|
 | 0 | OPT-00 phase benchmark and profiler harness | EXACT | COMPLETE | trustworthy evidence |
 | 1 | OPT-01 allocation-free decode step | EXACT | REJECTED_BELOW_THRESHOLD, 1.07% | decode latency |
-| 2 | OPT-02 CUDA Graph decode buckets | EXACT | READY for feasibility, implementation blocked on stable cache addresses | launch overhead and TPOT |
+| 2 | OPT-02 CUDA Graph decode buckets | EXACT | FEASIBLE, implementation preregistered | launch overhead and TPOT |
 | 3 | OPT-03 incremental text streaming | EXACT | READY | CPU and SSE overhead |
 | 4 | OPT-04 FlashInfer or XQA decode backend | EXACT | READY, install and profile first | decode attention |
 | 5 | OPT-05 fused source-feature and inverse-RoPE kernel | EXACT | READY | mapper TTFT |
