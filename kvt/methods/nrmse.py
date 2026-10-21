@@ -78,6 +78,11 @@ def _strided(slots: Slots, stride: int, length: int | None = None) -> Slots:
     return {s: [None if t is None else t[:, :length:stride] for t in per] for s, per in slots.items()}
 
 
+def _only(slots: Slots, names: set[str]) -> Slots:
+    """``slots`` restricted to ``names`` (the rest is freed at once: Qwen3.5 records slots no map reads, 32k tokens)."""
+    return {s: per for s, per in slots.items() if s in names}
+
+
 def _rounded(slots: Slots) -> Slots:
     return {s: [None if t is None else round_features(t) for t in per] for s, per in slots.items()}
 
@@ -151,6 +156,8 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     src, tgt = ctx.models()
     dev = src.input_device
     need = sum(lm.W.numel() * lm.W.element_size() for m in maps.values() for lm in m.layers)
+    reads = {sl for m in maps.values() for lm in m.layers for _, sl in lm.inputs}       # captured slots kept per doc:
+    writes = {lm.target_slot for m in maps.values() for lm in m.layers}                # what the maps read / write
     resident = need <= 0.5 * free_bytes(dev)    # else each map is staged per doc (Qwen3.5 nu 1..6: ~94 GiB of maps)
     on_dev = {k: m.to(dev) for k, m in maps.items()} if resident else {}
 
@@ -161,10 +168,10 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     for i in todo:
         ids = torch.tensor([list(docs.select[i].ids)], dtype=torch.long)
         L = ids.shape[1]
-        s_full = doc_slots(src, ids, stride=1 if nll else stride)    # the boundary NLL maps the whole prefix
+        s_full = _only(doc_slots(src, ids, stride=1 if nll else stride), reads)   # the NLL maps the whole prefix
         with torch.no_grad():
             s_nrmse = _rounded(s_full if stride == 1 or not nll else _strided(s_full, stride))
-            t_nrmse = _rounded(doc_slots(tgt, ids, stride=stride))
+            t_nrmse = _rounded(_only(doc_slots(tgt, ids, stride=stride), writes))
             doc: dict[str, dict[str, Tensor]] = {k: {} for k in maps}
             values: dict[str, float] = {}
             if nll:

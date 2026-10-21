@@ -16,6 +16,7 @@ held-out loss); each nu's map and record equal a single-nu :meth:`ReldepthRidge.
 from __future__ import annotations
 
 import itertools
+import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -32,13 +33,14 @@ from kvt.methods.ridge import (
     build_map,
     fit_layers,
     group_for,
+    insample_sse,
     relative_depth_band,
     ridge_from_moments,
     stage1_rules,
 )
 from kvt.models.base import CacheSpec, Capability, Routing
 from kvt.models.placement import sync_all
-from kvt.stats.base import FeatureGroup
+from kvt.stats.base import FeatureGroup, GroupMoments
 
 Bands = dict[str, dict[int, tuple[int, ...]]]
 """target slot -> target layer -> band: source layer POSITIONS inside the slot's feature group, nearest first."""
@@ -66,7 +68,7 @@ def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tup
       ``per_block`` = :func:`per_block` of that layer type (equal on both sides): ``nu`` counts BLOCKS.
     """
     out: Bands = {}
-    for slot in tgt.slots:
+    for slot in tgt.mapped_slots:
         grp = group_for(routing[slot.name], groups)
         s = len(grp.layers)
         if len(grp.layers) == src.n_layers:
@@ -88,7 +90,8 @@ def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tup
 @dataclass(frozen=True)
 class Solved:
     """One nu's solves without (``base``) and with (``with_icpt``) every ``auto`` intercept, the choices a held-out
-    pass scores (``keeps``: sets of ``auto`` slots that keep their intercept), the band record and the solve seconds."""
+    pass scores (``keeps``: sets of ``auto`` slots that keep their intercept), the band record, the solve seconds
+    (without the in-sample check) and ``train``: (intercept, slot, target layer) -> in-sample (SSE, sum y^2)."""
 
     cfg: ReldepthRidgeConfig
     auto: tuple[str, ...]
@@ -97,6 +100,7 @@ class Solved:
     keeps: tuple[frozenset[str], ...]
     rec: dict[str, object]
     seconds: float
+    train: dict[tuple[bool, str, int], tuple[float, float]]
 
     def map(self, ctx: Stage1Context, keep: frozenset[str]) -> SlotMap:
         """The map whose ``auto`` slots in ``keep`` carry their intercept."""
@@ -111,7 +115,7 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     """The maps the intercept rule chooses between: without and with every ``auto`` intercept, plus (``every_choice``,
     for a pass that scores the chosen map's NLL) each mixed choice when several slots are ``auto``."""
     t0 = time.perf_counter()
-    slots = ctx.tgt_cache.slot_names
+    slots = tuple(s.name for s in ctx.tgt_cache.mapped_slots)
     modes = {s: cfg.intercept_for(s) for s in slots}
     if cfg.center and any(v != "none" for v in modes.values()):
         raise ValueError("reldepth_ridge: intercept fit / auto applies to the uncentered map (center = false); "
@@ -122,13 +126,21 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     tgt = ctx.tgt_cache
     bands = reldepth_bands(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu)
 
-    def to_host(*a: object, **kw: object) -> tuple[Tensor | None, ...]:
+    train: dict[tuple[bool, str, int], tuple[float, float]] = {}
+    t_in = [0.0]
+
+    def to_host(gm: GroupMoments, x_index: Tensor, slot: str, pos: int, **kw: object) -> tuple[Tensor | None, ...]:
         # each layer's solution leaves the moments' device at once: the moments and a sweep's maps never share it
-        # (Qwen3.5 nu 1..6: 85 GiB of moments + 94 GiB of maps)
-        return tuple(None if t is None else t.cpu() for t in ridge_from_moments(*a, **kw))  # type: ignore[arg-type]
+        # (Qwen3.5 nu 1..6: 85 GiB of moments + 94 GiB of maps); its in-sample SSE is read off the moments first
+        got = ridge_from_moments(gm, x_index, slot, pos, **kw)  # type: ignore[arg-type]
+        t1 = time.perf_counter()
+        train[(bool(kw["intercept"]), slot, tgt.slot(slot).layers[pos])] = insample_sse(
+            gm, x_index, slot, pos, W=got[0], x_mean=got[1], y_mean=got[2])
+        t_in[0] += time.perf_counter() - t1
+        return tuple(None if t is None else t.cpu() for t in got)
 
     def solve_with(intercept: dict[str, bool]) -> list[SlotLayerMap]:
-        return [lm for slot in tgt.slots
+        return [lm for slot in tgt.mapped_slots
                 for lm in fit_layers(m, ctx.routing, ctx.groups, CacheSpec(tgt.n_layers, (slot,)),
                                      bands[slot.name].__getitem__, to_host,
                                      lambda s: {"lam": cfg.lam, "center": cfg.center, "intercept": intercept[s],
@@ -144,9 +156,9 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     sync_all()
     rec: dict[str, object] = {"kind": ReldepthRidge.kind, "nu": cfg.nu, "center": cfg.center,
                               "bands": band_record(bands, ctx.routing, ctx.groups, tgt),
-                              "solve_fallbacks": dict(fallbacks)}
+                              "solve_fallbacks": dict(fallbacks), "insample_s": round(t_in[0], 3)}
     return Solved(cfg=cfg, auto=auto, base=base, with_icpt=with_icpt, keeps=tuple(keeps), rec=rec,
-                  seconds=time.perf_counter() - t0)
+                  seconds=time.perf_counter() - t0 - t_in[0], train=train)
 
 
 def band_record(bands: Bands, routing: Routing, groups: tuple[FeatureGroup, ...], tgt: CacheSpec
@@ -154,13 +166,29 @@ def band_record(bands: Bands, routing: Routing, groups: tuple[FeatureGroup, ...]
     """target layer (str) -> its band as SOURCE LAYER IDS (= positions when the group holds every source layer, the
     old record), one per target layer: the slots of one layer must share it."""
     out: dict[str, list[int]] = {}
-    for slot in tgt.slots:
+    for slot in tgt.mapped_slots:
         grp = group_for(routing[slot.name], groups)
         for t, band in bands[slot.name].items():
             ids = [grp.layers[i] for i in band]
             if out.setdefault(str(t), ids) != ids:
                 raise ValueError(f"reldepth_ridge: slots of target layer {t} read different bands")
     return {str(t): out[str(t)] for t in range(tgt.n_layers) if str(t) in out}
+
+
+def _train_nrmse(s: Solved, chosen: dict[str, str]) -> dict[str, object]:
+    """In-sample NRMSE of the chosen map (:func:`kvt.methods.ridge.insample_sse` over the training rows): per slot
+    pooled over its layers (``nrmse_train``, with ``pooled`` over every slot) and per layer (``nrmse_train_layers``)."""
+    sums: dict[str, list[float]] = {}
+    layers: dict[str, dict[str, float]] = {}
+    for (icpt, slot, layer), (sse, syy) in s.train.items():
+        if icpt == (chosen[slot] == "fit"):
+            layers.setdefault(slot, {})[str(layer)] = math.sqrt(max(sse, 0.0) / syy) if syy > 0 else math.nan
+            acc = sums.setdefault(slot, [0.0, 0.0])
+            acc[0] += sse
+            acc[1] += syy
+    out = {k: math.sqrt(max(e, 0.0) / r) for k, (e, r) in sums.items() if r > 0}
+    out["pooled"] = math.sqrt(max(sum(e for e, _ in sums.values()), 0.0) / max(sum(r for _, r in sums.values()), 1e-30))
+    return {"nrmse_train": out, "nrmse_train_layers": layers}
 
 
 def _name(s: Solved, keep: frozenset[str]) -> str:
@@ -171,7 +199,7 @@ def _name(s: Solved, keep: frozenset[str]) -> str:
 def _choose(s: Solved, got: dict[str, Heldout], ctx: Stage1Context) -> tuple[SlotMap, Record, Heldout | None]:
     """The intercept rule on the pass results ``got`` (empty without select docs): the final map, its record and its
     held-out result (per-slot sums from the variant each slot keeps; NLLs when the pass scored that map)."""
-    slots = ctx.tgt_cache.slot_names
+    slots = tuple(s.name for s in ctx.tgt_cache.mapped_slots)
     rec = dict(s.rec)
     chosen = {sl: s.cfg.intercept_for(sl) for sl in slots}
     if not s.auto:
@@ -191,6 +219,7 @@ def _choose(s: Solved, got: dict[str, Heldout], ctx: Stage1Context) -> tuple[Slo
     if final is not None:
         rec["nrmse"] = final.nrmse()
     rec["intercept"] = chosen
+    rec.update(_train_nrmse(s, chosen))
     rec["intercept_rule"] = "auto: keep the intercept iff it lowers the slot's held-out NRMSE"
     ctx.log(f"reldepth_ridge nu={s.cfg.nu}: intercept {chosen}; held-out NRMSE {rec.get('nrmse')}")
     return s.map(ctx, keep), rec, final

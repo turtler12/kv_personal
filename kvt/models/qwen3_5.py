@@ -11,6 +11,14 @@ cache does not hold them (it keeps the last 4 pre-conv columns and the recurrent
 adapter RECORDS them (:class:`DeltaInputs`, forward hooks on the three projections): ``to_slots`` reads the recorded
 columns. ``q_pre`` is consumed only by the conv state (its last 3 tokens), but is a full per-token slot for now.
 
+**Feature slot ``h``** (``mapped=False``: never a target, the receiver rebuilds nothing from it): on every DeltaNet
+layer the layer's normalized input as its projections see it (the ``input_layernorm`` output after the padding mask
+= the input of ``in_proj_qkv``, recorded by the same hook), width ``hidden_size``. Every DeltaNet target reads the
+source's ``h`` (:attr:`Qwen35Adapter.ROUTES`): q_pre / k_pre / v_pre / a / b are exact linear images of the source's
+own h, so the source's pre-projections as features only span <= hidden_size dims (rank-deficient band Gram, LU
+fallbacks), while h spans every source projection (``scratchpads/cleanup/deltanet_handoff.md`` 4.4). ``to_slots`` of a
+rebuilt (``from_slots``) cache has no ``h`` (None per layer): the receiver never sees a mapped prefix's h.
+
 **from_slots** rebuilds each DeltaNet layer independently with the receiver's own code and weights, as its prefill
 computes it: conv state = the last ``linear_conv_kernel_dim`` columns of [q_pre | k_pre | v_pre]; ``conv1d`` + SiLU
 (``causal_conv1d_fn``), split, ``beta = sigmoid(b)``, ``g = -exp(A_log) * softplus(a + dt_bias)``, q / k repeated to the
@@ -21,9 +29,13 @@ flash-linear-attention's kernel when installed, else the torch reference) -> S f
 **Frozen prefix** (``frozen=True``, stage 2): attention layers are the GQA ``FrozenPrefixLayer`` (return
 ``cat(prefix, new)``, store nothing); DeltaNet layers are :class:`FrozenLinearLayer`: forwards on top read the prefix
 conv state and S (``initial_state``) but never write them, so the grad-carrying prefix is immutable and recompute
-sees identical state. Limits: a ONE-token feed on a frozen cache runs the recurrent (``fused_recurrent``) kernel,
-which has no backward in flash-linear-attention, so stage 2 must feed >= 2 tokens; the conv state of the prefix is the
-raw slot columns (no separate rounding).
+sees identical state; the conv state of the prefix is the raw slot columns (no separate rounding). The loss reaches
+the slots through the continuation's DeltaNet layers (conv over the prefix's last columns, chunk kernel from the
+grad-carrying S) and through :meth:`fold`. Gated delta rule calls that need a gradient run the fast kernel only where
+its backward works (:mod:`kvt.models.gated_delta`: fla's chunk backward on Hopper needs Triton >= 3.7.1 or tilelang;
+its one-token recurrent kernel has none), else transformers' torch reference. No ``pack``: stage 2 runs one example
+per forward (``PairObjective.packable`` is False for this adapter). Attention runs the GQA ``CAUSAL_IMPL`` (a
+continuation on a cache attends lower-right causally without a materialised mask; flash on CUDA).
 
 **Padding.** Left padding only: a padded column's DeltaNet inputs are zero (HF multiplies the layer input by the 2-D
 mask), so S never sees it. ``from_slots`` zeroes the DeltaNet slot columns of left pads (columns before a row's last
@@ -31,7 +43,8 @@ position-0 column) to reproduce that. Right padding would decay S and is not sup
 
 **Not here (phase 1):** ``new_decode_state`` (no static / paged decode for the hybrid yet: decode with ``forward`` on a
 native cache), no capabilities (attention probes / mass / per-layer capture). Memory: the recorded DeltaNet inputs
-cost (conv_dim + 2 Hv) values per token per DeltaNet layer (4B: 8256 x 24 bf16 = 396 KB / token) on every cache.
+cost (conv_dim + 2 Hv + hidden) values per token per DeltaNet layer (4B: 10816 x 24 bf16 = 519 KB / token) on every
+natively filled cache.
 """
 
 from __future__ import annotations
@@ -61,6 +74,7 @@ from kvt.models.base import (
     sdpa_first,
     shifted_feed,
 )
+from kvt.models import gated_delta
 from kvt.models.rope import RotaryCodec, rope_spec
 
 if TYPE_CHECKING:
@@ -71,6 +85,8 @@ if TYPE_CHECKING:
 MODEL_TYPE = "qwen3_5_text"
 LINEAR, FULL = "linear_attention", "full_attention"
 DELTA_SLOTS = ("q_pre", "k_pre", "v_pre", "a", "b")
+FEATURE = "h"
+"""The DeltaNet feature slot (source side only; module doc)."""
 PROJ = ("in_proj_qkv", "in_proj_a", "in_proj_b")
 INPUTS_ATTR = "_kvt_delta_inputs"
 
@@ -117,11 +133,16 @@ def _pad_keep(positions: Tensor, t: int) -> Tensor | None:
 # ------------------------------------------------------------------------------------------------- caches
 class DeltaInputs:
     """The per-token DeltaNet inputs a cache has seen, per DeltaNet layer in cache-column order: ``in_proj_qkv``
-    [B, T, conv_dim] and ``in_proj_a`` / ``in_proj_b`` [B, T, Hv] outputs. A frozen cache's inputs never grow."""
+    [B, T, conv_dim] and ``in_proj_a`` / ``in_proj_b`` [B, T, Hv] outputs, and their input ``h`` [B, T, hidden] (the
+    feature slot; empty on a rebuilt cache). A frozen cache's inputs never grow."""
 
     def __init__(self, layers: Sequence[int], *, frozen: bool = False) -> None:
-        self.parts: dict[str, dict[int, list[Tensor]]] = {p: {i: [] for i in layers} for p in PROJ}
+        self.parts: dict[str, dict[int, list[Tensor]]] = {p: {i: [] for i in layers} for p in (*PROJ, FEATURE)}
         self.frozen = frozen
+
+    def columns(self, proj: str, layer: int) -> int:
+        """Recorded columns of ``proj`` on ``layer`` (0 when nothing was recorded)."""
+        return sum(int(t.shape[1]) for t in self.parts[proj][layer])
 
     def add(self, proj: str, layer: int, t: Tensor) -> None:
         self.parts[proj][layer].append(t)
@@ -181,11 +202,14 @@ class Qwen35Adapter(ModelAdapter):
     capabilities: ClassVar[Capability] = Capability.NONE
     engine: ClassVar[Literal["ring", "padded"]] = "padded"
     kind: ClassVar[AdapterKind] = "qwen3_5"
-    ROUTES: ClassVar[dict[str, tuple[str, ...]]] = {s: (s,) for s in ("k", "v", *DELTA_SLOTS)}
-    """Same-kind, same-name routing: attention slots from attention slots, DeltaNet slots from DeltaNet slots."""
-    SLOT_SCHEME: ClassVar[str] = "qwen3_5-fp32strip-preconv-v1"
+    ROUTES: ClassVar[dict[str, tuple[str, ...]]] = {"k": ("k",), "v": ("v",), **{s: (FEATURE,) for s in DELTA_SLOTS}}
+    """Type-matched routing: attention k / v from the source's attention k / v; every DeltaNet target from the
+    source's DeltaNet feature slot ``h`` (module doc)."""
+    SLOT_SCHEME: ClassVar[str] = "qwen3_5-fp32strip-preconv-hfeat-v2"
     """``k`` = the cached key with its partial RoPE stripped in float32 at its token position, rounded once; ``v`` =
-    the cached value; DeltaNet slots = the per-token pre-conv ``in_proj_qkv`` blocks and ``in_proj_a`` / ``_b``."""
+    the cached value; DeltaNet targets = the per-token pre-conv ``in_proj_qkv`` blocks and ``in_proj_a`` / ``_b``, read
+    from the DeltaNet feature ``h`` = the projections' input (v1: the DeltaNet targets read the source's own
+    pre-projections, rank <= hidden_size)."""
 
     def __init__(self, spec: ModelSpec, model: nn.Module, tok: PreTrainedTokenizerBase, cache: CacheSpec,
                  placement: Placement, layer_devices: Sequence[str | torch.device], *, prefill_chunk: int | None,
@@ -200,6 +224,7 @@ class Qwen35Adapter(ModelAdapter):
         self.codec = RotaryCodec(k.rope, self.head_dim)
         self.dtype = model.model.embed_tokens.weight.dtype
         self._rec: DeltaInputs | None = None
+        gated_delta.install()
         for i in self.delta_layers:
             la = self._layers()[i].linear_attn
             for p in PROJ:
@@ -210,7 +235,7 @@ class Qwen35Adapter(ModelAdapter):
     def cache_spec_for(cls, spec: ModelSpec, hf_config: PretrainedConfig) -> CacheSpec:
         text = text_config(hf_config)
         attn, delta = layer_ids(text)
-        want = {"k": "half", "v": "none", **{s: "none" for s in DELTA_SLOTS}}
+        want = {"k": "half", "v": "none", **{s: "none" for s in (*DELTA_SLOTS, FEATURE)}}
         if dict(spec.rope) != want:
             raise ValueError(f"{spec.name}: Qwen3.5 rope must be {want}, got {dict(spec.rope)}")
         n_kv, hd = int(text.num_key_value_heads), int(text.head_dim)
@@ -228,7 +253,8 @@ class Qwen35Adapter(ModelAdapter):
         return CacheSpec(n_layers=got["layers"], slots=(
             Slot("k", n_kv * hd, n_kv, rope, attn), Slot("v", n_kv * hd, n_kv, None, attn),
             Slot("q_pre", hk * dk, hk, None, delta), Slot("k_pre", hk * dk, hk, None, delta),
-            Slot("v_pre", hv * dv, hv, None, delta), Slot("a", hv, hv, None, delta), Slot("b", hv, hv, None, delta)))
+            Slot("v_pre", hv * dv, hv, None, delta), Slot("a", hv, hv, None, delta), Slot("b", hv, hv, None, delta),
+            Slot(FEATURE, int(text.hidden_size), 1, None, delta, trainable=False, mapped=False)))
 
     @classmethod
     def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
@@ -257,12 +283,16 @@ class Qwen35Adapter(ModelAdapter):
     def from_model(cls, spec: ModelSpec, model: nn.Module, dmap: dict[str, str], placement: Placement, *,
                    train: bool = False, prefill_chunk: int | None = None) -> Qwen35Adapter:
         """Bind a loaded ``Qwen3_5ForCausalLM`` (any dtype; frozen here) to its spec, tokenizer and devices, then run
-        the RoPE self-check (raises on failure)."""
+        the RoPE self-check (raises on failure). An sdpa model runs the GQA ``CAUSAL_IMPL`` from here on (exact)."""
         from kvt.models import registry
+        from kvt.models.gqa import ATTN_IMPL, CAUSAL_IMPL, _register_gqa
         from kvt.models.placement import layer_devices
 
         model.eval()
         model.requires_grad_(False)
+        _register_gqa()
+        if model.config._attn_implementation == ATTN_IMPL:
+            model.config._attn_implementation = CAUSAL_IMPL
         cache = cls.cache_spec_for(spec, model.config)
         a = cls(spec, model, registry.load_tokenizer(spec), cache, placement, layer_devices(dmap, cache.n_layers),
                 prefill_chunk=prefill_chunk, train=train)
@@ -274,9 +304,11 @@ class Qwen35Adapter(ModelAdapter):
         return self.model.model.layers
 
     def _recorder(self, proj: str, layer: int) -> Callable[..., None]:
-        def hook(_m: nn.Module, _args: tuple, out: Tensor) -> None:
+        def hook(_m: nn.Module, args: tuple, out: Tensor) -> None:
             if self._rec is not None:
                 self._rec.add(proj, layer, out)
+                if proj == PROJ[0]:
+                    self._rec.add(FEATURE, layer, args[0])
         return hook
 
     @staticmethod
@@ -375,13 +407,17 @@ class Qwen35Adapter(ModelAdapter):
             out["q_pre"][i], out["k_pre"][i], out["v_pre"][i] = qkv[..., :kd], qkv[..., kd:2 * kd], qkv[..., 2 * kd:]
             out["a"][i] = rec.get("in_proj_a", i)[:, ::stride]
             out["b"][i] = rec.get("in_proj_b", i)[:, ::stride]
+            if rec.columns(FEATURE, i) == t0:          # else a rebuilt cache (module doc): no h
+                h = rec.get(FEATURE, i)
+                out[FEATURE][i] = h[:, ::stride].contiguous() if stride > 1 else h
         return out
 
     def fold(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor) -> Tensor:
         """S [B, Hv, dk, dv] float32 of DeltaNet ``layer`` after the tokens whose pre-conv inputs are ``qkv``
         [B, T, conv_dim], ``a`` / ``b`` [B, T, Hv]: the layer's prefill from S = 0 (``Qwen3_5GatedDeltaNet.forward``
-        without a cache: its conv1d + SiLU, gates, head repeat and chunked gated delta rule with in-kernel L2 norm)."""
-        from transformers.models.qwen3_5.modeling_qwen3_5 import causal_conv1d_fn, torch_chunk_gated_delta_rule
+        without a cache: its conv1d + SiLU, gates, head repeat and chunked gated delta rule with in-kernel L2 norm;
+        differentiable: :func:`kvt.models.gated_delta.final_state`)."""
+        from transformers.models.qwen3_5.modeling_qwen3_5 import causal_conv1d_fn
 
         la = self._layers()[layer].linear_attn
         bsz, t, _ = qkv.shape
@@ -396,9 +432,7 @@ class Qwen35Adapter(ModelAdapter):
         rep = la.num_v_heads // la.num_k_heads
         if rep > 1:
             q, k = q.repeat_interleave(rep, dim=2), k.repeat_interleave(rep, dim=2)
-        _, state = torch_chunk_gated_delta_rule(q, k, v, g=g, beta=beta, initial_state=None, output_final_state=True,
-                                                use_qk_l2norm_in_kernel=True)
-        return state
+        return gated_delta.final_state(q, k, v, g, beta)
 
     def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
         """Base-class contract (module doc); a cache built at positions other than 0..T-1 per row is marked."""
@@ -407,8 +441,8 @@ class Qwen35Adapter(ModelAdapter):
         from kvt.models.gqa import _cache_layer_classes
 
         n = self.cache.n_layers
-        if any(len(slots[s]) != n for s in self.cache.slot_names):
-            raise ValueError(f"slots must hold {n} layers per slot")
+        if any(len(slots[s.name]) != n for s in self.cache.slots if s.mapped):
+            raise ValueError(f"slots must hold {n} layers per mapped slot")
         pos = torch.as_tensor(positions).long()
         rec = DeltaInputs(self.delta_layers, frozen=frozen)
         attn: dict[int, tuple[Tensor, Tensor]] = {}
@@ -464,7 +498,10 @@ class Qwen35Adapter(ModelAdapter):
 
     # ---------------------------------------------------------------------------------------------- decode / misc
     def new_decode_state(self, n_slots: int, capacity: int) -> DecodeState:
-        raise NotImplementedError("Qwen35Adapter has no decode state yet (phase 1): decode with forward() on a cache")
+        """Fixed per-slot attention KV + DeltaNet conv / S storage (:mod:`kvt.models.qwen3_5_decode`)."""
+        from kvt.models.qwen3_5_decode import Qwen35DecodeState
+
+        return Qwen35DecodeState(self, n_slots, capacity)
 
     def decoder_layers(self) -> list[nn.Module]:
         return list(self._layers())

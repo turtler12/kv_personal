@@ -42,11 +42,13 @@ def _greedy(ad, cache, first: torch.Tensor, start: int, steps: int) -> tuple[tor
 
 def test_cache_spec(ad) -> None:  # noqa: ANN001
     c = ad.cache
-    assert c.slot_names == ("k", "v", "q_pre", "k_pre", "v_pre", "a", "b")
+    assert c.slot_names == ("k", "v", "q_pre", "k_pre", "v_pre", "a", "b", "h")
+    assert [s.name for s in c.mapped_slots] == ["k", "v", "q_pre", "k_pre", "v_pre", "a", "b"]
+    assert (c.slot("h").width, c.slot("h").layers, c.slot("h").trainable) == (64, c.slot("a").layers, False)
     assert c.slot("k").layers == (3, 7) and c.slot("a").layers == (0, 1, 2, 4, 5, 6)
     assert (c.slot("k").width, c.slot("k").rope.rotary_dim) == (64, 8)
     assert [c.slot(s).width for s in ("q_pre", "k_pre", "v_pre", "a", "b")] == [32, 32, 64, 4, 4]
-    assert ad.ROUTES == {s: (s,) for s in c.slot_names}
+    assert ad.ROUTES == {"k": ("k",), "v": ("v",), **{s: ("h",) for s in ("q_pre", "k_pre", "v_pre", "a", "b")}}
     assert ad.rope_provenance["slots"]["k"]["shift_err"] < 1e-5
 
 
@@ -74,11 +76,28 @@ def test_rebuild_equals_native(ad) -> None:  # noqa: ANN001
     la, ta = _greedy(ad, native, ids[:, T:], T, 8)
     lb, tb = _greedy(ad, rebuilt, ids[:, T:], T, 8)
     assert ta == tb and _rel(lb, la) < 1e-4
-    # the slots round-trip through the rebuilt cache (recorded inputs = the given slots)
-    back = ad.to_slots(ad.from_slots(slots, positions=torch.arange(T), dtype=ad.dtype, frozen=False))
+    # the mapped slots round-trip through the rebuilt cache (recorded inputs = the given slots); it has no h
+    back = ad.to_slots(ad.from_slots({s: v for s, v in slots.items() if s != "h"}, positions=torch.arange(T),
+                                     dtype=ad.dtype, frozen=False))
+    assert back["h"] == [None] * ad.cache.n_layers
     for s, per in slots.items():
         for x, y in zip(per, back[s], strict=True):
-            assert (x is None) == (y is None) and (x is None or _rel(y, x) < 1e-5)
+            assert s == "h" or ((x is None) == (y is None) and (x is None or _rel(y, x) < 1e-5))
+
+
+def test_h_spans_every_deltanet_slot(ad) -> None:  # noqa: ANN001
+    """``h`` = the projections' input: every DeltaNet slot is exactly its own linear image of h (the routed feature)."""
+    slots = ad.to_slots(ad.prefill(_ids(T, 6).to(ad.input_device)).cache)
+    kd = ad.cache.slot("k_pre").width
+    for i in ad.delta_layers:
+        la = ad.model.model.layers[i].linear_attn
+        h = slots["h"][i]
+        assert h.shape == (1, T, 64)
+        qkv = h @ la.in_proj_qkv.weight.T
+        for s, want in (("q_pre", qkv[..., :kd]), ("k_pre", qkv[..., kd:2 * kd]), ("v_pre", qkv[..., 2 * kd:]),
+                        ("a", h @ la.in_proj_a.weight.T), ("b", h @ la.in_proj_b.weight.T)):
+            assert _rel(slots[s][i], want) < 1e-5, (s, i)
+    assert all(slots["h"][i] is None for i in ad.attn_layers)
 
 
 def test_stride(ad) -> None:  # noqa: ANN001
@@ -121,26 +140,10 @@ def test_frozen_prefix(ad) -> None:  # noqa: ANN001
         assert torch.equal(frozen.layers[i].recurrent_states[0], state)
 
 
-def _torch_reference(f):  # noqa: ANN001, ANN202
-    """transformers' torch reference of a kernel-dispatched function (through the hub ``Func`` module and the
-    package-fallback wrapper's ``__wrapped__``)."""
-    while True:
-        if isinstance(f, torch.nn.Module):
-            f = next(c.cell_contents for c in type(f).forward.__closure__ if callable(c.cell_contents))
-        elif hasattr(f, "__wrapped__"):
-            f = f.__wrapped__
-        else:
-            return f
-
-
-def test_frozen_prefix_gradients(ad, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+def test_frozen_prefix_gradients(ad) -> None:  # noqa: ANN001
     """The continuation's gradient reaches k / v at every prefix token, k_pre / v_pre (through S) at least at the
     recent ones, the gates a / b somewhere, and q_pre exactly at the last kernel - 1 = 3 tokens (the conv state: S
-    never reads q). Where
-    flash-linear-attention refuses its gated chunk backward (Hopper + Triton < 3.7.1), the gated delta rule runs
-    transformers' torch reference instead (fold and model alike)."""
-    from transformers.models.qwen3_5 import modeling_qwen3_5 as M
-
+    never reads q). Calls that need a gradient run whichever kernel ``kvt.models.gated_delta`` picks."""
     native = ad.prefill(_ids(T, 4).to(ad.input_device)).cache
 
     def run() -> dict[str, list[torch.Tensor | None]]:
@@ -150,13 +153,7 @@ def test_frozen_prefix_gradients(ad, monkeypatch: pytest.MonkeyPatch) -> None:  
         lf.float().pow(2).sum().backward()
         return slots
 
-    try:
-        slots = run()
-    except RuntimeError as e:
-        if not ("Triton" in str(e) and "Hopper" in str(e)):
-            raise
-        monkeypatch.setattr(M, "torch_chunk_gated_delta_rule", _torch_reference(M.torch_chunk_gated_delta_rule))
-        slots = run()
+    slots = run()
     for s in ("k", "v", "k_pre", "v_pre", "a", "b"):
         for t in slots[s]:
             if t is not None:   # S forgets old tokens (random gates decay fast): early gradients may underflow
@@ -211,11 +208,9 @@ def test_clone_cache_repeats_rows(ad) -> None:  # noqa: ANN001
     assert torch.equal(s2["v_pre"][0][1], s1["v_pre"][0][0]) and torch.equal(s2["k"][3][1], s1["k"][3][0])
 
 
-def test_o_proj_inputs_and_decode_state(ad, tmp_path: Path) -> None:  # noqa: ANN001
+def test_o_proj_inputs(ad, tmp_path: Path) -> None:  # noqa: ANN001
     cache = ad.prefill(_ids(T, 8).to(ad.input_device)).cache
     (o,) = ad.o_proj_inputs(_ids(2, 9).to(ad.input_device), cache, [3])
     assert o.shape == (1, 4 * 32)
     with pytest.raises(ValueError, match="DeltaNet"):
         ad.o_proj_inputs(_ids(1, 9), cache, [0])
-    with pytest.raises(NotImplementedError):
-        ad.new_decode_state(2, 64)

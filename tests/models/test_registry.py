@@ -22,7 +22,7 @@ OLD_NAME = {"qwen3-0.6b": "0.6B", "qwen3-1.7b": "1.7B", "qwen3-4b": "4B", "qwen3
 QWEN35 = {"qwen3.5-0.8b": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17", 24),
           "qwen3.5-4b": ("Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a", 32)}
 SLOTS = {"gqa": {"k", "v"}, "mla_dsa": {"rope_k", "latent"},
-         "qwen3_5": {"k", "v", "q_pre", "k_pre", "v_pre", "a", "b"}}
+         "qwen3_5": {"k", "v", "q_pre", "k_pre", "v_pre", "a", "b", "h"}}
 
 
 @pytest.fixture(scope="module")

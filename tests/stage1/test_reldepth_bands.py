@@ -63,25 +63,28 @@ def test_existing_pairs_keep_their_bands(source: str, receiver: str) -> None:
         assert band_record(new, route, groups, tgt) == {str(t): list(old[t]) for t in range(tgt.n_layers)}
 
 
-def _qwen35(layers: int, kv: int, hv: int) -> CacheSpec:
+def _qwen35(layers: int, kv: int, hv: int, hidden: int) -> CacheSpec:
     attn = tuple(i for i in range(layers) if i % 4 == 3)
     delta = tuple(i for i in range(layers) if i % 4 != 3)
     return CacheSpec(layers, (Slot("k", kv * 256, kv, None, attn), Slot("v", kv * 256, kv, None, attn),
                               Slot("q_pre", 2048, 16, None, delta), Slot("k_pre", 2048, 16, None, delta),
                               Slot("v_pre", hv * 128, hv, None, delta), Slot("a", hv, hv, None, delta),
-                              Slot("b", hv, hv, None, delta)))
+                              Slot("b", hv, hv, None, delta),
+                              Slot("h", hidden, 1, None, delta, trainable=False, mapped=False)))
 
 
 def test_qwen35_type_matched_bands() -> None:
-    src, tgt = _qwen35(24, 2, 16), _qwen35(32, 4, 32)
+    src, tgt = _qwen35(24, 2, 16, 1024), _qwen35(32, 4, 32, 2560)
     route = routing("qwen3_5", "qwen3_5", src, tgt)
     groups = feature_groups(route, src)
     assert per_block(src.slot("k").layers, 24) == 1 and per_block(src.slot("a").layers, 24) == 3
     assert per_block(tgt.slot("a").layers, 32) == 3 and per_block(tuple(range(36)), 36) == 1
+    assert route == {"k": ("k",), "v": ("v",), **{s: ("h",) for s in ("q_pre", "k_pre", "v_pre", "a", "b")}}
     for nu in range(1, 7):
         bands = reldepth_bands(src, tgt, route, groups, nu)
-        for slot in tgt.slots:
-            grp = next(g for g in groups if slot.name in g.slots)
+        assert set(bands) == {s.name for s in tgt.mapped_slots}
+        for slot in tgt.mapped_slots:
+            grp = next(g for g in groups if route[slot.name][0] in g.slots)
             assert grp.layers == src.slot(slot.name).layers
             per = 1 if slot.name in ("k", "v") else 3
             for p, t in enumerate(slot.layers):
@@ -98,13 +101,15 @@ def test_qwen35_type_matched_bands() -> None:
 
 
 def test_hybrid_band_refusals() -> None:
-    src = _qwen35(24, 2, 16)
-    every = CacheSpec(24, tuple(Slot(s.name, s.width, s.heads, None, tuple(range(24))) for s in src.slots))
+    src = _qwen35(24, 2, 16, 1024)
+    every = CacheSpec(24, tuple(Slot(s.name, s.width, s.heads, None, tuple(range(24)), mapped=s.mapped)
+                                for s in src.slots))
     route = routing("qwen3_5", "qwen3_5", src, every)
     with pytest.raises(ValueError, match="no band rule"):
         reldepth_bands(src, every, route, feature_groups(route, src), 1)
     odd = CacheSpec(24, tuple(Slot(s.name, s.width, s.heads, None,
-                                   s.layers if s.name in ("k", "v") else tuple(i for i in range(24) if i % 2))
+                                   s.layers if s.name in ("k", "v") else tuple(i for i in range(24) if i % 2),
+                                   mapped=s.mapped)
                               for s in src.slots))
     route = routing("qwen3_5", "qwen3_5", src, odd)
     with pytest.raises(ValueError, match="per target block"):

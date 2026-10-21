@@ -151,6 +151,11 @@ class CacheSpec:
     def slot_names(self) -> tuple[str, ...]:
         return tuple(s.name for s in self.slots)
 
+    @property
+    def mapped_slots(self) -> tuple[Slot, ...]:
+        """The slots maps write (``Slot.mapped``): a map's targets; feature-only slots are left out."""
+        return tuple(s for s in self.slots if s.mapped)
+
 
 @dataclass(frozen=True)
 class Placement:

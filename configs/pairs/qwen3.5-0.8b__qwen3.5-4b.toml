@@ -15,6 +15,9 @@ natives = { "qwen3.5-0.8b" = "hf", "qwen3.5-4b" = "hf" }
 [maps.sup1k]
 preset = "kvlingo"
 evals = "selection"
+# TEMPORARY (lead, 2026-10-21): the first real signal = the h-feature STAGE-1 map at nu = 2 blocks, no stage 2. Remove
+# this override for the trained recipe (kvlingo: nu 8 + rank-16 KL adapter).
+override = { "stage1.nu" = 2, "stage2" = "none" }
 
 [evals]
 suite = "core13"

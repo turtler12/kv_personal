@@ -21,7 +21,8 @@ from kvt.models.qwen3_5 import Qwen35Adapter
 from tests.fixtures.tiny_models import _write_tokenizer
 
 SPECIALS = ("<|endoftext|>", "<|im_start|>", "<|im_end|>", "<think>", "</think>")
-ROPE = {"k": "half", "v": "none", "q_pre": "none", "k_pre": "none", "v_pre": "none", "a": "none", "b": "none"}
+ROPE = {"k": "half", "v": "none", "q_pre": "none", "k_pre": "none", "v_pre": "none", "a": "none", "b": "none",
+        "h": "none"}
 
 
 def device() -> str:

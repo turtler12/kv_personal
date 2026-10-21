@@ -23,8 +23,12 @@ B: 32 layers = 8 blocks (24 L + 8 F: F at 3,7,..,31). Same 1:3 ratio, different 
   `k_pre` (Hk*dk = 2048), `v_pre` (Hv*dv: A 2048, B 4096), `a` (Hv: A 16, B 32), `b` (Hv). `q_pre` (2048) is needed only
   for the last 3 tokens (conv state): map it with its own slot but only the last 3 positions are consumed (first cut:
   capture/map it for all tokens, measure cost later).
-* Routes (same kind): k<-k, v<-v, k_pre<-k_pre, v_pre<-v_pre, a<-a, b<-b, q_pre<-q_pre. Feature groups must share a
-  layer set: attention slots on the attention layers, DeltaNet slots on the DeltaNet layers.
+* Routes (same kind): k<-k, v<-v; DeltaNet targets q_pre / k_pre / v_pre / a / b <- `h` (2026-10-21, SLOT_SCHEME
+  `qwen3_5-fp32strip-preconv-hfeat-v2`): `h` = a FEATURE slot (`mapped=False`, never a target) on every DeltaNet layer =
+  the normalized layer input as in_proj_qkv sees it (A 1024, B 2560). v1 routed kvab <- kvab: A's 2048-wide
+  pre-projections are rank <= 1024 images of h, so the band Gram was singular (Cholesky failed on all 72 pre-projection
+  solves, held-out NRMSE 3-155). Feature groups must share a layer set: k and v on the attention layers, h on the DeltaNet
+  layers.
 
 ## Adapter `qwen3_5` (kvt/models/qwen3_5.py; registry kind "qwen3_5")
 * load: text-only `Qwen3_5ForCausalLM` from the VLM checkpoint (drops model.visual.* / mtp.*), bf16, fla kernels.

@@ -157,6 +157,8 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
     bases: list[Path] = []
 
     def prefix(ids: tuple[int, ...]):  # noqa: ANN202
+        if arm.kind == "mapped" and not ids:   # the receiver never prefills a mapped arm's context (user rule)
+            raise ValueError(f"{arm.label}: a mapped arm needs a context prefix (the receiver would prefill it)")
         if not ids or arm.backend.kind != "hf":
             return None             # nothing to prefill / a remote backend receives the whole turn
         key = arm.label + "|" + hashlib.sha256(json.dumps(list(ids)).encode()).hexdigest()[:16]
