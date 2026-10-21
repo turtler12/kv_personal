@@ -1,6 +1,6 @@
 # Qwen3.5-9B → Qwen3.8-27B learned-mapper benchmark checkpoint
 
-Checkpoint: 2026-10-21 12:37 PDT
+Checkpoint: 2026-10-21 12:42 PDT
 
 ## What is being compared
 
@@ -15,7 +15,7 @@ All mapped arms use the repository's public `kvt evaluate-benchmark` interface w
 | Benchmark | n | Qwen3.5 native | Qwen3.8 native | KL control mapped | State 0.03 mapped | Transition 0.10 mapped |
 |---|---:|---:|---:|---:|---:|---:|
 | HellaSwag | 500 | 85.0% | 89.2% | 68.0% | 66.8% | **70.6%** |
-| PIQA | 500 | 88.2% | 88.8% | pending | **76.8%** | 69.2% |
+| PIQA | 500 | 88.2% | 88.8% | 69.8% | **76.8%** | 69.2% |
 | ARC-Challenge | 500 | 95.2% | 98.4% | 92.2% | **93.0%** | 92.2% |
 | QuALITY M0 | 500 | 81.2% | 88.4% | **68.0%** | 66.4% | 66.0% |
 | ContractNLI M0 | 500 | 67.4% | 67.6% | **58.0%** | 56.0% | **58.0%** |
@@ -23,7 +23,7 @@ All mapped arms use the repository's public `kvt evaluate-benchmark` interface w
 | LongHealth M0 | 200 | 85.5% | 85.5% | 81.0% | 80.0% | **81.5%** |
 | LongBench2 M0 | 97 | 50.5% | 55.7% | **43.3%** | 39.2% | **43.3%** |
 
-Across the seven fully matched benchmarks, mapped accuracy averages **70.9% control**, **69.6% State 0.03**, and **71.0% Transition 0.10**. Transition-aware training leads the control by only 0.2 points overall, which is too small to call a robust win. Its clearest gain is HellaSwag (+2.6 points over control), while the state-only objective trails on most rows. PIQA is excluded from this matched average until its control rerun completes.
+Across all eight matched benchmarks, mapped accuracy averages **70.75% control**, **70.49% State 0.03**, and **70.81% Transition 0.10**. Transition-aware training leads the control by only **0.06 accuracy points**, which is effectively a tie and far below benchmark uncertainty. Its clearest gain is HellaSwag (+2.6 points over control), while the state-only objective is strongest on PIQA but trails on most other rows.
 
 ## Native-suffix repair result
 
@@ -41,21 +41,21 @@ Replaying the final 1,024 prompt tokens natively is a much larger and more consi
 
 The 1,024-token repair reaches receiver-native accuracy on BAMBOO, and reaches or slightly exceeds it on LongHealth for the control and state variants. This indicates that local handoff-state mismatch is currently a larger problem than the choice among these three training objectives.
 
-## Remaining work
+## Follow-up
 
-The matched LongBench2 and 1,024-token repair hypotheses are complete. One H100 is finishing the missing PIQA control cell. After that, the useful follow-up is not another broad benchmark sweep, but a focused training ablation with multiple seeds and smaller transition-loss weights.
+The full eight-benchmark comparison and the matched native-repair experiments are complete. The useful next experiment is a focused training ablation with multiple seeds and smaller transition-loss weights, rather than another broad sweep of the current artifacts.
 
 The recycled launches exposed two integration assumptions: LongBench2 expected its canonical raw-data cache, and evaluator result caching defaulted to the unwritable `/workspace/lambda_OT` path. The failed attempts were preserved in remote logs. Jobs were repaired by using the populated model/data cache plus explicit writable `KVT_ROOT` and per-job `KVT_CACHE_ROOT`; the public evaluator then emitted all LongBench2 and native-repair results successfully.
 
 ## Current conclusion
 
-The learned artifacts are real and executable. Transition-aware training is the numerical M0 leader, but by only **0.2 accuracy points** over the simpler KL control across seven matched benchmarks. That is not enough evidence to promote its added complexity. The operational recommendation is therefore:
+The learned artifacts are real and executable. Transition-aware training and the simpler KL control are **effectively tied** across eight benchmarks: 70.81% versus 70.75% average mapped accuracy. That 0.06-point difference does not justify promoting the added transition objective. The operational recommendation is therefore:
 
 1. **Use the KL-control artifact as the current default mapper.**
 2. **Use a 1,024-token native suffix repair for long-context handoffs.** This yields gains of 2.4–9.8 points and is the dominant improvement observed.
 3. Continue transition-aware training only as a research ablation, ideally with multiple seeds and transition weights below 0.10.
 
-The strongest repaired results are BAMBOO at **88.1% mapped, equal to receiver-native**, and LongHealth control at **86.5% mapped versus 85.5% receiver-native**. The remaining open cell is the PIQA control rerun.
+The strongest repaired results are BAMBOO at **88.1% mapped, equal to receiver-native**, and LongHealth control at **86.5% mapped versus 85.5% receiver-native**. All planned candidate and repair cells are complete.
 
 ## Evidence
 

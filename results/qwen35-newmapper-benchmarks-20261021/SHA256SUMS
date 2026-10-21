@@ -4,6 +4,7 @@ e6617baf3a07322a61a348a6621671e1102e066c9902ff322aecc753576b4f11  results/qwen35
 27db376406dd1c7cf116978ea0353689065ba52f9e397e47abf72daf835b14ce  results/qwen35-newmapper-benchmarks-20261021/raw/deepseek/ctrl-bamboo-w1024-v4.log
 9f10bc9a698d988b4a72feebba95a71832c0fd18fe3dc9c7815960c856ec895f  results/qwen35-newmapper-benchmarks-20261021/raw/deepseek/ctrl-hellaswag.log
 20a3970751c75201b4556fbf49105262febe181caaf37f90a062d6e9f16bb63b  results/qwen35-newmapper-benchmarks-20261021/raw/deepseek/ctrl-longbench2-m0-v4.log
+918d16ea03be3faccb86eb55e96a4c398dfe536675090372a76e0e23a3eb5dfc  results/qwen35-newmapper-benchmarks-20261021/raw/deepseek/ctrl-piqa-final.log
 42d5286b8b44cb2bc08cf45d733d455429991d061db3ac0ab1a0c2dd9fe6590a  results/qwen35-newmapper-benchmarks-20261021/raw/deepseek/ctrl-quality-m0.log
 900917b2c0b2b77f36026d709224b1f38d5276728dbfbf16d1a8a65fde03daaf  results/qwen35-newmapper-benchmarks-20261021/raw/deepseek/ctrl-quality-w1024-v4.log
 819db9505ba83a1d625152e0e7a27400486454d98d8928cbef7f8406a97f6644  results/qwen35-newmapper-benchmarks-20261021/raw/deepseek/state003-arc.log
