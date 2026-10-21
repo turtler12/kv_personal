@@ -1,0 +1,62 @@
+# Qwen3 receiver ladder (1017 study, legacy_rc/1017_receiver_sup1k.json = rc-8660e1807241): the generic KVLingo map
+# "sup1k" from Qwen3-1.7B into 4B / 8B / 14B / 32B, each on its pair's whole eval selection (the 20-eval "ladder"
+# suite, every item), the ladder plot and one pair plot per receiver (the old 1013_p1_accuracy_<M> plots).
+# Every Qwen pair (32B + 1.7B + its 1.07B-parameter map included) fits on ONE H200, so every step is 1 GPU: 8 GPUs run
+# the 4 answer sets / fits side by side, then shard the evals. Natives are shared nodes; migrated natives are cache hits.
+# Paid: only the QMSum key-fact judge (OpenRouter gemini-2.5-flash) scores the qmsum rows.
+gpus = 8
+retries = 3
+retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
+allow_paid = true                    # QMSum judge only (no OpenRouter generation in this pipeline)
+screen_n = "none"                    # globals runner.screen_n (100)
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-4b"
+maps = ["sup1k"]
+controls = []
+evals = []                           # the pair's whole selection
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-8b"
+maps = ["sup1k"]
+controls = []
+evals = []
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-14b"
+maps = ["sup1k"]
+controls = []
+evals = []
+
+[[jobs]]
+pair = "qwen3-1.7b__qwen3-32b"
+maps = ["sup1k"]
+controls = []
+evals = []
+
+[[plots]]
+name = "qwen-ladder"
+kind = "ladder"
+source = "qwen3-1.7b"
+receivers = ["qwen3-4b", "qwen3-8b", "qwen3-14b", "qwen3-32b"]
+map = "sup1k"
+
+[[plots]]
+name = "qwen1.7b-4b"
+kind = "pair"
+pair = "qwen3-1.7b__qwen3-4b"
+
+[[plots]]
+name = "qwen1.7b-8b"
+kind = "pair"
+pair = "qwen3-1.7b__qwen3-8b"
+
+[[plots]]
+name = "qwen1.7b-14b"
+kind = "pair"
+pair = "qwen3-1.7b__qwen3-14b"
+
+[[plots]]
+name = "qwen1.7b-32b"
+kind = "pair"
+pair = "qwen3-1.7b__qwen3-32b"
