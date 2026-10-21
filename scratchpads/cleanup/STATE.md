@@ -8,6 +8,18 @@ The goal (user, asleep): keep refactoring/cleaning all night, then do ≥10 meas
 2. Check background agents (the baseline perf agent writes `docs/perf_baseline_old.md`; if it is missing, relaunch the baseline task).
 3. Commit finished work often: `git add -A kvt configs tests scripts scratchpads docs; git commit` on lily, local only. Push only cleanup-wip, never main.
 
+## GOAL (user, 2026-10-21 06:45 UTC; stop only at 07:00 Pacific = 14:00 UTC)
+A complete, UNIFIED, SPED-UP FAST code with SEVERAL rounds of iteration, so that in the morning the user can launch the
+Qwen ladder, Mistral and GLM mapper training (+ evals) with everything ready except the pod. Use the one H200 for all
+tests; tell the user in the morning if a bigger pod is needed for big-model tests. Focus: code speedup + unification.
+Night schedule (UTC): 06:50 round 2 (run wf_84a8fb7b-d04) || READY agent (pipelines ladder-qwen1.7b / mistral / glm /
+qwen8b-task + docs/RUN.md + tests/pipelines_ready; blockers -> ifc_READY.md); then round 3 with
+args.pre = fix the ifc_READY.md blockers; more rounds while time remains and scouts find >=1.3x; by ~13:00 the final
+clean/unify round, docs, suite green, push lily (ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git, works from this VM),
+then the morning report (per-round BEFORE/AFTER/SPEEDUP + RUN.md summary + pod needs).
+Rsync: kvt_ref + kvt_scratch complete (verified); the user's rsync of kvt_data_ref / kvt_untracked_20261019 may still be
+running (ssh alias `orcd` control master); not needed by the speedup rounds.
+
 ## Machine (2026-10-21): everything runs from this GCP VM `onetriangle` (home /home/xiaoqingsun004, 4 CPUs, 15 GB RAM, 197 GB disk)
 - Every `/home/xqsun` path in the repo and in ~/.claude was rewritten to `/home/xiaoqingsun004` (Claude-side backup:
   claude_files_backup.tgz in the 0b24e5e9 session scratchpad). Lead VM: 4 CPUs, 15 GB RAM, so no heavy python here (tests go to the pod).
@@ -24,7 +36,7 @@ The goal (user, asleep): keep refactoring/cleaning all night, then do ≥10 meas
 - Step 4 (since 17:10): SPEEDUP ROUND 2
   - script: `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/speedup_round.js`
   - args: `{"round": 2}`
-  - run: `wf_f7be6002-d58` (DEAD, machine outage; produced nothing; restart with a fresh run)
+  - run: `wf_f7be6002-d58` (DEAD, machine outage; produced nothing) -> restarted 06:50 UTC as `wf_84a8fb7b-d04`
 - User (16:15 / 16:50): 3 HIGH-QUALITY speedup rounds minimum (round 1 running, then 2 and 3, each with 4 profiling scouts incl. the end-to-end ITERATION loop); keep adding rounds while scouts still find >=1.3x wins on any stage; the user must be able to iterate train-map + eval FAST. Then ONE final clean round, docs, push lily.
 - Next steps:
   - phase 3: `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/phase3.js` (args: {c4: <critic4 text>})
