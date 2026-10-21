@@ -65,7 +65,8 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
-- 23:00 UTC LAYOUT agent DONE (uncommitted; commit after a GPU full suite on the 4x H200 once the ladder is done): memory-derived
+- 23:25 UTC LAYOUT work COMMITTED + PUSHED: lily f1c2e86b (suite on the 4x H200, 1 GPU: 1365 passed, 5 pod-specific CPU-bitwise
+  failures that also fail on 405c983c there). Earlier note: memory-derived
   layouts (kvt/models/placement.py pair_layout, ModelSpec.weight_gb, pipelines gpus = "auto", `kvt run --plan --gpus 2x288`),
   per-process fast-path checks with logged fallbacks (kvt/models/kernels.py), scratchpads/cleanup/b300_smoke.sh. B300: Triton
   fails on cc 10.3 with the cu128 ptxas -> slow fallbacks (no Triton paged decode / CUDA graphs / Inductor fusion). Workaround on
