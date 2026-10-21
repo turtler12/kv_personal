@@ -1,0 +1,26 @@
+{
+  "dataset_id": "codeparrot/github-code-clean",
+  "downloaded_sha256": "c05e4cad93aac3f978a2385f8c055a10d247b107afd8bf9cb8c762f8403bdc0f",
+  "eligible_files": 3991,
+  "filename": "data/train-00000-of-00880.parquet",
+  "max_chars": 100000,
+  "min_chars": 800,
+  "output": "/home/ubuntu/instruct-coder-run-20261020/code-curriculum-v1/python-repos.jsonl",
+  "output_sha256": "f23e7499dd956692a5b0ea4f867731f29967e992175269f34c9a4c1fefdf0574",
+  "permissive_licenses": [
+    "apache-2.0",
+    "bsd-2-clause",
+    "bsd-3-clause",
+    "cc0-1.0",
+    "isc",
+    "mit",
+    "unlicense"
+  ],
+  "repo_disjoint": true,
+  "revision": "c48d40f9e70f0196f8236901ee35807f7d6c44c0",
+  "scanned_rows": 126925,
+  "schema_version": "instruct-coder-code-curriculum/v1",
+  "selected_samples": 512,
+  "selection_salt": "qwen3-instruct-coder-code-curriculum-v1",
+  "unique_repositories": 3628
+}

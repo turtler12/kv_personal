@@ -1,0 +1,110 @@
+JCODE_PROGRESS {"message": "loading source and target for residual lookup evaluation", "kind": "checkpoint"}
+Loading checkpoint shards:   0%|          | 0/16 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▋         | 1/16 [00:00<00:12,  1.19it/s]Loading checkpoint shards:  12%|█▎        | 2/16 [00:01<00:11,  1.20it/s]Loading checkpoint shards:  19%|█▉        | 3/16 [00:02<00:10,  1.19it/s]Loading checkpoint shards:  25%|██▌       | 4/16 [00:03<00:10,  1.19it/s]Loading checkpoint shards:  31%|███▏      | 5/16 [00:04<00:09,  1.19it/s]Loading checkpoint shards:  38%|███▊      | 6/16 [00:05<00:08,  1.19it/s]Loading checkpoint shards:  44%|████▍     | 7/16 [00:05<00:07,  1.20it/s]Loading checkpoint shards:  50%|█████     | 8/16 [00:06<00:06,  1.20it/s]Loading checkpoint shards:  56%|█████▋    | 9/16 [00:07<00:05,  1.20it/s]Loading checkpoint shards:  62%|██████▎   | 10/16 [00:08<00:04,  1.21it/s]Loading checkpoint shards:  69%|██████▉   | 11/16 [00:09<00:04,  1.21it/s]Loading checkpoint shards:  75%|███████▌  | 12/16 [00:10<00:03,  1.21it/s]Loading checkpoint shards:  81%|████████▏ | 13/16 [00:10<00:02,  1.20it/s]Loading checkpoint shards:  88%|████████▊ | 14/16 [00:11<00:01,  1.20it/s]Loading checkpoint shards:  94%|█████████▍| 15/16 [00:12<00:00,  1.20it/s]Loading checkpoint shards: 100%|██████████| 16/16 [00:12<00:00,  1.55it/s]Loading checkpoint shards: 100%|██████████| 16/16 [00:12<00:00,  1.26it/s]
+Loading checkpoint shards:   0%|          | 0/16 [00:00<?, ?it/s]Loading checkpoint shards:   6%|▋         | 1/16 [00:00<00:12,  1.23it/s]Loading checkpoint shards:  12%|█▎        | 2/16 [00:01<00:11,  1.20it/s]Loading checkpoint shards:  19%|█▉        | 3/16 [00:02<00:10,  1.20it/s]Loading checkpoint shards:  25%|██▌       | 4/16 [00:03<00:10,  1.20it/s]Loading checkpoint shards:  31%|███▏      | 5/16 [00:04<00:09,  1.20it/s]Loading checkpoint shards:  38%|███▊      | 6/16 [00:05<00:08,  1.19it/s]Loading checkpoint shards:  44%|████▍     | 7/16 [00:05<00:07,  1.19it/s]Loading checkpoint shards:  50%|█████     | 8/16 [00:06<00:06,  1.19it/s]Loading checkpoint shards:  56%|█████▋    | 9/16 [00:07<00:05,  1.20it/s]Loading checkpoint shards:  62%|██████▎   | 10/16 [00:08<00:04,  1.20it/s]Loading checkpoint shards:  69%|██████▉   | 11/16 [00:09<00:04,  1.20it/s]Loading checkpoint shards:  75%|███████▌  | 12/16 [00:10<00:03,  1.20it/s]Loading checkpoint shards:  81%|████████▏ | 13/16 [00:10<00:02,  1.20it/s]Loading checkpoint shards:  88%|████████▊ | 14/16 [00:11<00:01,  1.20it/s]Loading checkpoint shards:  94%|█████████▍| 15/16 [00:12<00:00,  1.19it/s]Loading checkpoint shards: 100%|██████████| 16/16 [00:12<00:00,  1.55it/s]Loading checkpoint shards: 100%|██████████| 16/16 [00:12<00:00,  1.26it/s]
+JCODE_PROGRESS {"message": "evaluating lookup-000", "current": 0, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-001", "current": 1, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-002", "current": 2, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-003", "current": 3, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-004", "current": 4, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-005", "current": 5, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-006", "current": 6, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-007", "current": 7, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-008", "current": 8, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-009", "current": 9, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-010", "current": 10, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-011", "current": 11, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-012", "current": 12, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-013", "current": 13, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-014", "current": 14, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-015", "current": 15, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-016", "current": 16, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-017", "current": 17, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-018", "current": 18, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-019", "current": 19, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-020", "current": 20, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-021", "current": 21, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-022", "current": 22, "total": 24, "unit": "cases"}
+JCODE_PROGRESS {"message": "evaluating lookup-023", "current": 23, "total": 24, "unit": "cases"}
+{
+  "case_count": 24,
+  "checkpoint": "/home/ubuntu/instruct-coder-run-20261020/adapter-campaign-v1/long-gated-r8-seed20261022/checkpoint-step-00064.pt",
+  "checkpoint_metadata": {
+    "architecture": {
+      "head_dim": 128,
+      "heads": 4,
+      "input_dim": 128,
+      "key_rank": 8,
+      "kind": "gated",
+      "layers": 48,
+      "rank": 8,
+      "value_rank": 8
+    },
+    "base_mode": "direct",
+    "feature_mode": "base",
+    "format_version": "real-kv-residual-rollout-checkpoint-v5",
+    "mapper_digest": "73028c4989605297b02b0f651b45b514d826a90287f1d064dd8802bc61ea56ca",
+    "native_8b_anchor_weight": 0.0,
+    "objective": "native_8b_kl",
+    "residual_scale": 1.0,
+    "source_teacher_pin": "Qwen/Qwen3-30B-A3B-Instruct-2507@0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe",
+    "step": 64,
+    "target_decoder_pin": "Qwen/Qwen3-Coder-30B-A3B-Instruct@b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+    "training_config": {
+      "batch_size": 2,
+      "feature_mode": "base",
+      "key_rank": 8,
+      "kv_warmup_steps": 8,
+      "lr": 0.0003,
+      "lr_schedule": "cosine",
+      "min_lr": 3e-05,
+      "native_8b_anchor_weight": 0.0,
+      "objective": "native_8b_kl",
+      "rollout_steps": 32,
+      "seed": 20261022,
+      "source_layer_selection": "legacy_first_n",
+      "source_layers_per_target": null,
+      "train_samples": 128,
+      "val_samples": 32,
+      "value_rank": 8,
+      "warmup_steps": 8,
+      "weight_decay": 0.0
+    }
+  },
+  "checkpoint_sha256": "f5c16410e93ce525e14ad899cbec2b745aa735e9654ced893db00f8377017e15",
+  "native_accuracy": 0.9583333333333334,
+  "native_p50_ms": 1339.9608499603346,
+  "native_p95_ms": 1398.180796415545,
+  "repo_head": "9990a0a2f4d5bb23d4220a2743e83ffc502ac9f9",
+  "schema_version": "instruct-coder-residual-lookup/v1",
+  "source": {
+    "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "revision": "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe"
+  },
+  "status": "completed",
+  "target": {
+    "model_id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120"
+  },
+  "variants": {
+    "0.0": {
+      "accuracy": 0.125,
+      "full_p50_ms": 1323.4306641388685,
+      "full_p50_speedup": 1.0124904056324115,
+      "full_p95_ms": 1405.049856705591,
+      "native_agreement": 0.08333333333333333,
+      "sunk_source_p50_ms": 575.6272219587117,
+      "sunk_source_p50_speedup": 2.3278274529838803,
+      "sunk_source_p95_ms": 592.7228597807698
+    },
+    "1.0": {
+      "accuracy": 0.2916666666666667,
+      "full_p50_ms": 1323.2147310627624,
+      "full_p50_speedup": 1.0126556321543687,
+      "full_p95_ms": 1378.933150228113,
+      "native_agreement": 0.2916666666666667,
+      "sunk_source_p50_ms": 575.3743499517441,
+      "sunk_source_p50_speedup": 2.3288505128404062,
+      "sunk_source_p95_ms": 589.8400576785207
+    }
+  }
+}

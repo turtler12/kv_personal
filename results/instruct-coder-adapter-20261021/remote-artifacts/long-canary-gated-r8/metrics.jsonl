@@ -1,0 +1,2 @@
+{"base_mode":"direct","batch_size":2,"feature_mode":"base","kl32":1.427734375,"kv_mse":null,"lr":3e-05,"native_8b_anchor_kl":null,"native_8b_anchor_weight":0.0,"objective":"rollout_kl32","rollout_objective":"native_8b_kl","source_teacher_kl":null,"split":"train","step":1,"top1":0.703125}
+{"base_mode":"direct","feature_mode":"base","kl32":1.265625,"loss":1.265625,"native_8b_anchor_weight":0.0,"native_8b_kl":1.265625,"objective":"native_8b_kl","residual_scale":1.0,"split":"val","step":1,"top1":0.71875}

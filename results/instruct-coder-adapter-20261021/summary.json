@@ -1,0 +1,82 @@
+{
+  "schema_version": "qwen3-instruct-coder-adapter-result/v1",
+  "status": "completed",
+  "decision": "no_go_for_general_routing",
+  "source": {
+    "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "revision": "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe"
+  },
+  "target": {
+    "model_id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120"
+  },
+  "adapter": {
+    "base_mode": "direct",
+    "kind": "gated",
+    "rank": 8,
+    "trainable_parameters": 1179648,
+    "selected_step": 64,
+    "selected_scale": 1.0,
+    "checkpoint_remote_path": "/home/ubuntu/instruct-coder-run-20261020/adapter-campaign-v1/long-gated-r8-seed20261022/checkpoint-step-00064.pt",
+    "checkpoint_sha256": "f5c16410e93ce525e14ad899cbec2b745aa735e9654ced893db00f8377017e15"
+  },
+  "training": {
+    "code_train_samples": 128,
+    "selection_samples": 32,
+    "fresh_acceptance_samples": 32,
+    "steps": 64,
+    "rollout_tokens": 32,
+    "max_prefix_tokens": 512,
+    "batch_size": 2,
+    "seed": 20261022,
+    "dataset_manifest_sha256": "f23e7499dd956692a5b0ea4f867731f29967e992175269f34c9a4c1fefdf0574"
+  },
+  "pilot": {
+    "selected_arm": "direct-gated-r8",
+    "base_kl": 0.69256591796875,
+    "adapted_kl": 0.5388641357421875,
+    "kl_reduction_percent": 22.193090684762492,
+    "base_top1": 0.8125,
+    "adapted_top1": 0.8359375,
+    "sample_wins": 11,
+    "sample_count": 16
+  },
+  "selection_validation": {
+    "base_kl": 0.7384147644042969,
+    "adapted_kl": 0.348724365234375,
+    "kl_reduction_percent": 52.77391758062932,
+    "delta_kl": -0.3896903991699219,
+    "delta_kl_se": 0.053060128966348936,
+    "adapted_top1": 0.857421875,
+    "sample_wins": 31,
+    "sample_count": 32
+  },
+  "fresh_code_acceptance": {
+    "base_kl": 0.621917724609375,
+    "adapted_kl": 0.3072357177734375,
+    "kl_reduction_percent": 50.598655478679035,
+    "delta_kl": -0.3146820068359375,
+    "delta_kl_se": 0.046892868934722456,
+    "base_top1": 0.8095703125,
+    "adapted_top1": 0.8759765625,
+    "sample_wins": 30,
+    "sample_count": 32
+  },
+  "fresh_lookup_acceptance": {
+    "case_count": 24,
+    "native_accuracy": 0.9583333333333334,
+    "direct_accuracy": 0.125,
+    "adapted_accuracy": 0.2916666666666667,
+    "direct_native_agreement": 0.08333333333333333,
+    "adapted_native_agreement": 0.2916666666666667,
+    "sunk_source_p50_speedup": 2.3288505128404062,
+    "full_p50_speedup": 1.0126556321543687
+  },
+  "gates": {
+    "fresh_code_kl_reduction_ge_15_percent": true,
+    "fresh_code_top1_ge_0_8": true,
+    "task_accuracy_ge_0_9_of_native": false,
+    "sunk_speedup_ge_1_5": true
+  },
+  "conclusion": "The adapter learned strong cache alignment on untouched code continuations and materially improved lookup transfer, but task accuracy remained far below native Coder. Keep it as a research artifact and do not expose it as a general multi-agent routing path yet."
+}

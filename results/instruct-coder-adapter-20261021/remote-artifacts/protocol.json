@@ -1,0 +1,77 @@
+{
+  "schema_version": "qwen3-instruct-coder-adapter-campaign/v1",
+  "frozen_at": "2026-10-21T01:53:00Z",
+  "source": {
+    "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "revision": "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe"
+  },
+  "target": {
+    "model_id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120"
+  },
+  "data": {
+    "dataset_id": "codeparrot/github-code-clean",
+    "revision": "c48d40f9e70f0196f8236901ee35807f7d6c44c0",
+    "filename": "data/train-00000-of-00880.parquet",
+    "curriculum_sha256": "f23e7499dd956692a5b0ea4f867731f29967e992175269f34c9a4c1fefdf0574",
+    "language": "Python",
+    "repo_disjoint": true,
+    "pilot_train_indices": [0, 63],
+    "pilot_validation_indices": [64, 79],
+    "long_train_indices": [0, 127],
+    "selection_validation_indices": [128, 159],
+    "fresh_acceptance_indices": [256, 287]
+  },
+  "pilot": {
+    "seed": 20261021,
+    "arms": [
+      {"name": "direct-linear-r8", "base_mode": "direct", "kind": "linear", "rank": 8, "lr": 0.0003},
+      {"name": "direct-linear-r16", "base_mode": "direct", "kind": "linear", "rank": 16, "lr": 0.0003},
+      {"name": "direct-gated-r8", "base_mode": "direct", "kind": "gated", "rank": 8, "lr": 0.0003},
+      {"name": "ridge-linear-r8", "base_mode": "ridge", "kind": "linear", "rank": 8, "lr": 0.0003}
+    ],
+    "steps": 20,
+    "rollout_steps": 16,
+    "max_seq_len": 256,
+    "batch_size": 1,
+    "warmup_steps": 2,
+    "schedule": "cosine",
+    "min_lr": 0.00003,
+    "eval_every": 10,
+    "save_every": 10,
+    "scale_sweep": [0.5, 1.0],
+    "selection": "lowest validation native_8b_kl, then highest top1 agreement, then fewer parameters"
+  },
+  "long_run": {
+    "fresh_initialization": true,
+    "seed": 20261022,
+    "steps": 64,
+    "rollout_steps": 32,
+    "max_seq_len": 512,
+    "batch_size": 2,
+    "warmup_steps": 8,
+    "kv_warmup_steps": 8,
+    "schedule": "cosine",
+    "min_lr": 0.00003,
+    "eval_every": 8,
+    "save_every": 8,
+    "checkpoint_selection": "lowest selection-validation native_8b_kl only",
+    "scale_sweep": [0.25, 0.5, 0.75, 1.0]
+  },
+  "fresh_acceptance": {
+    "samples": 32,
+    "gates": {
+      "native_8b_kl_reduction_vs_direct_percent_min": 15.0,
+      "teacher_forced_top1_min": 0.8,
+      "task_accuracy_fraction_of_native_min": 0.9,
+      "sunk_cost_speedup_min": 1.5
+    },
+    "controls": [
+      "native target KV",
+      "direct source KV",
+      "selected adapter",
+      "corrupted or mismatched KV"
+    ],
+    "report_full_and_sunk_cost_latency_separately": true
+  }
+}
