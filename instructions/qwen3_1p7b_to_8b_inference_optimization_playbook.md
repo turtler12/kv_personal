@@ -110,14 +110,17 @@ These public numbers include network and proxy effects. They support investigati
 
 OPT-00 completed on one H200 on 2026-10-21. The request-correlated harness passed its interface, correlation, shape-soak, disconnect-cleanup, and less-than-1%-p50-overhead gates. It does not claim an inference speedup.
 
-The measured bottleneck order is now evidence-based:
+OPT-01 also completed on 2026-10-21 and was **REJECTED_BELOW_THRESHOLD**. Request-local decode input and position buffers preserved exact behavior and improved paired client decode-wall p50 by 1.07%, with a bootstrap 95% interval of 0.78% to 1.34%. That is repeatable but below the preregistered 5% promotion threshold, so the standalone production change was reverted. Two consecutive 1,000-request soaks passed, and steady-state HBM was flat in the second block.
 
-1. For 128-token completions, target decode forward dominates, so OPT-01 is next.
-2. For long-context TTFT, source prefill is largest and mapping is second, so OPT-09 and then OPT-05/OPT-06 are the leading TTFT cards.
-3. For short prompts, target boundary and source prefill dominate while mapping is only about 6.6 ms. The mapped path is slower than native 8B at 10 to 35 tokens and becomes beneficial by the measured 3,114-token point.
-4. The service remains globally GPU-serialized, so OPT-11 is the throughput path rather than a single-request latency card.
+The measured bottleneck order and next actions are now evidence-based:
 
-Read `results/serving-qwen3-1p7b-to-8b-h200-20261019/optimizations/OPT-00/RESULT.md`, `comparison.json`, and `quality-vs-ttft.svg` before starting the next card.
+1. Target decode forward still dominates 128-token completions. OPT-02 is next as decision work, but CUDA Graph implementation is blocked until cache-address stability is proven or a bounded static-cache design is preregistered.
+2. OPT-01 buffer reuse may be subsumed into OPT-02 because stable token and position addresses are a graph prerequisite, but it must not ship alone.
+3. For long-context TTFT, source prefill is largest and mapping is second, so OPT-09 and then OPT-05/OPT-06 are the leading TTFT cards.
+4. For short prompts, target boundary and source prefill dominate while mapping is only about 6.6 ms. The mapped path is slower than native 8B at 10 to 35 tokens and becomes beneficial by the measured 3,114-token point.
+5. The service remains globally GPU-serialized, so OPT-11 is the throughput path rather than a single-request latency card.
+
+Read the `OPT-00/RESULT.md` and `OPT-01/RESULT.md` evidence before starting the next card.
 
 ---
 
@@ -315,8 +318,8 @@ Instrumentation overhead must be disabled by default or shown to be negligible.
 | Order | Card | Track | Status | Primary target |
 |---:|---|---|---|---|
 | 0 | OPT-00 phase benchmark and profiler harness | EXACT | COMPLETE | trustworthy evidence |
-| 1 | OPT-01 allocation-free decode step | EXACT | READY | decode latency |
-| 2 | OPT-02 CUDA Graph decode buckets | EXACT | BLOCKED on OPT-01 | launch overhead and TPOT |
+| 1 | OPT-01 allocation-free decode step | EXACT | REJECTED_BELOW_THRESHOLD, 1.07% | decode latency |
+| 2 | OPT-02 CUDA Graph decode buckets | EXACT | READY for feasibility, implementation blocked on stable cache addresses | launch overhead and TPOT |
 | 3 | OPT-03 incremental text streaming | EXACT | READY | CPU and SSE overhead |
 | 4 | OPT-04 FlashInfer or XQA decode backend | EXACT | READY, install and profile first | decode attention |
 | 5 | OPT-05 fused source-feature and inverse-RoPE kernel | EXACT | READY | mapper TTFT |
@@ -324,7 +327,7 @@ Instrumentation overhead must be disabled by default or shown to be negligible.
 | 7 | OPT-07 direct target-cache write and target RoPE fusion | EXACT | BLOCKED on OPT-06 | copies and HBM traffic |
 | 8 | OPT-08 prefill-map overlap | EXACT | BLOCKED on OPT-07 | long-context TTFT |
 | 9 | OPT-09 FlashAttention-3 source prefill | EXACT | READY, verify backend first | long-context prefill |
-| 10 | OPT-10 fused target transformer decode primitives | EXACT | BLOCKED on OPT-01 profiling | TPOT |
+| 10 | OPT-10 fused target transformer decode primitives | EXACT | BLOCKED on OPT-02 profiling | TPOT |
 | 11 | OPT-11 paged KV and continuous batching | EXACT | READY as separate throughput track | production throughput |
 | 12 | OPT-12 mapped-prefix cache reuse | EXACT | BLOCKED on OPT-11 | repeated-prefix TTFT |
 | 13 | OPT-13 1.7B draft and 8B speculative verification | EXACT semantics | BLOCKED on OPT-04 | decode throughput |
@@ -372,6 +375,8 @@ The ordering is a default, not permission to skip profiling. OPT-11 may move ear
 ---
 
 ## OPT-01: allocation-free decode step
+
+**Outcome:** `REJECTED_BELOW_THRESHOLD` on 2026-10-21. Exact behavior and API gates passed, but paired real-service client decode-wall p50 improved only 1.07% against a 5% threshold. See `optimizations/OPT-01/RESULT.md`. Reintroduce this buffer reuse only as an internal prerequisite of a later validated card.
 
 **Hypothesis:** repeated creation of token and position tensors plus Python object churn contributes measurable per-token overhead.
 

@@ -1,0 +1,101 @@
+{
+  "max1": {
+    "baseline": {
+      "fingerprint": "kvt-b77057a5a59c",
+      "finish_reason": "length",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+      "status": 200,
+      "text": "OK",
+      "usage": {
+        "completion_tokens": 1,
+        "prompt_tokens": 16,
+        "total_tokens": 17
+      }
+    },
+    "candidate": {
+      "fingerprint": "kvt-b77057a5a59c",
+      "finish_reason": "length",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+      "status": 200,
+      "text": "OK",
+      "usage": {
+        "completion_tokens": 1,
+        "prompt_tokens": 16,
+        "total_tokens": 17
+      }
+    },
+    "exact_equal": true,
+    "statuses": [
+      200,
+      200
+    ]
+  },
+  "max128": {
+    "baseline": {
+      "fingerprint": "kvt-b77057a5a59c",
+      "finish_reason": "length",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "sha256": "fd56a8affc7086ed3be03a9f469e7d69f12400bf68f8773777b13a2eb90514e0",
+      "status": 200,
+      "text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 32,
+        "total_tokens": 160
+      }
+    },
+    "candidate": {
+      "fingerprint": "kvt-b77057a5a59c",
+      "finish_reason": "length",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "sha256": "fd56a8affc7086ed3be03a9f469e7d69f12400bf68f8773777b13a2eb90514e0",
+      "status": 200,
+      "text": "latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency latency",
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 32,
+        "total_tokens": 160
+      }
+    },
+    "exact_equal": true,
+    "statuses": [
+      200,
+      200
+    ]
+  },
+  "max8": {
+    "baseline": {
+      "fingerprint": "kvt-b77057a5a59c",
+      "finish_reason": "length",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "sha256": "c29c2998dfcef2659a66a7c96c9ee5b328114b8d7ca09aac42686a89e5256151",
+      "status": 200,
+      "text": "The first four prime numbers are:\n\n**",
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 23,
+        "total_tokens": 31
+      }
+    },
+    "candidate": {
+      "fingerprint": "kvt-b77057a5a59c",
+      "finish_reason": "length",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "sha256": "c29c2998dfcef2659a66a7c96c9ee5b328114b8d7ca09aac42686a89e5256151",
+      "status": 200,
+      "text": "The first four prime numbers are:\n\n**",
+      "usage": {
+        "completion_tokens": 8,
+        "prompt_tokens": 23,
+        "total_tokens": 31
+      }
+    },
+    "exact_equal": true,
+    "statuses": [
+      200,
+      200
+    ]
+  }
+}

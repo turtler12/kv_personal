@@ -1,0 +1,238 @@
+{
+  "correctness": {
+    "cancelled_request_delta": 1,
+    "final_restored_concurrency_statuses": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "final_restored_decode64_status": 200,
+    "final_restored_public_api_statuses": {
+      "bad_auth": 401,
+      "health": 200,
+      "malformed_json": 400,
+      "missing_messages": 400,
+      "no_auth": 401,
+      "over_limit": 400,
+      "valid_nonstream": 200,
+      "valid_stream": 200,
+      "wrong_method": 404,
+      "wrong_model": 400
+    },
+    "nonstream_cases_exact": {
+      "max1": true,
+      "max128": true,
+      "max8": true
+    },
+    "paired_reasoning_hash_equal": true,
+    "paired_sse_chunk_counts_equal": true,
+    "paired_sse_hash_equal": true,
+    "paired_usage_equal": true,
+    "post_cancel_busy": false,
+    "post_cancel_followup_status": 200,
+    "public_api_statuses": {
+      "bad_auth": 401,
+      "health": 200,
+      "malformed_json": 400,
+      "missing_messages": 400,
+      "no_auth": 401,
+      "over_limit": 400,
+      "valid_nonstream": 200,
+      "valid_stream": 200,
+      "wrong_method": 404,
+      "wrong_model": 400
+    },
+    "public_concurrency_statuses": [
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  "decision": "Correctness and TTFT gates passed, but the paired real-service decode improvement was below the preregistered 5% promotion threshold. Revert the production code change and retain this evidence.",
+  "diagnostics": {
+    "abba_interpretation": "The separate-process arms were bimodal because GPU performance state drifted. The decision uses the colocated dual-service alternating protocol, whose sampled SM clock stayed at 1980 MHz.",
+    "abba_rotations": [
+      "raw/abba/baseline-a1.json",
+      "raw/abba/candidate-b1.json",
+      "raw/abba/baseline-a2.json",
+      "raw/abba/candidate-b2.json"
+    ],
+    "isolated_tensor_churn": {
+      "benchmark": "isolated_decode_input_tensor_churn",
+      "device": "cuda:0",
+      "estimated_127_step_savings_ms": 2.8572449736427523,
+      "hardware": "NVIDIA H200",
+      "interpretation": "Buffer reuse is materially cheaper for this isolated operation, but the estimated absolute request saving is only about 2.9 ms. Real-service acceptance is still required and a sub-5% result should reject the card.",
+      "isolated_speedup": 3.617171166536283,
+      "iterations_per_repetition": 10000,
+      "new_tensor_median_ms_per_step": 0.031099728000117465,
+      "new_tensor_ms_per_step": [
+        0.031394253799226134,
+        0.031213723099790515,
+        0.031099728000117465,
+        0.031044489800115115,
+        0.031075059500290082,
+        0.03131878009880893,
+        0.03105892280000262
+      ],
+      "repetitions": 7,
+      "reuse_fill_median_ms_per_step": 0.008597803799784743,
+      "reuse_fill_ms_per_step": [
+        0.008707407000474631,
+        0.00859748749935534,
+        0.008609937800792977,
+        0.008597803799784743,
+        0.008554529200773686,
+        0.008661096199648454,
+        0.008563169100671075
+      ]
+    }
+  },
+  "primary_metric": {
+    "baseline_ms": 3106.629517991678,
+    "bootstrap_95pct_improvement_interval": [
+      0.7785775194336846,
+      1.3421989748839318
+    ],
+    "candidate_ms": 3073.293421010021,
+    "gate_passed": false,
+    "improvement_pct": 1.0730631634250132,
+    "name": "client decode wall p50",
+    "paired_mean_saving_ms": 37.239743869092,
+    "paired_median_saving_ms": 38.19602799194399,
+    "required_improvement_pct": 5.0
+  },
+  "protocol": "dual-service-alternating-v1",
+  "schema_version": 1,
+  "soak": {
+    "allocator_interpretation": "The first 1,000-request block increased process HBM by 20 MiB during allocator warmup. A second 1,000-request block remained exactly flat at 23,184 MiB, with 1,000/1,000 successes and no failures.",
+    "busy_after": false,
+    "cancelled_request_delta": 0,
+    "completed_request_delta": 1020,
+    "error_count": 0,
+    "exact_match_groups": [
+      {
+        "count": 1000,
+        "response_reasoning_hash_pair": "d81d84c0f2214b97f8e2ba8e3fbc3f5a02f49bf9909038c8e677c60c4be095c5:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "failed_request_delta": 0,
+    "hbm_after_mib": 23184,
+    "hbm_before_mib": 23164,
+    "hbm_delta_mib": 20,
+    "output_cap": 2,
+    "request_count": 1000,
+    "steady_state_confirmation": {
+      "error_count": 0,
+      "hbm_after_mib": 23184,
+      "hbm_before_mib": 23184,
+      "hbm_delta_mib": 0,
+      "health_after": {
+        "busy": false,
+        "cancelled_requests": 1,
+        "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+        "completed_requests": 2179,
+        "device": "cuda:0",
+        "dtype": "bfloat16",
+        "failed_requests": 0,
+        "gpu_serialized": true,
+        "limits": {
+          "max_context_tokens": 32768,
+          "max_new_tokens": 1024
+        },
+        "loaded_at": 1792622463.5514047,
+        "mapper": {
+          "digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+          "fused": true,
+          "path": "/opt/kvt-artifacts/G2n8sup1k.safetensors"
+        },
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "source": {
+          "model_id": "Qwen/Qwen3-1.7B",
+          "name": "1.7B",
+          "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+        },
+        "status": "ready",
+        "target": {
+          "model_id": "Qwen/Qwen3-8B",
+          "name": "8B",
+          "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+        },
+        "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931"
+      },
+      "request_count": 1000,
+      "success_count": 1000,
+      "wall_ms": {
+        "count": 1000,
+        "max": 153.3893599989824,
+        "mean": 96.09626049399958,
+        "min": 80.19595500081778,
+        "p50": 81.13733048958238,
+        "p90": 139.08762199571356,
+        "p95": 139.8864630027674,
+        "p99": 141.33342501008883
+      }
+    },
+    "success_count": 1000,
+    "wall_ms": {
+      "count": 1000,
+      "max": 159.61747500114143,
+      "mean": 95.85728266061051,
+      "min": 80.00918000470847,
+      "p50": 81.37503499165177,
+      "p90": 138.36002501193434,
+      "p95": 139.29336599539965,
+      "p99": 140.41370499762706
+    },
+    "warmup_success_count": 20
+  },
+  "status": "REJECTED_BELOW_THRESHOLD",
+  "ttft": {
+    "chat": {
+      "baseline_ms": {
+        "count": 30,
+        "max": 104.67964501003735,
+        "mean": 87.53689266741276,
+        "min": 64.3843180150725,
+        "p50": 101.50569200050086,
+        "p95": 103.86078801820986
+      },
+      "candidate_ms": {
+        "count": 30,
+        "max": 104.27971501485445,
+        "mean": 84.73365876707248,
+        "min": 66.81420598761179,
+        "p50": 84.02122648840304,
+        "p95": 104.21212299843319
+      },
+      "p95_regression_pct": 0.33827490328854903
+    },
+    "long_prefix": {
+      "baseline_ms": {
+        "count": 30,
+        "max": 364.579094981309,
+        "mean": 331.35580126642407,
+        "min": 301.58249600208364,
+        "p50": 342.9583234974416,
+        "p95": 349.1528409940656
+      },
+      "candidate_ms": {
+        "count": 30,
+        "max": 347.20138998818584,
+        "mean": 323.0005296344946,
+        "min": 300.794776994735,
+        "p50": 322.69126099708956,
+        "p95": 345.2216470031999
+      },
+      "p95_regression_pct": -1.1259235295560832
+    }
+  },
+  "wall_metric": {
+    "baseline_p50_ms": 3210.71776599274,
+    "candidate_p50_ms": 3176.0377820173744,
+    "improvement_pct": 1.0801318117303549,
+    "paired_median_saving_ms": 36.806408999837004
+  }
+}

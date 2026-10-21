@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-10-21T22:52:00Z",
+  "branch": "optimization/qwen3-1p7b-to-8b",
+  "baseline_service_commit": "c274ca3c006b9326515efc022189ab72f9a3a216",
+  "candidate_commit": "dcd00c21",
+  "local_unrelated_dirty_paths": [
+    "results/qwen72b-source-sweep-20261015/make_yarn_plot.py",
+    "results/qwen72b-source-sweep-20261015/yarn-long-context.png"
+  ],
+  "hardware": {
+    "gpu": "NVIDIA H200",
+    "gpu_uuid": "GPU-da807083-fc91-eeb8-aa64-e9ff935420b1",
+    "memory_total_mib": 143771,
+    "single_service_memory_mib": 23164,
+    "dual_service_memory_mib": 46383,
+    "driver": "595.91.07",
+    "cuda_runtime": "12.8"
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.8.0+cu128",
+    "transformers": "4.57.3",
+    "triton": "3.4.0",
+    "flash_attention": null,
+    "flashinfer": null,
+    "cutlass_python": null,
+    "nsight_systems": null,
+    "nsight_compute": null
+  },
+  "frozen_identity": {
+    "source_model": "Qwen/Qwen3-1.7B",
+    "source_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "target_model": "Qwen/Qwen3-8B",
+    "target_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "service_model_id": "kvt-qwen3-1.7b-to-8b",
+    "mapper_path": "/opt/kvt-artifacts/G2n8sup1k.safetensors",
+    "mapper_file_sha256": "9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6",
+    "mapper_semantic_digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+    "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931",
+    "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "dtype": "bfloat16",
+    "max_context_tokens": 32768,
+    "max_new_tokens": 1024
+  },
+  "candidate_runtime": {
+    "source_path": "/opt/kv_cache-opt01-dcd00c21",
+    "launcher": "/opt/start-kvt-service-opt01.sh",
+    "bind": "127.0.0.1:8000",
+    "public_auth_proxy": true,
+    "gpu_serialized": true,
+    "environment": {
+      "HF_HOME": "/dev/shm/hf-home",
+      "HF_HUB_CACHE": "/dev/shm/hf-hub",
+      "TOKENIZERS_PARALLELISM": "false",
+      "PYTORCH_ALLOC_CONF": "expandable_segments:True",
+      "KVT_MAP_FUSED": "1",
+      "KVT_PROFILE_PHASES": "0",
+      "KVT_PROFILE_NVTX": "0"
+    }
+  },
+  "final_production_runtime": {
+    "source_path": "/opt/kv_cache-opt00-d818fafbdaa5fddf6250eac0224a7131410dd64c",
+    "launcher": "/opt/start-kvt-service-opt00.sh",
+    "bind": "127.0.0.1:8000",
+    "public_auth_proxy": true,
+    "candidate_reverted": true,
+    "profile_phases": false,
+    "fused_mapper": true
+  },
+  "measurement_protocols": [
+    "dual-service-alternating-v1: baseline on 127.0.0.1:8001 and candidate on 127.0.0.1:8000, five warmup pairs, 30 measured alternating pairs, fixed decode 128",
+    "dual-service-alternating-ttft-v1: three warmup pairs and 30 measured alternating pairs for chat and long_prefix with one output token",
+    "separate-process ABBA rotations retained as diagnostics but excluded from the decision because the GPU performance state was bimodal",
+    "1,000-request single-service candidate soak with two output tokens"
+  ],
+  "limitations": [
+    "The pod did not include nsys or ncu, so no kernel occupancy or allocator event counters were available.",
+    "The Transformers DynamicCache still grows per layer. OPT-01 only removes service-loop token and position tensor churn.",
+    "The configured git remote did not complete non-interactively. Local commits and H200 evidence are intact."
+  ]
+}

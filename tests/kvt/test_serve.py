@@ -20,7 +20,6 @@ from kvt.serve import (
     PreparedChat,
     ServiceLimits,
     StreamDecoder,
-    _DecodeStepBuffers,
     validate_mapper_digest,
     validate_request,
 )
@@ -189,54 +188,6 @@ def test_stream_decoder_emits_only_new_stable_text() -> None:
     assert decoder.push(2) == "lo"
     assert decoder.push(3) == " world"
     assert decoder.decoded == "hello world"
-
-
-def test_decode_step_buffers_allocate_once_and_update_in_place() -> None:
-    class Tensor:
-        def __init__(self, shape: tuple[int, ...], *, dtype: Any, device: Any) -> None:
-            self.shape = shape
-            self.dtype = dtype
-            self.device = device
-            self.fills: list[int] = []
-            self.view_source: Tensor | None = None
-
-        def unsqueeze(self, dim: int) -> Tensor:
-            assert self.shape == (1,)
-            assert dim == 0
-            view = Tensor((1, 1), dtype=self.dtype, device=self.device)
-            view.view_source = self
-            return view
-
-        def fill_(self, value: int) -> Tensor:
-            self.fills.append(value)
-            return self
-
-    class Torch:
-        long = object()
-
-        def __init__(self) -> None:
-            self.allocations: list[Tensor] = []
-
-        def empty(self, shape: tuple[int, ...], *, dtype: Any, device: Any) -> Tensor:
-            tensor = Tensor(shape, dtype=dtype, device=device)
-            self.allocations.append(tensor)
-            return tensor
-
-    torch = Torch()
-    buffers = _DecodeStepBuffers.allocate(torch, "cuda:0")
-    identities = tuple(map(id, (buffers.input_ids, buffers.cache_position, buffers.position_ids)))
-
-    buffers.write(token=42, position=17)
-    buffers.write(token=7, position=18)
-
-    assert len(torch.allocations) == 2
-    assert buffers.input_ids.shape == (1, 1)
-    assert buffers.cache_position.shape == (1,)
-    assert buffers.position_ids.shape == (1, 1)
-    assert buffers.position_ids.view_source is buffers.cache_position
-    assert buffers.input_ids.fills == [42, 7]
-    assert buffers.cache_position.fills == [17, 18]
-    assert tuple(map(id, (buffers.input_ids, buffers.cache_position, buffers.position_ids))) == identities
 
 
 def test_mapper_digest_is_explicit_and_strict() -> None:

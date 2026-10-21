@@ -1,0 +1,96 @@
+{
+  "before": {
+    "status": "ready",
+    "model": "kvt-qwen3-1.7b-to-8b",
+    "source": {
+      "name": "1.7B",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "target": {
+      "name": "8B",
+      "model_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "mapper": {
+      "path": "/opt/kvt-artifacts/G2n8sup1k.safetensors",
+      "digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+      "fused": true
+    },
+    "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931",
+    "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "limits": {
+      "max_context_tokens": 32768,
+      "max_new_tokens": 1024
+    },
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "gpu_serialized": true,
+    "loaded_at": 1792622463.5514047,
+    "busy": false,
+    "completed_requests": 155,
+    "cancelled_requests": 0,
+    "failed_requests": 0
+  },
+  "received_prefix": "HTTP/1.1 200 OK\r\nServer: KVTQwen3OpenAI/1.0 Python/3.12.3\r\nDate: Wed, 21 Oct 2026 22:51:43 GMT\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\nX-Accel-Buffering: no\r\n\r\ndata: {\"id\":\"chatcmpl-3a48396fda7b41e49348c8fd7ff4a535\",\"object\":\"chat.completion.chunk\",\"created\":1792623103,\"model\":\"kvt-qwen3-1.7b-to-8b\",\"system_fingerprint\":\"kvt-b77057a5a59c\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"logprobs\":null,\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-3a48396fda7b41e49348c8fd7ff4a535\",\"object\":\"chat.completion.chunk\",\"created\":1792623103,\"model\":\"kvt-qwen3-1.7b-to-8b\",\"system_fingerprint\":\"kvt-b77057a5a59c\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Sure\"},\"logprobs\":null,\"finish_reason\":null}]}\n\n",
+  "after": {
+    "status": "ready",
+    "model": "kvt-qwen3-1.7b-to-8b",
+    "source": {
+      "name": "1.7B",
+      "model_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+    },
+    "target": {
+      "name": "8B",
+      "model_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "mapper": {
+      "path": "/opt/kvt-artifacts/G2n8sup1k.safetensors",
+      "digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+      "fused": true
+    },
+    "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931",
+    "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "limits": {
+      "max_context_tokens": 32768,
+      "max_new_tokens": 1024
+    },
+    "device": "cuda:0",
+    "dtype": "bfloat16",
+    "gpu_serialized": true,
+    "loaded_at": 1792622463.5514047,
+    "busy": false,
+    "completed_requests": 155,
+    "cancelled_requests": 1,
+    "failed_requests": 0
+  },
+  "followup": {
+    "status": 200,
+    "body": {
+      "id": "chatcmpl-b9738d30278746c397b0c8297d01db2c",
+      "object": "chat.completion",
+      "created": 1792623104,
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "system_fingerprint": "kvt-b77057a5a59c",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "OK",
+            "refusal": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 16,
+        "completion_tokens": 1,
+        "total_tokens": 17
+      }
+    }
+  }
+}
