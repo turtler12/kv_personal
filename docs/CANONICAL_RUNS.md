@@ -2,7 +2,8 @@
 
 Goal: three runs that are as PARALLEL as possible. One recipe (`configs/methods/kvlingo.toml` = "sup1k"), every field
 explicit, and per pair only the fields that must differ. This doc lists what differs today, the proposal, and the
-decisions to make. Commands and pods are in `docs/RUN.md`.
+decisions to make. Commands and pods are in `docs/RUN.md`; the data (stage-1 docs, stage-2 prompts) is defined in
+`docs/DATA.md`.
 
 ## 1. What differs between the three runs today
 
