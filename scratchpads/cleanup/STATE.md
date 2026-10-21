@@ -65,6 +65,13 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 19:45 UTC LADDER INCIDENT + 2 runner bugs to fix (next fix round / final clean): (a) batched one-process-per-arm evals
+  (round-2 I4): all 6 qwen3-4b map:sup1k screen evals + 3 scores were marked failed 'exited 0 but outputs incomplete
+  (done() is false)' x4 attempts, though their result files were complete (fresh plan: done() True). Signs of a race: a score
+  started before its eval process exited; one retry ran 2 processes for the same arm (GPUs 2 and 3). (b) runner start-up
+  restore overwrote a RUNNING step's hot resume state (fit-32B stage2/A state.json, tensors) with the older durable copy
+  (kept under _hot/restore_displaced). Fixed for the ladder by kill -9 old runner + `kvt run --takeover` (new runner pid
+  72121 adopted fit-32B, re-verified the 9 steps as done).
 - 19:05 UTC PAIRS refactor DONE (uncommitted; commit together with round 4 after its attack + measure + green suite): pairs =
   source/receiver/layout/backends/map_override/speed only; recipes in configs/recipes.toml; jobs own evals/arms/natives/n/n_all;
   legacy entries/backends/endpoint gone; step keys identical to 58146401 for ladder/mistral/qwen8b-task (GLM: +40 Z.AI native
