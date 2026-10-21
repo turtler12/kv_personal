@@ -331,13 +331,30 @@ def one_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen3
         )
 
     position = torch.tensor([cache.length], device=device, dtype=torch.long)
-    output = model(
-        input_ids=ids,
-        past_key_values=to_dynamic(model, cache),
-        cache_position=position,
-        position_ids=position.unsqueeze(0).expand(ids.shape[0], -1),
-        use_cache=True,
-    )
+    # Transformers normally selects the fused recurrent kernel for cached
+    # one-token decode. Its current backward cannot compute gradients through
+    # the decay gate ``g``, which makes an otherwise correct transition loss
+    # fail on the first optimizer step. The chunk kernel implements the same
+    # one-token recurrence and has the required backward, so use it only for
+    # this differentiable training helper and restore the module immediately.
+    import importlib
+
+    modeling = importlib.import_module(type(model).__module__)
+    recurrent = getattr(modeling, "torch_recurrent_gated_delta_rule", None)
+    chunk = getattr(modeling, "torch_chunk_gated_delta_rule", None)
+    if recurrent is not None and chunk is not None:
+        setattr(modeling, "torch_recurrent_gated_delta_rule", chunk)
+    try:
+        output = model(
+            input_ids=ids,
+            past_key_values=to_dynamic(model, cache),
+            cache_position=position,
+            position_ids=position.unsqueeze(0).expand(ids.shape[0], -1),
+            use_cache=True,
+        )
+    finally:
+        if recurrent is not None and chunk is not None:
+            setattr(modeling, "torch_recurrent_gated_delta_rule", recurrent)
     dynamic = getattr(output, "past_key_values", None)
     if dynamic is None:
         raise RuntimeError("Qwen3.5 one-step transition did not return a cache")
