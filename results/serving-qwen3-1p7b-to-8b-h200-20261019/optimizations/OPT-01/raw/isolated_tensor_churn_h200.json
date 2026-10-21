@@ -1,0 +1,30 @@
+{
+  "benchmark": "isolated_decode_input_tensor_churn",
+  "hardware": "NVIDIA H200",
+  "device": "cuda:0",
+  "iterations_per_repetition": 10000,
+  "repetitions": 7,
+  "new_tensor_ms_per_step": [
+    0.031394253799226134,
+    0.031213723099790515,
+    0.031099728000117465,
+    0.031044489800115115,
+    0.031075059500290082,
+    0.03131878009880893,
+    0.03105892280000262
+  ],
+  "reuse_fill_ms_per_step": [
+    0.008707407000474631,
+    0.00859748749935534,
+    0.008609937800792977,
+    0.008597803799784743,
+    0.008554529200773686,
+    0.008661096199648454,
+    0.008563169100671075
+  ],
+  "new_tensor_median_ms_per_step": 0.031099728000117465,
+  "reuse_fill_median_ms_per_step": 0.008597803799784743,
+  "isolated_speedup": 3.617171166536283,
+  "estimated_127_step_savings_ms": 2.8572449736427525,
+  "interpretation": "Buffer reuse is materially cheaper for this isolated operation, but the estimated absolute request saving is only about 2.9 ms. Real-service acceptance is still required and a sub-5% result should reject the card."
+}

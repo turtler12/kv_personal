@@ -141,6 +141,29 @@ class StreamDecoder:
         return delta
 
 
+@dataclass(slots=True)
+class _DecodeStepBuffers:
+    """Stable one-token tensors reused by the eager target decode loop."""
+
+    input_ids: Any
+    cache_position: Any
+    position_ids: Any
+
+    @classmethod
+    def allocate(cls, torch: Any, device: Any) -> _DecodeStepBuffers:
+        input_ids = torch.empty((1, 1), dtype=torch.long, device=device)
+        cache_position = torch.empty((1,), dtype=torch.long, device=device)
+        return cls(
+            input_ids=input_ids,
+            cache_position=cache_position,
+            position_ids=cache_position.unsqueeze(0),
+        )
+
+    def write(self, token: int, position: int) -> None:
+        self.input_ids.fill_(token)
+        self.cache_position.fill_(position)
+
+
 def _number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
@@ -453,13 +476,14 @@ class KVTChatRuntime:
         from .decode import empty_cuda, model_device
 
         torch = self.torch
+        target_device = model_device(self.target.model)
         with serving_metrics.phase("queue_delay"):
             queue_ms = self._acquire(cancelled)
-        serving_metrics.attach_torch(torch, model_device(self.target.model))
+        serving_metrics.attach_torch(torch, target_device)
         request_started = time.perf_counter()
         failed = False
         was_cancelled = False
-        prompt = boundary = dynamic = output = next_logits = None
+        prompt = boundary = dynamic = output = next_logits = decode_buffers = None
         try:
             prompt = torch.tensor(
                 [prepared.token_ids],
@@ -479,7 +503,7 @@ class KVTChatRuntime:
             boundary = run_on_prefix(self.target.model, prompt[:, -1:], prefix_cache)
             del prefix_cache
             if torch.cuda.is_available():
-                torch.cuda.synchronize(model_device(self.target.model))
+                torch.cuda.synchronize(target_device)
             transfer_ms = (time.perf_counter() - phase_started) * 1000.0
 
             next_logits = boundary.logits
@@ -511,22 +535,15 @@ class KVTChatRuntime:
                     if len(generated) >= prepared.request.max_tokens:
                         break
                     position = len(prepared.token_ids) + len(generated) - 1
-                    token_tensor = torch.tensor(
-                        [[token]],
-                        dtype=torch.long,
-                        device=model_device(self.target.model),
-                    )
-                    positions = torch.tensor(
-                        [position],
-                        dtype=torch.long,
-                        device=token_tensor.device,
-                    )
+                    if decode_buffers is None:
+                        decode_buffers = _DecodeStepBuffers.allocate(torch, target_device)
+                    decode_buffers.write(token, position)
                     with serving_metrics.phase("decode_forward"), torch.inference_mode():
                         output = self.target.model(
-                            input_ids=token_tensor,
+                            input_ids=decode_buffers.input_ids,
                             past_key_values=dynamic,
-                            cache_position=positions,
-                            position_ids=positions.unsqueeze(0),
+                            cache_position=decode_buffers.cache_position,
+                            position_ids=decode_buffers.position_ids,
                             use_cache=True,
                             logits_to_keep=1,
                         )
@@ -585,7 +602,7 @@ class KVTChatRuntime:
         finally:
             try:
                 with serving_metrics.phase("cleanup"):
-                    output = next_logits = dynamic = boundary = prompt = None
+                    output = next_logits = dynamic = boundary = prompt = decode_buffers = None
                     if was_cancelled or failed:
                         empty_cuda()
             finally:
