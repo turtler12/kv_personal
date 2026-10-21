@@ -20,6 +20,7 @@ from .decode import _torch, decode_boundary, layer_devices, model_device
 from .device import cache_to_device, source_cache_rope_for_device
 from .map_fused import map_cache
 from .mapper import nearest_layer_copy
+from .serving_metrics import phase
 
 Bridge = Literal["mapped", "direct"]
 
@@ -127,20 +128,22 @@ def bridge_cache(
         target = to_dynamic(decode_model, None)
         embedding = decode_model.get_input_embeddings().weight
         placed = artifact.to(device=embedding.device)
-        map_state(
-            placed,
-            source_cache,
-            target,
-            device=embedding.device,
-            dtype=embedding.dtype,
-            compute_dtype=_torch().float32,
-        )
+        with phase("cache_handoff"):
+            map_state(
+                placed,
+                source_cache,
+                target,
+                device=embedding.device,
+                dtype=embedding.dtype,
+                compute_dtype=_torch().float32,
+            )
         return from_dynamic(target)
 
     torch = _torch()
     source_device = model_device(prefill_model)
     target_device = model_device(decode_model)
-    layers = cache_to_device(source_cache, target_device)
+    with phase("cache_handoff"):
+        layers = cache_to_device(source_cache, target_device)
     source = tuple((layer.keys, layer.values) for layer in layers)
     out_dtype = source[0][0].dtype
     if bridge == "mapped" and os.environ.get("KVT_MAP_FP32") == "1":
@@ -230,7 +233,7 @@ def native_prefix_cache(model: Any, prefix_tokens: Any) -> tuple:
         from .qwen35 import prefill
 
         return prefill(model, prefix_tokens)[1]
-    with torch.inference_mode():
+    with phase("source_prefill"), torch.inference_mode():
         output = model(input_ids=prefix_tokens.to(model_device(model)), use_cache=True, logits_to_keep=1)
     return _detached_legacy(output.past_key_values)
 
@@ -260,7 +263,8 @@ def bridged_prefix_cache(
     if isinstance(artifact, Qwen35Map):
         from .qwen35 import prefill
 
-        source_cache = prefill(prefill_model, prefix_tokens)[1]
+        with phase("source_prefill"):
+            source_cache = prefill(prefill_model, prefix_tokens)[1]
         return bridge_cache(
             prefill_model,
             decode_model,
@@ -271,7 +275,7 @@ def bridged_prefix_cache(
             target_rope=target_rope,
             key_renorm=key_renorm,
         )
-    with torch.inference_mode():
+    with phase("source_prefill"), torch.inference_mode():
         # Only the cache is used from A's prefill -> keep 1 logit row (a 15k-token prefix
         # would otherwise materialize ~4.6 GB of full-vocab logits).
         source_output = prefill_model(input_ids=prefix_tokens.to(model_device(prefill_model)), use_cache=True,
@@ -343,13 +347,14 @@ def run_on_prefix(decode_model: Any, tail_tokens: Any, prefix_cache: tuple, *,
     (the DynamicCache concatenates into new tensors), so it can be reused for the next tail."""
 
     tail = tail_tokens.to(model_device(decode_model))
-    if capture_attention:
-        with AttentionCapture(decode_model) as captured:
+    with phase("target_boundary"):
+        if capture_attention:
+            with AttentionCapture(decode_model) as captured:
+                output = decode_boundary(decode_model, tail, prefix_cache)
+            attentions = list(captured)
+        else:
             output = decode_boundary(decode_model, tail, prefix_cache)
-        attentions = list(captured)
-    else:
-        output = decode_boundary(decode_model, tail, prefix_cache)
-        attentions = None
+            attentions = None
     return BoundaryResult(
         logits=output.logits[:, -1, :].detach(),
         cache=_detached_legacy(output.past_key_values),

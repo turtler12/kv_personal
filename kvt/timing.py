@@ -32,6 +32,11 @@ Every measurement is cached under $KVT_CACHE_ROOT/timing/<gpu>/<suite>.json, key
 from __future__ import annotations
 
 from collections.abc import Sequence
+from contextlib import contextmanager
+from functools import wraps
+import inspect
+import os
+import time
 from typing import Any
 
 import numpy as np
@@ -43,7 +48,7 @@ from .benchmarks.spec import with_bos, with_chat_options, with_letter_options
 from .calibration import CALIBRATIONS
 from .decode import _torch, empty_cuda
 from .device import cache_to_device
-from .latency import synchronized_benchmark
+from .latency import PhaseTimingSummary, synchronized_benchmark
 from .mapper import load_mapper_artifact
 from .modeling import QwenRotaryAdapter
 from .registry import gpu_budget_gb, load_model, resolve
@@ -98,15 +103,71 @@ def _items(spec: Any, tok: Any, *, examples: int | None, samples: int) -> list[d
     return items
 
 
-_PROTOCOL = "split-gpu-v1"
+_SPLIT_PROTOCOL = "split-gpu-v1"
+_COLOCATED_PROTOCOL = "colocated-v1"
+_MAX_WARMUPS = 100
+_MAX_REPETITIONS = 500
+_MAP_ENV_DEFAULTS = {
+    "KVT_MAP_FUSED": "0",
+    "KVT_MAP_FP32": "0",
+    "KVT_MAP_FUSED_CHUNK_MB": "1024",
+    "KVT_MAP_FUSED_CACHE": "4",
+}
+
+
+def _canonical_device_name(value: Any) -> str:
+    text = str(value).strip().lower()
+    if text == "cuda":
+        return "cuda:0"
+    if text.startswith("cuda:"):
+        try:
+            return f"cuda:{int(text.split(':', 1)[1])}"
+        except ValueError:
+            return text
+    return text
+
+
+def _effective_map_environment() -> dict[str, str]:
+    return {name: os.environ.get(name, default) for name, default in _MAP_ENV_DEFAULTS.items()}
+
+
+@contextmanager
+def _fused_map_environment(enabled: bool) -> Any:
+    """Temporarily select fused or reference mapping without leaking env state."""
+
+    name = "KVT_MAP_FUSED"
+    previous = os.environ.get(name)
+    os.environ[name] = "1" if enabled else "0"
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = previous
+
+
+def _with_fused_map_environment(fn: Any) -> Any:
+    signature = inspect.signature(fn)
+
+    @wraps(fn)
+    def wrapped(*args: Any, **kwargs: Any) -> Any:
+        bound = signature.bind_partial(*args, **kwargs)
+        with _fused_map_environment(bool(bound.arguments.get("fused_map", False))):
+            return fn(*args, **kwargs)
+    return wrapped
 
 
 class _Phases:
     """Times + caches individual phases with both devices synchronized (research protocol)."""
 
-    def __init__(self, suite: str, devices: tuple[str, str], dtype: str, warmups: int, repetitions: int) -> None:
+    def __init__(self, suite: str, devices: tuple[str, ...], dtype: str, warmups: int,
+                 repetitions: int, protocol: str, fused_map: bool, map_env: dict[str, str]) -> None:
         torch = _torch()
-        self.torch, self.devices, self.dtype = torch, devices, dtype
+        self.torch, self.devices, self.dtype = torch, tuple(dict.fromkeys(devices)), dtype
+        self.protocol = protocol
+        self.fused_map = fused_map
+        self.map_env = map_env
         self.warmups, self.repetitions = warmups, repetitions
         self.gpu = "+".join(dict.fromkeys(torch.cuda.get_device_name(d).replace(" ", "_") for d in devices))
         self.store = cache_mod.ResultCache(cache_mod.CACHE_ROOT / "timing" / self.gpu / f"{suite}.json")
@@ -117,7 +178,9 @@ class _Phases:
 
     def key(self, item: str, phase: str, who: str) -> tuple[str, dict[str, Any]]:
         comp = {"item": item, "phase": phase, "who": who, "dtype": self.dtype, "gpu": self.gpu,
-                "protocol": _PROTOCOL, "devices": list(self.devices),
+                "protocol": self.protocol, "devices": list(self.devices),
+                "fused_map": self.fused_map,
+                "map_env": self.map_env,
                 "warmups": self.warmups, "repetitions": self.repetitions}
         return cache_mod.make_key(comp), comp
 
@@ -132,14 +195,67 @@ class _Phases:
         try:
             s = synchronized_benchmark(fn, phase=phase, warmups=self.warmups,
                                        repetitions=self.repetitions, synchronize=self.sync)
-            value = {"p50_ms": s.p50_ms, "p95_ms": s.p95_ms, "mean_ms": s.mean_ms}
+            value = s.to_dict(include_samples=True)
         except self.torch.OutOfMemoryError:
             value = {"oom": True}
         self.store.put(key, comp, value)
         self.store.flush()
         return value
 
+    def run_pair(
+        self,
+        left: tuple[str, str, str, Any],
+        right: tuple[str, str, str, Any],
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Benchmark two arms in alternating order when neither result is cached."""
 
+        left_item, left_phase, left_who, left_fn = left
+        right_item, right_phase, right_who, right_fn = right
+        left_key, left_comp = self.key(left_item, left_phase, left_who)
+        right_key, right_comp = self.key(right_item, right_phase, right_who)
+        left_cached = self.store.get(left_key)
+        right_cached = self.store.get(right_key)
+        if left_cached is not None or right_cached is not None:
+            return (
+                left_cached or self.run(left_item, left_phase, left_who, left_fn),
+                right_cached or self.run(right_item, right_phase, right_who, right_fn),
+            )
+
+        def invoke(fn: Any, *, measure: bool) -> float:
+            self.sync()
+            started = time.perf_counter() if measure else 0.0
+            fn()
+            self.sync()
+            return (time.perf_counter() - started) * 1000.0 if measure else 0.0
+
+        try:
+            for index in range(self.warmups):
+                order = (left_fn, right_fn) if index % 2 == 0 else (right_fn, left_fn)
+                for fn in order:
+                    invoke(fn, measure=False)
+            left_samples: list[float] = []
+            right_samples: list[float] = []
+            for index in range(self.repetitions):
+                order = ((left_fn, left_samples), (right_fn, right_samples))
+                if index % 2:
+                    order = tuple(reversed(order))
+                for fn, samples in order:
+                    samples.append(invoke(fn, measure=True))
+            left_value = PhaseTimingSummary.from_samples(
+                left_phase, left_samples, warmups=self.warmups
+            ).to_dict(include_samples=True)
+            right_value = PhaseTimingSummary.from_samples(
+                right_phase, right_samples, warmups=self.warmups
+            ).to_dict(include_samples=True)
+        except self.torch.OutOfMemoryError:
+            left_value = right_value = {"oom": True}
+        self.store.put(left_key, left_comp, left_value)
+        self.store.put(right_key, right_comp, right_value)
+        self.store.flush()
+        return left_value, right_value
+
+
+@_with_fused_map_environment
 def run_timing(
     prefill_name: str,
     decode_name: str,
@@ -158,16 +274,30 @@ def run_timing(
     source_device: str = "cuda:0",
     target_device: str = "cuda:1",
     dtype: str = "bfloat16",
+    colocated: bool = False,
+    fused_map: bool = False,
 ) -> dict[str, Any]:
+    if warmups < 0 or warmups > _MAX_WARMUPS:
+        raise ValueError(f"warmups must be between 0 and {_MAX_WARMUPS}")
     if repetitions < 30:
-        raise ValueError("repetitions must be >= 30 (research split-GPU protocol)")
-    if source_device == target_device:
+        mode = "colocated" if colocated else "split-GPU"
+        raise ValueError(f"repetitions must be >= 30 (research {mode} protocol)")
+    if repetitions > _MAX_REPETITIONS:
+        raise ValueError(f"repetitions must be <= {_MAX_REPETITIONS}")
+    source_device = _canonical_device_name(source_device)
+    target_device = _canonical_device_name(target_device)
+    if colocated and source_device != target_device:
+        raise ValueError("colocated timing requires source_device == target_device")
+    if not colocated and source_device == target_device:
         raise ValueError("split-GPU timing needs two different devices (A on one, B on the other)")
     if native_window < 0:
         raise ValueError("native_window must be non-negative")
     for name in (prefill_name, decode_name):
         if gpu_budget_gb(name) is not None:
             raise ValueError(f"{name} has a KVT_MAX_GPU_GB offload budget; offloaded timings are meaningless")
+    protocol = _COLOCATED_PROTOCOL if colocated else _SPLIT_PROTOCOL
+    mode = "colocated" if colocated else "split"
+    map_env = _effective_map_environment()
     torch = _torch()
     direct_artifact = None
     rec = None
@@ -195,13 +325,15 @@ def run_timing(
                                "run `kvt learn` first")
         mapper_digest, mapper_k, mapper_path = rec.digest, rec.k, rec.path
     pair = f"{prefill_name}->{decode_name}@{mapper_digest[:12]}+win{native_window}"
-    devices = (source_device, target_device)
+    devices = tuple(dict.fromkeys((source_device, target_device)))
     tok = _tokenizer(decode_name)
-    report: dict[str, Any] = {"command": "timing", "protocol": _PROTOCOL, "prefill": prefill_name,
+    report: dict[str, Any] = {"command": "timing", "protocol": protocol, "mode": mode,
+                              "fused_map": fused_map, "prefill": prefill_name,
                               "decode": decode_name, "calibration": calibration, "map_method": map_method,
                               "mapper_file": mapper_path if mapper_file else None,
                               "mapper_k": mapper_k, "mapper_digest": mapper_digest,
                               "native_window": native_window,
+                              "map_env": map_env,
                               "warmups": warmups, "repetitions": repetitions,
                               "source_device": source_device, "target_device": target_device, "suites": {}}
     models: dict[str, Any] = {}
@@ -226,7 +358,7 @@ def run_timing(
         spec = scored_spec(benchmark, option_format, bos)
         suite = spec.name  # cache/report under the scored variant's name (e.g. quality_abcd)
         items = _items(spec, tok, examples=examples, samples=samples)
-        ph = _Phases(suite, devices, dtype, warmups, repetitions)
+        ph = _Phases(suite, devices, dtype, warmups, repetitions, protocol, fused_map, map_env)
         report["gpu"] = ph.gpu
 
         def splits(it: dict[str, Any]) -> list[tuple[str, int]]:
@@ -254,7 +386,8 @@ def run_timing(
             ids_b = torch.tensor([it["ids"]], device=target_device, dtype=torch.long)
             from . import arm as arm_mod
 
-            ph.run(it["id"], "native", decode_name, lambda: arm_mod.run_native(B, ids_b).logits)
+            if not colocated:
+                ph.run(it["id"], "native", decode_name, lambda: arm_mod.run_native(B, ids_b).logits)
             ph.run(it["id"], "native", prefill_name, lambda: arm_mod.run_native(A, ids_a).logits)
             for split, n in splits(it):
                 replay = min(native_window, n - 1) if split == "ctx" else 0
@@ -300,7 +433,13 @@ def run_timing(
                     logits = inject(sample_replayed)
                     if not bool(torch.isfinite(logits).all().item()):
                         raise ValueError(f"non-finite transfer logits for {it['id']} ({split})")
-                ph.run(it["id"], f"e2e_{split}", pair, e2e)
+                if colocated and split == "full":
+                    ph.run_pair(
+                        (it["id"], "native", decode_name, lambda: arm_mod.run_native(B, ids_b).logits),
+                        (it["id"], f"e2e_{split}", pair, e2e),
+                    )
+                else:
+                    ph.run(it["id"], f"e2e_{split}", pair, e2e)
                 ph.run(it["id"], f"prefill_{split}", prefill_name, source_prefill)
                 ph.run(it["id"], f"transfer_{split}", pair, lambda c=sample_out: transfer(c))
                 ph.run(it["id"], f"map_{split}", pair, lambda c=sample_moved: ridge_map(c))

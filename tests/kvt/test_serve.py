@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import logging
 import subprocess
 import sys
 import threading
@@ -240,6 +241,56 @@ def test_non_stream_chat_completion_contract(server: Any) -> None:
         }
     ]
     assert payload["usage"] == {"prompt_tokens": 3, "completion_tokens": 2, "total_tokens": 5}
+
+
+def test_profiled_completion_preserves_payload_and_logs_request_id(
+    server: Any, monkeypatch: Any, caplog: Any
+) -> None:
+    monkeypatch.setenv("KVT_PROFILE_PHASES", "1")
+    with caplog.at_level(logging.INFO, logger="kvt.serve"):
+        status, _, body = request(server, "POST", "/v1/chat/completions", base_payload())
+
+    payload = json.loads(body)
+    records = [json.loads(record.message) for record in caplog.records if record.message.startswith("{")]
+    completion = next(record for record in records if record.get("event") == "kvt_request_complete")
+    assert status == 200
+    assert payload["choices"][0]["message"]["content"] == "hello world"
+    assert completion["schema_version"] == 1
+    assert completion["request_id"] == payload["id"]
+    assert [phase["name"] for phase in completion["phases"]] == [
+        "request_validation",
+        "tokenization_chat_rendering",
+        "json_write",
+    ]
+
+
+def test_profiled_malformed_request_logs_complete_correlated_lifecycle(
+    server: Any, monkeypatch: Any, caplog: Any
+) -> None:
+    monkeypatch.setenv("KVT_PROFILE_PHASES", "1")
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
+    with caplog.at_level(logging.INFO, logger="kvt.serve"):
+        connection.request(
+            "POST",
+            "/v1/chat/completions",
+            body=b"{not-json",
+            headers={"Content-Type": "application/json"},
+        )
+        response = connection.getresponse()
+        body = response.read()
+    connection.close()
+
+    records = [json.loads(record.message) for record in caplog.records if record.message.startswith("{")]
+    completions = [record for record in records if record.get("event") == "kvt_request_complete"]
+    assert response.status == 400
+    assert json.loads(body)["error"]["message"] == "request body must be valid UTF-8 JSON"
+    assert len(completions) == 1
+    completion = completions[0]
+    assert completion["request_id"].startswith("chatcmpl-")
+    assert [phase["name"] for phase in completion["phases"]] == ["request_validation", "json_write"]
+    assert "model" not in completion
+    assert "stream" not in completion
+    assert "prompt_tokens" not in completion
 
 
 def test_stream_chat_completion_sse_contract(server: Any) -> None:

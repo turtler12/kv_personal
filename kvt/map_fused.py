@@ -53,6 +53,7 @@ from .mapper import (
     map_source_cache_to_target_cache,
     normalise_cache_layers,
 )
+from .serving_metrics import phase
 
 ENV_FUSED = "KVT_MAP_FUSED"
 
@@ -308,22 +309,27 @@ def map_source_cache_to_target_cache_fused(
     budget = int(float(os.environ.get("KVT_MAP_FUSED_CHUNK_MB", "1024")) * 2**20)
     n_t = len(fused.target_layers)
     with torch.no_grad():
-        Xk = _source_features(layers, fused, "key", positions, source_rope, budget)
-        keys = _apply_kind(Xk, fused, fused.key, budget)
+        with phase("map_fused_source_keys"):
+            Xk = _source_features(layers, fused, "key", positions, source_rope, budget)
+        with phase("map_fused_apply_keys"):
+            keys = _apply_kind(Xk, fused, fused.key, budget)
         del Xk
-        Xv = _source_features(layers, fused, "value", positions, None, budget)
-        values = _apply_kind(Xv, fused, fused.value, budget)
+        with phase("map_fused_source_values"):
+            Xv = _source_features(layers, fused, "value", positions, None, budget)
+        with phase("map_fused_apply_values"):
+            values = _apply_kind(Xv, fused, fused.value, budget)
         del Xv
         if target_rope is not None:
-            B, _, n_kv, T, hd = (int(x) for x in keys.shape)
-            if _layer_independent(target_rope):
-                for a, b in _groups(n_t, 6 * B * n_kv * T * hd * keys.element_size(), budget):
-                    grp = keys[:, a:b].reshape(B, (b - a) * n_kv, T, hd)
-                    keys[:, a:b] = target_rope.apply_keys(grp, positions).view(B, b - a, n_kv, T, hd)
-                    del grp
-            else:
-                for i, t in enumerate(fused.target_layers):
-                    keys[:, i] = _call_rope(target_rope, "apply", keys[:, i], positions, t)
+            with phase("map_fused_target_rope"):
+                B, _, n_kv, T, hd = (int(x) for x in keys.shape)
+                if _layer_independent(target_rope):
+                    for a, b in _groups(n_t, 6 * B * n_kv * T * hd * keys.element_size(), budget):
+                        grp = keys[:, a:b].reshape(B, (b - a) * n_kv, T, hd)
+                        keys[:, a:b] = target_rope.apply_keys(grp, positions).view(B, b - a, n_kv, T, hd)
+                        del grp
+                else:
+                    for i, t in enumerate(fused.target_layers):
+                        keys[:, i] = _call_rope(target_rope, "apply", keys[:, i], positions, t)
     result = tuple(CacheLayer(keys=keys[:, i], values=values[:, i]) for i in range(n_t))
     if negative_control != "none":
         return apply_negative_control(result, negative_control)
@@ -343,15 +349,16 @@ def map_cache(
     """The eval path's map apply: the fused path when ``fused`` (default: ``KVT_MAP_FUSED=1``) and the artifact is
     fusable, else ``kvt.mapper.map_source_cache_to_target_cache`` (unchanged)."""
     use = fused_enabled() if fused is None else fused
-    if use:
-        layers = normalise_cache_layers(source_cache)
-        if layers and _is_torch_tensor(layers[0].keys):
-            k0 = layers[0].keys
-            packed = get_fused(artifact, device=k0.device, dtype=k0.dtype)
-            if isinstance(packed, FusedLinearMapper):
-                return map_source_cache_to_target_cache_fused(
-                    layers, packed, positions=positions, source_rope=source_rope, target_rope=target_rope,
-                    negative_control=negative_control)
-        source_cache = layers
-    return map_source_cache_to_target_cache(source_cache, artifact, positions=positions, source_rope=source_rope,
-                                            target_rope=target_rope, negative_control=negative_control)
+    with phase("map_total"):
+        if use:
+            layers = normalise_cache_layers(source_cache)
+            if layers and _is_torch_tensor(layers[0].keys):
+                k0 = layers[0].keys
+                packed = get_fused(artifact, device=k0.device, dtype=k0.dtype)
+                if isinstance(packed, FusedLinearMapper):
+                    return map_source_cache_to_target_cache_fused(
+                        layers, packed, positions=positions, source_rope=source_rope, target_rope=target_rope,
+                        negative_control=negative_control)
+            source_cache = layers
+        return map_source_cache_to_target_cache(source_cache, artifact, positions=positions, source_rope=source_rope,
+                                                target_rope=target_rope, negative_control=negative_control)

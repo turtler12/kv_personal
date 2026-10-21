@@ -183,10 +183,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_time.add_argument("--bos", action="store_true", help="time the BOS variant (same as evaluate-benchmark --bos)")
     p_time.add_argument("--examples", type=int, default=None, help="same as evaluate-benchmark --examples")
     p_time.add_argument("--samples", type=int, default=12, help="scored prompts timed per benchmark")
-    p_time.add_argument("--warmups", type=int, default=10)
-    p_time.add_argument("--repetitions", type=int, default=30, help=">= 30 (research split-GPU protocol)")
+    p_time.add_argument("--warmups", type=int, default=10, help="0-100")
+    p_time.add_argument("--repetitions", type=int, default=30, help="30-500 measured repetitions")
     p_time.add_argument("--source-device", default="cuda:0", help="prefill model A (split-GPU protocol)")
     p_time.add_argument("--target-device", default="cuda:1", help="decode model B + mapper")
+    p_time.add_argument("--colocated", action="store_true",
+                        help="opt in to colocated-v1; requires source and target to be the same device")
+    p_time.add_argument("--fused-map", action="store_true",
+                        help="use the service-equivalent fused mapper for this timing run only")
 
     p_sel = sub.add_parser("select-k", help="canonical k selection (held-out boundary NLL, original pipeline)")
     p_sel.add_argument("--prefill", required=True)
@@ -566,7 +570,8 @@ def main(argv: list[str] | None = None) -> int:
                 option_format=args.option_format, bos=args.bos,
                 examples=args.examples, samples=args.samples,
                 warmups=args.warmups, repetitions=args.repetitions, source_device=args.source_device,
-                target_device=args.target_device, dtype=args.dtype,
+                target_device=args.target_device, dtype=args.dtype, colocated=args.colocated,
+                fused_map=args.fused_map,
             )
             _emit(report, tables.render_timing_table(report), as_json=args.json, command="timing")
         return 0

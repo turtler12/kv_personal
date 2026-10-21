@@ -24,6 +24,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
+from . import serving_metrics
+
 SOURCE_NAME = "1.7B"
 TARGET_NAME = "8B"
 DEFAULT_MODEL_ID = "kvt-qwen3-1.7b-to-8b"
@@ -451,7 +453,9 @@ class KVTChatRuntime:
         from .decode import empty_cuda, model_device
 
         torch = self.torch
-        queue_ms = self._acquire(cancelled)
+        with serving_metrics.phase("queue_delay"):
+            queue_ms = self._acquire(cancelled)
+        serving_metrics.attach_torch(torch, model_device(self.target.model))
         request_started = time.perf_counter()
         failed = False
         was_cancelled = False
@@ -487,47 +491,52 @@ class KVTChatRuntime:
             first_token_at: float | None = None
             decode_started = time.perf_counter()
 
-            for _ in range(prepared.request.max_tokens):
-                if cancelled():
-                    raise ClientDisconnected
-                token = int(torch.argmax(next_logits, dim=-1).item())
-                if first_token_at is None:
-                    first_token_at = time.perf_counter()
-                if token in self.stop_ids:
-                    finish_reason = "stop"
-                    break
-                generated.append(token)
-                delta = decoder.push(token)
-                if delta:
-                    emit_delta(delta)
-                if len(generated) >= prepared.request.max_tokens:
-                    break
-                position = len(prepared.token_ids) + len(generated) - 1
-                token_tensor = torch.tensor(
-                    [[token]],
-                    dtype=torch.long,
-                    device=model_device(self.target.model),
-                )
-                positions = torch.tensor(
-                    [position],
-                    dtype=torch.long,
-                    device=token_tensor.device,
-                )
-                with torch.inference_mode():
-                    output = self.target.model(
-                        input_ids=token_tensor,
-                        past_key_values=dynamic,
-                        cache_position=positions,
-                        position_ids=positions.unsqueeze(0),
-                        use_cache=True,
-                        logits_to_keep=1,
+            with serving_metrics.phase("decode_total"):
+                for _ in range(prepared.request.max_tokens):
+                    if cancelled():
+                        raise ClientDisconnected
+                    selection_phase = "first_token_selection" if first_token_at is None else "token_selection"
+                    with serving_metrics.phase(selection_phase):
+                        token = int(torch.argmax(next_logits, dim=-1).item())
+                    if first_token_at is None:
+                        first_token_at = time.perf_counter()
+                    if token in self.stop_ids:
+                        finish_reason = "stop"
+                        break
+                    generated.append(token)
+                    with serving_metrics.phase("text_sse"):
+                        delta = decoder.push(token)
+                        if delta:
+                            emit_delta(delta)
+                    if len(generated) >= prepared.request.max_tokens:
+                        break
+                    position = len(prepared.token_ids) + len(generated) - 1
+                    token_tensor = torch.tensor(
+                        [[token]],
+                        dtype=torch.long,
+                        device=model_device(self.target.model),
                     )
-                dynamic = output.past_key_values
-                next_logits = output.logits[:, -1, :]
+                    positions = torch.tensor(
+                        [position],
+                        dtype=torch.long,
+                        device=token_tensor.device,
+                    )
+                    with serving_metrics.phase("decode_forward"), torch.inference_mode():
+                        output = self.target.model(
+                            input_ids=token_tensor,
+                            past_key_values=dynamic,
+                            cache_position=positions,
+                            position_ids=positions.unsqueeze(0),
+                            use_cache=True,
+                            logits_to_keep=1,
+                        )
+                    dynamic = output.past_key_values
+                    next_logits = output.logits[:, -1, :]
 
-            final_delta = decoder.finish()
-            if final_delta:
-                emit_delta(final_delta)
+                with serving_metrics.phase("text_sse"):
+                    final_delta = decoder.finish()
+                    if final_delta:
+                        emit_delta(final_delta)
             decode_ms = (time.perf_counter() - decode_started) * 1000.0
             total_ms = (time.perf_counter() - request_started) * 1000.0
             ttft_ms = transfer_ms
@@ -574,10 +583,13 @@ class KVTChatRuntime:
                 self._failed += 1
             raise
         finally:
-            output = next_logits = dynamic = boundary = prompt = None
-            self.lock.release()
-            if was_cancelled or failed:
-                empty_cuda()
+            try:
+                with serving_metrics.phase("cleanup"):
+                    output = next_logits = dynamic = boundary = prompt = None
+                    if was_cancelled or failed:
+                        empty_cuda()
+            finally:
+                self.lock.release()
 
 
 class KVTHTTPServer(ThreadingHTTPServer):
@@ -604,13 +616,14 @@ class OpenAIHandler(BaseHTTPRequestHandler):
         self.send_header("Connection", "close")
 
     def _send_json(self, status: HTTPStatus, payload: dict[str, Any]) -> None:
-        body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self._base_headers("application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-        self.close_connection = True
+        with serving_metrics.phase("json_write"):
+            body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self._base_headers("application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            self.close_connection = True
 
     def _read_json(self) -> Any:
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
@@ -648,15 +661,16 @@ class OpenAIHandler(BaseHTTPRequestHandler):
             return True
 
     def _write_sse(self, payload: dict[str, Any] | str) -> None:
-        if isinstance(payload, str):
-            encoded = payload
-        else:
-            encoded = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
-        try:
-            self.wfile.write(f"data: {encoded}\n\n".encode("utf-8"))
-            self.wfile.flush()
-        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError) as exc:
-            raise ClientDisconnected from exc
+        with serving_metrics.phase("sse_write"):
+            if isinstance(payload, str):
+                encoded = payload
+            else:
+                encoded = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+            try:
+                self.wfile.write(f"data: {encoded}\n\n".encode("utf-8"))
+                self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError) as exc:
+                raise ClientDisconnected from exc
 
     @staticmethod
     def _chunk(
@@ -700,35 +714,58 @@ class OpenAIHandler(BaseHTTPRequestHandler):
         if self.path != "/v1/chat/completions":
             self._send_json(HTTPStatus.NOT_FOUND, APIError("not found", status=HTTPStatus.NOT_FOUND).payload())
             return
-        try:
-            request = validate_request(
-                self._read_json(),
-                model_id=self.runtime.model_id,
-                limits=self.runtime.limits,
-            )
-            prepared = self.runtime.prepare(request)
-        except APIError as exc:
-            self._send_json(exc.status, exc.payload())
-            return
-        except Exception:
-            _LOG.exception("request preparation failed")
-            self._send_json(
-                HTTPStatus.INTERNAL_SERVER_ERROR,
-                APIError(
-                    "internal server error",
-                    status=HTTPStatus.INTERNAL_SERVER_ERROR,
-                    error_type="server_error",
-                ).payload(),
-            )
-            return
 
         request_id = f"chatcmpl-{uuid.uuid4().hex}"
-        created = int(time.time())
-        fingerprint = f"kvt-{self.runtime.mapper_digest[:12]}"
-        if request.stream:
-            self._stream_completion(prepared, request_id, created, fingerprint)
-        else:
-            self._json_completion(prepared, request_id, created, fingerprint)
+        collector, token = serving_metrics.start(request_id)
+        request: ChatRequest | None = None
+        prepared: PreparedChat | None = None
+        try:
+            try:
+                with serving_metrics.phase("request_validation"):
+                    request = validate_request(
+                        self._read_json(),
+                        model_id=self.runtime.model_id,
+                        limits=self.runtime.limits,
+                    )
+                with serving_metrics.phase("tokenization_chat_rendering"):
+                    prepared = self.runtime.prepare(request)
+            except APIError as exc:
+                self._send_json(exc.status, exc.payload())
+                return
+            except Exception:
+                _LOG.exception("request preparation failed")
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    APIError(
+                        "internal server error",
+                        status=HTTPStatus.INTERNAL_SERVER_ERROR,
+                        error_type="server_error",
+                    ).payload(),
+                )
+                return
+
+            created = int(time.time())
+            fingerprint = f"kvt-{self.runtime.mapper_digest[:12]}"
+            if request.stream:
+                self._stream_completion(prepared, request_id, created, fingerprint)
+            else:
+                self._json_completion(prepared, request_id, created, fingerprint)
+        finally:
+            try:
+                if collector is not None:
+                    fields: dict[str, Any] = {}
+                    if request is not None:
+                        fields.update(model=request.model, stream=request.stream)
+                    if prepared is not None:
+                        fields["prompt_tokens"] = len(prepared.token_ids)
+                    _LOG.info(
+                        json.dumps(
+                            collector.finish(**fields),
+                            sort_keys=True,
+                        )
+                    )
+            finally:
+                serving_metrics.stop(token)
 
     def _json_completion(
         self,
