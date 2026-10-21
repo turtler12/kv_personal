@@ -15,7 +15,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
 allow_paid = true                    # the QMSum judge once core13 is selected (no OpenRouter generation here)
 screen_n = 100
-evals = ["screen6"]                  # every job's datasets (a job may set its own)
+evals = ["screen6", "deveval@on", "math500@on"]   # every job's evals; + DevEval / MATH-500 with reasoning on (user 2026-10-21)
 think = ["off"]                      # thinking mode of every unpinned dataset (screen6 pins zebralogic@on)
 pass = "full"                        # "screen" = first screen_n items only; "full" = screens + every item
 
