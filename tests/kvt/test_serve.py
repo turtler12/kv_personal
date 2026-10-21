@@ -213,15 +213,6 @@ def test_kvt_cli_exposes_serve_with_explicit_artifact_identity() -> None:
     assert args.device == "cuda:1"
     assert args.bind == "0.0.0.0"
     assert args.port == 9000
-    assert args.decode_cuda_graphs is False
-
-    enabled = build_parser().parse_args([
-        "serve",
-        "--mapper", "/artifacts/mapper.safetensors",
-        "--mapper-digest", DIGEST,
-        "--decode-cuda-graphs",
-    ])
-    assert enabled.decode_cuda_graphs is True
 
 
 def test_post_health_contract(server: Any) -> None:

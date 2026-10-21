@@ -104,11 +104,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--max-context-tokens", type=int, default=32_768)
     p_serve.add_argument("--max-new-tokens", type=int, default=1_024)
     p_serve.add_argument("--local-files-only", action="store_true")
-    p_serve.add_argument(
-        "--decode-cuda-graphs",
-        action="store_true",
-        help="enable lazy CUDA Graph target decode for measured-safe buckets up to 4096 tokens",
-    )
 
     p_lm = sub.add_parser("evaluate-lm", help="LM metrics A->B vs B->B")
     p_lm.add_argument("--prefill", required=True)

@@ -259,7 +259,6 @@ class KVTChatRuntime:
         model_id: str,
         limits: ServiceLimits,
         local_files_only: bool = False,
-        decode_cuda_graphs: bool = False,
     ) -> None:
         mapper = Path(mapper_path).expanduser().resolve()
         if not mapper.is_file():
@@ -359,16 +358,6 @@ class KVTChatRuntime:
         self._cancelled = 0
         self._failed = 0
 
-        from .decode import model_device
-        from .decode_graph import DecodeGraphManager
-
-        self.decode_graphs = DecodeGraphManager(
-            model=target.model,
-            torch=torch,
-            device=model_device(target.model),
-            enabled=decode_cuda_graphs,
-        )
-
     def health(self) -> dict[str, Any]:
         with self._stats_lock:
             counters = {
@@ -403,7 +392,6 @@ class KVTChatRuntime:
             "device": self.device,
             "dtype": self.dtype,
             "gpu_serialized": True,
-            "decode_cuda_graphs": self.decode_graphs.health(),
             "loaded_at": self.loaded_at,
             "busy": self.lock.locked(),
             **counters,
@@ -471,7 +459,7 @@ class KVTChatRuntime:
         request_started = time.perf_counter()
         failed = False
         was_cancelled = False
-        prompt = boundary = dynamic = output = next_logits = next_token = graph_session = None
+        prompt = boundary = dynamic = output = next_logits = None
         try:
             prompt = torch.tensor(
                 [prepared.token_ids],
@@ -495,10 +483,8 @@ class KVTChatRuntime:
             transfer_ms = (time.perf_counter() - phase_started) * 1000.0
 
             next_logits = boundary.logits
-            graph_setup_ms = 0.0
-            if not self.decode_graphs.enabled:
-                dynamic = create_dynamic_cache(boundary.cache)
-                boundary = None
+            dynamic = create_dynamic_cache(boundary.cache)
+            boundary = None
             decoder = StreamDecoder(self.target.tokenizer)
             generated: list[int] = []
             finish_reason = "length"
@@ -511,12 +497,7 @@ class KVTChatRuntime:
                         raise ClientDisconnected
                     selection_phase = "first_token_selection" if first_token_at is None else "token_selection"
                     with serving_metrics.phase(selection_phase):
-                        if next_token is None:
-                            if next_logits is None:
-                                raise RuntimeError("decode backend produced neither logits nor a selected token")
-                            token = int(torch.argmax(next_logits, dim=-1).item())
-                        else:
-                            token = int(next_token.item())
+                        token = int(torch.argmax(next_logits, dim=-1).item())
                     if first_token_at is None:
                         first_token_at = time.perf_counter()
                     if token in self.stop_ids:
@@ -530,47 +511,27 @@ class KVTChatRuntime:
                     if len(generated) >= prepared.request.max_tokens:
                         break
                     position = len(prepared.token_ids) + len(generated) - 1
-                    if graph_session is None and dynamic is None:
-                        if boundary is None:
-                            raise RuntimeError("decode boundary cache was released before backend selection")
-                        graph_setup_started = time.perf_counter()
-                        graph_session = self.decode_graphs.begin_request(
-                            boundary.cache,
-                            prompt_tokens=len(prepared.token_ids),
-                            max_tokens=prepared.request.max_tokens,
-                            profiling=serving_metrics.enabled(),
+                    token_tensor = torch.tensor(
+                        [[token]],
+                        dtype=torch.long,
+                        device=model_device(self.target.model),
+                    )
+                    positions = torch.tensor(
+                        [position],
+                        dtype=torch.long,
+                        device=token_tensor.device,
+                    )
+                    with serving_metrics.phase("decode_forward"), torch.inference_mode():
+                        output = self.target.model(
+                            input_ids=token_tensor,
+                            past_key_values=dynamic,
+                            cache_position=positions,
+                            position_ids=positions.unsqueeze(0),
+                            use_cache=True,
+                            logits_to_keep=1,
                         )
-                        graph_setup_ms = (time.perf_counter() - graph_setup_started) * 1000.0
-                        if graph_session is None:
-                            dynamic = create_dynamic_cache(boundary.cache)
-                        boundary = None
-                    if graph_session is None:
-                        token_tensor = torch.tensor(
-                            [[token]],
-                            dtype=torch.long,
-                            device=model_device(self.target.model),
-                        )
-                        positions = torch.tensor(
-                            [position],
-                            dtype=torch.long,
-                            device=token_tensor.device,
-                        )
-                        with serving_metrics.phase("decode_forward"), torch.inference_mode():
-                            output = self.target.model(
-                                input_ids=token_tensor,
-                                past_key_values=dynamic,
-                                cache_position=positions,
-                                position_ids=positions.unsqueeze(0),
-                                use_cache=True,
-                                logits_to_keep=1,
-                            )
-                        dynamic = output.past_key_values
-                        next_logits = output.logits[:, -1, :]
-                        next_token = None
-                    else:
-                        with serving_metrics.phase("decode_forward"):
-                            next_token = graph_session.replay(token, position)
-                        next_logits = None
+                    dynamic = output.past_key_values
+                    next_logits = output.logits[:, -1, :]
 
                 with serving_metrics.phase("text_sse"):
                     final_delta = decoder.finish()
@@ -590,22 +551,9 @@ class KVTChatRuntime:
                     "prepare": prepared.prepare_ms,
                     "queue": queue_ms,
                     "mapped_prefill_boundary": transfer_ms,
-                    "decode_graph_setup": graph_setup_ms,
                     "ttft_after_queue": ttft_ms,
                     "decode": decode_ms,
                     "gpu_section_total": total_ms,
-                    "decode_graph_allocation": (
-                        graph_session.preparation.allocation_ms if graph_session is not None else 0.0
-                    ),
-                    "decode_graph_warmup": (
-                        graph_session.preparation.warmup_ms if graph_session is not None else 0.0
-                    ),
-                    "decode_graph_capture": (
-                        graph_session.preparation.capture_ms if graph_session is not None else 0.0
-                    ),
-                    "decode_graph_validation": (
-                        graph_session.preparation.validation_ms if graph_session is not None else 0.0
-                    ),
                 },
             )
             with self._stats_lock:
@@ -637,12 +585,7 @@ class KVTChatRuntime:
         finally:
             try:
                 with serving_metrics.phase("cleanup"):
-                    if graph_session is not None and (was_cancelled or failed):
-                        try:
-                            graph_session.synchronize()
-                        except Exception:
-                            _LOG.exception("decode graph cleanup synchronization failed")
-                    output = next_logits = next_token = graph_session = dynamic = boundary = prompt = None
+                    output = next_logits = dynamic = boundary = prompt = None
                     if was_cancelled or failed:
                         empty_cuda()
             finally:
@@ -960,7 +903,6 @@ def serve(
     max_context_tokens: int = 32_768,
     max_new_tokens: int = 1_024,
     local_files_only: bool = False,
-    decode_cuda_graphs: bool = False,
 ) -> None:
     if not 1 <= port <= 65_535:
         raise ValueError("port must be from 1 to 65535")
@@ -976,7 +918,6 @@ def serve(
         model_id=model_id,
         limits=limits,
         local_files_only=local_files_only,
-        decode_cuda_graphs=decode_cuda_graphs,
     )
     server = KVTHTTPServer((bind, port), runtime)
     _LOG.info(
@@ -1007,7 +948,6 @@ def serve_from_args(args: argparse.Namespace) -> int:
         max_context_tokens=args.max_context_tokens,
         max_new_tokens=args.max_new_tokens,
         local_files_only=args.local_files_only,
-        decode_cuda_graphs=getattr(args, "decode_cuda_graphs", False),
     )
     return 0
 
@@ -1024,11 +964,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-context-tokens", type=int, default=32_768)
     parser.add_argument("--max-new-tokens", type=int, default=1_024)
     parser.add_argument("--local-files-only", action="store_true")
-    parser.add_argument(
-        "--decode-cuda-graphs",
-        action="store_true",
-        help="enable lazy CUDA Graph target decode for measured-safe buckets up to 4096 tokens",
-    )
     return parser
 
 
