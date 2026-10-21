@@ -41,7 +41,19 @@ from kvt.models.base import NativeCache, is_shifted
 if TYPE_CHECKING:
     from kvt.models.qwen3_5 import Qwen35Adapter
 
-__all__ = ["Qwen35DecodeState"]
+__all__ = ["Qwen35DecodeState", "decode_bytes"]
+
+
+def decode_bytes(adapter: Qwen35Adapter) -> tuple[int, int]:
+    """(bytes per token, fixed bytes per slot) of :class:`Qwen35DecodeState`: the attention layers' keys + values;
+    every DeltaNet layer's conv state (model dtype) and S (float32)."""
+    item = torch.empty(0, dtype=adapter.dtype).element_size()
+    per_token = 2 * adapter.n_kv * adapter.head_dim * len(adapter.attn_layers) * item
+    per_slot = 0
+    for i in adapter.delta_layers:
+        la = adapter.decoder_layers()[i].linear_attn
+        per_slot += la.conv_dim * la.conv_kernel_size * item + la.num_v_heads * la.head_k_dim * la.head_v_dim * 4
+    return per_token, per_slot
 
 
 class _Call:

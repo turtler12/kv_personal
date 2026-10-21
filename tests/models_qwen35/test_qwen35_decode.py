@@ -160,6 +160,21 @@ def test_inserted_prefixes_native_and_rebuilt(ad) -> None:  # noqa: ANN001
         ds.fill([0], [tails[0]], start=25)
 
 
+def test_decode_bytes_size_the_state(ad) -> None:  # noqa: ANN001
+    from kvt.engine.padded import plan_buckets
+
+    per_token, per_slot = ad.decode_bytes()
+    ds = ad.new_decode_state(3, 20)
+    held = sum(t.numel() * t.element_size() for layer in ds._layers
+               for t in ((layer.keys, layer.values) if hasattr(layer, "keys") else (layer.conv, layer.state)))
+    assert held == 3 * (per_token * (20 + 1) + per_slot)   # capacity + the scratch column
+    assert per_token < ad.cache.bytes_per_token()          # the capture slots are not decode storage
+    reqs = [_req(f"r{j}", _ids(10, j), 10) for j in range(64)]
+    budget = 5 * (per_token * 1024 + per_slot)
+    assert plan_buckets(reqs, bytes_per_token=per_token, slot_bytes=per_slot, budget_bytes=budget,
+                        slots=None)[0].slots == 5
+
+
 # ------------------------------------------------------------------------------------------------- tiny: engine
 @dataclass
 class _Rebuilt:

@@ -128,13 +128,14 @@ def _pow2(n: int) -> int:
 
 
 def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int, budget_bytes: int | None,
-                 slots: int | None, max_slots: int = AUTO_MAX_SLOTS) -> list[Bucket]:
+                 slots: int | None, max_slots: int = AUTO_MAX_SLOTS, slot_bytes: int = 0) -> list[Bucket]:
     """Length buckets of ``reqs`` for fixed-capacity states: needs in power-of-two classes (all up to
     :data:`BUCKET_MIN` in one), longest first; a class joins the bucket before it when that bucket, at its larger
     capacity, still runs at least as many rows at once. Capacity = the bucket's longest need rounded up to
     :data:`BUCKET_MIN`; ``slots`` = a fixed slot count (``SpeedConfig.ring_slots``), else ``budget_bytes //
-    (bytes_per_token * capacity)`` clamped to [1, ``max_slots``], then the request count rounded up to a power of two
-    when fewer. Requests keep their input order inside a bucket."""
+    (bytes_per_token * capacity + slot_bytes)`` clamped to [1, ``max_slots``] (``slot_bytes`` = a slot's fixed state,
+    :meth:`ModelAdapter.decode_bytes`), then the request count rounded up to a power of two when fewer. Requests keep
+    their input order inside a bucket."""
     if slots is None and budget_bytes is None:
         raise ValueError("plan_buckets needs a fixed slot count or a memory budget")
 
@@ -143,7 +144,7 @@ def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int, budget_byt
             room = slots
         else:
             assert budget_bytes is not None
-            room = max(1, min(max_slots, int(budget_bytes // (bytes_per_token * capacity))))
+            room = max(1, min(max_slots, int(budget_bytes // (bytes_per_token * capacity + slot_bytes))))
         return min(room, _pow2(min(room, n_reqs)))
 
     def capacity(group: list[GenRequest]) -> int:
@@ -486,7 +487,8 @@ class PaddedEngine:
                         raise
                     torch.cuda.empty_cache()
                     budget = kv_budget_bytes(a, longest)
-        bucket = plan_buckets(list(queue), bytes_per_token=a.cache.bytes_per_token(),
+        per_token, per_slot = a.decode_bytes()
+        bucket = plan_buckets(list(queue), bytes_per_token=per_token, slot_bytes=per_slot,
                               budget_bytes=None if fixed else budget, slots=fixed)[0]
         taken = {id(r) for r in bucket.reqs}
         rest = [r for r in queue if id(r) not in taken]

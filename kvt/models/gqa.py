@@ -364,6 +364,17 @@ def _causal_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tens
     kw.pop("packed", None)
     q, kv = query.shape[2], key.shape[2]
     causal = kw.get("is_causal", getattr(module, "is_causal", True))
+    groups = query.shape[1] // key.shape[1]
+    if q == 1 and groups > 1 and not dropout and attention_mask is not None and attention_mask.shape[1] == attention_mask.shape[2] == 1:
+        # one-token decode feed (e.g. the hybrid decode state's masked steps): the query heads of one KV head become
+        # that head's query rows (head h = kv * groups + g, as repeat_kv orders them), so the keys are never repeated
+        # (repeat_kv copied [B, Hq, W, D] twice per layer and step); the same keys and mask per query: exact.
+        b, hq, _, d = query.shape
+        hk = key.shape[1]
+        mask = attention_mask[..., :key.shape[2]].expand(b, 1, groups, key.shape[2])
+        out = torch.nn.functional.scaled_dot_product_attention(query.reshape(b, hk, groups, d), key, value,
+                                                               attn_mask=mask, scale=scaling)
+        return out.reshape(b, hq, 1, d).transpose(1, 2).contiguous(), None
     if attention_mask is not None or q == 1 or q == kv or dropout or not causal:
         return sdpa_attention_forward(module, query, key, value, attention_mask, dropout=dropout, scaling=scaling, **kw)
     from torch.backends.cuda import SDPAParams, can_use_flash_attention

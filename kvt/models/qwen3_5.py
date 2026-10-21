@@ -503,6 +503,13 @@ class Qwen35Adapter(ModelAdapter):
 
         return Qwen35DecodeState(self, n_slots, capacity)
 
+    def decode_bytes(self) -> tuple[int, int]:
+        """Base-class contract: the decode state's attention K / V per token and DeltaNet conv state + S per slot (the
+        capture slots, which ``cache.bytes_per_token`` counts, are not stored there)."""
+        from kvt.models.qwen3_5_decode import decode_bytes
+
+        return decode_bytes(self)
+
     def decoder_layers(self) -> list[nn.Module]:
         return list(self._layers())
 

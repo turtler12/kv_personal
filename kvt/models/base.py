@@ -425,6 +425,11 @@ class ModelAdapter(ABC):
     def new_decode_state(self, n_slots: int, capacity: int) -> DecodeState:
         """Static decode storage for ``n_slots`` rows of up to ``capacity`` tokens."""
 
+    def decode_bytes(self) -> tuple[int, int]:
+        """(bytes per token, fixed bytes per slot) of :meth:`new_decode_state` storage, which the engine sizes its
+        fixed-capacity states by. Default: every cache slot's bytes per token, nothing fixed (GQA, MLA)."""
+        return self.cache.bytes_per_token(), 0
+
     @abstractmethod
     def decoder_layers(self) -> list[nn.Module]:
         """The decoder layers in order (activation recompute in stage 2)."""
