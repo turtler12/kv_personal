@@ -22,7 +22,7 @@ then the morning report (per-round BEFORE/AFTER/SPEEDUP + RUN.md summary + pod n
 Priority (user, 07:00 UTC): EVERYTHING sped up first. ONLY when scouts find no more real speedups: Qwen3.5 DeltaNet prep
 (0.8B -> 4B, Gated DeltaNet hybrid): make kvt able to run STAGE 1 on it and measure linear predictability of the target's
 DeltaNet "kvab" (per-token k, v, a/alpha, b/beta) from the source, vs the Qwen3 1.7B->8B KV baseline. Input: the peer session
-"kvt deltanet mapper" was asked (07:00) to write scratchpads/cleanup/deltanet_handoff.md (findings, code paths, design).
+"kvt deltanet mapper" wrote scratchpads/cleanup/deltanet_handoff.md (design, layouts, traps; no numbers yet; fla not in uv.lock).
 
 Rsync: kvt_ref + kvt_scratch complete (verified); the user's rsync of kvt_data_ref / kvt_untracked_20261019 may still be
 running (ssh alias `orcd` control master); not needed by the speedup rounds.
