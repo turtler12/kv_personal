@@ -24,7 +24,8 @@ Priority (user, 07:00 UTC): EVERYTHING sped up first. ONLY when scouts find no m
 DeltaNet "kvab" (per-token k, v, a/alpha, b/beta) from the source, vs the Qwen3 1.7B->8B KV baseline. Input: the peer session
 "kvt deltanet mapper" wrote scratchpads/cleanup/deltanet_handoff.md (design, layouts, traps; no numbers yet; fla not in uv.lock).
 
-Rsync: kvt_ref + kvt_scratch complete (verified); the user's rsync of kvt_data_ref / kvt_untracked_20261019 may still be
+Watchdog: session cron e038f3c8 every 10 min runs scratchpads/cleanup/watchdog.sh (stale agents / pod / disk); recreate it after a session restart.
+Rsync: ALL four ref dirs complete on this VM (verified 0 diffs 07:08); kvt_ref on the pod, kvt_data_ref being copied to the pod. Old note: the user rsync of kvt_data_ref / kvt_untracked_20261019 may still be
 running (ssh alias `orcd` control master); not needed by the speedup rounds.
 
 ## Machine (2026-10-21): everything runs from this GCP VM `onetriangle` (home /home/xiaoqingsun004, 4 CPUs, 15 GB RAM, 197 GB disk)
