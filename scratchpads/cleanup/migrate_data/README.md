@@ -40,3 +40,47 @@ Judgment calls:
 - GLM reused rows record `served.provider = "Z.AI"`, the provider name the old replies returned. A resumed OpenRouter
   run pins slug / provider / quantization from the first stored row (`z-ai/glm-5.3`, `Z.AI`, `fp8`). If OpenRouter now
   serves a dated slug, the run stops with ServedDrift before it mixes models.
+
+## Task traces (qwen8b-task, receiver qwen3-8b native)
+
+`convert_traces.py` converts the old Qwen3-8B task traces (`reason/<task>_task_<split>/native/8B/full-*.jsonl`, the
+unique file at seed 0 with max_new = budget_first) into the result files a fresh `traces` step writes
+(`results/<eval>/native/qwen3-8b/<result_key>.jsonl`, the base file rather than shard files: every shard node reads
+base + shards). Rows are built by `kvt.evals.generate.make_row`. `test_convert_traces.py` tests it (3 tests). One
+test shows the real `kvt.evals.run._open` resumes a placed file: it generates only the missing items and leaves the
+stored bytes unchanged.
+
+A row is reused only if all of these hold:
+- item: the id is wanted and the gold matches;
+- prompt: the prompt and context token counts equal the current `build_prompt`;
+- settings: seed 0, budget, sampling profile, thinking flag, revision b968826d;
+- ids: the text re-encodes to exactly `gen_tokens` ids and round-trips; it ends in a stop id if and only if the row
+  finished, and fills the budget when it ran out;
+- derived: `looped` and `think_closed` agree.
+
+The sampler / seed stream is not checked (user decision 2026-10-21). This reuses the 3,546 rows that the old
+static-batch sampler drew (no `"sampler"` tag, batch-offset seeds): all thinking-on traces of zebralogic, quality,
+contractnli, bamboo, longhealth and longbench2. These rows are treated like the re-seeded answer rows: same
+distribution, a different stream. They are written as fresh rows of their item (the current sampler tag; result rows
+store no seed, and a fresh row's stream is `item_seed(EvalSpec.seed, item id, salt)`). The only rejections left are
+`ids` (the re-encoded text is off by one token from the generated count, so the ids cannot be recovered).
+
+Run 2026-10-21 on the dev pod: lily tree, `KVT_HOT=/root/kvt-traces-stage`. Every placed key equals the
+`result_key()` of the matching `qwen8b-task.toml` traces node. Each file went to `/workspace/kvt` with one serial
+`kvt push` (the first 8 in one push, the 12 old-sampler files in a second), and the files compare equal after the push.
+
+| eval | train reused / old (key) | val reused / old (key) | still to generate (train + val) |
+|---|---|---|---|
+| bcb | 564 / 564 (927536d571aef875) | 62 / 62 (b3891195d00ee7b6) | 0 |
+| deveval | 450 / 454 (8972e8ff6a07dd4e) | 66 / 66 (f21514c3546c243a) | 4 + 0 |
+| math500 | 1279 / 1280 (7450d20dcf40af7d) | 100 / 100 (9f2b222262da53e1) | 1 + 0 |
+| qmsum | 1280 / 1280 (ef271a4212732ee5) | 100 / 100 (71a8d8a68544e434) | 0 |
+| zebralogic | 464 / 465 (65380969f2bd7008) | 52 / 52 (4e2a32e9e3bc4f5d) | 1 + 0 |
+| quality | 1277 / 1280 (9ca4ae3dcfd15468) | 97 / 99 (b92c277910747676) | 3 + 2 |
+| contractnli | 1278 / 1280 (e792f33a36f49af6) | 85 / 85 (3fd27c7888a5cf26) | 2 + 0 |
+| bamboo | 67 / 67 (7bdd9f877469b5bc) | 7 / 7 (793b89b8961c87de) | 0 |
+| longhealth | 160 / 160 (5b6db05c44121dfd) | 40 / 40 (30948898d39118ba) | 0 |
+| longbench2 | 15 / 15 (f57267939f4bfde2) | 4 / 4 (683c3d195a51a850) | 0 |
+
+The `served` field records the pinned revision, with gpu / tf / torch set to "unknown" because the old rows did not
+record them. The header has `code_commit` "unknown", as the step writes it. None of these fields are keyed.

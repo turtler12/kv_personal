@@ -103,7 +103,9 @@ def test_row_reuse_rule(hot: Path, tok) -> None:  # noqa: ANN001
     assert row.gen_ids == tuple(encode(tok, good["text"])) and row.finish == "stop" and row.max_new == 512
     assert row.pass_ == "first" and row.arm == "native:receiver" and row.sampler == RULES.sampling.sampler
     assert row.prompt_tokens == good["prompt_tokens"] and row.served == served
-    for over, reason in (({"sampler": None}, "sampler"), ({"prompt_tokens": good["prompt_tokens"] + 1}, "prompt"),
+    old_sampler, why = C.convert_row({**good, "sampler": None}, item, ctx, recv, tok, stops, served)
+    assert why == "" and old_sampler == row   # an untagged (static-batch) row is reused as the same fresh row
+    for over, reason in (({"prompt_tokens": good["prompt_tokens"] + 1}, "prompt"),
                          ({"gen_tokens": good["gen_tokens"] + 1}, "ids"), ({"finished": False}, "ids"),
                          ({"gold": "something else"}, "item")):
         assert C.convert_row({**good, **over}, item, ctx, recv, tok, stops, served) == (None, reason)
@@ -115,7 +117,8 @@ def test_placed_partial_file_is_resumed(hot: Path, tok, tmp_path: Path) -> None:
     _write_legacy(legacy, "task_val", [_legacy_row(items[0], tok), _legacy_row(items[1], tok, sampler=None),
                                         _legacy_row(items[2], tok)])
     rep = C.convert(C.Target(EVAL, "task_val", 5), legacy, apply=True, planned=None, rules=RULES, tok=tok)
-    assert (rep["legacy_rows"], rep["reused"], rep["rejected"], rep["to_generate"]) == (3, 2, {"sampler": 1}, 3)
+    assert (rep["legacy_rows"], rep["reused"], rep["rejected"], rep["to_generate"]) == (3, 3, {}, 2)
+    assert rep["reused_old_sampler"] == 1
     base = paths.hot(rep["relpath"])
     before = base.read_bytes()
     # the eval step's own open: the stored rows are present, only the other wanted items are generated
@@ -126,13 +129,14 @@ def test_placed_partial_file_is_resumed(hot: Path, tok, tmp_path: Path) -> None:
                                             models={recv.name: recv}, rules=RULES, code_commit="unknown",
                                             root=paths.hot)
     assert got_base == base
-    assert set(have) == {f"{items[0].id}|first", f"{items[2].id}|first"}
-    assert [it.id for it, _ in prompts] == [items[1].id, items[3].id, items[4].id]
+    assert set(have) == {f"{items[i].id}|first" for i in range(3)}
+    assert [it.id for it, _ in prompts] == [items[3].id, items[4].id]
+    assert json.loads(base.read_text().splitlines()[2])["sampler"] == RULES.sampling.sampler
     with RowLog(base, writer.header):   # the step's header matches the placed file's key fields (no mismatch)
         pass
     assert base.read_bytes() == before   # stored rows kept bitwise
     _, stored = read_with_shards(base)
-    assert len(stored) == 2
+    assert len(stored) == 3
     # re-running the conversion is a no-op
     C.convert(C.Target(EVAL, "task_val", 5), legacy, apply=True, planned=None, rules=RULES, tok=tok)
     assert base.read_bytes() == before

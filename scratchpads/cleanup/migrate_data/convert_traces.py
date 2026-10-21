@@ -18,12 +18,17 @@ A legacy row is reused only if all of these hold, else it is rejected and counte
   counts, not ids);
 * ``settings``: file seed == ``EvalSpec.seed``, max_new == ``budget_first``, sampling == the eval's profile, the
   thinking flag, the model revision (old registry pin == ``ModelSpec.revision``);
-* ``sampler``: the row was drawn by the per-item stream sampler (``"sampler": "continuous-v1"`` ==
-  ``globals sampling.sampler``); untagged rows came from the old static-batch sampler (batch-offset seeds);
 * ``ids``: the text re-encodes to exactly ``gen_tokens`` ids that decode back to the text (old rows kept no ids; a
   fresh row keeps the generated ids), ending in a stop id iff the row finished, and filling the budget when it ran
   out without looping;
 * ``derived``: ``looped`` / ``think_closed`` recomputed by the current code equal the old row's.
+
+The sampler / seed stream is NOT checked (user decision 2026-10-21): rows of the old static-batch sampler (no
+``"sampler"`` tag, batch-offset seeds) are reused like the per-item stream rows. Each is one draw from the same
+distribution (same prompt, sampling, budget, revision), from a different stream than a fresh row's
+``item_seed(EvalSpec.seed, item id, salt)``. That is the same choice as for the re-seeded answer rows. The written row
+is what a fresh row of that item looks like: the current sampler tag, and its seed is the item's fresh stream
+(result rows do not store a seed). The report counts the untagged rows reused (``reused_old_sampler``).
 
 Rows are built by ``kvt.evals.generate.make_row`` (the fresh row builder) from the re-encoded ids, so ``pred`` /
 ``correct`` / think stats / sampler tag are the current code's. ``served`` = the pinned revision; the old rows did not
@@ -195,9 +200,7 @@ def convert_row(r: Mapping[str, Any], item: BenchItem, ctx: RowContext, recv: Mo
         return None, "derived"
     if out_of_budget(row) and n != budget:
         return None, "ids"
-    if r.get("sampler") != ctx.rules.sampling.sampler:   # checked last: the count = rows passing every other check
-        return None, "sampler"
-    return row, ""
+    return row, ""   # the sampler / seed stream is not checked (module doc)
 
 
 def header(spec: EvalSpec, items: str, fields: Mapping[str, object], rkey: str, rules: GlobalsConfig) -> dict:
@@ -240,6 +243,7 @@ def convert(t: Target, legacy: Path, *, apply: bool, planned: str | None, rules:
     if recv.revision != OLD_REVISION:
         bad.append(f"revision {OLD_REVISION} != {recv.revision}")
     rows: list[ResultRow] = []
+    reasons_old_sampler = 0
     if bad:
         reasons["settings"] = len(old)
         rep["settings_problems"] = bad
@@ -260,9 +264,12 @@ def convert(t: Target, legacy: Path, *, apply: bool, planned: str | None, rules:
                     examples[why].append(rid)
             else:
                 rows.append(row)
+                if r.get("sampler") != rules.sampling.sampler:
+                    reasons_old_sampler += 1
     order = {it.id: i for i, it in enumerate(wanted)}
     rows.sort(key=lambda x: order[x.id])
-    rep.update(reused=len(rows), rejected=dict(reasons), rejected_examples=examples, to_generate=len(wanted) - len(rows))
+    rep.update(reused=len(rows), rejected=dict(reasons), rejected_examples=examples, to_generate=len(wanted) - len(rows),
+               reused_old_sampler=reasons_old_sampler)
     if apply and rows:
         base = paths.hot(rel)
         with RowLog(base, header(spec, t.items, fields, rkey, rules)) as log:
