@@ -1,0 +1,494 @@
+"""Qwen35Adapter: the Qwen3.5 hybrid (``qwen3_5_text``): blocks of Gated DeltaNet (``linear_attention``) and full
+attention layers (``layer_types``; Qwen3.5-0.8B / 4B: (L, L, L, F) repeated), loaded text-only as
+``Qwen3_5ForCausalLM`` from the VLM checkpoint (``model.visual.*`` / ``mtp.*`` dropped by HF), bf16.
+
+**Slots.** Full-attention layers: ``k`` = the cached key (post ``k_norm``) with its PARTIAL RoPE (the model's rotary
+module: dims 0..63 of 256, half-split, theta 1e7) stripped in float32 at each column's token position and rounded once
+to the cache dtype, and ``v`` the cached value, exactly as the GQA adapter. DeltaNet layers: the per-token PRE-CONV,
+PRE-ACTIVATION projections of the layer's normalized input, all bias-free and linear in it: ``q_pre`` / ``k_pre`` /
+``v_pre`` = the q | k | v blocks of ``in_proj_qkv`` (head-major), ``a`` = ``in_proj_a``, ``b`` = ``in_proj_b``. A native
+cache does not hold them (it keeps the last 4 pre-conv columns and the recurrent state S), so every cache of this
+adapter RECORDS them (:class:`DeltaInputs`, forward hooks on the three projections): ``to_slots`` reads the recorded
+columns. ``q_pre`` is consumed only by the conv state (its last 3 tokens), but is a full per-token slot for now.
+
+**from_slots** rebuilds each DeltaNet layer independently with the receiver's own code and weights, as its prefill
+computes it: conv state = the last ``linear_conv_kernel_dim`` columns of [q_pre | k_pre | v_pre]; ``conv1d`` + SiLU
+(``causal_conv1d_fn``), split, ``beta = sigmoid(b)``, ``g = -exp(A_log) * softplus(a + dt_bias)``, q / k repeated to the
+value heads, and the chunked gated delta rule from S = 0 with in-kernel L2 norm (``torch_chunk_gated_delta_rule``:
+flash-linear-attention's kernel when installed, else the torch reference) -> S float32. Attention layers re-apply RoPE
+(cast to the cache dtype first, then rotate). Cache positions come from the attention layers.
+
+**Frozen prefix** (``frozen=True``, stage 2): attention layers are the GQA ``FrozenPrefixLayer`` (return
+``cat(prefix, new)``, store nothing); DeltaNet layers are :class:`FrozenLinearLayer`: forwards on top read the prefix
+conv state and S (``initial_state``) but never write them, so the grad-carrying prefix is immutable and recompute
+sees identical state. Limits: a ONE-token feed on a frozen cache runs the recurrent (``fused_recurrent``) kernel,
+which has no backward in flash-linear-attention, so stage 2 must feed >= 2 tokens; the conv state of the prefix is the
+raw slot columns (no separate rounding).
+
+**Padding.** Left padding only: a padded column's DeltaNet inputs are zero (HF multiplies the layer input by the 2-D
+mask), so S never sees it. ``from_slots`` zeroes the DeltaNet slot columns of left pads (columns before a row's last
+position-0 column) to reproduce that. Right padding would decay S and is not supported.
+
+**Not here (phase 1):** ``new_decode_state`` (no static / paged decode for the hybrid yet: decode with ``forward`` on a
+native cache), no capabilities (attention probes / mass / per-layer capture). Memory: the recorded DeltaNet inputs
+cost (conv_dim + 2 Hv) values per token per DeltaNet layer (4B: 8256 x 24 bf16 = 396 KB / token) on every cache.
+"""
+
+from __future__ import annotations
+
+import copy
+from collections.abc import Callable, Sequence
+from contextlib import nullcontext
+from typing import TYPE_CHECKING, Any, ClassVar, Literal
+
+import torch
+import torch.nn.functional as F
+from torch import Tensor, nn
+
+from kvt.models.base import (
+    AdapterKind,
+    CacheSpec,
+    Capability,
+    DecodeState,
+    ForwardOut,
+    ModelAdapter,
+    NativeCache,
+    Placement,
+    Slot,
+    Slots,
+    is_shifted,
+    mark_shifted,
+    sdpa_first,
+    shifted_feed,
+)
+from kvt.models.rope import RotaryCodec, rope_spec
+
+if TYPE_CHECKING:
+    from transformers import PretrainedConfig, PreTrainedTokenizerBase
+
+    from kvt.config.schema import ModelSpec
+
+MODEL_TYPE = "qwen3_5_text"
+LINEAR, FULL = "linear_attention", "full_attention"
+DELTA_SLOTS = ("q_pre", "k_pre", "v_pre", "a", "b")
+PROJ = ("in_proj_qkv", "in_proj_a", "in_proj_b")
+INPUTS_ATTR = "_kvt_delta_inputs"
+
+
+def text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
+    get = getattr(hf_config, "get_text_config", None)
+    return get(decoder=True) if get is not None else hf_config
+
+
+def layer_ids(text: PretrainedConfig) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """(full-attention layers, DeltaNet layers) of a ``qwen3_5_text`` config; other layer types are refused."""
+    if getattr(text, "model_type", None) != MODEL_TYPE:
+        raise ValueError(f"Qwen35Adapter: model_type {getattr(text, 'model_type', None)!r} is not {MODEL_TYPE!r}")
+    types = list(text.layer_types)
+    if len(types) != int(text.num_hidden_layers) or set(types) - {LINEAR, FULL}:
+        raise ValueError(f"Qwen35Adapter: layer_types {sorted(set(types))} (x{len(types)}): need {LINEAR} / {FULL}")
+    return (tuple(i for i, t in enumerate(types) if t == FULL), tuple(i for i, t in enumerate(types) if t == LINEAR))
+
+
+def _rotary(text: PretrainedConfig) -> tuple[PretrainedConfig, nn.Module]:
+    """(config, rotary module) for :func:`rope_spec`: the text config WITHOUT its mrope keys and the model's own
+    ``Qwen3_5TextRotaryEmbedding`` of it. Text positions put one position in all three mrope rows, where the
+    interleaved mrope recomposition selects between equal rows, i.e. it IS 1-D RoPE (the self-check verifies it on
+    the live module)."""
+    from transformers.models.qwen3_5.modeling_qwen3_5 import Qwen3_5TextRotaryEmbedding
+
+    cfg = copy.deepcopy(text)
+    cfg.rope_parameters = {k: v for k, v in dict(text.rope_parameters).items() if not k.startswith("mrope")}
+    return cfg, Qwen3_5TextRotaryEmbedding(config=cfg)
+
+
+def _pad_keep(positions: Tensor, t: int) -> Tensor | None:
+    """[B, T] bool, False on left-pad columns (before a row's last position-0 column), or None when nothing is
+    padded (``positions`` [T] or [B, T]; pads clamped to 0 as everywhere in this interface)."""
+    pos = torch.as_tensor(positions).long()
+    if pos.ndim == 1:
+        return None
+    idx = torch.arange(t, device=pos.device)
+    last0 = torch.where(pos == 0, idx, -1).max(dim=-1).values
+    keep = idx[None] >= last0[:, None].clamp(min=0)
+    return None if bool(keep.all()) else keep
+
+
+# ------------------------------------------------------------------------------------------------- caches
+class DeltaInputs:
+    """The per-token DeltaNet inputs a cache has seen, per DeltaNet layer in cache-column order: ``in_proj_qkv``
+    [B, T, conv_dim] and ``in_proj_a`` / ``in_proj_b`` [B, T, Hv] outputs. A frozen cache's inputs never grow."""
+
+    def __init__(self, layers: Sequence[int], *, frozen: bool = False) -> None:
+        self.parts: dict[str, dict[int, list[Tensor]]] = {p: {i: [] for i in layers} for p in PROJ}
+        self.frozen = frozen
+
+    def add(self, proj: str, layer: int, t: Tensor) -> None:
+        self.parts[proj][layer].append(t)
+
+    def get(self, proj: str, layer: int) -> Tensor:
+        ps = self.parts[proj][layer]
+        if not ps:
+            raise ValueError(f"the cache holds no DeltaNet inputs of layer {layer}")
+        if len(ps) > 1:
+            ps[:] = [torch.cat(ps, dim=1)]
+        return ps[0]
+
+    def repeat(self, n: int) -> None:
+        """Every batch row ``n`` times (row-major), as ``clone_cache``."""
+        for per in self.parts.values():
+            for ps in per.values():
+                if ps:
+                    ps[:] = [torch.cat(ps, dim=1).repeat_interleave(n, dim=0)]
+
+
+def _frozen_linear_class() -> type:
+    """:class:`FrozenLinearLayer`, built lazily (transformers is imported on first use)."""
+    if _CLASSES:
+        return _CLASSES["linear"]
+    from transformers.cache_utils import LinearAttentionLayer
+
+    class FrozenLinearLayer(LinearAttentionLayer):
+        """A FIXED DeltaNet prefix: ``conv_states[0]`` = the prefix's last kernel columns, ``recurrent_states[0]`` =
+        its S. ``update_conv_state`` returns ``cat(prefix columns, new)`` (the left context of the causal conv) and
+        ``update_recurrent_state`` returns its input: nothing is stored, so a forward leaves the prefix unchanged.
+        ``record_past`` routes one-token feeds through the same non in-place conv path."""
+
+        def __init__(self, cols: Tensor, state: Tensor) -> None:
+            super().__init__()
+            self.conv_states[0], self.recurrent_states[0] = cols, state
+            self.is_conv_states_initialized[0] = self.is_recurrent_states_initialized[0] = True
+            self.has_previous_state[0] = True
+            self.conv_kernel_size[0] = int(cols.shape[-1])
+            self.dtype, self.device = cols.dtype, cols.device
+            self.record_past = True
+
+        def update_conv_state(self, conv_states: Tensor, state_idx: int = 0, **kwargs: Any) -> Tensor:
+            return torch.cat([self.conv_states[state_idx], conv_states], dim=-1)
+
+        def update_recurrent_state(self, recurrent_states: Tensor, state_idx: int = 0, **kwargs: Any) -> Tensor:
+            return recurrent_states
+
+    _CLASSES["linear"] = FrozenLinearLayer
+    return FrozenLinearLayer
+
+
+_CLASSES: dict[str, type] = {}
+
+
+# ------------------------------------------------------------------------------------------------- adapter
+class Qwen35Adapter(ModelAdapter):
+    capabilities: ClassVar[Capability] = Capability.NONE
+    engine: ClassVar[Literal["ring", "padded"]] = "padded"
+    kind: ClassVar[AdapterKind] = "qwen3_5"
+    ROUTES: ClassVar[dict[str, tuple[str, ...]]] = {s: (s,) for s in ("k", "v", *DELTA_SLOTS)}
+    """Same-kind, same-name routing: attention slots from attention slots, DeltaNet slots from DeltaNet slots."""
+    SLOT_SCHEME: ClassVar[str] = "qwen3_5-fp32strip-preconv-v1"
+    """``k`` = the cached key with its partial RoPE stripped in float32 at its token position, rounded once; ``v`` =
+    the cached value; DeltaNet slots = the per-token pre-conv ``in_proj_qkv`` blocks and ``in_proj_a`` / ``_b``."""
+
+    def __init__(self, spec: ModelSpec, model: nn.Module, tok: PreTrainedTokenizerBase, cache: CacheSpec,
+                 placement: Placement, layer_devices: Sequence[str | torch.device], *, prefill_chunk: int | None,
+                 train: bool) -> None:
+        self.spec, self.model, self.tok, self.cache, self.placement = spec, model, tok, cache, placement
+        self.layer_devices = tuple(torch.device(d) for d in layer_devices)
+        self.prefill_chunk = prefill_chunk
+        self.train_mode = train
+        self.attn_layers, self.delta_layers = layer_ids(model.config)
+        k = cache.slot("k")
+        self.n_kv, self.head_dim = k.heads, k.head_dim
+        self.codec = RotaryCodec(k.rope, self.head_dim)
+        self.dtype = model.model.embed_tokens.weight.dtype
+        self._rec: DeltaInputs | None = None
+        for i in self.delta_layers:
+            la = self._layers()[i].linear_attn
+            for p in PROJ:
+                getattr(la, p).register_forward_hook(self._recorder(p, i))
+
+    # ---------------------------------------------------------------------------------------------- geometry / load
+    @classmethod
+    def cache_spec_for(cls, spec: ModelSpec, hf_config: PretrainedConfig) -> CacheSpec:
+        text = text_config(hf_config)
+        attn, delta = layer_ids(text)
+        want = {"k": "half", "v": "none", **{s: "none" for s in DELTA_SLOTS}}
+        if dict(spec.rope) != want:
+            raise ValueError(f"{spec.name}: Qwen3.5 rope must be {want}, got {dict(spec.rope)}")
+        n_kv, hd = int(text.num_key_value_heads), int(text.head_dim)
+        hk, hv = int(text.linear_num_key_heads), int(text.linear_num_value_heads)
+        dk, dv = int(text.linear_key_head_dim), int(text.linear_value_head_dim)
+        if hv % hk:
+            raise ValueError(f"{spec.name}: value heads {hv} not a multiple of key heads {hk}")
+        got = {"layers": int(text.num_hidden_layers), "attention_layers": len(attn), "kv_heads": n_kv, "head_dim": hd,
+               "linear_k_heads": hk, "linear_v_heads": hv, "linear_k_dim": dk, "linear_v_dim": dv}
+        if dict(spec.geometry) != got:
+            raise ValueError(f"{spec.name}: geometry {dict(spec.geometry)} != checkpoint {got}")
+        rcfg, rot = _rotary(text)
+        rope = rope_spec("half", rcfg, rotary=rot,
+                         rotary_dim=int(hd * float(text.rope_parameters.get("partial_rotary_factor", 1.0))))
+        return CacheSpec(n_layers=got["layers"], slots=(
+            Slot("k", n_kv * hd, n_kv, rope, attn), Slot("v", n_kv * hd, n_kv, None, attn),
+            Slot("q_pre", hk * dk, hk, None, delta), Slot("k_pre", hk * dk, hk, None, delta),
+            Slot("v_pre", hv * dv, hv, None, delta), Slot("a", hv, hv, None, delta), Slot("b", hv, hv, None, delta)))
+
+    @classmethod
+    def load(cls, spec: ModelSpec, placement: Placement, *, train: bool = False,
+             prefill_chunk: int | None = None) -> Qwen35Adapter:
+        """bf16 text model over ``placement`` (frozen weights; ``train`` = autograd-capable forwards), then the RoPE
+        self-check (``rope_provenance``)."""
+        from transformers import Qwen3_5ForCausalLM
+
+        from kvt import paths
+        from kvt.models import registry
+        from kvt.models.placement import device_map
+
+        if spec.weights != "bf16" or spec.skip_modules or spec.weight_key_remap:
+            raise ValueError(f"{spec.name}: Qwen35Adapter loads bf16 weights whole (HF drops visual / mtp)")
+        cfg = registry.hf_config(spec)
+        cls.cache_spec_for(spec, cfg)
+        devices = tuple(placement.devices)
+        dmap = device_map(spec, placement, cfg)
+        model = Qwen3_5ForCausalLM.from_pretrained(
+            spec.hf_id, revision=spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)),
+            config=text_config(cfg), dtype=torch.bfloat16, attn_implementation="sdpa",
+            device_map=dmap if len(devices) > 1 else {"": devices[0]})
+        return cls.from_model(spec, model, dmap, placement, train=train, prefill_chunk=prefill_chunk)
+
+    @classmethod
+    def from_model(cls, spec: ModelSpec, model: nn.Module, dmap: dict[str, str], placement: Placement, *,
+                   train: bool = False, prefill_chunk: int | None = None) -> Qwen35Adapter:
+        """Bind a loaded ``Qwen3_5ForCausalLM`` (any dtype; frozen here) to its spec, tokenizer and devices, then run
+        the RoPE self-check (raises on failure)."""
+        from kvt.models import registry
+        from kvt.models.placement import layer_devices
+
+        model.eval()
+        model.requires_grad_(False)
+        cache = cls.cache_spec_for(spec, model.config)
+        a = cls(spec, model, registry.load_tokenizer(spec), cache, placement, layer_devices(dmap, cache.n_layers),
+                prefill_chunk=prefill_chunk, train=train)
+        a.rope_provenance = a.rope_selfcheck()
+        return a
+
+    # ---------------------------------------------------------------------------------------------- forward
+    def _layers(self) -> nn.ModuleList:
+        return self.model.model.layers
+
+    def _recorder(self, proj: str, layer: int) -> Callable[..., None]:
+        def hook(_m: nn.Module, _args: tuple, out: Tensor) -> None:
+            if self._rec is not None:
+                self._rec.add(proj, layer, out)
+        return hook
+
+    @staticmethod
+    def _inputs(cache: NativeCache) -> DeltaInputs:
+        rec = getattr(cache, INPUTS_ATTR, None)
+        if rec is None:
+            raise ValueError("not a Qwen35Adapter cache (use new_cache / from_slots): it records no DeltaNet inputs")
+        return rec
+
+    def new_cache(self, batch: int = 1) -> NativeCache:
+        from transformers import DynamicCache
+
+        cache = DynamicCache(config=self.model.config)
+        setattr(cache, INPUTS_ATTR, DeltaInputs(self.delta_layers))
+        return cache
+
+    def forward(self, ids: Tensor, cache: NativeCache, *, position_ids: Tensor, attention_mask: Tensor | None = None,
+                logits_to_keep: int | slice = 1, hidden_layers: Sequence[int] = ()) -> ForwardOut:
+        """One forward on ``cache`` (extended in place, its DeltaNet inputs recorded; a frozen prefix is never
+        extended). A left-padded or position-shifted feed marks the cache; attention runs ``sdpa_first``."""
+        dev = self.input_device
+        pos = position_ids if position_ids.ndim == 2 else position_ids[None]
+        rec = self._inputs(cache)
+        if not is_shifted(cache) and shifted_feed(int(cache.get_seq_length()), pos, attention_mask):
+            mark_shifted(cache)
+        hidden: dict[int, Tensor] = {}
+
+        def keep(i: int) -> Callable[..., None]:
+            def hook(_m: nn.Module, _args: tuple, out: Any) -> None:
+                hidden[i] = out[0] if isinstance(out, tuple) else out
+            return hook
+
+        handles = [self._layers()[i].register_forward_hook(keep(i)) for i in set(hidden_layers)]
+        self._rec = None if rec.frozen else rec
+        try:
+            with (nullcontext() if self.train_mode else torch.no_grad()), sdpa_first():
+                out = self.model(input_ids=ids.to(dev), past_key_values=cache, position_ids=pos.to(dev),
+                                 attention_mask=None if attention_mask is None else attention_mask.to(dev),
+                                 use_cache=True, logits_to_keep=logits_to_keep)
+        finally:
+            self._rec = None
+            for h in handles:
+                h.remove()
+        return ForwardOut(logits=out.logits, cache=cache, hidden=tuple(hidden[i] for i in hidden_layers))
+
+    def clone_cache(self, cache: NativeCache, n: int = 1) -> NativeCache:
+        """Base-class contract; the DeltaNet states and recorded inputs are repeated too."""
+        out = copy.deepcopy(cache)
+        if n > 1:
+            for i, layer in enumerate(out.layers):
+                if i in self.delta_layers:
+                    layer.conv_states[0] = layer.conv_states[0].repeat_interleave(n, dim=0)
+                    layer.recurrent_states[0] = layer.recurrent_states[0].repeat_interleave(n, dim=0)
+                else:
+                    layer.keys = layer.keys.repeat_interleave(n, dim=0)
+                    layer.values = layer.values.repeat_interleave(n, dim=0)
+            self._inputs(out).repeat(n)
+        return out
+
+    # ---------------------------------------------------------------------------------------------- slots
+    def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
+        """Base-class contract: attention ``k`` / ``v`` from the cache (strip in float32 at ``positions``, required
+        for a marked cache), DeltaNet slots from the recorded inputs; None on the other layer type."""
+        if stride < 1:
+            raise ValueError(f"stride must be >= 1, got {stride}")
+        rec = self._inputs(cache)
+        first = cache.layers[self.attn_layers[0]]
+        if not first.is_initialized:
+            raise ValueError("the cache holds no tokens")
+        b0, t0 = int(first.keys.shape[0]), int(first.keys.shape[2])
+        if positions is None:
+            if is_shifted(cache):
+                raise ValueError("this cache is left-padded or was fed at positions other than its columns: pass "
+                                 "positions [B, T] to to_slots (DECISIONS #24 B2)")
+            pos = torch.arange(0, t0, stride)[None]
+        else:
+            pos = torch.as_tensor(positions).long()
+            if pos.ndim != 2 or pos.shape[1] != t0 or pos.shape[0] not in (1, b0):
+                raise ValueError(f"positions must be [B, T] = [{b0}, {t0}] (or [1, {t0}]), got {tuple(pos.shape)}")
+            pos = pos[:, ::stride]
+        n = self.cache.n_layers
+        out: Slots = {s: [None] * n for s in self.cache.slot_names}
+        for i in self.attn_layers:
+            k, v = cache.layers[i].keys, cache.layers[i].values
+            b, h, _t, d = k.shape
+            ks = self.codec.strip(k[:, :, ::stride].float(), pos.to(k.device)).to(k.dtype)
+            m = ks.shape[2]
+            out["k"][i] = ks.transpose(1, 2).reshape(b, m, h * d)
+            out["v"][i] = v[:, :, ::stride].transpose(1, 2).reshape(b, m, h * d)
+        kd = self.cache.slot("k_pre").width
+        for i in self.delta_layers:
+            qkv = rec.get("in_proj_qkv", i)
+            if qkv.shape[1] != t0:
+                raise ValueError(f"layer {i}: {qkv.shape[1]} recorded DeltaNet columns, the cache holds {t0}")
+            qkv = qkv[:, ::stride]
+            out["q_pre"][i], out["k_pre"][i], out["v_pre"][i] = qkv[..., :kd], qkv[..., kd:2 * kd], qkv[..., 2 * kd:]
+            out["a"][i] = rec.get("in_proj_a", i)[:, ::stride]
+            out["b"][i] = rec.get("in_proj_b", i)[:, ::stride]
+        return out
+
+    def fold(self, layer: int, qkv: Tensor, a: Tensor, b: Tensor) -> Tensor:
+        """S [B, Hv, dk, dv] float32 of DeltaNet ``layer`` after the tokens whose pre-conv inputs are ``qkv``
+        [B, T, conv_dim], ``a`` / ``b`` [B, T, Hv]: the layer's prefill from S = 0 (``Qwen3_5GatedDeltaNet.forward``
+        without a cache: its conv1d + SiLU, gates, head repeat and chunked gated delta rule with in-kernel L2 norm)."""
+        from transformers.models.qwen3_5.modeling_qwen3_5 import causal_conv1d_fn, torch_chunk_gated_delta_rule
+
+        la = self._layers()[layer].linear_attn
+        bsz, t, _ = qkv.shape
+        x = causal_conv1d_fn(qkv.transpose(1, 2), la.conv1d.weight.squeeze(1), la.conv1d.bias,
+                             activation=la.activation).transpose(1, 2)
+        q, k, v = torch.split(x, [la.key_dim, la.key_dim, la.value_dim], dim=-1)
+        q = q.reshape(bsz, t, -1, la.head_k_dim)
+        k = k.reshape(bsz, t, -1, la.head_k_dim)
+        v = v.reshape(bsz, t, -1, la.head_v_dim)
+        beta = b.sigmoid()
+        g = -la.A_log.float().exp() * F.softplus(a.float() + la.dt_bias)
+        rep = la.num_v_heads // la.num_k_heads
+        if rep > 1:
+            q, k = q.repeat_interleave(rep, dim=2), k.repeat_interleave(rep, dim=2)
+        _, state = torch_chunk_gated_delta_rule(q, k, v, g=g, beta=beta, initial_state=None, output_final_state=True,
+                                                use_qk_l2norm_in_kernel=True)
+        return state
+
+    def from_slots(self, slots: Slots, *, positions: Tensor, dtype: torch.dtype, frozen: bool) -> NativeCache:
+        """Base-class contract (module doc); a cache built at positions other than 0..T-1 per row is marked."""
+        from transformers.cache_utils import Cache, DynamicCache
+
+        from kvt.models.gqa import _cache_layer_classes
+
+        n = self.cache.n_layers
+        if any(len(slots[s]) != n for s in self.cache.slot_names):
+            raise ValueError(f"slots must hold {n} layers per slot")
+        pos = torch.as_tensor(positions).long()
+        rec = DeltaInputs(self.delta_layers, frozen=frozen)
+        attn: dict[int, tuple[Tensor, Tensor]] = {}
+        delta: dict[int, tuple[Tensor, Tensor]] = {}
+        for i in self.attn_layers:
+            dev = self.layer_devices[i]
+            k, v = (self._heads(slots[s][i], dtype).to(dev) for s in ("k", "v"))
+            attn[i] = (self.codec.apply(k, pos.to(dev)), v)
+        for i in self.delta_layers:
+            dev = self.layer_devices[i]
+            q, k, v, a, b = (slots[s][i].to(device=dev, dtype=dtype) for s in DELTA_SLOTS)
+            keep = _pad_keep(pos.to(dev), int(q.shape[1]))
+            if keep is not None:
+                q, k, v, a, b = (x * keep[..., None].to(x.dtype) for x in (q, k, v, a, b))
+            qkv = torch.cat([q, k, v], dim=-1)
+            for p, x in zip(PROJ, (qkv, a, b), strict=True):
+                rec.add(p, i, x)
+            delta[i] = (qkv.transpose(1, 2), self.fold(i, qkv, a, b))
+        kernel = int(self.model.config.linear_conv_kernel_dim)
+        if frozen:
+            prefix, linear = _cache_layer_classes(), _frozen_linear_class()
+            layers: list[Any] = []
+            for i in range(n):
+                if i in attn:
+                    layers.append(prefix())
+                    layers[-1].lazy_initialization(*attn[i])
+                    layers[-1].keys, layers[-1].values = attn[i]
+                else:
+                    cols = delta[i][0]
+                    cols = F.pad(cols, (max(0, kernel - cols.shape[-1]), 0))[..., -kernel:]
+                    layers.append(linear(cols, delta[i][1]))
+            cache = Cache(layers=layers)
+        else:
+            cache = DynamicCache(config=self.model.config)
+            for i, (k, v) in attn.items():
+                cache.layers[i].lazy_initialization(k, v)
+                cache.layers[i].keys, cache.layers[i].values = k, v
+            for i, (cols, state) in delta.items():
+                cache.update_conv_state(cols, i, conv_kernel_size=kernel)
+                cache.update_recurrent_state(state, i)
+        setattr(cache, INPUTS_ATTR, rec)
+        p = pos.cpu()
+        if not bool((p == torch.arange(p.shape[-1])).all()):
+            mark_shifted(cache)
+        return cache
+
+    def _heads(self, x: Tensor, dtype: torch.dtype) -> Tensor:
+        """[B, T, n_kv * hd] slot tensor -> [B, n_kv, T, hd] in ``dtype``."""
+        b, t, w = x.shape
+        if w != self.n_kv * self.head_dim:
+            raise ValueError(f"slot width {w} != {self.n_kv} x {self.head_dim}")
+        return x.to(dtype).reshape(b, t, self.n_kv, self.head_dim).transpose(1, 2)
+
+    # ---------------------------------------------------------------------------------------------- decode / misc
+    def new_decode_state(self, n_slots: int, capacity: int) -> DecodeState:
+        raise NotImplementedError("Qwen35Adapter has no decode state yet (phase 1): decode with forward() on a cache")
+
+    def decoder_layers(self) -> list[nn.Module]:
+        return list(self._layers())
+
+    def o_proj_inputs(self, ids: Tensor, cache: NativeCache, layers: Sequence[int]) -> list[Tensor]:
+        """Last-position o_proj inputs [B, H*hd] float32 on the CPU of full-attention ``layers`` (DeltaNet layers have
+        no o_proj: refused); ``cache`` is extended by ``ids``."""
+        bad = sorted(set(layers) - set(self.attn_layers))
+        if bad:
+            raise ValueError(f"o_proj_inputs: layers {bad} are DeltaNet layers (attention layers: {self.attn_layers})")
+        got: dict[int, Tensor] = {}
+
+        def pre(i: int) -> Callable[..., None]:
+            def hook(_m: nn.Module, args: tuple) -> None:
+                got[i] = args[0][:, -1, :].detach().float().cpu()
+            return hook
+
+        handles = [self._layers()[i].self_attn.o_proj.register_forward_pre_hook(pre(i)) for i in set(layers)]
+        past = int(cache.get_seq_length())
+        pos = torch.arange(past, past + ids.shape[1])[None].expand(ids.shape[0], -1)
+        try:
+            with torch.no_grad():
+                self.forward(ids, cache, position_ids=pos)
+        finally:
+            for h in handles:
+                h.remove()
+        return [got[i] for i in layers]

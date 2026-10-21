@@ -15,6 +15,8 @@ request as the plain turn (``tail`` alone). Every string is byte-equal to the pi
 
 =============  =========================================================================================================
 qwen3          ``<|im_start|>user\\n`` .. ``<|im_end|>\\n<|im_start|>assistant\\n``; off: + ``<think>\\n\\n</think>\\n\\n``
+qwen3_5        Qwen3.5 (both sizes): qwen3's turn, but the TAIL opens the reasoning block: on: + ``<think>\\n``, off: +
+               ``<think>\\n\\n</think>\\n\\n`` (rendered from the flag, never the template default: 0.8B off, 4B on)
 mistral3       Mistral-Medium-3.5-128B's template (used by BOTH Mistral models, so every arm sees identical ids) with
                an empty system prompt and ``reasoning_effort="none"``: ``<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT]
                [MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]`` .. ``[/INST]``; no toggle
@@ -49,6 +51,8 @@ family's own markers and whitespace:
 =============  =========================================================================================================
 qwen3          ``<think>\n`` + reasoning.strip() + ``\n</think>\n\n`` + content.strip() (old ``gold_traces`` /
                ``selfstudy_teacher`` layout, == the template's rendering of a stripped reasoning turn)
+qwen3_5        reasoning.strip() + ``\n</think>\n\n`` + content.strip() (the tail opened the block; == the template's
+               rendering of a reasoning turn after its ``<think>\n``)
 glm4_flash,    reasoning + ``</think>`` + content, verbatim (the tail opened the block; old ``or_native.reply_text``)
 glm5
 mistral3,      no reasoning block: content only (thinking on is refused)
@@ -231,6 +235,11 @@ FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
         think_on="", think_off="<think>\n\n</think>\n\n", supports_thinking=True, think_open="<think>",
         think_close="</think>", stop=("<|im_end|>", "<|endoftext|>"), merge_trailing_space=False,
         reasoning_open="<think>\n", reasoning_close="\n</think>\n\n", reasoning_strip=True),
+    ChatFormat(
+        name="qwen3_5", start=(), head="<|im_start|>user\n", tail="<|im_end|>\n<|im_start|>assistant\n",
+        think_on="<think>\n", think_off="<think>\n\n</think>\n\n", supports_thinking=True, think_open="<think>",
+        think_close="</think>", stop=("<|im_end|>", "<|endoftext|>"), merge_trailing_space=False,
+        reasoning_open="", reasoning_close="\n</think>\n\n", reasoning_strip=True),
     ChatFormat(
         name="mistral3", start=("<s>",),
         head='<s>[SYSTEM_PROMPT][/SYSTEM_PROMPT][MODEL_SETTINGS]{"reasoning_effort": "none"}[/MODEL_SETTINGS][INST]',

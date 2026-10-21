@@ -1,0 +1,24 @@
+# Qwen3.5 4B (post-trained): hybrid of Gated DeltaNet and full attention, blocks (L, L, L, F) x 8; full attention
+# 4 KV heads x 256 with partial RoPE (64 of 256 dims, half-split, theta 1e7; text mrope == 1-D RoPE); DeltaNet 16 key
+# heads, 32 value heads x 128. Loaded text-only (Qwen3_5ForCausalLM; HF drops model.visual.* / mtp.*). Tokenizer
+# byte-identical to the 0.8B's. Thinking: the pinned template defaults to ON here (off for the 0.8B); kvt never uses
+# the default: the qwen3_5 chat format renders on / off explicitly from the requested flag, identically for both.
+label = "Qwen3.5-4B"
+hf_id = "Qwen/Qwen3.5-4B"
+revision = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+adapter = "qwen3_5"
+adapter_options = {}
+tokenizer_id = "Qwen/Qwen3.5-4B"
+tokenizer_revision = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+chat = "qwen3_5"
+chat_options = {}
+thinking = "toggle"
+seq_prefix = []
+weights = "bf16"
+fp8_bwd_dtype = "none"
+rope = { k = "half", v = "none", q_pre = "none", k_pre = "none", v_pre = "none", a = "none", b = "none" }
+geometry = { layers = 32, attention_layers = 8, kv_heads = 4, head_dim = 256, linear_k_heads = 16, linear_v_heads = 32, linear_k_dim = 128, linear_v_dim = 128 }
+context_max = 262144          # pinned config max_position_embeddings
+hf_cache = "shm"
+gpus = 1
+prefill_chunk = "none"

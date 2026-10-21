@@ -557,7 +557,8 @@ def test_method_smoke_pair_and_smoke_pipeline() -> None:
 # ------------------------------------------------------------------------------------------------- R1 refactor
 REAL_WINDOW = {"qwen3-0.6b": 32768, "qwen3-1.7b": 32768, "qwen3-4b": 32768, "qwen3-8b": 32768, "qwen3-14b": 32768,
                "qwen3-32b": 32768, "ministral-3b": 262144, "mistral-128b": 262144, "glm4.7-flash": 202752,
-               "glm5.3": 1048576, "ernie-0.3b": 131072, "ernie-21b": 131072}
+               "glm5.3": 1048576, "ernie-0.3b": 131072, "ernie-21b": 131072, "qwen3.5-0.8b": 262144,
+               "qwen3.5-4b": 262144}
 
 
 def test_context_max_is_the_real_window() -> None:

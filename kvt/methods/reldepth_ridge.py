@@ -1,5 +1,6 @@
 """Stage1 relative-depth ridge (KVLingo stage 1): target layer t reads the ``nu`` source layers nearest
-c(t) = t*(S-1)/(T-1) (ties -> lower; :func:`kvt.methods.ridge.relative_depth_band`), through the slots ``routing()``
+c(t) = t*(S-1)/(T-1) (ties -> lower; :func:`kvt.methods.ridge.relative_depth_band`; hybrid layer types:
+:func:`reldepth_bands`), through the slots ``routing()``
 names (slot-major inputs), solved per (target layer, slot) from the fp64 moments in ``GlobalsConfig.fit.solve_dtype``
 (float32, as the old KVLingo base solves): uncentered (the paper's
 no-bias map, ``center = false``) or centered. Per-slot ``intercept``: ``none``; ``fit`` (uncentered + a column of
@@ -24,9 +25,62 @@ from kvt.config.schema import ReldepthRidgeConfig
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.methods.base import Record, Stage1Context, register_stage1
 from kvt.methods.nrmse import Heldout, heldout_pass
-from kvt.methods.ridge import Fallbacks, build_map, fit_layers, relative_depth_band, ridge_from_moments, stage1_rules
-from kvt.models.base import Capability
+from kvt.methods.ridge import (
+    Fallbacks,
+    build_map,
+    fit_layers,
+    group_for,
+    relative_depth_band,
+    ridge_from_moments,
+    stage1_rules,
+)
+from kvt.models.base import CacheSpec, Capability, Routing
 from kvt.models.placement import sync_all
+from kvt.stats.base import FeatureGroup
+
+Bands = dict[str, dict[int, tuple[int, ...]]]
+"""target slot -> target layer -> band: source layer POSITIONS inside the slot's feature group, nearest first."""
+
+
+def per_block(layers: tuple[int, ...], n_layers: int) -> int:
+    """Layers of ``layers`` in one block of the model's layer-type pattern: the shortest period p of the membership
+    of ``range(n_layers)`` in ``layers`` (the layer types the adapter's slots were laid out from, e.g. Qwen3.5's
+    (L, L, L, F): DeltaNet 3, attention 1), counted over the first p layers."""
+    member = [i in set(layers) for i in range(n_layers)]
+    p = next(p for p in range(1, n_layers + 1) if all(member[i] == member[i + p] for i in range(n_layers - p)))
+    return sum(member[:p])
+
+
+def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tuple[FeatureGroup, ...],
+                   nu: int) -> Bands:
+    """The band of every (target slot, target layer):
+
+    * the slot's source group holds EVERY source layer (every pure-attention pair; GLM's index slot, which lives on a
+      subset of the target layers but reads rope_k + latent of all of them): the ``nu`` source layers nearest
+      c = t*(S-1)/(T-1) with t the global target layer, S the group's layer count and T the target layer count;
+    * the group holds a proper subset of the source layers (one layer type of a hybrid: Qwen3.5 DeltaNet or
+      attention): the target slot must live on a proper subset of the target layers too; its p-th layer reads the
+      ``nu * per_block`` group layers nearest c = p*(S-1)/(T-1), S / T = the group's / the slot's layer counts and
+      ``per_block`` = :func:`per_block` of that layer type (equal on both sides): ``nu`` counts BLOCKS.
+    """
+    out: Bands = {}
+    for slot in tgt.slots:
+        grp = group_for(routing[slot.name], groups)
+        s = len(grp.layers)
+        if len(grp.layers) == src.n_layers:
+            out[slot.name] = {t: relative_depth_band(t, s, tgt.n_layers, nu) for t in slot.layers}
+            continue
+        if len(slot.layers) == tgt.n_layers:
+            raise ValueError(f"reldepth_ridge: target slot {slot.name!r} lives on every target layer but its source "
+                             f"group {grp.name} on {s} of {src.n_layers}: no band rule")
+        per = per_block(grp.layers, src.n_layers)
+        if per_block(slot.layers, tgt.n_layers) != per:
+            raise ValueError(f"reldepth_ridge: {slot.name!r} has {per_block(slot.layers, tgt.n_layers)} layers per "
+                             f"target block, its source group {grp.name} {per} per source block")
+        if nu * per > s:
+            raise ValueError(f"reldepth_ridge: nu = {nu} blocks x {per} layers > the {s} source layers of {grp.name}")
+        out[slot.name] = {t: relative_depth_band(p, s, len(slot.layers), nu * per) for p, t in enumerate(slot.layers)}
+    return out
 
 
 @dataclass(frozen=True)
@@ -63,18 +117,15 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     dtype = stage1_rules().fit.solve_dtype
     fallbacks = Fallbacks()
     m = ctx.moments()
-    n_src = len(ctx.groups[0].layers)
-    if any(len(g.layers) != n_src for g in ctx.groups):
-        raise ValueError("reldepth_ridge: feature groups live on different source layer counts")
-    n_tgt = ctx.tgt_cache.n_layers
-
-    def band(t: int) -> tuple[int, ...]:
-        return relative_depth_band(t, n_src, n_tgt, cfg.nu)
+    tgt = ctx.tgt_cache
+    bands = reldepth_bands(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu)
 
     def solve_with(intercept: dict[str, bool]) -> list[SlotLayerMap]:
-        return fit_layers(m, ctx.routing, ctx.groups, ctx.tgt_cache, band, ridge_from_moments,
-                          lambda s: {"lam": cfg.lam, "center": cfg.center, "intercept": intercept[s],
-                                     "solve_dtype": dtype, "fallbacks": fallbacks})
+        return [lm for slot in tgt.slots
+                for lm in fit_layers(m, ctx.routing, ctx.groups, CacheSpec(tgt.n_layers, (slot,)),
+                                     bands[slot.name].__getitem__, ridge_from_moments,
+                                     lambda s: {"lam": cfg.lam, "center": cfg.center, "intercept": intercept[s],
+                                                "solve_dtype": dtype, "fallbacks": fallbacks})]
 
     auto = tuple(s for s in slots if modes[s] == "auto")
     if auto and not ctx.docs().select:
@@ -85,10 +136,24 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
              else list(dict.fromkeys([frozenset(), frozenset(auto)])))
     sync_all()
     rec: dict[str, object] = {"kind": ReldepthRidge.kind, "nu": cfg.nu, "center": cfg.center,
-                              "bands": {str(t): list(band(t)) for t in range(n_tgt)},
+                              "bands": band_record(bands, ctx.routing, ctx.groups, tgt),
                               "solve_fallbacks": dict(fallbacks)}
     return Solved(cfg=cfg, auto=auto, base=base, with_icpt=with_icpt, keeps=tuple(keeps), rec=rec,
                   seconds=time.perf_counter() - t0)
+
+
+def band_record(bands: Bands, routing: Routing, groups: tuple[FeatureGroup, ...], tgt: CacheSpec
+                ) -> dict[str, list[int]]:
+    """target layer (str) -> its band as SOURCE LAYER IDS (= positions when the group holds every source layer, the
+    old record), one per target layer: the slots of one layer must share it."""
+    out: dict[str, list[int]] = {}
+    for slot in tgt.slots:
+        grp = group_for(routing[slot.name], groups)
+        for t, band in bands[slot.name].items():
+            ids = [grp.layers[i] for i in band]
+            if out.setdefault(str(t), ids) != ids:
+                raise ValueError(f"reldepth_ridge: slots of target layer {t} read different bands")
+    return {str(t): out[str(t)] for t in range(tgt.n_layers) if str(t) in out}
 
 
 def _name(s: Solved, keep: frozenset[str]) -> str:

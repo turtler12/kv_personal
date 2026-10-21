@@ -23,7 +23,8 @@ from kvt.models.base import AdapterKind, CacheSpec, ModelAdapter, Placement
 if TYPE_CHECKING:
     from transformers import PretrainedConfig, PreTrainedTokenizerBase
 
-ADAPTERS: dict[AdapterKind, str] = {"gqa": "kvt.models.gqa:GqaAdapter", "mla_dsa": "kvt.models.mla_dsa:MlaDsaAdapter"}
+ADAPTERS: dict[AdapterKind, str] = {"gqa": "kvt.models.gqa:GqaAdapter", "mla_dsa": "kvt.models.mla_dsa:MlaDsaAdapter",
+                                    "qwen3_5": "kvt.models.qwen3_5:Qwen35Adapter"}
 """Adapter kind -> ``module:Class``. A new family is one line here (``ModelSpec.adapter`` names a key)."""
 
 

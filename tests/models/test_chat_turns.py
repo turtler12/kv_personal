@@ -18,9 +18,10 @@ from tests.models.test_chat import MODEL_OF, _need
 REASONING = "Let me think.\nThe meeting voted 7-2, so two members were against."
 CONTENT = "Two members voted against."
 USER = "Some content.\n\nHow many voted against?"
-ON = ("qwen3", "glm4_flash", "glm5")            # formats with a reasoning block
-OFF = ("qwen3", "glm4_flash", "glm5", "mistral3", "ernie4_5")
+ON = ("qwen3", "qwen3_5", "glm4_flash", "glm5")            # formats with a reasoning block
+OFF = ("qwen3", "qwen3_5", "glm4_flash", "glm5", "mistral3", "ernie4_5")
 TEMPLATE_KW = {"qwen3": ({"enable_thinking": True}, {"enable_thinking": False}),
+               "qwen3_5": ({"enable_thinking": True}, {"enable_thinking": False}),
                "glm4_flash": ({"enable_thinking": True}, {"enable_thinking": False}),
                "glm5": ({"reasoning_effort": "high"}, {"reasoning_effort": "high"}),
                "mistral3": (None, {"reasoning_effort": "none"}),
