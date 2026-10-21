@@ -41,6 +41,9 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
   arm's 4B loops too). qonly: quality .38, lb2 .29. Eval tool: scratchpads/qwen35/decode/run_screen.py --map-key <run_key>.
 * stage 2 nu=2 (run key 90de29a523535326): held-out KL .564 -> .162 at step 100 (19 s/step), still improving slowly.
 
+* User (23:15 UTC): nu=6 is never deployable (map cost ~ B's own prefill at nu=6) -> stage-2 nu=6 variant STOPPED (it was
+  ahead: KL .156 @ step 55 vs nu=2 .184); deployable band = nu 2 (maybe 3). nu=6 stays only as the stage-1 sweep ceiling.
+
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
 * Q35-TRAIN DONE (stage 2 works: tilelang 0.1.12 for fla backward on Hopper, ~7-8 s/step est., installed in /root/kvc/.venv); was: trainer

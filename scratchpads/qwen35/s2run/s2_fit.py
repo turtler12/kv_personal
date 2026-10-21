@@ -18,6 +18,7 @@ ap.add_argument("--map", default="sup1k_s2")
 ap.add_argument("--nu", type=int, default=2, help="expected stage1.nu of the map (checked)")
 ap.add_argument("--recompute", choices=("auto", "on", "off"), default="auto",
                 help="SpeedConfig.recompute (never keyed: exact either way)")
+ap.add_argument("--src-cache-gb", default="auto", help="SpeedConfig.heldout_src_cache_gb")
 args = ap.parse_args()
 MAP = args.map
 
@@ -43,6 +44,8 @@ log("FIT_INPUTS " + json.dumps({"stage1_key": fi.stage1_key, "run_key": fi.run_k
 speed = SpeedConfig().over(fi.pair.speed)
 if args.recompute != "auto":
     speed = replace(speed, recompute=args.recompute == "on")
-log(f"speed recompute={speed.recompute}")
+if args.src_cache_gb != "auto":
+    speed = replace(speed, heldout_src_cache_gb=float(args.src_cache_gb))
+log(f"speed recompute={speed.recompute} heldout_src_cache_gb={speed.heldout_src_cache_gb}")
 rkey = fit(fi, speed=speed, stop=NoStop(), log=log)
 log(f"RUN_KEY {rkey} MAP_DIR {paths.hot(paths.map_rel(PAIR, rkey))}")
