@@ -65,6 +65,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 20:35 UTC user: NEW CODE FIRST, keys may change. PAIRS agent drops key-equality; designs evals = dataset x think,
+  pipeline-level evals + pass, recipes; writes a one-time standalone re-keyer scratchpads/cleanup/migrate_data/rekey_results.py
+  (dry-run + report + test) that renames existing /workspace/kvt artifacts to the new keys. RUN IT after the ladder pod finishes
+  (ladder screen + full + think results), then re-render final_plots/ with the new plot code.
 - 20:30 UTC PLOT agent: shading = output length (explicit per-eval output = short/long; reasoning on => long), 'reasoning
   on/off' text per eval, sections by context length, no empty pending groups, commit in footer, re-render command from durable.
   Final plots (final_plots/<source>_<target>.png) = re-rendered with that code after the ladder + think passes finish.
