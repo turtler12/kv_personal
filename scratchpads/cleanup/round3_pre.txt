@@ -5,3 +5,12 @@ Fix the morning-launch blockers filed in scratchpads/cleanup/ifc_READY.md (read 
 4. `kvt run --plan` prints a per-kind step count and a paid-step summary (tests/pipelines_ready/plan_summary.py is the template; delete it once superseded).
 5. LEGACY marking: ' (LEGACY)' / ' (part LEGACY)' bar-label suffix and a `legacy` flag in the plot JSON.
 Skip the A+FT step body (gap 5) unless it is trivial. Keep the code lean.
+Then, from round 2 (read scratchpads/cleanup/ifc_*r2*.md and the '## Round 2' section of docs/SPEEDUPS.md):
+6. Apply the round-2 interface requests: `kvt perf --stage loop` in kvt/cli.py; cuDNN-first SDPA moved into GqaAdapter.forward
+   (one place for every GQA forward; delete the capture.py copy); delete the dead SpeedConfig fields train_batch /
+   heldout_batch / eval_batch and their mentions; DecodeState.fill in the frozen protocol + MlaDecodeState + FakeDecodeState.
+7. GLM safety: the padded engine now prefills fresh MLA prompts with evict+extend; add a GPU check on the pod comparing
+   first-token logits vs the native prefill on GLM-4.7-Flash (weights in /root/kvt/_hot/weights) and fix if it differs
+   beyond bf16 noise.
+8. Directive 5: FILL_TOKENS / FILL_KEYS (and any other fixed speed-only constant you find) derive from free memory via the
+   one shared helper.
