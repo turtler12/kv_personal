@@ -58,7 +58,7 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
 - Step 5 (10:05 UTC): ROUND 3 (adversarial): script scratchpads/cleanup/speedup_round_adv.js, args scratchpads/cleanup/round3_args.json
   (pre = launch blockers + round-2 ifc + GLM MLA fill check + memory-derived constants; must.iteration = nu sweep), run `wf_0fb80422-be6`.
   Workflows run 2 agents at a time; a round takes ~3-4 h, so round 3 ends after 14:00 UTC. Plan: ~13:30 UTC push the last
-  GREEN commit (8fe45f21 = round 2 + round-3 pre-fixes) to lily; when round 3 finishes green, commit + push it; the final
+  GREEN commit (8fe45f21 = round 2 + round-3 pre-fixes) to lily [DONE 13:18 UTC: pushed d941ac93..5666c13b]; when round 3 finishes green, commit + push it; the final
   clean/unify round runs after that (morning report says what is done and what is still running).
 - Round-3 auditor (11:15 UTC): REMAINING_WINS: yes -> ROUND 4 after round 3 (adversarial script), seeded with: cascade
   shared-prefix attention for long-context think decode (~3x), stage-2 train example to its roofline (~110 -> 80 ms, 1.4x),
