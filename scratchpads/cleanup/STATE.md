@@ -15,7 +15,7 @@ tests; tell the user in the morning if a bigger pod is needed for big-model test
 Night schedule (UTC): 06:50 round 2 (run wf_84a8fb7b-d04) || READY agent (pipelines ladder-qwen1.7b / mistral / glm /
 qwen8b-task + docs/RUN.md + tests/pipelines_ready; blockers -> ifc_READY.md); then round 3+ with the ADVERSARIAL script
 scratchpads/cleanup/speedup_round_adv.js (scouts + red-team auditor + correctness breaker + perf skeptic; user 07:10: 'send
-adversarial agents', speedups until LITERALLY nothing else can be found), round 3 args.pre = fix the ifc_READY.md blockers;
+adversarial agents', speedups until LITERALLY nothing else can be found), round 3 args.pre = contents of scratchpads/cleanup/round3_pre.txt (READY done 07:35: 4 pipelines plan clean, suite 1202 passed; blockers GLM parity, fresh-pod restore, concurrent pipelines, plan cost summary, LEGACY labels);
 keep launching rounds while the auditor says REMAINING_WINS: yes; more rounds while time remains and scouts find >=1.3x; by ~13:00 the final
 clean/unify round, docs, suite green, push lily (ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git, works from this VM),
 then the morning report (per-round BEFORE/AFTER/SPEEDUP + RUN.md summary + pod needs).
