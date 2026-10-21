@@ -65,6 +65,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 22:30 UTC user: MISTRAL on 2x B300 (user will provide the pod; same /workspace volume needed). Stage-1 knee sweep first with
+  nu = 4, 8, 12, 16 (Ministral-3B has 26 layers; receiver 88), then stage 2 at the user's nu, then screen6 x 100 think off.
+  LAYOUT agent: memory-derived GPU layout (no H200 counts in pair configs), capability fallbacks, scratchpads/cleanup/b300_smoke.sh
+  (run it first on the B300 pod). One session manages ladder + Mistral (no branch).
 - 22:20 UTC ROUND 4 DONE + COMMITTED + PUSHED with the PAIRS / PLOT / arm-fix work: lily 405c983c (suite 1437 passed, 0 failed).
   The 1x H200 dev pod (213.181.111.152:13947) is NO LONGER NEEDED (told the user); podtest.sh now points at the 4x H200 ladder pod
   (212.247.220.135:13576; /root/kvc there is the old 58146401 checkout + local edits: podtest uses its own synced dirs, but it
