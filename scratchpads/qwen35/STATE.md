@@ -44,6 +44,14 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
 * User (23:15 UTC): nu=6 is never deployable (map cost ~ B's own prefill at nu=6) -> stage-2 nu=6 variant STOPPED (it was
   ahead: KL .156 @ step 55 vs nu=2 .184); deployable band = nu 2 (maybe 3). nu=6 stays only as the stage-1 sweep ceiling.
 
+* STAGE-2 map nu=2 (90de29a523535326, best held-out KL .1450 @320) screen6 n=100, src / stage-1 / STAGE-2 / rcv:
+  arc .39/.30/.41/.48, quality .43/.53/.55/.79 (s2-src +.12 sig), lb2 .32/.24/.33/.42, deveval .13/.19/.30/.39
+  (s2-src +.17 sig, gap 65%); math500 + zebralogic pending. Zebra 0.8B 0.00 = real model limit (diagnosed).
+* USER RULE (23:40 UTC): generation always uses each model's RECOMMENDED sampling. kvt global [sampling] = Qwen3 card values
+  (ladder fine); Qwen3.5 card differs (thinking T1.0/p.95/k20/presence 1.5). Q35-SAMPLING agent: per-model sampling on
+  ModelSpec + presence_penalty in the sampler (existing keys unchanged). THEN: regenerate the 4B answer set, retrain stage 2,
+  re-run screen6 (choice evals unaffected). Rank-64 variant (old answers) running on GPU 1 as a one-knob comparison only.
+
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
 * Q35-TRAIN DONE (stage 2 works: tilelang 0.1.12 for fla backward on Hopper, ~7-8 s/step est., installed in /root/kvc/.venv); was: trainer
