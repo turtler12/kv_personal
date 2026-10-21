@@ -89,6 +89,7 @@ The next credible iteration should add task-shaped training examples such as iss
 
 ## Artifacts
 
+- `checkpoint/adapter-step64.pt`: selected trained adapter checkpoint, SHA-256 `f5c16410e93ce525e14ad899cbec2b745aa735e9654ced893db00f8377017e15`
 - `protocol.json`: frozen experiment protocol and gates
 - `summary.json`: concise final metrics and decision
 - `data/`: pinned code-curriculum manifest
@@ -100,6 +101,10 @@ The next credible iteration should add task-shaped training examples such as iss
 - `remote-artifacts/fresh-lookup-eval/`: fresh task and latency evaluation
 - `repro/`: dataset, training, selection, and evaluation scripts
 
-The selected checkpoint remains on the experiment host at:
+The selected checkpoint is packaged locally at:
+
+`checkpoint/adapter-step64.pt`
+
+The original copy remains on the experiment host at:
 
 `/home/ubuntu/instruct-coder-run-20261020/adapter-campaign-v1/long-gated-r8-seed20261022/checkpoint-step-00064.pt`
