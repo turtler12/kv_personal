@@ -67,8 +67,8 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
 - 17:20 UTC user decisions (ladder): answers cap 1024 for ALL receivers (drop the 8B 4096 override); natives local
   (OpenRouter has only Qwen3-14B/32B, fp8/int4, mostly no logprobs -> not usable); drop long-QA thinking-on + deveval/bcb_think,
-  thinking on only for zebralogic; suite core13 for the full pass; FIRST PASS = screen6 (arc, quality_off, longhealth_off,
-  deveval, math500, zebralogic) x first 100 items. Passed to the LADDER agent (it owns these config edits).
+  thinking on only for zebralogic; suite core13 for the full pass; FIRST PASS = screen6 (arc, quality_off, longbench2_off,
+  deveval, math500, zebralogic) x first 100 items, as a SETTING (pipeline screen_suite / screen_n / full, defaults in globals). Passed to the LADDER agent (it owns these config edits).
 - 17:10 UTC user: Qwen nu = 8 (knee already checked by the user; keep sup1k nu 8). Next real run = the Qwen LADDER the canonical
   way (1.7B -> 4B/8B/14B/32B, fresh with the new code). LADDER-READY agent: makes /workspace/kvt complete for a fresh pod (data
   pins), dry-starts the ladder on the dev pod, fixes RUN.md. Open user decisions: natives fresh vs migrated, 8B answers cap,
