@@ -65,6 +65,11 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 21:25 UTC round-4 BREAKER report came to the lead (my SendMessage 'resumed' it out of the workflow). BROKEN: (1) slot cache
+  chunked read FileNotFoundError on eviction between pieces (fix: one fd per lookup, header size check); (2) stage-2 auto teacher
+  memo = min(need, room) can take the whole room -> forward OOM (fix: resolve_speed caps the memo; controls path too). Pre-existing:
+  paged pool of exactly the longest row + shared prefix. Tests: tests/perf_eq/attack_r4_*. If the workflow's breaker/skeptic
+  never resolve, STOP the workflow and run a measure agent by hand with these reports. LESSON: never SendMessage workflow agents.
 - 20:40 UTC user: TELL THE USER as soon as the 1x H200 dev pod (213.181.111.152:13947) is no longer needed (round 4 measured +
   committed, final clean round + suite done); the 4x H200 ladder pod stays.
 - 20:35 UTC user: NEW CODE FIRST, keys may change. PAIRS agent drops key-equality; designs evals = dataset x think,
