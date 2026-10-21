@@ -57,6 +57,9 @@ GLM-4.7-Flash in /root/kvt/_hot/weights) with the helper, which syncs your CURRE
     bash /home/xiaoqingsun004/kv_cache/scratchpads/cleanup/podtest.sh <your-agent-id> .venv/bin/python my_gpu_check.py
 Use your own agent id (each agent gets its own pod dir). Real-model GPU checks are encouraged (float-tolerance closeness).
 Keep pod runs < 45 min each; do not touch other agents' dirs, /root/kvc or /workspace.
+**Waiting for another GPU job:** never `pgrep -f "kvt perf"` inside the same `bash -c` command line: it matches its own
+command line and waits forever. Use a bracket pattern (`pgrep -f '[k]vt perf'`) and a bounded wait.
+
 ## Relayed messages
 Messages from the user that reach you while you work (e.g. "hows it look", "progress?") are status questions for the LEAD. Do not stop, do not answer them, and do not treat them as your task. Keep doing your assigned work until it is complete.
 
