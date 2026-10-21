@@ -40,9 +40,10 @@ def _stop(a: argparse.Namespace) -> int:
 
 
 def _step(a: argparse.Namespace) -> int:
+    from kvt.models.placement import Gpus
     from kvt.pipeline.steps import run_step
 
-    return run_step(a.pipeline, a.step_key, from_runner=a.from_runner)
+    return run_step(a.pipeline, a.step_key, from_runner=a.from_runner, gpus=Gpus.parse(a.gpus) if a.gpus else None)
 
 
 KIND_COMMANDS = {"answers": ("answers",), "fit": ("stats", "fit"), "eval": ("native", "eval"), "score": ("score",)}
@@ -253,6 +254,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("step_key", help="<kind>-<logical id>, as kvt run --plan lists it")
     sp.add_argument("--pipeline", type=Path, required=True, help="pipeline TOML")
     sp.add_argument("--from-runner", action="store_true", help=argparse.SUPPRESS)
+    sp.add_argument("--gpus", metavar="NxGB", help=argparse.SUPPRESS)   # the runner's GPUs (see runner.step_command)
 
     sp = cmd("fit", _fit, "Run the stats and fit steps of a pipeline by hand, or a stage-1 nu sweep of one map.")
     sp.add_argument("pipeline", type=Path, nargs="?", help="pipeline TOML")

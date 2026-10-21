@@ -22,6 +22,7 @@ from kvt.pipeline.base import StepKey
 if TYPE_CHECKING:
     from kvt.config.schema import EvalSpec, ModelSpec, PairConfig, SpeedConfig
     from kvt.evals.run import Loaded
+    from kvt.models.placement import Gpus
     from kvt.pipeline.base import StepContext
     from kvt.pipeline.dag import Node, PlanContext
     from kvt.train.base import Stage2Data
@@ -799,7 +800,7 @@ def _stream_mates(p: Any, node: Node, led: Any, ran: set[str]) -> list[Node]:
     return [m for m in mates if body.streams_with(m.body(), speed, step_context(m, p.ctx, led).speed)]
 
 
-def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
+def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None = None) -> int:
     """``kvt step <key> --pipeline P``: rebuild the DAG, find the node (refused when the frozen plan disagrees) and
     run its body with a ledger heartbeat. From the runner the process then runs every further node the runner gave
     it (its ledger rows are ``running`` with this pid: eval nodes of the same arm, ``kvt.pipeline.runner`` Batches) on
@@ -817,7 +818,7 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
     from kvt.pipeline.runner import OOM_ERROR, OOM_EXIT, planned, step_context
     from kvt.store import sync, writer
 
-    p = planned(pipeline)
+    p = planned(pipeline, gpus)
     node: Node | None = p.node(key)
     led = Ledger()
     prev: dict[str, object] | None = None

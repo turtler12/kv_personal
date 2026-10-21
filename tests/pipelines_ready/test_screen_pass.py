@@ -61,9 +61,11 @@ def _digests(dag: Dag) -> dict[str, str]:
 def test_committed_file_is_stage_2(stages: tuple[PlanContext, list[Dag]]) -> None:
     ctx, dags = stages
     pipe = ctx.pipeline
-    assert (pipe.evals, pipe.think, pipe.pass_, pipe.screen_n) == (("screen6",), ("off",), "full", 100)
-    assert all((j.evals, j.think) == (("screen6",), ("off",)) for j in pipe.jobs)   # inherited from the pipeline
-    assert _digests(plan(ctx)) == _digests(dags[1])
+    evals = ("screen6", "deveval@on", "math500@on")    # + DevEval / MATH-500 with reasoning on (user, 2026-10-21)
+    assert (pipe.evals, pipe.think, pipe.pass_, pipe.screen_n) == (evals, ("off",), "full", 100)
+    assert all((j.evals, j.think) == (evals, ("off",)) for j in pipe.jobs)   # inherited from the pipeline
+    committed, stage2 = _digests(plan(ctx)), _digests(dags[1])
+    assert {k: committed[k] for k in stage2 if k in committed} == stage2   # stage 2 is in it, digests unchanged
 
 
 def test_each_stage_plans_cleanly(stages: tuple[PlanContext, list[Dag]]) -> None:

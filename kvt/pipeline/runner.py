@@ -59,6 +59,7 @@ from typing import IO, Literal
 
 from kvt import paths
 from kvt.config.schema import PipelineConfig, RunnerRules, SpeedConfig
+from kvt.models.placement import GB, Gpus
 from kvt.pipeline.base import StepContext, StepKey
 from kvt.pipeline.dag import Dag, Node, PlanContext, load_context, nodes, plan, plan_diff, plan_lines
 from kvt.pipeline.ledger import Ledger, effective_speed, halve_auto
@@ -86,9 +87,14 @@ EXIT_OK, EXIT_FAILED, EXIT_PLAN, EXIT_STOPPED, EXIT_WRITER = 0, 1, 2, 3, 4
 Command = Callable[[StepKey], Sequence[str]]
 
 
-def step_command(pipeline: Path) -> Command:
-    """``python -m kvt step <key> --pipeline <pipeline> --from-runner`` with this interpreter."""
-    return lambda key: [sys.executable, "-m", "kvt", "step", str(key), "--pipeline", str(pipeline), "--from-runner"]
+def step_command(pipeline: Path, gpus: Gpus) -> Command:
+    """``python -m kvt step <key> --pipeline <pipeline> --from-runner --gpus <the runner's GPUs>`` with this
+    interpreter. A step process sees only its own devices (CUDA_VISIBLE_DEVICES), so it must plan with the runner's
+    GPU description, not detect its own: ``gpus = "auto"`` would otherwise give it another DAG (shard counts, plot
+    dependencies) than the runner's."""
+    desc = [] if gpus.mem is None else ["--gpus", f"{gpus.count}x{gpus.mem / GB:.9f}"]
+    return lambda key: [sys.executable, "-m", "kvt", "step", str(key), "--pipeline", str(pipeline), "--from-runner",
+                        *desc]
 
 
 def pid_alive(pid: int | None) -> bool:
@@ -623,9 +629,10 @@ class Planned:
         return self.dag.steps[k]
 
 
-def planned(pipeline: Path) -> Planned:
-    """For ``kvt step <key> --pipeline P``: the pipeline's DAG and frozen plan."""
-    ctx = load_context(Path(pipeline))
+def planned(pipeline: Path, gpus: Gpus | None = None) -> Planned:
+    """For ``kvt step <key> --pipeline P [--gpus NxGB]``: the pipeline's DAG (on the runner's GPUs when given) and
+    frozen plan."""
+    ctx = load_context(Path(pipeline), gpus=gpus)
     frozen = frozen_plan(ctx.pipeline.name)
     return Planned(nodes(ctx), ctx, {s["key"]: s["digest"] for s in frozen["steps"]} if frozen else {})  # type: ignore[index]
 
@@ -698,7 +705,7 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
     io = IoWorker(rules, pod, events=lambda e, d: runner.event(None, e, d) if runner else None,
                   heartbeat_fn=lambda p: writer.heartbeat(ctx.pipeline.name, p))
     runner = Runner(dag, pipeline=ctx.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(ctx.devices().count),
-                    command=step_command(Path(pipeline).resolve()), ctx=ctx, io=io)
+                    command=step_command(Path(pipeline).resolve(), ctx.devices()), ctx=ctx, io=io)
     runner.start()
     io.start()
     try:

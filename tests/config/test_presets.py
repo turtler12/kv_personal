@@ -467,7 +467,8 @@ def test_job_evals_are_what_ran() -> None:
     # the ladder runs screen6 as committed, then core13 (user, 2026-10-21); the 8B task study adds the long-QA
     # thinking-on evals its task maps / controls are evaluated on (own_task)
     screen6 = list(reg.select(("screen6",), ("off",)))
-    assert set(map(tuple, ids("ladder-qwen1.7b").values())) == {tuple(screen6)} and set(screen6) < set(core13)
+    assert set(map(tuple, ids("ladder-qwen1.7b").values())) == {tuple(screen6 + ["deveval@on", "math500@on"])}
+    assert set(screen6) < set(core13)
     assert ids("qwen8b-task") == {"qwen3-1.7b__qwen3-8b": core13 + [
         "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]}
     assert ids("mistral") == {"ministral-3b__mistral-128b": list(reg.select(("mistral13",), ("off",)))}
