@@ -65,6 +65,9 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 18:40 UTC a BRANCH session (CodeOpt [023182], user-assigned) works ONLY on the Qwen3.5 DeltaNet mapper: branch qwen35-mapper,
+  worktree ~/kv_cache_qwen35 (shares .git). It does not touch ~/kv_cache, lily, the two pods or /workspace/kvt. Do not delete that
+  worktree or branch.
 - 18:35 UTC user: CLEAN fresh start. Data conversion = one-time STANDALONE script (scratchpads/cleanup/migrate_data/, ANSWERS
   agent), nothing in kvt imports it. Legacy dropped from code: PAIRS agent removes legacy map entries / legacy backends /
   legacy endpoint + schema support; the FINAL CLEAN ROUND deletes kvt/migrate/ and the plot LEGACY labels (+ their tests)
