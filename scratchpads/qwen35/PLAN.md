@@ -44,7 +44,8 @@ B: 32 layers = 8 blocks (24 L + 8 F: F at 3,7,..,31). Same 1:3 ratio, different 
    nu sweep 1..6 blocks: per-slot held-out R^2 (centred + uncentred) and NRMSE per layer; derived: post-SiLU-L2 k cosine,
    per-head bias / RMS of g = log alpha, beta error, alpha distribution; state level: rebuilt-S relative Frobenius error vs
    length (1k / 4k / 16k / 32k) and readout error; NLL of token L-1 for all-mapped, oracle-S + mapped-attention,
-   mapped-S + oracle-attention, zero-S floor. A fresh Qwen3 1.7B -> 8B K/V reference in the same run/settings.
+   mapped-S + oracle-attention, zero-S floor. NO Qwen3 run on this branch (user): compare against the
+   running ladder's qwen3-1.7b -> qwen3-8b stage-1 outputs (same settings; read its fit / NRMSE / NLL records, read-only).
 2. Then (if learnable) a preliminary stage-2 run + quality / deveval screen.
 
 ## Not in scope here
