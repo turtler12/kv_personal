@@ -73,7 +73,9 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   (ladder screen + full + think results), then re-render final_plots/ with the new plot code.
 - 20:30 UTC PLOT agent: shading = output length (explicit per-eval output = short/long; reasoning on => long), 'reasoning
   on/off' text per eval, sections by context length, no empty pending groups, commit in footer, re-render command from durable.
-  Final plots (final_plots/<source>_<target>.png) = re-rendered with that code after the ladder + think passes finish.
+  Final plots = re-rendered with that code after the ladder + think passes finish: final_plots/<source>_<target>.png per pair
+  + final_plots/qwen3-1.7b_ladder.png (combined: every native + generic map of the 4 pairs). PLOT agent generalising: one plot
+  kind over a list of pairs (pair plot = 1 pair, ladder = N pairs).
 - 20:25 UTC QUEUED on the ladder pod (user): deveval_think + math500_think (reasoning on) at full n after the current full pass:
   /root/queue_think.sh (pid 79392) waits for runner 78312 to exit, runs /root/queue_think.py (adds the 2 evals to the 4 Qwen
   pair selections + the ladder jobs, local pod edits) and starts `kvt run --replan`; log /root/queue_think.log. Dry-run plan OK.
