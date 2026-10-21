@@ -8,7 +8,7 @@
 # linked into each agent's KVT_HOT). After a pod restart run pod_bootstrap.sh first.
 set -euo pipefail
 ID=$1; shift
-POD="root@213.181.111.152"; PORT=13947; KEY=~/.ssh/id_ed25519
+POD="root@212.247.220.135"; PORT=13576; KEY=~/.ssh/id_ed25519
 SRC=/home/xiaoqingsun004/kv_cache
 DST=/root/kvc-test/$ID
 # The lead VM -> pod link is slow and lossy (~30-250 KB/s per TCP connection): reuse ONE ssh connection, compress, and

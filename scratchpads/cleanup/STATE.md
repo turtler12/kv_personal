@@ -65,6 +65,11 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 22:20 UTC ROUND 4 DONE + COMMITTED + PUSHED with the PAIRS / PLOT / arm-fix work: lily 405c983c (suite 1437 passed, 0 failed).
+  The 1x H200 dev pod (213.181.111.152:13947) is NO LONGER NEEDED (told the user); podtest.sh now points at the 4x H200 ladder pod
+  (212.247.220.135:13576; /root/kvc there is the old 58146401 checkout + local edits: podtest uses its own synced dirs, but it
+  needs /root/kvc/.venv -> on that pod the venv is $KVT_HOT/_hot/venv: fix the venv link in podtest before using it there).
+  Next: ladder think pass finishes -> rekey_results.py --apply -> final_plots/ -> Mistral (user picks nu) -> final clean round.
 - 21:55 UTC round-4 SKEPTIC done (workflow journal has breaker + skeptic results; measure:r4 started 21:52). Follow-ups for the
   final clean round if the measurer does not cover them: (a) slot cache: cache an entry only when bytes / measured read bandwidth <
   measured prefill time (per model+stride), evict stride-1 select entries before train entries, write select entries only when a
