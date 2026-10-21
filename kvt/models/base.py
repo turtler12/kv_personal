@@ -254,6 +254,12 @@ class DecodeState(Protocol):
         logits [V] fp32."""
         ...
 
+    def fill(self, slots: Sequence[int], prompts: Sequence[Tensor], start: int = 0) -> Tensor:
+        """Write each prompt [n_b] into its slot at columns ``start..start + n_b - 1`` (positions = columns; every slot
+        already holds the same first ``start`` columns: 0 = a fresh prompt, else one inserted document prefix) in one
+        batched forward; return each prompt's next-token logits [k, V] fp32. The engine batches refills through it."""
+        ...
+
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
         """One token per slot: ``ids`` [n_slots] int64, ``active`` [n_slots] bool. Returns logits [n_slots, V] fp32;
         inactive slots are left unchanged and their logit rows are unspecified (engines ignore them)."""
@@ -580,6 +586,17 @@ def shifted_feed(past: int, position_ids: Tensor, attention_mask: Tensor | None)
     t = int(position_ids.shape[-1])
     ref = torch.arange(past, past + t, device=position_ids.device)
     return not bool((position_ids == ref).all())
+
+
+def sdpa_first() -> AbstractContextManager[None]:
+    """The SDPA backend priority of every adapter forward: cuDNN's fused attention first (about 1.9x flash at 32k
+    causal GQA on Hopper, forward and backward), then flash, mem-efficient, math. A GPU, shape or mask cuDNN refuses
+    falls through to the next (CPU: math), so it is portable. The same causal softmax with another tiling: outputs
+    agree to bf16 rounding (tests/perf_eq/stage1_r2_gpu_check.py)."""
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+
+    return sdpa_kernel([SDPBackend.CUDNN_ATTENTION, SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION,
+                        SDPBackend.MATH], set_priority=True)
 
 
 def exactly_one_start(ids: Sequence[int], start: Sequence[int]) -> None:

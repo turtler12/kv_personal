@@ -111,10 +111,10 @@ Rules:
 ## 9. Storage, resume, runner
 - **Roots:** durable `/workspace/kvt` (`data/ policy/ stats/ maps/ controls/ results/ resume/ runs/`). Hot `/root/kvt` is never pushed. Only `kvt/paths.py` reads `KVT_DURABLE / KVT_HOT / KVT_POD`.
 - **Push and restore:**
-  - one writer;
+  - one writer per pipeline;
   - push copies from a local snapshot, writes the sidecar last, never deletes and never truncates;
-  - restore is serial and copies only what the DAG needs.
-- **Pod ownership:** one active pod per durable tree (`WRITER`; take it over only with a manual `--takeover`).
+  - restore is serial: the whole `data/` tree first, then only what the DAG needs.
+- **Pod ownership:** one active pod per pipeline (`WRITERS/<p>.json`, listing its output keys; take it over only with a manual `--takeover`). Pipelines with disjoint outputs run at once on pods sharing the durable tree; one whose outputs another running pipeline lists is refused.
 - **Everything resumes:**
   - answers, rows and scores: per row;
   - stage-1 moments: every N docs;

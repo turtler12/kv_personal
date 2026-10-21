@@ -12,7 +12,6 @@ configs, and checked by ``kvt run --plan`` before anything runs.
     native(model, e, screen) → native(model, e, full)          independent of every fit (shared across pairs)
     score(e, screen) after its eval (and scorer_env); score(full) after eval(full) and score(screen)
     plot(<plot>, screen|full) after every terminal step of its pairs and phase
-    parity(endpoint)                                optional local-vs-OpenRouter report, nothing depends on it
 
 A full eval depends on its own screen (both extend the same RowLog) and on the screen score (screen, score, then full);
 a full score depends on the screen score (same score file). Plots are leaves. A job with ``stop_after_screen`` gets no
@@ -36,14 +35,14 @@ made by the body factory of its kind (``kvt.pipeline.steps.STEP_KINDS``) from ``
 **Plan checks** (errors stop ``kvt run``): every cross-file rule of ``kvt.config.validate`` (``check_pair`` per job
 pair, ``check_pipeline``: selection, scopes, trace budgets, thinking, supervision, lengths, paid calls, layouts, plots),
 with the tokenizer fingerprints of the cached pinned tokenizers (uncached is a warning); plus method capabilities,
-arm resolution (choice evals local only), the thinking mode of traces / eval-rows generations, a paid parity report,
+arm resolution (choice evals local only), the thinking mode of traces / eval-rows generations,
 and every step's GPUs fit the pod.
 """
 
 from __future__ import annotations
 
 import logging
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -90,14 +89,13 @@ COST: dict[tuple[str, str | None], float] = {
     ("weights", None): 0.5, ("scorer_env", None): 0.5, ("answers", None): 2.0, ("traces", "full"): 2.0,
     ("stats", None): 2.0, ("fit", None): 4.0, ("control", None): 3.0, ("native", "screen"): 0.3,
     ("native", "full"): 1.5, ("eval", "screen"): 0.3, ("eval", "full"): 1.5, ("score", "screen"): 0.1,
-    ("score", "full"): 0.2, ("plot", "screen"): 0.02, ("plot", "full"): 0.02, ("parity", None): 0.3,
+    ("score", "full"): 0.2, ("plot", "screen"): 0.02, ("plot", "full"): 0.02,
 }
 """Rough relative cost per (kind, phase), only for critical-path ordering (no timings are measured)."""
 TIER: dict[tuple[str, str | None], int] = {
     ("weights", None): 0, ("scorer_env", None): 0, ("answers", None): 0, ("traces", "full"): 0, ("stats", None): 0,
     ("fit", None): 0, ("control", None): 0, ("native", "screen"): 1, ("eval", "screen"): 2, ("score", "screen"): 3,
     ("native", "full"): 4, ("eval", "full"): 4, ("score", "full"): 5, ("plot", "screen"): 6, ("plot", "full"): 6,
-    ("parity", None): 7,
 }
 _N_KINDS = frozenset({"eval", "native", "traces", "answers"})
 """Kinds merged by id with the largest n (answers: rows)."""
@@ -264,6 +262,13 @@ class Dag:
     def ready(self, done: frozenset[StepKey]) -> list[StepKey]:
         """Steps not done whose dependencies are all done."""
         return [k for k, n in self.steps.items() if k not in done and all(d in done for d in n.deps)]
+
+    def output_keys(self) -> list[str]:
+        """The logical durable outputs of this plan (``<kind>:<out>``, plus the scorer of a score; hot-only weights /
+        scorer envs and the pipeline's own plots left out), checked against other running pipelines by
+        ``kvt.store.writer.claim``."""
+        return sorted({f"{k.kind}:{n.spec.out}" + (f":{n.spec.extent['scorer']}" if k.kind == "score" else "")
+                       for k, n in self.steps.items() if k.kind not in ("weights", "scorer_env", "plot")})
 
     def children(self) -> dict[StepKey, list[StepKey]]:
         out: dict[StepKey, list[StepKey]] = {k: [] for k in self.steps}
@@ -533,8 +538,6 @@ class _Builder:
         controls = tuple(c for c in job.controls if c in pair.controls)
         fits = {m: self.fit(pair, m) for m in maps}
         ctrls = {c: self.control(pair, c) for c in controls}
-        if pair.backends.parity_n > 0:
-            self.parity(pair, where)
         if not job.stop_after_screen:
             self.full_pairs.add(pair.name)
         sel = pair.evals
@@ -622,22 +625,6 @@ class _Builder:
                             deps=[ev, *prev, *env])
         self.terminal[(pair.name, phase)].append(last)
         return last
-
-    def parity(self, pair: PairConfig, where: str) -> None:
-        b = pair.backends
-        for model, spec in ((pair.receiver, b.answers), *b.natives.items()):
-            backend = self.ctx.backend(spec)
-            if backend.endpoint is None:
-                continue
-            if not self.ctx.pipeline.allow_paid:
-                self.issue("error", where, f"parity report on {spec} is a paid OpenRouter call; set allow_paid = true")
-            ep = backend.endpoint.name
-            self.add("parity", (ep, model), None,
-                     out=h16({"format": "kvt-plan-parity-v1", "endpoint": backend.identity(),
-                              "model": self.model(model).identity()}),
-                     extent={"endpoint": ep, "n": b.parity_n},
-                     args={"pair": pair.name, "model": model, "endpoint": ep, "n": b.parity_n},
-                     res=replace(_gpu_res(self.model(model).gpus), tokens={f"openrouter:{ep}": 1}), loads=(model,))
 
     def fingerprints(self, pair: PairConfig) -> dict[str, str] | None:
         """Tokenizer fingerprints of source and receiver for ``check_pair`` (#20): None when both pin the same
@@ -739,8 +726,6 @@ def _label(r: _Req) -> str:
         return f"score {a['scorer']} {a['arm']} {a['eval']} {r.phase} n={r.n}"
     if r.kind == "answers":
         return f"answers {a['receiver']} {a['prompts']} cap={a['cap']} rows={r.n} {a['backend']}"
-    if r.kind == "parity":
-        return f"parity {a['model']} {a['endpoint']} n={a['n']}"
     return f"{r.kind} {r.name.replace('/', ' ')}"
 
 
@@ -790,12 +775,21 @@ def _build(b: _Builder) -> Dag:
 
 
 def plan_lines(dag: Dag, *, done: Mapping[StepKey, str] | None = None) -> list[str]:
-    """Human plan listing: one line per step (dependency order) with GPUs, deps and done state, then the issues."""
+    """Human plan listing: one line per step (dependency order) with GPUs, deps and done state, then the step count
+    per (kind, phase, GPUs), the paid OpenRouter steps (answers / natives on an ``openrouter:`` backend, judge scores)
+    with their rows, and the issues."""
     lines = [f"pipeline {dag.pipeline}: {len(dag.steps)} steps"]
     for k in dag.topo():
         n = dag.steps[k]
         state = "" if done is None else f" [{done.get(k, '?')}]"
         lines.append(f"  {k}  {n.label}  gpus={n.res.gpus}{state}"
                      + (f"  after {', '.join(str(d) for d in n.deps)}" if n.deps else ""))
+    kinds = Counter((k.kind, n.phase or "-", n.res.gpus) for k, n in dag.steps.items())
+    lines.append("steps per kind:")
+    lines += [f"  {kind:10s} {phase:6s} gpus={g}  x{c}" for (kind, phase, g), c in sorted(kinds.items())]
+    paid = [n for n in dag.steps.values() if any(t.startswith("openrouter:") for t in n.res.tokens)]
+    rows = sum(int(n.spec.extent.get("n") or n.spec.extent.get("rows") or 0) for n in paid)   # type: ignore[call-overload]
+    lines.append(f"paid OpenRouter steps: {len(paid)} ({rows} rows)")
+    lines += [f"  {n.label}" for n in paid]
     lines += [str(i) for i in dag.issues]
     return lines

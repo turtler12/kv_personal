@@ -142,7 +142,7 @@ def test_pair(cfg_root: Path) -> None:
     assert pair.layout == s.LayoutConfig.one_gpu() and pair.stage1_context_len == {} and pair.backends.parity_n == 20
     assert pair.maps["sup1k"].evals == "selection" and pair.arms[1] == "map:sup1k"
     assert pair.maps["sup1k"].legacy_run_key is None and pair.backends.legacy == {}
-    assert pair.speed.teacher_memo_gb == 420.0 and pair.speed.train_batch == "auto"
+    assert pair.speed.teacher_memo_gb == 420.0 and pair.speed.ring_slots == "auto"
     assert pair.evals.n_all is None
     _round_trip(pair)
 

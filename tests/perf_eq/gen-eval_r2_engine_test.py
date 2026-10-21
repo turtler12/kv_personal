@@ -135,15 +135,56 @@ def test_fill_equals_full_forward(family: str, tmp_path: Path) -> None:
     assert rel(one, full) <= 1e-5
 
 
-def test_fill_groups() -> None:
-    from kvt.engine.padded import FILL_KEYS, FILL_TOKENS, fill_groups
+@pytest.mark.parametrize("name", ["glm4_moe_lite", "glm_moe_dsa"])
+def test_mla_fill_equals_native_prefill(name: str, tmp_path: Path) -> None:
+    """``MlaDecodeState.fill``: k right-padded prompts (or tails after one inserted document prefix) in one forward,
+    written over a used slot, give each prompt's native-prefill logits; ``extend`` is a one-row fill."""
+    from tests.models_mla.mla_helpers import load, rel
 
-    assert fill_groups([5, 3, 9], 0) == [[1, 0, 2]]
-    assert fill_groups([FILL_TOKENS + 1, 10], 0) == [[1], [0]]
-    half = FILL_TOKENS // 2
-    assert fill_groups([half, half, half], 0) == [[0, 1], [2]]
-    long_doc = FILL_KEYS // 2 - 10
-    assert fill_groups([10, 10, 10], long_doc) == [[0, 1], [2]]   # two rows of a long prefix per forward
+    fx = build(name, tmp_path)
+    a = load(fx, fp32=True)
+    ds = a.new_decode_state(4, 64)
+    with torch.no_grad():
+        ds.insert(1, a.prefill(fx.ids(20, 4)[None]).cache, 20)    # slot 1 is in use before the fill replaces it
+        prompts = {0: fx.ids(9, 1), 1: fx.ids(30, 2), 3: fx.ids(1, 3)}
+        got = ds.fill(list(prompts), list(prompts.values()))
+        for b, p in enumerate(prompts.values()):
+            assert rel(got[b], a.prefill(p[None]).logits[0, -1].float()) <= 1e-4, (name, b)
+        assert ds.lengths().tolist() == [9, 30, 0, 1]
+        doc = fx.ids(40, 5)
+        cache = a.prefill(doc[None]).cache
+        tails = {2: fx.ids(7, 6), 0: fx.ids(3, 7), 3: fx.ids(12, 8)}
+        for slot in tails:
+            ds.insert(slot, cache, 40)
+        got = ds.fill(list(tails), list(tails.values()), 40)
+        for b, t in enumerate(tails.values()):
+            assert rel(got[b], a.prefill(torch.cat([doc, t])[None]).logits[0, -1].float()) <= 1e-4, (name, b)
+        one = ds.extend(2, fx.ids(4, 9))
+        full = a.prefill(torch.cat([doc, tails[2], fx.ids(4, 9)])[None]).logits[0, -1].float()
+        assert rel(one, full) <= 1e-4
+    assert ds.lengths().tolist() == [43, 30, 51, 52]
+
+
+def test_fill_groups() -> None:
+    from kvt.engine.padded import fill_groups
+
+    lim = (100, 1000)                                               # (new tokens, rows x keys)
+    assert fill_groups([5, 3, 9], 0, lim) == [[1, 0, 2]]
+    assert fill_groups([101, 10], 0, lim) == [[1], [0]]
+    assert fill_groups([50, 50, 50], 0, lim) == [[0, 1], [2]]
+    assert fill_groups([10, 10, 10], 490, lim) == [[0, 1], [2]]    # two rows of a long prefix per forward
+
+
+def test_fill_limits_follow_free_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The refill limits scale with the free memory the shared probe reports (portable: no H200 constant)."""
+    from kvt.engine import padded
+
+    a = FakeMlaAdapter.build(FakeConfig(family="mla_dsa", seed=3, vocab=61))
+    monkeypatch.setattr(padded, "free_bytes", lambda d: 1 << 30)
+    small = padded.fill_limits(a)
+    monkeypatch.setattr(padded, "free_bytes", lambda d: 8 << 30)
+    big = padded.fill_limits(a)
+    assert big[1] == pytest.approx(8 * small[1], rel=1e-3) and big[0] >= small[0] >= 1
 
 
 if __name__ == "__main__":   # write the goldens with the engine BEFORE the change

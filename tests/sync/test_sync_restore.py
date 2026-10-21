@@ -107,7 +107,8 @@ def test_never_durable_to_durable(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 
 
 def test_restore_pipeline_scope(roots: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch) -> None:
-    """runs/<p>/ + every node's inputs and outputs, then resume state only of the nodes not done after that."""
+    """data/ first (bodies read the data pins to name their inputs), then runs/<p>/ + every node's inputs and outputs,
+    then resume state only of the nodes not done after that."""
     from kvt.pipeline.base import Resources, StepKey
     from kvt.pipeline.dag import Dag, Node, StepSpec
     from kvt.pipeline.runner import restore_pipeline
@@ -123,6 +124,8 @@ def test_restore_pipeline_scope(roots: tuple[Path, Path], monkeypatch: pytest.Mo
             return (self.out,)
 
         def inputs(self) -> tuple[str, ...]:
+            if not (hot / "data/pin/MANIFEST.json").is_file():   # like read_pin on a fresh pod
+                raise FileNotFoundError("data/pin/MANIFEST.json")
             return ()
 
         def resume_rels(self) -> tuple[str, ...]:
@@ -131,7 +134,7 @@ def test_restore_pipeline_scope(roots: tuple[Path, Path], monkeypatch: pytest.Mo
         def done(self) -> bool:
             return (hot / self.out).exists()
 
-    for rel in ("runs/p/plan.json", "maps/p/a/record.json", "resume/a/j/stage2/A/SLOT.json",
+    for rel in ("data/pin/MANIFEST.json", "runs/p/plan.json", "maps/p/a/record.json", "resume/a/j/stage2/A/SLOT.json",
                 "resume/b/j/stage2/A/SLOT.json", "other/x"):
         durable(dur, rel, b"x")
     nodes = {}
@@ -141,4 +144,5 @@ def test_restore_pipeline_scope(roots: tuple[Path, Path], monkeypatch: pytest.Mo
                         spec=StepSpec(kind="fit", phase=None, out=name, extent={}, args={}),
                         _body=Body(f"maps/p/{name}/record.json", f"resume/{name}"))   # type: ignore[arg-type]
     rep = restore_pipeline(Dag(steps=nodes, pipeline="p"))
-    assert sorted(rep.copied) == ["maps/p/a/record.json", "resume/b/j/stage2/A/SLOT.json", "runs/p/plan.json"]
+    assert sorted(rep.copied) == ["data/pin/MANIFEST.json", "maps/p/a/record.json", "resume/b/j/stage2/A/SLOT.json",
+                                  "runs/p/plan.json"]

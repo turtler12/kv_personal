@@ -16,7 +16,6 @@ from pathlib import Path
 
 import torch
 from torch import Tensor
-from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from kvt import paths
 from kvt.config.keys import h16
@@ -31,16 +30,11 @@ from kvt.store.checkpoint import Checkpoint
 
 CKPT_NAME = "moments"
 CAPTURE_FORMAT = "kvt-captures-v1"
-# SDPA backend order of the stage-1 prefills: cuDNN's fused attention first (about 1.9x flash at 32k causal GQA on
-# Hopper); a shape or mask it refuses falls through to flash, mem-efficient, math. The same causal softmax with another
-# tiling: slots agree to bf16 rounding (tests/perf_eq/stage1_r2_gpu_check.py).
-SDPA_ORDER = [SDPBackend.CUDNN_ATTENTION, SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]
 
 
 def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int) -> Slots:
-    """RoPE-free slots of positions 0, stride, ... of unpadded ``ids`` [B, T] (``ModelAdapter.capture_slots``), the
-    prefill on :data:`SDPA_ORDER`."""
-    with torch.no_grad(), sdpa_kernel(SDPA_ORDER, set_priority=True):
+    """RoPE-free slots of positions 0, stride, ... of unpadded ``ids`` [B, T] (``ModelAdapter.capture_slots``)."""
+    with torch.no_grad():
         return adapter.capture_slots(ids.to(adapter.input_device), stride=stride)
 
 

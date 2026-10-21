@@ -431,7 +431,7 @@ def compute_loss(cfg: LossConfig, student: "StudentOut", teacher: "TeacherOut", 
   - the fusion knobs (`teacher`, `anchor_alpha`, `cw_eps`, `decoder_lora_rank`, `split_at_context`, `freeze_map`, `adapter_skip`);
   - every field whose value is the default in every kept recipe and that no kept plot varies. The phase-1 agent writes the full list and critic #1 checks it. Known: `draw_len`, `chat_layout=transcript`, `continuation=repeat`, `heldout_source`, `min_response`, `trace_target=8b_filt`, `key_renorm`, J0/J1 prefill-LoRA (Q13).
 
-**Non-hashed speed** (all `"auto"`, sized from free memory, exact up to float/GPU noise): `train_batch`, `heldout_batch`, `teacher_memo_gb`, `teacher_memo_gpu_gb`, `heldout_src_cache`, `recompute`, `prefill_chunk`, `moments_checkpoint_docs=20`, `capture_docs_per_forward`, `eval_batch`, `ring_slots`.
+**Non-hashed speed** (all `"auto"`, sized from free memory, exact up to float/GPU noise): `teacher_memo_gb`, `teacher_memo_gpu_gb`, `heldout_src_cache`, `recompute`, `prefill_chunk`, `moments_checkpoint_docs=20`, `capture_docs_per_forward`, `option_batch`, `ring_slots`.
 
 ### 2.7 Generator backends and policy answers
 

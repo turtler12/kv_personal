@@ -185,7 +185,7 @@ def make_ctx(src, tgt, data: Stage2Data, root: Path, *, seed: int = 123, stop: S
                          teacher=TeacherCache(gpu_gb=0.0, host_gb=1.0, disk_dir=root / "teacher"),
                          rollout=lambda base, ex: tuple(ex),
                          ckpt=Checkpoint(job, {"run": 1}, root=root / "resume" / job),
-                         speed=SpeedConfig(heldout_batch=1, heldout_src_cache_gb=0.0, recompute=False,
+                         speed=SpeedConfig(heldout_src_cache_gb=0.0, recompute=False,
                                            calib_host_gb=host_gb),
                          stop=stop or ScriptedStop(), log=Logs())
 

@@ -1,5 +1,5 @@
 """The runner on fake steps (``tests/pipeline/fake_step.py``): multi-GPU packing, crash / OOM / retry, exhausted
-retries blocking descendants, "exit 0 but not done", idempotent restart, lease expiry / adoption, pause, WRITER loss."""
+retries blocking descendants, "exit 0 but not done", idempotent restart, lease expiry / adoption, pause, claim loss."""
 
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def pipe(gpus: int, retries: int = 3, backoff: tuple[int, ...] = (0, 0, 0)) -> PipelineConfig:
     return PipelineConfig(name="fake", gpus=gpus, retries=retries, retry_backoff_s=backoff, allow_paid=False,
-                          screen_n=None, jobs=(), plots=(), speed=SpeedConfig(heldout_batch=4, cuda_graphs=True))
+                          screen_n=None, jobs=(), plots=(), speed=SpeedConfig(option_batch=4, cuda_graphs=True))
 
 
 def make_dag(spec_dir: Path, steps: dict[str, dict], ledger: Ledger) -> tuple[Dag, dict[str, StepKey]]:
@@ -147,21 +147,21 @@ def test_crash_then_retry_succeeds(env: Path) -> None:
 def test_oom_halves_only_auto_knobs(env: Path) -> None:
     led = Ledger(env / "ledger.sqlite")
     dag, keys = make_dag(env, {"x": {"gpus": 1, "plan": ["oom", "ok"],
-                                     "record_knobs": {"train_batch": 8}}}, led)
+                                     "record_knobs": {"ring_slots": 8}}}, led)
     p = pipe(1)
     assert drive(make_runner(env, dag, led, p)) == EXIT_OK
     halved = [e for e in led.events(keys["x"]) if e["event"] == "oom_halve"][0]["detail"]["knobs"]
-    assert halved == {"train_batch": 4, "recompute": True, "moments_device": "cpu"}
-    # explicitly set knobs (heldout_batch = 4, cuda_graphs = true) never change; unresolved numeric autos neither
+    assert halved == {"ring_slots": 4, "recompute": True, "moments_device": "cpu"}
+    # explicitly set knobs (option_batch = 4, cuda_graphs = true) never change; unresolved numeric autos neither
 
 
 def test_oom_knobs_reach_the_next_attempt(env: Path) -> None:
     led = Ledger(env / "ledger.sqlite")
     dag, keys = make_dag(env, {"x": {"plan": ["oom", "ok"]}}, led)
     led.ensure(keys["x"], None)
-    led.record_knobs(keys["x"], {"train_batch": 6})
+    led.record_knobs(keys["x"], {"ring_slots": 6})
     assert drive(make_runner(env, dag, led, pipe(1))) == EXIT_OK
-    assert runs(env)[0]["knobs"] == {"train_batch": 3, "recompute": True, "moments_device": "cpu"}
+    assert runs(env)[0]["knobs"] == {"ring_slots": 3, "recompute": True, "moments_device": "cpu"}
 
 
 def test_exhausted_retries_fail_and_block_descendants(env: Path) -> None:
@@ -322,7 +322,7 @@ def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.C
 
     if missing_bodies({"fit"}):     # phase 3 has not registered step bodies yet: run refuses before claiming
         assert runner_mod.run(smoke, plan_only=False, takeover=False) == runner_mod.EXIT_PLAN
-        assert not (Path(os.environ[paths.ENV_DURABLE]) / "WRITER").exists()
+        assert not (Path(os.environ[paths.ENV_DURABLE]) / "WRITERS").exists()
 
 
 def test_stop_finalize_only_for_training_steps(env: Path) -> None:
@@ -359,7 +359,7 @@ def test_planned_frozen_plan_and_step_context(env: Path) -> None:
         runner_mod.planned(smoke).node(str(key))
     assert runner_mod.run(smoke, plan_only=True, takeover=False) == EXIT_OK      # --plan prints the diff only
     led.mark(key, "running", attempt=2)
-    led.record_knobs(key, {"train_batch": 2})
+    led.record_knobs(key, {"ring_slots": 2})
     sc = runner_mod.step_context(node, ctx, led)
-    assert sc.attempt == 2 and sc.speed.train_batch == 2 and sc.gpus == tuple(range(node.res.gpus))
+    assert sc.attempt == 2 and sc.speed.ring_slots == 2 and sc.gpus == tuple(range(node.res.gpus))
     assert sc.hot == Path(os.environ[paths.ENV_HOT])

@@ -1,5 +1,5 @@
 """``kvt push`` / ``kvt restore``: the only code that touches the durable tree (``$KVT_DURABLE``, a geesefs volume
-that wedges under concurrent heavy I/O) besides the WRITER claim.
+that wedges under concurrent heavy I/O) besides the WRITERS/ claims.
 
 **Push** (hot -> durable; single writer):
 
@@ -17,7 +17,7 @@ that wedges under concurrent heavy I/O) besides the WRITER claim.
   pushed last, or its bytes are a prefix of the new snapshot (a growing file; checked by hashing the snapshot's first
   ``size`` bytes against the durable sidecar, no durable read), or it has no sidecar (a torn push) and is not larger.
   Anything else (another pod's file, a fresh pod that did not restore it) is refused and reported.
-* ``_hot/``, ``WRITER``, atomic-write temporaries (``.<name>.<host>.<pid>.<token>.tmp``) and ``*.sha256`` are never
+* ``_hot/``, ``WRITERS/``, atomic-write temporaries (``.<name>.<host>.<pid>.<token>.tmp``) and ``*.sha256`` are never
   pushed.
 * **Resume slots** (``resume/<owner_key>/<job_key>/<name>/{A,B}/``) are pushed latest-only: per checkpoint name, only the slot
   with the highest ``SLOT.json`` seq, only when its files match the shas ``SLOT.json`` lists (a consistent snapshot),

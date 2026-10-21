@@ -50,8 +50,8 @@ def test_mark_rows_events_knobs(tmp_path: Path) -> None:
     line = led.event(K, "start", {"attempt": 1})
     assert line["event"] == "start" and line["attempt"] == 1 and line["step_id"] == str(K)
     assert [e["event"] for e in led.events(K)] == ["start"]
-    led.record_knobs(K, {"train_batch": 8, "teacher_memo_gb": 12.0})
-    assert led.knobs(K) == {"train_batch": 8, "teacher_memo_gb": 12.0}
+    led.record_knobs(K, {"ring_slots": 8, "teacher_memo_gb": 12.0})
+    assert led.knobs(K) == {"ring_slots": 8, "teacher_memo_gb": 12.0}
     with pytest.raises(LedgerError):
         led.record_knobs(K, {"not_a_knob": 1})
 
@@ -72,17 +72,17 @@ def test_stop_signal_and_heartbeat_thread(tmp_path: Path) -> None:
 
 
 def test_halve_auto_only_touches_auto_knobs() -> None:
-    base = SpeedConfig(heldout_batch=4, cuda_graphs=True)
-    got = halve_auto(base, {"train_batch": 8, "heldout_batch": 4, "teacher_memo_gb": 24.0, "ring_slots": 1})
-    assert got["train_batch"] == 4 and got["teacher_memo_gb"] == 12.0
-    assert "heldout_batch" not in got and "cuda_graphs" not in got      # explicit: never changed
-    assert "ring_slots" not in got                                     # already 1: cannot halve
-    assert "eval_batch" not in got                                     # never resolved: cannot halve
+    base = SpeedConfig(option_batch=4, cuda_graphs=True)
+    got = halve_auto(base, {"ring_slots": 8, "option_batch": 4, "teacher_memo_gb": 24.0, "prefill_chunk": 1})
+    assert got["ring_slots"] == 4 and got["teacher_memo_gb"] == 12.0
+    assert "option_batch" not in got and "cuda_graphs" not in got      # explicit: never changed
+    assert "prefill_chunk" not in got                                  # already 1: cannot halve
+    assert "capture_docs_per_forward" not in got                       # never resolved: cannot halve
     assert got["recompute"] is True and got["moments_device"] == "cpu"
     sp = effective_speed(base, got)
-    assert sp.train_batch == 4 and sp.heldout_batch == 4 and sp.recompute is True
+    assert sp.ring_slots == 4 and sp.option_batch == 4 and sp.recompute is True
     # a second OOM halves again from the stored value; nothing left -> empty
-    again = halve_auto(base, {**got, "train_batch": 1, "teacher_memo_gb": 0.0})
+    again = halve_auto(base, {**got, "ring_slots": 1, "teacher_memo_gb": 0.0})
     assert again == {}
     with pytest.raises(LedgerError):
         effective_speed(base, {"bogus": 1})

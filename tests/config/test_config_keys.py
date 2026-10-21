@@ -94,7 +94,7 @@ def test_pair_speed_and_layout_never_reach_run_key(cfg_root: Path) -> None:
     pair = L.load_pair("tiny-a__tiny-b", root=cfg_root)
     text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
     (cfg_root / "pairs/tiny-a__tiny-b.toml").write_text(
-        text.replace("teacher_memo_gb = 420", "teacher_memo_gb = 8\ntrain_batch = 2")
+        text.replace("teacher_memo_gb = 420", "teacher_memo_gb = 8\nring_slots = 2")
         .replace("[backends]", "[layout]\nfit = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 0.6 }\n"
                  "eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }\n[backends]"))
     moved = L.load_pair("tiny-a__tiny-b", root=cfg_root)

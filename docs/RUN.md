@@ -7,7 +7,7 @@ on 2026-10-21) and is guarded by `tests/pipelines_ready/test_plans.py`. None has
 |---|---|---|---|
 | `configs/pipelines/ladder-qwen1.7b.toml` | generic KVLingo `sup1k` maps from Qwen3-1.7B into 4B / 8B / 14B / 32B; each on the 20-eval `ladder` suite (every item); ladder plot + 4 pair plots | 1466 | 8x H200 |
 | `configs/pipelines/mistral.toml` | Ministral-3B → Mistral-Medium-128B `sup1k_nu16` (the 1018 winner recipe: ν 16, docs at 31500 tokens, `<s>` first); `mistral13` suite (DevEval 500, QMSum 274, others first 200); pair plot | 131 | 4x H200 |
-| `configs/pipelines/glm.toml` | GLM-4.7-Flash → GLM-5.3 `sup1k` (docs at 31488 tokens, index intercept `auto`); `think_only` suite (10 reasoning-on evals, first 200 each); pair plot | 92 | 8x H200 |
+| `configs/pipelines/glm.toml` | GLM-4.7-Flash → GLM-5.3 `sup1k` (docs at 31488 tokens, index intercept `auto`); `think_only` suite (10 reasoning-on evals, first 200 each); pair plot | 90 | 8x H200 |
 | `configs/pipelines/qwen8b-task.toml` (optional) | Qwen3 1.7B → 8B: 10 KVLingo task maps (MATH-500 / BCB as the plotted trace-tokens-1024 refits) + 16 A+LoRA controls (rank 3 and 32), each on its own bench; pair plot | 842 | 8x H200 |
 
 The recipes are the pair configs' (`configs/pairs/*.toml`): they reproduce the live legacy run configs in
@@ -15,22 +15,19 @@ The recipes are the pair configs' (`configs/pairs/*.toml`): they reproduce the l
 `1013_task_*`; `tests/config/test_presets.py` checks the field values). A pipeline only picks which maps, controls and
 evals run, on how many GPUs, and whether paid calls are allowed.
 
-## Before the first launch: known blockers (scratchpads/cleanup/ifc_READY.md)
+## Running several pipelines at once
 
-1. **GLM only:** `kvt run configs/pipelines/glm.toml` refuses to start ("no step bodies for kinds ['parity']"): the
-   GLM pair's `parity_n = 20` adds a parity node that has no runner body. Needs the one-change fix in ifc_READY #1.
-2. **Every pipeline, fresh pod:** `kvt restore --pipeline P` (step 4 of `pod_setup.sh`) crashes because the data pins
-   (`data/`) are never restored and every step body reads them. Until ifc_READY #2 is fixed, restore them by hand and
-   re-run the setup (it skips what is already done):
-   ```
-   source scripts/env.sh && python -m kvt restore data
-   bash scripts/pod_setup.sh configs/pipelines/<p>.toml
-   ```
-3. **One pod per durable tree.** `kvt run` claims `/workspace/kvt/WRITER`; a second pod's `kvt run` on the same tree
-   is refused (and `--takeover` stops the first pod's pushes). Two runners on one pod would also collide on GPU ids.
-   So, until ifc_READY #3 is decided, run the pipelines **one after another** on the shared tree (recommended order:
-   ladder, then qwen8b-task, which reuses the ladder's 8B map and natives), or give a second pod its own
-   `KVT_DURABLE` (that tree then needs its own `kvt migrate apply`, and its results are not in the main tree).
+`kvt run P` claims `<durable>/WRITERS/<P>.json` (pod, heartbeat and the plan's logical output keys) and releases it
+when the runner exits. A second pod running the same pipeline is refused (`--takeover` only for a pod that is gone),
+and so is any pipeline whose plan writes an output another running pipeline's claim lists. ladder-qwen1.7b, mistral
+and glm write disjoint outputs (checked by `tests/pipelines_ready/test_plans.py`), so **launch them at the same time on
+three pods sharing `/workspace/kvt`**, one runner per pod (GPU ids are per pod). qwen8b-task shares the 8B sup1k map
+and the Qwen natives with the ladder: start it after the ladder's runner has exited (it is refused while the ladder
+runs). A runner killed with SIGKILL leaves its claim unreleased; `kvt run <its pipeline> --takeover` on a new pod (or
+`--takeover` on the blocked pipeline) clears that.
+
+`kvt restore --pipeline P` (step 4 of `pod_setup.sh`, and the start of every `kvt run`) restores the whole `data/`
+tree first (the pinned pools, prompt contexts and eval caches the step bodies read), serially, then what the DAG names.
 
 Prerequisite, once per durable tree: the legacy migration (`kvt migrate apply`, then `kvt push`). Check with
 `ls /workspace/kvt/migration/` and `python -m kvt migrate verify`. Without it nothing breaks, but the natives, the
@@ -45,8 +42,8 @@ On a fresh pod (as root, with `~/.openrouter_key` in place and agent forwarding 
 git clone -b lily ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git /root/kvc   # or let pod_setup.sh clone
 bash /root/kvc/scripts/pod_setup.sh configs/pipelines/ladder-qwen1.7b.toml          # ladder
 bash /root/kvc/scripts/pod_setup.sh configs/pipelines/mistral.toml                  # Mistral
-bash /root/kvc/scripts/pod_setup.sh configs/pipelines/glm.toml                      # GLM (after ifc_READY #1)
-bash /root/kvc/scripts/pod_setup.sh configs/pipelines/qwen8b-task.toml              # task maps + controls
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/glm.toml                      # GLM
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/qwen8b-task.toml              # task maps + controls (after the ladder)
 ```
 `pod_setup.sh` builds the venv, downloads the pinned weights, restores what the DAG needs, builds the scorer envs,
 prints the plan and starts the runner detached (`--no-run` stops before that). Log: `$KVT_HOT/_hot/runner.log`.
@@ -142,8 +139,9 @@ Prices are list prices at the time of writing (check before launching).
 | glm | GLM-5.3 answer set (Z.AI fp8) only if the migrated set misses rows; GLM-4.7-Flash natives (Venice fp8, 10 evals × ≤200 items) only for rows not migrated; QMSum judge on `qmsum_think` (2 arms × 200) | worst case: 1380 answers (≈6M in / 2M out) + 1781 native rows (≈15M in / 5M out) | ≈$2 (all migrated) to ≈$30 (all regenerated) |
 | qwen8b-task | QMSum judge for the task map + 2 LoRA controls | ≈820 rows | ≈$4 |
 
-The parity report (`parity_n = 20` per GLM endpoint) is paid and is not run by the pipeline once ifc_READY #1 is
-fixed; run it by hand only when wanted (SPEC section 7: it only reports).
+`kvt run P --plan` ends with the step count per kind and the paid OpenRouter steps with their rows. The parity report
+(`parity_n = 20` per GLM endpoint) is paid and is never planned; run it by hand (`kvt.gen.parity`) only when asked
+for (SPEC section 7: it only reports).
 
 ## Legacy results
 
@@ -154,7 +152,8 @@ fixed; run it by hand only when wanted (SPEC section 7: it only reports).
   never overwrite or delete a legacy map or row. The natives in the new plots are the migrated legacy rows wherever
   those exist (only missing items are generated).
 - In plots, migrated rows are marked in the footer ("commit legacy", "GPU legacy", "<arm>: read from migrated files",
-  plus a warning when an arm mixes legacy and new rows) and a legacy map's caption says "(legacy rc-…)". Bar labels and
-  table rows do not yet say LEGACY (ifc_READY #6).
+  plus a warning when an arm mixes legacy and new rows) and a legacy map's caption says "(legacy rc-…)". A bar whose rows
+  are all migrated is labelled " (LEGACY)", one that mixes them " (part LEGACY)", and the plot JSON gives each bar
+  `"legacy": "all" | "part" | "none"`.
 - The legacy plots of record stay drawable: a pair's `legacy_*` maps (e.g. Mistral `legacy_sup1k`,
   `legacy_sup1k_nu16`) are evaluable map entries that are never refitted.

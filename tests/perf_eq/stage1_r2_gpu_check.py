@@ -32,11 +32,12 @@ from kvt.methods.ridge import build_map, fit_layers, relative_depth_band, ridge_
 from kvt.models import registry
 from kvt.models.base import feature_groups, routing
 from kvt.models.placement import placement_for
-from kvt.stats.capture import SDPA_ORDER, doc_slots
+from kvt.stats.capture import doc_slots
 from kvt.stats.moments import MomentAccumulator
 
 FLASH_ORDER = [SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH, SDPBackend.CUDNN_ATTENTION]
 REF_ORDER = [SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]
+SDPA_ORDER = [SDPBackend.CUDNN_ATTENTION, SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]  # kvt.models.base.sdpa_first
 
 
 def out(**kw: object) -> None:

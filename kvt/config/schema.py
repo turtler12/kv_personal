@@ -1249,8 +1249,6 @@ class SpeedConfig(_Config):
     free memory by the step; on OOM the runner halves only the knobs that are ``"auto"`` here (recipe fields never
     change). Pair-level values override pipeline-level ones (:meth:`over`)."""
 
-    train_batch: int | Auto = "auto"               # stage-2 examples per padded forward
-    heldout_batch: int | Auto = "auto"             # held-out KL examples per padded forward
     teacher_memo_gb: float | Auto = "auto"         # host RAM for the teacher-logit memo
     teacher_memo_gpu_gb: float | Auto = "auto"     # GPU tier of the teacher memo
     heldout_teacher_disk: bool = True              # persist held-out teachers on hot disk (restarts skip them)
@@ -1262,7 +1260,6 @@ class SpeedConfig(_Config):
     capture_docs_per_forward: int | Auto = "auto"  # equal-length docs per stage-1 capture forward
     calib_host_gb: float | Auto = "auto"           # host RAM of one attn_calib layer group (auto: min(256, 0.5 free))
     ckpt_every_s: int | Auto = "auto"              # min seconds between stage-2 resume saves (auto: every held-out check)
-    eval_batch: int | Auto = "auto"                # choice-mode docs per forward
     option_batch: int | Auto = "auto"              # choice-mode options per forward
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
@@ -1317,7 +1314,7 @@ class LayoutConfig(_Config):
 class BackendsConfig(_Config):
     """``answers`` = backend of the receiver's answer sets; ``natives`` = backend per model name for native / qonly
     arms (``"hf"`` | ``"openrouter:<endpoint>"``, never a legacy endpoint); ``parity_n`` = rows of the optional,
-    non-blocking parity report (0 = none; it costs money).
+    non-blocking parity report run by hand (``kvt.gen.parity``; 0 = none; it costs money, never planned).
 
     ``legacy`` declares the migrated ``legacy-multi-provider`` sets of this pair (SCHEMAS.md section 4): artifact
     (``"answers"`` | ``"native:<model>"``) -> the endpoint names (``configs/openrouter.toml``) its migrated rows mix, in
@@ -1509,7 +1506,7 @@ class PipelineConfig(_Config):
     (push, heartbeat, stale) and plot statistics: ``GlobalsConfig.runner`` / ``.plot``.
 
     ``allow_paid`` (DECISIONS #4): paid OpenRouter calls need it set. Without it ``kvt run --plan`` refuses every step
-    that would call OpenRouter: answer sets and native / qonly arms on an ``openrouter:`` backend, parity rows and
+    that would call OpenRouter: answer sets and native / qonly arms on an ``openrouter:`` backend, and
     the QMSum judge (``kvt.scoring.base.SCORERS[...].endpoint``). ``screen_n`` replaces ``GlobalsConfig.runner.screen_n``
     in this pipeline's screens (clipped to each eval's n; never hashed)."""
 

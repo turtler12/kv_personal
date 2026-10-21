@@ -1,7 +1,8 @@
 """``kvt run | status | stop``: the one pipeline runner.
 
 ``kvt run P``: build and check the DAG (``kvt.pipeline.dag.plan``; ``--plan`` stops here and prints the diff against
-the frozen plan), claim ``<durable>/WRITER`` (``--takeover`` for another pod's claim), take the pod's ledger, restore
+the frozen plan), claim ``<durable>/WRITERS/<p>.json`` (``kvt.store.writer``: refused while another pod runs P
+or another running pipeline writes one of its outputs; ``--takeover`` overrides), take the pod's ledger, restore
 what the DAG needs (:func:`restore_pipeline`), check the plan against the frozen ``runs/<p>/plan.json`` (a changed plan
 is refused unless ``--replan``, which accepts and rewrites it), then tick every :data:`TICK_S` (5 s), or as soon as a
 child exits, in ONE process.
@@ -25,10 +26,10 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
   line in the log tail; for a node of a batch process, its own ledger error :data:`OOM_ERROR`) first halves the step's ``"auto"`` speed knobs (``kvt.pipeline.ledger.halve_auto``; recipe
   fields never change). A final failure marks every descendant ``blocked`` and stays visible; scores therefore only
   ever run after their eval succeeded.
-* **I/O.** One thread does all durable I/O, serially: the WRITER heartbeat every ``heartbeat_s`` and before each push
+* **I/O.** One thread does all durable I/O, serially: the claim heartbeat every ``heartbeat_s`` and before each push
   (losing the claim stops launches and pushes), a push after each finished step and every ``push_every_s``, stage-2 /
   stage-1 resume slots every ``push_resume_every_s``, mid-pass moments every ``push_moments_every_s``, and a final full
-  push at exit.
+  push at exit; then the claim is released.
 * **Stop.** ``kvt stop <glob> --pause`` asks matching steps to checkpoint and exit (training steps poll
   ``LedgerStopSignal``; other steps get SIGTERM, which flushes their RowLogs); a paused step is not retried until the
   next ``kvt run``. ``--finalize`` asks training steps (fit, control) to keep their best checkpoint and finish. The
@@ -126,13 +127,11 @@ class IoWorker:
     """The runner's single durable-I/O thread: WRITER heartbeat, periodic and on-demand pushes, final push."""
 
     def __init__(self, rules: RunnerRules, pod: str, *, events: Callable[[str, Mapping[str, object]], None],
-                 push_fn: Callable[..., object] | None = None, heartbeat_fn: Callable[[str], None] | None = None,
+                 heartbeat_fn: Callable[[str], None], push_fn: Callable[..., object] | None = None,
                  clock: Callable[[], float] = time.time, poll_s: float = 1.0) -> None:
-        from kvt.store import writer
-
         self.rules, self.pod, self.events, self.clock, self.poll_s = rules, pod, events, clock, poll_s
         self.push_fn = sync.push_report if push_fn is None else push_fn
-        self.heartbeat_fn = writer.heartbeat if heartbeat_fn is None else heartbeat_fn
+        self.heartbeat_fn = heartbeat_fn   # (pod) -> None: kvt.store.writer.heartbeat of this pipeline
         self.lost: Exception | None = None
         self._wake = threading.Event()
         self._halt = threading.Event()
@@ -581,14 +580,17 @@ def _take_ledger(ledger: Ledger, ctx: PlanContext, pod: str, dag: Dag) -> None:
 
 
 def restore_pipeline(dag: Dag) -> sync.SyncReport:
-    """What a fresh pod restores (serially, durable -> hot): ``runs/<p>/`` and every node's inputs and outputs, then
-    the resume state of the nodes that are not done on the restored tree."""
+    """What a fresh pod restores (serially, durable -> hot): first the whole ``data/`` tree (building a step body
+    reads the data pins that name its inputs), then ``runs/<p>/`` and every node's inputs and outputs, then the resume
+    state of the nodes that are not done on the restored tree."""
+    reps = [sync.restore_report(["data"])]
     rels = [paths.run_rel(dag.pipeline), *(r for n in dag.steps.values() for r in (*n.inputs(), *n.outputs()))]
-    rep = sync.restore_report(list(dict.fromkeys(rels)))
+    reps.append(sync.restore_report(list(dict.fromkeys(rels)), probe_first=False))
     resume = [r for n in dag.steps.values() if not n.done() for r in n.resume_rels()]
-    more = sync.restore_report(list(dict.fromkeys(resume)), probe_first=False) if resume else sync.SyncReport()
-    return sync.SyncReport(copied=rep.copied + more.copied, skipped=rep.skipped + more.skipped,
-                           refused=rep.refused + more.refused)
+    if resume:
+        reps.append(sync.restore_report(list(dict.fromkeys(resume)), probe_first=False))
+    return sync.SyncReport(copied=[c for r in reps for c in r.copied], skipped=sum(r.skipped for r in reps),
+                           refused=[x for r in reps for x in r.refused])
 
 
 def frozen_plan(pipeline: str) -> dict[str, object] | None:
@@ -665,7 +667,7 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
         return EXIT_PLAN
     pod = paths.pod_id()
     sync.probe()
-    writer.claim(ctx.pipeline.name, pod, takeover=takeover)
+    writer.claim(ctx.pipeline.name, pod, takeover=takeover, outputs=dag.output_keys())
     ledger = Ledger()
     _take_ledger(ledger, ctx, pod, dag)
     if restore:
@@ -688,12 +690,17 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
 
     signal.signal(signal.SIGTERM, on_term)
     rules = ctx.rules.runner
-    io = IoWorker(rules, pod, events=lambda e, d: runner.event(None, e, d) if runner else None)
+    io = IoWorker(rules, pod, events=lambda e, d: runner.event(None, e, d) if runner else None,
+                  heartbeat_fn=lambda p: writer.heartbeat(ctx.pipeline.name, p))
     runner = Runner(dag, pipeline=ctx.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(ctx.pipeline.gpus),
                     command=step_command(Path(pipeline).resolve()), ctx=ctx, io=io)
     runner.start()
     io.start()
-    return runner.loop()
+    try:
+        return runner.loop()
+    finally:
+        with contextlib.suppress(OSError):
+            writer.release(ctx.pipeline.name, pod)
 
 
 def status(pipeline: Path, *, as_json: bool) -> int:

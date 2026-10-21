@@ -64,6 +64,7 @@ from kvt.models.base import (
     Slots,
     is_shifted,
     mark_shifted,
+    sdpa_first,
     shifted_feed,
 )
 from kvt.models.placement import on_device
@@ -518,14 +519,15 @@ class GqaAdapter(ModelAdapter):
                 logits_to_keep: int | slice = 1, hidden_layers: Sequence[int] = ()) -> ForwardOut:
         """One forward on ``cache`` (extended in place; a frozen prefix is never extended). Logits come back in the
         model dtype; ``position_ids`` may be [T] or [B, T]. A train-mode adapter keeps autograd, an eval-mode one runs
-        under ``no_grad``. A left-padded or position-shifted feed marks the cache (module docstring)."""
+        under ``no_grad``. A left-padded or position-shifted feed marks the cache (module docstring). Attention runs
+        :func:`~kvt.models.base.sdpa_first`."""
         dev = self.input_device
         pos = position_ids if position_ids.ndim == 2 else position_ids[None]
         if not is_shifted(cache) and shifted_feed(int(cache.get_seq_length()), pos, attention_mask):
             mark_shifted(cache)
         hidden: dict[int, Tensor] = {}
         handles = [self._layers()[i].register_forward_hook(self._keep_output(hidden, i)) for i in set(hidden_layers)]
-        with _hooks(handles), self._grad():
+        with _hooks(handles), self._grad(), sdpa_first():
             out = self.model(input_ids=ids.to(dev), past_key_values=cache, position_ids=pos.to(dev),
                              attention_mask=None if attention_mask is None else attention_mask.to(dev),
                              use_cache=True, logits_to_keep=logits_to_keep)

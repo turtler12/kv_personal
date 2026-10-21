@@ -24,8 +24,8 @@ One pass (:meth:`PaddedEngine.generate`):
    prefill cache: without a ``prefix`` from column 0; with a ``PrefixProvider`` after the document prefix, built once
    per consecutive run of requests with the same ``prefix.key`` (one prefix held at a time, as the old per-document
    cache) and copied into each slot (``insert``). The prompts (or the tails after one prefix) of a refill share
-   right-padded ``GqaDecodeState.fill`` forwards (:func:`fill_groups`); other decode states ``extend`` slot by slot,
-   in ``prefill_chunk`` pieces. Requests keep their order inside a bucket, so callers that order by document reuse
+   right-padded ``DecodeState.fill`` forwards (:func:`fill_groups`); one prompt longer than ``prefill_chunk``
+   ``extend``s in pieces. Requests keep their order inside a bucket, so callers that order by document reuse
    each prefix.
 3. **Sampling on the device, one step ahead of the host.** Token i of a row is drawn with u[i] of the row's own
    stream ``uniforms(req.seed, max_new)`` (``kvt.engine.base.sample``; greedy when ``req.sampling`` is None), so a
@@ -65,8 +65,8 @@ from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.models.base import DecodeState, ModelAdapter, NativeCache
 from kvt.models.placement import free_bytes, on_device
 
-__all__ = ["AUTO_MAX_SLOTS", "BUCKET_MIN", "LOOKAHEAD", "Bucket", "PaddedEngine", "fill_groups", "is_looping",
-           "kv_budget_bytes", "plan_buckets"]
+__all__ = ["AUTO_MAX_SLOTS", "BUCKET_MIN", "LOOKAHEAD", "Bucket", "PaddedEngine", "fill_groups", "fill_limits",
+           "is_looping", "kv_budget_bytes", "plan_buckets"]
 
 log = logging.getLogger(__name__)
 
@@ -76,8 +76,8 @@ FREE_FRACTION = 0.9          # of a device's free memory usable for decode-state
 DEVICE_RESERVE = 4 << 30     # bytes per device kept free for activations, logits and allocator slack
 PREFILL_COPIES = 3           # transient prefix caches of one prefill (old reason.auto_batch reserve: 3 x prefix KV)
 LOOKAHEAD = 1                # extra columns for the steps a finished row still runs (the 2nd hits scratch; doc, 3)
-FILL_TOKENS = 8192           # padded new tokens per batched refill forward (compute-bound beyond; module doc, 2)
-FILL_KEYS = 65536            # rows x keys per row of a batched refill (the shared prefix is expanded per row)
+FILL_SHARE = 0.5             # of the free memory at a refill one batched refill forward may hold (fill_limits)
+KEY_COPIES = 4               # transient copies of one layer's KV per key of a batched refill (fill_limits)
 REFILL_SHARE = 16            # refill once n_slots // REFILL_SHARE slots are free (module doc, 2)
 
 
@@ -240,16 +240,31 @@ class _SlotDraws:
         self.feed[rows] = tok
 
 
-def fill_groups(lens: Sequence[int], start: int) -> list[list[int]]:
+def fill_limits(adapter: ModelAdapter) -> tuple[int, int]:
+    """(new tokens, rows x keys) one batched refill forward may hold, from the free memory left now (the shared
+    ``placement.free_bytes``, smallest over the layer devices): :data:`FILL_SHARE` of it, half for the new tokens'
+    activations (``CacheSpec.bytes_per_token`` each: a token's KV over ALL layers, above one layer's activations) and
+    half for the per-row key windows (:data:`KEY_COPIES` copies of one layer's KV per key: the expanded or gathered
+    prefix and its fp32 upcast). New tokens stay within ``prefill_chunk`` when the model sets one (the chunk that
+    bounds its own prefill transients, e.g. the fp32 scores of absorbed MLA). Sizing only: rows are independent."""
+    bpt = adapter.cache.bytes_per_token()
+    half = FILL_SHARE * min(free_bytes(d) for d in set(adapter.layer_devices)) / 2
+    tokens = max(1, int(half // bpt))
+    keys = max(1, int(half // (KEY_COPIES * bpt / adapter.cache.n_layers)))
+    return (min(tokens, adapter.prefill_chunk) if adapter.prefill_chunk else tokens), keys
+
+
+def fill_groups(lens: Sequence[int], start: int, limits: tuple[int, int]) -> list[list[int]]:
     """Indices of ``lens`` (prompt tails after a shared ``start``-column prefix) in ``fill`` forwards: shortest
-    first, a forward holds at most :data:`FILL_TOKENS` padded new tokens and :data:`FILL_KEYS` keys per row times
-    rows (the prefix every row of a multi-row fill attends to is expanded per row); a longer tail runs alone."""
+    first, a forward holds at most ``limits`` = (padded new tokens, keys per row times rows) (:func:`fill_limits`;
+    the prefix every row of a multi-row fill attends to is expanded per row); a longer tail runs alone."""
+    max_tokens, max_keys = limits
     groups: list[list[int]] = []
     width = 0
     for i in sorted(range(len(lens)), key=lambda i: lens[i]):
         width_i = max(width, lens[i])
         k = len(groups[-1]) + 1 if groups else 1
-        if groups and k * width_i <= FILL_TOKENS and k * (start + width_i) <= FILL_KEYS:
+        if groups and k * width_i <= max_tokens and k * (start + width_i) <= max_keys:
             groups[-1].append(i)
             width = width_i
         else:
@@ -328,11 +343,11 @@ class PaddedEngine:
         """Write each request's prompt into its slot (module doc, step 2); returns the next-token logits [k, V] fp32.
         Requests start from column 0 (no prefix) or after their document prefix (built once per consecutive run of
         one ``prefix.key``, inserted into each slot); each run's prompts go through ``fill`` forwards of rows with
-        similar lengths (:func:`fill_groups`), or ``extend`` slot by slot on states without ``fill``."""
+        similar lengths (:func:`fill_groups`); a single prompt longer than ``prefill_chunk`` ``extend``s in chunks."""
         a = self.adapter
         out: list[Tensor | None] = [None] * len(reqs)
-        fill = getattr(state, "fill", None)   # GqaDecodeState; other states extend slot by slot
         chunk = a.prefill_chunk
+        limits = fill_limits(a)
         runs: list[tuple[int, list[int]]] = [(0, [j for j, r in enumerate(reqs) if r.prefix is None])]
         for j, r in enumerate(reqs):
             if r.prefix is not None:
@@ -351,10 +366,10 @@ class PaddedEngine:
                         state.insert(slots[j], self._prefix[1], start)
                 tails = [torch.tensor(reqs[j].prompt_ids[start:], dtype=torch.long) for j in run]
                 lens = [len(t) for t in tails]
-                for g in fill_groups(lens, start) if fill is not None else [[i] for i in range(len(run))]:
-                    if fill is not None and (len(g) > 1 or not chunk or lens[g[0]] <= chunk):
-                        logits = fill([slots[run[i]] for i in g], [tails[i] for i in g], start)
-                    else:   # no batched fill, or one prompt longer than the prefill chunk
+                for g in fill_groups(lens, start, limits):
+                    if len(g) > 1 or not chunk or lens[g[0]] <= chunk:
+                        logits = state.fill([slots[run[i]] for i in g], [tails[i] for i in g], start)
+                    else:   # one prompt longer than the prefill chunk
                         if prefix is None:
                             state.evict(slots[run[g[0]]])
                         logits = self._extend(state, slots[run[g[0]]], tails[g[0]])[None]

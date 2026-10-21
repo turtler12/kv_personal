@@ -43,7 +43,7 @@ STEP_EXTENTS: dict[str, frozenset[str]] = {
     "eval": frozenset({"n", "phase", "shard"}), "native": frozenset({"n", "phase", "shard"}),
     "traces": frozenset({"n", "phase", "shard"}),
     "score": frozenset({"scorer", "n"}), "answers": frozenset({"rows"}), "plot": frozenset({"plot", "phase"}),
-    "scorer_env": frozenset({"scorer"}), "parity": frozenset({"endpoint", "n"}), "weights": frozenset(),
+    "scorer_env": frozenset({"scorer"}), "weights": frozenset(),
     "stats": frozenset(), "fit": frozenset(), "control": frozenset(),
 }
 # Resume units: ``stage1`` holds the select_k (per (k, doc)) and NRMSE (per doc) states of one stage-1 fit under their
@@ -254,7 +254,7 @@ def step_key(kind: str, output_key: str, extent: Mapping[str, object]) -> str:
     """The DAG node digest (``StepKey.digest``): kind, its primary LOGICAL output key (configs only, so the plan is
     stable before any fit finishes; the step body resolves the content keys) and its extent. Extent keys per kind are
     fixed (:data:`STEP_EXTENTS`: eval / native / traces {n, phase, shard}; score {scorer, n}; answers {rows}; plot
-    {plot, phase}; scorer_env {scorer}; parity {endpoint, n}; weights / stats / fit / control {}), so batch or
+    {plot, phase}; scorer_env {scorer}; weights / stats / fit / control {}), so batch or
     GPU knobs cannot leak in. ``shard`` = ``[i, n_shards]`` or None. A plot's ``out`` = h16 of the sorted
     ``(result_key, scorer, n)`` it reads."""
     if kind not in STEP_EXTENTS:

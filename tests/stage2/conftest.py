@@ -175,6 +175,5 @@ def make_ctx(src: FakeAdapter, tgt: FakeAdapter, train: Sequence[Example], held:
     return Stage2Context(pair=None, map_name="toy", method=SimpleNamespace(seed=seed), src=src, tgt=tgt, data=data,
                          teacher=teacher, rollout=rollout or (lambda base, ex: tuple(ex)),
                          ckpt=Checkpoint(job, {"run": 1}, root=root / "resume" / job),
-                         speed=speed or SpeedConfig(train_batch=1, heldout_batch=1, heldout_src_cache_gb=0.0,
-                                                    recompute=False),
+                         speed=speed or SpeedConfig(heldout_src_cache_gb=0.0, recompute=False),
                          stop=stop or ScriptedStop(), log=Logs())

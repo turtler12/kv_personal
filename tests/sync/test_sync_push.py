@@ -109,12 +109,12 @@ def test_own_file_may_shrink_and_identical_is_skipped(roots: tuple[Path, Path]) 
 def test_hot_only_writer_and_temporaries_never_pushed(roots: tuple[Path, Path]) -> None:
     hot, dur = roots
     put(hot, "_hot/ledger.sqlite", b"db")
-    put(hot, "WRITER", b"{}")
+    put(hot, "WRITERS/p.json", b"{}")
     put(hot, "maps/p/k/.map.safetensors.host.1.abcd.tmp", b"partial")
     put(hot, "maps/p/k/map.safetensors.sha256", b"x")
     put(hot, "maps/p/k/record.json", b"{}")
     assert sync.push_report().copied == ["maps/p/k/record.json"]
-    assert not (dur / "_hot").exists() and not (dur / "WRITER").exists()
+    assert not (dur / "_hot").exists() and not (dur / "WRITERS").exists()
     # explicit relpaths limit the scope
     put(hot, "results/a.jsonl", b"1")
     put(hot, "results/b.jsonl", b"2")

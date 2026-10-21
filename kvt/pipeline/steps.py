@@ -3,10 +3,10 @@
 
 A body factory ``(node, ctx) -> StepBody`` reads the node's ``spec.args`` (plain JSON) and the plan context. Bodies are
 registered with :func:`register_body`; a kind without one cannot run (``kvt run`` refuses it before claiming the
-WRITER). Every ``done()`` is a predicate on the (hot mirror of the) durable outputs; content keys (answers / stats /
+pipeline). Every ``done()`` is a predicate on the (hot mirror of the) durable outputs; content keys (answers / stats /
 run / result / control keys) are resolved by the body from configs + data pins (``kvt.fit.fit_inputs``), so the
-eval, score and plot bodies find the map a fit wrote without any pointer file. ``parity`` has no body (optional,
-paid: run ``kvt.gen.parity`` by hand).
+eval, score and plot bodies find the map a fit wrote without any pointer file. The paid parity report is not a step:
+run ``kvt.gen.parity`` by hand, when asked for.
 """
 
 from __future__ import annotations
@@ -76,7 +76,6 @@ STEP_KINDS: dict[str, StepKindInfo] = {
     "score": StepKindInfo("score file of one result file (<result>.scores/<scorer>.jsonl); done = no pending row "
                           "among the first n"),
     "plot": StepKindInfo("one plot of the pipeline (runs/<p>/plots/<plot>-<phase>.png + .json)"),
-    "parity": StepKindInfo("optional local-vs-OpenRouter parity report (reports only, never blocks; paid)"),
 }
 
 
@@ -748,7 +747,7 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
     run its body with a ledger heartbeat. From the runner the process then runs every further node the runner gave
     it (its ledger rows are ``running`` with this pid: eval nodes of the same arm, ``kvt.pipeline.runner`` Batches) on
     the models it already loaded, marking each done as it finishes; a failed node is reported and the next one runs.
-    By hand the step also claims the WRITER first, raises on a failure and pushes what it wrote after. Returns 0,
+    By hand the step also claims the pipeline first, raises on a failure and pushes what it wrote after. Returns 0,
     ``kvt.pipeline.runner.OOM_EXIT`` when a node ran out of CUDA memory, else 1 when a node failed."""
     import os
     import time
@@ -761,10 +760,11 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
     p = planned(pipeline)
     node: Node | None = p.node(key)
     led = Ledger()
+    prev: dict[str, object] | None = None
     if not from_runner:
         from kvt import paths
 
-        writer.claim(p.ctx.pipeline.name, paths.pod_id(), takeover=False)
+        prev = writer.claim(p.ctx.pipeline.name, paths.pod_id(), takeover=False, outputs=p.dag.output_keys())
     rc, ran = 0, {key}
     try:
         while node is not None:
@@ -792,4 +792,6 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
         release_arm()
     if not from_runner:
         print(f"push: {sync.push([*p.node(key).outputs(), *p.node(key).resume_rels()])} files")
+        if prev is None or prev.get("released"):    # not this pod's runner's claim: give it back
+            writer.release(p.ctx.pipeline.name, paths.pod_id())
     return rc

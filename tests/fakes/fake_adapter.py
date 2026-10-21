@@ -663,6 +663,11 @@ class FakeDecodeState:
     def extend(self, slot: int, ids: Tensor) -> Tensor:
         return self._advance(torch.tensor([slot]), torch.as_tensor(ids).long().view(1, -1))[0, -1]
 
+    def fill(self, slots: Sequence[int], prompts: Sequence[Tensor], start: int = 0) -> Tensor:
+        """Each prompt written into its slot from column ``start``, one row at a time (a fake: same contract)."""
+        self._len[list(slots)] = start
+        return torch.stack([self.extend(s, p) for s, p in zip(slots, prompts, strict=True)])
+
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
         logits = torch.zeros(self.n_slots, self.adapter.cfg.vocab)
         idx = torch.nonzero(torch.as_tensor(active).bool()).flatten()

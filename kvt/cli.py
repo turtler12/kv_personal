@@ -2,7 +2,7 @@
 
 argparse parses every subcommand and each handler imports its module only when it runs, so ``kvt --help`` loads no
 torch. Work on artifacts goes through a pipeline: ``kvt run P`` runs its DAG, ``kvt step <key> --pipeline P`` runs one
-node by hand (WRITER claim + push included) and ``kvt answers|fit|eval|score P [--match GLOB]`` run every node of
+node by hand (pipeline claim + push included) and ``kvt answers|fit|eval|score P [--match GLOB]`` run every node of
 that kind by hand, in dependency order (their dependencies must be done). ``kvt list`` / ``kvt show`` describe the
 configs.
 """
@@ -209,7 +209,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--plan", action="store_true", help="build and check the DAG on CPU, diff the frozen plan, run "
                     "nothing")
     sp.add_argument("--replan", action="store_true", help="accept a plan that differs from the frozen plan.json")
-    sp.add_argument("--takeover", action="store_true", help="take over the WRITER of another pod")
+    sp.add_argument("--takeover", action="store_true", help="take over this pipeline's claim from another pod "
+                    "(and ignore other pipelines' claims on its outputs)")
     sp.add_argument("--only", action="append", default=[], metavar="KIND",
                     help="run only these step kinds and their dependencies (repeatable)")
     sp.add_argument("--no-restore", action="store_true", help="skip the restore before running")
@@ -225,7 +226,7 @@ def build_parser() -> argparse.ArgumentParser:
                       help="keep the best checkpoint and finish")
     mode.add_argument("--pause", dest="mode", action="store_const", const="pause", help="exit, keep resume state")
 
-    sp = cmd("step", _step, "Run one DAG step (claims the WRITER and pushes, unless launched by the runner).")
+    sp = cmd("step", _step, "Run one DAG step (claims the pipeline and pushes, unless launched by the runner).")
     sp.add_argument("step_key", help="<kind>-<logical id>, as kvt run --plan lists it")
     sp.add_argument("--pipeline", type=Path, required=True, help="pipeline TOML")
     sp.add_argument("--from-runner", action="store_true", help=argparse.SUPPRESS)
@@ -272,7 +273,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = cmd("perf", _perf, "Time pipeline stages at small n on a pair's real models (JSON).")
     sp.add_argument("--pair", required=True)
-    sp.add_argument("--stage", required=True, choices=("stage1", "stage2", "answers", "eval", "all"))
+    sp.add_argument("--stage", required=True, choices=("stage1", "stage2", "answers", "eval", "loop", "all"))
     sp.add_argument("--n", type=int, default=8, help="docs / examples / rows / items per stage")
     sp.add_argument("--map", help="the pair's map whose recipe is timed (default: its first fitted map)")
     sp.add_argument("--preset", help="time this method preset on the pair's models instead of a pair map")

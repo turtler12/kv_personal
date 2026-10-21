@@ -62,7 +62,7 @@ def _arms(receiver: str = "qwen3-4b") -> dict[str, object]:
 
 
 def _fill(root: Path, eid: str, arm, p: float, *, n: int = N_ITEMS, seed: int = 0, lock: str | None = None,  # noqa: ANN001
-          gpu: str = "NVIDIA H200") -> dict[str, float]:
+          gpu: str = "NVIDIA H200", commit: str = "dd434e7e") -> dict[str, float]:
     spec = EVALS.evals[eid]
     rng = np.random.default_rng(seed)
     vals = {}
@@ -76,7 +76,7 @@ def _fill(root: Path, eid: str, arm, p: float, *, n: int = N_ITEMS, seed: int = 
             rows.append(row(iid, doc=f"doc{i // 4}", finish=None, correct=ok, served=served))
         else:
             rows.append(row(iid, doc=f"doc{i // 4}", text=f"{arm.label} {iid} {ok}", served=served))
-    base = write_result(root, spec, arm, MODELS, rows)
+    base = write_result(root, spec, arm, MODELS, rows, commit=commit)
     if spec.scorer is not None:
         name = {"letter": "letter@v1", "deveval": "deveval@v2-clean"}[spec.scorer]
         write_scores(base, name, [ScoreRow(id=r.id, pass_="first", text_sha=text_sha(r.text), scorer=name,
@@ -218,3 +218,23 @@ def test_ladder(tmp_path: Path) -> None:
     out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "ladder.png",
                inputs=_inputs(tmp_path, artifacts=arts))
     assert out.exists()
+
+
+def test_legacy_bars_are_labelled(tmp_path: Path) -> None:
+    """Bars whose rows were all migrated read `` (LEGACY)``, a mix `` (part LEGACY)``, in the ticks and the JSON."""
+    from dataclasses import replace
+
+    from kvt.analysis.plot import Bar
+
+    b = Bar(arm="native:source", role="source", label="Qwen3-1.7B native", legend="", face="", edge="", alpha=1.0,
+            stat=None, status="ok", env={"code_commit": ["dd434e7e"]})
+    assert (b.legacy, b.tick_label) == ("none", "Qwen3-1.7B native")
+    old = replace(b, env={"code_commit": ["legacy"]})
+    assert (old.legacy, old.tick_label) == ("all", "Qwen3-1.7B native (LEGACY)")
+    mix = replace(b, env={"code_commit": ["dd434e7e", "legacy"]})
+    assert (mix.legacy, mix.tick_label) == ("part", "Qwen3-1.7B native (part LEGACY)")
+    _tree(tmp_path, **{"zebralogic/src": {"commit": "legacy"}})
+    pipe = _pipeline()
+    bars = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path)).to_json()["groups"][1]["bars"]
+    assert [(x["label"], x["legacy"]) for x in bars] == [("Qwen3-1.7B native (LEGACY)", "all"),
+                                                         ("KVLingo generic (sup1k)", "none"), ("Qwen3-4B native", "none")]

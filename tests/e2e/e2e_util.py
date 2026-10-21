@@ -24,9 +24,9 @@ REPO_CONFIGS = Path(__file__).resolve().parents[2] / "configs"
 GQA = ("qwen3", "qwen3_big")
 MLA = ("glm4_moe_lite", "glm_moe_dsa")
 PAIRS = {"gqa": "tiny-qwen3__tiny-qwen3_big", "mla": "tiny-glm4_moe_lite__tiny-glm_moe_dsa"}
-SPEED = SpeedConfig(train_batch=2, heldout_batch=2, teacher_memo_gb=0.5, teacher_memo_gpu_gb=0.0,
+SPEED = SpeedConfig(teacher_memo_gb=0.5, teacher_memo_gpu_gb=0.0,
                     heldout_src_cache_gb=0.0, recompute=False, moments_device="cpu", moments_checkpoint_docs=1,
-                    capture_docs_per_forward=1, calib_host_gb=1.0, ckpt_every_s=0, eval_batch=2, option_batch=4,
+                    capture_docs_per_forward=1, calib_host_gb=1.0, ckpt_every_s=0, option_batch=4,
                     ring_slots=4, cuda_graphs=False)
 
 

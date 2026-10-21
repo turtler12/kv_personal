@@ -517,8 +517,8 @@ Controls: ``reason_sft --task`` (A+LoRA KL) -> ``LoraKLControl``; ``sft_small tr
   on the task splits, first pass + retry merged); ``8b_filt`` DROPPED; ``--teacher`` = the pair's receiver (not a
   field). Eff batch "8 below 500 items, else 16" is written out per control. Control recipes are presets
   (``configs/controls/*.toml``) referenced from a pair's ``[controls]`` (DECISIONS #26).
-Env knobs (never hashed): KVT_DISTILL_BATCH / KVT_GLM5_TRAIN_BATCH -> ``SpeedConfig.train_batch``;
-  KVT_DISTILL_EVAL_BATCH / KVT_GLM5_HELDOUT_BATCH -> ``heldout_batch``; KVT_TEACHER_MEMO_GB -> ``teacher_memo_gb``;
+Env knobs (never hashed): KVT_DISTILL_BATCH / KVT_GLM5_TRAIN_BATCH / KVT_DISTILL_EVAL_BATCH / KVT_GLM5_HELDOUT_BATCH dropped
+  (stage 2 runs one example per forward); KVT_TEACHER_MEMO_GB -> ``teacher_memo_gb``;
   KVT_HELDOUT_SRC_CACHE_GB -> ``heldout_src_cache_gb``; KVT_PREFILL_CHUNK -> ``prefill_chunk`` (``"auto"`` =
   ``ModelSpec.prefill_chunk``); KVT_GLM5_MOMENTS_EVERY -> ``moments_checkpoint_docs``; KVT_CALIB_HOST_GB /
   KVT_JOB_MEM_GB -> ``calib_host_gb``; KVT_FP8_BWD_DTYPE -> ``ModelSpec.fp8_bwd_dtype`` (hashed into run_key via

@@ -57,13 +57,12 @@ def test_base_returned_when_step0_wins(tmp_path: Path) -> None:
         assert torch.allclose(a, b, atol=1e-6)
 
 
-@pytest.mark.parametrize("batch", [1, 4])
-def test_resume_equals_uninterrupted(batch: int, tmp_path: Path) -> None:
+def test_resume_equals_uninterrupted(tmp_path: Path) -> None:
     src, tgt = toy_pair("gqa")
     base = toy_map(src, tgt)
     train, held = _data()
     cfg = distill_cfg(steps=7, rule="fixed_best", lr=3e-2)
-    speed = SpeedConfig(train_batch=batch, heldout_batch=batch, heldout_src_cache_gb=0.0, recompute=False)
+    speed = SpeedConfig(heldout_src_cache_gb=0.0, recompute=False)
     ref, ref_rec = KLDistill().train(cfg, base, make_ctx(src, tgt, train, held, root=tmp_path / "a", speed=speed))
     with pytest.raises(TrainingPaused):
         KLDistill().train(cfg, base, make_ctx(src, tgt, train, held, root=tmp_path / "b", speed=speed,
@@ -73,21 +72,6 @@ def test_resume_equals_uninterrupted(batch: int, tmp_path: Path) -> None:
     assert [k for _, k in rec["curve"]] == pytest.approx([k for _, k in ref_rec["curve"]], abs=1e-6)
     for a, b in zip(_tensors(got), _tensors(ref), strict=True):
         assert torch.allclose(a, b, atol=1e-6, rtol=0)
-
-
-def test_batched_training_matches_unbatched(tmp_path: Path) -> None:
-    src, tgt = toy_pair("gqa")
-    base = toy_map(src, tgt)
-    train, held = _data()
-    cfg = distill_cfg(steps=4, rule="fixed_best", lr=3e-2)
-    outs = []
-    for b in (1, 3):
-        speed = SpeedConfig(train_batch=b, heldout_batch=b, heldout_src_cache_gb=1.0, recompute=False)
-        outs.append(KLDistill().train(cfg, base, make_ctx(src, tgt, train, held, root=tmp_path / str(b),
-                                                          speed=speed)))
-    assert [k for _, k in outs[0][1]["curve"]] == pytest.approx([k for _, k in outs[1][1]["curve"]], abs=1e-5)
-    for a, b in zip(_tensors(outs[0][0]), _tensors(outs[1][0]), strict=True):
-        assert torch.allclose(a, b, atol=1e-5)
 
 
 def test_student_rollouts_sampled_once_and_restored(tmp_path: Path) -> None:

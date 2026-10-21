@@ -44,8 +44,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/engine/padded.py::DEVICE_RESERVE": ("numerics", "bytes kept free per device"),
     "kvt/engine/padded.py::PREFILL_COPIES": ("numerics", "transient prefix caches reserved per prefill"),
     "kvt/engine/padded.py::LOOKAHEAD": ("numerics", "decode-state columns past capacity for the host's one-step lag"),
-    "kvt/engine/padded.py::FILL_TOKENS": ("numerics", "padded new tokens per batched refill forward (speed only)"),
-    "kvt/engine/padded.py::FILL_KEYS": ("numerics", "rows x keys of a batched refill (transient memory only)"),
+    "kvt/engine/padded.py::FILL_SHARE": ("numerics", "free-memory share of one batched refill (transient memory only)"),
+    "kvt/engine/padded.py::KEY_COPIES": ("numerics", "transient KV copies per key of a batched refill (sizing only)"),
     "kvt/engine/padded.py::REFILL_SHARE": ("numerics", "free-slot share that triggers a batched refill (speed only)"),
     "kvt/engine/ring.py::RECOMPILE_LIMIT": ("numerics", "torch.compile recompile limit"),
     # ---- evals

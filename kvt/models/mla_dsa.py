@@ -76,6 +76,7 @@ from kvt.models.base import (
     Slots,
     is_shifted,
     mark_shifted,
+    sdpa_first,
     shifted_feed,
 )
 from kvt.models.rope import RotaryCodec, model_rotary, rope_spec
@@ -332,7 +333,7 @@ class MlaDsaAdapter(ModelAdapter):
                                   use_cache=True, logits_to_keep=logits_to_keep)
         if attention_mask is not None:
             kw["attention_mask"] = attention_mask.to(dev)
-        with self._record_outputs(hidden_layers, lambda m: m, inputs=False) as hidden:
+        with self._record_outputs(hidden_layers, lambda m: m, inputs=False) as hidden, sdpa_first():
             out = self.model(**kw)
         return ForwardOut(logits=out.logits, cache=out.past_key_values,
                           hidden=tuple(hidden[i] for i in hidden_layers))
@@ -553,7 +554,7 @@ class MlaDecodeState:
     Slot s holds its tokens at columns 0..len-1 (column = position); column ``capacity`` is a scratch column that
     inactive rows of a step write into, so their slots stay unchanged. A step runs every slot in one batch and reads
     the views ``buf[:, :W]`` (W = longest active length + 1) under a per-row bool mask (inactive rows see column 0
-    only, which keeps their softmax finite); ``extend`` runs one slot's tail on ``buf[s:s+1, :len + n]``."""
+    only, which keeps their softmax finite); ``fill`` / ``extend`` write prompts and tails in one right-padded forward."""
 
     graphable = False
 
@@ -604,16 +605,34 @@ class MlaDecodeState:
         return out.logits[:, -1].float()
 
     def extend(self, slot: int, ids: Tensor) -> Tensor:
-        ids = torch.as_tensor(ids).long().view(1, -1)
-        start, n = int(self._len[slot]), int(ids.shape[1])
-        if start + n > self.capacity:
-            raise ValueError(f"slot {slot}: {start} + {n} tokens exceed capacity {self.capacity}")
-        cols = start + torch.arange(n)
-        self._window.set(torch.tensor([[slot]]), cols[None], slice(slot, slot + 1), start + n)
-        mask = (torch.arange(start + n)[None, :] <= cols[:, None])[None, None]          # [1, 1, n, W]
-        logits = self._run(ids, cols[None], mask)
-        self._len[slot] = start + n
-        return logits[0]
+        return self.fill([slot], [ids], int(self._len[slot]))[0]
+
+    def fill(self, slots: Sequence[int], prompts: Sequence[Tensor], start: int = 0) -> Tensor:
+        """Protocol contract, in ONE right-padded forward: row b writes columns ``start..start + n_b - 1`` of slot
+        ``slots[b]`` (pad tokens write the scratch column) and reads that slot's columns ``0..start + width - 1``
+        (one slot: a view; several: a gather) under a causal mask, so a real token never sees a pad or another
+        row's tokens; the last real token's hidden state goes through the LM head."""
+        lens = [int(torch.as_tensor(p).numel()) for p in prompts]
+        k, width = len(slots), max(lens)
+        if start + width > self.capacity:
+            raise ValueError(f"slots {list(slots)}: {start} + {width} tokens exceed capacity {self.capacity}")
+        ids = torch.nn.utils.rnn.pad_sequence([torch.as_tensor(p).long().view(-1).cpu() for p in prompts],
+                                              batch_first=True)
+        n, q = torch.tensor(lens), torch.arange(width)[None]
+        rows = torch.tensor([list(slots)]).T                                                  # [k, 1]
+        cols = torch.where(q < n[:, None], start + q, self.capacity)
+        self._window.set(rows, cols, slice(slots[0], slots[0] + 1) if k == 1 else rows[:, 0], start + width)
+        pos = (start + q).expand(k, width)
+        mask = (torch.arange(start + width)[None, None, :] <= pos[:, :, None])[:, None]       # [k, 1, width, W]
+        a = self.adapter
+        dev = a.input_device
+        with torch.no_grad():
+            h = a.model.get_decoder()(input_ids=ids.to(dev), position_ids=pos.to(dev), attention_mask=mask.to(dev),
+                                      past_key_values=self._cache_cls(layers=self._layers), use_cache=True
+                                      ).last_hidden_state
+            logits = a.model.get_output_embeddings()(h[torch.arange(k, device=h.device), (n - 1).to(h.device)])
+        self._len[rows[:, 0]] = n + start
+        return logits.float()
 
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
         active = torch.as_tensor(active).bool().cpu()

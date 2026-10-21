@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from kvt.pipeline.dag import Dag, PlanContext, load_context, plan
+from kvt.pipeline.dag import Dag, PlanContext, load_context, plan, plan_lines
 from kvt.pipeline.steps import missing_bodies
 
 PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
@@ -34,8 +34,27 @@ def test_plans(name: str, planned: dict[str, tuple[PlanContext, Dag]]) -> None:
     assert {k.kind for k in dag.steps} >= {"weights", "fit", "eval", "native", "score", "plot"}
 
 
-@pytest.mark.parametrize("name", [n if n != "glm" else pytest.param(n, marks=pytest.mark.xfail(
-    strict=True, reason="the GLM pair's parity_n adds 'parity' nodes, which have no step body "
-    "(scratchpads/cleanup/ifc_READY.md #1)")) for n in READY])
+@pytest.mark.parametrize("name", READY)
 def test_every_step_kind_has_a_body(name: str, planned: dict[str, tuple[PlanContext, Dag]]) -> None:
     assert missing_bodies({k.kind for k in planned[name][1].steps}) == []
+
+
+@pytest.mark.parametrize("name", READY)
+def test_plan_lines_summarise_kinds_and_paid_steps(name: str, planned: dict[str, tuple[PlanContext, Dag]]) -> None:
+    dag = planned[name][1]
+    lines = plan_lines(dag)
+    i = lines.index("steps per kind:")
+    counts = [int(x.rsplit("x", 1)[1]) for x in lines[i + 1:] if x.startswith("  ") and " gpus=" in x]
+    assert sum(counts) == len(dag.steps)
+    assert any(x.startswith("paid OpenRouter steps: ") for x in lines)
+    assert not any(k.kind == "parity" for k in dag.steps)          # the paid parity report is never planned
+
+
+def test_morning_pipelines_can_run_together(planned: dict[str, tuple[PlanContext, Dag]]) -> None:
+    """ladder / mistral / glm run at the same time on three pods sharing one durable tree: their claims list no common
+    output key (``kvt.store.writer.claim`` would refuse the later one)."""
+    keys = {n: set(planned[n][1].output_keys()) for n in ("ladder-qwen1.7b", "mistral", "glm")}
+    assert all(keys.values())
+    for a in keys:
+        for b in keys:
+            assert a >= b or not keys[a] & keys[b], (a, b, sorted(keys[a] & keys[b])[:5])

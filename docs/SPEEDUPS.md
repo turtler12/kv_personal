@@ -610,3 +610,13 @@ Measured on the H200 dev pod (load average about 60 from other agents):
   1. Run `kvt run` once.
   2. Change `stage2.optim.lr` in the pair's override and run `kvt run --replan`.
   3. Read `runs/<p>/events.<pod>.jsonl`: the fit log should say "stage 1 restored", the eval "start" events should carry `"with"` (batched), and the wall time is from the runner start to the plot.
+
+## Pre-round 3 fixes (PRE-r3, 2026-10-21): launch blockers and round-2 interface requests
+
+No speed numbers change here except the refill sizing; whole suite on the pod 1248 passed, 61 skipped, 4 xfailed.
+- **Launch:** parity is no longer a DAG node (by-hand `kvt.gen.parity`); `kvt restore --pipeline P` restores all of `data/` first; claims are per pipeline (`<durable>/WRITERS/<p>.json` with the plan's output keys; overlapping running pipelines are refused; released at runner exit), so ladder / mistral / glm run at once on three pods; `kvt run --plan` ends with steps per kind and the paid steps; plot bars of migrated rows say " (LEGACY)" / " (part LEGACY)" (`"legacy"` in the JSON).
+- **`kvt perf --stage loop`** in the CLI.
+- **cuDNN-first SDPA** is `kvt.models.base.sdpa_first()`, entered by `GqaAdapter.forward` and `MlaDsaAdapter.forward` (the capture.py copy is gone, so MLA stage 1 keeps it). GPU check `tests/perf_eq/pre-r3_gpu_check.py`: causal GQA 4k and MLA (d 192/128) out + grads vs fp64 match the flash order to bf16 noise; a left-padded mask with fully masked pad queries gives other dq/dk/dv only when the pad rows carry a loss gradient (with no pad loss, as in training, they match).
+- **Dead `SpeedConfig.train_batch` / `heldout_batch` / `eval_batch` deleted.**
+- **`DecodeState.fill`** is in the protocol; `MlaDecodeState.fill` (one right-padded forward; rows read their own slot columns; `extend` = a one-row fill) and `FakeDecodeState.fill`; the engine's `getattr` / per-slot branch is gone. GLM-4.7-Flash on the H200 (bf16, max |diff| / max |ref| of the first-token logits vs native `prefill`): fresh prompts 0.005-0.034, tails after a 2000-token prefix 0.015-0.039, same argmax on all; the native-vs-native floor (prefix + tail forward vs one prefill) is 0.007-0.037; a further 25-token `extend` 0.063; `decode_selfcheck` 0.008. CPU test `test_mla_fill_equals_native_prefill` (fp32, 1e-4).
+- **Directive 5:** `FILL_TOKENS` / `FILL_KEYS` are replaced by `fill_limits(adapter)`: `FILL_SHARE` (0.5) of the free memory at a refill (`placement.free_bytes`, smallest layer device), half for new-token activations (`CacheSpec.bytes_per_token` each) and half for the per-row key windows (`KEY_COPIES` = 4 copies of one layer's KV per key), new tokens capped at the model's `prefill_chunk`. Not re-timed.

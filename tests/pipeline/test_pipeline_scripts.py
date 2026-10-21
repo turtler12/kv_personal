@@ -41,7 +41,7 @@ def test_env_sh_exports(tmp_path: Path) -> None:
     assert "sk-secret-value" not in r.stdout.replace(env.get("OPENROUTER_API_KEY", "\0"), "")
     assert "OPENROUTER_API_KEY" not in env
     assert oct(key.stat().st_mode)[-3:] == "600"
-    assert not (dur / "WRITER").exists()
+    assert not (dur / "WRITERS").exists()
 
 
 def test_env_sh_refuses_relative_roots(tmp_path: Path) -> None:

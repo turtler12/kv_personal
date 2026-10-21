@@ -89,6 +89,7 @@ NOUNS = {"zebralogic": "puzzles", "zebralogic_cot": "puzzles", "longhealth_test"
          "bamboo_paperqa_16k": "papers", "qmsum": "meetings", "deveval": "repos", "bcb": "library groups",
          "math500": "problems", "hellaswag": "items", "piqa": "items", "arc_challenge": "items"}
 MIX_FIELDS = ("gpu", "tf", "torch", "code_commit")
+LEGACY_COMMIT = "legacy"                 # code_commit of migrated rows (kvt/migrate/results.py)
 
 
 # ------------------------------------------------------------------------------------------------- inputs
@@ -157,6 +158,18 @@ class Bar:
         """``n=k`` when complete, else ``n=k/N`` (DECISIONS #38)."""
         return f"n={self.have}" if self.have == self.want else f"n={self.have}/{self.want}"
 
+    @property
+    def legacy(self) -> str:
+        """``all`` when every plotted row was migrated (``code_commit`` ``legacy``), ``part`` when some were, else
+        ``none``."""
+        commits = set(self.env.get("code_commit", ()))
+        return "none" if LEGACY_COMMIT not in commits else "all" if commits == {LEGACY_COMMIT} else "part"
+
+    @property
+    def tick_label(self) -> str:
+        """``label`` plus `` (LEGACY)`` / `` (part LEGACY)`` for migrated rows."""
+        return self.label + {"all": " (LEGACY)", "part": " (part LEGACY)", "none": ""}[self.legacy]
+
 
 @dataclass(frozen=True)
 class Group:
@@ -198,7 +211,8 @@ class Table:
             return None if s is None else s.to_json()
 
         def bar(b: Bar) -> dict[str, object]:
-            return {"arm": b.arm, "role": b.role, "label": b.label, "status": b.status, "stat": stat(b.stat),
+            return {"arm": b.arm, "role": b.role, "label": b.tick_label, "legacy": b.legacy, "status": b.status,
+                    "stat": stat(b.stat),
                     "have": b.have, "want": b.want, "result_key": b.result_key, "retry_pending": b.retry_pending,
                     "diffs": {k: stat(v) for k, v in b.diffs.items()}, "env": {k: list(v) for k, v in b.env.items()},
                     "notes": list(b.notes)}
@@ -670,7 +684,7 @@ def render(table: Table, out: Path) -> Path:
                 ax.text(x, -0.008, b.n_label, rotation=90, fontsize=5.5, ha="center", va="top", color="#333333",
                         transform=blended_transform_factory(ax.transData, ax.transAxes))
             ticks.append(x)
-            ticklabels.append(b.label)
+            ticklabels.append(b.tick_label)
             x += 1.0
         if g.chance is not None:
             ax.hlines(g.chance, g0 - 0.5, x - 0.5, colors=CHANCE_COLOR, linewidth=2.0, zorder=6)

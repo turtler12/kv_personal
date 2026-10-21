@@ -2,7 +2,7 @@
 # sources it too. It sets the ONLY two roots kvt reads (kvt/paths.py derives every other path from them) plus the
 # process-level knobs that are not run settings (caches, offline datasets, thread caps, the CUDA allocator mode).
 #
-#   KVT_DURABLE  the shared geesefs volume tree (/workspace/kvt); written only by the push writer + the WRITER claim
+#   KVT_DURABLE  the shared geesefs volume tree (/workspace/kvt); written only by the push writer + the WRITERS/ claims
 #   KVT_HOT      local disk (/root/kvt); every step writes here; <hot>/_hot is never pushed
 #
 # Both may be set before sourcing (e.g. the phase-4 side-by-side roots /root/kvt-new); otherwise the defaults below.

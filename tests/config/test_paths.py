@@ -60,7 +60,7 @@ def test_relpaths() -> None:
     assert P.legacy_map_record_rel(pair, "rc-f6d4a0544319").endswith("/record.json")
     assert P.legacy_map_notes_rel(pair, "rc-f6d4a0544319").endswith("/LEGACY.md")
     assert P.run_rel("pod-1020") == "runs/pod-1020"
-    assert P.writer_rel() == "WRITER"   # one claim per durable tree (DECISIONS #3), not per pipeline
+    assert P.writer_rel("pod-1020") == "WRITERS/pod-1020.json"   # one pod claim per pipeline
     assert P.run_events_rel("pod-1020", "pod-a") == "runs/pod-1020/events.pod-a.jsonl"    # per pod
     assert P.run_plan_rel("pod-1020") == "runs/pod-1020/plan.json"
     assert P.run_status_rel("pod-1020") == "runs/pod-1020/status.json"
@@ -93,7 +93,7 @@ def test_hot_only(roots: tuple[Path, Path]) -> None:
     assert {P.ledger_path(), P.push_ledger_path()} == {hh / "ledger.sqlite", hh / "push.sqlite"}
     assert all(p.is_relative_to(hh) for p in (P.venv_dir(), P.tokcache_dir(), P.captures_dir(), P.teacher_dir()))
     assert not P.pushable("_hot/ledger.sqlite") and P.pushable("maps/p/k/map.safetensors")
-    assert not P.pushable("WRITER") and P.writer_path() == roots[0] / "WRITER"
+    assert not P.pushable("WRITERS/p.json") and P.writer_path("p") == roots[0] / "WRITERS/p.json"
     assert P.push_lock_path() == hh / "push.lock" and P.push_snapshot_dir() == hh / "push_snapshot"
     assert P.restore_displaced_dir() == hh / "restore_displaced" and P.setup_log_dir() == hh / "setup"
     assert P.runner_log_path() == hh / "runner.log"

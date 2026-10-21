@@ -23,6 +23,7 @@ ENV_POD = "KVT_POD"
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
 ARM_KINDS = ("native", "mapped", "control")
+WRITERS = "WRITERS"                    # <durable>/WRITERS/<pipeline>.json: per-pipeline pod claims
 LEGACY_MAPS = "legacy"                  # maps/legacy/<pair>/<rc-hash>/: migrated read-only maps (never a pair name)
 
 
@@ -58,7 +59,7 @@ def hot_only() -> Path:
 
 def pod_id() -> str:
     """The pod id: ``$KVT_POD`` when set, else the host name (on RunPod the host name is the pod id). Names the
-    WRITER claim and the per-pod runner files (events, logs), so two pods never append to one file."""
+    pipeline claims and the per-pod runner files (events, logs), so two pods never append to one file."""
     pod = os.environ.get(ENV_POD, "") or socket.gethostname()
     return _seg(pod)
 
@@ -92,8 +93,8 @@ def durable(rel: str) -> Path:
 
 
 def pushable(rel: str) -> bool:
-    """Whether the push writer may mirror ``rel`` to durable (everything except ``_hot/`` and the ``WRITER`` claim)."""
-    return _check_rel(rel).parts[0] not in (HOT_ONLY, "WRITER")
+    """Whether the push writer may mirror ``rel`` to durable (everything but ``_hot/`` and the ``WRITERS/`` claims)."""
+    return _check_rel(rel).parts[0] not in (HOT_ONLY, WRITERS)
 
 
 # ------------------------------------------------------------------------------------------------- relpaths
@@ -273,15 +274,15 @@ def run_plot_rel(pipeline: str, plot: str, phase: Literal["screen", "full"], ext
     return f"{run_rel(pipeline)}/plots/{_seg(plot)}-{phase}.{ext}"
 
 
-def writer_rel() -> str:
-    """``WRITER``: the one-active-pod claim of the WHOLE durable tree (DECISIONS #3; pipeline name + pod id). The one
-    file written straight to durable (by ``kvt/store/writer.py``), never through hot + push."""
-    return "WRITER"
+def writer_rel(pipeline: str) -> str:
+    """``WRITERS/<pipeline>.json``: the pod claim of one pipeline (pod id, heartbeat and the logical output keys it
+    writes; ``kvt/store/writer.py``). Written straight to durable, never through hot + push."""
+    return f"{WRITERS}/{_seg(pipeline)}.json"
 
 
-def writer_path() -> Path:
-    """``<durable>/WRITER``."""
-    return durable(writer_rel())
+def writer_path(pipeline: str) -> Path:
+    """``<durable>/WRITERS/<pipeline>.json``."""
+    return durable(writer_rel(pipeline))
 
 
 def migration_rel() -> str:
