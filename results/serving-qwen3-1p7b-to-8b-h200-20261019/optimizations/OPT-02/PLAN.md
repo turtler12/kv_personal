@@ -20,6 +20,8 @@ The exact Qwen3-1.7B to Qwen3-8B mapped boundary was exercised on the production
 - CUDA Graph, StaticCache eager, and DynamicCache eager produced the identical token trace:
   `3966, 8760, 315, 9252, 47430, 374, 429, 432`.
 - Six steady replays measured about 8.01 ms each on the H200 in the small-capacity feasibility shape.
+- A 128-token capacity sweep preserved exact tokens at every measured capacity. Against DynamicCache p50 23.48 ms/token, graph replay measured 8.29 ms at capacity 256, 9.97 ms at 1,024, 16.56 ms at 4,096, 43.23 ms at 16,384, and 77.63 ms at 32,768.
+- StaticCache therefore wins strongly through capacity 4,096 but loses badly at 16,384 and above because full-capacity attention work dominates.
 - The feasibility process peaked at about 22,465 MiB allocated and 22,482 MiB reserved.
 
 Primary evidence: `raw/feasibility-v2.json` and `raw/opt02_feasibility_probe.py`.
@@ -58,7 +60,7 @@ Implement an optional, default-off target decode backend in `kvt/serve.py` or a 
 8. Keep cancellation and SSE emission in the Python per-token loop. Do not replay multiple tokens as one uncancellable group.
 9. Report one-time cache allocation and capture cost separately from steady replay timing.
 
-Initial capacity candidates: `64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768`. The implementation may narrow this set after direct H200 measurements. Buckets must be lazy so unused large caches and graph pools are not allocated.
+Initial production candidates: `256, 512, 1024, 2048, 4096`. Buckets must be lazy so unused caches and graph pools are not allocated. Requests requiring capacity above 4,096 must use the unchanged eager DynamicCache path because measured StaticCache graph replay regressed sharply at 16,384 and 32,768.
 
 ## Required implementation sequence
 
@@ -139,8 +141,8 @@ If the candidate is below 5%, commit the evidence and revert runtime code exactl
 
 ## Stop conditions and routing
 
-- If StaticCache is slower because full-capacity masked attention dominates, do not tune around the result invisibly. Record the failing bucket and route next to OPT-04 decode attention backend profiling.
-- If graph capture is exact only for small buckets, retain no partial production feature unless the actual product request distribution and acceptance protocol justify it.
+- If StaticCache is slower because full-capacity masked attention dominates, keep that capacity on the eager path. The measured cutoff for this candidate is above 4,096 tokens. Record future cutoff changes explicitly and route longer-context decode optimization to OPT-04.
+- The measured candidate is intentionally limited to buckets at or below 4,096. Promotion still requires the primary 128-token service benchmark on an eligible short prompt plus unchanged eager behavior and TTFT guards on the approximately 13.35k-token fallback path.
 - If graph replay is fast but `.item()` or SSE CPU synchronization dominates, record that evidence and route next to OPT-03.
 - If graph capture or reset cannot safely reuse one bucket across requests, reject per-request capture because it violates the no-recapture gate.
 
