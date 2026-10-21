@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "environment": {
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA H200",
+    "capability": [
+      9,
+      0
+    ],
+    "dtype": "torch.bfloat16",
+    "q_heads": 32,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "query_length": 1
+  },
+  "lengths": {
+    "32": {
+      "auto": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.033296000212430954,
+          "p95": 0.03545600175857544,
+          "mean": 0.033767039999365804
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "flash": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.03302400000393391,
+          "p95": 0.03667199984192848,
+          "mean": 0.03343103997409344
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "cudnn": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "efficient": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "math": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.15865600109100342,
+          "p95": 0.1669439971446991,
+          "mean": 0.15961407974362374
+        },
+        "max_abs_vs_auto": 0.00390625,
+        "mean_abs_vs_auto": 0.00025255000218749046
+      },
+      "auto_profile_cuda_events_us": [
+        {
+          "name": "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<128, 128, 64, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 128, 64, 4, cutlass::bfloat16_t> >, false, false, false, false, false, true, false, false>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 5.088000000000193
+        }
+      ]
+    },
+    "256": {
+      "auto": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.054607998579740524,
+          "p95": 0.0586559996008873,
+          "mean": 0.055407360196113586
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "flash": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.05432000011205673,
+          "p95": 0.057792000472545624,
+          "mean": 0.05467008005827665
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "cudnn": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "efficient": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "math": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.20369599759578705,
+          "p95": 0.21299199759960175,
+          "mean": 0.20819295972585677
+        },
+        "max_abs_vs_auto": 0.001953125,
+        "mean_abs_vs_auto": 0.0001104948460124433
+      },
+      "auto_profile_cuda_events_us": [
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, false, false, false, false, true, false, true, false>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 4.992000000000189
+        },
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, 4, 1, true>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 2.94399999999996
+        }
+      ]
+    },
+    "1024": {
+      "auto": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.054207999259233475,
+          "p95": 0.05772799998521805,
+          "mean": 0.0546595199406147
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "flash": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.05407999828457832,
+          "p95": 0.05846399813890457,
+          "mean": 0.05481087993830443
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "cudnn": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "efficient": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "math": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.20257599651813507,
+          "p95": 0.21030400693416595,
+          "mean": 0.20418719917535783
+        },
+        "max_abs_vs_auto": 0.0009765625,
+        "mean_abs_vs_auto": 5.544244049815461e-05
+      },
+      "auto_profile_cuda_events_us": [
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, false, false, false, false, true, false, true, false>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 6.048000000000229
+        },
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, 4, 3, true>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 4.256000000000313
+        }
+      ]
+    },
+    "4096": {
+      "auto": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.053968001157045364,
+          "p95": 0.058240000158548355,
+          "mean": 0.054434239864349365
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "flash": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.05448000133037567,
+          "p95": 0.05798399820923805,
+          "mean": 0.05517439998686314
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "cudnn": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "efficient": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "math": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.2597599923610687,
+          "p95": 0.26342400908470154,
+          "mean": 0.25999520063400267
+        },
+        "max_abs_vs_auto": 0.00048828125,
+        "mean_abs_vs_auto": 2.8250129616935737e-05
+      },
+      "auto_profile_cuda_events_us": [
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, false, false, false, false, true, false, true, false>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 9.024999999999636
+        },
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, 4, 5, true>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 8.894999999999982
+        }
+      ]
+    },
+    "13350": {
+      "auto": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.05929600074887276,
+          "p95": 0.06239999830722809,
+          "mean": 0.059670080058276655
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "flash": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.05862399935722351,
+          "p95": 0.06207999959588051,
+          "mean": 0.059192639961838725
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "cudnn": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "efficient": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "math": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.6552000045776367,
+          "p95": 0.6579840183258057,
+          "mean": 0.6553558397293091
+        },
+        "max_abs_vs_auto": 0.000244140625,
+        "mean_abs_vs_auto": 1.60438175953459e-05
+      },
+      "auto_profile_cuda_events_us": [
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, false, false, false, false, true, false, true, false>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 19.83999999999969
+        },
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, 4, 5, true>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 8.0
+        }
+      ]
+    },
+    "32768": {
+      "auto": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.07887999713420868,
+          "p95": 0.08044800162315369,
+          "mean": 0.07896447993814945
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "flash": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 0.07915199920535088,
+          "p95": 0.08044800162315369,
+          "mean": 0.07917215995490551
+        },
+        "max_abs_vs_auto": 0.0,
+        "mean_abs_vs_auto": 0.0
+      },
+      "cudnn": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "efficient": {
+        "status": "error",
+        "error_type": "RuntimeError",
+        "error": "No available kernel. Aborting execution."
+      },
+      "math": {
+        "status": "ok",
+        "cuda_ms": {
+          "p50": 1.6078399419784546,
+          "p95": 1.6106560230255127,
+          "mean": 1.607913602590561
+        },
+        "max_abs_vs_auto": 0.0001220703125,
+        "mean_abs_vs_auto": 1.135994625656167e-05
+      },
+      "auto_profile_cuda_events_us": [
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, false, false, false, false, true, false, true, false>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 41.82500000000027
+        },
+        {
+          "name": "void pytorch_flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, 4, 5, true>(pytorch_flash::Flash_fwd_params)",
+          "total_us": 9.153000000000247
+        }
+      ]
+    }
+  }
+}
