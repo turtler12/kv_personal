@@ -32,6 +32,11 @@ count (user picks it from the stage-1 held-out loss knee; another session studie
 show it as one table of every field per pair; DISCUSS it with the user (do not impose it); the CODE stays modular and works with any config. (b) Long context > 32k (full context) must be FAST: directive 6 in
 docs/SPEEDUPS.md, in the adversarial rounds' RECIPE.
 
+User (07:40 UTC): IF the speedups (+ final clean, docs, push) are done by 05:00 Pacific = 12:00 UTC, implement and LAUNCH a
+PRELIMINARY Qwen3.5 0.8B -> 4B run: learn a mapper (stage 1 + held-out loss), then check quality + deveval (one or two evals
+is enough), to see if it even somewhat works. Do it in a SEPARATE BRANCH + WORKTREE (e.g. branch qwen35-prelim, worktree
+~/kv_cache_qwen35), never on lily (lily = the hard-built clean code). Use deltanet_handoff.md; fla is not in uv.lock.
+
 Rsync: ALL four ref dirs complete on this VM (verified 0 diffs 07:08); kvt_ref on the pod, kvt_data_ref being copied to the pod. Old note: the user rsync of kvt_data_ref / kvt_untracked_20261019 may still be
 running (ssh alias `orcd` control master); not needed by the speedup rounds.
 
