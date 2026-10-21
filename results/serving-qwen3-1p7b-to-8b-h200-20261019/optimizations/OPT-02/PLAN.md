@@ -24,7 +24,7 @@ The exact Qwen3-1.7B to Qwen3-8B mapped boundary was exercised on the production
 - StaticCache therefore wins strongly through capacity 4,096 but loses badly at 16,384 and above because full-capacity attention work dominates.
 - The feasibility process peaked at about 22,465 MiB allocated and 22,482 MiB reserved.
 
-Primary evidence: `raw/feasibility-v2.json` and `raw/opt02_feasibility_probe.py`.
+Primary evidence: `raw/feasibility-v2.json`, `raw/opt02_feasibility_probe.py`, `raw/bucket-scaling.json`, and `raw/opt02_bucket_scaling.py`.
 
 This proves feasibility only. It does not establish a production speedup because the probe used a small cache capacity and did not exercise the HTTP/SSE service path.
 
