@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .early_stop import PatienceTracker
+from .qwen35 import one_step_transition
 from .qwen35_map import (
     ATTENTION,
     Qwen35Map,
@@ -36,6 +37,7 @@ from .qwen35_stage2_objective import (
     combine,
     normalized_state_loss,
     specification,
+    transition_loss,
 )
 
 STAGE2_FORMAT = "qwen35-stage2-lily-v1"
@@ -494,13 +496,15 @@ def native_teacher_logits(
     *,
     target_chunk: int,
     return_state: bool = False,
+    return_transition: bool = False,
 ) -> Any:
     """Receiver-native logits over exactly the stored receiver policy turn.
 
-    When ``return_state`` is set, also returns the typed receiver-native
-    cache at the prefix/continuation boundary (the same boundary used for
-    the KL objective), detached, for use by the ``kl_state``/
-    ``kl_transition_state`` ablations.
+    ``return_state`` also returns the detached typed cache at the
+    prefix/continuation boundary. ``return_transition`` implies
+    ``return_state`` and additionally returns the detached native cache after
+    exactly the first continuation token, which is the reference for the
+    one-step transition objective.
     """
 
     import torch
@@ -516,6 +520,13 @@ def native_teacher_logits(
             to_dynamic(target_model, cache),
             start=split,
         )
+        next_cache = (
+            one_step_transition(target_model, document.token_ids[split], cache)
+            if return_transition
+            else None
+        )
+    if return_transition:
+        return logits.detach(), cache.detach(), next_cache.detach()
     if not return_state:
         return logits.detach()
     return logits.detach(), cache.detach()
@@ -940,14 +951,7 @@ def refine_stage2(
 
     memo = TeacherMemo(config.teacher_memo_gb)
     spec = config.objective_spec
-    if spec.wants_transition:
-        raise ObjectiveError(
-            f"objective {spec.label!r} needs a typed-cache component replay (predicted "
-            "k/v/beta/g replayed through the native recurrence, see "
-            "kvt.qwen35_component_replay and results/qwen35-deltanet-components-20261020/"
-            "README.md); no such typed-cache bridge is wired into refine_stage2 yet, so use "
-            "kl_only or kl_state until a transition_replay is wired in"
-        )
+    needs_boundary_state = spec.wants_state or spec.wants_transition
 
     def teacher(kind: str, index: int, document: PolicyDocument) -> Any:
         return memo.get(
@@ -956,16 +960,21 @@ def refine_stage2(
                 target_model,
                 document,
                 target_chunk=config.target_chunk,
-                return_state=spec.wants_state,
+                return_state=needs_boundary_state,
+                return_transition=spec.wants_transition,
             ),
         )
 
     def document_loss(kind: str, index: int, document: PolicyDocument) -> Any:
         teacher_value = teacher(kind, index, document)
-        if spec.wants_state:
+        if spec.wants_transition:
+            teacher_logits, teacher_state, teacher_next_state = teacher_value
+        elif spec.wants_state:
             teacher_logits, teacher_state = teacher_value
+            teacher_next_state = None
         else:
             teacher_logits = teacher_value
+            teacher_state = teacher_next_state = None
         student_value = mapped_student_logits(
             source_model,
             target_model,
@@ -973,26 +982,40 @@ def refine_stage2(
             document,
             source_chunk=config.source_chunk,
             recompute=config.recompute_layers,
-            return_state=spec.wants_state,
+            return_state=needs_boundary_state,
         )
-        if spec.wants_state:
+        if needs_boundary_state:
             student_logits, student_state = student_value
         else:
             student_logits = student_value
+            student_state = None
         kl = receiver_policy_forward_kl(
             teacher_logits,
             student_logits,
             position_chunk=config.kl_position_chunk,
         )
-        if not spec.wants_state:
-            return combine(spec, kl=kl)
-        state = normalized_state_loss(
-            student_state,
-            teacher_state,
-            target_qk_heads=artifact.target_linear_qk_heads,
-            target_head_dim=artifact.linear_head_dim,
-        )
-        return combine(spec, kl=kl, state=state)
+        state = None
+        if spec.wants_state:
+            state = normalized_state_loss(
+                student_state,
+                teacher_state,
+                target_qk_heads=artifact.target_linear_qk_heads,
+                target_head_dim=artifact.linear_head_dim,
+            )
+        transition = None
+        if spec.wants_transition:
+            next_token = document.token_ids[document.prefix_tokens]
+            transition = transition_loss(
+                student_state,
+                teacher_state,
+                teacher_next_state,
+                transition_replay=lambda previous: one_step_transition(
+                    target_model, next_token, previous
+                ),
+                target_qk_heads=artifact.target_linear_qk_heads,
+                target_head_dim=artifact.linear_head_dim,
+            )
+        return combine(spec, kl=kl, state=state, transition=transition)
 
     def train_loss(index: int) -> Any:
         return document_loss("train", index, split.train[index])

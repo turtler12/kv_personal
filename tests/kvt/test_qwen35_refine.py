@@ -28,14 +28,12 @@ from kvt.qwen35_refine import (
     optimize_corrections,
     prepare_policy_split,
     receiver_policy_forward_kl,
-    refine_stage2,
 )
 from kvt.qwen35_stage2_objective import (
     OBJECTIVE_KL_ONLY,
     OBJECTIVE_KL_STATE,
     OBJECTIVE_KL_TRANSITION,
     OBJECTIVE_KL_TRANSITION_STATE,
-    ObjectiveError,
 )
 
 
@@ -549,29 +547,81 @@ def test_stage2_config_rejects_mismatched_objective_and_weight_combinations() ->
     assert config.objective_spec.wants_state and config.objective_spec.wants_transition
 
 
-def test_refine_stage2_fails_closed_before_training_when_transition_replay_is_missing() -> None:
+def test_refine_stage2_wires_typed_one_step_transition_replay(
+    monkeypatch, tmp_path: Path
+) -> None:
+    import kvt.qwen35_refine as refine
+    from kvt.qwen35 import LinearAttentionState, Qwen35Cache
+
     base = _artifact()
     config = _cfg(objective=OBJECTIVE_KL_TRANSITION, transition_loss_weight=1.0)
     source = torch.nn.Linear(1, 1)
     target = torch.nn.Linear(1, 1)
     target.get_input_embeddings = lambda: SimpleNamespace(weight=torch.empty(1))
+    document = refine.PolicyDocument(
+        row_index=0,
+        token_ids=(11, 13),
+        continuation_tokens=1,
+        thinking=False,
+    )
+    split = refine.PolicySplit(heldout=(document,), train=(document,), provenance={})
 
-    class FakeSplit:
-        heldout: tuple = ()
-        train: tuple = ()
-        provenance: dict = {}
-
-    with pytest.raises(ObjectiveError, match="component replay"):
-        refine_stage2(
-            source,
-            target,
-            base,
-            FakeSplit(),
-            config,
-            output=Path("unused.safetensors"),
-            work_dir=Path("unused-work"),
-            provenance={},
+    def cache(value: float, *, requires_grad: bool = False) -> Qwen35Cache:
+        recurrent = torch.full((1, 2, 1, 1), value, requires_grad=requires_grad)
+        return Qwen35Cache(
+            [LinearAttentionState(None, recurrent, False, True, True)],
+            sequence_length=1,
         )
+
+    native_previous = cache(1.0)
+    native_next = cache(2.0)
+    mapped_previous = cache(1.5, requires_grad=True)
+    teacher_calls = []
+    replay_calls = []
+
+    def fake_teacher(_model, _document, **kwargs):
+        teacher_calls.append(kwargs)
+        return torch.tensor([[1.0, -1.0]]), native_previous, native_next
+
+    def fake_student(*_args, **kwargs):
+        assert kwargs["return_state"] is True
+        return torch.tensor([[0.5, -0.5]], requires_grad=True), mapped_previous
+
+    def fake_replay(model, token, previous):
+        replay_calls.append((model, token, previous))
+        return native_next
+
+    def fake_optimize(trainable, _config, *, train_loss, heldout_kl, **_kwargs):
+        value = train_loss(0)
+        assert value.requires_grad
+        assert heldout_kl() >= 0.0
+        return refine.correction_state(trainable), {"steps_run": 0}
+
+    monkeypatch.setattr(refine, "native_teacher_logits", fake_teacher)
+    monkeypatch.setattr(refine, "mapped_student_logits", fake_student)
+    monkeypatch.setattr(refine, "one_step_transition", fake_replay)
+    monkeypatch.setattr(refine, "optimize_corrections", fake_optimize)
+    monkeypatch.setattr(Qwen35Map, "save", lambda self, path: Path(path).write_bytes(b"test"))
+
+    refine.refine_stage2(
+        source,
+        target,
+        base,
+        split,
+        config,
+        output=tmp_path / "stage2.safetensors",
+        work_dir=tmp_path / "work",
+        provenance={},
+    )
+
+    assert teacher_calls == [
+        {"target_chunk": 4, "return_state": True, "return_transition": True},
+        {"target_chunk": 4, "return_state": True, "return_transition": True},
+    ]
+    assert [(token, previous) for _, token, previous in replay_calls] == [
+        (13, mapped_previous),
+        (13, mapped_previous),
+    ]
 
 
 def test_artifact_rejects_unpaired_or_misshaped_corrections() -> None:

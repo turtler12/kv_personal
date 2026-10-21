@@ -150,6 +150,24 @@ class HybridCacheUnitTest(unittest.TestCase):
         self.assertFalse(detached[1].keys.requires_grad)
         self.assertEqual(detached.length, typed.length)
 
+    def test_one_step_transition_is_exact_differentiable_and_parent_safe(self) -> None:
+        from kvt.qwen35 import from_dynamic, one_step_transition
+
+        parent = from_dynamic(self._native())
+        parent_conv = parent[0].conv_state.detach().clone()
+        model = _FakeModel()
+        fake_transformers = SimpleNamespace(DynamicCache=_DynamicCache)
+        with mock.patch.dict(sys.modules, {"transformers": fake_transformers}):
+            extended = one_step_transition(model, 7, parent)
+
+        self.assertEqual(model.calls, [([7], [3])])
+        self.assertEqual(extended.length, 4)
+        torch.testing.assert_close(parent[0].conv_state, parent_conv)
+        torch.testing.assert_close(extended[0].conv_state, parent_conv + 7)
+        extended[0].recurrent_state.sum().backward()
+        self.assertIsNotNone(parent[0].recurrent_state.grad)
+        self.assertGreater(int(torch.count_nonzero(parent[0].recurrent_state.grad)), 0)
+
     def test_prefill_and_forward_on_cache_extend_without_mutating_parent(self) -> None:
         from kvt.qwen35 import forward_on_cache, from_dynamic, prefill
 
@@ -242,16 +260,33 @@ def _tiny_qwen35():
 @unittest.skipUnless(HAVE_QWEN35 and torch is not None, "Transformers with Qwen3.5 required")
 class TinyQwen35ExactTest(unittest.TestCase):
     def test_chunked_prefix_continuation_and_round_trip(self) -> None:
-        from kvt.qwen35 import LinearAttentionState, forward_on_cache, from_dynamic, prefill, to_dynamic
+        from kvt.qwen35 import (
+            LinearAttentionState,
+            forward_on_cache,
+            from_dynamic,
+            one_step_transition,
+            prefill,
+            to_dynamic,
+        )
 
         model = _tiny_qwen35()
         ids = torch.tensor([[2, 3, 5, 7, 11, 13, 17, 19]])
         full_logits, full = prefill(model, ids, chunk=100)
         _prefix_logits, prefix = prefill(model, ids[:, :5], chunk=2)
+        _one_step_logits, expected_one_step = prefill(model, ids[:, :6], chunk=100)
         continued = forward_on_cache(model, ids[:, 5:], prefix)
+        one_step = one_step_transition(model, ids[:, 5], prefix)
 
         torch.testing.assert_close(continued.logits[:, 0], full_logits, rtol=1e-4, atol=1e-4)
         self.assertEqual(full.length, ids.shape[1])
+        self.assertEqual(one_step.length, prefix.length + 1)
+        for got, expected in zip(one_step.layers, expected_one_step.layers, strict=True):
+            if isinstance(expected, LinearAttentionState):
+                torch.testing.assert_close(got.conv_state, expected.conv_state)
+                torch.testing.assert_close(got.recurrent_state, expected.recurrent_state)
+            else:
+                torch.testing.assert_close(got.keys, expected.keys)
+                torch.testing.assert_close(got.values, expected.values)
         self.assertTrue(all(isinstance(full[i], LinearAttentionState) for i in range(3)))
         for layer in full.layers[:3]:
             self.assertTrue(layer.is_conv_state_initialized)

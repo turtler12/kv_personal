@@ -18,17 +18,13 @@ itself when the training distribution shifts.
 
 Component replay -- reconstructing a predicted DeltaNet state by replaying
 mapped ``k``/``v``/``beta``/``g`` through Qwen3.8's native recurrence, per
-``results/qwen35-deltanet-components-20261020/README.md`` -- now exists as
-pure math in :mod:`kvt.qwen35_component_replay` (``replay_target_layer`` /
-``gated_delta_net_recurrence``), but that module operates on raw per-layer
-``[batch, sequence, heads, dim]`` component tensors and fitted affine maps,
-not on typed :class:`~kvt.qwen35.Qwen35Cache` objects, and it is not wired
-into :class:`~kvt.qwen35_map.Qwen35Map` or :func:`kvt.qwen35_refine.refine_stage2`.
-The transition term therefore still takes a caller-supplied
-``transition_replay`` callable operating on typed caches rather than
-assuming that bridge exists. Calling :func:`transition_loss` without one
-fails closed with :class:`ObjectiveError` instead of silently degrading to
-the state-only term or guessing at an adapter.
+``results/qwen35-deltanet-components-20261020/README.md`` -- exists as pure
+math in :mod:`kvt.qwen35_component_replay`. Stage 2 uses the smaller exact
+one-step bridge in :func:`kvt.qwen35.one_step_transition`: the receiver's
+official forward computes the token's native components and applies its
+convolution/recurrent update to a differentiable typed mapped cache. This is
+sufficient for the one-step transition objective without inventing a second
+model interface or detaching the mapped state.
 """
 
 from __future__ import annotations
@@ -200,6 +196,7 @@ def normalized_state_loss(
     target_qk_heads: int,
     target_head_dim: int,
     scales: Mapping[str, float] = CALIBRATION_SCALE_V1,
+    included_slots: tuple[str, ...] | None = None,
 ) -> Any:
     """Mean, frozen-scale-normalized squared error between two typed caches.
 
@@ -210,10 +207,18 @@ def normalized_state_loss(
     pre-registered ridge baseline for that slot; smaller is better. Fails
     closed (raises :class:`ObjectiveError`) rather than dividing by a
     near-zero reference, and on any layer-count or shape mismatch between
-    the two typed caches.
+    the two typed caches. ``included_slots`` can restrict the comparison to a
+    named subset; the transition objective uses only ``linear_recurrent`` so
+    unchanged attention history is not accidentally counted as a DeltaNet
+    transition error.
     """
 
     import torch
+
+    requested = None if included_slots is None else set(included_slots)
+    unknown_requested = sorted((requested or set()) - set(CALIBRATION_SCALE_V1))
+    if unknown_requested:
+        raise ObjectiveError(f"unknown included state-loss slots: {unknown_requested}")
 
     if len(candidate) != len(target):
         raise ObjectiveError(
@@ -231,6 +236,8 @@ def normalized_state_loss(
                 "typed cache layer kinds differ between candidate and target at the same index"
             )
         slots = _SLOTS_BY_KIND[type(target_layer)]
+        if requested is not None:
+            slots = tuple(slot for slot in slots if slot in requested)
         for slot in slots:
             candidate_tensor = typed_slot_tensor(
                 candidate_layer, slot, qk_heads=target_qk_heads, head_dim=target_head_dim
@@ -274,24 +281,22 @@ def transition_loss(
     target_head_dim: int,
     scales: Mapping[str, float] = CALIBRATION_SCALE_V1,
 ) -> Any:
-    """One-step state-update consistency loss, requiring explicit component replay.
+    """One-step receiver-native transition consistency on typed caches.
 
-    ``transition_replay`` must apply the receiver's own native recurrence to
-    ``previous_mapped`` for exactly one step and return the resulting typed
-    cache. :mod:`kvt.qwen35_component_replay` now implements the underlying
-    recurrence math (``replay_target_layer`` / ``gated_delta_net_recurrence``),
-    but nothing in this repository yet bridges that per-layer tensor API to
-    :class:`~kvt.qwen35.Qwen35Cache`. Passing ``transition_replay=None``
-    therefore fails closed immediately instead of silently falling back to
-    the state-only term or to an approximation.
+    ``transition_replay`` must apply the receiver's official one-token update
+    to ``previous_mapped`` and return the resulting typed cache. Stage 2 wires
+    this to :func:`kvt.qwen35.one_step_transition`, which preserves gradients
+    through the mapped boundary state while the frozen receiver computes the
+    exact token-dependent DeltaNet components and native recurrence update.
+    The loss compares only ``linear_recurrent`` slots; attention history is
+    deliberately excluded because it is not part of the DeltaNet transition.
+    Passing ``transition_replay=None`` fails closed rather than silently
+    degrading to the state-only term.
     """
 
     if transition_replay is None:
         raise ObjectiveError(
-            "transition loss requires a typed-cache component replay (predicted k/v/beta/g "
-            "replayed through the native recurrence via kvt.qwen35_component_replay); no such "
-            "typed-cache bridge is wired into this repository yet, so pass an explicit "
-            "transition_replay callable or use objective='kl_state'/'kl_only'"
+            "transition loss requires an explicit typed-cache one-step replay callable"
         )
     predicted_next = transition_replay(previous_mapped)
     if len(predicted_next) != len(native_previous):
@@ -306,6 +311,7 @@ def transition_loss(
         target_qk_heads=target_qk_heads,
         target_head_dim=target_head_dim,
         scales=scales,
+        included_slots=("linear_recurrent",),
     )
 
 

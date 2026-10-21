@@ -288,6 +288,62 @@ def prefill(
     return out.logits[:, -1, :].detach(), from_dynamic(dyn)
 
 
+def one_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen35Cache:
+    """Apply exactly one differentiable receiver-native transition to ``cache``.
+
+    ``token_ids`` supplies one token per cache batch row (a scalar is accepted
+    for the stage-2 batch-size-one path). The model's official forward computes
+    the token-dependent DeltaNet components and applies its native convolution
+    and recurrent update, while :func:`to_dynamic` keeps the typed parent cache
+    immutable. Unlike :func:`prefill`, this helper intentionally does not enter
+    inference mode or detach the result, so stage-2 transition loss can
+    backpropagate into the mapped boundary state.
+    """
+
+    import torch
+
+    if not isinstance(cache, Qwen35Cache):
+        raise TypeError(f"one_step_transition needs a Qwen35Cache, got {type(cache).__name__}")
+    device = input_device(model)
+    ids = torch.as_tensor(token_ids, dtype=torch.long, device=device)
+    if ids.ndim == 0:
+        ids = ids.reshape(1, 1)
+    elif ids.ndim == 1:
+        ids = ids.reshape(-1, 1)
+    elif ids.ndim != 2 or ids.shape[1] != 1:
+        raise ValueError(f"one_step_transition needs exactly one token per row, got {tuple(ids.shape)}")
+
+    batch = next(
+        (
+            int(tensor.shape[0])
+            for layer in cache.layers
+            for tensor in (
+                layer.keys if isinstance(layer, FullAttentionState) else layer.conv_state,
+                layer.values if isinstance(layer, FullAttentionState) else layer.recurrent_state,
+            )
+            if tensor is not None
+        ),
+        None,
+    )
+    if batch is not None and ids.shape[0] != batch:
+        raise ValueError(
+            f"one_step_transition token batch is {ids.shape[0]}, but cache batch is {batch}"
+        )
+
+    position = torch.tensor([cache.length], device=device, dtype=torch.long)
+    output = model(
+        input_ids=ids,
+        past_key_values=to_dynamic(model, cache),
+        cache_position=position,
+        position_ids=position.unsqueeze(0).expand(ids.shape[0], -1),
+        use_cache=True,
+    )
+    dynamic = getattr(output, "past_key_values", None)
+    if dynamic is None:
+        raise RuntimeError("Qwen3.5 one-step transition did not return a cache")
+    return from_dynamic(dynamic)
+
+
 @dataclass(frozen=True, slots=True)
 class ForwardOutput:
     """The output fields used by kvt decode helpers."""

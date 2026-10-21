@@ -163,7 +163,7 @@ def test_normalized_state_loss_is_differentiable_through_the_candidate() -> None
 
 def test_transition_loss_fails_closed_without_a_replay_callable() -> None:
     cache = _attention_cache(torch.zeros(1, 1, 2, 1), torch.zeros(1, 1, 2, 1))
-    with pytest.raises(ObjectiveError, match="component replay"):
+    with pytest.raises(ObjectiveError, match="one-step replay"):
         transition_loss(
             cache,
             cache,
@@ -174,10 +174,10 @@ def test_transition_loss_fails_closed_without_a_replay_callable() -> None:
         )
 
 
-def test_transition_loss_calls_the_supplied_replay_and_reduces_to_state_loss() -> None:
-    previous_mapped = _attention_cache(torch.zeros(1, 1, 2, 1), torch.zeros(1, 1, 2, 1))
-    native_previous = _attention_cache(torch.zeros(1, 1, 2, 1), torch.zeros(1, 1, 2, 1))
-    native_next = _attention_cache(torch.ones(1, 1, 2, 1), torch.ones(1, 1, 2, 1))
+def test_transition_loss_calls_the_supplied_replay_and_compares_recurrent_state() -> None:
+    previous_mapped = _recurrent_only_cache(torch.full((1, 1, 1, 1), 0.5))
+    native_previous = _recurrent_only_cache(torch.full((1, 1, 1, 1), 1.0))
+    native_next = _recurrent_only_cache(torch.full((1, 1, 1, 1), 2.0))
     calls = []
 
     def replay(state: Qwen35Cache) -> Qwen35Cache:
@@ -193,6 +193,37 @@ def test_transition_loss_calls_the_supplied_replay_and_reduces_to_state_loss() -
         target_head_dim=1,
     )
     assert calls == [previous_mapped]
+    assert float(loss) == pytest.approx(0.0, abs=1e-6)
+
+
+def test_transition_loss_ignores_full_attention_history() -> None:
+    recurrent = LinearAttentionState(
+        None, torch.full((1, 1, 1, 1), 2.0), False, True, True
+    )
+    native_next = Qwen35Cache(
+        [
+            FullAttentionState(torch.ones(1, 1, 2, 1), torch.ones(1, 1, 2, 1), True),
+            recurrent,
+        ]
+    )
+    predicted_next = Qwen35Cache(
+        [
+            FullAttentionState(
+                torch.full((1, 1, 2, 1), 100.0),
+                torch.full((1, 1, 2, 1), -100.0),
+                True,
+            ),
+            recurrent,
+        ]
+    )
+    loss = transition_loss(
+        predicted_next,
+        native_next,
+        native_next,
+        transition_replay=lambda state: state,
+        target_qk_heads=1,
+        target_head_dim=1,
+    )
     assert float(loss) == pytest.approx(0.0, abs=1e-6)
 
 
