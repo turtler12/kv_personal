@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import json
+import logging
 from typing import Any
 
 from . import runs, tables
@@ -357,6 +358,10 @@ def main(argv: list[str] | None = None) -> int:
         args.out_dir = os.environ.get("KVT_PLOT_ROOT") or str(Path(os.environ.get("KVT_ROOT", "/workspace/lambda_OT/kvt")) / "plots")
     # imports deferred so `kvt --help` / unit tests don't require torch
     if args.command == "serve":
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s %(levelname)s %(name)s %(message)s",
+        )
         from .serve import serve_from_args, validate_mapper_digest
 
         try:
