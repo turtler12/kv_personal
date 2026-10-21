@@ -29,7 +29,7 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
 
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
-* Q35-TRAIN: stage-2 through the DeltaNet scan on Hopper (fla backward needs Triton >= 3.7.1 / tilelang; options), trainer
+* Q35-TRAIN DONE (stage 2 works: tilelang 0.1.12 for fla backward on Hopper, ~7-8 s/step est., installed in /root/kvc/.venv); was: trainer
   integration (packing etc. disabled for hybrid).
 * Q35-S1FIX: DeltaNet features = A's normalized layer input h (source slot `h`, mapped=False), targets B's kvab; in-sample vs
   held-out NRMSE; re-run the nu sweep + native / zero-S NLL scale on the new pod.
