@@ -53,7 +53,10 @@ Progress:
 - 22:17 B300 pod set up (lily 405c983c, venv OK). cuDNN attention fails on cc 10.3 -> sdpa_first() fallback being
   added (LAYOUT agent), with memory-derived GPU layouts and `scratchpads/cleanup/b300_smoke.sh`.
 - 22:26 weights downloaded (qwen3-0.6b / 1.7b, ministral-3b, mistral-128b).
-- next: smoke PASS -> knee sweep -> nu -> stage 2 -> screen6 x 100 -> `final_plots/ministral-3b_mistral-128b.png`.
+- 22:45 (user: don't let the B300 idle) the working tree's sdpa fallback (cuDNN dropped on cc 10.3: flash / efficient / math)
+  and memory-derived layout (128B over 2 B300, source + map on GPU 0) verified on the pod -> knee sweep nu 4, 8, 12, 16
+  launched 22:47 (/root/knee.sh, log /root/knee.log; restore first). Smoke runs between later steps.
+- next: knee table + plot -> nu -> stage 2 -> screen6 x 100 -> `final_plots/ministral-3b_mistral-128b.png`.
 
 Results: (pending) `/workspace/kvt/{stats,maps,results,runs/mistral}`; sweep table + knee plot under
 `stats/ministral-3b__mistral-128b/<stats_key>/nu-sweep-<key>/`.
