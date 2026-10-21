@@ -17,6 +17,11 @@ qwen8b-task + docs/RUN.md + tests/pipelines_ready; blockers -> ifc_READY.md); th
 args.pre = fix the ifc_READY.md blockers; more rounds while time remains and scouts find >=1.3x; by ~13:00 the final
 clean/unify round, docs, suite green, push lily (ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git, works from this VM),
 then the morning report (per-round BEFORE/AFTER/SPEEDUP + RUN.md summary + pod needs).
+Priority (user, 07:00 UTC): EVERYTHING sped up first. ONLY when scouts find no more real speedups: Qwen3.5 DeltaNet prep
+(0.8B -> 4B, Gated DeltaNet hybrid): make kvt able to run STAGE 1 on it and measure linear predictability of the target's
+DeltaNet "kvab" (per-token k, v, a/alpha, b/beta) from the source, vs the Qwen3 1.7B->8B KV baseline. Input: the peer session
+"kvt deltanet mapper" was asked (07:00) to write scratchpads/cleanup/deltanet_handoff.md (findings, code paths, design).
+
 Rsync: kvt_ref + kvt_scratch complete (verified); the user's rsync of kvt_data_ref / kvt_untracked_20261019 may still be
 running (ssh alias `orcd` control master); not needed by the speedup rounds.
 
