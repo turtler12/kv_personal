@@ -65,6 +65,7 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 18:30 UTC user: migrate ALL reusable DATA (every answer set + thinking traces), never maps / stats / fits / eval results.
 - 18:25 UTC ANSWERS agent: migrate Mistral-128B + GLM-5.3 answer sets as prompt_order (keyed like fresh), reuse only rows
   whose prompt_sha + backend identity match (GLM: z-ai fp8 rows only), place at the planned keys + push; pipelines generate the rest.
 - 18:20 UTC ladder: the migrated answer sets were NOT hits: their key differs only by index_rule (migrated
