@@ -123,14 +123,59 @@ class StreamDecoder:
         self.tokenizer = tokenizer
         self.ids: list[int] = []
         self.decoded = ""
+        self._byte_decoder: Any | None = None
+        self._special_ids: frozenset[int] = frozenset()
+        self._pending_tokens: list[str] = []
+        self._pending_emitted = 0
 
-    def push(self, token: int) -> str:
-        self.ids.append(int(token))
+        try:
+            decoder = tokenizer.backend_tokenizer.decoder
+            convert = tokenizer.convert_ids_to_tokens
+            special_ids = tokenizer.all_special_ids
+            if (
+                decoder.__class__.__name__ == "ByteLevel"
+                and tokenizer.clean_up_tokenization_spaces is False
+                and callable(convert)
+            ):
+                self._special_ids = frozenset(int(value) for value in special_ids)
+                self._byte_decoder = decoder
+        except (AttributeError, TypeError, ValueError):
+            pass
+
+    def _reference_push(self) -> str:
+        self._byte_decoder = None
+        self._pending_tokens.clear()
+        self._pending_emitted = 0
         text = self.tokenizer.decode(self.ids, skip_special_tokens=True)
         stable = text[:-1] if text.endswith("\ufffd") else text
         delta = stable[len(self.decoded):]
         self.decoded = stable
         return delta
+
+    def push(self, token: int) -> str:
+        value = int(token)
+        self.ids.append(value)
+        if self._byte_decoder is None:
+            return self._reference_push()
+        if value in self._special_ids:
+            return ""
+
+        try:
+            piece = self.tokenizer.convert_ids_to_tokens(value)
+            if not isinstance(piece, str):
+                raise TypeError("token conversion did not return a string")
+            self._pending_tokens.append(piece)
+            text = self._byte_decoder.decode(self._pending_tokens)
+            stable = text[:-1] if text.endswith("\ufffd") else text
+            delta = stable[self._pending_emitted:]
+            self._pending_emitted = len(stable)
+            self.decoded += delta
+            if not text.endswith("\ufffd"):
+                self._pending_tokens.clear()
+                self._pending_emitted = 0
+            return delta
+        except Exception:
+            return self._reference_push()
 
     def finish(self) -> str:
         """Flush text held back for a possibly incomplete final byte sequence."""
@@ -138,6 +183,8 @@ class StreamDecoder:
         text = self.tokenizer.decode(self.ids, skip_special_tokens=True)
         delta = text[len(self.decoded):]
         self.decoded = text
+        self._pending_tokens.clear()
+        self._pending_emitted = 0
         return delta
 
 
