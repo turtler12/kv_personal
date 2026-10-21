@@ -57,7 +57,9 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
 - Round 2 DONE 10:00 UTC (commit 5d9973e1; table in docs/SPEEDUPS.md; suite 1239 passed 0 failed).
 - Step 5 (10:05 UTC): ROUND 3 (adversarial): script scratchpads/cleanup/speedup_round_adv.js, args scratchpads/cleanup/round3_args.json
   (pre = launch blockers + round-2 ifc + GLM MLA fill check + memory-derived constants; must.iteration = nu sweep), run `wf_0fb80422-be6`.
-  Workflows run 2 agents at a time; a round takes ~3 h. After it: final clean/unify round + docs + push by 14:00 UTC.
+  Workflows run 2 agents at a time; a round takes ~3-4 h, so round 3 ends after 14:00 UTC. Plan: ~13:30 UTC push the last
+  GREEN commit (8fe45f21 = round 2 + round-3 pre-fixes) to lily; when round 3 finishes green, commit + push it; the final
+  clean/unify round runs after that (morning report says what is done and what is still running).
 - (old) Step 4 (since 17:10): SPEEDUP ROUND 2
   - script: `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/speedup_round.js`
   - args: `{"round": 2}`
