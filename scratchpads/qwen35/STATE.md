@@ -27,11 +27,18 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
   Held-out pass 59.5 -> 31.4 s/doc (maps copied once per doc). Fused vs torch conv gave very different NLLs on the broken
   maps (chaotic); recheck once maps are sane.
 
+* Stage-1 FIX (21:35 UTC): DeltaNet features = A's normalized layer input h (slot scheme hfeat-v2), targets B's kvab; nu=2
+  blocks: all-mapped held-out boundary NLL 1.954 (was 10-12), 0 solve fallbacks, held-out/train NRMSE pooled .339/.327, a .249,
+  b .205, q_pre .321, k_pre .294, v_pre .360, attn k .506, attn v .408. Map run key 39aa08c0bb4c5ba7 (digest 7f857fad936a194c)
+  under KVT_HOT=/root/kvt-q35/q35s1fix on the H100 pod; pair override [maps.sup1k] stage1.nu=2, stage2=none.
+* Stage 2 READY (92ca2f73): tilelang 0.1.12 (installed in /root/kvc/.venv) for fla's backward on Hopper; ~0.3-0.4 s/example.
+
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
 * Q35-TRAIN DONE (stage 2 works: tilelang 0.1.12 for fla backward on Hopper, ~7-8 s/step est., installed in /root/kvc/.venv); was: trainer
   integration (packing etc. disabled for hybrid).
-* Q35-S1FIX: DeltaNet features = A's normalized layer input h (source slot `h`, mapped=False), targets B's kvab; in-sample vs
+* Q35-S2RUN: 4B answer set (decode state) -> stage-2 map sup1k_s2 (monitored, reports every ~15 min) on GPU 0.
+* Q35-S1FIX (finishing ref rows: native 4B / 0.8B / oracle / zero-S NLL): DeltaNet features = A's normalized layer input h (source slot `h`, mapped=False), targets B's kvab; in-sample vs
   held-out NRMSE; re-run the nu sweep + native / zero-S NLL scale on the new pod.
 
 ## Pods
