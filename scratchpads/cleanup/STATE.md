@@ -65,6 +65,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 22:45 UTC user: on Blackwell, once the code is ready and fast, LAUNCH Mistral without asking: knee sweep -> nu (user pick, else
+  after ~30 min the smallest nu within 1% of the best held-out loss, logged) -> stage 2 -> screen6 x n=100 ONLY (pass = "screen";
+  do not queue n > 100) -> final_plots/ministral-3b_mistral-128b.png. Keep docs/RUN_TRACKER.md (logic + decisions + progress
+  + results per run) up to date.
 - 22:40 UTC B300 POD: root@91.199.227.82 -p 45840 (2x B300 SXM6 275 GB, cc 10.3, same /workspace, shm 234 GB). lily 405c983c at
   /root/kvc, venv OK (torch 2.9.1+cu128 runs on 10.3). cuDNN SDPA FAILS on 10.3 (no valid plans) -> sdpa_first() must probe +
   fall back (LAYOUT agent). Weights downloading: /root/weights.sh (log /root/weights.log): qwen3-0.6b/1.7b, ministral-3b,
