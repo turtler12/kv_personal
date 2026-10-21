@@ -65,6 +65,11 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 20:15 UTC LADDER FULL PASS of the same 6 evals (user: full n, no more evals yet) RUNNING on the 4x H200: pod config edited
+  locally (full = true, jobs.evals = 6 ids; dirty tree with the steps.py hotfix), runner pid 78312, +279 steps, 0 paid.
+  When done: copy the 4 pair plots to a new top-level final_plots/<source>_<target>.png (e.g. qwen3-1.7b_qwen3-8b.png).
+  User flow (to support cleanly): 1) few evals n=100, 2) same evals full n, 3) more evals n=100, 4) those full n -> PAIRS
+  agent: pipeline-level `evals` + `pass = screen|full` replacing screen_suite/full, keys identical.
 - 20:05 UTC LADDER SCREEN PASS DONE (137/137; pushed by the runner). Plots copied to ~/ladder_screen/ (qwen-ladder-screen.png/.json
   + 4 pair plots). The 4x H200 pod is now IDLE (costs money): next = user's call (full core13 pass via full = true + --replan +
   OpenRouter key for QMSum, or stop the pod). Plot nit: footer 'commit unknown'; non-screen evals render as empty pending groups.
