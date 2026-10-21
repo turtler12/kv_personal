@@ -65,6 +65,11 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 20:00 UTC ROOT CAUSE of (a): EvalBody.arm() cached a MISS (`self._resolve() or False`): the runner's done() at start-up ran
+  before the map was fitted, so mapped eval nodes stayed 'no arm' -> done() False forever in that runner. Fix: never cache a
+  miss (kvt/pipeline/steps.py; applied in the lily tree, uncommitted, and HOT-PATCHED in the ladder pod's /root/kvc checkout
+  (dirty tree: stash/reset before the next git pull there); runner restarted with --takeover, pid 78104). Needs a regression
+  test (runner process: done() before fit -> fit -> eval -> done() True) in the round-4/final commit.
 - 19:45 UTC LADDER INCIDENT + 2 runner bugs to fix (next fix round / final clean): (a) batched one-process-per-arm evals
   (round-2 I4): all 6 qwen3-4b map:sup1k screen evals + 3 scores were marked failed 'exited 0 but outputs incomplete
   (done() is false)' x4 attempts, though their result files were complete (fresh plan: done() True). Signs of a race: a score
