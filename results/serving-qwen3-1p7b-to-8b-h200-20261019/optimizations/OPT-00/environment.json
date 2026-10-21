@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-10-21T22:22:00Z",
+  "branch": "optimization/qwen3-1p7b-to-8b",
+  "service_commit": "c274ca3c006b9326515efc022189ab72f9a3a216",
+  "baseline_service_commit": "36d08aa0bd224d45c12f5efb3040ef9b8632e724",
+  "local_unrelated_dirty_paths": [
+    "results/qwen72b-source-sweep-20261015/make_yarn_plot.py",
+    "results/qwen72b-source-sweep-20261015/yarn-long-context.png"
+  ],
+  "hardware": {
+    "gpu": "NVIDIA H200",
+    "gpu_uuid": "GPU-da807083-fc91-eeb8-aa64-e9ff935420b1",
+    "memory_total_mib": 143771,
+    "steady_service_memory_mib": 23108,
+    "driver": "595.91.07",
+    "cuda_runtime": "12.8"
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.8.0+cu128",
+    "transformers": "4.57.3",
+    "triton": "3.4.0",
+    "flash_attention": null,
+    "flashinfer": null,
+    "cutlass_python": null,
+    "nsight_systems": null,
+    "nsight_compute": null
+  },
+  "frozen_identity": {
+    "source_model": "Qwen/Qwen3-1.7B",
+    "source_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "target_model": "Qwen/Qwen3-8B",
+    "target_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "service_model_id": "kvt-qwen3-1.7b-to-8b",
+    "mapper_path": "/opt/kvt-artifacts/G2n8sup1k.safetensors",
+    "mapper_file_sha256": "9cb42f6e83a5804c8e33966d579ffcd41b9ad4ab82df7f1d8efc5a5179e4fab6",
+    "mapper_semantic_digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+    "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931",
+    "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "dtype": "bfloat16",
+    "max_context_tokens": 32768,
+    "max_new_tokens": 1024
+  },
+  "production_runtime": {
+    "source_path": "/opt/kv_cache-opt00-d818fafbdaa5fddf6250eac0224a7131410dd64c",
+    "launcher": "/opt/start-kvt-service-opt00.sh",
+    "bind": "127.0.0.1:8000",
+    "public_auth_proxy": true,
+    "gpu_serialized": true,
+    "environment": {
+      "HF_HOME": "/dev/shm/hf-home",
+      "HF_HUB_CACHE": "/dev/shm/hf-hub",
+      "TOKENIZERS_PARALLELISM": "false",
+      "PYTORCH_ALLOC_CONF": "expandable_segments:True",
+      "KVT_MAP_FUSED": "1",
+      "KVT_PROFILE_PHASES": "0",
+      "KVT_PROFILE_NVTX": "0"
+    }
+  },
+  "measurement_commands": [
+    "python research/kv-transfer/benchmark_openai_sse.py --profile <chat|long_prefix|fixed_decode> --warmups <5|3> --repetitions <30|10> --cache-behavior bust",
+    "python -m kvt --device cuda:0 --dtype bfloat16 --json timing --prefill 1.7B --decode 8B --benchmarks piqa quality_d50q10 --mapper-file /opt/kvt-artifacts/G2n8sup1k.safetensors --option-format text --samples 2 --warmups 5 --repetitions 30 --source-device cuda:0 --target-device cuda:0 --colocated --fused-map",
+    "python -m kvt --device cuda:0 --dtype bfloat16 --json timing --prefill 1.7B --decode 8B --benchmarks hellaswag arc_challenge contractnli_d50q10 bamboo_paperqa_16k longhealth_test longbench2_28k --mapper-file /opt/kvt-artifacts/G2n8sup1k.safetensors --option-format text --samples 1 --warmups 5 --repetitions 30 --source-device cuda:0 --target-device cuda:0 --colocated --fused-map",
+    "python results/serving-qwen3-1p7b-to-8b-h200-20261019/optimizations/OPT-00/make_results.py"
+  ],
+  "limitations": [
+    "The pod did not include nsys or ncu.",
+    "FlashAttention, FlashInfer, and CUTLASS Python packages were not installed.",
+    "The branch push was blocked because the configured git remote did not complete non-interactively; local commits and the H200 deployment are intact."
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "kind": "pre_instrumentation_service_baseline",
+  "captured_at": "2026-10-21T21:48:30Z",
+  "hardware": "NVIDIA H200",
+  "endpoint": "http://127.0.0.1:8000/v1/chat/completions",
+  "model": "kvt-qwen3-1.7b-to-8b",
+  "service_pid": 1573,
+  "deployed_commit": "36d08aa0bd224d45c12f5efb3040ef9b8632e724",
+  "deployed_commit_manifest": "/opt/kv_cache/DEPLOYED_COMMIT",
+  "cache_behavior": "bust",
+  "notes": [
+    "This baseline was captured before deploying OPT-00 instrumentation code.",
+    "The first requests in each independent run include warm-state variation because the existing SSE harness did not expose a warmup count.",
+    "Use raw rows, not only aggregates, when comparing instrumentation overhead."
+  ],
+  "profiles": {
+    "chat_34_to_1": {
+      "requests": 30,
+      "successes": 30,
+      "ttft_ms": {"p50": 67.58761600940488, "p95": 105.74146002181806, "mean": 76.67853823707749},
+      "wall_ms": {"p50": 67.8336229902925, "p95": 105.98680100520141, "mean": 76.92208240041509},
+      "raw": "raw/pre_instrumentation/chat-30.json"
+    },
+    "long_prefix_13351_to_1": {
+      "requests": 10,
+      "successes": 10,
+      "ttft_ms": {"p50": 300.3779040009249, "p95": 362.2777609853074, "mean": 310.7180506020086},
+      "wall_ms": {"p50": 300.6797425041441, "p95": 362.5590600131545, "mean": 310.97268600715324},
+      "raw": "raw/pre_instrumentation/long-prefix-10.json"
+    },
+    "fixed_decode_47_to_128": {
+      "requests": 10,
+      "successes": 10,
+      "ttft_ms": {"p50": 101.87576299358625, "p95": 120.66906798281707, "mean": 85.04471859778278},
+      "wall_ms": {"p50": 3211.0729164996883, "p95": 3225.1796390046366, "mean": 3191.2653501989553},
+      "decode_tokens_per_second_after_first": {"p50": 40.869741673265736, "p95": 41.11384146990892, "mean": 40.88618768082365},
+      "raw": "raw/pre_instrumentation/decode-128-10.json"
+    }
+  }
+}

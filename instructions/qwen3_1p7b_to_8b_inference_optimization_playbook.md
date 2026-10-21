@@ -108,7 +108,16 @@ These public numbers include network and proxy effects. They support investigati
 
 ### Honest current status
 
-No optimization in this document has yet demonstrated an improvement over the frozen baseline. The first subagent must create the repeatable local benchmark and profiler evidence. Later agents must compare against that frozen result.
+OPT-00 completed on one H200 on 2026-10-21. The request-correlated harness passed its interface, correlation, shape-soak, disconnect-cleanup, and less-than-1%-p50-overhead gates. It does not claim an inference speedup.
+
+The measured bottleneck order is now evidence-based:
+
+1. For 128-token completions, target decode forward dominates, so OPT-01 is next.
+2. For long-context TTFT, source prefill is largest and mapping is second, so OPT-09 and then OPT-05/OPT-06 are the leading TTFT cards.
+3. For short prompts, target boundary and source prefill dominate while mapping is only about 6.6 ms. The mapped path is slower than native 8B at 10 to 35 tokens and becomes beneficial by the measured 3,114-token point.
+4. The service remains globally GPU-serialized, so OPT-11 is the throughput path rather than a single-request latency card.
+
+Read `results/serving-qwen3-1p7b-to-8b-h200-20261019/optimizations/OPT-00/RESULT.md`, `comparison.json`, and `quality-vs-ttft.svg` before starting the next card.
 
 ---
 
@@ -305,21 +314,21 @@ Instrumentation overhead must be disabled by default or shown to be negligible.
 
 | Order | Card | Track | Status | Primary target |
 |---:|---|---|---|---|
-| 0 | OPT-00 phase benchmark and profiler harness | EXACT | READY | trustworthy evidence |
-| 1 | OPT-01 allocation-free decode step | EXACT | BLOCKED on OPT-00 | decode latency |
+| 0 | OPT-00 phase benchmark and profiler harness | EXACT | COMPLETE | trustworthy evidence |
+| 1 | OPT-01 allocation-free decode step | EXACT | READY | decode latency |
 | 2 | OPT-02 CUDA Graph decode buckets | EXACT | BLOCKED on OPT-01 | launch overhead and TPOT |
-| 3 | OPT-03 incremental text streaming | EXACT | READY after OPT-00 | CPU and SSE overhead |
-| 4 | OPT-04 FlashInfer or XQA decode backend | EXACT | BLOCKED on OPT-00 | decode attention |
-| 5 | OPT-05 fused source-feature and inverse-RoPE kernel | EXACT | BLOCKED on OPT-00 | mapper TTFT |
+| 3 | OPT-03 incremental text streaming | EXACT | READY | CPU and SSE overhead |
+| 4 | OPT-04 FlashInfer or XQA decode backend | EXACT | READY, install and profile first | decode attention |
+| 5 | OPT-05 fused source-feature and inverse-RoPE kernel | EXACT | READY | mapper TTFT |
 | 6 | OPT-06 persistent dual K/V mapper GEMM | EXACT | BLOCKED on OPT-05 | mapper TTFT |
 | 7 | OPT-07 direct target-cache write and target RoPE fusion | EXACT | BLOCKED on OPT-06 | copies and HBM traffic |
 | 8 | OPT-08 prefill-map overlap | EXACT | BLOCKED on OPT-07 | long-context TTFT |
-| 9 | OPT-09 FlashAttention-3 source prefill | EXACT | BLOCKED on OPT-00 | long-context prefill |
-| 10 | OPT-10 fused target transformer decode primitives | EXACT | BLOCKED on OPT-02 | TPOT |
-| 11 | OPT-11 paged KV and continuous batching | EXACT | BLOCKED on OPT-00 | production throughput |
+| 9 | OPT-09 FlashAttention-3 source prefill | EXACT | READY, verify backend first | long-context prefill |
+| 10 | OPT-10 fused target transformer decode primitives | EXACT | BLOCKED on OPT-01 profiling | TPOT |
+| 11 | OPT-11 paged KV and continuous batching | EXACT | READY as separate throughput track | production throughput |
 | 12 | OPT-12 mapped-prefix cache reuse | EXACT | BLOCKED on OPT-11 | repeated-prefix TTFT |
 | 13 | OPT-13 1.7B draft and 8B speculative verification | EXACT semantics | BLOCKED on OPT-04 | decode throughput |
-| 14 | OPT-14 memory pools and workspace reuse | EXACT | READY after OPT-00 | allocator stability |
+| 14 | OPT-14 memory pools and workspace reuse | EXACT | READY | allocator stability |
 | 15 | OPT-15 FP8 mapper, model, or KV cache | QUALITY_CHANGING | HOLD | HBM and throughput |
 
 The ordering is a default, not permission to skip profiling. OPT-11 may move earlier if queueing and concurrency are the product bottleneck. Mapper cards should move earlier if long-prompt TTFT dominates the product workload.
@@ -796,4 +805,26 @@ The coordinator must not assign two agents to edit the same hot-path files concu
 
 ## 13. First action
 
-Start with **OPT-00**. Do not implement CUDA Graphs, FlashInfer, a custom mapper kernel, continuous batching, or FP8 until the local phase benchmark identifies the limiting components and freezes the baseline data needed to judge them.
+Start with **OPT-01**. Preserve OPT-00 as the frozen measurement harness. Do not combine buffer reuse with CUDA Graph capture in the same card. If OPT-01 does not clear the five-percent real-service threshold, preserve the result and use its updated trace to decide between OPT-02 and OPT-10.
+
+For a workload dominated by long prompts with one or very few output tokens, the coordinator may instead assign OPT-09 first, but must document that product workload assumption and keep the same quality-versus-TTFT protocol.
+
+---
+
+## 14. External primary references for subagents
+
+These are starting points, not evidence that a card will work in this repository. Recheck the current upstream documentation before implementation, pin versions, and validate the real KVT path.
+
+- PyTorch CUDA semantics and graph capture: <https://docs.pytorch.org/docs/stable/notes/cuda.html>
+- PyTorch `torch.compile` modes and CUDA-graph options: <https://docs.pytorch.org/docs/stable/generated/torch.compile.html>
+- FlashInfer attention and single/batch decode APIs: <https://docs.flashinfer.ai/api/attention.html>
+- Official FlashAttention repository and Hopper FlashAttention-3 implementation: <https://github.com/Dao-AILab/flash-attention>
+- Triton tutorials for fused attention, grouped GEMM, and persistent matmul: <https://triton-lang.org/main/getting-started/tutorials/>
+- NVIDIA Hopper tuning guide for TMA, occupancy, and asynchronous execution: <https://docs.nvidia.com/cuda/hopper-tuning-guide/>
+- NVIDIA CUTLASS 3.x GEMM API and Hopper warp-specialized persistent schedules: <https://docs.nvidia.com/cutlass/latest/media/docs/cpp/gemm_api_3x.html>
+- NVIDIA CUTLASS Hopper build and integration quickstart: <https://docs.nvidia.com/cutlass/latest/media/docs/cpp/quickstart.html>
+- vLLM automatic prefix caching and tenant cache salts: <https://docs.vllm.ai/en/latest/design/prefix_caching/>
+- TensorRT-LLM KV-cache reuse: <https://nvidia.github.io/TensorRT-LLM/0.18.2/advanced/kv-cache-reuse.html>
+- NVIDIA Transformer Engine FP8 inference overview: <https://docs.nvidia.com/deeplearning/transformer-engine/index.html>
+
+When upstream guidance conflicts with the frozen KVT correctness contract, preserve KVT semantics and reject the optimization.

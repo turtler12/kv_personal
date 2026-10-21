@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720">
+<rect width="100%" height="100%" fill="#0f1117"/>
+<style>text{font-family:Inter,ui-sans-serif,system-ui,sans-serif;fill:#e8eaf0}.axis{stroke:#89909f;stroke-width:1}.grid{stroke:#2b303b;stroke-width:1}.label{font-size:14px}.small{font-size:12px;fill:#aab0bd}.title{font-size:24px;font-weight:700}.subtitle{font-size:14px;fill:#aab0bd}</style>
+<text x="110" y="34" class="title">Lily 1.7B→8B quality retention vs TTFT advantage</text>
+<text x="110" y="57" class="subtitle">One H200, BF16, exact downloaded mapper, same-process identical prompts, 5 warmups + 30 repetitions</text>
+<line x1="110.0" y1="70" x2="110.0" y2="620" class="grid"/>
+<text x="110.0" y="648" text-anchor="middle" class="small">-100%</text>
+<line x1="230.0" y1="70" x2="230.0" y2="620" class="grid"/>
+<text x="230.0" y="648" text-anchor="middle" class="small">-80%</text>
+<line x1="350.0" y1="70" x2="350.0" y2="620" class="grid"/>
+<text x="350.0" y="648" text-anchor="middle" class="small">-60%</text>
+<line x1="470.0" y1="70" x2="470.0" y2="620" class="grid"/>
+<text x="470.0" y="648" text-anchor="middle" class="small">-40%</text>
+<line x1="590.0" y1="70" x2="590.0" y2="620" class="grid"/>
+<text x="590.0" y="648" text-anchor="middle" class="small">-20%</text>
+<line x1="710.0" y1="70" x2="710.0" y2="620" class="grid"/>
+<text x="710.0" y="648" text-anchor="middle" class="small">0%</text>
+<line x1="830.0" y1="70" x2="830.0" y2="620" class="grid"/>
+<text x="830.0" y="648" text-anchor="middle" class="small">20%</text>
+<line x1="950.0" y1="70" x2="950.0" y2="620" class="grid"/>
+<text x="950.0" y="648" text-anchor="middle" class="small">40%</text>
+<line x1="1070.0" y1="70" x2="1070.0" y2="620" class="grid"/>
+<text x="1070.0" y="648" text-anchor="middle" class="small">60%</text>
+<line x1="110" y1="620.0" x2="1070" y2="620.0" class="grid"/>
+<text x="95" y="624.0" text-anchor="end" class="small">75%</text>
+<line x1="110" y1="536.7" x2="1070" y2="536.7" class="grid"/>
+<text x="95" y="540.7" text-anchor="end" class="small">80%</text>
+<line x1="110" y1="453.3" x2="1070" y2="453.3" class="grid"/>
+<text x="95" y="457.3" text-anchor="end" class="small">85%</text>
+<line x1="110" y1="370.0" x2="1070" y2="370.0" class="grid"/>
+<text x="95" y="374.0" text-anchor="end" class="small">90%</text>
+<line x1="110" y1="286.7" x2="1070" y2="286.7" class="grid"/>
+<text x="95" y="290.7" text-anchor="end" class="small">95%</text>
+<line x1="110" y1="203.3" x2="1070" y2="203.3" class="grid"/>
+<text x="95" y="207.3" text-anchor="end" class="small">100%</text>
+<line x1="110" y1="120.0" x2="1070" y2="120.0" class="grid"/>
+<text x="95" y="124.0" text-anchor="end" class="small">105%</text>
+<line x1="110" y1="620" x2="1070" y2="620" class="axis"/>
+<line x1="110" y1="70" x2="110" y2="620" class="axis"/>
+<line x1="710.0" y1="70" x2="710.0" y2="620" stroke="#f2c14e" stroke-width="2" stroke-dasharray="7 7"/>
+<line x1="110" y1="203.3" x2="1070" y2="203.3" stroke="#c7d36f" stroke-width="2" stroke-dasharray="7 7"/>
+<text x="590.0" y="685" text-anchor="middle" class="label">TTFT advantage vs native Qwen3-8B prefill (higher is better)</text>
+<text x="28" y="345.0" text-anchor="middle" class="label" transform="rotate(-90 28 345.0)">Mapped quality retention vs native 8B (higher is better)</text>
+<circle cx="164.4" cy="249.7" r="7" fill="#58c4dd" stroke="#ffffff" stroke-width="1.5"><title>PIQA: 10 tokens, -90.9% TTFT advantage, 97.2% quality retention</title></circle>
+<text x="173.4" y="239.7" text-anchor="start" class="small">PIQA</text>
+<circle cx="162.7" cy="337.7" r="7" fill="#58c4dd" stroke="#ffffff" stroke-width="1.5"><title>HellaSwag: 32 tokens, -91.2% TTFT advantage, 91.9% quality retention</title></circle>
+<text x="171.7" y="355.7" text-anchor="start" class="small">HellaSwag</text>
+<circle cx="169.6" cy="481.1" r="7" fill="#58c4dd" stroke="#ffffff" stroke-width="1.5"><title>ARC-Challenge: 35 tokens, -90.1% TTFT advantage, 83.3% quality retention</title></circle>
+<text x="178.6" y="473.1" text-anchor="start" class="small">ARC-Challenge</text>
+<circle cx="943.0" cy="161.4" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>ContractNLI: 3114 tokens, 38.8% TTFT advantage, 102.5% quality retention</title></circle>
+<text x="952.0" y="151.4" text-anchor="start" class="small">ContractNLI</text>
+<circle cx="1000.3" cy="494.1" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>QuALITY: 6972 tokens, 48.4% TTFT advantage, 82.6% quality retention</title></circle>
+<text x="1009.3" y="512.1" text-anchor="start" class="small">QuALITY</text>
+<circle cx="1004.5" cy="272.4" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>BAMBOO PaperQA: 7508 tokens, 49.1% TTFT advantage, 95.9% quality retention</title></circle>
+<text x="1013.5" y="262.4" text-anchor="start" class="small">BAMBOO PaperQA</text>
+<circle cx="1012.6" cy="124.3" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>LongBench v2: 10805 tokens, 50.4% TTFT advantage, 104.7% quality retention</title></circle>
+<text x="897.6" y="114.3" text-anchor="end" class="small">LongBench v2</text>
+<circle cx="1022.6" cy="489.6" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>LongHealth: 12336 tokens, 52.1% TTFT advantage, 82.8% quality retention</title></circle>
+<text x="932.6" y="509.6" text-anchor="end" class="small">LongHealth</text>
+<circle cx="845" cy="680" r="7" fill="#58c4dd"/><text x="860" y="684" class="small">short-context suite</text>
+<circle cx="995" cy="680" r="8" fill="#b284f5"/><text x="1010" y="684" class="small">long-context suite</text>
+</svg>
