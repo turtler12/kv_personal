@@ -65,7 +65,8 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
-- 22:47 UTC Mistral KNEE SWEEP RUNNING on the B300 (/root/knee.sh, log /root/knee.log; working tree synced 22:45).
+- 22:47 UTC Mistral KNEE SWEEP on the B300: /root/knee2.sh (log /root/knee.log) waits for the restore + the LAYOUT agent's
+  Blackwell smoke (smoke.py) to finish, then runs the sweep. (knee.sh was killed by my own self-matching pkill.)
 - 22:45 UTC user: on Blackwell, once the code is ready and fast, LAUNCH Mistral without asking: knee sweep -> nu (user pick, else
   after ~30 min the smallest nu within 1% of the best held-out loss, logged) -> stage 2 -> screen6 x n=100 ONLY (pass = "screen";
   do not queue n > 100) -> final_plots/ministral-3b_mistral-128b.png. Keep docs/RUN_TRACKER.md (logic + decisions + progress
