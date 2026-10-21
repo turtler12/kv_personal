@@ -65,6 +65,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 21:50 UTC two round-4 breakers ran (my SendMessage duplicated one): tests attack_r4_* (workflow breaker) + attack_r4b_* (resumed
+  one), both kept. STILL OPEN for the measurer / commit gate: slot cache chunked read FileNotFoundError on eviction
+  (attack_r4b_stage1_test.py::test_entry_evicted_between_pieces_is_a_miss strict xfail -> fix + remove marker). Re-check
+  test_plot.py::test_pair_plot_full + test_config_keys.py::test_result_key_stability on the final combined suite.
 - 21:45 UTC PAIRS follow-ups DONE (uncommitted; full suite green on the dev pod): pipeline-level evals/think + `pass = screen|full`
   (screen_suite/full/stop_after_screen deleted); evals = dataset x think, eval id '<dataset>@<off|on|traces>'; input/output tags on
   every dataset; qonly only on input=long; plot redraws when its inputs change. ONE-TIME RE-KEY after the ladder pod finishes:
