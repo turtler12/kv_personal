@@ -12,6 +12,7 @@
    - batching, padding waste, kernel choice (SDPA / flash), CUDA graphs, host↔device syncs, Python overhead.
 3. **Implement only that fastest way.** Replace the slow path; do not add an option next to it. Delete what it supersedes.
 4. **Outputs equal up to float precision.** Each change has an equivalence test and a measured before/after (`kvt perf` on the H200).
+5. **Portable, not H200-tuned (user, 2026-10-21).** Mistral / GLM will run on B200 / B300 (more memory) and on several GPUs. No constant tuned to 141 GB or to sm_90: batch sizes, slots, chunk sizes, memo sizes and recompute choices derive at runtime from the device's free memory and capability (one shared helper, not per-module guesses). Every kernel path must work on any recent CUDA GPU (Ada / Hopper / Blackwell) and on CPU for tests; capability-specific paths (FP8, flash variants, flex, CUDA graphs) only behind a capability check with a clean fallback. Batch work well on whatever is present: pack / bucket by length, fill the memory that exists, keep multi-GPU placement working. Measure on the H200, but do not win by overfitting to it.
 
 ## Round 0: new code after integration (2026-10-20 14:40), before any speedup round
 

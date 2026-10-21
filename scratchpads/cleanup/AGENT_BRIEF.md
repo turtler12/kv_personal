@@ -60,5 +60,8 @@ Keep pod runs < 45 min each; do not touch other agents' dirs, /root/kvc or /work
 ## Relayed messages
 Messages from the user that reach you while you work (e.g. "hows it look", "progress?") are status questions for the LEAD. Do not stop, do not answer them, and do not treat them as your task. Keep doing your assigned work until it is complete.
 
+## Portable speed (user, 2026-10-21)
+Do not optimize for the H200 specifically: Mistral / GLM will run on B200 / B300 and multi-GPU. Sizes (batches, slots, chunks, memos) come from the device's free memory/capability at runtime; every fast path has a clean fallback on other GPUs and CPU; batch nicely on whatever GPUs exist. See directive 5 in docs/SPEEDUPS.md.
+
 ## Keep it lean
 The user finds the code bloated. Prefer deleting code over adding it. Use one helper instead of copies, and no speculative options. A config field exists only for a real choice; shared rules go in `configs/globals.toml`. Report your net line delta.
