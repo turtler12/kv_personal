@@ -1,0 +1,39 @@
+# Qwen3.5 mapper branch: STATE (read after any restart)
+
+## GOAL (user /goal, 2026-10-21 ~20:35 UTC, ~10 h)
+Iterate until a WORKING Qwen3.5 0.8B -> 4B mapper exists: map kvab (+ attention K/V) so the small model prefills and the
+big model only does question + decode. Final measure: the reduced eval suite (screen6, n=100) on the final TRAINED mapper,
+compared with the Qwen3 ladder (other session). Do an end-to-end first pass (baseline) first, then iterate; monitor
+training. At most ONE 1.7B->4B (Qwen3) reference run if needed. Report numbers; the user drives decisions.
+Branch qwen35-mapper, worktree ~/kv_cache_qwen35; never edit ~/kv_cache, never write /workspace/kvt, never touch the
+other session's pods (dev H200 213.181.111.152:13947, ladder 212.247.220.135:13576).
+
+## Success definition (from CodeOpt, 2026-10-21)
+screen6 n=100: arc (choice, option_nll letters), quality_off + longbench2_off (long-doc QA letters, think off, A prefills
+the doc), deveval (pass@1, think off), math500 (math_verify, think off), zebralogic (letters, think ON). Arms
+native:source, map:sup1k, native:receiver (qonly:receiver = floor, long-ctx only). Summary: mean per arm, 95% doc-cluster
+bootstrap CIs (10k, seed 0), paired on common items; "map vs source vs receiver".
+Ladder reference (Qwen3, sup1k nu 8, src/map/rcv, n=100): 1.7B->4B ARC .34/.40/.52, Zebra .65/.55/.84, QuALITY .56/.58/.72,
+LB2 .26/.34/.40, DevEval .29/.29/.33, MATH .65/.79/.82; 1.7B->8B ARC .34/.45/.59, Zebra .65/.60/.84, QuALITY .56/.64/.76,
+LB2 .26/.52/.44, DevEval .29/.27/.36, MATH .65/.78/.86. Stage 1 pooled NRMSE .29-.48 (8B: k .196, v .603);
+stage 2 best held-out KL .10-.13 at step 150-180. Read-only paths: ~/ladder_screen/, /workspace/kvt/{maps,results,runs}.
+Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBody.arm() caches a miss
+(`self._resolve() or False`) -> use `self._resolve()`.
+
+## Findings so far
+* Phase 1 (1c4e3a0d): Qwen35Adapter exact (V/conv/S bitwise, K bf16, 16/16 greedy tokens), type-matched block bands.
+* Stage-1 sweep #1 (fc5f0c91, results/nu_sweep.md): A's q/k/v_pre as features = rank-deficient (<=1024/layer); Cholesky
+  failed (72 LU fallbacks), held-out NRMSE k_pre/v_pre/q_pre 3-155, NLL 10-12 nats. a/b .25-.35, attn k/v .38-.54 fine.
+  Held-out pass 59.5 -> 31.4 s/doc (maps copied once per doc). Fused vs torch conv gave very different NLLs on the broken
+  maps (chaotic); recheck once maps are sane.
+
+## Running (agents, all in the worktree)
+* Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
+* Q35-TRAIN: stage-2 through the DeltaNet scan on Hopper (fla backward needs Triton >= 3.7.1 / tilelang; options), trainer
+  integration (packing etc. disabled for hybrid).
+* Q35-S1FIX: DeltaNet features = A's normalized layer input h (source slot `h`, mapped=False), targets B's kvab; in-sample vs
+  held-out NRMSE; re-run the nu sweep + native / zero-S NLL scale on the new pod.
+
+## Next
+4x H200 pod from the user -> update scratchpads/qwen35/podrun.sh POD/PORT + run scratchpads/qwen35/pod_setup.sh there.
+Then end-to-end baseline: stage 1 (fixed) -> answers (4B) -> stage 2 (monitored) -> screen6 n=100 (all arms).
