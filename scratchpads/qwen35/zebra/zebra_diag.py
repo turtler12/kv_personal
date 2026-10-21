@@ -138,9 +138,11 @@ def cmd_gen(a) -> None:
         fn = getattr(mq, name)
         setattr(mq, name, __import__("inspect").unwrap(fn))
     thinking, temp, top_p, top_k, pp = ARMS[a.arm]
-    spec, model, tok, rules, prompts = kvt_prompts(a.k, thinking)
+    spec, model, tok, rules, prompts = kvt_prompts(100 if a.sizes else a.k, thinking)
+    if a.sizes:   # the eval's items of these puzzle sizes (e.g. 3x4), among the screen's 100
+        prompts = [(it, p) for it, p in prompts if any(f"test-{z}-" in it.id for z in a.sizes.split(","))][: a.k]
     if a.easy:
-        tmpl = tok.apply_chat_template([{"role": "user", "content": EASY}], tokenize=False, add_generation_prompt=True,
+        tmpl = tok.apply_chat_template([{"role": "user", "content": a.easy_text or EASY}], tokenize=False, add_generation_prompt=True,
                                        enable_thinking=thinking)
         prompts = [(None, tok(tmpl, add_special_tokens=False)["input_ids"])] * a.k
     else:
@@ -175,11 +177,12 @@ def cmd_gen(a) -> None:
         for b, (it, ids) in enumerate(chunk):
             gen = out[b, L:].tolist()
             # trim at the first stop id (rows that finished early are padded afterwards)
-            stop_at = next((i for i, t in enumerate(gen) if t in stop_ids), None)
-            finished = stop_at is not None
-            gen = gen[: stop_at + 1] if finished else [t for t in gen if t != pad] if b in loops.looped else gen
-            if b in loops.looped:
-                gen = gen[: loops.looped[b]]
+            if b in loops.looped:   # loop-stopped: HF pads the row afterwards (pad = a stop id), so cut first
+                gen, finished = gen[: loops.looped[b]], False
+            else:
+                stop_at = next((i for i, t in enumerate(gen) if t in stop_ids), None)
+                finished = stop_at is not None
+                gen = gen[: stop_at + 1] if finished else gen
             text = tok.decode(gen, skip_special_tokens=False)
             closed, think_tok = fmt.think_stats(gen)
             looped = (not finished) and (b in loops.looped or is_looping(gen))
@@ -189,7 +192,7 @@ def cmd_gen(a) -> None:
             if it is None:
                 mm = re.findall(r"Answer:\s*\**\s*(\d+)", text.split("</think>")[-1])
                 pred = mm[-1] if mm else None
-                gold = "19"
+                gold = a.easy_gold
             r = dict(arm=a.arm, id=None if it is None else it.id, gold=gold, pred=pred, correct=pred == gold,
                      finished=finished, looped=looped, think_closed=closed, think_tokens=think_tok, gen_tokens=len(gen),
                      prompt_tokens=len(ids), text=text)
@@ -217,6 +220,9 @@ def main() -> None:
     ap.add_argument("--threads", type=int, default=32)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--easy", action="store_true")
+    ap.add_argument("--sizes", default="")
+    ap.add_argument("--easy-text", default="")
+    ap.add_argument("--easy-gold", default="11")
     ap.add_argument("--bf16", action="store_true")
     ap.add_argument("--out", default="/tmp/zebra_out.jsonl")
     a = ap.parse_args()
