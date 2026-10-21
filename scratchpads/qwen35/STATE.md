@@ -36,6 +36,11 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
 * Decode state DONE (b74cac10). First evals (n=100, STAGE-1 map nu=2, no stage 2), src 0.8B / map / rcv 4B:
   quality_off .43 / .53 / .79; deveval .13 / .19 / .39 (map vs src n.s. +.10 / +.06; map vs rcv -.26 / -.20 sig.).
 
+* screen6 BASELINE, stage-1 map nu=2 (no stage 2), n=100, src/map/rcv: arc .39/.30/.48, quality_off .43/.53/.79,
+  longbench2_off .32/.24/.42, deveval .13/.19/.39, math500 .43/.31/.92, zebralogic .00/.00/.51 (0.8B loops in thinking; map
+  arm's 4B loops too). qonly: quality .38, lb2 .29. Eval tool: scratchpads/qwen35/decode/run_screen.py --map-key <run_key>.
+* stage 2 nu=2 (run key 90de29a523535326): held-out KL .564 -> .162 at step 100 (19 s/step), still improving slowly.
+
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
 * Q35-TRAIN DONE (stage 2 works: tilelang 0.1.12 for fla backward on Hopper, ~7-8 s/step est., installed in /root/kvc/.venv); was: trainer
