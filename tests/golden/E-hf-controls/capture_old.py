@@ -2,8 +2,8 @@
 ``~/kvt_ref/kvt/task_stage2.py`` ``calibrate_traces``, transformers 4.57.3) for ``tests/attn_calib/test_ac_golden.py``.
 Run in a separate process with the old venv, from outside the repo:
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/E-hf-controls/capture_old.py
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/E-hf-controls/capture_old.py
 
 A tiny random fp32 Qwen3 pair (source 3 layers / hidden 48, receiver 4 layers / hidden 64, both 2 KV heads x 16) and
 a centered per-head base map (target layer t reads source layers ``BANDS[t]``); models are loaded through a mocked

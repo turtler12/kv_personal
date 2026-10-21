@@ -1,8 +1,8 @@
 """Golden values from the OLD controls (transformers 4.57.3) for ``tests/controls/test_ctl_golden.py``. Run in a separate
 process with the old venv, from outside the repo:
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/E-hf-controls/capture_old_controls.py
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/E-hf-controls/capture_old_controls.py
 
 A tiny random fp32 Qwen3 pair (source 2 layers / hidden 32, receiver 3 layers / hidden 48, both 2 KV heads x 16).
 

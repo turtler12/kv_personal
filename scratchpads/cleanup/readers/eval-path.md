@@ -1,6 +1,6 @@
 # Eval, scoring and plotting path: reader report
 
-Repo: `/home/xqsun/kv_cache`, branch `lily`. Read-only. I didn't edit anything or use the GPUs.
+Repo: `/home/xiaoqingsun004/kv_cache`, branch `lily`. Read-only. I didn't edit anything or use the GPUs.
 
 There are two separate eval engines, which matters for any refactor:
 - **Thinking off** (`kvt evaluate-benchmark`): option and letter scoring, no generation. Results go to a JSON cache.

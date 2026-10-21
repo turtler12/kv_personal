@@ -1,4 +1,4 @@
-**C3 review of `/home/xqsun/kv_cache/kvt` against R1 and R2 (read-only, nothing edited)**
+**C3 review of `/home/xiaoqingsun004/kv_cache/kvt` against R1 and R2 (read-only, nothing edited)**
 
 **Bottom line.** R1 (the frozen core: schema, keys, paths, validate, chat, thinking, rope, base hooks, bridge) is largely done and consistent. In wave R2, only R2-mla, R2-score and R2-guards did their work. The other eight R2 agents read the relayed "hows it look" as a status question and made no edits: gqa, stage1, stage2, data, gen, evals, pipeline and migrate. So most R2 rows below are MISSING, and the package does not run end to end against the new core.
 
@@ -177,4 +177,4 @@ The literal-only guard passes because these read `fmt.think_close` rather than a
 11. **MLA judgment calls:** marking caches fed at shifted positions (beyond B2, one GPU sync per forward), and not marking right padding. Accept both?
 12. **Eval subsets:** with `round_robin` only on the five long-QA `_think` evals, the `_off` and `_think` screens score different items. Accept that?
 
-Files: `/home/xqsun/kv_cache/kvt/models/gqa.py`, `/home/xqsun/kv_cache/kvt/train/batching.py`, `/home/xqsun/kv_cache/kvt/store/checkpoint.py`, `/home/xqsun/kv_cache/kvt/models/thinking.py`, `/home/xqsun/kv_cache/kvt/config/validate.py`, `/home/xqsun/kv_cache/kvt/maps/bridge.py`, `/home/xqsun/kv_cache/kvt/controls/finetune.py`, `/home/xqsun/kv_cache/scratchpads/cleanup/ifc_R2-guards-R3.md`
+Files: `/home/xiaoqingsun004/kv_cache/kvt/models/gqa.py`, `/home/xiaoqingsun004/kv_cache/kvt/train/batching.py`, `/home/xiaoqingsun004/kv_cache/kvt/store/checkpoint.py`, `/home/xiaoqingsun004/kv_cache/kvt/models/thinking.py`, `/home/xiaoqingsun004/kv_cache/kvt/config/validate.py`, `/home/xiaoqingsun004/kv_cache/kvt/maps/bridge.py`, `/home/xiaoqingsun004/kv_cache/kvt/controls/finetune.py`, `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/ifc_R2-guards-R3.md`

@@ -19,7 +19,7 @@ reimplementation of HF's rotation):
    beyond the original max (dynamic / longrope are refused: tests/contract/test_rope_selfcheck.py);
 10. the new codec vs the OLD ``QwenRotaryAdapter`` (goldens from ~/kvt_ref, tests/golden/rope_audit/capture_old.py).
 
-Run: ``cd /home/xqsun/kv_cache && OMP_NUM_THREADS=4 .venv/bin/python -m pytest tests/rope_audit -q -rA -s``.
+Run: ``cd /home/xiaoqingsun004/kv_cache && OMP_NUM_THREADS=4 .venv/bin/python -m pytest tests/rope_audit -q -rA -s``.
 Lines tagged ``[audit]`` print the measured numbers.
 """
 

@@ -1,7 +1,7 @@
 """Golden outputs of the OLD scorer helpers on fixture texts (run in a SEPARATE process, never next to the new kvt):
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/I-score/make_scoring_golden.py
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/I-score/make_scoring_golden.py
 
 Writes scoring.json next to this file: per fixture text the old kvt.reason.final_part / think_answer (Qwen3), the old
 ZebraLogic / long-QA letter parse, gen_math500.last_boxed, gen_deveval.extract_body; qmsum_score.parse_support on
@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, "/home/xqsun/kvt_ref/tools")
+sys.path.insert(0, "/home/xiaoqingsun004/kvt_ref/tools")
 
 import qmsum_score  # noqa: E402
 

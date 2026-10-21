@@ -13,7 +13,7 @@ I've wired up phase 3 and it runs end to end. The CPU gate passes on both tiny p
 - **Net:** +1489 lines in `kvt/`, +371 in tests.
 
 **Tests**
-- `tests/e2e`: 4 passed on orcd CPU (the gate takes 32 s), covering:
+- `tests/e2e`: 4 passed on the lead CPU (the gate takes 32 s), covering:
   - a tiny GQA pair (Qwen3-like, 3 → 4 layers) and a tiny MLA pair (GLM-4.7-Flash-like → GLM-5.3-like, with the index slot);
   - local answers for GQA and answers from a mocked OpenRouter for MLA;
   - stats, fit (2 docs, 3 stage-2 steps), natives, screen, score, plot, then full (2 shards), score, plot; every bar ends "ok";

@@ -2,8 +2,8 @@
 kvt/mapper.py, kvt/distill.py, kvt/moment_match.py, kvt/rwridge.py, kvt/glm5_map.py) in a separate process on small
 synthetic paired captures and dumps the inputs and the old outputs next to this file. Never imported by the tests.
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/C-stage1/capture_old.py
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/C-stage1/capture_old.py
 
 Outputs ``old_stage1.safetensors`` (inputs + fitted tensors) and ``old_stage1.json`` (selected source layers, R^2
 scores, bands and neighbourhoods). Old captures are ``[layers, batch, kv heads, seq, head_dim]``; the new code sees the

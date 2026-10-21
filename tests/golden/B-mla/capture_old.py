@@ -3,12 +3,12 @@ kvt/glm5_map.py, kvt/modeling.py) in a separate process on the tiny GLM fixtures
 this file. Never imported by the test suite. The old GLM code ran on transformers 5.x, so it runs in the NEW venv:
 
     # 1. build the tiny checkpoints with the new code (tests/fixtures/tiny_models.py)
-    cd /home/xqsun/kv_cache && .venv/bin/python -c "from pathlib import Path; from tests.fixtures.tiny_models \
+    cd /home/xiaoqingsun004/kv_cache && .venv/bin/python -c "from pathlib import Path; from tests.fixtures.tiny_models \
         import build; [build(n, Path('/tmp/bmla/tiny')) for n in ('glm4_moe_lite', 'glm_moe_dsa', \
         'glm_moe_dsa_sparse')]"
     # 2. run the old code on them (cwd outside the repo: the old package is also named kvt)
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kv_cache/.venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/B-mla/capture_old.py /tmp/bmla/tiny
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kv_cache/.venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/B-mla/capture_old.py /tmp/bmla/tiny
 
 Outputs ``old_glm5.json`` (per family: the weights hash, prompts, old ``glm5.generate`` greedy tokens with 2 slots
 in bf16 and fp32, and a plain argmax loop over full forwards with its step logits) and ``old_glm5.safetensors``

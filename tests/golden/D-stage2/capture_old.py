@@ -1,8 +1,8 @@
 """Golden values from the OLD stage 2 (``~/kvt_ref/kvt/distill.py`` ``DocObjective``, transformers 4.57.3) for
 ``tests/stage2/test_golden_parity.py``. Run in a separate process with the old venv, from outside the repo:
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/D-stage2/capture_old.py
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/D-stage2/capture_old.py
 
 A tiny random fp32 Qwen3 pair (source 2 layers, receiver 3 layers, both 2 KV heads x 16) and a centered per-head base
 map (target layer t reads source layers ``BANDS[t]``). Writes ``old_distill.safetensors`` next to this file:

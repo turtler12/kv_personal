@@ -3,13 +3,13 @@ reference values next to this file. Never imported by the test suite.
 
 Two runs (the old GLM code ran on transformers 5.x, everything else on 4.57.3):
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/P1-models/capture_old.py tf4
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kv_cache/.venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/P1-models/capture_old.py tf5
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/P1-models/capture_old.py tf4
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kv_cache/.venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/P1-models/capture_old.py tf5
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/P1-models/capture_old.py pins
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/P1-models/capture_old.py pins
 
 Outputs: ``pins.json`` (old registry pins / tables), ``placement.json`` (old ``glm5.balanced_device_map`` on fake
 layer-byte lists), ``placement_glm5.json`` (old ``glm5.device_map_for`` of GLM-5.3 over GPUs 1-7),

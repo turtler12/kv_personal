@@ -1,8 +1,8 @@
 """Golden capture for agent G (data): doc selections and stage-2 example layouts from the OLD builders (~/kvt_ref),
 run in a separate process with the old venv:
 
-    cd /tmp && HF_DATASETS_OFFLINE=1 PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 \
-        /home/xqsun/kvt_ref_venv/bin/python /home/xqsun/kv_cache/tests/golden/G-data/capture_old.py
+    cd /tmp && HF_DATASETS_OFFLINE=1 PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 \
+        /home/xiaoqingsun004/kvt_ref_venv/bin/python /home/xiaoqingsun004/kv_cache/tests/golden/G-data/capture_old.py
 
 The generic pool and the self-study prompt set are not on this node, so both are SYNTHETIC fixtures written here in
 the old on-disk formats (old pool sidecar / prompt rows; the old sha pin of the prompt set is patched to the fixture's

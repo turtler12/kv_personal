@@ -6,7 +6,7 @@ is used and what the results are, yet no config shows them. This file lists ever
 found by five read-only sweeps (data, stage 1, stage 2, evals, scoring/plots), with duplicates merged.
 
 Paths. "Old" = `~/kvt_ref/kvt/<file>` unless the path starts with `tools/` (= `~/kvt_ref/tools/`).
-"New" = `/home/xqsun/kv_cache/<path>`. Abbreviations: `SCH` = `kvt/config/schema.py`,
+"New" = `/home/xiaoqingsun004/kv_cache/<path>`. Abbreviations: `SCH` = `kvt/config/schema.py`,
 `cfg/` = `configs/`, `SCHEMAS` = `scratchpads/cleanup/SCHEMAS.md`.
 
 New status:

@@ -1,6 +1,6 @@
 # Brief for every cleanup implementation agent (read this first)
 
-You are rebuilding the `kvt` package from scratch in `/home/xqsun/kv_cache` (branch `lily`). The old code was deleted from
+You are rebuilding the `kvt` package from scratch in `/home/xiaoqingsun004/kv_cache` (branch `lily`). The old code was deleted from
 HEAD and lives read-only in `~/kvt_ref/` (kvt/, tools/, tests/, sweeps/, METHODS.md, BENCHMARKS.md, CLAUDE.md).
 
 ## Specs (in priority order; earlier wins on conflict)
@@ -23,15 +23,14 @@ HEAD and lives read-only in `~/kvt_ref/` (kvt/, tools/, tests/, sweeps/, METHODS
 - Clean code: small modules, typed frozen dataclasses, docstrings that say what and why (not history). Match the old
   code's numerics (the same math, dtype choices and order of operations) wherever the old code is the reference.
   Float/GPU-noise differences are fine; byte-identity is not required unless a task says "bitwise".
-- Python env: `/home/xqsun/kv_cache/.venv` (torch 2.9.1 CPU-visible, transformers 5.20.1). Run tests with
-  `cd /home/xqsun/kv_cache && OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python -m pytest tests/<area> -x -q`.
+- Python env: `/home/xiaoqingsun004/kv_cache/.venv` (torch 2.9.1 CPU-visible, transformers 5.20.1). Run tests with
+  `cd /home/xiaoqingsun004/kv_cache && OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python -m pytest tests/<area> -x -q`.
   Keep each test file fast (seconds). Tiny random models only; no real checkpoints, no GPU.
 - Old code as a reference: never import it next to the new `kvt` (same package name). To get reference values, run it in
-  a SEPARATE process: `cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python script.py`
+  a SEPARATE process: `cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python script.py`
   (that venv is transformers 4.57.3), dump tensors/JSON into `tests/golden/<your agent id>/`, and compare in your tests.
   Keep golden files small (< 2 MB each).
-- Shared HPC node: scope every shell command to a known directory with bounded depth, no `find /`, never touch
-  `/orcd/scratch` or `/orcd/pool`, keep output bounded, at most ~4 CPU threads, no long-running background processes.
+- Small lead VM: scope every shell command to a known directory with bounded depth, no `find /`, keep output bounded, at most ~4 CPU threads, no long-running background processes.
 - Tokenizer files: if you need a real tokenizer (chat-template byte checks), download ONLY tokenizer files
   (`tokenizer.json`, `tokenizer_config.json`, `chat_template.jinja`, `special_tokens_map.json`, `config.json`) at the pinned
   revision via `huggingface_hub.hf_hub_download` into the default HF cache. Never download weights on this node.
@@ -49,12 +48,13 @@ HEAD and lives read-only in `~/kvt_ref/` (kvt/, tools/, tests/, sweeps/, METHODS
 Use it for golden tests and migration checks. Never write into it.
 
 ## Where to run heavy things: the H200 dev pod
-**STATUS 2026-10-20 14:00: NEW H200 dev pod root@213.181.111.152 -p 18218 is UP (podtest.sh updated). Use it for heavy tests and GPU checks.**
-The orcd slice has only 4 CPUs and 10 GB RAM. Run every non-trivial test and every GPU check on the H200 dev pod
-(1x H200 141 GB, 192 CPUs, 2 TB RAM; weights for Qwen3 0.6B/1.7B/4B/8B, ERNIE-0.3B, Ministral-3B and GLM-4.7-Flash in
-/root/hf-hub) with the helper, which syncs your CURRENT working tree (no git) and runs the command there:
-    bash /home/xqsun/kv_cache/scratchpads/cleanup/podtest.sh <your-agent-id> .venv/bin/python -m pytest tests/<area> -q -x
-    bash /home/xqsun/kv_cache/scratchpads/cleanup/podtest.sh <your-agent-id> .venv/bin/python my_gpu_check.py
+**HARD RULE (user, 2026-10-20 17:30): do NOT run python, pytest, torch, uv or any CPU-heavy command on the lead machine (this GCP VM `onetriangle`, 4 CPUs, 15 GB RAM). Run EVERY test, script, benchmark and import check on the H200 pod through podtest.sh, including small ones. On the lead machine only edit files, read/grep, and run git-free light shell commands.**
+**STATUS 2026-10-21 06:30: H200 dev pod root@213.181.111.152 -p 13947 rebuilt after a restart (venv from the /workspace env artifact, weights re-downloaded; podtest.sh updated). Use it for heavy tests and GPU checks.**
+The lead VM has only 4 CPUs and 15 GB RAM. Run every non-trivial test and every GPU check on the H200 dev pod
+(1x H200 141 GB, 96 CPUs, 2 TB RAM; weights for Qwen3 0.6B/1.7B/4B/8B, ERNIE-0.3B and Ministral-3B in /dev/shm/hf-hub,
+GLM-4.7-Flash in /root/kvt/_hot/weights) with the helper, which syncs your CURRENT working tree (no git) and runs the command there:
+    bash /home/xiaoqingsun004/kv_cache/scratchpads/cleanup/podtest.sh <your-agent-id> .venv/bin/python -m pytest tests/<area> -q -x
+    bash /home/xiaoqingsun004/kv_cache/scratchpads/cleanup/podtest.sh <your-agent-id> .venv/bin/python my_gpu_check.py
 Use your own agent id (each agent gets its own pod dir). Real-model GPU checks are encouraged (float-tolerance closeness).
 Keep pod runs < 45 min each; do not touch other agents' dirs, /root/kvc or /workspace.
 ## Relayed messages

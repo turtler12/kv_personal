@@ -1,6 +1,6 @@
 ## Qwen ladder (1017) reader report: 1.7B → 4B / 8B / 14B / 32B
 
-Read-only pass. Nothing was edited and no state-changing git commands were run. All paths below are relative to `/home/xqsun/kv_cache`.
+Read-only pass. Nothing was edited and no state-changing git commands were run. All paths below are relative to `/home/xiaoqingsun004/kv_cache`.
 
 ### 1. What the study is and where its pieces live
 
@@ -10,7 +10,7 @@ Read-only pass. Nothing was edited and no state-changing git commands were run. 
 - **Report and state.**
   - Report: `reports/1017_receiver_size.md` (449 lines; §0 protocol, §1 natives, §2 fits and maps, §2.3 maptime, §3 scaling, §4 4B source, §5 ZebraLogic task maps, §6 reasoning-on code).
   - State and resume: `scratchpads/1017_receiver_state.md`.
-  - Plan: `/home/xqsun/.claude/plans/snug-imagining-nautilus.md`.
+  - Plan: `/home/xiaoqingsun004/.claude/plans/snug-imagining-nautilus.md`.
   - Not ladder material: `scratchpads/1017_critic_round*.md` (generic map vs long outputs) and `1017_bigsmall_*` (the 8B→1.7B reverse-direction study).
 - **Pod kit, two copies.**
   - `tools/receiver1017_pod/` is tracked: 31 files, roughly 600 lines of bash and Python.

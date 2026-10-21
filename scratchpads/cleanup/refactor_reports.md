@@ -147,10 +147,10 @@ R1-config is done: the new schema, keys, paths, validator and every config file 
 - **R2-migrate**: if the clean recipe for the GLM or ERNIE maps differs from what ran (over-cap rows were kept), those maps need a `legacy_*` pair entry. That is a config change, so file it to me.
 
 ## Files
-- **Code**: `/home/xqsun/kv_cache/kvt/config/{schema,keys,load,validate}.py`, `/home/xqsun/kv_cache/kvt/paths.py`, `/home/xqsun/kv_cache/kvt/scoring/base.py`
-- **Configs**: `/home/xqsun/kv_cache/configs/**`, including `prompts/generic-selfstudy-v1.toml` and `controls/*.toml`
-- **Docs**: `/home/xqsun/kv_cache/scratchpads/cleanup/SCHEMAS.md`
-- **Tests**: `/home/xqsun/kv_cache/tests/config/{cfg_tree,conftest,test_config_load,test_config_keys,test_paths,test_presets,test_validate}.py`, `/home/xqsun/kv_cache/tests/ifc/test_base_types.py`
+- **Code**: `/home/xiaoqingsun004/kv_cache/kvt/config/{schema,keys,load,validate}.py`, `/home/xiaoqingsun004/kv_cache/kvt/paths.py`, `/home/xiaoqingsun004/kv_cache/kvt/scoring/base.py`
+- **Configs**: `/home/xiaoqingsun004/kv_cache/configs/**`, including `prompts/generic-selfstudy-v1.toml` and `controls/*.toml`
+- **Docs**: `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/SCHEMAS.md`
+- **Tests**: `/home/xiaoqingsun004/kv_cache/tests/config/{cfg_tree,conftest,test_config_load,test_config_keys,test_paths,test_presets,test_validate}.py`, `/home/xiaoqingsun004/kv_cache/tests/ifc/test_base_types.py`
 
 =========
 
@@ -282,7 +282,7 @@ R1-models is done; one blocker comes from the other wave-R1 agent and is describ
     - Moving the `"\n\n"` joiner out of `prompt_ids` (ext A1 #7 / N1): that is R2-evals' call.
     - The A2 "can wait" items.
 
-My new tests are in `/home/xqsun/kv_cache/tests`:
+My new tests are in `/home/xiaoqingsun004/kv_cache/tests`:
 - `models/test_chat_turns.py`
 - `models/test_thinking.py`
 - `contract/test_rope_selfcheck.py`
@@ -343,7 +343,7 @@ R2-mla is finished: the MLA adapter now does B2 positions, the R3 self-check at 
 - **Routing and variants:** `ROUTES` and `SLOT_SCHEME = "mla-dsa-fp32strip-v1"` are declared. The ext A2 #6 table is in: one entry per model type giving which layers have indexers, the interleave rule and the modules stored in bf16. `fix_fp8_config` and `check_bf16_modules` now take that bf16 module list.
 - **Constants:** `MIN_TRANSFORMERS` and `FP8_MAX` are documented. No hidden-constant rows fell in my files.
 
-**Interface requests:** `/home/xqsun/kv_cache/scratchpads/cleanup/ifc_R2-mla-R3.md`
+**Interface requests:** `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/ifc_R2-mla-R3.md`
 1. Delete `_UNDECLARED_ROUTES` in `base.py` once GQA and the fakes declare `ROUTES`. I did not edit `base.py`.
 2. `tests/fakes/fake_adapter.py` needs `ROUTES`, `SLOT_SCHEME` and `to_slots(positions=)`. No R2 agent owns that file.
 3. Optional: move the shifted-cache marker into `base.py` so GQA uses the same rule.
@@ -360,12 +360,12 @@ R2-mla is finished: the MLA adapter now does B2 positions, the R3 self-check at 
 7. **Self-check position.** It runs at P = context_max − 8: about 202,744 on GLM-4.7-Flash and 1,048,568 on GLM-5.3. It is two 8-token prefills and a slot round trip, but it has only run on tiny CPU models; the FP8 GLM-5.3 load on the pod is untested.
 
 Files changed:
-- `/home/xqsun/kv_cache/kvt/models/mla_dsa.py`
-- `/home/xqsun/kv_cache/kvt/models/mla_absorb.py`
-- `/home/xqsun/kv_cache/tests/models_mla/test_mla_fp8.py`
-- `/home/xqsun/kv_cache/tests/models_mla/test_mla_rope_positions.py` (new)
-- `/home/xqsun/kv_cache/tests/fixtures/tiny_models.py` (the one edit outside my files)
-- `/home/xqsun/kv_cache/scratchpads/cleanup/ifc_R2-mla-R3.md` (new)
+- `/home/xiaoqingsun004/kv_cache/kvt/models/mla_dsa.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/models/mla_absorb.py`
+- `/home/xiaoqingsun004/kv_cache/tests/models_mla/test_mla_fp8.py`
+- `/home/xiaoqingsun004/kv_cache/tests/models_mla/test_mla_rope_positions.py` (new)
+- `/home/xiaoqingsun004/kv_cache/tests/fixtures/tiny_models.py` (the one edit outside my files)
+- `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/ifc_R2-mla-R3.md` (new)
 
 `kvt/models/fp8_grad.py` needed no change.
 
@@ -494,7 +494,7 @@ I didn't change any code. You asked how things look, and the workflow step asked
 - **`supervise="both"` on Mistral and ERNIE:** R1-config's configs read #23 as refusing it on never-thinking models, but R1-models' `check_supervise` allows it. The configs pass under either reading, but the two agents disagree on the rule.
 - **Trace budget check:** R1-config used `<=`, but critic2 #10 asks for equality. Equality would refuse the t1024 maps, which read 4,096-budget traces.
 
-I filed no interface requests. If you want R2-data to go ahead, re-run that step and it can start from the list above; the relevant files are `/home/xqsun/kv_cache/kvt/data/` and `/home/xqsun/kv_cache/tests/data/`.
+I filed no interface requests. If you want R2-data to go ahead, re-run that step and it can start from the list above; the relevant files are `/home/xiaoqingsun004/kv_cache/kvt/data/` and `/home/xiaoqingsun004/kv_cache/tests/data/`.
 
 =========
 
@@ -532,7 +532,7 @@ None filed.
 - **Do you want the refactor run?** I stopped at this status check because "hows it look" read as a question, not a go-ahead for edits. If you want it, re-run this step with an explicit go-ahead and I'll do items 1–7.
 - **Whether to refuse `supervise="both"` on never-thinking models** is still open between the two R1 agents. It decides how gen should treat Mistral and ERNIE.
 
-Files I looked at: `/home/xqsun/kv_cache/kvt/gen/{answers,openrouter,base}.py`, `/home/xqsun/kv_cache/kvt/engine/{padded,ring}.py` and `/home/xqsun/kv_cache/tests/gen/test_gen_openrouter.py`.
+Files I looked at: `/home/xiaoqingsun004/kv_cache/kvt/gen/{answers,openrouter,base}.py`, `/home/xiaoqingsun004/kv_cache/kvt/engine/{padded,ring}.py` and `/home/xiaoqingsun004/kv_cache/tests/gen/test_gen_openrouter.py`.
 
 =========
 
@@ -615,7 +615,7 @@ The R2-score items are done and my scoring tests pass. The one gap is the 6 plot
 7. **"Trained <= L"** is taken from config as the larger of the stage-1 doc length and the stage-2 data length, not from the map record (no record field exists yet).
 8. **Constants left in code** (the guards allowlist needs these): `WORKERS`, `RETRY_WORKERS`, `CHUNK`, `N_TASKS`, `MAX_TOKENS`, `ATTEMPTS`, plus the 2.5/97.5 percentiles fixed by `ci = "percentile95"`.
 
-Files are in `/home/xqsun/kv_cache`:
+Files are in `/home/xiaoqingsun004/kv_cache`:
 - `kvt/scoring/`: `common.py`, `letter.py`, `math500.py`, `bcb.py`, `deveval.py`, `qmsum_judge.py`, `score.py`, `harness/__init__.py`
 - `kvt/analysis/`: `stats.py`, `results.py`, `plot.py`
 - `tests/scoring/`: `test_scorers.py`, `test_score_driver.py`
@@ -698,12 +698,12 @@ I made no changes. Your request was "hows it look", which asks for a status chec
 R2-guards: the four guard tests are written in `tests/guards/`. They catch the kind of violations they were designed for, but the gates fail today: three tests list 28 violations in code other R2 agents own, and five registry checks are xfails because their registries don't exist yet.
 
 **Files written**
-- `/home/xqsun/kv_cache/tests/guards/_scan.py`: shared code that parses every `kvt/**/*.py` and separates docstrings from code. The gates check code only, so comments and docstrings can still name models, markers and env vars.
-- `/home/xqsun/kv_cache/tests/guards/test_guard_constants.py` and `/home/xqsun/kv_cache/tests/guards/constants_allowlist.py`: the DECISIONS #33 check.
+- `/home/xiaoqingsun004/kv_cache/tests/guards/_scan.py`: shared code that parses every `kvt/**/*.py` and separates docstrings from code. The gates check code only, so comments and docstrings can still name models, markers and env vars.
+- `/home/xiaoqingsun004/kv_cache/tests/guards/test_guard_constants.py` and `/home/xiaoqingsun004/kv_cache/tests/guards/constants_allowlist.py`: the DECISIONS #33 check.
   - It flags any module-level assignment with a number literal, any UPPER_CASE class attribute with a number, and any class field defaulting to a number other than 0, 1 or -1. Enum members, subscripts and bools don't count.
   - The allowlist has about 60 entries. Each has a category (definition, numerics, ops, check, style, speed) and a reason.
   - Extra tests fail on stale allowlist entries or entries without a reason, and a self-test runs the detector on a synthetic module.
-- `/home/xqsun/kv_cache/tests/guards/test_guard_grep.py`: these gates check code strings and identifiers.
+- `/home/xiaoqingsun004/kv_cache/tests/guards/test_guard_grep.py`: these gates check code strings and identifiers.
   - Think markers appear only in `models/chat.py`.
   - Chat special tokens appear only in `kvt/models/`.
   - `KVT_` appears only in `paths.py`, and no other code reads the environment except `OPENROUTER_API_KEY` and `HOME`.
@@ -711,13 +711,13 @@ R2-guards: the four guard tests are written in `tests/guards/`. They catch the k
   - No cache copying or cropping, and no HF cache classes, outside `kvt/models/`.
   - No imports of `kvt_ref`.
   - The marker, token and model-name lists are derived from `chat.FORMATS`, `configs/models` and the adapter family tables, so a new model is covered automatically.
-- `/home/xqsun/kv_cache/tests/guards/test_guard_registries.py`: the ext A2 #11 checks.
+- `/home/xiaoqingsun004/kv_cache/tests/guards/test_guard_registries.py`: the ext A2 #11 checks.
   - Each of the seven schema unions must match a registry or be listed in `NO_REGISTRY` with a reason.
   - String fields are checked against their registries: models (adapter and chat), doc sources, benches, scorers and harnesses, and step kinds.
   - Every method and control kind has at least one preset.
   - `check_capabilities` passes on the fake GQA pair and refuses only with `CapabilityError` on the fake MLA pair.
   - No method or control field uses a `FORBIDDEN_FIELDS` name.
-- `/home/xqsun/kv_cache/scratchpads/cleanup/ifc_R2-guards-R3.md`: the interface request (below).
+- `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/ifc_R2-guards-R3.md`: the interface request (below).
 
 **Tests run**
 - `tests/guards` takes about 9 seconds: 52 passed, 3 failed, 5 xfailed. ruff is clean.

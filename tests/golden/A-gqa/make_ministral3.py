@@ -1,6 +1,6 @@
 """Write the tiny Mistral3ForConditionalGeneration checkpoint the golden test compares (run once, new venv):
 
-    cd /home/xqsun/kv_cache && .venv/bin/python tests/golden/A-gqa/make_ministral3.py
+    cd /home/xiaoqingsun004/kv_cache && .venv/bin/python tests/golden/A-gqa/make_ministral3.py
 
 It is the ``mistral3`` contract fixture (``tests/fixtures/tiny_models.py``: ministral3 text model with yarn RoPE,
 attention_scaling 1.416, Llama-4 query scaling beta 0.1 with original max 16, a 1-layer Pixtral tower, the 128B

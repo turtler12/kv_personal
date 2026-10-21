@@ -1,7 +1,7 @@
 """Golden capture for P1-maps: runs the OLD code (``~/kvt_ref``) in its own process and dumps reference values.
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/P1-maps/capture.py /home/xqsun/kv_cache/tests/golden/P1-maps
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/P1-maps/capture.py /home/xiaoqingsun004/kv_cache/tests/golden/P1-maps
 
 Writes ``sampler.pt`` (old ``reason.item_seed`` / ``_uniforms`` / ``_pick``) and ``head_maps.pt`` (old per-head eval
 apply ``mapper._apply_head_maps`` + ``_apply_mlp_residual`` in bf16 and fp32). Never import this next to the new kvt.

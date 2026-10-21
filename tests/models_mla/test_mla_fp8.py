@@ -135,7 +135,7 @@ def test_fp8_input_grads_through_the_model(tiny_root: Path, bwd: str, tol: float
     the experts forwards are restored. The error is measured against the gradient's scale (max |diff| / max |ref|
     and the norm ratio): the gradients reach ~3e2, so an elementwise rtol / atol on near-zero entries measures
     summation order, not the backward (it failed at 3.7e-4 elementwise on the 4090 pod's CPU kernels). Measured on
-    the orcd CPU: fp32 7e-7, bf16 6e-3."""
+    the lead VM CPU: fp32 7e-7, bf16 6e-3."""
     a = load(tiny("glm_moe_dsa", tiny_root), fp32=True)
     ids = torch.randint(16, 97, (1, 9), generator=torch.Generator().manual_seed(0))
     emb = a.model.get_input_embeddings()(ids).detach()

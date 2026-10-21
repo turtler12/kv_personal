@@ -43,7 +43,7 @@ All runs go through a timing wrapper, `/root/kvt_old/perf_driver.py`. It wraps m
 `distill.prefill_heldout_teachers`, `distill.heldout_kls`, `distill.policy_continuations`,
 `evaluate_benchmark._native_result`, and `AdamW.step` (timestamps). It then calls the unmodified entry point. The
 old code itself was not edited. Logs are timestamped by `ts.py`. Logs are in `/root/kvt_old/logs/*.log` on the pod,
-with copies in `/tmp/kvtold_perf/logs/` on orcd.
+with copies in `docs/perf_logs/`.
 
 Env (`/root/kvt_old/env_old.sh`). Every root points at a local copy in `/root/kvt_old_data`, copied once from
 `/workspace/lambda_OT` (175 MB): the generic-mix domain pool, `generic-selfstudy-v1.jsonl` + meta,

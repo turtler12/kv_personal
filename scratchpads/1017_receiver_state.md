@@ -1,6 +1,6 @@
 # 1017 receiver size — live state (1.7B → 4B / 14B / 32B, G2n8-sup1k recipe)
 
-Plan: `/home/xqsun/.claude/plans/snug-imagining-nautilus.md`. Report: `reports/1017_receiver_size.md`.
+Plan: `/home/xiaoqingsun004/.claude/plans/snug-imagining-nautilus.md`. Report: `reports/1017_receiver_size.md`.
 Pod: `ssh -o ConnectTimeout=15 root@213.181.111.129 -p 19659 -i ~/.ssh/id_ed25519` (4×H200, 2 TB RAM, /dev/shm 469 GB,
 local disk 300 GB). Code `/opt/kv_cache` (lily). Env `source /root/rs_env.sh` (= /workspace/kvenv-gpu.sh + local roots).
 

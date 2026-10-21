@@ -59,7 +59,7 @@ consistently strong transfer: needle ≈ S→S (≈1.0), QA A→B > A→A (beats
     Restart workers: `bash /root/restart_q.sh` (a script file — a `pkill` pattern inside an ssh command line killed its own shell
     AGAIN at 06:44).
 
-- Node: `ubuntu@192.222.54.176` (1× H100 80GB, 221 GB RAM). From ORCD every ssh/git push needs:
+- Node: `ubuntu@192.222.54.176` (1× H100 80GB, 221 GB RAM). From the lead machine every ssh/git push needs:
   `eval "$(ssh-agent -s)" >/dev/null && ssh-add ~/.ssh/id_ed25519_github` then `ssh -A ...`
   (docs/lambda-setup.md §1b). Code: edit locally → commit → push over 443 → `git pull` on node
   under the live `ssh -A` session. Never pull inside a nohup'd body.
@@ -102,7 +102,7 @@ Low-rank KVLingo r16/d200 (new): held-out KL **0.249 (ridge base, shared by all 
 - Order: kv_r16_d200 needle → kv_r4 → kv_r64 (rank shape) → hf_d200 → hf_d500 (hf shape) →
   kv_r16_d500 → kv_r16_d1000 (kv docs shape). QA follows for the promising configs.
 
-- Waiter: `tools/q1006_wait.sh <job ids>` (ORCD, run_in_background) wakes on targets done / any new failure / 4 h.
+- Waiter: `tools/q1006_wait.sh <job ids>` (lead machine, run_in_background) wakes on targets done / any new failure / 4 h.
 
 #### Iter 1 debate (strategist + statistician subagents) → methodology changes
 - needle v1 (10 rows/length, all mid-depth) cannot read a 3-point shape: CI ±0.31 at n=10, rows

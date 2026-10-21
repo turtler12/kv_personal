@@ -1,8 +1,8 @@
-RoPE AUDIT: MERGED REPORT (repo /home/xqsun/kv_cache, nothing in kvt/ was edited)
+RoPE AUDIT: MERGED REPORT (repo /home/xiaoqingsun004/kv_cache, nothing in kvt/ was edited)
 
 Bottom line: stripping and re-applying RoPE is correct today for every pinned model and every slot that carries RoPE. That covers Qwen3, Ministral-3B, Mistral-Medium-128B, ERNIE dense and MoE, GLM-4.7-Flash and GLM-5.3 (both rope_k and the indexer slot). No current model has a confirmed bug. What remains is three things: one precision difference against the old training paths, an unpadded-cache assumption that nothing enforces, and rope types that would fail silently if a future model used them. Each has an exact fix below.
 
-I ran the suite once: `cd /home/xqsun/kv_cache && OMP_NUM_THREADS=4 .venv/bin/python -m pytest tests/rope_audit -q -rA -s`. There were 0 failures and exactly 6 XFAILs: dynamic at T=48, longrope at T=24 and T=48, and proportional-partial at T=12, 24 and 48. Everything else passed; the auditor's count is 108 passed out of 114. All errors below are max-abs relative to the largest entry.
+I ran the suite once: `cd /home/xiaoqingsun004/kv_cache && OMP_NUM_THREADS=4 .venv/bin/python -m pytest tests/rope_audit -q -rA -s`. There were 0 failures and exactly 6 XFAILs: dynamic at T=48, longrope at T=24 and T=48, and proportional-partial at T=12, 24 and 48. Everything else passed; the auditor's count is 108 passed out of 114. All errors below are max-abs relative to the largest entry.
 
 ==== 1. How RoPE is stripped and re-applied ====
 
@@ -185,13 +185,13 @@ Add `self._rope_selfcheck()` at the end of `GqaAdapter.load` and `MlaDsaAdapter.
    - Log `codec.rope.describe()` and `sha256(inv_freq.numpy().tobytes())[:12]` for each slot.
    - Store both models' values in capture, map and result records.
 
-Files are in /home/xqsun/kv_cache/tests:
+Files are in /home/xiaoqingsun004/kv_cache/tests:
 - rope_audit/test_rope_audit.py — the suite
 - golden/rope_audit/capture_old.py — regenerates the old-code goldens; run it with `tf4` and `tf5` (commands in its docstring)
 - golden/rope_audit/old_tf4.safetensors and old_tf4.json — old-code goldens under transformers 4.57.3
 - golden/rope_audit/old_tf5.safetensors and old_tf5.json — the same under 5.20.1
 
-Code the fixes refer to is in /home/xqsun/kv_cache/kvt/models:
+Code the fixes refer to is in /home/xiaoqingsun004/kv_cache/kvt/models:
 - rope.py:41-80
 - gqa.py:176, 396, 461-470, 726-738
 - mla_dsa.py:265-282

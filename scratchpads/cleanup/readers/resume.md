@@ -1,6 +1,6 @@
 # Resumability audit of every KVLingo pipeline stage (read-only)
 
-Repo `/home/xqsun/kv_cache`, branch `lily`; GLM pod scripts read from `snapshot/glm5-1018-20261019`. No files were changed.
+Repo `/home/xiaoqingsun004/kv_cache`, branch `lily`; GLM pod scripts read from `snapshot/glm5-1018-20261019`. No files were changed.
 
 ## 0. The resume mechanism today (`kvt/resume.py`, 236 lines)
 

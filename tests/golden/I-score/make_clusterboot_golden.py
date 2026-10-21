@@ -1,7 +1,7 @@
 """Golden ClusterBoot numbers from the OLD tools/reason_ci.py (run in a SEPARATE process, never next to the new kvt):
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/I-score/make_clusterboot_golden.py
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/I-score/make_clusterboot_golden.py
 
 Writes clusterboot.json next to this file: the fixture inputs (item ids, cluster labels, per-arm values, gold labels)
 and the old statistics as float.hex strings (bitwise comparison in tests/analysis/test_stats.py)."""
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, "/home/xqsun/kvt_ref/tools")
+sys.path.insert(0, "/home/xiaoqingsun004/kvt_ref/tools")
 import reason_ci as RC  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "clusterboot.json"

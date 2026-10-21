@@ -145,10 +145,10 @@ Docstring only: `control_key`'s `data_key` is the control's `Stage2Data.inputs_k
 I implemented `GqaAdapter` and the FP8 streaming loader. The contract suite passes for tiny Qwen3, Ministral3 (yarn plus query scaling beta) and both ERNIE models. My tests and the whole suite pass: `471 passed, 21 skipped in 38 s`, and `ruff check kvt tests` is clean. I caused no failures. All 21 skips are expected: either the adapter lacks a capability, or a skip I don't own (the sparse GLM fixture's discrete routing; `GqaAdapter has every capability`). The optional golden was cheap: the old custom tf-4.57 class loads the tiny tf5 checkpoint, and the new native load gives fp32 logits **bitwise equal** to it. Nothing multi-GPU or CUDA-graph was run.
 
 **Files written**
-- `/home/xqsun/kv_cache/kvt/models/gqa.py`: every adapter method, plus the decode state, the tokenizer setup and `load_text_model`.
-- `/home/xqsun/kv_cache/kvt/models/fp8_dequant.py`: dequant, key remap with skipped modules, sharded checkpoint index, tensor-by-tensor streaming that dequantizes on the destination device.
-- `/home/xqsun/kv_cache/tests/models_gqa/`: `conftest.py`, `test_fp8_dequant.py`, `test_gqa_adapter.py`.
-- `/home/xqsun/kv_cache/tests/golden/A-gqa/`:
+- `/home/xiaoqingsun004/kv_cache/kvt/models/gqa.py`: every adapter method, plus the decode state, the tokenizer setup and `load_text_model`.
+- `/home/xiaoqingsun004/kv_cache/kvt/models/fp8_dequant.py`: dequant, key remap with skipped modules, sharded checkpoint index, tensor-by-tensor streaming that dequantizes on the destination device.
+- `/home/xiaoqingsun004/kv_cache/tests/models_gqa/`: `conftest.py`, `test_fp8_dequant.py`, `test_gqa_adapter.py`.
+- `/home/xiaoqingsun004/kv_cache/tests/golden/A-gqa/`:
   - `make_ministral3.py` (new venv) and `capture_old.py` (old venv, separate process);
   - two tiny checkpoints, `ministral3/` and `qwen3_tf4/` (about 300 KB each);
   - three golden files: `ministral3_old`, `qwen3_old` and `fp8_old` `.safetensors`.
@@ -196,13 +196,13 @@ I implemented `GqaAdapter` and the FP8 streaming loader. The contract suite pass
 B-mla is finished. The MLA adapter passes the shared contract suite for tiny GLM-4.7-Flash and GLM-5.3 in bf16, and the whole suite passes: 471 passed, 21 skipped, no failures, about 38 s. `ruff check kvt tests` is clean. I caused no failures and found none already there. Everything ran on CPU only; the real FP8 kernel paths are untested until the pod smoke.
 
 **Files written**
-- `/home/xqsun/kv_cache/kvt/models/mla_dsa.py`: `MlaDsaAdapter` with the static decode state `MlaDecodeState`. It also has two check functions for `smoke.py` to call:
+- `/home/xiaoqingsun004/kv_cache/kvt/models/mla_dsa.py`: `MlaDsaAdapter` with the static decode state `MlaDecodeState`. It also has two check functions for `smoke.py` to call:
   - `fp8_selfcheck(adapter)`, which is pod-only.
   - `decode_selfcheck(adapter, ids)`, which runs on CPU or GPU.
-- `/home/xqsun/kv_cache/kvt/models/mla_absorb.py`: absorbed-MLA attention, FP8 activation fake-quant, `install_absorbed_decode`.
-- `/home/xqsun/kv_cache/kvt/models/fp8_grad.py`: `fp8_input_grads(model, bwd_dtype)`, the experts backward, `install_fp8_row_chunking`, `dequant_fp8_block`, and the pod checks `fp8_kernel_check` / `fp8_grad_check`.
-- `/home/xqsun/kv_cache/tests/models_mla/`: `mla_helpers.py`, `test_mla_adapter.py`, `test_mla_golden.py`, `test_mla_fp8.py`.
-- `/home/xqsun/kv_cache/tests/golden/B-mla/`: `capture_old.py`, plus `old_glm5.json` (440 KB) and `old_glm5.safetensors` (64 KB). These are the outputs of the old GLM code, run in a separate process under the tf 5.20 venv, because the 4.57 venv has no GLM classes.
+- `/home/xiaoqingsun004/kv_cache/kvt/models/mla_absorb.py`: absorbed-MLA attention, FP8 activation fake-quant, `install_absorbed_decode`.
+- `/home/xiaoqingsun004/kv_cache/kvt/models/fp8_grad.py`: `fp8_input_grads(model, bwd_dtype)`, the experts backward, `install_fp8_row_chunking`, `dequant_fp8_block`, and the pod checks `fp8_kernel_check` / `fp8_grad_check`.
+- `/home/xiaoqingsun004/kv_cache/tests/models_mla/`: `mla_helpers.py`, `test_mla_adapter.py`, `test_mla_golden.py`, `test_mla_fp8.py`.
+- `/home/xiaoqingsun004/kv_cache/tests/golden/B-mla/`: `capture_old.py`, plus `old_glm5.json` (440 KB) and `old_glm5.safetensors` (64 KB). These are the outputs of the old GLM code, run in a separate process under the tf 5.20 venv, because the 4.57 venv has no GLM classes.
 
 **Tests (43 in `tests/models_mla`, plus the contract suite)**
 - **Contract suite:** every applicable check passes for `glm4_moe_lite`, `glm_moe_dsa` and `glm_moe_dsa_sparse`. The skips are the ones the fixtures intend: logit comparisons on the sparse model, and the two capabilities MLA does not have.
@@ -255,17 +255,17 @@ B-mla is finished. The MLA adapter passes the shared contract suite for tiny GLM
 I've written all the files I own and the tests pass: 37 of my own in about 3.5 s, and the whole suite gives 650 passed, 21 skipped, 6 xfailed in 39 s. None of the skips or xfails are in `tests/stage1`. Ruff has no complaints in my files; the two errors it still reports are in files I don't own (`kvt/train/batching.py` B009, `tests/golden/D-stage2/capture_old.py` B905).
 
 **Files written**
-- `/home/xqsun/kv_cache/kvt/stats/moments.py`
-- `/home/xqsun/kv_cache/kvt/stats/capture.py`
-- `/home/xqsun/kv_cache/kvt/methods/ridge.py`
-- `/home/xqsun/kv_cache/kvt/methods/select_k.py`
-- `/home/xqsun/kv_cache/kvt/methods/nrmse.py`
-- `/home/xqsun/kv_cache/kvt/methods/reldepth_ridge.py`
-- `/home/xqsun/kv_cache/kvt/methods/topk_ridge.py`
-- `/home/xqsun/kv_cache/kvt/methods/recolor.py`
-- `/home/xqsun/kv_cache/kvt/methods/rwridge.py`
-- `/home/xqsun/kv_cache/tests/stage1/{stage1_helpers.py, test_stage1_golden.py, test_stage1_moments.py, test_stage1_capture.py, test_stage1_select_k.py, test_stage1_methods.py}`
-- `/home/xqsun/kv_cache/tests/golden/C-stage1/capture_old.py` and its outputs `old_stage1.safetensors` (236 KB) and `old_stage1.json`. They came from running `~/kvt_ref` in a separate process.
+- `/home/xiaoqingsun004/kv_cache/kvt/stats/moments.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/stats/capture.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/methods/ridge.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/methods/select_k.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/methods/nrmse.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/methods/reldepth_ridge.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/methods/topk_ridge.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/methods/recolor.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/methods/rwridge.py`
+- `/home/xiaoqingsun004/kv_cache/tests/stage1/{stage1_helpers.py, test_stage1_golden.py, test_stage1_moments.py, test_stage1_capture.py, test_stage1_select_k.py, test_stage1_methods.py}`
+- `/home/xiaoqingsun004/kv_cache/tests/golden/C-stage1/capture_old.py` and its outputs `old_stage1.safetensors` (236 KB) and `old_stage1.json`. They came from running `~/kvt_ref` in a separate process.
 
 **What the tests show**
 - **Against the old fitters** (rtol 1e-4, atol 1e-5; layer choices exact):
@@ -344,15 +344,15 @@ The stage-2 port is done and the whole suite passes: `674 passed, 21 skipped, 6 
 - **For phase 3:** `fit.py` must build the memo with `kvt.train.teacher.memo_for(...)`, since `Stage2Context.teacher` is supplied by the caller.
 
 **Files written:**
-- `/home/xqsun/kv_cache/kvt/maps/trainable.py`
-- `/home/xqsun/kv_cache/kvt/train/loop.py`
-- `/home/xqsun/kv_cache/kvt/train/batching.py`
-- `/home/xqsun/kv_cache/kvt/train/teacher.py`
-- `/home/xqsun/kv_cache/kvt/train/losses.py`
-- `/home/xqsun/kv_cache/kvt/methods/kl_distill.py`
-- `/home/xqsun/kv_cache/tests/stage2/` — `conftest.py`, `test_trainable.py`, `test_losses.py`, `test_batching.py`, `test_teacher.py`, `test_loop.py`, `test_kl_distill.py`, `test_golden_parity.py`
-- `/home/xqsun/kv_cache/tests/golden/D-stage2/capture_old.py` and `old_distill.safetensors` (514 KB)
-- `/home/xqsun/kv_cache/scratchpads/cleanup/ifc_D-stage2.md`
+- `/home/xiaoqingsun004/kv_cache/kvt/maps/trainable.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/train/loop.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/train/batching.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/train/teacher.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/train/losses.py`
+- `/home/xiaoqingsun004/kv_cache/kvt/methods/kl_distill.py`
+- `/home/xiaoqingsun004/kv_cache/tests/stage2/` — `conftest.py`, `test_trainable.py`, `test_losses.py`, `test_batching.py`, `test_teacher.py`, `test_loop.py`, `test_kl_distill.py`, `test_golden_parity.py`
+- `/home/xiaoqingsun004/kv_cache/tests/golden/D-stage2/capture_old.py` and `old_distill.safetensors` (514 KB)
+- `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/ifc_D-stage2.md`
 
 =========
 
@@ -360,19 +360,19 @@ The stage-2 port is done and the whole suite passes: `674 passed, 21 skipped, 6 
 F-gen is done. All the generation pieces are in place: both engines, the local and OpenRouter generators, the rate limiter, answer sets and the parity report. Their 37 tests pass in about 15 s. The whole suite gives 711 passed, 21 skipped and 6 xfailed in 52 s, and none of it fails. The local engine draws exactly the same tokens as the old `kvt.reason.generate` on the tiny Qwen3 in fp32, for sampled, greedy and stop-id runs. Nothing GPU-side was run here, so the CUDA-graph path is untested.
 
 ## Files written
-- `/home/xqsun/kv_cache/kvt/engine/padded.py`: the shared continuous-batching loop, driven through `ModelAdapter.new_decode_state`.
+- `/home/xiaoqingsun004/kv_cache/kvt/engine/padded.py`: the shared continuous-batching loop, driven through `ModelAdapter.new_decode_state`.
   - Requests are split into length buckets (power-of-two classes, everything up to 1024 tokens in one). Each bucket's cache size comes from the requests in this pass. Its slot count is either `SpeedConfig.ring_slots` or "auto": as many as free memory holds, capped at 64 and at the number of requests.
   - A document prefix is built once and reused across consecutive requests with the same key. Each row samples from its own seeded stream, picked per sampling group.
   - Stop ids are kept in the output; running out of budget ends a row as `length`; the old loop rule is included.
-- `/home/xqsun/kv_cache/kvt/engine/ring.py`: subclasses the loop and adds CUDA graphs on `step` only, as the old `_step_fn` did.
-- `/home/xqsun/kv_cache/kvt/gen/local.py`: `LocalGenerator`, plus `from_adapter`, which never frees the caller's adapter.
-- `/home/xqsun/kv_cache/kvt/gen/openrouter.py`: a port of `or_native`.
+- `/home/xiaoqingsun004/kv_cache/kvt/engine/ring.py`: subclasses the loop and adds CUDA graphs on `step` only, as the old `_step_fn` did.
+- `/home/xiaoqingsun004/kv_cache/kvt/gen/local.py`: `LocalGenerator`, plus `from_adapter`, which never frees the caller's adapter.
+- `/home/xiaoqingsun004/kv_cache/kvt/gen/openrouter.py`: a port of `or_native`.
   - `OpenRouterClient` holds the HTTP side (probe, retries, rate limiting), so agent I can use it for the QMSum judge. `OpenRouterGenerator` builds on it.
   - Requests pin the provider tag and quantization with `allow_fallbacks: false`. A pin the live endpoint list doesn't offer is refused before anything is paid. Legacy endpoints are refused.
   - The served dated slug is pinned and drift raises `ServedDrift`. Returned text is re-tokenised with the receiver tokenizer, and both prompt-token counts are recorded. Paid raw replies are kept per row and reused on a rerun.
-- `/home/xqsun/kv_cache/kvt/gen/ratelimit.py`: `fcntl` request spacing per endpoint, shared across processes.
-- `/home/xqsun/kv_cache/kvt/gen/answers.py`: `plan_header`, `ensure_answers` (resumes row by row), `extend_seed_index` (new rows get max + 1, never renumbered), `read_answers`, and the per-row thinking rule.
-- `/home/xqsun/kv_cache/kvt/gen/parity.py`: report only.
+- `/home/xiaoqingsun004/kv_cache/kvt/gen/ratelimit.py`: `fcntl` request spacing per endpoint, shared across processes.
+- `/home/xiaoqingsun004/kv_cache/kvt/gen/answers.py`: `plan_header`, `ensure_answers` (resumes row by row), `extend_seed_index` (new rows get max + 1, never renumbered), `read_answers`, and the per-row thinking rule.
+- `/home/xiaoqingsun004/kv_cache/kvt/gen/parity.py`: report only.
 - Tests: `tests/gen/test_gen_engine.py`, `test_gen_openrouter.py`, `test_gen_parity.py`.
 - Golden: `tests/golden/F-gen/capture_old_generate.py` and `old_generate.json` (from the old code, run in a separate process).
 
@@ -449,7 +449,7 @@ The eval port is done and every test passes. On this node the item ids, item ord
 10. **QMSum length rule:** keeps the literal Qwen3 user-turn head when counting tokens, because that is how the old item set was defined.
 11. **Raw OpenRouter replies for natives are not kept.** SCHEMAS has no path for them.
 
-Files are in /home/xqsun/kv_cache:
+Files are in /home/xiaoqingsun004/kv_cache:
 - kvt/evals/protocol.py
 - kvt/evals/arms.py
 - kvt/evals/choice.py
@@ -555,7 +555,7 @@ The runner, scheduler, ledger, DAG, push/restore, the WRITER claim and the three
 - **CLI.** Wire `kvt restore --pipeline` to `restore_scope`, and add a `kvt run --only <kinds>` flag.
 - **SCHEMAS.md doc changes.** The step-key meaning above, plus the ledger meta keys and new hot-only paths.
 
-**Files** (all under `/home/xqsun/kv_cache/`):
+**Files** (all under `/home/xiaoqingsun004/kv_cache/`):
 - `kvt/pipeline/dag.py`
 - `kvt/pipeline/scheduler.py`
 - `kvt/pipeline/ledger.py`
@@ -574,7 +574,7 @@ The runner, scheduler, ledger, DAG, push/restore, the WRITER claim and the three
 # E-hf-controls
 Both files are ported (HeteroFold `attn_calib` and the A+LoRA / A+FT controls) and match the old code to about 1e-6 on tiny CPU models. Nothing was run on GPU. My 36 tests pass in about 9 s, and the whole suite gives **947 passed, 21 skipped, 6 xfailed, 0 failed** in 110 s. None of the skips or xfails are in my test folders, and I caused no failures. `ruff check kvt tests` is clean. Note that `addopts = "-q"` in pyproject hides the pytest summary line; I ran with `-o addopts=""` to see it.
 
-**Files written** (all under `/home/xqsun/kv_cache/`)
+**Files written** (all under `/home/xiaoqingsun004/kv_cache/`)
 - `kvt/methods/attn_calib.py`
 - `kvt/controls/finetune.py`
 - `tests/attn_calib/`: `conftest.py`, `ac_helpers.py`, `test_ac_golden.py`, `test_attn_calib.py`
@@ -631,7 +631,7 @@ Both files are ported (HeteroFold `attn_calib` and the A+LoRA / A+FT controls) a
 # G-data
 I've written all five `kvt/data` modules plus their tests. On fixture slices their token ids match the old builders exactly; the old code ran in a separate process and the goldens are reproducible. Tests: 24 new in `tests/data`, about 15 s. Whole suite: 960 passed, 21 skipped, 6 xfailed, 0 failed, 113 s; `ruff check kvt tests` is clean. I caused no failures and saw none already there. The generic pool and the self-study prompt set aren't on this node, so those goldens use small synthetic fixtures written in the old formats; the real data is checked only on the pod.
 
-**Files written** (all under `/home/xqsun/kv_cache/`)
+**Files written** (all under `/home/xiaoqingsun004/kv_cache/`)
 - `kvt/data/sources.py`: the three doc sources:
   - `pool`: pinned JSONL with family quotas.
   - `hf`: `<org>/<ds>[/<config>]@<rev>:<split>:<text>[:<id>]`, scanning the first `scan_limit` rows.
@@ -697,7 +697,7 @@ I've built `kvt/migrate/` and its tests. The whole suite passes (990 passed, 21 
 - `PodResolver` (data pins, tokenizers, bench loaders) is untested.
 - The 8B and GLM plots of record are not in the gate yet: their exact old commands aren't in the repo.
 
-**Files** (all in `/home/xqsun/kv_cache`)
+**Files** (all in `/home/xiaoqingsun004/kv_cache`)
 - `kvt/migrate/__init__.py`, `legacy.py` (old-format readers, no old-code imports), `maps.py`, `answers.py`, `stats.py`, `results.py`, `controls.py`
 - `kvt/migrate/spec.py` and `legacy.toml`: the manifest of what to migrate and where it lives
 - `kvt/migrate/driver.py` (plan / apply / verify, reports under `migration/`, `map_digests.json`) and `cli.py`

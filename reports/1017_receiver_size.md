@@ -1,6 +1,6 @@
 # 1017: one generic map per receiver size (1.7B → 4B / 8B / 14B / 32B), G2n8-sup1k recipe
 
-*2026-10-17, in progress.* Plan: `/home/xqsun/.claude/plans/snug-imagining-nautilus.md`. Live state / resume commands:
+*2026-10-17, in progress.* Plan: `/home/xiaoqingsun004/.claude/plans/snug-imagining-nautilus.md`. Live state / resume commands:
 `scratchpads/1017_receiver_state.md`.
 
 **Question.** The source is fixed at Qwen3-1.7B. Does the canonical generic recipe (G2n8-sup1k, `rc-8660e1807241`, 1016)

@@ -1,4 +1,4 @@
-**Inventory report: scripts, runners and modules in `/home/xqsun/kv_cache` (branch `lily`, read-only pass)**
+**Inventory report: scripts, runners and modules in `/home/xiaoqingsun004/kv_cache` (branch `lily`, read-only pass)**
 
 ## 0. Headline findings
 

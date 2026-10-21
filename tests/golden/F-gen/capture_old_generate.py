@@ -1,8 +1,8 @@
 """Golden capture (run in the OLD tree's venv, never next to the new kvt): the old ``kvt.reason.generate`` continuous
 batcher on the tiny Qwen3 fixture in fp32, sampled (per-item streams) and greedy, with a stop id.
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/F-gen/capture_old_generate.py <tiny qwen3 dir> <out.json>
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/F-gen/capture_old_generate.py <tiny qwen3 dir> <out.json>
 
 The tiny checkpoint is ``tests.fixtures.tiny_models.build("qwen3", root)`` (seeded, bit-reproducible); its tf5
 config stores ``rope_parameters``, so the tf 4.57 config gets ``rope_theta`` explicitly.

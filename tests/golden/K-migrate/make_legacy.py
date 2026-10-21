@@ -1,7 +1,7 @@
 """Synthetic LEGACY fixtures written by the OLD writers (run in a SEPARATE process, never next to the new kvt):
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \\
-        /home/xqsun/kv_cache/tests/golden/K-migrate/make_legacy.py
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \\
+        /home/xiaoqingsun004/kv_cache/tests/golden/K-migrate/make_legacy.py
 
 Writes ``legacy/`` (a miniature legacy root) and ``expect.json`` / ``expect.safetensors`` next to this file:
 
@@ -39,7 +39,7 @@ os.environ["KVT_REASON_ROOT"] = str(LEG / "reason")
 os.environ["KVT_CACHE_ROOT"] = str(LEG / "cache")
 os.environ["KVT_RESUME_ROOT"] = str(LEG / "resume")
 os.environ["KVT_SFT_ROOT"] = str(LEG / "sft1015")
-sys.path.insert(0, "/home/xqsun/kvt_ref/tools")
+sys.path.insert(0, "/home/xiaoqingsun004/kvt_ref/tools")
 
 from kvt import cache as old_cache  # noqa: E402
 from kvt import glm5_map, mapper, reason, resume  # noqa: E402

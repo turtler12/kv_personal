@@ -90,7 +90,7 @@ never truncated.
 and from each the first 10 questions in the hash (selection-key) order. Rows come document by document. A smaller
 `--examples N` takes a prefix (whole documents first).
 
-**Old selection (week 0 only).** The results copied from RunPod to `~/orcd/pool/onetriangle_week0/` used the plain ids
+**Old selection (week 0 only).** The week-0 results (archived; not on this VM) used the plain ids
 `quality` / `contractnli`: whole documents in the same hash order, all their questions, until 500 questions
 (QuALITY 28 articles × 13–20, ContractNLI 29 contracts × 7–34). The canonical sets start with the same documents, so
 280 (QuALITY) / 287 (ContractNLI) of the 500 canonical questions are also in the old sets; the old ids stay

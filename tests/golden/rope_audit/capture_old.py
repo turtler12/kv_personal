@@ -2,10 +2,10 @@
 own rotary module (built from the pinned config.json, no weights), random keys, fp32 + bf16, at several position
 sets including far / beyond-original-max positions. Never imported by the test suite. Run in separate processes:
 
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kvt_ref_venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/rope_audit/capture_old.py tf4
-    cd /tmp && PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 /home/xqsun/kv_cache/.venv/bin/python \
-        /home/xqsun/kv_cache/tests/golden/rope_audit/capture_old.py tf5
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kvt_ref_venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/rope_audit/capture_old.py tf4
+    cd /tmp && PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 /home/xiaoqingsun004/kv_cache/.venv/bin/python \
+        /home/xiaoqingsun004/kv_cache/tests/golden/rope_audit/capture_old.py tf5
 
 tf4 (old production runtime for these): Qwen3, ERNIE-4.5, Ministral-3B / Mistral-Medium-3.5 (old kvt.mistral3
 MistralConfig + MistralRotaryEmbedding). tf5 (the old GLM code ran on transformers 5.x): GLM-4.7-Flash, GLM-5.3.

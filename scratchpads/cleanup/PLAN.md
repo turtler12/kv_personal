@@ -1,7 +1,7 @@
 # kvt cleanup + unification: plan
 
 ## Context
-The repo (`/home/xqsun/kv_cache`, branch `lily`) has grown one fork per model pair, which makes adding a pair slow and error-prone:
+The repo (`/home/xiaoqingsun004/kv_cache`, branch `lily`) has grown one fork per model pair, which makes adding a pair slow and error-prone:
 - **Qwen ladder (1017):** the generic `learn.py` / `distill.py` path plus pod kit `tools/receiver1017_pod`.
 - **Ministral→Mistral (1018):** a custom tf-4.57 model class in `kvt/mistral3.py` plus a second pod kit.
 - **GLM-4.7-Flash→GLM-5.3 (1018):** a whole parallel learn path (`kvt/glm5_map.py`), a second venv on tf 5, OpenRouter policy answers in their own format, and ~50 ad-hoc waiter scripts.
@@ -29,7 +29,7 @@ The full design doc and the critic's list are copied into the repo in phase 0 as
 - **Git and files**
   - Restore point: commit the 3 dirty files, then tag `backup/pre-cleanup-20261019` at lily HEAD. **Push the tag now.**
   - Commit the cleanup locally on lily. **Push lily only after the phase-3 CPU e2e gate passes.** NEVER push main.
-  - The orcd checkout is canonical. Edit in place, no worktrees. Agents never run git; the lead commits explicit paths.
+  - The checkout on this VM (`~/kv_cache`) is canonical. Edit in place, no worktrees. Agents never run git; the lead commits explicit paths.
   - Untracked files move non-destructively to `~/kvt_untracked_20261019/`.
   - Delete from HEAD everything that is not kvt:
     - `results/`, `research/` (the uv project moves to the root), `launch_1/`, `graphs/`, `svg/`, `demos/`, `paper/`, `archive/`, `ops/`, `subprompt_routing/`;
@@ -192,11 +192,11 @@ Ground rules:
 - Phase-1 files are read-only in phase 2; interface change requests go to `scratchpads/cleanup/ifc_<agent>.md` and the lead applies them between waves.
 - The lead commits each agent's paths after its CPU tests pass.
 
-**Phase 0 (lead, serial, HPC)**
-1. Read `~/orcd/.quota`.
+**Phase 0 (lead, serial, this VM)**
+1. Check free disk on this VM (`df -h ~`).
 2. Move untracked files to `~/kvt_untracked_20261019/`.
 3. Commit the 3 dirty files, create the tag, **push the tag only**. Save memory: "never push main; lily only; push after the gate".
-4. Export `~/kvt_ref`. Copy design.md / critic.md and the live run configs (1017 sup1k, 1018 glm5 ν8/ν16, the 1013 task JSONs) to `scratchpads/cleanup/`. Rebuild the Mistral rcs on HPC from `mk_runconfigs.sh` logic, asserting `f6d4a0544319` / `fdbb2bdf6ef3`.
+4. Export `~/kvt_ref`. Copy design.md / critic.md and the live run configs (1017 sup1k, 1018 glm5 ν8/ν16, the 1013 task JSONs) to `scratchpads/cleanup/`. Rebuild the Mistral rcs on this VM from `mk_runconfigs.sh` logic, asserting `f6d4a0544319` / `fdbb2bdf6ef3`.
 5. `git rm` the non-kvt material and the old kvt/tools/tests/sweeps. Add the root `pyproject.toml` + `uv.lock` (tf 5.20.1, every dependency frozen now, incl. httpx, math_verify, rouge-score, ruff). Run `uv sync` and an import check.
 
 **Phase 1 (1 architect agent, serial): frozen interfaces, fully implemented**
@@ -259,7 +259,7 @@ Wave 2 starts after D and H land:
 **Phase 6:** after your sign-off, delete `kvt/migrate/` and the golden capture scripts.
 
 ## Verification (end-to-end)
-- CPU: the full `pytest tests/` (< 5 min) plus the phase-3 tiny e2e pipeline with a kill/resume. Run on HPC with a scoped thread cap.
+- CPU: the full `pytest tests/` (< 5 min) plus the phase-3 tiny e2e pipeline with a kill/resume. Run on the H200 pod via podtest.sh.
 - GPU: S1–S6 on the pod (float/GPU-noise thresholds above), plus the bitwise plot-table gate on migrated results.
 - Finally: re-render the 1013_p1-style plots for Qwen 8B, Mistral and GLM from `/workspace/kvt` with `kvt plot`, compare them by eye against the existing PNGs, and report.
 

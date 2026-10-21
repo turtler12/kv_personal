@@ -1,8 +1,8 @@
 """Golden capture for agent H (evals): item ids and prompt token ids from the OLD loaders (~/kvt_ref), run in a
 separate process with the old venv. Only benches whose data is cached on this node are captured (see MISSING).
 
-    cd /tmp && HF_DATASETS_OFFLINE=1 PYTHONPATH=/home/xqsun/kvt_ref OMP_NUM_THREADS=4 \
-        /home/xqsun/kvt_ref_venv/bin/python /home/xqsun/kv_cache/tests/golden/H-evals/capture_old.py
+    cd /tmp && HF_DATASETS_OFFLINE=1 PYTHONPATH=/home/xiaoqingsun004/kvt_ref OMP_NUM_THREADS=4 \
+        /home/xiaoqingsun004/kvt_ref_venv/bin/python /home/xiaoqingsun004/kv_cache/tests/golden/H-evals/capture_old.py
 
 Per captured (bench, format, tokenizer) one JSON file: every item id in the old order plus, for the first ITEMS items,
 the prompt ids as (length, split, sha256 of the id list, first 8 ids, the ids after the split) and the option ids

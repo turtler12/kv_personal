@@ -1,4 +1,4 @@
-Pipeline-speed report: policy answers → stage 1 → stage 2 → evals → scoring/plot, for the Qwen ladder, Ministral→Mistral and GLM-4.7-Flash→GLM-5.3. Everything below was read-only from `/home/xqsun/kv_cache` (branch lily) plus `git show` of `snapshot/glm5-1018-20261019`.
+Pipeline-speed report: policy answers → stage 1 → stage 2 → evals → scoring/plot, for the Qwen ladder, Ministral→Mistral and GLM-4.7-Flash→GLM-5.3. Everything below was read-only from `/home/xiaoqingsun004/kv_cache` (branch lily) plus `git show` of `snapshot/glm5-1018-20261019`.
 
 **Headline findings**
 1. **Batching does nothing for the canonical Qwen recipe.** `DocObjective.loss_many` (`kvt/distill.py:1103-1112`) falls back to one doc at a time whenever the docs differ in length or supervised length. Every sup1k doc does, so `KVT_DISTILL_BATCH` / `KVT_DISTILL_EVAL_BATCH` have no effect. GLM's `doc_kl_many` (`kvt/glm5_map.py:526-557`) pads instead (prefix padded on the left, span on the right, 2-D mask) and is the version to unify on.

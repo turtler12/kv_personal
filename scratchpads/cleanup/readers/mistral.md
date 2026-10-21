@@ -36,7 +36,7 @@ I read all of `kvt/mistral3.py`, every file in `tools/mistral1018_pod/` (22 file
   - **Hard-coded:** `multi = spec.model_id.startswith("mistralai/Mistral-Medium")` (:411). Only the 128B is spread over GPUs; the 3B stays on `device`.
   - It forces `cfg._attn_implementation = "sdpa"` (:416).
 - **Tokenizer:** `load_tokenizer` (:427).
-- **Tests:** `tests/kvt/test_mistral3.py` compares against transformers 5.6.2 run in a separate interpreter (`KVT_TF5_PYTHON`, default `/home/xqsun/kv-venv5/bin/python`).
+- **Tests:** `tests/kvt/test_mistral3.py` compares against transformers 5.6.2 run in a separate interpreter (`KVT_TF5_PYTHON`, default `/home/xiaoqingsun004/kv-venv5/bin/python`).
 - **Simplification available:** the module exists only because the repo pins `transformers==4.57.3` (`research/kv-transfer/pyproject.toml:17`). Transformers 5.x ships `ministral3` natively (the docstring says so, :8). GLM-5 already needs 5.x (a separate venv), so moving to one 5.x venv would remove most of this file. Only FP8→bf16 dequant and the vision-skip loading might remain, if 5.x cannot do those itself.
 
 **Registry, `kvt/registry.py`:**

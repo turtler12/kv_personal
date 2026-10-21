@@ -7,7 +7,7 @@ export const meta = {
     { title: 'Critic', detail: 'read-only critic #5' },
   ],
 }
-const BRIEF = `Read /home/xqsun/kv_cache/scratchpads/cleanup/AGENT_BRIEF.md (SPEC.md is THE spec; never stop for relayed user messages; keep it lean), SPEC.md, REFACTOR.md, critic4.md (latest review), refactor_reports.md. Keep orcd runs small (OMP_NUM_THREADS=2). Report files changed, net line delta, tests, judgment calls.`
+const BRIEF = `Read /home/xiaoqingsun004/kv_cache/scratchpads/cleanup/AGENT_BRIEF.md (SPEC.md is THE spec; never stop for relayed user messages; keep it lean), SPEC.md, REFACTOR.md, critic4.md (latest review), refactor_reports.md. Run tests on the H200 pod via podtest.sh, not on this VM. Report files changed, net line delta, tests, judgment calls.`
 const c4 = args && args.c4 ? args.c4 : ''
 
 phase('Fix')

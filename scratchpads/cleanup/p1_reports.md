@@ -1,7 +1,7 @@
 # P1-ifc
 All the phase-1 interface files are written. The required import check passes, `pytest tests` passes (8 tests) and `ruff check kvt tests` is clean. No interface change requests were filed.
 
-## Files written (all under /home/xqsun/kv_cache)
+## Files written (all under /home/xiaoqingsun004/kv_cache)
 - **Frozen interfaces:**
   - `kvt/config/schema.py`, including the old-field → new-field / DROPPED list in its module docstring
   - `kvt/models/base.py`
@@ -54,7 +54,7 @@ All the phase-1 interface files are written. The required import check passes, `
 # P1-config
 The four P1-config pieces are done: the config loader, the key functions, `paths.py` and the CLI skeleton. `pytest tests` passes (75 tests, 35 of them mine in `tests/config/`, each file under a second) and `ruff check kvt tests` is clean. Nothing in `configs/` exists yet, so the loader has only been run against a small fixture tree.
 
-**Files written** (all under `/home/xqsun/kv_cache`)
+**Files written** (all under `/home/xiaoqingsun004/kv_cache`)
 - `kvt/config/load.py`
   - What it does: reads TOML into the schema classes, merges `extends` chains, applies dotted overrides, picks union members by `kind`, and rejects unknown or missing keys with the dotted path in the error.
   - Its docstring is the written spec of the TOML format for every config kind. Whoever writes `configs/` should follow it.
@@ -102,7 +102,7 @@ The four P1-config pieces are done: the config loader, the key functions, `paths
 # P1-store
 The three store modules are written and work: `atomic.py`, `rowlog.py` and `checkpoint.py`. `pytest tests/store` passes all 32 tests in about 12 s, including the four kill tests. The whole `pytest tests` run passes 53 tests and `ruff check kvt tests` is clean. I filed no interface change requests: the only API changes are additions to my own stub files.
 
-## Files written (all under /home/xqsun/kv_cache)
+## Files written (all under /home/xiaoqingsun004/kv_cache)
 - `kvt/store/atomic.py`
   - **Atomic writes:** a temporary file named `.<name>.<host>.<pid>.<token>.tmp`, fsynced, then moved into place with `os.replace`. `atomic_target(path)` gives the same guarantee to writers that need a file name (safetensors, `torch.save`). `write_bytes_atomic`, `write_text_atomic` and `write_json_atomic` use it (sorted keys, NaN refused unless `allow_nan`).
   - **Robust reads:** `read_bytes`, `iter_chunks`, `read_text` and `read_json` are ported from the old `read_bytes_robust`. They never mmap, re-read a failed chunk from the same offset on ENOMEM/EIO and similar errors, and back off 1, 2, 4, 8, 16 s.
@@ -146,7 +146,7 @@ The three store modules are written and work: `atomic.py`, `rowlog.py` and `chec
 # P1-models
 All four modules (`rope.py`, `chat.py`, `placement.py`, `registry.py`) and the 12 model TOMLs are written. `tests/models` passes 77 tests in about 18 s with nothing skipped, since every family's tokenizer could be fetched. The full `pytest tests` passes (177), and `ruff check kvt tests` is clean.
 
-**Files written** (under `/home/xqsun/kv_cache`):
+**Files written** (under `/home/xiaoqingsun004/kv_cache`):
 - `kvt/models/rope.py`, `kvt/models/chat.py`, `kvt/models/placement.py`, `kvt/models/registry.py`
 - `configs/models/`: `qwen3-{0.6b,1.7b,4b,8b,14b,32b}.toml`, `ministral-3b.toml`, `mistral-128b.toml`, `ernie-0.3b.toml`, `ernie-21b.toml`, `glm4.7-flash.toml`, `glm5.3.toml`
 - `tests/models/test_rope.py`, `test_chat.py`, `test_placement.py`, `test_registry.py`
@@ -198,7 +198,7 @@ All four modules (`rope.py`, `chat.py`, `placement.py`, `registry.py`) and the 1
 # P1-maps
 Everything in the task is implemented and passes: the SlotMap artifact, the engine sampler bodies, their tests, and golden draws from the old code. The CPU test for critic #7 (bf16 matching the old arithmetic bit for bit) passes, but it can't tell the two layouts apart on this machine, so it doesn't yet prove the GPU case (details below).
 
-**Files written** (all under `/home/xqsun/kv_cache`)
+**Files written** (all under `/home/xiaoqingsun004/kv_cache`)
 - `kvt/maps/artifact.py`: every SlotMap body filled in.
   - `apply` uses the plain centered form `(x − x_mean[0]) @ W + y_mean` when `heads == 1`. When `heads > 1` it uses the old per-head einsum layout, with the centered input materialised and the per-head weights made contiguous.
   - It adds the mlp residual as `gelu_erf((x − x_mean[0]) @ up + b1) @ down`.
@@ -238,7 +238,7 @@ I wrote all the requested configs and the test; everything loads through `kvt.co
 - **Controls:** no pair has A+LoRA or A+FT controls (`[controls]` is empty), so the 1013 plot's LoRA and FT bars have no config yet.
 - **rwridge:** there is no rwridge task preset, because no rwridge task run config exists to generate one from.
 
-## Files written (under /home/xqsun/kv_cache)
+## Files written (under /home/xiaoqingsun004/kv_cache)
 - **`configs/openrouter.toml`**, 4 endpoints:
   - `glm5.3-zai-fp8`: the GLM pin, 18 rpm (the old limited-endpoint rule).
   - `glm4.7-flash-venice-fp8`: the Flash endpoint from the old `or_native` model table.
@@ -290,7 +290,7 @@ I've written the tiny fixtures, the FakeAdapter and the contract suite. The full
 - capabilities a class lacks,
 - the logit-comparing checks on the sparse GLM-5.3 variant.
 
-**Files written** (all under `/home/xqsun/kv_cache`):
+**Files written** (all under `/home/xiaoqingsun004/kv_cache`):
 - `tests/fixtures/tiny_models.py` and an empty `tests/fixtures/__init__.py`
 - `tests/fakes/fake_adapter.py` and an empty `tests/fakes/__init__.py`
 - `tests/contract/test_adapter_contract.py`: the 8 checks from the task, over 7 tiny models and 4 fake setups

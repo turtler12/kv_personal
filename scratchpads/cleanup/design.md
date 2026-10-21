@@ -898,8 +898,8 @@ Each change has a CPU test showing batched equals unbatched; padding is masked a
 - The old code is read-only reference at `~/kvt_ref`, produced by `git archive backup/pre-cleanup-20261019 kvt tools tests sweeps research/kv-transfer/pyproject.toml | tar -x`. That is a plain directory, not a worktree.
 - No module in the new tree imports `kvt_ref`.
 
-**Phase 0 (lead, serial, HPC CPU)**
-1. Read `~/orcd/.quota`.
+**Phase 0 (lead, serial, this VM)**
+1. Check free disk on this VM (`df -h ~`).
 2. Resolve Q1 (untracked files) before anything else. Default if you don't decide: move them non-destructively to `~/kvt_untracked_20261019/` (about 2.7 GB; HOME has room).
 3. Commit the 3 dirty files (`instructions/1013_sweep.md`, `reports/1010_big_picture.md`, `tools/map_diag.py`). Tag `backup/pre-cleanup-20261019`. Push nothing (Q2).
 4. Export `~/kvt_ref`. Copy the live sweep JSONs to `scratchpads/cleanup/legacy_rc/`. The Mistral rcs are fetched in phase 4.
