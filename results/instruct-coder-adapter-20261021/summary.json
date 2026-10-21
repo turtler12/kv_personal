@@ -73,6 +73,16 @@
     "sunk_source_p50_speedup": 2.3288505128404062,
     "full_p50_speedup": 1.0126556321543687
   },
+  "packaged_checkpoint_verification": {
+    "status": "completed",
+    "fresh_case_count": 4,
+    "native_accuracy": 1.0,
+    "direct_accuracy": 0.5,
+    "adapted_accuracy": 0.0,
+    "checkpoint_digest_matched": true,
+    "metadata_matched": true,
+    "interpretation": "The exact packaged bytes loaded and ran end to end. This tiny smoke was intentionally not used for model selection and reinforces that task transfer remains unstable."
+  },
   "gates": {
     "fresh_code_kl_reduction_ge_15_percent": true,
     "fresh_code_top1_ge_0_8": true,

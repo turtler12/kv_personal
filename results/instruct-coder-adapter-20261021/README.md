@@ -78,6 +78,10 @@ On a new 24-case lookup set:
 
 The adapter more than doubled direct-transfer task accuracy, but it retained only about 30% of native task accuracy. This fails the frozen requirement of at least 90% of native.
 
+### Packaged-checkpoint reload
+
+The exact committed checkpoint bytes were copied back to the H100 host, digest-checked, loaded, and exercised with both pinned models. Metadata matched the selected gated rank-8 step-64 adapter. A separate four-case smoke completed without mechanical errors, but the adapter scored 0/4 while direct cache scored 2/4. This very small post-packaging smoke was not used for selection. It confirms that the artifact works mechanically and also reinforces the **NO-GO** conclusion because task transfer remains unstable across fresh seeds.
+
 ## Interpretation
 
 - **What worked:** the ordered-pair adapter learned a large and repeatable correction for code-domain cache representations.
@@ -99,6 +103,7 @@ The next credible iteration should add task-shaped training examples such as iss
 - `remote-artifacts/long-selection-eval/`: validation-only checkpoint and scale selection
 - `remote-artifacts/fresh-code-eval/`: untouched code-domain evaluation
 - `remote-artifacts/fresh-lookup-eval/`: fresh task and latency evaluation
+- `verification/packaged-lookup-smoke/`: end-to-end reload and inference smoke using the exact committed checkpoint bytes
 - `repro/`: dataset, training, selection, and evaluation scripts
 
 The selected checkpoint is packaged locally at:
