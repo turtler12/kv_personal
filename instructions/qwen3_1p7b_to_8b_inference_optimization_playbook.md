@@ -114,15 +114,17 @@ OPT-01 also completed on 2026-10-21 and was **REJECTED_BELOW_THRESHOLD**. Reques
 
 OPT-02 completed on 2026-10-21 and was **REJECTED_SEMANTIC_MISMATCH**. The bounded StaticCache CUDA Graph path was substantially faster in eligible short-context buckets and passed 61 focused tests, but real H200 service requests at 1,713 and 3,814 prompt tokens produced different greedy continuations from the production DynamicCache baseline. The 1,713-token mismatch reproduced on a fresh first capture, and a mutable explicit attention-mask prototype also diverged. The candidate was reverted and the disposable graph service was stopped.
 
+OPT-03 completed on 2026-10-21 and was **REJECTED_BELOW_THRESHOLD**. The guarded ByteLevel incremental decoder preserved exact tokenizer deltas, final text, ordered SSE events, API behavior, cancellation, and recovery. Isolated tokenizer work was 10.24x to 60.45x faster, but real H200 `text_sse` CPU fell only 24.06% at 512 tokens and 34.75% at 1,024, below the preregistered 50% gate, while 128-token p50 wall regressed 3.11%. The candidate was reverted and production remained on OPT-00.
+
 The measured bottleneck order and next actions are now evidence-based:
 
 1. Target decode forward still dominates 128-token completions. OPT-02 proved that fixed-capacity graph replay can be fast, but its StaticCache computation is not exact for all valid prompts. Route target decode work to OPT-04 rather than retrying this graph design without a new numerical-equivalence hypothesis.
-2. OPT-03 remains available for exact CPU and SSE streaming overhead, but it is not expected to solve the dominant target-forward cost.
+2. OPT-03 proved exact incremental streaming is feasible, but its real-service CPU reduction and short-output wall behavior missed the production gates. Do not reintroduce it as a standalone card.
 3. For long-context TTFT, source prefill is largest and mapping is second, so OPT-09 and then OPT-05/OPT-06 are the leading TTFT cards.
 4. For short prompts, target boundary and source prefill dominate while mapping is only about 6.6 ms. The mapped path is slower than native 8B at 10 to 35 tokens and becomes beneficial by the measured 3,114-token point.
 5. The service remains globally GPU-serialized, so OPT-11 is the throughput path rather than a single-request latency card.
 
-Read the `OPT-00/RESULT.md`, `OPT-01/RESULT.md`, and `OPT-02/RESULT.md` evidence before starting the next card.
+Read the `OPT-00/RESULT.md`, `OPT-01/RESULT.md`, `OPT-02/RESULT.md`, and `OPT-03/RESULT.md` evidence before starting the next card.
 
 ---
 
@@ -322,7 +324,7 @@ Instrumentation overhead must be disabled by default or shown to be negligible.
 | 0 | OPT-00 phase benchmark and profiler harness | EXACT | COMPLETE | trustworthy evidence |
 | 1 | OPT-01 allocation-free decode step | EXACT | REJECTED_BELOW_THRESHOLD, 1.07% | decode latency |
 | 2 | OPT-02 CUDA Graph decode buckets | EXACT | REJECTED_SEMANTIC_MISMATCH | launch overhead and TPOT |
-| 3 | OPT-03 incremental text streaming | EXACT | READY | CPU and SSE overhead |
+| 3 | OPT-03 incremental text streaming | EXACT | REJECTED_BELOW_THRESHOLD | CPU and SSE overhead |
 | 4 | OPT-04 FlashInfer or XQA decode backend | EXACT | READY, install and profile first | decode attention |
 | 5 | OPT-05 fused source-feature and inverse-RoPE kernel | EXACT | READY | mapper TTFT |
 | 6 | OPT-06 persistent dual K/V mapper GEMM | EXACT | BLOCKED on OPT-05 | mapper TTFT |
@@ -438,6 +440,8 @@ The current loop constructs new `torch.tensor` objects for the token and positio
 ---
 
 ## OPT-03: incremental text streaming
+
+**Final status:** `REJECTED_BELOW_THRESHOLD`. See `results/serving-qwen3-1p7b-to-8b-h200-20261019/optimizations/OPT-03/RESULT.md`. Exact tokenizer, SSE, API, concurrency, cancellation, and recovery gates passed, but real H200 `text_sse` CPU reductions of 24.06% at 512 output tokens and 34.75% at 1,024 missed the 50% gate, and 128-token p50 wall regressed 3.11%. The candidate was reverted. Retain it only as a tested internal component of a later end-to-end winning card.
 
 **Hypothesis:** decoding the full generated token list after every token causes increasing CPU work and avoidable SSE latency.
 

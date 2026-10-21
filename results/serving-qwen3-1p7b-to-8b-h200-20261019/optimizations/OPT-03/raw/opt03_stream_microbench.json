@@ -1,0 +1,478 @@
+{
+  "environment": {
+    "model": "Qwen/Qwen3-8B",
+    "platform": "macOS-26.5.1-arm64-arm-64bit",
+    "processor": "arm",
+    "python": "3.11.4 (v3.11.4:d2340ef257, Jun  6 2023, 19:15:51) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "tokenizer_class": "Qwen2TokenizerFast",
+    "tokenizers": "0.22.2",
+    "transformers": "4.57.3"
+  },
+  "protocol": {
+    "corpora": [
+      "ordinary",
+      "multilingual",
+      "code"
+    ],
+    "lengths": [
+      128,
+      512,
+      1024
+    ],
+    "repetitions": 25,
+    "warmups": 5
+  },
+  "rows": [
+    {
+      "corpus": "ordinary",
+      "decoded_utf8_bytes": 748,
+      "metrics": {
+        "combined_current": {
+          "cpu_mean_ms": 1.9804,
+          "cpu_p50_ms": 1.977,
+          "cpu_p95_ms": 1.993,
+          "wall_mean_ms": 1.9795549600000002,
+          "wall_p50_ms": 1.976375,
+          "wall_p95_ms": 1.992375
+        },
+        "full_prefix_decode": {
+          "cpu_mean_ms": 1.42656,
+          "cpu_p50_ms": 1.42,
+          "cpu_p95_ms": 1.436,
+          "wall_mean_ms": 1.42615496,
+          "wall_p50_ms": 1.418875,
+          "wall_p95_ms": 1.436125
+        },
+        "one_shot_decode": {
+          "cpu_mean_ms": 0.02048,
+          "cpu_p50_ms": 0.02,
+          "cpu_p95_ms": 0.023,
+          "wall_mean_ms": 0.01955332,
+          "wall_p50_ms": 0.019166,
+          "wall_p95_ms": 0.020334
+        },
+        "sse_only": {
+          "cpu_mean_ms": 0.47519999999999996,
+          "cpu_p50_ms": 0.473,
+          "cpu_p95_ms": 0.483,
+          "wall_mean_ms": 0.47453175999999997,
+          "wall_p50_ms": 0.472292,
+          "wall_p95_ms": 0.482458
+        },
+        "stream_decoder": {
+          "cpu_mean_ms": 1.4536799999999999,
+          "cpu_p50_ms": 1.451,
+          "cpu_p95_ms": 1.468,
+          "wall_mean_ms": 1.45323328,
+          "wall_p50_ms": 1.450583,
+          "wall_p95_ms": 1.468125
+        }
+      },
+      "nonempty_deltas": 128,
+      "sse_bytes": 30316,
+      "sse_sha256": "61fdd20fe4fb1e5ad02d4c27ab250381511eeaeec791e99ecd60a7d8b726d203",
+      "tokens": 128
+    },
+    {
+      "corpus": "ordinary",
+      "decoded_utf8_bytes": 2965,
+      "metrics": {
+        "combined_current": {
+          "cpu_mean_ms": 20.46056,
+          "cpu_p50_ms": 20.439,
+          "cpu_p95_ms": 20.65,
+          "wall_mean_ms": 20.46330996,
+          "wall_p50_ms": 20.437209,
+          "wall_p95_ms": 20.658833
+        },
+        "full_prefix_decode": {
+          "cpu_mean_ms": 18.18992,
+          "cpu_p50_ms": 18.149,
+          "cpu_p95_ms": 18.371,
+          "wall_mean_ms": 18.19206168,
+          "wall_p50_ms": 18.15375,
+          "wall_p95_ms": 18.368834
+        },
+        "one_shot_decode": {
+          "cpu_mean_ms": 0.06856000000000001,
+          "cpu_p50_ms": 0.068,
+          "cpu_p95_ms": 0.069,
+          "wall_mean_ms": 0.06761992,
+          "wall_p50_ms": 0.067333,
+          "wall_p95_ms": 0.06875
+        },
+        "sse_only": {
+          "cpu_mean_ms": 1.88784,
+          "cpu_p50_ms": 1.885,
+          "cpu_p95_ms": 1.914,
+          "wall_mean_ms": 1.88729668,
+          "wall_p50_ms": 1.8815,
+          "wall_p95_ms": 1.914292
+        },
+        "stream_decoder": {
+          "cpu_mean_ms": 18.221680000000003,
+          "cpu_p50_ms": 18.158,
+          "cpu_p95_ms": 18.399,
+          "wall_mean_ms": 18.22334844,
+          "wall_p50_ms": 18.156417,
+          "wall_p95_ms": 18.406584
+        }
+      },
+      "nonempty_deltas": 512,
+      "sse_bytes": 121237,
+      "sse_sha256": "074f3bc8e6a61dfd9380fb953fa60a85bc926ba90e659b0f4d6fc8b6c9bb559f",
+      "tokens": 512
+    },
+    {
+      "corpus": "ordinary",
+      "decoded_utf8_bytes": 5941,
+      "metrics": {
+        "combined_current": {
+          "cpu_mean_ms": 73.58496,
+          "cpu_p50_ms": 73.517,
+          "cpu_p95_ms": 74.034,
+          "wall_mean_ms": 73.59453336,
+          "wall_p50_ms": 73.521125,
+          "wall_p95_ms": 74.063625
+        },
+        "full_prefix_decode": {
+          "cpu_mean_ms": 69.82356,
+          "cpu_p50_ms": 69.791,
+          "cpu_p95_ms": 70.021,
+          "wall_mean_ms": 69.837095,
+          "wall_p50_ms": 69.794208,
+          "wall_p95_ms": 70.041125
+        },
+        "one_shot_decode": {
+          "cpu_mean_ms": 0.13284,
+          "cpu_p50_ms": 0.132,
+          "cpu_p95_ms": 0.134,
+          "wall_mean_ms": 0.13189988,
+          "wall_p50_ms": 0.13125,
+          "wall_p95_ms": 0.132209
+        },
+        "sse_only": {
+          "cpu_mean_ms": 3.7944799999999996,
+          "cpu_p50_ms": 3.785,
+          "cpu_p95_ms": 3.798,
+          "wall_mean_ms": 3.7945332,
+          "wall_p50_ms": 3.783875,
+          "wall_p95_ms": 3.792958
+        },
+        "stream_decoder": {
+          "cpu_mean_ms": 69.03036,
+          "cpu_p50_ms": 68.97,
+          "cpu_p95_ms": 69.438,
+          "wall_mean_ms": 69.0404934,
+          "wall_p50_ms": 68.968625,
+          "wall_p95_ms": 69.459709
+        }
+      },
+      "nonempty_deltas": 1024,
+      "sse_bytes": 242485,
+      "sse_sha256": "1858fa4138844594126800afe1c639a5eec56a6f8b1c3be02e2bdde175ef88ee",
+      "tokens": 1024
+    },
+    {
+      "corpus": "multilingual",
+      "decoded_utf8_bytes": 439,
+      "metrics": {
+        "combined_current": {
+          "cpu_mean_ms": 1.9266800000000002,
+          "cpu_p50_ms": 1.9,
+          "cpu_p95_ms": 2.06,
+          "wall_mean_ms": 1.92662,
+          "wall_p50_ms": 1.89925,
+          "wall_p95_ms": 2.066875
+        },
+        "full_prefix_decode": {
+          "cpu_mean_ms": 1.3446799999999999,
+          "cpu_p50_ms": 1.334,
+          "cpu_p95_ms": 1.382,
+          "wall_mean_ms": 1.34475832,
+          "wall_p50_ms": 1.333084,
+          "wall_p95_ms": 1.384292
+        },
+        "one_shot_decode": {
+          "cpu_mean_ms": 0.01864,
+          "cpu_p50_ms": 0.018,
+          "cpu_p95_ms": 0.019,
+          "wall_mean_ms": 0.01810328,
+          "wall_p50_ms": 0.01775,
+          "wall_p95_ms": 0.01825
+        },
+        "sse_only": {
+          "cpu_mean_ms": 0.49379999999999996,
+          "cpu_p50_ms": 0.486,
+          "cpu_p95_ms": 0.527,
+          "wall_mean_ms": 0.49321824,
+          "wall_p50_ms": 0.484875,
+          "wall_p95_ms": 0.525958
+        },
+        "stream_decoder": {
+          "cpu_mean_ms": 1.36592,
+          "cpu_p50_ms": 1.365,
+          "cpu_p95_ms": 1.375,
+          "wall_mean_ms": 1.3654482000000001,
+          "wall_p50_ms": 1.364667,
+          "wall_p95_ms": 1.373583
+        }
+      },
+      "nonempty_deltas": 124,
+      "sse_bytes": 29083,
+      "sse_sha256": "35508c98c659a283e56b5841d22b3ce3adfcb022511f2720d4a5f39335822666",
+      "tokens": 128
+    },
+    {
+      "corpus": "multilingual",
+      "decoded_utf8_bytes": 1755,
+      "metrics": {
+        "combined_current": {
+          "cpu_mean_ms": 19.08216,
+          "cpu_p50_ms": 19.027,
+          "cpu_p95_ms": 19.211,
+          "wall_mean_ms": 19.08176836,
+          "wall_p50_ms": 19.026125,
+          "wall_p95_ms": 19.21425
+        },
+        "full_prefix_decode": {
+          "cpu_mean_ms": 16.88572,
+          "cpu_p50_ms": 16.836,
+          "cpu_p95_ms": 17.035,
+          "wall_mean_ms": 16.8898066,
+          "wall_p50_ms": 16.833375,
+          "wall_p95_ms": 17.063958
+        },
+        "one_shot_decode": {
+          "cpu_mean_ms": 0.0638,
+          "cpu_p50_ms": 0.063,
+          "cpu_p95_ms": 0.068,
+          "wall_mean_ms": 0.06307504,
+          "wall_p50_ms": 0.062333,
+          "wall_p95_ms": 0.066042
+        },
+        "sse_only": {
+          "cpu_mean_ms": 1.92472,
+          "cpu_p50_ms": 1.92,
+          "cpu_p95_ms": 1.946,
+          "wall_mean_ms": 1.92407504,
+          "wall_p50_ms": 1.9185,
+          "wall_p95_ms": 1.944833
+        },
+        "stream_decoder": {
+          "cpu_mean_ms": 17.04776,
+          "cpu_p50_ms": 16.983,
+          "cpu_p95_ms": 17.389,
+          "wall_mean_ms": 17.0543666,
+          "wall_p50_ms": 16.981458,
+          "wall_p95_ms": 17.426584
+        }
+      },
+      "nonempty_deltas": 494,
+      "sse_bytes": 115869,
+      "sse_sha256": "efa1f72493a30b619541eb7730ab8177ad1e5bc2764317534161e9345aac1d71",
+      "tokens": 512
+    },
+    {
+      "corpus": "multilingual",
+      "decoded_utf8_bytes": 3511,
+      "metrics": {
+        "combined_current": {
+          "cpu_mean_ms": 68.53676,
+          "cpu_p50_ms": 68.297,
+          "cpu_p95_ms": 69.158,
+          "wall_mean_ms": 68.59231988,
+          "wall_p50_ms": 68.334167,
+          "wall_p95_ms": 69.165833
+        },
+        "full_prefix_decode": {
+          "cpu_mean_ms": 64.32832,
+          "cpu_p50_ms": 64.487,
+          "cpu_p95_ms": 64.789,
+          "wall_mean_ms": 64.34006672,
+          "wall_p50_ms": 64.48925,
+          "wall_p95_ms": 64.81225
+        },
+        "one_shot_decode": {
+          "cpu_mean_ms": 0.12228,
+          "cpu_p50_ms": 0.121,
+          "cpu_p95_ms": 0.13,
+          "wall_mean_ms": 0.12158332,
+          "wall_p50_ms": 0.1205,
+          "wall_p95_ms": 0.127458
+        },
+        "sse_only": {
+          "cpu_mean_ms": 3.8232800000000005,
+          "cpu_p50_ms": 3.819,
+          "cpu_p95_ms": 3.843,
+          "wall_mean_ms": 3.82263016,
+          "wall_p50_ms": 3.818625,
+          "wall_p95_ms": 3.839208
+        },
+        "stream_decoder": {
+          "cpu_mean_ms": 63.5354,
+          "cpu_p50_ms": 63.397,
+          "cpu_p95_ms": 64.17,
+          "wall_mean_ms": 63.54323496,
+          "wall_p50_ms": 63.403125,
+          "wall_p95_ms": 64.171708
+        }
+      },
+      "nonempty_deltas": 988,
+      "sse_bytes": 231739,
+      "sse_sha256": "279740bebc8c687a88eb32f01190c82472874d588e71500f709bdb6be1fca72c",
+      "tokens": 1024
+    },
+    {
+      "corpus": "code",
+      "decoded_utf8_bytes": 661,
+      "metrics": {
+        "combined_current": {
+          "cpu_mean_ms": 1.95928,
+          "cpu_p50_ms": 1.933,
+          "cpu_p95_ms": 2.035,
+          "wall_mean_ms": 1.9593965199999999,
+          "wall_p50_ms": 1.932083,
+          "wall_p95_ms": 2.041416
+        },
+        "full_prefix_decode": {
+          "cpu_mean_ms": 1.3608799999999999,
+          "cpu_p50_ms": 1.357,
+          "cpu_p95_ms": 1.38,
+          "wall_mean_ms": 1.3604549600000002,
+          "wall_p50_ms": 1.3555,
+          "wall_p95_ms": 1.37975
+        },
+        "one_shot_decode": {
+          "cpu_mean_ms": 0.01864,
+          "cpu_p50_ms": 0.018,
+          "cpu_p95_ms": 0.019,
+          "wall_mean_ms": 0.01835668,
+          "wall_p50_ms": 0.018333,
+          "wall_p95_ms": 0.018417
+        },
+        "sse_only": {
+          "cpu_mean_ms": 0.47559999999999997,
+          "cpu_p50_ms": 0.475,
+          "cpu_p95_ms": 0.478,
+          "wall_mean_ms": 0.47527664000000003,
+          "wall_p50_ms": 0.474625,
+          "wall_p95_ms": 0.477875
+        },
+        "stream_decoder": {
+          "cpu_mean_ms": 1.39136,
+          "cpu_p50_ms": 1.39,
+          "cpu_p95_ms": 1.4,
+          "wall_mean_ms": 1.391015,
+          "wall_p50_ms": 1.389917,
+          "wall_p95_ms": 1.399042
+        }
+      },
+      "nonempty_deltas": 128,
+      "sse_bytes": 30243,
+      "sse_sha256": "9fa1e5e66009619fe1a60b598e9abbb6acb0297c0cf82697a917fa74178fa0ae",
+      "tokens": 128
+    },
+    {
+      "corpus": "code",
+      "decoded_utf8_bytes": 2642,
+      "metrics": {
+        "combined_current": {
+          "cpu_mean_ms": 19.625239999999998,
+          "cpu_p50_ms": 19.601,
+          "cpu_p95_ms": 19.744,
+          "wall_mean_ms": 19.62601,
+          "wall_p50_ms": 19.599833,
+          "wall_p95_ms": 19.758458
+        },
+        "full_prefix_decode": {
+          "cpu_mean_ms": 17.3798,
+          "cpu_p50_ms": 17.344,
+          "cpu_p95_ms": 17.534,
+          "wall_mean_ms": 17.38127336,
+          "wall_p50_ms": 17.344042,
+          "wall_p95_ms": 17.544375
+        },
+        "one_shot_decode": {
+          "cpu_mean_ms": 0.06512000000000001,
+          "cpu_p50_ms": 0.065,
+          "cpu_p95_ms": 0.066,
+          "wall_mean_ms": 0.06456008,
+          "wall_p50_ms": 0.064583,
+          "wall_p95_ms": 0.064875
+        },
+        "sse_only": {
+          "cpu_mean_ms": 1.899,
+          "cpu_p50_ms": 1.899,
+          "cpu_p95_ms": 1.908,
+          "wall_mean_ms": 1.8983667199999998,
+          "wall_p50_ms": 1.8985,
+          "wall_p95_ms": 1.907625
+        },
+        "stream_decoder": {
+          "cpu_mean_ms": 17.3844,
+          "cpu_p50_ms": 17.348,
+          "cpu_p95_ms": 17.531,
+          "wall_mean_ms": 17.387721759999998,
+          "wall_p50_ms": 17.346042,
+          "wall_p95_ms": 17.551792
+        }
+      },
+      "nonempty_deltas": 512,
+      "sse_bytes": 120971,
+      "sse_sha256": "334d3423571d03ba6f6bc22d98bc94954c4597cc8fc040ca32a705988cc5dee3",
+      "tokens": 512
+    },
+    {
+      "corpus": "code",
+      "decoded_utf8_bytes": 5294,
+      "metrics": {
+        "combined_current": {
+          "cpu_mean_ms": 71.58292,
+          "cpu_p50_ms": 71.579,
+          "cpu_p95_ms": 71.92,
+          "wall_mean_ms": 71.62004496,
+          "wall_p50_ms": 71.608416,
+          "wall_p95_ms": 71.964333
+        },
+        "full_prefix_decode": {
+          "cpu_mean_ms": 66.83632,
+          "cpu_p50_ms": 66.806,
+          "cpu_p95_ms": 67.123,
+          "wall_mean_ms": 66.85993016,
+          "wall_p50_ms": 66.820709,
+          "wall_p95_ms": 67.168834
+        },
+        "one_shot_decode": {
+          "cpu_mean_ms": 0.13184,
+          "cpu_p50_ms": 0.13,
+          "cpu_p95_ms": 0.143,
+          "wall_mean_ms": 0.1315116,
+          "wall_p50_ms": 0.1295,
+          "wall_p95_ms": 0.141375
+        },
+        "sse_only": {
+          "cpu_mean_ms": 3.7983999999999996,
+          "cpu_p50_ms": 3.773,
+          "cpu_p95_ms": 3.864,
+          "wall_mean_ms": 3.7985001599999997,
+          "wall_p50_ms": 3.772459,
+          "wall_p95_ms": 3.862084
+        },
+        "stream_decoder": {
+          "cpu_mean_ms": 66.54188,
+          "cpu_p50_ms": 66.474,
+          "cpu_p95_ms": 66.965,
+          "wall_mean_ms": 66.57672991999999,
+          "wall_p50_ms": 66.533875,
+          "wall_p95_ms": 67.032375
+        }
+      },
+      "nonempty_deltas": 1024,
+      "sse_bytes": 241951,
+      "sse_sha256": "d62c773474c33c5b8657a157edade27c392304fb60a2a5277658e7c826a13bb8",
+      "tokens": 1024
+    }
+  ]
+}

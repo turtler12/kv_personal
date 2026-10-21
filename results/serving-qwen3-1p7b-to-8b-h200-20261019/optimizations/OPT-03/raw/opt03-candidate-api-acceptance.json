@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "cases": {
+    "health": 200,
+    "valid_nonstream": 200,
+    "valid_stream": 200,
+    "malformed_json": 400,
+    "missing_messages": 400,
+    "over_limit": 400,
+    "wrong_model": 400,
+    "wrong_method": 404
+  },
+  "expected_cases": {
+    "health": 200,
+    "valid_nonstream": 200,
+    "valid_stream": 200,
+    "malformed_json": 400,
+    "missing_messages": 400,
+    "over_limit": 400,
+    "wrong_model": 400,
+    "wrong_method": 404
+  },
+  "concurrency_statuses": [
+    200,
+    200,
+    200,
+    200
+  ],
+  "cancellation": {
+    "status": 200,
+    "received_first_event": true,
+    "elapsed_ms": 4.097798984730616
+  },
+  "before_counters": {
+    "completed_requests": 12,
+    "cancelled_requests": 0,
+    "failed_requests": 0,
+    "busy": false
+  },
+  "after_cancel_counters": {
+    "completed_requests": 18,
+    "cancelled_requests": 1,
+    "failed_requests": 0,
+    "busy": false
+  },
+  "final_counters": {
+    "completed_requests": 19,
+    "cancelled_requests": 1,
+    "failed_requests": 0,
+    "busy": false
+  },
+  "checks": {
+    "statuses": true,
+    "concurrency": true,
+    "disconnect_observed": true,
+    "cancel_counter_incremented": true,
+    "not_busy_after_cancel": true,
+    "recovery_request": true,
+    "no_failed_requests": true
+  },
+  "all_checks_pass": true
+}

@@ -1,0 +1,423 @@
+short-1 True {'prompt_tokens': 22, 'completion_tokens': 1, 'total_tokens': 23}
+short-8 True {'prompt_tokens': 22, 'completion_tokens': 8, 'total_tokens': 30}
+short-128 True {'prompt_tokens': 22, 'completion_tokens': 35, 'total_tokens': 57}
+short-stream-64 True {'prompt_tokens': 21, 'completion_tokens': 64, 'total_tokens': 85}
+multilingual-stream-128 True {'prompt_tokens': 40, 'completion_tokens': 128, 'total_tokens': 168}
+emoji-256 True {'prompt_tokens': 32, 'completion_tokens': 256, 'total_tokens': 288}
+code-stream-512 True {'prompt_tokens': 40, 'completion_tokens': 512, 'total_tokens': 552}
+count-stream-1024 True {'prompt_tokens': 33, 'completion_tokens': 1024, 'total_tokens': 1057}
+{
+  "schema_version": 1,
+  "candidate_commit": "7fd68a14",
+  "before": {
+    "baseline": {
+      "status": "ready",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "source": {
+        "name": "1.7B",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+      },
+      "target": {
+        "name": "8B",
+        "model_id": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+      },
+      "mapper": {
+        "path": "/opt/kvt-artifacts/G2n8sup1k.safetensors",
+        "digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+        "fused": true
+      },
+      "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931",
+      "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "limits": {
+        "max_context_tokens": 32768,
+        "max_new_tokens": 1024
+      },
+      "device": "cuda:0",
+      "dtype": "bfloat16",
+      "gpu_serialized": true,
+      "loaded_at": 1792623472.62357,
+      "busy": false,
+      "completed_requests": 42,
+      "cancelled_requests": 0,
+      "failed_requests": 0
+    },
+    "candidate": {
+      "status": "ready",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "source": {
+        "name": "1.7B",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+      },
+      "target": {
+        "name": "8B",
+        "model_id": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+      },
+      "mapper": {
+        "path": "/opt/kvt-artifacts/G2n8sup1k.safetensors",
+        "digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+        "fused": true
+      },
+      "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931",
+      "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "limits": {
+        "max_context_tokens": 32768,
+        "max_new_tokens": 1024
+      },
+      "device": "cuda:0",
+      "dtype": "bfloat16",
+      "gpu_serialized": true,
+      "loaded_at": 1792625321.4790232,
+      "busy": false,
+      "completed_requests": 8,
+      "cancelled_requests": 0,
+      "failed_requests": 0
+    }
+  },
+  "rows": [
+    {
+      "name": "short-1",
+      "cap": 1,
+      "stream": false,
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "baseline_ms": 111.97787499986589,
+      "candidate_ms": 699.9495770141948,
+      "baseline": {
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "fingerprint": "kvt-b77057a5a59c",
+        "content": "One",
+        "reasoning_content": null,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 22,
+          "completion_tokens": 1,
+          "total_tokens": 23
+        }
+      },
+      "candidate": {
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "fingerprint": "kvt-b77057a5a59c",
+        "content": "One",
+        "reasoning_content": null,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 22,
+          "completion_tokens": 1,
+          "total_tokens": 23
+        }
+      },
+      "equal": true
+    },
+    {
+      "name": "short-8",
+      "cap": 8,
+      "stream": false,
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "baseline_ms": 301.5669909946155,
+      "candidate_ms": 327.13975600199774,
+      "baseline": {
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "fingerprint": "kvt-b77057a5a59c",
+        "content": "One benefit of prefix caching is that it",
+        "reasoning_content": null,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 22,
+          "completion_tokens": 8,
+          "total_tokens": 30
+        }
+      },
+      "candidate": {
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "fingerprint": "kvt-b77057a5a59c",
+        "content": "One benefit of prefix caching is that it",
+        "reasoning_content": null,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 22,
+          "completion_tokens": 8,
+          "total_tokens": 30
+        }
+      },
+      "equal": true
+    },
+    {
+      "name": "short-128",
+      "cap": 128,
+      "stream": false,
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "baseline_ms": 1035.907228011638,
+      "candidate_ms": 1008.8195319985971,
+      "baseline": {
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "fingerprint": "kvt-b77057a5a59c",
+        "content": "One benefit of prefix caching is that it reduces the number of cache misses by storing and reusing previously computed results for common or frequently accessed prefixes, thereby improving performance and efficiency.",
+        "reasoning_content": null,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 22,
+          "completion_tokens": 35,
+          "total_tokens": 57
+        }
+      },
+      "candidate": {
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "fingerprint": "kvt-b77057a5a59c",
+        "content": "One benefit of prefix caching is that it reduces the number of cache misses by storing and reusing previously computed results for common or frequently accessed prefixes, thereby improving performance and efficiency.",
+        "reasoning_content": null,
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 22,
+          "completion_tokens": 35,
+          "total_tokens": 57
+        }
+      },
+      "equal": true
+    },
+    {
+      "name": "short-stream-64",
+      "cap": 64,
+      "stream": true,
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "baseline_ms": 1888.6671180080157,
+      "candidate_ms": 1703.9070940227248,
+      "baseline": {
+        "content": "Prefix caching is a technique used in networking and data processing to store and reuse partial results of a query or computation, based on a prefix (the beginning) of the input. It is particularly useful in scenarios where the same prefix is used in multiple queries, and the computation for that prefix is expensive or time-consuming.\n\n###",
+        "reasoning_content": "",
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 21,
+          "completion_tokens": 64,
+          "total_tokens": 85
+        },
+        "event_digest": "2a176fa9ea1fb6158d1651089ab5537366c59f36134ba78c242067f01ddc7107",
+        "event_count": 67
+      },
+      "candidate": {
+        "content": "Prefix caching is a technique used in networking and data processing to store and reuse partial results of a query or computation, based on a prefix (the beginning) of the input. It is particularly useful in scenarios where the same prefix is used in multiple queries, and the computation for that prefix is expensive or time-consuming.\n\n###",
+        "reasoning_content": "",
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 21,
+          "completion_tokens": 64,
+          "total_tokens": 85
+        },
+        "event_digest": "2a176fa9ea1fb6158d1651089ab5537366c59f36134ba78c242067f01ddc7107",
+        "event_count": 67
+      },
+      "equal": true
+    },
+    {
+      "name": "multilingual-stream-128",
+      "cap": 128,
+      "stream": true,
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "baseline_ms": 3420.6576219876297,
+      "candidate_ms": 3339.072850008961,
+      "baseline": {
+        "content": "当然可以！以下是用中文、阿拉伯语和印地语各写一句关于缓存的句子，并加入表情符号🎉🚀：\n\n---\n\n**中文（Chinese）：**  \n缓存可以加快数据访问速度，提升用户体验！🎉🚀\n\n**阿拉伯语（Arabic）：**  \nيمكن للكاش تحسين سرعة الوصول إلى البيانات وزيادة تجربة المستخدم! 🎉🚀\n\n**印地语（Hindi）：**  \nकैश डेटा पहुंच की गति को बढ़",
+        "reasoning_content": "",
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 40,
+          "completion_tokens": 128,
+          "total_tokens": 168
+        },
+        "event_digest": "118a6835c6affd5114729ebcf02d2059e49f49805c6a3f9346829efb814a1d9e",
+        "event_count": 128
+      },
+      "candidate": {
+        "content": "当然可以！以下是用中文、阿拉伯语和印地语各写一句关于缓存的句子，并加入表情符号🎉🚀：\n\n---\n\n**中文（Chinese）：**  \n缓存可以加快数据访问速度，提升用户体验！🎉🚀\n\n**阿拉伯语（Arabic）：**  \nيمكن للكاش تحسين سرعة الوصول إلى البيانات وزيادة تجربة المستخدم! 🎉🚀\n\n**印地语（Hindi）：**  \nकैश डेटा पहुंच की गति को बढ़",
+        "reasoning_content": "",
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 40,
+          "completion_tokens": 128,
+          "total_tokens": 168
+        },
+        "event_digest": "118a6835c6affd5114729ebcf02d2059e49f49805c6a3f9346829efb814a1d9e",
+        "event_count": 128
+      },
+      "equal": true
+    },
+    {
+      "name": "emoji-256",
+      "cap": 256,
+      "stream": false,
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "baseline_ms": 6668.221005995292,
+      "candidate_ms": 7530.985447025159,
+      "baseline": {
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "fingerprint": "kvt-b77057a5a59c",
+        "content": "😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂",
+        "reasoning_content": null,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 256,
+          "total_tokens": 288
+        }
+      },
+      "candidate": {
+        "model": "kvt-qwen3-1.7b-to-8b",
+        "fingerprint": "kvt-b77057a5a59c",
+        "content": "😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂",
+        "reasoning_content": null,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 256,
+          "total_tokens": 288
+        }
+      },
+      "equal": true
+    },
+    {
+      "name": "code-stream-512",
+      "cap": 512,
+      "stream": true,
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "baseline_ms": 14616.33050799719,
+      "candidate_ms": 14703.743505000602,
+      "baseline": {
+        "content": "```python\nfrom typing import Any, Dict, List, Optional, TypeVar, Generic\nfrom collections import deque\n\nT = TypeVar('T')\n\nclass LRUCache(Generic[T]):\n    \"\"\"\n    A generic LRU (Least Recently Used) cache implementation with type hints.\n\n    Attributes:\n        capacity (int): Maximum number of items the cache can hold.\n        cache (Dict[T, Any]): Dictionary to store key-value pairs.\n        order (Deque[T]): Deque to maintain the order of usage (LRU order).\n    \"\"\"\n\n    def __init__(self, capacity: int):\n        \"\"\"\n        Initialize the LRUCache with a given capacity.\n\n        Args:\n            capacity (int): Maximum number of items the cache can hold.\n        \"\"\"\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be a positive integer.\")\n        self.capacity = capacity\n        self.cache: Dict[T, Any] = {}\n        self.order: deque[T] = deque()\n\n    def get(self, key: T) -> Optional[Any]:\n        \"\"\"\n        Retrieve the value associated with the given key from the cache.\n\n        Args:\n            key (T): The key to look up in the cache.\n\n        Returns:\n            Optional[Any]: The value associated with the key if it exists, otherwise None.\n        \"\"\"\n        if key in self.cache:\n            # Move the key to the end of the order list (most recently used)\n            self.order.remove(key)\n            self.order.append(key)\n            return self.cache[key]\n        return None\n\n    def put(self, key: T, value: Any) -> None:\n        \"\"\"\n        Insert or update a key-value pair in the cache.\n\n        Args:\n            key (T): The key to insert or update.\n            value (Any): The value to associate with the key.\n        \"\"\"\n        if key in self.cache:\n            # Update the value and move the key to the end of the order list\n            self.cache[key] = value\n            self.order.remove(key)\n            self.order.append(key)\n        else:\n            # Add the new key-value pair\n            if len(self.cache) >= self.capacity:\n                # Remove the least recently used item (first in the order list)\n                lru_key = self.order.popleft()\n                del self.cache[lru_key]\n            self.cache[key] = value\n            self.order.append(key)\n\n    def __contains__(self, key: T) -> bool:\n        \"\"\"\n        Check if a key exists in the cache.\n\n        Args",
+        "reasoning_content": "",
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 40,
+          "completion_tokens": 512,
+          "total_tokens": 552
+        },
+        "event_digest": "bf58d8eb0b11a92b926b132c3efb86c4c833ad3c6196f11a4f17dc88ca471f1d",
+        "event_count": 515
+      },
+      "candidate": {
+        "content": "```python\nfrom typing import Any, Dict, List, Optional, TypeVar, Generic\nfrom collections import deque\n\nT = TypeVar('T')\n\nclass LRUCache(Generic[T]):\n    \"\"\"\n    A generic LRU (Least Recently Used) cache implementation with type hints.\n\n    Attributes:\n        capacity (int): Maximum number of items the cache can hold.\n        cache (Dict[T, Any]): Dictionary to store key-value pairs.\n        order (Deque[T]): Deque to maintain the order of usage (LRU order).\n    \"\"\"\n\n    def __init__(self, capacity: int):\n        \"\"\"\n        Initialize the LRUCache with a given capacity.\n\n        Args:\n            capacity (int): Maximum number of items the cache can hold.\n        \"\"\"\n        if capacity <= 0:\n            raise ValueError(\"Capacity must be a positive integer.\")\n        self.capacity = capacity\n        self.cache: Dict[T, Any] = {}\n        self.order: deque[T] = deque()\n\n    def get(self, key: T) -> Optional[Any]:\n        \"\"\"\n        Retrieve the value associated with the given key from the cache.\n\n        Args:\n            key (T): The key to look up in the cache.\n\n        Returns:\n            Optional[Any]: The value associated with the key if it exists, otherwise None.\n        \"\"\"\n        if key in self.cache:\n            # Move the key to the end of the order list (most recently used)\n            self.order.remove(key)\n            self.order.append(key)\n            return self.cache[key]\n        return None\n\n    def put(self, key: T, value: Any) -> None:\n        \"\"\"\n        Insert or update a key-value pair in the cache.\n\n        Args:\n            key (T): The key to insert or update.\n            value (Any): The value to associate with the key.\n        \"\"\"\n        if key in self.cache:\n            # Update the value and move the key to the end of the order list\n            self.cache[key] = value\n            self.order.remove(key)\n            self.order.append(key)\n        else:\n            # Add the new key-value pair\n            if len(self.cache) >= self.capacity:\n                # Remove the least recently used item (first in the order list)\n                lru_key = self.order.popleft()\n                del self.cache[lru_key]\n            self.cache[key] = value\n            self.order.append(key)\n\n    def __contains__(self, key: T) -> bool:\n        \"\"\"\n        Check if a key exists in the cache.\n\n        Args",
+        "reasoning_content": "",
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 40,
+          "completion_tokens": 512,
+          "total_tokens": 552
+        },
+        "event_digest": "bf58d8eb0b11a92b926b132c3efb86c4c833ad3c6196f11a4f17dc88ca471f1d",
+        "event_count": 515
+      },
+      "equal": true
+    },
+    {
+      "name": "count-stream-1024",
+      "cap": 1024,
+      "stream": true,
+      "baseline_status": 200,
+      "candidate_status": 200,
+      "baseline_ms": 26062.902948993724,
+      "candidate_ms": 26908.128179988125,
+      "baseline": {
+        "content": "1  \n2  \n3  \n4  \n5  \n6  \n7  \n8  \n9  \n10  \n11  \n12  \n13  \n14  \n15  \n16  \n17  \n18  \n19  \n20  \n21  \n22  \n23  \n24  \n25  \n26  \n27  \n28  \n29  \n30  \n31  \n32  \n33  \n34  \n35  \n36  \n37  \n38  \n39  \n40  \n41  \n42  \n43  \n44  \n45  \n46  \n47  \n48  \n49  \n50  \n51  \n52  \n53  \n54  \n55  \n56  \n57  \n58  \n59  \n60  \n61  \n62  \n63  \n64  \n65  \n66  \n67  \n68  \n69  \n70  \n71  \n72  \n73  \n74  \n75  \n76  \n77  \n78  \n79  \n80  \n81  \n82  \n83  \n84  \n85  \n86  \n87  \n88  \n89  \n90  \n91  \n92  \n93  \n94  \n95  \n96  \n97  \n98  \n99  \n100  \n101  \n102  \n103  \n104  \n105  \n106  \n107  \n108  \n109  \n110  \n111  \n112  \n113  \n114  \n115  \n116  \n117  \n118  \n119  \n120  \n121  \n122  \n123  \n124  \n125  \n126  \n127  \n128  \n129  \n130  \n131  \n132  \n133  \n134  \n135  \n136  \n137  \n138  \n139  \n140  \n141  \n142  \n143  \n144  \n145  \n146  \n147  \n148  \n149  \n150  \n151  \n152  \n153  \n154  \n155  \n156  \n157  \n158  \n159  \n160  \n161  \n162  \n163  \n164  \n165  \n166  \n167  \n168  \n169  \n170  \n171  \n172  \n173  \n174  \n175  \n176  \n177  \n178  \n179  \n180  \n181  \n182  \n183  \n184  \n185  \n186  \n187  \n188  \n189  \n190  \n191  \n192  \n193  \n194  \n195  \n196  \n197  \n198  \n199  \n200  \n201  \n202  \n203  \n204  \n205  \n206  \n207  \n208  \n209  \n210  \n211  \n212  \n213  \n214  \n215  \n216  \n217  \n218  \n219  \n220  \n221  \n222  \n223  \n224  \n225  \n226  \n227  \n228  \n229  \n230  \n231  \n232  \n233  \n234  \n235  \n236  \n237  \n238  \n239  \n240  \n241  \n242  \n243  \n244  \n245  \n246  \n247  \n248  \n249  \n250  \n251  \n252  \n253  \n254  \n255  \n256  \n257  \n258  \n259  \n260  \n261  \n262  \n263  \n264  \n265  \n266  \n267  \n268  \n269  \n270  \n271  \n272  \n273  \n274  \n275  \n276  \n277  \n278  \n279  \n280  \n281  \n282  \n283  \n",
+        "reasoning_content": "",
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 33,
+          "completion_tokens": 1024,
+          "total_tokens": 1057
+        },
+        "event_digest": "e6ecba3ad363850e5fac2979027018e862a4493d916f8856a1ac0339edf2f682",
+        "event_count": 1027
+      },
+      "candidate": {
+        "content": "1  \n2  \n3  \n4  \n5  \n6  \n7  \n8  \n9  \n10  \n11  \n12  \n13  \n14  \n15  \n16  \n17  \n18  \n19  \n20  \n21  \n22  \n23  \n24  \n25  \n26  \n27  \n28  \n29  \n30  \n31  \n32  \n33  \n34  \n35  \n36  \n37  \n38  \n39  \n40  \n41  \n42  \n43  \n44  \n45  \n46  \n47  \n48  \n49  \n50  \n51  \n52  \n53  \n54  \n55  \n56  \n57  \n58  \n59  \n60  \n61  \n62  \n63  \n64  \n65  \n66  \n67  \n68  \n69  \n70  \n71  \n72  \n73  \n74  \n75  \n76  \n77  \n78  \n79  \n80  \n81  \n82  \n83  \n84  \n85  \n86  \n87  \n88  \n89  \n90  \n91  \n92  \n93  \n94  \n95  \n96  \n97  \n98  \n99  \n100  \n101  \n102  \n103  \n104  \n105  \n106  \n107  \n108  \n109  \n110  \n111  \n112  \n113  \n114  \n115  \n116  \n117  \n118  \n119  \n120  \n121  \n122  \n123  \n124  \n125  \n126  \n127  \n128  \n129  \n130  \n131  \n132  \n133  \n134  \n135  \n136  \n137  \n138  \n139  \n140  \n141  \n142  \n143  \n144  \n145  \n146  \n147  \n148  \n149  \n150  \n151  \n152  \n153  \n154  \n155  \n156  \n157  \n158  \n159  \n160  \n161  \n162  \n163  \n164  \n165  \n166  \n167  \n168  \n169  \n170  \n171  \n172  \n173  \n174  \n175  \n176  \n177  \n178  \n179  \n180  \n181  \n182  \n183  \n184  \n185  \n186  \n187  \n188  \n189  \n190  \n191  \n192  \n193  \n194  \n195  \n196  \n197  \n198  \n199  \n200  \n201  \n202  \n203  \n204  \n205  \n206  \n207  \n208  \n209  \n210  \n211  \n212  \n213  \n214  \n215  \n216  \n217  \n218  \n219  \n220  \n221  \n222  \n223  \n224  \n225  \n226  \n227  \n228  \n229  \n230  \n231  \n232  \n233  \n234  \n235  \n236  \n237  \n238  \n239  \n240  \n241  \n242  \n243  \n244  \n245  \n246  \n247  \n248  \n249  \n250  \n251  \n252  \n253  \n254  \n255  \n256  \n257  \n258  \n259  \n260  \n261  \n262  \n263  \n264  \n265  \n266  \n267  \n268  \n269  \n270  \n271  \n272  \n273  \n274  \n275  \n276  \n277  \n278  \n279  \n280  \n281  \n282  \n283  \n",
+        "reasoning_content": "",
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 33,
+          "completion_tokens": 1024,
+          "total_tokens": 1057
+        },
+        "event_digest": "e6ecba3ad363850e5fac2979027018e862a4493d916f8856a1ac0339edf2f682",
+        "event_count": 1027
+      },
+      "equal": true
+    }
+  ],
+  "all_equal": true,
+  "after": {
+    "baseline": {
+      "status": "ready",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "source": {
+        "name": "1.7B",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+      },
+      "target": {
+        "name": "8B",
+        "model_id": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+      },
+      "mapper": {
+        "path": "/opt/kvt-artifacts/G2n8sup1k.safetensors",
+        "digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+        "fused": true
+      },
+      "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931",
+      "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "limits": {
+        "max_context_tokens": 32768,
+        "max_new_tokens": 1024
+      },
+      "device": "cuda:0",
+      "dtype": "bfloat16",
+      "gpu_serialized": true,
+      "loaded_at": 1792623472.62357,
+      "busy": false,
+      "completed_requests": 42,
+      "cancelled_requests": 0,
+      "failed_requests": 0
+    },
+    "candidate": {
+      "status": "ready",
+      "model": "kvt-qwen3-1.7b-to-8b",
+      "source": {
+        "name": "1.7B",
+        "model_id": "Qwen/Qwen3-1.7B",
+        "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+      },
+      "target": {
+        "name": "8B",
+        "model_id": "Qwen/Qwen3-8B",
+        "revision": "b968826d9c46dd6066d109eabc6255188de91218"
+      },
+      "mapper": {
+        "path": "/opt/kvt-artifacts/G2n8sup1k.safetensors",
+        "digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+        "fused": true
+      },
+      "tokenizer_digest": "8f69e7e0b56b8bc284018da04d3536a7b76ed917acca2a72daebb7ff8d11a931",
+      "chat_template_digest": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+      "limits": {
+        "max_context_tokens": 32768,
+        "max_new_tokens": 1024
+      },
+      "device": "cuda:0",
+      "dtype": "bfloat16",
+      "gpu_serialized": true,
+      "loaded_at": 1792625321.4790232,
+      "busy": false,
+      "completed_requests": 8,
+      "cancelled_requests": 0,
+      "failed_requests": 0
+    }
+  }
+}

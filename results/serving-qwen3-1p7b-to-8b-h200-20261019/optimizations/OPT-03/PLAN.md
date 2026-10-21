@@ -1,9 +1,16 @@
 # OPT-03 plan: exact incremental text streaming
 
-Status: `PREREGISTERED_AFTER_FEASIBILITY`
+Status: `REJECTED_BELOW_THRESHOLD`
 Date: 2026-10-21
 Branch: `optimization/qwen3-1p7b-to-8b`
+Candidate commit: `7fd68a14`
+Rollback commit: `d1a05bef`
 Production baseline: OPT-00 eager runtime with the exact Lily mapper
+Final evidence: `RESULT.md`
+
+## Final decision
+
+The candidate passed every exactness and API safety gate but missed the preregistered performance thresholds. Real H200 `text_sse` CPU fell by 24.06% at 512 output tokens and 34.75% at 1,024, below the required 50%, while 128-token p50 wall regressed by 3.11%, above the allowed 1%. The implementation was reverted and production remained on OPT-00. See `RESULT.md` for the complete evidence and rollback verification.
 
 ## Goal
 
