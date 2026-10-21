@@ -65,6 +65,12 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 21:45 UTC PAIRS follow-ups DONE (uncommitted; full suite green on the dev pod): pipeline-level evals/think + `pass = screen|full`
+  (screen_suite/full/stop_after_screen deleted); evals = dataset x think, eval id '<dataset>@<off|on|traces>'; input/output tags on
+  every dataset; qonly only on input=long; plot redraws when its inputs change. ONE-TIME RE-KEY after the ladder pod finishes:
+  `python scratchpads/cleanup/migrate_data/rekey_results.py --apply` (dry run 2026-10-21: 100 stems, 370 renames, 0 refused; archives
+  originals under _archive/rekey-eval-ids/), then `kvt run <pipeline> --replan`. Old qonly rows on zebralogic/math500 are re-keyed
+  but no longer planned. Then commit round 4 + PAIRS + PLOT together after round 4 is measured.
 - 21:25 UTC round-4 BREAKER report came to the lead (my SendMessage 'resumed' it out of the workflow). BROKEN: (1) slot cache
   chunked read FileNotFoundError on eviction between pieces (fix: one fd per lookup, header size check); (2) stage-2 auto teacher
   memo = min(need, room) can take the whole room -> forward OOM (fix: resolve_speed caps the memo; controls path too). Pre-existing:
