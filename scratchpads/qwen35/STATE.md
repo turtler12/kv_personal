@@ -33,6 +33,9 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
   under KVT_HOT=/root/kvt-q35/q35s1fix on the H100 pod; pair override [maps.sup1k] stage1.nu=2, stage2=none.
 * Stage 2 READY (92ca2f73): tilelang 0.1.12 (installed in /root/kvc/.venv) for fla's backward on Hopper; ~0.3-0.4 s/example.
 
+* Decode state DONE (b74cac10). First evals (n=100, STAGE-1 map nu=2, no stage 2), src 0.8B / map / rcv 4B:
+  quality_off .43 / .53 / .79; deveval .13 / .19 / .39 (map vs src n.s. +.10 / +.06; map vs rcv -.26 / -.20 sig.).
+
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
 * Q35-TRAIN DONE (stage 2 works: tilelang 0.1.12 for fla backward on Hopper, ~7-8 s/step est., installed in /root/kvc/.venv); was: trainer
