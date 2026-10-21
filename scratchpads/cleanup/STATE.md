@@ -26,7 +26,8 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
 - Round 2 run `wf_f7be6002-d58` died in a machine outage: its journal has only scout starts, no results. Restart round 2 from scratch.
 - Pod restarted: new port 13947. Rebuild after any restart: sync code to /root/kvc, then
   `setsid nohup bash /root/kvc/scratchpads/cleanup/pod_bootstrap.sh > /root/bootstrap.log 2>&1 &` (venv from the
-  /workspace env artifact in ~30 s, then weights).
+  /workspace env artifact in ~30 s, then weights, then tokenizer/config files into /root/hf-hub), and from this VM
+  `rsync -rlt ~/kvt_ref ~/kvt_data_ref root@<pod>:/root/` (golden tests read them; without them ~37 tests skip).
 - ~/kvt_ref, ~/kvt_data_ref, ~/kvt_scratch, ~/kvt_untracked_20261019 are on this VM. ~/kvt_ref_venv was NOT
   (rebuild it from ~/kvt_ref_venv_manifest.txt only if a task needs old-code golden values).
 
