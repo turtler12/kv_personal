@@ -65,6 +65,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 18:20 UTC ladder: the migrated answer sets were NOT hits: their key differs only by index_rule (migrated
+  'legacy_fit_order(n_train=1280,n_heldout=100)' vs new 'prompt_order'; rows keyed by rid, seed_index differs). Fresh
+  generation was fast (4B ~6 min, 32B ~30 min), so it was left running. Fix for future reuse (Mistral/GLM): migrate answers
+  as prompt_order (re-assign seed_index from the prompt_order index map) so they key like fresh sets.
 - 18:15 UTC LADDER LAUNCHED (screen pass) on 4x H200 root@212.247.220.135 -p 13576, commit 58146401, runner pid 7123,
   log /root/kvt/_hot/runner.log, status `kvt status configs/pipelines/ladder-qwen1.7b.toml` (watchdog shows it). The 4 legacy
   cap-1024 Qwen answer sets were migrated (only those, manifest /root/qwen_answers.toml on the dev pod) + pushed: policy/<model>/.
