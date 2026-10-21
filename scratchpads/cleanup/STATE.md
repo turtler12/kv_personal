@@ -65,6 +65,9 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 20:30 UTC PLOT agent: shading = output length (explicit per-eval output = short/long; reasoning on => long), 'reasoning
+  on/off' text per eval, sections by context length, no empty pending groups, commit in footer, re-render command from durable.
+  Final plots (final_plots/<source>_<target>.png) = re-rendered with that code after the ladder + think passes finish.
 - 20:25 UTC QUEUED on the ladder pod (user): deveval_think + math500_think (reasoning on) at full n after the current full pass:
   /root/queue_think.sh (pid 79392) waits for runner 78312 to exit, runs /root/queue_think.py (adds the 2 evals to the 4 Qwen
   pair selections + the ladder jobs, local pod edits) and starts `kvt run --replan`; log /root/queue_think.log. Dry-run plan OK.
