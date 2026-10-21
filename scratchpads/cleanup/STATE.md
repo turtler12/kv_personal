@@ -65,6 +65,11 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 19:05 UTC PAIRS refactor DONE (uncommitted; commit together with round 4 after its attack + measure + green suite): pairs =
+  source/receiver/layout/backends/map_override/speed only; recipes in configs/recipes.toml; jobs own evals/arms/natives/n/n_all;
+  legacy entries/backends/endpoint gone; step keys identical to 58146401 for ladder/mistral/qwen8b-task (GLM: +40 Z.AI native
+  steps). kvt/migrate now broken (9 tests skipped) -> delete it in the final clean round with plot LEGACY labels,
+  BackendId 'legacy', legacy_set, OpenRouterEndpoint.legacy, paths.legacy_map_*, SPEC section 10.
 - 18:55 UTC data conversion DONE (scratchpads/cleanup/migrate_data/, commit 5e313175): answers pushed (mistral-128b 1380/1380,
   ernie-21b 1380/1380, glm5.3 332/1380 z-ai rows; 1048 sail rows to regenerate ~3.2M prompt tokens); 8 task-trace files pushed
   (bcb/deveval/math500/qmsum, 5 rows missing). 3,546 old-sampler thinking traces ACCEPTED (user) + pushed;
