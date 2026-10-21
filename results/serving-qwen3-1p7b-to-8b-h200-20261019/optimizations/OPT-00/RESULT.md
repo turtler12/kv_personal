@@ -98,20 +98,20 @@ Nested CUDA ranges overlap and must not be summed. Request-level CPU totals reco
 
 ## Quality versus TTFT
 
-Quality uses Lily's canonical full-suite scores. TTFT uses the same process, identical scored prompt IDs, one H200, BF16, the exact downloaded mapper, five warmups, and 30 alternating repetitions per prompt.
+Quality uses Lily's canonical full-suite scores. TTFT uses the same process, identical scored prompt IDs, one H200, BF16, the exact downloaded mapper, five warmups, and 30 alternating repetitions per prompt. Short suites use full-prompt transfer. Long suites use Lily's canonical context-only transfer split.
 
 | Suite | Median tokens | Native 8B TTFT | Mapped TTFT | TTFT advantage | Speedup | Quality retention |
 |---|---:|---:|---:|---:|---:|---:|
 | PIQA | 10 | 24.82 ms | 47.39 ms | -90.9% | 0.52x | 97.2% |
 | HellaSwag | 32 | 24.62 ms | 47.08 ms | -91.2% | 0.52x | 91.9% |
 | ARC-Challenge | 35 | 24.97 ms | 47.45 ms | -90.1% | 0.53x | 83.3% |
-| ContractNLI | 3,114 | 107.09 ms | 65.50 ms | **+38.8%** | **1.63x** | 102.5% |
-| QuALITY | 6,972 | 256.46 ms | 132.37 ms | **+48.4%** | **1.94x** | 82.6% |
-| BAMBOO PaperQA | 7,508 | 279.79 ms | 142.47 ms | **+49.1%** | **1.96x** | 95.9% |
-| LongBench v2 | 10,805 | 423.67 ms | 210.01 ms | **+50.4%** | **2.02x** | 104.7% |
-| LongHealth | 12,336 | 504.41 ms | 241.60 ms | **+52.1%** | **2.09x** | 82.8% |
+| ContractNLI | 3,114 | 107.09 ms | 71.61 ms | **+33.1%** | **1.50x** | 102.5% |
+| QuALITY | 6,972 | 256.46 ms | 148.88 ms | **+41.9%** | **1.72x** | 82.6% |
+| BAMBOO PaperQA | 7,508 | 279.79 ms | 160.00 ms | **+42.8%** | **1.75x** | 95.9% |
+| LongBench v2 | 10,805 | 423.67 ms | 234.32 ms | **+44.7%** | **1.81x** | 104.7% |
+| LongHealth | 12,336 | 504.41 ms | 271.83 ms | **+46.1%** | **1.86x** | 82.8% |
 
-The mapped path is slower on very short prompts because its fixed mapping and target-boundary costs exceed the source-prefill savings. It is already beneficial at the 3,114-token point and reaches approximately 2x native-8B TTFT performance on the longest measured suites.
+The mapped path is slower on very short prompts because its fixed mapping and target-boundary costs exceed the source-prefill savings. It is already beneficial at the 3,114-token point and reaches 1.72x to 1.86x native-8B TTFT performance on the measured 6.8k to 12.3k long suites under Lily's context-only protocol.
 
 Plot: [`quality-vs-ttft.svg`](quality-vs-ttft.svg)
 
@@ -126,7 +126,7 @@ Plot: [`quality-vs-ttft.svg`](quality-vs-ttft.svg)
 
 - The pod did not include Nsight Systems or Nsight Compute, so this card does not claim kernel-level occupancy, bandwidth, or tensor-core counters.
 - FlashAttention, FlashInfer, and CUTLASS Python packages were not installed.
-- The full Lily quality scores are robust full-suite values, but colocated timings use one or two exact scored prompts per suite. Raw 30-repetition timing samples are retained in `raw/colocated_timing/cache/`.
+- The full Lily quality scores are robust full-suite values, but colocated timings use one or two exact scored prompts per suite. Short suites use full transfer and long suites use Lily's context-only split. Raw 30-repetition timing samples are retained in `raw/colocated_timing/cache/`.
 - Local Python 3.13 aborted while importing optional NumPy/Torch native libraries in a broader test invocation. The focused local suite and the exact H200 runtime suite passed.
 - The configured git remote did not complete non-interactively. Local commits and the deployed H200 source are intact, but the branch remains unpushed.
 

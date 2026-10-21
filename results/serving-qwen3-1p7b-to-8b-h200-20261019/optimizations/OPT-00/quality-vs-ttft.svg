@@ -2,7 +2,7 @@
 <rect width="100%" height="100%" fill="#0f1117"/>
 <style>text{font-family:Inter,ui-sans-serif,system-ui,sans-serif;fill:#e8eaf0}.axis{stroke:#89909f;stroke-width:1}.grid{stroke:#2b303b;stroke-width:1}.label{font-size:14px}.small{font-size:12px;fill:#aab0bd}.title{font-size:24px;font-weight:700}.subtitle{font-size:14px;fill:#aab0bd}</style>
 <text x="110" y="34" class="title">Lily 1.7B→8B quality retention vs TTFT advantage</text>
-<text x="110" y="57" class="subtitle">One H200, BF16, exact downloaded mapper, same-process identical prompts, 5 warmups + 30 repetitions</text>
+<text x="110" y="57" class="subtitle">One H200, BF16, exact mapper, same-process prompts; short uses full transfer and long uses Lily context-only transfer</text>
 <line x1="110.0" y1="70" x2="110.0" y2="620" class="grid"/>
 <text x="110.0" y="648" text-anchor="middle" class="small">-100%</text>
 <line x1="230.0" y1="70" x2="230.0" y2="620" class="grid"/>
@@ -47,16 +47,16 @@
 <text x="171.7" y="355.7" text-anchor="start" class="small">HellaSwag</text>
 <circle cx="169.6" cy="481.1" r="7" fill="#58c4dd" stroke="#ffffff" stroke-width="1.5"><title>ARC-Challenge: 35 tokens, -90.1% TTFT advantage, 83.3% quality retention</title></circle>
 <text x="178.6" y="473.1" text-anchor="start" class="small">ARC-Challenge</text>
-<circle cx="943.0" cy="161.4" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>ContractNLI: 3114 tokens, 38.8% TTFT advantage, 102.5% quality retention</title></circle>
-<text x="952.0" y="151.4" text-anchor="start" class="small">ContractNLI</text>
-<circle cx="1000.3" cy="494.1" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>QuALITY: 6972 tokens, 48.4% TTFT advantage, 82.6% quality retention</title></circle>
-<text x="1009.3" y="512.1" text-anchor="start" class="small">QuALITY</text>
-<circle cx="1004.5" cy="272.4" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>BAMBOO PaperQA: 7508 tokens, 49.1% TTFT advantage, 95.9% quality retention</title></circle>
-<text x="1013.5" y="262.4" text-anchor="start" class="small">BAMBOO PaperQA</text>
-<circle cx="1012.6" cy="124.3" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>LongBench v2: 10805 tokens, 50.4% TTFT advantage, 104.7% quality retention</title></circle>
-<text x="897.6" y="114.3" text-anchor="end" class="small">LongBench v2</text>
-<circle cx="1022.6" cy="489.6" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>LongHealth: 12336 tokens, 52.1% TTFT advantage, 82.8% quality retention</title></circle>
-<text x="932.6" y="509.6" text-anchor="end" class="small">LongHealth</text>
+<circle cx="908.8" cy="161.4" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>ContractNLI: 3114 tokens, 33.1% TTFT advantage, 102.5% quality retention</title></circle>
+<text x="917.8" y="151.4" text-anchor="start" class="small">ContractNLI</text>
+<circle cx="961.7" cy="494.1" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>QuALITY: 6972 tokens, 41.9% TTFT advantage, 82.6% quality retention</title></circle>
+<text x="970.7" y="512.1" text-anchor="start" class="small">QuALITY</text>
+<circle cx="966.9" cy="272.4" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>BAMBOO PaperQA: 7508 tokens, 42.8% TTFT advantage, 95.9% quality retention</title></circle>
+<text x="975.9" y="262.4" text-anchor="start" class="small">BAMBOO PaperQA</text>
+<circle cx="978.2" cy="124.3" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>LongBench v2: 10805 tokens, 44.7% TTFT advantage, 104.7% quality retention</title></circle>
+<text x="863.2" y="114.3" text-anchor="end" class="small">LongBench v2</text>
+<circle cx="986.7" cy="489.6" r="9" fill="#b284f5" stroke="#ffffff" stroke-width="1.5"><title>LongHealth: 12336 tokens, 46.1% TTFT advantage, 82.8% quality retention</title></circle>
+<text x="896.7" y="509.6" text-anchor="end" class="small">LongHealth</text>
 <circle cx="845" cy="680" r="7" fill="#58c4dd"/><text x="860" y="684" class="small">short-context suite</text>
 <circle cx="995" cy="680" r="8" fill="#b284f5"/><text x="1010" y="684" class="small">long-context suite</text>
 </svg>

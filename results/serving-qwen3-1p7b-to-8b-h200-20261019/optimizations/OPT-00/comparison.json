@@ -11,8 +11,8 @@
   "claims_inference_speedup": false,
   "conclusions": [
     "The mapped path is slower than native 8B on very short prompts because fixed mapper and boundary overhead dominates.",
-    "The crossover occurs before the 3,114-token ContractNLI point, where mapped TTFT is already 38.8% lower than native 8B.",
-    "At 6.8k to 12.3k tokens, mapped TTFT is 48.4% to 52.1% lower, or 1.94x to 2.09x faster than native 8B prefill.",
+    "The crossover occurs before the 3,114-token ContractNLI point, where the protocol-aligned mapped TTFT is already lower than native 8B.",
+    "At the measured long-context points, protocol-aligned mapped TTFT remains materially lower than native 8B prefill.",
     "Short TTFT is dominated by target boundary and source prefill, long TTFT by source prefill then mapping, and 128-token generation by target decode forward."
   ],
   "decision": "COMPLETE_OBSERVABILITY_ONLY",
@@ -116,6 +116,7 @@
       "native_8b_ttft_ms": 24.817825251375325,
       "quality_retention_pct": 97.21518987341771,
       "speedup_vs_native_8b": 0.5237417955087815,
+      "transfer_split": "full",
       "ttft_advantage_pct": -90.93377854798932
     },
     {
@@ -154,6 +155,7 @@
       "native_8b_ttft_ms": 24.621447490062565,
       "quality_retention_pct": 91.93548387096774,
       "speedup_vs_native_8b": 0.5229683731097605,
+      "transfer_split": "full",
       "ttft_advantage_pct": -91.21615214580483
     },
     {
@@ -192,6 +194,7 @@
       "native_8b_ttft_ms": 24.966176992165856,
       "quality_retention_pct": 83.33333333333333,
       "speedup_vs_native_8b": 0.5261127209487941,
+      "transfer_split": "full",
       "ttft_advantage_pct": -90.0733360327413
     },
     {
@@ -224,13 +227,14 @@
       ],
       "label": "ContractNLI",
       "mapped_quality": 0.652,
-      "mapped_ttft_ms": 65.50425301247742,
+      "mapped_ttft_ms": 71.61274898680858,
       "median_tokens": 3114.0,
       "native_8b_quality": 0.636,
       "native_8b_ttft_ms": 107.08505050570238,
       "quality_retention_pct": 102.51572327044025,
-      "speedup_vs_native_8b": 1.6347801185566462,
-      "ttft_advantage_pct": 38.82969405800555
+      "speedup_vs_native_8b": 1.495335006975196,
+      "transfer_split": "ctx",
+      "ttft_advantage_pct": 33.12535349367452
     },
     {
       "benchmark": "quality_d50q10",
@@ -285,13 +289,14 @@
       ],
       "label": "QuALITY",
       "mapped_quality": 0.634,
-      "mapped_ttft_ms": 132.37104549625656,
+      "mapped_ttft_ms": 148.88485400297213,
       "median_tokens": 6972.0,
       "native_8b_quality": 0.768,
       "native_8b_ttft_ms": 256.4573082490824,
       "quality_retention_pct": 82.55208333333334,
-      "speedup_vs_native_8b": 1.9374124249576545,
-      "ttft_advantage_pct": 48.38476376438761
+      "speedup_vs_native_8b": 1.7225211386778325,
+      "transfer_split": "ctx",
+      "ttft_advantage_pct": 41.9455600546315
     },
     {
       "benchmark": "bamboo_paperqa_16k",
@@ -323,13 +328,14 @@
       ],
       "label": "BAMBOO PaperQA",
       "mapped_quality": 0.833,
-      "mapped_ttft_ms": 142.47136400081217,
+      "mapped_ttft_ms": 159.99596999608912,
       "median_tokens": 7508.0,
       "native_8b_quality": 0.869,
       "native_8b_ttft_ms": 279.7872809896944,
       "quality_retention_pct": 95.8573072497123,
-      "speedup_vs_native_8b": 1.9638141527731807,
-      "ttft_advantage_pct": 49.07868452888682
+      "speedup_vs_native_8b": 1.7487145519761118,
+      "transfer_split": "ctx",
+      "ttft_advantage_pct": 42.81513818993711
     },
     {
       "benchmark": "longbench2_28k",
@@ -361,13 +367,14 @@
       ],
       "label": "LongBench v2",
       "mapped_quality": 0.464,
-      "mapped_ttft_ms": 210.00633599760476,
+      "mapped_ttft_ms": 234.31608799728565,
       "median_tokens": 10805.0,
       "native_8b_quality": 0.443,
       "native_8b_ttft_ms": 423.66721750295255,
       "quality_retention_pct": 104.74040632054175,
-      "speedup_vs_native_8b": 2.017402072610727,
-      "ttft_advantage_pct": 50.431299066432665
+      "speedup_vs_native_8b": 1.8081012751794507,
+      "transfer_split": "ctx",
+      "ttft_advantage_pct": 44.693363489788375
     },
     {
       "benchmark": "longhealth_test",
@@ -399,13 +406,14 @@
       ],
       "label": "LongHealth",
       "mapped_quality": 0.675,
-      "mapped_ttft_ms": 241.59760450129397,
+      "mapped_ttft_ms": 271.82988652202766,
       "median_tokens": 12336.0,
       "native_8b_quality": 0.815,
       "native_8b_ttft_ms": 504.4134799973108,
       "quality_retention_pct": 82.82208588957056,
-      "speedup_vs_native_8b": 2.0878248401449246,
-      "ttft_advantage_pct": 52.103261692653014
+      "speedup_vs_native_8b": 1.8556218613453888,
+      "transfer_split": "ctx",
+      "ttft_advantage_pct": 46.10971012838973
     }
   ],
   "schema_version": 1

@@ -80,8 +80,9 @@ def timing_points() -> tuple[list[dict], dict]:
         for benchmark, suite in report["suites"].items():
             summary = suite["summary"]
             native = float(summary["native_B"])
-            mapped = float(summary["A->B(full)"])
             qrow = quality_by_name[benchmark]
+            transfer_split = "ctx" if qrow["context"] == "long" else "full"
+            mapped = float(summary[f"A->B({transfer_split})"])
             mapped_quality = float(qrow["arms"]["mapped"]["lily"])
             target_quality = float(qrow["arms"]["target"]["lily"])
             points.append(
@@ -89,6 +90,7 @@ def timing_points() -> tuple[list[dict], dict]:
                     "benchmark": benchmark,
                     "label": qrow["label"],
                     "context": qrow["context"],
+                    "transfer_split": transfer_split,
                     "median_tokens": float(summary["median_tokens"]),
                     "native_8b_ttft_ms": native,
                     "mapped_ttft_ms": mapped,
@@ -134,7 +136,7 @@ def make_svg(points: list[dict], path: Path) -> None:
         '<rect width="100%" height="100%" fill="#0f1117"/>',
         '<style>text{font-family:Inter,ui-sans-serif,system-ui,sans-serif;fill:#e8eaf0}.axis{stroke:#89909f;stroke-width:1}.grid{stroke:#2b303b;stroke-width:1}.label{font-size:14px}.small{font-size:12px;fill:#aab0bd}.title{font-size:24px;font-weight:700}.subtitle{font-size:14px;fill:#aab0bd}</style>',
         '<text x="110" y="34" class="title">Lily 1.7B→8B quality retention vs TTFT advantage</text>',
-        '<text x="110" y="57" class="subtitle">One H200, BF16, exact downloaded mapper, same-process identical prompts, 5 warmups + 30 repetitions</text>',
+        '<text x="110" y="57" class="subtitle">One H200, BF16, exact mapper, same-process prompts; short uses full transfer and long uses Lily context-only transfer</text>',
     ]
     for tick in range(-100, 61, 20):
         px = x(float(tick))
@@ -258,8 +260,8 @@ def main() -> None:
         "quality_ttft_points": points,
         "conclusions": [
             "The mapped path is slower than native 8B on very short prompts because fixed mapper and boundary overhead dominates.",
-            "The crossover occurs before the 3,114-token ContractNLI point, where mapped TTFT is already 38.8% lower than native 8B.",
-            "At 6.8k to 12.3k tokens, mapped TTFT is 48.4% to 52.1% lower, or 1.94x to 2.09x faster than native 8B prefill.",
+            "The crossover occurs before the 3,114-token ContractNLI point, where the protocol-aligned mapped TTFT is already lower than native 8B.",
+            "At the measured long-context points, protocol-aligned mapped TTFT remains materially lower than native 8B prefill.",
             "Short TTFT is dominated by target boundary and source prefill, long TTFT by source prefill then mapping, and 128-token generation by target decode forward.",
         ],
         "limitations": [
