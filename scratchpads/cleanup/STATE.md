@@ -60,6 +60,11 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   Workflows run 2 agents at a time; a round takes ~3-4 h, so round 3 ends after 14:00 UTC. Plan: ~13:30 UTC push the last
   GREEN commit (8fe45f21 = round 2 + round-3 pre-fixes) to lily [DONE 13:18 UTC: pushed d941ac93..5666c13b]; when round 3 finishes green, commit + push it; the final
   clean/unify round runs after that (morning report says what is done and what is still running).
+- 15:40 UTC: user is up ('continue working, work a bit faster'). The workflow cap is min(16, CPUs-2) = 2 agents on this
+  4-vCPU VM, so run TWO workflows at once: round 4 scouts+audit started read-only (script speedup_round_adv2.js, run
+  wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
+  4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
+  Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
 - 14:00 UTC (07:00 PT) = the user's stop time: let round 3 finish (attack + measure), commit + push it when green, then
   HOLD: do not start round 4 / the final clean round without the user's go (the user is launching pipelines today).
 - Round-3 auditor (11:15 UTC): REMAINING_WINS: yes -> ROUND 4 after round 3 (adversarial script), seeded with: cascade

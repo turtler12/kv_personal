@@ -6,9 +6,9 @@
 STALE_MIN=${STALE_MIN:-30}
 PROJ=/home/xiaoqingsun004/.claude/projects/-home-xiaoqingsun004
 now=$(date +%s)
-WF=$(ls -td "$PROJ"/*/subagents/workflows/wf_* 2> /dev/null | head -n 1)
-echo "== $(date -u +%H:%MZ) / $(TZ=America/Los_Angeles date +%H:%M) PT   run $(basename "$WF")"
-if [ -n "$WF" ]; then
+echo "== $(date -u +%H:%MZ) / $(TZ=America/Los_Angeles date +%H:%M) PT"
+for WF in $(ls -td "$PROJ"/*/subagents/workflows/wf_* 2> /dev/null | head -n "${RUNS:-2}"); do
+  echo " run $(basename "$WF")"
   done_ids=$(grep -o '"type":"\(completed\|result\|finished\)"[^}]*"agentId":"[^"]*"' "$WF/journal.jsonl" 2> /dev/null | grep -o 'agentId":"[^"]*' | cut -d'"' -f3)
   for m in "$WF"/agent-*.meta.json; do
     [ -e "$m" ] || continue
@@ -20,8 +20,8 @@ if [ -n "$WF" ]; then
     [ -z "$st" ] && [ $age -gt $STALE_MIN ] && st=" STALE"
     printf '  %-22s %4d min since write%s\n' "$label" "$age" "$st"
   done
-  echo "  journal: $(tail -n 2 "$WF/journal.jsonl" | cut -c1-160 | tr '\n' ' ')"
-fi
+  echo "  journal: $(tail -n 1 "$WF/journal.jsonl" | cut -c1-140)"
+done
 timeout 40 ssh -o BatchMode=yes -o ConnectTimeout=15 -p 13947 -i ~/.ssh/id_ed25519 root@213.181.111.152 \
   'nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; ps -eo etimes,args | awk "/kvc-test|kvt perf|pytest/ && !/awk/ && !/_inductor|compile_worker/ {printf \"  %5d min  %s\n\", \$1/60, substr(\$0, index(\$0,\$2), 110)}" | head -n 8' \
   2> /dev/null | sed 's/^/  pod: /' || echo "  pod: UNREACHABLE"
