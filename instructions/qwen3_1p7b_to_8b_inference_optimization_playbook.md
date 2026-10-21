@@ -464,6 +464,8 @@ The current loop constructs new `torch.tensor` objects for the token and positio
 
 ## OPT-04: FlashInfer or XQA decode backend
 
+**Final status:** `REJECTED_BY_PROFILE`. See `results/serving-qwen3-1p7b-to-8b-h200-20261019/optimizations/OPT-04/RESULT.md`. The production path already uses PyTorch FlashAttention through SDPA. An isolated FlashInfer 0.3.1 HND probe passed the numerical gate and accelerated the attention microkernel at medium and long cache lengths, but attention was only 2.49% of short-context target kernel time and FlashInfer was slower at 32 cached tokens. Even eliminating short-context attention entirely cannot meet the required 5% 128-token service-wall improvement, so no serving integration was attempted and production remains on OPT-00.
+
 **Hypothesis:** a decode-specialized paged attention kernel outperforms the generic Transformers attention path for one-token Qwen3 decoding.
 
 ### Decision work before implementation

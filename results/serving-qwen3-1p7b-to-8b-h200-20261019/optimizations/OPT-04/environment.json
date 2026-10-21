@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "hardware": {
+    "gpu": "NVIDIA H200",
+    "vram_gib": 141,
+    "compute_capability": [9, 0]
+  },
+  "runtime": {
+    "python": "3.12.3",
+    "torch": "2.8.0+cu128",
+    "cuda_runtime": "12.8",
+    "transformers": "4.57.3",
+    "triton": "3.4.0"
+  },
+  "baseline_attention": {
+    "transformers_backend": "sdpa",
+    "observed_cuda_kernel_family": "pytorch_flash::flash_fwd",
+    "native_gqa": true
+  },
+  "isolated_candidate": {
+    "flashinfer_python": "0.3.1",
+    "ninja": "1.13.2",
+    "install_root": "/opt/opt04-flashinfer",
+    "production_environment_modified": false,
+    "import_seconds": 3.161813743005041
+  },
+  "target_geometry": {
+    "layers": 36,
+    "hidden_size": 4096,
+    "query_heads": 32,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "rope_theta": 1000000.0,
+    "sliding_window": false
+  }
+}

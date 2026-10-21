@@ -1,0 +1,255 @@
+{
+  "environment": {
+    "capability": [
+      9,
+      0
+    ],
+    "cuda": "12.8",
+    "dtype": "torch.bfloat16",
+    "flashinfer": "0.3.1",
+    "gpu": "NVIDIA H200",
+    "head_dim": 128,
+    "num_kv_heads": 8,
+    "num_q_heads": 32,
+    "repetitions": 100,
+    "torch": "2.8.0+cu128",
+    "warmups": 20
+  },
+  "lengths": {
+    "1024": {
+      "flashinfer": {
+        "cuda_cores": {
+          "cosine_similarity": 0.9999953508377075,
+          "finite": true,
+          "first_call_seconds": 0.00021562600159086287,
+          "max_abs_error": 0.0009765625,
+          "max_ms": 0.07952000200748444,
+          "mean_abs_error": 8.933321805670857e-05,
+          "mean_ms": 0.059541760124266145,
+          "min_ms": 0.05241600051522255,
+          "p50_ms": 0.05886400118470192,
+          "p95_ms": 0.07188320308923722,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 2.061701511627134
+        },
+        "tensor_cores": {
+          "cosine_similarity": 0.9999948740005493,
+          "finite": true,
+          "first_call_seconds": 0.0002391620073467493,
+          "max_abs_error": 0.0009765625,
+          "max_ms": 0.08553600311279297,
+          "mean_abs_error": 9.568259702064097e-05,
+          "mean_ms": 0.06847008004784584,
+          "min_ms": 0.06611199676990509,
+          "p50_ms": 0.06776000186800957,
+          "p95_ms": 0.07247200012207031,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 1.7910271085782998
+        }
+      },
+      "sdpa": {
+        "max_ms": 0.15398399531841278,
+        "mean_ms": 0.12358687989413739,
+        "min_ms": 0.11817599833011627,
+        "p50_ms": 0.12136000022292137,
+        "p95_ms": 0.13788640648126602
+      }
+    },
+    "13350": {
+      "flashinfer": {
+        "cuda_cores": {
+          "cosine_similarity": 0.9999938607215881,
+          "finite": true,
+          "first_call_seconds": 0.00011217800783924758,
+          "max_abs_error": 0.000244140625,
+          "max_ms": 0.08912000060081482,
+          "mean_abs_error": 3.057735739275813e-05,
+          "mean_ms": 0.056737919971346855,
+          "min_ms": 0.05478399991989136,
+          "p50_ms": 0.056063998490571976,
+          "p95_ms": 0.05881279930472373,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 1.6815069405660563
+        },
+        "tensor_cores": {
+          "cosine_similarity": 0.9999931454658508,
+          "finite": true,
+          "first_call_seconds": 0.00011664599878713489,
+          "max_abs_error": 0.000244140625,
+          "max_ms": 0.06995200365781784,
+          "mean_abs_error": 3.32327836076729e-05,
+          "mean_ms": 0.056216319985687734,
+          "min_ms": 0.05462399870157242,
+          "p50_ms": 0.055743999779224396,
+          "p95_ms": 0.05971840023994446,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 1.691159639623071
+        }
+      },
+      "sdpa": {
+        "max_ms": 0.12489599734544754,
+        "mean_ms": 0.0966652799397707,
+        "min_ms": 0.091839998960495,
+        "p50_ms": 0.09427200257778168,
+        "p95_ms": 0.10778400115668774
+      }
+    },
+    "256": {
+      "flashinfer": {
+        "cuda_cores": {
+          "cosine_similarity": 0.9999975562095642,
+          "finite": true,
+          "first_call_seconds": 0.0001665379968471825,
+          "max_abs_error": 0.001953125,
+          "max_ms": 0.08508799970149994,
+          "mean_abs_error": 0.00011054452625103295,
+          "mean_ms": 0.060695359967648986,
+          "min_ms": 0.056352000683546066,
+          "p50_ms": 0.05852799862623215,
+          "p95_ms": 0.0727840021252632,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 2.5776380737305544
+        },
+        "tensor_cores": {
+          "cosine_similarity": 0.9999972581863403,
+          "finite": true,
+          "first_call_seconds": 0.00016622000839561224,
+          "max_abs_error": 0.001953125,
+          "max_ms": 0.09923200309276581,
+          "mean_abs_error": 0.0001212052593473345,
+          "mean_ms": 0.0795795200765133,
+          "min_ms": 0.07500799745321274,
+          "p50_ms": 0.07766400277614594,
+          "p95_ms": 0.09301120042800903,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 1.9425215317972586
+        }
+      },
+      "sdpa": {
+        "max_ms": 0.1863040030002594,
+        "mean_ms": 0.15388159930706025,
+        "min_ms": 0.14655999839305878,
+        "p50_ms": 0.15086399763822556,
+        "p95_ms": 0.17120480462908744
+      }
+    },
+    "32": {
+      "flashinfer": {
+        "cuda_cores": {
+          "cosine_similarity": 0.9999977350234985,
+          "finite": true,
+          "first_call_seconds": 18.360008707997622,
+          "max_abs_error": 0.00390625,
+          "max_ms": 0.09839999675750732,
+          "mean_abs_error": 0.0002594662946648896,
+          "mean_ms": 0.06873311966657639,
+          "min_ms": 0.06409599632024765,
+          "p50_ms": 0.06707199662923813,
+          "p95_ms": 0.07786879688501358,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 0.7364027063897686
+        },
+        "tensor_cores": {
+          "cosine_similarity": 0.9999994039535522,
+          "finite": true,
+          "first_call_seconds": 16.384152192011243,
+          "max_abs_error": 0.0078125,
+          "max_ms": 0.12886400520801544,
+          "mean_abs_error": 4.851352423429489e-05,
+          "mean_ms": 0.09123071998357773,
+          "min_ms": 0.08428800106048584,
+          "p50_ms": 0.0878399983048439,
+          "p95_ms": 0.10582560077309608,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 0.5622950910054001
+        }
+      },
+      "sdpa": {
+        "max_ms": 0.07782399654388428,
+        "mean_ms": 0.05063968002796173,
+        "min_ms": 0.047807998955249786,
+        "p50_ms": 0.04939199984073639,
+        "p95_ms": 0.057756799459457386
+      }
+    },
+    "32768": {
+      "flashinfer": {
+        "cuda_cores": {
+          "cosine_similarity": 0.9999940395355225,
+          "finite": true,
+          "first_call_seconds": 0.00012597499880939722,
+          "max_abs_error": 0.0001220703125,
+          "max_ms": 0.08083199709653854,
+          "mean_abs_error": 1.9846524082822725e-05,
+          "mean_ms": 0.05796096004545689,
+          "min_ms": 0.05663999915122986,
+          "p50_ms": 0.057840000838041306,
+          "p95_ms": 0.05870239976793527,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 1.5056707947356702
+        },
+        "tensor_cores": {
+          "cosine_similarity": 0.9999932050704956,
+          "finite": true,
+          "first_call_seconds": 0.0001029639970511198,
+          "max_abs_error": 0.0001220703125,
+          "max_ms": 0.07875200361013412,
+          "mean_abs_error": 2.2536434698849916e-05,
+          "mean_ms": 0.05811487998813391,
+          "min_ms": 0.05289600044488907,
+          "p50_ms": 0.057472001761198044,
+          "p95_ms": 0.06609440296888351,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 1.5153117580832645
+        }
+      },
+      "sdpa": {
+        "max_ms": 0.17449599504470825,
+        "mean_ms": 0.08851680018007756,
+        "min_ms": 0.08582399785518646,
+        "p50_ms": 0.08708800002932549,
+        "p95_ms": 0.0922368012368679
+      }
+    },
+    "4096": {
+      "flashinfer": {
+        "cuda_cores": {
+          "cosine_similarity": 0.9999938011169434,
+          "finite": true,
+          "first_call_seconds": 0.00012391500058583915,
+          "max_abs_error": 0.00048828125,
+          "max_ms": 0.06656000018119812,
+          "mean_abs_error": 5.5586064263479784e-05,
+          "mean_ms": 0.05077727992087602,
+          "min_ms": 0.04854400083422661,
+          "p50_ms": 0.04995200037956238,
+          "p95_ms": 0.05589920077472925,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 2.1925047774282254
+        },
+        "tensor_cores": {
+          "cosine_similarity": 0.9999933838844299,
+          "finite": true,
+          "first_call_seconds": 0.00011578699923120439,
+          "max_abs_error": 0.00048828125,
+          "max_ms": 0.07884799689054489,
+          "mean_abs_error": 5.911526386626065e-05,
+          "mean_ms": 0.05900288015604019,
+          "min_ms": 0.05686400085687637,
+          "p50_ms": 0.0581279993057251,
+          "p95_ms": 0.06251999922096729,
+          "passes_preregistered_numerics": true,
+          "speedup_vs_sdpa": 1.884117822432954
+        }
+      },
+      "sdpa": {
+        "max_ms": 0.13337600231170654,
+        "mean_ms": 0.10982688009738922,
+        "min_ms": 0.09907200187444687,
+        "p50_ms": 0.10951999947428703,
+        "p95_ms": 0.11517279781401157
+      }
+    }
+  },
+  "schema_version": 1
+}

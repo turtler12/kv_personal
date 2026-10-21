@@ -1,7 +1,8 @@
 # OPT-04 plan: decode-specialized attention backend
 
-Status: `PREREGISTERED`
+Status: `REJECTED_BY_PROFILE`
 Date: 2026-10-21
+Final evidence: `RESULT.md`
 Branch: `optimization/qwen3-1p7b-to-8b`
 Production baseline: OPT-00 eager runtime with the exact Lily mapper
 
