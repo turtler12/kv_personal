@@ -2,7 +2,8 @@
 map) through kvt.fit.fit = the `kvt fit` / pipeline fit body. The stage-1 base is restored from the resume unit owned
 by its stage1_key (copied from the S1FIX root). Every log line is prefixed with UTC time and suffixed with the CUDA
 memory (allocated / peak GiB); the gated-delta dispatcher's kernel choice is logged at WARNING (stderr)."""
-import json, logging, time
+import argparse, json, logging, time
+from dataclasses import replace
 
 import torch
 
@@ -11,7 +12,14 @@ from kvt.config.schema import SpeedConfig
 from kvt.fit import config_context, fit, fit_inputs
 
 logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(levelname)s %(message)s")
-PAIR, MAP = "qwen3.5-0.8b__qwen3.5-4b", "sup1k_s2"
+PAIR = "qwen3.5-0.8b__qwen3.5-4b"
+ap = argparse.ArgumentParser()
+ap.add_argument("--map", default="sup1k_s2")
+ap.add_argument("--nu", type=int, default=2, help="expected stage1.nu of the map (checked)")
+ap.add_argument("--recompute", choices=("auto", "on", "off"), default="auto",
+                help="SpeedConfig.recompute (never keyed: exact either way)")
+args = ap.parse_args()
+MAP = args.map
 
 
 class NoStop:
@@ -29,8 +37,12 @@ def log(s: str) -> None:
 
 fi = fit_inputs(config_context((PAIR,)), PAIR, MAP)
 s2 = fi.method.stage2
-assert s2 is not None and fi.method.stage1.nu == 2, fi.method
+assert s2 is not None and fi.method.stage1.nu == args.nu, fi.method
 log("FIT_INPUTS " + json.dumps({"stage1_key": fi.stage1_key, "run_key": fi.run_key,
                                 "answers_key": fi.answers.answers_key, "stage2": str(s2)[:600]}))
-rkey = fit(fi, speed=SpeedConfig().over(fi.pair.speed), stop=NoStop(), log=log)
+speed = SpeedConfig().over(fi.pair.speed)
+if args.recompute != "auto":
+    speed = replace(speed, recompute=args.recompute == "on")
+log(f"speed recompute={speed.recompute}")
+rkey = fit(fi, speed=speed, stop=NoStop(), log=log)
 log(f"RUN_KEY {rkey} MAP_DIR {paths.hot(paths.map_rel(PAIR, rkey))}")

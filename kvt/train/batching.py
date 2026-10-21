@@ -117,7 +117,7 @@ class PairObjective:
         self.src_cache_bytes = 0
         self.head = output_head(tgt)
         self._head_checked = False
-        self._sizes = (src.cache.bytes_per_token(2), tgt.cache.bytes_per_token(2), vocab_size(tgt))
+        self._sizes = stage2_sizes(src, tgt)
         self.packable = speed.pack_bytes > 0 and not speed.recompute and all(
             callable(getattr(a, "pack", None)) for a in (src, tgt))
 
@@ -397,12 +397,27 @@ def available_bytes(device: torch.device | str) -> int:
     return free_bytes(dev) + cached
 
 
-def example_bytes(e: Example, s_tok: int, t_tok: int, vocab: int) -> int:
+def example_bytes(e: Example, s_tok: int, t_tok: int, vocab: int, act_tok: int | None = None) -> int:
     """Estimated bytes of one train example's forward + backward (bf16 caches, fp32 map and logits; per-token slot
     bytes ``s_tok`` / ``t_tok`` of the source / receiver): per prefix token source slots x3 + receiver slots x9 (fp32
     mapped prefix, its grad, the cast cache), per continuation token logits ``vocab * 16`` (student + grad + fp32
-    teacher) + receiver slots x``ACT_SLOTS`` (the activations a frozen layer saves for its input gradient)."""
-    return len(e.prefix) * (3 * s_tok + 9 * t_tok) + len(e.cont) * (16 * vocab + ACT_SLOTS * t_tok)
+    teacher) + receiver slots x``ACT_SLOTS`` (the activations a frozen layer saves for its input gradient; ``act_tok``
+    = the receiver's own estimate of those bytes per token when it has one, :func:`stage2_sizes`)."""
+    act = ACT_SLOTS * t_tok if act_tok is None else act_tok
+    return len(e.prefix) * (3 * s_tok + 9 * t_tok) + len(e.cont) * (16 * vocab + act)
+
+
+def stage2_sizes(src: ModelAdapter, tgt: ModelAdapter) -> tuple[int, int, int, int | None]:
+    """(source bytes / prefix token, receiver bytes / prefix token, vocab, receiver activation bytes / continuation
+    token or None) for :func:`example_bytes`: an adapter's ``stage2_token_bytes(role)`` / ``stage2_act_bytes()`` when
+    it defines them (a hybrid whose capture slots are not what stage 2 holds, ``kvt.models.qwen3_5``), else the cache's
+    ``bytes_per_token`` and the ``ACT_SLOTS`` proxy."""
+    def tok(a: ModelAdapter, role: str) -> int:
+        f = getattr(a, "stage2_token_bytes", None)
+        return int(f(role)) if callable(f) else a.cache.bytes_per_token(2)
+
+    act = getattr(tgt, "stage2_act_bytes", None)
+    return tok(src, "source"), tok(tgt, "receiver"), vocab_size(tgt), int(act()) if callable(act) else None
 
 
 def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, train: Sequence[Example],
@@ -418,13 +433,13 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     dev = torch.device(device)
     free = available_bytes(dev) if free is None else free
     budget = max(1, int((GPU_SHARE if dev.type == "cuda" else HOST_SHARE) * free))
-    sizes = (src.cache.bytes_per_token(2), tgt.cache.bytes_per_token(2), vocab_size(tgt))
+    sizes = stage2_sizes(src, tgt)
     if speed.recompute == "auto":
         recompute = bool(train) and RECOMPUTE_MARGIN * max(example_bytes(e, *sizes) for e in train) > budget
     else:
         recompute = bool(speed.recompute)
     if speed.heldout_src_cache_gb == "auto":
-        src_cache = min(sum(len(e.prefix) for e in heldout) * sizes[0], int(SRC_CACHE_SHARE * free))
+        src_cache = min(sum(len(e.prefix) for e in heldout) * src.cache.bytes_per_token(2), int(SRC_CACHE_SHARE * free))
     else:
         src_cache = int(float(speed.heldout_src_cache_gb) * 2 ** 30)
     return Stage2Speed(recompute=recompute, src_cache_bytes=src_cache,

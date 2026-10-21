@@ -497,6 +497,27 @@ class Qwen35Adapter(ModelAdapter):
         return x.to(dtype).reshape(b, t, self.n_kv, self.head_dim).transpose(1, 2)
 
     # ---------------------------------------------------------------------------------------------- decode / misc
+    def stage2_token_bytes(self, role: str) -> int:
+        """bf16 bytes stage 2 holds per PREFIX token in this model's slots (``kvt.train.batching.resolve_speed``):
+        ``"source"`` = the feature slots the routes read (``h`` on DeltaNet layers, ``k`` / ``v`` on attention layers),
+        ``"receiver"`` = the mapped slots (the per-token pre-projections, ``a`` / ``b`` and ``k`` / ``v``; ``h`` is never
+        mapped). ``cache.bytes_per_token`` counts every capture slot (552 KB/token on the 4B vs 429 KB mapped)."""
+        if role not in ("source", "receiver"):
+            raise ValueError(f"role {role!r}")
+        keep = (lambda s: not s.mapped or s.name in ("k", "v")) if role == "source" else (lambda s: s.mapped)
+        return sum(s.width * len(s.layers) for s in self.cache.slots if keep(s)) * 2
+
+    def stage2_act_bytes(self) -> int:
+        """Estimated bytes a frozen receiver forward saves per CONTINUATION token for its input gradient (no
+        recompute): per layer the bf16 inputs of its linears / norms / activation (~8 hidden + 3 intermediate
+        widths), plus the chunked delta rule's fp32 per-chunk states (64-token chunks) on the DeltaNet layers. The
+        generic proxy ``ACT_SLOTS * bytes_per_token`` (32 x 552 KB = 17.7 MB/token here) assumes a KV-only cache."""
+        text = self.model.config
+        text = getattr(text, "text_config", None) or text
+        per_layer = (8 * int(text.hidden_size) + 3 * int(text.intermediate_size)) * 2
+        state = int(text.linear_num_value_heads) * int(text.linear_key_head_dim) * int(text.linear_value_head_dim) * 4
+        return int(text.num_hidden_layers) * per_layer + len(self.delta_layers) * state // 64
+
     def new_decode_state(self, n_slots: int, capacity: int) -> DecodeState:
         """Fixed per-slot attention KV + DeltaNet conv / S storage (:mod:`kvt.models.qwen3_5_decode`)."""
         from kvt.models.qwen3_5_decode import Qwen35DecodeState
