@@ -1,4 +1,4 @@
-"""Stage-2 training types: student / teacher outputs, the teacher-logit memo, stage-2 data and the
+"""Stage-2 training types: student / teacher outputs, the teacher memo, stage-2 data and the
 stop signal. Owner: phase 1 (types); ``kvt/train/*`` (agent D) implements the loop, batching, memo and losses;
 ``kvt/methods/attn_calib.py`` (agent E) shares PatienceTracker, the held-out KL evaluator and Checkpoint only.
 """
@@ -42,15 +42,16 @@ class TeacherOut:
 
 
 class TeacherMemo(Protocol):
-    """Teacher outputs keyed by ``teacher_key`` (receiver identity + example id + token sha + teacher_topk). An entry
-    holds the teacher at EVERY continuation row and losses select by ``Example.mask``, so runs that supervise
-    different rows of the same tokens share entries safely. GPU tier
-    (``SpeedConfig.teacher_memo_gpu_gb``) -> host tier (``teacher_memo_gb``) -> hot disk for held-out examples
-    (``heldout_teacher_disk``; ``_hot/teacher/<receiver>/<key>``). Exact: the inference forward is deterministic."""
+    """Teacher FINAL HIDDEN STATES [c, d] (the output-embedding input at every continuation row) keyed by
+    ``teacher_key`` (receiver identity + example id + its prefix / continuation tokens). One entry serves every loss
+    over those tokens: exact or top-K, any supervised rows (``PairObjective`` applies the output embedding at the rows
+    it needs). Memory tier on the training device (``SpeedConfig.teacher_memo_gpu_gb``; ``teacher_memo_gb`` on CPU)
+    -> hot disk (``heldout_teacher_disk``; ``_hot/teacher/<receiver>/<key>``) for train and held-out examples. Exact:
+    the inference forward is deterministic."""
 
-    def get(self, key: str) -> TeacherOut | None: ...
+    def get(self, key: str) -> Tensor | None: ...
 
-    def put(self, key: str, out: TeacherOut, *, heldout: bool) -> None: ...
+    def put(self, key: str, hidden: Tensor) -> None: ...
 
     def nbytes(self) -> int: ...
 

@@ -124,7 +124,7 @@ head_model = "qwen3-8b"
 [[stats]]
 # nu-free GLM moments, kept in the resume dir after the 1018 fit (glm5_map.stage1_states)
 pair = "glm4.7-flash__glm5.3"
-map = "sup1k"
+map = "legacy_sup1k"         # the 31488-token docs of the legacy fit
 state_dir = "glm1018/resume/glm4.7-flash-to-glm5.3/glm5_moments-*"
 
 # ------------------------------------------------------------------------------------------------- studies
@@ -274,7 +274,7 @@ pair = "ministral-3b__mistral-128b"
 reason = ["mistral1018/reason", "nonqwen1018/reason"]
 cache = ["mistral1018/cache", "nonqwen1018/cache"]
 choice_suffix = "_bos"
-[studies.maps.sup1k_nu16]
+[studies.maps.legacy_sup1k_nu16_bos]   # 31500 tokens on the Qwen-cut pool: a legacy entry since 10-21
 store = ["mistral1018/mappers", "nonqwen1018/mappers"]
 cfg_on = "rc-fdbb2bdf6ef3"
 cfg_off = "rc-fdbb2bdf6ef3"
@@ -308,11 +308,11 @@ answers = "ernie-21b-sup1k"
 pair = "glm4.7-flash__glm5.3"
 reason = ["glm1018/reason"]
 cache = []
-[studies.maps.sup1k]
+[studies.maps.legacy_sup1k]   # 31488 tokens on the Qwen-cut pool: a legacy entry since 10-21
 store = ["glm1018/mappers"]
 cfg_on = "rc-0d2800dd76de"
 answers = "glm5.3-sup1k"
-[studies.maps.sup1k_nu16]
+[studies.maps.legacy_sup1k_nu16]
 store = ["glm1018/mappers"]
 cfg_on = "rc-76cf888b3325"
 answers = "glm5.3-sup1k"

@@ -1,5 +1,5 @@
 """Stage-2 round 2: one unpadded example per forward (lower-right causal attention, no mask) == the round-1 padded
-batch, and the CUDA teacher memo (pinned arena, async copies, writer thread) round-trips bitwise.
+batch.
 
 ``tests/golden/stage2_r2/padded.pt`` holds the round-1 PADDED path on these cases: every example in one left/right
 padded forward with HF sdpa and its boolean mask (the tiny Qwen3 forced to the plain ``sdpa`` impl), written by the
@@ -14,7 +14,6 @@ import pytest
 import torch
 
 from kvt.maps.trainable import TrainableMap
-from kvt.train.base import TeacherOut
 from kvt.train.batching import PairObjective, Stage2Speed
 from kvt.train.loss_terms import teacher_topk
 from kvt.train.teacher import TeacherCache
@@ -98,35 +97,3 @@ def test_causal_impl_keeps_masks_where_needed(tmp_path: Path) -> None:
     cfg._attn_implementation = CAUSAL_IMPL
     for a, b in zip(outs[CAUSAL_IMPL], outs["sdpa"], strict=True):
         assert torch.allclose(a, b, atol=1e-5, rtol=1e-5)
-
-
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="the pinned arena and async copies need CUDA")
-def test_cuda_memo_round_trips(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from kvt.train import teacher as tmod
-
-    monkeypatch.setattr(tmod, "SLAB_BYTES", 2 ** 16)
-    arena = tmod.PinnedArena(3 * 2 ** 16)                       # three slabs, each allocated ahead of its use
-    assert not arena._slabs                                     # nothing pinned before the first take
-    views = [arena.take(40_000) for _ in range(4)]
-    assert all(v.is_pinned() and v.numel() == 40_000 for v in views[:3]) and views[3] is None
-    assert len({v.untyped_storage().data_ptr() for v in views[:3]}) == 3       # one entry per 64 KiB slab
-    monkeypatch.setattr(tmod, "SLAB_BYTES", 2 ** 20)
-    dev = torch.device("cuda")
-    outs = [TeacherOut(logits=torch.randn(37 + i, 1000, device=dev).to(torch.bfloat16), topk_values=None,
-                       topk_indices=None, trace=None) for i in range(6)]
-    one = outs[0].logits.numel() * 2
-    host = sum(o.logits.numel() * 2 for o in outs[1:5])
-    memo = TeacherCache(gpu_gb=(one + 16) / tmod.GiB, host_gb=(host + 4 * tmod.ALIGN) / tmod.GiB,
-                        disk_dir=tmp_path / "t", device=dev)
-    for i, o in enumerate(outs):
-        memo.put(f"k{i}", o, heldout=i % 2 == 0)
-    memo.flush()
-    assert set(memo._gpu) == {"k0"} and set(memo._host) == {"k1", "k2", "k3", "k4"}     # k5: no tier left
-    for i, o in enumerate(outs[:5]):
-        got = memo.get(f"k{i}")
-        assert got is not None and torch.equal(got.logits.to(dev), o.logits)
-        assert got.logits.is_cuda == (i == 0) and (i == 0 or got.logits.is_pinned())
-    assert memo.get("k5") is None
-    fresh = TeacherCache(gpu_gb=0, host_gb=0, disk_dir=tmp_path / "t", device=dev)
-    for i in (0, 2, 4):
-        assert torch.equal(fresh.get(f"k{i}").logits.to(dev), outs[i].logits)

@@ -70,19 +70,28 @@ def option_scores(decoder: ModelAdapter, cache: NativeCache, prompt: Prompt, *,
 
 def run_choice(spec: EvalSpec, arm: ArmId, jobs: Sequence[ChoiceJob], decoder: ModelAdapter, *, speed: SpeedConfig,
                served: dict[str, str], sink: Callable[[ResultRow], None]) -> None:
-    """Score every job on ``decoder`` (the arm's decoding model; module doc) and hand each row to ``sink``."""
+    """Score every job on ``decoder`` (the arm's decoding model; module doc) and hand each row to ``sink``. Items
+    whose options are single tokens (letters) are scored together through the decode engine
+    (``PaddedEngine.next_logprobs``: many questions per forward, a document's prefix built once and shared); the
+    others one item at a time (:func:`option_scores`)."""
+    from kvt.engine.padded import PaddedEngine
+    from kvt.gen.base import GenRequest
+
     if spec.mode != "choice":
         raise ValueError(f"{spec.id} is not a choice eval")
     option_batch = None if speed.option_batch == "auto" else int(speed.option_batch)
-    key, cache = None, None
+    by_id: dict[str, ChoiceJob] = {}
     for job in jobs:
         if job.prefix.length != job.prompt.context_len:
             raise ValueError(f"{job.item.id}: prefix covers {job.prefix.length} tokens, prompt says "
                              f"{job.prompt.context_len}")
-        if job.prefix.key != key:
-            cache = None
-            cache, key = job.prefix.build(decoder), job.prefix.key
-        nll, mass = option_scores(decoder, cache, job.prompt, option_batch=option_batch)
+        if not job.prompt.options or any(not o for o in job.prompt.options):
+            raise ValueError("choice scoring needs non-empty option continuations")
+        if len(job.prompt.ids) <= job.prompt.context_len:
+            raise ValueError("choice scoring needs at least one prompt token after the prefix")
+        by_id[job.item.id] = job
+
+    def row(job: ChoiceJob, nll: list[float], mass: float | None) -> None:
         pred = spec.prompt.letters[min(range(len(nll)), key=nll.__getitem__)]
         sink(ResultRow(id=job.item.id, doc=job.item.doc, arm=arm.label, pass_="first", pred=pred, gold=job.item.gold,
                        correct=pred == job.item.gold, score=None, finish=None, looped=False, think_closed=False,
@@ -90,3 +99,22 @@ def run_choice(spec: EvalSpec, arm: ArmId, jobs: Sequence[ChoiceJob], decoder: M
                        context_tokens=job.prompt.context_len, max_new=None, text=None, gen_ids=None,
                        option_nll=tuple(nll) if spec.format == "option_nll" else None,
                        option_mass=mass if spec.format == "letters" else None, sampler=None, served=dict(served)))
+
+    single = [j for j in jobs if all(len(o) == 1 for o in j.prompt.options)]
+    if single:
+        reqs = [GenRequest(row_id=j.item.id, prompt_ids=j.prompt.ids, messages=None, thinking=False, max_new=1,
+                           sampling=None, seed=0, stop_ids=frozenset(), prefix=j.prefix) for j in single]
+        firsts = {j.item.id: [o[0] for o in j.prompt.options] for j in single}
+        engine = PaddedEngine(decoder, loop=None, slots=speed.ring_slots, cuda_graphs=False)
+        with torch.inference_mode():
+            engine.next_logprobs(reqs, lambda r: firsts[r.row_id],
+                                 lambda r, lp: row(by_id[r.row_id], (-lp).tolist(), float(lp.exp().sum())))
+    key, cache = None, None
+    for job in jobs:
+        if all(len(o) == 1 for o in job.prompt.options):
+            continue
+        if job.prefix.key != key:
+            cache = None
+            cache, key = job.prefix.build(decoder), job.prefix.key
+        nll, mass = option_scores(decoder, cache, job.prompt, option_batch=option_batch)
+        row(job, nll, mass)

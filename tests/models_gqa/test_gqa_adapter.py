@@ -118,6 +118,13 @@ def test_fp32_paths_are_exact(fp32_case) -> None:  # noqa: ANN001
     assert rel(out.logits[0, -1], alone[0]) <= FP32 and rel(out.logits[1, -1], want[0, -1]) <= FP32
 
 
+def _slot_keys(ds, s: int) -> torch.Tensor:  # noqa: ANN001
+    """Layer 0 keys of the tokens slot s holds (gathered from its pages)."""
+    from kvt.models.paged import gather_pages
+
+    return gather_pages(ds._layers[0].keys, ds._meta[s, 2:], int(ds.lengths()[s]))
+
+
 def test_fp32_decode_state_matches_full_forwards(fp32_case) -> None:  # noqa: ANN001
     """Every step's logits of every slot (incl. a refill, an idle slot and a finished slot) equal a full forward of
     that slot's sequence, in fp32."""
@@ -141,13 +148,13 @@ def test_fp32_decode_state_matches_full_forwards(fp32_case) -> None:  # noqa: AN
         if t == 2:
             start(1)
         active = torch.tensor([s in seqs and (s != 2 or t < 4) for s in range(3)])
-        frozen_rows = {s: (ds._layers[0].keys[s].clone(), int(ds.lengths()[s])) for s in range(3) if not active[s]}
+        frozen_rows = {s: (_slot_keys(ds, s), int(ds.lengths()[s])) for s in range(3) if not active[s]}
         ids = torch.tensor([int(seqs[s][-1]) if s in seqs else 0 for s in range(3)])
         logits = ds.step(ids, active)
         for s in range(3):
             if not active[s]:
                 keys, n = frozen_rows[s]
-                assert torch.equal(ds._layers[0].keys[s][:, :n], keys[:, :n]) and int(ds.lengths()[s]) == n
+                assert torch.equal(_slot_keys(ds, s), keys) and int(ds.lengths()[s]) == n
                 continue
             with torch.no_grad():
                 want = ref(input_ids=seqs[s][None]).logits[0, -1]
@@ -175,13 +182,16 @@ def test_fp32_probe_is_the_models_attention(fp32_case) -> None:  # noqa: ANN001
 def test_decode_state_capacity_and_refusals(tiny) -> None:  # noqa: ANN001
     fx = tiny("qwen3")
     a = GqaAdapter.load(fx.spec, CPU)
+    from kvt.models.gqa import FAMILIES
+
+    assert not FAMILIES["ernie4_5_moe"].graphs         # MoE expert loops decode eagerly
     ds = a.new_decode_state(2, 10)
-    assert ds.capacity == 127 and not ds.graphable         # 10 + scratch rounded up to 128 columns (one flex block)
+    assert ds.capacity == 10 and not ds.graphable and ds.pool_pages == 2   # a CPU state: one page per slot
     with pytest.raises(ValueError):
-        ds.insert(0, a.prefill(fx.ids(5, 0)[None]).cache, 128)
-    ds.insert(0, a.prefill(fx.ids(124, 0)[None]).cache, 124)
+        ds.insert(0, a.prefill(fx.ids(12, 0)[None]).cache, 11)
+    ds.insert(0, a.prefill(fx.ids(8, 0)[None]).cache, 8)
     with pytest.raises(ValueError):
-        ds.extend(0, fx.ids(4, 1))
+        ds.extend(0, fx.ids(3, 1))
     with pytest.raises(IndexError):
         ds.evict(2)
     ds.evict(0)
@@ -203,34 +213,6 @@ def test_slots_strip_in_fp32_and_shifted_caches(tiny) -> None:  # noqa: ANN001
         a.to_slots(shifted)
     with pytest.raises(ValueError, match="B2"):
         a.new_decode_state(1, 20).insert(0, shifted, 12)
-
-
-def test_compile_step_routes_step_through_forward(tiny) -> None:  # noqa: ANN001
-    """compile_step: refused on a non-graphable state; otherwise ``step`` (not ``extend``) calls the given forward.
-    MoE families never graph."""
-    from kvt.models.gqa import FAMILIES
-
-    assert not FAMILIES["ernie4_5_moe"].graphs
-    fx = tiny("qwen3")
-    a = GqaAdapter.load(fx.spec, CPU)
-    ds = a.new_decode_state(2, 20)
-    with pytest.raises(NotImplementedError):
-        ds.compile_step(a.model.forward)
-    calls = []
-    ds.graphable = True     # CPU stand-in for a single-GPU dense state
-
-    def forward(**kw):  # noqa: ANN003, ANN202
-        calls.append(1)
-        return a.model.forward(**kw)
-
-    ds.compile_step(forward)
-    ref = a.new_decode_state(2, 20)
-    for state in (ds, ref):
-        state.insert(0, a.prefill(fx.ids(6, 1)[None]).cache, 6)
-        state.extend(0, fx.ids(2, 2))
-    assert not calls
-    ids, active = torch.tensor([5, 0]), torch.tensor([True, False])
-    assert torch.equal(ds.step(ids, active)[0], ref.step(ids, active)[0]) and calls == [1]
 
 
 def test_mistral_tokenizer_prepends_bos_only_on_request() -> None:

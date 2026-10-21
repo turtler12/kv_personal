@@ -2,41 +2,51 @@
 slots, fp32 and differentiable (stage 2). ``fold()`` turns the current parameters back into a SlotMap.
 
 Per (target layer t, trainable slot s) with base ``W0`` [d_in, d_out], ``x_mean`` [G, d_in] (or none) and ``y_mean``
-[d_out] (or none), on concatenated source features ``x`` (the SlotMap input order), ``x_c = x - x_mean`` (per out
-block g when G > 1) and ``x_0 = x - x_mean[0]``::
+[d_out] (or none), on source features ``x`` (the SlotMap input order), ``x_c = x - x_mean`` (per out block g when
+G > 1), ``x_0 = x - x_mean[0]`` and the adapter's trainable projection ``P`` (lowrank ``A``, mlp ``U``, full ``W``)::
 
-    y = x_c @ W + y_mean + residual         (W = W0, or the full adapter's W; residual = the adapter's)
+    y = x_c @ W0 + y_mean + residual(z)     z = x_c @ P (lowrank; per block g when G > 1) or x_0 @ P (mlp)
+    y = x_c @ W + y_mean                    (full: P = W)
 
 The order of operations is the old ``distill.DocObjective.map_layer`` one (base product, + mean, + residual), in fp32.
 ``train_means`` trains ``y_mean`` too (a base without y_mean starts from zeros). Slots that are not trainable (GLM
 ``index``) and layers of slots outside ``slots`` are applied frozen in fp32 (``SlotLayerMap.apply``), without
 parameters.
 
-Speed (exact up to float noise): when the adapter keeps ``W = W0`` (lowrank, mlp) the base product ``x_c @ W0`` is
-frozen, so it runs without autograd as a bf16 tensor-core "split" GEMM with fp32 accumulation: ``x_c`` and ``W0`` are
-each a bf16 hi part plus a bf16 lo part (``x_hi + x_lo``, ``W_hi + W_lo``, about 16 mantissa bits each), and
-``x_c @ W0 ~= x_hi @ W_hi + (x_hi @ W_lo + x_lo @ W_hi)`` (relative error ~1e-5, far below the bf16 rounding of the
-receiver cache that follows; uncentered bf16 sources have ``x_lo = 0``). Only the trainable part (the residual, or the
-full adapter's whole product) carries autograd, and it always runs under ``torch.utils.checkpoint`` so backward saves
-the bf16 source slots instead of their fp32 copies (re-running the small residual is cheap).
+Speed (exact up to float noise):
+
+* every map is ONE product of the bf16 source features with ``[W0 | P]``: ``[W0 | P]`` is split into bf16 ``hi + lo``
+  parts (``kvt.gemm``; the trainable columns are rewritten at every call), so the product is one bf16 tensor-core
+  GEMM with fp32 accumulation, about 1e-5 relative to the fp32 product (a bf16 ``x`` is exact), far below the bf16
+  rounding of the receiver cache that follows;
+* the source features are never copied: ``kvt.maps.bridge.source_slots`` stores each slot's layers as views of one
+  buffer, so a band of consecutive source layers is one strided 2-D view (W0's rows are permuted once into (slot,
+  ascending layer) order, so a band is consecutive whatever its input order);
+* centering is linear: ``x_c @ M = x @ M - x_mean @ M`` (``x_mean @ W0`` is a constant, ``x_mean @ P`` a [G, n]
+  product per call), so no fp32 copy of ``x`` is made;
+* the maps of one slot with the same shapes form a GROUP that runs as one autograd function (:class:`_GroupProduct`):
+  per map only its GEMM (forward) and ``x^T @ dz`` (backward, ``dz`` split into three bf16 parts, about fp32
+  accuracy) are separate kernels; the splits, the centering, the residual (batched GEMMs) and the means run once per
+  group, so a short prefix is not bound by per-map launch and Python overhead. Backward saves only the source views,
+  which live anyway, and computes no gradient for W0.
 
 Init draws run in target-layer order, then ``slots`` order (old order: per layer key then value; GQA ``("k", "v")``,
-MLA ``("rope_k", "latent")``). Frozen tensors are non-persistent buffers: ``state_dict()`` holds exactly the trainable
-parameters (checkpoints, best snapshots).
+MLA ``("rope_k", "latent")``). Parameters stay one per (map, part); frozen tensors are non-persistent buffers, so
+``state_dict()`` holds exactly the trainable parameters (checkpoints, best snapshots).
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable
-from dataclasses import replace
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Any
 
 import torch
 from torch import Tensor, nn
-from torch.utils.checkpoint import checkpoint
 
 from kvt.config.schema import AdapterConfig
 from kvt.gemm import mm32, split_bf16
-from kvt.maps.adapters import ADAPTERS
+from kvt.maps.adapters import ADAPTERS, own_blocks
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.models.base import Slots
 
@@ -47,6 +57,138 @@ def _name(t: int, slot: str, part: str) -> str:
 
 def _cpu(t: Tensor) -> Tensor:
     return t.detach().to("cpu", torch.float32).contiguous().clone()
+
+
+# ------------------------------------------------------------------------------------------------- source runs
+@dataclass(frozen=True)
+class _Plan:
+    """A map's source blocks in GEMM row order: ``order`` = input indices sorted by (slot first appearance, layer),
+    ``rows`` = each sorted block's [a, b) row range, ``perm`` = the row permutation (None: inputs already sorted)."""
+
+    order: tuple[int, ...]
+    rows: tuple[tuple[int, int], ...]
+    perm: Tensor | None
+
+
+def _plan(m: SlotLayerMap, widths: Sequence[int], device: torch.device) -> _Plan:
+    slot_rank = {s: i for i, s in enumerate(dict.fromkeys(s for _, s in m.inputs))}
+    order = tuple(sorted(range(len(m.inputs)), key=lambda i: (slot_rank[m.inputs[i][1]], m.inputs[i][0])))
+    starts = [sum(widths[:i]) for i in range(len(widths))]
+    rows, at = [], 0
+    for i in order:
+        rows.append((at, at + widths[i]))
+        at += widths[i]
+    perm = None
+    if list(order) != sorted(order):
+        perm = torch.cat([torch.arange(starts[i], starts[i] + widths[i]) for i in order]).to(device)
+    return _Plan(order, tuple(rows), perm)
+
+
+def _adjacent(a: Tensor, b: Tensor) -> bool:
+    """``b`` is the view right after ``a`` in the same buffer (same shape / strides, offset by a's width)."""
+    return (a.dtype == b.dtype and a.shape == b.shape and a.stride() == b.stride() and a.stride(-1) == 1
+            and b.storage_offset() == a.storage_offset() + a.shape[-1]
+            and a.untyped_storage().data_ptr() == b.untyped_storage().data_ptr())
+
+
+def _runs(blocks: Sequence[Tensor], rows: Sequence[tuple[int, int]], device: torch.device
+          ) -> list[tuple[Tensor, int, int]]:
+    """The sorted source ``blocks`` [B, T, w] as (2-D [B*T, k*w] view, row a, row b) per maximal run of adjacent
+    blocks (no copy); blocks on another device are concatenated and moved as one run."""
+    if any(t.device != device for t in blocks):
+        x = torch.cat([t.to(device) for t in blocks], dim=-1)
+        return [(x.reshape(-1, x.shape[-1]), rows[0][0], rows[-1][1])]
+    out = []
+    i = 0
+    while i < len(blocks):
+        j = i + 1
+        while j < len(blocks) and _adjacent(blocks[j - 1], blocks[j]):
+            j += 1
+        t, width = blocks[i], rows[j - 1][1] - rows[i][0]
+        if j - i > 1 and not (t.ndim == 3 and t.stride(1) >= width
+                              and (t.shape[0] == 1 or t.stride(0) == t.shape[1] * t.stride(1))):
+            j = i + 1                            # adjacent but not one strided matrix: this block alone
+        v = t if j - i == 1 else t.as_strided((t.shape[0] * t.shape[1], width), (t.stride(1), 1))
+        out.append((v.reshape(-1, v.shape[-1]), rows[i][0], rows[j - 1][1]))
+        i = j
+    return out
+
+
+def _split3(g: Tensor) -> Tensor:
+    """fp32 ``g`` [..., k] as bf16 ``[g1 | g2 | g3]`` [..., 3k] with g1 + g2 + g3 = g to ~2^-24 relative."""
+    g1 = g.to(torch.bfloat16)
+    r = g - g1.float()
+    g2 = r.to(torch.bfloat16)
+    return torch.cat([g1, g2, (r - g2.float()).to(torch.bfloat16)], dim=-1)
+
+
+class _GroupProduct(torch.autograd.Function):
+    """For the n maps of a group: ``x_i @ [W0_i | P_i]`` -> (frozen columns [n, M, nf], trainable columns [n, M, k])
+    in fp32 (module doc). ``hl`` = the [n, d_in, 2N] bf16 buffer ``[hi(W0 | P) | lo(W0 | P)]`` (rows in each map's
+    plan order); its trainable columns are rewritten from ``p`` [n, d_in, k] (fp32, plan row order) at every call.
+    ``runs[i]`` = map i's source runs (view, row a, row b). A bf16 run is exact in bf16; an fp32 run is split too.
+    Gradient only for ``p``: ``dp_i = x_i^T @ dz_i``."""
+
+    @staticmethod
+    def forward(ctx: Any, p: Tensor, hl: Tensor, nf: int,  # type: ignore[override]
+                runs: list[list[tuple[Tensor, int, int]]]) -> tuple[Tensor, Tensor]:
+        n_cols = hl.shape[2] // 2
+        p_hi, p_lo = split_bf16(p)
+        hl[:, :, nf:n_cols].copy_(p_hi)
+        hl[:, :, n_cols + nf:].copy_(p_lo)
+        m = runs[0][0][0].shape[0]
+        z = p.new_empty(len(runs), m, n_cols)
+        for i, per in enumerate(runs):
+            for j, (x, a, b) in enumerate(per):
+                x_hi, x_lo = split_bf16(x)
+                o = mm32(x_hi, hl[i, a:b])
+                if x_lo is not None:
+                    o[:, :n_cols] += mm32(x_lo, hl[i, a:b, :n_cols])
+                if j == 0:
+                    torch.add(o[:, :n_cols], o[:, n_cols:], out=z[i])
+                else:
+                    z[i] += o[:, :n_cols]
+                    z[i] += o[:, n_cols:]
+        ctx.runs, ctx.d_in = runs, p.shape[1]
+        frozen, trained = z[:, :, :nf], z[:, :, nf:]
+        ctx.mark_non_differentiable(frozen)
+        ctx.set_materialize_grads(False)          # no zero gradient for the frozen columns
+        return frozen, trained
+
+    @staticmethod
+    def backward(ctx: Any, _g_frozen: Tensor | None, g: Tensor | None):  # type: ignore[override]  # noqa: ANN205
+        if g is None:
+            return None, None, None, None
+        k = g.shape[2]
+        gg = _split3(g)
+        dp = g.new_zeros(len(ctx.runs), ctx.d_in, k)
+        for i, per in enumerate(ctx.runs):
+            for x, a, b in per:
+                x_hi, x_lo = split_bf16(x)
+                dp[i, a:b] += mm32(x_hi.t(), gg[i]).view(b - a, 3, k).sum(1)
+                if x_lo is not None:
+                    dp[i, a:b] += mm32(x_lo.t(), gg[i, :, :k])
+        return dp, None, None, None
+
+
+# ------------------------------------------------------------------------------------------------- groups
+@dataclass
+class _Group:
+    """Maps of one slot with equal shapes and centering, in target-layer order; ``index`` names its buffers."""
+
+    slot: str
+    maps: list[SlotLayerMap]
+    index: int
+    plans: list[_Plan] = field(default_factory=list)
+
+    @property
+    def layers(self) -> list[int]:
+        return [m.target_layer for m in self.maps]
+
+
+def _group_key(m: SlotLayerMap) -> tuple[object, ...]:
+    return (m.target_slot, m.d_in, m.d_out, m.heads, None if m.x_mean is None else m.x_mean.shape[0],
+            m.y_mean is None)
 
 
 class TrainableMap(nn.Module):
@@ -63,33 +205,54 @@ class TrainableMap(nn.Module):
             raise ValueError(f"trainable slots {missing} are not in the map (have {base.target_slots()})")
         self._layers = {(m.target_layer, m.target_slot): m for m in base.layers}
         self._parts: tuple[str, ...] = ()
+        groups: dict[tuple[object, ...], _Group] = {}
         for t in sorted({m.target_layer for m in base.layers}):
             for s in self.slots:
                 m = self._layers.get((t, s))
                 if m is None:
                     continue
                 w0 = m.W.to(self.device, torch.float32)
-                self.register_buffer(_name(t, s, "W0"), w0, persistent=False)
-                if m.x_mean is not None:
-                    self.register_buffer(_name(t, s, "x_mean"), m.x_mean.to(self.device, torch.float32),
-                                         persistent=False)
-                ym = None if m.y_mean is None else m.y_mean.to(self.device, torch.float32)
                 if cfg.train_means:
-                    init = torch.zeros(m.d_out, device=self.device) if ym is None else ym.clone()
+                    init = torch.zeros(m.d_out, device=self.device) if m.y_mean is None else \
+                        m.y_mean.to(self.device, torch.float32).clone()
                     self.register_parameter(_name(t, s, "y_mean"), nn.Parameter(init))
-                elif ym is not None:
-                    self.register_buffer(_name(t, s, "y_mean"), ym, persistent=False)
                 params = self.adapter.init(cfg, w0)
                 self._parts = tuple(params)
-                if self.adapter.weight(cfg, params, w0) is w0:      # frozen base product: split GEMM operands
-                    for part, v in zip(("W0hi", "W0lo"), split_bf16(w0), strict=True):
-                        self.register_buffer(_name(t, s, part), v, persistent=False)
                 for part, v in params.items():
                     self.register_parameter(_name(t, s, part), nn.Parameter(v))
+                key = _group_key(m)
+                if key not in groups:
+                    groups[key] = _Group(s, [], len(groups))
+                groups[key].maps.append(m)
+        self._groups = list(groups.values())
+        for g in self._groups:
+            self._register_group(g)
+
+    def _register_group(self, g: _Group) -> None:
+        """The group's frozen buffers: ``hl`` [n, d_in, 2N], ``x_mean`` [n, G, d_in], ``cW`` = x_mean @ W0 per out
+        block [n, d_out] (float64 product), ``y_mean`` [n, d_out] (unless trained)."""
+        m0 = g.maps[0]
+        nf = m0.d_out if self.adapter.keeps_base else 0
+        k = self.adapter.proj(self.cfg, self._params(m0.target_layer, g.slot)).shape[1]
+        hl = torch.zeros(len(g.maps), m0.d_in, 2 * (nf + k), dtype=torch.bfloat16, device=self.device)
+        for i, m in enumerate(g.maps):
+            if nf:
+                hl[i, :, :nf], hl[i, :, nf + k:2 * nf + k] = split_bf16(m.W.to(self.device, torch.float32))
+        self.register_buffer(f"G{g.index}__hl", hl, persistent=False)
+        if m0.x_mean is not None:
+            xm = torch.stack([m.x_mean.to(self.device, torch.float32) for m in g.maps])
+            self.register_buffer(f"G{g.index}__x_mean", xm, persistent=False)
+            if nf:
+                cw = torch.stack([own_blocks(m.x_mean.to(self.device).double() @ m.W.to(self.device).double())
+                                  for m in g.maps]).float()
+                self.register_buffer(f"G{g.index}__cW", cw, persistent=False)
+        if m0.y_mean is not None and not self.cfg.train_means:
+            ym = torch.stack([m.y_mean.to(self.device, torch.float32) for m in g.maps])
+            self.register_buffer(f"G{g.index}__y_mean", ym, persistent=False)
 
     # ------------------------------------------------------------------------------------------------ access
-    def _get(self, t: int, s: str, part: str) -> Tensor | None:
-        return getattr(self, _name(t, s, part), None)
+    def _gbuf(self, g: _Group, part: str) -> Tensor | None:
+        return getattr(self, f"G{g.index}__{part}", None)
 
     def _params(self, t: int, s: str) -> dict[str, Tensor]:
         return {part: getattr(self, _name(t, s, part)) for part in self._parts}
@@ -98,65 +261,67 @@ class TrainableMap(nn.Module):
         return (t, s) in self._layers and s in self.slots
 
     # ------------------------------------------------------------------------------------------------ forward
-    def _centered(self, t: int, s: str, x: Tensor) -> tuple[Tensor, Tensor]:
-        """(x_c, x_0) in fp32 (module doc)."""
-        x = x.to(self.device, torch.float32)
-        xm = self._get(t, s, "x_mean")
-        if xm is None:
-            return x, x
-        x0 = x - xm[0]
-        return (x0 if xm.shape[0] == 1 else x.unsqueeze(1) - xm[None, :, None, :]), x0
-
-    def _base(self, t: int, s: str, x: Tensor) -> Tensor:
-        """The frozen ``x_c @ W0`` as the split bf16 GEMM (module doc); no autograd."""
-        if self._get(t, s, "x_mean") is None:
-            x = x.to(self.device)        # a bf16 source splits into (x, None) without an fp32 copy
-        else:
-            x = self._centered(t, s, x)[0]
-        x_hi, x_lo = split_bf16(x)
-        w_hi, w_lo = self._get(t, s, "W0hi"), self._get(t, s, "W0lo")
-        small = _blocked(x_hi, w_lo, mm32)
-        if x_lo is not None:
-            small = small + _blocked(x_lo, w_hi, mm32)
-        return _blocked(x_hi, w_hi, mm32) + small
-
-    def _trained(self, t: int, s: str, x: Tensor, product: bool) -> Tensor:
-        """The differentiable part in fp32: the adapter's residual, plus ``x_c @ W`` when ``product`` (full)."""
-        xc, x0 = self._centered(t, s, x)
-        p = self._params(t, s)
-        r = self.adapter.residual(self.cfg, p, xc, x0, _blocked)
-        if not product:
-            assert r is not None, "an adapter that keeps W0 must have a residual"
-            return r
-        y = _blocked(xc, self.adapter.weight(self.cfg, p, self._get(t, s, "W0")))
-        return y if r is None else y + r
-
-    def _layer(self, t: int, s: str, x: Tensor) -> Tensor:
-        p, w0 = self._params(t, s), self._get(t, s, "W0")
-        product = self.adapter.weight(self.cfg, p, w0) is not w0
-        if torch.is_grad_enabled():
-            r = checkpoint(self._trained, t, s, x, product, use_reentrant=False)
-        else:
-            r = self._trained(t, s, x, product)
-        if product:
-            y, r = r, None
-        else:
+    def _group_runs(self, g: _Group, src: Slots) -> list[list[tuple[Tensor, int, int]]]:
+        """Each map's source runs (plans made, and ``hl`` rows permuted, on the first call)."""
+        blocks = [_blocks(m, src) for m in g.maps]
+        if not g.plans:
+            hl = self._gbuf(g, "hl")
+            assert hl is not None
+            g.plans = [_plan(m, [b.shape[-1] for b in bl], self.device) for m, bl in zip(g.maps, blocks, strict=True)]
             with torch.no_grad():
-                y = self._base(t, s, x)
-        ym = self._get(t, s, "y_mean")
+                for i, plan in enumerate(g.plans):
+                    if plan.perm is not None:
+                        hl[i] = hl[i, plan.perm]
+        return [_runs([bl[i] for i in plan.order], plan.rows, self.device)
+                for bl, plan in zip(blocks, g.plans, strict=True)]
+
+    def _group(self, g: _Group, src: Slots) -> Tensor:
+        """The group's mapped slots [n, M, d_out] fp32 (module doc)."""
+        runs = self._group_runs(g, src)
+        par = [self._params(t, g.slot) for t in g.layers]
+        stacked = {part: torch.stack([p[part] for p in par]) for part in self._parts}
+        proj = self.adapter.proj(self.cfg, stacked)                     # [n, d_in, k], input row order
+        p = proj
+        if any(plan.perm is not None for plan in g.plans):
+            idx = torch.stack([torch.arange(proj.shape[1], device=self.device) if plan.perm is None else plan.perm
+                               for plan in g.plans])
+            p = proj.gather(1, idx[:, :, None].expand(-1, -1, proj.shape[2]))
+        hl = self._gbuf(g, "hl")
+        assert hl is not None
+        zf, zp = _GroupProduct.apply(p, hl, hl.shape[2] // 2 - proj.shape[2], runs)
+        xm = self._gbuf(g, "x_mean")
+        c = None if xm is None else torch.bmm(xm, proj)                  # [n, G, k]: x_mean @ P
+        if self.adapter.keeps_base:
+            cw = self._gbuf(g, "cW")
+            y = zf if cw is None else zf - cw[:, None]
+            if c is None:
+                z = zp
+            elif self.adapter.centre == "first" or c.shape[1] == 1:
+                z = zp - c[:, :1]
+            else:
+                z = zp[:, :, None, :] - c[:, None]                       # [n, M, G, k]: per out block
+            r = self.adapter.residual(self.cfg, stacked, z)
+        else:
+            y, r = (zp if c is None else zp - own_blocks(c)[:, None]), None
+        ym = (torch.stack([getattr(self, _name(t, g.slot, "y_mean")) for t in g.layers]) if self.cfg.train_means
+              else self._gbuf(g, "y_mean"))
         if ym is not None:
-            y = y + ym
+            y = y + ym[:, None]
         return y if r is None else y + r
 
     def forward(self, src: Slots) -> Slots:
         """Source slots (RoPE-free, per source layer [B, T, w]) -> target slots [B, T, d_out] fp32 on ``device``
         (None for layers without a map). Trainable layers are differentiable in the adapter parameters."""
         out: Slots = {s: [None] * self.base.n_target_layers for s in self.base.target_slots()}
+        for g in self._groups:
+            y = self._group(g, src)
+            lead = _blocks(g.maps[0], src)[0].shape[:-1]
+            for t, yi in zip(g.layers, y.unbind(0), strict=True):      # unbind: one stacked gradient in backward
+                out[g.slot][t] = yi.reshape(*lead, -1)
         for m in self.base.layers:
-            x = _inputs(m, src)
-            t, s = m.target_layer, m.target_slot
-            out[s][t] = self._layer(t, s, x) if self.trainable(t, s) else m.apply(x.to(self.device),
-                                                                                 dtype=torch.float32)
+            if not self.trainable(m.target_layer, m.target_slot):
+                x = torch.cat([b.to(self.device) for b in _blocks(m, src)], dim=-1)
+                out[m.target_slot][m.target_layer] = m.apply(x, dtype=torch.float32)
         return out
 
     # ------------------------------------------------------------------------------------------------ fold
@@ -172,31 +337,20 @@ class TrainableMap(nn.Module):
                     layers.append(m)
                     continue
                 p = {k: _cpu(v) for k, v in self._params(t, s).items()}
-                w, mlp = self.adapter.fold(self.cfg, p, _cpu(self._get(t, s, "W0")))
-                ym = self._get(t, s, "y_mean")
+                w, mlp = self.adapter.fold(self.cfg, p, _cpu(m.W))
+                ym = getattr(self, _name(t, s, "y_mean")) if self.cfg.train_means else m.y_mean
                 layers.append(SlotLayerMap(target_layer=t, target_slot=s, inputs=m.inputs, heads=m.heads, W=w,
                                            x_mean=m.x_mean, y_mean=None if ym is None else _cpu(ym), mlp=mlp))
         return replace(cpu_base, layers=tuple(layers))
 
 
-def _blocked(xc: Tensor, w: Tensor, mm=torch.matmul) -> Tensor:  # noqa: ANN001 - mm: (Tensor, Tensor) -> Tensor
-    """``xc @ w`` -> [B, T, d_out] via ``mm``; per out block g with its own centering when ``xc`` is [B, H, T, d_in]
-    (block g = columns [g * d_out / H, (g + 1) * d_out / H))."""
-    if xc.ndim == 3:
-        b, t, f = xc.shape
-        return mm(xc.reshape(b * t, f), w).reshape(b, t, -1)
-    b, h, t, f = xc.shape
-    y = mm(xc.transpose(0, 1).reshape(h, b * t, f), w.reshape(f, h, -1).transpose(0, 1).contiguous())
-    return y.reshape(h, b, t, -1).permute(1, 2, 0, 3).reshape(b, t, -1)
-
-
-def _inputs(m: SlotLayerMap, src: Slots) -> Tensor:
-    pieces = []
+def _blocks(m: SlotLayerMap, src: Slots) -> list[Tensor]:
+    """The source tensors of ``m.inputs`` [B, T, w] in input order."""
+    out = []
     for layer, slot in m.inputs:
         per = src.get(slot)
         t = None if per is None or layer >= len(per) else per[layer]
         if t is None:
             raise KeyError(f"map L{m.target_layer}.{m.target_slot} needs source slot {slot!r} of layer {layer}")
-        pieces.append(t)
-    dev = pieces[0].device
-    return torch.cat([p.to(dev) for p in pieces], dim=-1) if len(pieces) > 1 else pieces[0]
+        out.append(t)
+    return out

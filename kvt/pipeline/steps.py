@@ -15,7 +15,7 @@ import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from kvt.pipeline.base import StepKey
 
@@ -553,14 +553,30 @@ class EvalBody(_Body):
         return all(finished(it) for it in self.wanted())
 
     def run(self, sctx: StepContext) -> None:
-        from kvt.evals.run import run_loaded
+        self.run_group([self], sctx)
 
-        arm = self.arm()
+    @staticmethod
+    def run_group(bodies: list[EvalBody], sctx: StepContext,
+                  on_done: Callable[[EvalBody], None] = lambda b: None) -> None:
+        """Run eval nodes of ONE arm and speed knobs on its loaded models (``kvt.evals.run.run_works``: their
+        generate / traces passes share one decode stream); ``on_done(body)`` runs as each node's last row lands."""
+        from kvt.evals.run import EvalWork, run_works
+
+        first = bodies[0]
+        arm = first.arm()
         if arm is None:
-            raise RuntimeError(f"{self.node.key}: the arm's map / control does not exist yet")
-        run_loaded(self.spec, arm, self.loaded(arm, sctx.speed), models=self.models(), n=self.n, items=self.items,  # type: ignore[arg-type]
-                   shard=self.shard, n_shards=self.n_shards, speed=sctx.speed, rules=self.ctx.rules,
-                   filter_tok=filter_tok(self.ctx, self.spec, self.items))
+            raise RuntimeError(f"{first.node.key}: the arm's map / control does not exist yet")
+        works = [EvalWork(b.spec, b.items, b.n, b.shard, b.n_shards, filter_tok(b.ctx, b.spec, b.items),  # type: ignore[arg-type]
+                          on_done=lambda b=b: on_done(b)) for b in bodies]
+        run_works(works, arm, first.loaded(arm, sctx.speed), models=first.models(), speed=sctx.speed,
+                  rules=first.ctx.rules)
+
+    def streams_with(self, other: object, speed: SpeedConfig, other_speed: SpeedConfig) -> bool:
+        """``other`` (a body this process also runs) can share this node's decode stream: a generate / traces eval
+        of the same arm with the same speed knobs, writing another result file."""
+        return (type(other) is type(self) and isinstance(other, EvalBody) and speed == other_speed
+                and "choice" not in (self.spec.mode, other.spec.mode) and other.arm() == self.arm()
+                and other.outputs() != self.outputs())
 
     def loaded(self, arm, speed: SpeedConfig) -> Loaded:  # noqa: ANN001 - an ArmId
         """The arm's models (``kvt.evals.run.load_arm``): the ones this process holds for the same arm and speed
@@ -742,13 +758,33 @@ register_body("scorer_env")(ScorerEnvBody)
 
 
 # ------------------------------------------------------------------------------------------------- kvt step
+def _stream_mates(p: Any, node: Node, led: Any, ran: set[str]) -> list[Node]:
+    """The further nodes the runner gave this process that share ``node``'s decode stream (``EvalBody.streams_with``:
+    generate / traces evals of the same arm and speed knobs), in DAG order."""
+    import os
+
+    from kvt.pipeline.runner import step_context
+
+    body = node.body()
+    if not isinstance(body, EvalBody):
+        return []
+    speed = step_context(node, p.ctx, led).speed
+    keys = [StepKey.parse(r["step_key"]) for r in led.rows() if r["pid"] == os.getpid()
+            and r["status"] == "running" and r["step_key"] not in ran and r["step_key"] != str(node.key)]
+    mates = [p.node(str(k)) for k in p.dag.order(keys)]
+    return [m for m in mates if body.streams_with(m.body(), speed, step_context(m, p.ctx, led).speed)]
+
+
 def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
     """``kvt step <key> --pipeline P``: rebuild the DAG, find the node (refused when the frozen plan disagrees) and
     run its body with a ledger heartbeat. From the runner the process then runs every further node the runner gave
     it (its ledger rows are ``running`` with this pid: eval nodes of the same arm, ``kvt.pipeline.runner`` Batches) on
     the models it already loaded, marking each done as it finishes; a failed node is reported and the next one runs.
+    Its generate / traces eval nodes of one arm (:func:`_stream_mates`) run together, in ONE decode stream, each
+    marked done as its last row lands (so its score starts while the others decode).
     By hand the step also claims the pipeline first, raises on a failure and pushes what it wrote after. Returns 0,
     ``kvt.pipeline.runner.OOM_EXIT`` when a node ran out of CUDA memory, else 1 when a node failed."""
+    import contextlib
     import os
     import time
     import traceback
@@ -766,28 +802,44 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
 
         prev = writer.claim(p.ctx.pipeline.name, paths.pod_id(), takeover=False, outputs=p.dag.output_keys())
     rc, ran = 0, {key}
+
+    def mark_done(n: Node) -> None:
+        if from_runner and str(n.key) not in marked and n.done():
+            led.mark(n.key, "done", finished=time.time(), rc=0, error=None, pid=None)
+            marked.add(str(n.key))
+
+    marked: set[str] = set()
     try:
         while node is not None:
-            with StepHeartbeat(node.key, led, every_s=p.ctx.rules.runner.heartbeat_s):
+            group = [node, *_stream_mates(p, node, led, ran)] if from_runner else [node]
+            ran.update(str(n.key) for n in group)
+            with contextlib.ExitStack() as beats:
+                for n in group:
+                    beats.enter_context(StepHeartbeat(n.key, led, every_s=p.ctx.rules.runner.heartbeat_s))
                 try:
-                    node.run(step_context(node, p.ctx, led))
+                    if len(group) == 1:
+                        node.run(step_context(node, p.ctx, led))
+                    else:   # generate evals of one arm: one decode stream, each node done as its last row lands
+                        by_body = {id(n.body()): n for n in group}
+                        EvalBody.run_group([n.body() for n in group], step_context(node, p.ctx, led),  # type: ignore[misc]
+                                           on_done=lambda b, by=by_body: mark_done(by[id(b)]))
                 except Exception as e:
                     oom = type(e).__name__ == "OutOfMemoryError" or "CUDA out of memory" in str(e)
                     if not (oom or from_runner):
                         raise
                     print(f"{node.key}: {'out of memory' if oom else 'failed'}:\n{traceback.format_exc()}", flush=True)
                     rc = OOM_EXIT if oom else rc or 1
-                    if oom and from_runner:   # only this node's auto knobs are halved (runner: Exit handling)
-                        led.mark(node.key, "running", error=OOM_ERROR)
+                    if oom and from_runner:   # only these nodes' auto knobs are halved (runner: Exit handling)
+                        for n in group:
+                            if str(n.key) not in marked:
+                                led.mark(n.key, "running", error=OOM_ERROR)
                     release_arm()             # the next node starts from a clean device
                 else:
-                    if from_runner and node.done():
-                        led.mark(node.key, "done", finished=time.time(), rc=0, error=None, pid=None)
+                    for n in group:
+                        mark_done(n)
             mine = [StepKey.parse(r["step_key"]) for r in led.rows() if from_runner and r["pid"] == os.getpid()
                     and r["status"] == "running" and r["step_key"] not in ran]
             node = p.node(str(p.dag.order(mine)[0])) if mine else None
-            if node is not None:
-                ran.add(str(node.key))
     finally:
         release_arm()
     if not from_runner:

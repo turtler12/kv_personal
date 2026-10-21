@@ -50,6 +50,7 @@ def test_teacher_memo_and_source_cache_exact(tmp_path: Path) -> None:
                         memo_train=True)
     ex = list(toy_examples(4, seed=5))
     first = obj.heldout_kls(ex, tm)
+    memo.flush()                                                          # disk writes run on the writer thread
     assert memo.misses == 4 and len(list((tmp_path / "t").iterdir())) == 4 and obj.src_cache_bytes > 0
     again = obj.heldout_kls(ex, tm)
     assert again == first and memo.hits >= 4
@@ -57,20 +58,20 @@ def test_teacher_memo_and_source_cache_exact(tmp_path: Path) -> None:
                           speed=SPEED, device="cpu", memo_train=True)
     assert fresh.heldout_kls(ex, tm) == pytest.approx(first, abs=1e-7)   # held-out teachers read back from disk
     assert fresh.teacher.disk_hits == 4
-    narrow = [with_rows(e, 1) for e in ex]                                # other supervised rows: other entries
-    assert len({fresh.teacher_key(e) for e in (*ex, *narrow)}) == 8
+    narrow = [with_rows(e, 1) for e in ex]                                # other supervised rows: the same entries
+    assert {fresh.teacher_key(e) for e in narrow} == {fresh.teacher_key(e) for e in ex}
     fresh.heldout_kls(narrow, tm)
-    assert fresh.teacher.misses == 4
+    assert fresh.teacher.misses == 0
 
 
 def test_memo_pack_equals_row_gather() -> None:
     _src, _tgt, _cfg, _tm, obj = _setup("gqa")
     ex = [with_rows(e, 1, 4) if i % 2 else e for i, e in enumerate(toy_examples(4, seed=5))]
     outs = [obj.teacher_out(e, heldout=True) for e in ex]                    # fresh forwards (and memo puts)
-    hits = [obj.teacher_out(e, heldout=True) for e in ex]                    # host-tier memo hits
+    hits = [obj.teacher_hidden(e, heldout=True) for e in ex]                 # memo hits
     assert obj.teacher.hits == len(ex)
     for e, o, h in zip(ex, outs, hits, strict=True):
-        assert torch.equal(obj._pack_teacher(e, h).logits, o.logits[mask_rows(e)])
+        assert torch.allclose(obj._pack_teacher(e, h).logits, o.logits[mask_rows(e)], atol=1e-6, rtol=1e-6)
 
 
 def test_recompute_off_equals_on() -> None:
@@ -92,6 +93,6 @@ def test_resolve_speed_explicit_and_auto() -> None:
                              heldout=ex[:2], device="cpu", free=10 ** 9)
     assert (explicit.recompute, explicit.src_cache_bytes) == (True, 0)
     roomy = resolve_speed(SpeedConfig(), src=src, tgt=tgt, train=ex, heldout=ex[:2], device="cpu", free=10 ** 12)
-    assert not roomy.recompute and roomy.src_cache_bytes > 0
-    assert resolve_speed(SpeedConfig(), src=src, tgt=tgt, train=ex, heldout=ex[:2], device="cpu",
-                         free=10 ** 4).recompute
+    assert not roomy.recompute and roomy.src_cache_bytes > 0 and roomy.pack_bytes > 0
+    tight = resolve_speed(SpeedConfig(), src=src, tgt=tgt, train=ex, heldout=ex[:2], device="cpu", free=10 ** 4)
+    assert tight.recompute and tight.pack_bytes == 0          # recompute re-runs layers outside a packed feed

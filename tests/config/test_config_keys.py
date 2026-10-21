@@ -198,14 +198,10 @@ def test_stats_control_teacher_keys(cfg_root: Path) -> None:
     ctrl = L.load_pair("tiny-a__tiny-b", root=cfg_root).controls["ft_gold"].control
     ck = K.control_key(rules=g, control=ctrl, model=src, receiver=rcv, data_key="g" * 16)
     assert ck != K.control_key(rules=g, control=dataclasses.replace(ctrl, epochs=3), model=src, receiver=rcv, data_key="g" * 16)
-    both = (True,) * 8
-    tk = dict(receiver=rcv, example_id="x", tokens_sha="t", loss_rows=both)
-    assert K.teacher_key(teacher_topk=None, **tk) != K.teacher_key(teacher_topk=64, **tk)
-    # ext A1 #5: an `answer` run never reads the stored teacher of a `both` run over the same tokens
-    answer = (False,) * 3 + (True,) * 5
-    assert K.teacher_key(teacher_topk=None, **tk) != K.teacher_key(teacher_topk=None, **{**tk, "loss_rows": answer})
-    with pytest.raises(K.KeyPayloadError, match="bool mask"):
-        K.teacher_key(teacher_topk=None, **{**tk, "loss_rows": (0, 8)})
+    tk = dict(receiver=rcv, example_id="x", prefix=(1, 2, 3), cont=(4, 5))
+    # one entry per (receiver, example, tokens); the prefix / continuation split is part of the tokens
+    assert K.teacher_key(**tk) != K.teacher_key(**{**tk, "prefix": (1, 2), "cont": (3, 4, 5)})
+    assert K.teacher_key(**tk) != K.teacher_key(**{**tk, "example_id": "y"})
 
 
 def test_step_and_job_keys() -> None:

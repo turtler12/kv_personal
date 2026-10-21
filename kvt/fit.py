@@ -56,9 +56,11 @@ if TYPE_CHECKING:
     from kvt.data.base import DocSet, PromptSet
     from kvt.gen.base import AnswerSetHeader
     from kvt.maps.artifact import SlotMap
+    from kvt.methods.base import Record, Stage1Context
     from kvt.models.base import CacheSpec, ModelAdapter, Routing
     from kvt.pipeline.dag import PlanContext
     from kvt.stats.base import FeatureGroup, Moments
+    from kvt.store.checkpoint import Checkpoint
     from kvt.train.base import Stage2Data, StopSignal
 
 RECORD_FORMAT = "kvt-map-record-v1"
@@ -234,6 +236,14 @@ def _cached_doc_set(key: str, cfg: DocSetConfig, src: ModelSpec, tgt: ModelSpec,
     return ds
 
 
+def stage1_key(ctx: PlanContext, stage1: object, src: ModelSpec, tgt: ModelSpec, schemes: dict[str, str], docs_sha: str,
+               skey: str | None) -> str:
+    """The owner of a stage-1 resume unit: what stage 1 is a function of (no stage-2 field)."""
+    return h16({"format": STAGE1_FORMAT, "stage1": stage1, "source": src.identity(), "receiver": tgt.identity(),
+                "slot_schemes": schemes, "docs_sha": docs_sha, "stats_key": skey,
+                "globals": ctx.rules.part("docs", "fit")})
+
+
 def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     """Resolve the doc set, routing, feature groups and every upstream key of map ``map_name`` (module doc), once per
     plan context."""
@@ -269,9 +279,7 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
         skey = stats_key(source=src, receiver=tgt, docs_sha=docs.sha, stride=m.stage1.docs.stride,
                          context_len=m.stage1.docs.context_len, groups=groups, target_cov=s1.target_cov,
                          scheme=MOMENTS_SCHEME, slot_schemes=schemes, rules=ctx.rules)
-    s1key = h16({"format": STAGE1_FORMAT, "stage1": m.stage1, "source": src.identity(), "receiver": tgt.identity(),
-                 "slot_schemes": schemes, "docs_sha": docs.sha, "stats_key": skey,
-                 "globals": ctx.rules.part("docs", "fit")})
+    s1key = stage1_key(ctx, m.stage1, src, tgt, schemes, docs.sha, skey)
     inputs: dict[str, str | None] | None = None
     answers = pset = None
     extra: dict[str, object] = {}
@@ -327,37 +335,141 @@ class Models:
 
 # ------------------------------------------------------------------------------------------------- moments
 def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter]], *, speed: SpeedConfig,
-            log: Callable[[str], None]) -> Moments:
-    """The durable moments of ``fi`` (loaded when present, else captured resumably and saved with their record)."""
+            log: Callable[[str], None], wait: bool = True) -> Moments:
+    """The durable moments of ``fi``: loaded when present (the file is read while the models load), else captured
+    resumably and saved with their record by the background writer (``kvt.stats.capture.write_behind``) from a host
+    snapshot; ``wait=False`` returns without waiting for that write (the caller joins it,
+    ``kvt.stats.capture.join_writes``)."""
+    from concurrent.futures import ThreadPoolExecutor
+
     from kvt.methods.base import stage1_plugin
-    from kvt.stats.capture import capture_moments
+    from kvt.stats.capture import capture_moments, join_writes
     from kvt.stats.moments import load_moments, moments_device, save_moments
     from kvt.store.checkpoint import Checkpoint
 
     assert fi.stats_key is not None
     path = paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key))
-    src, tgt = models()   # resident first: moments_device sizes against the memory the models leave
     if path.exists():   # onto the device a fresh pass would accumulate on, so the solves run there too
-        return load_moments(path, device=moments_device(speed, path.stat().st_size))
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            data = pool.submit(atomic.read_bytes, path)
+            models()    # resident first: moments_device sizes against the memory the models leave
+            return load_moments(path, device=moments_device(speed, path.stat().st_size), data=data.result())
+    src, tgt = models()
     started = now()
     owner, job = fi.resume_jobs["moments"]
     d = fi.method.stage1.docs
     ckpt = Checkpoint(job, {"docs": fi.docs.sha, "stride": d.stride}, owner=owner)
+
+    def save(host: Moments) -> None:
+        key = save_moments(path, host, source=fi.src, receiver=fi.tgt, context_len=d.context_len,
+                           slot_schemes=fi.schemes, rules=fi.ctx.rules, tgt=fi.tgt_cache)
+        if key != fi.stats_key:
+            raise RuntimeError(f"moments key {key} != planned stats_key {fi.stats_key}")
+        atomic.write_json_atomic(paths.hot(paths.stats_record_rel(fi.pair.name, key)),
+                                 {"format": STATS_RECORD_FORMAT, "stats_key": key, "pair": fi.pair.name,
+                                  "docs": d.spec_str(), "docs_sha": fi.docs.sha, "n_docs": host.n_docs,
+                                  "provenance": provenance(started)})
+
     m = capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride,
-                        target_cov=stage1_plugin(fi.method.stage1.kind).target_cov, ckpt=ckpt, speed=speed, log=log)
-    key = save_moments(path, m, source=fi.src, receiver=fi.tgt, context_len=d.context_len, slot_schemes=fi.schemes,
-                       rules=fi.ctx.rules, tgt=fi.tgt_cache)
-    if key != fi.stats_key:
-        raise RuntimeError(f"moments key {key} != planned stats_key {fi.stats_key}")
-    atomic.write_json_atomic(paths.hot(paths.stats_record_rel(fi.pair.name, key)),
-                             {"format": STATS_RECORD_FORMAT, "stats_key": key, "pair": fi.pair.name,
-                              "docs": d.spec_str(), "docs_sha": fi.docs.sha, "n_docs": m.n_docs,
-                              "provenance": provenance(started)})
+                        target_cov=stage1_plugin(fi.method.stage1.kind).target_cov, ckpt=ckpt, speed=speed, log=log,
+                        save=save)
+    if wait:
+        join_writes()
     return m
 
 
 # ------------------------------------------------------------------------------------------------- stage 2 data
+EXAMPLES_FORMAT = "kvt-examples-v1"
+EXAMPLES_CODE = ("kvt.data.examples", "kvt.data.base", "kvt.data.prompts", "kvt.models.chat", "kvt.models.thinking",
+                 "kvt.gen.answers", "kvt.config.keys", "kvt.fit", "kvt.store.rowlog")
+"""The modules selfstudy / corpus examples are computed by (:func:`stage2_data` keys their source)."""
+
+
 def stage2_data(fi: FitInputs) -> Stage2Data:
+    """The stage-2 examples of ``fi`` (:func:`_build_stage2_data`), for selfstudy and corpus data once per content:
+    ``_hot/tokcache/examples-<key>.npz`` (hot only) holds the examples, their sha and notes, so a later fit (an lr /
+    loss / stopper edit, a restart) neither re-tokenizes the prompts nor re-hashes ~10M tokens. The key = the data and
+    continuation configs, the upstream keys, the stored answer rows' sha256 (a set extended under its key is a miss),
+    the receiver's identity and chat format, the tokenizer digest, the globals and the builder code
+    (:data:`EXAMPLES_CODE`). Traces data (resumable result files) is built every time."""
+    import io
+
+    import numpy as np
+
+    key = _examples_key(fi)
+    path = None if key is None else paths.tokcache_dir() / f"examples-{key}.npz"
+    if path is not None and path.exists():
+        return _read_examples(np.load(io.BytesIO(bytes(atomic.read_bytes(path)))))
+    data = _build_stage2_data(fi)
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        atomic.write_bytes_atomic(path, _examples_npz(data))
+    return data
+
+
+def _examples_key(fi: FitInputs) -> str | None:
+    from kvt.evals.benches.sources import tokenizer_digest
+
+    s2 = fi.method.stage2
+    assert s2 is not None
+    if isinstance(s2.data, SelfStudyData):
+        assert fi.pset is not None
+        rows = None if fi.answers is None else paths.hot(paths.answers_rows_rel(fi.answers.receiver,
+                                                                             fi.answers.answers_key))
+        src = {"prompts": fi.pset.sha, "rows": atomic.sha256_file(rows) if rows is not None and rows.exists() else ""}
+    elif isinstance(s2.data, CorpusData):
+        src = {}
+    else:
+        return None
+    return h16({"format": EXAMPLES_FORMAT, "data": s2.data, "cont": getattr(s2, "cont", None), "src": src,
+                "inputs": fi.stage2_inputs, "receiver": fi.tgt.identity(),
+                "chat": [fi.tgt.chat, dict(fi.tgt.chat_options)], "tokenizer": tokenizer_digest(fi.tok),
+                "rules": fi.ctx.rules, "code": _code_digest(*EXAMPLES_CODE)})
+
+
+def _examples_npz(data: Stage2Data) -> bytes:
+    """Every example field as flat int32 / bool arrays plus JSON meta (ids, flags, sha, notes)."""
+    import io
+
+    import numpy as np
+
+    every = (*data.train, *data.heldout)
+    seqs = {"prefix": [e.prefix for e in every], "cont": [e.cont for e in every],
+            "source_prefix": [e.source_prefix or () for e in every]}
+    arrays = {k: np.fromiter((t for q in v for t in q), dtype=np.int32) for k, v in seqs.items()}
+    arrays.update({f"{k}_len": np.array([len(q) for q in v], dtype=np.int64) for k, v in seqs.items()})
+    arrays["loss_rows"] = np.fromiter((b for e in every for b in e.loss_rows or ()), dtype=bool)
+    meta = {"format": EXAMPLES_FORMAT, "kind": data.kind, "inputs_key": data.inputs_key, "sha": data.sha,
+            "notes": plain(data.notes), "n_train": len(data.train),
+            "examples": [[e.id, e.thinking, e.group, e.loss_rows is not None, e.source_prefix is not None]
+                         for e in every]}
+    buf = io.BytesIO()
+    np.savez(buf, meta=np.array(json.dumps(meta)), **arrays)
+    return buf.getvalue()
+
+
+def _read_examples(z) -> Stage2Data:  # noqa: ANN001 - an np.load NpzFile
+    from kvt.data.base import Example
+    from kvt.train.base import Stage2Data
+
+    meta = json.loads(str(z["meta"]))
+    cols = {}
+    for k in ("prefix", "cont", "source_prefix"):
+        flat, ends = z[k].tolist(), z[f"{k}_len"].cumsum().tolist()
+        cols[k] = [tuple(flat[a:b]) for a, b in zip([0, *ends[:-1]], ends, strict=True)]
+    loss, at, out = z["loss_rows"].tolist(), 0, []
+    for i, (eid, thinking, group, has_loss, has_src) in enumerate(meta["examples"]):
+        rows = None
+        if has_loss:
+            rows, at = tuple(loss[at:at + len(cols["cont"][i])]), at + len(cols["cont"][i])
+        out.append(Example(id=eid, prefix=cols["prefix"][i], cont=cols["cont"][i], thinking=thinking, group=group,
+                           loss_rows=rows, source_prefix=cols["source_prefix"][i] if has_src else None))
+    n = meta["n_train"]
+    return Stage2Data(kind=meta["kind"], train=tuple(out[:n]), heldout=tuple(out[n:]), inputs_key=meta["inputs_key"],
+                      sha=meta["sha"], notes=meta["notes"])
+
+
+def _build_stage2_data(fi: FitInputs) -> Stage2Data:
     """The stage-2 examples of ``fi`` from its resolved upstream artifacts (``kvt.data.kinds`` builders)."""
     from kvt.data import examples
     from kvt.gen.answers import read_answers
@@ -388,11 +500,12 @@ def stage2_data(fi: FitInputs) -> Stage2Data:
 
 
 def _teacher(speed: SpeedConfig, tgt: ModelAdapter, data: Stage2Data):  # noqa: ANN202 - a TeacherCache
+    from kvt.train.batching import output_head
     from kvt.train.teacher import memo_for
 
     rows = sum(len(e.cont) for e in (*data.train, *data.heldout))
     return memo_for(speed, device=tgt.input_device, receiver=tgt.spec.name,
-                    need_bytes=rows * len(tgt.tok) * tgt.dtype.itemsize)
+                    need_bytes=rows * output_head(tgt).weight.shape[1] * tgt.dtype.itemsize)   # [rows, d] hidden
 
 
 def _no_rollout(base: SlotMap, prompts: object) -> tuple:
@@ -400,14 +513,141 @@ def _no_rollout(base: SlotMap, prompts: object) -> tuple:
                               "uses it")
 
 
+# ------------------------------------------------------------------------------------------------- stage 1
+def _stage1_context(fi: FitInputs, models: Models, ckpt: Checkpoint, *, speed: SpeedConfig,
+                    log: Callable[[str], None]) -> tuple[Stage1Context, Callable[[], None]]:
+    """The stage-1 context of ``fi`` (moments loaded or captured once, on first use) and the call that drops its
+    moments and frees their device memory."""
+    from kvt.methods.base import Stage1Context
+    from kvt.stats.capture import capture_set, free_device_memory
+
+    cache: dict[str, object] = {}
+    m = fi.method
+
+    def moments_fn() -> Moments:
+        if "m" not in cache:
+            cache["m"] = moments(fi, models, speed=speed, log=log, wait=False)
+        return cache["m"]   # type: ignore[return-value]
+
+    def captures_fn():  # noqa: ANN202
+        s1c, (src, tgt) = m.stage1, models()
+        return capture_set(src, tgt, fi.docs, stride=s1c.docs.stride, query_every=s1c.query_every,  # type: ignore[union-attr]
+                           min_gap=s1c.min_gap, sinks=s1c.sinks, speed=speed, log=log)   # type: ignore[union-attr]
+
+    def release() -> None:
+        cache.clear()
+        free_device_memory()
+
+    return Stage1Context(pair=fi.pair, map_name=fi.name, method=m, src_spec=fi.src, tgt_spec=fi.tgt,
+                         src_cache=fi.src_cache, tgt_cache=fi.tgt_cache, routing=fi.route, groups=fi.groups,
+                         docs=lambda: fi.docs, moments=moments_fn, captures=captures_fn, models=models, ckpt=ckpt,
+                         speed=speed, log=log), release
+
+
+def _save_base(ckpt: Checkpoint, base: SlotMap, rec: Record, *, seconds: float, digest: str) -> dict[str, object]:
+    """Write the finished base map and its record (with ``seconds`` and ``digest``) into the stage-1 resume unit."""
+    out = {**dict(rec), "seconds": round(seconds, 3), "digest": digest}
+    base.save(ckpt.root / BASE_MAP)
+    atomic.write_json_atomic(ckpt.root / BASE_RECORD, plain(out))
+    return out
+
+
+NU_SWEEP_FORMAT = "kvt-nu-sweep-v1"
+
+
+def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Callable[[str], None],
+             devices: tuple[str, ...] | None = None) -> Path:
+    """Stage 1 of ``fi`` (a ``reldepth_ridge`` map) at every nu of ``nus`` (``kvt fit --stage1-only``): the nu-free
+    moments once (the durable stats artifact when present on hot or durable), every nu solved from them, ONE held-out
+    pass over the select docs for every band (:func:`kvt.methods.reldepth_ridge.sweep`: canonical boundary NLL + NRMSE),
+    then ``table.json`` / ``table.md`` / ``knee.png`` in ``stats/<pair>/<stats_key>/nu-sweep-<key>/`` (returned). Each
+    nu's base map is also written as the stage-1 resume unit of that nu's recipe, so a fit with the chosen nu restores
+    its stage 1. Resumable per select doc."""
+    from dataclasses import replace
+
+    from kvt.analysis.plot import render_nu_sweep
+    from kvt.methods.reldepth_ridge import sweep
+    from kvt.stats.capture import join_writes
+    from kvt.store.checkpoint import Checkpoint
+
+    s1 = fi.method.stage1
+    if s1.kind != "reldepth_ridge":
+        raise ValueError(f"{fi.pair.name}:{fi.name}: a nu sweep needs a reldepth_ridge stage 1, not {s1.kind!r}")
+    n_src = len(fi.groups[0].layers)
+    bad = [nu for nu in nus if not 1 <= nu <= n_src]
+    if bad or not nus or len(set(nus)) != len(nus):
+        raise ValueError(f"nu list {list(nus)}: each nu once, each in [1, {n_src}] (the source's layer count)")
+    assert fi.stats_key is not None
+    keys = {nu: stage1_key(fi.ctx, replace(s1, nu=nu), fi.src, fi.tgt, fi.schemes, fi.docs.sha, fi.stats_key)
+            for nu in nus}
+    owner = h16({"format": NU_SWEEP_FORMAT, "stage1": [keys[nu] for nu in nus]})
+    fields = {k: v for k, v in plain(s1).items() if k not in ("nu", "docs")}
+    log(f"nu sweep {fi.pair.name}:{fi.name}: nu {list(nus)}; fixed {json.dumps(fields, sort_keys=True)}; docs "
+        f"{s1.docs.spec_str()} ({len(fi.docs.train)} train / {len(fi.docs.select)} select, sha {fi.docs.sha}); "
+        f"stats {fi.stats_key}")
+    _restore_stats(fi, log)
+    models = Models(fi, speed, train=False, devices=devices)
+    ckpt = Checkpoint(job_key("stage1", owner, {}), {"docs": fi.docs.sha}, owner=owner)   # the sweep's held-out pass
+    ctx, release = _stage1_context(fi, models, ckpt, speed=speed, log=log)
+    got = sweep(s1, nus, ctx, release=release)       # type: ignore[arg-type]
+    rows = []
+    for r in got:
+        h = r.heldout
+        nll = None if h.invalid is not None else sum(h.nlls) / len(h.nlls)
+        rows.append({"nu": r.nu, "heldout_nll": nll, "nrmse": h.nrmse()["pooled"], "solve_s": round(r.solve_s, 3),
+                     "nrmse_slots": {k: v for k, v in h.nrmse().items() if k != "pooled"}, "invalid": h.invalid,
+                     "intercept": r.rec["intercept"], "digest": h.digest, "stage1_key": keys[r.nu]})
+    out = paths.hot(f"{paths.stats_rel(fi.pair.name, fi.stats_key)}/nu-sweep-{owner}")
+    out.mkdir(parents=True, exist_ok=True)
+    meta = {"format": NU_SWEEP_FORMAT, "pair": fi.pair.name, "map": fi.name, "stage1": plain(s1), "nus": list(nus),
+            "fixed": fields, "docs": s1.docs.spec_str(), "docs_sha": fi.docs.sha, "stats_key": fi.stats_key,
+            "selection_docs": len(fi.docs.select), "select_stride": fi.ctx.rules.docs.select_stride,
+            "loss": "mean held-out boundary NLL (kvt.methods.select_k), lower is better", "rows": rows,
+            "provenance": provenance(now())}
+    atomic.write_json_atomic(out / "table.json", meta)
+    table = ["| nu | held-out NLL | NRMSE | solve s |", "|---|---|---|---|"] + [
+        f"| {r['nu']} | {'invalid' if r['heldout_nll'] is None else format(r['heldout_nll'], '.5f')} | "
+        f"{r['nrmse']:.5f} | {r['solve_s']:.2f} |" for r in rows]
+    (out / "table.md").write_text("\n".join(table) + "\n")
+    render_nu_sweep(rows, out / "knee.png", title=f"{fi.pair.name}:{fi.name} stage-1 nu sweep",
+                    footer=f"fixed {json.dumps(fields, sort_keys=True)}; {s1.docs.spec_str()}; "
+                           f"{len(fi.docs.select)} select docs at stride {fi.ctx.rules.docs.select_stride}; "
+                           f"stats {fi.stats_key}")
+    log("\n".join(table))
+    for r in got:     # each nu's base: the stage-1 unit a fit of that recipe restores
+        c = Checkpoint(job_key("stage1", keys[r.nu], {}), {"docs": fi.docs.sha}, owner=keys[r.nu])
+        _save_base(c, r.map, r.rec, seconds=r.solve_s, digest=r.heldout.digest)
+    join_writes()     # the stats file, when this sweep captured the moments
+    log(f"nu sweep written to {out}")
+    return out
+
+
+def _restore_stats(fi: FitInputs, log: Callable[[str], None]) -> None:
+    """Copy the durable stats artifact of ``fi`` to hot when only durable has it (the sweep then loads, not
+    captures)."""
+    assert fi.stats_key is not None
+    rels = [paths.stats_moments_rel(fi.pair.name, fi.stats_key), paths.stats_record_rel(fi.pair.name, fi.stats_key)]
+    if paths.hot(rels[0]).exists():
+        return
+    try:
+        if not paths.durable(rels[0]).exists():
+            return
+    except paths.RootNotSet:
+        return
+    from kvt.store.sync import restore_report
+
+    rep = restore_report(rels)
+    log(f"stats {fi.stats_key}: {len(rep.copied)} files restored from durable")
+
+
 # ------------------------------------------------------------------------------------------------- fit
 def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[str], None],
         devices: tuple[str, ...] | None = None) -> str:
     """Fit ``fi`` (resumable, module doc) and return its run_key; a map whose record exists is not refitted."""
     from kvt.maps.artifact import SlotMap
-    from kvt.methods.base import Stage1Context, Stage2Context, stage1_plugin, stage2_plugin
+    from kvt.methods.base import Stage2Context, stage1_plugin, stage2_plugin
     from kvt.models.registry import tokenizer_fingerprint
-    from kvt.stats.capture import capture_set, free_device_memory
+    from kvt.stats.capture import join_writes
     from kvt.store.checkpoint import Checkpoint
 
     rkey, pair, m = fi.run_key, fi.pair, fi.method
@@ -422,41 +662,25 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     base_path, base_rec = ckpt1.root / BASE_MAP, ckpt1.root / BASE_RECORD
     rec1 = json.loads(base_rec.read_text()) if base_rec.exists() else {}
     base = SlotMap.load(base_path) if rec1 else None
-    if base is not None and rec1.get("digest") == base.digest():   # map and record of one writer (sibling fits race)
-        log(f"stage 1 restored: {base.digest()}")
+    digest = base.digest() if base is not None else None    # once per map: sha256 of ~2 GiB takes seconds
+    if base is not None and rec1.get("digest") == digest:   # map and record of one writer (sibling fits race)
+        log(f"stage 1 restored: {digest}")
     else:
-        cache: dict[str, object] = {}
-
-        def moments_fn() -> Moments:
-            if "m" not in cache:
-                cache["m"] = moments(fi, models, speed=speed, log=log)
-            return cache["m"]   # type: ignore[return-value]
-
-        def captures_fn():  # noqa: ANN202
-            s1c, (src, tgt) = m.stage1, models()
-            return capture_set(src, tgt, fi.docs, stride=s1c.docs.stride, query_every=s1c.query_every,  # type: ignore[union-attr]
-                               min_gap=s1c.min_gap, sinks=s1c.sinks, speed=speed, log=log)   # type: ignore[union-attr]
-
-        s1ctx = Stage1Context(pair=pair, map_name=fi.name, method=m, src_spec=fi.src, tgt_spec=fi.tgt,
-                              src_cache=fi.src_cache, tgt_cache=fi.tgt_cache, routing=fi.route, groups=fi.groups,
-                              docs=lambda: fi.docs, moments=moments_fn, captures=captures_fn, models=models,
-                              ckpt=ckpt1, speed=speed, log=log)
+        s1ctx, release = _stage1_context(fi, models, ckpt1, speed=speed, log=log)
         t0 = time.time()
         base, rec1 = stage1_plugin(m.stage1.kind)().fit(m.stage1, s1ctx)
-        rec1 = {**dict(rec1), "seconds": round(time.time() - t0, 3), "digest": base.digest()}
-        base.save(base_path)
-        atomic.write_json_atomic(base_rec, plain(rec1))
-        log(f"stage 1 done in {rec1['seconds']}s: {base.digest()}")
-        cache.clear()   # drop the moments (tens of GiB, maybe on the GPU) before stage 2 sizes its batches
+        digest = base.digest()
+        rec1 = _save_base(ckpt1, base, rec1, seconds=time.time() - t0, digest=digest)
+        log(f"stage 1 done in {rec1['seconds']}s: {digest}")
+        release()   # drop the moments (tens of GiB, maybe on the GPU) before stage 2 sizes its batches
         del s1ctx
-        free_device_memory()
     final, rec2, data_notes = base, None, None
     if m.stage2 is not None:
         data = stage2_data(fi)
         data_notes = dict(data.notes)
         src, tgt = models()
         _, job2 = fi.resume_jobs["stage2"]
-        ckpt2 = Checkpoint(job2, {"base": base.digest(), "data": data.sha}, owner=rkey)
+        ckpt2 = Checkpoint(job2, {"base": digest, "data": data.sha}, owner=rkey)
         s2ctx = Stage2Context(pair=pair, map_name=fi.name, method=m, src=src, tgt=tgt, data=data,
                               teacher=_teacher(speed, tgt, data), rollout=_no_rollout, ckpt=ckpt2, speed=speed,
                               stop=stop, log=log)
@@ -475,9 +699,10 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
               "rope": {a.spec.name: plain(getattr(a, "rope_provenance", None)) for a in models()},
               "stage1": plain(rec1), "stage2": plain(rec2), "speed": plain(speed),
               "provenance": provenance(started), "migrated_from": None}
+    join_writes()   # the stats file written behind stage 1 (a fit that captured with wait=False)
     final = final.to("cpu").with_meta(run_key=rkey, map_name=fi.name, method=plain(m))
     final.save(paths.hot(paths.map_file_rel(pair.name, rkey)))
-    record["digest"] = final.digest()
+    record["digest"] = digest if m.stage2 is None else final.digest()   # no stage 2: final = base (same digest)
     atomic.write_json_atomic(record_path, record)
     log(f"fit {pair.name}:{fi.name}: map {rkey} digest {record['digest']}")
     return rkey

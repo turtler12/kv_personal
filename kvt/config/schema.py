@@ -1508,7 +1508,8 @@ class PipelineConfig(_Config):
     ``allow_paid`` (DECISIONS #4): paid OpenRouter calls need it set. Without it ``kvt run --plan`` refuses every step
     that would call OpenRouter: answer sets and native / qonly arms on an ``openrouter:`` backend, and
     the QMSum judge (``kvt.scoring.base.SCORERS[...].endpoint``). ``screen_n`` replaces ``GlobalsConfig.runner.screen_n``
-    in this pipeline's screens (clipped to each eval's n; never hashed)."""
+    in this pipeline's screens (clipped to each eval's n; never hashed); ``screen_suite`` / ``full`` replace
+    ``GlobalsConfig.runner.screen_suite`` / ``.full`` (None = the globals value)."""
 
     name: str
     gpus: int
@@ -1519,6 +1520,8 @@ class PipelineConfig(_Config):
     jobs: tuple[JobConfig, ...]
     plots: tuple[PlotConfig, ...]
     speed: SpeedConfig = field(default_factory=SpeedConfig)
+    screen_suite: str | None = None
+    full: bool | None = None
 
     def _check(self) -> None:
         self._require(self.gpus >= 0 and self.retries >= 0, "gpus, retries >= 0")
@@ -1661,9 +1664,13 @@ class PlotStats(_Config):
 
 @config_dataclass
 class RunnerRules(_Config):
-    """Runner settings (never hashed): screen size (clipped to n; a pipeline's ``screen_n`` wins), cadences, staleness."""
+    """Runner settings (never hashed): screen size (clipped to n; a pipeline's ``screen_n`` wins), the screen suite
+    (``screen_suite``: a suite of ``evals/suites.toml`` whose evals alone get a screen pass; None = every selected
+    eval), ``full`` (False = stop after the screen's score + plot), cadences, staleness."""
 
     screen_n: int
+    screen_suite: str | None
+    full: bool
     push_every_s: int
     push_moments_every_s: int
     push_resume_every_s: int

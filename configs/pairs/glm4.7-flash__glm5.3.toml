@@ -1,12 +1,17 @@
-# GLM-4.7-Flash -> GLM-5.3 (1018; MLA + DSA).
-#   sup1k      = legacy_rc/1018_glm5_sup1k.json (rc-0d2800dd76de): kvlingo with stage-1 docs at 31488 tokens
-#   sup1k_nu16 = legacy_rc/1018_glm5_sup1k_nu16.json (rc-76cf888b3325): nu 16 (shares sup1k's stats)
-# 31488 keeps the generic-mix doc set under the GLM tokenizer. index intercept "auto" = the old GLM rule
-# (glm5_map.py:978-989): fit the index slot with and without an intercept, keep the lower held-out NRMSE.
+# GLM-4.7-Flash -> GLM-5.3 (1018; MLA + DSA). Both use GLM-5.3's tokenizer.
+# Stage-1 docs: generic-mix-v1 built with the GLM-5.3 tokenizer (configs/pools/generic-mix-v1.toml), 32768 tokens each in that
+# tokenizer (map_override below; the rule of 2026-10-21: each tokenizer its own doc set, no shorter context_len).
+#   sup1k / sup1k_nu16 = the current recipe (32768 tokens, the GLM pool), nu 8 / 16
+# Legacy (read-only, never fitted or re-keyed; their recipe = 31488 tokens on the Qwen-cut generic-mix-v1, which is
+# how 1018 got 232 docs before the per-tokenizer pools existed):
+#   legacy_sup1k      = legacy_rc/1018_glm5_sup1k.json (rc-0d2800dd76de)
+#   legacy_sup1k_nu16 = legacy_rc/1018_glm5_sup1k_nu16.json (rc-76cf888b3325): nu 16 (shares legacy_sup1k's stats)
+# index intercept "auto" = the old GLM rule (glm5_map.py:978-989): fit the index slot with and without an intercept,
+# keep the lower held-out NRMSE.
 source = "glm4.7-flash"
 receiver = "glm5.3"
-stage1_context_len = { "32768" = 31488 }
-map_override = { "stage1.intercept" = { index = "auto" } }
+# every map (legacy entries reset the docs name)
+map_override = { "stage1.intercept" = { index = "auto" }, "stage1.docs.name" = "generic-mix-v1-glm5.3" }
 arms = ["native:source", "map:sup1k", "native:receiver"]
 [layout]
 # 8 x H200: source + map on GPU 0, GLM-5.3 pipelined over 1-7 (old MODEL_GPUS["glm5.3"] = 7).
@@ -28,6 +33,16 @@ evals = "selection"
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 16 }
+[maps.legacy_sup1k]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.docs.name" = "generic-mix-v1", "stage1.docs.context_len" = 31488 }
+legacy_run_key = "rc-0d2800dd76de"
+[maps.legacy_sup1k_nu16]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 16, "stage1.docs.name" = "generic-mix-v1", "stage1.docs.context_len" = 31488 }
+legacy_run_key = "rc-76cf888b3325"
 [maps.smoke]
 preset = "kvlingo-smoke"
 evals = "selection"

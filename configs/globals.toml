@@ -81,6 +81,8 @@ require_retry_complete = false
 
 [runner]                            # never hashed
 screen_n = 100
+screen_suite = "none"               # evals with a screen pass: "none" = every selected eval, else a suite name
+full = true                         # false = stop after the screen pass (score + plot); a pipeline may override both
 push_every_s = 600
 push_moments_every_s = 3600
 push_resume_every_s = 1800

@@ -147,3 +147,40 @@ def test_openrouter_header_pin_and_no_prefix(roots, bench):
     assert header["served_pin"] == served
     assert all(c.prefix is None and c.messages[0]["role"] == "user" for c in gen.calls)
     assert {r["sampler"] for r in rows.values()} == {"openrouter-v1"}
+
+
+def test_retries_run_in_the_first_pass_call(roots, bench):
+    """An out-of-budget first pass returns its retry to the generator at once: one generator call per eval."""
+    gen = Scripted(script)
+    calls = []
+    orig = gen.run
+    gen.run = lambda reqs, sink, *, done: (calls.append(1), orig(reqs, sink, done=done))[1]
+    rows = rows_of(run(make_spec(), gen))
+    assert len(calls) == 1 and gen.calls[-1].row_id == "it1|retry" and "it1|retry" in rows
+
+
+def test_evals_of_one_arm_share_one_call(roots, bench):
+    """``run_works``: two generate evals (one with a larger budget) run in ONE generator call, the larger budget first,
+    with the rows each writes alone; each eval is closed and reported done when its last row lands."""
+    from dataclasses import replace as dc_replace
+
+    from kvt.evals.run import EvalWork, run_works
+
+    specs = [make_spec(id="gen_a"), make_spec(id="gen_b", budget_first=20, budget_retry=40)]
+    alone = {}
+    for s in specs:
+        path = run(s, Scripted(script))
+        alone[s.id] = rows_of(path)
+        path.unlink()                                                    # the merged run writes them again
+    gen = Scripted(lambda r: script(dc_replace(r, row_id=r.row_id.split(":", 1)[-1])))   # "<plan>:" row-id tags
+    calls, done = [], []
+    orig = gen.run
+    gen.run = lambda reqs, sink, *, done: (calls.append(1), orig(reqs, sink, done=done))[1]
+    works = [EvalWork(s, "eval", 6, on_done=lambda s=s: done.append((s.id, len(gen.calls)))) for s in specs]
+    paths = run_works(works, ARM, Loaded(model=MODEL, tok=TOK, generator=gen), models={MODEL.name: MODEL},
+                      speed=SpeedConfig(), rules=RULES)
+    assert len(calls) == 1 and gen.calls[0].max_new == 20                  # gen_b (budget 20) leads
+    assert sorted(d[0] for d in done) == ["gen_a", "gen_b"] and done[0][1] < len(gen.calls)   # gen_b done first
+    strip = lambda rows: {k: {f: getattr(r, f) for f in ("pred", "finish", "gen_tokens", "max_new")}  # noqa: E731
+                          for k, r in rows.items()}
+    assert [strip(rows_of(p)) for p in paths] == [strip(alone[s.id]) for s in specs]

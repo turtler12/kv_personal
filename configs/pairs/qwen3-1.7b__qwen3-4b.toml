@@ -17,4 +17,4 @@ preset = "kvlingo-smoke"
 evals = "selection"
 
 [evals]
-suite = "ladder"
+suite = "core13"

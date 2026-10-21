@@ -12,7 +12,6 @@ natives = { "qwen3-4b" = "hf", "qwen3-8b" = "hf" }
 [maps.sup1k]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage2.data.answers_cap" = 4096 }    # the migrated 8B answer set (cap 4096, see qwen3-1.7b__qwen3-8b)
 
 [evals]
 suite = "ladder"

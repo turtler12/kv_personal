@@ -68,13 +68,15 @@ class GenResult:
 
 
 class Generator(Protocol):
-    """Runs requests, streaming results to ``sink`` as rows finish (any order); skips ``done`` row ids. Local:
+    """Runs requests, streaming results to ``sink`` as rows finish (any order); skips ``done`` row ids. ``sink`` may
+    return follow-up requests (an out-of-budget retry), which run in the same call. Local:
     continuous batching with per-item streams; OpenRouter: ``workers`` threads behind the cross-process rate limiter
     (``kvt/gen/ratelimit.py``), served-slug drift raises."""
 
     backend: BackendId
 
-    def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], None], *, done: frozenset[str]) -> None: ...
+    def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], Iterable[GenRequest] | None], *,
+            done: frozenset[str]) -> None: ...
 
     def close(self) -> None: ...
 

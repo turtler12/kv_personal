@@ -775,3 +775,40 @@ def _legacy_artifacts(cfg: PlotConfig) -> dict[str, PairArtifacts]:
                 maps[m] = ArtifactRef(key=e.legacy_run_key, digest=str(json.loads(rec.read_text())["digest"]))
         out[name] = PairArtifacts(maps=maps)
     return out
+
+
+def render_nu_sweep(rows: Sequence[Mapping[str, object]], out: Path, *, title: str, footer: str) -> Path:
+    """The knee plot of a stage-1 nu sweep (``kvt fit --stage1-only``): mean held-out boundary NLL (left) and pooled
+    held-out NRMSE (right) against nu on a log2 axis, one panel per measure (never two y-scales), the lowest NLL
+    labelled. ``rows`` = the sweep table (``nu``, ``heldout_nll``, ``nrmse``; an invalid nu has NLL None)."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ink, mark = "#333333", METHOD_COLORS["rel-depth ridge"]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for ax, key, label in ((axes[0], "heldout_nll", "mean held-out boundary NLL (nats)"),
+                           (axes[1], "nrmse", "pooled held-out NRMSE")):
+        pts = [(int(r["nu"]), float(r[key])) for r in rows if r[key] is not None]   # type: ignore[arg-type]
+        if pts:
+            ax.plot(*zip(*pts, strict=True), color=mark, linewidth=2, marker="o", markersize=8)
+            nu, v = min(pts, key=lambda p: (p[1], p[0]))
+            ax.annotate(f"nu={nu}: {v:.4g}", (nu, v), textcoords="offset points", xytext=(6, 8), color=ink,
+                        fontsize=9)
+        ax.set_xscale("log", base=2)
+        ax.set_xticks([int(r["nu"]) for r in rows], [str(r["nu"]) for r in rows])   # type: ignore[call-overload]
+        ax.minorticks_off()
+        ax.set_xlabel("nu (source layers per target layer)", color=ink)
+        ax.set_ylabel(label, color=ink)
+        ax.grid(True, color="#e0e0e0", linewidth=0.8)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    fig.suptitle(title, fontsize=11, color=ink)
+    fig.text(0.01, 0.01, footer, fontsize=7, color="#666666", wrap=True)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.95))
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
+    return out

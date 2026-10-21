@@ -1,4 +1,4 @@
-"""``kvt perf --pair P --stage stage1|stage2|answers|eval|loop|all [--n N]``: time each pipeline stage at small n on
+"""``kvt perf --pair P --stage stage1|nu|stage2|answers|eval|loop|all [--n N] [--nu 2,4,8]``: time each pipeline stage at small n on
 the real models of a pair, through the real code paths, and print JSON comparable to ``docs/perf_baseline_old.md``.
 
 Inputs are synthetic token streams at the recipe's shapes (timing depends on shapes, not on content), so no data pin
@@ -8,7 +8,8 @@ answer cap (stop ids off, so every row runs its full budget); a choice eval of 1
 ``context_len // 4``-token documents and a generate eval at its first-pass budget, on an in-memory bench.
 
 Per stage: stage 1 = capture + moments seconds per doc and the plug-in's solve (+ held-out NRMSE on the selection
-docs); stage 2 = seconds per optimizer step and per held-out check (first check includes the held-out teacher pass);
+docs); nu = a stage-1 nu sweep (``--nu``, ``kvt fit --stage1-only``) after the moments: per nu the solve seconds, NRMSE and
+boundary NLL, and ``sweep_s`` (every solve + the one held-out pass); stage 2 = seconds per optimizer step and per held-out check (first check includes the held-out teacher pass);
 answers = generated tok/s; eval = items/s (choice, generate) and decode tok/s; ``peak_gib`` = peak CUDA memory
 allocated in the stage. loop = the fixed CPU costs of one iteration (edit a recipe, ``kvt run``) on the first repo
 pipeline that runs the pair, on its real data pins: ``plan`` (``kvt run``) vs ``nodes`` (each ``kvt step``), the
@@ -122,6 +123,41 @@ class Perf:
 
     # -- stage 1 ------------------------------------------------------------------------------------------------------
     def stage1(self, n_docs: int, context_len: int | None = None) -> dict[str, object]:
+        ctx, out, moments = self._stage1_context(n_docs, context_len)
+        s1 = self.method.stage1
+        from kvt.methods.base import stage1_plugin
+
+        plugin = stage1_plugin(s1.kind)
+        if plugin.stats == "moments":
+            moments()
+        _sync()
+        t0 = time.perf_counter()
+        self.base, _ = plugin().fit(s1, ctx)
+        _sync()
+        out["solve_and_select_s"] = round(time.perf_counter() - t0, 2)
+        out["peak_gib"] = _peak()
+        return out
+
+    def nu_sweep(self, n_docs: int, nus: tuple[int, ...]) -> dict[str, object]:
+        """``kvt fit --stage1-only``'s work after the moments: every nu solved, one held-out pass (NLL + NRMSE)."""
+        from kvt.methods.reldepth_ridge import sweep
+
+        ctx, out, moments = self._stage1_context(n_docs, None)
+        moments()
+        _sync()
+        t0 = time.perf_counter()
+        got = sweep(self.method.stage1, nus, ctx)   # type: ignore[arg-type]
+        _sync()
+        out["sweep_s"] = round(time.perf_counter() - t0, 2)
+        out["rows"] = [{"nu": r.nu, "solve_s": round(r.solve_s, 2), "nrmse": r.heldout.nrmse()["pooled"],
+                        "heldout_nll": None if r.heldout.invalid else sum(r.heldout.nlls) / len(r.heldout.nlls)}
+                       for r in got]
+        out["peak_gib"] = _peak()
+        return out
+
+    def _stage1_context(self, n_docs: int, context_len: int | None):  # noqa: ANN202
+        """A stage-1 context over ``n_docs`` synthetic docs (+ a quarter as select docs), its output dict and the
+        timed moments call."""
         from kvt.data.corpora import raw_prefix
         from kvt.methods.base import Stage1Context, stage1_plugin
         from kvt.models.base import feature_groups, routing
@@ -164,15 +200,7 @@ class Perf:
                             models=lambda: (self.src, self.tgt),
                             ckpt=Checkpoint("perf-stage1", {"t": time.time()}, root=self.tmp / "s1"),
                             speed=self.speed, log=self.log)
-        if plugin.stats == "moments":
-            moments()
-        _sync()
-        t0 = time.perf_counter()
-        self.base, _ = plugin().fit(s1, ctx)
-        _sync()
-        out["solve_and_select_s"] = round(time.perf_counter() - t0, 2)
-        out["peak_gib"] = _peak()
-        return out
+        return ctx, out, moments
 
     # -- stage 2 ------------------------------------------------------------------------------------------------------
     def stage2(self, n_train: int, steps: int) -> dict[str, object]:
@@ -345,7 +373,7 @@ def loop(pair: str, map_name: str) -> dict[str, object]:
 
 
 def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: str | None = None,
-         steps: int = 6) -> dict[str, object]:
+         steps: int = 6, nus: tuple[int, ...] = ()) -> dict[str, object]:
     """Time ``stage`` (or ``all``) of ``pair``'s map ``map_name`` (default: its first fitted map), or of method preset
     ``preset`` on the pair's models (e.g. ``kvlingo`` on the 0.6B -> 1.7B smoke pair), at size ``n``."""
     from kvt.config.load import load_pair
@@ -363,7 +391,9 @@ def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: 
         "torch": torch.__version__, "tf": transformers.__version__, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ",
                                                                                          time.gmtime())}
     for s in STAGES if stage == "all" else (stage,):
-        if s == "stage1":
+        if s == "nu":
+            out[s] = pf.nu_sweep(n, nus)
+        elif s == "stage1":
             out[s] = pf.stage1(n)
         elif s == "stage2":
             out[s] = pf.stage2(max(n, 2 * pf.method.stage2.optim.eff_batch) if pf.method.stage2 else n, steps)  # type: ignore[union-attr]

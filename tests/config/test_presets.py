@@ -93,11 +93,16 @@ def test_endpoints() -> None:
 
 def test_eval_registry() -> None:
     reg = load_evals()
-    assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "think_only": 10,
-                                                           "mistral13": 13, "off12": 12, "ernie3": 3}
+    assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "core13": 13, "screen6": 6,
+                                                           "think_only": 10, "mistral13": 13, "off12": 12, "ernie3": 3}
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval_think", "bcb_think"}
+    # the Qwen ladder suite (user, 2026-10-21): mistral13 with zebralogic; only zebralogic thinks
+    assert list(reg.suites["core13"]) == [e if e != "zebralogic_cot" else "zebralogic" for e in reg.suites["mistral13"]]
+    assert [i for i in reg.suites["core13"] if reg.evals[i].thinking] == ["zebralogic"]
+    assert set(reg.suites["screen6"]) <= set(reg.suites["core13"])
     g = load_globals()
     assert g.items.filter_tokenizer == "qwen3-1.7b" and g.evals.context_cap == 32768 and g.runner.screen_n == 100
+    assert (g.runner.screen_suite, g.runner.full) == (None, True)
     for e in reg.evals.values():
         assert e.seed == 0 and (e.sampling is None) == (e.mode == "choice")
         # the profile is the thinking flag's, except Mistral's visible-CoT ZebraLogic (thinking off, think profile)
@@ -172,11 +177,12 @@ NO_INTERCEPT = {"stage1.intercept": {"*": "none"}}
 GLM_INTERCEPT = {"stage1.intercept": {"*": "none", "index": "auto"}}   # old hard-coded glm5_map.py:978-989 rule
 REPLACEMENT: dict[str, tuple[Callable[[], MethodConfig], dict[str, object]]] = {
     "1017_receiver_sup1k": (lambda: load_method("kvlingo"), NO_INTERCEPT),
-    "1018_glm5_sup1k": (lambda: _pair_map("glm4.7-flash__glm5.3", "sup1k"), GLM_INTERCEPT),
-    "1018_glm5_sup1k_nu16": (lambda: _pair_map("glm4.7-flash__glm5.3", "sup1k_nu16"), GLM_INTERCEPT),
-    # fitted WITHOUT <s>: read-only legacy entries (DECISIONS #7; their legacy_run_key is checked below)
+    # stage-1 docs at 31500 / 31488 tokens of the Qwen-cut pool: read-only legacy entries since the per-tokenizer pools
+    # (2026-10-21; their legacy_run_key is checked below); the no-<s> Mistral ones also by DECISIONS #7
+    "1018_glm5_sup1k": (lambda: _pair_map("glm4.7-flash__glm5.3", "legacy_sup1k"), GLM_INTERCEPT),
+    "1018_glm5_sup1k_nu16": (lambda: _pair_map("glm4.7-flash__glm5.3", "legacy_sup1k_nu16"), GLM_INTERCEPT),
     "1018_mistral_sup1k_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "legacy_sup1k"), NO_INTERCEPT),
-    "1018_mistral_sup1k_nu16_bos_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "sup1k_nu16"),
+    "1018_mistral_sup1k_nu16_bos_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "legacy_sup1k_nu16_bos"),
                                            NO_INTERCEPT),
     "1018_mistral_sup1k_nu16_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "legacy_sup1k_nu16"),
                                        NO_INTERCEPT),
@@ -422,9 +428,14 @@ def test_eval_selections_are_what_ran() -> None:
     reg = load_evals()
     sel = {n: resolve_evals(load_pair(n).evals, reg.suites) for n in _stems("pairs")}
     ladder = list(reg.suites["ladder"])
-    assert sorted(sel["qwen3-1.7b__qwen3-8b"]) == sorted(list(reg.suites["full18"]) + ["deveval_think", "bcb_think"])
-    for n in ("qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b", "qwen3-4b__qwen3-8b",
-              "qwen3-4b__qwen3-14b", "qwen3-4b__qwen3-32b"):
+    # the ladder pairs run core13 (user, 2026-10-21); the 8B selection also keeps the long-QA _think evals its task
+    # maps / controls are evaluated on (own_task, qwen8b-task)
+    core13 = list(reg.suites["core13"])
+    assert sel["qwen3-1.7b__qwen3-8b"] == core13 + ["quality_think", "contractnli_think", "bamboo_think",
+                                                    "longhealth_think", "longbench2_think"]
+    for n in ("qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b"):
+        assert sel[n] == core13, n
+    for n in ("qwen3-4b__qwen3-8b", "qwen3-4b__qwen3-14b", "qwen3-4b__qwen3-32b"):
         assert sel[n] == ladder, n
     assert sel["ministral-3b__mistral-128b"] == list(reg.suites["mistral13"])
     assert sel["glm4.7-flash__glm5.3"] == list(reg.suites["think_only"]) and len(sel["glm4.7-flash__glm5.3"]) == 10
@@ -432,25 +443,36 @@ def test_eval_selections_are_what_ran() -> None:
 
 
 def test_answer_caps() -> None:
-    """DECISIONS #5: the canonical cap is 1024; the 8B answer set (cap-4096 turns truncated) is named as such."""
+    """DECISIONS #5: the canonical cap is 1024, for every receiver (user, 2026-10-21: no cap-4096 8B exception)."""
     def cap(pair: str, m: str = "sup1k") -> int:
         return load_pair(pair).maps[m].method.stage2.data.answers_cap   # type: ignore[union-attr]
 
     assert load_method("kvlingo").stage2.data.answers_cap == 1024     # type: ignore[union-attr]
-    assert cap("qwen3-1.7b__qwen3-8b") == cap("qwen3-4b__qwen3-8b") == 4096
-    assert cap("qwen3-1.7b__qwen3-4b") == cap("glm4.7-flash__glm5.3") == cap("ernie-0.3b__ernie-21b") == 1024
+    for pair in ("qwen3-4b__qwen3-8b", "qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b",
+                 "glm4.7-flash__glm5.3", "ernie-0.3b__ernie-21b"):   # the ladder: one recipe (user, 2026-10-21)
+        assert cap(pair) == 1024, pair
 
 
 def test_legacy_entries() -> None:
-    """DECISIONS #7 (Mistral maps fitted without <s>) and the GLM legacy multi-provider sets (ifc_P1-configs #3)."""
+    """DECISIONS #7 (Mistral maps fitted without <s>), the 31500 / 31488-token maps of 1018 (legacy since the
+    per-tokenizer pools, 2026-10-21) and the GLM legacy multi-provider sets (ifc_P1-configs #3)."""
     maps = load_pair("ministral-3b__mistral-128b").maps
     for name, stem in (("legacy_sup1k", "1018_mistral_sup1k_L31500"),
                        ("legacy_sup1k_nu16", "1018_mistral_sup1k_nu16_L31500")):
         rc = json.loads((LEGACY_RC / f"{stem}.json").read_text())
         assert maps[name].legacy_run_key == f"rc-{rc['run_hash']}" and not _legacy(rc, "base").get("bos")
-    assert {n for n, m in maps.items() if m.legacy_run_key} == {"legacy_sup1k", "legacy_sup1k_nu16"}
-    assert all(m.legacy_run_key is None for p in _stems("pairs") if p != "ministral-3b__mistral-128b"
-               for m in load_pair(p).maps.values())
+    keyed = {("ministral-3b__mistral-128b", "legacy_sup1k_nu16_bos"): "1018_mistral_sup1k_nu16_bos_L31500",
+             ("glm4.7-flash__glm5.3", "legacy_sup1k"): "1018_glm5_sup1k",
+             ("glm4.7-flash__glm5.3", "legacy_sup1k_nu16"): "1018_glm5_sup1k_nu16"}
+    for (pair, name), stem in keyed.items():
+        rc = json.loads((LEGACY_RC / f"{stem}.json").read_text())
+        assert load_pair(pair).maps[name].legacy_run_key == f"rc-{rc['run_hash']}"
+    assert {n for n, m in maps.items() if m.legacy_run_key} == {"legacy_sup1k", "legacy_sup1k_nu16",
+                                                                "legacy_sup1k_nu16_bos"}
+    assert {n for n, m in load_pair("glm4.7-flash__glm5.3").maps.items() if m.legacy_run_key} == {
+        "legacy_sup1k", "legacy_sup1k_nu16"}
+    assert all(m.legacy_run_key is None for p in _stems("pairs")
+               if p not in ("ministral-3b__mistral-128b", "glm4.7-flash__glm5.3") for m in load_pair(p).maps.values())
     glm = load_pair("glm4.7-flash__glm5.3").backends
     assert set(glm.legacy) == {"answers", "native:glm5.3"}
     assert all(set(v) == {"glm5.3-zai-fp8", "legacy-glm5.3-sail-research-fp8"} for v in glm.legacy.values())

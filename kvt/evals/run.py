@@ -3,7 +3,9 @@ present).
 
 :func:`run_eval` loads what the arm needs (decoding model, source + map for mapped arms, the control weights, a local
 or OpenRouter generator) and calls :func:`run_loaded`, which does the work on already loaded objects (tests drive it
-with toy adapters):
+with toy adapters). :func:`run_works` runs several evals of one arm (a batched step process): choice evals one after
+another, every generate / traces eval in ONE generator call, each eval closed (and its node marked done) when its
+last row lands:
 
 1. Items: the eval's items on ``items`` in fill order (``kvt.evals.protocol.eval_items``; traces: the task split), the
    first ``n`` (n clips the item count), then this shard's part (``generate.shard_items``).
@@ -11,8 +13,8 @@ with toy adapters):
    shard count as present, so a larger n, another shard count or a crash resumes without redoing a row.
 3. Prompts in the decoding model's format (``build_prompt``); each item's prefix per arm (``arms.prefix_provider``,
    keyed by the prefix ids so a document's questions share one build), jobs grouped by document.
-4. Mode: ``choice`` (local) -> ``choice.run_choice``; ``generate`` -> first pass + retry; ``traces`` -> first pass
-   only, ids kept, local only. Rows stream into the RowLog (flushed every 32 rows / 30 s, on SIGTERM and at close).
+4. Mode: ``choice`` (local) -> ``choice.run_choice``; ``generate`` -> first pass + retry in one stream
+   (``generate.GenPlan``); ``traces`` -> first pass only, ids kept, local only. Rows stream into the RowLog (flushed every 32 rows / 30 s, on SIGTERM and at close).
 
 The header is written with the first row (an OpenRouter arm's ``served_pin`` is that row's served endpoint; later
 rows that drift raise in the generator). Returns the base result path (the shard files sit next to it).
@@ -37,7 +39,7 @@ from kvt.evals.arms import MAP_DTYPES, prefix_provider
 from kvt.evals.base import RESULTS_FORMAT, ArmId, BenchItem, ItemSet, ResultHeader, ResultRow
 from kvt.evals.benches import bench as get_bench
 from kvt.evals.choice import ChoiceJob, run_choice
-from kvt.evals.generate import GenJob, RowContext, out_of_budget, run_generate, shard_items
+from kvt.evals.generate import GenJob, GenPlan, RowContext, out_of_budget, run_plans, shard_items
 from kvt.evals.protocol import build_prompt, eval_items
 from kvt.gen.base import Generator
 from kvt.maps.artifact import SlotMap
@@ -48,7 +50,7 @@ from kvt.store.rowlog import RowLog, read_with_shards, shard_path
 if TYPE_CHECKING:
     from transformers import PreTrainedTokenizerBase
 
-__all__ = ["Loaded", "load_arm", "run_eval", "run_loaded", "wanted_items"]
+__all__ = ["EvalWork", "Loaded", "load_arm", "run_eval", "run_loaded", "run_works", "wanted_items"]
 
 log = logging.getLogger(__name__)
 PIN_KEYS = ("slug", "provider", "quantization")
@@ -118,29 +120,110 @@ class _Writer:
             self.log.close()
 
 
+@dataclass(frozen=True)
+class EvalWork:
+    """One eval node of a step process: the eval, its item set, ``n`` and shard. ``on_done`` runs once its rows are
+    complete and flushed (generate mode: when its last row lands, so its score can start while other evals of the
+    process still decode)."""
+
+    spec: EvalSpec
+    items: ItemSet
+    n: int
+    shard: int | None = None
+    n_shards: int = 1
+    filter_tok: PreTrainedTokenizerBase | None = None
+    on_done: Callable[[], None] = lambda: None
+
+
 def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], n: int,
                items: ItemSet, shard: int | None, n_shards: int, speed: SpeedConfig, rules: GlobalsConfig,
                filter_tok: PreTrainedTokenizerBase | None, code_commit: str = "unknown",
                root: Callable[[str], Path] = paths.hot) -> Path:
-    """The step body on loaded objects (module doc). ``root`` maps a relpath to its location (hot by default)."""
+    """The step body of one eval on loaded objects (:func:`run_works`); returns its base result path."""
+    return run_works([EvalWork(spec, items, n, shard, n_shards, filter_tok)], arm, loaded, models=models, speed=speed,
+                     rules=rules, code_commit=code_commit, root=root)[0]
+
+
+def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec],
+              speed: SpeedConfig, rules: GlobalsConfig, code_commit: str = "unknown",
+              root: Callable[[str], Path] = paths.hot) -> list[Path]:
+    """The step bodies of ``works`` (evals of one arm) on loaded objects (module doc). Choice evals run one after
+    another; every generate / traces eval shares ONE generator call (``generate.run_plans``: first passes and
+    retries of all of them in one stream). ``root`` maps a relpath to its location (hot by default). Returns each
+    work's base result path."""
+    gen = loaded.generator
+    writers: list[_Writer] = []
+    plans: list[GenPlan] = []
+    bases: list[Path] = []
+
+    def prefix(ids: tuple[int, ...]):  # noqa: ANN202
+        if not ids or arm.backend.kind != "hf":
+            return None             # nothing to prefill / a remote backend receives the whole turn
+        key = arm.label + "|" + hashlib.sha256(json.dumps(list(ids)).encode()).hexdigest()[:16]
+        return prefix_provider(arm, key, ids, source=loaded.source, slot_map=loaded.slot_map)
+
+    try:
+        for w in works:
+            spec = w.spec
+            prompts, have, writer, base = _open(w, arm, loaded, models=models, rules=rules, code_commit=code_commit,
+                                                root=root)
+            writers.append(writer)
+            bases.append(base)
+
+            def finish(writer: _Writer = writer, w: EvalWork = w) -> None:
+                writer.close()
+                log.info("%s %s: %d new rows -> %s", w.spec.id, arm.label, writer.n, writer.path)
+                w.on_done()
+
+            if spec.mode == "choice":
+                if loaded.decoder is None:
+                    raise ValueError(f"{spec.id}: choice evals need a local decoding model")
+                jobs = [ChoiceJob(it, p, prefix(p.ids[:p.context_len])) for it, p in prompts]
+                run_choice(spec, arm, jobs, loaded.decoder, speed=speed, served=dict(loaded.served or {}),
+                           sink=writer)
+                finish()
+                continue
+            if gen is None:
+                raise ValueError(f"{spec.id}: generate / traces evals need a generator")
+            gjobs = _by_document([GenJob(it, p, prefix(p.ids[:p.context_len])) for it, p in prompts],
+                                 key=lambda j: j.prefix.key if j.prefix is not None else j.item.id)
+            ctx = RowContext(spec=spec, arm=arm, rules=rules, fmt=for_spec(loaded.model, loaded.tok),
+                             keep_ids=spec.mode == "traces" or w.items != "eval")
+            plans.append(GenPlan(ctx, gjobs, stop_ids=stop_ids(ctx.fmt, loaded.tok), have=have, sink=writer,
+                                 on_done=finish))
+        if plans:
+            assert gen is not None
+            run_plans(plans, gen)
+    finally:
+        for writer in writers:
+            writer.close()
+    return bases
+
+
+def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], rules: GlobalsConfig,
+          code_commit: str, root: Callable[[str], Path]) -> tuple[list, dict[str, ResultRow], _Writer, Path]:
+    """One work's unfinished items with their prompts, its stored rows, its RowLog writer and base path (module doc,
+    1-3)."""
+    spec, items = w.spec, w.items
     bench = get_bench(spec.bench)
     if spec.mode == "traces" and (items == "eval" or arm.backend.kind != "hf"):
         raise ValueError(f"{spec.id}: traces run locally on task_train / task_val (ids are trained on as generated)")
-    wanted = wanted_items(spec.id, eval_items(spec, bench, items, filter_tok, rules=rules), n, shard=shard,
-                          n_shards=n_shards)
+    wanted = wanted_items(spec.id, eval_items(spec, bench, items, w.filter_tok, rules=rules), w.n, shard=w.shard,
+                          n_shards=w.n_shards)
     fields = arm_fields(arm, models)
     rkey = result_key(spec=spec, bench_version=bench.version, items=items, arm=fields, rules=rules)
     base = root(paths.result_rel(spec.id, arm.path_segment(), rkey))
     old_header, old_rows = read_with_shards(base)
     have = {rid: ResultRow.from_json(r) for rid, r in old_rows.items()}
+    pin = old_header.get("served_pin") if old_header else None
     header = ResultHeader(format=RESULTS_FORMAT, result_key=rkey, eval_id=spec.id, bench=spec.bench,
                           bench_version=bench.version, items=items, protocol=spec.protocol(), arm=fields,
-                          arm_label=arm.label, shard=shard, n_shards=n_shards, code_commit=code_commit, env=_env(),
-                          served_pin=old_header.get("served_pin") if old_header else None,  # type: ignore[arg-type]
+                          arm_label=arm.label, shard=w.shard, n_shards=w.n_shards, code_commit=code_commit,
+                          env=_env(), served_pin=pin,  # type: ignore[arg-type]
                           created=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                           globals=rules.part(*result_globals(spec)))
     hdr: dict[str, object] = plain(header)  # type: ignore[assignment]
-    writer = _Writer(base if shard is None else shard_path(base, shard), hdr,
+    writer = _Writer(base if w.shard is None else shard_path(base, w.shard), hdr,
                      pin_from_rows=arm.backend.kind == "openrouter")
     gen = loaded.generator
     if arm.backend.kind == "openrouter" and gen is not None and getattr(gen, "served_pin", None) is None:
@@ -155,32 +238,9 @@ def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[st
             return False
         return spec.budget_retry is None or not out_of_budget(first) or f"{it.id}|retry" in have
 
-    def prefix(ids: tuple[int, ...]):  # noqa: ANN202
-        if not ids or arm.backend.kind != "hf":
-            return None             # nothing to prefill / a remote backend receives the whole turn
-        key = arm.label + "|" + hashlib.sha256(json.dumps(list(ids)).encode()).hexdigest()[:16]
-        return prefix_provider(arm, key, ids, source=loaded.source, slot_map=loaded.slot_map)
-
     qonly = arm.kind == "qonly"
     prompts = [(it, build_prompt(spec, it, loaded.model, loaded.tok, qonly=qonly)) for it in wanted if not finished(it)]
-    try:
-        if spec.mode == "choice":
-            if loaded.decoder is None:
-                raise ValueError(f"{spec.id}: choice evals need a local decoding model")
-            jobs = [ChoiceJob(it, p, prefix(p.ids[:p.context_len])) for it, p in prompts]
-            run_choice(spec, arm, jobs, loaded.decoder, speed=speed, served=dict(loaded.served or {}), sink=writer)
-        else:
-            if gen is None:
-                raise ValueError(f"{spec.id}: generate / traces evals need a generator")
-            gjobs = _by_document([GenJob(it, p, prefix(p.ids[:p.context_len])) for it, p in prompts],
-                                 key=lambda j: j.prefix.key if j.prefix is not None else j.item.id)
-            ctx = RowContext(spec=spec, arm=arm, rules=rules, fmt=for_spec(loaded.model, loaded.tok),
-                             keep_ids=spec.mode == "traces" or items != "eval")
-            run_generate(ctx, gjobs, gen, stop_ids=stop_ids(ctx.fmt, loaded.tok), have=have, sink=writer)
-    finally:
-        writer.close()
-    log.info("%s %s: %d new rows -> %s", spec.id, arm.label, writer.n, writer.path)
-    return base
+    return prompts, have, writer, base
 
 
 # ------------------------------------------------------------------------------------------------- loading

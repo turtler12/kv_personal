@@ -68,6 +68,24 @@ def _kind(a: argparse.Namespace) -> int:
     return rc
 
 
+def _fit(a: argparse.Namespace) -> int:
+    """``kvt fit P`` (the pipeline's stats + fit nodes, :func:`_kind`) or ``kvt fit --pair P --map M --stage1-only
+    --nu 2,4,8`` (a stage-1 nu sweep of that map's recipe, :func:`kvt.fit.nu_sweep`)."""
+    if not a.stage1_only:
+        if a.pipeline is None or a.nu is not None or a.pair is not None:
+            raise SystemExit("kvt fit: give a pipeline, or --pair P --map M --stage1-only --nu N,N,...")
+        return _kind(a)
+    if a.pipeline is not None or None in (a.pair, a.map, a.nu):
+        raise SystemExit("kvt fit --stage1-only needs --pair, --map and --nu (and no pipeline)")
+    from kvt.config.schema import SpeedConfig
+    from kvt.fit import config_context, fit_inputs, nu_sweep
+
+    nus = tuple(int(x) for x in a.nu.split(","))
+    fi = fit_inputs(config_context((a.pair,)), a.pair, a.map)
+    print(nu_sweep(fi, nus, speed=SpeedConfig().over(fi.pair.speed), log=lambda s: print(s, flush=True)))
+    return 0
+
+
 def _plot(a: argparse.Namespace) -> int:
     """One plot of a pipeline: its ``plot-<plot>/<phase>`` step, run by hand."""
     from kvt.pipeline.steps import run_step
@@ -173,8 +191,11 @@ def _smoke(a: argparse.Namespace) -> int:
 def _perf(a: argparse.Namespace) -> int:
     from kvt.perf import perf
 
-    got = json.dumps(perf(a.pair, a.stage, n=a.n, map_name=a.map, preset=a.preset, steps=a.steps), indent=1,
-                     default=str)
+    nus = tuple(int(x) for x in a.nu.split(",")) if a.nu else ()
+    if (a.stage == "nu") != bool(nus):
+        raise SystemExit("kvt perf: --nu goes with --stage nu (and only there)")
+    got = json.dumps(perf(a.pair, a.stage, n=a.n, map_name=a.map, preset=a.preset, steps=a.steps, nus=nus),
+                     indent=1, default=str)
     if a.out is not None:
         a.out.write_text(got + "\n")
     print(got)
@@ -231,8 +252,17 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--pipeline", type=Path, required=True, help="pipeline TOML")
     sp.add_argument("--from-runner", action="store_true", help=argparse.SUPPRESS)
 
+    sp = cmd("fit", _fit, "Run the stats and fit steps of a pipeline by hand, or a stage-1 nu sweep of one map.")
+    sp.add_argument("pipeline", type=Path, nargs="?", help="pipeline TOML")
+    sp.add_argument("--match", default="*", help="glob on the step's logical id (e.g. '<source>__<receiver>/*')")
+    sp.add_argument("--stage1-only", action="store_true",
+                    help="nu sweep: stage 1 of --map at every --nu from one moments pass, scored by the held-out "
+                         "boundary NLL + NRMSE on its select docs (table + knee plot under stats/<pair>/<stats_key>/)")
+    sp.add_argument("--pair", help="the pair (with --stage1-only)")
+    sp.add_argument("--map", help="the pair's reldepth_ridge map whose recipe is swept (with --stage1-only)")
+    sp.add_argument("--nu", help="comma-separated nu values, e.g. 2,4,8,16 (with --stage1-only)")
+
     for name, help_ in (("answers", "Generate the answer sets of a pipeline by hand."),
-                        ("fit", "Run the stats and fit steps of a pipeline by hand."),
                         ("eval", "Run the native and mapped / control eval steps of a pipeline by hand."),
                         ("score", "Run the score steps of a pipeline by hand.")):
         sp = cmd(name, _kind, help_)
@@ -273,11 +303,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = cmd("perf", _perf, "Time pipeline stages at small n on a pair's real models (JSON).")
     sp.add_argument("--pair", required=True)
-    sp.add_argument("--stage", required=True, choices=("stage1", "stage2", "answers", "eval", "loop", "all"))
+    sp.add_argument("--stage", required=True, choices=("stage1", "nu", "stage2", "answers", "eval", "loop", "all"))
     sp.add_argument("--n", type=int, default=8, help="docs / examples / rows / items per stage")
     sp.add_argument("--map", help="the pair's map whose recipe is timed (default: its first fitted map)")
     sp.add_argument("--preset", help="time this method preset on the pair's models instead of a pair map")
     sp.add_argument("--steps", type=int, default=6, help="stage-2 optimizer steps")
+    sp.add_argument("--nu", help="comma-separated nu values of --stage nu")
     sp.add_argument("--out", type=Path, help="also write the JSON here")
 
     sp = cmd("bench", _bench, "Prefill-speedup benchmark of a mapped arm (rule 6).")
@@ -290,7 +321,27 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+COMPILE_CACHE = "inductor"
+"""``<hot>/_hot/inductor``: torch Inductor's compile cache (Triton kernels under it), one per pod."""
+
+
+def _compile_cache() -> None:
+    """Point torch's Inductor compile cache (and so Triton's) at hot disk instead of its /tmp default. Every
+    ``kvt`` process and the step processes it launches (they inherit the variable) then reuse the compiled decode and
+    fused prefill graphs that any earlier process of the pod built, also after /tmp is wiped. This sets the location
+    only (no kvt knob is read): compiled code is the same wherever it is stored. Skipped when ``KVT_HOT`` is unset."""
+    import os
+
+    from kvt import paths
+
+    try:
+        os.environ["TORCHINDUCTOR_CACHE_DIR"] = str(paths.hot_only() / COMPILE_CACHE)
+    except paths.RootNotSet:
+        pass
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Parse ``argv`` and dispatch to the subcommand; return the process exit code."""
     args = build_parser().parse_args(argv)
+    _compile_cache()
     return int(args.handler(args))

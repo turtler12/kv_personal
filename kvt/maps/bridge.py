@@ -9,7 +9,7 @@ A "mapper" is a :class:`~kvt.maps.artifact.SlotMap` (applied at ``map_dtype``) o
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, TypeAlias
 
 import torch
@@ -22,18 +22,48 @@ if TYPE_CHECKING:
 
 Mapper: TypeAlias = "SlotMap | Callable[[Slots], Slots]"
 
-__all__ = ["Mapper", "map_slots", "mapped_cache", "mapped_prefix", "source_slots"]
+__all__ = ["Mapper", "map_slots", "mapped_cache", "mapped_prefix", "packed_source_slots", "source_slots", "stacked"]
 
 
 def source_slots(source: ModelAdapter, ids: Tensor, *, stride: int = 1) -> Slots:
-    """The source's RoPE-free slots of unpadded ``ids`` [B, T] (positions 0..T-1): its prefill, then ``to_slots``.
-    The native cache is dropped before returning."""
+    """The source's RoPE-free slots of unpadded ``ids`` [B, T] (positions 0..T-1): its prefill, then ``to_slots``,
+    each slot's layers as views of one buffer (:func:`stacked`). The native cache is dropped before returning."""
     if ids.ndim != 2:
         raise ValueError(f"source_slots takes ids [B, T], got {tuple(ids.shape)}")
     out = source.prefill(ids.to(source.input_device), logits_to_keep=1)
     slots = source.to_slots(out.cache, stride=stride)
     del out
-    return slots
+    return stacked(slots)
+
+
+def packed_source_slots(source: ModelAdapter, ids: Sequence[Sequence[int]]) -> Slots:
+    """The RoPE-free slots ``[1, sum T, w]`` of several unpadded sequences ``ids`` one after another, from ONE packed
+    prefill (``source.pack``: each sequence at positions 0..T_i-1, attending to itself only), each slot's layers
+    stacked (:func:`stacked`). Equal to :func:`source_slots` of each sequence, concatenated."""
+    lens = [len(i) for i in ids]
+    dev = source.input_device
+    flat = torch.tensor([[t for seq in ids for t in seq]], dtype=torch.long).to(dev, non_blocking=True)
+    pos = torch.cat([torch.arange(n, device=dev) for n in lens])[None]
+    with source.pack(lens, lens):  # type: ignore[attr-defined]
+        out = source.forward(flat, source.new_cache(1), position_ids=pos, logits_to_keep=1)
+    slots = source.to_slots(out.cache, positions=pos)
+    del out
+    return stacked(slots)
+
+
+def stacked(slots: Slots) -> Slots:
+    """``slots`` with each slot's layers (of one shape, dtype and device) as views ``[B, T, w]`` of one
+    ``[B, T, n_layers, w]`` buffer, in layer order: a map reading a band of consecutive source layers then reads one
+    strided view of it instead of a concatenated copy (``kvt.maps.trainable``). Values are unchanged."""
+    out: Slots = {}
+    for name, per in slots.items():
+        live = [t for t in per if t is not None]
+        if len(live) < 2 or len({(t.shape, t.dtype, t.device) for t in live}) > 1:
+            out[name] = list(per)
+            continue
+        views = iter(torch.stack(live, dim=2).unbind(2))
+        out[name] = [None if t is None else next(views) for t in per]
+    return out
 
 
 def map_slots(slots: Slots, mapper: Mapper, *, map_dtype: torch.dtype | None) -> Slots:

@@ -1,19 +1,26 @@
-"""Stage-2 forwards through a (source, receiver) pair, ONE example per forward. With ``p`` = prefix length and ``c`` =
-continuation length, an example takes three unpadded forwards:
+"""Stage-2 forwards through a (source, receiver) pair, one example or one PACK of examples per forward, never
+padded. With ``p`` = prefix length and ``c`` = continuation length, an example takes three forwards:
 
 * SOURCE prefill of ``Example.source_ids`` -> its RoPE-free slots ``[1, p, w]`` (``kvt.maps.bridge.source_slots``).
 * STUDENT: the mapped prefix (``bridge.mapped_cache``) as a frozen receiver cache at positions ``0..p-1``, then the
   continuation at ``p..p+c-1`` with no mask: each query sees the whole prefix and the continuation causally, which the
   adapters run as lower-right causal attention without a materialised mask (flash on CUDA). Logits of continuation
   row j are the next-token distribution after ``cont[j]``.
-* TEACHER: the receiver on the whole example (prefix + cont) alone, keeping its last ``c`` logits.
+* TEACHER: the receiver on the whole example (prefix + cont) alone, keeping its final hidden states at the last
+  ``c`` rows (the output-embedding input; memoised, ``kvt.train.teacher``); the logits at the supervised rows are the
+  output embedding of those rows (:func:`output_head`), applied at every visit.
 
-Why one at a time: at stage-2 lengths (thousands of prefix tokens) every forward is compute-bound, so packing examples
-into a padded batch only adds pad FLOPs and a 2-D mask, and the mask is what keeps attention off the flash kernel.
+Packing (:meth:`PairObjective.packs`): a short example (a ~100-token prompt + 1024 rows) is bound by kernel-launch and
+Python overhead, not by the GPU. When both adapters can ``pack`` (GQA), examples are grouped first fit up to
+``Stage2Speed.pack_bytes`` (from free memory) and each group runs as ONE source prefill, ONE map application and ONE
+student forward (the adapters' ``pack``: B = 1, every example attending only to its own keys, flash varlen on CUDA),
+whose loss is the per-example losses (``StudentOut.example``) and whose backward is one pass. Exact: each example's
+outputs are those of its own forward; only kernel tiling changes. A long example stays alone. Padding would add pad
+FLOPs and a 2-D mask (and the mask is what keeps attention off flash), so nothing is ever padded.
 
 Supervised rows = ``Example.mask`` (the only loss mask; built by ``kvt/data/examples.py``): every output is packed at
-exactly those rows, and the teacher memo is keyed by them (``teacher_key``). Index tensors are built on the host and
-sent with non-blocking copies from page-locked memory, so a forward never waits on the host.
+exactly those rows; a teacher memo entry holds every continuation row, so one entry serves any mask. Index tensors are
+built on the host and sent with non-blocking copies from page-locked memory, so a forward never waits on the host.
 
 :class:`PairObjective` ties the forwards to a mapper, the teacher memo and the held-out source cache: the training
 objective of ``kl_distill`` and the shared held-out KL evaluator. A mapper is the TrainableMap (training path: fp32,
@@ -32,7 +39,7 @@ import torch
 from torch import Tensor, nn
 from torch.utils.checkpoint import checkpoint
 
-from kvt.config.keys import h16, teacher_key
+from kvt.config.keys import teacher_key
 from kvt.config.schema import LossConfig, SpeedConfig
 from kvt.data.base import Example
 from kvt.maps import bridge
@@ -87,6 +94,7 @@ class Stage2Speed:
 
     recompute: bool
     src_cache_bytes: int
+    pack_bytes: int = 0         # estimated bytes of one packed forward (0: one example per forward)
 
     def record(self) -> dict[str, object]:
         return dict(self.__dict__)
@@ -95,10 +103,9 @@ class Stage2Speed:
 class PairObjective:
     """The stage-2 objective over a (source, receiver) pair (module doc).
 
-    ``teacher`` = the memo (``teacher_topk`` = the KL term's top-K setting, None = exact); train teachers are memoised
-    only with ``memo_train`` (an example revisited later), held-out teachers always (``heldout=True``: persisted on
-    disk too). Held-out source slots are kept on ``device`` up to ``speed.src_cache_bytes`` (the source is frozen:
-    exact)."""
+    ``teacher`` = the memo of teacher hidden states (``teacher_topk`` = the KL term's top-K setting, None = exact);
+    train teachers are memoised with ``memo_train``, held-out teachers always. Held-out source slots are kept on
+    ``device`` up to ``speed.src_cache_bytes`` (the source is frozen: exact)."""
 
     def __init__(self, src: ModelAdapter, tgt: ModelAdapter, teacher: TeacherMemo, *, teacher_topk: int | None,
                  speed: Stage2Speed, device: torch.device | str, memo_train: bool) -> None:
@@ -106,8 +113,13 @@ class PairObjective:
         self.speed, self.device, self.memo_train = speed, torch.device(device), memo_train
         self._keys: dict[int, tuple[Example, str]] = {}
         self._rows: dict[int, tuple[Example, Tensor | None]] = {}
-        self._src_cache: dict[int, tuple[Example, Slots]] = {}
+        self._src_cache: dict[tuple[int, ...], tuple[tuple[Example, ...], Slots]] = {}
         self.src_cache_bytes = 0
+        self.head = output_head(tgt)
+        self._head_checked = False
+        self._sizes = (src.cache.bytes_per_token(2), tgt.cache.bytes_per_token(2), vocab_size(tgt))
+        self.packable = speed.pack_bytes > 0 and not speed.recompute and all(
+            callable(getattr(a, "pack", None)) for a in (src, tgt))
 
     def rows(self, ex: Example) -> Tensor | None:
         """The supervised rows of ``ex`` on ``device`` (None = every row), built once per example."""
@@ -120,8 +132,7 @@ class PairObjective:
     def teacher_key(self, ex: Example) -> str:
         hit = self._keys.get(id(ex))
         if hit is None:
-            key = teacher_key(receiver=self.tgt.spec, example_id=ex.id, tokens_sha=h16(list(ex.prefix) + list(ex.cont)),
-                              teacher_topk=self.topk, loss_rows=ex.mask)
+            key = teacher_key(receiver=self.tgt.spec, example_id=ex.id, prefix=ex.prefix, cont=ex.cont)
             self._keys[id(ex)] = hit = (ex, key)
         return hit[1]
 
@@ -134,94 +145,150 @@ class PairObjective:
         return self.tgt.per_layer_capture(layers, attn_out="attn_out" in fields, attn_probs="attn_probs" in fields,
                                           hidden="hidden" in fields)
 
-    def _teacher_forward(self, ex: Example, cfg: LossConfig | None = None) -> tuple[TeacherOut, PerLayerTrace | None]:
-        """The teacher over every continuation row of ``ex`` (one unpadded forward), plus the per-layer trace of
-        ``cfg``'s per-layer terms when ``cfg`` is given."""
+    def logits(self, hidden: Tensor) -> Tensor:
+        """Receiver logits of final hidden rows ``hidden`` [N, d] on ``device`` (its output embedding)."""
+        return self.head(hidden.to(self.head.weight.device)).to(self.device)
+
+    def _teacher_forward(self, ex: Example, cfg: LossConfig | None = None) -> tuple[Tensor, PerLayerTrace | None]:
+        """The teacher's final hidden states [c, d] at every continuation row of ``ex`` (one unpadded forward; the
+        output-embedding input), plus the per-layer trace of ``cfg``'s per-layer terms when ``cfg`` is given. The
+        first forward checks that the output embedding of those rows is the forward's logits."""
         tgt, c = self.tgt, len(ex.cont)
         dev = tgt.input_device
         ids = _ids((*ex.prefix, *ex.cont), dev)
+        fed: list[Tensor] = []
+        hook = self.head.register_forward_pre_hook(lambda _m, args: fed.append(args[0]))
         tr = None
-        with torch.no_grad():
-            if cfg is not None:
-                with self._capture(cfg) as tr:
-                    out = tgt.forward(ids, tgt.new_cache(1), position_ids=torch.arange(ids.shape[1], device=dev)[None],
-                                      logits_to_keep=c)
-            else:
-                out = tgt.prefill(ids, logits_to_keep=c)
-        rows = out.logits[0]
-        del out
+        try:
+            with torch.no_grad():
+                if cfg is not None:
+                    with self._capture(cfg) as tr:
+                        out = tgt.forward(ids, tgt.new_cache(1), logits_to_keep=c,
+                                          position_ids=torch.arange(ids.shape[1], device=dev)[None])
+                else:
+                    out = tgt.prefill(ids, logits_to_keep=c)
+        finally:
+            hook.remove()
+        hidden = torch.cat([f[0] for f in fed])[-c:]    # a chunked prefill feeds the head chunk by chunk
+        if not self._head_checked:
+            _check_head(self.logits(hidden), out.logits[0].to(self.device))
+            self._head_checked = True
+        return hidden, tr
+
+    def teacher_hidden(self, ex: Example, *, heldout: bool) -> Tensor:
+        """The teacher's final hidden states [c, d] of ``ex`` (memo first)."""
+        key = self.teacher_key(ex)
+        hidden = self.teacher.get(key)
+        if hidden is None:
+            hidden = self._teacher_forward(ex)[0]
+            if heldout or self.memo_train:
+                self.teacher.put(key, hidden)
+        return hidden
+
+    def _teacher_at(self, hidden: Tensor, rows: Tensor | None) -> TeacherOut:
+        """The TeacherOut at continuation ``rows`` (None = all) of the teacher hidden states ``hidden``: the logits,
+        or their renormalised top-K support for a top-K teacher, on ``device``."""
+        logits = self.logits(hidden if rows is None else hidden[rows.to(hidden.device)])
         if self.topk is None:
-            return TeacherOut(logits=rows, topk_values=None, topk_indices=None, trace=None), tr
-        top_p, top_i = torch.topk(torch.softmax(rows.float(), dim=-1), self.topk, dim=-1)
+            return TeacherOut(logits=logits, topk_values=None, topk_indices=None, trace=None)
+        top_p, top_i = torch.topk(torch.softmax(logits.float(), dim=-1), self.topk, dim=-1)
         return TeacherOut(logits=None, topk_values=top_p / top_p.sum(-1, keepdim=True), topk_indices=top_i,
-                          trace=None), tr
+                          trace=None)
 
     def teacher_out(self, ex: Example, *, heldout: bool) -> TeacherOut:
         """The TeacherOut of ``ex`` over every continuation row (memo first)."""
-        key = self.teacher_key(ex)
-        got = self.teacher.get(key)
-        if got is None:
-            got = self._teacher_forward(ex)[0]
-            if heldout or self.memo_train:
-                self.teacher.put(key, got, heldout=heldout)
-        return got
+        return self._teacher_at(self.teacher_hidden(ex, heldout=heldout), None)
 
-    def _pack_teacher(self, ex: Example, out: TeacherOut) -> TeacherOut:
-        """``out`` at the supervised rows, on ``device`` (a pinned host memo entry: one async copy, then the gather)."""
-        rows = self.rows(ex)
+    def _teacher_pack(self, exs: Sequence[Example], hidden: Sequence[Tensor]) -> TeacherOut:
+        """The TeacherOut of the examples ``exs`` (teacher hidden states ``hidden``) at their supervised rows, one
+        after another (one output-embedding GEMM)."""
+        rows = [self.rows(e) for e in exs]
+        h = torch.cat([hd if r is None else hd[r.to(hd.device)] for hd, r in zip(hidden, rows, strict=True)])
+        return self._teacher_at(h, None)
 
-        def pick(v: Tensor | None) -> Tensor | None:
-            if v is None:
-                return None
-            v = v.to(self.device, non_blocking=True)
-            return v if rows is None else v[rows]
-
-        return TeacherOut(logits=pick(out.logits), topk_values=pick(out.topk_values),
-                          topk_indices=pick(out.topk_indices), trace=None)
+    def _pack_teacher(self, ex: Example, hidden: Tensor) -> TeacherOut:
+        """The TeacherOut of ``ex`` at its supervised rows."""
+        return self._teacher_pack([ex], [hidden])
 
     # -------------------------------------------------------------------------------------------- source
-    def source(self, ex: Example, *, heldout: bool) -> Slots:
-        """The source slots of ``ex`` ``[1, p, w]`` per layer (no grad); held-out ones are kept up to the budget."""
-        hit = self._src_cache.get(id(ex))
+    def source(self, exs: Sequence[Example], *, heldout: bool) -> Slots:
+        """The source slots ``[1, sum p, w]`` per layer of the examples ``exs`` one after another (one packed prefill,
+        no grad); held-out ones are kept up to the budget."""
+        key = tuple(id(e) for e in exs)
+        hit = self._src_cache.get(key)
         if hit is not None:
             return hit[1]
         with torch.no_grad():
-            slots = bridge.source_slots(self.src, _ids(ex.source_ids, self.src.input_device))
+            if len(exs) == 1:
+                slots = bridge.source_slots(self.src, _ids(exs[0].source_ids, self.src.input_device))
+            else:
+                slots = bridge.packed_source_slots(self.src, [e.source_ids for e in exs])
         if heldout and self.speed.src_cache_bytes > 0:
             nb = sum(t.numel() * t.element_size() for per in slots.values() for t in per if t is not None)
             if self.src_cache_bytes + nb <= self.speed.src_cache_bytes:
                 slots = {k: [None if t is None else t.to(self.device) for t in per] for k, per in slots.items()}
-                self._src_cache[id(ex)] = (ex, slots)
+                self._src_cache[key] = (tuple(exs), slots)
                 self.src_cache_bytes += nb
         return slots
 
     # -------------------------------------------------------------------------------------------- student
-    def student(self, ex: Example, mapper: bridge.Mapper, *, map_dtype: torch.dtype | None, heldout: bool,
-                cfg: LossConfig | None = None) -> tuple[Tensor, PerLayerTrace | None]:
-        """Student logits [c, V] of ``ex`` (+ the per-layer trace of ``cfg``'s per-layer terms) through ``mapper``: a
-        SlotMap at ``map_dtype`` (eval path, plain cache) or a callable (training path, frozen cache)."""
+    def packs(self, examples: Sequence[Example]) -> list[list[int]]:
+        """``examples`` (indices) grouped into packed forwards: first fit, in order, while a pack's estimated bytes
+        (:func:`example_bytes`) stay within ``speed.pack_bytes``; one example per forward when the pair cannot pack
+        (an adapter without ``pack``, recompute on). Exact: every example's outputs are those of its own forward."""
+        if not self.packable:
+            return [[i] for i in range(len(examples))]
+        packs: list[list[int]] = []
+        room: list[int] = []
+        for i, e in enumerate(examples):
+            need = example_bytes(e, *self._sizes)
+            j = next((j for j, r in enumerate(room) if r >= need), None)
+            if j is None:
+                packs.append([i])
+                room.append(self.speed.pack_bytes - need)
+            else:
+                packs[j].append(i)
+                room[j] -= need
+        return packs
+
+    def student(self, exs: Sequence[Example], mapper: bridge.Mapper, *, map_dtype: torch.dtype | None,
+                heldout: bool, cfg: LossConfig | None = None) -> tuple[StudentOut, PerLayerTrace | None]:
+        """The student over the examples ``exs`` (one forward; packed when there are several) through ``mapper``: a
+        SlotMap at ``map_dtype`` (eval path, plain cache) or a callable (training path, frozen cache), at the
+        supervised rows, plus the per-layer trace of ``cfg``'s per-layer terms (one example only)."""
         tgt = self.tgt
         dev = tgt.input_device
-        p, c = len(ex.prefix), len(ex.cont)
-        cache = bridge.mapped_cache(self.source(ex, heldout=heldout), mapper, tgt,
-                                    positions=torch.arange(p, device=dev), map_dtype=map_dtype,
-                                    frozen=not isinstance(mapper, SlotMap))
-        ids, pos = _ids(ex.cont, dev), torch.arange(p, p + c, device=dev)[None]
+        p, c = [len(e.prefix) for e in exs], [len(e.cont) for e in exs]
+        positions = torch.cat([torch.arange(n, device=dev) for n in p])
+        cache = bridge.mapped_cache(self.source(exs, heldout=heldout), mapper, tgt, positions=positions,
+                                    map_dtype=map_dtype, frozen=not isinstance(mapper, SlotMap))
+        ids = _ids([t for e in exs for t in e.cont], dev)
+        pos = torch.cat([torch.arange(a, a + b, device=dev) for a, b in zip(p, c, strict=True)])[None]
+        rows = [self.rows(e) for e in exs]
+        example = torch.cat([torch.full((n if r is None else int(r.shape[0]),), i, dtype=torch.long)
+                             for i, (n, r) in enumerate(zip(c, rows, strict=True))])
+        example = example.pin_memory() if self.device.type == "cuda" else example
         tr = None
-        if cfg is not None:
-            with self._capture(cfg) as tr:
-                out = tgt.forward(ids, cache, position_ids=pos, logits_to_keep=c)
+        if len(exs) == 1:
+            if cfg is not None:
+                with self._capture(cfg) as tr:
+                    out = tgt.forward(ids, cache, position_ids=pos, logits_to_keep=c[0])
+            else:
+                with recompute_layers(tgt.decoder_layers(), enabled=torch.is_grad_enabled() and self.speed.recompute):
+                    out = tgt.forward(ids, cache, position_ids=pos, logits_to_keep=c[0])
+            logits = out.logits[0] if rows[0] is None else out.logits[0][rows[0].to(out.logits.device)]
         else:
-            with recompute_layers(tgt.decoder_layers(), enabled=torch.is_grad_enabled() and self.speed.recompute):
-                out = tgt.forward(ids, cache, position_ids=pos, logits_to_keep=c)
-        return out.logits[0], tr
-
-    def _pack_student(self, ex: Example, logits: Tensor) -> StudentOut:
-        rows = self.rows(ex)
-        n = len(ex.cont) if rows is None else int(rows.shape[0])
-        example = torch.zeros(n, dtype=torch.long)
-        return StudentOut(logits=(logits if rows is None else logits[rows]).to(self.device),
-                          example=example.pin_memory() if self.device.type == "cuda" else example, trace=None)
+            starts = [sum(c[:i]) for i in range(len(c))]
+            keep: int | Tensor = sum(c)
+            if any(r is not None for r in rows):
+                keep = torch.cat([torch.arange(s0, s0 + n, device=dev) if r is None else r.to(dev) + s0
+                                  for s0, n, r in zip(starts, c, rows, strict=True)])
+            with tgt.pack(c, [a + b for a, b in zip(p, c, strict=True)]):  # type: ignore[attr-defined]
+                out = tgt.forward(ids, tgt.pack_prefix(cache, p, c), position_ids=pos,  # type: ignore[attr-defined]
+                                  logits_to_keep=keep)
+            logits = out.logits[0]
+        del out
+        return StudentOut(logits=logits.to(self.device), example=example, trace=None), tr
 
     def _pack_traces(self, ex: Example, s_tr: PerLayerTrace, t_tr: PerLayerTrace) -> tuple[PerLayerTrace,
                                                                                            PerLayerTrace]:
@@ -244,33 +311,41 @@ class PairObjective:
         return s_out, t_out
 
     # -------------------------------------------------------------------------------------------- objectives
-    def loss(self, ex: Example, mapper: bridge.Mapper, cfg: LossConfig) -> Tensor:
-        """The training loss of ``ex`` under ``cfg`` (0-d; differentiable in the mapper's parameters; weigh a step's
-        examples with ``loss_terms.reduce_weights``)."""
+    def losses(self, exs: Sequence[Example], mapper: bridge.Mapper, cfg: LossConfig) -> Tensor:
+        """The training losses [n] of the examples ``exs`` under ``cfg`` (one forward: a pack from :meth:`packs`, or
+        one example); differentiable in the mapper's parameters; weigh a step's examples with
+        ``loss_terms.reduce_weights``."""
         if traced(cfg):
-            t_out, t_tr = self._teacher_forward(ex, cfg)
-            teacher = self._pack_teacher(ex, t_out)
-            logits, s_tr = self.student(ex, mapper, map_dtype=None, heldout=False, cfg=cfg)
+            if len(exs) != 1:
+                raise ValueError("per-layer loss terms run one example per forward")
+            hidden, t_tr = self._teacher_forward(exs[0], cfg)
+            teacher = self._pack_teacher(exs[0], hidden)
+            student, s_tr = self.student(exs, mapper, map_dtype=None, heldout=False, cfg=cfg)
             assert s_tr is not None and t_tr is not None
-            student = self._pack_student(ex, logits)
-            student.trace, teacher.trace = self._pack_traces(ex, s_tr, t_tr)
+            student.trace, teacher.trace = self._pack_traces(exs[0], s_tr, t_tr)
         else:
-            teacher = self._pack_teacher(ex, self.teacher_out(ex, heldout=False))
-            logits, _ = self.student(ex, mapper, map_dtype=None, heldout=False)
-            student = self._pack_student(ex, logits)
-        del logits
-        return compute_loss(cfg, student, teacher)[0]
+            teacher = self._teacher_pack(exs, [self.teacher_hidden(e, heldout=False) for e in exs])
+            student, _ = self.student(exs, mapper, map_dtype=None, heldout=False)
+        return compute_loss(cfg, student, teacher)
+
+    def loss(self, ex: Example, mapper: bridge.Mapper, cfg: LossConfig) -> Tensor:
+        """The training loss of one example (0-d; :meth:`losses`)."""
+        return self.losses([ex], mapper, cfg)[0]
 
     def heldout_kls(self, examples: Sequence[Example], mapper: bridge.Mapper, *,
                     map_dtype: torch.dtype | None = None) -> list[float]:
-        """Per held-out example (input order) its selection KL (no grad; one host read at the end)."""
-        vals = []
+        """Per held-out example (input order) its selection KL (no grad, packed forwards; one host read at the
+        end)."""
+        vals: list[Tensor | None] = [None] * len(examples)
         with torch.no_grad():
-            for ex in examples:
-                teacher = self._pack_teacher(ex, self.teacher_out(ex, heldout=True))
-                logits, _ = self.student(ex, mapper, map_dtype=map_dtype, heldout=True)
-                vals.append(selection_kl_per_example(self._pack_student(ex, logits), teacher).to(self.device))
-        return torch.cat(vals).tolist() if vals else []
+            for pack in self.packs(examples):
+                exs = [examples[i] for i in pack]
+                teacher = self._teacher_pack(exs, [self.teacher_hidden(e, heldout=True) for e in exs])
+                student, _ = self.student(exs, mapper, map_dtype=map_dtype, heldout=True)
+                for i, v in zip(pack, selection_kl_per_example(student, teacher).to(self.device).unbind(0),
+                                strict=True):
+                    vals[i] = v
+        return torch.stack(vals).tolist() if vals else []  # type: ignore[arg-type]
 
     def heldout_kl(self, examples: Sequence[Example], mapper: bridge.Mapper, *,
                    map_dtype: torch.dtype | None = None) -> float:
@@ -284,46 +359,73 @@ class PairObjective:
 # ------------------------------------------------------------------------------------------------- speed
 GPU_SHARE = 0.5            # share of the free device memory a training forward may plan for
 HOST_SHARE = 0.25          # CPU training: share of MemAvailable
-SRC_CACHE_SHARE = 0.10     # "auto" held-out source cache: share of the free memory
+SRC_CACHE_SHARE = 0.35     # "auto" held-out source cache: share of the free memory (the rest of it after GPU_SHARE
+                           # and the teacher memo's ``teacher.AUTO_SHARE``)
 ACT_SLOTS = 32             # saved activations of a frozen receiver layer per continuation token, in cache-slot bytes
 RECOMPUTE_MARGIN = 2       # "auto" recompute: off when the longest example fits this many times over without it
 
 
+def output_head(adapter: ModelAdapter) -> nn.Module:
+    """The receiver's output embedding (final hidden states -> logits)."""
+    get = getattr(adapter.model, "get_output_embeddings", None)
+    head = get() if callable(get) else None
+    return adapter.model.lm_head if head is None else head
+
+
+def _check_head(mine: Tensor, ref: Tensor) -> None:
+    """The output embedding of the final hidden rows must be the forward's logits (an architecture with a logit
+    transform after it, e.g. soft-capping, would need it in :func:`output_head`)."""
+    err = float((mine.float() - ref.float()).abs().max())
+    if err > 1e-2 * max(float(ref.float().abs().max()), 1e-6):
+        raise ValueError(f"the output embedding of the teacher's final hidden states differs from its logits by "
+                         f"{err:.3g}: the receiver transforms its logits after the output embedding")
+
+
 def vocab_size(adapter: ModelAdapter) -> int:
     """Logit width of the receiver (output embedding rows; tokenizer size as a fallback)."""
-    model = adapter.model
-    get = getattr(model, "get_output_embeddings", None)
-    head = get() if callable(get) else getattr(model, "lm_head", None)
-    if head is not None and getattr(head, "weight", None) is not None:
+    head = output_head(adapter)
+    if getattr(head, "weight", None) is not None:
         return int(head.weight.shape[0])
     return int(adapter.tok.vocab_size)
 
 
+def available_bytes(device: torch.device | str) -> int:
+    """Memory this process can still use on ``device``: ``placement.free_bytes`` plus, on CUDA, what the caching
+    allocator holds reserved but unused (a stage-1 pass before stage 2 in the same process leaves its blocks cached)."""
+    dev = torch.device(device)
+    cached = torch.cuda.memory_reserved(dev) - torch.cuda.memory_allocated(dev) if dev.type == "cuda" else 0
+    return free_bytes(dev) + cached
+
+
+def example_bytes(e: Example, s_tok: int, t_tok: int, vocab: int) -> int:
+    """Estimated bytes of one train example's forward + backward (bf16 caches, fp32 map and logits; per-token slot
+    bytes ``s_tok`` / ``t_tok`` of the source / receiver): per prefix token source slots x3 + receiver slots x9 (fp32
+    mapped prefix, its grad, the cast cache), per continuation token logits ``vocab * 16`` (student + grad + fp32
+    teacher) + receiver slots x``ACT_SLOTS`` (the activations a frozen layer saves for its input gradient)."""
+    return len(e.prefix) * (3 * s_tok + 9 * t_tok) + len(e.cont) * (16 * vocab + ACT_SLOTS * t_tok)
+
+
 def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, train: Sequence[Example],
                   heldout: Sequence[Example], device: torch.device | str, free: int | None = None) -> Stage2Speed:
-    """Explicit ``SpeedConfig`` values win; ``"auto"`` ones come from ESTIMATED bytes against a share of the free
-    memory measured now (``placement.free_bytes`` of ``device``; ``free`` overrides, for tests). A train example
-    takes (bf16 caches, fp32 map and logits) per prefix token source slots x3 + receiver slots x9 (fp32 mapped prefix,
-    its grad, the cast cache), per continuation token logits ``V * 16`` (student + grad + fp32 teacher) + receiver
-    slots x8 with recompute, x``ACT_SLOTS`` without (the activations a frozen layer saves for its input gradient).
+    """Explicit ``SpeedConfig`` values win; ``"auto"`` ones come from ESTIMATED bytes (:func:`example_bytes`)
+    against a share of the free memory measured now (:func:`available_bytes` of ``device``; ``free`` overrides, for
+    tests).
 
-    ``recompute`` auto = off when the longest example fits the budget ``RECOMPUTE_MARGIN`` x over without it. On OOM
-    the runner halves the auto knobs; every knob is exact, so this never changes results beyond float noise."""
+    ``recompute`` auto = off when the longest example fits the budget ``RECOMPUTE_MARGIN`` x over without it.
+    ``pack_bytes`` = the same per-forward bound (budget / ``RECOMPUTE_MARGIN``, 0 with recompute): short examples are
+    packed into one forward up to it, so a pack never plans more memory than the longest example may. On OOM the
+    runner halves the auto knobs; every knob is exact, so this never changes results beyond float noise."""
     dev = torch.device(device)
-    free = free_bytes(dev) if free is None else free
+    free = available_bytes(dev) if free is None else free
     budget = max(1, int((GPU_SHARE if dev.type == "cuda" else HOST_SHARE) * free))
-    V = vocab_size(tgt)
-    s_tok, t_tok = src.cache.bytes_per_token(2), tgt.cache.bytes_per_token(2)
-
-    def train_bytes(e: Example) -> int:
-        return len(e.prefix) * (3 * s_tok + 9 * t_tok) + len(e.cont) * (16 * V + ACT_SLOTS * t_tok)
-
+    sizes = (src.cache.bytes_per_token(2), tgt.cache.bytes_per_token(2), vocab_size(tgt))
     if speed.recompute == "auto":
-        recompute = bool(train) and RECOMPUTE_MARGIN * max(train_bytes(e) for e in train) > budget
+        recompute = bool(train) and RECOMPUTE_MARGIN * max(example_bytes(e, *sizes) for e in train) > budget
     else:
         recompute = bool(speed.recompute)
     if speed.heldout_src_cache_gb == "auto":
-        src_cache = min(sum(len(e.prefix) for e in heldout) * s_tok, int(SRC_CACHE_SHARE * free))
+        src_cache = min(sum(len(e.prefix) for e in heldout) * sizes[0], int(SRC_CACHE_SHARE * free))
     else:
         src_cache = int(float(speed.heldout_src_cache_gb) * 2 ** 30)
-    return Stage2Speed(recompute=recompute, src_cache_bytes=src_cache)
+    return Stage2Speed(recompute=recompute, src_cache_bytes=src_cache,
+                       pack_bytes=0 if recompute else budget // RECOMPUTE_MARGIN)

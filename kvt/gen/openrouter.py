@@ -45,7 +45,7 @@ import os
 import random
 import time
 from collections.abc import Callable, Iterable, Mapping
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -390,7 +390,9 @@ class OpenRouterGenerator:
                          reasoning=reply.reasoning, content=reply.content)
 
     # -- the Generator protocol -------------------------------------------------------------------------------------
-    def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], None], *, done: frozenset[str]) -> None:
+    def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], Iterable[GenRequest] | None], *,
+            done: frozenset[str]) -> None:
+        """Ask every request (and every follow-up ``sink`` returns, an out-of-budget retry) on the worker pool."""
         todo = [r for r in reqs if r.row_id not in done]
         if not todo:
             return
@@ -402,8 +404,14 @@ class OpenRouterGenerator:
         with ThreadPoolExecutor(max_workers=self.endpoint.workers) as pool:
             futures = {pool.submit(self._ask, r): r for r in todo}
             try:
-                for fut in as_completed(futures):
-                    sink(self._result(futures[fut], fut.result()))
+                while futures:
+                    finished, _ = wait(futures, return_when=FIRST_COMPLETED)
+                    for fut in finished:
+                        more = [m for m in sink(self._result(futures.pop(fut), fut.result())) or ()
+                                if m.row_id not in done]
+                        for m in more:
+                            self._content(m)
+                            futures[pool.submit(self._ask, m)] = m
             except BaseException:
                 for f in futures:
                     f.cancel()

@@ -1,0 +1,39 @@
+{
+ "pair": "qwen3-1.7b__qwen3-8b",
+ "map": "sup1k",
+ "n": 4,
+ "load_s": 14.4,
+ "gpu": "NVIDIA H200",
+ "torch": "2.9.1+cu128",
+ "tf": "5.20.1",
+ "time": "2026-10-21T17:26:19Z",
+ "nu": {
+  "docs": 4,
+  "select_docs": 1,
+  "context_len": 32768,
+  "stride": 16,
+  "capture_moments_s_per_doc": 2.11,
+  "sweep_s": 11.91,
+  "rows": [
+   {
+    "nu": 2,
+    "solve_s": 0.28,
+    "nrmse": 0.3613908684577755,
+    "heldout_nll": 15.230157852172852
+   },
+   {
+    "nu": 4,
+    "solve_s": 0.72,
+    "nrmse": 0.5370127148458361,
+    "heldout_nll": 15.082844734191895
+   },
+   {
+    "nu": 8,
+    "solve_s": 3.78,
+    "nrmse": 526.8842958303652,
+    "heldout_nll": 24.76458168029785
+   }
+  ],
+  "peak_gib": 63.35
+ }
+}

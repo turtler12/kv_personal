@@ -18,4 +18,4 @@ tasks = ["zebralogic"]
 evals = "own_task"
 
 [evals]
-suite = "ladder"
+suite = "core13"

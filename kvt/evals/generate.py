@@ -14,6 +14,10 @@ traces protocol is the first pass alone with the generated ids kept (``budget_re
   eval's pattern) and a correct row must have stopped; free-text evals leave ``pred`` / ``correct`` to their scorer.
   ``gen_ids`` are kept when the rows are training targets (traces; generate rows on task splits, the ``eval_rows``
   SFT targets).
+* **One stream.** A first pass that ends out of budget hands its retry back to the generator at once
+  (:class:`GenPlan`), and :func:`run_plans` puts every eval of a step process into ONE generator call, so retries and
+  the evals of an arm share one decode stream instead of each pass draining on its own. Rows depend only on their
+  stream and logits, so this changes no row beyond float noise.
 * **Shards.** :func:`shard_items` splits the eval's items into ``n_shards`` groups, keeping a document's questions
   together (old ``evaluate_benchmark.shard_rows``: groups largest-first to the least-loaded shard).
 """
@@ -22,7 +26,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from kvt.config.schema import EvalSpec, GlobalsConfig
 from kvt.engine.base import SAMPLER, item_seed
@@ -35,8 +39,8 @@ from kvt.models.base import PrefixProvider
 from kvt.models.chat import ChatFormat
 from kvt.scoring.common import Reply
 
-__all__ = ["GenJob", "RowContext", "make_row", "merge_retry", "out_of_budget", "retry_budget", "retry_salt",
-           "run_generate", "shard_items"]
+__all__ = ["GenJob", "GenPlan", "RowContext", "make_row", "merge_retry", "out_of_budget", "retry_budget", "retry_salt",
+           "run_plans", "shard_items"]
 
 log = logging.getLogger(__name__)
 
@@ -122,43 +126,79 @@ def _request(ctx: RowContext, job: GenJob, pass_: Pass, max_new: int, stop_ids: 
                       stop_loops=ctx.rules.loop.stop)
 
 
-def _run_pass(ctx: RowContext, gen: Generator, jobs: Sequence[tuple[GenJob, int]], pass_: Pass,
-              stop_ids: frozenset[int], sink: Callable[[ResultRow], None]) -> dict[str, ResultRow]:
-    by_rid = {f"{j.item.id}|{pass_}": (j, mx) for j, mx in jobs}
-    out: dict[str, ResultRow] = {}
+class GenPlan:
+    """One eval's generate work: the first pass of every job without a ``first`` row in ``have`` and (the eval has a
+    retry budget) the retry of every out-of-budget first pass without a ``retry`` row. A first pass that ends out of
+    budget returns its retry to the generator at once (:meth:`on_result`), so retries run in the same stream as the
+    remaining first passes instead of in a second, draining pass. Each new row goes to ``sink`` as it finishes;
+    ``on_done`` runs once every request of the plan has finished (its rows are complete). Jobs should be ordered by
+    document (prefix reuse)."""
 
-    def on_result(res: GenResult) -> None:
-        job, mx = by_rid[res.row_id]
+    def __init__(self, ctx: RowContext, jobs: Sequence[GenJob], *, stop_ids: frozenset[int],
+                 have: Mapping[str, ResultRow], sink: Callable[[ResultRow], None],
+                 on_done: Callable[[], None] = lambda: None) -> None:
+        assert ctx.spec.budget_first is not None
+        self.ctx, self.stop_ids, self.have, self.sink, self.on_done = ctx, stop_ids, have, sink, on_done
+        self.by_id = {j.item.id: j for j in jobs}
+        self.tag = ""            # row-id prefix when several plans share one generator call
+        self.open = 0            # requests handed out and not finished yet
+        self.retries = [r for j in jobs if (f := have.get(f"{j.item.id}|first")) is not None
+                        and (r := self._retry(j, f)) is not None]
+        self.firsts = [self._request(j, "first", ctx.spec.budget_first) for j in jobs
+                       if f"{j.item.id}|first" not in have]
+
+    def _request(self, job: GenJob, pass_: Pass, max_new: int) -> GenRequest:
+        self.open += 1
+        req = _request(self.ctx, job, pass_, max_new, self.stop_ids)
+        return replace(req, row_id=self.tag + req.row_id) if self.tag else req
+
+    def _retry(self, job: GenJob, first: ResultRow) -> GenRequest | None:
+        spec = self.ctx.spec
+        if spec.budget_retry is None or not out_of_budget(first) or f"{job.item.id}|retry" in self.have:
+            return None
+        return self._request(job, "retry", retry_budget(spec, len(job.prompt.ids), self.ctx.rules))
+
+    def on_result(self, res: GenResult) -> list[GenRequest]:
+        """Write the row of ``res``; returns its retry when this first pass ran out of budget."""
+        spec = self.ctx.spec
+        item_id, pass_ = res.row_id.removeprefix(self.tag).rsplit("|", 1)
+        job = self.by_id[item_id]
+        follow: list[GenRequest] = []
         if res.finish == "error" or res.error is not None:
-            log.warning("%s %s: generation failed (%s); the row stays pending", ctx.spec.id, res.row_id, res.error)
-            return
-        row = make_row(ctx, job, res, pass_, mx)
-        out[row.rid] = row
-        sink(row)
+            log.warning("%s %s: generation failed (%s); the row stays pending", spec.id, res.row_id, res.error)
+        else:
+            assert spec.budget_first is not None
+            mx = spec.budget_first if pass_ == "first" else retry_budget(spec, len(job.prompt.ids), self.ctx.rules)
+            row = make_row(self.ctx, job, res, pass_, mx)   # type: ignore[arg-type]
+            self.sink(row)
+            retry = self._retry(job, row) if pass_ == "first" else None
+            follow = [retry] if retry is not None else []
+        self.open -= 1
+        if not self.open:
+            self.on_done()
+        return follow
 
-    if jobs:
-        gen.run([_request(ctx, j, pass_, mx, stop_ids) for j, mx in jobs], on_result, done=frozenset())
-    return out
 
+def run_plans(plans: Sequence[GenPlan], gen: Generator) -> None:
+    """Run every plan in ONE generator call (module doc): retries of stored first passes first (the longest rows),
+    then the first passes, plans with the larger first-pass budget first. Several plans get row-id prefixes so their
+    items never collide; a plan with nothing to run is done at once."""
+    for i, p in enumerate(plans):
+        if len(plans) > 1:
+            p.tag = f"{i}:"
+            p.retries = [replace(r, row_id=p.tag + r.row_id) for r in p.retries]
+            p.firsts = [replace(r, row_id=p.tag + r.row_id) for r in p.firsts]
+        if not p.open:
+            p.on_done()
+    by_tag = {p.tag: p for p in plans}
 
-def run_generate(ctx: RowContext, jobs: Sequence[GenJob], gen: Generator, *, stop_ids: frozenset[int],
-                 have: Mapping[str, ResultRow], sink: Callable[[ResultRow], None]) -> None:
-    """Generate the first pass of every job without a ``first`` row in ``have``, then (the eval has a retry budget)
-    the retry of every out-of-budget first pass without a ``retry`` row. Each new row goes to ``sink`` as it
-    finishes. Jobs should be ordered by document (prefix reuse)."""
-    spec = ctx.spec
-    assert spec.budget_first is not None
-    first = [(j, spec.budget_first) for j in jobs if f"{j.item.id}|first" not in have]
-    rows = dict(have)
-    rows.update(_run_pass(ctx, gen, first, "first", stop_ids, sink))
-    if spec.budget_retry is None:
-        return
-    todo = []
-    for j in jobs:
-        r = rows.get(f"{j.item.id}|first")
-        if r is not None and out_of_budget(r) and f"{j.item.id}|retry" not in rows:
-            todo.append((j, retry_budget(spec, len(j.prompt.ids), ctx.rules)))
-    _run_pass(ctx, gen, todo, "retry", stop_ids, sink)
+    def route(res: GenResult) -> list[GenRequest]:
+        return by_tag[res.row_id.split(":", 1)[0] + ":" if len(plans) > 1 else ""].on_result(res)
+
+    order = sorted(plans, key=lambda p: -(p.ctx.spec.budget_first or 0))
+    reqs = [r for p in plans for r in p.retries] + [r for p in order for r in p.firsts]
+    if reqs:
+        gen.run(reqs, route, done=frozenset())
 
 
 def merge_retry(rows: Mapping[str, ResultRow]) -> dict[str, ResultRow]:

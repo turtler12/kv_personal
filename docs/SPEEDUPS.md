@@ -620,3 +620,607 @@ No speed numbers change here except the refill sizing; whole suite on the pod 12
 - **Dead `SpeedConfig.train_batch` / `heldout_batch` / `eval_batch` deleted.**
 - **`DecodeState.fill`** is in the protocol; `MlaDecodeState.fill` (one right-padded forward; rows read their own slot columns; `extend` = a one-row fill) and `FakeDecodeState.fill`; the engine's `getattr` / per-slot branch is gone. GLM-4.7-Flash on the H200 (bf16, max |diff| / max |ref| of the first-token logits vs native `prefill`): fresh prompts 0.005-0.034, tails after a 2000-token prefix 0.015-0.039, same argmax on all; the native-vs-native floor (prefix + tail forward vs one prefill) is 0.007-0.037; a further 25-token `extend` 0.063; `decode_selfcheck` 0.008. CPU test `test_mla_fill_equals_native_prefill` (fp32, 1e-4).
 - **Directive 5:** `FILL_TOKENS` / `FILL_KEYS` are replaced by `fill_limits(adapter)`: `FILL_SHARE` (0.5) of the free memory at a refill (`placement.free_bytes`, smallest layer device), half for new-token activations (`CacheSpec.bytes_per_token` each) and half for the per-row key windows (`KEY_COPIES` = 4 copies of one layer's KV per key), new tokens capped at the model's `prefill_chunk`. Not re-timed.
+
+## Round 3
+
+### Results (measurer, `docs/perf_logs/perf_r3.json` + `perf_r3_nu.json`, H200 dev pod, GPU idle, 2026-10-21 17:12 UTC)
+
+`kvt perf --pair qwen3-1.7b__qwen3-8b --map sup1k --stage all --n 4`, ONE run in a fresh `KVT_HOT`, so the Inductor / Triton cache on hot disk was empty (every first compile is inside the numbers). "Round 2" is the round-2 `--n 4` row (`perf_r2_warm.json`). **The perf harness changed after round 2** (stage 2 now draws prompts up to `prompt_cap` with the recipe's 1024 continuation rows; answers use the recipe's cap, 1024 on this pair): the round-2 CODE on today's harness, timed by the skeptic (`git archive HEAD`, n = 8, GPU idle), is given in brackets.
+
+| stage | old baseline | round 2 [r2 code, today's harness] | round 3 | vs old |
+|---|---|---|---|---|
+| Stage 1 capture + moments, per 32k doc | 3.1 s | 2.27 s [2.15 s] | **2.30 s** cold compile; **2.11 s** warm (nu run) | 1.35× / 1.47× |
+| Stage 1 solve + select (1 select doc) | 13.4 s | 10.07 s [11.7 s, n = 8] | **8.07 s** | 1.66× |
+| Stage 2 train step (eff_batch 8) | 5.70 s | 3.88 s (old harness) [6.31 s] | **5.18 s** steady (steps 4-6; 6.31 s mean incl. the cold grad-mode compile) | 1.10× |
+| Held-out check (100 docs) | 26.0 s | 9.1 s [11.1 s] | **6.7 s** (0.067 s/example) | 3.88× |
+| Answers (8B) | 520 tok/s (64 rows, cap 1024) | 439 tok/s (4 rows, cap 4096) [916 tok/s warm, 8 rows] | **278 tok/s** (4 rows, cap 1024, cold process) | 0.53× (4 rows vs 64; skeptic warm n = 32: 2245 tok/s = 4.3×) |
+| Choice eval | 0.091 s/item | 0.135 s/item [0.078 warm] | **0.93 s/item** cold (3.7 s / 4 items) | 0.10× cold (REGRESSION, first call per process); warm 0.050 s/item = 1.8× |
+| Generate decode | 1463 tok/s (32 items) | 232 tok/s (4 items) | **312 tok/s** (4 items) | 0.21× (items differ; skeptic n = 32 warm 2245 tok/s = 1.53×) |
+| Iteration: nu sweep, 3 nus (2, 4, 8), 1 select doc | 3 fits, each reloading 26-28 GiB of moments | 3 × (solve + held-out) ≈ 17.7 s from the moments in memory | **11.9 s** `sweep_s` | ≥ 1.5× (3.3× at 8 select docs, 4 nus: 160.6 → 48.5 s) |
+
+- Peak memory: stage 1 61.7 GiB (unchanged), stage 2 52.1 → 46.0 GiB, answers / generate 26 → 122.6 GiB: the paged KV pool takes `FREE_FRACTION` 0.9 of free memory per call (by design; `LocalGenerator.close` now returns it, fix 5 below).
+- Cold vs warm: the fused element-wise compile costs about 1.4 s per process with an empty compile cache (about 0.35 s/doc at n = 4); the choice eval's first call pays the Triton decode / paged-fill compile (about 1-3 s). Both are once per process, and once per pod with the hot-disk compile cache (iteration item 4).
+- Fused decode fix (fix 2), timed with the skeptic's decode script (`/tmp/skeptic_r3/dec.py` on the lead VM, 256 / 256 / 128 new tokens), warm ms/step at 1 / 8 / 64 rows: GLM-4.7-Flash 95.9 / 98.2 / 107.6 (fused, before) → **77.5 / 83.0 / 87.3** (round-2 HEAD 74.2 / 76.1 / 84.8); Qwen3-8B graphed decode unchanged at 5.82 / 6.15 / 10.5.
+
+### Measurer fixes (attacks acted on)
+1. **BROKEN, fixed:** `kl_distill.step0_key` now hashes each held-out example's `source_ids` (the tokens the source prefills) and the format is `kvt-step0-kl-v2`, so a `pair_shuffle = "cross_doc"` null-map run no longer reads the normal run's step-0 KL. Test: `attack_r3_cpu_test.py::test_step0_key_changes_with_the_source_prefix` (passes).
+2. **REGRESSION, fixed:** `kvt.models.fuse.eager()` scope; the fused closures and the RoPE wrapper run the original eager code inside it, and `PaddedEngine._decode` enters it for every non-graphed step (MLA, MoE `graphs=False`, multi-GPU). Graphed decode and every prefill keep fusion. Test: `tests/perf_eq/measurer_r3_gpu_test.py` (under `eager()` every fused module and RoPE equals its original forward bitwise; the scope is restored after an exception).
+3. **Teacher memo cap:** `fit._teacher` sizes `need_bytes` from the output head's in-features (hidden size), not the vocabulary (was 37× too large on the 8B).
+4. **Example cache code key:** `EXAMPLES_CODE` adds `kvt.fit` (`_build_stage2_data`) and `kvt.store.rowlog` (answer-row parsing).
+5. **KV pool after a call:** `LocalGenerator.close` always runs `gc.collect()` + `empty_cache()` when its engine was live (the `owns` flag is gone), so a closed generator gives the pool back to the device.
+6. **Docs:** stage-1 item 2's gain is on the `stats` step (sync 23.5 s → about 7.1 s on the critical path) and on each moments hit of a fit (about −12 s overlapped read); `fit()`'s `wait=False` capture runs only in the nu sweep. The stale "select-moments cache" comment at `fit.py` `join_writes()` is fixed.
+- **Not fixed (not small):** the nu sweep keeps every candidate map on the GPU at once (76 GiB at 4 nus; a long nu list or GLM with two `auto` slots can OOM a smaller GPU): split the candidates into groups that fit free memory. The cold first choice call (+1-3 s per process). `AUTO_MAX_SLOTS = 128` and `DEVICE_RESERVE` (4 GiB) are still fixed constants.
+
+### Per change: BEFORE / AFTER / MEASURED SPEEDUP
+
+**S1-1 fused element-wise ops** (`kvt/models/fuse.py`, `gqa.py`, `mla_dsa.py`, `kvt/engine/padded.py`; tests `stage1_r3_gpu_check.py`, `attack_r3_gpu_test.py::test_fused_forward_is_repeatable_and_close_to_eager`, `measurer_r3_gpu_test.py`)
+- BEFORE: eager RMSNorm (fp32 round trip), RoPE `rotate_half` copies and `silu(gate) * up` as separate kernels in every forward.
+- AFTER: those pieces compiled once per process (`torch.compile(dynamic=True)`) on CUDA, eager on CPU and inside non-graphed decode steps.
+- MEASURED SPEEDUP: 32k prefill 8B 1.48 → 1.28 s (1.16×), 1.7B 0.48 → 0.38 s (1.26×); stage-1 capture + moments 2.15 → 1.94 s/doc (1.11×, n = 8 skeptic) [this run 2.30 cold / 2.11 warm]; real-mix packed stage-2 step 1243 → 1033 ms (1.20×); GLM eager decode 1.24× slower before fix 2, 77.5 vs 78.8 ms/step without fusion after it.
+
+**S1-2 background stats write, cached file read while the models load** (`kvt/stats/capture.py`, `kvt/stats/moments.py`, `kvt/fit.py`; test `tests/perf_eq/stage1_r3_*`)
+- BEFORE: the 28 GiB stats file written synchronously (23.5 s) on the critical path; a cached file parsed after the models loaded.
+- AFTER: snapshot into the reused pinned checkpoint buffer (0.54 s) + background write (6.6 s); the file is read on a thread while the models load.
+- MEASURED SPEEDUP: `stats` step about 23.5 → 7.1 s on its critical path (3.3×); cached load 20.7 → 3.6 s after the pre-read (−12 s per moments hit). Not inside `kvt perf` (no stats file write / hit there).
+
+**S1-3 map digests once** (`kvt/fit.py`, `kvt/methods/nrmse.py`, `kvt/methods/select_k.py`; test `tests/stage1`, breaker review)
+- BEFORE: `SlotMap.digest()` (4.2 s, 2.25 GiB through sha256) computed four times per fit, on the critical path.
+- AFTER: once per fit, hashed from host copies on a thread while the held-out docs prefill.
+- MEASURED SPEEDUP: solve + select 10.07 → **8.07 s** (1.25×, n = 4, with S1-1); skeptic n = 8: 11.7 → 8.47 s (1.38×), about −2.8 s from the digests alone.
+
+**S2-1 teacher memo of final hidden states, GPU + hot disk** (`kvt/train/teacher.py`, `kvt/train/base.py`, `kvt/train/batching.py`, `kvt/config/keys.py`; test `tests/perf_eq/stage2_r3_teacher_test.py`)
+- BEFORE: memo of logits (297 MB per 1024-row example) in a pinned host tier; train teachers recomputed by every fit.
+- AFTER: [c, d] bf16 hidden rows (8 MB) on the device and on `_hot/teacher/`; logits recomputed by one head GEMM per visit (`torch.equal`).
+- MEASURED SPEEDUP: inside the held-out 11.1 → 6.7 s and step numbers; the cross-fit gain (about −173 s per refit) is not exercised by `kvt perf` (memo disk off).
+
+**S2-2 fused bf16 map product, one autograd group per slot** (`kvt/maps/trainable.py`, `adapters.py`, `bridge.py`; test `tests/perf_eq/stage2_r3_map_test.py`)
+- BEFORE: per-map fp32 centered copies, a cat of the source features, a checkpointed residual, about 2,000 kernels per example.
+- AFTER: one split bf16 `[hi | lo]` GEMM per map on strided source views, adapter-only backward, about 200 kernels per example.
+- MEASURED SPEEDUP: map fwd + bwd 107 → 48 ms at 7.5k (2.2×), 46 → 14.6 ms at 146 tokens (3.2×).
+
+**S2-3 short examples packed into one forward (flash varlen)** (`kvt/train/batching.py`, `kvt/methods/kl_distill.py`, `kvt/maps/bridge.py`, `kvt/models/gqa.py`; tests `stage2_r3_pack_test.py`, `attack_r3_gpu_test.py`)
+- BEFORE: one example per source prefill, map and student forward.
+- AFTER: first-fit packs within `pack_bytes` (from free memory), one forward per pack with per-segment attention.
+- MEASURED SPEEDUP: real-mix step 1251 → 1033 ms (1.21×), held-out 736 → 604 ms (1.22×); `kvt perf` stage 2 (all four stage-2 items + S1-1): 6.31 → **5.18 s/step** (1.22×), held-out 0.111 → **0.067 s/example** (1.66×).
+
+**S2-4 step-0 held-out KL on hot disk; held-out source slots on the GPU** (`kvt/methods/kl_distill.py`, `kvt/train/loop.py`, `kvt/train/batching.py`; tests `test_step0_kl_cache`, `attack_r3_cpu_test.py::test_step0_key_changes_with_the_source_prefix`)
+- BEFORE: every fit recomputed the step-0 check; held-out source cache 0.10 of free memory.
+- AFTER: step-0 KL keyed by `step0_key` (now including `source_ids`) and read back; source cache 0.35 of free memory.
+- MEASURED SPEEDUP: not isolated (the step-0 check, about −11 s per stage-2-knob iteration, is served only on a repeat in the same `KVT_HOT`); held-out re-prefills gone (about −3 s per check).
+
+**G1 paged KV pool + split-KV Triton decode kernel** (`kvt/models/gqa_decode.py`, `kvt/models/paged.py`, `kvt/engine/padded.py`; tests `attack_r3_gpu_test.py`, `tests/gen`)
+- BEFORE: fixed-capacity buckets per length, flex decode, a compile per decode shape (8-30 s cold).
+- AFTER: pages follow each row's tokens, one state per call, shared document prefixes, preempt-and-replay when memory runs out.
+- MEASURED SPEEDUP: attention 128 slots × 2000 tokens 1.98 → 0.25 ms (7.9×); generate warm per token 1.26 → 1.11 ms (n = 8, 1.14×), 0.754 → 0.475 ms (n = 32, 1.59×); this run 232 → 312 tok/s (1.35×, 4 items).
+
+**G2 whole step in one CUDA graph, fused q/k/v** (`kvt/engine/padded.py`, `kvt/models/gqa.py`; test `tests/gen`)
+- BEFORE: Inductor-compiled decode ring (`kvt/engine/ring.py`), sampling outside the graph.
+- AFTER: forward + sampling captured as one raw CUDA graph per width; `ring.py` deleted.
+- MEASURED SPEEDUP: Qwen3-8B decode warm 6.65 / 7.24 / 13.7 → 5.75 / 6.15 / 10.5 ms/step (1 / 8 / 64 rows, 1.16-1.30×); cold 41 → 10.9 ms/step (3.8×).
+
+**G3 one decode stream per arm** (`kvt/pipeline/steps.py`, `kvt/engine/padded.py`; test `tests/gen`, breaker review)
+- BEFORE: one engine call per eval, out-of-budget retries as a second pass.
+- AFTER: every generate eval of an arm in one call; retries join the stream as their first pass ends.
+- MEASURED SPEEDUP: not measurable here (no data pins); 64 rows with long-tailed budgets 16.80 → 14.03 s (1.20×).
+
+**G4 choice letters per document on shared prefix pages** (`kvt/evals/choice.py`, `kvt/engine/padded.py`; test `gen-eval_r1_choice_test.py`)
+- BEFORE: one forward per question batch, the document prefilled per question group.
+- AFTER: all questions of a document through one forward on the shared prefix pages.
+- MEASURED SPEEDUP: warm 0.078 → 0.050 s/item (1.56×); cold first call per process 0.135 → 0.93 s/item in this run (REGRESSION, paid once per process).
+
+**G5 shared-prefix (cascade) decode attention** (`kvt/models/gqa_decode.py`; test `attack_r3_gpu_test.py` cascade on/off/full forward)
+- BEFORE: each question re-read its document's KV every step.
+- AFTER: a document's prefix read once per step for all its questions, when the saved reads exceed 4× the device's L2.
+- MEASURED SPEEDUP: kernel 13 docs × 10 questions at 7k tokens 0.56 → 0.28 ms/layer (2.0×); engine 8.90 → 6.18 s (1.44×); 64 questions on 8 docs 2.74 → 1.76 s (1.56×).
+
+**I1 one-command nu sweep** (`kvt/methods/reldepth_ridge.py`, `kvt/fit.py`, `kvt/cli.py`, `kvt/perf.py`; test `tests/perf_eq/iteration_r3_nu_sweep_test.py`)
+- BEFORE: one full fit per nu (moments reload, solve, NRMSE pass, separate NLL pass).
+- AFTER: one moments read, every nu solved, one held-out pass (2 prefills per select doc) scoring all candidates; each nu's base map saved as its stage-1 resume unit.
+- MEASURED SPEEDUP: `kvt perf --stage nu --nu 2,4,8 --n 4`: 11.9 s vs about 17.7 s (≥ 1.5×, before the 26-28 GiB moments reload per nu the old way also paid); GPU check at 8 select docs, 4 nus: 160.6 → 48.5 s (3.3×).
+
+**I2 stage-2 examples cached by content; I3 tokenizer fingerprint memo; I4 compile cache on hot disk** (`kvt/fit.py`, `kvt/pipeline/dag.py`, `kvt/cli.py`; tests `iteration_r3_cache_test.py`, `test_compile_cache_on_hot_disk`)
+- BEFORE: examples re-tokenized and re-hashed per fit (sha alone 3.76 s); tokenizers fingerprinted per pair per `kvt run` (1.8 s each); compile cache in `/tmp`.
+- AFTER: `_hot/tokcache/examples-<key>.npz` (read 0.37 s), `fingerprint-<key>.json` (0.0 s), `TORCHINDUCTOR_CACHE_DIR=<hot>/_hot/inductor`.
+- MEASURED SPEEDUP: CPU micro-benchmarks only: examples about 3.4 s+ per fit (10×+ on the sha), plan check about −3.5 s per Qwen pair; compile cache now about 1-3 s per cold process (no per-shape decode compiles any more).
+
+### Suite (pod, 2026-10-21 ~17:40 UTC, after the measurer fixes)
+1343 passed, 7 failed, 67 skipped, 4 xfailed (counted from the progress characters). After fixing the measurer's own new GPU test, the round-3 areas (`tests/perf_eq/attack_r3_*`, `measurer_r3_gpu_test.py`, `tests/gen`, `iteration_r3_cache_test.py`) are green. The 6 remaining failures are not round-3 perf changes and are in files of another agent's work in progress: `kvt/data/pool.py` (untracked, new) trips `test_no_hidden_constants`, `test_no_model_names_outside_models` and `test_no_old_code_imports`, and the edited eval suites / answer caps in `configs/` (`core13`, `screen6`, `answers_cap` 1024 on qwen3-1.7b__qwen3-8b) trip `tests/config/test_presets.py::{test_eval_registry, test_eval_selections_are_what_ran, test_answer_caps}`.
+
+### Stage 2 (stage2-r3: teacher memo, map, packing, step-0 cache)
+
+Timed with `tests/perf_eq/stage2_r3_gpu_check.py` on the H200 pod, GPU idle. Real Qwen3 1.7B -> 8B, a 2-doc stage-1 base, 1024-row continuations, memo hit. The prefix lengths are the self-study family medians. BEFORE = the same tree with the round-2 stage-2 files (`kvt/train/*`, `kl_distill.py`, `maps/{trainable,bridge,adapters}.py`, the old `teacher_key`), so the stage-1 fused-compile change of this round (`kvt/models/fuse.py`) is in both.
+
+| per example, ms | 7.5k prefix | 5.7k | 1.5k | 146 |
+|---|---|---|---|---|
+| map fwd + bwd | 107 -> **48** | 83 -> **38** | 46 -> **14** | 46 -> **14** |
+| train loss fwd + bwd (one example per forward) | 357 -> **297** | 302 -> **257** | 248 -> **214** | 250 -> **214** |
+| held-out example | 113 -> **89** | 96 -> **75** | 56 -> **48** | 51 -> **46** |
+
+One 8-example step at the real family mix (7.5k, 5.7k, 1.5k, 146, 80, 146, 1.5k, 80; packs `[0] [1,2] [3,4,5] [6,7]`), new code, one example per forward vs packed: step **1260 -> 987 ms** (-22%), its held-out check **739 -> 580 ms** (-22%).
+
+**1. Teacher memo of final hidden states, on the device and on hot disk, for train and held-out examples.**
+- **What:** a memo entry is the receiver's final hidden states at every continuation row ([c, d] bf16: 8 MB per 1024-row example on the 8B, vs 297 MB of logits). It is captured by a pre-hook on the output embedding, so the forward is unchanged. Each visit applies the output embedding to the supervised rows only (one [rows, d] x [d, V] GEMM, about 2 ms), then takes the top-K when the loss uses it. Every put is kept on the training device (budget `teacher_memo_gpu_gb`, or `teacher_memo_gb` when training on CPU) and written once to `_hot/teacher/<receiver>/<key>.safetensors` on a writer thread. That covers train teachers too, so every later fit of the same receiver on the same data pays no teacher pass: about -173 s per fit, and it is shared across source models of one receiver. `teacher_key` = format + receiver identity + example id + its prefix / continuation tokens; top-K and loss rows left the key, so one entry serves exact, top-K and any mask. `kl_distill` memoises every train teacher. The first teacher forward checks that the output embedding of the hidden rows equals the forward's logits (it raises for a receiver with a logit transform). Deleted: `PinnedArena`, the pinned host tier, the side-stream copies, `memo_budgets`.
+- **Files:** `kvt/train/teacher.py`, `kvt/train/base.py` (`TeacherMemo` stores hidden states), `kvt/train/batching.py` (`output_head`, `logits`, `teacher_hidden`, `_teacher_pack`), `kvt/methods/kl_distill.py`, `kvt/config/keys.py` (`teacher_key`).
+- **Why exact:** the same bf16 rows go through the same output-embedding GEMM the forward applies. On the pod, memo-hit logits are `torch.equal` to the forward's own logits (max abs diff 0.0).
+- **Test:** `tests/perf_eq/stage2_r3_teacher_test.py`:
+  - memory, disk and miss give `torch.equal` logits and top-K vs the forward, GQA and MLA, with partial masks;
+  - one key per tokens;
+  - `tests/stage2/test_teacher.py` (rewritten), `tests/stage2/test_batching.py`.
+- **Expected gain:** -173 s on every fit after the first one on the same (receiver, data). In-run hits no longer copy 297 MB from the host (about -1 s per check), and up to ~30 GB of GPU memory is freed for item 3.
+- **Measured:** TBD (`kvt perf` builds a fresh memo with disk off, so it cannot show the cross-fit gain).
+
+**2. The map as one fused bf16 product per map, maps grouped into one autograd function per slot.**
+- **What:**
+  - `x @ [W0 | P]` (P = lowrank A, mlp U, full W) runs as ONE tensor-core GEMM of the bf16 source features against a split bf16 `[hi | lo]` buffer, with fp32 accumulation.
+  - The source features are never copied: `bridge.source_slots` stacks each slot's layers into one buffer (`bridge.stacked`), and a band is a strided view of it. W0's rows are permuted once into ascending layer order, because reldepth bands are nearest-first.
+  - Centering is linear (`x @ M - x_mean @ M`), so there is no fp32 copy of x.
+  - Backward computes `dP = x^T @ dz` only, with `dz` in three bf16 parts (about fp32 accuracy). It saves only the source views.
+  - All maps of one slot run in one `_GroupProduct`: per map only its two GEMMs. The P split, the centering, the residual (batched GEMMs) and the means run once per group, so the host issues about 200 kernels per example instead of about 2,000.
+  - Deleted: the per-map checkpointed residual, the fp32 `_centered` copies, the per-map `_inputs` cat, the fp32 W0 device copies, `_blocked`.
+- **Files:** `kvt/maps/trainable.py`, `kvt/maps/adapters.py` (adapters now expose `proj` + `residual(z)` on a map group), `kvt/maps/bridge.py`.
+- **Why exact:** the same products in another summation order. On the pod, real-map outputs vs float64 are 1.45e-5 relative and adapter grads 1.7e-4.
+- **Test:** `tests/perf_eq/stage2_r3_map_test.py`:
+  - outputs and every parameter grad vs a float64 map, for lowrank / mlp / full x GQA / MLA x uncentered / centered / per-head means (with `train_means`), on stacked, unstacked and nearest-first bands;
+  - a stacked band is one strided view (no copy);
+  - the split at d_in 8192 with a large shared mean.
+  - The round-2 golden `stage2_r2_unpadded_test.py` still passes at 1e-5.
+- **Measured:** map fwd + bwd 107 -> 48 ms (7.5k), 46 -> 14 ms (146); train example 357 -> 297 ms (7.5k), 250 -> 214 ms (146) (table above).
+
+**3. Short examples packed into one forward (source prefill, map, student), flash varlen.**
+- **What:**
+  - `PairObjective.packs` groups a step's examples (and the held-out set) first fit while their estimated bytes (`example_bytes`) stay within `Stage2Speed.pack_bytes`. That bound is the per-forward bound the recompute rule already uses (`GPU_SHARE * free / RECOMPUTE_MARGIN`), so it is sized from free memory and is 0 with recompute.
+  - A pack runs as ONE packed source prefill (`bridge.packed_source_slots`), ONE map application, ONE `from_slots` and ONE student forward. The keys are laid out `[prefix_1, cont_1, prefix_2, ...]` (`GqaAdapter.pack_prefix` / `PackedPrefixLayer`), and the logits are kept only at the supervised rows.
+  - The loss is the per-example losses (`StudentOut.example`), with one backward per pack.
+  - `GqaAdapter.pack` makes the attention of every forward inside it per segment: `torch.ops.aten._flash_attention_forward` varlen with grouped KV heads on CUDA (lower-right causal per segment), and one `_causal_attention` call per segment elsewhere (CPU, non-flash dtypes or head dims).
+  - Adapters without `pack` (MLA), traced (per-layer) terms and recompute run one example per forward.
+- **Files:** `kvt/train/batching.py`, `kvt/methods/kl_distill.py` (one backward per pack), `kvt/maps/bridge.py`, `kvt/models/gqa.py` (`_Packing`, `_packed_attention`, `PackedPrefixLayer`, `GqaAdapter.pack` / `pack_prefix`).
+- **Why exact:** each example attends to exactly its own keys. The loss is the same weighted sum. On the pod (conditioned 16-doc base, the 8-example mix):
+  - packed vs one-at-a-time: loss 2.1%, grad median 2.3%, held-out max 4.9%;
+  - the per-example path with its attention on flash instead of cuDNN-first: 2.2%, 3.0%, 4.9%.
+  - So packing is at the bf16 kernel-swap floor (this random-token base amplifies bf16 noise).
+  - The varlen kernel alone vs per-segment fp32 SDPA: out 1.7e-3, grads 3e-3 (bf16).
+- **Test:** `tests/perf_eq/stage2_r3_pack_test.py` (tiny fp32 Qwen3, CPU fallback):
+  - packed source slots == each sequence alone;
+  - packed losses, grads and held-out KLs (train and eval path) == one example per forward at 1e-5, for lowrank / mlp, top-K and reverse KL, partial masks;
+  - first-fit packing respects the budget and is off with recompute.
+- **Measured:** step at the real mix 1260 -> 987 ms, held-out 739 -> 580 ms (above). `kvt perf --stage stage2` draws prompts of 1/4 .. 1 x `prompt_cap` (no short prompts), so it shows little of this.
+
+**4. Step-0 held-out KL on hot disk; all held-out source slots on the GPU.**
+- **What:**
+  - The untrained adapter is exactly the base map (B = 0 / V = 0 give a zero residual; full W = W0). So the step-0 check is keyed by `kl_distill.step0_key` (base digest, held-out examples, check path, adapter config, top-K, both model identities, globals `stage2`) and stored at `_hot/teacher/<receiver>/step0-<key>.json` (with `heldout_teacher_disk`). A run that changes only lr / steps / loss weights / stopper reads it. `train_loop` takes `heldout_kl0`.
+  - The auto held-out source cache is `SRC_CACHE_SHARE` = 0.35 of free memory (was 0.10; the memo no longer holds logits), so all ~35 GB of real held-out slots stay on the GPU on an H200.
+- **Files:** `kvt/methods/kl_distill.py`, `kvt/train/loop.py`, `kvt/train/batching.py`.
+- **Why exact:** the same deterministic forwards; the frozen source.
+- **Test:** `test_step0_kl_cache`: a second run and a run with another lr read the file, with the same curve as the recomputing run; disk off recomputes.
+- **Expected gain:** about -11 s per stage-2-knob iteration, and about -3 s per check (about -125 s per real fit) from no held-out re-prefills.
+- **Measured:** TBD.
+
+**`kvt perf --stage stage2 --n 8`** (16 train / 8 held-out examples, prompts of 1/4 .. 1 x `prompt_cap`, 6 steps; H200 pod, 2026-10-21):
+- At session start (round-2 stage-2 code, before this round's other changes): 6.48 s/step, held-out 0.111 s/example (11.1 s at n = 100).
+- After, GPU idle at launch: **5.54 s/step**, held-out **0.081 s/example (8.1 s at n = 100)**; `recompute` off, `pack_bytes` 31 GB, peak 48.6 GiB.
+- The A/B tree (round-2 stage-2 files on today's tree) ran while another process held GPU memory (both runs fell back to recompute), so it is not comparable: 7.18 vs 6.95 s/step, held-out 0.129 vs 0.082 s/example.
+- On a repeated run in the same `KVT_HOT`, `kvt perf`'s step-0 check is served by the step-0 cache (item 4). Its first timed check also includes the held-out teacher misses, because `kvt perf` turns the memo's disk off.
+- Auto knobs now size from `available_bytes` (free + allocator-cached), so a stage-1 pass earlier in the same process (as in `kvt perf`) no longer forces recompute.
+
+**Note for the stage-1 owner (`kvt/models/fuse.py`), measured on the same tree with and without `fuse_elementwise`:**
+- short examples (146-token prefix), train fwd + bwd: 176 ms without, 215 ms with (+22%; host-bound, per-call compiled overhead);
+- 7.5k: 340 ms without, 297 ms with;
+- held-out and teacher / source prefills are faster with it.
+
+**How to measure:**
+- `kvt perf --pair qwen3-1.7b__qwen3-8b --map sup1k --stage stage2 --n 8` (s/step and the held-out check; items 2 and 3 for the long prompts it draws).
+- `tests/perf_eq/stage2_r3_gpu_check.py` for the per-length table and the real-mix step (packing).
+- The memo / step-0 gains appear on a second `kvt fit` of the same pair and data (teachers and step 0 from `_hot/teacher`).
+
+### Stage 1 (stage1-r3: fused prefill ops, background stats write, digests)
+
+Sanity numbers from the shared H200 dev pod (other agents' jobs ran at times, so `kvt perf` repeats spread by up to
+0.5 s/doc; the micro-benchmarks below are steadier). Raw lines: `tests/perf_eq/stage1_r3_gpu_check.py`.
+
+**1. Fused element-wise ops in every CUDA forward.**
+- **What:** `kvt/models/fuse.py` `fuse_elementwise(model)`, called at the end of `GqaAdapter.from_model` and
+  `MlaDsaAdapter.load`. On CUDA models it compiles, with `torch.compile(dynamic=True)` once per original function per
+  process, every `*RMSNorm` module (layer norms, Qwen3 `q_norm` / `k_norm`, final norm, MLA latent norms), every
+  `*MLP` module (dense MLPs and MoE shared experts; routed `*Experts` stay eager; modules with FP8 weights stay
+  eager) and the modeling module's `apply_rotary_pos_emb` / `apply_rotary_pos_emb_interleave` (a wrapper takes the
+  compiled path for CUDA tensors only). CPU models are untouched. Whole decoder layers are not compiled (measured
+  slower). A module's `forward` is a closure that passes the module explicitly: the decode ring's
+  `torch.compile(fullgraph=True)` traces through it (a compiled function bound as a method failed to trace). The
+  recompile limit is raised to 8 per visible GPU (graphs are keyed on device and grad mode).
+- **Files:** `kvt/models/fuse.py` (new, 77 lines), `kvt/models/gqa.py` (+3), `kvt/models/mla_dsa.py` (+3).
+- **Why exact:** the same float32 / bf16 ops in the same order, fused. Against the same model in float32 (4k tokens of
+  real text), the fused model is no further than eager:
+
+  | model | eager k / v / logits rel. error | fused k / v / logits rel. error |
+  |---|---|---|
+  | Qwen3 1.7B | 0.0115 / 0.0217 / 0.0169 | 0.0092 / 0.0169 / 0.0135 |
+  | Qwen3 8B | 0.0134 / 0.0227 / 0.0157 | 0.0123 / 0.0214 / 0.0167 |
+  | ERNIE 0.3B | 0.0064 / 0.0138 / 0.0155 | 0.0062 / 0.0132 / 0.0135 |
+  | Ministral 3B | 0.0138 / 0.0238 / 0.0072 | 0.0128 / 0.0223 / 0.0069 |
+
+  Stage-2 path (train-mode receiver over a grad-carrying frozen prefix, 1.7B): prefix-gradient rel. error vs float32
+  0.0548 eager, 0.0448 fused. GLM-4.7-Flash (no float32 copy fits): fused vs eager logits 0.135, latent max 0.194,
+  against a floor of 0.087 / 0.174 for the same eager prefill run in 512-token chunks (exact math; MoE routing
+  amplifies any rounding change). Graphed decode (`gen-eval_r1_gpu_check.py`, round-2 decode code): closeness and
+  argmax agreement unchanged, step times as in round 1. `kvt smoke --model` passes for qwen3-1.7b / 8b and
+  ministral-3b (KL 3e-4 / 1e-4 / 6e-5, greedy agreement 1.0).
+- **Equivalence test:** GPU: `stage1_r3_gpu_check.py fuse grad mla`; CPU: `stage1_r3_test.py`
+  `test_fusion_leaves_cpu_models_eager`. The CPU suites cover the eager path unchanged.
+- **Measured:** TBD (measurer). **Sanity:** `doc_slots` per 32k doc 1.7B 0.486 -> **0.388 s**, 8B 1.492 -> **1.288 s**; GLM-4.7-Flash 8k
+  0.556 -> 0.536 s (MoE-bound, no gain). The 8B fused prefill is now attention 541 ms (42.5%, cuDNN at about 585
+  TFLOPS), GEMMs 623 ms (49%, about 730 TFLOPS) and element-wise work 110 ms (9%; was 26%). First fused forward of a
+  process: 1.0 s (1.7B) / 0.6 s (8B) with a warm Inductor cache. `kvt perf --stage stage1 --n 8` (no-fusion copy of the
+  same tree, back to back): capture + moments 2.15 -> **1.91 s/doc** (1.93-1.94 on later runs). `kvt perf --stage
+  stage2 --n 8`: 5.74 -> 5.52 s/step, held-out 0.091 -> 0.081 s/example, peak 52.1 -> 48.6 GiB.
+- **Open:** gen-eval's round-3 paged decode (`kvt/models/gqa_decode.py`, `paged.py`) was not GPU-checked with the
+  fused modules here (its CPU tests pass).
+
+**2. The durable stats file is written in the background; a cached file is read while the models load.**
+- **What:** `capture_moments(..., save=fn)` hands the durable write to the one stage-1 background writer
+  (`kvt.stats.capture.write_behind`, one thread, writes in order) with a host snapshot taken in the reused pinned
+  checkpoint buffer (`kvt.stats.moments.with_tensors`); `kvt.fit.moments(..., wait=False)` returns at once and `fit()`
+  joins (`join_writes`, a failed write raises) before it writes the map record. `fit.moments` called with the default
+  `wait=True` (the `stats` step) behaves as before. On a hit, `fit.moments` reads the file on a thread while the models
+  load, then parses it onto the moments device (`load_moments(..., data=)`). A crash in the moment loop now waits for the
+  checkpoint already handed to the writer.
+- **Files:** `kvt/stats/capture.py`, `kvt/stats/moments.py`, `kvt/fit.py`.
+- **Why exact:** byte copies; the snapshot is taken after the last `add`.
+- **Equivalence test:** `stage1_r3_test.py`: the written host moments `torch.equal` the returned ones (and are a
+  copy), a failed background write raises once at `join_writes`, a pre-read file loads equal to the path load.
+  `stage1_r1_ckpt_test.py` still passes (checkpoint snapshots, crash resume, failed save).
+- **Measured:** TBD (measurer). **Sanity (28 GiB canonical geometry, `stage1_r3_gpu_check.py save`):** time on the critical path for the
+  final save 24.5 s -> **0.55 s** (snapshot into the reused checkpoint buffer; 11.7 s when the run had no checkpoint
+  yet, i.e. fewer than `moments_checkpoint_docs` docs); the write itself takes 7.4 s from pinned host memory, behind the
+  solves. Cached load 24.9 s, of which the file read is about 21 s and is now hidden behind the ~12 s model load; the
+  parse onto the GPU is 3.8 s. So about -24 s per fit that captures its own moments and about -12 s per moments hit.
+  In the pipeline the `stats` step still waits for its own file; with same-process chaining (iteration) it can pass
+  `wait=False` and join before the step reports done.
+
+**3. Map digests: once per fit, hashed off the critical path in the held-out pass.**
+- **What:** `SlotMap.digest()` (sha256 of fp32 bytes) of the canonical 72-layer map (2.25 GiB) takes **4.2 s** (sha256
+  runs at about 0.7 GB/s on the pod). `fit()` hashed the base map 4 times; it now hashes it once (record, log, stage-2
+  checkpoint fields and, without a stage 2, the final record reuse it). `heldout_pass` copies the maps to the host and
+  hashes them on a thread while the docs are prefilled; it checkpoints from the first doc after the digests are in
+  (and always after the last doc), and hands them to `select_k` (`Heldout.digest`), which no longer hashes each
+  candidate twice more.
+- **Files:** `kvt/fit.py`, `kvt/methods/nrmse.py`, `kvt/methods/select_k.py`.
+- **Why exact:** the same digest values; the held-out sums are unchanged.
+- **Equivalence test:** `tests/stage1` (resume after a crash still resumes from the doc-2 checkpoint, run 6 times;
+  select_k records unchanged).
+- **Measured:** TBD (measurer). **Sanity (`kvt perf --stage stage1 --n 8`, 2 select docs):** held-out pass 8.1 -> **5.3 s**, solve +
+  select 11.4 -> **8.5 s**. Per real fit: about -12 s in `fit()` and about -4 s per map in each held-out pass.
+- **Interface request:** `scratchpads/cleanup/ifc_R3-stage1.md`: memoize `SlotMap.digest()` per object (and set it on
+  `load` after the check): `SlotMap.save` still hashes the stage-1 map and the final map again (about 8 s per fit), and
+  every eval process hashes the map in `load` (about 4 s each).
+
+**Rejected after measuring (code reverted):**
+- **Closed-form held-out NRMSE from cached select-doc moments (auditor stage-1 #2).** Tensor-core bf16 GEMMs accumulate
+  long K with a magnitude-dependent truncation: a one-sign Gram measured -8.5e-6 relative at K = 4096, -1.25e-6 at 1024,
+  -4.2e-7 at 512, -1.3e-7 at 256 (fp64 sums of the same products: 7e-13). The closed form `tr(W^T G W) - 2 tr(W^T C) +
+  sum y^2` amplifies moment errors about 50x on the collinear band features of a ridge map. Measured on one real
+  select doc and maps fit on 16 docs, err^2 vs float64: raw or mean-shifted moments at K = 4096: 2-5e-4 (the shift does
+  not help: the bias is the accumulation, not the mean); shifted with hi/lo split and K = 512 tiles: 1.3-3.1e-5 at
+  1.96 s/doc; K = 256 tiles: 0.5-1.3e-5 at 2.55 s/doc. The current direct pass: 4.4-4.6e-6 at 0.2 s/doc plus the
+  prefills. A float-level select-moment cache therefore costs about 2.5 s/doc (vs 1.7 s for the prefills it would
+  save), a 28 GiB file, and a ~20 s load: +80 s on the first fit and about -40 s per later fit. Not worth it.
+  An exact alternative (int8 slices with int32 accumulation, Ozaki style) is possible but is a large numeric module.
+  The same bias sits in the train moments' fp32 chunk partials (2048 rows at stride 16: about -3e-6 on correlated
+  entries, the round-2 tolerance); it is far below the float32 solves' noise.
+- **Band-factor reuse in the ridge solves (auditor #4).** Consecutive target layers rarely share an ORDERED band (the
+  band is listed nearest-first, so the same layer set comes in another order), so the factor cache hit almost never
+  (fit_layers 3.24 -> 3.12 s). The solve time is 18 ms per Cholesky target and 52 ms per LU-fallback target (8-doc
+  moments in `perf` fall back often). Canonical-order factoring would change W bitwise for about 0.7 s per fit.
+
+**How to measure:** on an idle GPU, `kvt perf --pair qwen3-1.7b__qwen3-8b --map sup1k --stage stage1 --n 8`
+(`capture_moments_s_per_doc` includes the process's ~1.5 s of first-call compiles; `solve_and_select_s` includes the
+held-out digests) and `--stage stage2 --n 8`. `kvt perf` does not time the final stats write or a moments hit: use
+`.venv/bin/python tests/perf_eq/stage1_r3_gpu_check.py save` (and `fuse`, `grad`, `mla` for the closeness lines).
+
+### Iteration loop (iteration-r3: stage-1 nu sweep, example cache, plan-check memo, compile cache)
+
+Sanity numbers come from the shared H200 pod (other agents' jobs ran at times) and CPU micro-benchmarks
+(`tests/perf_eq/iteration_r3_gpu_check.py`, `tests/perf_eq/iteration_r3_cpu_bench.py`). The pod has no data pins, so
+nothing here ran on real docs or the real answer set.
+
+**1. One-command stage-1 nu sweep (user request): `kvt fit --pair P --map M --stage1-only --nu 2,4,8,16,28`.**
+- **What:**
+  - `kvt.methods.reldepth_ridge.sweep(cfg, nus, ctx)` solves every nu from ONE set of ν-free moments. It then drops
+    the moments and scores every candidate map in ONE `heldout_pass(nll=True)` over the select docs: one source and
+    one receiver prefill per doc for every band, then per map only its mapped cache and a one-token receiver decode.
+  - Each nu is scored by the canonical stage-1 held-out loss (the k rule's mean boundary NLL) and the pooled NRMSE.
+  - Intercept `auto` (GLM index) keeps the single-fit rule. The sweep scores every mixed choice, so the chosen map's
+    NLL is in the same pass.
+  - `ReldepthRidge.fit` is now `_solve` + one `heldout_pass` + `_choose`, the same code the sweep runs. Its held-out
+    pass is tagged `base`.
+  - `kvt.fit.nu_sweep` refuses a non-`reldepth_ridge` map and any nu outside [1, source layers], and prints every fixed
+    field. It restores the durable `stats/<pair>/<stats_key>/` from durable when hot lacks it, else loads it from hot or
+    captures and saves it.
+  - It writes `table.json` / `table.md` / `knee.png` (`kvt.analysis.plot.render_nu_sweep`: NLL and NRMSE panels on a
+    log2 nu axis) to `stats/<pair>/<stats_key>/nu-sweep-<key>/`.
+  - It also stores each nu's base map as the stage-1 resume unit of that nu's recipe (`stage1_key`), so the fit with
+    the chosen nu logs "stage 1 restored".
+  - The sweep resumes per select doc (checkpoint `heldout-nu-sweep`).
+  - `kvt perf --stage nu --nu ...` times the part after the moments. The command is in `docs/RUN.md`.
+- **Files:** `kvt/methods/reldepth_ridge.py` (a methods file, edited for this user request), `kvt/fit.py`
+  (`nu_sweep`, `stage1_key`, `_stage1_context` and `_save_base`, which `fit()` now uses too), `kvt/cli.py`,
+  `kvt/perf.py`, `kvt/analysis/plot.py`, `docs/RUN.md`.
+- **Why exact:** the same moments, solves and held-out code. Per doc, every map reads the same prefills that a
+  single-map pass would compute.
+- **Equivalence tests** (`tests/perf_eq/iteration_r3_nu_sweep_test.py`, CPU):
+  - **Plug-in level:** fake GQA / MLA with intercept none, one `auto` slot, and two `auto` slots. Each nu's map is
+    `torch.equal` to a single-nu fit. The intercept choice, bands and NRMSE match (rel 1e-9). The NLLs and digest
+    equal a held-out pass of that map alone.
+  - **Command level:** tiny e2e Qwen3 and GLM pairs, GLM with index `auto`. The rows equal from-scratch stage-1 fits
+    of `kvl` / `kvl_nu1` in another tree (map, intercept, NRMSE, NLL). The resume units are written with matching
+    digests, and an out-of-range nu is refused.
+  - `tests/stage1` passes unchanged.
+- **GPU check** (`iteration_r3_gpu_check.py`, real Qwen3 1.7B → 8B, synthetic 32k docs): maps and NRMSE are equal to
+  the per-nu way (rel diff 0.0). The NLL differs only at the GPU run-to-run floor of the same map scored twice; see the
+  table below.
+- **Expected gain:**
+  - Choosing a band used to take one full fit per nu: moments load, solve, the NRMSE pass, no NLL and a stage 2. The
+    sweep reads the moments once and makes 2 prefills per select doc in total instead of 2 per nu.
+  - At the canonical 32 select docs (about 1.7 s per doc of prefills on 1.7B + 8B), 5 nu values cost about 1 min of
+    prefills instead of about 5 min. The moments load (about 25 s) is paid once instead of 5 times.
+  - The chosen nu's fit then skips stage 1: about −40-60 s.
+- **Measured:** TBD (measurer). Sanity numbers below.
+
+Sanity (`iteration_r3_gpu_check.py qwen3-1.7b__qwen3-8b 32 2,4,8,16`: 32 synthetic 32k train docs, 8 select docs,
+GPU moments; "per-nu way" = for each nu a single-nu fit with its NRMSE pass plus an NLL pass, all from moments
+already in memory, so it is generous to the old way, which also reloaded 26-28 GiB of moments per nu):
+
+| | sweep | per-nu way |
+|---|---|---|
+| solves + held-out passes, nu = 2, 4, 8, 16 | **48.5 s** | 160.6 s (3.3x) |
+| solve s per nu | 0.28 / 0.43 / 2.32 / 12.41 | same solves |
+
+| nu | map rel diff | NRMSE rel diff | NLL rel diff, sweep vs alone | NLL rel diff, same map in two passes (floor) |
+|---|---|---|---|---|
+| 2 | 0.0 | 0.0 | 4.6e-5 | 1.6e-4 |
+| 4 | 0.0 | 0.0 | 1.8e-4 | 8.4e-5 |
+| 8 | 0.0 | 0.0 | 9.0e-5 | 1.1e-6 |
+| 16 | 0.0 | 0.0 | 4.5e-5 | 8.1e-5 |
+
+- Peak memory was 76.3 GiB with every candidate map on the GPU.
+- `kvt perf --stage nu --nu 2,4,8 --n 8` (2 select docs) gives `sweep_s` 13.6 s.
+- An earlier 8-doc run had ill-conditioned maps (NLL above the uniform 11.9 nats). There, one nu=4 map scored in two
+  separate single-map passes moved by 2.4e-3, so the boundary NLL's GPU floor grows with how bad the map is. The
+  sweep is never further from a single pass than that floor.
+
+**2. Stage-2 examples cached on hot disk by content (`kvt.fit.stage2_data`).**
+- **What:**
+  - Selfstudy and corpus `Stage2Data` are kept in `_hot/tokcache/examples-<key>.npz`: flat int32 token arrays, the
+    loss-row mask, and JSON meta (ids, thinking, groups, sha, notes).
+  - The key covers:
+    - the data and cont configs and the upstream keys;
+    - the sha256 of the stored answer rows file, so an answer set extended under the same key is a miss;
+    - the receiver identity and chat format;
+    - the tokenizer digest and the globals;
+    - the sha256 of the builder modules.
+  - A stage-2-knob edit (lr, loss, stopper, adapter) or a restart reads the file instead of re-tokenizing 1380 prompts,
+    re-reading the answer rows and re-hashing about 7M tokens.
+  - Traces data is not cached, because its result files are resumable and sharded.
+- **Files:** `kvt/fit.py`.
+- **Why exact:** a content-and-code-keyed derived cache that stores every `Example` field and the build's own sha.
+- **Equivalence test:** `iteration_r3_cache_test.py::test_stage2_examples_cached_by_content`.
+  - A hit in the same and in a new plan context runs no builder and returns equal examples, sha, kind, inputs key and
+    notes.
+  - An lr edit keeps the key. A data field or changed answer rows change it.
+- **Expected gain:** about 5-12 s per fit; not measured on real data. The canonical shape (1380 examples, 6.6M tokens,
+  `iteration_r3_cpu_bench.py`) measures the build's sha alone at 3.76 s, writing the cache at 0.34 s (27 MB) and
+  reading it at 0.37 s. Tokenizing the prompts and reading the answer rows come on top of the sha.
+- **Measured:** TBD.
+
+**3. Plan-check tokenizer fingerprints memoised (`kvt.pipeline.dag.tokenizer_fingerprint`).**
+- **What:** `kvt run`'s config checks fingerprint the pinned tokenizers of every pair whose two models pin different
+  tokenizer repos (all Qwen pairs). A commit-pinned revision (40 hex) cannot change, so its fingerprint is kept in
+  `_hot/tokcache/fingerprint-<key>.json`. The key covers the id, the revision and the fingerprint code. Within a
+  process the plan context memoises it too: the ladder's shared 1.7B source is fingerprinted once, not 4 times.
+- **Files:** `kvt/pipeline/dag.py`.
+- **Why exact:** the same value, from the same immutable pinned files and the same code.
+- **Equivalence test:** `test_tokenizer_fingerprint_memo` (runs where the Qwen3 tokenizer is cached, e.g. on the pod):
+  the memo equals a direct fingerprint, and the second call loads no tokenizer.
+- **Expected gain:** a load plus fingerprint takes 1.8 s per tokenizer on the pod (3.7 s on the first call of a
+  process); the memo read takes 0.0 s. That is about 3.5 s per `kvt run` on one Qwen pair and about 13 s on the ladder
+  (round 2 measured the whole plan check at 13.7 s).
+- **Measured:** TBD (`kvt perf --stage loop`: `plan_s` on the second run).
+
+**4. Inductor / Triton compile cache on hot disk (`kvt.cli._compile_cache`).**
+- **What:** every `kvt` process sets `TORCHINDUCTOR_CACHE_DIR=<hot>/_hot/inductor` before anything compiles. The step
+  processes the runner launches inherit it. Triton's cache lives under it. kvt reads no knob here: it only sets where
+  torch stores compiled code.
+- **Files:** `kvt/cli.py`.
+- **Why exact:** only the cache location changes.
+- **Test:** `test_compile_cache_on_hot_disk`.
+- **Expected gain:**
+  - The default `/tmp/torchinductor_root` is lost whenever /tmp is wiped. A cold shape costs about 30 s, against about
+    9 s with a warm on-disk cache (scout measurement).
+  - With about 20-40 decode shapes per screen-eval phase, that is 10-20 min on the first iteration after /tmp is lost.
+    It helps only if the pod keeps `/root` (hot) when it loses /tmp. Whether a RunPod restart keeps the container disk
+    was not checked.
+- **Measured:** TBD.
+
+**Not done (and why):**
+- **Same-process chaining** (stats → its fit, and fit → its own mapped screen evals; auditor iteration #3):
+  - It needs `run_step`, `EvalBody` and `StatsBody` in `kvt/pipeline/steps.py`. The gen-eval agent was rewriting those
+    (merged per-arm eval stream) during this round.
+  - It is also only about 20-25 s per fresh stage 1, or about 20 s per iteration. The stats and fit models differ
+    (`train=` flag), so the receiver load would not be shared without an adapter change.
+- **A cheaper `kvt run` restore:** every run re-reads one durable sidecar per already-restored file over geesefs. This
+  pod has no geesefs volume, so it was not measured.
+- **The whole-loop profile:** the pod has no data pins, answer sets or stats artifacts, so `kvt perf --stage loop` and
+  a real `kvt run` iteration could not run here.
+
+**How to measure:**
+- **nu sweep:** `kvt perf --pair qwen3-1.7b__qwen3-8b --map sup1k --stage nu --nu 2,4,8,16 --n 32` reports per-nu
+  solve s, NRMSE and NLL, and `sweep_s`. For the baseline, add one `--stage stage1` run per nu with the map's nu
+  overridden, or use `.venv/bin/python tests/perf_eq/iteration_r3_gpu_check.py qwen3-1.7b__qwen3-8b 32 2,4,8,16`
+  (`sweep_s` vs `per_nu_fits_s`).
+- **On real data:** `kvt fit --pair qwen3-1.7b__qwen3-8b --map sup1k --stage1-only --nu 2,4,8,16,28` with the stats
+  artifact present. Its wall time covers the moments load plus `sweep_s`. Then fit the chosen nu: the log should say
+  "stage 1 restored".
+- **Example cache and fingerprints:** `kvt perf --stage loop` twice in the same `KVT_HOT` (`plan_s` drops). For the
+  examples, time `kvt.fit.stage2_data` on a second fit of a stage-2-knob edit.
+
+**Tests:** `tests/perf_eq/iteration_r3_nu_sweep_test.py`, `tests/perf_eq/iteration_r3_cache_test.py`; whole suite on
+the pod (14:00 UTC, tree with the other round-3 agents' edits): **1310 passed, 67 skipped, 4 xfailed, 0 failed**
+(counted from the progress characters; pytest's summary line was lost).
+
+**Net lines:** kvt +444 (reldepth_ridge +86, fit +207, cli +51, perf +30, dag +33, plot +37); tests +399 (two test files, a GPU check and a CPU bench).
+
+### Generation and evals (gen-eval-r3: paged KV pool, one stream per arm, whole-step CUDA graphs)
+
+Sanity timings on the H200 pod, each run after the GPU was idle (other agents share it), 8B bf16, warm = second run in
+the process. BEFORE = the tree at the start of this round (round-2 engine). `tests/perf_eq/gen-eval_r3_gpu_check.py`
+through `LocalGenerator`:
+
+| scenario | before, first run in process | after | before, warm | after, warm |
+|---|---|---|---|---|
+| 1 greedy row, 300-token prompt x 512 | 11.07 s | **3.37 s** | 3.47 s (6.76 ms/step) | **2.88 s (5.60 ms/step)** |
+| 8 sampled rows x 512 | 12.26 s | **4.20 s** | 3.62 s | **3.06 s** |
+| 128 sampled rows x 256 | 12.05 s | **3.25 s** | 3.95 s | **3.21 s** |
+| 64 rows on 8 shared 2000-token docs, 40-token tails x 128 | 10.94 s | **2.26 s** | 2.74 s | **1.76 s** |
+| 64 rows, long-tailed budgets (32 x 64 .. 8 x 2048): one pass's drain | 16.95 s | **14.10 s** | 16.80 s | **14.03 s** |
+| 4 rows on one 28k-token doc x 128 | 42.13 s | **2.58 s** | 2.85 s | **2.08 s** |
+| 32 greedy rows, 100-1250 tokens x 64 | 9.55 s | **1.35 s** | 1.83 s | **1.37 s** |
+
+`kvt perf --pair qwen3-1.7b__qwen3-8b --map sup1k --n 8` (`tests/perf_eq/gen-eval_r3_perf.py`: each stage twice in one
+process; rep 0 / rep 1):
+
+| stage | before | after |
+|---|---|---|
+| answers (8 rows, cap 4096, 32,712 tok) | 679 / 931 tok/s | **924 / 982 tok/s** |
+| choice, quality_off 8 items | 2.13 / 0.63 s (0.079 s/item) | 2.58 / **0.43 s (0.054 s/item)** |
+| generate, zebralogic 8 items | 408 / 803 tok/s (19.55 / 9.95 s, 7,986 tok) | **729 / 903 tok/s** (8.52 / 6.88 s, 6,210 tok) |
+
+- Generate's sampled zebralogic rows differ by float noise (6,210 vs 7,986 decode tokens; 1,144 vs 1,469 decode steps,
+  the longest row): with 8 rows the time is the longest row's steps, so tok/s over different rows is not a
+  like-for-like number. Per decode step (wall / steps, everything included) it is 6.73 -> 6.01 ms warm, 12.80 -> 7.45 ms
+  cold. The rows also change with the fused pieces' compiled variants (float noise between processes).
+- Answers run 4096 steps at 8 rows with prompts up to 7.5k tokens: about 8 ms per step, at the roofline of this
+  shape (profiled: attention 3.9 TB/s, weights 77% of bandwidth in cuBLAS GEMV).
+- Rep 0 no longer pays a per-shape Inductor compile (about 8-10 s per new decode shape before; 30 s on a cold cache).
+
+**1. Paged KV pool, one decode state per call, a split-KV Triton decode kernel.**
+- **What:**
+  - `GqaDecodeState` (new `kvt/models/gqa_decode.py`) is a pool of 128-token pages per layer, sized from free memory
+    (`kv_budget_bytes`); slot s lists its pages in a page table. Pages are taken as a row grows (the host knows each
+    row's length one step ahead, so `reserve` needs no sync) and returned when it ends.
+  - The step's attention is `kvt/models/paged.py::decode_attention`: program (slot, kv head, split) reads its share
+    of the slot's LIVE chunks, the chunks split evenly at run time (flex decoding sized its splits from the static
+    buffer length, so a short row in a long buffer, or a long row with few slots, left most splits idle), all query
+    heads of the KV head at once, fp32 online softmax, a log-sum-exp merge kernel. Split count from the device's SM
+    count and the slot count. Measured alone: 128 slots x 2000 tokens 0.25 ms vs 1.98 ms (flex, round 2), 8 x 4000
+    0.05 vs 0.25 ms, 1 x 28k 0.05 vs 0.09 ms (`tests/perf_eq/gen-eval_r3_kernel_check.py`). A one-kernel K/V write
+    replaces the two `index_put`s per layer.
+  - A document prefix is written into pages once and shared by reference by every question of that document (its
+    partial last page copied per slot); it stays cached (LRU) after its last slot ends, so a retry or a `_think` /
+    `_off` sibling of the same document reuses it.
+  - No length buckets: one state holds rows of every length. Admission: a slot is free and the pool keeps a page per
+    live row after the prompt. Growth that finds no page preempts the youngest row (back to the queue front, redrawn
+    from u[0] of its own stream: the same tokens).
+  - The step runs on the first `w` slots; `"auto"` slots: `w` = the power of two at or above live + queued rows, rows
+    compacted into the first slots when it halves, so drain tails run narrow steps (a new width costs one capture,
+    about 0.08 s).
+- **Removed:** the per-slot `[slots, n_kv, C, D]` buffers, `SlotLayer`, `_live_block_mask`, `_compiled_flex`,
+  `CACHE_ALIGN`, the bucket loop for GQA (`plan_buckets` stays for MLA's fixed-capacity state, via `_Fixed`).
+- **Files:** `kvt/models/gqa_decode.py` (new), `kvt/models/paged.py` (new), `kvt/models/gqa.py` (decode section
+  removed, `paged_decode`), `kvt/engine/padded.py`.
+- **Why exact:** every query attends to exactly the tokens of its own sequence through fp32 online softmax, the
+  probabilities rounded to bf16 before the value product (as flex / flash decoding do). Preempted rows are recomputed
+  from their own stream.
+- **Tests:** `tests/perf_eq/gen-eval_r3_engine_test.py` (fp32 tiny Qwen3 on CPU, the gathered-keys reference path):
+  the round-2 golden rows (round-1 engine ids + finish reasons) with auto widths; a 7-page pool that preempts ==
+  an ample pool; shared prefix pages (one build, page accounting, LRU reclaim). The round-1 / round-2 goldens
+  (`gen-eval_r1_decode_test`, `gen-eval_r2_engine_test` incl. `test_fill_equals_full_forward`) and
+  `tests/models_gqa` (adapted to pages) pass unchanged. GPU: kernel vs fp32 attention on the same pages, rel 2.6e-3 to
+  3.4e-3 (bf16 output rounding); fill + 4 greedy steps at 300 / 2100 / 9000 tokens vs a full prefill: max rel 0.0122
+  (before 0.0123), argmax 14/15 (before 15/15: a bf16 near-tie); 32 greedy rows x 64 vs the round-2 engine: 20/32
+  identical rows, 1553/2048 identical leading tokens (bf16 near-ties).
+
+**2. The whole step in one raw CUDA graph, no Inductor compile; fused q/k/v projections.**
+- **What:** the engine captures step prep + model forward + the device draw (`_SlotDraws.draw`) as one
+  `torch.cuda.CUDAGraph` per width (warm-up on inactive slots first; graphs share one memory pool). The forward runs
+  the model's own modules eagerly with the stage-1 `fuse_elementwise` pieces; no whole-model `torch.compile`, so no
+  per-shape compile (8-30 s each before) and no cudagraph-tree CPU overhead. Each decoder layer's q/k/v weights are
+  concatenated once (`fuse_qkv`: the three Linear weights become views of one tensor; q_proj runs the fused GEMM in
+  no-grad forwards and hands k / v their parts). A freed pool stays in the caching allocator for the next call
+  (`room()` counts it; one KV block per layer, so it fits the gaps other blocks leave; an OOM empties the cache and
+  sizes again once). `kvt/engine/ring.py` deleted: one engine for every adapter.
+- **Files:** `kvt/engine/padded.py`, `kvt/models/gqa_decode.py` (`fuse_qkv`), `kvt/gen/local.py`; deleted
+  `kvt/engine/ring.py`. A decode state raises the dynamo recompile limit to 64 (`RECOMPILE_LIMIT`, the value the
+  ring engine set): past `fuse.py`'s 8 per device the fused norms run eager in a process that prefills, trains and
+  decodes, about +1.5 ms per step (ifc item 6).
+- **Why exact:** the same ops on the same logits; fused projections are the same dot products in another tiling (CPU
+  models are not fused, so the CPU goldens are bitwise).
+- **Measured:** projection chain of 36 layers at one row 4.42 -> 4.09 ms (8 rows 4.67 -> 4.24); captured step at one
+  row 5.55 ms on the GPU (1000-token row); engine 6.76 -> 5.58 ms/step at one live row (table above).
+
+**3. One decode stream per call: retries queued from the first pass; every generate eval of an arm process in one call.**
+- **What:** `GenPlan.on_result` returns an out-of-budget first pass's retry to the generator at once (the local engine
+  puts it at the queue front; OpenRouter submits it to its pool), so first passes and retries share one stream instead
+  of a second, draining pass. `run_plans` puts every generate / traces eval of a step process (`run_works`;
+  `run_step` groups the runner's batch nodes of one arm and speed knobs, `EvalBody.streams_with`) into ONE generator
+  call, larger budgets first, with row-id tags per eval. Each eval's RowLog is closed and its node marked done as its
+  last row lands (`on_done`), so its score starts while the others decode.
+- **Files:** `kvt/evals/generate.py` (`GenPlan`, `run_plans`; `run_generate` deleted), `kvt/evals/run.py`
+  (`run_works`, `EvalWork`), `kvt/pipeline/steps.py` (`EvalBody.run_group` / `streams_with`, `_stream_mates`,
+  `run_step`), `kvt/gen/openrouter.py`, `kvt/gen/base.py` (sink may return follow-ups), `kvt/engine/base.py`.
+- **Why exact:** a row depends only on its seed, salt, prompt and logits.
+- **Tests:** `tests/evals/test_generate.py::test_retries_run_in_the_first_pass_call`,
+  `::test_evals_of_one_arm_share_one_call` (two evals in one call write the rows each writes alone, the larger budget
+  first, each done when its last row lands); `gen-eval_r3_engine_test.py::test_follow_ups_join_the_stream`,
+  `::test_batch_process_streams_its_generate_evals` (two generate eval nodes of one arm in one `kvt step` process: one
+  generator call, both done, rows == one process per node).
+- **Expected gain:** the auditor's model of the iteration loop's eval phase, about 23-26 -> 10-14 min (every pass and
+  eval of an arm drained separately before). Not measurable on this pod (no data pins / stats artifacts).
+
+**4. Choice letters scored many questions per forward on shared prefix pages.**
+- **What:** single-token-option items (the long-context `_off` letters evals) go through
+  `PaddedEngine.next_logprobs`: prompts written into a decode state as refills are (every question of a document in
+  one right-padded forward, the prefix built once and shared), the letter log-probs read, the slots evicted. The pool
+  is capped at what the prompts hold. Multi-token options keep `option_scores` per item.
+- **Files:** `kvt/evals/choice.py`, `kvt/engine/padded.py`.
+- **Why exact:** the same causal conditionals; padding sits after every real token.
+- **Test:** `gen-eval_r3_engine_test.py::test_letters_scored_together_equal_one_by_one` (fp32 tiny Qwen3 pages and the
+  fake MLA fixed state: mass rel 1e-5 and the same prediction as `option_scores`, one prefix build per document).
+- **Measured:** `kvt perf` choice 0.63 -> 0.45 s for 8 items (warm).
+
+**5. Shared-prefix (cascade) decode attention: a document read once per step for all its questions.**
+- **What:** slots that start with the same cached document prefix form groups (up to `group_slots` = 64 query rows
+  per KV head: 16 slots on the 8B); per step a group kernel reads each FULL prefix page once for the queries of every
+  slot of the group, each grouped slot's own-pages kernel skips those pages, and the merge kernel combines the partial
+  results by log-sum-exp (as split-KV decoding merges its splits). The state rebuilds the group rows of its metadata
+  only when slots start or end. Groups are used only when the re-reads they save per layer exceed `CASCADE_L2` (4) L2
+  caches of the device (`L2_cache_size`): below that the plain kernel's concurrent re-reads hit L2 and it is faster
+  (measured crossover on the H200: 243 MB saved slower, 327 MB faster). Captured graphs are keyed by (width, groups
+  on).
+- **Files:** `kvt/models/paged.py` (`group_kernel`, the skip in `own_kernel`, the merge), `kvt/models/gqa_decode.py`
+  (`_upload_groups`, `mode`), `kvt/engine/padded.py` (graph key).
+- **Why exact:** the same sum over the same keys, split in two parts and merged in fp32.
+- **Tests:** GPU kernel check (`gen-eval_r3_kernel_check.py`): grouped vs ungrouped on the same pages rel 4.8e-3 to
+  6.5e-3 (two bf16 output roundings), each vs fp32 2.5e-3 to 3.6e-3. Engine, greedy rows grouped vs ungrouped (same
+  pages and prompts): 54/64, 98/120, 27/32, 10/10 identical rows (86-100% identical leading tokens; random-token
+  documents give many bf16 near-ties). CPU: the reference path ignores the groups (the engine tests above run with them
+  built).
+- **Measured (warm, kernel alone per layer):** 13 documents x 10 questions, 7000 + 1000 tokens 0.56 -> 0.28 ms; 4 x 8 at
+  28000 + 500 0.47 -> 0.20 ms; 8 x 16 at 2000 + 300 0.17 -> 0.11 ms. Engine, greedy x 256 new tokens incl. prefix builds
+  and fills: 12 docs x 10 q at 7000 tokens 8.90 -> 6.18 s; 4 x 8 at 28000 10.47 -> 7.91 s; 8 x 8 at 4000 3.90 -> 3.31 s.
+
+**Interface requests:** `scratchpads/cleanup/ifc_gen-eval-r3.md` (drop `DecodeState.compile_step` and
+`ModelAdapter.engine`; optional paged calls in the protocol; `placement.free_bytes` counting cached memory).
+
+**Tests:** whole suite on the pod (15:40 UTC, tree with the other round-3 agents' edits): **1312 passed, 67 skipped, 4
+xfailed, 0 failed**. The e2e pipeline test caught one bug on the way: sharing a cached prefix could reclaim that same
+prefix to make room for the slot's own tail page (fixed: the reference is taken first, held prefixes are shared before
+new ones are built, and the choice pool counts prefix pages).
+
+**Net lines:** kvt +975 (`gqa_decode.py` +542 and `paged.py` +284 new, `padded.py` +275, `run.py` +60, `steps.py` +52,
+`generate.py` +40, `choice.py` +28; `gqa.py` -244, `ring.py` -71 deleted); tests: `gen-eval_r3_engine_test.py`, two
+tests in `tests/evals/test_generate.py`, GPU checks `gen-eval_r3_{gpu,kernel}_check.py`, `gen-eval_r3_perf.py`,
+`gen-eval_r3_profile.py`; `gen-eval_r1_gpu_check.py` deleted (it drove the deleted compile path).
+
+**How to measure:** `kvt perf --pair qwen3-1.7b__qwen3-8b --map sup1k --stage answers --n 8` and `--stage eval --n 8`
+(run each twice in one process for the warm number, or once for the cold one: no per-shape compile now). Generate's
+tok/s varies with the sampled row lengths at 8 rows; `tests/perf_eq/gen-eval_r3_gpu_check.py <tag>` times fixed-length
+scenarios (and compares greedy ids with a `before` tag). `--n 64` or more shows the width shrink and prefix sharing.

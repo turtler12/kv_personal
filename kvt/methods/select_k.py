@@ -49,7 +49,7 @@ def select(candidates: Mapping[int, SlotMap], ctx: Stage1Context) -> tuple[int, 
         raise ValueError("select_k needs held-out select docs (DocSetConfig.n_select >= 1)")
     ks = sorted(candidates)
     got = heldout_pass({str(k): candidates[k] for k in ks}, ctx, tag="candidates", nll=True)
-    scores = [CandidateScore(k=k, digest=candidates[k].digest(), invalid_reason=got[str(k)].invalid,
+    scores = [CandidateScore(k=k, digest=got[str(k)].digest, invalid_reason=got[str(k)].invalid,
                              mean_nll=(sum(got[str(k)].nlls) / len(got[str(k)].nlls)
                                        if got[str(k)].invalid is None else None),
                              nrmse=got[str(k)].nrmse()) for k in ks]
@@ -61,4 +61,4 @@ def select(candidates: Mapping[int, SlotMap], ctx: Stage1Context) -> tuple[int, 
         "rule": SELECTION_RULE, "selection_docs": len(docs.select), "docs_sha": docs.sha,
         "candidates": [{"k": s.k, "digest": s.digest, "valid": s.valid, "invalid_reason": s.invalid_reason,
                         "mean_selection_nll": s.mean_nll, "nrmse": dict(s.nrmse)} for s in scores],
-        "selected_k": chosen, "selected_digest": candidates[chosen].digest()}
+        "selected_k": chosen, "selected_digest": got[str(chosen)].digest}

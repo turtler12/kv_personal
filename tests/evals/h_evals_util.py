@@ -92,7 +92,8 @@ def make_spec(**kw) -> EvalSpec:  # noqa: ANN003
 
 @dataclass
 class Scripted:
-    """A Generator returning scripted rows: ``script(req) -> (ids, text, finish)``; records every request."""
+    """A Generator returning scripted rows: ``script(req) -> (ids, text, finish)``; records every request and runs the
+    follow-ups the sink returns (after the requests already queued)."""
 
     script: Callable[[GenRequest], tuple[Sequence[int], str, str]]
     served: Mapping[str, str] = field(default_factory=lambda: {"revision": "r", "gpu": "cpu", "tf": "5", "torch": "2"})
@@ -100,14 +101,15 @@ class Scripted:
     backend: object = None
 
     def run(self, reqs: Iterable[GenRequest], sink, *, done):  # noqa: ANN001, ANN201
-        for r in reqs:
-            if r.row_id in done:
-                continue
+        queue = [r for r in reqs if r.row_id not in done]
+        while queue:
+            r = queue.pop(0)
             self.calls.append(r)
             ids, text, finish = self.script(r)
-            sink(GenResult(row_id=r.row_id, ids=tuple(ids), text=text, finish=finish,  # type: ignore[arg-type]
-                           prompt_tokens=len(r.prompt_ids), prompt_tokens_local=len(r.prompt_ids),
-                           gen_tokens=len(ids), served=dict(self.served)))
+            more = sink(GenResult(row_id=r.row_id, ids=tuple(ids), text=text, finish=finish,  # type: ignore[arg-type]
+                                  prompt_tokens=len(r.prompt_ids), prompt_tokens_local=len(r.prompt_ids),
+                                  gen_tokens=len(ids), served=dict(self.served)))
+            queue += [m for m in more or () if m.row_id not in done]
 
     def close(self) -> None:
         pass

@@ -1,14 +1,21 @@
-# Qwen3 receiver ladder (1017 study, legacy_rc/1017_receiver_sup1k.json = rc-8660e1807241): the generic KVLingo map
-# "sup1k" from Qwen3-1.7B into 4B / 8B / 14B / 32B, each on its pair's whole eval selection (the 20-eval "ladder"
-# suite, every item), the ladder plot and one pair plot per receiver (the old 1013_p1_accuracy_<M> plots).
+# Qwen3 receiver ladder: the generic KVLingo map "sup1k" (nu 8) from Qwen3-1.7B into 4B / 8B / 14B / 32B, each on the
+# 13-eval "core13" suite, the ladder plot and one pair plot per receiver. Same recipe for all four receivers (answers
+# cap 1024, user decision 2026-10-21); answers and natives (local HF bf16) are generated fresh.
+# Two passes from this one file (docs/RUN.md):
+#   1. first pass (as committed): screen_suite = "screen6", screen_n = 100, full = false: the 6 screen evals on their
+#      first 100 items, every arm, scored and plotted, then the runner exits (no paid judge: QMSum is not screened);
+#   2. full pass: set full = true and `kvt run --replan`: every core13 eval on every item (the 7 evals outside screen6
+#      go straight to their full pass); the screened rows, answer sets, stats and maps are cache hits.
 # Every Qwen pair (32B + 1.7B + its 1.07B-parameter map included) fits on ONE H200, so every step is 1 GPU: 8 GPUs run
-# the 4 answer sets / fits side by side, then shard the evals. Natives are shared nodes; migrated natives are cache hits.
-# Paid: only the QMSum key-fact judge (OpenRouter gemini-2.5-flash) scores the qmsum rows.
+# the 4 answer sets / fits side by side, then shard the evals. Natives are shared nodes.
+# Paid (full pass only): the QMSum key-fact judge (OpenRouter gemini-2.5-flash) scores the qmsum rows.
 gpus = 8
 retries = 3
 retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
-allow_paid = true                    # QMSum judge only (no OpenRouter generation in this pipeline)
-screen_n = "none"                    # globals runner.screen_n (100)
+allow_paid = true                    # QMSum judge only, full pass (no OpenRouter generation in this pipeline)
+screen_n = 100
+screen_suite = "screen6"             # first pass: only these evals get a screen ("none" = every eval)
+full = false                         # first pass: stop after the screen (score + plot); true = the full pass
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"
@@ -20,7 +27,9 @@ evals = []                           # the pair's whole selection
 pair = "qwen3-1.7b__qwen3-8b"
 maps = ["sup1k"]
 controls = []
-evals = []
+# core13 (the 8B selection also holds the 5 long-QA _think evals of qwen8b-task's task maps; not run here)
+evals = ["hellaswag", "piqa", "arc", "zebralogic", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
+         "longbench2_off", "deveval", "qmsum", "math500", "bcb"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-14b"

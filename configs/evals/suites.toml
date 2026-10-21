@@ -10,6 +10,13 @@ full18 = ["hellaswag", "piqa", "arc", "zebralogic", "quality_off", "contractnli_
 ladder = ["hellaswag", "piqa", "arc", "zebralogic", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
           "longbench2_off", "quality_think", "contractnli_think", "bamboo_think", "longhealth_think",
           "longbench2_think", "deveval", "qmsum", "math500", "bcb", "deveval_think", "bcb_think"]
+# The Qwen ladder suite of record since 2026-10-21 (user decision): mistral13 with zebralogic (thinking on) in place
+# of zebralogic_cot; every other eval thinking off (no long-QA _think evals, no deveval_think / bcb_think).
+core13 = ["hellaswag", "piqa", "arc", "zebralogic", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
+          "longbench2_off", "deveval", "qmsum", "math500", "bcb"]
+# The reduced first pass (pipeline / globals runner screen_suite): one eval per family of core13 (short choice, long
+# QA x2, code, math, reasoning), no paid judge.
+screen6 = ["arc", "quality_off", "longbench2_off", "deveval", "math500", "zebralogic"]
 # Thinking always on (GLM-5.3 has no thinking-off mode): every reasoning-on eval, gen evals as their _think variants.
 think_only = ["zebralogic", "quality_think", "contractnli_think", "bamboo_think", "longhealth_think",
               "longbench2_think", "deveval_think", "qmsum_think", "math500_think", "bcb_think"]

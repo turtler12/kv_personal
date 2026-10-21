@@ -15,9 +15,10 @@ configs, and checked by ``kvt run --plan`` before anything runs.
 
 A full eval depends on its own screen (both extend the same RowLog) and on the screen score (screen, score, then full);
 a full score depends on the screen score (same score file). Plots are leaves. A job with ``stop_after_screen`` gets no
-full eval, full score or full plot. A local full eval / native / traces node is split into ``min(gpus // its gpus,
-n // screen size)`` shard nodes (extent ``shard = [i, S]``; each writes ``.shard<i>`` rows of the same RowLog, unioned
-by readers); its dependents wait for every shard.
+full eval, full score or full plot; so does every job under ``full = false`` (pipeline, else globals ``runner``),
+and with a ``screen_suite`` only that suite's evals get a screen (the others go straight to full). A local full eval /
+native / traces node is split into ``min(gpus // its gpus, n // screen size)`` shard nodes (extent ``shard = [i, S]``;
+each writes ``.shard<i>`` rows of the same RowLog, unioned by readers); its dependents wait for every shard.
 
 **Step ids** (ext A1 #13) are LOGICAL: ``StepKey(kind, name)`` with ``name`` = ``/``-joined config names, e.g.
 ``fit-<pair>/<map>``, ``eval-<pair>/map:sup1k/quality_off/screen``, ``native-<model>/<backend>/<arm>/<eval>/<items>/
@@ -377,6 +378,12 @@ class _Builder:
         self.terminal: dict[tuple[str, Phase], list[str]] = defaultdict(list)
         self.full_pairs: set[str] = set()
         self.screen = ctx.pipeline.screen_n or ctx.rules.runner.screen_n
+        run, pipe = ctx.rules.runner, ctx.pipeline
+        self.full = run.full if pipe.full is None else pipe.full
+        suite = pipe.screen_suite or run.screen_suite
+        self.screened = None if suite is None else frozenset(ctx.evals.suites.get(suite, ()))
+        if suite is not None and suite not in ctx.evals.suites:
+            self.issue("error", "pipeline", f"screen_suite {suite!r} is not a suite of evals/suites.toml")
 
     def issue(self, level: Literal["error", "warning"], where: str, msg: str) -> None:
         i = PlanIssue(level, where, msg)
@@ -538,7 +545,8 @@ class _Builder:
         controls = tuple(c for c in job.controls if c in pair.controls)
         fits = {m: self.fit(pair, m) for m in maps}
         ctrls = {c: self.control(pair, c) for c in controls}
-        if not job.stop_after_screen:
+        full = self.full and not job.stop_after_screen
+        if full:
             self.full_pairs.add(pair.name)
         sel = pair.evals
         try:
@@ -549,10 +557,12 @@ class _Builder:
         for eval_id in ids if jp is not None else ():
             if eval_id in self.ctx.evals.evals and (not job.evals or eval_id in job.evals):
                 spec = self.ctx.evals.evals[eval_id]
-                self.eval_arms(jp, spec, sel.n_for(spec), fits, ctrls, not job.stop_after_screen, where)
+                screened = self.screened is None or eval_id in self.screened
+                if screened or full:
+                    self.eval_arms(jp, spec, sel.n_for(spec), fits, ctrls, full, where, screened)
 
     def eval_arms(self, pair: PairConfig, spec: EvalSpec, n: int, fits: Mapping[str, str | None],
-                  ctrls: Mapping[str, str], full: bool, where: str) -> None:
+                  ctrls: Mapping[str, str], full: bool, where: str, screened: bool = True) -> None:
         from kvt.evals.arms import ArtifactRef, resolve_arms
 
         where = f"{where}:{spec.id}"
@@ -597,13 +607,15 @@ class _Builder:
                                                          "ckpt": self.control_out(pair, pair.controls[name].control)})
                     res, loads = _gpu_res(src.gpus), (src.name,)
                     deps = [ctrls[name]]
-            screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res, deps=deps,
-                              loads=loads)
-            scored = self.score(pair, spec, kind, segs, out, args, "screen", screen, screen_n, [])
+            prev: list[str] = []
+            if screened:                                          # else straight to full (not in the screen suite)
+                screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res,
+                                  deps=deps, loads=loads)
+                scored = self.score(pair, spec, kind, segs, out, args, "screen", screen, screen_n, [])
+                prev, deps = ([scored] if scored != screen else []), [screen]
             if full:
-                prev = [scored] if scored != screen else []
                 ev_full = self.add(kind, (*segs, "full"), "full", n=n, out=out, args=args, res=res,
-                                   deps=[screen, *prev], loads=loads)
+                                   deps=[*deps, *prev], loads=loads)
                 self.score(pair, spec, kind, segs, out, args, "full", ev_full, n, prev)
 
     def score(self, pair: PairConfig, spec: EvalSpec, kind: str, segs: list[str], out: str,
@@ -632,10 +644,8 @@ class _Builder:
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         if (src.tokenizer_id, src.tokenizer_revision) == (tgt.tokenizer_id, tgt.tokenizer_revision):
             return None
-        from kvt.models import registry
-
         try:
-            return {m.name: registry.tokenizer_fingerprint(registry.load_tokenizer(m, local_files_only=True))
+            return {m.name: self.ctx.cached(("fingerprint", m.name), lambda m=m: tokenizer_fingerprint(m))
                     for m in (src, tgt)}
         except Exception as e:  # noqa: BLE001 - not cached (or no hot root): reported, never fatal at plan time
             self.issue("warning", pair.name, f"tokenizer sharing unchecked ({type(e).__name__}); kvt weights "
@@ -736,6 +746,41 @@ def _problems(e: ConfigError) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------- entry points
+TOKFP_FORMAT = "kvt-tokfp-v1"
+TOKFP_CODE = ("kvt.models.registry",)
+"""The module that computes a tokenizer fingerprint (the hot memo keys its source)."""
+
+
+def tokenizer_fingerprint(spec: ModelSpec) -> str:
+    """``registry.tokenizer_fingerprint`` of the locally cached pinned tokenizer of ``spec``. A commit-pinned
+    revision (40 hex) never changes, so its fingerprint is kept in ``_hot/tokcache/fingerprint-<key>.json`` (key = id,
+    revision and the fingerprint code): ``kvt run`` then loads no tokenizer for its checks (about 2.7 s each)."""
+    import json
+    import re
+
+    from kvt import paths
+    from kvt.fit import _code_digest
+    from kvt.models import registry
+    from kvt.store import atomic
+
+    path = None
+    if re.fullmatch(r"[0-9a-f]{40}", spec.tokenizer_revision or ""):
+        key = h16({"format": TOKFP_FORMAT, "id": spec.tokenizer_id, "revision": spec.tokenizer_revision,
+                   "code": _code_digest(*TOKFP_CODE)})
+        try:
+            path = paths.tokcache_dir() / f"fingerprint-{key}.json"
+        except paths.RootNotSet:
+            path = None
+        if path is not None and path.exists():
+            return str(json.loads(path.read_text())["fingerprint"])
+    fp = registry.tokenizer_fingerprint(registry.load_tokenizer(spec, local_files_only=True))
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        atomic.write_json_atomic(path, {"format": TOKFP_FORMAT, "tokenizer": spec.tokenizer_id,
+                                        "revision": spec.tokenizer_revision, "fingerprint": fp})
+    return fp
+
+
 def plan(ctx: PlanContext) -> Dag:
     """Build the DAG and run every plan check (``dag.issues``; :meth:`Dag.errors` stop ``kvt run``)."""
     from kvt.config.validate import check_pair, check_pipeline

@@ -1,6 +1,6 @@
 """Stage 2 ``kl_distill`` (KVLingo): a TrainableMap adapter (``AdapterConfig``) on the stage-1 map, trained by the
 ``LossConfig`` terms between the receiver over the mapped prefix (student) and the receiver on its own cache (teacher),
-one example per forward (``kvt.train.batching``), on ``kvt.train.loop``. Returns the best checkpoint folded into a SlotMap.
+one example or one pack of short examples per forward (``kvt.train.batching``), on ``kvt.train.loop``. Returns the best checkpoint folded into a SlotMap.
 
 Data: ``ctx.data`` (``Stage2Data``; supervised rows = ``Example.mask``). Student continuations (``cont.source =
 "student"``: train and held-out; ``heldout.source = "student"``: held-out only) are the base map's own rollouts from
@@ -12,23 +12,34 @@ Held-out check (``HeldoutConfig``): every ``every`` steps; ``path = "train_fp32"
 forward KL (TrainableMap in fp32, frozen prefix; old ``DocObjective.loss(pure_kl=True)``), ``"eval_dtype"`` the eval
 path (the folded SlotMap applied in the receiver dtype on a plain cache; old ``task_stage2.TraceKL``).
 
+Step 0: the untrained adapter IS the base map (lowrank ``B = 0``, mlp ``V = 0``: a residual of exactly zero; full
+``W = W0``), so the step-0 held-out KL is a function of the base map, the held-out examples, the check path, the
+adapter, the top-K setting, the two models and globals ``stage2`` only. With ``SpeedConfig.heldout_teacher_disk`` it
+is kept on hot disk under that key (:func:`step0_key`, ``_hot/teacher/<receiver>/step0-<key>.json``), so a run that
+changes only other stage-2 knobs (lr, steps, loss weights, ...) reads it instead of running the whole check again
+(exact: the same deterministic forwards).
+
 Seed: ``MethodConfig.seed`` seeds the global RNG right before the adapter init (the only random draw).
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
+from pathlib import Path
 from typing import ClassVar
 
 import torch
 
+from kvt import paths
+from kvt.config.keys import h16, plain
 from kvt.config.schema import KLDistillConfig
 from kvt.data.base import Example
 from kvt.maps.artifact import SlotMap
 from kvt.maps.trainable import TrainableMap
 from kvt.methods.base import Record, Stage2Context, register_stage2
 from kvt.models.base import Capability
+from kvt.store import atomic
 from kvt.train.batching import PairObjective, resolve_speed
 from kvt.train.loop import ckpt_every_s, stage2_rules, train_loop
 from kvt.train.loss_terms import reduce_weights, teacher_topk
@@ -91,6 +102,34 @@ def _check_examples(cfg: KLDistillConfig, examples: Sequence[Example]) -> None:
                              f"({cfg.cont.mode}; data/examples truncates)")
 
 
+def step0_key(cfg: KLDistillConfig, base: SlotMap, held: Sequence[Example], ctx: Stage2Context,
+              rules: object) -> str:
+    """What the step-0 held-out KL is a function of (module doc)."""
+    examples = [[e.id, list(e.prefix), list(e.cont), list(e.mask), list(e.source_ids)] for e in held]
+    digest = ctx.ckpt.fields.get("base") or base.digest()     # kvt.fit pins the stage-2 checkpoint to the base digest
+    return h16({"format": "kvt-step0-kl-v2", "base": digest, "heldout": h16(examples),
+                "path": cfg.heldout.path, "adapter": plain(cfg.adapter), "teacher_topk": teacher_topk(cfg.loss),
+                "source": plain(ctx.src.spec.identity()), "receiver": plain(ctx.tgt.spec.identity()),
+                "globals": plain(rules)})
+
+
+def cached_kl0(path: Path, compute: Callable[[], float], log: Callable[[str], None]) -> Callable[[], float]:
+    """``compute`` served from / stored to the JSON file ``path``."""
+    def kl0() -> float:
+        if path.is_file():
+            try:
+                kl = float(atomic.read_json(path)["kl"])  # type: ignore[index]
+                log(f"stage 2 step 0 held-out KL from {path.name}")
+                return kl
+            except (OSError, ValueError, KeyError, TypeError):
+                pass                                   # torn / unreadable: recompute and rewrite
+        kl = compute()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        atomic.write_json_atomic(path, {"kl": kl}, allow_nan=True)
+        return kl
+    return kl0
+
+
 @register_stage2
 class KLDistill:
     kind: ClassVar[str] = "kl_distill"
@@ -110,7 +149,7 @@ class KLDistill:
         tmap = TrainableMap(base, cfg.adapter, slots, device=device)
         speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=train_ex, heldout=held_ex, device=device)
         obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=teacher_topk(cfg.loss), speed=speed, device=device,
-                            memo_train=cfg.optim.steps * cfg.optim.eff_batch > len(train_ex))
+                            memo_train=True)     # hidden-state entries are small: every teacher is kept (and on disk)
         n_params = sum(p.numel() for p in tmap.parameters())
         ctx.log(f"kl_distill: adapter {cfg.adapter.kind} on {slots}, {n_params:,} trainable params; "
                 f"{len(train_ex)} train / {len(held_ex)} held-out examples; speed {speed.record()}")
@@ -122,16 +161,24 @@ class KLDistill:
 
         def step_loss(examples: Sequence[Example]) -> torch.Tensor:
             total = torch.zeros((), device=device)
-            for ex, w in zip(examples, reduce_weights(cfg.loss.reduce, examples), strict=True):
-                loss = obj.loss(ex, tmap, cfg.loss) * w
-                loss.backward()
-                total += loss.detach().to(device)
+            weights = reduce_weights(cfg.loss.reduce, examples)
+            for pack in obj.packs(examples):            # one forward + backward per pack of examples
+                values = obj.losses([examples[i] for i in pack], tmap, cfg.loss).unbind(0)
+                loss = sum(v * weights[i] for i, v in zip(pack, values, strict=True))
+                loss.backward()                         # type: ignore[union-attr]
+                total += loss.detach().to(device)       # type: ignore[union-attr]
             return total
 
+        kl0 = heldout_kl
+        if ctx.speed.heldout_teacher_disk:
+            key = step0_key(cfg, base, held_ex, ctx, rules)
+            kl0 = cached_kl0(paths.teacher_path(tgt.spec.name, f"step0-{key}").with_suffix(".json"), heldout_kl,
+                             ctx.log)
         with tgt.grad_context():
             result = train_loop(tmap, train_ex, optim=cfg.optim, every=cfg.heldout.every, stop=cfg.stop, rules=rules,
                                 step_loss=step_loss, heldout_kl=heldout_kl, ckpt=ctx.ckpt, ckpt_name=CKPT_NAME,
-                                stop_signal=ctx.stop, log=ctx.log, save_every_s=ckpt_every_s(ctx.speed))
+                                stop_signal=ctx.stop, log=ctx.log, save_every_s=ckpt_every_s(ctx.speed),
+                                heldout_kl0=kl0)
         ctx.teacher.flush()
         tmap.load_state_dict(result.best_state)
         record: dict[str, object] = {

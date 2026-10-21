@@ -1,6 +1,6 @@
-# Qwen3-1.7B -> Qwen3-8B (Qwen3 ladder, 1017). Generic map = the canonical sup1k recipe except that the migrated 8B
-# answer set was sampled at cap 4096 and truncated to 1024, so the recipe names that set (answers_cap = 4096,
-# DECISIONS #5). Evals (DECISIONS #8): the 1013_p1 plot of record = full18 + DevEval / BCB with thinking, every item.
+# Qwen3-1.7B -> Qwen3-8B (Qwen3 ladder). Generic map = the canonical sup1k recipe, identical to the other ladder pairs
+# (answers cap 1024 for every receiver; user 2026-10-21). Evals: core13 (the ladder job lists those ids) + the 5 long-QA
+# _think evals, which only the qwen8b-task pipeline's task maps and controls are scored on (own_task).
 # Task maps and controls (DECISIONS #2 / #26): the 1013 / 1015 plots, each on its own bench (own_task). The only pair
 # that runs controls by default; the plot also shows the Qwen3-4B native (old --extra-native 4B).
 source = "qwen3-1.7b"
@@ -14,7 +14,6 @@ natives = { "qwen3-1.7b" = "hf", "qwen3-8b" = "hf", "qwen3-4b" = "hf" }
 [maps.sup1k]
 preset = "kvlingo"
 evals = "selection"
-override = { "stage2.data.answers_cap" = 4096 }
 [maps."task_{task}"]
 preset = "kvlingo-task"
 tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum", "math500", "bcb"]
@@ -53,5 +52,7 @@ tasks = ["deveval", "qmsum", "math500", "bcb"]
 evals = "own_task"
 
 [evals]
-suite = "full18"
-add = ["deveval_think", "bcb_think"]
+suite = "core13"
+# The long-QA task maps / controls (qwen8b-task) are evaluated on their own reasoning-on bench (own_task), so the 8B
+# selection keeps those 5 evals; the ladder pipeline's 8B job restricts itself to core13.
+add = ["quality_think", "contractnli_think", "bamboo_think", "longhealth_think", "longbench2_think"]

@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import fields, is_dataclass
 from typing import TYPE_CHECKING
 
@@ -237,16 +237,12 @@ def score_name(scorer: str, version: str) -> str:
     return f"{scorer}@{version}"
 
 
-def teacher_key(*, receiver: ModelSpec, example_id: str, tokens_sha: str, teacher_topk: int | None,
-                loss_rows: tuple[bool, ...]) -> str:
-    """Key of a teacher output (the in-run memo and the persisted held-out teachers,
-    ``_hot/teacher/<receiver>/<teacher_key>.safetensors``): the receiver identity, the example, its tokens, the top-K
-    setting and the supervised rows (``Example.mask``: one bool per continuation row), so an ``answer`` run never reads
-    the stored teacher of a ``both`` run over the same tokens."""
-    if not loss_rows or not all(isinstance(b, bool) for b in loss_rows):
-        raise KeyPayloadError("loss_rows must be the per-row bool mask (Example.mask)")
-    return _key({"receiver": receiver.identity(), "example": example_id, "tokens": tokens_sha,
-                 "teacher_topk": teacher_topk, "rows": h16(list(loss_rows))})
+def teacher_key(*, receiver: ModelSpec, example_id: str, prefix: Sequence[int], cont: Sequence[int]) -> str:
+    """Key of a teacher memo entry (``kvt.train.teacher``: the receiver's final hidden states at every continuation
+    row, ``_hot/teacher/<receiver>/<teacher_key>.safetensors``): the format, the receiver identity, the example and its
+    prefix / continuation tokens. Nothing a loss chooses (top-K, supervised rows) enters: one entry serves them all."""
+    return _key({"format": "kvt-teacher-hidden-v1", "receiver": receiver.identity(), "example": example_id,
+                 "tokens": h16([list(prefix), list(cont)])})
 
 
 # ------------------------------------------------------------------------------------------------- step / job keys

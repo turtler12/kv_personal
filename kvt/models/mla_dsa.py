@@ -237,12 +237,14 @@ class MlaDsaAdapter(ModelAdapter):
              prefill_chunk: int | None = None) -> MlaDsaAdapter:
         """Weights frozen (``requires_grad=False``) in either mode: every forward is autograd-capable, so ``train``
         changes nothing here (stage 2 adds ``grad_context`` for FP8 and its own recompute). Ends with the RoPE
-        self-check (raises on failure; ``rope_provenance`` = its report)."""
+        self-check (raises on failure; ``rope_provenance`` = its report). Element-wise ops are fused on CUDA
+        (:func:`kvt.models.fuse.fuse_elementwise`)."""
         from transformers import AutoModelForCausalLM
 
         from kvt import paths
         from kvt.models import registry
         from kvt.models.fp8_grad import install_fp8_row_chunking
+        from kvt.models.fuse import fuse_elementwise
         from kvt.models.placement import device_map
 
         require_tf5()
@@ -267,6 +269,7 @@ class MlaDsaAdapter(ModelAdapter):
         if fp8:
             check_bf16_modules(model, var.bf16_in_ckpt)
             install_fp8_row_chunking()
+        fuse_elementwise(model)
         a = cls()
         a.spec, a.model, a.cache, a.placement = spec, model, cache, placement
         a.tok = registry.load_tokenizer(spec)

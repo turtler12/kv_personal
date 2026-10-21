@@ -31,7 +31,7 @@ from kvt.gemm import mm32
 from kvt.models.base import CacheSpec, Routing, Slots
 from kvt.models.placement import free_bytes
 from kvt.stats.base import MOMENTS_SCHEME, FeatureGroup, GroupMoments, Moments
-from kvt.store.atomic import load_safetensors, save_safetensors_atomic
+from kvt.store.atomic import parse_safetensors, read_bytes, save_safetensors_atomic
 
 STATS_FORMAT = "kvt-stats-v2"
 CHUNK_ROWS = 4096          # samples per accumulation GEMM (bounds the fp32 rounding of one partial sum)
@@ -208,6 +208,20 @@ def moment_tensors(groups: Mapping[str, GroupMoments]) -> dict[str, Tensor]:
     return out
 
 
+def with_tensors(m: Moments, tensors: Mapping[str, Tensor]) -> Moments:
+    """``m`` with every tensor replaced by the same-named one of ``tensors`` (:func:`moment_tensors` names): a host
+    snapshot to write in the background while ``m`` stays in use (or is freed)."""
+    def pick(name: str, gm: GroupMoments, field: str) -> dict[str, Tensor]:
+        return {s: tensors[f"{name}.{field}.{s}"] for s in gm.C}
+
+    groups = {name: GroupMoments(group=gm.group, n=gm.n, G=tensors[f"{name}.G"], xs=tensors[f"{name}.xs"],
+                                 C=pick(name, gm, "C"), ys=pick(name, gm, "ys"), yy_diag=pick(name, gm, "yy_diag"),
+                                 yy_block=None if gm.yy_block is None else pick(name, gm, "yy_block"))
+              for name, gm in m.groups.items()}
+    return Moments(groups=groups, docs_sha=m.docs_sha, stride=m.stride, n_docs=m.n_docs, target_cov=m.target_cov,
+                   scheme=m.scheme)
+
+
 def moments_key(m: Moments, *, source: ModelSpec, receiver: ModelSpec, context_len: int,
                 slot_schemes: Mapping[str, str], rules: GlobalsConfig) -> str:
     """The ``stats_key`` of ``m``, its doc sha, stride, groups, target covariances and scheme read off ``m`` itself;
@@ -240,9 +254,11 @@ def save_moments(path: Path, m: Moments, *, source: ModelSpec, receiver: ModelSp
     return key
 
 
-def load_moments(path: Path, device: str | torch.device = "cpu") -> Moments:
-    """Read a stats file (no mmap) back into :class:`Moments` on ``device``; the metadata must match the tensors."""
-    tensors, metadata = load_safetensors(Path(path), device=device)
+def load_moments(path: Path, device: str | torch.device = "cpu", *, data: bytearray | None = None) -> Moments:
+    """Read a stats file (no mmap) back into :class:`Moments` on ``device``; the metadata must match the tensors.
+    ``data`` = the file's bytes when already read (``kvt/fit.py`` reads them while the models load)."""
+    tensors, metadata = parse_safetensors(read_bytes(Path(path)) if data is None else data, device=device,
+                                          name=str(path))
     meta = json.loads(metadata["kvt"])
     if meta.get("format") != STATS_FORMAT:
         raise ValueError(f"{path}: format {meta.get('format')!r} is not {STATS_FORMAT!r}")

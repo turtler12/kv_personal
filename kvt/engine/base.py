@@ -9,7 +9,7 @@ token i is drawn with u[i] of the row's stream. ``SAMPLER`` tags every generated
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from typing import TYPE_CHECKING, Protocol
 
 import torch
@@ -55,8 +55,8 @@ def sample(logits: Tensor, u: Tensor, temperature: Tensor, top_p: Tensor, top_k:
 
 
 class Engine(Protocol):
-    """A local continuous-batching engine bound to one loaded adapter (``kvt/engine/ring.py`` for
-    ``ModelAdapter.engine == "ring"``, ``kvt/engine/padded.py`` for ``"padded"``); streams finished rows to ``sink``."""
+    """A local continuous-batching engine bound to one loaded adapter (``kvt/engine/padded.py``); streams finished
+    rows to ``sink``, which may return follow-up requests for the same stream."""
 
-    def generate(self, reqs: Sequence[GenRequest], sink: Callable[[GenResult], None], *,
+    def generate(self, reqs: Sequence[GenRequest], sink: Callable[[GenResult], Iterable[GenRequest] | None], *,
                  done: frozenset[str]) -> None: ...

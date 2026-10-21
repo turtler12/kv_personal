@@ -128,12 +128,14 @@ def _load(ckpt: Checkpoint, name: str, named: list[tuple[str, nn.Parameter]], op
 def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfig, every: int, stop: StopConfig,
                rules: Stage2Rules, step_loss: Callable[[Sequence[Example]], Tensor],
                heldout_kl: Callable[[], float], ckpt: Checkpoint, ckpt_name: str, stop_signal: StopSignal,
-               log: Callable[[str], None], save_every_s: float = 0.0) -> LoopResult:
+               log: Callable[[str], None], save_every_s: float = 0.0,
+               heldout_kl0: Callable[[], float] | None = None) -> LoopResult:
     """Train the trainable parameters of ``params`` to the stop rule (module doc).
 
     ``step_loss(examples)`` gets one step's ``eff_batch`` examples and returns the step loss. It may backpropagate it
     itself, e.g. in padded micro-batches, and return it detached; a returned loss that still requires grad is
-    backpropagated here. ``heldout_kl()`` = the selection metric of the CURRENT parameters (no grad). Resume state
+    backpropagated here. ``heldout_kl()`` = the selection metric of the CURRENT parameters (no grad);
+    ``heldout_kl0()`` = the step-0 one (default ``heldout_kl``; a caller may serve it from a cache). Resume state
     goes through ``ckpt`` (whose ``job_key`` / ``fields`` pin the run) under ``ckpt_name``."""
     named = [(n, p) for n, p in params.named_parameters() if p.requires_grad]
     if not named:
@@ -156,7 +158,7 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
     else:
         start, best = 0, snapshot()
         if rules.heldout_at_step0:
-            kl0 = heldout_kl()
+            kl0 = (heldout_kl if heldout_kl0 is None else heldout_kl0)()
             tracker.update(0, kl0)
             log(f"stage 2 step 0 (untrained) held-out KL {kl0:.5f}")
         _save(ckpt, ckpt_name, 0, named, opt, best, tracker)

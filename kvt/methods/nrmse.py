@@ -7,7 +7,8 @@ serves every map, both for
   ``select_k.heldout_nrmse``). Features are bf16-rounded like the moments; maps are applied in float32 (as the GLM
   NRMSE that drove the intercept choice) as ONE split bf16 GEMM per map layer (:func:`kvt.gemm.split_mm`, ~1e-5
   relative): ``x_c @ W + y_mean = x @ W + (y_mean - x_mean @ W)`` per output block, which also covers per-head maps
-  without a per-head copy of the input. The float64 sums stay on the device and sync once per doc;
+  without a per-head copy of the input. The float64 sums stay on the device and sync once per doc. (A closed form
+  off cached select-doc moments was measured and rejected in round 3: ``docs/SPEEDUPS.md``.);
 * the k rule's boundary NLL (``nll=True``, :mod:`kvt.methods.select_k`): the source's RoPE-free slots of [0, L-2)
   are mapped into a receiver cache (:func:`kvt.maps.bridge.mapped_cache`, mapped in the source's cache dtype), the
   receiver decodes token L-2 at position L-2 and the NLL of token L-1 is taken. A non-finite NLL makes the map
@@ -22,6 +23,7 @@ from __future__ import annotations
 import math
 import time
 from collections.abc import Mapping
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 import torch
@@ -44,11 +46,13 @@ POOLED = "pooled"
 @dataclass
 class Heldout:
     """One map's held-out results: per target slot float64 ``[sum err^2, sum ref^2]``, the per-doc boundary NLLs
-    (``nll=True`` only) and why the map became invalid (None = valid)."""
+    (``nll=True`` only), why the map became invalid (None = valid) and its digest (computed once per pass: hashing a
+    stage-1 map takes seconds)."""
 
     sums: dict[str, list[float]] = field(default_factory=dict)
     nlls: list[float] = field(default_factory=list)
     invalid: str | None = None
+    digest: str = ""
 
     def nrmse(self) -> dict[str, float]:
         """slot -> sqrt(err / ref) (slots with a zero reference are left out) and ``"pooled"`` over every slot."""
@@ -109,7 +113,7 @@ def _accumulate(m: SlotMap, src: Slots, tgt: Slots, sums: dict[str, Tensor]) -> 
 def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, nll: bool) -> dict[str, Heldout]:
     """Every map's :class:`Heldout` over the held-out docs in ONE pass (module doc). Checkpoint ``heldout-<tag>``
     holds ``{"docs_done", "docs_sha", "digests", "nll", "maps"}``; a state of other docs, maps or ``nll`` is ignored
-    (clean start)."""
+    (clean start). The digests (seconds per GiB of map) are hashed on a thread while the first doc is prefilled."""
     docs = ctx.docs()
     if nll:
         short = [d.id for d in docs.select if len(d.ids) < 3]
@@ -117,24 +121,36 @@ def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, n
             raise ValueError(f"select docs {short} have < 3 tokens; the boundary rule needs >= 3")
     stride = stage1_rules().docs.select_stride
     name = f"heldout-{tag}"
-    digests = {k: m.digest() for k, m in maps.items()}
+    hashing = ThreadPoolExecutor(max_workers=1, thread_name_prefix="heldout-digests")
+    on_host = {k: m.to("cpu") for k, m in maps.items()}      # one copy now: a GPU read from the thread would queue
+    hashed = hashing.submit(lambda: {k: m.digest() for k, m in on_host.items()})   # behind the prefills
+    hashing.shutdown(wait=False)
     out = {k: Heldout() for k in maps}
     start = 0
     got = ctx.ckpt.load(name)
     if got is not None:
         st = got[1]
-        if st.get("docs_sha") == docs.sha and st.get("digests") == digests and st.get("nll") == nll:
+        if st.get("docs_sha") == docs.sha and st.get("nll") == nll and st.get("digests") == hashed.result():
             start = int(st["docs_done"])  # type: ignore[arg-type]
             saved = st["maps"]
             assert isinstance(saved, Mapping)
             out = {k: Heldout.of_state(v) for k, v in saved.items()}
             ctx.log(f"held-out pass ({tag}) resumed after {start}/{len(docs.select)} docs")
-    if start >= len(docs.select):
-        return out
+    if start < len(docs.select):
+        _run(maps, ctx, out, hashed, range(start, len(docs.select)), name=name, tag=tag, nll=nll, stride=stride)
+    for k, h in out.items():
+        h.digest = hashed.result()[k]
+    return out
+
+
+def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout], hashed: Future[dict[str, str]],
+         todo: range, *, name: str, tag: str, nll: bool, stride: int) -> None:
+    """The doc loop of :func:`heldout_pass` over ``todo``, checkpointed after every doc once the digests are hashed."""
+    docs = ctx.docs()
     src, tgt = ctx.models()
     on_dev = {k: m.to(src.input_device) for k, m in maps.items()}
     t0 = time.time()
-    for i in range(start, len(docs.select)):
+    for i in todo:
         ids = torch.tensor([list(docs.select[i].ids)], dtype=torch.long)
         L = ids.shape[1]
         s_full = doc_slots(src, ids, stride=1 if nll else stride)    # the boundary NLL maps the whole prefix
@@ -171,8 +187,8 @@ def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, n
                 del prefix
         del s_full
         free_device_memory()
-        ctx.ckpt.save(name, {}, {"docs_done": i + 1, "docs_sha": docs.sha, "digests": digests, "nll": nll,
-                                 "maps": {k: h.state() for k, h in out.items()}})
+        if hashed.done() or i == todo[-1]:     # the state names its maps: saved once their digests are in
+            ctx.ckpt.save(name, {}, {"docs_done": i + 1, "docs_sha": docs.sha, "digests": hashed.result(), "nll": nll,
+                                     "maps": {k: h.state() for k, h in out.items()}})
         if (i + 1) % 8 == 0 or i + 1 == len(docs.select):
             ctx.log(f"held-out pass ({tag}) docs {i + 1}/{len(docs.select)}, {time.time() - t0:.0f}s")
-    return out
