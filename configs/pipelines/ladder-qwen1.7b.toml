@@ -9,7 +9,7 @@
 # Every Qwen pair (32B + 1.7B + its 1.07B-parameter map included) fits on ONE H200, so every step is 1 GPU: 8 GPUs run
 # the 4 answer sets / fits side by side, then shard the evals. Natives are shared nodes.
 # Paid (full pass only): the QMSum key-fact judge (OpenRouter gemini-2.5-flash) scores the qmsum rows.
-gpus = 8
+gpus = 4
 retries = 3
 retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
 allow_paid = true                    # QMSum judge only, full pass (no OpenRouter generation in this pipeline)
