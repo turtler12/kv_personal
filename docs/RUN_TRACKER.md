@@ -30,8 +30,22 @@ Progress:
 - 18:15 screen pass launched (137 steps). 19:45 / 20:00 runner bug (cached arm miss) -> fixed + hot-patched.
 - 20:05 screen pass done (137/137); plots in ~/ladder_screen/.
 - 20:15 full pass of the 6 evals launched; 20:49 done; reasoning-on deveval / math500 (full n) started.
-- next: when done -> `scratchpads/cleanup/migrate_data/rekey_results.py --apply` (new eval ids) -> render
-  `final_plots/qwen3-1.7b_qwen3-{4b,8b,14b,32b}.png` + `final_plots/qwen3-1.7b_ladder.png` with the new plot code.
+- 23:45 all 518 steps done (results re-keyed to the new eval ids; full plots counted done after the step `--gpus` fix,
+  30dc5f1f). Final plots: `final_plots/qwen3-1.7b_qwen3-{4b,8b,14b,32b}.png`, `final_plots/qwen3-1.7b_ladder.png`.
+
+Full-n results (map sup1k; Δ = map − 1.7B native, * = 95% CI excludes 0; 4B / 8B / 14B / 32B):
+| eval | 1.7B | map 4B | map 8B | map 14B | map 32B | native 4B / 8B / 14B / 32B |
+|---|---|---|---|---|---|---|
+| arc@off (500) | .382 | .424* | .454* | .478* | .452* | .510 / .544 / .564 / .564 |
+| math500@off (500) | .730 | .804* | .824* | .830* | .824* | .846 / .854 / .884 / .868 |
+| math500@on (500) | .870 | .910* | .922* | .916* | .934* | .922 / .944 / .962 / .956 |
+| zebralogic@on (200) | .600 | .525 | .555 | .540 | .580 | .820 / .815 / .870 / .825 |
+| quality@off (500) | .536 | .610* | .634* | .634* | .646* | .708 / .766 / .790 / .812 |
+| longbench2@off (97) | .258 | .340 | .515* | .412* | .330 | .402 / .443 / .412 / .423 |
+| deveval@off (500) | .258 | .300* | .306* | .340* | .364* | .356 / .372 / .410 / .452 |
+| deveval@on (500) | .218 | .318* | .314* | .392* | .396* | .360 / .378 / .432 / .460 |
+Maps beat the source significantly everywhere except ZebraLogic (all four below the source, n.s.) and LongBench2 4B/32B
+(n.s.; n = 97).
 
 Results: `/workspace/kvt/{maps,results,runs/ladder-qwen1.7b}`; stage-1 NRMSE / stage-2 KL per receiver in
 `maps/<pair>/<run_key>/record.json` (4B .291 / .1286@160, 8B .349 / .1069@150, 14B .452 / .0989@180,

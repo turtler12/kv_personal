@@ -679,7 +679,7 @@ def render(table: Table, out: Path) -> Path:
         x += gap
     right = x - gap + 0.5
     # each group's span reaches halfway to its neighbours: its background, the section separators
-    bounds = [-1.0] + [(a[1] + b[0]) / 2 for a, b in zip(extent, extent[1:])] + [right]
+    bounds = [-1.0] + [(a[1] + b[0]) / 2 for a, b in zip(extent, extent[1:], strict=False)] + [right]
     xaxis, under = ax.get_xaxis_transform(), blended_transform_factory(ax.transData, fig.transFigure)
     label_y = label_in / height
     for k, g in enumerate(table.groups):
