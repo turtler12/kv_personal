@@ -65,6 +65,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 22:40 UTC B300 POD: root@91.199.227.82 -p 45840 (2x B300 SXM6 275 GB, cc 10.3, same /workspace, shm 234 GB). lily 405c983c at
+  /root/kvc, venv OK (torch 2.9.1+cu128 runs on 10.3). cuDNN SDPA FAILS on 10.3 (no valid plans) -> sdpa_first() must probe +
+  fall back (LAYOUT agent). Weights downloading: /root/weights.sh (log /root/weights.log): qwen3-0.6b/1.7b, ministral-3b,
+  mistral-128b (fp8_dequant, shm).
 - 22:30 UTC user: MISTRAL on 2x B300 (user will provide the pod; same /workspace volume needed). Stage-1 knee sweep first with
   nu = 4, 8, 12, 16 (Ministral-3B has 26 layers; receiver 88), then stage 2 at the user's nu, then screen6 x 100 think off.
   LAYOUT agent: memory-derived GPU layout (no H200 counts in pair configs), capability fallbacks, scratchpads/cleanup/b300_smoke.sh
