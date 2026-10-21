@@ -19,5 +19,13 @@ evals = "selection"
 # this override for the trained recipe (kvlingo: nu 8 + rank-16 KL adapter).
 override = { "stage1.nu" = 2, "stage2" = "none" }
 
+# Stage 2 on top of the SAME stage-1 map (h features, nu = 2 blocks; stage1_key shared with sup1k, so its base map is
+# restored, not refitted): the kvlingo rank-16 KL adapter on the receiver's own generic-selfstudy-v1 answers. A
+# separate entry so sup1k's stage-1-only run key (39aa08c0bb4c5ba7) stays valid (Q35-S2RUN, 2026-10-21).
+[maps.sup1k_s2]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 2 }
+
 [evals]
 suite = "core13"

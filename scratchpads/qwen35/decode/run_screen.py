@@ -26,6 +26,8 @@ def main() -> None:
     ap.add_argument("--map-key", help="run key of map:sup1k (maps/<pair>/<run_key>/ on hot)")
     ap.add_argument("--restore", action="store_true", help="copy data/eval-raw + data/eval-hf-datasets to hot")
     ap.add_argument("--no-score", action="store_true")
+    ap.add_argument("--report", action="store_true", help="no runs: per-arm means, paired differences vs the "
+                    "natives and gap recovered, 95%% document-clustered bootstrap CIs (globals [plot])")
     a = ap.parse_args()
 
     if a.restore:
@@ -46,12 +48,13 @@ def main() -> None:
     from kvt.maps.artifact import SlotMap
 
     pair = load.load_pair(PAIR)
-    evals, rules = load.load_evals(), load.load_globals()
+    evals, rules, models = load.load_evals(), load.load_globals(), load.load_models()
     for eid in a.evals.split(","):
         spec = evals.evals[eid]
         ftok = filter_tokenizer(rules) if bench(spec.bench).uses_filter else None
         items = wanted_items(eid, eval_items(spec, bench(spec.bench), "eval", ftok, rules=rules), a.n, shard=None,
                              n_shards=1)
+        arms = {}
         for label in a.arms.split(","):
             kind, name = label.split(":", 1)
             if kind == "map":
@@ -64,6 +67,9 @@ def main() -> None:
             else:
                 model = {"source": pair.source, "receiver": pair.receiver}[name]
                 arm = ArmId(kind=kind, label=label, model=model, backend=BackendId(kind="hf"))   # type: ignore[arg-type]
+            arms[label] = arm
+            if a.report:
+                continue
             t0 = time.time()
             base = run_eval(spec, arm, pair, n=a.n, items="eval", shard=None, n_shards=1, speed=SpeedConfig(),
                             rules=rules, code_commit="qwen35-mapper-worktree")
@@ -74,16 +80,39 @@ def main() -> None:
 
                 s = score_result(spec, base, items={it.id: it for it in items}, rules=rules,
                                  ids={it.id for it in items})
-                res["score"] = {k: v for k, v in vars(s).items() if not k.startswith("_")} if hasattr(s, "__dict__") \
-                    else str(s)
-            else:
-                from kvt.analysis.results import read_result
+                res["scored"] = {"rows": s.rows, "new": s.new, "pending": s.pending}
+            from kvt.analysis.results import values
 
-                _h, rows = read_result(base)
-                got = [r for r in rows.values() if r.pass_ == "first" and r.id in {it.id for it in items}]
-                res["accuracy"] = sum(bool(r.correct) for r in got) / max(1, len(got))
-                res["rows"] = len(got)
+            v = values(spec, arm, wanted=[it.id for it in items], models=models, rules=rules,
+                       bench_version=bench(spec.bench).version)
+            res |= {"mean": sum(v.values.values()) / max(1, len(v.values)), "valued": len(v.values),
+                    "pending": v.pending, "retry_pending": v.retry_pending}
             print("SCREEN " + json.dumps(res, default=str), flush=True)
+        if a.report:
+            report(spec, items, arms, models=models, rules=rules)
+
+
+def report(spec, items, arms, *, models, rules) -> None:  # noqa: ANN001
+    """One ``REPORT {json}`` line: each arm's mean, paired differences and the gap recovered on the shared items."""
+    from kvt.analysis.results import item_list_of, pairing, values
+    from kvt.analysis.stats import ClusterBoot
+    from kvt.evals.benches import bench
+
+    vals = {lab: values(spec, arm, wanted=[it.id for it in items], models=models, rules=rules,
+                        bench_version=bench(spec.bench).version).values for lab, arm in arms.items()}
+    common = set.intersection(*(set(v) for v in vals.values()))
+    ids, clusters = pairing(spec, item_list_of(items), common)
+    boot = ClusterBoot(ids, clusters, n_boot=rules.plot.n_boot, seed=rules.plot.boot_seed)
+    out: dict[str, object] = {"eval": spec.id, "n": len(ids), "clusters": boot.G,
+                              "arms": {lab: boot.mean_ci(v).to_json() for lab, v in vals.items()}}
+    for ref in ("native:receiver", "native:source"):
+        if ref in vals:
+            out[f"minus_{ref}"] = {lab: boot.diff_ci(v, vals[ref]).to_json() for lab, v in vals.items() if lab != ref}
+    if {"native:source", "native:receiver"} <= vals.keys():
+        out["gap_recovered"] = {lab: (g.to_json() if (g := boot.gap_recovered(
+            v, vals["native:source"], vals["native:receiver"], require_sig=False, require_positive=False)) else None)
+            for lab, v in vals.items() if not lab.startswith("native:")}
+    print("REPORT " + json.dumps(out), flush=True)
 
 
 if __name__ == "__main__":
