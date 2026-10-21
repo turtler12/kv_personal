@@ -1,6 +1,7 @@
 """kvt.models.placement: the byte-balanced map equals the old ``glm5.balanced_device_map`` on fake layer-byte lists
 (tests/golden/P1-models/placement.json), is contiguous, and the meta-device byte count reproduces the old GLM-5.3 map
-and the Mistral 3-GPU split; layout roles -> Placement; module / layer device lookup."""
+and the Mistral 3-GPU split; layout roles -> Placement (the layout rule itself: test_layout.py); module / layer
+device lookup."""
 
 from __future__ import annotations
 
@@ -9,7 +10,6 @@ from pathlib import Path
 
 import pytest
 
-from kvt.config.schema import PhaseLayout
 from kvt.models import placement as P
 from kvt.models import registry
 from kvt.models.base import Placement
@@ -52,13 +52,13 @@ def test_errors() -> None:
         P.balanced_map([1.0], ["cuda:0"], first_share=0.0)
 
 
-def test_placement_for_layout_roles() -> None:
-    mistral = PhaseLayout(gpus=3, source=(0,), receiver=(0, 1, 2), first_share=0.6)
-    assert P.placement_for(mistral, "receiver") == Placement(("cuda:0", "cuda:1", "cuda:2"), 0.6)
-    assert P.placement_for(mistral, "source") == Placement(("cuda:0",), 1.0)
-    glm = PhaseLayout(gpus=8, source=(0,), receiver=tuple(range(1, 8)), first_share=1.0)
-    assert P.placement_for(glm, "receiver").devices == tuple(f"cuda:{i}" for i in range(1, 8))
-    assert P.placement_for(glm, "source", device_type="cpu").devices == ("cpu:0",)
+def test_layout_roles_to_placement() -> None:
+    mistral = P.Layout(gpus=3, source=(0,), receiver=(0, 1, 2), first_share=0.6, note="")
+    assert mistral.placement("receiver") == Placement(("cuda:0", "cuda:1", "cuda:2"), 0.6)
+    assert mistral.placement("source") == Placement(("cuda:0",), 1.0)
+    glm = P.Layout(gpus=8, source=(0,), receiver=tuple(range(1, 8)), first_share=1.0, note="")
+    assert glm.placement("receiver").devices == tuple(f"cuda:{i}" for i in range(1, 8))
+    assert glm.placement("source", device_type="cpu").devices == ("cpu:0",)
 
 
 def test_module_and_layer_devices() -> None:

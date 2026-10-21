@@ -44,7 +44,7 @@ from kvt.config.schema import (
 
 CONFIGS = paths.configs_dir()
 LEGACY_RC = paths.repo_root() / "scratchpads" / "cleanup" / "legacy_rc"
-PAIR_KEYS = {"source", "receiver", "layout", "backends", "map_override", "speed"}
+PAIR_KEYS = {"source", "receiver", "backends", "map_override", "speed"}
 """Everything a pair file may hold: what depends on its two models (user rule 2026-10-21)."""
 
 

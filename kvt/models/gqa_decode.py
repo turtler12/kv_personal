@@ -247,7 +247,7 @@ class GqaDecodeState:
         self._dirty: dict[tuple[int, int], int] = {}    # (slot, page index) -> page, not yet on the device
         devices = set(adapter.layer_devices)
         self.graphable = (len(devices) == 1 and next(iter(devices)).type == "cuda" and adapter.family.graphs
-                          and fast())
+                          and fast(next(iter(devices))))
 
     # ---------------------------------------------------------------------------------------------- pages
     @property

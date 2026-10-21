@@ -99,7 +99,7 @@ class Perf:
     def __post_init__(self) -> None:
         from kvt.config.load import load_evals, load_globals, load_models
         from kvt.models import registry
-        from kvt.models.placement import placement_for
+        from kvt.models.placement import stage_tokens, step_layout
 
         self.models, self.rules, self.evals = load_models(), load_globals(), load_evals()
         from kvt.config.load import load_method
@@ -107,10 +107,10 @@ class Perf:
         self.method = load_method(self.preset) if self.preset else self.pair.maps[self.map_name].method
         self.speed = SpeedConfig().over(self.pair.speed)
         self.src_spec, self.tgt_spec = self.models[self.pair.source], self.models[self.pair.receiver]
-        lay = self.pair.layout.fit
+        lay = step_layout(self.src_spec, self.tgt_spec, stage_tokens(self.rules, self.method), train=True)
         t0 = time.perf_counter()
-        self.src = registry.load(self.src_spec, placement_for(lay, "source"), speed=self.speed)
-        self.tgt = registry.load(self.tgt_spec, placement_for(lay, "receiver"), train=True, speed=self.speed)
+        self.src = registry.load(self.src_spec, lay.placement("source"), speed=self.speed)
+        self.tgt = registry.load(self.tgt_spec, lay.placement("receiver"), train=True, speed=self.speed)
         self.load_s = round(time.perf_counter() - t0, 2)
         self.tok = self.tgt.tok
         self.gen = torch.Generator().manual_seed(0)

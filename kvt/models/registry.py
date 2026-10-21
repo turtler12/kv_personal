@@ -82,9 +82,18 @@ def resolve_prefill_chunk(spec: ModelSpec, speed: SpeedConfig) -> int | None:
 
 
 def load(spec: ModelSpec, placement: Placement, *, train: bool = False, speed: SpeedConfig) -> ModelAdapter:
-    """Load ``spec`` over ``placement`` with its adapter (weights at the pinned revision)."""
-    return adapter_class(spec.adapter).load(spec, placement, train=train,
-                                            prefill_chunk=resolve_prefill_chunk(spec, speed))
+    """Load ``spec`` over ``placement`` with its adapter (weights at the pinned revision). The SDPA backends of its
+    GPUs are checked here (``kvt.models.base.sdpa_backends``), before any forward runs under autograd hooks or a CUDA
+    graph capture."""
+    import torch
+
+    from kvt.models.base import sdpa_backends
+
+    adapter = adapter_class(spec.adapter).load(spec, placement, train=train,
+                                               prefill_chunk=resolve_prefill_chunk(spec, speed))
+    for index in sorted({d.index or 0 for d in map(torch.device, adapter.layer_devices) if d.type == "cuda"}):
+        sdpa_backends(index)
+    return adapter
 
 
 def tokenizer_fingerprint(tok: PreTrainedTokenizerBase) -> str:

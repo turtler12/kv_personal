@@ -8,7 +8,8 @@
 # linked into each agent's KVT_HOT). After a pod restart run pod_bootstrap.sh first.
 set -euo pipefail
 ID=$1; shift
-POD="root@212.247.220.135"; PORT=13576; KEY=~/.ssh/id_ed25519
+# KVT_TEST_POD / KVT_TEST_PORT pick another pod (e.g. the B300 pod root@91.199.227.82 -p 45840).
+POD="${KVT_TEST_POD:-root@212.247.220.135}"; PORT="${KVT_TEST_PORT:-13576}"; KEY=~/.ssh/id_ed25519
 SRC=/home/xiaoqingsun004/kv_cache
 DST=/root/kvc-test/$ID
 # The lead VM -> pod link is slow and lossy (~30-250 KB/s per TCP connection): reuse ONE ssh connection, compress, and
@@ -20,4 +21,4 @@ rsync -rltz --no-owner --no-group --no-perms --delete -e "$SSH" --exclude .venv 
 rsync -rltRz --no-owner --no-group --no-perms --delete -e "$SSH" \
   $SRC/./scratchpads/cleanup/legacy_rc $POD:$DST/   # tests/config/test_presets.py reads the legacy run configs
 CMD=$(printf '%q ' "$@")
-$SSH $POD "cd $DST && ln -sfn /root/kvc/.venv .venv && export HF_HUB_CACHE=/root/hf-hub HF_DATASETS_OFFLINE=1 KVT_HOT=/root/kvt-test/$ID KVT_DURABLE=/root/kvt-test/$ID/durable PYTHONPATH=$DST OMP_NUM_THREADS=16 && mkdir -p \$KVT_HOT/_hot /root/kvt/_hot/weights && ln -sfn /root/kvt/_hot/weights \$KVT_HOT/_hot/weights && timeout 3000 $CMD"
+$SSH $POD "cd $DST && V=/root/kvt/_hot/venv && { [ -d \$V ] || V=/root/kvc/.venv; } && ln -sfn \$V .venv && export HF_HUB_CACHE=/root/hf-hub HF_DATASETS_OFFLINE=1 KVT_HOT=/root/kvt-test/$ID KVT_DURABLE=/root/kvt-test/$ID/durable PYTHONPATH=$DST OMP_NUM_THREADS=16 && mkdir -p \$KVT_HOT/_hot /root/kvt/_hot/weights && ln -sfn /root/kvt/_hot/weights \$KVT_HOT/_hot/weights && timeout 3000 $CMD"

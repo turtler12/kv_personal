@@ -63,7 +63,6 @@ from kvt.config.schema import (
     LoraKLControl,
     ModelSpec,
     PairConfig,
-    PhaseLayout,
     SftControl,
     SftRules,
     SpeedConfig,
@@ -71,7 +70,7 @@ from kvt.config.schema import (
 )
 from kvt.data.base import Example
 from kvt.models.base import ModelAdapter, Placement
-from kvt.models.placement import free_bytes
+from kvt.models.placement import Layout, free_bytes
 from kvt.store import atomic
 from kvt.store.checkpoint import Checkpoint, hexf, unhexf
 from kvt.train.base import Stage2Data, StopSignal, TeacherMemo
@@ -103,7 +102,7 @@ Loader = Callable[[ModelSpec, Placement, bool], ModelAdapter]
 
 @dataclass
 class ControlContext:
-    """Everything a control fit uses. ``name`` = the pair's control entry; ``layout`` = the pair's fit layout (source = the trained model, receiver = the
+    """Everything a control fit uses. ``name`` = the pair's control entry; ``layout`` = the pair's layout (``placement.step_layout``; source = the trained model, receiver = the
     teacher); ``data`` = the resolved examples (``prefix`` = the prompt the source reads natively, ``cont`` = the
     supervised turn, rows = ``Example.mask``; ``kind`` "traces" for lora_kl and traces targets, "targets" for gold /
     eval-row targets)
@@ -115,7 +114,7 @@ class ControlContext:
     name: str
     source: ModelSpec
     receiver: ModelSpec
-    layout: PhaseLayout
+    layout: Layout
     data: Stage2Data
     teacher: TeacherMemo
     control_key: str

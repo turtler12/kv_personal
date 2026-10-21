@@ -68,6 +68,6 @@ memory-bounded long-context paths). Treat "full context" as a separate one-knob 
    outputs, so they can run in parallel). Pods: ladder 8 GPUs; Mistral >= 3 x H200 (or 2 x B200); GLM 8 x H200 with
    ~1.5 TB disk + RAM (or 8 x B200).
 
-**Open issue for B200/B300**: the pair `[layout]` GPU counts are written for H200 memory (141 GB). On B200 (180 GB) or
-B300 the 128B fits on 2 GPUs and GLM-5.3 on fewer; the layout should come from free memory (directive 5) rather than a
-fixed count. Tell me which GPUs you get and I set or derive the layouts.
+**B200 / B300** (resolved 2026-10-21): pair layouts derive from the GPUs' memory at plan time
+(`kvt.models.placement.pair_layout`, printed by `kvt run --plan`): the 128B pair takes 3 x H200 or 2 x B300, GLM-5.3 +
+its source 8 x H200, 7 x B200 (180 GB) or 4 x B300.

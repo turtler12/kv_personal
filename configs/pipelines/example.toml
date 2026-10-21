@@ -1,7 +1,7 @@
 # Example production pipeline (design.md section 3 "pod-1020"): the GLM sup1k map and the Qwen 1.7B-source ladder on
 # one 8 x H200 pod, with the GLM pair plot and the receiver-ladder plot. Phases are fixed (answers / traces || stats ->
 # fit -> screen -> score -> plot -> full -> score -> plot); natives are independent nodes shared across pairs.
-gpus = 8
+gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
 retries = 3
 retry_backoff_s = [60, 300, 900]     # PLAN runner: 3 retries, backoff 1, 5, 15 min
 allow_paid = true                    # the GLM job's answer set and natives are paid OpenRouter generations (DECISIONS #4)

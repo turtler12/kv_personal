@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from kvt.models.placement import Gpus
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan
 
 PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
@@ -35,7 +36,7 @@ def stages() -> Iterator[tuple[PlanContext, list[Dag]]]:
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("HF_HUB_OFFLINE", "1")
         mp.setenv("HF_DATASETS_OFFLINE", "1")
-        ctx = load_context(PIPELINES / "ladder-qwen1.7b.toml")
+        ctx = load_context(PIPELINES / "ladder-qwen1.7b.toml", gpus=Gpus.parse("4x141"))
         flow = ((("screen6",), "screen", ("off",)), (("screen6",), "full", ("off",)), (("core13",), "screen", ("off",)),
                 (("core13",), "full", ("off",)), (("core13",), "full", ("off", "on")))
         yield ctx, [plan(_stage(ctx, e, p, t)) for e, p, t in flow]
@@ -109,7 +110,7 @@ def test_each_stage_reuses_the_previous_stages_keys(stages: tuple[PlanContext, l
 
 
 def test_default_pass_is_full() -> None:
-    ctx = load_context(PIPELINES / "mistral.toml")
+    ctx = load_context(PIPELINES / "mistral.toml", gpus=Gpus.parse("4x141"))
     assert (ctx.pipeline.pass_, ctx.rules.runner.pass_) == (None, "full")
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("HF_HUB_OFFLINE", "1")

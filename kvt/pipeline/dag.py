@@ -74,6 +74,7 @@ from kvt.config.schema import (
     SftControl,
     TraceData,
 )
+from kvt.models.placement import Gpus, LayoutError, pair_layout, stage_tokens
 from kvt.pipeline.base import Phase, Resources, StepContext, StepKey, StepKind
 from kvt.pipeline.steps import STEP_KINDS, NoStepBody, StepBody
 
@@ -117,7 +118,15 @@ class PlanContext:
     endpoints: dict[str, OpenRouterEndpoint]
     prompts: dict[str, PromptSetConfig]
     rules: GlobalsConfig
+    gpus: Gpus | None = None   # the pod's GPUs; None = Gpus.detect(pipeline.gpus) on first use
     memo: dict[object, object] = field(default_factory=dict, init=False, repr=False, compare=False)
+
+    def devices(self) -> Gpus:
+        """The GPUs this plan places steps on: ``gpus`` when given (``kvt run --plan --gpus 2x288``), else the
+        visible CUDA devices of this host (``PipelineConfig.gpus``: a count or ``"auto"``)."""
+        if self.gpus is None:
+            self.gpus = Gpus.detect(self.pipeline.gpus if self.pipeline is not None else "auto")
+        return self.gpus
 
     def backend(self, spec: str) -> BackendId:
         return BackendId.parse(spec, self.endpoints)
@@ -149,14 +158,15 @@ def configs_root(path: Path | None) -> Path | None:
     return p.parent.parent if p is not None and p.parent.name == "pipelines" else None
 
 
-def load_context(path: Path, *, root: Path | None = None) -> PlanContext:
-    """Load a pipeline TOML and every config its DAG needs (``root`` default: :func:`configs_root` of ``path``)."""
+def load_context(path: Path, *, root: Path | None = None, gpus: Gpus | None = None) -> PlanContext:
+    """Load a pipeline TOML and every config its DAG needs (``root`` default: :func:`configs_root` of ``path``;
+    ``gpus``: plan for these GPUs instead of this host's, :meth:`PlanContext.devices`)."""
     root = configs_root(path) if root is None else root
     pipe = load.load_pipeline(Path(path))
     pairs = load.load_pipeline_pairs(pipe, root=root)
     return PlanContext(pipeline=pipe, path=Path(path).resolve(), pairs=pairs, models=load.load_models(root=root),
                        evals=load.load_evals(root=root), endpoints=load.load_endpoints(root=root),
-                       prompts=load.load_prompt_sets(root=root), rules=load.load_globals(root=root))
+                       prompts=load.load_prompt_sets(root=root), rules=load.load_globals(root=root), gpus=gpus)
 
 
 # ------------------------------------------------------------------------------------------------- nodes
@@ -245,6 +255,8 @@ class Dag:
     steps: dict[StepKey, Node]
     issues: list[PlanIssue] = field(default_factory=list)
     pipeline: str = ""
+    devices: str = ""                                  # the GPUs planned for (Gpus)
+    layouts: tuple[str, ...] = ()                      # every derived layout, one line each
 
     def __post_init__(self) -> None:
         for n in self.steps.values():
@@ -314,7 +326,8 @@ class Dag:
 
     def to_json(self) -> dict[str, object]:
         """The plan as JSON: the frozen ``runs/<p>/plan.json`` (SCHEMAS.md section 12)."""
-        return {"format": PLAN_FORMAT, "pipeline": self.pipeline,
+        return {"format": PLAN_FORMAT, "pipeline": self.pipeline, "devices": self.devices,
+                "layouts": list(self.layouts),
                 "steps": [{"key": str(k), "kind": k.kind, "phase": n.phase, "label": n.label, "out": n.spec.out,
                            "digest": n.digest, "extent": plain(n.spec.extent), "args": plain(n.spec.args),
                            "deps": [str(d) for d in n.deps], "gpus": n.res.gpus, "tokens": dict(n.res.tokens)}
@@ -371,6 +384,28 @@ class _Builder:
         self.terminal: dict[tuple[str, Phase], list[str]] = defaultdict(list)
         self.screen = ctx.pipeline.screen_n or ctx.rules.runner.screen_n
         self.full = (ctx.pipeline.pass_ or ctx.rules.runner.pass_) == "full"
+        self.layouts: dict[str, str] = {}
+
+    def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: bool) -> int:
+        """GPUs of a step holding ``source`` (None: ``receiver`` alone) and ``receiver`` at ``tokens``
+        (:func:`kvt.models.placement.pair_layout`); each layout is listed once by ``--plan``, a misfit is an error."""
+        what = (f"{source.name} -> " if source else "") + f"{receiver.name} {'train' if train else 'infer'} @ {tokens}"
+        try:
+            lay = pair_layout(source, receiver, self.ctx.devices(), tokens, train=train)
+        except LayoutError as e:
+            self.issue("error", what, str(e))
+            return 1
+        self.layouts.setdefault(what, f"{what}: {lay}")
+        return lay.gpus
+
+    def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool) -> int:
+        """GPUs of a pair step: stats / fit (``method``), control (None) or a mapped eval (``train`` False)."""
+        return self.gpus_for(self.model(pair.source), self.model(pair.receiver), stage_tokens(self.rules, method),
+                             train)
+
+    def model_gpus(self, model: ModelSpec) -> int:
+        """GPUs of a one-model inference step (natives, answers, traces, control evals)."""
+        return self.gpus_for(None, model, stage_tokens(self.rules), False)
 
     def issue(self, level: Literal["error", "warning"], where: str, msg: str) -> None:
         i = PlanIssue(level, where, msg)
@@ -420,7 +455,7 @@ class _Builder:
         arm = _local_arm(recv, BackendId(kind="hf"))
         return [self.add("traces", (recv.name, eval_id, items), "full", n=n, out=self.result_out(spec, items, arm),
                          args={"eval": eval_id, "model": recv.name, "items": items, "pair": pair.name},
-                         res=_gpu_res(recv.gpus), loads=(recv.name,))
+                         res=_gpu_res(self.model_gpus(recv)), loads=(recv.name,))
                 for items, n in (("task_train", n_train), ("task_val", n_val)) if n is not None]
 
     def result_out(self, spec: EvalSpec, items: str, arm: Mapping[str, object]) -> str:
@@ -449,15 +484,15 @@ class _Builder:
             out = h16({"format": "kvt-plan-stats-v2", "source": src.identity(), "receiver": tgt.identity(),
                        "docs": plain(m.stage1.docs), "target_cov": s1.target_cov, "globals": self.rules.part("docs")})
             deps.append(self.add("stats", (pair.name, out[:8]), None, out=out, args={"pair": pair.name, "map": name},
-                                 res=_gpu_res(pair.layout.fit.gpus), loads=loads))
+                                 res=_gpu_res(self.pair_gpus(pair, m, train=True)), loads=loads))
         s2 = m.stage2
         if isinstance(s2, KLDistillConfig) and isinstance(s2.data, SelfStudyData) and s2.cont.source == "stored":
             deps.append(self.answers(pair, s2.data, where))
         if s2 is not None and isinstance(s2.data, TraceData):
             deps += self.traces(pair, s2.data.traces_eval, s2.data.n_train, s2.data.n_heldout, where)
         return self.add("fit", (pair.name, name), None, out=self.fit_out(pair, entry),
-                        args={"pair": pair.name, "map": name}, res=_gpu_res(pair.layout.fit.gpus), deps=deps,
-                        loads=loads)
+                        args={"pair": pair.name, "map": name}, res=_gpu_res(self.pair_gpus(pair, m, train=True)),
+                        deps=deps, loads=loads)
 
     def answers(self, pair: PairConfig, data: SelfStudyData, where: str) -> str:
         recv = self.model(pair.receiver)
@@ -470,7 +505,8 @@ class _Builder:
                         out=out, n=data.n_heldout + data.n_train,
                         args={"pair": pair.name, "receiver": recv.name, "prompts": data.prompts,
                               "cap": data.answers_cap, "backend": backend.spec_str()},
-                        res=_api_res(backend) if api else _gpu_res(recv.gpus), loads=() if api else (recv.name,))
+                        res=_api_res(backend) if api else _gpu_res(self.model_gpus(recv)),
+                        loads=() if api else (recv.name,))
 
     def capabilities(self, m: MethodConfig, src: ModelSpec, tgt: ModelSpec, where: str) -> type[Stage1] | None:
         """The stage-1 plugin of ``m`` (None when unknown) after the adapters' capability check."""
@@ -492,7 +528,8 @@ class _Builder:
         else:
             deps = self.sft_targets(pair, c, where)
         return self.add("control", (pair.name, name), None, out=self.control_out(pair, c),
-                        args={"pair": pair.name, "control": name}, res=_gpu_res(pair.layout.fit.gpus), deps=deps,
+                        args={"pair": pair.name, "control": name},
+                        res=_gpu_res(self.pair_gpus(pair, None, train=True)), deps=deps,
                         loads=(pair.source, pair.receiver))
 
     def sft_targets(self, pair: PairConfig, c: SftControl, where: str) -> list[str]:
@@ -511,7 +548,7 @@ class _Builder:
         return [self.add("native", (recv.name, "hf", "native", spec.id, "task_train", "full"), "full", n=c.n_train,
                          out=self.result_out(spec, "task_train", _local_arm(recv, hf)),
                          args={"eval": spec.id, "model": recv.name, "arm": "native", "backend": "hf",
-                               "items": "task_train", "pair": pair.name}, res=_gpu_res(recv.gpus),
+                               "items": "task_train", "pair": pair.name}, res=_gpu_res(self.model_gpus(recv)),
                          loads=(recv.name,))]
 
     # -- jobs ---------------------------------------------------------------------------------------------------------
@@ -557,7 +594,7 @@ class _Builder:
                 args = {"eval": spec.id, "model": dec.name, "arm": arm.kind, "backend": arm.backend.spec_str(),
                         "items": "eval", "pair": pair.name}
                 api = arm.backend.kind == "openrouter"
-                res, loads = (_api_res(arm.backend), ()) if api else (_gpu_res(dec.gpus), (dec.name,))
+                res, loads = (_api_res(arm.backend), ()) if api else (_gpu_res(self.model_gpus(dec)), (dec.name,))
             else:
                 kind = "eval"
                 name = arm.label.split(":", 1)[1]
@@ -566,12 +603,12 @@ class _Builder:
                 if arm.kind == "mapped":
                     out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
                                                          "map_dtype": spec.map_dtype})
-                    res, loads = _gpu_res(pair.layout.eval.gpus), (src.name, tgt.name)
+                    res, loads = _gpu_res(self.pair_gpus(pair, None, train=False)), (src.name, tgt.name)
                     deps = [fits[name]]
                 else:
                     out = self.result_out(spec, "eval", {"kind": "control",
                                                          "ckpt": self.control_out(pair, pair.controls[name].control)})
-                    res, loads = _gpu_res(src.gpus), (src.name,)
+                    res, loads = _gpu_res(self.model_gpus(src)), (src.name,)
                     deps = [ctrls[name]]
             screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res,
                               deps=deps, loads=loads)
@@ -629,7 +666,7 @@ class _Builder:
     def n_shards(self, r: _Req) -> int:
         if r.kind not in ("eval", "native", "traces") or r.phase != "full" or r.res.gpus == 0 or r.n is None:
             return 1
-        return max(1, min(self.ctx.pipeline.gpus // r.res.gpus, r.n // self.screen))
+        return max(1, min(self.ctx.devices().count // r.res.gpus, r.n // self.screen))
 
     def finish(self) -> Dag:
         """Shard the local full n-kind nodes, fill each node's extent and build the :class:`Dag`."""
@@ -643,20 +680,24 @@ class _Builder:
             for x, k in zip(shards, expand[key], strict=True):
                 reqs[k] = x
         steps: dict[StepKey, Node] = {}
-        g = self.ctx.pipeline.gpus
+        g = self.ctx.devices().count
         for key, r in reqs.items():
             ext = {**r.extent, **_extent(r)}
             if r.kind in _N_KINDS or r.kind == "score":
                 r.args["rows" if r.kind == "answers" else "n"] = r.n
             label = _label(r)
-            if r.res.gpus > g:
+            if r.res.gpus > g == 0:
+                self.issue("error", "gpus", "no CUDA devices on this host and gpus = \"auto\": plan on the pod, or "
+                           "for another pod with kvt run --plan --gpus <n>x<GB>")
+            elif r.res.gpus > g:
                 self.issue("error", label, f"needs {r.res.gpus} GPUs, the pipeline has {g}")
             k = StepKey.parse(key)
             deps = sorted({StepKey.parse(d) for dep in r.deps for d in expand[dep]} - {k})
             steps[k] = Node(key=k, deps=tuple(deps), phase=r.phase, res=r.res, label=label, ctx=self.ctx,
                             spec=StepSpec(kind=r.kind, phase=r.phase, out=r.out, extent=FrozenMap(ext),
                                           args=FrozenMap(r.args)))
-        return Dag(steps=steps, issues=list(self.issues), pipeline=self.ctx.pipeline.name)
+        return Dag(steps=steps, issues=list(self.issues), pipeline=self.ctx.pipeline.name,
+                   devices=str(self.ctx.devices()), layouts=tuple(self.layouts.values()))
 
 
 def _extent(r: _Req) -> dict[str, object]:
@@ -769,7 +810,8 @@ def plan_lines(dag: Dag, *, done: Mapping[StepKey, str] | None = None) -> list[s
     """Human plan listing: one line per step (dependency order) with GPUs, deps and done state, then the step count
     per (kind, phase, GPUs), the paid OpenRouter steps (answers / natives on an ``openrouter:`` backend, judge scores)
     with their rows, and the issues."""
-    lines = [f"pipeline {dag.pipeline}: {len(dag.steps)} steps"]
+    lines = [f"pipeline {dag.pipeline}: {len(dag.steps)} steps on {dag.devices}", "layouts (kvt.models.placement):"]
+    lines += [f"  {x}" for x in dag.layouts]
     for k in dag.topo():
         n = dag.steps[k]
         state = "" if done is None else f" [{done.get(k, '?')}]"

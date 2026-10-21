@@ -43,7 +43,8 @@ One stream:
 
 **Graphs.** Where the state is capturable (``graphable``; ``SpeedConfig.cuda_graphs``), the step and its draw are one
 raw CUDA graph per (width, shared-prefix groups on), captured on first use after a warm-up on inactive slots: no
-whole-model compile and no per-step launches. A freed state's memory stays in the caching allocator (``room_bytes``
+whole-model compile and no per-step launches. A capture the device cannot do (``RuntimeError``) switches this process
+to eager steps on that device (``kvt.models.kernels``, logged). A freed state's memory stays in the caching allocator (``room_bytes``
 counts it), so the next call allocates it without a driver round trip.
 
 :meth:`PaddedEngine.next_logprobs` writes prompts the same way and reads their next-token log-probabilities (choice
@@ -68,7 +69,7 @@ from torch import Tensor
 from kvt.config.schema import LoopConfig
 from kvt.engine.base import sample, uniforms
 from kvt.gen.base import Finish, GenRequest, GenResult
-from kvt.models import fuse
+from kvt.models import fuse, kernels
 from kvt.models.base import ModelAdapter
 from kvt.models.paged import PAGE
 from kvt.models.placement import on_device
@@ -599,7 +600,8 @@ class PaddedEngine:
         dev = torch.device(self.adapter.input_device)
         cuda = dev.type == "cuda"
         auto = self.paged and self.slots == "auto"
-        graphs_on = self.cuda_graphs is not False and state.graphable and cuda
+        graphs_on = (self.cuda_graphs is not False and state.graphable and cuda
+                     and not kernels.failed("cuda graphs", dev))
         if self.cuda_graphs is True and not state.graphable:
             log.warning("%s: decode state is not CUDA-graph capturable (multi-device, MoE or CPU): eager decode",
                         self.adapter.spec.name)
@@ -691,10 +693,16 @@ class PaddedEngine:
                     ev = torch.cuda.Event() if cuda else None
                     if ev is not None:
                         ev.record()
-                    if graphs_on:
-                        key = (w, state.mode)   # a width and whether shared-prefix groups run (one graph each)
-                        if key not in graphs:
+                    key = (w, state.mode)   # a width and whether shared-prefix groups run (one graph each)
+                    if graphs_on and key not in graphs:
+                        try:
                             graphs[key] = capture(w)
+                        except RuntimeError as e:   # this device cannot capture the step: eager steps from now on
+                            graphs_on = False
+                            graphs.clear()
+                            torch.cuda.synchronize(dev)
+                            kernels.record("cuda graphs", dev, f"capture failed: {str(e).splitlines()[0][:200]}")
+                    if graphs_on:
                         state.prepare()
                         graphs[key].replay()
                     else:

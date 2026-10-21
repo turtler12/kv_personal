@@ -8,9 +8,9 @@
 #   3. evals = ["core13"], pass = "screen": the 7 new evals screened (adds only their screens);
 #   4. pass = "full": their full pass.
 # As committed: step 2 (the ladder pod runs it). No paid judge until QMSum (core13) is selected.
-# Every Qwen pair (32B + 1.7B + its 1.07B-parameter map included) fits on ONE H200, so every step is 1 GPU: the GPUs
-# run the 4 answer sets / fits side by side, then shard the evals. Natives are shared nodes.
-gpus = 4
+# Every Qwen pair (32B + 1.7B + its 1.07B-parameter map included) fits on one H200 or larger GPU, so every step is 1
+# GPU: the GPUs run the 4 answer sets / fits side by side, then shard the evals. Natives are shared nodes.
+gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
 retries = 3
 retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
 allow_paid = true                    # the QMSum judge once core13 is selected (no OpenRouter generation here)

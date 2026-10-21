@@ -143,7 +143,6 @@ def test_pipeline_rules(tree: dict[str, object]) -> None:
     check_pipeline(pipe, **kw)   # type: ignore[arg-type]
     orphan = s.PlotConfig(name="orphan", pairs=("qwen3-1.7b__qwen3-8b",))
     for bad, match in ((R(pipe, allow_paid=False), "without allow_paid"),
-                       (R(pipe, gpus=4), "GPUs > pipeline gpus"),
                        (R(pipe, jobs=(R(pipe.jobs[1], maps=("ghost",)),)), "unknown map"),
                        (R(pipe, jobs=(R(pipe.jobs[1], evals=("ghost",)),)), "unknown evals / datasets / suites"),
                        (R(pipe, plots=(*pipe.plots, orphan)), "is in no job")):

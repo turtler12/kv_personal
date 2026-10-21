@@ -8,20 +8,23 @@ from pathlib import Path
 
 import pytest
 
+from kvt.models.placement import Gpus
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan, plan_lines
 from kvt.pipeline.steps import missing_bodies
 
 PIPELINES = Path(__file__).resolve().parents[2] / "configs" / "pipelines"
 READY = ("ladder-qwen1.7b", "mistral", "glm", "qwen8b-task")
+POD = {"ladder-qwen1.7b": "4x141", "mistral": "4x141", "glm": "8x141", "qwen8b-task": "8x141"}   # each one's H200 pod
 
 
 @pytest.fixture(scope="module")
 def planned() -> Iterator[dict[str, tuple[PlanContext, Dag]]]:
-    """Every ready pipeline planned once; tokenizer fingerprints come from the local cache only (no network)."""
+    """Every ready pipeline planned once for its pod (``gpus = "auto"``: the plan needs the GPUs' memory);
+    tokenizer fingerprints come from the local cache only (no network)."""
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("HF_HUB_OFFLINE", "1")
         mp.setenv("HF_DATASETS_OFFLINE", "1")
-        ctxs = {n: load_context(PIPELINES / f"{n}.toml") for n in READY}
+        ctxs = {n: load_context(PIPELINES / f"{n}.toml", gpus=Gpus.parse(POD[n])) for n in READY}
         yield {n: (c, plan(c)) for n, c in ctxs.items()}
 
 

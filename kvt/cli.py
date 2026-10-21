@@ -24,7 +24,7 @@ def _run(a: argparse.Namespace) -> int:
     from kvt.pipeline.runner import run
 
     return run(a.pipeline, plan_only=a.plan, takeover=a.takeover, replan=a.replan, kinds=a.only,
-               restore=not a.no_restore)
+               restore=not a.no_restore, gpus=a.gpus)
 
 
 def _status(a: argparse.Namespace) -> int:
@@ -229,6 +229,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")
     sp.add_argument("--plan", action="store_true", help="build and check the DAG on CPU, diff the frozen plan, run "
                     "nothing")
+    sp.add_argument("--gpus", metavar="NxGB", help="with --plan: plan for N GPUs of GB each (e.g. 2x288) instead of "
+                    "this host's")
     sp.add_argument("--replan", action="store_true", help="accept a plan that differs from the frozen plan.json")
     sp.add_argument("--takeover", action="store_true", help="take over this pipeline's claim from another pod "
                     "(and ignore other pipelines' claims on its outputs)")

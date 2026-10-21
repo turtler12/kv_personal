@@ -170,7 +170,7 @@ def test_pair(cfg_root: Path) -> None:
     ft = pair.controls["ft_gold"]
     assert isinstance(ft, s.ControlEntry) and (ft.preset, ft.task, ft.evals) == ("ft-gold", "deveval", ("quality@on",))
     assert isinstance(ft.control, s.SftControl) and ft.control.target_eval is None and ft.control.n_train == 454
-    assert pair.layout == s.LayoutConfig.one_gpu() and pair.backends.parity_n == 20
+    assert pair.backends.parity_n == 20
     assert pair.maps["sup1k"].evals == "selection"
     assert pair.speed.teacher_memo_gb == 420.0 and pair.speed.ring_slots == "auto"
     _round_trip(pair)

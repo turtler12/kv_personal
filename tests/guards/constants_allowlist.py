@@ -69,6 +69,9 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/methods/attn_calib.py::HOST_CAP_BYTES": ("numerics", "layer-group host budget cap (calib_host_gb 'auto')"),
     "kvt/methods/attn_calib.py::DEVICE_SHARE": ("numerics", "when captures move to the device once (memory only)"),
     # ---- models
+    "kvt/models/placement.py::GB": ("definition", "1e9 bytes: the unit of ModelSpec.weight_gb and --gpus <n>x<GB>"),
+    "kvt/models/placement.py::RESERVE": ("ops", "share of each GPU a derived layout leaves free (GPU counts only)"),
+    "kvt/models/base.py::SDPA_TOL": ("check", "a fused SDPA backend must match math within it, else it is dropped"),
     "kvt/models/fp8_grad.py::FP8_MAX_OUT_ELEMS": ("definition", "int32 offset limit of one fp8 kernel call"),
     "kvt/models/paged.py::PAGE": ("numerics", "tokens per KV page of a paged decode state (memory layout only)"),
     "kvt/models/paged.py::CHUNK": ("numerics", "tokens per inner step of the paged decode kernel (tiling only)"),

@@ -53,8 +53,8 @@ def local_spec(path: Path, *, name: str, geometry: dict[str, int], chat: str = "
     return ModelSpec(name=name, hf_id=str(path), revision=rev, adapter="gqa", adapter_options={},
                      tokenizer_id=str(path), tokenizer_revision=rev, chat=chat, chat_options={}, thinking=thinking,
                      seq_prefix=seq_prefix, weights=weights, fp8_bwd_dtype=None, rope={"k": rope, "v": "none"},
-                     geometry=geometry, context_max=256, hf_cache="disk", gpus=1, prefill_chunk=None, skip_modules=skip,
-                     weight_key_remap=remap or {})
+                     geometry=geometry, context_max=256, hf_cache="disk", weight_gb=0.01, prefill_chunk=None,
+                     skip_modules=skip, weight_key_remap=remap or {})
 
 
 def ministral3_spec(path: Path, *, weights: str = "bf16") -> ModelSpec:

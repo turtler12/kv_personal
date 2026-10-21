@@ -209,12 +209,15 @@ python -m kvt fit --pair qwen3-1.7b__qwen3-8b --map sup1k --stage1-only --nu 2,4
 | pipeline | GPUs | local disk (hot) | /dev/shm | host RAM | why |
 |---|---|---|---|---|---|
 | ladder-qwen1.7b | 8x H200 or 8x B200 (4x works, see the estimates; every step is 1 GPU) | >= 500 GB | **>= 150 GB** | >= 1 TB | weights in shm: 1.7B + 4B + 8B + 14B + 32B ≈ 125 GB (the 117 GB shm of the 1x H200 dev pod is too small for the 32B); 4 stage-1 moment files (tens of GB each) |
-| mistral | **4x H200 minimum 3** (or 2x B200 / B300 after a pair `[layout]` change) | >= 400 GB | >= 150 GB | >= 1 TB | the 128B is dequantized to bf16 (≈250 GB): it does NOT fit 1x H200; it is pipelined over 3 H200 with the 3B + map on the first; FP8 checkpoint ≈130 GB in shm |
-| glm | **8x H200** (or ≥ 5x B200 / 4x B300 after a pair `[layout]` change) | **>= 1.5 TB** | small | **>= 1.5 TB** | GLM-5.3 is 753B FP8 (≈760 GB on disk, `hf_cache = "disk"`): it does NOT fit 1x H200; it runs on GPUs 1-7, GLM-4.7-Flash + map on GPU 0; `[speed] teacher_memo_gb = 420` in host RAM |
+| mistral | **4x H200 minimum 3**, or 2x B300 (3x B200 at 180 GB; the layout follows the GPU memory) | >= 400 GB | >= 150 GB | >= 1 TB | the 128B is dequantized to bf16 (≈250 GB): it does NOT fit 1x H200; it is pipelined over 3 H200 / 2 B300 with the 3B + map on the first; FP8 checkpoint ≈130 GB in shm |
+| glm | **8x H200**, or 7x B200 (180 GB) / 4x B300 (the layout follows the GPU memory) | **>= 1.5 TB** | small | **>= 1.5 TB** | GLM-5.3 is 753B FP8 (≈760 GB on disk, `hf_cache = "disk"`): it does NOT fit 1x H200; it is pipelined over the GPUs with GLM-4.7-Flash + map on the first; the teacher memo is sized from free memory |
 | qwen8b-task | 8x H200 (1x works, ~6x longer) | >= 300 GB | >= 50 GB | >= 512 GB | 1.7B + 8B (+4B for its native bar) |
 
-`gpus` in the pipeline file is what the scheduler uses; on a pod with a different count, edit it before the first
-run (shard counts follow it). For Mistral `gpus = 8` gives two 3-GPU eval slots and cuts the eval phase about in half.
+`gpus = "auto"` in the pipeline files: the scheduler uses every visible GPU (shard counts follow), and each step's GPU
+count and placement derive from the GPUs' memory (`kvt.models.placement.pair_layout`: weights + the stage's KV working
+set within 75% of each GPU; `kvt run --plan` lists every layout). Plan for another pod with
+`kvt run <pipeline> --plan --gpus 2x288` (count x GB). For Mistral on 8x H200 that gives two 3-GPU eval slots and cuts
+the eval phase about in half.
 
 ## Estimated wall-clock
 

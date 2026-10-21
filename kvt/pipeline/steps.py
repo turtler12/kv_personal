@@ -148,8 +148,9 @@ def _weights(node: Node, ctx: PlanContext) -> StepBody:
 
 
 # ------------------------------------------------------------------------------------------------- shared helpers
-def local_devices(n: int) -> tuple[str, ...] | None:
-    """None on a GPU host (the layout / ``ModelSpec.gpus`` decide placement), ``("cpu",)`` without CUDA."""
+def local_devices() -> tuple[str, ...] | None:
+    """None on a GPU host (the derived layout decides placement, ``placement.step_layout``), ``("cpu",)`` without
+    CUDA."""
     import torch
 
     return None if torch.cuda.is_available() else ("cpu",)
@@ -233,9 +234,12 @@ class AnswersBody(_Body):
             from kvt.gen.local import LocalGenerator
             from kvt.models import registry
             from kvt.models.base import Placement
+            from kvt.models.placement import stage_tokens, step_layout
 
-            devs = local_devices(self.recv.gpus) or tuple(f"cuda:{i}" for i in range(self.recv.gpus))
-            adapter = registry.load(self.recv, Placement(devs), speed=sctx.speed)
+            devs = local_devices()
+            place = Placement(devs) if devs else step_layout(None, self.recv, stage_tokens(rules),
+                                                             train=False).placement("receiver")
+            adapter = registry.load(self.recv, place, speed=sctx.speed)
             gen = LocalGenerator.from_adapter(adapter, speed=sctx.speed, loop=rules.loop)
         index = extend_seed_index(read_index_map(self.header), [r.id for r in self.rows])
         try:
@@ -298,7 +302,7 @@ class FitBody(_Body):
         from kvt.fit import Models, fit, load_record, moments
         from kvt.pipeline.ledger import LedgerStopSignal
 
-        devs = local_devices(self.fi.pair.layout.fit.gpus)
+        devs = local_devices()
         if self.stats_only:
             moments(self.fi, Models(self.fi, sctx.speed, train=False, devices=devs), speed=sctx.speed, log=sctx.log)
             return
@@ -377,13 +381,16 @@ class ControlBody(_Body):
                               load_traces(spec, tgt, "task_train", n=d.n_train, rules=rules),
                               load_traces(spec, tgt, "task_val", n=d.n_heldout, rules=rules), tgt, tok,
                               train_key=str(keys["train"]), val_key=str(keys["val"]))
-        devs = local_devices(self.pair.layout.fit.gpus)
+        from kvt.models.placement import stage_tokens, step_layout
+
+        devs = local_devices()
         loader = None if devs is None else (
             lambda spec_, place, train: registry.load(spec_, Placement(devs), train=train, speed=sctx.speed))
         rows = sum(len(e.cont) for e in (*data.train, *data.heldout))
         teacher = memo_for(sctx.speed, device=devs[0] if devs else "cuda:0", receiver=tgt.name,
                            need_bytes=rows * len(tok) * 2)
-        cctx = ControlContext(pair=self.pair, name=self.name, source=src, receiver=tgt, layout=self.pair.layout.fit,
+        cctx = ControlContext(pair=self.pair, name=self.name, source=src, receiver=tgt,
+                              layout=step_layout(src, tgt, stage_tokens(rules), train=True),
                               data=data, teacher=teacher, control_key=self.key,
                               out_dir=paths.hot(paths.control_rel(self.pair.name, self.key)),
                               ckpt=Checkpoint(job_key("control", self.key, {}), {"data": data.sha}, owner=self.key),
@@ -587,7 +594,7 @@ class EvalBody(_Body):
         if held is None or held[0] != (arm, speed):
             release_arm()
             _HELD["arm"] = ((arm, speed), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
-                                                   rules=self.ctx.rules, devices=local_devices(1)))
+                                                   rules=self.ctx.rules, devices=local_devices()))
         loaded: Loaded = _HELD["arm"][1]   # type: ignore[index]
         if loaded.generator is None and self.spec.mode != "choice" and loaded.decoder is not None:
             loaded.generator = LocalGenerator.from_adapter(loaded.decoder, speed=speed, loop=self.ctx.rules.loop)

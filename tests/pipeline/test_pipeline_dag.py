@@ -20,6 +20,7 @@ from kvt.config.load import (
     load_prompt_sets,
 )
 from kvt.config.schema import EvalRegistry, FrozenMap, MapEntry
+from kvt.models.placement import Gpus
 from kvt.pipeline.base import StepKey
 from kvt.pipeline.dag import Dag, PlanContext, load_context, plan, plan_diff, plan_lines
 from kvt.pipeline.runner import restrict
@@ -31,6 +32,7 @@ allow_paid = {paid}
 screen_n = "none"
 """
 GLM = "glm4.7-flash__glm5.3"
+POD = Gpus.parse("8x141")      # the repo pipelines (gpus = "auto") planned for an 8 x H200 pod
 Q8 = "qwen3-1.7b__qwen3-8b"
 
 
@@ -56,8 +58,8 @@ def job(pair: str, maps: list[str] = (), controls: list[str] = (), evals: list[s
 
 def ctx_for(tmp_path: Path, body: str, *, gpus: int = 8, paid: bool = True, pass_: str | None = None,
             **pairs: object) -> PlanContext:
-    """The plan context of ``body`` (``pass_``: the pipeline's pass); ``pairs`` replace loaded pairs (with their own
-    maps)."""
+    """The plan context of ``body`` on ``gpus`` x 141 GB (``pass_``: the pipeline's pass); ``pairs`` replace loaded
+    pairs (with their own maps)."""
     path = tmp_path / "p.toml"
     plots = "" if "[[plots]]" in body else "plots = []\n"
     plots += "" if pass_ is None else f'pass = "{pass_}"\n'
@@ -67,7 +69,7 @@ def ctx_for(tmp_path: Path, body: str, *, gpus: int = 8, paid: bool = True, pass
     ps = {j.pair: _pair(j.pair, j.maps, j.controls) for j in pipe.jobs if j.pair not in pairs}
     ps.update(pairs)  # type: ignore[arg-type]
     return PlanContext(pipeline=pipe, path=path, pairs=ps, models=models, evals=evals, endpoints=endpoints,
-                       prompts=prompts, rules=rules)  # type: ignore[arg-type]
+                       prompts=prompts, rules=rules, gpus=Gpus.parse(f"{gpus}x141"))  # type: ignore[arg-type]
 
 
 def by_kind(dag: Dag) -> Counter:
@@ -86,7 +88,7 @@ def errors(dag: Dag) -> str:
 @pytest.mark.parametrize("name", ["smoke", "example"])
 def test_repo_pipelines_plan_cleanly_and_stably(name: str) -> None:
     path = Path(__file__).resolve().parents[2] / "configs" / "pipelines" / f"{name}.toml"
-    a, b = plan(load_context(path)), plan(load_context(path))
+    a, b = plan(load_context(path, gpus=POD)), plan(load_context(path, gpus=POD))
     assert not a.errors(), errors(a)
     assert list(a.steps) == list(b.steps) and a.sha() == b.sha()
     assert plan_lines(a)[0].startswith(f"pipeline {name}: ")
@@ -97,7 +99,7 @@ def test_repo_pipelines_plan_cleanly_and_stably(name: str) -> None:
 
 def test_natives_shared_across_pairs_collapse() -> None:
     path = Path(__file__).resolve().parents[2] / "configs" / "pipelines" / "example.toml"
-    dag = plan(load_context(path))
+    dag = plan(load_context(path, gpus=POD))
     src = nodes(dag, "native", model="qwen3-1.7b", eval="quality@off", arm="native")
     ids = {n.key.name.split("/shard")[0] for n in src}                       # 4 ladder jobs, one screen + one full
     assert len(ids) == 2 and {n.phase for n in src} == {"screen", "full"}
@@ -210,7 +212,7 @@ def test_openrouter_natives_are_planned(tmp_path: Path) -> None:
 
 def test_gpus_must_fit_the_pod(tmp_path: Path) -> None:
     dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic@on"]), gpus=4))
-    assert "layout.fit needs 8 GPUs > pipeline gpus 4" in errors(dag)
+    assert "glm4.7-flash -> glm5.3 needs 8 GPUs of 141.0 GB" in errors(dag) and "the pod has 4" in errors(dag)
 
 
 def test_restrict_to_scorer_envs(tmp_path: Path) -> None:

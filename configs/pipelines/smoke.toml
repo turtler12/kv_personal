@@ -7,7 +7,7 @@
 # pair is NOT a job here: its answer set and natives are pinned OpenRouter generations; the GLM smokes (S3) run through
 # `kvt smoke` on the pod. Each job screens 2 evals of its pair at screen_n 10 (PLAN S6: "2 evals, screen_n 10"), all
 # local (no QMSum judge).
-gpus = 8
+gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
 retries = 3
 retry_backoff_s = [10, 30, 60]
 allow_paid = false

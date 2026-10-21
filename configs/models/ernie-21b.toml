@@ -17,5 +17,5 @@ rope = { k = "interleaved", v = "none" }
 geometry = { layers = 28, kv_heads = 4, head_dim = 128 }
 context_max = 131072          # pinned config max_position_embeddings (#32)
 hf_cache = "shm"
-gpus = 1
+weight_gb = 43.65             # resident weights as loaded (meta build; GPU layouts)
 prefill_chunk = "none"

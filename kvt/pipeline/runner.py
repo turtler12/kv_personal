@@ -536,7 +536,7 @@ def status_snapshot(dag: Dag, ledger: Ledger, pipeline: PipelineConfig, rules: R
     runner_pid = ledger.meta("runner_pid")
     return {"pipeline": pipeline.name, "time": now, "runner_pid": runner_pid,
             "runner_alive": pid_alive(int(runner_pid)) if runner_pid and runner_pid.isdigit() else False,
-            "pod": ledger.meta("pod"), "gpus": {"total": pipeline.gpus, "busy": sorted(set(busy))},
+            "pod": ledger.meta("pod"), "gpus": {"total": dag.devices, "busy": sorted(set(busy))},
             "counts": counts, "stale_after_s": rules.stale_after_s, "steps": steps}
 
 
@@ -641,13 +641,18 @@ def step_context(node: Node, ctx: PlanContext, ledger: Ledger, log_fn: Callable[
 
 
 def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False, kinds: Iterable[str] = (),
-        restore: bool = True) -> int:
+        restore: bool = True, gpus: str | None = None) -> int:
     """``kvt run``: plan, then (unless ``plan_only``) claim, restore, check the frozen plan and run (module doc).
     ``kinds`` restricts the run to those step kinds and their dependencies (``scripts/pod_setup.sh``: scorer envs);
-    a restricted run neither checks nor writes the frozen plan."""
+    a restricted run neither checks nor writes the frozen plan. ``gpus`` (``"<n>x<GB>"``, ``plan_only`` only) plans
+    for other GPUs than this host's."""
+    from kvt.models.placement import Gpus
     from kvt.store import writer
 
-    ctx = load_context(Path(pipeline))
+    if gpus is not None and not plan_only:
+        print("kvt run: --gpus describes another pod; it needs --plan", file=sys.stderr)
+        return EXIT_PLAN
+    ctx = load_context(Path(pipeline), gpus=None if gpus is None else Gpus.parse(gpus))
     dag = plan(ctx)
     kinds = tuple(kinds)
     if kinds:
@@ -692,7 +697,7 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
     rules = ctx.rules.runner
     io = IoWorker(rules, pod, events=lambda e, d: runner.event(None, e, d) if runner else None,
                   heartbeat_fn=lambda p: writer.heartbeat(ctx.pipeline.name, p))
-    runner = Runner(dag, pipeline=ctx.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(ctx.pipeline.gpus),
+    runner = Runner(dag, pipeline=ctx.pipeline, rules=rules, ledger=ledger, scheduler=Scheduler(ctx.devices().count),
                     command=step_command(Path(pipeline).resolve()), ctx=ctx, io=io)
     runner.start()
     io.start()

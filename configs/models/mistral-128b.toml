@@ -20,7 +20,7 @@ rope = { k = "half", v = "none" }
 geometry = { layers = 88, kv_heads = 8, head_dim = 128 }
 context_max = 262144          # pinned config max_position_embeddings (#32)
 hf_cache = "shm"
-gpus = 3
+weight_gb = 250.05            # resident weights as loaded (meta build; GPU layouts)
 prefill_chunk = "none"
 skip_modules = ["vision_tower", "multi_modal_projector"]
 weight_key_remap = { "model.language_model." = "model.", "lm_head." = "lm_head." }

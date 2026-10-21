@@ -53,8 +53,8 @@ def test_run_key_stability(cfg_root: Path) -> None:
     m = L.load_method("kvlingo", root=cfg_root)
     key = K.run_key(rules=g, method=m, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs=SI, slot_schemes=SS)
     assert key == PINNED_RUN_KEY   # pinned: identity(), the payload layout or the schema changed
-    # non-identity ModelSpec fields (GPU count, cache dir, chunking, name, ...) never move the key
-    for change in ({"gpus": 4}, {"prefill_chunk": 2048}, {"hf_cache": "disk"}, {"context_max": 8192},
+    # non-identity ModelSpec fields (weight size, cache dir, chunking, name, ...) never move the key
+    for change in ({"weight_gb": 4.0}, {"prefill_chunk": 2048}, {"hf_cache": "disk"}, {"context_max": 8192},
                    {"geometry": {"layers": 1}}, {"name": "renamed"}, {"skip_modules": ("vision",)},
                    {"thinking": "never"}):
         moved = dataclasses.replace(rcv, **change)
@@ -90,15 +90,13 @@ def test_train_identity_only_in_training_keys(cfg_root: Path) -> None:
     assert len(keys) == 2
 
 
-def test_pair_speed_and_layout_never_reach_run_key(cfg_root: Path) -> None:
+def test_pair_speed_never_reaches_run_key(cfg_root: Path) -> None:
     pair = L.load_pair("tiny-a__tiny-b", maps=("sup1k",), root=cfg_root)
     text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
     (cfg_root / "pairs/tiny-a__tiny-b.toml").write_text(
-        text.replace("teacher_memo_gb = 420", "teacher_memo_gb = 8\nring_slots = 2")
-        .replace("[backends]", "[layout]\nfit = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 0.6 }\n"
-                 "eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }\n[backends]"))
+        text.replace("teacher_memo_gb = 420", "teacher_memo_gb = 8\nring_slots = 2"))
     moved = L.load_pair("tiny-a__tiny-b", maps=("sup1k",), root=cfg_root)
-    assert moved.speed != pair.speed and moved.layout != pair.layout
+    assert moved.speed != pair.speed
     assert K.h16(moved.maps["sup1k"].method) == K.h16(pair.maps["sup1k"].method)
 
 

@@ -305,8 +305,8 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
 
 # ------------------------------------------------------------------------------------------------- models
 class Models:
-    """Source and receiver on the pair's fit layout, loaded on first use (one load per process). ``devices``
-    overrides the layout (CPU runs)."""
+    """Source and receiver on the pair's layout (``kvt.models.placement.step_layout``), loaded on first use (one
+    load per process). ``devices`` overrides the layout (CPU runs)."""
 
     def __init__(self, fi: FitInputs, speed: SpeedConfig, *, train: bool, devices: tuple[str, ...] | None) -> None:
         self.fi, self.speed, self.train, self.devices = fi, speed, train, devices
@@ -316,12 +316,13 @@ class Models:
         if self._pair is None:
             from kvt.models import registry
             from kvt.models.base import Placement
-            from kvt.models.placement import placement_for
+            from kvt.models.placement import stage_tokens, step_layout
 
-            lay = self.fi.pair.layout.fit
+            lay = None if self.devices else step_layout(self.fi.src, self.fi.tgt,
+                                                        stage_tokens(self.fi.ctx.rules, self.fi.method), train=True)
 
             def place(role: str) -> Placement:
-                return Placement(self.devices) if self.devices else placement_for(lay, role)   # type: ignore[arg-type]
+                return Placement(self.devices) if lay is None else lay.placement(role)   # type: ignore[arg-type]
 
             src = registry.load(self.fi.src, place("source"), speed=self.speed)
             tgt = registry.load(self.fi.tgt, place("receiver"), train=self.train, speed=self.speed)

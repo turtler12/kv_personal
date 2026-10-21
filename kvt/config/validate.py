@@ -33,8 +33,8 @@ A job on its pair (``check_job``):
 * **Lengths** (#32): every stage-1 ``context_len``, stage-2 ``context_len`` and the eval context cap
   (``globals.evals.context_cap``) is at most ``min(source, receiver).context_max``.
 
-A pipeline (``check_pipeline``, #4, ext A1 #15): jobs name known pairs and pass ``check_job``; layouts and native
-model GPUs fit ``gpus``; every plotted pair is in a job (a plot draws its jobs' evals and arms) and a ladder plot's
+A pipeline (``check_pipeline``, #4, ext A1 #15): jobs name known pairs and pass ``check_job`` (whether each step's
+GPUs fit the pod is the plan's check, ``kvt.pipeline.dag``); every plotted pair is in a job (a plot draws its jobs' evals and arms) and a ladder plot's
 map is a map of each pair; a job that would call OpenRouter (an OpenRouter answers backend for a stored-answer recipe,
 an OpenRouter native, a judge-scored eval) needs ``allow_paid``. **Globals**: ``items.filter_tokenizer`` names a
 model.
@@ -301,13 +301,7 @@ def check_pipeline(pipe: PipelineConfig, *, pairs: Mapping[str, PairConfig], mod
             continue
         out += [f"{where}: {p}" for p in check_job(pair, job, models=models, evals=evals, endpoints=endpoints,
                                                     prompts=prompts, rules=rules)]
-        for phase, lay in (("fit", pair.layout.fit), ("eval", pair.layout.eval)):
-            if lay.gpus > pipe.gpus:
-                out.append(f"{where}: layout.{phase} needs {lay.gpus} GPUs > pipeline gpus {pipe.gpus}")
         natives = job_natives(pair, job)
-        for m, b in natives.items():
-            if b == "hf" and m in models and models[m].gpus > pipe.gpus:
-                out.append(f"{where}: native {m} needs {models[m].gpus} GPUs > pipeline gpus {pipe.gpus}")
         if not pipe.allow_paid:
             paid = []
             stored = any(isinstance(getattr(pair.maps[m].method.stage2, "data", None), SelfStudyData)

@@ -21,7 +21,7 @@ fp8_bwd_dtype = "none"
 rope = { k = "half", v = "none" }
 context_max = 32768
 hf_cache = "shm"
-gpus = 1
+weight_gb = 1.0
 prefill_chunk = "none"
 """,
     "models/tiny-a.toml": """

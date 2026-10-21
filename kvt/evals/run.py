@@ -264,12 +264,12 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
 # ------------------------------------------------------------------------------------------------- loading
 def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
              speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None) -> Loaded:
-    """Load the arm's models (module doc). Native / qonly: the model on its ``ModelSpec.gpus`` devices (or the
-    OpenRouter generator); mapped: source and receiver on the pair's eval layout + the map; control:
+    """Load the arm's models (module doc). Native / qonly: the model on its layout (``placement.step_layout``) or
+    the OpenRouter generator; mapped: source and receiver on the pair's layout + the map; control:
     the source with its control weights. ``devices`` overrides every placement (CPU
     runs)."""
     from kvt.models import registry
-    from kvt.models.placement import placement_for
+    from kvt.models.placement import stage_tokens, step_layout
 
     model = models[arm.model]
     if arm.backend.kind != "hf":
@@ -286,10 +286,10 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
     if arm.kind == "mapped":
         if pair is None or arm.source is None or arm.map_run_key is None:
             raise ValueError(f"{arm.label}: a mapped arm needs its pair, source and map key")
-        lay = pair.layout.eval
-        source = registry.load(models[arm.source], Placement(devices) if devices else placement_for(lay, "source"),
+        lay = None if devices else step_layout(models[arm.source], model, stage_tokens(rules), train=False)
+        source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
                                speed=speed)
-        decoder = registry.load(model, Placement(devices) if devices else placement_for(lay, "receiver"), speed=speed)
+        decoder = registry.load(model, Placement(devices) if lay is None else lay.placement("receiver"), speed=speed)
         rel = paths.map_file_rel(pair.name, arm.map_run_key)
         slot_map = SlotMap.load(paths.hot(rel))
         if slot_map.digest() != arm.map_digest:
@@ -298,7 +298,8 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         src = source   # each layer map on the device of its first source layer, cast once to the eval's map dtype
         slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
     else:
-        place = Placement(devices or tuple(f"cuda:{i}" for i in range(model.gpus)))
+        place = Placement(devices) if devices else step_layout(None, model, stage_tokens(rules),
+                                                               train=False).placement("receiver")
         decoder = registry.load(model, place, speed=speed)
         if arm.kind == "control":
             if pair is None or arm.control_key is None:

@@ -19,11 +19,24 @@ def split_bf16(x: Tensor) -> tuple[Tensor, Tensor | None]:
 
 
 def mm32(a: Tensor, b: Tensor) -> Tensor:
-    """bf16 ``a @ b`` (2-D or batched 3-D) accumulated and returned in fp32: tensor cores on CUDA; off CUDA the same
-    products in fp32 (bf16 values are exact in fp32)."""
-    if a.is_cuda:
+    """bf16 ``a @ b`` (2-D or batched 3-D) accumulated and returned in fp32: tensor cores on CUDA (where the fp32-out
+    GEMM passes its once-per-process check, ``kvt.models.kernels``); elsewhere the same products in fp32 (bf16 values
+    are exact in fp32)."""
+    from kvt.models.kernels import decide
+
+    if a.is_cuda and decide("bf16 gemm fp32 out", a.device, _check_mm32):
         return (torch.mm if a.ndim == 2 else torch.bmm)(a, b, out_dtype=torch.float32)
     return a.float() @ b.float()
+
+
+def _check_mm32(dev: torch.device) -> str | None:
+    from kvt.models.kernels import close
+
+    gen = torch.Generator().manual_seed(0)
+    a, b = (torch.randn(2, 64, 96, generator=gen).to(dev, torch.bfloat16) for _ in range(2))
+    bad = close(torch.mm(a[0], b[0].T, out_dtype=torch.float32), a[0].float() @ b[0].float().T, 1e-3)
+    return bad or close(torch.bmm(a, b.transpose(1, 2), out_dtype=torch.float32), a.float() @ b.float().transpose(1, 2),
+                        1e-3)
 
 
 def split_mm(x: Tensor, w: Tensor) -> Tensor:

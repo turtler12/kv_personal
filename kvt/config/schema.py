@@ -10,7 +10,7 @@ Rules that this module enforces:
   once; the run configs (models, pairs, methods, controls, prompts, evals, pipelines) hold real choices only.
 * **Nothing about a run is assumed.** Run-defining fields have NO defaults: a TOML that omits one fails to load.
   Defaults exist only for discriminator tags (``kind``), load mechanics, key-neutral or empty pair refinements and
-  the non-hashed knobs (``SpeedConfig``, layouts). Every value that decides which data is used, how it is tokenized,
+  the non-hashed knobs (``SpeedConfig``). Every value that decides which data is used, how it is tokenized,
   truncated, filtered, ordered or supervised, or what the result is, is a field here or in the globals (hashed where
   it matters), a recorded provenance field of a pinned data file, a ``[speed]`` knob (numerics only) or a documented
   true constant (DECISIONS #33 / #42).
@@ -237,7 +237,7 @@ class ModelSpec(_Config):
     geometry: Mapping[str, int]                 # asserted at load, e.g. {"layers": 36, "kv_heads": 8, "head_dim": 128}
     context_max: int
     hf_cache: Literal["shm", "disk"]
-    gpus: int                                   # default device count of this model (not identity)
+    weight_gb: float                            # resident weights as loaded, 1e9 B (GPU layouts; not identity)
     prefill_chunk: int | None                   # recommended prefill chunk; SpeedConfig.prefill_chunk="auto" uses it
     label: str | None = None                    # plot display name (None = name; not identity)
     skip_modules: tuple[str, ...] = ()          # modules not loaded (vision tower); load mechanics only
@@ -249,12 +249,12 @@ class ModelSpec(_Config):
         self._require((self.fp8_bwd_dtype is not None) == (self.weights == "fp8_native"),
                       f"{self.name}: fp8_bwd_dtype is set iff weights == 'fp8_native'")
         self._require(bool(self.rope), f"{self.name}: rope must name every cache slot")
-        self._require(self.gpus >= 1 and self.context_max > 0, f"{self.name}: gpus >= 1, context_max > 0")
+        self._require(self.weight_gb > 0 and self.context_max > 0, f"{self.name}: weight_gb > 0, context_max > 0")
         self._require(self.prefill_chunk is None or self.prefill_chunk > 0, f"{self.name}: prefill_chunk > 0")
 
     def identity(self) -> dict[str, object]:
         """The run-defining fields (embedded in answers / stats / run / result keys). Excludes name, label, geometry,
-        context_max, hf_cache, gpus, prefill_chunk, skip_modules, weight_key_remap, thinking (eval protocols and answer
+        context_max, hf_cache, weight_gb, prefill_chunk, skip_modules, weight_key_remap, thinking (eval protocols and answer
         headers carry the resolved thinking) and fp8_bwd_dtype (training only: :meth:`train_identity`)."""
         return {"hf_id": self.hf_id, "revision": self.revision, "adapter": self.adapter,
                 "adapter_options": dict(self.adapter_options), "tokenizer_id": self.tokenizer_id,
@@ -1330,39 +1330,6 @@ class SpeedConfig(_Config):
 
 # ------------------------------------------------------------------------------------------------- pairs
 @config_dataclass
-class PhaseLayout(_Config):
-    """GPU layout of one phase, in ids RELATIVE to the step's contiguous allocation of ``gpus`` devices.
-    ``first_share`` = the byte share of ``receiver[0]`` when it also holds the source (and map); 1.0 = equal shares."""
-
-    gpus: int
-    source: tuple[int, ...]
-    receiver: tuple[int, ...]
-    first_share: float
-
-    def _check(self) -> None:
-        ids = self.source + self.receiver
-        self._require(self.gpus >= 1 and bool(self.source) and bool(self.receiver), "gpus >= 1, source, receiver")
-        self._require(all(0 <= i < self.gpus for i in ids), "device ids must be < gpus")
-        self._require(list(self.receiver) == sorted(set(self.receiver)), "receiver ids sorted, unique")
-        self._require(0 < self.first_share <= 1, "0 < first_share <= 1")
-        self._require(self.first_share == 1 or self.receiver[0] in self.source, "first_share < 1 only when the "
-                      "source shares receiver[0]")
-
-
-@config_dataclass
-class LayoutConfig(_Config):
-    """GPU layouts (never hashed). A pair that omits ``[layout]`` runs everything on one GPU (:meth:`one_gpu`)."""
-
-    fit: PhaseLayout     # stats, fit (stage 1 + 2), controls
-    eval: PhaseLayout    # mapped evals (natives use ModelSpec.gpus)
-
-    @classmethod
-    def one_gpu(cls) -> LayoutConfig:
-        one = PhaseLayout(gpus=1, source=(0,), receiver=(0,), first_share=1.0)
-        return cls(fit=one, eval=one)
-
-
-@config_dataclass
 class BackendsConfig(_Config):
     """``answers`` = backend of the receiver's answer sets; ``natives`` = backend per model name for native / qonly
     arms (``"hf"`` | ``"openrouter:<endpoint>"``, never a legacy endpoint); ``parity_n`` = rows of the optional,
@@ -1422,8 +1389,7 @@ class ControlEntry(_Config):
 @config_dataclass
 class PairConfig(_Config):
     """``configs/pairs/<source>__<receiver>.toml`` (``name`` = the file stem = the durable ``<pair>`` dir): ONLY what
-    depends on the two models (SPEC section 2): ``source`` / ``receiver``, ``layout`` (GPU placement; optional: one
-    GPU), ``backends`` (where each model generates), ``map_override`` (model-specific method rules, applied to every
+    depends on the two models (SPEC section 2): ``source`` / ``receiver``, ``backends`` (where each model generates), ``map_override`` (model-specific method rules, applied to every
     map: e.g. GLM's index-slot intercept, the pool cut with the pair's tokenizer) and ``speed`` (auto). Which evals,
     maps, controls and arms run is the pipeline job's (:class:`JobConfig`).
 
@@ -1436,7 +1402,6 @@ class PairConfig(_Config):
     source: str
     receiver: str
     backends: BackendsConfig
-    layout: LayoutConfig = field(default_factory=LayoutConfig.one_gpu)
     map_override: Mapping[str, object] = field(default_factory=FrozenMap)
     maps: Mapping[str, MapEntry] = field(default_factory=FrozenMap)
     controls: Mapping[str, ControlEntry] = field(default_factory=FrozenMap)
@@ -1519,7 +1484,9 @@ class PipelineConfig(_Config):
     ``allow_paid`` (DECISIONS #4): paid OpenRouter calls need it set. Without it ``kvt run --plan`` refuses every step
     that would call OpenRouter: answer sets and native / qonly arms on an ``openrouter:`` backend, and
     the QMSum judge (``kvt.scoring.base.SCORERS[...].endpoint``). ``screen_n`` replaces ``GlobalsConfig.runner.screen_n``
-    in this pipeline's screens (clipped to each eval's n; never hashed).
+    in this pipeline's screens (clipped to each eval's n; never hashed). ``gpus`` = the GPUs the pod has (``"auto"``:
+    every visible CUDA device); each step's GPU count and placement derive from their memory
+    (``kvt.models.placement.pair_layout``, printed by ``--plan``).
 
     **Which evals, which pass** (the way to iterate, docs/RUN.md): ``evals`` (datasets, pinned evals, suites) and
     ``think`` (thinking modes) that every job runs unless it sets its own (:class:`JobConfig`); ``pass_`` (TOML ``pass``; None = ``GlobalsConfig.runner.pass_``) =
@@ -1529,7 +1496,7 @@ class PipelineConfig(_Config):
     adding evals adds only their nodes."""
 
     name: str
-    gpus: int
+    gpus: int | Auto
     retries: int
     retry_backoff_s: tuple[int, ...]
     allow_paid: bool
@@ -1544,7 +1511,7 @@ class PipelineConfig(_Config):
     def _check(self) -> None:
         for what, v in (("evals", self.evals), ("think", self.think)):
             self._require(len(set(v)) == len(v), f"{what}: no duplicates")
-        self._require(self.gpus >= 0 and self.retries >= 0, "gpus, retries >= 0")
+        self._require((self.gpus == "auto" or self.gpus >= 0) and self.retries >= 0, "gpus, retries >= 0")
         self._require(len(self.retry_backoff_s) >= self.retries, "one backoff per retry")
         self._require(self.screen_n is None or self.screen_n >= 1, "screen_n >= 1")
 

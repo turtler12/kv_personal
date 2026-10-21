@@ -31,7 +31,7 @@ from kvt.methods import nrmse
 from kvt.methods.ridge import build_map, fit_layers, relative_depth_band, ridge_from_moments
 from kvt.models import registry
 from kvt.models.base import feature_groups, routing
-from kvt.models.placement import placement_for
+from kvt.models.placement import step_layout
 from kvt.stats.capture import doc_slots
 from kvt.stats.moments import MomentAccumulator
 
@@ -135,7 +135,8 @@ def model_check(pair) -> dict:  # noqa: ANN001
     speed = SpeedConfig().over(pair.speed)
     loaded = {}
     for role, name in (("source", pair.source), ("receiver", pair.receiver)):
-        a = registry.load(models[name], placement_for(pair.layout.fit, role), speed=speed)
+        lay = step_layout(models[pair.source], models[pair.receiver], 32768, train=True)
+        a = registry.load(models[name], lay.placement(role), speed=speed)
         ids32 = text_ids(a.tok, 32768)
         cases = [(300, 1), (9216, 1), (32768, 16)]
         runs = {}
@@ -197,8 +198,9 @@ def old_accumulate(m: SlotMap, src: dict, tgt: dict, sums: dict) -> None:
 def moments_nrmse_check(pair) -> None:  # noqa: ANN001
     models = load_models()
     speed = SpeedConfig().over(pair.speed)
-    src = registry.load(models[pair.source], placement_for(pair.layout.fit, "source"), speed=speed)
-    tgt = registry.load(models[pair.receiver], placement_for(pair.layout.fit, "receiver"), speed=speed)
+    lay = step_layout(models[pair.source], models[pair.receiver], 32768, train=True)
+    src = registry.load(models[pair.source], lay.placement("source"), speed=speed)
+    tgt = registry.load(models[pair.receiver], lay.placement("receiver"), speed=speed)
     route = routing(type(src), type(tgt), src.cache, tgt.cache)
     groups = feature_groups(route, src.cache)
     dev = tgt.input_device

@@ -7,11 +7,8 @@
 source = "ministral-3b"
 receiver = "mistral-128b"
 map_override = { "stage1.docs.name" = "generic-mix-v1-mistral-128b" }
-[layout]
-# 3 x H200: receiver on 0-2, the source + map on GPU 0 with a 0.6 share of the 128B's layers (old
-# KVT_RECEIVER_GPU0_SHARE); evals at equal shares.
-fit = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 0.6 }
-eval = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 1.0 }
+# GPU layout: derived from the pod's GPU memory at plan time (kvt.models.placement.pair_layout; --plan prints it):
+# 3 x H200 or 2 x B300, the source + map on the 128B's first GPU.
 
 [backends]
 answers = "hf"

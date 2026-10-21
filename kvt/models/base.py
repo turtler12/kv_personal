@@ -26,7 +26,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, Literal, Protocol, TypeAlias
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, Protocol, TypeAlias
 
 import torch
 from torch import Tensor, nn
@@ -608,13 +608,78 @@ def shifted_feed(past: int, position_ids: Tensor, attention_mask: Tensor | None)
 
 def sdpa_first() -> AbstractContextManager[None]:
     """The SDPA backend priority of every adapter forward: cuDNN's fused attention first (about 1.9x flash at 32k
-    causal GQA on Hopper, forward and backward), then flash, mem-efficient, math. A GPU, shape or mask cuDNN refuses
-    falls through to the next (CPU: math), so it is portable. The same causal softmax with another tiling: outputs
-    agree to bf16 rounding (tests/perf_eq/stage1_r2_gpu_check.py)."""
-    from torch.nn.attention import SDPBackend, sdpa_kernel
+    causal GQA on Hopper, forward and backward), then flash, mem-efficient, math, keeping only the backends that work
+    on the current CUDA device (:func:`sdpa_backends`). A shape or mask a kept backend refuses falls through to the
+    next (CPU: math). The same causal softmax with another tiling: outputs agree to bf16 rounding
+    (tests/perf_eq/stage1_r2_gpu_check.py)."""
+    from torch.nn.attention import sdpa_kernel
 
-    return sdpa_kernel([SDPBackend.CUDNN_ATTENTION, SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION,
-                        SDPBackend.MATH], set_priority=True)
+    return sdpa_kernel(list(sdpa_backends(torch.cuda.current_device() if torch.cuda.is_available() else None)),
+                       set_priority=True)
+
+
+SDPA_TOL = 2e-2
+"""A fused backend's bf16 output vs math in fp32: within this share of the output scale (bf16 rounding)."""
+
+
+def sdpa_backends(index: int | None) -> tuple[Any, ...]:
+    """The SDPA priority list for CUDA device ``index`` (None: CPU, every backend; math is used there): cuDNN,
+    flash, mem-efficient, each kept when it passes its once-per-process check (``kvt.models.kernels``), then math."""
+    from torch.nn.attention import SDPBackend
+
+    from kvt.models import kernels
+
+    fused = (SDPBackend.CUDNN_ATTENTION, SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION)
+    if index is not None:
+        dev = torch.device("cuda", index)
+        fused = tuple(b for b in fused
+                      if kernels.decide(f"sdpa {b.name.lower()}", dev, lambda d, b=b: _check_sdpa(b, d)))
+    return (*fused, SDPBackend.MATH)
+
+
+def _check_sdpa(backend: Any, dev: torch.device) -> str | None:
+    """None when ``backend`` runs every attention shape the adapters use (causal; lower-right GQA on a longer cache,
+    as ``kvt.models.gqa``; a boolean mask; q/k head dim != v head dim, as MLA) forward and backward on ``dev`` and
+    matches math in fp32; a shape it refuses ("No available kernel") is fine, SDPA then falls through."""
+    import warnings
+
+    import torch.nn.functional as F
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+    from torch.nn.attention.bias import causal_lower_right
+
+    from kvt.models.kernels import close
+
+    gen = torch.Generator().manual_seed(0)
+
+    def r(*shape: int) -> Tensor:
+        return torch.randn(*shape, generator=gen).to(dev, torch.bfloat16).requires_grad_()
+
+    mask = torch.ones(64, 64, dtype=torch.bool, device=dev).tril().expand(2, 1, 64, 64)
+    cases = (("causal", (r(1, 8, 256, 128), r(1, 8, 256, 128), r(1, 8, 256, 128)), {"is_causal": True}),
+             ("gqa lower-right", (r(1, 32, 64, 128), r(1, 8, 256, 128), r(1, 8, 256, 128)),
+              {"attn_mask": causal_lower_right(64, 256), "enable_gqa": True}),
+             ("masked", (r(2, 8, 64, 128), r(2, 8, 64, 128), r(2, 8, 64, 128)), {"attn_mask": mask}),
+             ("qk 192 / v 128", (r(1, 8, 128, 192), r(1, 8, 128, 192), r(1, 8, 128, 128)), {"is_causal": True}))
+    with torch.inference_mode(False), torch.enable_grad(), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for name, (q, k, v), kw in cases:
+            try:
+                with sdpa_kernel([backend]):
+                    out = F.scaled_dot_product_attention(q, k, v, **kw)
+                    out.float().square().sum().backward()
+                torch.cuda.synchronize(dev)
+            except RuntimeError as e:
+                if "No available kernel" in str(e):
+                    continue
+                raise
+            with sdpa_kernel([SDPBackend.MATH]):
+                ref = F.scaled_dot_product_attention(q.detach().float(), k.detach().float(), v.detach().float(), **kw)
+            bad = close(out.detach(), ref, SDPA_TOL)
+            if bad is None and not all(bool(torch.isfinite(x.grad).all()) for x in (q, k, v)):
+                bad = "non-finite gradient"
+            if bad is not None:
+                return f"{name}: {bad}"
+    return None
 
 
 def exactly_one_start(ids: Sequence[int], start: Sequence[int]) -> None:
