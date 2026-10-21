@@ -15,7 +15,7 @@ tests; tell the user in the morning if a bigger pod is needed for big-model test
 Night schedule (UTC): 06:50 round 2 (run wf_84a8fb7b-d04) || READY agent (pipelines ladder-qwen1.7b / mistral / glm /
 qwen8b-task + docs/RUN.md + tests/pipelines_ready; blockers -> ifc_READY.md); then round 3+ with the ADVERSARIAL script
 scratchpads/cleanup/speedup_round_adv.js (scouts + red-team auditor + correctness breaker + perf skeptic; user 07:10: 'send
-adversarial agents', speedups until LITERALLY nothing else can be found), round 3 args.pre = contents of scratchpads/cleanup/round3_pre.txt (READY done 07:35: 4 pipelines plan clean, suite 1202 passed; blockers GLM parity, fresh-pod restore, concurrent pipelines, plan cost summary, LEGACY labels);
+adversarial agents', speedups until LITERALLY nothing else can be found), round 3 args.must = {iteration: contents of scratchpads/cleanup/round3_must_iteration.txt} (user 07:25: stage-1-only nu sweep + held-out knee, any config), args.pre = contents of scratchpads/cleanup/round3_pre.txt (READY done 07:35: 4 pipelines plan clean, suite 1202 passed; blockers GLM parity, fresh-pod restore, concurrent pipelines, plan cost summary, LEGACY labels);
 keep launching rounds while the auditor says REMAINING_WINS: yes; more rounds while time remains and scouts find >=1.3x; by ~13:00 the final
 clean/unify round, docs, suite green, push lily (ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git, works from this VM),
 then the morning report (per-round BEFORE/AFTER/SPEEDUP + RUN.md summary + pod needs).
@@ -29,7 +29,7 @@ User (07:20 UTC), for the MORNING REPORT (after the speedups): (a) the user thou
 (READY made Mistral train only sup1k_nu16 and GLM only sup1k): propose ONE SIMPLE CANONICAL recipe for the three runs
 (qwen ladder, mistral, glm), as parallel as possible, every field explicit (no hidden defaults); per pair only the layer
 count (user picks it from the stage-1 held-out loss knee; another session studied that), context length and data differ;
-show it as one table of every field per pair. (b) Long context > 32k (full context) must be FAST: directive 6 in
+show it as one table of every field per pair; DISCUSS it with the user (do not impose it); the CODE stays modular and works with any config. (b) Long context > 32k (full context) must be FAST: directive 6 in
 docs/SPEEDUPS.md, in the adversarial rounds' RECIPE.
 
 Rsync: ALL four ref dirs complete on this VM (verified 0 diffs 07:08); kvt_ref on the pod, kvt_data_ref being copied to the pod. Old note: the user rsync of kvt_data_ref / kvt_untracked_20261019 may still be
