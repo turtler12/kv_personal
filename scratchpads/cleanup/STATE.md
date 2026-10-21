@@ -65,6 +65,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 17:10 UTC user: Qwen nu = 8 (knee already checked by the user; keep sup1k nu 8). Next real run = the Qwen LADDER the canonical
+  way (1.7B -> 4B/8B/14B/32B, fresh with the new code). LADDER-READY agent: makes /workspace/kvt complete for a fresh pod (data
+  pins), dry-starts the ladder on the dev pod, fixes RUN.md. Open user decisions: natives fresh vs migrated, 8B answers cap,
+  code version to launch, keys (OpenRouter, HF), pod (8x H200 / 8x B200).
 - 16:55 UTC user rule: stage-1 docs = 32768 tokens in the PAIR'S OWN tokenizer (each tokenizer its own set; no 31500/31488).
   POOL agent running: ports the old generic_data builder into kvt/data, rebuilds generic-mix per tokenizer (Qwen rebuild
   must equal v1), pins the pools, removes stage1_context_len overrides. User flow: stage-1-only nu sweep per pair ->
