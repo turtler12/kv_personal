@@ -50,7 +50,12 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
 * USER RULE (23:40 UTC): generation always uses each model's RECOMMENDED sampling. kvt global [sampling] = Qwen3 card values
   (ladder fine); Qwen3.5 card differs (thinking T1.0/p.95/k20/presence 1.5). Q35-SAMPLING agent: per-model sampling on
   ModelSpec + presence_penalty in the sampler (existing keys unchanged). THEN: regenerate the 4B answer set, retrain stage 2,
-  re-run screen6 (choice evals unaffected). Rank-64 variant (old answers) running on GPU 1 as a one-knob comparison only.
+  re-run screen6 (choice evals unaffected).
+* 23:50 UTC user: old-sampling artifacts STOPPED + DELETED on the pod: answers c8bdbd7f3bdf070b, stage-2 map 90de29a523535326
+  (both copies), stage-2 resume units (nu2 / nu6 / r64) + nu6 stage-1 unit, teacher memo, DECODE results deveval / math500 /
+  zebralogic (all arms). Kept: stage-1 maps 39aa08c0bb4c5ba7, stage-1 resume 39b4866232944835, moments, choice results
+  (arc / quality_off / longbench2_off). Pair config: sup1k_s2_nu6 / sup1k_s2_r64 entries removed. Old numbers stay in git
+  history (commit messages + this file) for reference only.
 
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
