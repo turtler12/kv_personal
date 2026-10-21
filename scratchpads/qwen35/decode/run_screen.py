@@ -3,6 +3,7 @@ through the same code the pipeline's eval / score steps run (``kvt.evals.run.run
 
     python scratchpads/qwen35/decode/run_screen.py --evals quality_off,deveval --arms native:source,native:receiver
     python scratchpads/qwen35/decode/run_screen.py --evals quality_off --arms map:sup1k --map-key <run_key>
+    python scratchpads/qwen35/decode/run_screen.py --report --arms native:source,map:s1@<key1>,map:s2@<key2>,native:receiver
     python scratchpads/qwen35/decode/run_screen.py --restore     # copy the eval data pins from durable once
 
 Mapped arms read the map at ``maps/<pair>/<run_key>/`` on hot (its digest from the SlotMap file). Prints one
@@ -57,13 +58,16 @@ def main() -> None:
         arms = {}
         for label in a.arms.split(","):
             kind, name = label.split(":", 1)
-            if kind == "map":
-                if not a.map_key:
-                    raise SystemExit("map arms need --map-key")
-                sm = SlotMap.load(paths.hot(paths.map_file_rel(pair.name, a.map_key)))
+            if kind == "map":   # map:<name> (the --map-key map), map:<name>@<run_key>[=<digest> (map file gone)]
+                key = name.split("@", 1)[1] if "@" in name else a.map_key
+                if not key:
+                    raise SystemExit("map arms need --map-key or map:<name>@<run_key>")
+                key, _, digest = key.partition("=")
+                if not digest:
+                    digest = SlotMap.load(paths.hot(paths.map_file_rel(pair.name, key))).digest()
                 arm = ArmId(kind="mapped", label=label, model=pair.receiver, backend=BackendId(kind="hf"),
-                            source=pair.source, pair=pair.name, map_digest=sm.digest(), map_dtype=spec.map_dtype,
-                            map_run_key=a.map_key)
+                            source=pair.source, pair=pair.name, map_digest=digest, map_dtype=spec.map_dtype,
+                            map_run_key=key)
             else:
                 model = {"source": pair.source, "receiver": pair.receiver}[name]
                 arm = ArmId(kind=kind, label=label, model=model, backend=BackendId(kind="hf"))   # type: ignore[arg-type]
@@ -104,10 +108,10 @@ def report(spec, items, arms, *, models, rules) -> None:  # noqa: ANN001
     ids, clusters = pairing(spec, item_list_of(items), common)
     boot = ClusterBoot(ids, clusters, n_boot=rules.plot.n_boot, seed=rules.plot.boot_seed)
     out: dict[str, object] = {"eval": spec.id, "n": len(ids), "clusters": boot.G,
-                              "arms": {lab: boot.mean_ci(v).to_json() for lab, v in vals.items()}}
-    for ref in ("native:receiver", "native:source"):
-        if ref in vals:
-            out[f"minus_{ref}"] = {lab: boot.diff_ci(v, vals[ref]).to_json() for lab, v in vals.items() if lab != ref}
+                              "arms": {lab: boot.mean_ci(v).to_json() for lab, v in vals.items()},
+                              "map_digests": {lab: arm.map_digest for lab, arm in arms.items() if arm.map_digest}}
+    for ref in vals:   # every paired difference, same resamples
+        out[f"minus_{ref}"] = {lab: boot.diff_ci(v, vals[ref]).to_json() for lab, v in vals.items() if lab != ref}
     if {"native:source", "native:receiver"} <= vals.keys():
         out["gap_recovered"] = {lab: (g.to_json() if (g := boot.gap_recovered(
             v, vals["native:source"], vals["native:receiver"], require_sig=False, require_positive=False)) else None)
