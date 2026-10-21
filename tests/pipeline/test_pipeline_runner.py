@@ -337,17 +337,18 @@ def test_stop_finalize_only_for_training_steps(env: Path) -> None:
     assert runner_mod.stop("nothing-*", mode="pause") == 1
 
 
-def test_planned_node_frozen_plan_and_step_context(env: Path) -> None:
+def test_planned_frozen_plan_and_step_context(env: Path) -> None:
     from kvt.pipeline.dag import load_context, plan
     from kvt.store import atomic
 
     smoke = REPO / "configs" / "pipelines" / "smoke.toml"
     led = Ledger(paths.ledger_path())
     with pytest.raises(LookupError, match="not a step"):
-        runner_mod.planned_node(smoke, "fit-nope/nope")
+        runner_mod.planned(smoke).node("fit-nope/nope")
     dag = plan(load_context(smoke))
     key = next(k for k in dag.steps if k.kind == "fit")
-    node, ctx = runner_mod.planned_node(smoke, str(key))
+    p = runner_mod.planned(smoke)
+    node, ctx = p.node(str(key)), p.ctx
     assert node.key == key and ctx.pipeline.name == "smoke"
     frozen = dag.to_json()
     for s in frozen["steps"]:
@@ -355,7 +356,7 @@ def test_planned_node_frozen_plan_and_step_context(env: Path) -> None:
             s["digest"] = "0" * 16
     atomic.write_json_atomic(paths.hot(paths.run_plan_rel("smoke")), frozen)
     with pytest.raises(LookupError, match="--replan"):
-        runner_mod.planned_node(smoke, str(key))
+        runner_mod.planned(smoke).node(str(key))
     assert runner_mod.run(smoke, plan_only=True, takeover=False) == EXIT_OK      # --plan prints the diff only
     led.mark(key, "running", attempt=2)
     led.record_knobs(key, {"train_batch": 2})

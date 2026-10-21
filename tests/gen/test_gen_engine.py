@@ -19,7 +19,7 @@ import torch
 from kvt.config.load import load_globals
 from kvt.config.schema import Sampling, SpeedConfig
 from kvt.engine.base import item_seed
-from kvt.engine.padded import PaddedEngine, _Row, is_looping, plan_buckets
+from kvt.engine.padded import LOOKAHEAD, PaddedEngine, _Row, is_looping, plan_buckets
 from kvt.gen.base import GenRequest, GenResult
 from kvt.gen.local import LocalGenerator
 from kvt.models import registry
@@ -119,18 +119,19 @@ def test_streams_independent_of_slots_and_order(cls: type[FakeAdapter]) -> None:
 
 
 def test_sampling_matches_manual_stream_loop() -> None:
-    """One row through the engine == a plain loop: full forward, pick with u(i) of the item stream."""
-    from kvt.engine.base import UniformStream, pick
+    """One row through the engine == a plain loop: full forward, ``sample`` with u[i] of the item stream."""
+    from kvt.engine.base import sample, uniforms
 
     a = FakeAdapter.build(FakeConfig(family="gqa", seed=9))
     prompt = _prompts(1, 3, (7,), a.cfg.vocab, 4)[0]
     seed = item_seed(0, "q7")
     got = _run(a, [_req("q", prompt, 10, sampling=THINK, seed=seed)], slots=1)["q"].ids
-    stream, seq, want = UniformStream(seed), list(prompt), []
+    stream, seq, want = uniforms(seed, 10), list(prompt), []
+    p = [torch.tensor([v]) for v in (THINK.temperature, THINK.top_p, THINK.top_k)]
     for i in range(10):
         with torch.no_grad():
             out = a.forward(torch.tensor([seq]), a.new_cache(), position_ids=torch.arange(len(seq))[None])
-        t = int(pick(out.logits[:, -1].float(), torch.tensor([stream.u(i)], dtype=torch.float64), THINK)[0, 0])
+        t = int(sample(out.logits[:, -1].float(), stream[i:i + 1], *p, THINK.top_k)[0])
         want.append(t)
         seq.append(t)
     assert list(got) == want
@@ -160,9 +161,9 @@ def test_loop_rule() -> None:
     assert not is_looping(list(range(40)), LOOP)
     assert not is_looping([1, 2, 3] * 5, LOOP) and is_looping([1, 2, 3] * 5, replace(LOOP, min_period=3))
     toks = [5, 6, 7, 8] * (LOOP.check_every // 4)
-    row = _Row(_req("x", [1, 2], 10 * LOOP.check_every), None, None)
+    row = _Row(_req("x", [1, 2], 10 * LOOP.check_every), None)
     assert not any(row.push(t) for t in toks)       # answer sets / rollouts keep loops
-    row = _Row(_req("x", [1, 2], 10 * LOOP.check_every), None, LOOP)
+    row = _Row(_req("x", [1, 2], 10 * LOOP.check_every), LOOP)
     ends = [row.push(t) for t in toks]              # eval rows stop at a loop
     assert ends[-1] and not any(ends[:-1]) and row.finish == "length"
     a = FakeAdapter.build(FakeConfig(family="gqa", seed=2))
@@ -250,7 +251,7 @@ def test_decode_states_sized_from_this_pass() -> None:
     short = [_req(f"s{i}", [5 + i] * (4 + i), 6) for i in range(3)]
     eng = PaddedEngine(a, loop=LOOP, slots=4)
     eng.generate([long_done, *short], lambda r: None, done=frozenset({"long"}))
-    assert made == [(4, 1024)]                  # capacity from the 3 pending requests (not 2030), 3 -> 4 slots
+    assert made == [(4, 1024 + LOOKAHEAD)]      # capacity from the 3 pending requests (not 2030), 3 -> 4 slots
 
 
 # ------------------------------------------------------------------------------------------------- old engine golden

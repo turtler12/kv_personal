@@ -1,4 +1,4 @@
-"""Stage-2 training types: padded batches, student / teacher outputs, the teacher-logit memo, stage-2 data and the
+"""Stage-2 training types: student / teacher outputs, the teacher-logit memo, stage-2 data and the
 stop signal. Owner: phase 1 (types); ``kvt/train/*`` (agent D) implements the loop, batching, memo and losses;
 ``kvt/methods/attn_calib.py`` (agent E) shares PatienceTracker, the held-out KL evaluator and Checkpoint only.
 """
@@ -17,34 +17,11 @@ if TYPE_CHECKING:
 
 
 @dataclass
-class Batch:
-    """The STUDENT layout of B examples (``kvt.train.batching.make_batch``): ``ids`` [B, P + C] = each mapped prefix
-    LEFT-padded to ``P = max p_i``, then each continuation RIGHT-padded to ``C = max c_i``.
-
-    ``attention_mask`` [B, P + C] bool (True = real token); ``position_ids`` [B, P + C] int64 (prefix 0..p_i-1 on its
-    real columns, continuation p_i + j; pads 0 / continuing); ``mapped_len`` [B] = p_i (the prefix columns come from
-    the map: a frozen receiver cache at those positions); ``loss_mask`` [B, P + C] bool = column ``P + j`` for every
-    supervised continuation row j, COPIED from ``Example.mask`` (batching never derives a mask). Row j's logits are
-    the next-token distribution after ``cont[j]``. Per example the KL is the mean over its supervised rows and the
-    batch loss the mean over examples (old recipe: a short turn weighs as much as a capped one).
-
-    The other two forwards of a batch are not in this layout: the SOURCE prefill runs the source prefixes
-    RIGHT-padded (``to_slots`` with column t = position t), then re-aligns them; the TEACHER runs each whole example
-    LEFT-padded with a 2-D mask."""
-
-    examples: tuple[Example, ...]
-    ids: Tensor
-    attention_mask: Tensor
-    position_ids: Tensor
-    mapped_len: Tensor
-    loss_mask: Tensor
-
-
-@dataclass
 class StudentOut:
-    """The student pass (receiver over the mapped prefix + native cont): ``logits`` [N, V] fp32 at the supervised
-    rows (``loss_mask`` order, row-major; row j = the distribution after ``cont[j]``), ``example`` [N] int64 = batch
-    row of each position, ``trace`` = per-layer tensors when a per-layer loss term is on (ATTENTION_PROBS)."""
+    """The student pass (receiver over the mapped prefix + native cont): ``logits`` [N, V] at the supervised rows
+    (``Example.mask`` order, example by example; row j = the distribution after ``cont[j]``), ``example`` [N] int64 on
+    the host = the example of each row, ``trace`` = per-layer tensors when a per-layer loss term is on
+    (ATTENTION_PROBS)."""
 
     logits: Tensor
     example: Tensor
@@ -76,6 +53,9 @@ class TeacherMemo(Protocol):
     def put(self, key: str, out: TeacherOut, *, heldout: bool) -> None: ...
 
     def nbytes(self) -> int: ...
+
+    def flush(self) -> None:
+        """Wait for writes still in flight (raising a failed one's error)."""
 
 
 @dataclass(frozen=True)

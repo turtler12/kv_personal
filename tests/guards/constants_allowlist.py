@@ -38,13 +38,15 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/controls/finetune.py::ACT_SHARE": ("numerics", "recompute 'auto' threshold (memory only)"),
     "kvt/controls/finetune.py::_NO_SPEED": ("numerics", "controls' batching (batch 1, no token cap): speed only"),
     # ---- engine
-    "kvt/engine/base.py::UniformStream._MIN": (
-        "numerics", "initial length of the prefix-stable uniform stream (regrown on demand; draws never change)"),
     "kvt/engine/padded.py::AUTO_MAX_SLOTS": ("numerics", "'auto' decode slots per bucket (hidden_constants R7)"),
     "kvt/engine/padded.py::BUCKET_MIN": ("numerics", "smallest decode bucket (hidden_constants R8)"),
     "kvt/engine/padded.py::FREE_FRACTION": ("numerics", "share of free device memory for decode-state KV"),
     "kvt/engine/padded.py::DEVICE_RESERVE": ("numerics", "bytes kept free per device"),
     "kvt/engine/padded.py::PREFILL_COPIES": ("numerics", "transient prefix caches reserved per prefill"),
+    "kvt/engine/padded.py::LOOKAHEAD": ("numerics", "decode-state columns past capacity for the host's one-step lag"),
+    "kvt/engine/padded.py::FILL_TOKENS": ("numerics", "padded new tokens per batched refill forward (speed only)"),
+    "kvt/engine/padded.py::FILL_KEYS": ("numerics", "rows x keys of a batched refill (transient memory only)"),
+    "kvt/engine/padded.py::REFILL_SHARE": ("numerics", "free-slot share that triggers a batched refill (speed only)"),
     "kvt/engine/ring.py::RECOMPILE_LIMIT": ("numerics", "torch.compile recompile limit"),
     # ---- evals
     "kvt/evals/benches/generation.py::joiner '\\n\\n'": (
@@ -83,6 +85,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/pipeline/dag.py::COST": ("ops", "relative step cost, critical-path ordering only"),
     "kvt/pipeline/dag.py::TIER": ("ops", "step priority tiers, ordering only"),
     "kvt/pipeline/runner.py::TICK_S": ("ops", "runner poll period"),
+    "kvt/pipeline/runner.py::EXIT_POLL_S": ("ops", "child-exit check period between runner ticks"),
     "kvt/pipeline/runner.py::OOM_EXIT": ("ops", "exit code of an out-of-memory step"),
     "kvt/pipeline/runner.py::LOG_TAIL_BYTES": ("ops", "log tail scanned for OOM patterns"),
     "kvt/pipeline/runner.py::STATUS_EVERY_S": ("ops", "status print period"),
@@ -117,11 +120,10 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/store/atomic.py::CHUNK": ("ops", "bytes per read() of the robust reader"),
     "kvt/store/sync.py::PROBE_TIMEOUT_S": ("ops", "durable-volume probe timeout"),
     # ---- train
-    "kvt/train/batching.py::GPU_SHARE": ("numerics", "'auto' train batch: device share (hidden_constants R4)"),
-    "kvt/train/batching.py::HOST_SHARE": ("numerics", "'auto' train batch: host share (R4)"),
+    "kvt/train/batching.py::GPU_SHARE": ("numerics", "'auto' recompute: device share (hidden_constants R4)"),
+    "kvt/train/batching.py::HOST_SHARE": ("numerics", "'auto' recompute: host share (R4)"),
     "kvt/train/batching.py::SRC_CACHE_SHARE": ("numerics", "'auto' held-out source cache share (R4)"),
-    "kvt/train/batching.py::MAX_HELDOUT_BATCH": ("numerics", "'auto' held-out batch cap (R4)"),
-    "kvt/train/batching.py::ACT_SLOTS": ("numerics", "'auto' recompute / train-batch activation estimate (speed only)"),
+    "kvt/train/batching.py::ACT_SLOTS": ("numerics", "'auto' recompute activation estimate (speed only)"),
     "kvt/train/batching.py::RECOMPUTE_MARGIN": ("numerics", "'auto' recompute safety margin (speed only)"),
     "kvt/train/loss_terms.py::TOPK_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
     "kvt/train/loss_terms.py::REL_MSE_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
@@ -129,4 +131,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/train/teacher.py::GiB": ("definition", "unit"),
     "kvt/train/teacher.py::AUTO_GPU_SHARE": ("numerics", "'auto' teacher memo device tier (memory only)"),
     "kvt/train/teacher.py::AUTO_HOST_SHARE": ("numerics", "'auto' teacher memo host tier (memory only)"),
+    "kvt/train/teacher.py::SLAB_BYTES": ("numerics", "pinned host-tier slab size (memory / registration only)"),
+    "kvt/train/teacher.py::ALIGN": ("numerics", "byte alignment of a host-tier entry in its slab"),
+    "kvt/train/teacher.py::HOST_REGISTER_PORTABLE": ("definition", "the cudaHostRegisterPortable flag value"),
+    "kvt/train/teacher.py::MAX_WRITES": ("ops", "held-out memo disk writes in flight (memory bound only)"),
 }

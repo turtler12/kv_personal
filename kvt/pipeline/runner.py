@@ -3,7 +3,8 @@
 ``kvt run P``: build and check the DAG (``kvt.pipeline.dag.plan``; ``--plan`` stops here and prints the diff against
 the frozen plan), claim ``<durable>/WRITER`` (``--takeover`` for another pod's claim), take the pod's ledger, restore
 what the DAG needs (:func:`restore_pipeline`), check the plan against the frozen ``runs/<p>/plan.json`` (a changed plan
-is refused unless ``--replan``, which accepts and rewrites it), then tick every :data:`TICK_S` (5 s) in ONE process.
+is refused unless ``--replan``, which accepts and rewrites it), then tick every :data:`TICK_S` (5 s), or as soon as a
+child exits, in ONE process.
 Cadences, heartbeat and staleness come from ``globals [runner]``.
 
 * **Reconcile on start.** Every node's ``done()`` (a pure predicate on durable outputs) is authoritative: done nodes
@@ -14,9 +15,14 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
   :class:`~kvt.pipeline.scheduler.Scheduler`; each runs as its own session (``python -m kvt step <key> --pipeline P``)
   with ``CUDA_VISIBLE_DEVICES`` = its GPUs and ``OMP_NUM_THREADS`` / ``MKL_NUM_THREADS`` = its CPU threads, output to
   ``runs/<p>/logs/<step_id>/<pod>-<attempt>.log``. A CUDA crash kills only the child.
+* **Batches.** A ready local eval / native / traces node that no free GPU can take now joins a launched process of
+  the same arm (:func:`arm_signature`: same kind, arm and resources; shared evenly among this tick's processes of that
+  arm): its ledger row is ``running`` with that pid, and the process runs it after its own node on the models it
+  already loaded (``kvt.pipeline.steps.run_step``), marking each node done as it finishes, so its score starts at
+  once. When the process exits, every node of it that is not done is a failure of that node (retried alone).
 * **Exit handling.** rc 0 and ``done()`` -> done (and a push). Anything else is a failure: up to
   ``PipelineConfig.retries`` retries after ``retry_backoff_s[attempt - 1]``; an OOM (rc :data:`OOM_EXIT` or an OOM
-  line in the log tail) first halves the step's ``"auto"`` speed knobs (``kvt.pipeline.ledger.halve_auto``; recipe
+  line in the log tail; for a node of a batch process, its own ledger error :data:`OOM_ERROR`) first halves the step's ``"auto"`` speed knobs (``kvt.pipeline.ledger.halve_auto``; recipe
   fields never change). A final failure marks every descendant ``blocked`` and stays visible; scores therefore only
   ever run after their eval succeeded.
 * **I/O.** One thread does all durable I/O, serially: the WRITER heartbeat every ``heartbeat_s`` and before each push
@@ -44,25 +50,30 @@ import subprocess
 import sys
 import threading
 import time
+from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Literal
 
 from kvt import paths
 from kvt.config.schema import PipelineConfig, RunnerRules, SpeedConfig
 from kvt.pipeline.base import StepContext, StepKey
-from kvt.pipeline.dag import Dag, Node, PlanContext, load_context, plan, plan_diff, plan_lines
+from kvt.pipeline.dag import Dag, Node, PlanContext, load_context, nodes, plan, plan_diff, plan_lines
 from kvt.pipeline.ledger import Ledger, effective_speed, halve_auto
-from kvt.pipeline.scheduler import Scheduler
+from kvt.pipeline.scheduler import Assignment, Scheduler
 from kvt.pipeline.steps import missing_bodies
 from kvt.store import sync
 
 log = logging.getLogger(__name__)
 
 TICK_S = 5.0
+EXIT_POLL_S = 0.1
+"""How often the runner checks its children for an exit between ticks."""
 OOM_EXIT = 75
 """Exit code ``kvt step`` returns on a CUDA out-of-memory error (the runner also scans the log tail)."""
+OOM_ERROR = "out of memory"
+"""Ledger error a batch process writes on the one node that ran out of memory (only that node's knobs are halved)."""
 OOM_PATTERNS = ("CUDA out of memory", "OutOfMemoryError", "CUBLAS_STATUS_ALLOC_FAILED", "cudaErrorMemoryAllocation")
 LOG_TAIL_BYTES = 16384
 POLLING_KINDS = frozenset({"fit", "control"})
@@ -209,6 +220,18 @@ class IoWorker:
 
 
 # ------------------------------------------------------------------------------------------------- runner
+BATCH_KINDS = frozenset({"eval", "native", "traces"})
+
+
+def arm_signature(node: Node) -> tuple[object, ...] | None:
+    """What a node's process loads (kind, pair, arm, model, backend, GPUs), for a local GPU eval / native / traces
+    node; None for every other node (it never shares a process)."""
+    if node.key.kind not in BATCH_KINDS or node.res.gpus == 0:
+        return None
+    a = node.spec.args
+    return (node.key.kind, a.get("pair"), a.get("arm"), a.get("model"), a.get("backend"), node.res.gpus)
+
+
 @dataclass
 class _Child:
     key: StepKey
@@ -217,6 +240,7 @@ class _Child:
     gpus: tuple[int, ...]
     log_path: Path | None
     beat: float
+    batch: list[StepKey] = field(default_factory=list)   # further nodes this process runs (module doc: Batches)
 
 
 class Runner:
@@ -292,10 +316,17 @@ class Runner:
         hb = row.get("heartbeat")
         if not isinstance(pid, int) or not pid_alive(pid):
             return False
-        if f"step {node.key}" not in cmdline_of(pid):
-            stale = not isinstance(hb, int | float) or self.clock() - hb > self.rules.stale_after_s
+        starts = [e for e in self.ledger.events(node.key) if e["event"] == "start"]
+        owner_key = (starts[-1]["detail"].get("with") if starts else None) or str(node.key)   # type: ignore[union-attr]
+        if f" step {owner_key} " not in cmdline_of(pid) + " ":   # not the process running this node (pid reused?):
+            stale = not isinstance(hb, int | float) or self.clock() - hb > self.rules.stale_after_s   # fresh hb keeps it
             if stale:
                 return False
+        owner = next((c for c in self.children.values() if c.pid == pid), None)
+        if owner is not None:                 # another node of an adopted process (module doc: Batches)
+            owner.batch.append(node.key)
+            self.event(node.key, "adopt", {"pid": pid, "with": str(owner.key)})
+            return True
         gpus = tuple(row.get("gpus") or ())  # type: ignore[arg-type]
         self.sched.adopt(node.key, gpus, node.res)
         self.children[node.key] = _Child(node.key, None, pid, gpus, None, self.clock())
@@ -321,8 +352,10 @@ class Runner:
                  if st[k] in ("pending", "ready") and k not in self.children and self.not_before.get(k, 0) <= now]
         if not self.stopping():
             ordered = self.dag.order(ready)
-            for a in self.sched.pick([(k, self.dag.steps[k].res) for k in ordered]):
-                self._launch(self.dag.steps[a.key], a.gpus)
+            placed = self.sched.pick([(k, self.dag.steps[k].res) for k in ordered])
+            batches = self._batches(placed, [k for k in ordered if k not in {a.key for a in placed}])
+            for a in placed:
+                self._launch(self.dag.steps[a.key], a.gpus, batches[a.key])
         self.write_status()
         if self.children:
             return True
@@ -331,7 +364,22 @@ class Runner:
         waiting = [k for k in self.dag.ready(done) if st[k] in ("pending", "ready") and k not in self.children]
         return bool(waiting)
 
-    def _launch(self, node: Node, gpus: tuple[int, ...]) -> None:
+    def _batches(self, placed: Sequence[Assignment], left: Sequence[StepKey]) -> dict[StepKey, list[StepKey]]:
+        """Ready nodes no GPU takes now (``left``, priority order), each given to the least loaded process launched
+        now on the same arm (module doc: Batches)."""
+        out: dict[StepKey, list[StepKey]] = {a.key: [] for a in placed}
+        owners: dict[object, list[StepKey]] = defaultdict(list)
+        for a in placed:
+            sig = arm_signature(self.dag.steps[a.key])
+            if sig is not None:
+                owners[sig].append(a.key)
+        for k in left:
+            same = owners.get(arm_signature(self.dag.steps[k]))
+            if same:
+                out[min(same, key=lambda o: len(out[o]))].append(k)
+        return out
+
+    def _launch(self, node: Node, gpus: tuple[int, ...], batch: Sequence[StepKey] = ()) -> None:
         k = node.key
         row = self.ledger.row(k) or {}
         attempt = int(row.get("attempt") or 0) + 1   # type: ignore[call-overload]
@@ -349,14 +397,17 @@ class Runner:
             logf.close()
             self.sched.release(k)
             self.ledger.mark(k, "pending", attempt=attempt, error=f"launch failed: {e!r}")
-            self._failure(node, attempt, None, f"launch failed: {e!r}", log_path)
+            self._failure(node, attempt, None, f"launch failed: {e!r}", oom=False)
             return
         logf.close()
         now = self.clock()
-        self.ledger.mark(k, "running", attempt=attempt, pid=proc.pid, pgid=proc.pid, gpus=list(gpus), started=now,
-                         heartbeat=now, finished=None, rc=None, error=None, log=rel)
-        self.children[k] = _Child(k, proc, proc.pid, gpus, log_path, now)
-        self.event(k, "start", {"attempt": attempt, "pid": proc.pid, "gpus": list(gpus), "log": rel})
+        for i, b in enumerate((k, *batch)):
+            n = attempt if i == 0 else int((self.ledger.row(b) or {}).get("attempt") or 0) + 1   # type: ignore[call-overload]
+            self.ledger.mark(b, "running", attempt=n, pid=proc.pid, pgid=proc.pid, gpus=list(gpus), started=now,
+                             heartbeat=now, finished=None, rc=None, error=None, log=rel)
+            self.event(b, "start", {"attempt": n, "pid": proc.pid, "gpus": list(gpus), "log": rel,
+                                    **({"with": str(k)} if i else {})})
+        self.children[k] = _Child(k, proc, proc.pid, gpus, log_path, now, list(batch))
 
     def _poll(self, child: _Child, now: float) -> None:
         if child.proc is not None:
@@ -366,12 +417,14 @@ class Runner:
             rc, alive = None, pid_alive(child.pid)
         if alive:
             if now - child.beat >= self.rules.heartbeat_s:
-                self.ledger.heartbeat(child.key, now)
+                for k in (child.key, *child.batch):
+                    self.ledger.heartbeat(k, now)
                 child.beat = now
             return
         del self.children[child.key]
         self.sched.release(child.key)
-        self._exited(self.dag.steps[child.key], rc, child)
+        for k in (child.key, *child.batch):
+            self._exited(self.dag.steps[k], rc, child)
 
     def _exited(self, node: Node, rc: int | None, child: _Child) -> None:
         k, led, now = node.key, self.ledger, self.clock()
@@ -383,7 +436,7 @@ class Runner:
             led.mark(k, "paused", finished=now, rc=rc, pid=None)
             self.event(k, "pause", {"attempt": attempt, "rc": rc})
             return
-        if rc in (0, None) and self._done(node):
+        if (rc in (0, None) or row.get("status") == "done") and self._done(node):   # done: the process marked it
             led.clear_stop(k)
             led.mark(k, "done", finished=now, rc=rc, error=None, pid=None)
             self.event(k, "done", {"attempt": attempt, "rc": rc})
@@ -392,11 +445,13 @@ class Runner:
             return
         why = "exited 0 but its outputs are incomplete (done() is false)" if rc == 0 else \
             "adopted process ended without finished outputs" if rc is None else f"exit code {rc}"
-        self._failure(node, attempt, rc, why, child.log_path)
+        oom = row.get("error") == OOM_ERROR if child.batch else \
+            rc == OOM_EXIT or (rc not in (0, None) and _log_has_oom(child.log_path))
+        self._failure(node, attempt, rc, why, oom=oom)
 
-    def _failure(self, node: Node, attempt: int, rc: int | None, why: str, log_path: Path | None) -> None:
+    def _failure(self, node: Node, attempt: int, rc: int | None, why: str, *, oom: bool) -> None:
         k, led, now = node.key, self.ledger, self.clock()
-        if rc == OOM_EXIT or (rc not in (0, None) and _log_has_oom(log_path)):
+        if oom:
             base = node_speed(self.ctx, node, self.pipeline)
             halved = halve_auto(base, led.knobs(k))
             if halved:
@@ -415,6 +470,14 @@ class Runner:
             led.mark(d, "blocked", error=f"blocked by failed {k}")
 
     # -- loop ---------------------------------------------------------------------------------------------------------
+    def _wait(self) -> None:
+        """Sleep until the next tick, or until one of our children exits (its dependents launch at once)."""
+        end = time.monotonic() + self.tick_s
+        while (left := end - time.monotonic()) > 0:
+            if any(c.proc is not None and c.proc.poll() is not None for c in self.children.values()):
+                return
+            time.sleep(min(EXIT_POLL_S, left))
+
     def exit_code(self) -> int:
         st = self.statuses()
         if self.io is not None and self.io.lost is not None:
@@ -428,7 +491,7 @@ class Runner:
     def loop(self, *, final_push: bool = True) -> int:
         try:
             while self.tick():
-                time.sleep(self.tick_s)
+                self._wait()
         finally:
             self.write_status(force=True)
             if self.io is not None:
@@ -474,7 +537,7 @@ def status_snapshot(dag: Dag, ledger: Ledger, pipeline: PipelineConfig, rules: R
     runner_pid = ledger.meta("runner_pid")
     return {"pipeline": pipeline.name, "time": now, "runner_pid": runner_pid,
             "runner_alive": pid_alive(int(runner_pid)) if runner_pid and runner_pid.isdigit() else False,
-            "pod": ledger.meta("pod"), "gpus": {"total": pipeline.gpus, "busy": sorted(busy)},
+            "pod": ledger.meta("pod"), "gpus": {"total": pipeline.gpus, "busy": sorted(set(busy))},
             "counts": counts, "stale_after_s": rules.stale_after_s, "steps": steps}
 
 
@@ -538,19 +601,31 @@ def frozen_plan(pipeline: str) -> dict[str, object] | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
-def planned_node(pipeline: Path, key: str) -> tuple[Node, PlanContext]:
-    """For ``kvt step <key> --pipeline P``: rebuild the plan and return the node and its context. Refuses a key that
-    is not in the plan, or whose digest differs from the frozen plan (configs edited since ``kvt run``)."""
+@dataclass
+class Planned:
+    """The DAG ``kvt step`` runs nodes of: rebuilt with :func:`kvt.pipeline.dag.nodes` (``kvt run`` checked the
+    configs), with the frozen plan's digests."""
+
+    dag: Dag
+    ctx: PlanContext
+    frozen: Mapping[str, str]
+
+    def node(self, key: str) -> Node:
+        """The node ``key``; refused when it is not in the plan, or when its digest differs from the frozen plan
+        (configs edited since ``kvt run``)."""
+        k = StepKey.parse(key)
+        if k not in self.dag.steps:
+            raise LookupError(f"{key} is not a step of {self.ctx.path}")
+        if self.frozen and self.frozen.get(key) != self.dag.steps[k].digest:
+            raise LookupError(f"{key} differs from the frozen plan of {self.ctx.pipeline.name}; run kvt run --replan")
+        return self.dag.steps[k]
+
+
+def planned(pipeline: Path) -> Planned:
+    """For ``kvt step <key> --pipeline P``: the pipeline's DAG and frozen plan."""
     ctx = load_context(Path(pipeline))
-    dag = plan(ctx)
-    k = StepKey.parse(key)
-    if k not in dag.steps:
-        raise LookupError(f"{key} is not a step of {pipeline}")
     frozen = frozen_plan(ctx.pipeline.name)
-    want = {s["key"]: s["digest"] for s in frozen["steps"]} if frozen else {}   # type: ignore[index]
-    if frozen and want.get(key) != dag.steps[k].digest:
-        raise LookupError(f"{key} differs from the frozen plan of {ctx.pipeline.name}; run kvt run --replan")
-    return dag.steps[k], ctx
+    return Planned(nodes(ctx), ctx, {s["key"]: s["digest"] for s in frozen["steps"]} if frozen else {})  # type: ignore[index]
 
 
 def step_context(node: Node, ctx: PlanContext, ledger: Ledger, log_fn: Callable[[str], None] = print) -> StepContext:
@@ -624,7 +699,7 @@ def run(pipeline: Path, *, plan_only: bool, takeover: bool, replan: bool = False
 def status(pipeline: Path, *, as_json: bool) -> int:
     """``kvt status [--json]``: the DAG's state from this pod's ledger."""
     ctx = load_context(Path(pipeline))
-    snap = status_snapshot(plan(ctx), Ledger(), ctx.pipeline, ctx.rules.runner)
+    snap = status_snapshot(nodes(ctx), Ledger(), ctx.pipeline, ctx.rules.runner)
     print(json.dumps(snap, sort_keys=True) if as_json else "\n".join(status_lines(snap)))
     return 0
 

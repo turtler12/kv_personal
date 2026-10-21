@@ -1,0 +1,19 @@
+{
+ "pair": "qwen3-1.7b__qwen3-8b",
+ "map": "sup1k",
+ "n": 8,
+ "load_s": 10.95,
+ "gpu": "NVIDIA H200",
+ "torch": "2.9.1+cu128",
+ "tf": "5.20.1",
+ "time": "2026-10-21T10:00:47Z",
+ "stage1": {
+  "docs": 8,
+  "select_docs": 2,
+  "context_len": 32768,
+  "stride": 16,
+  "capture_moments_s_per_doc": 2.151,
+  "solve_and_select_s": 11.64,
+  "peak_gib": 61.67
+ }
+}

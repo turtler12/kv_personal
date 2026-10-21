@@ -35,6 +35,7 @@ from torch import Tensor, nn
 from torch.utils.checkpoint import checkpoint
 
 from kvt.config.schema import AdapterConfig
+from kvt.gemm import mm32, split_bf16
 from kvt.maps.adapters import ADAPTERS
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.models.base import Slots
@@ -81,7 +82,7 @@ class TrainableMap(nn.Module):
                 params = self.adapter.init(cfg, w0)
                 self._parts = tuple(params)
                 if self.adapter.weight(cfg, params, w0) is w0:      # frozen base product: split GEMM operands
-                    for part, v in zip(("W0hi", "W0lo"), _split(w0), strict=True):
+                    for part, v in zip(("W0hi", "W0lo"), split_bf16(w0), strict=True):
                         self.register_buffer(_name(t, s, part), v, persistent=False)
                 for part, v in params.items():
                     self.register_parameter(_name(t, s, part), nn.Parameter(v))
@@ -112,12 +113,12 @@ class TrainableMap(nn.Module):
             x = x.to(self.device)        # a bf16 source splits into (x, None) without an fp32 copy
         else:
             x = self._centered(t, s, x)[0]
-        x_hi, x_lo = _split(x)
+        x_hi, x_lo = split_bf16(x)
         w_hi, w_lo = self._get(t, s, "W0hi"), self._get(t, s, "W0lo")
-        small = _blocked(x_hi, w_lo, _mm32)
+        small = _blocked(x_hi, w_lo, mm32)
         if x_lo is not None:
-            small = small + _blocked(x_lo, w_hi, _mm32)
-        return _blocked(x_hi, w_hi, _mm32) + small
+            small = small + _blocked(x_lo, w_hi, mm32)
+        return _blocked(x_hi, w_hi, mm32) + small
 
     def _trained(self, t: int, s: str, x: Tensor, product: bool) -> Tensor:
         """The differentiable part in fp32: the adapter's residual, plus ``x_c @ W`` when ``product`` (full)."""
@@ -176,20 +177,6 @@ class TrainableMap(nn.Module):
                 layers.append(SlotLayerMap(target_layer=t, target_slot=s, inputs=m.inputs, heads=m.heads, W=w,
                                            x_mean=m.x_mean, y_mean=None if ym is None else _cpu(ym), mlp=mlp))
         return replace(cpu_base, layers=tuple(layers))
-
-
-def _split(x: Tensor) -> tuple[Tensor, Tensor | None]:
-    """``x`` as bf16 ``(hi, lo)`` with ``hi + lo ~= x`` to ~2^-17 relative; ``lo`` is None when ``x`` is bf16."""
-    hi = x.to(torch.bfloat16)
-    return hi, (None if x.dtype == torch.bfloat16 else (x.float() - hi.float()).to(torch.bfloat16))
-
-
-def _mm32(a: Tensor, b: Tensor) -> Tensor:
-    """bf16 ``a @ b`` (2-D or batched 3-D) accumulated and returned in fp32: tensor cores on CUDA; off CUDA the same
-    products in fp32 (bf16 values are exact in fp32)."""
-    if a.is_cuda:
-        return (torch.mm if a.ndim == 2 else torch.bmm)(a, b, out_dtype=torch.float32)
-    return a.float() @ b.float()
 
 
 def _blocked(xc: Tensor, w: Tensor, mm=torch.matmul) -> Tensor:  # noqa: ANN001 - mm: (Tensor, Tensor) -> Tensor

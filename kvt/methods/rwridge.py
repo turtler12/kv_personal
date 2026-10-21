@@ -181,8 +181,8 @@ class Rwridge:
                 w_doc = weights[:, :, offsets[i]:offsets[i + 1]].to(dev, torch.float64)
                 for u in batch:
                     t, slot, full = units[u]
-                    x = features(src_slots, [(s, layer) for layer, s in full], slice(None), dev)
-                    y = features(tgt_slots, [(slot.name, t)], slice(None), dev)
+                    x = features(src_slots, [(s, layer) for layer, s in full], slice(None), dev).double()
+                    y = features(tgt_slots, [(slot.name, t)], slice(None), dev).double()
                     accs[u].add(x, y, w_doc[t])
             for u in batch:
                 t, slot, full = units[u]

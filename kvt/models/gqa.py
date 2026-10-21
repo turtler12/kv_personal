@@ -66,6 +66,7 @@ from kvt.models.base import (
     mark_shifted,
     shifted_feed,
 )
+from kvt.models.placement import on_device
 from kvt.models.rope import RotaryCodec, rope_spec
 
 if TYPE_CHECKING:
@@ -95,7 +96,8 @@ FAMILIES: dict[str, GqaFamily] = {f.model_type: f for f in (
     GqaFamily("ernie4_5_moe", graphs=False),
 )}
 
-ATTN_IMPL = "sdpa"            # the models' attention for prefill / forward (as the old loaders)
+ATTN_IMPL = "sdpa"            # the attention the models load with (as the old loaders)
+CAUSAL_IMPL = "kvt_causal"    # what an sdpa model runs after ``from_model``: sdpa + lower-right causal flash on a cache
 GQA_IMPL = "kvt_gqa_decode"   # decode-state attention (old reason.GQA_IMPL)
 CACHE_ALIGN = 128             # decode-state columns rounded up to this = the flex KV block a step reads per slot
 
@@ -271,8 +273,10 @@ def _cache_layer_classes() -> tuple[type, type]:
     class SlotLayer(CacheLayerMixin):
         """One layer of :class:`GqaDecodeState`: static ``[slots, n_kv, columns, head_dim]`` keys / values. ``update``
         writes token q of row b at column ``cols[b, q]`` of slot ``rows[b]`` (index_put on fixed buffers) and returns
-        the rows' whole columns; the caller's mask (a flex ``BlockMask`` or a boolean live-column mask) selects what
-        each query sees."""
+        the rows' whole columns, whose live part the caller's mask selects (``step``: a flex ``BlockMask``; ``fill``
+        of one row: the first T columns). A ``fill`` of several rows sets ``shared`` = the [1, n_kv, start, D] prefix
+        columns every row holds; ``update`` then returns that prefix (expanded) followed by the new keys / values,
+        which is all those rows attend to, without gathering the slots."""
 
         is_compileable = True
         is_sliding = False
@@ -285,6 +289,7 @@ def _cache_layer_classes() -> tuple[type, type]:
             self.rows: slice = slice(None)
             self.b_idx: Tensor | None = None
             self.cols: Tensor | None = None
+            self.shared: tuple[Tensor, Tensor] | None = None
 
         def lazy_initialization(self, key_states: Tensor, value_states: Tensor) -> None:  # storage is preallocated
             return None
@@ -293,7 +298,14 @@ def _cache_layer_classes() -> tuple[type, type]:
             ks, vs = self.keys[self.rows], self.values[self.rows]
             ks[self.b_idx, :, self.cols] = key_states.transpose(1, 2)
             vs[self.b_idx, :, self.cols] = value_states.transpose(1, 2)
-            return ks, vs
+            if self.shared is None:
+                return ks, vs
+            pk, pv = self.shared
+            if pk.shape[2] == 0:
+                return key_states, value_states
+            b = key_states.shape[0]
+            return (torch.cat([pk.expand(b, -1, -1, -1), key_states], 2),
+                    torch.cat([pv.expand(b, -1, -1, -1), value_states], 2))
 
         def get_mask_sizes(self, query_length: int) -> tuple[int, int]:
             return int(self.keys.shape[2]), 0
@@ -321,8 +333,10 @@ def _cache_of(layers: list[Any]) -> NativeCache:
 def _slot_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Any,
                     scaling: float | None = None, dropout: float = 0.0, **_: Any) -> tuple[Tensor, None]:
     """Decode-state attention: query [B, Hq, Q, D], key / value [B, Hk, C, D] (the slots' whole columns). A
-    ``BlockMask`` (``step``) runs flex attention with grouped queries over the live key blocks only; a boolean mask
-    [B, 1, Q, T] (``extend``, True = attend) runs SDPA over the first T columns. fp32 accumulation in both. Returns
+    ``BlockMask`` (``step``) runs flex attention with grouped queries over the live key blocks only (fp32
+    accumulation); ``extend`` passes a [1, 1, Q, T] marker (an expanded scalar: only its shape is read) and its Q
+    queries attend lower-right causally to the slot's first T columns (the prefix and the tail so far) through
+    ``_causal_attention``: SDPA with no mask tensor and no repeated KV heads (flash where available). Returns
     [B, Q, Hq, D] like ``sdpa_attention_forward``."""
     from torch.nn.attention.flex_attention import BlockMask, flex_attention
 
@@ -330,12 +344,9 @@ def _slot_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor
         inline = torch.compiler.is_compiling() or query.device.type == "cpu"   # traced into the graph, or CPU
         out = (flex_attention if inline else _compiled_flex())(query, key, value, block_mask=attention_mask,
                                                                scale=scaling, enable_gqa=True)
-    else:
-        t, g = attention_mask.shape[-1], query.shape[1] // key.shape[1]
-        out = torch.nn.functional.scaled_dot_product_attention(
-            query, key[:, :, :t].repeat_interleave(g, 1), value[:, :, :t].repeat_interleave(g, 1),
-            attn_mask=attention_mask, scale=scaling)
-    return out.transpose(1, 2).contiguous(), None
+        return out.transpose(1, 2).contiguous(), None
+    t = attention_mask.shape[-1]
+    return _causal_attention(module, query, key[:, :, :t], value[:, :, :t], None, scaling=scaling)
 
 
 @functools.cache
@@ -347,10 +358,51 @@ def _compiled_flex() -> Callable[..., Any]:
     return torch.compile(flex_attention)
 
 
+def _causal_mask(*args: Any, **kw: Any) -> Tensor | None:
+    """``CAUSAL_IMPL``'s mask: None (no mask is built) when it would be the plain causal mask aligned to the last key
+    (no padding, no extra mask function, a cache of exactly ``q_offset`` past columns); else sdpa's boolean mask."""
+    from transformers.masking_utils import sdpa_mask
+
+    q_off, kv_off = kw.get("q_offset", 0), kw.get("kv_offset", 0)
+    if (kw.get("allow_is_causal_skip", True) and kw.get("attention_mask") is None and kw.get("local_size") is None
+            and isinstance(q_off, int) and isinstance(kv_off, int)
+            and q_off + kw["q_length"] == kv_off + kw["kv_length"]):
+        return None
+    return sdpa_mask(*args, **kw)
+
+
+def _causal_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Tensor | None,
+                      dropout: float = 0.0, scaling: float | None = None, **kw: Any) -> tuple[Tensor, None]:
+    """``CAUSAL_IMPL``: sdpa, except that Q > 1 queries on a cache of more keys with no mask (``_causal_mask``) run
+    SDPA with a lower-right ``CausalBias``: every query sees all earlier keys, as the boolean mask said, but no mask is
+    built, so CUDA dispatches to flash attention with grouped KV heads (or, off flash, to the masked-free efficient
+    kernel on repeated heads). Returns [B, Q, Hq, D] like ``sdpa_attention_forward``."""
+    from transformers.integrations.sdpa_attention import repeat_kv, sdpa_attention_forward
+
+    q, kv = query.shape[2], key.shape[2]
+    causal = kw.get("is_causal", getattr(module, "is_causal", True))
+    if attention_mask is not None or q == 1 or q == kv or dropout or not causal:
+        return sdpa_attention_forward(module, query, key, value, attention_mask, dropout=dropout, scaling=scaling, **kw)
+    from torch.backends.cuda import SDPAParams, can_use_flash_attention
+    from torch.nn.attention.bias import causal_lower_right
+
+    groups = query.shape[1] // key.shape[1]
+    gqa = groups > 1 and query.is_cuda and can_use_flash_attention(SDPAParams(query, key, value, None, 0.0, False,
+                                                                             True))
+    if groups > 1 and not gqa:
+        key, value = repeat_kv(key, groups), repeat_kv(value, groups)
+    out = torch.nn.functional.scaled_dot_product_attention(query, key, value, attn_mask=causal_lower_right(q, kv),
+                                                           scale=scaling, enable_gqa=gqa)
+    return out.transpose(1, 2).contiguous(), None
+
+
 def _register_gqa() -> None:
     from transformers.masking_utils import ALL_MASK_ATTENTION_FUNCTIONS, sdpa_mask
     from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
 
+    if CAUSAL_IMPL not in ALL_ATTENTION_FUNCTIONS:
+        ALL_ATTENTION_FUNCTIONS.register(CAUSAL_IMPL, _causal_attention)
+        ALL_MASK_ATTENTION_FUNCTIONS.register(CAUSAL_IMPL, _causal_mask)
     if GQA_IMPL not in ALL_ATTENTION_FUNCTIONS:
         ALL_ATTENTION_FUNCTIONS.register(GQA_IMPL, _slot_attention)
         # the decode state always passes its own 4-D mask; a 2-D one would still be materialised (never skipped)
@@ -437,10 +489,14 @@ class GqaAdapter(ModelAdapter):
     def from_model(cls, spec: ModelSpec, model: nn.Module, dmap: dict[str, str], placement: Placement, *,
                    train: bool = False, prefill_chunk: int | None = None) -> GqaAdapter:
         """Bind an already loaded text model (:func:`load_text_model`, any dtype) to its spec, tokenizer and devices,
-        then run the RoPE self-check (raises on failure; ``rope_provenance`` = its report)."""
+        then run the RoPE self-check (raises on failure; ``rope_provenance`` = its report). An sdpa model runs
+        ``CAUSAL_IMPL`` from here on (exact: the same keys per query, without a materialised mask)."""
         from kvt.models.placement import layer_devices
 
         cache = cls.cache_spec_for(spec, model.config)
+        _register_gqa()
+        if model.config._attn_implementation == ATTN_IMPL:
+            model.config._attn_implementation = CAUSAL_IMPL
         a = cls(spec, model, load_gqa_tokenizer(spec, model.config), cache, placement,
                 layer_devices(dmap, cache.n_layers), prefill_chunk=prefill_chunk, train=train)
         a.rope_provenance = a.rope_selfcheck()
@@ -499,7 +555,7 @@ class GqaAdapter(ModelAdapter):
             if is_shifted(cache):
                 raise ValueError("this cache is left-padded or was fed at positions other than its columns: pass "
                                  "positions [B, T] to to_slots (DECISIONS #24 B2)")
-            pos = torch.arange(0, t0, stride)
+            pos = torch.arange(0, t0, stride, device=kv[0][0].device)
         else:
             pos = torch.as_tensor(positions).long()
             if pos.ndim != 2 or pos.shape[1] != t0 or pos.shape[0] not in (1, b0):
@@ -762,7 +818,8 @@ class GqaDecodeState:
                                  torch.zeros(shape, dtype=adapter.dtype, device=d)) for d in adapter.layer_devices]
         self._cache = _cache_of(self._layers)
         self._len = torch.zeros(n_slots, dtype=torch.long, device=dev)
-        self._cols = torch.arange(cols, device=dev)
+        self._causal = torch.ones(1, 1, 1, 1, dtype=torch.bool, device=dev)   # extend's shape marker (_slot_attention)
+        self._starts: dict[int, int] = {}   # slot -> length, known on the host since its last insert / evict / extend
         self._ids = torch.zeros(n_slots, 1, dtype=torch.long, device=dev)
         self._pos = torch.zeros(n_slots, 1, dtype=torch.long, device=dev)
         self._blocks = torch.ones(n_slots, 1, 1, dtype=torch.int32, device=dev)
@@ -809,7 +866,8 @@ class GqaDecodeState:
                                      f"{tuple(layer.keys.shape)}")
                 layer.keys[slot, :, :length].copy_(k[row, :, :length])
                 layer.values[slot, :, :length].copy_(v[row, :, :length])
-            self._len[slot] = length
+            self._len[slot].fill_(length)   # a view fill: no host sync
+        self._starts[slot] = length
 
     def _run(self, ids: Tensor, pos: Tensor, mask: Any, forward: Callable[..., Any] | None = None) -> Tensor:
         with torch.no_grad(), _attn_impl(self.model, GQA_IMPL):
@@ -818,22 +876,55 @@ class GqaDecodeState:
         return out.logits[:, -1].float()
 
     def extend(self, slot: int, ids: Tensor) -> Tensor:
-        self._check_slot(slot)
-        ids = ids.reshape(1, -1).to(self._dev)
-        n = int(ids.shape[1])
-        start = int(self._len[slot])
-        if start + n > self.capacity:
-            raise ValueError(f"slot {slot}: {start} + {n} tokens exceed capacity {self.capacity}")
-        pos = torch.arange(start, start + n, device=self._dev)[None]
-        mask = (self._cols[None, :start + n] <= pos[0][:, None])[None, None]  # [1, 1, n, live]: prefix, causal
+        """Protocol contract: :meth:`fill` of one row on top of the slot's current length (known on the host after an
+        ``insert`` / ``evict`` / ``fill`` of the slot, so nothing syncs between the engine's asynchronous steps)."""
+        start = self._starts.get(slot)
+        return self.fill([slot], [ids], int(self._len[slot]) if start is None else start)[0]
+
+    def fill(self, slots: Sequence[int], prompts: Sequence[Tensor], start: int = 0) -> Tensor:
+        """Write each prompt [n_b] into its slot at columns ``start..start + n_b - 1`` in ONE right-padded forward and
+        return each prompt's next-token logits [k, V] fp32. Every slot holds the same first ``start`` columns (0: a
+        fresh prompt; else one document prefix ``insert``-ed into each). Token q of row b sits at position and column
+        ``start + q`` of slot ``slots[b]`` (pad tokens write the scratch column) and attends lower-right causally to
+        the prefix and its own earlier tokens: one row reads its slot's columns, several rows read the prefix of the
+        first slot plus the batch's new keys (``SlotLayer.shared``), so a right pad is never seen by a real token.
+        A forward costs about the same host launch time for one short prompt as for many (the engine batches
+        refills)."""
+        for s in slots:
+            self._check_slot(s)
+        lens = [int(p.numel()) for p in prompts]
+        k, width, dev = len(slots), max(lens), self._dev
+        if start + width > self.capacity:
+            raise ValueError(f"slots {list(slots)}: {start} + {width} tokens exceed capacity {self.capacity}")
+        ids = torch.nn.utils.rnn.pad_sequence([on_device(p.reshape(-1), dev) for p in prompts],
+                                              batch_first=True)
+        n = on_device(torch.tensor(lens), dev)
+        q = torch.arange(width, device=dev)[None]
+        cols = torch.where(q < n[:, None], start + q, self._scratch)
+        idx = on_device(torch.tensor(list(slots)), dev)
+        s0 = slots[0]
         for layer in self._layers:
             d = layer.device
-            layer.rows = slice(slot, slot + 1)
-            layer.b_idx = torch.zeros(1, n, dtype=torch.long, device=d)
-            layer.cols = pos.to(d)
-        logits = self._run(ids, pos, mask)
-        self._len[slot] = start + n
-        return logits[0]
+            if k == 1:
+                layer.rows, layer.b_idx = slice(s0, s0 + 1), torch.zeros(1, width, dtype=torch.long, device=d)
+            else:
+                layer.rows, layer.b_idx = slice(None), idx[:, None].expand(k, width).to(d)
+                layer.shared = (layer.keys[s0:s0 + 1, :, :start], layer.values[s0:s0 + 1, :, :start])
+            layer.cols = cols.to(d)
+        try:
+            with torch.no_grad(), _attn_impl(self.model, GQA_IMPL):
+                h = self.model.get_decoder()(input_ids=ids, position_ids=(start + q).expand(k, width),
+                                             past_key_values=self._cache, use_cache=True,
+                                             attention_mask=self._causal.expand(k, 1, width, start + width)
+                                             ).last_hidden_state
+                last = h[torch.arange(k, device=h.device), (n - 1).to(h.device)]
+                logits = self.model.get_output_embeddings()(last).float()
+        finally:
+            for layer in self._layers:
+                layer.shared = None
+        self._len[idx] = n + start
+        self._starts.update((s, start + m) for s, m in zip(slots, lens, strict=True))
+        return logits
 
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
         active = active.to(self._dev, torch.bool).reshape(self.n_slots)
@@ -848,8 +939,10 @@ class GqaDecodeState:
             layer.rows, layer.b_idx, layer.cols = slice(None), b, cols
         logits = self._run(self._ids, self._pos, self._block_mask, self._step_forward)
         self._len.add_(active.long())
+        self._starts.clear()   # the active slots grew on the device
         return logits
 
     def evict(self, slot: int) -> None:
         self._check_slot(slot)
-        self._len[slot] = 0
+        self._len[slot].fill_(0)
+        self._starts[slot] = 0

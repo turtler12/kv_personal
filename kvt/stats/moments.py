@@ -8,7 +8,12 @@ Per feature group g (``kvt.stats.base`` layout: slot-major, then layer) and per 
 ``target_cov`` (Recolor), ``yy_block[s][l] = sum y_l y_l^T`` per target layer. Raw (uncentered) sums, as the GLM
 moments (``~/kvt_ref/kvt/glm5_map.py`` ``Moments``) were, so migrated GLM moments extend and every fit (centered or
 not) reads them off. Features are rounded to bf16 (the old captures stored bf16; ``glm5_map.cache_features`` rounded
-the stripped keys) and then accumulated in float64; the sums of one doc are added in one GEMM per row chunk.
+the stripped keys). Each chunk of ``CHUNK_ROWS`` rows runs its products as bf16 tensor-core GEMMs with fp32
+accumulation (``kvt.gemm.mm32``, on the features' GPU even when the sums live on the host) and adds them into the
+float64 sums: bf16 x bf16 products are exact in fp32, so only the fp32 sum over one chunk rounds (~2e-6 relative to
+the raw sums, averaging down over docs). A centered solve subtracts ``outer(sx, sx) / n`` from the raw G, which
+amplifies that error by about (mean / std)^2 on channels whose mean dominates; it stays float-level over 200+ docs. The
+vector sums are float64 reductions of the exact values.
 """
 
 from __future__ import annotations
@@ -22,13 +27,14 @@ from torch import Tensor
 
 from kvt.config.keys import canonical_json, plain, stats_key
 from kvt.config.schema import GlobalsConfig, ModelSpec, SpeedConfig
+from kvt.gemm import mm32
 from kvt.models.base import CacheSpec, Routing, Slots
 from kvt.models.placement import free_bytes
 from kvt.stats.base import MOMENTS_SCHEME, FeatureGroup, GroupMoments, Moments
 from kvt.store.atomic import load_safetensors, save_safetensors_atomic
 
 STATS_FORMAT = "kvt-stats-v2"
-CHUNK_ROWS = 4096          # samples per accumulation GEMM (bounds the fp64 feature temporaries)
+CHUNK_ROWS = 4096          # samples per accumulation GEMM (bounds the fp32 rounding of one partial sum)
 
 
 def round_features(t: Tensor) -> Tensor:
@@ -37,7 +43,7 @@ def round_features(t: Tensor) -> Tensor:
 
 
 def features(slots: Slots, blocks: Iterable[tuple[str, int]], rows: slice, device: torch.device) -> Tensor:
-    """[rows, sum of widths] float64 features of the (slot, layer) ``blocks`` in order, bf16-rounded, on ``device``
+    """[rows, sum of widths] bf16 (rounded) features of the (slot, layer) ``blocks`` in order, on ``device``
     (``[B, T, w]`` per layer flattened to B*T rows). A group's blocks are slot-major then layer (``FeatureGroup``
     layout); a target slot's are its layers."""
     parts = []
@@ -47,16 +53,21 @@ def features(slots: Slots, blocks: Iterable[tuple[str, int]], rows: slice, devic
         if t is None:
             raise KeyError(f"slots lack {slot!r} on layer {layer}")
         parts.append(round_features(t.reshape(-1, t.shape[-1])[rows]).to(device))
-    return torch.cat(parts, dim=-1).to(torch.float64)
+    return torch.cat(parts, dim=-1)
+
+
+def _first(slots: Slots) -> Tensor:
+    for per in slots.values():
+        for t in per:
+            if t is not None:
+                return t
+    raise ValueError("empty slots")
 
 
 def n_rows(slots: Slots) -> int:
     """Samples (B * T) of one doc's slots."""
-    for per in slots.values():
-        for t in per:
-            if t is not None:
-                return int(t.shape[0] * t.shape[1])
-    raise ValueError("empty slots")
+    t = _first(slots)
+    return int(t.shape[0] * t.shape[1])
 
 
 def feeds(route: Routing, groups: tuple[FeatureGroup, ...]) -> dict[str, list[str]]:
@@ -115,31 +126,38 @@ class MomentAccumulator:
                     self.yy_block[g.name][s] = torch.zeros(len(sl.layers), sl.width, sl.width, **f64)
 
     def add(self, src: Slots, tgt: Slots) -> None:
-        """Accumulate one doc (or one batch row): bf16-rounded features, float64 sums, ``CHUNK_ROWS`` rows per GEMM.
-        Non-finite features raise."""
+        """Accumulate one doc (or one batch row): bf16-rounded features, ``CHUNK_ROWS`` rows per fp32-accumulated
+        tensor-core GEMM added into the float64 sums (module doc). Products run on the accumulator's GPU, else on the
+        source slots' device. Non-finite features (or squares beyond float32) raise after the doc, from one check of
+        the accumulated diagonals (the sums are then unusable; the run stops)."""
         rows = n_rows(src)
         if n_rows(tgt) != rows:
             raise ValueError(f"source has {rows} samples, receiver {n_rows(tgt)}")
+        acc = self.device
+        work = acc if acc.type == "cuda" else _first(src).device
+        f64 = torch.float64
         for start in range(0, rows, CHUNK_ROWS):
             sel = slice(start, min(rows, start + CHUNK_ROWS))
             for g in self.groups:
-                x = features(src, [(s, layer) for s in g.slots for layer in g.layers], sel, self.device)
-                if not bool(torch.isfinite(x).all().item()):
-                    raise ValueError(f"non-finite source features (group {g.name})")
-                self.G[g.name].addmm_(x.T, x)
+                x = features(src, [(s, layer) for s in g.slots for layer in g.layers], sel, work)
+                self.G[g.name].add_(mm32(x.T, x).to(acc))
+                self.xs[g.name] += x.sum(0, dtype=f64).to(acc)
                 for s in self.fed[g.name]:
                     sl = self.tgt.slot(s)
-                    y = features(tgt, [(s, layer) for layer in sl.layers], sel, self.device)
-                    if not bool(torch.isfinite(y).all().item()):
-                        raise ValueError(f"non-finite target features (slot {s})")
-                    self.C[g.name][s].addmm_(x.T, y)
-                    self.yy_diag[g.name][s] += (y * y).sum(0)
-                    self.ys[g.name][s] += y.sum(0)
+                    y = features(tgt, [(s, layer) for layer in sl.layers], sel, work)
+                    self.C[g.name][s].add_(mm32(x.T, y).to(acc))
+                    y32 = y.float()
+                    self.ys[g.name][s] += y32.sum(0, dtype=f64).to(acc)
+                    self.yy_diag[g.name][s] += (y32 * y32).sum(0, dtype=f64).to(acc)
                     if self.target_cov:
                         yb = y.view(-1, len(sl.layers), sl.width).permute(1, 2, 0)        # [Lt, w, rows]
-                        self.yy_block[g.name][s].baddbmm_(yb, yb.transpose(1, 2))
-                self.xs[g.name] += x.sum(0)
+                        self.yy_block[g.name][s].add_(mm32(yb, yb.transpose(1, 2)).to(acc))
                 self.n[g.name] += int(x.shape[0])
+        diags = {f"source features (group {g.name})": self.G[g.name].diagonal() for g in self.groups}
+        diags.update({f"target features (slot {s})": t for g in self.groups for s, t in self.yy_diag[g.name].items()})
+        if not bool(torch.isfinite(torch.cat(list(diags.values()))).all()):      # the one host sync per doc
+            bad = [name for name, t in diags.items() if not bool(torch.isfinite(t).all())]
+            raise ValueError(f"non-finite {', '.join(bad)}")
 
     # -- checkpoint state --------------------------------------------------------------------------------------------
     def state(self) -> tuple[dict[str, Tensor], dict[str, object]]:

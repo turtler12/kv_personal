@@ -1,6 +1,6 @@
 """Stage 2 ``kl_distill`` (KVLingo): a TrainableMap adapter (``AdapterConfig``) on the stage-1 map, trained by the
 ``LossConfig`` terms between the receiver over the mapped prefix (student) and the receiver on its own cache (teacher),
-in padded batches (``kvt.train.batching``), on ``kvt.train.loop``. Returns the best checkpoint folded into a SlotMap.
+one example per forward (``kvt.train.batching``), on ``kvt.train.loop``. Returns the best checkpoint folded into a SlotMap.
 
 Data: ``ctx.data`` (``Stage2Data``; supervised rows = ``Example.mask``). Student continuations (``cont.source =
 "student"``: train and held-out; ``heldout.source = "student"``: held-out only) are the base map's own rollouts from
@@ -29,7 +29,7 @@ from kvt.maps.artifact import SlotMap
 from kvt.maps.trainable import TrainableMap
 from kvt.methods.base import Record, Stage2Context, register_stage2
 from kvt.models.base import Capability
-from kvt.train.batching import PairObjective, plan_batches, resolve_speed
+from kvt.train.batching import PairObjective, resolve_speed
 from kvt.train.loop import ckpt_every_s, stage2_rules, train_loop
 from kvt.train.loss_terms import reduce_weights, teacher_topk
 
@@ -108,8 +108,7 @@ class KLDistill:
         slots = [s.name for s in tgt.cache.slots if s.trainable and s.name in base.target_slots()]
         torch.manual_seed(ctx.method.seed)
         tmap = TrainableMap(base, cfg.adapter, slots, device=device)
-        speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=train_ex, heldout=held_ex,
-                              eff_batch=cfg.optim.eff_batch, device=device)
+        speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=train_ex, heldout=held_ex, device=device)
         obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=teacher_topk(cfg.loss), speed=speed, device=device,
                             memo_train=cfg.optim.steps * cfg.optim.eff_batch > len(train_ex))
         n_params = sum(p.numel() for p in tmap.parameters())
@@ -122,11 +121,9 @@ class KLDistill:
             return obj.heldout_kl(held_ex, tmap)
 
         def step_loss(examples: Sequence[Example]) -> torch.Tensor:
-            weights = reduce_weights(cfg.loss.reduce, examples)
             total = torch.zeros((), device=device)
-            for group in plan_batches(examples, max_batch=speed.train_batch, max_tokens=speed.train_tokens):
-                values = obj.loss([examples[i] for i in group], tmap, cfg.loss)
-                loss = (values * torch.tensor([weights[i] for i in group], device=values.device)).sum()
+            for ex, w in zip(examples, reduce_weights(cfg.loss.reduce, examples), strict=True):
+                loss = obj.loss(ex, tmap, cfg.loss) * w
                 loss.backward()
                 total += loss.detach().to(device)
             return total
@@ -135,6 +132,7 @@ class KLDistill:
             result = train_loop(tmap, train_ex, optim=cfg.optim, every=cfg.heldout.every, stop=cfg.stop, rules=rules,
                                 step_loss=step_loss, heldout_kl=heldout_kl, ckpt=ctx.ckpt, ckpt_name=CKPT_NAME,
                                 stop_signal=ctx.stop, log=ctx.log, save_every_s=ckpt_every_s(ctx.speed))
+        ctx.teacher.flush()
         tmap.load_state_dict(result.best_state)
         record: dict[str, object] = {
             "rule": cfg.stop.kind, "curve": [[s, kl] for s, kl in result.curve], "best_step": result.best_step,

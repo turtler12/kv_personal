@@ -101,8 +101,8 @@ def test_per_head_vs_g1_x_mean():
     m1 = _gqa_layer(0, "k", G=1, seed=3)
     same = replace(m1, x_mean=m1.x_mean.expand(4, -1).clone())      # G = heads, identical rows
     x = _cat(_src_slots(), m1)
-    for dt in (torch.float32, torch.bfloat16):
-        assert torch.equal(m1.apply(x, dtype=dt), same.apply(x, dtype=dt))
+    for dt, tol in ((torch.float32, 1e-5), (torch.bfloat16, 2e-2)):   # one GEMM vs the per-head path: tiling only
+        torch.testing.assert_close(m1.apply(x, dtype=dt), same.apply(x, dtype=dt), rtol=tol, atol=tol)
     # distinct per-head means: block g is centered by x_mean[g] only
     xm = torch.randn(4, m1.d_in, generator=_g(5))
     mh = replace(m1, x_mean=xm)

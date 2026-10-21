@@ -100,7 +100,7 @@ def test_cached_moments_on_device_solve_like_in_memory(tmp_path: Path, device: s
             assert (w is None) == (g is None)
             if w is not None:
                 assert g.device.type == device
-                torch.testing.assert_close(g.cpu(), w, rtol=1e-4, atol=1e-5)
+                assert float((g.cpu() - w).norm() / w.norm()) < 1e-4     # fp32 solves on two devices
 
 
 def test_auto_docs_per_forward_is_one() -> None:

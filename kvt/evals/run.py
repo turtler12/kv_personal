@@ -25,7 +25,7 @@ import json
 import logging
 import platform
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, TypeVar
@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, TypeVar
 from kvt import paths
 from kvt.config.keys import arm_fields, plain, result_globals, result_key
 from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec, PairConfig, SpeedConfig
-from kvt.evals.arms import prefix_provider
+from kvt.evals.arms import MAP_DTYPES, prefix_provider
 from kvt.evals.base import RESULTS_FORMAT, ArmId, BenchItem, ItemSet, ResultHeader, ResultRow
 from kvt.evals.benches import bench as get_bench
 from kvt.evals.choice import ChoiceJob, run_choice
@@ -70,15 +70,15 @@ class Loaded:
     served: Mapping[str, str] | None = None
 
 
-def wanted_items(spec: EvalSpec, items: ItemSet, n: int, *, shard: int | None, n_shards: int, rules: GlobalsConfig,
-                 filter_tok: PreTrainedTokenizerBase | None) -> list[BenchItem]:
-    """The items one step runs: the first ``n`` in fill order, then shard ``shard`` of ``n_shards``."""
+def wanted_items(eval_id: str, all_items: Sequence[BenchItem], n: int, *, shard: int | None,
+                 n_shards: int) -> list[BenchItem]:
+    """The items one step runs, of the eval's items ``all_items`` in fill order (``kvt.evals.protocol.eval_items``):
+    the first ``n``, then shard ``shard`` of ``n_shards``."""
     if (shard is None) != (n_shards == 1) or (shard is not None and not 0 <= shard < n_shards):
         raise ValueError(f"bad shard {shard} of {n_shards}")
-    all_items = eval_items(spec, get_bench(spec.bench), items, filter_tok, rules=rules)
     if n > len(all_items):
-        log.info("%s: n=%d clipped to the %d items of %s", spec.id, n, len(all_items), items)
-    wanted = all_items[:n]
+        log.info("%s: n=%d clipped to its %d items", eval_id, n, len(all_items))
+    wanted = list(all_items[:n])
     return wanted if shard is None else shard_items(wanted, n_shards)[shard]
 
 
@@ -126,7 +126,8 @@ def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[st
     bench = get_bench(spec.bench)
     if spec.mode == "traces" and (items == "eval" or arm.backend.kind != "hf"):
         raise ValueError(f"{spec.id}: traces run locally on task_train / task_val (ids are trained on as generated)")
-    wanted = wanted_items(spec, items, n, shard=shard, n_shards=n_shards, rules=rules, filter_tok=filter_tok)
+    wanted = wanted_items(spec.id, eval_items(spec, bench, items, filter_tok, rules=rules), n, shard=shard,
+                          n_shards=n_shards)
     fields = arm_fields(arm, models)
     rkey = result_key(spec=spec, bench_version=bench.version, items=items, arm=fields, rules=rules)
     base = root(paths.result_rel(spec.id, arm.path_segment(), rkey))
@@ -216,6 +217,9 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         slot_map = SlotMap.load(paths.hot(rel))
         if slot_map.digest() != arm.map_digest:
             raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
+        assert arm.map_dtype is not None
+        src = source   # each layer map on the device of its first source layer, cast once to the eval's map dtype
+        slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
     else:
         place = Placement(devices or tuple(f"cuda:{i}" for i in range(model.gpus)))
         decoder = registry.load(model, place, speed=speed)

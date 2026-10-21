@@ -13,8 +13,9 @@ reuse, per-item uniform streams, stop ids, out-of-budget and loop ends) is the s
 CUDA graphs (``SpeedConfig.cuda_graphs``): ``"auto"`` = on when the decode state says it is capturable
 (``DecodeState.graphable``: one CUDA device, a model that compiles fullgraph; MoE expert loops do not), ``True`` = on
 where capturable (a note otherwise), ``False`` = eager. Only ``step`` runs the compiled forward
-(``DecodeState.compile_step``); prompt tails (``extend``) and prefills stay eager, so they never trigger a recompile per
-tail length.
+(``DecodeState.compile_step``); refills (``extend``) and prefills stay eager, so they never trigger a recompile per
+prompt length. The per-slot draw after each step runs eagerly on the device, consuming the graph's logits before the
+next replay overwrites them (no copy).
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ import weakref
 from collections.abc import Callable, Mapping
 from typing import Any, Literal
 
-from torch import Tensor, nn
+from torch import nn
 
 from kvt.config.schema import LoopConfig
 from kvt.engine.padded import Bucket, PaddedEngine
@@ -59,18 +60,12 @@ class RingEngine(PaddedEngine):
             raise ValueError(f"{type(adapter).__name__} declares engine {adapter.engine!r}, not 'ring'")
         super().__init__(adapter, loop=loop, slots=slots, served=served)
         self.cuda_graphs = cuda_graphs
-        self._graphed = False
 
     def _new_state(self, bucket: Bucket) -> DecodeState:
         state = super()._new_state(bucket)
-        self._graphed = self.cuda_graphs is not False and state.graphable
         if self.cuda_graphs is True and not state.graphable:
             log.warning("%s: decode state is not CUDA-graph capturable (multi-device or MoE): eager decode",
                         self.adapter.spec.name)
-        if self._graphed:
+        if self.cuda_graphs is not False and state.graphable:
             state.compile_step(_compiled_forward(self.adapter.model))
         return state
-
-    def _step(self, state: DecodeState, ids: Tensor, active: Tensor) -> Tensor:
-        out = state.step(ids, active)
-        return out.clone() if self._graphed else out   # a graph's output buffer is overwritten by its next replay

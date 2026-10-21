@@ -2,8 +2,9 @@
 math (no models).
 
 Inputs are PACKED over supervised rows: ``student.logits`` / ``teacher.logits`` [N, V] (any float dtype; every KL is
-computed on ``float()`` log-softmaxes, as the old ``distill.full_forward_kl``), ``student.example`` [N] = the batch row
-of each supervised row (every row 0..n-1 has at least one). A term returns one value per example [n]; the loss of an
+computed on ``float()`` log-softmaxes, as the old ``distill.full_forward_kl``), ``student.example`` [N] = the example
+of each supervised row (every example 0..n-1 has at least one), kept on the host (page-locked on CUDA) so the example
+count and the segment sums never wait on the device. A term returns one value per example [n]; the loss of an
 example = sum over ``LossConfig.terms`` of weight x value, and :func:`reduce_weights` turns ``LossConfig.reduce`` into
 the per-example weights of a step.
 
@@ -66,13 +67,12 @@ def topk_kl_rows(topk_indices: Tensor, topk_values: Tensor, student_logits: Tens
 
 
 def segment_sum(values: Tensor, example: Tensor, n: int) -> Tensor:
-    return values.new_zeros(n).index_add(0, example.to(values.device), values)
+    return values.new_zeros(n).index_add(0, example.to(values.device, non_blocking=True), values)
 
 
 def segment_mean(values: Tensor, example: Tensor, n: int) -> Tensor:
     """[n] mean of ``values`` [N] over the rows of each example."""
-    counts = torch.bincount(example.to(values.device), minlength=n).to(values.dtype)
-    return segment_sum(values, example, n) / counts
+    return segment_sum(values, example, n) / segment_sum(torch.ones_like(values), example, n)
 
 
 def n_examples_of(student: StudentOut) -> int:
@@ -172,11 +172,9 @@ register_term("attn_map", trace="attn_probs", requires=Capability.ATTENTION_PROB
 
 
 # ------------------------------------------------------------------------------------------------- the loss
-def compute_loss(cfg: LossConfig, student: StudentOut, teacher: TeacherOut) -> tuple[Tensor, dict[str, float]]:
-    """([n] per-example loss = sum of weight x term, {term: batch mean of its unweighted value})."""
-    values = {k: LOSS_TERMS[k].fn(term, student, teacher) for k, term in cfg.terms.items()}
-    total = sum(cfg.terms[k].weight * v for k, v in values.items())
-    return total, {k: float(v.detach().mean()) for k, v in values.items()}  # type: ignore[return-value]
+def compute_loss(cfg: LossConfig, student: StudentOut, teacher: TeacherOut) -> Tensor:
+    """[n] per-example loss = sum over the terms of weight x term value."""
+    return sum(t.weight * LOSS_TERMS[k].fn(t, student, teacher) for k, t in cfg.terms.items())  # type: ignore[return-value]
 
 
 def reduce_weights(reduce: str, examples: Sequence[Example]) -> list[float]:

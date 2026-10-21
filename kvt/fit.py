@@ -10,9 +10,14 @@ before any model loads. :func:`fit` then runs the plug-ins of ``kvt.methods`` (r
   final moments are the durable ``stats/<pair>/<stats_key>/`` artifact, shared by every nu variant and by the ``stats``
   step;
 * stage 1: the plug-in's own checkpoint (select_k per (k, doc), NRMSE per doc), then the finished base map is kept in
-  the same job dir, so a crash in stage 2 never refits stage 1;
+  the same job dir, owned by ``FitInputs.stage1_key`` (what stage 1 is a function of: no stage-2 field), so a crash in
+  stage 2 never refits stage 1 and neither does a recipe that changes only stage 2 (lr, loss terms, stoppers, ...);
 * stage 2: the plug-in's checkpoint at every held-out check (fields = base digest + data sha: other inputs start
   clean).
+
+**Resolved once.** :func:`fit_inputs` is memoised per :class:`~kvt.pipeline.dag.PlanContext` (every eval, score and
+plot node of a map shares one resolution), and the doc set is cached on hot disk by content (:func:`doc_set`), so a
+new process (``kvt step``, the next ``kvt run``) never re-encodes the pool.
 
 The answer set a selfstudy recipe trains on is :func:`answer_set`: the planned set (``index_rule = "prompt_order"``)
 unless a stored set of the same receiver, prompt content, cap and backend already exists (a migrated set keeps its own
@@ -30,10 +35,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from kvt import paths
-from kvt.config.keys import job_key, plain, run_key, stats_key
+from kvt.config.keys import h16, job_key, plain, run_key, stats_key
 from kvt.config.schema import (
     BackendId,
     CorpusData,
+    DocRules,
+    DocSetConfig,
     MethodConfig,
     ModelSpec,
     PairConfig,
@@ -59,6 +66,10 @@ STATS_RECORD_FORMAT = "kvt-stats-record-v1"
 INDEX_RULE = "prompt_order"
 BASE_MAP = "stage1_map.safetensors"
 BASE_RECORD = "stage1_record.json"
+STAGE1_FORMAT = "kvt-stage1-v1"
+DOCSET_FORMAT = "kvt-docset-v1"
+DOCSET_CODE = ("kvt.data.base", "kvt.data.corpora", "kvt.data.sources", "kvt.models.chat")
+"""The modules a doc set is computed by (:func:`doc_set` keys their source)."""
 
 
 # ------------------------------------------------------------------------------------------------- shared helpers
@@ -131,6 +142,7 @@ class FitInputs:
     groups: tuple[FeatureGroup, ...]
     schemes: dict[str, str]
     stats_key: str | None
+    stage1_key: str
     stage2_inputs: dict[str, str | None] | None
     run_key: str
     answers: AnswerSetHeader | None = None
@@ -140,7 +152,7 @@ class FitInputs:
     @property
     def resume_jobs(self) -> dict[str, tuple[str, str]]:
         """kind -> (owner key, job key) of every resume unit of this fit."""
-        jobs = {k: (self.run_key, job_key(k, self.run_key, {})) for k in ("stage1", "stage2")}
+        jobs = {k: (o, job_key(k, o, {})) for k, o in (("stage1", self.stage1_key), ("stage2", self.run_key))}
         if self.stats_key is not None:
             jobs["moments"] = (self.stats_key, job_key("moments", self.stats_key, {}))
         return jobs
@@ -157,14 +169,85 @@ def _traces_keys(ctx: PlanContext, data: TraceData, recv: ModelSpec) -> dict[str
             for k, part in (("train", "task_train"), ("val", "task_val"))}
 
 
+def _code_digest(*modules: str) -> str:
+    """sha256 (16 hex) of the source files of ``modules``: a derived-data cache keyed by its inputs AND the code that
+    derives it (an edit to that code is a miss, never a stale hit)."""
+    import importlib
+
+    return h16([atomic.sha256_file(Path(importlib.import_module(m).__file__)) for m in modules])  # type: ignore[arg-type]
+
+
+def _data_digest(cfg: DocSetConfig) -> str:
+    """The content identity of a doc source: a pool pin's manifest (it lists the sha256 ``read_pin`` checks), the task
+    file's sha256; an hf source names an immutable revision."""
+    if cfg.source == "pool":
+        return atomic.sha256_file(paths.hot(paths.data_manifest_rel(cfg.name)))
+    if cfg.source == "task":
+        from kvt.evals.benches.sources import raw_file
+
+        return atomic.sha256_file(raw_file(f"taskdata/{cfg.name}-v1.json"))
+    return ""
+
+
+def doc_set(ctx: PlanContext, cfg: DocSetConfig, src: ModelSpec, tgt: ModelSpec,
+            tok: PreTrainedTokenizerBase) -> DocSet:
+    """``kvt.data.corpora.stage1_docs`` once per content: per plan context, then from ``_hot/tokcache/docset-<key>
+    .npz`` (hot only, never pushed). The key = the doc-set config, globals ``docs``, the tokenizer digest, both
+    models' ``seq_prefix`` and the receiver's chat format, the source data's identity and the selection code; the
+    file holds the selected ids and the doc-set sha, so a hit neither encodes the pool nor re-hashes its tokens."""
+    from kvt.evals.benches.sources import tokenizer_digest
+
+    key = h16({"format": DOCSET_FORMAT, "docs": cfg, "rules": ctx.rules.docs, "tokenizer": tokenizer_digest(tok),
+               "seq_prefix": [list(src.seq_prefix), list(tgt.seq_prefix)],
+               "chat": [tgt.chat, dict(tgt.chat_options)], "data": _data_digest(cfg),
+               "code": _code_digest(*DOCSET_CODE)})
+    return ctx.cached(("docset", key), lambda: _cached_doc_set(key, cfg, src, tgt, tok, ctx.rules.docs))
+
+
+def _cached_doc_set(key: str, cfg: DocSetConfig, src: ModelSpec, tgt: ModelSpec, tok: PreTrainedTokenizerBase,
+                    rules: DocRules) -> DocSet:
+    import io
+
+    import numpy as np
+
+    from kvt.data.base import Doc, DocSet
+    from kvt.data.corpora import stage1_docs
+
+    path = paths.tokcache_dir() / f"docset-{key}.npz"
+    if path.exists():
+        z = np.load(io.BytesIO(bytes(atomic.read_bytes(path))))
+        meta = json.loads(str(z["meta"]))
+        ids, ends = z["ids"].tolist(), z["ends"].tolist()
+        docs = [Doc(id=i, ids=tuple(ids[a:b]), family=f)
+                for (i, f), a, b in zip(meta["docs"], [0, *ends[:-1]], ends, strict=True)]
+        n = meta["n_train"]
+        return DocSet(spec=meta["spec"], train=tuple(docs[:n]), select=tuple(docs[n:]), sha=meta["sha"])
+    ds = stage1_docs(cfg, src, tgt, tok, rules)
+    every = (*ds.train, *ds.select)
+    meta = {"format": DOCSET_FORMAT, "spec": ds.spec, "sha": ds.sha, "n_train": len(ds.train),
+            "docs": [[d.id, d.family] for d in every]}
+    buf = io.BytesIO()
+    np.savez(buf, ids=np.fromiter((t for d in every for t in d.ids), dtype=np.int32),
+             ends=np.cumsum([len(d.ids) for d in every], dtype=np.int64), meta=np.array(json.dumps(meta)))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    atomic.write_bytes_atomic(path, buf.getvalue())
+    return ds
+
+
 def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
-    """Resolve the doc set, routing, feature groups and every upstream key of map ``map_name`` (module doc)."""
+    """Resolve the doc set, routing, feature groups and every upstream key of map ``map_name`` (module doc), once per
+    plan context."""
+    return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
+
+
+def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
+    from functools import partial
+
     from kvt.data.base import tokens_sha
-    from kvt.data.corpora import corpus_docs, stage1_docs
-    from kvt.data.prompts import prompt_set_of
+    from kvt.data.corpora import corpus_docs
     from kvt.methods.base import stage1_plugin
     from kvt.models.base import feature_groups, routing
-    from kvt.models.registry import adapter_class, cache_spec, load_tokenizer
+    from kvt.models.registry import adapter_class, cache_spec
     from kvt.stats.base import MOMENTS_SCHEME
 
     pair = ctx.pairs[pair_name]
@@ -173,10 +256,10 @@ def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
         raise ValueError(f"{pair_name}:{map_name} is a read-only legacy map ({entry.legacy_run_key}); never fitted")
     m = entry.method
     src, tgt = ctx.models[pair.source], ctx.models[pair.receiver]
-    tok = load_tokenizer(tgt)
-    docs = stage1_docs(m.stage1.docs, src, tgt, tok, ctx.rules.docs)
+    tok = ctx.tokenizer(tgt.name)
+    docs = doc_set(ctx, m.stage1.docs, src, tgt, tok)
     src_cls, tgt_cls = adapter_class(src.adapter), adapter_class(tgt.adapter)
-    src_cache, tgt_cache = cache_spec(src), cache_spec(tgt)
+    src_cache, tgt_cache = (ctx.cached(("cache_spec", s.name), partial(cache_spec, s)) for s in (src, tgt))
     route = routing(src_cls, tgt_cls, src_cache, tgt_cache)
     groups = feature_groups(route, src_cache)
     schemes = {"source": src_cls.SLOT_SCHEME, "receiver": tgt_cls.SLOT_SCHEME}
@@ -186,6 +269,9 @@ def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
         skey = stats_key(source=src, receiver=tgt, docs_sha=docs.sha, stride=m.stage1.docs.stride,
                          context_len=m.stage1.docs.context_len, groups=groups, target_cov=s1.target_cov,
                          scheme=MOMENTS_SCHEME, slot_schemes=schemes, rules=ctx.rules)
+    s1key = h16({"format": STAGE1_FORMAT, "stage1": m.stage1, "source": src.identity(), "receiver": tgt.identity(),
+                 "slot_schemes": schemes, "docs_sha": docs.sha, "stats_key": skey,
+                 "globals": ctx.rules.part("docs", "fit")})
     inputs: dict[str, str | None] | None = None
     answers = pset = None
     extra: dict[str, object] = {}
@@ -193,7 +279,7 @@ def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
     if s2 is not None:
         data = s2.data
         if isinstance(data, SelfStudyData):
-            pset = prompt_set_of(ctx.prompts[data.prompts])
+            pset = ctx.prompt_set(data.prompts)
             stored = getattr(s2, "cont", None) is not None and s2.cont.source == "stored"
             answers = answer_set(ctx, pair, data.answers_cap, tok, pset) if stored else None
             inputs = {"answers": None if answers is None else answers.answers_key, "prompts": pset.sha}
@@ -209,7 +295,8 @@ def fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
                    rules=ctx.rules)
     return FitInputs(ctx=ctx, pair=pair, name=map_name, method=m, src=src, tgt=tgt, tok=tok, docs=docs,
                      src_cache=src_cache, tgt_cache=tgt_cache, route=route, groups=groups, schemes=schemes,
-                     stats_key=skey, stage2_inputs=inputs, run_key=rkey, answers=answers, pset=pset, extra=extra)
+                     stats_key=skey, stage1_key=s1key, stage2_inputs=inputs, run_key=rkey, answers=answers, pset=pset,
+                     extra=extra)
 
 
 # ------------------------------------------------------------------------------------------------- models
@@ -333,8 +420,9 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     owner, job1 = fi.resume_jobs["stage1"]
     ckpt1 = Checkpoint(job1, {"docs": fi.docs.sha}, owner=owner)
     base_path, base_rec = ckpt1.root / BASE_MAP, ckpt1.root / BASE_RECORD
-    if base_rec.exists():
-        base, rec1 = SlotMap.load(base_path), json.loads(base_rec.read_text())
+    rec1 = json.loads(base_rec.read_text()) if base_rec.exists() else {}
+    base = SlotMap.load(base_path) if rec1 else None
+    if base is not None and rec1.get("digest") == base.digest():   # map and record of one writer (sibling fits race)
         log(f"stage 1 restored: {base.digest()}")
     else:
         cache: dict[str, object] = {}
@@ -355,7 +443,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
                               ckpt=ckpt1, speed=speed, log=log)
         t0 = time.time()
         base, rec1 = stage1_plugin(m.stage1.kind)().fit(m.stage1, s1ctx)
-        rec1 = {**dict(rec1), "seconds": round(time.time() - t0, 3)}
+        rec1 = {**dict(rec1), "seconds": round(time.time() - t0, 3), "digest": base.digest()}
         base.save(base_path)
         atomic.write_json_atomic(base_rec, plain(rec1))
         log(f"stage 1 done in {rec1['seconds']}s: {base.digest()}")

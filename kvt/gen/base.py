@@ -15,11 +15,9 @@ from typing import TYPE_CHECKING, Literal, Protocol
 from kvt.config.schema import BackendId, Sampling
 
 if TYPE_CHECKING:
-    from kvt.config.schema import ModelSpec, SpeedConfig
-    from kvt.models.base import Placement, PrefixProvider
+    from kvt.models.base import PrefixProvider
 
-__all__ = ["ANSWERS_FORMAT", "AnswerRow", "AnswerSetHeader", "GenRequest", "GenResult", "Generator", "Sampling",
-           "make_generator"]
+__all__ = ["ANSWERS_FORMAT", "AnswerRow", "AnswerSetHeader", "GenRequest", "GenResult", "Generator", "Sampling"]
 
 Finish = Literal["stop", "length", "error"]
 ANSWERS_FORMAT = "kvt-answers-v1"
@@ -79,23 +77,6 @@ class Generator(Protocol):
     def run(self, reqs: Iterable[GenRequest], sink: Callable[[GenResult], None], *, done: frozenset[str]) -> None: ...
 
     def close(self) -> None: ...
-
-
-def make_generator(spec: ModelSpec, backend: BackendId, *, placement: Placement | None,
-                   speed: SpeedConfig) -> Generator:
-    """The generator of ``backend`` for model ``spec`` (local needs a ``placement``). ``OpenRouterGenerator`` also
-    takes keyword-only test / answer-set hooks with defaults (``client``, ``api_key``, ``tok``, ``lock_dir``,
-    ``raw_path``, ``served_pin``, ``sleep``) that this factory never passes."""
-    if backend.kind == "hf":
-        if placement is None:
-            raise ValueError("a local generator needs a placement")
-        from kvt.gen.local import LocalGenerator
-
-        return LocalGenerator(spec, placement=placement, speed=speed)
-    from kvt.gen.openrouter import OpenRouterGenerator
-
-    assert backend.endpoint is not None
-    return OpenRouterGenerator(spec, backend.endpoint, speed=speed)
 
 
 # ------------------------------------------------------------------------------------------------- answer sets

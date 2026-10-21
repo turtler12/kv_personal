@@ -208,6 +208,7 @@ class RotaryCodec:
         self.head_dim = int(head_dim)
         freq, _ = inv_freq(rope)
         self.inv_freq = freq.to(device)
+        self._freq: dict[torch.device, Tensor] = {}       # inv_freq per device: no host copy (and sync) per call
 
     @property
     def scaling(self) -> float:
@@ -218,7 +219,10 @@ class RotaryCodec:
         pos = torch.as_tensor(positions, device=device).long()
         if pos.ndim not in (1, 2):
             raise ValueError(f"positions must be [T] or [B, T], got shape {tuple(pos.shape)}")
-        freqs = pos[..., None].float() * self.inv_freq.to(device=device, dtype=torch.float)
+        freq = self._freq.get(pos.device)
+        if freq is None:
+            freq = self._freq[pos.device] = self.inv_freq.to(device=pos.device, dtype=torch.float)
+        freqs = pos[..., None].float() * freq
         emb = torch.cat((freqs, freqs), dim=-1)
         return (emb.cos() * self.scaling).to(dtype), (emb.sin() * self.scaling).to(dtype)
 

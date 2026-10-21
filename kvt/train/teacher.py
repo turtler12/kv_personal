@@ -3,12 +3,21 @@ host-RAM tier, and, for held-out examples, on hot disk (``_hot/teacher/<receiver
 restart or a refit of the same data skips every held-out teacher pass.
 
 Exact: the teacher forward is an inference pass (deterministic), so a replayed output equals a recomputed one. A put
-fills the GPU tier while ``gpu_gb`` allows, else the host tier (pinned when training on CUDA) while ``host_gb``
-allows, else keeps nothing in memory;
-a held-out put is ALSO written to disk (once; atomic) when ``disk_dir`` is set. A get looks in memory, then on disk
-(a disk hit is promoted into a memory tier when it fits). Logits keep the dtype the teacher produced (bf16 on a bf16
-receiver: the old memo did the same; losses cast to fp32). Per-layer traces are never memoised (stored outputs carry
-``trace = None``).
+fills the GPU tier while ``gpu_gb`` allows (the tensors themselves, no copy), else the host tier while ``host_gb``
+allows, else keeps nothing in memory; a held-out put is ALSO written to disk (once; atomic) when ``disk_dir`` is set.
+A get looks in memory, then on disk (a disk hit is promoted into a memory tier when it fits). Logits keep the dtype the
+teacher produced (bf16 on a bf16 receiver: the old memo did the same; losses cast to fp32). Per-layer traces are never
+memoised (stored outputs carry ``trace = None``).
+
+Training on CUDA, nothing of a put waits on the host:
+
+* the host tier is page-locked memory carved out of :class:`PinnedArena` slabs, filled by an async copy on a side
+  stream (a get waits for that copy's event only). A fresh pinned buffer per entry would cost ~0.5 ms/MB on the
+  critical path (``cudaHostAlloc`` faults the pages in while holding the driver lock, stalling every launch) and 1.7x
+  its size (the pinned allocator rounds to a power of two); a slab is faulted in on a background thread (no CUDA
+  call), then registered with ``cudaHostRegister`` (~0.07 ms/MB), one slab ahead of its use;
+* held-out disk writes run on one writer thread (at most ``MAX_WRITES`` in flight, each holding its tensors); a
+  failed write raises at the next put / get or at :meth:`TeacherCache.flush`.
 
 :func:`memo_for` sizes the two memory tiers from ``SpeedConfig`` (explicit GB, or ``"auto"`` = a share of the free
 memory, capped at what the run can use).
@@ -16,19 +25,27 @@ memory, capped at what the run can use).
 
 from __future__ import annotations
 
+import weakref
+from collections import deque
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 import torch
 from torch import Tensor
 
 from kvt.config.schema import SpeedConfig
-from kvt.models.placement import free_bytes, host_copy
+from kvt.models.placement import free_bytes
 from kvt.store import atomic
 from kvt.train.base import TeacherOut
 
 GiB = 2 ** 30
 AUTO_GPU_SHARE = 0.15       # "auto" GPU tier: this share of the free device memory after the models loaded
 AUTO_HOST_SHARE = 0.25      # "auto" host tier: this share of MemAvailable
+SLAB_BYTES = 2 ** 32        # page-locked host slab of the host tier (ops: registration granularity)
+ALIGN = 4096                # byte alignment of an entry inside a slab
+HOST_REGISTER_PORTABLE = 1  # cudaHostRegisterPortable: pinned for every device's context (multi-GPU placements)
+MAX_WRITES = 4              # held-out disk writes in flight (ops: bounds the memory they hold)
+FIELDS = ("logits", "topk_values", "topk_indices")
 
 
 def _tensors(out: TeacherOut) -> dict[str, Tensor]:
@@ -43,17 +60,73 @@ def _nbytes(out: TeacherOut) -> int:
     return sum(t.numel() * t.element_size() for t in _tensors(out).values())
 
 
-def _moved(out: TeacherOut, device: torch.device | str, *, pin: bool = False) -> TeacherOut:
-    """A copy of ``out`` on ``device``; ``pin`` = in page-locked host memory (async, full-speed copies to the GPU)."""
-    def mv(t: Tensor | None) -> Tensor | None:
-        if t is None:
-            return None
-        if pin:
-            return host_copy(t, pin=True)
-        return t.detach().to(device, copy=True)
+def _out(tensors: dict[str, Tensor]) -> TeacherOut:
+    return TeacherOut(**{f: tensors.get(f) for f in FIELDS}, trace=None)
 
-    return TeacherOut(logits=mv(out.logits), topk_values=mv(out.topk_values), topk_indices=mv(out.topk_indices),
-                      trace=None)
+
+def _aligned(n: int) -> int:
+    return -(-n // ALIGN) * ALIGN
+
+
+class PinnedArena:
+    """``budget`` bytes of page-locked host memory in slabs of at most ``SLAB_BYTES``, handed out as aligned views
+    (never freed one by one: the memo lives as long as its run; an entry that does not fit the rest of a slab starts
+    the next one). Nothing is allocated before the first ``take`` (a run whose entries all fit the GPU tier pins
+    nothing); from then on the next slab is allocated, faulted in and registered on a background thread while the
+    current one fills. The slabs are unregistered when the arena is garbage collected (before their memory can be
+    freed)."""
+
+    def __init__(self, budget: int) -> None:
+        self.left = budget
+        self._slab: Tensor | None = None
+        self._at = 0
+        self._slabs: list[Future[Tensor]] = []
+        self._pool = ThreadPoolExecutor(1, thread_name_prefix="kvt-pin")
+        self._next: Future[Tensor] | None = None
+        weakref.finalize(self, _unregister, self._slabs)
+
+    def _ahead(self) -> Future[Tensor] | None:
+        size = min(SLAB_BYTES, self.left)
+        if size <= 0:
+            return None
+        self.left -= size
+        self._slabs.append(self._pool.submit(_pinned, size))
+        return self._slabs[-1]
+
+    def take(self, nbytes: int) -> Tensor | None:
+        """A pinned uint8 view of ``nbytes`` bytes, or None when the budget cannot hold it."""
+        need = _aligned(nbytes)
+        if not self._slabs:
+            self._next = self._ahead()
+        while self._slab is None or self._at + need > self._slab.numel():
+            if self._next is None:
+                return None
+            self._slab, self._at = self._next.result(), 0
+            self._next = self._ahead()
+        view = self._slab[self._at:self._at + nbytes]
+        self._at += need
+        return view
+
+
+def _pinned(size: int) -> Tensor:
+    """``size`` bytes of host memory, faulted in (no CUDA call, so no driver lock), then page-locked."""
+    cudart = torch.cuda.cudart()
+    slab = torch.empty(size, dtype=torch.uint8).zero_()
+    err = cudart.cudaHostRegister(slab.data_ptr(), size, HOST_REGISTER_PORTABLE)
+    if err != cudart.cudaError.success:
+        raise RuntimeError(f"cudaHostRegister of {size} bytes failed: {err}")
+    return slab
+
+
+def _unregister(slabs: list[Future[Tensor]]) -> None:
+    """Unregister every slab (waiting for one still being prepared) before its memory can be freed."""
+    for fut in slabs:
+        try:
+            slab = fut.result()
+        except Exception:          # noqa: BLE001 - a slab that never registered has nothing to undo
+            continue
+        torch.cuda.cudart().cudaHostUnregister(slab.data_ptr())
+    slabs.clear()
 
 
 class TeacherCache:
@@ -65,29 +138,83 @@ class TeacherCache:
         self.disk_dir = None if disk_dir is None else Path(disk_dir)
         self.device = torch.device(device)
         self._gpu: dict[str, TeacherOut] = {}
-        self._host: dict[str, TeacherOut] = {}
+        self._host: dict[str, tuple[TeacherOut, torch.cuda.Event | None]] = {}
         self.gpu_bytes = self.host_bytes = 0
         self.hits = self.disk_hits = self.misses = 0
+        self._cuda = self.device.type == "cuda"
+        self._arena = PinnedArena(self.host_budget) if self._cuda and self.host_budget > 0 else None
+        self._stream = torch.cuda.Stream(self.device) if self._cuda else None
+        self._writer = ThreadPoolExecutor(1, thread_name_prefix="kvt-memo-write") if self._cuda else None
+        self._writes: deque[Future[None]] = deque()
 
     def _path(self, key: str) -> Path | None:
         return None if self.disk_dir is None else self.disk_dir / f"{key}.safetensors"
 
+    # ---------------------------------------------------------------------------------------------- tiers
+    def _to_host(self, out: TeacherOut) -> tuple[TeacherOut, torch.cuda.Event | None] | None:
+        """``out`` in the host tier: pinned arena views filled asynchronously (CUDA), or plain CPU copies."""
+        if self._arena is None:
+            return _out({k: t.detach().to("cpu", copy=True) for k, t in _tensors(out).items()}), None
+        assert self._stream is not None
+        views = {}
+        for k, t in _tensors(out).items():
+            raw = self._arena.take(t.numel() * t.element_size())
+            if raw is None:
+                return None
+            views[k] = raw.view(t.dtype).view(t.shape)
+        self._stream.wait_stream(torch.cuda.current_stream(self.device))
+        with torch.cuda.stream(self._stream):
+            for k, t in _tensors(out).items():
+                views[k].copy_(t.detach(), non_blocking=True)
+                if t.is_cuda:
+                    t.record_stream(self._stream)
+            done = self._stream.record_event()
+        return _out(views), done
+
     def _remember(self, key: str, out: TeacherOut) -> bool:
-        if key in self._gpu or key in self._host:
-            return True
         nb = _nbytes(out)
         if self.gpu_bytes + nb <= self.gpu_budget:
-            self._gpu[key] = _moved(out, self.device)
+            self._gpu[key] = _out({k: t.detach().to(self.device) for k, t in _tensors(out).items()})
             self.gpu_bytes += nb
             return True
-        if self.host_bytes + nb <= self.host_budget:
-            self._host[key] = _moved(out, "cpu", pin=self.device.type == "cuda")
+        if self.host_bytes + nb <= self.host_budget and (held := self._to_host(out)) is not None:
+            self._host[key] = held
             self.host_bytes += nb
             return True
         return False
 
+    def _memory(self, key: str) -> TeacherOut | None:
+        out = self._gpu.get(key)
+        if out is not None:
+            return out
+        held = self._host.get(key)
+        if held is None:
+            return None
+        if held[1] is not None:
+            held[1].synchronize()         # that entry's copy only (long done by the time an entry is replayed)
+        return held[0]
+
+    # ---------------------------------------------------------------------------------------------- disk
+    def _write(self, key: str, path: Path, out: TeacherOut, done: torch.cuda.Event | None) -> None:
+        if done is not None:
+            done.synchronize()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        atomic.save_safetensors_atomic(path, {k: t.detach().cpu() for k, t in _tensors(out).items()},
+                                       {"format": "kvt-teacher-v1", "key": key})
+
+    def _reap(self) -> None:
+        while self._writes and self._writes[0].done():
+            self._writes.popleft().result()          # a failed write raises here
+
+    def flush(self) -> None:
+        """Wait for every disk write in flight (raising a failed one's error)."""
+        while self._writes:
+            self._writes.popleft().result()
+
+    # ---------------------------------------------------------------------------------------------- memo
     def get(self, key: str) -> TeacherOut | None:
-        out = self._gpu.get(key) or self._host.get(key)
+        self._reap()
+        out = self._memory(key)
         if out is not None:
             self.hits += 1
             return out
@@ -98,21 +225,28 @@ class TeacherCache:
             except (OSError, ValueError):
                 tensors = None            # torn / unreadable: recompute (and rewrite on the next put)
             if tensors is not None:
-                out = TeacherOut(logits=tensors.get("logits"), topk_values=tensors.get("topk_values"),
-                                 topk_indices=tensors.get("topk_indices"), trace=None)
+                out = _out(tensors)
                 self.disk_hits += 1
                 self._remember(key, out)
-                return self._gpu.get(key) or self._host.get(key) or out
+                return self._memory(key) or out
         self.misses += 1
         return None
 
     def put(self, key: str, out: TeacherOut, *, heldout: bool) -> None:
-        self._remember(key, out)
+        self._reap()
+        if key not in self._gpu and key not in self._host:
+            self._remember(key, out)
         path = self._path(key)
-        if heldout and path is not None and not path.is_file():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            atomic.save_safetensors_atomic(path, {k: t.detach() for k, t in _tensors(out).items()},
-                                           {"format": "kvt-teacher-v1", "key": key})
+        if not heldout or path is None or path.is_file():
+            return
+        held = self._host.get(key)
+        src, done = (held if held is not None else (self._gpu.get(key) or out, None))
+        if self._writer is None:
+            self._write(key, path, src, done)
+            return
+        while len(self._writes) >= MAX_WRITES:
+            self._writes.popleft().result()
+        self._writes.append(self._writer.submit(self._write, key, path, src, done))
 
     def nbytes(self) -> int:
         return self.gpu_bytes + self.host_bytes

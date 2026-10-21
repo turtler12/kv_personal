@@ -31,6 +31,10 @@ def docs(n_docs: int = 3, t: int = 50, seed: int = 0) -> list[tuple[dict, dict]]
     return out
 
 
+def rel(a: torch.Tensor, b: torch.Tensor) -> float:
+    return float((a - b).norm() / b.norm())
+
+
 def accumulate(data: list[tuple[dict, dict]], *, target_cov: bool = True) -> MomentAccumulator:
     acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=target_cov, device=torch.device("cpu"))
     for s, t in data:
@@ -84,12 +88,13 @@ def test_moment_sums_equal_full_tensor_sums() -> None:
     inputs = input_order(("v",), (0, 1, 2))
     x, _ = full(data, inputs, "v", 0)
     gm = m.groups["v"]
-    torch.testing.assert_close(gm.G, x.T @ x, rtol=1e-12, atol=1e-9)
+    # products: fp32-accumulated tensor-core partials (norm-relative); vector sums: float64 of the exact values
+    assert rel(gm.G, x.T @ x) < 1e-6
     torch.testing.assert_close(gm.xs, x.sum(0), rtol=1e-12, atol=1e-9)
     y = torch.cat([torch.cat([t["v"][li][0].to(torch.bfloat16).double() for li in (0, 1)], -1) for _, t in data])
-    torch.testing.assert_close(gm.C["v"], x.T @ y, rtol=1e-12, atol=1e-9)
+    assert rel(gm.C["v"], x.T @ y) < 1e-6
     torch.testing.assert_close(gm.yy_diag["v"], (y * y).sum(0), rtol=1e-12, atol=1e-9)
-    torch.testing.assert_close(gm.yy_block["v"][1], y[:, 6:].T @ y[:, 6:], rtol=1e-12, atol=1e-9)
+    assert rel(gm.yy_block["v"][1], y[:, 6:].T @ y[:, 6:]) < 1e-6
     assert gm.n == 150
 
 
@@ -117,8 +122,8 @@ def test_row_chunking_does_not_change_sums(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(mom, "CHUNK_ROWS", 7)
     b = accumulate(data).result(docs_sha="x", stride=1, n_docs=3)
     for g in ("k", "v"):
-        torch.testing.assert_close(a.groups[g].G, b.groups[g].G, rtol=1e-13, atol=1e-10)
-        torch.testing.assert_close(a.groups[g].C[g], b.groups[g].C[g], rtol=1e-13, atol=1e-10)
+        assert rel(b.groups[g].G, a.groups[g].G) < 1e-6           # other fp32 partial sums, same float64 total
+        assert rel(b.groups[g].C[g], a.groups[g].C[g]) < 1e-6
 
 
 def test_state_round_trip_continues_bitwise() -> None:

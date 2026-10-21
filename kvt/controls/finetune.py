@@ -96,8 +96,7 @@ ACT_SHARE = 0.25                    # recompute "auto": on when the activations 
 KD_TEACHER_DTYPE = torch.bfloat16  # the old sft KD rounds the teacher logits to bf16 (a no-op on bf16 receivers)
 CKPT_LORA_KL = "control"
 CKPT_SFT = "sft"
-_NO_SPEED = Stage2Speed(train_batch=1, heldout_batch=1, train_tokens=2 ** 62, heldout_tokens=2 ** 62,
-                        recompute=False, src_cache_bytes=0)
+_NO_SPEED = Stage2Speed(recompute=False, src_cache_bytes=0)
 
 Loader = Callable[[ModelSpec, Placement, bool], ModelAdapter]
 
@@ -253,7 +252,7 @@ def student_rows(adapter: ModelAdapter, w: Window, *, recompute: bool, autocast:
 
 def teacher_rows(obj: PairObjective, w: Window, *, heldout: bool) -> Tensor:
     """Receiver logits [len(sel), V] at the window's supervised rows (the memo entry of the example and its mask)."""
-    out = obj.teachers([w.ex], heldout=heldout)[0]
+    out = obj.teacher_out(w.ex, heldout=heldout)
     if out.logits is None:
         raise RuntimeError(f"{w.ex.id}: controls need exact teacher logits")
     return out.logits[mask_rows(w.ex).to(out.logits.device)]
@@ -436,6 +435,7 @@ def train_lora_kl(cfg: LoraKLControl, ctx: ControlContext) -> str:
                             rules=rules, step_loss=step_loss, heldout_kl=heldout_kl, ckpt=ctx.ckpt,
                             ckpt_name=CKPT_LORA_KL, stop_signal=ctx.stop, log=ctx.log,
                             save_every_s=ckpt_every_s(ctx.speed))
+    ctx.teacher.flush()
     lora.load_state_dict(result.best_state)
     tensors = lora.tensors() if result.best_step > 0 else {}
     digest = save_control(ctx.out_dir, "lora", rank=cfg.rank, alpha=cfg.alpha, targets=cfg.targets, tensors=tensors)
@@ -607,6 +607,7 @@ def train_sft(cfg: SftControl, ctx: ControlContext) -> str:
                 reason = "finalize"
                 ctx.log(f"sft: finalized at step {step} of {stop_at}: the current weights are kept")
                 break
+    ctx.teacher.flush()
     model.eval()
     if lora is not None:
         digest = save_control(ctx.out_dir, "lora", rank=cfg.rank, alpha=cfg.alpha, targets=cfg.targets,

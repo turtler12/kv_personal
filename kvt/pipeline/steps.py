@@ -17,8 +17,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from kvt.pipeline.base import StepKey
+
 if TYPE_CHECKING:
-    from kvt.config.schema import ModelSpec, PairConfig, SpeedConfig
+    from kvt.config.schema import EvalSpec, ModelSpec, PairConfig, SpeedConfig
+    from kvt.evals.run import Loaded
     from kvt.pipeline.base import StepContext
     from kvt.pipeline.dag import Node, PlanContext
     from kvt.train.base import Stage2Data
@@ -190,15 +193,13 @@ class AnswersBody(_Body):
     content is reused)."""
 
     def __post_init__(self) -> None:
-        from kvt.data.prompts import prompt_set_of
         from kvt.fit import answer_set
-        from kvt.models.registry import load_tokenizer
 
         a = self.args
         self.pair = self.ctx.pairs[str(a["pair"])]
         self.recv = self.ctx.models[str(a["receiver"])]
-        self.tok = load_tokenizer(self.recv)
-        self.pset = prompt_set_of(self.ctx.prompts[str(a["prompts"])])
+        self.tok = self.ctx.tokenizer(self.recv.name)
+        self.pset = self.ctx.prompt_set(str(a["prompts"]))
         self.header = answer_set(self.ctx, self.pair, int(a["cap"]), self.tok, self.pset)   # type: ignore[call-overload]
         self.rows = self.pset.rows[:int(a["rows"])]                                          # type: ignore[call-overload]
 
@@ -369,7 +370,7 @@ class ControlBody(_Body):
         c, rules = self.pair.controls[self.name].control, self.ctx.rules
         src, tgt = self.ctx.models[self.pair.source], self.ctx.models[self.pair.receiver]
         d, spec = c.data, self.ctx.evals.evals[c.data.traces_eval]   # type: ignore[union-attr]
-        tok = registry.load_tokenizer(tgt)
+        tok = self.ctx.tokenizer(tgt.name)
         keys = _traces_keys(self.ctx, d, tgt)   # type: ignore[arg-type]
         data = trace_examples(d, c.cont, rules.traces, lambda it: build_prompt(spec, it, tgt, tok, qonly=False),  # type: ignore[arg-type,union-attr]
                               task_items(spec, "task_train", d.n_train, rules=rules),
@@ -392,6 +393,46 @@ class ControlBody(_Body):
 
 
 # ------------------------------------------------------------------------------------------------- eval rows
+_HELD: dict[str, object] = {}
+"""``"arm"`` -> ((ArmId, SpeedConfig), Loaded): the arm this process has loaded (:meth:`EvalBody.loaded`)."""
+
+
+def release_arm() -> None:
+    """Close the held arm's generator and free its models (the end of a ``kvt step`` process, another arm, a
+    failure)."""
+    held = _HELD.pop("arm", None)
+    if held is None:
+        return
+    gen = held[1].generator   # type: ignore[index]
+    del held
+    if gen is not None:
+        gen.close()
+    del gen
+    import gc
+
+    gc.collect()
+    from kvt.stats.capture import free_device_memory
+
+    free_device_memory()
+
+
+def filter_tok(ctx: PlanContext, spec: EvalSpec, items: str):  # noqa: ANN201 - a tokenizer or None
+    """The pinned filter tokenizer when ``spec``'s bench filters ``items`` by length, else None."""
+    from kvt.evals.benches import bench
+
+    return ctx.tokenizer(ctx.rules.items.filter_tokenizer) if bench(spec.bench).uses_filter and items == "eval" else None
+
+
+def eval_items_of(ctx: PlanContext, spec: EvalSpec, items: str) -> list:
+    """The eval's items on ``items`` in fill order (``kvt.evals.protocol.eval_items``), loaded once per plan context:
+    every arm, phase, shard, score and plot of an eval shares them."""
+    from kvt.evals.benches import bench
+    from kvt.evals.protocol import eval_items
+
+    return ctx.cached(("items", spec.id, items), lambda: eval_items(spec, bench(spec.bench), items,  # type: ignore[arg-type]
+                                                                     filter_tok(ctx, spec, items), rules=ctx.rules))
+
+
 @dataclass
 class EvalBody(_Body):
     """``native`` / ``traces`` / ``eval`` rows of one (eval, arm, items, n[, shard]) and, with ``scorer``, the
@@ -406,7 +447,6 @@ class EvalBody(_Body):
         self.shard, self.n_shards = (None, 1) if not shard else (int(shard[0]), int(shard[1]))   # type: ignore[index]
         self.pair = self.ctx.pairs.get(str(a["pair"]))
         self._arm: object = None
-        self._wanted: list | None = None
 
     # -- the arm --------------------------------------------------------------------------------------------------
     def arm(self):  # noqa: ANN201 - an ArmId, or None while its map / control does not exist
@@ -462,22 +502,12 @@ class EvalBody(_Body):
             return None
         return result_path(self.spec, arm, self.models(), self.items, rules=self.ctx.rules)   # type: ignore[arg-type]
 
-    def wanted(self, *, shard: bool = True) -> list:
-        from kvt.evals.benches import bench
+    def wanted(self) -> list:
+        """This node's items (``kvt.evals.run.wanted_items``: the first ``n`` in fill order, then its shard)."""
         from kvt.evals.run import wanted_items
 
-        if self._wanted is None or not shard:
-            ftok = None
-            if bench(self.spec.bench).uses_filter and self.items == "eval":
-                from kvt.models.registry import load_tokenizer
-
-                ftok = load_tokenizer(self.ctx.models[self.ctx.rules.items.filter_tokenizer])
-            got = wanted_items(self.spec, self.items, self.n, shard=self.shard if shard else None,  # type: ignore[arg-type]
-                               n_shards=self.n_shards if shard else 1, rules=self.ctx.rules, filter_tok=ftok)
-            if not shard:
-                return got
-            self._wanted = got
-        return self._wanted
+        return wanted_items(self.spec.id, eval_items_of(self.ctx, self.spec, self.items), self.n, shard=self.shard,
+                            n_shards=self.n_shards)
 
     # -- Step body ------------------------------------------------------------------------------------------------
     def outputs(self) -> tuple[str, ...]:
@@ -524,25 +554,31 @@ class EvalBody(_Body):
         return all(finished(it) for it in self.wanted())
 
     def run(self, sctx: StepContext) -> None:
-        from kvt.evals.benches import bench
-        from kvt.evals.run import load_arm, run_loaded
+        from kvt.evals.run import run_loaded
 
         arm = self.arm()
         if arm is None:
             raise RuntimeError(f"{self.node.key}: the arm's map / control does not exist yet")
-        ftok = None
-        if bench(self.spec.bench).uses_filter and self.items == "eval":
-            from kvt.models.registry import load_tokenizer
+        run_loaded(self.spec, arm, self.loaded(arm, sctx.speed), models=self.models(), n=self.n, items=self.items,  # type: ignore[arg-type]
+                   shard=self.shard, n_shards=self.n_shards, speed=sctx.speed, rules=self.ctx.rules,
+                   filter_tok=filter_tok(self.ctx, self.spec, self.items))
 
-            ftok = load_tokenizer(self.ctx.models[self.ctx.rules.items.filter_tokenizer])
-        loaded = load_arm(self.spec, arm, self.pair, models=self.models(), speed=sctx.speed, rules=self.ctx.rules,
-                          devices=local_devices(1))
-        try:
-            run_loaded(self.spec, arm, loaded, models=self.models(), n=self.n, items=self.items, shard=self.shard,  # type: ignore[arg-type]
-                       n_shards=self.n_shards, speed=sctx.speed, rules=self.ctx.rules, filter_tok=ftok)
-        finally:
-            if loaded.generator is not None:
-                loaded.generator.close()
+    def loaded(self, arm, speed: SpeedConfig) -> Loaded:  # noqa: ANN001 - an ArmId
+        """The arm's models (``kvt.evals.run.load_arm``): the ones this process holds for the same arm and speed
+        knobs (``run_step`` batches), else a fresh load once the held arm is released; plus a generator on them when
+        this eval generates and the held arm was loaded for a choice eval."""
+        from kvt.evals.run import load_arm
+        from kvt.gen.local import LocalGenerator
+
+        held = _HELD.get("arm")
+        if held is None or held[0] != (arm, speed):
+            release_arm()
+            _HELD["arm"] = ((arm, speed), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
+                                                   rules=self.ctx.rules, devices=local_devices(1)))
+        loaded: Loaded = _HELD["arm"][1]   # type: ignore[index]
+        if loaded.generator is None and self.spec.mode != "choice" and loaded.decoder is not None:
+            loaded.generator = LocalGenerator.from_adapter(loaded.decoder, speed=speed, loop=self.ctx.rules.loop)
+        return loaded
 
 
 @dataclass
@@ -663,18 +699,14 @@ class PlotBody(_Body):
         return out
 
     def run(self, sctx: StepContext) -> None:
-        from functools import cache
-
         from kvt import paths
         from kvt.analysis.plot import PlotInputs, plot
-        from kvt.analysis.results import item_list
+        from kvt.analysis.results import item_list_of
         from kvt.evals.benches import bench
-        from kvt.models.registry import load_tokenizer
         from kvt.pipeline.dag import configs_root
 
-        rules = self.ctx.rules
-        ftok = cache(lambda: load_tokenizer(self.ctx.models[rules.items.filter_tokenizer]))
-        inputs = PlotInputs(artifacts=self.artifacts(), items_of=lambda spec: item_list(spec, ftok, rules=rules),
+        inputs = PlotInputs(artifacts=self.artifacts(),
+                            items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
                             bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path))
         out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")), inputs=inputs)  # type: ignore[arg-type]
         sctx.log(f"plot -> {out}")
@@ -712,27 +744,52 @@ register_body("scorer_env")(ScorerEnvBody)
 
 # ------------------------------------------------------------------------------------------------- kvt step
 def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
-    """``kvt step <key> --pipeline P``: rebuild the plan, find the node (refused when the frozen plan disagrees) and
-    run its body with a ledger heartbeat. By hand (not ``from_runner``) the step also claims the WRITER first and
-    pushes what it wrote after. Returns the exit code (``kvt.pipeline.runner.OOM_EXIT`` on a CUDA OOM)."""
+    """``kvt step <key> --pipeline P``: rebuild the DAG, find the node (refused when the frozen plan disagrees) and
+    run its body with a ledger heartbeat. From the runner the process then runs every further node the runner gave
+    it (its ledger rows are ``running`` with this pid: eval nodes of the same arm, ``kvt.pipeline.runner`` Batches) on
+    the models it already loaded, marking each done as it finishes; a failed node is reported and the next one runs.
+    By hand the step also claims the WRITER first, raises on a failure and pushes what it wrote after. Returns 0,
+    ``kvt.pipeline.runner.OOM_EXIT`` when a node ran out of CUDA memory, else 1 when a node failed."""
+    import os
+    import time
+    import traceback
+
     from kvt.pipeline.ledger import Ledger, StepHeartbeat
-    from kvt.pipeline.runner import OOM_EXIT, planned_node, step_context
+    from kvt.pipeline.runner import OOM_ERROR, OOM_EXIT, planned, step_context
     from kvt.store import sync, writer
 
-    node, ctx = planned_node(pipeline, key)
+    p = planned(pipeline)
+    node: Node | None = p.node(key)
     led = Ledger()
     if not from_runner:
         from kvt import paths
 
-        writer.claim(ctx.pipeline.name, paths.pod_id(), takeover=False)
-    with StepHeartbeat(node.key, led, every_s=ctx.rules.runner.heartbeat_s):
-        try:
-            node.run(step_context(node, ctx, led))
-        except Exception as e:
-            if type(e).__name__ == "OutOfMemoryError" or "CUDA out of memory" in str(e):
-                print(f"{node.key}: out of memory: {e}", flush=True)
-                return OOM_EXIT
-            raise
+        writer.claim(p.ctx.pipeline.name, paths.pod_id(), takeover=False)
+    rc, ran = 0, {key}
+    try:
+        while node is not None:
+            with StepHeartbeat(node.key, led, every_s=p.ctx.rules.runner.heartbeat_s):
+                try:
+                    node.run(step_context(node, p.ctx, led))
+                except Exception as e:
+                    oom = type(e).__name__ == "OutOfMemoryError" or "CUDA out of memory" in str(e)
+                    if not (oom or from_runner):
+                        raise
+                    print(f"{node.key}: {'out of memory' if oom else 'failed'}:\n{traceback.format_exc()}", flush=True)
+                    rc = OOM_EXIT if oom else rc or 1
+                    if oom and from_runner:   # only this node's auto knobs are halved (runner: Exit handling)
+                        led.mark(node.key, "running", error=OOM_ERROR)
+                    release_arm()             # the next node starts from a clean device
+                else:
+                    if from_runner and node.done():
+                        led.mark(node.key, "done", finished=time.time(), rc=0, error=None, pid=None)
+            mine = [StepKey.parse(r["step_key"]) for r in led.rows() if from_runner and r["pid"] == os.getpid()
+                    and r["status"] == "running" and r["step_key"] not in ran]
+            node = p.node(str(p.dag.order(mine)[0])) if mine else None
+            if node is not None:
+                ran.add(str(node.key))
+    finally:
+        release_arm()
     if not from_runner:
-        print(f"push: {sync.push([*node.outputs(), *node.resume_rels()])} files")
-    return 0
+        print(f"push: {sync.push([*p.node(key).outputs(), *p.node(key).resume_rels()])} files")
+    return rc

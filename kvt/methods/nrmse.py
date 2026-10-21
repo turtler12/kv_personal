@@ -5,7 +5,9 @@ serves every map, both for
   from the source's at ``GlobalsConfig.docs.select_stride`` and ``sqrt(sum (pred - ref)^2 / sum ref^2)`` is
   accumulated in float64 per target slot and pooled over all slots (``glm5_map.heldout_nrmse`` /
   ``select_k.heldout_nrmse``). Features are bf16-rounded like the moments; maps are applied in float32 (as the GLM
-  NRMSE that drove the intercept choice);
+  NRMSE that drove the intercept choice) as ONE split bf16 GEMM per map layer (:func:`kvt.gemm.split_mm`, ~1e-5
+  relative): ``x_c @ W + y_mean = x @ W + (y_mean - x_mean @ W)`` per output block, which also covers per-head maps
+  without a per-head copy of the input. The float64 sums stay on the device and sync once per doc;
 * the k rule's boundary NLL (``nll=True``, :mod:`kvt.methods.select_k`): the source's RoPE-free slots of [0, L-2)
   are mapped into a receiver cache (:func:`kvt.maps.bridge.mapped_cache`, mapped in the source's cache dtype), the
   receiver decodes token L-2 at position L-2 and the NLL of token L-1 is taken. A non-finite NLL makes the map
@@ -23,9 +25,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 import torch
+from torch import Tensor
 from torch.nn import functional as F
 
-from kvt.maps.artifact import SlotMap
+from kvt.gemm import split_mm
+from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.maps.bridge import mapped_cache
 from kvt.methods.base import Stage1Context
 from kvt.methods.ridge import stage1_rules
@@ -73,19 +77,33 @@ def _rounded(slots: Slots) -> Slots:
     return {s: [None if t is None else round_features(t) for t in per] for s, per in slots.items()}
 
 
-def _accumulate(m: SlotMap, src: Slots, tgt: Slots, sums: dict[str, list[float]]) -> None:
-    """Add one doc's squared errors / squared references per target slot (one target layer at a time)."""
+def _predict(lm: SlotLayerMap, x: Tensor) -> Tensor:
+    """fp32 ``lm.apply(x)`` of bf16 ``x`` [N, d_in] (module doc): the per-block bias ``y_mean - x_mean_g @ W_g`` in
+    float64, the product as split bf16 GEMMs."""
+    if lm.mlp is not None:
+        raise ValueError(f"L{lm.target_layer}.{lm.target_slot}: the held-out pass scores stage-1 maps (no MLP)")
+    W = lm.W.to(x.device)
+    pred = split_mm(x, W)
+    bias = None if lm.y_mean is None else lm.y_mean.to(x.device, torch.float64)
+    if lm.x_mean is not None:
+        xm = lm.x_mean.to(x.device, torch.float64)                                 # [G, d_in], G = 1 or heads
+        shift = torch.einsum("gf,fgd->gd", xm, W.double().reshape(W.shape[0], xm.shape[0], -1)).reshape(-1)
+        bias = -shift if bias is None else bias - shift
+    return pred if bias is None else pred + bias.float()
+
+
+def _accumulate(m: SlotMap, src: Slots, tgt: Slots, sums: dict[str, Tensor]) -> None:
+    """Add one doc's float64 ``[sum err^2, sum ref^2]`` per target slot into the device tensors ``sums``."""
     for lm in m.layers:
         pieces = [src[slot][layer] for layer, slot in lm.inputs]
         dev = lm.W.device
         x = torch.cat([p.to(dev) for p in pieces], dim=-1) if len(pieces) > 1 else pieces[0].to(dev)
-        pred = lm.apply(x, dtype=torch.float32)
+        pred = _predict(lm, x.reshape(-1, x.shape[-1]))
         ref = tgt[lm.target_slot][lm.target_layer]
         assert ref is not None
-        ref = ref.to(dev).double()
-        acc = sums.setdefault(lm.target_slot, [0.0, 0.0])
-        acc[0] += float(((pred.double() - ref) ** 2).sum())
-        acc[1] += float((ref * ref).sum())
+        ref = ref.to(dev).reshape(pred.shape).double()
+        part = torch.stack([((pred.double() - ref) ** 2).sum(), (ref * ref).sum()])
+        sums[lm.target_slot] = part if lm.target_slot not in sums else sums[lm.target_slot] + part
 
 
 def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, nll: bool) -> dict[str, Heldout]:
@@ -119,13 +137,20 @@ def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, n
     for i in range(start, len(docs.select)):
         ids = torch.tensor([list(docs.select[i].ids)], dtype=torch.long)
         L = ids.shape[1]
-        s_full = doc_slots(src, ids, stride=1)
+        s_full = doc_slots(src, ids, stride=1 if nll else stride)    # the boundary NLL maps the whole prefix
         with torch.no_grad():
-            s_nrmse = _rounded(s_full if stride == 1 else _strided(s_full, stride))
+            s_nrmse = _rounded(s_full if stride == 1 or not nll else _strided(s_full, stride))
             t_nrmse = _rounded(doc_slots(tgt, ids, stride=stride))
+            doc: dict[str, dict[str, Tensor]] = {k: {} for k in on_dev}
             for k, m in on_dev.items():
-                _accumulate(m, s_nrmse, t_nrmse, out[k].sums)
+                _accumulate(m, s_nrmse, t_nrmse, doc[k])
             del s_nrmse, t_nrmse
+            names = [(k, s) for k in doc for s in doc[k]]
+            sums = torch.stack([doc[k][s] for k, s in names]).tolist() if names else []   # one sync per doc
+            for (k, s), (err, ref) in zip(names, sums, strict=True):
+                acc = out[k].sums.setdefault(s, [0.0, 0.0])
+                acc[0] += err
+                acc[1] += ref
             if nll:
                 prefix = _strided(s_full, 1, L - 2)
                 ids_t = ids.to(tgt.input_device)

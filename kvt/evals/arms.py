@@ -29,9 +29,9 @@ from kvt.maps.artifact import SlotMap
 from kvt.maps.bridge import mapped_prefix
 from kvt.models.base import ModelAdapter, NativeCache, PrefixProvider
 
-__all__ = ["ArtifactRef", "MappedPrefix", "NativePrefix", "prefix_provider", "resolve_arms"]
+__all__ = ["MAP_DTYPES", "ArtifactRef", "MappedPrefix", "NativePrefix", "prefix_provider", "resolve_arms"]
 
-_DTYPES: dict[str, torch.dtype] = {"bf16": torch.bfloat16, "fp32": torch.float32}
+MAP_DTYPES: dict[str, torch.dtype] = {"bf16": torch.bfloat16, "fp32": torch.float32}
 
 
 @dataclass(frozen=True)
@@ -132,7 +132,7 @@ class MappedPrefix:
     def build(self, receiver: ModelAdapter) -> NativeCache:
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
-                                 map_dtype=_DTYPES[self.map_dtype])
+                                 map_dtype=MAP_DTYPES[self.map_dtype])
 
 
 def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: ModelAdapter | None,

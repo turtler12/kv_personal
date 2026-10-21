@@ -146,10 +146,12 @@ def test_glm_uncentered_solve_with_index_intercept_matches_old() -> None:
     assert gm.n == 240
     legacy = from_layer_interleaved({f: T[f"glm.moments.{f}"] for f in ("G", "C", "yy", "ys", "xs")}, n=240,
                                     group=groups[0], targets=tgt, slot_order=("rope_k", "latent", "index"))
-    for name in ("G", "xs"):
-        torch.testing.assert_close(getattr(legacy, name), getattr(gm, name), rtol=1e-12, atol=1e-9)
-    for name in ("C", "ys", "yy_diag"):
-        for slot in ("rope_k", "latent", "index"):
+    # products: fp32-accumulated tensor-core partials (kvt.stats.moments), norm-relative; vector sums: float64
+    assert float((gm.G - legacy.G).norm() / legacy.G.norm()) < 1e-6
+    torch.testing.assert_close(legacy.xs, gm.xs, rtol=1e-12, atol=1e-9)
+    for slot in ("rope_k", "latent", "index"):
+        assert float((gm.C[slot] - legacy.C[slot]).norm() / legacy.C[slot].norm()) < 1e-6
+        for name in ("ys", "yy_diag"):
             torch.testing.assert_close(getattr(legacy, name)[slot], getattr(gm, name)[slot], rtol=1e-12, atol=1e-9)
     for bias in (0, 1):
         layers = fit_layers(m, route, groups, tgt, lambda t: relative_depth_band(t, 3, 4, 2), ridge_from_moments,

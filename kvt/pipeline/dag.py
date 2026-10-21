@@ -44,10 +44,10 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, TypeVar
 
 from kvt.config import load
 from kvt.config.keys import h16, plain, result_globals, run_globals, step_id, step_key
@@ -76,7 +76,12 @@ from kvt.pipeline.base import Phase, Resources, StepContext, StepKey, StepKind
 from kvt.pipeline.steps import STEP_KINDS, NoStepBody, StepBody
 
 if TYPE_CHECKING:
+    from transformers import PreTrainedTokenizerBase
+
+    from kvt.data.base import PromptSet
     from kvt.methods.base import Stage1
+
+T = TypeVar("T")
 
 log = logging.getLogger(__name__)
 
@@ -111,9 +116,29 @@ class PlanContext:
     endpoints: dict[str, OpenRouterEndpoint]
     prompts: dict[str, PromptSetConfig]
     rules: GlobalsConfig
+    memo: dict[object, object] = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def backend(self, spec: str) -> BackendId:
         return BackendId.parse(spec, self.endpoints)
+
+    def cached(self, key: object, make: Callable[[], T]) -> T:
+        """``make()`` once per context and ``key``: what the configs and the immutable data pins decide (tokenizers,
+        doc sets, fit inputs, eval items) is resolved once per process, not once per node."""
+        if key not in self.memo:
+            self.memo[key] = make()
+        return self.memo[key]   # type: ignore[return-value]
+
+    def tokenizer(self, model: str) -> PreTrainedTokenizerBase:
+        """The pinned tokenizer of ``model`` (loaded once; tokenizers are never mutated)."""
+        from kvt.models.registry import load_tokenizer
+
+        return self.cached(("tokenizer", model), lambda: load_tokenizer(self.models[model]))
+
+    def prompt_set(self, name: str) -> PromptSet:
+        """The pinned prompt set ``name`` (read and assembled once)."""
+        from kvt.data.prompts import prompt_set_of
+
+        return self.cached(("prompts", name), lambda: prompt_set_of(self.prompts[name]))
 
 
 def plot_pairs(cfg: object) -> tuple[str, ...]:
@@ -747,7 +772,18 @@ def plan(ctx: PlanContext) -> Dag:
             problems += [(name, m) for m in _problems(e)]
     for where, msg in problems:
         b.issue("error", where, msg)
-    for i in range(len(ctx.pipeline.jobs)):
+    return _build(b)
+
+
+def nodes(ctx: PlanContext) -> Dag:
+    """The DAG without :func:`plan`'s cross-file config checks, for ``kvt step`` and ``kvt status``: ``kvt run``
+    checked the same configs and the frozen plan's digests refuse an edit since; the checks load and fingerprint every
+    pinned tokenizer (seconds per model, in every step process)."""
+    return _build(_Builder(ctx))
+
+
+def _build(b: _Builder) -> Dag:
+    for i in range(len(b.ctx.pipeline.jobs)):
         b.job(i)
     b.plots()
     return b.finish()

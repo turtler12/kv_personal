@@ -25,8 +25,7 @@ from kvt.train.teacher import TeacherCache
 from tests.stage2.conftest import Logs, ScriptedStop, distill_cfg, loss_cfg, optim_cfg
 
 GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "D-stage2" / "old_distill.safetensors"
-SPEED = Stage2Speed(train_batch=1, heldout_batch=1, train_tokens=10 ** 9, heldout_tokens=10 ** 9, recompute=False,
-                    src_cache_bytes=0)
+SPEED = Stage2Speed(recompute=False, src_cache_bytes=0)
 TOL = 2e-5
 
 
@@ -113,7 +112,7 @@ def test_losses_heldout_and_grads(gold) -> None:  # noqa: ANN001
     tm, (obj, cfg) = _tmap(base, tensors), _obj(src, tgt)
     assert obj.heldout_kls(held, tm) == pytest.approx(meta["heldout_before"], rel=TOL)
     idx = step_examples(0, len(train), 3)
-    losses = [obj.loss([train[i]], tm, cfg).sum() for i in idx]
+    losses = [obj.loss(train[i], tm, cfg) for i in idx]
     assert [float(x.detach()) for x in losses] == pytest.approx(meta["train_losses"][0], rel=TOL)
     (sum(losses) / 3).backward()
     for t in range(3):
@@ -134,7 +133,7 @@ def test_two_optimizer_steps(gold, tmp_path: Path) -> None:  # noqa: ANN001
     def step_loss(examples):  # noqa: ANN001, ANN202
         total = 0.0
         for e in examples:
-            loss = obj.loss([e], tm, cfg).sum() / len(examples)
+            loss = obj.loss(e, tm, cfg) / len(examples)
             loss.backward()
             total += float(loss.detach())
         step_losses.append(total)
@@ -162,7 +161,7 @@ def test_objective_variants(gold, name: str, loss: dict, adapter: str) -> None: 
     tm = _tmap(base, tensors, "mlp" if adapter == "mlp" else "init", adapter)
     obj, cfg = _obj(src, tgt, **loss)
     with torch.no_grad():
-        got = [float(obj.loss([train[i]], tm, cfg)) for i in (0, 1)]
+        got = [float(obj.loss(train[i], tm, cfg)) for i in (0, 1)]
     assert got == pytest.approx(meta[name], rel=1e-4)
     if name == "per_layer":
         assert list(per_layer_layers(tgt.cache.n_layers, 2)) == meta["per_layer_layers"]

@@ -56,12 +56,10 @@ TERMS = [dict(), dict(divergence="reverse"), dict(attn_out=0.5), dict(hidden=0.2
 @pytest.mark.parametrize("kw", TERMS)
 def test_terms_finite_and_zero_at_identity(kw: dict) -> None:
     cfg = loss_cfg(**kw)
-    loss, terms = compute_loss(cfg, *_pair(same=True))
-    assert loss.shape == (3,) and set(terms) == set(cfg.terms)
-    assert torch.isfinite(loss).all() and float(loss.abs().max()) < 1e-6, terms
-    loss2, _ = compute_loss(cfg, *_pair(same=False))
+    loss = compute_loss(cfg, *_pair(same=True))          # every term is >= 0, so each one is ~0 here
+    assert loss.shape == (3,) and torch.isfinite(loss).all() and float(loss.abs().max()) < 1e-6
+    loss2 = compute_loss(cfg, *_pair(same=False))
     assert torch.isfinite(loss2).all() and float(loss2.mean()) > 1e-3
-    assert all(abs(v) < 1e-6 for v in terms.values())
 
 
 def test_topk_zero_at_identity_on_support() -> None:
@@ -73,7 +71,7 @@ def test_topk_zero_at_identity_on_support() -> None:
     p = torch.softmax(logits, -1)
     v, i = torch.topk(p, 3, -1)
     t = TeacherOut(logits=None, topk_values=v / v.sum(-1, keepdim=True), topk_indices=i, trace=None)
-    loss, _ = compute_loss(loss_cfg(teacher_topk=3), s, t)
+    loss = compute_loss(loss_cfg(teacher_topk=3), s, t)
     assert float(loss.abs().max()) < 1e-6
     assert torch.allclose(selection_kl_per_example(s, t), torch.zeros(3), atol=1e-6)
     with pytest.raises(NotImplementedError):
@@ -87,11 +85,11 @@ def test_per_example_mean_matches_old_formulas() -> None:
     want = torch.stack([rows[EXAMPLE == e].mean() for e in range(3)])
     got = segment_mean(forward_kl_rows(t.logits, s.logits), EXAMPLE, 3)
     assert torch.allclose(got, want, atol=1e-6)
-    loss, terms = compute_loss(loss_cfg(), s, t)
+    loss = compute_loss(loss_cfg(), s, t)
     assert torch.allclose(loss, want, atol=1e-6)
     # per-layer: old PerLayerCapture.loss per example, then mean over examples
     cfg = loss_cfg(attn_out=0.5, hidden=0.25, attn_map=0.3)
-    loss_pl, _ = compute_loss(cfg, s, t)
+    loss_pl = compute_loss(cfg, s, t)
 
     def rel(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
         return ((a - b) ** 2).sum() / ((b ** 2).sum() + 1e-6)

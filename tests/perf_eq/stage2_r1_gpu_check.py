@@ -1,6 +1,6 @@
 """GPU check for stage-2 round 1 (run on the H200 with podtest.sh; not a pytest file): on the real 1.7B -> 8B pair,
 (1) the split-GEMM TrainableMap vs the fp32 base product: held-out KL, train loss and adapter grads; (2) map forward
-time per example; (3) teacher time per example, unpadded one at a time vs one left-padded batch of 2. Prints JSON."""
+time per example; (3) teacher time per example. Prints JSON."""
 
 from __future__ import annotations
 
@@ -56,15 +56,14 @@ def main() -> None:
                 if n.endswith("__B"):
                     p.copy_(torch.randn(p.shape, generator=g, device=dev) * 2e-3)
         maps[name] = tm
-    speed = Stage2Speed(train_batch=1, heldout_batch=1, train_tokens=2 ** 62, heldout_tokens=2 ** 62, recompute=False,
-                        src_cache_bytes=0)
-    obj = PairObjective(pf.src, pf.tgt, TeacherCache(gpu_gb=30, host_gb=0, disk_dir=None), teacher_topk=None,
+    speed = Stage2Speed(recompute=False, src_cache_bytes=0)
+    obj = PairObjective(pf.src, pf.tgt, TeacherCache(gpu_gb=30, host_gb=0, disk_dir=None, device=dev), teacher_topk=None,
                         speed=speed, device=dev, memo_train=True)
     out: dict[str, object] = {}
     with pf.tgt.grad_context():
         for name, tm in maps.items():
             kls = obj.heldout_kls(ex, tm)
-            loss = obj.loss(ex[:2], tm, s2.loss)
+            loss = torch.stack([obj.loss(e, tm, s2.loss) for e in ex[:2]])
             loss.sum().backward()
             out[name] = {"kls": kls, "loss": loss.tolist(),
                          "grads": {n: p.grad.detach().double() for n, p in tm.named_parameters()}}
@@ -76,15 +75,14 @@ def main() -> None:
                                   "kl_rel_max": max(abs(a - b) / abs(b) for a, b in
                                                     zip(out[name]["kls"], out["fp32"]["kls"], strict=True))}
     maps.pop("jitter")
-    slots_one = obj.source([ex[0]], heldout=False)[0]
+    slots_one = obj.source(ex[0], heldout=False)
     with torch.no_grad():
         for name, tm in maps.items():
             out[f"map_fwd_s_{name}"] = round(timed(lambda tm=tm: tm(slots_one)), 4)
     obj.memo_train = False
     obj.teacher = TeacherCache(gpu_gb=0, host_gb=0, disk_dir=None)
     pair = ex[:2]
-    out["teacher_s_per_ex_unpadded"] = round(timed(lambda: obj.teachers(pair, heldout=False)) / 2, 4)
-    out["teacher_s_per_ex_padded_b2"] = round(timed(lambda: obj._teacher_forward(pair)) / 2, 4)
+    out["teacher_s_per_ex"] = round(timed(lambda: [obj.teacher_out(e, heldout=False) for e in pair]) / 2, 4)
     out["peak_gib"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 1)
     print("GPUCHECK " + json.dumps(out, default=str))
 

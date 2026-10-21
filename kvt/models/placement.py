@@ -194,6 +194,17 @@ def host_copy(t: torch.Tensor, *, pin: bool, into: torch.Tensor | None = None) -
     return into.copy_(t.detach())
 
 
+def on_device(t: torch.Tensor, device: str | torch.device) -> torch.Tensor:
+    """``t`` on ``device`` without a host wait: a host tensor bound for a GPU is page-locked, then copied
+    non-blocking (a pageable ``non_blocking`` copy still syncs); anything else is a plain ``.to``."""
+    import torch
+
+    device = torch.device(device)
+    if t.device.type == "cpu" and device.type == "cuda":
+        return t.pin_memory().to(device, non_blocking=True)
+    return t.to(device)
+
+
 def free_bytes(device: str | torch.device) -> int:
     """Free memory on ``device`` right now, the one probe every "auto" memory knob sizes from: a CUDA device's free
     bytes (``torch.cuda.mem_get_info``), the host's ``MemAvailable`` for ``"cpu"`` (``/proc/meminfo``; the

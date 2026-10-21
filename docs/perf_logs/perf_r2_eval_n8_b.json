@@ -1,0 +1,29 @@
+{
+ "pair": "qwen3-1.7b__qwen3-8b",
+ "map": "sup1k",
+ "n": 8,
+ "load_s": 11.19,
+ "gpu": "NVIDIA H200",
+ "torch": "2.9.1+cu128",
+ "tf": "5.20.1",
+ "time": "2026-10-21T09:53:27Z",
+ "eval": {
+  "choice": {
+   "eval": "quality_off",
+   "items": 8,
+   "s": 0.71,
+   "items_per_s": 11.272,
+   "peak_gib": 20.9
+  },
+  "generate": {
+   "eval": "zebralogic",
+   "items": 8,
+   "s": 23.75,
+   "items_per_s": 0.337,
+   "peak_gib": 24.53,
+   "budget": 4096,
+   "decode_tokens": 9264,
+   "decode_tok_per_s": 390.1
+  }
+ }
+}

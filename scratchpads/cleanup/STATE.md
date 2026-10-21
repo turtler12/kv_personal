@@ -37,7 +37,7 @@ PRELIMINARY Qwen3.5 0.8B -> 4B run: learn a mapper (stage 1 + held-out loss), th
 is enough), to see if it even somewhat works. Do it in a SEPARATE BRANCH + WORKTREE (e.g. branch qwen35-prelim, worktree
 ~/kv_cache_qwen35), never on lily (lily = the hard-built clean code). Use deltanet_handoff.md; fla is not in uv.lock.
 
-Rsync: ALL four ref dirs complete on this VM (verified 0 diffs 07:08); kvt_ref on the pod, kvt_data_ref being copied to the pod. Old note: the user rsync of kvt_data_ref / kvt_untracked_20261019 may still be
+Rsync: ALL four ref dirs complete on this VM (verified 0 diffs 07:08); kvt_ref on the pod; kvt_data_ref: VM->pod link is slow (~0.25 MB/s, starves podtest syncs), so the pod copies the missing files itself from /workspace/lambda_OT via --files-from=/root/kvt_data_ref_files.txt (log /root/data_ref_copy.log, DONE line when finished). Old note: the user rsync of kvt_data_ref / kvt_untracked_20261019 may still be
 running (ssh alias `orcd` control master); not needed by the speedup rounds.
 
 ## Machine (2026-10-21): everything runs from this GCP VM `onetriangle` (home /home/xiaoqingsun004, 4 CPUs, 15 GB RAM, 197 GB disk)

@@ -10,15 +10,14 @@ Per (target layer, target slot) a centered affine map over concatenated source s
 [G, d_in] with G = 1 (broadcast to every block) or G = heads (rwridge: per-head weighted means).
 
 Why centered (not a folded bias): bf16 apply then reproduces the old eval arithmetic (``mapper.py:975-985`` casts W,
-x_mean, y_mean to the runtime dtype) and avoids bf16 cancellation between x W and x_mean W. With heads > 1 ``apply``
-uses the old per-head layout exactly (``mapper.py:1273-1306``, critic #7)::
+x_mean, y_mean to the runtime dtype) and avoids bf16 cancellation between x W and x_mean W. With one shared mean
+(G = 1, or uncentered) ``apply`` is ONE GEMM ``(x - x_mean) @ W`` over every head block (block g of the product is
+exactly head g's map; only the GEMM tiling differs from the old per-head einsum, float noise); per-head means
+(G = heads, rwridge) keep the old per-head layout (``mapper.py:1273-1306``)::
 
     Wh = W.view(d_in, heads, hd).permute(1, 0, 2)                       # [H, d_in, hd]
-    xm = x_mean expanded to [H, d_in]                                    # G = 1 -> the same row per head
-    out = einsum("bhsf,hfd->bhsd", x.unsqueeze(1) - xm[None, :, None, :], Wh) + y_mean.view(H, hd)[None, :, None, :]
+    out = einsum("bhsf,hfd->bhsd", x.unsqueeze(1) - x_mean[None, :, None, :], Wh) + y_mean.view(H, hd)[None, :, None, :]
     y = out.permute(0, 2, 1, 3).reshape(B, T, H * hd)
-
-so a concatenated [d_in, H*hd] GEMM (which accumulates differently in bf16) is never used at eval.
 
 Converted legacy formats (``kvt/migrate``): per-head ``LinearHeadMap`` -> heads concatenated along out (G = heads only
 when per-head x_means differ); uncentered KVLingo -> x_mean / y_mean None, W byte-identical; Recolor + calibration ->
@@ -30,7 +29,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Literal, get_args
@@ -139,7 +138,8 @@ class SlotLayerMap:
 
     def apply(self, x: Tensor, *, dtype: torch.dtype) -> Tensor:
         """Map concatenated features ``x`` [B, T, d_in] -> [B, T, d_out] computed in ``dtype`` (W, means and MLP cast to
-        ``dtype`` on x's device; per-head einsum when ``heads > 1``)."""
+        ``dtype`` on x's device, a no-op for a map already placed by :meth:`SlotMap.to`; one GEMM unless the means are
+        per head)."""
         _check(x.ndim == 3 and x.shape[-1] == self.d_in,
                f"L{self.target_layer}.{self.target_slot}: input {tuple(x.shape)} is not [B, T, {self.d_in}]")
         dev = x.device
@@ -148,20 +148,16 @@ class SlotLayerMap:
         xm = None if self.x_mean is None else self.x_mean.to(dev, dtype)
         ym = None if self.y_mean is None else self.y_mean.to(dev, dtype)
         H = self.heads
-        if H == 1:
+        if xm is None or xm.shape[0] == 1:
             y = (x if xm is None else x - xm[0]) @ W
             if ym is not None:
                 y = y + ym
         else:
-            # The old stacked per-head layout (mapper.py _apply_head_maps): a materialised [B, H, T, d_in] centered
-            # input and contiguous [H, d_in, hd] weights, so the bf16 GEMMs accumulate exactly as before. Uncentered
-            # maps subtract zeros (the old artifacts stored zero means), which keeps the same einsum path.
+            # per-head means (module doc): each head block centred on its own mean
             B, T = int(x.shape[0]), int(x.shape[1])
             hd = self.d_out // H
-            Wh = W.reshape(self.d_in, H, hd).permute(1, 0, 2).contiguous()
-            xm_h = x.new_zeros(H, self.d_in) if xm is None else xm.expand(H, self.d_in)
-            centered = x.unsqueeze(1) - xm_h[None, :, None, :]
-            out = torch.einsum("bhsf,hfd->bhsd", centered, Wh)
+            Wh = W.reshape(self.d_in, H, hd).permute(1, 0, 2)
+            out = torch.einsum("bhsf,hfd->bhsd", x.unsqueeze(1) - xm[None, :, None, :], Wh)
             if ym is not None:
                 out = out + ym.reshape(H, hd)[None, :, None, :]
             y = out.permute(0, 2, 1, 3).reshape(B, T, self.d_out)
@@ -267,17 +263,23 @@ class SlotMap:
         """A copy with ``meta`` updated (digest unchanged)."""
         return replace(self, meta={**self.meta, **meta})
 
-    def to(self, device: str | torch.device) -> SlotMap:
-        """A copy with every tensor on ``device`` (fp32 kept)."""
+    def to(self, device: str | torch.device | Callable[[SlotLayerMap], str | torch.device],
+           dtype: torch.dtype | None = None) -> SlotMap:
+        """A copy with every tensor on ``device`` (or ``device(layer map)`` per layer: multi-device sources) in
+        ``dtype`` (None keeps fp32). An eval places its map once on the devices and at the dtype ``apply`` runs at, so
+        no apply re-uploads or re-casts W (the same cast, done once). A cast copy's ``digest()`` is not the
+        artifact's: check the digest before casting."""
 
-        def mv(t: Tensor | None) -> Tensor | None:
-            return None if t is None else t.to(device)
+        def place(m: SlotLayerMap) -> SlotLayerMap:
+            dev = device(m) if callable(device) else device
 
-        layers = tuple(replace(m, W=mv(m.W), x_mean=mv(m.x_mean), y_mean=mv(m.y_mean),
-                               mlp=None if m.mlp is None else replace(m.mlp, up=mv(m.mlp.up), b1=mv(m.mlp.b1),
-                                                                     down=mv(m.mlp.down)))
-                       for m in self.layers)
-        return replace(self, layers=layers)
+            def mv(t: Tensor | None) -> Tensor | None:
+                return None if t is None else t.to(dev, dtype)
+
+            mlp = None if m.mlp is None else replace(m.mlp, up=mv(m.mlp.up), b1=mv(m.mlp.b1), down=mv(m.mlp.down))
+            return replace(m, W=mv(m.W), x_mean=mv(m.x_mean), y_mean=mv(m.y_mean), mlp=mlp)
+
+        return replace(self, layers=tuple(place(m) for m in self.layers))
 
     def save(self, path: Path) -> None:
         """Atomic safetensors write (``kvt.store.atomic``). Tensor names ``L{t}.{slot}.W`` / ``.x_mean`` / ``.y_mean`` /

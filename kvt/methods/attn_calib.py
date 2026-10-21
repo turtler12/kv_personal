@@ -546,7 +546,7 @@ class AttnCalib:
         steps = sorted(set.intersection(*(set(r.snaps) for r in results.values())))
         got = ctx.ckpt.load(CHECKS)
         stored = {int(k): unhexf(v) for k, v in (got[1].get("kl", {}) if got else {}).items()}  # type: ignore[union-attr]
-        speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=(), heldout=held_ex, eff_batch=1, device=device)
+        speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=(), heldout=held_ex, device=device)
         obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=None, speed=speed, device=device, memo_train=False)
         tracker = stopper(cfg.stop)
         best: SlotMap | None = None
@@ -569,6 +569,7 @@ class AttnCalib:
             if signal == "finalize":
                 reason = "finalize"
                 break
+        ctx.teacher.flush()
         if best is None:
             raise RuntimeError(f"attn_calib: no finite held-out KL among checks {tracker.curve}")
         record.update(curve=[[s, v] for s, v in sorted(tracker.curve.items())], best_step=int(tracker.best_step or 0),

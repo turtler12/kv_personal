@@ -1,5 +1,5 @@
-"""``kvt perf --pair P --stage stage1|stage2|answers|eval|all [--n N]``: time each pipeline stage at small n on the
-real models of a pair, through the real code paths, and print JSON comparable to ``docs/perf_baseline_old.md``.
+"""``kvt perf --pair P --stage stage1|stage2|answers|eval|loop|all [--n N]``: time each pipeline stage at small n on
+the real models of a pair, through the real code paths, and print JSON comparable to ``docs/perf_baseline_old.md``.
 
 Inputs are synthetic token streams at the recipe's shapes (timing depends on shapes, not on content), so no data pin
 is needed: stage-1 docs of ``docs.context_len`` tokens at ``docs.stride``; stage-2 examples with prompts of a quarter
@@ -10,7 +10,10 @@ answer cap (stop ids off, so every row runs its full budget); a choice eval of 1
 Per stage: stage 1 = capture + moments seconds per doc and the plug-in's solve (+ held-out NRMSE on the selection
 docs); stage 2 = seconds per optimizer step and per held-out check (first check includes the held-out teacher pass);
 answers = generated tok/s; eval = items/s (choice, generate) and decode tok/s; ``peak_gib`` = peak CUDA memory
-allocated in the stage. Speed knobs are the pair's (``"auto"`` resolved by the code itself, as in a pipeline run).
+allocated in the stage. loop = the fixed CPU costs of one iteration (edit a recipe, ``kvt run``) on the first repo
+pipeline that runs the pair, on its real data pins: ``plan`` (``kvt run``) vs ``nodes`` (each ``kvt step``), the
+map's inputs with the doc selection uncached / from the hot doc-set cache (a new process) / memoised (every other
+node), and the reconcile (``done()`` of every node). Speed knobs are the pair's (``"auto"`` resolved by the code itself, as in a pipeline run).
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ from kvt.evals.base import BenchItem
 from kvt.evals.benches.core import BenchBase
 
 STAGES = ("stage1", "stage2", "answers", "eval")
+"""``all``; ``loop`` (CPU only, real data pins) runs on its own."""
 
 
 def _sync() -> None:
@@ -299,6 +303,47 @@ class Perf:
         return {"choice": self._eval(choice_eval, choice, n), "generate": self._eval(gen_eval, gen, n)}
 
 
+def loop(pair: str, map_name: str) -> dict[str, object]:
+    """The iteration loop's fixed costs (module doc)."""
+    from kvt.config.load import config_root
+    from kvt.data.corpora import stage1_docs
+    from kvt.fit import fit_inputs
+    from kvt.pipeline.dag import load_context, nodes, plan
+
+    pipe = next(p for p in sorted((config_root() / "pipelines").glob("*.toml"))
+                if f'"{pair}"' in p.read_text())
+    out: dict[str, object] = {"pipeline": pipe.stem}
+
+    def timed(name: str, fn: Callable[[], object]) -> object:
+        t0 = time.perf_counter()
+        got = fn()
+        out[name] = round(time.perf_counter() - t0, 3)
+        return got
+
+    ctx = load_context(pipe)
+    dag = timed("plan_s", lambda: plan(ctx))
+    timed("nodes_s", lambda: nodes(load_context(pipe)))
+    fi = timed("fit_inputs_first_s", lambda: fit_inputs(ctx, pair, map_name))
+    timed("select_docs_uncached_s", lambda: stage1_docs(fi.method.stage1.docs, fi.src, fi.tgt, fi.tok,  # type: ignore[attr-defined]
+                                                        ctx.rules.docs))
+    fresh = load_context(pipe)
+    timed("fit_inputs_new_process_s", lambda: fit_inputs(fresh, pair, map_name))
+    timed("fit_inputs_memo_s", lambda: fit_inputs(fresh, pair, map_name))
+
+    def reconcile() -> int:
+        done = 0
+        for n in dag.steps.values():   # type: ignore[attr-defined]
+            try:
+                done += bool(n.done())
+            except Exception:  # noqa: BLE001 - as the runner: a broken predicate is "not done"
+                pass
+        return done
+
+    out["done"] = timed("reconcile_s", reconcile)
+    out["steps"] = len(dag.steps)   # type: ignore[attr-defined]
+    return out
+
+
 def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: str | None = None,
          steps: int = 6) -> dict[str, object]:
     """Time ``stage`` (or ``all``) of ``pair``'s map ``map_name`` (default: its first fitted map), or of method preset
@@ -307,6 +352,8 @@ def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: 
 
     p = load_pair(pair)
     name = map_name or next(m for m, e in p.maps.items() if e.legacy_run_key is None)
+    if stage == "loop":
+        return {"pair": pair, "map": name, "loop": loop(pair, name)}
     pf = Perf(p, name, n, preset)
     import transformers
 
@@ -325,6 +372,6 @@ def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: 
         elif s == "eval":
             out[s] = pf.eval(n)
         else:
-            raise ValueError(f"unknown stage {s!r} (one of {STAGES} or all)")
+            raise ValueError(f"unknown stage {s!r} (one of {STAGES}, loop or all)")
         pf.log(json.dumps({s: out[s]}, default=str))
     return out

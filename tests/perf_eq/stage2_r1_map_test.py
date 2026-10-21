@@ -8,7 +8,8 @@ from dataclasses import replace
 import pytest
 import torch
 
-from kvt.maps.trainable import TrainableMap, _blocked, _mm32, _split
+from kvt.gemm import mm32, split_bf16
+from kvt.maps.trainable import TrainableMap, _blocked
 from tests.stage2.conftest import distill_cfg, toy_map, toy_pair
 
 
@@ -74,9 +75,9 @@ def test_split_product_vs_fp64_at_recipe_width(dtype: torch.dtype) -> None:
     g = torch.Generator().manual_seed(0)
     x = (torch.randn(1, 64, 8192, generator=g) * 3 + 1).to(dtype)
     w = torch.randn(8192, 256, generator=g) / 90
-    (x_hi, x_lo), (w_hi, w_lo) = _split(x), _split(w)
+    (x_hi, x_lo), (w_hi, w_lo) = split_bf16(x), split_bf16(w)
     assert (x_lo is None) == (dtype == torch.bfloat16)
-    y = _blocked(x_hi, w_hi, _mm32) + (_blocked(x_hi, w_lo, _mm32) + (0 if x_lo is None else _blocked(x_lo, w_hi, _mm32)))
+    y = _blocked(x_hi, w_hi, mm32) + (_blocked(x_hi, w_lo, mm32) + (0 if x_lo is None else _blocked(x_lo, w_hi, mm32)))
     exact = x.double() @ w.double()
     assert _rel(y, exact) < 2e-5
     assert _rel(y.to(torch.bfloat16), exact) > 10 * _rel(y, exact)          # the cache's own rounding dominates
