@@ -213,6 +213,8 @@ def normalized_state_loss(
     the two typed caches.
     """
 
+    import torch
+
     if len(candidate) != len(target):
         raise ObjectiveError(
             f"typed cache layer counts differ: candidate {len(candidate)}, target {len(target)}"
@@ -246,7 +248,7 @@ def normalized_state_loss(
             scale = float(scales[slot])
             if not math.isfinite(scale) or scale <= 0.0:
                 raise ObjectiveError(f"calibration scale for slot {slot} must be finite and positive, got {scale!r}")
-            target_float = target_tensor.float()
+            target_float = target_tensor.to(candidate_tensor.device, dtype=torch.float32)
             reference = float(target_float.detach().pow(2).mean().item())
             if not math.isfinite(reference) or reference <= 1e-12:
                 raise ObjectiveError(

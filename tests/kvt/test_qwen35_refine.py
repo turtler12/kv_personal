@@ -9,6 +9,7 @@ import pytest
 import torch
 
 from kvt.distill import full_forward_kl
+from kvt.qwen35 import FullAttentionState, LinearAttentionState, Qwen35Cache
 from kvt.qwen35_map import (
     ATTENTION,
     LINEAR,
@@ -20,6 +21,7 @@ from kvt.qwen35_map import (
 )
 from kvt.qwen35_refine import (
     Stage2Config,
+    TeacherMemo,
     freeze_models,
     frozen_hybrid_cache,
     initialize_corrections,
@@ -376,6 +378,55 @@ def test_frozen_hybrid_cache_returns_extended_states_without_mutating_prefix() -
     torch.testing.assert_close(linear.conv_states[0], conv_before)
     torch.testing.assert_close(linear.recurrent_states[0], recurrent_before)
     torch.testing.assert_close(full.keys, keys_before)
+
+
+def test_teacher_memo_stores_logits_and_typed_state_on_cpu() -> None:
+    cache = Qwen35Cache(
+        (
+            FullAttentionState(
+                torch.ones(1, 1, 2, 2),
+                torch.full((1, 1, 2, 2), 2.0),
+                True,
+            ),
+            LinearAttentionState(
+                torch.full((1, 6, 2), 3.0),
+                torch.full((1, 2, 2, 2), 4.0),
+                True,
+                True,
+                True,
+            ),
+        ),
+        sequence_length=2,
+    )
+    logits = torch.arange(12, dtype=torch.float32).reshape(3, 4)
+    memo = TeacherMemo(1.0)
+
+    stored = memo.get(("heldout", 0), lambda: (logits, cache))
+
+    stored_logits, stored_cache = stored
+    assert stored_logits.device.type == "cpu"
+    assert stored_cache.length == 2
+    assert all(
+        tensor is None or tensor.device.type == "cpu"
+        for layer in stored_cache.layers
+        for tensor in (
+            (layer.keys, layer.values)
+            if isinstance(layer, FullAttentionState)
+            else (layer.conv_state, layer.recurrent_state)
+        )
+    )
+    expected_bytes = sum(
+        tensor.numel() * tensor.element_size()
+        for tensor in (
+            logits,
+            cache.layers[0].keys,
+            cache.layers[0].values,
+            cache.layers[1].conv_state,
+            cache.layers[1].recurrent_state,
+        )
+    )
+    assert memo.used == expected_bytes
+    assert memo.get(("heldout", 0), lambda: (_ for _ in ()).throw(AssertionError())) is stored
 
 
 def test_models_are_frozen_and_excluded_from_stage2_optimizer() -> None:

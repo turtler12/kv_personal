@@ -801,18 +801,68 @@ def optimize_corrections(
 
 
 class TeacherMemo:
-    """Bounded host-RAM memo of exact receiver-native policy logits."""
+    """Bounded host-RAM memo of exact receiver-native logits and typed states."""
 
     def __init__(self, budget_gb: float) -> None:
         self.budget = int(float(budget_gb) * (1 << 30))
         self.used = 0
         self.values: dict[tuple[str, int], Any] = {}
 
+    @staticmethod
+    def _cpu(value: Any) -> Any:
+        import torch
+
+        from .qwen35 import FullAttentionState, LinearAttentionState, Qwen35Cache
+
+        if isinstance(value, torch.Tensor):
+            return value.detach().to("cpu")
+        if isinstance(value, Qwen35Cache):
+            return Qwen35Cache((TeacherMemo._cpu(layer) for layer in value.layers), value.length)
+        if isinstance(value, FullAttentionState):
+            return FullAttentionState(
+                TeacherMemo._cpu(value.keys),
+                TeacherMemo._cpu(value.values),
+                value.is_initialized,
+            )
+        if isinstance(value, LinearAttentionState):
+            return LinearAttentionState(
+                TeacherMemo._cpu(value.conv_state),
+                TeacherMemo._cpu(value.recurrent_state),
+                value.is_conv_state_initialized,
+                value.is_recurrent_state_initialized,
+                value.has_previous_state,
+            )
+        if isinstance(value, tuple):
+            return tuple(TeacherMemo._cpu(item) for item in value)
+        if value is None:
+            return None
+        raise TypeError(f"teacher memo cannot store {type(value).__name__}")
+
+    @staticmethod
+    def _nbytes(value: Any) -> int:
+        import torch
+
+        from .qwen35 import FullAttentionState, LinearAttentionState, Qwen35Cache
+
+        if isinstance(value, torch.Tensor):
+            return int(value.numel() * value.element_size())
+        if isinstance(value, Qwen35Cache):
+            return sum(TeacherMemo._nbytes(layer) for layer in value.layers)
+        if isinstance(value, FullAttentionState):
+            return TeacherMemo._nbytes(value.keys) + TeacherMemo._nbytes(value.values)
+        if isinstance(value, LinearAttentionState):
+            return TeacherMemo._nbytes(value.conv_state) + TeacherMemo._nbytes(value.recurrent_state)
+        if isinstance(value, tuple):
+            return sum(TeacherMemo._nbytes(item) for item in value)
+        if value is None:
+            return 0
+        raise TypeError(f"teacher memo cannot size {type(value).__name__}")
+
     def get(self, key: tuple[str, int], build: Callable[[], Any]) -> Any:
         if key in self.values:
             return self.values[key]
-        value = build().to("cpu")
-        size = int(value.numel() * value.element_size())
+        value = self._cpu(build())
+        size = self._nbytes(value)
         if self.used + size <= self.budget:
             self.values[key] = value
             self.used += size
