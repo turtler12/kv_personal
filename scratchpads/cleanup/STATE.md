@@ -69,6 +69,8 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   interleaved with the LADDER agent's (schema.py, dag.py, globals, suites, Qwen pairs, RUN.md) and POOL agent's (kvt/data/pool.py,
   _generic-docs, pairs) in-progress edits. Both asked to reach a consistent state (~30 min); then ONE full suite on the pod,
   commit (round 3 + ladder prep + pools), push lily, then RESUME round 4 (wf_226c6ad8-f0e, round4_args.json).
+  User (17:45): round 4 = ONLY items 1-3 (args.only=true + per-area must): (1) captured-slot cache across pairs, (2) memory-derived
+  constants (AUTO_MAX_SLOTS, DEVICE_RESERVE, ACT_SLOTS, nu-sweep memory), (3) long context > 32k. Then the final clean round + docs.
 - 17:25 UTC user: start the Qwen ladder SCREEN pass right after round 3 (user will hand over an 8x H200 pod). Launch sequence:
   (1) round 3 measured -> commit + push lily; (2) LADDER agent done (screen setting, core13/screen6, data pins on /workspace,
   dry start) -> commit + push; (3) `bash scratchpads/cleanup/launch_ladder.sh <IP> <PORT> --plan-only`, check plan, then without
