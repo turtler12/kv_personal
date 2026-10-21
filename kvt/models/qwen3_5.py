@@ -371,7 +371,7 @@ class Qwen35Adapter(ModelAdapter):
             qkv = rec.get("in_proj_qkv", i)
             if qkv.shape[1] != t0:
                 raise ValueError(f"layer {i}: {qkv.shape[1]} recorded DeltaNet columns, the cache holds {t0}")
-            qkv = qkv[:, ::stride]
+            qkv = qkv[:, ::stride].contiguous() if stride > 1 else qkv   # a copy: the full recording can go
             out["q_pre"][i], out["k_pre"][i], out["v_pre"][i] = qkv[..., :kd], qkv[..., kd:2 * kd], qkv[..., 2 * kd:]
             out["a"][i] = rec.get("in_proj_a", i)[:, ::stride]
             out["b"][i] = rec.get("in_proj_b", i)[:, ::stride]

@@ -36,6 +36,7 @@ from kvt.maps.bridge import mapped_cache
 from kvt.methods.base import Stage1Context
 from kvt.methods.ridge import stage1_rules
 from kvt.models.base import Slots
+from kvt.models.placement import free_bytes
 from kvt.stats.capture import doc_slots, free_device_memory
 from kvt.stats.moments import round_features
 from kvt.store.checkpoint import hexf, unhexf
@@ -148,7 +149,14 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     """The doc loop of :func:`heldout_pass` over ``todo``, checkpointed after every doc once the digests are hashed."""
     docs = ctx.docs()
     src, tgt = ctx.models()
-    on_dev = {k: m.to(src.input_device) for k, m in maps.items()}
+    dev = src.input_device
+    need = sum(lm.W.numel() * lm.W.element_size() for m in maps.values() for lm in m.layers)
+    resident = need <= 0.5 * free_bytes(dev)    # else each map is staged per doc (Qwen3.5 nu 1..6: ~94 GiB of maps)
+    on_dev = {k: m.to(dev) for k, m in maps.items()} if resident else {}
+
+    def placed(k: str) -> SlotMap:
+        return on_dev[k] if resident else maps[k].to(dev)
+
     t0 = time.time()
     for i in todo:
         ids = torch.tensor([list(docs.select[i].ids)], dtype=torch.long)
@@ -157,34 +165,37 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
         with torch.no_grad():
             s_nrmse = _rounded(s_full if stride == 1 or not nll else _strided(s_full, stride))
             t_nrmse = _rounded(doc_slots(tgt, ids, stride=stride))
-            doc: dict[str, dict[str, Tensor]] = {k: {} for k in on_dev}
-            for k, m in on_dev.items():
+            doc: dict[str, dict[str, Tensor]] = {k: {} for k in maps}
+            values: dict[str, float] = {}
+            if nll:
+                prefix = _strided(s_full, 1, L - 2)
+                ids_t = ids.to(tgt.input_device)
+                positions = torch.arange(L - 2, dtype=torch.long)
+            for k in maps:
+                m = placed(k)       # staged ONCE per doc when not resident: the NRMSE and the boundary NLL share it
                 _accumulate(m, s_nrmse, t_nrmse, doc[k])
+                if nll and out[k].invalid is None:
+                    cache = mapped_cache(prefix, m, tgt, positions=positions, map_dtype=src.dtype,
+                                         cache_dtype=src.dtype, frozen=False)
+                    logits = tgt.forward(ids_t[:, L - 2:L - 1], cache,
+                                         position_ids=torch.tensor([[L - 2]], device=tgt.input_device)).logits
+                    values[k] = float(F.cross_entropy(logits[:, -1, :].float(), ids_t[:, L - 1]).item())
+                    del cache, logits
+                del m
             del s_nrmse, t_nrmse
+            if nll:
+                del prefix
             names = [(k, s) for k in doc for s in doc[k]]
             sums = torch.stack([doc[k][s] for k, s in names]).tolist() if names else []   # one sync per doc
             for (k, s), (err, ref) in zip(names, sums, strict=True):
                 acc = out[k].sums.setdefault(s, [0.0, 0.0])
                 acc[0] += err
                 acc[1] += ref
-            if nll:
-                prefix = _strided(s_full, 1, L - 2)
-                ids_t = ids.to(tgt.input_device)
-                positions = torch.arange(L - 2, dtype=torch.long)
-                for k, m in on_dev.items():
-                    if out[k].invalid is not None:
-                        continue
-                    cache = mapped_cache(prefix, m, tgt, positions=positions, map_dtype=src.dtype,
-                                         cache_dtype=src.dtype, frozen=False)
-                    logits = tgt.forward(ids_t[:, L - 2:L - 1], cache,
-                                         position_ids=torch.tensor([[L - 2]], device=tgt.input_device)).logits
-                    value = float(F.cross_entropy(logits[:, -1, :].float(), ids_t[:, L - 1]).item())
-                    del cache, logits
-                    if math.isfinite(value):
-                        out[k].nlls.append(value)
-                    else:
-                        out[k].invalid = f"select doc {i}: next-token NLL must be finite"
-                del prefix
+            for k, value in values.items():
+                if math.isfinite(value):
+                    out[k].nlls.append(value)
+                else:
+                    out[k].invalid = f"select doc {i}: next-token NLL must be finite"
         del s_full
         free_device_memory()
         if hashed.done() or i == todo[-1]:     # the state names its maps: saved once their digests are in

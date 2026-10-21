@@ -21,6 +21,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import ClassVar, Literal
 
+from torch import Tensor
+
 from kvt.config.schema import ReldepthRidgeConfig
 from kvt.maps.artifact import SlotLayerMap, SlotMap
 from kvt.methods.base import Record, Stage1Context, register_stage1
@@ -120,10 +122,15 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
     tgt = ctx.tgt_cache
     bands = reldepth_bands(ctx.src_cache, tgt, ctx.routing, ctx.groups, cfg.nu)
 
+    def to_host(*a: object, **kw: object) -> tuple[Tensor | None, ...]:
+        # each layer's solution leaves the moments' device at once: the moments and a sweep's maps never share it
+        # (Qwen3.5 nu 1..6: 85 GiB of moments + 94 GiB of maps)
+        return tuple(None if t is None else t.cpu() for t in ridge_from_moments(*a, **kw))  # type: ignore[arg-type]
+
     def solve_with(intercept: dict[str, bool]) -> list[SlotLayerMap]:
         return [lm for slot in tgt.slots
                 for lm in fit_layers(m, ctx.routing, ctx.groups, CacheSpec(tgt.n_layers, (slot,)),
-                                     bands[slot.name].__getitem__, ridge_from_moments,
+                                     bands[slot.name].__getitem__, to_host,
                                      lambda s: {"lam": cfg.lam, "center": cfg.center, "intercept": intercept[s],
                                                 "solve_dtype": dtype, "fallbacks": fallbacks})]
 
