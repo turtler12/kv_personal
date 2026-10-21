@@ -51,12 +51,14 @@ Objectives:
 - `kl_transition`: KL + 0.10 exact one-step recurrent transition loss
 - `kl_transition_state`: KL + 0.10 typed-state loss + 0.10 exact one-step recurrent transition loss
 
-Observed step-zero heldout objectives:
+Observed heldout objectives and gradients:
 
-- transition: `0.6730220334`
-- transition + state: `0.8701022118`
+| Arm | Step 0 | Step 5 | Step 10 | Step-10 gradient norm |
+|---|---:|---:|---:|---:|
+| transition | 0.673022 | 0.668962 | 0.656760 | 0.510890 |
+| transition + state | 0.870102 | 0.866295 | 0.853844 | 0.542374 |
 
-Both processes remain live with four GPUs occupied. TileLang kernels compiled successfully, GPU memory is approximately 20 GB on each source GPU and 78 GB on each receiver GPU, and step-zero checkpoints were written. The first eight-document optimizer step is still computing at the time of this checkpoint.
+Both processes remain live with four GPUs occupied. They completed ten real optimizer steps with nonzero gradients and improving heldout objectives. TileLang kernels compiled successfully, GPU memory is approximately 20 GB on each source GPU and 78 GB on each receiver GPU, and resumable checkpoints are advancing.
 
 ## Repairs required to make exact transition training runnable
 
@@ -76,4 +78,4 @@ Relevant commits:
 
 ## Current limitation
 
-The full-state arms have passed real optimization steps. The exact transition-aware arms have passed model loading, policy preparation, native step-zero evaluation, checkpointing, and TileLang kernel compilation, but had not yet emitted the first step-five evaluation when this report was written. Their live logs are under `/home/ubuntu/qwen35_component_campaign/transition-training-20261021/logs`.
+The full-state and exact transition-aware arms have both passed real optimization steps. This report records training acceptance, not final mapper selection. Final promotion still requires completed heldout curves and downstream benchmark comparison against the KL-only control. Live logs are under `/home/ubuntu/qwen35_component_campaign/transition-training-20261021/logs`.
