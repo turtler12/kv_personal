@@ -54,7 +54,11 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
 ## Current step
 - Done: refactor-to-SPEC (CORE + 10 modules), migrate, phase-3 integration (commit 8fc26e77), round-0 perf table in docs/SPEEDUPS.md.
 - Round 1 DONE (commit ed01c278; table in docs/SPEEDUPS.md).
-- Step 4 (since 17:10): SPEEDUP ROUND 2
+- Round 2 DONE 10:00 UTC (commit 5d9973e1; table in docs/SPEEDUPS.md; suite 1239 passed 0 failed).
+- Step 5 (10:05 UTC): ROUND 3 (adversarial): script scratchpads/cleanup/speedup_round_adv.js, args scratchpads/cleanup/round3_args.json
+  (pre = launch blockers + round-2 ifc + GLM MLA fill check + memory-derived constants; must.iteration = nu sweep), run `wf_0fb80422-be6`.
+  Workflows run 2 agents at a time; a round takes ~3 h. After it: final clean/unify round + docs + push by 14:00 UTC.
+- (old) Step 4 (since 17:10): SPEEDUP ROUND 2
   - script: `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/speedup_round.js`
   - args: `{"round": 2}`
   - run: `wf_f7be6002-d58` (DEAD, machine outage; produced nothing) -> restarted 06:50 UTC as `wf_84a8fb7b-d04`
