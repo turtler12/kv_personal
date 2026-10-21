@@ -8,7 +8,7 @@ training. At most ONE 1.7B->4B (Qwen3) reference run if needed. Report numbers; 
 Branch qwen35-mapper, worktree ~/kv_cache_qwen35; never edit ~/kv_cache, never write /workspace/kvt, never touch the
 other session's pods (dev H200 213.181.111.152:13947, ladder 212.247.220.135:13576).
 
-## Success definition (from CodeOpt, 2026-10-21)
+## Success definition (from CodeOpt, 2026-10-21; user: ONLY screen6 at n=100, never the full-n pass)
 screen6 n=100: arc (choice, option_nll letters), quality_off + longbench2_off (long-doc QA letters, think off, A prefills
 the doc), deveval (pass@1, think off), math500 (math_verify, think off), zebralogic (letters, think ON). Arms
 native:source, map:sup1k, native:receiver (qonly:receiver = floor, long-ctx only). Summary: mean per arm, 95% doc-cluster
