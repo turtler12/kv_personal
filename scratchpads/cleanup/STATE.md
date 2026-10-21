@@ -65,6 +65,13 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 23:00 UTC LAYOUT agent DONE (uncommitted; commit after a GPU full suite on the 4x H200 once the ladder is done): memory-derived
+  layouts (kvt/models/placement.py pair_layout, ModelSpec.weight_gb, pipelines gpus = "auto", `kvt run --plan --gpus 2x288`),
+  per-process fast-path checks with logged fallbacks (kvt/models/kernels.py), scratchpads/cleanup/b300_smoke.sh. B300: Triton
+  fails on cc 10.3 with the cu128 ptxas -> slow fallbacks (no Triton paged decode / CUDA graphs / Inductor fusion). Workaround on
+  the B300 for Mistral stage 2 + evals: export TRITON_PTXAS_PATH=/root/ptxas-test/x/nvidia/cuda_nvcc/bin/ptxas (12.9). Proper
+  fix (final clean round): ifc_LAYOUT.md = nvidia-cuda-nvcc-cu12==12.9.86 in pyproject + env.sh export + env artifact rebuild.
+  The knee sweep itself runs with the eager-fusion fallback (stage 1 is prefill-bound; acceptable).
 - 22:47 UTC Mistral KNEE SWEEP on the B300: /root/knee2.sh (log /root/knee.log) waits for the restore + the LAYOUT agent's
   Blackwell smoke (smoke.py) to finish, then runs the sweep. (knee.sh was killed by my own self-matching pkill.)
 - 22:45 UTC user: on Blackwell, once the code is ready and fast, LAUNCH Mistral without asking: knee sweep -> nu (user pick, else

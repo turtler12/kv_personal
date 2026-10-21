@@ -56,6 +56,9 @@ Progress:
 - 22:45 (user: don't let the B300 idle) the working tree's sdpa fallback (cuDNN dropped on cc 10.3: flash / efficient / math)
   and memory-derived layout (128B over 2 B300, source + map on GPU 0) verified on the pod -> knee sweep nu 4, 8, 12, 16
   launched 22:47 (/root/knee.sh, log /root/knee.log; restore first). Smoke runs between later steps.
+- 22:51 knee sweep running (after the Blackwell smoke; env / sdpa / kernels / graphs / e2e evals PASS with the 12.9 ptxas).
+  Blackwell cc 10.3 notes: cuDNN attention unusable (dropped automatically); Triton needs the CUDA 12.9 ptxas
+  (TRITON_PTXAS_PATH) or the paged decode / CUDA graphs / fusion fall back to slow paths.
 - next: knee table + plot -> nu -> stage 2 -> screen6 x 100 -> `final_plots/ministral-3b_mistral-128b.png`.
 
 Results: (pending) `/workspace/kvt/{stats,maps,results,runs/mistral}`; sweep table + knee plot under
