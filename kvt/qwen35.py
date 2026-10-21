@@ -330,6 +330,23 @@ def one_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen3
             f"one_step_transition token batch is {ids.shape[0]}, but cache batch is {batch}"
         )
 
+    dynamic_cache = to_dynamic(model, cache)
+    # The official cache writes the new recurrent matrix back in place. That
+    # mutates an autograd input saved by the chunk kernel, so make only this
+    # update functional. The returned state still comes from the exact native
+    # recurrence and remains attached to the mapped boundary state.
+    for layer in dynamic_cache.layers:
+        if hasattr(layer, "recurrent_states"):
+            def update_recurrent_state(
+                new: Any,
+                state_idx: int = 0,
+                **_kwargs: Any,
+            ) -> Any:
+                del state_idx
+                return new
+
+            layer.update_recurrent_state = update_recurrent_state
+
     position = torch.tensor([cache.length], device=device, dtype=torch.long)
     # Transformers normally selects the fused recurrent kernel for cached
     # one-token decode. Its current backward cannot compute gradients through
@@ -347,7 +364,7 @@ def one_step_transition(model: Any, token_ids: Any, cache: Qwen35Cache) -> Qwen3
     try:
         output = model(
             input_ids=ids,
-            past_key_values=to_dynamic(model, cache),
+            past_key_values=dynamic_cache,
             cache_position=position,
             position_ids=position.unsqueeze(0).expand(ids.shape[0], -1),
             use_cache=True,
