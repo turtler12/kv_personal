@@ -65,6 +65,7 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 16:30 UTC vLLM probe (scratchpads/cleanup/vllm_probe.md): REJECTED (mapped-KV injection HARD: 5-8 days GQA, 8-15 GLM; torch/tf pins clash; kvt decode level with vLLM, kvt 1.3-1.6x faster on many-questions-per-doc). Its leads (paged prefill, paged MLA decode, perf-stage generate discrepancy) are must.gen-eval in round4_args.json; RESUME round 4 with those args (stopAfterAudit removed). User: forget vLLM if injection is not easy; natives can use OpenRouter.
 - 14:00 UTC (07:00 PT) = the user's stop time: let round 3 finish (attack + measure), commit + push it when green, then
   HOLD: do not start round 4 / the final clean round without the user's go (the user is launching pipelines today).
 - Round-3 auditor (11:15 UTC): REMAINING_WINS: yes -> ROUND 4 after round 3 (adversarial script), seeded with: cascade
