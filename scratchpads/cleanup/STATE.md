@@ -65,6 +65,11 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 17:25 UTC user: start the Qwen ladder SCREEN pass right after round 3 (user will hand over an 8x H200 pod). Launch sequence:
+  (1) round 3 measured -> commit + push lily; (2) LADDER agent done (screen setting, core13/screen6, data pins on /workspace,
+  dry start) -> commit + push; (3) `bash scratchpads/cleanup/launch_ladder.sh <IP> <PORT> --plan-only`, check plan, then without
+  --plan-only; (4) extend the watchdog to the ladder pod (kvt status). Round 4 may continue on lily meanwhile (the pod runs a
+  fixed commit); the dev H200 stays for round 4.
 - 17:20 UTC user decisions (ladder): answers cap 1024 for ALL receivers (drop the 8B 4096 override); natives local
   (OpenRouter has only Qwen3-14B/32B, fp8/int4, mostly no logprobs -> not usable); drop long-QA thinking-on + deveval/bcb_think,
   thinking on only for zebralogic; suite core13 for the full pass; FIRST PASS = screen6 (arc, quality_off, longbench2_off,
