@@ -7,7 +7,7 @@ task = "{bench}"
 init_std = 0.02
 targets = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 seed = 0
-data = { kind = "traces", task = "{bench}", traces_eval = "{task}_traces", n_train = "{items_train}", n_heldout = "{items_heldout}", context_len = 32768, trace_tokens = "{trace_tokens}" }
+data = { kind = "traces", task = "{bench}", traces_eval = "{task}@traces", n_train = "{items_train}", n_heldout = "{items_heldout}", context_len = 32768, trace_tokens = "{trace_tokens}" }
 [cont]
 source = "stored"
 mode = "natural"

@@ -24,6 +24,16 @@ part of the recipe.
   32 the select docs (held-out NRMSE, the nu knee, k selection). Stride 16 for the train docs (every 16th position),
   stride 1 for the select docs. seed 0.
 - Units come from the POOL side of the split: `sha256('generic-v1\0side\0' + group)[:8] % 10 == 0`.
+- The rule is written once in `configs/pools/generic-mix-v1.toml` (applied by `kvt/data/pool.py`). Every build reads
+  the same units: the pin `generic-mix-units-v1`, the 8,968 pool-side candidate units of the original builder, with
+  its pinned HF sources, filters, decontamination and order in its provenance. A doc gets one unit after another
+  until the joined text reaches 32,768 tokens, so a doc is usually longer and stage 1 takes its first 32,768 tokens
+  (with the model's `seq_prefix`, e.g. Mistral's `<s>`, counted in). 48 docs per family, 240 in all; their ids put key
+  order equal to file order (first 200 = 40 per family).
+- One pin per tokenizer (`builds` in that file), named in the pair config (`map_override "stage1.docs.name"`):
+  `generic-mix-v1` (Qwen3-1.7B tokenizer, the Qwen pairs; byte-identical to the original 2026-10-16 file),
+  `generic-mix-v1-mistral-128b` (Mistral pair), `generic-mix-v1-glm5.3` (GLM pair). The maps fitted at 31,500 /
+  31,488 tokens of the Qwen-cut pool are read-only legacy entries.
 
 ## Stage 2 prompts: `generic-selfstudy-v1`
 - Units come from the SELF-STUDY side of the same split (`... % 10 == 1`): same families and sources as stage 1, never

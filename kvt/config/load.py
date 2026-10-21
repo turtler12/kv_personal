@@ -10,7 +10,7 @@ Mechanics shared by every config kind:
   task template: it is filled from one row of ``methods/_tasks.toml`` (the per-bench table: ``{task}`` = the row key,
   plus its columns), merged with the template's own optional ``[tasks.<key>]`` row (per-template columns; when the
   table exists it lists the tasks the template supports). A value that is exactly ``"{column}"`` takes the column's
-  value (any type); other strings are ``str.format``-ed. A pair names a template with ``tasks = [...]`` (below).
+  value (any type); other strings are ``str.format``-ed. A recipe names a template with ``tasks = [...]`` (below).
 * **Globals.** ``globals.toml`` (:class:`GlobalsConfig`) is loaded once per root (:func:`load_globals`).
 * **Dotted overrides** (:func:`apply_overrides`): ``{"stage1.docs.context_len": 31488}`` sets one leaf. A table value
   merges into the table already there, under the same ``kind`` rule. Every intermediate segment must already exist as
@@ -40,26 +40,32 @@ loaded on its own.
   its ``kind``). Write ``stage2 = "none"`` for a stage-1-only method. ``methods/_tasks.toml``: the per-bench table of
   the task templates (``<preset>-task.toml``).
 * ``controls/<preset>.toml``: one control task template (dispatched on ``kind``; ``_*.toml`` = shared bases).
-* ``evals/*.toml``: one table per eval, ``[<eval id>]``, holding the :class:`EvalSpec` fields except ``id``; its
-  prompt templates are the sub-table ``[<eval id>.prompt]``, merged field by field over ``[defaults.prompt]``. An
-  optional ``[defaults]`` table fills fields the entries leave out (tables merge recursively), and may come from an
-  ``extends`` base (``_*.toml``, holding only ``defaults``). An optional ``[suites]`` table maps names to eval-id arrays. Eval ids and
-  suite names must be unique across files. Every ``scorer`` must name a ``kvt.scoring.base.SCORERS`` entry (or
-  ``"none"``).
-* ``pairs/<source>__<receiver>.toml``: the :class:`PairConfig` fields. ``name`` defaults to the stem. Each
-  ``[maps.<name>]`` gives ``preset``, ``evals`` (``"selection"`` | ``"own_task"`` | a list), an optional ``override``
-  table (default empty), an optional ``legacy_run_key`` (default none; read-only migrated maps, :class:`MapEntry`) and,
-  for a task template, ``tasks = [<row keys>]``: one entry per task, named by the entry key with ``{task}`` replaced
-  (several tasks need ``{task}`` in the key). ``method`` is derived and may not be written: preset (filled), then the
-  pair's ``map_override``, then its ``stage1_context_len`` remap, then the entry's ``override``. Each
-  ``[controls.<name>]`` gives ``preset`` (``configs/controls``), ``tasks``, ``evals`` and an optional ``override``;
-  ``control`` is derived. Checks here: the source, receiver and every native model have
-  model files; every backend string parses (``"hf"`` | ``"openrouter:<endpoint>"``); an OpenRouter backend names a
-  non-legacy endpoint standing for that model (answers: the receiver); each ``legacy`` set names known endpoints of its
-  model and a model with a native backend. Cross-file rules (evals, arms, lengths, thinking, tokenizers) are
-  ``kvt.config.validate.check_pair``.
+* ``evals/*.toml``: one table per DATASET, ``[<dataset>]``: ``modes`` (its thinking modes, ``["off"]`` /
+  ``["on"]`` / ``["off", "on"]``), ``input`` / ``output`` (``"short"`` | ``"long"``; on the dataset's own table,
+  never in ``[defaults]``) and the :class:`EvalSpec` fields shared by its modes (prompt templates
+  in ``[<dataset>.prompt]``); ``[<dataset>.off]`` / ``[<dataset>.on]`` hold the fields of that mode (they win over the
+  shared ones; ``prompt`` merges field by field), ``[<dataset>.traces]`` its optional trace protocol (with its fixed
+  ``think``). The file's optional ``[defaults]`` (shared) and ``[defaults.off]`` / ``[defaults.on]`` /
+  ``[defaults.traces]`` sit below the dataset's own tables, and may come from an ``extends`` base (``_*.toml``,
+  holding only ``defaults``). Each mode resolves to the eval ``<dataset>@<mode>``, the traces to ``<dataset>@traces``
+  (``id``, ``dataset``, ``think`` are derived, never written). An optional ``[suites]`` table maps names to arrays of
+  datasets and pinned evals. Dataset and suite names must be unique across files. Every ``scorer`` must name a
+  ``kvt.scoring.base.SCORERS`` entry (or ``"none"``).
+* ``recipes.toml``: the named map / control recipes every pair shares (a pipeline job picks them by name). Each
+  ``[maps.<name>]`` gives ``preset``, ``evals`` (``"selection"`` | ``"own_task"`` | a list) and an optional
+  ``override`` table (default empty) and, for a task template, ``tasks = [<row keys>]``: one entry per task, named by
+  the entry key with ``{task}`` replaced (several tasks need ``{task}`` in the key). Each ``[controls.<name>]`` gives
+  ``preset`` (``configs/controls``), ``tasks``, ``evals`` and an optional ``override``. ``method`` / ``control`` are
+  derived and may not be written.
+* ``pairs/<source>__<receiver>.toml``: the :class:`PairConfig` fields that depend on the two models (no ``maps``,
+  ``controls``, ``evals`` or ``arms``: pipeline choices). ``name`` defaults to the stem. :func:`load_pair` resolves the
+  recipes a caller names for this pair: preset (filled), then the pair's ``map_override``, then the entry's
+  ``override``. Checks here: the source, receiver and every native model have model files; every backend string
+  parses (``"hf"`` | ``"openrouter:<endpoint>"``); an OpenRouter backend names a non-legacy endpoint standing for that
+  model (answers: the receiver). Cross-file rules are ``kvt.config.validate``.
 * ``pipelines/<name>.toml`` (or any path given to :func:`load_pipeline`): the :class:`PipelineConfig` fields, with
-  ``[[jobs]]`` and ``[[plots]]`` arrays of tables. ``name`` defaults to the stem; ``[speed]`` is optional.
+  ``[[jobs]]`` (:class:`JobConfig`: pair, maps, controls, evals, arms, ...) and ``[[plots]]`` arrays of tables.
+  ``name`` defaults to the stem; ``[speed]`` is optional. :func:`load_pipeline_pairs` loads its pairs.
 """
 
 from __future__ import annotations
@@ -69,7 +75,7 @@ import functools
 import tomllib
 import types
 import typing
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import MISSING, fields, is_dataclass
 from pathlib import Path
 from typing import Literal, TypeVar
@@ -371,8 +377,11 @@ def load_prompt_sets(*, root: Path | None = None) -> dict[str, PromptSetConfig]:
 @functools.cache
 def _globals_at(root: Path) -> GlobalsConfig:
     path = root / "globals.toml"
+    data = read_toml(path)
     try:
-        return build(GlobalsConfig, read_toml(path))
+        if isinstance(data.get("runner"), dict):
+            data = {**data, "runner": _pass_key(data["runner"])}   # type: ignore[arg-type]
+        return build(GlobalsConfig, data)
     except ConfigError as e:
         raise ConfigError(f"{path}: {e}") from None
 
@@ -481,10 +490,49 @@ def load_control(preset: str, override: Mapping[str, object] | None = None, *, t
 
 
 # ------------------------------------------------------------------------------------------------- evals
+_MODES = ("off", "on")
+_DATASET_ONLY = ("modes", "input", "output")
+"""Dataset-level keys: its thinking modes and its two length tags (only on the dataset's own table)."""
+
+
+def _dataset_evals(name: str, body: Mapping[str, object], defaults: Mapping[str, object], where: str
+                   ) -> tuple[tuple[str, ...], dict[str, dict[str, object]]]:
+    """(modes, eval id -> resolved entry) of one dataset table: shared fields = file ``[defaults]`` overlaid by the
+    dataset's; each mode (and ``traces``) = the shared fields overlaid by ``[defaults.<mode>]``, then by the dataset's
+    ``[<dataset>.<mode>]`` (tables merge recursively: ``prompt`` field by field)."""
+    if bad := sorted(set(_DATASET_ONLY) - set(body)):
+        raise ConfigError(f"{where}: {bad} must be set on the dataset's own table")
+    if bad := sorted(set(_DATASET_ONLY) & set(defaults)):
+        raise ConfigError(f"{where}: {bad} are per dataset, never in [defaults]")
+    shared = merge_tables({k: v for k, v in defaults.items() if k not in (*_MODES, "traces")},
+                          {k: v for k, v in body.items() if k not in (*_MODES, "traces")})
+    modes = shared.pop("modes", None)
+    if not (isinstance(modes, list) and modes and set(modes) <= set(_MODES) and len(set(modes)) == len(modes)):
+        raise ConfigError(f"{where}: modes = a non-empty list of {list(_MODES)}, got {modes!r}")
+    for m in _MODES:
+        if m in body and m not in modes:
+            raise ConfigError(f"{where}: [{name}.{m}] for a mode not in modes {modes}")
+    out: dict[str, dict[str, object]] = {}
+    for m in (*modes, "traces"):
+        if m == "traces" and m not in body:
+            continue
+        part = merge_tables(defaults.get(m, {}), body.get(m, {}))   # type: ignore[arg-type]
+        if bad := sorted(set(part) & {*_DATASET_ONLY, "dataset", "id"}):
+            raise ConfigError(f"{where}: {bad} are dataset-level, not in [{name}.{m}]")
+        entry = merge_tables(shared, part)
+        think = entry.pop("think", None) if m == "traces" else m
+        if m != "traces" and "think" in part:
+            raise ConfigError(f"{where}: [{name}.{m}] sets think (the mode is the table)")
+        eval_id = f"{name}@{m}"
+        out[eval_id] = {**entry, "id": eval_id, "dataset": name, "think": think}
+    return tuple(modes), out
+
+
 def load_evals(*, root: Path | None = None) -> EvalRegistry:
     """Every ``configs/evals/*.toml`` merged into one registry (see the module docstring for the file format)."""
     d = _dir(root, "evals")
     evals: dict[str, EvalSpec] = {}
+    datasets: dict[str, tuple[str, ...]] = {}
     suites: dict[str, object] = {}
     for p in sorted(d.glob("*.toml")):
         if p.stem.startswith("_"):
@@ -502,16 +550,19 @@ def load_evals(*, root: Path | None = None) -> EvalRegistry:
             if name in suites:
                 raise ConfigError(f"{p}: suite {name!r} is defined twice")
             suites[name] = ids
-        for eval_id, body in data.items():
+        for name, body in data.items():
             if not isinstance(body, Mapping):
-                raise ConfigError(f"{p}: top-level {eval_id!r} must be an eval table")
-            if eval_id in evals:
-                raise ConfigError(f"{p}: eval {eval_id!r} is defined twice")
-            check_name(eval_id, "eval")
-            entry = _inject(merge_tables(defaults, body), "id", eval_id, f"{p}:{eval_id}")
-            evals[eval_id] = _build(EvalSpec, entry, eval_id)
-            check_scorer(evals[eval_id])
-    return build(EvalRegistry, {"evals": evals, "suites": suites})
+                raise ConfigError(f"{p}: top-level {name!r} must be a dataset table")
+            if name in datasets:
+                raise ConfigError(f"{p}: dataset {name!r} is defined twice")
+            check_name(name, "dataset")
+            if "@" in name:
+                raise ConfigError(f"{p}: dataset name {name!r} may not contain '@'")
+            datasets[name], entries = _dataset_evals(name, body, defaults, f"{p}:{name}")
+            for eval_id, entry in entries.items():
+                evals[eval_id] = _build(EvalSpec, entry, eval_id)
+                check_scorer(evals[eval_id])
+    return build(EvalRegistry, {"evals": evals, "datasets": datasets, "suites": suites})
 
 
 def check_scorer(spec: EvalSpec) -> None:
@@ -522,26 +573,29 @@ def check_scorer(spec: EvalSpec) -> None:
         raise ConfigError(f"eval {spec.id}: unknown scorer {spec.scorer!r} (known: {sorted(SCORERS)})")
 
 
-# ------------------------------------------------------------------------------------------------- pairs
+# ------------------------------------------------------------------------------------------------- recipes and pairs
 _ENTRY_KEYS = frozenset({"preset", "override", "evals", "tasks"})
+_JOB_FIELDS = ("maps", "controls", "evals", "arms")
+"""Pipeline choices a pair file may not hold (SPEC section 2: a pair is what depends on its two models)."""
 
 
-def _entries(kind: str, name: str, body: object, extra: frozenset[str]) -> list[tuple[str, str | None, dict]]:
-    """A pair's ``[maps.<name>]`` / ``[controls.<name>]`` table expanded over its ``tasks``: (name, task, body)."""
+def _entries(kind: str, name: str, body: object) -> list[tuple[str, str | None, dict]]:
+    """A ``[maps.<name>]`` / ``[controls.<name>]`` recipe expanded over its ``tasks``: (name, task, body)."""
     where, what = f"{kind}.{name}", kind[:-1]
     if not isinstance(body, Mapping):
         raise ConfigError(f"{where}: must be a table")
     derived = "method" if kind == "maps" else "control"
     if derived in body:
         raise ConfigError(f"{where}: {derived} is derived from preset + override; do not write it")
-    unknown = sorted(set(body) - _ENTRY_KEYS - extra)
+    unknown = sorted(set(body) - _ENTRY_KEYS)
     if unknown or "preset" not in body or "evals" not in body:
-        raise ConfigError(f"{where}: needs preset and evals (+ optional override, tasks"
-                          f"{''.join(', ' + e for e in sorted(extra))}); unknown key(s) {unknown}")
+        raise ConfigError(f"{where}: needs preset and evals (+ optional override, tasks); unknown key(s) {unknown}")
     if not isinstance(body.get("override", {}), Mapping) or not isinstance(body["preset"], str):
         raise ConfigError(f"{where}: preset must be a string and override a table")
     tasks = body.get("tasks")
     if tasks is None:
+        if kind == "controls":
+            raise ConfigError(f"{where}: controls are task templates; name the tasks")
         return [(check_name(name, what), None, dict(body))]
     if not isinstance(tasks, list) or not tasks or len(set(tasks)) != len(tasks):
         raise ConfigError(f"{where}: tasks must be a non-empty list without duplicates")
@@ -556,48 +610,56 @@ def _scope(body: Mapping[str, object]) -> object:
 
 
 def resolve_map_method(preset: str, override: Mapping[str, object], *, map_override: Mapping[str, object],
-                       stage1_context_len: Mapping[str, int], task: str | None = None,
-                       root: Path | None = None) -> MethodConfig:
-    """A pair map's method: preset (filled with ``task``) -> ``map_override`` -> ``stage1_context_len`` remap ->
-    ``override``."""
-    data = apply_overrides(_method_data(preset, task, root), map_override)
-    docs = data.get("stage1", {}).get("docs") if isinstance(data.get("stage1"), dict) else None
-    if isinstance(docs, dict) and str(docs.get("context_len")) in stage1_context_len:
-        docs["context_len"] = stage1_context_len[str(docs["context_len"])]
-    return _build_method(preset, apply_overrides(data, override))
+                       task: str | None = None, root: Path | None = None) -> MethodConfig:
+    """A map's method for one pair: preset (filled with ``task``) -> the pair's ``map_override`` -> ``override``."""
+    return _build_method(preset, apply_overrides(apply_overrides(_method_data(preset, task, root), map_override),
+                                                 override))
 
 
-def _maps(data: Mapping[str, object], root: Path | None) -> dict[str, MapEntry]:
-    out: dict[str, MapEntry] = {}
-    for key, body in _mapping(data, "maps").items():
-        for name, task, b in _entries("maps", key, body, frozenset({"legacy_run_key"})):
-            legacy = b.get("legacy_run_key", NONE)
-            override = b.get("override", {})
-            method = resolve_map_method(b["preset"], override, map_override=_mapping(data, "map_override"),
-                                        stage1_context_len=_mapping(data, "stage1_context_len"), task=task, root=root)
-            try:
-                out[name] = MapEntry(preset=b["preset"], task=task, override=_freeze(override),  # type: ignore[arg-type]
-                                     method=method, legacy_run_key=None if legacy in (NONE, None) else legacy,
-                                     evals=_scope(b))  # type: ignore[arg-type]
-            except ConfigError as e:
-                raise ConfigError(f"maps.{name}: {e}") from None
+def recipe_table(*, root: Path | None = None) -> dict[str, dict[str, tuple[str | None, dict]]]:
+    """``configs/recipes.toml`` expanded over tasks: ``"maps"`` / ``"controls"`` -> name -> (task, body)."""
+    path = _dir(root, "recipes.toml")
+    data = read_toml(path) if path.is_file() else {}
+    if set(data) - {"maps", "controls"}:
+        raise ConfigError(f"{path}: only [maps.<name>] and [controls.<name>] tables, found {sorted(data)}")
+    out: dict[str, dict[str, tuple[str | None, dict]]] = {}
+    for kind in ("maps", "controls"):
+        out[kind] = {}
+        for key, body in _mapping(data, kind).items():
+            for name, task, b in _entries(kind, key, body):
+                if name in out[kind]:
+                    raise ConfigError(f"{path}: {kind}.{name} is defined twice")
+                out[kind][name] = (task, b)
     return out
 
 
-def _controls(data: Mapping[str, object], root: Path | None) -> dict[str, ControlEntry]:
-    out: dict[str, ControlEntry] = {}
-    for key, body in _mapping(data, "controls").items():
-        for name, task, b in _entries("controls", key, body, frozenset()):
-            if task is None:
-                raise ConfigError(f"controls.{key}: controls are task templates; name the tasks")
-            override = b.get("override", {})
-            control = load_control(b["preset"], override, task=task, root=root)
-            try:
-                out[name] = ControlEntry(preset=b["preset"], task=task, override=_freeze(override),  # type: ignore[arg-type]
-                                         control=control, evals=_scope(b))  # type: ignore[arg-type]
-            except ConfigError as e:
-                raise ConfigError(f"controls.{name}: {e}") from None
-    return out
+def _map_entry(name: str, task: str | None, b: Mapping[str, object], map_override: Mapping[str, object],
+               root: Path | None) -> MapEntry:
+    override = b.get("override", {})
+    try:
+        method = resolve_map_method(b["preset"], override, map_override=map_override, task=task,  # type: ignore[arg-type]
+                                    root=root)
+        return MapEntry(preset=b["preset"], task=task, override=_freeze(override), method=method,  # type: ignore[arg-type]
+                        evals=_scope(b))  # type: ignore[arg-type]
+    except ConfigError as e:
+        raise ConfigError(f"maps.{name}: {e}") from None
+
+
+def _control_entry(name: str, task: str, b: Mapping[str, object], root: Path | None) -> ControlEntry:
+    override = b.get("override", {})
+    try:
+        control = load_control(b["preset"], override, task=task, root=root)  # type: ignore[arg-type]
+        return ControlEntry(preset=b["preset"], task=task, override=_freeze(override),  # type: ignore[arg-type]
+                            control=control, evals=_scope(b))  # type: ignore[arg-type]
+    except ConfigError as e:
+        raise ConfigError(f"controls.{name}: {e}") from None
+
+
+def load_recipes(*, root: Path | None = None) -> tuple[dict[str, MapEntry], dict[str, ControlEntry]]:
+    """Every recipe of ``configs/recipes.toml`` resolved with no pair rule (``validate_all`` checks each resolves)."""
+    t = recipe_table(root=root)
+    return ({n: _map_entry(n, task, b, {}, root) for n, (task, b) in t["maps"].items()},
+            {n: _control_entry(n, task, b, root) for n, (task, b) in t["controls"].items()})  # type: ignore[arg-type]
 
 
 def _mapping(data: Mapping[str, object], key: str) -> Mapping[str, object]:
@@ -607,13 +669,26 @@ def _mapping(data: Mapping[str, object], key: str) -> Mapping[str, object]:
     return v  # type: ignore[return-value]
 
 
-def load_pair(name: str, *, root: Path | None = None) -> PairConfig:
-    """``configs/pairs/<name>.toml`` with every map's method resolved; models and backends checked."""
+def load_pair(name: str, *, maps: Iterable[str] = (), controls: Iterable[str] = (),
+              root: Path | None = None) -> PairConfig:
+    """``configs/pairs/<name>.toml`` with the recipes ``maps`` / ``controls`` (``configs/recipes.toml``) resolved for
+    it (:class:`PairConfig`); models and backends checked."""
     path = _dir(root, "pairs") / f"{check_name(name, 'pair')}.toml"
     data = _inject(read_toml(path), "name", name, str(path))
+    written = [f for f in _JOB_FIELDS if f in data]
+    if written:
+        raise ConfigError(f"pair {name!r}: {written} are pipeline choices (jobs.maps / controls / evals / arms; "
+                          "recipes in configs/recipes.toml), not pair fields")
+    maps, controls = tuple(dict.fromkeys(maps)), tuple(dict.fromkeys(controls))
     try:
-        data["maps"] = _maps(data, root)
-        data["controls"] = _controls(data, root)
+        table = recipe_table(root=root) if maps or controls else {"maps": {}, "controls": {}}
+        for kind, want in (("maps", maps), ("controls", controls)):
+            unknown = [w for w in want if w not in table[kind]]
+            if unknown:
+                raise ConfigError(f"unknown {kind[:-1]} recipe(s) {unknown} (configs/recipes.toml)")
+        mo = _mapping(data, "map_override")
+        data["maps"] = {m: _map_entry(m, *table["maps"][m], mo, root) for m in maps}
+        data["controls"] = {c: _control_entry(c, *table["controls"][c], root) for c in controls}  # type: ignore[arg-type]
     except ConfigError as e:
         raise ConfigError(f"pair {name!r}: {e}") from None
     try:
@@ -628,11 +703,10 @@ def load_pair(name: str, *, root: Path | None = None) -> PairConfig:
 
 
 def _check_backends(pair: PairConfig, root: Path | None) -> None:
-    """Every backend parses and names a non-legacy endpoint of its own model; legacy sets name known endpoints."""
+    """Every backend parses and names a non-legacy endpoint of its own model."""
     b = pair.backends
     wants = {"answers": (b.answers, pair.receiver), **{f"native:{m}": (s, m) for m, s in b.natives.items()}}
-    need_eps = any(s != "hf" for s, _ in wants.values()) or bool(b.legacy)
-    endpoints = load_endpoints(root=root) if need_eps else {}
+    endpoints = load_endpoints(root=root) if any(s != "hf" for s, _ in wants.values()) else {}
     for art, (spec, model) in wants.items():
         ep = BackendId.parse(spec, endpoints).endpoint
         if ep is None:
@@ -641,23 +715,33 @@ def _check_backends(pair: PairConfig, root: Path | None) -> None:
             raise ConfigError(f"pair {pair.name!r}: {art} backend {spec!r} names a legacy (read-only) endpoint")
         if ep.model != model:
             raise ConfigError(f"pair {pair.name!r}: {art} backend {spec!r} stands for {ep.model!r}, not {model!r}")
-    for art, names in b.legacy.items():
-        if art not in wants:
-            raise ConfigError(f"pair {pair.name!r}: legacy {art!r} is not an artifact of this pair "
-                              f"(answers or native:<model with a native backend>)")
-        for n in names:
-            if n not in endpoints:
-                raise ConfigError(f"pair {pair.name!r}: legacy {art}: unknown endpoint {n!r}")
-            if endpoints[n].model != wants[art][1]:
-                raise ConfigError(f"pair {pair.name!r}: legacy {art}: endpoint {n!r} stands for "
-                                  f"{endpoints[n].model!r}, not {wants[art][1]!r}")
 
 
 # ------------------------------------------------------------------------------------------------- pipelines
+def _pass_key(data: dict[str, object]) -> dict[str, object]:
+    """TOML ``pass`` (a Python keyword) -> the ``pass_`` field."""
+    if "pass" in data:
+        if "pass_" in data:
+            raise ConfigError("both pass and pass_ given")
+        data = {**{k: v for k, v in data.items() if k != "pass"}, "pass_": data["pass"]}
+    return data
+
+
 def load_pipeline(path: Path) -> PipelineConfig:
-    """A pipeline TOML (``configs/pipelines/<name>.toml`` or e.g. ``tests/e2e/tiny.toml``)."""
+    """A pipeline TOML (``configs/pipelines/<name>.toml`` or e.g. ``tests/e2e/tiny.toml``); a job without ``evals`` /
+    ``think`` gets the pipeline's."""
     path = Path(path)
-    data = _inject(read_toml(path), "name", check_name(path.stem, "pipeline"), str(path))
+    data = _pass_key(_inject(read_toml(path), "name", check_name(path.stem, "pipeline"), str(path)))
+    jobs = data.get("jobs")
+    if isinstance(jobs, list):                      # a job without its own evals / think runs the pipeline's
+        for what in ("evals", "think"):
+            default = data.get(what, [])
+            for i, job in enumerate(jobs):
+                if isinstance(job, Mapping) and what not in job:
+                    if not default:
+                        raise ConfigError(f"pipeline {path}: jobs[{i}] ({job.get('pair')}) has no {what}: set the "
+                                          f"job's {what} or the pipeline's {what}")
+                    jobs[i] = {**job, what: default}
     try:
         pipe = build(PipelineConfig, data)
     except ConfigError as e:
@@ -665,3 +749,19 @@ def load_pipeline(path: Path) -> PipelineConfig:
     for plot in pipe.plots:
         check_name(plot.name, "plot")
     return pipe
+
+
+def load_pipeline_pairs(pipe: PipelineConfig, *, root: Path | None = None) -> dict[str, PairConfig]:
+    """The pairs of ``pipe``'s jobs and plots that have a config file, each with the recipes its jobs name
+    resolved."""
+    want: dict[str, tuple[dict[str, None], dict[str, None]]] = {}
+    for j in pipe.jobs:
+        m, c = want.setdefault(j.pair, ({}, {}))
+        m.update(dict.fromkeys(j.maps))
+        c.update(dict.fromkeys(j.controls))
+    for plot in pipe.plots:
+        for p in plot.pairs:
+            want.setdefault(p, ({}, {}))
+    have = _dir(root, "pairs")
+    return {n: load_pair(n, maps=m, controls=c, root=root) for n, (m, c) in want.items()
+            if (have / f"{n}.toml").is_file()}

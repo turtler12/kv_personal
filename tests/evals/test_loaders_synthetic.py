@@ -35,7 +35,7 @@ def test_arc_exact_ids_prompt_and_label(roots, monkeypatch):
             {"id": "x", "question": "", "choices": {"text": ["a"], "label": ["A"]}, "answerKey": "A"}]
     monkeypatch.setattr(sources, "hf_dataset", lambda *a, **k: recs)
     arc = next(b for b in option_benches() if b.name == "arc_challenge")
-    spec = load_evals().evals["arc"]
+    spec = load_evals().evals["arc@off"]
     items = arc.items("eval", prompt=spec.prompt, rules=RULES)
     assert len(items) == 1                                                  # blank questions are not eligible
     it = items[0]
@@ -69,7 +69,7 @@ def test_qmsum_loader(roots, monkeypatch):
     monkeypatch.setattr(generation, "QMSUM_FILES_DIGEST", digest)
     monkeypatch.setattr(generation, "QMSUM_QUERIES_TEST", 6)
     rules = replace(RULES, benches={**RULES.benches, "qmsum": {"max_tokens": 200, "eval": (4, 2)}})  # m0 is too long
-    prompt = load_evals().evals["qmsum"].prompt
+    prompt = load_evals().evals["qmsum@off"].prompt
 
     def load(tok):  # noqa: ANN001, ANN202
         return QmsumBench(name="qmsum", task="qmsum", uses_filter=True).items("eval", prompt=prompt, rules=rules,
@@ -101,19 +101,19 @@ def test_frozen_deveval_and_bcb(roots):
     def load(b, eval_id):  # noqa: ANN001, ANN202
         return b.items("eval", prompt=evals[eval_id].prompt, rules=RULES)
 
-    it = load(DevEvalBench(name="deveval", task="deveval"), "deveval")[0]
+    it = load(DevEvalBench(name="deveval", task="deveval"), "deveval@off")[0]
     assert (it.id, it.context, it.question, it.doc) == ("pkg.f", "```Python\nimport os\n```", q, "document:repo1")
     write_raw(roots, "bcb/bcb-eval-v1.json", {"items": [
         {"id": "BigCodeBench/1", "context": "```python\nimport x\ndef task_func():\n```",
          "question": "Please provide a self-contained Python script that solves the problem above in a markdown code "
                      "block.", "meta": {"document": "lib:x"}}]})
-    it = load(BcbBench(name="bcb", task="bcb"), "bcb")[0]
+    it = load(BcbBench(name="bcb", task="bcb"), "bcb@off")[0]
     assert it.doc == "document:lib:x" and it.context.startswith("```python\n")
     write_raw(roots, "bcb/bcb-eval-v1.json", {"items": [
         {"id": "BigCodeBench/1", "context": "```python\nimport x\n```", "question": "Something else.",
          "meta": {"document": "lib:x"}}]})
     with pytest.raises(ValueError, match="frozen prompt"):
-        load(BcbBench(name="bcb", task="bcb"), "bcb_think")
+        load(BcbBench(name="bcb", task="bcb"), "bcb@on")
 
 
 def test_registry_matches_config():

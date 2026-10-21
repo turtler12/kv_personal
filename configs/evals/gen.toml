@@ -1,0 +1,128 @@
+# Generation datasets: free text scored after generation by the scorer named here (kvt/scoring/<scorer>.py; versions
+# are code constants). n = every item (DevEval 500, QMSum 274, MATH-500 500, BCB 500); a job's n / n_all cut it
+# (Mistral MATH / BCB first 200). Free-text answers have no chance level.
+# off    = old group "generation · reasoning off": sampling = old reason.SAMPLING_NOTHINK (0.7 / 0.8 / 20);
+#          budgets = old gen_*.MAX_NEW -> RETRY_MAX_NEW: DevEval 1024 -> 4096, QMSum 512 -> 1024, MATH-500 and BCB
+#          4096 -> 16384;
+# on     = old *_think gen benches (the ladder's think-code extra, every GLM gen eval): the scorer runs on the reply
+#          after </think> (score_after_think); first pass 4096 (old THINK_CODE_MAX_NEW; MATH_MAX_NEW) -> retry 8192,
+#          MATH-500 16384 (old eval-path table); sampling = old reason.SAMPLING (thinking);
+# traces = thinking off (old register_nothink_task_benches, reason_benches.py:833,852,943,949): the dataset's
+#          thinking-off first-pass budget (QMSum 512, DevEval 1024, MATH-500 / BCB 4096) with SAMPLING_NOTHINK, no
+#          retry, n = the 1013 task rcs' train items, not scored (configs/evals/long.toml explains traces).
+# input: DevEval and QMSum long (the code file above / the meeting transcript: median 980 / 11741 Qwen3 tokens, p90 3671
+# / 20871), MATH-500 and BCB short (median 66 / 279, max 714 / 1386).
+# Format: configs/evals/short.toml header.
+
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+order = "bench"
+task_splits = true
+chance = "none"
+data = ["eval-raw"]
+[defaults.prompt]
+chat_instruction = ""
+
+[defaults.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+score_after_think = false
+
+[defaults.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+score_after_think = true
+
+[defaults.traces]
+think = "off"
+mode = "traces"
+format = "chat"
+sampling = "nothink"
+budget_retry = "none"
+scorer = "none"
+score_after_think = false
+
+[deveval]
+modes = ["off", "on"]
+input = "long"
+output = "long"
+bench = "deveval"
+n = 500
+scorer = "deveval"
+label = "DevEval (code)"
+[deveval.prompt]
+context = "{code_above}"
+question = "Please complete the {name} function based on the code above.\n\n{completion}"
+[deveval.off]
+budget_first = 1024
+budget_retry = 4096
+[deveval.on]
+budget_retry = 8192
+[deveval.traces]
+budget_first = 1024
+n = 454
+
+[qmsum]
+modes = ["off", "on"]
+input = "long"
+output = "long"
+bench = "qmsum"
+n = 274
+scorer = "qmsum_judge"
+label = "QMSum (summarization)"
+[qmsum.prompt]
+context = "{transcript}"
+question = "Answer the following query about the meeting above in about 80 words.\nQuery: {query}"
+[qmsum.off]
+budget_first = 512
+budget_retry = 1024
+[qmsum.on]
+budget_retry = 8192
+[qmsum.traces]
+budget_first = 512
+n = 1280
+
+[math500]
+modes = ["off", "on"]
+input = "short"
+output = "long"
+bench = "math500"
+n = 500
+scorer = "math500"
+label = "MATH-500 (math)"
+[math500.prompt]
+context = "{problem}"
+question = 'Solve the problem above. Put your final answer within \boxed{{}}.'
+[math500.off]
+budget_first = 4096
+budget_retry = 16384
+[math500.on]
+budget_retry = 16384
+[math500.traces]
+budget_first = 4096
+n = 1280
+
+[bcb]
+modes = ["off", "on"]
+input = "short"
+output = "long"
+bench = "bcb"
+n = 500
+scorer = "bcb"
+label = "BigCodeBench (code)"
+[bcb.prompt]
+context = "```python\n{complete_prompt}\n```"
+question = "Please provide a self-contained Python script that solves the problem above in a markdown code block."
+[bcb.off]
+budget_first = 4096
+budget_retry = 16384
+[bcb.on]
+budget_retry = 8192
+[bcb.traces]
+budget_first = 4096
+n = 564

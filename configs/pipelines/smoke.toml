@@ -12,36 +12,38 @@ retries = 3
 retry_backoff_s = [10, 30, 60]
 allow_paid = false
 screen_n = 10
+pass = "screen"                      # PLAN S6: screen only (2 evals per job, screen_n 10)
+think = ["off"]                      # every job; zebralogic@on pinned where the receiver thinks
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"
 maps = ["smoke"]
 controls = []
-evals = ["quality_off", "zebralogic"]
-stop_after_screen = true        # PLAN S6: screen only (2 evals, screen_n 10)
+evals = ["quality", "zebralogic@on"]
+arms = ["native:source", "map:smoke", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "ernie-0.3b__ernie-21b"
 maps = ["smoke"]
 controls = []
-evals = ["quality_off", "deveval"]
-stop_after_screen = true        # PLAN S6: screen only (2 evals, screen_n 10)
+evals = ["quality", "deveval"]
+arms = ["native:source", "map:smoke", "native:receiver"]
 
 [[jobs]]
 pair = "ministral-3b__mistral-128b"
 maps = ["smoke"]
 controls = []
-evals = ["quality_off", "zebralogic_cot"]
-stop_after_screen = true        # PLAN S6: screen only (2 evals, screen_n 10)
+evals = ["quality", "zebralogic"]
+arms = ["native:source", "map:smoke", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-0.6b__qwen3-1.7b"
 maps = ["smoke", "ridge_smoke", "heterofold_smoke", "rwridge_smoke"]
 controls = ["lora_smoke", "sft_smoke"]
-evals = ["quality_off", "zebralogic"]
-stop_after_screen = true        # PLAN S6: screen only (2 evals, screen_n 10)
+evals = ["quality", "zebralogic@on"]
+arms = ["native:source", "map:*", "control:*", "native:receiver"]
 
 [[plots]]
 name = "qwen-smoke"
-kind = "pair"
-pair = "qwen3-1.7b__qwen3-4b"
+pairs = ["qwen3-1.7b__qwen3-4b"]
+arms = ["natives", "generic", "task", "controls", "qonly"]

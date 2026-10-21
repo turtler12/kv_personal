@@ -1,6 +1,7 @@
-# Ministral-3-3B -> Mistral-Medium-3.5-128B (1018 study): the generic KVLingo map "sup1k_nu16" (the 1018 winner,
-# legacy_rc/1018_mistral_sup1k_nu16_bos_L31500.json = rc-fdbb2bdf6ef3: nu 16, stage-1 docs at 31500 tokens, <s> first)
-# on the pair's mistral13 selection (DevEval 500, QMSum 274, every other eval its first 200), plus the pair plot.
+# Ministral-3-3B -> Mistral-Medium-3.5-128B (1018 study): the generic KVLingo map "sup1k_nu16" (nu 16, stage-1 docs at
+# 32768 tokens of the 128B-cut pool: the pair's map_override) on the mistral13 protocol (old full_evals.sh; DECISIONS
+# #8: full18 without the long-QA _think evals, ZebraLogic as zebralogic_cot for the never-thinking receiver; DevEval 500
+# and QMSum 274 = every item, every other eval its first 200), plus the pair plot.
 # Layout (pair [layout]): the 128B is pipelined over 3 GPUs with the 3B source + map on the first; the 3B natives take 1.
 # 4 GPUs = one 3-GPU slot (answers / stats / fit / 128B natives / mapped evals, one at a time) + one 1-GPU slot (3B
 # natives). Paid: only the QMSum key-fact judge.
@@ -14,9 +15,12 @@ screen_n = "none"                    # globals runner.screen_n (100)
 pair = "ministral-3b__mistral-128b"
 maps = ["sup1k_nu16"]
 controls = []
-evals = []                           # the pair's whole selection (mistral13)
+evals = ["mistral13"]
+think = ["off"]                      # never thinks: ZebraLogic = its visible-CoT protocol (zebralogic@off)
+n = { "deveval" = 500, "qmsum" = 274 }
+n_all = 200
+arms = ["native:source", "map:sup1k_nu16", "native:receiver"]
 
 [[plots]]
 name = "mistral-pair"
-kind = "pair"
-pair = "ministral-3b__mistral-128b"
+pairs = ["ministral-3b__mistral-128b"]

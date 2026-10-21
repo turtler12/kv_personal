@@ -261,7 +261,7 @@ def step_key(kind: str, output_key: str, extent: Mapping[str, object]) -> str:
 
 
 def step_id(kind: str, *segments: str) -> str:
-    """A LOGICAL step id ``<kind>/<seg>/...`` (e.g. ``eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality_off/screen``,
+    """A LOGICAL step id ``<kind>/<seg>/...`` (e.g. ``eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality@off/screen``,
     ``fit/<pair>/<map>``, ``native/<model>/<eval>/<phase>``, ``plot/<plot>/<phase>``): human-readable, stable across a
     fit finishing, and the path of the step's logs (``kvt.paths.run_log_rel``)."""
     if kind not in STEP_EXTENTS:

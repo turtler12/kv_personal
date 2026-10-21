@@ -81,7 +81,7 @@ def _fit(a: argparse.Namespace) -> int:
     from kvt.fit import config_context, fit_inputs, nu_sweep
 
     nus = tuple(int(x) for x in a.nu.split(","))
-    fi = fit_inputs(config_context((a.pair,)), a.pair, a.map)
+    fi = fit_inputs(config_context((a.pair,), maps=(a.map,)), a.pair, a.map)
     print(nu_sweep(fi, nus, speed=SpeedConfig().over(fi.pair.speed), log=lambda s: print(s, flush=True)))
     return 0
 
@@ -305,7 +305,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--pair", required=True)
     sp.add_argument("--stage", required=True, choices=("stage1", "nu", "stage2", "answers", "eval", "loop", "all"))
     sp.add_argument("--n", type=int, default=8, help="docs / examples / rows / items per stage")
-    sp.add_argument("--map", help="the pair's map whose recipe is timed (default: its first fitted map)")
+    sp.add_argument("--map", help="the map recipe timed on the pair (configs/recipes.toml; or --preset)")
     sp.add_argument("--preset", help="time this method preset on the pair's models instead of a pair map")
     sp.add_argument("--steps", type=int, default=6, help="stage-2 optimizer steps")
     sp.add_argument("--nu", help="comma-separated nu values of --stage nu")

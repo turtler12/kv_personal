@@ -98,14 +98,12 @@ def smoke_pair(source: ModelSpec, receiver: ModelSpec, slot_map, *, map_dtype: t
 
 
 def smoke_pair_map(pair: str, map_name: str, **kw: object) -> Mapping[str, object]:
-    """``kvt smoke --pair P --map M``: the pair's fitted (or migrated legacy) map from the hot tree."""
+    """``kvt smoke --pair P --map M``: the pair's fitted map (recipe ``M``) from the hot tree."""
     from kvt import paths
     from kvt.fit import config_context, fit_inputs
     from kvt.maps.artifact import SlotMap
 
-    ctx = config_context((pair,))
+    ctx = config_context((pair,), maps=(map_name,))
     p = ctx.pairs[pair]
-    legacy = p.maps[map_name].legacy_run_key
-    rel = paths.legacy_map_file_rel(pair, legacy) if legacy else \
-        paths.map_file_rel(pair, fit_inputs(ctx, pair, map_name).run_key)
+    rel = paths.map_file_rel(pair, fit_inputs(ctx, pair, map_name).run_key)
     return smoke_pair(ctx.models[p.source], ctx.models[p.receiver], SlotMap.load(paths.hot(rel)), **kw)   # type: ignore[arg-type]

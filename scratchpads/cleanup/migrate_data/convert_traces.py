@@ -4,7 +4,7 @@ The old store kept the receiver's native first passes on each bench's task split
 ``reason/<task>_task_<train|val>/native/8B/full-<hash>.jsonl`` (first line ``{"settings": ...}``, then one row per item,
 a later row of an id replacing an earlier one). The current code generates the same rows in the ``traces`` step
 (``kvt.evals.run`` on ``kvt.evals.traces.receiver_arm``) into ``results/<eval>/<arm>/<result_key>.jsonl``. This
-script writes, for every planned ``<task>_traces`` x split, that file under ``$KVT_HOT`` exactly as a fresh step would
+script writes, for every planned ``<task>@traces`` x split, that file under ``$KVT_HOT`` exactly as a fresh step would
 (same header fields, result key, row fields), holding only the legacy rows that the current code would have produced
 from the same inputs; the pipeline's traces step then generates the rest (todo = wanted - present).
 
@@ -88,7 +88,7 @@ class Target:
 # ------------------------------------------------------------------------------------------------- planned nodes
 def planned_targets() -> tuple[list[Target], dict[tuple[str, str], str], dict[tuple[str, str], list[Any]]]:
     """The traces files of the qwen8b-task pipeline, the result key each node's body resolves and the (shard) nodes
-    per file; when the pipeline does not load, the same files from the task table (``<task>_traces``, items_train /
+    per file; when the pipeline does not load, the same files from the task table (``<task>@traces``, items_train /
     items_heldout) with no keys or nodes."""
     try:
         from kvt.pipeline.dag import load_context, plan
@@ -114,8 +114,8 @@ def planned_targets() -> tuple[list[Target], dict[tuple[str, str], str], dict[tu
     table = tomllib.loads((paths.configs_dir() / "methods" / "_tasks.toml").read_text())
     out = []
     for task, row in table.items():
-        out += [Target(f"{task}_traces", "task_train", int(row["items_train"])),
-                Target(f"{task}_traces", "task_val", int(row["items_heldout"]))]
+        out += [Target(f"{task}@traces", "task_train", int(row["items_train"])),
+                Target(f"{task}@traces", "task_val", int(row["items_heldout"]))]
     return sorted(out, key=lambda t: (t.eval_id, t.items)), {}, {}
 
 

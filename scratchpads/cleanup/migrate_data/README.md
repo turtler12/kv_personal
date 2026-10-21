@@ -84,3 +84,20 @@ Run 2026-10-21 on the dev pod: lily tree, `KVT_HOT=/root/kvt-traces-stage`. Ever
 
 The `served` field records the pinned revision, with gpu / tf / torch set to "unknown" because the old rows did not
 record them. The header has `code_commit` "unknown", as the step writes it. None of these fields are keyed.
+
+## Eval ids: dataset x think (rekey_results.py)
+
+Since 2026-10-21 an eval is a dataset under a thinking mode: `quality_off` -> `quality@off`, `quality_think` ->
+`quality@on`, `zebralogic` -> `zebralogic@on`, `zebralogic_cot` -> `zebralogic@off`, `deveval` -> `deveval@off`,
+`deveval_think` -> `deveval@on`, `<dataset>_traces` -> `<dataset>@traces` (`OLD2NEW` in the script). The eval id is the
+result directory and the `eval` field of every result key, so every result file moves and gets a new key; nothing
+else in a key changed (the new registry reproduces every old protocol; checked per file).
+
+`rekey_results.py` re-keys `results/<old id>/...` (base, shards, scores, sidecars) to exactly the path, key and header
+the new code plans, archives the originals under `<root>/_archive/rekey-eval-ids/` (never deletes), and refuses any
+stem whose old key does not recompute from its header or whose bench / version / protocol / globals differ from what
+the new code computes. Dry run by default; `--apply` writes. `test_rekey_results.py` tests it (run on the pod).
+
+Dry run 2026-10-21 against `/workspace/kvt` while the ladder pod was still writing (`rekey_dryrun_2026-10-21.txt`):
+100 result stems, 370 file renames, 0 refused, 9 writer `.tmp` files left alone. Run it again with `--apply` after the
+ladder pod has finished (then `kvt run <pipeline> --replan`: the frozen plans name the old step ids).

@@ -40,24 +40,31 @@ def _base() -> tuple[dict, EvalRegistry, dict, dict, object]:
 
 
 @functools.cache
-def _pair(name: str):  # noqa: ANN202
-    return load_pair(name)
+def _pair(name: str, maps: tuple[str, ...] = (), controls: tuple[str, ...] = ()):  # noqa: ANN202
+    return load_pair(name, maps=maps, controls=controls)
 
 
 def job(pair: str, maps: list[str] = (), controls: list[str] = (), evals: list[str] = (),  # type: ignore[assignment]
-        screen_only: bool = False) -> str:
+        arms: list[str] | None = None, think: list[str] = ("off",)) -> str:  # type: ignore[assignment]
+    """A ``[[jobs]]`` table; ``arms`` default: both natives + every map and control of the job."""
     q = lambda xs: "[" + ", ".join(f'"{x}"' for x in xs) + "]"  # noqa: E731
+    if arms is None:
+        arms = ["native:source", *(["map:*"] if maps else []), *(["control:*"] if controls else []), "native:receiver"]
     return (f'[[jobs]]\npair = "{pair}"\nmaps = {q(maps)}\ncontrols = {q(controls)}\nevals = {q(evals)}\n'
-            f'stop_after_screen = {str(screen_only).lower()}\n')
+            f'think = {q(think)}\narms = {q(arms)}\n')
 
 
-def ctx_for(tmp_path: Path, body: str, *, gpus: int = 8, paid: bool = True, **pairs: object) -> PlanContext:
+def ctx_for(tmp_path: Path, body: str, *, gpus: int = 8, paid: bool = True, pass_: str | None = None,
+            **pairs: object) -> PlanContext:
+    """The plan context of ``body`` (``pass_``: the pipeline's pass); ``pairs`` replace loaded pairs (with their own
+    maps)."""
     path = tmp_path / "p.toml"
     plots = "" if "[[plots]]" in body else "plots = []\n"
+    plots += "" if pass_ is None else f'pass = "{pass_}"\n'
     path.write_text(HEADER.format(gpus=gpus, paid=str(paid).lower()) + plots + body)
     pipe = load_pipeline(path)
     models, evals, endpoints, prompts, rules = _base()
-    ps = {j.pair: _pair(j.pair) for j in pipe.jobs}
+    ps = {j.pair: _pair(j.pair, j.maps, j.controls) for j in pipe.jobs if j.pair not in pairs}
     ps.update(pairs)  # type: ignore[arg-type]
     return PlanContext(pipeline=pipe, path=path, pairs=ps, models=models, evals=evals, endpoints=endpoints,
                        prompts=prompts, rules=rules)  # type: ignore[arg-type]
@@ -91,14 +98,15 @@ def test_repo_pipelines_plan_cleanly_and_stably(name: str) -> None:
 def test_natives_shared_across_pairs_collapse() -> None:
     path = Path(__file__).resolve().parents[2] / "configs" / "pipelines" / "example.toml"
     dag = plan(load_context(path))
-    src = nodes(dag, "native", model="qwen3-1.7b", eval="quality_off", arm="native")
+    src = nodes(dag, "native", model="qwen3-1.7b", eval="quality@off", arm="native")
     ids = {n.key.name.split("/shard")[0] for n in src}                       # 4 ladder jobs, one screen + one full
     assert len(ids) == 2 and {n.phase for n in src} == {"screen", "full"}
     assert by_kind(dag)["answers"] == 5                                       # one answer set per receiver
 
 
 def test_stats_shared_by_nu_variants(tmp_path: Path) -> None:
-    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k", "sup1k_nu16"], evals=["zebralogic"])))
+    arms = ["native:source", "map:sup1k", "native:receiver"]
+    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k", "sup1k_nu16"], evals=["zebralogic@on"], arms=arms)))
     assert not dag.errors(), errors(dag)
     stats, fits = nodes(dag, "stats"), nodes(dag, "fit")
     assert len(stats) == 1 and len(fits) == 2
@@ -107,17 +115,17 @@ def test_stats_shared_by_nu_variants(tmp_path: Path) -> None:
     assert len(answers) == 1 and all(answers[0].key in f.deps for f in fits)
     assert answers[0].res.gpus == 0 and "openrouter:glm5.3-zai-fp8" in answers[0].res.tokens
     assert {n.phase for n in nodes(dag, "eval", arm="map:sup1k")} == {"screen", "full"}
-    assert not nodes(dag, "eval", arm="map:sup1k_nu16")              # fitted, but not an arm of this pair
+    assert not nodes(dag, "eval", arm="map:sup1k_nu16")              # fitted, but not an arm of this job
 
 
 def test_task_arms_only_on_their_own_bench(tmp_path: Path) -> None:
-    body = job(Q8, ["sup1k", "task_quality"], ["lora_r3_task_quality"], ["quality_off", "quality_think"])
+    body = job(Q8, ["sup1k", "task_quality"], ["lora_r3_task_quality"], ["quality@off", "quality@on"])
     dag = plan(ctx_for(tmp_path, body))
     assert not dag.errors(), errors(dag)
     task = nodes(dag, "eval", arm="map:task_quality")
     ctrl = nodes(dag, "eval", arm="control:lora_r3_task_quality")
-    assert {n.spec.args["eval"] for n in task} == {"quality_think"} == {n.spec.args["eval"] for n in ctrl}
-    assert {n.spec.args["eval"] for n in nodes(dag, "eval", arm="map:sup1k")} == {"quality_off", "quality_think"}
+    assert {n.spec.args["eval"] for n in task} == {"quality@on"} == {n.spec.args["eval"] for n in ctrl}
+    assert {n.spec.args["eval"] for n in nodes(dag, "eval", arm="map:sup1k")} == {"quality@off", "quality@on"}
     traces = nodes(dag, "traces")
     assert sorted({(n.spec.args["items"], n.spec.args["n"]) for n in traces}) == [("task_train", 1280),
                                                                                   ("task_val", 99)]
@@ -125,34 +133,34 @@ def test_task_arms_only_on_their_own_bench(tmp_path: Path) -> None:
     fit = next(n for n in nodes(dag, "fit") if n.spec.args["map"] == "task_quality")
     ctl = nodes(dag, "control")[0]
     assert {t.key for t in traces} <= set(fit.deps) and {t.key for t in traces} <= set(ctl.deps)
-    # natives / qonly arms are not restricted; arms naming maps outside the job vanish
+    # a glob matches only the job's maps
     assert not nodes(dag, "eval", arm="map:task_bcb")
 
 
 def test_scores_plots_and_phase_order(tmp_path: Path) -> None:
     body = job(Q8, ["sup1k"], evals=["deveval", "hellaswag"]) + \
-        '[[plots]]\nname = "q8"\nkind = "pair"\npair = "' + Q8 + '"\n'
+        '[[plots]]\nname = "q8"\npairs = ["' + Q8 + '"]\n'
     dag = plan(ctx_for(tmp_path, body))
     assert not dag.errors(), errors(dag)
     assert len(nodes(dag, "scorer_env")) == 1
     s_full = next(n for n in nodes(dag, "score", arm="map:sup1k") if n.phase == "full")
     s_screen = next(n for n in nodes(dag, "score", arm="map:sup1k") if n.phase == "screen")
-    e_full = [n for n in nodes(dag, "eval", arm="map:sup1k", eval="deveval") if n.phase == "full"]
+    e_full = [n for n in nodes(dag, "eval", arm="map:sup1k", eval="deveval@off") if n.phase == "full"]
     shards = sorted(tuple(n.spec.extent["shard"]) for n in e_full)
     assert len(shards) > 1 and shards == [(i, len(shards)) for i in range(len(shards))]
     assert s_screen.key in s_full.deps and {n.key for n in e_full} <= set(s_full.deps)
     assert all(s_screen.key in n.deps for n in e_full)                       # screen, score, then full
-    assert not nodes(dag, "score", eval="hellaswag")                       # choice evals are scored in run
+    assert not nodes(dag, "score", eval="hellaswag@off")                     # choice evals are scored in run
     plot_screen = next(n for n in nodes(dag, "plot") if n.phase == "screen")
     assert s_screen.key in plot_screen.deps
-    hs = next(n for n in nodes(dag, "eval", arm="map:sup1k", eval="hellaswag") if n.phase == "screen")
+    hs = next(n for n in nodes(dag, "eval", arm="map:sup1k", eval="hellaswag@off") if n.phase == "screen")
     assert hs.key in plot_screen.deps
     order = dag.order(dag.ready(frozenset()))
     assert order[0].kind in ("weights", "answers", "stats")               # critical path first
 
 
 def test_paid_calls_need_allow_paid(tmp_path: Path) -> None:
-    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic", "qmsum_think"]), paid=False))
+    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic@on", "qmsum@on"]), paid=False))
     text = errors(dag)
     assert "paid OpenRouter calls without allow_paid" in text and "'answers'" in text
     assert "'native:glm5.3'" in text and "qmsum_judge" in text
@@ -160,57 +168,48 @@ def test_paid_calls_need_allow_paid(tmp_path: Path) -> None:
 
 
 def test_thinking_and_choice_backends_refused(tmp_path: Path) -> None:
-    glm = _pair(GLM)
-    bad = replace(glm, evals=replace(glm.evals, add=("deveval", "hellaswag")))
-    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"]), **{GLM: bad}))
+    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["think_only", "deveval", "hellaswag"])))
     text = errors(dag)
     assert "thinking off requested, but glm5.3 is thinking='always'" in text
     assert "choice evals run locally" in text
 
 
-def test_job_evals_must_be_in_the_selection(tmp_path: Path) -> None:
-    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["quality_off"])))
-    assert "not in the pair's selection" in errors(dag)
+def test_job_evals_must_be_known(tmp_path: Path) -> None:
+    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["think_only", "ghost"])))
+    assert "unknown evals / datasets / suites ['ghost']" in errors(dag)
 
 
 def test_mla_attn_calib_refused_at_plan(tmp_path: Path) -> None:
     glm = _pair(GLM)
     hf = MapEntry(preset="heterofold", task=None, override=FrozenMap(), method=load_method("heterofold"),
-                  legacy_run_key=None, evals="selection")
+                  evals="selection")
     pair = replace(glm, maps=FrozenMap({**glm.maps, "hf": hf}))
-    dag = plan(ctx_for(tmp_path, job(GLM, ["hf"], evals=["zebralogic"]), **{GLM: pair}))
+    dag = plan(ctx_for(tmp_path, job(GLM, ["hf"], evals=["zebralogic@on"]), **{GLM: pair}))
     assert "ATTENTION_OUTPUT" in errors(dag)
 
 
 def test_trace_budget_must_fit(tmp_path: Path) -> None:
     evals = _base()[1]
-    tr = evals.evals["zebralogic_traces"]
-    small = EvalRegistry(evals=FrozenMap({**evals.evals, "zebralogic_traces": replace(tr, budget_first=1000)}),
+    tr = evals.evals["zebralogic@traces"]
+    small = EvalRegistry(evals=FrozenMap({**evals.evals, "zebralogic@traces": replace(tr, budget_first=1000)}),
+                         datasets=evals.datasets,
                          suites=evals.suites)
-    ctx = ctx_for(tmp_path, job("qwen3-0.6b__qwen3-1.7b", [], ["lora_smoke"], ["zebralogic"]))
+    ctx = ctx_for(tmp_path, job("qwen3-0.6b__qwen3-1.7b", [], ["lora_smoke"], ["zebralogic@on"]))
     dag = plan(replace(ctx, evals=small))
-    assert "trace_tokens 1024 (+64) > zebralogic_traces.budget_first 1000" in errors(dag)
+    assert "trace_tokens 1024 (+64) > zebralogic@traces.budget_first 1000" in errors(dag)
     ok = plan(ctx)
     assert not ok.errors(), errors(ok)
 
 
-def test_legacy_natives_and_legacy_map(tmp_path: Path) -> None:
-    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic"])))
-    assert not nodes(dag, "native", model="glm5.3")                    # migrated legacy rows: plotted, never run
-    assert any("read-only legacy rows" in i.msg for i in dag.issues)
-    mis = "ministral-3b__mistral-128b"
-    m = _pair(mis)
-    m = replace(m, arms=(*m.arms, "map:legacy_sup1k"))
-    dag = plan(ctx_for(tmp_path, job(mis, ["legacy_sup1k"], evals=["quality_off"]), **{mis: m}))
+def test_openrouter_natives_are_planned(tmp_path: Path) -> None:
+    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic@on"])))
     assert not dag.errors(), errors(dag)
-    assert not nodes(dag, "fit")
-    mapped = nodes(dag, "eval", arm="map:legacy_sup1k")
-    assert mapped and all(n.phase == "full" or {d.kind for d in n.deps} == {"weights"} for n in mapped)
-    assert any("read-only legacy map rc-f6d4a0544319" in i.msg for i in dag.issues)
+    recv = nodes(dag, "native", model="glm5.3")
+    assert recv and all(n.res.gpus == 0 and "openrouter:glm5.3-zai-fp8" in n.res.tokens for n in recv)
 
 
 def test_gpus_must_fit_the_pod(tmp_path: Path) -> None:
-    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic"]), gpus=4))
+    dag = plan(ctx_for(tmp_path, job(GLM, ["sup1k"], evals=["zebralogic@on"]), gpus=4))
     assert "layout.fit needs 8 GPUs > pipeline gpus 4" in errors(dag)
 
 
@@ -221,12 +220,11 @@ def test_restrict_to_scorer_envs(tmp_path: Path) -> None:
 
 
 def test_logical_ids_weights_and_screen_only(tmp_path: Path) -> None:
-    body = job(Q8, ["sup1k"], evals=["deveval"], screen_only=True) + '[[plots]]\nname = "q8"\nkind = "pair"\npair = "' \
-        + Q8 + '"\n'
-    dag = plan(ctx_for(tmp_path, body))
+    body = job(Q8, ["sup1k"], evals=["deveval"]) + '[[plots]]\nname = "q8"\npairs = ["' + Q8 + '"]\n'
+    dag = plan(ctx_for(tmp_path, body, pass_="screen"))
     assert not dag.errors(), errors(dag)
     fit = dag.steps[StepKey("fit", f"{Q8}/sup1k")]
-    assert dag.steps[StepKey("eval", f"{Q8}/map:sup1k/deveval/screen")].deps[0] == fit.key
+    assert dag.steps[StepKey("eval", f"{Q8}/map:sup1k/deveval@off/screen")].deps[0] == fit.key
     assert {StepKey("weights", "qwen3-1.7b"), StepKey("weights", "qwen3-8b")} <= set(fit.deps)
     assert all(not n.deps for n in nodes(dag, "weights"))
     assert {n.phase for k in ("eval", "native", "score", "plot") for n in nodes(dag, k)} == {"screen"}
@@ -238,10 +236,11 @@ def test_plan_diff_lists_added_removed_and_changed_nodes(tmp_path: Path) -> None
     b = plan(ctx_for(tmp_path, job(Q8, ["sup1k"], evals=["deveval", "bcb"])))
     assert plan_diff(a.to_json(), a) == []
     diff = plan_diff(a.to_json(), b)
-    assert diff and all(x.startswith("+ ") for x in diff) and any("/bcb/" in x for x in diff)
+    assert diff and all(x.startswith("+ ") for x in diff) and any("/bcb@off/" in x for x in diff)
     evals = _base()[1]
-    spec = evals.evals["deveval"]
-    edited = EvalRegistry(evals=FrozenMap({**evals.evals, "deveval": replace(spec, seed=spec.seed + 1)}),
+    spec = evals.evals["deveval@off"]
+    edited = EvalRegistry(evals=FrozenMap({**evals.evals, "deveval@off": replace(spec, seed=spec.seed + 1)}),
+                          datasets=evals.datasets,
                           suites=evals.suites)
     ctx = ctx_for(tmp_path, job(Q8, ["sup1k"], evals=["deveval"]))
     changed = plan_diff(a.to_json(), plan(replace(ctx, evals=edited)))

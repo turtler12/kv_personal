@@ -22,7 +22,6 @@ import json
 import os
 import sys
 import time
-from dataclasses import dataclass
 from pathlib import Path
 
 import torch
@@ -31,21 +30,12 @@ from kvt.config.load import load_globals, load_models
 from kvt.config.schema import Sampling, SpeedConfig
 from kvt.engine.base import item_seed
 from kvt.gen.base import GenRequest
+from kvt.evals.arms import NativePrefix
 from kvt.gen.local import LocalGenerator
 from kvt.models import registry
-from kvt.models.base import ModelAdapter, NativeCache, Placement
+from kvt.models.base import ModelAdapter, Placement
 
 THINK = Sampling(temperature=0.6, top_p=0.95, top_k=20)
-
-
-@dataclass
-class _Prefix:
-    key: str
-    length: int
-    ids: tuple[int, ...]
-
-    def build(self, receiver: ModelAdapter) -> NativeCache:
-        return receiver.prefill(torch.tensor([self.ids], device=receiver.input_device)).cache
 
 
 def _ids(g: torch.Generator, n: int) -> list[int]:
@@ -87,8 +77,8 @@ def _time(gen: LocalGenerator, reqs: list[GenRequest]) -> tuple[dict[str, float]
 
 
 def _scenarios(g: torch.Generator) -> dict[str, list[GenRequest]]:
-    docs = [_Prefix(f"d{d}", 2000, tuple(_ids(g, 2000))) for d in range(8)]
-    long = _Prefix("long", 28000, tuple(_ids(g, 28000)))
+    docs = [NativePrefix(f"d{d}", tuple(_ids(g, 2000))) for d in range(8)]
+    long = NativePrefix("long", tuple(_ids(g, 28000)))
     budgets = [64] * 32 + [256] * 16 + [1024] * 8 + [2048] * 8
     return {
         "one": [_req("o0", _ids(g, 300), 512, None)],
@@ -140,7 +130,7 @@ def main() -> None:
     try:   # shared-prefix (cascade) kernels vs the same rows without groups: 64 greedy rows on 8 documents
         from kvt.models import gqa_decode
 
-        docs = [_Prefix(f"c{d}", 4000, tuple(_ids(torch.Generator().manual_seed(d), 4000))) for d in range(8)]
+        docs = [NativePrefix(f"c{d}", tuple(_ids(torch.Generator().manual_seed(d), 4000))) for d in range(8)]
         g2 = torch.Generator().manual_seed(9)
         reqs = [_req(f"c{i}", list(docs[i // 8].ids) + _ids(g2, 40), 96, None, docs[i // 8]) for i in range(64)]
         keep = gqa_decode.CASCADE_L2

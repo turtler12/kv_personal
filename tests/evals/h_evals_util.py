@@ -82,11 +82,16 @@ def item(i: int, doc: str = "d0", gold: str = "B", context: str | None = None, n
 
 
 def make_spec(**kw) -> EvalSpec:  # noqa: ANN003
-    base = dict(id="fake_gen", bench="fakebench", mode="generate", format="chat", split="ctx", thinking=True,
+    """A fake eval: ``dataset`` (default ``fake_gen``) under ``thinking`` (bool, default True); its id is derived
+    (``<dataset>@<on|off>``, ``<dataset>@traces`` for ``mode="traces"``)."""
+    base = dict(dataset="fake_gen", bench="fakebench", mode="generate", format="chat", split="ctx",
                 budget_first=16, budget_retry=48, sampling="think", order="bench", prompt=TEMPLATES, n=10,
-                scorer="letter", score_after_think=False, group="g", label="Fake", chance=None, map_dtype="fp32",
-                seed=0, task_splits=True, data=())
+                scorer="letter", score_after_think=False, input="short", label="Fake", chance=None, map_dtype="fp32",
+                seed=0, task_splits=True, data=(), output="short")
+    thinking = kw.pop("thinking", True)
     base.update(kw)
+    base["think"] = "on" if thinking else "off"
+    base["id"] = f"{base['dataset']}@{'traces' if base['mode'] == 'traces' else base['think']}"
     return EvalSpec(**base)
 
 

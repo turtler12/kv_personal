@@ -7,18 +7,27 @@ ones, its weight stored as ``y_mean``); ``auto`` = fit both and keep the interce
 held-out NRMSE (strictly; ``glm5_map.py:978-989``, the GLM index slot). The held-out NRMSE of the final map is
 recorded (diagnostic) whenever the doc set has select docs.
 
-:func:`sweep` fits several ``nu`` from the same moments and scores them all in ONE held-out pass (one source and one
-receiver prefill per select doc for every band), with the boundary NLL of :mod:`kvt.methods.select_k` (the stage-1
-held-out loss); each nu's map and record equal a single-nu :meth:`ReldepthRidge.fit` (``kvt fit --stage1-only``).
+Solved maps go to host memory as they are solved (:class:`_Spill`), so no solve holds an earlier one on the device.
+
+:func:`sweep` fits several ``nu`` from the same moments and scores them with the boundary NLL of
+:mod:`kvt.methods.select_k` (the stage-1 held-out loss) in as few held-out passes as the device holds the candidate
+maps for (:func:`_map_room`; one pass when they all fit, as on an H200 at 32k); each nu's map and record equal a
+single-nu :meth:`ReldepthRidge.fit` (``kvt fit --stage1-only``). A later pass reads the select docs' slots from the
+slot cache that the first one wrote (:mod:`kvt.stats.slot_cache`) instead of prefilling them again.
 """
 
 from __future__ import annotations
 
+import functools
 import itertools
 import time
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from typing import ClassVar, Literal
+
+import torch
+from torch import Tensor
 
 from kvt.config.schema import ReldepthRidgeConfig
 from kvt.maps.artifact import SlotLayerMap, SlotMap
@@ -26,7 +35,7 @@ from kvt.methods.base import Record, Stage1Context, register_stage1
 from kvt.methods.nrmse import Heldout, heldout_pass
 from kvt.methods.ridge import Fallbacks, build_map, fit_layers, relative_depth_band, ridge_from_moments, stage1_rules
 from kvt.models.base import Capability
-from kvt.models.placement import sync_all
+from kvt.stats.capture import CAPTURE_SHARE, available_bytes
 
 
 @dataclass(frozen=True)
@@ -51,6 +60,47 @@ class Solved:
         return {_name(self, k): self.map(ctx, k) for k in self.keeps}
 
 
+@functools.cache
+def _spiller() -> ThreadPoolExecutor:
+    """The one thread that copies solved map tensors to the host."""
+    return ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-map-spill")
+
+
+class _Spill:
+    """Host copies of solved tensors: ``spill(t)`` returns a host tensor that a worker thread fills through a side
+    stream of ``t``'s GPU after the work queued so far, so the solve never waits for a copy (pageable buffers: pinning
+    on another thread stalls the solving thread's CUDA calls, 1.4x on the pod). :meth:`join` waits for every copy and
+    drops the device tensors. Host tensors pass through."""
+
+    def __init__(self) -> None:
+        self.pending: list[Future[None]] = []
+
+    def __call__(self, t: Tensor | None) -> Tensor | None:
+        if t is None or not t.is_cuda:
+            return t
+        h = torch.empty(t.shape, dtype=t.dtype)
+        ready = torch.cuda.current_stream(t.device).record_event()
+
+        def copy() -> None:
+            h.zero_()                       # fault the pages in first: a copy into touched memory runs at full speed
+            side = _side(t.device)
+            side.wait_event(ready)
+            with torch.cuda.stream(side):
+                h.copy_(t)                  # pageable: returns once copied, then ``t`` is dropped
+
+        self.pending.append(_spiller().submit(copy))
+        return h
+
+    def join(self) -> None:
+        while self.pending:
+            self.pending.pop(0).result()
+
+
+@functools.cache
+def _side(device: torch.device) -> torch.cuda.Stream:
+    return torch.cuda.Stream(device=device)
+
+
 def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) -> Solved:
     """The maps the intercept rule chooses between: without and with every ``auto`` intercept, plus (``every_choice``,
     for a pass that scores the chosen map's NLL) each mixed choice when several slots are ``auto``."""
@@ -62,6 +112,7 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
                          "the centered map already carries y_mean")
     dtype = stage1_rules().fit.solve_dtype
     fallbacks = Fallbacks()
+    spill = _Spill()
     m = ctx.moments()
     n_src = len(ctx.groups[0].layers)
     if any(len(g.layers) != n_src for g in ctx.groups):
@@ -72,7 +123,8 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
         return relative_depth_band(t, n_src, n_tgt, cfg.nu)
 
     def solve_with(intercept: dict[str, bool]) -> list[SlotLayerMap]:
-        return fit_layers(m, ctx.routing, ctx.groups, ctx.tgt_cache, band, ridge_from_moments,
+        return fit_layers(m, ctx.routing, ctx.groups, ctx.tgt_cache, band,
+                          lambda *a, **k: tuple(spill(t) for t in ridge_from_moments(*a, **k)),
                           lambda s: {"lam": cfg.lam, "center": cfg.center, "intercept": intercept[s],
                                      "solve_dtype": dtype, "fallbacks": fallbacks})
 
@@ -81,9 +133,10 @@ def _solve(cfg: ReldepthRidgeConfig, ctx: Stage1Context, *, every_choice: bool) 
         raise ValueError("reldepth_ridge: intercept 'auto' needs held-out select docs (n_select >= 1)")
     base = solve_with({s: modes[s] == "fit" for s in slots})
     with_icpt = solve_with({s: modes[s] in ("fit", "auto") for s in slots}) if auto else base
+    with_icpt = [w if w.target_slot in auto else b for b, w in zip(base, with_icpt, strict=True)]   # only auto differs
     keeps = ([frozenset(c) for r in range(len(auto) + 1) for c in itertools.combinations(auto, r)] if every_choice
              else list(dict.fromkeys([frozenset(), frozenset(auto)])))
-    sync_all()
+    spill.join()
     rec: dict[str, object] = {"kind": ReldepthRidge.kind, "nu": cfg.nu, "center": cfg.center,
                               "bands": {str(t): list(band(t)) for t in range(n_tgt)},
                               "solve_fallbacks": dict(fallbacks)}
@@ -154,18 +207,52 @@ class NuResult:
 def sweep(cfg: ReldepthRidgeConfig, nus: tuple[int, ...], ctx: Stage1Context,
           release: Callable[[], None] = lambda: None) -> list[NuResult]:
     """Fit ``cfg`` at every ``nu`` of ``nus`` (each field of ``cfg`` but ``nu`` as given) from one set of moments, call
-    ``release()`` (the caller drops the moments before the maps move to the device), then score every candidate map
-    in ONE held-out pass with the boundary NLL (module doc)."""
+    ``release()`` (the caller drops the moments), then score every candidate map with the boundary NLL in held-out
+    passes over groups of maps that fit :func:`_map_room` (module doc)."""
     if not ctx.docs().select:
         raise ValueError("a nu sweep scores held-out select docs (n_select >= 1)")
     if len(set(nus)) != len(nus) or not nus:
         raise ValueError(f"nu list must be non-empty and without repeats, got {nus}")
     solved = [_solve(replace(cfg, nu=nu), ctx, every_choice=True) for nu in nus]
     release()
-    got = heldout_pass({k: m for s in solved for k, m in s.maps(ctx).items()}, ctx, tag="nu-sweep", nll=True)
+    groups = _groups({k: m for s in solved for k, m in s.maps(ctx).items()}, _map_room(ctx))
+    if len(groups) > 1:
+        ctx.log(f"nu sweep: {sum(map(len, groups))} candidate maps in {len(groups)} held-out passes (device room)")
+    got: dict[str, Heldout] = {}
+    for i, group in enumerate(groups):
+        got.update(heldout_pass(group, ctx, tag=f"nu-sweep-{i}", nll=True))
     out = []
     for s in solved:
         m, rec, final = _choose(s, got, ctx)
         assert final is not None
         out.append(NuResult(nu=s.cfg.nu, map=m, rec=rec, solve_s=s.seconds, heldout=final))
+    return out
+
+
+def _map_room(ctx: Stage1Context) -> int:
+    """Bytes of candidate maps one held-out pass of :func:`sweep` may put on the source's device: its available memory
+    less what the pass needs to score the longest select doc in one piece, scaled as
+    :func:`kvt.stats.capture.capture_chunk` sizes a capture (``CAPTURE_SHARE``): both models' KV caches, the
+    receiver's slots at the select stride, the source's at stride 1 and the mapped receiver cache (the boundary NLL),
+    and the larger forward's activations. Sizing only: grouping never changes a map's result."""
+    src, tgt = ctx.models()
+    L = max(len(d.ids) for d in ctx.docs().select)
+    stride = stage1_rules().docs.select_stride
+    (kv_s, act_s), (kv_t, act_t) = src.capture_bytes(), tgt.capture_bytes()
+    need = 2 * kv_s * L + kv_t * (2 * L + -(-L // stride)) + max(act_s, act_t) * L
+    return int(available_bytes(torch.device(src.input_device)) - need / CAPTURE_SHARE)
+
+
+def _groups(maps: dict[str, SlotMap], room: int) -> list[dict[str, SlotMap]]:
+    """``maps`` in order, cut into consecutive groups of at most ``room`` tensor bytes (a larger map alone)."""
+    out: list[dict[str, SlotMap]] = []
+    size = 0
+    for k, m in maps.items():
+        b = sum(t.numel() * t.element_size() for lm in m.layers for t in lm.tensors().values())
+        if out and size + b <= room:
+            out[-1][k] = m
+            size += b
+        else:
+            out.append({k: m})
+            size = b
     return out

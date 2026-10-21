@@ -77,13 +77,12 @@ def test_packed_forward_equals_one_example_per_forward(case: tuple[str, dict], t
 
 
 def test_packs_first_fit_within_the_budget(tmp_path: Path) -> None:
-    from kvt.train.batching import example_bytes
-
     _src, _tgt, _tm, _cfg, obj = _setup(tmp_path, ONE)
     ex = _examples()
-    sizes = [example_bytes(e, *obj._sizes) for e in ex]
+    sized = replace(PACKED, prefix_bytes=3, cont_bytes=5)
+    sizes = [sized.example_bytes(e) for e in ex]
     budget = sizes[0] + sizes[1]
-    obj.speed, obj.packable = replace(PACKED, pack_bytes=budget), True
+    obj.speed, obj.packable = replace(sized, pack_bytes=budget), True
     packs = obj.packs(ex)
     assert sorted(i for p in packs for i in p) == list(range(len(ex)))
     assert all(sum(sizes[i] for i in p) <= budget or len(p) == 1 for p in packs)

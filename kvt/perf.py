@@ -123,7 +123,7 @@ class Perf:
 
     # -- stage 1 ------------------------------------------------------------------------------------------------------
     def stage1(self, n_docs: int, context_len: int | None = None) -> dict[str, object]:
-        ctx, out, moments = self._stage1_context(n_docs, context_len)
+        ctx, out, moments, _ = self._stage1_context(n_docs, context_len)
         s1 = self.method.stage1
         from kvt.methods.base import stage1_plugin
 
@@ -142,11 +142,11 @@ class Perf:
         """``kvt fit --stage1-only``'s work after the moments: every nu solved, one held-out pass (NLL + NRMSE)."""
         from kvt.methods.reldepth_ridge import sweep
 
-        ctx, out, moments = self._stage1_context(n_docs, None)
+        ctx, out, moments, release = self._stage1_context(n_docs, None)
         moments()
         _sync()
         t0 = time.perf_counter()
-        got = sweep(self.method.stage1, nus, ctx)   # type: ignore[arg-type]
+        got = sweep(self.method.stage1, nus, ctx, release=release)   # type: ignore[arg-type]
         _sync()
         out["sweep_s"] = round(time.perf_counter() - t0, 2)
         out["rows"] = [{"nu": r.nu, "solve_s": round(r.solve_s, 2), "nrmse": r.heldout.nrmse()["pooled"],
@@ -156,12 +156,12 @@ class Perf:
         return out
 
     def _stage1_context(self, n_docs: int, context_len: int | None):  # noqa: ANN202
-        """A stage-1 context over ``n_docs`` synthetic docs (+ a quarter as select docs), its output dict and the
-        timed moments call."""
+        """A stage-1 context over ``n_docs`` synthetic docs (+ a quarter as select docs), its output dict, the
+        timed moments call and the call that drops the moments (as ``kvt fit`` before a nu sweep's held-out pass)."""
         from kvt.data.corpora import raw_prefix
         from kvt.methods.base import Stage1Context, stage1_plugin
         from kvt.models.base import feature_groups, routing
-        from kvt.stats.capture import capture_moments, capture_set
+        from kvt.stats.capture import capture_moments, capture_set, free_device_memory
         from kvt.store.checkpoint import Checkpoint
 
         s1 = self.method.stage1
@@ -190,6 +190,10 @@ class Perf:
                 out["capture_moments_s_per_doc"] = round((time.perf_counter() - t0) / n_docs, 3)
             return mom["m"]
 
+        def release() -> None:
+            mom.clear()
+            free_device_memory()
+
         def captures():  # noqa: ANN202
             return capture_set(self.src, self.tgt, ds, stride=d.stride, query_every=s1.query_every,  # type: ignore[union-attr]
                                min_gap=s1.min_gap, sinks=s1.sinks, speed=self.speed, log=self.log)  # type: ignore[union-attr]
@@ -200,7 +204,7 @@ class Perf:
                             models=lambda: (self.src, self.tgt),
                             ckpt=Checkpoint("perf-stage1", {"t": time.time()}, root=self.tmp / "s1"),
                             speed=self.speed, log=self.log)
-        return ctx, out, moments
+        return ctx, out, moments, release
 
     # -- stage 2 ------------------------------------------------------------------------------------------------------
     def stage2(self, n_train: int, steps: int) -> dict[str, object]:
@@ -290,9 +294,11 @@ class Perf:
         from kvt.gen.local import LocalGenerator, served_hf
         from kvt.store.rowlog import read_with_shards
 
-        name = f"perf-{eval_id}"
+        base = self.evals.evals[eval_id]
+        name = f"perf-{base.dataset}"                     # its own dataset / bench: never the real eval's results
         benches.BENCHES[name] = _Bench(name=name, rows=list(items))
-        spec = replace(self.evals.evals[eval_id], id=name, bench=name, n=n, budget_retry=None)
+        spec = replace(base, id=f"{name}@{eval_id.partition('@')[2]}", dataset=name, bench=name, n=n,
+                       budget_retry=None)
         arm = ArmId(kind="native", label="native:receiver", model=self.tgt_spec.name, backend=BackendId(kind="hf"))
         gen = None if spec.mode == "choice" else LocalGenerator.from_adapter(self.tgt, speed=self.speed,
                                                                               loop=self.rules.loop)
@@ -319,7 +325,7 @@ class Perf:
             out.update(budget=spec.budget_first, decode_tokens=toks, decode_tok_per_s=round(toks / wall, 1))
         return out
 
-    def eval(self, n: int, *, choice_eval: str = "quality_off", gen_eval: str = "zebralogic") -> dict[str, object]:
+    def eval(self, n: int, *, choice_eval: str = "quality@off", gen_eval: str = "zebralogic@on") -> dict[str, object]:
         L = self.method.stage1.docs.context_len // 4
         docs = [self.tok.decode(list(self.ids(L))) for _ in range(max(1, n // 10))]
         choice = [BenchItem(id=f"c{i}", doc=f"doc{i // 10}", context=docs[(i // 10) % len(docs)] + "\n\n",
@@ -374,12 +380,14 @@ def loop(pair: str, map_name: str) -> dict[str, object]:
 
 def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: str | None = None,
          steps: int = 6, nus: tuple[int, ...] = ()) -> dict[str, object]:
-    """Time ``stage`` (or ``all``) of ``pair``'s map ``map_name`` (default: its first fitted map), or of method preset
-    ``preset`` on the pair's models (e.g. ``kvlingo`` on the 0.6B -> 1.7B smoke pair), at size ``n``."""
+    """Time ``stage`` (or ``all``) of ``pair``'s map recipe ``map_name``, or of method preset ``preset`` on the pair's
+    models (e.g. ``kvlingo`` on the 0.6B -> 1.7B smoke pair), at size ``n``."""
     from kvt.config.load import load_pair
 
-    p = load_pair(pair)
-    name = map_name or next(m for m, e in p.maps.items() if e.legacy_run_key is None)
+    if map_name is None and preset is None:
+        raise ValueError("kvt perf: give --map or --preset")
+    p = load_pair(pair, maps=() if map_name is None else (map_name,))
+    name = map_name or str(preset)
     if stage == "loop":
         return {"pair": pair, "map": name, "loop": loop(pair, name)}
     pf = Perf(p, name, n, preset)

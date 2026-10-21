@@ -1,39 +1,43 @@
 """Cross-file config checks: the rules ``kvt run --plan`` enforces before any step runs, so a pair or pipeline that
 cannot run as written fails at plan time with every problem listed, never mid-run. One config's own rules live in
-its ``_check`` (``kvt/config/schema.py``); here are the rules that need several files: pair x models x evals x
-endpoints x prompt sets, and pipeline x pairs.
+its ``_check`` (``kvt/config/schema.py``); here are the rules that need several files: pair x models x endpoints, and
+pipeline job x pair x models x evals x endpoints x prompt sets.
 
-``check_pair`` / ``check_pipeline`` collect every problem and raise ONE :class:`ConfigError` listing them.
-:func:`validate_all` loads the whole ``configs/`` tree and checks every pair and pipeline (the tests and ``kvt list``
-run it). Docs: ``docs/CONFIGS.md`` (what each kind references).
+``check_pair`` / ``check_pipeline`` collect every problem and raise ONE :class:`ConfigError` listing them
+(``check_job`` returns a job's problems). :func:`validate_all` loads the whole ``configs/`` tree and checks every
+recipe, pair and pipeline (the tests and ``kvt list`` run it). Docs: ``docs/CONFIGS.md`` (what each kind references).
 
-Rules (DECISIONS item in brackets):
+Rules (DECISIONS item in brackets). A pair (``check_pair``):
 
-* **Selection** (#8, #25): the suite exists; ``add`` / ``drop`` / ``substitute`` / ``n`` name known evals; ``drop``
-  removes something; ``substitute`` and ``n`` keys are in the resolved selection; no duplicates.
-* **Arms** (#25): ``native`` / ``qonly`` name ``source`` / ``receiver`` or an extra model with a native backend;
-  ``map`` / ``control`` patterns match at least one entry.
-* **Eval scopes** (#21 / #30): an explicit list is a subset of the selection; ``own_task`` resolves to at least one
-  selected eval (the recipe's bench and its traces / prompts eval's thinking flag).
-* **References**: every trace consumer names a ``traces`` eval of its bench whose generation budget holds its
-  training ``trace_tokens`` (+ ``globals.traces.think_margin`` when thinking; DECISIONS #41) and whose ``n`` covers
-  its train items; every SFT control's
-  ``prompts_eval`` / ``target_eval`` exist with the right mode, bench and task splits; every self-study recipe names
-  an existing prompt set.
-* **Thinking** (#23), through the ONE resolver ``kvt.models.thinking``: every selected generation eval's mode is
-  served (``resolve_thinking``) by the receiver locally (mapped arms), by each native model on its backend and by the
-  source locally when a control runs; every stage-2 recipe / control's ``supervise`` passes ``check_supervise``
-  against the receiver and the backend its data comes from (the answers backend for stored self-study turns, local
-  otherwise); an endpoint standing for a model with a ``chat_options.effort`` sends the same effort.
-* **Lengths** (#32): every stage-1 ``context_len``, stage-2 ``context_len`` and the eval context cap
-  (``globals.evals.context_cap``) is at most ``min(source, receiver).context_max``.
+* **Effort**: an endpoint standing for a model with a ``chat_options.effort`` sends the same effort.
 * **Tokenizers** (#20): when fingerprints are given (``kvt run --plan`` computes them from the pinned tokenizer files,
   ``kvt.models.registry``), source and receiver must share one.
-* **Pipelines** (#4, ext A1 #15): jobs name the pair's maps / controls and a subset of its selection; layouts and
-  native model GPUs fit ``gpus``; plots name existing pairs / receivers / maps; a job that would call OpenRouter (an
-  OpenRouter answers backend for a stored-answer recipe, an OpenRouter native, a judge-scored eval) needs
-  ``allow_paid``.
-* **Globals**: ``items.filter_tokenizer`` names a model.
+
+A job on its pair (``check_job``):
+
+* **Evals** (#8, #25): every name is an eval id or a suite; ``n`` keys are job evals; extra ``natives`` name known
+  models without a pair backend, on a non-legacy endpoint of that model.
+* **Arms** (#25): ``native`` / ``qonly`` name ``source`` / ``receiver`` or an extra model with a native backend (the
+  pair's or the job's); ``map`` / ``control`` patterns match at least one of the job's maps / controls.
+* **Eval scopes** (#21 / #30): an explicit list is a subset of the job's evals (``own_task`` = the job's evals of the
+  recipe's bench with its traces / prompts eval's thinking flag; it may select none: trained, not evaluated).
+* **References**: every trace consumer names a ``traces`` eval of its bench whose generation budget holds its
+  training ``trace_tokens`` (+ ``globals.traces.think_margin`` when thinking; DECISIONS #41) and whose ``n`` covers
+  its train items; every SFT control's ``prompts_eval`` / ``target_eval`` exist with the right mode, bench and task
+  splits; every self-study recipe names an existing prompt set.
+* **Thinking** (#23), through the ONE resolver ``kvt.models.thinking``: every job generation eval's mode is served
+  (``resolve_thinking``) by the receiver locally (mapped arms), by each native model on its backend and by the source
+  locally when a control runs (the job picks the thinking modes, ``think``, and may pin one per dataset: a
+  never-thinking receiver runs ``think = ["off"]``, e.g. ``zebralogic@off`` = its visible-CoT protocol); every stage-2 recipe / control's ``supervise`` passes ``check_supervise`` against the
+  receiver and the backend its data comes from (the answers backend for stored self-study turns, local otherwise).
+* **Lengths** (#32): every stage-1 ``context_len``, stage-2 ``context_len`` and the eval context cap
+  (``globals.evals.context_cap``) is at most ``min(source, receiver).context_max``.
+
+A pipeline (``check_pipeline``, #4, ext A1 #15): jobs name known pairs and pass ``check_job``; layouts and native
+model GPUs fit ``gpus``; every plotted pair is in a job (a plot draws its jobs' evals and arms) and a ladder plot's
+map is a map of each pair; a job that would call OpenRouter (an OpenRouter answers backend for a stored-answer recipe,
+an OpenRouter native, a judge-scored eval) needs ``allow_paid``. **Globals**: ``items.filter_tokenizer`` names a
+model.
 """
 
 from __future__ import annotations
@@ -48,7 +52,7 @@ from kvt.config.schema import (
     EvalRegistry,
     EvalSpec,
     GlobalsConfig,
-    LadderPlot,
+    JobConfig,
     LoraKLControl,
     MapEntry,
     ModelSpec,
@@ -148,47 +152,73 @@ def _thinking_problem(fn: object, *args: object) -> str | None:
     return None
 
 
-def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], evals: EvalRegistry,
-               endpoints: Mapping[str, OpenRouterEndpoint], prompts: Mapping[str, PromptSetConfig],
-               rules: GlobalsConfig, fingerprints: Mapping[str, str] | None = None) -> None:
-    """Every cross-file rule of one pair (module docstring); raises one ConfigError listing every problem."""
-    out: list[str] = []
-    for m in (pair.source, pair.receiver, *pair.backends.natives):
-        if m not in models:
-            out.append(f"no model {m!r}")
-    if out:
-        _raise(f"pair {pair.name}", out)
-    src, rcv = models[pair.source], models[pair.receiver]
-    sel = pair.evals
+def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], endpoints: Mapping[str, OpenRouterEndpoint],
+               fingerprints: Mapping[str, str] | None = None) -> None:
+    """The model-level rules of one pair (module docstring); raises one ConfigError listing every problem."""
+    out = [f"no model {m!r}" for m in (pair.source, pair.receiver, *pair.backends.natives) if m not in models]
+    for ep_spec in (pair.backends.answers, *pair.backends.natives.values()):
+        ep = _endpoint_of(ep_spec, endpoints)
+        if ep is not None and ep.model in models:
+            eff = models[ep.model].chat_options.get("effort")
+            if eff is not None and ep.effort != eff:
+                out.append(f"endpoint {ep.name}: effort {ep.effort!r} != {ep.model} chat_options.effort {eff!r}")
+    if fingerprints is not None:
+        a, b = fingerprints.get(pair.source), fingerprints.get(pair.receiver)
+        if a is None or b is None:
+            out.append("tokenizer fingerprints missing for the source or the receiver")
+        elif a != b:
+            out.append(f"source and receiver tokenizers differ (fingerprints {a} != {b}; #20)")
+    _raise(f"pair {pair.name}", out)
 
-    # selection
-    known = set(evals.evals)
-    for f, ids in (("add", sel.add), ("drop", sel.drop), ("substitute keys", tuple(sel.substitute)),
-                   ("substitute values", tuple(sel.substitute.values())), ("n keys", tuple(sel.n))):
-        bad = [i for i in ids if i not in known]
-        if bad:
-            out.append(f"evals.{f}: unknown evals {bad}")
-    if sel.suite not in evals.suites:
-        out.append(f"evals.suite: unknown suite {sel.suite!r}")
-        _raise(f"pair {pair.name}", out)
-    base = (*evals.suites[sel.suite], *sel.add)
-    out += [f"evals.drop: {i!r} is not in the suite or add" for i in sel.drop if i not in base]
-    out += [f"evals.substitute: {i!r} is not selected" for i in sel.substitute if i not in base or i in sel.drop]
-    ids = sel.resolve(evals.suites) if not out else ()
-    if len(set(ids)) != len(ids):
-        out.append(f"evals: the resolved selection has duplicates {sorted(i for i in ids if ids.count(i) > 1)}")
-    out += [f"evals.n: {i!r} is not in the resolved selection" for i in sel.n if ids and i not in ids]
+
+def job_natives(pair: PairConfig, job: JobConfig) -> dict[str, str]:
+    """Model -> native backend of a job: the pair's ``backends.natives`` and the job's extra ``natives``."""
+    return {**pair.backends.natives, **job.natives}
+
+
+def check_job(pair: PairConfig, job: JobConfig, *, models: Mapping[str, ModelSpec], evals: EvalRegistry,
+              endpoints: Mapping[str, OpenRouterEndpoint], prompts: Mapping[str, PromptSetConfig],
+              rules: GlobalsConfig) -> list[str]:
+    """Every cross-file rule of one job on its pair (module docstring): the problems found."""
+    if pair.source not in models or pair.receiver not in models:
+        return []                                                         # check_pair reports it
+    out: list[str] = []
+    src, rcv = models[pair.source], models[pair.receiver]
+    try:
+        ids = job.eval_ids(evals)
+    except ConfigError as e:
+        out.append(f"evals: {e}")
+        ids = ()
+    sets = {evals.evals[i].dataset for i in ids}
+    out += [f"n: {i!r} is not one of the job's evals or datasets" for i in job.n if ids and i not in ids
+            and i not in sets]
+    natives = job_natives(pair, job)
+    for m, spec in job.natives.items():
+        if m in (pair.source, pair.receiver, *pair.backends.natives) or m not in models:
+            out.append(f"natives: {m!r} must be a known model without a pair backend")
+            continue
+        try:
+            ep = _endpoint_of(spec, endpoints)
+        except ConfigError as e:
+            out.append(f"natives.{m}: {e}")
+            continue
+        if ep is not None and (ep.legacy or ep.model != m):
+            out.append(f"natives.{m}: {spec!r} must name a non-legacy endpoint standing for {m}")
+    maps = {m: pair.maps[m] for m in job.maps if m in pair.maps}
+    controls = {c: pair.controls[c] for c in job.controls if c in pair.controls}
+    out += [f"unknown map {m!r}" for m in job.maps if m not in maps]
+    out += [f"unknown control {c!r}" for c in job.controls if c not in controls]
 
     # arms
-    for arm in pair.arms:
+    for arm in job.arms:
         kind, _, what = arm.partition(":")
         if kind in ("native", "qonly"):
-            if what not in ("source", "receiver") and what not in pair.backends.natives:
-                out.append(f"arm {arm!r}: an extra model needs a native backend")
-        elif kind == "map" and not fnmatch.filter(pair.maps, what):
-            out.append(f"arm {arm!r}: no map matches")
-        elif kind == "control" and not fnmatch.filter(pair.controls, what):
-            out.append(f"arm {arm!r}: no control matches")
+            if what not in ("source", "receiver") and what not in natives:
+                out.append(f"arm {arm!r}: an extra model needs a backend in the job's natives")
+        elif kind == "map" and not fnmatch.filter(maps, what):
+            out.append(f"arm {arm!r}: no map of the job matches")
+        elif kind == "control" and not fnmatch.filter(controls, what):
+            out.append(f"arm {arm!r}: no control of the job matches")
 
     # entries: scopes, references, thinking, lengths
     from kvt.models.thinking import check_supervise, resolve_thinking
@@ -196,15 +226,13 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], evals: Eval
     window = min(src.context_max, rcv.context_max)
     local = BackendId(kind="hf")
     answers_backend = BackendId.parse(pair.backends.answers, endpoints)
-    entries: list[tuple[str, object]] = [*(("maps." + k, v) for k, v in pair.maps.items()),
-                                         *(("controls." + k, v) for k, v in pair.controls.items())]
-    for where, entry in entries:
+    entries: list[tuple[str, object]] = [*(("maps." + k, v) for k, v in maps.items()),
+                                         *(("controls." + k, v) for k, v in controls.items())]
+    for where, entry in entries:   # an own_task entry may select none of the job's evals: trained, not evaluated
         scope = entry.evals   # type: ignore[attr-defined]
         if isinstance(scope, tuple):
-            out += [f"{where}.evals: {i!r} is not in the selection" for i in scope if i not in ids]
-        elif scope == "own_task" and ids and not scope_evals(entry, ids, evals):
-            out.append(f"{where}.evals: own_task selects no eval of the selection")
-    for name, me in pair.maps.items():
+            out += [f"{where}.evals: {i!r} is not one of the job's evals" for i in scope if i not in ids]
+    for name, me in maps.items():
         where, m = f"maps.{name}", me.method
         if m.stage1.docs.context_len > window:
             out.append(f"{where}: stage-1 context_len {m.stage1.docs.context_len} > context_max {window}")
@@ -223,7 +251,7 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], evals: Eval
             msg = _thinking_problem(check_supervise, cont.supervise, rcv, backend, None)
             if msg:
                 out.append(f"{where}: {msg} (#23)")
-    for name, ce in pair.controls.items():
+    for name, ce in controls.items():
         where, c = f"controls.{name}", ce.control
         if isinstance(c, LoraKLControl):
             _check_trace_consumer(where, c.data, evals, rules.traces.think_margin, out)
@@ -239,57 +267,46 @@ def check_pair(pair: PairConfig, *, models: Mapping[str, ModelSpec], evals: Eval
     # evals x models / backends
     if ids and rules.evals.context_cap > window:
         out.append(f"globals evals.context_cap {rules.evals.context_cap} > context_max {window}")
+    runs = [(pair.receiver, local)]                                       # mapped arms decode locally
+    runs += [(m, BackendId.parse(b, endpoints)) for m, b in natives.items() if m in models]
+    if controls:
+        runs.append((pair.source, local))                                 # controls: the source generates
     for i in ids:
-        spec = evals.evals[i]
-        need = _thinking_of(spec)
-        if need is None:
-            continue
-        runs = [(pair.receiver, local)]                                       # mapped arms decode locally
-        runs += [(m, BackendId.parse(b, endpoints)) for m, b in pair.backends.natives.items()]
-        if pair.controls:
-            runs.append((pair.source, local))                                 # controls: the source generates
-        for mname, backend in runs:
+        need = _thinking_of(evals.evals[i])
+        for mname, backend in runs if need is not None else ():
             msg = _thinking_problem(resolve_thinking, need, models[mname], backend, None)
             if msg:
-                out.append(f"eval {i}: {msg}; substitute or drop it (#23)")
-    for ep_spec in (pair.backends.answers, *pair.backends.natives.values()):
-        ep = _endpoint_of(ep_spec, endpoints)
-        if ep is not None and ep.model in models:
-            eff = models[ep.model].chat_options.get("effort")
-            if eff is not None and ep.effort != eff:
-                out.append(f"endpoint {ep.name}: effort {ep.effort!r} != {ep.model} chat_options.effort {eff!r}")
-
-    # tokenizers
-    if fingerprints is not None:
-        a, b = fingerprints.get(pair.source), fingerprints.get(pair.receiver)
-        if a is None or b is None:
-            out.append("tokenizer fingerprints missing for the source or the receiver")
-        elif a != b:
-            out.append(f"source and receiver tokenizers differ (fingerprints {a} != {b}; #20)")
-    _raise(f"pair {pair.name}", out)
+                out.append(f"eval {i}: {msg}; name the variant {mname} serves in the job's evals (#23)")
+    return out
 
 
 def check_pipeline(pipe: PipelineConfig, *, pairs: Mapping[str, PairConfig], models: Mapping[str, ModelSpec],
-                   evals: EvalRegistry, endpoints: Mapping[str, OpenRouterEndpoint]) -> None:
-    """Every cross-file rule of one pipeline (module docstring); raises one ConfigError listing every problem."""
+                   evals: EvalRegistry, endpoints: Mapping[str, OpenRouterEndpoint],
+                   prompts: Mapping[str, PromptSetConfig], rules: GlobalsConfig) -> None:
+    """Every cross-file rule of one pipeline and its jobs (module docstring); raises one ConfigError listing every
+    problem."""
     from kvt.scoring.base import SCORERS
 
     out: list[str] = []
+    try:
+        if pipe.evals:                                 # the pipeline's evals (a job may override them)
+            evals.select(pipe.evals, pipe.think or ("off", "on"))
+    except ConfigError as e:
+        out.append(f"evals: {e}")
     for n, job in enumerate(pipe.jobs):
         where = f"jobs[{n}] ({job.pair})"
         pair = pairs.get(job.pair)
         if pair is None:
             out.append(f"{where}: unknown pair")
             continue
-        out += [f"{where}: unknown map {m!r}" for m in job.maps if m not in pair.maps]
-        out += [f"{where}: unknown control {c!r}" for c in job.controls if c not in pair.controls]
-        ids = pair.evals.resolve(evals.suites)
-        out += [f"{where}: eval {e!r} is not in the pair's selection" for e in job.evals if e not in ids]
+        out += [f"{where}: {p}" for p in check_job(pair, job, models=models, evals=evals, endpoints=endpoints,
+                                                    prompts=prompts, rules=rules)]
         for phase, lay in (("fit", pair.layout.fit), ("eval", pair.layout.eval)):
             if lay.gpus > pipe.gpus:
                 out.append(f"{where}: layout.{phase} needs {lay.gpus} GPUs > pipeline gpus {pipe.gpus}")
-        for m in pair.backends.natives:
-            if pair.backends.natives[m] == "hf" and m in models and models[m].gpus > pipe.gpus:
+        natives = job_natives(pair, job)
+        for m, b in natives.items():
+            if b == "hf" and m in models and models[m].gpus > pipe.gpus:
                 out.append(f"{where}: native {m} needs {models[m].gpus} GPUs > pipeline gpus {pipe.gpus}")
         if not pipe.allow_paid:
             paid = []
@@ -298,24 +315,24 @@ def check_pipeline(pipe: PipelineConfig, *, pairs: Mapping[str, PairConfig], mod
                          for m in job.maps if m in pair.maps)
             if stored and pair.backends.answers != "hf":
                 paid.append("answers")
-            paid += [f"native:{m}" for m, b in pair.backends.natives.items() if b != "hf"]
-            for e in job.evals or ids:
+            paid += [f"native:{m}" for m, b in natives.items() if b != "hf"]
+            try:
+                ids = job.eval_ids(evals)
+            except ConfigError:
+                ids = ()                                                  # reported by check_job
+            for e in ids:
                 sc = evals.evals[e].scorer
                 if sc is not None and sc in SCORERS and SCORERS[sc].endpoint is not None:
                     paid.append(f"scorer {sc} ({e})")
             if paid:
                 out.append(f"{where}: paid OpenRouter calls without allow_paid: {sorted(set(paid))}")
+    jobs = {j.pair for j in pipe.jobs}
     for plot in pipe.plots:
-        if not isinstance(plot, LadderPlot):
-            if plot.pair not in pairs:
-                out.append(f"plot {plot.name}: unknown pair {plot.pair!r}")
-            continue
-        for r in plot.receivers:
-            p = pairs.get(f"{plot.source}__{r}")
-            if p is None:
-                out.append(f"plot {plot.name}: unknown pair {plot.source}__{r}")
-            elif plot.map not in p.maps:
-                out.append(f"plot {plot.name}: pair {p.name} has no map {plot.map!r}")
+        for p in plot.pairs:
+            if p not in pairs:
+                out.append(f"plot {plot.name}: unknown pair {p!r}")
+            elif p not in jobs:
+                out.append(f"plot {plot.name}: pair {p} is in no job (a plot draws its jobs' evals and arms)")
     _raise(f"pipeline {pipe.name}", out)
 
 
@@ -330,11 +347,12 @@ def validate_all(*, root: Path | None = None, fingerprints: Mapping[str, str] | 
     endpoints = L.load_endpoints(root=root)
     evals = L.load_evals(root=root)
     prompts = L.load_prompt_sets(root=root)
+    L.load_recipes(root=root)
     d = L.config_root() if root is None else Path(root)
-    pairs = {p.stem: L.load_pair(p.stem, root=root) for p in sorted((d / "pairs").glob("*.toml"))
-             if not p.stem.startswith("_")}
-    for pair in pairs.values():
-        check_pair(pair, models=models, evals=evals, endpoints=endpoints, prompts=prompts, rules=rules,
-                   fingerprints=fingerprints)
+    for p in sorted((d / "pairs").glob("*.toml")):
+        if not p.stem.startswith("_"):
+            check_pair(L.load_pair(p.stem, root=root), models=models, endpoints=endpoints, fingerprints=fingerprints)
     for p in sorted((d / "pipelines").glob("*.toml")):
-        check_pipeline(L.load_pipeline(p), pairs=pairs, models=models, evals=evals, endpoints=endpoints)
+        pipe = L.load_pipeline(p)
+        check_pipeline(pipe, pairs=L.load_pipeline_pairs(pipe, root=root), models=models, evals=evals,
+                       endpoints=endpoints, prompts=prompts, rules=rules)

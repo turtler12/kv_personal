@@ -114,7 +114,7 @@ why. The user can reverse any of them.
     - Task maps and controls are evaluated only on their own bench by default (`own_task`), as in 1013.
     - Ladder evals go into the suite.
 22. **Ops:**
-    - The runner goes from screen to full automatically (overnight use). `JobConfig.stop_after_screen` is optional.
+    - The runner goes from screen to full automatically (overnight use); a pipeline's `pass = "screen"` stops after the screens (2026-10-21: replaces `JobConfig.stop_after_screen` and `screen_suite` / `full`).
     - A stale WRITER is only taken over manually (`--takeover`).
 23. **Thinking modes are capabilities of both the model AND the backend, checked at `--plan` and never assumed.**
     - **Model.** `ModelSpec.thinking ∈ {toggle, always, never}`.

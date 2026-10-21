@@ -1,32 +1,37 @@
-"""Arms: the pair's arm grammar resolved to ``ArmId``s per eval, and the document prefix each arm decodes on
+"""Arms: a job's arm grammar resolved to ``ArmId``s per eval, and the document prefix each arm decodes on
 (adapter-generic ``PrefixProvider``s).
 
-Grammar (``PairConfig.arms``, DECISIONS #25): ``native:source|receiver|<model>`` and ``qonly:<same>`` (the model's
-declared backend, ``BackendsConfig.natives``; a model with a declared ``legacy`` native set resolves to that read-only
-multi-provider backend), ``map:<name or glob>``, ``control:<name or glob>``. A mapped arm decodes on the receiver from
-the source's mapped prefix; a control arm is the source with its LoRA / FT weights, decoding alone. A map / control
-arm runs on the evals its entry's ``evals`` scope allows (``kvt.config.validate.scope_evals``: ``selection``,
-``own_task`` = its bench with its training data's thinking flag, or a list; DECISIONS #21).
+Grammar (``JobConfig.arms``, DECISIONS #25): ``native:source|receiver|<model>`` and ``qonly:<same>`` (the model's
+backend: the pair's ``BackendsConfig.natives``, else the job's ``natives``), ``map:<name or glob>``,
+``control:<name or glob>`` (over the job's maps / controls). A mapped arm decodes on the receiver from the source's
+mapped prefix; a control arm is the source with its LoRA / FT weights, decoding alone. A map / control arm runs on the
+job's evals its entry's ``evals`` scope allows (``kvt.config.validate.scope_evals``: ``selection``, ``own_task`` = its
+bench with its training data's thinking flag, or a list; DECISIONS #21).
 
-Prefixes (``PrefixProvider.build(receiver)`` -> a batch-1 cache at positions [0, length)):
+Prefixes (``PrefixProvider.build(receiver)`` -> a batch-1 cache at positions [0, length); ``pieces(receiver,
+chunk)`` -> the same prefix in pieces that a paged decode state writes straight into its pages, so the whole cache
+never exists next to the pool; ``build_bytes()`` -> what a piecewise build holds outside those pages):
 
-* :class:`NativePrefix`: the decoding model prefills the prefix ids itself (native, qonly, control arms).
+* :class:`NativePrefix`: the decoding model prefills the prefix ids itself (native, qonly, control arms); its pieces
+  are the ids, prefilled on top of the pages so far.
 * :class:`MappedPrefix`: the source's prefill mapped into the receiver (``kvt.maps.bridge.mapped_prefix`` at the
-  eval's ``map_dtype``; old ``arm.bridged_prefix_cache`` with ``bridge="mapped"``).
+  eval's ``map_dtype``; old ``arm.bridged_prefix_cache`` with ``bridge="mapped"``); its pieces are the mapped caches
+  of consecutive token ranges, the source prefilling them on its own growing cache.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
 import torch
+from torch import Tensor
 
-from kvt.config.schema import BackendId, EvalRegistry, EvalSpec, MapDtype, OpenRouterEndpoint, PairConfig
+from kvt.config.schema import BackendId, EvalRegistry, EvalSpec, JobConfig, MapDtype, OpenRouterEndpoint, PairConfig
 from kvt.config.validate import scope_evals
 from kvt.evals.base import ArmId, ArmRef
 from kvt.maps.artifact import SlotMap
-from kvt.maps.bridge import mapped_prefix
+from kvt.maps.bridge import mapped_cache, mapped_prefix
 from kvt.models.base import ModelAdapter, NativeCache, PrefixProvider
 
 __all__ = ["MAP_DTYPES", "ArtifactRef", "MappedPrefix", "NativePrefix", "prefix_provider", "resolve_arms"]
@@ -43,41 +48,42 @@ class ArtifactRef:
     digest: str
 
 
-def _native_backend(pair: PairConfig, model: str, endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
-    legacy = pair.backends.legacy.get(f"native:{model}")
-    if legacy:
-        return BackendId.legacy_set(legacy, endpoints)
-    if model not in pair.backends.natives:
-        raise ValueError(f"{pair.name}: a native arm needs a backends.natives entry for {model!r}")
-    return BackendId.parse(pair.backends.natives[model], endpoints)
+def _native_backend(pair: PairConfig, natives: Mapping[str, str], model: str,
+                    endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
+    if model not in natives:
+        raise ValueError(f"{pair.name}: a native arm needs a backend (the pair's backends.natives or the job's "
+                         f"natives) for {model!r}")
+    return BackendId.parse(natives[model], endpoints)
 
 
-def resolve_arms(pair: PairConfig, spec: EvalSpec, *, maps: Mapping[str, ArtifactRef],
+def resolve_arms(pair: PairConfig, job: JobConfig, spec: EvalSpec, *, maps: Mapping[str, ArtifactRef],
                  controls: Mapping[str, ArtifactRef], endpoints: Mapping[str, OpenRouterEndpoint],
                  evals: EvalRegistry) -> tuple[ArmId, ...]:
-    """The pair's arms on eval ``spec``, in config order (a glob expands in the pair's map / control order). ``maps``
-    / ``controls`` = the fitted artifacts by name (every configured map / control in scope must be present); entries
-    whose scope leaves ``spec`` out are skipped, and qonly arms on evals without a context split. Choice evals run
-    locally only (an OpenRouter native is refused)."""
+    """The job's arms on eval ``spec`` of ``pair``, in config order (a glob expands in the job's map / control order).
+    ``maps`` / ``controls`` = the fitted artifacts by name (every job map / control in scope must be present); entries
+    whose scope (over the job's evals) leaves ``spec`` out are skipped, and qonly arms on every eval whose dataset is not
+    long-input (``EvalSpec.input``: dropping a short prompt's "context" drops the question itself, e.g. a MATH-500
+    problem). Choice evals run locally only (an OpenRouter native is refused)."""
     if spec.mode == "traces":
         raise ValueError(f"{spec.id}: traces evals have no pair arms (they are receiver rows for stage 2 / controls)")
-    selection = pair.evals.resolve(evals.suites)
+    selection = job.eval_ids(evals)
+    natives = {**pair.backends.natives, **job.natives}
     out: dict[str, ArmId] = {}
-    for text in pair.arms:
+    for text in job.arms:
         ref = ArmRef.parse(text)
         if ref.kind in ("native", "qonly"):
-            if ref.kind == "qonly" and spec.split != "ctx":
-                continue        # no context to drop (short QA): the qonly floor is a long-context control
+            if ref.kind == "qonly" and spec.input != "long":
+                continue        # the qonly floor is a long-context control: only on long-input datasets
             model = {"source": pair.source, "receiver": pair.receiver}.get(ref.name, ref.name)
-            backend = _native_backend(pair, model, endpoints)
+            backend = _native_backend(pair, natives, model, endpoints)
             if spec.mode == "choice" and backend.kind != "hf":
                 raise ValueError(f"{spec.id}: choice evals run locally; {text} is on {backend.spec_str()}")
             out.setdefault(text, ArmId(kind=ref.kind, label=text, model=model, backend=backend))
             continue
         entries = pair.maps if ref.kind == "map" else pair.controls
-        names = [n for n in entries if ref.matches(n)]
+        names = [n for n in (job.maps if ref.kind == "map" else job.controls) if n in entries and ref.matches(n)]
         if not names:
-            raise ValueError(f"{pair.name}: arm {text} matches no {ref.kind}")
+            raise ValueError(f"{pair.name}: arm {text} matches no {ref.kind} of the job")
         for name in names:
             if spec.id not in scope_evals(entries[name], selection, evals):
                 continue
@@ -114,6 +120,14 @@ class NativePrefix:
             ids = torch.tensor([self.ids], dtype=torch.long, device=receiver.input_device)
             return receiver.prefill(ids).cache
 
+    def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[Tensor]:
+        """The prefix ids, ``chunk`` at a time (the receiver prefills each on top of the ones before)."""
+        yield from torch.tensor(self.ids, dtype=torch.long).split(chunk)
+
+    def build_bytes(self) -> dict[torch.device, int]:
+        """Nothing outside the receiver's pages: the pieces are prefilled into them."""
+        return {}
+
 
 @dataclass
 class MappedPrefix:
@@ -133,6 +147,36 @@ class MappedPrefix:
         with torch.inference_mode():
             return mapped_prefix(self.source, receiver, self.slot_map, torch.tensor([self.ids], dtype=torch.long),
                                  map_dtype=MAP_DTYPES[self.map_dtype])
+
+    def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[NativeCache]:
+        """The mapped cache of consecutive token ranges, within the memory of a ``chunk``-token receiver forward: the
+        source prefills as many tokens per forward as their activations and slots fit (all of a prefix that fits:
+        one forward, as :meth:`build`; else ranges on its own growing cache, ``capture_chunks``), then the map and
+        the receiver's RoPE run on sub-ranges of those slots (the mapped slots in the map dtype and their receiver
+        cache per token). Equal to :meth:`build` up to the float noise of a chunked source prefill (the map is
+        row-wise). Runs under the caller's grad mode."""
+        kv, act = self.source.capture_bytes()
+        t = receiver.cache.bytes_per_token()
+        dtype = MAP_DTYPES[self.map_dtype]
+        budget = chunk * (receiver.capture_bytes()[1] or t)
+        src = max(1, budget // (kv + act))
+        src = min(src, self.source.prefill_chunk or src)
+        ids = torch.tensor([self.ids], dtype=torch.long, device=self.source.input_device)
+        start = 0
+        for part in self.source.capture_chunks(ids, stride=1, chunk=src):
+            m = int(next(x for per in part.values() for x in per if x is not None).shape[1])
+            step = max(1, (budget - m * kv) // (t + t * dtype.itemsize // receiver.dtype.itemsize))
+            for a in range(0, m, step):
+                sub = {k: [None if x is None else x[:, a:a + step] for x in per] for k, per in part.items()}
+                yield mapped_cache(sub, self.slot_map, receiver, map_dtype=dtype, frozen=False,
+                                   positions=torch.arange(start + a, start + min(a + step, m)))
+            start += m
+
+    def build_bytes(self) -> dict[torch.device, int]:
+        """The source's cache of the prefix, per source device: a piecewise build holds it until its last piece."""
+        kv = self.source.capture_bytes()[0]
+        devs = [torch.device(d) for d in self.source.layer_devices]
+        return {d: self.length * kv * devs.count(d) // len(devs) for d in set(devs)}
 
 
 def prefix_provider(arm: ArmId, key: str, ids: tuple[int, ...], *, source: ModelAdapter | None,

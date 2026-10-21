@@ -80,7 +80,7 @@ def test_reldepth_ridge_mla_index_intercept_auto(tmp_path: Path) -> None:
     assert rec["nrmse"]["pooled"] == pytest.approx(want["pooled"], rel=1e-5)
 
 
-def test_nrmse_resumes_per_doc(tmp_path: Path) -> None:
+def test_nrmse_resumes_per_doc(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     src, tgt = gqa_pair()
     docs = docset(4, 3)
     ctx = context(src, tgt, docs, tmp_path)
@@ -97,6 +97,7 @@ def test_nrmse_resumes_per_doc(tmp_path: Path) -> None:
         return real(*a, **kw)
 
     tgt.prefill = crashing  # type: ignore[method-assign]
+    monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot-crash"))  # an empty slot cache: the crash run prefills
     with pytest.raises(RuntimeError):
         heldout_pass({"m": m}, ctx, tag="crash", nll=False)
     tgt.prefill = real  # type: ignore[method-assign]

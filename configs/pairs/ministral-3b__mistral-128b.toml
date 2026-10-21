@@ -1,17 +1,12 @@
-# Ministral-3-3B -> Mistral-Medium-3.5-128B (1018). Both use the 128B's tokenizer and chat template (critic #25).
-# Stage-1 docs: generic-mix-v1 built with the 128B tokenizer (configs/pools/generic-mix-v1.toml), 32768 tokens each in that
-# tokenizer (map_override below; the rule of 2026-10-21: each tokenizer its own doc set, no shorter context_len).
-#   sup1k / sup1k_nu16 = the current recipe (32768 tokens, the Mistral pool), nu 8 / 16
-# Legacy (read-only, never fitted or re-keyed; their recipe = 31500 tokens on the Qwen-cut generic-mix-v1, which is
-# how 1018 got 232 docs before the per-tokenizer pools existed):
-#   legacy_sup1k_nu16_bos = legacy_rc/1018_mistral_sup1k_nu16_bos_L31500.json (rc-fdbb2bdf6ef3, the 1018 winner, plotted)
-#   legacy_sup1k / legacy_sup1k_nu16 = rc-f6d4a0544319 / rc-534afba18e33: also fitted WITHOUT <s>. BOS is a model
-#   property (seq_prefix = ["<s>"]), DECISIONS #7 / #35: maps/legacy/<pair>/rc-<hash>/ + LEGACY.md.
-# Never-thinking receiver: supervise "both" = the whole turn (DECISIONS #40).
+# Ministral-3-3B -> Mistral-Medium-3.5-128B (1018). Both use the 128B's tokenizer and chat template (critic #25); BOS
+# is a model property (seq_prefix = ["<s>"]). The receiver never thinks: stage 2 supervises "both" = the whole turn
+# (DECISIONS #40), and its jobs name thinking-off variants (suite mistral13: zebralogic_cot for zebralogic).
+# Model-specific map rule (map_override, every map): stage-1 docs = generic-mix-v1 built with the 128B tokenizer
+# (configs/pools/generic-mix-v1.toml), 32768 tokens each in that tokenizer (the rule of 2026-10-21: each tokenizer its
+# own doc set, no shorter context_len).
 source = "ministral-3b"
 receiver = "mistral-128b"
-map_override = { "stage1.docs.name" = "generic-mix-v1-mistral-128b" }   # every map; legacy entries reset it
-arms = ["native:source", "map:sup1k_nu16", "native:receiver"]
+map_override = { "stage1.docs.name" = "generic-mix-v1-mistral-128b" }
 [layout]
 # 3 x H200: receiver on 0-2, the source + map on GPU 0 with a 0.6 share of the 128B's layers (old
 # KVT_RECEIVER_GPU0_SHARE); evals at equal shares.
@@ -21,36 +16,3 @@ eval = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 1.0 }
 [backends]
 answers = "hf"
 natives = { "ministral-3b" = "hf", "mistral-128b" = "hf" }
-
-[maps.sup1k]
-preset = "kvlingo"
-evals = "selection"
-[maps.sup1k_nu16]
-preset = "kvlingo"
-evals = "selection"
-override = { "stage1.nu" = 16 }
-[maps.legacy_sup1k_nu16_bos]
-preset = "kvlingo"
-evals = "selection"
-override = { "stage1.nu" = 16, "stage1.docs.name" = "generic-mix-v1", "stage1.docs.context_len" = 31500 }
-legacy_run_key = "rc-fdbb2bdf6ef3"
-[maps.legacy_sup1k]
-preset = "kvlingo"
-evals = "selection"
-override = { "stage1.docs.name" = "generic-mix-v1", "stage1.docs.context_len" = 31500 }
-legacy_run_key = "rc-f6d4a0544319"
-[maps.legacy_sup1k_nu16]
-preset = "kvlingo"
-evals = "selection"
-override = { "stage1.nu" = 16, "stage1.docs.name" = "generic-mix-v1", "stage1.docs.context_len" = 31500 }
-legacy_run_key = "rc-534afba18e33"
-[maps.smoke]
-preset = "kvlingo-smoke"
-evals = "selection"
-
-# The mistral13 protocol (old full_evals.sh; DECISIONS #8): full18 without the long-QA _think evals and ZebraLogic as
-# zebralogic_cot; DevEval 500 and QMSum 274 (every item), every other eval the first 200 (n_all clips).
-[evals]
-suite = "mistral13"
-n = { "deveval" = 500, "qmsum" = 274 }
-n_all = 200

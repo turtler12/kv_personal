@@ -22,6 +22,7 @@ rows that drift raise in the generator). Returns the base result path (the shard
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import logging
@@ -92,6 +93,23 @@ def _env() -> dict[str, str]:
     return {"gpu": gpu, "tf": transformers.__version__, "torch": torch.__version__, "host": platform.node()}
 
 
+@functools.cache
+def git_commit() -> str:
+    """The commit of the git checkout this ``kvt`` runs from (12 hex, ``+dirty`` when tracked files differ from it),
+    recorded in every result header (never keyed); ``unknown`` outside a checkout (e.g. a synced copy)."""
+    import subprocess
+
+    repo = ["git", "-C", str(Path(__file__).resolve().parents[2])]
+    try:
+        head = subprocess.run([*repo, "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True, timeout=30,
+                              check=True).stdout.strip()
+        dirty = subprocess.run([*repo, "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True,
+                               timeout=60, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    return head + ("+dirty" if dirty else "")
+
+
 def _by_document(jobs: list[J], key: Callable[[J], str]) -> list[J]:
     """Jobs of one prefix back to back (first-appearance order); rows do not depend on the order."""
     first: dict[str, int] = {}
@@ -137,7 +155,7 @@ class EvalWork:
 
 def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], n: int,
                items: ItemSet, shard: int | None, n_shards: int, speed: SpeedConfig, rules: GlobalsConfig,
-               filter_tok: PreTrainedTokenizerBase | None, code_commit: str = "unknown",
+               filter_tok: PreTrainedTokenizerBase | None, code_commit: str | None = None,
                root: Callable[[str], Path] = paths.hot) -> Path:
     """The step body of one eval on loaded objects (:func:`run_works`); returns its base result path."""
     return run_works([EvalWork(spec, items, n, shard, n_shards, filter_tok)], arm, loaded, models=models, speed=speed,
@@ -145,7 +163,7 @@ def run_loaded(spec: EvalSpec, arm: ArmId, loaded: Loaded, *, models: Mapping[st
 
 
 def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec],
-              speed: SpeedConfig, rules: GlobalsConfig, code_commit: str = "unknown",
+              speed: SpeedConfig, rules: GlobalsConfig, code_commit: str | None = None,
               root: Callable[[str], Path] = paths.hot) -> list[Path]:
     """The step bodies of ``works`` (evals of one arm) on loaded objects (module doc). Choice evals run one after
     another; every generate / traces eval shares ONE generator call (``generate.run_plans``: first passes and
@@ -201,7 +219,7 @@ def run_works(works: Sequence[EvalWork], arm: ArmId, loaded: Loaded, *, models: 
 
 
 def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, ModelSpec], rules: GlobalsConfig,
-          code_commit: str, root: Callable[[str], Path]) -> tuple[list, dict[str, ResultRow], _Writer, Path]:
+          code_commit: str | None, root: Callable[[str], Path]) -> tuple[list, dict[str, ResultRow], _Writer, Path]:
     """One work's unfinished items with their prompts, its stored rows, its RowLog writer and base path (module doc,
     1-3)."""
     spec, items = w.spec, w.items
@@ -218,8 +236,8 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
     pin = old_header.get("served_pin") if old_header else None
     header = ResultHeader(format=RESULTS_FORMAT, result_key=rkey, eval_id=spec.id, bench=spec.bench,
                           bench_version=bench.version, items=items, protocol=spec.protocol(), arm=fields,
-                          arm_label=arm.label, shard=w.shard, n_shards=w.n_shards, code_commit=code_commit,
-                          env=_env(), served_pin=pin,  # type: ignore[arg-type]
+                          arm_label=arm.label, shard=w.shard, n_shards=w.n_shards,
+                          code_commit=code_commit or git_commit(), env=_env(), served_pin=pin,  # type: ignore[arg-type]
                           created=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                           globals=rules.part(*result_globals(spec)))
     hdr: dict[str, object] = plain(header)  # type: ignore[assignment]
@@ -247,8 +265,8 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
 def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Mapping[str, ModelSpec],
              speed: SpeedConfig, rules: GlobalsConfig, devices: tuple[str, ...] | None = None) -> Loaded:
     """Load the arm's models (module doc). Native / qonly: the model on its ``ModelSpec.gpus`` devices (or the
-    OpenRouter generator); mapped: source and receiver on the pair's eval layout + the map (a legacy map from
-    ``maps/legacy/``); control: the source with its control weights. ``devices`` overrides every placement (CPU
+    OpenRouter generator); mapped: source and receiver on the pair's eval layout + the map; control:
+    the source with its control weights. ``devices`` overrides every placement (CPU
     runs)."""
     from kvt.models import registry
     from kvt.models.placement import placement_for
@@ -272,8 +290,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         source = registry.load(models[arm.source], Placement(devices) if devices else placement_for(lay, "source"),
                                speed=speed)
         decoder = registry.load(model, Placement(devices) if devices else placement_for(lay, "receiver"), speed=speed)
-        legacy = pair.maps[arm.label.removeprefix("map:")].legacy_run_key is not None
-        rel = (paths.legacy_map_file_rel if legacy else paths.map_file_rel)(pair.name, arm.map_run_key)
+        rel = paths.map_file_rel(pair.name, arm.map_run_key)
         slot_map = SlotMap.load(paths.hot(rel))
         if slot_map.digest() != arm.map_digest:
             raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
@@ -297,7 +314,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
 
 
 def run_eval(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, n: int, items: ItemSet, shard: int | None,
-             n_shards: int, speed: SpeedConfig, rules: GlobalsConfig, code_commit: str = "unknown",
+             n_shards: int, speed: SpeedConfig, rules: GlobalsConfig, code_commit: str | None = None,
              devices: tuple[str, ...] | None = None) -> Path:
     """Load the arm (:func:`load_arm`) and run the step (:func:`run_loaded`); returns the base result path. The
     filter tokenizer is loaded only for an eval-set step of a bench with a length filter."""

@@ -7,7 +7,8 @@ from pathlib import Path
 import torch
 
 from kvt.config.schema import SpeedConfig
-from kvt.train.teacher import AUTO_SHARE, FORMAT, GiB, TeacherCache, memo_for
+from kvt.train.batching import room_bytes
+from kvt.train.teacher import FORMAT, GiB, TeacherCache, memo_for
 from kvt.store import atomic
 
 
@@ -43,7 +44,7 @@ def test_torn_or_foreign_file_is_a_miss(tmp_path: Path) -> None:
 
 def test_budgets() -> None:
     memo = memo_for(SpeedConfig(), device="cpu", receiver="r", need_bytes=10 * GiB, free=8 * GiB)
-    assert memo.budget == int(AUTO_SHARE * 8 * GiB) and memo.disk_dir.name == "r"
+    assert abs(memo.budget - room_bytes("cpu", 8 * GiB)) <= 1 and memo.disk_dir.name == "r"   # need > room
     assert memo_for(SpeedConfig(), device="cpu", receiver="r", need_bytes=100, free=8 * GiB).budget == 100
     assert memo_for(SpeedConfig(teacher_memo_gb=3.0), device="cpu", receiver="r", need_bytes=1).budget == 3 * GiB
     assert memo_for(SpeedConfig(heldout_teacher_disk=False), device="cpu", receiver="r", need_bytes=1,

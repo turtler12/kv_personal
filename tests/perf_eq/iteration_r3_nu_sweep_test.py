@@ -92,12 +92,13 @@ def _tree(root: Path, tiny: Path, monkeypatch: pytest.MonkeyPatch):  # noqa: ANN
     monkeypatch.setitem(benches.BENCHES, "tinybench", E.FakeBench(name="tinybench", eval_items=E.bench_items()))
     E.fake_openrouter(monkeypatch)
     pipe = E.build_tree(root, tiny)
-    for kind, pair in E.PAIRS.items():
-        path = pipe.parent.parent / "pairs" / f"{pair}.toml"
-        icpt = {"stage1.intercept": {"*": "none", "index": "auto"}} if kind == "mla" else {}
-        text = path.read_text().replace(E._toml_value(E.MAP_OVERRIDE), E._toml_value({**E.MAP_OVERRIDE, **icpt}))
-        path.write_text(text + f'\n[maps.kvl_nu1]\npreset = "kvlingo"\nevals = "selection"\noverride = '
-                               f'{E._toml_value({**E.MAP_OVERRIDE, **icpt, "stage1.nu": 1})}\n')
+    icpt = {"stage1.intercept": {"*": "none", "index": "auto"}}
+    mla = pipe.parent.parent / "pairs" / f"{E.PAIRS['mla']}.toml"
+    mla.write_text(f"map_override = {E._toml_value(icpt)}\n" + mla.read_text())   # the GLM rule, every map
+    recipes = pipe.parent.parent / "recipes.toml"
+    recipes.write_text(recipes.read_text() + f'\n[maps.kvl_nu1]\npreset = "kvlingo"\nevals = "selection"\noverride = '
+                                             f'{E._toml_value({**E.MAP_OVERRIDE, "stage1.nu": 1})}\n')
+    pipe.write_text(pipe.read_text().replace('maps = ["kvl"]', 'maps = ["kvl", "kvl_nu1"]'))
     ctx = load_context(pipe, root=pipe.parent.parent)
     E.run_all(plan(ctx), [], kinds=("weights",))
     return ctx

@@ -24,7 +24,7 @@ def _score(r, correct: bool, *, lock: str | None = None, scorer: str = "letter@v
 
 
 def test_choice_values_shards_and_pending(tmp_path: Path) -> None:
-    spec = EVALS.evals["quality_off"]
+    spec = EVALS.evals["quality@off"]
     arm = native("qwen3-1.7b", "native:source")
     rows = [row(f"q{i}", doc=f"d{i // 2}", finish=None, correct=bool(i % 2)) for i in range(4)]
     write_result(tmp_path, spec, arm, MODELS, rows[:2], shard=0, n_shards=2)
@@ -40,7 +40,7 @@ def test_choice_values_shards_and_pending(tmp_path: Path) -> None:
 
 
 def test_retry_merge_and_score_join(tmp_path: Path) -> None:
-    spec = EVALS.evals["zebralogic"]
+    spec = EVALS.evals["zebralogic@on"]
     arm = mapped("qwen3-1.7b__qwen3-4b", "qwen3-1.7b", "qwen3-4b")
     first = [row("a", text="A1", finish="length"), row("b", text="B1"), row("c", text="C1", finish="length"),
              row("d", text="D1", finish="length", looped=True), row("e", text="E1")]
@@ -64,7 +64,7 @@ def test_retry_merge_and_score_join(tmp_path: Path) -> None:
 
 
 def test_stale_text_is_not_matched(tmp_path: Path) -> None:
-    spec = EVALS.evals["zebralogic"]
+    spec = EVALS.evals["zebralogic@on"]
     arm = native("qwen3-4b", "native:receiver")
     base = write_result(tmp_path, spec, arm, MODELS, [row("a", text="new text")])
     write_scores(base, "letter@v1", [ScoreRow(id="a", pass_="first", text_sha=text_sha("old text"),
@@ -77,11 +77,11 @@ def test_pairing_rules() -> None:
     items = item_list_of([BenchItem(id=i, doc=f"doc:{d}", context="c", question="q", options=("x", "y"), gold="x")
                           for i, d in (("z9", 1), ("a1", 2), ("m5", 1))])
     assert isinstance(items, ItemList)
-    ids, cl = pairing(EVALS.evals["quality_think"], items, {"m5", "a1", "z9"})
+    ids, cl = pairing(EVALS.evals["quality@on"], items, {"m5", "a1", "z9"})
     assert ids == ("z9", "a1", "m5") and cl == {"z9": "doc:1", "a1": "doc:2", "m5": "doc:1"}
-    ids, cl = pairing(EVALS.evals["quality_think"], items, {"m5", "z9"})      # a subset keeps the canonical order
+    ids, cl = pairing(EVALS.evals["quality@on"], items, {"m5", "z9"})      # a subset keeps the canonical order
     assert ids == ("z9", "m5")
-    ids, cl = pairing(EVALS.evals["hellaswag"], items, {"z9", "a1"})  # short QA: sorted ids, each its own cluster
+    ids, cl = pairing(EVALS.evals["hellaswag@off"], items, {"z9", "a1"})  # short QA: sorted ids, each its own cluster
     assert ids == ("a1", "z9") and cl == {"a1": "a1", "z9": "z9"}
     with pytest.raises(KeyError):
-        pairing(EVALS.evals["hellaswag"], items, {"nope"})
+        pairing(EVALS.evals["hellaswag@off"], items, {"nope"})

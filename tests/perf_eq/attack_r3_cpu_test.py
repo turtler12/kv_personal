@@ -19,6 +19,7 @@ import pytest
 import torch
 
 from kvt.data.base import Example
+from kvt.evals.arms import NativePrefix
 
 
 # ------------------------------------------------------------------------------------------------- stage 2: step 0
@@ -117,17 +118,18 @@ def qwen3(tmp_path_factory: pytest.TempPathFactory):  # noqa: ANN201
     return GqaAdapter.from_model(replace(fx.spec, context_max=2048), model, dmap, cpu)
 
 
-class _Pre:
+class _Pre(NativePrefix):
     def __init__(self, key: str, ids: list[int], builds: list[str]) -> None:
-        self.key, self.ids, self.builds = key, tuple(ids), builds
-
-    @property
-    def length(self) -> int:
-        return len(self.ids)
+        super().__init__(key, tuple(ids))
+        self.builds = builds
 
     def build(self, receiver):  # noqa: ANN001, ANN201
         self.builds.append(self.key)
-        return receiver.prefill(torch.tensor([self.ids])).cache
+        return super().build(receiver)
+
+    def pieces(self, receiver, chunk):  # noqa: ANN001, ANN201
+        self.builds.append(self.key)
+        return super().pieces(receiver, chunk)
 
 
 def _gen(a, reqs, slots):  # noqa: ANN001, ANN202
@@ -182,7 +184,7 @@ def test_shared_prefixes_survive_preemption(pages: int, qwen3, monkeypatch: pyte
     ample, _ = _gen(qwen3, shared_reqs, 4)
     assert ample == plain
     page_bytes = qwen3.cache.bytes_per_token() * PAGE
-    monkeypatch.setattr(padded, "kv_budget_bytes", lambda a, longest: pages * page_bytes)
+    monkeypatch.setattr(padded, "kv_budget_bytes", lambda a, reqs, slots: pages * page_bytes)
     builds.clear()
     tight, stats = _gen(qwen3, shared_reqs, 4)
     assert stats["preempted"] > 0, stats

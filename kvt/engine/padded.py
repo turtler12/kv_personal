@@ -4,15 +4,18 @@ state, with the whole decode step (and its draw) replayed as a CUDA graph where 
 Decode states (``ModelAdapter.new_decode_state``):
 
 * **Paged** (adapters with ``paged_decode``, GQA: :mod:`kvt.models.gqa_decode`): one KV pool of pages sized from free
-  memory (:func:`kv_budget_bytes`). A slot takes pages as its row grows and returns them when the row ends, so short
-  and long rows share one state: there are no length buckets, a follow-up request (an out-of-budget retry) joins the
-  same stream, and a document prefix is written into pages once and shared by every question that starts with it
-  (cached until its pages are needed again). Admission: a queued request starts when a slot is free and the pool,
-  after it, keeps one page per live row for growth. When a row's next token needs a page and none is left, the
-  youngest row is preempted: its pages return to the pool and it goes back to the front of the queue, to be redrawn
-  from u[0] of its own stream (the same tokens). The step runs on the first ``w`` slots only: ``w`` (``"auto"``
-  slots) is a power of two that follows the live and queued rows (rows are compacted into the first slots when ``w``
-  halves), so a drain tail runs narrow steps.
+  memory (:func:`kv_budget_bytes`: the device's room less what the call computes next to the pool). A slot takes
+  pages as its row grows and returns them when the row ends, so short and long rows share one state: there are no
+  length buckets, a follow-up request (an out-of-budget retry) joins the same stream, and a document prefix is
+  written straight into pages, piece by piece, once (``PrefixProvider.pieces``; the whole prefix cache never exists
+  next to the pool) and shared by every question that starts with it (cached until its pages are needed again).
+  ``"auto"`` slots: the largest power of two whose rows, at the call's mean need (prompt and budget, a shared prefix
+  counted once), fit the pool, so a larger device runs wider steps. Admission: a queued request starts when a slot is
+  free and the pool, after it, keeps one page per live row for growth. When a row's next token needs a page and none
+  is left, the youngest row is preempted: its pages return to the pool and it goes back to the front of the queue, to
+  be redrawn from u[0] of its own stream (the same tokens). The step runs on the first ``w`` slots only: ``w`` is a
+  power of two that follows the live and queued rows (rows are compacted into the first slots when ``w`` halves), so
+  a drain tail runs narrow steps.
 * **Fixed** (MLA, test fakes): per-slot capacity. The queue is cut into length buckets (:func:`plan_buckets`, the
   longest first); each bucket's state runs its requests and the follow-ups that fit its capacity, the rest wait for a
   later bucket. A document prefix is copied into each slot (``insert``).
@@ -23,8 +26,8 @@ One stream:
    free (or the queue fits, or no row is left): an eager prompt forward costs about the same host launch time for 30
    tokens as for 300, so refills are batched. Prompts are written straight into the slots (``DecodeState.fill``,
    right-padded forwards grouped by :func:`fill_groups`); after a document prefix, built once per run of requests
-   with the same ``prefix.key`` unless the state still holds it. One prompt longer than ``prefill_chunk`` ``extend``s
-   in pieces.
+   with the same ``prefix.key`` unless the state still holds it. One prompt (or prefix) longer than a forward may
+   hold (:func:`fill_limits`, at most ``prefill_chunk``) goes in pieces of that size.
 2. **Sampling on the device, one step ahead of the host.** Token i of a row is drawn with u[i] of the row's own
    stream ``uniforms(req.seed, max_new)`` (``kvt.engine.base.sample``; greedy when ``req.sampling`` is None), so a
    row's tokens depend only on its seed and its logits, never on the slot, the width or the other rows. The per-slot
@@ -40,8 +43,8 @@ One stream:
 
 **Graphs.** Where the state is capturable (``graphable``; ``SpeedConfig.cuda_graphs``), the step and its draw are one
 raw CUDA graph per (width, shared-prefix groups on), captured on first use after a warm-up on inactive slots: no
-whole-model compile and no per-step launches. A freed state's memory stays in the caching allocator (:func:`room`), so
-the next call allocates it without a driver round trip.
+whole-model compile and no per-step launches. A freed state's memory stays in the caching allocator (``room_bytes``
+counts it), so the next call allocates it without a driver round trip.
 
 :meth:`PaddedEngine.next_logprobs` writes prompts the same way and reads their next-token log-probabilities (choice
 scoring), with no decoding.
@@ -68,20 +71,16 @@ from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.models import fuse
 from kvt.models.base import ModelAdapter
 from kvt.models.paged import PAGE
-from kvt.models.placement import free_bytes, on_device
+from kvt.models.placement import on_device
+from kvt.train.batching import room_bytes, vocab_size
 
-__all__ = ["AUTO_MAX_SLOTS", "BUCKET_MIN", "LOOKAHEAD", "Bucket", "PaddedEngine", "Sink", "fill_groups",
-           "fill_limits", "is_looping", "kv_budget_bytes", "plan_buckets"]
+__all__ = ["BUCKET_MIN", "LOOKAHEAD", "Bucket", "PaddedEngine", "Sink", "fill_groups", "fill_limits", "is_looping",
+           "kv_budget_bytes", "plan_buckets"]
 
 log = logging.getLogger(__name__)
 
-AUTO_MAX_SLOTS = 128         # "auto" decode slots (8B, 4.6k: 128 slots step 15.7 ms vs 64 slots 11.5 ms)
 BUCKET_MIN = 1024            # fixed-capacity states: needs up to this share one bucket; capacities are multiples of it
-FREE_FRACTION = 0.9          # of a device's free memory usable for decode-state KV
-DEVICE_RESERVE = 4 << 30     # bytes per device kept free for activations, logits and allocator slack
-PREFILL_COPIES = 3           # transient prefix caches of one prefill (old reason.auto_batch reserve: 3 x prefix KV)
 LOOKAHEAD = 1                # tokens past a row's need for the steps a finished row still runs (module doc, 2)
-FILL_SHARE = 0.5             # of the free memory at a refill one batched refill forward may hold (fill_limits)
 KEY_COPIES = 4               # transient copies of one layer's KV per key of a batched refill (fill_limits)
 REFILL_SHARE = 16            # refill once n_slots // REFILL_SHARE slots are free (module doc, 1)
 
@@ -128,13 +127,13 @@ def _pow2(n: int) -> int:
 
 
 def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int, budget_bytes: int | None,
-                 slots: int | None, max_slots: int = AUTO_MAX_SLOTS) -> list[Bucket]:
+                 slots: int | None) -> list[Bucket]:
     """Length buckets of ``reqs`` for fixed-capacity states: needs in power-of-two classes (all up to
     :data:`BUCKET_MIN` in one), longest first; a class joins the bucket before it when that bucket, at its larger
     capacity, still runs at least as many rows at once. Capacity = the bucket's longest need rounded up to
     :data:`BUCKET_MIN`; ``slots`` = a fixed slot count (``SpeedConfig.ring_slots``), else ``budget_bytes //
-    (bytes_per_token * capacity)`` clamped to [1, ``max_slots``], then the request count rounded up to a power of two
-    when fewer. Requests keep their input order inside a bucket."""
+    (bytes_per_token * capacity)`` (at least 1), then the request count rounded up to a power of two when fewer.
+    Requests keep their input order inside a bucket."""
     if slots is None and budget_bytes is None:
         raise ValueError("plan_buckets needs a fixed slot count or a memory budget")
 
@@ -143,7 +142,7 @@ def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int, budget_byt
             room = slots
         else:
             assert budget_bytes is not None
-            room = max(1, min(max_slots, int(budget_bytes // (bytes_per_token * capacity))))
+            room = max(1, int(budget_bytes // (bytes_per_token * capacity)))
         return min(room, _pow2(min(room, n_reqs)))
 
     def capacity(group: list[GenRequest]) -> int:
@@ -166,37 +165,37 @@ def plan_buckets(reqs: Sequence[GenRequest], *, bytes_per_token: int, budget_byt
             for cap, g in groups]
 
 
-def room(device: torch.device) -> int:
-    """Memory this process can still take on ``device``: ``placement.free_bytes`` plus, on CUDA, what the caching
-    allocator holds reserved but unused (a previous decode state's pool stays cached for the next one)."""
-    cached = torch.cuda.memory_reserved(device) - torch.cuda.memory_allocated(device) if device.type == "cuda" else 0
-    return free_bytes(device) + cached
-
-
-def kv_budget_bytes(adapter: ModelAdapter, longest_prompt: int) -> int:
-    """Bytes of decode-state KV the adapter's devices can hold now: per device, ``FREE_FRACTION *
-    room(device) - DEVICE_RESERVE - PREFILL_COPIES`` prefix caches of the longest prompt (its layer
-    share), divided by its layer share; the smallest over devices. KV bytes per token: ``CacheSpec.bytes_per_token``."""
-    bpt = adapter.cache.bytes_per_token()
-    devs = list(adapter.layer_devices)
-    per = []
-    for d in set(devs):
-        share = devs.count(d) / len(devs)
-        free = FREE_FRACTION * room(d) - DEVICE_RESERVE - PREFILL_COPIES * bpt * share * longest_prompt
-        per.append(free / share)
+def kv_budget_bytes(adapter: ModelAdapter, reqs: Sequence[GenRequest], slots: int) -> int:
+    """Bytes of decode-state KV (all layers) the adapter's devices give a call of ``reqs`` on ``slots`` slots: per
+    device, its room (``room_bytes``: the available memory less the shared headroom) less what the call computes next
+    to the state (the step's logits at ``slots`` rows: the logits, their fp32 copy and the sampler's; the largest
+    prefix build's memory outside the state, ``PrefixProvider.build_bytes``, plus for a fixed-capacity state the
+    built cache and its copy), over the device's layer share; the smallest over devices. Refill forwards size
+    themselves from what is left (:func:`fill_limits`)."""
+    devs = [torch.device(d) for d in adapter.layer_devices]
+    step = slots * vocab_size(adapter) * (adapter.dtype.itemsize + 8)
+    paged = bool(getattr(adapter, "paged_decode", False))
+    held: dict[torch.device, int] = {}
+    for p in {r.prefix.key: r.prefix for r in reqs if r.prefix is not None}.values():
+        built = 0 if paged else 2 * p.length * adapter.cache.bytes_per_token()
+        for d in set(devs):
+            held[d] = max(held.get(d, 0), p.build_bytes().get(d, 0) + built * devs.count(d) // len(devs))
+    per = [(room_bytes(d) - step - held.get(d, 0)) * len(devs) / devs.count(d) for d in set(devs)]
     return max(0, int(min(per)))
 
 
 def fill_limits(adapter: ModelAdapter) -> tuple[int, int]:
-    """(new tokens, rows x keys) one batched refill forward may hold, from the free memory left now (the shared
-    :func:`room`, smallest over the layer devices): :data:`FILL_SHARE` of it, half for the new tokens'
-    activations (``CacheSpec.bytes_per_token`` each: a token's KV over ALL layers, above one layer's activations) and
-    half for the per-row key windows (:data:`KEY_COPIES` copies of one layer's KV per key: the expanded or gathered
-    prefix and its fp32 upcast). New tokens stay within ``prefill_chunk`` when the model sets one (the chunk that
-    bounds its own prefill transients, e.g. the fp32 scores of absorbed MLA). Sizing only: rows are independent."""
+    """(new tokens, rows x keys) one batched refill forward may hold, from the room left now (``room_bytes``: the pool
+    plan leaves the shared headroom and the step's share; smallest over the layer devices): half for the new tokens'
+    activations (``ModelAdapter.capture_bytes``: one decoder layer's live activations per token; the token's KV over
+    all layers when the adapter does not say) and half for the per-row key windows (:data:`KEY_COPIES` copies of one
+    layer's KV per key: the expanded or gathered prefix and its fp32 upcast). New tokens stay within ``prefill_chunk``
+    when the model sets one (the chunk that bounds its own prefill transients, e.g. the fp32 scores of absorbed MLA).
+    Sizing only: rows are independent, and a longer prompt or prefix goes in pieces of the token limit (exact: causal
+    attention on the growing cache)."""
     bpt = adapter.cache.bytes_per_token()
-    half = FILL_SHARE * min(room(d) for d in set(adapter.layer_devices)) / 2
-    tokens = max(1, int(half // bpt))
+    half = min(room_bytes(d) for d in set(adapter.layer_devices)) / 2
+    tokens = max(1, int(half // (adapter.capture_bytes()[1] or bpt)))
     keys = max(1, int(half // (KEY_COPIES * bpt / adapter.cache.n_layers)))
     return (min(tokens, adapter.prefill_chunk) if adapter.prefill_chunk else tokens), keys
 
@@ -339,14 +338,14 @@ class _SlotDraws:
 # ------------------------------------------------------------------------------------------------- states
 class _Fixed:
     """A fixed-capacity decode state (MLA, fakes) behind the paged-state calls of the engine: a slot holds up to
-    ``capacity`` tokens, so the pool never runs short; the latest document prefix is kept and copied into each slot
-    that starts with it (``insert``); the width is the slot count."""
+    ``capacity`` tokens, so the pool never runs short; the latest document prefix is built whole (``build``), kept and
+    copied into each slot that starts with it (``insert``); the width is the slot count."""
 
     graphable = False
     mode = False
 
-    def __init__(self, state: Any) -> None:
-        self._s = state
+    def __init__(self, state: Any, adapter: ModelAdapter) -> None:
+        self._s, self._adapter = state, adapter
         self.n_slots, self.capacity = state.n_slots, state.capacity
         self._prefix: tuple[str, Any, int] | None = None
 
@@ -359,10 +358,9 @@ class _Fixed:
     def has_prefix(self, key: str) -> bool:
         return self._prefix is not None and self._prefix[0] == key
 
-    def add_prefix(self, key: str, cache: Any, length: int) -> bool:
+    def build_prefix(self, slot: int, prefix: Any, chunk: int) -> None:
         self._prefix = None   # free the previous document's prefix first
-        self._prefix = (key, cache, length)
-        return True
+        self._prefix = (prefix.key, prefix.build(self._adapter), prefix.length)
 
     def share(self, slot: int, key: str) -> int:
         assert self._prefix is not None and self._prefix[0] == key
@@ -461,39 +459,56 @@ class PaddedEngine:
 
     def _open(self, queue: deque[GenRequest], cap: int | None = None) -> tuple[Any, deque[GenRequest]]:
         """The next decode state and the requests it runs (taken off ``queue``): paged = everything queued, at the
-        model's context, its pool from the free memory (at most ``cap`` pages); fixed = the longest bucket
-        (:func:`plan_buckets`)."""
+        model's context, its slots and pool from the free memory (:meth:`_pool`; at most ``cap`` pages); fixed = the
+        longest bucket (:func:`plan_buckets`)."""
         a = self.adapter
         fixed = None if self.slots == "auto" else int(self.slots)
-        longest = max(len(r.prompt_ids) for r in queue)
-        budget = kv_budget_bytes(a, longest)
-        if self.paged:
-            run = deque(queue)
+        if not self.paged:
+            budget = None if fixed else kv_budget_bytes(a, queue, _pow2(len(queue)))
+            bucket = plan_buckets(list(queue), bytes_per_token=a.cache.bytes_per_token(), budget_bytes=budget,
+                                  slots=fixed)[0]
+            taken = {id(r) for r in bucket.reqs}
+            rest = [r for r in queue if id(r) not in taken]
             queue.clear()
-            capacity = max(a.spec.context_max, max(map(need_of, run))) + LOOKAHEAD
-            n_slots = fixed or AUTO_MAX_SLOTS
-            for attempt in (0, 1):
-                room_pages = budget // (a.cache.bytes_per_token() * PAGE)
-                pages = min(n_slots * _pages(capacity + 1), room_pages, cap or room_pages)
-                if pages < _pages(max(map(need_of, run)) + LOOKAHEAD):
-                    raise RuntimeError(f"{a.spec.name}: the free memory holds {pages} KV pages, fewer than the "
-                                       f"longest request needs")
-                try:
-                    log.info("engine: %d requests, %d slots, %d KV pages", len(run), n_slots, pages)
-                    return a.new_decode_state(n_slots, capacity, pool_pages=pages), run   # type: ignore[call-arg]
-                except torch.OutOfMemoryError:   # cached memory split by other blocks: return it, size again
-                    if attempt:
-                        raise
-                    torch.cuda.empty_cache()
-                    budget = kv_budget_bytes(a, longest)
-        bucket = plan_buckets(list(queue), bytes_per_token=a.cache.bytes_per_token(),
-                              budget_bytes=None if fixed else budget, slots=fixed)[0]
-        taken = {id(r) for r in bucket.reqs}
-        rest = [r for r in queue if id(r) not in taken]
+            queue.extend(rest)
+            log.info("engine bucket: %d requests, %d slots x %d tokens", len(bucket.reqs), bucket.slots,
+                     bucket.capacity)
+            return _Fixed(a.new_decode_state(bucket.slots, bucket.capacity + LOOKAHEAD), a), deque(bucket.reqs)
+        run = deque(queue)
         queue.clear()
-        queue.extend(rest)
-        log.info("engine bucket: %d requests, %d slots x %d tokens", len(bucket.reqs), bucket.slots, bucket.capacity)
-        return _Fixed(a.new_decode_state(bucket.slots, bucket.capacity + LOOKAHEAD)), deque(bucket.reqs)
+        capacity = max(a.spec.context_max, max(map(need_of, run))) + LOOKAHEAD
+        state = None
+        for attempt in (0, 1):
+            n_slots, pages = self._pool(run, capacity, fixed, cap)
+            if pages < _pages(max(map(need_of, run)) + LOOKAHEAD):
+                raise RuntimeError(f"{a.spec.name}: the free memory holds {pages} KV pages, fewer than the longest "
+                                   f"request needs")
+            log.info("engine: %d requests, %d slots, %d KV pages", len(run), n_slots, pages)
+            try:
+                state = a.new_decode_state(n_slots, capacity, pool_pages=pages)   # type: ignore[call-arg]
+                break
+            except torch.OutOfMemoryError:   # cached memory split by other blocks: return it, size again
+                if attempt:
+                    raise
+                torch.cuda.empty_cache()
+        return state, run
+
+    def _pool(self, run: Sequence[GenRequest], capacity: int, fixed: int | None, cap: int | None) -> tuple[int, int]:
+        """(slots, KV pages) of a paged state for ``run``: the pages :func:`kv_budget_bytes` gives (at most ``cap`` and
+        what the slots can fill); ``"auto"`` slots = the largest power of two whose rows at the run's mean need fit
+        those pages (a request's prompt and budget, its shared prefix counted once per document), at most the run's
+        size rounded up (a follow-up starts as the row before it ends)."""
+        page_bytes = self.adapter.cache.bytes_per_token() * PAGE
+        prefixes = {r.prefix.key: r.prefix.length for r in run if r.prefix is not None}
+        mean = (sum(_pages(need_of(r)) - (r.prefix.length // PAGE if r.prefix is not None else 0) for r in run)
+                + sum(map(_pages, prefixes.values()))) / len(run)
+        n = fixed or _pow2(len(run))
+        for _ in range(2):   # the step's logits follow the slots
+            pages = min(kv_budget_bytes(self.adapter, run, n) // page_bytes, n * _pages(capacity + 1), cap or 1 << 62)
+            if fixed:
+                break
+            n = min(n, 1 << max(0, int(pages // mean).bit_length() - 1))
+        return n, pages
 
     # -- refills ----------------------------------------------------------------------------------------------------
     def _cost(self, state: Any, req: GenRequest, planned: set[str]) -> int:
@@ -528,11 +543,11 @@ class PaddedEngine:
         """Write each request's prompt into its slot (module doc, 1); returns the next-token logits [k, V] fp32.
         Requests start from token 0 (no prefix) or after their document prefix (built unless the state holds it,
         shared into each slot); each run's prompts go through ``fill`` forwards of rows with similar lengths
-        (:func:`fill_groups`); a single prompt longer than ``prefill_chunk`` ``extend``s in chunks."""
-        a = self.adapter
+        (:func:`fill_groups`); a prefix, or a single prompt, longer than a forward may hold (:func:`fill_limits`) goes
+        in pieces of that size."""
         out: list[Tensor | None] = [None] * len(reqs)
-        chunk = a.prefill_chunk
-        limits = fill_limits(a)
+        limits = fill_limits(self.adapter)
+        chunk = limits[0]
         runs: list[tuple[int, list[int]]] = [(0, [j for j, r in enumerate(reqs) if r.prefix is None])]
         for j, r in enumerate(reqs):
             if r.prefix is not None:
@@ -546,31 +561,29 @@ class PaddedEngine:
                 prefix = reqs[run[0]].prefix if run else None
                 if prefix is not None:
                     if not state.has_prefix(prefix.key):
-                        if not state.add_prefix(prefix.key, prefix.build(a), prefix.length):
-                            raise RuntimeError("no KV pages left for a document prefix the refill counted")
+                        state.build_prefix(slots[run[0]], prefix, chunk)
                         self.stats["prefix_builds"] += 1
                     for j in run:
                         state.share(slots[j], prefix.key)
                 tails = [torch.tensor(reqs[j].prompt_ids[start:], dtype=torch.long) for j in run]
                 lens = [len(t) for t in tails]
                 for g in fill_groups(lens, start, limits):
-                    if len(g) > 1 or not chunk or lens[g[0]] <= chunk:
+                    if len(g) > 1 or lens[g[0]] <= chunk:
                         logits = state.fill([slots[run[i]] for i in g], [tails[i] for i in g], start)
-                    else:   # one prompt longer than the prefill chunk
+                    else:   # one prompt longer than a forward may hold
                         if prefix is None:
                             state.evict(slots[run[g[0]]])
-                        logits = self._extend(state, slots[run[g[0]]], tails[g[0]])[None]
+                        logits = self._extend(state, slots[run[g[0]]], tails[g[0]], chunk)[None]
                     for i, row in zip(g, logits, strict=True):
                         out[run[i]] = row
         self.stats["prefills"] += len(reqs)
         return torch.stack([t.float() for t in out])   # type: ignore[union-attr]
 
-    def _extend(self, state: Any, slot: int, ids: Tensor) -> Tensor:
-        """``ids`` on top of ``slot`` in ``prefill_chunk`` pieces; the last token's logits [V]."""
+    def _extend(self, state: Any, slot: int, ids: Tensor, chunk: int) -> Tensor:
+        """``ids`` on top of ``slot`` in ``chunk``-token pieces; the last token's logits [V]."""
         ids = on_device(ids, self.adapter.input_device)
-        step = self.adapter.prefill_chunk or len(ids)
-        for i in range(0, len(ids), step):
-            logits = state.extend(slot, ids[i:i + step])
+        for i in range(0, len(ids), chunk):
+            logits = state.extend(slot, ids[i:i + chunk])
         return logits
 
     def _result(self, row: _Row) -> GenResult:

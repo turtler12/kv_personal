@@ -5,15 +5,21 @@ on 2026-10-21) and is guarded by `tests/pipelines_ready/test_plans.py`. None has
 
 | pipeline | what it trains and evaluates | steps | pod |
 |---|---|---|---|
-| `configs/pipelines/ladder-qwen1.7b.toml` | generic KVLingo `sup1k` maps (ν 8, answers cap 1024 for all four) from Qwen3-1.7B into 4B / 8B / 14B / 32B; first pass (as committed): the 6 `screen6` evals on their first 100 items; full pass (`full = true`): the 13-eval `core13` suite, every item; ladder plot + 4 pair plots | 137 (first) / 773 (full) | 8x H200 or 8x B200 |
-| `configs/pipelines/mistral.toml` | Ministral-3B → Mistral-Medium-128B `sup1k_nu16` (the 1018 winner recipe: ν 16, docs at 31500 tokens, `<s>` first); `mistral13` suite (DevEval 500, QMSum 274, others first 200); pair plot | 131 | 4x H200 |
-| `configs/pipelines/glm.toml` | GLM-4.7-Flash → GLM-5.3 `sup1k` (docs at 31488 tokens, index intercept `auto`); `think_only` suite (10 reasoning-on evals, first 200 each); pair plot | 90 | 8x H200 |
-| `configs/pipelines/qwen8b-task.toml` (optional) | Qwen3 1.7B → 8B: 10 KVLingo task maps (MATH-500 / BCB as the plotted trace-tokens-1024 refits) + 16 A+LoRA controls (rank 3 and 32), each on its own bench; pair plot | 842 | 8x H200 |
+| `configs/pipelines/ladder-qwen1.7b.toml` | generic KVLingo `sup1k` maps (ν 8, answers cap 1024 for all four) from Qwen3-1.7B into 4B / 8B / 14B / 32B, four identical jobs; as committed (`evals = ["screen6"]`, `think = ["off"]`, `pass = "full"`): the 6 `screen6` evals, first 100 items then every item; then `core13` (see "Choosing evals and passes"); ladder plot + 4 pair plots | 364 (screen6 full) / 713 (core13 full) | 4x H200 (or 8x H200 / B200 with `gpus = 8`) |
+| `configs/pipelines/mistral.toml` | Ministral-3B → Mistral-Medium-128B `sup1k_nu16` (ν 16, stage-1 docs at 32768 tokens of the 128B-cut pool, `<s>` first: the model's `seq_prefix`); `mistral13` suite (DevEval 500, QMSum 274, others first 200: the job's `n` / `n_all`); pair plot | 131 | 4x H200 |
+| `configs/pipelines/glm.toml` | GLM-4.7-Flash → GLM-5.3 `sup1k` (stage-1 docs at 32768 tokens of the GLM-cut pool, index intercept `auto`); `think_only` suite (10 reasoning-on evals, first 200 each); pair plot | 130 | 8x H200 |
+| `configs/pipelines/qwen8b-task.toml` (optional) | Qwen3 1.7B → 8B: 10 KVLingo task maps (MATH-500 / BCB as the plotted trace-tokens-1024 refits) + 16 A+LoRA controls (rank 3 and 32), each on its own bench (core13 + the 5 long-QA thinking-on evals `<dataset>@on`); the Qwen3-4B native; pair plot | 723 | 8x H200 |
 
-The recipes are the pair configs' (`configs/pairs/*.toml`): they reproduce the live legacy run configs in
-`scratchpads/cleanup/legacy_rc/` (`1017_receiver_sup1k`, `1018_mistral_sup1k_nu16_bos_L31500`, `1018_glm5_sup1k`,
-`1013_task_*`; `tests/config/test_presets.py` checks the field values). A pipeline only picks which maps, controls and
-evals run, on how many GPUs, and whether paid calls are allowed.
+A pair config (`configs/pairs/*.toml`) holds only what depends on its two models: source, receiver, GPU layout,
+backends and the model-specific map rules (`map_override`: the pool cut with the pair's tokenizer, GLM's index
+intercept). The map / control recipes are named once in `configs/recipes.toml` (`sup1k`, `sup1k_nu16`, `task_{task}`,
+`lora_r3_task_{task}`, ...); they reproduce the live legacy run configs in `scratchpads/cleanup/legacy_rc/`
+(`1017_receiver_sup1k`, `1013_task_*`; `tests/config/test_presets.py` checks the field values). A pipeline job picks
+which recipes run (`maps` / `controls`), on which datasets in which thinking modes (`evals` + `think`, with item caps
+`n` / `n_all`; "Choosing evals and passes" below), with which arms (`arms`, plus `natives` for an extra native model),
+on how many GPUs, and whether paid calls are allowed. The never-thinking Mistral runs `think = ["off"]` (ZebraLogic =
+its visible-CoT `zebralogic@off`), the always-thinking GLM-5.3 `think = ["on"]`; `--plan` refuses a mode a model
+cannot serve.
 
 ## Running several pipelines at once
 
@@ -77,19 +83,75 @@ From your own machine: `bash scripts/watch.sh configs/pipelines/<p>.toml 300` (p
 `~/.config/kvt/pod_addr`) prints one line per alert (pod unreachable, runner dead, stale heartbeat, idle held GPUs,
 failed steps, disk / shm / RAM, the `/workspace` probe).
 
-Each pipeline screens first (the first `screen_n` items of every eval, scored and plotted), then goes on to the full
-evals by itself. Two pipeline fields (defaults in `configs/globals.toml [runner]`: `screen_suite = "none"`,
-`full = true`) change that: `screen_suite = "<suite>"` screens only that suite's evals (the others go straight to
-their full pass), `full = false` stops after the screen's score + plot (the runner then exits). After the first
-`kvt run` the plan is frozen in `runs/<p>/plan.json`; a config edit that changes a step then needs
-`kvt run <p> --replan`.
+### Plots
 
-### The Qwen ladder: first pass, then full pass
+One plot kind. A `[[plots]]` entry names its pairs (each drawn on its own jobs' evals and arms) and which arm classes
+to draw (`natives`, `generic` maps, `task` maps, `controls`, `qonly`; default `["natives", "generic"]`):
+```
+[[plots]]
+name = "qwen-ladder"                     # runs/<p>/plots/qwen-ladder-<screen|full>.png + .json
+pairs = ["qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b"]
+arms = ["natives", "generic"]            # optional; add "task", "controls", "qonly" to draw those
+```
+One pair = a pair plot; one source into several receivers = the receiver ladder; any other grouping (Mistral + GLM
+side by side, the 4B-source pairs, ...) is another entry. Per eval: one hue per receiver (light = map, task maps `//`,
+controls `xx`; solid = native), source natives white; sections = the dataset's input length (short / long context),
+background = output length (green short, red long), a "reasoning on / off" label over each eval; evals with no rows
+in the plotted pass are left out and named in the footer.
 
-Fresh 8-GPU pod (8x H200 or 8x B200; `/dev/shm` >= 150 GB, see Pods). From your own machine:
+### Re-rendering plots with the current code (no evals re-run)
+
+A plot step only reads results, scores and records; it never runs an eval. To redraw a pipeline's plots after a code
+change, pull the code on a pod (`git -C /root/kvc pull`), then:
+```
+source /root/kvc/scripts/env.sh && cd /root/kvc
+python -m kvt restore --pipeline configs/pipelines/<p>.toml    # only on a pod that did not run <p>: durable -> hot
+python -m kvt plot configs/pipelines/<p>.toml <plot> --phase screen   # or --phase full; one [[plots]] name
+```
+e.g. for the Qwen ladder (`<plot>` = `qwen-ladder`, `qwen1.7b-4b`, `qwen1.7b-8b`, `qwen1.7b-14b`, `qwen1.7b-32b`):
+```
+for p in qwen-ladder qwen1.7b-4b qwen1.7b-8b qwen1.7b-14b qwen1.7b-32b; do
+  python -m kvt plot configs/pipelines/ladder-qwen1.7b.toml $p --phase screen; done
+```
+`kvt plot` claims the pipeline's writer (refused while another pod's runner holds it), redraws from hot and pushes
+`runs/<p>/plots/<plot>-<phase>.png` + `.json` to durable. `kvt restore` copies everything the DAG names that hot
+lacks (maps included, so it is slow the first time; it skips what is up to date).
+
+### Choosing evals and passes (the way to iterate)
+
+An eval is a DATASET (`configs/evals/*.toml`: bench, items, prompt, scorer, its `input` / `output` length tags) under
+a THINKING mode (`off` / `on`, each dataset lists the modes it has); its id is `<dataset>@<mode>`, e.g. `quality@off`,
+`quality@on`, `zebralogic@off` (Mistral's visible chain of thought). Three lines of the pipeline file decide what runs;
+edit them and `kvt run <p> --replan`:
+- `evals = [...]`: datasets, pinned evals (`"zebralogic@on"`) and suite names (`configs/evals/suites.toml`), expanded
+  in order;
+- `think = ["off"]` | `["on"]` | `["off", "on"]`: the thinking modes every unpinned dataset runs in (those it has; a
+  dataset with none of them is an error). `--plan` refuses a mode the model cannot serve (Mistral never thinks,
+  GLM-5.3 always does). Every job uses the pipeline's `evals` / `think` unless it sets its own;
+- `pass = "screen" | "full"` (default `configs/globals.toml [runner] pass = "full"`): `"screen"` = each eval's first
+  `screen_n` items (default 100), scored and plotted (`runs/<p>/plots/*-screen.png`), then the runner exits;
+  `"full"` = the screens AND every item (`*-full.png`).
+
+A node's key depends only on its (eval, arm, n), never on the pass or the other evals, so nothing done is ever redone.
+The qonly ("without context") arm runs only on long-input datasets (`input = "long"`: the long QA sets, DevEval, QMSum).
+
+| step | edit | what `--replan` adds (Qwen ladder) |
+|---|---|---|
+| 1 | `evals = ["screen6"]`, `think = ["off"]`, `pass = "screen"` | the 6 evals' screens: 121 steps (answers, stats, fits, screens, scores, plots); nothing paid |
+| 2 | `pass = "full"` | only the full nodes of those 6 evals: +243 steps (364 in all) |
+| 3 | `evals = ["core13"]`, `pass = "screen"` | only the screens of the 7 new evals: +102 steps (223 planned; the 6 old screens are hits); 13 paid QMSum judge steps |
+| 4 | `pass = "full"` | only the full nodes of the 7 new evals: +490 steps (713 planned); 26 paid judge steps in all |
+| (5) | `think = ["off", "on"]`, `pass = "screen"`, then `"full"` | the thinking-on evals of the same datasets (HellaSwag / PIQA / ARC have none): +218 screen steps, then +905 full (1346 planned) |
+
+A plot is redrawn whenever its set of input steps changes (new evals or arms), even if its old PNG exists. After the
+first `kvt run` the plan is frozen in `runs/<p>/plan.json`; any such edit needs `--replan`.
+
+### The Qwen ladder
+
+Fresh pod (4x H200, or 8x H200 / B200 with `gpus = 8`; `/dev/shm` >= 150 GB, see Pods). From your own machine:
 ```
 ssh-add ~/.ssh/id_ed25519_github                                    # GitHub key for the clone (agent forwarding)
-scp -P <PORT> -i ~/.ssh/id_ed25519 ~/.openrouter_key root@<IP>:/root/.openrouter_key   # only the full pass pays (QMSum judge)
+scp -P <PORT> -i ~/.ssh/id_ed25519 ~/.openrouter_key root@<IP>:/root/.openrouter_key   # only QMSum (core13) pays
 ssh -A -p <PORT> -i ~/.ssh/id_ed25519 root@<IP>
 ```
 On the pod:
@@ -97,23 +159,22 @@ On the pod:
 df -h /dev/shm                                         # >= 150 GB (5 Qwen checkpoints ≈ 125 GB live there)
 hf auth login                                          # optional: Qwen3 is public, a token only lifts the rate limit
 git clone -b lily ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git /root/kvc
-bash /root/kvc/scripts/pod_setup.sh configs/pipelines/ladder-qwen1.7b.toml          # FIRST PASS (as committed)
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/ladder-qwen1.7b.toml
 ```
-The committed file runs the first pass: `screen_suite = "screen6"`, `screen_n = 100`, `full = false` = 4 answer sets
-(cap 1024, fresh), 4 stats + fits, then arc / quality_off / longbench2_off / deveval / math500 / zebralogic on their
-first 100 items for every arm (1.7B, 4 receivers, 4 qonly, 4 maps), scored and plotted (`runs/ladder-qwen1.7b/plots/
-*-screen.png`); 137 steps, nothing paid. The runner exits when it is done.
+The committed file is step 2 (`evals = ["screen6"]`, `think = ["off"]`, `pass = "full"`): 4 answer sets (cap 1024,
+fresh), 4 stats + fits, then arc@off / quality@off / longbench2@off / deveval@off / math500@off / zebralogic@on for
+every arm (1.7B, 4 receivers, 4 maps; the 4 qonly arms on the long-input quality / longbench2 / deveval), first on
+their first 100 items, then on every item, scored and plotted; 364 steps, nothing paid.
 
-Full pass (core13, every item; the screened rows, answer sets, stats and maps are reused): set `full = true` in
-`configs/pipelines/ladder-qwen1.7b.toml` (commit it and `git -C /root/kvc pull`, or edit on the pod), then
+Next steps (3 and 4 of the table): edit `evals` / `pass` in `configs/pipelines/ladder-qwen1.7b.toml` (commit it and
+`git -C /root/kvc pull`, or edit on the pod), then
 ```
 source /root/kvc/scripts/env.sh && cd /root/kvc
-python -m kvt run configs/pipelines/ladder-qwen1.7b.toml --plan                    # 772 steps, 13 paid QMSum judge steps
+python -m kvt run configs/pipelines/ladder-qwen1.7b.toml --plan                    # step counts + paid steps
 setsid nohup python -m kvt run configs/pipelines/ladder-qwen1.7b.toml --replan > $KVT_HOT/_hot/runner.log 2>&1 < /dev/null &
 ```
-(`--replan`: the flip adds the full nodes to the frozen plan.) `~/.openrouter_key` must be in place before the qmsum
-score steps run. A new pod for the full pass is fine too: `pod_setup.sh` restores everything the first pass pushed;
-add `--takeover` only if the first-pass pod died without releasing its claim.
+`~/.openrouter_key` must be in place before the qmsum score steps run. A new pod is fine too: `pod_setup.sh` restores
+everything the earlier steps pushed; add `--takeover` only if the earlier pod died without releasing its claim.
 
 ## Choosing the layer band: the stage-1 nu sweep
 
@@ -121,9 +182,9 @@ On the pod (after `source /root/kvc/scripts/env.sh`; the data pins restored, e.g
 ```
 python -m kvt fit --pair qwen3-1.7b__qwen3-8b --map sup1k --stage1-only --nu 2,4,8,16,28
 ```
-- `--pair` / `--map` name a `reldepth_ridge` map of a pair config (any pair: Qwen, Mistral, GLM). Every stage-1 field
-  but `nu` is the map's recipe (lam, center, intercept, docs, stride); the command prints all of them first. `--nu` is
-  any list of integers, each in [1, source layers] (no default).
+- `--pair` names a pair and `--map` a `reldepth_ridge` recipe of `configs/recipes.toml`, resolved for that pair (any
+  pair: Qwen, Mistral, GLM). Every stage-1 field but `nu` is the recipe's (lam, center, intercept, docs, stride); the
+  command prints all of them first. `--nu` is any list of integers, each in [1, source layers] (no default).
 - It needs no pipeline and no stage 2. The ν-free moments are computed once: the durable
   `stats/<pair>/<stats_key>/` artifact is used when it is on hot or durable (restored first), else captured and saved
   there (a later `kvt run` reuses it). Every ν is solved from those moments.
@@ -137,8 +198,9 @@ python -m kvt fit --pair qwen3-1.7b__qwen3-8b --map sup1k --stage1-only --nu 2,4
   - `table.md`: the same table, also printed;
   - `knee.png`: NLL and NRMSE against ν.
   `kvt push` mirrors them to durable.
-- Each ν's base map is also stored as the stage-1 resume unit of that recipe. After you set the chosen ν in the pair
-  config (`stage1.nu` in the map's `override`), its fit logs "stage 1 restored" and goes straight to stage 2.
+- Each ν's base map is also stored as the stage-1 resume unit of that recipe. After you set the chosen ν in the recipe
+  (`stage1.nu` in its `override` in `configs/recipes.toml`, or a new recipe), its fit logs "stage 1 restored" and goes
+  straight to stage 2.
 - The command resumes per select doc after a crash (same ν list).
 - Timing without data pins: `python -m kvt perf --pair P --map M --stage nu --nu 2,4,8,16 --n 8` (synthetic docs).
 
@@ -165,7 +227,7 @@ Only the Qwen 1.7B→8B rates were measured with the new code; Mistral and GLM a
 1.2-1.5x, so treat them as ±50 %.
 
 **ladder-qwen1.7b (8x H200)**: nothing migrated (fresh cap-1024 answer sets, fresh local-HF natives). The 4 answer
-sets and 4 stats run side by side (8 GPUs), so the first pass is bound by the 32B chain answers -> fit -> map evals.
+sets and 4 stats run side by side (8 GPUs), so step 1 is bound by the 32B chain answers -> fit -> map evals.
 
 | stage | per receiver (4B / 8B / 14B / 32B) | notes |
 |---|---|---|
@@ -173,13 +235,13 @@ sets and 4 stats run side by side (8 GPUs), so the first pass is bound by the 32
 | answers (1380 rows, cap 1024) | 15-25 min / 0.5-1 h / 1-1.5 h / 1.5-2.5 h | 8B rate 669 tok/s at 8 rows, bigger receivers by the legacy size ratios |
 | stats (200 + 32 docs) | 10 / 15 / 20 / 40 min | capture + moments, then the stride-1 held-out NRMSE; parallel with answers |
 | fit (stage 2 to early stop) | 10 / 20 / 30 / 50 min | at the legacy stop steps 80 / ~150 / 195 / 165; the 640-step cap would be 4x |
-| first pass: screen6 x 100 items, 13 arms | ≈6-10 GPU-h in all | natives start at once (no fit needed); zebralogic (thinking) and the 32B dominate |
-| **first pass total** | **≈3.5-5 h** wall, ≈20-30 GPU-h | 137 steps, nothing paid |
-| full pass: core13 every item (≈5,000 items per arm) | natives + qonly ≈12-16 GPU-h, maps ≈1 / 1.5 / 2 / 3 GPU-h | screened rows reused; 7 evals that were not screened run from item 0 |
-| **full pass (after the first)** | **≈3-5 h** wall, ≈20-25 GPU-h | QMSum judge paid (below) |
+| step 1: screen6 x 100 items, 13 arms | ≈6-10 GPU-h in all | natives start at once (no fit needed); zebralogic (thinking) and the 32B dominate |
+| **step 1 total** | **≈3.5-5 h** wall, ≈20-30 GPU-h | 121 steps, nothing paid |
+| steps 2-4: core13 every item (≈5,000 items per arm) | natives + qonly ≈12-16 GPU-h, maps ≈1 / 1.5 / 2 / 3 GPU-h | screened rows reused (the full pass extends them) |
+| **steps 2-4 (after step 1)** | **≈3-5 h** wall, ≈20-25 GPU-h | QMSum judge paid (below) |
 
-On **4x H200** the 4 answer sets still run side by side, but stats and the native screens queue behind them: first
-pass ≈5-7 h, full pass ≈6-9 h (≈11-16 h in all vs ≈7-10 h on 8x). On 1x H200 every step still fits (≈4-5x the 8x
+On **4x H200** the 4 answer sets still run side by side, but stats and the native screens queue behind them: step 1
+≈5-7 h, steps 2-4 ≈6-9 h (≈11-16 h in all vs ≈7-10 h on 8x). On 1x H200 every step still fits (≈4-5x the 8x
 wall-clock), but its /dev/shm must hold the 32B. 8x B200: same plan, expect ≈1.2-1.5x faster (not measured).
 
 **mistral (4x H200)**
@@ -199,8 +261,8 @@ wall-clock), but its /dev/shm must hold the 32B. 8x B200: same plan, expect ≈1
 | stage | estimate | notes |
 |---|---|---|
 | setup | 1-1.5 h | ≈820 GB of weights to local disk |
-| answers, GLM-5.3 natives | hits | the migrated legacy multi-provider set; GLM-5.3 natives are read-only legacy rows |
-| GLM-4.7-Flash natives | runs during the fit | OpenRouter, 0 GPUs; hits if migrated |
+| answers, GLM-5.3 natives | run during the stats / fit | OpenRouter (Z.AI fp8), 0 GPUs: 1380 answer rows + the GLM-5.3 natives (10 evals x <= 200 items) |
+| GLM-4.7-Flash natives | runs during the fit | OpenRouter (Venice fp8), 0 GPUs |
 | stats | hit if the migrated ν-free moments match, else ≈3.1 h | 55.8 s/doc × 200 |
 | fit | ≈1 h select + **8-11 h** stage 2 | ≈100-130 s/step to the legacy stop at 290 (cap 640: ≈20 h) |
 | map evals (10 thinking evals, 1781 items, whole pod each) | **≈8-15 h** | not measured with the new code; budgets 4096 → 8192 / 16384 |
@@ -217,9 +279,9 @@ Prices are list prices at the time of writing (check before launching).
 
 | pipeline | paid steps | rough volume | rough cost |
 |---|---|---|---|
-| ladder-qwen1.7b | full pass only: QMSum judge (Gemini 2.5 Flash) on 13 arms × 274 rows (the first pass screens no QMSum) | 3,562 judged rows ≈ 11M in / 5M out tokens | ≈$15-20 |
+| ladder-qwen1.7b | once core13 is selected (steps 3-4): QMSum judge (Gemini 2.5 Flash) on 13 arms × 274 rows (qonly included: QMSum is long-input) (screen6 has no QMSum) | 3,562 judged rows ≈ 11M in / 5M out tokens | ≈$15-20 |
 | mistral | QMSum judge, 3 arms × 274 | ≈800 rows | ≈$4 |
-| glm | GLM-5.3 answer set (Z.AI fp8) only if the migrated set misses rows; GLM-4.7-Flash natives (Venice fp8, 10 evals × ≤200 items) only for rows not migrated; QMSum judge on `qmsum_think` (2 arms × 200) | worst case: 1380 answers (≈6M in / 2M out) + 1781 native rows (≈15M in / 5M out) | ≈$2 (all migrated) to ≈$30 (all regenerated) |
+| glm | GLM-5.3 answer set (Z.AI fp8), GLM-5.3 natives (Z.AI fp8) and GLM-4.7-Flash natives (Venice fp8), 10 evals × ≤200 items each; QMSum judge on `qmsum@on` (3 arms × 200) | 1380 answers (≈6M in / 2M out) + 2 × 1781 native rows (≈30M in / 10M out) | ≈$30 for the answers + Flash natives, plus the GLM-5.3 natives (not priced here: check the Z.AI list price) |
 | qwen8b-task | QMSum judge for the task map + 2 LoRA controls | ≈820 rows | ≈$4 |
 
 `kvt run P --plan` ends with the step count per kind and the paid OpenRouter steps with their rows. The parity report
@@ -228,15 +290,11 @@ for (SPEC section 7: it only reports).
 
 ## Legacy results
 
-- `kvt migrate apply` re-keys the old natives, answer sets, traces, results and scores into the durable tree, so a new
-  run reuses them as cache hits (keys never contain the code version). Old maps become read-only maps under
-  `maps/legacy/<pair>/<id>/` with a `LEGACY.md` listing how their recipe differs.
-- New fits get new keys (`maps/<pair>/<run key>/`): the morning pipelines **train new maps** and evaluate them; they
-  never overwrite or delete a legacy map or row. The natives in the new plots are the migrated legacy rows wherever
-  those exist (only missing items are generated).
-- In plots, migrated rows are marked in the footer ("commit legacy", "GPU legacy", "<arm>: read from migrated files",
-  plus a warning when an arm mixes legacy and new rows) and a legacy map's caption says "(legacy rc-…)". A bar whose rows
-  are all migrated is labelled " (LEGACY)", one that mixes them " (part LEGACY)", and the plot JSON gives each bar
+- The configs carry no legacy entries (user, 2026-10-21: the code starts afresh): no pair has legacy maps or legacy
+  multi-provider backend sets, and every planned native / answer set is generated on the pair's backend. Old results
+  stay untouched on `/workspace/lambda_OT`; reusable data is converted once by a standalone script outside kvt.
+- New fits get new keys (`maps/<pair>/<run key>/`); nothing ever overwrites or deletes an old map or row.
+- In plots, rows converted from the old tree are marked in the footer ("commit legacy", "GPU legacy", "<arm>: read
+  from migrated files", plus a warning when an arm mixes legacy and new rows). A bar whose rows are all converted is
+  labelled " (LEGACY)", one that mixes them " (part LEGACY)", and the plot JSON gives each bar
   `"legacy": "all" | "part" | "none"`.
-- The legacy plots of record stay drawable: a pair's `legacy_*` maps (e.g. Mistral `legacy_sup1k`,
-  `legacy_sup1k_nu16`) are evaluable map entries that are never refitted.

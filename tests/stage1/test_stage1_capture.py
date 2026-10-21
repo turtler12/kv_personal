@@ -42,7 +42,7 @@ def test_capture_equals_manual_accumulation(tmp_path: Path, family: str) -> None
     assert all(gm.n == expected for gm in m.groups.values())
 
 
-def test_mid_pass_resume_equals_uninterrupted(tmp_path: Path) -> None:
+def test_mid_pass_resume_equals_uninterrupted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     src, tgt = gqa_pair()
     docs = docset(7, 0)
     whole = run(src, tgt, docs, tmp_path / "a")
@@ -56,6 +56,7 @@ def test_mid_pass_resume_equals_uninterrupted(tmp_path: Path) -> None:
         return real(*a, **kw)
 
     tgt.prefill = crashing  # type: ignore[method-assign]
+    monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot-b"))     # an empty slot cache: the crash run prefills
     with pytest.raises(RuntimeError, match="simulated crash"):
         run(src, tgt, docs, tmp_path / "b")
     tgt.prefill = real  # type: ignore[method-assign]

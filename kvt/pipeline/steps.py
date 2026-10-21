@@ -449,9 +449,9 @@ class EvalBody(_Body):
 
     # -- the arm --------------------------------------------------------------------------------------------------
     def arm(self):  # noqa: ANN201 - an ArmId, or None while its map / control does not exist
-        if self._arm is None:
-            self._arm = self._resolve() or False
-        return self._arm or None
+        if self._arm is None:   # a miss is not cached: the map / control may be fitted later in this process
+            self._arm = self._resolve()
+        return self._arm
 
     def _resolve(self):  # noqa: ANN202
         from kvt.config.schema import BackendId
@@ -472,8 +472,7 @@ class EvalBody(_Body):
         if kind == "map":
             from kvt.fit import fit_inputs, map_ref
 
-            rkey = pair.maps[name].legacy_run_key or fit_inputs(ctx, pair.name, name).run_key
-            ref = map_ref(pair, name, rkey)
+            ref = map_ref(pair, fit_inputs(ctx, pair.name, name).run_key)
             if ref is None:
                 return None
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=hf, source=pair.source,
@@ -527,8 +526,7 @@ class EvalBody(_Body):
         pair = self.pair
         if arm.kind == "control":
             return (paths.control_rel(pair.name, arm.control_key),)   # type: ignore[union-attr]
-        legacy = pair.maps[str(self.args["arm"]).split(":", 1)[1]].legacy_run_key   # type: ignore[union-attr]
-        return ((paths.legacy_map_rel if legacy else paths.map_rel)(pair.name, arm.map_run_key),)   # type: ignore[union-attr]
+        return (paths.map_rel(pair.name, arm.map_run_key),)   # type: ignore[union-attr]
 
     def result_key(self) -> str | None:
         base = self.base()
@@ -659,7 +657,9 @@ class ScoreBody(EvalBody):
 # ------------------------------------------------------------------------------------------------- plot
 @dataclass
 class PlotBody(_Body):
-    """One plot of the pipeline over every artifact its pairs have (``kvt.analysis.plot``)."""
+    """One plot of the pipeline over every artifact its pairs have (``kvt.analysis.plot``). Its key is the plot's
+    config only, so it is done when its files exist AND were drawn over the same terminal steps it depends on now
+    (``plan_deps`` in its JSON): adding evals or arms to a pipeline redraws the plot."""
 
     def __post_init__(self) -> None:
         self.cfg = next(p for p in self.ctx.pipeline.plots if p.name == str(self.args["plot"]))
@@ -673,26 +673,37 @@ class PlotBody(_Body):
     def outputs(self) -> tuple[str, ...]:
         return (self._rel("png"), self._rel("json"))
 
+    def _plan_deps(self) -> str:
+        from kvt.config.keys import h16
+
+        return h16(sorted(str(d) for d in self.node.deps))
+
     def done(self) -> bool:
+        import json
+
         from kvt import paths
 
-        return all(paths.hot(r).exists() for r in self.outputs())
+        if not all(paths.hot(r).exists() for r in self.outputs()):
+            return False
+        try:
+            return json.loads(paths.hot(self._rel("json")).read_text()).get("plan_deps") == self._plan_deps()
+        except (OSError, ValueError, AttributeError):
+            return False
 
     def artifacts(self) -> dict[str, object]:
         from kvt.analysis.plot import PairArtifacts
         from kvt.evals.arms import ArtifactRef
         from kvt.fit import fit_inputs, map_ref
-        from kvt.pipeline.dag import plot_pairs
 
         out = {}
-        for name in plot_pairs(self.cfg):
+        for name in self.cfg.pairs:
             pair = self.ctx.pairs.get(name)
             if pair is None:
                 continue
             maps, ctrls = {}, {}
-            for m, e in pair.maps.items():
+            for m in pair.maps:
                 try:
-                    ref = map_ref(pair, m, e.legacy_run_key or fit_inputs(self.ctx, name, m).run_key)
+                    ref = map_ref(pair, fit_inputs(self.ctx, name, m).run_key)
                 except Exception as err:  # noqa: BLE001 - a map whose inputs do not exist yet is "not fitted"
                     log.info("plot %s: map %s unresolved (%s)", self.cfg.name, m, err)
                     ref = None
@@ -724,6 +735,12 @@ class PlotBody(_Body):
                             items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
                             bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path))
         out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")), inputs=inputs)  # type: ignore[arg-type]
+        import json
+
+        from kvt.store.atomic import write_json_atomic
+
+        table = paths.hot(self._rel("json"))
+        write_json_atomic(table, {**json.loads(table.read_text()), "plan_deps": self._plan_deps()})
         sctx.log(f"plot -> {out}")
 
 

@@ -1,11 +1,10 @@
-# GLM-4.7-Flash -> GLM-5.3 (1018 study, legacy_rc/1018_glm5_sup1k.json = rc-0d2800dd76de): the generic KVLingo map
-# "sup1k" (stage-1 docs at 31488 tokens, index-slot intercept "auto") on the pair's think_only selection (10
-# reasoning-on evals, the first 200 items each), plus the pair plot.
+# GLM-4.7-Flash -> GLM-5.3 (1018 study): the generic KVLingo map "sup1k" (stage-1 docs at 32768 GLM tokens from the
+# GLM-cut pool, index-slot intercept "auto": the pair's map_override) on the think_only suite (10 reasoning-on evals:
+# GLM-5.3 has no thinking-off mode), the first 200 items each (n_all clips), plus the pair plot.
 # Layout (pair [layout]): 8 x H200, the source + map on GPU 0 and GLM-5.3 (753B FP8) pipelined over GPUs 1-7, for the
 # fit and for every mapped eval; nothing else runs on GPUs.
 # Paid (allow_paid): the GLM-5.3 answer set and both natives are pinned OpenRouter endpoints (GLM-5.3: Z.AI fp8;
-# GLM-4.7-Flash: Venice fp8), plus the QMSum judge. The migrated GLM-5.3 answer set (the pair's declared legacy
-# multi-provider set) and natives are cache hits, so only rows they lack are paid for.
+# GLM-4.7-Flash: Venice fp8), plus the QMSum judge.
 gpus = 8
 retries = 3
 retry_backoff_s = [60, 300, 900]
@@ -16,9 +15,11 @@ screen_n = "none"                    # globals runner.screen_n (100)
 pair = "glm4.7-flash__glm5.3"
 maps = ["sup1k"]
 controls = []
-evals = []                           # the pair's whole selection (think_only)
+evals = ["think_only"]
+think = ["on"]                       # always thinks
+n_all = 200
+arms = ["native:source", "map:sup1k", "native:receiver"]
 
 [[plots]]
 name = "glm-pair"
-kind = "pair"
-pair = "glm4.7-flash__glm5.3"
+pairs = ["glm4.7-flash__glm5.3"]

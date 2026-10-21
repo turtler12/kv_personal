@@ -28,7 +28,6 @@ from kvt.config.schema import SpeedConfig
 from kvt.store import atomic
 
 GiB = 2 ** 30
-AUTO_SHARE = 0.15           # "auto" memory tier: this share of the free memory of the training device
 MAX_WRITES = 4              # disk writes in flight (ops: bounds the memory they hold)
 FORMAT = "kvt-teacher-hidden-v1"
 
@@ -109,17 +108,14 @@ class TeacherCache:
 def memo_for(speed: SpeedConfig, *, device: str | torch.device, receiver: str, need_bytes: int,
              free: int | None = None) -> TeacherCache:
     """The run's TeacherCache. Memory tier: the explicit ``teacher_memo_gpu_gb`` (CUDA) / ``teacher_memo_gb`` (CPU), or
-    for ``"auto"`` ``AUTO_SHARE`` of the device's available memory (``free`` overrides, for tests) capped at ``need_bytes``
-    (every teacher of the run: rows x hidden size x dtype bytes). Disk at ``_hot/teacher/<receiver>/`` when
-    ``speed.heldout_teacher_disk``."""
+    for ``"auto"`` ``need_bytes`` (every teacher of the run: rows x hidden size x dtype bytes) within the device's room
+    (``batching.room_bytes``; ``free`` overrides, for tests): ``resolve_speed`` sets those entries aside before it
+    plans the forwards. Disk at ``_hot/teacher/<receiver>/`` when ``speed.heldout_teacher_disk``."""
     from kvt import paths
-    from kvt.train.batching import available_bytes
+    from kvt.train.batching import room_bytes
 
     dev = torch.device(device)
     field = speed.teacher_memo_gpu_gb if dev.type == "cuda" else speed.teacher_memo_gb
-    if field == "auto":
-        gb = min(need_bytes, int(AUTO_SHARE * (available_bytes(dev) if free is None else free))) / GiB
-    else:
-        gb = float(field)
+    gb = min(need_bytes, room_bytes(dev, free)) / GiB if field == "auto" else float(field)
     disk = paths.teacher_path(receiver, "x").parent if speed.heldout_teacher_disk else None
     return TeacherCache(gpu_gb=gb, host_gb=gb, disk_dir=disk, device=dev)

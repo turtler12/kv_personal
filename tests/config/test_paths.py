@@ -48,7 +48,7 @@ def test_relpaths() -> None:
     assert P.map_record_rel(pair, "rk") == f"maps/{pair}/rk/record.json"
     assert P.control_weights_rel(pair, "ck") == f"controls/{pair}/ck/weights.safetensors"
     assert P.control_record_rel(pair, "ck") == f"controls/{pair}/ck/record.json"
-    assert P.result_rel("quality_think", f"mapped/{pair}", "rk") == f"results/quality_think/mapped/{pair}/rk.jsonl"
+    assert P.result_rel("quality@on", f"mapped/{pair}", "rk") == f"results/quality@on/mapped/{pair}/rk.jsonl"
     assert P.result_rel("zebralogic", "native/qwen3-8b", "rk", shard=2) == \
         "results/zebralogic/native/qwen3-8b/rk.shard2.jsonl"
     assert P.scores_rel("deveval", f"control/{pair}", "rk", "deveval@v2-clean") == \

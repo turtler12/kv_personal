@@ -11,40 +11,47 @@ screen_n = "none"                    # globals runner.screen_n (100)
 pair = "glm4.7-flash__glm5.3"
 maps = ["sup1k"]
 controls = []
-evals = []                           # the pair's whole selection
+evals = ["think_only"]
+think = ["on"]
+n_all = 200
+arms = ["native:source", "map:sup1k", "native:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-4b"
 maps = ["sup1k"]
 controls = []
-evals = []                           # the pair's whole selection
+evals = ["core13"]
+think = ["off"]
+arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
 maps = ["sup1k"]
 controls = []
-evals = []                           # the pair's whole selection
+evals = ["core13"]
+think = ["off"]
+arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-14b"
 maps = ["sup1k"]
 controls = []
-evals = []                           # the pair's whole selection
+evals = ["core13"]
+think = ["off"]
+arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-32b"
 maps = ["sup1k"]
 controls = []
-evals = []                           # the pair's whole selection
+evals = ["core13"]
+think = ["off"]
+arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "glm-pair"
-kind = "pair"
-pair = "glm4.7-flash__glm5.3"
+pairs = ["glm4.7-flash__glm5.3"]
 
-[[plots]]
+[[plots]]                            # every native + the generic map of the 4 pairs, per eval (one hue per receiver)
 name = "qwen-ladder"
-kind = "ladder"
-source = "qwen3-1.7b"
-receivers = ["qwen3-4b", "qwen3-8b", "qwen3-14b", "qwen3-32b"]
-map = "sup1k"
+pairs = ["qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b"]

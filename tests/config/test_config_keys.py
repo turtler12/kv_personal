@@ -91,13 +91,13 @@ def test_train_identity_only_in_training_keys(cfg_root: Path) -> None:
 
 
 def test_pair_speed_and_layout_never_reach_run_key(cfg_root: Path) -> None:
-    pair = L.load_pair("tiny-a__tiny-b", root=cfg_root)
+    pair = L.load_pair("tiny-a__tiny-b", maps=("sup1k",), root=cfg_root)
     text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
     (cfg_root / "pairs/tiny-a__tiny-b.toml").write_text(
         text.replace("teacher_memo_gb = 420", "teacher_memo_gb = 8\nring_slots = 2")
         .replace("[backends]", "[layout]\nfit = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 0.6 }\n"
                  "eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }\n[backends]"))
-    moved = L.load_pair("tiny-a__tiny-b", root=cfg_root)
+    moved = L.load_pair("tiny-a__tiny-b", maps=("sup1k",), root=cfg_root)
     assert moved.speed != pair.speed and moved.layout != pair.layout
     assert K.h16(moved.maps["sup1k"].method) == K.h16(pair.maps["sup1k"].method)
 
@@ -131,16 +131,16 @@ def test_model_identity_includes_adapter(cfg_root: Path) -> None:
 def test_result_key_stability(cfg_root: Path) -> None:
     g = L.load_globals(root=cfg_root)
     src, rcv = _models(cfg_root)
-    think = L.load_evals(root=cfg_root).evals["quality_think"]
+    think = L.load_evals(root=cfg_root).evals["quality@on"]
     arm = ArmId(kind="mapped", label="map:sup1k", model="tiny-b", backend=HF, source="tiny-a",
                 pair="tiny-a__tiny-b", map_digest="50ee6faa75361234", map_dtype="bf16", map_run_key="r" * 16)
     models = {"tiny-a": src, "tiny-b": rcv}
     fields = K.arm_fields(arm, models)
     key = K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=fields)
-    for change in ({"n": 200}, {"scorer": "x"}, {"group": "g", "label": "l"}, {"chance": 0.5}, {"order": "bench"}):
+    for change in ({"n": 200}, {"scorer": "x"}, {"input": "long", "output": "long", "label": "l"}, {"chance": 0.5}, {"order": "bench"}):
         assert K.result_key(rules=g, spec=dataclasses.replace(think, **change), bench_version="v1", items="eval",
                             arm=fields) == key
-    for change in ({"budget_retry": 16384}, {"split": "full"}, {"sampling": "nothink"}, {"map_dtype": "fp32"}):
+    for change in ({"budget_retry": 16384}, {"split": "full", "input": "short"}, {"sampling": "nothink"}, {"map_dtype": "fp32"}):
         if "map_dtype" in change:   # map_dtype enters through the arm
             moved = K.arm_fields(dataclasses.replace(arm, map_dtype="fp32"), models)
             assert K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=moved) != key
@@ -195,7 +195,7 @@ def test_stats_control_teacher_keys(cfg_root: Path) -> None:
     for change in ({"target_cov": True}, {"docs_sha": "e"}, {"stride": 8}, {"context_len": 31488},
                    {"slot_schemes": {**SS, "source": "x"}}):
         assert K.stats_key(**{**kw, **change}) != sk
-    ctrl = L.load_pair("tiny-a__tiny-b", root=cfg_root).controls["ft_gold"].control
+    ctrl = L.load_pair("tiny-a__tiny-b", controls=("ft_gold",), root=cfg_root).controls["ft_gold"].control
     ck = K.control_key(rules=g, control=ctrl, model=src, receiver=rcv, data_key="g" * 16)
     assert ck != K.control_key(rules=g, control=dataclasses.replace(ctrl, epochs=3), model=src, receiver=rcv, data_key="g" * 16)
     tk = dict(receiver=rcv, example_id="x", prefix=(1, 2, 3), cont=(4, 5))
@@ -209,8 +209,8 @@ def test_step_and_job_keys() -> None:
     assert a != K.step_key("eval", "r" * 16, {"n": 500, "phase": "full", "shard": None}) and len(a) == 16
     assert a != K.step_key("eval", "r" * 16, {"n": 100, "phase": "screen", "shard": [0, 2]})   # shard steps (critic2 #6)
     assert K.step_key("weights", "m", {}) != K.step_key("stats", "m", {})
-    assert K.step_id("eval", "qwen3-1.7b__qwen3-8b", "map:sup1k", "quality_off", "screen") == \
-        "eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality_off/screen"
+    assert K.step_id("eval", "qwen3-1.7b__qwen3-8b", "map:sup1k", "quality@off", "screen") == \
+        "eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality@off/screen"
     with pytest.raises(K.KeyPayloadError, match="bad step id segment"):
         K.step_id("fit", "a/b")
     assert K.step_key("fit", "k", {}) != K.step_key("stats", "k", {})
@@ -236,7 +236,7 @@ def test_keys_hash_only_the_globals_they_read(cfg_root: Path) -> None:
     reg = L.load_evals(root=cfg_root)
     m, ridge = L.load_method("kvlingo", root=cfg_root), L.load_method("ridge", root=cfg_root)
     assert K.run_globals(m) == ("docs", "fit", "stage2") and K.run_globals(ridge) == ("docs", "fit")
-    assert K.result_globals(reg.evals["quality_off"]) == ("items", "evals", "benches.quality_d50q10")
+    assert K.result_globals(reg.evals["quality@off"]) == ("items", "evals", "benches.quality_d50q10")
     sampling = dataclasses.replace(g, sampling=dataclasses.replace(g.sampling, think=s.Sampling(
         temperature=1.0, top_p=1.0, top_k=1)))
     fit = dataclasses.replace(g, fit=dataclasses.replace(g.fit, solve_dtype="float64"))
@@ -252,7 +252,7 @@ def test_keys_hash_only_the_globals_they_read(cfg_root: Path) -> None:
         return K.result_key(spec=reg.evals[eid], bench_version="v1", items="eval", arm=arm, rules=rules)
 
     assert rk(sampling) == rk(g) != rk(fit) and rk(runner) == rk(g)
-    assert res(sampling, "quality_think") != res(g, "quality_think")             # a generating eval reads sampling
-    assert res(sampling, "quality_off") == res(g, "quality_off") == res(fit, "quality_off") == res(runner, "quality_off")
+    assert res(sampling, "quality@on") != res(g, "quality@on")             # a generating eval reads sampling
+    assert res(sampling, "quality@off") == res(g, "quality@off") == res(fit, "quality@off") == res(runner, "quality@off")
     bench = dataclasses.replace(g, benches={**g.benches, "quality_d50q10": {"max_article_chars": 1}})
-    assert res(bench, "quality_off") != res(g, "quality_off") and res(bench, "hellaswag") == res(g, "hellaswag")
+    assert res(bench, "quality@off") != res(g, "quality@off") and res(bench, "hellaswag@off") == res(g, "hellaswag@off")

@@ -43,9 +43,9 @@ def _tree(root: Path, tiny: Path, monkeypatch: pytest.MonkeyPatch):  # noqa: ANN
     monkeypatch.setitem(benches.BENCHES, "tinybench", E.FakeBench(name="tinybench", eval_items=E.bench_items()))
     E.fake_openrouter(monkeypatch)
     pipe = E.build_tree(root, tiny)
-    pair_toml = pipe.parent.parent / "pairs" / f"{GQA}.toml"
+    recipes = pipe.parent.parent / "recipes.toml"
     extra = {"kvl_lr": {"stage2.optim.lr": 0.003}, "kvl_nu": {"stage1.nu": 1}}
-    pair_toml.write_text(pair_toml.read_text() + "".join(
+    recipes.write_text(recipes.read_text() + "".join(
         f'\n[maps.{m}]\npreset = "kvlingo"\nevals = "selection"\noverride = {E._toml_value({**E.MAP_OVERRIDE, **o})}\n'
         for m, o in extra.items()))
     pipe.write_text(pipe.read_text().replace('maps = ["kvl"]', 'maps = ["kvl", "kvl_lr", "kvl_nu"]', 1))

@@ -14,8 +14,8 @@ from tests.fakes.fake_adapter import FakeConfig, fake_spec
 
 MODEL = fake_spec(FakeConfig())
 TOK = ChatTok(61)
-TRACES = make_spec(id="fake_traces", mode="traces", budget_retry=None, scorer=None)
-GEN = make_spec(id="fake_gen")
+TRACES = make_spec(dataset="fake", mode="traces", budget_retry=None, scorer=None)
+GEN = make_spec(dataset="fake")
 
 
 def script(req):  # noqa: ANN001, ANN201

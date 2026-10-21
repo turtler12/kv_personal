@@ -1,7 +1,7 @@
 """The pipeline DAG: built on CPU from a ``PipelineConfig`` plus the pair, model, eval, endpoint, prompt-set and globals
 configs, and checked by ``kvt run --plan`` before anything runs.
 
-**Nodes per job** (pair x its ``maps`` / ``controls`` / evals)::
+**Nodes per job** (pair x the job's ``maps`` / ``controls`` / ``evals`` / ``arms``)::
 
     weights(model)                                  every model a step loads locally (io_heavy)
     scorer_env(scorer)                              once per harness scorer
@@ -14,14 +14,15 @@ configs, and checked by ``kvt run --plan`` before anything runs.
     plot(<plot>, screen|full) after every terminal step of its pairs and phase
 
 A full eval depends on its own screen (both extend the same RowLog) and on the screen score (screen, score, then full);
-a full score depends on the screen score (same score file). Plots are leaves. A job with ``stop_after_screen`` gets no
-full eval, full score or full plot; so does every job under ``full = false`` (pipeline, else globals ``runner``),
-and with a ``screen_suite`` only that suite's evals get a screen (the others go straight to full). A local full eval /
+a full score depends on the screen score (same score file). Plots are leaves. Every selected eval gets a screen;
+``pass = "full"`` (pipeline, else globals ``runner``) adds its full eval, full score and the full plots,
+``pass = "screen"`` stops there. A screen node's key never depends on the pass or on the other evals, so going screen
+-> full adds only full nodes and adding evals adds only their nodes. A local full eval /
 native / traces node is split into ``min(gpus // its gpus, n // screen size)`` shard nodes (extent ``shard = [i, S]``;
 each writes ``.shard<i>`` rows of the same RowLog, unioned by readers); its dependents wait for every shard.
 
 **Step ids** (ext A1 #13) are LOGICAL: ``StepKey(kind, name)`` with ``name`` = ``/``-joined config names, e.g.
-``fit-<pair>/<map>``, ``eval-<pair>/map:sup1k/quality_off/screen``, ``native-<model>/<backend>/<arm>/<eval>/<items>/
+``fit-<pair>/<map>``, ``eval-<pair>/map:sup1k/quality@off/screen``, ``native-<model>/<backend>/<arm>/<eval>/<items>/
 <phase>``, ``plot-<plot>/<phase>``; ``kvt.config.keys.step_id`` (``<kind>/<name>``) is its log directory. Ids are fixed
 by configs alone, so the plan is stable across a fit finishing; steps with the same id are one node (natives shared by
 pairs, stats shared by nu variants) and n-kinds merge with the largest ``n``. Each node also carries ``out`` (h16 of
@@ -34,10 +35,10 @@ extent)``; the frozen ``runs/<p>/plan.json`` records both, so an edit that chang
 made by the body factory of its kind (``kvt.pipeline.steps.STEP_KINDS``) from ``spec.args``, plain JSON.
 
 **Plan checks** (errors stop ``kvt run``): every cross-file rule of ``kvt.config.validate`` (``check_pair`` per job
-pair, ``check_pipeline``: selection, scopes, trace budgets, thinking, supervision, lengths, paid calls, layouts, plots),
-with the tokenizer fingerprints of the cached pinned tokenizers (uncached is a warning); plus method capabilities,
-arm resolution (choice evals local only), the thinking mode of traces / eval-rows generations,
-and every step's GPUs fit the pod.
+pair: effort, tokenizers; ``check_pipeline``, with ``check_job`` per job: evals, arms, scopes, trace budgets,
+thinking, supervision, lengths, paid calls, layouts, plots), with the tokenizer fingerprints of the cached pinned
+tokenizers (uncached is a warning); plus method capabilities, arm resolution (choice evals local only), the thinking
+mode of traces / eval-rows generations, and every step's GPUs fit the pod.
 """
 
 from __future__ import annotations
@@ -59,6 +60,7 @@ from kvt.config.schema import (
     EvalSpec,
     FrozenMap,
     GlobalsConfig,
+    JobConfig,
     KLDistillConfig,
     LoraKLControl,
     MapEntry,
@@ -140,13 +142,6 @@ class PlanContext:
         return self.cached(("prompts", name), lambda: prompt_set_of(self.prompts[name]))
 
 
-def plot_pairs(cfg: object) -> tuple[str, ...]:
-    """The pair names a plot draws."""
-    if cfg.kind == "pair":
-        return (str(cfg.pair),)   # type: ignore[attr-defined]
-    return tuple(f"{cfg.source}__{r}" for r in cfg.receivers)   # type: ignore[attr-defined]
-
-
 def configs_root(path: Path | None) -> Path | None:
     """The configs root of a pipeline file: the directory holding its ``pipelines/`` dir (the repo's ``configs/`` for
     the repo pipelines, a test's own tree otherwise); None = the repo's ``configs/``."""
@@ -158,9 +153,7 @@ def load_context(path: Path, *, root: Path | None = None) -> PlanContext:
     """Load a pipeline TOML and every config its DAG needs (``root`` default: :func:`configs_root` of ``path``)."""
     root = configs_root(path) if root is None else root
     pipe = load.load_pipeline(Path(path))
-    pairs_dir = (load.config_root() if root is None else Path(root)) / "pairs"
-    names = [j.pair for j in pipe.jobs] + [p for cfg in pipe.plots for p in plot_pairs(cfg)]
-    pairs = {n: load.load_pair(n, root=root) for n in dict.fromkeys(names) if (pairs_dir / f"{n}.toml").is_file()}
+    pairs = load.load_pipeline_pairs(pipe, root=root)
     return PlanContext(pipeline=pipe, path=Path(path).resolve(), pairs=pairs, models=load.load_models(root=root),
                        evals=load.load_evals(root=root), endpoints=load.load_endpoints(root=root),
                        prompts=load.load_prompt_sets(root=root), rules=load.load_globals(root=root))
@@ -376,14 +369,8 @@ class _Builder:
         self.reqs: dict[str, _Req] = {}
         self.issues: list[PlanIssue] = []
         self.terminal: dict[tuple[str, Phase], list[str]] = defaultdict(list)
-        self.full_pairs: set[str] = set()
         self.screen = ctx.pipeline.screen_n or ctx.rules.runner.screen_n
-        run, pipe = ctx.rules.runner, ctx.pipeline
-        self.full = run.full if pipe.full is None else pipe.full
-        suite = pipe.screen_suite or run.screen_suite
-        self.screened = None if suite is None else frozenset(ctx.evals.suites.get(suite, ()))
-        if suite is not None and suite not in ctx.evals.suites:
-            self.issue("error", "pipeline", f"screen_suite {suite!r} is not a suite of evals/suites.toml")
+        self.full = (ctx.pipeline.pass_ or ctx.rules.runner.pass_) == "full"
 
     def issue(self, level: Literal["error", "warning"], where: str, msg: str) -> None:
         i = PlanIssue(level, where, msg)
@@ -442,9 +429,6 @@ class _Builder:
 
     def fit_out(self, pair: PairConfig, entry: MapEntry) -> str:
         src, tgt = self.model(pair.source), self.model(pair.receiver)
-        if entry.legacy_run_key is not None:
-            return h16({"format": "kvt-plan-legacy-map-v1", "legacy_run_key": entry.legacy_run_key,
-                        "source": src.identity(), "receiver": tgt.identity()})
         return h16({"format": "kvt-plan-fit-v2", "method": plain(entry.method), "source": src.identity(),
                     "receiver": tgt.identity(), "train": [src.train_identity(), tgt.train_identity()],
                     "globals": self.rules.part(*run_globals(entry.method))})
@@ -455,14 +439,10 @@ class _Builder:
                     "train": src.train_identity(), "receiver": tgt.identity(),
                     "globals": self.rules.part("stage2", "traces", "sft")})
 
-    def fit(self, pair: PairConfig, name: str) -> str | None:
-        """The fit node of map ``name`` (None for a read-only legacy map) with its stats / answers / traces deps."""
+    def fit(self, pair: PairConfig, name: str) -> str:
+        """The fit node of map ``name`` with its stats / answers / traces deps."""
         entry, where = pair.maps[name], f"{pair.name}:map:{name}"
         src, tgt = self.model(pair.source), self.model(pair.receiver)
-        if entry.legacy_run_key is not None:
-            self.issue("warning", where, f"read-only legacy map {entry.legacy_run_key}: never fitted; it must exist at "
-                       f"maps/legacy/{pair.name}/{entry.legacy_run_key}/ (kvt migrate)")
-            return None
         m, deps, loads = entry.method, [], (src.name, tgt.name)
         s1 = self.capabilities(m, src, tgt, where)
         if s1 is not None and s1.stats == "moments":
@@ -541,34 +521,24 @@ class _Builder:
         pair = self.ctx.pairs.get(job.pair)
         if pair is None:
             return                                            # reported by check_pipeline
-        maps = tuple(m for m in job.maps if m in pair.maps)
-        controls = tuple(c for c in job.controls if c in pair.controls)
-        fits = {m: self.fit(pair, m) for m in maps}
-        ctrls = {c: self.control(pair, c) for c in controls}
-        full = self.full and not job.stop_after_screen
-        if full:
-            self.full_pairs.add(pair.name)
-        sel = pair.evals
+        fits = {m: self.fit(pair, m) for m in job.maps if m in pair.maps}
+        ctrls = {c: self.control(pair, c) for c in job.controls if c in pair.controls}
         try:
-            ids = list(dict.fromkeys(sel.resolve(self.ctx.evals.suites)))
+            ids = job.eval_ids(self.ctx.evals)
         except ConfigError:
-            return                                            # reported by check_pair
-        jp = _restrict(pair, maps, controls)
-        for eval_id in ids if jp is not None else ():
-            if eval_id in self.ctx.evals.evals and (not job.evals or eval_id in job.evals):
-                spec = self.ctx.evals.evals[eval_id]
-                screened = self.screened is None or eval_id in self.screened
-                if screened or full:
-                    self.eval_arms(jp, spec, sel.n_for(spec), fits, ctrls, full, where, screened)
+            return                                            # reported by check_pipeline
+        for eval_id in ids:
+            spec = self.ctx.evals.evals[eval_id]
+            self.eval_arms(pair, job, spec, job.n_for(spec), fits, ctrls, where)
 
-    def eval_arms(self, pair: PairConfig, spec: EvalSpec, n: int, fits: Mapping[str, str | None],
-                  ctrls: Mapping[str, str], full: bool, where: str, screened: bool = True) -> None:
+    def eval_arms(self, pair: PairConfig, job: JobConfig, spec: EvalSpec, n: int, fits: Mapping[str, str],
+                  ctrls: Mapping[str, str], where: str) -> None:
         from kvt.evals.arms import ArtifactRef, resolve_arms
 
         where = f"{where}:{spec.id}"
         planned = ArtifactRef(key="planned", digest="planned")
         try:
-            arms = resolve_arms(pair, spec, maps={m: planned for m in pair.maps},
+            arms = resolve_arms(pair, job, spec, maps={m: planned for m in pair.maps},
                                 controls={c: planned for c in pair.controls}, endpoints=self.ctx.endpoints,
                                 evals=self.ctx.evals)
         except (ValueError, KeyError, ConfigError) as e:
@@ -579,10 +549,6 @@ class _Builder:
         for arm in arms:
             deps: list[str] = []
             if arm.kind in ("native", "qonly"):
-                if arm.backend.kind == "legacy":
-                    self.issue("warning", f"{where}:{arm.label}", "read-only legacy rows: plotted from the migrated "
-                               "results, never generated")
-                    continue
                 kind: StepKind = "native"
                 dec = self.model(arm.model)
                 segs = [dec.name, arm.backend.spec_str(), arm.kind, spec.id, "eval"]
@@ -601,19 +567,17 @@ class _Builder:
                     out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
                                                          "map_dtype": spec.map_dtype})
                     res, loads = _gpu_res(pair.layout.eval.gpus), (src.name, tgt.name)
-                    deps = [fits[name]] if fits.get(name) is not None else []   # type: ignore[list-item]
+                    deps = [fits[name]]
                 else:
                     out = self.result_out(spec, "eval", {"kind": "control",
                                                          "ckpt": self.control_out(pair, pair.controls[name].control)})
                     res, loads = _gpu_res(src.gpus), (src.name,)
                     deps = [ctrls[name]]
-            prev: list[str] = []
-            if screened:                                          # else straight to full (not in the screen suite)
-                screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res,
-                                  deps=deps, loads=loads)
-                scored = self.score(pair, spec, kind, segs, out, args, "screen", screen, screen_n, [])
-                prev, deps = ([scored] if scored != screen else []), [screen]
-            if full:
+            screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res,
+                              deps=deps, loads=loads)
+            scored = self.score(pair, spec, kind, segs, out, args, "screen", screen, screen_n, [])
+            prev, deps = ([scored] if scored != screen else []), [screen]
+            if self.full:
                 ev_full = self.add(kind, (*segs, "full"), "full", n=n, out=out, args=args, res=res,
                                    deps=[*deps, *prev], loads=loads)
                 self.score(pair, spec, kind, segs, out, args, "full", ev_full, n, prev)
@@ -654,20 +618,13 @@ class _Builder:
 
     # -- plots and finish ---------------------------------------------------------------------------------------------
     def plots(self) -> None:
-        jobs = {j.pair for j in self.ctx.pipeline.jobs}
         for cfg in self.ctx.pipeline.plots:
-            pairs = plot_pairs(cfg)
-            fed = [p for p in pairs if p in jobs]
-            for p in pairs:
-                if p not in jobs:
-                    self.issue("warning", f"plot:{cfg.name}", f"pair {p} is in no job: its bars come from existing "
-                               "results only")
-            phases: list[Phase] = ["screen"] if fed and not self.full_pairs & set(fed) else ["screen", "full"]
+            phases: list[Phase] = ["screen", "full"] if self.full else ["screen"]
             out = h16({"format": "kvt-plot-v1", "plot": plain(cfg), "stats": plain(self.rules.plot)})
             for phase in phases:
                 self.add("plot", (cfg.name, phase), phase, out=out, extent={"plot": cfg.name, "phase": phase},
                          args={"plot": cfg.name}, res=_cpu_res(2, 4.0),
-                         deps=[d for p in pairs for d in self.terminal.get((p, phase), [])])
+                         deps=[d for p in cfg.pairs for d in self.terminal.get((p, phase), [])])
 
     def n_shards(self, r: _Req) -> int:
         if r.kind not in ("eval", "native", "traces") or r.phase != "full" or r.res.gpus == 0 or r.n is None:
@@ -710,17 +667,6 @@ def _extent(r: _Req) -> dict[str, object]:
     if r.kind == "score":
         return {"n": r.n}
     return {}
-
-
-def _restrict(pair: PairConfig, maps: tuple[str, ...], controls: tuple[str, ...]) -> PairConfig | None:
-    """``pair`` restricted to a job's maps / controls, with the arms that still match something (None: no arm)."""
-    from kvt.evals.base import ArmRef
-
-    keep_m = FrozenMap({k: v for k, v in pair.maps.items() if k in maps})
-    keep_c = FrozenMap({k: v for k, v in pair.controls.items() if k in controls})
-    arms = [t for t in pair.arms if (ref := ArmRef.parse(t)).kind not in ("map", "control")
-            or any(ref.matches(n) for n in (keep_m if ref.kind == "map" else keep_c))]
-    return replace(pair, maps=keep_m, controls=keep_c, arms=tuple(arms)) if arms else None
 
 
 def _label(r: _Req) -> str:
@@ -788,7 +734,8 @@ def plan(ctx: PlanContext) -> Dag:
     b = _Builder(ctx)
     problems = []
     try:
-        check_pipeline(ctx.pipeline, pairs=ctx.pairs, models=ctx.models, evals=ctx.evals, endpoints=ctx.endpoints)
+        check_pipeline(ctx.pipeline, pairs=ctx.pairs, models=ctx.models, evals=ctx.evals, endpoints=ctx.endpoints,
+                       prompts=ctx.prompts, rules=ctx.rules)
     except ConfigError as e:
         problems += [("pipeline", m) for m in _problems(e)]
     for name in dict.fromkeys(j.pair for j in ctx.pipeline.jobs):
@@ -796,8 +743,7 @@ def plan(ctx: PlanContext) -> Dag:
             continue
         p = ctx.pairs[name]
         try:
-            check_pair(p, models=ctx.models, evals=ctx.evals, endpoints=ctx.endpoints, prompts=ctx.prompts,
-                       rules=ctx.rules, fingerprints=b.fingerprints(p))
+            check_pair(p, models=ctx.models, endpoints=ctx.endpoints, fingerprints=b.fingerprints(p))
         except ConfigError as e:
             problems += [(name, m) for m in _problems(e)]
     for where, msg in problems:

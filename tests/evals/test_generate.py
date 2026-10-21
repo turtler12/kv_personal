@@ -115,7 +115,7 @@ def test_shards_union_and_no_redo(roots, bench):
 
 
 def test_traces_keep_ids_no_retry(roots, bench):
-    spec = make_spec(id="fake_traces", mode="traces", budget_retry=None, scorer=None, budget_first=16)
+    spec = make_spec(dataset="fake", mode="traces", budget_retry=None, scorer=None, budget_first=16)
     gen = Scripted(script)
     path = run(spec, gen, n=3, items="task_train")
     rows = rows_of(path)
@@ -166,7 +166,7 @@ def test_evals_of_one_arm_share_one_call(roots, bench):
 
     from kvt.evals.run import EvalWork, run_works
 
-    specs = [make_spec(id="gen_a"), make_spec(id="gen_b", budget_first=20, budget_retry=40)]
+    specs = [make_spec(dataset="gen_a"), make_spec(dataset="gen_b", budget_first=20, budget_retry=40)]
     alone = {}
     for s in specs:
         path = run(s, Scripted(script))
@@ -180,7 +180,7 @@ def test_evals_of_one_arm_share_one_call(roots, bench):
     paths = run_works(works, ARM, Loaded(model=MODEL, tok=TOK, generator=gen), models={MODEL.name: MODEL},
                       speed=SpeedConfig(), rules=RULES)
     assert len(calls) == 1 and gen.calls[0].max_new == 20                  # gen_b (budget 20) leads
-    assert sorted(d[0] for d in done) == ["gen_a", "gen_b"] and done[0][1] < len(gen.calls)   # gen_b done first
+    assert sorted(d[0] for d in done) == ["gen_a@on", "gen_b@on"] and done[0][1] < len(gen.calls)   # gen_b done first
     strip = lambda rows: {k: {f: getattr(r, f) for f in ("pred", "finish", "gen_tokens", "max_new")}  # noqa: E731
                           for k, r in rows.items()}
     assert [strip(rows_of(p)) for p in paths] == [strip(alone[s.id]) for s in specs]

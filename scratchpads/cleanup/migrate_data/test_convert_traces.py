@@ -27,7 +27,7 @@ from kvt.store.rowlog import RowLog, read_with_shards  # noqa: E402
 
 DATA = Path("/root/kvt-ladder-stage/data")
 RULES = load_globals()
-EVAL = "qmsum_traces"           # thinking off, budget 512, nothink sampling
+EVAL = "qmsum@traces"           # thinking off, budget 512, nothink sampling
 
 
 @pytest.fixture(scope="module")

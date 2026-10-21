@@ -551,15 +551,43 @@ class GqaAdapter(ModelAdapter):
             if pos.ndim != 2 or pos.shape[1] != t0 or pos.shape[0] not in (1, b0):
                 raise ValueError(f"positions must be [B, T] = [{b0}, {t0}] (or [1, {t0}]), got {tuple(pos.shape)}")
             pos = pos[:, ::stride]
+        return self._strip(kv, 0, stride, pos)
+
+    def _strip(self, kv: list[tuple[Tensor, Tensor]], start: int, stride: int, pos: Tensor) -> Slots:
+        """Slots of cache columns start, start + stride, ... (token positions ``pos``): RoPE stripped in float32,
+        rounded once to the cache dtype."""
         out: Slots = {"k": [], "v": []}
         for k, v in kv:
             b, h, _t, d = k.shape
-            ks, vs = k[:, :, ::stride], v[:, :, ::stride]
+            ks, vs = k[:, :, start::stride], v[:, :, start::stride]
             ks = self.codec.strip(ks.float(), pos.to(k.device)).to(k.dtype)
             n = ks.shape[2]
             out["k"].append(ks.transpose(1, 2).reshape(b, n, h * d))
             out["v"].append(vs.transpose(1, 2).reshape(b, n, h * d))
         return out
+
+    def capture_chunks(self, ids: Tensor, *, stride: int, chunk: int) -> Iterator[Slots]:
+        """Base-class contract, streamed: each ``chunk``-token forward on the growing cache yields the slots of its
+        own columns (the same forwards and strip as :meth:`capture_slots` with that ``chunk``)."""
+        b, total = int(ids.shape[0]), int(ids.shape[1])
+        cache = self.new_cache(b)
+        for a in range(0, total, chunk):
+            e = min(total, a + chunk)
+            with torch.no_grad():
+                self.forward(ids[:, a:e], cache, position_ids=torch.arange(a, e).expand(b, -1), logits_to_keep=1)
+                kv = self._kv(cache)
+                box = [self._strip(kv, a, stride, torch.arange(a, e, stride, device=kv[0][0].device))]
+            del kv            # never hold the old cache tensors (or the piece) across a yield: the next forward
+            yield box.pop()   # replaces them
+
+    def capture_bytes(self) -> tuple[int, int]:
+        """Base-class contract: K and V of every layer, and one decoder layer's live activations per token (hidden
+        states, attention projections and MLP intermediates: about 3 x intermediate + 6 x hidden values; measured
+        82 / 41 KB per token for Qwen3 8B / 1.7B against this estimate's 123 / 61)."""
+        cfg = text_config(self.model.config)
+        elem = self.dtype.itemsize
+        return (elem * 2 * self.n_kv * self.head_dim * self.cache.n_layers,
+                elem * (3 * int(cfg.intermediate_size) + 6 * int(cfg.hidden_size)))
 
     def _heads(self, x: Tensor, dtype: torch.dtype) -> Tensor:
         """[B, T, n_kv * hd] slot tensor -> [B, n_kv, T, hd] in ``dtype``."""

@@ -1,8 +1,10 @@
 # Qwen3-1.7B -> Qwen3-8B task-specific maps and controls (1013 / 1015 studies; legacy_rc/1013_task_*_kvlingo.json):
 # one KVLingo task map per bench (stage 2 on the 8B's own traces of that bench; MATH-500 / BCB as the plotted
 # trace-tokens-1024 refits) and the A+LoRA controls (rank 3 and 32, same traces / budget as the task map), each
-# evaluated on its own bench, plus the pair plot (natives, the generic sup1k map, task maps, controls). The generic
-# sup1k map and every native are the ladder pipeline's nodes (same keys): run ladder-qwen1.7b first and they are hits.
+# evaluated on its own bench (own_task), plus the pair plot (natives incl. the Qwen3-4B native of the 1013 plot, old
+# --extra-native 4B; the generic sup1k map, task maps, controls). The evals: core13 + the 5 long-QA _think evals the
+# long-QA task maps / controls are scored on (their traces think). The generic sup1k map and every core13 native are
+# the ladder pipeline's nodes (same keys): run ladder-qwen1.7b first and they are hits.
 # Not here: the A+FT controls (ft_distill_* / ft_gold_*: SFT controls have no step body yet) and the ridge /
 # HeteroFold task maps (add "ridge_task_<bench>" / "heterofold_task_<bench>" to maps to run them).
 # Every step is 1 GPU. Paid: only the QMSum key-fact judge.
@@ -21,9 +23,13 @@ controls = ["lora_r3_task_zebralogic", "lora_r3_task_quality", "lora_r3_task_con
             "lora_r32_task_zebralogic", "lora_r32_task_quality", "lora_r32_task_contractnli",
             "lora_r32_task_longhealth", "lora_r32_task_bamboo", "lora_r32_task_longbench2", "lora_r32_task_qmsum",
             "lora_r32_task_deveval"]
-evals = []                           # the pair's whole selection; task maps / controls run on their own bench only
+evals = ["core13", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]
+think = ["off"]
+arms = ["native:source", "map:sup1k", "map:task_*", "control:*", "native:qwen3-4b", "native:receiver",
+        "qonly:receiver"]
+natives = { "qwen3-4b" = "hf" }      # the extra native model's backend
 
 [[plots]]
 name = "qwen8b-task"
-kind = "pair"
-pair = "qwen3-1.7b__qwen3-8b"
+pairs = ["qwen3-1.7b__qwen3-8b"]
+arms = ["natives", "generic", "task", "controls", "qonly"]

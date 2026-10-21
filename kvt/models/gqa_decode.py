@@ -4,11 +4,11 @@ Storage: one KV pool per layer, ``[pages, n_kv, PAGE, head_dim]`` keys and value
 (:mod:`kvt.models.paged`); page 0 is a scratch page. Slot s lists its pages in row s of a page table; token t of the
 slot sits at page ``table[s, t // PAGE]``, offset ``t % PAGE``. Pages are taken from a free list as a slot grows
 (:meth:`GqaDecodeState.reserve`, the engine calls it one step ahead) and returned when it is evicted, so memory
-follows the tokens rows really hold, not a per-slot capacity. A document prefix is written into pages once
-(:meth:`add_prefix`) and shared by reference by every slot that starts with it (:meth:`share`): its full pages are
-read-only and listed in each such slot's table, its last partial page is copied into a private page of the slot (the
-slot's own tokens continue in it). A prefix stays cached after its last slot left and is reclaimed, oldest first,
-when pages run out.
+follows the tokens rows really hold, not a per-slot capacity. A document prefix is written straight into pages
+(:meth:`build_prefix`: in a slot, piece by piece, then kept under its key), so it never exists outside the pool, and
+shared by reference by every slot that starts with it (:meth:`share`): its full pages are read-only and listed in each
+such slot's table, its last partial page is copied into a private page of the slot (the slot's own tokens continue in
+it). A prefix stays cached after its last slot left and is reclaimed, oldest first, when pages run out.
 
 Forwards (all through the model's own modules, attention ``GQA_IMPL``):
 
@@ -19,7 +19,8 @@ Forwards (all through the model's own modules, attention ``GQA_IMPL``):
   device, a family without MoE expert loops).
 * ``fill`` (prompts or tails after a shared prefix, right-padded, in one forward): each token is written at its page /
   offset (pads write the scratch page); attention is SDPA lower-right causal over the slot's gathered prefix and its
-  own new tokens (``_causal_attention``, no mask tensor, flash where available). ``extend`` is a one-row fill.
+  own new tokens (``_causal_attention``, no mask tensor; the adapters' backend order, ``sdpa_first``: cuDNN for a
+  fresh prompt, flash after a prefix). ``extend`` is a one-row fill.
 
 On CUDA the first decode state of a model also fuses its q / k / v projections into one GEMM for inference forwards
 (:func:`fuse_qkv`).
@@ -38,7 +39,7 @@ from typing import TYPE_CHECKING, Any
 import torch
 from torch import Tensor, nn
 
-from kvt.models.base import NativeCache, is_shifted
+from kvt.models.base import NativeCache, PrefixProvider, is_shifted, sdpa_first
 from kvt.models.paged import PAGE, decode_attention, fast, gather_pages, group_slots, write_tokens
 from kvt.models.placement import on_device
 
@@ -338,31 +339,53 @@ class GqaDecodeState:
         s.pages.extend(got)
         return True
 
-    def add_prefix(self, key: str, prefix: NativeCache, length: int) -> bool:
-        """Write positions [0, length) of the batch-1 ``prefix`` cache into new pages under ``key`` (cached until
-        reclaimed); False when the pool is short."""
-        if is_shifted(prefix):
-            raise ValueError("decode-state prefixes must hold positions 0..length-1 in columns 0..length-1; this cache "
-                             "is left-padded or was built at other positions (DECISIONS #24 B2)")
-        got = self._take(pages_for(length))
-        if got is None:
-            return False
-        idx = torch.tensor(got, dtype=torch.long)
-        with torch.no_grad():
-            for layer, (k, v) in zip(self._layers, self.adapter._kv(prefix), strict=True):
-                if k.shape[2] < length or k.shape[1] != layer.keys.shape[1] or k.shape[3] != layer.keys.shape[3]:
-                    raise ValueError(f"prefix layer {tuple(k.shape)} cannot fill {length} positions of "
-                                     f"{tuple(layer.keys.shape[1:])} pages")
-                i = on_device(idx, layer.device)
-                for pool, src in ((layer.keys, k), (layer.values, v)):
-                    x = src[0, :, :length]
-                    pad = len(got) * PAGE - length
-                    if pad:
-                        x = torch.nn.functional.pad(x, (0, 0, 0, pad))
-                    pool.index_copy_(0, i, x.reshape(x.shape[0], len(got), PAGE, x.shape[2]).transpose(0, 1))
+    def build_prefix(self, slot: int, prefix: PrefixProvider, chunk: int) -> None:
+        """Write ``prefix`` into the free ``slot``'s pages piece by piece (``prefix.pieces(adapter, chunk)``: token ids
+        prefilled on top of the pages so far, or the cache of the next positions), then keep those pages as the cached
+        prefix ``prefix.key`` (:meth:`adopt`). Raises when the pool runs short."""
+        self._check_free(slot)
+        start = 0
+        for piece in prefix.pieces(self.adapter, chunk):
+            if isinstance(piece, Tensor):
+                self.fill([slot], [piece], start)
+                start += int(piece.numel())
+            else:
+                start += self._put(slot, start, piece)
+        if start != prefix.length:
+            raise ValueError(f"prefix {prefix.key!r}: its pieces hold {start} tokens, not {prefix.length}")
+        self.adopt(slot, prefix.key)
+
+    def adopt(self, slot: int, key: str) -> None:
+        """Keep the tokens ``slot`` holds as the cached prefix ``key`` (shared from now on, :meth:`share`) and free the
+        slot without returning those pages."""
+        s = self._slots[slot]
+        length = self._starts[slot]
+        n = pages_for(length)
+        self._free.extend(reversed(s.pages[n:]))   # pages reserved past the tokens (a state without a pool size)
         full = length // PAGE
-        self._prefixes[key] = _Prefix(length, got[:full], got[full] if len(got) > full else None)
-        return True
+        self._prefixes[key] = _Prefix(length, s.pages[:full], s.pages[full] if n > full else None)
+        self._clear(slot)
+
+    def _put(self, slot: int, start: int, cache: NativeCache, n: int | None = None) -> int:
+        """Write the first ``n`` (default all) positions of the batch-1 ``cache`` into ``slot`` at positions ``start``,
+        ``start + 1``, ... (pages reserved here); returns the count."""
+        kv = self.adapter._kv(cache)
+        n = int(kv[0][0].shape[2]) if n is None else n
+        if not self.reserve(slot, start + n if self._lazy else self.capacity + 1):
+            raise RuntimeError("decode-state pool is full")
+        pos = torch.arange(start, start + n)
+        page = torch.tensor(self._slots[slot].pages, dtype=torch.long)[pos // PAGE][None]
+        at = {d: (on_device(page, d), on_device((pos % PAGE)[None], d)) for d in set(self.adapter.layer_devices)}
+        with torch.no_grad():
+            for layer, (k, v) in zip(self._layers, kv, strict=True):
+                b, h, t, d = k.shape
+                if b != 1 or t < n or (h, d) != (layer.keys.shape[1], layer.keys.shape[3]):
+                    raise ValueError(f"cache layer {tuple(k.shape)} cannot fill {n} positions of "
+                                     f"{tuple(layer.keys.shape[1:])} pages")
+                write_tokens(layer.keys, layer.values, k[:, :, :n], v[:, :, :n], *at[layer.device])
+        self._len[slot].fill_(start + n)
+        self._starts[slot] = start + n
+        return n
 
     def share(self, slot: int, key: str) -> int:
         """Start ``slot`` (free) with the cached prefix ``key``: its full pages by reference, its partial last page
@@ -409,7 +432,10 @@ class GqaDecodeState:
                 own = own[len(p.full):]
             self._regroup = True
         self._free.extend(reversed(own))
-        self._set(slot, 0, [SCRATCH] * len(s.pages))
+        self._clear(slot)
+
+    def _clear(self, slot: int) -> None:
+        self._set(slot, 0, [SCRATCH] * len(self._slots[slot].pages))
         self._slots[slot] = _Slot()
         self._len[slot].fill_(0)
         self._starts[slot] = 0
@@ -440,23 +466,16 @@ class GqaDecodeState:
 
     def insert(self, slot: int, prefix: NativeCache, length: int, *, row: int = 0) -> None:
         """Protocol contract: copy positions [0, length) of batch row ``row`` of ``prefix`` into ``slot``'s own
-        pages (the engine shares document prefixes instead: :meth:`add_prefix` / :meth:`share`)."""
+        pages (the engine builds document prefixes in pages instead: :meth:`build_prefix` / :meth:`share`)."""
         if row != 0:
             raise ValueError("paged prefixes are batch-1 caches")
         if not 0 <= length <= self.capacity:
             raise ValueError(f"prefix of {length} tokens does not fit capacity {self.capacity}")
+        if is_shifted(prefix):
+            raise ValueError("decode-state prefixes must hold positions 0..length-1 in columns 0..length-1; this cache "
+                             "is left-padded or was built at other positions (DECISIONS #24 B2)")
         self._check_free(slot)
-        key = f"\0insert{slot}"
-        if not self.add_prefix(key, prefix, length):
-            raise RuntimeError("decode-state pool is full")
-        p = self._prefixes.pop(key)
-        s = self._slots[slot]
-        s.pages = p.pages
-        self._set(slot, 0, s.pages)
-        if not self._lazy and not self.reserve(slot, self.capacity + 1):
-            raise RuntimeError("decode-state pool is full")
-        self._len[slot].fill_(length)
-        self._starts[slot] = length
+        self._put(slot, 0, prefix, length)
 
     def extend(self, slot: int, ids: Tensor) -> Tensor:
         """Protocol contract: :meth:`fill` of one row on top of the slot's current length."""
@@ -491,7 +510,7 @@ class GqaDecodeState:
         from kvt.models.gqa import GQA_IMPL, _attn_impl
 
         try:
-            with torch.no_grad(), _attn_impl(self.model, GQA_IMPL):
+            with torch.no_grad(), _attn_impl(self.model, GQA_IMPL), sdpa_first():
                 h = self.model.get_decoder()(input_ids=ids, position_ids=pos, past_key_values=self._cache,
                                              use_cache=True,
                                              attention_mask=self._causal.expand(k, 1, width, start + width)

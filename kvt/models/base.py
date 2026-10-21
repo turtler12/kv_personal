@@ -23,7 +23,7 @@ from __future__ import annotations
 import copy
 import enum
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ClassVar, Literal, Protocol, TypeAlias
@@ -363,11 +363,11 @@ class ModelAdapter(ABC):
         [B, past + T] padding mask (left padding) or None."""
 
     def prefill(self, ids: Tensor, *, cache: NativeCache | None = None, attention_mask: Tensor | None = None,
-                position_ids: Tensor | None = None, logits_to_keep: int = 1) -> ForwardOut:
-        """``forward`` in chunks of ``self.prefill_chunk`` query tokens (exact: causal attention per chunk on the
-        growing cache). Adapters with extra cache bookkeeping (MLA indexer) override."""
-        return chunked_prefill(self, ids, cache=cache, chunk=self.prefill_chunk, attention_mask=attention_mask,
-                               position_ids=position_ids, logits_to_keep=logits_to_keep)
+                position_ids: Tensor | None = None, logits_to_keep: int = 1, chunk: int | None = None) -> ForwardOut:
+        """``forward`` in chunks of ``chunk`` (None = ``self.prefill_chunk``) query tokens (exact: causal attention
+        per chunk on the growing cache). Adapters with extra cache bookkeeping (MLA indexer) override."""
+        return chunked_prefill(self, ids, cache=cache, chunk=chunk or self.prefill_chunk,
+                               attention_mask=attention_mask, position_ids=position_ids, logits_to_keep=logits_to_keep)
 
     @abstractmethod
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
@@ -386,12 +386,30 @@ class ModelAdapter(ABC):
         cast to ``dtype`` and place each layer on its device. ``frozen=True``: a grad-carrying immutable prefix that
         later forwards extend without copying (stage 2); ``frozen=False``: a plain cache (eval)."""
 
-    def capture_slots(self, ids: Tensor, *, stride: int = 1) -> Slots:
+    def capture_slots(self, ids: Tensor, *, stride: int = 1, chunk: int | None = None) -> Slots:
         """Stage-1 capture of unpadded ``ids`` [B, T]: the RoPE-free slots of one prefill at positions 0..T-1, every
-        ``stride``-th column. ``kvt/stats/capture.py`` calls only this (an adapter whose native prefill is not the
-        best capture path overrides it)."""
-        out = self.prefill(ids, logits_to_keep=1)
+        ``stride``-th column, ``chunk`` query tokens per forward on the growing cache (None = ``prefill_chunk``;
+        ``kvt.stats.capture.capture_chunk`` sizes it from free memory). ``kvt/stats/capture.py`` calls only this and
+        :meth:`capture_chunks` (an adapter whose native prefill is not the best capture path overrides them)."""
+        out = self.prefill(ids, logits_to_keep=1, chunk=chunk)
         return self.to_slots(out.cache, stride=stride)
+
+    def capture_chunks(self, ids: Tensor, *, stride: int, chunk: int) -> Iterator[Slots]:
+        """:meth:`capture_slots` piece by piece: piece n = the slots of tokens [n * chunk, (n + 1) * chunk) (``chunk``
+        a multiple of ``stride``), so a caller that consumes the pieces in turn (the held-out pass) never holds the
+        whole doc's slots. Default: one capture, sliced; an adapter that can strip each forward's new columns
+        (GqaAdapter) streams them instead."""
+        with torch.no_grad():
+            whole = self.capture_slots(ids, stride=stride, chunk=chunk)
+        rows, per = int(next(t for v in whole.values() for t in v if t is not None).shape[1]), chunk // stride
+        for r in range(0, rows, per):
+            yield {s: [None if t is None else t[:, r:r + per] for t in v] for s, v in whole.items()}
+
+    def capture_bytes(self) -> tuple[int, int]:
+        """(KV-cache bytes, forward activation bytes) per token of a no-grad prefill: sizing only
+        (``kvt.stats.capture.capture_chunk``). Default: the cache spec's slots in the model dtype and 0 = unknown
+        activations (the capture then chunks by ``prefill_chunk`` only)."""
+        return self.dtype.itemsize * sum(s.width * len(s.layers) for s in self.cache.slots), 0
 
     def mappable_prefix(self, length: int) -> int:
         """The longest prefix length <= ``length`` the cache can be split at (a block cache rounds down to a block

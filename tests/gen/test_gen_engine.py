@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pytest
@@ -20,6 +20,7 @@ from kvt.config.load import load_globals
 from kvt.config.schema import Sampling, SpeedConfig
 from kvt.engine.base import item_seed
 from kvt.engine.padded import LOOKAHEAD, PaddedEngine, _Row, is_looping, plan_buckets
+from kvt.evals.arms import NativePrefix
 from kvt.gen.base import GenRequest, GenResult
 from kvt.gen.local import LocalGenerator
 from kvt.models import registry
@@ -184,17 +185,18 @@ def test_validation() -> None:
 
 # ------------------------------------------------------------------------------------------------- prefixes
 @dataclass
-class _NativePrefix:
-    """A native document prefix that counts its builds."""
+class _NativePrefix(NativePrefix):
+    """A native document prefix that counts its builds (whole or in pieces)."""
 
-    key: str
-    length: int
-    ids: tuple[int, ...]
-    builds: list[str]
+    builds: list[str] = field(default_factory=list)
 
     def build(self, receiver: ModelAdapter) -> NativeCache:
         self.builds.append(self.key)
-        return receiver.prefill(torch.tensor([self.ids])).cache
+        return super().build(receiver)
+
+    def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[torch.Tensor]:
+        self.builds.append(self.key)
+        return super().pieces(receiver, chunk)
 
 
 @pytest.mark.parametrize("cls", [FakeAdapter, FakeMlaAdapter])
@@ -203,7 +205,7 @@ def test_prefix_reuse_equals_plain_prompt(cls: type[FakeAdapter]) -> None:
     docs = _prompts(2, 7, (9, 13), a.cfg.vocab, 4)
     questions = _prompts(5, 8, (3, 5, 2), a.cfg.vocab, 4)
     builds: list[str] = []
-    prefixes = {d: _NativePrefix(f"doc{d}", len(docs[d]), tuple(docs[d]), builds) for d in range(2)}
+    prefixes = {d: _NativePrefix(f"doc{d}", tuple(docs[d]), builds) for d in range(2)}
     plan = [(0, 0), (0, 1), (0, 2), (1, 3), (1, 4)]
     with_prefix = [_req(f"q{q}", docs[d] + questions[q], 6, sampling=THINK, seed=item_seed(0, f"q{q}"),
                         prefix=prefixes[d]) for d, q in plan]

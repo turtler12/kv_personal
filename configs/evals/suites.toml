@@ -1,34 +1,34 @@
-# Named eval suites (pair [evals].suite; add / drop / substitute / n refine them per pair).
+# Named eval suites. An entry is a DATASET (its thinking mode(s) = the job's `think`) or a pinned eval
+# "<dataset>@<mode>" (that mode whatever `think` says). A job's / pipeline's `evals` names datasets, pinned evals and
+# suites; suite names are never dataset names.
 
 [suites]
-# The 18 evals of the 1013_p1-style plot (old tools/plot_1013_p1.py SUPER), in plot order.
-full18 = ["hellaswag", "piqa", "arc", "zebralogic", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
-          "longbench2_off", "quality_think", "contractnli_think", "bamboo_think", "longhealth_think",
-          "longbench2_think", "deveval", "qmsum", "math500", "bcb"]
+# The 18 evals of the 1013_p1-style plot (old tools/plot_1013_p1.py SUPER), in plot order (every mode pinned).
+full18 = ["hellaswag@off", "piqa@off", "arc@off", "zebralogic@on", "quality@off", "contractnli@off", "bamboo@off",
+          "longhealth@off", "longbench2@off", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on",
+          "longbench2@on", "deveval@off", "qmsum@off", "math500@off", "bcb@off"]
 # The receiver ladder (1.7B -> 4B / 8B / 14B / 32B): full18 + the reasoning-on code evals of
 # old tools/plot_receiver_ladder.py --with-think-code (DevEval / BCB with thinking).
-ladder = ["hellaswag", "piqa", "arc", "zebralogic", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
-          "longbench2_off", "quality_think", "contractnli_think", "bamboo_think", "longhealth_think",
-          "longbench2_think", "deveval", "qmsum", "math500", "bcb", "deveval_think", "bcb_think"]
-# The Qwen ladder suite of record since 2026-10-21 (user decision): mistral13 with zebralogic (thinking on) in place
-# of zebralogic_cot; every other eval thinking off (no long-QA _think evals, no deveval_think / bcb_think).
-core13 = ["hellaswag", "piqa", "arc", "zebralogic", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
-          "longbench2_off", "deveval", "qmsum", "math500", "bcb"]
-# The reduced first pass (pipeline / globals runner screen_suite): one eval per family of core13 (short choice, long
-# QA x2, code, math, reasoning), no paid judge.
-screen6 = ["arc", "quality_off", "longbench2_off", "deveval", "math500", "zebralogic"]
-# Thinking always on (GLM-5.3 has no thinking-off mode): every reasoning-on eval, gen evals as their _think variants.
-think_only = ["zebralogic", "quality_think", "contractnli_think", "bamboo_think", "longhealth_think",
-              "longbench2_think", "deveval_think", "qmsum_think", "math500_think", "bcb_think"]
-# The 13 Mistral evals (old tools/mistral1018_pod/full_evals.sh, plot_1018_mistral.py OFF / ON / GEN): full18 without
-# the 5 long-QA _think evals (user decision 2026-10-18) and zebralogic -> zebralogic_cot. The Mistral pair expresses
-# this as full18 + drop + substitute; tests/config/test_presets.py checks both resolve to the same list.
-mistral13 = ["hellaswag", "piqa", "arc", "zebralogic_cot", "quality_off", "contractnli_off", "bamboo_off",
-             "longhealth_off", "longbench2_off", "deveval", "qmsum", "math500", "bcb"]
-# Thinking-off evals only, for receivers without a thinking toggle that have no visible-CoT protocol (ERNIE-4.5-PT:
-# old 1018 report evaluated QuALITY-off, DevEval and QMSum, all reasoning off).
-off12 = ["hellaswag", "piqa", "arc", "quality_off", "contractnli_off", "bamboo_off", "longhealth_off",
-         "longbench2_off", "deveval", "qmsum", "math500", "bcb"]
-# The three evals of the ERNIE-4.5 report (reports/1018_nonqwen_generic.md: QuALITY-off, DevEval, QMSum; all
-# reasoning off). DECISIONS #8: the ERNIE pair runs what was actually run; growing it is a one-line change (off12).
-ernie3 = ["quality_off", "deveval", "qmsum"]
+ladder = ["hellaswag@off", "piqa@off", "arc@off", "zebralogic@on", "quality@off", "contractnli@off", "bamboo@off",
+          "longhealth@off", "longbench2@off", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on",
+          "longbench2@on", "deveval@off", "qmsum@off", "math500@off", "bcb@off", "deveval@on", "bcb@on"]
+# The 13 datasets of the 1018 Mistral study (old tools/mistral1018_pod/full_evals.sh, plot_1018_mistral.py) and of the
+# Qwen ladder; with think = ["off"] ZebraLogic is the never-thinking receiver's visible-CoT protocol (zebralogic@off).
+mistral13 = ["hellaswag", "piqa", "arc", "zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2",
+             "deveval", "qmsum", "math500", "bcb"]
+# The Qwen ladder suite of record since 2026-10-21 (user decision): mistral13 with ZebraLogic pinned thinking-on; with
+# think = ["off"] every other dataset thinks off.
+core13 = ["hellaswag", "piqa", "arc", "zebralogic@on", "quality", "contractnli", "bamboo", "longhealth", "longbench2",
+          "deveval", "qmsum", "math500", "bcb"]
+# A small first set (e.g. a pipeline's evals = ["screen6"]): one dataset per family of core13 (short choice, long QA
+# x2, code, math, reasoning), no paid judge.
+screen6 = ["arc", "quality", "longbench2", "deveval", "math500", "zebralogic@on"]
+# Thinking always on (GLM-5.3 has no thinking-off mode): every dataset with a thinking-on protocol.
+think_only = ["zebralogic@on", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on",
+              "deveval@on", "qmsum@on", "math500@on", "bcb@on"]
+# The thinking-off datasets with no visible-CoT protocol, for receivers without a thinking toggle (ERNIE-4.5-PT).
+off12 = ["hellaswag", "piqa", "arc", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum",
+         "math500", "bcb"]
+# The three datasets of the ERNIE-4.5 report (reports/1018_nonqwen_generic.md: QuALITY, DevEval, QMSum; reasoning off).
+# DECISIONS #8: what was actually run; growing an ERNIE job is a one-line change (off12).
+ernie3 = ["quality", "deveval", "qmsum"]
