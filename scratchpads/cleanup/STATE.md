@@ -60,6 +60,9 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   Workflows run 2 agents at a time; a round takes ~3-4 h, so round 3 ends after 14:00 UTC. Plan: ~13:30 UTC push the last
   GREEN commit (8fe45f21 = round 2 + round-3 pre-fixes) to lily; when round 3 finishes green, commit + push it; the final
   clean/unify round runs after that (morning report says what is done and what is still running).
+- Round-3 auditor (11:15 UTC): REMAINING_WINS: yes -> ROUND 4 after round 3 (adversarial script), seeded with: cascade
+  shared-prefix attention for long-context think decode (~3x), stage-2 train example to its roofline (~110 -> 80 ms, 1.4x),
+  plus whatever round 3's auditor/skeptic left open (AUTO_MAX_SLOTS / ACT_SLOTS still H200-tuned constants).
 - (old) Step 4 (since 17:10): SPEEDUP ROUND 2
   - script: `/home/xiaoqingsun004/kv_cache/scratchpads/cleanup/speedup_round.js`
   - args: `{"round": 2}`
