@@ -65,6 +65,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 18:55 UTC data conversion DONE (scratchpads/cleanup/migrate_data/, commit 5e313175): answers pushed (mistral-128b 1380/1380,
+  ernie-21b 1380/1380, glm5.3 332/1380 z-ai rows; 1048 sail rows to regenerate ~3.2M prompt tokens); 8 task-trace files pushed
+  (bcb/deveval/math500/qmsum, 5 rows missing). OPEN user decision: 3,546 thinking-on trace rows (zebralogic + 5 long-QA)
+  rejected only for the old sampler; accept like the re-seeded answer rows?
 - 18:40 UTC a BRANCH session (CodeOpt [023182], user-assigned) works ONLY on the Qwen3.5 DeltaNet mapper: branch qwen35-mapper,
   worktree ~/kv_cache_qwen35 (shares .git). It does not touch ~/kv_cache, lily, the two pods or /workspace/kvt. Do not delete that
   worktree or branch.
