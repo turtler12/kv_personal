@@ -34,6 +34,9 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
 * Q35-S1FIX: DeltaNet features = A's normalized layer input h (source slot `h`, mapped=False), targets B's kvab; in-sample vs
   held-out NRMSE; re-run the nu sweep + native / zero-S NLL scale on the new pod.
 
+## Pods
+* 2x H100 80GB root@216.243.220.202 -p 11157 (from 21:10 UTC): scratchpads/qwen35/podrun.sh. The old 1x H200 (31.24.80.26:11676) is retired.
+
 ## Next
 4x H200 pod from the user -> update scratchpads/qwen35/podrun.sh POD/PORT + run scratchpads/qwen35/pod_setup.sh there.
 Then end-to-end baseline: stage 1 (fixed) -> answers (4B) -> stage 2 (monitored) -> screen6 n=100 (all arms).

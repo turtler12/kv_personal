@@ -1,12 +1,12 @@
 #!/bin/bash
-# Run a command for the CURRENT qwen35-mapper worktree on the Qwen3.5 pod (1x H200), without git.
+# Run a command for the CURRENT qwen35-mapper worktree on the Qwen3.5 pod (2x H100 80GB), without git.
 #   bash scratchpads/qwen35/podrun.sh <id> <command...>     e.g. ... podrun.sh q35 .venv/bin/python -m pytest tests/models_qwen35 -q
 # Syncs kvt configs tests scripts pyproject uv.lock scratchpads/qwen35 to /root/kvc-q35/<id>/ (one shared ssh
 # connection, compressed), links the pod venv (/root/kvc/.venv: torch 2.9.1, tf 5.20.1, fla 0.5.2) and runs there with
 # private KVT_HOT / KVT_DURABLE (never /workspace/kvt). Weights: HF_HUB_CACHE=/dev/shm/hf-hub.
 set -euo pipefail
 ID=$1; shift
-POD="root@31.24.80.26"; PORT=11676; KEY=~/.ssh/id_ed25519
+POD="root@216.243.220.202"; PORT=11157; KEY=~/.ssh/id_ed25519
 SRC=/home/xiaoqingsun004/kv_cache_qwen35
 DST=/root/kvc-q35/$ID
 SSH="ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-q35-%r@%h:%p -o ControlPersist=30m -p $PORT -i $KEY"
