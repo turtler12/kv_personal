@@ -65,6 +65,9 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 20:05 UTC LADDER SCREEN PASS DONE (137/137; pushed by the runner). Plots copied to ~/ladder_screen/ (qwen-ladder-screen.png/.json
+  + 4 pair plots). The 4x H200 pod is now IDLE (costs money): next = user's call (full core13 pass via full = true + --replan +
+  OpenRouter key for QMSum, or stop the pod). Plot nit: footer 'commit unknown'; non-screen evals render as empty pending groups.
 - 20:00 UTC ROOT CAUSE of (a): EvalBody.arm() cached a MISS (`self._resolve() or False`): the runner's done() at start-up ran
   before the map was fitted, so mapped eval nodes stayed 'no arm' -> done() False forever in that runner. Fix: never cache a
   miss (kvt/pipeline/steps.py; applied in the lily tree, uncommitted, and HOT-PATCHED in the ladder pod's /root/kvc checkout
