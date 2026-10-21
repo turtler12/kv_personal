@@ -27,5 +27,12 @@ preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 2 }
 
+# The same stage-2 recipe on the nu = 6 stage-1 base (the stage-1 sweep's best boundary NLL, 1.800 vs 1.953 at nu = 2;
+# lead, 2026-10-21): one knob vs sup1k_s2 (stage1.nu), same answers set.
+[maps.sup1k_s2_nu6]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 6 }
+
 [evals]
 suite = "core13"

@@ -18,6 +18,8 @@ import time
 
 import torch
 
+DEV = "cuda" if torch.cuda.is_available() else "cpu"
+
 ARMS = {  # name: (thinking, temperature or None = greedy, top_p, top_k, presence_penalty)
     "kvt_on": (True, 0.6, 0.95, 20, 0.0),          # kvt globals [sampling].think (what screen6 ran)
     "card_on": (True, 1.0, 0.95, 20, 1.5),         # model card: thinking mode, text tasks
@@ -107,7 +109,7 @@ class LoopStop:
 
     def __call__(self, input_ids, scores, **kw):
         g = input_ids.shape[1] - self.n
-        out = torch.zeros(input_ids.shape[0], dtype=torch.bool)
+        out = torch.zeros(input_ids.shape[0], dtype=torch.bool, device=input_ids.device)
         if g > 0 and g % self.every == 0:
             for b in range(input_ids.shape[0]):
                 if b in self.looped:
@@ -131,8 +133,8 @@ def cmd_gen(a) -> None:
     torch.set_num_threads(a.threads)
     import transformers.models.qwen3_5.modeling_qwen3_5 as mq   # CPU: the CUDA-only conv1d / fla kernels -> torch path
 
-    for name in ("causal_conv1d_fn", "causal_conv1d_update", "torch_chunk_gated_delta_rule",
-                 "torch_recurrent_gated_delta_rule"):
+    for name in (() if torch.cuda.is_available() else ("causal_conv1d_fn", "causal_conv1d_update",
+                 "torch_chunk_gated_delta_rule", "torch_recurrent_gated_delta_rule")):
         fn = getattr(mq, name)
         setattr(mq, name, __import__("inspect").unwrap(fn))
     thinking, temp, top_p, top_k, pp = ARMS[a.arm]
@@ -147,7 +149,7 @@ def cmd_gen(a) -> None:
     reply = Reply(fmt=fmt, thinking=thinking, after_think=False, answer_pattern=spec.prompt.answer_pattern,
                   boxed_fallback=spec.prompt.boxed_fallback)
     m = AutoModelForCausalLM.from_pretrained(model.hf_id, revision=model.revision, dtype=torch.bfloat16 if a.bf16
-                                             else torch.float32).eval()
+                                             else torch.float32).eval().to(DEV)
     tok.padding_side = "left"
     pad = tok.pad_token_id if tok.pad_token_id is not None else tok.convert_tokens_to_ids("<|endoftext|>")
     stop_ids = [tok.convert_tokens_to_ids(s) for s in ("<|im_end|>", "<|endoftext|>")]
@@ -155,8 +157,8 @@ def cmd_gen(a) -> None:
     for s in range(0, len(prompts), a.batch):
         chunk = prompts[s:s + a.batch]
         L = max(len(ids) for _, ids in chunk)
-        inp = torch.tensor([[pad] * (L - len(ids)) + ids for _, ids in chunk])
-        att = torch.tensor([[0] * (L - len(ids)) + [1] * len(ids) for _, ids in chunk])
+        inp = torch.tensor([[pad] * (L - len(ids)) + ids for _, ids in chunk]).to(DEV)
+        att = torch.tensor([[0] * (L - len(ids)) + [1] * len(ids) for _, ids in chunk]).to(DEV)
         torch.manual_seed(a.seed + s)
         loops = LoopStop(L)
         kw = dict(do_sample=temp is not None, max_new_tokens=a.budget, eos_token_id=stop_ids, pad_token_id=pad,
