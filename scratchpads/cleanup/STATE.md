@@ -65,6 +65,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 18:15 UTC LADDER LAUNCHED (screen pass) on 4x H200 root@212.247.220.135 -p 13576, commit 58146401, runner pid 7123,
+  log /root/kvt/_hot/runner.log, status `kvt status configs/pipelines/ladder-qwen1.7b.toml` (watchdog shows it). The 4 legacy
+  cap-1024 Qwen answer sets were migrated (only those, manifest /root/qwen_answers.toml on the dev pod) + pushed: policy/<model>/.
+  PAIRS agent: refactor pair configs to model-dependent-only (evals/maps/controls/arms -> pipeline), keys must stay identical.
 - 18:00 UTC round 3 + ladder prep + pools COMMITTED + PUSHED (7107eafa; suite 1350 passed 0 failed). generic-mix-v1 pool pin
   + data pins on /workspace/kvt/data (ladder unblocked). Round 4 (scoped items 1-3) RESUMED: run wf_226c6ad8-f0e, args
   round4_args.json (only=true). POOL agent still building the Mistral / GLM tokenizer pools.

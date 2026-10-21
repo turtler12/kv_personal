@@ -25,4 +25,7 @@ done
 timeout 40 ssh -o BatchMode=yes -o ConnectTimeout=15 -p 13947 -i ~/.ssh/id_ed25519 root@213.181.111.152 \
   'nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; ps -eo etimes,args | awk "/kvc-test|kvt perf|pytest/ && !/awk/ && !/_inductor|compile_worker/ {printf \"  %5d min  %s\n\", \$1/60, substr(\$0, index(\$0,\$2), 110)}" | head -n 8' \
   2> /dev/null | sed 's/^/  pod: /' || echo "  pod: UNREACHABLE"
+timeout 60 ssh -o BatchMode=yes -o ConnectTimeout=15 -p 13576 -i ~/.ssh/id_ed25519 root@212.247.220.135 \
+  'cd /root/kvc && source scripts/env.sh >/dev/null && python -m kvt status configs/pipelines/ladder-qwen1.7b.toml 2>&1 | head -n 3; nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader | tr "\n" " "' \
+  2> /dev/null | sed 's/^/  ladder: /' || echo "  ladder pod: UNREACHABLE"
 echo "  disk: $(df -h / | awk 'NR==2 {print $4 " free"}')"
