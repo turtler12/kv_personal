@@ -41,3 +41,5 @@ e66fbcf9801ad7eab776ac1e2adcd61df75b2ab2299d7c572ca032a5f4203b0f  results/qwen35
 6dce70845bdbad622be7ddeeb30f693977cfba12833881c874ca14d2123ae5af  results/qwen35-improvement-20261022/raw/training/grouped-lb-recurrent-v1.log
 8f00a1309fcd855c65e6138e33350062a78b19d03aa1f9a5607d8626b3f9bbe5  results/qwen35-improvement-20261022/raw/training/grouped-balanced-r16-lr2e5.log
 b5308f30493ff1b3d7e61565c99ee848f4583bdda85fc944b88c1822c0349336  results/qwen35-improvement-20261022/raw/training/grouped-qclb-recurrent-v1.log
+e72b989a9475f94f72ad6b492dc2b46aa86f396d1fdf69d65fc363604b91e89c  results/qwen35-improvement-20261022/raw/acceptance/grouped-balanced-transition-h16-five.json
+5d937ca6af33ab851de7588e1601a4b2262c129de2c6fa1bb53c7a7b255cae09  results/qwen35-improvement-20261022/raw/training/grouped-balanced-transition-h16.log
