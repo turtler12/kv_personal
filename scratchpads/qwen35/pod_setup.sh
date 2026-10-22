@@ -59,10 +59,27 @@ err = [float((a.float() - b.float()).pow(2).mean().sqrt() / b.float().pow(2).mea
 print("gdr fla vs torch rms ratios (o, S, dq, dk, dv, dg, dbeta, dS0):", [f"{e:.1e}" for e in err], "OK" if max(err) < 2e-2 else "BAD")
 PY
 say VENV_DONE
+# Weights (the pinned revisions of configs/models/qwen3.5-*.toml; hf_cache = "shm" -> /dev/shm/hf-hub). The 2B ladder
+# (configs/pipelines/qwen3.5-2b-ladder.toml) adds 2B / 9B / 27B: whole checkpoints (visual + mtp included, HF drops
+# them at load) 0.8B 1.8 + 2B 4.6 + 4B 9.3 + 9B 19.3 + 27B 55.6 = ~91 GB of /dev/shm. If /dev/shm has < 110 GB free,
+# the 27B's repo dir is a symlink to local disk ($KVT_HOT_DISK, default /root/kvt-q35/weights-disk): same cache path for
+# kvt (hf_cache stays "shm", no key moves), bytes on disk.
+mkdir -p /dev/shm/hf-hub
+SHM_FREE_GB=$(df --output=avail -BG /dev/shm | tail -n 1 | tr -dc 0-9)
+R27=/dev/shm/hf-hub/models--Qwen--Qwen3.5-27B
+if [ "${SHM_FREE_GB:-0}" -lt 110 ] && [ ! -e "$R27" ]; then
+  DISK=${KVT_HOT_DISK:-/root/kvt-q35/weights-disk}
+  mkdir -p "$DISK/models--Qwen--Qwen3.5-27B" && ln -s "$DISK/models--Qwen--Qwen3.5-27B" "$R27"
+  say "/dev/shm has ${SHM_FREE_GB} GB free: the 27B goes to $DISK (symlinked)"
+fi
 HF_HUB_DISABLE_PROGRESS_BARS=1 .venv/bin/python - <<'PY'
 from huggingface_hub import snapshot_download
 for repo, rev in [("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17"),
-                  ("Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a")]:
+                  ("Qwen/Qwen3.5-2B", "15852e8c16360a2fea060d615a32b45270f8a8fc"),
+                  ("Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"),
+                  ("Qwen/Qwen3.5-9B", "c202236235762e1c871ad0ccb60c8ee5ba337b9a"),
+                  ("Qwen/Qwen3.5-27B", "fc05daec18b0a78c049392ed2e771dde82bdf654")]:
     print(repo, snapshot_download(repo, revision=rev, cache_dir="/dev/shm/hf-hub"), flush=True)
 PY
+df -h /dev/shm | tail -n 1
 say WEIGHTS_DONE
