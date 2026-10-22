@@ -5,6 +5,7 @@ heads replicates them). Plus ``tp_layout`` and the ``tensor_parallel`` speed kno
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
@@ -171,6 +172,35 @@ def test_collectives() -> None:
     assert spawn(_collectives, 2, "gloo", threads=THREADS) == [True, True]
 
 
+def test_graph_replay_settles_before_the_next_eager_collective(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without NCCL graph mixing support an eager collective must not overlap a replayed graph: the stream a replay
+    was reported on is synchronized once, by the next un-captured collective; never at world 1 / without NCCL."""
+    from kvt.dist import group
+
+    class Stream:
+        syncs = 0
+
+        def synchronize(self) -> None:
+            Stream.syncs += 1
+
+    g = group.TensorParallel()
+    g.graph_launched()                                   # world 1: nothing to wait for
+    assert not group._graph_stream
+    monkeypatch.setattr(group, "_dist", lambda: type("D", (), {"all_reduce": staticmethod(lambda t: t)}))
+    group._graph_stream[:] = [Stream()]
+    monkeypatch.setattr(torch.cuda, "is_current_stream_capturing", lambda: True)
+    group._all_reduce_(torch.zeros(1))                   # captured into a graph: no sync
+    assert Stream.syncs == 0 and group._graph_stream
+    monkeypatch.setattr(torch.cuda, "is_current_stream_capturing", lambda: False)
+    group._all_reduce_(torch.zeros(1))
+    group._all_reduce_(torch.zeros(1))
+    assert Stream.syncs == 1 and not group._graph_stream
+    assert group.NCCL_ENV == {"NCCL_GRAPH_MIXING_SUPPORT": "0"}
+    monkeypatch.setenv("NCCL_GRAPH_MIXING_SUPPORT", "1")   # the caller's setting wins
+    group._nccl_env()
+    assert os.environ["NCCL_GRAPH_MIXING_SUPPORT"] == "1"
+
+
 @pytest.mark.parametrize("name", ["qwen3", "mistral3"])
 def test_tp2_equals_tp1(tiny_root: Path, name: str) -> None:
     for rank, errs in enumerate(spawn(_model, 2, "gloo", str(tiny_root), name, threads=THREADS)):
@@ -218,8 +248,10 @@ def test_tp_layout(tiny_root: Path) -> None:
     assert (lay.tp, lay.gpus, lay.source, lay.receiver) == (2, 2, (0, 1), (0, 1)) and "tensor parallel 2" in str(lay)
     assert tp_layout(None, big, h200x4, 32768, train=False, n_q=96, replicated_bytes=6.4 * GB).tp == 4
     assert tp_layout(small, big, b300x2, 32768, train=True, n_q=96, degree="off").tp == 1
-    with pytest.raises(LayoutError):
+    with pytest.raises(LayoutError, match="needs 3 GPUs .* the pod has 2"):   # the GPU count, not memory
         tp_layout(small, big, b300x2, 32768, train=True, n_q=96, degree=3)
+    with pytest.raises(LayoutError, match="needs 8 GPUs .* the pod has 4"):
+        tp_layout(None, big, h200x4, 32768, train=False, n_q=96, replicated_bytes=6.4 * GB, degree=8)
     with pytest.raises(LayoutError):
         tp_layout(small, big, Gpus(1, 141 * GB), 32768, train=True, n_q=96)
 

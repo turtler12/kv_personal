@@ -166,6 +166,7 @@ class Perf:
         from kvt.methods.base import Stage1Context, stage1_plugin
         from kvt.models.base import feature_groups, routing
         from kvt.stats.capture import capture_moments, capture_set, free_device_memory
+        from kvt.stats.gather import full_cache
         from kvt.store.checkpoint import Checkpoint
 
         s1 = self.method.stage1
@@ -175,8 +176,9 @@ class Perf:
         n_sel = max(1, n_docs // 4)
         docs = [Doc(id=f"d{i}", ids=pre + self.ids(L - len(pre)), family=None) for i in range(n_docs + n_sel)]
         ds = DocSet.of("perf", docs[:n_docs], docs[n_docs:])
-        route = routing(type(self.src), type(self.tgt), self.src.cache, self.tgt.cache)
-        groups = feature_groups(route, self.src.cache)
+        src_cache, tgt_cache = full_cache(self.src), full_cache(self.tgt)   # whole models' (as kvt fit), not a rank's
+        route = routing(type(self.src), type(self.tgt), src_cache, tgt_cache)
+        groups = feature_groups(route, src_cache)
         plugin = stage1_plugin(s1.kind)
         out: dict[str, object] = {"docs": n_docs, "select_docs": n_sel, "context_len": L, "stride": d.stride}
         _peak_reset()
@@ -203,7 +205,7 @@ class Perf:
                                min_gap=s1.min_gap, sinks=s1.sinks, speed=self.speed, log=self.log)  # type: ignore[union-attr]
 
         ctx = Stage1Context(pair=self.pair, map_name=self.map_name, method=self.method, src_spec=self.src_spec,
-                            tgt_spec=self.tgt_spec, src_cache=self.src.cache, tgt_cache=self.tgt.cache, routing=route,
+                            tgt_spec=self.tgt_spec, src_cache=src_cache, tgt_cache=tgt_cache, routing=route,
                             groups=groups, docs=lambda: ds, moments=moments, captures=captures,
                             models=lambda: (self.src, self.tgt),
                             ckpt=Checkpoint("perf-stage1", {"t": time.time()}, root=self.tmp / "s1"),

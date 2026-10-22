@@ -331,7 +331,8 @@ class Dag:
                 "steps": [{"key": str(k), "kind": k.kind, "phase": n.phase, "label": n.label, "out": n.spec.out,
                            "digest": n.digest, "extent": plain(n.spec.extent), "args": plain(n.spec.args),
                            "deps": [str(d) for d in n.deps], "gpus": n.res.gpus, "tokens": dict(n.res.tokens),
-                           **({"tp": n.res.tp} if n.res.tp > 1 else {})}
+                           **({"tp": n.res.tp} if n.res.tp > 1 else {}),
+                           **({"source_tp": True} if n.res.source_tp else {})}
                           for k, n in self.steps.items()]}
 
     def sha(self) -> str:
@@ -363,7 +364,8 @@ class _Req:
 def _gpu_res(lay: Layout) -> Resources:
     """A GPU step on ``lay``: its GPUs (and, ``lay.tp`` > 1, its tensor-parallel rank processes)."""
     gpus = lay.gpus
-    return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tp=lay.tp)
+    return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tp=lay.tp,
+                     source_tp=lay.tp > 1 and lay.source_tp)
 
 
 def _hf_config(spec: ModelSpec):  # noqa: ANN202 - a transformers PretrainedConfig

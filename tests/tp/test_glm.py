@@ -41,16 +41,19 @@ def tiny_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return root
 
 
-def _run(rank: int, root: str, name: str) -> dict:
-    """One rank (or TP1 at world 1, in the test process): load, then logits / slots / probes / decode / grads."""
-    from kvt.dist import tp
+def _run(rank: int, root: str, name: str, experts: bool = False) -> dict:
+    """One rank (or TP1 at world 1, in the test process): load, then logits / slots / probes / decode / grads.
+    ``experts``: the expert-only split (``kvt.dist.mla.mla_mode`` forced; attention whole on every rank), an
+    inference load (no gradients)."""
+    from kvt.dist import mla, tp
     from kvt.dist.shard import tp_placement
     from kvt.models.mla_dsa import MlaDsaAdapter
     from tests.fixtures.tiny_models import build
 
     torch.manual_seed(0)
     fx = build(name, Path(root))
-    a = MlaDsaAdapter.load(fx.spec, tp_placement(), train=True)
+    mla.FORCE_MODE = "experts" if experts else None
+    a = MlaDsaAdapter.load(fx.spec, tp_placement(), train=not experts)
     assert (a.tp is not None) == (tp.world > 1)
     a.model.float()
     out: dict = {"local_heads": a.model.model.layers[0].self_attn.num_heads}
@@ -78,6 +81,8 @@ def _run(rank: int, root: str, name: str) -> dict:
             tok = lg.argmax(-1)
             toks.append(tok.clone())
     out["dec_logits"], out["dec_tokens"] = torch.stack(steps), torch.stack(toks)
+    if experts:
+        return out
     # slot gradients through a frozen prefix
     leaf = {s: [None if t is None else t.detach().clone().requires_grad_(s != "index") for t in per]
             for s, per in slots.items()}
@@ -96,19 +101,20 @@ def _rel(got: torch.Tensor, ref: torch.Tensor) -> float:
     return float((got - ref).abs().max() / ref.abs().max().clamp_min(1e-12))
 
 
-def _rank_check(rank: int, root: str, name: str, ref_path: str) -> dict:
-    """One rank: :func:`_run`, then its errors against TP1's results (``ref_path``) as small numbers (a spawned rank
-    returns through a pipe: no tensors). Slot gradients are summed over the ranks first (collective)."""
+def _rank_check(rank: int, root: str, name: str, ref_path: str, experts: bool = False) -> dict:
+    """One rank: :func:`_run`, then its errors against TP1's results (``ref_path``) as small numbers. Slot gradients
+    are summed over the ranks first (collective)."""
     import hashlib
 
     from kvt.dist import tp
 
-    got, ref = _run(rank, root, name), torch.load(ref_path)
-    err = {key: _rel(got[key], ref[key]) for key in ("logits", "o_in", "mass", "dec_logits", "loss_logits")}
+    got, ref = _run(rank, root, name, experts), torch.load(ref_path)
+    keys = ("logits", "o_in", "mass", "dec_logits") + (() if experts else ("loss_logits",))
+    err = {key: _rel(got[key], ref[key]) for key in keys}
     err["slots"] = max(_rel(g, r) for s, per in ref["slots"].items() for g, r in zip(got["slots"][s], per, strict=True)
                        if r is not None)
     err["grads"] = err["partial"] = 0.0
-    for s in ("latent", "rope_k"):
+    for s in ("latent", "rope_k") if not experts else ():
         for g, r in zip(got["grads"][s], ref["grads"][s], strict=True):
             assert float(r.abs().max()) > 0
             err["partial"] = max(err["partial"], _rel(g, r))      # this rank's heads alone
@@ -130,6 +136,37 @@ def test_glm_tp_equals_tp1(tiny_root: Path, tmp_path: Path, name: str, world: in
         assert not bad, (rank, g["err"])
         assert g["err"]["partial"] > 1e-3, (rank, g["err"])    # one rank's slot gradient is a partial sum
         assert g["digest"] == got[0]["digest"], rank          # every rank: bitwise the same logits
+
+
+@pytest.mark.parametrize("world", [2, 4])
+def test_flash_expert_only_equals_tp1(tiny_root: Path, tmp_path: Path, world: int) -> None:
+    """The expert-only split (GLM-4.7-Flash's 20 heads on 8 ranks; forced here on the tiny model's 4): attention whole
+    on every rank, experts / MLP widths split; logits, slots, o_proj inputs and attention mass (no gather / sum), decode
+    tokens equal TP1's, and a training load refuses it."""
+    ref_path = tmp_path / "ref.pt"
+    torch.save(_run(0, str(tiny_root), "glm4_moe_lite", experts=True), ref_path)
+    got = spawn(_rank_check, world, "gloo", str(tiny_root), "glm4_moe_lite", str(ref_path), True, threads=THREADS)
+    for rank, g in enumerate(got):
+        assert g["heads"] == g["ref_heads"], (rank, g)
+        assert g["tokens_equal"], (rank, g)
+        bad = {k: v for k, v in g["err"].items() if k != "partial" and v > TOL}
+        assert not bad, (rank, g["err"])
+        assert g["digest"] == got[0]["digest"], rank
+    assert spawn(_train_refused, 2, "gloo", str(tiny_root), threads=THREADS) == [True, True]
+
+
+def _train_refused(rank: int, root: str) -> bool:
+    from kvt.dist import mla
+    from kvt.dist.shard import tp_placement
+    from kvt.models.mla_dsa import MlaDsaAdapter
+    from tests.fixtures.tiny_models import build
+
+    mla.FORCE_MODE = "experts"
+    try:
+        MlaDsaAdapter.load(build("glm4_moe_lite", Path(root)).spec, tp_placement(), train=True)
+    except ValueError as e:
+        return "inference only" in str(e)
+    return False
 
 
 def test_tp_dims_glm53() -> None:
@@ -219,14 +256,16 @@ def _gpu_run(name: str, out_path: str, n_new: int = 32, repeat: int = 1) -> None
     import os
     import time
 
-    from kvt.dist import tp
+    from kvt.dist import mla, tp
     from kvt.dist.shard import tp_placement
     from kvt.models.mla_dsa import MlaDsaAdapter
 
     tp.init_from_env()
     spec = _gpu_spec(name)
     t0 = time.time()
-    a = MlaDsaAdapter.load(spec, tp_placement(), train=True)
+    experts = os.environ.get("TPGLM_MODE") == "experts"     # the expert-only split (inference: no gradients)
+    mla.FORCE_MODE = "experts" if experts else None
+    a = MlaDsaAdapter.load(spec, tp_placement(), train=not experts)
     impl = os.environ.get("TPGLM_EXPERTS")      # noise-floor runs: another experts kernel
     if impl:
         a.model.set_experts_implementation(impl)
@@ -258,20 +297,23 @@ def _gpu_run(name: str, out_path: str, n_new: int = 32, repeat: int = 1) -> None
         res["step_ms"] = (time.time() - t1) / max(1, n_new - 1) * 1e3
     res["tokens"], res["step_logits"] = toks, torch.stack(steps)
     res["text"] = tok.decode(toks)
-    # slot gradients through a frozen prefix (stage-2 shape)
-    P = 64                                   # a run-independent sequence (never the greedy tokens: they may part)
+    res["grads"] = None
+    # slot gradients through a frozen prefix (stage-2 shape; not for the expert-only split)
+    P = 0 if experts else 64     # a run-independent sequence (never the greedy tokens: they may part)
     full = torch.tensor((ids * (1 + 96 // len(ids)))[:96])
-    with torch.no_grad():
-        slots = a.to_slots(a.prefill(full[None, :P]).cache)
-    leaf = {s: [None if t is None else t.detach().clone().requires_grad_(s != "index") for t in per]
-            for s, per in slots.items()}
-    with a.grad_context():
-        cache = a.from_slots(leaf, positions=torch.arange(P)[None], dtype=a.dtype, frozen=True)
-        lg = a.forward(full[None, P:], cache, position_ids=torch.arange(P, len(full))[None], logits_to_keep=0).logits
-        target = full[P + 1:].to(lg.device)        # stage-2 shape: next-token cross-entropy of the continuation
-        torch.nn.functional.cross_entropy(lg[0, :-1].float(), target).backward()
-    res["grads"] = {s: [tp.all_reduce(t.grad.float().contiguous()).cpu() for t in leaf[s]]
-                    for s in ("latent", "rope_k")}
+    if P:
+        with torch.no_grad():
+            slots = a.to_slots(a.prefill(full[None, :P]).cache)
+        leaf = {s: [None if t is None else t.detach().clone().requires_grad_(s != "index") for t in per]
+                for s, per in slots.items()}
+        with a.grad_context():
+            cache = a.from_slots(leaf, positions=torch.arange(P)[None], dtype=a.dtype, frozen=True)
+            lg = a.forward(full[None, P:], cache, position_ids=torch.arange(P, len(full))[None],
+                           logits_to_keep=0).logits
+            target = full[P + 1:].to(lg.device)        # stage-2 shape: next-token cross-entropy of the continuation
+            torch.nn.functional.cross_entropy(lg[0, :-1].float(), target).backward()
+        res["grads"] = {s: [tp.all_reduce(t.grad.float().contiguous()).cpu() for t in leaf[s]]
+                        for s in ("latent", "rope_k")}
     res["peak_gb"] = torch.cuda.max_memory_allocated() / 1e9
     peaks = tp.all_gather(torch.tensor([res["peak_gb"]], device=tp.device()), 0) if tp.world > 1 else None
     if tp.is_main:
@@ -295,8 +337,9 @@ def _gpu_compare(ref_path: str, got_path: str) -> None:
     while same < len(ref["tokens"]) and ref["tokens"][same] == got["tokens"][same]:
         same += 1
     step_kl = [kl(r, g) for r, g in zip(ref["step_logits"][:max(0, same - 1)], got["step_logits"], strict=False)]
+    grads = ref["grads"] is not None and got["grads"] is not None
     gerr = {s: max(float((g - r).norm() / r.norm()) for g, r in zip(got["grads"][s], ref["grads"][s], strict=True))
-            for s in ("latent", "rope_k")}
+            for s in ("latent", "rope_k")} if grads else None
     print({"world": (ref["world"], got["world"]), "last_kl": kl(ref["logits"], got["logits"]),
            "last_top1_equal": int(ref["logits"].argmax()) == int(got["logits"].argmax()),
            "tokens_equal": f"{same}/{len(ref['tokens'])}", "max_step_kl": max(step_kl, default=0.0),
@@ -306,7 +349,7 @@ def _gpu_compare(ref_path: str, got_path: str) -> None:
     if ref["dtypes"] != got["dtypes"]:
         print("dtypes ref only:", sorted(set(ref["dtypes"]) - set(got["dtypes"])), "got only:",
               sorted(set(got["dtypes"]) - set(ref["dtypes"])))
-    for s in ("latent", "rope_k"):
+    for s in ("latent", "rope_k") if grads else ():
         print(s, "grad rel err per layer:", [round(float((g - r).norm() / r.norm()), 3)
                                              for g, r in zip(got["grads"][s], ref["grads"][s], strict=True)])
     print("ref:", repr(ref["text"]), "\ngot:", repr(got["text"]))

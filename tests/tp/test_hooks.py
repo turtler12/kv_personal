@@ -313,8 +313,8 @@ AUTO = {
     ("glm", "8x141", False): (8, 1, False),
     ("glm", "4x288", True): (4, 1, False),        # 218 GB > 216 usable at TP 4: the layer split
     ("glm", "4x288", False): (4, 4, True),        # the 60 GB source does not fit replicated: sharded too
-    ("glm", "8x180", True): (7, 1, False),        # Flash (60 GB) does not fit next to the TP 8 shard and its 20
-    ("glm", "8x180", False): (7, 1, False),       # heads do not split 8 ways: the layer split (see the expert-only test)
+    ("glm", "8x180", True): (8, 8, True),         # Flash (60 GB) does not fit replicated next to the TP 8 shard: its
+    ("glm", "8x180", False): (8, 8, True),        # experts split 8 ways, its 20 heads whole per rank (expert-only)
     ("glm", "4x141", True): None,
 }
 
@@ -363,8 +363,8 @@ def test_one_gpu_pairs_and_explicit_degrees() -> None:
     assert (lay("ernie", "4x141", 2).tp, lay("ernie", "4x141", 4).tp) == (2, 4)
     assert (lay("qwen35", "4x141", 4).tp, lay("qwen35", "8x141", 8).tp) == (4, 8)
     assert lay("mistral", "8x141", 8).tp == 8 and lay("mistral", "4x141", "off").tp == 1
-    with pytest.raises(LayoutError):             # Flash neither fits replicated (169 GB) nor splits 8 ways
-        lay("glm", "8x141", 8)
+    on_h200 = lay("glm", "8x141", 8)             # Flash expert-only (attention whole): into the reserve
+    assert (on_h200.tp, on_h200.source_tp) == (8, True) and "OVER" in on_h200.note
     forced = lay("glm", "4x288", 4)              # explicit: into the reserve, never past the GPU
     assert (forced.tp, forced.source_tp) == (4, True) and "OVER" in forced.note
     with pytest.raises(LayoutError):
@@ -379,7 +379,7 @@ def test_one_gpu_pairs_and_explicit_degrees() -> None:
     assert [q35.mode(n) for n in (2, 4, 8, 16, 32)] == ["heads", "heads", "heads", "heads", None]
     assert "16" in q35.why(32) or "32" in q35.why(32)
     assert [glm.mode(n) for n in (2, 4, 8, 16)] == ["heads"] * 4 and flash.mode(4) == "heads"
-    assert flash.mode(8) is None and "20 query" in flash.why(8)
+    assert flash.mode(8) == "experts" and flash.mode(128) is None and "experts" in flash.why(128)
     assert glm.kv_heads is None and glm.kv_share(8) == 1.0 and q35.kv_share(8) == 1 / 4 and ernie.kv_share(2) == 0.5
     w = models["glm5.3"].weight_gb * 1e9
     assert glm.rank_bytes(w, 8) == pytest.approx(glm.replicated_bytes + (w - glm.replicated_bytes) / 8)
@@ -437,7 +437,7 @@ def test_source_shards_only_when_its_slots_are_whole() -> None:
 
     models = _models()
     flash, ministral = (tp_dims(CONFIGS[m], models[m].weights) for m in ("glm4.7-flash", "ministral-3b"))
-    assert flash.shards_as_source(4) and not flash.shards_as_source(8)        # 20 heads: 4 ways, not 8
+    assert flash.shards_as_source(4) and flash.shards_as_source(8)   # 20 heads: 4 ways; 8: expert-only, slots whole
     assert ministral.mode(4) == "heads" and not ministral.shards_as_source(4)
     src, recv = models["ministral-3b"], models["mistral-128b"]
     for pod in ("8x48", "8x56", "8x64", "4x96"):    # too small for the 7 GB source next to the receiver shard

@@ -111,6 +111,7 @@ def test_hot_only_writer_and_temporaries_never_pushed(roots: tuple[Path, Path]) 
     put(hot, "_hot/ledger.sqlite", b"db")
     put(hot, "WRITERS/p.json", b"{}")
     put(hot, "maps/p/k/.map.safetensors.host.1.abcd.tmp", b"partial")
+    put(hot, "maps/p/k/.tmpfxapxM", b"partial")          # safetensors' Rust tempfile while a save is in progress
     put(hot, "maps/p/k/map.safetensors.sha256", b"x")
     put(hot, "maps/p/k/record.json", b"{}")
     assert sync.push_report().copied == ["maps/p/k/record.json"]

@@ -25,7 +25,8 @@ INDEX_FILE = "model.safetensors.index.json"
 SINGLE_FILE = "model.safetensors"
 SCALE_SUFFIX = "_scale_inv"                                  # "<x>.weight" -> "<x>.weight_scale_inv"
 DROPPED_SUFFIXES = (SCALE_SUFFIX, ".activation_scale")    # consumed scales / unused static activation scales
-WEIGHT_PATTERNS = ("config.json", INDEX_FILE, "model-*.safetensors", SINGLE_FILE)   # never consolidated*.safetensors
+WEIGHT_PATTERNS = ("config.json", INDEX_FILE, "model-*.safetensors", "model.safetensors-*.safetensors",
+                   SINGLE_FILE)   # never consolidated*.safetensors; "model.safetensors-0000k-of-0000n": Qwen3.5
 
 
 def is_fp8(t: Tensor) -> bool:
@@ -87,17 +88,19 @@ class CheckpointIndex:
             return cls(root=root, weight_map={k: SINGLE_FILE for k in f.keys()})
 
 
-def checkpoint_dir(model_id: str, revision: str, *, cache_dir: str | Path | None) -> Path:
+def checkpoint_dir(model_id: str, revision: str, *, cache_dir: str | Path | None, local_only: bool = False) -> Path:
     """The checkpoint directory of ``model_id``: a LOCAL directory as given (no revision check), else the pinned hub
     snapshot of the HF-format weights in ``cache_dir`` (configs + ``model-*.safetensors``; never the duplicate
-    Mistral-format ``consolidated*.safetensors``)."""
+    Mistral-format ``consolidated*.safetensors``). ``local_only``: the cached snapshot only, no Hub request (raises
+    when the revision is not cached; the files themselves are not checked here)."""
     local = Path(model_id)
     if local.is_dir():
         return local
     from huggingface_hub import snapshot_download
 
     return Path(snapshot_download(repo_id=model_id, revision=revision, cache_dir=None if cache_dir is None
-                                  else str(cache_dir), allow_patterns=list(WEIGHT_PATTERNS)))
+                                  else str(cache_dir), allow_patterns=list(WEIGHT_PATTERNS),
+                                  local_files_only=local_only))
 
 
 # ------------------------------------------------------------------------------------------------- key remap

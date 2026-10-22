@@ -739,6 +739,13 @@ class GqaAdapter(ModelAdapter):
         return out
 
     # ---------------------------------------------------------------------------------------------- decode / misc
+    def prepare_decode(self) -> None:
+        """Fuse q / k / v once (:func:`kvt.models.gqa_decode.fuse_qkv`, which every decode state also calls), before
+        the engine sizes its pool: the fused weights are allocated here, not next to a pool sized without them."""
+        from kvt.models.gqa_decode import fuse_qkv
+
+        fuse_qkv(self.model)
+
     def new_decode_state(self, n_slots: int, capacity: int, *, pool_pages: int | None = None) -> GqaDecodeState:
         """A paged decode state (:mod:`kvt.models.gqa_decode`); ``pool_pages`` = its KV pool in pages (default: every
         slot full)."""

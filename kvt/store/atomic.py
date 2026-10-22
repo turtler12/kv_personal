@@ -218,12 +218,16 @@ def _savable(tensors: Mapping[str, Tensor]) -> dict[str, Tensor]:
 
 
 def save_safetensors_atomic(path: Path, tensors: Mapping[str, Tensor], metadata: Mapping[str, str]) -> None:
-    """Write ``tensors`` (moved to CPU, made contiguous) with string ``metadata`` atomically."""
+    """Write ``tensors`` (moved to CPU, made contiguous) with string ``metadata`` atomically. safetensors' Rust writer
+    goes through a ``tempfile`` sibling (``.tmpXXXXXX``, mode 0600; the push skips dot names) that it renames onto
+    ``tmp``; the file is given the usual 0644 here, like every other atomic write."""
     from safetensors.torch import save_file
 
     meta = {str(k): str(v) for k, v in metadata.items()}
     with atomic_target(path) as tmp:
         save_file(_savable(tensors), str(tmp), metadata=meta or None)
+        with contextlib.suppress(OSError):   # a filesystem without chmod (geesefs) keeps what it has
+            os.chmod(tmp, 0o644)
 
 
 def parse_safetensors(buf: bytearray, *, device: str | torch.device = "cpu",

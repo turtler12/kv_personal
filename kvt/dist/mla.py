@@ -13,6 +13,13 @@ column-parallel, down row-parallel (+ all-reduce). MoE blocks: :mod:`kvt.dist.mo
 ``weight_scale_inv`` blocks; a cut that splits a block is refused (every GLM-5.3 cut at world <= 32 is aligned:
 2 heads x (192 + 256) rows = 7 blocks).
 
+**Expert-only mode** (:func:`mla_mode` = ``"experts"``: the world does not divide the heads, e.g. GLM-4.7-Flash's 20
+heads on 8 ranks): the attention is NOT cut (every rank holds and runs every head, no all-reduce after ``o_proj``),
+while the MoE blocks stay expert-parallel and the dense MLPs tensor-parallel as above, so the residual stream is still
+identical on every rank. The plan's ``q`` is then every head. Inference only (a SOURCE: prefill / ``to_slots``, or an
+eval receiver): with the attention whole, a frozen prefix's slot gradient is already whole on every rank, which the
+stage-2 gradient sync would count ``world`` times, so a training load refuses it (``MlaDsaAdapter.load``).
+
 **The plan seen by the rest of kvt** is a :class:`~kvt.dist.shard.ShardPlan` with ONE KV head (``n_kv = 1``,
 ``kv = slice(0, 1)`` on every rank): MLA is MQA over the shared latent, and that KV head is replicated over all ranks
 (the ``world > n_kv`` case of ``docs/TP.md``). So whole-slot views (``kvt.stats.gather``: keep rank 0's copy),
@@ -32,7 +39,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 import torch
 from torch import Tensor, nn
@@ -72,23 +79,40 @@ def _dense_mlp(mlp: nn.Module) -> bool:
 
 
 # ------------------------------------------------------------------------------------------------- plan
+FORCE_MODE: Literal["heads", "experts"] | None = None
+"""Tests only: the :func:`mla_mode` of every world > 1 (e.g. ``"experts"`` on a model whose heads do split, to check
+the expert-only split against TP 1 on the GPUs at hand)."""
+
+
+def mla_mode(cfg: Any, world: int) -> Literal["heads", "experts"]:
+    """How ``world`` ranks split the MLA model of ``cfg``: ``"heads"`` when they divide the attention heads (and at
+    world 1), else ``"experts"`` (attention whole on every rank; module doc). Matches
+    ``kvt.models.placement.TpDims.mode`` (whose expert-only types are those this loader supports)."""
+    if world > 1 and FORCE_MODE is not None:
+        return FORCE_MODE
+    return "heads" if world == 1 or int(_text(cfg).num_attention_heads) % world == 0 else "experts"
+
+
 def mla_plan(model: nn.Module, rank: int, world: int) -> ShardPlan:
     """The :class:`ShardPlan` of an MLA MoE causal LM (``model.model.layers``; real or meta tensors) for ``rank``:
-    ``n_kv = 1`` replicated (module doc), the local query heads, and per sliced tensor name its (dim, slice)."""
+    ``n_kv = 1`` replicated (module doc), the local query heads (every head in :func:`mla_mode` ``"experts"``), and
+    per sliced tensor name its (dim, slice)."""
     text = _text(model.config)
     n_q = int(text.num_attention_heads)
-    q, kv = q_slice(n_q, 1, world, rank), kv_slice(1, world, rank)
+    heads = mla_mode(text, world) == "heads"
+    q, kv = (q_slice(n_q, 1, world, rank) if heads else slice(0, n_q)), kv_slice(1, world, rank)
     cuts: dict[str, tuple[int, slice]] = {}
     for i, layer in enumerate(model.model.layers):
         base = f"model.layers.{i}"
         attn = layer.self_attn
         qn = "q_proj" if getattr(attn, "q_lora_rank", None) is None else "q_b_proj"
-        if getattr(attn.o_proj, "bias", None) is not None:
-            raise ValueError(f"{base}: an o_proj bias is not supported under tensor parallelism")
-        cuts.update(linear_cuts(getattr(attn, qn), f"{base}.self_attn.{qn}", 0, _rows(q, int(attn.qk_head_dim))))
-        cuts.update(linear_cuts(attn.kv_b_proj, f"{base}.self_attn.kv_b_proj", 0,
-                                _rows(q, int(attn.qk_nope_head_dim) + int(attn.v_head_dim))))
-        cuts.update(linear_cuts(attn.o_proj, f"{base}.self_attn.o_proj", 1, _rows(q, int(attn.v_head_dim))))
+        if heads:
+            if getattr(attn.o_proj, "bias", None) is not None:
+                raise ValueError(f"{base}: an o_proj bias is not supported under tensor parallelism")
+            cuts.update(linear_cuts(getattr(attn, qn), f"{base}.self_attn.{qn}", 0, _rows(q, int(attn.qk_head_dim))))
+            cuts.update(linear_cuts(attn.kv_b_proj, f"{base}.self_attn.kv_b_proj", 0,
+                                    _rows(q, int(attn.qk_nope_head_dim) + int(attn.v_head_dim))))
+            cuts.update(linear_cuts(attn.o_proj, f"{base}.self_attn.o_proj", 1, _rows(q, int(attn.v_head_dim))))
         mlp = layer.mlp
         if is_moe(mlp):
             cuts.update(moe_cuts(mlp, f"{base}.mlp", rank, world))
@@ -107,7 +131,8 @@ def shard_mla_model(model: nn.Module, *, rank: int | None = None, world: int | N
     plan (also ``model._kvt_tp``, :func:`kvt.dist.shard.shard_of`); world 1 leaves it untouched and returns None. Local
     head counts on the attention modules (``num_heads``: the absorbed decode reshapes ``kv_b_proj`` by it), Megatron's
     f on every attention / dense MLP input, g as a forward hook on ``o_proj`` and on each dense MLP block (outside the
-    block's compiled forward), the MoE blocks expert-parallel."""
+    block's compiled forward), the MoE blocks expert-parallel. In :func:`mla_mode` ``"experts"`` the attention modules
+    are left whole (no cut, no hook)."""
     rank = tp.rank if rank is None else rank
     world = tp.world if world is None else world
     if world == 1:
@@ -115,13 +140,15 @@ def shard_mla_model(model: nn.Module, *, rank: int | None = None, world: int | N
     if shard_of(model) is not None:
         raise ValueError("model is already sharded")
     plan = mla_plan(model, rank, world)
+    heads = plan.n_q_local < plan.n_q
     for name, (dim, s) in plan.cuts.items():
         narrow_(model, name, dim, s)
     for i, layer in enumerate(model.model.layers):
         attn = layer.self_attn
-        attn.num_heads = plan.n_q_local
-        attn.register_forward_pre_hook(input_hook, with_kwargs=True)
-        attn.o_proj.register_forward_hook(reduce_hook)
+        if heads:
+            attn.num_heads = plan.n_q_local
+            attn.register_forward_pre_hook(input_hook, with_kwargs=True)
+            attn.o_proj.register_forward_hook(reduce_hook)
         mlp = layer.mlp
         if is_moe(mlp):
             shard_moe(mlp, f"model.layers.{i}.mlp", plan.cuts)
@@ -176,6 +203,29 @@ def tp_dims(hf_config: PretrainedConfig, weights: str) -> dict[str, float]:
 
 
 # ------------------------------------------------------------------------------------------------- loading
+def cached_checkpoint(spec: ModelSpec, n_layers: int) -> tuple[str | None, str | None]:
+    """(checkpoint directory, None) of ``spec`` from the LOCAL cache with every shard holding one of its first
+    ``n_layers`` decoder layers (or a non-layer tensor) present, or (None, why):
+    no Hub request and no download (a rank resolving or fetching 745 GB alone while the others wait in a collective
+    would hold the whole group; the account's Hub API rate limit also fails such calls). Fetch first with
+    ``python -m kvt weights --model <name>``."""
+    from kvt import paths
+    from kvt.models.fp8_dequant import CheckpointIndex, checkpoint_dir
+
+    hint = f"run `python -m kvt weights --model {spec.name}` first (tensor-parallel loads never download)"
+    try:
+        root = checkpoint_dir(spec.hf_id, spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)),
+                              local_only=True)
+        index = CheckpointIndex.of(root)
+    except Exception as e:   # noqa: BLE001 - any miss is reported to every rank with the hint
+        return None, f"{spec.name}: no complete local snapshot at revision {spec.revision} ({e}); {hint}"
+    need = {f for k, f in index.weight_map.items() if (m := LAYER_KEY.match(k)) is None or int(m.group(1)) < n_layers}
+    missing = sorted(f for f in need if not (index.root / f).is_file())
+    if missing:
+        return None, f"{spec.name}: {len(missing)} checkpoint shards missing locally, e.g. {missing[:3]}; {hint}"
+    return str(root), None
+
+
 def meta_model(cfg: PretrainedConfig, *, dtype: torch.dtype) -> nn.Module:
     """The whole causal LM of ``cfg`` on the meta device, FP8 modules swapped in when ``cfg`` carries a
     ``quantization_config`` (transformers' FP8 quantizer preprocessing, the step ``from_pretrained`` runs before
@@ -222,15 +272,15 @@ def load_sharded(spec: ModelSpec, cfg: PretrainedConfig, *, device: torch.device
                  dtype: torch.dtype = torch.bfloat16) -> nn.Module:
     """This rank's shard of ``spec`` (an MLA MoE checkpoint, bf16 or FP8 native) on ``device``, eval mode, frozen
     (module doc). ``cfg`` = the (FP8-fixed) config ``MlaDsaAdapter.load`` built. The checkpoint directory is
-    resolved by rank 0 and shared (the weights must already be in the cache: no rank downloads alone)."""
+    resolved by rank 0 (:func:`cached_checkpoint`) and shared."""
     from safetensors import safe_open
 
-    from kvt import paths
-    from kvt.models.fp8_dequant import CheckpointIndex, checkpoint_dir
+    from kvt.models.fp8_dequant import CheckpointIndex
 
-    root = checkpoint_dir(spec.hf_id, spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache))) \
-        if tp.is_main else None
-    root = tp.agree_obj(None if root is None else str(root))
+    found = cached_checkpoint(spec, int(_text(cfg).num_hidden_layers)) if tp.is_main else None
+    root, why = tp.agree_obj(found)
+    if why is not None:
+        raise FileNotFoundError(why)
     dev = torch.device(device)
     model = meta_model(cfg, dtype=dtype)
     plan = shard_mla_model(model)
@@ -335,4 +385,5 @@ def _set(model: nn.Module, name: str, t: Tensor, meta: Tensor) -> None:
         raise KeyError(f"{name}: no such parameter or buffer")
 
 
-__all__ = ["EXPERT_KEY", "fp8_cut", "load_sharded", "meta_model", "mla_plan", "shard_mla_model", "tp_dims"]
+__all__ = ["EXPERT_KEY", "cached_checkpoint", "fp8_cut", "load_sharded", "meta_model", "mla_mode", "mla_plan",
+           "shard_mla_model", "tp_dims"]

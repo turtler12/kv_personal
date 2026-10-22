@@ -65,6 +65,15 @@ def _name(t: int, slot: str, part: str) -> str:
     return f"L{t}__{slot}__{part}"
 
 
+def _off_head0(plan: ShardPlan, m: SlotLayerMap) -> bool:
+    """Whether this rank's shard of ``m`` (per-head means) lacks the slot's head 0 (the slot's own heads:
+    :func:`kvt.dist.shard_deltanet.slot_plan`)."""
+    from kvt.dist.shard_deltanet import slot_plan
+
+    sub = slot_plan(plan, m.target_slot)
+    return sub is not None and sub.kv.start > 0 and m.x_mean is not None and m.x_mean.shape[0] > 1
+
+
 def _cpu(t: Tensor) -> Tensor:
     return t.detach().to("cpu", torch.float32).contiguous().clone()
 
@@ -210,14 +219,15 @@ class TrainableMap(nn.Module):
     def __init__(self, base: SlotMap, cfg: AdapterConfig, slots: Iterable[str], *,
                  device: str | torch.device = "cpu", tp: ShardPlan | None = None) -> None:
         super().__init__()
-        if tp is not None and ADAPTERS[cfg.kind].centre == "first" and tp.kv.start > 0 and any(
-                m.x_mean is not None and m.x_mean.shape[0] > 1 for m in base.layers if m.target_slot in tuple(slots)):
+        slots = tuple(slots)
+        if tp is not None and ADAPTERS[cfg.kind].centre == "first" and any(
+                _off_head0(tp, m) for m in base.layers if m.target_slot in slots):
             raise ValueError("an mlp adapter is centred on head 0's mean: per-head means cannot be split over heads")
         base = base.shard(tp)
         self.tp = tp
         self.base, self.cfg, self.adapter = base, cfg, ADAPTERS[cfg.kind]
         self.device = torch.device(device)
-        self.slots = tuple(slots)
+        self.slots = slots
         missing = [s for s in self.slots if s not in base.target_slots()]
         if missing:
             raise ValueError(f"trainable slots {missing} are not in the map (have {base.target_slots()})")

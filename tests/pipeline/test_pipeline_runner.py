@@ -20,7 +20,7 @@ from kvt.pipeline import runner as runner_mod
 from kvt.pipeline.base import Resources, StepKey
 from kvt.pipeline.dag import Dag, Node, StepSpec
 from kvt.pipeline.ledger import Ledger
-from kvt.pipeline.runner import EXIT_FAILED, EXIT_OK, EXIT_STOPPED, EXIT_WRITER, IoWorker, Runner
+from kvt.pipeline.runner import EXIT_FAILED, EXIT_OK, EXIT_STOPPED, EXIT_WRITER, IoWorker, Runner, visible_devices
 from kvt.pipeline.scheduler import Scheduler
 
 FAKE = Path(__file__).with_name("fake_step.py")
@@ -364,3 +364,15 @@ def test_planned_frozen_plan_and_step_context(env: Path) -> None:
     sc = runner_mod.step_context(node, ctx, led)
     assert sc.attempt == 2 and sc.speed.ring_slots == 2 and sc.gpus == tuple(range(node.res.gpus))
     assert sc.hot == Path(os.environ[paths.ENV_HOT])
+
+
+def test_visible_devices_maps_through_the_runners_list() -> None:
+    """A runner started with CUDA_VISIBLE_DEVICES=2,3 plans on devices 0..1; its steps must land on 2,3 (two runners
+    side by side on one pod), not on physical 0,1."""
+    assert visible_devices((0, 1), "2,3") == "2,3"
+    assert visible_devices((1,), " 2 , 3 ") == "3"
+    assert visible_devices((0,), "GPU-aaaa,GPU-bbbb") == "GPU-aaaa"
+    assert visible_devices((0, 1), None) == "0,1"          # unset: every device visible, indices are physical
+    assert visible_devices((0, 1), "") == "0,1"            # nothing visible (a CPU host planning a described pod)
+    assert visible_devices((0, 1, 2), "4,5") == "0,1,2"    # a --gpus description beyond what is visible
+    assert visible_devices((), "2,3") == ""

@@ -122,3 +122,50 @@ def test_tp2_tokens_equal_tp1(tiny_root: Path, slots: int | str) -> None:
     if slots == 4:   # four rows of one page each grow past it in a 5-page pool: the youngest are preempted
         assert ref["stats"]["preempted"] > 0, ref["stats"]
     assert ref["stats"]["prefix_builds"] >= 1
+
+
+def _generate_oom(rank: int, root: str) -> dict:
+    """One rank: the first pool allocation fails on rank 1 only (a local OOM); every rank must retry ONCE at half the
+    agreed pages (never below the longest request's need) and then run the same schedule."""
+    from kvt.dist import tp
+    from kvt.dist.shard import tp_placement
+    from kvt.engine import padded
+    from kvt.models.gqa import GqaAdapter, load_text_model
+    from kvt.models.paged import PAGE
+    from tests.fixtures.tiny_models import build
+
+    fx = build("qwen3", Path(root))
+    place = tp_placement()
+    model, dmap = load_text_model(fx.spec, place, dtype=torch.float32)
+    a = GqaAdapter.from_model(fx.spec, model, dmap, place)
+    tp.lockstep_enabled = True
+    page_bytes = a.cache.bytes_per_token() * PAGE
+    asked: list[int] = []
+    new_state = a.new_decode_state
+
+    def flaky(n_slots: int, capacity: int, **kw: int):  # noqa: ANN202
+        asked.append(int(kw["pool_pages"]))
+        if len(asked) == 1 and tp.rank == 1:
+            raise torch.OutOfMemoryError("CUDA out of memory (test)")
+        return new_state(n_slots, capacity, **kw)
+
+    a.new_decode_state = flaky   # type: ignore[method-assign]
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(padded, "kv_budget_bytes", lambda adapter, reqs, n: 4 * POOL_PAGES * page_bytes)
+        mp.setattr(padded, "fill_limits", lambda adapter: (FILL_TOKENS, 10 ** 9))
+        got = _run(a, fx, 2)
+    got["asked"] = asked
+    return got
+
+
+def test_tp2_pool_oom_retries_at_half_the_pages(tiny_root: Path) -> None:
+    from kvt.engine.padded import LOOKAHEAD
+    from kvt.models.paged import PAGE
+
+    got = spawn(_generate_oom, 2, "gloo", str(tiny_root), threads=THREADS)
+    first = got[0]["asked"][0]                  # the agreed pool (at most what 2 slots fill), then half of it
+    assert first > max(-(-(150 + 7 + N_NEW + LOOKAHEAD) // PAGE), first // 2), got[0]["asked"]
+    for rank, g in enumerate(got):
+        assert g["asked"][:2] == [first, max(-(-(150 + 7 + N_NEW + LOOKAHEAD) // PAGE), first // 2)], (rank, g)
+        assert g["ids"] == got[0]["ids"] and g["pools"][-1] == got[0]["pools"][-1], rank   # rank 0's first pool
+        # was allocated, then dropped with rank 1's failure: the state every rank decodes on is the retried one

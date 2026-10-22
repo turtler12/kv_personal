@@ -133,7 +133,10 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
     ``placement`` in ``dtype`` and its device map. ``kvt.dist.shard.tp_placement()``: in a tensor-parallel group of
     world > 1 the checkpoint loads on the CPU, is cut to this rank's heads
     (:func:`kvt.dist.shard_deltanet.shard_qwen35_model`; a world the heads do not split over is refused before any
-    weight is read) and moves to ``tp.device()``; at world 1 the whole model loads there."""
+    weight is read) and moves to ``tp.device()``; at world 1 the whole model loads there. Host memory: every rank
+    holds the WHOLE bf16 model on the CPU while it cuts (world x the model; 4 x 8 GB for the 4B): fine for the 0.8B /
+    4B, but a much larger Qwen3.5 should stream into a meta model through ``HybridShardPlan.take`` instead (as
+    ``kvt.models.gqa`` does for GQA)."""
     from transformers import Qwen3_5ForCausalLM
 
     from kvt import paths

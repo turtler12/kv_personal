@@ -184,15 +184,15 @@ def _gpu_steps(dag) -> dict[str, tuple[int, int]]:  # noqa: ANN001
 
 
 # pipeline, pod -> {step kind:model or pair -> (gpus, tp)}; "auto" (the 128B: TP over 4 H200 / 2 B300 / 4 B200,
-# not a 3-GPU layer split; GLM: TP 4 for the 4 B300 evals with the source sharded; the layer split where TP does not
-# fit: the 60 GB source next to a TP 8 shard of GLM-5.3, its 20 heads not splitting 8 ways)
+# not a 3-GPU layer split; GLM: TP 4 for the 4 B300 evals with the source sharded; TP 8 on 8 B200 with the 60 GB
+# source split expert-only (its 20 heads whole on every rank); the layer split on 8 H200, where TP 8 needs the reserve)
 TP_AUTO = {
     ("mistral", "4x141"): {"stats:ministral-3b__mistral-128b": (4, 4), "fit:ministral-3b__mistral-128b": (4, 4),
                            "eval:ministral-3b__mistral-128b": (4, 4), "native:mistral-128b": (4, 4),
                            "native:ministral-3b": (1, 1)},
     ("mistral", "2x288"): {"fit:ministral-3b__mistral-128b": (2, 2), "native:mistral-128b": (2, 2)},
     ("mistral", "8x180"): {"fit:ministral-3b__mistral-128b": (4, 4), "eval:ministral-3b__mistral-128b": (4, 4)},
-    ("glm", "8x180"): {"fit:glm4.7-flash__glm5.3": (7, 1), "eval:glm4.7-flash__glm5.3": (7, 1)},
+    ("glm", "8x180"): {"fit:glm4.7-flash__glm5.3": (8, 8), "eval:glm4.7-flash__glm5.3": (8, 8)},
     ("glm", "8x141"): {"fit:glm4.7-flash__glm5.3": (8, 1), "eval:glm4.7-flash__glm5.3": (8, 1)},
     ("glm", "4x288"): {"fit:glm4.7-flash__glm5.3": (4, 1), "eval:glm4.7-flash__glm5.3": (4, 4)},
 }

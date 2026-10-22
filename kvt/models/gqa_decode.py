@@ -252,10 +252,10 @@ class GqaDecodeState:
         self._starts: dict[int, int] = {}               # slot -> length, known on the host since its last change
         self._dirty: dict[tuple[int, int], int] = {}    # (slot, page index) -> page, not yet on the device
         devices = set(adapter.layer_devices)
+        # this process's verdict only: under tensor parallelism the engine agrees it over the ranks before it captures
+        # (``kvt.engine.padded``); no collective here, so a rank whose pool allocation above failed stays in step
         self.graphable = (len(devices) == 1 and next(iter(devices)).type == "cuda" and adapter.family.graphs
                           and fast(next(iter(devices))))
-        if tp.world > 1:   # the Triton check runs per process: capture only where every rank can
-            self.graphable = bool(tp.agree_min(self.graphable))
 
     # ---------------------------------------------------------------------------------------------- pages
     @property

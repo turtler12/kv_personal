@@ -112,8 +112,10 @@ def io_stream() -> Iterator[None]:
 
 
 def _skip_name(name: str) -> bool:
-    """Atomic-write temporaries and sidecars are never synced."""
-    return name.endswith(".sha256") or (name.startswith(".") and name.endswith(".tmp"))
+    """Sidecars and every dot-prefixed name are never synced: our atomic-write temporaries
+    (``.<name>.<host>.<pid>.<token>.tmp``) and the in-progress sibling ``.tmpXXXXXX`` that safetensors' Rust writer
+    (the ``tempfile`` crate) creates in the same directory while a file is being saved; no artifact is dot-named."""
+    return name.endswith(".sha256") or name.startswith(".")
 
 
 class PushLedger:

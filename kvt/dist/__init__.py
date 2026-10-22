@@ -11,6 +11,7 @@ Interface (other packages import, never edit)::
     tp.init_from_env(); tp.rank, tp.world, tp.is_main; tp.device()
     tp.all_reduce(t); tp.all_gather(t, dim); tp.broadcast(t, src=0); tp.agree_min(x); tp.agree_obj(obj)
     tp.lockstep(tag, value)                        # debug: tp.lockstep_enabled = True
+    tp.graph_launched()                            # after replaying a CUDA graph with collectives (group.py doc)
     tp.copy_to(x); tp.reduce_from(x); tp.gather_last(x)   # Megatron f / g / all-gather with autograd
 """
 

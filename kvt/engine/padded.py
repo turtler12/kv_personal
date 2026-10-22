@@ -45,8 +45,14 @@ One stream:
 **Graphs.** Where the state is capturable (``graphable``; ``SpeedConfig.cuda_graphs``), the step and its draw are one
 raw CUDA graph per (width, shared-prefix groups on), captured on first use after a warm-up on inactive slots: no
 whole-model compile and no per-step launches. A capture the device cannot do (``RuntimeError``) switches this process
-to eager steps on that device (``kvt.models.kernels``, logged). A freed state's memory stays in the caching allocator (``room_bytes``
-counts it), so the next call allocates it without a driver round trip.
+to eager steps on that device (``kvt.models.kernels``, logged).
+
+**Pool memory.** Before a state is sized, the adapter's one-time decode preparation runs (``prepare_decode``: GQA
+fuses q / k / v, which allocates the fused weights) and the allocator's free segments go back to the driver
+(``empty_cache``: a freed state's pool becomes free memory again), so the budget sees what the state can really
+take; it is also capped by the device's FREE memory (less ``HEADROOM`` and :data:`POOL_RESERVE`), since cached
+blocks inside segments that still hold live tensors (freed weight copies) cannot back a pool. A pool allocation that
+still fails is retried once at half the pages (every rank alike).
 
 :meth:`PaddedEngine.next_logprobs` writes prompts the same way and reads their next-token log-probabilities (choice
 scoring), with no decoding.
@@ -60,8 +66,10 @@ local memory (the pool's pages, the bucket budget, the refill limits, a failed p
 the ranks (``tp.agree_min``), and so is whether steps run as CUDA graphs (a capture that fails on any rank switches
 every rank to eager steps). The logits are identical on every rank (replicated head after the all-reduces); the draws
 are also broadcast from rank 0, on the device, so every rank's host sees the same tokens and takes the same decisions
-(row ends, loops, refills, preemptions, follow-ups). Rank 0 alone logs. At world 1 every collective is the identity:
-today's path.
+(row ends, loops, refills, preemptions, follow-ups). Each graph replay is reported (``tp.graph_launched``): NCCL runs
+without graph mixing support (``kvt.dist.group``), so the next eager collective (a refill's prefill, a capture's
+warm-up) first waits for the replayed graph. Rank 0 alone logs. At world 1 every collective is the identity: today's
+path.
 """
 
 from __future__ import annotations
@@ -84,8 +92,8 @@ from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.models import fuse, kernels
 from kvt.models.base import ModelAdapter
 from kvt.models.paged import PAGE
-from kvt.models.placement import on_device
-from kvt.train.batching import room_bytes, vocab_size
+from kvt.models.placement import free_bytes, on_device, sync_all
+from kvt.train.batching import HEADROOM, room_bytes, vocab_size
 
 __all__ = ["BUCKET_MIN", "LOOKAHEAD", "Bucket", "PaddedEngine", "Sink", "fill_groups", "fill_limits", "is_looping",
            "kv_budget_bytes", "plan_buckets"]
@@ -96,6 +104,7 @@ BUCKET_MIN = 1024            # fixed-capacity states: needs up to this share one
 LOOKAHEAD = 1                # tokens past a row's need for the steps a finished row still runs (module doc, 2)
 KEY_COPIES = 4               # transient copies of one layer's KV per key of a batched refill (fill_limits)
 REFILL_SHARE = 16            # refill once n_slots // REFILL_SHARE slots are free (module doc, 1)
+POOL_RESERVE = 1 << 30       # bytes of FREE memory a decode state's budget leaves (NCCL / cuBLAS workspaces, graphs)
 
 Sink = Callable[[GenResult], "Iterable[GenRequest] | None"]
 """Receives each finished row; may return follow-up requests (they join the same stream)."""
@@ -184,7 +193,8 @@ def kv_budget_bytes(adapter: ModelAdapter, reqs: Sequence[GenRequest], slots: in
     device, its room (``room_bytes``: the available memory less the shared headroom) less what the call computes next
     to the state (the step's logits at ``slots`` rows: the logits, their fp32 copy and the sampler's; the largest
     prefix build's memory outside the state, ``PrefixProvider.build_bytes``, plus for a fixed-capacity state the
-    built cache and its copy), over the device's layer share; the smallest over devices. Refill forwards size
+    built cache and its copy), over the device's layer share; the smallest over devices. The room is at most the
+    device's free memory less ``HEADROOM`` and :data:`POOL_RESERVE` (module doc, pool memory). Refill forwards size
     themselves from what is left (:func:`fill_limits`)."""
     devs = [torch.device(d) for d in adapter.layer_devices]
     step = slots * vocab_size(adapter) * (adapter.dtype.itemsize + 8)
@@ -194,8 +204,17 @@ def kv_budget_bytes(adapter: ModelAdapter, reqs: Sequence[GenRequest], slots: in
         built = 0 if paged else 2 * p.length * adapter.cache.bytes_per_token()
         for d in set(devs):
             held[d] = max(held.get(d, 0), p.build_bytes().get(d, 0) + built * devs.count(d) // len(devs))
-    per = [(room_bytes(d) - step - held.get(d, 0)) * len(devs) / devs.count(d) for d in set(devs)]
+    per = [(_pool_room(d) - step - held.get(d, 0)) * len(devs) / devs.count(d) for d in sorted(set(devs), key=str)]
     return max(0, int(min(per)))
+
+
+def _pool_room(device: torch.device) -> int:
+    """``room_bytes(device)`` capped by the device's free memory less ``HEADROOM`` and :data:`POOL_RESERVE` (CUDA
+    only: what counts as free elsewhere is the host's)."""
+    room = room_bytes(device)
+    if device.type != "cuda":
+        return room
+    return min(room, int((1 - HEADROOM) * free_bytes(device)) - POOL_RESERVE)
 
 
 def fill_limits(adapter: ModelAdapter) -> tuple[int, int]:
@@ -505,6 +524,7 @@ class PaddedEngine:
         longest bucket (:func:`plan_buckets`)."""
         a = self.adapter
         fixed = None if self.slots == "auto" else int(self.slots)
+        self._prepare()
         if not self.paged:
             budget = None if fixed else tp.agree_min(kv_budget_bytes(a, queue, _pow2(len(queue))))
             per_token, per_slot = a.decode_bytes()   # Qwen3.5: + each slot's fixed DeltaNet conv / S state
@@ -521,10 +541,11 @@ class PaddedEngine:
         run = deque(queue)
         queue.clear()
         capacity = max(a.spec.context_max, max(map(need_of, run))) + LOOKAHEAD
-        state = None
+        state, pages, longest = None, 0, max(map(need_of, run))
         for attempt in (0, 1):
-            n_slots, pages = self._pool(run, capacity, fixed, cap)
-            if pages < _pages(max(map(need_of, run)) + LOOKAHEAD):
+            n_slots, pages = self._pool(run, capacity, fixed,
+                                        cap if not attempt else max(_pages(longest + LOOKAHEAD), pages // 2))
+            if pages < _pages(longest + LOOKAHEAD):
                 raise RuntimeError(f"{a.spec.name}: the free memory holds {pages} KV pages, fewer than the longest "
                                    f"request needs")
             if tp.is_main:
@@ -533,7 +554,7 @@ class PaddedEngine:
             why = None
             try:
                 state = a.new_decode_state(n_slots, capacity, pool_pages=pages)   # type: ignore[call-arg]
-            except torch.OutOfMemoryError as e:   # cached memory split by other blocks: return it, size again
+            except torch.OutOfMemoryError as e:   # cached memory split by other blocks: return it, half the pages
                 if attempt and tp.world == 1:
                     raise
                 why = str(e).splitlines()[0][:200] if str(e) else "out of memory"
@@ -542,8 +563,21 @@ class PaddedEngine:
             state = None
             if attempt:
                 raise torch.OutOfMemoryError(why or "decode-state pool: out of memory on another tensor-parallel rank")
-            torch.cuda.empty_cache()
+            self._prepare()
         return state, run
+
+    def _prepare(self) -> None:
+        """Before a decode state is sized (module doc, pool memory): the adapter's one-time decode preparation, then
+        this process's free allocator segments back to the driver (its devices synchronised first: cross-device
+        copies may still read freed blocks)."""
+        a = self.adapter
+        prep = getattr(a, "prepare_decode", None)
+        if prep is not None:
+            prep()
+        devs = {torch.device(d) for d in a.layer_devices}
+        if any(d.type == "cuda" for d in devs):
+            sync_all([str(d) for d in devs])
+            torch.cuda.empty_cache()
 
     def _pool(self, run: Sequence[GenRequest], capacity: int, fixed: int | None, cap: int | None) -> tuple[int, int]:
         """(slots, KV pages) of a paged state for ``run``: the pages :func:`kv_budget_bytes` gives (at most ``cap`` and
@@ -768,6 +802,7 @@ class PaddedEngine:
                     if graphs_on:
                         state.prepare()
                         graphs[key].replay()
+                        tp.graph_launched()   # the next eager collective (a refill, a capture) waits for it first
                     else:
                         with fuse.eager():   # one-token eager steps: dispatch outweighs fusion (kvt.models.fuse)
                             draws.draw(state.step(draws.feed[:w], draws.active[:w]), slice(0, w))

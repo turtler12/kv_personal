@@ -7,9 +7,10 @@ world 1 (each helper returns its input or calls the TP-1 code), so TP 1 is today
   whole input side (``A``, ``U``, ``b1``: "shared"). Backward through the sharded receiver gives each rank the exact
   gradient of its own columns, and a partial gradient of the shared parameters (its heads' share), so the shared ones
   are all-reduced (one flat SUM). A KV head replicated over ``world / n_kv`` ranks (world > n_kv) gets a partial
-  gradient on each of them (each sees only its query heads): its columns are summed over those ranks. The grad-norm
-  clip then uses the GLOBAL norm (shared parameters once, sliced ones over every rank, a replicated head once), so the
-  AdamW step is TP 1's.
+  gradient on each of them (each sees only its query heads): its columns are summed over those ranks. Heads are those
+  of each parameter's target slot (``kvt.dist.shard_deltanet.slot_plan``: Qwen3.5's DeltaNet slots have their own).
+  The grad-norm clip then uses the GLOBAL norm (shared parameters once, sliced ones over every rank, a replicated head
+  once), so the AdamW step is TP 1's.
 * **Agreement**: held-out values, the stop signal and save decisions are rank 0's on every rank
   (``tp.agree_obj``); every decision that hangs on a local read (a checkpoint, a memo entry on disk) goes through
   ``tp.agree_min`` so no rank runs a forward (collectives) that another skips.
@@ -138,6 +139,23 @@ def _part(name: str) -> str:
     return name.rsplit("__", 1)[-1]
 
 
+def _slot(name: str) -> str:
+    """The target slot of a TrainableMap parameter name (``L<t>__<slot>__<part>``)."""
+    return name.split("__")[1]
+
+
+def _heads(plan: ShardPlan, name: str) -> tuple[int, int, int]:
+    """(global heads, this rank's first head, ranks holding each of its heads) of the target slot of parameter
+    ``name`` (:func:`kvt.dist.shard_deltanet.slot_plan`: GQA the KV heads, Qwen3.5 its DeltaNet key / value heads per
+    slot). A replicated slot (no head split; MLA's one latent head) is one head held by every rank."""
+    from kvt.dist.shard_deltanet import slot_plan
+
+    sub = slot_plan(plan, _slot(name))
+    if sub is None:
+        return 1, 0, plan.world
+    return sub.n_kv, sub.kv.start, max(1, sub.world // sub.n_kv)
+
+
 def sliced_parts(params: nn.Module) -> frozenset[str]:
     """The parameter parts of a TrainableMap that hold OUTPUT columns: the adapter parts whose shape follows the
     map's ``d_out`` (found on meta tensors, so no random draw is taken), plus ``y_mean``."""
@@ -150,14 +168,20 @@ def sliced_parts(params: nn.Module) -> frozenset[str]:
 
 def full_numel(params: nn.Module) -> int:
     """Trainable parameter count of the whole (TP 1) map from a rank's TrainableMap: shared parameters once, the
-    sliced ones scaled from this rank's KV heads to all of them."""
+    sliced ones scaled from this rank's heads of their slot to all of them (a replicated slot's once)."""
     plan: ShardPlan | None = getattr(params, "tp", None)
     named = [(n, p) for n, p in params.named_parameters() if p.requires_grad]
     if plan is None:
         return sum(p.numel() for _, p in named)
     sliced = sliced_parts(params)
-    loc = sum(p.numel() for n, p in named if _part(n) in sliced)
-    return sum(p.numel() for n, p in named if _part(n) not in sliced) + loc * plan.n_kv // plan.n_kv_local
+    total = 0
+    for n, p in named:
+        if _part(n) not in sliced:
+            total += p.numel()
+            continue
+        _, _, rep = _heads(plan, n)
+        total += p.numel() * plan.world // rep            # local heads = heads * rep / world
+    return total
 
 
 def _flat_sum(grads: Sequence[Tensor]) -> None:
@@ -172,7 +196,9 @@ def _flat_sum(grads: Sequence[Tensor]) -> None:
 
 
 class GradSync:
-    """Gradient reduction and the global-norm clip of one rank's TrainableMap (module doc)."""
+    """Gradient reduction and the global-norm clip of one rank's TrainableMap (module doc). Each sliced parameter's
+    replication follows its target slot's heads (:func:`_heads`): a Qwen3.5 map can hold attention KV heads, DeltaNet
+    key heads (replicated at a world above them) and value heads (never replicated) side by side."""
 
     def __init__(self, params: nn.Module, plan: ShardPlan) -> None:
         self.plan = plan
@@ -180,25 +206,25 @@ class GradSync:
         named = [(n, p) for n, p in params.named_parameters() if p.requires_grad]
         self.shared = [p for n, p in named if _part(n) not in sliced]
         self.sliced = [p for n, p in named if _part(n) in sliced]
-        self.rep = max(1, plan.world // plan.n_kv)       # ranks holding each KV head
+        self.heads = [_heads(plan, n) for n, p in named if _part(n) in sliced]   # (n heads, first head, ranks/head)
+        self.rep = max((r for _, _, r in self.heads), default=1)                 # the most replicated slot's
 
     def reduce(self) -> None:
         """Shared gradients summed over every rank; a replicated head's columns over the ranks that hold it."""
         _flat_sum([p.grad for p in self.shared if p.grad is not None])
         if self.rep == 1:
             return
-        grads = [p.grad for p in self.sliced if p.grad is not None]
-        if not grads:
+        rep = [(p.grad, h) for p, h in zip(self.sliced, self.heads, strict=True) if p.grad is not None and h[2] > 1]
+        if not rep:
             return
-        h, n_kv = self.plan.kv.start, self.plan.n_kv     # one KV head per rank when replicated
         wide = []
-        for g in grads:
+        for g, (n_heads, h, _) in rep:                  # one head per rank when replicated: head h of n_heads
             w = g.shape[-1]
-            full = g.new_zeros(*g.shape[:-1], n_kv * w)
+            full = g.new_zeros(*g.shape[:-1], n_heads * w)
             full[..., h * w:(h + 1) * w] = g
             wide.append(full)
         _flat_sum(wide)
-        for g, full in zip(grads, wide, strict=True):
+        for (g, (_, h, _)), full in zip(rep, wide, strict=True):
             w = g.shape[-1]
             g.copy_(full[..., h * w:(h + 1) * w])
 
@@ -209,7 +235,10 @@ class GradSync:
             return torch.stack(gs).sum() if gs else torch.zeros((), dtype=torch.float32)
 
         dev = next((p.device for p in (*self.shared, *self.sliced)), torch.device("cpu"))
-        local = (sq(self.sliced).to(dev) / self.rep).reshape(1)
+        local = torch.zeros((), dtype=torch.float32, device=dev)
+        for r in sorted({r for _, _, r in self.heads}):    # a replicated head counted once (one r: one term)
+            local = local + sq([p for p, h in zip(self.sliced, self.heads, strict=True) if h[2] == r]).to(dev) / r
+        local = local.reshape(1)
         total = sq(self.shared).to(dev) + tp.all_reduce(local)[0]
         norm = float(total.sqrt())
         coef = max_norm / (norm + 1e-6)

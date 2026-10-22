@@ -8,11 +8,23 @@ a SPEED knob only: no result / answers / map key changes, so existing results st
 Why our own TP (not vLLM): one multi-GPU path for generation AND training (vLLM has no backward), same receiver numerics
 as the map was trained against, one venv (vLLM pins torch 2.13 vs our 2.9.1).
 
-**Status (2026-10-22, fixer pass):** CPU tests pass (`tests/tp`, 26); nothing has run on a GPU yet. So
-`SpeedConfig.tensor_parallel` defaults to `"off"` (CLAUDE.md rule 7): a pipeline or pair opts in with `"auto"` or an
-int. Flip the default to `"auto"` only after the GPU smoke passes: TP2 Qwen3-8B decode with cuda_graphs on vs TP1, plus
-one stage-2 step with recompute on and off. `"auto"` falls back to the layer split when no power-of-2 degree fits the
-pod (e.g. the 128B on 3 GPUs). Control steps (fit and eval) are always planned without TP.
+**Status (2026-10-22, second fixer pass).** Built and tested for Qwen3 / Mistral (GQA), ERNIE (MoE GQA), Qwen3.5
+(attention + DeltaNet) and GLM-4.7-Flash / GLM-5.3 (MLA + DSA + MoE): CPU gloo TP2 / TP4 vs TP1 at 1e-5 (`tests/tp`),
+GPU checks on 4x H200 (`docs/TP_VALIDATION.md`: Qwen3-8B / 32B, Mistral-128B logits, decode, stage 2, evals; GLM and
+Qwen3.5 numbers in the builders' tests `tests/tp/test_glm.py` / `test_qwen35.py`). `SpeedConfig.tensor_parallel`
+still defaults to `"off"`: a pipeline (`[speed] tensor_parallel = ...` in its TOML) or a pair opts in with `"auto"` or
+an int. `"auto"` = the layer split when the step fits one GPU (TP 1, today's path), else the smallest power-of-2 degree
+that fits `0.75 x` GPU memory, else the layer split again (e.g. the 128B on 3 GPUs). An int forces that degree (into
+the 25 % reserve if it must, never past the GPU; a plan error when the model does not split). Control steps are always
+planned without TP.
+
+Per family (receiver = head-sharded; source = replicated, or sharded too when it does not fit and its slots stay whole):
+
+| family | TP as receiver (stage 1, stage 2, evals) | TP as source | notes |
+|---|---|---|---|
+| Qwen3 / Mistral / ERNIE (GQA) | heads (+ ERNIE experts) | replicated only | a head-sharded GQA source would need gathered slots in the bridge |
+| Qwen3.5 | attention + DeltaNet heads; maps / captures / stage 2 per slot (`shard_deltanet.slot_plan`) | replicated only | 0.8B / 4B fit one GPU: TP only with an explicit int |
+| GLM-5.3 / GLM-4.7-Flash (MLA) | heads + experts (degree must divide the heads) | heads + experts, or expert-only | Flash's 20 heads on 8 ranks: expert-only (attention whole, inference only) |
 
 ## Model (Megatron style, one process per GPU)
 * Process group: one process per GPU, `torch.distributed` NCCL on CUDA (gloo on CPU for tests). Env `RANK`,
@@ -66,13 +78,54 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
   params (low-rank A, mlp U) all-reduced, identical loss on every rank, `resolve_speed` via agree. Stage-1 capture:
   all-gather each layer's K/V heads, rank 0 accumulates fp64 moments. Capability hooks (`o_proj_inputs`,
   `attention_probe`, `per_layer_capture`) gather heads.
-* Not tonight: GLM-5.3 (MLA + DSA + MoE: expert parallel), Qwen3.5 DeltaNet (after the qwen35 merge lands on lily).
+* MLA (`kvt/dist/mla.py`, `kvt/dist/moe.py`): heads column / row as above, `q_a_proj` / `kv_a_proj_with_mqa` /
+  norms / DSA indexer / router replicated (the latent cache and the indexer's top-k identical on every rank), whole
+  experts per rank (expert parallel: one all-reduce per MoE block), streamed sharded load (`load_sharded`; rank 0
+  resolves the LOCAL snapshot only, `cached_checkpoint`: never a download inside a TP launch). `adapter.tp` = one
+  replicated KV head (`n_kv = 1`). Expert-only mode (`mla_mode`: the world does not divide the heads): attention whole
+  on every rank, experts and dense widths split; for inference only (a training load refuses it, the planner never
+  plans a training receiver that way). FP8 linears / experts on a rank run Triton (`mla_dsa.triton_fp8`), the same
+  kernels transformers forces on the multi-device layer split.
+* Qwen3.5 (`kvt/dist/shard_deltanet.py`): attention like GQA, DeltaNet by value head with the key heads of their
+  groups. Each slot has its own head geometry (`slot_plan`: `k` / `v` attention KV heads, `q_pre` / `k_pre` DeltaNet
+  key heads, `v_pre` / `a` / `b` value heads, `h` replicated): `SlotMap.shard` / `gather_heads`, `TrainableMap`,
+  `GradSync` (per-slot replication), `stats.gather.full_cache` / `gather_slots` all go through it.
+* Runtime memory (`kvt/engine/padded.py`): before a decode state is sized the adapter's `prepare_decode` runs (GQA
+  fuses q / k / v) and free segments return to the driver; the budget is capped by FREE memory less 10 % and 1 GiB; a
+  failed pool allocation retries once at half the pages (every rank alike). `placement.sync_all()` in a rank process
+  synchronises only `tp.device()` (another ordinal would open a CUDA context on a full GPU).
+* Process group (`kvt/dist/group.py`): collective timeout 2 h (`KVT_TP_TIMEOUT_S`), not NCCL's 10 minutes. The
+  runner hands the plan's source sharding to the ranks (`KVT_TP_SOURCE_SHARDED`; a hand-launched step re-derives it).
+
+## GLM-5.3 launch checklist (morning)
+1. Weights in the local caches BEFORE launch (a TP launch never downloads; rank 0 refuses a missing shard with a
+   `kvt weights` hint): `python -m kvt weights --model glm5.3` and `--model glm4.7-flash` (745 + 60 GB; set `HF_TOKEN`
+   for the Hub rate limit).
+2. FP8 kernels without the Hub (needed at TP 1 too: every process otherwise resolves `kernels-community/finegrained-fp8`
+   on the Hub and 8 ranks hit the 429 rate limit). Once, online:
+   `python -c "from transformers.integrations.hub_kernels import lazy_load_kernel; lazy_load_kernel('finegrained-fp8')"`;
+   then export for the RUNNER (every step inherits it, TP or not):
+   `export HF_HUB_OFFLINE=1 KVT_FP8_KERNEL_DIR=$HF_HUB_CACHE/kernels--kernels-community--finegrained-fp8/snapshots/<sha>`
+   (`HF_HUB_OFFLINE=1` alone fails: the kernels package cannot resolve its version spec offline).
+3. Opt in: `configs/pipelines/glm.toml` sets no `[speed]`, so it runs the layer split. Add `[speed] tensor_parallel =
+   "auto"` (or an int) and check `python -m kvt run configs/pipelines/glm.toml --plan --gpus <N>x<GB>`. Planned on
+   2026-10-22 (fit = train step, map evals = infer step, 32768 tokens):
+
+   | pod | `"auto"` | explicit |
+   |---|---|---|
+   | 8x H200 (141) | layer split (TP 8 needs 119.8 GB > 105.8 usable) | `8`: TP 8, Flash expert-only sharded, 10.4 + 98.3 GB + work, into the reserve |
+   | 8x B200 (180) | TP 8 fit + evals, Flash expert-only sharded (10.4 + 98.3 GB) | same |
+   | 4x B300 (288) | evals TP 4 (Flash sharded 4 ways); fit layer split (218 > 216 GB) | `4`: fit TP 4 too, into the reserve |
+   | 8x B300 (288) | evals TP 4; fit TP 8 (Flash replicated) | `8`: both TP 8 |
+4. Caveat: MLA decode is eager under TP (no CUDA graphs; ~94 NCCL calls per step on Flash), so the decode win for
+   GLM is unproven beyond equal step time on the 4-layer cut; the first steps at a new degree pay FP8 Triton autotune.
 
 ## Testing (light, per the user): no exhaustive suites
-* CPU: `tests/tp/` with `kvt.dist.launch.spawn` (gloo, 2 processes, tiny random Qwen3 / ministral3 fp32): TP2 vs TP1
-  logits ≤ 1e-5 relative, greedy tokens identical over 32 steps, gathered caches / grads equal.
+* CPU: `tests/tp/` with `kvt.dist.launch.spawn` (gloo, 2 / 4 processes, tiny random Qwen3 / ministral3 / ERNIE /
+  Qwen3.5 / GLM fp32): TP vs TP1 logits ≤ 1e-5 relative, greedy tokens identical, gathered caches / grads equal
+  (`spawn` returns any `torch.save`-able result, read while the ranks run).
 * GPU (4x H200 when the user gives it): Qwen3-8B TP2/TP4 vs TP1 logit KL at bf16 noise; Mistral-128B decode tok/s and
   stage-2 s/step TP4 vs the layer split.
 * Run tests on a pod with `bash scratchpads/cleanup/podtest.sh <agent-id> <cmd>` (syncs THIS worktree; default pod the
-  2x B300, whose GPUs are busy with Mistral evals: CPU tests only there, `CUDA_VISIBLE_DEVICES=`). No heavy Python on
+  4x H200 TP pod; GPU commands under `flock /root/gpu.lock`, CPU ones with `CUDA_VISIBLE_DEVICES=`). No heavy Python on
   the lead VM. Never `pkill -f` patterns that match your own command line.

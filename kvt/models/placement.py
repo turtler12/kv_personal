@@ -28,8 +28,9 @@ dims (``Layout.source_tp``; e.g. GLM-4.7-Flash next to GLM-5.3), its bytes and `
 whose sharded copy still yields the whole model's slots is sharded (MLA, :meth:`TpDims.shards_as_source`). ``"auto"``
 takes the layer-split layout when it needs one GPU (TP 1 = today's path), else the smallest power-of-2 ``N`` that
 splits the receiver and fits ``(1 - RESERVE) * M``; an explicit degree is checked the same way (and may use the reserve,
-never more than ``M``); ``"off"`` = :func:`pair_layout`. A tensor-parallel rank process re-derives the source's
-replication with the same rule (:func:`rank_source_tp`), so every rank decides alike without communication.
+never more than ``M``); ``"off"`` = :func:`pair_layout`. A tensor-parallel rank process takes the source's
+replication from the plan (:data:`SOURCE_TP_ENV`, set by the runner); launched by hand, it re-derives it with the same
+rule (:func:`rank_source_tp`), so every rank decides alike without communication.
 
 **Byte map** (``balanced_map``, the old GLM ``balanced_device_map`` generalised): device i gets a byte budget
 proportional to its weight (``placement.first_share`` for device 0 when there are several devices, else 1). The input
@@ -203,11 +204,16 @@ def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, token
     return Layout(n, (0,) if source else (), recv, share, note)
 
 
+SOURCE_TP_ENV = "KVT_TP_SOURCE_SHARDED"
+"""Set by the runner for a tensor-parallel step's rank processes: ``1`` = the plan shards the source over the ranks,
+``0`` = replicated (``Layout.source_tp``). Unset (a hand-launched ``torchrun kvt step`` / ``kvt perf``): every rank
+re-derives it (:func:`rank_source_tp`)."""
 _MLA_TYPES = frozenset({"glm4_moe_lite", "glm_moe_dsa", "deepseek_v2", "deepseek_v3", "deepseek_v32"})
-EXPERT_ONLY_TYPES: frozenset[str] = frozenset()
+EXPERT_ONLY_TYPES: frozenset[str] = frozenset({"glm4_moe_lite"})
 """Text model types whose sharded loader can split the experts over a world that does NOT split the attention heads
-(attention whole on every rank: :class:`TpDims` ``"experts"`` mode, e.g. GLM-4.7-Flash's 20 heads on 8 ranks). None
-yet (``kvt.dist.mla`` and ``kvt.dist.shard`` require the heads to split), so such worlds are never planned."""
+(attention whole on every rank: :class:`TpDims` ``"experts"`` mode, e.g. GLM-4.7-Flash's 20 heads on 8 ranks:
+``kvt.dist.mla.mla_mode``). Inference only (a source, an eval receiver): :func:`tp_layout` never plans a training
+receiver this way. ``kvt.dist.shard`` (GQA, ERNIE) requires the heads to split."""
 _EXPERT_FIELDS = ("moe_num_experts", "n_routed_experts", "num_experts", "num_local_experts")
 
 
@@ -361,8 +367,14 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
     if degree == "auto":
         candidates = [2 ** i for i in range(1, gpus.count.bit_length())]
     else:
+        if degree > gpus.count:     # one rank process per GPU: memory is not the reason (it was the message before)
+            raise LayoutError(f"{receiver.name}: tensor_parallel {degree} needs {degree} GPUs (one rank per GPU), "
+                              f"the pod has {gpus.count}")
         if dims.mode(degree) is None:
             raise LayoutError(f"{receiver.name}: tensor_parallel {degree} {dims.why(degree)}")
+        if train and dims.mode(degree) == "experts":
+            raise LayoutError(f"{receiver.name}: tensor_parallel {degree} does not split its {dims.n_q} heads (an "
+                              "expert-only split serves inference only, not a training step)")
         candidates = [degree]
     ws = source.weight_gb * GB if source else 0.0
     wr = receiver.weight_gb * GB
@@ -382,6 +394,9 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
         for n in candidates:
             if dims.mode(n) is None:
                 tried.append(f"TP {n}: {dims.why(n)}")
+                continue
+            if train and dims.mode(n) == "experts":       # attention whole: no stage-2 receiver (EXPERT_ONLY_TYPES)
+                tried.append(f"TP {n}: the receiver's heads do not split (expert-only: inference only)")
                 continue
             wr_n, t_n = dims.rank_bytes(wr, n), t * dims.kv_share(n)
             alone = wr_n + _work(tokens, 0, t_n, train)    # no source could fit next to more than this
@@ -414,13 +429,17 @@ def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, t
     """:func:`pair_layout` on this process's visible GPUs: inside a step they are its allocation (the runner sets
     ``CUDA_VISIBLE_DEVICES``), so this is the layout the plan derived for it. Logged once per call. In a
     tensor-parallel rank process (``kvt.dist.tp`` joined, world > 1): the tensor-parallel layout of the group
-    (``Layout.placement``: the receiver head-sharded, the source on this rank's device, or sharded too when the plan
-    rule says it does not fit replicated: :func:`rank_source_tp`)."""
+    (``Layout.placement``: the receiver head-sharded, the source on this rank's device, or sharded too as the plan
+    decided: :data:`SOURCE_TP_ENV` from the runner, else :func:`rank_source_tp`)."""
     from kvt.dist import tp
 
     if tp.active:
+        import os
+
         ids = tuple(range(tp.world))
-        shard = source is not None and rank_source_tp(source, receiver, tokens, train=train, world=tp.world)
+        planned = os.environ.get(SOURCE_TP_ENV)
+        shard = source is not None and (planned == "1" if planned in ("0", "1") else
+                                        rank_source_tp(source, receiver, tokens, train=train, world=tp.world))
         lay = Layout(tp.world, ids if source else (), ids, 1.0, f"rank {tp.rank} of {tp.world}", tp=tp.world,
                      source_tp=shard)
         if tp.is_main:
@@ -586,15 +605,22 @@ def layer_devices(dmap: dict[str, str], n_layers: int, layers_prefix: str = "mod
 
 
 def sync_all(devices: Iterable[str] | None = None) -> None:
-    """Synchronise the CUDA ``devices`` (None = every visible GPU) before ``torch.cuda.empty_cache()`` after freeing
-    tensors that cross-device copies may still be reading: with expandable segments ``empty_cache`` unmaps freed
-    memory, and an in-flight peer copy then faults ("illegal memory access", not reproducible under
-    CUDA_LAUNCH_BLOCKING). Non-CUDA devices are skipped."""
+    """Synchronise the CUDA ``devices`` (None = every GPU this process uses) before ``torch.cuda.empty_cache()`` after
+    freeing tensors that cross-device copies may still be reading: with expandable segments ``empty_cache`` unmaps
+    freed memory, and an in-flight peer copy then faults ("illegal memory access", not reproducible under
+    CUDA_LAUNCH_BLOCKING). Non-CUDA devices are skipped. None means every visible GPU in a one-process step, but ONLY
+    this rank's device in a tensor-parallel rank process: every rank sees all the step's GPUs, and a synchronize on
+    another ordinal opens a CUDA context there (about 0.5 GB on a GPU the other rank has filled: an OOM)."""
     import torch
 
     if not torch.cuda.is_available():
         return
     if devices is None:
+        from kvt.dist import tp
+
+        if tp.active:
+            torch.cuda.synchronize(tp.device())
+            return
         for i in range(torch.cuda.device_count()):
             torch.cuda.synchronize(i)
         return

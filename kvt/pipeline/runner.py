@@ -14,8 +14,8 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
   otherwise (dead pid, or a stale heartbeat without a verifiable process) they are requeued.
 * **Launch.** Ready steps (all deps done) in critical-path order get a contiguous GPU set from the
   :class:`~kvt.pipeline.scheduler.Scheduler`; each runs as its own session (``python -m kvt step <key> --pipeline P``)
-  with ``CUDA_VISIBLE_DEVICES`` = its GPUs and ``OMP_NUM_THREADS`` / ``MKL_NUM_THREADS`` = its CPU threads, output to
-  ``runs/<p>/logs/<step_id>/<pod>-<attempt>.log``. A CUDA crash kills only the child. A tensor-parallel step
+  with ``CUDA_VISIBLE_DEVICES`` = its GPUs (mapped through the runner's own list, :func:`visible_devices`) and
+  ``OMP_NUM_THREADS`` / ``MKL_NUM_THREADS`` = its CPU threads, output to ``runs/<p>/logs/<step_id>/<pod>-<attempt>.log``. A CUDA crash kills only the child. A tensor-parallel step
   (``Resources.tp`` = N > 1, ``kvt.pipeline.tensor_parallel``) runs as ``torchrun`` with N rank processes on its GPUs
   (each rank ``cpu_threads / N`` threads); the ledger tracks the torchrun process, which forwards SIGTERM to the ranks
   and fails the step when one rank fails; rank 0 writes the step's ledger rows, heartbeats and outputs.
@@ -99,6 +99,22 @@ def step_command(pipeline: Path, gpus: Gpus) -> Command:
     desc = [] if gpus.mem is None else ["--gpus", f"{gpus.count}x{gpus.mem / GB:.9f}"]
     return lambda key: [sys.executable, "-m", "kvt", "step", str(key), "--pipeline", str(pipeline), "--from-runner",
                         *desc]
+
+
+def visible_devices(gpus: Sequence[int], parent: str | None) -> str:
+    """The ``CUDA_VISIBLE_DEVICES`` of a step on the runner's planned devices ``gpus``. The runner plans on the devices
+    IT sees (``Gpus.detect`` counts ``0..n-1`` after its own ``CUDA_VISIBLE_DEVICES``), so a planned index ``g`` is
+    the ``g``-th entry of the runner's ``parent`` list (ids or UUIDs, verbatim), not physical GPU ``g``: two runners
+    started on ``0,1`` and ``2,3`` must not both land on physical GPUs 0-1. Unset / empty ``parent`` (a runner that
+    sees every device, or a CPU host planning a described pod), or a list too short for ``gpus`` (a ``--gpus``
+    description larger than what is visible; such a step fails on its devices anyway): the indices as they are."""
+    entries = [e.strip() for e in (parent or "").split(",") if e.strip()]
+    if entries and all(0 <= g < len(entries) for g in gpus):
+        return ",".join(entries[g] for g in gpus)
+    if entries:
+        log.warning("CUDA_VISIBLE_DEVICES=%s lists fewer devices than the planned GPUs %s: passing the indices as they "
+                    "are", parent, list(gpus))
+    return ",".join(str(g) for g in gpus)
 
 
 def pid_alive(pid: int | None) -> bool:
@@ -396,14 +412,16 @@ class Runner:
         log_path = paths.hot(rel)
         log_path.parent.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ)
-        env["CUDA_VISIBLE_DEVICES"] = ",".join(str(g) for g in gpus)
+        env["CUDA_VISIBLE_DEVICES"] = visible_devices(gpus, os.environ.get("CUDA_VISIBLE_DEVICES"))
         ranks = max(1, node.res.tp)
         env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, node.res.cpu_threads // ranks))
         argv = list(self.command(k))
         if ranks > 1:   # a tensor-parallel step: one rank process per GPU under torchrun (module doc: Launch)
+            from kvt.models.placement import SOURCE_TP_ENV
             from kvt.pipeline.tensor_parallel import torchrun_argv
 
             argv = torchrun_argv(argv, ranks)
+            env[SOURCE_TP_ENV] = "1" if node.res.source_tp else "0"   # the plan's source sharding, not re-derived
         logf: IO[bytes] = open(log_path, "ab")  # noqa: SIM115 - handed to the child, closed below
         try:
             proc = subprocess.Popen(argv, stdout=logf, stderr=subprocess.STDOUT, env=env,

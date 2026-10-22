@@ -56,7 +56,11 @@ the slots, the indexer's top-k and the logits are identical on every rank and ``
 decode state need no collective. ``adapter.tp`` is the rank's plan with ONE replicated KV head (``n_kv = 1``): maps,
 whole-slot views and stage-2 gradient sums treat the latent like a GQA KV head held by every rank (each rank's slot
 gradient covers its query heads; ``GradSync`` sums it). ``o_proj_inputs`` all-gathers the heads; ``attention_mass``
-sums the heads over ranks. At world 1 the load is today's ``from_pretrained`` (on ``tp.device()``).
+sums the heads over ranks. A world that does not divide the heads (GLM-4.7-Flash's 20 on 8 ranks) loads
+``kvt.dist.mla``'s expert-only split (attention whole on every rank, experts / MLP widths split; no gather, no sum),
+for inference only (a source; a training load refuses it). FP8 linears / experts of a rank run the Triton kernels
+(:func:`triton_fp8`), as the layer split does. At world 1 the load is today's ``from_pretrained`` (on
+``tp.device()``).
 
 **Capabilities:** ATTENTION_SCORES only. ``attention_mass`` is NEW code with no reference in the old code base: the
 retrieval mass of absorbed queries over the cached latents + rope keys with a DENSE causal softmax (the DSA top-k
@@ -199,9 +203,11 @@ kernels from (:func:`use_local_fp8_kernels`) instead of resolving them on the Hu
 def use_local_fp8_kernels() -> str | None:
     """When ``$KVT_FP8_KERNEL_DIR`` is set: register that local ``finegrained-fp8`` kernel snapshot with transformers'
     hub-kernel loader and drop the optional DeepGEMM kernel from its Hub table (FP8 linears / experts then run the
-    Triton kernels, the path every H200 run took), so a load makes NO Hub API call. Each rank of a tensor-parallel
-    launch would otherwise resolve both kernels on the Hub (several API requests per process: 8 ranks hit the account's
-    rate limit, a 429 that fails the load). Returns the directory used (None: unset, the Hub as before)."""
+    Triton kernels, the path every layer-split run takes: transformers disables DeepGEMM on a multi-device model,
+    and tensor-parallel ranks are flagged alike, :func:`triton_fp8`), so a load makes NO Hub API call. Each rank of a
+    tensor-parallel launch would otherwise resolve both kernels on the Hub (several API requests per process: 8 ranks
+    hit the account's rate limit, a 429 that fails the load). Returns the directory used (None: unset, the Hub as
+    before). Export it for the whole runner (every GLM-5.3 process, TP or not: ``docs/TP.md`` checklist)."""
     import os
 
     path = os.environ.get(FP8_KERNEL_DIR_ENV)
@@ -216,6 +222,26 @@ def use_local_fp8_kernels() -> str | None:
         hub_kernels._KERNEL_MODULE_MAPPING["finegrained-fp8"] = get_local_kernel(Path(path), trust_remote_code=True)
     hub_kernels._HUB_KERNEL_MAPPING.pop("deep-gemm", None)
     return path
+
+
+def triton_fp8(model: nn.Module) -> int:
+    """Route every FP8 linear / experts module of ``model`` through the Triton (grouped_mm) kernels, never DeepGEMM:
+    the kernels transformers itself forces on a model spread over several devices in one process (the layer split:
+    ``_disable_deepgemm_on_multi_device``), so a tensor-parallel rank (one device) computes with the same FP8 GEMMs
+    as the layer-split run of the same model on any GPU (DeepGEMM would otherwise take over on Hopper / Blackwell
+    wherever its JIT toolchain is found). Returns the number of modules flagged."""
+    n = 0
+    for m in model.modules():
+        if hasattr(m, "_deepgemm_disabled"):
+            m._deepgemm_disabled = True
+            n += 1
+    return n
+
+
+def _heads_split(plan: ShardPlan | None) -> bool:
+    """Whether this rank holds a part of the attention heads (False: unsharded, or ``kvt.dist.mla``'s expert-only
+    mode, where every rank runs every head)."""
+    return plan is not None and plan.n_q_local < plan.n_q
 
 
 def _text_config(hf_config: PretrainedConfig) -> PretrainedConfig:
@@ -304,14 +330,24 @@ class MlaDsaAdapter(ModelAdapter):
         if fp8 != (spec.weights == "fp8_native"):
             raise ValueError(f"{spec.name}: weights = {spec.weights!r} but the checkpoint is "
                              f"{'FP8' if fp8 else 'not FP8'}")
-        if fp8:
-            use_local_fp8_kernels()      # before any FP8 kernel resolves (from_pretrained may resolve them)
+        if fp8 and use_local_fp8_kernels() is None and tp.world > 1 and tp.is_main:   # before any FP8 kernel resolves
+            import logging
+
+            logging.getLogger(__name__).warning(
+                "%s: %s unset: every one of the %d ranks resolves the FP8 kernels on the Hub (rate limit: HTTP 429); "
+                "see docs/TP.md, GLM-5.3 launch checklist", spec.name, FP8_KERNEL_DIR_ENV, tp.world)
         sharded = is_tp_placement(placement)
         devices = (str(tp.device()),) if sharded else tuple(placement.devices)
         if sharded and tp.world > 1:     # this rank's heads / experts, streamed (kvt.dist.mla)
-            from kvt.dist.mla import load_sharded
+            from kvt.dist.mla import load_sharded, mla_mode
+
+            if train and mla_mode(cfg, tp.world) == "experts":
+                raise ValueError(f"{spec.name}: {tp.world} tensor-parallel ranks do not split its "
+                                 f"{_text_config(cfg).num_attention_heads} heads; the expert-only split (attention "
+                                 "whole on every rank) serves inference only, not a stage-2 receiver")
 
             model = load_sharded(spec, cfg, device=devices[0], dtype=torch.bfloat16)
+            triton_fp8(model)            # the layer split's FP8 kernels (transformers: no DeepGEMM on > 1 device)
         else:
             dmap = device_map(spec, placement, cfg) if len(devices) > 1 else {"": devices[0]}
             model = AutoModelForCausalLM.from_pretrained(
@@ -401,7 +437,7 @@ class MlaDsaAdapter(ModelAdapter):
         pos = torch.arange(past, past + ids.shape[1]).expand(ids.shape[0], -1)
         with torch.no_grad(), self._record_outputs(layers, lambda m: m.self_attn.o_proj, inputs=True) as got:
             self.forward(ids, cache, position_ids=pos)
-        if self.tp is None:
+        if not _heads_split(self.tp):
             return [got[i][:, -1].detach() for i in layers]
         from kvt.dist import tp
 
@@ -538,7 +574,7 @@ class MlaDsaAdapter(ModelAdapter):
                         probs = torch.softmax(scores[0].masked_fill(~causal[None], float("-inf")), -1).sum(0)
                         eligible = (keys[None, :] <= (qp[:, None] - min_gap)).float()
                         mass[i, :T] += (probs * eligible).sum(0).cpu()
-        if self.tp is not None and len(qpos):     # this rank's query heads: the sum over all heads
+        if _heads_split(self.tp) and len(qpos):   # this rank's query heads: the sum over all heads
             from kvt.dist import tp
 
             comm = tp.device() if tp.backend == "nccl" else torch.device("cpu")
