@@ -58,7 +58,7 @@ DATA_POLICY = "policy"
 DATA_TASK_CHOICE = "task_choice"
 DATA_MODES = (DATA_POLICY, DATA_TASK_CHOICE)
 DEFAULT_TASK_POOLS = ("quality", "contractnli")
-TASK_CHOICE_COUNTS = {"quality": 4, "contractnli": 3}
+TASK_CHOICE_COUNTS = {"quality": 4, "contractnli": 3, "longbench2": 4}
 
 
 @dataclass(frozen=True, slots=True)

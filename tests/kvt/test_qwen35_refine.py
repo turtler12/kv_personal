@@ -31,6 +31,7 @@ from kvt.qwen35_refine import (
     receiver_policy_forward_kl,
 )
 from kvt.qwen35_stage2_objective import (
+    OBJECTIVE_CHOICE_KL,
     OBJECTIVE_KL_ONLY,
     OBJECTIVE_KL_STATE,
     OBJECTIVE_KL_TRANSITION,
@@ -696,6 +697,11 @@ def test_stage2_config_default_objective_is_pure_kl_only_bit_for_bit() -> None:
     assert "transition_horizon" not in _config_record(config)
     assert "data_mode" not in _config_record(config)
     assert "task_pools" not in _config_record(config)
+    assert Stage2Config(
+        data_mode="task_choice",
+        task_pools=("longbench2",),
+        objective=OBJECTIVE_CHOICE_KL,
+    ).task_pools == ("longbench2",)
 
 
 def test_task_choice_mode_requires_a_choice_objective() -> None:
