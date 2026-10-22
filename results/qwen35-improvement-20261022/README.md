@@ -335,3 +335,9 @@ The first LongBench-inclusive launch exposed two separate integration limits. Fu
 ## 10:25 UTC grouped QuALITY-only rejection
 
 The recovered grouped-coordinate QuALITY-only checkpoint reached held-out choice KL 0.1845 at step 104 and was saved as SHA-256 `9ee3bd4de331ed76a3d824fae9f72ae692c4dbdbcde3ef65b2e5330cdad41366`. Canonical screening scored 0.74 QuALITY and 0.67 ContractNLI, for a 0.705 two-benchmark mean. This is below the grouped Pareto winner's 0.81, 0.79, and 0.800 respectively. The narrow arm is rejected because its lower training loss did not translate into downstream retention and it lost 12.5 points of primary-task mean.
+
+## 11:06 UTC long-context training memory diagnosis
+
+The 30,720-token LongBench arms exposed three distinct peak-memory sources in sequence: full-band content-space RoPE conversion, a 4,096-token joint-map scratch tensor, and eager full-band cross-GPU cache copies. Commits `6fbb2010`, `3f074216`, `faf1755b`, and `fd575535` now stream RoPE and cross-GPU transfer in 128-token chunks and activation-checkpoint the joint projections. The fixes pass 42 focused map/refinement tests.
+
+Even after those changes, training all attention, convolution, and recurrent corrections retains too much differentiable receiver-cache state for an 80 GB H100 at 30K tokens. The active experiment therefore freezes the already promoted attention and convolution maps and trains only the grouped recurrent correction, which directly targets the measured long-horizon state drift. The LongBench-only recurrent arm has completed its first optimizer evaluation without an OOM: step 4 held-out choice KL is 0.0635 versus 0.0591 at initialization. A balanced QuALITY, ContractNLI, and LongBench recurrent arm is running in parallel. Neither arm is promotable until canonical downstream screening completes.
