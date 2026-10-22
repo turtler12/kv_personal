@@ -52,6 +52,10 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   (rebuild it from ~/kvt_ref_venv_manifest.txt only if a task needs old-code golden values).
 
 ## Current step
+- 2026-10-22 ~14:45 UTC: TENSOR PARALLELISM PROMOTED TO LILY (user): lily = former branch tp (5fa97ef2; tp kept as a
+  pointer, its worktree removed). Pre-TP lily = tag backup/pre-tp-20261022 (pushed) + plain copy ~/kv_cache_pre_tp.
+  Rollback: git checkout backup/pre-tp-20261022 (or tensor_parallel = "off" per pipeline for the old layer split).
+  No GPU pod is up (the 4x H200 was stopped): podtest.sh's default pod is gone; pass KVT_TEST_POD / KVT_TEST_PORT.
 - 2026-10-22 14:00 UTC: OVERNIGHT TP RESULT (branch tp, worktree ~/kv_cache_tp; lily untouched except small fixes):
   * TP for Qwen3, Mistral, ERNIE (MoE expert parallel), Qwen3.5 (DeltaNet heads) and GLM (MLA heads, latent /
     indexer replicated, expert-parallel MoE, sharded FP8 loader, expert-only Flash source); training (capture, nu
