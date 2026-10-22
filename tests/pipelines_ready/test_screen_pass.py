@@ -112,7 +112,7 @@ def test_each_stage_reuses_the_previous_stages_keys(stages: tuple[PlanContext, l
 
 
 def test_default_pass_is_full() -> None:
-    ctx = load_context(PIPELINES / "mistral.toml", gpus=Gpus.parse("4x141"))
+    ctx = load_context(PIPELINES / "qwen8b-task.toml", gpus=Gpus.parse("4x141"))
     assert (ctx.pipeline.pass_, ctx.rules.runner.pass_) == (None, "full")
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("HF_HUB_OFFLINE", "1")

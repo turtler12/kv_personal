@@ -1,27 +1,26 @@
-# Ministral-3-3B -> Mistral-Medium-3.5-128B (1018 study): the generic KVLingo map "sup1k_nu16" (nu 16, stage-1 docs at
-# 32768 tokens of the 128B-cut pool: the pair's map_override) on the mistral13 protocol (old full_evals.sh; DECISIONS
-# #8: full18 without the long-QA _think evals, ZebraLogic as zebralogic_cot for the never-thinking receiver; DevEval 500
-# and QMSum 274 = every item, every other eval its first 200), plus the pair plot.
+# Ministral-3-3B -> Mistral-Medium-3.5-128B: the generic KVLingo map (sup1k recipe at the knee nu of the stage-1 sweep,
+# docs/RUN_TRACKER.md), then the screen evals, then the pair plot. Same recipe and eval flow as the Qwen ladder
+# (ladder-qwen1.7b.toml); the receiver never thinks, so ZebraLogic is its visible-CoT protocol (zebralogic@off).
+# Iterate with `evals` + `think` and `pass` (docs/RUN.md, "Choosing evals and passes"); `kvt run <this file> --replan`.
+# As committed: step 1 (screen6 at n = 100; user 2026-10-21: no n > 100 yet).
 # Layout (derived from GPU memory, kvt.models.placement.pair_layout; --plan lists it): the 128B is pipelined over the
-# GPUs it needs (3 x H200, 2 x B300) with the 3B source + map on the first; the 3B natives take 1. 4 x H200 = one 3-GPU
-# slot (answers / stats / fit / 128B natives / mapped evals, one at a time) + one 1-GPU slot (3B natives); 2 x B300 =
-# one 2-GPU slot or two 1-GPU slots (3B natives). Paid: only the QMSum key-fact judge.
+# GPUs it needs (2 x B300, 3 x H200) with the 3B source + map on the first; the 3B natives take 1.
 gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
 retries = 3
-retry_backoff_s = [60, 300, 900]
-allow_paid = true                    # QMSum judge only (no OpenRouter generation in this pipeline)
-screen_n = "none"                    # globals runner.screen_n (100)
+retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
+allow_paid = false                   # no paid judge or OpenRouter generation in screen6
+screen_n = 100
+evals = ["arc", "quality", "longbench2", "deveval", "math500", "zebralogic@off"]   # screen6, ZebraLogic thinking off
+think = ["off"]                      # the receiver never thinks
+pass = "screen"                      # first screen_n items only
 
 [[jobs]]
 pair = "ministral-3b__mistral-128b"
 maps = ["sup1k_nu16"]
 controls = []
-evals = ["mistral13"]
-think = ["off"]                      # never thinks: ZebraLogic = its visible-CoT protocol (zebralogic@off)
-n = { "deveval" = 500, "qmsum" = 274 }
-n_all = 200
-arms = ["native:source", "map:sup1k_nu16", "native:receiver"]
+arms = ["native:source", "map:sup1k_nu16", "native:receiver", "qonly:receiver"]
 
 [[plots]]
-name = "mistral-pair"
+name = "ministral-3b_mistral-128b"
 pairs = ["ministral-3b__mistral-128b"]
+arms = ["natives", "generic", "qonly"]

@@ -171,15 +171,16 @@ def test_recipes_load() -> None:
     assert all(c.evals == "own_task" for c in controls.values())
 
 
-def test_mistral_job_is_mistral13() -> None:
+def test_mistral_job_is_screen6_thinking_off() -> None:
+    """The Mistral run (user, 2026-10-21): the ladder's screen6 at n = 100, ZebraLogic as the never-thinking
+    receiver's visible-CoT protocol (zebralogic@off)."""
     reg = load_evals()
-    (job,) = _pipeline("mistral").jobs
-    ids = job.eval_ids(reg)
-    assert job.think == ("off",) and list(ids) == list(reg.select(("mistral13",), ("off",)))
-    assert "zebralogic@off" in ids and not any(reg.evals[i].thinking for i in ids)      # a never-thinking receiver
-    ns = {reg.evals[i].dataset: job.n_for(reg.evals[i]) for i in ids}
-    assert ns["math500"] == ns["bcb"] == 200 and (ns["deveval"], ns["qmsum"]) == (500, 274)
-    assert (ns["bamboo"], ns["longbench2"]) == (84, 97)          # n_all clips to what the eval holds
+    pipe = _pipeline("mistral")
+    (job,) = pipe.jobs
+    ids = list(job.eval_ids(reg))
+    screen6 = [i.replace("zebralogic@on", "zebralogic@off") for i in reg.select(("screen6",), ("off",))]
+    assert job.think == ("off",) and ids == screen6 and not any(reg.evals[i].thinking for i in ids)
+    assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
 
 
 @pytest.mark.parametrize("name", _stems("pipelines"))
@@ -471,7 +472,8 @@ def test_job_evals_are_what_ran() -> None:
     assert set(screen6) < set(core13)
     assert ids("qwen8b-task") == {"qwen3-1.7b__qwen3-8b": core13 + [
         "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]}
-    assert ids("mistral") == {"ministral-3b__mistral-128b": list(reg.select(("mistral13",), ("off",)))}
+    assert ids("mistral") == {"ministral-3b__mistral-128b": [i.replace("zebralogic@on", "zebralogic@off")
+                                                             for i in screen6]}
     glm = ids("glm")["glm4.7-flash__glm5.3"]
     assert glm == list(reg.select(("think_only",), ("on",))) and len(glm) == 10
     assert set(glm) == {f"{d}@on" for d, m in reg.datasets.items() if "on" in m}           # every thinking-on eval

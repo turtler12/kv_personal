@@ -78,7 +78,22 @@ Progress:
   worse than predicting zero, and a superset band cannot fit worse) -> a numerical / data problem, not a knee.
   Kept as `nu-sweep-5ce07d2667d50092-fp32`; rerun with every ridge solve in float64 (`knee64.py`) to test the float32
   solve (the config's `fit.solve_dtype`) on Mistral's un-normalised keys (Qwen3 keys are k_norm'ed).
-- next: debug the knee -> nu (user) -> stage 2 -> screen6 x 100 -> `final_plots/ministral-3b_mistral-128b.png`.
+- 00:23 float64 rerun (kept as `nu-sweep-5ce07d2667d50092-fp64`; plot now in `final_plots/layers/`):
+  | nu | held-out NLL | key NRMSE | pooled NRMSE |
+  |---|---|---|---|
+  | 4 | 2.530 | .320 | .356 |
+  | 8 | 1.513 | .306 | .341 |
+  | 12 | 1.445 | .300 | .335 |
+  | 16 | 1.426 | .298 | .333 |
+  Root cause (solve diagnostic, nu 8 on the B300): the uncentered Grams are singular (fp64 eigenvalues ~0; lam 0.01 on
+  the summed Gram is tiny next to the diagonal); 28 / 176 float32 Choleskys failed and the old fallback, a float32
+  direct solve, returned finite garbage (up to 81% off the float64 solution). Fix f0d2aa43: a failed float32 Cholesky
+  re-solves in float64 (keys unchanged; only failing solves change). 00:46 rerun on the fixed code reproduces it
+  (NLL 2.504 / 1.508 / 1.442 / 1.416; NRMSE .357 / .341 / .335 / .333; the plot in `final_plots/layers/` is this run).
+  Knee: the drop is at nu 8 (2.53 -> 1.51); 12 is 4.5% and 16 a further 1.3% lower. Rule fallback (smallest nu within
+  1% of the best): 16. `configs/pipelines/mistral.toml` drafted with sup1k_nu16, screen6 (zebralogic@off), n = 100.
+- 00:50 nu-independent steps launched on the B300 while nu is pending (`kvt run ... --only native --only answers`).
+- next: nu (user) -> stage 2 -> screen6 x 100 -> `final_plots/ministral-3b_mistral-128b.png`.
 
 Results: (pending) `/workspace/kvt/{stats,maps,results,runs/mistral}`; sweep table + knee plot under
 `stats/ministral-3b__mistral-128b/<stats_key>/nu-sweep-<key>/`.
