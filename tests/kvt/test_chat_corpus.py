@@ -426,6 +426,36 @@ class ChatFitTest(unittest.TestCase):
         for s in (0, 7, 2 ** 62 + 5):  # token t uses uniform t whatever the budget (1k arm vs the 4k natural cap)
             self.assertEqual(_uniforms(s, 4091)[:1019], _uniforms(s, 1019))
 
+    def test_shorter_natural_policy_reuses_a_compatible_larger_cap(self):
+        from kvt import distill as D
+
+        prefixes = [[1, 2, 3], [4, 5]]
+        stop_ids = {5, 9}
+
+        def fake_generate(model, jobs, *, on_done, **_kwargs):
+            del model
+            for job in jobs:
+                sample = [11, 12, 13, 14, 5] if job.key == 0 else [21] * job.budget
+                on_done(job, sample, job.key == 0)
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(
+            os.environ, {"KVT_POLICY_STORE": tmp}
+        ), mock.patch("kvt.reason.generate", fake_generate):
+            longer = D.policy_continuations(
+                None, "8B", prefixes, 6, seed=0, stop_ids=stop_ids
+            )
+            with mock.patch("kvt.reason.generate", side_effect=AssertionError("must reuse store")):
+                shorter = D.policy_continuations(
+                    None, "8B", prefixes, 4, seed=0, stop_ids=stop_ids
+                )
+                again = D.policy_continuations(
+                    None, "8B", prefixes, 4, seed=0, stop_ids=stop_ids
+                )
+
+        self.assertEqual(longer, [[11, 12, 13, 14, 5], [21] * 6])
+        self.assertEqual(shorter, [[11, 12, 13, 14], [21] * 4])
+        self.assertEqual(again, shorter)
+
     def test_resume_key_unchanged_for_defaults(self):
         from kvt import distill as D
 

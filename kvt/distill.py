@@ -2181,6 +2181,64 @@ def policy_continuations(model: Any, decode: str, prefixes: list[list[int]], con
         if len(conts) == len(prefixes) and all(map(valid, conts)):
             print(f"[kvt] distill policy continuations from {path}", flush=True)
             return conts
+
+    # Per-item random streams are prefix-stable across token budgets.  A natural
+    # policy sample generated with a larger cap can therefore seed a shorter cap
+    # exactly by truncating at the requested budget, while preserving any earlier
+    # stop token.  Recompute each candidate's canonical path before trusting it so
+    # prefixes, sampling, seed, stop ids, mapped artifact, and item keys must all
+    # match the current request.
+    prefix = f"{decode}{'-mapped' if mapped is not None else ''}-c"
+    pattern = f"{prefix}*-stop-n{len(prefixes)}-*.json" if stop_ids is not None else None
+    if pattern is not None and root.exists():
+        candidates = []
+        for candidate in root.glob(pattern):
+            try:
+                record = json.loads(candidate.read_text())
+                candidate_cap = int(record.get("cont_len", 0))
+            except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                continue
+            if candidate_cap <= cont_len:
+                continue
+            expected = policy_store_path(
+                decode,
+                prefixes,
+                candidate_cap,
+                seed=seed,
+                sampling=sampling,
+                stop_ids=stop_ids,
+                mapped=mapped,
+                item_keys=item_keys,
+            )
+            if expected != candidate:
+                continue
+            continuations = record.get("continuations")
+            if not isinstance(continuations, list) or len(continuations) != len(prefixes):
+                continue
+            candidates.append((candidate_cap, candidate, continuations))
+        for candidate_cap, candidate, continuations in sorted(candidates):
+            out = [list(row[:cont_len]) for row in continuations]
+            if not all(map(valid, out)):
+                continue
+            record = {
+                "decode": decode,
+                "cont_len": cont_len,
+                "seed": seed,
+                "sampling": sampling,
+                "continuations": out,
+                "stop": sorted(stop_ids),
+                "stats": natural_policy_stats(out, cont_len, stop_ids),
+            }
+            root.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(record))
+            tmp.replace(path)
+            print(
+                f"[kvt] distill policy continuations truncated from {candidate_cap} tokens "
+                f"in {candidate} -> {path}",
+                flush=True,
+            )
+            return out
     import torch
 
     what = f"up to {cont_len} tokens (stop {sorted(stop_ids)})" if stop_ids is not None else f"{cont_len} tokens"
