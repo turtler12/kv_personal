@@ -32,7 +32,7 @@ import torch
 from torch import Tensor
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gpu_validate import _load  # noqa: E402, I001
+from gpu_validate import _engine_run, _load, _requests  # noqa: E402, I001
 
 CLASSES = (("nccl", re.compile(r"nccl|allreduce|cross_device|one_shot|two_shot|multimem", re.I)),
            ("gemm", re.compile(r"gemm|nvjet|cutlass|sm90_|sm100_|xmma|cublas|splitk|gemv", re.I)),
@@ -87,6 +87,75 @@ def _symm_all_reduce(kind: str, max_numel: int, dtype: torch.dtype, dev: torch.d
     return all_reduce_
 
 
+class _One:
+    """``get_llama_4_attn_scale``'s value when beta is 0: ``.to(dtype)`` gives the int 1 (``q * 1``, no scale chain)."""
+
+    def to(self, *_: object, **__: object) -> int:
+        return 1
+
+
+def _patch(name: str, a, tp) -> None:  # noqa: ANN001
+    """Measurement-only patches (``--patches``): ``noscale`` = skip Ministral3's per-layer Llama-4 query-scale chain
+    when its beta is 0 (scale = 1 + 0 * log(...) = 1 exactly); ``vocab`` = a vocab-parallel ``lm_head`` (rank r holds
+    vocab rows r / world, the logits all-gathered on the last dim)."""
+    import sys as _sys
+
+    if name == "noscale":
+        mod = _sys.modules[type(a.model).__module__]
+        beta = a.model.config.get_text_config().rope_parameters.get("llama_4_scaling_beta")
+        orig = mod.get_llama_4_attn_scale
+        mod.get_llama_4_attn_scale = lambda pos, b, m: _One() if not b else orig(pos, b, m)
+        if tp.is_main:
+            print(f"patch noscale: beta {beta}", flush=True)
+    elif name == "vocab":
+        from kvt.dist.shard import ColumnParallelLinear
+
+        head = a.model.lm_head
+        v = head.weight.shape[0]
+        per = v // tp.world
+        a.model.lm_head = ColumnParallelLinear.from_linear(head, slice(tp.rank * per, (tp.rank + 1) * per),
+                                                           gather_output=True, copy_input=False)
+        del head
+        torch.cuda.empty_cache()
+    else:
+        raise ValueError(name)
+
+
+def _engine(args: argparse.Namespace, a, rows: list[list[int]], tp) -> None:  # noqa: ANN001
+    """``--engine``: the real ``PaddedEngine`` (greedy, stop ids off, every row its full budget), ms per decode step
+    = the wall-time difference of ``--engine`` new-token budgets (prefill cancels), per all-reduce variant; then
+    exit. Rank 0 prints ``ENGINE`` JSON (greedy tokens of each variant compared with NCCL's)."""
+    from kvt.dist import group as grp
+
+    n1, n2 = (int(x) for x in args.engine.split(","))
+    nccl = grp._all_reduce_
+    out: dict[str, dict] = {}
+    ref = None
+    for kind in ["nccl", *[k for k in args.symm.split(",") if k]]:
+        if kind != "nccl":
+            hidden = a.model.config.get_text_config().hidden_size
+            grp._all_reduce_ = _symm_all_reduce(kind, 256 * hidden, a.dtype, torch.device(a.input_device), nccl)
+        _engine_run(a, _requests(rows, 16, "w"), "auto")
+        walls = {}
+        for n in (n1, n2, n1, n2):
+            got, wall, stats = _engine_run(a, _requests(rows, n, "d"), "auto")
+            walls.setdefault(n, []).append(wall)
+            if n == n2:
+                toks = [got[f"d{i}"] for i in range(len(rows))]
+        ms = (min(walls[n2]) - min(walls[n1])) * 1e3 / (n2 - n1)
+        ref = toks if ref is None else ref
+        out[kind] = {"walls": {k: [round(w, 3) for w in v] for k, v in walls.items()}, "ms_per_step": round(ms, 3),
+                     "decode_tok_per_s": round(len(rows) * 1e3 / ms, 1), "graphs": stats["graphs"],
+                     "greedy_rows_identical_to_nccl": sum(t == r for t, r in zip(toks, ref, strict=True))}
+        grp._all_reduce_ = nccl
+    if tp.is_main:
+        print("ENGINE " + json.dumps({"model": args.model, "tp": tp.world, "rows": len(rows), "budgets": [n1, n2],
+                                      "variants": out}), flush=True)
+    torch.cuda.synchronize()
+    sys.stdout.flush()
+    os._exit(0)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--model", required=True)
@@ -97,6 +166,9 @@ def main() -> None:
     ap.add_argument("--layer-split", action="store_true")
     ap.add_argument("--no-graph", action="store_true", help="eager steps even when the state is graphable")
     ap.add_argument("--trace", help="rank 0 writes a chrome trace here")
+    ap.add_argument("--patches", default="", help="cumulative measurement-only patches after the base timing "
+                    "(comma list of noscale, vocab): each re-captured and timed, last-token logits compared")
+    ap.add_argument("--engine", help="N1,N2: time the real engine at these new-token budgets instead (then exit)")
     ap.add_argument("--blocks", type=int, default=3, help="timed blocks of --steps steps per variant")
     ap.add_argument("--symm", default="", help="also time the step with these torch symmetric-memory all-reduces "
                     "patched in (comma list of one_shot, two_shot, multimem)")
@@ -114,7 +186,10 @@ def main() -> None:
     g = torch.Generator().manual_seed(0)
     hi = min(len(a.tok), 100_000)
     prompts = [torch.randint(1000, hi, (args.prompt_len,), generator=g) for _ in range(args.rows)]
-    budget = (2 + len([k for k in args.symm.split(",") if k])) * (args.blocks + 1) * args.steps + args.prof_steps + 64
+    if args.engine:
+        _engine(args, a, [p.tolist() for p in prompts], tp)
+    n_var = 2 + len([k for k in args.symm.split(",") if k]) + len([k for k in args.patches.split(",") if k])
+    budget = n_var * ((args.blocks + 1) * args.steps + 8) + args.prof_steps + 64
     state = a.new_decode_state(args.rows, args.prompt_len + budget)
     with torch.inference_mode():
         state.fill(list(range(args.rows)), prompts)
@@ -199,6 +274,24 @@ def main() -> None:
             grp._all_reduce_ = nccl
         run = capture()
         variants["nccl_again"] = {"ms_blocks": blocks(run)}
+    if args.patches:
+        probe = prompts[0][None]
+
+        def last_logits() -> Tensor:
+            with torch.inference_mode():
+                out = a.forward(probe, a.new_cache(), position_ids=torch.arange(probe.shape[1]))
+            return out.logits[0, -1].float()
+
+        base = last_logits()
+        done = []
+        for name in args.patches.split(","):
+            _patch(name, a, tp)
+            done.append(name)
+            del run
+            torch.cuda.synchronize()
+            run = capture()
+            diff = (last_logits() - base).abs().max().item()
+            variants["+".join(done)] = {"ms_blocks": blocks(run), "logits_maxdiff_vs_base": diff}
     by_cls: dict[str, float] = collections.defaultdict(float)
     for k, ms, _ in prof_rows:
         by_cls[_cls(k)] += ms

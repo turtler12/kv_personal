@@ -178,7 +178,9 @@ All four arms within the paired 95% CI of the stored layer-split results.
 
 Private pipelines `tpval-fit-tp2` / `tpval-fit-tp1`: pair `qwen3-1.7b__qwen3-8b`, map `smoke` (`kvlingo-smoke`: 4
 stage-1 docs x 2k, 12 answer rows, 8 stage-2 examples, 4 steps), arm `map:smoke` on `arc@off` n = 10;
-`tensor_parallel = 2` vs `"off"`, fresh private hot / durable each, both runners in parallel (GPUs 0-1 / 2-3).
+`tensor_parallel = 2` vs `"off"`, fresh private hot / durable each, both runners in parallel (meant as GPUs 0-1 /
+2-3; the runner then ignored its own `CUDA_VISIBLE_DEVICES`, so both shared physical GPUs 0-1: fixed in round 1,
+`runner.visible_devices`).
 
 | step | TP2 (one torchrun step on 2 GPUs) | TP1 |
 |---|---|---|
@@ -234,3 +236,21 @@ python -m kvt run P --only native        # evals: a private pipeline P with [spe
 python -m torch.distributed.run --standalone --nproc-per-node N -m kvt step "eval-<pair>/map:<m>/<eval>/screen" --pipeline P
 python -m kvt run P                      # section 4: the whole DAG (answers, stats, fit, eval) through the runner
 ```
+
+## 5. `NCCL_GRAPH_MIXING_SUPPORT=0` in rank processes (round-1 fixer, 2026-10-22)
+
+`kvt.dist.group` now starts every NCCL rank with `NCCL_GRAPH_MIXING_SUPPORT=0` (perf scout: the GPU sat idle ~54 us
+before each attention-side all-reduce inside the decode graph) and settles an outstanding graph before the next eager
+collective. Same code, A/B by the variable (`=1` = the old NCCL behaviour), `tests/tp/perf_scout.py`, 32 rows x 512
+prompt x 256 greedy tokens unless noted, one load per run, `expandable_segments:True`, under the GPU lock:
+
+| model / degree | graph replay GPU ms, median: before / after | decode tok/s (wall, host incl.): before / after | tokens |
+|---|---|---|---|
+| Mistral-128B TP4 | 29.34 / 24.54 (1.20x) | 707.3 / 814.2 (1.15x) | sha equal |
+| Qwen3-32B TP2 | 15.77 / 13.06 (1.21x) | 1446.1 / 1674.5 (1.16x) | sha equal |
+| Qwen3-32B TP2, 64 x 1024 + 512 | 18.27 / 15.57 (1.17x) | 2991.8 / 3424.7 (1.14x) | sha equal |
+
+Graph launch (host) drops from 0.35-0.55 ms to 0.015-0.018 ms. Mid-decode refills with graphs (`tests/tp/
+refill_check.py`: Qwen3-8B, 24 rows of different budgets on 8 fixed slots, so queued rows are prefilled eagerly while
+graphs replay): no hang; greedy and sampled tokens bitwise equal between `=1` and `=0` at TP2 and at TP4; engine wall
+2.98 -> 2.55 s (TP2) and 2.71 -> 2.32 s (TP4) for 3189 tokens.

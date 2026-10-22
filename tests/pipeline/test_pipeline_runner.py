@@ -58,6 +58,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv(paths.ENV_DURABLE, str(tmp_path / "durable"))
     monkeypatch.setenv(paths.ENV_POD, "pod-t")
     monkeypatch.setenv("PYTHONPATH", str(REPO))
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)   # the runner maps step GPUs through its own list
     (tmp_path / "spec").mkdir()
     return tmp_path / "spec"
 
@@ -376,3 +377,13 @@ def test_visible_devices_maps_through_the_runners_list() -> None:
     assert visible_devices((0, 1), "") == "0,1"            # nothing visible (a CPU host planning a described pod)
     assert visible_devices((0, 1, 2), "4,5") == "0,1,2"    # a --gpus description beyond what is visible
     assert visible_devices((), "2,3") == ""
+
+
+def test_steps_land_on_the_runners_own_gpus(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A runner started on physical GPUs 6,7 runs its 1- and 2-GPU steps there, never on 0 / 1."""
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "6,7")
+    led = Ledger(env / "ledger.sqlite")
+    dag, _ = make_dag(env, {"a": {"gpus": 2, "sleep": 0.1}, "b": {"gpus": 1, "deps": ["a"]}}, led)
+    assert drive(make_runner(env, dag, led, pipe(2))) == EXIT_OK
+    got = sorted((r["gpus"] for r in runs(env)), key=len)
+    assert got[1] == "6,7" and got[0] in ("6", "7")

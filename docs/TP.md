@@ -12,8 +12,8 @@ as the map was trained against, one venv (vLLM pins torch 2.13 vs our 2.9.1).
 (attention + DeltaNet) and GLM-4.7-Flash / GLM-5.3 (MLA + DSA + MoE): CPU gloo TP2 / TP4 vs TP1 at 1e-5 (`tests/tp`),
 GPU checks on 4x H200 (`docs/TP_VALIDATION.md`: Qwen3-8B / 32B, Mistral-128B logits, decode, stage 2, evals; GLM and
 Qwen3.5 numbers in the builders' tests `tests/tp/test_glm.py` / `test_qwen35.py`). `SpeedConfig.tensor_parallel`
-still defaults to `"off"`: a pipeline (`[speed] tensor_parallel = ...` in its TOML) or a pair opts in with `"auto"` or
-an int. `"auto"` = the layer split when the step fits one GPU (TP 1, today's path), else the smallest power-of-2 degree
+defaults to `"auto"` on this branch (since the 4x H200 validation); a pipeline (`[speed] tensor_parallel = ...` in its
+TOML) or a pair sets `"off"` (the layer split) or an int. `"auto"` = the layer split when the step fits one GPU (TP 1, today's path), else the smallest power-of-2 degree
 that fits `0.75 x` GPU memory, else the layer split again (e.g. the 128B on 3 GPUs). An int forces that degree (into
 the 25 % reserve if it must, never past the GPU; a plan error when the model does not split). Control steps are always
 planned without TP.
@@ -96,6 +96,18 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
   synchronises only `tp.device()` (another ordinal would open a CUDA context on a full GPU).
 * Process group (`kvt/dist/group.py`): collective timeout 2 h (`KVT_TP_TIMEOUT_S`), not NCCL's 10 minutes. The
   runner hands the plan's source sharding to the ranks (`KVT_TP_SOURCE_SHARDED`; a hand-launched step re-derives it).
+  Rank processes run NCCL with `NCCL_GRAPH_MIXING_SUPPORT=0` (unless the environment sets it): no serialization nodes
+  inside captured decode graphs (same kernels, bitwise-equal tokens, faster decode: `docs/TP_VALIDATION.md`). NCCL's
+  condition for that, no eager collective while a graph launch is outstanding, is kept by the group: the engine
+  reports every replay (`tp.graph_launched()`) and the next eager collective first synchronizes that stream.
+* Runner GPUs: a step's planned devices are mapped through the runner's own `CUDA_VISIBLE_DEVICES`
+  (`runner.visible_devices`), so two runners started on `0,1` and `2,3` use their own GPUs.
+* Reproducibility across degrees: each degree is bit-reproducible run to run, but TP N and TP 1 differ by bf16
+  reduction order (the row-parallel all-reduce), so sampled / long greedy generations diverge after some tokens
+  (Qwen3-8B answers: 1/12 texts identical TP2 vs TP1; accuracy within TP1 rerun noise). Keys do not carry the degree
+  (TP is a speed knob), so an answer set or a generated eval made at TP 2 is a cache hit for a TP 1 run, like a rerun
+  on another GPU type. A forced int degree on a pair that fits one GPU only serializes the DAG (every step holds N
+  GPUs; per-step times about equal): use `"auto"` there.
 
 ## GLM-5.3 launch checklist (morning)
 1. Weights in the local caches BEFORE launch (a TP launch never downloads; rank 0 refuses a missing shard with a
@@ -107,8 +119,8 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
    then export for the RUNNER (every step inherits it, TP or not):
    `export HF_HUB_OFFLINE=1 KVT_FP8_KERNEL_DIR=$HF_HUB_CACHE/kernels--kernels-community--finegrained-fp8/snapshots/<sha>`
    (`HF_HUB_OFFLINE=1` alone fails: the kernels package cannot resolve its version spec offline).
-3. Opt in: `configs/pipelines/glm.toml` sets no `[speed]`, so it runs the layer split. Add `[speed] tensor_parallel =
-   "auto"` (or an int) and check `python -m kvt run configs/pipelines/glm.toml --plan --gpus <N>x<GB>`. Planned on
+3. Degree: `configs/pipelines/glm.toml` sets no `[speed]`, so it runs the default `"auto"` (`"off"` = the layer
+   split; an int forces a degree); check `python -m kvt run configs/pipelines/glm.toml --plan --gpus <N>x<GB>`. Planned on
    2026-10-22 (fit = train step, map evals = infer step, 32768 tokens):
 
    | pod | `"auto"` | explicit |
