@@ -1,10 +1,10 @@
 """Lily-style stage-2 refinement for Qwen3.5 hybrid-state maps.
 
-The stage keeps both language models frozen and trains only per-target-layer,
-per-slot low-rank corrections ``A @ B`` on top of a stage-1 :class:`Qwen35Map`.
-The receiver teaches its own natural policy turns with exact full-vocabulary
-forward KL. Corrections remain structured in the artifact and are consumed
-natively by :func:`kvt.qwen35_map.map_state`.
+The stage keeps both language models frozen and trains per-target-layer, per-slot
+low-rank corrections ``A @ B`` plus near-identity left/right transforms over the
+recurrent coordinates of linear layers. The receiver teaches its own natural policy
+turns with exact full-vocabulary forward KL. Corrections remain structured in the
+artifact and are consumed natively by :func:`kvt.qwen35_map.map_state`.
 """
 
 from __future__ import annotations
@@ -25,9 +25,11 @@ from .early_stop import PatienceTracker
 from .qwen35 import one_step_transition
 from .qwen35_map import (
     ATTENTION,
+    LINEAR,
     Qwen35Map,
     correction_name,
     map_state,
+    recurrent_coordinate_name,
 )
 from .qwen35_stage2_objective import (
     OBJECTIVE_KL_ONLY,
@@ -178,7 +180,7 @@ def initialize_corrections(
     *,
     device: Any,
 ) -> tuple[Qwen35Map, dict[str, Any]]:
-    """Create trainable per-slot factors, with every new ``A @ B`` exactly zero."""
+    """Create trainable factors with every additive update exactly zero at initialization."""
 
     import torch
 
@@ -215,6 +217,45 @@ def initialize_corrections(
         b.requires_grad_(True)
         weights[a_name], weights[b_name] = a, b
         trainable[a_name], trainable[b_name] = a, b
+    if "recurrent" in config.correction_families:
+        for target_layer, kind in enumerate(artifact.target_layer_types):
+            if kind != LINEAR:
+                continue
+            for side in ("left", "right"):
+                a_name = recurrent_coordinate_name(target_layer, side, "a")
+                b_name = recurrent_coordinate_name(target_layer, side, "b")
+                if a_name in weights or b_name in weights:
+                    if a_name not in weights or b_name not in weights:
+                        raise ValueError(
+                            f"incomplete existing recurrent coordinate {side} correction "
+                            f"for target layer {target_layer}"
+                        )
+                    a = weights[a_name].detach().to(device=device, dtype=torch.float32).clone()
+                    b = weights[b_name].detach().to(device=device, dtype=torch.float32).clone()
+                    if tuple(a.shape) != (artifact.linear_head_dim, config.rank) or tuple(
+                        b.shape
+                    ) != (config.rank, artifact.linear_head_dim):
+                        raise ValueError(
+                            f"existing recurrent coordinate {side} correction for target layer "
+                            f"{target_layer} is not rank {config.rank}"
+                        )
+                else:
+                    a = torch.randn(
+                        artifact.linear_head_dim,
+                        config.rank,
+                        generator=generator,
+                        dtype=torch.float32,
+                    ).mul_(config.init_std).to(device)
+                    b = torch.zeros(
+                        config.rank,
+                        artifact.linear_head_dim,
+                        device=device,
+                        dtype=torch.float32,
+                    )
+                a.requires_grad_(True)
+                b.requires_grad_(True)
+                weights[a_name], weights[b_name] = a, b
+                trainable[a_name], trainable[b_name] = a, b
     refined = _artifact_copy(artifact, weights=weights)
     return refined, trainable
 

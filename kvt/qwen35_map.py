@@ -36,6 +36,7 @@ SLOTS = (
     "linear_recurrent",
 )
 CORRECTION_FACTORS = ("a", "b")
+RECURRENT_COORDINATE_SIDES = ("left", "right")
 
 _TYPE_ALIASES = {
     "attention": ATTENTION,
@@ -155,6 +156,18 @@ def correction_name(target_layer: int, slot: str, factor: str) -> str:
     return f"{weight_name(target_layer, slot)}.correction_{factor}"
 
 
+def recurrent_coordinate_name(target_layer: int, side: str, factor: str) -> str:
+    """Canonical tensor name for a recurrent-coordinate transform factor."""
+
+    side = str(side).lower()
+    factor = str(factor).lower()
+    if side not in RECURRENT_COORDINATE_SIDES:
+        raise ValueError(f"unknown Qwen3.5 recurrent coordinate side: {side!r}")
+    if factor not in CORRECTION_FACTORS:
+        raise ValueError(f"unknown Qwen3.5 correction factor: {factor!r}")
+    return f"{weight_name(target_layer, 'linear_recurrent')}.coordinate_{side}_{factor}"
+
+
 @dataclass
 class Qwen35Map:
     """A complete or partial Qwen3.5 hybrid-state mapper artifact.
@@ -164,6 +177,8 @@ class Qwen35Map:
     ``[band * source_heads * head_dim, target_heads * head_dim]`` (all heads jointly).
     Structured convolution/recurrent mixers use
     ``[band * source_heads, target_heads]`` and are shared over all remaining axes.
+    Recurrent slots may additionally carry low-rank near-identity transforms over the
+    final two recurrent-coordinate axes.
     """
 
     source_model_id: str
@@ -228,6 +243,7 @@ class Qwen35Map:
                         f"{source_layer} ({self.source_layer_types[source_layer]})"
                     )
         self._validate_corrections()
+        self._validate_recurrent_coordinate_corrections()
 
     def _validate_corrections(self) -> None:
         """Require paired rank-2 factors whose product matches the structured base slot."""
@@ -264,6 +280,52 @@ class Qwen35Map:
                         f"{tuple(a.shape)} @ {tuple(b.shape)}"
                     )
 
+    def _validate_recurrent_coordinate_corrections(self) -> None:
+        """Validate optional near-identity transforms over both recurrent cell axes."""
+
+        for target_layer, kind in enumerate(self.target_layer_types):
+            factors = {
+                (side, factor): self.weights.get(
+                    recurrent_coordinate_name(target_layer, side, factor)
+                )
+                for side in RECURRENT_COORDINATE_SIDES
+                for factor in CORRECTION_FACTORS
+            }
+            present = {key for key, value in factors.items() if value is not None}
+            if not present:
+                continue
+            if kind != LINEAR:
+                raise ValueError(
+                    f"target layer {target_layer} recurrent coordinate correction requires a linear layer"
+                )
+            if len(present) != len(factors):
+                raise ValueError(
+                    f"target layer {target_layer} recurrent coordinate correction needs "
+                    "left/right A and B factors"
+                )
+            for side in RECURRENT_COORDINATE_SIDES:
+                a = factors[(side, "a")]
+                b = factors[(side, "b")]
+                if a.ndim != 2 or b.ndim != 2:
+                    raise ValueError(
+                        f"target layer {target_layer} recurrent coordinate {side} correction "
+                        "requires rank-2 tensors"
+                    )
+                if (
+                    a.shape[0] != self.linear_head_dim
+                    or b.shape[1] != self.linear_head_dim
+                ):
+                    raise ValueError(
+                        f"target layer {target_layer} recurrent coordinate {side} correction "
+                        f"shapes {tuple(a.shape)} @ {tuple(b.shape)} do not match "
+                        f"{self.linear_head_dim}x{self.linear_head_dim} recurrent axes"
+                    )
+                if a.shape[1] != b.shape[0] or a.shape[1] < 1:
+                    raise ValueError(
+                        f"target layer {target_layer} recurrent coordinate {side} correction "
+                        f"rank mismatch: {tuple(a.shape)} @ {tuple(b.shape)}"
+                    )
+
     @property
     def n_target(self) -> int:
         return len(self.target_layer_types)
@@ -289,6 +351,25 @@ class Qwen35Map:
         a = self.weights.get(correction_name(target_layer, slot, "a"))
         b = self.weights.get(correction_name(target_layer, slot, "b"))
         return None if a is None else (a, b)
+
+    def recurrent_coordinate_correction(
+        self, target_layer: int
+    ) -> tuple[tuple[Any, Any], tuple[Any, Any]] | None:
+        """Return optional low-rank left/right recurrent-coordinate transforms."""
+
+        left_a = self.weights.get(recurrent_coordinate_name(target_layer, "left", "a"))
+        if left_a is None:
+            return None
+        return (
+            (
+                left_a,
+                self.weights[recurrent_coordinate_name(target_layer, "left", "b")],
+            ),
+            (
+                self.weights[recurrent_coordinate_name(target_layer, "right", "a")],
+                self.weights[recurrent_coordinate_name(target_layer, "right", "b")],
+            ),
+        )
 
     def digest(self) -> str:
         """Return a deterministic SHA-256 over artifact metadata and exact tensor bytes."""
@@ -586,6 +667,13 @@ def map_state(
                 label=f"target layer {target_index} recurrent",
                 compute_dtype=compute_dtype,
             )
+            recurrent = _apply_recurrent_coordinate_correction(
+                recurrent,
+                artifact.recurrent_coordinate_correction(target_index),
+                artifact.linear_head_dim,
+                label=f"target layer {target_index} recurrent",
+                compute_dtype=compute_dtype,
+            )
             conv = _place_output(
                 conv, target_layer, "linear_conv", source_conv[0], device=device, dtype=dtype
             )
@@ -799,6 +887,38 @@ def _apply_mixer(
     return output
 
 
+def _apply_recurrent_coordinate_correction(
+    tensor: Any,
+    correction: tuple[tuple[Any, Any], tuple[Any, Any]] | None,
+    head_dim: int,
+    *,
+    label: str,
+    compute_dtype: Any | None,
+) -> Any:
+    """Apply ``(I + A_l B_l) X (I + A_r B_r)`` without materializing either matrix."""
+
+    if correction is None:
+        return tensor
+    shape = tuple(tensor.shape)
+    if len(shape) != 4 or shape[-2:] != (head_dim, head_dim):
+        raise ValueError(
+            f"{label} coordinate correction expects [batch, heads, {head_dim}, {head_dim}], "
+            f"got {shape}"
+        )
+    torch = _torch()
+    work_dtype = compute_dtype or tensor.dtype
+    output = tensor.to(dtype=work_dtype)
+    (left_a, left_b), (right_a, right_b) = correction
+    left_a, left_b, right_a, right_b = (
+        value.to(device=output.device, dtype=work_dtype)
+        for value in (left_a, left_b, right_a, right_b)
+    )
+    left_hidden = torch.einsum("ri,...ij->...rj", left_b, output)
+    output = output + torch.einsum("ir,...rj->...ij", left_a, left_hidden)
+    right_hidden = torch.einsum("...ij,jr->...ir", output, right_a)
+    return output + torch.einsum("...ir,rj->...ij", right_hidden, right_b)
+
+
 def _cache_layers(cache: Any) -> list[Any]:
     if cache is None:
         raise TypeError("cache is None")
@@ -984,6 +1104,7 @@ __all__ = [
     "load_map",
     "map_state",
     "proportional_layer_bands",
+    "recurrent_coordinate_name",
     "same_type_proportional_bands",
     "weight_name",
 ]

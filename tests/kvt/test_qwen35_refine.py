@@ -17,6 +17,7 @@ from kvt.qwen35_map import (
     correction_name,
     load,
     map_state,
+    recurrent_coordinate_name,
     weight_name,
 )
 from kvt.qwen35_refine import (
@@ -61,13 +62,13 @@ def _artifact() -> Qwen35Map:
         target_linear_qk_heads=2,
         source_linear_value_heads=2,
         target_linear_value_heads=2,
-        linear_head_dim=1,
+        linear_head_dim=2,
         conv_kernel_size=2,
     )
 
 
 def _source() -> SimpleNamespace:
-    conv = torch.arange(12, dtype=torch.float32).reshape(1, 6, 2)
+    conv = torch.arange(24, dtype=torch.float32).reshape(1, 12, 2)
     return SimpleNamespace(
         layers=[
             SimpleNamespace(
@@ -114,9 +115,10 @@ def _mapped_tensors(mapped):
 
 def test_rank_two_zero_initialized_corrections_preserve_runtime_and_round_trip(tmp_path: Path) -> None:
     base = _artifact()
+    base_digest = base.digest()
     refined, trainable = initialize_corrections(base, _cfg(), device="cpu")
 
-    assert len(trainable) == 12
+    assert len(trainable) == 16
     for target_layer, slot in (
         (0, "attn_key"),
         (0, "attn_value"),
@@ -128,17 +130,69 @@ def test_rank_two_zero_initialized_corrections_preserve_runtime_and_round_trip(t
         a, b = refined.correction(target_layer, slot)
         assert a.shape[1] == b.shape[0] == 2
         assert torch.count_nonzero(b) == 0
+    coordinate = refined.recurrent_coordinate_correction(1)
+    assert coordinate is not None
+    for a, b in coordinate:
+        assert a.shape == b.shape == (2, 2)
+        assert torch.count_nonzero(b) == 0
 
     before = map_state(base, _source())
     after = map_state(refined, _source())
     for expected, actual in zip(_mapped_tensors(before), _mapped_tensors(after), strict=True):
-        torch.testing.assert_close(actual, expected)
+        assert torch.equal(actual, expected)
+    assert base.digest() == base_digest
 
     path = tmp_path / "stage2.safetensors"
     refined.save(path)
     restored = load(path)
     assert restored.digest() == refined.digest()
     assert restored.correction(1, "linear_recurrent") is not None
+    assert restored.recurrent_coordinate_correction(1) is not None
+
+
+def test_recurrent_coordinate_correction_has_nonzero_effect_and_gradients() -> None:
+    refined, trainable = initialize_corrections(
+        _artifact(), _cfg(correction_families=("recurrent",)), device="cpu"
+    )
+    coordinate_names = [
+        recurrent_coordinate_name(1, side, factor)
+        for side in ("left", "right")
+        for factor in ("a", "b")
+    ]
+    with torch.no_grad():
+        for name in coordinate_names:
+            trainable[name].fill_(0.125 if name.endswith("_a") else 0.25)
+
+    mapped = map_state(refined, _source(), compute_dtype=torch.float32)
+    base = map_state(_artifact(), _source(), compute_dtype=torch.float32)
+    assert not torch.allclose(mapped.layers[1].recurrent_state, base.layers[1].recurrent_state)
+
+    mapped.layers[1].recurrent_state.square().mean().backward()
+    for name in coordinate_names:
+        gradient = trainable[name].grad
+        assert gradient is not None
+        assert torch.count_nonzero(gradient) > 0
+
+
+def test_recurrent_coordinate_correction_to_digest_and_round_trip(tmp_path: Path) -> None:
+    refined, _ = initialize_corrections(
+        _artifact(), _cfg(correction_families=("recurrent",)), device="cpu"
+    )
+    moved = refined.to(dtype=torch.float64)
+    coordinate = moved.recurrent_coordinate_correction(1)
+    assert coordinate is not None
+    assert all(tensor.dtype == torch.float64 for pair in coordinate for tensor in pair)
+    assert moved.digest() != refined.digest()
+
+    path = tmp_path / "coordinate-stage2.safetensors"
+    moved.save(path)
+    restored = load(path)
+    assert restored.digest() == moved.digest()
+    restored_coordinate = restored.recurrent_coordinate_correction(1)
+    assert restored_coordinate is not None
+    for expected_pair, actual_pair in zip(coordinate, restored_coordinate, strict=True):
+        for expected, actual in zip(expected_pair, actual_pair, strict=True):
+            assert torch.equal(actual, expected)
 
 
 def test_structured_corrections_affect_attention_conv_and_recurrent_and_receive_gradients() -> None:
@@ -630,3 +684,20 @@ def test_artifact_rejects_unpaired_or_misshaped_corrections() -> None:
     weights[correction_name(0, "attn_key", "a")] = torch.zeros(2, 2)
     with pytest.raises(ValueError, match="both A and B"):
         Qwen35Map(**{**artifact.__dict__, "weights": weights})
+
+
+def test_artifact_rejects_incomplete_or_misshaped_recurrent_coordinate_corrections() -> None:
+    artifact = _artifact()
+
+    incomplete = dict(artifact.weights)
+    incomplete[recurrent_coordinate_name(1, "left", "a")] = torch.zeros(2, 1)
+    with pytest.raises(ValueError, match="needs left/right A and B factors"):
+        Qwen35Map(**{**artifact.__dict__, "weights": incomplete})
+
+    misshaped = dict(artifact.weights)
+    for side in ("left", "right"):
+        misshaped[recurrent_coordinate_name(1, side, "a")] = torch.zeros(2, 1)
+        misshaped[recurrent_coordinate_name(1, side, "b")] = torch.zeros(1, 2)
+    misshaped[recurrent_coordinate_name(1, "left", "a")] = torch.zeros(3, 1)
+    with pytest.raises(ValueError, match="do not match 2x2 recurrent axes"):
+        Qwen35Map(**{**artifact.__dict__, "weights": misshaped})
