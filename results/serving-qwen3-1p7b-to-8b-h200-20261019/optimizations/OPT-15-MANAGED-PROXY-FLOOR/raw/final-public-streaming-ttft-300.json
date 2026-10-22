@@ -1,0 +1,14 @@
+{
+  "measurement": "final_reused_public_streaming_ttft",
+  "definitive": true,
+  "units": "milliseconds",
+  "connection_mode": "reused",
+  "requests": 300,
+  "ttft": {
+    "p50": 280.038,
+    "p95": 663.795,
+    "mean": 317.966
+  },
+  "classification": "EXTERNAL_BLOCKER / NO CODE WIN",
+  "runtime_change": false
+}

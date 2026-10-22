@@ -1,0 +1,49 @@
+{
+  "investigation": "managed_public_ingress_floor",
+  "classification": "EXTERNAL_BLOCKER / NO CODE WIN",
+  "runtime_change": false,
+  "units": "milliseconds",
+  "connection_mode": "reused",
+  "probes": {
+    "public_sse": {
+      "requests": 30,
+      "headers": {
+        "p50": 189.17841697111726,
+        "p95": 251.36516708880663
+      },
+      "first_data": {
+        "p50": 189.2227919306606,
+        "p95": 251.41337513923645
+      },
+      "first_content": {
+        "p50": 284.32991658337414,
+        "p95": 398.67970789782703
+      }
+    },
+    "immediate_public_health": {
+      "requests": 30,
+      "status": 200,
+      "p50": 173.26247901655734,
+      "p95": 261.6819159593433
+    },
+    "immediate_malformed_request": {
+      "requests": 30,
+      "status": 400,
+      "p50": 174.5393123710528,
+      "p95": 197.04283401370049
+    },
+    "alternate_managed_port_8000_hostname": {
+      "available": false
+    }
+  },
+  "conclusion": {
+    "managed_runpod_proxy_floor_ms_approx": 174,
+    "independent_of_inference": true,
+    "local_origin_ms_approx": {
+      "low": 49,
+      "high": 52
+    },
+    "production_healthy": true,
+    "decision": "No runtime change. Further kernel or service tuning cannot recover most public TTFT because immediate inference-free responses pay the same managed ingress floor."
+  }
+}
