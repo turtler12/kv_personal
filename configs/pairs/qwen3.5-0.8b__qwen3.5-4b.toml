@@ -34,5 +34,12 @@ preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 3 }
 
+# One-knob contrast vs sup1k_s2: stage2.optim.lr 3e-4 -> 1e-3 (constant, early stop), same nu = 2 stage 1 / answers
+# (Q35 critic round 1, 2026-10-22).
+[maps.sup1k_s2_lr1e3]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 2, "stage2.optim.lr" = 0.001 }
+
 [evals]
 suite = "core13"
