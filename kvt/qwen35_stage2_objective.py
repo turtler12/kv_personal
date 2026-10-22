@@ -41,11 +41,15 @@ OBJECTIVE_KL_ONLY = "kl_only"
 OBJECTIVE_KL_STATE = "kl_state"
 OBJECTIVE_KL_TRANSITION = "kl_transition"
 OBJECTIVE_KL_TRANSITION_STATE = "kl_transition_state"
+OBJECTIVE_CHOICE_KL = "choice_kl"
+OBJECTIVE_CHOICE_KL_TRANSITION = "choice_kl_transition"
 OBJECTIVES: tuple[str, ...] = (
     OBJECTIVE_KL_ONLY,
     OBJECTIVE_KL_STATE,
     OBJECTIVE_KL_TRANSITION,
     OBJECTIVE_KL_TRANSITION_STATE,
+    OBJECTIVE_CHOICE_KL,
+    OBJECTIVE_CHOICE_KL_TRANSITION,
 )
 
 # Frozen, pre-registered per-slot normalization scales. Each is the held-out
@@ -132,7 +136,11 @@ def specification(
         raise ObjectiveError(f"unsupported stage-2 objective: {label!r}; choose from {OBJECTIVES}")
 
     wants_state = label in (OBJECTIVE_KL_STATE, OBJECTIVE_KL_TRANSITION_STATE)
-    wants_transition = label in (OBJECTIVE_KL_TRANSITION, OBJECTIVE_KL_TRANSITION_STATE)
+    wants_transition = label in (
+        OBJECTIVE_KL_TRANSITION,
+        OBJECTIVE_KL_TRANSITION_STATE,
+        OBJECTIVE_CHOICE_KL_TRANSITION,
+    )
 
     resolved_state = (
         _positive("state_loss_weight", label, state_weight) if wants_state else 0.0

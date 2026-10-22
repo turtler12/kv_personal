@@ -39,16 +39,36 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="provenance manifest and resumable checkpoint (default: .<output stem>-work)",
     )
-    parser.add_argument("--policy-store", type=Path, required=True, help="receiver-policy continuation store")
+    parser.add_argument("--policy-store", type=Path, help="receiver-policy continuation store (required for policy mode)")
     parser.add_argument("--source-device", default="cuda:0")
     parser.add_argument("--target-device", default="cuda:1")
     parser.add_argument("--dtype", default="bfloat16")
     parser.add_argument("--offline", action="store_true", help="require pinned local model snapshots")
     parser.add_argument("--corpus", default="generic-selfstudy")
+    parser.add_argument(
+        "--data-mode",
+        choices=("policy", "task_choice"),
+        default="policy",
+        help="legacy natural-policy documents (default) or explicit document-boundary task choices",
+    )
+    parser.add_argument(
+        "--task-pools",
+        default="quality,contractnli",
+        help="comma-separated decontaminated task-choice pools",
+    )
 
     parser.add_argument("--rank", type=int, default=16)
     parser.add_argument("--init-std", type=float, default=0.02)
     parser.add_argument("--slots", default="attention,conv,recurrent", help="comma-separated slot families")
+    parser.add_argument(
+        "--recurrent-coordinate-mode",
+        choices=("shared", "qk_value_grouped"),
+        default="shared",
+        help=(
+            "bilateral recurrent-coordinate parameterization: legacy shared transforms "
+            "(default) or left-by-QK-group/right-by-value-head transforms"
+        ),
+    )
     parser.add_argument("--steps", type=int, default=640, help="hard optimizer-step cap")
     parser.add_argument("--learning-rate", type=float, default=3e-4)
     parser.add_argument("--weight-decay", type=float, default=0.0)
@@ -72,7 +92,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--objective",
         default="kl_only",
-        choices=["kl_only", "kl_state", "kl_transition", "kl_transition_state"],
+        choices=[
+            "kl_only", "kl_state", "kl_transition", "kl_transition_state",
+            "choice_kl", "choice_kl_transition",
+        ],
         help=(
             "stage-2 loss: 'kl_only' is the frozen production default (exact pure receiver-policy "
             "forward KL). 'kl_state'/'kl_transition'/'kl_transition_state' are explicit ablations "
@@ -115,6 +138,7 @@ def _config(args: argparse.Namespace) -> Any:
     from kvt.qwen35_refine import Stage2Config
 
     families = tuple(value.strip() for value in args.slots.split(",") if value.strip())
+    task_pools = tuple(value.strip() for value in args.task_pools.split(",") if value.strip())
     return Stage2Config(
         rank=args.rank,
         init_std=args.init_std,
@@ -137,6 +161,9 @@ def _config(args: argparse.Namespace) -> Any:
         kl_position_chunk=args.kl_position_chunk,
         teacher_memo_gb=args.teacher_memo_gb,
         correction_families=families,
+        recurrent_coordinate_mode=args.recurrent_coordinate_mode,
+        data_mode=args.data_mode,
+        task_pools=task_pools,
         recompute_layers=not args.no_recompute,
         objective=args.objective,
         state_loss_weight=args.state_loss_weight,
@@ -159,8 +186,11 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args.offline:
         os.environ["HF_HUB_OFFLINE"] = "1"
-    os.environ["KVT_POLICY_STORE"] = str(args.policy_store.resolve())
-    args.policy_store.mkdir(parents=True, exist_ok=True)
+    if args.data_mode == "policy":
+        if args.policy_store is None:
+            raise ValueError("--policy-store is required for --data-mode policy")
+        os.environ["KVT_POLICY_STORE"] = str(args.policy_store.resolve())
+        args.policy_store.mkdir(parents=True, exist_ok=True)
 
     import torch
 
@@ -172,6 +202,7 @@ def main(argv: list[str] | None = None) -> int:
         freeze_models,
         git_commit,
         prepare_policy_split,
+        prepare_task_choice_split,
         refine_stage2,
         tokenizer_digest,
     )
@@ -215,19 +246,22 @@ def main(argv: list[str] | None = None) -> int:
         local_files_only=args.offline,
     )
     freeze_models(target_bundle.model)
-    split = prepare_policy_split(
-        tokenizer,
-        target_bundle.model,
-        target_name=TARGET,
-        config=config,
-        corpus=args.corpus,
-    )
+    if config.data_mode == "task_choice":
+        split = prepare_task_choice_split(tokenizer, config=config)
+    else:
+        split = prepare_policy_split(
+            tokenizer,
+            target_bundle.model,
+            target_name=TARGET,
+            config=config,
+            corpus=args.corpus,
+        )
     _log(
         "policy_ready",
         heldout=len(split.heldout),
         train=len(split.train),
         token_ids_sha256=split.provenance["token_ids_sha256"],
-        policy_files=split.provenance["policy_files"],
+        policy_files=split.provenance.get("policy_files", []),
     )
 
     _log("load_source", model=SOURCE, device=args.source_device, dtype=args.dtype)
@@ -252,8 +286,8 @@ def main(argv: list[str] | None = None) -> int:
         },
         "stage1_artifact": str(args.base.resolve()),
         "stage1_digest": base.digest(),
-        "corpus": args.corpus,
-        "policy_store": str(args.policy_store.resolve()),
+        "corpus": args.corpus if config.data_mode == "policy" else None,
+        "policy_store": str(args.policy_store.resolve()) if args.policy_store is not None else None,
         "code_commit": git_commit(),
         "environment": environment_provenance(),
         "devices": {"source": args.source_device, "target": args.target_device},

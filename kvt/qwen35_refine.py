@@ -26,12 +26,17 @@ from .qwen35 import multi_step_transition, one_step_transition
 from .qwen35_map import (
     ATTENTION,
     LINEAR,
+    RECURRENT_COORDINATE_MODES,
+    RECURRENT_COORDINATE_QK_VALUE_GROUPED,
+    RECURRENT_COORDINATE_SHARED,
     Qwen35Map,
     correction_name,
     map_state,
     recurrent_coordinate_name,
 )
 from .qwen35_stage2_objective import (
+    OBJECTIVE_CHOICE_KL,
+    OBJECTIVE_CHOICE_KL_TRANSITION,
     OBJECTIVE_KL_ONLY,
     OBJECTIVES,
     ObjectiveError,
@@ -49,6 +54,11 @@ SLOT_FAMILIES: dict[str, tuple[str, ...]] = {
     "recurrent": ("linear_recurrent",),
 }
 ALL_FAMILIES = tuple(SLOT_FAMILIES)
+DATA_POLICY = "policy"
+DATA_TASK_CHOICE = "task_choice"
+DATA_MODES = (DATA_POLICY, DATA_TASK_CHOICE)
+DEFAULT_TASK_POOLS = ("quality", "contractnli")
+TASK_CHOICE_COUNTS = {"quality": 4, "contractnli": 3}
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +91,9 @@ class Stage2Config:
     state_loss_weight: float = 0.0
     transition_loss_weight: float = 0.0
     transition_horizon: int = 1
+    recurrent_coordinate_mode: str = RECURRENT_COORDINATE_SHARED
+    data_mode: str = DATA_POLICY
+    task_pools: tuple[str, ...] = DEFAULT_TASK_POOLS
     objective_spec: ObjectiveSpec = None  # type: ignore[assignment]
 
     def __post_init__(self) -> None:
@@ -117,6 +130,17 @@ class Stage2Config:
         if unknown or not families:
             raise ValueError(f"unknown or empty correction families: {unknown}")
         object.__setattr__(self, "correction_families", families)
+        if self.recurrent_coordinate_mode not in RECURRENT_COORDINATE_MODES:
+            raise ValueError(
+                f"unsupported recurrent coordinate mode: {self.recurrent_coordinate_mode!r}"
+            )
+        if self.data_mode not in DATA_MODES:
+            raise ValueError(f"unsupported stage-2 data mode: {self.data_mode!r}; choose from {DATA_MODES}")
+        task_pools = tuple(dict.fromkeys(self.task_pools))
+        unknown_pools = sorted(set(task_pools) - set(TASK_CHOICE_COUNTS))
+        if unknown_pools or not task_pools:
+            raise ValueError(f"unknown or empty task-choice pools: {unknown_pools}")
+        object.__setattr__(self, "task_pools", task_pools)
         if self.context_length <= self.continuation_cap:
             raise ValueError("context_length must exceed continuation_cap")
         try:
@@ -128,6 +152,12 @@ class Stage2Config:
         except ObjectiveError as exc:
             raise ValueError(str(exc)) from exc
         object.__setattr__(self, "objective_spec", spec)
+        choice_objective = self.objective in (OBJECTIVE_CHOICE_KL, OBJECTIVE_CHOICE_KL_TRANSITION)
+        if choice_objective != (self.data_mode == DATA_TASK_CHOICE):
+            raise ValueError(
+                "choice_kl objectives require data_mode='task_choice', and task_choice data requires "
+                "objective='choice_kl' or 'choice_kl_transition'"
+            )
         if self.transition_horizon > self.continuation_cap:
             raise ValueError("transition_horizon must not exceed continuation_cap")
         if not spec.wants_transition and self.transition_horizon != 1:
@@ -144,6 +174,10 @@ class PolicyDocument:
     token_ids: tuple[int, ...]
     continuation_tokens: int
     thinking: bool
+    answer_rows: tuple[int, ...] = ()
+    choice_token_ids: tuple[int, ...] = ()
+    item_id: str | None = None
+    task_pool: str | None = None
 
     @property
     def prefix_tokens(self) -> int:
@@ -163,6 +197,11 @@ def _config_record(config: Stage2Config) -> dict[str, Any]:
     record = asdict(config)
     if config.transition_horizon == 1:
         record.pop("transition_horizon")
+    if config.recurrent_coordinate_mode == RECURRENT_COORDINATE_SHARED:
+        record.pop("recurrent_coordinate_mode")
+    if config.data_mode == DATA_POLICY:
+        record.pop("data_mode")
+        record.pop("task_pools")
     return record
 
 
@@ -249,6 +288,22 @@ def initialize_corrections(
             if kind != LINEAR:
                 continue
             for side in ("left", "right"):
+                groups = (
+                    1
+                    if config.recurrent_coordinate_mode == RECURRENT_COORDINATE_SHARED
+                    else (
+                        artifact.target_linear_qk_heads
+                        if side == "left"
+                        else artifact.target_linear_value_heads
+                    )
+                )
+                prefix = (
+                    ()
+                    if config.recurrent_coordinate_mode == RECURRENT_COORDINATE_SHARED
+                    else (groups,)
+                )
+                a_shape = (*prefix, artifact.linear_head_dim, config.rank)
+                b_shape = (*prefix, config.rank, artifact.linear_head_dim)
                 a_name = recurrent_coordinate_name(target_layer, side, "a")
                 b_name = recurrent_coordinate_name(target_layer, side, "b")
                 if a_name in weights or b_name in weights:
@@ -259,31 +314,27 @@ def initialize_corrections(
                         )
                     a = weights[a_name].detach().to(device=device, dtype=torch.float32).clone()
                     b = weights[b_name].detach().to(device=device, dtype=torch.float32).clone()
-                    if tuple(a.shape) != (artifact.linear_head_dim, config.rank) or tuple(
-                        b.shape
-                    ) != (config.rank, artifact.linear_head_dim):
+                    if tuple(a.shape) != a_shape or tuple(b.shape) != b_shape:
                         raise ValueError(
                             f"existing recurrent coordinate {side} correction for target layer "
                             f"{target_layer} is not rank {config.rank}"
                         )
                 else:
-                    a = torch.randn(
-                        artifact.linear_head_dim,
-                        config.rank,
-                        generator=generator,
-                        dtype=torch.float32,
-                    ).mul_(config.init_std).to(device)
-                    b = torch.zeros(
-                        config.rank,
-                        artifact.linear_head_dim,
-                        device=device,
-                        dtype=torch.float32,
-                    )
+                    a = torch.randn(*a_shape, generator=generator, dtype=torch.float32).mul_(
+                        config.init_std
+                    ).to(device)
+                    b = torch.zeros(*b_shape, device=device, dtype=torch.float32)
                 a.requires_grad_(True)
                 b.requires_grad_(True)
                 weights[a_name], weights[b_name] = a, b
                 trainable[a_name], trainable[b_name] = a, b
-    refined = _artifact_copy(artifact, weights=weights)
+    metadata = dict(artifact.metadata)
+    if (
+        "recurrent" in config.correction_families
+        and config.recurrent_coordinate_mode == RECURRENT_COORDINATE_QK_VALUE_GROUPED
+    ):
+        metadata["recurrent_coordinate_mode"] = config.recurrent_coordinate_mode
+    refined = _artifact_copy(artifact, weights=weights, metadata=metadata)
     return refined, trainable
 
 
@@ -350,6 +401,38 @@ def receiver_policy_forward_kl(
     return total / positions
 
 
+def choice_restricted_forward_kl(
+    teacher_logits: Any,
+    student_logits: Any,
+    *,
+    answer_rows: Sequence[int],
+    choice_token_ids: Sequence[int],
+) -> Any:
+    """Forward KL after restricting answer-row distributions to valid task choices."""
+
+    import torch
+
+    if teacher_logits.ndim != 2 or tuple(teacher_logits.shape) != tuple(student_logits.shape):
+        raise ValueError("choice KL needs matching [positions, vocabulary] teacher/student logits")
+    rows = tuple(int(row) for row in answer_rows)
+    choices = tuple(int(token) for token in choice_token_ids)
+    if not rows or len(choices) < 2:
+        raise ValueError("choice KL needs at least one answer row and two choice token IDs")
+    if min(rows) < 0 or max(rows) >= teacher_logits.shape[0]:
+        raise ValueError(f"answer rows {rows!r} exceed {teacher_logits.shape[0]} continuation rows")
+    if min(choices) < 0 or max(choices) >= teacher_logits.shape[1]:
+        raise ValueError("choice token ID exceeds the model vocabulary")
+    row_index = torch.tensor(rows, device=student_logits.device, dtype=torch.long)
+    choice_index = torch.tensor(choices, device=student_logits.device, dtype=torch.long)
+    teacher = teacher_logits.to(student_logits.device, dtype=torch.float32).index_select(0, row_index)
+    student = student_logits.float().index_select(0, row_index)
+    teacher = teacher.index_select(1, choice_index)
+    student = student.index_select(1, choice_index)
+    teacher_logp = torch.log_softmax(teacher, dim=-1)
+    student_logp = torch.log_softmax(student, dim=-1)
+    return (teacher_logp.exp() * (teacher_logp - student_logp)).sum(dim=-1).mean()
+
+
 def tokenizer_digest(tokenizer: Any) -> str:
     """Stable digest of the receiver tokenizer implementation and special IDs."""
 
@@ -375,9 +458,120 @@ def policy_documents_digest(documents: Sequence[PolicyDocument]) -> str:
         h.update(str(document.row_index).encode())
         h.update(str(document.continuation_tokens).encode())
         h.update(b"1" if document.thinking else b"0")
+        if document.answer_rows or document.choice_token_ids or document.item_id or document.task_pool:
+            h.update(json.dumps(document.answer_rows).encode())
+            h.update(json.dumps(document.choice_token_ids).encode())
+            h.update(str(document.item_id or "").encode())
+            h.update(str(document.task_pool or "").encode())
         for token in document.token_ids:
             h.update(int(token).to_bytes(8, "little", signed=True))
     return h.hexdigest()
+
+
+def _choice_token_ids(tokenizer: Any, count: int) -> tuple[int, ...]:
+    values = []
+    for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[:count]:
+        ids = tokenizer.encode(f" {letter}", add_special_tokens=False)
+        if len(ids) != 1:
+            raise ValueError(f"task-choice label {letter!r} is not one receiver token: {ids!r}")
+        values.append(int(ids[0]))
+    return tuple(values)
+
+
+def prepare_task_choice_split(tokenizer: Any, *, config: Stage2Config) -> PolicySplit:
+    """Build decontaminated task items with an explicit document-to-query handoff."""
+
+    from .taskdata import task_digest, task_items
+
+    pool_documents: dict[str, dict[str, list[PolicyDocument]]] = {}
+    counts: dict[str, dict[str, int]] = {}
+    for pool in config.task_pools:
+        choices = _choice_token_ids(tokenizer, TASK_CHOICE_COUNTS[pool])
+        counts[pool] = {}
+        pool_documents[pool] = {}
+        for source_split, output_split, limit in (
+            ("val", "heldout", config.heldout_documents),
+            ("train", "train", config.train_documents),
+        ):
+            items = task_items(pool, source_split)
+            counts[pool][output_split] = len(items)
+            pool_documents[pool][output_split] = [
+                _task_choice_document(tokenizer, item, pool=pool, choice_token_ids=choices)
+                for item in items
+            ]
+
+    by_split: dict[str, list[PolicyDocument]] = {}
+    for name, limit in (("heldout", config.heldout_documents), ("train", config.train_documents)):
+        by_split[name] = []
+        offset = 0
+        while len(by_split[name]) < limit:
+            added = False
+            for pool in config.task_pools:
+                documents = pool_documents[pool][name]
+                if offset < len(documents):
+                    by_split[name].append(documents[offset])
+                    added = True
+                    if len(by_split[name]) == limit:
+                        break
+            if not added:
+                break
+            offset += 1
+        if len(by_split[name]) < limit:
+            raise ValueError(
+                f"task-choice pools {config.task_pools!r} provide {len(by_split[name])} {name} items, need {limit}"
+            )
+        by_split[name] = [replace(document, row_index=index) for index, document in enumerate(by_split[name])]
+    documents = (*by_split["heldout"], *by_split["train"])
+    over = [doc.item_id for doc in documents if len(doc.token_ids) > config.context_length]
+    if over:
+        raise ValueError(f"task-choice prompts exceed context_length={config.context_length}: {over[:10]}")
+    over_tail = [doc.item_id for doc in documents if doc.continuation_tokens > config.continuation_cap]
+    if over_tail:
+        raise ValueError(
+            f"task-choice query/options exceed continuation_cap={config.continuation_cap}: {over_tail[:10]}"
+        )
+    provenance = {
+        "mode": DATA_TASK_CHOICE,
+        "task_pools": list(config.task_pools),
+        "task_sha256": {pool: task_digest(pool) for pool in config.task_pools},
+        "pool_counts": counts,
+        "row_order": "pool order, seeded taskdata order; heldout from val then training from train",
+        "handoff": "source maps only the document span; receiver replays native query/options",
+        "kl_rows": "answer-cue rows, restricted and renormalized over valid letter tokens",
+        "token_ids_sha256": policy_documents_digest(documents),
+        "document_lengths": [len(document.token_ids) for document in documents],
+        "continuation_lengths": [document.continuation_tokens for document in documents],
+    }
+    return PolicySplit(
+        heldout=tuple(by_split["heldout"]),
+        train=tuple(by_split["train"]),
+        provenance=provenance,
+    )
+
+
+def _task_choice_document(
+    tokenizer: Any,
+    item: Any,
+    *,
+    pool: str,
+    choice_token_ids: tuple[int, ...],
+) -> PolicyDocument:
+    from .reason import build_ids
+
+    ids, split = build_ids(tokenizer, item, thinking=False)
+    continuation_tokens = len(ids) - split
+    if continuation_tokens < 1:
+        raise ValueError(f"task-choice item {item.id!r} has no receiver query/options tokens")
+    return PolicyDocument(
+        row_index=0,
+        token_ids=tuple(ids),
+        continuation_tokens=continuation_tokens,
+        thinking=False,
+        answer_rows=(continuation_tokens - 1,),
+        choice_token_ids=choice_token_ids,
+        item_id=str(item.id),
+        task_pool=pool,
+    )
 
 
 def _sha256_file(path: Path) -> str:
@@ -1073,11 +1267,19 @@ def refine_stage2(
         else:
             student_logits = student_value
             student_state = None
-        kl = receiver_policy_forward_kl(
-            teacher_logits,
-            student_logits,
-            position_chunk=config.kl_position_chunk,
-        )
+        if config.objective in (OBJECTIVE_CHOICE_KL, OBJECTIVE_CHOICE_KL_TRANSITION):
+            kl = choice_restricted_forward_kl(
+                teacher_logits,
+                student_logits,
+                answer_rows=document.answer_rows,
+                choice_token_ids=document.choice_token_ids,
+            )
+        else:
+            kl = receiver_policy_forward_kl(
+                teacher_logits,
+                student_logits,
+                position_chunk=config.kl_position_chunk,
+            )
         state = None
         if spec.wants_state:
             state = normalized_state_loss(
@@ -1166,7 +1368,11 @@ def refine_stage2(
                     else {}
                 ),
             },
-            "objective_description": "receiver-policy full-vocabulary forward KL"
+            "objective_description": (
+                "receiver-policy full-vocabulary forward KL"
+                if config.objective not in (OBJECTIVE_CHOICE_KL, OBJECTIVE_CHOICE_KL_TRANSITION)
+                else "receiver-native choice-restricted forward KL at answer rows"
+            )
             + (" + normalized typed-cache state MSE" if spec.wants_state else "")
             + (
                 (
@@ -1184,6 +1390,8 @@ def refine_stage2(
             "heldout_first": config.heldout_documents,
             "train_next": config.train_documents,
             "continuation_cap": config.continuation_cap,
+            "data_mode": config.data_mode,
+            "task_pools": list(config.task_pools) if config.data_mode == DATA_TASK_CHOICE else None,
             "resume_key": resume_key,
             "policy": split.provenance,
             "run_provenance": dict(provenance),
@@ -1211,6 +1419,12 @@ def refine_stage2(
 
 __all__ = [
     "ALL_FAMILIES",
+    "DATA_MODES",
+    "DATA_POLICY",
+    "DATA_TASK_CHOICE",
+    "DEFAULT_TASK_POOLS",
+    "OBJECTIVE_CHOICE_KL",
+    "OBJECTIVE_CHOICE_KL_TRANSITION",
     "OBJECTIVE_KL_ONLY",
     "OBJECTIVES",
     "PolicyDocument",
@@ -1220,6 +1434,7 @@ __all__ = [
     "Stage2Config",
     "TeacherMemo",
     "apply_correction_state",
+    "choice_restricted_forward_kl",
     "correction_state",
     "environment_provenance",
     "freeze_models",
@@ -1231,6 +1446,7 @@ __all__ = [
     "optimize_corrections",
     "policy_documents_digest",
     "prepare_policy_split",
+    "prepare_task_choice_split",
     "receiver_policy_forward_kl",
     "refine_stage2",
     "tokenizer_digest",

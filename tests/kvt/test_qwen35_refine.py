@@ -174,6 +174,99 @@ def test_recurrent_coordinate_correction_has_nonzero_effect_and_gradients() -> N
         assert torch.count_nonzero(gradient) > 0
 
 
+def test_shared_recurrent_coordinate_mode_remains_exact_default() -> None:
+    implicit, implicit_trainable = initialize_corrections(
+        _artifact(), _cfg(correction_families=("recurrent",)), device="cpu"
+    )
+    explicit, explicit_trainable = initialize_corrections(
+        _artifact(),
+        _cfg(correction_families=("recurrent",), recurrent_coordinate_mode="shared"),
+        device="cpu",
+    )
+
+    assert implicit.digest() == explicit.digest()
+    assert "recurrent_coordinate_mode" not in implicit.metadata
+    assert implicit_trainable.keys() == explicit_trainable.keys()
+    for name in implicit_trainable:
+        assert torch.equal(implicit_trainable[name], explicit_trainable[name])
+
+
+def test_qk_value_grouped_recurrent_coordinates_use_qk_left_and_value_right_groups(
+    tmp_path: Path,
+) -> None:
+    base = _artifact()
+    base.target_linear_qk_heads = 1
+    base.weights[weight_name(1, "linear_conv_q")] = torch.ones(2, 1)
+    base.weights[weight_name(1, "linear_conv_k")] = torch.ones(2, 1)
+    refined, trainable = initialize_corrections(
+        base,
+        _cfg(
+            rank=1,
+            correction_families=("recurrent",),
+            recurrent_coordinate_mode="qk_value_grouped",
+        ),
+        device="cpu",
+    )
+    left_a, left_b = refined.recurrent_coordinate_correction(1)[0]
+    right_a, right_b = refined.recurrent_coordinate_correction(1)[1]
+    assert left_a.shape == (1, 2, 1)
+    assert left_b.shape == (1, 1, 2)
+    assert right_a.shape == (2, 2, 1)
+    assert right_b.shape == (2, 1, 2)
+    assert refined.metadata["recurrent_coordinate_mode"] == "qk_value_grouped"
+
+    with torch.no_grad():
+        for tensor in trainable.values():
+            tensor.zero_()
+        left_a[0, 0, 0] = 1.0
+        left_b[0, 0, 0] = 1.0
+        right_a[1, 1, 0] = 1.0
+        right_b[1, 0, 1] = 1.0
+    mapped = map_state(refined, _source(), compute_dtype=torch.float32)
+    original = map_state(base, _source(), compute_dtype=torch.float32)
+    actual = mapped.layers[1].recurrent_state
+    expected = original.layers[1].recurrent_state.clone()
+    expected[:, :, 0, :] *= 2
+    expected[:, 1, :, 1] *= 2
+    torch.testing.assert_close(actual, expected)
+
+    actual.square().mean().backward()
+    coordinate_names = {
+        recurrent_coordinate_name(1, side, factor)
+        for side in ("left", "right")
+        for factor in ("a", "b")
+    }
+    assert all(trainable[name].grad is not None for name in coordinate_names)
+
+    path = tmp_path / "grouped-coordinate.safetensors"
+    refined.save(path)
+    restored = load(path)
+    assert restored.digest() == refined.digest()
+    assert restored.recurrent_coordinate_mode == "qk_value_grouped"
+
+
+def test_qk_value_grouped_recurrent_coordinate_shape_validation() -> None:
+    base = _artifact()
+    base.metadata["recurrent_coordinate_mode"] = "qk_value_grouped"
+    for side in ("left", "right"):
+        base.weights[recurrent_coordinate_name(1, side, "a")] = torch.zeros(2, 1)
+        base.weights[recurrent_coordinate_name(1, side, "b")] = torch.zeros(1, 2)
+    with pytest.raises(ValueError, match="rank-3 tensors"):
+        base.__post_init__()
+
+
+def test_stage2_cli_plumbs_grouped_recurrent_coordinates_and_defaults_shared() -> None:
+    from tools.refine_qwen35_stage2 import _config, build_parser
+
+    parser = build_parser()
+    required = ["--base", "base.safetensors", "--output", "out.safetensors", "--policy-store", "policy"]
+    assert _config(parser.parse_args(required)).recurrent_coordinate_mode == "shared"
+    grouped = parser.parse_args(
+        [*required, "--recurrent-coordinate-mode", "qk_value_grouped"]
+    )
+    assert _config(grouped).recurrent_coordinate_mode == "qk_value_grouped"
+
+
 def test_recurrent_coordinate_correction_to_digest_and_round_trip(tmp_path: Path) -> None:
     refined, _ = initialize_corrections(
         _artifact(), _cfg(correction_families=("recurrent",)), device="cpu"
@@ -595,10 +688,103 @@ def test_stage2_config_default_objective_is_pure_kl_only_bit_for_bit() -> None:
     assert config.objective_spec.state_weight == 0.0
     assert config.objective_spec.transition_weight == 0.0
     assert config.transition_horizon == 1
+    assert config.data_mode == "policy"
+    assert config.task_pools == ("quality", "contractnli")
 
     from kvt.qwen35_refine import _config_record
 
     assert "transition_horizon" not in _config_record(config)
+    assert "data_mode" not in _config_record(config)
+    assert "task_pools" not in _config_record(config)
+
+
+def test_task_choice_mode_requires_a_choice_objective() -> None:
+    from kvt.qwen35_refine import OBJECTIVE_CHOICE_KL
+
+    with pytest.raises(ValueError, match="choice_kl objectives require"):
+        _cfg(data_mode="task_choice")
+    with pytest.raises(ValueError, match="choice_kl objectives require"):
+        _cfg(objective=OBJECTIVE_CHOICE_KL)
+    config = _cfg(data_mode="task_choice", objective=OBJECTIVE_CHOICE_KL)
+    assert config.objective_spec.label == OBJECTIVE_CHOICE_KL
+
+
+def test_choice_restricted_forward_kl_ignores_non_choice_vocabulary() -> None:
+    from kvt.qwen35_refine import choice_restricted_forward_kl
+
+    teacher = torch.tensor([[2.0, 0.0, -1.0, 100.0], [0.0, 1.0, 3.0, -100.0]])
+    student = torch.tensor([[1.0, 0.0, -2.0, -100.0], [0.0, 2.0, 1.0, 100.0]], requires_grad=True)
+    value = choice_restricted_forward_kl(
+        teacher,
+        student,
+        answer_rows=(1,),
+        choice_token_ids=(0, 1, 2),
+    )
+    expected_teacher = torch.log_softmax(teacher[1, :3], dim=-1)
+    expected_student = torch.log_softmax(student[1, :3], dim=-1)
+    expected = (expected_teacher.exp() * (expected_teacher - expected_student)).sum()
+    assert torch.allclose(value, expected)
+    value.backward()
+    assert student.grad is not None
+    assert student.grad[0].abs().sum() == 0
+    assert student.grad[:, 3].abs().sum() == 0
+
+
+def test_task_choice_document_maps_only_document_and_scores_answer_cue(monkeypatch) -> None:
+    from kvt.qwen35_refine import _task_choice_document
+
+    class Tok:
+        def encode(self, text, add_special_tokens=False):
+            del add_special_tokens
+            return [ord(ch) for ch in text]
+
+    item = SimpleNamespace(id="q1", context="DOC", question="QUESTION", answer="A")
+    monkeypatch.setattr("kvt.reason.build_ids", lambda tok, it, thinking: ([10, 11, 20, 21, 22], 2))
+    document = _task_choice_document(Tok(), item, pool="quality", choice_token_ids=(30, 31, 32, 33))
+    assert document.prefix_tokens == 2
+    assert document.token_ids[document.prefix_tokens:] == (20, 21, 22)
+    assert document.answer_rows == (2,)
+    assert document.choice_token_ids == (30, 31, 32, 33)
+    assert document.task_pool == "quality"
+
+
+def test_prepare_task_choice_split_interleaves_initial_pools(monkeypatch) -> None:
+    from kvt.qwen35_refine import OBJECTIVE_CHOICE_KL, prepare_task_choice_split
+
+    class Tok:
+        def encode(self, text, add_special_tokens=False):
+            del add_special_tokens
+            if text in (" A", " B", " C", " D"):
+                return [{" A": 30, " B": 31, " C": 32, " D": 33}[text]]
+            return [1]
+
+    def items(pool, split):
+        return [
+            SimpleNamespace(id=f"{pool}-{split}-{i}", context="doc", question="question", answer="A")
+            for i in range(3)
+        ]
+
+    monkeypatch.setattr("kvt.taskdata.task_items", items)
+    monkeypatch.setattr("kvt.taskdata.task_digest", lambda pool: f"digest-{pool}")
+    monkeypatch.setattr("kvt.reason.build_ids", lambda tok, item, thinking: ([10, 11, 20, 21], 2))
+    config = _cfg(
+        data_mode="task_choice",
+        objective=OBJECTIVE_CHOICE_KL,
+        heldout_documents=4,
+        train_documents=4,
+    )
+    split = prepare_task_choice_split(Tok(), config=config)
+    assert [document.task_pool for document in split.heldout] == [
+        "quality", "contractnli", "quality", "contractnli"
+    ]
+    assert [document.task_pool for document in split.train] == [
+        "quality", "contractnli", "quality", "contractnli"
+    ]
+    assert split.provenance["task_sha256"] == {
+        "quality": "digest-quality",
+        "contractnli": "digest-contractnli",
+    }
+    assert split.provenance["handoff"].startswith("source maps only the document")
 
 
 def test_stage2_config_rejects_mismatched_objective_and_weight_combinations() -> None:

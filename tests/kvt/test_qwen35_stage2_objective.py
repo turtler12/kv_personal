@@ -68,6 +68,21 @@ def test_unsupported_objective_label_fails_closed() -> None:
         specification("not_a_real_objective")
 
 
+def test_choice_objectives_resolve_kl_and_optional_transition() -> None:
+    from kvt.qwen35_stage2_objective import (
+        OBJECTIVE_CHOICE_KL,
+        OBJECTIVE_CHOICE_KL_TRANSITION,
+    )
+
+    choice = specification(OBJECTIVE_CHOICE_KL)
+    assert choice.kl_weight == 1.0
+    assert not choice.wants_transition
+    transitioned = specification(OBJECTIVE_CHOICE_KL_TRANSITION, transition_weight=0.2)
+    assert transitioned.kl_weight == 1.0
+    assert transitioned.transition_weight == 0.2
+    assert transitioned.wants_transition
+
+
 def test_combine_matches_kl_only_exactly_for_the_default_objective() -> None:
     spec = specification(OBJECTIVE_KL_ONLY)
     kl = torch.tensor(1.25)

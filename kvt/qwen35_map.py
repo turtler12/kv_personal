@@ -40,6 +40,12 @@ SLOTS = (
 )
 CORRECTION_FACTORS = ("a", "b")
 RECURRENT_COORDINATE_SIDES = ("left", "right")
+RECURRENT_COORDINATE_SHARED = "shared"
+RECURRENT_COORDINATE_QK_VALUE_GROUPED = "qk_value_grouped"
+RECURRENT_COORDINATE_MODES = (
+    RECURRENT_COORDINATE_SHARED,
+    RECURRENT_COORDINATE_QK_VALUE_GROUPED,
+)
 ATTENTION_KEY_SPACES = ("cache", "content")
 
 _TYPE_ALIASES = {
@@ -359,6 +365,13 @@ class Qwen35Map:
     def _validate_recurrent_coordinate_corrections(self) -> None:
         """Validate optional near-identity transforms over both recurrent cell axes."""
 
+        mode = self.recurrent_coordinate_mode
+        if mode == RECURRENT_COORDINATE_QK_VALUE_GROUPED:
+            if self.target_linear_value_heads % self.target_linear_qk_heads:
+                raise ValueError(
+                    "qk-value-grouped recurrent coordinates require target value heads "
+                    "to be divisible by target QK heads"
+                )
         for target_layer, kind in enumerate(self.target_layer_types):
             factors = {
                 (side, factor): self.weights.get(
@@ -382,25 +395,58 @@ class Qwen35Map:
             for side in RECURRENT_COORDINATE_SIDES:
                 a = factors[(side, "a")]
                 b = factors[(side, "b")]
-                if a.ndim != 2 or b.ndim != 2:
+                groups = (
+                    1
+                    if mode == RECURRENT_COORDINATE_SHARED
+                    else (
+                        self.target_linear_qk_heads
+                        if side == "left"
+                        else self.target_linear_value_heads
+                    )
+                )
+                ndim = 2 if mode == RECURRENT_COORDINATE_SHARED else 3
+                if a.ndim != ndim or b.ndim != ndim:
                     raise ValueError(
                         f"target layer {target_layer} recurrent coordinate {side} correction "
-                        "requires rank-2 tensors"
+                        f"requires rank-{ndim} tensors in {mode!r} mode"
                     )
+                expected_a_prefix = (
+                    () if mode == RECURRENT_COORDINATE_SHARED else (groups,)
+                )
+                expected_b_prefix = expected_a_prefix
                 if (
-                    a.shape[0] != self.linear_head_dim
-                    or b.shape[1] != self.linear_head_dim
+                    tuple(a.shape[:-2]) != expected_a_prefix
+                    or tuple(b.shape[:-2]) != expected_b_prefix
+                    or a.shape[-2] != self.linear_head_dim
+                    or b.shape[-1] != self.linear_head_dim
                 ):
+                    expected_axes = (
+                        f"{self.linear_head_dim}x{self.linear_head_dim} recurrent axes"
+                        if mode == RECURRENT_COORDINATE_SHARED
+                        else (
+                            f"{groups} group(s) of {self.linear_head_dim}x"
+                            f"{self.linear_head_dim} recurrent axes"
+                        )
+                    )
                     raise ValueError(
                         f"target layer {target_layer} recurrent coordinate {side} correction "
                         f"shapes {tuple(a.shape)} @ {tuple(b.shape)} do not match "
-                        f"{self.linear_head_dim}x{self.linear_head_dim} recurrent axes"
+                        f"{expected_axes}"
                     )
-                if a.shape[1] != b.shape[0] or a.shape[1] < 1:
+                if a.shape[-1] != b.shape[-2] or a.shape[-1] < 1:
                     raise ValueError(
                         f"target layer {target_layer} recurrent coordinate {side} correction "
                         f"rank mismatch: {tuple(a.shape)} @ {tuple(b.shape)}"
                     )
+
+    @property
+    def recurrent_coordinate_mode(self) -> str:
+        """Coordinate parameterization, defaulting to the legacy shared transform."""
+
+        mode = str(self.metadata.get("recurrent_coordinate_mode", RECURRENT_COORDINATE_SHARED))
+        if mode not in RECURRENT_COORDINATE_MODES:
+            raise ValueError(f"unsupported recurrent coordinate mode: {mode!r}")
+        return mode
 
     @property
     def n_target(self) -> int:
@@ -747,6 +793,8 @@ def map_state(
                 recurrent,
                 artifact.recurrent_coordinate_correction(target_index),
                 artifact.linear_head_dim,
+                mode=artifact.recurrent_coordinate_mode,
+                qk_heads=artifact.target_linear_qk_heads,
                 label=f"target layer {target_index} recurrent",
                 compute_dtype=compute_dtype,
             )
@@ -1029,6 +1077,8 @@ def _apply_recurrent_coordinate_correction(
     correction: tuple[tuple[Any, Any], tuple[Any, Any]] | None,
     head_dim: int,
     *,
+    mode: str,
+    qk_heads: int,
     label: str,
     compute_dtype: Any | None,
 ) -> Any:
@@ -1050,10 +1100,25 @@ def _apply_recurrent_coordinate_correction(
         value.to(device=output.device, dtype=work_dtype)
         for value in (left_a, left_b, right_a, right_b)
     )
-    left_hidden = torch.einsum("ri,...ij->...rj", left_b, output)
-    output = output + torch.einsum("ir,...rj->...ij", left_a, left_hidden)
-    right_hidden = torch.einsum("...ij,jr->...ir", output, right_a)
-    return output + torch.einsum("...ir,rj->...ij", right_hidden, right_b)
+    if mode == RECURRENT_COORDINATE_SHARED:
+        left_hidden = torch.einsum("ri,...ij->...rj", left_b, output)
+        output = output + torch.einsum("ir,...rj->...ij", left_a, left_hidden)
+        right_hidden = torch.einsum("...ij,jr->...ir", output, right_a)
+        return output + torch.einsum("...ir,rj->...ij", right_hidden, right_b)
+    if mode != RECURRENT_COORDINATE_QK_VALUE_GROUPED:
+        raise ValueError(f"unsupported recurrent coordinate mode: {mode!r}")
+    value_heads = shape[1]
+    if value_heads % qk_heads:
+        raise ValueError(
+            f"{label} has {value_heads} value heads, not divisible by {qk_heads} QK heads"
+        )
+    values_per_qk = value_heads // qk_heads
+    grouped = output.reshape(shape[0], qk_heads, values_per_qk, head_dim, head_dim)
+    left_hidden = torch.einsum("qri,bqvij->bqvrj", left_b, grouped)
+    grouped = grouped + torch.einsum("qir,bqvrj->bqvij", left_a, left_hidden)
+    output = grouped.reshape(shape)
+    right_hidden = torch.einsum("bhij,hjr->bhir", output, right_a)
+    return output + torch.einsum("bhir,hrj->bhij", right_hidden, right_b)
 
 
 def _cache_layers(cache: Any) -> list[Any]:
