@@ -914,7 +914,7 @@ def _apply_attention(
             f"{artifact.source_attention_heads}x{artifact.attention_head_dim}"
         )
     work_dtype = compute_dtype or weight.dtype
-    work = [tensor.to(device=weight.device, dtype=work_dtype) for tensor in tensors]
+    work = list(tensors)
     content_keys = slot == "attn_key" and artifact.metadata.get("attention_key_space") == "content"
     source_rope = artifact.metadata.get("source_attention_rope") if content_keys else None
     target_rope = artifact.metadata.get("target_attention_rope") if content_keys else None
@@ -929,7 +929,10 @@ def _apply_attention(
         chunks = []
         for start in range(0, sequence, _ATTENTION_SEQUENCE_CHUNK):
             stop = min(sequence, start + _ATTENTION_SEQUENCE_CHUNK)
-            parts = [tensor[:, :, start:stop, :] for tensor in work]
+            parts = [
+                tensor[:, :, start:stop, :].to(device=weight.device, dtype=work_dtype)
+                for tensor in work
+            ]
             if source_rope is not None:
                 parts = [
                     rotate_attention_keys(
@@ -994,7 +997,10 @@ def _apply_attention(
         chunks = []
         for start in range(0, sequence, _ATTENTION_SEQUENCE_CHUNK):
             stop = min(sequence, start + _ATTENTION_SEQUENCE_CHUNK)
-            parts = [tensor[:, :, start:stop, :] for tensor in work]
+            parts = [
+                tensor[:, :, start:stop, :].to(device=weight.device, dtype=work_dtype)
+                for tensor in work
+            ]
             if source_rope is not None:
                 parts = [
                     rotate_attention_keys(
