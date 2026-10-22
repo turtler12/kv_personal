@@ -16,3 +16,7 @@ natives = { "qwen3.5-2b" = "hf", "qwen3.5-27b" = "hf" }
 # causal attention, float noise).
 [speed]
 prefill_chunk = 8192
+# 2B->27B stage-1 moments are 148 GB per checkpoint slot; an A/B save needs old slot + tmp + the other slot (~444 GB):
+# more than /dev/shm (469 GB, minus 85 GB weights) or the 500 GB disk. No mid-pass checkpoints (a crash restarts the
+# remaining docs from the last good slot).
+moments_checkpoint_docs = 1000
