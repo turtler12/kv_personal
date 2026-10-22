@@ -117,3 +117,10 @@ Results: (pending) `/workspace/kvt/{stats,maps,results,runs/mistral}`; sweep tab
 Logic: `configs/pipelines/glm.toml`; sup1k; stage-1 docs generic-mix-v1-glm5.3; answers: 332 / 1380 reused (z-ai fp8
 rows), 1048 to generate on OpenRouter (Z.AI fp8, ~3.2M prompt tokens); natives on OpenRouter; thinking always on.
 Needs a big pod (GLM-5.3 753B FP8 ~760 GB): 8x H200 or >= 4x B300 with the memory-derived layout.
+
+Progress:
+- 2026-10-22 05:54 the stage-2 answer set is COMPLETE: policy/glm5.3/a68edeaa46a6ebfa, 1380 rows (332 reused + 1048
+  generated on OpenRouter z-ai fp8 from the 4x H200 pod's CPU side), pushed to /workspace. Two fixes on lily on the way:
+  raw-file names escape '/' in row ids (be512014); a thinking-on reply with 0 reasoning tokens (GLM-5.3 thinks adaptively
+  even at effort high) is kept as an empty reasoning block, not a ServedDrift (72b03e1d).
+- Next (morning, big pod): stage-1 nu sweep -> nu -> stage 2 -> think_only evals, on branch tp (tensor parallel).
