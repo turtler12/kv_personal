@@ -321,6 +321,8 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
             from kvt.controls.finetune import apply_control
 
             decoder = apply_control(decoder, paths.hot(paths.control_rel(pair.name, arm.control_key)))
+    if hasattr(decoder, "record_inputs"):   # hybrid adapters: the decoder never calls to_slots (kvt/models/qwen3_5.py)
+        decoder.record_inputs = False
     from kvt.gen.local import LocalGenerator, served_hf
 
     gen = None if spec.mode == "choice" else LocalGenerator.from_adapter(decoder, speed=speed, loop=rules.loop)
