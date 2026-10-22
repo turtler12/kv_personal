@@ -93,7 +93,9 @@ Progress:
   Knee: the drop is at nu 8 (2.53 -> 1.51); 12 is 4.5% and 16 a further 1.3% lower. Rule fallback (smallest nu within
   1% of the best): 16. `configs/pipelines/mistral.toml` drafted with sup1k_nu16, screen6 (zebralogic@off), n = 100.
 - 00:50 nu-independent steps launched on the B300 while nu is pending (`kvt run ... --only native --only answers`).
-- next: nu (user) -> stage 2 -> screen6 x 100 -> `final_plots/ministral-3b_mistral-128b.png`.
+- 01:06 no nu from the user after ~30 min -> the rule's nu 16 (sup1k_nu16); runner restarted with the fit
+  (`--takeover --no-restore`; the running 128B natives were adopted). The fit (stage-1 solve + stage 2) follows them.
+- next: stage 2 -> map evals -> screen6 x 100 plot -> `final_plots/ministral-3b_mistral-128b.png`.
 
 Results: (pending) `/workspace/kvt/{stats,maps,results,runs/mistral}`; sweep table + knee plot under
 `stats/ministral-3b__mistral-128b/<stats_key>/nu-sweep-<key>/`.
