@@ -145,8 +145,10 @@ def answers_rows_rel(receiver: str, answers_key: str) -> str:
 
 
 def answers_raw_rel(receiver: str, answers_key: str, rid: str) -> str:
-    """Raw OpenRouter reply of row ``rid`` (paid; durable)."""
-    return f"{policy_rel(receiver, answers_key)}/_raw/{_seg(rid)}.json"
+    """Raw OpenRouter reply of row ``rid`` (paid; durable). Row ids may hold path separators (``code:owner/repo#0``):
+    those are escaped (``/`` -> ``%2F``, ``\\`` -> ``%5C``), every other id keeps its file name."""
+    safe = rid.replace("%", "%25").replace("/", "%2F").replace("\\", "%5C") if any(c in rid for c in "/\\") else rid
+    return f"{policy_rel(receiver, answers_key)}/_raw/{_seg(safe)}.json"
 
 
 def stats_rel(pair: str, stats_key: str) -> str:

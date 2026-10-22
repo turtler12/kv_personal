@@ -22,7 +22,8 @@ for RUN in $(ls -td "$PROJ"/*/subagents/workflows/wf_* 2> /dev/null | xargs -n1 
   done
 done
 # (the 4x H200 ladder pod was stopped by the user 2026-10-22 ~02:50 UTC after the ladder finished)
-timeout 40 ssh -o BatchMode=yes -o ConnectTimeout=15 -p 45840 -i ~/.ssh/id_ed25519 root@91.199.227.82 \
-  'nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader | tr "\n" " "; tail -n 1 /root/weights.log 2>/dev/null; cd /root/kvc 2>/dev/null && source scripts/env.sh >/dev/null 2>&1 && for p in configs/pipelines/mistral.toml; do [ -f $KVT_HOT/_hot/ledger.sqlite ] && python -m kvt status $p 2>&1 | head -n 2; done' \
-  2> /dev/null | sed 's/^/  b300: /' || echo "  b300 pod: UNREACHABLE"
+# (the 2x B300 was stopped by the user 2026-10-22 ~03:50 UTC; the 4x H200 TP pod is the only pod overnight)
+timeout 40 ssh -o BatchMode=yes -o ConnectTimeout=15 -p 10759 -i ~/.ssh/id_ed25519 root@213.181.111.140 \
+  'nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader | tr "\n" " "; tail -n 1 /root/bootstrap.log 2>/dev/null; df -h / | tail -1 | awk "{print \"disk \" \$4 \" free\"}"' \
+  2> /dev/null | sed 's/^/  h200: /' || echo "  h200 pod: UNREACHABLE"
 echo "  disk: $(df -h / | awk 'NR==2 {print $4 " free"}')"
