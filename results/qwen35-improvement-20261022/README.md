@@ -223,4 +223,4 @@ Receiver replay improves the promoted mapper but does not close the gap: at 1,02
 
 The promoted mapper's larger joint attention maps increase fused M0 TTFT to 456.1 ms for the context split and 434.3 ms for the full split. This is 1.77x and 1.86x faster than native 27B respectively, but slower than the smaller attention-oriented mapper because joint maps increase mapping cost. Quality and speed therefore both enter the final promotion decision.
 
-Raw benchmark and timing logs are archived under `raw/` in this result directory. `SHA256SUMS` currently covers 16 evidence files and can be verified with `shasum -a 256 -c SHA256SUMS` from the result directory.
+Raw benchmark and timing logs are archived under `raw/` in this result directory. `SHA256SUMS` currently covers 16 evidence files and can be verified from the repository root with `shasum -a 256 -c results/qwen35-improvement-20261022/SHA256SUMS`.
