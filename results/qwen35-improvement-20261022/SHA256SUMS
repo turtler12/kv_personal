@@ -38,3 +38,4 @@ b4ec5076cc5be53140c5b1da3c3fde55f40ab57d597334ced9f33cac59dd3b50  results/qwen35
 0033064af13ffb52d2a594d98cc596f0784fda305add1c3f2257f88a619b60b1  results/qwen35-improvement-20261022/raw/acceptance/local8-choice-grouped-lb-recurrent-step8-five.json
 e66fbcf9801ad7eab776ac1e2adcd61df75b2ab2299d7c572ca032a5f4203b0f  results/qwen35-improvement-20261022/raw/acceptance/local8-choice-grouped-qclb-recurrent-step8-five.json
 7930673f4a8f39562ad1f4e7d791f43a6191860a0189c67f2cfd70f8915fab18  results/qwen35-improvement-20261022/raw/acceptance/local8-choice-grouped-lb-recurrent-step36-five.json
+6dce70845bdbad622be7ddeeb30f693977cfba12833881c874ca14d2123ae5af  results/qwen35-improvement-20261022/raw/training/grouped-lb-recurrent-v1.log
