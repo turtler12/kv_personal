@@ -19,9 +19,13 @@ heads do not split 8 ways, so every rank holds its whole attention and only its 
 (one all-reduce per block; checked TP4 vs TP1 on H200, `docs/TP_VALIDATION.md` section 7). Answers, natives and the
 QMSum judge run on OpenRouter (0 GPUs). The nu sweep re-launches itself at the same degree as the fit node.
 
-**Thin margin on 8x H200**: 119.8 GB planned per GPU of 141 (21 GB free for CUDA / NCCL / the stage-2 packs, which
-size themselves from free memory). A tensor-parallel layout leaves 12.5 % free (`placement.TP_RESERVE`), the layer
-split 25 %. If it OOMs, fall back (section 7).
+**Margin on 8x H200**: 119.8 GB planned per GPU. A real H200 reports 150.1 GB (`torch` total memory; `--gpus 8x141`
+is the conservative proxy), so the pod plans with 131.3 GB usable and ≈30 GB stays free for CUDA / NCCL / the
+working set and the stage-2 packs (they size themselves from free memory). A tensor-parallel layout leaves 12.5 %
+free (`placement.TP_RESERVE`), the layer split 25 %. Measured on 4x H200 with the 4-layer GLM-5.3 cut (section 4
+command, TP 4, Flash expert-only): stage-1 capture peaked at 47 GiB per GPU over 24.5 GB of weights, i.e. ≈26 GB of
+capture working set at 32768 tokens (more than the planner's 11.1 GB). At TP 8: ≈109 + 26 ≈ 135 GB of 150. If it
+OOMs, fall back (section 7).
 
 Pod requirements: **local disk >= 1.5 TB** where `/root/kvt` lives (GLM-5.3 745 GB + Flash 60 GB on disk:
 `hf_cache = "disk"` = `$KVT_HOT/_hot/weights`; venv; moments; slot caches), **host RAM >= 1 TB** (1.5 TB is safer:

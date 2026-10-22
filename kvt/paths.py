@@ -1,5 +1,7 @@
 """Every artifact path of kvt, and the ONLY reader of ``KVT_*`` variables: ``KVT_DURABLE`` / ``KVT_HOT`` (set by
-``scripts/env.sh``), ``KVT_POD`` (the pod id, :func:`pod_id`) and ``KVT_TP_LOCKSTEP`` (:func:`tp_lockstep`).
+``scripts/env.sh``), ``KVT_POD`` (the pod id, :func:`pod_id`), ``KVT_TP_LOCKSTEP`` (:func:`tp_lockstep`) and the tensor-parallel
+plumbing / A-B switches (:func:`tp_timeout_s`, :func:`tp_source_sharded`, :func:`tp_split_source`,
+:func:`fp8_kernel_dir_env`).
 
 Code writes to hot (``$KVT_HOT``, local disk); the single push writer mirrors hot to durable (``$KVT_DURABLE``, the
 geesefs volume) by relpath, and restore copies back by relpath. So every artifact is named by a *relpath* (``*_rel``
@@ -21,6 +23,10 @@ ENV_DURABLE = "KVT_DURABLE"
 ENV_HOT = "KVT_HOT"
 ENV_POD = "KVT_POD"
 ENV_TP_LOCKSTEP = "KVT_TP_LOCKSTEP"
+ENV_TP_TIMEOUT = "KVT_TP_TIMEOUT_S"             # seconds a TP collective may wait (kvt.dist.group.timeout)
+ENV_TP_SOURCE_SHARDED = "KVT_TP_SOURCE_SHARDED"  # runner -> rank processes: the plan's source sharding ("1" / "0")
+ENV_TP_SPLIT_SOURCE = "KVT_TP_SPLIT_SOURCE"      # "0": every rank prefills every replicated-source doc (A/B, exact)
+ENV_FP8_KERNEL_DIR = "KVT_FP8_KERNEL_DIR"        # local finegrained-fp8 kernel snapshot (kvt.models.mla_dsa)
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
 ARM_KINDS = ("native", "mapped", "control")
@@ -69,6 +75,33 @@ def tp_lockstep() -> bool:
     """``$KVT_TP_LOCKSTEP`` = 1: tensor-parallel rank processes run the ``kvt.dist.tp.lockstep`` debug checks (ranks
     compare values every rank must compute identically; off = no communication)."""
     return os.environ.get(ENV_TP_LOCKSTEP, "") == "1"
+
+
+def tp_timeout_s() -> float | None:
+    """``$KVT_TP_TIMEOUT_S``: seconds a tensor-parallel collective may wait for the other ranks (unset / empty: None,
+    the caller's default, ``kvt.dist.group.TIMEOUT_S``)."""
+    value = os.environ.get(ENV_TP_TIMEOUT, "")
+    return float(value) if value else None
+
+
+def tp_source_sharded() -> bool | None:
+    """``$KVT_TP_SOURCE_SHARDED`` as the runner sets it for a tensor-parallel step's rank processes: True / False =
+    the plan shards / replicates the source (``Layout.source_tp``); None when unset or not ``"0"`` / ``"1"`` (a
+    hand-launched rank re-derives it, ``kvt.models.placement.rank_layout``)."""
+    value = os.environ.get(ENV_TP_SOURCE_SHARDED)
+    return None if value not in ("0", "1") else value == "1"
+
+
+def tp_split_source() -> bool:
+    """``$KVT_TP_SPLIT_SOURCE`` not ``"0"`` (default on): tensor-parallel stage 1 / stage 2 split a replicated
+    source's prefills over the ranks and all-gather the slots (bitwise the same slots; ``"0"`` = every rank prefills
+    every doc, the A/B reference)."""
+    return os.environ.get(ENV_TP_SPLIT_SOURCE, "1") != "0"
+
+
+def fp8_kernel_dir_env() -> str | None:
+    """``$KVT_FP8_KERNEL_DIR``: a local ``kernels-community/finegrained-fp8`` snapshot dir (unset / empty: None)."""
+    return os.environ.get(ENV_FP8_KERNEL_DIR) or None
 
 
 def repo_root() -> Path:

@@ -37,6 +37,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
         "numerics", "activation-size estimate for recompute 'auto' (memory only)"),
     "kvt/controls/finetune.py::ACT_SHARE": ("numerics", "recompute 'auto' threshold (memory only)"),
     "kvt/controls/finetune.py::_NO_SPEED": ("numerics", "controls' batching (batch 1, no token cap): speed only"),
+    # ---- dist
+    "kvt/dist/group.py::TIMEOUT_S": ("ops", "TP collective timeout (KVT_TP_TIMEOUT_S overrides; plumbing only)"),
     # ---- engine
     "kvt/engine/padded.py::BUCKET_MIN": ("numerics", "smallest decode bucket (hidden_constants R8)"),
     "kvt/engine/padded.py::LOOKAHEAD": ("numerics", "decode-state tokens past a row's need for the host's one-step lag"),

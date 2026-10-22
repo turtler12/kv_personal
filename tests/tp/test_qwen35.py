@@ -330,7 +330,7 @@ def test_world_errors(tiny_root: Path) -> None:
     """A world the heads do not split over is refused with a plan error (no group needed); world 1 is untouched."""
     from transformers import Qwen3_5ForCausalLM
 
-    from kvt.dist.shard_deltanet import hybrid_plan, shard_qwen35_model, world_error
+    from kvt.dist.shard_deltanet import hybrid_plan, shard_hybrid_model, world_error
 
     cfg = _config("rep2")
     assert world_error(cfg, 2) is None and world_error(cfg, 4) is None
@@ -339,8 +339,8 @@ def test_world_errors(tiny_root: Path) -> None:
         model = Qwen3_5ForCausalLM(cfg)
     with pytest.raises(ValueError, match="cannot be split"):
         hybrid_plan(model, 0, 3)
-    assert shard_qwen35_model(model, rank=0, world=1) is None and not hasattr(model, "_kvt_tp")
-    plan = shard_qwen35_model(model, rank=1, world=2)        # meta tensors shard too
+    assert shard_hybrid_model(model, rank=0, world=1) is None and not hasattr(model, "_kvt_tp")
+    plan = shard_hybrid_model(model, rank=1, world=2)        # meta tensors shard too
     la = model.model.layers[0].linear_attn
     assert (la.num_k_heads, la.num_v_heads, la.conv_dim) == (1, 2, 2 * 16 + 2 * 16)
     assert tuple(la.in_proj_qkv.weight.shape) == (64, 64) and tuple(la.conv1d.weight.shape) == (64, 1, 4)

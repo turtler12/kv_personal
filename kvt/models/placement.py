@@ -54,6 +54,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
+from kvt import paths
 from kvt.config.schema import GlobalsConfig, MethodConfig, ModelSpec
 
 if TYPE_CHECKING:
@@ -209,7 +210,7 @@ def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, token
     return Layout(n, (0,) if source else (), recv, share, note)
 
 
-SOURCE_TP_ENV = "KVT_TP_SOURCE_SHARDED"
+SOURCE_TP_ENV = paths.ENV_TP_SOURCE_SHARDED
 """Set by the runner for a tensor-parallel step's rank processes: ``1`` = the plan shards the source over the ranks,
 ``0`` = replicated (``Layout.source_tp``). Unset (a hand-launched ``torchrun kvt step`` / ``kvt perf``): every rank
 re-derives it (:func:`rank_source_tp`)."""
@@ -395,7 +396,9 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
         return src_dims[0]
 
     tried = []
-    for limit in (cap, float(gpus.mem)) if degree != "auto" else (cap,):
+    roomy = (1 - RESERVE) * gpus.mem     # "auto": the layer split's reserve first (headroom for the working set the
+    # plan under-counts: capture / stage-2 peaks), the leaner TP_RESERVE only when no degree fits it (GLM on 8x H200)
+    for limit in (cap, float(gpus.mem)) if degree != "auto" else (roomy, cap):
         for n in candidates:
             if dims.mode(n) is None:
                 tried.append(f"TP {n}: {dims.why(n)}")
@@ -405,7 +408,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                 continue
             wr_n, t_n = dims.rank_bytes(wr, n), t * dims.kv_share(n)
             alone = wr_n + _work(tokens, 0, t_n, train)    # no source could fit next to more than this
-            for sharded in (False, True) if limit == cap else (True, False):   # into the reserve: the leaner first
+            for sharded in (False, True) if limit <= cap else (True, False):   # into the reserve: the leaner first
                 if sharded:                                 # the source's config is read only here
                     sd = sdims() if source is not None and source_dims is not None and alone <= limit else None
                     if sd is None or not sd.shards_as_source(n):
@@ -415,7 +418,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                     ws_n, s_n = ws, s
                 work = _work(tokens, s_n, t_n, train)
                 per = ws_n + wr_n + work
-                if limit == cap:
+                if limit == cap or (degree == "auto" and limit == roomy and roomy == cap):
                     tried.append(f"TP {n}{' (source sharded)' if sharded else ''}: {per / GB:.1f} GB per GPU")
                 if per <= limit and n <= gpus.count:
                     held = f"{ws_n / GB:.1f} + {wr_n / GB:.1f}" if source else f"{wr_n / GB:.1f}"
@@ -423,7 +426,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                              (("source", sdims() if sharded else None), ("receiver", dims))
                              if d is not None and d.mode(n) == "experts"]
                     note = "; ".join([*whole, f"per GPU: weights {held} GB, working set {work / GB:.1f} GB at "
-                                      f"{tokens} tokens; {cap / GB:.1f} GB usable"])
+                                      f"{tokens} tokens; {min(limit, cap) / GB if limit > cap else limit / GB:.1f} GB usable"])
                     if limit > cap:   # an explicit degree: allowed into the reserve, never past the GPU
                         note += f", OVER the {TP_RESERVE:.1%} reserve (explicit tensor_parallel {degree})"
                         log.warning("%s: tensor_parallel %s uses the memory reserve (%s)", receiver.name, degree, note)
@@ -442,11 +445,9 @@ def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, t
     from kvt.dist import tp
 
     if tp.active:
-        import os
-
         ids = tuple(range(tp.world))
-        planned = os.environ.get(SOURCE_TP_ENV)
-        shard = source is not None and (planned == "1" if planned in ("0", "1") else
+        planned = paths.tp_source_sharded()
+        shard = source is not None and (planned if planned is not None else
                                         rank_source_tp(source, receiver, tokens, train=train, world=tp.world))
         lay = Layout(tp.world, ids if source else (), ids, 1.0, f"rank {tp.rank} of {tp.world}", tp=tp.world,
                      source_tp=shard)

@@ -51,7 +51,7 @@ from kvt.dist.shard import (
 if TYPE_CHECKING:
     from kvt.models.base import CacheSpec, Slots
 
-__all__ = ["HybridShardPlan", "gather_slots", "hybrid_plan", "local_cache", "shard_qwen35_model", "slot_plan",
+__all__ = ["HybridShardPlan", "gather_slots", "hybrid_plan", "local_cache", "shard_hybrid_model", "slot_plan",
            "whole_cache", "world_error"]
 
 KEY_SLOTS = ("q_pre", "k_pre")
@@ -187,7 +187,7 @@ def world_error(cfg: Any, world: int) -> str | None:
         if world > 1:
             _even(int(text.intermediate_size), world, 0, "the MLP width")
     except (ValueError, AssertionError) as e:
-        return (f"Qwen3.5 (attention {n_q} q / {n_kv} kv heads, DeltaNet {n_k} key / {n_v} value heads) cannot be "
+        return (f"the hybrid model (attention {n_q} q / {n_kv} kv heads, DeltaNet {n_k} key / {n_v} value heads) cannot be "
                 f"split over {world} tensor-parallel ranks: {e}")
     return None
 
@@ -246,7 +246,7 @@ def _cut(mod: nn.Module, leaf: str, plan: HybridShardPlan, name: str) -> None:
     setattr(mod, leaf, nn.Parameter(plan.take(name, old.detach()), requires_grad=old.requires_grad))
 
 
-def shard_qwen35_model(model: nn.Module, *, rank: int | None = None,
+def shard_hybrid_model(model: nn.Module, *, rank: int | None = None,
                        world: int | None = None) -> HybridShardPlan | None:
     """Shard ``model`` (a HF ``Qwen3_5ForCausalLM``) in place over ``world`` ranks (default: the ``tp`` group) and
     return its :class:`HybridShardPlan` (also ``model._kvt_tp``, read by :func:`kvt.dist.shard.shard_of`); world 1

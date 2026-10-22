@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import functools
 import itertools
-import os
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -393,7 +392,7 @@ def _split_source(src: ModelAdapter, tgt: ModelAdapter, docs: Sequence[Doc], str
     replicated source beside a head-sharded receiver, ``KVT_TP_SPLIT_SOURCE`` not ``"0"``, and ``world`` docs of
     source slots within ``SPLIT_SHARE`` of every rank's free device memory (agreed: collective)."""
     if not (tp.active and plan_of(tgt) is not None and plan_of(src) is None and docs
-            and os.environ.get("KVT_TP_SPLIT_SOURCE", "1") != "0"):
+            and paths.tp_split_source()):
         return False
     rows = max(-(-len(d.ids) // stride) for d in docs)
     need = tp.world * src.capture_bytes()[0] * rows

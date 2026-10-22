@@ -43,7 +43,6 @@ holds collectives), so the room is the minimum over ranks (:func:`room_bytes`) a
 from __future__ import annotations
 
 import functools
-import os
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -52,6 +51,7 @@ import torch
 from torch import Tensor, nn
 from torch.utils.checkpoint import checkpoint
 
+from kvt import paths
 from kvt.config.keys import teacher_key
 from kvt.config.schema import LossConfig, SpeedConfig
 from kvt.data.base import Example
@@ -684,7 +684,7 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     pack = 0 if recompute else fwd + max(0, most(own) - fwd) // 2
     ahead = 0
     if (tp.active and getattr(src, "tp", None) is None and fp.source > 0        # split source prefills (PairObjective)
-            and os.environ.get("KVT_TP_SPLIT_SOURCE", "1") != "0"):            # "0": every rank prefills every pack
+            and paths.tp_split_source()):        # KVT_TP_SPLIT_SOURCE "0": every rank prefills every pack
         ratio = max((len(e.prefix) * fp.source / max(1, len(e.prefix) * fp.prefix + len(e.cont) * fp.cont)
                      for e in (*train, *heldout)), default=0.0)               # source share of an example's bytes
         ahead = max(0, min(int((tp.world - 1) * ratio * max(pack, fwd)),    # world - 1 packs' slots, at most

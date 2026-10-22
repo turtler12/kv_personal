@@ -31,7 +31,9 @@ from typing import Any
 import torch
 from torch import Tensor
 
-TIMEOUT_ENV = "KVT_TP_TIMEOUT_S"
+from kvt import paths
+
+TIMEOUT_ENV = paths.ENV_TP_TIMEOUT
 """Seconds a collective may wait for the other ranks before the group fails (default :data:`TIMEOUT_S`)."""
 TIMEOUT_S = 7200
 """2 h: one rank alone may resolve a checkpoint, load ~100 GB from disk or write an artifact while the others wait in
@@ -47,7 +49,7 @@ _graph_stream: list[torch.cuda.Stream] = []
 
 def timeout() -> datetime.timedelta:
     """The process group's collective timeout (:data:`TIMEOUT_ENV`, else :data:`TIMEOUT_S`)."""
-    return datetime.timedelta(seconds=float(os.environ.get(TIMEOUT_ENV) or TIMEOUT_S))
+    return datetime.timedelta(seconds=paths.tp_timeout_s() or TIMEOUT_S)
 
 
 class LockstepError(RuntimeError):

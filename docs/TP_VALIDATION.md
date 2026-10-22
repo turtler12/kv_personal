@@ -350,7 +350,9 @@ split keeps `RESERVE` = 25 %, because there GPU 0 carries the source, the map an
 | 8x180 | TP 8, Flash expert-only; 119.8 of 157.5 GB | TP 8, same |
 | 4x288 | TP 4, Flash head-sharded (5 heads/rank); 16.1 + 190.8 + 11.1 = 218.0 of 252 GB | TP 4, same |
 
-Before this change, 8x141 used the layer split (105.8 GB usable) and 4x288 used the layer split for the fit. The nu
+Before this change, 8x141 used the layer split (105.8 GB usable) and 4x288 used the layer split for the fit. A real
+H200 reports 150.1 GB (`Gpus.detect`), so a pod plans with 131.3 GB usable; the old 25 % would give 112.6, still
+the layer split. The nu
 sweep's degree (`kvt.perf.perf_degree`) and the rank processes' source sharding (`rank_source_tp`) match the fit on
 all three pods: 8 / 8 / 4, sharded. Side effect: Mistral-128B on 8x B200 now plans TP 2 (156.3 of 157.5 GB) instead
 of TP 4. `[speed] tensor_parallel = "off"` in the pair file returns the pipeline and the nu sweep to the layer split
@@ -369,6 +371,16 @@ Results, all at the bf16 noise level:
   0.0024), so top-1 ties flip; this is not TP.
 - The builder's older TP 1 file (`tp-glm/out/g1.pt`) differs by KL 0.040 from today's TP 1 of the same checkpoint. So
   the code changed in between, at TP 1 as well. Compare only runs of one code version.
+
+**The real `kvt perf` nu-sweep path with an expert-only source.** The morning smoke command was run with three
+pod-only edits: the 4-layer GLM-5.3 cut as the `glm5.3` model, `[speed] tensor_parallel = 4` in the pair, and a hook
+forcing `mla_mode` to `"experts"` for `glm4_moe_lite` only. The run also set `KVT_TP_SOURCE_SHARDED=1` and
+`HF_HUB_OFFLINE=1`, and left `KVT_FP8_KERNEL_DIR` unset. Command: `python -m kvt perf --pair glm4.7-flash__glm5.3
+--map sup1k --stage nu --nu 4,8 --n 4`. Results:
+- rc 0. It re-launched at TP 4, and the hook fired on all 4 ranks.
+- Load 57 s. Capture + moments 32.0 s per 32768-token doc. The sweep (2 solves + the held-out NLL pass) took 14.2 s.
+- Peak 47.1 GiB per GPU, over 24.5 GB of weights.
+- The NLL / NRMSE of 4 synthetic docs are not meaningful.
 
 ## 8. Stage-1 capture: split source prefills; held-out NLL under TP (round-3 fixer, 2026-10-22)
 
@@ -390,3 +402,11 @@ boundary NLL through the sharded mapped cache) is exact under TP for FIXED maps 
 TP2 / TP4 vs TP1 at 1e-5, fp32 CPU). The flip comes from the smoke fit (2 docs x 2k; k = 1 has a held-out NRMSE of
 1.39, worse than predicting the mean), which amplifies the bf16 receiver rounding, as in section 4. ERNIE MoE: the
 gathered stage-1 capture slots at TP2 / TP4 equal TP1 at 1e-5 (`test_moe_gqa_expert_parallel_loaded`).
+
+Round-9 fixer (12:45-12:49 UTC, 4x H200): the Qwen3.5 pair's stage-1 pin `generic-mix-v1-qwen3.5` was missing from
+durable (the breaker's restore failure); it is built on CPU in < 1 min by `python -m kvt.data.pool build
+generic-mix-v1-qwen3.5 --cache-dir /dev/shm/hf-hub` (file sha256 efb5073f...9901f0e, 240 docs; kept at
+`/root/kvt-test/tp-fix-r9-keep/data/`, to be pushed to `/workspace/kvt/data` by the lead) and a missing pool pin now
+names that command. On it, Qwen3.5 0.8B -> 4B stage-1 capture at TP2 (3 docs x 32k, stride 16, sup1k): split source
+1.75 s/doc, `KVT_TP_SPLIT_SOURCE=0` 3.41 s/doc, moments_sha ffadb9d2ce9df8b4 identical (bitwise). Note: the 0.8B's
+DeltaNet runs transformers' reference `chunk_gated_delta_rule` (flash-linear-attention not installed in the venv).

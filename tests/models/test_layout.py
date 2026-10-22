@@ -191,7 +191,7 @@ TP_AUTO = {
                            "eval:ministral-3b__mistral-128b": (4, 4), "native:mistral-128b": (4, 4),
                            "native:ministral-3b": (1, 1)},
     ("mistral", "2x288"): {"fit:ministral-3b__mistral-128b": (2, 2), "native:mistral-128b": (2, 2)},
-    ("mistral", "8x180"): {"fit:ministral-3b__mistral-128b": (2, 2), "eval:ministral-3b__mistral-128b": (2, 2)},
+    ("mistral", "8x180"): {"fit:ministral-3b__mistral-128b": (4, 4), "eval:ministral-3b__mistral-128b": (4, 4)},
     ("glm", "8x180"): {"fit:glm4.7-flash__glm5.3": (8, 8), "eval:glm4.7-flash__glm5.3": (8, 8)},
     ("glm", "8x141"): {"fit:glm4.7-flash__glm5.3": (8, 8), "eval:glm4.7-flash__glm5.3": (8, 8)},
     ("glm", "4x288"): {"fit:glm4.7-flash__glm5.3": (4, 4), "eval:glm4.7-flash__glm5.3": (4, 4)},

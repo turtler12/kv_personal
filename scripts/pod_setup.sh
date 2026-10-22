@@ -3,8 +3,8 @@
 #
 #   bash pod_setup.sh <pipeline.toml> [--takeover] [--no-run] [--checkout DIR]
 #
-# 1. code: clone branch lily into DIR (default /root/kvc), or fast-forward an existing checkout (never a worktree;
-#    agent forwarding with the GitHub key: `ssh-add ~/.ssh/id_ed25519_github; ssh -A ...`);
+# 1. code: clone branch lily (or $KVT_BRANCH) into DIR (default /root/kvc), or fast-forward an existing checkout
+#    (never a worktree; agent forwarding with the GitHub key: `ssh-add ~/.ssh/id_ed25519_github; ssh -A ...`);
 # 2. source scripts/env.sh (KVT_DURABLE / KVT_HOT and the local caches);
 # 3. restore the prebuilt env artifact (scripts/venv), then uv sync --locked (+ the "scorers" extra) into
 #    $KVT_HOT/_hot/venv with a LOCAL uv cache (a geesefs uv cache fails "Operation not permitted"), deleted afterwards;
@@ -18,7 +18,7 @@
 set -uo pipefail
 
 REPO_URL="ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git"
-BRANCH="lily"
+BRANCH="${KVT_BRANCH:-lily}"   # KVT_BRANCH=tp: the tensor-parallel branch (docs/GLM_MORNING.md)
 CHECKOUT="/root/kvc"
 PIPELINE=""
 TAKEOVER=""

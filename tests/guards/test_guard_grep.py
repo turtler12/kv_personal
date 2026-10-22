@@ -31,6 +31,7 @@ CONFIG = "kvt/config/"     # copies plain TOML tables; load.py checks a format h
 ENV_KEYS_ALLOWED = {
     "OPENROUTER_API_KEY": "credential (gen/openrouter.py; critic2 #11)",
     "HOME": "passed through to scorer subprocesses (scoring/deveval.py)",
+    "CUDA_VISIBLE_DEVICES": "process plumbing: the runner narrows the pod's GPUs to a step's (pipeline/runner.py)",
 }
 THINK_PATTERN = re.compile(r"think>|\[/?THINK\]", re.IGNORECASE)   # the ext A1 #7 grep, plus the formats' markers
 SPECIAL_TOKEN = re.compile(r"<\|[^|<>\s]+\|>|\[/?[A-Za-z_]+\]|</?[A-Za-z_]+>")

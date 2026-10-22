@@ -42,7 +42,7 @@ mask), so S never sees it. ``from_slots`` zeroes the DeltaNet slot columns of le
 position-0 column) to reproduce that. Right padding would decay S and is not supported.
 
 **Tensor parallelism** (``docs/TP.md``): :func:`load_text_model` on ``kvt.dist.shard.tp_placement()`` loads the
-whole checkpoint on the CPU, keeps this rank's heads (:func:`kvt.dist.shard_deltanet.shard_qwen35_model`: attention
+whole checkpoint on the CPU, keeps this rank's heads (:func:`kvt.dist.shard_deltanet.shard_hybrid_model`: attention
 by head as GQA, DeltaNet by value head with the key heads of their groups) and moves it to ``tp.device()``. The adapter
 of a sharded model is LOCAL: ``tp`` = its :class:`~kvt.dist.shard_deltanet.HybridShardPlan`, ``n_kv`` and every
 head-sharded CacheSpec slot count this rank's heads (``k`` / ``v`` its KV heads, ``q_pre`` / ``k_pre`` its key heads,
@@ -132,7 +132,7 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
     """The frozen ``Qwen3_5ForCausalLM`` of ``spec`` (text only: HF drops ``model.visual.*`` / ``mtp.*``) over
     ``placement`` in ``dtype`` and its device map. ``kvt.dist.shard.tp_placement()``: in a tensor-parallel group of
     world > 1 the checkpoint loads on the CPU, is cut to this rank's heads
-    (:func:`kvt.dist.shard_deltanet.shard_qwen35_model`; a world the heads do not split over is refused before any
+    (:func:`kvt.dist.shard_deltanet.shard_hybrid_model`; a world the heads do not split over is refused before any
     weight is read) and moves to ``tp.device()``; at world 1 the whole model loads there. Host memory: every rank
     holds the WHOLE bf16 model on the CPU while it cuts (world x the model; 4 x 8 GB for the 4B): fine for the 0.8B /
     4B, but a much larger Qwen3.5 should stream into a meta model through ``HybridShardPlan.take`` instead (as
@@ -142,7 +142,7 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
     from kvt import paths
     from kvt.dist import tp
     from kvt.dist.shard import is_tp_placement
-    from kvt.dist.shard_deltanet import shard_qwen35_model, world_error
+    from kvt.dist.shard_deltanet import shard_hybrid_model, world_error
     from kvt.models import registry
     from kvt.models.placement import device_map
 
@@ -164,7 +164,7 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
         config=text_config(cfg), dtype=dtype, attn_implementation="sdpa",
         device_map={"": "cpu"} if sharded else dmap if len(devices) > 1 else {"": devices[0]})
     if sharded:
-        shard_qwen35_model(model)
+        shard_hybrid_model(model)
         model = model.to(devices[0])
     model.eval()
     model.requires_grad_(False)

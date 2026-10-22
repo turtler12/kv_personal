@@ -156,7 +156,7 @@ def glm(model: str):  # noqa: ANN201
     T["gib"] = torch.cuda.memory_allocated() / 2**30
     if tp.rank == 0:
         out = io.StringIO()
-        pstats.Stats(prof, stream=out).sort_stats("tottime").print_stats(14)
+        pstats.Stats(prof, stream=out).sort_stats("cumulative").print_stats(r"kvt/|autotun|from_pretrained|load_kernel|re/__init__.py.*compile|hub_kernels|kernels/", 45)
         print(out.getvalue(), flush=True)
     return a.model, tp.rank
 
@@ -169,6 +169,11 @@ def main() -> None:
     p.add_argument("model")
     p.add_argument("--check", action="store_true", help="proto: also load the real model and torch.equal all")
     a = p.parse_args()
+    import os
+    import re
+
+    if os.environ.get("PERF4_BIGRE") == "1":   # the proposed fix: no re-cache thrash in the FP8 quantizer preprocess
+        re._MAXCACHE = 4096
     tp.init_from_env()
     torch.cuda.set_device(tp.device())
     m, rank = {"real": real, "proto": proto, "glm": glm}[a.mode](a.model)

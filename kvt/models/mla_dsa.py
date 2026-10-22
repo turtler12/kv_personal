@@ -80,6 +80,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal
 import torch
 from torch import Tensor, nn
 
+from kvt import paths
 from kvt.models.base import (
     AdapterKind,
     CacheSpec,
@@ -195,7 +196,7 @@ def check_bf16_modules(model: nn.Module, bf16_in_ckpt: Sequence[str]) -> None:
                            "modules_to_not_convert did not reach the quantizer")
 
 
-FP8_KERNEL_DIR_ENV = "KVT_FP8_KERNEL_DIR"
+FP8_KERNEL_DIR_ENV = paths.ENV_FP8_KERNEL_DIR
 """Env: a local snapshot of ``kernels-community/finegrained-fp8`` (``.../snapshots/<sha>``) to load the FP8 Triton
 kernels from (:func:`use_local_fp8_kernels`) instead of resolving them on the Hub in every process."""
 FP8_KERNEL_REPO = "kernels--kernels-community--finegrained-fp8"
@@ -205,10 +206,9 @@ FP8_KERNEL_REPO = "kernels--kernels-community--finegrained-fp8"
 def fp8_kernel_dir() -> str | None:
     """``$KVT_FP8_KERNEL_DIR``, else the ONE snapshot of the kernel in the local Hub cache (``$HF_HUB_CACHE``; the
     prefetch of ``docs/GLM_MORNING.md``), else None (several snapshots: ambiguous, the Hub as before)."""
-    import os
     from pathlib import Path
 
-    path = os.environ.get(FP8_KERNEL_DIR_ENV)
+    path = paths.fp8_kernel_dir_env()
     if path:
         return path
     from huggingface_hub import constants

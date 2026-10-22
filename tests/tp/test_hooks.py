@@ -313,7 +313,7 @@ PAIRS = {"qwen": ("qwen3-1.7b", "qwen3-8b"), "mistral": ("ministral-3b", "mistra
 AUTO = {
     ("mistral", "8x141", True): (4, 4, False), ("mistral", "4x288", True): (2, 2, False),
     ("mistral", "4x141", True): (4, 4, False),
-    ("mistral", "8x180", True): (2, 2, False),   # 156.3 GB per rank <= 157.5 usable (TP_RESERVE 0.125)
+    ("mistral", "8x180", True): (4, 4, False),   # TP 2 (156.3 GB) fits only the lean TP_RESERVE: auto keeps 25 %
     ("mistral", "4x141", False): (4, 4, False),
     ("glm", "8x141", True): (8, 8, True),         # TP 8, Flash expert-only: 119.8 GB per rank <= 123.4 usable
     ("glm", "8x141", False): (8, 8, True),        # (TP_RESERVE 0.125)
