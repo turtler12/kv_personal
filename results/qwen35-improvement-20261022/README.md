@@ -195,3 +195,32 @@ The production two-H100 timing run completed with fused mapping and cache-only s
 | native Qwen3.8-27B | 809.3 ms | 1.00x |
 
 For the context split, the measured median components were 250.6 ms source prefill, 54.2 ms mapping, 1.9 ms transfer, and 86.8 ms receiver decode. Cache-only prefill therefore preserves an almost 2x speedup versus native 27B, but the sequential architecture remains 152.7 ms slower than native 9B because the source prefill alone approximately equals the native-9B request. Meeting a literal faster-than-native-9B TTFT target requires overlapping or avoiding source prefill, not only improving mapper quality.
+
+## 07:11 UTC full stage-1 factorial
+
+All remaining matched stage-1 cells completed and were evaluated through the same canonical 100-example downstream path:
+
+| Candidate | QuALITY | ContractNLI |
+|---|---:|---:|
+| `local8-joint-content` | **0.69** | **0.56** |
+| `local8-joint-cache` | 0.64 | 0.55 |
+| `same4-joint-content` | 0.63 | **0.56** |
+| `same4-joint-cache` | 0.64 | 0.55 |
+| `local4-joint-content` | 0.63 | 0.52 |
+| `local4-joint-cache` | 0.61 | 0.50 |
+| `same8-joint-content` | 0.56 | 0.43 |
+| `same8-joint-cache` | 0.56 | 0.44 |
+| `local8-head-content` | 0.45 | 0.32 |
+| `local4-head-cache` | 0.43 | 0.38 |
+| `local4-head-content` | 0.41 | 0.36 |
+| `same8-head-cache` | 0.37 | 0.29 |
+| `same8-head-content` | 0.35 | 0.30 |
+| native Qwen3.5-9B | 0.83 | 0.76 |
+
+The interaction is not explained by any single switch. Joint cross-head attention fitting is necessary. Local monotone alignment is most useful with the wider top-8 band. Content-space keys then add 5 QuALITY points and 1 ContractNLI point over the matched `local8-joint-cache` arm. The completed table supports `local8-joint-content` as the stage-1 winner, but it remains 14 and 20 points below native 9B on the two primary screens.
+
+Receiver replay improves the promoted mapper but does not close the gap: at 1,024 replay tokens it reaches 0.72 QuALITY and 0.66 ContractNLI, still below native 9B at 0.83 and 0.76.
+
+The promoted mapper's larger joint attention maps increase fused M0 TTFT to 456.1 ms for the context split and 434.3 ms for the full split. This is 1.77x and 1.86x faster than native 27B respectively, but slower than the smaller attention-oriented mapper because joint maps increase mapping cost. Quality and speed therefore both enter the final promotion decision.
+
+Raw benchmark and timing logs are archived under `raw/` in this result directory. `SHA256SUMS` currently covers 16 evidence files and can be verified with `shasum -a 256 -c SHA256SUMS` from the result directory.

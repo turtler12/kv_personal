@@ -1,0 +1,16 @@
+dca50e1bde42c70db4d68316024f30500a386c797740a6f2443fdabef78a5268  results/qwen35-improvement-20261022/raw/acceptance/local8-r1024-two.log
+559001edbfc2fe2e468a2445fc61b14b88fbe0f53440412f801f1160e26f2361  results/qwen35-improvement-20261022/raw/factorial-a/local4-head-cache.log
+103896c7c7c77ec65c2f93e949bdc5a35a65a0d2744af8b380081639bf618968  results/qwen35-improvement-20261022/raw/factorial-a/local4-head-content.log
+f9fb16dcfbc07e3d272856ba84d9e2a1182474354323c346614f38507153aac1  results/qwen35-improvement-20261022/raw/factorial-a/local4-joint-content.log
+11fd43f09d8ac0faf7b65346d526a37d93c5178f937d51a582a69652fc180b78  results/qwen35-improvement-20261022/raw/factorial-a/local8-joint-content.log
+d9fdd4e11ade12d029068af065ffb7eea741e7405dc205cf691f2aac6899f755  results/qwen35-improvement-20261022/raw/factorial-a/same8-head-content.log
+dff120516e0bf0d18663fa7a45f21579030bcdb02b167a6016309c072b9fa704  results/qwen35-improvement-20261022/raw/factorial-a/same8-joint-cache.log
+c4f08d6cddb36ccd9688d95cc63b93ecfa8516499a8355a2eb5b74f810048a18  results/qwen35-improvement-20261022/raw/factorial-a/same8-joint-content.log
+d5441d29e632b13663c96f194fa5e4c819fb55011626974698f9881da3549567  results/qwen35-improvement-20261022/raw/factorial-b/s1-local4-joint-cache.log
+821c18619cb50a6312681ec6e05bf70d7ec38000452488462c0ea6bb67a35510  results/qwen35-improvement-20261022/raw/factorial-b/s1-local8-head-content.log
+0ea064c27392029c143e8db9ffc526442b29a1901a253026c31ac79dcaabf9bb  results/qwen35-improvement-20261022/raw/factorial-b/s1-local8-joint-cache.log
+5d3a09beb12b36fe12bf145eeda6337b97d7a2df34b11fb6361694fb1ab59952  results/qwen35-improvement-20261022/raw/factorial-b/s1-same4-joint-cache.log
+dbf5705ebbf5d1a91dcf33300264495f2a5637d2cc952be6d11e8a5cc15be787  results/qwen35-improvement-20261022/raw/factorial-b/s1-same4-joint-content.log
+e04ca4da59e67e0c4909878a289aafdcde3036a1bf540dd106f83637cbe4a065  results/qwen35-improvement-20261022/raw/factorial-b/s1-same8-head-cache.log
+43057bc1111f5ba75ee96f318984bc7ffb87b49846dee8addbce4e937a65465c  results/qwen35-improvement-20261022/raw/timing/timing-local8-joint-content-m0-fused-cacheonly.log
+d06cec950f3f4731d9cef6bef20b8a81fb7c0f2c8f794484c8b43b2889e5b60a  results/qwen35-improvement-20261022/raw/timing/timing-old-attn-m0-fused-cacheonly-v4.log
