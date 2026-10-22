@@ -57,6 +57,14 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
   (arc / quality_off / longbench2_off). Pair config: sup1k_s2_nu6 / sup1k_s2_r64 entries removed. Old numbers stay in git
   history (commit messages + this file) for reference only.
 
+* 00:15 UTC 10-22: per-model sampling DONE (b8a7584a; Qwen3.5 card profiles, presence_penalty + min_p in the
+  sampler; every non-Qwen3.5 key unchanged, pinned test). Sent to QwenMistral for lily. Rank 64 DROPPED (user + history:
+  reports/1006 r16 ~ r64 n.s.; reports/1009 alpha-scaled r64 ties r16 -> unscaled r64's faster drop = step size).
+* 00:20 UTC RERUN (recommended sampling): GPU 0 `S2RUN/s2chain_rec.log` = 4B answers (key a30c65f3c293ee0b) ->
+  stage 2 nu=2 rank 16 (run key 2cee080e56b9482b); GPU 1 `DECODE/gen3_rec.log` = deveval / math500 / zebralogic for
+  native:source, map:sup1k (stage-1 39aa08c0bb4c5ba7), native:receiver. Then screen6_map.sh 2cee080e56b9482b.
+  Old answer set (Qwen3 sampling) had 821/1340 answers hit the 1024 cap ("length").
+
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
 * Q35-TRAIN DONE (stage 2 works: tilelang 0.1.12 for fla backward on Hopper, ~7-8 s/step est., installed in /root/kvc/.venv); was: trainer
