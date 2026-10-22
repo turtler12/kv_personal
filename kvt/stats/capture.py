@@ -235,10 +235,14 @@ class Lookup:
             if nxt is None:
                 return
             try:
-                box, r0 = [nxt.result()], r1
-            except OSError:           # evicted (or torn) between pieces: a miss from here on
+                box = [nxt.result()]
+            except OSError:           # evicted (or torn) between pieces
+                box = []
+            if not self._agreed(bool(box)):   # a miss from here on (a sharded receiver's ranks all together)
+                box.clear()
                 yield from itertools.islice(self._capture(path, ids, chunk), r1 // per, None)
                 return
+            r0 = r1
 
     def _capture(self, path: Path, ids: Sequence[int], chunk: int | None) -> Iterator[Slots]:
         t = torch.tensor([list(ids)], dtype=torch.long, device=self.adapter.input_device)

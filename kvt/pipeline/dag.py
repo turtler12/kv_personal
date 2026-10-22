@@ -396,16 +396,17 @@ class _Builder:
         self.layouts: dict[str, str] = {}
 
     def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: bool,
-                 pair: PairConfig | None = None) -> Layout:
+                 pair: PairConfig | None = None, *, tensor_parallel: bool = True) -> Layout:
         """The layout of a step holding ``source`` (None: ``receiver`` alone) and ``receiver`` at ``tokens``
         (``kvt.pipeline.tensor_parallel.plan_layout`` under the pipeline's ``tensor_parallel``, overridden by
-        ``pair``'s); each layout is listed once by ``--plan``, a misfit is an error (a 1-GPU layout stands in)."""
+        ``pair``'s; ``tensor_parallel`` False = ``"off"``: a body that is not tensor-parallel aware, the controls);
+        each layout is listed once by ``--plan``, a misfit is an error (a 1-GPU layout stands in)."""
         from kvt.pipeline.tensor_parallel import plan_layout
 
         speed = self.ctx.pipeline.speed if pair is None else self.ctx.pipeline.speed.over(pair.speed)
-        degree = speed.tensor_parallel
+        degree = speed.tensor_parallel if tensor_parallel else "off"
         what = (f"{source.name} -> " if source else "") + f"{receiver.name} {'train' if train else 'infer'} @ {tokens}"
-        if degree != "auto":
+        if degree != "off":   # the default: today's --plan lines
             what += f" tensor_parallel {degree}"
         try:
             lay = plan_layout(source, receiver, self.ctx.devices(), tokens, train=train, degree=degree,
@@ -417,14 +418,15 @@ class _Builder:
         self.layouts.setdefault(what, f"{what}: {lay}")
         return lay
 
-    def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool) -> Layout:
+    def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool,
+                  tensor_parallel: bool = True) -> Layout:
         """The layout of a pair step: stats / fit (``method``), control (None) or a mapped eval (``train`` False)."""
         return self.gpus_for(self.model(pair.source), self.model(pair.receiver), stage_tokens(self.rules, method),
-                             train, pair)
+                             train, pair, tensor_parallel=tensor_parallel)
 
-    def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None) -> Layout:
+    def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True) -> Layout:
         """The layout of a one-model inference step (natives, answers, traces, control evals) of ``pair``."""
-        return self.gpus_for(None, model, stage_tokens(self.rules), False, pair)
+        return self.gpus_for(None, model, stage_tokens(self.rules), False, pair, tensor_parallel=tensor_parallel)
 
     def issue(self, level: Literal["error", "warning"], where: str, msg: str) -> None:
         i = PlanIssue(level, where, msg)
@@ -551,7 +553,7 @@ class _Builder:
             deps = self.sft_targets(pair, c, where)
         return self.add("control", (pair.name, name), None, out=self.control_out(pair, c),
                         args={"pair": pair.name, "control": name},
-                        res=_gpu_res(self.pair_gpus(pair, None, train=True)), deps=deps,
+                        res=_gpu_res(self.pair_gpus(pair, None, train=True, tensor_parallel=False)), deps=deps,
                         loads=(pair.source, pair.receiver))
 
     def sft_targets(self, pair: PairConfig, c: SftControl, where: str) -> list[str]:
@@ -631,8 +633,8 @@ class _Builder:
                     out = self.result_out(spec, "eval", {"kind": "control",
                                                          "ckpt": self.control_out(pair, pair.controls[name].control)},
                                           src)
-                    res, loads = _gpu_res(self.model_gpus(src, pair)), (src.name,)
-                    deps = [ctrls[name]]
+                    res, loads = _gpu_res(self.model_gpus(src, pair, tensor_parallel=False)), (src.name,)
+                    deps = [ctrls[name]]   # controls (fit and eval: LoRA on whole weights) are not tensor parallel
             screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res,
                               deps=deps, loads=loads)
             scored = self.score(pair, spec, kind, segs, out, args, "screen", screen, screen_n, [])

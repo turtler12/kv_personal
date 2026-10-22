@@ -887,7 +887,9 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
                         raise
                     print(f"{node.key}: {'out of memory' if oom else 'failed'}:\n{traceback.format_exc()}", flush=True)
                     rc = OOM_EXIT if oom else rc or 1
-                    if oom and from_runner and main:   # only these nodes' auto knobs are halved (runner: Exit handling)
+                    # only these nodes' auto knobs are halved (runner: Exit handling); every rank marks them, since a
+                    # rank-local OOM under tensor parallelism reaches the runner as torchrun's exit code
+                    if oom and from_runner:
                         for n in group:
                             if str(n.key) not in marked:
                                 led.mark(n.key, "running", error=OOM_ERROR)

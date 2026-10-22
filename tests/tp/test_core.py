@@ -228,7 +228,7 @@ def test_speed_knob_never_keyed() -> None:
     from kvt.config.keys import FORBIDDEN_FIELDS
     from kvt.config.schema import ConfigError, SpeedConfig
 
-    assert SpeedConfig().tensor_parallel == "auto"
+    assert SpeedConfig().tensor_parallel == "off"     # until the GPU smoke (CLAUDE.md rule 7)
     assert SpeedConfig(tensor_parallel=4).tensor_parallel == 4 and SpeedConfig(tensor_parallel="off")
     with pytest.raises(ConfigError):
         SpeedConfig(tensor_parallel=0)

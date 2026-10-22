@@ -26,9 +26,10 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
   once. When the process exits, every node of it that is not done is a failure of that node (retried alone).
 * **Exit handling.** rc 0 and ``done()`` -> done (and a push). Anything else is a failure: up to
   ``PipelineConfig.retries`` retries after ``retry_backoff_s[attempt - 1]``; an OOM (rc :data:`OOM_EXIT` or an OOM
-  line in the log tail; for a node of a batch process, its own ledger error :data:`OOM_ERROR`) first halves the step's ``"auto"`` speed knobs (``kvt.pipeline.ledger.halve_auto``; recipe
-  fields never change). A final failure marks every descendant ``blocked`` and stays visible; scores therefore only
-  ever run after their eval succeeded.
+  line in the log tail; or the node's own ledger error :data:`OOM_ERROR`: always for a node of a batch process, and
+  marked by any rank of a tensor-parallel step, whose exit code is torchrun's) first halves the step's ``"auto"``
+  speed knobs (``kvt.pipeline.ledger.halve_auto``; recipe fields never change). A final failure marks every
+  descendant ``blocked`` and stays visible; scores therefore only ever run after their eval succeeded.
 * **I/O.** One thread does all durable I/O, serially: the claim heartbeat every ``heartbeat_s`` and before each push
   (losing the claim stops launches and pushes), a push after each finished step and every ``push_every_s``, stage-2 /
   stage-1 resume slots every ``push_resume_every_s``, mid-pass moments every ``push_moments_every_s``, and a final full
@@ -459,8 +460,8 @@ class Runner:
             return
         why = "exited 0 but its outputs are incomplete (done() is false)" if rc == 0 else \
             "adopted process ended without finished outputs" if rc is None else f"exit code {rc}"
-        oom = row.get("error") == OOM_ERROR if child.batch else \
-            rc == OOM_EXIT or (rc not in (0, None) and _log_has_oom(child.log_path))
+        oom = row.get("error") == OOM_ERROR or (not child.batch and (   # the row: any rank of a tensor-parallel step
+            rc == OOM_EXIT or (rc not in (0, None) and _log_has_oom(child.log_path))))
         self._failure(node, attempt, rc, why, oom=oom)
 
     def _failure(self, node: Node, attempt: int, rc: int | None, why: str, *, oom: bool) -> None:

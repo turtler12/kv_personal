@@ -248,7 +248,14 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
 
 def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: bool) -> Layout:
     """:func:`pair_layout` on this process's visible GPUs: inside a step they are its allocation (the runner sets
-    ``CUDA_VISIBLE_DEVICES``), so this is the layout the plan derived for it. Logged once per call."""
+    ``CUDA_VISIBLE_DEVICES``), so this is the layout the plan derived for it. Logged once per call. In a
+    tensor-parallel rank process (``kvt.dist.tp`` joined, world > 1): the tensor-parallel layout of the group
+    (``Layout.placement``: the receiver head-sharded, the source on this rank's device)."""
+    from kvt.dist import tp
+
+    if tp.active:
+        ids = tuple(range(tp.world))
+        return Layout(tp.world, ids if source else (), ids, 1.0, f"rank {tp.rank} of {tp.world}", tp=tp.world)
     lay = pair_layout(source, receiver, Gpus.detect(), tokens, train=train)
     log.info("layout %s%s: %s", f"{source.name} -> " if source else "", receiver.name, lay)
     return lay

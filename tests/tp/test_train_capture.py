@@ -304,3 +304,25 @@ def test_stage2_tp4_replicated_kv_heads(tiny_root: Path, tmp_path: Path) -> None
 @pytest.mark.parametrize("world", [2, 4])
 def test_capture_and_hooks_tp_equal_tp1(tiny_root: Path, tmp_path: Path, world: int) -> None:
     _check(spawn(_capture, world, "gloo", str(tiny_root), str(tmp_path), threads=8 // world))
+
+
+def _agree_map(rank: int) -> tuple[str, str]:
+    """Each rank solves a map differing in noise; :func:`~kvt.train.parallel.agree_map` gives rank 0's (digest equal,
+    mlp residual included) on every rank."""
+    from kvt.maps.artifact import MlpResidual, SlotLayerMap, SlotMap
+    from kvt.train.parallel import agree_map
+
+    g = torch.Generator().manual_seed(11 + rank)
+    layers = tuple(SlotLayerMap(target_layer=t, target_slot="k", inputs=((t, "k"),), heads=2,
+                                W=torch.randn(8, 4, generator=g).t().contiguous().t(),   # non-contiguous
+                                x_mean=torch.randn(2, 8, generator=g), y_mean=None,
+                                mlp=MlpResidual(up=torch.randn(8, 3, generator=g), b1=torch.randn(3, generator=g),
+                                                down=torch.randn(3, 4, generator=g), activation="gelu_erf"))
+                   for t in range(2))
+    m = SlotMap(source={"name": "s"}, receiver={"name": "r"}, n_target_layers=2, layers=layers, meta={})
+    return m.digest(), agree_map(m).digest()
+
+
+def test_agree_map_broadcasts_rank0() -> None:
+    (own0, got0), (own1, got1) = spawn(_agree_map, 2, "gloo", threads=2)
+    assert own0 != own1 and got0 == got1 == own0

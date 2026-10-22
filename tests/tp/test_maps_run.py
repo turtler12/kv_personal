@@ -249,8 +249,8 @@ def test_torchrun_ranks_join_with_the_launcher_as_owner(tmp_path: Path) -> None:
     out, _ = proc.communicate(timeout=300)
     text = out.decode(errors="replace")
     assert proc.returncode == 0, text
-    got = sorted((json.loads(x.split("PROBE ", 1)[1]) for x in text.splitlines() if "PROBE " in x),
-                 key=lambda d: d["rank"])
+    dec = json.JSONDecoder()     # the ranks share the pipe: two probes can land on one line
+    got = sorted((dec.raw_decode(x)[0] for x in text.split("PROBE ")[1:]), key=lambda d: d["rank"])
     assert [d["rank"] for d in got] == [0, 1] and all(d["world"] == 2 and d["launched"] for d in got), text
     assert all(d["owner"] == proc.pid for d in got)            # the pid the runner writes into the ledger rows
     assert all(d["agreed"] == ["from", 0] and d["min"] == 10 for d in got)
@@ -279,7 +279,7 @@ def test_runner_launches_a_tp_step_under_torchrun(env: Path) -> None:  # noqa: F
 # ------------------------------------------------------------------------------------------------- plan
 def test_plan_layout_reads_the_config_only_for_tp() -> None:
     from kvt.config.load import load_model
-    from kvt.models.placement import GB, Gpus
+    from kvt.models.placement import GB, Gpus, LayoutError
     from kvt.pipeline.tensor_parallel import plan_layout
 
     small, big = load_model("qwen3-1.7b"), load_model("mistral-128b")
@@ -295,3 +295,13 @@ def test_plan_layout_reads_the_config_only_for_tp() -> None:
     lay = plan_layout(None, big, Gpus(2, 288 * GB), 8192, train=False, degree="auto", hf_config=lambda s: cfg)
     assert lay.tp == 2 and lay.gpus == 2
     assert plan_layout(None, big, Gpus(2, None), 8192, train=False, degree="auto", hf_config=refuse).tp == 1   # CPU
+    # "auto" with no power-of-2 degree fitting the pod (TP 2 of the 128B over 3 H200s does not fit; TP 4 needs 4
+    # GPUs): the layer split, as with "off"; an explicit degree that does not fit stays an error
+    src = load_model("ministral-3b")
+    off = plan_layout(src, big, Gpus(3, 141 * GB), 32768, train=True, degree="off", hf_config=refuse)
+    lay = plan_layout(src, big, Gpus(3, 141 * GB), 32768, train=True, degree="auto", hf_config=lambda s: cfg)
+    assert lay == off and lay.tp == 1 and lay.gpus == 3
+    with pytest.raises(LayoutError):
+        plan_layout(src, big, Gpus(3, 141 * GB), 32768, train=True, degree=2, hf_config=lambda s: cfg)
+    lay = plan_layout(src, big, Gpus(4, 141 * GB), 32768, train=True, degree="auto", hf_config=lambda s: cfg)
+    assert lay.tp == 4 and lay.gpus == 4

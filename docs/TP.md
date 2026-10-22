@@ -8,6 +8,12 @@ a SPEED knob only: no result / answers / map key changes, so existing results st
 Why our own TP (not vLLM): one multi-GPU path for generation AND training (vLLM has no backward), same receiver numerics
 as the map was trained against, one venv (vLLM pins torch 2.13 vs our 2.9.1).
 
+**Status (2026-10-22, fixer pass):** CPU tests pass (`tests/tp`, 26); nothing has run on a GPU yet. So
+`SpeedConfig.tensor_parallel` defaults to `"off"` (CLAUDE.md rule 7): a pipeline or pair opts in with `"auto"` or an
+int. Flip the default to `"auto"` only after the GPU smoke passes: TP2 Qwen3-8B decode with cuda_graphs on vs TP1, plus
+one stage-2 step with recompute on and off. `"auto"` falls back to the layer split when no power-of-2 degree fits the
+pod (e.g. the 128B on 3 GPUs). Control steps (fit and eval) are always planned without TP.
+
 ## Model (Megatron style, one process per GPU)
 * Process group: one process per GPU, `torch.distributed` NCCL on CUDA (gloo on CPU for tests). Env `RANK`,
   `WORLD_SIZE`, `LOCAL_RANK`, `MASTER_ADDR`, `MASTER_PORT` (torchrun conventions). Rank r uses `cuda:{LOCAL_RANK}`.

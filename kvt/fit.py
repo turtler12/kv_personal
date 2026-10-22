@@ -663,7 +663,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     from kvt.models.registry import tokenizer_fingerprint
     from kvt.stats.capture import join_writes
     from kvt.store.checkpoint import Checkpoint
-    from kvt.train.parallel import agree, agree_flag, barrier, for_rank
+    from kvt.train.parallel import agree, agree_flag, agree_map, barrier, for_rank
 
     rkey, pair, m = fi.run_key, fi.pair, fi.method
     record_path = paths.hot(paths.map_record_rel(pair.name, rkey))
@@ -687,7 +687,9 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
         base, rec1 = stage1_plugin(m.stage1.kind)().fit(m.stage1, s1ctx)
         digest = base.digest()
         if not agree_flag(agree(digest) == digest):   # tensor parallel: solves differing in float noise -> rank 0's
-            base, digest = agree(base.to("cpu")), agree(digest)
+            base, digest = agree_map(base), agree(digest)
+            if base.digest() != digest:
+                raise RuntimeError(f"stage-1 map broadcast from rank 0 has digest {base.digest()}, not {digest}")
         rec1 = _save_base(ckpt1, base, rec1, seconds=time.time() - t0, digest=digest, write=tp.is_main)
         log(f"stage 1 done in {rec1['seconds']}s: {digest}")
         release()   # drop the moments (tens of GiB, maybe on the GPU) before stage 2 sizes its batches

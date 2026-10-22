@@ -1,5 +1,5 @@
 """Every artifact path of kvt, and the ONLY reader of ``KVT_*`` variables: ``KVT_DURABLE`` / ``KVT_HOT`` (set by
-``scripts/env.sh``) and ``KVT_POD`` (the pod id, :func:`pod_id`).
+``scripts/env.sh``), ``KVT_POD`` (the pod id, :func:`pod_id`) and ``KVT_TP_LOCKSTEP`` (:func:`tp_lockstep`).
 
 Code writes to hot (``$KVT_HOT``, local disk); the single push writer mirrors hot to durable (``$KVT_DURABLE``, the
 geesefs volume) by relpath, and restore copies back by relpath. So every artifact is named by a *relpath* (``*_rel``
@@ -20,6 +20,7 @@ from typing import Literal
 ENV_DURABLE = "KVT_DURABLE"
 ENV_HOT = "KVT_HOT"
 ENV_POD = "KVT_POD"
+ENV_TP_LOCKSTEP = "KVT_TP_LOCKSTEP"
 HOT_ONLY = "_hot"
 SHM_WEIGHTS = Path("/dev/shm/hf-hub")   # ModelSpec.hf_cache == "shm": RAM-backed HF hub cache (small models)
 ARM_KINDS = ("native", "mapped", "control")
@@ -62,6 +63,12 @@ def pod_id() -> str:
     pipeline claims and the per-pod runner files (events, logs), so two pods never append to one file."""
     pod = os.environ.get(ENV_POD, "") or socket.gethostname()
     return _seg(pod)
+
+
+def tp_lockstep() -> bool:
+    """``$KVT_TP_LOCKSTEP`` = 1: tensor-parallel rank processes run the ``kvt.dist.tp.lockstep`` debug checks (ranks
+    compare values every rank must compute identically; off = no communication)."""
+    return os.environ.get(ENV_TP_LOCKSTEP, "") == "1"
 
 
 def repo_root() -> Path:

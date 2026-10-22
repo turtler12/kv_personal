@@ -33,6 +33,7 @@ from kvt.dist import tp
 
 if TYPE_CHECKING:
     from kvt.dist.shard import ShardPlan
+    from kvt.maps.artifact import SlotMap
     from kvt.store.checkpoint import Checkpoint
     from kvt.train.base import StopSignal
 
@@ -53,6 +54,34 @@ def agree_flag(flag: bool) -> bool:
 def agreed_signal(stop: StopSignal) -> str:
     """``stop.requested()`` as rank 0 read it (each rank reading the stop file could see it at a different step)."""
     return agree(stop.requested() if tp.is_main else None) if tp.active else stop.requested()
+
+
+def agree_map(m: SlotMap) -> SlotMap:
+    """Rank 0's map on every rank (``m`` at world 1), broadcast tensor by tensor: one tensor in flight on the
+    communication device, never the whole map pickled through a byte buffer (GiBs for a 128B receiver, staged on the
+    GPU under NCCL while the models are resident). Every rank's map must have rank 0's structure (layers, shapes);
+    each tensor keeps its device."""
+    if not tp.active:
+        return m
+    from dataclasses import replace
+
+    shape = [(layer.structure(), [tuple(t.shape) for t in layer.tensors().values()]) for layer in m.layers]
+    if not agree_flag(agree(shape) == shape):
+        raise RuntimeError("tensor-parallel ranks solved stage-1 maps of different structure")
+    dev = tp.device() if tp.backend == "nccl" else torch.device("cpu")
+
+    def own(t: Tensor | None) -> Tensor | None:
+        if t is None:
+            return None
+        buf = t.detach().to(dev, copy=True, memory_format=torch.contiguous_format)
+        return tp.broadcast(buf).to(t.device)
+
+    layers = []
+    for layer in m.layers:
+        mlp = layer.mlp if layer.mlp is None else replace(layer.mlp, up=own(layer.mlp.up), b1=own(layer.mlp.b1),
+                                                          down=own(layer.mlp.down))
+        layers.append(replace(layer, W=own(layer.W), x_mean=own(layer.x_mean), y_mean=own(layer.y_mean), mlp=mlp))
+    return replace(m, layers=tuple(layers))
 
 
 def barrier() -> None:
