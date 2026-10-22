@@ -22,4 +22,4 @@ prefill_chunk = 8192
 moments_checkpoint_docs = 1000
 # Stage 2 OOMed on GPU 0 (2B + the 24.5 GB fp32 map + 0.67 of the receiver's first-GPU share): keep most of the 27B on
 # GPU 1 (speed only; pair_layout does not count the map)
-receiver_first_share = 0.12
+receiver_first_share = 0.02   # 0.12 still ran out of GPU-0 memory in stage-2 autotuning (l2norm_bwd): every 27B layer on GPU 1

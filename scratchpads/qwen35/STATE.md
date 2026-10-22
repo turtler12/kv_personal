@@ -87,6 +87,12 @@ card-sampled answers, early stop). KVT_HOT=/root/kvt-q35/LADDER, KVT_DURABLE=/wo
   quality .57/.65/.79, lb2 .35/.33/.42, deveval .11/.22/.34 (+.11*).
   2B->9B arc .41/.47/.56 (+.06*), math .80/.94/.96 (+.14*, gap .88), zebra .34/.47/.68 (+.13*), quality .57/.68/.83
   (+.11*), lb2 .35/.44/.48 (+.09 n.s.), deveval .11/.32/.35 (+.21*, gap .88).
+* 15:15 UTC: 2B->27B STAGE 2 BLOCKED on 80 GB H100s. Stage 1 done (map 3be99c74 in the resume unit, best step-0 KL .546).
+  Stage 2 keeps the trainable map (24.5 GB fp32) + its held-out fold + the batch's mapped fp32 prefix slots (~60 GB) on
+  the receiver's FIRST-LAYER device, so whichever GPU holds the first 27B layers OOMs (tried 2 GPUs share .67/.12/.02,
+  3 GPUs share .5/.02 via a weight_gb=120 copy /root/kvc-q35/F27). Needs H200s or a multi-device TrainableMap.
+  27B natives all done (record_inputs fix 8cea390e); ladder plot final_plots/qwen3.5-2b-ladder.png with 27B map "not fitted".
+  Ops: manual `kvt step` / `kvt plot` re-push the 158 GB 27B stats (push_snapshot) -> delete snapshots of dead pids.
 
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
