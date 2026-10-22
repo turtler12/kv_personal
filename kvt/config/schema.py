@@ -1344,12 +1344,12 @@ class SpeedConfig(_Config):
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
     rw_query_block: int = 256                      # rwridge sampled queries per softmax block
-    tensor_parallel: int | Literal["auto", "off"] = "off"
+    tensor_parallel: int | Literal["auto", "off"] = "auto"
     """Head-sharded tensor parallelism of a model that does not fit one GPU (``docs/TP.md``): ``"auto"`` = the
     smallest power-of-2 degree that fits (``kvt.models.placement.tp_layout``; 1 = today's single-GPU path; the layer
     split when no degree fits), an int = that degree, ``"off"`` = the contiguous layer split (``pair_layout``). Speed
-    only, never in a key. Default ``"off"`` until the GPU smoke of the torchrun path passes (CLAUDE.md rule 7: NCCL
-    inside CUDA graphs, compiled MLPs under autograd, stage 2); a pipeline / pair opts in with ``"auto"``."""
+    only, never in a key. Default ``"auto"`` on branch tp since the 4x H200 GPU validation (docs/TP_VALIDATION.md:
+    NCCL inside CUDA graphs, stage 2, evals within CI of the stored results); ``"off"`` restores the layer split."""
 
     def _check(self) -> None:
         tp = self.tensor_parallel
