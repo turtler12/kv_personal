@@ -243,6 +243,10 @@ class LedgerStopSignal:
 
 
 # ------------------------------------------------------------------------------------------------- speed knobs
+UNHALVED = frozenset({"tensor_parallel"})
+"""``"auto"`` speed knobs an OOM never halves (:func:`halve_auto`)."""
+
+
 def _knob_type(name: str) -> type:
     """The non-"auto" value type of a SpeedConfig knob (int, float, bool or str)."""
     tp = typing.get_type_hints(SpeedConfig)[name]
@@ -266,9 +270,12 @@ def halve_auto(base: SpeedConfig, resolved: Mapping[str, object]) -> dict[str, o
     * float knobs (memo / cache GB): the resolved value halved;
     * ``recompute`` -> True, ``cuda_graphs`` -> False, ``moments_device`` -> ``"cpu"`` (the memory-lean setting).
 
-    A numeric ``"auto"`` knob the step never resolved (no ``resolved`` entry) cannot be halved and is left out."""
+    A numeric ``"auto"`` knob the step never resolved (no ``resolved`` entry) cannot be halved and is left out.
+    ``tensor_parallel`` never changes here: it is the step's layout (planned with the DAG), not a memory knob."""
     out: dict[str, object] = {}
     for name in base.auto_fields():
+        if name in UNHALVED:
+            continue
         tp = _knob_type(name)
         have = resolved.get(name)
         if name == "recompute":

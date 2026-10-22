@@ -22,6 +22,12 @@ exactly head g's map; only the GEMM tiling differs from the old per-head einsum,
 Converted legacy formats (``kvt/migrate``): per-head ``LinearHeadMap`` -> heads concatenated along out (G = heads only
 when per-head x_means differ); uncentered KVLingo -> x_mean / y_mean None, W byte-identical; Recolor + calibration ->
 ``coef (I + B G)``, ``y_mean (I + B G)``; ``Glm5Map`` -> slots rope_k / latent / index (+ index intercept in y_mean).
+
+Tensor parallelism (``docs/TP.md``): a rank of a head-sharded receiver applies only its OUTPUT head blocks
+(:meth:`SlotMap.shard`: W / y_mean / ``mlp.down`` columns and per-head x_mean rows of its KV heads; the input side,
+i.e. the replicated source's features, is whole), so its output is the LOCAL slots ``from_slots`` of the sharded
+receiver takes; :func:`gather_heads` is the inverse (every rank's heads back into the whole map). The artifact, its
+digest and every key are the whole map's: shard after checking the digest.
 """
 
 from __future__ import annotations
@@ -42,9 +48,13 @@ from kvt.config.keys import canonical_json, plain
 from kvt.store.atomic import load_safetensors, save_safetensors_atomic
 
 if TYPE_CHECKING:
+    from kvt.dist.shard import ShardPlan
     from kvt.models.base import Slots
 
 FORMAT = "kvt-slotmap-v1"
+TP_GROUPS = "tp_x_mean_groups"
+"""``meta`` key of a :meth:`SlotMap.shard`: ``"<layer>.<slot>"`` -> x_mean groups of the whole map's per-head means
+(read back by :func:`gather_heads`)."""
 Activation = Literal["gelu_erf"]
 
 
@@ -165,6 +175,31 @@ class SlotLayerMap:
             y = y + self.mlp(x if xm is None else x - xm[0], dtype)
         return y
 
+    def head_block(self, heads: slice) -> SlotLayerMap:
+        """This map restricted to output head blocks ``heads`` (of ``self.heads``): the W / y_mean / ``mlp.down``
+        columns and the per-head x_mean rows of those heads, as their own tensors (the whole map can be freed); the
+        input side (W rows, a shared x_mean, ``mlp.up`` / ``b1``) is unchanged. Its output is exactly those columns
+        of :meth:`apply` (every block is its own map). ``self`` for every head."""
+        H = self.heads
+        _check(0 <= heads.start < heads.stop <= H and heads.step in (None, 1),
+               f"L{self.target_layer}.{self.target_slot}: head block {heads} outside its {H} heads")
+        if heads.stop - heads.start == H:
+            return self
+        hd = self.d_out // H
+        cols = slice(heads.start * hd, heads.stop * hd)
+
+        def own(t: Tensor) -> Tensor:
+            return t.clone(memory_format=torch.contiguous_format)
+
+        xm = self.x_mean
+        if xm is not None and xm.shape[0] > 1:
+            _check(self.mlp is None or heads.start == 0, f"L{self.target_layer}.{self.target_slot}: an MLP residual "
+                   "is centred on head 0's mean; per-head means + MLP cannot be split over heads")
+            xm = own(xm[heads])
+        mlp = None if self.mlp is None else replace(self.mlp, down=own(self.mlp.down[:, cols]))
+        return replace(self, heads=heads.stop - heads.start, W=own(self.W[:, cols]), x_mean=xm,
+                       y_mean=None if self.y_mean is None else own(self.y_mean[cols]), mlp=mlp)
+
     def tensors(self) -> dict[str, Tensor]:
         """The present tensors by file suffix, in digest order (W, x_mean, y_mean, mlp.up, mlp.b1, mlp.down)."""
         out = {"W": self.W, "x_mean": self.x_mean, "y_mean": self.y_mean}
@@ -263,6 +298,30 @@ class SlotMap:
         """A copy with ``meta`` updated (digest unchanged)."""
         return replace(self, meta={**self.meta, **meta})
 
+    def shard(self, plan: ShardPlan | None) -> SlotMap:
+        """This tensor-parallel rank's map (module doc): every layer map over the receiver's ``plan.n_kv`` KV head
+        blocks narrowed to the rank's heads ``plan.kv`` (:meth:`SlotLayerMap.head_block`), so it outputs the LOCAL
+        slots of the head-sharded receiver; ``meta[TP_GROUPS]`` records which maps had per-head means. ``self`` when ``plan`` is None (an unsharded receiver) or every layer map
+        already holds the rank's heads (idempotent); a layer map with another head count (MLA) is refused. Check the
+        digest first: a shard's is not the artifact's."""
+        if plan is None:
+            return self
+        layers, changed = [], False
+        groups: dict[str, int] = dict(self.meta.get(TP_GROUPS, {}))   # type: ignore[call-overload]
+        for m in self.layers:
+            if m.heads == plan.n_kv_local:
+                layers.append(m)
+                continue
+            _check(m.heads == plan.n_kv, f"L{m.target_layer}.{m.target_slot}: {m.heads} head blocks; tensor "
+                                         f"parallelism shards maps over the receiver's {plan.n_kv} KV heads only")
+            layers.append(m.head_block(plan.kv))
+            if m.x_mean is not None and m.x_mean.shape[0] > 1:   # per-head means: one row left on a 1-head rank
+                groups[f"{m.target_layer}.{m.target_slot}"] = int(m.x_mean.shape[0])
+            changed = True
+        if not changed:
+            return self
+        return replace(self, layers=tuple(layers), meta={**self.meta, TP_GROUPS: groups})
+
     def to(self, device: str | torch.device | Callable[[SlotLayerMap], str | torch.device],
            dtype: torch.dtype | None = None) -> SlotMap:
         """A copy with every tensor on ``device`` (or ``device(layer map)`` per layer: multi-device sources) in
@@ -327,3 +386,42 @@ class SlotMap:
         got = out.digest()
         _check(got == metadata["digest"], f"{path}: digest {got} != recorded {metadata['digest']}")
         return out
+
+
+def gather_heads(local: SlotMap, plan: ShardPlan | None) -> SlotMap:
+    """The whole map from every tensor-parallel rank's :meth:`SlotMap.shard` (collective: every rank calls it, with
+    maps of one structure): each layer map's head columns / per-head x_mean rows all-gathered in rank order, a KV head
+    replicated over several ranks (world > n_kv) taken from its first rank. Layer maps over every head pass unchanged;
+    ``local`` itself when ``plan`` is None. Tensors come back on ``local``'s devices (fp32 on the CPU after
+    ``TrainableMap.fold``); they travel on this rank's device under NCCL."""
+    if plan is None:
+        return local
+    from kvt.dist import tp
+    from kvt.dist.shard import kv_slice
+
+    starts = [kv_slice(plan.n_kv, plan.world, r).start for r in range(plan.world)]
+    blocks = [starts[r] + j for r in range(plan.world) for j in range(plan.n_kv_local)]   # global head per block
+    first = [blocks.index(h) for h in range(plan.n_kv)]                                   # its first gathered block
+    comm = tp.device() if tp.backend == "nccl" else torch.device("cpu")
+    groups = dict(local.meta.get(TP_GROUPS, {}))   # type: ignore[call-overload]
+
+    def gather(t: Tensor, dim: int, per_block: int) -> Tensor:
+        got = tp.all_gather(t.to(comm), dim=dim)
+        idx = torch.cat([torch.arange(b * per_block, (b + 1) * per_block) for b in first]).to(got.device)
+        return got.index_select(dim, idx).to(t.device)
+
+    layers = []
+    for m in local.layers:
+        if m.heads == plan.n_kv:
+            layers.append(m)
+            continue
+        _check(m.heads == plan.n_kv_local, f"L{m.target_layer}.{m.target_slot}: {m.heads} head blocks is not this "
+                                           f"rank's {plan.n_kv_local}")
+        hd = m.d_out // m.heads
+        xm = m.x_mean
+        if xm is not None and f"{m.target_layer}.{m.target_slot}" in groups:
+            xm = gather(xm, 0, 1)
+        mlp = None if m.mlp is None else replace(m.mlp, down=gather(m.mlp.down, 1, hd))
+        layers.append(replace(m, heads=plan.n_kv, W=gather(m.W, 1, hd), x_mean=xm,
+                              y_mean=None if m.y_mean is None else gather(m.y_mean, 0, hd), mlp=mlp))
+    return replace(local, layers=tuple(layers), meta={k: v for k, v in local.meta.items() if k != TP_GROUPS})

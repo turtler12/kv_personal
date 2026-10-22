@@ -5,6 +5,10 @@ torch. Work on artifacts goes through a pipeline: ``kvt run P`` runs its DAG, ``
 node by hand (pipeline claim + push included) and ``kvt answers|fit|eval|score P [--match GLOB]`` run every node of
 that kind by hand, in dependency order (their dependencies must be done). ``kvt list`` / ``kvt show`` describe the
 configs.
+
+``kvt step`` and ``kvt perf`` launched by ``torchrun`` (a tensor-parallel step, ``kvt.pipeline.tensor_parallel``)
+join the tensor-parallel group first (every rank runs the command; rank 0 writes and prints); ``kvt perf`` on a
+pair whose layout is tensor parallel re-launches itself under ``torchrun``.
 """
 
 from __future__ import annotations
@@ -39,11 +43,25 @@ def _stop(a: argparse.Namespace) -> int:
     return stop(a.pattern, mode=a.mode)
 
 
+def _in_group(fn: Callable[[], int]) -> int:
+    """``fn()`` inside the tensor-parallel group when launched by torchrun (joined first, left after)."""
+    from kvt.pipeline.tensor_parallel import join
+
+    join()
+    try:
+        return fn()
+    finally:
+        from kvt.dist import tp
+
+        tp.shutdown()
+
+
 def _step(a: argparse.Namespace) -> int:
     from kvt.models.placement import Gpus
     from kvt.pipeline.steps import run_step
 
-    return run_step(a.pipeline, a.step_key, from_runner=a.from_runner, gpus=Gpus.parse(a.gpus) if a.gpus else None)
+    return _in_group(lambda: run_step(a.pipeline, a.step_key, from_runner=a.from_runner,
+                                      gpus=Gpus.parse(a.gpus) if a.gpus else None))
 
 
 KIND_COMMANDS = {"answers": ("answers",), "fit": ("stats", "fit"), "eval": ("native", "eval"), "score": ("score",)}
@@ -190,17 +208,33 @@ def _smoke(a: argparse.Namespace) -> int:
 
 
 def _perf(a: argparse.Namespace) -> int:
-    from kvt.perf import perf
+    import os
+    import sys
+
+    from kvt.perf import perf, perf_degree
+    from kvt.pipeline.tensor_parallel import launched, torchrun_argv
 
     nus = tuple(int(x) for x in a.nu.split(",")) if a.nu else ()
     if (a.stage == "nu") != bool(nus):
         raise SystemExit("kvt perf: --nu goes with --stage nu (and only there)")
-    got = json.dumps(perf(a.pair, a.stage, n=a.n, map_name=a.map, preset=a.preset, steps=a.steps, nus=nus),
-                     indent=1, default=str)
-    if a.out is not None:
-        a.out.write_text(got + "\n")
-    print(got)
-    return 0
+    if a.stage != "loop" and not launched():
+        n = perf_degree(a.pair, map_name=a.map, preset=a.preset)
+        if n > 1:   # the pair's layout is tensor parallel: every rank runs perf, rank 0 prints
+            argv = torchrun_argv([sys.executable, "-m", "kvt", *sys.argv[1:]], n)
+            os.execv(argv[0], argv)
+
+    def body() -> int:
+        from kvt.dist import tp
+
+        got = json.dumps(perf(a.pair, a.stage, n=a.n, map_name=a.map, preset=a.preset, steps=a.steps, nus=nus),
+                         indent=1, default=str)
+        if tp.is_main:
+            if a.out is not None:
+                a.out.write_text(got + "\n")
+            print(got)
+        return 0
+
+    return _in_group(body)
 
 
 def _bench(a: argparse.Namespace) -> int:

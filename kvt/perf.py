@@ -15,6 +15,9 @@ allocated in the stage. loop = the fixed CPU costs of one iteration (edit a reci
 pipeline that runs the pair, on its real data pins: ``plan`` (``kvt run``) vs ``nodes`` (each ``kvt step``), the
 map's inputs with the doc selection uncached / from the hot doc-set cache (a new process) / memoised (every other
 node), and the reconcile (``done()`` of every node). Speed knobs are the pair's (``"auto"`` resolved by the code itself, as in a pipeline run).
+
+A pair whose layout is tensor parallel (``SpeedConfig.tensor_parallel``, :func:`perf_degree`) is timed under
+``torchrun`` (``kvt perf`` re-launches itself): every rank runs every stage, rank 0 logs and prints.
 """
 
 from __future__ import annotations
@@ -99,7 +102,8 @@ class Perf:
     def __post_init__(self) -> None:
         from kvt.config.load import load_evals, load_globals, load_models
         from kvt.models import registry
-        from kvt.models.placement import stage_tokens, step_layout
+        from kvt.models.placement import stage_tokens
+        from kvt.pipeline.tensor_parallel import rank_layout as step_layout
 
         self.models, self.rules, self.evals = load_models(), load_globals(), load_evals()
         from kvt.config.load import load_method
@@ -378,6 +382,23 @@ def loop(pair: str, map_name: str) -> dict[str, object]:
     return out
 
 
+def perf_degree(pair: str, *, map_name: str | None, preset: str | None) -> int:
+    """The tensor-parallel degree ``kvt perf`` runs ``pair`` at on this host's GPUs (the training layout of the timed
+    recipe under the pair's ``tensor_parallel``, as a pipeline plans it): 1 = one process."""
+    from kvt.config.load import load_globals, load_method, load_models, load_pair
+    from kvt.models.placement import Gpus, stage_tokens
+    from kvt.pipeline.tensor_parallel import plan_layout
+
+    if map_name is None and preset is None:
+        return 1
+    p = load_pair(pair, maps=() if map_name is None else (map_name,))
+    method = load_method(preset) if preset else p.maps[str(map_name)].method
+    models, speed = load_models(), SpeedConfig().over(p.speed)
+    lay = plan_layout(models[p.source], models[p.receiver], Gpus.detect(), stage_tokens(load_globals(), method),
+                      train=True, degree=speed.tensor_parallel)
+    return lay.tp
+
+
 def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: str | None = None,
          steps: int = 6, nus: tuple[int, ...] = ()) -> dict[str, object]:
     """Time ``stage`` (or ``all``) of ``pair``'s map recipe ``map_name``, or of method preset ``preset`` on the pair's
@@ -390,11 +411,13 @@ def perf(pair: str, stage: str, *, n: int, map_name: str | None = None, preset: 
     name = map_name or str(preset)
     if stage == "loop":
         return {"pair": pair, "map": name, "loop": loop(pair, name)}
-    pf = Perf(p, name, n, preset)
+    from kvt.dist import tp
+
+    pf = Perf(p, name, n, preset, log=print if tp.is_main else lambda s: None)
     import transformers
 
     out: dict[str, object] = {
-        "pair": pair, "map": preset or name, "n": n, "load_s": pf.load_s,
+        "pair": pair, "map": preset or name, "n": n, "load_s": pf.load_s, "tensor_parallel": tp.world,
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
         "torch": torch.__version__, "tf": transformers.__version__, "time": time.strftime("%Y-%m-%dT%H:%M:%SZ",
                                                                                          time.gmtime())}

@@ -18,6 +18,10 @@ last row lands:
 
 The header is written with the first row (an OpenRouter arm's ``served_pin`` is that row's served endpoint; later
 rows that drift raise in the generator). Returns the base result path (the shard files sit next to it).
+
+Tensor parallelism (``docs/TP.md``): every rank runs the same items (rank 0's stored rows decide what is left) and
+computes the same rows (identical logits, seeded sampling); rank 0 alone writes them. A mapped arm's map is checked
+against its digest, then sharded to the receiver rank's heads (``SlotMap.shard``).
 """
 
 from __future__ import annotations
@@ -36,6 +40,7 @@ from typing import TYPE_CHECKING, TypeVar
 from kvt import paths
 from kvt.config.keys import arm_fields, plain, result_globals, result_key
 from kvt.config.schema import EvalSpec, GlobalsConfig, ModelSpec, PairConfig, SpeedConfig
+from kvt.dist import tp
 from kvt.evals.arms import MAP_DTYPES, prefix_provider
 from kvt.evals.base import RESULTS_FORMAT, ArmId, BenchItem, ItemSet, ResultHeader, ResultRow
 from kvt.evals.benches import bench as get_bench
@@ -119,14 +124,19 @@ def _by_document(jobs: list[J], key: Callable[[J], str]) -> list[J]:
 
 
 class _Writer:
-    """Opens the RowLog at the first row (so an OpenRouter header carries that row's pin)."""
+    """Opens the RowLog at the first row (so an OpenRouter header carries that row's pin). A tensor-parallel rank
+    other than 0 counts its rows and writes nothing (rank 0 writes the same rows)."""
 
     def __init__(self, path: Path, header: dict[str, object], pin_from_rows: bool) -> None:
         self.path, self.header, self.pin_from_rows = path, header, pin_from_rows
         self.log: RowLog | None = None
         self.n = 0
+        self.writes = tp.is_main
 
     def __call__(self, row: ResultRow) -> None:
+        if not self.writes:
+            self.n += 1
+            return
         if self.log is None:
             if self.pin_from_rows and self.header.get("served_pin") is None:
                 self.header["served_pin"] = {k: row.served[k] for k in PIN_KEYS if k in row.served}
@@ -233,7 +243,7 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
     sampling = models[arm.model].sampling   # the decoding model's profiles
     rkey = result_key(spec=spec, bench_version=bench.version, items=items, arm=fields, sampling=sampling, rules=rules)
     base = root(paths.result_rel(spec.id, arm.path_segment(), rkey))
-    old_header, old_rows = read_with_shards(base)
+    old_header, old_rows = tp.agree_obj(read_with_shards(base) if tp.is_main else None)   # rank 0's rows
     have = {rid: ResultRow.from_json(r) for rid, r in old_rows.items()}
     pin = old_header.get("served_pin") if old_header else None
     header = ResultHeader(format=RESULTS_FORMAT, result_key=rkey, eval_id=spec.id, bench=spec.bench,
@@ -271,7 +281,8 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
     the source with its control weights. ``devices`` overrides every placement (CPU
     runs)."""
     from kvt.models import registry
-    from kvt.models.placement import stage_tokens, step_layout
+    from kvt.models.placement import stage_tokens
+    from kvt.pipeline.tensor_parallel import rank_layout as step_layout
 
     model = models[arm.model]
     if arm.backend.kind != "hf":
@@ -297,6 +308,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         if slot_map.digest() != arm.map_digest:
             raise ValueError(f"{arm.label}: map digest {slot_map.digest()} != arm digest {arm.map_digest}")
         assert arm.map_dtype is not None
+        slot_map = slot_map.shard(getattr(decoder, "tp", None))   # tensor parallel: the receiver rank's heads only
         src = source   # each layer map on the device of its first source layer, cast once to the eval's map dtype
         slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
     else:

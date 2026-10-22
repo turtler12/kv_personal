@@ -28,6 +28,12 @@ their pages; document prefixes are shared by reference) with a split-KV Triton d
 tokens (:mod:`kvt.models.paged`); its steps are CUDA-graph capturable on one device, MoE families decode eagerly
 (``GqaFamily.graphs``).
 
+Tensor parallelism (``docs/TP.md``): ``load_text_model`` on ``kvt.dist.shard.tp_placement()`` loads only this rank's
+heads on ``tp.device()`` (:func:`kvt.dist.shard.shard_gqa_model`; streamed checkpoints are cut tensor by tensor into a
+sharded meta model, plain ones load on the CPU, are cut, then moved). The adapter of a sharded model is LOCAL: ``n_heads``
+/ ``n_kv`` and the CacheSpec slot widths count this rank's heads, so the RoPE codec, ``to_slots`` / ``from_slots`` and
+the captures all work on local heads (gathering them is the caller's job). At world 1 the load is today's.
+
 Capabilities: ATTENTION_OUTPUT (``attention_probe``, the HeteroFold teacher of the old ``attn_calib``),
 ATTENTION_SCORES (``attention_mass``, the old ``rwridge.retrieval_attention_mass``) and ATTENTION_PROBS
 (``per_layer_capture``, the old ``distill.PerLayerCapture``). Queries for the first two are recomputed from the
@@ -39,12 +45,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import torch
 from torch import Tensor, nn
 
+from kvt.dist.shard import shard_of
 from kvt.models.base import (
     AdapterKind,
     AttnProbe,
@@ -153,17 +160,21 @@ def _set_tensor(model: nn.Module, name: str, tensor: Tensor) -> None:
         raise KeyError(f"{name}: no such parameter")
 
 
-def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str], dtype: torch.dtype) -> nn.Module:
+def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str], dtype: torch.dtype, *,
+                   shard: bool = False) -> nn.Module:
     """Meta-device text model, then every checkpoint tensor streamed to its device (remap, skip, FP8 dequant), the
     rotary buffers computed on the embedding device, tied head re-tied, accelerate hooks when multi-device (old
-    ``mistral3.load_ministral3`` / ``load_weights`` / ``_finish``)."""
+    ``mistral3.load_ministral3`` / ``load_weights`` / ``_finish``). ``shard``: the meta model is head-sharded over the
+    ``tp`` group first and each tensor is cut to this rank's slice as it arrives."""
     from transformers import AutoModelForCausalLM
 
+    from kvt.dist.shard import shard_gqa_model
     from kvt.models.fp8_dequant import CheckpointIndex, checkpoint_dir, stream_state_dict
     from kvt.models.placement import module_device
 
     with torch.device("meta"):
         model = AutoModelForCausalLM.from_config(text, dtype=dtype, attn_implementation=ATTN_IMPL)
+    plan = shard_gqa_model(model) if shard else None
     tied = bool(getattr(text, "tie_word_embeddings", False))
     expected = {n for n, _ in model.named_parameters()}
     if tied:
@@ -176,7 +187,7 @@ def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str]
             if tied and name == "lm_head.weight":   # the checkpoint's copy of a tied head is not used
                 continue
             raise KeyError(f"{spec.name}: checkpoint tensor -> {name} has no model parameter")
-        _set_tensor(model, name, t)
+        _set_tensor(model, name, t if plan is None else plan.take(name, t))
         loaded.add(name)
     missing = expected - loaded
     if missing:
@@ -205,11 +216,27 @@ def _load_pretrained(spec: ModelSpec, dmap: dict[str, str], dtype: torch.dtype) 
         device_map=dmap if len(devices) > 1 else {"": next(iter(devices))})
 
 
+def _load_sharded(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str], dtype: torch.dtype, *,
+                  streamed: bool) -> nn.Module:
+    """This rank's head shard (module doc): streamed checkpoints cut tensor by tensor, plain ones loaded on the CPU
+    through ``from_pretrained`` (its key conversions included), cut, then moved to the rank's device."""
+    from kvt.dist.shard import shard_gqa_model
+
+    if streamed:
+        return _load_streamed(spec, text, dmap, dtype, shard=True)
+    model = _load_pretrained(spec, {"": "cpu"}, dtype)
+    shard_gqa_model(model)
+    return model.to(next(iter(dmap.values())))
+
+
 def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype = torch.bfloat16
                     ) -> tuple[nn.Module, dict[str, str]]:
     """The frozen text causal LM of ``spec`` over ``placement`` (eval mode, no parameter grads) and its device map.
     Checkpoints whose keys or dtypes differ from the text model (a ``weight_key_remap``, ``fp8_dequant`` weights, a
-    multimodal config) are streamed; plain ones load through ``from_pretrained``."""
+    multimodal config) are streamed; plain ones load through ``from_pretrained``. ``kvt.dist.shard.tp_placement()``
+    loads this rank's head shard on ``tp.device()`` (module doc; at world 1 the whole model there)."""
+    from kvt.dist import tp
+    from kvt.dist.shard import is_tp_placement
     from kvt.models import registry
     from kvt.models.placement import device_map
 
@@ -221,10 +248,16 @@ def load_text_model(spec: ModelSpec, placement: Placement, *, dtype: torch.dtype
     composite = text is not cfg
     if composite and not spec.weight_key_remap:
         raise ValueError(f"{spec.name}: a multimodal checkpoint needs weight_key_remap (text model only)")
+    sharded = is_tp_placement(placement)
+    if sharded:
+        placement = Placement(devices=(str(tp.device()),))
     dmap = device_map(spec, placement, cfg)
     if getattr(text, "tie_word_embeddings", False) and dmap.get("lm_head") != dmap.get("model.embed_tokens"):
         raise ValueError(f"{spec.name}: a tied lm_head must sit on the embedding device ({dmap})")
-    if spec.weights == "fp8_dequant" or spec.weight_key_remap or composite:
+    streamed = bool(spec.weights == "fp8_dequant" or spec.weight_key_remap or composite)
+    if sharded and tp.world > 1:
+        model = _load_sharded(spec, text, dmap, dtype, streamed=streamed)
+    elif streamed:
         model = _load_streamed(spec, text, dmap, dtype)
     else:
         model = _load_pretrained(spec, dmap, dtype)
@@ -457,6 +490,11 @@ def _attn_input(args: tuple, kwargs: dict) -> Tensor:
     return args[0] if args else kwargs["hidden_states"]
 
 
+def _local_cache(cache: CacheSpec, n_kv: int) -> CacheSpec:
+    """``cache`` with every slot narrowed to ``n_kv`` heads (a tensor-parallel rank's slots)."""
+    return replace(cache, slots=tuple(replace(s, width=n_kv * s.head_dim, heads=n_kv) for s in cache.slots))
+
+
 # ------------------------------------------------------------------------------------------------- adapter
 class GqaAdapter(ModelAdapter):
     capabilities: ClassVar[Capability] = (Capability.ATTENTION_OUTPUT | Capability.ATTENTION_SCORES
@@ -478,6 +516,9 @@ class GqaAdapter(ModelAdapter):
         self.train_mode = train
         self.family = family_of(model.config)
         n, self.n_heads, self.n_kv, self.head_dim = _geometry(model.config)
+        self.tp = shard_of(model)   # the head shard of a tensor-parallel model (None: whole model)
+        if self.tp is not None:
+            self.n_heads, self.n_kv = self.tp.n_q_local, self.tp.n_kv_local
         if n != cache.n_layers or len(self.layer_devices) != n:
             raise ValueError(f"{spec.name}: {n} layers, cache spec {cache.n_layers}, {len(self.layer_devices)} devices")
         self.codec = RotaryCodec(cache.slot("k").rope, self.head_dim)
@@ -517,6 +558,9 @@ class GqaAdapter(ModelAdapter):
         from kvt.models.placement import layer_devices
 
         cache = cls.cache_spec_for(spec, model.config)
+        plan = shard_of(model)
+        if plan is not None:   # tensor parallel: this rank's KV heads
+            cache = _local_cache(cache, plan.n_kv_local)
         _register_gqa()
         if model.config._attn_implementation == ATTN_IMPL:
             model.config._attn_implementation = CAUSAL_IMPL
@@ -696,12 +740,15 @@ class GqaAdapter(ModelAdapter):
 
     def o_proj_inputs(self, ids: Tensor, cache: NativeCache, layers: Sequence[int]) -> list[Tensor]:
         """Last-position o_proj inputs [B, H*hd] float32 on the CPU (old ``arm.AttentionCapture``); ``cache`` is
-        extended by ``ids`` at positions continuing from its length."""
+        extended by ``ids`` at positions continuing from its length. Head-sharded: every rank's heads gathered (all
+        H; collective)."""
         got: dict[int, Tensor] = {}
+        plan = self.tp
 
         def pre(i: int) -> Callable[..., None]:
             def hook(_m: nn.Module, args: tuple) -> None:
-                got[i] = args[0][:, -1, :].detach().float().cpu()
+                x = args[0][:, -1, :].detach().float()
+                got[i] = x.cpu() if plan is None else x
             return hook
 
         handles = [self._layers()[i].self_attn.o_proj.register_forward_pre_hook(pre(i)) for i in set(layers)]
@@ -709,6 +756,10 @@ class GqaAdapter(ModelAdapter):
         pos = torch.arange(past, past + ids.shape[1])[None].expand(ids.shape[0], -1)
         with _hooks(handles), torch.no_grad():
             self.forward(ids, cache, position_ids=pos)
+        if plan is not None:
+            from kvt.stats.gather import gather_heads
+
+            return [gather_heads(got[i], plan, -1, kv=False).cpu() for i in layers]
         return [got[i] for i in layers]
 
     # ---------------------------------------------------------------------------------------------- capabilities
@@ -769,19 +820,25 @@ class GqaAdapter(ModelAdapter):
     def attention_probe(self, ids: Tensor, layers: Sequence[int], q_positions: Tensor) -> AttnProbe:
         """Native attention at ``q_positions`` (old ``attn_calib._native_attention_capture``): ``q`` [H, Q, hd] in the
         model dtype (the model's own query, incl. the ministral3 scale), ``k`` / ``v`` [n_kv, T, hd] the native
-        cache, ``o`` [Q, d_model] the o_proj output, ``w_o`` [d_model, H*hd] float32; all on the CPU."""
+        cache, ``o`` [Q, d_model] the o_proj output, ``w_o`` [d_model, H*hd] float32; all on the CPU. Head-sharded:
+        the whole model's (every rank's query / KV heads and o_proj columns gathered; collective)."""
+        from kvt.stats.gather import gather_heads
+
         layers = tuple(int(i) for i in layers)
         qpos = torch.as_tensor(q_positions).long()
         cache, hid, outs = self._capture_inputs(ids, layers, qpos, outputs=True)
         kv = self._kv(cache)
+        plan = self.tp
         q, k, v, o, w_o = [], [], [], [], []
         with torch.no_grad():
             for i in layers:
-                q.append(self.queries(i, hid[i], qpos, dtype=self.dtype)[0].cpu().clone())
-                k.append(kv[i][0][0].cpu().clone())
-                v.append(kv[i][1][0].cpu().clone())
+                q.append(gather_heads(self.queries(i, hid[i], qpos, dtype=self.dtype)[0], plan, 0,
+                                      kv=False).cpu().clone())
+                k.append(gather_heads(kv[i][0][0], plan, 0, kv=True).cpu().clone())
+                v.append(gather_heads(kv[i][1][0], plan, 0, kv=True).cpu().clone())
                 o.append(outs[i][0].cpu().clone())
-                w_o.append(self._layers()[i].self_attn.o_proj.weight.detach().float().cpu())
+                w_o.append(gather_heads(self._layers()[i].self_attn.o_proj.weight.detach().float(), plan, -1,
+                                        kv=False).cpu())
         return AttnProbe(layers=layers, q_positions=qpos, q=q, k=k, v=v, o=o, w_o=w_o, scaling=self._scaling())
 
     def _scaling(self) -> float:
@@ -792,7 +849,8 @@ class GqaAdapter(ModelAdapter):
         """Old ``rwridge.retrieval_attention_mass`` for one doc: float32 queries (RoPE re-applied in float32) at
         q = min_gap, min_gap + query_every, ...; causal softmax over keys <= q in query blocks; mass of keys
         t <= q - min_gap summed over each KV group's query heads; sinks zeroed; summed per stride window. CPU float32
-        [L, n_kv, ceil(T / stride)]."""
+        [L, n_kv, ceil(T / stride)]. Head-sharded: the whole model's KV heads (gathered; a KV head replicated over
+        ranks sums its ranks' query heads; collective)."""
         if min(stride, min_gap, query_every, query_block) < 1 or sinks < 0:
             raise ValueError("stride, min_gap, query_every and query_block must be positive, sinks >= 0")
         n_layers, group = self.cache.n_layers, self.n_heads // self.n_kv
@@ -800,8 +858,10 @@ class GqaAdapter(ModelAdapter):
         n_samples = -(-length // stride)
         qpos_list = list(range(min_gap, length, query_every))
         mass = torch.zeros((n_layers, self.n_kv, n_samples * stride), dtype=torch.float32)
+        plan = self.tp
         if not qpos_list:   # doc too short for any long-range query: all zero
-            return mass.view(n_layers, self.n_kv, n_samples, stride).sum(-1)
+            n_kv = self.n_kv if plan is None else plan.n_kv
+            return torch.zeros((n_layers, n_kv, n_samples), dtype=torch.float32)
         layers = tuple(range(n_layers))
         cache, hid, _ = self._capture_inputs(ids, layers, torch.tensor(qpos_list), outputs=False)
         scaling = self._scaling()
@@ -827,21 +887,30 @@ class GqaAdapter(ModelAdapter):
                         probs.masked_fill_(~eligible[None], 0.0)
                         layer_mass[head, :span] += probs.sum(dim=(0, 1))
                 mass[li, :, :length] = layer_mass.cpu()
+        if plan is not None:
+            from kvt.stats.gather import gather_heads
+
+            mass = gather_heads(mass, plan, 1, kv=False)          # [L, world * n_kv_local, T]: rank blocks
+            if plan.world > plan.n_kv:                          # a KV head over several ranks: their query heads
+                mass = mass.view(n_layers, plan.n_kv, plan.world // plan.n_kv, -1).sum(2)
         mass[:, :, :sinks] = 0.0
-        return mass.view(n_layers, self.n_kv, n_samples, stride).sum(-1)
+        return mass.view(n_layers, mass.shape[1], n_samples, stride).sum(-1)
 
     def per_layer_capture(self, layers: Sequence[int], *, attn_out: bool, attn_probs: bool,
                           hidden: bool) -> AbstractContextManager[PerLayerTrace]:
         """Hooks recording, for every forward inside the block (the last forward wins per layer), the o_proj output,
         the eager attention probabilities and the decoder-layer output of ``layers`` (old ``distill.PerLayerCapture``;
         tensors keep their autograd graph). ``attn_probs`` switches the WHOLE model to eager attention inside the
-        block, as the old code did (sdpa returns no probabilities)."""
+        block, as the old code did (sdpa returns no probabilities). Head-sharded: the o_proj output and the layer
+        output are already whole; the probabilities are every rank's query heads gathered (differentiable;
+        collective)."""
         return self._per_layer_capture(tuple(layers), attn_out, attn_probs, hidden)
 
     @contextmanager
     def _per_layer_capture(self, layers: tuple[int, ...], attn_out: bool, attn_probs: bool,
                            hidden: bool) -> Iterator[PerLayerTrace]:
         trace = PerLayerTrace()
+        plan = self.tp
 
         def attn_hook(i: int) -> Callable[..., None]:
             def hook(_m: nn.Module, _args: tuple, out: Any) -> None:
@@ -849,6 +918,10 @@ class GqaAdapter(ModelAdapter):
                 if attn_out:
                     trace.attn_out[i] = o
                 if attn_probs and w is not None:
+                    if plan is not None:      # [B, H_local, Q, K] -> every rank's heads (autograd: own slice back)
+                        from kvt.dist import tp
+
+                        w = tp.gather_last(w.transpose(1, -1)).transpose(1, -1)
                     trace.attn_probs[i] = w
             return hook
 

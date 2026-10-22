@@ -51,12 +51,15 @@ class StepKey:
 @dataclass(frozen=True)
 class Resources:
     """What a step holds while it runs. ``gpus`` = contiguous devices (derived from GPU memory,
-    ``kvt.models.placement.pair_layout``: e.g. Qwen 1, Mistral 3 x H200 / 2 x B300, GLM 8 x H200; scoring 0); ``tokens`` = named concurrency tokens (``openrouter:<endpoint>``, ``io_heavy``)."""
+    ``kvt.models.placement.pair_layout``: e.g. Qwen 1, Mistral 3 x H200 / 2 x B300, GLM 8 x H200; scoring 0); ``tokens`` = named concurrency tokens (``openrouter:<endpoint>``, ``io_heavy``).
+    ``tp`` > 1: a tensor-parallel step of ``tp`` rank processes on its ``gpus`` (``kvt.pipeline.tensor_parallel``;
+    speed only, never in a key or digest)."""
 
     gpus: int
     cpu_threads: int
     host_ram_gb: float
     tokens: Mapping[str, int] = field(default_factory=dict)
+    tp: int = 1
 
 
 @dataclass

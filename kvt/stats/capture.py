@@ -13,6 +13,13 @@ reader thread; a miss prefills and hands host copies (taken on a side stream) to
 shared by several pairs, refits, nu sweeps or k selections prefills each doc once. rwridge instead keeps a hot
 per-doc :class:`HotCaptureSet` (strided slots of both models + the receiver's retrieval attention mass), resumable
 per doc.
+
+Tensor parallelism (``docs/TP.md``): a head-sharded receiver's slots are gathered over the ranks into the WHOLE
+receiver's (:mod:`kvt.stats.gather`) as they are captured, so every rank sees TP 1's slots: the slot cache holds TP
+1's entries (rank 0 writes them; a hit counts only when every rank read it, since a miss is a sharded prefill every
+rank joins), every rank accumulates the same moments of the whole caches (each rank's stage-1 solve needs them; the
+accumulator sits on the rank's own device) and rank 0 alone writes checkpoints and the stats file. Capture chunk
+sizes are agreed (:func:`capture_chunk`). The source is replicated and needs none of this.
 """
 
 from __future__ import annotations
@@ -32,9 +39,11 @@ from kvt import paths
 from kvt.config.keys import h16
 from kvt.config.schema import SpeedConfig
 from kvt.data.base import Doc, DocSet
+from kvt.dist import tp
 from kvt.models.base import ModelAdapter, Routing, Slots
 from kvt.models.placement import free_bytes, host_copy, sync_all
 from kvt.stats.base import FeatureGroup, Moments
+from kvt.stats.gather import WholeView, full_cache, gather_slots, plan_of
 from kvt.stats.moments import MomentAccumulator, accumulator_bytes, moments_device, round_features, with_tensors
 from kvt.stats.slot_cache import SlotCache
 from kvt.store import atomic
@@ -88,7 +97,8 @@ def capture_chunk(adapters: Sequence[ModelAdapter], shape: tuple[int, int], stri
     source and receiver in lockstep): T (one forward) when every KV cache, its slots at ``stride`` and the largest
     forward's activations (``ModelAdapter.capture_bytes``) fit in ``CAPTURE_SHARE`` of the free memory of the
     devices they use, else as many tokens as fit there, a multiple of ``stride``; never above a ``prefill_chunk``.
-    Sizing only: a chunked prefill is the same causal attention on the growing cache (float noise)."""
+    Sizing only: a chunked prefill is the same causal attention on the growing cache (float noise). With a
+    head-sharded adapter: the minimum over ranks (collective)."""
     b, tokens = shape
     costs = [a.capture_bytes() for a in adapters]
     keep = sum(b * kv * (tokens + -(-tokens // stride)) for kv, _ in costs)
@@ -96,15 +106,17 @@ def capture_chunk(adapters: Sequence[ModelAdapter], shape: tuple[int, int], stri
     devices = {torch.device(d) for a in adapters for d in a.layer_devices}
     chunk = tokens if act == 0 else int((CAPTURE_SHARE * min(map(available_bytes, devices)) - keep) // (b * act))
     chunk = min([tokens, chunk, *(a.prefill_chunk for a in adapters if a.prefill_chunk)])
+    if any(plan_of(a) is not None for a in adapters):
+        chunk = tp.agree_min(chunk)
     return tokens if chunk >= tokens else max(stride, chunk - chunk % stride)
 
 
 def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int) -> Slots:
     """RoPE-free slots of positions 0, stride, ... of unpadded ``ids`` [B, T] (``ModelAdapter.capture_slots``, the
-    prefill chunked by :func:`capture_chunk`)."""
+    prefill chunked by :func:`capture_chunk`); a head-sharded receiver's gathered into the whole receiver's."""
     with torch.no_grad():
-        return adapter.capture_slots(ids.to(adapter.input_device), stride=stride,
-                                     chunk=capture_chunk([adapter], tuple(ids.shape), stride))
+        return gather_slots(adapter, adapter.capture_slots(ids.to(adapter.input_device), stride=stride,
+                                                           chunk=capture_chunk([adapter], tuple(ids.shape), stride)))
 
 
 @functools.cache
@@ -167,13 +179,21 @@ def _side(device: torch.device) -> torch.cuda.Stream:
 class Lookup:
     """One model's slots of docs at one stride through the slot cache (module doc): :meth:`slots` (whole docs, train
     capture) and :meth:`pieces` (lockstep pieces, held-out pass); :meth:`prefetch` starts reading a doc's first
-    piece on the reader thread. ``hits`` / ``misses`` count docs."""
+    piece on the reader thread. ``hits`` / ``misses`` count docs. A head-sharded receiver's slots are the whole
+    receiver's (module doc)."""
 
     def __init__(self, adapter: ModelAdapter, stride: int) -> None:
         self.adapter, self.stride = adapter, int(stride)
+        self.sharded = plan_of(adapter) is not None
         self.cache = SlotCache(adapter, stride)
+        if self.sharded:            # the whole receiver's entries (TP 1's key and layout)
+            self.cache.adapter = WholeView(adapter)  # type: ignore[assignment]
         self._ahead: dict[Path, Future[Any]] = {}
         self.hits = self.misses = 0
+
+    def _agreed(self, hit: bool) -> bool:
+        """A sharded receiver's hit only when every rank read the entry (collective); ``hit`` otherwise."""
+        return bool(tp.agree_min(int(hit))) if self.sharded else hit
 
     def prefetch(self, ids: Sequence[int], chunk: int | None = None) -> None:
         path = self.cache.path(ids)
@@ -199,7 +219,7 @@ class Lookup:
         (``ModelAdapter.capture_chunks``) and written as a new entry once every piece has been produced."""
         path = self.cache.path(ids)
         got = (self._ahead.pop(path, None) or _reader().submit(self._open, path, chunk)).result()
-        if got is not None:
+        if self._agreed(got is not None):
             self.hits += 1
             return self._read(path, ids, chunk, *got)
         self.misses += 1
@@ -224,7 +244,9 @@ class Lookup:
         t = torch.tensor([list(ids)], dtype=torch.long, device=self.adapter.input_device)
         kept = []
         for piece in self.adapter.capture_chunks(t, stride=self.stride, chunk=chunk or len(ids)):
-            kept.append(_host(piece))
+            piece = gather_slots(self.adapter, piece)
+            if tp.is_main:
+                kept.append(_host(piece))
             box = [piece]
             del piece
             yield box.pop()
@@ -236,6 +258,8 @@ class Lookup:
         for d in docs:
             path = self.cache.path(d.ids)
             hit = (self._ahead.pop(path, None) or _reader().submit(self._open, path, None)).result()
+            if not self._agreed(hit is not None):
+                hit = None
             got.append(None if hit is None else next(self._read(path, d.ids, None, *hit)))
         miss = [k for k, g in enumerate(got) if g is None]
         self.hits += len(docs) - len(miss)
@@ -249,7 +273,10 @@ class Lookup:
 
     def put(self, path: Path, host: list[tuple[Future[Any], int]]) -> None:
         """Hand one doc's host pieces (:func:`_host`) to the background writer, first waiting for earlier slot writes
-        while those in flight would hold more than ``HOST_SHARE`` of the host's free memory."""
+        while those in flight would hold more than ``HOST_SHARE`` of the host's free memory. Tensor parallel: rank 0
+        only (every rank holds the same slots)."""
+        if not tp.is_main:
+            return
         nbytes = sum(n for _f, n in host)
         for p in [p for p, (f, _n) in _IN_FLIGHT.items() if f.done()]:
             del _IN_FLIGHT[p]
@@ -310,14 +337,16 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     ``speed.moments_checkpoint_docs`` docs in the background (module doc); not after the last doc: ``save`` = the
     durable write of the result, handed to the background writer with a host snapshot (in the checkpoint buffers), so
     the caller's solves overlap it (:func:`join_writes`). Returns once every checkpoint save has finished (a failed
-    save raises). Consecutive equal-length docs share one forward, up to :func:`docs_per_forward`."""
+    save raises). Consecutive equal-length docs share one forward, up to :func:`docs_per_forward`. A head-sharded
+    ``tgt``: the moments of the whole receiver on every rank; rank 0 saves and writes (module doc)."""
     every = int(speed.moments_checkpoint_docs)
     if every < 1:
         raise ValueError("moments_checkpoint_docs must be >= 1")
     train = docs.train
     per_forward = docs_per_forward(speed)
-    dev = moments_device(speed, accumulator_bytes(groups, route, tgt.cache, target_cov=target_cov))
-    acc = MomentAccumulator(groups, route, tgt.cache, target_cov=target_cov, device=dev)
+    tgt_cache = full_cache(tgt)
+    dev = moments_device(speed, accumulator_bytes(groups, route, tgt_cache, target_cov=target_cov))
+    acc = MomentAccumulator(groups, route, tgt_cache, target_cov=target_cov, device=dev)
     start = 0
     got = ckpt.load(CKPT_NAME)
     if got is not None:
@@ -329,6 +358,8 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
         start = int(state["docs_done"])  # type: ignore[arg-type]
         log(f"stage-1 capture resumed after {start}/{len(train)} docs")
         del tensors, got
+    if plan_of(tgt) is not None and tp.agree_min(start) != -tp.agree_min(-start):
+        raise RuntimeError(f"tensor-parallel ranks restored moment checkpoints of different docs (this rank: {start})")
     t0 = time.time()
     snap: dict[str, Tensor] | None = None
     pending: Future[Any] | None = None
@@ -349,7 +380,7 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
             if j // 10 > i // 10 or j == len(train):      # about every 10 docs
                 log(f"stage-1 capture {j}/{len(train)} docs, {time.time() - t0:.0f}s (slot cache hits: source "
                     f"{looks[0].hits}, receiver {looks[1].hits})")
-            if j % every == 0 and j < len(train):
+            if j % every == 0 and j < len(train) and tp.is_main:
                 if pending is not None:
                     pending.result()                       # the snapshot buffers are free again
                 tensors, state = acc.state()
@@ -360,7 +391,7 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
         if pending is not None:
             pending.result()
     m = acc.result(docs_sha=docs.sha, stride=stride, n_docs=len(train))
-    if save is not None:
+    if save is not None and tp.is_main:
         write_behind(save, with_tensors(m, _snapshot(acc.state()[0], snap)))
     return m
 
@@ -421,17 +452,20 @@ def capture_set(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, *, stride: i
     """rwridge's per-doc captures of ``docs.train`` under ``paths.captures_dir()/<h16 of (identities, docs sha,
     stride, query geometry)>``: written atomically doc by doc (a re-run skips docs already on disk). The mass is the
     receiver's ``attention_mass`` of the same doc on the same stride grid (``speed.rw_query_block`` queries per
-    softmax block, a memory bound only)."""
+    softmax block, a memory bound only). Tensor parallel: rank 0's to-do list, whole-receiver slots and mass on every
+    rank, rank 0 writes, and every rank returns once its writes are done."""
     payload = {"format": CAPTURE_FORMAT, "source": src.spec.identity(), "receiver": tgt.spec.identity(),
                "docs_sha": docs.sha, "stride": stride, "query_every": query_every, "min_gap": min_gap,
                "sinks": sinks}
     root = paths.captures_dir() / h16(payload)
     root.mkdir(parents=True, exist_ok=True)
     header = root / "header.json"
-    if not header.exists():
+    if not header.exists() and tp.is_main:
         atomic.write_json_atomic(header, payload)
     cs = HotCaptureSet(root, [d.id for d in docs.train], (src.cache.n_layers, tgt.cache.n_layers))
     todo = [i for i in cs if not cs.path(i).exists()]
+    if tp.active:
+        todo = tp.agree_obj(todo)
     if len(todo) < len(cs):
         log(f"rwridge captures: {len(cs) - len(todo)}/{len(cs)} docs already on hot disk")
     t0 = time.time()
@@ -447,8 +481,11 @@ def capture_set(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, *, stride: i
             tensors["mass"] = tgt.attention_mass(ids.to(tgt.input_device), query_every=query_every, min_gap=min_gap,
                                                  sinks=sinks, stride=stride,
                                                  query_block=int(speed.rw_query_block)).float().cpu()
-        atomic.save_safetensors_atomic(cs.path(i), tensors, {"doc_id": docs.train[i].id})
+        if tp.is_main:
+            atomic.save_safetensors_atomic(cs.path(i), tensors, {"doc_id": docs.train[i].id})
         free_device_memory()
         if n_done % 10 == 0 or n_done == len(todo):
             log(f"rwridge captures {n_done}/{len(todo)} docs, {time.time() - t0:.0f}s")
+    if tp.active:
+        tp.agree_min(0)           # rank 0's files are written before any rank reads them
     return cs

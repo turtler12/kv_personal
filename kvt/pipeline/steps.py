@@ -159,10 +159,11 @@ def local_devices() -> tuple[str, ...] | None:
 
 def _record_knobs(key: str, speed: SpeedConfig, resolved: Mapping[str, object] | None) -> None:
     """Store what a step resolved its ``"auto"`` knobs to (the runner halves them after an OOM)."""
+    from kvt.dist import tp
     from kvt.pipeline.ledger import Ledger
 
     vals = {k: v for k, v in (resolved or {}).items() if getattr(speed, k, None) == "auto"}
-    if vals:
+    if vals and tp.is_main:
         Ledger().record_knobs(key, vals)
 
 
@@ -235,10 +236,11 @@ class AnswersBody(_Body):
             from kvt.gen.local import LocalGenerator
             from kvt.models import registry
             from kvt.models.base import Placement
-            from kvt.models.placement import stage_tokens, step_layout
+            from kvt.models.placement import stage_tokens
+            from kvt.pipeline.tensor_parallel import rank_layout
 
             devs = local_devices()
-            place = Placement(devs) if devs else step_layout(None, self.recv, stage_tokens(rules),
+            place = Placement(devs) if devs else rank_layout(None, self.recv, stage_tokens(rules),
                                                              train=False).placement("receiver")
             adapter = registry.load(self.recv, place, speed=sctx.speed)
             gen = LocalGenerator.from_adapter(adapter, speed=sctx.speed, loop=rules.loop)
@@ -382,7 +384,8 @@ class ControlBody(_Body):
                               load_traces(spec, tgt, "task_train", n=d.n_train, rules=rules),
                               load_traces(spec, tgt, "task_val", n=d.n_heldout, rules=rules), tgt, tok,
                               train_key=str(keys["train"]), val_key=str(keys["val"]))
-        from kvt.models.placement import stage_tokens, step_layout
+        from kvt.models.placement import stage_tokens
+        from kvt.pipeline.tensor_parallel import rank_layout
 
         devs = local_devices()
         loader = None if devs is None else (
@@ -391,7 +394,7 @@ class ControlBody(_Body):
         teacher = memo_for(sctx.speed, device=devs[0] if devs else "cuda:0", receiver=tgt.name,
                            need_bytes=rows * len(tok) * 2)
         cctx = ControlContext(pair=self.pair, name=self.name, source=src, receiver=tgt,
-                              layout=step_layout(src, tgt, stage_tokens(rules), train=True),
+                              layout=rank_layout(src, tgt, stage_tokens(rules), train=True),
                               data=data, teacher=teacher, control_key=self.key,
                               out_dir=paths.hot(paths.control_rel(self.pair.name, self.key)),
                               ckpt=Checkpoint(job_key("control", self.key, {}), {"data": data.sha}, owner=self.key),
@@ -783,21 +786,46 @@ register_body("scorer_env")(ScorerEnvBody)
 
 
 # ------------------------------------------------------------------------------------------------- kvt step
-def _stream_mates(p: Any, node: Node, led: Any, ran: set[str]) -> list[Node]:
-    """The further nodes the runner gave this process that share ``node``'s decode stream (``EvalBody.streams_with``:
-    generate / traces evals of the same arm and speed knobs), in DAG order."""
+def _owner_pid() -> int:
+    """The pid the runner launched for this process and wrote into its ledger rows: this process, or the ``torchrun``
+    process that started this tensor-parallel rank (its parent)."""
     import os
 
+    from kvt.dist import tp
+
+    return os.getppid() if tp.active else os.getpid()
+
+
+def _stream_mates(p: Any, node: Node, led: Any, ran: set[str]) -> list[Node]:
+    """The further nodes the runner gave this process that share ``node``'s decode stream (``EvalBody.streams_with``:
+    generate / traces evals of the same arm and speed knobs), in DAG order. Tensor parallel: rank 0's choice, so every
+    rank runs the same nodes."""
+    from kvt.dist import tp
     from kvt.pipeline.runner import step_context
 
     body = node.body()
     if not isinstance(body, EvalBody):
         return []
-    speed = step_context(node, p.ctx, led).speed
-    keys = [StepKey.parse(r["step_key"]) for r in led.rows() if r["pid"] == os.getpid()
-            and r["status"] == "running" and r["step_key"] not in ran and r["step_key"] != str(node.key)]
-    mates = [p.node(str(k)) for k in p.dag.order(keys)]
-    return [m for m in mates if body.streams_with(m.body(), speed, step_context(m, p.ctx, led).speed)]
+    picked: list[str] | None = None
+    if tp.is_main:
+        speed = step_context(node, p.ctx, led).speed
+        keys = [StepKey.parse(r["step_key"]) for r in led.rows() if r["pid"] == _owner_pid()
+                and r["status"] == "running" and r["step_key"] not in ran and r["step_key"] != str(node.key)]
+        mates = [p.node(str(k)) for k in p.dag.order(keys)]
+        picked = [str(m.key) for m in mates if body.streams_with(m.body(), speed, step_context(m, p.ctx, led).speed)]
+    return [p.node(k) for k in tp.agree_obj(picked)]
+
+
+def _rank_context(node: Node, p: Any, led: Any) -> StepContext:
+    """``runner.step_context`` with rank 0's speed knobs and attempt on every rank (the ledger is read once, by rank 0,
+    under tensor parallelism) and a log that prints on rank 0 only."""
+    from kvt.dist import tp
+    from kvt.pipeline.runner import step_context
+
+    sctx = step_context(node, p.ctx, led, log_fn=print if tp.is_main else lambda s: None)
+    if tp.active:
+        sctx.speed, sctx.attempt = tp.agree_obj((sctx.speed, sctx.attempt))
+    return sctx
 
 
 def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None = None) -> int:
@@ -808,28 +836,33 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
     Its generate / traces eval nodes of one arm (:func:`_stream_mates`) run together, in ONE decode stream, each
     marked done as its last row lands (so its score starts while the others decode).
     By hand the step also claims the pipeline first, raises on a failure and pushes what it wrote after. Returns 0,
-    ``kvt.pipeline.runner.OOM_EXIT`` when a node ran out of CUDA memory, else 1 when a node failed."""
+    ``kvt.pipeline.runner.OOM_EXIT`` when a node ran out of CUDA memory, else 1 when a node failed.
+
+    A tensor-parallel rank process (``kvt.pipeline.tensor_parallel``) runs the same nodes on every rank (rank 0 reads
+    the ledger and picks them; the others follow), and rank 0 alone claims, heartbeats, marks, writes and pushes; a
+    failed node fails the whole process group (a rank may be waiting in a collective), so the runner retries it."""
     import contextlib
-    import os
     import time
     import traceback
 
+    from kvt.dist import tp
     from kvt.pipeline.ledger import Ledger, StepHeartbeat
-    from kvt.pipeline.runner import OOM_ERROR, OOM_EXIT, planned, step_context
+    from kvt.pipeline.runner import OOM_ERROR, OOM_EXIT, planned
     from kvt.store import sync, writer
 
     p = planned(pipeline, gpus)
     node: Node | None = p.node(key)
     led = Ledger()
+    main = tp.is_main
     prev: dict[str, object] | None = None
-    if not from_runner:
+    if not from_runner and main:
         from kvt import paths
 
         prev = writer.claim(p.ctx.pipeline.name, paths.pod_id(), takeover=False, outputs=p.dag.output_keys())
     rc, ran = 0, {key}
 
     def mark_done(n: Node) -> None:
-        if from_runner and str(n.key) not in marked and n.done():
+        if from_runner and main and str(n.key) not in marked and n.done():
             led.mark(n.key, "done", finished=time.time(), rc=0, error=None, pid=None)
             marked.add(str(n.key))
 
@@ -839,14 +872,14 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
             group = [node, *_stream_mates(p, node, led, ran)] if from_runner else [node]
             ran.update(str(n.key) for n in group)
             with contextlib.ExitStack() as beats:
-                for n in group:
+                for n in group if main else ():
                     beats.enter_context(StepHeartbeat(n.key, led, every_s=p.ctx.rules.runner.heartbeat_s))
                 try:
                     if len(group) == 1:
-                        node.run(step_context(node, p.ctx, led))
+                        node.run(_rank_context(node, p, led))
                     else:   # generate evals of one arm: one decode stream, each node done as its last row lands
                         by_body = {id(n.body()): n for n in group}
-                        EvalBody.run_group([n.body() for n in group], step_context(node, p.ctx, led),  # type: ignore[misc]
+                        EvalBody.run_group([n.body() for n in group], _rank_context(node, p, led),  # type: ignore[misc]
                                            on_done=lambda b, by=by_body: mark_done(by[id(b)]))
                 except Exception as e:
                     oom = type(e).__name__ == "OutOfMemoryError" or "CUDA out of memory" in str(e)
@@ -854,20 +887,25 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None =
                         raise
                     print(f"{node.key}: {'out of memory' if oom else 'failed'}:\n{traceback.format_exc()}", flush=True)
                     rc = OOM_EXIT if oom else rc or 1
-                    if oom and from_runner:   # only these nodes' auto knobs are halved (runner: Exit handling)
+                    if oom and from_runner and main:   # only these nodes' auto knobs are halved (runner: Exit handling)
                         for n in group:
                             if str(n.key) not in marked:
                                 led.mark(n.key, "running", error=OOM_ERROR)
+                    if tp.active:
+                        raise                 # the group exits together (torchrun tears it down)
                     release_arm()             # the next node starts from a clean device
                 else:
                     for n in group:
                         mark_done(n)
-            mine = [StepKey.parse(r["step_key"]) for r in led.rows() if from_runner and r["pid"] == os.getpid()
-                    and r["status"] == "running" and r["step_key"] not in ran]
+            mine = None
+            if main:
+                mine = [r["step_key"] for r in led.rows() if from_runner and r["pid"] == _owner_pid()
+                        and r["status"] == "running" and r["step_key"] not in ran]
+            mine = [StepKey.parse(k) for k in tp.agree_obj(mine)]
             node = p.node(str(p.dag.order(mine)[0])) if mine else None
     finally:
         release_arm()
-    if not from_runner:
+    if not from_runner and main:
         print(f"push: {sync.push([*p.node(key).outputs(), *p.node(key).resume_rels()])} files")
         if prev is None or prev.get("released"):    # not this pod's runner's claim: give it back
             writer.release(p.ctx.pipeline.name, paths.pod_id())

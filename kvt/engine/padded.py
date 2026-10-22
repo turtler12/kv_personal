@@ -53,6 +53,15 @@ scoring), with no decoding.
 
 Refills run on the decode stream between steps (not concurrently): the adapters' decode states switch the shared
 model's attention implementation for their own forwards (``kvt.models.gqa._attn_impl``).
+
+**Tensor parallelism** (``docs/TP.md``; a head-sharded receiver, one engine per rank): every rank runs this same loop
+in lockstep, as every step's all-reduces require. The pools hold the rank's LOCAL KV heads; every size derived from
+local memory (the pool's pages, the bucket budget, the refill limits, a failed pool allocation) is the minimum over
+the ranks (``tp.agree_min``), and so is whether steps run as CUDA graphs (a capture that fails on any rank switches
+every rank to eager steps). The logits are identical on every rank (replicated head after the all-reduces); the draws
+are also broadcast from rank 0, on the device, so every rank's host sees the same tokens and takes the same decisions
+(row ends, loops, refills, preemptions, follow-ups). Rank 0 alone logs. At world 1 every collective is the identity:
+today's path.
 """
 
 from __future__ import annotations
@@ -69,6 +78,7 @@ import torch
 from torch import Tensor
 
 from kvt.config.schema import LoopConfig
+from kvt.dist import tp
 from kvt.engine.base import penalize, sample, uniforms
 from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.models import fuse, kernels
@@ -357,6 +367,8 @@ class _SlotDraws:
         if self.greedy:
             best = logits.float().argmax(-1)
             tok = best if tok is None else torch.where(p[:, 3] > 0, best, tok)
+        if tp.world > 1:   # rank 0's draws on every rank (module doc: one control flow)
+            tok = tp.broadcast(tok.contiguous())
         self.drawn[rows] += 1
         self.feed[rows] = tok
         if self.seen is not None:
@@ -493,15 +505,16 @@ class PaddedEngine:
         a = self.adapter
         fixed = None if self.slots == "auto" else int(self.slots)
         if not self.paged:
-            budget = None if fixed else kv_budget_bytes(a, queue, _pow2(len(queue)))
+            budget = None if fixed else tp.agree_min(kv_budget_bytes(a, queue, _pow2(len(queue))))
             bucket = plan_buckets(list(queue), bytes_per_token=a.cache.bytes_per_token(), budget_bytes=budget,
                                   slots=fixed)[0]
             taken = {id(r) for r in bucket.reqs}
             rest = [r for r in queue if id(r) not in taken]
             queue.clear()
             queue.extend(rest)
-            log.info("engine bucket: %d requests, %d slots x %d tokens", len(bucket.reqs), bucket.slots,
-                     bucket.capacity)
+            if tp.is_main:
+                log.info("engine bucket: %d requests, %d slots x %d tokens", len(bucket.reqs), bucket.slots,
+                         bucket.capacity)
             return _Fixed(a.new_decode_state(bucket.slots, bucket.capacity + LOOKAHEAD), a), deque(bucket.reqs)
         run = deque(queue)
         queue.clear()
@@ -512,14 +525,22 @@ class PaddedEngine:
             if pages < _pages(max(map(need_of, run)) + LOOKAHEAD):
                 raise RuntimeError(f"{a.spec.name}: the free memory holds {pages} KV pages, fewer than the longest "
                                    f"request needs")
-            log.info("engine: %d requests, %d slots, %d KV pages", len(run), n_slots, pages)
+            if tp.is_main:
+                log.info("engine: %d requests, %d slots, %d KV pages", len(run), n_slots, pages)
+            tp.lockstep("engine pool", (n_slots, pages))
+            why = None
             try:
                 state = a.new_decode_state(n_slots, capacity, pool_pages=pages)   # type: ignore[call-arg]
-                break
-            except torch.OutOfMemoryError:   # cached memory split by other blocks: return it, size again
-                if attempt:
+            except torch.OutOfMemoryError as e:   # cached memory split by other blocks: return it, size again
+                if attempt and tp.world == 1:
                     raise
-                torch.cuda.empty_cache()
+                why = str(e).splitlines()[0][:200] if str(e) else "out of memory"
+            if tp.agree_min(why is None):   # every rank holds its pool
+                break
+            state = None
+            if attempt:
+                raise torch.OutOfMemoryError(why or "decode-state pool: out of memory on another tensor-parallel rank")
+            torch.cuda.empty_cache()
         return state, run
 
     def _pool(self, run: Sequence[GenRequest], capacity: int, fixed: int | None, cap: int | None) -> tuple[int, int]:
@@ -533,7 +554,8 @@ class PaddedEngine:
                 + sum(map(_pages, prefixes.values()))) / len(run)
         n = fixed or _pow2(len(run))
         for _ in range(2):   # the step's logits follow the slots
-            pages = min(kv_budget_bytes(self.adapter, run, n) // page_bytes, n * _pages(capacity + 1), cap or 1 << 62)
+            pages = tp.agree_min(min(kv_budget_bytes(self.adapter, run, n) // page_bytes, n * _pages(capacity + 1),
+                                     cap or 1 << 62))
             if fixed:
                 break
             n = min(n, 1 << max(0, int(pages // mean).bit_length() - 1))
@@ -576,6 +598,8 @@ class PaddedEngine:
         in pieces of that size."""
         out: list[Tensor | None] = [None] * len(reqs)
         limits = fill_limits(self.adapter)
+        if tp.world > 1:
+            limits = (tp.agree_min(limits[0]), tp.agree_min(limits[1]))
         chunk = limits[0]
         runs: list[tuple[int, list[int]]] = [(0, [j for j, r in enumerate(reqs) if r.prefix is None])]
         for j, r in enumerate(reqs):
@@ -630,7 +654,9 @@ class PaddedEngine:
         auto = self.paged and self.slots == "auto"
         graphs_on = (self.cuda_graphs is not False and state.graphable and cuda
                      and not kernels.failed("cuda graphs", dev))
-        if self.cuda_graphs is True and not state.graphable:
+        if tp.world > 1:
+            graphs_on = bool(tp.agree_min(graphs_on))
+        if self.cuda_graphs is True and not state.graphable and tp.is_main:
             log.warning("%s: decode state is not CUDA-graph capturable (multi-device, MoE or CPU): eager decode",
                         self.adapter.spec.name)
         draws = _SlotDraws(run, n_slots, dev)
@@ -703,7 +729,9 @@ class PaddedEngine:
             g = torch.cuda.CUDAGraph()
             if not graphs:
                 pools[:] = [torch.cuda.graph_pool_handle()]
-            with torch.cuda.graph(g, pool=pools[0]):
+            # thread-local capture under TP: the NCCL watchdog thread queries earlier collectives' events meanwhile
+            mode = {"capture_error_mode": "thread_local"} if tp.world > 1 else {}
+            with torch.cuda.graph(g, pool=pools[0], **mode):
                 draws.draw(state.step(draws.feed[:w], draws.active[:w]), slice(0, w))
             self.stats["graphs"] += 1
             return g
@@ -723,13 +751,18 @@ class PaddedEngine:
                         ev.record()
                     key = (w, state.mode)   # a width and whether shared-prefix groups run (one graph each)
                     if graphs_on and key not in graphs:
+                        why = None
                         try:
                             graphs[key] = capture(w)
                         except RuntimeError as e:   # this device cannot capture the step: eager steps from now on
+                            why = f"capture failed: {str(e).splitlines()[0][:200]}"
+                        if tp.world > 1 and not tp.agree_min(why is None):   # failed on some rank: eager on all
+                            why = why or "capture failed on another tensor-parallel rank"
+                        if why is not None:
                             graphs_on = False
                             graphs.clear()
                             torch.cuda.synchronize(dev)
-                            kernels.record("cuda graphs", dev, f"capture failed: {str(e).splitlines()[0][:200]}")
+                            kernels.record("cuda graphs", dev, why)
                     if graphs_on:
                         state.prepare()
                         graphs[key].replay()
@@ -747,6 +780,7 @@ class PaddedEngine:
                     buf, ev, snap = pending
                     if ev is not None:
                         ev.synchronize()
+                    tp.lockstep("engine step", buf[:len(snap)])
                     for row, t in zip(snap, buf[:len(snap)].tolist(), strict=True):
                         if row is None or row.dropped or row.finish is not None or not row.push(t):
                             continue
@@ -755,6 +789,7 @@ class PaddedEngine:
                         draws.active[row.slot].fill_(False)
                         state.evict(row.slot)
                         more = list(sink(self._result(row)) or ())
+                        tp.lockstep("engine follow-ups", [r.row_id for r in more])
                         if more:
                             fits = [r for r in more if need_of(r) + LOOKAHEAD <= state.capacity]
                             self._admit(run, fits, front=True)

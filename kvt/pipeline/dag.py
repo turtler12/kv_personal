@@ -74,7 +74,7 @@ from kvt.config.schema import (
     SftControl,
     TraceData,
 )
-from kvt.models.placement import Gpus, LayoutError, pair_layout, stage_tokens
+from kvt.models.placement import Gpus, Layout, LayoutError, stage_tokens
 from kvt.pipeline.base import Phase, Resources, StepContext, StepKey, StepKind
 from kvt.pipeline.steps import STEP_KINDS, NoStepBody, StepBody
 
@@ -330,7 +330,8 @@ class Dag:
                 "layouts": list(self.layouts),
                 "steps": [{"key": str(k), "kind": k.kind, "phase": n.phase, "label": n.label, "out": n.spec.out,
                            "digest": n.digest, "extent": plain(n.spec.extent), "args": plain(n.spec.args),
-                           "deps": [str(d) for d in n.deps], "gpus": n.res.gpus, "tokens": dict(n.res.tokens)}
+                           "deps": [str(d) for d in n.deps], "gpus": n.res.gpus, "tokens": dict(n.res.tokens),
+                           **({"tp": n.res.tp} if n.res.tp > 1 else {})}
                           for k, n in self.steps.items()]}
 
     def sha(self) -> str:
@@ -359,8 +360,16 @@ class _Req:
     deps: set[str] = field(default_factory=set)
 
 
-def _gpu_res(gpus: int) -> Resources:
-    return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus))
+def _gpu_res(lay: Layout) -> Resources:
+    """A GPU step on ``lay``: its GPUs (and, ``lay.tp`` > 1, its tensor-parallel rank processes)."""
+    gpus = lay.gpus
+    return Resources(gpus=gpus, cpu_threads=8 * gpus, host_ram_gb=float(32 * gpus), tp=lay.tp)
+
+
+def _hf_config(spec: ModelSpec):  # noqa: ANN202 - a transformers PretrainedConfig
+    from kvt.models.registry import hf_config
+
+    return hf_config(spec)
 
 
 def _cpu_res(threads: int, ram: float, tokens: Mapping[str, int] | None = None) -> Resources:
@@ -386,26 +395,36 @@ class _Builder:
         self.full = (ctx.pipeline.pass_ or ctx.rules.runner.pass_) == "full"
         self.layouts: dict[str, str] = {}
 
-    def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: bool) -> int:
-        """GPUs of a step holding ``source`` (None: ``receiver`` alone) and ``receiver`` at ``tokens``
-        (:func:`kvt.models.placement.pair_layout`); each layout is listed once by ``--plan``, a misfit is an error."""
+    def gpus_for(self, source: ModelSpec | None, receiver: ModelSpec, tokens: int, train: bool,
+                 pair: PairConfig | None = None) -> Layout:
+        """The layout of a step holding ``source`` (None: ``receiver`` alone) and ``receiver`` at ``tokens``
+        (``kvt.pipeline.tensor_parallel.plan_layout`` under the pipeline's ``tensor_parallel``, overridden by
+        ``pair``'s); each layout is listed once by ``--plan``, a misfit is an error (a 1-GPU layout stands in)."""
+        from kvt.pipeline.tensor_parallel import plan_layout
+
+        speed = self.ctx.pipeline.speed if pair is None else self.ctx.pipeline.speed.over(pair.speed)
+        degree = speed.tensor_parallel
         what = (f"{source.name} -> " if source else "") + f"{receiver.name} {'train' if train else 'infer'} @ {tokens}"
+        if degree != "auto":
+            what += f" tensor_parallel {degree}"
         try:
-            lay = pair_layout(source, receiver, self.ctx.devices(), tokens, train=train)
-        except LayoutError as e:
+            lay = plan_layout(source, receiver, self.ctx.devices(), tokens, train=train, degree=degree,
+                              hf_config=lambda spec: self.ctx.cached(("hf_config", spec.name),
+                                                                     lambda: _hf_config(spec)))
+        except (LayoutError, OSError, ValueError) as e:
             self.issue("error", what, str(e))
-            return 1
+            return Layout(1, (0,) if source else (), (0,), 1.0, "unplaced")
         self.layouts.setdefault(what, f"{what}: {lay}")
-        return lay.gpus
+        return lay
 
-    def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool) -> int:
-        """GPUs of a pair step: stats / fit (``method``), control (None) or a mapped eval (``train`` False)."""
+    def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool) -> Layout:
+        """The layout of a pair step: stats / fit (``method``), control (None) or a mapped eval (``train`` False)."""
         return self.gpus_for(self.model(pair.source), self.model(pair.receiver), stage_tokens(self.rules, method),
-                             train)
+                             train, pair)
 
-    def model_gpus(self, model: ModelSpec) -> int:
-        """GPUs of a one-model inference step (natives, answers, traces, control evals)."""
-        return self.gpus_for(None, model, stage_tokens(self.rules), False)
+    def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None) -> Layout:
+        """The layout of a one-model inference step (natives, answers, traces, control evals) of ``pair``."""
+        return self.gpus_for(None, model, stage_tokens(self.rules), False, pair)
 
     def issue(self, level: Literal["error", "warning"], where: str, msg: str) -> None:
         i = PlanIssue(level, where, msg)
@@ -456,7 +475,7 @@ class _Builder:
         return [self.add("traces", (recv.name, eval_id, items), "full", n=n,
                          out=self.result_out(spec, items, arm, recv),
                          args={"eval": eval_id, "model": recv.name, "items": items, "pair": pair.name},
-                         res=_gpu_res(self.model_gpus(recv)), loads=(recv.name,))
+                         res=_gpu_res(self.model_gpus(recv, pair)), loads=(recv.name,))
                 for items, n in (("task_train", n_train), ("task_val", n_val)) if n is not None]
 
     def result_out(self, spec: EvalSpec, items: str, arm: Mapping[str, object], decoder: ModelSpec) -> str:
@@ -508,7 +527,7 @@ class _Builder:
                         out=out, n=data.n_heldout + data.n_train,
                         args={"pair": pair.name, "receiver": recv.name, "prompts": data.prompts,
                               "cap": data.answers_cap, "backend": backend.spec_str()},
-                        res=_api_res(backend) if api else _gpu_res(self.model_gpus(recv)),
+                        res=_api_res(backend) if api else _gpu_res(self.model_gpus(recv, pair)),
                         loads=() if api else (recv.name,))
 
     def capabilities(self, m: MethodConfig, src: ModelSpec, tgt: ModelSpec, where: str) -> type[Stage1] | None:
@@ -551,7 +570,7 @@ class _Builder:
         return [self.add("native", (recv.name, "hf", "native", spec.id, "task_train", "full"), "full", n=c.n_train,
                          out=self.result_out(spec, "task_train", _local_arm(recv, hf), recv),
                          args={"eval": spec.id, "model": recv.name, "arm": "native", "backend": "hf",
-                               "items": "task_train", "pair": pair.name}, res=_gpu_res(self.model_gpus(recv)),
+                               "items": "task_train", "pair": pair.name}, res=_gpu_res(self.model_gpus(recv, pair)),
                          loads=(recv.name,))]
 
     # -- jobs ---------------------------------------------------------------------------------------------------------
@@ -597,7 +616,7 @@ class _Builder:
                 args = {"eval": spec.id, "model": dec.name, "arm": arm.kind, "backend": arm.backend.spec_str(),
                         "items": "eval", "pair": pair.name}
                 api = arm.backend.kind == "openrouter"
-                res, loads = (_api_res(arm.backend), ()) if api else (_gpu_res(self.model_gpus(dec)), (dec.name,))
+                res, loads = (_api_res(arm.backend), ()) if api else (_gpu_res(self.model_gpus(dec, pair)), (dec.name,))
             else:
                 kind = "eval"
                 name = arm.label.split(":", 1)[1]
@@ -612,7 +631,7 @@ class _Builder:
                     out = self.result_out(spec, "eval", {"kind": "control",
                                                          "ckpt": self.control_out(pair, pair.controls[name].control)},
                                           src)
-                    res, loads = _gpu_res(self.model_gpus(src)), (src.name,)
+                    res, loads = _gpu_res(self.model_gpus(src, pair)), (src.name,)
                     deps = [ctrls[name]]
             screen = self.add(kind, (*segs, "screen"), "screen", n=screen_n, out=out, args=args, res=res,
                               deps=deps, loads=loads)

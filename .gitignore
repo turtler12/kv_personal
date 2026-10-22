@@ -11,7 +11,7 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 build/
-dist/
+/dist/
 *.egg-info/
 
 # kvt generated heatmaps

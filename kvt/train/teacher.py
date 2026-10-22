@@ -13,6 +13,11 @@ A put keeps the tensor itself in memory while the budget allows (no copy) and, w
 (atomic) on one writer thread (at most ``MAX_WRITES`` in flight; a failed write raises at the next put / get or at
 :meth:`TeacherCache.flush`). A get looks in memory, then on disk (a disk hit moves to the device and stays in memory
 when it fits). :func:`memo_for` sizes the memory tier from ``SpeedConfig``.
+
+Tensor parallelism (``docs/TP.md``): every rank keeps its own memo of the (replicated) hidden states; the memory budget
+is the same on every rank (``tp.agree_min``; the host tier is shared, so each rank takes 1 / world of it), so the
+memory tier holds the same entries everywhere; a disk entry counts as a hit only when every rank read it (a miss
+runs the teacher forward, a collective every rank must join), and rank 0 alone writes them.
 """
 
 from __future__ import annotations
@@ -25,6 +30,7 @@ import torch
 from torch import Tensor
 
 from kvt.config.schema import SpeedConfig
+from kvt.dist import tp
 from kvt.store import atomic
 
 GiB = 2 ** 30
@@ -40,6 +46,8 @@ class TeacherCache:
                  device: str | torch.device = "cpu") -> None:
         self.device = torch.device(device)
         self.budget = int((gpu_gb if self.device.type == "cuda" else host_gb) * GiB)
+        if tp.active:
+            self.budget = tp.agree_min(self.budget)
         self.disk_dir = None if disk_dir is None else Path(disk_dir)
         self._mem: dict[str, Tensor] = {}
         self.mem_bytes = 0
@@ -80,14 +88,19 @@ class TeacherCache:
             self.hits += 1
             return hidden
         path = self._path(key)
+        tensors: dict[str, Tensor] | None = None
         if path is not None and path.is_file():
             try:
                 tensors, meta = atomic.load_safetensors(path)
             except (OSError, ValueError):
                 tensors, meta = None, {}           # torn / unreadable: recompute (and rewrite on the next put)
-            if tensors is not None and meta.get("format") == FORMAT and "hidden" in tensors:
-                self.disk_hits += 1
-                return self._remember(key, tensors["hidden"])
+            if tensors is not None and (meta.get("format") != FORMAT or "hidden" not in tensors):
+                tensors = None
+        if path is not None and tp.active and not tp.agree_min(int(tensors is not None)):
+            tensors = None                         # tensor parallel: a hit on every rank or a miss on every rank
+        if tensors is not None:
+            self.disk_hits += 1
+            return self._remember(key, tensors["hidden"])
         self.misses += 1
         return None
 
@@ -95,7 +108,7 @@ class TeacherCache:
         self._reap()
         hidden = self._remember(key, hidden)
         path = self._path(key)
-        if path is None or path.is_file():
+        if path is None or not tp.is_main or path.is_file():
             return
         while len(self._writes) >= MAX_WRITES:
             self._writes.popleft().result()
@@ -117,5 +130,7 @@ def memo_for(speed: SpeedConfig, *, device: str | torch.device, receiver: str, n
     dev = torch.device(device)
     field = speed.teacher_memo_gpu_gb if dev.type == "cuda" else speed.teacher_memo_gb
     gb = min(need_bytes, room_bytes(dev, free)) / GiB if field == "auto" else float(field)
+    if dev.type != "cuda":
+        gb /= tp.world                  # tensor parallel: the ranks share the host
     disk = paths.teacher_path(receiver, "x").parent if speed.heldout_teacher_disk else None
     return TeacherCache(gpu_gb=gb, host_gb=gb, disk_dir=disk, device=dev)

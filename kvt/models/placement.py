@@ -16,6 +16,14 @@ several, the source, the map and the working set sit on GPU 0 with the receiver'
 the receiver takes GPUs 1..n-1 at equal shares. A single model (natives, answers) is the same rule without a source.
 A pod with too few GPUs is a :class:`LayoutError` (a ``--plan`` error).
 
+**Tensor-parallel layout** (:func:`tp_layout`, ``docs/TP.md``; ``SpeedConfig.tensor_parallel``). Instead of the
+layer split, the receiver is sharded by heads over ``N`` GPUs (one process each) and the source replicated on every
+rank. Per rank: ``W_source + (W_receiver - R) / N + R + tokens * (s + max(s, 3 t_N))`` training, ``tokens * (s + 2
+t_N)`` inference, with ``R`` = the replicated receiver bytes (embedding + head) and ``t_N`` = the receiver KV bytes per
+token of one rank's ``max(1, n_kv / N)`` KV heads. ``"auto"`` takes the layer-split layout when it needs one GPU (TP 1
+= today's path), else the smallest power-of-2 ``N`` dividing the query heads whose per-rank bytes fit
+``(1 - RESERVE) * M``; an explicit degree is checked the same way; ``"off"`` = :func:`pair_layout`.
+
 **Byte map** (``balanced_map``, the old GLM ``balanced_device_map`` generalised): device i gets a byte budget
 proportional to its weight (``placement.first_share`` for device 0 when there are several devices, else 1). The input
 embedding (and every parameter-free top-level module, e.g. the rotary embedding) sits on the first device, the final
@@ -99,23 +107,36 @@ class Gpus:
 @dataclass(frozen=True)
 class Layout:
     """Where the models of one step sit, in device ids relative to the step's ``gpus`` contiguous devices
-    (``source`` empty for a single-model step); ``note`` = the derivation, printed by ``--plan``."""
+    (``source`` empty for a single-model step); ``note`` = the derivation, printed by ``--plan``. ``tp`` > 1: a
+    tensor-parallel step of ``tp`` rank processes (one per GPU), the receiver head-sharded over all of them and the
+    source replicated on each (:func:`tp_layout`)."""
 
     gpus: int
     source: tuple[int, ...]
     receiver: tuple[int, ...]
     first_share: float
     note: str
+    tp: int = 1
 
     def placement(self, role: Literal["source", "receiver"], device_type: str = "cuda") -> Placement:
-        """The ``Placement`` of ``role``: the receiver's first device takes ``first_share``; the source equal shares."""
+        """The ``Placement`` of ``role``: the receiver's first device takes ``first_share``; the source equal shares.
+        Tensor parallel (inside a rank process): the receiver's ``kvt.dist.shard.tp_placement()``, the source on
+        this rank's device."""
         from kvt.models.base import Placement
 
+        if self.tp > 1:
+            from kvt.dist import tp
+            from kvt.dist.shard import tp_placement
+
+            return tp_placement() if role == "receiver" else Placement(devices=(str(tp.device()),))
         ids = self.source if role == "source" else self.receiver
         return Placement(devices=tuple(f"{device_type}:{i}" for i in ids),
                          first_share=self.first_share if role == "receiver" else 1.0)
 
     def __str__(self) -> str:
+        if self.tp > 1:
+            src = "source replicated, " if self.source else ""
+            return f"{self.gpus} GPUs: tensor parallel {self.tp}, {src}receiver head-sharded ({self.note})"
         src = f"source {list(self.source)}, " if self.source else ""
         return (f"{self.gpus} GPU{'s' * (self.gpus > 1)}: {src}receiver {list(self.receiver)}, first_share "
                 f"{self.first_share:g} ({self.note})")
@@ -169,6 +190,60 @@ def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, token
     if n > gpus.count:
         raise LayoutError(f"{who} needs {n} GPUs of {gpus.mem / GB:.1f} GB ({note}); the pod has {gpus.count}")
     return Layout(n, (0,) if source else (), recv, share, note)
+
+
+def tp_dims(hf_config: PretrainedConfig) -> tuple[int, float]:
+    """(query heads, replicated bytes = bf16 embedding + untied head) of a receiver config, for :func:`tp_layout`."""
+    get = getattr(hf_config, "get_text_config", None)
+    text = get(decoder=True) if get is not None else hf_config
+    table = 2 * int(text.vocab_size) * int(text.hidden_size)
+    return int(text.num_attention_heads), float(table * (1 if getattr(text, "tie_word_embeddings", False) else 2))
+
+
+def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: bool, n_q: int,
+              replicated_bytes: float = 0.0, degree: int | Literal["auto", "off"] = "auto") -> Layout:
+    """The layout of a step under ``SpeedConfig.tensor_parallel`` = ``degree`` (module doc): ``"off"`` = the layer
+    split; ``"auto"`` = the layer split when it fits one GPU, else the smallest power-of-2 TP degree dividing ``n_q``
+    (the receiver's query heads, :func:`tp_dims`) that fits; an int = that degree (refused when it does not divide
+    ``n_q`` or does not fit). Raises :class:`LayoutError` when nothing fits the pod."""
+    if degree == "off" or gpus.mem is None:
+        return pair_layout(source, receiver, gpus, tokens, train=train)
+    if degree == "auto":
+        try:
+            single = pair_layout(source, receiver, Gpus(1, gpus.mem), tokens, train=train)
+        except LayoutError:
+            single = None
+        if single is not None and single.gpus == 1:
+            return single
+    n_kv = int(receiver.geometry["kv_heads"])
+
+    def shardable(n: int) -> bool:   # query heads split evenly; KV heads split evenly or replicated
+        return not n_q % n and (not n_kv % n or not n % n_kv)
+
+    if degree == "auto":
+        candidates = [n for n in (2 ** i for i in range(1, gpus.count.bit_length())) if shardable(n)]
+    else:
+        if not shardable(degree):
+            raise LayoutError(f"{receiver.name}: tensor_parallel {degree} does not shard {n_q} query / {n_kv} KV heads")
+        candidates = [degree]
+    ws = source.weight_gb * GB if source else 0.0
+    wr = receiver.weight_gb * GB
+    s = kv_bytes_per_token(source) if source else 0
+    cap = (1 - RESERVE) * gpus.mem
+    who = f"{source.name} -> {receiver.name}" if source else receiver.name
+    tried = []
+    for n in candidates:
+        t = kv_bytes_per_token(receiver) * max(1, n_kv // n) / n_kv
+        work = tokens * (s + (max(s, 3 * t) if train else 2 * t))
+        per = ws + (wr - replicated_bytes) / n + replicated_bytes + work
+        tried.append(f"TP {n}: {per / GB:.1f} GB per GPU")
+        if per <= cap and n <= gpus.count:
+            note = (f"per GPU: weights {ws / GB:.1f} + {(per - ws - work) / GB:.1f} GB, working set {work / GB:.1f} GB "
+                    f"at {tokens} tokens; {cap / GB:.1f} GB usable")
+            ids = tuple(range(n))
+            return Layout(n, ids if source else (), ids, 1.0, note, tp=n)
+    raise LayoutError(f"{who}: no tensor-parallel degree fits {gpus} ({'; '.join(tried) or 'no candidate degree'}; "
+                      f"{cap / GB:.1f} GB usable per GPU, {n_q} query heads)")
 
 
 def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: bool) -> Layout:

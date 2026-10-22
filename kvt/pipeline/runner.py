@@ -15,7 +15,10 @@ Cadences, heartbeat and staleness come from ``globals [runner]``.
 * **Launch.** Ready steps (all deps done) in critical-path order get a contiguous GPU set from the
   :class:`~kvt.pipeline.scheduler.Scheduler`; each runs as its own session (``python -m kvt step <key> --pipeline P``)
   with ``CUDA_VISIBLE_DEVICES`` = its GPUs and ``OMP_NUM_THREADS`` / ``MKL_NUM_THREADS`` = its CPU threads, output to
-  ``runs/<p>/logs/<step_id>/<pod>-<attempt>.log``. A CUDA crash kills only the child.
+  ``runs/<p>/logs/<step_id>/<pod>-<attempt>.log``. A CUDA crash kills only the child. A tensor-parallel step
+  (``Resources.tp`` = N > 1, ``kvt.pipeline.tensor_parallel``) runs as ``torchrun`` with N rank processes on its GPUs
+  (each rank ``cpu_threads / N`` threads); the ledger tracks the torchrun process, which forwards SIGTERM to the ranks
+  and fails the step when one rank fails; rank 0 writes the step's ledger rows, heartbeats and outputs.
 * **Batches.** A ready local eval / native / traces node that no free GPU can take now joins a launched process of
   the same arm (:func:`arm_signature`: same kind, arm and resources; shared evenly among this tick's processes of that
   arm): its ledger row is ``running`` with that pid, and the process runs it after its own node on the models it
@@ -234,7 +237,7 @@ def arm_signature(node: Node) -> tuple[object, ...] | None:
     if node.key.kind not in BATCH_KINDS or node.res.gpus == 0:
         return None
     a = node.spec.args
-    return (node.key.kind, a.get("pair"), a.get("arm"), a.get("model"), a.get("backend"), node.res.gpus)
+    return (node.key.kind, a.get("pair"), a.get("arm"), a.get("model"), a.get("backend"), node.res.gpus, node.res.tp)
 
 
 @dataclass
@@ -393,10 +396,16 @@ class Runner:
         log_path.parent.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ)
         env["CUDA_VISIBLE_DEVICES"] = ",".join(str(g) for g in gpus)
-        env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, node.res.cpu_threads))
+        ranks = max(1, node.res.tp)
+        env["OMP_NUM_THREADS"] = env["MKL_NUM_THREADS"] = str(max(1, node.res.cpu_threads // ranks))
+        argv = list(self.command(k))
+        if ranks > 1:   # a tensor-parallel step: one rank process per GPU under torchrun (module doc: Launch)
+            from kvt.pipeline.tensor_parallel import torchrun_argv
+
+            argv = torchrun_argv(argv, ranks)
         logf: IO[bytes] = open(log_path, "ab")  # noqa: SIM115 - handed to the child, closed below
         try:
-            proc = subprocess.Popen(list(self.command(k)), stdout=logf, stderr=subprocess.STDOUT, env=env,
+            proc = subprocess.Popen(argv, stdout=logf, stderr=subprocess.STDOUT, env=env,
                                     cwd=self.cwd, start_new_session=True)
         except OSError as e:
             logf.close()

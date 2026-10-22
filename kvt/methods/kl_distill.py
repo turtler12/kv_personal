@@ -20,6 +20,12 @@ changes only other stage-2 knobs (lr, steps, loss weights, ...) reads it instead
 (exact: the same deterministic forwards).
 
 Seed: ``MethodConfig.seed`` seeds the global RNG right before the adapter init (the only random draw).
+
+Tensor parallelism (``docs/TP.md``): on a head-sharded receiver (``tgt.tp``) each rank trains the TrainableMap of its
+OUTPUT heads (``TrainableMap(..., tp=plan)``: the input-side parameters are drawn exactly as at TP 1 on every rank),
+the student / teacher forwards run sharded with identical logits on every rank, the loop all-reduces the shared
+gradients (``kvt.train.parallel``) and the returned map is every rank's heads gathered (``fold(gather=True)``), the
+same SlotMap as TP 1 up to float noise. The step-0 file is read when every rank can and written by rank 0.
 """
 
 from __future__ import annotations
@@ -35,6 +41,7 @@ from kvt import paths
 from kvt.config.keys import h16, plain
 from kvt.config.schema import KLDistillConfig
 from kvt.data.base import Example
+from kvt.dist import tp
 from kvt.maps.artifact import SlotMap
 from kvt.maps.trainable import TrainableMap
 from kvt.methods.base import Record, Stage2Context, register_stage2
@@ -43,6 +50,7 @@ from kvt.store import atomic
 from kvt.train.batching import PairObjective, resolve_speed
 from kvt.train.loop import ckpt_every_s, stage2_rules, train_loop
 from kvt.train.loss_terms import reduce_weights, teacher_topk
+from kvt.train.parallel import agree, agree_flag, full_numel
 
 CKPT_NAME = "stage2"
 ROLLOUT_CHUNK = 64      # rollouts per resume save (ops: crash granularity only)
@@ -114,18 +122,22 @@ def step0_key(cfg: KLDistillConfig, base: SlotMap, held: Sequence[Example], ctx:
 
 
 def cached_kl0(path: Path, compute: Callable[[], float], log: Callable[[str], None]) -> Callable[[], float]:
-    """``compute`` served from / stored to the JSON file ``path``."""
+    """``compute`` served from / stored to the JSON file ``path`` (tensor parallel: read when every rank read it, rank
+    0's value; written by rank 0)."""
     def kl0() -> float:
+        stored = None
         if path.is_file():
             try:
-                kl = float(atomic.read_json(path)["kl"])  # type: ignore[index]
-                log(f"stage 2 step 0 held-out KL from {path.name}")
-                return kl
+                stored = float(atomic.read_json(path)["kl"])  # type: ignore[index]
             except (OSError, ValueError, KeyError, TypeError):
                 pass                                   # torn / unreadable: recompute and rewrite
+        if agree_flag(stored is not None):
+            log(f"stage 2 step 0 held-out KL from {path.name}")
+            return agree(stored)
         kl = compute()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        atomic.write_json_atomic(path, {"kl": kl}, allow_nan=True)
+        if tp.is_main:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            atomic.write_json_atomic(path, {"kl": kl}, allow_nan=True)
         return kl
     return kl0
 
@@ -146,11 +158,11 @@ class KLDistill:
             raise ValueError("kl_distill needs held-out examples (checkpoint selection)")
         slots = [s.name for s in tgt.cache.slots if s.trainable and s.name in base.target_slots()]
         torch.manual_seed(ctx.method.seed)
-        tmap = TrainableMap(base, cfg.adapter, slots, device=device)
+        tmap = TrainableMap(base, cfg.adapter, slots, device=device, tp=getattr(tgt, "tp", None))
         speed = resolve_speed(ctx.speed, src=src, tgt=tgt, train=train_ex, heldout=held_ex, device=device)
         obj = PairObjective(src, tgt, ctx.teacher, teacher_topk=teacher_topk(cfg.loss), speed=speed, device=device,
                             memo_train=True)     # hidden-state entries are small: every teacher is kept (and on disk)
-        n_params = sum(p.numel() for p in tmap.parameters())
+        n_params = full_numel(tmap)                     # the whole map's (tensor parallel: not this rank's share)
         ctx.log(f"kl_distill: adapter {cfg.adapter.kind} on {slots}, {n_params:,} trainable params; "
                 f"{len(train_ex)} train / {len(held_ex)} held-out examples; speed {speed.record()}")
 
@@ -190,4 +202,4 @@ class KLDistill:
         }
         ctx.log(f"kl_distill: best held-out KL {result.best_kl:.5f} @ step {result.best_step} "
                 f"(stopped at {result.stopped_at}, {result.stop_reason})")
-        return tmap.fold(), record
+        return tmap.fold(gather=tmap.tp is not None), record

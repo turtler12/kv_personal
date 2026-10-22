@@ -30,6 +30,13 @@ Speed (exact up to float noise):
   group, so a short prefix is not bound by per-map launch and Python overhead. Backward saves only the source views,
   which live anyway, and computes no gradient for W0.
 
+Tensor parallelism (``docs/TP.md``): ``tp=plan`` builds the map of one rank of a head-sharded receiver on the base's
+:meth:`~kvt.maps.artifact.SlotMap.shard` (its OUTPUT heads only): lowrank ``B``, mlp ``V``, full ``W`` and the trained
+``y_mean`` hold the rank's columns, while ``A`` / ``U`` / ``b1`` (input side) are whole and drawn exactly as at TP 1
+(the draws' shapes do not depend on the outputs), so every rank starts at the TP-1 init's columns. Their gradients
+are partial per rank: the trainer all-reduces the shared ones (``A``, ``U``, ``b1``) and, when world > n_kv, the
+columns of a KV head replicated over ranks. ``fold(gather=True)`` gives the whole map (collective).
+
 Init draws run in target-layer order, then ``slots`` order (old order: per layer key then value; GQA ``("k", "v")``,
 MLA ``("rope_k", "latent")``). Parameters stay one per (map, part); frozen tensors are non-persistent buffers, so
 ``state_dict()`` holds exactly the trainable parameters (checkpoints, best snapshots).
@@ -39,7 +46,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import torch
 from torch import Tensor, nn
@@ -47,8 +54,11 @@ from torch import Tensor, nn
 from kvt.config.schema import AdapterConfig
 from kvt.gemm import mm32, split_bf16
 from kvt.maps.adapters import ADAPTERS, own_blocks
-from kvt.maps.artifact import SlotLayerMap, SlotMap
+from kvt.maps.artifact import SlotLayerMap, SlotMap, gather_heads
 from kvt.models.base import Slots
+
+if TYPE_CHECKING:
+    from kvt.dist.shard import ShardPlan
 
 
 def _name(t: int, slot: str, part: str) -> str:
@@ -194,11 +204,17 @@ def _group_key(m: SlotLayerMap) -> tuple[object, ...]:
 
 
 class TrainableMap(nn.Module):
-    """See the module docstring. ``slots`` = the trainable target slots, in init order; every one must be in the map."""
+    """See the module docstring. ``slots`` = the trainable target slots, in init order; every one must be in the map.
+    ``tp`` = the receiver's head shard (``receiver.tp``): this rank's output heads only (module doc)."""
 
     def __init__(self, base: SlotMap, cfg: AdapterConfig, slots: Iterable[str], *,
-                 device: str | torch.device = "cpu") -> None:
+                 device: str | torch.device = "cpu", tp: ShardPlan | None = None) -> None:
         super().__init__()
+        if tp is not None and ADAPTERS[cfg.kind].centre == "first" and tp.kv.start > 0 and any(
+                m.x_mean is not None and m.x_mean.shape[0] > 1 for m in base.layers if m.target_slot in tuple(slots)):
+            raise ValueError("an mlp adapter is centred on head 0's mean: per-head means cannot be split over heads")
+        base = base.shard(tp)
+        self.tp = tp
         self.base, self.cfg, self.adapter = base, cfg, ADAPTERS[cfg.kind]
         self.device = torch.device(device)
         self.slots = tuple(slots)
@@ -327,9 +343,15 @@ class TrainableMap(nn.Module):
         return out
 
     # ------------------------------------------------------------------------------------------------ fold
-    def fold(self) -> SlotMap:
+    def fold(self, *, gather: bool = False) -> SlotMap:
         """The current parameters as a SlotMap (fp32, CPU, folded on CPU): the adapter's W / MlpResidual and the
-        (trained) ``y_mean``. Frozen layers and ``meta`` are the base's."""
+        (trained) ``y_mean``. Frozen layers and ``meta`` are the base's. A tensor-parallel map folds its rank's heads;
+        ``gather=True`` all-gathers every rank's into the whole map (:func:`~kvt.maps.artifact.gather_heads`;
+        collective: every rank calls it)."""
+        local = self._fold()
+        return gather_heads(local, self.tp) if gather else local
+
+    def _fold(self) -> SlotMap:
         cpu_base = self.base.to("cpu")
         layers = []
         with torch.no_grad():

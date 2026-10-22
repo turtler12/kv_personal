@@ -47,6 +47,11 @@ scored e2e check in ``checks`` (KLs bit-exact); a re-run trains only the missing
 re-scores only unrecorded checks. Stop signal: checked after every layer and every check; ``pause`` raises
 ``TrainingPaused`` (state saved), ``finalize`` stops training (unfinished layers keep the base: the map at step 0) or
 stops scoring (best so far).
+
+Tensor parallelism (``docs/TP.md``): ``attention_probe`` of a head-sharded receiver returns the WHOLE model's heads
+and the base map stays whole, so every rank trains every layer as TP 1 does (on the whole receiver geometry,
+``kvt.stats.gather.full_cache``) and then takes rank 0's result; the held-out checks run sharded (identical logits);
+the host budget is split between the ranks and the stop signal is rank 0's.
 """
 
 from __future__ import annotations
@@ -66,9 +71,11 @@ from kvt.methods.base import Record, Stage2Context, register_stage2
 from kvt.models.base import Capability, CapabilityError, ModelAdapter
 from kvt.models.placement import free_bytes
 from kvt.models.rope import RotaryCodec
+from kvt.stats.gather import full_cache
 from kvt.store.checkpoint import hexf, unhexf
 from kvt.train.batching import PairObjective, resolve_speed
 from kvt.train.loop import TrainingPaused
+from kvt.train.parallel import agree, agreed_signal
 from kvt.train.stopping import PatienceTracker, stopper
 
 KEY, VALUE = "k", "v"           # the slots attention_probe's k / v belong to
@@ -282,11 +289,15 @@ def layer_groups(layers: Sequence[int], bytes_per_layer: int, budget: int) -> li
 
 
 def host_budget(speed: SpeedConfig) -> int:
-    """Capture bytes per layer group: ``calib_host_gb``, or ``auto`` = min(256 GiB, half of MemAvailable)."""
+    """Capture bytes per layer group: ``calib_host_gb``, or ``auto`` = min(256 GiB, half of MemAvailable); tensor
+    parallel: the ranks share the host (1 / world each, the minimum over ranks)."""
+    from kvt.dist import tp
+
     if speed.calib_host_gb != "auto":
-        return int(float(speed.calib_host_gb) * 2 ** 30)
+        return int(float(speed.calib_host_gb) * 2 ** 30) // tp.world
     free = free_bytes("cpu")
-    return HOST_CAP_BYTES if free <= 0 else min(HOST_CAP_BYTES, int(HOST_SHARE * free))
+    budget = HOST_CAP_BYTES if free <= 0 else min(HOST_CAP_BYTES, int(HOST_SHARE * free))
+    return tp.agree_min(budget // tp.world) if tp.active else budget
 
 
 def capture_group(src: ModelAdapter, tgt: ModelAdapter, base: SlotMap, group: Sequence[int],
@@ -439,10 +450,11 @@ def _load_layer(ctx: Stage2Context, t: int) -> LayerResult | None:
 
 # ------------------------------------------------------------------------------------------------- the plug-in
 def _check_base(base: SlotMap, tgt: ModelAdapter, layers: Sequence[int]) -> None:
+    cache = full_cache(tgt)      # the whole receiver's widths (a head-sharded receiver's base map is whole)
     for t in layers:
         for slot in (KEY, VALUE):
             m = base.layer(t, slot)
-            if m.d_out != tgt.cache.slot(slot).width:
+            if m.d_out != cache.slot(slot).width:
                 raise ValueError(f"base map L{t}.{slot}: width {m.d_out} != receiver slot width")
             if m.x_mean is not None and m.x_mean.shape[0] != 1:
                 raise ValueError(f"base map L{t}.{slot}: attn_calib needs one x_mean group, got {m.x_mean.shape[0]}")
@@ -472,7 +484,7 @@ class AttnCalib:
             raise CapabilityError(type(tgt), Capability.ATTENTION_OUTPUT, "stage2 attn_calib requires it")
         if ctx.data.kind != cfg.data.kind:
             raise ValueError(f"attn_calib on {cfg.data.kind} data got {ctx.data.kind} examples")
-        k_slot = tgt.cache.slot(KEY)
+        k_slot = full_cache(tgt).slot(KEY)
         layers = list(k_slot.layers)
         _check_base(base, tgt, layers)
         held_ex = _heldout_examples(cfg, ctx)
@@ -482,7 +494,7 @@ class AttnCalib:
         torch.manual_seed(ctx.method.seed)
         inits = {t: (torch.randn(k_slot.width, cfg.rank, device=device) * cfg.init_std,
                      torch.randn(k_slot.width, cfg.rank, device=device) * cfg.init_std) for t in layers}
-        results = {t: r for t in layers if (r := _load_layer(ctx, t)) is not None}
+        results = {t: r for t in layers if (r := _load_layer(ctx, t)) is not None}   # ctx.ckpt agrees across ranks
         todo = [t for t in layers if t not in results]
         if results:
             ctx.log(f"attn_calib: resumed with {len(results)}/{len(layers)} layers trained")
@@ -508,10 +520,10 @@ class AttnCalib:
             caps = capture_group(src, tgt, base, group, data)
             for t in group:
                 assert geo is not None
-                results[t] = res = train_layer(caps.pop(t), data, cfg, inits[t], geo, device)
+                results[t] = res = agree(train_layer(caps.pop(t), data, cfg, inits[t], geo, device))   # TP: rank 0's
                 _save_layer(ctx, t, res)
                 ctx.log(f"attn_calib: layer {t} trained {n_steps} steps (final loss {res.final_loss:.5f})")
-                signal = ctx.stop.requested()
+                signal = agreed_signal(ctx.stop)
                 if signal == "pause":
                     raise TrainingPaused(f"attn_calib paused after layer {t}")
                 if signal == "finalize":
@@ -554,7 +566,7 @@ class AttnCalib:
         for s in steps:
             cand = base if s == 0 else fold_map(base, {t: r.snaps[s] for t, r in results.items()})
             if s not in stored:
-                stored[s] = obj.heldout_kl(held_ex, cand.to(device), map_dtype=tgt.dtype)
+                stored[s] = agree(obj.heldout_kl(held_ex, cand.to(device), map_dtype=tgt.dtype))
                 ctx.ckpt.save(CHECKS, {}, {"kl": {str(k): hexf(v) for k, v in sorted(stored.items())}})
             if tracker.update(s, stored[s]):
                 best = cand
@@ -563,7 +575,7 @@ class AttnCalib:
             if tracker.should_stop:
                 reason = "early_stop"
                 break
-            signal = ctx.stop.requested()
+            signal = agreed_signal(ctx.stop)
             if signal == "pause":
                 raise TrainingPaused(f"attn_calib paused at check {s}")
             if signal == "finalize":

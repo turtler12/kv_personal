@@ -27,6 +27,11 @@ On CUDA the first decode state of a model also fuses its q / k / v projections i
 
 Exact: every query attends to exactly the tokens of its own sequence, as with contiguous per-slot buffers; the fused
 projections are the same dot products.
+
+Tensor parallelism (``docs/TP.md``): on a head-sharded model the pools hold this rank's LOCAL KV heads (``adapter.n_kv``
+and the slot widths are local), the fused q / k / v GEMM fuses the local rows, and the attention / MLP all-reduces run
+inside the step (and inside its CUDA graph). Every rank makes the same page decisions from the same calls (the engine
+agrees the pool size over the ranks); whether the step is capturable is agreed too (``graphable``).
 """
 
 from __future__ import annotations
@@ -39,6 +44,7 @@ from typing import TYPE_CHECKING, Any
 import torch
 from torch import Tensor, nn
 
+from kvt.dist import tp
 from kvt.models.base import NativeCache, PrefixProvider, is_shifted, sdpa_first
 from kvt.models.paged import PAGE, decode_attention, fast, gather_pages, group_slots, write_tokens
 from kvt.models.placement import on_device
@@ -248,6 +254,8 @@ class GqaDecodeState:
         devices = set(adapter.layer_devices)
         self.graphable = (len(devices) == 1 and next(iter(devices)).type == "cuda" and adapter.family.graphs
                           and fast(next(iter(devices))))
+        if tp.world > 1:   # the Triton check runs per process: capture only where every rank can
+            self.graphable = bool(tp.agree_min(self.graphable))
 
     # ---------------------------------------------------------------------------------------------- pages
     @property
@@ -321,6 +329,7 @@ class GqaDecodeState:
             rows[g, 2 + w:2 + w + len(part)] = torch.tensor(part, dtype=torch.int32)
             skip[part] = len(full)
         self._groups = len(groups)
+        tp.lockstep("decode groups", self._groups)   # a captured step is valid in one mode: the same on every rank
         self._meta[n:].copy_(on_device(rows, self._dev))
         self._meta[:n, 1].copy_(on_device(skip, self._dev))
 
@@ -527,7 +536,7 @@ class GqaDecodeState:
     def step(self, ids: Tensor, active: Tensor) -> Tensor:
         """Protocol contract, on the first ``w = len(ids)`` slots: one token each, logits [w, V] fp32. Only device
         work (the page-table changes are flushed first, outside a CUDA-graph capture), so the engine graphs it."""
-        if not torch.cuda.is_current_stream_capturing():
+        if not (self._dev.type == "cuda" and torch.cuda.is_current_stream_capturing()):   # (no CUDA probe on the CPU)
             self._flush()
         elif self._dirty or self._regroup:
             raise RuntimeError("page-table changes pending inside a CUDA-graph capture")

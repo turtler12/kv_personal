@@ -5,6 +5,11 @@ the source's cache dtype, map in the map dtype, re-apply in the receiver's dtype
 
 A "mapper" is a :class:`~kvt.maps.artifact.SlotMap` (applied at ``map_dtype``) or any callable ``Slots -> Slots``
 (the stage-2 trainable map, which owns its own dtype).
+
+Tensor parallelism (``docs/TP.md``): the source is replicated (whole slots on every rank); a head-sharded receiver
+(``receiver.tp``) gets the map's OUTPUT columns of its local heads only (:meth:`SlotMap.shard`, a no-op on a map
+already sharded, e.g. once at eval load), and ``from_slots`` builds the rank's local-head cache. A callable mapper must
+already output local heads (``TrainableMap(..., tp=plan)``).
 """
 
 from __future__ import annotations
@@ -113,8 +118,11 @@ def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positi
     """The receiver cache of already captured source ``slots``: map them (:func:`map_chunked`, ``chunk`` tokens at a
     time; slots without RoPE cast to the cache dtype as they are made, the first thing ``from_slots`` does with
     them), then ``receiver.from_slots`` at token ``positions`` ([T] or [B, T]; left-padded rows: pads clamped to 0) in
-    ``cache_dtype`` (default the receiver's ``dtype``). ``frozen=True`` = a grad-carrying stage-2 prefix."""
+    ``cache_dtype`` (default the receiver's ``dtype``). ``frozen=True`` = a grad-carrying stage-2 prefix. A
+    head-sharded receiver takes the SlotMap's columns of its heads (module doc)."""
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
+    if isinstance(mapper, SlotMap):
+        mapper = mapper.shard(getattr(receiver, "tp", None))   # a head-sharded receiver: its heads' columns only
     mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk,
                          cast={s.name: dtype for s in receiver.cache.slots if s.rope is None})
     cache = receiver.from_slots(mapped, positions=positions.to(receiver.input_device), dtype=dtype, frozen=frozen)

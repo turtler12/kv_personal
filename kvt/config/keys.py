@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 
 FORBIDDEN_FIELDS = frozenset({"gpu", "gpus", "gpu_model", "tf", "transformers", "torch", "host", "code_commit",
                               "env", "served", "speed", "layout", "placement", "screen_n", "shard", "n_shards",
-                              "retries"})
+                              "retries", "tensor_parallel"})
 STEP_EXTENTS: dict[str, frozenset[str]] = {
     "eval": frozenset({"n", "phase", "shard"}), "native": frozenset({"n", "phase", "shard"}),
     "traces": frozenset({"n", "phase", "shard"}),

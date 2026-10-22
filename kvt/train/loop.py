@@ -16,6 +16,12 @@ and the schedule are functions of the step).
 
 Stop signal (checked after every step): ``finalize`` = stop now and return the best so far; ``pause`` = save the state
 and raise :class:`TrainingPaused` (the step exits; a re-run resumes).
+
+Tensor parallelism (``kvt.train.parallel``; a TrainableMap of a head-sharded receiver, ``params.tp``): after backward
+the shared gradients are all-reduced and the clip uses the whole map's norm (:class:`~kvt.train.parallel.GradSync`);
+held-out values, the stop signal and save decisions are rank 0's on every rank; each rank saves and resumes its own
+columns under :func:`~kvt.train.parallel.rank_name` (a resume needs every rank's state at the same step). At TP 1 none
+of this runs.
 """
 
 from __future__ import annotations
@@ -33,6 +39,7 @@ from kvt.config.schema import OptimConfig, SpeedConfig, Stage2Rules, StopConfig
 from kvt.data.base import Example
 from kvt.store.checkpoint import Checkpoint
 from kvt.train.base import StopSignal
+from kvt.train.parallel import agree, agree_flag, agreed_signal, grad_sync, rank_name
 from kvt.train.stopping import PatienceTracker, stopper
 
 
@@ -115,7 +122,9 @@ def _save(ckpt: Checkpoint, name: str, done: int, named: list[tuple[str, nn.Para
 def _load(ckpt: Checkpoint, name: str, named: list[tuple[str, nn.Parameter]], opt: torch.optim.Optimizer,
           tracker: PatienceTracker) -> tuple[int, dict[str, Tensor]] | None:
     got = ckpt.load(name)
-    if got is None:
+    done = None if got is None else got[1].get("done")
+    same = agree_flag(agree(done) == done)           # tensor parallel: every rank's state at one step (or none)
+    if got is None or not same:
         return None
     tensors, state = got
     if list(state.get("names", [])) != [n for n, _ in named]:
@@ -146,6 +155,8 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
     opt = torch.optim.AdamW(plist, lr=optim.lr, betas=tuple(rules.betas), eps=rules.eps,  # type: ignore[arg-type]
                             weight_decay=optim.weight_decay)
     tracker = stopper(stop)
+    sync = grad_sync(params)                 # tensor parallel only (module doc)
+    ckpt_name = rank_name(ckpt_name)
 
     def snapshot() -> dict[str, Tensor]:
         return {n: p.detach().clone() for n, p in named}
@@ -158,7 +169,7 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
     else:
         start, best = 0, snapshot()
         if rules.heldout_at_step0:
-            kl0 = (heldout_kl if heldout_kl0 is None else heldout_kl0)()
+            kl0 = agree((heldout_kl if heldout_kl0 is None else heldout_kl0)())
             tracker.update(0, kl0)
             log(f"stage 2 step 0 (untrained) held-out KL {kl0:.5f}")
         _save(ckpt, ckpt_name, 0, named, opt, best, tracker)
@@ -174,15 +185,19 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
         loss = step_loss([train[i] for i in step_examples(step, len(train), optim.eff_batch)])
         if loss.requires_grad:
             loss.backward()
-        torch.nn.utils.clip_grad_norm_(plist, optim.grad_clip)
+        if sync is None:
+            torch.nn.utils.clip_grad_norm_(plist, optim.grad_clip)
+        else:
+            sync.reduce()
+            sync.clip(optim.grad_clip)
         opt.step()
         done = step + 1
         saved = False
         if done % every == 0 or done == optim.steps:
-            kl = heldout_kl()
+            kl = agree(heldout_kl())
             if tracker.update(done, kl):
                 best = snapshot()
-            if time.monotonic() - last_save >= save_every_s:
+            if agree(time.monotonic() - last_save >= save_every_s):
                 _save(ckpt, ckpt_name, done, named, opt, best, tracker)
                 saved, last_save = True, time.monotonic()
             log(f"stage 2 step {done}/{optim.steps}: train loss {float(loss.detach()):.5f}, held-out KL {kl:.5f} (best "
@@ -190,7 +205,7 @@ def train_loop(params: nn.Module, train: Sequence[Example], *, optim: OptimConfi
             if tracker.should_stop:
                 log(f"stage 2 early stop at step {done}")
                 break
-        signal = stop_signal.requested()
+        signal = agreed_signal(stop_signal)
         if signal == "finalize":
             reason = "finalize"
             log(f"stage 2 finalized by the stop signal at step {done}: best held-out KL {tracker.best:.5f} @ "

@@ -1344,6 +1344,14 @@ class SpeedConfig(_Config):
     ring_slots: int | Auto = "auto"                # decode slots of the generation engines
     cuda_graphs: bool | Auto = "auto"              # auto = on for dense single-GPU models
     rw_query_block: int = 256                      # rwridge sampled queries per softmax block
+    tensor_parallel: int | Literal["auto", "off"] = "auto"
+    """Head-sharded tensor parallelism of a model that does not fit one GPU (``docs/TP.md``): ``"auto"`` = the
+    smallest power-of-2 degree that fits (``kvt.models.placement.tp_layout``; 1 = today's single-GPU path), an int
+    = that degree, ``"off"`` = the contiguous layer split (``pair_layout``). Speed only, never in a key."""
+
+    def _check(self) -> None:
+        tp = self.tensor_parallel
+        self._require(not isinstance(tp, int) or tp >= 1, f"tensor_parallel must be >= 1, 'auto' or 'off', got {tp}")
 
     def over(self, other: SpeedConfig) -> SpeedConfig:
         """``self`` with every field that ``other`` sets away from the class default taken from ``other``."""

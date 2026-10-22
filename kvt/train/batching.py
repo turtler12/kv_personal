@@ -33,6 +33,11 @@ the adapters' ``prefill_chunk``.
 objective of ``kl_distill`` and the shared held-out KL evaluator. A mapper is the TrainableMap (training path: fp32,
 frozen grad-carrying prefix) or a SlotMap applied at ``map_dtype`` (eval path: a plain cache, as the old HeteroFold /
 task-trace checks). :func:`resolve_speed` sizes the exact speed knobs from free memory.
+
+Tensor parallelism (``docs/TP.md``): the receiver is head-sharded (local cache widths and saved activations, so the
+plan is per rank), the source replicated, logits identical on every rank. Every rank must run the same forwards (each
+holds collectives), so the room is the minimum over ranks (:func:`room_bytes`) and the resolved knobs are rank 0's
+(:func:`resolve_speed`): packs, chunks and memo budgets agree.
 """
 
 from __future__ import annotations
@@ -49,6 +54,7 @@ from torch.utils.checkpoint import checkpoint
 from kvt.config.keys import teacher_key
 from kvt.config.schema import LossConfig, SpeedConfig
 from kvt.data.base import Example
+from kvt.dist import tp
 from kvt.maps import bridge
 from kvt.maps.artifact import SlotMap
 from kvt.models.base import ModelAdapter, PerLayerTrace, Slots
@@ -394,8 +400,10 @@ def available_bytes(device: torch.device | str) -> int:
 
 def room_bytes(device: torch.device | str, free: int | None = None) -> int:
     """What every stage-2 memory plan (:func:`resolve_speed`, the teacher memo) sizes from: the available memory of
-    ``device`` (:func:`available_bytes`; ``free`` overrides it, for tests) less ``HEADROOM`` of it."""
-    return int((1 - HEADROOM) * (available_bytes(device) if free is None else free))
+    ``device`` (:func:`available_bytes`; ``free`` overrides it, for tests) less ``HEADROOM`` of it; tensor parallel:
+    the minimum over ranks (collective: every rank calls it alike)."""
+    room = int((1 - HEADROOM) * (available_bytes(device) if free is None else free))
+    return tp.agree_min(room) if tp.active else room
 
 
 def saved_bytes_per_token(adapter: ModelAdapter, tokens: int = 64) -> int:
@@ -565,8 +573,9 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     else:
         src_cache = int(float(speed.heldout_src_cache_gb) * 2 ** 30)
     own = fp.map_token * min(p_max, chunk or p_max) + src_cache
-    return Stage2Speed(recompute=recompute, src_cache_bytes=src_cache,
+    plan = Stage2Speed(recompute=recompute, src_cache_bytes=src_cache,
                        pack_bytes=0 if recompute else fwd + max(0, most(own) - fwd) // 2, map_chunk=chunk,
                        prefix_bytes=fp.prefix, cont_bytes=fp.cont,
                        memo_bytes=memo if (speed.teacher_memo_gpu_gb if dev.type == "cuda"
                                            else speed.teacher_memo_gb) == "auto" else None)
+    return tp.agree_obj(plan) if tp.active else plan       # tensor parallel: every rank runs rank 0's plan

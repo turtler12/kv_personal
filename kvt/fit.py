@@ -22,6 +22,13 @@ new process (``kvt step``, the next ``kvt run``) never re-encodes the pool.
 The answer set a selfstudy recipe trains on is :func:`answer_set`: the planned set (``index_rule = "prompt_order"``)
 unless a stored set of the same receiver, prompt content, cap and backend already exists (a migrated set keeps its own
 seed index rule), so migrated sets are cache hits.
+
+**Tensor parallelism** (``docs/TP.md``; a ``kvt step`` rank process, ``kvt.pipeline.tensor_parallel``): every rank
+runs the whole fit on its head shard of the receiver (the source and every stage-1 solve are replicated, from moments
+of the WHOLE receiver caches, ``kvt.stats.capture``); each resume unit goes through
+``kvt.train.parallel.MainCheckpoint`` (rank 0 saves shared state, each rank its own stage-2 columns); what exists on
+disk is decided once for all ranks; rank 0 alone writes the base map, the stats file, the map and its record, and the
+other ranks wait for those writes before returning. At world 1 nothing of this runs.
 """
 
 from __future__ import annotations
@@ -316,9 +323,10 @@ class Models:
         if self._pair is None:
             from kvt.models import registry
             from kvt.models.base import Placement
-            from kvt.models.placement import stage_tokens, step_layout
+            from kvt.models.placement import stage_tokens
+            from kvt.pipeline.tensor_parallel import rank_layout
 
-            lay = None if self.devices else step_layout(self.fi.src, self.fi.tgt,
+            lay = None if self.devices else rank_layout(self.fi.src, self.fi.tgt,
                                                         stage_tokens(self.fi.ctx.rules, self.fi.method), train=True)
 
             def place(role: str) -> Placement:
@@ -343,10 +351,11 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
     from kvt.stats.capture import capture_moments, join_writes
     from kvt.stats.moments import load_moments, moments_device, save_moments
     from kvt.store.checkpoint import Checkpoint
+    from kvt.train.parallel import agree_flag, for_rank
 
     assert fi.stats_key is not None
     path = paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key))
-    if path.exists():   # onto the device a fresh pass would accumulate on, so the solves run there too
+    if agree_flag(path.exists()):   # onto the device a fresh pass would accumulate on, so the solves run there too
         with ThreadPoolExecutor(max_workers=1) as pool:
             data = pool.submit(atomic.read_bytes, path)
             models()    # resident first: moments_device sizes against the memory the models leave
@@ -355,7 +364,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
     started = now()
     owner, job = fi.resume_jobs["moments"]
     d = fi.method.stage1.docs
-    ckpt = Checkpoint(job, {"docs": fi.docs.sha, "stride": d.stride}, owner=owner)
+    ckpt = for_rank(Checkpoint(job, {"docs": fi.docs.sha, "stride": d.stride}, owner=owner))
 
     def save(host: Moments) -> None:
         key = save_moments(path, host, source=fi.src, receiver=fi.tgt, context_len=d.context_len,
@@ -541,11 +550,14 @@ def _stage1_context(fi: FitInputs, models: Models, ckpt: Checkpoint, *, speed: S
                          speed=speed, log=log), release
 
 
-def _save_base(ckpt: Checkpoint, base: SlotMap, rec: Record, *, seconds: float, digest: str) -> dict[str, object]:
-    """Write the finished base map and its record (with ``seconds`` and ``digest``) into the stage-1 resume unit."""
+def _save_base(ckpt: Checkpoint, base: SlotMap, rec: Record, *, seconds: float, digest: str,
+               write: bool = True) -> dict[str, object]:
+    """Write the finished base map and its record (with ``seconds`` and ``digest``) into the stage-1 resume unit
+    (``write=False``: only the record, for a tensor-parallel rank other than 0)."""
     out = {**dict(rec), "seconds": round(seconds, 3), "digest": digest}
-    base.save(ckpt.root / BASE_MAP)
-    atomic.write_json_atomic(ckpt.root / BASE_RECORD, plain(out))
+    if write:
+        base.save(ckpt.root / BASE_MAP)
+        atomic.write_json_atomic(ckpt.root / BASE_RECORD, plain(out))
     return out
 
 
@@ -563,9 +575,11 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     from dataclasses import replace
 
     from kvt.analysis.plot import render_nu_sweep
+    from kvt.dist import tp
     from kvt.methods.reldepth_ridge import sweep
     from kvt.stats.capture import join_writes
     from kvt.store.checkpoint import Checkpoint
+    from kvt.train.parallel import for_rank
 
     s1 = fi.method.stage1
     if s1.kind != "reldepth_ridge":
@@ -584,7 +598,7 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
         f"stats {fi.stats_key}")
     _restore_stats(fi, log)
     models = Models(fi, speed, train=False, devices=devices)
-    ckpt = Checkpoint(job_key("stage1", owner, {}), {"docs": fi.docs.sha}, owner=owner)   # the sweep's held-out pass
+    ckpt = for_rank(Checkpoint(job_key("stage1", owner, {}), {"docs": fi.docs.sha}, owner=owner))  # its held-out pass
     ctx, release = _stage1_context(fi, models, ckpt, speed=speed, log=log)
     got = sweep(s1, nus, ctx, release=release)       # type: ignore[arg-type]
     rows = []
@@ -595,6 +609,12 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
                      "nrmse_slots": {k: v for k, v in h.nrmse().items() if k != "pooled"}, "invalid": h.invalid,
                      "intercept": r.rec["intercept"], "digest": h.digest, "stage1_key": keys[r.nu]})
     out = paths.hot(f"{paths.stats_rel(fi.pair.name, fi.stats_key)}/nu-sweep-{owner}")
+    table = ["| nu | held-out NLL | NRMSE | solve s |", "|---|---|---|---|"] + [
+        f"| {r['nu']} | {'invalid' if r['heldout_nll'] is None else format(r['heldout_nll'], '.5f')} | "
+        f"{r['nrmse']:.5f} | {r['solve_s']:.2f} |" for r in rows]
+    log("\n".join(table))
+    if not tp.is_main:        # tensor parallel: rank 0 writes the tables and the stage-1 units
+        return out
     out.mkdir(parents=True, exist_ok=True)
     meta = {"format": NU_SWEEP_FORMAT, "pair": fi.pair.name, "map": fi.name, "stage1": plain(s1), "nus": list(nus),
             "fixed": fields, "docs": s1.docs.spec_str(), "docs_sha": fi.docs.sha, "stats_key": fi.stats_key,
@@ -602,15 +622,11 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
             "loss": "mean held-out boundary NLL (kvt.methods.select_k), lower is better", "rows": rows,
             "provenance": provenance(now())}
     atomic.write_json_atomic(out / "table.json", meta)
-    table = ["| nu | held-out NLL | NRMSE | solve s |", "|---|---|---|---|"] + [
-        f"| {r['nu']} | {'invalid' if r['heldout_nll'] is None else format(r['heldout_nll'], '.5f')} | "
-        f"{r['nrmse']:.5f} | {r['solve_s']:.2f} |" for r in rows]
     (out / "table.md").write_text("\n".join(table) + "\n")
     render_nu_sweep(rows, out / "knee.png", title=f"{fi.pair.name}:{fi.name} stage-1 nu sweep",
                     footer=f"fixed {json.dumps(fields, sort_keys=True)}; {s1.docs.spec_str()}; "
                            f"{len(fi.docs.select)} select docs at stride {fi.ctx.rules.docs.select_stride}; "
                            f"stats {fi.stats_key}")
-    log("\n".join(table))
     for r in got:     # each nu's base: the stage-1 unit a fit of that recipe restores
         c = Checkpoint(job_key("stage1", keys[r.nu], {}), {"docs": fi.docs.sha}, owner=keys[r.nu])
         _save_base(c, r.map, r.rec, seconds=r.solve_s, digest=r.heldout.digest)
@@ -641,33 +657,38 @@ def _restore_stats(fi: FitInputs, log: Callable[[str], None]) -> None:
 def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[str], None],
         devices: tuple[str, ...] | None = None) -> str:
     """Fit ``fi`` (resumable, module doc) and return its run_key; a map whose record exists is not refitted."""
+    from kvt.dist import tp
     from kvt.maps.artifact import SlotMap
     from kvt.methods.base import Stage2Context, stage1_plugin, stage2_plugin
     from kvt.models.registry import tokenizer_fingerprint
     from kvt.stats.capture import join_writes
     from kvt.store.checkpoint import Checkpoint
+    from kvt.train.parallel import agree, agree_flag, barrier, for_rank
 
     rkey, pair, m = fi.run_key, fi.pair, fi.method
     record_path = paths.hot(paths.map_record_rel(pair.name, rkey))
-    if record_path.exists():
+    if agree_flag(record_path.exists()):
         log(f"fit {pair.name}:{fi.name}: map {rkey} exists")
         return rkey
     started = now()
     models = Models(fi, speed, train=m.stage2 is not None, devices=devices)
     owner, job1 = fi.resume_jobs["stage1"]
-    ckpt1 = Checkpoint(job1, {"docs": fi.docs.sha}, owner=owner)
+    ckpt1 = for_rank(Checkpoint(job1, {"docs": fi.docs.sha}, owner=owner))
     base_path, base_rec = ckpt1.root / BASE_MAP, ckpt1.root / BASE_RECORD
     rec1 = json.loads(base_rec.read_text()) if base_rec.exists() else {}
     base = SlotMap.load(base_path) if rec1 else None
     digest = base.digest() if base is not None else None    # once per map: sha256 of ~2 GiB takes seconds
-    if base is not None and rec1.get("digest") == digest:   # map and record of one writer (sibling fits race)
+    restored = base is not None and rec1.get("digest") == digest   # map and record of one writer (sibling fits race)
+    if agree_flag(restored and agree(digest) == digest):    # tensor parallel: every rank restored the same base
         log(f"stage 1 restored: {digest}")
     else:
         s1ctx, release = _stage1_context(fi, models, ckpt1, speed=speed, log=log)
         t0 = time.time()
         base, rec1 = stage1_plugin(m.stage1.kind)().fit(m.stage1, s1ctx)
         digest = base.digest()
-        rec1 = _save_base(ckpt1, base, rec1, seconds=time.time() - t0, digest=digest)
+        if not agree_flag(agree(digest) == digest):   # tensor parallel: solves differing in float noise -> rank 0's
+            base, digest = agree(base.to("cpu")), agree(digest)
+        rec1 = _save_base(ckpt1, base, rec1, seconds=time.time() - t0, digest=digest, write=tp.is_main)
         log(f"stage 1 done in {rec1['seconds']}s: {digest}")
         release()   # drop the moments (tens of GiB, maybe on the GPU) before stage 2 sizes its batches
         del s1ctx
@@ -677,7 +698,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
         data_notes = dict(data.notes)
         src, tgt = models()
         _, job2 = fi.resume_jobs["stage2"]
-        ckpt2 = Checkpoint(job2, {"base": digest, "data": data.sha}, owner=rkey)
+        ckpt2 = for_rank(Checkpoint(job2, {"base": digest, "data": data.sha}, owner=rkey))
         s2ctx = Stage2Context(pair=pair, map_name=fi.name, method=m, src=src, tgt=tgt, data=data,
                               teacher=_teacher(speed, tgt, data), rollout=_no_rollout, ckpt=ckpt2, speed=speed,
                               stop=stop, log=log)
@@ -697,11 +718,13 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
               "stage1": plain(rec1), "stage2": plain(rec2), "speed": plain(speed),
               "provenance": provenance(started), "migrated_from": None}
     join_writes(slots=False)   # the stats file written behind stage 1 (a fit that captured with wait=False)
-    final = final.to("cpu").with_meta(run_key=rkey, map_name=fi.name, method=plain(m))
-    final.save(paths.hot(paths.map_file_rel(pair.name, rkey)))
-    record["digest"] = digest if m.stage2 is None else final.digest()   # no stage 2: final = base (same digest)
-    atomic.write_json_atomic(record_path, record)
-    log(f"fit {pair.name}:{fi.name}: map {rkey} digest {record['digest']}")
+    if tp.is_main:             # tensor parallel: rank 0 writes; the others wait for it below
+        final = final.to("cpu").with_meta(run_key=rkey, map_name=fi.name, method=plain(m))
+        final.save(paths.hot(paths.map_file_rel(pair.name, rkey)))
+        record["digest"] = digest if m.stage2 is None else final.digest()   # no stage 2: final = base (same digest)
+        atomic.write_json_atomic(record_path, record)
+        log(f"fit {pair.name}:{fi.name}: map {rkey} digest {record['digest']}")
+    barrier()
     return rkey
 
 

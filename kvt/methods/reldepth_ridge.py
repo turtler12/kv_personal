@@ -234,13 +234,17 @@ def _map_room(ctx: Stage1Context) -> int:
     less what the pass needs to score the longest select doc in one piece, scaled as
     :func:`kvt.stats.capture.capture_chunk` sizes a capture (``CAPTURE_SHARE``): both models' KV caches, the
     receiver's slots at the select stride, the source's at stride 1 and the mapped receiver cache (the boundary NLL),
-    and the larger forward's activations. Sizing only: grouping never changes a map's result."""
+    and the larger forward's activations. Sizing only: grouping never changes a map's result. Tensor parallel: the
+    minimum over ranks (each group is a held-out pass every rank runs)."""
+    from kvt.dist import tp
+
     src, tgt = ctx.models()
     L = max(len(d.ids) for d in ctx.docs().select)
     stride = stage1_rules().docs.select_stride
     (kv_s, act_s), (kv_t, act_t) = src.capture_bytes(), tgt.capture_bytes()
     need = 2 * kv_s * L + kv_t * (2 * L + -(-L // stride)) + max(act_s, act_t) * L
-    return int(available_bytes(torch.device(src.input_device)) - need / CAPTURE_SHARE)
+    room = int(available_bytes(torch.device(src.input_device)) - need / CAPTURE_SHARE)
+    return tp.agree_min(room) if tp.active else room
 
 
 def _groups(maps: dict[str, SlotMap], room: int) -> list[dict[str, SlotMap]]:

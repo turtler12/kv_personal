@@ -291,7 +291,17 @@ def load_moments(path: Path, device: str | torch.device = "cpu", *, data: bytear
 def moments_device(speed: SpeedConfig, need_bytes: int, *, headroom: float = 0.8) -> torch.device:
     """``SpeedConfig.moments_device``: an explicit device as given; ``"auto"`` = the visible GPU with the most free
     memory if ``need_bytes`` fits in ``headroom`` of it (critic #19: the moments may not fit beside both models), else
-    the host. Placement only: float64 sums agree across devices to float tolerance."""
+    the host. Placement only: float64 sums agree across devices to float tolerance. Tensor parallel: this rank's GPU
+    (when it fits on every rank's) or the host, an explicit CUDA device meaning this rank's (collective)."""
+    from kvt.dist import tp
+
+    if tp.active:     # tensor parallel: each rank's own GPU (never a shared one), or the host for every rank
+        own = tp.device()
+        if speed.moments_device != "auto":
+            dev = torch.device(str(speed.moments_device))
+            return own if dev.type == "cuda" else dev
+        fits = own.type == "cuda" and need_bytes <= headroom * free_bytes(own)
+        return own if tp.agree_min(int(fits)) else torch.device("cpu")
     if speed.moments_device != "auto":
         return torch.device(str(speed.moments_device))
     if torch.cuda.is_available():
