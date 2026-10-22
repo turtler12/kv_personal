@@ -1,0 +1,768 @@
+{
+  "candidate": "triton-indirect-layer-band-bf16-gemm",
+  "candidate_enabled": true,
+  "default_off": true,
+  "elapsed_seconds": 48.98859478998929,
+  "environment": {
+    "capability": [
+      9,
+      0
+    ],
+    "cuda": "12.8",
+    "device": "NVIDIA H200",
+    "torch": "2.8.0+cu128",
+    "triton": "3.4.0"
+  },
+  "expected_mapper_digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+  "geometry": {
+    "gather_index_device": "cuda:0",
+    "gather_index_dtype": "torch.int64",
+    "head_dim": 128,
+    "k": 8192,
+    "n": 1024,
+    "nu": 8,
+    "ordered_source_slots_by_target": [
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      [
+        1,
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      [
+        2,
+        1,
+        3,
+        0,
+        4,
+        5,
+        6,
+        7
+      ],
+      [
+        2,
+        3,
+        1,
+        4,
+        0,
+        5,
+        6,
+        7
+      ],
+      [
+        3,
+        4,
+        2,
+        5,
+        1,
+        6,
+        0,
+        7
+      ],
+      [
+        4,
+        3,
+        5,
+        2,
+        6,
+        1,
+        7,
+        0
+      ],
+      [
+        5,
+        4,
+        6,
+        3,
+        7,
+        2,
+        8,
+        1
+      ],
+      [
+        5,
+        6,
+        4,
+        7,
+        3,
+        8,
+        2,
+        9
+      ],
+      [
+        6,
+        7,
+        5,
+        8,
+        4,
+        9,
+        3,
+        10
+      ],
+      [
+        7,
+        6,
+        8,
+        5,
+        9,
+        4,
+        10,
+        3
+      ],
+      [
+        8,
+        7,
+        9,
+        6,
+        10,
+        5,
+        11,
+        4
+      ],
+      [
+        8,
+        9,
+        7,
+        10,
+        6,
+        11,
+        5,
+        12
+      ],
+      [
+        9,
+        10,
+        8,
+        11,
+        7,
+        12,
+        6,
+        13
+      ],
+      [
+        10,
+        11,
+        9,
+        12,
+        8,
+        13,
+        7,
+        14
+      ],
+      [
+        11,
+        10,
+        12,
+        9,
+        13,
+        8,
+        14,
+        7
+      ],
+      [
+        12,
+        11,
+        13,
+        10,
+        14,
+        9,
+        15,
+        8
+      ],
+      [
+        12,
+        13,
+        11,
+        14,
+        10,
+        15,
+        9,
+        16
+      ],
+      [
+        13,
+        14,
+        12,
+        15,
+        11,
+        16,
+        10,
+        17
+      ],
+      [
+        14,
+        13,
+        15,
+        12,
+        16,
+        11,
+        17,
+        10
+      ],
+      [
+        15,
+        14,
+        16,
+        13,
+        17,
+        12,
+        18,
+        11
+      ],
+      [
+        15,
+        16,
+        14,
+        17,
+        13,
+        18,
+        12,
+        19
+      ],
+      [
+        16,
+        17,
+        15,
+        18,
+        14,
+        19,
+        13,
+        20
+      ],
+      [
+        17,
+        16,
+        18,
+        15,
+        19,
+        14,
+        20,
+        13
+      ],
+      [
+        18,
+        17,
+        19,
+        16,
+        20,
+        15,
+        21,
+        14
+      ],
+      [
+        19,
+        18,
+        20,
+        17,
+        21,
+        16,
+        22,
+        15
+      ],
+      [
+        19,
+        20,
+        18,
+        21,
+        17,
+        22,
+        16,
+        23
+      ],
+      [
+        20,
+        21,
+        19,
+        22,
+        18,
+        23,
+        17,
+        24
+      ],
+      [
+        21,
+        20,
+        22,
+        19,
+        23,
+        18,
+        24,
+        17
+      ],
+      [
+        22,
+        21,
+        23,
+        20,
+        24,
+        19,
+        25,
+        18
+      ],
+      [
+        22,
+        23,
+        21,
+        24,
+        20,
+        25,
+        19,
+        26
+      ],
+      [
+        23,
+        24,
+        22,
+        25,
+        21,
+        26,
+        20,
+        27
+      ],
+      [
+        24,
+        23,
+        25,
+        22,
+        26,
+        21,
+        27,
+        20
+      ],
+      [
+        25,
+        24,
+        26,
+        23,
+        27,
+        22,
+        21,
+        20
+      ],
+      [
+        25,
+        26,
+        24,
+        27,
+        23,
+        22,
+        21,
+        20
+      ],
+      [
+        26,
+        27,
+        25,
+        24,
+        23,
+        22,
+        21,
+        20
+      ],
+      [
+        27,
+        26,
+        25,
+        24,
+        23,
+        22,
+        21,
+        20
+      ]
+    ],
+    "physical_band_starts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      3,
+      4,
+      5,
+      6,
+      7,
+      7,
+      8,
+      9,
+      10,
+      10,
+      11,
+      12,
+      13,
+      13,
+      14,
+      15,
+      16,
+      17,
+      17,
+      18,
+      19,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "source_features": 1024,
+    "source_slots": 28,
+    "target_kv_heads": 8,
+    "target_layers": 36,
+    "torch_equal_after_i32_cast": true,
+    "unique_physical_bands": 21
+  },
+  "integrated": false,
+  "lengths": {
+    "1024": {
+      "kinds": {
+        "key": {
+          "candidate_peak_request_allocated_mib": 72.0,
+          "candidate_timing": {
+            "max_ms": 2.5433599948883057,
+            "mean_ms": 2.5214730580647786,
+            "min_ms": 2.511712074279785,
+            "p50_ms": 2.5201600790023804,
+            "p95_ms": 2.5422399044036865
+          },
+          "numerical": {
+            "bitwise_equal": true,
+            "device_equal": true,
+            "dtype_equal": true,
+            "exact_element_fraction": 1.0,
+            "finite": true,
+            "layer_cosine_mean": 1.0,
+            "layer_cosine_min": 0.9999997615814209,
+            "max_abs_error": 0.0,
+            "mean_abs_error": 0.0,
+            "shape_equal": true,
+            "stride_equal": true
+          },
+          "p50_reduction_percent": -37.24090066277446,
+          "p50_speedup": 0.7286457573294274,
+          "peak_request_allocated_saving_mib": 648.0,
+          "reference_peak_request_allocated_mib": 720.0,
+          "reference_timing": {
+            "max_ms": 1.8544319868087769,
+            "mean_ms": 1.8370538592338561,
+            "min_ms": 1.829856038093567,
+            "p50_ms": 1.836303949356079,
+            "p95_ms": 1.843616008758545
+          }
+        },
+        "value": {
+          "candidate_peak_request_allocated_mib": 72.0,
+          "candidate_timing": {
+            "max_ms": 2.5369598865509033,
+            "mean_ms": 2.522267723083496,
+            "min_ms": 2.5087039470672607,
+            "p50_ms": 2.522623896598816,
+            "p95_ms": 2.5346879959106445
+          },
+          "numerical": {
+            "bitwise_equal": true,
+            "device_equal": true,
+            "dtype_equal": true,
+            "exact_element_fraction": 1.0,
+            "finite": true,
+            "layer_cosine_mean": 1.0,
+            "layer_cosine_min": 0.9999998807907104,
+            "max_abs_error": 0.0,
+            "mean_abs_error": 0.0,
+            "shape_equal": true,
+            "stride_equal": true
+          },
+          "p50_reduction_percent": -37.889292532692444,
+          "p50_speedup": 0.7252194725438221,
+          "peak_request_allocated_saving_mib": 648.0,
+          "reference_peak_request_allocated_mib": 720.0,
+          "reference_timing": {
+            "max_ms": 1.8428800106048584,
+            "mean_ms": 1.8312949299812318,
+            "min_ms": 1.8259199857711792,
+            "p50_ms": 1.8294559717178345,
+            "p95_ms": 1.8384000062942505
+          }
+        }
+      },
+      "theoretical_memory": {
+        "candidate_activation_gather_bytes": 0,
+        "candidate_chunk_tokens": 14563,
+        "full_request_gather_materialization_gib": 0.5625,
+        "output_gib": 0.0703125,
+        "reference_chunk_tokens": 1618,
+        "reference_peak_chunk_gather_mib": 576.0
+      }
+    },
+    "13350": {
+      "kinds": {
+        "key": {
+          "candidate_peak_request_allocated_mib": 938.671875,
+          "candidate_timing": {
+            "max_ms": 32.260223388671875,
+            "mean_ms": 31.623265965779623,
+            "min_ms": 31.105056762695312,
+            "p50_ms": 31.65726375579834,
+            "p95_ms": 32.16348648071289
+          },
+          "numerical": {
+            "bitwise_equal": true,
+            "device_equal": true,
+            "dtype_equal": true,
+            "exact_element_fraction": 1.0,
+            "finite": true,
+            "layer_cosine_mean": 1.0,
+            "layer_cosine_min": 0.9999998807907104,
+            "max_abs_error": 0.0,
+            "mean_abs_error": 0.0,
+            "shape_equal": true,
+            "stride_equal": true
+          },
+          "p50_reduction_percent": -30.407230227029245,
+          "p50_speedup": 0.7668286476593933,
+          "peak_request_allocated_saving_mib": 1820.25,
+          "reference_peak_request_allocated_mib": 2758.921875,
+          "reference_timing": {
+            "max_ms": 24.394880294799805,
+            "mean_ms": 24.256588872273763,
+            "min_ms": 24.073535919189453,
+            "p50_ms": 24.275696754455566,
+            "p95_ms": 24.384319305419922
+          }
+        },
+        "value": {
+          "candidate_peak_request_allocated_mib": 938.671875,
+          "candidate_timing": {
+            "max_ms": 31.8951358795166,
+            "mean_ms": 31.534793535868328,
+            "min_ms": 30.96169662475586,
+            "p50_ms": 31.64563274383545,
+            "p95_ms": 31.8221435546875
+          },
+          "numerical": {
+            "bitwise_equal": true,
+            "device_equal": true,
+            "dtype_equal": true,
+            "exact_element_fraction": 1.0,
+            "finite": true,
+            "layer_cosine_mean": 1.0,
+            "layer_cosine_min": 0.9999998807907104,
+            "max_abs_error": 0.0,
+            "mean_abs_error": 0.0,
+            "shape_equal": true,
+            "stride_equal": true
+          },
+          "p50_reduction_percent": -30.63778200356573,
+          "p50_speedup": 0.7654753354375728,
+          "peak_request_allocated_saving_mib": 1820.25,
+          "reference_peak_request_allocated_mib": 2758.921875,
+          "reference_timing": {
+            "max_ms": 24.378559112548828,
+            "mean_ms": 24.207762145996092,
+            "min_ms": 24.05788803100586,
+            "p50_ms": 24.22395133972168,
+            "p95_ms": 24.279071807861328
+          }
+        }
+      },
+      "theoretical_memory": {
+        "candidate_activation_gather_bytes": 0,
+        "candidate_chunk_tokens": 14563,
+        "full_request_gather_materialization_gib": 7.3333740234375,
+        "output_gib": 0.9166717529296875,
+        "reference_chunk_tokens": 1618,
+        "reference_peak_chunk_gather_mib": 910.125
+      }
+    },
+    "32768": {
+      "kinds": {
+        "key": {
+          "candidate_peak_request_allocated_mib": 2304.0,
+          "candidate_timing": {
+            "max_ms": 79.12451171875,
+            "mean_ms": 77.89719136555989,
+            "min_ms": 76.64988708496094,
+            "p50_ms": 78.01948928833008,
+            "p95_ms": 78.78160095214844
+          },
+          "numerical": {
+            "bitwise_equal": true,
+            "device_equal": true,
+            "dtype_equal": true,
+            "exact_element_fraction": 1.0,
+            "finite": true,
+            "layer_cosine_mean": 1.0,
+            "layer_cosine_min": 0.9999999403953552,
+            "max_abs_error": 0.0,
+            "mean_abs_error": 0.0,
+            "shape_equal": true,
+            "stride_equal": true
+          },
+          "p50_reduction_percent": -30.770902782770815,
+          "p50_speedup": 0.7646961049593296,
+          "peak_request_allocated_saving_mib": 1820.25,
+          "reference_peak_request_allocated_mib": 4124.25,
+          "reference_timing": {
+            "max_ms": 59.839263916015625,
+            "mean_ms": 59.644629287719724,
+            "min_ms": 59.34624099731445,
+            "p50_ms": 59.66119956970215,
+            "p95_ms": 59.827518463134766
+          }
+        },
+        "value": {
+          "candidate_peak_request_allocated_mib": 2304.0,
+          "candidate_timing": {
+            "max_ms": 78.32518768310547,
+            "mean_ms": 77.5663678487142,
+            "min_ms": 76.65929412841797,
+            "p50_ms": 77.64260864257812,
+            "p95_ms": 78.1398696899414
+          },
+          "numerical": {
+            "bitwise_equal": true,
+            "device_equal": true,
+            "dtype_equal": true,
+            "exact_element_fraction": 1.0,
+            "finite": true,
+            "layer_cosine_mean": 1.0,
+            "layer_cosine_min": 0.9999998807907104,
+            "max_abs_error": 0.0,
+            "mean_abs_error": 0.0,
+            "shape_equal": true,
+            "stride_equal": true
+          },
+          "p50_reduction_percent": -30.68094425742811,
+          "p50_speedup": 0.7652225086697432,
+          "peak_request_allocated_saving_mib": 1820.25,
+          "reference_peak_request_allocated_mib": 4124.25,
+          "reference_timing": {
+            "max_ms": 59.626686096191406,
+            "mean_ms": 59.42424977620443,
+            "min_ms": 59.234718322753906,
+            "p50_ms": 59.41387176513672,
+            "p95_ms": 59.58473587036133
+          }
+        }
+      },
+      "theoretical_memory": {
+        "candidate_activation_gather_bytes": 0,
+        "candidate_chunk_tokens": 14563,
+        "full_request_gather_materialization_gib": 18.0,
+        "output_gib": 2.25,
+        "reference_chunk_tokens": 1618,
+        "reference_peak_chunk_gather_mib": 910.125
+      }
+    },
+    "8192": {
+      "kinds": {
+        "key": {
+          "candidate_peak_request_allocated_mib": 576.0,
+          "candidate_timing": {
+            "max_ms": 19.748287200927734,
+            "mean_ms": 19.420466232299805,
+            "min_ms": 18.921152114868164,
+            "p50_ms": 19.415568351745605,
+            "p95_ms": 19.73695945739746
+          },
+          "numerical": {
+            "bitwise_equal": true,
+            "device_equal": true,
+            "dtype_equal": true,
+            "exact_element_fraction": 1.0,
+            "finite": true,
+            "layer_cosine_mean": 1.0,
+            "layer_cosine_min": 0.9999998807907104,
+            "max_abs_error": 0.0,
+            "mean_abs_error": 0.0,
+            "shape_equal": true,
+            "stride_equal": true
+          },
+          "p50_reduction_percent": -29.95973288887157,
+          "p50_speedup": 0.7694691099858592,
+          "peak_request_allocated_saving_mib": 1820.25,
+          "reference_peak_request_allocated_mib": 2396.25,
+          "reference_timing": {
+            "max_ms": 15.035200119018555,
+            "mean_ms": 14.923844273885091,
+            "min_ms": 14.772000312805176,
+            "p50_ms": 14.939680099487305,
+            "p95_ms": 15.003520011901855
+          }
+        },
+        "value": {
+          "candidate_peak_request_allocated_mib": 576.0,
+          "candidate_timing": {
+            "max_ms": 19.661663055419922,
+            "mean_ms": 19.34865919748942,
+            "min_ms": 18.8670711517334,
+            "p50_ms": 19.39904022216797,
+            "p95_ms": 19.53775978088379
+          },
+          "numerical": {
+            "bitwise_equal": true,
+            "device_equal": true,
+            "dtype_equal": true,
+            "exact_element_fraction": 1.0,
+            "finite": true,
+            "layer_cosine_mean": 1.0,
+            "layer_cosine_min": 0.9999999403953552,
+            "max_abs_error": 0.0,
+            "mean_abs_error": 0.0,
+            "shape_equal": true,
+            "stride_equal": true
+          },
+          "p50_reduction_percent": -30.5833205663661,
+          "p50_speedup": 0.7657945866767663,
+          "peak_request_allocated_saving_mib": 1820.25,
+          "reference_peak_request_allocated_mib": 2396.25,
+          "reference_timing": {
+            "max_ms": 14.930912017822266,
+            "mean_ms": 14.85249703725179,
+            "min_ms": 14.749728202819824,
+            "p50_ms": 14.855679988861084,
+            "p95_ms": 14.917792320251465
+          }
+        }
+      },
+      "theoretical_memory": {
+        "candidate_activation_gather_bytes": 0,
+        "candidate_chunk_tokens": 14563,
+        "full_request_gather_materialization_gib": 4.5,
+        "output_gib": 0.5625,
+        "reference_chunk_tokens": 1618,
+        "reference_peak_chunk_gather_mib": 910.125
+      }
+    }
+  },
+  "mapper_digest": "b77057a5a59c88db85b6858d0fd77fdea9fcf667b292248e63742399beaa215a",
+  "mapper_path": "/opt/kvt-artifacts/G2n8sup1k.safetensors",
+  "resident_overhead_bytes": 1152,
+  "schema_version": 1,
+  "semantics": {
+    "center_subtraction_rounded_to_bf16_before_dot": true,
+    "expected_bitwise_equal": false,
+    "fp32_dot_accumulator": true,
+    "input_dtype": "torch.bfloat16",
+    "output_layout": "[B, target_layers, target_kv_heads, T, head_dim]",
+    "reason_bitwise_not_expected": "Triton and cuBLAS use different dot-product tiling/reduction blocking",
+    "source_order_preserved": true,
+    "weight_dtype": "torch.bfloat16"
+  }
+}
