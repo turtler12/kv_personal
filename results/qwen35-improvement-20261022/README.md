@@ -272,4 +272,17 @@ The first document-boundary, task-choice stage-2 artifact completed at held-out 
 | QuALITY | 0.69 | **0.70** | 0.83 | 0.83 |
 | ContractNLI | 0.56 | **0.81** | 0.76 | 0.77 |
 
-This is the first transferred artifact in the campaign to beat both native models on ContractNLI, by 5 points over native 9B and 4 points over native 27B. It validates the root-cause diagnosis: mapping only the document boundary, replaying the question/options natively, and optimizing choice-restricted answer KL fixes a failure that generic continuation KL did not. QuALITY improves only one point and remains 13 points below native 9B, so this artifact is not yet a universal promotion. A full five-benchmark screen is running, alongside grouped recurrent-coordinate, transition, and rank-32 task-choice arms.
+This is the first transferred artifact in the campaign to beat both native models on ContractNLI, by 5 points over native 9B and 4 points over native 27B. It validates the root-cause diagnosis: mapping only the document boundary, replaying the question/options natively, and optimizing choice-restricted answer KL fixes a failure that generic continuation KL did not.
+
+The completed five-benchmark screen shows that the improvement generalizes beyond the two training pools:
+
+| Benchmark | stage-1 mapped | task-choice mapped | native 9B | native 27B |
+|---|---:|---:|---:|---:|
+| QuALITY | 0.690 | 0.700 | 0.830 | 0.830 |
+| ContractNLI | 0.560 | **0.810** | 0.760 | 0.770 |
+| LongHealth | 0.720 | **0.860** | 0.850 | 0.900 |
+| LongBench v2 | 0.371 | 0.433 | 0.505 | 0.557 |
+| BAMBOO PaperQA | **0.893** | 0.857 | 0.857 | 0.881 |
+| simple mean | 0.647 | **0.732** | 0.760 | 0.788 |
+
+The task-choice mapper gains 8.5 macro points over the promoted stage-1 base and comes within 2.8 points of native 9B. It beats native 9B on ContractNLI and LongHealth, ties it on BAMBOO, and remains below it on QuALITY and LongBench v2. Combined with mapped-cache-hit TTFT at 5.09x native-9B speed, this is a much stronger quality-speed Pareto point, but it does not yet satisfy the user's requirement of matching or beating native-9B quality overall. Grouped recurrent-coordinate, transition, and rank-32 task-choice arms remain active.
