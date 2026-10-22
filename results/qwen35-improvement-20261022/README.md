@@ -136,3 +136,15 @@ Remote focused verification passed (`16 passed`). Three matched stage-1 experime
 3. local-monotone top-4 + head-preserving + legacy cache-space keys.
 
 A KL-only coordinate refinement from the completed richer stage-1 base is also running. The next promotion gate is unchanged: real downstream generation first, then canonical timing. Lower held-out KL alone is no longer accepted as evidence of improvement.
+
+The completed five-benchmark M0 screen confirms the failure is broad rather than limited to the two initial datasets:
+
+| Benchmark | Native 9B | Coordinate mapper M0 | Native 27B |
+|---|---:|---:|---:|
+| QuALITY | 0.830 | 0.420 | 0.830 |
+| ContractNLI | 0.760 | 0.340 | 0.770 |
+| LongHealth | 0.850 | 0.410 | 0.900 |
+| LongBench v2 | 0.505 | 0.351 | 0.557 |
+| BAMBOO PaperQA | 0.857 | 0.583 | 0.881 |
+
+A matched 1,024-token replay screen recovered QuALITY to 0.60 and ContractNLI to 0.65, but both remained below native 9B and replay carries the already-measured TTFT penalty. This reinforces the decision to change the fitted cache geometry rather than compensate with longer receiver replay.
