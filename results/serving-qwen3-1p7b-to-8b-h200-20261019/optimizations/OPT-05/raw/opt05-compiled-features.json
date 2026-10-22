@@ -1,0 +1,351 @@
+{
+  "elapsed_seconds": 27.389009209000506,
+  "environment": {
+    "cuda": "12.8",
+    "gpu": "NVIDIA H200",
+    "torch": "2.8.0+cu128"
+  },
+  "lengths": {
+    "1024": {
+      "key": {
+        "bitwise_equal": false,
+        "candidate_memory": {
+          "before_bytes": 23854218752,
+          "delta_bytes": 117964800,
+          "output_bytes": 58720256,
+          "peak_bytes": 23972183552
+        },
+        "candidate_timing": {
+          "mean_ms": 0.7252597312132517,
+          "p50_ms": 0.7199839949607849,
+          "p95_ms": 0.7744192093610762
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 0.000999109004624188,
+        "max_abs_error": 0.25,
+        "mean_abs_error": 0.0012006028555333614,
+        "reference_memory": {
+          "before_bytes": 23854218752,
+          "delta_bytes": 294387712,
+          "output_bytes": 58720256,
+          "peak_bytes": 24148606464
+        },
+        "reference_timing": {
+          "mean_ms": 0.6613322695096334,
+          "p50_ms": 0.6588319838047028,
+          "p95_ms": 0.6745440155267715
+        },
+        "shape_equal": true,
+        "speedup": 0.9150647631279458,
+        "stride_equal": true
+      },
+      "value": {
+        "bitwise_equal": true,
+        "candidate_memory": {
+          "before_bytes": 23854218752,
+          "delta_bytes": 117440512,
+          "output_bytes": 58720256,
+          "peak_bytes": 23971659264
+        },
+        "candidate_timing": {
+          "mean_ms": 0.6474015990893046,
+          "p50_ms": 0.5851039886474609,
+          "p95_ms": 0.6190800100564955
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 0.0009244070097338408,
+        "max_abs_error": 0.0,
+        "mean_abs_error": 0.0,
+        "reference_memory": {
+          "before_bytes": 23854218752,
+          "delta_bytes": 58720256,
+          "output_bytes": 58720256,
+          "peak_bytes": 23912939008
+        },
+        "reference_timing": {
+          "mean_ms": 0.3827754656473796,
+          "p50_ms": 0.3823999911546707,
+          "p95_ms": 0.38857920020818715
+        },
+        "shape_equal": true,
+        "speedup": 0.6535590229672418,
+        "stride_equal": true
+      }
+    },
+    "13350": {
+      "key": {
+        "bitwise_equal": false,
+        "candidate_memory": {
+          "before_bytes": 28095349248,
+          "delta_bytes": 1537920000,
+          "output_bytes": 765542400,
+          "peak_bytes": 29633269248
+        },
+        "candidate_timing": {
+          "mean_ms": 1.8023189345995585,
+          "p50_ms": 1.8001600503921509,
+          "p95_ms": 1.8194015800952912
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 0.10270330499042757,
+        "max_abs_error": 2.0,
+        "mean_abs_error": 0.0020191785879433155,
+        "reference_memory": {
+          "before_bytes": 28095349248,
+          "delta_bytes": 1431974400,
+          "output_bytes": 765542400,
+          "peak_bytes": 29527323648
+        },
+        "reference_timing": {
+          "mean_ms": 6.500255982081096,
+          "p50_ms": 6.494959831237793,
+          "p95_ms": 6.5695919513702385
+        },
+        "shape_equal": true,
+        "speedup": 3.607990206105794,
+        "stride_equal": true
+      },
+      "value": {
+        "bitwise_equal": true,
+        "candidate_memory": {
+          "before_bytes": 28095349248,
+          "delta_bytes": 1531084800,
+          "output_bytes": 765542400,
+          "peak_bytes": 29626434048
+        },
+        "candidate_timing": {
+          "mean_ms": 4.352014938990275,
+          "p50_ms": 4.341456174850464,
+          "p95_ms": 4.386214542388916
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 0.0049148909747600555,
+        "max_abs_error": 0.0,
+        "mean_abs_error": 0.0,
+        "reference_memory": {
+          "before_bytes": 28095349248,
+          "delta_bytes": 765542400,
+          "output_bytes": 765542400,
+          "peak_bytes": 28860891648
+        },
+        "reference_timing": {
+          "mean_ms": 1.0541952013969422,
+          "p50_ms": 1.0536159873008728,
+          "p95_ms": 1.0566303610801697
+        },
+        "shape_equal": true,
+        "speedup": 0.24268723323854888,
+        "stride_equal": true
+      }
+    },
+    "32": {
+      "key": {
+        "bitwise_equal": false,
+        "candidate_memory": {
+          "before_bytes": 23513154048,
+          "delta_bytes": 3686400,
+          "output_bytes": 1835008,
+          "peak_bytes": 23516840448
+        },
+        "candidate_timing": {
+          "mean_ms": 0.7186741312344869,
+          "p50_ms": 0.720880001783371,
+          "p95_ms": 0.7365296095609666
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 5.178564105008263,
+        "max_abs_error": 0.25,
+        "mean_abs_error": 0.0006146355299279094,
+        "reference_memory": {
+          "before_bytes": 23513154048,
+          "delta_bytes": 9199616,
+          "output_bytes": 1835008,
+          "peak_bytes": 23522353664
+        },
+        "reference_timing": {
+          "mean_ms": 0.3327082653840383,
+          "p50_ms": 0.3296639919281006,
+          "p95_ms": 0.35480159968137737
+        },
+        "shape_equal": true,
+        "speedup": 0.4573077226619566,
+        "stride_equal": true
+      },
+      "value": {
+        "bitwise_equal": true,
+        "candidate_memory": {
+          "before_bytes": 23513154048,
+          "delta_bytes": 3670016,
+          "output_bytes": 1835008,
+          "peak_bytes": 23516824064
+        },
+        "candidate_timing": {
+          "mean_ms": 0.4568415999412537,
+          "p50_ms": 0.45529600977897644,
+          "p95_ms": 0.4683696001768112
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 2.9864463149860967,
+        "max_abs_error": 0.0,
+        "mean_abs_error": 0.0,
+        "reference_memory": {
+          "before_bytes": 23513154048,
+          "delta_bytes": 1835008,
+          "output_bytes": 1835008,
+          "peak_bytes": 23514989056
+        },
+        "reference_timing": {
+          "mean_ms": 0.3823125332593918,
+          "p50_ms": 0.3815679997205734,
+          "p95_ms": 0.39151520282030106
+        },
+        "shape_equal": true,
+        "speedup": 0.8380657671605901,
+        "stride_equal": true
+      }
+    },
+    "32768": {
+      "key": {
+        "bitwise_equal": false,
+        "candidate_memory": {
+          "before_bytes": 34776694272,
+          "delta_bytes": 3774873600,
+          "output_bytes": 1879048192,
+          "peak_bytes": 38551567872
+        },
+        "candidate_timing": {
+          "mean_ms": 3.987737600008647,
+          "p50_ms": 3.978991985321045,
+          "p95_ms": 4.009326410293579
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 0.2947534690028988,
+        "max_abs_error": 2.0,
+        "mean_abs_error": 0.0023176930844783783,
+        "reference_memory": {
+          "before_bytes": 34776694272,
+          "delta_bytes": 2441084928,
+          "output_bytes": 1879048192,
+          "peak_bytes": 37217779200
+        },
+        "reference_timing": {
+          "mean_ms": 16.65364055633545,
+          "p50_ms": 16.652624130249023,
+          "p95_ms": 16.711881256103517
+        },
+        "shape_equal": true,
+        "speedup": 4.1851363842104865,
+        "stride_equal": true
+      },
+      "value": {
+        "bitwise_equal": true,
+        "candidate_memory": {
+          "before_bytes": 34776694272,
+          "delta_bytes": 3758096384,
+          "output_bytes": 1879048192,
+          "peak_bytes": 38534790656
+        },
+        "candidate_timing": {
+          "mean_ms": 10.313463465372722,
+          "p50_ms": 10.302224159240723,
+          "p95_ms": 10.350705671310426
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 0.012261206022230908,
+        "max_abs_error": 0.0,
+        "mean_abs_error": 0.0,
+        "reference_memory": {
+          "before_bytes": 34776694272,
+          "delta_bytes": 1879048192,
+          "output_bytes": 1879048192,
+          "peak_bytes": 36655742464
+        },
+        "reference_timing": {
+          "mean_ms": 2.3903744061787924,
+          "p50_ms": 2.3889600038528442,
+          "p95_ms": 2.396628773212433
+        },
+        "shape_equal": true,
+        "speedup": 0.23188779111450739,
+        "stride_equal": true
+      }
+    },
+    "8192": {
+      "key": {
+        "bitwise_equal": false,
+        "candidate_memory": {
+          "before_bytes": 26320584192,
+          "delta_bytes": 943718400,
+          "output_bytes": 469762048,
+          "peak_bytes": 27264302592
+        },
+        "candidate_timing": {
+          "mean_ms": 1.2692810654640199,
+          "p50_ms": 1.2642560005187988,
+          "p95_ms": 1.2892032325267793
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 0.060606370971072465,
+        "max_abs_error": 2.0,
+        "mean_abs_error": 0.001841123914346099,
+        "reference_memory": {
+          "before_bytes": 26320584192,
+          "delta_bytes": 1147142144,
+          "output_bytes": 469762048,
+          "peak_bytes": 27467726336
+        },
+        "reference_timing": {
+          "mean_ms": 3.9700650691986086,
+          "p50_ms": 3.961903929710388,
+          "p95_ms": 3.989548754692078
+        },
+        "shape_equal": true,
+        "speedup": 3.133782974401217,
+        "stride_equal": true
+      },
+      "value": {
+        "bitwise_equal": true,
+        "candidate_memory": {
+          "before_bytes": 26320584192,
+          "delta_bytes": 939524096,
+          "output_bytes": 469762048,
+          "peak_bytes": 27260108288
+        },
+        "candidate_timing": {
+          "mean_ms": 2.757790939013163,
+          "p50_ms": 2.750480055809021,
+          "p95_ms": 2.7638398885726927
+        },
+        "dtype_equal": true,
+        "finite": true,
+        "first_call_seconds": 0.002942149993032217,
+        "max_abs_error": 0.0,
+        "mean_abs_error": 0.0,
+        "reference_memory": {
+          "before_bytes": 26320584192,
+          "delta_bytes": 469762048,
+          "output_bytes": 469762048,
+          "peak_bytes": 26790346240
+        },
+        "reference_timing": {
+          "mean_ms": 0.6889951964219411,
+          "p50_ms": 0.6886880099773407,
+          "p95_ms": 0.6916496157646179
+        },
+        "shape_equal": true,
+        "speedup": 0.2503882944080361,
+        "stride_equal": true
+      }
+    }
+  },
+  "schema_version": 1
+}

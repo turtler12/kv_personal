@@ -1,0 +1,35 @@
+{
+  "compile_and_first_call_seconds": 80.20005732600112,
+  "compiled": {
+    "max_ms": 20.22163200378418,
+    "mean_ms": 18.274540901184082,
+    "min_ms": 16.819488525390625,
+    "p50_ms": 17.95744037628174,
+    "p95_ms": 20.063756752014157
+  },
+  "compiled_first_cuda_ms": 76897.1015625,
+  "compiled_token": 3966,
+  "eager": {
+    "max_ms": 26.857759475708008,
+    "mean_ms": 26.357865460713704,
+    "min_ms": 26.13750457763672,
+    "p50_ms": 26.29543972015381,
+    "p95_ms": 26.718418979644774
+  },
+  "eager_token": 3966,
+  "environment": {
+    "compile_mode": "reduce-overhead",
+    "cuda": "12.8",
+    "dynamic": true,
+    "fullgraph": false,
+    "gpu": "NVIDIA H200",
+    "torch": "2.8.0+cu128"
+  },
+  "max_abs_logit_error": 0.25,
+  "mean_abs_logit_error": 0.02813844010233879,
+  "prompt_tokens": 34,
+  "schema_version": 1,
+  "speedup": 1.4643200349914531,
+  "startup_seconds": 15.660910167003749,
+  "token_equal": true
+}
