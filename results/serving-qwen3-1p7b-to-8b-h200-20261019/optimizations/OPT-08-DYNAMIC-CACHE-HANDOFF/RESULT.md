@@ -24,6 +24,10 @@ For the 128-token workload, full request wall p50 improved from 3290.283 ms to 3
 - 1,000-request cache-busted soak: 1,000 successes, 0 errors, one exact-output hash group
 - Candidate HBM before/after soak: 30,180 MiB / 30,180 MiB, delta 0 MiB
 - Post-soak health: ready, idle, 0 failed requests
+- Promoted production process: commit `f236b747`, source `/opt/kv_cache-opt08-f236b747`
+- Post-promotion local API matrix: passed, including four concurrent requests and disconnect recovery
+- Post-promotion authenticated public API: health 200, unauthenticated and invalid keys 401, valid JSON/SSE 200, expected invalid requests 400/404
+- Post-promotion public persistent-connection TTFT: 267.162 ms p50, 274.808 ms p95; fresh-connection p50 307.113 ms
 
 ## Local validation
 
@@ -49,3 +53,5 @@ The serving-specific identity and cancellation tests also prove that the exact r
 - `raw/dynamic-handoff-soak-1000.json`
 - `raw/dynamic-handoff-soak-memory.json`
 - `raw/dynamic-handoff-post-soak-health.json`
+- `raw/opt08-production-local-acceptance.json`
+- `raw/opt08-public-keepalive.json`

@@ -1,8 +1,8 @@
 # TTFT autoresearch, 2026-10-21 to 2026-10-22
 
-Status: `IN_PROGRESS`
+Status: `OPT-08_PROMOTED`
 
-Production remains on the verified OPT-00 exact Lily 1.7B-to-8B service. Experimental candidates are default-off and are tested in disposable copies before any promotion.
+Production now runs commit `f236b747` from `/opt/kv_cache-opt08-f236b747`, preserving the exact Lily mapper and pinned model/tokenizer identities while directly handing the target boundary `DynamicCache` into decoding.
 
 ## Frozen H200 baseline
 
@@ -43,10 +43,26 @@ A DynamicCache-compatible cache with fixed backing storage and valid-prefix view
 
 The result confirms that eliminating per-step concatenation alone does not recover its allocation and prefix-copy cost on this path.
 
-## Current candidate
+## Rejected gather-free mapper kernel
 
-A gather-free, layer-band-aware mapper experiment is being prototyped for the 13.35k-token path. It must preserve the exact Lily gather-mode `nu=8` math and pass numerical, HBM, and matched end-to-end gates before promotion.
+The exact gather-free Triton mapper was bitwise exact and reduced peak request allocation by 1,820.25 MiB at 13,350 tokens. It was 29.96% to 37.89% slower across all tested lengths. At 13,350 tokens, combined K/V apply increased from 48.500 ms to 63.303 ms. It remains a useful memory-pressure prototype but is `REJECTED_BY_H200_TIMING` for TTFT.
+
+## Rejected explicit-sync removal
+
+Removing the explicit CUDA synchronize before first-token argmax preserved bitwise logits and tokens, but did not produce a repeatable p50 win. Short p50 improved only 0.17 ms while long p50 regressed 0.79 ms. This change was not integrated.
+
+## Accepted direct DynamicCache handoff
+
+The boundary forward already owns the target `DynamicCache`. OPT-08 preserves that exact object for serving instead of converting it to a legacy tuple and immediately rebuilding a new cache.
+
+Matched H200 evidence preserved exact outputs and improved:
+
+- short chat p50: 104.574 ms to 98.364 ms, **5.94% faster** across 100 pairs
+- 13,351-token long-prefix p50: 340.773 ms to 334.736 ms, **1.77% faster** across 30 pairs
+- 128-token full request wall p50: 3290.283 ms to 3182.756 ms, **3.27% faster** across 10 pairs
+
+A 1,000-request soak completed with zero errors and zero HBM growth. Local and authenticated public API acceptance passed after production promotion. Public persistent-connection TTFT is now 267.162 ms p50 and 274.808 ms p95. The RunPod proxy remains the largest user-visible latency component.
 
 ## Raw evidence
 
-See `raw/` and `../optimizations/OPT-05/raw/opt05-compiled-features.json`.
+See `raw/`, `../optimizations/OPT-05/raw/opt05-compiled-features.json`, and `../optimizations/OPT-08-DYNAMIC-CACHE-HANDOFF/`.

@@ -1,0 +1,7 @@
+{
+  "connect_ms": 25.085499975830317,
+  "fresh_ttft_p50_ms": 307.1133750490844,
+  "reused_ttft_p50_ms": 267.1617498854175,
+  "reused_ttft_p95_ms": 274.8084159102291,
+  "schema_version": 1
+}
