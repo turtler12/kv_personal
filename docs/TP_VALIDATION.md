@@ -410,3 +410,16 @@ generic-mix-v1-qwen3.5 --cache-dir /dev/shm/hf-hub` (file sha256 efb5073f...9901
 names that command. On it, Qwen3.5 0.8B -> 4B stage-1 capture at TP2 (3 docs x 32k, stride 16, sup1k): split source
 1.75 s/doc, `KVT_TP_SPLIT_SOURCE=0` 3.41 s/doc, moments_sha ffadb9d2ce9df8b4 identical (bitwise). Note: the 0.8B's
 DeltaNet runs transformers' reference `chunk_gated_delta_rule` (flash-linear-attention not installed in the venv).
+
+Round-10 fixer (13:38-13:58 UTC, 4x H200, ministral-3b -> Mistral-128B sup1k at TP4, `tests/tp/_brk10_long.py
+--steps cap:L`): the breaker's 64k stage-1 OOM without `expandable_segments` (8.94 GiB fp32 `C` product beside 69 GiB
+of weights + ~50 GiB of fp64 sums + the prefill's fragmented blocks; `empty_cache` cannot help, the allocator already
+releases free segments before it raises) is fixed by `moments.product_columns`: when the sums plus the largest whole
+product exceed 0.8 x free GPU memory (agreed over ranks), `G` / `C` run in 2 GiB column blocks (19456 columns here).
+Bitwise: 2k moments_sha 3948b5bbc40cddf3 = the breaker's whole-product run; 64k under `expandable_segments`
+662fa9d7f2f4d2c5 blocked = whole (peak 124.6 vs 128.4 GiB). Without `expandable_segments` (the old OOM) 64k passes
+(664517e2ca1dfaa5, 124.6-125.7 GiB) and 128k passes (f882cbafc8903cec, capture 57 s, peak 130.1 GiB), all ranks equal.
+The 64k sha differs between allocator settings because `capture_chunk` sizes the prefill from available memory
+(float noise, pre-existing). An OOM on the split-source owner rank is a crash of the group, not a hang: under TP
+`kvt/pipeline/steps.py` re-raises every step exception (torchrun tears the ranks down) and the runner halves knobs
+per process.
