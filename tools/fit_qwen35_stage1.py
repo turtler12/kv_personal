@@ -23,7 +23,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -40,12 +40,18 @@ def _parser() -> argparse.ArgumentParser:
         type=Path,
         help="resumable source captures (default: .<output stem>-work beside output)",
     )
-    parser.add_argument("--documents", type=int, default=24, help="preliminary fit documents, 16..32")
+    parser.add_argument("--documents", type=int, default=24, help="training documents, 16..200")
     parser.add_argument("--sequence-length", type=int, default=256)
     parser.add_argument("--scan-limit", type=int, default=10_000)
     parser.add_argument("--band-width", type=int, default=2)
     parser.add_argument("--ridge-alpha", type=float, default=1e-4)
     parser.add_argument("--chunk", type=int, default=256, help="prefill query chunk size")
+    parser.add_argument(
+        "--snapshot-stride",
+        type=int,
+        default=0,
+        help="recurrent/conv boundary stride in tokens; 0 keeps only the final cache",
+    )
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--dtype", default="bfloat16")
     parser.add_argument(
@@ -63,10 +69,12 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _validate_args(args: argparse.Namespace) -> None:
-    if not 16 <= args.documents <= 32:
-        raise ValueError("--documents must be between 16 and 32 for the preliminary fitter")
+    if not 16 <= args.documents <= 200:
+        raise ValueError("--documents must be between 16 and 200")
     if args.sequence_length <= 0 or args.chunk <= 0 or args.scan_limit <= 0:
         raise ValueError("sequence length, chunk, and scan limit must be positive")
+    if args.snapshot_stride < 0:
+        raise ValueError("snapshot stride must be non-negative")
     if args.band_width <= 0:
         raise ValueError("band width must be positive")
     if args.ridge_alpha < 0:
@@ -149,22 +157,60 @@ def _collect_model_memory() -> None:
         torch.cuda.empty_cache()
 
 
-def _save_source(path: Path, cache: Any) -> None:
+def _snapshot_lengths(sequence_length: int, stride: int) -> tuple[int, ...]:
+    if stride <= 0 or stride >= sequence_length:
+        return (sequence_length,)
+    return (*range(stride, sequence_length, stride), sequence_length)
+
+
+def _capture_snapshots(
+    model: Any,
+    ids: list[int],
+    *,
+    stride: int,
+    chunk: int,
+    device: Any,
+) -> tuple[Any, ...]:
+    return tuple(
+        _iter_capture_snapshots(model, ids, stride=stride, chunk=chunk, device=device)
+    )
+
+
+def _iter_capture_snapshots(
+    model: Any,
+    ids: list[int],
+    *,
+    stride: int,
+    chunk: int,
+    device: Any,
+) -> Iterator[Any]:
+    from kvt.qwen35 import prefill
+    from kvt.qwen35_fit import cache_to
+
+    cache = None
+    start = 0
+    for boundary in _snapshot_lengths(len(ids), stride):
+        _, cache = prefill(model, ids[start:boundary], cache, chunk=chunk)
+        yield cache_to(cache, device, include_attention=boundary == len(ids))
+        start = boundary
+
+
+def _save_source(path: Path, caches: tuple[Any, ...]) -> None:
     import torch
 
-    from kvt.qwen35_fit import cache_payload
+    from kvt.qwen35_fit import cache_snapshots_payload
 
     temporary = path.with_name(f".{path.name}.tmp")
-    torch.save(cache_payload(cache), temporary)
+    torch.save(cache_snapshots_payload(caches), temporary)
     temporary.replace(path)
 
 
-def _load_source(path: Path) -> Any:
+def _load_source(path: Path) -> tuple[Any, ...]:
     import torch
 
-    from kvt.qwen35_fit import cache_from_payload
+    from kvt.qwen35_fit import cache_snapshots_from_payload
 
-    return cache_from_payload(torch.load(path, map_location="cpu", weights_only=True))
+    return cache_snapshots_from_payload(torch.load(path, map_location="cpu", weights_only=True))
 
 
 def main() -> int:
@@ -176,7 +222,6 @@ def main() -> int:
     import torch
 
     from kvt.calibration import CalibrationSpec
-    from kvt.qwen35 import prefill
     from kvt.qwen35_fit import (
         FIT_FORMAT,
         RIDGE_SCHEME,
@@ -237,6 +282,15 @@ def main() -> int:
         "statistics_dtype": "float64",
         "code_commit": _git_commit(),
     }
+    snapshot_lengths = _snapshot_lengths(args.sequence_length, args.snapshot_stride)
+    if args.snapshot_stride > 0:
+        run_provenance.update(
+            {
+                "snapshot_stride": args.snapshot_stride,
+                "snapshot_sequence_lengths": list(snapshot_lengths),
+                "snapshot_attention": "final_only",
+            }
+        )
     work_manifest = work_dir / "manifest.json"
     if work_manifest.exists():
         existing = json.loads(work_manifest.read_text())
@@ -257,13 +311,20 @@ def main() -> int:
         )
         for index in missing:
             doc_started = time.time()
-            _, cache = prefill(source_bundle.model, documents[index], chunk=args.chunk)
+            snapshots = _capture_snapshots(
+                source_bundle.model,
+                documents[index],
+                stride=args.snapshot_stride,
+                chunk=args.chunk,
+                device="cpu",
+            )
             path = source_dir / f"{index:03d}.pt"
-            _save_source(path, cache)
+            _save_source(path, snapshots)
             _log(
                 "source_captured",
                 document=index,
                 tokens=len(documents[index]),
+                snapshots=len(snapshots),
                 seconds=round(time.time() - doc_started, 3),
                 path=str(path),
             )
@@ -289,15 +350,32 @@ def main() -> int:
     )
     for index, ids in enumerate(documents):
         doc_started = time.time()
-        source_cache = cache_to(_load_source(source_dir / f"{index:03d}.pt"), stats_device)
-        _, target_cache = prefill(target_bundle.model, ids, chunk=args.chunk)
-        target_cache = cache_to(target_cache, stats_device)
-        fitter.update(source_cache, target_cache)
-        del source_cache, target_cache
+        source_snapshots = _load_source(source_dir / f"{index:03d}.pt")
+        if tuple(cache.sequence_length for cache in source_snapshots) != snapshot_lengths:
+            raise ValueError(f"source capture {index} has unexpected snapshot boundaries")
+        target_snapshots = _iter_capture_snapshots(
+            target_bundle.model,
+            ids,
+            stride=args.snapshot_stride,
+            chunk=args.chunk,
+            device=stats_device,
+        )
+        for snapshot_index, (source_cache, target_cache) in enumerate(
+            zip(source_snapshots, target_snapshots, strict=True)
+        ):
+            source_cache = cache_to(source_cache, stats_device)
+            fitter.update_snapshot(
+                source_cache,
+                target_cache,
+                final=snapshot_index == len(source_snapshots) - 1,
+            )
+            del source_cache, target_cache
+        del source_snapshots, target_snapshots
         _log(
             "paired_document_accumulated",
             document=index,
             tokens=len(ids),
+            snapshots=len(snapshot_lengths),
             seconds=round(time.time() - doc_started, 3),
         )
     del target_bundle

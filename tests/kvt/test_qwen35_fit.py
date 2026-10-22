@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 import torch
 
 from kvt.qwen35 import FullAttentionState, LinearAttentionState, Qwen35Cache
@@ -12,10 +13,14 @@ from kvt.qwen35_fit import (
     RidgeAccumulator,
     cache_from_payload,
     cache_payload,
+    cache_snapshots_from_payload,
+    cache_snapshots_payload,
+    cache_to,
     token_ids_digest,
     write_json_atomic,
 )
 from kvt.qwen35_map import ATTENTION, LINEAR, Qwen35Map, map_state, weight_name
+from tools.fit_qwen35_stage1 import _capture_snapshots, _parser, _snapshot_lengths, _validate_args
 
 
 def test_fp64_sufficient_statistics_equal_one_shot_ridge() -> None:
@@ -83,7 +88,7 @@ def _true_artifact() -> Qwen35Map:
     )
 
 
-def _source_cache(seed: int) -> Qwen35Cache:
+def _source_cache(seed: int, *, sequence_length: int = 5) -> Qwen35Cache:
     generator = torch.Generator().manual_seed(seed)
     layers = []
     for _ in range(2):
@@ -99,12 +104,16 @@ def _source_cache(seed: int) -> Qwen35Cache:
     for _ in range(2):
         layers.append(
             FullAttentionState(
-                keys=torch.randn(1, 2, 5, 2, generator=generator, dtype=torch.float64),
-                values=torch.randn(1, 2, 5, 2, generator=generator, dtype=torch.float64),
+                keys=torch.randn(
+                    1, 2, sequence_length, 2, generator=generator, dtype=torch.float64
+                ),
+                values=torch.randn(
+                    1, 2, sequence_length, 2, generator=generator, dtype=torch.float64
+                ),
                 is_initialized=True,
             )
         )
-    return Qwen35Cache(layers, sequence_length=5)
+    return Qwen35Cache(layers, sequence_length=sequence_length)
 
 
 def _typed_target(artifact: Qwen35Map, source: Qwen35Cache) -> Qwen35Cache:
@@ -175,6 +184,61 @@ def test_hybrid_fitter_recovers_separate_attention_conv_and_recurrent_maps() -> 
     assert fitted.weights[weight_name(1, "linear_recurrent")].shape == (4, 3)
 
 
+def test_snapshot_fitting_adds_linear_boundaries_but_keeps_final_attention_only() -> None:
+    truth = _true_artifact()
+    fitter = Qwen35Stage1Fitter(
+        source_layer_types=truth.source_layer_types,
+        target_layer_types=truth.target_layer_types,
+        source_layers=truth.source_layers,
+        source_geometry=_geometry(value_heads=2),
+        target_geometry=_geometry(value_heads=3),
+    )
+    early_full = _source_cache(31, sequence_length=2)
+    final_source = _source_cache(32, sequence_length=5)
+    early_source = cache_to(early_full, "cpu", include_attention=False)
+    early_target = cache_to(_typed_target(truth, early_full), "cpu", include_attention=False)
+    final_target = _typed_target(truth, final_source)
+
+    fitter.update_snapshots((early_source, final_source), (early_target, final_target))
+
+    assert fitter.documents == 1
+    assert fitter.accumulators[weight_name(0, "attn_key")].rows == 10
+    assert fitter.accumulators[weight_name(0, "attn_value")].rows == 10
+    assert fitter.accumulators[weight_name(1, "linear_conv_q")].rows == 8
+    assert fitter.accumulators[weight_name(1, "linear_conv_k")].rows == 8
+    assert fitter.accumulators[weight_name(1, "linear_conv_v")].rows == 8
+    assert fitter.accumulators[weight_name(1, "linear_recurrent")].rows == 8
+
+
+def test_singleton_snapshot_update_preserves_legacy_update_statistics() -> None:
+    truth = _true_artifact()
+
+    def new_fitter() -> Qwen35Stage1Fitter:
+        return Qwen35Stage1Fitter(
+            source_layer_types=truth.source_layer_types,
+            target_layer_types=truth.target_layer_types,
+            source_layers=truth.source_layers,
+            source_geometry=_geometry(value_heads=2),
+            target_geometry=_geometry(value_heads=3),
+        )
+
+    source = _source_cache(41)
+    target = _typed_target(truth, source)
+    legacy = new_fitter()
+    snapshot = new_fitter()
+    legacy.update(source, target)
+    snapshot.update_snapshots((source,), (target,))
+
+    assert legacy.documents == snapshot.documents == 1
+    for name in legacy.accumulators:
+        before = legacy.accumulators[name]
+        after = snapshot.accumulators[name]
+        assert before.rows == after.rows
+        torch.testing.assert_close(before.xx, after.xx)
+        torch.testing.assert_close(before.xy, after.xy)
+        torch.testing.assert_close(before.yy, after.yy)
+
+
 def test_cache_payload_and_provenance_are_deterministic(tmp_path: Path) -> None:
     cache = _source_cache(123)
     restored = cache_from_payload(cache_payload(cache))
@@ -194,3 +258,63 @@ def test_cache_payload_and_provenance_are_deterministic(tmp_path: Path) -> None:
     path = tmp_path / "manifest.json"
     write_json_atomic(path, {"z": 1, "a": {"b": 2}})
     assert path.read_text() == json.dumps({"z": 1, "a": {"b": 2}}, indent=2, sort_keys=True) + "\n"
+
+
+def test_snapshot_payload_round_trips_metadata_and_accepts_legacy_payload() -> None:
+    early = cache_to(_source_cache(51, sequence_length=2), "cpu", include_attention=False)
+    final = _source_cache(52, sequence_length=5)
+
+    payload = cache_snapshots_payload((early, final))
+    assert payload["sequence_lengths"] == [2, 5]
+    restored = cache_snapshots_from_payload(payload)
+    assert tuple(cache.sequence_length for cache in restored) == (2, 5)
+    assert restored[0].layers[2].keys is None
+    torch.testing.assert_close(restored[1].layers[2].keys, final.layers[2].keys)
+
+    legacy_payload = cache_snapshots_payload((final,))
+    assert "snapshots" not in legacy_payload
+    legacy = cache_snapshots_from_payload(legacy_payload)
+    assert len(legacy) == 1
+    torch.testing.assert_close(legacy[0].layers[2].keys, final.layers[2].keys)
+
+
+def test_stage1_snapshot_stride_defaults_to_final_only_and_validates() -> None:
+    args = _parser().parse_args(["--output", "fit.safetensors"])
+    assert args.snapshot_stride == 0
+    _validate_args(args)
+    args.documents = 200
+    _validate_args(args)
+    assert _snapshot_lengths(10, 0) == (10,)
+    assert _snapshot_lengths(10, 10) == (10,)
+    assert _snapshot_lengths(10, 4) == (4, 8, 10)
+
+    args.snapshot_stride = -1
+    with pytest.raises(ValueError, match="snapshot stride"):
+        _validate_args(args)
+
+    args.snapshot_stride = 0
+    args.documents = 201
+    with pytest.raises(ValueError, match="between 16 and 200"):
+        _validate_args(args)
+
+
+def test_stage1_capture_uses_incremental_boundaries_and_compact_intermediates(monkeypatch) -> None:
+    calls = []
+
+    def fake_prefill(model, ids, cache=None, *, chunk=None):
+        del model
+        start = 0 if cache is None else cache.sequence_length
+        calls.append((start, tuple(ids), chunk))
+        length = start + len(ids)
+        return None, _source_cache(60 + length, sequence_length=length)
+
+    monkeypatch.setattr("kvt.qwen35.prefill", fake_prefill)
+    snapshots = _capture_snapshots(
+        object(), list(range(10)), stride=4, chunk=3, device="cpu"
+    )
+
+    assert calls == [(0, (0, 1, 2, 3), 3), (4, (4, 5, 6, 7), 3), (8, (8, 9), 3)]
+    assert tuple(cache.sequence_length for cache in snapshots) == (4, 8, 10)
+    assert snapshots[0].layers[2].keys is None
+    assert snapshots[1].layers[2].keys is None
+    assert snapshots[2].layers[2].keys is not None

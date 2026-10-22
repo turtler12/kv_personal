@@ -23,6 +23,7 @@ from .qwen35_map import ATTENTION, LINEAR, Qwen35Map, canonical_layer_type, weig
 
 FIT_FORMAT = "qwen35-stage1-ridge-v1"
 RIDGE_SCHEME = "fp64-raw-suffstats-trace-scaled-v1"
+CACHE_SNAPSHOT_FORMAT = "qwen35-cache-snapshots-v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,6 +176,44 @@ class Qwen35Stage1Fitter:
         self.documents = 0
 
     def update(self, source: Qwen35Cache, target: Qwen35Cache) -> None:
+        """Accumulate one final source/target cache pair."""
+
+        self.update_snapshot(source, target, final=True)
+
+    def update_snapshot(
+        self, source: Qwen35Cache, target: Qwen35Cache, *, final: bool = False
+    ) -> None:
+        """Accumulate one linear boundary, plus attention and a document on the final one."""
+
+        self._update_pair(source, target, attention=final, linear=True)
+        if final:
+            self.documents += 1
+
+    def update_snapshots(
+        self,
+        source_snapshots: Sequence[Qwen35Cache],
+        target_snapshots: Sequence[Qwen35Cache],
+    ) -> None:
+        """Accumulate linear states at every boundary and attention at the final boundary."""
+
+        sources = tuple(source_snapshots)
+        targets = tuple(target_snapshots)
+        if not sources or len(sources) != len(targets):
+            raise ValueError("paired cache snapshots must have the same non-zero count")
+        sequence_lengths = [cache.sequence_length for cache in sources]
+        if any(right <= left for left, right in zip(sequence_lengths, sequence_lengths[1:])):
+            raise ValueError("cache snapshot sequence lengths must be strictly increasing")
+        for index, (source, target) in enumerate(zip(sources, targets, strict=True)):
+            self.update_snapshot(source, target, final=index == len(sources) - 1)
+
+    def _update_pair(
+        self,
+        source: Qwen35Cache,
+        target: Qwen35Cache,
+        *,
+        attention: bool,
+        linear: bool,
+    ) -> None:
         if len(source.layers) != len(self.source_layer_types):
             raise ValueError("source cache layer count does not match fitter")
         if len(target.layers) != len(self.target_layer_types):
@@ -188,18 +227,21 @@ class Qwen35Stage1Fitter:
             target_state = target.layers[target_layer]
             source_states = [source.layers[index] for index in band]
             if kind == ATTENTION:
+                if not attention:
+                    continue
                 if not isinstance(target_state, FullAttentionState) or any(
                     not isinstance(state, FullAttentionState) for state in source_states
                 ):
                     raise TypeError(f"target layer {target_layer} expected full-attention cache states")
                 self._update_attention(target_layer, source_states, target_state)
             else:
+                if not linear:
+                    continue
                 if not isinstance(target_state, LinearAttentionState) or any(
                     not isinstance(state, LinearAttentionState) for state in source_states
                 ):
                     raise TypeError(f"target layer {target_layer} expected linear-attention cache states")
                 self._update_linear(target_layer, source_states, target_state)
-        self.documents += 1
 
     def _update_attention(
         self,
@@ -375,19 +417,26 @@ def _structured_mixer_rows(sources: Sequence[Any], target: Any) -> tuple[Any, An
     return x, y
 
 
-def cache_to(cache: Qwen35Cache, device: Any) -> Qwen35Cache:
-    """Detach a hybrid cache and copy every populated tensor to ``device``."""
+def cache_to(cache: Qwen35Cache, device: Any, *, include_attention: bool = True) -> Qwen35Cache:
+    """Detach a hybrid cache and copy populated tensors to ``device``.
+
+    ``include_attention=False`` produces a compact boundary snapshot containing
+    only the fixed-size convolution and recurrent states.
+    """
 
     layers: list[FullAttentionState | LinearAttentionState] = []
     for layer in cache.layers:
         if isinstance(layer, FullAttentionState):
-            layers.append(
-                FullAttentionState(
-                    None if layer.keys is None else layer.keys.detach().to(device),
-                    None if layer.values is None else layer.values.detach().to(device),
-                    layer.is_initialized,
+            if include_attention:
+                layers.append(
+                    FullAttentionState(
+                        None if layer.keys is None else layer.keys.detach().to(device),
+                        None if layer.values is None else layer.values.detach().to(device),
+                        layer.is_initialized,
+                    )
                 )
-            )
+            else:
+                layers.append(FullAttentionState(None, None, False))
         else:
             layers.append(
                 LinearAttentionState(
@@ -458,6 +507,42 @@ def cache_from_payload(payload: Mapping[str, Any]) -> Qwen35Cache:
     return Qwen35Cache(layers, int(payload["sequence_length"]))
 
 
+def cache_snapshots_payload(caches: Sequence[Qwen35Cache]) -> dict[str, Any]:
+    """Serialize boundary snapshots while retaining the legacy singleton payload."""
+
+    snapshots = tuple(caches)
+    if not snapshots:
+        raise ValueError("at least one cache snapshot is required")
+    if len(snapshots) == 1:
+        return cache_payload(snapshots[0])
+    sequence_lengths = [cache.sequence_length for cache in snapshots]
+    if any(right <= left for left, right in zip(sequence_lengths, sequence_lengths[1:])):
+        raise ValueError("cache snapshot sequence lengths must be strictly increasing")
+    return {
+        "format": CACHE_SNAPSHOT_FORMAT,
+        "sequence_lengths": sequence_lengths,
+        "snapshots": [cache_payload(cache) for cache in snapshots],
+    }
+
+
+def cache_snapshots_from_payload(payload: Mapping[str, Any]) -> tuple[Qwen35Cache, ...]:
+    """Load a snapshot sequence or one legacy final-cache payload."""
+
+    if "snapshots" not in payload:
+        return (cache_from_payload(payload),)
+    if payload.get("format") != CACHE_SNAPSHOT_FORMAT:
+        raise ValueError(f"unsupported cache snapshot format: {payload.get('format')!r}")
+    snapshots = tuple(cache_from_payload(row) for row in payload["snapshots"])
+    sequence_lengths = [cache.sequence_length for cache in snapshots]
+    if sequence_lengths != [int(value) for value in payload.get("sequence_lengths", ())]:
+        raise ValueError("cache snapshot sequence-length metadata does not match payload")
+    if not snapshots or any(
+        right <= left for left, right in zip(sequence_lengths, sequence_lengths[1:])
+    ):
+        raise ValueError("cache snapshot sequence lengths must be strictly increasing")
+    return snapshots
+
+
 def token_ids_digest(documents: Iterable[Sequence[int]]) -> str:
     """Hash exact document boundaries and receiver-tokenized IDs deterministically."""
 
@@ -480,11 +565,14 @@ def write_json_atomic(path: str | Path, value: Mapping[str, Any]) -> None:
 __all__ = [
     "FIT_FORMAT",
     "RIDGE_SCHEME",
+    "CACHE_SNAPSHOT_FORMAT",
     "HybridGeometry",
     "Qwen35Stage1Fitter",
     "RidgeAccumulator",
     "cache_from_payload",
     "cache_payload",
+    "cache_snapshots_from_payload",
+    "cache_snapshots_payload",
     "cache_to",
     "cache_to_cpu",
     "token_ids_digest",
