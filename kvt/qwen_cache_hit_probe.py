@@ -22,7 +22,6 @@ import os
 from pathlib import Path
 from typing import Any, Callable
 
-from .arm import bridge_cache, native_prefix_cache, run_on_prefix_dynamic
 from .cache_adapter import to_legacy_cache
 from .latency import synchronized_benchmark
 
@@ -215,6 +214,8 @@ def _decode_from_mapped(
     *,
     continuation_tokens: int,
 ) -> tuple[int, list[int]]:
+    from .arm import run_on_prefix_dynamic
+
     boundary = run_on_prefix_dynamic(target_model, boundary_token, mapped_cache)
     return _rollout(torch, target_model, boundary, tokens=continuation_tokens)
 
@@ -330,6 +331,8 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
 
         decode_from_mapped = _qwen35_decode_from_mapped
     else:
+        from .arm import bridge_cache, native_prefix_cache
+
         def source_prefill() -> Any:
             return native_prefix_cache(source.model, prefix, cache_only=True)
 
