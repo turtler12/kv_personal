@@ -348,11 +348,12 @@ class Models:
 
 # ------------------------------------------------------------------------------------------------- moments
 def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter]], *, speed: SpeedConfig,
-            log: Callable[[str], None], wait: bool = True) -> Moments:
+            log: Callable[[str], None], wait: bool = True, keep: bool = True) -> Moments | None:
     """The durable moments of ``fi``: loaded when present (the file is read while the models load), else captured
     resumably and saved with their record by the background writer (``kvt.stats.capture.write_behind``) from a host
     snapshot; ``wait=False`` returns without waiting for that write (the caller joins it,
-    ``kvt.stats.capture.join_writes``)."""
+    ``kvt.stats.capture.join_writes``). ``keep=False`` (the stats step: only the file is wanted): a fresh pass of
+    sharded sums is gathered onto rank 0's host alone and the other ranks get None (``capture_moments``)."""
     from concurrent.futures import ThreadPoolExecutor
 
     from kvt.methods.base import stage1_plugin
@@ -364,6 +365,8 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
     assert fi.stats_key is not None
     path = paths.hot(paths.stats_moments_rel(fi.pair.name, fi.stats_key))
     if agree_flag(path.exists()):   # onto the device a fresh pass would accumulate on, so the solves run there too
+        if not keep:
+            return None
         with ThreadPoolExecutor(max_workers=1) as pool:
             data = pool.submit(atomic.read_bytes, path)
             models()    # resident first: moments_device sizes against the memory the models leave
@@ -386,7 +389,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
 
     m = capture_moments(src, tgt, fi.docs, fi.route, fi.groups, stride=d.stride,
                         target_cov=stage1_plugin(fi.method.stage1.kind).target_cov, ckpt=ckpt, speed=speed, log=log,
-                        save=save)
+                        save=save, keep=keep)
     if wait:
         join_writes(slots=False)
     return m
