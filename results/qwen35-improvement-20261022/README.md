@@ -317,3 +317,17 @@ The full canonical screen completed as follows:
 This is within 0.54 accuracy points of native 9B on the five-benchmark mean and beats native 9B on three of five benchmarks. LongBench v2 is now the dominant remaining quality gap. At the previously validated mapped-cache-hit deployment point, the grouped artifact therefore delivers 5.09x native-9B TTFT speed at near-native aggregate quality. It is promoted as the current Pareto winner, while LongBench-focused and broader-data iterations continue.
 
 The matched shared-coordinate rank-32 arm stopped at held-out choice KL 0.1578 and scored only 0.70 QuALITY and 0.78 ContractNLI. It is dominated by both the rank-16 shared arm and the rank-16 grouped arm, so additional unstructured rank is not the limiting factor. Its H100 pair was immediately recycled into grouped QuALITY-focused training.
+
+## 10:01 UTC targeted refinements
+
+Two additional task-matched candidates completed and were rejected by canonical 100-example screening:
+
+| Candidate | held-out choice KL | QuALITY | ContractNLI | two-benchmark mean |
+|---|---:|---:|---:|---:|
+| grouped Pareto winner | 0.1191 | **0.81** | 0.79 | **0.800** |
+| QuALITY-only shared | 0.1538 | 0.76 | 0.62 | 0.690 |
+| choice KL + 64-token transition | 0.1718 | 0.69 | **0.80** | 0.745 |
+
+The QuALITY-only arm overfit its narrow task pool and lost 17 ContractNLI points versus native 9B. Adding a 64-token transition term preserved ContractNLI but reduced QuALITY by 12 points versus the grouped winner. Neither is Pareto competitive, confirming that task breadth and grouped recurrent coordinates matter more than these isolated objective changes.
+
+The first LongBench-inclusive launch exposed two separate integration limits. Full prompts above 32,768 tokens are now skipped without truncation by commit `b067daa5`, matching the benchmark's no-truncation policy. A subsequent run still hit a CUDA illegal-address failure near the longest eligible examples, so the active retry uses a 28,672-token safety cap and smaller source/target chunks while retaining LongBench examples below that boundary.
