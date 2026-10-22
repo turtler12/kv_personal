@@ -20,8 +20,15 @@ from kvt.config.schema import SpeedConfig
 from kvt.data.base import Example
 from kvt.maps import bridge
 from kvt.maps.trainable import TrainableMap
-from kvt.train.batching import (MIN_MAP_CHUNK, PairObjective, Stage2Speed, footprint, resolve_speed,
-                                saved_bytes_per_token)
+from kvt.train.batching import (
+    MIN_MAP_CHUNK,
+    PairObjective,
+    Stage2Speed,
+    device_shares,
+    footprint,
+    resolve_speed,
+    saved_bytes_per_token,
+)
 from kvt.train.loss_terms import teacher_topk
 from kvt.train.teacher import TeacherCache
 from tests.perf_eq.stage2_r2_unpadded_test import _tiny_qwen3
@@ -112,6 +119,21 @@ def test_saved_bytes_per_token_counts_autograd(tmp_path: Path) -> None:
 
 def _long(p: int, c: int = 1024, tag: str = "x") -> Example:
     return Example(id=f"{tag}{p}", prefix=tuple([1] * p), cont=tuple([1] * c), thinking=None, group=tag)
+
+
+def test_device_shares_split_pair(tmp_path: Path) -> None:
+    """A pair on one device plans with share 1; split over two devices, each holds its layers' share of a forward
+    (the logits on the training device), so a split pair is planned with more room than one device has."""
+    src, tgt = _tiny_qwen3(tmp_path)
+    fp = footprint(src, tgt, probe=True)
+    cpu = torch.device("cpu")
+    assert device_shares(src, tgt, fp, cpu) == {cpu: 1.0}
+    d0, d1 = torch.device("cuda:0"), torch.device("cuda:1")
+    n = len(tgt.layer_devices)
+    src.layer_devices = (d0,) * len(src.layer_devices)
+    tgt.layer_devices = (d0,) * (n // 2) + (d1,) * (n - n // 2)
+    sh = device_shares(src, tgt, fp, d0)
+    assert set(sh) == {d0, d1} and all(0 < v < 1 for v in sh.values()) and sum(sh.values()) >= 1
 
 
 def test_resolve_speed_plan(tmp_path: Path) -> None:

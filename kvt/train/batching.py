@@ -442,7 +442,8 @@ class Footprint:
     * ``cont`` = act (+ one layer's activations and gradients in flight in backward, 2 act / L) + 16 V (bf16 student
       logits, fp32 log-softmaxes and the gradient, the teacher's logits);
     * ``cont_recompute`` = the checkpointed layer inputs (L d) + one re-run layer and its gradients (3 act / L) + 16 V;
-    * ``teacher_row`` = one teacher memo row (d, the receiver dtype)."""
+    * ``teacher_row`` = one teacher memo row (d, the receiver dtype);
+    * ``logits`` = the 16 V of ``cont`` / ``cont_recompute`` (on the training device; the rest follows the layers)."""
 
     source: int
     prefix: int
@@ -450,6 +451,7 @@ class Footprint:
     cont: int
     cont_recompute: int
     teacher_row: int
+    logits: int = 0
 
     def example(self, e: Example, *, recompute: bool) -> int:
         """Estimated bytes of ``e``'s forward + backward, outside the map chunk in flight."""
@@ -463,7 +465,27 @@ def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool) -> Footprint
     n_layers, d, vocab = tgt.cache.n_layers, int(output_head(tgt).weight.shape[1]), vocab_size(tgt)
     act = saved_bytes_per_token(tgt) if probe else 0
     return Footprint(source=s, prefix=s + max(s, 3 * t), map_token=3 * t, cont=act + 2 * act // n_layers + 16 * vocab,
-                     cont_recompute=n_layers * d * item + 3 * act // n_layers + 16 * vocab, teacher_row=d * item)
+                     cont_recompute=n_layers * d * item + 3 * act // n_layers + 16 * vocab, teacher_row=d * item,
+                     logits=16 * vocab)
+
+
+def device_shares(src: ModelAdapter, tgt: ModelAdapter, fp: Footprint, device: torch.device) -> dict[torch.device, float]:
+    """Per device the pair sits on, the largest share of one forward's :class:`Footprint` bytes it holds: of the prefix
+    part, the source slots by the source's layers per device and the receiver terms by the receiver's; of the
+    continuation part, the saved activations by the receiver's layers and the logits on ``device``. ``{device: 1}``
+    when everything shares one device; the shares of a split pair sum to more than 1 (each is a maximum)."""
+    def by_layer(a: ModelAdapter) -> dict[torch.device, float]:
+        devs = [torch.device(d) for d in a.layer_devices]
+        return {d: devs.count(d) / len(devs) for d in set(devs)}
+
+    ss, rs = by_layer(src), by_layer(tgt)
+    devs = set(ss) | set(rs) | {device}
+    if len(devs) == 1:
+        return {device: 1.0}
+    rec_prefix, rec_cont = fp.prefix - fp.source, fp.cont - fp.logits
+    return {d: max((ss.get(d, 0.0) * fp.source + rs.get(d, 0.0) * rec_prefix) / max(fp.prefix, 1),
+                   (rs.get(d, 0.0) * rec_cont + (fp.logits if d == device else 0)) / max(fp.cont, 1))
+            for d in devs}
 
 
 @dataclass(frozen=True)
@@ -506,6 +528,10 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
        forward while their estimates fit. Packing pays for launch overhead, which a few examples already amortise,
        while a pack that fills the device leaves the allocator no slack (measured: a check 1.7x slower at 95 GB peak).
 
+    A pair split over several GPUs is planned on every one of them (:func:`device_shares`): a forward of ``x``
+    estimated bytes takes ``share * x`` on each device, while the memo, the map chunk and the held-out source cache sit
+    on ``device`` alone. On one device this is the single-room plan above.
+
     On OOM the runner halves the auto knobs; every knob is exact, so this never changes results beyond float noise."""
     dev = torch.device(device)
     fp = footprint(src, tgt, probe=bool(train))
@@ -514,24 +540,33 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     def need(exs: Sequence[Example], rc: bool) -> int:
         return max((fp.example(e, recompute=rc) for e in exs), default=0)
 
-    room = room_bytes(dev, free)
-    floor = max(need(train, True), need(heldout, False)) + fp.map_token * min(p_max, MIN_MAP_CHUNK)
-    memo = max(0, min(sum(len(e.cont) for e in (*train, *heldout)) * fp.teacher_row, room - floor))
-    room -= memo
+    shares = device_shares(src, tgt, fp, dev)
+    rooms = {d: room_bytes(d, free if d == dev else None) for d in shares}
+
+    def most(own: int) -> int:
+        """The largest forward every device holds with ``own`` bytes on ``device``."""
+        return int(min((rooms[d] - (own if d == dev else 0)) / sh for d, sh in shares.items() if sh > 0))
+
+    map_min = fp.map_token * min(p_max, MIN_MAP_CHUNK)
+    floor = max(need(train, True), need(heldout, False))
+    memo = max(0, min(sum(len(e.cont) for e in (*train, *heldout)) * fp.teacher_row,
+                      rooms[dev] - int(shares[dev] * floor) - map_min))
+    rooms[dev] -= memo
     if speed.recompute == "auto":
-        recompute = bool(train) and need(train, False) + fp.map_token * min(p_max, MIN_MAP_CHUNK) > room
+        recompute = bool(train) and need(train, False) > most(map_min)
     else:
         recompute = bool(speed.recompute)
     fwd = max(need(train, recompute), need(heldout, False))
-    left = room - fwd
+    left = rooms[dev] - int(shares[dev] * fwd)
     chunk = None if fp.map_token * p_max <= left else max(MIN_MAP_CHUNK, left // fp.map_token)
     left -= fp.map_token * min(p_max, chunk or p_max)
     if speed.heldout_src_cache_gb == "auto":
         src_cache = max(0, min(sum(len(e.prefix) for e in heldout) * fp.source, left))
     else:
         src_cache = int(float(speed.heldout_src_cache_gb) * 2 ** 30)
+    own = fp.map_token * min(p_max, chunk or p_max) + src_cache
     return Stage2Speed(recompute=recompute, src_cache_bytes=src_cache,
-                       pack_bytes=0 if recompute else fwd + max(0, left - src_cache) // 2, map_chunk=chunk,
+                       pack_bytes=0 if recompute else fwd + max(0, most(own) - fwd) // 2, map_chunk=chunk,
                        prefix_bytes=fp.prefix, cont_bytes=fp.cont,
                        memo_bytes=memo if (speed.teacher_memo_gpu_gb if dev.type == "cuda"
                                            else speed.teacher_memo_gb) == "auto" else None)
