@@ -10,3 +10,9 @@ map_override = { "stage1.docs.name" = "generic-mix-v1-qwen3.5" }
 [backends]
 answers = "hf"
 natives = { "qwen3.5-2b" = "hf", "qwen3.5-27b" = "hf" }
+
+# Ladder run 2026-10-22: the held-out stage-1 pass OOMed on an 80 GB H100 with one 32k-token capture piece (2B->4B
+# fit, attempts 1-2); cap capture / prefill pieces at 8192 tokens (speed only, never keyed; chunked prefill = same
+# causal attention, float noise).
+[speed]
+prefill_chunk = 8192
