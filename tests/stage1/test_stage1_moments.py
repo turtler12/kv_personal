@@ -126,6 +126,29 @@ def test_row_chunking_does_not_change_sums(monkeypatch: pytest.MonkeyPatch) -> N
         assert rel(b.groups[g].C[g], a.groups[g].C[g]) < 1e-6
 
 
+def test_column_blocked_products_equal_whole_products() -> None:
+    """``cols`` (the blocked products when the whole ones do not fit beside the sums): the same float64 sums."""
+    data = docs()
+    a = accumulate(data).result(docs_sha="x", stride=1, n_docs=3)
+    acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=True, device=torch.device("cpu"), cols=5)
+    for s, t in data:
+        acc.add(s, t)
+    b = acc.result(docs_sha="x", stride=1, n_docs=3)
+    for g in ("k", "v"):
+        assert rel(b.groups[g].G, a.groups[g].G) < 1e-12
+        assert rel(b.groups[g].C[g], a.groups[g].C[g]) < 1e-12
+
+
+def test_product_columns_only_when_the_whole_products_do_not_fit(monkeypatch: pytest.MonkeyPatch) -> None:
+    cpu, gpu = torch.device("cpu"), torch.device("cuda:0")
+    assert mom.product_columns(cpu, 10**15, 10**15, 26624) is None                 # host sums: products as always
+    monkeypatch.setattr(mom, "free_bytes", lambda _d: 100 * 2**30)
+    assert mom.product_columns(gpu, 50 * 2**30, 9 * 2**30, 26624) is None          # 59 GiB <= 0.8 x 100 GiB
+    cols = mom.product_columns(gpu, 75 * 2**30, 9 * 2**30, 26624)
+    assert cols is not None and cols % 1024 == 0 and 4 * 26624 * cols <= mom.PRODUCT_BLOCK_BYTES
+    assert mom.product_bytes(GROUPS, ROUTE, TGT) == 4 * 18 * 18                       # G (18 x 18) > C (18 x 12)
+
+
 def test_state_round_trip_continues_bitwise() -> None:
     data = docs(4)
     whole = accumulate(data)

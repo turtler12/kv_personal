@@ -38,7 +38,8 @@ into the fused 3-D tensors as transformers' ``qwen2_moe`` conversion does: gate 
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any, Literal
 
 import torch
@@ -226,6 +227,24 @@ def cached_checkpoint(spec: ModelSpec, n_layers: int) -> tuple[str | None, str |
     return str(root), None
 
 
+@contextmanager
+def fp8_regex_cache(cfg: PretrainedConfig) -> Iterator[None]:
+    """Python's ``re`` compile cache raised (``re._MAXCACHE``, read at call time) to hold every pattern transformers'
+    FP8 quantizer preprocessing matches, then restored. ``should_convert_module`` runs ``re.match(f"{key}\\.")`` and
+    ``re.match(key)`` for every module against every ``modules_to_not_convert`` key: GLM-5.3 lists 541 keys, i.e. 1082
+    patterns, over the stock 512-entry cache, so each match recompiled (~39 s of the 78-layer meta model, ~2 s with
+    the cache). Only the compile cache changes: same patterns, same matches, same modules. A no-op without an FP8
+    ``quantization_config`` or when the stock cache already fits."""
+    q = getattr(cfg, "quantization_config", None)
+    keys = q.get("modules_to_not_convert") if isinstance(q, dict) else getattr(q, "modules_to_not_convert", None)
+    old = re._MAXCACHE
+    re._MAXCACHE = max(old, 4 * len(keys or ()) + 512)
+    try:
+        yield
+    finally:
+        re._MAXCACHE = old
+
+
 def meta_model(cfg: PretrainedConfig, *, dtype: torch.dtype) -> nn.Module:
     """The whole causal LM of ``cfg`` on the meta device, FP8 modules swapped in when ``cfg`` carries a
     ``quantization_config`` (transformers' FP8 quantizer preprocessing, the step ``from_pretrained`` runs before
@@ -239,7 +258,7 @@ def meta_model(cfg: PretrainedConfig, *, dtype: torch.dtype) -> nn.Module:
         from transformers.quantizers.auto import AutoHfQuantizer
 
         quantizer = AutoHfQuantizer.from_config(q, pre_quantized=True)
-        with torch.device("meta"):
+        with torch.device("meta"), fp8_regex_cache(cfg):
             quantizer.preprocess_model(model=model, dtype=dtype)
         model.hf_quantizer = quantizer
     return model

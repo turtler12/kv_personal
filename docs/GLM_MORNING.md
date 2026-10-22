@@ -21,8 +21,9 @@ QMSum judge run on OpenRouter (0 GPUs). The nu sweep re-launches itself at the s
 
 **Margin on 8x H200**: 119.8 GB planned per GPU. A real H200 reports 150.1 GB (`torch` total memory; `--gpus 8x141`
 is the conservative proxy), so the pod plans with 131.3 GB usable and ≈30 GB stays free for CUDA / NCCL / the
-working set and the stage-2 packs (they size themselves from free memory). A tensor-parallel layout leaves 12.5 %
-free (`placement.TP_RESERVE`), the layer split 25 %. Measured on 4x H200 with the 4-layer GLM-5.3 cut (section 4
+working set and the stage-2 packs (they size themselves from free memory). `"auto"` first tries every degree
+with the layer split's 25 % reserve and only then the lean 12.5 % (`placement.TP_RESERVE`): GLM-5.3 on 8x H200 is
+the case that needs the lean one. Measured on 4x H200 with the 4-layer GLM-5.3 cut (section 4
 command, TP 4, Flash expert-only): stage-1 capture peaked at 47 GiB per GPU over 24.5 GB of weights, i.e. ≈26 GB of
 capture working set at 32768 tokens (more than the planner's 11.1 GB). At TP 8: ≈109 + 26 ≈ 135 GB of 150. If it
 OOMs, fall back (section 7).
@@ -35,7 +36,7 @@ loads stream per rank, the stage-2 teacher memo takes its share of free host mem
 
 `tp` must be pushed first (`git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git tp`; never main).
 ```
-ssh-add ~/.ssh/id_ed25519_github
+ssh-add ~/.ssh/id_ed25519      # the key that pushes to GitHub from the lead VM (agent forwarding: ssh -A)
 ssh -p <PORT> -i ~/.ssh/id_ed25519 root@<IP> 'mkdir -p /root/.cache/huggingface'
 scp -P <PORT> -i ~/.ssh/id_ed25519 ~/.openrouter_key root@<IP>:/root/.openrouter_key
 scp -P <PORT> -i ~/.ssh/id_ed25519 ~/.cache/huggingface/token root@<IP>:/root/.cache/huggingface/token

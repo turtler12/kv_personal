@@ -35,6 +35,7 @@ from kvt.store.atomic import parse_safetensors, read_bytes, save_safetensors_ato
 
 STATS_FORMAT = "kvt-stats-v2"
 CHUNK_ROWS = 4096          # samples per accumulation GEMM (bounds the fp32 rounding of one partial sum)
+PRODUCT_BLOCK_BYTES = 2 << 30   # one fp32 product block when whole products do not fit (:func:`product_columns`)
 
 
 def round_features(t: Tensor) -> Tensor:
@@ -95,16 +96,51 @@ def accumulator_bytes(groups: tuple[FeatureGroup, ...], route: Routing, tgt: Cac
     return 8 * total
 
 
+def product_bytes(groups: tuple[FeatureGroup, ...], route: Routing, tgt: CacheSpec) -> int:
+    """fp32 bytes of the largest per-chunk product :meth:`MomentAccumulator.add` allocates whole (``G`` = d x d or one
+    target slot's ``C`` = d x q; the per-layer ``yy_block`` products are small)."""
+    fed = feeds(route, groups)
+    out = 0
+    for g in groups:
+        d = g.n_features
+        qs = [len(tgt.slot(s).layers) * tgt.slot(s).width for s in fed[g.name]]
+        out = max(out, 4 * d * max([d, *qs]))
+    return out
+
+
+def product_columns(device: torch.device, need_bytes: int, peak_bytes: int, max_features: int, *,
+                    headroom: float = 0.8) -> int | None:
+    """Columns per product block of :meth:`MomentAccumulator.add` (``cols``): None (whole products, as always) unless
+    the sums sit on a CUDA device where the sums (``need_bytes``) plus the largest whole fp32 product
+    (``peak_bytes``, :func:`product_bytes`) exceed ``headroom`` of its free memory; then a multiple of 1024 columns
+    with a ``PRODUCT_BLOCK_BYTES`` product of ``max_features`` rows. Ministral-3B -> Mistral-128B under TP 4 on a
+    141 GB H200: 69 GiB of weights + ~50 GiB of sums left no room for the 8.9 GiB whole ``C`` product of a 64k doc
+    beside the prefill's fragmented blocks (OOM without ``expandable_segments``). Exact: a block of >= 1024 columns
+    is bitwise the same columns of the whole product on H200 (d 26624 x q 90112, 1000 / 4096 rows, blocks of 4096 /
+    10240 columns: torch.equal), and the fp64 sums add the same fp32 values. Collective under tensor parallelism
+    (blocked on every rank when on any: every rank holds the same sums)."""
+    from kvt.dist import tp
+
+    if device.type != "cuda":
+        return None
+    whole = need_bytes + peak_bytes <= headroom * free_bytes(device)
+    if tp.active:
+        whole = bool(tp.agree_min(int(whole)))
+    return None if whole else max(1024, PRODUCT_BLOCK_BYTES // (4 * max(1, max_features)) // 1024 * 1024)
+
+
 class MomentAccumulator:
-    """float64 group moments on ``device`` (module doc). ``add`` takes one doc's strided slots of both models."""
+    """float64 group moments on ``device`` (module doc). ``add`` takes one doc's strided slots of both models.
+    ``cols``: the products ``G`` / ``C`` run in blocks of that many columns (:func:`product_columns`; None = whole)."""
 
     def __init__(self, groups: tuple[FeatureGroup, ...], route: Routing, tgt: CacheSpec, *, target_cov: bool,
-                 device: torch.device) -> None:
+                 device: torch.device, cols: int | None = None) -> None:
         self.groups = tuple(groups)
         self.route = dict(route)
         self.tgt = tgt
         self.target_cov = target_cov
         self.device = torch.device(device)
+        self.cols = cols
         self.fed = feeds(route, self.groups)
         f64 = {"dtype": torch.float64, "device": self.device}
         self.n = {g.name: 0 for g in self.groups}
@@ -140,12 +176,12 @@ class MomentAccumulator:
             sel = slice(start, min(rows, start + CHUNK_ROWS))
             for g in self.groups:
                 x = features(src, [(s, layer) for s in g.slots for layer in g.layers], sel, work)
-                self.G[g.name].add_(mm32(x.T, x).to(acc))
+                self._add_product(self.G[g.name], x, x)
                 self.xs[g.name] += x.sum(0, dtype=f64).to(acc)
                 for s in self.fed[g.name]:
                     sl = self.tgt.slot(s)
                     y = features(tgt, [(s, layer) for layer in sl.layers], sel, work)
-                    self.C[g.name][s].add_(mm32(x.T, y).to(acc))
+                    self._add_product(self.C[g.name][s], x, y)
                     y32 = y.float()
                     self.ys[g.name][s] += y32.sum(0, dtype=f64).to(acc)
                     self.yy_diag[g.name][s] += (y32 * y32).sum(0, dtype=f64).to(acc)
@@ -158,6 +194,12 @@ class MomentAccumulator:
         if not bool(torch.isfinite(torch.cat(list(diags.values()))).all()):      # the one host sync per doc
             bad = [name for name, t in diags.items() if not bool(torch.isfinite(t).all())]
             raise ValueError(f"non-finite {', '.join(bad)}")
+
+    def _add_product(self, into: Tensor, x: Tensor, y: Tensor) -> None:
+        """``into += x^T y`` (fp32 tensor-core products into the float64 sums), whole or in ``cols`` column blocks."""
+        step = self.cols or y.shape[1]
+        for c in range(0, y.shape[1], step):
+            into[:, c:c + step].add_(mm32(x.T, y[:, c:c + step]).to(self.device))
 
     # -- checkpoint state --------------------------------------------------------------------------------------------
     def state(self) -> tuple[dict[str, Tensor], dict[str, object]]:

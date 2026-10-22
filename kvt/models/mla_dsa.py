@@ -366,10 +366,13 @@ class MlaDsaAdapter(ModelAdapter):
             model = load_sharded(spec, cfg, device=devices[0], dtype=torch.bfloat16)
             triton_fp8(model)            # the layer split's FP8 kernels (transformers: no DeepGEMM on > 1 device)
         else:
+            from kvt.dist.mla import fp8_regex_cache
+
             dmap = device_map(spec, placement, cfg) if len(devices) > 1 else {"": devices[0]}
-            model = AutoModelForCausalLM.from_pretrained(
-                spec.hf_id, revision=spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)), config=cfg,
-                device_map=dmap, dtype=torch.bfloat16, attn_implementation="sdpa").eval()
+            with fp8_regex_cache(cfg):       # its FP8 preprocessing matches 2 regexes per modules_to_not_convert key
+                model = AutoModelForCausalLM.from_pretrained(
+                    spec.hf_id, revision=spec.revision, cache_dir=str(paths.weights_cache(spec.hf_cache)), config=cfg,
+                    device_map=dmap, dtype=torch.bfloat16, attn_implementation="sdpa").eval()
         for p in model.parameters():
             p.requires_grad_(False)
         if fp8:

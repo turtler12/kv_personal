@@ -47,7 +47,15 @@ from kvt.models.base import ModelAdapter, Routing, Slots
 from kvt.models.placement import free_bytes, host_copy, sync_all
 from kvt.stats.base import FeatureGroup, Moments
 from kvt.stats.gather import WholeView, full_cache, gather_slots, plan_of
-from kvt.stats.moments import MomentAccumulator, accumulator_bytes, moments_device, round_features, with_tensors
+from kvt.stats.moments import (
+    MomentAccumulator,
+    accumulator_bytes,
+    moments_device,
+    product_bytes,
+    product_columns,
+    round_features,
+    with_tensors,
+)
 from kvt.stats.slot_cache import SlotCache
 from kvt.store import atomic
 from kvt.store.checkpoint import Checkpoint
@@ -417,8 +425,12 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     train = docs.train
     per_forward = docs_per_forward(speed)
     tgt_cache = full_cache(tgt)
-    dev = moments_device(speed, accumulator_bytes(groups, route, tgt_cache, target_cov=target_cov))
-    acc = MomentAccumulator(groups, route, tgt_cache, target_cov=target_cov, device=dev)
+    need = accumulator_bytes(groups, route, tgt_cache, target_cov=target_cov)
+    dev = moments_device(speed, need)
+    cols = product_columns(dev, need, product_bytes(groups, route, tgt_cache), max(g.n_features for g in groups))
+    acc = MomentAccumulator(groups, route, tgt_cache, target_cov=target_cov, device=dev, cols=cols)
+    if cols is not None:
+        log(f"stage-1 capture: moment products in blocks of {cols} columns (the whole ones do not fit beside the sums)")
     start = 0
     got = ckpt.load(CKPT_NAME)
     if got is not None:

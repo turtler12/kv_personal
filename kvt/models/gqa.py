@@ -182,12 +182,13 @@ def _load_streamed(spec: ModelSpec, text: PretrainedConfig, dmap: dict[str, str]
     index = CheckpointIndex.of(checkpoint_dir(spec.hf_id, spec.revision, cache_dir=_weights_cache(spec)))
     loaded: set[str] = set()
     for name, t in stream_state_dict(index, dict(spec.weight_key_remap), tuple(spec.skip_modules),
-                                     device_of=lambda n: module_device(dmap, n), dtype=dtype):
+                                     device_of=lambda n: module_device(dmap, n), dtype=dtype,
+                                     cut_of=None if plan is None else plan.cuts.get):   # read as this rank's slice
         if name not in expected:
             if tied and name == "lm_head.weight":   # the checkpoint's copy of a tied head is not used
                 continue
             raise KeyError(f"{spec.name}: checkpoint tensor -> {name} has no model parameter")
-        _set_tensor(model, name, t if plan is None else plan.take(name, t))
+        _set_tensor(model, name, t)
         loaded.add(name)
     missing = expected - loaded
     if missing:

@@ -52,6 +52,8 @@ def main() -> None:
                     t = f.get_tensor(k)
                 if mode == "pinned":
                     t = torch.empty_like(t, pin_memory=True).copy_(t)
+                else:
+                    t = t.clone()   # touch every page (get_tensor is a lazy mmap view)
                 n += t.numel() * t.element_size()
     print(json.dumps({"model": model, "mode": mode, "rank": rank, "world": world, "gb": round(n / 1e9, 1),
                       "s": round(time.perf_counter() - t0, 1)}), flush=True)

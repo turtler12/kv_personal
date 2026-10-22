@@ -1,0 +1,56 @@
+Thu Oct 22 12:53:56 UTC 2026
+0, 0 MiB
+1, 0 MiB
+2, 0 MiB
+3, 0 MiB
+=== real mistral-128b 12:53:56
+RESULT {"rank": 3, "world": 4, "mode": "real", "model": "mistral-128b", "shard_gqa_model": 0.01, "take": 0.03, "dequant": 0.88, "n_fp8": 616.0, "total": 25.4, "gib": 62.72, "peak_gib": 64.7}
+RESULT {"rank": 1, "world": 4, "mode": "real", "model": "mistral-128b", "shard_gqa_model": 0.01, "take": 0.02, "dequant": 0.93, "n_fp8": 616.0, "total": 26.5, "gib": 62.72, "peak_gib": 64.7}
+RESULT {"rank": 0, "world": 4, "mode": "real", "model": "mistral-128b", "shard_gqa_model": 0.01, "take": 0.02, "dequant": 1.26, "n_fp8": 616.0, "total": 31.65, "gib": 62.72, "peak_gib": 64.7}
+RESULT {"rank": 2, "world": 4, "mode": "real", "model": "mistral-128b", "shard_gqa_model": 0.01, "take": 0.02, "dequant": 1.32, "n_fp8": 616.0, "total": 32.33, "gib": 62.72, "peak_gib": 64.7}
+=== proto mistral-128b 12:54:35
+RESULT {"rank": 2, "world": 4, "mode": "proto", "model": "mistral-128b", "read": 0.04, "h2d": 9.42, "dequant": 0.5, "n_fp8": 616.0, "total": 9.74, "gib": 62.72, "peak_gib": 62.82}
+RESULT {"rank": 3, "world": 4, "mode": "proto", "model": "mistral-128b", "read": 0.04, "h2d": 9.35, "dequant": 0.51, "n_fp8": 616.0, "total": 9.65, "gib": 62.72, "peak_gib": 62.82}
+RESULT {"rank": 1, "world": 4, "mode": "proto", "model": "mistral-128b", "read": 0.04, "h2d": 9.66, "dequant": 0.49, "n_fp8": 616.0, "total": 9.97, "gib": 62.72, "peak_gib": 62.82}
+RESULT {"rank": 0, "world": 4, "mode": "proto", "model": "mistral-128b", "read": 0.04, "h2d": 9.62, "dequant": 0.49, "n_fp8": 616.0, "total": 9.93, "gib": 62.72, "peak_gib": 62.82}
+=== real qwen3-32b 12:54:56
+RESULT {"rank": 2, "world": 4, "mode": "real", "model": "qwen3-32b", "_load_pretrained": 0.33, "shard_gqa_model": 1.68, "total": 7.37, "gib": 17.43, "peak_gib": 17.43}
+RESULT {"rank": 3, "world": 4, "mode": "real", "model": "qwen3-32b", "_load_pretrained": 0.33, "shard_gqa_model": 1.71, "total": 7.52, "gib": 17.43, "peak_gib": 17.43}
+RESULT {"rank": 1, "world": 4, "mode": "real", "model": "qwen3-32b", "_load_pretrained": 0.33, "shard_gqa_model": 1.69, "total": 7.57, "gib": 17.43, "peak_gib": 17.43}
+RESULT {"rank": 0, "world": 4, "mode": "real", "model": "qwen3-32b", "_load_pretrained": 0.34, "shard_gqa_model": 1.74, "total": 7.85, "gib": 17.43, "peak_gib": 17.43}
+=== proto qwen3-32b --check 12:55:11
+RESULT {"rank": 1, "world": 4, "mode": "proto", "model": "qwen3-32b", "read": 0.03, "h2d": 4.13, "total": 4.39, "gib": 17.43, "peak_gib": 17.43, "check_bad": [], "check_n": 707, "real_total": 5.89}
+RESULT {"rank": 3, "world": 4, "mode": "proto", "model": "qwen3-32b", "read": 0.02, "h2d": 4.08, "total": 4.35, "gib": 17.43, "peak_gib": 17.43, "check_bad": [], "check_n": 707, "real_total": 5.82}
+RESULT {"rank": 0, "world": 4, "mode": "proto", "model": "qwen3-32b", "read": 0.03, "h2d": 4.23, "total": 4.51, "gib": 17.43, "peak_gib": 17.43, "check_bad": [], "check_n": 707, "real_total": 6.15}
+RESULT {"rank": 2, "world": 4, "mode": "proto", "model": "qwen3-32b", "read": 0.03, "h2d": 4.14, "total": 4.42, "gib": 17.43, "peak_gib": 17.43, "check_bad": [], "check_n": 707, "real_total": 8.25}
+=== glm glm5.3@/root/kvt-test/tp-glm/glm5L4 12:55:32
+RESULT {"rank": 2, "world": 4, "mode": "glm", "model": "glm5.3@/root/kvt-test/tp-glm/glm5L4", "_read": 0.0, "_set": 0.0, "_expert_piece": 0.36, "total": 44.82, "gib": 6.22}
+RESULT {"rank": 3, "world": 4, "mode": "glm", "model": "glm5.3@/root/kvt-test/tp-glm/glm5L4", "_read": 0.0, "_set": 0.0, "_expert_piece": 0.41, "total": 44.89, "gib": 6.22}
+RESULT {"rank": 1, "world": 4, "mode": "glm", "model": "glm5.3@/root/kvt-test/tp-glm/glm5L4", "_read": 0.0, "_set": 0.0, "_expert_piece": 0.39, "total": 44.97, "gib": 6.22}
+   List reduced from 8577 to 380 due to restriction <'kvt/|autotun|from_pretrained|load_kernel|re/__init__.py.*compile|hub_kernels|kernels/'>
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       12    0.000    0.000   16.553    1.379 /root/kvc-test/tp-perf10/kvt/models/base.py:674(<genexpr>)
+       76    0.000    0.000   15.778    0.208 /root/kvc-test/tp-perf10/kvt/models/fp8_grad.py:261(fp8_linear)
+        1    0.000    0.000    8.948    8.948 /root/kvc-test/tp-perf10/kvt/dist/mla.py:229(meta_model)
+       16    0.000    0.000    6.456    0.404 /root/kvc-test/tp-perf10/kvt/dist/group.py:273(reduce_from)
+        2    0.000    0.000    6.454    3.227 /root/kvc-test/tp-perf10/kvt/dist/moe.py:70(ep_forward)
+        3    0.000    0.000    5.541    1.847 /root/kvc-test/tp-perf10/kvt/models/base.py:664(sdpa_backends)
+        3    0.000    0.000    5.530    1.843 /root/kvc-test/tp-perf10/kvt/models/base.py:675(<lambda>)
+        3    0.000    0.000    5.530    1.843 /root/kvc-test/tp-perf10/kvt/models/base.py:679(_check_sdpa)
+       14    0.000    0.000    4.493    0.321 /root/kvc-test/tp-perf10/kvt/dist/moe.py:65(reduce_hook)
+        1    0.000    0.000    1.327    1.327 /root/kvc-test/tp-perf10/kvt/models/registry.py:71(load_tokenizer)
+     1536    0.006    0.000    0.366    0.000 /root/kvc-test/tp-perf10/kvt/dist/mla.py:344(_expert_piece)
+        1    0.015    0.015    0.072    0.072 /root/kvc-test/tp-perf10/kvt/models/fuse.py:99(_rms)
+       36    0.000    0.000    0.042    0.001 /root/kvc-test/tp-perf10/kvt/models/base.py:693(r)
+       10    0.001    0.000    0.035    0.004 /root/kvc-test/tp-perf10/kvt/models/kernels.py:91(close)
+       28    0.000    0.000    0.012    0.000 /root/kvc-test/tp-perf10/kvt/models/rope.py:281(_slot)
+        3    0.000    0.000    0.012    0.004 /root/kvc-test/tp-perf10/kvt/models/mla_dsa.py:464(to_slots)
+       28    0.001    0.000    0.012    0.000 /root/kvc-test/tp-perf10/kvt/models/rope.py:246(_rotate)
+       21    0.000    0.000    0.011    0.001 /root/kvc-test/tp-perf10/kvt/models/rope.py:288(strip_slot)
+       28    0.009    0.000    0.009    0.000 /root/kvc-test/tp-perf10/kvt/models/rope.py:187(_rotate_half)
+        1    0.000    0.000    0.006    0.006 /root/kvc-test/tp-perf10/kvt/models/registry.py:56(hf_config)
+        1    0.006    0.006    0.006    0.006 /root/kvc-test/tp-perf10/kvt/models/rope.py:322(_selfcheck_ids)
+        2    0.000    0.000    0.005    0.002 /root/kvc-test/tp-perf10/kvt/models/fuse.py:47(_compiled)
+        1    0.000    0.000    0.004    0.004 /root/kvc-test/tp-perf10/kvt/models/mla_dsa.py:497(from_slots)
+RESULT {"rank": 0, "world": 4, "mode": "glm", "model": "glm5.3@/root/kvt-test/tp-glm/glm5L4", "_read": 0.0, "_set": 0.0, "_expert_piece": 0.37, "total": 44.85, "gib": 6.22}
+Thu Oct 22 12:56:27 UTC 2026

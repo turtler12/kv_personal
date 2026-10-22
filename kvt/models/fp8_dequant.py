@@ -122,10 +122,17 @@ def remap_key(key: str, remap: Mapping[str, str], skip: tuple[str, ...]) -> str 
 
 def stream_state_dict(index: CheckpointIndex, remap: Mapping[str, str], skip: tuple[str, ...], *,
                       device_of: Callable[[str], torch.device | str] | None = None,
-                      dtype: torch.dtype = torch.bfloat16) -> Iterator[tuple[str, Tensor]]:
+                      dtype: torch.dtype = torch.bfloat16,
+                      cut_of: Callable[[str], tuple[int, slice] | None] | None = None) -> Iterator[tuple[str, Tensor]]:
     """(model key, tensor) for every kept checkpoint tensor, shard by shard, one tensor at a time: remapped
     (:func:`remap_key`), moved to ``device_of(model key)`` (default CPU) and cast to ``dtype``; FP8 tensors are
-    dequantized ON that device with their ``<key>_scale_inv`` (looked up across shards)."""
+    dequantized ON that device with their ``<key>_scale_inv`` (looked up across shards).
+
+    ``cut_of(model key)`` (a tensor-parallel rank's ``(dim, slice)``, :class:`kvt.dist.shard.ShardPlan` ``cuts``):
+    the tensor is yielded as that slice only, read as the slice (``safe_open.get_slice``) when exact, i.e. always for
+    bf16 / fp32 tensors and per-tensor-scaled FP8 (dequant is elementwise), so a rank never reads or dequantizes the
+    other ranks' rows (Mistral-128B TP4 load 24-32 s -> ~9 s per rank); a block-scaled FP8 tensor is read whole,
+    dequantized, then cut (contiguous, as ``ShardPlan.take``)."""
     wanted: dict[str, list[tuple[str, str]]] = defaultdict(list)
     for key, shard in index.weight_map.items():
         name = remap_key(key, remap, skip)
@@ -145,13 +152,23 @@ def stream_state_dict(index: CheckpointIndex, remap: Mapping[str, str], skip: tu
             f = handle(shard)
             for key, name in wanted[shard]:
                 dev = torch.device("cpu" if device_of is None else device_of(name))
-                t = f.get_tensor(key)
+                cut = None if cut_of is None else cut_of(name)
+                skey = key + SCALE_SUFFIX
+                scale = handle(index.weight_map[skey]).get_tensor(skey) if skey in index.weight_map else None
+                sliced = cut is not None and (scale is None or scale.numel() == 1)
+                if sliced:
+                    dim, s = cut
+                    t = f.get_slice(key)[(slice(None),) * dim + (slice(s.start, s.stop),)]
+                else:
+                    t = f.get_tensor(key)
                 if is_fp8(t):
-                    skey = key + SCALE_SUFFIX
-                    if skey not in index.weight_map:
+                    if scale is None:
                         raise KeyError(f"{key} is FP8 but {skey} is missing")
-                    scale = handle(index.weight_map[skey]).get_tensor(skey).to(dev)
+                    scale = scale.to(dev)
                     t = dequantize(t.to(dev), scale, block=block_of(tuple(t.shape), scale), dtype=dtype)
                 else:
                     t = t.to(device=dev, dtype=dtype)
-                yield name, t
+                if cut is not None and not sliced:   # its own copy: the slice never pins the whole tensor
+                    dim, s = cut
+                    t = t.narrow(dim, s.start, s.stop - s.start).clone(memory_format=torch.contiguous_format)
+                yield name, t if cut is None else t.contiguous()

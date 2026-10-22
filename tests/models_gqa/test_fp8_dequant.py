@@ -106,6 +106,27 @@ def test_stream_state_dict_dequantizes_across_shards(tmp_path: Path) -> None:
         dict(stream_state_dict(CheckpointIndex(root=fp8_dir, weight_map=broken), MISTRAL_REMAP, VLM_SKIP))
 
 
+def test_stream_state_dict_cut_equals_full_then_cut(tmp_path: Path) -> None:
+    """``cut_of`` (a TP rank's slice): bf16, per-tensor FP8 (read as the slice) and block-scaled FP8 (read whole, then
+    cut) tensors equal the full dequantized tensor cut afterwards, bit for bit, on both dims."""
+    torch.manual_seed(0)
+    w = torch.randn(16, 24)
+    q, s = _quantize(w)
+    qb = (w / 0.01).clamp(-448, 448).to(FP8)
+    sb = torch.rand(4, 6) * 0.02 + 0.001                               # 4 x 4 blocks
+    state = {"a.weight": q, "a.weight_scale_inv": s, "b.weight": qb, "b.weight_scale_inv": sb,
+             "c.weight": w.to(torch.bfloat16), "d.weight": w.to(torch.bfloat16)}
+    save_file(state, str(tmp_path / "model.safetensors"), metadata={"format": "pt"})
+    idx = CheckpointIndex(root=tmp_path, weight_map={k: "model.safetensors" for k in state})
+    cuts = {"a.weight": (0, slice(4, 12)), "b.weight": (1, slice(8, 16)), "c.weight": (1, slice(3, 7))}
+    full = dict(stream_state_dict(idx, {}, ()))
+    got = dict(stream_state_dict(idx, {}, (), cut_of=cuts.get))
+    assert set(got) == set(full) == {"a.weight", "b.weight", "c.weight", "d.weight"}
+    for k, t in full.items():
+        ref = t if k not in cuts else t.narrow(cuts[k][0], cuts[k][1].start, cuts[k][1].stop - cuts[k][1].start)
+        assert got[k].is_contiguous() and got[k].dtype == torch.bfloat16 and torch.equal(got[k], ref), k
+
+
 def test_fp8_checkpoint_loads_dequantized(tmp_path: Path) -> None:
     from kvt.models.gqa import GqaAdapter
 

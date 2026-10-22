@@ -98,6 +98,12 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
   on every rank, experts and dense widths split; for inference only (a training load refuses it, the planner never
   plans a training receiver that way). FP8 linears / experts on a rank run Triton (`mla_dsa.triton_fp8`), the same
   kernels transformers forces on the multi-device layer split.
+* Load speed (exact, any degree): a streamed GQA checkpoint (Mistral-128B FP8) is read as each rank's slice
+  (`stream_state_dict(cut_of=...)`: `get_slice`, per-tensor FP8 dequantized after slicing; a block-scaled FP8 tensor
+  is still read whole then cut): TP4 load 24-26 s -> 11 s per rank, 795 / 795 tensors `torch.equal`. Transformers'
+  FP8 preprocessing (meta model at TP > 1, `from_pretrained` at TP 1) runs under `mla.fp8_regex_cache`: GLM-5.3's 541
+  `modules_to_not_convert` keys (1082 regexes) thrashed Python's 512-entry `re` cache, 39 s -> 2 s per load, same
+  1660 modules (types / shapes / dtypes).
 * Qwen3.5 (`kvt/dist/shard_deltanet.py`): attention like GQA, DeltaNet by value head with the key heads of their
   groups. Each slot has its own head geometry (`slot_plan`: `k` / `v` attention KV heads, `q_pre` / `k_pre` DeltaNet
   key heads, `v_pre` / `a` / `b` value heads, `h` replicated): `SlotMap.shard` / `gather_heads`, `TrainableMap`,
