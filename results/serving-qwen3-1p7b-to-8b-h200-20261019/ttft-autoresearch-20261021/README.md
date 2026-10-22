@@ -37,9 +37,15 @@ The formulation is `REJECTED_SEMANTIC_MISMATCH_AND_RESOURCE_REGRESSION`. A handw
 
 The RunPod proxy path adds substantial and variable latency. In a representative public test, reusing one HTTP connection reduced TTFT p50 from 364.906 ms to 277.429 ms, a 24.0% reduction. This is a client transport improvement rather than a model-kernel improvement. Production clients should pool and reuse connections. A direct serving ingress remains worth evaluating because the proxy still dominates local H200 TTFT.
 
+## Rejected preallocated target cache
+
+A DynamicCache-compatible cache with fixed backing storage and valid-prefix views preserved exact H200 logits and generated tokens across the boundary plus 32 decode steps. It did not improve latency: baseline p50 was 773.427 ms and candidate p50 was 786.331 ms, a 1.64% regression. The candidate was removed without service integration and is classified `REJECTED_BELOW_THRESHOLD`.
+
+The result confirms that eliminating per-step concatenation alone does not recover its allocation and prefix-copy cost on this path.
+
 ## Current candidate
 
-A default-off preallocated target KV cache is being evaluated. Unlike Hugging Face `StaticCache`, it will return only the valid prefix slice so SDPA masking semantics remain identical while removing per-layer `DynamicCache` concatenation. It must pass exact logits/tokens, API/SSE/cancellation, HBM, and matched H200 TTFT gates before promotion.
+A gather-free, layer-band-aware mapper experiment is being prototyped for the 13.35k-token path. It must preserve the exact Lily gather-mode `nu=8` math and pass numerical, HBM, and matched end-to-end gates before promotion.
 
 ## Raw evidence
 
