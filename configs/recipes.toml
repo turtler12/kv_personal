@@ -13,6 +13,10 @@ evals = "selection"
 preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 16 }
+[maps.sup1k_nu15]               # Gemma-4 E2B -> 31B: every E2B own-KV layer (15) per target (its nu sweep's best)
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 15 }
 
 # Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
 # (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
