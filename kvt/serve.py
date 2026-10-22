@@ -448,8 +448,7 @@ class KVTChatRuntime:
     ) -> GenerationResult:
         """Run the mapped prefix and greedy target decode, releasing request caches in all cases."""
 
-        from .arm import bridged_prefix_cache, run_on_prefix
-        from .cache_adapter import create_dynamic_cache
+        from .arm import bridged_prefix_cache, run_on_prefix_dynamic
         from .decode import empty_cuda, model_device
 
         torch = self.torch
@@ -476,14 +475,14 @@ class KVTChatRuntime:
                 source_rope=self.source_rope,
                 target_rope=self.target_rope,
             )
-            boundary = run_on_prefix(self.target.model, prompt[:, -1:], prefix_cache)
+            boundary = run_on_prefix_dynamic(self.target.model, prompt[:, -1:], prefix_cache)
             del prefix_cache
             if torch.cuda.is_available():
                 torch.cuda.synchronize(model_device(self.target.model))
             transfer_ms = (time.perf_counter() - phase_started) * 1000.0
 
             next_logits = boundary.logits
-            dynamic = create_dynamic_cache(boundary.cache)
+            dynamic = boundary.cache
             boundary = None
             decoder = StreamDecoder(self.target.tokenizer)
             generated: list[int] = []

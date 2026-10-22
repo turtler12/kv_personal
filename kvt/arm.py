@@ -32,6 +32,15 @@ class BoundaryResult:
     attentions: list[Any] | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class DynamicBoundaryResult:
+    """Serving boundary result that retains the decoder's exact mutable cache object."""
+
+    logits: Any
+    cache: Any
+    attentions: list[Any] | None = None
+
+
 class AttentionCapture:
     """Capture each decoder layer's last-position attention output (o_proj input)."""
 
@@ -341,11 +350,8 @@ def with_native_sink(decode_model: Any, bridged: tuple, prefix_tokens: Any, sink
                  for (nk, nv), (bk, bv) in zip(native, bridged))
 
 
-def run_on_prefix(decode_model: Any, tail_tokens: Any, prefix_cache: tuple, *,
-                  capture_attention: bool = False) -> BoundaryResult:
-    """B runs ``tail_tokens`` [1, T] on a prefix cache (native or bridged). ``prefix_cache`` (a tuple) is NOT modified
-    (the DynamicCache concatenates into new tensors), so it can be reused for the next tail."""
-
+def _run_on_prefix(decode_model: Any, tail_tokens: Any, prefix_cache: tuple, *,
+                   capture_attention: bool) -> tuple[Any, list[Any] | None]:
     tail = tail_tokens.to(model_device(decode_model))
     with phase("target_boundary"):
         if capture_attention:
@@ -355,9 +361,34 @@ def run_on_prefix(decode_model: Any, tail_tokens: Any, prefix_cache: tuple, *,
         else:
             output = decode_boundary(decode_model, tail, prefix_cache)
             attentions = None
+    return output, attentions
+
+
+def run_on_prefix(decode_model: Any, tail_tokens: Any, prefix_cache: tuple, *,
+                  capture_attention: bool = False) -> BoundaryResult:
+    """B runs ``tail_tokens`` [1, T] on a prefix cache (native or bridged). ``prefix_cache`` (a tuple) is NOT modified
+    (the DynamicCache concatenates into new tensors), so it can be reused for the next tail."""
+
+    output, attentions = _run_on_prefix(
+        decode_model, tail_tokens, prefix_cache, capture_attention=capture_attention
+    )
     return BoundaryResult(
         logits=output.logits[:, -1, :].detach(),
         cache=_detached_legacy(output.past_key_values),
+        attentions=attentions,
+    )
+
+
+def run_on_prefix_dynamic(decode_model: Any, tail_tokens: Any, prefix_cache: tuple, *,
+                          capture_attention: bool = False) -> DynamicBoundaryResult:
+    """Serving-only prefix decode that preserves the exact cache returned by the model."""
+
+    output, attentions = _run_on_prefix(
+        decode_model, tail_tokens, prefix_cache, capture_attention=capture_attention
+    )
+    return DynamicBoundaryResult(
+        logits=output.logits[:, -1, :].detach(),
+        cache=output.past_key_values,
         attentions=attentions,
     )
 

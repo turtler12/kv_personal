@@ -14,6 +14,7 @@ import pytest
 from kvt.serve import (
     APIError,
     ChatRequest,
+    ClientDisconnected,
     GenerationResult,
     KVTChatRuntime,
     KVTHTTPServer,
@@ -173,6 +174,169 @@ def test_prepare_uses_pinned_template_and_enforces_total_context_limit() -> None
     with pytest.raises(APIError) as exc_info:
         runtime.prepare(too_long)
     assert exc_info.value.code == "context_length_exceeded"
+
+
+def test_dynamic_boundary_path_preserves_exact_cache_and_legacy_result(monkeypatch: Any) -> None:
+    import torch
+
+    import kvt.arm as arm
+
+    class Model:
+        def parameters(self) -> Any:
+            yield torch.nn.Parameter(torch.zeros(1))
+
+    dynamic_cache = object()
+    legacy_cache = ((object(), object()),)
+    output = SimpleNamespace(
+        logits=torch.tensor([[[1.0, 2.0], [3.0, 4.0]]]),
+        past_key_values=dynamic_cache,
+    )
+    monkeypatch.setattr(arm, "decode_boundary", lambda *_args: output)
+    monkeypatch.setattr(
+        arm,
+        "_detached_legacy",
+        lambda cache: legacy_cache if cache is dynamic_cache else pytest.fail("unexpected cache"),
+    )
+
+    tail = torch.tensor([[7]])
+    dynamic = arm.run_on_prefix_dynamic(Model(), tail, ())
+    legacy = arm.run_on_prefix(Model(), tail, ())
+
+    assert dynamic.cache is dynamic_cache
+    assert torch.equal(dynamic.logits, output.logits[:, -1, :])
+    assert isinstance(legacy, arm.BoundaryResult)
+    assert legacy.cache is legacy_cache
+    assert torch.equal(legacy.logits, dynamic.logits)
+
+
+def _generate_runtime(torch: Any, tokenizer: Any, target_model: Any) -> KVTChatRuntime:
+    class SourceModel:
+        def parameters(self) -> Any:
+            yield torch.nn.Parameter(torch.zeros(1))
+
+    runtime = object.__new__(KVTChatRuntime)
+    runtime.torch = torch
+    runtime.source = SimpleNamespace(model=SourceModel())
+    runtime.target = SimpleNamespace(model=target_model, tokenizer=tokenizer)
+    runtime.artifact = object()
+    runtime.source_rope = object()
+    runtime.target_rope = object()
+    runtime.stop_ids = {2}
+    runtime.model_id = MODEL
+    runtime.lock = threading.Lock()
+    runtime._stats_lock = threading.Lock()
+    runtime._completed = 0
+    runtime._cancelled = 0
+    runtime._failed = 0
+    return runtime
+
+
+def test_generate_reuses_boundary_dynamic_cache_without_rebuilding(monkeypatch: Any) -> None:
+    import torch
+
+    import kvt.arm as arm
+    import kvt.cache_adapter as cache_adapter
+    import kvt.serve as serve
+
+    dynamic_cache = object()
+    decode_cache = object()
+
+    class Tokenizer:
+        def decode(self, ids: list[int], *, skip_special_tokens: bool) -> str:
+            assert skip_special_tokens is True
+            return "".join({1: "hello"}[token] for token in ids)
+
+    class TargetModel:
+        def __init__(self) -> None:
+            self.seen_cache: Any = None
+            self.parameter = torch.nn.Parameter(torch.zeros(1))
+
+        def parameters(self) -> Any:
+            yield self.parameter
+
+        def __call__(self, **kwargs: Any) -> Any:
+            self.seen_cache = kwargs["past_key_values"]
+            return SimpleNamespace(
+                logits=torch.tensor([[[0.0, 0.0, 5.0]]]),
+                past_key_values=decode_cache,
+            )
+
+    target_model = TargetModel()
+    runtime = _generate_runtime(torch, Tokenizer(), target_model)
+    monkeypatch.setattr(serve.serving_metrics, "attach_torch", lambda *_args: None)
+    monkeypatch.setattr(arm, "bridged_prefix_cache", lambda *_args, **_kwargs: ())
+    monkeypatch.setattr(
+        arm,
+        "run_on_prefix_dynamic",
+        lambda *_args, **_kwargs: arm.DynamicBoundaryResult(
+            logits=torch.tensor([[0.0, 5.0, 0.0]]),
+            cache=dynamic_cache,
+        ),
+    )
+    monkeypatch.setattr(
+        cache_adapter,
+        "create_dynamic_cache",
+        lambda *_args, **_kwargs: pytest.fail("serve rebuilt the boundary DynamicCache"),
+    )
+    prepared = PreparedChat(
+        ChatRequest(MODEL, ({"role": "user", "content": "hello"},), 2, False, False),
+        token_ids=(10, 11, 12),
+        prepare_ms=0.25,
+    )
+    emitted: list[str] = []
+
+    result = runtime.generate(prepared, emitted.append, lambda: False)
+
+    assert target_model.seen_cache is dynamic_cache
+    assert result.text == "hello"
+    assert result.finish_reason == "stop"
+    assert emitted == ["hello"]
+    assert runtime._completed == 1
+    assert not runtime.lock.locked()
+
+
+def test_generate_cancellation_still_releases_dynamic_cache_and_lock(monkeypatch: Any) -> None:
+    import torch
+
+    import kvt.arm as arm
+    import kvt.serve as serve
+
+    dynamic_cache = object()
+
+    class Tokenizer:
+        def decode(self, ids: list[int], *, skip_special_tokens: bool) -> str:
+            return ""
+
+    class TargetModel:
+        def parameters(self) -> Any:
+            yield torch.nn.Parameter(torch.zeros(1))
+
+        def __call__(self, **_kwargs: Any) -> Any:
+            pytest.fail("cancelled request reached decode forward")
+
+    runtime = _generate_runtime(torch, Tokenizer(), TargetModel())
+    monkeypatch.setattr(serve.serving_metrics, "attach_torch", lambda *_args: None)
+    monkeypatch.setattr(arm, "bridged_prefix_cache", lambda *_args, **_kwargs: ())
+    monkeypatch.setattr(
+        arm,
+        "run_on_prefix_dynamic",
+        lambda *_args, **_kwargs: arm.DynamicBoundaryResult(
+            logits=torch.tensor([[0.0, 5.0, 0.0]]),
+            cache=dynamic_cache,
+        ),
+    )
+    prepared = PreparedChat(
+        ChatRequest(MODEL, ({"role": "user", "content": "hello"},), 1, False, False),
+        token_ids=(10, 11, 12),
+        prepare_ms=0.25,
+    )
+    checks = iter((False, True))
+
+    with pytest.raises(ClientDisconnected):
+        runtime.generate(prepared, pytest.fail, lambda: next(checks))
+
+    assert runtime._cancelled == 1
+    assert not runtime.lock.locked()
 
 
 def test_stream_decoder_emits_only_new_stable_text() -> None:
