@@ -293,11 +293,17 @@ def write_tokens(pool_k: Tensor, pool_v: Tensor, k: Tensor, v: Tensor, page: Ten
 
 def _write_cuda(pool_k: Tensor, pool_v: Tensor, k: Tensor, v: Tensor, page: Tensor, off: Tensor) -> None:
     d, kernel = k.shape[3], _kernels()[3]
-    kernel[(k.shape[0], k.shape[1])](pool_k, pool_v, k, v, page, off, *pool_k.stride()[:3], *k.stride()[:2],
-                                     *v.stride()[:2], D=d, DP=1 << (d - 1).bit_length(), num_warps=1)
+    with torch.cuda.device(k.device):     # Triton launches on the CURRENT device: a layer on GPU 1 needs GPU 1
+        kernel[(k.shape[0], k.shape[1])](pool_k, pool_v, k, v, page, off, *pool_k.stride()[:3], *k.stride()[:2],
+                                         *v.stride()[:2], D=d, DP=1 << (d - 1).bit_length(), num_warps=1)
 
 
 def _cuda(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
+    with torch.cuda.device(q.device):     # Triton launches on the CURRENT device (a model over several GPUs)
+        return _cuda_on_device(q, pool_k, pool_v, meta, scale)
+
+
+def _cuda_on_device(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
     own_kernel, group_kernel, merge_kernel, _ = _kernels()
     b, hq, d = q.shape
     _, hk, page, _ = pool_k.shape
