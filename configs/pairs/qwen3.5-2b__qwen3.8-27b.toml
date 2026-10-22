@@ -29,6 +29,9 @@ natives = { "qwen3.5-2b" = "hf", "qwen3.8-27b" = "hf" }
 #   step peaks at ~690 GB host (2 x 158 accumulators + 158 write snapshot + 158 file on /dev/shm + 60 GB weights):
 #   run it with no other step on the pod (scratchpads/qwen35/STATE.md, Qwen3.8 section).
 [speed]
+# fast-moments (23b5ae78): the staged host path (batched fp64 on GPU, pinned async copy, threaded add) is GPU-checked
+# bitwise equal to the old path at 12x speed (0.8B->4B TP2, 2026-10-22); the GPU-sharded sums are not GPU-checked yet
+moments_device = "cpu"
 prefill_chunk = 8192
 moments_checkpoint_docs = 1000
 tensor_parallel = 2
