@@ -252,4 +252,13 @@ The promoted mapper also passed an exact typed-cache reuse probe on two H100s wi
 
 All three transfer arms produced identical mapped states, first receiver token, and 32-token continuation. The resident source and mapped parent caches were unchanged, and the probe recorded per-device resident and peak HBM. This validates exact reuse and quantifies the avoidable source-prefill and mapping costs.
 
-This result is not yet evidence that transfer beats native Qwen3.5-9B for a complete 32-token request. The first probe did not contain a matched native-9B generation arm, and its totals include receiver generation rather than TTFT alone. A version-2 rerun with that native arm is in progress; no latency promotion will be made until that directly comparable result is available.
+The version-2 probe added a directly matched native-Qwen3.5-9B arm and separate one-token TTFT measurements:
+
+| Arm | Median TTFT | Speed versus native 9B | Median 32-token request |
+|---|---:|---:|---:|
+| native Qwen3.5-9B | 264.6 ms | 1.00x | **1,090.2 ms** |
+| cold transfer | 449.9 ms | 0.59x | 2,074.2 ms |
+| source-cache hit | 203.0 ms | **1.30x** | 1,825.5 ms |
+| mapped-cache hit | **51.9 ms** | **5.09x** | 1,676.4 ms |
+
+This closes the latency question precisely. Reusing a source cache already beats native 9B on TTFT, and reusing a mapped cache is 5.09x faster, with identical mapped state, first receiver token, and receiver continuation across all transfer arms. Cold sequential transfer remains slower than native 9B because it still performs source prefill and mapping on the request path. The 27B receiver is also slower over a full 32-token generation, so the transfer system is a TTFT Pareto optimization, not a throughput win. Quality must still reach the native-9B frontier before the combined target is met.

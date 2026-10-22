@@ -17,3 +17,5 @@ e04ca4da59e67e0c4909878a289aafdcde3036a1bf540dd106f83637cbe4a065  results/qwen35
 d06cec950f3f4731d9cef6bef20b8a81fb7c0f2c8f794484c8b43b2889e5b60a  results/qwen35-improvement-20261022/raw/timing/timing-old-attn-m0-fused-cacheonly-v4.log
 a6aa7ceb7305e8e845f00da158953a9c26b45410ee4c62df3d2cc88d2f29073b  results/qwen35-improvement-20261022/raw/latency/local8-cache-hit-v1.json
 38646e53c280f5170c343c1ea663f1d751c7f8346849c5634925084409d50721  results/qwen35-improvement-20261022/raw/latency/local8-cache-hit-v1.log
+d1c4d09e8d1cf7f9fde8a9087916a246f0616a2114ea706695730842c550622c  results/qwen35-improvement-20261022/raw/latency/local8-cache-hit-ttft.json
+6cdf8f5e5cc0418f0e78525ea4b35e9788a80681f98b94cfd3fc4460beb251ae  results/qwen35-improvement-20261022/raw/latency/local8-cache-hit-ttft.log
