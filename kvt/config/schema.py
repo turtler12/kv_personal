@@ -1337,6 +1337,11 @@ class SpeedConfig(_Config):
     prefill_chunk: int | Auto = "auto"             # "auto" = ModelSpec.prefill_chunk (None = unchunked)
     moments_device: str | Auto = "auto"            # device of the fp64 moment accumulators ("cpu", "cuda:1", ...)
     moments_checkpoint_docs: int = 20              # stage-1 docs between moment checkpoints
+    moments_shard: bool | Auto = "auto"            # spread the fp64 moment sums over the TP ranks / the step's GPUs
+                                                   # (auto = when TP is active or the sums do not fit one GPU;
+                                                   # False = the one-device layout, replicated on every TP rank)
+    moments_batch_docs: int | Auto = "auto"        # docs whose products are summed on the GPU before one add into
+                                                   # host-resident sums (auto = from free GPU memory, <= 16)
     capture_docs_per_forward: int | Auto = "auto"  # equal-length docs per stage-1 capture forward
     calib_host_gb: float | Auto = "auto"           # host RAM of one attn_calib layer group (auto: min(256, 0.5 free))
     ckpt_every_s: int | Auto = "auto"              # min seconds between stage-2 resume saves (auto: every held-out check)
@@ -1356,6 +1361,9 @@ class SpeedConfig(_Config):
     def _check(self) -> None:
         tp = self.tensor_parallel
         self._require(not isinstance(tp, int) or tp >= 1, f"tensor_parallel must be >= 1, 'auto' or 'off', got {tp}")
+        k = self.moments_batch_docs
+        self._require(k == "auto" or (isinstance(k, int) and k >= 1),
+                      f"moments_batch_docs must be >= 1 or 'auto', got {k}")
 
     def over(self, other: SpeedConfig) -> SpeedConfig:
         """``self`` with every field that ``other`` sets away from the class default taken from ``other``."""
