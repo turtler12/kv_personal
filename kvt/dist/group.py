@@ -235,13 +235,13 @@ class TensorParallel:
         _dist().all_reduce(t, op=_dist().ReduceOp.MIN)
         return int(t.item())
 
-    def agree_obj(self, obj: Any) -> Any:
-        """Rank 0's picklable ``obj`` on every rank."""
+    def agree_obj(self, obj: Any, src: int = 0) -> Any:
+        """Rank ``src``'s picklable ``obj`` on every rank (rank 0's by default)."""
         if self.world == 1:
             return obj
         _settle()
-        box = [obj if self.is_main else None]
-        _dist().broadcast_object_list(box, src=0, device=self._comm_device())
+        box = [obj if self.rank == src else None]
+        _dist().broadcast_object_list(box, src=src, device=self._comm_device())
         return box[0]
 
     def lockstep(self, tag: str, value: Any) -> None:

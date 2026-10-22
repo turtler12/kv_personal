@@ -174,7 +174,9 @@ class KLDistill:
         def step_loss(examples: Sequence[Example]) -> torch.Tensor:
             total = torch.zeros((), device=device)
             weights = reduce_weights(cfg.loss.reduce, examples)
-            for pack in obj.packs(examples):            # one forward + backward per pack of examples
+            packs = obj.packs(examples)
+            obj.schedule([[examples[i] for i in pack] for pack in packs])   # tensor parallel: ranks split sources
+            for pack in packs:                          # one forward + backward per pack of examples
                 values = obj.losses([examples[i] for i in pack], tmap, cfg.loss).unbind(0)
                 loss = sum(v * weights[i] for i, v in zip(pack, values, strict=True))
                 loss.backward()                         # type: ignore[union-attr]

@@ -1,0 +1,20 @@
+kvt fit: tensor parallel 4, re-launched under torchrun
+nu sweep ministral-3b__mistral-128b:smoke: nu [4, 8]; fixed {"center": false, "intercept": {"*": "none"}, "kind": "reldepth_ridge", "lam": 0.01}; docs pool:generic-mix-v1-mistral-128b (4 train / 2 select, sha d51d3d50639ae1f6); stats 9cfdd594777338e1
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1158.81it/s]
+Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1355.19it/s]
+Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1252.50it/s]
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1053.45it/s]
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1125.26it/s]
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1249.64it/s]
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1207.41it/s]
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1365.78it/s]
+stage-1 capture 4/4 docs, 3s (slot cache hits: source 0, receiver 0)
+held-out pass (nu-sweep-0) docs 2/2, 4s (slot cache hits: source 0, receiver 0)
+reldepth_ridge nu=4: intercept {'k': 'none', 'v': 'none'}; held-out NRMSE {'k': 3.1013072380569393, 'v': 1.0972802606256797, 'pooled': 3.0192045450900986}
+reldepth_ridge nu=8: intercept {'k': 'none', 'v': 'none'}; held-out NRMSE {'k': 161.2007255473646, 'v': 1.0292563994125186, 'pooled': 156.31316765550446}
+| nu | held-out NLL | NRMSE | solve s |
+|---|---|---|---|
+| 4 | 9.47502 | 3.01920 | 80.21 |
+| 8 | 10.10317 | 156.31317 | 8.03 |
+nu sweep written to /root/kvt-test/tp-fix-r2/stats/ministral-3b__mistral-128b/9cfdd594777338e1/nu-sweep-3b4ad71136e49785
+/root/kvt-test/tp-fix-r2/stats/ministral-3b__mistral-128b/9cfdd594777338e1/nu-sweep-3b4ad71136e49785

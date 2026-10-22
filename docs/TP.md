@@ -72,7 +72,11 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
   `tests/tp/test_maps_run.py`. Mapped cache: each rank applies only its OUTPUT head columns of the map (W, y_mean,
   adapter B / V column-sliced), source replicated; `from_slots` builds local heads. Runner: a TP step launches
   `world` rank processes (`python -m torch.distributed.run --standalone --nproc-per-node N -m kvt step ...`), one
-  pgid, CUDA_VISIBLE_DEVICES = the step's GPUs; rank 0 writes. `kvt perf` runs under torchrun too.
+  pgid, CUDA_VISIBLE_DEVICES = the step's GPUs; rank 0 writes. `kvt perf` runs under torchrun too. By hand
+  (`kvt/cli.py`): a plain `kvt step` of a node planned with `Resources.tp` > 1 re-launches itself under torchrun
+  (with the plan's `SOURCE_TP_ENV`); `kvt answers|fit|eval|score P` run such a node as a torchrun `kvt step`
+  child; `kvt perf` and `kvt fit --stage1-only` (nu sweep) re-launch at the recipe's planned training degree
+  (`kvt.perf.perf_degree`, as the DAG plans stats / fit nodes). `--from-runner` never re-plans.
 * TRAIN+CAPTURE: `kvt/train/**`, `kvt/methods/**`, `kvt/stats/**`, `kvt/fit.py`, `tests/tp/test_train_capture.py`.
   Stage 2: per-rank teacher memo (host budget / N), grads of column-sliced map outputs stay local, shared adapter
   params (low-rank A, mlp U) all-reduced, identical loss on every rank, `resolve_speed` via agree. Stage-1 capture:

@@ -136,7 +136,8 @@ def main() -> None:
     by_kind: dict[str, float] = collections.defaultdict(float)
     count: dict[str, int] = collections.defaultdict(int)
     top = []
-    for e in prof.key_averages():
+    window = prof.key_averages() if args.prof_skip < args.steps and args.prof_steps > 0 else []   # no window: none
+    for e in window:
         dt = getattr(e, "device_time_total", 0.0) or getattr(e, "cuda_time_total", 0.0)
         if e.device_type.name != "CUDA" or not dt:
             continue

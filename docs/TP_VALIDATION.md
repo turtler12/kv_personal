@@ -254,3 +254,61 @@ Graph launch (host) drops from 0.35-0.55 ms to 0.015-0.018 ms. Mid-decode refill
 refill_check.py`: Qwen3-8B, 24 rows of different budgets on 8 fixed slots, so queued rows are prefilled eagerly while
 graphs replay): no hang; greedy and sampled tokens bitwise equal between `=1` and `=0` at TP2 and at TP4; engine wall
 2.98 -> 2.55 s (TP2) and 2.71 -> 2.32 s (TP4) for 3189 tokens.
+
+## 6. Stage 2 without cuDNN on one-off lengths; hand-run commands under TP (round-2 fixer, 2026-10-22)
+
+**cuDNN SDPA plan build.** cuDNN builds a new execution plan for every new sequence length (~0.5 s of host time per
+forward on H200, one per forward since all layers share the shape). Stage 2's single-sequence teacher prefills
+(prefix + continuation) and single-example source prefills each have a length that is seen once, so each paid the full
+build (perf scout, `docs/perf_logs/tp-perf2/`). Now `kvt.models.base.sdpa_no_cudnn()` (a contextvar read by
+`sdpa_first`) drops cuDNN from the priority list (flash, mem-efficient, math, in that order) around
+`PairObjective._teacher_forward` and the `len(exs) == 1` path of `PairObjective.source` (`kvt/train/batching.py`).
+Stage-1 capture at a fixed context and evals keep cuDNN: their shapes repeat, so the plan is cached. Only the kernel
+changes: the same causal softmax with another tiling, and both backends pass `_check_sdpa`. No key changes.
+
+`tests/tp/perf_stage2.py` (`--keep-cudnn` = BEFORE: `sdpa_no_cudnn` off) on Qwen3-1.7B -> 32B sup1k, recompute off,
+n = 64 (16 held-out batches; every step computes fresh teachers, as production does). Both runs held the GPU lock in
+the same session:
+
+| TP2, 8 steps | BEFORE (cuDNN) | AFTER (flash) |
+|---|---|---|
+| steps without a held-out check, s | 9.37, 10.26, 9.05, 10.34, 9.74 (mean 9.75) | 6.02, 7.01, 5.77, 7.07, 6.35 (mean 6.44): **1.51x** |
+| first held-out check (it computes the held-out teachers), s | 32.45 | 18.99 |
+| teacher phase total, s | 82.6 over 160 calls | 42.8 over 128 calls |
+
+| TP1, 5 steps | BEFORE (cuDNN) | AFTER (flash) |
+|---|---|---|
+| steps without a held-out check (1, 3), s | 17.04, 16.33 | 10.22, 9.59: **1.69x** |
+| step with the first held-out teacher pass (2), s | 77.2 | 44.4 |
+| source phase total (single-example prefills, 136 calls), s | 36.5 | 4.1 |
+| teacher phase total, s | 83.3 | 55.4 |
+
+Logs for both tables: `docs/perf_logs/tp-fix-r2/`. Neither table covers Mistral-128B TP4, which was not re-measured.
+The AFTER run took its step-0 held-out KL from the BEFORE run's step-0 cache, so its first held-out teacher pass ran at
+step 4 instead (step 4: 25.5 s). Its other checks are the same in both runs.
+
+**Numerics.** TP1 with the real sup1k map (`--base-map` e60bb6e4a7abb8ec, 16 train / 8 held-out, recompute off, as in
+section 2) AFTER: held-out KL at steps 0 / 5 / 10 was 0.98487 / 0.09846 / 0.07903 at 5.47 s/step. Section 2's cuDNN
+runs gave TP1 0.98580 / - / 0.07973 at 5.57 s/step and TP2 0.98624 / - / 0.07910. The step-0 forward differs by
+9e-4 (0.09 %), the same size as the TP1-vs-TP2 bf16 difference.
+
+**Hand-run commands** (`kvt/cli.py`; CPU tests in `tests/tp/test_cli_launch.py`). The breaker (round 2) found that
+`kvt fit --stage1-only` (the nu sweep) and the hand-run `kvt step` and `kvt answers|fit|eval|score P` ran a
+TP-planned step on the layer split, silently. Now:
+- A plain `kvt step` re-plans its node and re-launches itself under torchrun when `Resources.tp` > 1, with
+  `SOURCE_TP_ENV` set from the plan and the CPU threads split, as the runner does.
+- `kvt answers|fit|eval|score P` run each such node as a torchrun `kvt step` child.
+- `kvt fit --stage1-only` re-launches at `kvt.perf.perf_degree`, which is the training layout the DAG plans for
+  stats / fit nodes. It then runs inside the group, and rank 0 alone restores the durable stats and prints.
+- `--from-runner` never re-plans.
+- `kvt perf` without `--map` or `--preset` is now an argparse error, not a ValueError after start-up.
+
+GPU check of the nu sweep fix, on 4x H200 (`nu_sweep2.log`). The command was plain
+`python -m kvt fit --pair ministral-3b__mistral-128b --map smoke --stage1-only --nu 4,8`, with no torchrun.
+- It printed "tensor parallel 4, re-launched under torchrun" and returned rc 0 in 138 s.
+- Capture of 4 docs took 3 s and the held-out pass 4 s. The breaker's layer-split run took 7 s and 8 s.
+- It wrote the table under `stats/<pair>/<stats_key>/nu-sweep-*`.
+- Results: nu 4 NLL 9.475 / NRMSE 3.02; nu 8 NLL 10.103 / NRMSE 156.
+- The breaker's layer-split run gave nu 4 10.617 / 3.04 and nu 8 9.230 / 144.5. Four 2k docs make an ill-conditioned
+  solve (an NRMSE of about 150 at nu 8), the same as the smoke-recipe caveat of section 4. So these NLLs only show that
+  the run executes. They do not test equivalence between TP and the layer split. That needs a well-conditioned recipe.

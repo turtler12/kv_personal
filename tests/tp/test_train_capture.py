@@ -326,3 +326,56 @@ def _agree_map(rank: int) -> tuple[str, str]:
 def test_agree_map_broadcasts_rank0() -> None:
     (own0, got0), (own1, got1) = spawn(_agree_map, 2, "gloo", threads=2)
     assert own0 != own1 and got0 == got1 == own0
+
+
+def _split_source(rank: int, root: str) -> dict[str, float]:
+    """Stage-2 source prefills split over the ranks (``PairObjective.schedule``, replicated source): every pack's
+    slots (one example per pack, then packs of two) are bitwise the rank's own prefill, stacked like it, and the
+    held-out KLs and a training pack's loss equal the unsplit objective's; a window bounded by ``ahead_bytes``."""
+    from dataclasses import replace
+
+    from kvt.config.schema import KLTerm, LossConfig, LowRankAdapter
+    from kvt.maps.trainable import TrainableMap
+    from kvt.train.batching import PairObjective, Stage2Speed, _stack_base
+    from kvt.train.teacher import TeacherCache
+
+    _fx, src, _ref, sh = _pair(root)
+    base = _base_map(src, _ref)
+    held = _examples(5, seed=4, tag="s")
+    plain = Stage2Speed(recompute=False, src_cache_bytes=0)
+    split = replace(plain, source_bytes=1, ahead_bytes=1 << 40)
+
+    def objective(speed: Stage2Speed) -> PairObjective:
+        return PairObjective(src, sh, TeacherCache(gpu_gb=0.0, host_gb=1.0, disk_dir=None), teacher_topk=None,
+                             speed=speed, device="cpu", memo_train=True)
+
+    o1, o2 = objective(plain), objective(split)
+    errs: dict[str, float] = {"split on": float(not o2.split_source), "plain off": float(o1.split_source)}
+    for size in (1, 2):
+        groups = [held[i:i + size] for i in range(0, len(held), size)]
+        o2.schedule(groups)
+        for j, g in enumerate(groups):
+            want, got = o1._source_forward(g), o2.source(g, heldout=False)
+            for name, per in want.items():
+                for li, (a, b) in enumerate(zip(per, got[name], strict=True)):
+                    errs[f"pack{size}.{j} {name}{li}"] = float(not torch.equal(a, b))
+                errs[f"pack{size}.{j} {name} stacked"] = float((_stack_base(per) is None) != (_stack_base(got[name])
+                                                                                                   is None))
+        errs[f"pack{size} drained"] = float(bool(o2._ahead or o2._ready))
+    m = TrainableMap(base, LowRankAdapter(rank=2, init_std=0.05, alpha=None, train_means=True), ("k", "v"),
+                     device="cpu", tp=sh.tp)
+    k1, k2 = o1.heldout_kls(held, m), o2.heldout_kls(held, m)
+    errs["heldout kls"] = float(k1 != k2)
+    loss = LossConfig(terms={"kl": KLTerm(weight=1.0, divergence="forward", teacher_topk=None)}, reduce="example_mean")
+    o2.schedule([held[:1], held[1:2]])
+    errs["loss"] = float(not torch.equal(o1.losses(held[:1], m, loss), o2.losses(held[:1], m, loss)))
+    o3 = objective(replace(split, ahead_bytes=1))      # no room ahead: windows of one pack, every rank prefills
+    o3.schedule([held[:1], held[1:2]])
+    o3.source(held[:1], heldout=False)
+    errs["window of one"] = float(len(o3._ahead) != 1 or bool(o3._ready))
+    return errs
+
+
+@pytest.mark.parametrize("world", [2, 4])
+def test_split_source_prefill_equals_own(tiny_root: Path, world: int) -> None:
+    _check(spawn(_split_source, world, "gloo", str(tiny_root), threads=8 // world))

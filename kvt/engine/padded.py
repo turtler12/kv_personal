@@ -545,9 +545,11 @@ class PaddedEngine:
         for attempt in (0, 1):
             n_slots, pages = self._pool(run, capacity, fixed,
                                         cap if not attempt else max(_pages(longest + LOOKAHEAD), pages // 2))
-            if pages < _pages(longest + LOOKAHEAD):
-                raise RuntimeError(f"{a.spec.name}: the free memory holds {pages} KV pages, fewer than the longest "
-                                   f"request needs")
+            if pages < _pages(longest + LOOKAHEAD):   # an OOM (every rank alike: pages are agreed): the runner halves
+                free = min(free_bytes(torch.device(d)) for d in set(a.layer_devices)) / 2**30
+                raise torch.OutOfMemoryError(
+                    f"{a.spec.name}: CUDA out of memory: the free memory ({free:.1f} GiB on the fullest device) holds "
+                    f"{pages} KV pages, fewer than the longest request needs ({_pages(longest + LOOKAHEAD)})")
             if tp.is_main:
                 log.info("engine: %d requests, %d slots, %d KV pages", len(run), n_slots, pages)
             tp.lockstep("engine pool", (n_slots, pages))

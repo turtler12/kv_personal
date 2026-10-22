@@ -43,6 +43,7 @@ holds collectives), so the room is the minimum over ranks (:func:`room_bytes`) a
 from __future__ import annotations
 
 import functools
+import os
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -102,6 +103,53 @@ def recompute_layers(layers: Sequence[nn.Module], enabled: bool) -> Iterator[Non
 
 
 # ------------------------------------------------------------------------------------------------- objective
+def _broadcast_slots(slots: Slots | None, *, src: int) -> Slots:
+    """Rank ``src``'s source ``slots`` on every rank (``slots`` = None elsewhere), laid out as there: a slot stacked by
+    ``bridge.stacked`` (its layers views of one ``[B, T, n, w]`` buffer) goes as that one buffer and comes back as the
+    same views; any other slot tensor by tensor."""
+    meta = None
+    if slots is not None:
+        meta = {}
+        for name, per in slots.items():
+            base = _stack_base(per)
+            meta[name] = (("stacked", tuple(base.shape), base.dtype, [t is None for t in per]) if base is not None else
+                          ("list", [None if t is None else (tuple(t.shape), t.dtype) for t in per], None, None))
+    meta = tp.agree_obj(meta, src=src)
+    out: Slots = {}
+    dev = tp.device()
+    for name, (kind, shape, dtype, holes) in meta.items():
+        per = slots[name] if slots is not None else None
+        if kind == "stacked":
+            buf = _stack_base(per) if per is not None else torch.empty(shape, dtype=dtype, device=dev)
+            tp.broadcast(buf, src=src)
+            views = iter(buf.unbind(2))
+            out[name] = [None if hole else next(views) for hole in holes]
+        else:
+            got: list[Tensor | None] = []
+            for j, m in enumerate(shape):
+                if m is None:
+                    got.append(None)
+                    continue
+                t = per[j].contiguous() if per is not None else torch.empty(m[0], dtype=m[1], device=dev)
+                tp.broadcast(t, src=src)
+                got.append(t if per is None else per[j])   # the source rank keeps its own tensor
+            out[name] = got
+    return out
+
+
+def _stack_base(per: Sequence[Tensor | None]) -> Tensor | None:
+    """The contiguous ``[B, T, n, w]`` buffer whose ``unbind(2)`` views are the live tensors of ``per`` in order
+    (``bridge.stacked``), or None."""
+    live = [t for t in per if t is not None]
+    base = live[0]._base if live else None
+    if base is None or base.ndim != 4 or not base.is_contiguous() or base.shape[2] != len(live):
+        return None
+    views = base.unbind(2)
+    ok = all(t.shape == v.shape and t.stride() == v.stride() and t.data_ptr() == v.data_ptr()
+             for t, v in zip(live, views, strict=True))
+    return base if ok else None
+
+
 class PairObjective:
     """The stage-2 objective over a (source, receiver) pair (module doc).
 
@@ -117,6 +165,9 @@ class PairObjective:
         self._rows: dict[int, tuple[Example, Tensor | None]] = {}
         self._src_cache: dict[tuple[int, ...], tuple[tuple[Example, ...], Slots]] = {}
         self.src_cache_bytes = 0
+        self._ahead: list[tuple[Example, ...]] = []                   # scheduled packs (:meth:`schedule`)
+        self._ready: dict[tuple[int, ...], tuple[tuple[Example, ...], Slots]] = {}   # their prefetched slots
+        self.split_source = tp.active and getattr(src, "tp", None) is None and speed.ahead_bytes > 0
         self.head = output_head(tgt)
         self._head_checked = False
         self.packable = speed.pack_bytes > 0 and not speed.recompute and all(
@@ -214,19 +265,56 @@ class PairObjective:
         return self._teacher_pack([ex], [hidden])
 
     # -------------------------------------------------------------------------------------------- source
+    def _source_forward(self, exs: Sequence[Example]) -> Slots:
+        """The source slots of ``exs`` from this rank's own prefill (no grad)."""
+        with torch.no_grad():
+            if len(exs) == 1:   # a one-off length: no per-shape cuDNN plan build (packed sources run flash varlen)
+                with sdpa_no_cudnn():
+                    return bridge.source_slots(self.src, _ids(exs[0].source_ids, self.src.input_device))
+            return bridge.packed_source_slots(self.src, [e.source_ids for e in exs])
+
+    def schedule(self, groups: Sequence[Sequence[Example]]) -> None:
+        """Announce the packs whose sources :meth:`source` is asked for next, in order (tensor parallel with a
+        replicated source: the ranks split those prefills, :meth:`_prefetch`; no-op otherwise). Every rank schedules
+        the same packs (same examples, same plan), so the split is identical on every rank."""
+        if not self.split_source:
+            return
+        self._ahead = [tuple(g) for g in groups if tuple(id(e) for e in g) not in self._src_cache]
+        self._ready.clear()
+
+    def _prefetch(self) -> None:
+        """The next window of scheduled packs, split over the ranks: rank ``i`` prefills the window's pack ``i``
+        (exactly today's call: the source is replicated and its inference forward deterministic, so the slots are
+        bitwise those every rank would compute) and broadcasts them. A window holds at most ``world`` packs whose
+        slots beyond the first fit ``speed.ahead_bytes`` (``Stage2Speed.source_bytes`` per prefix token); a window
+        of one pack is prefilled on every rank, as without tensor parallelism."""
+        sb = self.speed.source_bytes
+        win, extra = [self._ahead.pop(0)], 0
+        while self._ahead and len(win) < tp.world:
+            nb = sb * sum(len(e.source_ids) for e in self._ahead[0])
+            if extra + nb > self.speed.ahead_bytes:
+                break
+            extra += nb
+            win.append(self._ahead.pop(0))
+        if len(win) == 1:
+            self._ready[tuple(id(e) for e in win[0])] = (win[0], self._source_forward(win[0]))
+            return
+        mine = self._source_forward(win[tp.rank]) if tp.rank < len(win) else None
+        for i, exs in enumerate(win):
+            self._ready[tuple(id(e) for e in exs)] = (exs, _broadcast_slots(mine if i == tp.rank else None, src=i))
+        del mine
+
     def source(self, exs: Sequence[Example], *, heldout: bool) -> Slots:
         """The source slots ``[1, sum p, w]`` per layer of the examples ``exs`` one after another (one packed prefill,
-        no grad); held-out ones are kept up to the budget."""
+        no grad; prefetched when scheduled, :meth:`schedule`); held-out ones are kept up to the budget."""
         key = tuple(id(e) for e in exs)
         hit = self._src_cache.get(key)
         if hit is not None:
             return hit[1]
-        with torch.no_grad():
-            if len(exs) == 1:   # a one-off length: no per-shape cuDNN plan build (packed sources run flash varlen)
-                with sdpa_no_cudnn():
-                    slots = bridge.source_slots(self.src, _ids(exs[0].source_ids, self.src.input_device))
-            else:
-                slots = bridge.packed_source_slots(self.src, [e.source_ids for e in exs])
+        if key not in self._ready and self._ahead and tuple(id(e) for e in self._ahead[0]) == key:
+            self._prefetch()
+        ready = self._ready.pop(key, None)
+        slots = ready[1] if ready is not None else self._source_forward(exs)
         if heldout and self.speed.src_cache_bytes > 0:
             nb = sum(t.numel() * t.element_size() for per in slots.values() for t in per if t is not None)
             if self.src_cache_bytes + nb <= self.speed.src_cache_bytes:
@@ -343,8 +431,10 @@ class PairObjective:
         """Per held-out example (input order) its selection KL (no grad, packed forwards; one host read at the
         end)."""
         vals: list[Tensor | None] = [None] * len(examples)
+        packs = self.packs(examples)
+        self.schedule([[examples[i] for i in pack] for pack in packs])
         with torch.no_grad():
-            for pack in self.packs(examples):
+            for pack in packs:
                 exs = [examples[i] for i in pack]
                 teacher = self._teacher_pack(exs, [self.teacher_hidden(e, heldout=True) for e in exs])
                 student, _ = self.student(exs, mapper, map_dtype=map_dtype, heldout=True)
@@ -511,7 +601,10 @@ class Stage2Speed:
     """Resolved exact speed knobs of one stage 2 (recorded, never hashed): recompute, the held-out source cache, the
     pack bound with the per-token bytes packs are planned with (0: one example per forward), and ``map_chunk`` =
     prefix tokens per map application (None: the whole prefix at once; ``bridge.map_chunked``); ``memo_bytes`` = the
-    teacher memo's share of the room (None: an explicit memo size; ``PairObjective`` caps an "auto" memo to it)."""
+    teacher memo's share of the room (None: an explicit memo size; ``PairObjective`` caps an "auto" memo to it);
+    ``source_bytes`` = source slot bytes per prefix token and ``ahead_bytes`` = the room for source slots prefetched
+    ahead of the pack in flight (tensor parallel with a replicated source: the ranks split the source prefills,
+    ``PairObjective.schedule``; 0 = every rank prefills every pack)."""
 
     recompute: bool
     src_cache_bytes: int
@@ -520,6 +613,8 @@ class Stage2Speed:
     prefix_bytes: int = 0
     cont_bytes: int = 0
     memo_bytes: int | None = None
+    source_bytes: int = 0
+    ahead_bytes: int = 0
 
     def example_bytes(self, e: Example) -> int:
         """Estimated bytes of ``e`` in a packed forward (:meth:`PairObjective.packs`)."""
@@ -541,7 +636,9 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
        ``MIN_MAP_CHUNK`` tokens); recompute only shrinks the continuation part, so it is the fallback;
     3. ``map_chunk``: the whole prefix when the longest example fits with its map in one piece, else as many tokens
        as fit (at least ``MIN_MAP_CHUNK``): memory linear in the prefix with a bounded transient (long context);
-    4. the held-out source cache takes what the forwards leave, up to every held-out prefix;
+    4. tensor parallel with a replicated source: up to half of what the forwards leave holds the source slots of
+       ``world - 1`` packs prefetched ahead (``ahead_bytes``; the ranks split the source prefills);
+       the held-out source cache takes what is left, up to every held-out prefix;
     5. ``pack_bytes`` (0 with recompute): the longest example's bytes plus half of the rest; short examples share one
        forward while their estimates fit. Packing pays for launch overhead, which a few examples already amortise,
        while a pack that fills the device leaves the allocator no slack (measured: a check 1.7x slower at 95 GB peak).
@@ -578,14 +675,22 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     left = rooms[dev] - int(shares[dev] * fwd)
     chunk = None if fp.map_token * p_max <= left else max(MIN_MAP_CHUNK, left // fp.map_token)
     left -= fp.map_token * min(p_max, chunk or p_max)
+    ahead = 0
+    if (tp.active and getattr(src, "tp", None) is None and fp.source > 0        # split source prefills (PairObjective)
+            and os.environ.get("KVT_TP_SPLIT_SOURCE", "1") != "0"):            # "0": every rank prefills every pack
+        pack0 = fwd + max(0, most(fp.map_token * min(p_max, chunk or p_max)) - fwd) // 2
+        ratio = max((len(e.prefix) * fp.source / max(1, len(e.prefix) * fp.prefix + len(e.cont) * fp.cont)
+                     for e in (*train, *heldout)), default=0.0)
+        ahead = max(0, min(left // 2, int((tp.world - 1) * ratio * pack0)))   # world - 1 packs' slots, at most
+        left -= ahead
     if speed.heldout_src_cache_gb == "auto":
         src_cache = max(0, min(sum(len(e.prefix) for e in heldout) * fp.source, left))
     else:
         src_cache = int(float(speed.heldout_src_cache_gb) * 2 ** 30)
-    own = fp.map_token * min(p_max, chunk or p_max) + src_cache
+    own = fp.map_token * min(p_max, chunk or p_max) + src_cache + ahead
     plan = Stage2Speed(recompute=recompute, src_cache_bytes=src_cache,
                        pack_bytes=0 if recompute else fwd + max(0, most(own) - fwd) // 2, map_chunk=chunk,
-                       prefix_bytes=fp.prefix, cont_bytes=fp.cont,
+                       prefix_bytes=fp.prefix, cont_bytes=fp.cont, source_bytes=fp.source, ahead_bytes=ahead,
                        memo_bytes=memo if (speed.teacher_memo_gpu_gb if dev.type == "cuda"
                                            else speed.teacher_memo_gb) == "auto" else None)
     return tp.agree_obj(plan) if tp.active else plan       # tensor parallel: every rank runs rank 0's plan

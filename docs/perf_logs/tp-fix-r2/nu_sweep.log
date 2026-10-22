@@ -1,0 +1,210 @@
+kvt fit: tensor parallel 4, re-launched under torchrun
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "<frozen runpy>", line 198, in _run_module_as_main
+[rank1]:   File "<frozen runpy>", line 88, in _run_code
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/__main__.py", line 5, in <module>
+[rank1]:     raise SystemExit(main())
+[rank1]:                      ^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 449, in main
+[rank1]:     return int(args.handler(args))
+[rank1]:                ^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 174, in _fit
+[rank1]:     return _in_group(body)
+[rank1]:            ^^^^^^^^^^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 60, in _in_group
+[rank1]:     return fn()
+[rank1]:            ^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 167, in body
+[rank1]:     fi = fit_inputs(config_context((a.pair,), maps=(a.map,)), a.pair, a.map)
+[rank1]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 255, in fit_inputs
+[rank1]:     return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/pipeline/dag.py", line 138, in cached
+[rank1]:     self.memo[key] = make()
+[rank1]:                      ^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 255, in <lambda>
+[rank1]:     return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
+[rank1]:                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 273, in _fit_inputs
+[rank1]:     docs = doc_set(ctx, m.stage1.docs, src, tgt, tok)
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 209, in doc_set
+[rank1]:     "chat": [tgt.chat, dict(tgt.chat_options)], "data": _data_digest(cfg),
+[rank1]:                                                         ^^^^^^^^^^^^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 191, in _data_digest
+[rank1]:     return atomic.sha256_file(paths.hot(paths.data_manifest_rel(cfg.name)))
+[rank1]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/store/atomic.py", line 283, in sha256_file
+[rank1]:     for chunk in iter_chunks(path, retries=retries, chunk_size=8 * 1024 * 1024):
+[rank1]:                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]:   File "/root/kvc-test/tp-fix-r2/kvt/store/atomic.py", line 65, in iter_chunks
+[rank1]:     with open(path, "rb", buffering=0) as fh:
+[rank1]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: FileNotFoundError: [Errno 2] No such file or directory: '/root/kvt-test/tp-fix-r2/data/generic-mix-v1-mistral-128b/MANIFEST.json'
+[rank3]: Traceback (most recent call last):
+[rank3]:   File "<frozen runpy>", line 198, in _run_module_as_main
+[rank3]:   File "<frozen runpy>", line 88, in _run_code
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/__main__.py", line 5, in <module>
+[rank3]:     raise SystemExit(main())
+[rank3]:                      ^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 449, in main
+[rank3]:     return int(args.handler(args))
+[rank3]:                ^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 174, in _fit
+[rank3]:     return _in_group(body)
+[rank3]:            ^^^^^^^^^^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 60, in _in_group
+[rank3]:     return fn()
+[rank3]:            ^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 167, in body
+[rank3]:     fi = fit_inputs(config_context((a.pair,), maps=(a.map,)), a.pair, a.map)
+[rank3]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 255, in fit_inputs
+[rank3]:     return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/pipeline/dag.py", line 138, in cached
+[rank3]:     self.memo[key] = make()
+[rank3]:                      ^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 255, in <lambda>
+[rank3]:     return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
+[rank3]:                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 273, in _fit_inputs
+[rank3]:     docs = doc_set(ctx, m.stage1.docs, src, tgt, tok)
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 209, in doc_set
+[rank3]:     "chat": [tgt.chat, dict(tgt.chat_options)], "data": _data_digest(cfg),
+[rank3]:                                                         ^^^^^^^^^^^^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 191, in _data_digest
+[rank3]:     return atomic.sha256_file(paths.hot(paths.data_manifest_rel(cfg.name)))
+[rank3]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/store/atomic.py", line 283, in sha256_file
+[rank3]:     for chunk in iter_chunks(path, retries=retries, chunk_size=8 * 1024 * 1024):
+[rank3]:                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]:   File "/root/kvc-test/tp-fix-r2/kvt/store/atomic.py", line 65, in iter_chunks
+[rank3]:     with open(path, "rb", buffering=0) as fh:
+[rank3]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank3]: FileNotFoundError: [Errno 2] No such file or directory: '/root/kvt-test/tp-fix-r2/data/generic-mix-v1-mistral-128b/MANIFEST.json'
+[rank2]: Traceback (most recent call last):
+[rank2]:   File "<frozen runpy>", line 198, in _run_module_as_main
+[rank2]:   File "<frozen runpy>", line 88, in _run_code
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/__main__.py", line 5, in <module>
+[rank2]:     raise SystemExit(main())
+[rank2]:                      ^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 449, in main
+[rank2]:     return int(args.handler(args))
+[rank2]:                ^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 174, in _fit
+[rank2]:     return _in_group(body)
+[rank2]:            ^^^^^^^^^^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 60, in _in_group
+[rank2]:     return fn()
+[rank2]:            ^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 167, in body
+[rank2]:     fi = fit_inputs(config_context((a.pair,), maps=(a.map,)), a.pair, a.map)
+[rank2]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 255, in fit_inputs
+[rank2]:     return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/pipeline/dag.py", line 138, in cached
+[rank2]:     self.memo[key] = make()
+[rank2]:                      ^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 255, in <lambda>
+[rank2]:     return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
+[rank2]:                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 273, in _fit_inputs
+[rank2]:     docs = doc_set(ctx, m.stage1.docs, src, tgt, tok)
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 209, in doc_set
+[rank2]:     "chat": [tgt.chat, dict(tgt.chat_options)], "data": _data_digest(cfg),
+[rank2]:                                                         ^^^^^^^^^^^^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 191, in _data_digest
+[rank2]:     return atomic.sha256_file(paths.hot(paths.data_manifest_rel(cfg.name)))
+[rank2]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/store/atomic.py", line 283, in sha256_file
+[rank2]:     for chunk in iter_chunks(path, retries=retries, chunk_size=8 * 1024 * 1024):
+[rank2]:                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]:   File "/root/kvc-test/tp-fix-r2/kvt/store/atomic.py", line 65, in iter_chunks
+[rank2]:     with open(path, "rb", buffering=0) as fh:
+[rank2]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank2]: FileNotFoundError: [Errno 2] No such file or directory: '/root/kvt-test/tp-fix-r2/data/generic-mix-v1-mistral-128b/MANIFEST.json'
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "<frozen runpy>", line 198, in _run_module_as_main
+[rank0]:   File "<frozen runpy>", line 88, in _run_code
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/__main__.py", line 5, in <module>
+[rank0]:     raise SystemExit(main())
+[rank0]:                      ^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 449, in main
+[rank0]:     return int(args.handler(args))
+[rank0]:                ^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 174, in _fit
+[rank0]:     return _in_group(body)
+[rank0]:            ^^^^^^^^^^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 60, in _in_group
+[rank0]:     return fn()
+[rank0]:            ^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/cli.py", line 167, in body
+[rank0]:     fi = fit_inputs(config_context((a.pair,), maps=(a.map,)), a.pair, a.map)
+[rank0]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 255, in fit_inputs
+[rank0]:     return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/pipeline/dag.py", line 138, in cached
+[rank0]:     self.memo[key] = make()
+[rank0]:                      ^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 255, in <lambda>
+[rank0]:     return ctx.cached(("fit_inputs", pair_name, map_name), lambda: _fit_inputs(ctx, pair_name, map_name))
+[rank0]:                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 273, in _fit_inputs
+[rank0]:     docs = doc_set(ctx, m.stage1.docs, src, tgt, tok)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 209, in doc_set
+[rank0]:     "chat": [tgt.chat, dict(tgt.chat_options)], "data": _data_digest(cfg),
+[rank0]:                                                         ^^^^^^^^^^^^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/fit.py", line 191, in _data_digest
+[rank0]:     return atomic.sha256_file(paths.hot(paths.data_manifest_rel(cfg.name)))
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/store/atomic.py", line 283, in sha256_file
+[rank0]:     for chunk in iter_chunks(path, retries=retries, chunk_size=8 * 1024 * 1024):
+[rank0]:                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/root/kvc-test/tp-fix-r2/kvt/store/atomic.py", line 65, in iter_chunks
+[rank0]:     with open(path, "rb", buffering=0) as fh:
+[rank0]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: FileNotFoundError: [Errno 2] No such file or directory: '/root/kvt-test/tp-fix-r2/data/generic-mix-v1-mistral-128b/MANIFEST.json'
+W1022 10:51:14.264000 299831 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/api.py:908] Sending process 299903 closing signal SIGTERM
+W1022 10:51:14.267000 299831 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/api.py:908] Sending process 299904 closing signal SIGTERM
+W1022 10:51:14.269000 299831 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/api.py:908] Sending process 299905 closing signal SIGTERM
+E1022 10:51:14.385000 299831 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/api.py:882] failed (exitcode: 1) local_rank: 0 (pid: 299902) of binary: /root/kvc-test/tp-fix-r2/.venv/bin/python
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/root/kvc-test/tp-fix-r2/.venv/lib/python3.12/site-packages/torch/distributed/run.py", line 940, in <module>
+    main()
+  File "/root/kvc-test/tp-fix-r2/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 357, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/root/kvc-test/tp-fix-r2/.venv/lib/python3.12/site-packages/torch/distributed/run.py", line 936, in main
+    run(args)
+  File "/root/kvc-test/tp-fix-r2/.venv/lib/python3.12/site-packages/torch/distributed/run.py", line 927, in run
+    elastic_launch(
+  File "/root/kvc-test/tp-fix-r2/.venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 156, in __call__
+    return launch_agent(self._config, self._entrypoint, list(args))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/kvc-test/tp-fix-r2/.venv/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 293, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+kvt FAILED
+------------------------------------------------------------
+Failures:
+  <NO_OTHER_FAILURES>
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-10-22_10:51:14
+  host      : fb1f557b18de
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 299902)
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
