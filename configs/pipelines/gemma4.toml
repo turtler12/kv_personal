@@ -1,7 +1,7 @@
 # Gemma-4-E2B -> Gemma-4-31B (user 2026-10-22; docs/RUN_TRACKER.md, Gemma section): the standard flow.
 #   1. stage-1 knee sweep (outside this file): `kvt fit --pair gemma-4-e2b__gemma-4-31b --map sup1k --stage1-only
 #      --nu ...` -> the user picks nu at the held-out-loss knee; then point `maps` / `arms` at the recipe of that nu
-#      (sup1k = nu 8 is the PLACEHOLDER until then: add a recipe in configs/recipes.toml if the knee is elsewhere);
+#      (done 2026-10-22: no knee over nu 2/4/8/15, lowest held-out NLL at nu 15 = every E2B own-KV layer: sup1k_nu15);
 #   2. stage 2 (KVLingo, the 31B's own answers to generic-selfstudy-v1, cap 1024; answers on OpenRouter, paid);
 #   3. screen6 at n = 100 (`pass = "screen"`), thinking off except zebralogic@on (screen6 pins it), and the pair plot
 #      final_plots/gemma-4-e2b_gemma-4-31b.png.
@@ -20,9 +20,9 @@ pass = "screen"                      # first screen_n items only
 
 [[jobs]]
 pair = "gemma-4-e2b__gemma-4-31b"
-maps = ["sup1k"]
+maps = ["sup1k_nu15"]
 controls = []
-arms = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]
+arms = ["native:source", "map:sup1k_nu15", "native:receiver", "qonly:receiver"]
 
 [[plots]]
 name = "gemma-4-e2b_gemma-4-31b"
