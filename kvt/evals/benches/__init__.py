@@ -17,6 +17,8 @@ zebralogic_cot         reasoning.ZebraBench                         -
 deveval, bcb           generation (frozen eval files)               deveval, bcb
 qmsum                  generation.QmsumBench (all 281 queries)      qmsum (train / val meetings)
 math500                reasoning.Math500Bench                       math500
+ruler                  longctx.RulerBench (pin eval-longctx)        -
+mrcr                   longctx.MrcrBench (pin eval-longctx)         -
 =====================  ===========================================  ==========================================
 """
 
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 from kvt.evals.benches.core import BenchBase
 from kvt.evals.benches.generation import BcbBench, DevEvalBench, QmsumBench
+from kvt.evals.benches.longctx import MrcrBench, RulerBench
 from kvt.evals.benches.options import option_benches
 from kvt.evals.benches.reasoning import Math500Bench, ZebraBench
 
@@ -37,6 +40,8 @@ BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     QmsumBench(name="qmsum", task="qmsum", version="v2"),
     Math500Bench(name="math500", task="math500"),
     BcbBench(name="bcb", task="bcb"),
+    RulerBench(name="ruler"),
+    MrcrBench(name="mrcr"),
 )}
 
 

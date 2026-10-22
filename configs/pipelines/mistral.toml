@@ -10,7 +10,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
 allow_paid = false                   # no paid judge or OpenRouter generation in screen6
 screen_n = 100
-evals = ["arc", "quality", "longbench2", "deveval", "math500", "zebralogic@off"]   # screen6, ZebraLogic thinking off
+evals = ["arc", "quality", "longbench2", "deveval", "math500", "zebralogic@off", "ruler", "mrcr"]   # screen8, ZebraLogic off
 think = ["off"]                      # the receiver never thinks
 pass = "screen"                      # first screen_n items only
 

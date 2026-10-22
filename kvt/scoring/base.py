@@ -49,6 +49,9 @@ SCORERS: dict[str, ScorerInfo] = {s.name: s for s in (
     # QMSum key-fact recall judged by the pinned Gemini endpoint (old tools/qmsum_score.py SCORER_VERSION).
     ScorerInfo("qmsum_judge", "kvt.scoring.qmsum_judge", "v1", "qmsum-score-v1", harness=False,
                endpoint="qmsum-judge-gemini-2.5-flash"),
+    # RULER string match (all / part) and OpenAI MRCR SequenceMatcher grade (fair-evals, 2026-10-22); no legacy scores.
+    ScorerInfo("ruler", "kvt.scoring.ruler", "v1", None, harness=False, endpoint=None),
+    ScorerInfo("mrcr", "kvt.scoring.mrcr", "v1", None, harness=False, endpoint=None),
 )}
 
 

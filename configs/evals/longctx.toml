@@ -1,0 +1,57 @@
+# Synthetic long-context datasets (fair-evals, 2026-10-22; kvt/evals/benches/longctx.py, data pin eval-longctx): long
+# prefill, bounded output, scored in Python (no judge). The context piece is the haystack / conversation (the source
+# prefills it), the question piece the ask; thinking off (generate, the nothink profile), one pass at budget_first
+# (no retry). Items whose prompt + budget_first exceed a pair's window are beyond it (kvt.evals.lengths), never run.
+# ruler = RULER (simonjegou/ruler: 13 tasks x 4k / 8k / 16k), 10 items per (length, task), round-robin, so the first
+#         100 (the screen) cover every task and length; budget 128 = the set's largest max_new_tokens; scorer ruler.
+# mrcr  = OpenAI MRCR (openai/mrcr, 2 / 4 / 8 needles, 4k ... 1M-token conversations), 10 per (needles, length bin),
+#         every one screened (screen_all: at 32k only the shorter bins fit); budget 1280 >= the longest reference
+#         (3,886 characters); scorer mrcr (prefix check + SequenceMatcher ratio, the dataset card's grade).
+# Format: configs/evals/short.toml header.
+
+extends = "_defaults"
+
+[defaults]
+split = "ctx"
+order = "bench"
+task_splits = false
+chance = "none"
+data = ["eval-longctx"]
+[defaults.prompt]
+chat_instruction = ""
+
+[defaults.off]
+mode = "generate"
+format = "chat"
+sampling = "nothink"
+budget_retry = "none"
+score_after_think = false
+
+[ruler]
+modes = ["off"]
+input = "long"
+output = "short"
+bench = "ruler"
+n = 390
+scorer = "ruler"
+label = "RULER (4k-16k)"
+[ruler.prompt]
+context = "{context}"
+question = "{question}\n\nAnswer in the form: {answer_prefix} ..."
+[ruler.off]
+budget_first = 128
+
+[mrcr]
+modes = ["off"]
+input = "long"
+output = "long"
+bench = "mrcr"
+n = 240
+screen_all = true
+scorer = "mrcr"
+label = "MRCR (OpenAI)"
+[mrcr.prompt]
+context = "{transcript}"
+question = "{ask}"
+[mrcr.off]
+budget_first = 1280

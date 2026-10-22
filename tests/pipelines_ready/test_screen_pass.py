@@ -61,7 +61,8 @@ def _digests(dag: Dag) -> dict[str, str]:
 def test_committed_file_is_stage_2(stages: tuple[PlanContext, list[Dag]]) -> None:
     ctx, dags = stages
     pipe = ctx.pipeline
-    evals = ("screen6", "deveval@on", "math500@on")    # + DevEval / MATH-500 with reasoning on (user, 2026-10-21)
+    evals = ("screen8", "deveval@on", "math500@on")    # + DevEval / MATH-500 with reasoning on (user, 2026-10-21);
+    # screen8 = screen6 + RULER + MRCR (fair-evals, user 2026-10-22)
     assert (pipe.evals, pipe.think, pipe.pass_, pipe.screen_n) == (evals, ("off",), "full", 100)
     assert all((j.evals, j.think) == (evals, ("off",)) for j in pipe.jobs)   # inherited from the pipeline
     committed, stage2 = _digests(plan(ctx)), _digests(dags[1])

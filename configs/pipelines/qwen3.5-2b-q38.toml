@@ -12,7 +12,7 @@ retries = 3
 retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
 allow_paid = false                   # no paid judge or OpenRouter generation in screen6
 screen_n = 100
-evals = ["screen6"]                  # arc@off, quality@off, longbench2@off, deveval@off, math500@off, zebralogic@on
+evals = ["screen8"]                  # screen6 (arc, quality, longbench2, deveval, math500 off; zebralogic on) + ruler, mrcr
 think = ["off"]                      # thinking mode of every unpinned dataset (screen6 pins zebralogic@on)
 pass = "screen"                      # first screen_n items only
 

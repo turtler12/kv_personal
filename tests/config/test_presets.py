@@ -99,7 +99,9 @@ def test_endpoints() -> None:
 def test_eval_registry() -> None:
     reg = load_evals()
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "core13": 13, "screen6": 6,
-                                                           "think_only": 10, "mistral13": 13, "off12": 12, "ernie3": 3}
+                                                           "screen8": 8, "think_only": 10, "mistral13": 13, "off12": 12,
+                                                           "ernie3": 3}
+    assert list(reg.suites["screen8"]) == [*reg.suites["screen6"], "ruler", "mrcr"]
     assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval@on", "bcb@on"}
     off = ("off",)
     # the Qwen ladder suite (user, 2026-10-21): mistral13 with ZebraLogic pinned on; with think off only it thinks
@@ -107,11 +109,11 @@ def test_eval_registry() -> None:
     assert list(core13) == [e if e != "zebralogic@off" else "zebralogic@on" for e in mistral13]
     assert [i for i in core13 if reg.evals[i].thinking] == ["zebralogic@on"]
     assert set(reg.select(("screen6",), off)) <= set(core13)
-    assert len(reg.datasets) == 13 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
-                                                                                               "arc"}
+    assert len(reg.datasets) == 15 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
+                                                                                               "arc", "ruler", "mrcr"}
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
     assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {   # no task pool: short QA,
-        f"{d}@traces" for d in reg.datasets if d not in ("hellaswag", "piqa", "arc", *RETIRED_TASKS)}   # RETIRED_TASKS
+        f"{d}@traces" for d in reg.datasets if d not in ("hellaswag", "piqa", "arc", "ruler", "mrcr", *RETIRED_TASKS)}   # RETIRED_TASKS
     assert all(e.dataset in reg.datasets and e.output == reg.evals[f"{e.dataset}@{reg.datasets[e.dataset][0]}"].output
                for e in reg.evals.values())                                       # output is per dataset
     g = load_globals()
@@ -173,13 +175,13 @@ def test_recipes_load() -> None:
 
 def test_mistral_job_is_screen6_thinking_off() -> None:
     """The Mistral run (user, 2026-10-21): the ladder's screen6 at n = 100, ZebraLogic as the never-thinking
-    receiver's visible-CoT protocol (zebralogic@off)."""
+    receiver's visible-CoT protocol (zebralogic@off); + RULER and MRCR since fair-evals (screen8, 2026-10-22)."""
     reg = load_evals()
     pipe = _pipeline("mistral")
     (job,) = pipe.jobs
     ids = list(job.eval_ids(reg))
-    screen6 = [i.replace("zebralogic@on", "zebralogic@off") for i in reg.select(("screen6",), ("off",))]
-    assert job.think == ("off",) and ids == screen6 and not any(reg.evals[i].thinking for i in ids)
+    screen8 = [i.replace("zebralogic@on", "zebralogic@off") for i in reg.select(("screen8",), ("off",))]
+    assert job.think == ("off",) and ids == screen8 and not any(reg.evals[i].thinking for i in ids)
     assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
 
 
@@ -475,12 +477,13 @@ def test_job_evals_are_what_ran() -> None:
     # the ladder runs screen6 as committed, then core13 (user, 2026-10-21); the 8B task study adds the long-QA
     # thinking-on evals its task maps / controls are evaluated on (own_task)
     screen6 = list(reg.select(("screen6",), ("off",)))
-    assert set(map(tuple, ids("ladder-qwen1.7b").values())) == {tuple(screen6 + ["deveval@on", "math500@on"])}
+    screen8 = list(reg.select(("screen8",), ("off",)))         # screen6 + RULER + MRCR (fair-evals, user 2026-10-22)
+    assert set(map(tuple, ids("ladder-qwen1.7b").values())) == {tuple(screen8 + ["deveval@on", "math500@on"])}
     assert set(screen6) < set(core13)
     assert ids("qwen8b-task") == {"qwen3-1.7b__qwen3-8b": core13 + [
         "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]}
     assert ids("mistral") == {"ministral-3b__mistral-128b": [i.replace("zebralogic@on", "zebralogic@off")
-                                                             for i in screen6]}
+                                                             for i in screen8]}
     glm = ids("glm")["glm4.7-flash__glm5.3"]
     assert glm == list(reg.select(("think_only",), ("on",))) and len(glm) == 10
     assert set(glm) == {f"{d}@on" for d, m in reg.datasets.items() if "on" in m}           # every thinking-on eval
