@@ -1,0 +1,2546 @@
+{
+  "all_equal": false,
+  "mismatch_count": 8,
+  "mismatch_indices": [
+    13,
+    16,
+    42,
+    49,
+    55,
+    65,
+    87,
+    95
+  ],
+  "prompt_token_max": 32617,
+  "prompt_token_min": 14257,
+  "requested_cases": 100,
+  "rows": [
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 60.3000636387128,
+        "first_answer_ms": 593.9761980262119,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-e7c897607d5f4f428e19861bc0d70aba",
+        "response_sha256": "49b7b3fb76598bae3827b5dc65c4278915e953f04d334d1b989685a98899b4a9",
+        "response_text": "The verification color is amber and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 593.9761980262119,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 22509,
+          "total_tokens": 22517
+        },
+        "wall_ms": 710.0623110018205
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.86461475558717,
+        "first_answer_ms": 508.7083099933807,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-35394a877c4c4db8893eb88b2e4f419f",
+        "response_sha256": "49b7b3fb76598bae3827b5dc65c4278915e953f04d334d1b989685a98899b4a9",
+        "response_text": "The verification color is amber and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 508.7083099933807,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 22509,
+          "total_tokens": 22517
+        },
+        "wall_ms": 684.3026319984347
+      },
+      "equal": true,
+      "expected": "amber harbor",
+      "index": 0,
+      "repeat": 1404,
+      "saved_ms": 85.26788803283125
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 26.877557300932267,
+        "first_answer_ms": 400.17840001382865,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-6cfea714ac48446eb32eb15308037b1c",
+        "response_sha256": "1b36eccf46bd99a13c7080bdb0f50c41e25d0ffbba691da8840841d61ab3379e",
+        "response_text": "violet quartz",
+        "sse_chunks": 6,
+        "ttft_ms": 400.17840001382865,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 15917,
+          "total_tokens": 15920
+        },
+        "wall_ms": 474.589924007887
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 25.934054859431193,
+        "first_answer_ms": 360.52217602264136,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-263a513955b645d4b0ad3e9cb3ae59c2",
+        "response_sha256": "1b36eccf46bd99a13c7080bdb0f50c41e25d0ffbba691da8840841d61ab3379e",
+        "response_text": "violet quartz",
+        "sse_chunks": 6,
+        "ttft_ms": 360.52217602264136,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 15917,
+          "total_tokens": 15920
+        },
+        "wall_ms": 437.64085302245803
+      },
+      "equal": true,
+      "expected": "violet quartz",
+      "index": 1,
+      "repeat": 992,
+      "saved_ms": 39.65622399118729
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 41.94158559496762,
+        "first_answer_ms": 836.7958499875385,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-b694c3e1ff804521ba3ac1021d07e7b2",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 836.7958499875385,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 29925,
+          "total_tokens": 29929
+        },
+        "wall_ms": 908.3239040046465
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.71567036865258,
+        "first_answer_ms": 688.6659669980872,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-e4f1bb123ee6453a842e54f7b828e8d2",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 688.6659669980872,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 29925,
+          "total_tokens": 29929
+        },
+        "wall_ms": 789.6228009776678
+      },
+      "equal": true,
+      "expected": "cobalt willow",
+      "index": 2,
+      "repeat": 1660,
+      "saved_ms": 148.1298829894513
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 47.51306858169895,
+        "first_answer_ms": 352.12482197675854,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-bd7b8f3b6c21480f9de7bfc7239e755d",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 352.12482197675854,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 14265,
+          "total_tokens": 14269
+        },
+        "wall_ms": 415.2653449855279
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.86196278034326,
+        "first_answer_ms": 317.9743700020481,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-78d81b0727474200a9e7f38cf9894521",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 317.9743700020481,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 14265,
+          "total_tokens": 14269
+        },
+        "wall_ms": 418.43662099563517
+      },
+      "equal": true,
+      "expected": "scarlet falcon",
+      "index": 3,
+      "repeat": 790,
+      "saved_ms": 34.15045197471045
+    },
+    {
+      "expected": "cerulean raven",
+      "index": 4,
+      "repeat": 2061,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 29.586309139460017,
+        "first_answer_ms": 676.259588013636,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-14a7f98d85ac46ff97db87f42ea41792",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 676.259588013636,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 25137,
+          "total_tokens": 25141
+        },
+        "wall_ms": 777.6578390039504
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 27.66744869703124,
+        "first_answer_ms": 576.0517909948248,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-9dcec37522034a36ba8d75f7a088aebc",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 576.0517909948248,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 25137,
+          "total_tokens": 25141
+        },
+        "wall_ms": 684.4824610161595
+      },
+      "equal": true,
+      "expected": "saffron canyon",
+      "index": 5,
+      "repeat": 1394,
+      "saved_ms": 100.2077970188111
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 27.170280502738613,
+        "first_answer_ms": 358.1157120061107,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-b1634863286f476198201b3b4e3d3a5f",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 358.1157120061107,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 14257,
+          "total_tokens": 14260
+        },
+        "wall_ms": 431.72555198543705
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 26.441273497858987,
+        "first_answer_ms": 324.7806250001304,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-59235be71c794451bf072bb400b45f64",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 324.7806250001304,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 14257,
+          "total_tokens": 14260
+        },
+        "wall_ms": 400.41994699276984
+      },
+      "equal": true,
+      "expected": "indigo cedar",
+      "index": 6,
+      "repeat": 836,
+      "saved_ms": 33.33508700598031
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.63694014948737,
+        "first_answer_ms": 875.0014890101738,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-740e86969a394f08aad285768ff9f239",
+        "response_sha256": "5a45326bd5d202832c4c09def78d2d6b1e2979ad18038ed31afcc805fb4dcce5",
+        "response_text": "The color is crimson and the object is",
+        "sse_chunks": 11,
+        "ttft_ms": 875.0014890101738,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 30973,
+          "total_tokens": 30981
+        },
+        "wall_ms": 1047.2585530078504
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.11481278702805,
+        "first_answer_ms": 724.032411002554,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-6ff56a8048b0472a805495077ddd2435",
+        "response_sha256": "5a45326bd5d202832c4c09def78d2d6b1e2979ad18038ed31afcc805fb4dcce5",
+        "response_text": "The color is crimson and the object is",
+        "sse_chunks": 11,
+        "ttft_ms": 724.032411002554,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 30973,
+          "total_tokens": 30981
+        },
+        "wall_ms": 902.9927460069302
+      },
+      "equal": true,
+      "expected": "crimson comet",
+      "index": 7,
+      "repeat": 1933,
+      "saved_ms": 150.96907800761983
+    },
+    {
+      "expected": "amber harbor",
+      "index": 8,
+      "repeat": 2493,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "violet quartz",
+      "index": 9,
+      "repeat": 2250,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.716534112995706,
+        "first_answer_ms": 575.2719090087339,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-bfa4a4f09a4e4af6a16bb69d031f924a",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 575.2719090087339,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 22009,
+          "total_tokens": 22013
+        },
+        "wall_ms": 672.9391780099832
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.90361556855629,
+        "first_answer_ms": 488.87690601986833,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-517c87cc549241ffab37e6ea17afff37",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 488.87690601986833,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 22009,
+          "total_tokens": 22013
+        },
+        "wall_ms": 589.1992230026517
+      },
+      "equal": true,
+      "expected": "cobalt willow",
+      "index": 10,
+      "repeat": 1156,
+      "saved_ms": 86.3950029888656
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.28665195242079,
+        "first_answer_ms": 692.9088110045996,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-8f12eb71081c495395588f32b263675d",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 692.9088110045996,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 25885,
+          "total_tokens": 25889
+        },
+        "wall_ms": 791.9623480120208
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.882346919233026,
+        "first_answer_ms": 530.9082139865495,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-7cf72a903da44ca88f737052cfe1817c",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 530.9082139865495,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 25885,
+          "total_tokens": 25889
+        },
+        "wall_ms": 631.3019350054674
+      },
+      "equal": true,
+      "expected": "scarlet falcon",
+      "index": 11,
+      "repeat": 1360,
+      "saved_ms": 162.00059701805003
+    },
+    {
+      "expected": "cerulean raven",
+      "index": 12,
+      "repeat": 2685,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.595301969593823,
+        "first_answer_ms": 835.915097995894,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-5e30c38b069a461b8d214448c4d5814f",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 835.915097995894,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 31604,
+          "total_tokens": 31608
+        },
+        "wall_ms": 933.9693679939955
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.79569707370433,
+        "first_answer_ms": 734.7292320046108,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-30e04c03bea749ff972ad9406e881ea5",
+        "response_sha256": "b0bd59a2035c19bd9a8847eac08322379aa7d269b4f50d6430cad85128c0e264",
+        "response_text": "The verification color is saffron and",
+        "sse_chunks": 11,
+        "ttft_ms": 734.7292320046108,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 31604,
+          "total_tokens": 31612
+        },
+        "wall_ms": 910.6276460224763
+      },
+      "equal": false,
+      "expected": "saffron canyon",
+      "index": 13,
+      "repeat": 1661,
+      "saved_ms": 101.18586599128321
+    },
+    {
+      "expected": "indigo cedar",
+      "index": 14,
+      "repeat": 2138,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 41.13189909543363,
+        "first_answer_ms": 511.14920200780034,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-b1735696f25a4714a9f846025e148d76",
+        "response_sha256": "e3aa782e14c383ef159beb2f7385c60b9597593f5f920d2e107ee83e1a818adc",
+        "response_text": "The verification color is crimson and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 511.14920200780034,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 21431,
+          "total_tokens": 21439
+        },
+        "wall_ms": 681.3334180042148
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.78608793937842,
+        "first_answer_ms": 434.19819499831647,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-002ca6104ff742848d5468f71b3d3aad",
+        "response_sha256": "e3aa782e14c383ef159beb2f7385c60b9597593f5f920d2e107ee83e1a818adc",
+        "response_text": "The verification color is crimson and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 434.19819499831647,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 21431,
+          "total_tokens": 21439
+        },
+        "wall_ms": 610.1390919939149
+      },
+      "equal": true,
+      "expected": "crimson comet",
+      "index": 15,
+      "repeat": 1258,
+      "saved_ms": 76.95100700948387
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 41.10613147128519,
+        "first_answer_ms": 598.5456330236048,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-34d37181b3964188a3d43f21fe0c3f64",
+        "response_sha256": "49b7b3fb76598bae3827b5dc65c4278915e953f04d334d1b989685a98899b4a9",
+        "response_text": "The verification color is amber and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 598.5456330236048,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 24253,
+          "total_tokens": 24261
+        },
+        "wall_ms": 768.8365300127771
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 19.79279281713204,
+        "first_answer_ms": 546.6204690164886,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-eb5a5d2bf66d4a47bffb81840fefa84b",
+        "response_sha256": "9f5fe36ecd7e35131ee4dc86c4556135372cc7c86cd76ac43e684a097541221c",
+        "response_text": "amber harbor",
+        "sse_chunks": 5,
+        "ttft_ms": 546.6204690164886,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 24253,
+          "total_tokens": 24255
+        },
+        "wall_ms": 597.1439100103453
+      },
+      "equal": false,
+      "expected": "amber harbor",
+      "index": 16,
+      "repeat": 1424,
+      "saved_ms": 51.92516400711611
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 26.940994238594325,
+        "first_answer_ms": 699.8043020139448,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-46f17611600347bb90799823b515ebcd",
+        "response_sha256": "1b36eccf46bd99a13c7080bdb0f50c41e25d0ffbba691da8840841d61ab3379e",
+        "response_text": "violet quartz",
+        "sse_chunks": 6,
+        "ttft_ms": 699.8043020139448,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 25749,
+          "total_tokens": 25752
+        },
+        "wall_ms": 774.0406120137777
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 25.921551337054662,
+        "first_answer_ms": 535.486586013576,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-d168f77f15954bb8b4ee458d94a823b6",
+        "response_sha256": "1b36eccf46bd99a13c7080bdb0f50c41e25d0ffbba691da8840841d61ab3379e",
+        "response_text": "violet quartz",
+        "sse_chunks": 6,
+        "ttft_ms": 535.486586013576,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 25749,
+          "total_tokens": 25752
+        },
+        "wall_ms": 612.6424619869795
+      },
+      "equal": true,
+      "expected": "violet quartz",
+      "index": 17,
+      "repeat": 1512,
+      "saved_ms": 164.31771600036882
+    },
+    {
+      "expected": "cobalt willow",
+      "index": 18,
+      "repeat": 2511,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "scarlet falcon",
+      "index": 19,
+      "repeat": 2181,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "cerulean raven",
+      "index": 20,
+      "repeat": 2432,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 29.956185186716663,
+        "first_answer_ms": 492.2005189873744,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-975b83c32e464776abb05d44cf1e535f",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 492.2005189873744,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 19349,
+          "total_tokens": 19353
+        },
+        "wall_ms": 592.3467819811776
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.897407646233564,
+        "first_answer_ms": 426.17261901614256,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-2297e0972974471e9815cc2b80c138d3",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 426.17261901614256,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 19349,
+          "total_tokens": 19353
+        },
+        "wall_ms": 526.5157670073677
+      },
+      "equal": true,
+      "expected": "saffron canyon",
+      "index": 21,
+      "repeat": 1016,
+      "saved_ms": 66.02789997123182
+    },
+    {
+      "expected": "indigo cedar",
+      "index": 22,
+      "repeat": 2267,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "crimson comet",
+      "index": 23,
+      "repeat": 2547,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "amber harbor",
+      "index": 24,
+      "repeat": 2476,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "violet quartz",
+      "index": 25,
+      "repeat": 2584,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "cobalt willow",
+      "index": 26,
+      "repeat": 2375,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 29.94959841502938,
+        "first_answer_ms": 357.6572309830226,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-8620997127424b5baaaad7a7fc8eaa76",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 357.6572309830226,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 16081,
+          "total_tokens": 16085
+        },
+        "wall_ms": 457.8255189990159
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.566519053262148,
+        "first_answer_ms": 358.5584620013833,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-f85d345bf2884b95a07db836cf22d020",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 358.5584620013833,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 16081,
+          "total_tokens": 16085
+        },
+        "wall_ms": 460.0245830079075
+      },
+      "equal": true,
+      "expected": "scarlet falcon",
+      "index": 27,
+      "repeat": 844,
+      "saved_ms": -0.9012310183607042
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 32.22394534079503,
+        "first_answer_ms": 442.340771027375,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-3d97bae86ff641e985b167f263d34845",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 442.340771027375,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 17645,
+          "total_tokens": 17650
+        },
+        "wall_ms": 566.472064005211
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 31.221353434096613,
+        "first_answer_ms": 388.929331995314,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-251f322225ee485187f00789ac389670",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 388.929331995314,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 17645,
+          "total_tokens": 17650
+        },
+        "wall_ms": 517.0467759890016
+      },
+      "equal": true,
+      "expected": "cerulean raven",
+      "index": 28,
+      "repeat": 880,
+      "saved_ms": 53.411439032061026
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.453462725602364,
+        "first_answer_ms": 603.7283270270564,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-bdfe5f0c438a4a558c25ef11e4631b34",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 603.7283270270564,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 24631,
+          "total_tokens": 24635
+        },
+        "wall_ms": 702.2392920043785
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.39159515411572,
+        "first_answer_ms": 552.2852930007502,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-045b6b51df244a13a715fd958d7e6002",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 552.2852930007502,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 24631,
+          "total_tokens": 24635
+        },
+        "wall_ms": 654.3552890070714
+      },
+      "equal": true,
+      "expected": "saffron canyon",
+      "index": 29,
+      "repeat": 1294,
+      "saved_ms": 51.44303402630612
+    },
+    {
+      "expected": "indigo cedar",
+      "index": 30,
+      "repeat": 2541,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "crimson comet",
+      "index": 31,
+      "repeat": 2600,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "amber harbor",
+      "index": 32,
+      "repeat": 1948,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "violet quartz",
+      "index": 33,
+      "repeat": 1973,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.262949315815785,
+        "first_answer_ms": 355.7489719823934,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-83ff52e3a2c0476ab6ba98072185452d",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 355.7489719823934,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 14561,
+          "total_tokens": 14565
+        },
+        "wall_ms": 454.88008999382146
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.611452434901814,
+        "first_answer_ms": 323.40910198399797,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-c2513bee0b3c403a92d50d25bdf2eccd",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 323.40910198399797,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 14561,
+          "total_tokens": 14565
+        },
+        "wall_ms": 424.7212549962569
+      },
+      "equal": true,
+      "expected": "cobalt willow",
+      "index": 34,
+      "repeat": 764,
+      "saved_ms": 32.33986999839544
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.04851994723322,
+        "first_answer_ms": 710.3788109961897,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-20b26bfbc266484b851b08504dbc66c7",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 710.3788109961897,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 26360,
+          "total_tokens": 26364
+        },
+        "wall_ms": 810.2173389925156
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.372671978678664,
+        "first_answer_ms": 597.969195980113,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-304179ebf65e4cde9e1c494b666f7946",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 597.969195980113,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 26360,
+          "total_tokens": 26364
+        },
+        "wall_ms": 700.1049499958754
+      },
+      "equal": true,
+      "expected": "scarlet falcon",
+      "index": 35,
+      "repeat": 1385,
+      "saved_ms": 112.40961501607671
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 32.58104647028866,
+        "first_answer_ms": 886.1154909827746,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-7108c5ea57674abdabf967e334627cdd",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 886.1154909827746,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 31585,
+          "total_tokens": 31590
+        },
+        "wall_ms": 1008.886255993275
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 31.75039213655743,
+        "first_answer_ms": 674.0507350186817,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-91f0832a66f84847a0915bba978e98e3",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 674.0507350186817,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 31585,
+          "total_tokens": 31590
+        },
+        "wall_ms": 800.0334310054313
+      },
+      "equal": true,
+      "expected": "cerulean raven",
+      "index": 36,
+      "repeat": 1577,
+      "saved_ms": 212.0647559640929
+    },
+    {
+      "expected": "saffron canyon",
+      "index": 37,
+      "repeat": 1913,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "indigo cedar",
+      "index": 38,
+      "repeat": 2422,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "crimson comet",
+      "index": 39,
+      "repeat": 2192,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 20.008630917941808,
+        "first_answer_ms": 504.8242670018226,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-90ebf28b94d14c88bfe48eba7cdf4b8c",
+        "response_sha256": "9f5fe36ecd7e35131ee4dc86c4556135372cc7c86cd76ac43e684a097541221c",
+        "response_text": "amber harbor",
+        "sse_chunks": 5,
+        "ttft_ms": 504.8242670018226,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 21295,
+          "total_tokens": 21297
+        },
+        "wall_ms": 554.8026990145445
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 19.17552821795811,
+        "first_answer_ms": 479.3859999917913,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-db54ecf2cbd442ea9efe831d8866f185",
+        "response_sha256": "9f5fe36ecd7e35131ee4dc86c4556135372cc7c86cd76ac43e684a097541221c",
+        "response_text": "amber harbor",
+        "sse_chunks": 5,
+        "ttft_ms": 479.3859999917913,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 21295,
+          "total_tokens": 21297
+        },
+        "wall_ms": 531.5358020015992
+      },
+      "equal": true,
+      "expected": "amber harbor",
+      "index": 40,
+      "repeat": 1250,
+      "saved_ms": 25.438267010031268
+    },
+    {
+      "expected": "violet quartz",
+      "index": 41,
+      "repeat": 2368,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.83237829741475,
+        "first_answer_ms": 913.5631370008923,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-3c4d0a146c8a4f07b2c9e107af89a1b2",
+        "response_sha256": "ce0d8cc1bd0fcdbf4d5790baa8adc72e77ade8ad6b2cb0d1046afac69110de89",
+        "response_text": "The verification record states that the color is",
+        "sse_chunks": 11,
+        "ttft_ms": 913.5631370008923,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 32117,
+          "total_tokens": 32125
+        },
+        "wall_ms": 1084.9957180034835
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 38.58033707021032,
+        "first_answer_ms": 744.7264409856871,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-a40aaefd1536416c815f6fcaa67ee748",
+        "response_sha256": "2a6824abaafefb7b70081ece31076cd417cfdf6699207e94acba22e5bc3ea1ac",
+        "response_text": "The verification record 42 states that",
+        "sse_chunks": 11,
+        "ttft_ms": 744.7264409856871,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 32117,
+          "total_tokens": 32125
+        },
+        "wall_ms": 926.1660169868264
+      },
+      "equal": false,
+      "expected": "cobalt willow",
+      "index": 42,
+      "repeat": 1688,
+      "saved_ms": 168.83669601520523
+    },
+    {
+      "expected": "scarlet falcon",
+      "index": 43,
+      "repeat": 2631,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 32.23920328868349,
+        "first_answer_ms": 498.6873360176105,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-79fa6a735c2b4bb4a1549247f31f4233",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 498.6873360176105,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 19505,
+          "total_tokens": 19510
+        },
+        "wall_ms": 622.7598809928168
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 30.756098623756284,
+        "first_answer_ms": 433.0481920042075,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-7b2b0ceae59d4553b592af3f09c6b86d",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 433.0481920042075,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 19505,
+          "total_tokens": 19510
+        },
+        "wall_ms": 563.1036990089342
+      },
+      "equal": true,
+      "expected": "cerulean raven",
+      "index": 44,
+      "repeat": 973,
+      "saved_ms": 65.63914401340298
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.43267380093883,
+        "first_answer_ms": 560.3691359865479,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-883b4a1d2f27462e85d61663582688d6",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 560.3691359865479,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 21705,
+          "total_tokens": 21709
+        },
+        "wall_ms": 658.9473949861713
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.793305374057194,
+        "first_answer_ms": 482.12721801246516,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-3d72df4c43774f009730ed7c9dae0bf6",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 482.12721801246516,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 21705,
+          "total_tokens": 21709
+        },
+        "wall_ms": 582.8209799947217
+      },
+      "equal": true,
+      "expected": "saffron canyon",
+      "index": 45,
+      "repeat": 1140,
+      "saved_ms": 78.24191797408275
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 26.865049655537653,
+        "first_answer_ms": 646.9137670064811,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-2b53dea315c649c689c4d61a04c8956b",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 646.9137670064811,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 25803,
+          "total_tokens": 25806
+        },
+        "wall_ms": 721.3599350070581
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 26.306931307182353,
+        "first_answer_ms": 535.2541330212262,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-78930e0fd8644df6986ea1041fa09d31",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 535.2541330212262,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 25803,
+          "total_tokens": 25806
+        },
+        "wall_ms": 611.2797240202781
+      },
+      "equal": true,
+      "expected": "indigo cedar",
+      "index": 46,
+      "repeat": 1431,
+      "saved_ms": 111.65963398525491
+    },
+    {
+      "expected": "crimson comet",
+      "index": 47,
+      "repeat": 2045,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 20.185898802373313,
+        "first_answer_ms": 669.271546008531,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-a1ff6417016e4071be8b651187d415fb",
+        "response_sha256": "9f5fe36ecd7e35131ee4dc86c4556135372cc7c86cd76ac43e684a097541221c",
+        "response_text": "amber harbor",
+        "sse_chunks": 5,
+        "ttft_ms": 669.271546008531,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 26412,
+          "total_tokens": 26414
+        },
+        "wall_ms": 718.8110790157225
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 19.715613314382804,
+        "first_answer_ms": 549.6259089850355,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-a73e4b3c809943ca9084770237be44ae",
+        "response_sha256": "9f5fe36ecd7e35131ee4dc86c4556135372cc7c86cd76ac43e684a097541221c",
+        "response_text": "amber harbor",
+        "sse_chunks": 5,
+        "ttft_ms": 549.6259089850355,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 26412,
+          "total_tokens": 26414
+        },
+        "wall_ms": 600.3471309959423
+      },
+      "equal": true,
+      "expected": "amber harbor",
+      "index": 48,
+      "repeat": 1551,
+      "saved_ms": 119.64563702349551
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 26.94703039662016,
+        "first_answer_ms": 649.131671001669,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-70962768fa2c4b7091b1620a0118c78e",
+        "response_sha256": "1b36eccf46bd99a13c7080bdb0f50c41e25d0ffbba691da8840841d61ab3379e",
+        "response_text": "violet quartz",
+        "sse_chunks": 6,
+        "ttft_ms": 649.131671001669,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 24253,
+          "total_tokens": 24256
+        },
+        "wall_ms": 723.3513520041015
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.5967577098171,
+        "first_answer_ms": 553.1878650072031,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-ceb79ab9ceb247aa995e06c56a43c38e",
+        "response_sha256": "84d170bc1730f2c254d1d880fd782ab41e59b4a3bcf6e82c41b055ffb88bf7cf",
+        "response_text": "The verification color is violet and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 553.1878650072031,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 24253,
+          "total_tokens": 24261
+        },
+        "wall_ms": 729.9700159928761
+      },
+      "equal": false,
+      "expected": "violet quartz",
+      "index": 49,
+      "repeat": 1424,
+      "saved_ms": 95.94380599446595
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.31144035116924,
+        "first_answer_ms": 604.1882470017299,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-647882b55c094a16b0f31a701805302e",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 604.1882470017299,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 24612,
+          "total_tokens": 24616
+        },
+        "wall_ms": 703.1607789976988
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.589799860636607,
+        "first_answer_ms": 500.00869799987413,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-06e5fe273b4d47bebba811dcef7f7fbb",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 500.00869799987413,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 24612,
+          "total_tokens": 24616
+        },
+        "wall_ms": 601.3949869957287
+      },
+      "equal": true,
+      "expected": "cobalt willow",
+      "index": 50,
+      "repeat": 1293,
+      "saved_ms": 104.17954900185578
+    },
+    {
+      "expected": "scarlet falcon",
+      "index": 51,
+      "repeat": 1747,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 32.2769590310397,
+        "first_answer_ms": 380.7511049963068,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-d244adaf96524f148a9bfc72d98be32c",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 380.7511049963068,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 15405,
+          "total_tokens": 15410
+        },
+        "wall_ms": 504.67851699795574
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 31.857164197744414,
+        "first_answer_ms": 337.14218900422566,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-4601fe3770794326b6c449bf02bf1bdf",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 337.14218900422566,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 15405,
+          "total_tokens": 15410
+        },
+        "wall_ms": 462.702643009834
+      },
+      "equal": true,
+      "expected": "cerulean raven",
+      "index": 52,
+      "repeat": 768,
+      "saved_ms": 43.608915992081165
+    },
+    {
+      "expected": "saffron canyon",
+      "index": 53,
+      "repeat": 2442,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "indigo cedar",
+      "index": 54,
+      "repeat": 1934,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.35497015721948,
+        "first_answer_ms": 744.5425849873573,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-567302067a8448b69bb6b97e72d1b696",
+        "response_sha256": "fd8b7ddd3c8f70e80e95729581485de93ff88abfc7ea75d959bc24f5bd457cc1",
+        "response_text": "The verification record 55 states that",
+        "sse_chunks": 11,
+        "ttft_ms": 744.5425849873573,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 27075,
+          "total_tokens": 27083
+        },
+        "wall_ms": 918.0032509902958
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 38.85234372623048,
+        "first_answer_ms": 666.6537139972206,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-71efbd0d58f240f9a7ebfb21f7dacd15",
+        "response_sha256": "e3aa782e14c383ef159beb2f7385c60b9597593f5f920d2e107ee83e1a818adc",
+        "response_text": "The verification color is crimson and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 666.6537139972206,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 27075,
+          "total_tokens": 27083
+        },
+        "wall_ms": 846.8230250000488
+      },
+      "equal": false,
+      "expected": "crimson comet",
+      "index": 55,
+      "repeat": 1590,
+      "saved_ms": 77.88887099013664
+    },
+    {
+      "expected": "amber harbor",
+      "index": 56,
+      "repeat": 2123,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.46285061928673,
+        "first_answer_ms": 757.3238559998572,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-df1f5ac347fc468fbaa753f153531803",
+        "response_sha256": "84d170bc1730f2c254d1d880fd782ab41e59b4a3bcf6e82c41b055ffb88bf7cf",
+        "response_text": "The verification color is violet and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 757.3238559998572,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 27415,
+          "total_tokens": 27423
+        },
+        "wall_ms": 930.3220479923766
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.092888390184676,
+        "first_answer_ms": 576.2967269984074,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-476f8c3a2b2a40d48988a127efa7b711",
+        "response_sha256": "84d170bc1730f2c254d1d880fd782ab41e59b4a3bcf6e82c41b055ffb88bf7cf",
+        "response_text": "The verification color is violet and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 576.2967269984074,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 27415,
+          "total_tokens": 27423
+        },
+        "wall_ms": 755.3574280173052
+      },
+      "equal": true,
+      "expected": "violet quartz",
+      "index": 57,
+      "repeat": 1610,
+      "saved_ms": 181.0271290014498
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.06234238671508,
+        "first_answer_ms": 447.0099460158963,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-5e1fefc52b7f49df928f5d51f08b971e",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 447.0099460158963,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 19349,
+          "total_tokens": 19353
+        },
+        "wall_ms": 546.802569006104
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.65258262901201,
+        "first_answer_ms": 430.3735239955131,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-ba491a5936fb4af1b7f8b6a09e255fbe",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 430.3735239955131,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 19349,
+          "total_tokens": 19353
+        },
+        "wall_ms": 531.5451500064228
+      },
+      "equal": true,
+      "expected": "cobalt willow",
+      "index": 58,
+      "repeat": 1016,
+      "saved_ms": 16.63642202038318
+    },
+    {
+      "expected": "scarlet falcon",
+      "index": 59,
+      "repeat": 2686,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 31.90193727358699,
+        "first_answer_ms": 618.2083379826508,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-db73d668e2614d81b77a14fede8d6b8f",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 618.2083379826508,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 23725,
+          "total_tokens": 23730
+        },
+        "wall_ms": 743.5925729805604
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 31.636238682732216,
+        "first_answer_ms": 526.8447839771397,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-bd8094f9421a4b43839530631eea3091",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 526.8447839771397,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 23725,
+          "total_tokens": 23730
+        },
+        "wall_ms": 653.2820649736095
+      },
+      "equal": true,
+      "expected": "cerulean raven",
+      "index": 60,
+      "repeat": 1184,
+      "saved_ms": 91.3635540055111
+    },
+    {
+      "expected": "saffron canyon",
+      "index": 61,
+      "repeat": 2128,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 26.433226741163125,
+        "first_answer_ms": 828.730703011388,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-e8e8817d7694415c8bf8af3b64f9163b",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 828.730703011388,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 29493,
+          "total_tokens": 29496
+        },
+        "wall_ms": 904.3930509942584
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 24.710059266611513,
+        "first_answer_ms": 685.5612040089909,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-af16b3a839a047858857cfdb2d591aa3",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 685.5612040089909,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 29493,
+          "total_tokens": 29496
+        },
+        "wall_ms": 766.4999010157771
+      },
+      "equal": true,
+      "expected": "indigo cedar",
+      "index": 62,
+      "repeat": 1636,
+      "saved_ms": 143.16949900239706
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.64665695902122,
+        "first_answer_ms": 885.7315450150054,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-fce00bfe4476479db00bd8ad4bb405a1",
+        "response_sha256": "59720d0feeb5652459b2013d980b532804eb6bf750885a7b24c4cf45864904a8",
+        "response_text": "The verification record 63 states that",
+        "sse_chunks": 11,
+        "ttft_ms": 885.7315450150054,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 32617,
+          "total_tokens": 32625
+        },
+        "wall_ms": 1057.9474300029688
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.656859171024244,
+        "first_answer_ms": 764.4786890014075,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-d4cfb48e5d454e91ad7b76dc142d95b0",
+        "response_sha256": "59720d0feeb5652459b2013d980b532804eb6bf750885a7b24c4cf45864904a8",
+        "response_text": "The verification record 63 states that",
+        "sse_chunks": 11,
+        "ttft_ms": 764.4786890014075,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 32617,
+          "total_tokens": 32625
+        },
+        "wall_ms": 940.9929199900944
+      },
+      "equal": true,
+      "expected": "crimson comet",
+      "index": 63,
+      "repeat": 1916,
+      "saved_ms": 121.25285601359792
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.6399147069767,
+        "first_answer_ms": 569.3155520129949,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-04befd40dc8947bcb05eb5b39d73bedb",
+        "response_sha256": "49b7b3fb76598bae3827b5dc65c4278915e953f04d334d1b989685a98899b4a9",
+        "response_text": "The verification color is amber and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 569.3155520129949,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 21703,
+          "total_tokens": 21711
+        },
+        "wall_ms": 741.560007998487
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.6851138155291,
+        "first_answer_ms": 486.95252698962577,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-48cfbb104b494f3396769bea66f61f81",
+        "response_sha256": "49b7b3fb76598bae3827b5dc65c4278915e953f04d334d1b989685a98899b4a9",
+        "response_text": "The verification color is amber and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 486.95252698962577,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 21703,
+          "total_tokens": 21711
+        },
+        "wall_ms": 663.3410849899519
+      },
+      "equal": true,
+      "expected": "amber harbor",
+      "index": 64,
+      "repeat": 1274,
+      "saved_ms": 82.36302502336912
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 37.77288236049972,
+        "first_answer_ms": 724.6139969793148,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-787d51eaec1a4780a4688ba53bc1c8ca",
+        "response_sha256": "33bcedb69f3354a00c155d4add36da1d419cb6a5cf4d2f9b6c4d5d4bab4dc95b",
+        "response_text": "The verification record 65 states that",
+        "sse_chunks": 11,
+        "ttft_ms": 724.6139969793148,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 28061,
+          "total_tokens": 28069
+        },
+        "wall_ms": 909.9321289977524
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.626963087447315,
+        "first_answer_ms": 648.882109002443,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-5dc8f6510bb54c08a59cf331e14361b7",
+        "response_sha256": "84d170bc1730f2c254d1d880fd782ab41e59b4a3bcf6e82c41b055ffb88bf7cf",
+        "response_text": "The verification color is violet and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 648.882109002443,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 28061,
+          "total_tokens": 28069
+        },
+        "wall_ms": 825.5295090202708
+      },
+      "equal": false,
+      "expected": "violet quartz",
+      "index": 65,
+      "repeat": 1648,
+      "saved_ms": 75.7318879768718
+    },
+    {
+      "expected": "cobalt willow",
+      "index": 66,
+      "repeat": 2378,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.491889056408276,
+        "first_answer_ms": 387.3226490104571,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-7d4ee91ea50849248b95cc24e049291f",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 387.3226490104571,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 15169,
+          "total_tokens": 15173
+        },
+        "wall_ms": 485.70946900872514
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.64712597519726,
+        "first_answer_ms": 302.19356701127253,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-bc7427961a9140138192f8b9ee2112a9",
+        "response_sha256": "00cf2364c390bc9e68f4787cb8a9aefdbb82aba70e6402ab3bdbaf9da195e261",
+        "response_text": "scarlet falcon",
+        "sse_chunks": 7,
+        "ttft_ms": 302.19356701127253,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 15169,
+          "total_tokens": 15173
+        },
+        "wall_ms": 403.3838140021544
+      },
+      "equal": true,
+      "expected": "scarlet falcon",
+      "index": 67,
+      "repeat": 796,
+      "saved_ms": 85.12908199918456
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 32.52771930904243,
+        "first_answer_ms": 777.7626710012555,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-b16efa687f9f4520a5c451e6c71122be",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 777.7626710012555,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 29665,
+          "total_tokens": 29670
+        },
+        "wall_ms": 900.73471100186
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 31.83416843168505,
+        "first_answer_ms": 683.1331249850336,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-f77de110114f402180127bc132b54385",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 683.1331249850336,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 29665,
+          "total_tokens": 29670
+        },
+        "wall_ms": 808.7842789827846
+      },
+      "equal": true,
+      "expected": "cerulean raven",
+      "index": 68,
+      "repeat": 1481,
+      "saved_ms": 94.62954601622187
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.400993975911646,
+        "first_answer_ms": 632.1776109980419,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-3b8c4e641ca444fcb4ccde614274f2f1",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 632.1776109980419,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 25467,
+          "total_tokens": 25471
+        },
+        "wall_ms": 730.8585949940607
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.73063332152122,
+        "first_answer_ms": 521.287723997375,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-03d533c531c34630b089d00b439af2cc",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 521.287723997375,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 25467,
+          "total_tokens": 25471
+        },
+        "wall_ms": 622.1937480149791
+      },
+      "equal": true,
+      "expected": "saffron canyon",
+      "index": 69,
+      "repeat": 1338,
+      "saved_ms": 110.88988700066693
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 26.98899879226885,
+        "first_answer_ms": 801.6732089745346,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-d64fc80f59d0409487dc7107ea30a8ed",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 801.6732089745346,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 30141,
+          "total_tokens": 30144
+        },
+        "wall_ms": 875.7774769910611
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 26.22061107126267,
+        "first_answer_ms": 649.7275759757031,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-c5ef79f2bc5c4c1f8beea40ef6d6e5cb",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 649.7275759757031,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 30141,
+          "total_tokens": 30144
+        },
+        "wall_ms": 726.0034489736427
+      },
+      "equal": true,
+      "expected": "indigo cedar",
+      "index": 70,
+      "repeat": 1672,
+      "saved_ms": 151.94563299883157
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.87077712993251,
+        "first_answer_ms": 550.0612079922576,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-6e99fd29f7e249679344215166a7eb98",
+        "response_sha256": "e3aa782e14c383ef159beb2f7385c60b9597593f5f920d2e107ee83e1a818adc",
+        "response_text": "The verification color is crimson and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 550.0612079922576,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 21074,
+          "total_tokens": 21082
+        },
+        "wall_ms": 721.332724991953
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.492213854209965,
+        "first_answer_ms": 422.843484004261,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-d3d2fb88021c4b17b2ebf2c96d598dbe",
+        "response_sha256": "e3aa782e14c383ef159beb2f7385c60b9597593f5f920d2e107ee83e1a818adc",
+        "response_text": "The verification color is crimson and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 422.843484004261,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 21074,
+          "total_tokens": 21082
+        },
+        "wall_ms": 600.0936130003538
+      },
+      "equal": true,
+      "expected": "crimson comet",
+      "index": 71,
+      "repeat": 1237,
+      "saved_ms": 127.21772398799658
+    },
+    {
+      "expected": "amber harbor",
+      "index": 72,
+      "repeat": 2660,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "violet quartz",
+      "index": 73,
+      "repeat": 2567,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "cobalt willow",
+      "index": 74,
+      "repeat": 2192,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "scarlet falcon",
+      "index": 75,
+      "repeat": 1879,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 32.128056518970375,
+        "first_answer_ms": 454.0533179824706,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-c45799b590384ec2bf2ebe1e57df73fb",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 454.0533179824706,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 17965,
+          "total_tokens": 17970
+        },
+        "wall_ms": 578.5550909931771
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 31.27536383212254,
+        "first_answer_ms": 351.88106799614616,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-8b7bdc3f92404733a52dcd46620c714d",
+        "response_sha256": "4f5cf23249f0dfc4fecaf1e435a3a7ae2cfeea44c172c1517d49be256c20a3d7",
+        "response_text": "cerulean raven",
+        "sse_chunks": 8,
+        "ttft_ms": 351.88106799614616,
+        "usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 17965,
+          "total_tokens": 17970
+        },
+        "wall_ms": 479.7772619931493
+      },
+      "equal": true,
+      "expected": "cerulean raven",
+      "index": 76,
+      "repeat": 896,
+      "saved_ms": 102.17224998632446
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.48949233760391,
+        "first_answer_ms": 405.2111170021817,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-0c4d5109cfed45809a689d4dc613a061",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 405.2111170021817,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 16195,
+          "total_tokens": 16199
+        },
+        "wall_ms": 503.60567099414766
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.82939614398641,
+        "first_answer_ms": 358.44463101238944,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-4eb99e004c384be793e2fb5b376146ba",
+        "response_sha256": "fa9bafcb238e9d418749adbbd350e9276e37576bef6b27976e99cc889b2be172",
+        "response_text": "saffron canyon",
+        "sse_chunks": 7,
+        "ttft_ms": 358.44463101238944,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 16195,
+          "total_tokens": 16199
+        },
+        "wall_ms": 459.01656299247406
+      },
+      "equal": true,
+      "expected": "saffron canyon",
+      "index": 77,
+      "repeat": 850,
+      "saved_ms": 46.76648598979227
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 26.590418104467638,
+        "first_answer_ms": 594.1708009922877,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-a1b8f734508047ee8d3d5861d446e59a",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 594.1708009922877,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 22581,
+          "total_tokens": 22584
+        },
+        "wall_ms": 669.385865010554
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 26.341700702068017,
+        "first_answer_ms": 504.38351201592013,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-c5938d4a56124164bcdc8099e03418ab",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 504.38351201592013,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 22581,
+          "total_tokens": 22584
+        },
+        "wall_ms": 580.3087539970875
+      },
+      "equal": true,
+      "expected": "indigo cedar",
+      "index": 78,
+      "repeat": 1252,
+      "saved_ms": 89.78728897636756
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.68764325865923,
+        "first_answer_ms": 767.6648960041348,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-3162a241f6554484a1b4c26d2e9bd10f",
+        "response_sha256": "ce0d8cc1bd0fcdbf4d5790baa8adc72e77ade8ad6b2cb0d1046afac69110de89",
+        "response_text": "The verification record states that the color is",
+        "sse_chunks": 11,
+        "ttft_ms": 767.6648960041348,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 27670,
+          "total_tokens": 27678
+        },
+        "wall_ms": 939.7073010040913
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.23787556547271,
+        "first_answer_ms": 636.873215000378,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-ed6422e69748410099e6a87028eaa82f",
+        "response_sha256": "ce0d8cc1bd0fcdbf4d5790baa8adc72e77ade8ad6b2cb0d1046afac69110de89",
+        "response_text": "The verification record states that the color is",
+        "sse_chunks": 11,
+        "ttft_ms": 636.873215000378,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 27670,
+          "total_tokens": 27678
+        },
+        "wall_ms": 815.272272011498
+      },
+      "equal": true,
+      "expected": "crimson comet",
+      "index": 79,
+      "repeat": 1625,
+      "saved_ms": 130.79168100375682
+    },
+    {
+      "expected": "amber harbor",
+      "index": 80,
+      "repeat": 2261,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 27.135149595045064,
+        "first_answer_ms": 352.23812999902293,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-3b3a53e62ec249d5bf9bc0fc2df12f7e",
+        "response_sha256": "1b36eccf46bd99a13c7080bdb0f50c41e25d0ffbba691da8840841d61ab3379e",
+        "response_text": "violet quartz",
+        "sse_chunks": 6,
+        "ttft_ms": 352.23812999902293,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 15685,
+          "total_tokens": 15688
+        },
+        "wall_ms": 425.94327000551857
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 26.342475444688148,
+        "first_answer_ms": 312.27464400581084,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-333bc9ea8b3c41369f309e01439d6a9a",
+        "response_sha256": "1b36eccf46bd99a13c7080bdb0f50c41e25d0ffbba691da8840841d61ab3379e",
+        "response_text": "violet quartz",
+        "sse_chunks": 6,
+        "ttft_ms": 312.27464400581084,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 15685,
+          "total_tokens": 15688
+        },
+        "wall_ms": 388.1976529955864
+      },
+      "equal": true,
+      "expected": "violet quartz",
+      "index": 81,
+      "repeat": 920,
+      "saved_ms": 39.96348599321209
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.313617108415862,
+        "first_answer_ms": 763.7667990056798,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-8fc50b88805f4c839485b5c924a25125",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 763.7667990056798,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 29248,
+          "total_tokens": 29252
+        },
+        "wall_ms": 862.7322239917703
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.666412174130762,
+        "first_answer_ms": 623.6527280125301,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-0f93fd467cec4716b53e671dae57290d",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 623.6527280125301,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 29248,
+          "total_tokens": 29252
+        },
+        "wall_ms": 724.7771910042502
+      },
+      "equal": true,
+      "expected": "cobalt willow",
+      "index": 82,
+      "repeat": 1537,
+      "saved_ms": 140.11407099314965
+    },
+    {
+      "expected": "scarlet falcon",
+      "index": 83,
+      "repeat": 2341,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "cerulean raven",
+      "index": 84,
+      "repeat": 1685,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "saffron canyon",
+      "index": 85,
+      "repeat": 1933,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "indigo cedar",
+      "index": 86,
+      "repeat": 2285,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 38.87755672675505,
+        "first_answer_ms": 768.5033089946955,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-dd7bad56cb134e549558e8cd55aed139",
+        "response_sha256": "ce0d8cc1bd0fcdbf4d5790baa8adc72e77ade8ad6b2cb0d1046afac69110de89",
+        "response_text": "The verification record states that the color is",
+        "sse_chunks": 11,
+        "ttft_ms": 768.5033089946955,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 27619,
+          "total_tokens": 27627
+        },
+        "wall_ms": 948.555776005378
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.86237822071297,
+        "first_answer_ms": 641.5315190097317,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-b7f98c8154a349198555b2995fb1149c",
+        "response_sha256": "e3aa782e14c383ef159beb2f7385c60b9597593f5f920d2e107ee83e1a818adc",
+        "response_text": "The verification color is crimson and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 641.5315190097317,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 27619,
+          "total_tokens": 27627
+        },
+        "wall_ms": 817.1356929815374
+      },
+      "equal": false,
+      "expected": "crimson comet",
+      "index": 87,
+      "repeat": 1622,
+      "saved_ms": 126.97178998496383
+    },
+    {
+      "expected": "amber harbor",
+      "index": 88,
+      "repeat": 2590,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.42209397565606,
+        "first_answer_ms": 884.2164069938008,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-8ff29f977f214012b968fd80ca0bebb3",
+        "response_sha256": "d96a32aa2cf2acb88ee20525102efd205298550bfa9a052b681333d70d1f6c48",
+        "response_text": "The verification record 89 states that",
+        "sse_chunks": 11,
+        "ttft_ms": 884.2164069938008,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 31104,
+          "total_tokens": 31112
+        },
+        "wall_ms": 1057.3890289815608
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.197144597235166,
+        "first_answer_ms": 728.5910650098231,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-7e852854ee4a4d76a0dadac7ae498607",
+        "response_sha256": "d96a32aa2cf2acb88ee20525102efd205298550bfa9a052b681333d70d1f6c48",
+        "response_text": "The verification record 89 states that",
+        "sse_chunks": 11,
+        "ttft_ms": 728.5910650098231,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 31104,
+          "total_tokens": 31112
+        },
+        "wall_ms": 907.175502012251
+      },
+      "equal": true,
+      "expected": "violet quartz",
+      "index": 89,
+      "repeat": 1827,
+      "saved_ms": 155.6253419839777
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.556570821458102,
+        "first_answer_ms": 604.7185569768772,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-22bb6fe362bd475f97f7268f075fca93",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 604.7185569768772,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 22978,
+          "total_tokens": 22982
+        },
+        "wall_ms": 702.8971129911952
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.79600907874313,
+        "first_answer_ms": 466.10869199503213,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-46ae3bbb855d48f5884fe2a40c388122",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 466.10869199503213,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 22978,
+          "total_tokens": 22982
+        },
+        "wall_ms": 566.7933169752359
+      },
+      "equal": true,
+      "expected": "cobalt willow",
+      "index": 90,
+      "repeat": 1207,
+      "saved_ms": 138.60986498184502
+    },
+    {
+      "expected": "scarlet falcon",
+      "index": 91,
+      "repeat": 1934,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "cerulean raven",
+      "index": 92,
+      "repeat": 2218,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "expected": "saffron canyon",
+      "index": 93,
+      "repeat": 2283,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 27.055052403602463,
+        "first_answer_ms": 337.5706950027961,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-742205a8c4de4543b30bd232431766b4",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 337.5706950027961,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 15129,
+          "total_tokens": 15132
+        },
+        "wall_ms": 411.49404100724496
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 26.309648255215205,
+        "first_answer_ms": 297.05775700858794,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-d9e98f3c78e645cfa7383b561b0868a6",
+        "response_sha256": "637350310f4e4473998be06a64c8d84bf82f30f13b7b6aa8f79939f8066d2a24",
+        "response_text": "indigo cedar",
+        "sse_chunks": 6,
+        "ttft_ms": 297.05775700858794,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 15129,
+          "total_tokens": 15132
+        },
+        "wall_ms": 373.0754969874397
+      },
+      "equal": true,
+      "expected": "indigo cedar",
+      "index": 94,
+      "repeat": 838,
+      "saved_ms": 40.51293799420819
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.58934640950089,
+        "first_answer_ms": 502.2247070155572,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-1ce049d1495d46b496e64f26e680935f",
+        "response_sha256": "4df08c740380ea352ce8ee87af284ae6f58ed806fbc5d7c2ebc0d018aafc252b",
+        "response_text": "The verification record 95 states that",
+        "sse_chunks": 11,
+        "ttft_ms": 502.2247070155572,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 19527,
+          "total_tokens": 19535
+        },
+        "wall_ms": 674.6837540122215
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.75991622220999,
+        "first_answer_ms": 439.09078801516443,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-98e60c4cb7c44368bef600f99f255ad1",
+        "response_sha256": "e3aa782e14c383ef159beb2f7385c60b9597593f5f920d2e107ee83e1a818adc",
+        "response_text": "The verification color is crimson and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 439.09078801516443,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 19527,
+          "total_tokens": 19535
+        },
+        "wall_ms": 615.1474970101845
+      },
+      "equal": false,
+      "expected": "crimson comet",
+      "index": 95,
+      "repeat": 1146,
+      "saved_ms": 63.13391900039278
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 40.83375004298446,
+        "first_answer_ms": 396.22998802224174,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-6c2169ca3c814c69ba5abe7e4d266d72",
+        "response_sha256": "49b7b3fb76598bae3827b5dc65c4278915e953f04d334d1b989685a98899b4a9",
+        "response_text": "The verification color is amber and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 396.22998802224174,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 15821,
+          "total_tokens": 15829
+        },
+        "wall_ms": 567.6568100170698
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 39.53308913938025,
+        "first_answer_ms": 354.2211730091367,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-1d26e113c23443cfb627c79dec9e4c79",
+        "response_sha256": "49b7b3fb76598bae3827b5dc65c4278915e953f04d334d1b989685a98899b4a9",
+        "response_text": "The verification color is amber and the object",
+        "sse_chunks": 11,
+        "ttft_ms": 354.2211730091367,
+        "usage": {
+          "completion_tokens": 8,
+          "prompt_tokens": 15821,
+          "total_tokens": 15829
+        },
+        "wall_ms": 531.2880340206902
+      },
+      "equal": true,
+      "expected": "amber harbor",
+      "index": 96,
+      "repeat": 928,
+      "saved_ms": 42.00881501310505
+    },
+    {
+      "expected": "violet quartz",
+      "index": 97,
+      "repeat": 2339,
+      "skipped": "context_length_exceeded"
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 30.534320063501703,
+        "first_answer_ms": 767.5420820014551,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-3f412f29846a4d5fafa8077529b1e461",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 767.5420820014551,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 29495,
+          "total_tokens": 29499
+        },
+        "wall_ms": 865.7921820122283
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 29.536807037236027,
+        "first_answer_ms": 623.2060239999555,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-b3c12464a3354f37b1886606e700dac2",
+        "response_sha256": "620044f021dc9258b6c8c1c8d053cadc6a1d210a61cbfe9ebe2e17f14a34a8d9",
+        "response_text": "cobalt willow",
+        "sse_chunks": 7,
+        "ttft_ms": 623.2060239999555,
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 29495,
+          "total_tokens": 29499
+        },
+        "wall_ms": 724.7742130130064
+      },
+      "equal": true,
+      "expected": "cobalt willow",
+      "index": 98,
+      "repeat": 1550,
+      "saved_ms": 144.33605800149962
+    },
+    {
+      "expected": "scarlet falcon",
+      "index": 99,
+      "repeat": 2388,
+      "skipped": "context_length_exceeded"
+    }
+  ],
+  "skipped_cases": 45,
+  "valid_cases": 55
+}

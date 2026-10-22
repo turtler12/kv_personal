@@ -1,0 +1,140 @@
+{
+  "all_equal": true,
+  "cases": 3,
+  "prompt_tokens": [
+    22039,
+    26439,
+    32439
+  ],
+  "rows": [
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 33.051279881755484,
+        "first_answer_ms": 590.4887290089391,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-c3cf1467dc2440b789b118b41942e03a",
+        "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+        "response_text": "The verification color is amber.",
+        "sse_chunks": 9,
+        "ttft_ms": 590.4887290089391,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 22039,
+          "total_tokens": 22045
+        },
+        "wall_ms": 741.7688010027632
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 32.59668603894121,
+        "first_answer_ms": 507.59332097368315,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-4390b6dba2584930aeb0b82f7dcac35c",
+        "response_sha256": "33e4860da974ed1be3c777b5727e0414112348ecbb568a4067294051eb76b204",
+        "response_text": "The verification color is amber.",
+        "sse_chunks": 9,
+        "ttft_ms": 507.59332097368315,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 22039,
+          "total_tokens": 22045
+        },
+        "wall_ms": 660.9831469831988
+      },
+      "equal": true,
+      "expected": "amber",
+      "index": 0,
+      "repeat": 2000,
+      "saved_ms": 82.89540803525597
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 33.772829974642576,
+        "first_answer_ms": 724.2417389934417,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-3b5f142645994c6589fd474bd133f750",
+        "response_sha256": "7e689fefbc5e318f6e49c2d71d9443ecd22306de2b4f7453449bd10bd651a648",
+        "response_text": "The verification color is violet.",
+        "sse_chunks": 9,
+        "ttft_ms": 724.2417389934417,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 26439,
+          "total_tokens": 26445
+        },
+        "wall_ms": 872.2897410043515
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 33.11062442666713,
+        "first_answer_ms": 606.931574002374,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-985b9202a4b04d8b91138e5075f6b7a0",
+        "response_sha256": "7e689fefbc5e318f6e49c2d71d9443ecd22306de2b4f7453449bd10bd651a648",
+        "response_text": "The verification color is violet.",
+        "sse_chunks": 9,
+        "ttft_ms": 606.931574002374,
+        "usage": {
+          "completion_tokens": 6,
+          "prompt_tokens": 26439,
+          "total_tokens": 26445
+        },
+        "wall_ms": 757.9405050200876
+      },
+      "equal": true,
+      "expected": "violet",
+      "index": 1,
+      "repeat": 2400,
+      "saved_ms": 117.31016499106772
+    },
+    {
+      "baseline": {
+        "decode_tokens_per_second_after_first": 34.968565649722855,
+        "first_answer_ms": 875.5366830155253,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-955d91a6cae4436fb7632ba1ed1b3a16",
+        "response_sha256": "a4bb930880f90e7e85af8f166624e5f5ffdcbaa13f8a28195d1540b348937a4b",
+        "response_text": "The verification color is cobalt.",
+        "sse_chunks": 10,
+        "ttft_ms": 875.5366830155253,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 32439,
+          "total_tokens": 32446
+        },
+        "wall_ms": 1047.1193570119794
+      },
+      "candidate": {
+        "decode_tokens_per_second_after_first": 34.18655549412212,
+        "first_answer_ms": 708.5298969759606,
+        "reasoning_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reasoning_text": "",
+        "response_id": "chatcmpl-65035ad97a0942748cebd2e98b4bae3f",
+        "response_sha256": "a4bb930880f90e7e85af8f166624e5f5ffdcbaa13f8a28195d1540b348937a4b",
+        "response_text": "The verification color is cobalt.",
+        "sse_chunks": 10,
+        "ttft_ms": 708.5298969759606,
+        "usage": {
+          "completion_tokens": 7,
+          "prompt_tokens": 32439,
+          "total_tokens": 32446
+        },
+        "wall_ms": 884.0374879946467
+      },
+      "equal": true,
+      "expected": "cobalt",
+      "index": 2,
+      "repeat": 2700,
+      "saved_ms": 167.00678603956476
+    }
+  ],
+  "saved_ms": {
+    "max": 167.00678603956476,
+    "mean": 122.40411968862948,
+    "min": 82.89540803525597,
+    "p50": 117.31016499106772
+  }
+}

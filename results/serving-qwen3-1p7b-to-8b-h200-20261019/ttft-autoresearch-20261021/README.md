@@ -63,6 +63,16 @@ Matched H200 evidence preserved exact outputs and improved:
 
 A 1,000-request soak completed with zero errors and zero HBM growth. Local and authenticated public API acceptance passed after production promotion. Public persistent-connection TTFT is now 267.162 ms p50 and 274.808 ms p95. The RunPod proxy remains the largest user-visible latency component.
 
+## Rejected FlashAttention-3 source prefill
+
+A thresholded FA3 source-only backend produced the largest long-context speedup seen in this iteration. At 13,350 source tokens, direct source-forward p50 improved from 179.807 ms to 148.455 ms. In 30 alternating service pairs, 13,351-token TTFT p50 improved from 332.841 ms to 287.949 ms, or 13.49%. Near the 32k context limit, measured paired savings were 82.9 to 167.0 ms.
+
+The candidate is still `REJECTED_SEMANTIC_MISMATCH`. A broader deterministic differential changed actual generated output in 8 of 55 valid long-context cases. The experimental runtime code was removed and the isolated service was stopped. Production remains on exact OPT-08 SDPA. See `../optimizations/OPT-09-SOURCE-FA3/`.
+
+## Next exact source-prefill direction
+
+The next candidate should preserve the existing SDPA arithmetic and remove only first-write cache copies. Transformers DynamicCache currently concatenates each layer's prefill K/V into an empty cache. A contiguous-only adoption path could avoid substantial copy traffic without changing attention reductions, but it must pass bitwise source-cache, mapped-cache, boundary-logit, and generated-token gates.
+
 ## Raw evidence
 
 See `raw/`, `../optimizations/OPT-05/raw/opt05-compiled-features.json`, and `../optimizations/OPT-08-DYNAMIC-CACHE-HANDOFF/`.
