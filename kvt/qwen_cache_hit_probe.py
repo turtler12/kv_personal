@@ -374,42 +374,57 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         decode_from_mapped = _decode_from_mapped
         decode_from_source = _decode_from_mapped
 
-    def native_source_once() -> tuple[int, list[int]]:
+    def native_source_once(*, continuation_tokens: int = args.continuation_tokens) -> tuple[int, list[int]]:
         source_cache = source_prefill()
         return decode_from_source(
             torch, source.model, source_boundary_token, source_cache,
-            continuation_tokens=args.continuation_tokens,
+            continuation_tokens=continuation_tokens,
         )
 
-    def cold_once() -> tuple[int, list[int]]:
+    def cold_once(*, continuation_tokens: int = args.continuation_tokens) -> tuple[int, list[int]]:
         source_cache = source_prefill()
         mapped = map_cache(source_cache)
         return decode_from_mapped(
             torch, target.model, boundary_token, mapped,
-            continuation_tokens=args.continuation_tokens,
+            continuation_tokens=continuation_tokens,
         )
 
     arms: dict[str, Any] = {}
+    ttft_arms: dict[str, Any] = {}
     arms["native_source"] = _measure_arm(
         torch, devices, "native_source", native_source_once,
         warmups=args.warmups, repetitions=args.repetitions,
         resident_cache_bytes={args.source_device: 0, args.target_device: 0},
     )
     native_source_output = native_source_once()
+    ttft_arms["native_source"] = _measure_arm(
+        torch, devices, "ttft_native_source", lambda: native_source_once(continuation_tokens=1),
+        warmups=args.warmups, repetitions=args.repetitions,
+        resident_cache_bytes={args.source_device: 0, args.target_device: 0},
+    )
     arms["cold"] = _measure_arm(
         torch, devices, "cold", cold_once, warmups=args.warmups, repetitions=args.repetitions,
         resident_cache_bytes={args.source_device: 0, args.target_device: 0},
     )
     cold_output = cold_once()
+    ttft_arms["cold"] = _measure_arm(
+        torch, devices, "ttft_cold", lambda: cold_once(continuation_tokens=1),
+        warmups=args.warmups, repetitions=args.repetitions,
+        resident_cache_bytes={args.source_device: 0, args.target_device: 0},
+    )
 
     source_parent = source_prefill()
     source_before = cache_fingerprint(source_parent)
 
-    def source_hit_once(source_cache: Any = source_parent) -> tuple[int, list[int]]:
+    def source_hit_once(
+        source_cache: Any = source_parent,
+        *,
+        continuation_tokens: int = args.continuation_tokens,
+    ) -> tuple[int, list[int]]:
         mapped = map_cache(source_cache)
         return decode_from_mapped(
             torch, target.model, boundary_token, mapped,
-            continuation_tokens=args.continuation_tokens,
+            continuation_tokens=continuation_tokens,
         )
 
     arms["source_cache_hit"] = _measure_arm(
@@ -418,6 +433,12 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         resident_cache_bytes={args.source_device: cache_nbytes(source_parent), args.target_device: 0},
     )
     source_hit_output = source_hit_once()
+    ttft_arms["source_cache_hit"] = _measure_arm(
+        torch, devices, "ttft_source_cache_hit",
+        lambda: source_hit_once(continuation_tokens=1),
+        warmups=args.warmups, repetitions=args.repetitions,
+        resident_cache_bytes={args.source_device: cache_nbytes(source_parent), args.target_device: 0},
+    )
     source_after = cache_fingerprint(source_parent)
 
     mapped_parent = map_cache(source_parent)
@@ -427,13 +448,13 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     mapped_state_identical = caches_equal(cold_mapped, mapped_parent) and caches_equal(
         source_hit_mapped, mapped_parent
     )
-    del cold_mapped, source_hit_mapped, source_hit_once, source_parent
+    del cold_mapped, source_hit_mapped, source_parent
     empty_cuda()
 
-    def mapped_hit_once() -> tuple[int, list[int]]:
+    def mapped_hit_once(*, continuation_tokens: int = args.continuation_tokens) -> tuple[int, list[int]]:
         return decode_from_mapped(
             torch, target.model, boundary_token, mapped_parent,
-            continuation_tokens=args.continuation_tokens,
+            continuation_tokens=continuation_tokens,
         )
 
     arms["mapped_cache_hit"] = _measure_arm(
@@ -442,6 +463,12 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         resident_cache_bytes={args.source_device: 0, args.target_device: cache_nbytes(mapped_parent)},
     )
     mapped_hit_output = mapped_hit_once()
+    ttft_arms["mapped_cache_hit"] = _measure_arm(
+        torch, devices, "ttft_mapped_cache_hit",
+        lambda: mapped_hit_once(continuation_tokens=1),
+        warmups=args.warmups, repetitions=args.repetitions,
+        resident_cache_bytes={args.source_device: 0, args.target_device: cache_nbytes(mapped_parent)},
+    )
     mapped_after = cache_fingerprint(mapped_parent)
 
     outputs = {
@@ -467,6 +494,9 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "source_parent_immutable": source_before == source_after,
         "mapped_parent_immutable": mapped_before == mapped_after,
         "all_arms_have_p50": all(arm["timing"]["p50_ms"] >= 0.0 for arm in arms.values()),
+        "all_ttft_arms_have_p50": all(
+            arm["timing"]["p50_ms"] >= 0.0 for arm in ttft_arms.values()
+        ),
         "hbm_accounted": all(
             set(arm["hbm"]) == {
                 "before", "after", "resident_cache_bytes", "peak_increment_bytes", "allocated_delta_bytes"
@@ -490,6 +520,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "warmups": args.warmups,
         "repetitions": args.repetitions,
         "arms": arms,
+        "ttft_arms": ttft_arms,
         "outputs": outputs,
         "checks": checks,
         "passed": True,
