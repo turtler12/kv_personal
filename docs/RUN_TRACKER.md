@@ -100,6 +100,12 @@ Progress:
   computes logits on GPU 1, the sampler's state sits on GPU 0 (single-GPU runs, e.g. the ladder, never hit it). Fixed
   681c5b93 (logits moved to the draws' device; reproduced on the old code and passing on the new on a forced 2-GPU
   32B on the H200 pod); runner restarted on it 02:13 (attempts reset).
+- 02:50 generation ran at ~0.3-2 rows/min with GPU 0 idle: the Triton paged-decode kernels launched on the CURRENT device,
+  so on GPU 1 (the 128B's last 48 layers) the startup check failed and that GPU used the slow exact fallback. Fixed
+  2ff86cee (launch on the tensors' device; check passes on both B300s, failed on GPU 1 before). Restarted 03:00 on it,
+  keeping the rows already written (math500 69 / zebralogic 14 natives: those came from the exact fallback, the rest
+  from the Triton kernels; equal to float tolerance, the kernels' check is 2e-2 relative). After: no fallback, both
+  GPUs 30-60% busy at 560-640 W (was GPU 0 idle, 260 W); ZebraLogic native 14 -> 68 rows in 5 min (was 10 in 35).
 - next: map + native generation evals -> screen6 x 100 plot -> `final_plots/ministral-3b_mistral-128b.png`.
 
 Results: (pending) `/workspace/kvt/{stats,maps,results,runs/mistral}`; sweep table + knee plot under
