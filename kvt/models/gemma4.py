@@ -949,6 +949,13 @@ class Gemma4Adapter(ModelAdapter):
         inter = max(int(layer.mlp.gate_proj.out_features) for layer in self._layers())
         return elem * kv, elem * (3 * inter + 6 * self.lay.hidden)
 
+    def cache_bytes(self, tokens: int) -> int:
+        """Base-class contract: sliding layers hold at most W positions, full layers every one (K and V each; whole-
+        model heads, an upper bound under TP). The 31B at 32k: ~3.5 GB, not the ~49 GB of every slot at stride 1."""
+        lay, t = self.lay, int(tokens)
+        cols = len(lay.sliding) * min(t, lay.window) * lay.kv_sw * lay.hd_sw + len(lay.full) * t * lay.kv_g * lay.hd_g
+        return 2 * self.dtype.itemsize * cols
+
     def _derived_value(self, layer: int, content: Tensor, dtype: torch.dtype) -> Tensor:
         """A k_eq_v full layer's value [B, H, T, D] in ``dtype`` from its RoPE-free key content [B, T, H * D]:
         ``v_norm(content / k_norm.weight)`` (``VALUE_RENORM``; else the bare quotient), in float32 (module doc)."""

@@ -418,6 +418,11 @@ class ModelAdapter(ABC):
         activations (the capture then chunks by ``prefill_chunk`` only)."""
         return self.dtype.itemsize * sum(s.width * len(s.layers) for s in self.cache.slots), 0
 
+    def cache_bytes(self, tokens: int) -> int:
+        """Bytes of the native cache after a ``tokens``-token no-grad prefill: sizing only (``capture_chunk``, the nu
+        sweep's map room). Default: ``capture_bytes()[0]`` per token (a cache that holds every position)."""
+        return self.capture_bytes()[0] * int(tokens)
+
     def mappable_prefix(self, length: int) -> int:
         """The longest prefix length <= ``length`` the cache can be split at (a block cache rounds down to a block
         boundary). Default: every length."""

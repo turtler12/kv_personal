@@ -343,7 +343,8 @@ def _map_room(ctx: Stage1Context) -> int:
     L = max(len(d.ids) for d in ctx.docs().select)
     stride = stage1_rules().docs.select_stride
     (kv_s, act_s), (kv_t, act_t) = src.capture_bytes(), tgt.capture_bytes()
-    need = 2 * kv_s * L + kv_t * (2 * L + -(-L // stride)) + max(act_s, act_t) * L
+    need = (src.cache_bytes(L) + kv_s * L + 2 * tgt.cache_bytes(L) + kv_t * -(-L // stride)
+            + max(act_s, act_t) * L)
     room = int(available_bytes(torch.device(src.input_device)) - need / CAPTURE_SHARE)
     return tp.agree_min(room) if tp.active else room
 
