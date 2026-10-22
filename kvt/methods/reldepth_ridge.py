@@ -46,8 +46,8 @@ from kvt.methods.ridge import (
     stage1_rules,
 )
 from kvt.models.base import CacheSpec, Capability, Routing
-from kvt.stats.capture import CAPTURE_SHARE, available_bytes
 from kvt.stats.base import FeatureGroup, GroupMoments
+from kvt.stats.capture import CAPTURE_SHARE, available_bytes
 
 Bands = dict[str, dict[int, tuple[int, ...]]]
 """target slot -> target layer -> band: source layer POSITIONS inside the slot's feature group, nearest first."""
