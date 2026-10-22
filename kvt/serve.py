@@ -665,9 +665,8 @@ class OpenAIHandler(BaseHTTPRequestHandler):
                 encoded = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
             event = f"data: {encoded}\n\n".encode("utf-8")
             try:
-                self.wfile.write(f"{len(event):X}\r\n".encode("ascii"))
-                self.wfile.write(event)
-                self.wfile.write(b"\r\n")
+                frame = f"{len(event):X}\r\n".encode("ascii") + event + b"\r\n"
+                self.wfile.write(frame)
                 self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError) as exc:
                 raise ClientDisconnected from exc
