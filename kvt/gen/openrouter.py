@@ -300,6 +300,7 @@ class OpenRouterGenerator:
         self.fmt = chat.for_spec(spec, tok)
         self._end_id = chat.token_ids(tok, self.fmt.stop[:1], f"chat {self.fmt.name} end")[0]
         self.raw_path = raw_path
+        self.reasoning_skipped = 0           # thinking-on replies with 0 reasoning tokens, kept (:meth:`_served`)
         self.served_pin: Mapping[str, str] | None = dict(served_pin) if served_pin else None
         self._probed = False
 
@@ -348,10 +349,19 @@ class OpenRouterGenerator:
 
     # -- results ----------------------------------------------------------------------------------------------------
     def _served(self, reply: Reply, req: GenRequest) -> dict[str, str]:
-        """The row's provenance; raises :class:`ServedDrift` when its reasoning mode is not the requested one."""
+        """The row's provenance; raises :class:`ServedDrift` when its reasoning mode is not the requested one. A
+        thinking-on request whose reply reports ZERO reasoning tokens is the model choosing not to think (GLM-5.x
+        thinks adaptively even at effort high): kept as an empty reasoning block (``reasoning_skipped``), not a drift;
+        re-asking until it thinks would bias the set."""
         inline = self.fmt.think_stats(chat.encode(self.tok, reply.content))[0]
         mode = "field" if reply.reasoning else ("inline" if inline else "none")
         want = "field" if req.thinking and self.endpoint.reasoning_returned != "none" else "none"
+        details = reply.usage.get("completion_tokens_details") or {}
+        if mode == "none" and want == "field" and details.get("reasoning_tokens") == 0:
+            self.reasoning_skipped += 1
+            log.info("%s: the model answered without reasoning (0 reasoning tokens): kept, empty reasoning block "
+                     "(%d so far)", req.row_id, self.reasoning_skipped)
+            mode = "field"
         if mode != want:
             raise ServedDrift(f"{req.row_id}: thinking-{'on' if req.thinking else 'off'} request served with reasoning "
                               f"{mode!r}, expected {want!r} ({self.endpoint.name})")
