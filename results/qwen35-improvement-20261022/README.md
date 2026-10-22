@@ -105,3 +105,34 @@ Commit `912a88c7` adds an opt-in multi-step receiver replay objective through `-
 3. Fit stage 2 from the richer multi-boundary stage-1 artifact and compare layer/data effects directly.
 4. Launch multi-step transition horizons on freed pairs and compare them against matched KL-only controls.
 5. Measure TTFT against both native 9B and native 27B on the same hardware. The acceptance claim is not satisfied until the mapped point is faster and higher quality than native 9B.
+
+## 06:32 UTC real-feedback checkpoint
+
+The first real benchmark screen invalidated the held-out-KL ranking as a sufficient promotion signal. A provisional `coord-cap16-kl` checkpoint that had reduced held-out KL from 0.7436 to 0.3113 scored as follows on the canonical generation path with 100 examples per benchmark and zero native replay:
+
+| Benchmark | Native 9B | Coordinate mapper M0 | Native 27B |
+|---|---:|---:|---:|
+| QuALITY | 0.83 | **0.42** | 0.83 |
+| ContractNLI | 0.76 | **0.34** | 0.77 |
+
+The mapper therefore failed the real acceptance path despite its strong continuation-KL improvement. This is concrete evidence that the current policy KL is learning a local continuation surrogate that does not preserve the task-relevant cache geometry. The cap-16 KL arm was stopped and its GPU pair was recycled rather than spending further compute on a misleading objective.
+
+The richer multi-boundary stage-1 fit completed successfully:
+
+- artifact: `/home/ubuntu/qwen35_improvement_campaign/stage1-200x4096-s1024-20261022/s1-nu8-a01-200x4096-s1024.safetensors`
+- file SHA-256: `5191dbfb4557326448834a2caa420570ba72d02f2165799cf5c642bc6af8539a`
+- artifact digest: `15916a9b3d58a0674b4ff7357f05e4be9345ea9a9094f76a10594f116cdd03f7`
+- evidence: 200 documents, 4,096 tokens each, four 1,024-token boundary snapshots per document, 224 fitted weights
+
+Two additional implementation commits broaden the stage-1 hypothesis space while preserving legacy defaults:
+
+- `4e720631`: selectable local monotone same-type layer alignment (`--layer-alignment local-monotone-topk`).
+- `2f3d0610`: explicit attention-coordinate fitting, including content-space keys with model-specific RoPE removal/reapplication and joint cross-head maps.
+
+Remote focused verification passed (`16 passed`). Three matched stage-1 experiments now occupy the recycled H100 pairs using the identical frozen 200-document token list:
+
+1. local-monotone top-4 + joint cross-head + content-space keys;
+2. same-phase + head-preserving + content-space keys;
+3. local-monotone top-4 + head-preserving + legacy cache-space keys.
+
+A KL-only coordinate refinement from the completed richer stage-1 base is also running. The next promotion gate is unchanged: real downstream generation first, then canonical timing. Lower held-out KL alone is no longer accepted as evidence of improvement.
