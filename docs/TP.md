@@ -1,4 +1,4 @@
-# Tensor parallelism (branch `tp`): design spec every agent builds to
+# Tensor parallelism: design spec (built on branch `tp` 2026-10-22, promoted to lily; pre-TP lily = tag `backup/pre-tp-20261022`)
 
 Goal (user, 2026-10-22): models too big for one GPU (Mistral-Medium-3.5-128B, later GLM-5.3, Qwen3.5) run FAST for
 generation, stage-1 capture and stage-2 training, on any GPU type (H200 / B200 / B300; sizes from device memory). TP is

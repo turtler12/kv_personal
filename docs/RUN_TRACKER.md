@@ -123,4 +123,4 @@ Progress:
   generated on OpenRouter z-ai fp8 from the 4x H200 pod's CPU side), pushed to /workspace. Two fixes on lily on the way:
   raw-file names escape '/' in row ids (be512014); a thinking-on reply with 0 reasoning tokens (GLM-5.3 thinks adaptively
   even at effort high) is kept as an empty reasoning block, not a ServedDrift (72b03e1d).
-- Next (morning, big pod): stage-1 nu sweep -> nu -> stage 2 -> think_only evals, on branch tp (tensor parallel).
+- Next (morning, big pod): stage-1 nu sweep -> nu -> stage 2 -> think_only evals, tensor parallel (promoted to lily 2026-10-22; runbook docs/GLM_MORNING.md).

@@ -18,7 +18,7 @@
 set -uo pipefail
 
 REPO_URL="ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git"
-BRANCH="${KVT_BRANCH:-lily}"   # KVT_BRANCH=tp: the tensor-parallel branch (docs/GLM_MORNING.md)
+BRANCH="${KVT_BRANCH:-lily}"   # KVT_BRANCH=<branch>: another branch (e.g. a pre-TP backup: backup/pre-tp-20261022)
 CHECKOUT="/root/kvc"
 PIPELINE=""
 TAKEOVER=""

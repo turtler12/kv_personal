@@ -1,4 +1,4 @@
-# GLM-4.7-Flash -> GLM-5.3 on one big pod (branch `tp`), 2026-10-23 morning
+# GLM-4.7-Flash -> GLM-5.3 on one big pod (lily, tensor parallel), 2026-10-23 morning
 
 Plan of the day: stage-1 nu sweep -> pick nu -> stage 2 of the winner + the `think_only` evals (natives on
 OpenRouter, the mapped arm local). The GLM-5.3 stage-2 answer set is already complete on durable
@@ -34,7 +34,7 @@ loads stream per rank, the stage-2 teacher memo takes its share of free host mem
 
 ## 1. From the lead VM
 
-`tp` must be pushed first (`git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git tp`; never main).
+lily (with tensor parallelism since 2026-10-22) must be pushed first (`git push ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git lily`; never main).
 ```
 ssh-add ~/.ssh/id_ed25519      # the key that pushes to GitHub from the lead VM (agent forwarding: ssh -A)
 ssh -p <PORT> -i ~/.ssh/id_ed25519 root@<IP> 'mkdir -p /root/.cache/huggingface'
@@ -47,8 +47,8 @@ ssh -A -p <PORT> -i ~/.ssh/id_ed25519 root@<IP>
 
 ```
 df -h /root; free -g; nvidia-smi --query-gpu=name,memory.total --format=csv
-git clone -b tp ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git /root/kvc
-KVT_BRANCH=tp bash /root/kvc/scripts/pod_setup.sh configs/pipelines/glm.toml --no-run
+git clone -b lily ssh://git@ssh.github.com:443/TrustAI-Inc/kv_cache.git /root/kvc
+bash /root/kvc/scripts/pod_setup.sh configs/pipelines/glm.toml --no-run
 ```
 `--no-run` matters: without it the runner starts stage 2 at nu 8 right away. `pod_setup.sh` = venv (env artifact
 from `/workspace/kvt/envs` + `uv sync --locked --extra scorers`), `kvt weights --pipeline` (glm4.7-flash + glm5.3,
