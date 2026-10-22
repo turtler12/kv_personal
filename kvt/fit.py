@@ -607,6 +607,7 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
         nll = None if h.invalid is not None else sum(h.nlls) / len(h.nlls)
         rows.append({"nu": r.nu, "heldout_nll": nll, "nrmse": h.nrmse()["pooled"], "solve_s": round(r.solve_s, 3),
                      "nrmse_slots": {k: v for k, v in h.nrmse().items() if k != "pooled"}, "invalid": h.invalid,
+                     "nrmse_train": r.rec["nrmse_train"], "solve_fallbacks": r.rec["solve_fallbacks"],
                      "intercept": r.rec["intercept"], "digest": h.digest, "stage1_key": keys[r.nu]})
     out = paths.hot(f"{paths.stats_rel(fi.pair.name, fi.stats_key)}/nu-sweep-{owner}")
     table = ["| nu | held-out NLL | NRMSE | solve s |", "|---|---|---|---|"] + [

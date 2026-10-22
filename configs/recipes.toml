@@ -14,6 +14,25 @@ preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 16 }
 
+# Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
+# (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
+[maps.sup1k_s1_nu2]             # the branch's first signal: the h-feature STAGE-1 map at nu = 2 blocks, no stage 2
+preset = "kvlingo"              # (branch name "sup1k"; renamed: sup1k is the canonical recipe here)
+evals = "selection"
+override = { "stage1.nu" = 2, "stage2" = "none" }
+[maps.sup1k_s2]                 # stage 2 (kvlingo rank-16 KL adapter) on the same nu = 2 stage-1 map
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 2 }
+[maps.sup1k_s2_nu3]             # one-knob contrast vs sup1k_s2: stage1.nu 2 -> 3 blocks
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 3 }
+[maps.sup1k_s2_lr1e3]           # one-knob contrast vs sup1k_s2: stage2.optim.lr 3e-4 -> 1e-3
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 2, "stage2.optim.lr" = 0.001 }
+
 # ------------------------------------------------------------------------------------------------- smoke recipes
 # configs/methods/kvlingo-smoke.toml (4 stage-1 docs x 2k, 8 stage-2 examples, 4 steps), and every other stage-1 x
 # stage-2 path and both controls once, shrunk to minutes (DECISIONS #9).

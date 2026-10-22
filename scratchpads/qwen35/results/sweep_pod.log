@@ -1,0 +1,24 @@
+nu sweep qwen3.5-0.8b__qwen3.5-4b:sup1k: nu [1, 2, 3, 4, 5, 6]; fixed {"center": false, "intercept": {"*": "none"}, "kind": "reldepth_ridge", "lam": 0.01}; docs pool:generic-mix-v1-qwen3.5 (200 train / 32 select, sha c890a56028a9939d); stats 306ba4d6e08997fe
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+held-out pass (nu-sweep) docs 8/32, 421s
+held-out pass (nu-sweep) docs 16/32, 901s
+held-out pass (nu-sweep) docs 24/32, 1436s
+held-out pass (nu-sweep) docs 32/32, 1961s
+reldepth_ridge nu=1: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.3481199870734262, 'b': 0.27804948360879433, 'k_pre': 4.627169014882041, 'q_pre': 3.9211571021917373, 'v_pre': 4.119640955256148, 'k': 0.5398072133423207, 'v': 0.4312853011821403, 'pooled': 4.029124684029677}
+reldepth_ridge nu=2: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.3270357074252361, 'b': 0.2607553964456125, 'k_pre': 18.70830261832592, 'q_pre': 10.493337877680952, 'v_pre': 17.03101236492255, 'k': 0.5058495728308147, 'v': 0.40828905794194503, 'pooled': 15.226028148379342}
+reldepth_ridge nu=3: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.3182208538292824, 'b': 0.2538799585212679, 'k_pre': 3.379937211488593, 'q_pre': 36.25695505419603, 'v_pre': 12.537399436344083, 'k': 0.4930479255079839, 'v': 0.397510610119881, 'pooled': 20.003318570097118}
+reldepth_ridge nu=4: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.31351575173620777, 'b': 0.25000827957897515, 'k_pre': 45.0082724753695, 'q_pre': 94.30933217957087, 'v_pre': 4.573398337548543, 'k': 0.48599605289267944, 'v': 0.3930637891848236, 'pooled': 54.67892274452903}
+reldepth_ridge nu=5: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.30968355658079244, 'b': 0.24701702593230224, 'k_pre': 64.29599426065846, 'q_pre': 15.626139683421489, 'v_pre': 6.212924807472234, 'k': 0.4819060306854371, 'v': 0.38938826380620906, 'pooled': 37.159242680665784}
+reldepth_ridge nu=6: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.3065928990573109, 'b': 0.24477428319295116, 'k_pre': 7.225490606182303, 'q_pre': 22.952687396515504, 'v_pre': 155.0898499314101, 'k': 0.478618233518673, 'v': 0.38354689141567866, 'pooled': 88.40715954396052}
+| nu | held-out NLL | NRMSE | solve s |
+|---|---|---|---|
+| 1 | 11.86931 | 4.02912 | 1053.56 |
+| 2 | 11.29707 | 15.22603 | 15.82 |
+| 3 | 9.94797 | 20.00332 | 30.61 |
+| 4 | 10.21517 | 54.67892 | 51.95 |
+| 5 | 11.05379 | 37.15924 | 85.56 |
+| 6 | 11.04153 | 88.40716 | 129.80 |
+nu sweep written to /root/kvt-q35/Q35S1/stats/qwen3.5-0.8b__qwen3.5-4b/306ba4d6e08997fe/nu-sweep-c832de90ba939aaa
+/root/kvt-q35/Q35S1/stats/qwen3.5-0.8b__qwen3.5-4b/306ba4d6e08997fe/nu-sweep-c832de90ba939aaa
+[W1021 20:27:56.391779013 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

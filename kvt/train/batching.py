@@ -466,12 +466,21 @@ class Footprint:
         return len(e.prefix) * self.prefix + len(e.cont) * (self.cont_recompute if recompute else self.cont)
 
 
+def stage2_token_bytes(a: ModelAdapter, role: str) -> int:
+    """Bytes stage 2 holds per prefix token in ``a``'s slots as ``role`` (``"source"`` / ``"receiver"``): the adapter's
+    ``stage2_token_bytes(role)`` when it defines one (a hybrid whose capture slots are not what stage 2 holds,
+    ``kvt.models.qwen3_5``), else every cache slot in the model dtype."""
+    f = getattr(a, "stage2_token_bytes", None)
+    return int(f(role)) if callable(f) else a.cache.bytes_per_token(a.dtype.itemsize)
+
+
 def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool) -> Footprint:
     """The pair's :class:`Footprint` (``probe=False``: no activation probe, ``act`` = 0, for held-out-only plans)."""
     item = tgt.dtype.itemsize
-    s, t = src.cache.bytes_per_token(src.dtype.itemsize), tgt.cache.bytes_per_token(item)
+    s, t = stage2_token_bytes(src, "source"), stage2_token_bytes(tgt, "receiver")
     n_layers, d, vocab = tgt.cache.n_layers, int(output_head(tgt).weight.shape[1]), vocab_size(tgt)
-    act = saved_bytes_per_token(tgt) if probe else 0
+    own_act = getattr(tgt, "stage2_act_bytes", None)
+    act = (int(own_act()) if callable(own_act) else saved_bytes_per_token(tgt)) if probe else 0
     return Footprint(source=s, prefix=s + max(s, 3 * t), map_token=3 * t, cont=act + 2 * act // n_layers + 16 * vocab,
                      cont_recompute=n_layers * d * item + 3 * act // n_layers + 16 * vocab, teacher_row=d * item,
                      logits=16 * vocab)

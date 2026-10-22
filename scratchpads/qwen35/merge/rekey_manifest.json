@@ -1,0 +1,149 @@
+[
+ {
+  "eval": "arc@off",
+  "arm": "native:qwen3.5-0.8b",
+  "old": "/root/kvt-q35/DECODE/results/arc/native/qwen3.5-0.8b/dee6ee110b328c96.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/arc@off/native/qwen3.5-0.8b/4c7a461e5e0501d2.jsonl",
+  "rows": 100
+ },
+ {
+  "eval": "arc@off",
+  "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/arc/mapped/qwen3.5-0.8b__qwen3.5-4b/c31b23ed24c68887.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/arc@off/mapped/qwen3.5-0.8b__qwen3.5-4b/c63f680d4e3c1e15.jsonl",
+  "rows": 100
+ },
+ {
+  "eval": "arc@off",
+  "arm": "native:qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/arc/native/qwen3.5-4b/0626a588caebb72e.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/arc@off/native/qwen3.5-4b/8432220a33f0d024.jsonl",
+  "rows": 100
+ },
+ {
+  "eval": "quality@off",
+  "arm": "native:qwen3.5-0.8b",
+  "old": "/root/kvt-q35/DECODE/results/quality_off/native/qwen3.5-0.8b/39598114264e8ebd.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/quality@off/native/qwen3.5-0.8b/80271566c439c0c9.jsonl",
+  "rows": 100
+ },
+ {
+  "eval": "quality@off",
+  "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/quality_off/mapped/qwen3.5-0.8b__qwen3.5-4b/b14a32993b117604.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/quality@off/mapped/qwen3.5-0.8b__qwen3.5-4b/73c41c6fe7af80b9.jsonl",
+  "rows": 100
+ },
+ {
+  "eval": "quality@off",
+  "arm": "native:qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/quality_off/native/qwen3.5-4b/0a028719dc8b8f2e.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/quality@off/native/qwen3.5-4b/fbb07be8a3dbc0a8.jsonl",
+  "rows": 100
+ },
+ {
+  "eval": "quality@off",
+  "arm": "qonly:qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/quality_off/native/qwen3.5-4b/5f7ba616d7b8ff70.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/quality@off/native/qwen3.5-4b/2f343fb1d378b09c.jsonl",
+  "rows": 100
+ },
+ {
+  "eval": "longbench2@off",
+  "arm": "native:qwen3.5-0.8b",
+  "old": "/root/kvt-q35/DECODE/results/longbench2_off/native/qwen3.5-0.8b/4efbc5b64b739c99.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/longbench2@off/native/qwen3.5-0.8b/2ea901815623985e.jsonl",
+  "rows": 97
+ },
+ {
+  "eval": "longbench2@off",
+  "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/longbench2_off/mapped/qwen3.5-0.8b__qwen3.5-4b/9761a90bedded36d.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/longbench2@off/mapped/qwen3.5-0.8b__qwen3.5-4b/88f7577d93b69336.jsonl",
+  "rows": 97
+ },
+ {
+  "eval": "longbench2@off",
+  "arm": "native:qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/longbench2_off/native/qwen3.5-4b/9586271730b8f653.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/longbench2@off/native/qwen3.5-4b/0146b7e2034bf7fb.jsonl",
+  "rows": 97
+ },
+ {
+  "eval": "longbench2@off",
+  "arm": "qonly:qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/longbench2_off/native/qwen3.5-4b/503de1b183c7cf76.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/longbench2@off/native/qwen3.5-4b/faad3372c2e46361.jsonl",
+  "rows": 97
+ },
+ {
+  "eval": "deveval@off",
+  "arm": "native:qwen3.5-0.8b",
+  "old": "/root/kvt-q35/DECODE/results/deveval/native/qwen3.5-0.8b/44406fdc1ec9bb72.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/deveval@off/native/qwen3.5-0.8b/101bc0cf9a7dbf79.jsonl",
+  "rows": 129
+ },
+ {
+  "eval": "deveval@off",
+  "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/deveval/mapped/qwen3.5-0.8b__qwen3.5-4b/15e0ff6c7caf0178.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/deveval@off/mapped/qwen3.5-0.8b__qwen3.5-4b/e6a958a93543ce63.jsonl",
+  "rows": 106
+ },
+ {
+  "eval": "deveval@off",
+  "arm": "native:qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/deveval/native/qwen3.5-4b/ab0bf38d50749606.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/deveval@off/native/qwen3.5-4b/b8bd600afc1c180a.jsonl",
+  "rows": 106
+ },
+ {
+  "eval": "deveval@off",
+  "arm": "qonly:qwen3.5-4b",
+  "old": null,
+  "new": "/root/kvt-q35/MERGE/results/deveval@off/native/qwen3.5-4b/804e38a8b5ccf6ad.jsonl",
+  "rows": 0
+ },
+ {
+  "eval": "math500@off",
+  "arm": "native:qwen3.5-0.8b",
+  "old": "/root/kvt-q35/DECODE/results/math500/native/qwen3.5-0.8b/02c188be48f73fa3.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/math500@off/native/qwen3.5-0.8b/2df12b8a41cb47c0.jsonl",
+  "rows": 178
+ },
+ {
+  "eval": "math500@off",
+  "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/math500/mapped/qwen3.5-0.8b__qwen3.5-4b/231e1fdf7f51b9ff.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/math500@off/mapped/qwen3.5-0.8b__qwen3.5-4b/c814e3664420e30d.jsonl",
+  "rows": 119
+ },
+ {
+  "eval": "math500@off",
+  "arm": "native:qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/math500/native/qwen3.5-4b/edc1878fe2282319.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/math500@off/native/qwen3.5-4b/009573b3c009faab.jsonl",
+  "rows": 111
+ },
+ {
+  "eval": "zebralogic@on",
+  "arm": "native:qwen3.5-0.8b",
+  "old": "/root/kvt-q35/DECODE/results/zebralogic/native/qwen3.5-0.8b/11a01862646009db.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/zebralogic@on/native/qwen3.5-0.8b/0d05f9d83f727a16.jsonl",
+  "rows": 200
+ },
+ {
+  "eval": "zebralogic@on",
+  "arm": "map:sup1k_s2@qwen3.5-0.8b__qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/zebralogic/mapped/qwen3.5-0.8b__qwen3.5-4b/3e60c780163599d4.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/zebralogic@on/mapped/qwen3.5-0.8b__qwen3.5-4b/d414ee1c7ff23345.jsonl",
+  "rows": 198
+ },
+ {
+  "eval": "zebralogic@on",
+  "arm": "native:qwen3.5-4b",
+  "old": "/root/kvt-q35/DECODE/results/zebralogic/native/qwen3.5-4b/0a50996e7664cadc.jsonl",
+  "new": "/root/kvt-q35/MERGE/results/zebralogic@on/native/qwen3.5-4b/ad53bdd87e22eceb.jsonl",
+  "rows": 198
+ }
+]

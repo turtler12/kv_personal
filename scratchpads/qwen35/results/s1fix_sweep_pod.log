@@ -1,0 +1,31 @@
+4936737696 1792617449
+2026-10-21T21:23:13Z start GPU 0 map record sha 9f14c390a6c56a45
+nu sweep qwen3.5-0.8b__qwen3.5-4b:sup1k: nu [1, 2, 3, 4, 5, 6]; fixed {"center": false, "intercept": {"*": "none"}, "kind": "reldepth_ridge", "lam": 0.01}; docs pool:generic-mix-v1-qwen3.5 (200 train / 32 select, sha c890a56028a9939d); stats d24d376dee72f1ec
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  12%|█▎        | 40/320 [00:00<00:00, 396.10it/s]Loading weights:  46%|████▋     | 148/320 [00:00<00:00, 788.56it/s]Loading weights:  78%|███████▊  | 248/320 [00:00<00:00, 877.53it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 831.22it/s]
+Loading weights:   0%|          | 0/426 [00:00<?, ?it/s]Loading weights:   0%|          | 1/426 [00:00<01:09,  6.08it/s]Loading weights:   7%|▋         | 28/426 [00:00<00:03, 127.46it/s]Loading weights:  14%|█▎        | 58/426 [00:00<00:01, 195.86it/s]Loading weights:  19%|█▉        | 81/426 [00:00<00:01, 205.51it/s]Loading weights:  25%|██▍       | 105/426 [00:00<00:01, 213.38it/s]Loading weights:  32%|███▏      | 138/426 [00:00<00:01, 246.67it/s]Loading weights:  40%|███▉      | 170/426 [00:00<00:00, 268.53it/s]Loading weights:  46%|████▋     | 198/426 [00:00<00:00, 262.15it/s]Loading weights:  53%|█████▎    | 225/426 [00:01<00:00, 254.01it/s]Loading weights:  59%|█████▉    | 253/426 [00:01<00:00, 255.92it/s]Loading weights:  65%|██████▌   | 279/426 [00:01<00:00, 253.45it/s]Loading weights:  72%|███████▏  | 307/426 [00:01<00:00, 258.64it/s]Loading weights:  78%|███████▊  | 333/426 [00:01<00:00, 249.90it/s]Loading weights:  84%|████████▍ | 359/426 [00:01<00:00, 236.05it/s]Loading weights:  90%|█████████ | 384/426 [00:01<00:00, 234.97it/s]Loading weights:  96%|█████████▋| 411/426 [00:01<00:00, 243.81it/s]Loading weights: 100%|██████████| 426/426 [00:01<00:00, 229.81it/s]
+held-out pass (nu-sweep) docs 8/32, 566s
+held-out pass (nu-sweep) docs 16/32, 1176s
+held-out pass (nu-sweep) docs 24/32, 1738s
+held-out pass (nu-sweep) docs 32/32, 2271s
+reldepth_ridge nu=1: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.2623378134161904, 'b': 0.21720745870454014, 'k_pre': 0.30766873382943993, 'q_pre': 0.33584145156524, 'v_pre': 0.3766914409646615, 'k': 0.5397973005405178, 'v': 0.4312942014922996, 'pooled': 0.35496104556543145}
+reldepth_ridge nu=2: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.24873933947135893, 'b': 0.20545098347746552, 'k_pre': 0.2937857983901106, 'q_pre': 0.32134334916630064, 'v_pre': 0.3604972295937586, 'k': 0.5058374715113574, 'v': 0.4082973867239736, 'pooled': 0.3385489528786218}
+reldepth_ridge nu=3: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.24280049627658853, 'b': 0.20041238538291903, 'k_pre': 0.28866017182216275, 'q_pre': 0.316167353590831, 'v_pre': 0.35492714065497183, 'k': 0.493035099687931, 'v': 0.397518549935891, 'pooled': 0.33254367209645136}
+reldepth_ridge nu=4: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.24039222719469214, 'b': 0.1982498701397527, 'k_pre': 0.2864735238629592, 'q_pre': 0.31407398972288947, 'v_pre': 0.35267465277642085, 'k': 0.48598277285149916, 'v': 0.3930714735478597, 'pooled': 0.3299575926348456}
+reldepth_ridge nu=5: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.23894091610316437, 'b': 0.19691951104264666, 'k_pre': 0.2847289746098331, 'q_pre': 0.3124925748356225, 'v_pre': 0.3504401770675299, 'k': 0.48189229755269497, 'v': 0.3893960225831588, 'pooled': 0.3278696769024745}
+reldepth_ridge nu=6: intercept {'k': 'none', 'v': 'none', 'q_pre': 'none', 'k_pre': 'none', 'v_pre': 'none', 'a': 'none', 'b': 'none'}; held-out NRMSE {'a': 0.2381170152273452, 'b': 0.19620027924295683, 'k_pre': 0.2836381076818121, 'q_pre': 0.31164855813200526, 'v_pre': 0.34897866486820295, 'k': 0.4786040604014298, 'v': 0.3835541521158414, 'pooled': 0.3263741698393588}
+| nu | held-out NLL | NRMSE | solve s |
+|---|---|---|---|
+| 1 | 2.07629 | 0.35496 | 28.64 |
+| 2 | 1.95306 | 0.33855 | 4.48 |
+| 3 | 1.89889 | 0.33254 | 7.62 |
+| 4 | 1.86311 | 0.32996 | 12.21 |
+| 5 | 1.83771 | 0.32787 | 16.14 |
+| 6 | 1.80036 | 0.32637 | 22.57 |
+nu sweep written to /root/kvt-q35/q35s1fix/stats/qwen3.5-0.8b__qwen3.5-4b/d24d376dee72f1ec/nu-sweep-aa64a834b9913890
+/root/kvt-q35/q35s1fix/stats/qwen3.5-0.8b__qwen3.5-4b/d24d376dee72f1ec/nu-sweep-aa64a834b9913890
+[W1021 22:05:20.278752069 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
+2026-10-21T22:05:20Z SWEEP_DONE
+4936737696 1792617449
+map record sha after 9f14c390a6c56a45
+/root/kvt-q35/q35s1fix/s1fix_knee.png
+2026-10-21T22:05:21Z KNEE_DONE

@@ -278,6 +278,7 @@ PINNED_ANSWERS = {
     "glm5.3": "a786368fb2bddd40", "ministral-3b": "06a17b7f3866164e", "mistral-128b": "e928e1d495207c87",
     "qwen3-0.6b": "e03dbb7c3b803ccb", "qwen3-1.7b": "39168c73aec53bbb", "qwen3-14b": "0938a5ec6623d924",
     "qwen3-32b": "282435868b5f3c96", "qwen3-4b": "ccffcd2a4b21676a", "qwen3-8b": "1b3f9273d26e8ac4"}
+OLD_QWEN35_ANSWERS = {"qwen3.5-0.8b": "2c31aa29f36b05b6", "qwen3.5-4b": "291d4e53c35f7637"}   # Qwen3 profile
 PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
     ("qwen3-1.7b", "zebralogic@on"): "aae8f5f4cdd49fba", ("qwen3-1.7b", "math500@on"): "354ba817490fc57b",
     ("qwen3-1.7b", "deveval@on"): "31f133eee121cae4", ("qwen3-1.7b", "quality@off"): "5166527ccb03f94a",
@@ -297,17 +298,20 @@ PINNED_ARMS = {   # (source, receiver, eval, items, arm kind) -> result key (map
 
 
 def test_model_sampling_keeps_existing_keys() -> None:
-    """Every model carries exactly the old global profile (presence_penalty / min_p 0, left out of the canonical JSON),
-    so its answer-set and result keys are unchanged."""
+    """Every model but Qwen3.5 carries exactly the old global profile (presence_penalty / min_p 0, left out of the
+    canonical JSON), so its answer-set and result keys are unchanged; Qwen3.5's card profiles re-key its sets."""
     from kvt.evals.benches import bench as get_bench
 
     models, g, reg = L.load_models(), L.load_globals(), L.load_evals()
-    assert set(models) == set(PINNED_ANSWERS)
+    assert set(models) == set(PINNED_ANSWERS) | set(OLD_QWEN35_ANSWERS)
     for name, m in models.items():
         key = K.answers_key(receiver=m, prompt_sha="0123456789abcdef", cap=8192, thinking_rule=m.thinking,
                             stop_ids=(1, 2), seed_rule={"fn": "item_seed"}, index_rule="prompt_order",
                             backend=HF.identity(), rules=g)
-        assert key == PINNED_ANSWERS[name], name
+        if name in OLD_QWEN35_ANSWERS:
+            assert key != OLD_QWEN35_ANSWERS[name] and m.sampling.think.presence_penalty == 1.5, name
+        else:
+            assert key == PINNED_ANSWERS[name], name
 
     def rkey(eid: str, items: str, arm: ArmId) -> str:
         spec = reg.evals[eid]

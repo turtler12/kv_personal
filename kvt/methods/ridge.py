@@ -163,6 +163,36 @@ def ridge_from_moments(m: GroupMoments, x_index: Tensor, target_slot: str, targe
     return solve_spd(g, c, lam, dtype=solve_dtype, fallbacks=fallbacks).float(), None, None
 
 
+def insample_sse(m: GroupMoments, x_index: Tensor, target_slot: str, target_layer_pos: int, *, W: Tensor,
+                 x_mean: Tensor | None, y_mean: Tensor | None) -> tuple[float, float]:
+    """(sum of squared errors, sum of y^2), float64, of the map ``x @ W + b`` (``b = y_mean - x_mean @ W``, either part
+    optional) of one (target layer, slot) over the TRAINING rows the moments summed, read off the moments without a
+    model run (the in-sample / overfit check of :func:`ridge_from_moments`' output; same index arguments):
+    ``SSE = Syy - 2 (tr(W^T C) + b.ys) + tr(W^T G W) + 2 b.(xs W) + n |b|^2``, in-sample NRMSE = sqrt(SSE / Syy), on
+    bf16-rounded features as the held-out NRMSE. The terms cancel, so the moments' fp32 chunk sums (~1e-7 relative)
+    bound it: NRMSE is good to ~1e-3 absolute (fine for an overfit check, not for near-exact fits)."""
+    dev = m.G.device
+    f64 = torch.float64
+    idx = x_index.to(dev)
+    w = W.to(dev, f64)
+    width = w.shape[1]
+    cols = slice(target_layer_pos * width, (target_layer_pos + 1) * width)
+    g = _square(m.G, idx).to(f64)
+    c = m.C[target_slot][:, cols][idx].to(f64)
+    syy = float(m.yy_diag[target_slot][cols].sum())
+    sse = syy - 2.0 * float((w * c).sum()) + float(((g @ w) * w).sum())
+    b = None if y_mean is None else y_mean.to(dev, f64).reshape(-1)
+    if x_mean is not None:
+        if x_mean.shape[0] != 1:
+            raise ValueError("insample_sse: per-head x_mean is not supported")
+        shift = x_mean.to(dev, f64).reshape(1, -1) @ w
+        b = -shift[0] if b is None else b - shift[0]
+    if b is not None:
+        ys, xs = m.ys[target_slot][cols].to(f64), m.xs[idx].to(f64)
+        sse += -2.0 * float(b @ ys) + 2.0 * float(b @ (xs @ w)) + float(m.n) * float(b @ b)
+    return sse, syy
+
+
 def single_source_r2(m: GroupMoments, target_slot: str, *, source_slot: str, heads: int, lam: float) -> Tensor:
     """[T_layers, S_layers] float64 mean R^2 of each single source layer (group layer order) for each layer of
     ``target_slot`` (its ``Slot.layers`` order): the old same-head probes (``layer_selection.
@@ -230,10 +260,10 @@ def fit_layers(m: Moments, route: Routing, groups: Sequence[FeatureGroup], tgt: 
                bands: Callable[[int], tuple[int, ...]], solve: Callable[..., tuple[Tensor, Tensor | None,
                                                                                     Tensor | None]],
                slot_kwargs: Callable[[str], Mapping[str, object]] | None = None) -> list[SlotLayerMap]:
-    """Per target slot and layer: the band of source layer POSITIONS (``bands(t)``, mapped to the group's layer ids),
+    """Per MAPPED target slot and layer: the band of source layer POSITIONS (``bands(t)``, mapped to the group's layer ids),
     the slot-major inputs, and ``solve(gm, x_index, slot, pos, width=..., **slot_kwargs(slot))`` -> SlotLayerMap."""
     out: list[SlotLayerMap] = []
-    for slot in tgt.slots:
+    for slot in tgt.mapped_slots:
         sources = route[slot.name]
         grp = group_for(sources, groups)
         gm = m.groups[grp.name]

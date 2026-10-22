@@ -137,7 +137,7 @@ def test_heldout_sums_equal_per_head_apply(kind: str) -> None:
     new, old = nrmse.Heldout(), nrmse.Heldout()
     for s, t in bf16_docs(3, t=257, seed=1):
         doc: dict[str, torch.Tensor] = {}
-        nrmse._accumulate(m, s, t, doc)
+        nrmse._accumulate(m, s, t, doc, torch.device("cpu"))
         for slot, part in doc.items():
             acc = new.sums.setdefault(slot, [0.0, 0.0])
             acc[0] += float(part[0])

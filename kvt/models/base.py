@@ -151,6 +151,11 @@ class CacheSpec:
     def slot_names(self) -> tuple[str, ...]:
         return tuple(s.name for s in self.slots)
 
+    @property
+    def mapped_slots(self) -> tuple[Slot, ...]:
+        """The slots maps write (``Slot.mapped``): a map's targets; feature-only slots are left out."""
+        return tuple(s for s in self.slots if s.mapped)
+
 
 @dataclass(frozen=True)
 class Placement:
@@ -437,6 +442,11 @@ class ModelAdapter(ABC):
     @abstractmethod
     def new_decode_state(self, n_slots: int, capacity: int) -> DecodeState:
         """Static decode storage for ``n_slots`` rows of up to ``capacity`` tokens."""
+
+    def decode_bytes(self) -> tuple[int, int]:
+        """(bytes per token, fixed bytes per slot) of :meth:`new_decode_state` storage, which the engine sizes its
+        fixed-capacity states by. Default: every cache slot's bytes per token, nothing fixed (GQA, MLA)."""
+        return self.cache.bytes_per_token(), 0
 
     @abstractmethod
     def decoder_layers(self) -> list[nn.Module]:

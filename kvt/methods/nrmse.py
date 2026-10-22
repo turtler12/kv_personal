@@ -36,6 +36,7 @@ from kvt.maps.bridge import mapped_cache
 from kvt.methods.base import Stage1Context
 from kvt.methods.ridge import stage1_rules
 from kvt.models.base import Slots
+from kvt.models.placement import free_bytes
 from kvt.stats.capture import Lookup, capture_chunk, free_device_memory
 from kvt.stats.moments import round_features
 from kvt.store.checkpoint import hexf, unhexf
@@ -77,6 +78,11 @@ def _strided(slots: Slots, stride: int, length: int | None = None) -> Slots:
     return {s: [None if t is None else t[:, :length:stride] for t in per] for s, per in slots.items()}
 
 
+def _only(slots: Slots, names: set[str]) -> Slots:
+    """``slots`` restricted to ``names`` (the rest is freed at once: Qwen3.5 records slots no map reads, 32k tokens)."""
+    return {s: per for s, per in slots.items() if s in names}
+
+
 def _cat(pieces: list[Slots]) -> Slots:
     return {s: [None if t is None else torch.cat([p[s][layer] for p in pieces], dim=1) for layer, t in enumerate(per)]
             for s, per in pieces[0].items()}
@@ -101,11 +107,11 @@ def _predict(lm: SlotLayerMap, x: Tensor) -> Tensor:
     return pred if bias is None else pred + bias.float()
 
 
-def _accumulate(m: SlotMap, src: Slots, tgt: Slots, sums: dict[str, Tensor]) -> None:
-    """Add one doc's float64 ``[sum err^2, sum ref^2]`` per target slot into the device tensors ``sums``."""
+def _accumulate(m: SlotMap, src: Slots, tgt: Slots, sums: dict[str, Tensor], dev: torch.device) -> None:
+    """Add one doc's float64 ``[sum err^2, sum ref^2]`` per target slot into the tensors ``sums`` on ``dev`` (the
+    map's layers, inputs and references are moved there one layer at a time)."""
     for lm in m.layers:
         pieces = [src[slot][layer] for layer, slot in lm.inputs]
-        dev = lm.W.device
         x = torch.cat([p.to(dev) for p in pieces], dim=-1) if len(pieces) > 1 else pieces[0].to(dev)
         pred = _predict(lm, x.reshape(-1, x.shape[-1]))
         ref = tgt[lm.target_slot][lm.target_layer]
@@ -157,7 +163,15 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
     Both models' slots come through the slot cache (``kvt.stats.capture.Lookup``), the next doc prefetched."""
     docs = ctx.docs()
     src, tgt = ctx.models()
-    on_dev = {k: m.to(src.input_device) for k, m in maps.items()}
+    dev = src.input_device
+    need = sum(lm.W.numel() * lm.W.element_size() for m in maps.values() for lm in m.layers)
+    reads = {sl for m in maps.values() for lm in m.layers for _, sl in lm.inputs}       # captured slots kept per piece:
+    writes = {lm.target_slot for m in maps.values() for lm in m.layers}                # what the maps read / write
+    # resident: every map on the device once. Else (Qwen3.5 nu 1..6: 51-94 GiB of maps) the maps stay on the host and
+    # move one layer at a time (NRMSE and NLL each), and the receiver's references wait on the host: the peak is one
+    # map layer, not one map + every reference (an 80 GB card shared with another job)
+    resident = need <= 0.5 * free_bytes(dev)
+    on_dev = {k: m.to(dev) for k, m in maps.items()} if resident else dict(maps)
     s_look, t_look = Lookup(src, 1 if nll else stride), Lookup(tgt, stride)   # the boundary NLL maps every token
     chunk = capture_chunk([src, tgt], (1, max(len(docs.select[i].ids) for i in todo)), stride)
     t0 = time.time()
@@ -171,10 +185,13 @@ def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout
         doc: dict[str, dict[str, Tensor]] = {k: {} for k in on_dev}
         with torch.no_grad():
             for s_piece, t_piece in zip(s_look.pieces(ids, chunk), t_look.pieces(ids, chunk), strict=True):
+                s_piece, t_piece = _only(s_piece, reads), _only(t_piece, writes)   # Qwen3.5: slots no map reads
                 s_nrmse = _rounded(s_piece if s_look.stride == stride else _strided(s_piece, stride))
                 t_nrmse = _rounded(t_piece)
+                if not resident:
+                    t_nrmse = {s: [None if t is None else t.cpu() for t in per] for s, per in t_nrmse.items()}
                 for k, m in on_dev.items():
-                    _accumulate(m, s_nrmse, t_nrmse, doc[k])
+                    _accumulate(m, s_nrmse, t_nrmse, doc[k], dev)
                 del s_nrmse, t_nrmse, t_piece
                 if nll:
                     kept.append(s_piece)

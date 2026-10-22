@@ -143,11 +143,12 @@ class Layout:
 
 
 def kv_bytes_per_token(spec: ModelSpec) -> int:
-    """bf16 cache bytes per token over every layer, from ``spec.geometry``: GQA keys + values, or MLA latent + rope
+    """bf16 cache bytes per token over every layer, from ``spec.geometry``: GQA keys + values (on the
+    ``attention_layers`` of a hybrid such as Qwen3.5, whose DeltaNet state is fixed per sequence), or MLA latent + rope
     key (+ the indexer keys on its layers)."""
     g = spec.geometry
     if "kv_heads" in g:
-        per = g["layers"] * 2 * g["kv_heads"] * g["head_dim"]
+        per = g.get("attention_layers", g["layers"]) * 2 * g["kv_heads"] * g["head_dim"]
     else:
         per = g["layers"] * (g["latent"] + g["rope_k"]) + g.get("index_layers", 0) * g.get("index", 0)
     return 2 * per
