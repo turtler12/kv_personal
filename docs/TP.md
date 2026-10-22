@@ -84,10 +84,12 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
   leaves; bitwise the slots every rank computed before; `KVT_TP_SPLIT_SOURCE=0` turns it off). Per-rank teacher memo
   (host budget / N), grads of column-sliced map outputs stay local, shared adapter
   params (low-rank A, mlp U) all-reduced, identical loss on every rank, `resolve_speed` via agree. Stage-1 capture:
-  all-gather each layer's K/V heads; the fp64 moment sums are SHARDED over the ranks (`stats.moments.plan_for`,
-  `SpeedConfig.moments_shard`): each rank accumulates an equal share of the G / C columns on its own GPU while
-  that fits, the rest on its host, and the whole tensors are gathered (broadcast per piece) onto rank 0's host for
-  checkpoints and the stats file, or onto every rank when the fit solves next; rank 0 writes; a replicated source's
+  all-gather each layer's K/V heads; the fp64 moment sums stay whole on every rank's own GPU when they fit (0.8
+  rule, as before), else they are SHARDED over the ranks (`stats.moments.plan_for`, `SpeedConfig.moments_shard`):
+  each rank accumulates an equal share of the G / C columns on its host (staged K-doc adds; on its own GPU first only
+  with the opt-in, not GPU-validated `moments_gpu_shard`), and the whole tensors are gathered (sent per piece) onto
+  rank 0's host for checkpoints and the stats file, or onto every rank's host when the fit solves next (then moved to
+  the solve device a reload would pick); rank 0 writes; a replicated source's
   slot-cache misses are split over the ranks too (`capture.Lookup.slots_split`: groups of N docs, rank i prefills
   the i-th miss at batch 1 with the agreed chunk and broadcasts its slots; bitwise the moments of every rank
   prefilling every doc, CPU-tested; off with `KVT_TP_SPLIT_SOURCE=0` or when N docs' source slots exceed 10 % of free

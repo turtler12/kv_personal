@@ -7,7 +7,11 @@ original whole layout on the CPU:
   original path at one doc per add and float64-reassociation close when several docs share one add;
 * the stats file of a sharded / staged pass has the original names, shapes, dtypes and metadata (staged: the same
   bytes); state round trips across layouts; a crash + resume of a sharded capture equals the uninterrupted pass;
-* plans: every matrix covered exactly once, bins respected, the tensor-parallel bins.
+* plans: every matrix covered exactly once, bins respected, the tensor-parallel bins;
+* the default placement is the original one (whole on the GPU when it fits the 0.8 rule, else whole on the host);
+  GPU-sharded sums only with ``moments_gpu_shard``;
+* a fresh sharded pass picks its solve device with no sums held (the choice a reload of the stats file makes);
+* K sizing from the longest doc; ``_join`` waits for every add before raising.
 """
 
 from __future__ import annotations
@@ -198,7 +202,7 @@ def test_stats_file_layout_unchanged(tmp_path: Path) -> None:
 
 
 # ------------------------------------------------------------------------------------------------- capture
-def sharded_plan_for(speed, groups, route, tgt, *, target_cov):  # noqa: ANN001, ANN201
+def sharded_plan_for(speed, groups, route, tgt, *, target_cov, reserve=0):  # noqa: ANN001, ANN201
     return two_bins(groups, route, tgt, target_cov=target_cov,
                     first=mom.accumulator_bytes(groups, route, tgt, target_cov=target_cov) // 2)
 
@@ -249,3 +253,125 @@ def test_sharded_capture_equals_whole_and_resumes(tmp_path: Path, monkeypatch: p
     # keep=False (the stats step): the whole tensors once, on this (main) process
     kept = capture(src, tgt, ds, tmp_path / "c", keep=False)
     assert kept is not None and all(torch.equal(moment_tensors(kept.groups)[k], t) for k, t in got.items())
+
+
+# ------------------------------------------------------------------------------------------------- default placement
+GB = 1 << 30
+
+
+def fake_gpus(monkeypatch: pytest.MonkeyPatch, free: dict[str, int]) -> None:
+    """Pretend CUDA devices with ``free`` bytes each (plans only: nothing is allocated on them)."""
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "device_count", lambda: sum(k.startswith("cuda") for k in free))
+    monkeypatch.setattr(mom, "free_bytes", lambda d: free[str(torch.device(d))])
+
+
+def lily_device(speed, need: int) -> str:  # noqa: ANN001
+    """The original (lily 8b7c61db) capture placement at TP 1: every matrix whole on ``moments_device``."""
+    return str(mom.moments_device(speed, need))
+
+
+@pytest.mark.parametrize("size", ["small", "large"])
+def test_default_placement_is_the_original_one(monkeypatch: pytest.MonkeyPatch, size: str) -> None:
+    from kvt.config.schema import SpeedConfig
+
+    need = mom.accumulator_bytes(GROUPS, ROUTE, TGT, target_cov=True)
+    gpu = need * 2 if size == "small" else need     # small: fits 0.8 of the best GPU; large: does not
+    fake_gpus(monkeypatch, {"cuda:0": gpu // 2, "cuda:1": gpu, "cpu": 100 * GB})
+    speed = SpeedConfig()
+    plan = mom.plan_for(speed, GROUPS, ROUTE, TGT, target_cov=True, reserve=0)
+    assert plan.whole and plan.pieces[0].device == lily_device(speed, need)
+    assert plan.pieces[0].device == ("cuda:1" if size == "small" else "cpu")
+    # GPU sharding of sums that do not fit one GPU: opt-in only, sized by the capture's reserve
+    fake_gpus(monkeypatch, {"cuda:0": 10 * GB + need, "cuda:1": 10 * GB + need, "cpu": 100 * GB})
+    big = mom.plan_for(SpeedConfig(), GROUPS, ROUTE, TGT, target_cov=True, reserve=0)
+    assert big.whole                                   # 0.8 rule: fits, as before
+    fake_gpus(monkeypatch, {"cuda:0": need // 4, "cuda:1": need // 2, "cpu": 100 * GB})
+    off = mom.plan_for(SpeedConfig(), GROUPS, ROUTE, TGT, target_cov=True)
+    assert off.whole and off.pieces[0].device == "cpu"
+    on = mom.plan_for(SpeedConfig(moments_gpu_shard=True), GROUPS, ROUTE, TGT, target_cov=True, reserve=0)
+    assert {p.device for p in on.pieces} >= {"cuda:1", "cpu"} and not on.whole
+    assert 0 < on.nbytes(host=False) <= (1 - mom.BATCH_SHARE) * (need // 4 + need // 2) + 2 * 8 * 18 * mom.ALIGN
+    reserved = mom.plan_for(SpeedConfig(moments_gpu_shard=True), GROUPS, ROUTE, TGT, target_cov=True, reserve=need)
+    assert reserved.whole and reserved.pieces[0].device == "cpu"      # the capture's peak leaves no room
+    explicit = mom.plan_for(SpeedConfig(moments_device="cpu", moments_gpu_shard=True), GROUPS, ROUTE, TGT,
+                            target_cov=True)
+    assert explicit.whole and explicit.pieces[0].device == "cpu"
+
+
+def test_capture_reserve_counts_the_capture_peak() -> None:
+    src, tgt = gqa_pair()
+    route, groups = groups_of(src, tgt)
+    r = mom.capture_reserve((src, tgt), 100, 4, groups, route, tgt.cache)
+    kv = src.capture_bytes()[0] + tgt.capture_bytes()[0]
+    assert r == kv * (100 + 25) + mom.feature_bytes(groups, route, tgt.cache) * 25 + 2 * mom.PRODUCT_BLOCK_BYTES \
+        + mom.STAGE_BYTES
+
+
+# ------------------------------------------------------------------------------------------------- solve device
+def test_fresh_sharded_pass_solves_where_a_reload_would(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Review #1: the solve device of a fresh sharded pass is chosen with no sums held, as a reload chooses it. A fake
+    "GPU" of free memory TOTAL - (bytes the live accumulators hold): the sums fit 0.8 of it only when none are held
+    (the Mistral-128B TP4 case: 50 <= 0.8 x 72 but not <= 0.8 x 59.5)."""
+    src, tgt = gqa_pair()
+    ds = docset(5, 0)
+    monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot"))
+    route, groups = groups_of(src, tgt)
+    need = mom.accumulator_bytes(groups, route, tgt.cache, target_cov=True)
+    total = int(need / 0.8 * 1.01)
+    live: list[MomentAccumulator] = []
+    real_init = MomentAccumulator.__init__
+
+    def init(self, *a, **kw):  # noqa: ANN001, ANN002, ANN003, ANN202
+        real_init(self, *a, **kw)
+        live.append(self)
+
+    def held() -> int:
+        return sum(8 * t.numel() for acc in live for t in acc.parts.values())
+
+    calls: list[tuple[int, int]] = []
+
+    def device(speed, need_bytes: int) -> torch.device:  # noqa: ANN001
+        calls.append((need_bytes, held()))
+        return torch.device("meta") if need_bytes <= 0.8 * (total - held()) else CPU
+
+    monkeypatch.setattr(MomentAccumulator, "__init__", init)
+    monkeypatch.setattr(cap, "plan_for", sharded_plan_for)
+    monkeypatch.setattr(cap, "moments_device", device)
+    m = capture(src, tgt, ds, tmp_path / "a")
+    reload = device(None, need)                                         # nothing held: what kvt.fit.moments picks
+    assert calls[0] == (need, 0) and reload.type == "meta"
+    assert all(t.device.type == "meta" for t in moment_tensors(m.groups).values())
+    assert all(not acc.parts for acc in live)                           # the pieces were freed by the gather
+
+
+# ------------------------------------------------------------------------------------------------- K sizing, join
+def test_batch_sized_from_the_longest_doc(monkeypatch: pytest.MonkeyPatch) -> None:
+    per_row = mom.feature_bytes(GROUPS, ROUTE, TGT)
+    monkeypatch.setattr(mom, "free_bytes", lambda d: int(100 * per_row / mom.BATCH_SHARE))
+    acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=True, device=CPU, batch_docs="auto")
+    assert acc._resolve_batch(torch.device("cuda"), 10) == 10           # 100 rows of features / 10-row docs
+    acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=True, device=CPU, batch_docs="auto", max_rows=50)
+    assert acc._resolve_batch(torch.device("cuda"), 10) == 2            # the longest doc has 50 rows
+
+
+def test_join_waits_for_every_add_before_raising() -> None:
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    gate, done = threading.Event(), threading.Event()
+
+    def bad() -> None:
+        raise RuntimeError("add failed")
+
+    def slow() -> None:
+        gate.wait(5)
+        done.set()
+
+    acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=True, device=CPU)
+    with ThreadPoolExecutor(2) as pool:
+        acc._busy = [pool.submit(bad), pool.submit(slow)]
+        threading.Timer(0.2, gate.set).start()
+        with pytest.raises(RuntimeError, match="add failed"):
+            acc._join()
+        assert done.is_set() and acc._busy == [None, None]

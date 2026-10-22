@@ -14,7 +14,7 @@ Usage (pod)::
 
     cd $TREE && PYTHONPATH=$TREE $PY -m torch.distributed.run --standalone --nproc-per-node 2 \\
         $NEW/scratchpads/fast_moments/gpu_check.py run /root/fm/new.pt --pair qwen3.5-2b__qwen3.5-27b \\
-        --map sup1k_s2 --docs 4 [--speed moments_shard=false]
+        --map sup1k_s2 --docs 4 [--speed moments_device=cpu | moments_shard=false | moments_gpu_shard=true]
     $PY $NEW/scratchpads/fast_moments/gpu_check.py compare /root/fm/old.pt /root/fm/new.pt
 """
 
