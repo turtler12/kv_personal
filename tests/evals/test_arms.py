@@ -76,8 +76,8 @@ def test_arm_fields(cfg):
 def test_scopes(cfg):
     assert "map:task_deveval" in labels(arms(cfg, "deveval@off"))                # deveval traces: thinking off
     assert "map:task_deveval" not in labels(arms(cfg, "deveval@on"))
-    assert "control:ft_distill_zebralogic" in labels(arms(cfg, "zebralogic@on"))
-    assert not any("zebralogic" in a for a in labels(arms(cfg, "quality@on")))
+    assert "control:ft_distill_quality" in labels(arms(cfg, "quality@on"))
+    assert not any("quality" in a for a in labels(arms(cfg, "contractnli@on")))
 
 
 def test_missing_artifacts_and_errors(cfg):

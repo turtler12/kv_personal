@@ -1,13 +1,6 @@
 # The per-bench table of every task template (methods/*-task.toml, controls/*.toml): row key = the task name used in
 # recipe entries (configs/recipes.toml, tasks = [...]); docs_* = stage-1 task docs, items_* = trace / control items
 # (1013 task rcs).
-[zebralogic]
-bench = "zebralogic"
-docs_train = 465
-docs_select = 52
-items_train = 465
-items_heldout = 52
-trace_tokens = 1024
 [quality]
 bench = "quality_d50q10"
 docs_train = 209
@@ -35,13 +28,6 @@ docs_train = 8
 docs_select = 2
 items_train = 160
 items_heldout = 40
-trace_tokens = 1024
-[longbench2]
-bench = "longbench2_28k"
-docs_train = 15
-docs_select = 4
-items_train = 15
-items_heldout = 4
 trace_tokens = 1024
 [deveval]
 bench = "deveval"

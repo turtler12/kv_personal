@@ -1184,7 +1184,8 @@ class EvalSpec(_Config):
     :attr:`thinking` = ``think == "on"``.
 
     ``mode``: ``choice`` (letters argmax / option-text NLL, first min wins; local HF only), ``generate`` (first pass at
-    ``budget_first`` + out-of-budget retry at min(``budget_retry``, context cap - prompt): only rows that ran out of
+    ``budget_first`` + out-of-budget retry at ``budget_retry`` (an item runs only when it fits its window with the
+    full retry budget, ``kvt.evals.lengths``): only rows that ran out of
     budget and did not loop are retried, a retry replaces its first-pass row, a correct row must have stopped; retry
     rows have ``pass="retry"``), ``traces`` (receiver native rows on the bench's task train / val splits:
     ``budget_first`` only, no retry, looped rows dropped by consumers). ``split``: ``ctx`` = the source prefills the
@@ -1203,7 +1204,8 @@ class EvalSpec(_Config):
     (traces). ``data`` = the data pins the eval reads. The dataset's two length tags (set on its table, the same for
     every mode; never hashed): ``input`` = its prompt / context length (the plot's short / long context section) and
     ``output`` = its output length with reasoning off (:attr:`output_len` = ``long`` with reasoning on; the plot's
-    shading)."""
+    shading). ``screen_all`` (never hashed) = the screen runs every one of its ``n`` items instead of the first
+    ``screen_n`` (LongBench v2: most of its items are beyond a 32k window and cost nothing)."""
 
     id: str
     dataset: str
@@ -1228,6 +1230,7 @@ class EvalSpec(_Config):
     data: tuple[str, ...]
     input: Literal["short", "long"]
     output: Literal["short", "long"]
+    screen_all: bool = False
 
     def _check(self) -> None:
         self._require(self.n >= 1, f"{self.id}: n >= 1")
@@ -1515,11 +1518,16 @@ class PlotConfig(_Config):
     """One ``[[plots]]`` bar plot (``kvt.analysis.plot``): per eval, the bars of ``pairs`` side by side, each pair on
     its jobs' evals and arms. ``arms`` = which of those arms it draws: ``natives`` (source, receiver and the jobs'
     other natives), ``generic`` / ``task`` (generic / task-specific maps), ``controls``, ``qonly`` (the no-context
-    line). One pair = a pair plot; one source into several receivers = a receiver ladder."""
+    line). One pair = a pair plot; one source into several receivers = a receiver ladder. Items (``kvt.evals.lengths``):
+    every bar averages the target items that fit the window of EVERY plotted pair; ``max_prefill`` (tokens) keeps only
+    items whose context piece is at most that long; ``common`` = every bar of a group on the items every arm has
+    (default: each arm on every item it has, DECISIONS #38)."""
 
     name: str
     pairs: tuple[str, ...]
     arms: tuple[PlotArm, ...] = ("natives", "generic")
+    max_prefill: int | None = None
+    common: bool = False
 
     def _check(self) -> None:
         for what, v in (("pairs", self.pairs), ("arms", self.arms)):
@@ -1698,7 +1706,9 @@ class PlotStats(_Config):
 class RunnerRules(_Config):
     """Runner settings (never hashed): screen size (clipped to n; a pipeline's ``screen_n`` wins), the default pass
     (``pass_``, TOML ``pass``: ``"screen"`` = screens only, ``"full"`` = screens and the full pass; a pipeline's
-    ``pass`` wins; see :class:`PipelineConfig`), cadences, staleness."""
+    ``pass`` wins; see :class:`PipelineConfig`), cadences, staleness; ``eval_window`` = the longest sequence (prompt
+    + largest decode) an eval runs, capping every model's ``context_max`` (``kvt.evals.lengths``: longer items are
+    beyond the window, never truncated or dropped from the eval)."""
 
     screen_n: int
     pass_: Literal["screen", "full"]
@@ -1707,9 +1717,11 @@ class RunnerRules(_Config):
     push_resume_every_s: int
     heartbeat_s: int
     stale_after_s: int
+    eval_window: int
 
     def _check(self) -> None:
         self._require(1 <= self.heartbeat_s < self.stale_after_s, "1 <= heartbeat_s < stale_after_s")
+        self._require(self.eval_window >= 1, "eval_window >= 1")
 
 
 Setting: TypeAlias = int | float | str | bool | tuple[int, ...]

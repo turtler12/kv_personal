@@ -513,11 +513,22 @@ class EvalBody(_Body):
         return result_path(self.spec, arm, self.models(), self.items, rules=self.ctx.rules)   # type: ignore[arg-type]
 
     def wanted(self) -> list:
-        """This node's items (``kvt.evals.run.wanted_items``: the first ``n`` in fill order, then its shard)."""
+        """This node's items (``kvt.evals.run.wanted_items``: the first ``n`` in fill order, then its shard), of them
+        the ones within the arm's window (``kvt.evals.lengths.within_window``, the rule the step runs by)."""
+        from kvt.evals.benches import bench
+        from kvt.evals.lengths import within_window
         from kvt.evals.run import wanted_items
 
-        return wanted_items(self.spec.id, eval_items_of(self.ctx, self.spec, self.items), self.n, shard=self.shard,
-                            n_shards=self.n_shards)
+        items = wanted_items(self.spec.id, eval_items_of(self.ctx, self.spec, self.items), self.n, shard=self.shard,
+                             n_shards=self.n_shards)
+        arm = self.arm()
+        if arm is None:
+            return items
+        key = ("within_window", self.spec.id, self.items, self.n, self.shard, self.n_shards, arm.model, arm.source,
+               arm.kind)
+        return self.ctx.cached(key, lambda: within_window(
+            self.spec, items, arm, models=self.models(), rules=self.ctx.rules, tok=self.ctx.tokenizer(arm.model),
+            bench_version=bench(self.spec.bench).version))
 
     # -- Step body ------------------------------------------------------------------------------------------------
     def outputs(self) -> tuple[str, ...]:
@@ -743,9 +754,17 @@ class PlotBody(_Body):
         from kvt.evals.benches import bench
         from kvt.pipeline.dag import configs_root
 
+        from kvt.evals.lengths import item_lengths
+
+        def lengths_of(spec, model: str):  # noqa: ANN001, ANN202 - EvalSpec -> item id -> ItemLength
+            return self.ctx.cached(("lengths", spec.id, model), lambda: item_lengths(
+                spec, eval_items_of(self.ctx, spec, "eval"), self.ctx.models[model], self.ctx.tokenizer(model),
+                bench_version=bench(spec.bench).version))
+
         inputs = PlotInputs(artifacts=self.artifacts(),
                             items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
-                            bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path))
+                            bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path),
+                            lengths_of=lengths_of)
         out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")), inputs=inputs)  # type: ignore[arg-type]
         import json
 

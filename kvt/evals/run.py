@@ -8,7 +8,9 @@ another, every generate / traces eval in ONE generator call, each eval closed (a
 last row lands:
 
 1. Items: the eval's items on ``items`` in fill order (``kvt.evals.protocol.eval_items``; traces: the task split), the
-   first ``n`` (n clips the item count), then this shard's part (``generate.shard_items``).
+   first ``n`` (n clips the item count), then this shard's part (``generate.shard_items``), then only the items whose
+   prompt plus largest decode fits the arm's window (``kvt.evals.lengths.within_window``; the rest are beyond it and
+   never run, so no prompt is truncated and no budget clipped).
 2. File: ``results/<eval>/<arm segment>/<result_key>[.shard<i>].jsonl`` on hot; rows already in the base file or any
    shard count as present, so a larger n, another shard count or a crash resumes without redoing a row.
 3. Prompts in the decoding model's format (``build_prompt``); each item's prefix per arm (``arms.prefix_provider``,
@@ -46,6 +48,7 @@ from kvt.evals.base import RESULTS_FORMAT, ArmId, BenchItem, ItemSet, ResultHead
 from kvt.evals.benches import bench as get_bench
 from kvt.evals.choice import ChoiceJob, run_choice
 from kvt.evals.generate import GenJob, GenPlan, RowContext, out_of_budget, run_plans, shard_items
+from kvt.evals.lengths import arm_window, within_window
 from kvt.evals.protocol import build_prompt, eval_items
 from kvt.gen.base import Generator
 from kvt.maps.artifact import SlotMap
@@ -239,6 +242,11 @@ def _open(w: EvalWork, arm: ArmId, loaded: Loaded, *, models: Mapping[str, Model
         raise ValueError(f"{spec.id}: traces run locally on task_train / task_val (ids are trained on as generated)")
     wanted = wanted_items(spec.id, eval_items(spec, bench, items, w.filter_tok, rules=rules), w.n, shard=w.shard,
                           n_shards=w.n_shards)
+    fit = within_window(spec, wanted, arm, models=models, rules=rules, tok=loaded.tok, bench_version=bench.version)
+    if len(fit) < len(wanted):
+        log.info("%s %s: %d of %d items are beyond the window (prompt + largest decode > %d tokens); not run",
+                 spec.id, arm.label, len(wanted) - len(fit), len(wanted), arm_window(arm, models, rules))
+    wanted = fit
     fields = arm_fields(arm, models)
     sampling = models[arm.model].sampling   # the decoding model's profiles
     rkey = result_key(spec=spec, bench_version=bench.version, items=items, arm=fields, sampling=sampling, rules=rules)

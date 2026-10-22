@@ -67,7 +67,7 @@ def test_first_pass_retry_and_rows(roots, bench):
     retry = [r for r in gen.calls if r.row_id.endswith("|retry")]
     assert len(retry) == 1                                             # the loop (it2) is not retried
     r = retry[0]
-    assert r.max_new == retry_budget(spec, len(r.prompt_ids), RULES) == min(48, 200 - len(r.prompt_ids))
+    assert r.max_new == retry_budget(spec, len(r.prompt_ids), RULES) == 48      # never clipped (kvt.evals.lengths)
     assert r.seed == item_seed(0, "it1", "retry_of_max_new=16")
     first = next(c for c in gen.calls if c.row_id == "it0|first")
     assert first.seed == item_seed(0, "it0", "") and first.max_new == 16 and first.thinking

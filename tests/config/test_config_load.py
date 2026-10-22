@@ -475,8 +475,9 @@ def test_globals(cfg_root: Path) -> None:
     assert g.sampling.sampler == "continuous-v1"                    # the profiles are per model (ModelSpec.sampling)
     with pytest.raises(s.ConfigError, match="generating model"):
         g.part("sampling")
-    assert set(g.part("fit", "benches.qmsum", "benches.hellaswag")) == {"fit", "benches.qmsum"}
-    assert g.bench("hellaswag") == {} and g.scorer("bcb")["chunk"] == 240 and g.bench("qmsum")["eval"] == (274, 34)
+    assert set(g.part("fit", "benches.math500", "benches.hellaswag")) == {"fit", "benches.math500"}
+    assert g.bench("hellaswag") == {} and g.scorer("bcb")["chunk"] == 240 and g.bench("math500")["n"] == 500
+    assert g.bench("qmsum") == {} and g.runner.eval_window == 32768           # no eval-set length rule (fair-evals)
     with pytest.raises(s.ConfigError, match="unknown section"):
         g.part("fitt")
     write(cfg_root, "globals.toml", (cfg_root / "globals.toml").read_text().replace("stale_after_s = 300",

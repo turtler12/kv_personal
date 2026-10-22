@@ -11,11 +11,11 @@ quality_d50q10         options.OptionBench                          quality
 contractnli_d50q10     options.OptionBench                          contractnli
 bamboo_paperqa_16k     options.OptionBench                          bamboo
 longhealth_test        options.OptionBench                          longhealth (the train / val patients)
-longbench2_28k         options.OptionBench (filter tokenizer)       longbench2
-zebralogic             reasoning.ZebraBench                         zebralogic
+longbench2             options.OptionBench (all 503 questions)      - (its 28k-32k pool overlaps the eval)
+zebralogic             reasoning.ZebraBench (every grid size)       - (its pool used the other sizes)
 zebralogic_cot         reasoning.ZebraBench                         -
 deveval, bcb           generation (frozen eval files)               deveval, bcb
-qmsum                  generation.QmsumBench (filter tokenizer)     qmsum
+qmsum                  generation.QmsumBench (all 281 queries)      qmsum (train / val meetings)
 math500                reasoning.Math500Bench                       math500
 =====================  ===========================================  ==========================================
 """
@@ -31,10 +31,10 @@ __all__ = ["BENCHES", "bench", "names"]
 
 BENCHES: dict[str, BenchBase] = {b.name: b for b in (
     *option_benches(),
-    ZebraBench(name="zebralogic", task="zebralogic"),
-    ZebraBench(name="zebralogic_cot"),
+    ZebraBench(name="zebralogic", version="v2"),
+    ZebraBench(name="zebralogic_cot", version="v2"),
     DevEvalBench(name="deveval", task="deveval"),
-    QmsumBench(name="qmsum", task="qmsum", uses_filter=True),
+    QmsumBench(name="qmsum", task="qmsum", version="v2"),
     Math500Bench(name="math500", task="math500"),
     BcbBench(name="bcb", task="bcb"),
 )}

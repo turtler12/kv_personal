@@ -33,8 +33,13 @@ CASES += [("letters_quality_d50q10_mistral3", "quality@off", "eval", False),
           ("chat_math500_qwen3", "math500@off", "eval", False),
           ("chat_math500_think_qwen3", "math500@on", "eval", False)]
 CASES += [(f"task_{t}_{s}_qwen3", f"{t}@traces", f"task_{s}", False)
-          for t in ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "math500")
+          for t in ("quality", "contractnli", "longhealth", "bamboo", "math500")     # no ZebraLogic / LongBench v2 pool
           for s in ("train", "val")]
+# fair-evals: LongBench v2 (all 503 questions, no 28k rule) and ZebraLogic (every grid size) hold the old items among
+# more, in a new order: their goldens check that every old item is still there, matched by the dataset's own id
+# (LongBench ``_id``, the 4th field of the exact id; ZebraLogic's row id), with the identical prompt.
+SUPERSET = {"longbench2@off": lambda i: i.split(":")[3], "longbench2@on": lambda i: i.split(":")[3],
+            "zebralogic@on": lambda i: i, "zebralogic@off": lambda i: i}
 
 
 def ids_sha(ids) -> str:  # noqa: ANN001
@@ -53,7 +58,13 @@ def test_items_and_prompts_equal_old(golden, eval_id, which, qonly, registry, da
     model_name = TOKENIZER_MODEL[g["tokenizer"]]
     model, tok = load_model(model_name), tokenizer(model_name)
     items = eval_items(spec, bench(spec.bench), which, qwen_tok, rules=RULES)
-    assert [it.id for it in items] == g["ids"]
+    if eval_id in SUPERSET:
+        key = SUPERSET[eval_id]
+        by = {key(it.id): it for it in items}
+        assert len(items) > len(g["ids"]) and all(key(i) in by for i in g["ids"])
+        items = [by[key(i)] for i in g["ids"]]
+    else:
+        assert [it.id for it in items] == g["ids"]
     for gi, it in zip(g["items"], items, strict=False):
         p = build_prompt(spec, it, model, tok, qonly=qonly)
         assert (len(p.ids), ids_sha(p.ids), list(p.ids[:8])) == (gi["n"], gi["sha"], gi["head"]), it.id
@@ -75,7 +86,7 @@ def test_missing_benches_are_listed():
 
 def test_task_questions_end_with_the_configured_instruction(registry, data_env):
     """Task-split files store rendered chat questions; they must carry the traces eval's configured instruction."""
-    for name in ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2"):
+    for name in ("quality", "contractnli", "longhealth", "bamboo"):
         spec = registry.evals[f"{name}_traces"]
         for part in ("task_train", "task_val"):
             for it in eval_items(spec, bench(spec.bench), part, None, rules=RULES)[:20]:

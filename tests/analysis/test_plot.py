@@ -298,3 +298,60 @@ def test_output_length() -> None:
     assert (on.output, on.output_len, off.output, off.output_len) == ("short", "long", "short", "short")
     assert all(e.output_len == "short" for e in ev if e.mode == "choice")
     assert all(e.output_len == "long" for e in ev if e.scorer in ("deveval", "bcb", "math500", "qmsum_judge"))
+
+
+def _lengths(beyond: int = 4) -> object:
+    """lengths_of: the first ``beyond`` target items of every eval need more than any window; the others have context
+    pieces from 600 to ~23k tokens (several length buckets)."""
+    from kvt.evals.lengths import ItemLength
+
+    def of(spec, model: str):  # noqa: ANN001, ANN202
+        out = {}
+        for k, i in enumerate(ITEMS[spec.id].ids):
+            ctx = 600 * 2 ** (k % 6)
+            out[i] = ItemLength(context=ctx, prompt=ctx + 50, need=10 ** 7 if k < beyond else ctx + 60)
+        return out
+    return of
+
+
+def test_window_beyond_and_by_length(tmp_path: Path) -> None:
+    """fair-evals: items beyond the pair's window are never used by any bar and are counted on the group; each bar's
+    by-length points slice exactly its used items; max_prefill and common restrict further; the by-length figure
+    renders."""
+    from dataclasses import replace
+
+    from kvt.analysis.plot import length_bucket, render_by_length
+
+    vals = _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}})
+    pipe = _pipeline()
+    inp = replace(_inputs(tmp_path), lengths_of=_lengths(4))
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=inp)
+    z = t.groups[1]
+    used = set(ITEMS["zebralogic@on"].ids[4:])
+    src, m, recv = z.bars
+    assert z.beyond == 4 and z.window == 32768 and "4 beyond 32k window" in z.detail
+    assert (src.want, src.have, src.status) == (N_ITEMS - 4, N_ITEMS - 4, "ok")
+    _same(src.stat, _boot("zebralogic@on", used).mean_ci(vals["zebralogic@on"]["src"]))
+    assert m.have == len(used & set(vals["zebralogic@on"]["map"])) and m.n_label == f"n={m.have}/{N_ITEMS - 4}"
+    assert sum(st.n for st in src.by_length.values()) == src.have
+    b = length_bucket(600)
+    want = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in used and k % 6 == 0}
+    _same(src.by_length[b], _boot("zebralogic@on", want).mean_ci(vals["zebralogic@on"]["src"]))
+    assert render_by_length(t, tmp_path / "bl.png").exists()
+    js = t.to_json()
+    assert js["groups"][1]["beyond"] == 4 and js["groups"][1]["bars"][0]["by_length"][b]["n"] == len(want)
+    # max_prefill: also drop items whose context piece is longer; common: every bar on the shared items
+    cut = build(PipelineConfig, {**json.loads(json.dumps({"name": "fixture", "gpus": 1, "retries": 0,
+                                                          "retry_backoff_s": [], "allow_paid": False,
+                                                          "screen_n": None, "speed": {}})),
+                                 "jobs": [{"arms": ARMS, "think": ["off"], "pair": PAIR, "maps": ["sup1k"],
+                                           "controls": [], "evals": list(EVAL_IDS)}],
+                                 "plots": [{"name": "le", "pairs": [PAIR], "arms": ["natives", "generic"],
+                                            "max_prefill": 4800, "common": True}]})
+    t2 = build_table(cut.plots[0], cut, phase="full", inputs=inp)
+    z2 = t2.groups[1]
+    short = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in used and 600 * 2 ** (k % 6) <= 4800}
+    assert z2.over_prefill == len(used) - len(short) and z2.beyond == 4
+    shared = short & set(vals["zebralogic@on"]["map"])
+    assert all(x.have == len(shared) for x in z2.bars) and "prefill <= 4800" in t2.title
+    assert all(x.stat is not None and x.stat.n == len(shared) for x in z2.bars)

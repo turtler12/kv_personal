@@ -1,12 +1,13 @@
 """Option (multiple-choice) benches: short QA scored by option-text NLL (HellaSwag, PIQA, ARC-Challenge) and the long-QA
 benches scored by letter (QuALITY d50q10, ContractNLI d50q10, BAMBOO PaperQA 16k, LongHealth test patients, LongBench
-v2 28k), whose chat format is the old ``<bench>_think`` protocol.
+v2), whose chat format is the old ``<bench>_think`` protocol.
 
 Each bench reproduces its old ``kvt/benchmarks/*.py`` spec: dataset pin, selection field, id field, metadata, the
 selection namespace (``globals [items].namespace`` over the old spec name), document grouping / sampling and the
 record fields the eval's templates read. Item ids = the old ``exact_id``; ``doc`` = the old bootstrap cluster
 (``doc:`` + sha1 of the context span, 12 hex); ``gold`` = the correct option's index. Limits (QuALITY article cut,
-LongHealth patient split, LongBench v2 28k rule): ``globals [benches.<name>]``.
+LongHealth patient split): ``globals [benches.<name>]``. No bench filters its items by length: an item longer than a
+model's window is "beyond the window" for that model (``kvt.evals.lengths``), never dropped from the eval.
 """
 
 from __future__ import annotations
@@ -167,27 +168,14 @@ def longbench2_raw() -> tuple[dict[str, Any], ...]:
     return tuple(sources.raw_json(f"longbench2/{LONGBENCH2_REV}/data.json"))
 
 
-def longbench2_prefill(x: Mapping[str, Any]) -> str:
-    """The prefill span the 28k rule counts (old ``longbench2._context``)."""
-    return f"Document:\n{x['context'].strip()}\n\n"
-
-
 def longbench2_records(tok: PreTrainedTokenizerBase | None, lim: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Items whose prefill span is <= ``max_tokens`` filter-tokenizer tokens, sorted by ``_id`` (old ``_records``);
-    contexts over ``max_chars`` cannot fit and are never tokenized (count -1)."""
-    if tok is None:
-        raise ValueError("longbench2_28k: the 28k length rule needs the filter tokenizer")
-    raw = longbench2_raw()
-    toks = sources.count_tokens("longbench2_28k-prefill", tok, {
-        x["_id"]: longbench2_prefill(x) if len(x["context"]) <= lim["max_chars"] else None for x in raw})
-    out = []
-    for x in sorted(raw, key=lambda x: x["_id"]):
-        if 0 <= toks[x["_id"]] <= lim["max_tokens"]:
-            out.append({"id": x["_id"], "question": x["question"], "context": x["context"],
-                        "doc": hashlib.sha256(x["context"].encode()).hexdigest()[:16], "domain": x["domain"],
-                        "sub_domain": x["sub_domain"], "difficulty": x["difficulty"],
-                        "options": [x[f"choice_{c}"] for c in "ABCD"], "label": "ABCD".index(x["answer"])})
-    return out
+    """Every question of the release (503), sorted by ``_id``; multi-document contexts are one concatenated context,
+    never cut."""
+    return [{"id": x["_id"], "question": x["question"], "context": x["context"],
+             "doc": hashlib.sha256(x["context"].encode()).hexdigest()[:16], "domain": x["domain"],
+             "sub_domain": x["sub_domain"], "difficulty": x["difficulty"],
+             "options": [x[f"choice_{c}"] for c in "ABCD"], "label": "ABCD".index(x["answer"])}
+            for x in sorted(longbench2_raw(), key=lambda x: x["_id"])]
 
 
 def option_benches() -> list[OptionBench]:
@@ -243,7 +231,7 @@ def option_benches() -> list[OptionBench]:
             options=lambda m: [str(m[c]).strip() for c in _LH_LETTERS],
             label=lambda m: _LH_LETTERS.index(str(m["answer"]).strip())),
         OptionBench(
-            name="longbench2_28k", task="longbench2", uses_filter=True, spec="longbench2_28k",
+            name="longbench2", spec="longbench2",
             records=longbench2_records,
             dataset="THUDM/LongBench-v2", split="train", text_key="question", id_key="id", group_key="doc",
             metadata_keys=("id", "question", "context", "doc", "domain", "sub_domain", "difficulty", "options", "label"),

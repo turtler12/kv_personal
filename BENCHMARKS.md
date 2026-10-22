@@ -1,5 +1,29 @@
 # Benchmarks (kvt)
 
+## Eval item sets and context windows (fair-evals, 2026-10-22; supersedes every length rule below)
+
+* **No eval set is filtered by length.** Each eval is its benchmark's items as published (the sampling below that is
+  not about length stays: QuALITY / ContractNLI 50 documents x 10 questions, LongHealth's 10 test patients, DevEval's
+  scorable items, BCB's library split, ZebraLogic one question per puzzle). Changed: **LongBench v2** = all 503
+  questions (bench `longbench2`; was `longbench2_28k`, 97 questions <= 28k Qwen3 tokens); **QMSum** = all 281 test
+  queries / 35 meetings (was 274 / 34 <= 28k); **ZebraLogic** = every grid size 2x2 ... 6x6, 991 puzzles (was 474 of 12
+  "Medium + Large" sizes). Their old task pools are eval items now, so ZebraLogic and LongBench v2 have no task maps /
+  task controls. Still to do: DevEval's frozen file was built with a 28k rule that dropped one scorable item
+  (`peewee.sort_models`); rebuilding it needs a new raw-pin file.
+* **Windows** (`kvt/evals/lengths.py`): an item needs `prompt + the eval's largest decode` tokens (generate: the retry
+  budget, never clipped; choice: the longest option), counted with the decoding model's tokenizer and chat format. A
+  model's window = `min(ModelSpec.context_max, globals runner.eval_window)` (native windows, no YaRN; eval_window =
+  32768 until the long-context path is validated); a pair's = the smaller of its two models'. An arm runs only the items
+  that fit; the others are **beyond the window**: never truncated, never run, never scored as wrong.
+* **Plots** (`kvt/analysis/plot.py`): every bar averages the target items that fit every plotted pair's window, and each
+  eval's label says how many were beyond it (`of 503: 387 beyond 32k window`). `<plot>-by-length.png` shows each
+  arm's score per prefill-length bucket (powers of two) with the beyond-window region shaded and each map's training
+  length marked. `[[plots]]` entries can set `max_prefill = L` (items with context <= L tokens) and `common = true`
+  (every bar on the items every arm has) for cross-pair comparisons on identical items.
+* LongBench v2's screen runs all 503 items (`screen_all`): at the 32k window 116 fit for Qwen3 (111 for Qwen3.5;
+  thinking on: 74 / 70); every one of the old 97 is among them with the identical prompt. QMSum: 274 of 281 fit with
+  thinking off, 260 with thinking on.
+
 Code: `kvt/benchmarks/` (definitions), `kvt/evaluate_benchmark.py` (scoring), `kvt/decode.py` (`score_continuation`).
 
 ## Short QA, reasoning off
@@ -79,10 +103,10 @@ one context prefill (the document's KV cache is computed once and reused).
 | ContractNLI | `contractnli_d50q10` | **50 documents × 10 questions = 500** | same |
 | BAMBOO PaperQA-16k | `bamboo_paperqa_16k` | **all 84 questions** (22 papers) | only 84 clean rows exist, 1–5 per paper |
 | LongHealth | `longhealth_test` | **the 10 TEST patients' 200 questions** of one fixed patient split (8 train / 2 val / 10 test; patients ordered by sha256 of `"longhealth-split-v1\0" + patient_id`; `kvt/benchmarks/longhealth.py` `patient_split`): **test** = patient_01, 03, 04, 09, 11, 13, 15, 16, 19, 20; **train** = patient_02, 05, 07, 08, 10, 12, 17, 18; **val** = patient_06, 14 | no native split exists; the train/val patients are reserved for task-specific training (`longhealth` = all 400, used by older runs). Same rows/ids/selection namespace as `longhealth`, filtered to the test patients; question-only floor `longhealth_test_qonly` |
-| LongBench v2 ≤28k | `longbench2_28k` | **all 97 questions** (96 documents) | only 97 of 503 questions fit the 28k-token cap |
+| LongBench v2 | `longbench2` | **all 503 questions** (446 documents; v1 `longbench2_28k` kept the 97 <= 28k tokens) | the items beyond a pair's window are counted, not run (top of this file) |
 
-**Document length rule (all eval and training data):** every document a model reads is ≤ 32,768 Qwen3 tokens and is
-never truncated.
+**Document length rule:** a document is never truncated. Eval items longer than a pair's window are beyond it (top of
+this file); training documents (stage 1 / stage 2) have their own length settings.
 
 **50 × 10 selection** (`with_doc_sampling` → `_sampled_documents` in `kvt/benchmarks/spec.py`; registered in
 `kvt/benchmarks/doc_sampled.py`): documents are ordered by a hash of (namespace, document); documents with fewer than

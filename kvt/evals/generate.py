@@ -1,6 +1,6 @@
 """Generate mode (old ``kvt.reason.run``): a first pass at ``budget_first`` and one out-of-budget retry at
-``min(budget_retry, context_cap - prompt tokens)`` (``globals [evals]``), item sharding, and the retry merge. The
-traces protocol is the first pass alone with the generated ids kept (``budget_retry`` None, local only).
+``budget_retry`` (only items that fit their window with it run: ``kvt.evals.lengths``), item sharding, and the retry
+merge. The traces protocol is the first pass alone with the generated ids kept (``budget_retry`` None, local only).
 
 * **Streams.** Row r of pass p samples from ``item_seed(EvalSpec.seed, item id, salt)`` with the eval's sampling
   profile (``EvalSpec.sampling`` of the decoding model's ``ModelSpec.sampling``): salt ``""`` for the first pass,
@@ -81,13 +81,11 @@ def retry_salt(spec: EvalSpec) -> str:
 
 
 def retry_budget(spec: EvalSpec, prompt_tokens: int, rules: GlobalsConfig) -> int:
-    """``min(budget_retry, context_cap - prompt tokens)`` (old ``reason.CONTEXT_CAP`` rule)."""
+    """``budget_retry``, never clipped: an item runs only when its prompt plus ``budget_retry`` fits its arm's window
+    (``kvt.evals.lengths``), so every retried item gets the same budget (the old ``min(budget_retry, context_cap -
+    prompt)`` gave long prompts less)."""
     assert spec.budget_retry is not None
-    cap = rules.evals.context_cap
-    budget = min(spec.budget_retry, cap - prompt_tokens)
-    if budget < 1:
-        raise ValueError(f"{spec.id}: a {prompt_tokens}-token prompt leaves no retry budget under {cap}")
-    return budget
+    return spec.budget_retry
 
 
 def out_of_budget(row: ResultRow) -> bool:

@@ -52,9 +52,9 @@ preset = "rwridge"
 evals = "selection"
 override = { "stage1.docs.n_train" = 2, "stage1.docs.n_select" = 2, "stage1.docs.context_len" = 2048 }
 
-[controls.lora_smoke]           # rank 3 on 2 + 2 ZebraLogic trace items, 2 steps
+[controls.lora_smoke]           # rank 3 on 2 + 2 QuALITY trace items, 2 steps (ZebraLogic has no task pool any more)
 preset = "lora-r3"
-tasks = ["zebralogic"]
+tasks = ["quality"]
 evals = "own_task"
 override = { "data.n_train" = 2, "data.n_heldout" = 2, "optim.steps" = 2, "optim.eff_batch" = 1, "optim.warmup_steps" = 1, "heldout.every" = 1, "stop.patience" = 2 }
 [controls.sft_smoke]            # full FT on 2 QMSum gold answers, CE + KD (exercises the teacher memo), 1 epoch
@@ -67,7 +67,7 @@ override = { n_train = 2, kd = true, kd_weight = 1.0, epochs = 1, checkpoint_epo
 # DECISIONS #2 / #26: one map per bench, stage 2 on the receiver's own traces of that bench, each on its own bench.
 [maps."task_{task}"]
 preset = "kvlingo-task"
-tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum", "math500", "bcb"]
+tasks = ["quality", "contractnli", "bamboo", "longhealth", "deveval", "qmsum", "math500", "bcb"]
 evals = "own_task"
 # The plotted MATH-500 / BCB task maps are the 1015 trace-tokens-1024 refits (rc-cdb7968ee8e1 / rc-3301dd41ada8): one
 # knob vs the 4096 recipes (+ the coupled continuation), on the same 4096-budget traces (DECISIONS #41).
@@ -78,25 +78,25 @@ evals = "own_task"
 override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
 [maps."ridge_task_{task}"]
 preset = "ridge-task"
-tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum"]
+tasks = ["quality", "contractnli", "bamboo", "longhealth", "deveval", "qmsum"]
 evals = "own_task"
 [maps."heterofold_task_{task}"]
 preset = "heterofold-task"
-tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum"]
+tasks = ["quality", "contractnli", "bamboo", "longhealth", "deveval", "qmsum"]
 evals = "own_task"
 
 # ------------------------------------------------------------------------------------------------- controls
 [controls."lora_r3_task_{task}"]
 preset = "lora-r3"
-tasks = ["zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval"]
+tasks = ["quality", "contractnli", "longhealth", "bamboo", "qmsum", "deveval"]
 evals = "own_task"
 [controls."lora_r32_task_{task}"]
 preset = "lora-r32"
-tasks = ["zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval"]
+tasks = ["quality", "contractnli", "longhealth", "bamboo", "qmsum", "deveval"]
 evals = "own_task"
 [controls."ft_distill_{task}"]
 preset = "ft-distill"
-tasks = ["deveval", "qmsum", "math500", "bcb", "zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2"]
+tasks = ["deveval", "qmsum", "math500", "bcb", "quality", "contractnli", "longhealth", "bamboo"]
 evals = "own_task"
 [controls."ft_gold_{task}"]
 preset = "ft-gold"

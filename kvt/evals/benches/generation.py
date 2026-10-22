@@ -2,11 +2,9 @@
 BigCodeBench (``bcb``).
 
 * QMSum (old ``gen_qmsum``): the Yale-LILY/QMSum release at commit 83d7768c1f2b (``qmsum/83d7768c1f2b/`` of the raw
-  pin, every file checked against its ``manifest.json``). Eval = every TEST query whose prefill span is <=
-  ``max_tokens`` filter-tokenizer tokens (``globals [benches.qmsum]``), asserted to be ``eval`` = (queries, meetings),
-  in sha256("qmsum-v1" NUL id) order; ids ``<meeting>#g<i>`` / ``#s<i>``; ``doc`` = ``document:<meeting>``. The
-  prefill span (old ``taskdata.prefill_text``, critic #13) = the filter model's user-turn head + the stripped
-  transcript + a blank line, whatever model the eval runs on.
+  pin, every file checked against its ``manifest.json``). Eval = every TEST query (281, 35 meetings; no length rule:
+  a transcript longer than a model's window is beyond it, ``kvt.evals.lengths``), in sha256("qmsum-v1" NUL id) order;
+  ids ``<meeting>#g<i>`` / ``#s<i>``; ``doc`` = ``document:<meeting>``.
 * DevEval / BCB (old ``gen_deveval`` / ``gen_bcb``): the FROZEN eval files ``deveval/deveval-eval-v1.json`` and
   ``bcb/bcb-eval-v1.json`` (built once from the harness gold checks; the builders stay with the scorer harnesses).
   The eval's templates must re-render their stored context / question byte for byte (a template edit that would
@@ -40,14 +38,6 @@ def _sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
-def filter_head(rules: GlobalsConfig) -> str:
-    """The user-turn head of the filter tokenizer's model (the old length rule counted the Qwen3 head)."""
-    from kvt.config.load import load_model
-    from kvt.models.chat import for_spec
-
-    return for_spec(load_model(rules.items.filter_tokenizer)).head
-
-
 @dataclass
 class QmsumBench(BenchBase):
     def _meetings(self, split: str) -> list[tuple[str, dict[str, Any]]]:
@@ -65,7 +55,6 @@ class QmsumBench(BenchBase):
         return out
 
     def _load_eval(self, rules: GlobalsConfig, filter_tok: PreTrainedTokenizerBase | None) -> list[Record]:
-        tok, lim = self.need_filter(filter_tok), self.limits(rules)
         recs, transcripts = [], {}
         for name, rec in self._meetings("test"):
             transcripts[name] = "\n".join(f"{u['speaker']}: {u['content']}" for u in rec["meeting_transcripts"])
@@ -76,15 +65,7 @@ class QmsumBench(BenchBase):
                                        gold=str(q["answer"]), meta={"meeting": name, "kind": kind}))
         if len(recs) != QMSUM_QUERIES_TEST:
             raise RuntimeError(f"QMSum test: {len(recs)} queries, expected {QMSUM_QUERIES_TEST}")
-        head = filter_head(rules)
-        toks = sources.count_tokens("qmsum-prefill", tok,
-                                    {n: head + c.strip() + "\n\n" for n, c in transcripts.items()})
-        out = sorted((r for r in recs if toks[r.meta["meeting"]] <= lim["max_tokens"]),
-                     key=lambda r: salted_sha("qmsum-v1", r.id))
-        got = (len(out), len({r.meta["meeting"] for r in out}))
-        if got != tuple(lim["eval"]):
-            raise RuntimeError(f"QMSum eval: {got} (queries, meetings) pass the length rule; canonical {lim['eval']}")
-        return out
+        return sorted(recs, key=lambda r: salted_sha("qmsum-v1", r.id))
 
 
 def _frozen_records(rel: str, fields_of: Callable[[Mapping[str, Any]], dict[str, str]]) -> list[Record]:

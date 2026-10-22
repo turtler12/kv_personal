@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import replace
 
 import pytest
 from h_evals_util import RULES, ChatTok
@@ -68,27 +67,21 @@ def test_qmsum_loader(roots, monkeypatch):
     digest = qmsum_files(roots, 3)
     monkeypatch.setattr(generation, "QMSUM_FILES_DIGEST", digest)
     monkeypatch.setattr(generation, "QMSUM_QUERIES_TEST", 6)
-    rules = replace(RULES, benches={**RULES.benches, "qmsum": {"max_tokens": 200, "eval": (4, 2)}})  # m0 is too long
     prompt = load_evals().evals["qmsum@off"].prompt
 
-    def load(tok):  # noqa: ANN001, ANN202
-        return QmsumBench(name="qmsum", task="qmsum", uses_filter=True).items("eval", prompt=prompt, rules=rules,
-                                                                               filter_tok=tok)
+    def load():  # noqa: ANN202
+        return QmsumBench(name="qmsum", task="qmsum").items("eval", prompt=prompt, rules=RULES)
 
-    items = load(ChatTok(61))
-    assert sorted(it.id for it in items) == ["m1#g0", "m1#s0", "m2#g0", "m2#s0"]
+    items = load()     # every test query: no length rule (m0's long transcript is beyond small windows, not dropped)
+    assert sorted(it.id for it in items) == ["m0#g0", "m0#s0", "m1#g0", "m1#s0", "m2#g0", "m2#s0"]
     assert [it.id for it in items] == sorted((it.id for it in items),
                                              key=lambda i: hashlib.sha256(f"qmsum-v1\0{i}".encode()).hexdigest())
     it = next(x for x in items if x.id == "m1#g0")
     assert it.context == "A: hello 1" and it.doc == "document:m1"
     assert it.question == "Answer the following query about the meeting above in about 80 words.\nQuery: sum up"
-    counts = json.loads(next((roots / "_hot" / "tokcache").glob("qmsum-prefill-*.json")).read_text())
-    assert counts["m1"] == len(ChatTok(61).encode("<|im_start|>user\nA: hello 1\n\n"))   # the filter model's head
-    with pytest.raises(ValueError, match="filter tokenizer"):
-        load(None)
     monkeypatch.setattr(generation, "QMSUM_FILES_DIGEST", "0" * 64)
     with pytest.raises(RuntimeError, match="digest"):
-        load(ChatTok(61))
+        QmsumBench(name="qmsum", task="qmsum").items("eval", prompt=prompt, rules=RULES)
 
 
 def test_frozen_deveval_and_bcb(roots):
@@ -120,7 +113,7 @@ def test_registry_matches_config():
     reg = load_evals()
     names = set(benches.names())
     assert names == {"hellaswag", "piqa", "arc_challenge", "quality_d50q10", "contractnli_d50q10",
-                     "bamboo_paperqa_16k", "longhealth_test", "longbench2_28k", "zebralogic", "zebralogic_cot",
+                     "bamboo_paperqa_16k", "longhealth_test", "longbench2", "zebralogic", "zebralogic_cot",
                      "deveval", "qmsum", "math500", "bcb"}
     used = set()
     for spec in reg.evals.values():

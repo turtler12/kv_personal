@@ -192,13 +192,13 @@ def test_mla_attn_calib_refused_at_plan(tmp_path: Path) -> None:
 
 def test_trace_budget_must_fit(tmp_path: Path) -> None:
     evals = _base()[1]
-    tr = evals.evals["zebralogic@traces"]
-    small = EvalRegistry(evals=FrozenMap({**evals.evals, "zebralogic@traces": replace(tr, budget_first=1000)}),
+    tr = evals.evals["quality@traces"]
+    small = EvalRegistry(evals=FrozenMap({**evals.evals, "quality@traces": replace(tr, budget_first=1000)}),
                          datasets=evals.datasets,
                          suites=evals.suites)
-    ctx = ctx_for(tmp_path, job("qwen3-0.6b__qwen3-1.7b", [], ["lora_smoke"], ["zebralogic@on"]))
+    ctx = ctx_for(tmp_path, job("qwen3-0.6b__qwen3-1.7b", [], ["lora_smoke"], ["quality@on"]))
     dag = plan(replace(ctx, evals=small))
-    assert "trace_tokens 1024 (+64) > zebralogic@traces.budget_first 1000" in errors(dag)
+    assert "trace_tokens 1024 (+64) > quality@traces.budget_first 1000" in errors(dag)
     ok = plan(ctx)
     assert not ok.errors(), errors(ok)
 

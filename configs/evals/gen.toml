@@ -1,5 +1,5 @@
 # Generation datasets: free text scored after generation by the scorer named here (kvt/scoring/<scorer>.py; versions
-# are code constants). n = every item (DevEval 500, QMSum 274, MATH-500 500, BCB 500); a job's n / n_all cut it
+# are code constants). n = every item (DevEval 500, QMSum 281, MATH-500 500, BCB 500); a job's n / n_all cut it
 # (Mistral MATH / BCB first 200). Free-text answers have no chance level.
 # off    = old group "generation · reasoning off": sampling = old reason.SAMPLING_NOTHINK (0.7 / 0.8 / 20);
 #          budgets = old gen_*.MAX_NEW -> RETRY_MAX_NEW: DevEval 1024 -> 4096, QMSum 512 -> 1024, MATH-500 and BCB
@@ -72,7 +72,7 @@ modes = ["off", "on"]
 input = "long"
 output = "long"
 bench = "qmsum"
-n = 274
+n = 281
 scorer = "qmsum_judge"
 label = "QMSum (summarization)"
 [qmsum.prompt]

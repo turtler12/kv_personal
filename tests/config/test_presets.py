@@ -110,8 +110,8 @@ def test_eval_registry() -> None:
     assert len(reg.datasets) == 13 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
                                                                                                "arc"}
     # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
-    assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {
-        f"{d}@traces" for d in reg.datasets if d not in ("hellaswag", "piqa", "arc")}
+    assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {   # no task pool: short QA,
+        f"{d}@traces" for d in reg.datasets if d not in ("hellaswag", "piqa", "arc", *RETIRED_TASKS)}   # RETIRED_TASKS
     assert all(e.dataset in reg.datasets and e.output == reg.evals[f"{e.dataset}@{reg.datasets[e.dataset][0]}"].output
                for e in reg.evals.values())                                       # output is per dataset
     g = load_globals()
@@ -224,8 +224,13 @@ REPLACEMENT: dict[str, tuple[Callable[[], MethodConfig], dict[str, object]]] = {
     "1018_mistral_base_nu8_L31500": (lambda: load_method("kvlingo", {"stage1.docs.context_len": 31500,
                                                                      "stage2": "none"}), NO_INTERCEPT),
 }
+# fair-evals: ZebraLogic and LongBench v2 have no task pool (their old pools are eval items now: every grid size / every
+# question); their 1013 task rcs stay in legacy_rc as history, with no template to reproduce them.
+RETIRED_TASKS = ("zebralogic", "longbench2")
 for _p in sorted(LEGACY_RC.glob("1013_task_*.json")):
     _bench, _method = _p.stem.removeprefix("1013_task_").rsplit("_", 1)
+    if _bench in RETIRED_TASKS:
+        continue
     REPLACEMENT[_p.stem] = ((lambda m=_method, b=_bench: load_method(f"{m}-task", task=b)),
                             NO_INTERCEPT if _method == "kvlingo" else {})
 
@@ -443,7 +448,9 @@ def test_legacy_rc_reproduced(stem: str) -> None:
 
 
 def test_every_legacy_rc_has_a_replacement() -> None:
-    assert sorted(p.stem for p in LEGACY_RC.glob("*.json")) == sorted(REPLACEMENT)
+    retired = {p.stem for p in LEGACY_RC.glob("1013_task_*.json") if p.stem.removeprefix("1013_task_").rsplit("_", 1)[0]
+               in RETIRED_TASKS}
+    assert sorted(p.stem for p in LEGACY_RC.glob("*.json") if p.stem not in retired) == sorted(REPLACEMENT)
 
 
 def test_task_templates_cover_the_legacy_task_rcs() -> None:
@@ -453,7 +460,7 @@ def test_task_templates_cover_the_legacy_task_rcs() -> None:
     rows = task_table()
     for p in LEGACY_RC.glob("1013_task_*.json"):
         bench, method = p.stem.removeprefix("1013_task_").rsplit("_", 1)
-        assert f"{method}-task" in templates and bench in rows, p.stem
+        assert f"{method}-task" in templates and (bench in rows) != (bench in RETIRED_TASKS), p.stem
 
 
 # ------------------------------------------------------------------------------------------------- DECISIONS 1-9
@@ -505,10 +512,9 @@ def test_model_rules_of_the_non_qwen_pairs() -> None:
 
 # old 1015 FT checkpoints of the plot of record (tools/ft1015/plot_cfgs_1015.json): control -> checkpoint epoch
 FT_EPOCHS = {"ft_distill_deveval": 3, "ft_distill_qmsum": 3, "ft_distill_math500": 3, "ft_distill_bcb": 2,
-             "ft_distill_zebralogic": 3, "ft_distill_quality": 3, "ft_distill_contractnli": 2,
-             "ft_distill_longhealth": 3, "ft_distill_bamboo": 3, "ft_distill_longbench2": 3,
+             "ft_distill_quality": 3, "ft_distill_contractnli": 2, "ft_distill_longhealth": 3, "ft_distill_bamboo": 3,
              "ft_gold_deveval": 2, "ft_gold_qmsum": 3, "ft_gold_math500": 1, "ft_gold_bcb": 3}
-LORA_BENCHES = ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval")
+LORA_BENCHES = ("quality", "contractnli", "longhealth", "bamboo", "qmsum", "deveval")   # minus RETIRED_TASKS
 
 
 def test_controls_of_the_plot_of_record() -> None:

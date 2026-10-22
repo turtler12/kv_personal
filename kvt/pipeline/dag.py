@@ -607,7 +607,7 @@ class _Builder:
         except (ValueError, KeyError, ConfigError) as e:
             self.issue("error", where, f"arms: {e}")
             return
-        screen_n = min(self.screen, n)
+        screen_n = n if spec.screen_all else min(self.screen, n)
         src, tgt = self.model(pair.source), self.model(pair.receiver)
         for arm in arms:
             deps: list[str] = []

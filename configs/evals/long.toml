@@ -1,10 +1,11 @@
 # Long-context QA datasets (the document is the context piece: split = ctx, the source prefills it, the receiver the
-# question). n = every eval row (old --examples 500 >= every set: 500 / 500 / 84 / 200 / 97, BENCHMARKS.md); sets
-# under 100 items are screened whole (screen_n = n). chance = 1 / options (4 / 3 / 4 / 5 / 4 options).
+# question). n = every eval row (500 / 500 / 84 / 200 / 503, BENCHMARKS.md); sets under 100 items are screened whole
+# (screen_n = n), LongBench v2 too (screen_all). No length filter: an item longer than a pair's window is beyond it
+# (kvt.evals.lengths), counted on the plots, never run. chance = 1 / options (4 / 3 / 4 / 5 / 4 options).
 # off    = single-token letter argmax + option mass (old evaluate-benchmark --option-format letters
 #          --transfer-split ctx);
 # on     = the same items in the chat format with thinking (old benches <b>_think): first pass 4096, then the
-#          out-of-budget items once more at min(8192, 32768 - prompt) (old reason_ci.FIRST_MAX_NEW = 4096,
+#          out-of-budget items once more at 8192 (an item runs only when prompt + 8192 fits) (old FIRST_MAX_NEW 4096,
 #          --retry-oob-from 4096 --max-new 8192); sampling = old reason.SAMPLING (Qwen3 thinking: 0.6 / 0.95 / 20);
 #          in-run letter parse of the reply (old _letter); a job's n / n_all cut it (e.g. GLM first 200);
 # traces = the receiver's native rows on the dataset's task train / val splits (result items task_train / task_val),
@@ -116,14 +117,14 @@ n = 160
 [longbench2]
 input = "long"
 output = "short"
-bench = "longbench2_28k"
+bench = "longbench2"
 modes = ["off", "on"]
-n = 97
+n = 503
+screen_all = true                    # every item even in the screen (most are beyond a 32k window; those cost nothing)
 label = "LongBench v2"
 chance = 0.25
 data = ["eval-raw"]
+task_splits = false                  # its old 28k-32k task pool is part of the eval now
 [longbench2.prompt]
 context = "Document:\n{document}\n\n"
 question = "Question: {question}"
-[longbench2.traces]
-n = 15

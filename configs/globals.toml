@@ -13,7 +13,7 @@ corpus_identity = "doc_id"          # doc_overlap = "exclude" compares doc ids (
 
 [items]                             # eval items
 namespace = "qwen3-kv-transfer-{name}-v1"   # item-sampling namespace (old reason_benches spec names)
-filter_tokenizer = "qwen3-1.7b"     # measures every item-length filter, for every pair (critic #13)
+filter_tokenizer = "qwen3-1.7b"     # for a bench with a length filter (none since fair-evals; kept: hashed)
 train_cap = 1280                    # task-train items used (old taskdata.TRAIN_CAP)
 
 [fit]                               # stage-1 solves
@@ -58,7 +58,8 @@ check_every = 256
 stop = true
 
 [evals]
-context_cap = 32768                 # retry cap min(budget_retry, cap - prompt) (old reason.CONTEXT_CAP)
+context_cap = 32768                 # sequence length the GPU layouts are sized for (kept: hashed; the retry
+                                    # budget is budget_retry, items fit runner.eval_window: kvt.evals.lengths)
 retry_on = "out_of_budget"
 option_score = "mean_nll"
 qonly_chat = "drop"
@@ -85,18 +86,14 @@ push_moments_every_s = 3600
 push_resume_every_s = 1800
 heartbeat_s = 30
 stale_after_s = 300
+eval_window = 32768                 # longest prompt + decode an eval runs (caps every model's context_max; the GPU
+                                    # layouts assume evals.context_cap): longer items are beyond the window, never run
 
 [benches.quality_d50q10]
 max_article_chars = 100000          # old benchmarks/quality._MAX_ARTICLE_CHARS
-[benches.longbench2_28k]
-max_tokens = 28000                  # prefill span limit (filter tokenizer)
-max_chars = 224000                  # longer contexts are never tokenized
 [benches.longhealth_test]
 split = [8, 2, 10]                  # train / val / test patients
 split_salt = "longhealth-split-v1"
-[benches.qmsum]
-max_tokens = 28000
-eval = [274, 34]                    # queries, meetings
 [benches.math500]
 n = 500
 

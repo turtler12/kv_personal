@@ -16,13 +16,11 @@ screen_n = "none"                    # globals runner.screen_n (100)
 
 [[jobs]]
 pair = "qwen3-1.7b__qwen3-8b"
-maps = ["sup1k", "task_zebralogic", "task_quality", "task_contractnli", "task_bamboo", "task_longhealth",
-        "task_longbench2", "task_deveval", "task_qmsum", "task_math500_t1024", "task_bcb_t1024"]
-controls = ["lora_r3_task_zebralogic", "lora_r3_task_quality", "lora_r3_task_contractnli", "lora_r3_task_longhealth",
-            "lora_r3_task_bamboo", "lora_r3_task_longbench2", "lora_r3_task_qmsum", "lora_r3_task_deveval",
-            "lora_r32_task_zebralogic", "lora_r32_task_quality", "lora_r32_task_contractnli",
-            "lora_r32_task_longhealth", "lora_r32_task_bamboo", "lora_r32_task_longbench2", "lora_r32_task_qmsum",
-            "lora_r32_task_deveval"]
+maps = ["sup1k", "task_quality", "task_contractnli", "task_bamboo", "task_longhealth", "task_deveval", "task_qmsum",
+        "task_math500_t1024", "task_bcb_t1024"]     # no ZebraLogic / LongBench v2 task maps: their pools are eval items
+controls = ["lora_r3_task_quality", "lora_r3_task_contractnli", "lora_r3_task_longhealth", "lora_r3_task_bamboo",
+            "lora_r3_task_qmsum", "lora_r3_task_deveval", "lora_r32_task_quality", "lora_r32_task_contractnli",
+            "lora_r32_task_longhealth", "lora_r32_task_bamboo", "lora_r32_task_qmsum", "lora_r32_task_deveval"]
 evals = ["core13", "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]
 think = ["off"]
 arms = ["native:source", "map:sup1k", "map:task_*", "control:*", "native:qwen3-4b", "native:receiver",
