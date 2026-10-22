@@ -148,3 +148,26 @@ The completed five-benchmark M0 screen confirms the failure is broad rather than
 | BAMBOO PaperQA | 0.857 | 0.583 | 0.881 |
 
 A matched 1,024-token replay screen recovered QuALITY to 0.60 and ContractNLI to 0.65, but both remained below native 9B and replay carries the already-measured TTFT penalty. This reinforces the decision to change the fitted cache geometry rather than compensate with longer receiver replay.
+
+## 06:49 UTC cache-geometry factorial checkpoint
+
+The first three matched stage-1 geometry candidates have completed the real 100-example QuALITY + ContractNLI screen at zero replay:
+
+| Candidate | Layer alignment | Attention transform | Key space | QuALITY | ContractNLI |
+|---|---|---|---|---:|---:|
+| previous coordinate stage-2 | same-phase top-8 | head-preserving | cache | 0.42 | 0.34 |
+| `local4-joint-content` | local monotone top-4 | joint cross-head | content | **0.63** | **0.52** |
+| `same8-head-content` | same-phase top-8 | head-preserving | content | 0.35 | 0.30 |
+| `local4-head-cache` | local monotone top-4 | head-preserving | cache | 0.43 | 0.38 |
+| native Qwen3.5-9B | n/a | n/a | n/a | 0.83 | 0.76 |
+
+This closes several causal questions with downstream evidence:
+
+- Content-space key fitting alone is harmful.
+- Local layer alignment alone produces only a small gain over the prior mapper.
+- Local alignment and joint cross-head fitting are strongly synergistic: together they recover 21 QuALITY points and 18 ContractNLI points versus the previous coordinate mapper.
+- The best candidate is materially improved but still below native 9B, so it is not promoted as a successful endpoint.
+
+Four additional completed factorial cells are now running the same canonical screen: `local8-joint-content`, `same8-joint-cache`, `local4-head-content`, and `same8-joint-content`. Six missing cells are fitting from the identical frozen 200-document, four-boundary token list on six additional H100s. A 16-token exact receiver-transition refinement is also running on a separate pair. This fills the interaction table instead of inferring a winner from training NRMSE or continuation KL.
+
+Commit `8e778c6c` removes the unused source LM-head projection from cache-transfer prefill. The production fused timing CLI is being rerun on two H100s with this cache-only path and writable local result roots. This optimization can reduce overhead versus native 27B, but it cannot by itself make sequential source prefill faster than running the 9B source model alone. The realistic acceptance target remains quality above native 9B with useful TTFT speedup versus native 27B.
