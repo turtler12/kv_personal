@@ -307,7 +307,8 @@ class FitBody(_Body):
 
         devs = local_devices()
         if self.stats_only:
-            moments(self.fi, Models(self.fi, sctx.speed, train=False, devices=devs), speed=sctx.speed, log=sctx.log)
+            moments(self.fi, Models(self.fi, sctx.speed, train=False, devices=devs), speed=sctx.speed, log=sctx.log,
+                    keep=False)
             return
         fit(self.fi, speed=sctx.speed, stop=LedgerStopSignal(self.node.key), log=sctx.log, devices=devs)
         rec = load_record(paths.hot(paths.map_record_rel(self.fi.pair.name, self.fi.run_key)))
