@@ -198,21 +198,22 @@ def insample_sse(m: GroupMoments, x_index: Tensor, target_slot: str, target_laye
     dev = m.G.device
     f64 = torch.float64
     idx = x_index.to(dev)
-    w = W.to(dev, f64)
-    width = w.shape[1]
+    width = W.shape[1]
     cols = slice(target_layer_pos * width, (target_layer_pos + 1) * width)
-    g = _square(m.G, idx).to(f64)
-    c = m.C[target_slot][:, cols][idx].to(f64)
+    g = _square(m.G, idx)
+    c = m.C[target_slot][:, cols][idx]
+    at = _solve_device(dev, g.numel() + 3 * c.numel())   # host sums: tr(W^T G W) on the GPU (minutes on the host)
+    g, c, w = g.to(at, f64), c.to(at, f64), W.to(at, f64)
     syy = float(m.yy_diag[target_slot][cols].sum())
     sse = syy - 2.0 * float((w * c).sum()) + float(((g @ w) * w).sum())
-    b = None if y_mean is None else y_mean.to(dev, f64).reshape(-1)
+    b = None if y_mean is None else y_mean.to(at, f64).reshape(-1)
     if x_mean is not None:
         if x_mean.shape[0] != 1:
             raise ValueError("insample_sse: per-head x_mean is not supported")
-        shift = x_mean.to(dev, f64).reshape(1, -1) @ w
+        shift = x_mean.to(at, f64).reshape(1, -1) @ w
         b = -shift[0] if b is None else b - shift[0]
     if b is not None:
-        ys, xs = m.ys[target_slot][cols].to(f64), m.xs[idx].to(f64)
+        ys, xs = m.ys[target_slot][cols].to(at, f64), m.xs[idx].to(at, f64)
         sse += -2.0 * float(b @ ys) + 2.0 * float(b @ (xs @ w)) + float(m.n) * float(b @ b)
     return sse, syy
 
