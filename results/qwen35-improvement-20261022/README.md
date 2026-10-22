@@ -315,3 +315,5 @@ The full canonical screen completed as follows:
 | simple mean | **0.755** | 0.760 | 0.788 |
 
 This is within 0.54 accuracy points of native 9B on the five-benchmark mean and beats native 9B on three of five benchmarks. LongBench v2 is now the dominant remaining quality gap. At the previously validated mapped-cache-hit deployment point, the grouped artifact therefore delivers 5.09x native-9B TTFT speed at near-native aggregate quality. It is promoted as the current Pareto winner, while LongBench-focused and broader-data iterations continue.
+
+The matched shared-coordinate rank-32 arm stopped at held-out choice KL 0.1578 and scored only 0.70 QuALITY and 0.78 ContractNLI. It is dominated by both the rank-16 shared arm and the rank-16 grouped arm, so additional unstructured rank is not the limiting factor. Its H100 pair was immediately recycled into grouped QuALITY-focused training.
