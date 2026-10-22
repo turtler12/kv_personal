@@ -138,6 +138,66 @@ def test_sampling_matches_manual_stream_loop() -> None:
     assert list(got) == want
 
 
+PEN = Sampling(temperature=1.0, top_p=0.95, top_k=20, min_p=0.05, presence_penalty=2.0)   # Qwen3.5-like + min_p
+
+
+def _ref_draw(logits: torch.Tensor, generated: list[int], u: float, s: Sampling) -> int:
+    """vLLM order, written independently of ``kvt.engine.base``: presence penalty on the generated ids (not the
+    prompt), temperature, min-p on the full softmax, top-k, top-p, inverse CDF (old ``reason._pick`` rule)."""
+    x = logits.float().clone()
+    for t in set(generated):
+        x[t] -= s.presence_penalty
+    x = x / s.temperature
+    p = torch.softmax(x, -1)
+    x = x.masked_fill(p < s.min_p * p.max(), float("-inf"))
+    vals, idx = torch.topk(x, s.top_k)
+    probs = torch.softmax(vals, -1)
+    probs = probs * (torch.cumsum(probs, -1) - probs < s.top_p)
+    cdf = torch.cumsum(probs, -1) / probs.sum()
+    return int(idx[min(int((cdf < torch.tensor(u, dtype=cdf.dtype)).sum()), s.top_k - 1)])
+
+
+def test_presence_penalty_and_min_p_match_reference_loop() -> None:
+    """A penalised row through the engine == a plain loop with :func:`_ref_draw` (u[i] of the item stream); the
+    penalty changes the draw; rows of other profiles in the same stream (any slot count / order, a penalised
+    follow-up joining an unpenalised stream) draw exactly as alone."""
+    from kvt.engine.base import uniforms
+
+    a = FakeAdapter.build(FakeConfig(family="gqa", seed=9))
+    prompt = _prompts(1, 3, (7,), a.cfg.vocab, 4)[0]
+    seed, n = item_seed(0, "q7"), 24
+    got = _run(a, [_req("q", prompt, n, sampling=PEN, seed=seed)], slots=1)["q"].ids
+    stream, seq, want = uniforms(seed, n), list(prompt), []
+    for i in range(n):
+        with torch.no_grad():
+            out = a.forward(torch.tensor([seq]), a.new_cache(), position_ids=torch.arange(len(seq))[None])
+        t = _ref_draw(out.logits[0, -1], want, float(stream[i]), PEN)
+        want.append(t)
+        seq.append(t)
+    assert list(got) == want
+    plain = replace(PEN, presence_penalty=0.0)
+    assert _run(a, [_req("q", prompt, n, sampling=plain, seed=seed)], slots=1)["q"].ids != got   # it acts
+
+    prompts = _prompts(6, 0, (5, 11, 3, 8), a.cfg.vocab, 4)
+    profiles = [PEN, THINK, None, replace(PEN, presence_penalty=1.0, min_p=0.0), NOTHINK, PEN]
+    reqs = [_req(f"r{i}", p, 16, sampling=profiles[i], seed=item_seed(0, str(i))) for i, p in enumerate(prompts)]
+    alone = {r.row_id: _run(a, [r], slots=1)[r.row_id].ids for r in reqs}
+    for slots, order in ((1, reqs), (2, reqs), (6, list(reversed(reqs))), ("auto", reqs)):
+        got_all = _run(a, order, slots=slots)
+        assert {k: v.ids for k, v in got_all.items()} == alone, f"slots {slots}"
+    follow = reqs[0]
+    gen = LocalGenerator.from_adapter(a, speed=SpeedConfig(ring_slots=2, cuda_graphs=False), loop=LOOP)
+    out: dict[str, GenResult] = {}
+
+    def sink(r: GenResult) -> list[GenRequest]:
+        out[r.row_id] = r
+        return [follow] if r.row_id == "r1" else []
+
+    gen.run([reqs[1], reqs[2]], sink, done=frozenset())   # THINK + greedy rows, then the penalised follow-up
+    gen.close()
+    assert {k: v.ids for k, v in out.items()} == {k: alone[k] for k in ("r0", "r1", "r2")}
+
+
 # ------------------------------------------------------------------------------------------------- ends
 def test_stop_ids_budget_and_done() -> None:
     a = FakeAdapter.build(FakeConfig(family="gqa", seed=2))

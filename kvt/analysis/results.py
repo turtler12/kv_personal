@@ -94,7 +94,8 @@ def pairing(spec: EvalSpec, items: ItemList, keep: Collection[str]) -> tuple[tup
 def result_base(spec: EvalSpec, arm: ArmId, *, models: Mapping[str, ModelSpec], rules: GlobalsConfig,
                 bench_version: str, items: ItemSet = "eval", root: Path | None = None) -> Path:
     """The base result file of (eval, arm) under ``root`` (default: hot)."""
-    key = result_key(spec=spec, bench_version=bench_version, items=items, arm=arm_fields(arm, models), rules=rules)
+    key = result_key(spec=spec, bench_version=bench_version, items=items, arm=arm_fields(arm, models),
+                     sampling=models[arm.model].sampling, rules=rules)
     rel = paths.result_rel(spec.id, arm.path_segment(), key)
     return (Path(root) / rel) if root is not None else paths.hot(rel)
 

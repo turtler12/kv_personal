@@ -45,10 +45,11 @@ from kvt.gen.openrouter import EndpointPinError, OpenRouterGenerator, ServedDrif
 from kvt.gen.ratelimit import RateLimiter
 from kvt.models import chat
 from kvt.models.thinking import ThinkingUnsupported
+from tests.fakes.fake_adapter import QWEN3_SAMPLING
 from tests.fixtures.tiny_models import TinyModel, build
 
 RULES = load_globals()
-THINK, NOTHINK = RULES.sampling.think, RULES.sampling.nothink
+THINK, NOTHINK = QWEN3_SAMPLING.think, QWEN3_SAMPLING.nothink   # the tiny specs' profiles
 SLUG = "z-ai/glm-5.3"
 DATED = "z-ai/glm-5.3-20260816"
 
@@ -165,6 +166,10 @@ def test_request_pins_provider_and_turn_ids(glm: TinyModel, tmp_path: Path) -> N
     assert body["model"] == SLUG and body["max_tokens"] == 50 and body["reasoning"] == {"effort": "high"}
     assert body["seed"] == request_seed(2**40 + 5) == (2**40 + 5) % (2**31 - 1)
     assert (body["temperature"], body["top_p"], body["top_k"]) == (0.6, 0.95, 20)
+    assert "min_p" not in body and "presence_penalty" not in body          # no-op values are not sent
+    pen = replace(THINK, temperature=1.0, presence_penalty=1.5)
+    b2 = gen.client.body(body["messages"], max_tokens=5, sampling=pen, seed=1, thinking=True)
+    assert (b2["temperature"], b2["presence_penalty"], "min_p" in b2) == (1.0, 1.5, False)
     assert body["messages"] == [{"role": "user", "content": "t17 t18"}]
     assert fake.gets == 1
     tok, fmt = chat_tok(glm.spec), chat.for_spec(glm.spec)

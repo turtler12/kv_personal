@@ -16,5 +16,9 @@ rope = { k = "half", v = "none" }
 geometry = { layers = 40, kv_heads = 8, head_dim = 128 }
 context_max = 32768           # native window (config 40960 = 32k out + 8k prompt; #32)
 hf_cache = "shm"
+# Sampling = the Qwen3 model card "Best Practices" (Qwen/Qwen3-*/README.md): thinking T 0.6, TopP 0.95, TopK 20, MinP 0;
+# non-thinking T 0.7, TopP 0.8, TopK 20, MinP 0; presence_penalty optional (0 here: every Qwen3 row so far used none).
+sampling.think = { temperature = 0.6, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
 weight_gb = 29.54             # resident weights as loaded (meta build; GPU layouts)
 prefill_chunk = "none"

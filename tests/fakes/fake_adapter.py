@@ -37,7 +37,7 @@ import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
 
-from kvt.config.schema import ModelSpec
+from kvt.config.schema import ModelSpec, Sampling, SamplingProfiles
 from kvt.models.base import (
     AdapterKind,
     AttnProbe,
@@ -53,11 +53,14 @@ from kvt.models.base import (
 )
 from kvt.models.rope import RotaryCodec
 
-__all__ = ["FakeAdapter", "FakeConfig", "FakeDecodeState", "FakeMlaAdapter", "FakeTokenizer", "ToyCache", "ToyLM",
-           "fake_pair", "fake_spec"]
+__all__ = ["QWEN3_SAMPLING", "FakeAdapter", "FakeConfig", "FakeDecodeState", "FakeMlaAdapter", "FakeTokenizer",
+           "ToyCache", "ToyLM", "fake_pair", "fake_spec"]
 
 FAKE_PREFIX = "fake/"
 N_FAKE_SPECIAL = 4          # ids 0..3: <pad>, <s>, </s>, <unk>
+QWEN3_SAMPLING = SamplingProfiles(   # the Qwen3 card profiles (configs/models/qwen3-*.toml)
+    think=Sampling(temperature=0.6, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0),
+    nothink=Sampling(temperature=0.7, top_p=0.8, top_k=20, min_p=0.0, presence_penalty=0.0))
 
 
 # ------------------------------------------------------------------------------------------------- config
@@ -147,8 +150,8 @@ def fake_spec(cfg: FakeConfig, name: str | None = None, *, prefill_chunk: int | 
         name=name, hf_id=FAKE_PREFIX + name, revision=rev, adapter=cfg.family, adapter_options={},
         tokenizer_id=FAKE_PREFIX + "tokenizer",
         tokenizer_revision="0" * 40, chat="qwen3", chat_options={}, thinking="toggle", seq_prefix=(), weights="bf16",
-        fp8_bwd_dtype=None, rope=rope, geometry=cfg.geometry(), context_max=4096, hf_cache="disk", weight_gb=0.01,
-        prefill_chunk=prefill_chunk)
+        fp8_bwd_dtype=None, rope=rope, geometry=cfg.geometry(), context_max=4096, hf_cache="disk",
+        sampling=QWEN3_SAMPLING, weight_gb=0.01, prefill_chunk=prefill_chunk)
 
 
 def fake_pair(family: Literal["gqa", "mla_dsa"] = "gqa", *, dtype_bits: int = 32) -> tuple[FakeConfig, FakeConfig]:

@@ -14,10 +14,11 @@ request on an endpoint whose ``reasoning_returned`` is ``full`` / ``summary`` an
 (``OpenRouterEndpoint.legacy``) only name migrated rows and are refused here.
 
 Requests. One user message (the request's ``messages``); ``max_tokens`` = ``max_new`` (the provider counts reasoning
-+ answer tokens); the request's sampling (greedy = temperature 0); ``seed`` = ``req.seed % (2**31 - 1)`` (sent, but
-sampling is provider-side: recorded, not reproducible); ``reasoning`` = ``{**endpoint.reasoning, "effort": effort}``
-(no ``effort`` key when it is None) when thinking, ``{"enabled": false}`` when not; ``usage.include``. ``strict_prompt_ids`` requests (answer sets) first check that the
-message re-encodes to ``prompt_ids`` (head + content in one piece, then the assistant-open tail).
++ answer tokens); the request's sampling (``keys.plain``: no-op ``min_p`` / ``presence_penalty`` left out; greedy =
+temperature 0); ``seed`` = ``req.seed % (2**31 - 1)`` (sent, but sampling is provider-side: recorded, not
+reproducible); ``reasoning`` = ``{**endpoint.reasoning, "effort": effort}`` (no ``effort`` key when it is None) when
+thinking, ``{"enabled": false}`` when not; ``usage.include``. ``strict_prompt_ids`` requests (answer sets) first check
+that the message re-encodes to ``prompt_ids`` (head + content in one piece, then the assistant-open tail).
 
 Replies. Accepted: finish ``length``, or ``stop`` with a non-empty answer (an empty answer is re-asked, then accepted
 from attempt ``GlobalsConfig.reask.empty_accept_from``). Transient failures back off ``min(90, 2**a) * (1 + U(0, 0.25))`` s for up to
@@ -50,6 +51,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from kvt.config.keys import plain
 from kvt.config.schema import BackendId, ModelSpec, OpenRouterEndpoint, ReaskConfig, Sampling, SpeedConfig
 from kvt.gen.base import Finish, GenRequest, GenResult
 from kvt.gen.ratelimit import RateLimiter
@@ -210,7 +212,7 @@ class OpenRouterClient:
         if sampling is None:
             b["temperature"] = 0.0
         else:
-            b.update(temperature=sampling.temperature, top_p=sampling.top_p, top_k=sampling.top_k)
+            b.update(plain(sampling))   # temperature, top_p, top_k (+ min_p, presence_penalty when set)
         return b
 
     def _post(self, body: Mapping[str, Any]) -> tuple[int, Mapping[str, str], Mapping[str, Any]]:

@@ -3,9 +3,9 @@
 traces protocol is the first pass alone with the generated ids kept (``budget_retry`` None, local only).
 
 * **Streams.** Row r of pass p samples from ``item_seed(EvalSpec.seed, item id, salt)`` with the eval's sampling
-  profile (``globals [sampling]``): salt ``""`` for the first pass, ``"retry_of_max_new=<budget_first>"`` for the
-  retry (old ``reason.py``), so the retry is an independent sample at the larger budget and neither depends on
-  batching, slots or other items.
+  profile (``EvalSpec.sampling`` of the decoding model's ``ModelSpec.sampling``): salt ``""`` for the first pass,
+  ``"retry_of_max_new=<budget_first>"`` for the retry (old ``reason.py``), so the retry is an independent sample at
+  the larger budget and neither depends on batching, slots or other items.
 * **Rows.** ``ResultRow`` per (item, pass), ``rid`` = ``<id>|<pass>``. A row ends early on a loop when ``globals
   [loop].stop`` (``looped`` = out of budget and the tail repeats); out of budget = ``finish == "length"`` and not
   ``looped`` (``globals [evals].retry_on``); only those are retried. ``think_closed`` / ``think_tokens`` =
@@ -28,7 +28,7 @@ import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
-from kvt.config.schema import EvalSpec, GlobalsConfig
+from kvt.config.schema import EvalSpec, GlobalsConfig, SamplingProfiles
 from kvt.engine.base import SAMPLER, item_seed
 from kvt.engine.padded import is_looping
 from kvt.evals.base import ArmId, BenchItem, Pass, ResultRow
@@ -57,12 +57,13 @@ class GenJob:
 @dataclass(frozen=True)
 class RowContext:
     """What turns a GenResult into a ResultRow: the eval, the arm, the globals, the decoding model's chat format
-    (bound to its tokenizer) and whether generated ids are kept."""
+    (bound to its tokenizer) and sampling profiles, and whether generated ids are kept."""
 
     spec: EvalSpec
     arm: ArmId
     rules: GlobalsConfig
     fmt: ChatFormat
+    sampling: SamplingProfiles
     keep_ids: bool
 
     @property
@@ -121,7 +122,7 @@ def _request(ctx: RowContext, job: GenJob, pass_: Pass, max_new: int, stop_ids: 
     assert spec.sampling is not None
     return GenRequest(row_id=f"{job.item.id}|{pass_}", prompt_ids=job.prompt.ids,
                       messages=({"role": "user", "content": job.prompt.user},), thinking=job.prompt.thinking,
-                      max_new=max_new, sampling=getattr(ctx.rules.sampling, spec.sampling),
+                      max_new=max_new, sampling=getattr(ctx.sampling, spec.sampling),
                       seed=item_seed(spec.seed, job.item.id, salt), stop_ids=stop_ids, prefix=job.prefix,
                       stop_loops=ctx.rules.loop.stop)
 

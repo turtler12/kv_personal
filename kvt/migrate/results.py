@@ -75,7 +75,7 @@ class EvalTarget:
 
     def key(self, models: Mapping[str, ModelSpec]) -> str:
         return result_key(spec=self.spec, bench_version=self.bench_version, items=self.items_set,
-                          arm=self.keyed_arm(models), rules=self.rules)
+                          arm=self.keyed_arm(models), sampling=models[self.arm.model].sampling, rules=self.rules)
 
     def base(self, models: Mapping[str, ModelSpec], root: Path) -> Path:
         return Path(root) / paths.result_rel(self.spec.id, self.arm.path_segment(), self.key(models))
@@ -197,7 +197,8 @@ def header(t: EvalTarget, models: Mapping[str, ModelSpec], conv: Converted) -> d
         bench_version=t.bench_version, items=t.items_set, protocol=t.spec.protocol(), arm=t.keyed_arm(models),
         arm_label=t.arm.label, shard=None, n_shards=1, code_commit=LEGACY,
         env={"gpu": LEGACY, "tf": LEGACY, "torch": LEGACY, "host": LEGACY}, served_pin=conv.served_pin,
-        created=now(), globals=t.rules.part(*result_globals(t.spec)), notes=conv.notes))  # type: ignore[return-value]
+        created=now(), globals=t.rules.part(*result_globals(t.spec), sampling=models[t.arm.model].sampling),
+        notes=conv.notes))  # type: ignore[return-value]
 
 
 def write_rows(t: EvalTarget, conv: Converted, models: Mapping[str, ModelSpec], *, root: Path) -> tuple[Path, list[str]]:

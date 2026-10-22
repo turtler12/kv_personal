@@ -62,10 +62,10 @@ class Stage2Context:
 
     ``rollout(base, prompts)`` = student continuations (``cont.source`` / ``heldout_source`` = ``student``): the
     receiver decoding over ``base``'s mapped prefix of each prompt-only example (``cont`` empty), through a local
-    generator on the already loaded models (``LocalGenerator.from_adapter``), sampling = ``GlobalsConfig.
-    sampling.for_thinking`` of the example's thinking flag, budget = ``cont.length`` minus the assistant-open tail, seed rule =
-    the answer set's (item_seed of the example's seed index). Returns the examples with ``cont`` = tail + rollout ids,
-    in input order. Plug-ins that never use student continuations ignore it."""
+    generator on the already loaded models (``LocalGenerator.from_adapter``), sampling = the receiver's
+    ``ModelSpec.sampling.for_thinking`` of the example's thinking flag, budget = ``cont.length`` minus the
+    assistant-open tail, seed rule = the answer set's (item_seed of the example's seed index). Returns the examples
+    with ``cont`` = tail + rollout ids, in input order. Plug-ins that never use student continuations ignore it."""
 
     pair: PairConfig
     map_name: str
