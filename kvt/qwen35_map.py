@@ -941,10 +941,22 @@ def _apply_attention(
                     )
                     for tensor in parts
                 ]
-            x = torch.cat(parts, dim=-1)
-            projected = x @ weight
-            if factors is not None:
-                projected = projected + (x @ factors[0]) @ factors[1]
+            projection_inputs = (*parts, weight, *(factors or ()))
+
+            def project_head_preserving(*inputs: Any) -> Any:
+                source_parts = inputs[:band]
+                matrix = inputs[band]
+                local_factors = inputs[band + 1 :]
+                x = torch.cat(source_parts, dim=-1)
+                result = x @ matrix
+                if local_factors:
+                    result = result + (x @ local_factors[0]) @ local_factors[1]
+                return result
+
+            if torch.is_grad_enabled() and any(value.requires_grad for value in projection_inputs):
+                projected = _activation_checkpoint(project_head_preserving, *projection_inputs)
+            else:
+                projected = project_head_preserving(*projection_inputs)
             if target_rope is not None:
                 projected = rotate_attention_keys(
                     projected,
@@ -994,20 +1006,31 @@ def _apply_attention(
                     )
                     for tensor in parts
                 ]
-            x = torch.stack(
-                [tensor.permute(0, 2, 1, 3) for tensor in parts], dim=2
-            )
-            x = x.reshape(batch, stop - start, band * source_heads * head_dim)
-            if weight.ndim == 2:
-                projected = (x @ weight).reshape(
-                    batch, stop - start, artifact.target_attention_heads, head_dim
+            projection_inputs = (*parts, weight, *(factors or ()))
+
+            def project_joint(*inputs: Any) -> Any:
+                source_parts = inputs[:band]
+                matrix = inputs[band]
+                local_factors = inputs[band + 1 :]
+                x = torch.stack(
+                    [tensor.permute(0, 2, 1, 3) for tensor in source_parts], dim=2
                 )
-                if factors is not None:
-                    projected = projected + ((x @ factors[0]) @ factors[1]).reshape(
+                x = x.reshape(batch, stop - start, band * source_heads * head_dim)
+                if matrix.ndim == 2:
+                    result = (x @ matrix).reshape(
                         batch, stop - start, artifact.target_attention_heads, head_dim
                     )
+                    if local_factors:
+                        result = result + ((x @ local_factors[0]) @ local_factors[1]).reshape(
+                            batch, stop - start, artifact.target_attention_heads, head_dim
+                        )
+                    return result
+                return torch.einsum("bsi,hid->bshd", x, matrix)
+
+            if torch.is_grad_enabled() and any(value.requires_grad for value in projection_inputs):
+                projected = _activation_checkpoint(project_joint, *projection_inputs)
             else:
-                projected = torch.einsum("bsi,hid->bshd", x, weight)
+                projected = project_joint(*projection_inputs)
             projected = projected.permute(0, 2, 1, 3).contiguous()
             if target_rope is not None:
                 projected = rotate_attention_keys(
@@ -1338,6 +1361,12 @@ def _torch() -> Any:
     import torch
 
     return torch
+
+
+def _activation_checkpoint(function: Any, *inputs: Any) -> Any:
+    from torch.utils.checkpoint import checkpoint
+
+    return checkpoint(function, *inputs, use_reentrant=False)
 
 
 __all__ = [
