@@ -86,14 +86,18 @@ push_moments_every_s = 3600
 push_resume_every_s = 1800
 heartbeat_s = 30
 stale_after_s = 300
-eval_window = 32768                 # longest prompt + decode an eval runs (caps every model's context_max; the GPU
-                                    # layouts assume evals.context_cap): longer items are beyond the window, never run
+eval_window = "none"                # optional cap on an eval's prompt + decode; none = each model's own context_max
+                                    # (pair-dependent windows; eval steps are sized for them: placement.eval_tokens)
 
 [benches.quality_d50q10]
 max_article_chars = 100000          # old benchmarks/quality._MAX_ARTICLE_CHARS
 [benches.longhealth_test]
 split = [8, 2, 10]                  # train / val / test patients
 split_salt = "longhealth-split-v1"
+[benches.ruler]
+per_cell = 10                       # items per (length, task) cell: 13 tasks x 3 lengths x 10 = 390 (stratified sample)
+[benches.mrcr]
+per_cell = 10                       # items per (needles, length bin) cell: 3 x 8 x 10 = 240 (stratified sample)
 [benches.math500]
 n = 500
 

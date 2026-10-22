@@ -6,9 +6,9 @@ done check (which rows it waits for) and the plots (which items a bar averages; 
   ``prompt`` + the eval's largest decode (generate / traces: ``budget_retry``, else ``budget_first``; choice: the
   longest option continuation). Built with :func:`kvt.evals.protocol.build_prompt` (the exact ids the step runs) and
   cached as ``_hot/tokcache/lengths-<eval>-<h16>.json`` (only ever grows).
-* **Window**: a model's ``ModelSpec.context_max`` (its native window), capped by ``globals [runner].eval_window``
-  (the longest sequence the eval engine is sized for; GPU layouts assume ``evals.context_cap``). An arm's window =
-  its decoding model's, and also its source's for a mapped arm; a pair's = the smaller of its two models'.
+* **Window**: a model's ``ModelSpec.context_max`` (its native window), capped by ``globals [runner].eval_window`` when
+  that is set (default none: pair-dependent windows; eval steps are sized for them, ``placement.eval_tokens``). An
+  arm's window = its decoding model's, and also its source's for a mapped arm; a pair's = the smaller of its two.
 * **Rule**: an item fits a window when ``need <= window``; it is never truncated and never dropped from the eval: an
   arm runs only the items that fit its window, every plot bar of a pair averages only the items that fit the pair's
   window, and the plots count the rest as "beyond the window". Nothing about fitting is stored in result files, so a
@@ -78,7 +78,9 @@ def item_lengths(spec: EvalSpec, items: Sequence[BenchItem], model: ModelSpec, t
 
 def model_window(model: ModelSpec, rules: GlobalsConfig) -> int:
     """The tokens one sequence of ``model`` may hold in an eval (module doc)."""
-    return min(model.context_max, rules.runner.eval_window)
+    from kvt.models.placement import model_window as window
+
+    return window(model, rules)
 
 
 def arm_window(arm: ArmId, models: Mapping[str, ModelSpec], rules: GlobalsConfig) -> int:

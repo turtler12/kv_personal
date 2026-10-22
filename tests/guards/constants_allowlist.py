@@ -27,8 +27,20 @@ from typing import Literal
 Category = Literal["definition", "numerics", "ops", "check", "style", "speed"]
 
 ALLOWED: dict[str, tuple[Category, str]] = {
+    # ---- added by the fair-evals merge (2026-10-22) for constants other sessions put on lily (75d77c09, the
+    # fast-moments / Qwen3.8 merges); memory / transfer sizing only, never which data or rule. Owners: confirm.
+    "kvt/methods/ridge.py::SOLVE_GPU_SHARE": ("numerics", "GPU memory share of a host-resident solve (placement only)"),
+    "kvt/stats/moments.py::PRODUCT_BLOCK_BYTES": ("numerics", "fp32 product block size (memory only)"),
+    "kvt/stats/moments.py::STAGE_BYTES": ("numerics", "host-sum staging block size (memory / transfer only)"),
+    "kvt/stats/moments.py::BATCH_SHARE": ("numerics", "GPU memory share of buffered doc features (batching only)"),
+    "kvt/stats/moments.py::MAX_BATCH_DOCS": ("numerics", "cap of the moments_batch_docs 'auto' knob (batching only)"),
+    "kvt/stats/moments.py::ALIGN": ("numerics", "column alignment of pieces / blocks (memory layout only)"),
+    "kvt/stats/moments.py::COMM_BYTES": ("numerics", "broadcast block when sharded sums are gathered (transfer only)"),
+    "kvt/store/sync.py::DIRECT_MIN": ("ops", "file size pushed without a hot snapshot (sync plumbing)"),
     # ---- analysis
     "kvt/analysis/plot.py::MAP_TINTS": ("style", "tint levels of a pair's 1st / 2nd / 3rd generic map bar"),
+    "kvt/analysis/plot.py::BUCKET_EDGES": ("style", "by-length plot buckets (powers of two); slices plotted items only"),
+    "kvt/analysis/plot.py::BUCKETS": ("style", "the by-length bucket labels of BUCKET_EDGES"),
     # ---- config
     "kvt/config/schema.py::SpeedConfig.moments_checkpoint_docs": ("speed", "resume cadence of moment capture"),
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "rwridge query block (hidden_constants R10)"),
@@ -46,8 +58,6 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/engine/padded.py::REFILL_SHARE": ("numerics", "free-slot share that triggers a batched refill (speed only)"),
     # ---- evals
     "kvt/engine/padded.py::POOL_RESERVE": ("numerics", "free bytes a decode-state budget leaves (sizing only)"),
-    "kvt/evals/benches/generation.py::joiner '\\n\\n'": (
-        "check", "QMSum length rule counts head + transcript + '\\n\\n' (old rule; pinned by [benches.qmsum].eval)"),
     "kvt/evals/benches/generation.py::salt 'qmsum-v1'": (
         "definition", "QMSum canonical item order (old loader salt; part of the bench definition)"),
     "kvt/evals/benches/options.py::joiner '\\n\\n'": (
@@ -55,6 +65,11 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/evals/benches/reasoning.py::salt 'zebra'": ("definition", "ZebraLogic puzzle pick (old loader salt)"),
     "kvt/evals/benches/reasoning.py::salt 'zebra-items'": ("definition", "ZebraLogic item order (old loader salt)"),
     "kvt/evals/benches/reasoning.py::salt 'math500-v1'": ("definition", "MATH-500 item order (old loader salt)"),
+    "kvt/evals/benches/longctx.py::RULER_LENGTHS": (
+        "definition", "the three context lengths the pinned RULER set publishes (its file layout)"),
+    "kvt/evals/benches/longctx.py::MRCR_FILES": ("definition", "the six parquet files of the pinned openai/mrcr set"),
+    "kvt/evals/benches/longctx.py::joiner '\\n\\n'": (
+        "definition", "MRCR transcript turn separator (the bench's documented prompt layout)"),
     "kvt/evals/benches/generation.py::QMSUM_QUERIES_TEST": (
         "check", "row count of the pinned QMSum test split (load refuses a different file)"),
     # ---- data

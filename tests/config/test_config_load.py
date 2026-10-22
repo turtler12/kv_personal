@@ -477,7 +477,7 @@ def test_globals(cfg_root: Path) -> None:
         g.part("sampling")
     assert set(g.part("fit", "benches.math500", "benches.hellaswag")) == {"fit", "benches.math500"}
     assert g.bench("hellaswag") == {} and g.scorer("bcb")["chunk"] == 240 and g.bench("math500")["n"] == 500
-    assert g.bench("qmsum") == {} and g.runner.eval_window == 32768           # no eval-set length rule (fair-evals)
+    assert g.bench("qmsum") == {} and g.runner.eval_window is None   # no eval-set length rule; pair-dependent windows
     with pytest.raises(s.ConfigError, match="unknown section"):
         g.part("fitt")
     write(cfg_root, "globals.toml", (cfg_root / "globals.toml").read_text().replace("stale_after_s = 300",

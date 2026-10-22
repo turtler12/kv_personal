@@ -289,7 +289,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
     the source with its control weights. ``devices`` overrides every placement (CPU
     runs)."""
     from kvt.models import registry
-    from kvt.models.placement import stage_tokens
+    from kvt.models.placement import eval_tokens
     from kvt.pipeline.tensor_parallel import rank_layout as step_layout
 
     model = models[arm.model]
@@ -307,7 +307,8 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
     if arm.kind == "mapped":
         if pair is None or arm.source is None or arm.map_run_key is None:
             raise ValueError(f"{arm.label}: a mapped arm needs its pair, source and map key")
-        lay = None if devices else step_layout(models[arm.source], model, stage_tokens(rules), train=False)
+        lay = None if devices else step_layout(models[arm.source], model, eval_tokens(rules, models[arm.source], model),
+                                               train=False)
         source = registry.load(models[arm.source], Placement(devices) if lay is None else lay.placement("source"),
                                speed=speed)
         decoder = registry.load(model, Placement(devices) if lay is None else lay.placement("receiver"), speed=speed)
@@ -320,7 +321,7 @@ def load_arm(spec: EvalSpec, arm: ArmId, pair: PairConfig | None, *, models: Map
         src = source   # each layer map on the device of its first source layer, cast once to the eval's map dtype
         slot_map = slot_map.to(lambda m: src.layer_devices[m.inputs[0][0]], MAP_DTYPES[arm.map_dtype])
     else:
-        place = Placement(devices) if devices else step_layout(None, model, stage_tokens(rules),
+        place = Placement(devices) if devices else step_layout(None, model, eval_tokens(rules, model),
                                                                train=False).placement("receiver")
         decoder = registry.load(model, place, speed=speed)
         if arm.kind == "control":

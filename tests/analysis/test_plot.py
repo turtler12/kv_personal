@@ -337,7 +337,8 @@ def test_window_beyond_and_by_length(tmp_path: Path) -> None:
     b = length_bucket(600)
     want = {i for k, i in enumerate(ITEMS["zebralogic@on"].ids) if i in used and k % 6 == 0}
     _same(src.by_length[b], _boot("zebralogic@on", want).mean_ci(vals["zebralogic@on"]["src"]))
-    assert render_by_length(t, tmp_path / "bl.png").exists()
+    (fig,) = render_by_length(t, tmp_path / "bl.png")          # one pair: one figure, one line per eval and arm
+    assert fig == tmp_path / "bl.png" and fig.exists() and t.pairs[PAIR][2] == 32768
     js = t.to_json()
     assert js["groups"][1]["beyond"] == 4 and js["groups"][1]["bars"][0]["by_length"][b]["n"] == len(want)
     # max_prefill: also drop items whose context piece is longer; common: every bar on the shared items

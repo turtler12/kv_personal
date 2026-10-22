@@ -10,18 +10,23 @@
   "Medium + Large" sizes). Their old task pools are eval items now, so ZebraLogic and LongBench v2 have no task maps /
   task controls. Still to do: DevEval's frozen file was built with a 28k rule that dropped one scorable item
   (`peewee.sort_models`); rebuilding it needs a new raw-pin file.
+* **Tokenizers**: never a common default (Qwen) tokenizer; every count uses the pair's own tokenizer and chat format.
+  Known training-data violations are listed in `docs/TOKENIZER_ISSUES.md` (open).
 * **Windows** (`kvt/evals/lengths.py`): an item needs `prompt + the eval's largest decode` tokens (generate: the retry
   budget, never clipped; choice: the longest option), counted with the decoding model's tokenizer and chat format. A
-  model's window = `min(ModelSpec.context_max, globals runner.eval_window)` (native windows, no YaRN; eval_window =
-  32768 until the long-context path is validated); a pair's = the smaller of its two models'. An arm runs only the items
-  that fit; the others are **beyond the window**: never truncated, never run, never scored as wrong.
+  model's window = its `ModelSpec.context_max` (native windows, no YaRN; `globals runner.eval_window` can cap it, default
+  none), so windows are pair-dependent (Qwen3 32k; Mistral, Qwen3.5 262k; GLM-5.3 1M); a pair's = the smaller of its two
+  models'. Eval steps are sized for that window (`kvt/models/placement.py` `eval_tokens`). Training stays at 32k (the
+  Qwen3 window the recipes were set on), so longer items measure how a map generalises beyond its training length. An
+  arm runs only the items that fit; the others are **beyond the window**: never truncated, never run, never scored.
 * **Plots** (`kvt/analysis/plot.py`): every bar averages the target items that fit every plotted pair's window, and each
-  eval's label says how many were beyond it (`of 503: 387 beyond 32k window`). `<plot>-by-length.png` shows each
-  arm's score per prefill-length bucket (powers of two) with the beyond-window region shaded and each map's training
-  length marked. `[[plots]]` entries can set `max_prefill = L` (items with context <= L tokens) and `common = true`
-  (every bar on the items every arm has) for cross-pair comparisons on identical items.
-* LongBench v2's screen runs all 503 items (`screen_all`): at the 32k window 116 fit for Qwen3 (111 for Qwen3.5;
-  thinking on: 74 / 70); every one of the old 97 is among them with the identical prompt. QMSum: 274 of 281 fit with
+  eval's label says how many were beyond it (`of 503: 387 beyond 32k window`). `<plot>-by-length[-<pair>].png` = one
+  figure per pair: score against prefill length (powers of two), one colour per eval (solid map, dashed receiver
+  native, dotted source native), the beyond-window region shaded and the map's training length marked. `[[plots]]`
+  entries can set `max_prefill = L` (items with context <= L tokens) and `common = true` (every bar on the items every
+  arm has) for cross-pair comparisons on identical items.
+* LongBench v2's screen runs all 503 items (`screen_all`): at a 32k window 116 fit for Qwen3 (111 for the Qwen3.5
+  tokenizer; thinking on: 74 / 70); every one of the old 97 is among them with the identical prompt. QMSum: 274 of 281 fit with
   thinking off, 260 with thinking on.
 
 Code: `kvt/benchmarks/` (definitions), `kvt/evaluate_benchmark.py` (scoring), `kvt/decode.py` (`score_continuation`).

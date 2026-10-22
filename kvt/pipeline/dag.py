@@ -74,7 +74,7 @@ from kvt.config.schema import (
     SftControl,
     TraceData,
 )
-from kvt.models.placement import Gpus, Layout, LayoutError, stage_tokens
+from kvt.models.placement import Gpus, Layout, LayoutError, eval_tokens, stage_tokens
 from kvt.pipeline.base import Phase, Resources, StepContext, StepKey, StepKind
 from kvt.pipeline.steps import STEP_KINDS, NoStepBody, StepBody
 
@@ -423,12 +423,13 @@ class _Builder:
     def pair_gpus(self, pair: PairConfig, method: MethodConfig | None, *, train: bool,
                   tensor_parallel: bool = True) -> Layout:
         """The layout of a pair step: stats / fit (``method``), control (None) or a mapped eval (``train`` False)."""
-        return self.gpus_for(self.model(pair.source), self.model(pair.receiver), stage_tokens(self.rules, method),
-                             train, pair, tensor_parallel=tensor_parallel)
+        src, rcv = self.model(pair.source), self.model(pair.receiver)
+        tokens = stage_tokens(self.rules, method) if train or method is not None else eval_tokens(self.rules, src, rcv)
+        return self.gpus_for(src, rcv, tokens, train, pair, tensor_parallel=tensor_parallel)
 
     def model_gpus(self, model: ModelSpec, pair: PairConfig | None = None, *, tensor_parallel: bool = True) -> Layout:
         """The layout of a one-model inference step (natives, answers, traces, control evals) of ``pair``."""
-        return self.gpus_for(None, model, stage_tokens(self.rules), False, pair, tensor_parallel=tensor_parallel)
+        return self.gpus_for(None, model, eval_tokens(self.rules, model), False, pair, tensor_parallel=tensor_parallel)
 
     def issue(self, level: Literal["error", "warning"], where: str, msg: str) -> None:
         i = PlanIssue(level, where, msg)

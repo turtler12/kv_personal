@@ -1706,9 +1706,9 @@ class PlotStats(_Config):
 class RunnerRules(_Config):
     """Runner settings (never hashed): screen size (clipped to n; a pipeline's ``screen_n`` wins), the default pass
     (``pass_``, TOML ``pass``: ``"screen"`` = screens only, ``"full"`` = screens and the full pass; a pipeline's
-    ``pass`` wins; see :class:`PipelineConfig`), cadences, staleness; ``eval_window`` = the longest sequence (prompt
-    + largest decode) an eval runs, capping every model's ``context_max`` (``kvt.evals.lengths``: longer items are
-    beyond the window, never truncated or dropped from the eval)."""
+    ``pass`` wins; see :class:`PipelineConfig`), cadences, staleness; ``eval_window`` = an optional cap on the longest
+    sequence (prompt + largest decode) an eval runs; None (the default) = every model's own ``context_max``, so windows
+    are pair-dependent (``kvt.evals.lengths``: longer items are beyond the window, never truncated or dropped)."""
 
     screen_n: int
     pass_: Literal["screen", "full"]
@@ -1717,11 +1717,11 @@ class RunnerRules(_Config):
     push_resume_every_s: int
     heartbeat_s: int
     stale_after_s: int
-    eval_window: int
+    eval_window: int | None
 
     def _check(self) -> None:
         self._require(1 <= self.heartbeat_s < self.stale_after_s, "1 <= heartbeat_s < stale_after_s")
-        self._require(self.eval_window >= 1, "eval_window >= 1")
+        self._require(self.eval_window is None or self.eval_window >= 1, "eval_window >= 1 or none")
 
 
 Setting: TypeAlias = int | float | str | bool | tuple[int, ...]

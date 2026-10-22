@@ -171,6 +171,19 @@ def kv_bytes_per_token(spec: ModelSpec) -> int:
     return 2 * per
 
 
+def model_window(model: ModelSpec, rules: GlobalsConfig) -> int:
+    """The longest eval sequence of ``model``: its ``context_max``, capped by ``runner.eval_window`` when set
+    (``kvt.evals.lengths``)."""
+    cap = rules.runner.eval_window
+    return model.context_max if cap is None else min(model.context_max, cap)
+
+
+def eval_tokens(rules: GlobalsConfig, *models: ModelSpec) -> int:
+    """The tokens an eval / inference step holding ``models`` is sized for: their (smallest) eval window, never less
+    than :func:`stage_tokens` (answers / traces prompts + continuations)."""
+    return max(stage_tokens(rules), min(model_window(m, rules) for m in models))
+
+
 def stage_tokens(rules: GlobalsConfig, method: MethodConfig | None = None) -> int:
     """The longest sequence a step handles: the eval context cap (every eval sequence and every stage-2 prompt +
     continuation stays within it), or ``method``'s stage-1 documents when longer."""

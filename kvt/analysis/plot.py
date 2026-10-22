@@ -42,9 +42,11 @@ locks is drawn empty with a warning ("refused"), the other groups are unaffected
 "trained <= L tokens" (DECISIONS #32). The plotted numbers are also written as JSON next to the PNG (``inputs_sha`` =
 h16 of every (eval, arm, result key, scorer, N, items used, items present) read).
 
-**By length** (:func:`render_by_length`, ``<plot>-by-length.png``): per eval, each arm's mean (CI, n) per bucket of
-the items' context-piece length (powers of two, counted with the bar's pair's receiver), the buckets beyond the window
-shaded and each map's training length marked: the same items and values as the bars, sliced by prefill length.
+**By length** (:func:`render_by_length`, ``<plot>-by-length.png``, ``<plot>-by-length-<pair>.png`` for several pairs):
+one figure per pair, score against the items' context-piece length (powers of two, counted with the pair's receiver),
+one colour per eval: solid = the pair's map, dashed = its receiver native, dotted = its source native; the region
+beyond the pair's window shaded and the map's training length marked: the same items and values as the bars, sliced
+by prefill length.
 """
 
 from __future__ import annotations
@@ -269,6 +271,7 @@ class Table:
     inputs_sha: str
     stats: PlotStats
     omitted: tuple[str, ...] = ()
+    pairs: Mapping[str, tuple[str, str, int]] = field(default_factory=dict)   # pair -> (source, receiver, window)
 
     def to_json(self) -> dict[str, object]:
         def stat(s: Stat | None) -> object:
@@ -691,7 +694,8 @@ def build_table(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, inpu
     footer, warns = _footer(groups, omitted)
     return Table(plot=cfg.name, phase=phase, title=title, subtitle=tuple(sub), groups=tuple(groups),
                  footer=tuple(footer), warnings=tuple(warns), rule_box="\n".join([*rule, BG_RULE]),
-                 inputs_sha=_inputs_sha(groups), stats=rules.plot, omitted=tuple(g.eval_id for g in omitted))
+                 inputs_sha=_inputs_sha(groups), stats=rules.plot, omitted=tuple(g.eval_id for g in omitted),
+                 pairs={p.name: (p.source, p.receiver, pair_window(p, models, rules)) for p in pairs})
 
 
 def _arrange(groups: Sequence[Group]) -> tuple[list[Group], list[Group]]:
@@ -730,7 +734,8 @@ def render(table: Table, out: Path) -> Path:
     foot = list(table.warnings) + list(table.footer) + [
         f"inputs {table.inputs_sha}; CIs: 95% document-cluster bootstrap ({st.ci}), {st.n_boot} resamples, seed "
         f"{st.boot_seed}; items = each eval's target items within the window of every plotted pair (prompt + largest "
-        f"decode <= window = min(context_max, runner.eval_window); never truncated; the rest counted under the eval as "
+        f"decode <= window = the models' context_max (runner.eval_window caps it when set); never truncated; the rest "
+        f"counted under the eval as "
         f"'beyond'); each bar = every such item that arm has (n under the bar; n=k/N: items pending); paired "
         f"statistics on the items common to the arms compared (n in the JSON)"]
     foot_in = 0.14 * len(foot) + 0.1            # inches of footer text below the group labels
@@ -845,6 +850,10 @@ def plot(cfg: PlotConfig, pipeline: PipelineConfig, *, phase: Phase, out: Path,
     return out
 
 
+EVAL_COLORS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#882255", "#999933",
+               "#44AA99", "#AA4499", "#117733")   # one per eval on the by-length figures
+
+
 def _bucket_pos(tokens: int) -> float:
     """x of a token count on the by-length axis (bucket j centred at j; log2 inside a bucket)."""
     j = BUCKETS.index(length_bucket(tokens))
@@ -854,77 +863,86 @@ def _bucket_pos(tokens: int) -> float:
     return j - 0.5 + (math.log2(t) - math.log2(lo)) / (math.log2(hi) - math.log2(lo))
 
 
-def render_by_length(table: Table, out: Path) -> Path | None:
-    """Per eval, each arm's mean (95% CI, n) per context-length bucket (module doc): the bars' items and values sliced
-    by prefill length; shaded = beyond the smallest plotted pair window; dotted = a map's training length. None (no
-    file) when no group has lengths."""
-    groups = [g for g in table.groups if g.buckets]
-    if not groups:
-        return None
+def render_by_length(table: Table, out: Path) -> list[Path]:
+    """One figure per pair (module doc): score against context-piece length, one colour per eval (solid map, dashed
+    receiver native, dotted source native), with n per map point. ``out`` names the figure of a one-pair plot; with
+    several pairs each gets ``<out stem>-<pair>.png``. No file for a pair whose evals have no lengths."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
 
-    ncol = min(4, len(groups))
-    nrow = math.ceil(len(groups) / ncol)
-    fig, axes = plt.subplots(nrow, ncol, figsize=(4.6 * ncol, 3.4 * nrow + 1.6), squeeze=False)
-    legend: dict[str, object] = {}
-    for ax, g in zip(axes.flat, groups, strict=False):
-        idx = [BUCKETS.index(b) for b in g.buckets]
-        marks = [x for x in (g.window, *(b.trained for b in g.bars)) if x]
-        lo, hi = min(idx) - 0.5, max([*idx, *(_bucket_pos(m) for m in marks)]) + 0.5
-        for b in (*g.bars, *g.qonly):
-            pts = [(BUCKETS.index(k), st) for k, st in b.by_length.items()]
-            if not pts:
+    out = Path(out)
+    written: list[Path] = []
+    groups = [g for g in table.groups if g.buckets]
+    colour = {g.eval_id: EVAL_COLORS[k % len(EVAL_COLORS)] for k, g in enumerate(groups)}
+    for pair, (source, receiver, window) in table.pairs.items():
+        lines: list[tuple[str, str, str, Mapping[str, Stat], int | None]] = []   # eval, colour, style, points, trained
+        for g in groups:
+            name = f"{g.label} ({'on' if g.reasoning else 'off'})"
+            for b in g.bars:
+                if b.role == "map" and b.pair == pair and not b.hatch:
+                    lines.append((name, colour[g.eval_id], "-", b.by_length, b.trained))
+                elif b.arm == f"native:{receiver}":
+                    lines.append((name, colour[g.eval_id], "--", b.by_length, None))
+                elif b.arm == f"native:{source}":
+                    lines.append((name, colour[g.eval_id], ":", b.by_length, None))
+        if not any(pts for *_, pts, _ in lines):
+            continue
+        used = [BUCKETS.index(k) for *_, pts, _ in lines for k in pts]
+        trained = sorted({t for *_, t in lines if t})
+        lo = min(used) - 0.5
+        hi = max([*used, _bucket_pos(window), *(_bucket_pos(t) for t in trained)]) + 0.5
+        fig, ax = plt.subplots(figsize=(11, 6.2))
+        for _, col, style, pts, _t in lines:
+            xs = sorted((BUCKETS.index(k), st) for k, st in pts.items())
+            if not xs:
                 continue
-            color = QONLY_COLOR if b.role == "qonly" else (b.edge if b.role in ("source", "receiver", "extra")
-                                                            else b.face)
-            style = "--" if b.role == "qonly" else ":" if b.hatch else "-"
-            xs, ys = [x for x, _ in pts], [st.mean for _, st in pts]
-            line = ax.plot(xs, ys, style, color=color, marker="o", markersize=3.5, linewidth=1.4,
-                           markeredgecolor="black" if b.role == "source" else color, label=b.tick_label)[0]
-            for x, st in pts:
-                if math.isfinite(st.lo) and math.isfinite(st.hi):
-                    ax.vlines(x, st.lo, st.hi, color=color, linewidth=0.8, alpha=0.6)
-                ax.annotate(f"{st.n}", (x, st.mean), fontsize=5, color="#555555", xytext=(2, 2),
-                            textcoords="offset points")
-            legend.setdefault(b.tick_label, line)
-        if g.window is not None:
-            w = _bucket_pos(g.window)
-            if w < hi:
-                ax.axvspan(w, hi, color="#eeeeee", zorder=0)
-                ax.text(w, 0.98, f" beyond {_k(g.window)}", fontsize=6, va="top", color="#777777",
-                        transform=ax.get_xaxis_transform())
-        for t in sorted({b.trained for b in g.bars if b.trained}):
-            ax.axvline(_bucket_pos(t), color="#555555", linestyle=":", linewidth=1.0)
-            ax.text(_bucket_pos(t), 0.02, f" trained <= {_k(t)}", fontsize=6, rotation=90, va="bottom",
+            ax.plot([x for x, _ in xs], [st.mean for _, st in xs], style, color=col, marker="o" if style == "-" else None,
+                    markersize=4, linewidth=2.0 if style == "-" else 1.2, alpha=1.0 if style == "-" else 0.8)
+            if style == "-":
+                for x, st in xs:
+                    if math.isfinite(st.lo) and math.isfinite(st.hi):
+                        ax.vlines(x, st.lo, st.hi, color=col, linewidth=0.8, alpha=0.5)
+                    ax.annotate(f"{st.n}", (x, st.mean), fontsize=6, color="#555555", xytext=(3, 3),
+                                textcoords="offset points")
+        w = _bucket_pos(window)
+        if w < hi:
+            ax.axvspan(w, hi, color="#eeeeee", zorder=0)
+            ax.text(w, 0.99, f" beyond the {_k(window)} window (not run)", fontsize=8, va="top", color="#777777",
+                    transform=ax.get_xaxis_transform())
+        for t in trained:
+            ax.axvline(_bucket_pos(t), color="#555555", linestyle="-.", linewidth=1.0)
+            ax.text(_bucket_pos(t), 0.02, f" map trained <= {_k(t)}", fontsize=8, rotation=90, va="bottom",
                     color="#555555", transform=ax.get_xaxis_transform())
-        if g.chance is not None:
-            ax.axhline(g.chance, color=CHANCE_COLOR, linewidth=1.2)
         ticks = list(range(math.ceil(lo), math.floor(hi) + 1))
         ax.set_xticks(ticks)
-        ax.set_xticklabels([BUCKETS[t] for t in ticks], rotation=45, fontsize=6.5, ha="right")
+        ax.set_xticklabels([BUCKETS[t] for t in ticks], fontsize=8)
         ax.set_xlim(lo, hi)
         ax.set_ylim(0, 1)
-        ax.set_title(f"{g.label} (reasoning {'on' if g.reasoning else 'off'})\n{g.detail.splitlines()[0]}"
-                     + (f"; {g.beyond} beyond the window" if g.beyond else ""), fontsize=8)
-        ax.tick_params(axis="y", labelsize=7)
-        ax.grid(True, color="#eeeeee", linewidth=0.5)
-    for ax in list(axes.flat)[len(groups):]:
-        ax.axis("off")
-    fig.suptitle(table.title.replace("accuracy per benchmark", "score vs prefill length (context-piece tokens)"),
-                 fontsize=11, x=0.01, ha="left")
-    fig.legend(list(legend.values()), list(legend.keys()), loc="lower center", ncol=min(4, max(1, len(legend))),
-               fontsize=7.5, frameon=False)
-    fig.text(0.01, 0.005, f"inputs {table.inputs_sha}; per point: mean, 95% document-cluster CI, n items; same items "
-             f"and values as the bar plot", fontsize=6.5, color="#333333")
-    fig.tight_layout(rect=(0, 0.08 + 0.02 * math.ceil(len(legend) / 4), 1, 0.95))
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out, dpi=130)
-    plt.close(fig)
-    return out
+        ax.set_xlabel("context-piece (prefill) length, tokens of the receiver's tokenizer")
+        ax.set_ylabel("score (accuracy / pass@1 / recall / similarity)")
+        ax.grid(True, color="#eeeeee", linewidth=0.6)
+        names = dict.fromkeys(n for n, *_ in lines)
+        handles = [Line2D([0], [0], color=c, linewidth=2.0, label=n)
+                   for n, c in dict.fromkeys((n, col) for n, col, *_ in lines)]
+        handles += [Line2D([0], [0], color="#333333", linestyle=s_, linewidth=1.6, label=lab)
+                    for s_, lab in (("-", "map (n per point)"), ("--", f"{receiver} native"),
+                                    (":", f"{source} native"))]
+        ax.legend(handles=handles, fontsize=8, loc="center left", bbox_to_anchor=(1.01, 0.5), frameon=False)
+        ax.set_title(f"{source} -> {receiver}: score vs prefill length, one line per eval "
+                     f"({len(names)} evals; {table.phase})", fontsize=11)
+        fig.text(0.01, 0.005, f"inputs {table.inputs_sha}; same items and values as the bar plot "
+                 f"({table.plot}); points = mean over that bucket's items (95% document-cluster CI on the map)",
+                 fontsize=7, color="#333333")
+        fig.tight_layout(rect=(0, 0.03, 1, 1))
+        dst = out if len(table.pairs) == 1 else out.with_name(f"{out.stem}-{pair}.png")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(dst, dpi=130)
+        plt.close(fig)
+        written.append(dst)
+    return written
 
 
 def render_nu_sweep(rows: Sequence[Mapping[str, object]], out: Path, *, title: str, footer: str) -> Path:

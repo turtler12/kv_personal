@@ -2,11 +2,12 @@
 
 * **RULER** (``ruler``; Hsieh et al., 2024) = ``simonjegou/ruler`` @ 24adceac8a0e (the NVIDIA kvpress RULER set: 13
   tasks x 500 items at 4k, 8k and 16k context; ``context`` / ``question`` already split, ``answer`` = the reference
-  strings). Eval set = 10 items of every (length, task) cell, 390, in sha256("ruler-v1" NUL id) order within a cell and
+  strings). Eval set = ``per_cell`` (``globals [benches.ruler]``, 10) items of every (length, task) cell, 390, in sha256("ruler-v1" NUL id) order within a cell and
   round-robin over the cells (sorted by length, task), so any prefix spreads over every task and length; ids
   ``<length>-<task>-<row of that task in the file>``. The question piece = the question + the set's answer prefix.
 * **MRCR** (``mrcr``; OpenAI MRCR, Gemini MRCR style) = ``openai/mrcr`` @ f4c69fae7cf8 (2,400 multi-turn
-  conversations, 2 / 4 / 8 needles). Eval set = 10 items of every (needles, length bin) cell, 240, ordered like RULER;
+  conversations, 2 / 4 / 8 needles). Eval set = ``per_cell`` (``[benches.mrcr]``, 10) items of every (needles, length
+  bin) cell, 240, ordered like RULER;
   the bin = OpenAI's power-of-two token bins (4k-8k ... 512k-1M) estimated from the prompt's characters (4 per token).
   The context piece = every message before the final ask as a plain ``User:`` / ``Assistant:`` transcript (one
   document a source can prefill; OpenAI sends real chat turns), the question piece = the final ask. ``gold`` = the
@@ -31,14 +32,13 @@ if TYPE_CHECKING:
 
     from kvt.config.schema import GlobalsConfig
 
-__all__ = ["LONGCTX_PIN", "MRCR_DIR", "RULER_DIR", "MrcrBench", "RulerBench", "round_robin_cells"]
+__all__ = ["LONGCTX_PIN", "MRCR_DIR", "RULER_DIR", "MrcrBench", "RulerBench", "build_pin", "round_robin_cells"]
 
 LONGCTX_PIN = "eval-longctx"
 RULER_DIR = "ruler/24adceac8a0e"
 RULER_LENGTHS = (4096, 8192, 16384)
 MRCR_DIR = "mrcr/f4c69fae7cf8"
 MRCR_FILES = tuple(f"{k}needle/{k}needle_{i}.parquet" for k in (2, 4, 8) for i in (0, 1))
-PER_CELL = 10
 
 
 def pin_file(rel: str):  # noqa: ANN201 - a Path
@@ -75,7 +75,7 @@ class RulerBench(BenchBase):
                             "answer_prefix": r["answer_prefix"].strip()},
                     gold=json.dumps([str(a) for a in r["answer"]]),
                     meta={"task": task, "length": str(length), "max_new_tokens": str(r["max_new_tokens"])}))
-        return round_robin_cells(cells, "ruler-v1", PER_CELL)
+        return round_robin_cells(cells, "ruler-v1", int(self.limits(rules)["per_cell"]))
 
 
 def mrcr_bin(n_chars: int) -> int:
@@ -104,7 +104,7 @@ class MrcrBench(BenchBase):
                     id=rid, doc=f"document:{rid}", fields={},
                     meta={"needles": str(m["n_needles"]), "n_chars": str(m["n_chars"]),
                           "prefix": str(m["random_string_to_prepend"]), "bin": str(mrcr_bin(int(m["n_chars"])))}))
-        picked = round_robin_cells(cells, "mrcr-v1", PER_CELL)
+        picked = round_robin_cells(cells, "mrcr-v1", int(self.limits(rules)["per_cell"]))
         by_file: dict[str, list[int]] = {}
         for r in picked:
             by_file.setdefault(where[r.id][0], []).append(where[r.id][1])

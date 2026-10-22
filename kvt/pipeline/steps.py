@@ -236,11 +236,11 @@ class AnswersBody(_Body):
             from kvt.gen.local import LocalGenerator
             from kvt.models import registry
             from kvt.models.base import Placement
-            from kvt.models.placement import stage_tokens
+            from kvt.models.placement import eval_tokens
             from kvt.pipeline.tensor_parallel import rank_layout
 
             devs = local_devices()
-            place = Placement(devs) if devs else rank_layout(None, self.recv, stage_tokens(rules),
+            place = Placement(devs) if devs else rank_layout(None, self.recv, eval_tokens(rules, self.recv),
                                                              train=False).placement("receiver")
             adapter = registry.load(self.recv, place, speed=sctx.speed)
             gen = LocalGenerator.from_adapter(adapter, speed=sctx.speed, loop=rules.loop)
