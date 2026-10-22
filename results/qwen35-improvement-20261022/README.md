@@ -75,3 +75,33 @@ Its nine arms use all 18 H100s and vary boundary cap plus state/transition super
 | `coord-cap10-state003` | 10 | state 0.03 |
 
 Policy reuse was observed through the real training CLI. For example, cap-32 arms created exact cap-27 thinking and cap-23 non-thinking entries by truncating the previously frozen cap-1019 and cap-1015 samples, then emitted `policy_ready` for all 1,380 documents without resampling them.
+
+## 06:18 UTC iteration checkpoint
+
+The coordinate-aware parameters are learning materially rather than remaining at their near-identity initialization. These are screening metrics only, measured within each arm's continuation protocol:
+
+| Arm | Initial held-out KL | Best observed held-out KL | Step |
+|---|---:|---:|---:|
+| `coord-cap16-kl` | 0.7436 | **0.3435** | 35 |
+| `coord-cap32-kl` | 0.6827 | **0.3469** | 30 |
+| `coord-cap10-state003` | 0.9279 | **0.4340** | 25 |
+| `coord-cap16-transition003` | 0.7762 | **0.4705** | 20 |
+| `coord-cap32-transition001` | 0.6936 | **0.5510** | 15 |
+
+The cap-10 KL arm repeatedly hit a CUDA illegal-memory-access failure after beginning optimization. Its transition retry remains alive with smaller chunks and effective batch size, which separates the short-cap protocol from the original launch's memory behavior. No failed cap-10 artifact will be promoted.
+
+A richer stage-1 fit is also running at:
+
+`/home/ubuntu/qwen35_improvement_campaign/stage1-200x4096-s1024-20261022`
+
+It uses 200 cached mixed-domain documents of 4,096 tokens each and captures convolution/recurrent state at 1,024-token boundaries. At this checkpoint it had captured 144 documents, four snapshots per document. The source corpus is the existing frozen self-study mixture rather than an unavailable online FineWeb stream, so the exact token IDs are archived in `tokens.json` beside the run.
+
+Commit `912a88c7` adds an opt-in multi-step receiver replay objective through `--transition-horizon`, including 16/64/256-token horizons, while retaining the legacy one-step default and resume-manifest compatibility. The focused Qwen tests pass (`107 passed, 1 skipped, 2 subtests passed`). The code is synchronized and syntax-validated on every Lambda host, ready for the next freed GPU pair.
+
+## Next feedback cycle
+
+1. Finish and checksum the strongest coordinate-aware artifacts.
+2. Run a small real downstream screen before trusting the KL ranking.
+3. Fit stage 2 from the richer multi-boundary stage-1 artifact and compare layer/data effects directly.
+4. Launch multi-step transition horizons on freed pairs and compare them against matched KL-only controls.
+5. Measure TTFT against both native 9B and native 27B on the same hardware. The acceptance claim is not satisfied until the mapped point is faster and higher quality than native 9B.
