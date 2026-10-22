@@ -159,15 +159,19 @@ class Layout:
                 f"{self.first_share:g} ({self.note})")
 
 
-def kv_bytes_per_token(spec: ModelSpec) -> int:
+def kv_bytes_per_token(spec: ModelSpec, tokens: int | None = None) -> int:
     """bf16 cache bytes per token over every layer, from ``spec.geometry``: GQA keys + values (on the
     ``attention_layers`` of a hybrid such as Qwen3.5, whose DeltaNet state is fixed per sequence; Gemma-4: per layer
-    type), or MLA latent + rope key (+ the indexer keys on its layers)."""
+    type), or MLA latent + rope key (+ the indexer keys on its layers). ``tokens`` given: sliding-window layers count
+    only ``window / tokens`` of a position each (a ``tokens``-long sequence holds at most ``window`` of their
+    positions: stage 2's mapped prefix and eval decoders keep only that tail; capture keeps every position)."""
     g = spec.geometry
-    if "global_kv_heads" in g:     # Gemma-4: the KV-owning sliding layers + full layers, every position (capture /
-        full = g["kv_layers"] - g["sliding_layers"]     # stage 2; eval decoders keep only the sliding window)
-        per = 2 * (g["sliding_layers"] * g["kv_heads"] * g["head_dim"]
+    if "global_kv_heads" in g:     # Gemma-4: the KV-owning sliding layers + full layers
+        full = g["kv_layers"] - g["sliding_layers"]
+        share = min(1.0, g["sliding_window"] / tokens) if tokens else 1.0
+        per = 2 * (g["sliding_layers"] * g["kv_heads"] * g["head_dim"] * share
                    + full * g["global_kv_heads"] * g["global_head_dim"])
+        return int(2 * per)
     elif "kv_heads" in g:
         per = g.get("attention_layers", g["layers"]) * 2 * g["kv_heads"] * g["head_dim"]
     else:
@@ -189,9 +193,10 @@ def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, token
         return Layout(1, (0,) if source else (), (0,), 1.0, "CPU run")
     ws = source.weight_gb * GB if source else 0.0
     wr = receiver.weight_gb * GB
-    s = kv_bytes_per_token(source) if source else 0
-    t = kv_bytes_per_token(receiver)
-    work = tokens * (s + (max(s, 3 * t) if train else 2 * t))
+    s = kv_bytes_per_token(source, tokens) if source else 0
+    t = kv_bytes_per_token(receiver, tokens)
+    s_all = kv_bytes_per_token(source) if source else 0
+    work = _work(tokens, s, t, train, s_all, kv_bytes_per_token(receiver))
     cap = (1 - RESERVE) * gpus.mem
     total = ws + wr + work
     who = f"{source.name} -> {receiver.name}" if source else receiver.name
@@ -378,8 +383,14 @@ def _gemma4_dims(text: Any, val: Callable[..., int], table: float, widths: tuple
                   kv_heads=min(n_kv, n_kv_g))
 
 
-def _work(tokens: int, s: float, t: float, train: bool) -> float:
-    return tokens * (s + (max(s, 3 * t) if train else 2 * t))
+def _work(tokens: int, s: float, t: float, train: bool, s_all: float | None = None,
+          t_all: float | None = None) -> float:
+    """Working set at ``tokens``: training = the stage-2 prefix peak ``s + max(s, 3 t)`` with the windowed per-token
+    bytes, or the capture peak ``s_all + t_all`` with every position kept, whichever is larger (equal bytes for
+    models without sliding-window layers: unchanged); inference = ``s + 2 t``."""
+    if not train:
+        return tokens * (s + 2 * t)
+    return tokens * max(s + max(s, 3 * t), (s if s_all is None else s_all) + (t if t_all is None else t_all))
 
 
 def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: bool,
@@ -421,8 +432,10 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
         candidates = [degree]
     ws = source.weight_gb * GB if source else 0.0
     wr = receiver.weight_gb * GB
-    s = kv_bytes_per_token(source) if source else 0
-    t = kv_bytes_per_token(receiver)
+    s = kv_bytes_per_token(source, tokens) if source else 0
+    t = kv_bytes_per_token(receiver, tokens)
+    s_all = kv_bytes_per_token(source) if source else 0
+    t_all = kv_bytes_per_token(receiver)
     cap = (1 - TP_RESERVE) * gpus.mem
     who = f"{source.name} -> {receiver.name}" if source else receiver.name
     src_dims: list[TpDims | None] = []
@@ -444,7 +457,7 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                 tried.append(f"TP {n}: the receiver's heads do not split (expert-only: inference only)")
                 continue
             wr_n, t_n = dims.rank_bytes(wr, n), t * dims.kv_share(n)
-            alone = wr_n + _work(tokens, 0, t_n, train)    # no source could fit next to more than this
+            alone = wr_n + _work(tokens, 0, t_n, train, 0, t_all * dims.kv_share(n))   # no source fits more
             for sharded in (False, True) if limit <= cap else (True, False):   # into the reserve: the leaner first
                 if sharded:                                 # the source's config is read only here
                     sd = sdims() if source is not None and source_dims is not None and alone <= limit else None
@@ -453,7 +466,8 @@ def tp_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens:
                     ws_n, s_n = sd.rank_bytes(ws, n), s * sd.kv_share(n)
                 else:
                     ws_n, s_n = ws, s
-                work = _work(tokens, s_n, t_n, train)
+                s_full = s_all * (s_n / s if s else 1.0)              # the sharded source's every-position bytes
+                work = _work(tokens, s_n, t_n, train, s_full, t_all * dims.kv_share(n))
                 per = ws_n + wr_n + work
                 if limit == cap or (degree == "auto" and limit == roomy and roomy == cap):
                     tried.append(f"TP {n}{' (source sharded)' if sharded else ''}: {per / GB:.1f} GB per GPU")
