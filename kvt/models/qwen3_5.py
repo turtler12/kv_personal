@@ -224,6 +224,10 @@ class Qwen35Adapter(ModelAdapter):
         self.codec = RotaryCodec(k.rope, self.head_dim)
         self.dtype = model.model.embed_tokens.weight.dtype
         self._rec: DeltaInputs | None = None
+        # record every forward's DeltaNet inputs (to_slots needs them: stage-1 capture, the mapped arm's source). An eval
+        # decoder never reads them, and at 28k tokens a 27B's recording is ~28 GB beside 54 GB of weights (OOM on an
+        # 80 GB H100), so kvt.evals.run turns it off on decoders
+        self.record_inputs = True
         gated_delta.install()
         for i in self.delta_layers:
             la = self._layers()[i].linear_attn
@@ -342,7 +346,7 @@ class Qwen35Adapter(ModelAdapter):
             return hook
 
         handles = [self._layers()[i].register_forward_hook(keep(i)) for i in set(hidden_layers)]
-        self._rec = None if rec.frozen else rec
+        self._rec = None if rec.frozen or not self.record_inputs else rec
         try:
             with (nullcontext() if self.train_mode else torch.no_grad()), sdpa_first():
                 out = self.model(input_ids=ids.to(dev), past_key_values=cache, position_ids=pos.to(dev),
