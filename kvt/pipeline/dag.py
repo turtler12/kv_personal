@@ -431,14 +431,17 @@ class _Builder:
         recv = self.model(pair.receiver)
         self.served(spec, recv, where)
         arm = _local_arm(recv, BackendId(kind="hf"))
-        return [self.add("traces", (recv.name, eval_id, items), "full", n=n, out=self.result_out(spec, items, arm),
+        return [self.add("traces", (recv.name, eval_id, items), "full", n=n,
+                         out=self.result_out(spec, items, arm, recv),
                          args={"eval": eval_id, "model": recv.name, "items": items, "pair": pair.name},
                          res=_gpu_res(recv.gpus), loads=(recv.name,))
                 for items, n in (("task_train", n_train), ("task_val", n_val)) if n is not None]
 
-    def result_out(self, spec: EvalSpec, items: str, arm: Mapping[str, object]) -> str:
+    def result_out(self, spec: EvalSpec, items: str, arm: Mapping[str, object], decoder: ModelSpec) -> str:
+        """The logical result key; ``decoder`` = the generating model (its ``ModelSpec.sampling``)."""
         return h16({"format": "kvt-plan-result-v2", "eval": spec.id, "bench": spec.bench, "items": items,
-                    "protocol": spec.protocol(), "arm": dict(arm), "globals": self.rules.part(*result_globals(spec))})
+                    "protocol": spec.protocol(), "arm": dict(arm),
+                    "globals": self.rules.part(*result_globals(spec), sampling=decoder.sampling)})
 
     def fit_out(self, pair: PairConfig, entry: MapEntry) -> str:
         src, tgt = self.model(pair.source), self.model(pair.receiver)
@@ -485,7 +488,7 @@ class _Builder:
         api = backend.kind == "openrouter"
         out = h16({"format": "kvt-plan-answers-v2", "receiver": recv.identity(), "prompts": data.prompts,
                    "cap": data.answers_cap, "thinking_rule": recv.thinking, "backend": backend.identity(),
-                   "globals": self.rules.part("sampling", "reask")})
+                   "globals": self.rules.part("sampling", "reask", sampling=recv.sampling)})
         return self.add("answers", (recv.name, data.prompts, f"cap{data.answers_cap}", backend.spec_str()), None,
                         out=out, n=data.n_heldout + data.n_train,
                         args={"pair": pair.name, "receiver": recv.name, "prompts": data.prompts,
@@ -529,7 +532,7 @@ class _Builder:
         self.served(spec, recv, where)
         hf = BackendId(kind="hf")
         return [self.add("native", (recv.name, "hf", "native", spec.id, "task_train", "full"), "full", n=c.n_train,
-                         out=self.result_out(spec, "task_train", _local_arm(recv, hf)),
+                         out=self.result_out(spec, "task_train", _local_arm(recv, hf), recv),
                          args={"eval": spec.id, "model": recv.name, "arm": "native", "backend": "hf",
                                "items": "task_train", "pair": pair.name}, res=_gpu_res(recv.gpus),
                          loads=(recv.name,))]
@@ -587,7 +590,7 @@ class _Builder:
                 dec = self.model(arm.model)
                 segs = [dec.name, arm.backend.spec_str(), arm.kind, spec.id, "eval"]
                 out = self.result_out(spec, "eval", {"kind": arm.kind, "model": dec.identity(),
-                                                     "backend": arm.backend.identity()})
+                                                     "backend": arm.backend.identity()}, dec)
                 args = {"eval": spec.id, "model": dec.name, "arm": arm.kind, "backend": arm.backend.spec_str(),
                         "items": "eval", "pair": pair.name}
                 api = arm.backend.kind == "openrouter"
@@ -599,12 +602,13 @@ class _Builder:
                 args = {"eval": spec.id, "pair": pair.name, "arm": arm.label, "items": "eval"}
                 if arm.kind == "mapped":
                     out = self.result_out(spec, "eval", {"kind": "mapped", "map": self.fit_out(pair, pair.maps[name]),
-                                                         "map_dtype": spec.map_dtype})
+                                                         "map_dtype": spec.map_dtype}, tgt)
                     res, loads = _gpu_res(pair.layout.eval.gpus), (src.name, tgt.name)
                     deps = [fits[name]] if fits.get(name) is not None else []   # type: ignore[list-item]
                 else:
                     out = self.result_out(spec, "eval", {"kind": "control",
-                                                         "ckpt": self.control_out(pair, pair.controls[name].control)})
+                                                         "ckpt": self.control_out(pair, pair.controls[name].control)},
+                                          src)
                     res, loads = _gpu_res(src.gpus), (src.name,)
                     deps = [ctrls[name]]
             prev: list[str] = []

@@ -1,0 +1,704 @@
+[
+  {
+    "eval": "hellaswag",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "5ccff458fb82e2c8"
+  },
+  {
+    "eval": "hellaswag",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "a1da8a43997bc03f"
+  },
+  {
+    "eval": "piqa",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "2391ba29a6e8ca0c"
+  },
+  {
+    "eval": "piqa",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "8b8e74bdb53dab60"
+  },
+  {
+    "eval": "arc",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "3ea58ad0a8fe133e"
+  },
+  {
+    "eval": "arc",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "a3bfb620c0f5c0a1"
+  },
+  {
+    "eval": "zebralogic",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "10ac5a1d0ae573e6"
+  },
+  {
+    "eval": "zebralogic",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "76d0ac49570ae228"
+  },
+  {
+    "eval": "quality_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "84f3d38253dc1f8f"
+  },
+  {
+    "eval": "quality_off",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "df7fc1ccbfa59373"
+  },
+  {
+    "eval": "contractnli_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "831cbd69a1a3e5c0"
+  },
+  {
+    "eval": "contractnli_off",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "caefd89cecd7d5a3"
+  },
+  {
+    "eval": "bamboo_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "7fc1b42211032e02"
+  },
+  {
+    "eval": "bamboo_off",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "2dea276a47600eec"
+  },
+  {
+    "eval": "longhealth_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "e9c1f9d315b87570"
+  },
+  {
+    "eval": "longhealth_off",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "bf4569ada1e9337a"
+  },
+  {
+    "eval": "longbench2_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "0ae6ac115da942c7"
+  },
+  {
+    "eval": "longbench2_off",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "0d00ff8d6c5de3fa"
+  },
+  {
+    "eval": "deveval",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "ce5c1b47cb6e795f"
+  },
+  {
+    "eval": "deveval",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "47f9e4399cc11610"
+  },
+  {
+    "eval": "qmsum",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "45d22657a969d7b5"
+  },
+  {
+    "eval": "qmsum",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "849edc696c1db514"
+  },
+  {
+    "eval": "math500",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "90a298894c807ec7"
+  },
+  {
+    "eval": "math500",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "c3991df48f22ad8b"
+  },
+  {
+    "eval": "bcb",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "a53c63633b2834a1"
+  },
+  {
+    "eval": "bcb",
+    "arm": "native:receiver",
+    "model": "qwen3-4b",
+    "key": "167ccbde06373912"
+  },
+  {
+    "eval": "hellaswag",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "5ccff458fb82e2c8"
+  },
+  {
+    "eval": "hellaswag",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "a1da8a43997bc03f"
+  },
+  {
+    "eval": "hellaswag",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "ed6b8ffbeabe6170"
+  },
+  {
+    "eval": "piqa",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "2391ba29a6e8ca0c"
+  },
+  {
+    "eval": "piqa",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "8b8e74bdb53dab60"
+  },
+  {
+    "eval": "piqa",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "71bf2812e9d833c4"
+  },
+  {
+    "eval": "arc",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "3ea58ad0a8fe133e"
+  },
+  {
+    "eval": "arc",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "a3bfb620c0f5c0a1"
+  },
+  {
+    "eval": "arc",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "4a94dbdcbae8edb6"
+  },
+  {
+    "eval": "zebralogic",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "10ac5a1d0ae573e6"
+  },
+  {
+    "eval": "zebralogic",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "76d0ac49570ae228"
+  },
+  {
+    "eval": "zebralogic",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "d7678b90613f93b3"
+  },
+  {
+    "eval": "quality_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "84f3d38253dc1f8f"
+  },
+  {
+    "eval": "quality_off",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "df7fc1ccbfa59373"
+  },
+  {
+    "eval": "quality_off",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "84e9f90e5dd34c5e"
+  },
+  {
+    "eval": "contractnli_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "831cbd69a1a3e5c0"
+  },
+  {
+    "eval": "contractnli_off",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "caefd89cecd7d5a3"
+  },
+  {
+    "eval": "contractnli_off",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "0a94788cc0b571b7"
+  },
+  {
+    "eval": "bamboo_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "7fc1b42211032e02"
+  },
+  {
+    "eval": "bamboo_off",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "2dea276a47600eec"
+  },
+  {
+    "eval": "bamboo_off",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "c443f2f75af57cb3"
+  },
+  {
+    "eval": "longhealth_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "e9c1f9d315b87570"
+  },
+  {
+    "eval": "longhealth_off",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "bf4569ada1e9337a"
+  },
+  {
+    "eval": "longhealth_off",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "e6111eee214c7b3e"
+  },
+  {
+    "eval": "longbench2_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "0ae6ac115da942c7"
+  },
+  {
+    "eval": "longbench2_off",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "0d00ff8d6c5de3fa"
+  },
+  {
+    "eval": "longbench2_off",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "cf39d0d83e814c7a"
+  },
+  {
+    "eval": "deveval",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "ce5c1b47cb6e795f"
+  },
+  {
+    "eval": "deveval",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "47f9e4399cc11610"
+  },
+  {
+    "eval": "deveval",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "347a6ee32f149afb"
+  },
+  {
+    "eval": "qmsum",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "45d22657a969d7b5"
+  },
+  {
+    "eval": "qmsum",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "849edc696c1db514"
+  },
+  {
+    "eval": "qmsum",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "83eaf341dd266934"
+  },
+  {
+    "eval": "math500",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "90a298894c807ec7"
+  },
+  {
+    "eval": "math500",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "c3991df48f22ad8b"
+  },
+  {
+    "eval": "math500",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "2305f7a3f4b7d857"
+  },
+  {
+    "eval": "bcb",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "a53c63633b2834a1"
+  },
+  {
+    "eval": "bcb",
+    "arm": "native:qwen3-4b",
+    "model": "qwen3-8b",
+    "key": "167ccbde06373912"
+  },
+  {
+    "eval": "bcb",
+    "arm": "native:receiver",
+    "model": "qwen3-8b",
+    "key": "9969ff056a3f16fb"
+  },
+  {
+    "eval": "hellaswag",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "5ccff458fb82e2c8"
+  },
+  {
+    "eval": "hellaswag",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "1277c0ab3c634a1c"
+  },
+  {
+    "eval": "piqa",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "2391ba29a6e8ca0c"
+  },
+  {
+    "eval": "piqa",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "2e233f1e0dc77950"
+  },
+  {
+    "eval": "arc",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "3ea58ad0a8fe133e"
+  },
+  {
+    "eval": "arc",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "9ce8cebf611ec60c"
+  },
+  {
+    "eval": "zebralogic",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "10ac5a1d0ae573e6"
+  },
+  {
+    "eval": "zebralogic",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "cb29a3082bc72f06"
+  },
+  {
+    "eval": "quality_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "84f3d38253dc1f8f"
+  },
+  {
+    "eval": "quality_off",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "81b591de0193ba61"
+  },
+  {
+    "eval": "contractnli_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "831cbd69a1a3e5c0"
+  },
+  {
+    "eval": "contractnli_off",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "30c33e2fe1ce2654"
+  },
+  {
+    "eval": "bamboo_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "7fc1b42211032e02"
+  },
+  {
+    "eval": "bamboo_off",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "3186998c2c30d0fd"
+  },
+  {
+    "eval": "longhealth_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "e9c1f9d315b87570"
+  },
+  {
+    "eval": "longhealth_off",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "b81c9028eb6043f2"
+  },
+  {
+    "eval": "longbench2_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "0ae6ac115da942c7"
+  },
+  {
+    "eval": "longbench2_off",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "b1f2885d4decdca4"
+  },
+  {
+    "eval": "deveval",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "ce5c1b47cb6e795f"
+  },
+  {
+    "eval": "deveval",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "b26f98894d7f2c4d"
+  },
+  {
+    "eval": "qmsum",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "45d22657a969d7b5"
+  },
+  {
+    "eval": "qmsum",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "d5b0ef6feb2422bb"
+  },
+  {
+    "eval": "math500",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "90a298894c807ec7"
+  },
+  {
+    "eval": "math500",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "fb96bb60e65115c7"
+  },
+  {
+    "eval": "bcb",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "a53c63633b2834a1"
+  },
+  {
+    "eval": "bcb",
+    "arm": "native:receiver",
+    "model": "qwen3-14b",
+    "key": "a0278dbe3c47ea61"
+  },
+  {
+    "eval": "hellaswag",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "5ccff458fb82e2c8"
+  },
+  {
+    "eval": "hellaswag",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "60e394a393b36bdf"
+  },
+  {
+    "eval": "piqa",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "2391ba29a6e8ca0c"
+  },
+  {
+    "eval": "piqa",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "1502c40677df745f"
+  },
+  {
+    "eval": "arc",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "3ea58ad0a8fe133e"
+  },
+  {
+    "eval": "arc",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "3467a7dce5f5881f"
+  },
+  {
+    "eval": "zebralogic",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "10ac5a1d0ae573e6"
+  },
+  {
+    "eval": "zebralogic",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "a97f4be86a586ef3"
+  },
+  {
+    "eval": "quality_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "84f3d38253dc1f8f"
+  },
+  {
+    "eval": "quality_off",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "7912927e7a2c25c3"
+  },
+  {
+    "eval": "contractnli_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "831cbd69a1a3e5c0"
+  },
+  {
+    "eval": "contractnli_off",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "b0003bd0b900185f"
+  },
+  {
+    "eval": "bamboo_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "7fc1b42211032e02"
+  },
+  {
+    "eval": "bamboo_off",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "8fb374e74c16cabd"
+  },
+  {
+    "eval": "longhealth_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "e9c1f9d315b87570"
+  },
+  {
+    "eval": "longhealth_off",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "2387527144de0bf7"
+  },
+  {
+    "eval": "longbench2_off",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "0ae6ac115da942c7"
+  },
+  {
+    "eval": "longbench2_off",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "ce6d2717696dc97e"
+  },
+  {
+    "eval": "deveval",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "ce5c1b47cb6e795f"
+  },
+  {
+    "eval": "deveval",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "e5cfd5dd3f3742a8"
+  },
+  {
+    "eval": "qmsum",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "45d22657a969d7b5"
+  },
+  {
+    "eval": "qmsum",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "835217e45acc092e"
+  },
+  {
+    "eval": "math500",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "90a298894c807ec7"
+  },
+  {
+    "eval": "math500",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "63967bdffd359d9b"
+  },
+  {
+    "eval": "bcb",
+    "arm": "native:source",
+    "model": "qwen3-1.7b",
+    "key": "a53c63633b2834a1"
+  },
+  {
+    "eval": "bcb",
+    "arm": "native:receiver",
+    "model": "qwen3-32b",
+    "key": "53b23c5034e782b8"
+  }
+]

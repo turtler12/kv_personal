@@ -8,7 +8,8 @@
   backend ``hf``, header = :func:`kvt.gen.answers.plan_header`. The prompt ids are re-built by the new code
   (:func:`kvt.gen.answers.prompt_ids`) and checked against the store's FILE NAME key, which hashes the exact old prompt
   ids, seeds, sampling, stop ids and turn cap (:func:`kvt.migrate.legacy.policy_store_key`): a migrated set is
-  bit-identical training data or the conversion fails. The stored sampling must equal ``rules.sampling``.
+  bit-identical training data or the conversion fails. The stored sampling must equal the receiver's
+  ``ModelSpec.sampling``.
 * **The GLM contract** (``glm5.3_cap1024.json`` + ``.manifest.json``): turns keyed by prompt-set position, thinking on
   (GLM-5.3 is ``always``), requested with the provider seed rule, split over the endpoints of the manifest's
   ``row_provider``. Migrated: ``index_rule = "prompt_order"`` and the backend the pair declares in
@@ -118,7 +119,7 @@ def convert_group_stores(*, receiver: ModelSpec, tok: Any, prompt_set: PromptSet
         if rec.get("truncated_from") or turn_cap + len(tail) != cap:
             raise AnswerMigrationError(f"{path}: turn cap {turn_cap} + tail {len(tail)} != set cap {cap}")
         if dict(rec["sampling"]) != keys.plain(header.sampling[flag_key(flag)]):
-            raise AnswerMigrationError(f"{path}: sampling {rec['sampling']} != globals sampling "
+            raise AnswerMigrationError(f"{path}: sampling {rec['sampling']} != the receiver's sampling "
                                        f"{keys.plain(header.sampling[flag_key(flag)])}")
         if sorted(int(t) for t in rec["stop"]) != sorted(header.stop_ids):
             raise AnswerMigrationError(f"{path}: stop ids {rec['stop']} != the chat format's {list(header.stop_ids)}")

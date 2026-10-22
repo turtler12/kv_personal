@@ -178,17 +178,41 @@ def _is_hex(s: str, n: int) -> bool:
 
 
 # ------------------------------------------------------------------------------------------------- sampling
+KEY_NEUTRAL = {"key_neutral": True}
+"""Field metadata: the field is left out of the canonical JSON (``kvt.config.keys.plain``) while it holds its default,
+the value that changes nothing, so adding such a field kept every existing key, header and request body."""
+
+
 @config_dataclass
 class Sampling(_Config):
-    """Temperature / top-k / top-p sampling (``kvt.engine.base.pick``: inverse CDF of the top-k distribution, top-p
-    applied inside the top-k). Greedy decoding is ``Sampling | None`` = None."""
+    """One sampling profile, vLLM semantics (``kvt.engine.base.sample``): ``presence_penalty`` is subtracted from the
+    logit of every token id the row has already GENERATED (not the prompt), then temperature, then the top-k logits,
+    ``min_p`` (drop tokens below ``min_p`` x the top token's probability), softmax and top-p inside them; inverse CDF.
+    ``min_p`` / ``presence_penalty`` = 0 are no-ops and :data:`KEY_NEUTRAL`. Greedy decoding is ``Sampling | None`` =
+    None. Each model's profiles are its card's (:class:`SamplingProfiles`)."""
 
     temperature: float
     top_p: float
     top_k: int
+    min_p: float = field(default=0.0, metadata=KEY_NEUTRAL)
+    presence_penalty: float = field(default=0.0, metadata=KEY_NEUTRAL)
 
     def _check(self) -> None:
-        self._require(self.temperature > 0 and 0 < self.top_p <= 1 and self.top_k >= 1, f"bad sampling {self}")
+        self._require(self.temperature > 0 and 0 < self.top_p <= 1 and self.top_k >= 1 and 0 <= self.min_p < 1
+                      and -2 <= self.presence_penalty <= 2, f"bad sampling {self}")
+
+
+@config_dataclass
+class SamplingProfiles(_Config):
+    """A model's recommended sampling per thinking mode (``ModelSpec.sampling``; its card, cited in the model TOML,
+    where every :class:`Sampling` field is written out): answer sets and student rollouts pick by the row's thinking
+    flag (:meth:`for_thinking`), evals / traces by ``EvalSpec.sampling``."""
+
+    think: Sampling
+    nothink: Sampling
+
+    def for_thinking(self, thinking: bool) -> Sampling:
+        return self.think if thinking else self.nothink
 
 
 @config_dataclass
@@ -222,7 +246,9 @@ class ModelSpec(_Config):
     ``kvt.models.thinking``. ``rope`` = the RoPE convention of EVERY cache slot (``"none"`` without RoPE; ``"half"`` =
     half-split, incl. GLM's de-interleaved write; ``"interleaved"`` = ERNIE-4.5). ``context_max`` = the REAL trained
     window (DECISIONS #32; Qwen3 32768, not its config's 40960). ``hf_cache`` = the weight cache root ``kvt/paths.py``
-    derives (critic #20)."""
+    derives (critic #20). ``sampling`` = the model's officially recommended profiles (every generation of this model
+    uses them); not in :meth:`identity`: answer / result keys hash them with the globals ``sampling`` section
+    (:meth:`GlobalsConfig.part`)."""
 
     name: str
     hf_id: str
@@ -241,6 +267,7 @@ class ModelSpec(_Config):
     geometry: Mapping[str, int]                 # asserted at load, e.g. {"layers": 36, "kv_heads": 8, "head_dim": 128}
     context_max: int
     hf_cache: Literal["shm", "disk"]
+    sampling: SamplingProfiles                  # the card's recommended sampling (hashed where generations are)
     gpus: int                                   # default device count of this model (not identity)
     prefill_chunk: int | None                   # recommended prefill chunk; SpeedConfig.prefill_chunk="auto" uses it
     label: str | None = None                    # plot display name (None = name; not identity)
@@ -1160,11 +1187,11 @@ class EvalSpec(_Config):
     rows have ``pass="retry"``), ``traces`` (receiver native rows on the bench's task train / val splits:
     ``budget_first`` only, no retry, looped rows dropped by consumers). ``split``: ``ctx`` = the source prefills the
     context piece and the receiver processes the question; ``full`` = the whole prompt is mapped (short QA).
-    ``prompt`` = the templates and the answer rule. ``sampling`` = which ``GlobalsConfig.sampling`` profile a generating
-    eval samples with (``think`` / ``nothink``; usually its thinking flag, but Mistral's visible-CoT ``zebralogic_cot``
-    samples thinking-off with the ``think`` profile); None for choice. Sampler, loop detector, context cap, filter
-    tokenizer and the other eval rules: ``GlobalsConfig`` (``sampling``, ``loop``, ``evals``, ``items``, ``benches``);
-    the screen size: ``GlobalsConfig.runner``.
+    ``prompt`` = the templates and the answer rule. ``sampling`` = which ``ModelSpec.sampling`` profile (of the decoding
+    model) a generating eval samples with (``think`` / ``nothink``; usually its thinking flag, but Mistral's
+    visible-CoT ``zebralogic_cot`` samples thinking-off with the ``think`` profile); None for choice. Sampler, loop
+    detector, context cap, filter tokenizer and the other eval rules: ``GlobalsConfig`` (``sampling``, ``loop``,
+    ``evals``, ``items``, ``benches``); the screen size: ``GlobalsConfig.runner``.
 
     ``order`` (DECISIONS #43) = the FILL order only (``bench`` canonical; ``round_robin`` = question 1 of every
     document, then 2, ...); rows are keyed by item id, so it is never hashed. :meth:`protocol` lists the hashed fields
@@ -1622,16 +1649,10 @@ class SftRules(_Config):
 
 @config_dataclass
 class SamplingRules(_Config):
-    """The two sampling profiles: answer sets and student rollouts pick by the row's thinking flag
-    (:meth:`for_thinking`), evals / traces by ``EvalSpec.sampling``. ``sampler`` continuous-v1 = top-k, softmax, top-p,
-    inverse CDF with one fp64 uniform per token from the per-item stream ``item_seed(seed, id, salt)``."""
+    """The sampler: continuous-v1 = :class:`Sampling` drawn by inverse CDF with one fp64 uniform per token from the
+    per-item stream ``item_seed(seed, id, salt)``. The profiles are per model (``ModelSpec.sampling``)."""
 
     sampler: Literal["continuous-v1"]
-    think: Sampling
-    nothink: Sampling
-
-    def for_thinking(self, thinking: bool) -> Sampling:
-        return self.think if thinking else self.nothink
 
 
 @config_dataclass
@@ -1715,13 +1736,18 @@ class GlobalsConfig(_Config):
             raise ConfigError(f"globals: no [scorers.{name}] table")
         return self.scorers[name]
 
-    def part(self, *names: str) -> dict[str, object]:
+    def part(self, *names: str, sampling: SamplingProfiles | None = None) -> dict[str, object]:
         """Sections for a key payload; ``"benches.<id>"`` / ``"scorers.<name>"`` pick one table (a bench without limits
-        contributes nothing)."""
+        contributes nothing). ``"sampling"`` = the sampler + ``sampling`` = the GENERATING model's profiles
+        (``ModelSpec.sampling``), as one section ``{"sampler", "think", "nothink"}``."""
         out: dict[str, object] = {}
         for n in names:
             head, _, sub = n.partition(".")
-            if head == "benches" and sub:
+            if n == "sampling":
+                if sampling is None:
+                    raise ConfigError("globals 'sampling' hashes the generating model's profiles: pass sampling=")
+                out[n] = {"sampler": self.sampling.sampler, "think": sampling.think, "nothink": sampling.nothink}
+            elif head == "benches" and sub:
                 if sub in self.benches:
                     out[n] = self.benches[sub]
             elif head == "scorers" and sub:

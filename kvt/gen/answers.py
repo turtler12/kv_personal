@@ -2,9 +2,9 @@
 section 4): the receiver's own turns to a pinned prompt set, the stored continuations of a stage-2 recipe.
 
 * **Header** (:func:`plan_header`): receiver identity, prompt set + sha, the generation ``cap`` (tail + turn tokens;
-  separate from the trained length, which stage 2 truncates to), the globals sampling per thinking flag, the thinking
-  rule (``ModelSpec.thinking``), chat format, tail and stop ids, the seed rule and the backend. Immutable once written:
-  a later run must plan the identical header (``created`` / ``notes`` aside).
+  separate from the trained length, which stage 2 truncates to), the receiver's ``ModelSpec.sampling`` per thinking
+  flag, the thinking rule (``ModelSpec.thinking``), chat format, tail and stop ids, the seed rule and the backend.
+  Immutable once written: a later run must plan the identical header (``created`` / ``notes`` aside).
 * **Rows**: row r is the receiver's turn after ``user_ids(head + context + instruction) + tail_ids(flag)`` (the user
   text as ``kvt/data/prompts.py`` assembled it), ``flag`` = ``kvt.models.thinking.prompt_row_thinking`` of the row
   (toggle: the prompt row's own flag; always / never: on / off; the backend must serve it), sampled with
@@ -82,11 +82,11 @@ def _now() -> str:
 def plan_header(receiver: ModelSpec, backend: BackendId, *, prompt_set: str, prompt_sha: str, cap: int,
                 index_rule: str, rules: GlobalsConfig, tok: PreTrainedTokenizerBase | None = None) -> AnswerSetHeader:
     """The header (and so the answers_key) of an answer set; deterministic. ``cap`` = the consuming recipe's
-    ``SelfStudyData.answers_cap``; sampling = ``rules.sampling`` per thinking flag. ``tok`` = the receiver tokenizer
-    (default: the pinned one, tokenizer files only); tail and stop ids come from the receiver's chat format."""
+    ``SelfStudyData.answers_cap``; sampling = the receiver's ``ModelSpec.sampling`` per thinking flag. ``tok`` = the
+    receiver tokenizer (default: the pinned one, tokenizer files only); tail and stop ids come from its chat format."""
     if backend.kind == "legacy" or (backend.endpoint is not None and backend.endpoint.legacy):
         raise ValueError(f"backend {backend.spec_str()} is legacy: no new answer set may use it")
-    sampling = {flag_key(t): rules.sampling.for_thinking(t) for t in (True, False)}
+    sampling = {flag_key(t): receiver.sampling.for_thinking(t) for t in (True, False)}
     if tok is None:
         from kvt.models.registry import load_tokenizer
 

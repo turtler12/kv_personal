@@ -29,6 +29,7 @@ Files under :func:`config_root` (``configs/``). A stem starting with ``_`` is an
 loaded on its own.
 
 * ``models/<name>.toml``: the :class:`ModelSpec` fields. ``name`` defaults to the stem (if given it must equal it).
+  ``sampling.think`` / ``sampling.nothink`` (the card's profiles) write out every :class:`Sampling` field.
   ``adapter`` must name an entry of ``kvt.models.registry.ADAPTERS`` (its class validates ``adapter_options`` with
   ``ModelAdapter.check_options``); ``chat`` must name a format in
   ``kvt.models.chat.FORMATS``, which supports a thinking toggle when ``thinking = "toggle"`` and has reasoning
@@ -93,6 +94,7 @@ from kvt.config.schema import (
     PairConfig,
     PipelineConfig,
     PromptSetConfig,
+    Sampling,
     SftControl,
 )
 
@@ -327,7 +329,12 @@ def check_adapter(spec: ModelSpec) -> None:
 def load_model(name: str, *, root: Path | None = None) -> ModelSpec:
     """``configs/models/<name>.toml``."""
     path = _dir(root, "models") / f"{check_name(name, 'model')}.toml"
-    spec = _build(ModelSpec, _inject(read_toml(path), "name", name, str(path)), "")
+    data = _inject(read_toml(path), "name", name, str(path))
+    spec = _build(ModelSpec, data, "")
+    every = {f.name for f in fields(Sampling)}   # a card profile is written out in full, no-op values included
+    for mode, table in dict(data["sampling"]).items():   # type: ignore[call-overload]
+        if every - set(table):
+            raise ConfigError(f"{path}: sampling.{mode} must write every field (missing {sorted(every - set(table))})")
     check_adapter(spec)
     check_chat(spec)
     return spec

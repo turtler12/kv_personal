@@ -61,6 +61,7 @@ from torch import Tensor, nn
 from kvt.config.schema import ModelSpec
 from kvt.models.base import AdapterKind, CacheSpec, Slot
 from kvt.models.rope import rope_spec
+from tests.fakes.fake_adapter import QWEN3_SAMPLING
 
 __all__ = ["CONTEXT_MAX", "CONTINUOUS", "DSA_DENSE_TOPK", "DSA_SPARSE_TOPK", "INIT_RANGE", "MLA_INIT_RANGE",
            "MOE_INIT_RANGE", "N_SPECIAL", "RECIPES", "REL_TOL", "TINY", "VOCAB", "TinyModel", "TinyRecipe", "build",
@@ -419,8 +420,8 @@ def build(name: str, root: Path) -> TinyModel:
         tokenizer_id=str(path),
         tokenizer_revision=stamp["revision"], chat=r.chat, chat_options=dict(r.chat_options), thinking=r.thinking,
         seq_prefix=r.seq_prefix, weights="bf16", fp8_bwd_dtype=None, rope=dict(r.rope),
-        geometry=_geometry(r, expected), context_max=CONTEXT_MAX, hf_cache="disk", gpus=1, prefill_chunk=None,
-        skip_modules=r.skip_modules, weight_key_remap=dict(r.weight_key_remap))
+        geometry=_geometry(r, expected), context_max=CONTEXT_MAX, hf_cache="disk", sampling=QWEN3_SAMPLING, gpus=1,
+        prefill_chunk=None, skip_modules=r.skip_modules, weight_key_remap=dict(r.weight_key_remap))
     return TinyModel(recipe=r, path=path, spec=spec, expected=expected, inv_freq=inv_freq, attention_scaling=scaling)
 
 

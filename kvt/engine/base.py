@@ -20,7 +20,7 @@ from kvt.config.schema import Sampling
 if TYPE_CHECKING:
     from kvt.gen.base import GenRequest, GenResult
 
-__all__ = ["SAMPLER", "Engine", "Sampling", "item_seed", "sample", "uniforms"]
+__all__ = ["SAMPLER", "Engine", "Sampling", "item_seed", "penalize", "sample", "uniforms"]
 
 SAMPLER = "continuous-v1"   # tag on every generated row (the old reason.SAMPLER value)
 
@@ -37,16 +37,30 @@ def uniforms(seed: int, n: int) -> Tensor:
     return torch.rand(n, generator=torch.Generator().manual_seed(seed), dtype=torch.float64)
 
 
-def sample(logits: Tensor, u: Tensor, temperature: Tensor, top_p: Tensor, top_k: Tensor, k_max: int) -> Tensor:
-    """Next token per row [B] from ``logits`` [B, V]: the inverse CDF at ``u`` [B] of each row's temperature / top-k /
-    top-p distribution (old ``reason._pick``: topk of logits.float() / temperature, softmax, keep cumsum - p < top_p,
-    cdf = cumsum / sum, index = #(cdf < u) clamped to top_k - 1). Parameters are per-row tensors ([B] fp32, top_k
-    [B] int64) so rows of different profiles share one call and the call has no host sync (the engine runs it on the
-    device every step); ``k_max`` >= every row's top_k (entries past a row's own k get zero probability, so the row
-    draws as with ``topk(k)``, up to the order in which exactly tied logits leave topk). ``u`` is compared in the cdf's dtype (fp32), as before. Greedy = argmax of
-    ``logits.float()`` (the caller's choice per row)."""
+def penalize(logits: Tensor, generated: Tensor, presence_penalty: Tensor) -> Tensor:
+    """vLLM's presence penalty: fp32 ``logits`` [B, V] minus each row's ``presence_penalty`` [B] at the token ids the
+    row has generated so far (``generated`` [B, V] bool; prompt tokens never count). A zero penalty returns the
+    logits unchanged, bit for bit."""
+    x = logits.float()
+    return torch.where(generated, x - presence_penalty[:, None], x)
+
+
+def sample(logits: Tensor, u: Tensor, temperature: Tensor, top_p: Tensor, top_k: Tensor, k_max: int,
+           log_min_p: Tensor | None = None) -> Tensor:
+    """Next token per row [B] from ``logits`` [B, V] (penalised first, :func:`penalize`): the inverse CDF at ``u`` [B]
+    of each row's temperature / top-k / min-p / top-p distribution (old ``reason._pick``: topk of logits.float() /
+    temperature, softmax, keep cumsum - p < top_p, cdf = cumsum / sum, index = #(cdf < u) clamped to top_k - 1).
+    Parameters are per-row tensors ([B] fp32, top_k [B] int64) so rows of different profiles share one call and the
+    call has no host sync (the engine runs it on the device every step); ``k_max`` >= every row's top_k (entries past
+    a row's own k get zero probability, so the row draws as with ``topk(k)``, up to the order in which exactly tied
+    logits leave topk). ``log_min_p`` [B] = log(min_p) (-inf = off): vLLM's min-p, a token survives when its probability
+    is at least min_p x the top token's, i.e. its scaled logit >= the top one + log(min_p) (the top token is in every
+    top-k, so masking inside it is exact); -inf masks nothing, bit for bit. ``u`` is compared in the cdf's dtype
+    (fp32), as before. Greedy = argmax of ``logits.float()`` (the caller's choice per row)."""
     top = torch.topk(logits.float() / temperature[:, None], k_max, dim=-1)   # sorted, most likely first
     keep = torch.arange(k_max, device=logits.device)[None] < top_k[:, None]
+    if log_min_p is not None:
+        keep &= top.values >= top.values[:, :1] + log_min_p[:, None]
     probs = torch.softmax(top.values.masked_fill(~keep, float("-inf")), dim=-1)
     probs = probs * (torch.cumsum(probs, dim=-1) - probs < top_p[:, None])
     cdf = torch.cumsum(probs, dim=-1) / probs.sum(-1, keepdim=True)

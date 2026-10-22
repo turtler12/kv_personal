@@ -3,12 +3,13 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import pytest
 import torch
 
-from kvt.engine.base import SAMPLER, Sampling, item_seed, sample, uniforms
+from kvt.engine.base import SAMPLER, Sampling, item_seed, penalize, sample, uniforms
 
 GOLDEN = Path(__file__).resolve().parents[1] / "golden" / "P1-maps" / "sampler.pt"
 
@@ -83,3 +84,35 @@ def test_rows_of_different_profiles_share_one_call(gd):
                  torch.tensor([p.top_k for p in prof]), max(p.top_k for p in prof))
     for i, p in enumerate(prof):
         assert int(got[i]) == int(pick(logits[i:i + 1], u[i:i + 1], p)[0, 0]), i
+
+
+def test_min_p_and_penalty_off_are_bitwise_noops(gd):
+    """min_p 0 (log -inf) and presence_penalty 0 change no logit and no draw (every profile without them, i.e. every
+    model but Qwen3.5, samples exactly as before)."""
+    logits, u = gd["logits_fp32"], gd["u"]
+    b, v = logits.shape
+    for sp in (Sampling(**d) for d in gd["samplings"]):
+        args = (torch.full((b,), sp.temperature), torch.full((b,), sp.top_p), torch.full((b,), sp.top_k), sp.top_k)
+        assert torch.equal(sample(logits, u, *args, torch.full((b,), float("-inf"))), sample(logits, u, *args))
+    seen = torch.rand(b, v, generator=torch.Generator().manual_seed(0)) < 0.3
+    assert torch.equal(penalize(logits, seen, torch.zeros(b)), logits.float())
+    pen = penalize(logits, seen, torch.full((b,), 1.5))
+    assert torch.equal(pen[~seen], logits.float()[~seen]) and torch.equal(pen[seen], logits.float()[seen] - 1.5)
+
+
+def test_min_p_keeps_tokens_above_the_ratio(gd):
+    """min_p drops exactly the tokens whose probability (after temperature) is below min_p x the top one's."""
+    logits, u = gd["logits_fp32"], gd["u"]
+    b = logits.shape[0]
+    t, k, min_p = 0.8, 40, 0.2
+    full = lambda x: torch.full((b,), x)   # noqa: E731
+    got = sample(logits, u, full(t), full(1.0), full(k), k, full(math.log(min_p)))
+    p = torch.softmax(logits.float() / t, -1)
+    ok = p.gather(1, got[:, None])[:, 0] >= min_p * p.max(-1).values
+    assert ok.all()
+    # u -> 1 draws the least likely kept token: at the ratio boundary, not below it
+    hi = sample(logits, torch.full((b,), 1 - 1e-6, dtype=torch.float64), full(t), full(1.0), full(k), k,
+                full(math.log(min_p)))
+    kept = p >= min_p * p.max(-1, keepdim=True).values
+    assert (kept.sum(-1) <= k).all()
+    assert torch.equal(p.gather(1, hi[:, None])[:, 0], p.masked_fill(~kept, float("inf")).min(-1).values)

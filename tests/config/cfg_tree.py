@@ -21,6 +21,8 @@ fp8_bwd_dtype = "none"
 rope = { k = "half", v = "none" }
 context_max = 32768
 hf_cache = "shm"
+sampling.think = { temperature = 0.6, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
+sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
 gpus = 1
 prefill_chunk = "none"
 """,
