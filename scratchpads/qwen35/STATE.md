@@ -65,6 +65,14 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
   native:source, map:sup1k (stage-1 39aa08c0bb4c5ba7), native:receiver. Then screen6_map.sh 2cee080e56b9482b.
   Old answer set (Qwen3 sampling) had 821/1340 answers hit the 1024 cap ("length").
 
+* 02:15 UTC STAGE-2 nu=2 (2cee080e56b9482b, best held-out KL .14695 @195, early stop 215) screen6 n=100, recommended
+  sampling: results/screen6_s2_recsampling.md. src/s1/s2/rcv: arc .39/.30/.37/.48, quality .43/.53/.57/.79 (s2-src +.14*),
+  lb2 .32/.24/.31/.42 (n=97: 3 map rows unvalued), deveval .05/.16/.25/.33 (s2-src +.20*, gap .71), math500
+  .29/.28/.84/.94 (s2-src +.55*, gap .85), zebralogic .00/.05/.22/.56 (s2-src +.22*). s2 beats src clearly on 4/6, ties
+  arc + lb2. Critic round 1: truncated answers ARE trained (supervise="both"); stage 2 adapts all 7 slots. Next (one knob
+  each vs sup1k_s2): sup1k_s2_nu3 (run f70a54dc9b47a00f, GPU 1, log S2RUN/s2fit_nu3.log), sup1k_s2_lr1e3 (run
+  5293914b42207f58, GPU 0, log S2RUN/s2fit_lr1e3.log); then maybe adapter mlp.
+
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
 * Q35-TRAIN DONE (stage 2 works: tilelang 0.1.12 for fla backward on Hopper, ~7-8 s/step est., installed in /root/kvc/.venv); was: trainer
