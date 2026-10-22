@@ -39,7 +39,7 @@ arms = ["native:source", "map:smoke", "native:receiver"]
 [[jobs]]
 pair = "qwen3-0.6b__qwen3-1.7b"
 maps = ["smoke", "ridge_smoke", "heterofold_smoke", "rwridge_smoke"]
-controls = ["lora_smoke", "sft_smoke"]
+controls = ["lora_smoke"]   # sft_smoke: no SFT example builder yet (steps.control_ref raises)
 evals = ["quality", "zebralogic@on"]
 arms = ["native:source", "map:*", "control:*", "native:receiver"]
 

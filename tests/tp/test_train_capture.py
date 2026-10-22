@@ -281,6 +281,23 @@ def _capture(rank: int, root: str, tmp: str) -> dict[str, float]:
                     errs[f"{run} {name} {part}.{s}"] = _rel(getattr(h, part)[s], t) * scale
         hits = int(logs[-1].split("receiver ")[-1].rstrip(")"))
         errs[f"{run} receiver hits"] = float(hits != (0 if run == "miss" else len(docs)))
+        src_hits = int(logs[-1].split("source ")[-1].split(",")[0])
+        errs[f"{run} source hits"] = float(src_hits != (0 if run == "miss" else len(docs)))
+        errs[f"{run} source split"] = float(not any("prefills split" in line for line in logs))
+        if run == "miss":
+            split_m = got
+    # the split source prefills (Lookup.slots_split) give bitwise the moments of every rank prefilling every doc
+    os.environ["KVT_TP_SPLIT_SOURCE"] = "0"
+    try:
+        own = moments(sh, Path(tmp) / "hot-own", "tp-own")
+    finally:
+        del os.environ["KVT_TP_SPLIT_SOURCE"]
+    for name, g in own.groups.items():
+        h = split_m.groups[name]
+        same = torch.equal(h.G, g.G) and torch.equal(h.xs, g.xs) and all(
+            torch.equal(getattr(h, part)[s], t) for part in ("C", "ys", "yy_diag", "yy_block")
+            for s, t in getattr(g, part).items())
+        errs[f"split {name} bitwise"] = float(not same)
     return errs
 
 

@@ -54,6 +54,21 @@ def timed(owner: object, name: str, label: str, *, sync: bool = True) -> None:
     setattr(owner, name, wrap)
 
 
+def moments_sha(m: Any) -> str:
+    """sha256 of every moment tensor's bytes (bitwise A/B of two runs)."""
+    import hashlib
+
+    h = hashlib.sha256()
+    for name in sorted(m.groups):
+        g = m.groups[name]
+        for part in ("G", "xs", "C", "ys", "yy_diag", "yy_block"):
+            v = getattr(g, part)
+            for k, t in sorted(v.items()) if isinstance(v, dict) else [("", v)]:
+                h.update(f"{name}.{part}.{k}".encode())
+                h.update(t.detach().cpu().contiguous().view(torch.uint8).numpy().tobytes())
+    return h.hexdigest()[:16]
+
+
 def kind(name: str) -> str:
     n = name.lower()
     if "nccl" in n:
@@ -82,6 +97,8 @@ def main() -> None:
     ap.add_argument("--no-timers", action="store_true", help="only the per-doc wall time (no phase syncs)")
     ap.add_argument("--prof", action="store_true", help="torch.profiler over doc 2 (kernel time by kind)")
     ap.add_argument("--moments-device", default=None, help="SpeedConfig.moments_device override")
+    ap.add_argument("--put-nowait", action="store_true",
+                    help="A/B: Lookup.put hands the host copies to the writer without waiting for them first")
     args = ap.parse_args()
     join()
     p = load_pair(args.pair, maps=(args.map,))
@@ -108,6 +125,13 @@ def main() -> None:
             prof.step()
 
     capture.free_device_memory = free
+    if args.put_nowait:
+        def put(self: Any, path: Any, host: Any) -> None:
+            if tp.is_main:
+                f = capture._slot_writer().submit(capture._write, self.cache, path, [f for f, _n in host])
+                capture._IN_FLIGHT[path] = (f, sum(n for _f, n in host))
+
+        capture.Lookup.put = put
     if not args.no_timers:
         timed(pf.src, "capture_slots", "src_prefill")
         timed(pf.tgt, "capture_slots", "tgt_prefill")
@@ -129,6 +153,9 @@ def main() -> None:
     res: dict[str, Any] = {"tp": tp.world, "rank": tp.rank, "load_s": pf.load_s, **out, "acc_device": acc_dev,
                            "doc_s": [round(g, 3) for g in gaps],
                            "steady_doc_s": round(sum(gaps[1:]) / max(1, len(gaps) - 1), 3),
+                           # per doc after the first gap (one doc, or one split-source group of `world` docs)
+                           "steady_per_doc_s": round(sum(gaps[1:]) / max(1, args.docs - args.docs // len(gaps)), 3),
+                           "moments_sha": moments_sha(mom()),
                            "phases_steady": {k: round(sum(v[len(v) // args.docs:]) / max(1, args.docs - 1), 4)
                                              for k, v in PHASES.items()},
                            "phase_calls": {k: len(v) for k, v in PHASES.items()},

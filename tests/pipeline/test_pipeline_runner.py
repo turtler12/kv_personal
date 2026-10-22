@@ -294,6 +294,30 @@ def test_writer_loss_stops_launches(env: Path) -> None:
     assert runs(env) == []
 
 
+def test_io_worker_survives_full_disk() -> None:
+    """A push that fails with ENOSPC while the ledger cannot record the failure either (full disk) leaves the I/O
+    thread alive; the next round pushes again (round 3 breaker: the kvt-io thread died)."""
+    import sqlite3
+
+    calls: list[str] = []
+
+    def push(rel: object, resume: str) -> None:
+        calls.append(resume)
+        raise OSError(28, "No space left on device")
+
+    def events(e: str, d: object) -> None:
+        raise sqlite3.OperationalError("unable to open database file")
+
+    io = IoWorker(RULES, "pod", events=events, push_fn=push, heartbeat_fn=lambda pod: None, poll_s=0.01)
+    io.request_push()
+    io.start()
+    time.sleep(0.2)
+    io.request_push()
+    time.sleep(0.2)
+    assert io._thread.is_alive() and len(calls) >= 2
+    io.close(final_push=False)
+
+
 def test_io_worker_cadence() -> None:
     now = [1000.0]
     calls: list[str] = []

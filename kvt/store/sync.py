@@ -208,7 +208,11 @@ class _Pusher:
         src = paths.hot(rel)
         st = src.stat()
         snap = self.snap_dir / f"{os.getpid()}-{threading.get_ident()}-{next(self._n)}.snap"
-        shutil.copyfile(src, snap)
+        try:
+            shutil.copyfile(src, snap)
+        except BaseException:          # a full disk (ENOSPC) must not also leave the partial copy behind
+            snap.unlink(missing_ok=True)
+            raise
         return snap, st.st_size, st.st_mtime_ns, atomic.sha256_file(snap)
 
     def may_overwrite(self, rel: str, dest: Path, snap: Path, sha: str) -> tuple[bool, str]:

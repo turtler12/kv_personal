@@ -49,7 +49,7 @@ tp.all_reduce(t) -> t              # in place SUM, identity at world 1
 tp.all_gather(t, dim) -> Tensor    # concat of every rank's t along dim
 tp.broadcast(t, src=0) -> t
 tp.agree_min(x: int) -> int        # MIN over ranks
-tp.agree_obj(obj) -> obj           # rank 0's picklable object on every rank
+tp.agree_obj(obj, src=0) -> obj    # rank src's picklable object on every rank
 tp.lockstep(tag: str, value) -> None   # debug (KVT_TP_LOCKSTEP=1): raise if ranks disagree
 # autograd (Megatron f / g):
 tp.copy_to(x)      # fwd identity, bwd all-reduce   (input of a column-parallel linear)
@@ -78,7 +78,10 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
   child; `kvt perf` and `kvt fit --stage1-only` (nu sweep) re-launch at the recipe's planned training degree
   (`kvt.perf.perf_degree`, as the DAG plans stats / fit nodes). `--from-runner` never re-plans.
 * TRAIN+CAPTURE: `kvt/train/**`, `kvt/methods/**`, `kvt/stats/**`, `kvt/fit.py`, `tests/tp/test_train_capture.py`.
-  Stage 2: per-rank teacher memo (host budget / N), grads of column-sliced map outputs stay local, shared adapter
+  Stage 2: with a replicated source the ranks split the source prefills (`PairObjective.schedule`: a window of up
+  to N packs, rank i prefills pack i and broadcasts its slots; `Stage2Speed.ahead_bytes` = half the slack a pack
+  leaves; bitwise the slots every rank computed before; `KVT_TP_SPLIT_SOURCE=0` turns it off). Per-rank teacher memo
+  (host budget / N), grads of column-sliced map outputs stay local, shared adapter
   params (low-rank A, mlp U) all-reduced, identical loss on every rank, `resolve_speed` via agree. Stage-1 capture:
   all-gather each layer's K/V heads, rank 0 accumulates fp64 moments. Capability hooks (`o_proj_inputs`,
   `attention_probe`, `per_layer_capture`) gather heads.
@@ -96,7 +99,9 @@ from kvt.dist.launch import spawn       # spawn(fn, world, backend="gloo") -> ru
   `GradSync` (per-slot replication), `stats.gather.full_cache` / `gather_slots` all go through it.
 * Runtime memory (`kvt/engine/padded.py`): before a decode state is sized the adapter's `prepare_decode` runs (GQA
   fuses q / k / v) and free segments return to the driver; the budget is capped by FREE memory less 10 % and 1 GiB; a
-  failed pool allocation retries once at half the pages (every rank alike). `placement.sync_all()` in a rank process
+  failed pool allocation retries once at half the pages (every rank alike). A budget that holds fewer pages than
+  the longest request raises `torch.OutOfMemoryError` on every rank (the pages are agreed), so the runner records an
+  OOM (`oom_halve` of the auto knobs) like any other. `placement.sync_all()` in a rank process
   synchronises only `tp.device()` (another ordinal would open a CUDA context on a full GPU).
 * Process group (`kvt/dist/group.py`): collective timeout 2 h (`KVT_TP_TIMEOUT_S`), not NCCL's 10 minutes. The
   runner hands the plan's source sharding to the ranks (`KVT_TP_SOURCE_SHARDED`; a hand-launched step re-derives it).

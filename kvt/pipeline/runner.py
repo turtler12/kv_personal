@@ -166,6 +166,13 @@ class IoWorker:
         self._last = {"heartbeat": now, "files": now, "other": now, "moments": now}
         self._thread = threading.Thread(target=self._loop, name="kvt-io", daemon=True)
 
+    def _event(self, name: str, detail: Mapping[str, object]) -> None:
+        """Report an I/O event; never raises (a full disk also fails the ledger write: the thread must survive it)."""
+        try:
+            self.events(name, detail)
+        except Exception as e:  # noqa: BLE001 - reporting is best effort; stderr reaches the runner log
+            print(f"kvt-io: could not record event {name} {dict(detail)}: {e!r}", file=sys.stderr, flush=True)
+
     def start(self) -> None:
         self._thread.start()
 
@@ -180,10 +187,10 @@ class IoWorker:
             self.heartbeat_fn(self.pod)
         except WriterHeld as e:
             self.lost = e
-            self.events("writer_lost", {"error": str(e)})
+            self._event("writer_lost", {"error": str(e)})
             return False
         except OSError as e:
-            self.events("writer_heartbeat_failed", {"error": repr(e)})
+            self._event("writer_heartbeat_failed", {"error": repr(e)})
         self._last["heartbeat"] = self.clock()
         return True
 
@@ -193,12 +200,12 @@ class IoWorker:
         try:
             rep = self.push_fn(None, resume=resume)
         except Exception as e:  # noqa: BLE001 - a failed push is retried next round, never fatal
-            self.events("push_failed", {"error": repr(e), "resume": resume})
+            self._event("push_failed", {"error": repr(e), "resume": resume})
             return
         copied = list(getattr(rep, "copied", []))
         refused = list(getattr(rep, "refused", []))
         if copied or refused:
-            self.events("push", {"resume": resume, "copied": len(copied), "refused": [r for r, _ in refused][:20]})
+            self._event("push", {"resume": resume, "copied": len(copied), "refused": [r for r, _ in refused][:20]})
 
     def due(self) -> Literal["all", "none", "moments", "other"] | None:
         """Which push is due now (None: nothing)."""
@@ -231,7 +238,10 @@ class IoWorker:
 
     def _loop(self) -> None:
         while not self._halt.is_set():
-            self.step()
+            try:
+                self.step()
+            except Exception as e:  # noqa: BLE001 - e.g. ENOSPC: the next round retries; a dead thread never would
+                print(f"kvt-io: I/O round failed (retried next round): {e!r}", file=sys.stderr, flush=True)
             self._wake.wait(self.poll_s)
             self._wake.clear()
 

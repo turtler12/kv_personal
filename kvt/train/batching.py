@@ -636,12 +636,13 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
        ``MIN_MAP_CHUNK`` tokens); recompute only shrinks the continuation part, so it is the fallback;
     3. ``map_chunk``: the whole prefix when the longest example fits with its map in one piece, else as many tokens
        as fit (at least ``MIN_MAP_CHUNK``): memory linear in the prefix with a bounded transient (long context);
-    4. tensor parallel with a replicated source: up to half of what the forwards leave holds the source slots of
-       ``world - 1`` packs prefetched ahead (``ahead_bytes``; the ranks split the source prefills);
-       the held-out source cache takes what is left, up to every held-out prefix;
+    4. the held-out source cache takes what the forwards leave, up to every held-out prefix;
     5. ``pack_bytes`` (0 with recompute): the longest example's bytes plus half of the rest; short examples share one
        forward while their estimates fit. Packing pays for launch overhead, which a few examples already amortise,
-       while a pack that fills the device leaves the allocator no slack (measured: a check 1.7x slower at 95 GB peak).
+       while a pack that fills the device leaves the allocator no slack (measured: a check 1.7x slower at 95 GB peak);
+    6. tensor parallel with a replicated source: half the slack a pack leaves (at most ``world - 1`` packs' source
+       slots) holds the slots prefetched ahead (``ahead_bytes``: the ranks split the source prefills,
+       ``PairObjective.schedule``); the knobs above are those without tensor parallelism.
 
     A pair split over several GPUs is planned on every one of them (:func:`device_shares`): a forward of ``x``
     estimated bytes takes ``share * x`` on each device, while the memo, the map chunk and the held-out source cache sit
@@ -675,21 +676,20 @@ def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, t
     left = rooms[dev] - int(shares[dev] * fwd)
     chunk = None if fp.map_token * p_max <= left else max(MIN_MAP_CHUNK, left // fp.map_token)
     left -= fp.map_token * min(p_max, chunk or p_max)
-    ahead = 0
-    if (tp.active and getattr(src, "tp", None) is None and fp.source > 0        # split source prefills (PairObjective)
-            and os.environ.get("KVT_TP_SPLIT_SOURCE", "1") != "0"):            # "0": every rank prefills every pack
-        pack0 = fwd + max(0, most(fp.map_token * min(p_max, chunk or p_max)) - fwd) // 2
-        ratio = max((len(e.prefix) * fp.source / max(1, len(e.prefix) * fp.prefix + len(e.cont) * fp.cont)
-                     for e in (*train, *heldout)), default=0.0)
-        ahead = max(0, min(left // 2, int((tp.world - 1) * ratio * pack0)))   # world - 1 packs' slots, at most
-        left -= ahead
     if speed.heldout_src_cache_gb == "auto":
         src_cache = max(0, min(sum(len(e.prefix) for e in heldout) * fp.source, left))
     else:
         src_cache = int(float(speed.heldout_src_cache_gb) * 2 ** 30)
-    own = fp.map_token * min(p_max, chunk or p_max) + src_cache + ahead
-    plan = Stage2Speed(recompute=recompute, src_cache_bytes=src_cache,
-                       pack_bytes=0 if recompute else fwd + max(0, most(own) - fwd) // 2, map_chunk=chunk,
+    own = fp.map_token * min(p_max, chunk or p_max) + src_cache
+    pack = 0 if recompute else fwd + max(0, most(own) - fwd) // 2
+    ahead = 0
+    if (tp.active and getattr(src, "tp", None) is None and fp.source > 0        # split source prefills (PairObjective)
+            and os.environ.get("KVT_TP_SPLIT_SOURCE", "1") != "0"):            # "0": every rank prefills every pack
+        ratio = max((len(e.prefix) * fp.source / max(1, len(e.prefix) * fp.prefix + len(e.cont) * fp.cont)
+                     for e in (*train, *heldout)), default=0.0)               # source share of an example's bytes
+        ahead = max(0, min(int((tp.world - 1) * ratio * max(pack, fwd)),    # world - 1 packs' slots, at most
+                           (most(own) - max(pack, fwd)) // 2))                 # half the slack a pack leaves
+    plan = Stage2Speed(recompute=recompute, src_cache_bytes=src_cache, pack_bytes=pack, map_chunk=chunk,
                        prefix_bytes=fp.prefix, cont_bytes=fp.cont, source_bytes=fp.source, ahead_bytes=ahead,
                        memo_bytes=memo if (speed.teacher_memo_gpu_gb if dev.type == "cuda"
                                            else speed.teacher_memo_gb) == "auto" else None)

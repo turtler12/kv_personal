@@ -19,13 +19,17 @@ receiver's (:mod:`kvt.stats.gather`) as they are captured, so every rank sees TP
 1's entries (rank 0 writes them; a hit counts only when every rank read it, since a miss is a sharded prefill every
 rank joins), every rank accumulates the same moments of the whole caches (each rank's stage-1 solve needs them; the
 accumulator sits on the rank's own device) and rank 0 alone writes checkpoints and the stats file. Capture chunk
-sizes are agreed (:func:`capture_chunk`). The source is replicated and needs none of this.
+sizes are agreed (:func:`capture_chunk`). The source is replicated: beside a head-sharded receiver its slot-cache
+misses are split over the ranks (:meth:`Lookup.slots_split`: rank ``n % world`` prefills the n-th missed doc of a group
+of ``world`` docs and broadcasts its slots; bitwise the slots every rank computed before, so the moments are unchanged;
+``KVT_TP_SPLIT_SOURCE=0`` turns it off, as for stage 2).
 """
 
 from __future__ import annotations
 
 import functools
 import itertools
+import os
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -53,6 +57,7 @@ CKPT_NAME = "moments"
 CAPTURE_FORMAT = "kvt-captures-v1"
 CAPTURE_SHARE = 0.8    # share of free device memory a capture's caches, slots and activations may take
 HOST_SHARE = 0.25      # share of free host memory the slot-cache writes in flight may hold
+SPLIT_SHARE = 0.1      # share of free device memory a split source group's slots (world docs) may hold
 
 _PENDING: list[Future[Any]] = []
 
@@ -111,12 +116,14 @@ def capture_chunk(adapters: Sequence[ModelAdapter], shape: tuple[int, int], stri
     return tokens if chunk >= tokens else max(stride, chunk - chunk % stride)
 
 
-def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int) -> Slots:
+def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int, chunk: int | None = None) -> Slots:
     """RoPE-free slots of positions 0, stride, ... of unpadded ``ids`` [B, T] (``ModelAdapter.capture_slots``, the
-    prefill chunked by :func:`capture_chunk`); a head-sharded receiver's gathered into the whole receiver's."""
+    prefill chunked by ``chunk``, default :func:`capture_chunk`); a head-sharded receiver's gathered into the whole
+    receiver's."""
+    if chunk is None:
+        chunk = capture_chunk([adapter], tuple(ids.shape), stride)
     with torch.no_grad():
-        return gather_slots(adapter, adapter.capture_slots(ids.to(adapter.input_device), stride=stride,
-                                                           chunk=capture_chunk([adapter], tuple(ids.shape), stride)))
+        return gather_slots(adapter, adapter.capture_slots(ids.to(adapter.input_device), stride=stride, chunk=chunk))
 
 
 @functools.cache
@@ -275,7 +282,48 @@ class Lookup:
             fresh = doc_slots(self.adapter, torch.tensor([list(docs[k].ids) for k in miss]), stride=self.stride)
             for n, k in enumerate(miss):
                 got[k] = row(fresh, n)
-                self.put(self.cache.path(docs[k].ids), [_host(got[k])])  # type: ignore[arg-type]
+                if tp.is_main:      # rank 0 alone writes (:meth:`put`): no host copies on the other ranks
+                    self.put(self.cache.path(docs[k].ids), [_host(got[k])])  # type: ignore[arg-type]
+        return got  # type: ignore[return-value]
+
+    def slots_split(self, docs: Sequence[Doc]) -> list[Slots]:
+        """:meth:`slots` of a REPLICATED adapter on every rank of a tensor-parallel group (collective), the misses
+        split over the ranks: hits are read on every rank (a hit only when every rank read it); the n-th missed doc is
+        prefilled at batch 1 by rank ``n % world`` alone (chunk agreed over the ranks) and its slots broadcast from
+        there. Bitwise what every rank prefilled itself before (the same replicated model, ids, batch and chunk; the
+        inference forward is deterministic), so the moments do not change; ``len(docs)`` = world shares the
+        prefills. Rank 0 writes every miss to the slot cache (TP 1's entries)."""
+        got: list[Slots | None] = []
+        for d in docs:
+            path = self.cache.path(d.ids)
+            hit = (self._ahead.pop(path, None) or _reader().submit(self._open, path, None)).result()
+            if not tp.agree_min(int(hit is not None)):
+                hit = None
+            got.append(None if hit is None else next(self._read(path, d.ids, None, *hit)))
+        miss = [k for k, g in enumerate(got) if g is None]
+        self.hits += len(docs) - len(miss)
+        self.misses += len(miss)
+        chunks = [tp.agree_min(capture_chunk([self.adapter], (1, len(docs[k].ids)), self.stride)) for k in miss]
+        mine = {k: {s: [None if t is None else t.contiguous() for t in per]     # contiguous for the broadcast (the
+                    for s, per in doc_slots(self.adapter, torch.tensor([list(docs[k].ids)]),   # moments copy the
+                                            stride=self.stride, chunk=chunks[n]).items()}     # features anyway)
+                for n, k in enumerate(miss) if n % tp.world == tp.rank}
+        dev = tp.device()
+        for n, k in enumerate(miss):
+            owner = n % tp.world
+            spec = tp.agree_obj({s: [None if t is None else (tuple(t.shape), t.dtype) for t in per]
+                                 for s, per in mine[k].items()} if owner == tp.rank else None, src=owner)
+            here = mine.pop(k, None)
+            if here is None:
+                here = {s: [None if sd is None else torch.empty(sd[0], dtype=sd[1], device=dev) for sd in per]
+                        for s, per in spec.items()}
+            for per in here.values():
+                for t in per:
+                    if t is not None:
+                        tp.broadcast(t, src=owner)
+            got[k] = here
+            if tp.is_main:
+                self.put(self.cache.path(docs[k].ids), [_host(here)])
         return got  # type: ignore[return-value]
 
     def put(self, path: Path, host: list[tuple[Future[Any], int]]) -> None:
@@ -310,14 +358,15 @@ def free_device_memory() -> None:
         torch.cuda.empty_cache()
 
 
-def _batches(docs: Sequence[Doc], start: int, every: int, per_forward: int) -> Iterator[tuple[int, int]]:
-    """[i, j) runs of consecutive equal-length docs, at most ``per_forward`` long, never crossing a checkpoint
-    boundary (multiples of ``every``), from doc ``start``."""
+def _batches(docs: Sequence[Doc], start: int, every: int, per_forward: int, *,
+             same_length: bool = True) -> Iterator[tuple[int, int]]:
+    """[i, j) runs of consecutive equal-length docs (any lengths: ``same_length=False``), at most ``per_forward``
+    long, never crossing a checkpoint boundary (multiples of ``every``), from doc ``start``."""
     i = start
     while i < len(docs):
         j = i + 1
         while (j < len(docs) and j - i < per_forward and j % every != 0
-               and len(docs[j].ids) == len(docs[i].ids)):
+               and (not same_length or len(docs[j].ids) == len(docs[i].ids))):
             j += 1
         yield i, j
         i = j
@@ -337,6 +386,18 @@ def _snapshot(tensors: Mapping[str, Tensor], into: dict[str, Tensor] | None) -> 
     for k, t in tensors.items():
         into[k] = host_copy(t, pin=t.is_cuda, into=into.get(k))
     return into
+
+
+def _split_source(src: ModelAdapter, tgt: ModelAdapter, docs: Sequence[Doc], stride: int) -> bool:
+    """Whether :func:`capture_moments` splits the source's prefills over the ranks (:meth:`Lookup.slots_split`): a
+    replicated source beside a head-sharded receiver, ``KVT_TP_SPLIT_SOURCE`` not ``"0"``, and ``world`` docs of
+    source slots within ``SPLIT_SHARE`` of every rank's free device memory (agreed: collective)."""
+    if not (tp.active and plan_of(tgt) is not None and plan_of(src) is None and docs
+            and os.environ.get("KVT_TP_SPLIT_SOURCE", "1") != "0"):
+        return False
+    rows = max(-(-len(d.ids) // stride) for d in docs)
+    need = tp.world * src.capture_bytes()[0] * rows
+    return bool(tp.agree_min(int(need <= SPLIT_SHARE * available_bytes(tp.device()))))
 
 
 def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: Routing,
@@ -376,18 +437,31 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     snap: dict[str, Tensor] | None = None
     pending: Future[Any] | None = None
     looks = (Lookup(src, stride), Lookup(tgt, stride))
+    split = _split_source(src, tgt, train[start:], stride)
+    group = max(per_forward, tp.world) if split else per_forward
+    if split:
+        log(f"stage-1 capture: source prefills split over {tp.world} ranks")
     try:
-        for i, j in _batches(train, start, every, per_forward):
+        for i, j in _batches(train, start, every, group, same_length=not split):
             for d in train[i:j] if i == start else ():
                 for lk in looks:
                     lk.prefetch(d.ids)
-            for d in train[j:j + per_forward]:                # read while this batch computes
+            for d in train[j:j + group]:                      # read while this batch computes
                 for lk in looks:
                     lk.prefetch(d.ids)
-            s_rows, t_rows = (lk.slots(train[i:j]) for lk in looks)
-            for s_slots, t_slots in zip(s_rows, t_rows, strict=True):
-                acc.add(s_slots, t_slots)
-            del s_rows, t_rows, s_slots, t_slots
+            if not split:
+                s_rows, t_rows = (lk.slots(train[i:j]) for lk in looks)
+                for s_slots, t_slots in zip(s_rows, t_rows, strict=True):
+                    acc.add(s_slots, t_slots)
+                del s_rows, t_rows, s_slots, t_slots
+            else:                                             # the group's source slots, then the receiver per batch
+                s_rows = looks[0].slots_split(train[i:j])
+                for a, b in _batches(train[:j], i, every, per_forward):
+                    t_rows = looks[1].slots(train[a:b])
+                    for s_slots, t_slots in zip(s_rows[a - i:b - i], t_rows, strict=True):
+                        acc.add(s_slots, t_slots)
+                    del t_rows, s_slots, t_slots
+                del s_rows
             free_device_memory()
             if j // 10 > i // 10 or j == len(train):      # about every 10 docs
                 log(f"stage-1 capture {j}/{len(train)} docs, {time.time() - t0:.0f}s (slot cache hits: source "
