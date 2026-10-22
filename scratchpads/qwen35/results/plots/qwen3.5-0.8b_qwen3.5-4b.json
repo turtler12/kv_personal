@@ -1,0 +1,1025 @@
+{
+ "footer": [
+  "every arm: backend hf; GPU NVIDIA H100 80GB HBM3; tf 5.20.1; torch 2.9.1+cu128; commit qwen35-mapper-worktree",
+  "scorers: deveval@v2-clean (harness lock 08b358904931); letter@v1 (harness lock -); math500@v1 (harness lock 9899c2d7a885)"
+ ],
+ "groups": [
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:source",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "dee6ee110b328c96",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.49,
+      "items_sha": "2e5374702e459e26",
+      "lo": 0.3,
+      "mean": 0.39,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "c31b23ed24c68887",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.46,
+      "items_sha": "2e5374702e459e26",
+      "lo": 0.28,
+      "mean": 0.37,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:receiver",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "0626a588caebb72e",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.58,
+      "items_sha": "2e5374702e459e26",
+      "lo": 0.38,
+      "mean": 0.48,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": 0.25,
+   "clusters": 100,
+   "dataset": "arc",
+   "detail": "100 questions (screen of 500)",
+   "eval": "arc@off",
+   "harness_lock": null,
+   "label": "ARC-Challenge",
+   "n": 500,
+   "output": "short",
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": null,
+   "screen": true,
+   "section": "short context"
+  },
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:source",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "02c188be48f73fa3",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.38,
+      "items_sha": "374a84059b333df9",
+      "lo": 0.2,
+      "mean": 0.29,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "231e1fdf7f51b9ff",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.91,
+      "items_sha": "374a84059b333df9",
+      "lo": 0.76,
+      "mean": 0.84,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:receiver",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "edc1878fe2282319",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.98,
+      "items_sha": "374a84059b333df9",
+      "lo": 0.89,
+      "mean": 0.94,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": null,
+   "clusters": 100,
+   "dataset": "math500",
+   "detail": "100 items, 100 problems (screen of 500)\naccuracy (math_verify)",
+   "eval": "math500@off",
+   "harness_lock": "9899c2d7a885",
+   "label": "MATH-500 (math)",
+   "n": 500,
+   "output": "long",
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "math500@v1",
+   "screen": true,
+   "section": "short context"
+  },
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:source",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "11a01862646009db",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.0,
+      "items_sha": "24356db2f729cdc1",
+      "lo": 0.0,
+      "mean": 0.0,
+      "n": 100,
+      "sig": false
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "3e60c780163599d4",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.3,
+      "items_sha": "24356db2f729cdc1",
+      "lo": 0.14,
+      "mean": 0.22,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:receiver",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "0a50996e7664cadc",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 100,
+      "hi": 0.66,
+      "items_sha": "24356db2f729cdc1",
+      "lo": 0.46,
+      "mean": 0.56,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": 0.2445,
+   "clusters": 100,
+   "dataset": "zebralogic",
+   "detail": "100 questions (screen of 200)",
+   "eval": "zebralogic@on",
+   "harness_lock": null,
+   "label": "ZebraLogic",
+   "n": 200,
+   "output": "long",
+   "qonly": [],
+   "reasoning": true,
+   "refused": null,
+   "scorer": "letter@v1",
+   "screen": true,
+   "section": "short context"
+  },
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:source",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "39598114264e8ebd",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.53,
+      "items_sha": "e5d931b49410840e",
+      "lo": 0.33,
+      "mean": 0.43,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "b14a32993b117604",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.65,
+      "items_sha": "e5d931b49410840e",
+      "lo": 0.49,
+      "mean": 0.57,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:receiver",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "0a028719dc8b8f2e",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.83,
+      "items_sha": "e5d931b49410840e",
+      "lo": 0.75,
+      "mean": 0.79,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": 0.25,
+   "clusters": 10,
+   "dataset": "quality",
+   "detail": "100 questions (screen of 500)",
+   "eval": "quality@off",
+   "harness_lock": null,
+   "label": "QuALITY",
+   "n": 500,
+   "output": "short",
+   "qonly": [
+    {
+     "arm": "qonly:receiver",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B without context",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "5f7ba616d7b8ff70",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 10,
+      "hi": 0.47,
+      "items_sha": "e5d931b49410840e",
+      "lo": 0.29,
+      "mean": 0.38,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": null,
+   "screen": true,
+   "section": "long context"
+  },
+  {
+   "N": 97,
+   "bars": [
+    {
+     "arm": "native:source",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 97,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "4efbc5b64b739c99",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 96,
+      "hi": 0.41237113402061853,
+      "items_sha": "a888e138764e70e2",
+      "lo": 0.2268041237113402,
+      "mean": 0.31958762886597936,
+      "n": 97,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 97
+    },
+    {
+     "arm": "map:sup1k_s2",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 97,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "9761a90bedded36d",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 96,
+      "hi": 0.40625,
+      "items_sha": "a888e138764e70e2",
+      "lo": 0.21649484536082475,
+      "mean": 0.30927835051546393,
+      "n": 97,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 97
+    },
+    {
+     "arm": "native:receiver",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 97,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "9586271730b8f653",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 96,
+      "hi": 0.5208333333333334,
+      "items_sha": "a888e138764e70e2",
+      "lo": 0.3229166666666667,
+      "mean": 0.422680412371134,
+      "n": 97,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 97
+    }
+   ],
+   "chance": 0.25,
+   "clusters": 96,
+   "dataset": "longbench2",
+   "detail": "97 questions",
+   "eval": "longbench2@off",
+   "harness_lock": null,
+   "label": "LongBench v2",
+   "n": 97,
+   "output": "short",
+   "qonly": [
+    {
+     "arm": "qonly:receiver",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 97,
+     "label": "Qwen3.5-4B without context",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "503de1b183c7cf76",
+     "retry_pending": 0,
+     "role": "qonly",
+     "stat": {
+      "clusters": 96,
+      "hi": 0.3854166666666667,
+      "items_sha": "a888e138764e70e2",
+      "lo": 0.19791666666666666,
+      "mean": 0.28865979381443296,
+      "n": 97,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 97
+    }
+   ],
+   "reasoning": false,
+   "refused": null,
+   "scorer": null,
+   "screen": false,
+   "section": "long context"
+  },
+  {
+   "N": 100,
+   "bars": [
+    {
+     "arm": "native:source",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "44406fdc1ec9bb72",
+     "retry_pending": 0,
+     "role": "source",
+     "stat": {
+      "clusters": 16,
+      "hi": 0.09774640405361226,
+      "items_sha": "f635d892ec520b74",
+      "lo": 0.010416666666666666,
+      "mean": 0.05,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "map:sup1k_s2",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-0.8B→Qwen3.5-4B map (sup1k_s2)",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "15e0ff6c7caf0178",
+     "retry_pending": 0,
+     "role": "map",
+     "stat": {
+      "clusters": 16,
+      "hi": 0.37097189890256066,
+      "items_sha": "f635d892ec520b74",
+      "lo": 0.13888201320132015,
+      "mean": 0.25,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    },
+    {
+     "arm": "native:receiver",
+     "diffs": {},
+     "env": {
+      "backend": [
+       "hf"
+      ],
+      "code_commit": [
+       "qwen35-mapper-worktree"
+      ],
+      "gpu": [
+       "NVIDIA H100 80GB HBM3"
+      ],
+      "host": [
+       "27b028db1789"
+      ],
+      "served": [],
+      "tf": [
+       "5.20.1"
+      ],
+      "torch": [
+       "2.9.1+cu128"
+      ]
+     },
+     "have": 100,
+     "label": "Qwen3.5-4B native",
+     "legacy": "none",
+     "notes": [],
+     "pair": "qwen3.5-0.8b__qwen3.5-4b",
+     "result_key": "ab0bf38d50749606",
+     "retry_pending": 0,
+     "role": "receiver",
+     "stat": {
+      "clusters": 16,
+      "hi": 0.4044943820224719,
+      "items_sha": "f635d892ec520b74",
+      "lo": 0.2530085860684116,
+      "mean": 0.33,
+      "n": 100,
+      "sig": true
+     },
+     "status": "ok",
+     "want": 100
+    }
+   ],
+   "chance": null,
+   "clusters": 16,
+   "dataset": "deveval",
+   "detail": "100 items, 16 repos (screen of 500)\npass@1",
+   "eval": "deveval@off",
+   "harness_lock": "08b358904931",
+   "label": "DevEval (code)",
+   "n": 500,
+   "output": "long",
+   "qonly": [],
+   "reasoning": false,
+   "refused": null,
+   "scorer": "deveval@v2-clean",
+   "screen": true,
+   "section": "long context"
+  }
+ ],
+ "inputs_sha": "0d89e270405091c9",
+ "omitted": [],
+ "phase": "screen",
+ "plot": "qwen3.5-0.8b_qwen3.5-4b",
+ "stats": {
+  "boot_seed": 0,
+  "ci": "percentile95",
+  "cluster_by": "doc",
+  "gap_require_positive": false,
+  "gap_require_sig": false,
+  "n_boot": 10000,
+  "require_retry_complete": false
+ },
+ "title": "KV-cache transfer, accuracy per benchmark: Qwen3.5-0.8B → Qwen3.5-4B — screen (each eval's first 100 items)",
+ "warnings": []
+}
