@@ -47,6 +47,27 @@ Branch audited: `optimization/qwen3-1p7b-to-8b` at `edc2d46b`
 | **Production packaging/deployment** | Verify promoted source snapshot and runtime file identity, live environment, and public health after deployment. | Final production ran from `/opt/kv_cache-transport-5e9ca921`; deployed `serve.py` SHA-256 prefix `f2546729…` and `arm.py` prefix `8052994c…` exactly matched local promoted files. The live PID had all four OPT-12 thread variables and public health returned the frozen Lily identity. **Passed and closed for promoted runtime files.** | Deployed snapshot `/opt/kv_cache-transport-5e9ca921`; [`optimizations/OPT-12-CPU-THREADS/RESULT.md`](optimizations/OPT-12-CPU-THREADS/RESULT.md); final OPT-14 public acceptance; final production hash re-run on 2026-10-22 |
 | **Public TTFT and proxy floor** | Reused managed-public connection, 300 streaming requests, plus no-inference 200/400 controls. | Public streaming p50 280.038 ms; about 174 ms is paid before headers even without inference. **Runtime optimization blocked by managed ingress.** | OPT-15 result and raw artifacts above |
 
+## Final public-output mapping
+
+| Public output or behavior | Concrete final check | Observed result |
+|---|---|---|
+| Health/readiness | Authenticated public `GET /health` | `health=200`; frozen Lily source, target, mapper, tokenizer, template, limits, device, and dtype returned |
+| Missing authentication | Public completion without bearer token | `no_auth=401` |
+| Invalid authentication | Public completion with incorrect bearer token | `bad_auth=401` |
+| Non-streaming completion | Public OpenAI-compatible JSON request and OpenAI Python SDK 2.14 | `valid_nonstream=200`; SDK returned model `kvt-qwen3-1.7b-to-8b`, text `OK`, finish reason `length` |
+| Streaming completion | Public SSE request and OpenAI Python SDK 2.14 | `valid_stream=200`; ordered chunks terminated correctly; SDK parsed 3 chunks, text `OK`, finish reason `length` |
+| Malformed JSON | Public invalid JSON body | `malformed_json=400` |
+| Missing messages | Public JSON request without a valid non-empty messages array | `missing_messages=400` |
+| Output limit enforcement | Public request above the configured maximum | `over_limit=400` |
+| Wrong model | Public request with an unsupported model name | `wrong_model=400` with `model_not_found` |
+| Wrong method/path | Unsupported public HTTP method/path | `wrong_method=404` |
+| Prompt lengths | Three public requests each at constructed lengths 32, 256, and 1,024 | All 9 requests returned `200` |
+| Concurrency | Four simultaneous public streaming requests | All 4 returned `200` |
+| Multi-token decode | Public 64-token streaming request | `decode64=200` with completed SSE stream |
+| Client cancellation | Close public SSE after generated content, then query health and send another completion | Content observed; health `200`, `busy=false`, `cancelled_requests=1`; follow-up completion `200` |
+| Persistent connection | Ten JSON and ten SSE requests over reused sockets | Single-socket reuse, exact JSON and stream equality, all requests completed |
+| Stability | 1,000 mixed JSON/SSE requests plus final five-minute health monitor | 1,000/1,000 succeeded; 60/60 health checks; HBM remained 24,428 MiB |
+
 ## Production disposition
 
 The production source carried by this branch consists of the promoted exact boundary `DynamicCache` handoff in `f236b747`, the live single-thread environment from OPT-12, and origin persistent HTTP changes `c37bb9fc`, `cf1ffa8a`, and `5e9ca921`. The final deployed snapshot `/opt/kv_cache-transport-5e9ca921` matched the local promoted `serve.py` and `arm.py` hashes, passed frozen-identity public health, direct public cancellation/recovery, and OpenAI SDK 2.14 streaming/non-streaming checks. Rejected candidates were reverted, removed, or remained probe-only. The remaining public TTFT gap is not supported as a model/runtime regression by the acceptance evidence; the measured blocker is the managed ingress floor.
