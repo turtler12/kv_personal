@@ -93,6 +93,12 @@ card-sampled answers, early stop). KVT_HOT=/root/kvt-q35/LADDER, KVT_DURABLE=/wo
   3 GPUs share .5/.02 via a weight_gb=120 copy /root/kvc-q35/F27). Needs H200s or a multi-device TrainableMap.
   27B natives all done (record_inputs fix 8cea390e); ladder plot final_plots/qwen3.5-2b-ladder.png with 27B map "not fitted".
   Ops: manual `kvt step` / `kvt plot` re-push the 158 GB 27B stats (push_snapshot) -> delete snapshots of dead pids.
+* 27B rung, how to resume (TP, 2026-10-22): lily's tensor parallelism shards the TrainableMap (local output-head
+  columns; A/U whole + GradSync), the mapped prefix slots and the held-out fold (kvt/dist/shard_deltanet.slot_plan covers
+  q_pre/k_pre/v_pre/a/b). "auto" will not pick TP (the planner ignores the map): set [speed] tensor_parallel = 2 (or 4;
+  27B heads cap TP at 4) in configs/pairs/qwen3.5-2b__qwen3.5-27b.toml, check `kvt run ... --plan --gpus 4x80`, smoke
+  stage 2 under torchrun first (kvt perf --stage stage2 --n 8 --steps 4). Stage-1 map 3be99c74 is in the durable resume
+  unit. User decision 15:20 UTC: stop the ladder at 4B / 9B for now.
 
 ## Running (agents, all in the worktree)
 * Q35-DECODE: hybrid DecodeState (kvt/models/qwen3_5_decode.py) for answers + evals.
