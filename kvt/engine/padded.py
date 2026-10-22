@@ -340,7 +340,11 @@ class _SlotDraws:
 
     def draw(self, logits: Tensor, rows: Tensor | slice) -> None:
         """Draw the next token of the slots ``rows`` from their ``logits`` [n, V] into ``feed`` (on the device). The
-        first draw of a stream is a refill's (eager), so ``seen`` is never allocated inside a captured graph."""
+        first draw of a stream is a refill's (eager), so ``seen`` is never allocated inside a captured graph. A model
+        over several GPUs computes ``logits`` on its last one (the output head): they come to the draws' device (a
+        multi-device state is never captured)."""
+        if logits.device != self.device:
+            logits = logits.to(self.device, non_blocking=True)
         self.vocab = logits.shape[-1]
         self._alloc_seen()
         p = self.params[rows]
