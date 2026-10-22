@@ -6,6 +6,11 @@ A one-user-turn prompt is laid out as ::
 
     head + <user content> + tail + (think_on | think_off)        (the model then generates its assistant turn)
 
+where a format whose thinking switch sits BEFORE the user turn (Gemma 4: ``<|think|>`` opens a system turn) has a
+second head, ``head_think``, for thinking-on turns (:meth:`ChatFormat.head_for`; ``head`` stays the thinking-off /
+flag-free head). Every builder that knows the flag (:func:`prompt_ids`, :meth:`ChatFormat.turn`, :func:`user_ids`
+with ``thinking=``) picks the head through ``head_for``; :func:`user_ids` without the flag refuses such a format.
+
 ``head`` opens the conversation and the user turn (it owns the format's start tokens: Mistral ``<s>``, GLM
 ``[gMASK]<sop>``, ERNIE ``<|begin_of_sentence|>``); ``tail`` closes the user turn and opens the assistant turn;
 ``think_on`` / ``think_off`` follow ``tail`` for a thinking-on / -off turn (Qwen3 off = the empty think block of
@@ -26,6 +31,12 @@ glm4_flash     GLM-4.7-Flash's own template (its native arms): ``[gMASK]<sop><|u
 glm5           GLM-5.3's template with ``reasoning_effort`` = option ``effort`` (max | high | low):
                ``[gMASK]<sop><|system|>Reasoning Effort: High<|user|>`` .. ``<|assistant|>`` + ``<think>`` (on) /
                ``<think></think>`` (off: the empty block the template renders for a non-thinking assistant turn)
+gemma4         Gemma-4-31B's template (the receiver; ``enable_thinking``): ``<bos><|turn>user\n`` ..
+               ``<turn|>\n<|turn>model\n``; on: the head is ``<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n``
+               and the model opens its own ``<|channel>thought\n`` block; off: + ``<|channel>thought\n<channel|>`` (the
+               empty block the 31B / 26B template prefills for a thinking-off turn)
+gemma4_e2b     Gemma-4-E2B's template (its native arms): gemma4, but thinking off adds nothing after the tail (the
+               E2B / E4B template has no empty block; the card: those sizes emit no tags when thinking is off)
 =============  =========================================================================================================
 
 Encoding always uses ``add_special_tokens=False``; the start tokens come from the head, and every builder checks them
@@ -55,6 +66,8 @@ qwen3_5        reasoning.strip() + ``\n</think>\n\n`` + content.strip() (the tai
                rendering of a reasoning turn after its ``<think>\n``)
 glm4_flash,    reasoning + ``</think>`` + content, verbatim (the tail opened the block; old ``or_native.reply_text``)
 glm5
+gemma4,        ``<|channel>thought\n`` + reasoning + ``<channel|>`` + content, verbatim (the model card's generation
+gemma4_e2b     layout ``<|channel>thought\n[reasoning]<channel|>[answer]``; the model opens the block itself)
 mistral3,      no reasoning block: content only (thinking on is refused)
 ernie4_5
 =============  =========================================================================================================
@@ -120,6 +133,17 @@ class ChatFormat:
     options: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     chosen: Mapping[str, str] = field(default_factory=dict)
     think_ids: ThinkIds | None = None  # set by bind(): the markers' ids in the bound tokenizer
+    head_think: str | None = None     # head of a thinking-ON turn when it differs from ``head`` (Gemma 4's system
+    #                                   ``<|think|>`` turn); None = ``head`` serves both flags
+
+    def head_for(self, thinking: bool | None) -> str:
+        """The head of a turn with this thinking flag: ``head_think`` for a thinking-on turn of a format that has one,
+        else ``head``. ``thinking`` None (a caller that does not know the flag) is refused for such a format."""
+        if self.head_think is None or not self.supports_thinking:
+            return self.head
+        if thinking is None:
+            raise ValueError(f"chat {self.name}: the head depends on the thinking flag; pass thinking=")
+        return self.head_think if thinking else self.head
 
     @property
     def has_reasoning(self) -> bool:
@@ -217,7 +241,7 @@ class ChatFormat:
 
     def turn(self, content: str, thinking: bool) -> str:
         """The whole one-user-turn prompt text (== the template's generation prompt)."""
-        return self.head + content + self.assistant_open(thinking)
+        return self.head_for(thinking) + content + self.assistant_open(thinking)
 
     def strip_stops(self, text: str) -> str:
         """``text`` without the stop-token strings (stored generations keep the token that ended them)."""
@@ -228,6 +252,11 @@ class ChatFormat:
 
 _GLM_START = ("[gMASK]", "<sop>")
 _GLM_STOP = ("<|user|>", "<|observation|>", "<|endoftext|>")
+# Gemma 4 (pinned chat_template.jinja of google/gemma-4-31B-it / -E2B-it): enable_thinking puts ``<|think|>`` at the top
+# of a system turn BEFORE the user turn; stop = generation_config.json eos_token_id [1, 106, 50] = <eos>, <turn|>,
+# <|tool_response>.
+_GEMMA4_HEAD_THINK = "<bos><|turn>system\n<|think|>\n<turn|>\n<|turn>user\n"
+_GEMMA4_STOP = ("<turn|>", "<eos>", "<|tool_response>")
 
 FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
     ChatFormat(
@@ -260,6 +289,17 @@ FORMATS: dict[str, ChatFormat] = {f.name: f for f in (
         think_open="<think>", think_close="</think>", stop=_GLM_STOP, merge_trailing_space=True,
         reasoning_open="", reasoning_close="</think>", reasoning_strip=False,
         options={"effort": {"max": "Max", "high": "High", "low": "Low"}}),
+    ChatFormat(
+        name="gemma4", start=("<bos>",), head="<bos><|turn>user\n", head_think=_GEMMA4_HEAD_THINK,
+        tail="<turn|>\n<|turn>model\n", think_on="", think_off="<|channel>thought\n<channel|>",
+        supports_thinking=True, think_open="<|channel>", think_close="<channel|>", stop=_GEMMA4_STOP,
+        merge_trailing_space=True, reasoning_open="<|channel>thought\n", reasoning_close="<channel|>",
+        reasoning_strip=False),
+    ChatFormat(
+        name="gemma4_e2b", start=("<bos>",), head="<bos><|turn>user\n", head_think=_GEMMA4_HEAD_THINK,
+        tail="<turn|>\n<|turn>model\n", think_on="", think_off="", supports_thinking=True, think_open="<|channel>",
+        think_close="<channel|>", stop=_GEMMA4_STOP, merge_trailing_space=True,
+        reasoning_open="<|channel>thought\n", reasoning_close="<channel|>", reasoning_strip=False),
 )}
 
 
@@ -271,13 +311,14 @@ def chat_format(name: str, options: Mapping[str, str], tok: PreTrainedTokenizerB
     fmt = FORMATS[name]
     if set(options) != set(fmt.options):
         raise ValueError(f"chat format {name!r} takes options {sorted(fmt.options)}, got {sorted(options)}")
-    head = fmt.head
+    head, head_think = fmt.head, fmt.head_think
     for key, value in options.items():
         allowed = fmt.options[key]
         if value not in allowed:
             raise ValueError(f"chat format {name!r}: {key} must be one of {sorted(allowed)}, got {value!r}")
         head = head.replace("{" + key + "}", allowed[value])
-    out = replace(fmt, head=head, chosen=dict(options))
+        head_think = None if head_think is None else head_think.replace("{" + key + "}", allowed[value])
+    out = replace(fmt, head=head, head_think=head_think, chosen=dict(options))
     return out if tok is None else out.bind(tok)
 
 
@@ -329,9 +370,12 @@ def raw_ids(spec: ModelSpec, tok: PreTrainedTokenizerBase, text: str) -> list[in
     return ids
 
 
-def user_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, content: str) -> list[int]:
-    """``head + content`` encoded in ONE piece (stage-2 self-study prompts), start tokens checked."""
-    ids = encode(tok, fmt.head + content)
+def user_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, content: str, *, thinking: bool | None = None
+             ) -> list[int]:
+    """``head + content`` encoded in ONE piece (stage-2 self-study prompts), start tokens checked. ``thinking`` picks
+    the head of a format whose head depends on the flag (:meth:`ChatFormat.head_for`; required there, ignored
+    elsewhere)."""
+    ids = encode(tok, fmt.head_for(thinking) + content)
     exactly_one_start(ids, start_ids(fmt, tok))
     return ids
 
@@ -348,8 +392,9 @@ def prompt_ids(fmt: ChatFormat, tok: PreTrainedTokenizerBase, *, first: str, res
     source prefills). The user text is joined by the caller, the one home of that rule (``kvt/evals/protocol.py`` with
     ``PromptTemplate.chat_joiner``): ``first`` = the context piece with its joiner (``""`` = question only), ``rest`` =
     the question. With ``merge_trailing_space``, a first piece ending in a space is tokenised with the rest and
-    ``split`` = the tokens of its space-stripped text (asserted to be a token boundary)."""
-    first = fmt.head + first
+    ``split`` = the tokens of its space-stripped text (asserted to be a token boundary). The head is the flag's
+    (:meth:`ChatFormat.head_for`: Gemma 4's thinking-on head opens a system turn, inside the source's prefill span)."""
+    first = fmt.head_for(thinking) + first
     rest = rest + fmt.assistant_open(thinking)
     if fmt.merge_trailing_space and first.endswith(" "):
         ids = encode(tok, first + rest)

@@ -82,6 +82,7 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/models/paged.py::CHUNK": ("numerics", "tokens per inner step of the paged decode kernel (tiling only)"),
     "kvt/models/paged.py::GROUP_ROWS": ("numerics", "query rows of one shared-prefix decode program (tiling only)"),
     "kvt/models/gqa_decode.py::SCRATCH": ("numerics", "the scratch page id of a paged decode state (storage only)"),
+    "kvt/models/gemma4_decode.py::SCRATCH": ("numerics", "the scratch page id of a paged decode state (storage only)"),
     "kvt/models/gqa_decode.py::CASCADE_L2": ("numerics", "shared-prefix kernels only when they save this many L2 sizes"),
     "kvt/models/gqa_decode.py::RECOMPILE_LIMIT": ("numerics", "torch.compile recompile limit of the fused pieces"),
     "kvt/models/mla_absorb.py::FP8_MAX": ("definition", "largest finite float8 e4m3fn magnitude"),

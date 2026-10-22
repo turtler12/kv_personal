@@ -3,9 +3,10 @@ state, with the whole decode step (and its draw) replayed as a CUDA graph where 
 
 Decode states (``ModelAdapter.new_decode_state``):
 
-* **Paged** (adapters with ``paged_decode``, GQA: :mod:`kvt.models.gqa_decode`): one KV pool of pages sized from free
-  memory (:func:`kv_budget_bytes`: the device's room less what the call computes next to the pool). A slot takes
-  pages as its row grows and returns them when the row ends, so short and long rows share one state: there are no
+* **Paged** (adapters with ``paged_decode``, GQA: :mod:`kvt.models.gqa_decode`, Gemma-4:
+  :mod:`kvt.models.gemma4_decode`, whose sliding rings are a per-slot cost, ``decode_bytes``): one KV pool of pages
+  sized from free memory (:func:`kv_budget_bytes`: the device's room less what the call computes next to the pool). A
+  slot takes pages as its row grows and returns them when the row ends, so short and long rows share one state: there are no
   length buckets, a follow-up request (an out-of-budget retry) joins the same stream, and a document prefix is
   written straight into pages, piece by piece, once (``PrefixProvider.pieces``; the whole prefix cache never exists
   next to the pool) and shared by every question that starts with it (cached until its pages are needed again).
@@ -586,17 +587,20 @@ class PaddedEngine:
         what the slots can fill); ``"auto"`` slots = the largest power of two whose rows at the run's mean need fit
         those pages (a request's prompt and budget, its shared prefix counted once per document), at most the run's
         size rounded up (a follow-up starts as the row before it ends)."""
-        page_bytes = self.adapter.cache.bytes_per_token() * PAGE
+        per_token, per_slot = self.adapter.decode_bytes()   # GQA: every slot's bytes per token, 0 per slot
+        page_bytes = per_token * PAGE
         prefixes = {r.prefix.key: r.prefix.length for r in run if r.prefix is not None}
         mean = (sum(_pages(need_of(r)) - (r.prefix.length // PAGE if r.prefix is not None else 0) for r in run)
                 + sum(map(_pages, prefixes.values()))) / len(run)
         n = fixed or _pow2(len(run))
-        for _ in range(2):   # the step's logits follow the slots
-            pages = tp.agree_min(min(kv_budget_bytes(self.adapter, run, n) // page_bytes, n * _pages(capacity + 1),
+        for _ in range(2):   # the step's logits (and a per-slot cost: Gemma-4's sliding rings) follow the slots
+            budget = kv_budget_bytes(self.adapter, run, n)
+            pages = tp.agree_min(min(max(0, budget - n * per_slot) // page_bytes, n * _pages(capacity + 1),
                                      cap or 1 << 62))
             if fixed:
                 break
-            n = min(n, 1 << max(0, int(pages // mean).bit_length() - 1))
+            fit = (pages * page_bytes + n * per_slot) / (mean * page_bytes + per_slot)   # = pages / mean without
+            n = min(n, 1 << max(0, int(fit).bit_length() - 1))
         return n, pages
 
     # -- refills ----------------------------------------------------------------------------------------------------

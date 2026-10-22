@@ -75,17 +75,21 @@ def test_method_preset_loads(preset: str, task: str | None) -> None:
 
 def test_endpoints() -> None:
     eps = load_endpoints()
-    assert sorted(eps) == ["glm4.7-flash-venice-fp8", "glm5.3-zai-fp8", "qmsum-judge-gemini-2.5-flash"]
+    assert sorted(eps) == ["gemma4-31b-crusoe-bf16", "glm4.7-flash-venice-fp8", "glm5.3-zai-fp8",
+                           "qmsum-judge-gemini-2.5-flash"]
     pin = eps["glm5.3-zai-fp8"]
     assert (pin.model, pin.slug, pin.provider, pin.quantization, dict(pin.reasoning), pin.effort) == (
         "glm5.3", "z-ai/glm-5.3", "z-ai", "fp8", {}, "high")
-    # DECISIONS #23: both GLMs think always; the reasoning text comes back (the judge excludes it)
-    assert all(e.thinking_modes == ("on",) for e in eps.values())
+    # DECISIONS #23: both GLMs think always; the reasoning text comes back (the judge excludes it); Gemma 4 toggles
+    assert all(e.thinking_modes == ("on",) for n, e in eps.items() if not n.startswith("gemma4"))
+    gemma = eps["gemma4-31b-crusoe-bf16"]
+    assert (gemma.model, gemma.slug, gemma.provider, gemma.quantization, gemma.thinking_modes) == (
+        "gemma-4-31b", "google/gemma-4-31b-it", "crusoe", "bf16", ("on", "off"))
     assert [n for n, e in eps.items() if e.reasoning_returned != "full"] == ["qmsum-judge-gemini-2.5-flash"]
     reask = load_globals().reask      # shared by every endpoint (old or_native)
     assert reask.empty_accept_from == 3 and (reask.cut_extra, reask.cut_rounds) == (64, 3)
     # old or_native LIMITED_ENDPOINTS: z-ai/fp8 is new-account limited (LIMITED_RPM 18); the others are not
-    assert [eps[n].rpm for n in sorted(eps)] == [600, 18, 600]
+    assert [eps[n].rpm for n in sorted(eps)] == [600, 600, 18, 600]
     models = set(_stems("models"))
     assert {e.model for e in eps.values() if e.model is not None} <= models
     judge = eps["qmsum-judge-gemini-2.5-flash"]
@@ -169,6 +173,24 @@ def test_recipes_load() -> None:
     for name, m in maps.items():
         assert m.evals == ("own_task" if m.method.task() else "selection"), name
     assert all(c.evals == "own_task" for c in controls.values())
+
+
+def test_gemma4_job_is_screen6() -> None:
+    """The Gemma 4 run (user, 2026-10-22): screen6 at n = 100, thinking off except the pinned zebralogic@on, the four
+    standard arms, the pair plot, answers on the pinned OpenRouter bf16 endpoint and local natives."""
+    reg = load_evals()
+    pipe = _pipeline("gemma4")
+    (job,) = pipe.jobs
+    assert job.think == ("off",) and job.eval_ids(reg) == reg.select(("screen6",), ("off",))
+    assert [i for i in job.eval_ids(reg) if reg.evals[i].thinking] == ["zebralogic@on"]
+    assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
+    assert job.arms == ("native:source", "map:sup1k", "native:receiver", "qonly:receiver")
+    assert [p.name for p in pipe.plots] == ["gemma-4-e2b_gemma-4-31b"]
+    b = load_pair("gemma-4-e2b__gemma-4-31b").backends
+    assert b.answers == "openrouter:gemma4-31b-crusoe-bf16" and set(b.natives.values()) == {"hf"}
+    src, rcv = load_model("gemma-4-e2b"), load_model("gemma-4-31b")
+    assert (src.chat, rcv.chat) == ("gemma4_e2b", "gemma4") and src.thinking == rcv.thinking == "toggle"
+    assert src.seq_prefix == rcv.seq_prefix == ("<bos>",)
 
 
 def test_mistral_job_is_screen6_thinking_off() -> None:
@@ -474,6 +496,7 @@ def test_job_evals_are_what_ran() -> None:
         "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]}
     assert ids("mistral") == {"ministral-3b__mistral-128b": [i.replace("zebralogic@on", "zebralogic@off")
                                                              for i in screen6]}
+    assert ids("gemma4") == {"gemma-4-e2b__gemma-4-31b": screen6}     # Gemma 4 toggles: as the ladder's screen
     glm = ids("glm")["glm4.7-flash__glm5.3"]
     assert glm == list(reg.select(("think_only",), ("on",))) and len(glm) == 10
     assert set(glm) == {f"{d}@on" for d, m in reg.datasets.items() if "on" in m}           # every thinking-on eval
@@ -499,6 +522,7 @@ def test_model_rules_of_the_non_qwen_pairs() -> None:
     assert docs("ministral-3b__mistral-128b", "sup1k_nu16") == ("generic-mix-v1-mistral-128b", 32768)
     assert docs("glm4.7-flash__glm5.3") == ("generic-mix-v1-glm5.3", 32768)
     assert docs("qwen3-1.7b__qwen3-8b") == ("generic-mix-v1", 32768)
+    assert docs("gemma-4-e2b__gemma-4-31b") == ("generic-mix-v1-gemma4", 32768)
     glm = load_pair("glm4.7-flash__glm5.3", maps=("sup1k",)).maps["sup1k"].method.stage1
     assert dict(glm.intercept) == {"*": "none", "index": "auto"}   # type: ignore[union-attr]
 
@@ -582,7 +606,8 @@ def test_method_smoke_pair_and_smoke_pipeline() -> None:
 REAL_WINDOW = {"qwen3-0.6b": 32768, "qwen3-1.7b": 32768, "qwen3-4b": 32768, "qwen3-8b": 32768, "qwen3-14b": 32768,
                "qwen3-32b": 32768, "ministral-3b": 262144, "mistral-128b": 262144, "glm4.7-flash": 202752,
                "glm5.3": 1048576, "ernie-0.3b": 131072, "ernie-21b": 131072, "qwen3.5-0.8b": 262144,
-               "qwen3.5-2b": 262144, "qwen3.5-4b": 262144, "qwen3.5-9b": 262144, "qwen3.5-27b": 262144}
+               "qwen3.5-2b": 262144, "qwen3.5-4b": 262144, "qwen3.5-9b": 262144, "qwen3.5-27b": 262144,
+               "gemma-4-e2b": 131072, "gemma-4-31b": 262144}
 
 
 def test_context_max_is_the_real_window() -> None:

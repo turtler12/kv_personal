@@ -124,3 +124,33 @@ Progress:
   raw-file names escape '/' in row ids (be512014); a thinking-on reply with 0 reasoning tokens (GLM-5.3 thinks adaptively
   even at effort high) is kept as an empty reasoning block, not a ServedDrift (72b03e1d).
 - Next (morning, big pod): stage-1 nu sweep -> nu -> stage 2 -> think_only evals, tensor parallel (promoted to lily 2026-10-22; runbook docs/GLM_MORNING.md).
+
+---------------------------------------------------------------------------------------------------------------------
+## Gemma 4: Gemma-4-E2B (35 layers, 15 own KV) -> Gemma-4-31B (60 layers) (not started; branch gemma4)
+
+Logic: `configs/pipelines/gemma4.toml`; pair `gemma-4-e2b__gemma-4-31b`; models `configs/models/gemma-4-{e2b,31b}.toml`
+(pins E2B 3e22461f, 31B 842da379: HF main on 2026-10-22; text model only, bf16, adapter `gemma4`); stage-1 docs
+`generic-mix-v1-gemma4` (one shared Gemma 4 tokenizer, 32768 tokens incl. `<bos>`; build once on CPU:
+`python -m kvt.data.pool build generic-mix-v1-gemma4 --cache-dir <HF hub cache>`); map sup1k as the placeholder until
+the knee sweep picks nu; stage-2 answers = the 31B's own answers to `generic-selfstudy-v1` (cap 1024) on OpenRouter
+(`gemma4-31b-crusoe-bf16`: Crusoe, bf16); natives local HF bf16; evals screen6 at n = 100 (`pass = "screen"`), thinking
+off except zebralogic@on (Gemma 4 toggles thinking: chat formats `gemma4` / `gemma4_e2b`, `<|think|>` system turn
+before the user turn when on); pair plot `final_plots/gemma-4-e2b_gemma-4-31b.png`. Sampling = the Gemma 4 card (T 1.0,
+top_p 0.95, top_k 64, both modes).
+Mapper (kvt/models/gemma4.py): receiver slots k_sw / v_sw (50 sliding layers, 16 x 256; only the last 1024 prefix
+positions reach the 31B's sliding attention) and k_g (10 full layers, 4 x 512; the value is derived from the RoPE-free
+key: attention_k_eq_v); source features = the E2B's own-KV layers' k / v (layers 0-14; the 20 KV-shared layers repeat
+them) and its hidden states h, as the Qwen3.5 adapter routes h.
+
+Decisions:
+- 2026-10-22 user: this pair; the standard flow (nu knee sweep -> stage 2 -> screen6 at n = 100 -> pair plot), fast.
+- natives local HF; answers on OpenRouter (bf16 endpoint, Crusoe) PENDING the user's OK to pay (~1,380 prompts, about
+  $1-2 at the listed prices). `allow_paid = true` in the pipeline only so the shipped tree validates: until the OK, run
+  the knee sweep and `--only native`, or switch the pair's answers backend to "hf".
+- pod: TBD, 2x H200 (31B 61.4 GB + E2B 9.3 GB bf16; TP 2 for the 31B if a step needs it).
+
+Progress:
+- 2026-10-22 configs, chat formats, adapter and CPU tests written on branch gemma4 (no GPU pod; CPU tests not yet run).
+- next: pod -> download pins -> pool build -> CPU tests + 2-example GPU smoke -> knee sweep.
+
+Results: (pending)

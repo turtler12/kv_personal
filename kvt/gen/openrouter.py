@@ -313,8 +313,8 @@ class OpenRouterGenerator:
         if req.strict_prompt_ids:
             if len(msgs) != 1 or msgs[0].get("role") != "user":
                 raise ValueError(f"{req.row_id}: strict prompt ids need exactly one user message")
-            ids = chat.user_ids(self.fmt, self.tok, msgs[0]["content"]) + chat.tail_ids(self.fmt, self.tok,
-                                                                                         req.thinking)
+            ids = chat.user_ids(self.fmt, self.tok, msgs[0]["content"], thinking=req.thinking) + chat.tail_ids(
+                self.fmt, self.tok, req.thinking)
             if tuple(ids) != tuple(req.prompt_ids):
                 raise ValueError(f"{req.row_id}: the user message does not re-encode to the prompt ids")
         return msgs

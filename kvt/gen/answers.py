@@ -75,7 +75,8 @@ def prompt_ids(header: AnswerSetHeader, row: PromptRow, tok: PreTrainedTokenizer
     """Prompt ids of a row: head + user text (``context + instruction``) in one piece, then the assistant-open tail
     of its resolved thinking flag (``prompt_row_thinking``)."""
     fmt = fmt or chat.chat_format(header.chat, header.chat_options)
-    return tuple(chat.user_ids(fmt, tok, row.context + row.instruction)) + tuple(header.tail_ids[flag_key(thinking)])
+    return (tuple(chat.user_ids(fmt, tok, row.context + row.instruction, thinking=thinking))
+            + tuple(header.tail_ids[flag_key(thinking)]))
 
 
 # ------------------------------------------------------------------------------------------------- header

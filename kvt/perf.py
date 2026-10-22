@@ -276,7 +276,8 @@ class Perf:
         for i in range(rows):
             think = i % 2 == 0
             tail = chat.tail_ids(fmt, self.tok, think)
-            user = chat.user_ids(fmt, self.tok, self.tok.decode(list(self.ids(500 + (i * 977) % 7000))))
+            text = self.tok.decode(list(self.ids(500 + (i * 977) % 7000)))
+            user = chat.user_ids(fmt, self.tok, text, thinking=think)
             reqs.append(GenRequest(row_id=f"r{i}", prompt_ids=tuple(user + tail), messages=None, thinking=think,
                                    max_new=cap - len(tail), sampling=self.tgt_spec.sampling.for_thinking(think),
                                    seed=i, stop_ids=frozenset()))

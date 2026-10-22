@@ -67,8 +67,10 @@ def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tup
     """The band of every (target slot, target layer):
 
     * the slot's source group holds EVERY source layer (every pure-attention pair; GLM's index slot, which lives on a
-      subset of the target layers but reads rope_k + latent of all of them): the ``nu`` source layers nearest
-      c = t*(S-1)/(T-1) with t the global target layer, S the group's layer count and T the target layer count;
+      subset of the target layers but reads rope_k + latent of all of them), or every layer of a PREFIX 0 .. S - 1 of
+      them (a source whose deeper layers own no K/V: Gemma-4-E2B's KV-shared layers, ``kvt.models.gemma4`` kind
+      ``gemma4_kv``): the ``nu`` source layers nearest c = t*(S-1)/(T-1) with t the global target layer, S the
+      group's layer count and T the target layer count;
     * the group holds a proper subset of the source layers (one layer type of a hybrid: Qwen3.5 DeltaNet or
       attention): the target slot must live on a proper subset of the target layers too; its p-th layer reads the
       ``nu * per_block`` group layers nearest c = p*(S-1)/(T-1), S / T = the group's / the slot's layer counts and
@@ -78,7 +80,7 @@ def reldepth_bands(src: CacheSpec, tgt: CacheSpec, routing: Routing, groups: tup
     for slot in tgt.mapped_slots:
         grp = group_for(routing[slot.name], groups)
         s = len(grp.layers)
-        if len(grp.layers) == src.n_layers:
+        if len(grp.layers) == src.n_layers or grp.layers == tuple(range(s)):
             out[slot.name] = {t: relative_depth_band(t, s, tgt.n_layers, nu) for t in slot.layers}
             continue
         if len(slot.layers) == tgt.n_layers:

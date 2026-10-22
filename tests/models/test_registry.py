@@ -25,7 +25,10 @@ QWEN35 = {"qwen3.5-0.8b": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778
           "qwen3.5-9b": ("Qwen/Qwen3.5-9B", "c202236235762e1c871ad0ccb60c8ee5ba337b9a", 32),
           "qwen3.5-27b": ("Qwen/Qwen3.5-27B", "fc05daec18b0a78c049392ed2e771dde82bdf654", 64)}
 SLOTS = {"gqa": {"k", "v"}, "mla_dsa": {"rope_k", "latent"},
-         "qwen3_5": {"k", "v", "q_pre", "k_pre", "v_pre", "a", "b", "h"}}
+         "qwen3_5": {"k", "v", "q_pre", "k_pre", "v_pre", "a", "b", "h"},
+         "gemma4": {"k_sw", "v_sw", "k_g", "h"}, "gemma4_kv": {"k_sw", "v_sw", "k_g", "v_g", "k_src", "v_src"}}
+GEMMA4 = {"gemma-4-e2b": ("google/gemma-4-E2B-it", "3e22461f65e89153144f8adb70e3b8c2cc9845a7", 35, "gemma4_kv"),
+          "gemma-4-31b": ("google/gemma-4-31B-it", "842da3794eaa0b77d5f08bae87a17459d91ff475", 60, "gemma4")}
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +37,7 @@ def specs():
 
 
 def test_all_load(specs) -> None:
-    assert sorted(specs) == sorted([*OLD_NAME, *QWEN35])
+    assert sorted(specs) == sorted([*OLD_NAME, *QWEN35, *GEMMA4])
     for name, s in specs.items():
         assert s.name == name
         chat.for_spec(s)   # the chat format and its options resolve
@@ -72,7 +75,10 @@ def test_family_properties(specs) -> None:
         assert set(s.rope) == slots, name
         assert s.rope.get("v", "none") == "none" and s.rope.get("latent", "none") == "none"
         fam = name.split("-")[0].split(".")[0]
-        if name in QWEN35:
+        if name in GEMMA4:
+            assert (s.hf_id, s.revision, s.geometry["layers"], s.adapter) == GEMMA4[name]
+            assert (s.thinking, s.seq_prefix, s.rope["k_sw"], s.rope["k_g"]) == ("toggle", ("<bos>",), "half", "half")
+        elif name in QWEN35:
             assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"], s.adapter) == ("qwen3_5", "toggle", (), "half",
                                                                                   "qwen3_5")
             assert (s.hf_id, s.revision, s.geometry["layers"]) == QWEN35[name]
@@ -90,11 +96,11 @@ def test_family_properties(specs) -> None:
             assert s.rope["rope_k"] == "half"
     assert specs["glm5.3"].chat_options == {"effort": "high"} and specs["glm5.3"].weights == "fp8_native"
     assert specs["glm5.3"].fp8_bwd_dtype == "bf16" and specs["mistral-128b"].weights == "fp8_dequant"
-    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 17
+    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 19
 
 
 def test_adapter_table_lazy() -> None:
-    assert set(registry.ADAPTERS) == {"gqa", "mla_dsa", "qwen3_5"}
+    assert set(registry.ADAPTERS) == {"gqa", "mla_dsa", "qwen3_5", "gemma4", "gemma4_kv"}
     for kind in registry.ADAPTERS:
         cls = registry.adapter_class(kind)
         assert issubclass(cls, ModelAdapter) and cls.kind == kind
@@ -122,6 +128,10 @@ def test_geometry_matches_pinned_configs(specs) -> None:
         if s.adapter == "gqa":
             head_dim = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
             assert (cfg.num_key_value_heads, head_dim) == (g["kv_heads"], g["head_dim"]), name
+        elif s.adapter in ("gemma4", "gemma4_kv"):
+            from kvt.models.gemma4 import geometry, layout
+
+            assert dict(g) == geometry(layout(cfg)), name
         elif s.adapter == "qwen3_5":
             assert dict(g) == {"layers": cfg.num_hidden_layers, "attention_layers": cfg.layer_types.count(
                 "full_attention"), "kv_heads": cfg.num_key_value_heads, "head_dim": cfg.head_dim,

@@ -1,0 +1,17 @@
+# Gemma-4-E2B -> Gemma-4-31B (sliding-window / full-attention hybrid, kvt.models.gemma4; user 2026-10-22). One tokenizer
+# (tokenizer.json byte-identical across the two pins). Stage-1 docs: generic-mix-v1 built with the Gemma 4 tokenizer
+# (configs/pools/generic-mix-v1.toml, pin generic-mix-v1-gemma4), 32768 tokens each in that tokenizer, <bos> counted in
+# (the per-tokenizer rule of 2026-10-21, docs/DATA.md). A pair holds only what depends on its models; the recipe (sup1k
+# until the stage-1 knee sweep picks nu), evals and arms are the pipeline's (configs/pipelines/gemma4.toml).
+# Stage-1 features = the source's own K / V only (user 2026-10-22; the e2b toml's adapter "gemma4_kv"): k_src + v_src
+# on E2B's 15 KV-owning layers, so stage-1 nu counts those layers (sweep nu = 2, 4, 8, 15; docs/GEMMA4.md).
+source = "gemma-4-e2b"
+receiver = "gemma-4-31b"
+map_override = { "stage1.docs.name" = "generic-mix-v1-gemma4" }
+
+[backends]
+# Stage-2 answers (the 31B's own answers to generic-selfstudy-v1, cap 1024): OpenRouter, pinned to Crusoe's bf16
+# endpoint (configs/openrouter.toml); PAID, pending the user's OK (docs/RUN_TRACKER.md, Gemma section). Natives: local
+# HF bf16.
+answers = "openrouter:gemma4-31b-crusoe-bf16"
+natives = { "gemma-4-e2b" = "hf", "gemma-4-31b" = "hf" }
