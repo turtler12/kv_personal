@@ -420,8 +420,8 @@ def build(name: str, root: Path) -> TinyModel:
         tokenizer_id=str(path),
         tokenizer_revision=stamp["revision"], chat=r.chat, chat_options=dict(r.chat_options), thinking=r.thinking,
         seq_prefix=r.seq_prefix, weights="bf16", fp8_bwd_dtype=None, rope=dict(r.rope),
-        geometry=_geometry(r, expected), context_max=CONTEXT_MAX, hf_cache="disk", sampling=QWEN3_SAMPLING, gpus=1,
-        prefill_chunk=None, skip_modules=r.skip_modules, weight_key_remap=dict(r.weight_key_remap))
+        geometry=_geometry(r, expected), context_max=CONTEXT_MAX, hf_cache="disk", sampling=QWEN3_SAMPLING,
+        weight_gb=0.01, prefill_chunk=None, skip_modules=r.skip_modules, weight_key_remap=dict(r.weight_key_remap))
     return TinyModel(recipe=r, path=path, spec=spec, expected=expected, inv_freq=inv_freq, attention_scaling=scaling)
 
 

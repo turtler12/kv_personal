@@ -23,10 +23,10 @@ from __future__ import annotations
 import copy
 import enum
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, Literal, Protocol, TypeAlias
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, Protocol, TypeAlias
 
 import torch
 from torch import Tensor, nn
@@ -368,11 +368,11 @@ class ModelAdapter(ABC):
         [B, past + T] padding mask (left padding) or None."""
 
     def prefill(self, ids: Tensor, *, cache: NativeCache | None = None, attention_mask: Tensor | None = None,
-                position_ids: Tensor | None = None, logits_to_keep: int = 1) -> ForwardOut:
-        """``forward`` in chunks of ``self.prefill_chunk`` query tokens (exact: causal attention per chunk on the
-        growing cache). Adapters with extra cache bookkeeping (MLA indexer) override."""
-        return chunked_prefill(self, ids, cache=cache, chunk=self.prefill_chunk, attention_mask=attention_mask,
-                               position_ids=position_ids, logits_to_keep=logits_to_keep)
+                position_ids: Tensor | None = None, logits_to_keep: int = 1, chunk: int | None = None) -> ForwardOut:
+        """``forward`` in chunks of ``chunk`` (None = ``self.prefill_chunk``) query tokens (exact: causal attention
+        per chunk on the growing cache). Adapters with extra cache bookkeeping (MLA indexer) override."""
+        return chunked_prefill(self, ids, cache=cache, chunk=chunk or self.prefill_chunk,
+                               attention_mask=attention_mask, position_ids=position_ids, logits_to_keep=logits_to_keep)
 
     @abstractmethod
     def to_slots(self, cache: NativeCache, *, stride: int = 1, positions: Tensor | None = None) -> Slots:
@@ -391,12 +391,30 @@ class ModelAdapter(ABC):
         cast to ``dtype`` and place each layer on its device. ``frozen=True``: a grad-carrying immutable prefix that
         later forwards extend without copying (stage 2); ``frozen=False``: a plain cache (eval)."""
 
-    def capture_slots(self, ids: Tensor, *, stride: int = 1) -> Slots:
+    def capture_slots(self, ids: Tensor, *, stride: int = 1, chunk: int | None = None) -> Slots:
         """Stage-1 capture of unpadded ``ids`` [B, T]: the RoPE-free slots of one prefill at positions 0..T-1, every
-        ``stride``-th column. ``kvt/stats/capture.py`` calls only this (an adapter whose native prefill is not the
-        best capture path overrides it)."""
-        out = self.prefill(ids, logits_to_keep=1)
+        ``stride``-th column, ``chunk`` query tokens per forward on the growing cache (None = ``prefill_chunk``;
+        ``kvt.stats.capture.capture_chunk`` sizes it from free memory). ``kvt/stats/capture.py`` calls only this and
+        :meth:`capture_chunks` (an adapter whose native prefill is not the best capture path overrides them)."""
+        out = self.prefill(ids, logits_to_keep=1, chunk=chunk)
         return self.to_slots(out.cache, stride=stride)
+
+    def capture_chunks(self, ids: Tensor, *, stride: int, chunk: int) -> Iterator[Slots]:
+        """:meth:`capture_slots` piece by piece: piece n = the slots of tokens [n * chunk, (n + 1) * chunk) (``chunk``
+        a multiple of ``stride``), so a caller that consumes the pieces in turn (the held-out pass) never holds the
+        whole doc's slots. Default: one capture, sliced; an adapter that can strip each forward's new columns
+        (GqaAdapter) streams them instead."""
+        with torch.no_grad():
+            whole = self.capture_slots(ids, stride=stride, chunk=chunk)
+        rows, per = int(next(t for v in whole.values() for t in v if t is not None).shape[1]), chunk // stride
+        for r in range(0, rows, per):
+            yield {s: [None if t is None else t[:, r:r + per] for t in v] for s, v in whole.items()}
+
+    def capture_bytes(self) -> tuple[int, int]:
+        """(KV-cache bytes, forward activation bytes) per token of a no-grad prefill: sizing only
+        (``kvt.stats.capture.capture_chunk``). Default: the cache spec's slots in the model dtype and 0 = unknown
+        activations (the capture then chunks by ``prefill_chunk`` only)."""
+        return self.dtype.itemsize * sum(s.width * len(s.layers) for s in self.cache.slots), 0
 
     def mappable_prefix(self, length: int) -> int:
         """The longest prefix length <= ``length`` the cache can be split at (a block cache rounds down to a block
@@ -600,13 +618,78 @@ def shifted_feed(past: int, position_ids: Tensor, attention_mask: Tensor | None)
 
 def sdpa_first() -> AbstractContextManager[None]:
     """The SDPA backend priority of every adapter forward: cuDNN's fused attention first (about 1.9x flash at 32k
-    causal GQA on Hopper, forward and backward), then flash, mem-efficient, math. A GPU, shape or mask cuDNN refuses
-    falls through to the next (CPU: math), so it is portable. The same causal softmax with another tiling: outputs
-    agree to bf16 rounding (tests/perf_eq/stage1_r2_gpu_check.py)."""
-    from torch.nn.attention import SDPBackend, sdpa_kernel
+    causal GQA on Hopper, forward and backward), then flash, mem-efficient, math, keeping only the backends that work
+    on the current CUDA device (:func:`sdpa_backends`). A shape or mask a kept backend refuses falls through to the
+    next (CPU: math). The same causal softmax with another tiling: outputs agree to bf16 rounding
+    (tests/perf_eq/stage1_r2_gpu_check.py)."""
+    from torch.nn.attention import sdpa_kernel
 
-    return sdpa_kernel([SDPBackend.CUDNN_ATTENTION, SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION,
-                        SDPBackend.MATH], set_priority=True)
+    return sdpa_kernel(list(sdpa_backends(torch.cuda.current_device() if torch.cuda.is_available() else None)),
+                       set_priority=True)
+
+
+SDPA_TOL = 2e-2
+"""A fused backend's bf16 output vs math in fp32: within this share of the output scale (bf16 rounding)."""
+
+
+def sdpa_backends(index: int | None) -> tuple[Any, ...]:
+    """The SDPA priority list for CUDA device ``index`` (None: CPU, every backend; math is used there): cuDNN,
+    flash, mem-efficient, each kept when it passes its once-per-process check (``kvt.models.kernels``), then math."""
+    from torch.nn.attention import SDPBackend
+
+    from kvt.models import kernels
+
+    fused = (SDPBackend.CUDNN_ATTENTION, SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION)
+    if index is not None:
+        dev = torch.device("cuda", index)
+        fused = tuple(b for b in fused
+                      if kernels.decide(f"sdpa {b.name.lower()}", dev, lambda d, b=b: _check_sdpa(b, d)))
+    return (*fused, SDPBackend.MATH)
+
+
+def _check_sdpa(backend: Any, dev: torch.device) -> str | None:
+    """None when ``backend`` runs every attention shape the adapters use (causal; lower-right GQA on a longer cache,
+    as ``kvt.models.gqa``; a boolean mask; q/k head dim != v head dim, as MLA) forward and backward on ``dev`` and
+    matches math in fp32; a shape it refuses ("No available kernel") is fine, SDPA then falls through."""
+    import warnings
+
+    import torch.nn.functional as F
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+    from torch.nn.attention.bias import causal_lower_right
+
+    from kvt.models.kernels import close
+
+    gen = torch.Generator().manual_seed(0)
+
+    def r(*shape: int) -> Tensor:
+        return torch.randn(*shape, generator=gen).to(dev, torch.bfloat16).requires_grad_()
+
+    mask = torch.ones(64, 64, dtype=torch.bool, device=dev).tril().expand(2, 1, 64, 64)
+    cases = (("causal", (r(1, 8, 256, 128), r(1, 8, 256, 128), r(1, 8, 256, 128)), {"is_causal": True}),
+             ("gqa lower-right", (r(1, 32, 64, 128), r(1, 8, 256, 128), r(1, 8, 256, 128)),
+              {"attn_mask": causal_lower_right(64, 256), "enable_gqa": True}),
+             ("masked", (r(2, 8, 64, 128), r(2, 8, 64, 128), r(2, 8, 64, 128)), {"attn_mask": mask}),
+             ("qk 192 / v 128", (r(1, 8, 128, 192), r(1, 8, 128, 192), r(1, 8, 128, 128)), {"is_causal": True}))
+    with torch.inference_mode(False), torch.enable_grad(), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for name, (q, k, v), kw in cases:
+            try:
+                with sdpa_kernel([backend]):
+                    out = F.scaled_dot_product_attention(q, k, v, **kw)
+                    out.float().square().sum().backward()
+                torch.cuda.synchronize(dev)
+            except RuntimeError as e:
+                if "No available kernel" in str(e):
+                    continue
+                raise
+            with sdpa_kernel([SDPBackend.MATH]):
+                ref = F.scaled_dot_product_attention(q.detach().float(), k.detach().float(), v.detach().float(), **kw)
+            bad = close(out.detach(), ref, SDPA_TOL)
+            if bad is None and not all(bool(torch.isfinite(x.grad).all()) for x in (q, k, v)):
+                bad = "non-finite gradient"
+            if bad is not None:
+                return f"{name}: {bad}"
+    return None
 
 
 def exactly_one_start(ids: Sequence[int], start: Sequence[int]) -> None:

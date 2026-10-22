@@ -1,0 +1,66 @@
+# ZebraLogic (old group "short context · reasoning on"): the first 200 of the 474 items (old reason_ci.FULL_N,
+# BENCHMARKS.md), first pass 4096 -> retry 8192 (old --retry-oob-from 4096 --max-new 8192). chance "none": 3-6 options
+# per question; the plot computes it from the scored items (old tools/chance_levels.py).
+# on  = thinking on (Qwen3, GLM): the letter after the reasoning block;
+# off = the visible chain of thought of a never-thinking receiver (old Mistral `zebralogic_cot`: its own bench of the
+#       same items without task splits, sampled with the `think` profile), so its output is long.
+# traces = the receiver's thinking-on rows on the task train / val splits (configs/evals/long.toml explains traces).
+# Format: configs/evals/short.toml header.
+
+extends = "_defaults"
+
+[zebralogic]
+input = "short"
+output = "long"
+bench = "zebralogic"
+modes = ["off", "on"]
+label = "ZebraLogic"
+chance = "none"
+n = 200
+split = "ctx"
+order = "bench"
+score_after_think = false
+data = ["eval-raw"]
+[zebralogic.prompt]
+context = "Solve the following logic puzzle.\n\n{puzzle}"
+question = "Question: {question}"
+strip_before_instruction = false
+
+[zebralogic.on]
+mode = "generate"
+format = "chat"
+sampling = "think"
+budget_first = 4096
+budget_retry = 8192
+scorer = "letter"
+task_splits = true
+[zebralogic.on.prompt]
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+
+[zebralogic.off]
+bench = "zebralogic_cot"
+mode = "generate"
+format = "chat"
+sampling = "think"              # visible CoT samples with the thinking profile
+budget_first = 4096
+budget_retry = 8192
+scorer = "letter"
+task_splits = false
+[zebralogic.off.prompt]
+answer_pattern = 'Answer:\s*\**\s*\(?([A-J])\b'
+boxed_fallback = true
+
+[zebralogic.traces]
+think = "on"
+mode = "traces"
+format = "chat"
+sampling = "think"
+budget_first = 1088
+budget_retry = "none"
+scorer = "none"
+task_splits = true
+n = 465
+[zebralogic.traces.prompt]
+chat_instruction = "\n\nAnswer with the letter of the correct option, in the form \"Answer: X\"."

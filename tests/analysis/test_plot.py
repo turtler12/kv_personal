@@ -1,7 +1,8 @@
-"""The config-driven plot renders from a fixture result tree: bars / order / names from the real pair configs; each
-bar = a direct ClusterBoot (GlobalsConfig.plot) over EVERY target item its arm has, with ``n=k`` / ``n=k/N``
+"""The config-driven plot renders from a fixture result tree: bars / order / names from the real pair configs and the
+jobs; each bar = a direct ClusterBoot (GlobalsConfig.plot) over EVERY target item its arm has, with ``n=k`` / ``n=k/N``
 (DECISIONS #38); paired differences on the common items only; the screen target; chance and qonly lines; footer mix
-warnings; a mixed harness lock refuses that group only; not-fitted maps; the "trained <= L" caption; the ladder kind."""
+warnings; a mixed harness lock refuses that group only; not-fitted maps; the "trained <= L" caption; several pairs in
+one plot (the receiver ladder: one hue per receiver, light = map, solid = native) and the arm classes a plot draws."""
 
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from kvt.analysis.plot import PairArtifacts, PlotInputs, build_table, plot
+from kvt.analysis.plot import MAP_TINTS, PairArtifacts, PlotInputs, _tint, build_table, plot
 from kvt.analysis.results import item_list_of, pairing
 from kvt.analysis.stats import ClusterBoot
 from kvt.config.load import build, load_evals, load_models
@@ -28,11 +29,12 @@ REF = {"qwen3-4b": ArtifactRef(key="1111222233334444", digest="aaaabbbbccccdddd"
        "qwen3-8b": ArtifactRef(key="5555666677778888", digest="eeeeffff00001111")}
 N_ITEMS = 24
 N_BOOT = RULES.plot.n_boot
-EVAL_IDS = ("hellaswag", "zebralogic", "quality_off", "deveval")    # suite (plot) order
+MAP4 = "Qwen3-1.7B→Qwen3-4B map (sup1k)"    # the pair's generic map bar
+EVAL_IDS = ("hellaswag@off", "zebralogic@on", "quality@off", "deveval@off")    # the job's (plot) order
 
 
 def _items(eid: str) -> list[BenchItem]:
-    opts = {"hellaswag": 4, "quality_off": 4, "zebralogic": None, "deveval": 0}[eid]
+    opts = {"zebralogic": None, "deveval": 0, "bcb": 0}.get(eid.split("@")[0], 4)
     out = []
     for i in range(N_ITEMS):
         k = (3 + i % 3) if opts is None else opts
@@ -41,15 +43,19 @@ def _items(eid: str) -> list[BenchItem]:
     return out
 
 
-ITEMS = {e: item_list_of(_items(e)) for e in EVAL_IDS}
+ITEMS = {e: item_list_of(_items(e)) for e in (*EVAL_IDS, "quality@on", "bcb@off")}
+
+
+ARMS = ["native:source", "map:sup1k", "native:receiver", "qonly:receiver"]   # the ladder jobs' arms
 
 
 def _pipeline(screen_n: int | None = None, plots: list[dict] | None = None, jobs: list[dict] | None = None
               ) -> PipelineConfig:
+    jobs = jobs or [{"pair": PAIR, "maps": ["sup1k"], "controls": [], "evals": list(EVAL_IDS)}]
     return build(PipelineConfig, {
         "name": "fixture", "gpus": 1, "retries": 0, "retry_backoff_s": [], "allow_paid": False, "screen_n": screen_n,
-        "jobs": jobs or [{"pair": PAIR, "maps": ["sup1k"], "controls": [], "evals": list(EVAL_IDS)}],
-        "plots": plots or [{"name": "fixture-pair", "kind": "pair", "pair": PAIR}],
+        "jobs": [{"arms": ARMS, "think": ["off"], **j} for j in jobs],
+        "plots": plots or [{"name": "fixture-pair", "pairs": [PAIR], "arms": ["natives", "generic", "qonly"]}],
         "speed": {}})
 
 
@@ -97,9 +103,9 @@ def _tree(root: Path, **over: dict) -> dict[str, dict[str, dict[str, float]]]:
     for k, eid in enumerate(EVAL_IDS):
         out[eid] = {}
         for j, (name, arm) in enumerate(arms.items()):
-            if name == "qonly" and eid in ("hellaswag",):
+            if name == "qonly" and eid in ("hellaswag@off",):
                 continue
-            kw = {"seed": 10 * k + j, "lock": "a" * 12 if eid == "deveval" else None}
+            kw = {"seed": 10 * k + j, "lock": "a" * 12 if eid == "deveval@off" else None}
             kw.update(over.get(f"{eid}/{name}", {}))
             out[eid][name] = _fill(root, eid, arm, {"src": 0.3, "map": 0.5, "recv": 0.8, "qonly": 0.2}[name], **kw)
     return out
@@ -116,19 +122,21 @@ def _same(got, want) -> None:  # noqa: ANN001
 
 
 def test_pair_plot_full(tmp_path: Path) -> None:
-    vals = _tree(tmp_path, **{"zebralogic/src": {"gpu": "NVIDIA H100"}})
+    vals = _tree(tmp_path, **{"zebralogic@on/src": {"gpu": "NVIDIA H100"}})
     pipe = _pipeline()
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
     assert [g.eval_id for g in t.groups] == list(EVAL_IDS)
     g = t.groups[1]                                        # zebralogic
-    assert [b.label for b in g.bars] == ["Qwen3-1.7B native", "KVLingo generic (sup1k)", "Qwen3-4B native"]
+    assert [b.label for b in g.bars] == ["Qwen3-1.7B native", MAP4, "Qwen3-4B native"]
     assert all(b.status == "ok" and b.n_label == f"n={N_ITEMS}" for b in g.bars) and g.N == N_ITEMS
-    assert g.qonly is not None
-    boot = _boot("zebralogic", vals["zebralogic"]["map"])
-    _same(g.bars[1].stat, boot.mean_ci(vals["zebralogic"]["map"]))
-    _same(g.bars[1].diffs["vs native:source"], boot.diff_ci(vals["zebralogic"]["map"], vals["zebralogic"]["src"]))
+    assert [q.arm for q in g.qonly] == []                  # qonly only on long-input datasets (rows exist here too)
+    assert [q.arm for q in t.groups[2].qonly] == ["qonly:qwen3-4b"]                          # quality@off
+    boot = _boot("zebralogic@on", vals["zebralogic@on"]["map"])
+    _same(g.bars[1].stat, boot.mean_ci(vals["zebralogic@on"]["map"]))
+    z = vals["zebralogic@on"]
+    _same(g.bars[1].diffs["vs native:qwen3-1.7b"], boot.diff_ci(z["map"], z["src"]))
     gap = g.bars[1].diffs["gap_recovered"]
-    _same(gap, boot.gap_recovered(vals["zebralogic"]["map"], vals["zebralogic"]["src"], vals["zebralogic"]["recv"],
+    _same(gap, boot.gap_recovered(z["map"], z["src"], z["recv"],
                                   require_sig=False, require_positive=False))
     assert t.groups[2].chance == 0.25                      # quality_off: configured
     assert g.chance == pytest.approx(np.mean([1 / (3 + i % 3) for i in range(N_ITEMS)]))   # computed from options
@@ -137,7 +145,7 @@ def test_pair_plot_full(tmp_path: Path) -> None:
     assert h.bars[0].stat is not None and h.bars[0].stat.clusters == N_ITEMS
     assert any("mixes gpu" in w and "Qwen3-1.7B native" in w for w in t.warnings)
     assert any(line.startswith("scorers:") and "deveval@v2-clean" in line for line in t.footer)
-    assert any(line.startswith("sup1k = preset kvlingo") and "trained <= " in line for line in t.subtitle)
+    assert any("sup1k = KVLingo, preset kvlingo" in line and "trained <= " in line for line in t.subtitle)
     out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "plots" / "p-full.png", inputs=_inputs(tmp_path))
     assert out.exists() and out.stat().st_size > 10_000
     js = json.loads(out.with_suffix(".json").read_text())
@@ -148,30 +156,30 @@ def test_pair_plot_full(tmp_path: Path) -> None:
 def test_every_arm_shows_all_its_items(tmp_path: Path) -> None:
     """DECISIONS #38: no forced intersection; a partial arm is drawn on its own items with n=k/N, the complete arms on
     all of theirs, and paired statistics use only the common items."""
-    vals = _tree(tmp_path, **{"zebralogic/map": {"n": 16}, "deveval/map": {"n": 5}})
+    vals = _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}, "deveval@off/map": {"n": 5}})
     pipe = _pipeline()
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
     z = t.groups[1]
     src, m, recv = z.bars
     assert (m.status, m.have, m.want, m.n_label) == ("partial", 16, N_ITEMS, f"n=16/{N_ITEMS}")
-    _same(m.stat, _boot("zebralogic", vals["zebralogic"]["map"]).mean_ci(vals["zebralogic"]["map"]))
-    _same(src.stat, _boot("zebralogic", vals["zebralogic"]["src"]).mean_ci(vals["zebralogic"]["src"]))
+    _same(m.stat, _boot("zebralogic@on", vals["zebralogic@on"]["map"]).mean_ci(vals["zebralogic@on"]["map"]))
+    _same(src.stat, _boot("zebralogic@on", vals["zebralogic@on"]["src"]).mean_ci(vals["zebralogic@on"]["src"]))
     assert src.stat is not None and src.stat.n == N_ITEMS and src.status == "ok"
-    d = m.diffs["vs native:source"]
+    d = m.diffs["vs native:qwen3-1.7b"]
     assert d is not None and d.n == 16
-    common = _boot("zebralogic", vals["zebralogic"]["map"])
-    _same(d, common.diff_ci(vals["zebralogic"]["map"], vals["zebralogic"]["src"]))
+    common = _boot("zebralogic@on", vals["zebralogic@on"]["map"])
+    _same(d, common.diff_ci(vals["zebralogic@on"]["map"], vals["zebralogic@on"]["src"]))
     assert "1 arm(s) incomplete" in z.note
     js = t.to_json()
-    assert js["groups"][1]["bars"][1]["diffs"]["vs native:source"]["n"] == 16
+    assert js["groups"][1]["bars"][1]["diffs"]["vs native:qwen3-1.7b"]["n"] == 16
 
 
 def test_screen_target(tmp_path: Path) -> None:
-    _tree(tmp_path, **{"zebralogic/map": {"n": 16}, "deveval/map": {"n": 5}})
+    _tree(tmp_path, **{"zebralogic@on/map": {"n": 16}, "deveval@off/map": {"n": 5}})
     pipe = _pipeline(screen_n=10)
     t = build_table(pipe.plots[0], pipe, phase="screen", inputs=_inputs(tmp_path))
     z = t.groups[1]
-    assert z.N == 10 and z.n == N_ITEMS and all(b.status == "ok" for b in z.bars) and "(screen of 24)" in z.label
+    assert z.N == 10 and z.n == N_ITEMS and all(b.status == "ok" for b in z.bars) and "(screen of 24)" in z.detail
     d = t.groups[3]
     assert d.N == 10 and (d.bars[1].status, d.bars[1].n_label) == ("partial", "n=5/10") and d.bars[1].stat is not None
     assert "screen" in t.title
@@ -180,7 +188,7 @@ def test_screen_target(tmp_path: Path) -> None:
 
 
 def test_mixed_harness_lock_refuses_that_group_only(tmp_path: Path) -> None:
-    _tree(tmp_path, **{"deveval/map": {"lock": "b" * 12}})
+    _tree(tmp_path, **{"deveval@off/map": {"lock": "b" * 12}})
     pipe = _pipeline()
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
     d = t.groups[3]
@@ -200,24 +208,38 @@ def test_unfitted_map_is_pending(tmp_path: Path) -> None:
 def test_ladder(tmp_path: Path) -> None:
     for receiver, seed in (("qwen3-4b", 1), ("qwen3-8b", 2)):
         arms = _arms(receiver)
-        _fill(tmp_path, "quality_off", arms["src"], 0.3, seed=0)
-        _fill(tmp_path, "quality_off", arms["map"], 0.5, seed=seed)
-        _fill(tmp_path, "quality_off", arms["recv"], 0.8, seed=seed + 10)
-    jobs = [{"pair": f"qwen3-1.7b__{r}", "maps": ["sup1k"], "controls": [], "evals": ["quality_off"]}
+        _fill(tmp_path, "quality@off", arms["src"], 0.3, seed=0)
+        _fill(tmp_path, "quality@off", arms["map"], 0.5, seed=seed)
+        _fill(tmp_path, "quality@off", arms["recv"], 0.8, seed=seed + 10)
+    jobs = [{"pair": f"qwen3-1.7b__{r}", "maps": ["sup1k"], "controls": [], "evals": ["quality@off"]}
             for r in ("qwen3-4b", "qwen3-8b")]
-    plots = [{"name": "ladder", "kind": "ladder", "source": "qwen3-1.7b", "receivers": ["qwen3-4b", "qwen3-8b"],
-              "map": "sup1k"}]
+    plots = [{"name": "ladder", "pairs": [f"qwen3-1.7b__{r}" for r in ("qwen3-4b", "qwen3-8b")]}]
     pipe = _pipeline(plots=plots, jobs=jobs)
     arts = {f"qwen3-1.7b__{r}": PairArtifacts(maps={"sup1k": REF[r]}) for r in ("qwen3-4b", "qwen3-8b")}
     t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path, artifacts=arts))
     (g,) = t.groups
-    assert [b.label for b in g.bars] == ["Qwen3-1.7B native", "Qwen3-1.7B→Qwen3-4B map", "Qwen3-4B native",
-                                         "Qwen3-1.7B→Qwen3-8B map", "Qwen3-8B native"]
-    assert all(b.status == "ok" for b in g.bars)
-    assert set(g.bars[3].diffs) >= {"vs native:source", "vs native:qwen3-8b"}
+    assert [b.label for b in g.bars] == ["Qwen3-1.7B native", MAP4, "Qwen3-4B native", MAP4.replace("4B", "8B"),
+                                         "Qwen3-8B native"]
+    assert all(b.status == "ok" for b in g.bars) and not g.qonly        # default arms: natives + generic maps
+    assert set(g.bars[3].diffs) >= {"vs native:qwen3-1.7b", "vs native:qwen3-8b", "gap_recovered"}
+    src, m4, n4, m8, n8 = g.bars                           # one hue per receiver: light map, solid native
+    assert (src.face, src.edge) == ("white", "black") and n4.face == n4.edge == m4.edge != n8.face == m8.edge
+    assert m4.face == _tint(n4.face, MAP_TINTS[0]) and m8.face == _tint(n8.face, MAP_TINTS[0]) and not m4.hatch
+    assert "Qwen3-1.7B → Qwen3-4B / Qwen3-8B" in t.title and "light = map" in t.rule_box
     out = plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "ladder.png",
                inputs=_inputs(tmp_path, artifacts=arts))
     assert out.exists()
+
+
+def test_arm_classes(tmp_path: Path) -> None:
+    """``PlotConfig.arms`` picks the arm classes drawn; the default is natives + generic maps (no qonly line)."""
+    _tree(tmp_path)
+    pipe = _pipeline(plots=[{"name": "natives", "pairs": [PAIR], "arms": ["natives"]},
+                            {"name": "dflt", "pairs": [PAIR]}])
+    only, dflt = (build_table(c, pipe, phase="full", inputs=_inputs(tmp_path)) for c in pipe.plots)
+    assert [b.arm for b in only.groups[1].bars] == ["native:qwen3-1.7b", "native:qwen3-4b"] and not only.groups[1].qonly
+    assert pipe.plots[1].arms == ("natives", "generic") and [b.role for b in dflt.groups[1].bars] == [
+        "source", "map", "receiver"] and not dflt.groups[1].qonly and "hatched" not in dflt.rule_box
 
 
 def test_legacy_bars_are_labelled(tmp_path: Path) -> None:
@@ -226,15 +248,53 @@ def test_legacy_bars_are_labelled(tmp_path: Path) -> None:
 
     from kvt.analysis.plot import Bar
 
-    b = Bar(arm="native:source", role="source", label="Qwen3-1.7B native", legend="", face="", edge="", alpha=1.0,
+    b = Bar(arm="native:qwen3-1.7b", pair=PAIR, role="source", label="Qwen3-1.7B native", face="", edge="", hatch="",
             stat=None, status="ok", env={"code_commit": ["dd434e7e"]})
     assert (b.legacy, b.tick_label) == ("none", "Qwen3-1.7B native")
     old = replace(b, env={"code_commit": ["legacy"]})
     assert (old.legacy, old.tick_label) == ("all", "Qwen3-1.7B native (LEGACY)")
     mix = replace(b, env={"code_commit": ["dd434e7e", "legacy"]})
     assert (mix.legacy, mix.tick_label) == ("part", "Qwen3-1.7B native (part LEGACY)")
-    _tree(tmp_path, **{"zebralogic/src": {"commit": "legacy"}})
+    _tree(tmp_path, **{"zebralogic@on/src": {"commit": "legacy"}})
     pipe = _pipeline()
     bars = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path)).to_json()["groups"][1]["bars"]
-    assert [(x["label"], x["legacy"]) for x in bars] == [("Qwen3-1.7B native (LEGACY)", "all"),
-                                                         ("KVLingo generic (sup1k)", "none"), ("Qwen3-4B native", "none")]
+    assert [(x["label"], x["legacy"]) for x in bars] == [("Qwen3-1.7B native (LEGACY)", "all"), (MAP4, "none"),
+                                                         ("Qwen3-4B native", "none")]
+
+
+def test_sections_shading_reasoning_and_omitted(tmp_path: Path) -> None:
+    """Sections = the dataset's input length (short / long context; a generation eval sits under its own input
+    length), one dataset's two reasoning modes side by side (off first), background = output length (reasoning on =>
+    long, else the dataset's tag), an eval with no rows in the pass left out and named in the footer, and one
+    provenance line for arms that share it."""
+    arms = _arms()
+    for k, eid in enumerate(("quality@on", "deveval@off", "hellaswag@off", "quality@off", "zebralogic@on")):
+        for j, name in enumerate(("src", "map", "recv")):
+            _fill(tmp_path, eid, arms[name], 0.5, seed=10 * k + j, lock="a" * 12 if eid == "deveval@off" else None)
+    order = ["quality@on", "deveval@off", "hellaswag@off", "bcb@off", "quality@off", "zebralogic@on"]     # bcb: no rows
+    pipe = _pipeline(jobs=[{"pair": PAIR, "maps": ["sup1k"], "controls": [], "evals": order}])
+    t = build_table(pipe.plots[0], pipe, phase="full", inputs=_inputs(tmp_path))
+    assert [(g.eval_id, g.section, g.label, g.reasoning, g.output) for g in t.groups] == [
+        ("hellaswag@off", "short context", "HellaSwag", False, "short"),
+        ("zebralogic@on", "short context", "ZebraLogic", True, "long"),
+        ("quality@off", "long context", "QuALITY", False, "short"),
+        ("quality@on", "long context", "QuALITY", True, "long"),
+        ("deveval@off", "long context", "DevEval (code)", False, "long")]
+    assert t.omitted == ("bcb@off",)
+    assert "omitted (no rows in this pass): BigCodeBench (code) (reasoning off; bcb@off)" in t.footer
+    assert any(line.startswith("every arm: backend hf;") and "commit dd434e7e" in line for line in t.footer)
+    js = t.to_json()
+    assert js["omitted"] == ["bcb@off"]
+    assert [g["output"] for g in js["groups"]] == ["short", "long", "short", "long", "long"]
+    assert plot(pipe.plots[0], pipe, phase="full", out=tmp_path / "mixed.png", inputs=_inputs(tmp_path)).exists()
+
+
+def test_output_length() -> None:
+    """``EvalSpec.output_len`` (the background): reasoning on is always long, else the dataset's ``output``; in the
+    configs every choice eval is short output and every code / math / summary eval long."""
+    ev = list(EVALS.evals.values())
+    assert all(e.output_len == ("long" if e.thinking else e.output) for e in ev)
+    on, off = EVALS.evals["quality@on"], EVALS.evals["quality@off"]
+    assert (on.output, on.output_len, off.output, off.output_len) == ("short", "long", "short", "short")
+    assert all(e.output_len == "short" for e in ev if e.mode == "choice")
+    assert all(e.output_len == "long" for e in ev if e.scorer in ("deveval", "bcb", "math500", "qmsum_judge"))

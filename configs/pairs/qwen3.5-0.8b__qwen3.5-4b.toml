@@ -1,45 +1,12 @@
 # Qwen3.5-0.8B -> Qwen3.5-4B (Gated DeltaNet hybrid, branch qwen35-mapper; scratchpads/qwen35/PLAN.md): one tokenizer,
 # local HF bf16. Stage-1 docs: generic-mix-v1 built with the Qwen3.5 tokenizer (configs/pools/generic-mix-v1.toml),
-# 32768 tokens each in that tokenizer (map_override below: each tokenizer its own doc set). sup1k = the canonical
-# generic recipe of the Qwen3 ladder (kvlingo); its stage 1 nu counts BLOCKS of (L, L, L, F) on this pair
-# (kvt/methods/reldepth_ridge.py reldepth_bands). Evals are not wired for the hybrid yet (no decode state).
+# 32768 tokens each in that tokenizer (map_override below: each tokenizer its own doc set). Its map recipes (stage-1 nu
+# counts BLOCKS of (L, L, L, F) on this pair, kvt/methods/reldepth_ridge.py reldepth_bands) are the Qwen3.5 section of
+# configs/recipes.toml; evals, maps and arms are the pipeline's (configs/pipelines/qwen3.5.toml).
 source = "qwen3.5-0.8b"
 receiver = "qwen3.5-4b"
 map_override = { "stage1.docs.name" = "generic-mix-v1-qwen3.5" }
-arms = ["native:source", "map:sup1k", "native:receiver"]
 
 [backends]
 answers = "hf"
 natives = { "qwen3.5-0.8b" = "hf", "qwen3.5-4b" = "hf" }
-
-[maps.sup1k]
-preset = "kvlingo"
-evals = "selection"
-# TEMPORARY (lead, 2026-10-21): the first real signal = the h-feature STAGE-1 map at nu = 2 blocks, no stage 2. Remove
-# this override for the trained recipe (kvlingo: nu 8 + rank-16 KL adapter).
-override = { "stage1.nu" = 2, "stage2" = "none" }
-
-# Stage 2 on top of the SAME stage-1 map (h features, nu = 2 blocks; stage1_key shared with sup1k, so its base map is
-# restored, not refitted): the kvlingo rank-16 KL adapter on the receiver's own generic-selfstudy-v1 answers. A
-# separate entry so sup1k's stage-1-only run key (39aa08c0bb4c5ba7) stays valid (Q35-S2RUN, 2026-10-21).
-[maps.sup1k_s2]
-preset = "kvlingo"
-evals = "selection"
-override = { "stage1.nu" = 2 }
-
-# One-knob contrast vs sup1k_s2: stage1.nu 2 -> 3 blocks (map ~45% of B's prefill), same answers / stage 2 (Q35 critic
-# round 1, 2026-10-22).
-[maps.sup1k_s2_nu3]
-preset = "kvlingo"
-evals = "selection"
-override = { "stage1.nu" = 3 }
-
-# One-knob contrast vs sup1k_s2: stage2.optim.lr 3e-4 -> 1e-3 (constant, early stop), same nu = 2 stage 1 / answers
-# (Q35 critic round 1, 2026-10-22).
-[maps.sup1k_s2_lr1e3]
-preset = "kvlingo"
-evals = "selection"
-override = { "stage1.nu" = 2, "stage2.optim.lr" = 0.001 }
-
-[evals]
-suite = "core13"

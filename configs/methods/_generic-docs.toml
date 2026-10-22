@@ -1,7 +1,7 @@
 # The canonical stage-1 doc set of every generic recipe: 200 + 32 docs of 32768 tokens IN THE PAIR'S OWN TOKENIZER at
 # stride 16 (1017 rc base). "generic-mix-v1" = the pool built with the Qwen3-1.7B tokenizer (the Qwen pairs); a pair
 # with another tokenizer names its own build of the same rule (configs/pools/generic-mix-v1.toml) with map_override
-# "stage1.docs.name" (configs/pairs). An extends base.
+# "stage1.docs.name" (configs/pairs: the pool cut with its tokenizer is a model-dependent rule). An extends base.
 seed = 0
 [stage1.docs]
 source = "pool"

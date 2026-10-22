@@ -1,8 +1,8 @@
 # Named, pinned OpenRouter endpoints (kvt.config.schema.OpenRouterEndpoint). Every request sends
 # provider.order = [provider], allow_fallbacks = false and the quantization; the served dated slug is pinned from the
 # first row of a set and drift is refused. identity() = slug + provider + quantization + reasoning (in the answers and
-# native result keys); rpm / workers are rate mechanics and legacy (default false) a usage rule: a legacy endpoint is
-# read-only (migrated rows resolve to it; no pair backend may name it, so it never generates).
+# native result keys); rpm / workers are rate mechanics. A `legacy = true` endpoint (default false) would be read-only
+# (it only names the served endpoint of migrated rows; no pair backend may name it); none is declared.
 #
 # rpm rule (old tools/or_native.py LIMITED_ENDPOINTS / LIMITED_RPM, measured 2026-10-18): OpenRouter limits a new
 # account to ~20 req/min per model on SOME endpoints (z-ai/glm-5.3 on z-ai, akashml, atlas-cloud, parasail fp8);
@@ -42,23 +42,6 @@ thinking_modes = ["on"]
 reasoning_returned = "full"
 rpm = 600
 workers = 24
-
-# LEGACY, read-only: the sail-research FP8 endpoint that served part of the migrated GLM-5.3 policy answers
-# (tools/or_glm53_par.sh split rows over z-ai/fp8 + sail-research/fp8) and the GLM-5.3 natives other than ZebraLogic.
-# Declared only so migrated rows' served provider resolves to a named endpoint (the GLM pair's [backends].legacy);
-# legacy = true: no pair backend may name it. Not limited -> unthrottled.
-["legacy-glm5.3-sail-research-fp8"]
-model = "glm5.3"
-slug = "z-ai/glm-5.3"
-provider = "sail-research"
-quantization = "fp8"
-reasoning = {}
-effort = "high"
-thinking_modes = ["on"]
-reasoning_returned = "full"
-rpm = 600
-workers = 24
-legacy = true
 
 # QMSum key-fact judge (old tools/qmsum_score.py JUDGE_MODEL = "google/gemini-2.5-flash", REASONING =
 # {"max_tokens": 1024, "exclude": true}: it reasons, the reasoning is not returned; temperature 0 and max_tokens 4096 are

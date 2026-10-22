@@ -50,8 +50,8 @@ class StepKey:
 
 @dataclass(frozen=True)
 class Resources:
-    """What a step holds while it runs. ``gpus`` = contiguous devices (pair layout: Qwen fit 1, Mistral fit 3, GLM
-    8; scoring 0); ``tokens`` = named concurrency tokens (``openrouter:<endpoint>``, ``io_heavy``)."""
+    """What a step holds while it runs. ``gpus`` = contiguous devices (derived from GPU memory,
+    ``kvt.models.placement.pair_layout``: e.g. Qwen 1, Mistral 3 x H200 / 2 x B300, GLM 8 x H200; scoring 0); ``tokens`` = named concurrency tokens (``openrouter:<endpoint>``, ``io_heavy``)."""
 
     gpus: int
     cpu_threads: int

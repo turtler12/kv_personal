@@ -1,5 +1,5 @@
 """The one held-out pass of stage 1 over the select docs (never an eval benchmark): per doc, ONE prefill per model
-serves every map, both for
+(or a read of its slots from the per-model slot cache, :mod:`kvt.stats.slot_cache`) serves every map, both for
 
 * content-space NRMSE (diagnostic; also decides ``intercept = "auto"``): every map predicts the receiver's slots
   from the source's at ``GlobalsConfig.docs.select_stride`` and ``sqrt(sum (pred - ref)^2 / sum ref^2)`` is
@@ -37,7 +37,7 @@ from kvt.methods.base import Stage1Context
 from kvt.methods.ridge import stage1_rules
 from kvt.models.base import Slots
 from kvt.models.placement import free_bytes
-from kvt.stats.capture import doc_slots, free_device_memory
+from kvt.stats.capture import Lookup, capture_chunk, free_device_memory
 from kvt.stats.moments import round_features
 from kvt.store.checkpoint import hexf, unhexf
 
@@ -81,6 +81,11 @@ def _strided(slots: Slots, stride: int, length: int | None = None) -> Slots:
 def _only(slots: Slots, names: set[str]) -> Slots:
     """``slots`` restricted to ``names`` (the rest is freed at once: Qwen3.5 records slots no map reads, 32k tokens)."""
     return {s: per for s, per in slots.items() if s in names}
+
+
+def _cat(pieces: list[Slots]) -> Slots:
+    return {s: [None if t is None else torch.cat([p[s][layer] for p in pieces], dim=1) for layer, t in enumerate(per)]
+            for s, per in pieces[0].items()}
 
 
 def _rounded(slots: Slots) -> Slots:
@@ -151,64 +156,75 @@ def heldout_pass(maps: Mapping[str, SlotMap], ctx: Stage1Context, *, tag: str, n
 
 def _run(maps: Mapping[str, SlotMap], ctx: Stage1Context, out: dict[str, Heldout], hashed: Future[dict[str, str]],
          todo: range, *, name: str, tag: str, nll: bool, stride: int) -> None:
-    """The doc loop of :func:`heldout_pass` over ``todo``, checkpointed after every doc once the digests are hashed."""
+    """The doc loop of :func:`heldout_pass` over ``todo``, checkpointed after every doc once the digests are hashed.
+    Source and receiver go in lockstep, one piece of :func:`~kvt.stats.capture.capture_chunk` tokens at a time (the
+    whole doc when it fits, as on 32k docs), each piece's NRMSE sums added before the next piece is prefilled or
+    read, so the doc's slots are never all held (the boundary NLL keeps the source's: it maps the whole prefix).
+    Both models' slots come through the slot cache (``kvt.stats.capture.Lookup``), the next doc prefetched."""
     docs = ctx.docs()
     src, tgt = ctx.models()
     dev = src.input_device
     need = sum(lm.W.numel() * lm.W.element_size() for m in maps.values() for lm in m.layers)
-    reads = {sl for m in maps.values() for lm in m.layers for _, sl in lm.inputs}       # captured slots kept per doc:
+    reads = {sl for m in maps.values() for lm in m.layers for _, sl in lm.inputs}       # captured slots kept per piece:
     writes = {lm.target_slot for m in maps.values() for lm in m.layers}                # what the maps read / write
     # resident: every map on the device once. Else (Qwen3.5 nu 1..6: 51-94 GiB of maps) the maps stay on the host and
     # move one layer at a time (NRMSE and NLL each), and the receiver's references wait on the host: the peak is one
     # map layer, not one map + every reference (an 80 GB card shared with another job)
     resident = need <= 0.5 * free_bytes(dev)
     on_dev = {k: m.to(dev) for k, m in maps.items()} if resident else dict(maps)
-
+    s_look, t_look = Lookup(src, 1 if nll else stride), Lookup(tgt, stride)   # the boundary NLL maps every token
+    chunk = capture_chunk([src, tgt], (1, max(len(docs.select[i].ids) for i in todo)), stride)
     t0 = time.time()
     for i in todo:
-        ids = torch.tensor([list(docs.select[i].ids)], dtype=torch.long)
-        L = ids.shape[1]
-        s_full = _only(doc_slots(src, ids, stride=1 if nll else stride), reads)   # the NLL maps the whole prefix
+        ids = docs.select[i].ids
+        L = len(ids)
+        for d in docs.select[i:i + 2]:          # this doc (first in the queue), then the next one ahead
+            s_look.prefetch(d.ids, chunk)
+            t_look.prefetch(d.ids, chunk)
+        kept: list[Slots] = []
+        doc: dict[str, dict[str, Tensor]] = {k: {} for k in on_dev}
         with torch.no_grad():
-            s_nrmse = _rounded(s_full if stride == 1 or not nll else _strided(s_full, stride))
-            t_nrmse = _rounded(_only(doc_slots(tgt, ids, stride=stride), writes))
-            if not resident:
-                t_nrmse = {s: [None if t is None else t.cpu() for t in per] for s, per in t_nrmse.items()}
-            doc: dict[str, dict[str, Tensor]] = {k: {} for k in maps}
-            values: dict[str, float] = {}
-            if nll:
-                prefix = _strided(s_full, 1, L - 2)
-                ids_t = ids.to(tgt.input_device)
-                positions = torch.arange(L - 2, dtype=torch.long)
-            for k in maps:
-                m = on_dev[k]
-                _accumulate(m, s_nrmse, t_nrmse, doc[k], dev)
-                if nll and out[k].invalid is None:
-                    cache = mapped_cache(prefix, m, tgt, positions=positions, map_dtype=src.dtype,
-                                         cache_dtype=src.dtype, frozen=False)
-                    logits = tgt.forward(ids_t[:, L - 2:L - 1], cache,
-                                         position_ids=torch.tensor([[L - 2]], device=tgt.input_device)).logits
-                    values[k] = float(F.cross_entropy(logits[:, -1, :].float(), ids_t[:, L - 1]).item())
-                    del cache, logits
-                del m
-            del s_nrmse, t_nrmse
-            if nll:
-                del prefix
+            for s_piece, t_piece in zip(s_look.pieces(ids, chunk), t_look.pieces(ids, chunk), strict=True):
+                s_piece, t_piece = _only(s_piece, reads), _only(t_piece, writes)   # Qwen3.5: slots no map reads
+                s_nrmse = _rounded(s_piece if s_look.stride == stride else _strided(s_piece, stride))
+                t_nrmse = _rounded(t_piece)
+                if not resident:
+                    t_nrmse = {s: [None if t is None else t.cpu() for t in per] for s, per in t_nrmse.items()}
+                for k, m in on_dev.items():
+                    _accumulate(m, s_nrmse, t_nrmse, doc[k], dev)
+                del s_nrmse, t_nrmse, t_piece
+                if nll:
+                    kept.append(s_piece)
+                del s_piece
             names = [(k, s) for k in doc for s in doc[k]]
             sums = torch.stack([doc[k][s] for k, s in names]).tolist() if names else []   # one sync per doc
             for (k, s), (err, ref) in zip(names, sums, strict=True):
                 acc = out[k].sums.setdefault(s, [0.0, 0.0])
                 acc[0] += err
                 acc[1] += ref
-            for k, value in values.items():
-                if math.isfinite(value):
-                    out[k].nlls.append(value)
-                else:
-                    out[k].invalid = f"select doc {i}: next-token NLL must be finite"
-        del s_full
+            if nll:
+                prefix = _strided(kept[0] if len(kept) == 1 else _cat(kept), 1, L - 2)
+                del kept
+                ids_t = torch.tensor([list(ids)], dtype=torch.long, device=tgt.input_device)
+                positions = torch.arange(L - 2, dtype=torch.long)
+                for k, m in on_dev.items():
+                    if out[k].invalid is not None:
+                        continue
+                    cache = mapped_cache(prefix, m, tgt, positions=positions, map_dtype=src.dtype,
+                                         cache_dtype=src.dtype, frozen=False)
+                    logits = tgt.forward(ids_t[:, L - 2:L - 1], cache,
+                                         position_ids=torch.tensor([[L - 2]], device=tgt.input_device)).logits
+                    value = float(F.cross_entropy(logits[:, -1, :].float(), ids_t[:, L - 1]).item())
+                    del cache, logits
+                    if math.isfinite(value):
+                        out[k].nlls.append(value)
+                    else:
+                        out[k].invalid = f"select doc {i}: next-token NLL must be finite"
+                del prefix
         free_device_memory()
         if hashed.done() or i == todo[-1]:     # the state names its maps: saved once their digests are in
             ctx.ckpt.save(name, {}, {"docs_done": i + 1, "docs_sha": docs.sha, "digests": hashed.result(), "nll": nll,
                                      "maps": {k: h.state() for k, h in out.items()}})
         if (i + 1) % 8 == 0 or i + 1 == len(docs.select):
-            ctx.log(f"held-out pass ({tag}) docs {i + 1}/{len(docs.select)}, {time.time() - t0:.0f}s")
+            ctx.log(f"held-out pass ({tag}) docs {i + 1}/{len(docs.select)}, {time.time() - t0:.0f}s (slot cache "
+                    f"hits: source {s_look.hits}, receiver {t_look.hits})")

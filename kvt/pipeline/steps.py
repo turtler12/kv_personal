@@ -22,6 +22,7 @@ from kvt.pipeline.base import StepKey
 if TYPE_CHECKING:
     from kvt.config.schema import EvalSpec, ModelSpec, PairConfig, SpeedConfig
     from kvt.evals.run import Loaded
+    from kvt.models.placement import Gpus
     from kvt.pipeline.base import StepContext
     from kvt.pipeline.dag import Node, PlanContext
     from kvt.train.base import Stage2Data
@@ -148,8 +149,9 @@ def _weights(node: Node, ctx: PlanContext) -> StepBody:
 
 
 # ------------------------------------------------------------------------------------------------- shared helpers
-def local_devices(n: int) -> tuple[str, ...] | None:
-    """None on a GPU host (the layout / ``ModelSpec.gpus`` decide placement), ``("cpu",)`` without CUDA."""
+def local_devices() -> tuple[str, ...] | None:
+    """None on a GPU host (the derived layout decides placement, ``placement.step_layout``), ``("cpu",)`` without
+    CUDA."""
     import torch
 
     return None if torch.cuda.is_available() else ("cpu",)
@@ -233,9 +235,12 @@ class AnswersBody(_Body):
             from kvt.gen.local import LocalGenerator
             from kvt.models import registry
             from kvt.models.base import Placement
+            from kvt.models.placement import stage_tokens, step_layout
 
-            devs = local_devices(self.recv.gpus) or tuple(f"cuda:{i}" for i in range(self.recv.gpus))
-            adapter = registry.load(self.recv, Placement(devs), speed=sctx.speed)
+            devs = local_devices()
+            place = Placement(devs) if devs else step_layout(None, self.recv, stage_tokens(rules),
+                                                             train=False).placement("receiver")
+            adapter = registry.load(self.recv, place, speed=sctx.speed)
             gen = LocalGenerator.from_adapter(adapter, speed=sctx.speed, loop=rules.loop)
         index = extend_seed_index(read_index_map(self.header), [r.id for r in self.rows])
         try:
@@ -298,7 +303,7 @@ class FitBody(_Body):
         from kvt.fit import Models, fit, load_record, moments
         from kvt.pipeline.ledger import LedgerStopSignal
 
-        devs = local_devices(self.fi.pair.layout.fit.gpus)
+        devs = local_devices()
         if self.stats_only:
             moments(self.fi, Models(self.fi, sctx.speed, train=False, devices=devs), speed=sctx.speed, log=sctx.log)
             return
@@ -377,13 +382,16 @@ class ControlBody(_Body):
                               load_traces(spec, tgt, "task_train", n=d.n_train, rules=rules),
                               load_traces(spec, tgt, "task_val", n=d.n_heldout, rules=rules), tgt, tok,
                               train_key=str(keys["train"]), val_key=str(keys["val"]))
-        devs = local_devices(self.pair.layout.fit.gpus)
+        from kvt.models.placement import stage_tokens, step_layout
+
+        devs = local_devices()
         loader = None if devs is None else (
             lambda spec_, place, train: registry.load(spec_, Placement(devs), train=train, speed=sctx.speed))
         rows = sum(len(e.cont) for e in (*data.train, *data.heldout))
         teacher = memo_for(sctx.speed, device=devs[0] if devs else "cuda:0", receiver=tgt.name,
                            need_bytes=rows * len(tok) * 2)
-        cctx = ControlContext(pair=self.pair, name=self.name, source=src, receiver=tgt, layout=self.pair.layout.fit,
+        cctx = ControlContext(pair=self.pair, name=self.name, source=src, receiver=tgt,
+                              layout=step_layout(src, tgt, stage_tokens(rules), train=True),
                               data=data, teacher=teacher, control_key=self.key,
                               out_dir=paths.hot(paths.control_rel(self.pair.name, self.key)),
                               ckpt=Checkpoint(job_key("control", self.key, {}), {"data": data.sha}, owner=self.key),
@@ -449,9 +457,9 @@ class EvalBody(_Body):
 
     # -- the arm --------------------------------------------------------------------------------------------------
     def arm(self):  # noqa: ANN201 - an ArmId, or None while its map / control does not exist
-        if self._arm is None:
-            self._arm = self._resolve() or False
-        return self._arm or None
+        if self._arm is None:   # a miss is not cached: the map / control may be fitted later in this process
+            self._arm = self._resolve()
+        return self._arm
 
     def _resolve(self):  # noqa: ANN202
         from kvt.config.schema import BackendId
@@ -472,8 +480,7 @@ class EvalBody(_Body):
         if kind == "map":
             from kvt.fit import fit_inputs, map_ref
 
-            rkey = pair.maps[name].legacy_run_key or fit_inputs(ctx, pair.name, name).run_key
-            ref = map_ref(pair, name, rkey)
+            ref = map_ref(pair, fit_inputs(ctx, pair.name, name).run_key)
             if ref is None:
                 return None
             return ArmId(kind="mapped", label=label, model=pair.receiver, backend=hf, source=pair.source,
@@ -527,8 +534,7 @@ class EvalBody(_Body):
         pair = self.pair
         if arm.kind == "control":
             return (paths.control_rel(pair.name, arm.control_key),)   # type: ignore[union-attr]
-        legacy = pair.maps[str(self.args["arm"]).split(":", 1)[1]].legacy_run_key   # type: ignore[union-attr]
-        return ((paths.legacy_map_rel if legacy else paths.map_rel)(pair.name, arm.map_run_key),)   # type: ignore[union-attr]
+        return (paths.map_rel(pair.name, arm.map_run_key),)   # type: ignore[union-attr]
 
     def result_key(self) -> str | None:
         base = self.base()
@@ -589,7 +595,7 @@ class EvalBody(_Body):
         if held is None or held[0] != (arm, speed):
             release_arm()
             _HELD["arm"] = ((arm, speed), load_arm(self.spec, arm, self.pair, models=self.models(), speed=speed,
-                                                   rules=self.ctx.rules, devices=local_devices(1)))
+                                                   rules=self.ctx.rules, devices=local_devices()))
         loaded: Loaded = _HELD["arm"][1]   # type: ignore[index]
         if loaded.generator is None and self.spec.mode != "choice" and loaded.decoder is not None:
             loaded.generator = LocalGenerator.from_adapter(loaded.decoder, speed=speed, loop=self.ctx.rules.loop)
@@ -659,7 +665,9 @@ class ScoreBody(EvalBody):
 # ------------------------------------------------------------------------------------------------- plot
 @dataclass
 class PlotBody(_Body):
-    """One plot of the pipeline over every artifact its pairs have (``kvt.analysis.plot``)."""
+    """One plot of the pipeline over every artifact its pairs have (``kvt.analysis.plot``). Its key is the plot's
+    config only, so it is done when its files exist AND were drawn over the same terminal steps it depends on now
+    (``plan_deps`` in its JSON): adding evals or arms to a pipeline redraws the plot."""
 
     def __post_init__(self) -> None:
         self.cfg = next(p for p in self.ctx.pipeline.plots if p.name == str(self.args["plot"]))
@@ -673,26 +681,37 @@ class PlotBody(_Body):
     def outputs(self) -> tuple[str, ...]:
         return (self._rel("png"), self._rel("json"))
 
+    def _plan_deps(self) -> str:
+        from kvt.config.keys import h16
+
+        return h16(sorted(str(d) for d in self.node.deps))
+
     def done(self) -> bool:
+        import json
+
         from kvt import paths
 
-        return all(paths.hot(r).exists() for r in self.outputs())
+        if not all(paths.hot(r).exists() for r in self.outputs()):
+            return False
+        try:
+            return json.loads(paths.hot(self._rel("json")).read_text()).get("plan_deps") == self._plan_deps()
+        except (OSError, ValueError, AttributeError):
+            return False
 
     def artifacts(self) -> dict[str, object]:
         from kvt.analysis.plot import PairArtifacts
         from kvt.evals.arms import ArtifactRef
         from kvt.fit import fit_inputs, map_ref
-        from kvt.pipeline.dag import plot_pairs
 
         out = {}
-        for name in plot_pairs(self.cfg):
+        for name in self.cfg.pairs:
             pair = self.ctx.pairs.get(name)
             if pair is None:
                 continue
             maps, ctrls = {}, {}
-            for m, e in pair.maps.items():
+            for m in pair.maps:
                 try:
-                    ref = map_ref(pair, m, e.legacy_run_key or fit_inputs(self.ctx, name, m).run_key)
+                    ref = map_ref(pair, fit_inputs(self.ctx, name, m).run_key)
                 except Exception as err:  # noqa: BLE001 - a map whose inputs do not exist yet is "not fitted"
                     log.info("plot %s: map %s unresolved (%s)", self.cfg.name, m, err)
                     ref = None
@@ -724,6 +743,12 @@ class PlotBody(_Body):
                             items_of=lambda spec: item_list_of(eval_items_of(self.ctx, spec, "eval")),
                             bench_version=lambda b: bench(b).version, configs=configs_root(self.ctx.path))
         out = plot(self.cfg, self.ctx.pipeline, phase=self.phase, out=paths.hot(self._rel("png")), inputs=inputs)  # type: ignore[arg-type]
+        import json
+
+        from kvt.store.atomic import write_json_atomic
+
+        table = paths.hot(self._rel("json"))
+        write_json_atomic(table, {**json.loads(table.read_text()), "plan_deps": self._plan_deps()})
         sctx.log(f"plot -> {out}")
 
 
@@ -775,7 +800,7 @@ def _stream_mates(p: Any, node: Node, led: Any, ran: set[str]) -> list[Node]:
     return [m for m in mates if body.streams_with(m.body(), speed, step_context(m, p.ctx, led).speed)]
 
 
-def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
+def run_step(pipeline: Path, key: str, *, from_runner: bool, gpus: Gpus | None = None) -> int:
     """``kvt step <key> --pipeline P``: rebuild the DAG, find the node (refused when the frozen plan disagrees) and
     run its body with a ledger heartbeat. From the runner the process then runs every further node the runner gave
     it (its ledger rows are ``running`` with this pid: eval nodes of the same arm, ``kvt.pipeline.runner`` Batches) on
@@ -793,7 +818,7 @@ def run_step(pipeline: Path, key: str, *, from_runner: bool) -> int:
     from kvt.pipeline.runner import OOM_ERROR, OOM_EXIT, planned, step_context
     from kvt.store import sync, writer
 
-    p = planned(pipeline)
+    p = planned(pipeline, gpus)
     node: Node | None = p.node(key)
     led = Ledger()
     prev: dict[str, object] | None = None

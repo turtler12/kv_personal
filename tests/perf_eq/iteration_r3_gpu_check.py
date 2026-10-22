@@ -27,9 +27,9 @@ def main() -> None:
     pair = sys.argv[1] if len(sys.argv) > 1 else "qwen3-1.7b__qwen3-8b"
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 8
     nus = tuple(int(x) for x in (sys.argv[3] if len(sys.argv) > 3 else "2,4,8,16").split(","))
-    p = load_pair(pair)
-    pf = Perf(p, next(m for m, e in p.maps.items() if e.legacy_run_key is None), n, log=lambda s: None)
-    ctx, out, moments = pf._stage1_context(n, None)
+    p = load_pair(pair, maps=("sup1k",))
+    pf = Perf(p, "sup1k", n, log=lambda s: None)
+    ctx, out, moments, _ = pf._stage1_context(n, None)
     moments()
     cfg = pf.method.stage1
     _sync()

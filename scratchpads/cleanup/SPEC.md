@@ -20,14 +20,16 @@ There are two layers. Nothing is hidden in code.
    It is loaded as one `GlobalsConfig`. A key hashes only the globals sections the artifact actually reads.
 2. **Run-specific configs: real choices only.**
    - `models/` (one file per checkpoint);
-   - `pairs/` (source, receiver, layout, backends, maps, controls, which evals, which arms, plot names);
+   - `pairs/` (ONLY what depends on the two models: source, receiver, layout, backends, model-specific map rules `map_override`);
+   - `recipes.toml` (the named map / control recipes every pair shares: `{preset, tasks=[…], evals scope, override}`);
    - `methods/`: presets for stage 1 × stage 2. Task variants are ONE template per method plus a small per-bench table (n_train, n_select, trace_tokens, …);
-   - `controls/`: A+FT / A+LoRA presets. A pair lists `{preset, tasks=[…]}`;
+   - `controls/`: A+FT / A+LoRA presets (named with their tasks in `recipes.toml`);
    - `prompts/` (prompt sets with visible instruction templates);
    - `evals/` (bench id, mode, budgets, n, scorer, prompt template);
-   - `pipelines/`.
+   - `pipelines/`: jobs (pair, recipes, evals = eval ids / suites + item caps, arms) and plots.
 
 Rules:
+- **Pairs are model-dependent only.** The pair never decides which evals, maps, controls or arms run: the pipeline job does. Evals are two axes: the DATASET (`configs/evals`: bench, items, prompt, scorer, `input` / `output` length tags) and the THINKING mode (`off` / `on`); a job picks datasets / suites (`evals`, a pin `<dataset>@<mode>` allowed) and modes (`think`), eval id `<dataset>@<mode>`; `--plan` refuses a mode a model cannot serve (Mistral `think = ["off"]`, GLM-5.3 `["on"]`).
 - Run-defining fields have no defaults in run configs; `extends` keeps presets short.
 - A change that adds a variant never re-keys existing artifacts. Loss terms, adapters and stoppers are tagged unions or maps, and an absent entry means off.
 - Speed knobs live in `[speed]`. They are never hashed, are `"auto"`-sized and exact up to float/GPU noise.
@@ -56,7 +58,7 @@ Rules:
 ## 4. Thinking and supervision
 - **Model thinking:** `ModelSpec.thinking` is `toggle | always | never`.
 - **Endpoint thinking:** an OpenRouter endpoint declares `thinking_modes`, `reasoning_returned` and `effort`.
-- **One resolver:** `resolve_thinking` decides every mode, or refuses at `--plan`. Thinking-off evals on always-think models must be substituted or dropped in the pair config.
+- **One resolver:** `resolve_thinking` decides every mode, or refuses at `--plan`. Thinking-off evals on always-think models must be substituted or dropped in the job's evals.
 - **Turn splitting:** only `ChatFormat.split_turn / join_turn / strip_think` split think from answer, on token ids, per family.
 - **What stage 2 supervises:** `cont.supervise = think | answer | both`, `cont.window = turn_prefix | span`, `supervise_question`, `on_unclosed = drop | error`.
   - `both` = the whole turn (the legacy behaviour). On never-thinking models it is the answer.
@@ -94,13 +96,13 @@ Rules:
 - **Paid steps** need `allow_paid = true` in the pipeline.
 
 ## 8. Evals, scoring, plots
-- **Configs:** evals are listed in `configs/evals`. The pair config picks `evals` (which ones) and `arms` (natives, generic maps, task maps, controls) independently. Defaults = what was actually run, so they are cache hits.
+- **Configs:** evals are listed in `configs/evals` (one table per dataset, a sub-table per thinking mode). The pipeline (or job) picks `evals` + `think` (which datasets, which modes) and `arms` (natives, generic maps, task maps, controls) independently, with no pair default. The shipped jobs = what was actually run.
 - **Task maps and controls:** evaluated on their own bench by default.
 - **Rows:**
   - keyed by item id;
   - item order is a non-hashed fill order;
   - first pass, then an out-of-budget retry;
-  - screen (first 100), then full, automatically (`stop_after_screen` optional).
+  - screen (first `screen_n`), then full, automatically; `pass = "screen"` stops after the screens. The pipeline's `evals` (every job's unless it sets its own) and `pass` are the two lines the user edits to iterate (docs/RUN.md); a node's key depends only on its (eval, arm, n).
 - **Plots:**
   - one config-driven `kvt plot` (pair | ladder);
   - each bar uses every item that arm has, with its own doc-clustered CI and a tiny `n=` label;

@@ -1,8 +1,8 @@
 """Stage-1 docs per tokenizer in the shipped configs (rule of 2026-10-21) and the untouched stage-2 prompt set.
 
-* every current (non-legacy) generic map of the Qwen, Mistral and GLM pairs takes 32768-token docs from the pool built
-  with ITS OWN tokenizer (``configs/pools/generic-mix-v1.toml`` builds); no pair remaps the length; the legacy entries keep the recipe they
-  were fitted with (31500 / 31488 tokens on the Qwen-cut pool) and their run keys;
+* every generic pool recipe (``configs/recipes.toml``), resolved for the Qwen, Mistral and GLM pairs, takes 32768-token
+  docs from the pool built with THAT PAIR's tokenizer (``configs/pools/generic-mix-v1.toml`` builds; the pair's
+  ``map_override``); no pair remaps the length;
 * ``generic-selfstudy-v1`` (stage 2) is byte-for-byte what it was: TOML bytes, assembled prompts and ``prompt_sha``.
 """
 
@@ -15,33 +15,27 @@ from pathlib import Path
 import pytest
 
 from kvt import paths
-from kvt.config.load import load_model, load_pair, load_prompts, read_toml, to_dict
+from kvt.config.load import load_model, load_pair, load_prompts, read_toml, recipe_table, to_dict
 from kvt.data.pool import load_rule
 
 POOLS = load_rule().builds
 CANONICAL = {"qwen3-1.7b__qwen3-8b": "generic-mix-v1", "ministral-3b__mistral-128b": "generic-mix-v1-mistral-128b",
-             "glm4.7-flash__glm5.3": "generic-mix-v1-glm5.3"}
-LEGACY = {("ministral-3b__mistral-128b", "legacy_sup1k_nu16_bos"): ("rc-fdbb2bdf6ef3", 31500),
-          ("ministral-3b__mistral-128b", "legacy_sup1k"): ("rc-f6d4a0544319", 31500),
-          ("ministral-3b__mistral-128b", "legacy_sup1k_nu16"): ("rc-534afba18e33", 31500),
-          ("glm4.7-flash__glm5.3", "legacy_sup1k"): ("rc-0d2800dd76de", 31488),
-          ("glm4.7-flash__glm5.3", "legacy_sup1k_nu16"): ("rc-76cf888b3325", 31488)}
+             "glm4.7-flash__glm5.3": "generic-mix-v1-glm5.3", "qwen3.5-0.8b__qwen3.5-4b": "generic-mix-v1-qwen3.5"}
+GENERIC = ("sup1k", "sup1k_nu16", "smoke")
+"""The generic pool recipes (task recipes read task docs; the method smokes are 0.6B-pair recipes)."""
 
 
 @pytest.mark.parametrize("pair", sorted(CANONICAL))
 def test_current_maps_use_their_tokenizers_pool_at_32768(pair: str) -> None:
-    p = load_pair(pair)
-    pool = CANONICAL[pair]
     assert set(POOLS) == set(CANONICAL.values())
-    assert "stage1_context_len" not in read_toml(paths.configs_dir() / "pairs" / f"{pair}.toml")
-    current = {n: e for n, e in p.maps.items()     # the generic maps (task maps read task docs)
-               if e.legacy_run_key is None and n != "smoke" and e.method.stage1.docs.source == "pool"}
-    assert {"sup1k"} <= set(current)
-    for name, e in current.items():
-        docs = e.method.stage1.docs
+    assert set(GENERIC) <= set(recipe_table()["maps"])
+    p = load_pair(pair, maps=GENERIC)
+    pool = CANONICAL[pair]
+    for name in ("sup1k", "sup1k_nu16"):
+        docs = p.maps[name].method.stage1.docs
         assert (docs.source, docs.name, docs.context_len, docs.n_train, docs.n_select) == ("pool", pool, 32768, 200,
                                                                                          32), name
-    assert "smoke" not in p.maps or p.maps["smoke"].method.stage1.docs.name == pool
+    assert p.maps["smoke"].method.stage1.docs.name == pool
 
 
 @pytest.mark.parametrize("pair", sorted(CANONICAL))
@@ -60,19 +54,6 @@ def test_the_pool_tokenizer_is_the_pairs(pair: str) -> None:
     except OSError:
         pytest.skip("tokenizer files not in the local HF cache")
     assert len(set(fps.values())) == 1, fps
-
-
-@pytest.mark.parametrize(("pair", "name"), sorted(LEGACY))
-def test_legacy_entries_keep_their_recipe(pair: str, name: str) -> None:
-    key, length = LEGACY[(pair, name)]
-    e = load_pair(pair).maps[name]
-    assert e.legacy_run_key == key
-    docs = e.method.stage1.docs
-    assert (docs.name, docs.context_len) == ("generic-mix-v1", length)
-    rc = paths.repo_root() / "scratchpads" / "cleanup" / "legacy_rc"
-    hits = [f for f in rc.glob("*.json") if json.loads(f.read_text()).get("run_hash") == key.removeprefix("rc-")]
-    for f in hits:
-        assert json.loads(f.read_text())["base"]["context_len"] == length
 
 
 def test_no_pair_remaps_the_stage1_length() -> None:

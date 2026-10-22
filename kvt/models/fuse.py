@@ -77,8 +77,12 @@ def _bound(compiled: Callable[..., Any], mod: nn.Module) -> Callable[..., Any]:
 
 def fuse_elementwise(model: nn.Module) -> None:
     """Compile ``model``'s RMSNorms, MLPs and RoPE functions for CUDA (module doc); idempotent. A model with no CUDA
-    parameter is left as it is."""
-    if not any(p.is_cuda for p in model.parameters()):
+    parameter, or on a device where a compiled RMSNorm fails its once-per-process check against eager
+    (``kvt.models.kernels``: Inductor / Triton cannot build for it), is left as it is."""
+    from kvt.models.kernels import decide
+
+    dev = next((p.device for p in model.parameters() if p.is_cuda), None)
+    if dev is None or not decide("inductor fusion", dev, _check_compile):
         return
     for mod in model.modules():
         params = list(mod.parameters())
@@ -90,3 +94,19 @@ def fuse_elementwise(model: nn.Module) -> None:
         fn = getattr(modeling, name, None)
         if fn is not None and not getattr(fn, "kvt_fused", False):
             setattr(modeling, name, _cuda_only(fn))
+
+
+def _rms(x: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
+    h = x.float()
+    return w * (h * torch.rsqrt(h.pow(2).mean(-1, keepdim=True) + 1e-6)).to(x.dtype)
+
+
+def _check_compile(dev: torch.device) -> str | None:
+    """``kvt.models.kernels`` check: a dynamic-shape compiled RMSNorm on ``dev`` matches eager."""
+    from kvt.models.kernels import close
+
+    gen = torch.Generator().manual_seed(0)
+    x, w = torch.randn(3, 5, 256, generator=gen).to(dev, torch.bfloat16), torch.randn(256).to(dev, torch.bfloat16)
+    with torch.inference_mode(False):
+        got = torch.compile(_rms, dynamic=True)(x, w)
+    return close(got, _rms(x, w), 2e-2)

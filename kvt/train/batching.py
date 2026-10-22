@@ -22,6 +22,13 @@ Supervised rows = ``Example.mask`` (the only loss mask; built by ``kvt/data/exam
 exactly those rows; a teacher memo entry holds every continuation row, so one entry serves any mask. Index tensors are
 built on the host and sent with non-blocking copies from page-locked memory, so a forward never waits on the host.
 
+Long context: the map runs ``Stage2Speed.map_chunk`` prefix tokens at a time (``bridge.map_chunked``; row-wise, so
+exact), so its fp32 intermediates never exist for the whole prefix; memory is linear in the prefix (about the source
+slots plus two to three receiver caches per token, :class:`Footprint`) and the plan (:func:`resolve_speed`) picks
+the chunk, recompute, the held-out source cache and packs from the room on the device, with the receiver's saved
+activations per token measured (:func:`saved_bytes_per_token`), not assumed. The teacher and source prefills follow
+the adapters' ``prefill_chunk``.
+
 :class:`PairObjective` ties the forwards to a mapper, the teacher memo and the held-out source cache: the training
 objective of ``kl_distill`` and the shared held-out KL evaluator. A mapper is the TrainableMap (training path: fp32,
 frozen grad-carrying prefix) or a SlotMap applied at ``map_dtype`` (eval path: a plain cache, as the old HeteroFold /
@@ -48,6 +55,7 @@ from kvt.models.base import ModelAdapter, PerLayerTrace, Slots
 from kvt.models.placement import free_bytes, on_device
 from kvt.train.base import StudentOut, TeacherMemo, TeacherOut
 from kvt.train.loss_terms import LOSS_TERMS, compute_loss, selection_kl_per_example, traced
+from kvt.train.teacher import TeacherCache
 
 
 # ------------------------------------------------------------------------------------------------- example fields
@@ -88,18 +96,6 @@ def recompute_layers(layers: Sequence[nn.Module], enabled: bool) -> Iterator[Non
 
 
 # ------------------------------------------------------------------------------------------------- objective
-@dataclass(frozen=True)
-class Stage2Speed:
-    """Resolved exact speed knobs of one stage 2 (recorded, never hashed)."""
-
-    recompute: bool
-    src_cache_bytes: int
-    pack_bytes: int = 0         # estimated bytes of one packed forward (0: one example per forward)
-
-    def record(self) -> dict[str, object]:
-        return dict(self.__dict__)
-
-
 class PairObjective:
     """The stage-2 objective over a (source, receiver) pair (module doc).
 
@@ -117,9 +113,10 @@ class PairObjective:
         self.src_cache_bytes = 0
         self.head = output_head(tgt)
         self._head_checked = False
-        self._sizes = stage2_sizes(src, tgt)
         self.packable = speed.pack_bytes > 0 and not speed.recompute and all(
             callable(getattr(a, "pack", None)) for a in (src, tgt))
+        if isinstance(teacher, TeacherCache) and speed.memo_bytes is not None:   # the plan's share of the room
+            teacher.budget = min(teacher.budget, speed.memo_bytes)
 
     def rows(self, ex: Example) -> Tensor | None:
         """The supervised rows of ``ex`` on ``device`` (None = every row), built once per example."""
@@ -234,14 +231,15 @@ class PairObjective:
     # -------------------------------------------------------------------------------------------- student
     def packs(self, examples: Sequence[Example]) -> list[list[int]]:
         """``examples`` (indices) grouped into packed forwards: first fit, in order, while a pack's estimated bytes
-        (:func:`example_bytes`) stay within ``speed.pack_bytes``; one example per forward when the pair cannot pack
-        (an adapter without ``pack``, recompute on). Exact: every example's outputs are those of its own forward."""
+        (``Stage2Speed.example_bytes``) stay within ``speed.pack_bytes``; one example per forward when the pair cannot
+        pack (an adapter without ``pack``, recompute on). Exact: every example's outputs are those of its own
+        forward."""
         if not self.packable:
             return [[i] for i in range(len(examples))]
         packs: list[list[int]] = []
         room: list[int] = []
         for i, e in enumerate(examples):
-            need = example_bytes(e, *self._sizes)
+            need = self.speed.example_bytes(e)
             j = next((j for j, r in enumerate(room) if r >= need), None)
             if j is None:
                 packs.append([i])
@@ -261,7 +259,8 @@ class PairObjective:
         p, c = [len(e.prefix) for e in exs], [len(e.cont) for e in exs]
         positions = torch.cat([torch.arange(n, device=dev) for n in p])
         cache = bridge.mapped_cache(self.source(exs, heldout=heldout), mapper, tgt, positions=positions,
-                                    map_dtype=map_dtype, frozen=not isinstance(mapper, SlotMap))
+                                    map_dtype=map_dtype, frozen=not isinstance(mapper, SlotMap),
+                                    chunk=self.speed.map_chunk)
         ids = _ids([t for e in exs for t in e.cont], dev)
         pos = torch.cat([torch.arange(a, a + b, device=dev) for a, b in zip(p, c, strict=True)])[None]
         rows = [self.rows(e) for e in exs]
@@ -357,12 +356,8 @@ class PairObjective:
 
 
 # ------------------------------------------------------------------------------------------------- speed
-GPU_SHARE = 0.5            # share of the free device memory a training forward may plan for
-HOST_SHARE = 0.25          # CPU training: share of MemAvailable
-SRC_CACHE_SHARE = 0.35     # "auto" held-out source cache: share of the free memory (the rest of it after GPU_SHARE
-                           # and the teacher memo's ``teacher.AUTO_SHARE``)
-ACT_SLOTS = 32             # saved activations of a frozen receiver layer per continuation token, in cache-slot bytes
-RECOMPUTE_MARGIN = 2       # "auto" recompute: off when the longest example fits this many times over without it
+HEADROOM = 0.1          # share of the available memory no plan uses (allocator fragmentation, kernel workspaces)
+MIN_MAP_CHUNK = 1024    # fewest prefix tokens per map chunk (a GEMM of >= 1024 rows runs at full rate on any GPU)
 
 
 def output_head(adapter: ModelAdapter) -> nn.Module:
@@ -397,50 +392,190 @@ def available_bytes(device: torch.device | str) -> int:
     return free_bytes(dev) + cached
 
 
-def example_bytes(e: Example, s_tok: int, t_tok: int, vocab: int, act_tok: int | None = None) -> int:
-    """Estimated bytes of one train example's forward + backward (bf16 caches, fp32 map and logits; per-token slot
-    bytes ``s_tok`` / ``t_tok`` of the source / receiver): per prefix token source slots x3 + receiver slots x9 (fp32
-    mapped prefix, its grad, the cast cache), per continuation token logits ``vocab * 16`` (student + grad + fp32
-    teacher) + receiver slots x``ACT_SLOTS`` (the activations a frozen layer saves for its input gradient; ``act_tok``
-    = the receiver's own estimate of those bytes per token when it has one, :func:`stage2_sizes`)."""
-    act = ACT_SLOTS * t_tok if act_tok is None else act_tok
-    return len(e.prefix) * (3 * s_tok + 9 * t_tok) + len(e.cont) * (16 * vocab + act)
+def room_bytes(device: torch.device | str, free: int | None = None) -> int:
+    """What every stage-2 memory plan (:func:`resolve_speed`, the teacher memo) sizes from: the available memory of
+    ``device`` (:func:`available_bytes`; ``free`` overrides it, for tests) less ``HEADROOM`` of it."""
+    return int((1 - HEADROOM) * (available_bytes(device) if free is None else free))
 
 
-def stage2_sizes(src: ModelAdapter, tgt: ModelAdapter) -> tuple[int, int, int, int | None]:
-    """(source bytes / prefix token, receiver bytes / prefix token, vocab, receiver activation bytes / continuation
-    token or None) for :func:`example_bytes`: an adapter's ``stage2_token_bytes(role)`` / ``stage2_act_bytes()`` when
-    it defines them (a hybrid whose capture slots are not what stage 2 holds, ``kvt.models.qwen3_5``), else the cache's
-    ``bytes_per_token`` and the ``ACT_SLOTS`` proxy."""
-    def tok(a: ModelAdapter, role: str) -> int:
-        f = getattr(a, "stage2_token_bytes", None)
-        return int(f(role)) if callable(f) else a.cache.bytes_per_token(2)
+def saved_bytes_per_token(adapter: ModelAdapter, tokens: int = 64) -> int:
+    """Bytes autograd keeps per continuation token of a student forward without recompute: every frozen layer's
+    saved activations (for its input gradient) and the continuation's keys and values. Counted, not guessed, so it
+    holds for any architecture (MoE routing, MLA latents, fused ops): the unique storages saved in forwards of
+    ``tokens`` and ``2 * tokens`` tokens over a one-token grad-carrying prefix, differenced (weights excluded)."""
+    model, spec, dev = adapter.model, adapter.cache, adapter.input_device
+    skip = {t.untyped_storage().data_ptr() for t in (*model.parameters(), *model.buffers())}
 
-    act = getattr(tgt, "stage2_act_bytes", None)
-    return tok(src, "source"), tok(tgt, "receiver"), vocab_size(tgt), int(act()) if callable(act) else None
+    def saved(n: int) -> int:
+        seen: dict[int, int] = {}
+
+        def pack(t: Tensor) -> Tensor:
+            st = t.untyped_storage()
+            if st.data_ptr() not in skip:
+                seen[st.data_ptr()] = st.nbytes()
+            return t
+
+        prefix = {s.name: [torch.zeros(1, 1, s.width, device=adapter.layer_devices[i], requires_grad=s.trainable)
+                           if i in s.layers else None for i in range(spec.n_layers)] for s in spec.slots}
+        with adapter.grad_context(), torch.autograd.graph.saved_tensors_hooks(pack, lambda t: t):
+            cache = adapter.from_slots(prefix, positions=torch.zeros(1, dtype=torch.long), dtype=adapter.dtype,
+                                       frozen=True)
+            adapter.forward(torch.zeros(1, n, dtype=torch.long, device=dev), cache,
+                            position_ids=torch.arange(1, n + 1, device=dev)[None], logits_to_keep=1)
+        return sum(seen.values())
+
+    return max(0, (saved(2 * tokens) - saved(tokens)) // tokens)
+
+
+@dataclass(frozen=True)
+class Footprint:
+    """Estimated bytes per token of one stage-2 forward + backward on the training device, in units of the slot
+    widths (``s`` / ``t`` = source / receiver cache bytes per token over every layer) and of the receiver's MEASURED
+    saved activations ``act`` per continuation token (:func:`saved_bytes_per_token`):
+
+    * ``prefix`` = s + max(s, 3 t): the source prefill's slots and their stacked copy (source phase, 2 s); then the
+      source slots the map's backward reads plus, at most, the receiver cache and the mapped RoPE slots still in fp32
+      (map phase), the cache and the copies flash attention saves (student forward), or the fp32 prefix gradients
+      (backward): 2-3 t (measured on Qwen3 1.7B -> 8B at 32k: s + 2.2 t at the peak);
+    * ``map_token`` = 3 t per token of the map chunk in flight (one slot group's fp32 product, centred, mean and
+      residual terms; measured 1.8 t);
+    * ``cont`` = act (+ one layer's activations and gradients in flight in backward, 2 act / L) + 16 V (bf16 student
+      logits, fp32 log-softmaxes and the gradient, the teacher's logits);
+    * ``cont_recompute`` = the checkpointed layer inputs (L d) + one re-run layer and its gradients (3 act / L) + 16 V;
+    * ``teacher_row`` = one teacher memo row (d, the receiver dtype);
+    * ``logits`` = the 16 V of ``cont`` / ``cont_recompute`` (on the training device; the rest follows the layers)."""
+
+    source: int
+    prefix: int
+    map_token: int
+    cont: int
+    cont_recompute: int
+    teacher_row: int
+    logits: int = 0
+
+    def example(self, e: Example, *, recompute: bool) -> int:
+        """Estimated bytes of ``e``'s forward + backward, outside the map chunk in flight."""
+        return len(e.prefix) * self.prefix + len(e.cont) * (self.cont_recompute if recompute else self.cont)
+
+
+def stage2_token_bytes(a: ModelAdapter, role: str) -> int:
+    """Bytes stage 2 holds per prefix token in ``a``'s slots as ``role`` (``"source"`` / ``"receiver"``): the adapter's
+    ``stage2_token_bytes(role)`` when it defines one (a hybrid whose capture slots are not what stage 2 holds,
+    ``kvt.models.qwen3_5``), else every cache slot in the model dtype."""
+    f = getattr(a, "stage2_token_bytes", None)
+    return int(f(role)) if callable(f) else a.cache.bytes_per_token(a.dtype.itemsize)
+
+
+def footprint(src: ModelAdapter, tgt: ModelAdapter, *, probe: bool) -> Footprint:
+    """The pair's :class:`Footprint` (``probe=False``: no activation probe, ``act`` = 0, for held-out-only plans)."""
+    item = tgt.dtype.itemsize
+    s, t = stage2_token_bytes(src, "source"), stage2_token_bytes(tgt, "receiver")
+    n_layers, d, vocab = tgt.cache.n_layers, int(output_head(tgt).weight.shape[1]), vocab_size(tgt)
+    own_act = getattr(tgt, "stage2_act_bytes", None)
+    act = (int(own_act()) if callable(own_act) else saved_bytes_per_token(tgt)) if probe else 0
+    return Footprint(source=s, prefix=s + max(s, 3 * t), map_token=3 * t, cont=act + 2 * act // n_layers + 16 * vocab,
+                     cont_recompute=n_layers * d * item + 3 * act // n_layers + 16 * vocab, teacher_row=d * item,
+                     logits=16 * vocab)
+
+
+def device_shares(src: ModelAdapter, tgt: ModelAdapter, fp: Footprint, device: torch.device) -> dict[torch.device, float]:
+    """Per device the pair sits on, the largest share of one forward's :class:`Footprint` bytes it holds: of the prefix
+    part, the source slots by the source's layers per device and the receiver terms by the receiver's; of the
+    continuation part, the saved activations by the receiver's layers and the logits on ``device``. ``{device: 1}``
+    when everything shares one device; the shares of a split pair sum to more than 1 (each is a maximum)."""
+    def by_layer(a: ModelAdapter) -> dict[torch.device, float]:
+        devs = [torch.device(d) for d in a.layer_devices]
+        return {d: devs.count(d) / len(devs) for d in set(devs)}
+
+    ss, rs = by_layer(src), by_layer(tgt)
+    devs = set(ss) | set(rs) | {device}
+    if len(devs) == 1:
+        return {device: 1.0}
+    rec_prefix, rec_cont = fp.prefix - fp.source, fp.cont - fp.logits
+    return {d: max((ss.get(d, 0.0) * fp.source + rs.get(d, 0.0) * rec_prefix) / max(fp.prefix, 1),
+                   (rs.get(d, 0.0) * rec_cont + (fp.logits if d == device else 0)) / max(fp.cont, 1))
+            for d in devs}
+
+
+@dataclass(frozen=True)
+class Stage2Speed:
+    """Resolved exact speed knobs of one stage 2 (recorded, never hashed): recompute, the held-out source cache, the
+    pack bound with the per-token bytes packs are planned with (0: one example per forward), and ``map_chunk`` =
+    prefix tokens per map application (None: the whole prefix at once; ``bridge.map_chunked``); ``memo_bytes`` = the
+    teacher memo's share of the room (None: an explicit memo size; ``PairObjective`` caps an "auto" memo to it)."""
+
+    recompute: bool
+    src_cache_bytes: int
+    pack_bytes: int = 0
+    map_chunk: int | None = None
+    prefix_bytes: int = 0
+    cont_bytes: int = 0
+    memo_bytes: int | None = None
+
+    def example_bytes(self, e: Example) -> int:
+        """Estimated bytes of ``e`` in a packed forward (:meth:`PairObjective.packs`)."""
+        return len(e.prefix) * self.prefix_bytes + len(e.cont) * self.cont_bytes
+
+    def record(self) -> dict[str, object]:
+        return dict(self.__dict__)
 
 
 def resolve_speed(speed: SpeedConfig, *, src: ModelAdapter, tgt: ModelAdapter, train: Sequence[Example],
                   heldout: Sequence[Example], device: torch.device | str, free: int | None = None) -> Stage2Speed:
-    """Explicit ``SpeedConfig`` values win; ``"auto"`` ones come from ESTIMATED bytes (:func:`example_bytes`)
-    against a share of the free memory measured now (:func:`available_bytes` of ``device``; ``free`` overrides, for
-    tests).
+    """Explicit ``SpeedConfig`` values win; ``"auto"`` ones come from ONE plan of the room on ``device``
+    (:func:`room_bytes` now; ``free`` overrides the available memory, for tests) against the :class:`Footprint`
+    estimates, in priority order:
 
-    ``recompute`` auto = off when the longest example fits the budget ``RECOMPUTE_MARGIN`` x over without it.
-    ``pack_bytes`` = the same per-forward bound (budget / ``RECOMPUTE_MARGIN``, 0 with recompute): short examples are
-    packed into one forward up to it, so a pack never plans more memory than the longest example may. On OOM the
-    runner halves the auto knobs; every knob is exact, so this never changes results beyond float noise."""
+    1. the teacher memo's entries (every example's continuation rows) are set aside, at most what leaves the longest
+       forward with recompute and a ``MIN_MAP_CHUNK`` map chunk (``memo_bytes``; a larger memo spills to disk);
+    2. ``recompute``: off when the longest train example fits the rest without it (with a map chunk of up to
+       ``MIN_MAP_CHUNK`` tokens); recompute only shrinks the continuation part, so it is the fallback;
+    3. ``map_chunk``: the whole prefix when the longest example fits with its map in one piece, else as many tokens
+       as fit (at least ``MIN_MAP_CHUNK``): memory linear in the prefix with a bounded transient (long context);
+    4. the held-out source cache takes what the forwards leave, up to every held-out prefix;
+    5. ``pack_bytes`` (0 with recompute): the longest example's bytes plus half of the rest; short examples share one
+       forward while their estimates fit. Packing pays for launch overhead, which a few examples already amortise,
+       while a pack that fills the device leaves the allocator no slack (measured: a check 1.7x slower at 95 GB peak).
+
+    A pair split over several GPUs is planned on every one of them (:func:`device_shares`): a forward of ``x``
+    estimated bytes takes ``share * x`` on each device, while the memo, the map chunk and the held-out source cache sit
+    on ``device`` alone. On one device this is the single-room plan above.
+
+    On OOM the runner halves the auto knobs; every knob is exact, so this never changes results beyond float noise."""
     dev = torch.device(device)
-    free = available_bytes(dev) if free is None else free
-    budget = max(1, int((GPU_SHARE if dev.type == "cuda" else HOST_SHARE) * free))
-    sizes = stage2_sizes(src, tgt)
+    fp = footprint(src, tgt, probe=bool(train))
+    p_max = max((len(e.prefix) for e in (*train, *heldout)), default=0)
+
+    def need(exs: Sequence[Example], rc: bool) -> int:
+        return max((fp.example(e, recompute=rc) for e in exs), default=0)
+
+    shares = device_shares(src, tgt, fp, dev)
+    rooms = {d: room_bytes(d, free if d == dev else None) for d in shares}
+
+    def most(own: int) -> int:
+        """The largest forward every device holds with ``own`` bytes on ``device``."""
+        return int(min((rooms[d] - (own if d == dev else 0)) / sh for d, sh in shares.items() if sh > 0))
+
+    map_min = fp.map_token * min(p_max, MIN_MAP_CHUNK)
+    floor = max(need(train, True), need(heldout, False))
+    memo = max(0, min(sum(len(e.cont) for e in (*train, *heldout)) * fp.teacher_row,
+                      rooms[dev] - int(shares[dev] * floor) - map_min))
+    rooms[dev] -= memo
     if speed.recompute == "auto":
-        recompute = bool(train) and RECOMPUTE_MARGIN * max(example_bytes(e, *sizes) for e in train) > budget
+        recompute = bool(train) and need(train, False) > most(map_min)
     else:
         recompute = bool(speed.recompute)
+    fwd = max(need(train, recompute), need(heldout, False))
+    left = rooms[dev] - int(shares[dev] * fwd)
+    chunk = None if fp.map_token * p_max <= left else max(MIN_MAP_CHUNK, left // fp.map_token)
+    left -= fp.map_token * min(p_max, chunk or p_max)
     if speed.heldout_src_cache_gb == "auto":
-        src_cache = min(sum(len(e.prefix) for e in heldout) * src.cache.bytes_per_token(2), int(SRC_CACHE_SHARE * free))
+        src_cache = max(0, min(sum(len(e.prefix) for e in heldout) * fp.source, left))
     else:
         src_cache = int(float(speed.heldout_src_cache_gb) * 2 ** 30)
+    own = fp.map_token * min(p_max, chunk or p_max) + src_cache
     return Stage2Speed(recompute=recompute, src_cache_bytes=src_cache,
-                       pack_bytes=0 if recompute else budget // RECOMPUTE_MARGIN)
+                       pack_bytes=0 if recompute else fwd + max(0, most(own) - fwd) // 2, map_chunk=chunk,
+                       prefix_bytes=fp.prefix, cont_bytes=fp.cont,
+                       memo_bytes=memo if (speed.teacher_memo_gpu_gb if dev.type == "cuda"
+                                           else speed.teacher_memo_gb) == "auto" else None)

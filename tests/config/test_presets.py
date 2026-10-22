@@ -1,12 +1,15 @@
 """The shipped ``configs/`` tree: every TOML loads through ``kvt.config.load``, the cross-file references resolve
-(``kvt.config.validate`` holds the rules; these tests pin what the shipped files say), and every legacy run config
-(``scratchpads/cleanup/legacy_rc/*.json``) has its run-defining field values reproduced by the preset (or pair map
-entry) that replaces it, through the explicit old-field -> new-field table below (critic #3)."""
+(``kvt.config.validate`` holds the rules; these tests pin what the shipped files say), pairs hold only what depends on
+their models (SPEC section 2), and every legacy run config (``scratchpads/cleanup/legacy_rc/*.json``) has its
+run-defining field values reproduced by the preset / recipe that replaces it, through the explicit old-field ->
+new-field table below (critic #3)."""
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
+import tomllib
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
@@ -22,15 +25,16 @@ from kvt.config.load import (
     load_model,
     load_pair,
     load_pipeline,
+    load_pipeline_pairs,
     load_prompts,
+    load_recipes,
     preset_instances,
+    resolve_map_method,
     task_table,
 )
 from kvt.config.schema import (
     AttnCalibConfig,
-    EvalSelection,
     KLDistillConfig,
-    LadderPlot,
     LoraKLControl,
     MethodConfig,
     SelfStudyData,
@@ -40,6 +44,8 @@ from kvt.config.schema import (
 
 CONFIGS = paths.configs_dir()
 LEGACY_RC = paths.repo_root() / "scratchpads" / "cleanup" / "legacy_rc"
+PAIR_KEYS = {"source", "receiver", "backends", "map_override", "speed"}
+"""Everything a pair file may hold: what depends on its two models (user rule 2026-10-21)."""
 
 
 def _stems(sub: str) -> list[str]:
@@ -52,8 +58,8 @@ def _get(obj: object, dotted: str) -> object:
     return obj
 
 
-def resolve_evals(sel: EvalSelection, suites: Mapping[str, tuple[str, ...]]) -> list[str]:
-    return list(sel.resolve(suites))
+def _pipeline(name: str):  # noqa: ANN202 - a PipelineConfig
+    return load_pipeline(CONFIGS / "pipelines" / f"{name}.toml")
 
 
 def _methods() -> list[tuple[str, str | None, MethodConfig]]:
@@ -69,8 +75,7 @@ def test_method_preset_loads(preset: str, task: str | None) -> None:
 
 def test_endpoints() -> None:
     eps = load_endpoints()
-    assert sorted(eps) == ["glm4.7-flash-venice-fp8", "glm5.3-zai-fp8", "legacy-glm5.3-sail-research-fp8",
-                           "qmsum-judge-gemini-2.5-flash"]
+    assert sorted(eps) == ["glm4.7-flash-venice-fp8", "glm5.3-zai-fp8", "qmsum-judge-gemini-2.5-flash"]
     pin = eps["glm5.3-zai-fp8"]
     assert (pin.model, pin.slug, pin.provider, pin.quantization, dict(pin.reasoning), pin.effort) == (
         "glm5.3", "z-ai/glm-5.3", "z-ai", "fp8", {}, "high")
@@ -80,12 +85,12 @@ def test_endpoints() -> None:
     reask = load_globals().reask      # shared by every endpoint (old or_native)
     assert reask.empty_accept_from == 3 and (reask.cut_extra, reask.cut_rounds) == (64, 3)
     # old or_native LIMITED_ENDPOINTS: z-ai/fp8 is new-account limited (LIMITED_RPM 18); the others are not
-    assert [eps[n].rpm for n in sorted(eps)] == [600, 18, 600, 600]
+    assert [eps[n].rpm for n in sorted(eps)] == [600, 18, 600]
     models = set(_stems("models"))
     assert {e.model for e in eps.values() if e.model is not None} <= models
     judge = eps["qmsum-judge-gemini-2.5-flash"]
     assert judge.model is None and dict(judge.reasoning) == {"max_tokens": 1024, "exclude": True}   # typed, as sent
-    assert [n for n, e in eps.items() if e.legacy] == ["legacy-glm5.3-sail-research-fp8"]
+    assert not any(e.legacy for e in eps.values())                   # no read-only endpoint is declared
     from kvt.scoring.base import SCORERS
     assert all(sc.endpoint is None or (sc.endpoint in eps and eps[sc.endpoint].model is None)
                for sc in SCORERS.values())
@@ -95,20 +100,29 @@ def test_eval_registry() -> None:
     reg = load_evals()
     assert {k: len(v) for k, v in reg.suites.items()} == {"full18": 18, "ladder": 20, "core13": 13, "screen6": 6,
                                                            "think_only": 10, "mistral13": 13, "off12": 12, "ernie3": 3}
-    assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval_think", "bcb_think"}
-    # the Qwen ladder suite (user, 2026-10-21): mistral13 with zebralogic; only zebralogic thinks
-    assert list(reg.suites["core13"]) == [e if e != "zebralogic_cot" else "zebralogic" for e in reg.suites["mistral13"]]
-    assert [i for i in reg.suites["core13"] if reg.evals[i].thinking] == ["zebralogic"]
-    assert set(reg.suites["screen6"]) <= set(reg.suites["core13"])
+    assert set(reg.suites["ladder"]) == set(reg.suites["full18"]) | {"deveval@on", "bcb@on"}
+    off = ("off",)
+    # the Qwen ladder suite (user, 2026-10-21): mistral13 with ZebraLogic pinned on; with think off only it thinks
+    core13, mistral13 = reg.select(("core13",), off), reg.select(("mistral13",), off)
+    assert list(core13) == [e if e != "zebralogic@off" else "zebralogic@on" for e in mistral13]
+    assert [i for i in core13 if reg.evals[i].thinking] == ["zebralogic@on"]
+    assert set(reg.select(("screen6",), off)) <= set(core13)
+    assert len(reg.datasets) == 13 and {d for d, m in reg.datasets.items() if m == ("off",)} == {"hellaswag", "piqa",
+                                                                                               "arc"}
+    # dataset x think: every (dataset, mode) is one eval, its trace protocol one more
+    assert set(reg.evals) == {f"{d}@{m}" for d, ms in reg.datasets.items() for m in ms} | {
+        f"{d}@traces" for d in reg.datasets if d not in ("hellaswag", "piqa", "arc")}
+    assert all(e.dataset in reg.datasets and e.output == reg.evals[f"{e.dataset}@{reg.datasets[e.dataset][0]}"].output
+               for e in reg.evals.values())                                       # output is per dataset
     g = load_globals()
     assert g.items.filter_tokenizer == "qwen3-1.7b" and g.evals.context_cap == 32768 and g.runner.screen_n == 100
-    assert (g.runner.screen_suite, g.runner.full) == (None, True)
+    assert g.runner.pass_ == "full"
     for e in reg.evals.values():
         assert e.seed == 0 and (e.sampling is None) == (e.mode == "choice")
         # the profile is the thinking flag's, except Mistral's visible-CoT ZebraLogic (thinking off, think profile)
-        assert e.sampling in (None, "think" if e.thinking or e.id == "zebralogic_cot" else "nothink"), e.id
-    assert all(not reg.evals[i].thinking for i in reg.suites["off12"])
-    assert all(reg.evals[i].thinking for i in reg.suites["think_only"])
+        assert e.sampling in (None, "think" if e.thinking or e.id == "zebralogic@off" else "nothink"), e.id
+    assert all(not reg.evals[i].thinking for i in reg.select(("off12",), off))
+    assert all(reg.evals[i].thinking for i in reg.select(("think_only",), off))     # pinned on
 
 
 def test_trace_evals_match_task_presets() -> None:
@@ -131,61 +145,81 @@ def test_control_preset_loads(preset: str, task: str | None) -> None:
 
 
 @pytest.mark.parametrize("name", _stems("pairs"))
-def test_pair_loads_and_resolves(name: str) -> None:
-    """The pair loads; its map / control entries name task-specific recipes with an own_task scope and generic ones
-    with the whole selection (DECISIONS #21 / #30); the cross-file rules are kvt.config.validate (test_validate)."""
+def test_pair_holds_only_model_dependent_fields(name: str) -> None:
+    """User rule 2026-10-21: a pair file holds only what depends on its models (no evals, maps, controls, arms)."""
+    assert set(tomllib.loads((CONFIGS / "pairs" / f"{name}.toml").read_text())) <= PAIR_KEYS, name
     pair = load_pair(name)
-    reg = load_evals()
-    ids = resolve_evals(pair.evals, reg.suites)
-    assert len(ids) == len(set(ids)) and all(i in reg.evals for i in ids)
-    for m in pair.maps.values():
-        assert m.evals == ("own_task" if m.method.task() else "selection"), m.preset
-    assert all(c.evals == "own_task" for c in pair.controls.values())
+    assert not pair.maps and not pair.controls                     # recipes are resolved only when a job names them
 
 
-def test_mistral_selection_is_mistral13() -> None:
+def test_ladder_pairs_differ_only_in_the_receiver() -> None:
+    """The four Qwen3-1.7B ladder pairs, and their ladder jobs, are identical apart from the receiver."""
+    rs = ("qwen3-4b", "qwen3-8b", "qwen3-14b", "qwen3-32b")
+    bodies = [tomllib.loads((CONFIGS / "pairs" / f"qwen3-1.7b__{r}.toml").read_text().replace(r, "R")) for r in rs]
+    assert all(b == bodies[0] for b in bodies)
+    jobs = _pipeline("ladder-qwen1.7b").jobs
+    assert [j.pair for j in jobs] == [f"qwen3-1.7b__{r}" for r in rs]
+    assert all(dataclasses.replace(j, pair="P") == dataclasses.replace(jobs[0], pair="P") for j in jobs)
+
+
+def test_recipes_load() -> None:
+    """Every recipe resolves; task-specific recipes run on their own bench, generic ones on the whole job selection
+    (DECISIONS #21 / #30)."""
+    maps, controls = load_recipes()
+    for name, m in maps.items():
+        assert m.evals == ("own_task" if m.method.task() else "selection"), name
+    assert all(c.evals == "own_task" for c in controls.values())
+
+
+def test_mistral_job_is_screen6_thinking_off() -> None:
+    """The Mistral run (user, 2026-10-21): the ladder's screen6 at n = 100, ZebraLogic as the never-thinking
+    receiver's visible-CoT protocol (zebralogic@off)."""
     reg = load_evals()
-    sel = load_pair("ministral-3b__mistral-128b").evals
-    assert resolve_evals(sel, reg.suites) == list(reg.suites["mistral13"])
-    ns = {i: sel.n_for(reg.evals[i]) for i in reg.suites["mistral13"]}
-    assert ns["math500"] == ns["bcb"] == 200 and (ns["deveval"], ns["qmsum"]) == (500, 274)
-    assert (ns["bamboo_off"], ns["longbench2_off"]) == (84, 97)          # n_all clips to what the eval holds
+    pipe = _pipeline("mistral")
+    (job,) = pipe.jobs
+    ids = list(job.eval_ids(reg))
+    screen6 = [i.replace("zebralogic@on", "zebralogic@off") for i in reg.select(("screen6",), ("off",))]
+    assert job.think == ("off",) and ids == screen6 and not any(reg.evals[i].thinking for i in ids)
+    assert (pipe.pass_, pipe.screen_n) == ("screen", 100)
 
 
 @pytest.mark.parametrize("name", _stems("pipelines"))
 def test_pipeline_loads(name: str) -> None:
-    pipe = load_pipeline(CONFIGS / "pipelines" / f"{name}.toml")
-    pairs = set(_stems("pairs"))
+    pipe = _pipeline(name)
+    pairs = load_pipeline_pairs(pipe)
+    reg = load_evals()
     for job in pipe.jobs:
-        assert job.pair in pairs
-        assert set(job.maps) <= set(load_pair(job.pair).maps), job
+        assert job.pair in pairs and job.eval_ids(reg)
+        assert set(job.maps) <= set(pairs[job.pair].maps) and set(job.controls) <= set(pairs[job.pair].controls)
     for plot in pipe.plots:
-        if isinstance(plot, LadderPlot):
-            assert all(f"{plot.source}__{r}" in pairs for r in plot.receivers)
-        else:
-            assert plot.pair in pairs
+        assert set(plot.pairs) <= set(pairs)
 
 
 # ------------------------------------------------------------------------------------------------- legacy rcs
-def _pair_map(pair: str, map_name: str) -> MethodConfig:
-    """A pair's resolved map (preset -> pair map_override -> stage1_context_len -> override)."""
-    return load_pair(pair).maps[map_name].method
+def _on_pair(pair: str, override: Mapping[str, object]) -> MethodConfig:
+    """``kvlingo`` + ``override`` under the pair's model rules (its map_override), as a recipe resolves for it."""
+    return resolve_map_method("kvlingo", override, map_override=load_pair(pair).map_override)
 
 
 # legacy rc file stem -> (replacement method, extra expected new fields that no rc field states)
 NO_INTERCEPT = {"stage1.intercept": {"*": "none"}}
 GLM_INTERCEPT = {"stage1.intercept": {"*": "none", "index": "auto"}}   # old hard-coded glm5_map.py:978-989 rule
+# The 1018 Mistral / GLM recipes read the Qwen-cut pool at 31500 / 31488 tokens: no shipped recipe since the
+# per-tokenizer pools (2026-10-21); the clean code still expresses them as kvlingo + these overrides on the pair.
+# The no-<s> Mistral ones differ in base.bos only, a model property now (DECISIONS #7).
+QWEN_CUT = {"stage1.docs.name": "generic-mix-v1"}
 REPLACEMENT: dict[str, tuple[Callable[[], MethodConfig], dict[str, object]]] = {
     "1017_receiver_sup1k": (lambda: load_method("kvlingo"), NO_INTERCEPT),
-    # stage-1 docs at 31500 / 31488 tokens of the Qwen-cut pool: read-only legacy entries since the per-tokenizer pools
-    # (2026-10-21; their legacy_run_key is checked below); the no-<s> Mistral ones also by DECISIONS #7
-    "1018_glm5_sup1k": (lambda: _pair_map("glm4.7-flash__glm5.3", "legacy_sup1k"), GLM_INTERCEPT),
-    "1018_glm5_sup1k_nu16": (lambda: _pair_map("glm4.7-flash__glm5.3", "legacy_sup1k_nu16"), GLM_INTERCEPT),
-    "1018_mistral_sup1k_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "legacy_sup1k"), NO_INTERCEPT),
-    "1018_mistral_sup1k_nu16_bos_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "legacy_sup1k_nu16_bos"),
-                                           NO_INTERCEPT),
-    "1018_mistral_sup1k_nu16_L31500": (lambda: _pair_map("ministral-3b__mistral-128b", "legacy_sup1k_nu16"),
-                                       NO_INTERCEPT),
+    "1018_glm5_sup1k": (lambda: _on_pair("glm4.7-flash__glm5.3", {**QWEN_CUT, "stage1.docs.context_len": 31488}),
+                        GLM_INTERCEPT),
+    "1018_glm5_sup1k_nu16": (lambda: _on_pair("glm4.7-flash__glm5.3", {**QWEN_CUT, "stage1.docs.context_len": 31488,
+                                                                       "stage1.nu": 16}), GLM_INTERCEPT),
+    "1018_mistral_sup1k_L31500": (lambda: _on_pair("ministral-3b__mistral-128b",
+                                                   {**QWEN_CUT, "stage1.docs.context_len": 31500}), NO_INTERCEPT),
+    "1018_mistral_sup1k_nu16_bos_L31500": (lambda: _on_pair("ministral-3b__mistral-128b", {
+        **QWEN_CUT, "stage1.docs.context_len": 31500, "stage1.nu": 16}), NO_INTERCEPT),
+    "1018_mistral_sup1k_nu16_L31500": (lambda: _on_pair("ministral-3b__mistral-128b", {
+        **QWEN_CUT, "stage1.docs.context_len": 31500, "stage1.nu": 16}), NO_INTERCEPT),
     # stage-1-only base fit of the Mistral run (no pair entry: kvlingo with stage 2 switched off)
     "1018_mistral_base_nu8_L31500": (lambda: load_method("kvlingo", {"stage1.docs.context_len": 31500,
                                                                      "stage2": "none"}), NO_INTERCEPT),
@@ -391,7 +425,7 @@ def test_legacy_rc_reproduced(stem: str) -> None:
     if method.stage2 is not None:
         if isinstance(method.stage2.data, TraceData):
             assert method.stage2.data.task == method.stage1.docs.name
-            assert method.stage2.data.traces_eval == f"{stem.split('_')[2]}_traces"
+            assert method.stage2.data.traces_eval == f"{stem.split('_')[2]}@traces"
         if rc["learned_kind"] == "DistillStage":
             assert method.stage2.adapter.kind == "lowrank"
     assert method.stage1.docs.families == {}
@@ -423,60 +457,50 @@ def test_task_templates_cover_the_legacy_task_rcs() -> None:
 
 
 # ------------------------------------------------------------------------------------------------- DECISIONS 1-9
-def test_eval_selections_are_what_ran() -> None:
-    """DECISIONS #8: each pair's default selection = what was actually run."""
+def test_job_evals_are_what_ran() -> None:
+    """DECISIONS #8: each pipeline job's evals = what was actually run (the variants a model serves named there)."""
     reg = load_evals()
-    sel = {n: resolve_evals(load_pair(n).evals, reg.suites) for n in _stems("pairs")}
-    ladder = list(reg.suites["ladder"])
-    # the ladder pairs run core13 (user, 2026-10-21); the 8B selection also keeps the long-QA _think evals its task
-    # maps / controls are evaluated on (own_task, qwen8b-task)
-    core13 = list(reg.suites["core13"])
-    assert sel["qwen3-1.7b__qwen3-8b"] == core13 + ["quality_think", "contractnli_think", "bamboo_think",
-                                                    "longhealth_think", "longbench2_think"]
-    for n in ("qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b"):
-        assert sel[n] == core13, n
-    for n in ("qwen3-4b__qwen3-8b", "qwen3-4b__qwen3-14b", "qwen3-4b__qwen3-32b"):
-        assert sel[n] == ladder, n
-    assert sel["ministral-3b__mistral-128b"] == list(reg.suites["mistral13"])
-    assert sel["glm4.7-flash__glm5.3"] == list(reg.suites["think_only"]) and len(sel["glm4.7-flash__glm5.3"]) == 10
-    assert sel["ernie-0.3b__ernie-21b"] == ["quality_off", "deveval", "qmsum"]
+    core13 = list(reg.select(("core13",), ("off",)))
+
+    def ids(pipe: str) -> dict[str, list[str]]:
+        return {j.pair: list(j.eval_ids(reg)) for j in _pipeline(pipe).jobs}
+
+    # the ladder runs screen6 as committed, then core13 (user, 2026-10-21); the 8B task study adds the long-QA
+    # thinking-on evals its task maps / controls are evaluated on (own_task)
+    screen6 = list(reg.select(("screen6",), ("off",)))
+    assert set(map(tuple, ids("ladder-qwen1.7b").values())) == {tuple(screen6 + ["deveval@on", "math500@on"])}
+    assert set(screen6) < set(core13)
+    assert ids("qwen8b-task") == {"qwen3-1.7b__qwen3-8b": core13 + [
+        "quality@on", "contractnli@on", "bamboo@on", "longhealth@on", "longbench2@on"]}
+    assert ids("mistral") == {"ministral-3b__mistral-128b": [i.replace("zebralogic@on", "zebralogic@off")
+                                                             for i in screen6]}
+    glm = ids("glm")["glm4.7-flash__glm5.3"]
+    assert glm == list(reg.select(("think_only",), ("on",))) and len(glm) == 10
+    assert set(glm) == {f"{d}@on" for d, m in reg.datasets.items() if "on" in m}           # every thinking-on eval
+    assert list(reg.select(("ernie3",), ("off",))) == ["quality@off", "deveval@off", "qmsum@off"]
 
 
 def test_answer_caps() -> None:
     """DECISIONS #5: the canonical cap is 1024, for every receiver (user, 2026-10-21: no cap-4096 8B exception)."""
-    def cap(pair: str, m: str = "sup1k") -> int:
-        return load_pair(pair).maps[m].method.stage2.data.answers_cap   # type: ignore[union-attr]
+    def cap(pair: str) -> int:
+        return load_pair(pair, maps=("sup1k",)).maps["sup1k"].method.stage2.data.answers_cap   # type: ignore[union-attr]
 
     assert load_method("kvlingo").stage2.data.answers_cap == 1024     # type: ignore[union-attr]
-    for pair in ("qwen3-4b__qwen3-8b", "qwen3-1.7b__qwen3-4b", "qwen3-1.7b__qwen3-8b", "qwen3-1.7b__qwen3-14b", "qwen3-1.7b__qwen3-32b",
-                 "glm4.7-flash__glm5.3", "ernie-0.3b__ernie-21b"):   # the ladder: one recipe (user, 2026-10-21)
+    for pair in _stems("pairs"):
         assert cap(pair) == 1024, pair
 
 
-def test_legacy_entries() -> None:
-    """DECISIONS #7 (Mistral maps fitted without <s>), the 31500 / 31488-token maps of 1018 (legacy since the
-    per-tokenizer pools, 2026-10-21) and the GLM legacy multi-provider sets (ifc_P1-configs #3)."""
-    maps = load_pair("ministral-3b__mistral-128b").maps
-    for name, stem in (("legacy_sup1k", "1018_mistral_sup1k_L31500"),
-                       ("legacy_sup1k_nu16", "1018_mistral_sup1k_nu16_L31500")):
-        rc = json.loads((LEGACY_RC / f"{stem}.json").read_text())
-        assert maps[name].legacy_run_key == f"rc-{rc['run_hash']}" and not _legacy(rc, "base").get("bos")
-    keyed = {("ministral-3b__mistral-128b", "legacy_sup1k_nu16_bos"): "1018_mistral_sup1k_nu16_bos_L31500",
-             ("glm4.7-flash__glm5.3", "legacy_sup1k"): "1018_glm5_sup1k",
-             ("glm4.7-flash__glm5.3", "legacy_sup1k_nu16"): "1018_glm5_sup1k_nu16"}
-    for (pair, name), stem in keyed.items():
-        rc = json.loads((LEGACY_RC / f"{stem}.json").read_text())
-        assert load_pair(pair).maps[name].legacy_run_key == f"rc-{rc['run_hash']}"
-    assert {n for n, m in maps.items() if m.legacy_run_key} == {"legacy_sup1k", "legacy_sup1k_nu16",
-                                                                "legacy_sup1k_nu16_bos"}
-    assert {n for n, m in load_pair("glm4.7-flash__glm5.3").maps.items() if m.legacy_run_key} == {
-        "legacy_sup1k", "legacy_sup1k_nu16"}
-    assert all(m.legacy_run_key is None for p in _stems("pairs")
-               if p not in ("ministral-3b__mistral-128b", "glm4.7-flash__glm5.3") for m in load_pair(p).maps.values())
-    glm = load_pair("glm4.7-flash__glm5.3").backends
-    assert set(glm.legacy) == {"answers", "native:glm5.3"}
-    assert all(set(v) == {"glm5.3-zai-fp8", "legacy-glm5.3-sail-research-fp8"} for v in glm.legacy.values())
-    assert all(not load_pair(p).backends.legacy for p in _stems("pairs") if p != "glm4.7-flash__glm5.3")
+def test_model_rules_of_the_non_qwen_pairs() -> None:
+    """The model-specific map rules: each tokenizer its own stage-1 pool (2026-10-21) and GLM's index intercept."""
+    def docs(pair: str, recipe: str = "sup1k") -> tuple[str, int]:
+        d = load_pair(pair, maps=(recipe,)).maps[recipe].method.stage1.docs
+        return d.name, d.context_len
+
+    assert docs("ministral-3b__mistral-128b", "sup1k_nu16") == ("generic-mix-v1-mistral-128b", 32768)
+    assert docs("glm4.7-flash__glm5.3") == ("generic-mix-v1-glm5.3", 32768)
+    assert docs("qwen3-1.7b__qwen3-8b") == ("generic-mix-v1", 32768)
+    glm = load_pair("glm4.7-flash__glm5.3", maps=("sup1k",)).maps["sup1k"].method.stage1
+    assert dict(glm.intercept) == {"*": "none", "index": "auto"}   # type: ignore[union-attr]
 
 
 # old 1015 FT checkpoints of the plot of record (tools/ft1015/plot_cfgs_1015.json): control -> checkpoint epoch
@@ -489,9 +513,10 @@ LORA_BENCHES = ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", 
 
 def test_controls_of_the_plot_of_record() -> None:
     """DECISIONS #2: A+LoRA (r3 / r32, the KVLingo task map's data / optim / stop) and A+FT (distill-8B, gold) on
-    the 1.7B -> 8B pair only; every eval a control names exists with the right protocol."""
+    the 1.7B -> 8B pair (configs/recipes.toml; the qwen8b-task job runs the LoRA ones); every eval a control names
+    exists with the right protocol."""
     reg = load_evals().evals
-    entries = load_pair("qwen3-1.7b__qwen3-8b").controls
+    entries = {k: c for k, c in load_recipes()[1].items() if not k.endswith("_smoke")}
     ctrls = {k: e.control for k, e in entries.items()}
     for k, e in entries.items():                                                     # DECISIONS #26: presets x tasks
         assert k.endswith(f"_{e.task}") and k.replace("_task", "").removesuffix(f"_{e.task}") == e.preset.replace("-", "_")
@@ -515,43 +540,41 @@ def test_controls_of_the_plot_of_record() -> None:
             te = reg[c.target_eval]
             assert te.bench == c.task and te.thinking == pe.thinking, name
             assert te.mode == ("traces" if c.target == "traces" else "generate") and te.task_splits, name
-    assert all(not load_pair(p).controls for p in _stems("pairs")
-               if p not in ("qwen3-1.7b__qwen3-8b", "qwen3-0.6b__qwen3-1.7b"))
+    assert set(_pipeline("qwen8b-task").jobs[0].controls) == lora
 
 
 def test_trace_consumers_fit_their_traces() -> None:
-    """Every TraceData consumer (pair maps, controls) reads a traces eval of its bench whose first-pass budget holds
+    """Every TraceData consumer (map recipes, controls) reads a traces eval of its bench whose first-pass budget holds
     its trace_tokens (thinking on: + the 64-token margin) and whose n covers its train items (the --plan check)."""
     reg = load_evals().evals
-    for name in _stems("pairs"):
-        pair = load_pair(name)
-        datas = [getattr(m.method.stage2, "data", None) for m in pair.maps.values()]
-        datas += [c.control.data for c in pair.controls.values() if isinstance(c.control, LoraKLControl)]
-        for d in datas:
-            if isinstance(d, TraceData):
-                ev = reg[d.traces_eval]
-                assert ev.mode == "traces" and ev.bench == d.task, (name, d)
-                assert d.trace_tokens + (64 if ev.thinking else 0) <= ev.budget_first and d.n_train <= ev.n, (name, d)
+    maps, controls = load_recipes()
+    datas = [(n, getattr(m.method.stage2, "data", None)) for n, m in maps.items()]
+    datas += [(n, c.control.data) for n, c in controls.items() if isinstance(c.control, LoraKLControl)]
+    for name, d in datas:
+        if isinstance(d, TraceData):
+            ev = reg[d.traces_eval]
+            assert ev.mode == "traces" and ev.bench == d.task, (name, d)
+            assert d.trace_tokens + (64 if ev.thinking else 0) <= ev.budget_first and d.n_train <= ev.n, (name, d)
 
 
 def test_method_smoke_pair_and_smoke_pipeline() -> None:
     """DECISIONS #9 (0.6B -> 1.7B method smokes) and #4 (the smoke pipeline has no paid steps, 2 evals per job)."""
-    smoke = load_pair("qwen3-0.6b__qwen3-1.7b")
+    pipe = _pipeline("smoke")
+    pairs = load_pipeline_pairs(pipe)
+    smoke = pairs["qwen3-0.6b__qwen3-1.7b"]
     kinds = {(m.method.stage1.kind, getattr(m.method.stage2, "kind", None)) for m in smoke.maps.values()}
     assert kinds == {("reldepth_ridge", "kl_distill"), ("topk_ridge", None), ("recolor", "attn_calib"),
                      ("rwridge", None)}
     assert {c.control.kind for c in smoke.controls.values()} == {"lora_kl", "sft"}
-    pipe = load_pipeline(CONFIGS / "pipelines" / "smoke.toml")
     assert not pipe.allow_paid and pipe.screen_n == 10
     reg = load_evals()
     from kvt.scoring.base import SCORERS
     for job in pipe.jobs:
-        pair = load_pair(job.pair)
-        assert len(job.evals) == 2 and set(job.evals) <= set(resolve_evals(pair.evals, reg.suites)), job
-        assert all(reg.evals[e].scorer is None or SCORERS[reg.evals[e].scorer].endpoint is None for e in job.evals)
-        b = pair.backends
+        ids = job.eval_ids(reg)
+        assert len(ids) == 2, job
+        assert all(reg.evals[e].scorer is None or SCORERS[reg.evals[e].scorer].endpoint is None for e in ids)
+        b = pairs[job.pair].backends
         assert b.answers == "hf" and set(b.natives.values()) == {"hf"}, job.pair   # nothing paid
-        assert set(job.controls) <= set(pair.controls)
 
 
 # ------------------------------------------------------------------------------------------------- R1 refactor

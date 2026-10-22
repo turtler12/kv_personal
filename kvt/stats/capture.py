@@ -1,17 +1,24 @@
 """Stage-1 capture with both models resident and no capture store: each train doc is captured on the source and the
-receiver (``ModelAdapter.capture_slots``: RoPE-free slots of one chunked prefill at the capture stride) and streamed
-into a :class:`~kvt.stats.moments.MomentAccumulator`; the moments are checkpointed every
-``SpeedConfig.moments_checkpoint_docs`` docs, so a re-run continues from the last checkpoint with bit-identical sums
-(``glm5_map.capture_moments``). Every write of the sums (the checkpoints and the durable stats file) is a host
-snapshot (pinned, reused) written by ONE background writer (:func:`write_behind`) while the GPU goes on: the write +
-sha256 of tens of GiB would otherwise stall it for ~25-45 s per file. :func:`join_writes` waits for the durable
-writes (a failed write raises). rwridge instead keeps a hot per-doc :class:`HotCaptureSet` (strided slots of both
-models + the receiver's retrieval attention mass), resumable per doc.
+receiver (``ModelAdapter.capture_slots``: RoPE-free slots of one prefill at the capture stride, in pieces sized from
+free memory by :func:`capture_chunk`) and streamed into a :class:`~kvt.stats.moments.MomentAccumulator`; the moments
+are checkpointed every ``SpeedConfig.moments_checkpoint_docs`` docs, so a re-run continues from the last checkpoint
+with bit-identical sums (``glm5_map.capture_moments``). Every write of the sums (the checkpoints and the durable stats
+file) is a host snapshot (pinned, reused) written by ONE background writer (:func:`write_behind`) while the GPU goes
+on: the write + sha256 of tens of GiB would otherwise stall it for ~25-45 s per file. :func:`join_writes` waits for
+the durable writes (a failed write raises).
+
+Every model's slots of every doc go through :class:`Lookup` (the per-model slot cache on hot disk,
+:mod:`kvt.stats.slot_cache`): a hit reads the slots a prefill wrote earlier (bitwise), prefetched one doc ahead on a
+reader thread; a miss prefills and hands host copies (taken on a side stream) to the slot-cache writer. So a model
+shared by several pairs, refits, nu sweeps or k selections prefills each doc once. rwridge instead keeps a hot
+per-doc :class:`HotCaptureSet` (strided slots of both models + the receiver's retrieval attention mass), resumable
+per doc.
 """
 
 from __future__ import annotations
 
 import functools
+import itertools
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -26,14 +33,17 @@ from kvt.config.keys import h16
 from kvt.config.schema import SpeedConfig
 from kvt.data.base import Doc, DocSet
 from kvt.models.base import ModelAdapter, Routing, Slots
-from kvt.models.placement import host_copy, sync_all
+from kvt.models.placement import free_bytes, host_copy, sync_all
 from kvt.stats.base import FeatureGroup, Moments
 from kvt.stats.moments import MomentAccumulator, accumulator_bytes, moments_device, round_features, with_tensors
+from kvt.stats.slot_cache import SlotCache
 from kvt.store import atomic
 from kvt.store.checkpoint import Checkpoint
 
 CKPT_NAME = "moments"
 CAPTURE_FORMAT = "kvt-captures-v1"
+CAPTURE_SHARE = 0.8    # share of free device memory a capture's caches, slots and activations may take
+HOST_SHARE = 0.25      # share of free host memory the slot-cache writes in flight may hold
 
 _PENDING: list[Future[Any]] = []
 
@@ -51,22 +61,202 @@ def write_behind(fn: Callable[..., Any], /, *args: Any) -> Future[Any]:
     return fut
 
 
-def join_writes() -> None:
-    """Wait for every :func:`write_behind` so far; the first failure raises once all have finished."""
+def join_writes(*, slots: bool = True) -> None:
+    """Wait for every :func:`write_behind` so far and, with ``slots``, every slot-cache entry in flight (a fit waits
+    only for its stats file: entries are best effort and a read of one in flight waits for it); the first failure
+    raises once all have finished."""
     errors = []
-    while _PENDING:
+    while _PENDING or (slots and _IN_FLIGHT):
         try:
-            _PENDING.pop(0).result()
+            (_PENDING.pop(0) if _PENDING else _IN_FLIGHT.pop(next(iter(_IN_FLIGHT)))[0]).result()
         except Exception as e:  # noqa: BLE001 - re-raised below
             errors.append(e)
     if errors:
         raise errors[0]
 
 
+def available_bytes(device: torch.device) -> int:
+    """Memory this process can still take on ``device``: ``placement.free_bytes`` plus, on CUDA, what the caching
+    allocator holds reserved but unused."""
+    if device.type != "cuda":
+        return free_bytes(device)
+    return free_bytes(device) + torch.cuda.memory_reserved(device) - torch.cuda.memory_allocated(device)
+
+
+def capture_chunk(adapters: Sequence[ModelAdapter], shape: tuple[int, int], stride: int) -> int:
+    """Query tokens per forward when ``adapters`` prefill [B, T] = ``shape`` side by side (the held-out pass runs
+    source and receiver in lockstep): T (one forward) when every KV cache, its slots at ``stride`` and the largest
+    forward's activations (``ModelAdapter.capture_bytes``) fit in ``CAPTURE_SHARE`` of the free memory of the
+    devices they use, else as many tokens as fit there, a multiple of ``stride``; never above a ``prefill_chunk``.
+    Sizing only: a chunked prefill is the same causal attention on the growing cache (float noise)."""
+    b, tokens = shape
+    costs = [a.capture_bytes() for a in adapters]
+    keep = sum(b * kv * (tokens + -(-tokens // stride)) for kv, _ in costs)
+    act = max(act for _, act in costs)
+    devices = {torch.device(d) for a in adapters for d in a.layer_devices}
+    chunk = tokens if act == 0 else int((CAPTURE_SHARE * min(map(available_bytes, devices)) - keep) // (b * act))
+    chunk = min([tokens, chunk, *(a.prefill_chunk for a in adapters if a.prefill_chunk)])
+    return tokens if chunk >= tokens else max(stride, chunk - chunk % stride)
+
+
 def doc_slots(adapter: ModelAdapter, ids: Tensor, *, stride: int) -> Slots:
-    """RoPE-free slots of positions 0, stride, ... of unpadded ``ids`` [B, T] (``ModelAdapter.capture_slots``)."""
+    """RoPE-free slots of positions 0, stride, ... of unpadded ``ids`` [B, T] (``ModelAdapter.capture_slots``, the
+    prefill chunked by :func:`capture_chunk`)."""
     with torch.no_grad():
-        return adapter.capture_slots(ids.to(adapter.input_device), stride=stride)
+        return adapter.capture_slots(ids.to(adapter.input_device), stride=stride,
+                                     chunk=capture_chunk([adapter], tuple(ids.shape), stride))
+
+
+@functools.cache
+def _reader() -> ThreadPoolExecutor:
+    """The one thread that reads slot-cache entries ahead of their use."""
+    return ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-slot-prefetch")
+
+
+_IN_FLIGHT: dict[Path, tuple[Future[Any], int]] = {}   # slot-cache writes handed to the writer: path -> (future, bytes)
+
+
+@functools.cache
+def _slot_writer() -> ThreadPoolExecutor:
+    """The one writer of slot-cache entries: apart from :func:`write_behind`, so a stats file never queues behind
+    them."""
+    return ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-slot-writer")
+
+
+@functools.cache
+def _copier() -> ThreadPoolExecutor:
+    """The one thread that makes the host copies of fresh slots for the slot cache, off the compute thread."""
+    return ThreadPoolExecutor(max_workers=1, thread_name_prefix="kvt-slot-copy")
+
+
+def _host(slots: Slots) -> tuple[Future[tuple[dict[str, Tensor], list[Any]]], int]:
+    """(future of the host copies ``<slot>.<layer>`` -> [rows, width] of one doc's slots [1, rows, width] and the CUDA
+    events that mark them done, their bytes). The copies run on a side stream of each GPU after the work queued so
+    far, so the compute stream never waits; the slots stay referenced until they are copied. Pageable buffers, faulted
+    in first (a copy into touched memory runs at full speed): pinning on another thread stalls the compute thread's
+    CUDA calls (``reldepth_ridge._Spill``)."""
+    keep = [(f"{s}.{layer}", t) for s, per in slots.items() for layer, t in enumerate(per) if t is not None]
+    ready = {t.device: torch.cuda.current_stream(t.device).record_event() for _n, t in keep if t.is_cuda}
+
+    def copy() -> tuple[dict[str, Tensor], list[Any]]:
+        out: dict[str, Tensor] = {}
+        for name, t in keep:
+            if t.is_cuda:
+                side = _side(t.device)
+                side.wait_event(ready[t.device])
+                out[name] = h = torch.empty(t.shape[1:], dtype=t.dtype).zero_()
+                with torch.cuda.stream(side):
+                    h.copy_(t[0])           # pageable: returns once copied
+            else:
+                out[name] = t[0].clone()
+        return out, [_side(d).record_event() for d in ready]
+
+    return _copier().submit(copy), sum(t.numel() * t.element_size() for _n, t in keep)
+
+
+def _write(cache: SlotCache, path: Path, copies: list[Future[tuple[dict[str, Tensor], list[Any]]]]) -> None:
+    got = [f.result() for f in copies]
+    cache.write(path, [h for h, _ev in got], [e for _h, ev in got for e in ev])
+
+
+@functools.cache
+def _side(device: torch.device) -> torch.cuda.Stream:
+    return torch.cuda.Stream(device=device)
+
+
+class Lookup:
+    """One model's slots of docs at one stride through the slot cache (module doc): :meth:`slots` (whole docs, train
+    capture) and :meth:`pieces` (lockstep pieces, held-out pass); :meth:`prefetch` starts reading a doc's first
+    piece on the reader thread. ``hits`` / ``misses`` count docs."""
+
+    def __init__(self, adapter: ModelAdapter, stride: int) -> None:
+        self.adapter, self.stride = adapter, int(stride)
+        self.cache = SlotCache(adapter, stride)
+        self._ahead: dict[Path, Future[Any]] = {}
+        self.hits = self.misses = 0
+
+    def prefetch(self, ids: Sequence[int], chunk: int | None = None) -> None:
+        path = self.cache.path(ids)
+        if path not in self._ahead:
+            self._ahead[path] = _reader().submit(self._open, path, chunk)
+
+    def _open(self, path: Path, chunk: int | None) -> tuple[int, dict[str, tuple[int, int]], int, Any] | None:
+        writing = _IN_FLIGHT.get(path)
+        if writing is not None:          # written by this process: wait for it (cheaper than a prefill)
+            writing[0].result()
+        head = self.cache.header(path)
+        if head is None:
+            return None
+        rows, layout = head
+        per = rows if chunk is None else -(-chunk // self.stride)       # the rows of one capture piece
+        try:
+            return rows, layout, per, self.cache.read(path, layout, 0, min(per, rows))
+        except OSError:
+            return None
+
+    def pieces(self, ids: Sequence[int], chunk: int | None = None) -> Iterator[Slots]:
+        """The doc's slots in pieces of ``chunk`` tokens (None = one piece): read from its entry, else captured
+        (``ModelAdapter.capture_chunks``) and written as a new entry once every piece has been produced."""
+        path = self.cache.path(ids)
+        got = (self._ahead.pop(path, None) or _reader().submit(self._open, path, chunk)).result()
+        if got is not None:
+            self.hits += 1
+            return self._read(path, ids, chunk, *got)
+        self.misses += 1
+        return self._capture(path, ids, chunk)
+
+    def _read(self, path: Path, ids: Sequence[int], chunk: int | None, rows: int, layout: dict[str, tuple[int, int]],
+              per: int, first: Any) -> Iterator[Slots]:
+        box, r0 = [first], 0          # the frame never holds a piece across a yield (its memory frees with its use)
+        while True:
+            r1 = min(rows, r0 + per)
+            nxt = _reader().submit(self.cache.read, path, layout, r1, min(rows, r1 + per)) if r1 < rows else None
+            yield self.cache.to_slots(box.pop())
+            if nxt is None:
+                return
+            try:
+                box, r0 = [nxt.result()], r1
+            except OSError:           # evicted (or torn) between pieces: a miss from here on
+                yield from itertools.islice(self._capture(path, ids, chunk), r1 // per, None)
+                return
+
+    def _capture(self, path: Path, ids: Sequence[int], chunk: int | None) -> Iterator[Slots]:
+        t = torch.tensor([list(ids)], dtype=torch.long, device=self.adapter.input_device)
+        kept = []
+        for piece in self.adapter.capture_chunks(t, stride=self.stride, chunk=chunk or len(ids)):
+            kept.append(_host(piece))
+            box = [piece]
+            del piece
+            yield box.pop()
+        self.put(path, kept)
+
+    def slots(self, docs: Sequence[Doc]) -> list[Slots]:
+        """Whole-doc slots of ``docs`` (equal lengths); the misses share one prefill (:func:`doc_slots`)."""
+        got: list[Slots | None] = []
+        for d in docs:
+            path = self.cache.path(d.ids)
+            hit = (self._ahead.pop(path, None) or _reader().submit(self._open, path, None)).result()
+            got.append(None if hit is None else next(self._read(path, d.ids, None, *hit)))
+        miss = [k for k, g in enumerate(got) if g is None]
+        self.hits += len(docs) - len(miss)
+        self.misses += len(miss)
+        if miss:
+            fresh = doc_slots(self.adapter, torch.tensor([list(docs[k].ids) for k in miss]), stride=self.stride)
+            for n, k in enumerate(miss):
+                got[k] = row(fresh, n)
+                self.put(self.cache.path(docs[k].ids), [_host(got[k])])  # type: ignore[arg-type]
+        return got  # type: ignore[return-value]
+
+    def put(self, path: Path, host: list[tuple[Future[Any], int]]) -> None:
+        """Hand one doc's host pieces (:func:`_host`) to the background writer, first waiting for earlier slot writes
+        while those in flight would hold more than ``HOST_SHARE`` of the host's free memory."""
+        nbytes = sum(n for _f, n in host)
+        for p in [p for p, (f, _n) in _IN_FLIGHT.items() if f.done()]:
+            del _IN_FLIGHT[p]
+        while _IN_FLIGHT and (sum(n for _f, n in _IN_FLIGHT.values()) + nbytes
+                              > HOST_SHARE * free_bytes(torch.device("cpu"))):
+            _IN_FLIGHT.pop(next(iter(_IN_FLIGHT)))[0].result()
+        _IN_FLIGHT[path] = (_slot_writer().submit(_write, self.cache, path, [f for f, _n in host]), nbytes)
 
 
 def row(slots: Slots, b: int) -> Slots:
@@ -114,7 +304,8 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
                     groups: tuple[FeatureGroup, ...], *, stride: int, target_cov: bool, ckpt: Checkpoint,
                     speed: SpeedConfig, log: Callable[[str], None],
                     save: Callable[[Moments], object] | None = None) -> Moments:
-    """Moments of ``docs.train`` (held-out docs are re-prefilled later by select_k / NRMSE). Resumes from
+    """Moments of ``docs.train`` (held-out docs: the held-out pass), each model's slots of each doc through the slot
+    cache (:class:`Lookup`, the next batch prefetched while this one computes). Resumes from
     ``ckpt`` (name ``"moments"``, state ``{"docs_done", "n", "docs_sha", "stride"}``) and saves every
     ``speed.moments_checkpoint_docs`` docs in the background (module doc); not after the last doc: ``save`` = the
     durable write of the result, handed to the background writer with a host snapshot (in the checkpoint buffers), so
@@ -141,17 +332,23 @@ def capture_moments(src: ModelAdapter, tgt: ModelAdapter, docs: DocSet, route: R
     t0 = time.time()
     snap: dict[str, Tensor] | None = None
     pending: Future[Any] | None = None
+    looks = (Lookup(src, stride), Lookup(tgt, stride))
     try:
         for i, j in _batches(train, start, every, per_forward):
-            ids = torch.tensor([list(d.ids) for d in train[i:j]], dtype=torch.long)
-            s_slots = doc_slots(src, ids, stride=stride)
-            t_slots = doc_slots(tgt, ids, stride=stride)
-            for b in range(j - i):
-                acc.add(row(s_slots, b), row(t_slots, b))
-            del s_slots, t_slots
+            for d in train[i:j] if i == start else ():
+                for lk in looks:
+                    lk.prefetch(d.ids)
+            for d in train[j:j + per_forward]:                # read while this batch computes
+                for lk in looks:
+                    lk.prefetch(d.ids)
+            s_rows, t_rows = (lk.slots(train[i:j]) for lk in looks)
+            for s_slots, t_slots in zip(s_rows, t_rows, strict=True):
+                acc.add(s_slots, t_slots)
+            del s_rows, t_rows, s_slots, t_slots
             free_device_memory()
             if j // 10 > i // 10 or j == len(train):      # about every 10 docs
-                log(f"stage-1 capture {j}/{len(train)} docs, {time.time() - t0:.0f}s")
+                log(f"stage-1 capture {j}/{len(train)} docs, {time.time() - t0:.0f}s (slot cache hits: source "
+                    f"{looks[0].hits}, receiver {looks[1].hits})")
             if j % every == 0 and j < len(train):
                 if pending is not None:
                     pending.result()                       # the snapshot buffers are free again

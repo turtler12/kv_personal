@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import json
 import sys
-from dataclasses import dataclass, replace
+from collections.abc import Iterator
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,7 @@ from kvt.config.load import load_globals
 from kvt.config.schema import Sampling, SpeedConfig
 from kvt.engine import padded
 from kvt.engine.base import item_seed
+from kvt.evals.arms import NativePrefix
 from kvt.gen.base import GenRequest, GenResult
 from kvt.gen.local import LocalGenerator
 from kvt.models.base import ModelAdapter, NativeCache, Placement
@@ -36,15 +38,18 @@ THINK = Sampling(temperature=0.6, top_p=0.95, top_k=20)
 
 
 @dataclass
-class _Prefix:
-    key: str
-    length: int
-    ids: tuple[int, ...]
-    builds: list[str]
+class _Prefix(NativePrefix):
+    """A native document prefix that counts its builds (whole or in pieces)."""
+
+    builds: list[str] = field(default_factory=list)
 
     def build(self, receiver: ModelAdapter) -> NativeCache:
         self.builds.append(self.key)
-        return receiver.prefill(torch.tensor([self.ids])).cache
+        return super().build(receiver)
+
+    def pieces(self, receiver: ModelAdapter, chunk: int) -> Iterator[torch.Tensor]:
+        self.builds.append(self.key)
+        return super().pieces(receiver, chunk)
 
 
 @pytest.fixture(scope="module")
@@ -107,7 +112,7 @@ def test_preemption_redraws_the_same_tokens(qwen3: ModelAdapter, monkeypatch: py
     reqs = [_req(f"p{i}", _ids(g, 100 + 9 * i, _vocab(qwen3)), 200 + 13 * i) for i in range(6)]
     ample, _ = _run(qwen3, reqs, 1)
     page_bytes = qwen3.cache.bytes_per_token() * PAGE
-    monkeypatch.setattr(padded, "kv_budget_bytes", lambda a, longest: 7 * page_bytes)
+    monkeypatch.setattr(padded, "kv_budget_bytes", lambda a, reqs, slots: 7 * page_bytes)
     tight, stats = _run(qwen3, reqs, 4)
     assert stats["preempted"] > 0, stats
     assert tight == ample
@@ -128,14 +133,14 @@ def test_questions_share_the_document_pages(qwen3: ModelAdapter) -> None:
     v = _vocab(qwen3)
     builds: list[str] = []
     doc = _ids(g, 3 * PAGE + 20, v)
-    pre = _Prefix("doc", len(doc), tuple(doc), builds)
+    pre = _Prefix("doc", tuple(doc), builds)
     qs = [_ids(g, 4 + i, v) for i in range(6)]
     shared, _ = _run(qwen3, [_req(f"q{i}", doc + q, 8, pre) for i, q in enumerate(qs)], 3)
     plain, _ = _run(qwen3, [_req(f"q{i}", doc + q, 8) for i, q in enumerate(qs)], 3)
     assert shared == plain and builds == ["doc"]
     ds = qwen3.new_decode_state(3, 12 * PAGE + 10, pool_pages=12)
     with torch.no_grad():
-        assert ds.add_prefix("doc", pre.build(qwen3), pre.length)
+        ds.build_prefix(0, pre, PAGE)   # in pieces of one page, straight into the pool
         assert ds.share(0, "doc") == pre.length
         free = ds.available()
         for s in (1, 2):
@@ -163,8 +168,8 @@ def test_batch_process_streams_its_generate_evals(tmp_path: Path, tmp_path_facto
 
     monkeypatch.setitem(E.EVALS, "tiny_gen2", {**E.EVALS["tiny_gen"], "label": "TinyGen2", "budget_first": 8})
     toml = E._evals_toml
-    monkeypatch.setattr(E, "_evals_toml", lambda: toml().replace('tiny = ["tiny_choice", "tiny_gen"]',
-                                                                 'tiny = ["tiny_choice", "tiny_gen", "tiny_gen2"]'))
+    monkeypatch.setattr(E, "_evals_toml", lambda: toml().replace('tiny = ["tiny_choice@off", "tiny_gen@on"]',
+                                                                 'tiny = ["tiny_choice@off", "tiny_gen@on", "tiny_gen2@on"]'))
     tiny = tmp_path_factory.mktemp("tiny")
 
     def gens(ctx):  # noqa: ANN001, ANN202
@@ -208,7 +213,7 @@ def test_letters_scored_together_equal_one_by_one(family: str, qwen3: ModelAdapt
     g = torch.Generator().manual_seed(6)
     builds: list[str] = []
     docs = [_ids(g, 30 + 140 * d, v) for d in range(2)]
-    prefixes = [_Prefix(f"d{d}", len(doc), tuple(doc), builds) for d, doc in enumerate(docs)]
+    prefixes = [_Prefix(f"d{d}", tuple(doc), builds) for d, doc in enumerate(docs)]
     letters = tuple((t,) for t in _ids(g, 4, v))
     jobs = [ChoiceJob(BenchItem(id=f"i{i}", doc=f"d{i // 3}", context="", question="", options=(), gold="A"),
                       Prompt(ids=tuple(docs[i // 3] + _ids(g, 3 + i, v)), context_len=len(docs[i // 3]),

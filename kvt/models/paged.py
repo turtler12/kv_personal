@@ -18,7 +18,8 @@ slot, grouped query heads (``Hq = G * n_kv``). On CUDA it is split-KV Triton ker
 * A merge kernel combines a query's partial results by log-sum-exp.
 
 The split counts come from the device's SM count and the batch (:func:`splits_for`), never from a GPU-specific
-constant. Elsewhere (CPU tests, non-Triton devices) the same math runs on gathered keys (:func:`_reference`).
+constant. Elsewhere (CPU tests, no Triton, or a device where the kernels fail their once-per-process check against
+the reference, :func:`fast`) the same math runs on gathered keys (:func:`_reference`).
 
 Metadata (``meta``, int32): row b < B = slot b: ``[tokens attended (>= 1), shared pages to skip, page table...]``;
 with groups, rows ``R0 + g`` (``R0 = rows // 2``) = group g: ``[slots in it, shared full pages, their page ids...,
@@ -65,18 +66,60 @@ def gather_pages(pool: Tensor, pages: Tensor, n: int) -> Tensor:
     return g.transpose(0, 1).reshape(1, g.shape[1], k * PAGE, g.shape[3])[:, :, :n].contiguous()
 
 
-def fast() -> bool:
-    """The Triton kernels can run (CUDA devices with Triton); else the gathered-keys path, which syncs and so cannot be
-    captured in a CUDA graph."""
-    return torch.cuda.is_available() and _triton() is not None
+def fast(device: torch.device | str | None = None) -> bool:
+    """The Triton kernels run on ``device`` (default: the current CUDA device): CUDA, Triton importable, and the
+    once-per-process check against the reference passed (``kvt.models.kernels``); else the gathered-keys path, which
+    syncs and so cannot be captured in a CUDA graph."""
+    from kvt.models.kernels import decide
+
+    if not torch.cuda.is_available() or _triton() is None:
+        return False
+    return decide("triton paged decode", device if device is not None else "cuda", _check)
 
 
 def decode_attention(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
     """Attention of one token per slot (module doc). ``q`` [B, Hq, D]; ``pool_k`` / ``pool_v`` [P, n_kv, PAGE, D];
     ``meta`` [B or 2 * slots, C] int32 (module doc). Returns [B, Hq, D] in ``q.dtype``."""
-    if q.is_cuda and _triton() is not None:
+    if q.is_cuda and fast(q.device):
         return _cuda(q, pool_k, pool_v, meta, scale)
     return _reference(q, pool_k, pool_v, meta, scale)
+
+
+def _check(dev: torch.device) -> str | None:
+    """``kvt.models.kernels`` check of the Triton path on ``dev`` against :func:`_reference`: 4 slots of 1 to 356
+    tokens (8 query heads on 2 KV heads, head dim 128), two of them sharing a 2-page prefix, decoded without and with
+    the shared-prefix group (cascade); then a one-token :func:`write_tokens` vs indexed writes."""
+    from kvt.models.kernels import close
+
+    gen = torch.Generator().manual_seed(0)
+    hq, hk, d, spg = 8, 2, 128, group_slots(8, 2)
+    w = 3                                                   # page-table columns per slot
+    pool_k, pool_v = (torch.randn(8, hk, PAGE, d, generator=gen).to(dev, torch.bfloat16) for _ in range(2))
+    meta = torch.zeros(8, 2 + w + spg, dtype=torch.int32)
+    for b, (n, skip, pages) in enumerate(((296, 2, (1, 2, 3)), (356, 2, (1, 2, 4)), (200, 0, (5, 6)), (1, 0, (7,)))):
+        meta[b, 0], meta[b, 1] = n, skip
+        meta[b, 2:2 + len(pages)] = torch.tensor(pages, dtype=torch.int32)
+    meta[4, :4] = torch.tensor([2, 2, 1, 2], dtype=torch.int32)          # group 0: slots 0, 1 share pages 1, 2
+    meta[4, 2 + w:4 + w] = torch.tensor([0, 1], dtype=torch.int32)
+    meta = meta.to(dev)
+    q = torch.randn(4, hq, d, generator=gen).to(dev, torch.bfloat16)
+    ref = _reference(q, pool_k, pool_v, meta, 0.088)
+    for rows, what in ((meta[:4].clone(), "own pages"), (meta, "shared-prefix groups")):
+        if what == "own pages":
+            rows[:, 1] = 0
+        bad = close(_cuda(q, pool_k, pool_v, rows, 0.088), ref, 2e-2)
+        if bad is not None:
+            return f"decode ({what}): {bad}"
+    k, v = (torch.randn(4, hk, 1, d, generator=gen).to(dev, torch.bfloat16) for _ in range(2))
+    page = torch.tensor([[3], [4], [6], [7]], device=dev)
+    off = torch.tensor([[40], [100], [72], [1]], device=dev)
+    fast_k, fast_v = pool_k.clone(), pool_v.clone()
+    _write_cuda(fast_k, fast_v, k, v, page, off)
+    pool_k[page, :, off], pool_v[page, :, off] = k.transpose(1, 2), v.transpose(1, 2)
+    torch.cuda.synchronize(dev)
+    if not (torch.equal(fast_k, pool_k) and torch.equal(fast_v, pool_v)):
+        return "write_tokens differs from indexed writes"
+    return None
 
 
 def _reference(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
@@ -239,17 +282,28 @@ def _kernels():  # noqa: ANN202
 
 def write_tokens(pool_k: Tensor, pool_v: Tensor, k: Tensor, v: Tensor, page: Tensor, off: Tensor) -> None:
     """Write token q of row b (``k`` / ``v`` [B, n_kv, Q, D]) at page ``page[b, q]``, offset ``off[b, q]`` of the
-    pools: one Triton kernel for keys and values of a one-token step on CUDA, indexed writes otherwise."""
-    if k.is_cuda and k.shape[2] == 1 and _triton() is not None and k.stride(-1) == v.stride(-1) == 1:
-        d, kernel = k.shape[3], _kernels()[3]
-        kernel[(k.shape[0], k.shape[1])](pool_k, pool_v, k, v, page, off, *pool_k.stride()[:3], *k.stride()[:2],
-                                         *v.stride()[:2], D=d, DP=1 << (d - 1).bit_length(), num_warps=1)
+    pools: one Triton kernel for keys and values of a one-token step on CUDA (:func:`fast`), indexed writes
+    otherwise."""
+    if k.is_cuda and k.shape[2] == 1 and k.stride(-1) == v.stride(-1) == 1 and fast(k.device):
+        _write_cuda(pool_k, pool_v, k, v, page, off)
         return
     pool_k[page, :, off] = k.transpose(1, 2)
     pool_v[page, :, off] = v.transpose(1, 2)
 
 
+def _write_cuda(pool_k: Tensor, pool_v: Tensor, k: Tensor, v: Tensor, page: Tensor, off: Tensor) -> None:
+    d, kernel = k.shape[3], _kernels()[3]
+    with torch.cuda.device(k.device):     # Triton launches on the CURRENT device: a layer on GPU 1 needs GPU 1
+        kernel[(k.shape[0], k.shape[1])](pool_k, pool_v, k, v, page, off, *pool_k.stride()[:3], *k.stride()[:2],
+                                         *v.stride()[:2], D=d, DP=1 << (d - 1).bit_length(), num_warps=1)
+
+
 def _cuda(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
+    with torch.cuda.device(q.device):     # Triton launches on the CURRENT device (a model over several GPUs)
+        return _cuda_on_device(q, pool_k, pool_v, meta, scale)
+
+
+def _cuda_on_device(q: Tensor, pool_k: Tensor, pool_v: Tensor, meta: Tensor, scale: float) -> Tensor:
     own_kernel, group_kernel, merge_kernel, _ = _kernels()
     b, hq, d = q.shape
     _, hk, page, _ = pool_k.shape

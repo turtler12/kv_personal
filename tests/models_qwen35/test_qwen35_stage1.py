@@ -44,7 +44,7 @@ def test_reldepth_ridge_on_a_hybrid_pair(tmp_path: Path) -> None:
     assert all(v == v and v >= 0 for v in rec["nrmse"].values())
     # in-sample NRMSE off the moments == the map applied to the training docs (bf16-rounded features, float64), up to
     # the moments' fp32 chunk sums: SSE = Syy - 2 tr + tr cancels, so NRMSE is good to ~1e-3 absolute (this fit: 4e-4)
-    assert set(rec["nrmse_train"]) == TARGETS | {"pooled"} and "insample_s" in rec
+    assert set(rec["nrmse_train"]) == TARGETS | {"pooled"} and "insample_s" not in rec
     s_tr, t_tr = strided(src, docs, 2), strided(tgt, docs, 2)
     for lm in m.layers:
         x = design(s_tr, lm.inputs).cpu()

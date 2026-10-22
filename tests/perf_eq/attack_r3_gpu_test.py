@@ -153,7 +153,8 @@ def _decode(a, L: int, cascade: bool, monkeypatch: pytest.MonkeyPatch):  # noqa:
     out: list[dict[str, torch.Tensor]] = []
     grouped = False
     with torch.no_grad():
-        assert ds.add_prefix("doc", a.prefill(torch.tensor([doc[:L]], device=DEV)).cache, L)
+        ds.insert(5, a.prefill(torch.tensor([doc[:L]], device=DEV)).cache, L)
+        ds.adopt(5, "doc")   # slot 5's pages become the shared prefix
         for s in range(5):
             assert ds.share(s, "doc") == L
         fill = ds.fill(list(range(5)), [torch.tensor(t) for t in tails], L)

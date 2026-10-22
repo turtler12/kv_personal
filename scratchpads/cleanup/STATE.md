@@ -65,6 +65,101 @@ running (ssh alias `orcd` control master); not needed by the speedup rounds.
   wf_226c6ad8-f0e, args {round:4, stopAfterAudit:true, focus:...} in round4_args.json). When round 3 is committed, RESUME round
   4 with the same scriptPath + resumeFromRunId and the same args minus stopAfterAudit (scouts/audit replay from cache).
   Pod restarted ~14:44 UTC (same port; /dev/shm wiped; shm weights re-fetched by /root/refetch.sh).
+- 23:25 UTC LAYOUT work COMMITTED + PUSHED: lily f1c2e86b (suite on the 4x H200, 1 GPU: 1365 passed, 5 pod-specific CPU-bitwise
+  failures that also fail on 405c983c there). Earlier note: memory-derived
+  layouts (kvt/models/placement.py pair_layout, ModelSpec.weight_gb, pipelines gpus = "auto", `kvt run --plan --gpus 2x288`),
+  per-process fast-path checks with logged fallbacks (kvt/models/kernels.py), scratchpads/cleanup/b300_smoke.sh. B300: Triton
+  fails on cc 10.3 with the cu128 ptxas -> slow fallbacks (no Triton paged decode / CUDA graphs / Inductor fusion). Workaround on
+  the B300 for Mistral stage 2 + evals: export TRITON_PTXAS_PATH=/root/ptxas-test/x/nvidia/cuda_nvcc/bin/ptxas (12.9). Proper
+  fix (final clean round): ifc_LAYOUT.md = nvidia-cuda-nvcc-cu12==12.9.86 in pyproject + env.sh export + env artifact rebuild.
+  The knee sweep itself runs with the eager-fusion fallback (stage 1 is prefill-bound; acceptable).
+- 22:47 UTC Mistral KNEE SWEEP on the B300: /root/knee2.sh (log /root/knee.log) waits for the restore + the LAYOUT agent's
+  Blackwell smoke (smoke.py) to finish, then runs the sweep. (knee.sh was killed by my own self-matching pkill.)
+- 22:45 UTC user: on Blackwell, once the code is ready and fast, LAUNCH Mistral without asking: knee sweep -> nu (user pick, else
+  after ~30 min the smallest nu within 1% of the best held-out loss, logged) -> stage 2 -> screen6 x n=100 ONLY (pass = "screen";
+  do not queue n > 100) -> final_plots/ministral-3b_mistral-128b.png. Keep docs/RUN_TRACKER.md (logic + decisions + progress
+  + results per run) up to date.
+- 22:40 UTC B300 POD: root@91.199.227.82 -p 45840 (2x B300 SXM6 275 GB, cc 10.3, same /workspace, shm 234 GB). lily 405c983c at
+  /root/kvc, venv OK (torch 2.9.1+cu128 runs on 10.3). cuDNN SDPA FAILS on 10.3 (no valid plans) -> sdpa_first() must probe +
+  fall back (LAYOUT agent). Weights downloading: /root/weights.sh (log /root/weights.log): qwen3-0.6b/1.7b, ministral-3b,
+  mistral-128b (fp8_dequant, shm).
+- 22:30 UTC user: MISTRAL on 2x B300 (user will provide the pod; same /workspace volume needed). Stage-1 knee sweep first with
+  nu = 4, 8, 12, 16 (Ministral-3B has 26 layers; receiver 88), then stage 2 at the user's nu, then screen6 x 100 think off.
+  LAYOUT agent: memory-derived GPU layout (no H200 counts in pair configs), capability fallbacks, scratchpads/cleanup/b300_smoke.sh
+  (run it first on the B300 pod). One session manages ladder + Mistral (no branch).
+- 22:20 UTC ROUND 4 DONE + COMMITTED + PUSHED with the PAIRS / PLOT / arm-fix work: lily 405c983c (suite 1437 passed, 0 failed).
+  The 1x H200 dev pod (213.181.111.152:13947) is NO LONGER NEEDED (told the user); podtest.sh now points at the 4x H200 ladder pod
+  (212.247.220.135:13576; /root/kvc there is the old 58146401 checkout + local edits: podtest uses its own synced dirs, but it
+  needs /root/kvc/.venv -> on that pod the venv is $KVT_HOT/_hot/venv: fix the venv link in podtest before using it there).
+  Next: ladder think pass finishes -> rekey_results.py --apply -> final_plots/ -> Mistral (user picks nu) -> final clean round.
+- 21:55 UTC round-4 SKEPTIC done (workflow journal has breaker + skeptic results; measure:r4 started 21:52). Follow-ups for the
+  final clean round if the measurer does not cover them: (a) slot cache: cache an entry only when bytes / measured read bandwidth <
+  measured prefill time (per model+stride), evict stride-1 select entries before train entries, write select entries only when a
+  reuse is planned (canonical fit = ~380 GB > disk budget; hits slower than prefill on single-NVMe nodes); (b) ONE room_bytes in
+  kvt/models/placement.py (delete capture.available_bytes, CAPTURE_SHARE; gen must not import kvt.train.batching); (c) paged
+  _pool caps pages at the rows' need + lookahead, not n x context_max; (d) profile the +17 s first call per process.
+  Measured real: stage-2 10.67->8.59 s/step, held-out 9.1->7.3 s; long fills 128k 1.50x; gen wide 1.30x; nu sweep 46->36 s.
+- 21:50 UTC two round-4 breakers ran (my SendMessage duplicated one): tests attack_r4_* (workflow breaker) + attack_r4b_* (resumed
+  one), both kept. STILL OPEN for the measurer / commit gate: slot cache chunked read FileNotFoundError on eviction
+  (attack_r4b_stage1_test.py::test_entry_evicted_between_pieces_is_a_miss strict xfail -> fix + remove marker). Re-check
+  test_plot.py::test_pair_plot_full + test_config_keys.py::test_result_key_stability on the final combined suite.
+- 21:45 UTC PAIRS follow-ups DONE (uncommitted; full suite green on the dev pod): pipeline-level evals/think + `pass = screen|full`
+  (screen_suite/full/stop_after_screen deleted); evals = dataset x think, eval id '<dataset>@<off|on|traces>'; input/output tags on
+  every dataset; qonly only on input=long; plot redraws when its inputs change. ONE-TIME RE-KEY after the ladder pod finishes:
+  `python scratchpads/cleanup/migrate_data/rekey_results.py --apply` (dry run 2026-10-21: 100 stems, 370 renames, 0 refused; archives
+  originals under _archive/rekey-eval-ids/), then `kvt run <pipeline> --replan`. Old qonly rows on zebralogic/math500 are re-keyed
+  but no longer planned. Then commit round 4 + PAIRS + PLOT together after round 4 is measured.
+- 21:25 UTC round-4 BREAKER report came to the lead (my SendMessage 'resumed' it out of the workflow). BROKEN: (1) slot cache
+  chunked read FileNotFoundError on eviction between pieces (fix: one fd per lookup, header size check); (2) stage-2 auto teacher
+  memo = min(need, room) can take the whole room -> forward OOM (fix: resolve_speed caps the memo; controls path too). Pre-existing:
+  paged pool of exactly the longest row + shared prefix. Tests: tests/perf_eq/attack_r4_*. If the workflow's breaker/skeptic
+  never resolve, STOP the workflow and run a measure agent by hand with these reports. LESSON: never SendMessage workflow agents.
+- 20:40 UTC user: TELL THE USER as soon as the 1x H200 dev pod (213.181.111.152:13947) is no longer needed (round 4 measured +
+  committed, final clean round + suite done); the 4x H200 ladder pod stays.
+- 20:35 UTC user: NEW CODE FIRST, keys may change. PAIRS agent drops key-equality; designs evals = dataset x think,
+  pipeline-level evals + pass, recipes; writes a one-time standalone re-keyer scratchpads/cleanup/migrate_data/rekey_results.py
+  (dry-run + report + test) that renames existing /workspace/kvt artifacts to the new keys. RUN IT after the ladder pod finishes
+  (ladder screen + full + think results), then re-render final_plots/ with the new plot code.
+- 20:30 UTC PLOT agent: shading = output length (explicit per-eval output = short/long; reasoning on => long), 'reasoning
+  on/off' text per eval, sections by context length, no empty pending groups, commit in footer, re-render command from durable.
+  Final plots = re-rendered with that code after the ladder + think passes finish: final_plots/<source>_<target>.png per pair
+  + final_plots/qwen3-1.7b_ladder.png (combined: every native + generic map of the 4 pairs). PLOT agent generalising: one plot
+  kind over a list of pairs (pair plot = 1 pair, ladder = N pairs).
+- 20:25 UTC QUEUED on the ladder pod (user): deveval_think + math500_think (reasoning on) at full n after the current full pass:
+  /root/queue_think.sh (pid 79392) waits for runner 78312 to exit, runs /root/queue_think.py (adds the 2 evals to the 4 Qwen
+  pair selections + the ladder jobs, local pod edits) and starts `kvt run --replan`; log /root/queue_think.log. Dry-run plan OK.
+- 20:15 UTC LADDER FULL PASS of the same 6 evals (user: full n, no more evals yet) RUNNING on the 4x H200: pod config edited
+  locally (full = true, jobs.evals = 6 ids; dirty tree with the steps.py hotfix), runner pid 78312, +279 steps, 0 paid.
+  When done: copy the 4 pair plots to a new top-level final_plots/<source>_<target>.png (e.g. qwen3-1.7b_qwen3-8b.png).
+  User flow (to support cleanly): 1) few evals n=100, 2) same evals full n, 3) more evals n=100, 4) those full n -> PAIRS
+  agent: pipeline-level `evals` + `pass = screen|full` replacing screen_suite/full, keys identical.
+- 20:05 UTC LADDER SCREEN PASS DONE (137/137; pushed by the runner). Plots copied to ~/ladder_screen/ (qwen-ladder-screen.png/.json
+  + 4 pair plots). The 4x H200 pod is now IDLE (costs money): next = user's call (full core13 pass via full = true + --replan +
+  OpenRouter key for QMSum, or stop the pod). Plot nit: footer 'commit unknown'; non-screen evals render as empty pending groups.
+- 20:00 UTC ROOT CAUSE of (a): EvalBody.arm() cached a MISS (`self._resolve() or False`): the runner's done() at start-up ran
+  before the map was fitted, so mapped eval nodes stayed 'no arm' -> done() False forever in that runner. Fix: never cache a
+  miss (kvt/pipeline/steps.py; applied in the lily tree, uncommitted, and HOT-PATCHED in the ladder pod's /root/kvc checkout
+  (dirty tree: stash/reset before the next git pull there); runner restarted with --takeover, pid 78104). Needs a regression
+  test (runner process: done() before fit -> fit -> eval -> done() True) in the round-4/final commit.
+- 19:45 UTC LADDER INCIDENT + 2 runner bugs to fix (next fix round / final clean): (a) batched one-process-per-arm evals
+  (round-2 I4): all 6 qwen3-4b map:sup1k screen evals + 3 scores were marked failed 'exited 0 but outputs incomplete
+  (done() is false)' x4 attempts, though their result files were complete (fresh plan: done() True). Signs of a race: a score
+  started before its eval process exited; one retry ran 2 processes for the same arm (GPUs 2 and 3). (b) runner start-up
+  restore overwrote a RUNNING step's hot resume state (fit-32B stage2/A state.json, tensors) with the older durable copy
+  (kept under _hot/restore_displaced). Fixed for the ladder by kill -9 old runner + `kvt run --takeover` (new runner pid
+  72121 adopted fit-32B, re-verified the 9 steps as done).
+- 19:05 UTC PAIRS refactor DONE (uncommitted; commit together with round 4 after its attack + measure + green suite): pairs =
+  source/receiver/layout/backends/map_override/speed only; recipes in configs/recipes.toml; jobs own evals/arms/natives/n/n_all;
+  legacy entries/backends/endpoint gone; step keys identical to 58146401 for ladder/mistral/qwen8b-task (GLM: +40 Z.AI native
+  steps). kvt/migrate now broken (9 tests skipped) -> delete it in the final clean round with plot LEGACY labels,
+  BackendId 'legacy', legacy_set, OpenRouterEndpoint.legacy, paths.legacy_map_*, SPEC section 10.
+- 18:55 UTC data conversion DONE (scratchpads/cleanup/migrate_data/, commit 5e313175): answers pushed (mistral-128b 1380/1380,
+  ernie-21b 1380/1380, glm5.3 332/1380 z-ai rows; 1048 sail rows to regenerate ~3.2M prompt tokens); 8 task-trace files pushed
+  (bcb/deveval/math500/qmsum, 5 rows missing). 3,546 old-sampler thinking traces ACCEPTED (user) + pushed;
+  all 20 trace files on durable, 13 trace rows left to generate.
+- 18:40 UTC a BRANCH session (CodeOpt [023182], user-assigned) works ONLY on the Qwen3.5 DeltaNet mapper: branch qwen35-mapper,
+  worktree ~/kv_cache_qwen35 (shares .git). It does not touch ~/kv_cache, lily, the two pods or /workspace/kvt. Do not delete that
+  worktree or branch.
 - 18:35 UTC user: CLEAN fresh start. Data conversion = one-time STANDALONE script (scratchpads/cleanup/migrate_data/, ANSWERS
   agent), nothing in kvt imports it. Legacy dropped from code: PAIRS agent removes legacy map entries / legacy backends /
   legacy endpoint + schema support; the FINAL CLEAN ROUND deletes kvt/migrate/ and the plot LEGACY labels (+ their tests)

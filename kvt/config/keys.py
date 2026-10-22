@@ -16,9 +16,9 @@ name the shard.
 Globals (SPEC section 2): every artifact key hashes exactly the ``configs/globals.toml`` sections its artifact reads
 (``GlobalsConfig.part``; ``sampling`` = the sampler + the generating model's ``ModelSpec.sampling``): answers
 ``sampling`` + ``reask``; stats ``docs``; maps ``docs`` + ``fit`` (+ ``stage2`` with a stage 2, + ``traces`` on trace
-data); results ``items`` + ``evals`` (+ ``sampling`` + ``loop`` when the eval
-generates, + ``benches.<bench>`` when the bench has limits); controls ``stage2`` + ``traces`` (+ ``sft``). A change to
-a section re-keys exactly the artifacts that read it.
+data); results ``items`` + ``evals`` (+ ``sampling`` + ``loop`` when the eval generates, + ``benches.<bench>`` when
+the bench has limits); controls ``stage2`` + ``traces`` (+ ``sft``). A change to a section re-keys exactly the
+artifacts that read it.
 
 Key stability (DECISIONS #18): configs are tagged unions without filler fields and loss terms are a map (absent =
 off), so an additive variant (a new adapter, stopping rule, loss term or data kind) leaves every existing payload,
@@ -266,7 +266,7 @@ def step_key(kind: str, output_key: str, extent: Mapping[str, object]) -> str:
 
 
 def step_id(kind: str, *segments: str) -> str:
-    """A LOGICAL step id ``<kind>/<seg>/...`` (e.g. ``eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality_off/screen``,
+    """A LOGICAL step id ``<kind>/<seg>/...`` (e.g. ``eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality@off/screen``,
     ``fit/<pair>/<map>``, ``native/<model>/<eval>/<phase>``, ``plot/<plot>/<phase>``): human-readable, stable across a
     fit finishing, and the path of the step's logs (``kvt.paths.run_log_rel``)."""
     if kind not in STEP_EXTENTS:

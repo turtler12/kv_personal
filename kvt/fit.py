@@ -37,7 +37,6 @@ from typing import TYPE_CHECKING
 from kvt import paths
 from kvt.config.keys import h16, job_key, plain, run_key, stats_key
 from kvt.config.schema import (
-    BackendId,
     CorpusData,
     DocRules,
     DocSetConfig,
@@ -93,7 +92,7 @@ def now() -> str:
 def answer_set(ctx: PlanContext, pair: PairConfig, cap: int, tok: PreTrainedTokenizerBase,
                pset: PromptSet) -> AnswerSetHeader:
     """The answer set of a selfstudy recipe (module doc): an existing set of the receiver with the same prompt
-    content, cap and backend (the pair's declared backend or its legacy answers set), else the planned new one."""
+    content, cap and backend (the pair's declared backend), else the planned new one."""
     from kvt.gen.answers import header_from_json, plan_header
 
     recv = ctx.models[pair.receiver]
@@ -101,8 +100,6 @@ def answer_set(ctx: PlanContext, pair: PairConfig, cap: int, tok: PreTrainedToke
     planned = plan_header(recv, backend, prompt_set=pset.name, prompt_sha=pset.sha, cap=cap,
                           index_rule=INDEX_RULE, rules=ctx.rules, tok=tok)
     backends = [plain(backend.identity())]
-    if pair.backends.legacy.get("answers"):
-        backends.append(plain(BackendId.legacy_set(pair.backends.legacy["answers"], ctx.endpoints).identity()))
     root = paths.hot(paths.policy_rel(recv.name, planned.answers_key)).parent
     found = []
     for head in sorted(root.glob("*/header.json")) if root.is_dir() else ():
@@ -115,12 +112,13 @@ def answer_set(ctx: PlanContext, pair: PairConfig, cap: int, tok: PreTrainedToke
     return found[0] if found else planned
 
 
-def config_context(pairs: tuple[str, ...]) -> PlanContext:
-    """A plan context of the repo configs for ``pairs`` without a pipeline (``kvt smoke`` / ``kvt perf``)."""
+def config_context(pairs: tuple[str, ...], maps: tuple[str, ...] = ()) -> PlanContext:
+    """A plan context of the repo configs for ``pairs`` (with the map recipes ``maps``) without a pipeline (``kvt
+    smoke`` / ``kvt fit --stage1-only`` / ``kvt perf``)."""
     from kvt.config import load
     from kvt.pipeline.dag import PlanContext
 
-    return PlanContext(pipeline=None, path=None, pairs={p: load.load_pair(p) for p in pairs},   # type: ignore[arg-type]
+    return PlanContext(pipeline=None, path=None, pairs={p: load.load_pair(p, maps=maps) for p in pairs},  # type: ignore[arg-type]
                        models=load.load_models(), evals=load.load_evals(), endpoints=load.load_endpoints(),
                        prompts=load.load_prompt_sets(), rules=load.load_globals())
 
@@ -262,8 +260,6 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
 
     pair = ctx.pairs[pair_name]
     entry = pair.maps[map_name]
-    if entry.legacy_run_key is not None:
-        raise ValueError(f"{pair_name}:{map_name} is a read-only legacy map ({entry.legacy_run_key}); never fitted")
     m = entry.method
     src, tgt = ctx.models[pair.source], ctx.models[pair.receiver]
     tok = ctx.tokenizer(tgt.name)
@@ -309,8 +305,8 @@ def _fit_inputs(ctx: PlanContext, pair_name: str, map_name: str) -> FitInputs:
 
 # ------------------------------------------------------------------------------------------------- models
 class Models:
-    """Source and receiver on the pair's fit layout, loaded on first use (one load per process). ``devices``
-    overrides the layout (CPU runs)."""
+    """Source and receiver on the pair's layout (``kvt.models.placement.step_layout``), loaded on first use (one
+    load per process). ``devices`` overrides the layout (CPU runs)."""
 
     def __init__(self, fi: FitInputs, speed: SpeedConfig, *, train: bool, devices: tuple[str, ...] | None) -> None:
         self.fi, self.speed, self.train, self.devices = fi, speed, train, devices
@@ -320,12 +316,13 @@ class Models:
         if self._pair is None:
             from kvt.models import registry
             from kvt.models.base import Placement
-            from kvt.models.placement import placement_for
+            from kvt.models.placement import stage_tokens, step_layout
 
-            lay = self.fi.pair.layout.fit
+            lay = None if self.devices else step_layout(self.fi.src, self.fi.tgt,
+                                                        stage_tokens(self.fi.ctx.rules, self.fi.method), train=True)
 
             def place(role: str) -> Placement:
-                return Placement(self.devices) if self.devices else placement_for(lay, role)   # type: ignore[arg-type]
+                return Placement(self.devices) if lay is None else lay.placement(role)   # type: ignore[arg-type]
 
             src = registry.load(self.fi.src, place("source"), speed=self.speed)
             tgt = registry.load(self.fi.tgt, place("receiver"), train=self.train, speed=self.speed)
@@ -374,7 +371,7 @@ def moments(fi: FitInputs, models: Callable[[], tuple[ModelAdapter, ModelAdapter
                         target_cov=stage1_plugin(fi.method.stage1.kind).target_cov, ckpt=ckpt, speed=speed, log=log,
                         save=save)
     if wait:
-        join_writes()
+        join_writes(slots=False)
     return m
 
 
@@ -618,7 +615,7 @@ def nu_sweep(fi: FitInputs, nus: tuple[int, ...], *, speed: SpeedConfig, log: Ca
     for r in got:     # each nu's base: the stage-1 unit a fit of that recipe restores
         c = Checkpoint(job_key("stage1", keys[r.nu], {}), {"docs": fi.docs.sha}, owner=keys[r.nu])
         _save_base(c, r.map, r.rec, seconds=r.solve_s, digest=r.heldout.digest)
-    join_writes()     # the stats file, when this sweep captured the moments
+    join_writes(slots=False)     # the stats file, when this sweep captured the moments
     log(f"nu sweep written to {out}")
     return out
 
@@ -700,7 +697,7 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
               "rope": {a.spec.name: plain(getattr(a, "rope_provenance", None)) for a in models()},
               "stage1": plain(rec1), "stage2": plain(rec2), "speed": plain(speed),
               "provenance": provenance(started), "migrated_from": None}
-    join_writes()   # the stats file written behind stage 1 (a fit that captured with wait=False)
+    join_writes(slots=False)   # the stats file written behind stage 1 (a fit that captured with wait=False)
     final = final.to("cpu").with_meta(run_key=rkey, map_name=fi.name, method=plain(m))
     final.save(paths.hot(paths.map_file_rel(pair.name, rkey)))
     record["digest"] = digest if m.stage2 is None else final.digest()   # no stage 2: final = base (same digest)
@@ -709,14 +706,12 @@ def fit(fi: FitInputs, *, speed: SpeedConfig, stop: StopSignal, log: Callable[[s
     return rkey
 
 
-def map_ref(pair: PairConfig, name: str, run_key_: str) -> tuple[str, str] | None:
-    """(directory key, digest) of a finished map (a legacy entry: its migrated map), or None when not fitted."""
-    legacy = pair.maps[name].legacy_run_key
-    rel = paths.legacy_map_record_rel(pair.name, legacy) if legacy else paths.map_record_rel(pair.name, run_key_)
-    path = paths.hot(rel)
+def map_ref(pair: PairConfig, run_key_: str) -> tuple[str, str] | None:
+    """(run key, digest) of a finished map of ``pair``, or None when not fitted."""
+    path = paths.hot(paths.map_record_rel(pair.name, run_key_))
     if not path.exists():
         return None
-    return (legacy or run_key_), str(json.loads(path.read_text())["digest"])
+    return run_key_, str(json.loads(path.read_text())["digest"])
 
 
 def load_record(path: Path) -> dict[str, object]:

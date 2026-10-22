@@ -10,7 +10,7 @@ Rules that this module enforces:
   once; the run configs (models, pairs, methods, controls, prompts, evals, pipelines) hold real choices only.
 * **Nothing about a run is assumed.** Run-defining fields have NO defaults: a TOML that omits one fails to load.
   Defaults exist only for discriminator tags (``kind``), load mechanics, key-neutral or empty pair refinements and
-  the non-hashed knobs (``SpeedConfig``, layouts). Every value that decides which data is used, how it is tokenized,
+  the non-hashed knobs (``SpeedConfig``). Every value that decides which data is used, how it is tokenized,
   truncated, filtered, ordered or supervised, or what the result is, is a field here or in the globals (hashed where
   it matters), a recorded provenance field of a pinned data file, a ``[speed]`` knob (numerics only) or a documented
   true constant (DECISIONS #33 / #42).
@@ -173,10 +173,6 @@ SolveDtype: TypeAlias = Literal["float32", "float64"]
 Supervise: TypeAlias = Literal["think", "answer", "both"]
 
 
-def _is_hex(s: str, n: int) -> bool:
-    return len(s) == n and all(c in "0123456789abcdef" for c in s)
-
-
 # ------------------------------------------------------------------------------------------------- sampling
 KEY_NEUTRAL = {"key_neutral": True}
 """Field metadata: the field is left out of the canonical JSON (``kvt.config.keys.plain``) while it holds its default,
@@ -268,7 +264,7 @@ class ModelSpec(_Config):
     context_max: int
     hf_cache: Literal["shm", "disk"]
     sampling: SamplingProfiles                  # the card's recommended sampling (hashed where generations are)
-    gpus: int                                   # default device count of this model (not identity)
+    weight_gb: float                            # resident weights as loaded, 1e9 B (GPU layouts; not identity)
     prefill_chunk: int | None                   # recommended prefill chunk; SpeedConfig.prefill_chunk="auto" uses it
     label: str | None = None                    # plot display name (None = name; not identity)
     skip_modules: tuple[str, ...] = ()          # modules not loaded (vision tower); load mechanics only
@@ -280,13 +276,14 @@ class ModelSpec(_Config):
         self._require((self.fp8_bwd_dtype is not None) == (self.weights == "fp8_native"),
                       f"{self.name}: fp8_bwd_dtype is set iff weights == 'fp8_native'")
         self._require(bool(self.rope), f"{self.name}: rope must name every cache slot")
-        self._require(self.gpus >= 1 and self.context_max > 0, f"{self.name}: gpus >= 1, context_max > 0")
+        self._require(self.weight_gb > 0 and self.context_max > 0, f"{self.name}: weight_gb > 0, context_max > 0")
         self._require(self.prefill_chunk is None or self.prefill_chunk > 0, f"{self.name}: prefill_chunk > 0")
 
     def identity(self) -> dict[str, object]:
         """The run-defining fields (embedded in answers / stats / run / result keys). Excludes name, label, geometry,
-        context_max, hf_cache, gpus, prefill_chunk, skip_modules, weight_key_remap, thinking (eval protocols and answer
-        headers carry the resolved thinking) and fp8_bwd_dtype (training only: :meth:`train_identity`)."""
+        context_max, hf_cache, sampling (hashed with the globals ``sampling`` section where generations are), weight_gb,
+        prefill_chunk, skip_modules, weight_key_remap, thinking (eval protocols and answer headers carry the resolved
+        thinking) and fp8_bwd_dtype (training only: :meth:`train_identity`)."""
         return {"hf_id": self.hf_id, "revision": self.revision, "adapter": self.adapter,
                 "adapter_options": dict(self.adapter_options), "tokenizer_id": self.tokenizer_id,
                 "tokenizer_revision": self.tokenizer_revision, "chat": self.chat,
@@ -354,7 +351,7 @@ class OpenRouterEndpoint(_Config):
 class BackendId(_Config):
     """Where generations come from: local HF (``"hf"``), a pinned OpenRouter endpoint (``"openrouter:<name>"``) or a
     MIGRATED legacy multi-provider set (``kind = "legacy"``, ``endpoints`` = the endpoints its rows mix, in the order
-    the pair's ``BackendsConfig.legacy`` lists them; read-only: generation refuses it). Part of every native result
+    the migration lists them; read-only: generation refuses it). Part of every native result
     key and of the answers key; the legacy identity is ``{"kind": "legacy-multi-provider", "endpoints": [identity,
     ...]}`` (SCHEMAS.md section 4)."""
 
@@ -383,7 +380,7 @@ class BackendId(_Config):
     @classmethod
     def parse(cls, spec: str, endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
         """``"hf"`` | ``"openrouter:<endpoint name>"`` (resolved against ``configs/openrouter.toml``). Legacy sets are
-        never parsed from a backend string: :meth:`legacy_set` builds them from ``BackendsConfig.legacy``."""
+        never parsed from a backend string: :meth:`legacy_set` builds them for migrated rows (``kvt.migrate``)."""
         if spec == "hf":
             return cls(kind="hf")
         kind, _, name = spec.partition(":")
@@ -393,7 +390,7 @@ class BackendId(_Config):
 
     @classmethod
     def legacy_set(cls, names: Iterable[str], endpoints: Mapping[str, OpenRouterEndpoint]) -> BackendId:
-        """The migrated multi-provider backend of ``BackendsConfig.legacy[<artifact>]``."""
+        """The multi-provider backend of migrated rows mixing the endpoints ``names`` (``kvt.migrate``)."""
         names = tuple(names)
         missing = [n for n in names if n not in endpoints]
         if missing:
@@ -1179,7 +1176,12 @@ class PromptTemplate(_Config):
 
 @config_dataclass
 class EvalSpec(_Config):
-    """One resolved eval (``configs/evals/*.toml`` entry + its file's ``[defaults]``).
+    """One resolved eval: a DATASET (``configs/evals/*.toml`` table: bench, items, prompt, scoring) under one THINKING
+    mode (``think``: ``"off"`` / ``"on"``, the dataset's ``[<dataset>.off]`` / ``[<dataset>.on]`` table), or its trace
+    protocol (``mode = "traces"``, ``[<dataset>.traces]``, whose ``think`` is fixed). ``id`` = ``"<dataset>@<think>"``
+    (``"<dataset>@traces"`` for the trace protocol): the name a job selects, the result directory and the ``eval`` of a
+    result key. ``dataset`` / ``think`` are the two axes (the plot groups by ``dataset`` and labels ``think``);
+    :attr:`thinking` = ``think == "on"``.
 
     ``mode``: ``choice`` (letters argmax / option-text NLL, first min wins; local HF only), ``generate`` (first pass at
     ``budget_first`` + out-of-budget retry at min(``budget_retry``, context cap - prompt): only rows that ran out of
@@ -1189,7 +1191,7 @@ class EvalSpec(_Config):
     context piece and the receiver processes the question; ``full`` = the whole prompt is mapped (short QA).
     ``prompt`` = the templates and the answer rule. ``sampling`` = which ``ModelSpec.sampling`` profile (of the decoding
     model) a generating eval samples with (``think`` / ``nothink``; usually its thinking flag, but Mistral's
-    visible-CoT ``zebralogic_cot`` samples thinking-off with the ``think`` profile); None for choice. Sampler, loop
+    visible-CoT ``zebralogic@off`` samples thinking-off with the ``think`` profile); None for choice. Sampler, loop
     detector, context cap, filter tokenizer and the other eval rules: ``GlobalsConfig`` (``sampling``, ``loop``,
     ``evals``, ``items``, ``benches``); the screen size: ``GlobalsConfig.runner``.
 
@@ -1198,14 +1200,18 @@ class EvalSpec(_Config):
     (``result_key`` adds the globals sections, bench version and arm). ``n`` = the items the eval holds after its
     filters (pair ``n`` / ``n_all`` and the screen only clip it; traces: the largest train-item count a consumer may
     ask for). ``scorer``: a ``kvt.scoring.base.SCORERS`` name, or None = ``correct`` is final (choice) / never scored
-    (traces). ``data`` = the data pins the eval reads."""
+    (traces). ``data`` = the data pins the eval reads. The dataset's two length tags (set on its table, the same for
+    every mode; never hashed): ``input`` = its prompt / context length (the plot's short / long context section) and
+    ``output`` = its output length with reasoning off (:attr:`output_len` = ``long`` with reasoning on; the plot's
+    shading)."""
 
     id: str
+    dataset: str
+    think: Literal["off", "on"]
     bench: str
     mode: Literal["choice", "generate", "traces"]
     format: Literal["letters", "option_nll", "chat"]
     split: Literal["ctx", "full"]
-    thinking: bool
     budget_first: int | None
     budget_retry: int | None
     sampling: Literal["think", "nothink"] | None
@@ -1214,16 +1220,19 @@ class EvalSpec(_Config):
     n: int
     scorer: str | None
     score_after_think: bool
-    group: str
     label: str
     chance: float | None
     map_dtype: MapDtype
     seed: int
     task_splits: bool
     data: tuple[str, ...]
+    input: Literal["short", "long"]
+    output: Literal["short", "long"]
 
     def _check(self) -> None:
         self._require(self.n >= 1, f"{self.id}: n >= 1")
+        want = f"{self.dataset}@{'traces' if self.mode == 'traces' else self.think}"
+        self._require(self.id == want, f"eval id {self.id!r} != {want!r} (dataset@mode, dataset@traces)")
         if self.mode == "choice":
             self._require(self.format in ("letters", "option_nll") and self.budget_first is None
                           and self.budget_retry is None and self.sampling is None and self.scorer is None,
@@ -1238,11 +1247,23 @@ class EvalSpec(_Config):
             self._require(self.budget_first is not None and self.budget_retry > self.budget_first,
                           f"{self.id}: budget_retry > budget_first")
         self._require(self.order == "bench" or self.format == "chat", f"{self.id}: round_robin is a chat-format order")
+        self._require(self.input == "short" or self.split == "ctx", f"{self.id}: a long-input eval has a context piece "
+                      "(split ctx)")
+
+    @property
+    def thinking(self) -> bool:
+        """Thinking on (``think == "on"``)."""
+        return self.think == "on"
 
     @property
     def generates(self) -> bool:
         """Generate / traces modes (they read the sampling and loop rules)."""
         return self.mode != "choice"
+
+    @property
+    def output_len(self) -> Literal["short", "long"]:
+        """The eval's output length: ``long`` with reasoning on, else its dataset's ``output``."""
+        return "long" if self.thinking else self.output
 
     def protocol(self) -> dict[str, object]:
         """The hashed protocol fields of the eval itself (``kvt.config.keys.result_key`` adds the globals)."""
@@ -1256,17 +1277,49 @@ class EvalSpec(_Config):
 
 @config_dataclass
 class EvalRegistry(_Config):
-    """All evals (``configs/evals/*.toml`` merged; one file per group) + named suites."""
+    """All evals (``configs/evals/*.toml``: every dataset x each of its modes, + its trace protocol), each dataset's
+    thinking modes (``datasets``), and named suites (entries = datasets or pinned eval ids; names disjoint from
+    datasets and eval ids)."""
 
     evals: Mapping[str, EvalSpec]
+    datasets: Mapping[str, tuple[Literal["off", "on"], ...]]
     suites: Mapping[str, tuple[str, ...]]
 
     def _check(self) -> None:
         for k, e in self.evals.items():
-            self._require(k == e.id, f"eval key {k!r} != id {e.id!r}")
-        for name, ids in self.suites.items():
-            missing = [i for i in ids if i not in self.evals]
-            self._require(not missing, f"suite {name}: unknown evals {missing}")
+            self._require(k == e.id and e.dataset in self.datasets, f"eval key {k!r} != id {e.id!r} or no dataset")
+        for d, modes in self.datasets.items():
+            self._require(bool(modes) and all(f"{d}@{m}" in self.evals for m in modes), f"dataset {d}: modes {modes}")
+        for name, entries in self.suites.items():
+            self._require(name not in self.datasets and name not in self.evals, f"suite {name!r} names a dataset")
+            bad = [e for e in entries if not self._selectable(e)]
+            self._require(not bad, f"suite {name}: not datasets or pinned evals {bad}")
+
+    def _selectable(self, name: str) -> bool:
+        return name in self.datasets or (name in self.evals and self.evals[name].mode != "traces")
+
+    def select(self, names: Iterable[str], think: Iterable[str]) -> tuple[str, ...]:
+        """Eval ids of ``names`` in order, duplicates dropped: a suite = its entries; a dataset = ``<dataset>@<m>`` for
+        each mode ``m`` of ``think`` it supports (none of them: an error); a pinned eval ``<dataset>@<m>`` = itself.
+        Trace protocols are never selected (recipes name them)."""
+        think = tuple(think)
+        out: list[str] = []
+        unknown: list[str] = []
+        for name in names:
+            for entry in self.suites.get(name, (name,)):
+                if entry in self.datasets:
+                    got = [f"{entry}@{m}" for m in think if m in self.datasets[entry]]
+                    if not got:
+                        raise ConfigError(f"dataset {entry!r} has thinking modes {list(self.datasets[entry])}; "
+                                          f"think = {list(think)} selects none (pin one: '{entry}@<mode>')")
+                    out += got
+                elif self._selectable(entry):
+                    out.append(entry)
+                else:
+                    unknown.append(entry)
+        if unknown:
+            raise ConfigError(f"unknown evals / datasets / suites {unknown} (a trace protocol is never selected)")
+        return tuple(dict.fromkeys(out))
 
 
 # ------------------------------------------------------------------------------------------------- speed
@@ -1305,63 +1358,17 @@ class SpeedConfig(_Config):
 
 # ------------------------------------------------------------------------------------------------- pairs
 @config_dataclass
-class PhaseLayout(_Config):
-    """GPU layout of one phase, in ids RELATIVE to the step's contiguous allocation of ``gpus`` devices.
-    ``first_share`` = the byte share of ``receiver[0]`` when it also holds the source (and map); 1.0 = equal shares."""
-
-    gpus: int
-    source: tuple[int, ...]
-    receiver: tuple[int, ...]
-    first_share: float
-
-    def _check(self) -> None:
-        ids = self.source + self.receiver
-        self._require(self.gpus >= 1 and bool(self.source) and bool(self.receiver), "gpus >= 1, source, receiver")
-        self._require(all(0 <= i < self.gpus for i in ids), "device ids must be < gpus")
-        self._require(list(self.receiver) == sorted(set(self.receiver)), "receiver ids sorted, unique")
-        self._require(0 < self.first_share <= 1, "0 < first_share <= 1")
-        self._require(self.first_share == 1 or self.receiver[0] in self.source, "first_share < 1 only when the "
-                      "source shares receiver[0]")
-
-
-@config_dataclass
-class LayoutConfig(_Config):
-    """GPU layouts (never hashed). A pair that omits ``[layout]`` runs everything on one GPU (:meth:`one_gpu`)."""
-
-    fit: PhaseLayout     # stats, fit (stage 1 + 2), controls
-    eval: PhaseLayout    # mapped evals (natives use ModelSpec.gpus)
-
-    @classmethod
-    def one_gpu(cls) -> LayoutConfig:
-        one = PhaseLayout(gpus=1, source=(0,), receiver=(0,), first_share=1.0)
-        return cls(fit=one, eval=one)
-
-
-@config_dataclass
 class BackendsConfig(_Config):
     """``answers`` = backend of the receiver's answer sets; ``natives`` = backend per model name for native / qonly
     arms (``"hf"`` | ``"openrouter:<endpoint>"``, never a legacy endpoint); ``parity_n`` = rows of the optional,
-    non-blocking parity report run by hand (``kvt.gen.parity``; 0 = none; it costs money, never planned).
-
-    ``legacy`` declares the migrated ``legacy-multi-provider`` sets of this pair (SCHEMAS.md section 4): artifact
-    (``"answers"`` | ``"native:<model>"``) -> the endpoint names (``configs/openrouter.toml``) its migrated rows mix, in
-    the order the migration's backend identity lists them. The native arms of a declared model resolve to
-    :meth:`BackendId.legacy_set` (read-only: those rows are plotted, never regenerated); new generations always use
-    ``answers`` / ``natives``."""
+    non-blocking parity report run by hand (``kvt.gen.parity``; 0 = none; it costs money, never planned)."""
 
     answers: str
     natives: Mapping[str, str]
     parity_n: int = 0
-    legacy: Mapping[str, tuple[str, ...]] = field(default_factory=FrozenMap)
 
     def _check(self) -> None:
         self._require(self.parity_n >= 0, "parity_n >= 0")
-        for art, eps in self.legacy.items():
-            kind, _, model = art.partition(":")
-            self._require(art == "answers" or (kind == "native" and bool(model)),
-                          f"legacy artifact {art!r} must be 'answers' or 'native:<model>'")
-            self._require(len(eps) >= 2 and len(set(eps)) == len(eps),
-                          f"legacy {art}: a multi-provider set names >= 2 distinct endpoints")
 
 
 def _check_scope(owner: _Config, evals: object, task: str | None) -> None:
@@ -1372,37 +1379,30 @@ def _check_scope(owner: _Config, evals: object, task: str | None) -> None:
 
 @config_dataclass
 class MapEntry(_Config):
-    """A named map of a pair: method preset (+ ``task``, the row of a task template's per-bench table) + dotted
-    overrides (recorded) -> the resolved ``method``.
+    """A named map recipe (``configs/recipes.toml``) resolved for one pair: method preset (+ ``task``, the row of a
+    task template's per-bench table) + dotted overrides (recorded) -> the resolved ``method``.
 
-    ``evals`` = the evals this map's arm runs on (DECISIONS #21 / #30): ``selection`` = every eval of the pair's
-    selection; ``own_task`` = the selection's evals of the recipe's own bench (:meth:`MethodConfig.task`) whose
-    thinking flag equals the recipe's traces eval (a stage-1-only task map: the bench's traces eval); or an explicit
-    list (a subset of the selection, checked by ``kvt.config.validate``).
-
-    ``legacy_run_key`` (DECISIONS #7 / #35, SPEC section 10) = the legacy run hash ``"rc-<12 hex>"`` of a MIGRATED,
-    read-only map the clean code does not reproduce (Mistral fitted without ``<s>``): never fitted or re-keyed, it lives
-    at ``maps/legacy/<pair>/<legacy_run_key>/`` with a ``LEGACY.md``; ``method`` holds what the preset reproduces."""
+    ``evals`` = the job evals this map's arm runs on (DECISIONS #21 / #30): ``selection`` = every eval of the job;
+    ``own_task`` = the job's evals of the recipe's own bench (:meth:`MethodConfig.task`) whose thinking flag equals the
+    recipe's traces eval (a stage-1-only task map: the bench's traces eval); or an explicit list (a subset of the job's
+    evals, checked by ``kvt.config.validate``)."""
 
     preset: str
     task: str | None
     override: Mapping[str, object]
     method: MethodConfig
-    legacy_run_key: str | None
     evals: tuple[str, ...] | Literal["selection", "own_task"]
 
     def _check(self) -> None:
-        k = self.legacy_run_key
-        self._require(k is None or (k.startswith("rc-") and _is_hex(k[3:], 12)),
-                      f"legacy_run_key must be 'rc-<12 hex>', got {k!r}")
         _check_scope(self, self.evals, self.method.task())
 
 
 @config_dataclass
 class ControlEntry(_Config):
-    """A named control of a pair (DECISIONS #26): control preset (``configs/controls/<preset>.toml``) + ``task`` + dotted
-    overrides (recorded) -> the resolved ``control``; ``evals`` as :class:`MapEntry` (controls are task-specific:
-    ``own_task`` = the evals of the control's bench with its prompts / traces eval's thinking flag)."""
+    """A named control recipe (DECISIONS #26; ``configs/recipes.toml``): control preset (``configs/controls/<preset>.toml``)
+    + ``task`` + dotted overrides (recorded) -> the resolved ``control``; ``evals`` as :class:`MapEntry` (controls are
+    task-specific: ``own_task`` = the job's evals of the control's bench with its prompts / traces eval's thinking
+    flag)."""
 
     preset: str
     task: str
@@ -1415,57 +1415,23 @@ class ControlEntry(_Config):
 
 
 @config_dataclass
-class EvalSelection(_Config):
-    """WHICH evals a pair runs (orthogonal to WHAT runs on them: ``PairConfig.arms``, DECISIONS #25).
-    ids = suite + add - drop, then ``substitute`` (eval id -> eval id, e.g. Mistral zebralogic -> zebralogic_cot); the
-    refinements are optional (omitted = none).
-    n per eval = :meth:`n_for` (a clip, never a request for more items than the eval holds)."""
-
-    suite: str
-    add: tuple[str, ...] = ()
-    drop: tuple[str, ...] = ()
-    substitute: Mapping[str, str] = field(default_factory=FrozenMap)
-    n: Mapping[str, int] = field(default_factory=FrozenMap)
-    n_all: int | None = None
-
-    def _check(self) -> None:
-        self._require(all(v >= 1 for v in self.n.values()) and (self.n_all is None or self.n_all >= 1), "n >= 1")
-
-    def resolve(self, suites: Mapping[str, tuple[str, ...]]) -> tuple[str, ...]:
-        """The selected eval ids in order (suite order, then ``add``)."""
-        if self.suite not in suites:
-            raise ConfigError(f"EvalSelection: unknown suite {self.suite!r} (known: {sorted(suites)})")
-        ids = [i for i in (*suites[self.suite], *self.add) if i not in self.drop]
-        return tuple(self.substitute.get(i, i) for i in ids)
-
-    def n_for(self, spec: EvalSpec) -> int:
-        """``min(n[id] if set, else n_all if set, else spec.n; spec.n)``."""
-        want = self.n.get(spec.id, self.n_all if self.n_all is not None else spec.n)
-        return min(want, spec.n)
-
-
-@config_dataclass
 class PairConfig(_Config):
-    """``configs/pairs/<source>__<receiver>.toml`` (``name`` = the file stem = the durable ``<pair>`` dir).
+    """``configs/pairs/<source>__<receiver>.toml`` (``name`` = the file stem = the durable ``<pair>`` dir): ONLY what
+    depends on the two models (SPEC section 2): ``source`` / ``receiver``, ``backends`` (where each model generates), ``map_override`` (model-specific method rules, applied to every
+    map: e.g. GLM's index-slot intercept, the pool cut with the pair's tokenizer) and ``speed`` (auto). Which evals,
+    maps, controls and arms run is the pipeline job's (:class:`JobConfig`).
 
-    Map resolution (``kvt/config/load.py``, key-neutral: only the resolved method is hashed): preset (a task template
-    filled with the entry's task row) -> ``map_override`` (every map) -> ``stage1_context_len`` (preset length -> this
-    pair's, e.g. ``{"32768" = 31488}`` for GLM, DECISIONS #20) -> the entry's ``override``.
-    ``arms`` = WHAT runs on the selected evals (DECISIONS #25): ``native:source|receiver|<model>``,
-    ``qonly:<same>``, ``map:<name>|<glob>``, ``control:<name>|<glob>``; a map / control arm runs on the evals its
-    entry's ``evals`` scope allows. Plots name models by ``ModelSpec.label``. Optional (key-neutral or unhashed):
-    ``layout`` (one GPU), ``stage1_context_len`` / ``map_override`` / ``controls`` (empty), ``speed`` (auto)."""
+    ``maps`` / ``controls`` are derived, never written: the recipes a caller asked ``kvt.config.load.load_pair`` for
+    (``configs/recipes.toml``), resolved for this pair (key-neutral: only the resolved method is hashed): preset (a task
+    template filled with the entry's task row) -> ``map_override`` -> the entry's ``override``. Plots name models by
+    ``ModelSpec.label``."""
 
     name: str
     source: str
     receiver: str
     backends: BackendsConfig
-    maps: Mapping[str, MapEntry]
-    evals: EvalSelection
-    arms: tuple[str, ...]
-    layout: LayoutConfig = field(default_factory=LayoutConfig.one_gpu)
-    stage1_context_len: Mapping[str, int] = field(default_factory=FrozenMap)
     map_override: Mapping[str, object] = field(default_factory=FrozenMap)
+    maps: Mapping[str, MapEntry] = field(default_factory=FrozenMap)
     controls: Mapping[str, ControlEntry] = field(default_factory=FrozenMap)
     speed: SpeedConfig = field(default_factory=SpeedConfig)
 
@@ -1473,57 +1439,68 @@ class PairConfig(_Config):
         self._require(self.name == f"{self.source}__{self.receiver}", f"pair name must be '{self.source}__"
                       f"{self.receiver}'")
         self._require(self.source != self.receiver, "source != receiver")
-        self._require(all(k.isdigit() and v >= 1 for k, v in self.stage1_context_len.items()),
-                      "stage1_context_len maps preset lengths (decimal strings) to lengths >= 1")
-        self._require(bool(self.arms) and len(set(self.arms)) == len(self.arms), "arms: non-empty, no duplicates")
-        for arm in self.arms:
-            kind, _, what = arm.partition(":")
-            self._require(kind in ("native", "qonly", "map", "control") and bool(what), f"bad arm {arm!r}")
 
 
 # ------------------------------------------------------------------------------------------------- pipelines
 @config_dataclass
 class JobConfig(_Config):
-    """One DAG job: a pair, which of its maps and controls; natives, scores and plots follow from the pair. ``evals``
-    = the eval ids this job runs: empty = the pair's whole selection (``EvalSelection``), otherwise a subset of it.
-    The evaluated arms = the pair's ``arms`` restricted to this job's maps and controls (+ natives / qonly), each map /
-    control on the evals its entry's ``evals`` scope allows. ``stop_after_screen`` (DECISIONS #22) = run the screen
-    phase only (no full eval, full score or full plot); the runner otherwise goes from screen to full by itself."""
+    """One DAG job: a pair and what runs on it; natives, scores and plots follow. ``maps`` / ``controls`` = recipe
+    names (``configs/recipes.toml``). WHICH EVALS = two separate axes (:meth:`eval_ids`, ``EvalRegistry.select``):
+    ``evals`` = datasets, pinned evals ``"<dataset>@<mode>"`` and suite names; ``think`` = the thinking modes
+    (``"off"`` / ``"on"``) each unpinned dataset runs in (those it supports). E.g. ``evals = ["screen6"]``,
+    ``think = ["off"]``; ``["off", "on"]`` runs both modes; ``"zebralogic@on"`` pins one. A model that cannot think
+    (or cannot stop) refuses the impossible mode at ``kvt run --plan``. Both may be left out: the job then takes the
+    pipeline's (filled in by ``kvt.config.load.load_pipeline``). ``arms`` = WHAT runs on them (DECISIONS #25):
+    ``native:source|receiver|<model>``, ``qonly:<same>``, ``map:<name>|<glob>``, ``control:<name>|<glob>`` (globs over
+    this job's maps / controls); a map / control arm runs on the evals its entry's ``evals`` scope allows. ``natives``
+    = the backend of each extra native model (not the pair's source / receiver). Items per eval = :meth:`n_for`
+    (``n`` per eval id or dataset, else ``n_all``, else the eval's n; a clip)."""
 
     pair: str
     maps: tuple[str, ...]
     controls: tuple[str, ...]
     evals: tuple[str, ...]
-    stop_after_screen: bool = False
+    think: tuple[Literal["off", "on"], ...]
+    arms: tuple[str, ...]
+    natives: Mapping[str, str] = field(default_factory=FrozenMap)
+    n: Mapping[str, int] = field(default_factory=FrozenMap)
+    n_all: int | None = None
 
     def _check(self) -> None:
-        self._require(len(set(self.evals)) == len(self.evals), "evals: no duplicates")
+        for what, v in (("evals", self.evals), ("think", self.think), ("arms", self.arms)):
+            self._require(bool(v) and len(set(v)) == len(v), f"{what}: non-empty, no duplicates")
+        for arm in self.arms:
+            kind, _, what = arm.partition(":")
+            self._require(kind in ("native", "qonly", "map", "control") and bool(what), f"bad arm {arm!r}")
+        self._require(all(v >= 1 for v in self.n.values()) and (self.n_all is None or self.n_all >= 1), "n >= 1")
+
+    def eval_ids(self, evals: EvalRegistry) -> tuple[str, ...]:
+        """The job's eval ids in order (``EvalRegistry.select`` of ``evals`` under ``think``)."""
+        return evals.select(self.evals, self.think)
+
+    def n_for(self, spec: EvalSpec) -> int:
+        """``min(n[id] or n[dataset] if set, else n_all if set, else spec.n; spec.n)``."""
+        want = self.n.get(spec.id, self.n.get(spec.dataset, self.n_all if self.n_all is not None else spec.n))
+        return min(want, spec.n)
+
+
+PlotArm: TypeAlias = Literal["natives", "generic", "task", "controls", "qonly"]
 
 
 @config_dataclass
-class PairPlot(_Config):
-    """One pair (``pair``) with its configured arms."""
+class PlotConfig(_Config):
+    """One ``[[plots]]`` bar plot (``kvt.analysis.plot``): per eval, the bars of ``pairs`` side by side, each pair on
+    its jobs' evals and arms. ``arms`` = which of those arms it draws: ``natives`` (source, receiver and the jobs'
+    other natives), ``generic`` / ``task`` (generic / task-specific maps), ``controls``, ``qonly`` (the no-context
+    line). One pair = a pair plot; one source into several receivers = a receiver ladder."""
 
-    kind: Literal["pair"] = "pair"
     name: str
-    pair: str
-
-
-@config_dataclass
-class LadderPlot(_Config):
-    """One ``source`` and several ``receivers`` for map ``map``."""
-
-    kind: Literal["ladder"] = "ladder"
-    name: str
-    source: str
-    receivers: tuple[str, ...]
-    map: str
+    pairs: tuple[str, ...]
+    arms: tuple[PlotArm, ...] = ("natives", "generic")
 
     def _check(self) -> None:
-        self._require(bool(self.receivers), "ladder plot: at least one receiver")
-
-
-PlotConfig: TypeAlias = PairPlot | LadderPlot
+        for what, v in (("pairs", self.pairs), ("arms", self.arms)):
+            self._require(bool(v) and len(set(v)) == len(v), f"plot {self.name}: {what} non-empty, no duplicates")
 
 
 @config_dataclass
@@ -1535,11 +1512,19 @@ class PipelineConfig(_Config):
     ``allow_paid`` (DECISIONS #4): paid OpenRouter calls need it set. Without it ``kvt run --plan`` refuses every step
     that would call OpenRouter: answer sets and native / qonly arms on an ``openrouter:`` backend, and
     the QMSum judge (``kvt.scoring.base.SCORERS[...].endpoint``). ``screen_n`` replaces ``GlobalsConfig.runner.screen_n``
-    in this pipeline's screens (clipped to each eval's n; never hashed); ``screen_suite`` / ``full`` replace
-    ``GlobalsConfig.runner.screen_suite`` / ``.full`` (None = the globals value)."""
+    in this pipeline's screens (clipped to each eval's n; never hashed). ``gpus`` = the GPUs the pod has (``"auto"``:
+    every visible CUDA device); each step's GPU count and placement derive from their memory
+    (``kvt.models.placement.pair_layout``, printed by ``--plan``).
+
+    **Which evals, which pass** (the way to iterate, docs/RUN.md): ``evals`` (datasets, pinned evals, suites) and
+    ``think`` (thinking modes) that every job runs unless it sets its own (:class:`JobConfig`); ``pass_`` (TOML ``pass``; None = ``GlobalsConfig.runner.pass_``) =
+    ``"screen"``: every selected eval's screen (its first ``screen_n`` items) + score + the screen plots; ``"full"``:
+    the screens AND the full pass (every item) of every selected eval. A screen and the full pass of one (eval, arm,
+    n) have the same step keys whatever pass or eval list planned them, so screen -> full adds only the full nodes and
+    adding evals adds only their nodes."""
 
     name: str
-    gpus: int
+    gpus: int | Auto
     retries: int
     retry_backoff_s: tuple[int, ...]
     allow_paid: bool
@@ -1547,11 +1532,14 @@ class PipelineConfig(_Config):
     jobs: tuple[JobConfig, ...]
     plots: tuple[PlotConfig, ...]
     speed: SpeedConfig = field(default_factory=SpeedConfig)
-    screen_suite: str | None = None
-    full: bool | None = None
+    evals: tuple[str, ...] = ()
+    think: tuple[Literal["off", "on"], ...] = ()
+    pass_: Literal["screen", "full"] | None = None
 
     def _check(self) -> None:
-        self._require(self.gpus >= 0 and self.retries >= 0, "gpus, retries >= 0")
+        for what, v in (("evals", self.evals), ("think", self.think)):
+            self._require(len(set(v)) == len(v), f"{what}: no duplicates")
+        self._require((self.gpus == "auto" or self.gpus >= 0) and self.retries >= 0, "gpus, retries >= 0")
         self._require(len(self.retry_backoff_s) >= self.retries, "one backoff per retry")
         self._require(self.screen_n is None or self.screen_n >= 1, "screen_n >= 1")
 
@@ -1685,13 +1673,12 @@ class PlotStats(_Config):
 
 @config_dataclass
 class RunnerRules(_Config):
-    """Runner settings (never hashed): screen size (clipped to n; a pipeline's ``screen_n`` wins), the screen suite
-    (``screen_suite``: a suite of ``evals/suites.toml`` whose evals alone get a screen pass; None = every selected
-    eval), ``full`` (False = stop after the screen's score + plot), cadences, staleness."""
+    """Runner settings (never hashed): screen size (clipped to n; a pipeline's ``screen_n`` wins), the default pass
+    (``pass_``, TOML ``pass``: ``"screen"`` = screens only, ``"full"`` = screens and the full pass; a pipeline's
+    ``pass`` wins; see :class:`PipelineConfig`), cadences, staleness."""
 
     screen_n: int
-    screen_suite: str | None
-    full: bool
+    pass_: Literal["screen", "full"]
     push_every_s: int
     push_moments_every_s: int
     push_resume_every_s: int

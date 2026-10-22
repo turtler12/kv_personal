@@ -87,21 +87,24 @@ TINY_BENCH = FakeBench(name="tinybench", eval_items=bench_items())
 EVALS = {
     "tiny_choice": dict(bench="tinybench", label="TinyChoice", mode="choice", format="letters", split="ctx",
                         thinking=False, sampling="none", budget_first=None, budget_retry=None, order="bench", n=6,
-                        scorer=None, score_after_think=False, group="long-off", chance=0.3333, task_splits=False,
+                        scorer=None, score_after_think=False, chance=0.3333, task_splits=False,
                         data=[]),
     "tiny_gen": dict(bench="tinybench", label="TinyGen", mode="generate", format="chat", split="ctx", thinking=True,
                      sampling="think", budget_first=6, budget_retry=10, order="bench", n=6, scorer="letter",
-                     score_after_think=True, group="gen-on", chance=None, task_splits=False, data=[]),
+                     score_after_think=True, chance=None, task_splits=False, data=[]),
 }
 
 
 def _evals_toml() -> str:
+    """One dataset per EVALS entry, in its one thinking mode (``thinking``): eval ids ``<name>@off`` / ``<name>@on``."""
     lines = ['extends = "_defaults"']
-    for eid, body in EVALS.items():
-        lines.append(f"\n[{eid}]")
-        lines += [f"{k} = {_toml_value(v)}" for k, v in body.items()]
-        lines += [f"[{eid}.prompt]", 'question = "{question}"', 'answer_pattern = "Answer:\\\\s*([A-C])"']
-    lines += ["\n[suites]", 'tiny = ["tiny_choice", "tiny_gen"]', 'tinythink = ["tiny_gen"]']
+    for name, body in EVALS.items():
+        fields = {k: v for k, v in body.items() if k != "thinking"}
+        lines.append(f"\n[{name}]")
+        lines += [f'modes = ["{"on" if body["thinking"] else "off"}"]', 'input = "short"', 'output = "short"']
+        lines += [f"{k} = {_toml_value(v)}" for k, v in fields.items()]
+        lines += [f"[{name}.prompt]", 'question = "{question}"', 'answer_pattern = "Answer:\\\\s*([A-C])"']
+    lines += ["\n[suites]", 'tiny = ["tiny_choice@off", "tiny_gen@on"]', 'tinythink = ["tiny_gen@on"]']
     return "\n".join(lines) + "\n"
 
 
@@ -115,12 +118,11 @@ MAP_OVERRIDE = {
 }
 
 
-def _pair(src: str, tgt: str, answers: str, suite: str) -> str:
-    return toml({"source": src, "receiver": tgt, "arms": ["native:source", "map:*", "native:receiver"],
-                 "backends": {"answers": answers, "natives": {src: "hf", tgt: "hf"}},
-                 "evals": {"suite": suite}}) + (
-        f'\n[maps.kvl]\npreset = "kvlingo"\nevals = "selection"\noverride = {_toml_value(MAP_OVERRIDE)}\n')
+def _pair(src: str, tgt: str, answers: str) -> str:
+    return toml({"source": src, "receiver": tgt, "backends": {"answers": answers, "natives": {src: "hf", tgt: "hf"}}})
 
+
+RECIPES = f'[maps.kvl]\npreset = "kvlingo"\nevals = "selection"\noverride = {_toml_value(MAP_OVERRIDE)}\n'
 
 PIPELINE = """gpus = 2
 retries = 0
@@ -132,23 +134,25 @@ screen_n = 3
 pair = "{gqa}"
 maps = ["kvl"]
 controls = []
-evals = []
+evals = ["tiny"]
+think = ["off"]
+arms = ["native:source", "map:*", "native:receiver"]
 
 [[jobs]]
 pair = "{mla}"
 maps = ["kvl"]
 controls = []
-evals = []
+evals = ["tinythink"]
+think = ["on"]
+arms = ["native:source", "map:*", "native:receiver"]
 
 [[plots]]
 name = "tiny-gqa"
-kind = "pair"
-pair = "{gqa}"
+pairs = ["{gqa}"]
 
 [[plots]]
 name = "tiny-mla"
-kind = "pair"
-pair = "{mla}"
+pairs = ["{mla}"]
 """
 
 ENDPOINT = {"model": "tiny-glm_moe_dsa", "slug": "z-ai/glm-5.3", "provider": "z-ai", "quantization": "fp8",
@@ -176,9 +180,10 @@ def build_tree(root: Path, tiny: Path) -> Path:
         (cfg / "models" / f"{spec.name}.toml").write_text(toml(body))
     (cfg / "openrouter.toml").write_text(toml({"tiny-glm5-ep": ENDPOINT}))
     (cfg / "pairs").mkdir()
-    (cfg / "pairs" / f"{PAIRS['gqa']}.toml").write_text(_pair("tiny-qwen3", "tiny-qwen3_big", "hf", "tiny"))
+    (cfg / "recipes.toml").write_text(RECIPES)
+    (cfg / "pairs" / f"{PAIRS['gqa']}.toml").write_text(_pair("tiny-qwen3", "tiny-qwen3_big", "hf"))
     (cfg / "pairs" / f"{PAIRS['mla']}.toml").write_text(
-        _pair("tiny-glm4_moe_lite", "tiny-glm_moe_dsa", "openrouter:tiny-glm5-ep", "tinythink"))
+        _pair("tiny-glm4_moe_lite", "tiny-glm_moe_dsa", "openrouter:tiny-glm5-ep"))
     (cfg / "pipelines").mkdir()
     pipe = cfg / "pipelines" / "tiny.toml"
     pipe.write_text(PIPELINE.format(**PAIRS))

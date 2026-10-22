@@ -24,5 +24,5 @@ hf_cache = "shm"
 # 931-938): "Thinking mode for text tasks" and "Non-thinking mode for text tasks"; repetition_penalty 1.0 (= off) in both.
 sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
 sampling.nothink = { temperature = 1.0, top_p = 1.0, top_k = 20, min_p = 0.0, presence_penalty = 2.0 }
-gpus = 1
+weight_gb = 1.50              # resident weights as loaded (meta build; GPU layouts)
 prefill_chunk = "none"

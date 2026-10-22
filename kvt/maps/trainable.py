@@ -150,7 +150,9 @@ class _GroupProduct(torch.autograd.Function):
                     z[i] += o[:, :n_cols]
                     z[i] += o[:, n_cols:]
         ctx.runs, ctx.d_in = runs, p.shape[1]
-        frozen, trained = z[:, :, :nf], z[:, :, nf:]
+        # the trained columns in their own buffer: a residual that saves them (lowrank on an uncentred map saves z
+        # itself) then keeps k columns alive, not the whole fp32 product
+        frozen, trained = z[:, :, :nf], z[:, :, nf:].contiguous()
         ctx.mark_non_differentiable(frozen)
         ctx.set_materialize_grads(False)          # no zero gradient for the frozen columns
         return frozen, trained

@@ -66,5 +66,5 @@ def tiny_adapter(root: Path, *, blocks: int = 2, hidden: int = 64, seed: int = 0
         weights="bf16", fp8_bwd_dtype=None, rope=ROPE,
         geometry={"layers": n, "attention_layers": blocks, "kv_heads": 2, "head_dim": 32, "linear_k_heads": 2,
                   "linear_v_heads": 4, "linear_k_dim": 16, "linear_v_dim": 16},
-        context_max=256, hf_cache="shm", sampling=QWEN3_SAMPLING, gpus=1, prefill_chunk=None)
+        context_max=256, hf_cache="shm", sampling=QWEN3_SAMPLING, weight_gb=0.01, prefill_chunk=None)
     return Qwen35Adapter.from_model(spec, model, {"": dev}, Placement((dev,)))

@@ -49,7 +49,7 @@ def test_pins_equal_old_registry(specs) -> None:
             assert (s.geometry["kv_heads"], s.geometry["head_dim"]) == (o["kv_heads"], o["head_dim"]), name
 
 
-def test_tokenizer_sources_and_gpus(specs) -> None:
+def test_tokenizer_sources(specs) -> None:
     mistral_tok = tuple(PINS["mistral_tokenizer_repo"])
     glm_tok = PINS["registry"][PINS["glm5_tokenizer_name"]]
     for name in OLD_NAME:
@@ -61,7 +61,6 @@ def test_tokenizer_sources_and_gpus(specs) -> None:
             assert tok == (glm_tok["model_id"], glm_tok["revision"]), name
         else:
             assert tok == (s.hf_id, s.revision), name
-        assert s.gpus == PINS["model_gpus"].get(OLD_NAME[name], 1), name
 
 
 def test_family_properties(specs) -> None:

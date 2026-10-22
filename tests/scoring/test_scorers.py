@@ -23,7 +23,7 @@ from kvt.scoring.harness import WORKERS_DIR, HarnessMismatch, deveval_extra, env
 from tests.analysis.i_score_tree import link_venv, row
 
 SETTINGS = load_globals().scorer
-LETTER_PATTERN = load_evals().evals["quality_think"].prompt.answer_pattern
+LETTER_PATTERN = load_evals().evals["quality@on"].prompt.answer_pattern
 GOLDEN = json.loads((Path(__file__).resolve().parents[1] / "golden" / "I-score" / "scoring.json").read_text())
 
 
@@ -294,13 +294,13 @@ def test_reply_of_header_uses_decoding_model_and_eval() -> None:
     evals = load_evals().evals
     qwen = {"chat": "qwen3", "chat_options": {}}
     glm = {"chat": "glm5", "chat_options": {"effort": "high"}}
-    r = Reply.of({"arm": {"kind": "mapped", "source": qwen, "receiver": glm}}, evals["deveval_think"])
+    r = Reply.of({"arm": {"kind": "mapped", "source": qwen, "receiver": glm}}, evals["deveval@on"])
     assert r.fmt.name == "glm5" and r.thinking and r.after_think and r.answer_pattern is None
-    z = Reply.of({"arm": {"kind": "native", "model": qwen}}, evals["zebralogic"])
+    z = Reply.of({"arm": {"kind": "native", "model": qwen}}, evals["zebralogic@on"])
     assert z.fmt.name == "qwen3" and z.thinking and not z.after_think
-    assert z.answer_pattern == evals["zebralogic"].prompt.answer_pattern and z.boxed_fallback
+    assert z.answer_pattern == evals["zebralogic@on"].prompt.answer_pattern and z.boxed_fallback
     with pytest.raises(ValueError):
-        Reply.of({}, evals["zebralogic"])
+        Reply.of({}, evals["zebralogic@on"])
 
 
 def test_workers_are_byte_equal_to_old() -> None:

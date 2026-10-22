@@ -19,7 +19,7 @@ from tests.analysis.i_score_tree import RULES, native, row, write_result, write_
 
 EVALS = load_evals()
 MODELS = load_models()
-SPEC = EVALS.evals["quality_think"]          # scorer = letter
+SPEC = EVALS.evals["quality@on"]          # scorer = letter
 ARM = native("qwen3-8b", "native:receiver")
 
 
@@ -92,6 +92,6 @@ def test_lock_and_settings_pin_refuse_other_environment(tmp_path: Path) -> None:
 def test_wrong_eval_and_unscored_eval(tmp_path: Path) -> None:
     base = write_result(tmp_path, SPEC, ARM, MODELS, _rows(2))
     with pytest.raises(ValueError):
-        score_result(EVALS.evals["contractnli_think"], base, items=_items(2), rules=RULES)
+        score_result(EVALS.evals["contractnli@on"], base, items=_items(2), rules=RULES)
     with pytest.raises(ValueError):
-        score_result(EVALS.evals["quality_off"], base, items=_items(2), rules=RULES)
+        score_result(EVALS.evals["quality@off"], base, items=_items(2), rules=RULES)

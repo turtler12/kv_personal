@@ -1,21 +1,8 @@
-# qwen3-1.7b -> qwen3-14b (Qwen3 ladder, 1017): the canonical sup1k recipe (same tokenizer; stage-1 docs at 32768 tokens).
-# Evals: the ladder suite (full18 + DevEval / BCB with thinking, old plot_receiver_ladder.py --with-think-code), every
-# item (DECISIONS #8).
+# Qwen3-1.7B -> Qwen3-14B (Qwen3 ladder): same tokenizer, local HF bf16. A pair holds only what depends on its models;
+# the ladder's evals, maps and arms are the pipeline's (configs/pipelines/ladder-qwen1.7b.toml).
 source = "qwen3-1.7b"
 receiver = "qwen3-14b"
-arms = ["native:source", "map:sup1k", "map:task_*", "native:receiver", "qonly:receiver"]
 
 [backends]
 answers = "hf"
 natives = { "qwen3-1.7b" = "hf", "qwen3-14b" = "hf" }
-
-[maps.sup1k]
-preset = "kvlingo"
-evals = "selection"
-[maps.task_zebralogic]
-preset = "kvlingo-task"
-tasks = ["zebralogic"]
-evals = "own_task"
-
-[evals]
-suite = "core13"

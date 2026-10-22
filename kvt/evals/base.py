@@ -30,7 +30,7 @@ SCORES_FORMAT = "kvt-scores-v1"
 
 @dataclass(frozen=True)
 class ArmRef:
-    """An arm as written in ``PairConfig.evals.arms``: ``native:source|receiver|<model>``, ``qonly:<same>``,
+    """An arm as written in ``JobConfig.arms``: ``native:source|receiver|<model>``, ``qonly:<same>``,
     ``map:<name or glob>``, ``control:<name or glob>``."""
 
     kind: Literal["native", "qonly", "map", "control"]
@@ -56,8 +56,8 @@ class ArmId:
     """A resolved arm. Keyed fields (``kvt.config.keys.result_key``): native / qonly = (model identity, backend
     identity); mapped = (map digest, source and receiver identity, map_dtype); control = (model identity, checkpoint
     digest). ``label`` (the config arm string) and ``pair`` are for display / paths only. ``map_run_key`` (mapped) /
-    ``control_key`` (control) LOCATE the artifact (``maps/<pair>/<map_run_key>/``, ``controls/<pair>/<control_key>/``;
-    a legacy map's ``MapEntry.legacy_run_key``) and are never keyed: the digest is."""
+    ``control_key`` (control) LOCATE the artifact (``maps/<pair>/<map_run_key>/``, ``controls/<pair>/<control_key>/``)
+    and are never keyed: the digest is."""
 
     kind: ArmKind
     label: str

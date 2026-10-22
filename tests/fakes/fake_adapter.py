@@ -151,7 +151,7 @@ def fake_spec(cfg: FakeConfig, name: str | None = None, *, prefill_chunk: int | 
         tokenizer_id=FAKE_PREFIX + "tokenizer",
         tokenizer_revision="0" * 40, chat="qwen3", chat_options={}, thinking="toggle", seq_prefix=(), weights="bf16",
         fp8_bwd_dtype=None, rope=rope, geometry=cfg.geometry(), context_max=4096, hf_cache="disk",
-        sampling=QWEN3_SAMPLING, gpus=1, prefill_chunk=prefill_chunk)
+        sampling=QWEN3_SAMPLING, weight_gb=0.01, prefill_chunk=prefill_chunk)
 
 
 def fake_pair(family: Literal["gqa", "mla_dsa"] = "gqa", *, dtype_bits: int = 32) -> tuple[FakeConfig, FakeConfig]:

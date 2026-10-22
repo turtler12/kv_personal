@@ -88,7 +88,7 @@ def test_rows_of_different_profiles_share_one_call(gd):
 
 def test_min_p_and_penalty_off_are_bitwise_noops(gd):
     """min_p 0 (log -inf) and presence_penalty 0 change no logit and no draw (every profile without them, i.e. every
-    model but Qwen3.5, samples exactly as before)."""
+    current model's, samples exactly as before)."""
     logits, u = gd["logits_fp32"], gd["u"]
     b, v = logits.shape
     for sp in (Sampling(**d) for d in gd["samplings"]):

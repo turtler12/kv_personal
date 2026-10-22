@@ -26,5 +26,5 @@ hf_cache = "shm"
 # 1.0 / 0.95, top_k 40 / 20, presence_penalty 2.0 / 1.5 in its two copies; not used: one profile per mode.)
 sampling.think = { temperature = 1.0, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
 sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 1.5 }
-gpus = 1
+weight_gb = 8.41              # resident weights as loaded (meta build; GPU layouts)
 prefill_chunk = "none"

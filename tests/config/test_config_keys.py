@@ -55,8 +55,8 @@ def test_run_key_stability(cfg_root: Path) -> None:
     m = L.load_method("kvlingo", root=cfg_root)
     key = K.run_key(rules=g, method=m, source=src, receiver=rcv, docs_sha="d" * 16, stage2_inputs=SI, slot_schemes=SS)
     assert key == PINNED_RUN_KEY   # pinned: identity(), the payload layout or the schema changed
-    # non-identity ModelSpec fields (GPU count, cache dir, chunking, name, ...) never move the key
-    for change in ({"gpus": 4}, {"prefill_chunk": 2048}, {"hf_cache": "disk"}, {"context_max": 8192},
+    # non-identity ModelSpec fields (weight size, cache dir, chunking, name, ...) never move the key
+    for change in ({"weight_gb": 4.0}, {"prefill_chunk": 2048}, {"hf_cache": "disk"}, {"context_max": 8192},
                    {"geometry": {"layers": 1}}, {"name": "renamed"}, {"skip_modules": ("vision",)},
                    {"thinking": "never"}):
         moved = dataclasses.replace(rcv, **change)
@@ -92,15 +92,13 @@ def test_train_identity_only_in_training_keys(cfg_root: Path) -> None:
     assert len(keys) == 2
 
 
-def test_pair_speed_and_layout_never_reach_run_key(cfg_root: Path) -> None:
-    pair = L.load_pair("tiny-a__tiny-b", root=cfg_root)
+def test_pair_speed_never_reaches_run_key(cfg_root: Path) -> None:
+    pair = L.load_pair("tiny-a__tiny-b", maps=("sup1k",), root=cfg_root)
     text = (cfg_root / "pairs/tiny-a__tiny-b.toml").read_text()
     (cfg_root / "pairs/tiny-a__tiny-b.toml").write_text(
-        text.replace("teacher_memo_gb = 420", "teacher_memo_gb = 8\nring_slots = 2")
-        .replace("[backends]", "[layout]\nfit = { gpus = 3, source = [0], receiver = [0, 1, 2], first_share = 0.6 }\n"
-                 "eval = { gpus = 1, source = [0], receiver = [0], first_share = 1.0 }\n[backends]"))
-    moved = L.load_pair("tiny-a__tiny-b", root=cfg_root)
-    assert moved.speed != pair.speed and moved.layout != pair.layout
+        text.replace("teacher_memo_gb = 420", "teacher_memo_gb = 8\nring_slots = 2"))
+    moved = L.load_pair("tiny-a__tiny-b", maps=("sup1k",), root=cfg_root)
+    assert moved.speed != pair.speed
     assert K.h16(moved.maps["sup1k"].method) == K.h16(pair.maps["sup1k"].method)
 
 
@@ -133,17 +131,17 @@ def test_model_identity_includes_adapter(cfg_root: Path) -> None:
 def test_result_key_stability(cfg_root: Path) -> None:
     g = L.load_globals(root=cfg_root)
     src, rcv = _models(cfg_root)
-    think = L.load_evals(root=cfg_root).evals["quality_think"]
+    think = L.load_evals(root=cfg_root).evals["quality@on"]
     arm = ArmId(kind="mapped", label="map:sup1k", model="tiny-b", backend=HF, source="tiny-a",
                 pair="tiny-a__tiny-b", map_digest="50ee6faa75361234", map_dtype="bf16", map_run_key="r" * 16)
     models = {"tiny-a": src, "tiny-b": rcv}
     fields = K.arm_fields(arm, models)
     sp = rcv.sampling   # the decoding model's profiles
     key = K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=fields, sampling=sp)
-    for change in ({"n": 200}, {"scorer": "x"}, {"group": "g", "label": "l"}, {"chance": 0.5}, {"order": "bench"}):
+    for change in ({"n": 200}, {"scorer": "x"}, {"input": "long", "output": "long", "label": "l"}, {"chance": 0.5}, {"order": "bench"}):
         assert K.result_key(rules=g, spec=dataclasses.replace(think, **change), bench_version="v1", items="eval",
                             arm=fields, sampling=sp) == key
-    for change in ({"budget_retry": 16384}, {"split": "full"}, {"sampling": "nothink"}, {"map_dtype": "fp32"}):
+    for change in ({"budget_retry": 16384}, {"split": "full", "input": "short"}, {"sampling": "nothink"}, {"map_dtype": "fp32"}):
         if "map_dtype" in change:   # map_dtype enters through the arm
             moved = K.arm_fields(dataclasses.replace(arm, map_dtype="fp32"), models)
             assert K.result_key(rules=g, spec=think, bench_version="v1", items="eval", arm=moved, sampling=sp) != key
@@ -189,7 +187,7 @@ def test_answers_key(cfg_root: Path) -> None:
     assert K.answers_key(rules=g, stop_ids=(151643, 151645), **{**kw, "receiver": dataclasses.replace(
         rcv, sampling=pen)}) != key                                                 # the receiver's profiles
     assert K.answers_key(rules=g, stop_ids=(151643, 151645), **{**kw, "receiver": dataclasses.replace(
-        rcv, label="x", gpus=2)}) == key
+        rcv, label="x", weight_gb=2.0)}) == key
     with pytest.raises(K.KeyPayloadError, match="never be hashed"):
         K.answers_key(rules=g, stop_ids=(1,), **{**kw, "backend": {"kind": "hf", "gpu": "NVIDIA H200"}})
     with pytest.raises(K.KeyPayloadError, match="thinking_rule"):
@@ -208,7 +206,7 @@ def test_stats_control_teacher_keys(cfg_root: Path) -> None:
     for change in ({"target_cov": True}, {"docs_sha": "e"}, {"stride": 8}, {"context_len": 31488},
                    {"slot_schemes": {**SS, "source": "x"}}):
         assert K.stats_key(**{**kw, **change}) != sk
-    ctrl = L.load_pair("tiny-a__tiny-b", root=cfg_root).controls["ft_gold"].control
+    ctrl = L.load_pair("tiny-a__tiny-b", controls=("ft_gold",), root=cfg_root).controls["ft_gold"].control
     ck = K.control_key(rules=g, control=ctrl, model=src, receiver=rcv, data_key="g" * 16)
     assert ck != K.control_key(rules=g, control=dataclasses.replace(ctrl, epochs=3), model=src, receiver=rcv, data_key="g" * 16)
     tk = dict(receiver=rcv, example_id="x", prefix=(1, 2, 3), cont=(4, 5))
@@ -222,8 +220,8 @@ def test_step_and_job_keys() -> None:
     assert a != K.step_key("eval", "r" * 16, {"n": 500, "phase": "full", "shard": None}) and len(a) == 16
     assert a != K.step_key("eval", "r" * 16, {"n": 100, "phase": "screen", "shard": [0, 2]})   # shard steps (critic2 #6)
     assert K.step_key("weights", "m", {}) != K.step_key("stats", "m", {})
-    assert K.step_id("eval", "qwen3-1.7b__qwen3-8b", "map:sup1k", "quality_off", "screen") == \
-        "eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality_off/screen"
+    assert K.step_id("eval", "qwen3-1.7b__qwen3-8b", "map:sup1k", "quality@off", "screen") == \
+        "eval/qwen3-1.7b__qwen3-8b/map:sup1k/quality@off/screen"
     with pytest.raises(K.KeyPayloadError, match="bad step id segment"):
         K.step_id("fit", "a/b")
     assert K.step_key("fit", "k", {}) != K.step_key("stats", "k", {})
@@ -249,7 +247,7 @@ def test_keys_hash_only_the_globals_they_read(cfg_root: Path) -> None:
     reg = L.load_evals(root=cfg_root)
     m, ridge = L.load_method("kvlingo", root=cfg_root), L.load_method("ridge", root=cfg_root)
     assert K.run_globals(m) == ("docs", "fit", "stage2") and K.run_globals(ridge) == ("docs", "fit")
-    assert K.result_globals(reg.evals["quality_off"]) == ("items", "evals", "benches.quality_d50q10")
+    assert K.result_globals(reg.evals["quality@off"]) == ("items", "evals", "benches.quality_d50q10")
     prof = dataclasses.replace(rcv.sampling, think=s.Sampling(temperature=1.0, top_p=1.0, top_k=1, min_p=0.0,
                                                               presence_penalty=0.0))
     fit = dataclasses.replace(g, fit=dataclasses.replace(g.fit, solve_dtype="float64"))
@@ -266,31 +264,37 @@ def test_keys_hash_only_the_globals_they_read(cfg_root: Path) -> None:
                             rules=rules)
 
     assert rk(g) != rk(fit) and rk(runner) == rk(g)
-    assert res(g, "quality_think", prof) != res(g, "quality_think")               # a generating eval reads sampling
-    assert res(g, "quality_off", prof) == res(g, "quality_off") == res(fit, "quality_off") == res(runner, "quality_off")
+    assert res(g, "quality@on", prof) != res(g, "quality@on")               # a generating eval reads sampling
+    assert res(g, "quality@off", prof) == res(g, "quality@off") == res(fit, "quality@off") == res(runner, "quality@off")
     bench = dataclasses.replace(g, benches={**g.benches, "quality_d50q10": {"max_article_chars": 1}})
-    assert res(bench, "quality_off") != res(g, "quality_off") and res(bench, "hellaswag") == res(g, "hellaswag")
+    assert res(bench, "quality@off") != res(g, "quality@off") and res(bench, "hellaswag@off") == res(g, "hellaswag@off")
 
 
-# Keys computed BEFORE sampling moved from globals [sampling] into ModelSpec.sampling (2026-10-21): answers_key with
-# fixed arguments (scratchpads/qwen35/sampling/key_snapshot.py) and native-arm result keys. The Qwen3 result keys are
-# the STORED keys of the ladder screen (~/ladder_screen/qwen1.7b-*-screen.json, Qwen3 ladder pod, 2026-10-21).
+# Keys computed on lily f0d2aa43, BEFORE sampling moved from globals [sampling] into ModelSpec.sampling (2026-10-22):
+# answers_key with fixed arguments and result keys of native (hf), mapped, control and traces arms (the full snapshot
+# over every pair x eval x arm and every pipeline DAG was compared too: 0 changed).
 PINNED_ANSWERS = {
     "ernie-0.3b": "904f075aabf1309a", "ernie-21b": "7f582e5a20bb2a73", "glm4.7-flash": "4e414a17f144126d",
     "glm5.3": "a786368fb2bddd40", "ministral-3b": "06a17b7f3866164e", "mistral-128b": "e928e1d495207c87",
     "qwen3-0.6b": "e03dbb7c3b803ccb", "qwen3-1.7b": "39168c73aec53bbb", "qwen3-14b": "0938a5ec6623d924",
     "qwen3-32b": "282435868b5f3c96", "qwen3-4b": "ccffcd2a4b21676a", "qwen3-8b": "1b3f9273d26e8ac4"}
 OLD_QWEN35_ANSWERS = {"qwen3.5-0.8b": "2c31aa29f36b05b6", "qwen3.5-4b": "291d4e53c35f7637"}   # Qwen3 profile
-PINNED_RESULTS = {   # (model, eval) -> native hf result key
-    ("qwen3-1.7b", "zebralogic"): "10ac5a1d0ae573e6", ("qwen3-1.7b", "math500"): "90a298894c807ec7",
-    ("qwen3-1.7b", "deveval"): "ce5c1b47cb6e795f", ("qwen3-1.7b", "quality_off"): "84f3d38253dc1f8f",
-    ("qwen3-4b", "zebralogic"): "76d0ac49570ae228", ("qwen3-4b", "math500"): "c3991df48f22ad8b",
-    ("qwen3-4b", "deveval"): "47f9e4399cc11610", ("qwen3-4b", "qmsum"): "849edc696c1db514",
-    ("qwen3-8b", "zebralogic"): "d7678b90613f93b3", ("qwen3-8b", "bcb"): "9969ff056a3f16fb",
-    ("qwen3-14b", "math500"): "fb96bb60e65115c7", ("qwen3-32b", "zebralogic"): "a97f4be86a586ef3",
-    ("ernie-0.3b", "zebralogic_cot"): "36d34c5b8b158dd7", ("ernie-21b", "math500"): "0aa0b316cfae3ede",
-    ("glm4.7-flash", "deveval"): "e092a722526b9b4f", ("glm5.3", "zebralogic_cot"): "de2fa0def9c46b6a",
-    ("ministral-3b", "math500"): "f2e4050db11fab7d", ("mistral-128b", "zebralogic_cot"): "fc561056030b6810"}
+PINNED_RESULTS = {   # (model, eval) -> native hf result key on the eval items
+    ("qwen3-1.7b", "zebralogic@on"): "aae8f5f4cdd49fba", ("qwen3-1.7b", "math500@on"): "354ba817490fc57b",
+    ("qwen3-1.7b", "deveval@on"): "31f133eee121cae4", ("qwen3-1.7b", "quality@off"): "5166527ccb03f94a",
+    ("qwen3-4b", "zebralogic@on"): "ef644a88c1d61f7d", ("qwen3-4b", "math500@off"): "525d935227ef5d4f",
+    ("qwen3-4b", "deveval@off"): "76f0bbf85217e937", ("qwen3-4b", "qmsum@on"): "1156572a418d2f08",
+    ("qwen3-8b", "zebralogic@off"): "d9beb2ce6f9dfd0f", ("qwen3-8b", "bcb@on"): "47b49bc39d4a70a8",
+    ("qwen3-14b", "math500@on"): "053941594cf95831", ("qwen3-32b", "zebralogic@on"): "bb10e59dbaf5f2ae",
+    ("qwen3-0.6b", "hellaswag@off"): "65b6912d80a8fc67", ("ernie-0.3b", "zebralogic@off"): "39722e247dd83429",
+    ("ernie-21b", "math500@off"): "8f1bc8294c548d11", ("glm4.7-flash", "deveval@on"): "ca8124ec42def7c1",
+    ("glm5.3", "zebralogic@on"): "7911356a624beddd", ("ministral-3b", "math500@off"): "13d458c6374bc5e3",
+    ("mistral-128b", "zebralogic@off"): "f0dda5a3af02325d"}
+PINNED_ARMS = {   # (source, receiver, eval, items, arm kind) -> result key (mapped: receiver decodes; control: source)
+    ("qwen3-1.7b", "qwen3-8b", "zebralogic@on", "eval", "mapped"): "0c2bc4b39abcf0b7",
+    ("qwen3-1.7b", "qwen3-8b", "zebralogic@on", "eval", "control"): "bb593e9c832dae82",
+    ("qwen3-1.7b", "qwen3-8b", "math500@traces", "task_train", "native"): "f85eae6338c24311",
+    ("ministral-3b", "mistral-128b", "zebralogic@off", "eval", "mapped"): "70b5068197e50deb"}
 
 
 def test_model_sampling_keeps_existing_keys() -> None:
@@ -299,6 +303,7 @@ def test_model_sampling_keeps_existing_keys() -> None:
     from kvt.evals.benches import bench as get_bench
 
     models, g, reg = L.load_models(), L.load_globals(), L.load_evals()
+    assert set(models) == set(PINNED_ANSWERS) | set(OLD_QWEN35_ANSWERS)
     for name, m in models.items():
         key = K.answers_key(receiver=m, prompt_sha="0123456789abcdef", cap=8192, thinking_rule=m.thinking,
                             stop_ids=(1, 2), seed_rule={"fn": "item_seed"}, index_rule="prompt_order",
@@ -307,10 +312,20 @@ def test_model_sampling_keeps_existing_keys() -> None:
             assert key != OLD_QWEN35_ANSWERS[name] and m.sampling.think.presence_penalty == 1.5, name
         else:
             assert key == PINNED_ANSWERS[name], name
-    assert set(models) == set(PINNED_ANSWERS) | set(OLD_QWEN35_ANSWERS)
-    for (name, eid), want in PINNED_RESULTS.items():
+
+    def rkey(eid: str, items: str, arm: ArmId) -> str:
         spec = reg.evals[eid]
-        arm = ArmId(kind="native", label="native:x", model=name, backend=HF)
-        got = K.result_key(spec=spec, bench_version=get_bench(spec.bench).version, items="eval",
-                           arm=K.arm_fields(arm, models), sampling=models[name].sampling, rules=g)
-        assert got == want, (name, eid)
+        return K.result_key(spec=spec, bench_version=get_bench(spec.bench).version,
+                            items=items,  # type: ignore[arg-type]
+                            arm=K.arm_fields(arm, models), sampling=models[arm.model].sampling, rules=g)
+
+    for (name, eid), want in PINNED_RESULTS.items():
+        assert rkey(eid, "eval", ArmId(kind="native", label="native:x", model=name, backend=HF)) == want, (name, eid)
+    for (src, rcv, eid, items, kind), want in PINNED_ARMS.items():
+        pair = f"{src}__{rcv}"
+        arm = {"mapped": ArmId(kind="mapped", label="map:x", model=rcv, backend=HF, source=src, pair=pair,
+                               map_digest="d" * 16, map_dtype="bf16", map_run_key="r" * 16),
+               "control": ArmId(kind="control", label="control:x", model=src, backend=HF, pair=pair,
+                                ckpt_digest="c" * 16, control_key="k" * 16),
+               "native": ArmId(kind="native", label="native:receiver", model=rcv, backend=HF)}[kind]
+        assert rkey(eid, items, arm) == want, (src, rcv, eid, items, kind)

@@ -313,8 +313,9 @@ def test_io_worker_cadence() -> None:
 
 def test_entry_points_plan_status_and_missing_bodies(env: Path, capsys: pytest.CaptureFixture[str]) -> None:
     smoke = REPO / "configs" / "pipelines" / "smoke.toml"
-    assert runner_mod.run(smoke, plan_only=True, takeover=False) == EXIT_OK
+    assert runner_mod.run(smoke, plan_only=True, takeover=False, gpus="8x141") == EXIT_OK
     assert capsys.readouterr().out.startswith("pipeline smoke: ")
+    assert runner_mod.run(smoke, plan_only=False, takeover=False, gpus="8x141") == runner_mod.EXIT_PLAN   # plan only
     assert runner_mod.status(smoke, as_json=True) == 0
     snap = json.loads(capsys.readouterr().out)
     assert snap["pipeline"] == "smoke" and snap["counts"] == {"pending": sum(snap["counts"].values())}
@@ -357,7 +358,7 @@ def test_planned_frozen_plan_and_step_context(env: Path) -> None:
     atomic.write_json_atomic(paths.hot(paths.run_plan_rel("smoke")), frozen)
     with pytest.raises(LookupError, match="--replan"):
         runner_mod.planned(smoke).node(str(key))
-    assert runner_mod.run(smoke, plan_only=True, takeover=False) == EXIT_OK      # --plan prints the diff only
+    assert runner_mod.run(smoke, plan_only=True, takeover=False, gpus="8x141") == EXIT_OK   # --plan: the diff only
     led.mark(key, "running", attempt=2)
     led.record_knobs(key, {"ring_slots": 2})
     sc = runner_mod.step_context(node, ctx, led)

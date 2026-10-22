@@ -192,6 +192,10 @@ class _Rebuilt:
             cache = receiver.prefill(torch.tensor([self.ids], device=receiver.input_device)).cache
             return _rebuilt(receiver, cache, self.length)
 
+    def build_bytes(self) -> dict[torch.device, int]:
+        """Prefix protocol (``kvt.engine.padded.kv_budget_bytes``): nothing beyond the receiver's own cache."""
+        return {}
+
 
 def _req(rid: str, prompt: Tensor, max_new: int, *, prefix: object = None, sampling: Sampling | None = None,
          seed: int = 0, stop: frozenset[int] = frozenset()) -> GenRequest:

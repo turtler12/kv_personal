@@ -1,0 +1,59 @@
+# Short-context QA datasets (thinking off only). Option-text continuation, mean token NLL argmin (old
+# evaluate_benchmark._score, --option-format text); n = the first 500 rows (old --examples 500). split = full: short QA
+# rows have no context piece, so the mapped arm maps the whole prompt (critic #14). chance = 1 / options where the
+# option count is fixed (BENCHMARKS.md); "none" where it varies per question (ARC 3-5): the plot computes it from the
+# scored items as old tools/chance_levels.py did.
+# Format (kvt.config.load, "evals"): one table per DATASET with its thinking `modes` and two length tags, `input`
+# (prompt / context length) and `output` (output length with reasoning off; reasoning on = long), both only on the
+# dataset's own table. Each mode's protocol = the dataset's shared fields overlaid by its [<dataset>.off] /
+# [<dataset>.on] table (file [defaults] and [defaults.off] / [defaults.on] below each). Eval id: "<dataset>@<mode>".
+
+extends = "_defaults"
+
+[defaults]
+split = "full"
+n = 500
+task_splits = false
+data = ["eval-hf-datasets"]
+
+[defaults.off]
+mode = "choice"
+format = "option_nll"
+sampling = "none"
+budget_first = "none"
+budget_retry = "none"
+order = "bench"
+scorer = "none"
+score_after_think = false
+
+[hellaswag]
+input = "short"
+output = "short"
+bench = "hellaswag"
+modes = ["off"]
+label = "HellaSwag"
+chance = 0.25
+[hellaswag.prompt]
+question = "{text}"
+answer_cue = ""
+
+[piqa]
+input = "short"
+output = "short"
+bench = "piqa"
+modes = ["off"]
+label = "PIQA"
+chance = 0.5
+[piqa.prompt]
+question = "{text}"
+answer_cue = ""
+
+[arc]
+input = "short"
+output = "short"
+bench = "arc_challenge"
+modes = ["off"]
+label = "ARC-Challenge"
+chance = "none"
+[arc.prompt]
+question = "Question: {text}"

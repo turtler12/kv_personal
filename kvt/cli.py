@@ -24,7 +24,7 @@ def _run(a: argparse.Namespace) -> int:
     from kvt.pipeline.runner import run
 
     return run(a.pipeline, plan_only=a.plan, takeover=a.takeover, replan=a.replan, kinds=a.only,
-               restore=not a.no_restore)
+               restore=not a.no_restore, gpus=a.gpus)
 
 
 def _status(a: argparse.Namespace) -> int:
@@ -40,9 +40,10 @@ def _stop(a: argparse.Namespace) -> int:
 
 
 def _step(a: argparse.Namespace) -> int:
+    from kvt.models.placement import Gpus
     from kvt.pipeline.steps import run_step
 
-    return run_step(a.pipeline, a.step_key, from_runner=a.from_runner)
+    return run_step(a.pipeline, a.step_key, from_runner=a.from_runner, gpus=Gpus.parse(a.gpus) if a.gpus else None)
 
 
 KIND_COMMANDS = {"answers": ("answers",), "fit": ("stats", "fit"), "eval": ("native", "eval"), "score": ("score",)}
@@ -81,7 +82,7 @@ def _fit(a: argparse.Namespace) -> int:
     from kvt.fit import config_context, fit_inputs, nu_sweep
 
     nus = tuple(int(x) for x in a.nu.split(","))
-    fi = fit_inputs(config_context((a.pair,)), a.pair, a.map)
+    fi = fit_inputs(config_context((a.pair,), maps=(a.map,)), a.pair, a.map)
     print(nu_sweep(fi, nus, speed=SpeedConfig().over(fi.pair.speed), log=lambda s: print(s, flush=True)))
     return 0
 
@@ -229,6 +230,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("pipeline", type=Path, help="pipeline TOML")
     sp.add_argument("--plan", action="store_true", help="build and check the DAG on CPU, diff the frozen plan, run "
                     "nothing")
+    sp.add_argument("--gpus", metavar="NxGB", help="with --plan: plan for N GPUs of GB each (e.g. 2x288) instead of "
+                    "this host's")
     sp.add_argument("--replan", action="store_true", help="accept a plan that differs from the frozen plan.json")
     sp.add_argument("--takeover", action="store_true", help="take over this pipeline's claim from another pod "
                     "(and ignore other pipelines' claims on its outputs)")
@@ -251,6 +254,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("step_key", help="<kind>-<logical id>, as kvt run --plan lists it")
     sp.add_argument("--pipeline", type=Path, required=True, help="pipeline TOML")
     sp.add_argument("--from-runner", action="store_true", help=argparse.SUPPRESS)
+    sp.add_argument("--gpus", metavar="NxGB", help=argparse.SUPPRESS)   # the runner's GPUs (see runner.step_command)
 
     sp = cmd("fit", _fit, "Run the stats and fit steps of a pipeline by hand, or a stage-1 nu sweep of one map.")
     sp.add_argument("pipeline", type=Path, nargs="?", help="pipeline TOML")
@@ -305,7 +309,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--pair", required=True)
     sp.add_argument("--stage", required=True, choices=("stage1", "nu", "stage2", "answers", "eval", "loop", "all"))
     sp.add_argument("--n", type=int, default=8, help="docs / examples / rows / items per stage")
-    sp.add_argument("--map", help="the pair's map whose recipe is timed (default: its first fitted map)")
+    sp.add_argument("--map", help="the map recipe timed on the pair (configs/recipes.toml; or --preset)")
     sp.add_argument("--preset", help="time this method preset on the pair's models instead of a pair map")
     sp.add_argument("--steps", type=int, default=6, help="stage-2 optimizer steps")
     sp.add_argument("--nu", help="comma-separated nu values of --stage nu")

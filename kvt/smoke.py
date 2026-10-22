@@ -23,15 +23,16 @@ KL_PASS = 1e-3
 AGREE_PASS = 30 / 32          # PLAN S1: 32-token greedy agreement >= 30
 
 
-def _devices(spec: ModelSpec) -> tuple[str, ...]:
-    return tuple(f"cuda:{i}" for i in range(spec.gpus)) if torch.cuda.is_available() else ("cpu",)
-
-
-def _load(spec: ModelSpec, devices: tuple[str, ...] | None):  # noqa: ANN202 - a ModelAdapter
+def _load(spec: ModelSpec, devices: tuple[str, ...] | None, length: int):  # noqa: ANN202 - a ModelAdapter
+    """``spec`` on ``devices``, else on its layout for ``length`` tokens (CPU without CUDA)."""
     from kvt.models import registry
     from kvt.models.base import Placement
+    from kvt.models.placement import step_layout
 
-    return registry.load(spec, Placement(devices or _devices(spec)), speed=SpeedConfig())
+    if devices is None and not torch.cuda.is_available():
+        devices = ("cpu",)
+    place = Placement(devices) if devices else step_layout(None, spec, length, train=False).placement("receiver")
+    return registry.load(spec, place, speed=SpeedConfig())
 
 
 @torch.inference_mode()
@@ -66,7 +67,7 @@ def smoke_model(spec: ModelSpec, *, length: int = 4096, greedy: int = 32, device
                 seed: int = 0) -> Mapping[str, object]:
     """S1 fidelity of one model (module doc)."""
     t0 = time.perf_counter()
-    a = _load(spec, devices)
+    a = _load(spec, devices, length)
     load_s = time.perf_counter() - t0
     ids = _ids(a, length, seed)
     native = a.prefill(ids[:, :-1].to(a.input_device)).cache
@@ -87,7 +88,7 @@ def smoke_pair(source: ModelSpec, receiver: ModelSpec, slot_map, *, map_dtype: t
     """The receiver over a mapped prefix vs over its own prefill (module doc)."""
     from kvt.maps.bridge import mapped_prefix
 
-    src, tgt = _load(source, devices), _load(receiver, devices)
+    src, tgt = _load(source, devices, length), _load(receiver, devices, length)
     ids = _ids(tgt, length, seed)
     native = tgt.prefill(ids[:, :-1].to(tgt.input_device)).cache
     mapped = mapped_prefix(src, tgt, slot_map.to(tgt.input_device), ids[:, :-1], map_dtype=map_dtype)
@@ -98,14 +99,12 @@ def smoke_pair(source: ModelSpec, receiver: ModelSpec, slot_map, *, map_dtype: t
 
 
 def smoke_pair_map(pair: str, map_name: str, **kw: object) -> Mapping[str, object]:
-    """``kvt smoke --pair P --map M``: the pair's fitted (or migrated legacy) map from the hot tree."""
+    """``kvt smoke --pair P --map M``: the pair's fitted map (recipe ``M``) from the hot tree."""
     from kvt import paths
     from kvt.fit import config_context, fit_inputs
     from kvt.maps.artifact import SlotMap
 
-    ctx = config_context((pair,))
+    ctx = config_context((pair,), maps=(map_name,))
     p = ctx.pairs[pair]
-    legacy = p.maps[map_name].legacy_run_key
-    rel = paths.legacy_map_file_rel(pair, legacy) if legacy else \
-        paths.map_file_rel(pair, fit_inputs(ctx, pair, map_name).run_key)
+    rel = paths.map_file_rel(pair, fit_inputs(ctx, pair, map_name).run_key)
     return smoke_pair(ctx.models[p.source], ctx.models[p.receiver], SlotMap.load(paths.hot(rel)), **kw)   # type: ignore[arg-type]

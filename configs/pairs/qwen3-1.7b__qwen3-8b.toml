@@ -1,58 +1,8 @@
-# Qwen3-1.7B -> Qwen3-8B (Qwen3 ladder). Generic map = the canonical sup1k recipe, identical to the other ladder pairs
-# (answers cap 1024 for every receiver; user 2026-10-21). Evals: core13 (the ladder job lists those ids) + the 5 long-QA
-# _think evals, which only the qwen8b-task pipeline's task maps and controls are scored on (own_task).
-# Task maps and controls (DECISIONS #2 / #26): the 1013 / 1015 plots, each on its own bench (own_task). The only pair
-# that runs controls by default; the plot also shows the Qwen3-4B native (old --extra-native 4B).
+# Qwen3-1.7B -> Qwen3-8B (Qwen3 ladder): same tokenizer, local HF bf16. A pair holds only what depends on its models;
+# the ladder's evals, maps and arms are the pipeline's (configs/pipelines/ladder-qwen1.7b.toml).
 source = "qwen3-1.7b"
 receiver = "qwen3-8b"
-arms = ["native:source", "map:sup1k", "map:task_*", "control:*", "native:qwen3-4b", "native:receiver", "qonly:receiver"]
 
 [backends]
 answers = "hf"
-natives = { "qwen3-1.7b" = "hf", "qwen3-8b" = "hf", "qwen3-4b" = "hf" }
-
-[maps.sup1k]
-preset = "kvlingo"
-evals = "selection"
-[maps."task_{task}"]
-preset = "kvlingo-task"
-tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum", "math500", "bcb"]
-evals = "own_task"
-# The plotted MATH-500 / BCB task maps are the 1015 trace-tokens-1024 refits (rc-cdb7968ee8e1 / rc-3301dd41ada8): one
-# knob vs the 4096 recipes (+ the coupled continuation), on the same 4096-budget traces (DECISIONS #41).
-[maps."task_{task}_t1024"]
-preset = "kvlingo-task"
-tasks = ["math500", "bcb"]
-evals = "own_task"
-override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
-[maps."ridge_task_{task}"]
-preset = "ridge-task"
-tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum"]
-evals = "own_task"
-[maps."heterofold_task_{task}"]
-preset = "heterofold-task"
-tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum"]
-evals = "own_task"
-
-[controls."lora_r3_task_{task}"]
-preset = "lora-r3"
-tasks = ["zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval"]
-evals = "own_task"
-[controls."lora_r32_task_{task}"]
-preset = "lora-r32"
-tasks = ["zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval"]
-evals = "own_task"
-[controls."ft_distill_{task}"]
-preset = "ft-distill"
-tasks = ["deveval", "qmsum", "math500", "bcb", "zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2"]
-evals = "own_task"
-[controls."ft_gold_{task}"]
-preset = "ft-gold"
-tasks = ["deveval", "qmsum", "math500", "bcb"]
-evals = "own_task"
-
-[evals]
-suite = "core13"
-# The long-QA task maps / controls (qwen8b-task) are evaluated on their own reasoning-on bench (own_task), so the 8B
-# selection keeps those 5 evals; the ladder pipeline's 8B job restricts itself to core13.
-add = ["quality_think", "contractnli_think", "bamboo_think", "longhealth_think", "longbench2_think"]
+natives = { "qwen3-1.7b" = "hf", "qwen3-8b" = "hf" }

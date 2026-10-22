@@ -38,7 +38,7 @@ def timed(fn, reps: int = 3) -> float:  # noqa: ANN001
 
 def main() -> None:
     bench_only = "--bench-only" in sys.argv
-    pf = Perf(load_pair("qwen3-1.7b__qwen3-8b"), "sup1k", 2)
+    pf = Perf(load_pair("qwen3-1.7b__qwen3-8b", maps=("sup1k",)), "sup1k", 2)
     pf.stage1(2, context_len=2048)
     s2 = pf.method.stage2
     src, tgt = pf.src, pf.tgt

@@ -1,0 +1,104 @@
+# Named map and control recipes, shared by every pair: a pipeline job picks them by name (jobs.maps / jobs.controls).
+# One meaning per name everywhere, so two pipelines naming the same recipe for the same pair share its nodes and keys.
+# Each recipe resolves per pair (kvt.config.load.load_pair): preset (a task template filled with the task row) -> the
+# pair's map_override (its model-specific rules) -> the entry's override. A name with "{task}" expands over `tasks`.
+# `evals` = the job evals a recipe's arm runs on: "selection" (all of them) | "own_task" (its own bench, its training
+# data's thinking flag) | a list.
+
+# ------------------------------------------------------------------------------------------------- generic maps
+[maps.sup1k]                    # the canonical KVLingo recipe (stage-1 docs at 32768 tokens, nu 8)
+preset = "kvlingo"
+evals = "selection"
+[maps.sup1k_nu16]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 16 }
+
+# Qwen3.5 hybrid pair (qwen3.5-0.8b__qwen3.5-4b, branch qwen35-mapper): stage-1 nu counts BLOCKS of (L, L, L, F)
+# (kvt/methods/reldepth_ridge.py reldepth_bands), so nu 2 here is not the Qwen3 ladder's nu 2.
+[maps.sup1k_s1_nu2]             # the branch's first signal: the h-feature STAGE-1 map at nu = 2 blocks, no stage 2
+preset = "kvlingo"              # (branch name "sup1k"; renamed: sup1k is the canonical recipe here)
+evals = "selection"
+override = { "stage1.nu" = 2, "stage2" = "none" }
+[maps.sup1k_s2]                 # stage 2 (kvlingo rank-16 KL adapter) on the same nu = 2 stage-1 map
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 2 }
+[maps.sup1k_s2_nu3]             # one-knob contrast vs sup1k_s2: stage1.nu 2 -> 3 blocks
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 3 }
+[maps.sup1k_s2_lr1e3]           # one-knob contrast vs sup1k_s2: stage2.optim.lr 3e-4 -> 1e-3
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 2, "stage2.optim.lr" = 0.001 }
+
+# ------------------------------------------------------------------------------------------------- smoke recipes
+# configs/methods/kvlingo-smoke.toml (4 stage-1 docs x 2k, 8 stage-2 examples, 4 steps), and every other stage-1 x
+# stage-2 path and both controls once, shrunk to minutes (DECISIONS #9).
+[maps.smoke]
+preset = "kvlingo-smoke"
+evals = "selection"
+[maps.ridge_smoke]
+preset = "ridge"
+evals = "selection"
+override = { "stage1.docs.n_train" = 2, "stage1.docs.n_select" = 2, "stage1.docs.context_len" = 2048 }
+[maps.heterofold_smoke]
+preset = "heterofold"
+evals = "selection"
+override = { "stage1.docs.n_train" = 2, "stage1.docs.n_select" = 2, "stage1.docs.context_len" = 2048, "stage2.data.n_train" = 4, "stage2.data.n_heldout" = 2, "stage2.snapshot_every" = 2, "stage2.warmup_steps" = 1 }
+[maps.rwridge_smoke]
+preset = "rwridge"
+evals = "selection"
+override = { "stage1.docs.n_train" = 2, "stage1.docs.n_select" = 2, "stage1.docs.context_len" = 2048 }
+
+[controls.lora_smoke]           # rank 3 on 2 + 2 ZebraLogic trace items, 2 steps
+preset = "lora-r3"
+tasks = ["zebralogic"]
+evals = "own_task"
+override = { "data.n_train" = 2, "data.n_heldout" = 2, "optim.steps" = 2, "optim.eff_batch" = 1, "optim.warmup_steps" = 1, "heldout.every" = 1, "stop.patience" = 2 }
+[controls.sft_smoke]            # full FT on 2 QMSum gold answers, CE + KD (exercises the teacher memo), 1 epoch
+preset = "ft-gold"
+tasks = ["qmsum"]
+evals = "own_task"
+override = { n_train = 2, kd = true, kd_weight = 1.0, epochs = 1, checkpoint_epoch = 1, eff_batch = 2 }
+
+# ------------------------------------------------------------------------------------------------- task maps
+# DECISIONS #2 / #26: one map per bench, stage 2 on the receiver's own traces of that bench, each on its own bench.
+[maps."task_{task}"]
+preset = "kvlingo-task"
+tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum", "math500", "bcb"]
+evals = "own_task"
+# The plotted MATH-500 / BCB task maps are the 1015 trace-tokens-1024 refits (rc-cdb7968ee8e1 / rc-3301dd41ada8): one
+# knob vs the 4096 recipes (+ the coupled continuation), on the same 4096-budget traces (DECISIONS #41).
+[maps."task_{task}_t1024"]
+preset = "kvlingo-task"
+tasks = ["math500", "bcb"]
+evals = "own_task"
+override = { "stage2.data.trace_tokens" = 1024, "stage2.cont.length" = 1024 }
+[maps."ridge_task_{task}"]
+preset = "ridge-task"
+tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum"]
+evals = "own_task"
+[maps."heterofold_task_{task}"]
+preset = "heterofold-task"
+tasks = ["zebralogic", "quality", "contractnli", "bamboo", "longhealth", "longbench2", "deveval", "qmsum"]
+evals = "own_task"
+
+# ------------------------------------------------------------------------------------------------- controls
+[controls."lora_r3_task_{task}"]
+preset = "lora-r3"
+tasks = ["zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval"]
+evals = "own_task"
+[controls."lora_r32_task_{task}"]
+preset = "lora-r32"
+tasks = ["zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "qmsum", "deveval"]
+evals = "own_task"
+[controls."ft_distill_{task}"]
+preset = "ft-distill"
+tasks = ["deveval", "qmsum", "math500", "bcb", "zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2"]
+evals = "own_task"
+[controls."ft_gold_{task}"]
+preset = "ft-gold"
+tasks = ["deveval", "qmsum", "math500", "bcb"]
+evals = "own_task"

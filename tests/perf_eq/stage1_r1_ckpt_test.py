@@ -49,10 +49,11 @@ def test_background_checkpoints_hold_exact_snapshots(tmp_path: Path) -> None:
         assert torch.equal(older[name], t), name     # the reused snapshot buffer was not overwritten mid-write
 
 
-def test_crash_after_background_save_resumes_bitwise(tmp_path: Path) -> None:
+def test_crash_after_background_save_resumes_bitwise(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     src, tgt = gqa_pair()
     docs = docset(5, 0)
     whole = run(src, tgt, docs, tmp_path / "a")
+    monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot-b"))     # an empty slot cache: the crash run prefills
     calls, real = {"n": 0}, tgt.prefill
 
     def crashing(*a, **kw):  # noqa: ANN002, ANN003, ANN202

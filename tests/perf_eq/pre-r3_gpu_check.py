@@ -20,7 +20,7 @@ from torch.nn.functional import scaled_dot_product_attention as sdpa
 from kvt.config.load import load_models
 from kvt.config.schema import SpeedConfig
 from kvt.models import registry
-from kvt.models.base import Placement, sdpa_first
+from kvt.models.base import sdpa_first
 
 FLASH = [SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH]
 
@@ -95,7 +95,9 @@ def text_ids(tok, n: int, seed: int) -> torch.Tensor:  # noqa: ANN001
 def fill_check(name: str) -> None:
     models = load_models()
     spec = models[name]
-    a = registry.load(spec, Placement(devices=tuple(f"cuda:{i}" for i in range(spec.gpus))), speed=SpeedConfig())
+    from kvt.models.placement import step_layout
+
+    a = registry.load(spec, step_layout(None, spec, 32768, train=False).placement("receiver"), speed=SpeedConfig())
     dev = a.input_device
 
     def native(ids: torch.Tensor, ctx: object = None) -> torch.Tensor:

@@ -32,5 +32,5 @@ def test_show_resolves_configs(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_run_plan(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["run", str(REPO / "configs" / "pipelines" / "smoke.toml"), "--plan"]) == 0
+    assert main(["run", str(REPO / "configs" / "pipelines" / "smoke.toml"), "--plan", "--gpus", "8x141"]) == 0
     assert capsys.readouterr().out.startswith("pipeline smoke: ")

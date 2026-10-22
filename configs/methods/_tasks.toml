@@ -1,5 +1,6 @@
 # The per-bench table of every task template (methods/*-task.toml, controls/*.toml): row key = the task name used in
-# pair entries (tasks = [...]); docs_* = stage-1 task docs, items_* = trace / control items (1013 task rcs).
+# recipe entries (configs/recipes.toml, tasks = [...]); docs_* = stage-1 task docs, items_* = trace / control items
+# (1013 task rcs).
 [zebralogic]
 bench = "zebralogic"
 docs_train = 465

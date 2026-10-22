@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from kvt.methods.ridge import ridge_from_moments, single_source_r2, solve_spd
+from kvt.methods.ridge import Fallbacks, ridge_from_moments, single_source_r2, solve_spd
 from kvt.models.base import CacheSpec, Slot, feature_groups, input_order, routing
 from kvt.stats import moments as mom
 from kvt.stats.moments import MomentAccumulator, load_moments, save_moments
@@ -168,3 +168,18 @@ def test_non_finite_features_raise() -> None:
     acc = MomentAccumulator(GROUPS, ROUTE, TGT, target_cov=False, device=torch.device("cpu"))
     with pytest.raises(ValueError, match="non-finite"):
         acc.add(s, t)
+
+
+def test_float32_solve_of_a_singular_gram_falls_back_to_float64() -> None:
+    """A rank-deficient Gram (a duplicated feature) with lam tiny next to its diagonal does not factor in float32;
+    the solve re-solves in float64 instead of a float32 direct solve (Ministral-3B -> Mistral-128B, module doc)."""
+    gen = torch.Generator().manual_seed(0)
+    x = torch.randn(4096, 24, generator=gen, dtype=torch.float64) * 300
+    x = torch.cat([x, x[:, :8]], 1)                         # 8 duplicated columns: G singular
+    y = torch.randn(4096, 6, generator=gen, dtype=torch.float64)
+    g, c, lam = x.T @ x, x.T @ y, 0.01
+    ref = solve_spd(g, c, lam, dtype="float64")
+    fallbacks = Fallbacks()
+    got = solve_spd(g, c, lam, dtype="float32", fallbacks=fallbacks)
+    assert got.dtype == torch.float32 and fallbacks["float64"] == 1
+    torch.testing.assert_close(got.double(), ref, rtol=1e-5, atol=1e-7)

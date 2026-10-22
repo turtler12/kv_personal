@@ -9,7 +9,7 @@ A "mapper" is a :class:`~kvt.maps.artifact.SlotMap` (applied at ``map_dtype``) o
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, TypeAlias
 
 import torch
@@ -22,7 +22,8 @@ if TYPE_CHECKING:
 
 Mapper: TypeAlias = "SlotMap | Callable[[Slots], Slots]"
 
-__all__ = ["Mapper", "map_slots", "mapped_cache", "mapped_prefix", "packed_source_slots", "source_slots", "stacked"]
+__all__ = ["Mapper", "map_chunked", "map_slots", "mapped_cache", "mapped_prefix", "packed_source_slots",
+           "source_slots", "stacked"]
 
 
 def source_slots(source: ModelAdapter, ids: Tensor, *, stride: int = 1) -> Slots:
@@ -78,14 +79,44 @@ def map_slots(slots: Slots, mapper: Mapper, *, map_dtype: torch.dtype | None) ->
     return mapper(slots)
 
 
+def map_chunked(slots: Slots, mapper: Mapper, *, map_dtype: torch.dtype | None, chunk: int | None,
+                cast: Mapping[str, torch.dtype] | None = None) -> Slots:
+    """:func:`map_slots` of ``slots`` [B, T, w] ``chunk`` tokens at a time (None: all at once), the pieces joined per
+    layer; the slots named in ``cast`` come back in that dtype (each piece cast as it is made). A map is row-wise, so
+    this equals one application (only GEMM tiling changes) while its fp32 intermediates (the product, the centred
+    and residual terms: several times the mapped slots) exist for one chunk only, which is what bounds a long
+    prefix's memory; under autograd every chunk is its own graph, so backward is chunked too."""
+    t = next(x for per in slots.values() for x in per if x is not None).shape[1]
+    cast = cast or {}
+    starts = range(0, t, t if chunk is None or chunk >= t else chunk)
+    pieces = []
+    for a in starts:
+        part = slots if len(starts) == 1 else {k: [None if x is None else x[:, a:a + chunk] for x in per]
+                                              for k, per in slots.items()}
+        pieces.append({k: [None if x is None else x.to(cast[k]) for x in per] if k in cast else per
+                       for k, per in map_slots(part, mapper, map_dtype=map_dtype).items()})
+    if len(pieces) == 1:
+        return pieces[0]
+    out: Slots = {}
+    for k, per in pieces[0].items():
+        out[k] = []
+        for i, x in enumerate(per):
+            out[k].append(None if x is None else torch.cat([pc[k][i] for pc in pieces], dim=1))
+            for pc in pieces:                  # drop this layer's pieces now: one layer's copy at a time
+                pc[k][i] = None
+    return out
+
+
 def mapped_cache(slots: Slots, mapper: Mapper, receiver: ModelAdapter, *, positions: Tensor,
                  map_dtype: torch.dtype | None, cache_dtype: torch.dtype | None = None,
-                 frozen: bool) -> NativeCache:
-    """The receiver cache of already captured source ``slots``: map them (:func:`map_slots`), then
-    ``receiver.from_slots`` at token ``positions`` ([T] or [B, T]; left-padded rows: pads clamped to 0) in
+                 frozen: bool, chunk: int | None = None) -> NativeCache:
+    """The receiver cache of already captured source ``slots``: map them (:func:`map_chunked`, ``chunk`` tokens at a
+    time; slots without RoPE cast to the cache dtype as they are made, the first thing ``from_slots`` does with
+    them), then ``receiver.from_slots`` at token ``positions`` ([T] or [B, T]; left-padded rows: pads clamped to 0) in
     ``cache_dtype`` (default the receiver's ``dtype``). ``frozen=True`` = a grad-carrying stage-2 prefix."""
-    mapped = map_slots(slots, mapper, map_dtype=map_dtype)
     dtype = receiver.dtype if cache_dtype is None else cache_dtype
+    mapped = map_chunked(slots, mapper, map_dtype=map_dtype, chunk=chunk,
+                         cast={s.name: dtype for s in receiver.cache.slots if s.rope is None})
     cache = receiver.from_slots(mapped, positions=positions.to(receiver.input_device), dtype=dtype, frozen=frozen)
     del mapped
     return cache

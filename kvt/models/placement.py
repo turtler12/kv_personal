@@ -1,41 +1,183 @@
-"""The one device-placement implementation: a byte-balanced, contiguous-layer device map from a meta-device build of
-the model, the ``Placement`` of a pair layout role, and ``sync_all``.
+"""The one device-placement implementation: how many GPUs a step needs and where its models sit (:func:`pair_layout`,
+from the pod's GPU memory), the byte-balanced contiguous-layer device map of one model over its devices
+(:func:`device_map`), and ``sync_all`` / ``free_bytes``.
 
-Rule (``balanced_map``, the old GLM ``balanced_device_map`` generalised; it replaces ``glm5.balanced_device_map`` and
-the layer-COUNT split of ``mistral3.receiver_device_map``): device i gets a byte budget proportional to its weight
-(``placement.first_share`` for device 0 when there are several devices, else 1). The input embedding (and every
-parameter-free top-level module, e.g. the rotary embedding) sits on the first device, the final norm and ``lm_head`` on
-the last; decoder layers go, in order, to the device whose cumulative budget contains the layer's byte MIDPOINT
-(monotone, so every device holds one contiguous block). Byte counts come from :func:`module_bytes` on a meta-device
-build (no weights are read): bf16 parameters at 2 bytes, decoder-layer parameters of ``fp8_native`` checkpoints at 1
-byte (the embedding / head stay bf16), ``fp8_dequant`` checkpoints at 2 (dequantized at load).
+**Layout rule** (:func:`pair_layout`; directive 5: derived from the device, never a GPU-specific count). With ``M``
+= memory per GPU (:class:`Gpus`), each GPU may hold ``(1 - RESERVE) * M`` of weights and working set; the rest is left
+to what the runtime memory plans size from free memory (prefill-chunk activations, the paged KV pool, memos, the CUDA
+context). A step needs ``total = W_source + W_receiver + work`` bytes: ``W`` = ``ModelSpec.weight_gb`` (the resident
+weights as loaded: bf16 2 B per parameter, ``fp8_dequant`` dequantized to bf16, ``fp8_native`` decoder layers 1 B),
+``work = tokens * (s + max(s, 3 t))`` for a training step (stats, fit, control: the stage-2 prefix peak of
+``kvt.train.batching.Footprint``) or ``tokens * (s + 2 t)`` for an inference step (evals, answers: the source cache,
+the receiver cache and one transient copy), at the step's longest sequence (:func:`stage_tokens`; ``s`` / ``t`` =
+source / receiver KV bytes per token from ``ModelSpec.geometry``). It takes ``n = ceil(total / ((1 - RESERVE) * M))`` GPUs. On one GPU everything shares it; on
+several, the source, the map and the working set sit on GPU 0 with the receiver's first layers, and the receiver's
+``first_share`` gives every GPU about ``total / n`` bytes; when the source and working set alone fill GPU 0's share,
+the receiver takes GPUs 1..n-1 at equal shares. A single model (natives, answers) is the same rule without a source.
+A pod with too few GPUs is a :class:`LayoutError` (a ``--plan`` error).
 
-:func:`free_bytes` is the one free-memory probe (GPU or host) behind every ``"auto"`` memory knob.
+**Byte map** (``balanced_map``, the old GLM ``balanced_device_map`` generalised): device i gets a byte budget
+proportional to its weight (``placement.first_share`` for device 0 when there are several devices, else 1). The input
+embedding (and every parameter-free top-level module, e.g. the rotary embedding) sits on the first device, the final
+norm and ``lm_head`` on the last; decoder layers go, in order, to the device whose cumulative budget contains the
+layer's byte MIDPOINT (monotone, so every device holds one contiguous block). Byte counts come from
+:func:`module_bytes` on a meta-device build (no weights are read): bf16 parameters at 2 bytes, decoder-layer
+parameters of ``fp8_native`` checkpoints at 1 byte (the embedding / head stay bf16), ``fp8_dequant`` checkpoints at 2
+(dequantized at load).
+
+:func:`free_bytes` is the one free-memory probe (GPU or host) behind every ``"auto"`` memory knob. The layout code
+imports no torch (``kvt run --plan`` stays light) until :meth:`Gpus.detect`.
 """
 
 from __future__ import annotations
 
+import logging
+import math
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
-from kvt.config.schema import ModelSpec, PhaseLayout
-from kvt.models.base import Placement
+from kvt.config.schema import GlobalsConfig, MethodConfig, ModelSpec
 
 if TYPE_CHECKING:
     import torch
     from torch import nn
     from transformers import PretrainedConfig
 
+    from kvt.models.base import Placement
 
-def placement_for(layout: PhaseLayout, role: Literal["source", "receiver"], *,
-                  device_type: str = "cuda") -> Placement:
-    """The ``Placement`` of ``role`` under a pair phase layout (ids relative to the step's GPU allocation, which the
-    runner exposes as ``CUDA_VISIBLE_DEVICES``). The receiver's first device takes ``layout.first_share`` (the
-    layout allows < 1 only when that device also holds the source); the source always gets equal shares."""
-    ids = layout.source if role == "source" else layout.receiver
-    share = layout.first_share if role == "receiver" else 1.0
-    return Placement(devices=tuple(f"{device_type}:{i}" for i in ids), first_share=share)
+log = logging.getLogger(__name__)
+
+GB = 10 ** 9
+RESERVE = 0.25
+"""Share of each GPU's memory a layout leaves free (module doc). 0.25 reproduces the two layouts proven on H200
+(141 GB): the 128B with its source over 3 GPUs, GLM-5.3 (745 GB FP8) with its source over 8."""
+
+
+# ------------------------------------------------------------------------------------------------- layouts
+class LayoutError(ValueError):
+    """The models of a step do not fit the pod's GPUs."""
+
+
+@dataclass(frozen=True)
+class Gpus:
+    """The GPUs steps are placed on: ``count`` devices of ``mem`` bytes each (the smallest when they differ).
+    ``mem`` None = no CUDA on this host: a CPU run, where every local step takes one slot and runs on the CPU."""
+
+    count: int
+    mem: int | None
+
+    def __str__(self) -> str:
+        if self.mem is None:
+            return f"{self.count} slots, no CUDA (CPU run: every local step takes 1 slot)"
+        return f"{self.count} x {self.mem / GB:.1f} GB"
+
+    @classmethod
+    def parse(cls, text: str) -> Gpus:
+        """``"<count>x<GB per GPU>"``, e.g. ``"2x288"``: a description to plan for another pod."""
+        m = re.fullmatch(r"\s*(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(?:GB)?\s*", text, re.IGNORECASE)
+        if m is None:
+            raise ValueError(f"GPU description {text!r}: expected <count>x<GB per GPU>, e.g. 2x288")
+        return cls(count=int(m[1]), mem=int(float(m[2]) * GB))
+
+    @classmethod
+    def detect(cls, count: int | Literal["auto"] = "auto") -> Gpus:
+        """``count`` GPUs (``"auto"``: every visible CUDA device) with the smallest total memory of the visible ones.
+        An explicit count describes the pod and may exceed the devices visible here (plans on a 1-GPU or CPU host); a
+        step that needs more devices than it sees fails at run time (:func:`step_layout`). Without CUDA: ``count``
+        slots (0 for ``"auto"``) and no memory."""
+        import torch
+
+        have = torch.cuda.device_count() if torch.cuda.is_available() else 0
+        n = have if count == "auto" else count
+        if have == 0:
+            return cls(count=n, mem=None)
+        return cls(count=n, mem=min(torch.cuda.get_device_properties(i).total_memory for i in range(have)))
+
+
+@dataclass(frozen=True)
+class Layout:
+    """Where the models of one step sit, in device ids relative to the step's ``gpus`` contiguous devices
+    (``source`` empty for a single-model step); ``note`` = the derivation, printed by ``--plan``."""
+
+    gpus: int
+    source: tuple[int, ...]
+    receiver: tuple[int, ...]
+    first_share: float
+    note: str
+
+    def placement(self, role: Literal["source", "receiver"], device_type: str = "cuda") -> Placement:
+        """The ``Placement`` of ``role``: the receiver's first device takes ``first_share``; the source equal shares."""
+        from kvt.models.base import Placement
+
+        ids = self.source if role == "source" else self.receiver
+        return Placement(devices=tuple(f"{device_type}:{i}" for i in ids),
+                         first_share=self.first_share if role == "receiver" else 1.0)
+
+    def __str__(self) -> str:
+        src = f"source {list(self.source)}, " if self.source else ""
+        return (f"{self.gpus} GPU{'s' * (self.gpus > 1)}: {src}receiver {list(self.receiver)}, first_share "
+                f"{self.first_share:g} ({self.note})")
+
+
+def kv_bytes_per_token(spec: ModelSpec) -> int:
+    """bf16 cache bytes per token over every layer, from ``spec.geometry``: GQA keys + values (on the
+    ``attention_layers`` of a hybrid such as Qwen3.5, whose DeltaNet state is fixed per sequence), or MLA latent + rope
+    key (+ the indexer keys on its layers)."""
+    g = spec.geometry
+    if "kv_heads" in g:
+        per = g.get("attention_layers", g["layers"]) * 2 * g["kv_heads"] * g["head_dim"]
+    else:
+        per = g["layers"] * (g["latent"] + g["rope_k"]) + g.get("index_layers", 0) * g.get("index", 0)
+    return 2 * per
+
+
+def stage_tokens(rules: GlobalsConfig, method: MethodConfig | None = None) -> int:
+    """The longest sequence a step handles: the eval context cap (every eval sequence and every stage-2 prompt +
+    continuation stays within it), or ``method``'s stage-1 documents when longer."""
+    return max(rules.evals.context_cap, method.stage1.docs.context_len if method is not None else 0)
+
+
+def pair_layout(source: ModelSpec | None, receiver: ModelSpec, gpus: Gpus, tokens: int, *, train: bool) -> Layout:
+    """The layout of a step holding ``source`` (None: ``receiver`` alone) and ``receiver`` at ``tokens`` tokens on
+    ``gpus``, training (stats / fit / control) or not (module doc). Raises :class:`LayoutError` when the pod has too
+    few GPUs."""
+    if gpus.mem is None:
+        return Layout(1, (0,) if source else (), (0,), 1.0, "CPU run")
+    ws = source.weight_gb * GB if source else 0.0
+    wr = receiver.weight_gb * GB
+    s = kv_bytes_per_token(source) if source else 0
+    t = kv_bytes_per_token(receiver)
+    work = tokens * (s + (max(s, 3 * t) if train else 2 * t))
+    cap = (1 - RESERVE) * gpus.mem
+    total = ws + wr + work
+    who = f"{source.name} -> {receiver.name}" if source else receiver.name
+    note = (f"weights {ws / GB:.1f} + {wr / GB:.1f} GB" if source else f"weights {wr / GB:.1f} GB") + (
+        f", working set {work / GB:.1f} GB at {tokens} tokens; {cap / GB:.1f} GB usable per GPU")
+    if ws + work > cap:
+        raise LayoutError(f"{who}: the source weights + working set do not fit one GPU ({note})")
+    n = max(1, math.ceil(total / cap))
+    r0 = total / n - ws - work                     # receiver bytes on GPU 0 for equal totals
+    share = r0 * (n - 1) / (wr - r0) if n > 1 else 1.0
+    if n == 1:
+        recv = (0,)
+    elif share >= 0.01:
+        recv, share = tuple(range(n)), round(min(1.0, share), 2)
+    else:                                          # the source + working set fill GPU 0's share
+        n = max(n, 1 + math.ceil(wr / cap))
+        recv, share = tuple(range(1, n)), 1.0
+    if n > gpus.count:
+        raise LayoutError(f"{who} needs {n} GPUs of {gpus.mem / GB:.1f} GB ({note}); the pod has {gpus.count}")
+    return Layout(n, (0,) if source else (), recv, share, note)
+
+
+def step_layout(source: ModelSpec | None, receiver: ModelSpec, tokens: int, *, train: bool) -> Layout:
+    """:func:`pair_layout` on this process's visible GPUs: inside a step they are its allocation (the runner sets
+    ``CUDA_VISIBLE_DEVICES``), so this is the layout the plan derived for it. Logged once per call."""
+    lay = pair_layout(source, receiver, Gpus.detect(), tokens, train=train)
+    log.info("layout %s%s: %s", f"{source.name} -> " if source else "", receiver.name, lay)
+    return lay
 
 
 # ------------------------------------------------------------------------------------------------- byte map

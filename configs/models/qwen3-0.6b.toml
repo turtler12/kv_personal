@@ -20,5 +20,5 @@ hf_cache = "shm"
 # non-thinking T 0.7, TopP 0.8, TopK 20, MinP 0; presence_penalty optional (0 here: every Qwen3 row so far used none).
 sampling.think = { temperature = 0.6, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
 sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
-gpus = 1
+weight_gb = 1.19              # resident weights as loaded (meta build; GPU layouts)
 prefill_chunk = "none"

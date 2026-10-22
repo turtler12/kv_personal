@@ -5,6 +5,7 @@ tiny model must reproduce the native next-token logits (skips while the tiny fix
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -36,8 +37,9 @@ class _Rcv:
     input_device = torch.device("cpu")
     dtype = torch.bfloat16
 
-    def __init__(self) -> None:
+    def __init__(self, rope: bool = True) -> None:
         self.calls: list[dict] = []
+        self.cache = SimpleNamespace(slots=(SimpleNamespace(name="k", rope="rope" if rope else None),))
 
     def from_slots(self, slots, *, positions, dtype, frozen):  # noqa: ANN001, ANN201
         self.calls.append({"slots": slots, "positions": positions, "dtype": dtype, "frozen": frozen})
@@ -113,3 +115,16 @@ def test_identity_map_reproduces_native_logits(tmp_path_factory: pytest.TempPath
         cache = mapped_prefix(a, a, ident, seq[:, :-1], map_dtype=torch.float32)
         step = a.forward(seq[:, -1:], cache, position_ids=torch.tensor([[11]])).logits[0, -1]
     assert (step - native).abs().max() / native.abs().max() < 1e-4
+
+
+def test_rope_free_slots_reach_from_slots_in_the_cache_dtype() -> None:
+    """A slot without RoPE is only cast by ``from_slots``: the bridge casts it as the map makes it (chunk by chunk);
+    a RoPE slot arrives in the map dtype (the receiver rotates it)."""
+    slots = {"k": [torch.arange(12.0).reshape(1, 3, 4)]}
+    for rope, want in ((True, torch.float32), (False, torch.bfloat16)):
+        for chunk in (None, 2):
+            rcv = _Rcv(rope=rope)
+            mapped_cache(slots, _double_map(), rcv, positions=torch.arange(3), map_dtype=torch.float32, frozen=False,
+                         chunk=chunk)
+            got = rcv.calls[0]["slots"]["k"][0]
+            assert got.dtype == want and torch.equal(got.float(), 2 * slots["k"][0])

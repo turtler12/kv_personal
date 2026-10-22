@@ -28,7 +28,7 @@ Category = Literal["definition", "numerics", "ops", "check", "style", "speed"]
 
 ALLOWED: dict[str, tuple[Category, str]] = {
     # ---- analysis
-    "kvt/analysis/plot.py::TASK_ALPHA": ("style", "bar alpha of task-map bars"),
+    "kvt/analysis/plot.py::MAP_TINTS": ("style", "tint levels of a pair's 1st / 2nd / 3rd generic map bar"),
     # ---- config
     "kvt/config/schema.py::SpeedConfig.moments_checkpoint_docs": ("speed", "resume cadence of moment capture"),
     "kvt/config/schema.py::SpeedConfig.rw_query_block": ("speed", "rwridge query block (hidden_constants R10)"),
@@ -38,13 +38,8 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/controls/finetune.py::ACT_SHARE": ("numerics", "recompute 'auto' threshold (memory only)"),
     "kvt/controls/finetune.py::_NO_SPEED": ("numerics", "controls' batching (batch 1, no token cap): speed only"),
     # ---- engine
-    "kvt/engine/padded.py::AUTO_MAX_SLOTS": ("numerics", "'auto' decode slots (widest step) (hidden_constants R7)"),
     "kvt/engine/padded.py::BUCKET_MIN": ("numerics", "smallest decode bucket (hidden_constants R8)"),
-    "kvt/engine/padded.py::FREE_FRACTION": ("numerics", "share of free device memory for decode-state KV"),
-    "kvt/engine/padded.py::DEVICE_RESERVE": ("numerics", "bytes kept free per device"),
-    "kvt/engine/padded.py::PREFILL_COPIES": ("numerics", "transient prefix caches reserved per prefill"),
     "kvt/engine/padded.py::LOOKAHEAD": ("numerics", "decode-state tokens past a row's need for the host's one-step lag"),
-    "kvt/engine/padded.py::FILL_SHARE": ("numerics", "free-memory share of one batched refill (transient memory only)"),
     "kvt/engine/padded.py::KEY_COPIES": ("numerics", "transient KV copies per key of a batched refill (sizing only)"),
     "kvt/engine/padded.py::REFILL_SHARE": ("numerics", "free-slot share that triggers a batched refill (speed only)"),
     # ---- evals
@@ -74,6 +69,10 @@ ALLOWED: dict[str, tuple[Category, str]] = {
     "kvt/methods/attn_calib.py::HOST_CAP_BYTES": ("numerics", "layer-group host budget cap (calib_host_gb 'auto')"),
     "kvt/methods/attn_calib.py::DEVICE_SHARE": ("numerics", "when captures move to the device once (memory only)"),
     # ---- models
+    "kvt/models/placement.py::GB": ("definition", "1e9 bytes: the unit of ModelSpec.weight_gb and --gpus <n>x<GB>"),
+    "kvt/models/placement.py::RESERVE": ("ops", "share of each GPU a derived layout leaves free (GPU counts only)"),
+    "kvt/models/base.py::SDPA_TOL": ("check", "a fused SDPA backend must match math within it, else it is dropped"),
+    "kvt/models/gated_delta.py::PROBE_TOL": ("check", "a fast gated-delta kernel must match the torch reference within it, else the reference runs"),
     "kvt/models/fp8_grad.py::FP8_MAX_OUT_ELEMS": ("definition", "int32 offset limit of one fp8 kernel call"),
     "kvt/models/paged.py::PAGE": ("numerics", "tokens per KV page of a paged decode state (memory layout only)"),
     "kvt/models/paged.py::CHUNK": ("numerics", "tokens per inner step of the paged decode kernel (tiling only)"),
@@ -120,19 +119,21 @@ ALLOWED: dict[str, tuple[Category, str]] = {
         "definition", "BCB outer timeout, pinned by the harness lock (S11)"),
     # ---- stats
     "kvt/stats/moments.py::CHUNK_ROWS": ("numerics", "rows per accumulation GEMM (hidden_constants R3)"),
+    "kvt/stats/capture.py::CAPTURE_SHARE": ("numerics", "free-memory share a capture prefill chunk may use"),
+    "kvt/stats/capture.py::HOST_SHARE": ("numerics", "host-memory bound of slot-cache writes in flight"),
+    "kvt/stats/slot_cache.py::DISK_SHARE": ("numerics", "free-disk share of the slot cache (bitwise hits)"),
+    "kvt/stats/slot_cache.py::READ_THREADS": ("ops", "parallel preads of a slot-cache entry"),
+    "kvt/stats/slot_cache.py::ALIGN": ("ops", "data offset alignment of a slot-cache file"),
+    "kvt/stats/slot_cache.py::PIECE": ("ops", "bytes per pread of a slot-cache read"),
     # ---- store
     "kvt/store/atomic.py::CHUNK": ("ops", "bytes per read() of the robust reader"),
     "kvt/store/sync.py::PROBE_TIMEOUT_S": ("ops", "durable-volume probe timeout"),
     # ---- train
-    "kvt/train/batching.py::GPU_SHARE": ("numerics", "'auto' recompute: device share (hidden_constants R4)"),
-    "kvt/train/batching.py::HOST_SHARE": ("numerics", "'auto' recompute: host share (R4)"),
-    "kvt/train/batching.py::SRC_CACHE_SHARE": ("numerics", "'auto' held-out source cache share (R4)"),
-    "kvt/train/batching.py::ACT_SLOTS": ("numerics", "'auto' recompute activation estimate (speed only)"),
-    "kvt/train/batching.py::RECOMPUTE_MARGIN": ("numerics", "'auto' recompute safety margin (speed only)"),
+    "kvt/train/batching.py::HEADROOM": ("numerics", "share of available memory no stage-2 plan uses (memory only)"),
+    "kvt/train/batching.py::MIN_MAP_CHUNK": ("numerics", "fewest prefix tokens per map chunk (speed only)"),
     "kvt/train/loss_terms.py::TOPK_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
     "kvt/train/loss_terms.py::REL_MSE_EPS": ("definition", "loss epsilon (hidden_constants H12)"),
     "kvt/train/loss_terms.py::PROB_FLOOR": ("definition", "loss epsilon (hidden_constants H12)"),
     "kvt/train/teacher.py::GiB": ("definition", "unit"),
-    "kvt/train/teacher.py::AUTO_SHARE": ("numerics", "'auto' teacher memo memory tier share (memory only)"),
     "kvt/train/teacher.py::MAX_WRITES": ("ops", "teacher memo disk writes in flight (memory bound only)"),
 }

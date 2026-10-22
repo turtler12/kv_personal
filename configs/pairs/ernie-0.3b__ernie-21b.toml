@@ -1,19 +1,8 @@
-# ERNIE-4.5-0.3B -> ERNIE-4.5-21B-A3B (1018): the canonical sup1k recipe (never-thinking receiver: supervise "both" =
-# the whole turn, DECISIONS #40). Evals: what the 1018 report ran (QuALITY-off, DevEval, QMSum; DECISIONS #8).
+# ERNIE-4.5-0.3B -> ERNIE-4.5-21B-A3B (1018): local HF. The receiver never thinks: stage 2 supervises "both" = the
+# whole turn (DECISIONS #40); its evals are thinking-off only (suites ernie3 / off12).
 source = "ernie-0.3b"
 receiver = "ernie-21b"
-arms = ["native:source", "map:sup1k", "native:receiver"]
 
 [backends]
 answers = "hf"
 natives = { "ernie-0.3b" = "hf", "ernie-21b" = "hf" }
-
-[maps.sup1k]
-preset = "kvlingo"
-evals = "selection"
-[maps.smoke]
-preset = "kvlingo-smoke"
-evals = "selection"
-
-[evals]
-suite = "ernie3"

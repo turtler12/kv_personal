@@ -1,0 +1,24 @@
+# Qwen3.5-0.8B -> Qwen3.5-4B (Gated DeltaNet hybrid; branch qwen35-mapper, scratchpads/qwen35/STATE.md): the stage-2
+# map sup1k_s2 (nu = 2 blocks, kvlingo rank-16 KL adapter; configs/recipes.toml, Qwen3.5 section) on screen6 at
+# n = 100 with each model's recommended sampling (ModelSpec.sampling), and the pair plot. The branch's contrasts
+# (sup1k_s1_nu2, sup1k_s2_nu3, sup1k_s2_lr1e3) are recipes too; add them to `maps` / `arms` to run and plot them.
+# Success measure (user): ONLY screen6 at n = 100, never the full-n pass.
+gpus = "auto"                        # every visible GPU (step GPUs derive from their memory; --plan lists the layouts)
+retries = 3
+retry_backoff_s = [60, 300, 900]     # 3 retries, backoff 1, 5, 15 min
+allow_paid = false                   # no paid judge or OpenRouter generation in screen6
+screen_n = 100
+evals = ["screen6"]                  # arc@off, quality@off, longbench2@off, deveval@off, math500@off, zebralogic@on
+think = ["off"]                      # thinking mode of every unpinned dataset (screen6 pins zebralogic@on)
+pass = "screen"                      # first screen_n items only
+
+[[jobs]]
+pair = "qwen3.5-0.8b__qwen3.5-4b"
+maps = ["sup1k_s2"]
+controls = []
+arms = ["native:source", "map:sup1k_s2", "native:receiver", "qonly:receiver"]
+
+[[plots]]
+name = "qwen3.5-0.8b_qwen3.5-4b"
+pairs = ["qwen3.5-0.8b__qwen3.5-4b"]
+arms = ["natives", "generic", "qonly"]

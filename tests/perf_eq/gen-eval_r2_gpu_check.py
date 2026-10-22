@@ -13,7 +13,6 @@ import json
 import os
 import sys
 import time
-from dataclasses import dataclass
 from pathlib import Path
 
 import torch
@@ -22,21 +21,12 @@ from kvt.config.load import load_globals, load_models
 from kvt.config.schema import Sampling, SpeedConfig
 from kvt.engine.base import item_seed
 from kvt.gen.base import GenRequest
+from kvt.evals.arms import NativePrefix
 from kvt.gen.local import LocalGenerator
 from kvt.models import registry
-from kvt.models.base import ModelAdapter, NativeCache, Placement
+from kvt.models.base import ModelAdapter, Placement
 
 THINK = Sampling(temperature=0.6, top_p=0.95, top_k=20)
-
-
-@dataclass
-class _Prefix:
-    key: str
-    length: int
-    ids: tuple[int, ...]
-
-    def build(self, receiver: ModelAdapter) -> NativeCache:
-        return receiver.prefill(torch.tensor([self.ids], device=receiver.input_device)).cache
 
 
 def _ids(g: torch.Generator, n: int) -> list[int]:
@@ -95,7 +85,7 @@ def main(tag: str, models: list[str]) -> None:
         g = torch.Generator().manual_seed(0)
         plain = [_req(f"s{i}", _ids(g, 300), 256, THINK) for i in range(128)]
         r: dict[str, object] = {"plain_cold": _time(gen, plain)[0], "plain_warm": _time(gen, plain)[0]}
-        docs = [_Prefix(f"doc{d}", 2000, tuple(_ids(g, 2000))) for d in range(8)]
+        docs = [NativePrefix(f"doc{d}", tuple(_ids(g, 2000))) for d in range(8)]
         pref = [_req(f"p{d}_{q}", list(docs[d].ids) + _ids(g, 40), 128, THINK, docs[d]) for d in range(8)
                 for q in range(8)]
         _time(gen, pref)

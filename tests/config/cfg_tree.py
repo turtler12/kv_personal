@@ -1,5 +1,5 @@
 """Data of a tiny ``configs/`` tree (the repo's globals, models with an extends base, an endpoint, a prompt set, method
-presets + a task template and its per-bench table, a control template, evals, a pair, a pipeline)."""
+presets + a task template and its per-bench table, a control template, evals, recipes, a pair, a pipeline)."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ context_max = 32768
 hf_cache = "shm"
 sampling.think = { temperature = 0.6, top_p = 0.95, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
 sampling.nothink = { temperature = 0.7, top_p = 0.8, top_k = 20, min_p = 0.0, presence_penalty = 0.0 }
-gpus = 1
+weight_gb = 1.0
 prefill_chunk = "none"
 """,
     "models/tiny-a.toml": """
@@ -135,7 +135,7 @@ token_cap = 6553600
 [stage2.data]
 kind = "traces"
 task = "{bench}"
-traces_eval = "{task}_traces"
+traces_eval = "{task}@traces"
 n_train = "{items_train}"
 n_heldout = "{items_heldout}"
 context_len = 32768
@@ -190,92 +190,85 @@ boxed_fallback = false
 """,
     "evals/long.toml": """
 extends = "_base"
-[quality_off]
+[quality]
 bench = "quality_d50q10"
+modes = ["off", "on"]
+input = "long"
+output = "short"
+split = "ctx"
+n = 500
+label = "QuALITY"
+chance = 0.25
+[quality.off]
 mode = "choice"
 format = "letters"
-split = "ctx"
-thinking = false
 budget_first = "none"
 budget_retry = "none"
 sampling = "none"
-n = 500
 scorer = "none"
-group = "long-off"
-label = "QuALITY"
-chance = 0.25
-[quality_think]
-bench = "quality_d50q10"
+[quality.on]
 mode = "generate"
 format = "chat"
-split = "ctx"
-thinking = true
 budget_first = 4096
 budget_retry = 8192
 sampling = "think"
 order = "round_robin"
-n = 500
 scorer = "letter"
-group = "long-on"
 label = "QuALITY (think)"
-[quality_think.prompt]
+[quality.on.prompt]
 answer_pattern = 'Answer:\\s*\\(?([A-J])\\b'
 boxed_fallback = true
-[deveval_traces]
+[deveval]
 bench = "deveval"
-mode = "traces"
+modes = ["off"]
+input = "long"
+output = "long"
 format = "chat"
 split = "ctx"
-thinking = false
 budget_first = 1024
 budget_retry = "none"
 sampling = "nothink"
 n = 454
 scorer = "none"
 task_splits = true
-group = "traces"
 label = "DevEval"
-[deveval_task]
-bench = "deveval"
+[deveval.off]
 mode = "generate"
-format = "chat"
-split = "ctx"
-thinking = false
-budget_first = 1024
-budget_retry = "none"
-sampling = "nothink"
-n = 454
-scorer = "none"
-task_splits = true
-group = "gen-off"
-label = "DevEval"
+[deveval.traces]
+think = "off"
+mode = "traces"
 [suites]
-core = ["quality_off", "quality_think"]
+core = ["quality@off", "quality@on"]
 """,
     "evals/short.toml": """
 extends = "_base"
 [hellaswag]
 bench = "hellaswag"
+modes = ["off"]
+input = "short"
+output = "short"
+split = "full"
+n = 500
+label = "HellaSwag"
+[hellaswag.off]
 mode = "choice"
 format = "option_nll"
-split = "full"
-thinking = false
 budget_first = "none"
 budget_retry = "none"
 sampling = "none"
-n = 500
 scorer = "none"
-group = "short-off"
-label = "HellaSwag"
 """,
     "pairs/tiny-a__tiny-b.toml": """
 source = "tiny-a"
 receiver = "tiny-b"
-arms = ["native:source", "map:sup1k", "native:receiver"]
 [backends]
 answers = "hf"
 natives = { "tiny-a" = "hf", "tiny-b" = "openrouter:tiny-b-pinned" }
 parity_n = 20
+[speed]
+teacher_memo_gb = 420
+""",
+    "recipes.toml": """
 [maps.sup1k]
 preset = "kvlingo"
 evals = "selection"
@@ -286,11 +279,7 @@ override = { "stage1.nu" = 16, "stage1.intercept" = { index = "auto" } }
 [controls.ft_gold]
 preset = "ft-gold"
 tasks = ["deveval"]
-evals = ["quality_think"]
-[evals]
-suite = "core"
-[speed]
-teacher_memo_gb = 420
+evals = ["quality@on"]
 """,
     "pipelines/pod.toml": """
 gpus = 8
@@ -302,13 +291,12 @@ screen_n = "none"
 pair = "tiny-a__tiny-b"
 maps = ["sup1k"]
 controls = []
-evals = []
+evals = ["core"]
+think = ["off"]
+arms = ["native:source", "map:sup1k", "native:receiver"]
 [[plots]]
 name = "ladder"
-kind = "ladder"
-source = "tiny-a"
-receivers = ["tiny-b"]
-map = "sup1k"
+pairs = ["tiny-a__tiny-b"]
 """,
     "controls/ft-gold.toml": """
 kind = "sft"
@@ -337,7 +325,7 @@ warmup_frac = 0.03
 schedule = "cosine"
 seed = 0
 [tasks]
-deveval = { prompts_eval = "deveval_task" }
+deveval = { prompts_eval = "deveval@off" }
 """,
 }
 

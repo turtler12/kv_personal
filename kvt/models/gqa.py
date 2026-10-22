@@ -332,21 +332,56 @@ def _packed_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tens
     one :func:`_causal_attention` per segment. Returns [1, Q, Hq, D]."""
     from torch.backends.cuda import SDPAParams, can_use_flash_attention
 
+    from kvt.models.kernels import decide
+
     if query.shape[0] != 1 or query.shape[2] != sum(pk.q_lens) or key.shape[2] != sum(pk.k_lens):
         raise ValueError(f"packed attention: query {tuple(query.shape)} / key {tuple(key.shape)} do not match the "
                          f"packing ({sum(pk.q_lens)} queries, {sum(pk.k_lens)} keys)")
-    if query.is_cuda and can_use_flash_attention(SDPAParams(query, key, value, None, 0.0, False, True)):
-        dev = query.device
-        out = torch.ops.aten._flash_attention_forward(
-            query[0].transpose(0, 1), key[0].transpose(0, 1).contiguous(), value[0].transpose(0, 1).contiguous(),
-            pk.cu_q.to(dev), pk.cu_k.to(dev), max(pk.q_lens), max(pk.k_lens), 0.0, True, False, scale=scaling)[0]
-        return out[None], None
+    if (query.is_cuda and can_use_flash_attention(SDPAParams(query, key, value, None, 0.0, False, True))
+            and decide("flash varlen", query.device, _check_varlen)):
+        return _flash_varlen(query, key, value, pk, scaling), None
     outs, a, b = [], 0, 0
     for nq, nk in zip(pk.q_lens, pk.k_lens, strict=True):
         outs.append(_causal_attention(module, query[:, :, a:a + nq], key[:, :, b:b + nk], value[:, :, b:b + nk], None,
                                       scaling=scaling, packed=False)[0])
         a, b = a + nq, b + nk
     return torch.cat(outs, dim=1), None
+
+
+def _flash_varlen(query: Tensor, key: Tensor, value: Tensor, pk: _Packing, scaling: float | None) -> Tensor:
+    """Flash varlen over the packed segments: query [1, Hq, Q, D], key / value [1, Hkv, K, D] -> [1, Q, Hq, D]."""
+    dev = query.device
+    return torch.ops.aten._flash_attention_forward(
+        query[0].transpose(0, 1), key[0].transpose(0, 1).contiguous(), value[0].transpose(0, 1).contiguous(),
+        pk.cu_q.to(dev), pk.cu_k.to(dev), max(pk.q_lens), max(pk.k_lens), 0.0, True, False, scale=scaling)[0][None]
+
+
+def _check_varlen(dev: torch.device) -> str | None:
+    """``kvt.models.kernels`` check: flash varlen on two GQA segments (5 queries on 12 keys, 9 on 9) forward and
+    backward vs each segment's lower-right causal attention in fp32."""
+    from torch.nn.attention.bias import causal_lower_right
+
+    from kvt.models.kernels import close
+
+    gen = torch.Generator().manual_seed(0)
+    q_lens, k_lens = (5, 9), (12, 9)
+    pk = _Packing(q_lens, k_lens, torch.tensor([0, 5, 14], dtype=torch.int32, device=dev),
+                  torch.tensor([0, 12, 21], dtype=torch.int32, device=dev))
+    q, k, v = (torch.randn(1, h, n, 128, generator=gen).to(dev, torch.bfloat16).requires_grad_()
+               for h, n in ((8, sum(q_lens)), (2, sum(k_lens)), (2, sum(k_lens))))
+    with torch.inference_mode(False), torch.enable_grad():
+        out = _flash_varlen(q, k, v, pk, None)
+        out.float().square().sum().backward()
+    refs, a, b = [], 0, 0
+    for nq, nk in zip(q_lens, k_lens, strict=True):
+        qs, ks, vs = (x.detach()[:, :, i:i + n].float() for x, i, n in ((q, a, nq), (k, b, nk), (v, b, nk)))
+        refs.append(torch.nn.functional.scaled_dot_product_attention(
+            qs, ks, vs, attn_mask=causal_lower_right(nq, nk), enable_gqa=True).transpose(1, 2))
+        a, b = a + nq, b + nk
+    bad = close(out.detach(), torch.cat(refs, dim=1), 2e-2)
+    if bad is None and not all(bool(torch.isfinite(x.grad).all()) for x in (q, k, v)):
+        bad = "non-finite gradient"
+    return bad
 
 
 def _causal_attention(module: nn.Module, query: Tensor, key: Tensor, value: Tensor, attention_mask: Tensor | None,
@@ -562,15 +597,43 @@ class GqaAdapter(ModelAdapter):
             if pos.ndim != 2 or pos.shape[1] != t0 or pos.shape[0] not in (1, b0):
                 raise ValueError(f"positions must be [B, T] = [{b0}, {t0}] (or [1, {t0}]), got {tuple(pos.shape)}")
             pos = pos[:, ::stride]
+        return self._strip(kv, 0, stride, pos)
+
+    def _strip(self, kv: list[tuple[Tensor, Tensor]], start: int, stride: int, pos: Tensor) -> Slots:
+        """Slots of cache columns start, start + stride, ... (token positions ``pos``): RoPE stripped in float32,
+        rounded once to the cache dtype."""
         out: Slots = {"k": [], "v": []}
         for k, v in kv:
             b, h, _t, d = k.shape
-            ks, vs = k[:, :, ::stride], v[:, :, ::stride]
+            ks, vs = k[:, :, start::stride], v[:, :, start::stride]
             ks = self.codec.strip(ks.float(), pos.to(k.device)).to(k.dtype)
             n = ks.shape[2]
             out["k"].append(ks.transpose(1, 2).reshape(b, n, h * d))
             out["v"].append(vs.transpose(1, 2).reshape(b, n, h * d))
         return out
+
+    def capture_chunks(self, ids: Tensor, *, stride: int, chunk: int) -> Iterator[Slots]:
+        """Base-class contract, streamed: each ``chunk``-token forward on the growing cache yields the slots of its
+        own columns (the same forwards and strip as :meth:`capture_slots` with that ``chunk``)."""
+        b, total = int(ids.shape[0]), int(ids.shape[1])
+        cache = self.new_cache(b)
+        for a in range(0, total, chunk):
+            e = min(total, a + chunk)
+            with torch.no_grad():
+                self.forward(ids[:, a:e], cache, position_ids=torch.arange(a, e).expand(b, -1), logits_to_keep=1)
+                kv = self._kv(cache)
+                box = [self._strip(kv, a, stride, torch.arange(a, e, stride, device=kv[0][0].device))]
+            del kv            # never hold the old cache tensors (or the piece) across a yield: the next forward
+            yield box.pop()   # replaces them
+
+    def capture_bytes(self) -> tuple[int, int]:
+        """Base-class contract: K and V of every layer, and one decoder layer's live activations per token (hidden
+        states, attention projections and MLP intermediates: about 3 x intermediate + 6 x hidden values; measured
+        82 / 41 KB per token for Qwen3 8B / 1.7B against this estimate's 123 / 61)."""
+        cfg = text_config(self.model.config)
+        elem = self.dtype.itemsize
+        return (elem * 2 * self.n_kv * self.head_dim * self.cache.n_layers,
+                elem * (3 * int(cfg.intermediate_size) + 6 * int(cfg.hidden_size)))
 
     def _heads(self, x: Tensor, dtype: torch.dtype) -> Tensor:
         """[B, T, n_kv * hd] slot tensor -> [B, n_kv, T, hd] in ``dtype``."""

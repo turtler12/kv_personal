@@ -88,7 +88,7 @@ def test_one_prefill_per_model_per_doc(tmp_path: Path) -> None:
     assert calls == {"src": 3, "tgt": 3}
 
 
-def test_resume_per_doc(tmp_path: Path) -> None:
+def test_resume_per_doc(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     src, tgt = gqa_pair()
     docs = docset(4, 3)
     ref_ctx = context(src, tgt, docs, tmp_path / "ref")
@@ -106,8 +106,10 @@ def test_resume_per_doc(tmp_path: Path) -> None:
         return real(*a, **kw)
 
     tgt.forward = crashing  # type: ignore[method-assign]
+    monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot-crash"))  # empty slot caches: every receiver capture prefills
     with pytest.raises(RuntimeError, match="simulated crash"):
         select(cands, ctx)
+    monkeypatch.setenv("KVT_HOT", str(tmp_path / "hot-resume"))
     calls["n"] = -1000
     k, rec = select(cands, ctx)
     tgt.forward = real  # type: ignore[method-assign]

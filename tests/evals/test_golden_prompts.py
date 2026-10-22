@@ -22,17 +22,17 @@ TOKENIZER_MODEL = {"qwen3": "qwen3-8b", "mistral3": "mistral-128b", "ernie4_5": 
 LONG = {"quality_d50q10": "quality", "contractnli_d50q10": "contractnli", "bamboo_paperqa_16k": "bamboo",
         "longhealth_test": "longhealth", "longbench2_28k": "longbench2"}
 # (golden file, eval id, item set, qonly)
-CASES = [(f"letters_{b}_qwen3", f"{e}_off", "eval", False) for b, e in LONG.items()]
-CASES += [(f"chat_{b}_think_qwen3", f"{e}_think", "eval", False) for b, e in LONG.items()]
-CASES += [("letters_quality_d50q10_mistral3", "quality_off", "eval", False),
-          ("letters_quality_d50q10_ernie4_5", "quality_off", "eval", False),
-          ("letters_quality_d50q10_qonly_qwen3", "quality_off", "eval", True),
-          ("chat_quality_d50q10_think_qonly_qwen3", "quality_think", "eval", True),
-          ("chat_zebralogic_qwen3", "zebralogic", "eval", False),
-          ("chat_zebralogic_cot_mistral3", "zebralogic_cot", "eval", False),
-          ("chat_math500_qwen3", "math500", "eval", False),
-          ("chat_math500_think_qwen3", "math500_think", "eval", False)]
-CASES += [(f"task_{t}_{s}_qwen3", f"{t}_traces", f"task_{s}", False)
+CASES = [(f"letters_{b}_qwen3", f"{e}@off", "eval", False) for b, e in LONG.items()]
+CASES += [(f"chat_{b}_think_qwen3", f"{e}@on", "eval", False) for b, e in LONG.items()]
+CASES += [("letters_quality_d50q10_mistral3", "quality@off", "eval", False),
+          ("letters_quality_d50q10_ernie4_5", "quality@off", "eval", False),
+          ("letters_quality_d50q10_qonly_qwen3", "quality@off", "eval", True),
+          ("chat_quality_d50q10_think_qonly_qwen3", "quality@on", "eval", True),
+          ("chat_zebralogic_qwen3", "zebralogic@on", "eval", False),
+          ("chat_zebralogic_cot_mistral3", "zebralogic@off", "eval", False),
+          ("chat_math500_qwen3", "math500@off", "eval", False),
+          ("chat_math500_think_qwen3", "math500@on", "eval", False)]
+CASES += [(f"task_{t}_{s}_qwen3", f"{t}@traces", f"task_{s}", False)
           for t in ("zebralogic", "quality", "contractnli", "longhealth", "bamboo", "longbench2", "math500")
           for s in ("train", "val")]
 
@@ -80,6 +80,6 @@ def test_task_questions_end_with_the_configured_instruction(registry, data_env):
         for part in ("task_train", "task_val"):
             for it in eval_items(spec, bench(spec.bench), part, None, rules=RULES)[:20]:
                 assert it.question.endswith(spec.prompt.chat_instruction), (name, it.id)
-    spec = registry.evals["math500_traces"]
+    spec = registry.evals["math500@traces"]
     q = spec.prompt.question.format_map({})
     assert all(it.question == q for it in eval_items(spec, bench("math500"), "task_val", None, rules=RULES)[:20])

@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import json
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -20,9 +19,10 @@ import torch
 from kvt.config.load import load_globals
 from kvt.config.schema import Sampling, SpeedConfig
 from kvt.engine.base import item_seed
+from kvt.evals.arms import NativePrefix
 from kvt.gen.base import GenRequest
 from kvt.gen.local import LocalGenerator
-from kvt.models.base import ModelAdapter, NativeCache, Placement
+from kvt.models.base import ModelAdapter, Placement
 from tests.fakes.fake_adapter import FakeConfig, FakeMlaAdapter
 from tests.fixtures.tiny_models import build
 
@@ -31,16 +31,6 @@ CPU = Placement(devices=("cpu",))
 THINK = Sampling(temperature=0.6, top_p=0.95, top_k=20)
 NOTHINK = Sampling(temperature=0.7, top_p=0.8, top_k=12)
 STOP = frozenset({20, 21})
-
-
-@dataclass
-class _Prefix:
-    key: str
-    length: int
-    ids: tuple[int, ...]
-
-    def build(self, receiver: ModelAdapter) -> NativeCache:
-        return receiver.prefill(torch.tensor([self.ids], device=receiver.input_device)).cache
 
 
 def _qwen3(tmp: Path) -> ModelAdapter:
@@ -58,7 +48,7 @@ def _requests(vocab: int) -> list[GenRequest]:
         return torch.randint(22, vocab, (n,), generator=g).tolist()
 
     doc = ids(40)
-    prefix = _Prefix("doc", len(doc), tuple(doc))
+    prefix = NativePrefix("doc", tuple(doc))
     profiles = (THINK, None, NOTHINK)
     out = []
     for i, (n, m) in enumerate([(5, 24), (17, 9), (3, 30), (28, 2), (11, 1), (8, 40), (13, 17), (21, 6)]):
@@ -176,13 +166,13 @@ def test_fill_groups() -> None:
 
 
 def test_fill_limits_follow_free_memory(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The refill limits scale with the free memory the shared probe reports (portable: no H200 constant)."""
+    """The refill limits scale with the room the shared helper reports (portable: no H200 constant)."""
     from kvt.engine import padded
 
     a = FakeMlaAdapter.build(FakeConfig(family="mla_dsa", seed=3, vocab=61))
-    monkeypatch.setattr(padded, "free_bytes", lambda d: 1 << 30)
+    monkeypatch.setattr(padded, "room_bytes", lambda d: 1 << 30)
     small = padded.fill_limits(a)
-    monkeypatch.setattr(padded, "free_bytes", lambda d: 8 << 30)
+    monkeypatch.setattr(padded, "room_bytes", lambda d: 8 << 30)
     big = padded.fill_limits(a)
     assert big[1] == pytest.approx(8 * small[1], rel=1e-3) and big[0] >= small[0] >= 1
 
