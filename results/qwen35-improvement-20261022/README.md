@@ -286,3 +286,5 @@ The completed five-benchmark screen shows that the improvement generalizes beyon
 | simple mean | 0.647 | **0.732** | 0.760 | 0.788 |
 
 The task-choice mapper gains 8.5 macro points over the promoted stage-1 base and comes within 2.8 points of native 9B. It beats native 9B on ContractNLI and LongHealth, ties it on BAMBOO, and remains below it on QuALITY and LongBench v2. Combined with mapped-cache-hit TTFT at 5.09x native-9B speed, this is a much stronger quality-speed Pareto point, but it does not yet satisfy the user's requirement of matching or beating native-9B quality overall. Grouped recurrent-coordinate, transition, and rank-32 task-choice arms remain active.
+
+The consolidated quality-speed frontier and canonical benchmark screen are rendered in `qwen35-task-choice-pareto.png` and `qwen35-task-choice-pareto.pdf`. The mapped-cache-hit point uses the exact cache-reuse TTFT probe. Its quality is the task-choice artifact's canonical five-benchmark mean because cache materialization is outside the measured request path and does not alter the mapped state.
