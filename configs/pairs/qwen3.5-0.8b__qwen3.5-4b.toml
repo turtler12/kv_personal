@@ -27,5 +27,12 @@ preset = "kvlingo"
 evals = "selection"
 override = { "stage1.nu" = 2 }
 
+# One-knob contrast vs sup1k_s2: stage1.nu 2 -> 3 blocks (map ~45% of B's prefill), same answers / stage 2 (Q35 critic
+# round 1, 2026-10-22).
+[maps.sup1k_s2_nu3]
+preset = "kvlingo"
+evals = "selection"
+override = { "stage1.nu" = 3 }
+
 [evals]
 suite = "core13"
