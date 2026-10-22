@@ -851,7 +851,11 @@ def test_refine_stage2_wires_typed_one_step_transition_replay(
     from kvt.qwen35 import LinearAttentionState, Qwen35Cache
 
     base = _artifact()
-    config = _cfg(objective=OBJECTIVE_KL_TRANSITION, transition_loss_weight=1.0)
+    config = _cfg(
+        objective=OBJECTIVE_KL_TRANSITION,
+        transition_loss_weight=1.0,
+        recurrent_coordinate_mode="qk_value_grouped",
+    )
     source = torch.nn.Linear(1, 1)
     target = torch.nn.Linear(1, 1)
     target.get_input_embeddings = lambda: SimpleNamespace(weight=torch.empty(1))
@@ -900,7 +904,7 @@ def test_refine_stage2_wires_typed_one_step_transition_replay(
     monkeypatch.setattr(refine, "optimize_corrections", fake_optimize)
     monkeypatch.setattr(Qwen35Map, "save", lambda self, path: Path(path).write_bytes(b"test"))
 
-    refine.refine_stage2(
+    result, _ = refine.refine_stage2(
         source,
         target,
         base,
@@ -911,6 +915,7 @@ def test_refine_stage2_wires_typed_one_step_transition_replay(
         provenance={},
     )
 
+    assert result.recurrent_coordinate_mode == "qk_value_grouped"
     assert teacher_calls == [
         {"target_chunk": 4, "return_state": True, "return_transition": True},
         {"target_chunk": 4, "return_state": True, "return_transition": True},

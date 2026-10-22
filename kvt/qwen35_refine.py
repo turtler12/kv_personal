@@ -1346,10 +1346,10 @@ def refine_stage2(
         log=log,
     )
 
-    weights = {name: tensor.detach().to("cpu") for name, tensor in base.weights.items()}
+    weights = {name: tensor.detach().to("cpu") for name, tensor in artifact.weights.items()}
     weights.update({name: tensor.detach().to("cpu") for name, tensor in best_state.items()})
     metadata = {
-        **base.metadata,
+        **artifact.metadata,
         "stage2": {
             "format": STAGE2_FORMAT,
             "base_digest": base.digest(),
@@ -1398,7 +1398,7 @@ def refine_stage2(
             "selection": summary,
         },
     }
-    result = _artifact_copy(base, weights=weights, metadata=metadata)
+    result = _artifact_copy(artifact, weights=weights, metadata=metadata)
     output.parent.mkdir(parents=True, exist_ok=True)
     result.save(output)
     final_manifest = {
