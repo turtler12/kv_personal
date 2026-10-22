@@ -326,7 +326,9 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         source_input_device = model_device(source.model)
         target_input_device = model_device(target.model)
     prompt = torch.tensor([token_ids], dtype=torch.long, device=source_input_device)
-    prefix, boundary_token = prompt[:, :-1], prompt[:, -1:].to(target_input_device)
+    prefix = prompt[:, :-1]
+    source_boundary_token = prompt[:, -1:]
+    boundary_token = source_boundary_token.to(target_input_device)
 
     if mode == "qwen35":
         from .qwen35 import from_dynamic, prefill_cache, to_dynamic
@@ -351,6 +353,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
             return from_dynamic(target_cache)
 
         decode_from_mapped = _qwen35_decode_from_mapped
+        decode_from_source = _qwen35_decode_from_mapped
     else:
         from .arm import bridge_cache, native_prefix_cache
 
@@ -369,6 +372,14 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
             )
 
         decode_from_mapped = _decode_from_mapped
+        decode_from_source = _decode_from_mapped
+
+    def native_source_once() -> tuple[int, list[int]]:
+        source_cache = source_prefill()
+        return decode_from_source(
+            torch, source.model, source_boundary_token, source_cache,
+            continuation_tokens=args.continuation_tokens,
+        )
 
     def cold_once() -> tuple[int, list[int]]:
         source_cache = source_prefill()
@@ -379,6 +390,12 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         )
 
     arms: dict[str, Any] = {}
+    arms["native_source"] = _measure_arm(
+        torch, devices, "native_source", native_source_once,
+        warmups=args.warmups, repetitions=args.repetitions,
+        resident_cache_bytes={args.source_device: 0, args.target_device: 0},
+    )
+    native_source_output = native_source_once()
     arms["cold"] = _measure_arm(
         torch, devices, "cold", cold_once, warmups=args.warmups, repetitions=args.repetitions,
         resident_cache_bytes={args.source_device: 0, args.target_device: 0},
@@ -428,17 +445,25 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     mapped_after = cache_fingerprint(mapped_parent)
 
     outputs = {
+        "native_source": {
+            "top1": native_source_output[0],
+            "continuation": native_source_output[1],
+        },
         "cold": {"top1": cold_output[0], "continuation": cold_output[1]},
         "source_cache_hit": {"top1": source_hit_output[0], "continuation": source_hit_output[1]},
         "mapped_cache_hit": {"top1": mapped_hit_output[0], "continuation": mapped_hit_output[1]},
     }
     identical_outputs = cold_output == source_hit_output == mapped_hit_output
+    transfer_outputs = {
+        name: value for name, value in outputs.items() if name != "native_source"
+    }
     checks = {
         "mapped_state_identical": mapped_state_identical,
-        "top1_identical": len({value["top1"] for value in outputs.values()}) == 1,
+        "top1_identical": len({value["top1"] for value in transfer_outputs.values()}) == 1,
         "continuation_32_identical": identical_outputs and all(
-            len(value["continuation"]) == 32 for value in outputs.values()
+            len(value["continuation"]) == 32 for value in transfer_outputs.values()
         ),
+        "native_source_continuation_32": len(outputs["native_source"]["continuation"]) == 32,
         "source_parent_immutable": source_before == source_after,
         "mapped_parent_immutable": mapped_before == mapped_after,
         "all_arms_have_p50": all(arm["timing"]["p50_ms"] >= 0.0 for arm in arms.values()),
@@ -454,7 +479,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
 
     return {
         "schema_version": 1,
-        "protocol": "qwen-transfer-cache-hit-production-v1",
+        "protocol": "qwen-transfer-cache-hit-production-v2",
         "models": {"source": args.source, "target": args.target},
         "devices": {"source": args.source_device, "target": args.target_device},
         "dtype": args.dtype,
