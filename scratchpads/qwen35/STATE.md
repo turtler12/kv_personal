@@ -87,3 +87,16 @@ Known lily bug to apply here before pipeline runs: kvt/pipeline/steps.py EvalBod
 ## Next
 4x H200 pod from the user -> update scratchpads/qwen35/podrun.sh POD/PORT + run scratchpads/qwen35/pod_setup.sh there.
 Then end-to-end baseline: stage 1 (fixed) -> answers (4B) -> stage 2 (monitored) -> screen6 n=100 (all arms).
+
+## Merge with lily (branch qwen35-lily-merge, 2026-10-22; scratchpads/qwen35/merge/)
+* lily 2ff86cee merged in: weight_gb (Qwen3.5 0.8B 1.50 / 4B 8.41, meta build), dataset x think eval ids, lily's
+  per-model sampling (same card profiles), recipes + pipelines + [[plots]]. The pair file holds no maps any more: the
+  branch's maps are recipes in configs/recipes.toml (sup1k -> sup1k_s1_nu2, sup1k_s2, sup1k_s2_nu3, sup1k_s2_lr1e3;
+  same run keys 39aa08c0bb4c5ba7 / 2cee080e56b9482b / f70a54dc9b47a00f / 5293914b42207f58 under the merged code);
+  the pipeline is configs/pipelines/qwen3.5.toml (screen6 n=100, sup1k_s2, pair plot).
+* Results: rekey_results.py COPIED the DECODE screen6 rows (17 result files + scores) to the merged keys under
+  /root/kvt-q35/MERGE (payload identical but the eval id; manifest rekey_manifest.json); `kvt plot
+  configs/pipelines/qwen3.5.toml qwen3.5-0.8b_qwen3.5-4b --phase screen` there -> final_plots/qwen3.5-0.8b_qwen3.5-4b.png,
+  every stat equal to results/plots/qwen3.5-0.8b_qwen3.5-4b.json. DevEval qonly was never run (pending).
+* The branch-era tools (decode/run_screen.py, plot_export.py, screen6_*.sh) use the old eval ids and pair maps: they
+  do not run on the merged code; new evals go through the pipeline (`kvt eval` / `kvt run`).
