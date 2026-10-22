@@ -20,7 +20,10 @@ OLD_NAME = {"qwen3-0.6b": "0.6B", "qwen3-1.7b": "1.7B", "qwen3-4b": "4B", "qwen3
             "qwen3-32b": "32B", "ernie-0.3b": "ernie-0.3B", "ernie-21b": "ernie-21B", "ministral-3b": "ministral-3B",
             "mistral-128b": "mistral-128B", "glm4.7-flash": "glm4.7-flash", "glm5.3": "glm5.3"}
 QWEN35 = {"qwen3.5-0.8b": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17", 24),
-          "qwen3.5-4b": ("Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a", 32)}
+          "qwen3.5-2b": ("Qwen/Qwen3.5-2B", "15852e8c16360a2fea060d615a32b45270f8a8fc", 24),
+          "qwen3.5-4b": ("Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a", 32),
+          "qwen3.5-9b": ("Qwen/Qwen3.5-9B", "c202236235762e1c871ad0ccb60c8ee5ba337b9a", 32),
+          "qwen3.5-27b": ("Qwen/Qwen3.5-27B", "fc05daec18b0a78c049392ed2e771dde82bdf654", 64)}
 SLOTS = {"gqa": {"k", "v"}, "mla_dsa": {"rope_k", "latent"},
          "qwen3_5": {"k", "v", "q_pre", "k_pre", "v_pre", "a", "b", "h"}}
 
@@ -87,7 +90,7 @@ def test_family_properties(specs) -> None:
             assert s.rope["rope_k"] == "half"
     assert specs["glm5.3"].chat_options == {"effort": "high"} and specs["glm5.3"].weights == "fp8_native"
     assert specs["glm5.3"].fp8_bwd_dtype == "bf16" and specs["mistral-128b"].weights == "fp8_dequant"
-    assert len({str(s.identity()) for s in specs.values()}) == 14
+    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 17
 
 
 def test_adapter_table_lazy() -> None:

@@ -106,10 +106,10 @@ def test_qwen3_vs_template() -> None:
         assert ids == want and ids[:split] == chat.encode(tok, fmt.head + "Some content.\n\n")
 
 
-@pytest.mark.parametrize("model", ["qwen3.5-0.8b", "qwen3.5-4b"])
+@pytest.mark.parametrize("model", ["qwen3.5-0.8b", "qwen3.5-2b", "qwen3.5-4b", "qwen3.5-9b", "qwen3.5-27b"])
 def test_qwen3_5_vs_template(model: str) -> None:
-    """Both sizes render on / off identically from the flag, although their templates default differently (0.8B
-    off, 4B on: the defaults are asserted so a template change is noticed)."""
+    """Every size renders on / off identically from the flag, although their templates default differently (0.8B /
+    2B off, 4B / 9B / 27B on: the defaults are asserted so a template change is noticed)."""
     fmt, tok = chat.chat_format("qwen3_5", {}), _need(model)
     m = [{"role": "user", "content": CONTENT}]
     for th in (True, False):
@@ -118,7 +118,7 @@ def test_qwen3_5_vs_template(model: str) -> None:
         ids, split = _pids(fmt, tok, "Some content.", "What is the answer?", th)
         assert ids == want and ids[:split] == chat.encode(tok, fmt.head + "Some content.\n\n")
     default = tok.apply_chat_template(m, tokenize=False, add_generation_prompt=True)
-    assert default == fmt.turn(CONTENT, model == "qwen3.5-4b")
+    assert default == fmt.turn(CONTENT, model in ("qwen3.5-4b", "qwen3.5-9b", "qwen3.5-27b"))
     assert sorted(chat.stop_ids(fmt, tok)) == sorted(tok.convert_tokens_to_ids(["<|im_end|>", "<|endoftext|>"]))
 
 
