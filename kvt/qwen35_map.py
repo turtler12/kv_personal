@@ -40,6 +40,7 @@ SLOTS = (
 )
 CORRECTION_FACTORS = ("a", "b")
 RECURRENT_COORDINATE_SIDES = ("left", "right")
+ATTENTION_KEY_SPACES = ("cache", "content")
 
 _TYPE_ALIASES = {
     "attention": ATTENTION,
@@ -294,6 +295,31 @@ class Qwen35Map:
                     )
         self._validate_corrections()
         self._validate_recurrent_coordinate_corrections()
+        self._validate_attention_key_space()
+
+    def _validate_attention_key_space(self) -> None:
+        """Validate the opt-in metadata used to map keys before RoPE."""
+
+        key_space = str(self.metadata.get("attention_key_space", "cache"))
+        if key_space not in ATTENTION_KEY_SPACES:
+            raise ValueError(f"unsupported attention key space: {key_space!r}")
+        if key_space == "cache":
+            return
+        for side in ("source", "target"):
+            value = self.metadata.get(f"{side}_attention_rope")
+            if not isinstance(value, Mapping):
+                raise ValueError(
+                    f"content-space attention mapping requires {side}_attention_rope metadata"
+                )
+            theta = float(value.get("theta", 0.0))
+            rotary_dim = int(value.get("rotary_dim", 0))
+            if theta <= 0:
+                raise ValueError(f"{side} attention RoPE theta must be positive")
+            if rotary_dim <= 0 or rotary_dim > self.attention_head_dim or rotary_dim % 2:
+                raise ValueError(
+                    f"{side} attention rotary_dim must be positive, even, and no larger than "
+                    f"head_dim={self.attention_head_dim}"
+                )
 
     def _validate_corrections(self) -> None:
         """Require paired rank-2 factors whose product matches the structured base slot."""
@@ -838,6 +864,18 @@ def _apply_attention(
         )
     work_dtype = compute_dtype or weight.dtype
     work = [tensor.to(device=weight.device, dtype=work_dtype) for tensor in tensors]
+    content_keys = slot == "attn_key" and artifact.metadata.get("attention_key_space") == "content"
+    if content_keys:
+        source_rope = artifact.metadata["source_attention_rope"]
+        work = [
+            rotate_attention_keys(
+                tensor,
+                theta=float(source_rope["theta"]),
+                rotary_dim=int(source_rope["rotary_dim"]),
+                inverse=True,
+            )
+            for tensor in work
+        ]
     weight = weight.to(dtype=work_dtype)
     factors = None
     if correction is not None:
@@ -885,7 +923,56 @@ def _apply_attention(
         else:
             raise ValueError(f"target layer {target_index} {slot} weight must be rank 2 or 3")
         output = output.permute(0, 2, 1, 3).contiguous()
+    if content_keys:
+        target_rope = artifact.metadata["target_attention_rope"]
+        output = rotate_attention_keys(
+            output,
+            theta=float(target_rope["theta"]),
+            rotary_dim=int(target_rope["rotary_dim"]),
+        )
     return output
+
+
+def rotate_attention_keys(
+    keys: Any,
+    *,
+    theta: float,
+    rotary_dim: int,
+    inverse: bool = False,
+) -> Any:
+    """Apply or remove default partial RoPE on ``[batch, heads, sequence, dim]`` keys.
+
+    Qwen3.5 rotates the first ``rotary_dim`` coordinates using the split-half layout and
+    leaves the remaining key coordinates unchanged.  This helper intentionally supports
+    only the registered default RoPE used by the pinned Qwen3.5/Qwen3.8 text checkpoints.
+    """
+
+    torch = _torch()
+    if keys.ndim != 4:
+        raise ValueError(f"attention keys must be [batch, heads, sequence, dim], got {tuple(keys.shape)}")
+    theta = float(theta)
+    rotary_dim = int(rotary_dim)
+    if theta <= 0:
+        raise ValueError("attention RoPE theta must be positive")
+    if rotary_dim <= 0 or rotary_dim > keys.shape[-1] or rotary_dim % 2:
+        raise ValueError("attention rotary_dim must be positive, even, and no larger than head_dim")
+
+    frequency_dtype = torch.float64 if keys.dtype == torch.float64 else torch.float32
+    indices = torch.arange(0, rotary_dim, 2, device=keys.device, dtype=frequency_dtype)
+    inv_freq = theta ** (-indices / rotary_dim)
+    positions = torch.arange(keys.shape[2], device=keys.device, dtype=frequency_dtype)
+    angles = torch.outer(positions, inv_freq)
+    embeddings = torch.cat((angles, angles), dim=-1)
+    cos = embeddings.cos().to(dtype=keys.dtype)[None, None, :, :]
+    sin = embeddings.sin().to(dtype=keys.dtype)[None, None, :, :]
+    if inverse:
+        sin = -sin
+
+    rotated = keys[..., :rotary_dim]
+    first, second = rotated.chunk(2, dim=-1)
+    rotate_half = torch.cat((-second, first), dim=-1)
+    rotated = rotated * cos + rotate_half * sin
+    return torch.cat((rotated, keys[..., rotary_dim:]), dim=-1)
 
 
 def _apply_mixer(
@@ -1142,6 +1229,7 @@ def _torch() -> Any:
 
 __all__ = [
     "ATTENTION",
+    "ATTENTION_KEY_SPACES",
     "FORMAT",
     "LAYER_ALIGNMENT_CHOICES",
     "LINEAR",
@@ -1157,6 +1245,7 @@ __all__ = [
     "map_state",
     "proportional_layer_bands",
     "recurrent_coordinate_name",
+    "rotate_attention_keys",
     "same_type_local_monotone_topk_bands",
     "same_type_proportional_bands",
     "stage1_layer_bands",

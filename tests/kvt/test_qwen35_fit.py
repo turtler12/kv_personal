@@ -26,6 +26,7 @@ from kvt.qwen35_map import (
     Qwen35Map,
     SAME_PHASE_ALIGNMENT,
     map_state,
+    rotate_attention_keys,
     weight_name,
 )
 from tools.fit_qwen35_stage1 import _capture_snapshots, _parser, _snapshot_lengths, _validate_args
@@ -171,6 +172,8 @@ def test_hybrid_fitter_recovers_separate_attention_conv_and_recurrent_maps() -> 
     assert fitted.source_layers == ((2, 3), (0, 1))
     assert fitted.metadata["documents"] == 6
     assert fitted.metadata["ridge_scheme"].startswith("fp64-")
+    assert "attention_fit_mode" not in fitted.metadata
+    assert "attention_key_space" not in fitted.metadata
     for name, expected in truth.weights.items():
         torch.testing.assert_close(fitted.weights[name], expected, rtol=1e-9, atol=1e-9)
 
@@ -190,6 +193,93 @@ def test_hybrid_fitter_recovers_separate_attention_conv_and_recurrent_maps() -> 
     )
     assert fitted.weights[weight_name(1, "linear_conv_v")].shape == (4, 3)
     assert fitted.weights[weight_name(1, "linear_recurrent")].shape == (4, 3)
+
+
+def test_joint_content_space_attention_fit_recovers_cross_head_map() -> None:
+    source_geometry = HybridGeometry(
+        attention_heads=2,
+        attention_head_dim=4,
+        linear_qk_heads=1,
+        linear_value_heads=1,
+        linear_head_dim=2,
+        conv_kernel_size=2,
+        rope_theta=10_000.0,
+        rotary_dim=4,
+    )
+    target_geometry = HybridGeometry(
+        attention_heads=3,
+        attention_head_dim=4,
+        linear_qk_heads=1,
+        linear_value_heads=1,
+        linear_head_dim=2,
+        conv_kernel_size=2,
+        rope_theta=10_000_000.0,
+        rotary_dim=4,
+    )
+    generator = torch.Generator().manual_seed(73)
+    key_weight = torch.randn(8, 12, generator=generator, dtype=torch.float64)
+    value_weight = torch.randn(8, 12, generator=generator, dtype=torch.float64)
+    fitter = Qwen35Stage1Fitter(
+        source_layer_types=(ATTENTION,),
+        target_layer_types=(ATTENTION,),
+        source_layers=((0,),),
+        source_geometry=source_geometry,
+        target_geometry=target_geometry,
+        attention_fit_mode="joint",
+        attention_key_space="content",
+    )
+
+    def pair(seed: int) -> tuple[Qwen35Cache, Qwen35Cache]:
+        local = torch.Generator().manual_seed(seed)
+        source_content = torch.randn(1, 2, 5, 4, generator=local, dtype=torch.float64)
+        source_values = torch.randn(1, 2, 5, 4, generator=local, dtype=torch.float64)
+
+        def joint_map(tensor: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
+            rows = tensor.permute(0, 2, 1, 3).reshape(-1, 8)
+            return (rows @ weight).reshape(1, 5, 3, 4).permute(0, 2, 1, 3).contiguous()
+
+        target_content = joint_map(source_content, key_weight)
+        target_values = joint_map(source_values, value_weight)
+        source_keys = rotate_attention_keys(
+            source_content, theta=source_geometry.rope_theta, rotary_dim=source_geometry.rotary_dim
+        )
+        target_keys = rotate_attention_keys(
+            target_content, theta=target_geometry.rope_theta, rotary_dim=target_geometry.rotary_dim
+        )
+        return (
+            Qwen35Cache([FullAttentionState(source_keys, source_values, True)], sequence_length=5),
+            Qwen35Cache([FullAttentionState(target_keys, target_values, True)], sequence_length=5),
+        )
+
+    for seed in range(80, 88):
+        fitter.update(*pair(seed))
+    fitted = fitter.solve(
+        alpha=0.0,
+        source_model_id="source",
+        source_revision="source-rev",
+        target_model_id="target",
+        target_revision="target-rev",
+        output_dtype=torch.float64,
+    )
+
+    torch.testing.assert_close(
+        fitted.weights[weight_name(0, "attn_key")], key_weight, rtol=1e-9, atol=1e-9
+    )
+    torch.testing.assert_close(
+        fitted.weights[weight_name(0, "attn_value")], value_weight, rtol=1e-9, atol=1e-9
+    )
+    assert fitted.metadata["attention_fit_mode"] == "joint"
+    assert fitted.metadata["attention_key_space"] == "content"
+    assert fitted.metadata["source_attention_rope"] == {"theta": 10_000.0, "rotary_dim": 4}
+    assert fitted.metadata["target_attention_rope"] == {
+        "theta": 10_000_000.0,
+        "rotary_dim": 4,
+    }
+
+    heldout_source, heldout_target = pair(99)
+    mapped = map_state(fitted, heldout_source, compute_dtype=torch.float64)
+    torch.testing.assert_close(mapped.layers[0].keys, heldout_target.layers[0].keys)
+    torch.testing.assert_close(mapped.layers[0].values, heldout_target.layers[0].values)
 
 
 def test_snapshot_fitting_adds_linear_boundaries_but_keeps_final_attention_only() -> None:
@@ -290,6 +380,8 @@ def test_stage1_snapshot_stride_defaults_to_final_only_and_validates() -> None:
     args = _parser().parse_args(["--output", "fit.safetensors"])
     assert args.snapshot_stride == 0
     assert args.layer_alignment == SAME_PHASE_ALIGNMENT
+    assert args.attention_fit_mode == "head_preserving"
+    assert args.attention_key_space == "cache"
     _validate_args(args)
 
     local = _parser().parse_args(

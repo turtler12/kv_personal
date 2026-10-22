@@ -56,6 +56,18 @@ def _parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument("--ridge-alpha", type=float, default=1e-4)
+    parser.add_argument(
+        "--attention-fit-mode",
+        choices=("head_preserving", "joint"),
+        default="head_preserving",
+        help="full-attention head coordinates: legacy same-index heads or a joint cross-head map",
+    )
+    parser.add_argument(
+        "--attention-key-space",
+        choices=("cache", "content"),
+        default="cache",
+        help="fit/map keys in legacy post-RoPE cache space or strip/reapply model-specific RoPE",
+    )
     parser.add_argument("--chunk", type=int, default=256, help="prefill query chunk size")
     parser.add_argument(
         "--snapshot-stride",
@@ -123,6 +135,8 @@ def _geometry(value: Any) -> Any:
         linear_value_heads=value.linear_num_value_heads,
         linear_head_dim=value.linear_value_head_dim,
         conv_kernel_size=value.linear_conv_kernel_dim,
+        rope_theta=value.rope_theta,
+        rotary_dim=value.rotary_dim,
     )
 
 
@@ -312,6 +326,18 @@ def main() -> int:
                 "snapshot_attention": "final_only",
             }
         )
+    if args.attention_fit_mode != "head_preserving":
+        run_provenance["attention_fit_mode"] = args.attention_fit_mode
+    if args.attention_key_space != "cache":
+        run_provenance["attention_key_space"] = args.attention_key_space
+        run_provenance["source_attention_rope"] = {
+            "theta": source_registered.rope_theta,
+            "rotary_dim": source_registered.rotary_dim,
+        }
+        run_provenance["target_attention_rope"] = {
+            "theta": target_registered.rope_theta,
+            "rotary_dim": target_registered.rotary_dim,
+        }
     work_manifest = work_dir / "manifest.json"
     if work_manifest.exists():
         existing = json.loads(work_manifest.read_text())
@@ -362,6 +388,8 @@ def main() -> int:
         source_geometry=_geometry(source_registered),
         target_geometry=_geometry(target_registered),
         stats_device=stats_device,
+        attention_fit_mode=args.attention_fit_mode,
+        attention_key_space=args.attention_key_space,
     )
 
     started = time.time()

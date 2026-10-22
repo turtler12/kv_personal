@@ -14,6 +14,7 @@ from kvt.qwen35_map import (
     SAME_PHASE_ALIGNMENT,
     load,
     map_state,
+    rotate_attention_keys,
     same_type_proportional_bands,
     stage1_layer_bands,
     weight_name,
@@ -178,6 +179,79 @@ def test_artifact_save_load_and_digest(tmp_path) -> None:
     changed = artifact.to("cpu")
     changed.weights[weight_name(0, "attn_key")][0, 0] += 1
     assert changed.digest() != first
+
+
+def test_rotate_attention_keys_round_trips_partial_rope() -> None:
+    generator = torch.Generator().manual_seed(17)
+    keys = torch.randn(2, 3, 7, 8, generator=generator, dtype=torch.float64)
+
+    rotated = rotate_attention_keys(keys, theta=10_000_000.0, rotary_dim=4)
+    restored = rotate_attention_keys(
+        rotated, theta=10_000_000.0, rotary_dim=4, inverse=True
+    )
+
+    torch.testing.assert_close(restored, keys, rtol=1e-12, atol=1e-12)
+    torch.testing.assert_close(rotated[..., 4:], keys[..., 4:])
+
+
+def test_map_state_can_transform_keys_in_content_space_between_rope_coordinates() -> None:
+    content = torch.tensor(
+        [[[[1.0, 2.0, 3.0, 4.0], [2.0, -1.0, 0.5, 3.0], [4.0, 1.0, -2.0, 0.0]]]],
+        dtype=torch.float64,
+    )
+    weight = torch.tensor(
+        [
+            [1.0, 0.5, 0.0, 0.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, -0.25],
+            [0.0, 0.0, 0.75, 1.0],
+        ],
+        dtype=torch.float64,
+    )
+    source_theta = 10_000.0
+    target_theta = 10_000_000.0
+    source_keys = rotate_attention_keys(content, theta=source_theta, rotary_dim=4)
+    values = torch.arange(12, dtype=torch.float64).reshape(1, 1, 3, 4)
+    artifact = Qwen35Map(
+        source_model_id="source",
+        source_revision="source-rev",
+        target_model_id="target",
+        target_revision="target-rev",
+        source_layer_types=(ATTENTION,),
+        target_layer_types=(ATTENTION,),
+        source_layers=((0,),),
+        weights={
+            weight_name(0, "attn_key"): weight,
+            weight_name(0, "attn_value"): torch.eye(4, dtype=torch.float64),
+        },
+        source_attention_heads=1,
+        target_attention_heads=1,
+        attention_head_dim=4,
+        source_linear_qk_heads=1,
+        target_linear_qk_heads=1,
+        source_linear_value_heads=1,
+        target_linear_value_heads=1,
+        linear_head_dim=2,
+        conv_kernel_size=2,
+        metadata={
+            "attention_key_space": "content",
+            "source_attention_rope": {"theta": source_theta, "rotary_dim": 4},
+            "target_attention_rope": {"theta": target_theta, "rotary_dim": 4},
+        },
+    )
+    source = SimpleNamespace(
+        layers=[SimpleNamespace(keys=source_keys, values=values)], sequence_length=3
+    )
+
+    mapped = map_state(artifact, source, compute_dtype=torch.float64)
+    expected_content = content @ weight
+    expected_keys = rotate_attention_keys(
+        expected_content, theta=target_theta, rotary_dim=4
+    )
+
+    torch.testing.assert_close(mapped.layers[0].keys, expected_keys, rtol=1e-12, atol=1e-12)
+    torch.testing.assert_close(mapped.layers[0].values, values)
+    assert not torch.allclose(mapped.layers[0].keys, source_keys @ weight)
 
 
 def test_map_state_maps_all_slot_families() -> None:

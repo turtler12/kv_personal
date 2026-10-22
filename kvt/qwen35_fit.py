@@ -3,7 +3,7 @@
 The fitter consumes paired :class:`kvt.qwen35.Qwen35Cache` objects produced from
 identical receiver-tokenized IDs.  It keeps only float64 sufficient statistics:
 
-* full-attention K and V use independent, head-preserving feature maps;
+* full-attention K and V use independent feature maps, head-preserving by default;
 * DeltaNet convolution Q, K, and V use separate structured head mixers; and
 * the recurrent state uses one head mixer shared over both cell coordinates.
 
@@ -19,11 +19,20 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from .qwen35 import FullAttentionState, LinearAttentionState, Qwen35Cache
-from .qwen35_map import ATTENTION, LINEAR, Qwen35Map, canonical_layer_type, weight_name
+from .qwen35_map import (
+    ATTENTION,
+    LINEAR,
+    Qwen35Map,
+    canonical_layer_type,
+    rotate_attention_keys,
+    weight_name,
+)
 
 FIT_FORMAT = "qwen35-stage1-ridge-v1"
 RIDGE_SCHEME = "fp64-raw-suffstats-trace-scaled-v1"
 CACHE_SNAPSHOT_FORMAT = "qwen35-cache-snapshots-v1"
+ATTENTION_FIT_MODES = ("head_preserving", "joint")
+ATTENTION_KEY_SPACES = ("cache", "content")
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +45,8 @@ class HybridGeometry:
     linear_value_heads: int
     linear_head_dim: int
     conv_kernel_size: int
+    rope_theta: float | None = None
+    rotary_dim: int | None = None
 
 
 class RidgeAccumulator:
@@ -115,7 +126,13 @@ class RidgeAccumulator:
 
 
 class Qwen35Stage1Fitter:
-    """Accumulate and solve every tensor in a :class:`Qwen35Map`."""
+    """Accumulate and solve every tensor in a :class:`Qwen35Map`.
+
+    Legacy defaults fit each KV head independently on post-RoPE cache keys.  Opt-in
+    ``joint`` attention fitting removes the same-index head assumption, while
+    ``content`` key space strips source RoPE before fitting and records enough pinned
+    geometry for :func:`kvt.qwen35_map.map_state` to apply receiver RoPE afterward.
+    """
 
     def __init__(
         self,
@@ -126,18 +143,42 @@ class Qwen35Stage1Fitter:
         source_geometry: HybridGeometry,
         target_geometry: HybridGeometry,
         stats_device: Any = "cpu",
+        attention_fit_mode: str = "head_preserving",
+        attention_key_space: str = "cache",
     ) -> None:
         self.source_layer_types = tuple(canonical_layer_type(value) for value in source_layer_types)
         self.target_layer_types = tuple(canonical_layer_type(value) for value in target_layer_types)
         self.source_layers = tuple(tuple(int(index) for index in band) for band in source_layers)
         self.source_geometry = source_geometry
         self.target_geometry = target_geometry
+        self.attention_fit_mode = str(attention_fit_mode)
+        self.attention_key_space = str(attention_key_space)
         if len(self.source_layers) != len(self.target_layer_types):
             raise ValueError("source_layers must have one band per target layer")
         if source_geometry.attention_head_dim != target_geometry.attention_head_dim:
-            raise ValueError("head-preserving attention fit requires equal source/target head dimensions")
-        if source_geometry.attention_heads != target_geometry.attention_heads:
+            raise ValueError("attention fit requires equal source/target head dimensions")
+        if self.attention_fit_mode not in ATTENTION_FIT_MODES:
+            raise ValueError(f"unsupported attention fit mode: {self.attention_fit_mode!r}")
+        if (
+            self.attention_fit_mode == "head_preserving"
+            and source_geometry.attention_heads != target_geometry.attention_heads
+        ):
             raise ValueError("head-preserving attention fit requires equal source/target KV head counts")
+        if self.attention_key_space not in ATTENTION_KEY_SPACES:
+            raise ValueError(f"unsupported attention key space: {self.attention_key_space!r}")
+        if self.attention_key_space == "content":
+            for side, geometry in (("source", source_geometry), ("target", target_geometry)):
+                if geometry.rope_theta is None or float(geometry.rope_theta) <= 0:
+                    raise ValueError(f"content-space attention fit requires positive {side} rope_theta")
+                if (
+                    geometry.rotary_dim is None
+                    or int(geometry.rotary_dim) <= 0
+                    or int(geometry.rotary_dim) > geometry.attention_head_dim
+                    or int(geometry.rotary_dim) % 2
+                ):
+                    raise ValueError(
+                        f"content-space attention fit requires valid {side} rotary_dim"
+                    )
         if source_geometry.linear_head_dim != target_geometry.linear_head_dim:
             raise ValueError("structured DeltaNet fit requires equal source/target head dimensions")
         if source_geometry.conv_kernel_size != target_geometry.conv_kernel_size:
@@ -157,8 +198,16 @@ class Qwen35Stage1Fitter:
                 raise ValueError(f"target layer {target_layer} has an incompatible source band")
             width = len(band)
             if kind == ATTENTION:
-                p = width * source_geometry.attention_head_dim
-                q = target_geometry.attention_head_dim
+                if self.attention_fit_mode == "head_preserving":
+                    p = width * source_geometry.attention_head_dim
+                    q = target_geometry.attention_head_dim
+                else:
+                    p = (
+                        width
+                        * source_geometry.attention_heads
+                        * source_geometry.attention_head_dim
+                    )
+                    q = target_geometry.attention_heads * target_geometry.attention_head_dim
                 slots = ("attn_key", "attn_value")
                 shapes = ((p, q), (p, q))
             else:
@@ -270,13 +319,28 @@ class Qwen35Stage1Fitter:
                 raise ValueError(f"target layer {target_layer} {slot} source geometry mismatch")
             if target.ndim != 4 or (int(target.shape[1]), int(target.shape[3])) != expected_target:
                 raise ValueError(f"target layer {target_layer} {slot} target geometry mismatch")
-            shape = tuple(sources[0].shape[:3])
-            if any(tuple(tensor.shape[:3]) != shape for tensor in sources) or tuple(
-                target.shape[:3]
-            ) != shape:
+            source_prefix = tuple(sources[0].shape[:3])
+            if any(tuple(tensor.shape[:3]) != source_prefix for tensor in sources) or (
+                int(target.shape[0]), int(target.shape[2])
+            ) != (int(sources[0].shape[0]), int(sources[0].shape[2])):
                 raise ValueError(f"target layer {target_layer} {slot} paired axes differ")
-            x = _attention_rows(sources)
-            y = target.detach().reshape(-1, target.shape[-1])
+            if slot == "attn_key" and self.attention_key_space == "content":
+                sources = [
+                    rotate_attention_keys(
+                        tensor,
+                        theta=float(self.source_geometry.rope_theta),
+                        rotary_dim=int(self.source_geometry.rotary_dim),
+                        inverse=True,
+                    )
+                    for tensor in sources
+                ]
+                target = rotate_attention_keys(
+                    target,
+                    theta=float(self.target_geometry.rope_theta),
+                    rotary_dim=int(self.target_geometry.rotary_dim),
+                    inverse=True,
+                )
+            x, y = _attention_rows(sources, target, mode=self.attention_fit_mode)
             self.accumulators[weight_name(target_layer, slot)].update(x, y)
 
     def _update_linear(
@@ -362,6 +426,22 @@ class Qwen35Stage1Fitter:
                 "fit_diagnostics": diagnostics,
             }
         )
+        if self.attention_fit_mode != "head_preserving":
+            artifact_metadata["attention_fit_mode"] = self.attention_fit_mode
+        if self.attention_key_space == "content":
+            artifact_metadata.update(
+                {
+                    "attention_key_space": self.attention_key_space,
+                    "source_attention_rope": {
+                        "theta": float(self.source_geometry.rope_theta),
+                        "rotary_dim": int(self.source_geometry.rotary_dim),
+                    },
+                    "target_attention_rope": {
+                        "theta": float(self.target_geometry.rope_theta),
+                        "rotary_dim": int(self.target_geometry.rotary_dim),
+                    },
+                }
+            )
         return Qwen35Map(
             source_model_id=source_model_id,
             source_revision=source_revision,
@@ -384,14 +464,29 @@ class Qwen35Stage1Fitter:
         )
 
 
-def _attention_rows(tensors: Sequence[Any]) -> Any:
-    """Rows matching qwen35_map's head-preserving concatenation order."""
+def _attention_rows(
+    tensors: Sequence[Any], target: Any, *, mode: str = "head_preserving"
+) -> tuple[Any, Any]:
+    """Rows matching qwen35_map's head-preserving or joint-head ordering."""
 
     import torch
 
-    return torch.cat([tensor.detach() for tensor in tensors], dim=-1).reshape(
-        -1, len(tensors) * tensors[0].shape[-1]
+    if mode == "head_preserving":
+        x = torch.cat([tensor.detach() for tensor in tensors], dim=-1).reshape(
+            -1, len(tensors) * tensors[0].shape[-1]
+        )
+        y = target.detach().reshape(-1, target.shape[-1])
+        return x, y
+    if mode != "joint":
+        raise ValueError(f"unsupported attention fit mode: {mode!r}")
+    stacked = torch.stack([tensor.detach() for tensor in tensors], dim=2)
+    x = stacked.permute(0, 3, 2, 1, 4).reshape(
+        -1, len(tensors) * tensors[0].shape[1] * tensors[0].shape[-1]
     )
+    y = target.detach().permute(0, 2, 1, 3).reshape(
+        -1, target.shape[1] * target.shape[-1]
+    )
+    return x, y
 
 
 def _structured_mixer_rows(sources: Sequence[Any], target: Any) -> tuple[Any, Any]:
