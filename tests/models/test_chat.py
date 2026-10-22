@@ -22,7 +22,7 @@ OLD_NAME = {("qwen3", ()): "qwen3", ("ernie4_5", ()): "ernie4_5", ("mistral3", (
             ("glm5", ("low",)): "glm5_low"}
 # the model whose tokenizer pin serves each format
 MODEL_OF = {"qwen3": "qwen3-8b", "ernie4_5": "ernie-0.3b", "mistral3": "mistral-128b", "glm4_flash": "glm4.7-flash",
-            "glm5": "glm5.3", "qwen3_5": "qwen3.5-4b"}
+            "glm5": "glm5.3", "qwen3_5": "qwen3.5-4b", "qwen3_8": "qwen3.8-27b"}
 ITEMS = {"a": ("The committee met on 3 March 2019 in Geneva.\n\nIt voted 7-2.  ", "  How many members voted against?"),
          "b": ("Ctx text.", "Q?"),
          "c": ("A user turn without a question.", "")}
@@ -199,7 +199,7 @@ def test_seq_prefix_and_raw_ids() -> None:
 
 def test_user_and_tail_ids() -> None:
     fmt, tok = chat.chat_format("mistral3", {}), _need("mistral-128b")
-    ids = chat.user_ids(fmt, tok, CONTENT)
+    ids = chat.user_ids(fmt, tok, CONTENT, thinking=True)
     assert ids == chat.encode(tok, fmt.head + CONTENT) and ids[0] == 1
     assert chat.tail_ids(fmt, tok, True) == chat.encode(tok, "[/INST]")
     with pytest.raises(StartTokenError):   # the shared guard refuses a doubled head start
@@ -207,7 +207,7 @@ def test_user_and_tail_ids() -> None:
 
 
 def test_options_validated() -> None:
-    assert set(chat.FORMATS) == {"qwen3", "qwen3_5", "mistral3", "ernie4_5", "glm4_flash", "glm5"}
+    assert set(chat.FORMATS) == {"qwen3", "qwen3_5", "qwen3_8", "mistral3", "ernie4_5", "glm4_flash", "glm5"}
     with pytest.raises(ValueError):
         chat.chat_format("glm5", {})
     with pytest.raises(ValueError):

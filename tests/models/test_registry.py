@@ -24,6 +24,7 @@ QWEN35 = {"qwen3.5-0.8b": ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778
           "qwen3.5-4b": ("Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a", 32),
           "qwen3.5-9b": ("Qwen/Qwen3.5-9B", "c202236235762e1c871ad0ccb60c8ee5ba337b9a", 32),
           "qwen3.5-27b": ("Qwen/Qwen3.5-27B", "fc05daec18b0a78c049392ed2e771dde82bdf654", 64)}
+QWEN38 = {"qwen3.8-27b": ("Qwen/Qwen3.8-27B", "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0", 64)}   # qwen3_5 adapter
 SLOTS = {"gqa": {"k", "v"}, "mla_dsa": {"rope_k", "latent"},
          "qwen3_5": {"k", "v", "q_pre", "k_pre", "v_pre", "a", "b", "h"}}
 
@@ -34,7 +35,7 @@ def specs():
 
 
 def test_all_load(specs) -> None:
-    assert sorted(specs) == sorted([*OLD_NAME, *QWEN35])
+    assert sorted(specs) == sorted([*OLD_NAME, *QWEN35, *QWEN38])
     for name, s in specs.items():
         assert s.name == name
         chat.for_spec(s)   # the chat format and its options resolve
@@ -72,10 +73,11 @@ def test_family_properties(specs) -> None:
         assert set(s.rope) == slots, name
         assert s.rope.get("v", "none") == "none" and s.rope.get("latent", "none") == "none"
         fam = name.split("-")[0].split(".")[0]
-        if name in QWEN35:
-            assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"], s.adapter) == ("qwen3_5", "toggle", (), "half",
+        if name in QWEN35 or name in QWEN38:
+            want = "qwen3_8" if name in QWEN38 else "qwen3_5"
+            assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"], s.adapter) == (want, "toggle", (), "half",
                                                                                   "qwen3_5")
-            assert (s.hf_id, s.revision, s.geometry["layers"]) == QWEN35[name]
+            assert (s.hf_id, s.revision, s.geometry["layers"]) == {**QWEN35, **QWEN38}[name]
             assert (s.tokenizer_id, s.tokenizer_revision) == (s.hf_id, s.revision) and s.prefill_chunk is None
         elif fam == "qwen3":
             assert (s.chat, s.thinking, s.seq_prefix, s.rope["k"]) == ("qwen3", "toggle", (), "half")
@@ -90,7 +92,8 @@ def test_family_properties(specs) -> None:
             assert s.rope["rope_k"] == "half"
     assert specs["glm5.3"].chat_options == {"effort": "high"} and specs["glm5.3"].weights == "fp8_native"
     assert specs["glm5.3"].fp8_bwd_dtype == "bf16" and specs["mistral-128b"].weights == "fp8_dequant"
-    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 17
+    assert specs["qwen3.8-27b"].chat_options == {"reasoning_effort": "xhigh"}
+    assert len({str(s.identity()) for s in specs.values()}) == len(specs) == 18
 
 
 def test_adapter_table_lazy() -> None:
